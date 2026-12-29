@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Start with the newest alerts when changing filters",
+  "changes": [
+    "On the web, switching between all and unread alerts now starts at the newest results. Reloading the page keeps your filter and your place in the list."
+  ]
+}

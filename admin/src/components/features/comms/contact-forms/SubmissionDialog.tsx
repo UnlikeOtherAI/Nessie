@@ -31,7 +31,7 @@ export const SubmissionDialog = ({ form, onClose, onOpenRecord, submission }: {
   form: ContactForm
   onClose: () => void
   onOpenRecord: (record: NewsletterRecordRef) => void
-  submission: ContactFormSubmission | null
+  submission: ContactFormSubmission
 }) => {
   const { i18n, t } = useTranslation('contactForms')
   const refusal = useContactFormRefusal()
@@ -39,30 +39,32 @@ export const SubmissionDialog = ({ form, onClose, onOpenRecord, submission }: {
   const remove = useDeleteSubmission()
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
-  const unread = submission !== null && submission.readAt === null
-  const submissionId = submission?.id ?? null
+  const unread = submission.readAt === null
+  const submissionId = submission.id
   const { mutate } = markRead
   useEffect(() => {
-    if (unread && submissionId) mutate({ formId: form.id, submissionId })
+    if (unread) mutate({ formId: form.id, submissionId })
   }, [form.id, mutate, submissionId, unread])
-  if (!submission) return null
   const name = submission.name || submission.email
   const reply = `mailto:${encodeURIComponent(submission.email)}?subject=${encodeURIComponent(`Re: ${form.title}`)}`
   const drop = () => {
     setError('')
-    remove.mutateAsync({ formId: form.id, submissionId: submission.id })
-      .then(onClose)
-      .catch((failure: unknown) => setError(refusal(failure, t('submissions.removeFailed'))))
+    remove.mutate({ formId: form.id, submissionId }, {
+      onError: (failure) => setError(refusal(failure, t('submissions.removeFailed'))),
+      onSuccess: onClose,
+    })
   }
   return (
     <Dialog
       description={t('submissions.dialog.lead', { when: formatMoment(submission.createdAt, i18n.language) })}
+      dismissDisabled={remove.isPending}
       footer={(
         <FormActions>
           {confirming ? (
             <>
               <span className="mr-auto text-sm text-[color:var(--tx2)]">{t('submissions.dialog.removeAsk')}</span>
-              <button className="admin-button admin-button-secondary" onClick={() => setConfirming(false)} type="button">
+              <button className="admin-button admin-button-secondary" disabled={remove.isPending}
+                onClick={() => { setConfirming(false); setError('') }} type="button">
                 {t('actions.cancel')}
               </button>
               <button className="admin-button admin-button-danger" disabled={remove.isPending} onClick={drop} type="button">

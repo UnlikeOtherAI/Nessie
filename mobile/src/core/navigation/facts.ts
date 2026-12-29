@@ -13,13 +13,14 @@ const shortcutProjects = (value: unknown): ShortcutProject[] => rowsOf(value).fl
   const name = textOf(row.name)
   return id && name ? [{
     id, name, archivedAt: textOf(row.archivedAt) || null,
+    ...(typeof row.viewerCanWrite === 'boolean' ? { viewerCanWrite: row.viewerCanWrite } : {}),
     avatarAttachmentId: textOf(row.avatarAttachmentId) || null, avatarEmoji: textOf(row.avatarEmoji) || null,
   }] : []
 })
 
 /**
  * What the tabs and the creation menu need beyond `me`, or null when they need
- * nothing: the projects a person keeps in the bar and may put a ticket in.
+ * nothing. Read-only projects can stay pinned without offering ticket creation.
  */
 export const readNavigationFacts = async (
   app: 'nessie' | 'family', session: SignedInSession, request: Request,

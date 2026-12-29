@@ -312,7 +312,7 @@
     }
   },
   "recovery": {
-    "creditsExhausted": "Došly nám tokeny, takže teď nemůžeme zpracovat požadavky na AI. Pro pokračování prosím doplňte kredity.",
+    "creditsExhausted": "Došly nám tokeny. Požadavky na AI můžeme znovu zpracovat, jakmile správce fakturace doplní kredity.",
     "manage": "Přejít na fakturaci",
     "member": "Pro vyřešení se prosím obraťte na administrátora svého týmu.",
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",

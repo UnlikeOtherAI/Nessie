@@ -12,7 +12,7 @@
       "<strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> › <strong>Hópar</strong> listar alla hópa, með <strong>Nýr hópur</strong> efst.",
       "<strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> › <strong>Sniðmát</strong> geymir orðalag sem teymið þitt notar aftur.",
       "Opnaðu tengiliðalista undir <strong>Tengiliðir</strong> og ýttu á <strong>Skrifa á þennan lista…</strong> til að byrja hóp fyrir hann. Á mjóum skjá er hann undir <strong>Meira</strong>.",
-      "<strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> er fyrir ofan Pósthólfið: <strong>Til yfirferðar</strong>, <strong>Tímasett</strong>, <strong>Hjá umboðsmanni</strong>, <strong>Sent</strong> og <strong>Verður ekki sent</strong>.",
+      "<strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> er fyrir ofan Pósthólfið: <strong>Til yfirferðar</strong>, <strong>Tímasett</strong>, <strong>Hjá umboðsmanni</strong>, <strong>Sent</strong> og <strong>Verður ekki sent</strong>. Í hverjum tómum lista er útskýrt hvaða skilaboð munu birtast þar.",
       "Þegar umboðsmaður hefur útbúið skilaboð er spjald hans í samtalinu þínu með <strong>Yfirfara í Útsendingarhólfinu</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Farðu í <strong>Viðskiptavinir</strong> › <strong>Útsendingar</strong> og ýttu á <strong>Nýr hópur</strong>.",
       "Gefðu honum <strong>Heiti</strong>. Aðeins teymið þitt sér það.",
-      "Undir <strong>Senda frá</strong> velurðu rásina, og undir <strong>Til</strong> tengiliðalistann.",
+      "Undir <strong>Senda frá</strong> velurðu rásina, og undir <strong>Til</strong> tengiliðalistann. Ef rásir, listar eða sniðmát hlaðast ekki skaltu reyna aftur í eyðublaðinu. Það sem þú slóst inn helst þar.",
       "Veldu <strong>Tilgang</strong>. <strong>Markaðssetning</strong> nær aðeins til fólks sem markaðssamþykki er staðfest hjá. <strong>Þjónusta</strong> er fyrir eitthvað sem fólk þarf að vita, svo sem lokun, og nær aldrei til þess sem svaraði STOP.",
       "Veldu sniðmát eða veldu <strong>Write my own message</strong>. Tölvupóstur þarf einnig <strong>Subject</strong>. Bættu við reit, svo sem fornafni, til að sérsníða skilaboðin. Manneskja sem vantar nauðsynlegan reit er skilin útundan.",
       "Ýttu á <strong>Búa til drög</strong>. Síða hópsins opnast og vistar hverja breytingu jafnóðum.",
@@ -39,7 +39,8 @@
       "Ýttu á <strong>Senda til … manneskja</strong>, eða <strong>Tímasetja fyrir … manneskjur</strong> ef þú valdir tíma."
     ],
     "after": [
-      "Skilaboð fara út nokkur á mínútu, og þú getur yfirgefið síðuna. Hvert þeirra er venjulegt samtal, þannig að svar lendir í pósthólfi Viðskiptavina, merkt hópnum sem það kom úr."
+      "Skilaboð fara út nokkur á mínútu, og þú getur yfirgefið síðuna. Hvert þeirra er venjulegt samtal, þannig að svar lendir í pósthólfi Viðskiptavina, merkt hópnum sem það kom úr.",
+      "Ef einhver annar breytir drögunum skaltu skoða nýjustu útgáfuna á vefnum áður en þú reynir að vista breytinguna aftur."
     ],
     "figure": {
       "alt": "Glugginn Yfirfara og senda fyrir hóp, með rás hans, móttakendum, þeim sem voru skildir eftir og sýnishorni af skilaboðum á hverju tungumáli.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Fylgstu með hópi meðan hann er sendur",
     "text": [
-      "Opnaðu hópinn úr <strong>Hópar</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Móttakendur</strong> listar hverja manneskju með því sem gerðist. <strong>Sýna móttakendur</strong> þrengir listann, og línu má opna til að sjá samtal viðkomandi.",
+      "Opnaðu hópinn úr <strong>Hópar</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Móttakendur</strong> listar hverja manneskju með því sem gerðist. <strong>Sýna móttakendur</strong> þrengir listann, og línu má opna til að sjá samtal viðkomandi. Á vefnum hverfa fyrri niðurstöður um leið og þú byrjar nýja leit eða breytir síu.",
       "Ef SMS-inneign klárast skaltu nota <strong>Top up</strong> og ýta á <strong>Resume</strong>. Ef upphaflegi sendandinn missti aðgang getur einhver sem má senda úr rásinni ýtt á <strong>Resume</strong>. Síðan sýnir hvenær reynt verður aftur þegar veitandinn biður Nessie að hægja á sér eða rásin er tímabundið ótiltæk.",
       "Til að stöðva lotu sem er þegar farin að fara út skaltu velja <strong>More</strong> › <strong>Stop sending</strong>. Skilaboð sem þegar hafa verið afhent veitandanum geta samt klárast. Til að stöðva tímasetta lotu áður en hún hefst skaltu velja <strong>More</strong> › <strong>Cancel batch</strong>. Búðu til nýja lotu ef þú vilt senda annað orðalag."
     ]
@@ -83,10 +84,12 @@
       "Opnaðu skilaboð. Skilaboðin koma fyrst, með hverjum þau eru send til og frá hverjum. Fyrir neðan sýnir <strong>Af hverju þessi skilaboð</strong> hvers vegna umboðsmaðurinn valdi þau, hvað hann fann og gögnin.",
       "Viltu fella saman einn hluta rökstuðningsins? Ýttu á fyrirsögn hans til að fella hann saman. Hann helst saman fyrir hver skilaboð sem þú opnar á þessu tæki; ýttu aftur til að opna hann.",
       "Í tölvupósti skaltu velja tengt pósthólf undir <strong>Frá</strong> sem þú hefur heimild til að senda úr fyrir teymið. Breyttu eða bættu við netföngum undir <strong>Til</strong> og ýttu á <strong>Afrit</strong> til að senda öðrum afrit. Aðskildu netföng með kommum. Hér geturðu valið einkapósthólfið þitt. Aðeins þú getur sent póst úr því. Þegar þú biður um drög geturðu tilgreint eigið einkanetfang sem netfang sendanda. Þegar þú skilar drögum til fulltrúans til yfirferðar helst netfangið sem þú valdir.",
-      "Breyttu efnislínunni eða textanum ef þú vilt. <strong>Afturkalla mínar breytingar</strong> setur útgáfu umboðsmannsins aftur.",
+      "Breyttu efnislínunni eða textanum ef þú vilt. <strong>Afturkalla mínar breytingar</strong> setur útgáfu umboðsmannsins aftur. „Senda allt“ sleppir drögum með óvistuðum breytingum. Viðvörunin hverfur þegar allir reitir samsvara vistuðu útgáfunni.",
       "Ýttu á <strong>Senda tölvupóst</strong> eða <strong>Senda textaskilaboð</strong>, eða <strong>Tímasetja…</strong> til að senda það síðar. Næstu skilaboð opnast."
     ],
     "after": [
+      "Ýttu á × við hliðina á „Ekki sent enn“ til að sjá alla flipa í úthólfinu aftur.",
+      "Hladdu inn öðrum skilaboðum sem þú vilt hafa með áður en þú velur „Senda allt“. Þú getur staðfest allt að 500 í einu. Nessie sleppir þeim sem breytast eftir að staðfestingarglugginn opnast.",
       "Í síma fyllir skilaboðið skjáinn, með undirskriftinni undir textanum, og það sem þú skrifar vistast sjálfkrafa. Pikkaðu á netfang til að sjá <strong>Afrit</strong>. Pikkaðu á textann fyrir snið og viðhengi fyrir ofan lyklaborðið. Pappírsflugvélin efst sendir skilaboðin; ef þú getur ekki sent frá þessu netfangi, býður hún fyrst upp á þitt. Undir <strong>Meira</strong> eru <strong>Tímasetja…</strong>, <strong>Senda aftur til umboðsmanns…</strong>, <strong>Rekja opnanir</strong>, <strong>Breytingasaga</strong>, <strong>Af hverju þessi skilaboð</strong> og <strong>Ekki senda</strong>.",
       "Í Úthólf → Sent er hægt að sía tölvupóst eftir niðurstöðu. Samtöl tengiliðar sýna endursendan póst og ástæðuna.",
       "Sjálfgefið er kveikt á rakningu opnana. Slökktu á henni við fyrirsögn skeytisins fyrir einn tölvupóst eða í stillingum viðskiptavina fyrir teymið. Í sendum pósti sést hvenær myndin var sótt. Póstforrit geta sótt hana sjálfkrafa.",

@@ -56,44 +56,48 @@
   "write": {
     "title": "Mesaj yazın ve mesajlara tepki verin",
     "steps": [
-      "Kanalı açın ve mesaj kutusuna yazın.",
+      "Kanalı açın ve mesaj kutusuna yazın. Mesaj çok uzunsa yalnızca sınıra sığan kısmı tutabilirsiniz. Göndermeden önce mesajı kontrol edin.",
       "Göndermek için Enter’a basın ya da <strong>Mesajı gönder</strong>’e basın. Shift ve Enter birlikte yeni satır başlatır."
     ],
     "items": [
-      "<strong>Birini etiketleyin.</strong> @ yazın ve bir kişi ya da ajan seçin. Listede gezinmek için yukarı ve aşağı oklarını, seçmek için Enter ya da Tab tuşunu, kapatmak için Escape tuşunu kullanın. Kanalda olmayan biri etiketlendiğinde ne olduğu için bkz. <mention>kanalda olmayan biri etiketlendiğinde</mention>.",
+      "<strong>Birini etiketleyin.</strong> @ yazın ve bir kişi ya da ajan seçin. Listede gezinmek için yukarı ve aşağı oklarını, seçmek için Enter ya da Tab tuşunu, kapatmak için Escape tuşunu kullanın. Kanalda olmayan biri etiketlendiğinde ne olduğu için bkz. <mention>kanalda olmayan biri etiketlendiğinde</mention>. Bir mesaj gönderdikten hemen sonra @ yazarak sonraki mesajda kimi etiketleyeceğinizi seçebilirsiniz. Web’de sayfayı yeniden yükleseniz bile seçtiğiniz bahsetmeler taslakta kalır.",
       "<strong>Bir kanalı etiketleyin.</strong> # yazın ve bir kanal seçin.",
-      "<strong>Dosya ekleyin.</strong> <strong>Dosya ekle</strong>’ye basın, dosyaları sohbete sürükleyin ya da bir ekran görüntüsü yapıştırın.",
-      "<strong>Tepki verin.</strong> Bir mesajda <strong>Emoji tepkisi ekle</strong>’ye basın. Mesajın altındaki bir tepkiye basarak kendi tepkinizi ekleyin ya da geri alın."
+      "<strong>Dosya ekleyin.</strong> <strong>Dosya ekle</strong>’ye basın, dosyaları sohbete sürükleyin ya da bir ekran görüntüsü yapıştırın. Web uygulamasında yapıştırdığınız metin çok uzunsa dosya olarak gönderebilirsiniz. Önceden yazdıklarınız mesaj kutusunda kalır. Dosya yüklenirken gönderimi iptal edebilirsiniz. Yükleme sırasında konuşma salt okunur hâle gelirse dosya gönderilmez.",
+      "<strong>Tepki verin.</strong> Bir mesajda <strong>Emoji tepkisi ekle</strong>’ye basın. Mesajın altındaki bir tepkiye basarak kendi tepkinizi ekleyin ya da geri alın. Salt okunur bir sohbette tepki sayılarını görebilirsiniz ancak kendi tepkinizi ekleyemez veya kaldıramazsınız."
     ],
     "after": [
-      "Etiketlediğiniz bir ajan kanalda değilse, kanala eklenene kadar yanıt vermez. Nessie onu eklemeyi ve yanıt vermeyi önerir."
+      "Etiketlediğiniz bir ajan kanalda değilse, kanala eklenene kadar yanıt vermez. Nessie onu eklemeyi ve yanıt vermeyi önerir. Web’de bir taslağı tamamlamak veya bir mesajı göndermeyi yeniden denemek için aynı konuşmada aynı ajanın panelini tekrar açın. Nessie ajanın adını eklediğinde aynı adı taşıyan kişilere bildirim gitmez. Birden fazla ajanı etiketlediyseniz onları tek tek ekleyin."
     ]
   },
   "change": {
     "title": "Bir mesajı düzenleyin ya da silin",
     "text": [
-      "İşlemlerini görmek için bir mesajın üzerine gelin ya da dokunmatik ekranda menüsünü açın. Ayrıca <strong>Mesajı kopyala</strong>, <strong>Mesajın bağlantısını kopyala</strong> ve üyeyseniz <strong>Okunmadı olarak işaretle</strong> seçeneklerini kullanabilirsiniz."
+      "İşlemlerini görmek için bir mesajın üzerine gelin ya da dokunmatik ekranda menüsünü açın. Ayrıca <strong>Mesajı kopyala</strong>, <strong>Mesajın bağlantısını kopyala</strong> ve üyeyseniz <strong>Okunmadı olarak işaretle</strong> seçeneklerini kullanabilirsiniz.",
+      "Bir mesajı okunmadı olarak işaretlerseniz sohbet açıkken yeni mesajlar gelse bile bu işaret korunur.",
+      "Mesaj bağlantısı sohbeti açar ve mesajı vurgular. Yükleme sırasında başka bir bağlantı açarsanız Nessie sizi en son seçtiğiniz mesaja götürür."
     ],
     "steps": [
       "Kendi mesajınızda <strong>Mesajı düzenle</strong>’ye basın.",
-      "Metni değiştirin ve <strong>Kaydet</strong>’e basın. Mesaj düzenlenmiş olarak işaretlenir."
+      "Metni değiştirin ve <strong>Kaydet</strong>’e basın. Mesaj düzenlenmiş olarak işaretlenir. Web’de kaydetme başarısız olursa düzenleyici açık kalır. Kaydetme sırasında yazdıklarınız taslağınızda kalır."
     ],
     "after": [
       "Kendi mesajınızı kaldırmak için <strong>İletiyi sil</strong>’e basın ve <strong>Sil</strong> ile onaylayın. Bu geri alınamaz ve sohbette mesajın silindiği görünür.",
-      "Onay isteyen duyurular, ajan kartlarındaki yanıtlar ve araştırma kartları düzenlenemez. Yalnızca okunabilir bir kanalda, duyuru paylaşmaya yetkili kişiler bunları düzenleyebilir ya da silebilir."
+      "Onay isteyen duyurular, ajan kartlarındaki yanıtlar ve araştırma kartları düzenlenemez. Yalnızca okunabilir bir kanalda, duyuru paylaşmaya yetkili kişiler bunları düzenleyebilir ya da silebilir.",
+      "Mesaj gönderme izniniz kaldırılırsa düzenlemeleri kaydedemezsiniz ve açık olan silme onayı penceresi kapanır."
     ]
   },
   "threads": {
     "title": "İleti dizisinde yanıtlayın",
     "steps": [
       "Bir mesajda <strong>İleti dizisinde yanıtla</strong>’ya basın. <strong>İleti dizisi</strong> paneli açılır.",
-      "Yanıtınızı yazın. Yanıtın kanalda da görünmesini istiyorsanız <strong>Ayrıca şuraya gönder</strong> kutusunu işaretleyin ve ardından kanal adını yazın.",
-      "Yanıtı gönderin. İlk mesajın altındaki bir çubuk, kaç yanıt olduğunu ve son yanıtın ne zaman geldiğini gösterir."
+      "Yanıtınızı yazın. Yanıtın kanalda da görünmesini istiyorsanız <strong>Ayrıca şuraya gönder</strong> kutusunu işaretleyin ve ardından kanal adını yazın. Seçiminiz taslakla birlikte kaydedilir ve yanıt gönderildiğinde işaret kaldırılır.",
+      "Yanıtı gönderin. İlk mesajın altındaki bir çubuk, kaç yanıt olduğunu ve son yanıtın ne zaman geldiğini gösterir. Teslimat onaylanmadıysa yanıtı aynı kişilere göndermek için tekrar deneyin. Web sürümünde geç gelen bir teslim onayı, sonraki taslağınızı silmez veya kapattığınız bir sohbeti yeniden açmaz."
     ],
     "items": [
       "İlk mesajınızı yazdığınızda, yanıt verdiğinizde ya da içinde etiketlendiğinizde bir ileti dizisini takip etmeye başlarsınız.",
-      "İleti dizilerinizi birlikte görmek için <strong>Gelen Kutusu</strong>’nu ve ardından <strong>İleti dizileri</strong>’ni açın. <strong>Yalnızca okunmamış</strong> seçeneğini gösterebilir, <strong>Tümünü okundu olarak işaretle</strong> ya da <strong>Okundu olarak işaretle</strong> düğmesine basabilir ve <strong>İleti dizisini aç</strong>’a basabilirsiniz.",
-      "İleti dizileri bir düzey derinliğindedir. İlk mesaj silinirse yanıtlar kalır, ama kimse yeni yanıt ekleyemez.",
+      "İleti dizilerinizi birlikte görmek için <strong>Gelen Kutusu</strong>’nu ve ardından <strong>İleti dizileri</strong>’ni açın. <strong>Yalnızca okunmamış</strong> seçeneğini gösterebilir, <strong>Tümünü okundu olarak işaretle</strong> ya da <strong>Okundu olarak işaretle</strong> düğmesine basabilir ve <strong>İleti dizisini aç</strong>’a basabilirsiniz. Bir ileti dizisi yüklenmezse sayfadan ayrılmadan yeniden deneyebilirsiniz. Tüm ileti dizisini açmak için önceki yanıtların sayısını seçin. Tüm yanıtları başka bir cihazda okursanız iOS ve Android’deki okunmamış ileti dizileri listesi yenilendiğinde boşalır.",
+      "Yazışmaları görebiliyor ancak kanalları yükleyemiyorsanız listenin üstündeki “Yeniden dene” seçeneğini seçin. Yanıt vermenize izin verilen yerlerde yanıt kutuları yeniden görünür.",
+      "İleti dizileri bir düzey derinliğindedir. İlk mesaj silinirse yanıtlar kalır, ama kimse yeni yanıt ekleyemez. Bir kaydın çalışma dizisinde yanıt verebilmek için kaydın bulunduğu panoyu düzenleme izniniz olmalıdır.",
       "Herkese açık bir proje kanalında konuşmayla ilgisi olmayan bir kaydı güncellemek için yeni bir ileti dizisi başlatın. Aracının Geliştirme bölümüne erişim gerektiren önceki yanıtlara ihtiyacı varsa ilk ileti dizisinde yanıt verin."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Doğrudan mesaj gönderin",
     "steps": [
       "<strong>Oluştur</strong>’a basın ve <strong>Mesaj</strong>’ı seçin. <strong>Yeni mesaj</strong> sayfası açılır.",
-      "<strong>Kime</strong> alanında kişileri ya da ajanları arayın ve seçin.",
+      "<strong>Kime</strong> alanında kişileri ya da ajanları arayın ve seçin. Web sürümünde bir alıcı seçtiğiniz anda eksik alıcı uyarısı kaybolur. Taslağınız korunur. Eşleşme yoksa adın yalnızca bir kısmını yazmayı deneyin.",
       "Mesajınızı yazıp gönderin. Sohbet <strong>Doğrudan mesajlar</strong> altında görünür."
     ],
     "items": [
-      "Bire bir sohbet için bir kişi, grup için birkaç kişi ya da kendinize not için kimseyi seçin.",
+      "Web sürümünde bir öneriye gitmek için Tab, öneriyi seçmek için Enter tuşuna basın. Aramaya devam etmek için alıcı alanına dönün. Klavyeniz birden fazla karakter öneriyorsa önce karakteri onaylayın. Alıcıyı seçmek için Enter tuşuna tekrar basın.",
+      "@ menüsünden bir ajan seçtiğinizde aynı adı taşıyan bir kişi etiketlenmez.",
+      "Göndermeden önce sohbet açılmazsa mesajı düzenleyebilir ve alıcıları değiştirebilirsiniz. Alıcı listesi yüklenmezse taslağınızı kaybetmeden yeniden deneyebilirsiniz.",
+      "Gönderim onaylanmazsa aynı cihazda <strong>Yeni mesaj</strong>’ı yeniden açıp tekrar deneyin. Alıcılar değişmez.",
+      "Bire bir sohbet için bir kişiyi, grup için birden çok kişiyi, kendinize not yazmak için kendi adınızı seçin. Web’de alıcı seçmeden önce uzun bir taslağı kısaltabilirsiniz.",
       "Doğrudan mesajdaki kişiler aynı kalır. Daha fazla kişi eklemek için bir kanal başlatın.",
-      "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir.",
+      "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir. Bir ajanın adı değişirse doğrudan sohbette ve sohbet ayrıntılarında yeni adı görürsünüz. Seçtiğiniz başlıklar aynı kalır.",
       "Bir doğrudan mesajın <strong>Ayrıntılar</strong> bölümünde <strong>Genel</strong>, <strong>Kişiler</strong> ve <strong>Bildirimler</strong> bulunur. Farklı bir ad vermek için bkz. <agentChat>ajanlarla çalışma</agentChat>."
     ]
   },
   "settings": {
     "title": "Bir kanalın ayarlarını değiştirin",
     "text": [
-      "Kanal üstbilgisindeki <strong>Ayrıntılar</strong>’a basın. Kanalın herhangi bir üyesi ayarlarını değiştirebilir; kuruluş sahibi ya da yöneticisi de değiştirebilir. Diğerleri yalnızca okuyabilir. Değişiklikler yaptığınız anda kaydedilir."
+      "Kanal üstbilgisindeki <strong>Ayrıntılar</strong>’a basın. Kanalın herhangi bir üyesi ayarlarını değiştirebilir; kuruluş sahibi ya da yöneticisi de değiştirebilir. Diğerleri yalnızca okuyabilir. Web’de değişiklikler otomatik olarak kaydedilir. Metniniz veya seçiminiz kaydedilmezse Tekrar dene’ye basın. Mobilde metni düzenledikten sonra Kaydet’e dokunun."
     ],
     "steps": [
       "<strong>Ayrıntılar</strong>’ı açın ve <strong>Genel</strong>’de kalın.",
-      "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin."
+      "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin. Web sürümünde, başkalarının yaptığı değişiklikler düzenlemediğiniz alanlarda görünür."
     ],
     "items": [
-      "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar.",
+      "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar. Liste yüklenmezse aramanızı yeniden yazmadan tekrar deneyin.",
       "<strong>Ajanlar.</strong> Bir kuruluş sahibi ya da yöneticisi ajan ekler ve çıkarır. Üyeler <strong>Asistanımı ekle</strong>’yi kullanabilir. Özel bir ajan paylaşılan bir kanala katılamaz ve salt okunur bir kanal ajan kabul etmez.",
       "<strong>Bildirimler.</strong> Üyeler <strong>Bu sohbeti sessize al</strong>’a basabilir. Cihazlarınız yeni mesajlar için sessiz kalır, ama sizi anan mesajlar uyarılarınıza ulaşır. Bkz. <mute>bir sohbeti sessize alma</mute>.",
       "<strong>Webhook’lar.</strong> Başka bir sistemin kanala mesaj göndermesine izin verin. Bkz. <webhooks>kanal webhook’ları</webhooks>."
@@ -141,10 +149,10 @@
       "Duyuruyu yazın, <strong>Onay gerektirir</strong>’i işaretleyin ve gönderin."
     ],
     "items": [
-      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, misafirler ve yazar hariç, her yönetici gönderisi için bildirim gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
-      "Okuyucular <strong>Okudum</strong>’a basar. Onay gerektiren bir duyuruda yanıtlar kapalıdır.",
+      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, misafirler ve yazar hariç, her yönetici gönderisi için bildirim gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır. Kanalı korumalı hâle getirmek için önce zorunlu duyuruları kapatın. Kanalda onay gerektiren duyurular da bulunmamalıdır.",
+      "Okuyucular <strong>Okudum</strong>’a basar. Onay gerektiren bir duyuruda yanıtlar kapalıdır. Onay durumu yüklenmezse duyuru üzerinden tekrar deneyin.",
       "Duyuruyu yazan kişi ve diğer duyuru yöneticileri, kimin onayladığını, kimin onaylamadan gördüğünü ve kimin görmediğini görmek için <strong>Onayları görüntüle</strong> düğmesine basar.",
-      "Duyuruyu paylaşan yönetici <strong>Onaylamayanları hatırlat</strong> düğmesine basabilir."
+      "Duyuruyu paylaşan yönetici <strong>Onaylamayanları hatırlat</strong> düğmesine basabilir. Yalnızca gönderim sırasına alınan hatırlatmalar beklemede sayılır."
     ],
     "after": [
       "Onay istenen kişilerin listesi, duyuruyu paylaştığınızda sabitlenir ve sizi içermez. Paylaşılan bir kanal için bu liste kuruluştur; proje kanalı için ekiptir. Kanala katılmaları gerekmez."
@@ -161,7 +169,7 @@
       "<strong>Ajanlar nasıl yanıt verir</strong> seçeneğini seçin.",
       "<strong>Bu kanal için Jev’i kullan</strong> seçeneğini açın. Jev, ajanların ne zaman yanıt vereceğini, bir mesajı onaylamayı ya da takip işi yapmayı seçmesine yardım eder.",
       "Önemli olanı <strong>Kanal yönergesi</strong> alanına yazın.",
-      "<strong>En düşük güven (%)</strong> değerini ayarlayın. Bunun altında Nessie otomatik bir işlem yapmaz, ama size hitap eden bir ajan yine de yanıt verebilir."
+      "<strong>En düşük güven (%)</strong> değerini ayarlayın. Bunun altında Nessie otomatik bir işlem yapmaz, ama size hitap eden bir ajan yine de yanıt verebilir. Web sürümünde bir alanın değeri geçersizse Nessie, değeri düzeltene kadar kayıtlı ayarları korur."
     ],
     "items": [
       "<strong>Onaylamalar.</strong> Bir <strong>Tepki</strong> seçin ve <strong>Ne zaman kullanılır</strong> alanını açıklayın. <strong>Tepki ekle</strong> bir tane daha ekler; en fazla 16.",
@@ -169,7 +177,7 @@
       "Her sonuç için <strong>Sonraki işlem</strong> seçeneğini <strong>Başka iş yok</strong> olarak ya da bir ajana iş verecek şekilde ayarlayın ve <strong>Ajan için iş</strong> alanını açıklayın. Her kararın en az bir sonucu hiçbir şey yapmamalıdır. Bir ajana iş vermeden önce kanalın bir ajana ihtiyacı vardır."
     ],
     "after": [
-      "Ayarlar değiştirdiğiniz anda kaydedilir. Jev’i kapatmak seçimlerinizi sonraya saklar. Takip işi, ayarları en son kaydeden kişinin erişimiyle çalışır; onaylar yine geçerlidir ve o kişi erişimini kaybederse durur. Kişisel Asistanınız da bu ayarları sizin için okuyabilir ve değiştirebilir."
+      "Web sürümünde değişiklikler otomatik olarak kaydedilir. Mobil cihazda önce yönergeleri girin ve düzenlemeyi bitirince Kaydet’e dokunun. Jev’i kapatmak seçimlerinizi sonraya saklar. Takip işi, ayarları en son kaydeden kişinin erişimiyle çalışır; onaylar yine geçerlidir ve o kişi erişimini kaybederse durur. Kişisel Asistanınız da bu ayarları sizin için okuyabilir ve değiştirebilir."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Kanal üstbilgisinde <strong>Mesajları ara</strong> düğmesine basın.",
       "<strong>Bu kanaldaki mesajlarda ara</strong> alanına yazın. Her sonuç, yazarı, zamanı ve mesajın bir parçasını gösterir.",
-      "Ona gitmek için bir sonuca basın. Aramayı kapatmak için Escape tuşuna basın."
+      "Mesajı ait olduğu konuşmada veya yanıt dizisinde açmak için bir sonuç seçin. Arama başarısız olursa yeniden deneyin. Aramayı kapatmak için Esc tuşuna basın. Web’de bir sonuç yüklenirken sekme değiştirirseniz sonuç açılmaz. Açmak için sonucu yeniden seçin."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Yeniden çıkarmak için <strong>Yıldızlılardan çıkar</strong>’a basın."
     ],
     "after": [
-      "Yıldızlar size ve içinde bulunduğunuz ekibe aittir."
+      "Yıldızlar size ve içinde bulunduğunuz ekibe aittir. Yıldızı menüden veya başka bir cihazda eklemiş olsanız bile konuşma başlığından kaldırabilirsiniz. Grup sohbetinin kendi yıldızı vardır. iPhone veya iPad’de değişiklik kaydedilmezse uyarıyı kapatıp aynı konuşmada tekrar deneyin. Web’de Nessie doğrudan sohbetin yıldızını kaldırırken gelen kutusunu açabilirsiniz."
     ]
   },
   "reminders": {

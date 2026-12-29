@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -131,11 +129,6 @@ private fun DependencyRow(
     onOpen: (String, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val column = session.projColumnName(
-        JSONObject()
-            .put("name", ticket.text("columnName"))
-            .put("systemNameKey", ticket.text("columnSystemNameKey")),
-    )
     val project = ticket.text("projectId")
     NessieListRow(
         session.projTicketTitle(ticket),
@@ -143,13 +136,20 @@ private fun DependencyRow(
         subtitle = projDetails(
             ticket.text("key"),
             if (project != projectId) ticket.text("projectName") else "",
-            column.ifEmpty { session.projStatusLabel(ticket.text("status")) },
+            session.dependencyColumnLabel(ticket),
             session.projTypeName(ticket.obj("type")),
         ),
         leading = projTicketMark(ticket),
         onClick = { onOpen(ticket.id, project) },
     )
 }
+
+private fun PageSession.dependencyColumnLabel(ticket: JSONObject): String =
+    projColumnName(
+        JSONObject()
+            .put("name", ticket.text("columnName"))
+            .put("systemNameKey", ticket.text("columnSystemNameKey")),
+    ).ifEmpty { projStatusLabel(ticket.text("status")) }
 
 /**
  * The search inside *Add dependency*: a title, a number or a key finds any ticket of the team.
@@ -167,57 +167,28 @@ private fun ProjectTicketPicker(
     onPick: (String) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
-    var retries by remember { mutableIntStateOf(0) }
-    var found by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    val query = projTicketSearchText(text)
-    val needsText = query == null && boardId.isEmpty()
-
-    LaunchedEffect(text, retries) {
-        if (needsText) return@LaunchedEffect
-        // The search asks the server; a keystroke waits a moment for the next one.
-        if (text.isNotEmpty()) delay(250)
-        val filter = if (query == null) "boardId=${segment(boardId)}" else "query=${segment(query)}"
-        try {
-            found = session.projRows("/api/v1/tasks/search?limit=25&$filter")
-            failed = false
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            failed = true
-        }
-    }
-
+    val filter = if (text.isBlank() && boardId.isNotEmpty()) "boardId=${segment(boardId)}" else ""
     NessiePageMargin {
         NessieSearchField(text, { text = it }, placeholder = session.proj("ticketPicker.search"))
     }
     if (refusal != null) {
         NessiePageMargin { NessieNotice(refusal, tone = NessieTone.Danger) }
     }
-    val tickets = found?.filter { it.id !in exclude }
-    when {
-        needsText -> NessieEmptyState(session.proj("ticketPicker.typeToSearch"), icon = NessieIconName.Search)
-        failed -> NessieErrorState(session.proj("ticketPicker.error"), onRetry = { failed = false; retries++ })
-        tickets == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
-        tickets.isEmpty() -> NessieEmptyState(session.proj("taskDependencies.noMatches"), icon = NessieIconName.Search)
-        else -> NessieSection {
-            tickets.forEach { ticket ->
-                val alreadyWaits = ticket.id in waiting
-                NessieListRow(
-                    session.projTicketTitle(ticket),
-                    subtitle = projDetails(
-                        ticket.text("key"),
-                        if (alreadyWaits) {
-                            session.proj("taskDependencies.alreadyWaits")
-                        } else {
-                            session.projStatusLabel(ticket.text("status"))
-                        },
-                        session.projTypeName(ticket.obj("type")),
-                    ),
-                    leading = projTicketMark(ticket),
-                    onClick = if (alreadyWaits || busy) null else ({ onPick(ticket.id) }),
-                )
-            }
-        }
+    TicketSearchRows(session, filter, text, exclude, includeColumn = true) { ticket ->
+        val alreadyWaits = ticket.id in waiting
+        NessieListRow(
+            session.projTicketTitle(ticket),
+            subtitle = projDetails(
+                ticket.text("key"),
+                if (alreadyWaits) {
+                    session.proj("taskDependencies.alreadyWaits")
+                } else {
+                    session.dependencyColumnLabel(ticket)
+                },
+                session.projTypeName(ticket.obj("type")),
+            ),
+            leading = projTicketMark(ticket),
+            onClick = if (alreadyWaits || busy) null else ({ onPick(ticket.id) }),
+        )
     }
 }

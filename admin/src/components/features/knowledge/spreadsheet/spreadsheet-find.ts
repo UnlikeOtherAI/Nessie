@@ -4,7 +4,7 @@
 // instant (20 000 cells read in 12 ms on the spike box). Only *replace* goes
 // through the route, so the change lands in the journal like any other batch.
 import type { Model } from '@ironcalc/wasm'
-import { columnIndexToLabel, type SpreadsheetSelection } from '@nessie/schemas'
+import { columnIndexToLabel, SPREADSHEET_MAX_COLUMNS, type SpreadsheetSelection } from '@nessie/schemas'
 
 export type FindOptions = {
   /** Search the formula text rather than the displayed value. */
@@ -30,6 +30,42 @@ export type FindMatch = {
 
 /** The plan's cap: a find box is a navigator, not a report. */
 export const MAX_MATCHES = 200
+
+export type FindRows = ReadonlyMap<number, readonly number[]>
+
+/**
+ * Wasm has no sheet dimensions. getRowsWithData is per column, so scanning
+ * column A alone skips any row without a label there. Gather each populated
+ * row once, in the same order as the server. Yield between groups of columns
+ * so the panel can let the browser paint and cancel a superseded scan.
+ */
+export function* indexFindRows(
+  model: Model, sheets: readonly number[], range?: SpreadsheetSelection,
+): Generator<void, FindRows> {
+  const index = new Map<number, number[]>()
+  for (const sheet of sheets) {
+    const rows = new Set<number>()
+    const last = range?.c1 ?? SPREADSHEET_MAX_COLUMNS
+    for (let column = range?.c0 ?? 1; column <= last; column++) {
+      for (const row of model.getRowsWithData(sheet, column)) {
+        if (!range || (row >= range.r0 && row <= range.r1)) rows.add(row)
+      }
+      if (column % 32 === 0) yield
+    }
+    index.set(sheet, [...rows].sort((a, b) => a - b))
+  }
+  return index
+}
+
+export function readFindRows(scan: ReturnType<typeof indexFindRows>): FindRows
+export function readFindRows(scan: ReturnType<typeof indexFindRows>, deadline: number): FindRows | undefined
+export function readFindRows(scan: ReturnType<typeof indexFindRows>, deadline?: number): FindRows | undefined {
+  do {
+    const next = scan.next()
+    if (next.done) return next.value
+  } while (deadline === undefined || performance.now() < deadline)
+  return undefined
+}
 
 /**
  * Builds the matcher. A malformed user regex is a typing state, not an error
@@ -62,6 +98,8 @@ export const findInModel = (
   sheets: { index: number; name: string }[],
   activeSheet: number,
   options: FindOptions,
+  index?: FindRows,
+  limit = MAX_MATCHES,
 ): FindMatch[] | undefined => {
   const matcher = buildMatcher(options)
   if (!matcher) return options.query ? undefined : []
@@ -69,20 +107,14 @@ export const findInModel = (
   const searched = options.scope === 'workbook'
     ? sheets
     : sheets.filter((sheet) => sheet.index === activeSheet)
+  const range = options.scope === 'range' ? options.selection : undefined
+  const rows = index ?? readFindRows(indexFindRows(model, searched.map(sheet => sheet.index), range))
   const matches: FindMatch[] = []
 
   for (const sheet of searched) {
-    // `getSheetDimensions` does not exist on the wasm binding (decisions.md
-    // §"The two bindings are not structurally interchangeable"); the used range
-    // is whatever `getRowsWithData` / `getColumnsWithData` report.
-    const rows = options.scope === 'range' && options.selection
-      ? rangeRows(options.selection)
-      : Array.from(model.getRowsWithData(sheet.index, 1))
-    for (const row of rows) {
-      const columns = options.scope === 'range' && options.selection
-        ? rangeColumns(options.selection)
-        : Array.from(model.getColumnsWithData(sheet.index, row))
-      for (const column of columns) {
+    for (const row of rows.get(sheet.index) ?? []) {
+      for (const column of model.getColumnsWithData(sheet.index, row).sort()) {
+        if (range && (column < range.c0 || column > range.c1)) continue
         const text = options.inFormulas
           ? model.getCellContent(sheet.index, row, column)
           : model.getFormattedCellValue(sheet.index, row, column)
@@ -95,15 +127,9 @@ export const findInModel = (
           sheetName: sheet.name,
           text,
         })
-        if (matches.length >= MAX_MATCHES) return matches
+        if (matches.length >= limit) return matches
       }
     }
   }
   return matches
 }
-
-const rangeRows = (selection: SpreadsheetSelection): number[] =>
-  Array.from({ length: selection.r1 - selection.r0 + 1 }, (_, index) => selection.r0 + index)
-
-const rangeColumns = (selection: SpreadsheetSelection): number[] =>
-  Array.from({ length: selection.c1 - selection.c0 + 1 }, (_, index) => selection.c0 + index)

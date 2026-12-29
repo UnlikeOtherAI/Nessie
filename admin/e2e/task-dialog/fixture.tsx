@@ -1,9 +1,10 @@
+import { createFixtureLabels } from './labels-fixture'
 import { createDocumentLinksFixture } from './document-links-fixture'
 import { DocumentLinksNavigation, TaskDialogRouter } from './document-links-navigation'
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
-import { applyOverflowFixture } from './overflow-fixture'
+import { COMMENT_IMAGE_ID, createFixtureAttachments, IMAGE_ID, type RemoverId } from './attachments-fixture'
 import { AgentDocumentFixture } from './document-fixture'
 import { createChecklistFixture } from './checklist-fixture'
 import { createEvalsFixture } from './evals-fixture'
@@ -15,49 +16,43 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { Route, Routes } from 'react-router-dom'
-import { BoardColumnRecordSchema, type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
+import {
+  BoardColumnRecordSchema, TaskDependenciesRecordSchema, TicketActivityPageSchema,
+  type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord,
+} from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
-import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import { taskCreateDraftScope } from '../../src/components/features/projects/kanban/task-dialog-draft'
+import { ticketDestinationStorageKey } from '../../src/facades/boards/ticket-destination'
+import { draftKey } from '../../src/hooks/useDraft'
+import { removeStored } from '../../src/lib/draft-storage'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import { inactiveAssignmentRule, ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
+import { first, sibling as siblingProfile } from './fixture-profiles.mjs'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 
 /**
  * The real ticket dialog/card/settings render over a synthetic API transport.
- * `scenario` selects editable/read-only/creation/settings/card/document flows;
- * `work` selects worker states and `delegated=1` exercises the minimal public
- * owner projection. Comments and files come from the shared scenario factories.
- * Fetch-only session/upload bytes are intercepted by the browser runner.
+ * `work` selects worker states and `delegated=1` exercises the minimal public owner projection.
+ * Fetch-only upload bytes are intercepted by the browser runner.
  * Labels/types/columns keep their own board, including the second-board fixtures.
  */
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'details'
+const lifecycle = scenario === 'lifecycle' ? params.get('state') : null
 const theme = params.get('theme')
 if (theme) document.documentElement.dataset.theme = theme
-try {
-  if (params.get('keep') !== '1') {
-    window.localStorage.clear()
-    window.sessionStorage.clear()
-  }
-} catch {
-  // A draft left by a previous run would change what the dialog shows.
-}
-if (['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)) {
-  try {
-    window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
-  } catch {
-    // Without storage the page renders read-only and the settings proof says so.
-  }
-}
 
 const ORG = '10000000-0000-4000-8000-000000000001'
 const PROJECT = '10000000-0000-4000-8000-000000000002' as TaskLabelRecord['projectId']
@@ -73,53 +68,22 @@ const SOURCE = '10000000-0000-4000-8000-000000000007'
 const PERSON = '20000000-0000-4000-8000-000000000001' as NonNullable<TaskRecord['assigneeUserId']>
 const COLLEAGUE = '20000000-0000-4000-8000-000000000002'
 const AGENT = '30000000-0000-4000-8000-000000000001' as NonNullable<TaskRecord['assigneeAgentId']>
-const IMAGE_ID = '40000000-0000-4000-8000-000000000001'
-const PDF_ID = '40000000-0000-4000-8000-000000000002'
-const LINK_ID = '40000000-0000-4000-8000-000000000003'
-const FAILED_ID = '40000000-0000-4000-8000-000000000004'
-const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
-const COMMENT_IMAGE_ID = '40000000-0000-4000-8000-000000000006'
 const T0 = '2026-09-20T09:00:00.000Z'
-type RemoverId = NonNullable<NonNullable<TaskAttachmentRecord['removed']>['byUserId']>
-
 const mirrored = scenario === 'details' || scenario === 'mirrored-readonly'
 const writeMode = scenario === 'mirrored-readonly' ? 'read_only' : 'read_write'
 
-const label = (n: number, name: string, color: string, external = false, boardId = BOARD): TaskLabelRecord => ({
-  boardId,
-  color,
-  createdAt: T0,
-  external,
-  id: `50000000-0000-4000-8000-00000000000${n}`,
-  name,
-  projectId: PROJECT,
-  source: external ? { externalId: `lin-${n}`, provider: 'linear', sourceId: SOURCE } : null,
-  taskCount: [12, 3, 1, 0, 5, 2, 0][n - 1] ?? 0,
-  updatedAt: T0,
-})
-
-// Settings shows the source-owned case too: the name is Linear's, the colour Nessie's.
-const sourceOwned = mirrored || scenario === 'settings'
-let labels: TaskLabelRecord[] = [
-  label(1, 'Bug', '#ef4444', sourceOwned),
-  label(2, 'Frontend', '#3b82f6', sourceOwned),
-  label(3, 'Performance', '#f97316'),
-  label(4, 'Design', '#8b5cf6'),
-  label(5, 'Backend', '#22c55e'),
-  label(6, 'Needs review', '#eab308'),
-  label(7, 'Customer', '#ec4899'),
-]
-// Another board's vocabulary: listed project-wide, never on this ticket.
-const otherBoardLabels: TaskLabelRecord[] = [
-  label(8, 'Research', '#14b8a6', false, OTHER_BOARD),
-  label(9, 'Interview', '#64748b', false, OTHER_BOARD),
-]
+const foreign = params.get('labels') === 'foreign'
+const labelFixture = createFixtureLabels(
+  PROJECT, BOARD, OTHER_BOARD, SOURCE, T0, mirrored || scenario === 'settings', foreign,
+)
+let labels = labelFixture.labels
+const { otherBoardLabels } = labelFixture
 const summary = (record: TaskLabelRecord) =>
   ({ color: record.color, external: record.external, id: record.id, name: record.name })
 
 const task: TaskRecord = {
   agentId: null,
-  archivedAt: null,
+  archivedAt: lifecycle === 'archived' ? T0 : null,
   assigneeAgentId: null,
   assigneeName: 'Jana Nováková',
   assigneeUserId: COLLEAGUE,
@@ -166,79 +130,18 @@ const task: TaskRecord = {
   projectId: PROJECT,
   purpose: 'Large carts render slowly at checkout.',
   runId: null,
-  status: 'in_progress',
+  status: lifecycle === 'archived' ? 'done' : lifecycle ?? 'in_progress',
   storyPoints: null,
   title: 'Speed up checkout for large carts',
   updatedAt: T0,
   viewerCanEdit: scenario !== 'viewer',
 } as unknown as TaskRecord
 
-const attachment = (
-  id: string,
-  filename: string,
-  mime: string,
-  extra: Partial<TaskAttachmentRecord> = {},
-): TaskAttachmentRecord => ({
-  commentId: null,
-  createdAt: T0,
-  downloadPath: `/api/attachments/${id}`,
-  external: null,
-  filename,
-  hasThumbnail: false,
-  height: null,
-  id,
-  inline: false,
-  kind: mime.startsWith('image/') ? 'image' : 'file',
-  mime,
-  removed: null,
-  sizeBytes: '48213',
-  taskId: TASK,
-  thumbnailPath: null,
-  uploaderUserId: PERSON,
-  width: null,
-  ...extra,
+const files = createFixtureAttachments({
+  task, at: T0, personId: PERSON, sourceId: SOURCE, colleagueId: COLLEAGUE, mirrored, params,
 })
-
-let attachments: TaskAttachmentRecord[] = [
-  attachment(IMAGE_ID, 'profile.png', 'image/png', {
-    hasThumbnail: true, height: 180, inline: true, sizeBytes: '184320',
-    thumbnailPath: `/api/attachments/${IMAGE_ID}/thumbnail`, width: 320,
-  }),
-  attachment(LINK_ID, 'Design spec', 'text/uri-list', {
-    downloadPath: 'https://www.figma.com/file/abc/checkout',
-    external: {
-      externalUrl: 'https://www.figma.com/file/abc/checkout', provider: 'linear', sourceId: SOURCE,
-      status: 'link', title: 'Checkout redesign — Figma',
-    },
-    sizeBytes: '0', uploaderUserId: null,
-  }),
-  attachment(FAILED_ID, 'trace.har', 'application/json', {
-    downloadPath: 'https://uploads.linear.app/abc/trace.har',
-    external: {
-      externalUrl: 'https://uploads.linear.app/abc/trace.har', provider: 'linear', sourceId: SOURCE,
-      status: 'failed', title: 'trace.har',
-    },
-    sizeBytes: '0', uploaderUserId: null,
-  }),
-]
-if (!mirrored) attachments = [attachments[0]!, attachment(PDF_ID, 'requirements.pdf', 'application/pdf')]
-applyOverflowFixture(task, attachments, params.get('overflow') === '1', params.get('unsafeIssue'))
-// A file a colleague marked removed two hours ago, with a reason: still here,
-// still downloadable, and not counted on the card.
-attachments = [
-  ...attachments,
-  attachment(REMOVED_ID, 'checkout-v1.pdf', 'application/pdf', {
-    createdAt: '2026-09-19T15:00:00.000Z',
-    removed: {
-      at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      byAgentId: null,
-      byUserId: COLLEAGUE as RemoverId,
-      reason: 'Superseded by v2',
-    },
-    sizeBytes: '96256',
-  }),
-]
-
+const { attachment } = files
+let { attachments } = files
 let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: AGENT, userId: PERSON,
   at: T0, imageId: COMMENT_IMAGE_ID, scenario, mirrored, attachment })
 
@@ -284,8 +187,8 @@ const projects = [
   ...(scenario === 'ticket' ? [{ id: OTHER_PROJECT, memberCount: 1, name: 'Research lab', organizationId: ORG }] : []),
 ]
 
-const checklistFixture = createChecklistFixture(TASK)
-const evalsFixture = createEvalsFixture(TASK)
+const checklistFixture = createChecklistFixture(TASK, params.get('checklist'))
+const evalsFixture = createEvalsFixture(TASK, params)
 const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1',
   params.has('emptyDocs'), params.has('legacyTicketFolder'), task.title ?? 'Ticket documents')
 const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)
@@ -297,6 +200,12 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  const missing = params.get('destination')
+  if ((missing === 'projects' && route === '/api/v1/tasks/projects')
+    || (missing === 'boards' && route === `/api/v1/tasks/projects/${PROJECT}/boards`)) {
+    params.delete('destination')
+    throw new ApiClientError('Destination unavailable', 'UNAVAILABLE', 503)
+  }
   if (documentLinksFixture.handles(route)) return documentLinksFixture.get(route)
   if (checklistFixture.handles(route)) return checklistFixture.get()
   if (evalsFixture.handles(route)) return evalsFixture.get()
@@ -309,16 +218,35 @@ const get = async (path: string) => {
   if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
   if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
   if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
-  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return structuredClone([board, otherBoard])
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) {
+    return structuredClone(params.has('archivedResearch') ? [board] : [board, otherBoard])
+  }
   if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
-  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
-  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) {
+    if (params.get('labels') === 'retry') {
+      params.delete('labels')
+      throw new ApiClientError('Board labels unavailable', 'UNAVAILABLE', 503)
+    }
+    return { labels }
+  }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) {
+    return { labels: params.has('retiredInterview') ? otherBoardLabels.slice(0, 1) : otherBoardLabels }
+  }
   if (route === `/api/v1/tasks/projects/${PROJECT}/sources`) return []
   if (route === `/api/v1/tasks/projects/${PROJECT}/sources/${SOURCE}`) {
     return { connectionOwnerDisplayName: 'Ondřej Rafaj', id: SOURCE, provider: 'linear', writeMode }
   }
   if (route === `/api/v1/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
   if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments }
+  if (route === `/api/v1/tasks/${TASK}/live-verification`) return null
+  if (route === `/api/v1/tasks/${TASK}/dependencies`) {
+    return TaskDependenciesRecordSchema.parse({ taskId: TASK, dependencies: [], blocking: [] })
+  }
+  if (route === `/api/v1/tasks/${TASK}/activity`) {
+    return TicketActivityPageSchema.parse({
+      entries: [], more: false, next: null, end: 'history', retention: { kind: 'with_thing' },
+    })
+  }
   if (route === `/api/v1/knowledge/tasks/${TASK}/pages`) return documentsFixture.get()
   if (route === `/api/v1/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
   return []
@@ -328,9 +256,14 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
-  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/assign` && params.has('assignFailOnce')) {
-    params.delete('assignFailOnce')
-    throw new ApiClientError('Assignment unavailable', 'INTERNAL', 503)
+  const failOnce = method === 'PATCH' && route === `/api/v1/tasks/${TASK}` ? 'editFailOnce'
+    : method === 'POST' && route === `/api/v1/tasks/${TASK}/assign` ? 'assignFailOnce' : null
+  if (failOnce && params.has(failOnce)) {
+    params.delete(failOnce)
+    throw new ApiClientError('Ticket unavailable', 'INTERNAL', 503)
+  }
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/transition`) {
+    return { ...task, status: body?.status }
   }
   if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
@@ -338,7 +271,11 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
   if (evalsFixture.handles(route)) return evalsFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) {
+    if (params.get('labels') === 'hold') {
+      await new Promise<void>(resolve => { Object.assign(window, { releaseLabel: () => resolve() }) })
+    }
     const name = String(body?.name)
+    if (foreign && name === 'Late import') labels = [...labels, labelFixture.imported(name, 0)]
     const existing = labels.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
     if (existing) {
       throw new ApiClientError('A label with this name exists', 'LABEL_NAME_TAKEN', 409, { label: existing })
@@ -428,6 +365,26 @@ const client = {
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
+// No session restoration or browser sign-in writes. A failed renewal would
+// also clear the mock boards and remount the label picker during an edit.
+const signedIn = ['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)
+const profile = params.get('team') === 'sibling' ? siblingProfile : first
+const session = {
+  me: signedIn ? profile : null, token: signedIn ? 'isolated-task-dialog' : null,
+  sessionMode: 'renewable', sessionState: signedIn ? 'authenticated' : 'unauthenticated',
+  startupSettled: true, refreshAccessToken: async () => null,
+} as AuthSessionContextValue
+if (signedIn) {
+  const { organizationId, teamId } = profile.context
+  const userId = profile.user.id
+  activateTeamContent({ apiOrigin: location.origin, organizationId, teamId, userId })
+  if (scenario === 'ticket' && params.get('keep') !== '1') {
+    removeStored(ticketDestinationStorageKey(organizationId, teamId, userId))
+    const draft = draftKey('task', taskCreateDraftScope({}))
+    if (draft) removeStored(draft)
+  }
+}
+
 const Scenario = () => {
   const { me } = useAuthSession()
   if (scenario === 'viewer-back' && !me) return null
@@ -485,11 +442,13 @@ const Scenario = () => {
   }
   if (scenario === 'ticket') {
     return (
-      <TaskDialog
-        onClose={() => {}}
-        onCreated={(created) => Object.assign(window, { taskDialogCreated: created })}
-        open
-      />
+      <div data-ticket-team={me?.context.teamId}>
+        <TaskDialog
+          onClose={() => {}}
+          onCreated={(created) => Object.assign(window, { taskDialogCreated: created })}
+          open
+        />
+      </div>
     )
   }
   return (
@@ -504,18 +463,10 @@ const Scenario = () => {
   )
 }
 
-// The dialog's words come from the catalogues; without them every label is its
-// key, and the runner finds nothing by the name a person reads. The product's
-// default language, not the machine's: the runner reads British copy.
-try {
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
-} catch {
-  // Without storage the machine's language decides, and British copy may not match.
-}
-await initializeLocalization()
+await loadEnglishCatalogues()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <TaskDialogRouter
@@ -533,6 +484,6 @@ createRoot(document.getElementById('root')!).render(
           </TaskDialogRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

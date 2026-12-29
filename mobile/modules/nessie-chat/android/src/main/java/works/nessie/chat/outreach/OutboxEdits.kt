@@ -92,11 +92,12 @@ internal class OutboxEdit {
     private val turn = Mutex()
     private var pending: OutboxWrite? = null
     private var sitting = UUID.randomUUID().toString()
-    private var lastWrite = SystemClock.elapsedRealtime()
+    private var lastWrite: Long? = null
 
     val editable get() = shown?.editable == true && conflict == null
     val dirty get() = shown?.let { it.settled(draft) != it.settled() } == true
-    val unsaved get() = saving || dirty || conflict != null || note.isNotEmpty()
+    val blocksQueue get() = saving || dirty || conflict != null
+    val unsaved get() = blocksQueue || note.isNotEmpty()
 
     fun text(name: String) = draft[name] as? String ?: ""
 
@@ -149,7 +150,8 @@ internal class OutboxEdit {
             ?: OutboxWrite(saved.revision, words).also {
                 val now = SystemClock.elapsedRealtime()
                 // One sitting is one version in the revision history, however often it saves itself.
-                if (now - lastWrite > SITTING_MS) sitting = UUID.randomUUID().toString()
+                val previous = lastWrite
+                if (previous != null && now - previous > SITTING_MS) sitting = UUID.randomUUID().toString()
                 lastWrite = now
                 pending = it
             }
@@ -192,6 +194,9 @@ internal object OutboxEdits {
         if (scope != key) edits.clear()
         scope = key
     }
+
+    @Synchronized fun blocksQueue(route: PageRoute, id: String): Boolean =
+        route.preferenceKey(route.generation) == scope && edits["$outboxApi/items/$id"]?.blocksQueue == true
 
     /** The reader still has to fetch the message before it shows what was typed. */
     @Synchronized fun get(route: PageRoute, path: String): OutboxEdit {

@@ -19,13 +19,14 @@ internal data class ThreadInboxDirectory(
     val agents: List<JSONObject>,
     val people: Map<String, JSONObject>,
     val family: Boolean,
+    val channelsFailed: Boolean,
 )
 
 @Composable
-internal fun rememberThreadInboxDirectory(session: PageSession, version: Int): ThreadInboxDirectory {
-    val channels = readPage(session.route.owner, version) {
+internal fun rememberThreadInboxDirectory(session: PageSession, version: Int, channelRetry: Int): ThreadInboxDirectory {
+    val channels = readPage(session.route.owner, version + channelRetry) {
         session.page("/api/v1/messaging/channels").rows("data")
-    }.value.orEmpty()
+    }
     val roster = readPage(session.route.owner, version) {
         session.page("/api/v1/agents?scope=all").rows("data")
     }.value.orEmpty()
@@ -38,10 +39,11 @@ internal fun rememberThreadInboxDirectory(session: PageSession, version: Int): T
     val viewer = readPage(session.route.owner, version) { session.get("/api/auth/me") }.value
     val family = viewer?.obj("context")?.text("teamInterface") == "family"
     return ThreadInboxDirectory(
-        channels.associateBy { it.id },
+        channels.value.orEmpty().associateBy { it.id },
         conversationRoster(roster, assistant, family, session.copy),
         people.associateBy { it.id },
         family,
+        channels.failed && channels.value == null,
     )
 }
 
@@ -73,7 +75,8 @@ internal fun ConversationInboxCard(
     val channel = directory.channels[channelId]
     val room = if (channel?.text("type") == "dm") channel.conversationLabel() else "#${row.text("channelLabel")}"
     val route = ConversationRoute(channelId, threadId, rootId, "replies", false)
-    val target = if (title.isEmpty()) "${route.threadPath}/replies/${segment(rootId)}" else route.threadPath
+    val repliesPath = "${route.threadPath}/replies/${segment(rootId)}"
+    val target = if (title.isEmpty()) repliesPath else route.threadPath
     val unread = row.optBoolean("unread")
     val count = row.optInt("replyCount")
     val status = listOfNotNull(
@@ -94,7 +97,7 @@ internal fun ConversationInboxCard(
             NessieButton(session.threadWord("threadInbox.openThread"), { session.open(target) },
                 size = NessieButtonSize.Compact)
         }
-        if (channel != null) InboxThread(session, route, channel, row, directory, target)
+        if (channel != null) InboxThread(session, route, channel, row, directory, repliesPath)
         else {
             NessieText(row.obj("root").preview(session.copy))
             NessieText(row.obj("latestReply").preview(session.copy))
@@ -109,10 +112,28 @@ private fun InboxThread(
     channel: JSONObject,
     row: JSONObject,
     directory: ThreadInboxDirectory,
-    target: String,
+    repliesPath: String,
 ) {
     val copy = session.copy
     val actions = rememberActions()
+    // As in the full conversation, only a confirmed ordinary thread or a
+    // ticket the viewer can edit can offer a reply box.
+    val check = route.thread != channel.text("defaultThreadId") && channel.text("dashboardId").isEmpty()
+    val work = if (check) {
+        val ticket = readPageWithPolicy(route.channel to route.thread, actions.version, clearOnAccessLoss = true) {
+            session.ticketAccess(route.channel, route.thread)
+        }
+        if (ticket.failed) {
+            NessieErrorState(session.threadWord("threadInbox.loadError"), layout = NessieStateLayout.Inline,
+                onRetry = actions::refresh)
+            return
+        }
+        if (ticket.value == null || ticket.loading) {
+            NessieSpinner(label = copy("Loading…"))
+            return
+        }
+        ticket.value.takeIf { it.has("viewerCanPost") }
+    } else null
     // Not observing: a card reads its thread when the list says it moved, and holds no live stream.
     val state = rememberConversationTranscript(session, route, false, actions)
     val latest = row.obj("latestReply").id
@@ -123,7 +144,7 @@ private fun InboxThread(
         } catch (error: CancellationException) { throw error }
         catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
     }
-    if (state.failed || state.withdrawn) {
+    if (state.failed || state.withdrawn || (state.ready && state.parent == null)) {
         NessieErrorState(session.threadWord("threadInbox.loadError"), layout = NessieStateLayout.Inline,
             onRetry = { state.refresh++ })
         return
@@ -134,12 +155,15 @@ private fun InboxThread(
     }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     val draft = rememberConversationDraft(session, route)
+    val refusal = conversationPostRefusal(channel, route.root, state.parent)
+    val writable = refusal == null && work?.optBoolean("viewerCanPost") != false
+    val room = if (writable) channel else JSONObject(channel.toString()).put("viewerCanPost", false)
     val changes = remember(state) { ConversationMessageChanges() }
     var thoughts by remember(state) { mutableStateOf<String?>(null) }
     val replies = state.rows.sortedBy { it.transcriptTime() }.takeLast(recentReplyCount)
     val hidden = (row.optInt("replyCount") - recentReplyCount).coerceAtLeast(0)
     @Composable fun message(value: JSONObject) {
-        EmbeddedConversationMessage(session, route, channel, directory.agents, directory.people, value, state,
+        EmbeddedConversationMessage(session, route, room, directory.agents, directory.people, value, state,
             actions, changes, older = value.id != replies.lastOrNull()?.id, family = directory.family) { thoughts = it }
     }
     CompositionLocalProvider(
@@ -152,7 +176,7 @@ private fun InboxThread(
                 val spoken = session.threadCount("threadInbox.openEarlierReplies", hidden)
                 NessieTranscriptDivider(
                     session.threadCount("threadInbox.earlierReplies", hidden),
-                    Modifier.clickable { session.open(target) }.semantics { contentDescription = spoken },
+                    Modifier.clickable { session.open(repliesPath) }.semantics { contentDescription = spoken },
                 )
             }
             for (reply in replies) key(reply.id) { message(reply) }
@@ -172,7 +196,9 @@ private fun InboxThread(
             }
         }
     }
-    if (channel.optBoolean("viewerCanPost", true)) {
+    if (refusal != null) ConversationPostRefusalNotice(session, refusal)
+    else if (work != null) ConversationTicketNotice(session, work)
+    if (writable) {
         val agent = directory.agents.firstOrNull { it.id == row.text("threadAgentId") }
         ConversationComposer(session, route, channel, agent, false, directory.agents, draft, state,
             family = directory.family)
@@ -180,5 +206,5 @@ private fun InboxThread(
     thoughts?.let { run ->
         ConversationActivity(session, route, run, null, directory.agents, directory.people) { thoughts = null }
     }
-    ConversationMessageSheets(session, route, channel, state, actions, changes)
+    ConversationMessageSheets(session, route, room, state, actions, changes)
 }

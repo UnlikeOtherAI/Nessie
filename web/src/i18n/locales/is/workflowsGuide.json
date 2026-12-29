@@ -27,21 +27,23 @@
     "title": "Teiknaðu vinnuflæði",
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Vinnuflæði</strong> og veldu <strong>Nýtt vinnuflæði</strong>.",
-      "Gefðu því heiti í reitnum efst.",
-      "Bættu fyrsta skrefinu við úr flísunum vinstra megin á teikniborðinu, eða hægrismelltu á teikniborðið. Á snertiskjá, ýttu og haltu. Vinnuflæði byrjar venjulega á kveikjuskrefi.",
+      "Gefðu því heiti í reitnum efst. Ef þú ferð af síðunni áður en þú stofnar verkflæðið geturðu sótt drögin með því að opna nýtt verkflæði aftur í sama teymi og vafra.",
+      "Bættu fyrsta skrefinu við úr flísunum vinstra megin á teikniborðinu, eða hægrismelltu á teikniborðið. Á snertiskjá, ýttu og haltu. Til að byrja með kveikju skaltu velja <strong>Kveikjur</strong> og síðan tegund kveikjunnar.",
       "Bættu næsta skrefi við með <strong>+</strong> á úttaki fyrra skrefsins. Nýja skrefið er sett á eftir því og tengt.",
-      "Veldu skref til að opna <strong>Stillingar skrefs</strong>. Gefðu því <strong>Heiti</strong> og fylltu út reitina fyrir gerð þess.",
-      "Veldu <strong>Búa til vinnuflæði</strong>. Frá því augnabliki vistar vinnuflæðið sig sjálft þegar þú breytir því."
+      "Veldu skref til að opna <strong>Stillingar skrefs</strong>. Gefðu því <strong>Heiti</strong> og fylltu út reitina fyrir gerð þess. Þegar þú breytir hliði sérðu á númeri skilyrðisins hvaða niðurstaða og fjarlægingarhnappur tilheyra því. Á vefnum ferðu með Tab á heiti skrefs og ýtir á Enter eða bilslána til að opna stillingar þess.",
+      "Veldu <strong>Búa til vinnuflæði</strong>. Frá því augnabliki vistar vinnuflæðið sig sjálft þegar þú breytir því. Þegar þú ferð úr ritlinum sendir Nessie allar breytingar sem bíða. Ef tengingin rofnar þegar þú vistar geturðu reynt að vista aftur án þess að keyra verkflæðið."
     ],
     "items": [
-      "<strong>Tengingar:</strong> dragðu frá úttaki skrefs að næsta skrefi. Sérhvert skref verður að vera hluti af einni keðju. Skref hefur eina tengingu út, nema flokkari, sem hefur eina fyrir hverja niðurstöðu. Greinar geta ekki sameinast aftur og keðjan getur ekki farið í hring.",
+      "<strong>Tengingar:</strong> dragðu frá úttaki skrefs að næsta skrefi. Á vefnum geturðu líka valið úttakið og síðan inntak næsta skrefs með því að smella, pikka eða ýta á Enter eða bilslána. Ýttu á Esc til að hætta við. Sérhvert skref verður að vera hluti af einni keðju. Skref hefur eina tengingu út, nema flokkari, sem hefur eina fyrir hverja niðurstöðu. Greinar geta ekki sameinast aftur og keðjan getur ekki farið í hring. Við einkunnagjöf byrjar fyrsta bilið alltaf á 0. Þegar bili er bætt við skiptist síðasta bilið sem rúmar nýtt upphafsgildi í tvennt.",
       "<strong>Færsla um:</strong> <strong>Velja (V)</strong> dregur skref og <strong>Færa um (H)</strong> dregur teikniborðið. <strong>Sýna öll skref</strong> passar allt vinnuflæðið á skjáinn.",
       "<strong>Fjarlægja skref:</strong> veldu það og veldu <strong>Fjarlægja skref</strong>, eða ýttu á Delete. Nessie spyr fyrst, því ekki er hægt að afturkalla.",
       "<strong>Í forritum fyrir síma:</strong> dragðu skref til að færa það. Til að tengja tvö skref, ýttu á úttak fyrra skrefsins og veldu það næsta af listanum."
     ],
     "after": [
-      "Ef einhver annar vistar sama vinnuflæði meðan þú breytir því, segir hausinn <strong>Einhver annar vistaði þetta vinnuflæði — teikniborðið þitt er geymt</strong>. Veldu <strong>Halda mínu</strong> til að vista þitt, eða <strong>Taka þeirra</strong> til að hlaða þeirra útgáfu.",
-      "Þú getur líka beðið Persónulega aðstoðarmanninn þinn um að semja vinnuflæði og opnað það síðan hér."
+      "Ef einhver annar vistar sama vinnuflæði meðan þú breytir því, segir hausinn <strong>Einhver annar vistaði þetta vinnuflæði — teikniborðið þitt er geymt</strong>. Veldu <strong>Halda mínu</strong> til að vista þitt, eða <strong>Taka þeirra</strong> til að hlaða þeirra útgáfu. Báðir valkostirnir birtast í viðvöruninni. Ef þú heldur breytingunum þínum skrifarðu yfir nýrri útgáfuna. Ef vistað verkflæði hleðst ekki skaltu reyna aftur til að sjá skrefin. Þegar þú hleður útgáfu hins notandans koma heiti og skref verkflæðisins úr þeirri útgáfu í stað breytinganna þinna.",
+      "Þú getur líka beðið Persónulega aðstoðarmanninn þinn um að semja vinnuflæði og opnað það síðan hér.",
+      "Ef þú afturkallar breytingu á vefnum sem ekki tókst að vista og endurheimtir hana síðan birtist Reyna aftur á ný.",
+      "Ef þú ferð til baka á vefnum á meðan Nessie býr til verkflæði helst ritillinn lokaður. Síðari breytingar varðveitast í drögunum."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Til að senda niðurstöðu frá einu skrefi í það næsta, notaðu <strong>Nota úttak fyrra skrefs</strong> eða límdu tákn eins og <code>steps.STEP.output.result</code> í tvöföldum krullusvigum í reit. Nessie fyllir það inn þegar keyrslan fer af stað.",
-      "Innflutt vinnuflæði geta líka innihaldið skrefið <strong>Ræsa umhverfi</strong>."
+      "Innflutt vinnuflæði geta líka innihaldið skrefið <strong>Ræsa umhverfi</strong>.",
+      "Í umbreytingarskrefi skaltu velja reit úr sýnishorninu til að sjá gildi hans. Skildu upprunann eftir auðan til að setja inn alla slóðina. Ef þú velur úttak úr fyrra skrefi sem uppruna byrjar slóðin þar."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Fyrir <strong>Velja einn valkost</strong>, nefndu tvær til 16 niðurstöður og segðu hvenær eigi að velja hverja. Stilltu <strong>Lágmarksvissa (%)</strong> til að senda vafasöm svör í <strong>Óviss</strong>. Við 0 er alltaf tekin besta ágiskunin.",
       "Fyrir <strong>Já eða nei</strong>, stilltu <strong>Já frá (%)</strong> og, ef það hjálpar, lýstu hvað teljist já og hvað nei.",
       "Fyrir <strong>Stig</strong>, lýstu <strong>Kvarðanum</strong> í tveimur til tíu þrepum, lægsta fyrst, og skiptu síðan 0 til 100 í allt að átta <strong>Bil</strong>.",
-      "Fyrir hverja niðurstöðu, veldu <strong>Halda áfram á eigin leið</strong> eða <strong>Stoppa hér</strong>. Að minnsta kosti ein verður að halda áfram.",
+      "Fyrir hverja niðurstöðu, veldu <strong>Halda áfram á eigin leið</strong> eða <strong>Stoppa hér</strong>. Að minnsta kosti ein verður að halda áfram. Nýir valkostir og stigabil sleppa nöfnum sem eru þegar í notkun.",
       "Bættu við skrefum eftir hverja niðurstöðu með eigin <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Lagfærðu keyrslu sem mistókst eða var stöðvuð",
     "steps": [
-      "Veldu <strong>Hvað mistókst?</strong> á listanum yfir vinnuflæði, eða opnaðu keyrsluna úr uppsetningu hennar.",
+      "Veldu <strong>Hvað mistókst?</strong> á listanum yfir vinnuflæði, eða opnaðu keyrsluna úr uppsetningu hennar. Ef tengill á keyrslu eða áætlun verkbeiðni opnast ekki skaltu reyna aftur. Þegar þú lokar keyrslunni er auðkenni hennar fjarlægt úr vefslóðinni.",
       "Lestu villuna á keyrslunni og á skrefinu sem mistókst. <strong>Inntak</strong> og <strong>Úttak</strong> sýna það sem skrefið fékk og skilaði.",
       "Lagfærðu orsökina, veldu síðan <strong>Reyna aftur</strong>. Nessie ræsir nýja keyrslu og sýnir hvaða keyrsla hún er endurtekning á."
     ],
@@ -146,7 +149,8 @@
       "<strong>Sleppa</strong> sleppir skrefi sem bíður eða er stöðvað."
     ],
     "after": [
-      "Þessar stýringar eru fyrir eigendur og stjórnendur stofnunar. Keyrsla sem mistekst með <strong>Þetta vinnuflæði keyrir sem þjónusta. Einhver manneskja verður að ræsa vinnuflæðið til að keyra þetta umboðsmannsskref.</strong> var ræst sjálfkrafa: veldu <strong>Ræsa keyrslu</strong> til að keyra hana með þínum eigin heimildum."
+      "Þessar stýringar eru fyrir eigendur og stjórnendur stofnunar. Keyrsla sem mistekst með <strong>Þetta vinnuflæði keyrir sem þjónusta. Einhver manneskja verður að ræsa vinnuflæðið til að keyra þetta umboðsmannsskref.</strong> var ræst sjálfkrafa: veldu <strong>Ræsa keyrslu</strong> til að keyra hana með þínum eigin heimildum.",
+      "Þegar þú gerir hlé á keyrslu eða hættir við hana hverfa samþykkishnapparnir. Veldu <strong>Endurnýja keyrslu</strong> til að sjá stöðuna."
     ]
   },
   "transfer": {

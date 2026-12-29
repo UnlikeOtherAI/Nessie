@@ -1,9 +1,59 @@
+import { ApiClientError } from '@nessie/client-core'
+
 /** What a list source tells the list's state: one query, as React Query reports it. */
 export type ListSource = {
   isPending: boolean
   isError: boolean
   hasNextPage: boolean
   rowCount: number
+  nextFailed?: boolean
+}
+
+export type ConversationPageFailure = { scope: string; cursor: string | null }
+
+/** A second press should join a pending append. A poll, however, only reads
+ * known pages. Let the explicit request for an older page supersede it. */
+export const fetchOlderConversations = (query: {
+  isFetchingNextPage: boolean
+  fetchNextPage: () => unknown
+}) => {
+  if (!query.isFetchingNextPage) void query.fetchNextPage()
+}
+
+const accessRefused = (error: unknown) =>
+  error instanceof ApiClientError && [401, 403, 404].includes(error.status)
+
+/** A poll re-reads the successful pages only. It can restore access, but it
+ * cannot resolve a failed append if the same cursor is still waiting. */
+export const conversationPageFailure = (
+  held: ConversationPageFailure | null, scope: string, cursor: string | null,
+  query: { error: unknown; isFetchNextPageError: boolean; isSuccess: boolean },
+): ConversationPageFailure | null => {
+  const prior = held?.scope === scope ? held : null
+  if (accessRefused(query.error)) return prior?.cursor === null ? prior : { scope, cursor: null }
+  if (prior?.cursor === null && !query.isSuccess) return prior
+  if (!cursor) return null
+  if (prior?.cursor === cursor) return prior
+  return query.isFetchNextPageError ? { scope, cursor } : null
+}
+
+/** An older page can fail after the reader has already opened a list. Keep
+ * those rows on a temporary failure, but never on a refusal of access. */
+export const conversationPageSource = (query: {
+  error: unknown
+  hasNextPage: boolean
+  isError: boolean
+  isFetchNextPageError: boolean
+  isLoadingError: boolean
+  isPending: boolean
+  pageFailure?: ConversationPageFailure | null
+}, rowCount: number, split: boolean): ListSource => {
+  const refused = query.pageFailure?.cursor === null || accessRefused(query.error)
+  const nextFailed = (query.isFetchNextPageError || Boolean(query.pageFailure)) && !refused
+  return {
+    rowCount, hasNextPage: query.hasNextPage, isPending: query.isPending, nextFailed,
+    isError: refused || (split ? query.isLoadingError : query.isError && !nextFailed),
+  }
 }
 
 /**
@@ -81,9 +131,10 @@ export const conversationListLayout = (input: {
   folds: readonly ListSource[]
 }): ConversationListLayout => {
   const exchanges = input.exchanges ? [input.exchanges] : []
+  const pageNote = input.chats.nextFailed || input.exchanges?.nextFailed ? 'failed' : null
   if (!input.ongoing) {
     return { state: conversationListState([input.chats, ...exchanges, ...input.folds]),
-      ongoing: 'rows', chats: 'rows', exchanges: 'rows', note: null }
+      ongoing: 'rows', chats: 'rows', exchanges: 'rows', note: pageNote }
   }
   const chats = splitHalfSlot(input.chats)
   const exchangeSlot = input.exchanges ? splitHalfSlot(input.exchanges) : 'rows'
@@ -92,7 +143,7 @@ export const conversationListLayout = (input: {
     ongoing: splitHalfSlot(input.ongoing),
     chats,
     exchanges: exchangeSlot,
-    note: chats !== 'rows' ? chats : exchangeSlot !== 'rows' ? exchangeSlot : null,
+    note: chats !== 'rows' ? chats : exchangeSlot !== 'rows' ? exchangeSlot : pageNote,
   }
 }
 

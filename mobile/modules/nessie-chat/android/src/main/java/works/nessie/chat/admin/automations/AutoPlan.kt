@@ -28,7 +28,7 @@ internal fun AutoPlan(session: AdminSession) {
         advanced != null && model.pinned == null && model.canManage == true -> AutoScreen(session, title, sheet) {
             planHead(model)
             field("advanced-json", adminText("workflows.advancedJson"), advanced, area = true, limit = 200_000,
-                verbatim = true) { model.advanced = it }
+                verbatim = true) { model.editAdvanced(it) }
             tail()
         }
         else -> key(planCanvas(model)) {
@@ -45,6 +45,9 @@ private fun planCanvas(model: AutoPlanModel): String {
 
 private fun AutoLines.planNote(model: AutoPlanModel) {
     if (model.message.isNotEmpty()) notice("message", model.message)
+    else if (!model.busy && model.needsSaveForPublication) {
+        notice("message", adminText("workflows.editorV2.saveBeforePublish"))
+    }
 }
 
 private fun AutoLines.planWaiting(model: AutoPlanModel) {
@@ -67,7 +70,7 @@ private fun AutoLines.planHead(model: AutoPlanModel) {
     button("save", adminText("workflows.v2.save"), primary = true) { model.save() }
     toggle("advanced", adminText("workflows.advancedJson"), model.advanced != null) {
         val shown = if (model.isTicket) model.plan ?: AutoValue.NULL else model.graph
-        model.advanced = if (model.advanced == null) shown.pretty() else null
+        model.editAdvanced(if (model.advanced == null) shown.pretty() else null)
     }
 }
 
@@ -101,7 +104,9 @@ private fun AutoLines.planTeam(model: AutoPlanModel) {
     field("name", adminText("workflows.workflowName"), model.draft.name,
         detail = version ?: adminText("workflows.draft"), disabled = model.pinned != null) { model.rename(it) }
     if (model.pinned != null) return
-    if (model.draft.id.isNotEmpty()) button("publish", adminText("workflows.v2.publish")) { model.publish() }
+    if (model.draft.id.isNotEmpty()) {
+        button("publish", adminText("workflows.v2.publish"), disabled = !model.canPublish) { model.publish() }
+    }
     if (published == null) return
     button("install", adminText("workflows.install")) { model.install() }
     val installations = published["installations"].items
@@ -160,6 +165,7 @@ private fun AutoLines.planControls(model: AutoPlanModel, run: AutoValue) {
             model.control(command)
         }
     }
+    if (!run.acceptsWorkflowDecisions) return
     for ((id, result) in run["results"].fields.toSortedMap()) {
         val question = run["questions"][id].text
         val outcome = result["outcome"].text

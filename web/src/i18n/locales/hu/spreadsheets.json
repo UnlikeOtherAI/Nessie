@@ -49,9 +49,9 @@
       "items": [
         "<strong>Képletek és formázás.</strong> A képletek, a számformátumok, a betűtípusok, a színek, a szegélyek, a rögzített sorok és oszlopok, valamint több munkalap egy spreadsheetben mind működnek. A <strong>Formátum</strong> megjeleníti vagy elrejti a formázó eszköztárat.",
         "<strong>Rendezés.</strong> Jelöljön ki egy tartományt, és nyomja meg a <strong>Rendezés…</strong> gombot. Rendezzen egy vagy több oszlop szerint, és jelölje be az <strong>Az adatoknak van fejléc-sora</strong> lehetőséget, hogy a címsorok felül maradjanak.",
-        "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrjön a kipipált értékekre, vagy olyan feltételre, mint a <strong>Nagyobb mint</strong> vagy a <strong>Szöveg tartalmazza</strong>. A rács fölötti sáv felsorolja a használt szűrőket; a <strong>Mind törlése</strong> eltávolítja őket. Az értékek változása után a <strong>Újra alkalmazás</strong> ismét ellenőrzi a sorokat a szűrők szerint.",
-        "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival.",
-        "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal.",
+        "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrjön a kipipált értékekre, vagy olyan feltételre, mint a <strong>Nagyobb mint</strong> vagy a <strong>Szöveg tartalmazza</strong>. A rács fölötti sáv felsorolja a használt szűrőket; a <strong>Mind törlése</strong> eltávolítja őket. Az értékek változása után a <strong>Újra alkalmazás</strong> ismét ellenőrzi a sorokat a szűrők szerint. Az első szűrőhöz jelölj ki egy tartományt a fejlécsorral együtt, vagy egyetlen cellát, ha a teljes munkalapot szeretnéd szűrni.",
+        "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival. Láthatja a módosított cellák számát és legfeljebb három olyan cella címét, amelyet nem sikerült módosítani. A keresés megnyitása előtt jelölje ki a tartományt. A találatok közötti léptetéskor a tartomány változatlan marad. Az „Összes cseréje” egyszerre legfeljebb 200 egyező cellát dolgoz fel. Ha maradnak találatok, jelöljön ki kisebb tartományt. A keresés azokra a sorokra is kiterjed, amelyekben az A oszlop cellája üres. A keresés módosítása után várja meg az új találatokat, mielőtt elindítja a cserét.",
+        "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal. A visszatéréshez nyomja meg ugyanezt a gombot vagy az Esc billentyűt.",
         "<strong>Telefonon vagy táblagépen.</strong> Az alkalmazásokban koppintson egy cellára a kijelöléséhez, majd újra a szerkesztéséhez. Tartomány kijelöléséhez húzza a kerek fogantyúkat, teljes sorhoz vagy oszlophoz pedig koppintson a fejlécre. Képlet írása közben egy cellára koppintva a cella címe kerül be. Oszlop szélességének módosításához jelölje ki az oszlopot, és húzza a fejlécén lévő fogantyút.",
         "Ha a mobilalkalmazásban beilleszt egy tartományt, az üres cellák törlik a megfelelő célcellák tartalmát. Ha csak egy munkalapon keres, a keresés a következőként megnyitott munkalapon folytatódik."
       ]
@@ -85,9 +85,9 @@
         "A spreadsheetnek nincs piszkozata és nincs Közzététel gombja: amit beír, azonnal mentődik. A verziók a biztonsági hálója."
       ],
       "items": [
-        "A <strong>Verzió mentése</strong> egy elnevezett verziót ment, amelyhez visszatérhet.",
-        "A Nessie magától is készít verziót, mielőtt bármi pusztító történne, például sorok törlése előtt, egy néhány csendes perc után, és minden 200 szerkesztésnél. Egy szalag megnevezi, mi történt és ki tette, mellette a <strong>Visszaállítás</strong> gombbal.",
-        "Az <strong>Előzmények</strong> felsorolja a verziókat. Bármelyiket letöltheti .xlsx formátumban, vagy visszaállíthat egyet; az aktuális állapot előbb verzióként mentődik, így a visszaállítás soha nem veszít el semmit."
+        "A <strong>Verzió mentése</strong> egy elnevezett verziót ment, amelyhez visszatérhet. Ha a mentés sikertelen, a beírt név megmarad. Ha a visszaállítás sikertelen, próbálkozzon újra az értesítésből vagy a megerősítő ablakból. A névmező minden megnyitáskor üres. Ha üresen hagyja, a Nessie az Ön nyelvén ad alapértelmezett nevet.",
+        "A Nessie magától is készít verziót, mielőtt bármi pusztító történne, például sorok törlése előtt, egy néhány csendes perc után, és minden 200 szerkesztésnél. Az értesítésből kiderül, hogy ki mit módosított. A <strong>Visszaállítás</strong> gomb csak akkor jelenik meg, ha szerkesztheti a táblázatot.",
+        "Az <strong>Előzmények</strong> felsorolja a verziókat. Bármelyiket letöltheti .xlsx formátumban, vagy visszaállíthat egyet; az aktuális állapot előbb verzióként mentődik, így a visszaállítás soha nem veszít el semmit. Ha az előzmények nem töltődnek be, próbálkozzon újra ugyanazon a panelen."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Nyomja meg az <strong>Exportálás</strong> gombot.",
         "Válassza az <strong>Excel-munkafüzet (.xlsx) — minden munkalap</strong> lehetőséget, vagy a <strong>CSV (.csv) — egy munkalap, a megjelenített értékekkel</strong> lehetőséget, és a munkalapot.",
-        "Nyomja meg a <strong>Letöltés</strong> gombot."
+        "Nyomja meg a <strong>Letöltés</strong> gombot. Ha az exportálás sikertelen, a formátum és a munkalap kijelölése megmarad."
       ],
       "after": [
         "Az Excel-munkafüzetben a szűrő által elrejtett sorok rejtve maradnak. A munkafüzet nem őrzi meg a szűrőszabályokat.",

@@ -23,7 +23,7 @@
     "title": "2. E-Mail anfordern und freigeben",
     "steps": [
       "Drücken Sie oben auf der Seite des Agenten auf <strong>Unterhaltung öffnen</strong>. Senden Sie Folgendes und ersetzen Sie [your address] durch Ihre eigene Adresse: „Schreiben Sie eine E-Mail an [your address] mit dem Betreff Ihre Cateringbestellung. Schreiben Sie, dass wir am Freitag um 12:00 Uhr 20 Mittagessen liefern, und unterschreiben Sie im Namen des Cafés.“",
-      "Warten Sie auf die Karte mit der Überschrift <strong>Zu sendende E-Mail</strong>. Lesen Sie, an wen sie geht, den Betreff und die Nachricht. Noch wurde nichts gesendet.",
+      "Warten Sie auf die Karte mit der Überschrift <strong>Zu sendende E-Mail</strong>. Lesen Sie, an wen sie geht, den Betreff und die Nachricht. Noch wurde nichts gesendet. Wenn die Genehmigungsanfrage nicht geladen wird, versuche es auf der Karte erneut. Die E-Mail wird dadurch nicht gesendet.",
       "Drücken Sie <strong>E-Mail senden</strong>. Die Karte wechselt zu <strong>Aktion genehmigt</strong>, Menu writer arbeitet weiter und die E-Mail geht an Ihre Adresse."
     ],
     "after": [

@@ -252,7 +252,9 @@ const get = async (path: string) => {
 }
 
 /** A save of the ticket trigger: recorded, and answered with the trigger. */
-const put = async (path: string, body: unknown) => {
+const put = async (path: string, input: unknown) => {
+  // Record and apply the same JSON the API receives. Optional undefined fields are absent on the wire.
+  const body: unknown = input === undefined ? undefined : JSON.parse(JSON.stringify(input))
   fixture.posted.push({ body, path })
   const visibility = visibilityPut(path, body)
   if (visibility !== undefined) return visibility

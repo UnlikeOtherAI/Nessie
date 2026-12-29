@@ -3,6 +3,8 @@
 // change a team calendar.
 import assert from 'node:assert/strict'
 import { en, say, until } from './browser.mjs'
+import { checkCustomerSearch } from './customer-search.mjs'
+import { checkCalendarProviders } from './calendar-providers.mjs'
 
 export const setUp = async ({ check, kit, prisma, session, world }) => {
   const { close, page } = await kit.open({ token: session.token, width: 1280 })
@@ -48,6 +50,8 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   const planning = page.getByRole('dialog', { name: en.new.shift })
   await planning.waitFor()
   assert.equal(await planning.locator('#cal-event-place option:checked').textContent(), 'Harbour Street 14')
+  await checkCustomerSearch(page, planning, session.teamId)
+  check('Customer search drops old matches, retries an unavailable CRM and opens the chosen record')
   await page.keyboard.press('Escape')
   await planning.waitFor({ state: 'detached' })
   await page.locator('.cal-planned').getByText('Install the kitchen').first().click()
@@ -97,5 +101,7 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   const shift = await prisma.nessieCalendarEvent.findUnique({ where: { id: world.events.install.id } })
   assert.deepEqual([shift.bookableIds.includes(world.bookables.drill.id), shift.title], [false, 'Install the kitchen'])
   check('1280 px: removing a tool asks first and leaves its shifts')
+  await checkCalendarProviders(kit, page, session)
+  check('Calendar retries provider checks and offers only approved accounts, even when keeping time in Nessie')
   await close()
 }

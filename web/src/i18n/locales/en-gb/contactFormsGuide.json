@@ -24,7 +24,7 @@
   "build": {
     "title": "Build a form",
     "steps": [
-      "Press <strong>New contact form</strong>.",
+      "Press <strong>New contact form</strong>. If the contact lists don’t load, choose Retry without closing the dialog. The name you entered stays in place.",
       "Give it a <strong>Name</strong> for your team, choose <strong>People join</strong> (its own new list, or another contact form’s list) and the <strong>Language</strong>, then press <strong>Create form</strong>.",
       "On the <strong>Form</strong> tab, write what the form says: the title, the line under the title, the button and the words shown after sending. A blank setting uses the words shown in grey.",
       "Set the <strong>Fields</strong>. Choose <strong>Add a field…</strong>, give each field a <strong>Label</strong> and <strong>Kind</strong>, mark it <strong>Required</strong> if it must be answered, and move fields up or down.",
@@ -54,7 +54,7 @@
     "title": "Ask for marketing consent",
     "text": [
       "The marketing tick box is never required. Writing to you is not agreement to marketing, so a form fills only lists that require consent.",
-      "Someone who ticks the box gets a confirmation email. Campaigns to the list reach them only after they press its link. If they do not press it within 30 days, the message shows <strong>Never confirmed</strong>."
+      "Someone who ticks the box gets a confirmation email. Campaigns to the list reach them only after they press its link. If they do not press it within 30 days, the message shows <strong>Never confirmed</strong>. If the confirmation link expires, visitors can select the form title to reopen the form while it’s still accepting submissions."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Read the messages",
     "steps": [
       "Open the form and choose <strong>Messages</strong>.",
-      "Search, or use <strong>Show</strong> to list <strong>All</strong>, <strong>Unread</strong> or <strong>Asked for marketing</strong>.",
+      "Search, or use <strong>Show</strong> to list <strong>All</strong>, <strong>Unread</strong> or <strong>Asked for marketing</strong>. On the web, the previous results disappear as soon as you start a new search or change a filter.",
       "Press a message. From it you can <strong>Reply by email</strong>, <strong>Open record</strong> in the CRM, or <strong>Delete message</strong>."
     ],
     "after": [
-      "Deleting a message removes it for everyone. The CRM record and its place on the list stay.",
+      "Closing a message before you confirm cancels the deletion. Deleting a message removes it for everyone. The CRM record and its place on the list stay.",
       "The email to your team mailbox lists every answer, and replying to it writes to the person."
     ]
   },

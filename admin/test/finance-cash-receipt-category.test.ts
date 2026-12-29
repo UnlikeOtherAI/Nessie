@@ -6,6 +6,20 @@ import { cashReceiptCategoryModel,
   cashReceiptSuggestionDue } from '../src/facades/finance-cash/receipt-category-model'
 import { cashCommand } from '../src/facades/finance-cash/commands'
 import { cashErrorKey } from '../src/facades/finance-cash/api'
+import { receiptScanUpdates } from '../src/facades/finance-cash/receipt-scan'
+
+test('receipt scans never attach a different currency’s amounts to a manual entry', () => {
+  const scanned = { merchant: 'Station', currency: 'EUR', amount: '24.00', vatAmount: '4.00' }
+  const preferred = { currency: 'GBP' }
+  assert.deepEqual(receiptScanUpdates(preferred, new Set(), scanned), scanned)
+  for (const field of ['amount', 'currency', 'vatAmount']) {
+    assert.deepEqual(receiptScanUpdates(preferred, new Set([field]), scanned), { merchant: 'Station' })
+  }
+  assert.deepEqual(receiptScanUpdates({ currency: 'EUR' }, new Set(['currency', 'merchant']), scanned),
+    { amount: '24.00', vatAmount: '4.00' })
+  assert.deepEqual(receiptScanUpdates(preferred, new Set(), { currency: '', merchant: 'Station' }),
+    { merchant: 'Station' })
+})
 
 const id = (end: string) => '00000000-0000-4000-8000-0000000000' + end
 const travel = { id: id('01'), name: 'Travel' }

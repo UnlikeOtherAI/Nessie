@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AgentAvailability } from '../../shared/AgentAvailability'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { isGlobalAgentChannel } from '../../../facades/personal-assistant/channel-kinds'
-import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
+import type { AgentRecord, CallRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
@@ -20,11 +20,10 @@ import { chatToolHeaderActions, type ChatToolId } from './tool-rail/chat-tools'
 import { channelRoomControls } from './channel-room-controls'
 
 interface ChannelHeaderProps {
-  activeCall: boolean
+  activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   boundAgents: AgentRecord[]
   callEligible: boolean
-  callMeetingUri: string | null | undefined
   callStarting: boolean
   channelUsers: UserRecord[]
   /**
@@ -104,7 +103,6 @@ export const ChannelHeader = ({
   activeChannel,
   boundAgents,
   callEligible,
-  callMeetingUri,
   callStarting,
   channelUsers,
   chatToolAgents,
@@ -138,6 +136,7 @@ export const ChannelHeader = ({
   const roomTitle = resolveChannelRoomTitle({
     activeChannel,
     channelUsers,
+    conversationAgent,
     externalAgentIdentity,
     isExternalAgentConversation,
     isPersonalAssistantConversation,
@@ -158,7 +157,6 @@ export const ChannelHeader = ({
     activeCall,
     activeChannel,
     callEligible,
-    callMeetingUri,
     callStarting,
     isExternalAgentConversation,
     isPersonalAssistantConversation,

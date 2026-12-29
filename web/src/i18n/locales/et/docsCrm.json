@@ -8,7 +8,7 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Inimesed</strong> loetleb kõik. Ava rida, et näha iga elutsükli etappi eraldi.",
+      "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Inimesed</strong> näitab kõiki inimesi. Elutsükli etappide vaatamiseks vali nime kõrval olev nool. Kui ühtegi etappi ei kuvata, selgitab menüü põhjust.",
       "Jaotises <strong>Kontaktid</strong> leiad ka <strong>Pole veel sinu CRM-is</strong>, <strong>Kontaktivormid</strong>, oma <strong>Loendid</strong> ja, kui neid on, <strong>Ühendamise ettepanekud</strong>.",
       "<strong>Kliendid</strong> › <strong>Ettevõtted</strong> sisaldab <strong>Kõik</strong> ettevõtete jaoks ja <strong>Asukohad</strong> nende poodide, kontorite ja objektide jaoks.",
       "Vestluses on kliendi üksikasjade kõrval <strong>Ava isik</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Sinu meeskonna CRM on DeepCRM, mis on automaatselt sinu meeskonnaga seotud. Kui leht ütleb, et kliendikirjed ei ole seadistatud, vajutab meeskonna omanik või administraator nuppu <strong>Kontrolli CRM-i ühendust</strong>, mis avab DeepCRM-i rakenduse lehe."
+      "Sinu meeskonna CRM on DeepCRM, mis on automaatselt sinu meeskonnaga seotud. Kui leht ütleb, et kliendikirjed ei ole seadistatud, vajutab meeskonna omanik või administraator nuppu <strong>Kontrolli CRM-i ühendust</strong>, mis avab DeepCRM-i rakenduse lehe. Ka kalender näitab seda teadet, kui otsid klienti enne meeskonna kliendiregistri seadistamist."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Rühmita inimesed loenditesse",
     "text": [
-      "Loend on nimega kontaktide rühm ühe eesmärgi jaoks, näiteks töötoa külalised või helistamisleht. Kontakt võib olla mitmes loendis ja kõik sinu meeskonnas näevad neid. Vajuta <strong>Kontaktide</strong> kõrval <strong>+</strong> › <strong>Uus loend</strong>, anna sellele <strong>Nimi</strong> ja vajuta <strong>Loo loend</strong>. Lisa inimesi nende ridade nupuga <strong>Lisa loendisse</strong>.",
+      "Loend on nimega kontaktide rühm ühe eesmärgi jaoks, näiteks töötoa külalised või helistamisleht. Kontakt võib olla mitmes loendis ja kõik sinu meeskonnas näevad neid. Vajuta <strong>Kontaktide</strong> kõrval <strong>+</strong> › <strong>Uus loend</strong>, anna sellele <strong>Nimi</strong> ja vajuta <strong>Loo loend</strong>. Lisa inimesi nende ridade nupuga <strong>Lisa loendisse</strong>. Vali veebis loendi nimi, et seda muuta. Salvestamiseks vajuta Enter, tühistamiseks Esc.",
       "Loendi lehel alustad selle <newsletters>uudiskirja</newsletters> või <outreach>väljuva sõnumi partii</outreach> saatmist. Loendi kustutamine jätab kõik selles olnud inimesed kontaktidena alles."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Ava keegi jaotisest <strong>Inimesed</strong>. <strong>Ülevaade</strong> näitab, kes nad on, nende järelkontakte, viimast märkust ja nende seoseid. <strong>Ajajoon</strong> on ajalugu: vajuta <strong>Lisa märkus</strong> või <strong>Logi suhtlus</strong> kõne, kohtumise või e-kirja jaoks. <strong>Vestlused</strong> loetleb iga vestluse nendega kõigi kanalite lõikes ning <strong>Üksikasjad</strong> hoiab nende välju.",
       "Hiljem tehtava toimingu lisamiseks vajuta <strong>Add follow-up</strong>. See ilmub jaotises <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Aadressi sidumisel kirjega saad vaadata rohkem vasteid või luua kirje otse otsingus."
+      "Aadressi sidumisel kirjega saad vaadata rohkem vasteid või luua kirje otse otsingus. Kontaktide linkimisel või ühendamisel kaovad eelmised tulemused kohe, kui muudate otsinguteksti. Kui otsing ebaõnnestub, saate uuesti proovida.",
+      "Kui seotud meiliaadresse või telefoninumbreid ei õnnestu laadida, proovi uuesti isiku kirjes. Muud väljad jäävad nähtavaks."
     ],
     "figure": {
       "alt": "Inimese kirje CRM-is üksikasjade, elutsükli etapi, järelkontaktide ja viimase märkusega.",
@@ -61,19 +62,19 @@
     "text": [
       "Mine jaotisse <strong>Ettevõtted</strong> › <strong>Kõik</strong> ja vajuta <strong>Lisa ettevõte</strong>. Ettevõtte kirjel on <strong>Üksikasjad</strong>, <strong>Järgmised sammud</strong> ja <strong>Seosed</strong>. Kui sinu CRM-is on vastavad kirjetüübid seadistatud, näitavad <strong>Inimesed</strong> ja <strong>Asukohad</strong> selle töötajaid ja objekte. Jaotises <strong>Asukohad</strong> salvestab <strong>Lisa asukoht</strong> poe, kontori või objekti.",
       "Kui <strong>Asukohad</strong> näitab, et sinu tiimi CRM pole nende jaoks veel seadistatud, palu tiimi omanikul või administraatoril avada <strong>Kliendid</strong>. Seejärel lõpeb seadistamine automaatselt.",
-      "Oma tiimi ülejäänud ettevõtete ja asukohtade sirvimiseks kasuta loendi all olevaid nuppe.",
-      "Ava <strong>Seosed</strong>, et vaadata või siduda olemasolevaid kirjeid. Iga <strong>Seos</strong> on loetav ühe lausena, mis näitab, kes kellega seotud on: <strong>Kontaktid → töötab → Harbour Bakery</strong>. Vajuta <strong>Vali kontaktidest</strong>, vali inimene ja kontrolli <strong>See seob</strong> enne nupu <strong>Seosta kirje</strong> vajutamist. <strong>Muuda</strong> avab otsingu uuesti; <strong>Tühista</strong> sulgeb selle ilma seost lisamata. Mõned seosed laseb sul kõigepealt valida kirjetüübi. <strong>Eemalda side</strong> eemaldab ainult seose ja jätab kirje alles. Seoste nimed ja kirjetüübid tulevad sinu CRM-ist. Identse nimega definitsioonid hoiavad eraldi seoseid; kontrolli allpool seotud kirjeid ja küsi CRM-i administraatorilt, kui sa pole kindel, millist definitsiooni kasutada. Praeguse tüübi kõigi kirjete sirvimiseks ava <strong>Üksikasjad</strong> → <strong>Ava kirjete kataloog</strong>."
+      "Oma tiimi ülejäänud ettevõtete ja asukohtade sirvimiseks kasuta loendi all olevaid nuppe. Kui loendit ei õnnestu laadida, saad uuesti proovida ilma otsingusõna uuesti sisestamata.",
+      "Ava <strong>Seosed</strong>, et vaadata või siduda olemasolevaid kirjeid. Iga <strong>Seos</strong> on loetav ühe lausena, mis näitab, kes kellega seotud on: <strong>Kontaktid → töötab → Harbour Bakery</strong>. Vajuta <strong>Vali kontaktidest</strong>, vali inimene ja kontrolli <strong>See seob</strong> enne nupu <strong>Seosta kirje</strong> vajutamist. <strong>Muuda</strong> avab otsingu uuesti; <strong>Tühista</strong> sulgeb selle ilma seost lisamata. Mõned seosed laseb sul kõigepealt valida kirjetüübi. <strong>Eemalda side</strong> eemaldab ainult seose ja jätab kirje alles. Seoste nimed ja kirjetüübid tulevad sinu CRM-ist. Identse nimega definitsioonid hoiavad eraldi seoseid; kontrolli allpool seotud kirjeid ja küsi CRM-i administraatorilt, kui sa pole kindel, millist definitsiooni kasutada. Praeguse tüübi kõigi kirjete sirvimiseks ava <strong>Üksikasjad</strong> → <strong>Ava kirjete kataloog</strong>. Kui otsing CRM-is nurjub, proovi uuesti sama teksti ja kirjetüübiga. Seos jääb muutmata."
     ]
   },
   "tidy": {
     "title": "Hoia kirjed korras",
     "items": [
-      "<strong>Pole veel sinu CRM-is</strong> loetleb inimesed, kes on sulle kirjutanud, kuid kellel ei ole kirjet. Vajuta <strong>Seosta</strong>, et need õigele inimesele siduda, või <strong>Loo isik</strong>.",
-      "Ava jaotises <strong>Contacts</strong> <strong>Merge suggestions</strong> või kasuta <strong>Dashboard</strong>-i kaarti. Kontrolli, miks kirjed kokku sobitati, näiteks ühise telefoninumbri, e-posti või nime tõttu. <strong>Merge</strong> avab ülevaate, kus valid allesjääva kontakti. <strong>Unmerge</strong> võtab ühendamise tagasi. <strong>Link</strong> avab kontakti, et saaksid valida selle CRM-kirje. Soovituse eemaldamiseks avatud loendist lükka see tagasi.",
+      "<strong>Pole veel sinu CRM-is</strong> loetleb inimesed, kes on sulle kirjutanud, kuid kellel ei ole kirjet. Vajuta <strong>Seosta</strong>, et need õigele inimesele siduda, või <strong>Loo isik</strong>. Veebis kaovad eelmised tulemused kohe, kui alustad uut otsingut või muudad filtrit.",
+      "Ava jaotises <strong>Contacts</strong> <strong>Merge suggestions</strong> või kasuta <strong>Dashboard</strong>-i kaarti. Kontrolli, miks kirjed kokku sobitati, näiteks ühise telefoninumbri, e-posti või nime tõttu. <strong>Merge</strong> avab ülevaate, kus valid allesjääva kontakti. <strong>Unmerge</strong> võtab ühendamise tagasi. <strong>Link</strong> avab kontakti, et saaksid valida selle CRM-kirje. Soovituse eemaldamiseks avatud loendist lükka see tagasi. Soovituse uuesti avamiseks otsi see üles tagasilükatud soovituste hulgast.",
       "Kui klient mainib sõnumis uut üksikasja — uut kolleegi, telefoninumbrit — pakub plokk <strong>Leitud sellest sõnumist</strong> selle lisamist. Vajuta <strong>Lisa</strong> või lükka kõrvale.",
       "<strong>Väljad</strong> inimeste ja ettevõtete ülaosas laseb meeskonna omanikul või administraatoril lisada kohandatud välju, näiteks liikmenumbri või lepingu kuupäeva.",
       "Ava isik või ettevõte ja vali lehe toimingute alt <strong>Kustuta</strong> (kitsastel ekraanidel jaotise <strong>Veel</strong> all). Kinnita, et eemaldada see aktiivsetest vaadetest kustutamata seda. Seoste reeglid võivad kustutamise blokeerida või kaasata seotud kirjed ja seosed. Märkused on iseseisvad kirjed: kasuta Ajajoone kirje juures nuppu <strong>Ava kirje</strong>, et see eraldi kustutada.",
-      "Inimese taastamiseks ava <strong>Inimesed</strong> → <strong>Kustutatud</strong>. Ettevõtete ja muude kirjetüüpide kataloogides on <strong>Näita kirjeid</strong> → <strong>Kustutatud</strong>. Ava kirje ja vali <strong>Taasta</strong>. Lehe värskendamine jätab valitud vaate alles. DeepCRM kontrollib sinu praegust õigust ja võib keelduda taastamisest, mis läheb vastuollu praeguste kirjete või seostega.",
+      "Inimese taastamiseks ava <strong>Inimesed</strong> → <strong>Kustutatud</strong>. Ettevõtete ja muude kirjetüüpide kataloogides on <strong>Näita kirjeid</strong> → <strong>Kustutatud</strong>. Ava kirje ja vali <strong>Taasta</strong>. Lehe värskendamine jätab valitud vaate alles. DeepCRM kontrollib sinu praegust õigust ja võib keelduda taastamisest, mis läheb vastuollu praeguste kirjete või seostega. Kui vasteid pole, tühjenda otsinguväli, et näha kõiki kustutatud kirjeid. Kui CRM-i seadistuses on probleem, näed teatest, kes saab selle lahendada.",
       "Kui CRM palub kinnitust, vaata see enne üle, kui vajutad <strong>Kinnita</strong>. Sulgemine jätab ootel toimingu saadavaks sellel brauserivahelehel pärast värskendamist. Kui vastus kaob, kasuta <strong>Kontrolli kirjet</strong>; Nessie loeb algset kirjet ilma muudatust kordamata. Tundmatu tulemus jääb tundmatuks, kuni seda saab kontrollida.",
       "CRM-i päring, mis vajab teise administraatori kinnitust, jääb siin blokeeritud, sealhulgas pärast värskendamist. See leht ei saa seda kinnitust jätkata, sest selle jätkamist ei hoitud alles. Palu kvalifitseeritud CRM-i administraatoril kirje eraldi üle vaadata. <strong>Kontrolli kirjet</strong> loeb ainult praegust kirjet; see ei kinnita päringut."
     ]

@@ -27,7 +27,8 @@
         "<strong>Lista</strong> — en mapp i taget, med ändringsdatum, storlek och typ för varje objekt."
       ],
       "after": [
-        "Klicka eller tryck en gång på ett dokument för att öppna det från dokumentträdet eller menyn <strong>Dokument</strong> i ett projekt.",
+        "Klicka eller tryck en gång på ett dokument för att öppna det från dokumentträdet eller menyn <strong>Dokument</strong> i ett projekt. Välj en mapp ovanför dokumentets titel för att se innehållet.",
+        "Högerklicka på en mapp i den första kolumnen eller tryck länge på den för att öppna menyn. Högerklicka på en tom yta i kolumnen för att uppdatera den.",
         "<strong>Sortera</strong> ordnar en mapp efter namn, ändringsdatum, skapandedatum, storlek eller typ. Raden längst ner räknar vad som finns i mappen och visar hur mycket av din organisations lagringsutrymme som används."
       ]
     },
@@ -49,7 +50,7 @@
         "Läs uppgifterna. Tryck på sökvägen bredvid <strong>Var</strong> för att gå till mappen, eller tryck på <strong>Dela</strong> för att ändra vem som har åtkomst."
       ],
       "items": [
-        "<strong>Typ</strong>, <strong>Storlek</strong>, <strong>Skapad</strong> och <strong>Ändrad</strong> beskriver objektet. En mapp visar också vad den <strong>Innehåller</strong>.",
+        "<strong>Typ</strong>, <strong>Storlek</strong>, <strong>Skapad</strong> och <strong>Ändrad</strong> beskriver objektet. En mapp visar också vad den <strong>Innehåller</strong>. Om mappen hör till ett ärende kan du öppna ärendet här.",
         "<strong>På disk</strong> visas när objektet tar mer lagringsutrymme än dess storlek, till exempel för att tidigare versioner sparas.",
         "<strong>Delning</strong> säger med enkla ord vem som kan se det.",
         "<strong>Sök</strong> säger <strong>Sökbar</strong>, <strong>Indexerar…</strong> eller <strong>Förbereder sökning…</strong>. För en mapp räknar den vad som är sökbart, vad som fortfarande indexeras och vad som inte är indexerat.",
@@ -61,7 +62,7 @@
       "title": "Senaste, Delat med mig, Mina dokument, Tabeller, Agenter och utrymmen",
       "items": [
         "<strong>Senaste</strong> — vad du och ditt team redigerade senast, nyast först.",
-        "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem.",
+        "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem. I Senaste och Delat med mig kan du högerklicka eller trycka länge på ett objekt för att se åtgärderna och läsa versionshistoriken utan att lämna listan.",
         "<strong>Mina dokument</strong> — dina egna dokument. Bara du ser dem, och de du delar dem med.",
         "<strong>Tabeller</strong> — teamets listor med en kolumn för varje uppgift, sparade separat från mapparna. Se <tables>tabeller</tables>.",
         "<strong>Projekt</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den. Organisationens ägare och administratörer kan också läsa projektmappar i det valda teamet utan att gå med i projektet.",
@@ -77,7 +78,7 @@
       "steps": [
         "Öppna Dokument och välj <strong>Ny</strong> → <strong>Utrymme…</strong>, eller tryck på <strong>+</strong> bredvid <strong>Utrymmen</strong> i trädet.",
         "Ge det ett <strong>Namn</strong>.",
-        "Välj dess <strong>Synlighet</strong>. <strong>Organisation</strong> öppnar det för alla i teamet, och <strong>Projekt</strong> för alla i ett projekt. Utrymmen av typen <strong>Privat</strong> och <strong>Kanal</strong> är öppna bara för dig och de personer och agenter du lägger till. Ett utrymme av typen <strong>Team</strong> öppnas också för agenter som arbetar i teamets kanaler.",
+        "Välj dess <strong>Synlighet</strong>. <strong>Organisation</strong> öppnar det för alla i teamet, och <strong>Projekt</strong> för alla i ett projekt. Utrymmen av typen <strong>Privat</strong> och <strong>Kanal</strong> är öppna bara för dig och de personer och agenter du lägger till. Ett utrymme av typen <strong>Team</strong> öppnas också för agenter som arbetar i teamets kanaler. Om du väljer synligheten Projekt väljer du vilket projekts medlemmar som ska få åtkomst.",
         "Bocka i de <strong>Agenter</strong> som ska kunna läsa och skriva i det.",
         "Tryck på <strong>Skapa utrymme</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Ändra vem som finns i ett utrymme",
       "text": [
-        "Öppna utrymmet och tryck på <strong>Delning &amp; inställningar</strong> (reglagesknappen i verktygsfältet), eller välj <strong>Delning &amp; inställningar…</strong> från dess meny. Där ändrar du dess namn, beskrivning och synlighet, lägger till eller tar bort <strong>Personer med åtkomst</strong> och <strong>Agenter med åtkomst</strong>, och slår på <strong>Begränsa redigering</strong> så att bara de personer du listar kan ändra något; alla andra kan fortfarande läsa. Varje ändring sparas när du gör den."
+        "Öppna utrymmet och tryck på <strong>Delning &amp; inställningar</strong> (reglagesknappen i verktygsfältet), eller välj <strong>Delning &amp; inställningar…</strong> från dess meny. Där ändrar du dess namn, beskrivning och synlighet, lägger till eller tar bort <strong>Personer med åtkomst</strong> och <strong>Agenter med åtkomst</strong>, och slår på <strong>Begränsa redigering</strong> så att bara de personer du listar kan ändra något; alla andra kan fortfarande läsa. Varje ändring sparas när du gör den. I trädvyn gäller ändringarna utrymmet vars meny du öppnade, även om du tittar i ett annat utrymme.",
+        "Om en ändring av åtkomsten misslyckas återställs den tidigare inställningen. Du kan försöka göra samma ändring igen. Om listan över personer eller agenter inte läses in kan du läsa in bara den listan igen.",
+        "Om du kan redigera ett utrymme väljer du <strong>Ta bort</strong> i utrymmets meny. Kontrollera mappens namn innan du bekräftar. Utrymmet och hela dess innehåll försvinner från Dokument för alla som hade åtkomst."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett spreadsheet öppnas redo att användas. För en webbplats eller en wireframe beskriver du i stället vad den ska användas till."
       ],
       "after": [
-        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den.",
+        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den. Om mappen inte kan skapas står namnet kvar i fältet. Du kan försöka igen eller avbryta.",
         "En tabell sparas inte i mappen: den öppnas i <strong>Tabeller</strong>, och en tabell som skapas i ett projekts mapp hör till det projektet."
       ]
     },
     "write": {
       "title": "Skriv och publicera ett dokument",
       "steps": [
-        "Öppna dokumentet och tryck på <strong>Redigera</strong>.",
-        "Skriv. I ett dokument som redan finns sparas dina ändringar medan du skriver.",
-        "Tryck på <strong>Publicera</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Klar</strong> för att sluta redigera."
+        "Öppna dokumentet och tryck på <strong>Redigera</strong>. Skärmläsare känner igen den sparade texten som ett dokument och redigeraren som ett textfält.",
+        "Skriv. I ett dokument som redan finns sparas dina ändringar medan du skriver. Ange en titel på 1 till 240 tecken innan du avslutar redigeringen. En versionskommentar får innehålla högst 1 000 tecken. Om någon annan sparar först väntar du tills ändringarna har lästs in. Försök igen vid behov. Dokumentets titel uppdateras även i mappen.",
+        "Tryck på <strong>Publicera</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Klar</strong> för att sluta redigera. Om den sista sparningen misslyckas förblir redigeraren öppen så att du kan försöka igen."
       ],
       "items": [
         "Du kan publicera vanliga dokument från Dokument för en agent som du äger, enligt organisationens godkännanderegler. I konversationen öppnar du godkännandekortet för att se om den granskade versionen publicerades. Om dokumentet har ändrats eller din åtkomst har upphört, förklarar kortet varför publiceringen stoppades. Kontrollera dokumentet och din åtkomst innan du begär en ny granskning.",
         "<strong>Utkast.</strong> Ett dokument markerat <strong>Utkast</strong> är inte publicerat än. Sökningen hittar det först när det är det. Ändringarna sparas i samma utkast tills det publiceras.",
         "<strong>Etiketter.</strong> Skriv etiketter under texten; ett kommatecken eller mellanslag gör var och en till en tagg du kan hitta dokument med.",
-        "<strong>Länkar mellan dokument.</strong> Skriv <strong>[[</strong> och början av en titel för att länka till ett annat dokument. Om det inte finns ännu erbjuder Nessie att skapa det. Ett dokument listar de dokument som länkar till det under <strong>Länkad från</strong>.",
+        "<strong>Länkar mellan dokument.</strong> Skriv <strong>[[</strong> och början av en titel för att länka till ett annat dokument. Om det inte finns ännu erbjuder Nessie att skapa det. Ett dokument listar de dokument som länkar till det under <strong>Länkad från</strong>. Tryck på Esc för att stänga förslagen och behålla texten du skrev.",
         "<strong>Sidassistent.</strong> Knappen <strong>Sidassistent</strong> längst upp till höger öppnar en agent bredvid dokumentet. Den läser dokumentet du är på och kan redigera det åt dig, genom samma Redigera och Spara som du använder."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheet-filer.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett spreadsheet du kan redigera här. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textfiler.</strong> Öppna en Markdown-fil och tryck på <strong>Redigera</strong> för att ändra den. En HTML-fil öppnas med sin kod och sidan, som beskrivs under <websiteCode>sidans kod</websiteCode>.",
         "<strong>En ny version av en fil.</strong> Om du redigerar en fil i en annan app väljer du <strong>Ladda upp ny version…</strong> i filens meny och väljer den reviderade filen. Dess länk och versionshistorik följer med.",
-        "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>View archive contents</strong>. <strong>Unarchive</strong> lägger innehållet i en ny mapp bredvid. Du kan behålla ZIP-filen och ladda ned den senare. Originalarkivet ligger kvar efter uppackningen."
+        "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>View archive contents</strong>. <strong>Unarchive</strong> lägger innehållet i en ny mapp bredvid. Du kan behålla ZIP-filen och ladda ned den senare. Originalarkivet ligger kvar efter uppackningen. Om arkivet inte läses in kan du försöka igen i samma dialogruta."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Följ research i en Excel-fil rad för rad",
       "text": [
-        "När du laddar upp en .xlsx-fil med <strong>Ladda upp…</strong> blir den ett kalkylblad. En Excel-fil som fortfarande är en fil, till exempel en som sparats från en konversation, öppnas som en <strong>Förhandsgranskning av arbetsbok</strong>. Välj ett <strong>Kalkylblad</strong>, eller skriv ett nummer i <strong>Gå till rad</strong> och tryck på <strong>Gå</strong>. Originalfilen förblir oförändrad."
+        "När du laddar upp en .xlsx-fil med <strong>Ladda upp…</strong> blir den ett kalkylblad. En Excel-fil som fortfarande är en fil, till exempel en som sparats från en konversation, öppnas som en <strong>Förhandsgranskning av arbetsbok</strong>. Välj ett <strong>Kalkylblad</strong>, eller skriv ett nummer i <strong>Gå till rad</strong> och tryck på <strong>Gå</strong>. Originalfilen förblir oförändrad.",
+        "Samma kalkylblad öppnas på samma rad när du försöker igen efter ett tillfälligt inläsningsfel. Du kan gå till en annan rad även om det aktuella området är tomt. Om en länk pekar förbi sista raden trycker du på Föregående för att öppna sista sidan."
       ],
       "steps": [
         "Tryck på <strong>Bearbeta rader</strong> för att starta ett batchjobb som arbetar igenom filen. Se <taskSets>batchjobb</taskSets>.",
-        "Tryck på <strong>Koppla förloppskalkylblad</strong> och välj kalkylbladet där dina agenter noterar sin research. Dess första kalkylblad behöver kolumnerna <strong>Källrad</strong> och <strong>Researchstatus</strong>, och det måste ha en sparad version. Du behöver behörighet att redigera filen.",
-        "Tryck på <strong>Uppdatera förloppet</strong> för att läsa den senaste sparade versionen. Förhandsvisningen visar statusen bredvid varje rad."
+        "Tryck på <strong>Koppla förloppskalkylblad</strong> och välj kalkylbladet där dina agenter noterar sin research. Dess första kalkylblad behöver kolumnerna <strong>Källrad</strong> och <strong>Researchstatus</strong>, och det måste ha en sparad version. Du behöver behörighet att redigera filen. Om du byter utrymme i webbappen väljer du ett kalkylblad i det nya utrymmet innan du länkar det.",
+        "Tryck på <strong>Uppdatera förloppet</strong> för att läsa den senaste sparade versionen. Förhandsvisningen visar statusen bredvid varje rad. Förloppet visas bara på det kalkylblad du länkade. På det arbetsbladet väljer du <strong>Koppla förloppskalkylblad</strong> och sedan <strong>Koppla från förlopp</strong>. Du kan ta bort kopplingen även om kalkylbladet inte är tillgängligt. Om filen har ändrats öppnar du den igen och kontrollerar kopplingen innan du försöker på nytt. Om ett fel visas på webben trycker du på Escape för att gå tillbaka till kalkylbladet."
       ],
       "items": [
         "<strong>Källrad</strong> är radnumret i den ursprungliga Excel-filen, där rubriken räknas som rad 1.",
         "<strong>Researchstatus</strong> accepterar Ej startad, Researchar, Klar, Dubblett, Försök igen, Blockerad eller Hoppad över.",
-        "<strong>Ladda ner kommenterad kopia</strong> sparar kalkylbladets värden med förloppet tillagt. Formatering, formler och andra kalkylblad finns kvar i den ursprungliga nedladdningen.",
+        "<strong>Ladda ner kommenterad kopia</strong> sparar kalkylbladets värden med förloppet tillagt. Formatering, formler och andra kalkylblad finns kvar i den ursprungliga nedladdningen. Om nedladdningen misslyckas går du tillbaka till det länkade kalkylbladet och försöker igen.",
         "En CSV-, TSV-, SQLite-, JSON- eller JSONL-fil har <strong>Bearbeta med batchjobb</strong> under <strong>Fler filåtgärder</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Sidans kod, och sidor du redan har",
       "text": [
         "En webbplats är här en enda HTML-fil. <strong>Code</strong> visar dess HTML i en redigerare, och <strong>Side by side</strong> visar koden och sidan tillsammans, där sidan uppdateras medan du skriver.",
-        "Ladda upp en HTML-fil för att arbeta med en sida du redan har. För att ersätta den med en reviderad version väljer du <strong>Upload new version…</strong> i filens meny. Länken och versionshistoriken bevaras.",
+        "Ladda upp en HTML-fil för att arbeta med en sida du redan har. För att ersätta den med en reviderad version väljer du <strong>Upload new version…</strong> i filens meny. Länken och versionshistoriken bevaras. Om HTML-filen inte läses in i webbläsaren trycker du på <strong>Försök igen</strong> utan att lämna sidan.",
         "När andra har filen öppen visas deras profilbilder i fältet ovanför den, tillsammans med namnet på den som ändrar, agenten inräknad. Deras ändringar visas när de sparas.",
         "Om två personer redigerar samma avsnitt pausas den automatiska sparningen. Granska båda ändringarna i kodvyn och försök spara igen."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Gå tillbaka till en tidigare version",
       "steps": [
-        "Öppna dokumentets meny och välj <strong>Versionshistorik</strong>, eller tryck på klockknappen längst ner i ett öppet dokument.",
+        "Öppna dokumentets meny och välj <strong>Versionshistorik</strong>, eller tryck på klockknappen längst ner i ett öppet dokument. Om historiken inte läses in kan du försöka igen i samma panel. I trädet kan du se historiken för ett annat dokument utan att stänga det du läser.",
         "Välj en version. De två kolumnerna visar vad den sa och vad dokumentet säger nu, med skillnaderna markerade.",
         "Tryck på <strong>Återställ som ny version</strong> för att föra tillbaka den. Den aktuella texten finns kvar i historiken också, så inget går förlorat."
       ],
       "after": [
-        "<strong>Namnge den här versionen…</strong> i ett dokuments redigeringsmeny ger den aktuella versionen ett namn, så att listan fortfarande är begriplig en månad senare. En fils historik låter dig ladda ner vilken tidigare version som helst."
+        "<strong>Namnge den här versionen…</strong> i ett dokuments redigeringsmeny ger den aktuella versionen ett namn, så att listan fortfarande är begriplig en månad senare. En fils historik låter dig ladda ner vilken tidigare version som helst. Om nedladdningen misslyckas kan du försöka igen från samma version. Namnfältet är tomt varje gång du öppnar det. Om du lämnar det tomt använder Nessie ett standardnamn på ditt språk."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Dela ett dokument från Mina dokument",
       "steps": [
         "Högerklicka på dokumentet, filen eller mappen och välj <strong>Dela</strong>.",
-        "Välj en person i <strong>Lägg till en person…</strong>.",
-        "Välj <strong>Kan visa</strong> för att låta dem läsa och ladda ner det, eller <strong>Kan redigera</strong> för att låta dem ändra det också.",
+        "Välj <strong>Kan visa</strong> för att låta dem läsa och ladda ner det, eller <strong>Kan redigera</strong> för att låta dem ändra det också. Om kontrollen av åtkomst eller länk misslyckas kan du försöka igen bredvid felmeddelandet. Personen får åtkomst så fort du väljer den.",
+        "Välj en person i <strong>Lägg till en person…</strong>. Sök på namn bland alla i det valda teamet som du kan lägga till.",
         "Tryck på <strong>Klar</strong>. De ser det direkt under <strong>Delat med mig</strong>; ingen behöver godkänna det."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Skicka en länk",
       "text": [
-        "<strong>Kopiera länk</strong> i ett dokuments meny kopierar dess adress. <strong>Dela länk</strong> överst i ett öppet dokument gör detsamma, och i en telefon öppnas telefonens egen delningsmeny. Mottagaren måste logga in och redan ha åtkomst."
+        "<strong>Kopiera länk</strong> i ett dokuments meny kopierar dess adress. <strong>Dela länk</strong> överst i ett öppet dokument gör detsamma, och i en telefon öppnas telefonens egen delningsmeny. Mottagaren måste logga in och redan ha åtkomst. Vänta tills du får en bekräftelse på att länken har kopierats innan du klistrar in den."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Högerklicka på valfritt dokument eller valfri mapp — eller tryck på dess knapp <strong>⋯</strong>, eller håll den intryckt på en pekskärm — för dess meny."
       ],
       "items": [
-        "<strong>Byt namn</strong> (F2) ändrar dess namn på plats.",
+        "<strong>Byt namn</strong> (F2) ändrar dess namn på plats. Om namnbytet misslyckas står det nya namnet kvar i fältet. Du kan försöka igen eller avbryta. Du kan också byta namn på en mapp i mappens inställningar.",
         "<strong>Flytta till…</strong> öppnar en mappväljare. Du kan också dra objekt till en mapp. Om flytten skulle ändra vem som kan se det, säger Nessie vem som kommer att se det efteråt och frågar först.",
         "<strong>Ta bort</strong> frågar en gång för ett enskilt dokument eller en liten mapp. Att ta bort en mapp med mer i, eller flera objekt samtidigt, frågar en andra gång, eftersom det tar bort allt i den för alla. Borttagning kan inte ångras."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Öppna ett dokument i ett eget fönster",
       "text": [
-        "I <desktop>Nessie-skrivbordsappen</desktop> får ett öppnat dokument eller en fil ett eget fönster, med dess namn som titel. Det har samma bilagor, versionshistorik, kommentarer och redigerare, utan sidopanelen. I en webbläsare öppnas dokument bredvid dina mappar."
+        "I <desktop>Nessie-skrivbordsappen</desktop> får ett öppnat dokument eller en fil ett eget fönster, med dess namn som titel. Det har samma bilagor, versionshistorik, kommentarer och redigerare, utan sidopanelen. I en webbläsare öppnas dokument bredvid dina mappar. I skrivbordsappen öppnar du mappar från huvudfönstret."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "I mobilapparna öppnas delningsmenyn, där du väljer var filen ska sparas eller skickas. I en webbläsare går filen via webbläsarens nedladdningar."
       ],
       "after": [
+        "Om hämtningen i webbläsaren misslyckas låter du filen vara öppen och trycker på <strong>Ladda ner</strong> igen.",
         "Mobilapparna hämtar upp till 60 MiB åt gången. Använd en webbläsare för mer."
       ]
     },

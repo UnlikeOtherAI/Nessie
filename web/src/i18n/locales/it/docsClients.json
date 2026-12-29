@@ -138,6 +138,7 @@
     ],
     "after": [
       "Se la bozza indica che l’invio condividerà un documento o un video da <strong>Documenti</strong>, inviando o programmando si crea un link che chiunque può aprire. Per far smettere di funzionare quel link, apri <publicDocument>i controlli di condivisione del documento</publicDocument> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
+      "Se un file impedisce l’invio dell’email, rimuovilo dalla bozza. Nessie controllerà di nuovo gli altri file.",
       "Un proprietario o un amministratore dell’organizzazione scrive la firma aziendale, e tu compili i tuoi dati: vedi <emailAddresses>Imposta gli indirizzi email aziendali e le firme</emailAddresses>.",
       "Se la consegna non è confermata, controlla la posta inviata presso il tuo provider prima di scrivere un’altra email.",
       "Se non puoi modificare la bozza in sicurezza o l’aggiornamento non è confermato, controllala in Gmail prima di iniziare una nuova email.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Calendari accanto alle tue conversazioni",
     "items": [
-      "Apri <strong>Calendari</strong> proprio sopra <strong>Posta in uscita</strong> per <strong>Le tue giornate</strong>, <strong>Team</strong> e <strong>Turni</strong>. La sezione parte chiusa e ricorda la tua scelta su questo dispositivo. Un calendario condiviso mostra i partecipanti.",
-      "Sotto il calendario, un elenco spiega il significato di ciascun colore.",
+      "Apri <strong>Calendari</strong> proprio sopra <strong>Posta in uscita</strong> per <strong>Le tue giornate</strong>, <strong>Team</strong> e <strong>Turni</strong>. La sezione parte chiusa e ricorda la tua scelta su questo dispositivo. Un calendario condiviso mostra i partecipanti. I nuovi eventi e turni iniziano nel giorno selezionato. La vista settimanale e l’elenco usano la data di oggi se è visibile, altrimenti il primo giorno mostrato.",
+      "Sul web, gli orari liberi appaiono quando Nessie ha verificato la disponibilità delle persone scelte nelle date selezionate. Sotto il calendario, un elenco spiega il significato di ciascun colore. Quando pianifichi una riunione, attendi che vengano caricati gli indirizzi del team, poi controlla gli invitati e aggiungi gli indirizzi mancanti.",
       "Se non ricevi conferma della creazione della riunione, controlla il calendario prima di inviare di nuovo gli inviti."
     ]
   },

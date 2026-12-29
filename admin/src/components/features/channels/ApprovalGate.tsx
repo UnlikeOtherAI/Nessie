@@ -2,31 +2,29 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Skeleton, SkeletonBlock } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { Suspense, useCallback, useState, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
+import { Button } from '../../primitives/Button'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { claimError } from '../../../lib/claimed-errors'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
 
 import { ApiClientError } from '@nessie/client-core'
-import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema, type ApprovalGateMetadata } from '@nessie/schemas'
 
 import {
   useApprovalPresentation,
   useMailSendApprovalDraft,
   useResolveApproval,
-  useTicketPublicationDraft,
 } from '../../../facades/approvals/hooks'
-import {
-  useGrantFromApproval,
-  type ApprovalDuration,
-} from '../../../facades/approvals/gate-hooks'
+import { useGrantFromApproval, type ApprovalDuration } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { ApprovalDecisionLine } from './ApprovalDecisionLine'
 import { answeredSendLine } from '../../../facades/approvals/presentation'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
-import type { ApprovalGateMetadata } from '@nessie/schemas'
+import { useTicketPublicationReview } from './useTicketPublicationReview'
 import { ActorName, useActorNames } from '../../shared/ActorName'
 import { ChatCardShell } from '../../shared/ChatCardShell'
 
@@ -113,6 +111,7 @@ export const ApprovalGate = ({
 }) => {
   const { t } = useTranslation('channels')
   const { me } = useAuthSession()
+  const { t: common } = useTranslation('common')
   const { t: computers } = useTranslation('executors')
   const { t: recruits } = useTranslation('recruits')
   const { t: comms } = useTranslation('comms')
@@ -136,20 +135,12 @@ export const ApprovalGate = ({
   // Server-set for a write whose details are the exact content being approved
   // (a Google Doc's text, a Sheet's cells): shown open, never behind a toggle.
   const isContentPreview = approval.data?.context?.['contentPreview'] === true
-  const ticketDraft = useTicketPublicationDraft(isTicketPublication ? gate?.approvalId : undefined,
-    Boolean(!projectedReceipt && isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
-  const [readyFiles, setReadyFiles] = useState<{ approvalId?: string; ids: string[] }>({ ids: [] })
-  const onFileState = useCallback((id: string, ready: boolean) => {
-    setReadyFiles((previous) => {
-      const ids = previous.approvalId === gate?.approvalId ? previous.ids : []
-      if (previous.approvalId === gate?.approvalId && ids.includes(id) === ready) return previous
-      const next = ready ? [...new Set([...ids, id])] : ids.filter((value) => value !== id)
-      return { approvalId: gate?.approvalId, ids: next }
-    })
-  }, [gate?.approvalId])
+  const review = useTicketPublicationReview(!projectedReceipt && isTicketPublication
+    && (active || approval.data?.status === 'approved') ? gate.approvalId : undefined)
   const resolve = useResolveApproval()
   const { pushToast } = useToasts()
   const grant = useGrantFromApproval()
+  const deciding = grant.isPending || resolve.isPending
   const [duration, setDuration] = useTranscriptRowState<ApprovalDuration>('approval:duration', '30d')
   const [showDetails, setShowDetails] = useTranscriptRowState('approval:details', false)
   const navigate = useOpenRoute()
@@ -168,7 +159,7 @@ export const ApprovalGate = ({
   const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
     ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
     : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
-      ? { href: `/admin/agents/${approval.data.agentId}?tab=activity`, label: t('child.approvalGate.openTodos') }
+      ? { href: `/admin/agents/${approval.data.agentId}?tab=todos`, label: t('child.approvalGate.openTodos') }
       : null
 
   const openSubject = openable ? (
@@ -232,6 +223,15 @@ export const ApprovalGate = ({
     </Suspense>
   }
 
+  // The message is not evidence that a decision is still open. Read the request again
+  // before offering its subject, any private preview, or an action.
+  if (approval.isError) {
+    return <ChatCardShell testId="approval-gate">
+      <p role="alert">{t('child.approvalGate.approvalUnavailable')}</p>
+      <Button compact disabled={approval.isFetching} onClick={() => void approval.refetch()}>{common('retry')}</Button>
+    </ChatCardShell>
+  }
+
   // Server-authored: a plain-language description beats the tool id, and the
   // audience line is what the person is really being asked about.
   const advertising = readString(context, 'advertisingOperation')
@@ -250,19 +250,20 @@ export const ApprovalGate = ({
   const boundaryReason = setup ? null : readString(context, 'boundaryReason')
   const reason = approval.data?.reason
   const canApprove = (!setup || Boolean(setupPrompt)) && clients.kind !== 'unknown' && (!isMailSend || Boolean(mailDraft.data))
-    && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
-      && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
-        && readyFiles.ids.includes(file.id))))
+    && (!isTicketPublication || review.ready)
   // Which agent is asking. The same resolution the audit trail uses, for the
   // same reason: an id answers nothing about whether to say yes, so an agent the
   // surface cannot name (a family chat has no agent directory) is left out.
   const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
   const asker = resolvedAsker?.named ? resolvedAsker : null
   const submit = (resolution: Resolution) => {
+    if (deciding) return
+    if (resolution === 'approved' && isTicketPublication && !review.canSubmit()) return
     resolve.mutate(
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
+          claimError(error)
           if (error instanceof ApiClientError && error.code === 'PLATFORM_SKILL_CHANGED') {
             pushToast({ title: t('child.approvalGate.statusExpired'), body: t('child.approvalGate.skillChanged') })
             return
@@ -376,24 +377,28 @@ export const ApprovalGate = ({
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}
-      {isTicketPublication && context?.['publicationUnconfirmed'] === true && !ticketDraft.isSuccess ? (
+      {isTicketPublication && context?.['publicationPosted'] === true ? (
+        <p className="mt-2 text-xs text-[color:var(--tx3)]" role="status">
+          {t(context?.['publicationNotCopied'] === true
+            ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
+        </p>
+      ) : isTicketPublication && (context?.['publicationUnconfirmed'] === true
+        || review.draft?.state === 'unknown') ? (
         <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="status">
           {t('child.approvalGate.publicationUnknown')}
         </p>
       ) : null}
-      {isTicketPublication && context?.['publicationPosted'] === true && !ticketDraft.isSuccess ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">
-          {t(context?.['publicationNotCopied'] === true
-            ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
-        </p>
-      ) : null}
-      {isTicketPublication && ticketDraft.isSuccess
-        ? <TicketPublicationApprovalPreview draft={ticketDraft.data} onFileState={onFileState} /> : null}
-      {active && isTicketPublication && ticketDraft.isLoading ? (
+      {review.draft ? (
+        <TicketPublicationApprovalPreview draft={review.draft} onFileState={review.onFileState} />
+      ) : active && isTicketPublication && review.loading ? (
         <Skeleton className="mt-2" label={t('child.approvalGate.ticketDraftLoading')} variant="detail" />
-      ) : null}
-      {active && isTicketPublication && ticketDraft.isError ? (
-        <p className="mt-2 text-xs text-[color:var(--danger-text)]">{t('child.approvalGate.ticketDraftUnavailable')}</p>
+      ) : active && isTicketPublication ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="alert">
+          {review.retry ? <>
+            {t('child.agentCard.loadFailed')}{' '}
+            <Button compact onClick={review.retry}>{common('retry')}</Button>
+          </> : t('child.approvalGate.ticketDraftUnavailable')}
+        </p>
       ) : null}
       {active && isMailSend && mailDraft.isLoading ? (
         <Skeleton className="mt-2" label={t('child.approvalGate.loadingFullEmail')} variant="detail" />
@@ -403,15 +408,12 @@ export const ApprovalGate = ({
           {t('child.approvalGate.emailUnavailable')}
         </p>
       ) : null}
-      {approval.isError ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.approvalUnavailable')}</p>
-      ) : null}
       {active ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             className="admin-button admin-button-primary"
             data-testid="approval-gate-approve"
-            disabled={resolve.isPending || !canApprove}
+            disabled={deciding || !canApprove}
             onClick={() => submit('approved')}
             type="button"
           >
@@ -420,7 +422,7 @@ export const ApprovalGate = ({
           <button
             className="admin-button admin-button-secondary"
             data-testid="approval-gate-cancel"
-            disabled={resolve.isPending}
+            disabled={deciding}
             onClick={() => submit('rejected')}
             type="button"
           >
@@ -442,10 +444,8 @@ export const ApprovalGate = ({
             <select
               aria-label={t('child.approvalGate.durationAria')}
               className="admin-select rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
-              disabled={!canApprove || grant.isPending || resolve.isPending}
-              onChange={(event) =>
-                setDuration(event.target.value as ApprovalDuration)
-              }
+              disabled={deciding || !canApprove}
+              onChange={(event) => setDuration(event.target.value as ApprovalDuration)}
               value={duration}
             >
               {DURATIONS.map((entry) => (
@@ -457,16 +457,18 @@ export const ApprovalGate = ({
             <button
               className="admin-button admin-button-secondary"
               data-testid="approval-gate-always"
-              disabled={!canApprove || grant.isPending || resolve.isPending}
+              disabled={deciding || !canApprove}
               onClick={() => {
                 grant.mutate(
                   { approvalId: gate.approvalId, duration, mode: 'always' },
                   {
-                    onError: (error) =>
+                    onError: (error) => {
+                      claimError(error)
                       pushToast({
                         body: formErrorMessage(error, t('child.approvalGate.saveRuleError')),
                         title: t('child.approvalGate.saveRuleError'),
-                      }),
+                      })
+                    },
                     onSuccess: () => {
                       resolve.mutate(
                         { id: gate.approvalId, resolution: 'approved' },

@@ -17,7 +17,7 @@
       "Kiekvienas Mac ar Windows kompiuteris, kuriame esate prisijungę prie Nessie, ir kiekviena Kelpie naršyklė, prisijungusi su jūsų paskyra, rodoma jums sąraše. Šį sąrašą mato tik jūs."
     ],
     "steps": [
-      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong>. Lange <strong>Pasirinkite naršyklę</strong> taip pat galite paspausti <strong>Tvarkyti naršykles</strong>.",
+      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong>. Lange <strong>Pasirinkite naršyklę</strong> taip pat galite paspausti <strong>Tvarkyti naršykles</strong>. Jei nepavyksta įkelti naršyklių sąrašo ar veiklos, pasirinkite <strong>Bandyti dar kartą</strong>. Sąrašas atnaujinamas nekartojant veiksmų.",
       "Skiltyje <strong>Jūsų naršyklės</strong> paspauskite <strong>Atjungti</strong> šalia naršyklės, kurios Nessie nebenorite naudoti, ir patvirtinkite. Ji nebepriims Nessie darbo, o darbas, kuris jau vyksta, joje bus sustabdytas.",
       "Norėdami leisti jai vėl dirbti, paspauskite <strong>Leisti ryšį</strong>. Ji rodoma kaip neprisijungusi, kol tas kompiuteris vėl neprisijungs.",
       "Skiltyje <strong>Jūsų naršyklių veikla</strong> patikrinkite, ką jūsų naršyklės yra atlikusios komandoje, kurioje esate, ir paspauskite <strong>Stabdyti</strong> šalia darbo, kuris dar vyksta."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Prieš naudojant debesijos naršyklę",
     "steps": [
-      "Nessie egzemplioriaus supervartotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supervartotojai → Debesies naršyklės</strong>. Paskyrą pateikia Nessie, todėl jums jos jungti nereikia ir API rakto nereikia. Likutį patikrinkite skiltyje <strong>Kreditai ir atsiskaitymai</strong>. Naršyklės laikas mokamas už kiekvieną pradėtą minutę, kaina rodoma naršyklės nustatymuose. Fiksuotą mėnesio mokestį moka Nessie.",
+      "Nessie egzemplioriaus supervartotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supervartotojai → Debesies naršyklės</strong>. Paskyrą pateikia Nessie, todėl jums jos jungti nereikia ir API rakto nereikia. Likutį patikrinkite skiltyje <strong>Kreditai ir atsiskaitymai</strong>. Naršyklės laikas mokamas už kiekvieną pradėtą minutę, kaina rodoma naršyklės nustatymuose. Fiksuotą mėnesio mokestį moka Nessie. Supernaudotojo sąrankos formoje pažymima, jei trūksta API rakto arba projekto ID.",
       "Jei naršyklė praneša, kad reikia patikrinti atsiskaitymą, pasirinkite <strong>Atidaryti atsiskaitymą</strong> arba susisiekite su savo organizacijos administratoriumi.",
       "Įjunkite <strong>Naršyklė</strong> agento <strong>Išplėstinė</strong> → <strong>Prieiga</strong> skiltyje, kad leistumėte mokamą naršymą debesyje.",
       "Prisijunkite vieną kartą prie paskyrų, kurias agentas turi naudoti, kaip aprašyta skiltyje <signIn>Prisijungimai ir slaptažodžiai</signIn>."

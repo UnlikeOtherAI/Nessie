@@ -3,11 +3,12 @@ import {
   summarizePendingRequests, NativeSessionCatalogRowSchema,
   type DevMachine, type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
 } from '@nessie/schemas'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { ALL, COMPUTERS, MAXIS, minutesAgo, ORG, sessionTranscript, STUDIO, THINKPAD } from './session-data'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevBuildPage } from '../../src/pages/DevBuildPage'
@@ -16,7 +17,7 @@ import { DevBuilderellaPage } from '../../src/pages/DevBuilderellaPage'
 import { builderellaFixture } from './builderella-fixture'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
-import { answerGithubCi } from './ci-fixture'
+import { answerGithubCi, createCiFixture } from './ci-fixture'
 import { MONITORS } from './monitors'
 import { dashboardFixture } from './dashboard-fixture'
 import { DevMachinesPage } from '../../src/pages/DevMachinesPage'
@@ -31,11 +32,10 @@ import { useExecutorRealtime } from '../../src/facades/executors/realtime'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { dropActivitySockets, emitSessionChange, installFakeActivitySocket } from './live'
 import { REQUESTS, settle } from './requests'
-import { AttentionSession, answerAttention, attention, BellBar } from './attention'
-import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
+import { AttentionSession, answerAttention, attention, BellBar, NotificationVisit } from './attention'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
-import { answerSessionStart, STARTED_SESSION } from './session-starts'
+import { answerSessionStart, installSessionChoices, STARTED_SESSION } from './session-starts'
 import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import { createDevWorkAnswers } from './work-answers'
 import { devMachines } from './work-data'
@@ -51,6 +51,7 @@ import '../../src/providers/notifications.css'
  *   state=some|first|one   some: work in every group; first: no computer is
  *                          doing anything; one: a single running task
  *   page=watch             the watch screen instead of the empty pane
+ *   viewFailure=retry|gone fail the refresh, then wait for Retry
  *   screen=terminal|none   whether the watched task has a screen yet
  *   offline=1              the computer is not reporting right now
  *   requests=<scenario>    what the watched session asks its owner (./requests.ts);
@@ -70,69 +71,9 @@ import '../../src/providers/notifications.css'
  *   theme=<id>             a built-in theme; the product default when absent
  */
 
-const NOW = Date.parse('2026-11-05T12:00:00.000Z')
-const minutesAgo = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
-
-const STUDIO = '11111111-0000-4000-8000-000000000001'
-const MAXIS = '11111111-0000-4000-8000-000000000002'
-const THINKPAD = '11111111-0000-4000-8000-000000000003'
-const ORG = '22222222-0000-4000-8000-000000000001'
-
-const ALL = [
-  { agent: 'claude', executorId: STUDIO, executorLabel: 'Studio Mac', root: 'nessie', sessionId: 'cccc0001-0000-4000-8000-000000000001',
-    shared: false, status: 'waiting_for_input', title: 'Rename the board column menu', totalCostUsd: 1.42,
-    turn: 6, updatedAt: minutesAgo(1) },
-  { agent: 'codex', executorId: MAXIS, executorLabel: 'Maxis', root: 'nessie', sessionId: 'cccc0002-0000-4000-8000-000000000002',
-    shared: true, status: 'working', title: 'Windows installer signing run', totalCostUsd: 0.18,
-    turn: 2, updatedAt: minutesAgo(3) },
-  { agent: 'claude', executorId: STUDIO, executorLabel: 'Studio Mac', root: 'salesnerd', sessionId: 'cccc0003-0000-4000-8000-000000000003',
-    shared: false, status: 'starting', title: 'Tender ingest retry budget', totalCostUsd: 0, turn: 0,
-    updatedAt: minutesAgo(4) },
-  { agent: 'terminal', executorId: MAXIS, executorLabel: 'Maxis', root: 'nessie', sessionId: 'cccc0004-0000-4000-8000-000000000004',
-    shared: true, status: 'unknown', title: 'pnpm dev', totalCostUsd: 0, turn: 0, updatedAt: minutesAgo(140) },
-  { agent: 'codex', executorId: STUDIO, executorLabel: 'Studio Mac', root: 'nessie', sessionId: 'cccc0005-0000-4000-8000-000000000005',
-    origin: 'external' as const, shared: false, status: 'unknown', title: 'Look at the flaky presence test',
-    totalCostUsd: 0, turn: 0, updatedAt: minutesAgo(60 * 26) },
-  { agent: 'claude', executorId: MAXIS, executorLabel: 'Maxis', root: 'nessie', sessionId: 'cccc0006-0000-4000-8000-000000000006',
-    shared: true, status: 'failed', reason: 'host_lost', title: 'Upgrade the Prisma client',
-    totalCostUsd: 3.05, turn: 11, updatedAt: minutesAgo(60 * 5) },
-  { agent: 'claude', executorId: STUDIO, executorLabel: 'Studio Mac', root: 'nessie', sessionId: 'cccc0007-0000-4000-8000-000000000007',
-    shared: false, status: 'closed', title: 'Email signature merge fields', totalCostUsd: 0.91, turn: 4,
-    updatedAt: minutesAgo(60 * 9) },
-]
-
-/**
- * The computers the column lists: two answering, one not. How hard each is
- * working is the executor's to report and does not travel yet, so the rows
- * say what they can — the work on them, or why they can take none.
- */
-const COMPUTERS = [
-  { id: STUDIO, label: 'Studio Mac', status: 'online', scope: { kind: 'private', organizationId: ORG },
-    profiles: ['coding_session'], authorizationRevision: 1, viewerAccess: { kind: 'owner' },
-    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z', },
-  { id: MAXIS, label: 'Maxis', status: 'online', scope: { kind: 'organization', organizationId: ORG },
-    profiles: ['coding_session'], authorizationRevision: 1, sharedWithTeam: true,
-    viewerAccess: { kind: 'team' },
-    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z', },
-  { id: THINKPAD, label: 'Ondrej’s ThinkPad', status: 'offline', viewerAccess: { kind: 'owner' },
-    scope: { kind: 'private', organizationId: ORG }, profiles: ['coding_session'], authorizationRevision: 1,
-    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z' },
-]
-
-const SCREEN = [
-  '\u001b[1mStudio Mac\u001b[0m — nessie',
-  '',
-  '> Rename the board column menu',
-  '',
-  '  Read  admin/src/components/features/boards/BoardColumnMenu.tsx',
-  '  Edit  admin/src/components/features/boards/BoardColumnMenu.tsx',
-  '  Bash  pnpm --filter @nessie/admin lint',
-  '',
-  'The menu now says “Rename column”. Shall I run the focused gate as well?',
-  '',
-].join('\r\n')
-
 const params = new URLSearchParams(window.location.search)
+const githubCiFixture = createCiFixture(params)
+Object.assign(window, { githubCiFixture })
 const dashboard = ['full', 'providers'].includes(params.get('dashboard') ?? '')
   ? dashboardFixture(COMPUTERS, MONITORS, params.get('dashboard') === 'providers') : null
 const state = params.get('state') ?? 'some'
@@ -281,7 +222,7 @@ const devAnswer = createDevWorkAnswers({
 const answer = (url: string, init?: RequestInit): unknown => {
   const builds = answerBuilds(url, init, params)
   if (builds !== undefined) return builds
-  const githubCi = answerGithubCi(url, init)
+  const githubCi = answerGithubCi(githubCiFixture, url, init)
   if (githubCi !== undefined) return githubCi
   const attentionAnswer = answerAttention(url, init)
   if (attentionAnswer !== undefined) return attentionAnswer
@@ -347,7 +288,15 @@ const answer = (url: string, init?: RequestInit): unknown => {
     // The watched session is the one the switches describe; any other is a
     // plain managed conversation, as a toast's Open session lands on.
     fixture.viewReads += 1
+    if (fixture.viewReads === 2 && params.has('viewFailure')) {
+      // Hold automatic polling so the next read is the reader's Retry.
+      focusManager.setFocused(false)
+      const gone = params.get('viewFailure') === 'gone'
+      return Response.json({ error: { code: gone ? 'NOT_FOUND' : 'UNAVAILABLE', message: 'Session read failed' } },
+        { status: gone ? 404 : 503 })
+    }
     const viewed = viewedSession(url)
+    const transcript = sessionTranscript(viewed)
     const own = viewed === watched
     const viewMode = own ? mode : 'managed'
     const live = rowOf(viewed)
@@ -358,14 +307,11 @@ const answer = (url: string, init?: RequestInit): unknown => {
         capturedAt: new Date().toISOString(), truncated: own && params.get('history') === 'truncated',
         sendMode: viewMode === 'readonly' || viewMode === 'unsupported'
           ? null : viewMode, canInterrupt: viewMode === 'managed' && params.get('working') === '1',
-        messages: [{ id: 'm1', role: 'user', at: null, parts: [{ kind: 'text', text: 'Rename the board column menu.' }] },
-          { id: 'm2', role: 'assistant', at: null, parts: [{ kind: 'text',
-            text: 'I changed the menu label to **Rename column**. The focused checks pass.' },
-            { kind: 'tool_call', name: 'Edit', text: 'BoardColumnMenu.tsx' }] }],
+        messages: transcript.messages,
       } : null,
       online,
       screen: params.get('screen') === 'none' ? null
-        : { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
+        : { ansi: transcript.screen, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
       session: { ...(own && native ? { origin: 'external' } : {}), agent: viewed.agent, root: viewed.root,
         sessionId: viewed.sessionId, status: params.get('working') === '1' ? 'working' : live.status,
         title: viewed.title, totalCostUsd: viewed.totalCostUsd, turn: viewed.turn, updatedAt: viewed.updatedAt,
@@ -384,13 +330,6 @@ const answer = (url: string, init?: RequestInit): unknown => {
       snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
       snapshot.os = 'windows'
     }
-    if (snapshot?.ci && params.get('ci') === 'clear') snapshot.ci.pullRequests = []
-    if (snapshot?.ci && params.get('ci') === 'truncated') snapshot.ci.truncated = true
-    if (snapshot?.ci && ['signed_out', 'unavailable'].includes(params.get('ci') ?? '') && id === STUDIO) {
-      snapshot.ci.status = params.get('ci') as 'signed_out' | 'unavailable'
-      snapshot.ci.pullRequests = []
-    }
-    if (snapshot?.ci && params.get('ci') === 'signed_out') snapshot.ci.pullRequests = []
     if (snapshot && params.get('accounts') === 'incomplete') snapshot.subscriptionsIncomplete = true
     if (snapshot && params.get('providerFailure')) snapshot.subscriptions = snapshot.subscriptions.map(subscription =>
       subscription.provider === params.get('providerFailure') ? { ...subscription, windows: [], status: 'signed_out' } : subscription)
@@ -432,7 +371,8 @@ const holdRead = async (response: Promise<Response>, pathname: string): Promise<
   const matches = loading === 'inventory' ? pathname === '/api/v1/executors'
     : loading === 'github-ci-connection' ? pathname === '/api/v1/executors/dev/github-ci/connection'
       : loading === 'github-ci-report' ? pathname === '/api/v1/executors/dev/github-ci/pull-requests'
-        : pathname.endsWith('/monitor')
+        : loading === 'preference' ? pathname === '/api/auth/me/preferences' || pathname === '/api/auth/me'
+          : pathname.endsWith('/monitor')
   if (holdingReads && matches) {
     await new Promise<void>(resolve => { heldReads.push(() => { holdingReads = false; resolve() }) })
   }
@@ -520,6 +460,7 @@ const Fixture = () => {
 if (params.get('live') === '1') installFakeActivitySocket()
 const client = createApiClient({ baseUrl: '', token: 'dev-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+installSessionChoices(queries, STUDIO)
 installComputerCache(queries, params)
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Dev fixture root is missing.')
@@ -539,7 +480,7 @@ void initializeLocalization().then(() => {
             {params.get('live') === '1' ? <LiveUpdates /> : null}
             {params.get('bell') === '1' ? <BellBar /> : null}
             <Routes>
-              <Route element={<NotificationsPage />} path="/settings/notifications" />
+              <Route element={<NotificationVisit />} path="/settings/notifications" />
               <Route element={<Fixture />} path="*" />
             </Routes>
           </AttentionSession></ToastProvider>

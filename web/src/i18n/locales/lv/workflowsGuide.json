@@ -27,21 +27,23 @@
     "title": "Uzzīmēt darbplūsmu",
     "steps": [
       "Atveriet <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Darbplūsmas</strong> un izvēlieties <strong>Jauna darbplūsma</strong>.",
-      "Augšā esošajā laukā piešķiriet tai nosaukumu.",
-      "Pirmo soli pievienojiet no kārtiņām audekla kreisajā pusē vai ar peles labo pogu noklikšķiniet uz audekla. Skārienekrānā turiet pirkstu. Darbplūsma parasti sākas ar aktivizētāja soli.",
+      "Augšā esošajā laukā piešķiriet tai nosaukumu. Ja iziesiet pirms darbplūsmas izveides, tajā pašā komandā un pārlūkprogrammā vēlreiz atveriet jaunu darbplūsmu, lai atjaunotu melnrakstu.",
+      "Pirmo soli pievienojiet no kārtiņām audekla kreisajā pusē vai ar peles labo pogu noklikšķiniet uz audekla. Skārienekrānā turiet pirkstu. Lai sāktu ar trigeri, atlasiet <strong>Trigeri</strong> un pēc tam trigera veidu.",
       "Nākamo soli pievienojiet ar <strong>+</strong> pie iepriekšējā soļa izejas. Jaunais solis tiek novietots aiz tā un savienots.",
-      "Atlasiet soli, lai atvērtu <strong>Soļa iestatījumus</strong>. Piešķiriet tam <strong>Nosaukumu</strong> un aizpildiet tā veida laukus.",
-      "Izvēlieties <strong>Izveidot darbplūsmu</strong>. No šī brīža darbplūsma saglabājas pati, kamēr to maināt."
+      "Atlasiet soli, lai atvērtu <strong>Soļa iestatījumus</strong>. Piešķiriet tam <strong>Nosaukumu</strong> un aizpildiet tā veida laukus. Rediģējot nosacījumu soli, pēc nosacījuma numura varat noteikt tā rezultātu un noņemšanas pogu. Tīmeklī ar tabulēšanas taustiņu pārejiet uz soļa nosaukumu un nospiediet ievades taustiņu vai atstarpes taustiņu, lai atvērtu soļa iestatījumus.",
+      "Izvēlieties <strong>Izveidot darbplūsmu</strong>. No šī brīža darbplūsma saglabājas pati, kamēr to maināt. Kad izejat no redaktora, Nessie nosūta visas vēl nenosūtītās izmaiņas. Ja saglabāšanas laikā pārtrūkst savienojums, mēģiniet saglabāt vēlreiz, nepalaižot darbplūsmu."
     ],
     "items": [
-      "<strong>Savienojumi:</strong> velciet no soļa izejas uz nākamo soli. Katram solim jābūt daļai no vienas ķēdes. Solim ir viens izejas savienojums, izņemot klasifikatoru, kuram ir viens katram rezultātam. Zari nevar atkal savienoties, un ķēde nevar atgriezties ciklā.",
+      "<strong>Savienojumi:</strong> velciet no soļa izejas uz nākamo soli. Tīmeklī varat arī izvēlēties izeju un pēc tam nākamās darbības ieeju, noklikšķinot, pieskaroties vai nospiežot Enter vai atstarpes taustiņu. Lai atceltu, nospiediet Esc. Katram solim jābūt daļai no vienas ķēdes. Solim ir viens izejas savienojums, izņemot klasifikatoru, kuram ir viens katram rezultātam. Zari nevar atkal savienoties, un ķēde nevar atgriezties ciklā. Vērtējot ar punktiem, pirmais diapazons vienmēr sākas ar 0. Pievienojot diapazonu, tiek sadalīts pēdējais, kurā ir vieta jaunai sākuma vērtībai.",
       "<strong>Pārvietošanās:</strong> <strong>Atlasīt (V)</strong> velk soļus, un <strong>Pārvietoties (H)</strong> velk audeklu. <strong>Rādīt visus soļus</strong> ietilpina visu darbplūsmu ekrānā.",
       "<strong>Soļa noņemšana:</strong> atlasiet to un izvēlieties <strong>Noņemt soli</strong> vai nospiediet Delete. Nessie vispirms jautā, jo atsaukt nevar.",
       "<strong>Tālruņa lietotnēs:</strong> lai pārvietotu soli, velciet to. Lai savienotu divus soļus, pieskarieties pirmā soļa izejai un izvēlieties nākamo sarakstā."
     ],
     "after": [
-      "Ja kāds cits saglabā to pašu darbplūsmu, kamēr jūs to rediģējat, galvenē ir rakstīts <strong>Kāds cits saglabāja šo darbplūsmu — jūsu audekls ir saglabāts</strong>. Izvēlieties <strong>Paturēt manējo</strong>, lai saglabātu savu, vai <strong>Ņemt viņu versiju</strong>, lai ielādētu viņu versiju.",
-      "Varat arī lūgt savam personiskajam asistentam sagatavot darbplūsmu un pēc tam to atvērt šeit."
+      "Ja kāds cits saglabā to pašu darbplūsmu, kamēr jūs to rediģējat, galvenē ir rakstīts <strong>Kāds cits saglabāja šo darbplūsmu — jūsu audekls ir saglabāts</strong>. Izvēlieties <strong>Paturēt manējo</strong>, lai saglabātu savu, vai <strong>Ņemt viņu versiju</strong>, lai ielādētu viņu versiju. Brīdinājumā redzamas abas iespējas. Paturot savas izmaiņas, jūs pārrakstīsiet jaunāko versiju. Ja saglabātā darbplūsma netiek ielādēta, mēģiniet vēlreiz, lai skatītu tās darbības. Ielādējot otra lietotāja versiju, jūsu labojumus aizstāj viņa saglabātais darbplūsmas nosaukums un soļi.",
+      "Varat arī lūgt savam personiskajam asistentam sagatavot darbplūsmu un pēc tam to atvērt šeit.",
+      "Ja tīmeklī atsaucat izmaiņas, kuras neizdevās saglabāt, un pēc tam tās atjaunojat, atkal parādās iespēja mēģināt vēlreiz.",
+      "Ja tīmeklī atgriezīsieties iepriekšējā lapā, kamēr Nessie veido darbplūsmu, redaktors paliks aizvērts. Vēlākās izmaiņas saglabāsies melnrakstā."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Lai nodotu rezultātu no viena soļa uz nākamo, izmantojiet <strong>Izmantot iepriekšējā soļa izvadi</strong> vai ielīmējiet marķieri, piemēram, <code>steps.STEP.output.result</code>, divās figūriekavās laukā. Nessie to aizpilda, kad palaišana tiek izpildīta.",
-      "Importētās darbplūsmās var būt arī solis <strong>Palaist vidi</strong>."
+      "Importētās darbplūsmās var būt arī solis <strong>Palaist vidi</strong>.",
+      "Pārveidošanas solī izvēlieties parauga lauku, lai redzētu tā vērtību. Lai ievietotu pilnu ceļu, atstājiet avotu tukšu. Ja kā avotu norādīsiet kāda iepriekšējā soļa izvadi, ceļš sāksies no tās."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Ar <strong>Izvēlēties vienu variantu</strong> nosauciet no diviem līdz 16 rezultātiem un pateiciet, kad izvēlēties katru. Iestatiet <strong>Minimālo ticamību (%)</strong>, lai šaubīgas atbildes nosūtītu uz <strong>Nav pārliecības</strong>. Ja ir 0, vienmēr tiek ņemts labākais minējums.",
       "Ar <strong>Jā vai nē</strong> iestatiet <strong>Jā no (%)</strong> un, ja tas palīdz, aprakstiet, kas skaitās jā un kas nē.",
       "Ar <strong>Vērtējumu</strong> aprakstiet <strong>Skalu</strong> ar diviem līdz desmit līmeņiem, zemākais pirmais, un tad sadaliet 0 līdz 100 līdz astoņiem <strong>Diapazoniem</strong>.",
-      "Katram rezultātam izvēlieties <strong>Turpināt pa savu ceļu</strong> vai <strong>Apturēt šeit</strong>. Vismaz vienam jāturpinās.",
+      "Katram rezultātam izvēlieties <strong>Turpināt pa savu ceļu</strong> vai <strong>Apturēt šeit</strong>. Vismaz vienam jāturpinās. Jaunām opcijām un punktu diapazoniem izlaiž jau izmantotos nosaukumus.",
       "Pēc katra rezultāta pievienojiet soļus ar tā paša <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Labot neizdevušos vai bloķētu palaišanu",
     "steps": [
-      "Darbplūsmu sarakstā izvēlieties <strong>Kas neizdevās?</strong> vai atveriet palaišanu no tās instalācijas.",
+      "Darbplūsmu sarakstā izvēlieties <strong>Kas neizdevās?</strong> vai atveriet palaišanu no tās instalācijas. Ja saite uz izpildi vai pieteikuma plānu neatveras, mēģiniet vēlreiz. Aizverot izpildi, tās ID tiek noņemts no adreses pārlūkā.",
       "Izlasiet kļūdu palaišanā un solī, kas neizdevās. <strong>Ievade</strong> un <strong>Izvade</strong> parāda, ko solis saņēma un ko atgrieza.",
       "Novērsiet cēloni un pēc tam izvēlieties <strong>Mēģināt vēlreiz</strong>. Nessie sāk jaunu palaišanu un parāda, kuras palaišanas mēģinājums tas ir."
     ],
@@ -146,7 +149,8 @@
       "<strong>Izlaist</strong> pāriet pāri gaidošam vai bloķētam solim."
     ],
     "after": [
-      "Šīs vadīklas paredzētas organizācijas īpašniekiem un administratoriem. Palaišana, kas neizdodas ar <strong>Šī darbplūsma darbojas kā pakalpojums. Lai palaistu šo aģenta soli, darbplūsmu jāsāk cilvēkam.</strong>, tika sākta automātiski: izvēlieties <strong>Sākt palaišanu</strong>, lai to palaistu ar savām atļaujām."
+      "Šīs vadīklas paredzētas organizācijas īpašniekiem un administratoriem. Palaišana, kas neizdodas ar <strong>Šī darbplūsma darbojas kā pakalpojums. Lai palaistu šo aģenta soli, darbplūsmu jāsāk cilvēkam.</strong>, tika sākta automātiski: izvēlieties <strong>Sākt palaišanu</strong>, lai to palaistu ar savām atļaujām.",
+      "Apturot vai atceļot izpildi, apstiprināšanas pogas pazūd. Lai pārbaudītu statusu, izvēlieties <strong>Atsvaidzināt izpildi</strong>."
     ]
   },
   "transfer": {

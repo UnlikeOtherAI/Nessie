@@ -12,6 +12,7 @@ struct ConversationCall: Hashable {
   let id: String
   let status: String
   let meetingURL: String?
+  let startedByID: String
   let startedBy: String
   let provider: String
   let invites: [Invite]
@@ -21,11 +22,18 @@ struct ConversationCall: Hashable {
     id = value.id
     status = value["status"].text
     meetingURL = value["meetingUri"].text.isEmpty ? nil : value["meetingUri"].text
+    startedByID = value["startedById"].text
     startedBy = value["startedByDisplayName"].text
     provider = value["provider"].text
     invites = value["invites"].items.map {
       Invite(id: $0["userId"].text, name: $0["displayName"].text, state: $0["state"].text)
     }
+  }
+
+  func canFinish(viewerID: String) -> Bool {
+    guard !viewerID.isEmpty else { return false }
+    return startedByID == viewerID
+      || (status == "active" && invites.contains { $0.id == viewerID && $0.state == "accepted" })
   }
 
   /// A product's own name is the same in every language.
@@ -53,6 +61,8 @@ struct ConversationExtras: Hashable {
   var call: ConversationCall?
   var callStarting = false
   var moving = false
+  var renaming = false
+  var savingStar = false
 }
 
 /// The conversation a page shows, and what its viewer may do with it. Each rule is the web
@@ -156,11 +166,11 @@ extension ConversationContext {
     if let on = starred {
       items.append(ConversationBarItem(
         command: .favorite, title: L(on ? "Remove from Starred" : "Add to Starred"),
-        symbol: on ? "star.fill" : "star", priority: 90))
+        symbol: on ? "star.fill" : "star", priority: 90, disabled: extras.savingStar))
     }
     if canRename(extras) {
       items.append(ConversationBarItem(
-        command: .rename, title: L("Rename"), symbol: "pencil", priority: 85))
+        command: .rename, title: L("Rename"), symbol: "pencil", priority: 85, disabled: extras.renaming))
     }
     if direct(extras)?.offersMove == true {
       items.append(ConversationBarItem(
@@ -241,7 +251,7 @@ extension ChatPageIdentity {
   func bar(me: ChatValue, favorites: [ChatValue], extras: ConversationExtras = ConversationExtras())
     -> ChatPageBarState
   {
-    let starred = starTarget.map { isStarred($0, me: me, favorites: favorites) }
+    let starred = starTarget?.isStarred(me: me, favorites: favorites)
     if let context = conversationContext {
       return ChatPageBarState(
         title: context.title(default: title, extras: extras),
@@ -251,7 +261,7 @@ extension ChatPageIdentity {
     if let on = starred {
       items.append(ConversationBarItem(
         command: .favorite, title: L(on ? "Remove from Starred" : "Add to Starred"),
-        symbol: on ? "star.fill" : "star", priority: 90))
+        symbol: on ? "star.fill" : "star", priority: 90, disabled: extras.savingStar))
     }
     if searchPath != nil {
       items.append(ConversationBarItem(

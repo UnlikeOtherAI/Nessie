@@ -4848,7 +4848,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomocníci to začalo"
+            "value": "Pomocníci, které spustil"
           }
         },
         "de": {
@@ -4885,6 +4885,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assistenti avviati"
+          }
+        }
+      }
+    },
+    "agentPage.activity.helpersUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the helpers this agent started."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomocníky, které agent spustil, se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die von diesem Agenten gestarteten Helfer konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the helpers this agent started."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the helpers this agent started."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los ayudantes que inició este agente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les assistants lancés par cet agent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare gli assistenti avviati da questo agente."
           }
         }
       }
@@ -4946,49 +4998,101 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message page is no longer available. Restart from newest or retry."
+            "value": "Could not load this page of messages."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu."
+            "value": "Tuto stránku zpráv se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal."
+            "value": "Diese Nachrichtenseite konnte nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message page is no longer available. Restart from newest or retry."
+            "value": "Could not load this page of messages."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message page is no longer available. Restart from newest or retry."
+            "value": "Could not load this page of messages."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta página de mensajes ya no está disponible. Vuelve a empezar por los más recientes o inténtalo de nuevo."
+            "value": "No se pudo cargar esta página de mensajes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette page de messages n’est plus disponible. Reprenez depuis les plus récents ou réessayez."
+            "value": "Impossible de charger cette page de messages."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa pagina di messaggi non è più disponibile. Riparti dai più recenti o riprova."
+            "value": "Impossibile caricare questa pagina di messaggi."
+          }
+        }
+      }
+    },
+    "agentPage.activity.noVisibleMessages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No visible messages on this page"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na této stránce nejsou žádné viditelné zprávy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dieser Seite sind keine Nachrichten sichtbar"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No visible messages on this page"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No visible messages on this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay mensajes visibles en esta página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun message visible sur cette page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun messaggio visibile in questa pagina"
           }
         }
       }
@@ -5004,7 +5108,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protokol nářadí (technický)"
+            "value": "Protokol nástrojů (technický)"
           }
         },
         "de": {
@@ -8425,6 +8529,58 @@
         }
       }
     },
+    "agentPage.errors.levelsLoadFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load model levels."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úrovně modelů se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Modellstufen konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load model levels."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load model levels."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los niveles de los modelos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les niveaux de modèle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare i livelli dei modelli."
+          }
+        }
+      }
+    },
     "agentPage.errors.modelsLoadFailed": {
       "localizations": {
         "en": {
@@ -8629,6 +8785,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non è stato possibile leggere i modelli AI. Riprova tra un attimo."
+          }
+        }
+      }
+    },
+    "agentPage.errors.privateModelsLoadFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load your personal models."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše osobní modely se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre persönlichen Modelle konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load your personal models."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load your personal models."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar tus modelos personales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger vos modèles personnels."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare i tuoi modelli personali."
           }
         }
       }
@@ -21066,49 +21274,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This could not be prepared. Close and try again."
+            "value": "Nessie could not load all the options for adding this agent."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepodařilo se to připravit. Zavřete okno a zkuste to znovu."
+            "value": "Nepodařilo se načíst všechny možnosti pro přidání tohoto agenta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das konnte nicht vorbereitet werden. Schließe den Dialog und versuche es erneut."
+            "value": "Die Optionen zum Hinzufügen dieses Agenten konnten nicht vollständig geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This could not be prepared. Close and try again."
+            "value": "Nessie could not load all the options for adding this agent."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This could not be prepared. Close and try again."
+            "value": "Nessie could not load all the options for adding this agent."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo preparar. Cierra e inténtalo de nuevo."
+            "value": "No se pudieron cargar todas las opciones para añadir este agente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de préparer l’ajout. Fermez et réessayez."
+            "value": "Impossible de charger toutes les options pour ajouter cet agent."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile preparare l’aggiunta. Chiudi e riprova."
+            "value": "Non è stato possibile caricare tutte le opzioni per aggiungere questo agente."
           }
         }
       }
@@ -39105,58 +39313,6 @@
         }
       }
     },
-    "agentStore.review.alreadyDecided": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somebody else has already decided this submission."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O této žádosti už rozhodl někdo jiný."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über diese Einreichung hat bereits jemand anderes entschieden."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somebody else has already decided this submission."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somebody else has already decided this submission."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otra persona ya ha decidido sobre este envío."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quelqu’un d’autre a déjà statué sur cette soumission."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qualcun altro ha già deciso su questo invio."
-          }
-        }
-      }
-    },
     "agentStore.review.approve": {
       "localizations": {
         "en": {
@@ -40093,6 +40249,58 @@
         }
       }
     },
+    "agentStore.review.noteHelpUnnamed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person who submitted this version will see your note."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši poznámku uvidí osoba, která tuto verzi odeslala."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Person, die diese Version eingereicht hat, sieht deine Anmerkung."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person who submitted this version will see your note."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person who submitted this version will see your note."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La persona que envió esta versión verá tu nota."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La personne qui a envoyé cette version verra votre note."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi ha inviato questa versione vedrà la tua nota."
+          }
+        }
+      }
+    },
     "agentStore.review.reason": {
       "localizations": {
         "en": {
@@ -40349,6 +40557,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inviato da {{person}} di {{organization}} il {{date}} per tutti su questa istanza Nessie. Versione {{number}}."
+          }
+        }
+      }
+    },
+    "agentStore.review.sentOn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted on {{date}}. Version {{number}}."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesláno {{date}}. Verze {{number}}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingereicht am {{date}}. Version {{number}}."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted on {{date}}. Version {{number}}."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted on {{date}}. Version {{number}}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envío del {{date}}. Versión {{number}}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi du {{date}}. Version {{number}}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invio del {{date}}. Versione {{number}}."
           }
         }
       }
@@ -50966,49 +51226,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent templates could not be loaded. Try again."
+            "value": "Agent templates could not be loaded."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šablony agentů se nepodařilo načíst. Zkuste to znovu."
+            "value": "Šablony agentů se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Agentenvorlagen konnten nicht geladen werden. Versuchen Sie es erneut."
+            "value": "Die Agentenvorlagen konnten nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent templates could not be loaded. Try again."
+            "value": "Agent templates could not be loaded."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent templates could not be loaded. Try again."
+            "value": "Agent templates could not be loaded."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar las plantillas de agentes. Inténtalo de nuevo."
+            "value": "No se pudieron cargar las plantillas de agentes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger les modèles d’agents. Réessayez."
+            "value": "Impossible de charger les modèles d’agents."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare i modelli di agente. Riprova."
+            "value": "Impossibile caricare i modelli di agente."
           }
         }
       }
@@ -59749,6 +60009,58 @@
         }
       }
     },
+    "agents.designer.tools.disableEditable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the {{section}} tools you can change"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout nástroje sekce {{section}}, které můžete měnit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderbare Tools der Rubrik {{section}} deaktivieren"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the {{section}} tools you can change"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the {{section}} tools you can change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar las herramientas de la sección {{section}} que puedes modificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les outils de la section {{section}} que vous pouvez modifier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva gli strumenti della sezione {{section}} che puoi modificare"
+          }
+        }
+      }
+    },
     "agents.designer.tools.disableSection": {
       "localizations": {
         "en": {
@@ -59849,6 +60161,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{name}} è disattivato"
+          }
+        }
+      }
+    },
+    "agents.designer.tools.enableEditable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the {{section}} tools you can change"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnout nástroje sekce {{section}}, které můžete měnit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderbare Tools der Rubrik {{section}} aktivieren"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the {{section}} tools you can change"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the {{section}} tools you can change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar las herramientas de la sección {{section}} que puedes modificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer les outils de la section {{section}} que vous pouvez modifier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva gli strumenti della sezione {{section}} che puoi modificare"
           }
         }
       }
@@ -71653,58 +72017,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aggiorna ricordo"
-          }
-        }
-      }
-    },
-    "agents.messages.empty": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No recent messages for this agent yet."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tento agent zatím nemá žádné nedávné zprávy."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No recent messages for this agent yet."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No recent messages for this agent yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este agente aún no tiene mensajes recientes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun message récent pour cet agent."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun messaggio recente per questo agente."
           }
         }
       }
@@ -90321,6 +90633,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spento: salvato, ma nessuno può sceglierlo."
+          }
+        }
+      }
+    },
+    "aiModels.profiles.editor.reloadModels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload models"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu načíst modely"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelle neu laden"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload models"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload models"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar los modelos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recharger les modèles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricarica modelli"
           }
         }
       }
@@ -114453,6 +114817,58 @@
         }
       }
     },
+    "apps.custom.invalidAddress": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the full HTTPS address from the app provider."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vložte celou adresu HTTPS od poskytovatele aplikace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge die vollständige HTTPS-Adresse des App-Anbieters ein."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the full HTTPS address from the app provider."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the full HTTPS address from the app provider."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega la dirección HTTPS completa que te proporcionó el proveedor de la aplicación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez l’adresse HTTPS complète fournie par l’éditeur de l’application."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla l’indirizzo HTTPS completo fornito dal provider dell’app."
+          }
+        }
+      }
+    },
     "apps.custom.name": {
       "localizations": {
         "en": {
@@ -124442,49 +124858,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this app. Select Connect to try again."
+            "value": "Could not open this app."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikaci se nepodařilo otevřít. Zkuste znovu zvolit Připojit."
+            "value": "Aplikaci se nepodařilo otevřít."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die App konnte nicht geöffnet werden. Wähle erneut „Verbinden“."
+            "value": "Die App konnte nicht geöffnet werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this app. Select Connect to try again."
+            "value": "Could not open this app."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this app. Select Connect to try again."
+            "value": "Could not open this app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo abrir esta aplicación. Selecciona Conectar para volver a intentarlo."
+            "value": "No se pudo abrir esta aplicación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’ouvrir cette application. Sélectionnez à nouveau Connecter."
+            "value": "Impossible d’ouvrir cette application."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile aprire l’app. Seleziona di nuovo Connetti."
+            "value": "Impossibile aprire l’app."
           }
         }
       }
@@ -136506,49 +136922,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Došly nám tokeny, takže teď nemůžeme zpracovat požadavky na AI. Pro pokračování prosím doplňte kredity."
+            "value": "Došly nám tokeny. Požadavky na AI můžeme znovu zpracovat, jakmile správce fakturace doplní kredity."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uns sind die Tokens ausgegangen, deshalb können wir gerade keine KI-Anfragen bearbeiten. Bitte lade Guthaben auf, um weiterzumachen."
+            "value": "Uns sind die Tokens ausgegangen. Sobald die für die Abrechnung zuständige Person Guthaben auflädt, können wir wieder KI-Anfragen bearbeiten."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nos hemos quedado sin tokens, así que ahora no podemos procesar solicitudes de IA. Recarga saldo para continuar."
+            "value": "Nos hemos quedado sin tokens. Podremos volver a procesar solicitudes de IA cuando un responsable de facturación añada saldo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nous n’avons plus de tokens, nous ne pouvons donc pas traiter les demandes d’IA pour le moment. Veuillez recharger pour continuer."
+            "value": "Nous n’avons plus de tokens. Nous pourrons à nouveau traiter les demandes d’IA dès qu’un responsable de la facturation aura ajouté des crédits."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbiamo esaurito i token, quindi al momento non possiamo elaborare richieste di IA. Ricarica il credito per continuare."
+            "value": "Abbiamo esaurito i token. Potremo riprendere a elaborare le richieste di IA quando un responsabile della fatturazione aggiungerà crediti."
           }
         }
       }
@@ -148357,6 +148773,58 @@
         }
       }
     },
+    "computerPage.agentsLoadFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load agent access."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přístup agentů se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zugriffsrechte der Agenten konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load agent access."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load agent access."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido cargar el acceso de los agentes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les droits d’accès des agents."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare le autorizzazioni degli agenti."
+          }
+        }
+      }
+    },
     "computerPage.condition.disconnected.label": {
       "localizations": {
         "en": {
@@ -156469,6 +156937,58 @@
         }
       }
     },
+    "computerPage.sharingLoadFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load sharing settings."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení sdílení se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Freigabeeinstellungen konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load sharing settings."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load sharing settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido cargar la configuración de uso compartido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les paramètres de partage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare le impostazioni di condivisione."
+          }
+        }
+      }
+    },
     "computerPage.status.lastSeen": {
       "localizations": {
         "en": {
@@ -164534,49 +165054,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+            "value": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím ho můžete používat jen vy. Povolte ho celému týmu, nebo vyberte lidi. Později to můžete změnit na jeho stránce."
+            "value": "Povolte používání počítače celému týmu nebo vyberte konkrétní lidi. Stávající přístup změníte na kartě Lidé na stránce počítače."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bisher können nur Sie ihn nutzen. Erlauben Sie es dem ganzen Team, oder nennen Sie Personen. Sie können das später auf seiner Seite ändern."
+            "value": "Geben Sie den Computer für das ganze Team oder für einzelne Personen frei. Bestehende Zugriffsrechte ändern Sie auf der Seite des Computers unter „Personen“."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+            "value": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+            "value": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "De momento solo tú puedes usarlo. Deja que lo use todo el equipo, o nombra a personas. Puedes cambiarlo más tarde en su página."
+            "value": "Permite que todo el equipo use el ordenador o elige a personas concretas. Para cambiar los permisos actuales, abre la pestaña Personas en la página del ordenador."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour l’instant, vous seul pouvez l’utiliser. Ouvrez-le à toute l’équipe, ou nommez des personnes. Vous pourrez changer cela plus tard sur sa page."
+            "value": "Autorisez toute l’équipe à utiliser cet ordinateur ou choisissez certaines personnes. Pour modifier les accès existants, ouvrez l’onglet Personnes sur la page de l’ordinateur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per ora puoi usarlo solo tu. Lascialo usare a tutto il team, oppure indica delle persone. Potrai cambiarlo più tardi sulla sua pagina."
+            "value": "Consenti a tutto il team di usare il computer o scegli alcune persone. Per modificare gli accessi esistenti, apri la scheda Persone nella pagina del computer."
           }
         }
       }
@@ -187617,6 +188137,58 @@
         }
       }
     },
+    "emailTriggerReplies.readFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permission could not be checked."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprávnění se nepodařilo ověřit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Berechtigung konnte nicht geprüft werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permission could not be checked."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permission could not be checked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo comprobar el permiso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de vérifier l’autorisation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile verificare l’autorizzazione."
+          }
+        }
+      }
+    },
     "emailTriggerReplies.reviewExisting": {
       "localizations": {
         "en": {
@@ -190633,6 +191205,58 @@
         }
       }
     },
+    "executors.executionIssuer.approvalDeadline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval deadline"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termín schválení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frist für die Genehmigung"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval deadline"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval deadline"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha límite de aprobación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date limite d’approbation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine per l’approvazione"
+          }
+        }
+      }
+    },
     "executors.executionIssuer.approve": {
       "localizations": {
         "en": {
@@ -191101,6 +191725,58 @@
         }
       }
     },
+    "executors.executionIssuer.originalExpiry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original permission expiry"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Původní konec platnosti oprávnění"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ursprüngliches Ablaufdatum der Berechtigung"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original permission expiry"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original permission expiry"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencimiento original del permiso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expiration initiale de l’autorisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scadenza originaria dell’autorizzazione"
+          }
+        }
+      }
+    },
     "executors.executionIssuer.permissions": {
       "localizations": {
         "en": {
@@ -191257,58 +191933,6 @@
         }
       }
     },
-    "executors.executionIssuer.review": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review permission"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zkontrolovat oprávnění"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berechtigung prüfen"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review permission"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review permission"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisar permiso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Examiner l’autorisation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esamina autorizzazione"
-          }
-        }
-      }
-    },
     "executors.executionIssuer.revoke": {
       "localizations": {
         "en": {
@@ -191409,6 +192033,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa chiave non sarà più accettata per nuove verifiche di esecuzione. La revoca non annulla il lavoro già eseguito."
+          }
+        }
+      }
+    },
+    "executors.executionIssuer.scope": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chráněná služba tohoto počítače potřebuje aktivní oprávnění, aby za vás mohla v tomto týmu spouštět úlohy T3. Oprávnění platí až 24 hodin. Přístup se ověřuje u každé úlohy zvlášť."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der geschützte Dienst dieses Computers benötigt eine aktive Berechtigung, um T3-Aufgaben für Sie in diesem Team auszuführen. Die Berechtigung gilt bis zu 24 Stunden. Der Zugriff wird für jede Aufgabe einzeln geprüft."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio protegido de este ordenador necesita un permiso activo para ejecutar tareas de T3 por usted en este equipo. El permiso dura hasta 24 horas. El acceso se comprueba por separado para cada tarea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service protégé de cet ordinateur a besoin d’une autorisation active pour exécuter des tâches T3 pour vous dans cette équipe. L’autorisation est valable pendant 24 heures au maximum. L’accès est vérifié séparément pour chaque tâche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per eseguire attività T3 per te in questo team, il servizio protetto di questo computer richiede un’autorizzazione attiva. L’autorizzazione dura fino a 24 ore. L’accesso viene verificato separatamente per ogni attività."
           }
         }
       }
@@ -191721,6 +192397,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorizzazione revocata. Questa chiave non può più autorizzare nuove verifiche di esecuzione."
+          }
+        }
+      }
+    },
+    "executors.executionIssuer.statusTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 permission status"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav oprávnění T3"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status der T3-Berechtigung"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 permission status"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 permission status"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado del permiso de T3"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État de l’autorisation T3"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stato dell’autorizzazione T3"
           }
         }
       }
@@ -238993,6 +239721,58 @@
         }
       }
     },
+    "platformSkills.categoriesLoadFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load skill categories."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie dovedností se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Skill-Kategorien konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load skill categories."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load skill categories."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las categorías de habilidades."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les catégories de compétences."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare le categorie di competenze."
+          }
+        }
+      }
+    },
     "platformSkills.category": {
       "localizations": {
         "en": {
@@ -239093,6 +239873,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile salvare la categoria. Controlla il nome e la destinazione delle sue competenze."
+          }
+        }
+      }
+    },
+    "platformSkills.categoryUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable category"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedostupná kategorie"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie nicht verfügbar"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable category"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable category"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoría no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégorie indisponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoria non disponibile"
           }
         }
       }
@@ -242005,6 +242837,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nessuna competenza corrisponde alla ricerca."
+          }
+        }
+      }
+    },
+    "platformSkills.noneAvailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No skills are available yet."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím nejsou k dispozici žádné dovednosti."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch sind keine Skills verfügbar."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No skills are available yet."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No skills are available yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay habilidades disponibles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune compétence n’est encore disponible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ci sono ancora competenze disponibili."
           }
         }
       }
@@ -259633,6 +260517,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "È consentito solo un dominio controllato dall’organizzazione. Gli indirizzi email personali non sono ammessi e ogni sottodominio viene verificato separatamente."
+          }
+        }
+      }
+    },
+    "settings.automaticMembership.domainInvalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full email domain your organisation controls, such as example.com."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte celou e-mailovou doménu, kterou vaše organizace spravuje, například example.com."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie eine vollständige E-Mail-Domain ein, die Ihre Organisation verwaltet, zum Beispiel example.com."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full email domain your organisation controls, such as example.com."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full email domain your organization controls, such as example.com."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un dominio de correo completo que controle tu organización, como example.com."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nom de domaine de messagerie complet que votre organisation contrôle, comme example.com."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci un dominio email completo controllato dalla tua organizzazione, ad esempio example.com."
           }
         }
       }
@@ -284441,6 +285377,110 @@
         }
       }
     },
+    "settings.pairedAgents.cancelFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t confirm that the connection request was cancelled."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie nemohla potvrdit zrušení žádosti o připojení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie konnte den Abbruch der Verbindungsanfrage nicht bestätigen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t confirm that the connection request was cancelled."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t confirm that the connection request was canceled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie no pudo confirmar la cancelación de la solicitud de conexión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie n’a pas pu confirmer l’annulation de la demande de connexion."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie non ha potuto confermare l’annullamento della richiesta di collegamento."
+          }
+        }
+      }
+    },
+    "settings.pairedAgents.cancelling": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelling…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruším…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird abgebrochen…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelling…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canceling…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulation…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annullamento…"
+          }
+        }
+      }
+    },
     "settings.pairedAgents.chooseContext": {
       "localizations": {
         "en": {
@@ -285737,6 +286777,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Può cercare e leggere queste caselle quando vuole, senza chiedertelo ogni volta."
+          }
+        }
+      }
+    },
+    "settings.pairedAgents.mail.chooseAgain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mailbox selection is no longer valid. Choose the mailboxes again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výběr schránek už není platný. Vyberte schránky znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Postfachauswahl ist nicht mehr gültig. Wähle die Postfächer erneut aus."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mailbox selection is no longer valid. Choose the mailboxes again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mailbox selection is no longer valid. Choose the mailboxes again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selección de buzones ya no es válida. Vuelve a elegir los buzones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sélection de boîtes mail n’est plus valide. Sélectionnez à nouveau les boîtes mail."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selezione delle caselle di posta non è più valida. Seleziona di nuovo le caselle."
           }
         }
       }
@@ -287609,6 +288701,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Richiesta rifiutata. È stato chiesto all’agente di non riprovare."
+          }
+        }
+      }
+    },
+    "settings.pairedAgents.retryCancel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry cancellation"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkusit zrušit znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbruch erneut versuchen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry cancellation"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry cancellation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar la cancelación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer d’annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova ad annullare"
           }
         }
       }
@@ -299157,6 +300301,630 @@
         }
       }
     },
+    "settings.productUsage.choice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share product counts"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sdílet počty použití"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungszahlen teilen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share product counts"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share product counts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir recuentos de uso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager les comptages d’utilisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi i conteggi di utilizzo"
+          }
+        }
+      }
+    },
+    "settings.productUsage.detailsTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is counted"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co se počítá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was gezählt wird"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is counted"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is counted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué se cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est compté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa viene contato"
+          }
+        }
+      }
+    },
+    "settings.productUsage.off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off. Nothing is sent until you turn this on."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuto. Dokud tuto možnost nezapnete, nic se neodesílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus. Erst nach dem Einschalten wird etwas gesendet."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off. Nothing is sent until you turn this on."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off. Nothing is sent until you turn this on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado. No se envía nada hasta que lo actives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé. Rien n’est envoyé avant votre activation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivato. Non viene inviato nulla finché non lo attivi."
+          }
+        }
+      }
+    },
+    "settings.productUsage.on": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this browser or app. Changes save immediately."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnuto pro tento prohlížeč nebo aplikaci. Změny se ukládají ihned."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diesen Browser oder diese App aktiviert. Änderungen werden sofort gespeichert."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this browser or app. Changes save immediately."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this browser or app. Changes save immediately."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado para este navegador o aplicación. Los cambios se guardan al instante."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé pour ce navigateur ou cette application. Les changements sont enregistrés immédiatement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attivo per questo browser o questa app. Le modifiche vengono salvate subito."
+          }
+        }
+      }
+    },
+    "settings.productUsage.phoneDetails": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie počítá, kolikrát otevřete aplikaci a její části a jak dlouho je používáte. Souhrny zahrnují platformu a přibližnou zemi. Datum uložené jen v tomto zařízení pomáhá určit, jak často se vracíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie zählt, wie oft Sie die App und ihre Bereiche öffnen und wie lange Sie aktiv sind. Die Statistik enthält die Plattform und das ungefähre Land. Ein nur auf diesem Gerät gespeichertes Datum hilft zu ermitteln, wie oft Sie zurückkehren."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie cuenta cuántas veces abres la aplicación y sus secciones y cuánto tiempo estás activo. Los totales incluyen la plataforma y el país aproximado. Una fecha guardada solo en este dispositivo ayuda a estimar con qué frecuencia vuelves."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie compte les ouvertures de l’application et de ses rubriques ainsi que la durée d’activité. Les totaux incluent la plateforme et le pays estimé. Une date enregistrée uniquement sur cet appareil permet d’estimer à quelle fréquence vous revenez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie conta quante volte apri l’app e le sue sezioni e quanto tempo le usi. I totali includono la piattaforma e il Paese stimato. Una data salvata solo su questo dispositivo aiuta a stimare la frequenza con cui torni."
+          }
+        }
+      }
+    },
+    "settings.productUsage.privacy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádná jména, identifikátory účtů nebo zařízení, texty zpráv, názvy dokumentů, URL ani přesná poloha. UnlikeOtherAI krátce použije IP spojení k určení země a poté ji zahodí. Google dostává pouze denní součty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Namen, Konto- oder Gerätekennungen, Nachrichtentexte, Dokumenttitel, URLs oder genauen Standorte. UnlikeOtherAI nutzt die Verbindungs-IP kurz zur Länderbestimmung und verwirft sie dann. Google erhält nur Tagessummen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin nombres, identificadores de cuentas o dispositivos, texto de mensajes, títulos de documentos, URL ni ubicación precisa. UnlikeOtherAI usa brevemente la IP de conexión para obtener el país y luego la descarta. Google recibe solo totales diarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun nom, identifiant de compte ou d’appareil, texte de message, titre de document, URL ou position précise. UnlikeOtherAI utilise brièvement l’IP de connexion pour déterminer le pays, puis l’efface. Google ne reçoit que des totaux quotidiens."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun nome, identificatore di account o dispositivo, testo di messaggi, titolo di documenti, URL o posizione precisa. UnlikeOtherAI usa brevemente l’IP della connessione per ricavare il paese, poi lo elimina. Google riceve solo totali giornalieri."
+          }
+        }
+      }
+    },
+    "settings.productUsage.privacyTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays private"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co zůstává soukromé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was privat bleibt"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays private"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays private"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué permanece privado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui reste privé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa resta privato"
+          }
+        }
+      }
+    },
+    "settings.productUsage.retention": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodeslané počty zůstávají v paměti nejvýše deset minut. Vypnutí je smaže spolu s místním datem. UnlikeOtherAI uchovává denní součty 395 dní, Google údaje o událostech dva měsíce. Souhrnné přehledy Google mohou zůstat déle. Již spojené součty nelze smazat pro jednotlivce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los recuentos sin enviar permanecen en memoria hasta diez minutos. Desactivar los borra junto con la fecha local. UnlikeOtherAI conserva los totales diarios durante 395 días y Google los datos de eventos durante dos meses. Los informes agregados de Google pueden durar más. Los totales ya combinados no se pueden eliminar para una sola persona."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les comptages non envoyés restent en mémoire dix minutes au maximum. La désactivation les efface ainsi que la date locale. UnlikeOtherAI conserve les totaux quotidiens 395 jours et Google les données d’événements deux mois. Les rapports agrégés de Google peuvent rester plus longtemps. Les totaux déjà regroupés ne peuvent pas être retirés pour une seule personne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I conteggi non inviati restano in memoria per un massimo di dieci minuti. Disattivare li elimina insieme alla data locale. UnlikeOtherAI conserva i totali giornalieri per 395 giorni, Google i dati degli eventi per due mesi. I report aggregati di Google possono restare più a lungo. I totali già combinati non possono essere rimossi per una singola persona."
+          }
+        }
+      }
+    },
+    "settings.productUsage.retentionTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage and turning off"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukládání a vypnutí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicherung und Ausschalten"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage and turning off"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage and turning off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento y desactivación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservation et désactivation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservazione e disattivazione"
+          }
+        }
+      }
+    },
+    "settings.productUsage.saveError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volbu se nepodařilo uložit. Počítání je teď vypnuté, ale po restartu se může vrátit předchozí volba. Před zavřením uložte vypnutí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Auswahl konnte nicht gespeichert werden. Die Zählung ist jetzt aus, nach einem Neustart kann jedoch die vorherige Auswahl gelten. Speichern Sie Aus vor dem Schließen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar tu elección. Los recuentos están desactivados ahora, pero puede volver la elección anterior al reiniciar. Guarda la desactivación antes de cerrar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre choix n’a pas pu être enregistré. Les comptages sont désactivés maintenant, mais le choix précédent peut revenir au redémarrage. Enregistrez la désactivation avant de fermer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare la scelta. I conteggi sono disattivati ora, ma al riavvio potrebbe tornare la scelta precedente. Salva la disattivazione prima di chiudere."
+          }
+        }
+      }
+    },
+    "settings.productUsage.saveOff": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Off again"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu uložit vypnutí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus erneut speichern"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Off again"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Off again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar desactivación de nuevo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réenregistrer la désactivation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva di nuovo la disattivazione"
+          }
+        }
+      }
+    },
+    "settings.productUsage.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Nessie"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozte zlepšit Nessie"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie verbessern helfen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Nessie"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Nessie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda a mejorar Nessie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidez à améliorer Nessie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuta a migliorare Nessie"
+          }
+        }
+      }
+    },
     "settings.profile.organisation": {
       "localizations": {
         "en": {
@@ -308528,13 +310296,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jen ruční zapnutí"
+            "value": "Ruční zapnutí"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur manuell aktiviert"
+            "value": "Manuelle Aktivierung"
           }
         },
         "en-GB": {
@@ -308558,7 +310326,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activation manuelle uniquement"
+            "value": "Activation manuelle"
           }
         },
         "it": {
@@ -331454,49 +333222,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts."
+            "value": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} používá klíč API zadaný v nastavení projektu při přidání jeho tabulí. Účet se pak zobrazí zde a v připojených účtech."
+            "value": "Pro připojení služby {{service}} otevřete na tabuli projektu Nastavení tabule → Připojené zdroje a při připojování zdroje zadejte klíč nebo token. Účet se pak zobrazí zde i v části Propojené účty."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} wird mit einem API-Schlüssel verbunden, den du beim Hinzufügen der Boards in den Projekteinstellungen eingibst. Das Konto erscheint danach hier und unter Verbundene Konten."
+            "value": "Um {{service}} zu verbinden, öffne auf einem Projektboard Board-Einstellungen → Verbundene Quellen und gib beim Verbinden der Quelle deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier und unter Verbundene Konten."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts."
+            "value": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts."
+            "value": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} usa una clave de API que se introduce en los ajustes del proyecto al añadir sus tableros. Después, la cuenta aparecerá aquí y en las cuentas conectadas."
+            "value": "Para conectar {{service}}, abre Ajustes del tablero → Fuentes conectadas en un tablero del proyecto e introduce tu clave o token al conectar la fuente. La cuenta aparecerá aquí y en Cuentas conectadas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} utilise une clé API saisie dans les paramètres du projet lors de l’ajout de ses tableaux. Le compte apparaît ensuite ici et dans les comptes connectés."
+            "value": "Pour connecter {{service}}, ouvrez Paramètres du tableau → Sources connectées dans un tableau du projet et saisissez votre clé ou votre jeton en connectant la source. Le compte apparaîtra ici et dans Comptes connectés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} usa una chiave API inserita nelle impostazioni del progetto quando aggiungi le sue bacheche. L’account apparirà qui e tra gli account collegati."
+            "value": "Per collegare {{service}}, apri Impostazioni bacheca → Fonti collegate in una bacheca del progetto e inserisci la chiave o il token quando colleghi la fonte. L’account apparirà qui e in Conti collegati."
           }
         }
       }
@@ -334938,49 +336706,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The community {{service}} app is also in All apps. Boards sync through the account connected here."
+            "value": "You can sync boards without the community {{service}} app listed in All apps."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komunitní aplikace {{service}} je také v nabídce Aplikace. Tabule se synchronizují přes účet připojený zde."
+            "value": "K synchronizaci tabulí nepotřebujete komunitní aplikaci {{service}} z nabídky Všechny aplikace."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Community-App {{service}} ist auch unter Alle Apps zu finden. Boards werden über das hier verbundene Konto synchronisiert."
+            "value": "Zum Synchronisieren der Boards brauchst du die Community-App für {{service}} unter Alle Apps nicht."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The community {{service}} app is also in All apps. Boards sync through the account connected here."
+            "value": "You can sync boards without the community {{service}} app listed in All apps."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The community {{service}} app is also in All apps. Boards sync through the account connected here."
+            "value": "You can sync boards without the community {{service}} app listed in All apps."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La aplicación comunitaria de {{service}} también está en Todas las aplicaciones. Los tableros se sincronizan con la cuenta conectada aquí."
+            "value": "Para sincronizar tableros no necesitas la aplicación de la comunidad de {{service}} que aparece en Todas las aplicaciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’application communautaire {{service}} figure aussi dans Toutes les applications. Les tableaux se synchronisent via le compte connecté ici."
+            "value": "La synchronisation des tableaux ne nécessite pas l’application communautaire {{service}} proposée dans Toutes les applications."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’app della community {{service}} è anche in Tutte le app. Le bacheche si sincronizzano tramite l’account collegato qui."
+            "value": "Per sincronizzare le bacheche non serve l’app della community di {{service}} disponibile in Tutte le app."
           }
         }
       }
@@ -335042,49 +336810,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project member adds a board in project settings using an account connected here."
+            "value": "Open a project board and choose Board settings → Connected sources → Connect a source."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Člen projektu přidá tabuli v nastavení projektu pomocí účtu připojeného zde."
+            "value": "Otevřete tabuli projektu a vyberte Nastavení tabule → Připojené zdroje → Připojit zdroj."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Projektmitglied fügt in den Projekteinstellungen mit einem hier verbundenen Konto ein Board hinzu."
+            "value": "Öffne ein Projektboard und wähle Board-Einstellungen → Verbundene Quellen → Quelle verbinden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project member adds a board in project settings using an account connected here."
+            "value": "Open a project board and choose Board settings → Connected sources → Connect a source."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project member adds a board in project settings using an account connected here."
+            "value": "Open a project board and choose Board settings → Connected sources → Connect a source."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un miembro del proyecto añade un tablero en los ajustes del proyecto con una cuenta conectada aquí."
+            "value": "Abre un tablero del proyecto y elige Ajustes del tablero → Fuentes conectadas → Conectar una fuente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un membre du projet ajoute un tableau dans les paramètres du projet avec un compte connecté ici."
+            "value": "Ouvrez un tableau du projet et choisissez Paramètres du tableau → Sources connectées → Connecter une source."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un membro del progetto aggiunge una bacheca nelle impostazioni del progetto usando un account collegato qui."
+            "value": "Apri una bacheca del progetto e scegli Impostazioni bacheca → Fonti collegate → Collega una fonte."
           }
         }
       }
@@ -335094,49 +336862,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own {{service}} account below."
+            "value": "Use your own {{service}} account. Boards sync with your permissions."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Níže připojte svůj účet {{service}}."
+            "value": "Použijte vlastní účet {{service}}. Tabule se synchronizují s vašimi oprávněními."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde unten dein eigenes {{service}}-Konto."
+            "value": "Verwende dein eigenes {{service}}-Konto. Boards werden mit deinen Berechtigungen synchronisiert."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own {{service}} account below."
+            "value": "Use your own {{service}} account. Boards sync with your permissions."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own {{service}} account below."
+            "value": "Use your own {{service}} account. Boards sync with your permissions."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu propia cuenta de {{service}} abajo."
+            "value": "Usa tu propia cuenta de {{service}}. Los tableros se sincronizan con tus permisos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez votre compte {{service}} ci-dessous."
+            "value": "Utilisez votre propre compte {{service}}. Les tableaux se synchronisent avec vos autorisations."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega il tuo account {{service}} qui sotto."
+            "value": "Usa il tuo account {{service}}. Le bacheche si sincronizzano con le tue autorizzazioni."
           }
         }
       }
@@ -335874,49 +337642,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection or model list changed. Refresh and choose again."
+            "value": "The connection or model list changed. Choose again from the updated list."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu."
+            "value": "Připojení nebo seznam modelů se změnil. Vyberte model znovu z aktuálního seznamu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Verbindung oder die Modellliste hat sich geändert. Laden Sie die Seite neu und wählen Sie erneut."
+            "value": "Die Verbindung oder die Modellliste hat sich geändert. Wählen Sie erneut ein Modell aus der aktualisierten Liste."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection or model list changed. Refresh and choose again."
+            "value": "The connection or model list changed. Choose again from the updated list."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection or model list changed. Refresh and choose again."
+            "value": "The connection or model list changed. Choose again from the updated list."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La conexión o la lista de modelos ha cambiado. Actualiza la página y vuelve a elegir."
+            "value": "La conexión o la lista de modelos ha cambiado. Vuelve a elegir un modelo de la lista actualizada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion ou la liste des modèles a changé. Actualisez la page et choisissez à nouveau."
+            "value": "La connexion ou la liste des modèles a changé. Choisissez à nouveau un modèle dans la liste actualisée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connessione o l’elenco dei modelli è cambiato. Aggiorna la pagina e scegli di nuovo."
+            "value": "La connessione o l’elenco dei modelli è cambiato. Scegli di nuovo un modello dall’elenco aggiornato."
           }
         }
       }
@@ -350798,49 +352566,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see."
+            "value": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojte účet jednou a poté přeneste kteroukoli z jeho desek do projektu z Nastavení → Zdroje daného projektu. Synchronizace běží jako vy a vidí přesně to, co vidíte vy."
+            "value": "Na tabuli projektu vyberte účet v části Nastavení tabule → Připojené zdroje. Tabule synchronizuje jen to, k čemu má účet přístup."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinden Sie ein Konto einmalig und fügen Sie anschließend dessen Boards über Einstellungen → Quellen des Projekts zu einem Projekt hinzu. Synchronisiert wird mit Ihren Berechtigungen."
+            "value": "Wähle auf einem Projektboard unter Board-Einstellungen → Verbundene Quellen ein Konto aus. Das Board kann nur Daten synchronisieren, auf die das Konto Zugriff hat."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see."
+            "value": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see."
+            "value": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vincula una cuenta una sola vez y luego añade sus tableros a un proyecto desde Configuración → Fuentes del proyecto. La sincronización usa tus permisos y solo ve lo que tú puedes ver."
+            "value": "Elige una cuenta en Ajustes del tablero → Fuentes conectadas en un tablero del proyecto. El tablero solo sincroniza los datos a los que tiene acceso esa cuenta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associez un compte une seule fois, puis ajoutez ses tableaux à un projet depuis Paramètres → Sources du projet. La synchronisation utilise vos accès et ne voit que ce à quoi vous avez accès."
+            "value": "Dans un tableau du projet, choisissez un compte sous Paramètres du tableau → Sources connectées. Le tableau synchronise uniquement les données auxquelles ce compte a accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega un account una volta, poi aggiungi i suoi strumenti a un progetto da Impostazioni → Origini del progetto. La sincronizzazione usa i tuoi accessi e vede solo ciò che puoi vedere."
+            "value": "Scegli un account in Impostazioni bacheca → Fonti collegate in una bacheca del progetto. La bacheca sincronizza solo i dati a cui ha accesso questo account."
           }
         }
       }
@@ -350954,49 +352722,101 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterwards."
+            "value": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojte {{providers}} pomocí klíče API z Nastavení → Zdroje projektu. Připojení se pak zobrazí zde."
+            "value": "Pro {{providers}} zadejte klíč nebo token při připojování zdroje na tabuli. Účet se pak zobrazí zde."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinden Sie {{providers}} mit einem API-Schlüssel aus Einstellungen → Quellen des Projekts. Die Verbindung erscheint anschließend hier."
+            "value": "Gib für {{providers}} beim Verbinden der Quelle auf dem Board deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterwards."
+            "value": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterward."
+            "value": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta {{providers}} con una clave API desde Configuración → Fuentes del proyecto. La conexión aparecerá aquí."
+            "value": "Para {{providers}}, introduce tu clave o token al conectar la fuente en el tablero. La cuenta aparecerá aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associez {{providers}} à l’aide d’une clé API depuis Paramètres → Sources du projet. La connexion apparaîtra ensuite ici."
+            "value": "Pour {{providers}}, saisissez votre clé ou votre jeton en connectant la source dans le tableau. Le compte apparaîtra ici."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega {{providers}} con una chiave API da Impostazioni → Origini del progetto. La connessione apparirà qui."
+            "value": "Per {{providers}}, inserisci la chiave o il token quando colleghi la fonte nella bacheca. L’account apparirà qui."
+          }
+        }
+      }
+    },
+    "settingsConnections.projectTools.loadError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the list of project tools."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seznam projektových nástrojů se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste der Projekttools konnte nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the list of project tools."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the list of project tools."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la lista de herramientas de proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger la liste des outils de projet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare l’elenco degli strumenti di progetto."
           }
         }
       }
@@ -353294,49 +355114,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load your subscriptions."
+            "value": "Could not load the list of supported AI plans."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Osobní předplatná se nepodařilo načíst."
+            "value": "Seznam podporovaných tarifů AI se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihre Abos konnten nicht geladen werden."
+            "value": "Die Liste der unterstützten KI-Abos konnte nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load your subscriptions."
+            "value": "Could not load the list of supported AI plans."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load your subscriptions."
+            "value": "Could not load the list of supported AI plans."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar las suscripciones."
+            "value": "No se pudo cargar la lista de planes de IA compatibles."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger vos abonnements."
+            "value": "Impossible de charger la liste des abonnements IA pris en charge."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare gli abbonamenti."
+            "value": "Impossibile caricare l’elenco dei piani di IA supportati."
           }
         }
       }
@@ -400562,49 +402382,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load reports. Try again."
+            "value": "Could not load reports."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zprávy se nepodařilo načíst. Zkuste to znovu."
+            "value": "Zprávy se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berichte konnten nicht geladen werden. Erneut versuchen."
+            "value": "Berichte konnten nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load reports. Try again."
+            "value": "Could not load reports."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load reports. Try again."
+            "value": "Could not load reports."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar los informes. Inténtalo de nuevo."
+            "value": "No se pudieron cargar los informes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger les rapports. Réessayez."
+            "value": "Impossible de charger les rapports."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare i rapporti. Riprova."
+            "value": "Impossibile caricare i rapporti."
           }
         }
       }
@@ -401394,49 +403214,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by meaning"
+            "value": "Search reports"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hledat podle významu"
+            "value": "Hledat ve zprávách"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach Bedeutung suchen"
+            "value": "Berichte durchsuchen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by meaning"
+            "value": "Search reports"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by meaning"
+            "value": "Search reports"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar por significado"
+            "value": "Buscar en los informes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher par sens"
+            "value": "Rechercher dans les rapports"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca per significato"
+            "value": "Cerca nei rapporti"
           }
         }
       }
@@ -434669,6 +436489,110 @@
         }
       }
     },
+    "triggers.visibility.teamManualFact": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team-wide. Run now uses the agent’s access in this team."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro celý tým. Volba Spustit nyní použije oprávnění agenta v tomto týmu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teamweit. „Jetzt starten“ verwendet die Rechte des Agenten in diesem Team."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team-wide. Run now uses the agent’s access in this team."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team-wide. Run now uses the agent’s access in this team."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para todo el equipo. «Ejecutar ahora» usa los permisos del agente en este equipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour toute l’équipe. Le bouton « Exécuter » utilise les droits de l’agent dans cette équipe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per tutto il team. «Esegui ora» usa i permessi dell’agente in questo team."
+          }
+        }
+      }
+    },
+    "triggers.visibility.teamManualHelp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento spouštěč vidí vlastníci a správci organizace s přístupem k agentovi. Volba Spustit nyní použije oprávnění agenta v tomto týmu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. „Jetzt starten“ verwendet die Rechte des Agenten in diesem Team."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organization owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los propietarios y administradores de la organización con acceso al agente ven este activador. «Ejecutar ahora» usa los permisos del agente en este equipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Le bouton « Exécuter » utilise les droits de l’agent dans cette équipe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. «Esegui ora» usa i permessi dell’agente in questo team."
+          }
+        }
+      }
+    },
     "triggers.visibility.teamRunNowFact": {
       "localizations": {
         "en": {
@@ -447045,6 +448969,110 @@
         }
       }
     },
+    "workflows.editorV2.condition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podmínka {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedingung {{number}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condición {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condizione {{number}}"
+          }
+        }
+      }
+    },
+    "workflows.editorV2.conditionOutcome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outcome for condition {{number}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výsledek podmínky {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis für Bedingung {{number}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outcome for condition {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outcome for condition {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado de la condición {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat de la condition {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risultato della condizione {{number}}"
+          }
+        }
+      }
+    },
     "workflows.editorV2.crash": {
       "localizations": {
         "en": {
@@ -448085,6 +450113,58 @@
         }
       }
     },
+    "workflows.editorV2.removeCondition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove condition {{number}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odebrat podmínku {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedingung {{number}} entfernen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove condition {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove condition {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar condición {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la condition {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi condizione {{number}}"
+          }
+        }
+      }
+    },
     "workflows.editorV2.retryHint": {
       "localizations": {
         "en": {
@@ -448237,6 +450317,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revocata"
+          }
+        }
+      }
+    },
+    "workflows.editorV2.saveBeforePublish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes before publishing this workflow."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Před publikováním workflow uložte změny."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern Sie Ihre Änderungen, bevor Sie den Workflow veröffentlichen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes before publishing this workflow."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes before publishing this workflow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda los cambios antes de publicar este workflow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez vos modifications avant de publier ce workflow."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva le modifiche prima di pubblicare questo workflow."
           }
         }
       }

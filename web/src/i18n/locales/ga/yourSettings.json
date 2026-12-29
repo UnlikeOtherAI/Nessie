@@ -5,7 +5,8 @@
       "title": "Nuacht agus nótaí eisiúna Nessie",
       "text": [
         "Oscail roghchlár do chuntais agus roghnaigh <strong>Nuacht</strong>. Má tá nuacht gan léamh agat, taispeántar ar dtús í. Seachas sin, osclaítear <strong>Nótaí eisiúna</strong>. Oscail leagan chun na hathruithe a fheiceáil agus roghnaigh <strong>Lódáil tuilleadh</strong> chun leaganacha níos sine a fheiceáil.",
-        "Ar iPhone, iPad agus Android, taispeántar na hathruithe do do ghléas uair amháin tar éis nuashonrú na haipe. Úsáid an lasc chun an taispeáint uathoibríoch a mhúchadh. Oscail <strong>Nuacht</strong> → <strong>Nótaí eisiúna</strong> chun na nótaí a léamh nó an taispeáint a chur ar siúl arís."
+        "Ar iPhone, iPad agus Android, taispeántar na hathruithe do do ghléas uair amháin tar éis nuashonrú na haipe. Úsáid an lasc chun an taispeáint uathoibríoch a mhúchadh. Oscail <strong>Nuacht</strong> → <strong>Nótaí eisiúna</strong> chun na nótaí a léamh nó an taispeáint a chur ar siúl arís.",
+        "Foilsíonn sárúsáideoirí nuacht do chách faoi <strong>Sárúsáideoirí → Fógraí</strong>. Má theipeann ar uaslódáil íomhá, bain triail eile as san eagarthóir céanna ionas nach gcruthófar an dara dréacht. Nuair a dhúnann tú an t-eagarthóir, filleann tú ar an leathanach den liosta ina bhfuil an t-alt. Mura lódálann nasc le halt, bain triail eile as chun an t-alt a oscailt san eagarthóir."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Oscail <strong>Do shocruithe</strong> → <strong>Appearance</strong> → <strong>Dathanna</strong> chun <strong>Téama</strong> a roghnú do do chuntas. Féach <themes>Roghnaigh téama</themes>.",
         "Faoi <strong>Styles</strong>, roghnaigh do <strong>Text size</strong> nó <strong>Navigation style</strong>. Liostaíonn <strong>Classic</strong> comhráite gníomhaire taobh leis an gcomhrá. Liostaíonn <strong>Tree</strong> iad faoin ngníomhaire sa roghchlár clé agus osclaíonn sé doiciméid mar chrann.",
         "Nuair a thacaíonn an aip leis, athraigh <strong>App icon</strong> faoi <strong>Styles</strong>.",
-        "Chun teanga Nessie a athrú, oscail roghchlár do chuntais agus roghnaigh <strong>Language</strong>."
+        "Chun teanga Nessie a athrú, oscail roghchlár do chuntais agus roghnaigh <strong>Language</strong>.",
+        "Ar leathanaigh ghréasáin nach bhfuil ach cabhair scríofa ar fáil orthu, osclaíonn agus dúnann an cnaipe céanna sa bharra teidil an painéal cabhrach."
       ],
       "after": [
         "<strong>Agent portraits</strong> socraíonn conas a tharraingítear gníomhairí do fhoirne. Féach <portraits>portraidí gníomhairí</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Roghnaigh na fógraí a shroicheann tú",
       "text": [
-        "Oscail <strong>Your settings</strong> → <strong>Notifications</strong>. Tá na rialuithe céanna ar <strong>Profile</strong>. Sábháiltear athruithe agus tú á ndéanamh."
+        "Oscail <strong>Your settings</strong> → <strong>Notifications</strong>. Tá na rialuithe céanna ar <strong>Profile</strong>. Sábháiltear athruithe agus tú á ndéanamh. Ar an ngréasán, má aistríonn tú idir an dá leathanach seo agus athrú á shábháil, feicfidh tú ar an leathanach nua é a luaithe a bheidh sé sábháilte."
       ],
       "items": [
         "Faoi <strong>Push</strong>, úsáid <strong>Push ar siúl</strong> chun an seachadadh a rialú, agus roghnaigh cineálacha faoi <strong>Cuir in iúl dom faoi</strong>. Féach <kinds>cad a sheolann gach cineál</kinds>.",
         "Cas as <strong>Taispeáin téacs teachtaireachta</strong> chun téacs na dteachtaireachtaí a choinneáil as fógraí push. Taispeánann fógraí teachtaireachtaí díreacha ainm an chomhrá amháin nuair a bhíonn sé difriúil ó ainm an seoltóra.",
         "Nuair a thaispeántar téacs na dteachtaireachtaí, is féidir le fógraí faoi fhreagraí atá níos faide ná 20 focal achoimre aonlíne ón ngníomhaire a thaispeáint. Taispeántar téacs na teachtaireachta i gcás freagraí níos giorra.",
-        "Cas <strong>Quiet hours</strong> air agus roghnaigh <strong>Start</strong>, <strong>End</strong> agus <strong>Time zone</strong> chun seachadadh a chiúnú de réir sceidil.",
+        "Cas <strong>Quiet hours</strong> air agus roghnaigh <strong>Start</strong>, <strong>End</strong> agus <strong>Time zone</strong> chun seachadadh a chiúnú de réir sceidil. Ar an ngréasán, má fhágann tú réimse ama gan é a líonadh go hiomlán, cuirtear an t-am roimhe sin ar ais.",
         "Le haghaidh sos trasna do ghléasanna Nessie, úsáid <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Cuireann sé fógraí brú, suaitheantais aipe agus béim neamh-léite ar sos go dtí go múchann tú é.",
         "Ar bhrabhsálaí tacaithe, cas <strong>Browser notifications</strong> air agus ceadaigh fógraí nuair a iarrann an brabhsálaí. Má chuir tú bac orthu roimhe seo, athraigh an cead i socruithe do bhrabhsálaí."
       ]
@@ -70,7 +72,7 @@
       "title": "Balbhaigh nó díbhalbhaigh comhrá",
       "steps": [
         "Oscail an comhrá agus téigh chuig <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Cas <strong>Mute this conversation</strong> air.",
+        "Cas <strong>Mute this conversation</strong> air. Taispeánann an lasc an rogha a shábháil tú. Ní gá fanacht go dtí go ndéantar liosta na gcomhráite a athnuachan.",
         "Chun é a chealú, fill ar shocruithe an chomhrá nó oscail <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> agus brúigh <strong>Unmute</strong> in aice leis."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Oscail roghchlár do chuntais agus roghnaigh <strong>Socraigh stádas</strong>, nó <strong>Cuir stádais in eagar</strong> nuair a bheidh ceann agat. Is féidir leat <strong>Do shocruithe</strong> → <strong>Stádas</strong> a oscailt freisin.",
-        "Le haghaidh stádais choitianta, brúigh <strong>I gcruinniú</strong>, <strong>Tinn</strong> nó <strong>Saoire</strong> in aice le <strong>Cuir leis go tapa</strong>. Cruthaítear é agus cuirtear ar siúl é.",
+        "Le haghaidh stádais choitianta, brúigh <strong>I gcruinniú</strong>, <strong>Tinn</strong> nó <strong>Saoire</strong> in aice le <strong>Cuir leis go tapa</strong>. Má tá an stádas sin sábháilte agat cheana féin, cuireann Nessie ar siúl é. Mura lódáiltear nó mura nuashonraítear an liosta, roghnaigh <strong>Bain triail eile as</strong> ar dtús.",
         "Le do stádas féin, brúigh <strong>Stádas nua</strong>, roghnaigh <strong>Deilbhín</strong>, scríobh <strong>Lipéad</strong> agus brúigh <strong>Cuir stádas leis</strong>.",
-        "Ar leathanach an stádais, roghnaigh <strong>Glan go huathoibríoch</strong>: <strong>Riamh</strong>, nó am ó 15 nóiméad go 24 uair an chloig. Socraítear stádas nua go nglanfar é tar éis 1 uair an chloig.",
-        "Cas air <strong>Gníomhach</strong> chun é a thaispeáint."
+        "Ar leathanach an stádais, roghnaigh <strong>Glan go huathoibríoch</strong>: <strong>Riamh</strong>, nó am ó 15 nóiméad go 24 uair an chloig. Socraítear stádas nua go nglanfar é tar éis 1 uair an chloig. Mura sábháiltear athrú ar an ngréasán, roghnaigh <strong>Bain triail eile as</strong>.",
+        "Ar an ngréasán, cuir <strong>Gníomhachtú de láimh</strong> ar siúl. Bíonn tosaíocht ag do rogha ar an sceideal go dtí go nglanann tú í nó go dtéann sí in éag."
       ],
       "after": [
         "Ní féidir ach stádas amháin a bheith ar siúl ag an am. Liostáiltear do stádais freisin i roghchlár do chuntais: roghnaigh ceann chun é a thaispeáint, nó úsáid <strong>Glan an stádas</strong> chun é a bhaint."
@@ -243,7 +245,8 @@
         "Brúigh <strong>Cuir sceideal leis</strong>."
       ],
       "after": [
-        "Casann an stádas air féin ag an am sceidealta. Má mhúchann tú de láimh é, ní stopann sé sceideal atá ag rith."
+        "Casann an stádas air féin ag an am sceidealta. Má mhúchann tú de láimh é, ní stopann sé sceideal atá ag rith.",
+        "Mura sábháiltear ach cuid de na laethanta, bain triail eile as. Fágfaidh Nessie na laethanta a sábháladh cheana ar lár. Murar baineadh ach cuid de na laethanta, bain triail eile as chun na laethanta eile a bhaint."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Uaslódáil do théama féin",
       "text": [
-        "Is féidir le riarthóirí foirne téamaí a chur lena bhfoireann. Is féidir le riarthóirí eagraíochta iad a chur le foireann nó leis an eagraíocht ar fad."
+        "Is féidir le riarthóirí foirne téamaí a chur lena bhfoireann. Is féidir le riarthóirí eagraíochta iad a chur le foireann nó leis an eagraíocht ar fad. Ar an ngréasán, dúnfar an réamhamharc má chailleann tú an cead téamaí a uaslódáil don fhoireann nó don eagraíocht a roghnaigh tú."
       ],
       "steps": [
         "Ar <strong>Dathanna</strong>, brúigh <strong>Uaslódáil téama saincheaptha</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Do chuntais nasctha",
       "text": [
-        "Liostaíonn <strong>Cuntais nasctha</strong> na logáil isteach atá agat le seirbhísí eile, cluaisín amháin do gach cuspóir. Tá leathanach dá chuid féin ag Google, <strong>Google</strong>; féach <googleGuide>Nasc Google Workspace</googleGuide>."
+        "Liostaíonn <strong>Cuntais nasctha</strong> na logáil isteach atá agat le seirbhísí eile, cluaisín amháin do gach cuspóir. Tá leathanach dá chuid féin ag Google, <strong>Google</strong>; féach <googleGuide>Nasc Google Workspace</googleGuide>.",
+        "Má iarrann seirbhís eochair nó comhartha, cuir isteach é agus an fhoinse á nascadh agat i socruithe an chláir. Beidh an cuntas le feiceáil anseo ansin. Mura lódálann liosta, roghnaigh an rogha chun triail eile a bhaint as in aice leis an earráid. Is féidir leat na cuntais a lódáladh cheana a oscailt fós."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Ag bun <strong>Próifíl</strong>, áit a mbailíonn do Nessie comhaireamh táirge, tá lasc amháin ag <strong>Help improve Nessie</strong>: <strong>Roinn comhaireamh táirge</strong>. Tá sé ar siúl de réir réamhshocraithe agus baineann sé leis an mbrabhsálaí nó leis an aip a úsáideann tú."
       ],
       "items": [
-        "Comhairítear: limistéir oscailte, am gníomhach, seoltaí teachtaireachtaí críochnaithe nó theipthe, cruthú tascanna agus doiciméad, ardán agus tír mheasta.",
+        "Déanann Nessie líon na n-uaireanta a osclaítear rannóga agus an t-am gníomhach a chomhaireamh de réir ardáin agus tíre measta. Ar an ngréasán agus san aip deisce, áirítear freisin iarrachtaí rathúla agus teipthe chun teachtaireachtaí a sheoladh agus tascanna agus doiciméid a chruthú.",
         "Níl san áireamh: ainmneacha, aitheantóirí cuntais nó gléis, téacs teachtaireachtaí, teidil doiciméad, seoltaí leathanach nó suíomh beacht.",
-        "Má chuireann tú as é, glanfar na comhairimh nach ndearnadh a sheoladh fós. Ní féidir suimeanna laethúla atá cumaisc cheana a bhaint do dhuine amháin."
+        "Má chuireann tú as é, glanfar na comhairimh nach ndearnadh a sheoladh fós. Ní féidir suimeanna laethúla atá cumaisc cheana a bhaint do dhuine amháin.",
+        "Mura sábhálfar do rogha, fanfaidh an chomhroinnt múchta fiú má athraíonn tú foireann. Bain triail eile as an socrú múchta a shábháil sula ndúnfaidh tú an aip nó an cluaisín."
       ]
     }
   }

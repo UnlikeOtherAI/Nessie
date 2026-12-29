@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Respuestas</strong> muestra a cada persona como <strong>Esperando respuesta</strong>, <strong>Aceptada</strong>, <strong>Rechazada</strong>, <strong>Perdida</strong> o <strong>Cancelado</strong>.",
-      "<strong>Cancelar llamada</strong> detiene el tono de llamada antes de que nadie se haya unido. <strong>Finalizar llamada</strong> termina una llamada que está en curso.",
-      "Un canal solo tiene una llamada a la vez. Si ya hay una en marcha, <strong>Llamada en curso</strong> ofrece <strong>Unirse a la llamada existente</strong>."
+      "<strong>Cancelar llamada</strong> detiene el tono de llamada antes de que nadie se haya unido. <strong>Finalizar llamada</strong> termina una llamada que está en curso. Si solo cierras la ventana, la llamada sigue en curso. Si iniciaste o aceptaste la llamada, pulsa el botón de llamada en la cabecera del chat para volver a ver los controles. Los controles de la llamada siguen disponibles si se pierde la conexión por un momento.",
+      "Un canal solo tiene una llamada a la vez. Si ya hay una en marcha, <strong>Llamada en curso</strong> ofrece <strong>Unirse a la llamada existente</strong>. Si la solicitud de finalizar una llamada llega tarde, no interrumpirá la siguiente."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Pulsa <strong>Aceptar</strong> para abrir la reunión, o <strong>Rechazar</strong> para indicar que no te unirás."
     ],
     "after": [
-      "El tono de llamada no suena durante el modo Concentración ni en las horas de silencio. Si la llamada ya está abierta, la ventana lo indica y aun así puedes unirte desde el enlace."
+      "Si una llamada termina mientras Nessie guarda tu respuesta, puedes contestar la siguiente de inmediato. El enlace para unirte desaparece cuando termina la reunión.",
+      "El tono de llamada no suena durante el modo Concentración ni en las horas de silencio. Si la llamada ya está abierta, la ventana lo indica y aun así puedes unirte desde el enlace. Si no se registra tu respuesta, pulsa de nuevo el mismo botón antes de que caduque la invitación."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Si Nessie lo pide, pulsa <strong>Conectar Google</strong> y permite que cree enlaces de Google Meet. Consulta <accounts>cuentas conectadas</accounts>.",
       "<strong>Microsoft Teams.</strong> Pulsa <strong>Conectar Microsoft</strong>. Las reuniones de Teams necesitan una cuenta de trabajo o de centro educativo. Cada reunión se reserva por una hora y puede unirse después de ese tiempo.",
-      "Si has conectado más de una cuenta de Microsoft, desconecta la que no quieres que se use."
+      "Si has conectado varias cuentas del mismo servicio, abre <strong>Cuentas conectadas</strong> para Google o <strong>Gestionar Microsoft 365</strong> para Microsoft. Desconecta la cuenta que no quieras usar."
     ]
   },
   "meetings": {

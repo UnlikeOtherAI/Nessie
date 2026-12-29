@@ -61,8 +61,11 @@ struct TicketBoardMove {
     guard let index = group.children.firstIndex(where: { $0.id == task.id }),
           let next = target(step, from: index, in: group.children) else { return nil }
     let others = group.children.map(\.id).filter { $0 != task.id }
-    let before: Any = next < others.count ? others[next] : NSNull()
-    return TicketBoardMove(
-      path: taskPath(task.id) + "/group", body: ["parentTaskId": group.id, "beforeTaskId": before])
+    return child(task.id, under: group.id, before: next < others.count ? others[next] : nil)
+  }
+
+  static func child(_ id: String, under epicID: String, before siblingID: String?) -> TicketBoardMove {
+    let before: Any = siblingID.map { $0 as Any } ?? NSNull()
+    return TicketBoardMove(path: taskPath(id) + "/group", body: ["parentTaskId": epicID, "beforeTaskId": before])
   }
 }

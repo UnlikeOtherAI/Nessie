@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Ceangail seirbhís in Apps",
     "steps": [
-      "Cuardaigh ag barr leathanach na n-aipeanna. Oscail <strong>Apps › Public store</strong> agus cuardaigh an tseirbhís. Má sholáthair soláthraí a bhfuil muinín agat as seoladh MCP cianda, roghnaigh <strong>Add a custom app</strong>, greamaigh an URL HTTPS in <strong>App address</strong> agus roghnaigh <strong>Add app</strong>.",
-      "Ar liostú na haipe, roghnaigh <strong>Connect for you</strong> chun í a úsáid i do chomhráite féin. Má thairgeann an aip <strong>Connect for a project or channel</strong>, roghnaigh é chun ceangal don tionscadal nó don chainéal sin a shocrú.",
+      "Cuardaigh ag barr leathanach na n-aipeanna. Oscail <strong>Apps › Public store</strong> agus cuardaigh an tseirbhís. Má sholáthair soláthraí a bhfuil muinín agat as seoladh MCP cianda, roghnaigh <strong>Add a custom app</strong>, greamaigh an URL HTTPS in <strong>App address</strong> agus roghnaigh <strong>Add app</strong>. Mura n-osclaítear an aip, roghnaigh <strong>Bain triail eile as</strong> chun a sonraí a athlódáil gan cuntas a nascadh.",
+      "Ar liostú na haipe, roghnaigh <strong>Connect for you</strong> chun í a úsáid i do chomhráite féin. Má thairgeann an aip <strong>Connect for a project or channel</strong>, roghnaigh é chun ceangal don tionscadal nó don chainéal sin a shocrú. Chun an aip a úsáid mar fhoinse do chlár tionscadail, roghnaigh an clár. Mura lódálann an liosta, roghnaigh <strong>Bain triail eile as</strong>.",
       "Déan athbhreithniú ar an gceangal agus críochnaigh síniú isteach an tsoláthraí. Má iarrann an aip eochair, roghnaigh <strong>Add the key</strong> agus cuir isteach í in <strong>API key or token</strong>. Stórálann Nessie í criptithe agus ní thaispeánann sé arís í.",
       "Maidir le ceangal tionscadail nó cainéil, úsáid <strong>Agents with access</strong> chun na gníomhairí is féidir é a úsáid a roghnú."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Deisigh nó dícheangail seirbhís",
     "items": [
+      "San aip shaincheaptha, oscail <strong>Bainistigh → Modh ceangail</strong>. Sábhálann Nessie an rogha dheireanach a rinne tú. Má theipeann ar an luchtú nó ar an sábháil, roghnaigh <strong>Bain triail eile as</strong>.",
       "Má cuireadh bac ar fhuinneog an tsoláthraí, roghnaigh <strong>Open sign-in ↗</strong> sa dialóg ceangail. Sínigh isteach leis an gcuntas a bhí beartaithe agat a cheangal.",
       "Má deir an ceangal <strong>Needs reconnecting</strong>, oscail é ar leathanach na haipe agus roghnaigh <strong>Reconnect</strong>. Críochnaigh síniú isteach an tsoláthraí nó tabhair eochair nua má iarrtar ort.",
-      "Chun úsáid an chuntais amach anseo tríd an aip a stopadh, oscail an ceangal agus roghnaigh <strong>Disconnect</strong>."
+      "Mura nuashonraítear an cárta ceangail sa chomhrá, roghnaigh <strong>Bain triail eile as</strong> chun an stádas a sheiceáil. Ní sheolfar d’eochair arís ná ní chuirfear tús le do ghnáthaimh an dara huair.",
+      "Chun úsáid an chuntais amach anseo tríd an aip a stopadh, oscail an ceangal agus roghnaigh <strong>Disconnect</strong>.",
+      "Seiceáil an liosta sula ndeimhníonn tú <strong>Bain gach cuntas</strong>. Má athraíonn an liosta, dúnfar an fhuinneog deimhnithe. Má tá cuntais fós ceangailte, seiceáil iad sula mbainfidh tú triail eile as."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Gach aip a dtacaíonn Nessie léi",
       "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas.",
-      "audience": "Agus aip á nascadh agat, roghnaigh cé atá in ann an cuntas a úsáid. Le rogha shaincheaptha is féidir leat daoine, tionscadail nó gach tionscadal a chur leis. Is féidir an rochtain a athrú níos déanaí ar chluaisín cuntas na haipe.",
+      "audience": "Agus aip á nascadh agat, roghnaigh cé atá in ann an cuntas a úsáid. Le rogha shaincheaptha is féidir leat daoine, tionscadail nó gach tionscadal a chur leis. Is féidir an rochtain a athrú níos déanaí ar chluaisín cuntas na haipe. Chun tionscadal nó cainéal eile a roghnú, úsáid an liosta faoi na roghanna rochtana.",
       "accounts": "Féadann an méid cuntas nasctha a theastaíonn uait a bheith ag aon aip, fiú laistigh den lucht féachana céanna. Cuir isteach lipéad cuntais roghnach agus tú ag nascadh — mar Tástáil nó Beo — nó cuir in eagar é níos déanaí trí Cuir lucht féachana in eagar. Le haghaidh Odoo, Google Analytics, Stripe agus Fermentea, tá lasc <strong>Basic tools</strong> agus <strong>Full toolset</strong> ag gach cuntas freisin faoi <strong>Accounts</strong>: tugann Basic na gnáthuirlisí do ghníomhairí, agus cuireann Full gach oibríocht a dhoiciméadaíonn an tseirbhís leis.",
-      "required": "Nascann gach ball cuntas pearsanta do gach aip riachtanach. Is féidir le riarthóirí foirne aip a éileamh don fhoireann. Is féidir le riarthóirí eagraíochta é a éileamh don eagraíocht nó do thionscadal freisin. Ag síniú isteach nó tar éis athnuachana, roghnaigh Nasc in aice le gach aip riachtanach. Taispeántar uimhreacha tosaíochta níos ísle ar dtús. Féach <connections>Naisc</connections> le haghaidh an méid a nascann gach duine agus cá háit."
+      "required": "Nascann gach ball cuntas pearsanta do gach aip riachtanach. Is féidir le riarthóirí foirne aip a éileamh don fhoireann. Is féidir le riarthóirí eagraíochta é a éileamh don eagraíocht nó do thionscadal freisin. Ag síniú isteach nó tar éis athnuachana, roghnaigh Nasc in aice le gach aip riachtanach. Taispeántar uimhreacha tosaíochta níos ísle ar dtús. Féach <connections>Naisc</connections> le haghaidh an méid a nascann gach duine agus cá háit. Mura n-osclaítear an aip, roghnaigh Bain triail eile as chun na sonraí a athlódáil gan cuntas a nascadh."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Oscail <strong>Apps</strong> agus roghnaigh <strong>Add a custom app</strong>.",
-      "Greamaigh an seoladh slán i <strong>App address</strong>, tabhair <strong>Ainm</strong> dó más maith leat, agus roghnaigh <strong>Add app</strong>.",
+      "Greamaigh an seoladh slán i <strong>App address</strong>, tabhair <strong>Ainm</strong> dó más maith leat, agus roghnaigh <strong>Add app</strong>. Má dhiúltaíonn Nessie don seoladh, greamaigh an seoladh iomlán HTTPS a thug soláthraí na haipe duit. Fanann an t-ainm a chuir tú isteach ar an bhfoirm.",
       "Seiceálann Nessie conas a nascann an aip, agus taispeánann sí na sonraí sínithe isteach duit sula gcruthaítear cuntas.",
       "Roghnaigh <strong>Connect for you</strong>, nó <strong>Nasc le haghaidh tionscadail nó cainéil</strong> chun é a shocrú do lucht féachana roinnte, agus críochnaigh an sínithe isteach."
     ],

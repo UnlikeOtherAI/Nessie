@@ -24,13 +24,13 @@
     "title": "Cad is féidir a dhúisiú gníomhaire",
     "items": [
       "<strong>Sceideal</strong> — uair amháin ag am socraithe, nó ar sceideal athfhillteach mar <strong>Laethanta oibre 9:00</strong>, sa chrios ama a roghnaíonn tú.",
-      "<strong>Eatramh</strong> — gach roinnt nóiméad, ó chéad rith a roghnaíonn tú, agus roghnach go dtí am <strong>Stop tar éis</strong>.",
+      "<strong>Eatramh</strong> — gach roinnt nóiméad, ó chéad rith a roghnaíonn tú, agus roghnach go dtí am <strong>Stop tar éis</strong>. Cuir isteach líon iomlán nóiméad, 1 ar a laghad. Nuair a athraíonn tú an t-eatramh, ríomhann Nessie am an chéad rith eile arís. Ní athraíonn an t-am sin nuair a chuireann tú an cur síos in eagar.",
       "<strong>Imeacht</strong> — nuair a tharlaíonn rud éigin in Nessie, mar stádas tasc a athrú, sreabhadh oibre a chríochnú, tuairim nua ar Leathanach Facebook nó chuntas Instagram na foirne, nó nuair a osclaíonn faighteoirí nuachlitir.",
       "<strong>Webhook</strong>: nuair a ghlaonn seirbhís eile ar Nessie leis an eochair féin den spreagadh seo. Maidir le sonraí ó dhaoine nó seirbhísí nach bhfuil muinín agat astu, féach <untrusted>Déan ionchur neamhdhaingean a shórtáil</untrusted>.",
       "<strong>Athrú ticéid</strong> — nuair a shannann duine ticéad don ghníomhaire nó nuair a bhogann sé isteach i gcolún tosaigh oibre é. Faigheann gach ticéad a snáithe oibre féin. Téann a chárta <strong>Ticéad</strong> agus a nuacht isteach i gcomhrá do gach tionscadal: comhrá an úinéara, le gníomhaire príobháideach, nó comhrá an duine a thosaigh an obair, le gníomhaire comhroinnte.",
       "<strong>Athrú doiciméid</strong> — tar éis do dhuine doiciméad tionscadail a shábháil a bhfuil an gníomhaire ag faire air. Athbhreithníonn sé an t-athrú i snáithe.",
       "<strong>Ríomhphost faighte</strong> — nuair a thagann post isteach i mbosca poist: <strong>Athbhreithnigh ríomhphost</strong>, <strong>Ullmhaigh freagra</strong> nó <strong>Freagair go huathoibríoch</strong>.",
-      "<strong>De láimh</strong> — ach amháin nuair a bhrúnn duine <strong>Rith anois</strong>."
+      "<strong>De láimh</strong> — ach amháin nuair a bhrúnn duine <strong>Rith anois</strong>. Úsáideann truicear don fhoireann ar fad ceadanna an ghníomhaire san fhoireann. Úsáideann truicear príobháideach do cheadanna féin."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Oscail an cuntas ríomhphoist nasctha. Faoi <strong>Gníomhartha fillteáin</strong>, roghnaigh gníomhaire amháin nó níos mó in <strong>Léitheoirí an bhosca isteach</strong>.",
       "Má fhaigheann an bosca isteach an gníomh le hoidhreacht, léann gach gníomhaire roghnaithe na teachtaireachtaí nua a bhfuil rochtain aige orthu. Bíonn tosaíocht ag gníomh ar leith don bhosca isteach. Glan an liosta chun réamhshocrú an bhosca poist a athbhunú.",
       "Roghnaíonn úinéir bosca poist phríobháidigh a léitheoirí. Roghnaíonn riarthóirí na foirne léitheoirí bosca poist chomhroinnte.",
-      "Teastaíonn cead ar leith le haghaidh freagraí uathoibríocha. Chun an gníomhaire a fhreagraíonn ríomhphost príobháideach a athrú, stop freagraí uathoibríocha an truicir reatha agus ceadaigh an truicear nua. In Clients, glac an comhrá chun freagra a thabhairt. Atosaigh na freagraí chun é a thabhairt ar ais don ghníomhaire."
+      "Teastaíonn cead ar leith le haghaidh freagraí uathoibríocha. Chun an gníomhaire a fhreagraíonn ríomhphost príobháideach a athrú, stop freagraí uathoibríocha an truicir reatha agus ceadaigh an truicear nua. In Clients, glac an comhrá chun freagra a thabhairt. Atosaigh na freagraí chun é a thabhairt ar ais don ghníomhaire. Má theipeann ar an seiceáil ceada, is féidir leat triail eile a bhaint as gan an cead a athrú."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Tabhair <strong>Ainm an spreagtha</strong> dó, mar “Seiceáil seachadta ar maidin”, agus faoi <strong>Cineál spreagtha</strong> roghnaigh <strong>Sceideal</strong>.",
       "Seiceáil ainm an ghníomhaire ag barr na foirme agus roghnaigh an <strong>Cainéal</strong> a bhfoilseoidh sé ann.",
       "Faoi <strong>Mód sceidealaithe</strong>, roghnaigh <strong>Aon uair amháin</strong> agus am faoi <strong>Rith ag</strong>, nó <strong>Cron</strong> le haghaidh sceidil athfhillteach.",
-      "Le haghaidh sceidil athfhillteach, roghnaigh ceann faoi <strong>Athrá</strong> — <strong>Gach uair</strong>, <strong>Laethúil 9:00</strong>, <strong>Laethanta oibre 9:00</strong>, <strong>Seachtainiúil Lu 9:00</strong> nó <strong>Míosúil 1ú 9:00</strong> — agus seiceáil an <strong>Crios ama</strong>. Glacann <strong>Ardchéimnithe</strong> le haon am eile. Insíonn an líne faoi na roghanna cathain a ritheann sé.",
+      "Le haghaidh sceidil athfhillteach, roghnaigh ceann faoi <strong>Athrá</strong> — <strong>Gach uair</strong>, <strong>Laethúil 9:00</strong>, <strong>Laethanta oibre 9:00</strong>, <strong>Seachtainiúil Lu 9:00</strong> nó <strong>Míosúil 1ú 9:00</strong> — agus seiceáil an <strong>Crios ama</strong>. Glacann <strong>Ardchéimnithe</strong> le haon am eile. Insíonn an líne faoi na roghanna cathain a ritheann sé. Má roghnaíonn tú réamhshocrú, tiocfaidh sé in ionad aon sceidil shaincheaptha a chuir tú isteach.",
       "Le haghaidh seiceála nach bhfaigheann aon rud de ghnáth, cas ar <strong>Bailigh rithe ciúine i dteachtaireacht stádais amháin</strong>: nuair nach bhfuil aon rud nua i rith, cuireann sé in eagar a theachtaireacht dheireanach in ionad ceann nua a chur leis.",
       "Má athdhéanann an sceideal agus má roghnaigh tú postáil san áit nach bhfuil ann ach tú féin agus an gníomhaire, faigheann sé a chomhrá féin ansin, agus deir an fhoirm <strong>Beidh na nuashonruithe sceidealaithe le feiceáil i gcomhrá ar leith.</strong> Nuair a osclaítear í ó chluaisín <strong>Spreagthaí</strong> comhrá seachas príomhchomhrá an ghníomhaire, tairgeann an fhoirm <strong>Postáil sa chomhrá seo ina ionad</strong> freisin.",
       "Brúigh <strong>Cruthaigh spreagadh</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Rith, cuir ar sos nó deisigh spreagadh",
     "items": [
-      "<strong>Rith anois</strong> tosaíonn sé láithreach. Brúigh ainm an spreagtha chun a leathanach a oscailt, áit a bhfeicfidh tú an rith faoi <strong>Seachadtaí le déanaí</strong>.",
-      "<strong>Cuir ar sos</strong> stopann sé go dtí go brúnn tú <strong>Atosaigh</strong>. Athraíonn <strong>Cuir in eagar</strong> é. Má chuireann tú truicear doiciméid ar sos, ní thosóidh na hathbhreithnithe atá sa scuaine. Nuair a shroicheann sceideal an t-am deiridh a socraíodh dó, féadfar an rith deireanach a bhí sceidealaithe a dhéanamh fós.",
+      "<strong>Rith anois</strong> tosaíonn sé láithreach. Brúigh ainm an spreagtha chun a leathanach a oscailt, áit a bhfeicfidh tú an rith faoi <strong>Seachadtaí le déanaí</strong>. Ní féidir leat an cnaipe a bhrú arís agus an t-iarratas á phróiseáil. Taispeánann leathanach an spreagtha toradh an ghnímh dheireanaigh a rinne tú.",
+      "<strong>Cuir ar sos</strong> stopann sé go dtí go brúnn tú <strong>Atosaigh</strong>. Athraíonn <strong>Cuir in eagar</strong> é. Má chuireann tú truicear doiciméid ar sos, ní thosóidh na hathbhreithnithe atá sa scuaine. Nuair a shroicheann sceideal an t-am deiridh a socraíodh dó, féadfar an rith deireanach a bhí sceidealaithe a dhéanamh fós. Mura bhfuil an cainéal sábháilte ar fáil, fanann sé roghnaithe go dtí go roghnaíonn tú cainéal eile.",
       "Nuair a bhíonn sceideal socraithe le rith uair amháin, bogann sé faoi <strong>Críochnaithe</strong> nuair a bhíonn a am imithe: líne amháin leis an am a rith sé agus conas a chríochnaigh sé. Brúigh an líne chun é a oscailt. Chun é a rith arís, brúigh <strong>Cuir in eagar</strong> ar a leathanach agus tabhair am nua dó; téann sé ar ais i measc na sceideal beo.",
       "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> na spreagthaí críochnaithe a bhfuil rochtain agat orthu.",
       "Coinnítear stair na hoibre nuair a scriostar truicear ticéid. <strong>Cuir ar sos</strong> truicear eile a bhfuil stair seachadta acu. Tar éis an truicear a atosú, oscail an ticéad atá sannta cheana agus roghnaigh <strong>Rith anois</strong>. Ní thosaíonn sannacháin a rinneadh le linn an tsosa go huathoibríoch.",

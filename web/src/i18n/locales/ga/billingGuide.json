@@ -11,7 +11,7 @@
     "steps": [
       "Mar úinéir nó riarthóir na heagraíochta, oscail <strong>Credits and billing</strong>. Má iarrtar ort, socraigh an <strong>Billing region</strong>. Socraíonn sé seo an t-airgeadra agus ní féidir é a athrú níos déanaí.",
       "Seiceáil <strong>Your plan</strong> don phraghas, cad a ghearrtar ar leithligh agus na gníomhartha is féidir leat a dhéanamh. Má iarrann sé <strong>Seats to purchase</strong>, cuir isteach líon na suíochán sula leanann tú ar aghaidh.",
-      "Lean an gníomh íocaíochta atá ar fáil chun cárta a chur leis nó an íocaíocht a cheadú. Ar fhilleadh duit, fan go seiceálfaidh Nessie an íocaíocht. Úsáid <strong>Check again</strong> má theastaíonn seiceáil eile uaithi."
+      "Lean an gníomh íocaíochta atá ar fáil chun cárta a chur leis nó an íocaíocht a cheadú. Ar fhilleadh duit, fan go seiceálfaidh Nessie an íocaíocht. Úsáid <strong>Check again</strong> má theastaíonn seiceáil eile uaithi. Má theipeann ar an tseiceáil, imíonn na treoracha íocaíochta roimhe seo. Mura dteipeann ach ar nuashonrú an iarmhéid, feicfidh tú an deimhniú íocaíochta fós."
     ],
     "after": [
       "Má tá leagan App Store de Nessie á úsáid agat, oscail d’fhoireann i mbrabhsálaí gréasáin chun íocaíochtaí a dhéanamh."
@@ -41,6 +41,7 @@
     "title": "Úsáid réamhíoctha",
     "text": [
       "Íocann creidmheasanna as obair mhéadraithe amhail AI agus brabhsálaithe scamall. Seiceáil <strong>Credit balance</strong> sula dtosaíonn tú ar obair íoctha. Tá síntiús ar leith ag uimhreacha teileafóin. Coinníonn cuntais do sholáthraithe féin agus samhlacha áitiúla a maoiniú féin.",
+      "Nuair a ídítear na comharthaí, is féidir le bainisteoir billeála creidmheasanna a chur leis. Sna leaganacha ón App Store, is féidir leis teagmháil a dhéanamh leis an bhfoireann tacaíochta ón bhfógra sa chomhrá.",
       "Nuair a ritheann creidmheasanna amach, cuirtear obair a dteastaíonn creidmheasanna uaithi ar sos. Úsáid <strong>Ask for credits</strong> nuair a thairgtear é chun bainisteoir billeála a chur ar an eolas, nó déan teagmháil le riarthóir na foirne. Nuair atá creidmheasanna ar fáil, bain triail eile as an ngníomh tú féin."
     ]
   },

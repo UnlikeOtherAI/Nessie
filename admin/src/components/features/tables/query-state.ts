@@ -47,6 +47,10 @@ export const hasRefinement = (parts: TableQueryParts): boolean =>
 export const isNarrowed = (parts: TableQueryParts): boolean =>
   countConditions(parts.where) > 0 || parts.search.trim().length > 0
 
+/** Sorting and hiding columns also change the file, even when every row matches. */
+export const offersViewExport = (parts: TableQueryParts): boolean =>
+  isNarrowed(parts) || parts.order.length > 0 || parts.summary !== null || parts.hidden.length > 0
+
 const searchOf = (search: string) => {
   const trimmed = search.trim().slice(0, TABLE_QUERY_LIMITS.maxSearchLength)
   return trimmed ? { search: trimmed } : {}

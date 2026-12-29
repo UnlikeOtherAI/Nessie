@@ -10,8 +10,9 @@
     "items": [
       "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Tahvlid</strong>. Iga tahvel on loetletud selle all; projekti vaikimisi tahvel avaneb esimesena.",
       "Telefonis ava projekt; tahvlid on riba tahvli ülaosas. Vaata <phone>Tahvlid ja projektid telefonis</phone>.",
-      "<strong>Loo uus</strong> → <strong>Pilet</strong> lisab piletit mis tahes projekti ja tahvlisse rakenduse igast kohast.",
-      "Pileti otsimine pealkirja järgi avab selle tema tahvlil."
+      "<strong>Loo uus</strong> → <strong>Pilet</strong> kuvatakse, kui saad lisada pileteid aktiivsesse projekti. Projekti ja tahvli saad valida kõikjal rakenduses. Kui üks loenditest ei laadi, proovi uuesti mustandit sulgemata.",
+      "Pileti otsimine pealkirja järgi avab selle tema tahvlil.",
+      "Veebis ilmub <strong>Uus ülesanne</strong>, kui laaditud on tahvel, kuhu saad ülesandeid lisada. Tahvlilt avatud kaardil kuvatakse esmalt vahekaart <strong>Üksikasjad</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Projektide loendis vali <strong>Boards</strong>'i kõrval <strong>+</strong>. Samuti võid igal tahvlil kasutada <strong>Seadista</strong> → <strong>Uus tahvel…</strong> või projekti <strong>Seaded</strong> → <strong>Tahvlid</strong> all olevat <strong>Uus tahvel</strong>-t.",
       "Anna sellele <strong>Nimi</strong> ja soovi korral ikoon. Ikoon on see, kuidas tahvel ilmub projektide loendis.",
-      "Jaotises <strong>Veerud</strong> alusta vaikimisi veergudega või kopeeri teise tahvli veerud.",
-      "Vali <strong>Loo tahvel</strong>. Uus tahvel avaneb."
+      "Jaotises <strong>Veerud</strong> alusta vaikimisi veergudega või kopeeri selle projekti mõne teise aktiivse tahvli veerud.",
+      "Vali <strong>Loo tahvel</strong>. Uus tahvel avaneb. Salvestamise ajal on väljad lukus. Kui salvestamine nurjub, saad sisestatud andmeid muuta ja uuesti proovida."
     ]
   },
   "boardSettings": {
     "title": "Tahvli seaded",
     "text": [
-      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle sakid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong>, <strong>Ühendatud allikad</strong> ja <strong>Jagamine</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ja võid valida <strong>Määra vaikimisi</strong>, et see oleks tahvel, mille projekt avab.",
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle sakid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong>, <strong>Ühendatud allikad</strong> ja <strong>Jagamine</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ja võid valida <strong>Määra vaikimisi</strong>, et see oleks tahvel, mille projekt avab. Kui seadeid ei õnnestu laadida, proovi sama tahvel uuesti avada.",
+      "Tahvli nimi võib olla kuni 120 ja veeru nimi kuni 80 tähemärki pikk. Veebis tee uue nime salvestamiseks kirjutamises väike paus või vajuta sisestusklahvi. Kui salvestamine nurjub, vali <strong>Proovi uuesti</strong>. iOS-is ja Androidis puuduta nuppu <strong>Salvesta</strong>.",
       "Külaline ei näe sakki <strong>Jagamine</strong>. Vaata <share>Jaga tahvlit teise meeskonnaga</share>, mida see sakk teeb."
     ]
   },
@@ -61,7 +63,7 @@
       "Jaotises <strong>Tahvli seaded…</strong> → <strong>Üldine</strong> vali <strong>Kustuta tahvel</strong> ja otsusta, mis saab piletitega:"
     ],
     "items": [
-      "<strong>Arhiveeri tahvel</strong> jätab tahvli ja selle piletid kirjutuskaitstud arhiivina jaotisse <strong>Seaded</strong> → <strong>Tahvlid</strong> → <strong>Arhiveeritud tahvlid</strong> ning peatab selle sünkroonimise ja ajastatud töö.",
+      "<strong>Arhiveeri tahvel</strong> jätab tahvli ja selle piletid kirjutuskaitstud arhiivina jaotisse <strong>Seaded</strong> → <strong>Tahvlid</strong> → <strong>Arhiveeritud tahvlid</strong> ning peatab selle sünkroonimise ja ajastatud töö. Otsingutulemuste ja salvestatud linkide kaudu avanevad selle tahvli piletid kirjutuskaitstuna.",
       "<strong>Teisalda teisele tahvlile</strong> viib iga pileti ja ühendatud allika valitud tahvlile, säilitades nende staatused, ning seejärel kustutab selle tahvli.",
       "<strong>Kustuta kõik piletid</strong> kustutab tahvli ja kõik selle piletid, kaasa arvatud kommentaarid, pärast teist kinnitust. GitHubi, Jira, Lineari või Trello probleeme ei puudutata."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Seadista</strong> → <strong>Kaardid</strong>, <strong>Read</strong> või <strong>Loend</strong>. Kaardid näitavad pileteid nende veergudes. Read näitab ühte rida kaardi kohta. Loend näitab kõiki pileteid ühes loendis, iga epicu piletid selle all; <strong>Ahenda kõik</strong> ja <strong>Laienda kõik</strong> voldivad epicud kokku või lahti.",
       "Tüübifilter (<strong>Kõik tüübid</strong>) näitab ühte pileti tüüpi või pileteid, millel on <strong>Tüüp puudub</strong>.",
-      "Määratud isiku filter (<strong>Kõik määratud</strong>) näitab <strong>Minu probleemid</strong>, <strong>Määramata</strong> või ühe inimese või agendi pileteid.",
+      "Määratud isiku filter (<strong>Kõik määratud</strong>) näitab <strong>Minu probleemid</strong>, <strong>Määramata</strong> või ühe inimese või agendi pileteid. Kui ükski kaart ei vasta mõlemale filtrile, võid ühe eemaldada ja teise alles jätta.",
       "<strong>Seadista</strong> → <strong>Näita arhiveeritud</strong> lisab viimase veeru tühistatud, ebaõnnestunud ja arhiveeritud töödega."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Loo pilet",
     "steps": [
-      "Tahvlil vali <strong>Uus ülesanne</strong>. Mujalt kasuta <strong>Loo uus</strong> → <strong>Pilet</strong> ning vali projekt ja tahvel.",
-      "Kirjuta <strong>Pealkiri</strong>. Kõik muu on valikuline: <strong>Lühikokkuvõte</strong>, <strong>Kirjeldus</strong> (kleebi või lohista pilte sinna), <strong>Tüüp</strong>, <strong>Epic</strong>, <strong>Prioriteet</strong>, <strong>Määratud isik</strong>, <strong>Tähtaeg</strong>, <strong>Sildid</strong> ja kõik kohandatud väljad.",
-      "Vali <strong>Loo ülesanne</strong>. Pilet ilmub tahvli esimesse veergu."
+      "Tahvlil vali <strong>Uus ülesanne</strong>. Mujalt kasuta <strong>Loo uus</strong> → <strong>Pilet</strong> ning vali projekt ja tahvel. Nessie jätab sinu valiku selles seadmes iga meeskonna jaoks eraldi meelde.",
+      "Kirjuta <strong>Pealkiri</strong>. Kõik muu on valikuline: <strong>Lühikokkuvõte</strong>, <strong>Kirjeldus</strong> (kleebi või lohista pilte sinna), <strong>Tüüp</strong>, <strong>Epic</strong>, <strong>Prioriteet</strong>, <strong>Määratud isik</strong>, <strong>Tähtaeg</strong> ja <strong>Sildid</strong>.",
+      "Vali <strong>Loo ülesanne</strong>. Pilet ilmub tahvli esimesse veergu. Ava pilet, et täita kohandatud väljad või viia pilet teise veergu."
     ],
     "after": [
-      "Kui sulged dialoogi enne pileti loomist, jääb sinu mustand järgmiseks korraks alles."
+      "Kui sulged dialoogi enne pileti loomist, jääb sinu mustand järgmiseks korraks alles. Kuni Nessie piletit loob, ei saa sa mustandit muuta ega sulgeda. Kui Nessie ei saa kinnitada, et pilet loodi, kontrolli enne uuesti proovimist tahvlit, et vältida duplikaati. Kui tahvel muutub, vali sildid, tüüp ja epic uuesti.",
+      "Veebis salvestatakse pileti muudatused automaatselt. Kui mõni muudatus jääb salvestamata, vali enne pileti sulgemist <strong>Proovi uuesti</strong>, isegi kui teise välja salvestamine õnnestus."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Kommentaarid</strong>: kirjuta kasti alla ja vali <strong>Postita</strong>. <strong>Manusta</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saab muuta või kustutada nende menüüst.",
       "<strong>Manused</strong>: <strong>Laadi fail üles</strong> või lohista failid loendisse. Faili eemaldamine märgib selle eemaldatuks, koos sinu nime ja valikulise põhjusega; seda saab ikka alla laadida. Eelvaateks vali fail; heli ja video esitatakse eelvaates.",
       "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus spreadsheet</strong>, mis kuulub piletile. Seotud dokumendi avamiseks vali see; see avaneb Dokumentides, kus faili saab alla laadida. Iga seotud dokument loetleb seejärel pileti jaotises <strong>Lingitud piletid</strong>.",
-      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded.",
+      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded. Kirjutuskaitstud allikast pärit piletil saate muuta ainult Nessie silte.",
       "<strong>Tegevus</strong>: pileti kolmas vaheleht loetleb uuemast vanemani, mis muutus ja kes seda muutis, seni kuni pilet on olemas. Kui muudatus nimetab midagi, mida te enam avada ei saa, loend peatub seal ja ütleb seda."
     ]
   },
   "checklist": {
     "title": "Kontrollnimekirjad",
     "text": [
-      "Kontrollnimekiri jagab pileti sammudeks, igaühel koht leitu jaoks. Inimesed ja agendid, kes pileti kallal töötavad, märgivad samme ära, kui edasi liiguvad."
+      "Kontrollnimekiri jagab pileti sammudeks, igaühel koht leitu jaoks. Inimesed ja agendid, kes pileti kallal töötavad, märgivad samme ära, kui edasi liiguvad.",
+      "Kui pilet on kirjutuskaitstud, ei saa sa kontrollnimekirja muuta. Kui nimekirja ei õnnestu laadida, proovi siin uuesti. Kui loomine nurjub, jääb pealkiri väljale alles.",
+      "Kui kontrollnimekirja või kontrolli tekst jääb veebis salvestamata, saad ka pärast ruudu märkimist uuesti proovida. Enne uut katset saad parandada uue sammu pealkirja."
     ],
     "steps": [
       "Ava pilet ja vali vahekaart <strong>Kontrollnimekiri</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Kontrollid ei liiguta kunagi piletit: sa võid pileti liigutada veergu Valmis ka siis, kui kontrollid on veel märkimata. Dokumendi lingi valimine avab dokumendi Dokumentides, kus faili saab alla laadida; link ei anna kellelegi juurdepääsu dokumendile, mida ta ei saanud varem avada.",
-      "Töövoog on rangem. See ei saa liigutada piletit valmis olekusse, kui Eval on märkimata, välja arvatud juhul, kui see oli töövoos põhjendusega lubatud; põhjendus postitatakse piletile. Evaalid, mis kontrollivad elavat saiti, hoiavad piletit valmis olekust väljas kõigi jaoks, kuni need läbivad. <live>Live-kontroll</live> selgitab, kuidas neid seadistada."
+      "Töövoog on rangem. See ei saa liigutada piletit valmis olekusse, kui Eval on märkimata, välja arvatud juhul, kui see oli töövoos põhjendusega lubatud; põhjendus postitatakse piletile. Evaalid, mis kontrollivad elavat saiti, hoiavad piletit valmis olekust väljas kõigi jaoks, kuni need läbivad. <live>Live-kontroll</live> selgitab, kuidas neid seadistada.",
+      "Kui kontrollid ei laadi, vali Proovi uuesti. Kui kontrolli lisamine veebis ebaõnnestub, saad enne uut katset muuta pealkirja või meetodit. Kui lingi salvestamine veebis nurjub, ava redaktor uuesti, paranda link ja proovi veel kord."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Pilet on lõpetatud, kui see jõuab veergu <strong>Valmis</strong>.",
       "<strong>Seadista</strong> → <strong>Arhiveeri kõik valmis</strong> või <strong>Arhiveeri vanemad kui nädal</strong> eemaldab lõpetatud piletid veerust Valmis. Need jäävad valmis ja ilmuvad uuesti valiku <strong>Näita arhiveeritud</strong> alt, kus <strong>Taasarhiveeri</strong> toob ühe tagasi.",
-      "<strong>Tühista ülesanne</strong> pileti all eemaldab selle tahvlilt. Tühistatud või ebaõnnestunud pileti saab tagasi tuua nupuga <strong>Taasta</strong>."
+      "<strong>Tühista ülesanne</strong> pileti all eemaldab selle tahvlilt. Tühistatud või ebaõnnestunud pileti saab tagasi tuua nupuga <strong>Taasta</strong>. Nurjunud piletid lähevad tagasi olekusse „Töös“. Lõpetatud pileti tühistamiseks tõsta see esmalt aktiivsesse veergu."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epic on pilet, mis hoiab teisi pileteid samal tahvlil, nii et suuremat tööd saab jälgida ühena. Tüüp on kas tavaline pilet või epic, mis valitakse tüübi loomisel."
     ],
     "items": [
-      "Pileti panemiseks epicusse vali pileti sees <strong>Epic</strong> või lohista selle kaart epicu kaardile.",
-      "Epic näitab <strong>Selles epicus olevad piletid</strong> ja mitu neist on valmis. <strong>Lisa pilet</strong> loob uue selle sisse; <strong>Lisa olemasolev…</strong> toob pileti, mis on juba tahvlil.",
-      "Epic ei saa olla teise epicu sees."
+      "Pileti panemiseks epicusse vali pileti sees <strong>Epic</strong> või lohista selle kaart epicu kaardile. Sisesta vähemalt kaks märki või pileti number ja vali uute tulemuste seast.",
+      "Epic näitab <strong>Selles epicus olevad piletid</strong> ja mitu neist on valmis. <strong>Lisa pilet</strong> loob uue selle sisse; <strong>Lisa olemasolev…</strong> toob pileti, mis on juba tahvlil. Pileteid laaditakse 25 kaupa. Kui järgmine leht ei avane, proovige loendi lõpus uuesti. Pileti üles või alla liigutamiseks kasuta selle kõrval olevaid nooli või ava telefonis pileti menüü.",
+      "Epic ei saa olla teise epicu sees. Nurjunud, tühistatud või arhiivitud epicusse ei saa pileteid lisada."
     ]
   },
   "dependencies": {
     "title": "Sõltuvused",
     "text": [
-      "Sõltuvus ütleb, et pilet ootab teist piletit. Pilet võib sõltuda mitmest teisest ja mitu piletit võib sõltuda temast, ka sinu meeskonna eri projektide vahel."
+      "Sõltuvus ütleb, et pilet ootab teist piletit. Pilet võib sõltuda mitmest teisest ja mitu piletit võib sõltuda temast, ka sinu meeskonna eri projektide vahel.",
+      "Otsingutulemustes näed iga pileti veergu tahvlil. Kui pilet ei ole üheski veerus, näed selle olekut. Kui sõltuvust ei saa lisada, jääb otsing avatuks ja kuvatakse põhjus."
     ],
     "steps": [
       "Ava pilet ja leia <strong>Depends on</strong>.",
-      "Vali <strong>Add dependency</strong>, otsi pealkirja või numbri järgi ja vali pilet. Korda iga pileti puhul.",
+      "Vali <strong>Add dependency</strong>, otsi pealkirja või numbri järgi ja vali pilet. Korda iga pileti puhul. Kui otsing ebaõnnestub, proovi uuesti. Teksti ei pea uuesti sisestama.",
       "Sõltuvuse eemaldamiseks vali selle kõrval <strong>Remove</strong> (telefonis rist)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Sildid",
     "text": [
-      "Sildid on piletite sortimise märksõnad: pood, klient, meeskond. Need kuuluvad tahvlile. Lisa neid pileti seest või jaotises <strong>Tahvli seaded…</strong> → <strong>Sildid</strong> nupuga <strong>Uus silt</strong>, kus igaühe nime saab muuta, värvi uuesti valida või kustutada."
+      "Sildid on piletite sortimise märksõnad: pood, klient, meeskond. Need kuuluvad tahvlile. Lisa neid pileti seest või jaotises <strong>Tahvli seaded…</strong> → <strong>Sildid</strong> nupuga <strong>Uus silt</strong>, kus igaühe nime saab muuta, värvi uuesti valida või kustutada. Veebis saad piletis enne uue sildi loomist otsida tahvli silte nimeosa järgi. Kui mustandis olev silt pole enam saadaval, eemalda see enne pileti loomist. Avage telefonis pileti sildid ja sisestage esimese sildi nimi. Vali veebis silt või vajuta selle loomiseks sisestusklahvi ja kirjuta kohe järgmine nimi. Kui liigud teisele väljale, sulgub loend."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Valiku puhul lisa variandid. Lülita sisse <strong>Näita kaardil</strong>, et näha väärtust tahvlil."
     ],
     "after": [
-      "Välja tüüpi ei saa pärast selle loomist muuta; lisa selle asemel uus väli. Välja kustutamine eemaldab selle väärtuse igalt projekti pileti pealt."
+      "Välja tüüpi ei saa pärast selle loomist muuta; lisa selle asemel uus väli. Välja kustutamine eemaldab selle väärtuse igalt projekti pileti pealt. Kasutuselt kõrvaldatud valik jääb nähtavaks piletitel, kuhu see salvestati, kuni selle eemaldad või asendad."
     ]
   },
   "agents": {

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open earlier replies from the Threads inbox",
+  "changes": [
+    "Select the earlier reply count to see the full thread, even in a named conversation.",
+    "Closing the reply panel on the web keeps you in the conversation you were reading."
+  ]
+}

@@ -8,10 +8,11 @@ type TaskDialogActionsProps = {
   readOnly?: boolean
   archived: boolean
   canSubmit: boolean
+  pending: boolean
   canChangeStatus?: boolean
   onCancel: () => void
   onClose: () => void
-  onRestore: () => void
+  onRestore: (status: 'inbox' | 'in_progress') => void
   onUnarchive: () => void
   /** An open ticket's save line, beside Close: its fields save as they change. */
   saveStatus?: ReactNode
@@ -31,10 +32,12 @@ export const TaskDialogActions = ({
   onClose,
   onRestore,
   onUnarchive,
+  pending,
   saveStatus,
   task,
 }: TaskDialogActionsProps) => {
   const { t } = useTranslation('projects')
+  const failed = task?.status === 'failed'
   return <FormActions
     className="md:col-span-2"
     destructive={
@@ -42,6 +45,7 @@ export const TaskDialogActions = ({
         task.archivedAt ? (
           <button
             className="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+            disabled={!canSubmit}
             onClick={onUnarchive}
             type="button"
           >
@@ -50,14 +54,16 @@ export const TaskDialogActions = ({
         ) : !canChangeStatus ? null : archived ? (
           <button
             className="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
-            onClick={onRestore}
+            disabled={!canSubmit}
+            onClick={() => onRestore(failed ? 'in_progress' : 'inbox')}
             type="button"
           >
-            {t('taskDialog.restoreStatus', { status: statusLabel(task.status, t) })}
+            {failed ? t('taskDialog.restoreFailed') : t('taskDialog.restoreStatus', { status: statusLabel(task.status, t) })}
           </button>
         ) : (
           <button
             className="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--danger-text)]"
+            disabled={!canSubmit}
             onClick={onCancel}
             type="button"
           >
@@ -68,7 +74,7 @@ export const TaskDialogActions = ({
     }
   >
     {saveStatus}
-    <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+    <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
       {t('taskDialog.close')}
     </button>
     {task ? null : (

@@ -45,6 +45,85 @@ const at = (page, path) => page.locator(`main[data-fixture-path="${path}"]`)
 
 const sent = (page) => page.evaluate(() => window.sessionStarts)
 
+async function checkStartOptions(page) {
+  const refresh = state => page.evaluate(next => window.refreshSessionChoices(next), state)
+  const error = 'Could not load the folders and models for a new session.'
+  await open(page, 'start=ready&options=retry&outcome=busy')
+  await page.locator('main').getByText(error).waitFor()
+  await page.locator('main').getByRole('button', { name: 'Retry', exact: true }).click()
+  await page.locator('main').getByText(error).waitFor({ state: 'detached' })
+  const dialog = await fillForm(page)
+  const submit = dialog.getByRole('button', { name: 'Start', exact: true })
+  const folder = dialog.locator('#dev-new-session-root')
+  assert.equal((await sent(page)).optionReads, 2)
+  await refresh('retry')
+  await dialog.getByText(error).waitFor()
+  assert.ok(await submit.isDisabled())
+  await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+  await dialog.getByText(error).waitFor({ state: 'detached' })
+  assert.equal((await sent(page)).optionReads, 4)
+  assert.equal(await folder.inputValue(), 'web')
+  await refresh('offline')
+  await dialog.getByTestId('dev-new-session-unavailable').waitFor()
+  assert.ok(await submit.isDisabled())
+  await refresh('removed')
+  const warning = dialog.getByText('This computer no longer offers web. Pick another folder.')
+  await warning.waitFor()
+  assert.ok(await submit.isDisabled())
+  assert.equal(await folder.inputValue(), 'web')
+  assert.equal(await dialog.locator('#dev-new-session-path').inputValue(), 'apps/admin')
+  assert.equal(await dialog.locator('#dev-new-session-prompt').inputValue(), 'Fix the failing pricing test.')
+  assert.deepEqual((await sent(page)).bodies, [])
+  await folder.selectOption('nessie')
+  await warning.waitFor({ state: 'detached' })
+  await submit.click()
+  await dialog.getByTestId('dev-new-session-refused').waitFor()
+  const { bodies } = await sent(page)
+  assert.equal(bodies.length, 1)
+  assert.equal(bodies[0].root, 'nessie')
+  assert.match(bodies[0].message, /Studio Mac in nessie\/apps\/admin/u)
+  await refresh('gone')
+  await dialog.waitFor({ state: 'detached' })
+  await refresh('offline')
+  await page.locator('main').getByTestId('dev-new-session-unavailable').waitFor()
+  assert.equal(await dialog.count(), 0)
+}
+
+async function checkStartAgent(page) {
+  const refresh = state => page.evaluate(next => window.refreshSessionChoices(next), state)
+  await open(page, 'start=ready&catalog=1&options=claude-only&outcome=busy')
+  const dialog = await fillForm(page)
+  const provider = dialog.locator('#dev-new-session-agent')
+  const submit = dialog.getByRole('button', { name: 'Start', exact: true })
+  await dialog.getByText('For multi-file review').waitFor()
+  assert.ok(await submit.isEnabled())
+  // Adding Codex ahead of Claude must not redirect a draft with the provider's default model.
+  await refresh('ready')
+  assert.equal(await provider.inputValue(), 'claude')
+  await refresh('codex-only')
+  const warning = dialog.getByText('This computer no longer offers Claude Code. Choose another coding agent.')
+  await warning.waitFor()
+  assert.equal(await provider.inputValue(), 'claude')
+  assert.ok(await submit.isDisabled())
+  assert.deepEqual((await sent(page)).bodies, [])
+  await refresh('ready')
+  await warning.waitFor({ state: 'hidden' })
+  assert.equal(await provider.inputValue(), 'claude')
+  assert.ok(await submit.isEnabled())
+  await dialog.locator('#dev-new-session-model').selectOption('claude-review')
+  await dialog.locator('#dev-new-session-effort').selectOption('high')
+  await refresh('codex-only')
+  await warning.waitFor()
+  await provider.selectOption('codex')
+  await warning.waitFor({ state: 'hidden' })
+  await submit.click()
+  await dialog.getByTestId('dev-new-session-refused').waitFor()
+  const { bodies } = await sent(page)
+  assert.equal(bodies.length, 1)
+  assert.deepEqual([bodies[0].agent, bodies[0].model, bodies[0].effort], ['codex', undefined, undefined])
+  assert.match(bodies[0].message, /Start a Codex session on Studio Mac in web\/apps\/admin/u)
+}
+
 export const checkNewSession = async (browser, output) => {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB',
@@ -58,6 +137,9 @@ export const checkNewSession = async (browser, output) => {
     // Nobody but the person who paired the computer is offered a start.
     await open(page, 'conversation=managed&working=1')
     assert.equal(await page.getByRole('button', { name: 'New session', exact: true }).count(), 0)
+
+    await checkStartOptions(page)
+    await checkStartAgent(page)
 
     // The main path: start, land on the session, follow up, interrupt, close.
     await open(page, 'start=ready&conversation=managed&working=1')
@@ -114,6 +196,8 @@ export const checkNewSession = async (browser, output) => {
     await dialog.getByRole('button', { name: 'Start', exact: true }).click()
     await page.getByTestId('dev-new-session-refused').getByText('That subfolder doesn’t exist inside web.')
       .waitFor({ timeout: 30_000 })
+    await dialog.locator('#dev-new-session-root').selectOption('nessie')
+    await page.getByTestId('dev-new-session-refused').getByText('That subfolder doesn’t exist inside web.').waitFor()
     await dialog.getByRole('button', { name: 'Start', exact: true }).waitFor()
     await shot('refused')
 
@@ -158,12 +242,15 @@ export const checkNewSession = async (browser, output) => {
     })
     dialog = await fillForm(page)
     await dialog.getByRole('button', { name: 'Start', exact: true }).click()
-    await dialog.getByText('The start didn’t reach Nessie.', { exact: false }).waitFor()
+    await dialog.getByText('Nessie hasn’t confirmed the start.', { exact: false }).waitFor()
+    for (const field of ['root', 'path', 'prompt']) {
+      assert.ok(await dialog.locator(`#dev-new-session-${field}`).isDisabled(), `${field} stays fixed for a retry`)
+    }
     await dialog.getByRole('button', { name: 'Try again', exact: true }).click()
     await at(page, `/dev/${STUDIO}/${STARTED}`)
-    const ids = (await sent(page)).bodies.map((entry) => entry.id)
-    assert.equal(ids.length, 2)
-    assert.equal(ids[0], ids[1], 'the retry repeats the same start')
+    const attempts = (await sent(page)).bodies
+    assert.equal(attempts.length, 2)
+    assert.deepEqual(attempts[0], attempts[1], 'the retry repeats the exact same request, including its id')
 
     assert.deepEqual(errors, [])
     await context.close()

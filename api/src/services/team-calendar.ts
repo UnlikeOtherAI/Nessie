@@ -11,6 +11,7 @@ import {
   withTimeOffAdded,
   type AuthorizedActionContext,
   type CalendarVisibility,
+  type MeetingAccess,
   type MeetingCreate,
   type MeetingCreated,
   type MeetingRefusal,
@@ -31,6 +32,7 @@ import {
   readTeamCalendarWeek,
   readTimeOff,
   readWorkingHours,
+  selectUserCalendarConnection,
   TeamCalendarAccessError,
   type TeamCalendarWeekDeps,
 } from '@nessie/team-admin'
@@ -106,6 +108,7 @@ const refusalOf = (error: unknown): MeetingRefusal | null => {
   switch (error.code) {
     case 'AMBIGUOUS_ACCOUNT': return 'ambiguous'
     case 'CONNECTION_NOT_FOUND': return 'not_connected'
+    case 'CREDENTIAL_MISSING':
     case 'NEEDS_REAUTHORIZATION': return 'needs_reauthorization'
     case 'SCOPE_MISSING':
     case 'CAPABILITY_BLOCKED':
@@ -115,10 +118,44 @@ const refusalOf = (error: unknown): MeetingRefusal | null => {
 }
 
 const REFUSAL_WORDS: Record<MeetingRefusal, string> = {
-  ambiguous: 'You have more than one calendar connected. Disconnect the one you do not want, then try again.',
-  needs_permission: 'Your calendar is connected for reading only. Allow changes to it, then try again.',
+  ambiguous: 'Allow changes on just one Google or Outlook calendar in this team.',
+  needs_permission: 'To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar.',
   needs_reauthorization: 'Your calendar needs you to sign in again.',
-  not_connected: 'Connect a calendar to schedule a meeting from here.',
+  not_connected: 'Connect Google Calendar or Outlook and allow changes to schedule a meeting.',
+}
+
+const meetingAccount = (actorContext: AuthorizedActionContext) => ({
+  organizationId: actorContext.tenant.organizationId,
+  teamId: selectedTeamIdOf(actorContext.tenant),
+  userId: actorContext.actor.actorId,
+  capabilityId: 'calendar.write' as const,
+})
+
+/** Check the same account selection as a create, without opening a credential or contacting the provider. */
+export const readMeetingAccess = async (
+  prisma: TeamCalendarServiceDeps['prisma'],
+  actorContext: AuthorizedActionContext,
+  canConnect: (provider: 'google' | 'microsoft') => boolean,
+): Promise<MeetingAccess | null> => {
+  if (!isSelectedTeam(actorContext.tenant.teamId)) return null
+  try {
+    const selected = await selectUserCalendarConnection(prisma, meetingAccount(actorContext))
+    // Both providers require this row at creation. Never read token material during the check.
+    const present = await prisma.commsConnectionCredential.count({ where: { connectionId: selected.id } })
+    return { refusal: present ? null : 'needs_reauthorization' }
+  } catch (error) {
+    // The selector gives any existing Microsoft account's remedy precedence.
+    // If Google cannot request calendar.write, only a new Outlook connection can help.
+    if (error instanceof CommsCredentialCoordinatorError && error.code === 'CAPABILITY_NOT_APPROVED') {
+      return { refusal: canConnect('microsoft') ? 'not_connected' : 'no_provider' }
+    }
+    const refusal = refusalOf(error)
+    if (!refusal) throw error
+    if (refusal === 'not_connected' && !canConnect('google') && !canConnect('microsoft')) {
+      return { refusal: 'no_provider' }
+    }
+    return { refusal }
+  }
 }
 
 export type MeetingOutcome =
@@ -146,10 +183,7 @@ export const scheduleMeetingForPerson = async (
   try {
     // The organiser's one calendar connected in this team, with permission to change it.
     credential = await loadUserCalendarCredential(deps.prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-      capabilityId: 'calendar.write',
+      ...meetingAccount(actorContext),
       encryptionSecret: deps.encryptionKeyRing,
     })
   } catch (error) {

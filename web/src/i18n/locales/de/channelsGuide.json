@@ -56,44 +56,48 @@
   "write": {
     "title": "Nachrichten schreiben und darauf reagieren",
     "steps": [
-      "Öffnen Sie den Kanal und tippen Sie in das Nachrichtenfeld.",
+      "Öffnen Sie den Kanal und tippen Sie in das Nachrichtenfeld. Ist die Nachricht zu lang, können Sie nur den Teil übernehmen, der hineinpasst. Prüfen Sie die Nachricht vor dem Senden.",
       "Drücken Sie die Eingabetaste, um zu senden, oder drücken Sie <strong>Nachricht senden</strong>. Umschalt und Eingabetaste zusammen beginnen eine neue Zeile."
     ],
     "items": [
-      "<strong>Jemanden erwähnen.</strong> Tippen Sie @ und wählen Sie eine Person oder einen Agenten. Mit den Pfeiltasten nach oben und unten bewegen Sie sich durch die Liste, mit der Eingabetaste oder Tab wählen Sie aus, und mit Esc schließen Sie sie. Siehe <mention>was passiert, wenn sie nicht im Kanal sind</mention>.",
+      "<strong>Jemanden erwähnen.</strong> Tippen Sie @ und wählen Sie eine Person oder einen Agenten. Mit den Pfeiltasten nach oben und unten bewegen Sie sich durch die Liste, mit der Eingabetaste oder Tab wählen Sie aus, und mit Esc schließen Sie sie. Siehe <mention>was passiert, wenn sie nicht im Kanal sind</mention>. Direkt nach dem Senden einer Nachricht können Sie @ eingeben und auswählen, wen Sie in der nächsten Nachricht erwähnen möchten. In der Web-App bleiben die ausgewählten Erwähnungen im Entwurf erhalten, auch wenn Sie die Seite neu laden.",
       "<strong>Einen Kanal erwähnen.</strong> Tippen Sie # und wählen Sie einen Kanal.",
-      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein.",
-      "<strong>Reagieren.</strong> Drücken Sie auf einer Nachricht <strong>Emoji-Reaktion hinzufügen</strong>. Drücken Sie eine Reaktion unter der Nachricht, um Ihre hinzuzufügen oder zurückzunehmen."
+      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein. Wenn Sie im Web einen zu langen Text einfügen, wählen Sie „Als Datei senden“. Ihr bisheriger Entwurf bleibt im Nachrichtenfeld. Während die Datei hochgeladen wird, können Sie den Versand abbrechen. Wenn du während des Hochladens nur noch Leserechte für die Unterhaltung hast, wird die Datei nicht gesendet.",
+      "<strong>Reagieren.</strong> Drücken Sie auf einer Nachricht <strong>Emoji-Reaktion hinzufügen</strong>. Drücken Sie eine Reaktion unter der Nachricht, um Ihre hinzuzufügen oder zurückzunehmen. Wenn Sie eine Unterhaltung nur lesen können, sehen Sie die Anzahl der Reaktionen, können aber keine eigene hinzufügen oder entfernen."
     ],
     "after": [
-      "Wenn ein Agent, den Sie erwähnen, nicht im Kanal ist, antwortet er erst, wenn er hinzugefügt wurde. Nessie bietet an, ihn hinzuzufügen und zu antworten."
+      "Wenn ein Agent, den Sie erwähnen, nicht im Kanal ist, antwortet er erst, wenn er hinzugefügt wurde. Nessie bietet an, ihn hinzuzufügen und zu antworten. Öffne im Web in derselben Unterhaltung erneut den Bereich desselben Agenten, um an einem Entwurf weiterzuschreiben oder eine Nachricht erneut zu senden. Wenn Nessie den Namen des Agenten einfügt, erhalten Personen mit demselben Namen keine Benachrichtigung. Wenn Sie mehrere Agenten erwähnen, fügen Sie sie einzeln hinzu."
     ]
   },
   "change": {
     "title": "Eine Nachricht bearbeiten oder löschen",
     "text": [
-      "Zeigen Sie auf eine Nachricht, um ihre Aktionen zu sehen, oder öffnen Sie ihr Menü auf einem Touchscreen. Außerdem können Sie <strong>Nachricht kopieren</strong>, <strong>Link zur Nachricht kopieren</strong> und, wenn Sie Mitglied sind, <strong>Als ungelesen markieren</strong>."
+      "Zeigen Sie auf eine Nachricht, um ihre Aktionen zu sehen, oder öffnen Sie ihr Menü auf einem Touchscreen. Außerdem können Sie <strong>Nachricht kopieren</strong>, <strong>Link zur Nachricht kopieren</strong> und, wenn Sie Mitglied sind, <strong>Als ungelesen markieren</strong>.",
+      "Wenn Sie eine Nachricht als ungelesen markieren, bleibt sie auch dann ungelesen, wenn in der geöffneten Unterhaltung neue Nachrichten eintreffen.",
+      "Ein Nachrichtenlink öffnet die Unterhaltung und hebt die Nachricht hervor. Wenn Sie während des Ladens einen anderen Link öffnen, zeigt Nessie die zuletzt ausgewählte Nachricht an."
     ],
     "steps": [
       "Drücken Sie bei Ihrer eigenen Nachricht auf <strong>Nachricht bearbeiten</strong>.",
-      "Ändern Sie den Text und drücken Sie <strong>Speichern</strong>. Die Nachricht wird als bearbeitet markiert."
+      "Ändern Sie den Text und drücken Sie <strong>Speichern</strong>. Die Nachricht wird als bearbeitet markiert. Im Web bleibt der Editor bei einem Speicherfehler geöffnet. Was Sie während des Speicherns eingeben, bleibt im Entwurf."
     ],
     "after": [
       "Um Ihre eigene Nachricht zu entfernen, drücken Sie <strong>Nachricht löschen</strong> und bestätigen Sie mit <strong>Löschen</strong>. Das lässt sich nicht rückgängig machen, und die Unterhaltung zeigt, dass die Nachricht gelöscht wurde.",
-      "Ankündigungen, die eine Bestätigung verlangen, Antworten auf Agentenkarten und Recherchekarten lassen sich nicht bearbeiten. In einem schreibgeschützten Kanal können nur Personen, die Ankündigungen veröffentlichen dürfen, sie bearbeiten oder löschen."
+      "Ankündigungen, die eine Bestätigung verlangen, Antworten auf Agentenkarten und Recherchekarten lassen sich nicht bearbeiten. In einem schreibgeschützten Kanal können nur Personen, die Ankündigungen veröffentlichen dürfen, sie bearbeiten oder löschen.",
+      "Wenn Sie keine Nachrichten mehr senden dürfen, können Sie Änderungen nicht speichern. Ein offenes Fenster zur Bestätigung des Löschens schließt sich."
     ]
   },
   "threads": {
     "title": "In einem Thread antworten",
     "steps": [
       "Drücken Sie bei einer Nachricht auf <strong>Im Thread antworten</strong>. Das Feld <strong>Thread</strong> öffnet sich.",
-      "Schreiben Sie Ihre Antwort. Damit sie auch im Kanal erscheint, setzen Sie das Häkchen bei <strong>Auch senden an</strong> und geben Sie den Kanalnamen an.",
-      "Senden Sie die Antwort. Eine Leiste unter der ersten Nachricht zeigt, wie viele Antworten es gibt und wann die letzte eingegangen ist."
+      "Schreiben Sie Ihre Antwort. Damit sie auch im Kanal erscheint, setzen Sie das Häkchen bei <strong>Auch senden an</strong> und geben Sie den Kanalnamen an. Ihre Auswahl wird mit dem Antwortentwurf gespeichert und nach dem Senden zurückgesetzt.",
+      "Senden Sie die Antwort. Eine Leiste unter der ersten Nachricht zeigt, wie viele Antworten es gibt und wann die letzte eingegangen ist. Wenn die Zustellung unbestätigt bleibt, können Sie die Antwort erneut an dieselben Empfänger senden. In der Webversion löscht eine verspätete Zustellbestätigung weder Ihren nächsten Entwurf noch öffnet sie einen bereits geschlossenen Chat erneut."
     ],
     "items": [
       "Sie folgen einem Thread, sobald Sie seine erste Nachricht geschrieben, darauf geantwortet haben oder darin erwähnt wurden.",
-      "Um Ihre Threads gemeinsam zu sehen, öffnen Sie den <strong>Posteingang</strong> und dann <strong>Threads</strong>. Sie können <strong>Nur ungelesene</strong> anzeigen, <strong>Alle als gelesen markieren</strong> oder <strong>Als gelesen markieren</strong> drücken und <strong>Thread öffnen</strong> drücken.",
-      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen.",
+      "Um Ihre Threads gemeinsam zu sehen, öffnen Sie den <strong>Posteingang</strong> und dann <strong>Threads</strong>. Sie können <strong>Nur ungelesene</strong> anzeigen, <strong>Alle als gelesen markieren</strong> oder <strong>Als gelesen markieren</strong> drücken und <strong>Thread öffnen</strong> drücken. Wenn der Thread nicht geladen wird, können Sie es direkt dort erneut versuchen. Klicken Sie auf die Anzahl der früheren Antworten, um den ganzen Thread zu öffnen. Wenn Sie alle Antworten auf einem anderen Gerät lesen, ist die Liste der ungelesenen Threads unter iOS und Android nach der Aktualisierung leer.",
+      "Wenn du die Threads siehst, die Kanäle aber nicht geladen wurden, wähle über der Liste „Erneut versuchen“. Die Antwortfelder erscheinen wieder, wo du antworten darfst.",
+      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen. Um im Arbeitsthread eines Tickets zu antworten, brauchst du die Berechtigung, das zugehörige Board zu bearbeiten.",
       "Beginnen Sie in einem öffentlichen Projektkanal einen neuen Thread, um ein anderes, unabhängiges Ticket zu aktualisieren. Antworten Sie im ursprünglichen Thread, wenn der Agent frühere Antworten braucht, für die ein Zugriff auf Dev erforderlich ist."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Eine Direktnachricht senden",
     "steps": [
       "Drücken Sie <strong>Erstellen</strong> und wählen Sie <strong>Nachricht</strong>. Die Seite <strong>Neue Nachricht</strong> öffnet sich.",
-      "Suchen Sie bei <strong>An</strong> nach Personen oder Agenten und wählen Sie sie aus.",
+      "Suchen Sie bei <strong>An</strong> nach Personen oder Agenten und wählen Sie sie aus. Im Web verschwindet der Hinweis auf den fehlenden Empfänger, sobald Sie jemanden auswählen. Ihr Entwurf bleibt erhalten. Falls es keine Treffer gibt, geben Sie nur einen Teil des Namens ein.",
       "Schreiben Sie Ihre Nachricht und senden Sie sie. Die Unterhaltung erscheint unter <strong>Direktnachrichten</strong>."
     ],
     "items": [
-      "Wählen Sie eine Person für ein Gespräch unter vier Augen, mehrere Personen für eine Gruppe oder niemanden für eine Notiz an sich selbst.",
+      "Im Web wechseln Sie mit der Tabulatortaste zu einem Vorschlag und wählen ihn mit der Eingabetaste aus. Kehren Sie zum Empfängerfeld zurück, um die Suche fortzusetzen. Wenn Ihre Eingabemethode Zeichen vorschlägt, bestätigen Sie zuerst das Zeichen. Drücken Sie danach erneut die Eingabetaste, um den Empfänger auszuwählen.",
+      "Wenn du im @-Menü einen Agenten auswählst, erwähnst du damit keine Person mit demselben Namen.",
+      "Wenn sich der Chat vor dem Senden nicht öffnen lässt, kannst du die Nachricht und die Empfänger weiterhin ändern. Wenn die Empfängerliste nicht geladen wird, können Sie es erneut versuchen, ohne Ihren Entwurf zu verlieren.",
+      "Falls der Versand unbestätigt bleibt, öffnen Sie auf demselben Gerät erneut „<strong>Neue Nachricht</strong>“ und versuchen Sie es noch einmal. Die Empfänger bleiben gleich.",
+      "Wählen Sie eine Person für ein Einzelgespräch, mehrere für eine Gruppe oder Ihren eigenen Namen für eine Notiz an sich selbst. Im Web können Sie einen langen Entwurf vor der Empfängerauswahl kürzen.",
       "Die Personen in einer Direktnachricht bleiben gleich. Um weitere Personen hinzuzuholen, legen Sie einen Kanal an.",
-      "Ein Inhaber oder Administrator der Organisation kann eine Unterhaltung starten, in der Agenten mit anderen Personen zusammenarbeiten. Jede Person kann einem gemeinsamen Agenten, den sie nutzen darf, oder ihrem eigenen Assistenten einzeln schreiben.",
+      "Ein Inhaber oder Administrator der Organisation kann eine Unterhaltung starten, in der Agenten mit anderen Personen zusammenarbeiten. Jede Person kann einem gemeinsamen Agenten, den sie nutzen darf, oder ihrem eigenen Assistenten einzeln schreiben. Wenn sich der Name eines Agenten ändert, erscheint der neue Name im direkten Chat und in den Chatdetails. Ihre eigenen Titel bleiben erhalten.",
       "Unter <strong>Details</strong> einer Direktnachricht finden Sie <strong>Allgemein</strong>, <strong>Personen</strong> und <strong>Benachrichtigungen</strong>. Um ihr einen anderen Namen zu geben, siehe <agentChat>Arbeiten mit Agenten</agentChat>."
     ]
   },
   "settings": {
     "title": "Die Einstellungen eines Kanals ändern",
     "text": [
-      "Drücken Sie im Kopfbereich des Kanals auf <strong>Details</strong>. Jedes Mitglied des Kanals kann seine Einstellungen ändern, ebenso ein Inhaber oder Administrator der Organisation. Alle anderen können sie lesen. Änderungen werden sofort gespeichert."
+      "Drücken Sie im Kopfbereich des Kanals auf <strong>Details</strong>. Jedes Mitglied des Kanals kann seine Einstellungen ändern, ebenso ein Inhaber oder Administrator der Organisation. Alle anderen können sie lesen. In der Web-App werden Änderungen automatisch gespeichert. Wenn der Text oder Ihre Auswahl nicht gespeichert wird, drücken Sie auf „Erneut versuchen“. Tippen Sie in der mobilen App nach dem Bearbeiten des Textes auf „Speichern“."
     ],
     "steps": [
       "Öffnen Sie <strong>Details</strong> und bleiben Sie bei <strong>Allgemein</strong>.",
-      "Ändern Sie den <strong>Namen</strong>, das <strong>Thema</strong> oder die <strong>Beschreibung</strong> oder wählen Sie unter <strong>Wer kann es sehen</strong>, wer den Kanal sehen kann."
+      "Ändern Sie den <strong>Namen</strong>, das <strong>Thema</strong> oder die <strong>Beschreibung</strong> oder wählen Sie unter <strong>Wer kann es sehen</strong>, wer den Kanal sehen kann. In der Webversion sehen Sie Änderungen anderer in den Feldern, die Sie nicht bearbeitet haben."
     ],
     "items": [
-      "<strong>Personen.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste.",
+      "<strong>Personen.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste. Wenn die Liste nicht geladen wird, versuchen Sie es erneut. Ihr Suchbegriff bleibt erhalten.",
       "<strong>Agenten.</strong> Ein Inhaber oder Administrator der Organisation fügt Agenten hinzu und entfernt sie. Mitglieder können <strong>Meinen Assistenten hinzufügen</strong> verwenden. Ein privater Agent kann keinem gemeinsamen Kanal beitreten, und ein schreibgeschützter Kanal nimmt keine Agenten auf.",
       "<strong>Benachrichtigungen.</strong> Mitglieder können <strong>Diese Unterhaltung stummschalten</strong> drücken. Ihre Geräte bleiben dann bei neuen Nachrichten still, und Erwähnungen von Ihnen erreichen trotzdem Ihre Benachrichtigungen. Siehe <mute>eine Unterhaltung stummschalten</mute>.",
       "<strong>Webhooks.</strong> Lassen Sie ein anderes System in den Kanal schreiben. Siehe <webhooks>Kanal-Webhooks</webhooks>."
@@ -141,10 +149,10 @@
       "Schreiben Sie die Ankündigung, setzen Sie das Häkchen bei <strong>Bestätigung erforderlich</strong> und senden Sie sie."
     ],
     "items": [
-      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Beitrag eines Admins eine Benachrichtigung an jede aktive Person im Team des Kanals, außer an Gäste und den Verfasser. Stummschalten des Kanals schaltet das nicht ab, und der Kanal muss öffentlich bleiben.",
-      "Leser drücken <strong>Bestätigen</strong>. Bei einer Ankündigung, die eine Bestätigung verlangt, sind Antworten ausgeschaltet.",
+      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Beitrag eines Admins eine Benachrichtigung an jede aktive Person im Team des Kanals, außer an Gäste und den Verfasser. Stummschalten des Kanals schaltet das nicht ab, und der Kanal muss öffentlich bleiben. Um den Kanal zu schützen, deaktivieren Sie zuerst die verpflichtenden Ankündigungen. Der Kanal darf keine Ankündigungen enthalten, die eine Bestätigung erfordern.",
+      "Leser drücken <strong>Bestätigen</strong>. Bei einer Ankündigung, die eine Bestätigung verlangt, sind Antworten ausgeschaltet. Wenn der Bestätigungsstatus nicht geladen wird, drücke in der Ankündigung auf Erneut versuchen.",
       "Der Verfasser und andere Ankündigungs-Admins drücken auf <strong>Bestätigungen anzeigen</strong>, um zu sehen, wer bestätigt hat, wer sie gesehen, aber nicht bestätigt hat, und wer sie noch nicht gesehen hat.",
-      "Der Admin, der sie veröffentlicht hat, kann <strong>Nicht bestätigte erinnern</strong> drücken."
+      "Der Admin, der sie veröffentlicht hat, kann <strong>Nicht bestätigte erinnern</strong> drücken. Nur Erinnerungen in der Versandwarteschlange zählen als ausstehend."
     ],
     "after": [
       "Die Liste der Personen, die um eine Bestätigung gebeten werden, wird beim Veröffentlichen festgelegt, und Sie selbst stehen nicht darauf. Bei einem gemeinsamen Kanal ist es die Organisation; bei einem Projektkanal ist es das Team. Sie müssen dem Kanal nicht beitreten."
@@ -161,7 +169,7 @@
       "Wählen Sie <strong>Antworten der Agents</strong>.",
       "Schalten Sie <strong>Jev für diesen Kanal verwenden</strong> ein. Jev hilft Agenten zu entscheiden, wann sie antworten, eine Nachricht bestätigen oder Folgearbeit erledigen.",
       "Schreiben Sie das Wichtige unter <strong>Kanalleitlinien</strong>.",
-      "Legen Sie <strong>Mindestsicherheit (%)</strong> fest. Darunter ergreift Nessie keine automatische Aktion, obwohl ein angesprochener Agent trotzdem antworten kann."
+      "Legen Sie <strong>Mindestsicherheit (%)</strong> fest. Darunter ergreift Nessie keine automatische Aktion, obwohl ein angesprochener Agent trotzdem antworten kann. Bei einer ungültigen Eingabe in der Webversion behält Nessie die gespeicherten Einstellungen bei, bis Sie die Eingabe korrigieren."
     ],
     "items": [
       "<strong>Bestätigungen.</strong> Wählen Sie eine <strong>Reaktion</strong> und beschreiben Sie unter <strong>Wann es passt</strong>, wann sie verwendet wird. <strong>Reaktion hinzufügen</strong> fügt eine weitere hinzu, bis zu 16.",
@@ -169,7 +177,7 @@
       "Stellen Sie bei jedem Ergebnis <strong>Nächste Aktion</strong> auf <strong>Keine weitere Arbeit</strong> oder auf einen Agenten, und beschreiben Sie die <strong>Aufgabe für den Agent</strong>. Mindestens ein Ergebnis jeder Entscheidung muss nichts tun. Der Kanal braucht einen Agenten, bevor Sie einen beauftragen können."
     ],
     "after": [
-      "Einstellungen werden gespeichert, sobald Sie sie ändern. Schalten Sie Jev aus, bleiben Ihre Auswahlen für später erhalten. Folgearbeit läuft mit den Rechten der Person, die die Einstellungen zuletzt gespeichert hat; Genehmigungen gelten weiterhin, und die Arbeit stoppt, wenn diese Person den Zugriff verliert. Ihr persönlicher Assistent kann diese Einstellungen für Sie ebenfalls lesen und ändern."
+      "In der Webversion werden Änderungen automatisch gespeichert. Geben Sie in der mobilen App zuerst die Anweisungen ein und tippen Sie nach der Bearbeitung auf Speichern. Schalten Sie Jev aus, bleiben Ihre Auswahlen für später erhalten. Folgearbeit läuft mit den Rechten der Person, die die Einstellungen zuletzt gespeichert hat; Genehmigungen gelten weiterhin, und die Arbeit stoppt, wenn diese Person den Zugriff verliert. Ihr persönlicher Assistent kann diese Einstellungen für Sie ebenfalls lesen und ändern."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Drücken Sie im Kopfbereich des Kanals <strong>Nachrichten suchen</strong>.",
       "Tippen Sie in <strong>Nachrichten in diesem Kanal suchen</strong>. Jedes Ergebnis zeigt den Verfasser, die Uhrzeit und einen Ausschnitt der Nachricht.",
-      "Drücken Sie ein Ergebnis, um dorthin zu springen. Drücken Sie Esc, um die Suche zu schließen."
+      "Wählen Sie ein Ergebnis aus, um die Nachricht in der zugehörigen Unterhaltung oder im Antwort-Thread zu öffnen. Falls die Suche fehlschlägt, versuchen Sie es erneut. Mit Esc schließen Sie die Suche. Wenn Sie im Web während des Ladens den Tab wechseln, bleibt das Ergebnis geschlossen. Wählen Sie es erneut aus, um es zu öffnen."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Um ihn wieder zu entfernen, drücken Sie <strong>Stern entfernen</strong>."
     ],
     "after": [
-      "Sterne gehören Ihnen und dem Team, in dem Sie sich befinden."
+      "Sterne gehören Ihnen und dem Team, in dem Sie sich befinden. Sie können den Stern in der Kopfzeile des Gesprächs entfernen, auch wenn Sie ihn im Menü oder auf einem anderen Gerät hinzugefügt haben. Gruppenchats haben einen eigenen Stern. Falls die Änderung auf dem iPhone oder iPad nicht gespeichert wird, schließen Sie die Meldung und versuchen Sie es im selben Gespräch erneut. Im Web können Sie den Posteingang öffnen, während Nessie den Stern beim Direktchat entfernt."
     ]
   },
   "reminders": {

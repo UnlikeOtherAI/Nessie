@@ -17,6 +17,15 @@ internal data class TicketBoardAddress(
     val type: String = "all",
     val archived: Boolean = false,
 ) {
+    val filterEmptyKey: String
+        get() = when {
+            type != "all" && assignee != "all" -> "board.noCardsForFilters"
+            type == "none" -> "board.noUntypedCards"
+            type != "all" -> "boardTypeFilter.noCards"
+            assignee == "unassigned" -> "board.noUnassignedCards"
+            else -> "board.noCardsForAssignee"
+        }
+
     /** The address of the project's board with these choices; a default is left out. */
     fun path(projectId: String): String {
         val items = listOfNotNull(
@@ -198,8 +207,14 @@ internal class TicketBoardModel(
         ticketTargets(columns, task, managedSourceId)
 
     companion object {
+        fun restoreStatus(status: String): String? = when (status) {
+            "failed" -> "in_progress"
+            "cancelled" -> "inbox"
+            else -> null
+        }
+
         fun isArchived(task: JSONObject): Boolean =
-            task.text("archivedAt").isNotEmpty() || task.text("status") in setOf("failed", "cancelled")
+            task.text("archivedAt").isNotEmpty() || restoreStatus(task.text("status")) != null
 
         fun column(task: JSONObject): String =
             task.text("columnId").ifEmpty { task.obj("boardPlacement").text("columnId") }

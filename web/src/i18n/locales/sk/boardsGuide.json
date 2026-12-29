@@ -10,8 +10,9 @@
     "items": [
       "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Nástenky</strong>. Každá nástenka je uvedená pod ním; predvolená nástenka projektu sa otvorí ako prvá.",
       "Na telefóne otvorte projekt; nástenky sú pás hore nad nástenkou. Pozrite si <phone>Nástenky a projekty na telefóne</phone>.",
-      "<strong>Vytvoriť nové</strong> → <strong>Tiket</strong> pridá tiket do ľubovoľného projektu a nástenky odkiaľkoľvek v aplikácii.",
-      "Vyhľadanie tiketu podľa názvu ho otvorí na jeho nástenke."
+      "<strong>Vytvoriť nové</strong> → <strong>Tiket</strong> sa zobrazí, ak môžete pridávať tikety do aktívneho projektu. Projekt a nástenku môžete vybrať kdekoľvek v aplikácii. Ak sa niektorý zo zoznamov nenačíta, skúste to znova bez zatvorenia konceptu.",
+      "Vyhľadanie tiketu podľa názvu ho otvorí na jeho nástenke.",
+      "Na webe sa možnosť <strong>Nová úloha</strong> zobrazí po načítaní nástenky, na ktorú môžete pridávať úlohy. Karty otvorené z nástenky najprv zobrazia záložku <strong>Podrobnosti</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "V zozname Projektov vyberte <strong>+</strong> vedľa <strong>Nástenky</strong>. Môžete tiež použiť <strong>Nastaviť</strong> → <strong>Nová nástenka…</strong> na ľubovoľnej nástenke, alebo <strong>Nová nástenka</strong> v <strong>Nastavenia</strong> → <strong>Nástenky</strong> projektu.",
       "Zadajte <strong>Názov</strong> a ak chcete, aj ikonu. Ikona je to, ako sa nástenka zobrazuje v zozname Projektov.",
-      "V časti <strong>Stĺpce</strong> začnite so štandardnými stĺpcami, alebo skopírujte stĺpce inej nástenky.",
-      "Vyberte <strong>Vytvoriť nástenku</strong>. Nová nástenka sa otvorí."
+      "V časti <strong>Stĺpce</strong> začnite so štandardnými stĺpcami, alebo skopírujte stĺpce inej aktívnej nástenky v tomto projekte.",
+      "Vyberte <strong>Vytvoriť nástenku</strong>. Nová nástenka sa otvorí. Počas ukladania sú polia uzamknuté. Ak sa uloženie nepodarí, môžete zadané údaje upraviť a skúsiť to znova."
     ]
   },
   "boardSettings": {
     "title": "Nastavenia nástenky",
     "text": [
-      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Prepojené zdroje</strong> a <strong>Zdieľanie</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej.",
+      "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Prepojené zdroje</strong> a <strong>Zdieľanie</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej. Ak sa nastavenia nenačítajú, skúste znova otvoriť tú istú nástenku.",
+      "Názov nástenky môže mať najviac 120 znakov a názov stĺpca 80. Na webe sa nový názov uloží, keď na chvíľu prestanete písať alebo stlačíte Enter. Ak sa názov neuloží, vyberte <strong>Skúsiť znova</strong>. V systémoch iOS a Android ťuknite na <strong>Uložiť</strong>.",
       "Hosť nevidí kartu <strong>Zdieľanie</strong>. Čo táto karta robí, pozrite si <share>Zdieľajte nástenku s iným tímom</share>."
     ]
   },
@@ -61,7 +63,7 @@
       "V <strong>Nastavenia nástenky…</strong> → <strong>Všeobecné</strong> vyberte <strong>Odstrániť nástenku</strong> a rozhodnite, čo sa stane s tiketmi:"
     ],
     "items": [
-      "<strong>Archivovať nástenku</strong> ponechá nástenku a jej tikety ako archív len na čítanie v <strong>Nastavenia</strong> → <strong>Nástenky</strong> → <strong>Archivované nástenky</strong> a zastaví jej synchronizáciu a naplánovanú prácu.",
+      "<strong>Archivovať nástenku</strong> ponechá nástenku a jej tikety ako archív len na čítanie v <strong>Nastavenia</strong> → <strong>Nástenky</strong> → <strong>Archivované nástenky</strong> a zastaví jej synchronizáciu a naplánovanú prácu. Z výsledkov vyhľadávania aj z uložených odkazov otvoríte tikety z tejto tabule iba na čítanie.",
       "<strong>Presunúť na inú nástenku</strong> presunie každý tiket a prepojený zdroj na nástenku, ktorú vyberiete, so zachovaním ich stavov, a potom túto nástenku odstráni.",
       "<strong>Odstrániť všetky tikety</strong> odstráni nástenku a všetky jej tikety vrátane komentárov až po druhom potvrdení. Problémy v GitHube, Jire, Linear alebo Trello sa nedotknú."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Nastaviť</strong> → <strong>Karty</strong>, <strong>Riadky</strong> alebo <strong>Zoznam</strong>. Karty zobrazujú tikety v ich stĺpcoch. Riadky zobrazujú jeden riadok na kartu. Zoznam zobrazuje všetky tikety v jednom zozname, s tiketmi každého epiku pod ním; <strong>Zbaliť všetko</strong> a <strong>Rozbaliť všetko</strong> skladajú epiky.",
       "Filter typu (<strong>Všetky typy</strong>) zobrazí jeden typ tiketu, alebo tikety bez <strong>Bez typu</strong>.",
-      "Filter zodpovedného (<strong>Všetci zodpovední</strong>) zobrazí <strong>Moje problémy</strong>, <strong>Nepriradené</strong> alebo tikety jednej osoby či agenta.",
+      "Filter zodpovedného (<strong>Všetci zodpovední</strong>) zobrazí <strong>Moje problémy</strong>, <strong>Nepriradené</strong> alebo tikety jednej osoby či agenta. Ak žiadna karta nevyhovuje obom filtrom, môžete jeden zrušiť a druhý ponechať.",
       "<strong>Nastaviť</strong> → <strong>Zobraziť archivované</strong> pridá posledný stĺpec so zrušenou, zlyhanou a archivovanou prácou."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Vytvorte tiket",
     "steps": [
-      "Na nástenke vyberte <strong>Nová úloha</strong>. Odinakiaľ použite <strong>Vytvoriť nové</strong> → <strong>Tiket</strong> a vyberte projekt a nástenku.",
-      "Napíšte <strong>Názov</strong>. Všetko ostatné je voliteľné: <strong>Úryvok</strong>, <strong>Popis</strong> (do neho môžete vložiť alebo pretiahnuť obrázky), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorita</strong>, <strong>Zodpovedný</strong>, <strong>Termín</strong>, <strong>Štítky</strong> a ľubovoľné vlastné polia.",
-      "Vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v prvom stĺpci nástenky."
+      "Na nástenke vyberte <strong>Nová úloha</strong>. Odinakiaľ použite <strong>Vytvoriť nové</strong> → <strong>Tiket</strong> a vyberte projekt a nástenku. Nessie si na tomto zariadení pamätá vašu voľbu pre každý tím zvlášť.",
+      "Napíšte <strong>Názov</strong>. Všetko ostatné je voliteľné: <strong>Úryvok</strong>, <strong>Popis</strong> (do neho môžete vložiť alebo pretiahnuť obrázky), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorita</strong>, <strong>Zodpovedný</strong>, <strong>Termín</strong> a <strong>Štítky</strong>.",
+      "Vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v prvom stĺpci nástenky. Otvorte tiket, aby ste mohli vyplniť vlastné polia alebo ho presunúť do iného stĺpca."
     ],
     "after": [
-      "Ak zatvoríte dialóg skôr, než vytvoríte tiket, váš koncept sa uchová na ďalší raz."
+      "Ak zatvoríte dialóg skôr, než vytvoríte tiket, váš koncept sa uchová na ďalší raz. Kým Nessie vytvára tiket, koncept nemôžete upraviť ani zavrieť. Ak Nessie nedokáže potvrdiť vytvorenie tiketu, pred ďalším pokusom skontrolujte nástenku, aby ste tiket nevytvorili dvakrát. Ak sa nástenka zmení, znova vyberte štítky, typ a epik.",
+      "Na webe sa zmeny v tikete ukladajú automaticky. Ak sa zmena neuloží, pred zatvorením tiketu vyberte <strong>Skúsiť znova</strong>, aj keď sa iné pole uložilo."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentáre</strong>: píšte do poľa dole a vyberte <strong>Odoslať</strong>. <strong>Priložiť</strong> pridá súbor, buď ako dokument, alebo ako prílohu. Svoje vlastné komentáre môžete upraviť alebo vymazať z ich ponuky.",
       "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť. Výberom súboru zobrazíte náhľad; zvuk a video sa v ňom prehrajú.",
       "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu. Vyberte prepojený dokument, aby sa otvoril v Dokumentoch, kde sa dá súbor stiahnuť. Každý prepojený dokument potom túto úlohu uvádza pod <strong>Prepojené úlohy</strong>.",
-      "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky.",
+      "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky. V tikete zo zdroja iba na čítanie môžete meniť len štítky z Nessie.",
       "<strong>Aktivita</strong>: tretia karta úlohy uvádza od najnovšieho, čo sa zmenilo a kto to zmenil, kým úloha existuje. Ak zmena uvádza niečo, čo už nemôžete otvoriť, zoznam sa tam zastaví a povie to."
     ]
   },
   "checklist": {
     "title": "Kontrolné zoznamy",
     "text": [
-      "Kontrolný zoznam rozdelí tiket na kroky, každý s priestorom na to, čo sa zistilo. Ľudia a agenti, ktorí na tikete pracujú, odškrtávajú kroky, ako postupujú."
+      "Kontrolný zoznam rozdelí tiket na kroky, každý s priestorom na to, čo sa zistilo. Ľudia a agenti, ktorí na tikete pracujú, odškrtávajú kroky, ako postupujú.",
+      "Ak je tiket iba na čítanie, kontrolný zoznam nemôžete upravovať. Ak sa zoznam nenačíta, skúste to znova tu. Ak sa ho nepodarí vytvoriť, názov zostane v poli.",
+      "Ak sa na webe neuloží text kontrolného zoznamu alebo kontroly, môžete uloženie zopakovať aj po začiarknutí políčka. Pred ďalším pokusom môžete opraviť názov nového kroku."
     ],
     "steps": [
       "Otvorte tiket a vyberte kartu <strong>Kontrolný zoznam</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Kontroly nikdy nepresúvajú tiket: môžete ho presunúť do Hotovo, aj keď kontroly nie sú odškrtnuté. Výber odkazu na dokument ho otvorí v Dokumentoch, kde sa dá súbor stiahnuť; odkaz nedá nikomu prístup k dokumentu, ktorý predtým neotvoril.",
-      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je hodnotenie nezaškrtnuté, pokiaľ to pracovný postup nepovoľuje s dôvodom, ktorý sa zverejní na tikete. Hodnotenia, ktoré kontrolujú živú stránku, držia tiket mimo Hotovo pre všetkých, kým neprejdú. <live>Overenie v nasadenom prostredí</live> vysvetľuje, ako ich nastaviť."
+      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je hodnotenie nezaškrtnuté, pokiaľ to pracovný postup nepovoľuje s dôvodom, ktorý sa zverejní na tikete. Hodnotenia, ktoré kontrolujú živú stránku, držia tiket mimo Hotovo pre všetkých, kým neprejdú. <live>Overenie v nasadenom prostredí</live> vysvetľuje, ako ich nastaviť.",
+      "Ak sa kontroly nenačítajú, vyberte možnosť Skúsiť znova. Ak sa na webe nepodarí pridať kontrolu, pred ďalším pokusom môžete zmeniť jej názov alebo metódu. Ak sa na webe nepodarí uložiť odkaz, znova otvorte editor, opravte odkaz a skúste to ešte raz."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Tiket je dokončený, keď sa dostane do stĺpca <strong>Hotovo</strong>.",
       "<strong>Nastaviť</strong> → <strong>Archivovať všetko hotové</strong> alebo <strong>Archivovať staršie ako týždeň</strong> vyčistí dokončené tikety z Hotovo. Zostanú hotové a vrátia sa pomocou <strong>Zobraziť archivované</strong>, kde <strong>Zrušiť archiváciu</strong> vráti jeden z nich.",
-      "<strong>Zrušiť úlohu</strong> v dolnej časti tiketu ho odstráni z nástenky. Zrušený alebo zlyhaný tiket možno vrátiť pomocou <strong>Obnoviť</strong>."
+      "<strong>Zrušiť úlohu</strong> v dolnej časti tiketu ho odstráni z nástenky. Zrušený alebo zlyhaný tiket možno vrátiť pomocou <strong>Obnoviť</strong>. Neúspešné tikety sa vrátia do stavu Prebieha. Ak chcete zrušiť dokončený tiket, najprv ho presuňte do aktívneho stĺpca."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epik je tiket, ktorý drží ďalšie tikety na tej istej nástenke, takže väčšia časť práce sa dá sledovať ako jedna. Typ je buď štandardný tiket, alebo epik, vybraný pri vytváraní typu."
     ],
     "items": [
-      "Ak chcete dať tiket do epiku, vyberte <strong>Epik</strong> v tikete, alebo pretiahnite jeho kartu na kartu epiku.",
-      "Epik zobrazuje <strong>Tikety v tomto epiku</strong> a koľko z nich je hotových. <strong>Pridať tiket</strong> vytvorí nový v ňom; <strong>Pridať existujúci…</strong> pridá tiket, ktorý už je na nástenke.",
-      "Epik nemôže byť vnútri iného epiku."
+      "Ak chcete dať tiket do epiku, vyberte <strong>Epik</strong> v tikete, alebo pretiahnite jeho kartu na kartu epiku. Zadajte aspoň dva znaky alebo číslo úlohy a vyberte z nových výsledkov.",
+      "Epik zobrazuje <strong>Tikety v tomto epiku</strong> a koľko z nich je hotových. <strong>Pridať tiket</strong> vytvorí nový v ňom; <strong>Pridať existujúci…</strong> pridá tiket, ktorý už je na nástenke. Tikety sa načítavajú po 25. Ak sa ďalšia strana nenačíta, skúste to znova na konci zoznamu. Ak chcete tiket presunúť nahor alebo nadol, použite šípky vedľa neho alebo v telefóne otvorte jeho ponuku.",
+      "Epik nemôže byť vnútri iného epiku. Do neúspešného, zrušeného alebo archivovaného epiku nemožno pridávať tikety."
     ]
   },
   "dependencies": {
     "title": "Závislosti",
     "text": [
-      "Závislosť hovorí, že tiket čaká na iný tiket. Tiket môže závisieť od viacerých ďalších a viaceré môžu závisieť od neho, aj medzi projektmi vášho tímu."
+      "Závislosť hovorí, že tiket čaká na iný tiket. Tiket môže závisieť od viacerých ďalších a viaceré môžu závisieť od neho, aj medzi projektmi vášho tímu.",
+      "Vo výsledkoch vyhľadávania vidíte pri každom tikete stĺpec na tabuli. Ak tiket nie je v žiadnom stĺpci, vidíte jeho stav. Ak sa závislosť nepodarí pridať, vyhľadávanie zostane otvorené a zobrazí sa dôvod."
     ],
     "steps": [
       "Otvorte tiket a nájdite <strong>Závisí od</strong>.",
-      "Zvoľte <strong>Pridať závislosť</strong>, hľadajte podľa názvu alebo čísla a vyberte tiket. Zopakujte pre každý ďalší.",
+      "Zvoľte <strong>Pridať závislosť</strong>, hľadajte podľa názvu alebo čísla a vyberte tiket. Zopakujte pre každý ďalší. Ak vyhľadávanie zlyhá, skúste to znova. Text nemusíte zadávať druhýkrát.",
       "Ak chcete závislosť zrušiť, zvoľte vedľa nej <strong>Odstrániť</strong> (na telefóne krížik)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Štítky",
     "text": [
-      "Štítky sú značky na triedenie tiketov: obchod, zákazník, tím. Patria nástenke. Pridávajú sa z tiketu alebo v <strong>Nastavenia nástenky…</strong> → <strong>Štítky</strong> cez <strong>Nový štítok</strong>, kde každý možno premenovať, prefarbiť alebo odstrániť."
+      "Štítky sú značky na triedenie tiketov: obchod, zákazník, tím. Patria nástenke. Pridávajú sa z tiketu alebo v <strong>Nastavenia nástenky…</strong> → <strong>Štítky</strong> cez <strong>Nový štítok</strong>, kde každý možno premenovať, prefarbiť alebo odstrániť. V tikete na webe zadajte časť názvu a pred vytvorením nového štítka prehľadajte štítky nástenky. Ak štítok v koncepte už nie je dostupný, pred vytvorením tiketu ho odstráňte. V telefóne otvorte štítky tiketu a zadajte názov prvého štítka. Na webe vyberte štítok alebo ho vytvorte klávesom Enter a rovno napíšte názov ďalšieho. Keď prejdete do iného poľa, zoznam sa zavrie."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Pri výbere doplňte možnosti. Zapnite <strong>Zobraziť na karte</strong>, aby sa hodnota ukázala na nástenke."
     ],
     "after": [
-      "Typ poľa sa po vytvorení nedá zmeniť; pridajte radšej nové pole. Odstránenie poľa odstráni jeho hodnotu zo všetkých tiketov v projekte."
+      "Typ poľa sa po vytvorení nedá zmeniť; pridajte radšej nové pole. Odstránenie poľa odstráni jeho hodnotu zo všetkých tiketov v projekte. Vyradená možnosť zostane viditeľná na tiketoch, kde bola uložená, kým ju neodstránite alebo nenahradíte."
     ]
   },
   "agents": {

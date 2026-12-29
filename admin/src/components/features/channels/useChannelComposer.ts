@@ -11,41 +11,42 @@ import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../hooks/useDraft'
 import { MessageNotSentError, type ComposerDelivery } from './composer-delivery'
 import {
+  addressedMentions,
+  agentPanelContent,
   composerDraftIsEmpty,
   emptyComposerDraft,
   isDefinitiveSendRefusal,
   isSendAccessRefusal,
+  replyBroadcastChecked,
   reviveComposerDraft,
   settleComposerSendAttempt,
   storableComposerAttachments,
   type ComposerDraft,
 } from './composer-draft'
-import {
-  useComposerAttachments,
-  type StagedAttachment,
-} from './useComposerAttachments'
+import { useComposerAttachments, type StagedAttachment } from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
 import type { MentionDelivery } from './mention-invite'
 import { MentionAudienceError, useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import {
-  secretCaptureProjectId,
-  useSecretCapture,
-} from './useSecretCapture'
+import { secretCaptureProjectId, useSecretCapture } from './useSecretCapture'
 import { useChannelComposerInvites } from './useChannelComposerInvites'
 import { useComposerDirectCopies } from './useComposerDirectCopies'
 import { useComposerDraftSync } from './useComposerDraftSync'
+import { draftText } from './composer-mention-draft'
 import { useComposerOptimisticMessages } from './useComposerOptimisticMessages'
 import { useComposerOversizeSend } from './useComposerOversizeSend'
 import { useComposerSendReconciliation } from './useComposerSendReconciliation'
+import { useComposerTextLimit } from './useComposerTextLimit'
+import { afterComposerSend, useComposerVisit } from './useComposerVisit'
 
 interface UseChannelComposerParams {
+  addressedAgent?: { id: AgentMention['agentId']; name: string }
   activeChannel: ChannelRecord | null
   /** The visible thread; channels have many threads, so never infer General. */
   activeThreadId: string | undefined
   currentUserId: string | undefined
   // Reply-routing extras are read at send time so the checkbox stays live.
-  getSendExtras?: () => SendMessageThreadExtras
+  getSendExtras?: (alsoSendToChannel: boolean) => SendMessageThreadExtras
   // Entity-scoped draft key; null while the owning channel/thread is unknown.
   draftKey: string | null
   /** Server-loaded messages for this thread/reply thread, used to reconcile unconfirmed sends after reload. */
@@ -62,6 +63,7 @@ const newClientMessageId = (): string =>
     : `${Date.now()}-${Math.random()}`
 
 export const useChannelComposer = ({
+  addressedAgent,
   activeChannel,
   activeThreadId,
   currentUserId,
@@ -74,25 +76,20 @@ export const useChannelComposer = ({
   const subject = useAuthSession().me?.auth?.uoaSubject
   const sendMessage = useSendMessage(activeThreadId)
   const attachments = useComposerAttachments()
-  // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
-  // metadata persist per entity, so switching channels can no longer carry one
-  // conversation's unsent post into the next.
   const draft = useDraft<ComposerDraft>(draftKey, {
     initial: emptyComposerDraft,
     isEmpty: composerDraftIsEmpty,
     revive: reviveComposerDraft,
   })
   const message = draft.draft.text
-  const setDraft = draft.setDraft
-  const clearDraft = draft.clear
+  const { setDraft, clear: clearDraft } = draft
   const deliverDirectCopies = useComposerDirectCopies({ flushDraft: draft.flush, setDraft })
   const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
     activeChannel?.id, activeThreadId)
-  const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
-  const invites = useChannelComposerInvites(activeChannel?.id, activeThreadId)
+  const invites = useChannelComposerInvites(activeChannel, activeThreadId, draftKey)
   const { recordPendingInvites } = invites
   const {
     capture: secretCapture,
@@ -104,34 +101,23 @@ export const useChannelComposer = ({
   const sendAttemptLockedRef = useRef(Boolean(draft.draft.sendAttempt) || sendMessage.isPending)
   sendAttemptLockedRef.current = Boolean(draft.draft.sendAttempt) || sendMessage.isPending
   const sendInFlightRef = useRef(false)
-  const activeDraftContextRef = useRef({ draftKey, generation: 0 })
+  const visit = useComposerVisit(draftKey)
   const [deliveringAttempt, setDeliveringAttempt] = useState<{
-    context: typeof activeDraftContextRef.current
+    context: symbol
     clientMessageId: string
   } | null>(null)
   const activeAttemptIdRef = useRef(draft.draft.sendAttempt?.clientMessageId ?? null)
-  if (activeDraftContextRef.current.draftKey !== draftKey) {
-    activeDraftContextRef.current = {
-      draftKey,
-      generation: activeDraftContextRef.current.generation + 1,
+
+  const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(value => {
+    if (sendAttemptLockedRef.current) {
+      mentionRef.current?.setText(draft.draft.text, draft.draft.mentionRanges)
+      return
     }
-    activeAttemptIdRef.current = null
-  }
-
-  const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(
-    (value) => {
-      if (sendAttemptLockedRef.current) {
-        mentionRef.current?.setText(draft.draft.text)
-        return
-      }
-      setDraft((current) => ({
-        ...current,
-        text: typeof value === 'function' ? value(current.text) : value,
-      }))
-    },
-    [draft.draft.text, setDraft],
-  )
-
+    setDraft(current => ({
+      ...current,
+      ...draftText(typeof value === 'function' ? value(current.text) : value, mentionRef.current),
+    }))
+  }, [draft.draft.mentionRanges, draft.draft.text, setDraft])
   useComposerDraftSync({
     activeAttemptIdRef,
     draftRevision: draft.revision,
@@ -141,12 +127,31 @@ export const useChannelComposer = ({
     setDraft,
     stagedAttachments: attachments.staged,
   })
+  const { oversize, oversizeDialog, setOversizePaste } = useComposerTextLimit(mentionRef, message, setMessage)
 
   useEffect(() => {
     setSendError(null)
+    setOversizePaste(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
-  }, [activeChannel?.id, activeThreadId, dismissSecretCapture])
+  }, [activeChannel?.id, activeThreadId, dismissSecretCapture, draftKey, setOversizePaste])
+
+  const { readDraft, flush: flushDraft } = draft
+  const finishAttempt = useCallback((clientMessageId: string) => {
+    const current = readDraft()
+    if (current.sendAttempt?.clientMessageId !== clientMessageId) return
+    attachments.clearStaged()
+    const remaining = afterComposerSend(current)
+    if (remaining) {
+      setDraft(remaining)
+      void flushDraft()
+    } else clearDraft()
+    activeAttemptIdRef.current = null
+    sendAttemptLockedRef.current = false
+    setOptimisticMessages((entries) => entries.filter((entry) => entry.clientId !== clientMessageId))
+    setRequiresConfirmation(false)
+    setSendError(null)
+  }, [attachments, clearDraft, flushDraft, readDraft, setDraft, setOptimisticMessages])
 
   const deliverText = useCallback(
     async (
@@ -170,7 +175,7 @@ export const useChannelComposer = ({
       }
       const attemptText = isRetry
         ? currentDraft.sendAttempt?.content ?? currentDraft.text.trim()
-        : text
+        : agentPanelContent(text, addressedAgent?.name)
       const attachmentIds = isRetry
         ? currentDraft.attachments.flatMap((entry) => entry.attachmentId ? [entry.attachmentId] : [])
         : [...attachments.attachmentIds, ...extraAttachments.flatMap((entry) =>
@@ -184,7 +189,7 @@ export const useChannelComposer = ({
         // Typed-past-the-limit path: show the same dialog so the user can
         // trim or cancel instead of getting a server 413 after the round
         // trip.
-        setOversizePaste(text)
+        setOversizePaste(text, true)
         return
       }
 
@@ -199,13 +204,16 @@ export const useChannelComposer = ({
       if (sendMessage.isPending) return
       if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
-      const extras: SendMessageThreadExtras = getSendExtras?.() ?? {}
+      const extras: SendMessageThreadExtras = getSendExtras?.(replyBroadcastChecked(currentDraft)) ?? {}
       const sendExtras = extras.nativeBrowserClientId ? extras : { ...extras, ...nativeBrowserContext(subject) }
       const sendAttempt = currentDraft.sendAttempt ?? {
-        agentMentions,
+        agentMentions: addressedMentions(agentMentions, addressedAgent?.id),
         clientMessageId: newClientMessageId(),
         content: attemptText,
+        ...(options.preserveDraftText && !oversize?.fromEditor ? { preserveDraftText: true as const } : {}),
         extras: { ...sendExtras,
+          // A display label is never a human mention, even if a teammate has the same name.
+          ...(attemptText !== text ? { channelMentionUserIds: [] } : {}),
           ...(options.audience ? { channelMentionUserIds: options.audience.channelMentionUserIds } : {}) },
         ...(options.audience?.directUserIds?.length ? { directCopies: options.audience.directUserIds.map(userId =>
           ({ userId, clientMessageId: newClientMessageId() })) } : {}),
@@ -214,22 +222,19 @@ export const useChannelComposer = ({
           ? { requiresConfirmation: true as const } : {}),
         startedAt: new Date().toISOString(),
       }
-      const attemptDraftKey = draftKey
-      const attemptDraftContext = activeDraftContextRef.current
+      const attemptDraftContext = visit.id
       activeAttemptIdRef.current = sendAttempt.clientMessageId
       sendAttemptLockedRef.current = true
       setDeliveringAttempt({ context: attemptDraftContext, clientMessageId: sendAttempt.clientMessageId })
       const isCurrentAttempt = () =>
-        activeDraftContextRef.current === attemptDraftContext
-        && activeDraftContextRef.current.draftKey === attemptDraftKey
-        && activeAttemptIdRef.current === sendAttempt.clientMessageId
+        visit.isOpen() && activeAttemptIdRef.current === sendAttempt.clientMessageId
       let posted = false
       try {
         if (!isRetry) {
           setDraft((current) => ({
             ...current,
             attachments: storableComposerAttachments([...attachments.staged, ...extraAttachments]),
-            ...(!options.preserveDraftText ? { text: rawText } : {}),
+            ...(!options.preserveDraftText ? draftText(rawText, mentionRef.current) : {}),
             sendAttempt,
           }))
           // The key, exact submitted text and finished upload ids must survive
@@ -258,12 +263,14 @@ export const useChannelComposer = ({
           nativeBrowserInstallationId: sendAttempt.extras?.nativeBrowserInstallationId,
           kelpieDeviceId: sendAttempt.extras?.kelpieDeviceId,
           agentMentions: sendAttempt.agentMentions,
+          channelMentionUserIds: sendAttempt.extras.channelMentionUserIds,
           attachmentIds: attemptAttachmentIds,
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
           ...(sendAttempt.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
           ...(sendAttempt.threadId ? { threadId: sendAttempt.threadId } : {}),
           rememberThread: async (threadId) => {
+            if (!isCurrentAttempt()) throw new MessageNotSentError()
             setDraft((current) => current.sendAttempt?.clientMessageId === sendAttempt.clientMessageId
               ? { ...current, sendAttempt: { ...current.sendAttempt, threadId } } : current)
             await draft.flush()
@@ -281,7 +288,7 @@ export const useChannelComposer = ({
         })
         if (sendAttempt.directCopies?.length) {
           posted = true
-          if (!isCurrentAttempt()) return
+          if (!isCurrentAttempt()) return visit.settleClosed(sendAttempt.clientMessageId, 'sent')
           setDraft(current => current.sendAttempt?.clientMessageId === sendAttempt.clientMessageId
             ? { ...current, sendAttempt: { ...current.sendAttempt, sourcePosted: true } } : current)
           await draft.flush()
@@ -301,27 +308,20 @@ export const useChannelComposer = ({
             throw copyResult.error
           }
         }
-        if (!isCurrentAttempt()) return
-        // Staged files are dropped only once they are safely linked, so a
-        // failed send keeps them for a retry. The draft goes with them: a sent
-        // message is no longer unsent.
-        attachments.clearStaged()
-        clearDraft()
-        activeAttemptIdRef.current = null
-        sendAttemptLockedRef.current = false
-        setOptimisticMessages((current) =>
-          current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
-        )
-        setRequiresConfirmation(false)
+        if (!isCurrentAttempt()) return visit.settleClosed(sendAttempt.clientMessageId, 'sent')
+        finishAttempt(sendAttempt.clientMessageId)
         // Surface @mentioned agents that aren't members of this channel so the
         // user can invite them; they were not dispatched.
         if (result && result.pendingAgentInvites.length > 0) {
-          recordPendingInvites(result.pendingAgentInvites, result.message.id, activeChannel)
+          recordPendingInvites(result.pendingAgentInvites, result.message.id)
         }
         if (delivered) delivered()
       } catch (error) {
-        if (!isCurrentAttempt()) return
         const definitiveRefusal = !posted && isDefinitiveSendRefusal(error) && !isRetry
+        if (!isCurrentAttempt()) {
+          if (definitiveRefusal) visit.settleClosed(sendAttempt.clientMessageId, 'refused')
+          return
+        }
         if (definitiveRefusal) {
           setOptimisticMessages((current) =>
             current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
@@ -349,9 +349,10 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret,
-      sendMessage, getSendExtras, subject, setDraft, requiresConfirmation, recordPendingInvites,
-      setOptimisticMessages, t],
+    [activeChannel, addressedAgent, attachments, clearDraft, deliver, deliverDirectCopies, draft, visit,
+      interceptSecret, finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras,
+      subject, setDraft, requiresConfirmation,
+      recordPendingInvites, setOptimisticMessages, setOversizePaste, t],
   )
 
   const mentionGate = useMentionInviteGate({
@@ -369,7 +370,8 @@ export const useChannelComposer = ({
         return
       }
       const text = rawText.trim()
-      if (!deliver && text && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
+      if ((!deliver || activeChannel?.type === 'dm') && text
+        && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
         try {
           const editor = mentionRef.current
           const editorText = editor?.getText()
@@ -384,7 +386,7 @@ export const useChannelComposer = ({
       }
       await deliverText(rawText, agentMentions, [], options)
     },
-    [check, deliver, deliverText, draft.draft, t],
+    [activeChannel?.type, check, deliver, deliverText, draft.draft, t],
   )
 
   const insertEmoji = useCallback((emoji: string) => {
@@ -401,6 +403,9 @@ export const useChannelComposer = ({
 
   const { isSendingAsFile, sendAsFile } = useComposerOversizeSend({
     activeChannel,
+    activeThreadId,
+    draftKey,
+    oversize,
     deliverText,
     hasSendAttempt: Boolean(draft.draft.sendAttempt),
     interceptSecret,
@@ -426,27 +431,15 @@ export const useChannelComposer = ({
 
   const unresolvedAttempt = draft.draft.sendAttempt
   const isDeliveringCurrentAttempt = deliveringAttempt !== null
-    && deliveringAttempt.context === activeDraftContextRef.current
+    && deliveringAttempt.context === visit.id
     && deliveringAttempt.clientMessageId === unresolvedAttempt?.clientMessageId
-  const clearStagedAttachments = attachments.clearStaged
-  const clearReconciledAttempt = useCallback((clientMessageId: string) => {
-    clearStagedAttachments()
-    clearDraft()
-    activeAttemptIdRef.current = null
-    sendAttemptLockedRef.current = false
-    setOptimisticMessages((current) => current.filter((entry) => entry.clientId !== clientMessageId))
-    setRequiresConfirmation(false)
-    setSendError(null)
-  }, [clearDraft, clearStagedAttachments, setOptimisticMessages])
   const reconciledInMessages = useComposerSendReconciliation({
     activeThreadId,
-    attachmentCount: draft.draft.attachments.length,
     currentUserId,
-    draftText: message,
     isDeliveringCurrentAttempt,
     isSendPending: sendMessage.isPending,
     loadedMessages,
-    onConfirmed: clearReconciledAttempt,
+    onConfirmed: finishAttempt,
     sendInFlightRef,
     unresolvedAttempt,
   })
@@ -454,24 +447,22 @@ export const useChannelComposer = ({
   const mentionInvite: MentionInviteController = {
     ...mentionGate.controller,
     onStopRetryingDirect: unresolvedAttempt?.sourcePosted ? () => {
-      if (sendInFlightRef.current || !draft.readDraft().sendAttempt?.sourcePosted) return
+      const attempt = readDraft().sendAttempt
+      if (sendInFlightRef.current || !attempt?.sourcePosted) return
       // The source already owns the files. End only the unacknowledged DM retries.
-      attachments.clearStaged()
-      clearDraft()
-      activeAttemptIdRef.current = null
-      sendAttemptLockedRef.current = false
-      setRequiresConfirmation(false)
-      setSendError(null)
+      finishAttempt(attempt.clientMessageId)
     } : undefined,
   }
 
   return {
     message,
+    mentionRanges: draft.draft.mentionRanges,
     requiresConfirmation,
     setRequiresConfirmation,
     setMessage,
     optimisticMessages,
-    oversizePaste,
+    oversizePaste: oversize?.text ?? null,
+    oversizeDialog: { ...oversizeDialog, open: Boolean(activeChannel) && oversizeDialog.open },
     setOversizePaste,
     mentionRef,
     isSendPending: mentionGate.controller.pending || sendMessage.isPending
@@ -489,6 +480,9 @@ export const useChannelComposer = ({
     inviteErrors: invites.inviteErrors,
     invitePendingAgent: invites.invitePendingAgent,
     dismissPendingAgent: invites.dismissPendingAgent,
+    alsoSendToChannel: replyBroadcastChecked(draft.draft),
+    setAlsoSendToChannel: (alsoSendToChannel: boolean) =>
+      setDraft(current => current.sendAttempt ? current : { ...current, alsoSendToChannel }),
     secretCapture,
     confirmSecretCapture,
     dismissSecretCapture,

@@ -154,7 +154,7 @@
       "Ak číslo chcete vrátiť, stlačte <strong>Uvoľniť číslo</strong>. Budúce hovory a správy sa zastavia a možno nebudete môcť získať to isté číslo späť."
     ],
     "after": [
-      "<strong>Upraviť číslo</strong> pod <strong>Podrobnosti o čísle</strong> mení jeho názov a popis. Zmeny sa ukladajú samy."
+      "<strong>Upraviť číslo</strong> pod <strong>Podrobnosti o čísle</strong> mení jeho názov a popis. Zmeny sa ukladajú samy. Ak niekto iný uloží zmeny skôr, pred ďalšou úpravou skontrolujte aktuálne údaje."
     ]
   },
   "good": {

@@ -27,21 +27,23 @@
     "title": "Tarraing sreabhadh oibre",
     "steps": [
       "Oscail <strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Workflows</strong> agus roghnaigh <strong>Sreabhadh oibre nua</strong>.",
-      "Tabhair ainm dó sa réimse ag barr an leathanaigh.",
-      "Cuir an chéad chéim leis ó na tíleanna ar thaobh chlé an chanbháis, nó cliceáil ar dheis ar an gcanbhás. Ar scáileán tadhall, brúigh agus coinnigh. Tosaíonn sreabhadh oibre de ghnáth le céim trigger.",
+      "Tabhair ainm dó sa réimse ag barr an leathanaigh. Má fhágann tú sula gcruthaíonn tú an sreabhadh oibre, oscail sreabhadh oibre nua arís san fhoireann chéanna agus sa bhrabhsálaí céanna chun do dhréacht a fháil ar ais.",
+      "Cuir an chéad chéim leis ó na tíleanna ar thaobh chlé an chanbháis, nó cliceáil ar dheis ar an gcanbhás. Ar scáileán tadhall, brúigh agus coinnigh. Chun tosú le spreagthóir, roghnaigh <strong>Spreagthaí</strong> agus ansin an cineál spreagthóra.",
       "Cuir an chéad chéim eile leis an <strong>+</strong> ar aschur na céime roimhe. Cuirtear an chéim nua ina diaidh agus nasctar í.",
-      "Roghnaigh céim chun <strong>Socruithe céime</strong> a oscailt. Tabhair <strong>Ainm</strong> di agus líon isteach na réimsí dá cineál.",
-      "Roghnaigh <strong>Cruthaigh sreabhadh oibre</strong>. Ón bpointe sin sábhálann an sreabhadh oibre é féin de réir mar a athraíonn tú é."
+      "Roghnaigh céim chun <strong>Socruithe céime</strong> a oscailt. Tabhair <strong>Ainm</strong> di agus líon isteach na réimsí dá cineál. Agus geata á chur in eagar agat, léiríonn uimhir an choinníll cén toradh agus cén cnaipe bainte a bhaineann leis. Ar an ngréasán, téigh go dtí ainm céime leis an eochair Tab agus brúigh Enter nó an spásbharra chun socruithe na céime a oscailt.",
+      "Roghnaigh <strong>Cruthaigh sreabhadh oibre</strong>. Ón bpointe sin sábhálann an sreabhadh oibre é féin de réir mar a athraíonn tú é. Nuair a fhágann tú an t-eagarthóir, seolann Nessie aon athruithe atá ar feitheamh. Má bhristear an nasc agus na hathruithe á sábháil, bain triail eile as chun iad a shábháil gan an sreabhadh oibre a rith."
     ],
     "items": [
-      "<strong>Naisc:</strong> tarraing ó aschur céime go dtí an chéad chéim eile. Caithfidh gach céim a bheith mar chuid de shlabhra amháin. Tá nasc amach amháin ag céim, ach amháin aicmitheoir, a bhfuil ceann acu ag gach toradh. Ní féidir brainsí a athnascadh, agus ní féidir don slabhra lúb a dhéanamh.",
+      "<strong>Naisc:</strong> tarraing ó aschur céime go dtí an chéad chéim eile. Ar an ngréasán, is féidir leat an t-aschur agus ansin ionchur na chéad chéime eile a roghnú le cliceáil, le tapáil, le Enter nó leis an spásbharra. Brúigh Esc chun cealú. Caithfidh gach céim a bheith mar chuid de shlabhra amháin. Tá nasc amach amháin ag céim, ach amháin aicmitheoir, a bhfuil ceann acu ag gach toradh. Ní féidir brainsí a athnascadh, agus ní féidir don slabhra lúb a dhéanamh. Agus scóir á n-úsáid, tosaíonn an chéad raon ag 0 i gcónaí. Nuair a chuireann tú raon leis, roinntear an raon deireanach a bhfuil spás ann do luach tosaigh nua.",
       "<strong>Ag bogadh thart:</strong> <strong>Roghnaigh (V)</strong> tarraingíonn céimeanna, agus <strong>Bog thart (H)</strong> tarraingíonn an canbhás. <strong>Taispeáin gach céim</strong> oiriúnaíonn an sreabhadh oibre iomlán ar an scáileán.",
       "<strong>Céim a bhaint:</strong> roghnaigh í agus roghnaigh <strong>Remove step</strong>, nó brúigh Delete. Fiafraíonn Nessie díot ar dtús, mar nach bhfuil aisghabháil ann.",
       "<strong>Sna haipeanna guthán:</strong> tarraing céim chun í a bhogadh. Chun dhá chéim a nascadh, brúigh aschur na chéad chéime agus roghnaigh an chéad chéim eile ón liosta."
     ],
     "after": [
-      "Má shábhálann duine eile an sreabhadh oibre céanna agus tú ag eagarthóireacht, deir an ceanntásc <strong>Shábháil duine eile an sreabhadh oibre seo — coinnítear do chanbhás</strong>. Roghnaigh <strong>Keep mine</strong> chun do cheannsa a shábháil, nó <strong>Take theirs</strong> chun ceann eile a lódáil.",
-      "Is féidir leat freisin iarraidh ar do Chúntóir Pearsanta sreabhadh oibre a dhréachtú agus ansin é a oscailt anseo."
+      "Má shábhálann duine eile an sreabhadh oibre céanna agus tú ag eagarthóireacht, deir an ceanntásc <strong>Shábháil duine eile an sreabhadh oibre seo — coinnítear do chanbhás</strong>. Roghnaigh <strong>Keep mine</strong> chun do cheannsa a shábháil, nó <strong>Take theirs</strong> chun ceann eile a lódáil. Tá an dá rogha sa rabhadh. Má choinníonn tú do chuid athruithe, tiocfaidh siad in áit an leagain is nuaí. Mura lódálann sreabhadh oibre sábháilte, bain triail eile as chun na céimeanna a fheiceáil. Má lódálann tú leagan an duine eile, cuirtear ainm agus céimeanna an tsreafa oibre a shábháil siad in áit do chuid athruithe.",
+      "Is féidir leat freisin iarraidh ar do Chúntóir Pearsanta sreabhadh oibre a dhréachtú agus ansin é a oscailt anseo.",
+      "Ar an ngréasán, má chealaíonn tú athrú nár sábháladh agus má chuireann tú ar ais é, feictear Bain triail eile as arís.",
+      "Ar an ngréasán, má théann tú siar agus Nessie ag cruthú sreafa oibre, fanann an t-eagarthóir dúnta. Fanann athruithe a dhéanann tú ina dhiaidh sin i do dhréacht."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Chun toradh a phasáil ó chéim amháin go dtí an chéad chéim eile, úsáid <strong>Úsáid aschur céime roimhe</strong> nó greamaigh comhartha cosúil le <code>steps.STEP.output.result</code> idir lúibíní cuasacha dúbailte i réimse. Líonann Nessie isteach é nuair a ritheann an rith.",
-      "Is féidir le sreabhaidh oibre allmhairithe céim <strong>Timpeallacht seolta</strong> a bheith iontu freisin."
+      "Is féidir le sreabhaidh oibre allmhairithe céim <strong>Timpeallacht seolta</strong> a bheith iontu freisin.",
+      "I gcéim chlaochlaithe, roghnaigh réimse ón sampla chun a luach a fheiceáil. Fág an fhoinse bán chun an chonair iomlán a chur isteach. Má shocraíonn tú aschur céime roimhe seo mar fhoinse, tosaíonn an chonair ansin."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Maidir le <strong>Roghnaigh rogha amháin</strong>, ainmnigh dhá thoradh go 16 agus abair cathain a roghnófar gach ceann. Socraigh <strong>Muinín íosta (%)</strong> chun freagraí amhrasacha a sheoladh chuig <strong>Níl a fhios</strong>. Ag 0 glactar i gcónaí leis an tuairim is fearr.",
       "Maidir le <strong>Tá nó níl</strong>, socraigh <strong>Tá ó (%)</strong> agus, más cabhair é, déan cur síos ar cad a chuireann i gcomhair tá agus níl.",
       "Maidir le <strong>Scór</strong>, déan cur síos ar an <strong>Scála</strong> i ndá go deich leibhéal, is ísle ar dtús, agus roinn 0 go 100 ina <strong>Raonta</strong> suas le hocht.",
-      "Do gach toradh, roghnaigh <strong>Lean ar aghaidh ar a chonair féin</strong> nó <strong>Stop anseo</strong>. Ní mór go leanfadh ceann amháin ar a laghad ar aghaidh.",
+      "Do gach toradh, roghnaigh <strong>Lean ar aghaidh ar a chonair féin</strong> nó <strong>Stop anseo</strong>. Ní mór go leanfadh ceann amháin ar a laghad ar aghaidh. Ní úsáidtear ainmneacha atá in úsáid cheana féin do roghanna ná do raonta scóir nua.",
       "Cuir céimeanna i ndiaidh gach toraidh lena <strong>+</strong> féin."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Déan rith a theip nó a bhlocáiltear a dheisiú",
     "steps": [
-      "Roghnaigh <strong>Cad a theip?</strong> sa liosta sreabhadh oibre, nó oscail an rith óna shuiteáil.",
+      "Roghnaigh <strong>Cad a theip?</strong> sa liosta sreabhadh oibre, nó oscail an rith óna shuiteáil. Mura n-osclaítear nasc chuig rith nó plean ticéid, bain triail eile as. Nuair a dhúnann tú an rith sa bhrabhsálaí, baintear a aitheantas den seoladh.",
       "Léigh an earráid ar an rith agus ar an gcéim a theip. Taispeánann <strong>Ionchur</strong> agus <strong>Aschur</strong> cad a fuair an chéim agus cad a thug sí ar ais.",
       "Socraigh an chúis, agus roghnaigh ansin <strong>Bain triail eile as</strong>. Tosaíonn Nessie rith nua agus taispeánann sé cén rith atá sé mar athdhéanamh air."
     ],
@@ -146,7 +149,8 @@
       "<strong>Scipeáil</strong> téann thar chéim atá ar feitheamh nó blocáilte."
     ],
     "after": [
-      "Tá na rialuithe seo do úinéirí agus riarthóirí eagraíochta. Tosaíodh go huathoibríoch rith a theip le <strong>Níl ach sreabhadh oibre a ritheann mar sheirbhís. Caithfidh duine an sreabhadh oibre a thosú chun an chéim ghníomhaire seo a rith.</strong>: roghnaigh <strong>Tosaigh rith</strong> chun é a rith le do chuid cead féin."
+      "Tá na rialuithe seo do úinéirí agus riarthóirí eagraíochta. Tosaíodh go huathoibríoch rith a theip le <strong>Níl ach sreabhadh oibre a ritheann mar sheirbhís. Caithfidh duine an sreabhadh oibre a thosú chun an chéim ghníomhaire seo a rith.</strong>: roghnaigh <strong>Tosaigh rith</strong> chun é a rith le do chuid cead féin.",
+      "Nuair a chuireann tú rith ar sos nó ar ceal, imíonn na cnaipí ceadaithe. Roghnaigh <strong>Athnuaigh an rith</strong> chun a stádas a sheiceáil."
     ]
   },
   "transfer": {

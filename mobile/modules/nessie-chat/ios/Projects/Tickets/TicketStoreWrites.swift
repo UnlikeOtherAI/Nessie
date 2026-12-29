@@ -11,7 +11,7 @@ extension TicketStore {
   /// One write while the sheet shows it busy. A refusal is said on the sheet's line, and the fields
   /// go on showing what the ticket holds. False when it was refused or another write is still running.
   @discardableResult
-  func write(_ fallback: String, _ work: () async throws -> Void) async -> Bool {
+  func write(_ fallback: String, unconfirmed: String? = nil, _ work: () async throws -> Void) async -> Bool {
     guard !writing else { return false }
     writing = true
     refusal = nil
@@ -23,7 +23,12 @@ extension TicketStore {
       return true
     } catch {
       guard api.isActive, !(error is CancellationError) else { return false }
-      refusal = TicketRefusal.message(error, fallback: fallback)
+      let failure = error as? ChatFailure
+      if let unconfirmed, failure?.refusedDefinitively != true, failure?.code != "UOA_AUTHORIZATION_UNAVAILABLE" {
+        refusal = unconfirmed
+      } else {
+        refusal = TicketRefusal.message(error, fallback: fallback)
+      }
       return false
     }
   }
@@ -50,21 +55,10 @@ extension TicketStore {
     for (id, value) in fields where typedFields[id] == value { typedFields[id] = nil }
   }
 
-  /// Words typed into a custom field: `.null` when they clear it, nil when they are no value. A new ticket's draft
-  /// takes them as they are typed; an open ticket's wait for the field to be left, for Save or for the sheet to close.
+  /// Only saved tickets accept custom fields. Keep edits until blur, Save or dismissal.
   func type(_ value: ChatValue?, into fieldID: String) {
-    if isCreate {
-      putDraftField(fieldID, value)
-    } else {
-      typedFields[fieldID] = value == held["fieldValues"][fieldID] ? nil : value
-    }
-  }
-
-  private func putDraftField(_ fieldID: String, _ value: ChatValue?) {
-    var held: [String: ChatValue] = [:]
-    if case .object(let kept) = draft["fieldValues"] { held = kept }
-    held[fieldID] = value ?? .null
-    setDraft("fieldValues", .object(held))
+    guard !isCreate else { return }
+    typedFields[fieldID] = value == held["fieldValues"][fieldID] ? nil : value
   }
 
   /// Waits for the change being sent, so what is saved next is not turned away.
@@ -92,8 +86,9 @@ extension TicketStore {
       mergeDraft(into: &body)
       if !boardID.isEmpty { body["boardId"] = boardID }
       var created: String?
-      let saved = await write(fallback) {
+      let saved = await write(fallback, unconfirmed: ticketsText("taskDialog.createUnconfirmed")) {
         let record = try await api.get("/api/v1/tasks", "POST", body)
+        guard UUID(uuidString: record.id) != nil else { throw URLError(.badServerResponse) }
         created = record.id
       }
       return saved ? created : nil
@@ -112,8 +107,6 @@ extension TicketStore {
   /// What the sheet's choices put on a new ticket.
   private func mergeDraft(into body: inout [String: Any]) {
     let value = held
-    let column = value["columnId"].text
-    if !column.isEmpty { body["columnId"] = column }
     for key in ["purpose", "typeId", "parentTaskId", "iterationId"] where !value[key].text.isEmpty {
       body[key] = value[key].text
     }
@@ -127,18 +120,6 @@ extension TicketStore {
     case .agent(let id): body["assigneeAgentId"] = id
     }
     if !value["dueDate"].text.isEmpty { body["dueDate"] = value["dueDate"].text }
-    let custom = fieldValues(of: value["fieldValues"])
-    if !custom.isEmpty { body["fieldValues"] = custom }
-  }
-
-  /// A custom field's values without the ones that are empty, keyed as the server keeps them.
-  private func fieldValues(of value: ChatValue) -> [String: Any] {
-    guard case .object(let held) = value else { return [:] }
-    var kept: [String: Any] = [:]
-    for (key, field) in held where field != .null && !(field == .string("") || field == .array([])) {
-      kept[key] = field.ticketsAny
-    }
-    return kept
   }
 
   func setType(_ id: String?) async {
@@ -171,10 +152,13 @@ extension TicketStore {
   /// Puts another ticket of the board into an epic, or takes it out of one.
   @discardableResult
   func group(_ childID: String, under epicID: String?) async -> Bool {
-    await write(ticketsText("taskDialog.epicChildrenError")) {
+    let saved = await write(ticketsText("taskDialog.epicChildrenError")) {
       _ = try await api.get("/api/v1/tasks/" + ClientsLink.segment(childID), "PATCH",
                             ["parentTaskId": nullable(epicID)])
     }
+    // Progress is part of the epic's detail read.
+    if saved { await reread() }
+    return saved
   }
 
   func setPriority(_ priority: String) async {
@@ -199,14 +183,13 @@ extension TicketStore {
 
   /// A new label on the ticket's board, in the palette's first colour; its id once it exists.
   func createLabel(_ name: String) async -> String? {
-    var created: String?
+    var created: ChatValue?
     let saved = await write(ticketsText("taskLabels.createError")) {
       created = try await api.get(
-        projectPath + "/boards/" + ClientsLink.segment(boardID) + "/labels", "POST", ["name": name]).id
+        projectPath + "/boards/" + ClientsLink.segment(boardID) + "/labels", "POST", ["name": name])
     }
     guard saved, let created else { return nil }
-    await readBoardVocabulary()
-    return created
+    return acceptLabel(created)
   }
 
   /// A custom field's day, as a control reports it.
@@ -225,7 +208,7 @@ extension TicketStore {
 
   /// `nil` clears the field.
   func setField(_ fieldID: String, to value: ChatValue?) async {
-    if isCreate { putDraftField(fieldID, value); return }
+    guard !isCreate else { return }
     if task["fieldValues"][fieldID] == (value ?? .null) { return }
     await patch(["fieldValues": [fieldID: value?.ticketsAny ?? NSNull()]],
                 fallback: ticketsText("taskDialog.unknownError"), fields: [fieldID: value ?? .null])
@@ -258,7 +241,7 @@ extension TicketStore {
 
   /// A column on the ticket's board. `position` is the place in that column; nil puts it last.
   func move(to columnID: String, position: Int? = nil) async {
-    if isCreate { setDraft("columnId", .string(columnID)); return }
+    guard !isCreate else { return }
     let placed = task["boardPlacement"]["columnId"].text
     let current = placed.isEmpty ? task["columnId"].text : placed
     guard columnID != current || position != nil else { return }

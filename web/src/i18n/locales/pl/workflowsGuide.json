@@ -27,21 +27,23 @@
     "title": "Narysuj przepływ pracy",
     "steps": [
       "Otwórz <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Przepływy pracy</strong> i wybierz <strong>Nowy przepływ pracy</strong>.",
-      "Nadaj mu nazwę w polu na górze.",
-      "Dodaj pierwszy krok z kafelków po lewej stronie płótna albo kliknij prawym przyciskiem płótno. Na ekranie dotykowym przytrzymaj palec. Przepływ zwykle zaczyna się od kroku wyzwalacza.",
+      "Nadaj mu nazwę w polu na górze. Jeśli wyjdziesz przed utworzeniem przepływu pracy, ponownie otwórz nowy przepływ w tym samym zespole i tej samej przeglądarce, aby odzyskać szkic.",
+      "Dodaj pierwszy krok z kafelków po lewej stronie płótna albo kliknij prawym przyciskiem płótno. Na ekranie dotykowym przytrzymaj palec. Aby rozpocząć od wyzwalacza, wybierz <strong>Wyzwalacze</strong>, a następnie typ wyzwalacza.",
       "Dodaj następny krok przyciskiem <strong>+</strong> na wyjściu poprzedniego kroku. Nowy krok zostaje umieszczony za nim i połączony.",
-      "Wybierz krok, aby otworzyć <strong>Ustawienia kroku</strong>. Nadaj mu <strong>Nazwę</strong> i wypełnij pola dla jego rodzaju.",
-      "Wybierz <strong>Utwórz przepływ pracy</strong>. Od tej chwili przepływ zapisuje się sam, gdy go zmieniasz."
+      "Wybierz krok, aby otworzyć <strong>Ustawienia kroku</strong>. Nadaj mu <strong>Nazwę</strong> i wypełnij pola dla jego rodzaju. Podczas edycji bramki numer warunku wskazuje jego wynik oraz przycisk usuwania. W wersji internetowej przejdź klawiszem Tab do nazwy kroku i naciśnij Enter lub spację, aby otworzyć jego ustawienia.",
+      "Wybierz <strong>Utwórz przepływ pracy</strong>. Od tej chwili przepływ zapisuje się sam, gdy go zmieniasz. Po wyjściu z edytora Nessie wysyła wszystkie oczekujące zmiany. Jeśli podczas zapisywania połączenie zostanie przerwane, spróbuj ponownie zapisać zmiany bez uruchamiania przepływu pracy."
     ],
     "items": [
-      "<strong>Połączenia:</strong> przeciągnij z wyjścia kroku do następnego kroku. Każdy krok musi należeć do jednego łańcucha. Krok ma jedno połączenie wychodzące, z wyjątkiem klasyfikatora, który ma po jednym dla każdego wyniku. Gałęzie nie mogą się ponownie połączyć, a łańcuch nie może się zapętlać.",
+      "<strong>Połączenia:</strong> przeciągnij z wyjścia kroku do następnego kroku. W przeglądarce możesz też wybrać wyjście, a następnie wejście kolejnego kroku kliknięciem, stuknięciem albo klawiszem Enter lub spacji. Naciśnij Esc, aby anulować. Każdy krok musi należeć do jednego łańcucha. Krok ma jedno połączenie wychodzące, z wyjątkiem klasyfikatora, który ma po jednym dla każdego wyniku. Gałęzie nie mogą się ponownie połączyć, a łańcuch nie może się zapętlać. Przy punktacji pierwszy zakres zawsze zaczyna się od 0. Dodanie zakresu dzieli ostatni zakres, w którym jest miejsce na nową wartość początkową.",
       "<strong>Poruszanie się:</strong> <strong>Zaznacz (V)</strong> przeciąga kroki, a <strong>Przesuń (H)</strong> przeciąga płótno. <strong>Pokaż wszystkie kroki</strong> dopasowuje cały przepływ do ekranu.",
       "<strong>Usuwanie kroku:</strong> zaznacz go i wybierz <strong>Usuń krok</strong> albo naciśnij Delete. Nessie najpierw zapyta, bo nie ma cofnięcia.",
       "<strong>W aplikacjach na telefon:</strong> przeciągnij krok, aby go przesunąć. Aby połączyć dwa kroki, dotknij wyjścia pierwszego i wybierz następny z listy."
     ],
     "after": [
-      "Jeśli ktoś inny zapisze ten sam przepływ, gdy go edytujesz, nagłówek pokaże <strong>Ktoś inny zapisał ten przepływ — twoje płótno zostaje zachowane</strong>. Wybierz <strong>Zachowaj moje</strong>, aby zapisać swoje, albo <strong>Weź ich wersję</strong>, aby wczytać ich.",
-      "Możesz też poprosić swojego Asystenta osobistego, aby przygotował przepływ, a potem otworzyć go tutaj."
+      "Jeśli ktoś inny zapisze ten sam przepływ, gdy go edytujesz, nagłówek pokaże <strong>Ktoś inny zapisał ten przepływ — twoje płótno zostaje zachowane</strong>. Wybierz <strong>Zachowaj moje</strong>, aby zapisać swoje, albo <strong>Weź ich wersję</strong>, aby wczytać ich. Ostrzeżenie pokazuje obie opcje. Zachowanie własnych zmian spowoduje nadpisanie nowszej wersji. Jeśli zapisany przepływ pracy się nie wczyta, spróbuj ponownie, aby zobaczyć jego kroki. Gdy wczytasz wersję drugiej osoby, zapisana przez nią nazwa i kroki przepływu pracy zastąpią Twoje zmiany.",
+      "Możesz też poprosić swojego Asystenta osobistego, aby przygotował przepływ, a potem otworzyć go tutaj.",
+      "Jeśli w wersji internetowej cofniesz zmianę, której nie udało się zapisać, a następnie ją przywrócisz, ponownie pojawi się opcja Spróbuj ponownie.",
+      "Jeśli w wersji internetowej wrócisz do poprzedniej strony podczas tworzenia przepływu pracy, edytor pozostanie zamknięty. Późniejsze zmiany zostaną w wersji roboczej."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Aby przekazać wynik z jednego kroku do następnego, użyj <strong>Użyj wyniku wcześniejszego kroku</strong> albo wklej w pole znacznik, na przykład <code>steps.STEP.output.result</code>, w podwójnych nawiasach klamrowych. Nessie uzupełni go, gdy przebieg się wykona.",
-      "Zaimportowane przepływy mogą też zawierać krok <strong>Uruchom środowisko</strong>."
+      "Zaimportowane przepływy mogą też zawierać krok <strong>Uruchom środowisko</strong>.",
+      "W kroku przekształcenia wybierz pole z próbki, aby podejrzeć jego wartość. Pozostaw źródło puste, aby wstawić pełną ścieżkę. Jeśli jako źródło wskażesz wynik wcześniejszego kroku, ścieżka zacznie się od tego wyniku."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Przy <strong>Wybierz jedną opcję</strong> podaj od dwóch do szesnastu wyników i napisz, kiedy wybrać każdy z nich. Ustaw <strong>Minimalną pewność (%)</strong>, aby wątpliwe odpowiedzi trafiały do <strong>Nie jestem pewien</strong>. Przy 0 zawsze brane jest najlepsze przypuszczenie modelu.",
       "Przy <strong>Tak lub nie</strong> ustaw <strong>Tak od (%)</strong> i, jeśli to pomaga, opisz, co liczy się jako tak, a co jako nie.",
       "Przy <strong>Wyniku</strong> opisz <strong>Skalę</strong> w od dwóch do dziesięciu poziomów, od najniższego, a potem podziel zakres od 0 do 100 na do ośmiu <strong>Przedziałów</strong>.",
-      "Dla każdego wyniku wybierz <strong>Kontynuuj własną ścieżką</strong> albo <strong>Zatrzymaj tutaj</strong>. Co najmniej jeden musi kontynuować.",
+      "Dla każdego wyniku wybierz <strong>Kontynuuj własną ścieżką</strong> albo <strong>Zatrzymaj tutaj</strong>. Co najmniej jeden musi kontynuować. Nowe opcje i przedziały punktowe pomijają nazwy, które są już w użyciu.",
       "Dodaj kroki za każdym wynikiem jego własnym przyciskiem <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Napraw nieudany lub zablokowany przebieg",
     "steps": [
-      "Wybierz <strong>Co się nie powiodło?</strong> na liście przepływów albo otwórz przebieg z jego instalacji.",
+      "Wybierz <strong>Co się nie powiodło?</strong> na liście przepływów albo otwórz przebieg z jego instalacji. Jeśli link do uruchomienia lub planu zgłoszenia się nie otwiera, spróbuj ponownie. Po zamknięciu uruchomienia jego identyfikator znika z adresu w przeglądarce.",
       "Przeczytaj błąd w przebiegu i w kroku, który się nie powiódł. <strong>Wejście</strong> i <strong>Wynik</strong> pokazują, co krok otrzymał i co zwrócił.",
       "Usuń przyczynę, a potem wybierz <strong>Ponów</strong>. Nessie uruchamia nowy przebieg i pokazuje, którego przebiegu jest ponowieniem."
     ],
@@ -146,7 +149,8 @@
       "<strong>Pomiń</strong> omija oczekujący albo zablokowany krok."
     ],
     "after": [
-      "Te przyciski są dla właścicieli i administratorów organizacji. Przebieg, który kończy się błędem <strong>Ten przepływ działa jako usługa. Aby uruchomić ten krok agenta, przepływ musi uruchomić osoba.</strong>, został uruchomiony automatycznie: wybierz <strong>Rozpocznij przebieg</strong>, aby uruchomić go z twoimi uprawnieniami."
+      "Te przyciski są dla właścicieli i administratorów organizacji. Przebieg, który kończy się błędem <strong>Ten przepływ działa jako usługa. Aby uruchomić ten krok agenta, przepływ musi uruchomić osoba.</strong>, został uruchomiony automatycznie: wybierz <strong>Rozpocznij przebieg</strong>, aby uruchomić go z twoimi uprawnieniami.",
+      "Po wstrzymaniu lub anulowaniu uruchomienia znikają przyciski zatwierdzania. Wybierz <strong>Odśwież uruchomienie</strong>, aby sprawdzić jego stan."
     ]
   },
   "transfer": {

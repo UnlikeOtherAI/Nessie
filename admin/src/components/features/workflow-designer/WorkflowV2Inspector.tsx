@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WorkflowT3OrganizeFields } from './WorkflowT3OrganizeFields'
 import {
@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 import { newTrigger } from '../../../lib/workflow-designer/graph-v2'
 import { buildClassifierPreset } from '../../../lib/workflow-designer/classifier'
+import { Icon } from '../../primitives/icons'
 import { WorkflowClassifierFields } from './WorkflowClassifierFields'
 import { WorkflowAgentPicker, WorkflowBoardPicker, WorkflowRevisionPicker, WorkflowUserPicker } from './WorkflowEntityPicker'
 import { WorkflowRolePlan } from './WorkflowRolePlan'
@@ -22,6 +23,7 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
 }) {
   const { t } = useTranslation('workflows')
   const [required, setRequired] = useState<'completed' | 'merged' | 'approved' | 'deployed'>('completed')
+  const addCondition = useRef<HTMLButtonElement>(null)
   const patch = (values: Record<string, unknown>) => change({ ...node, ...values } as WorkflowNodeV2)
   const field = (key: string, value: string | undefined, title: string) =>
     <label>{title}<input value={value ?? ''} onChange={e => patch({ [key]: e.target.value || undefined })} /></label>
@@ -62,13 +64,24 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
       </select>}
     </>}
     {node.type === 'gate' && <>
-      {node.cases.map((entry, i) => <div className="flex gap-1" key={i}>
-        {(['match', 'outcome'] as const).map(key => <input key={key} aria-label={t('v2.' + key)} placeholder={t('v2.' + key)}
+      {node.cases.map((entry, i) => <div className="flex items-end gap-1" key={i}>
+        {(['match', 'outcome'] as const).map(key => <input key={key}
+          aria-label={t(key === 'match' ? 'editorV2.condition' : 'editorV2.conditionOutcome', { number: i + 1 })}
+          placeholder={t('v2.' + key)}
           value={entry[key]} onChange={e => patch({ cases: node.cases.map((c, j) =>
             j === i ? { ...c, [key]: e.target.value } : c) })} />)}
-        <button type="button" onClick={() => patch({ cases: node.cases.filter((_, j) => i !== j) })}>×</button>
+        <button type="button" className="inline-flex w-11 shrink-0 items-center justify-center"
+          aria-label={t('editorV2.removeCondition', { number: i + 1 })}
+          onClick={() => {
+            // Focus must not follow an index-keyed button onto the next removal.
+            addCondition.current?.focus()
+            patch({ cases: node.cases.filter((_, j) => i !== j) })
+          }}>
+          <Icon name="trash" size="sm" />
+        </button>
       </div>)}
-      <button type="button" onClick={() => patch({ cases: [...node.cases, { match: '', outcome: '' }] })}>+ {t('editorV2.jmes')}</button>
+      <button ref={addCondition} type="button"
+        onClick={() => patch({ cases: [...node.cases, { match: '', outcome: '' }] })}>+ {t('editorV2.jmes')}</button>
       {field('defaultOutcome', node.defaultOutcome, t('v2.defaultOutcome'))}
     </>}
     {node.type === 'classify' && <>

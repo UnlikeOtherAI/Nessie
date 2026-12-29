@@ -56,12 +56,13 @@
       "Vyhlásenie o vlastníctve vyhradí predajné záznamy účtovnej knihy Xero pre jeden tím Nessie. Nikomu nedá právo tieto záznamy čítať ani meniť a agenti ho na používanie nástrojov Xero nepotrebujú. Pre tím potrebujete oprávnenie Finance účtovné knihy Zobraziť a Správca; ak ich nemáte, stránka ponúka <strong>Pravidlá prístupu</strong>."
     ],
     "steps": [
-      "Otvorte <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prehľad</strong> a v časti <strong>Vlastníctvo účtovných kníh</strong> zvoľte <strong>Pripojenie</strong>.",
+      "Otvorte <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prehľad</strong> a v časti <strong>Vlastníctvo účtovných kníh</strong> zvoľte <strong>Pripojenie</strong>. Ak pripojenie uvedené v odkaze nie je dostupné, vyberte iné. Ak sa tím nepodarí overiť, skúste to znova.",
       "Zvoľte <strong>Skontrolovať vlastníctvo</strong> a overte tím, účtovné knihy Xero a pripojenie.",
       "Zaškrtnite <strong>Potvrdzujem, že všetky relevantné predajné záznamy v týchto účtovných knihách Xero patria tomuto tímu Nessie.</strong> Zvoľte <strong>Uložiť vyhlásenie</strong> a potom <strong>Potvrdiť vlastníctvo</strong>."
     ],
     "after": [
-      "Tie isté účtovné knihy Xero môže v jednej inštalácii držať iba jeden tím Nessie. <strong>Zrušiť vyhlásenie</strong> ho ukončí; história sa zachová."
+      "Tie isté účtovné knihy Xero môže v jednej inštalácii držať iba jeden tím Nessie. <strong>Zrušiť vyhlásenie</strong> ho ukončí; história sa zachová.",
+      "Ak sa vyhlásenie zmení, okno s potvrdením sa zavrie. Pred ďalším pokusom si skontrolujte aktuálne vyhlásenie."
     ]
   },
   "cfo": {

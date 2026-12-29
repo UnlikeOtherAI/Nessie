@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core'
 import { createCrmFixture } from './fixtures.mjs'
 import { strictClientsFixture, observeClientsPage, assertClientsProof } from '../comms/clients-proof.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
+import { verifyPeopleStages } from '../comms/people-stages.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 /** Waits for the fixture to hold what an autosave should have sent. */
@@ -30,6 +31,7 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms/customers')
+  for (const width of [1280, 390]) await verifyPeopleStages(browser, adminUrl, width)
   for (const provider of ['deepcrm', 'hubspot']) for (const width of [1280, 390]) {
     const proof = strictClientsFixture(createCrmFixture(provider))
     const { fixture } = proof

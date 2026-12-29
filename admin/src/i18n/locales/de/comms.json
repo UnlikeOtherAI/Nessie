@@ -1,4 +1,8 @@
 {
+  "contactLists": {
+    "loading": "Kontaktlisten werden geladen…",
+    "loadFailed": "Die Kontaktlisten konnten nicht geladen werden."
+  },
   "phoneShare": {
     "sms": "Alle in {{team}} können neue SMS an {{number}} lesen und beantworten. Frühere SMS verifizierter externer Absender und die Antworten des Assistenten werden ebenfalls sichtbar, einschließlich mitgeteilter Verfügbarkeiten. Das Team bezahlt die Antworten.",
     "funding": "Richte unter Admin › Telefonnummern Guthaben und einen finanzierten Team-Agenten für Antworten ein. Versuche es dann erneut.",
@@ -481,6 +485,8 @@
     "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
     "expandPeople": "Lebenszyklusphasen anzeigen",
     "collapsePeople": "Lebenszyklusphasen ausblenden",
+    "noCustomerRecords": "Für dieses Team sind noch keine Kundendaten eingerichtet.",
+    "noRecordStages": "Es sind noch keine Lebenszyklusphasen eingerichtet.",
     "addContacts": "Kontakte hinzufügen",
     "newList": "Neue Liste",
     "contactsMenu": "Zu Kontakten hinzufügen",

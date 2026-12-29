@@ -27,21 +27,23 @@
     "title": "Nacrtajte tok rada",
     "steps": [
       "Otvorite <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong> i izaberite <strong>Novi tok rada</strong>.",
-      "Dajte mu naziv u polju na vrhu.",
-      "Dodajte prvi korak iz pločica levo od platna ili kliknite desnim tasterom na platno. Na ekranu osetljivom na dodir, držite prst pritisnut. Tok rada obično počinje korakom okidača.",
+      "Dajte mu naziv u polju na vrhu. Ако изађете пре него што направите ток рада, поново отворите нови ток рада у истом тиму и прегледачу да бисте вратили нацрт.",
+      "Dodajte prvi korak iz pločica levo od platna ili kliknite desnim tasterom na platno. Na ekranu osetljivom na dodir, držite prst pritisnut. Da biste počeli okidačem, izaberite <strong>Okidači</strong>, pa zatim vrstu okidača.",
       "Dodajte sledeći korak dugmetom <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja posle njega i povezuje se.",
-      "Izaberite korak da otvorite <strong>Podešavanja koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu.",
-      "Izaberite <strong>Napravi tok rada</strong>. Od tada se tok rada čuva sam dok ga menjate."
+      "Izaberite korak da otvorite <strong>Podešavanja koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu. Када уређујете корак гранања, по броју услова препознаћете његов исход и дугме за уклањање. На вебу тастером Tab пређите на назив корака и притисните Enter или размакницу да бисте отворили његова подешавања.",
+      "Izaberite <strong>Napravi tok rada</strong>. Od tada se tok rada čuva sam dok ga menjate. Kada izađete iz uređivača, Nessie šalje sve izmene na čekanju. Ako se veza prekine tokom čuvanja, pokušajte ponovo da sačuvate izmene bez pokretanja toka rada."
     ],
     "items": [
-      "<strong>Veze:</strong> prevucite od izlaza jednog koraka do sledećeg. Svaki korak mora biti deo jednog lanca. Korak ima jednu vezu ka izlazu, osim klasifikatora, koji ih ima po jednu za svaki ishod. Grane se ne mogu ponovo spojiti, a lanac ne može da se vrti u krug.",
+      "<strong>Veze:</strong> prevucite od izlaza jednog koraka do sledećeg. Na vebu možete da izaberete izlaz, a zatim ulaz sledećeg koraka klikom, dodirom, tasterom Enter ili razmaknicom. Za odustajanje pritisnite Esc. Svaki korak mora biti deo jednog lanca. Korak ima jednu vezu ka izlazu, osim klasifikatora, koji ih ima po jednu za svaki ishod. Grane se ne mogu ponovo spojiti, a lanac ne može da se vrti u krug. Pri bodovanju prvi opseg uvek počinje od 0. Dodavanjem opsega deli se poslednji u kojem ima mesta za novu početnu vrednost.",
       "<strong>Kretanje:</strong> <strong>Izaberi (V)</strong> prevlači korake, a <strong>Pomeri se (H)</strong> prevlači platno. <strong>Prikaži sve korake</strong> uklapa ceo tok rada na ekran.",
       "<strong>Uklanjanje koraka:</strong> izaberite ga i izaberite <strong>Ukloni korak</strong>, ili pritisnite Delete. Nessie prvo pita, jer nema poništavanja.",
       "<strong>U aplikacijama za telefon:</strong> prevucite korak da ga pomerite. Da biste povezali dva koraka, dodirnite izlaz prvog i izaberite sledeći sa spiska."
     ],
     "after": [
-      "Ako neko drugi sačuva isti tok rada dok vi menjate, zaglavlje kaže <strong>Neko drugi je sačuvao ovaj tok rada — vaše platno je sačuvano</strong>. Izaberite <strong>Zadrži moju verziju</strong> da sačuvate svoju, ili <strong>Uzmi njihovu verziju</strong> da učitate njihovu.",
-      "Možete i da zamolite svog Ličnog asistenta da napiše nacrt toka rada, pa da ga ovde otvorite."
+      "Ako neko drugi sačuva isti tok rada dok vi menjate, zaglavlje kaže <strong>Neko drugi je sačuvao ovaj tok rada — vaše platno je sačuvano</strong>. Izaberite <strong>Zadrži moju verziju</strong> da sačuvate svoju, ili <strong>Uzmi njihovu verziju</strong> da učitate njihovu. Упозорење приказује обе могућности. Ако задржите своје измене, оне ће заменити новију верзију. Ако се сачувани ток рада не учита, покушајте поново да бисте видели његове кораке. Kada učitate tuđu verziju, naziv toka rada i koraci iz te verzije zamenjuju vaše izmene.",
+      "Možete i da zamolite svog Ličnog asistenta da napiše nacrt toka rada, pa da ga ovde otvorite.",
+      "Ako na vebu poništite izmenu koju nije bilo moguće sačuvati pa je vratite, ponovo se prikazuje opcija za novi pokušaj čuvanja.",
+      "Ako se na vebu vratite nazad dok Nessie kreira tok rada, uređivač ostaje zatvoren. Naknadne izmene ostaju u nacrtu."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Da biste rezultat prosledili iz jednog koraka u sledeći, koristite <strong>Koristi izlaz ranijeg koraka</strong> ili u polje nalepite oznaku kao što je <code>steps.STEP.output.result</code> u dvostrukim vitičastim zagradama. Nessie je popunjava kada se izvršavanje pokrene.",
-      "Uvezeni tokovi rada mogu da sadrže i korak <strong>Pokreni okruženje</strong>."
+      "Uvezeni tokovi rada mogu da sadrže i korak <strong>Pokreni okruženje</strong>.",
+      "U koraku transformacije izaberite polje iz uzorka da biste videli njegovu vrednost. Ostavite izvor prazan da biste umetnuli celu putanju. Ako kao izvor zadate izlaz prethodnog koraka, putanja počinje od njega."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Za <strong>Izaberi jednu opciju</strong>, navedite od dva do 16 ishoda i opišite kada se bira svaki. Postavite <strong>Minimalna pouzdanost (%)</strong> da sumnjive odgovore pošaljete u <strong>Nisam siguran</strong>. Pri 0 uvek se uzima najbolja pretpostavka.",
       "Za <strong>Da ili ne</strong>, postavite <strong>Da od (%)</strong> i, ako pomaže, opišite šta se računa kao da i kao ne.",
       "Za <strong>Ocena</strong>, opišite <strong>Skalu</strong> u dva do deset nivoa, od najnižeg, pa podelite od 0 do 100 na najviše osam <strong>Opsega</strong>.",
-      "Za svaki ishod izaberite <strong>Nastavi svojim putem</strong> ili <strong>Zaustavi ovde</strong>. Bar jedan mora da nastavi.",
+      "Za svaki ishod izaberite <strong>Nastavi svojim putem</strong> ili <strong>Zaustavi ovde</strong>. Bar jedan mora da nastavi. Нове опције и распони бодова прескачу називе који су већ у употреби.",
       "Dodajte korake posle svakog ishoda pomoću njegovog <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Popravite neuspelo ili blokirano izvršavanje",
     "steps": [
-      "Izaberite <strong>Šta nije uspelo?</strong> na spisku tokova rada, ili otvorite izvršavanje iz njegove instalacije.",
+      "Izaberite <strong>Šta nije uspelo?</strong> na spisku tokova rada, ili otvorite izvršavanje iz njegove instalacije. Ако се веза до покретања или плана тикета не отвори, покушајте поново. Када затворите покретање, његов идентификатор се уклања из адресе у прегледачу.",
       "Pročitajte grešku na izvršavanju i na koraku koji nije uspeo. <strong>Ulaz</strong> i <strong>Izlaz</strong> pokazuju šta je korak primio i vratio.",
       "Otklonite uzrok, pa izaberite <strong>Pokušaj ponovo</strong>. Nessie pokreće novo izvršavanje i pokazuje koje izvršavanje ponavlja."
     ],
@@ -146,7 +149,8 @@
       "<strong>Preskoči</strong> prelazi preko koraka koji čeka ili je blokiran."
     ],
     "after": [
-      "Ove kontrole su namenjene vlasnicima i administratorima organizacije. Izvršavanje koje ne uspe sa porukom <strong>Ovaj tok rada radi kao usluga. Osoba mora da pokrene tok rada da bi se izvršio ovaj korak agenta.</strong> pokrenuto je automatski: izaberite <strong>Pokreni izvršavanje</strong> da ga izvršite sa vašim sopstvenim dozvolama."
+      "Ove kontrole su namenjene vlasnicima i administratorima organizacije. Izvršavanje koje ne uspe sa porukom <strong>Ovaj tok rada radi kao usluga. Osoba mora da pokrene tok rada da bi se izvršio ovaj korak agenta.</strong> pokrenuto je automatski: izaberite <strong>Pokreni izvršavanje</strong> da ga izvršite sa vašim sopstvenim dozvolama.",
+      "Kada pauzirate ili otkažete izvršavanje, dugmad za odobrenje nestaju. Izaberite <strong>Osveži izvršavanje</strong> da biste proverili status."
     ]
   },
   "transfer": {

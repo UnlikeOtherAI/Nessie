@@ -1,5 +1,5 @@
-// Host check of what a spreadsheet works out before anything is drawn or sent (Docs/DocsSheetRules.swift and
-// Docs/DocsSheetWrites.swift). The same cases run on Android in docs/DocsSheetRulesTest.kt.
+// Host check of the spreadsheet rules, writes and Find state before anything is drawn or sent.
+// Android runs the same cases in DocsSheetRulesTest and DocsSheetFindTest.
 import Foundation
 
 /// The number of failures.
@@ -12,6 +12,48 @@ func checkSheets() -> Int {
   }
   let first = NessieSheetCell(row: 1, column: 1)
   let block = NessieSheetRange(top: 2, left: 2, bottom: 4, right: 3)
+
+  var found = DocsSheetFind()
+  found.isOpen = true
+  found.query = "west"
+  found.replacement = "east"
+  found.matches = [DocsSheetMatch(sheet: 0, cell: first)]
+  found.place = 0
+  found.result = "one"
+  found.isTruncated = true
+  expect("first match is highlighted", found.marks(first, in: 0), true)
+  var edited = found
+  edited.query = "north"
+  expect("discard old matches immediately", edited.matches.isEmpty, true)
+  expect("remove old highlight", edited.marks(first, in: 0), false)
+  expect("forget previous position", edited.place, nil)
+  expect("forget previous result", edited.result, nil)
+  expect("clear truncation", edited.isTruncated, false)
+  expect("waiting for current search", edited.waiting, true)
+  expect("preserve replacement", edited.replacement, "east")
+  edited.matches = []
+  expect("empty response is settled", edited.waiting, false)
+  edited = found
+  edited.scope = .workbook
+  expect("scope must be searched first", edited.matches.isEmpty, true)
+  edited = found
+  edited.inFormulas = true
+  expect("formula mode must be searched first", edited.matches.isEmpty, true)
+  edited = found
+  edited.replacement = "south"
+  expect("replacement text keeps the search", edited.place, 0)
+  expect("replacement text retires the result", edited.result, nil)
+
+  func message(_ key: String, _ fields: [String: String]) -> String {
+    ([key] + ["replaced", "refused", "details"].compactMap { fields[$0] }).joined(separator: " ")
+  }
+  let full = DocsSheetReplacement(applied: 200, refused: [], truncated: false)
+  let partial = DocsSheetReplacement(applied: 200, refused: [], truncated: true)
+  let mixed = DocsSheetReplacement(applied: 196, refused: ["A!B6", "B!B6", "B!C1", "B!C2"], truncated: true)
+  expect("exact replacement limit", full.message(message), "find.replaced 200")
+  expect("more matches remain", partial.message(message), "find.replaced 200 find.remainingMatches")
+  expect("partial replacement and refusals", mixed.message(message),
+         "find.replacedSome 196 4 A!B6, B!B6, B!C1 find.remainingMatches")
 
   // What the grid offers, and which blocks it reads.
   expect("empty sheet", DocsSheetRules.offered(used: 0, shown: 0, before: 0, block: 100, most: 1_000), 100)

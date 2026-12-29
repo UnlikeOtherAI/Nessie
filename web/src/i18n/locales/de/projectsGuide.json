@@ -27,7 +27,7 @@
       "Wählen Sie unter <strong>Projekte</strong> <strong>Neues Projekt</strong>.",
       "Geben Sie ihm einen <strong>Namen</strong>.",
       "Wählen Sie seine <strong>Sichtbarkeit</strong>: <strong>Öffentlich</strong> oder <strong>Geschützt</strong>. Das können Sie später ändern.",
-      "Wählen Sie <strong>Projekt erstellen</strong>."
+      "Wählen Sie <strong>Projekt erstellen</strong>. Während des Speicherns sind die Felder gesperrt. Schlägt das Speichern fehl, können Sie Ihre Eingaben ändern und es erneut versuchen."
     ],
     "after": [
       "Das neue Projekt hat ein Board, <strong>Hauptboard</strong>, mit den Spalten To do, In Arbeit, Review und Erledigt sowie den Ticket-Typen Bug, Feature und Epic. Benennen Sie jede davon um oder ändern Sie sie; siehe <boards>Boards und Tickets</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Name, Beschreibung und Bild",
     "text": [
-      "Ändern Sie den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong> des Projekts unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Das Menü in der Zeile des Projekts unter <strong>Projekte</strong> öffnet dieselbe Seite mit <strong>Projekteinstellungen</strong>. Änderungen werden sofort gespeichert."
+      "Ändern Sie den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong> des Projekts unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Das Menü in der Zeile des Projekts unter <strong>Projekte</strong> öffnet dieselbe Seite mit <strong>Projekteinstellungen</strong>. Änderungen werden sofort gespeichert.",
+      "Im Web sendet <strong>Erneut versuchen</strong> nur die noch nicht gespeicherten Projektänderungen erneut."
     ],
     "steps": [
       "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Ein Projekt archivieren",
     "steps": [
-      "Öffnen Sie unter <strong>Projekte</strong> das Menü in der Zeile des Projekts.",
+      "Öffnen Sie unter <strong>Projekte</strong> das Menü in der Zeile des Projekts. Nur Projektmitglieder und Administratoren der Organisation können das Projekt archivieren oder wiederherstellen.",
       "Wählen Sie <strong>Projekt archivieren</strong> und bestätigen Sie mit <strong>Projekt archivieren</strong>."
     ],
     "after": [
-      "Ein archiviertes Projekt wandert unten in der Liste nach <strong>Archivierte Projekte</strong>. Alles darin lässt sich weiterhin lesen, aber niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen; seine Dashboards behalten die Daten, die sie hatten. Um es zurückzuholen, öffnen Sie dort das Menü seiner Zeile und wählen <strong>Wiederherstellen</strong>."
+      "Ein archiviertes Projekt wandert unten in der Liste nach <strong>Archivierte Projekte</strong>. Alles darin lässt sich weiterhin lesen, aber niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen; seine Dashboards behalten die Daten, die sie hatten. Um es zurückzuholen, öffnen Sie dort das Menü seiner Zeile und wählen <strong>Wiederherstellen</strong>. Sobald Nessie die Änderung bestätigt hat, musst du sie auch dann nicht wiederholen, wenn sich die Projektliste nicht aktualisieren lässt."
     ]
   },
   "delete": {

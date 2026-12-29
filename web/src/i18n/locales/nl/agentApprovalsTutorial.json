@@ -23,7 +23,7 @@
     "title": "2. Vraag om een e-mail en keur die goed",
     "steps": [
       "Druk bovenaan de pagina van de agent op <strong>Gesprek openen</strong>. Stuur dit bericht, waarbij je je eigen adres invult waar [jouw adres] staat: „Stuur een e-mail naar [jouw adres] met het onderwerp Uw cateringbestelling. Schrijf dat we op vrijdag om 12:00 20 lunches leveren, en onderteken hem namens het café.”",
-      "Wacht op de kaart met de kop <strong>E-mail om te verzenden</strong>. Lees aan wie hij gaat, het onderwerp en het bericht. Er is nog niets verstuurd.",
+      "Wacht op de kaart met de kop <strong>E-mail om te verzenden</strong>. Lees aan wie hij gaat, het onderwerp en het bericht. Er is nog niets verstuurd. Als het goedkeuringsverzoek niet wordt geladen, probeer het dan opnieuw op de kaart. Hiermee verstuur je de e-mail niet.",
       "Druk op <strong>E-mail verzenden</strong>. De kaart verandert in <strong>Actie goedgekeurd</strong>, Menu writer gaat verder en de e-mail gaat naar je adres."
     ],
     "after": [

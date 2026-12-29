@@ -24,7 +24,7 @@
     "steps": [
       "在 Mac 或 Windows 上打开 Nessie Computer，选择 <strong>Add another team</strong>，复制八位代码。对于组织自己的服务器，先选择 <strong>Own Nessie server</strong> 并输入地址。在 Linux 上运行下面的命令。",
       "在 Nessie 中进入 <strong>Admin</strong> › <strong>Computers</strong> 并选择 <strong>Add a computer</strong>，或在配对对话框中选择 <strong>Open Nessie to finish</strong>。",
-      "输入代码并选择 <strong>Continue</strong>。检查计算机名称和所选团队，然后选择 <strong>Connect</strong>。代码只能使用一次，十分钟后过期。过期后，在 Nessie Computer 中选择 <strong>Get a new code</strong>。",
+      "输入代码并选择 <strong>Continue</strong>。检查计算机名称和所选团队，然后选择 <strong>Connect</strong>。代码只能使用一次，十分钟后过期。过期后，在 Nessie Computer 中选择 <strong>Get a new code</strong>。请等验证完成后再更改代码。编辑代码后，之前的错误提示会消失。",
       "在 Nessie 测试连接时保持 Nessie Computer 打开并让计算机保持唤醒。看到 <strong>Computer connected</strong> 后，检查显示的文件夹和程序。"
     ],
     "desktop": "在 Windows 上的 Nessie Desktop 中，如果安装标签页提供<strong>Connect this computer</strong>，请选择它来连接你正在使用的这台计算机。"

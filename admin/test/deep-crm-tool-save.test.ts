@@ -5,10 +5,16 @@ import { ApiClientError } from '@nessie/client-core'
 
 import {
   advertisingPolicySave,
+  applyLandedToolAccess,
+  drawnToolState,
   planToolAccessSave,
   runToolAccessSave,
+  toolAccessChanges,
+  type ToolAccessOptions,
+  type ToolAccessState,
   type ToolAccessSaveWriters,
 } from '../src/components/features/agents/tool-access-save.js'
+import type { DesignerToolOption } from '../src/facades/designer/tool-catalog.js'
 
 /**
  * Verification case 34 (docs/plans/2026-09-28-deepcrm-agent-tools/
@@ -139,7 +145,7 @@ test('a row DeepCRM retired mid-save is dropped, the rest of the batch resent, t
     policy: { 'row-9': false },
   }), writers)
   assert.deepEqual(outcome.failure, null)
-  assert.deepEqual(outcome.removed, ['crm_tool_2'])
+  assert.deepEqual(outcome.removed, [{ enabled: true, name: 'crm_tool_2', registryEntryId: 'row-2' }])
   assert.deepEqual(outcome.landed.changes.map((landed) => landed.registryEntryId), ['row-1', 'row-3'])
   assert.equal(outcome.landed.policy, true)
   assert.deepEqual(calls.map((call) => call.kind), ['entries', 'entries', 'policy'])
@@ -147,6 +153,19 @@ test('a row DeepCRM retired mid-save is dropped, the rest of the batch resent, t
     (calls[1]!.body as { toolRegistryEntryId: string }[]).map((entry) => entry.toolRegistryEntryId),
     ['row-1', 'row-3'],
   )
+})
+
+test('a missing builtin registry link refuses the change without claiming DeepCRM saved it', async () => {
+  const gone = new ApiClientError('Entry missing.', 'TOOL_REGISTRY_ENTRY_NOT_FOUND', 404)
+  const { calls, writers } = recordingWriters(() => gone)
+  const outcome = await runToolAccessSave(planToolAccessSave({
+    builtinExplicit: [{ enabled: true, key: 'project_creator', name: 'Create projects', registryEntryId: 'row-p' }],
+    deepCrmExplicit: [],
+    policy: { web_search: false },
+  }), writers)
+  assert.equal(outcome.failure?.error, gone)
+  assert.deepEqual(outcome.removed, [])
+  assert.deepEqual(calls.map(call => call.kind), ['entry'])
 })
 
 test('a 404 that names no row of the batch is a failure, not a removal', async () => {
@@ -175,6 +194,61 @@ test('a failed PUT is reported without tool names', async () => {
     changes: [{ enabled: true, key: 'project_creator', name: 'Create projects', registryEntryId: 'row-p' }],
     policy: false,
   })
+})
+
+const crmRow = (key: string, access: 'explicit' | 'standard', enabled: boolean, stale = false): DesignerToolOption => ({
+  allowMode: access === 'explicit', defaultEnabled: enabled, description: key, group: 'DeepCRM',
+  deepCrm: { access, enabled, instanceId: INSTANCE_A, stale, teamId: 'team-a' },
+  key, kind: 'mcp', label: key, registryEntryId: key,
+})
+
+test('a mixed save resumes from the last successful grant and reopening reads fresh tool verdicts', async () => {
+  const options: ToolAccessOptions = {
+    tools: [
+      { allowMode: true, defaultEnabled: false, description: 'Create projects', group: 'Projects',
+        key: 'project_creator', kind: 'builtin', label: 'Create projects', protectedExplicit: true, registryEntryId: 'row-p' },
+      { allowMode: false, defaultEnabled: true, description: 'List tasks', group: 'Projects',
+        key: 'list_tasks', kind: 'builtin', label: 'List tasks' },
+    ],
+    deepCrm: [crmRow('export', 'explicit', false, true), crmRow('read', 'standard', true)],
+  }
+  // The old export grant still exists in the raw policy but the current verdict is off.
+  let have: ToolAccessState = { tools: { export: true }, deepCrm: {} }
+  const want: ToolAccessState = {
+    tools: { ...have.tools, project_creator: true, list_tasks: false }, deepCrm: { export: true, read: false },
+  }
+  const attempt = async (fail?: (call: Call) => unknown) => {
+    const changes = toolAccessChanges(options, want, have)
+    assert.ok(changes)
+    const { calls, writers } = recordingWriters(fail)
+    const result = await runToolAccessSave(planToolAccessSave(changes), writers)
+    have = applyLandedToolAccess(options, have, want, result.landed)
+    return calls
+  }
+  const grant = (id: string) => ({ kind: 'entry', body: { enabled: true, toolRegistryEntryId: id } })
+  const policy = { kind: 'policy', body: { list_tasks: false, read: false } }
+  assert.deepEqual(await attempt(call => call.kind === 'entry' && (call.body as { toolRegistryEntryId: string })
+    .toolRegistryEntryId === 'export' ? new Error('Grant refused') : null), [grant('row-p'), grant('export')])
+  assert.deepEqual(drawnToolState(options, have), { project_creator: true, export: false, read: true })
+  assert.deepEqual(await attempt(call => call.kind === 'policy' ? new Error('Policy refused') : null),
+    [grant('export'), policy], 'the successful builtin grant is not repeated')
+  assert.deepEqual(drawnToolState(options, have), { project_creator: true, export: true, read: true })
+  assert.deepEqual(await attempt(), [policy], 'only ordinary rows remain unsaved')
+  assert.equal(toolAccessChanges(options, want, have), null)
+
+  const reopened = { ...options, deepCrm: [crmRow('export', 'explicit', true), crmRow('read', 'standard', false)] }
+  const fresh = { tools: { project_creator: true, export: true, ...policy.body }, deepCrm: {} }
+  assert.deepEqual(drawnToolState(reopened, fresh), drawnToolState(options, have))
+  assert.equal(toolAccessChanges(reopened, fresh, have), null, 're-entry has nothing to resubmit')
+})
+
+test('a locked DeepCRM grant cannot ride along with an ordinary change', () => {
+  const options = {
+    tools: [],
+    deepCrm: [{ ...crmRow('export', 'explicit', false), locked: true }, crmRow('read', 'standard', true)],
+  }
+  assert.deepEqual(toolAccessChanges(options, { tools: {}, deepCrm: { export: true, read: false } },
+    { tools: {}, deepCrm: {} }), { builtinExplicit: [], deepCrmExplicit: [], policy: { read: false } })
 })
 
 test('an advertising switch sends only that changed operation, including explicit re-enablement', () => {

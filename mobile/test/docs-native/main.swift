@@ -322,6 +322,15 @@ for (name, isRight) in notePlaces where !isRight {
   failures += 1
   print("FAIL note: \(name)")
 }
+for path in ["/knowledge-base/tables/t?view=v", "/knowledge-base/spaces/a%2Fb?folder=p"] {
+  for (origin, prefix) in [("https://example.test/sales/?from=home#top", "/sales"), ("https://example.test", "")] {
+    let link = URL(string: origin).flatMap { DocsPlace.teamLink(home: $0, path: path) }
+    if link != "https://example.test" + prefix + path {
+      failures += 1
+      print("FAIL copied team link \(origin) \(path)")
+    }
+  }
+}
 let addresses = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : "mobile/test/docs-native/addresses.txt"
 for line in ((try? String(contentsOfFile: addresses, encoding: .utf8)) ?? "").components(separatedBy: "\n") {
   let pair = line.components(separatedBy: "\t")
@@ -333,6 +342,41 @@ for line in ((try? String(contentsOfFile: addresses, encoding: .utf8)) ?? "").co
   }
 }
 failures += checkSheets()
+for (state, linked) in [("ready", true), ("unavailable", true), ("none", false), ("", false)]
+  where docsWorkbookHasProgress(state) != linked {
+  failures += 1
+  print("FAIL workbook progress actions for \(state)")
+}
+if DocsWorkbookProgressFailure(status: 409, unlinking: true) != .changed
+  || DocsWorkbookProgressFailure(status: 409, unlinking: false) != .changed
+  || DocsWorkbookProgressFailure(status: 503, unlinking: true) != .unlink
+  || DocsWorkbookProgressFailure(status: 400, unlinking: false) != .link {
+  failures += 1
+  print("FAIL workbook progress failure recovery")
+}
+func workbookCopy(_ sheet: String = "outlets", file: String = "file", draft: Int = 0, progress: String = "sales")
+  -> DocsWorkbookCopy {
+  DocsWorkbookCopy(sourceVersionID: file, draftRevision: draft, sheet: sheet, progressVersionID: progress)
+}
+let failedCopy = workbookCopy()
+if failedCopy != workbookCopy() || failedCopy == workbookCopy("first")
+  || failedCopy == workbookCopy(file: "replacement") || failedCopy == workbookCopy(draft: 1)
+  || failedCopy == workbookCopy(progress: "operations") {
+  failures += 1
+  print("FAIL workbook copy error belongs to its worksheet and versions")
+}
+let worksheet = DocsWorkbookRange(sheet: "first", firstRow: 26)
+if worksheet.retry(status: 503) != worksheet || worksheet.retry(status: nil) != worksheet
+  || worksheet.retry(status: 400) != DocsWorkbookRange() || worksheet.retry(status: 413) != DocsWorkbookRange()
+  || worksheet.jump(to: 50, total: 75) != worksheet
+  || worksheet.jump(to: 51, total: 75) != DocsWorkbookRange(sheet: "first", firstRow: 51)
+  || worksheet.jump(to: 76, total: 75) != nil || worksheet.jump(to: 0, total: 0) != nil
+  || worksheet.isEmpty(rowCount: 0, hasMore: false)
+  || DocsWorkbookRange().isEmpty(rowCount: 0, hasMore: true)
+  || !DocsWorkbookRange().isEmpty(rowCount: 0, hasMore: false) {
+  failures += 1
+  print("FAIL workbook page, jump or retry")
+}
 let packageAddresses: [(String, String?)] = [
   ("/knowledge-base/pages/p1?wfPackage=p1&wfFile=content%2Fpages%2Fhome.yaml", "content/pages/home.yaml"),
   ("/knowledge-base/pages/p1?wfPackage=p2&wfFile=content%2Fpages%2Fhome.yaml", nil),

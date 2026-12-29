@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Resume creating your first table",
+  "changes": [
+    "If the first table failed to set up before you opened Tables, Try again now opens the creation form. Cancelling the form clears the request."
+  ]
+}

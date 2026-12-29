@@ -4,7 +4,7 @@
     "find": {
       "title": "Où le trouver",
       "items": [
-        "Ouvrez <strong>Docs</strong> et choisissez <strong>Tableaux</strong> dans sa première colonne. Les tableaux d’un projet se trouvent dans ce projet : ouvrez ses <strong>Docs</strong> et choisissez <strong>Tableaux</strong> en haut.",
+        "Ouvrez <strong>Docs</strong> et choisissez <strong>Tableaux</strong> dans sa première colonne. Les tableaux d’un projet se trouvent dans ce projet : ouvrez ses <strong>Docs</strong> et choisissez <strong>Tableaux</strong> en haut. Si la liste des tableaux actuels ou récemment supprimés ne se charge pas, réessayez sur la même page.",
         "Dans Docs, un spreadsheet, un fichier CSV ou Excel ouvert propose <strong>En faire un tableau</strong> dans ses actions. Cela ouvre l’importation avec ce fichier sélectionné.",
         "Lorsqu’un agent crée ou modifie un tableau dans une conversation, il publie une carte avec <strong>Ouvrir le tableau</strong>."
       ]
@@ -24,7 +24,7 @@
         "Appuyez sur <strong>Créer le tableau</strong>. Le tableau s’ouvre avec trois colonnes que vous pouvez renommer ou supprimer : Nom, Notes et Fait."
       ],
       "after": [
-        "Le premier tableau de votre équipe prend quelques secondes de plus, le temps que Nessie affiche <strong>Préparation des tableaux pour votre équipe…</strong>. Personne n’a rien à appuyer."
+        "Le premier tableau de votre équipe prend quelques secondes de plus, le temps que Nessie affiche <strong>Préparation des tableaux pour votre équipe…</strong>. Personne n’a rien à appuyer. Si vous revenez après un échec de la configuration, choisissez Réessayer pour ouvrir un nouveau formulaire."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Ouvrez <strong>Tableaux</strong> dans Docs et appuyez sur <strong>Importer</strong>, ou utilisez <strong>En faire un tableau</strong> sur un fichier de Docs.",
         "Sous <strong>Où est la liste ?</strong>, choisissez <strong>Téléverser un fichier</strong> pour un CSV ou un Excel, ou <strong>Choisir dans Documents</strong>. Pour un Excel à plusieurs feuilles, choisissez-en une sous <strong>Quelle feuille ?</strong>.",
-        "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges. Si le fichier n'a pas de ligne d'en-têtes, désactivez <strong>La première ligne contient les en-têtes</strong>. La première ligne est alors importée comme une ligne, et les colonnes s'appellent Colonne 1, Colonne 2 et ainsi de suite jusqu'à ce que vous les renommiez.",
+        "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges. Si le fichier n'a pas de ligne d'en-têtes, désactivez <strong>La première ligne contient les en-têtes</strong>. La première ligne est alors importée comme une ligne, et les colonnes s'appellent Colonne 1, Colonne 2 et ainsi de suite jusqu'à ce que vous les renommiez. Vous pouvez modifier le réglage de la ligne d’en-tête jusqu’au lancement de l’importation.",
         "Donnez le <strong>Nom de la table</strong>, choisissez qui peut voir et modifier, et appuyez sur le bouton <strong>Import</strong> affichant le nombre de lignes. Vérifiez l'audience de la table avant d'importer depuis un document restreint.",
         "Vous pouvez quitter la page pendant l’importation. Si vous perdez l’accès à l’équipe, l’importation s’arrête. Les lignes déjà importées restent dans le tableau."
       ],
       "after": [
-        "Lorsque l'importation se termine, vérifiez combien de lignes ont été importées ou ignorées, puis choisissez <strong>Ouvrir la table</strong>."
+        "Si les espaces de documents ou leurs fichiers ne se chargent pas, réessayez dans la même fenêtre de sélection. Lorsque l'importation se termine, vérifiez combien de lignes ont été importées ou ignorées, puis choisissez <strong>Ouvrir la table</strong>. Si l’aperçu, la table de destination ou la progression de l’importation ne s’affiche pas, réessayez. Cela ne lancera pas une deuxième importation. Dans l’application mobile, si vous fermez l’aperçu puis rouvrez l’importation, sélectionnez à nouveau le fichier."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Modifier les lignes et les colonnes",
       "items": [
-        "<strong>Cellules.</strong> Cliquez sur une cellule pour la sélectionner. Tapez, appuyez sur Entrée ou double-cliquez pour la modifier. Entrée enregistre et descend, Tab enregistre et va à droite, Échap la laisse telle quelle. Copier et coller fonctionnent pour une cellule et pour un bloc de cellules.",
-        "<strong>Lignes.</strong> <strong>Ajouter une ligne</strong> ajoute une ligne et place le curseur dans sa première cellule. Cochez des lignes dans la marge de gauche pour les supprimer ou les exporter ensemble.",
-        "<strong>Colonnes.</strong> Le <strong>+</strong> au bout de l’en-tête ajoute une colonne. Le menu de chaque colonne trie, filtre, masque, insère une colonne à côté, la modifie ou la supprime. Faites glisser un en-tête pour déplacer une colonne, ou son bord pour l’élargir.",
+        "<strong>Cellules.</strong> Cliquez sur une cellule pour la sélectionner. Tapez, appuyez sur Entrée ou double-cliquez pour la modifier. Entrée enregistre et descend, Tab enregistre et va à droite, Échap la laisse telle quelle. Copier et coller fonctionnent pour une cellule et pour un bloc de cellules. Si une ligne se déplace pendant la saisie, votre modification la suit. Si une actualisation sépare les cellules sélectionnées, la sélection est annulée. Sur le web, ouvrir le filtre enregistre la modification de la cellule si la valeur est valide.",
+        "<strong>Lignes.</strong> <strong>Ajouter une ligne</strong> ajoute une ligne et place le curseur dans sa première cellule. Cochez des lignes dans la marge de gauche pour les supprimer ou les exporter ensemble. Une case à cocher dans la première cellule reste vide tant que vous ne la cochez pas. Vous pouvez remplir une nouvelle ligne même si la recherche ne donne aucun résultat. La nouvelle ligne reste visible pendant le chargement des lignes suivantes.",
+        "Sur le web, si vous commencez à modifier une autre ligne pendant l’enregistrement de la nouvelle, le curseur reste dans le champ que vous modifiez.",
+        "Sur iOS et Android, la fenêtre de confirmation de suppression se ferme si la recherche, la vue ou les lignes sélectionnées changent.",
+        "<strong>Colonnes.</strong> Le <strong>+</strong> au bout de l’en-tête ajoute une colonne. Le menu de chaque colonne trie, filtre, masque, insère une colonne à côté, la modifie ou la supprime. Faites glisser un en-tête pour déplacer une colonne, ou son bord pour l’élargir. Cliquez sur le nom d’une colonne pour le modifier. Le texte saisi ou collé ici ne modifie pas les cellules sélectionnées.",
         "<strong>Types.</strong> Une colonne est Texte, Texte long, Nombre, Nombre entier, Oui/Non, Date, Date et heure, Choix, E-mail, Lien ou Téléphone. <strong>Ne peut pas être vide</strong> et <strong>Pas de doublons</strong> sont deux interrupteurs dans les paramètres de la colonne.",
-        "<strong>Une valeur qui ne convient pas</strong> laisse la cellule ouverte avec la raison dessous, par exemple « Ce n’est pas un nombre. »",
+        "<strong>Une valeur qui ne convient pas</strong> laisse la cellule ouverte avec la raison dessous, par exemple « Ce n’est pas un nombre. » Sur un téléphone, corrigez la valeur dans le même champ, puis touchez un autre champ pour l’enregistrer. Sur le Web, corrigez la valeur ou appuyez sur Échap avant de changer de filtre ou de vue.",
         "<strong>Changer le type d’une colonne</strong> vous indique d’abord si chaque valeur se convertit, ou combien seraient vidées ; <strong>Afficher ces lignes</strong> permet de les voir.",
         "<strong>Quelqu’un d’autre a modifié la ligne en premier.</strong> La cellule affiche la dernière valeur et un message indique qui l’a changée. <strong>Garder la mienne</strong> remet votre valeur."
       ]
@@ -89,7 +91,7 @@
         "<strong>Trier</strong> ordonne les lignes selon jusqu’à trois colonnes.",
         "<strong>Colonnes</strong> affiche et masque des colonnes.",
         "<strong>Résumer</strong> regroupe les lignes selon une à trois colonnes et affiche, pour chaque groupe, le <strong>Nombre de lignes</strong> et, si vous le voulez, des totaux, des moyennes, la valeur la plus basse ou la plus haute, ou le nombre de valeurs différentes d’une colonne. Cliquez sur un groupe pour voir ses lignes.",
-        "<strong>Rechercher dans ce tableau</strong> trouve les lignes dont une colonne de texte contient ce que vous saisissez.",
+        "<strong>Rechercher dans ce tableau</strong> trouve les lignes dont une colonne de texte contient ce que vous saisissez. Si vous modifiez la recherche ou le filtre, les lignes sont désélectionnées.",
         "La ligne sous la grille peut afficher un total pour chaque colonne : <strong>Ajouter un total</strong>, puis choisissez Rempli, Vide, Valeurs différentes, Total, Moyenne, Le plus bas ou Le plus haut. Elle compte les lignes que montrent le filtre et la recherche.",
         "<strong>Dates dans un filtre.</strong> Une colonne de dates peut aussi être <strong>cette semaine</strong>, <strong>ce mois-ci</strong>, <strong>le mois dernier</strong> ou <strong>dans les derniers… jours</strong>.",
         "<strong>Dates dans une synthèse.</strong> Lorsque vous regroupez par une colonne de dates, choisissez <strong>par jour</strong>, <strong>par semaine</strong>, <strong>par mois</strong> ou <strong>par année</strong>. Le réglage de départ est par mois."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Enregistrer une vue",
       "text": [
-        "Lorsqu’un filtre, un tri ou un résumé est actif, <strong>Enregistrer comme vue</strong> apparaît dans la barre. Donnez un nom à la vue, par exemple « À vérifier ». Elle apparaît comme un onglet au-dessus de la grille, à côté de <strong>Toutes les lignes</strong>, pour tous ceux qui peuvent voir le tableau. Le menu d’une vue la renomme, la met à jour avec ce qui est affiché, ou la supprime. Supprimer une vue ne supprime jamais de lignes."
+        "Lorsqu’un filtre, un tri ou un résumé est actif, <strong>Enregistrer comme vue</strong> apparaît dans la barre. Donnez un nom à la vue, par exemple « À vérifier ». Elle apparaît comme un onglet au-dessus de la grille, à côté de <strong>Toutes les lignes</strong>, pour tous ceux qui peuvent voir le tableau. Le menu d’une vue la renomme, la met à jour avec ce qui est affiché, ou la supprime. Supprimer une vue ne supprime jamais de lignes. Passez à un autre onglet puis revenez pour retrouver les filtres et la recherche enregistrés dans la vue.",
+        "La recherche, les filtres et le tri restent en place quand vous renommez la vue, ajustez la largeur d’une colonne ou ajoutez un total. Quand vous enregistrez ou mettez à jour une vue, toute personne ayant accès au tableau peut voir la recherche enregistrée."
       ]
     },
     "export": {
       "title": "Exporter",
       "steps": [
-        "Ouvrez le menu <strong>Plus</strong> du tableau et choisissez <strong>Exporter</strong>, ou appuyez sur <strong>Exporter ces lignes</strong> après une question.",
-        "Choisissez les lignes affichées ou le tableau entier, et Excel ou CSV.",
+        "Ouvrez le menu <strong>Plus</strong> du tableau et choisissez <strong>Exporter</strong>, ou appuyez sur <strong>Exporter ces lignes</strong> après une question. Pour exporter les lignes affichées, Nessie utilise la recherche et les filtres actifs à l’ouverture de la fenêtre d’exportation.",
+        "Choisissez les lignes affichées ou le tableau entier, et Excel ou CSV. Choisissez les lignes affichées pour conserver l’ordre de tri et exclure les colonnes masquées. Si la sélection est trop grande, sélectionnez moins de lignes ou filtrez le tableau et exportez les lignes affichées.",
         "Appuyez sur <strong>Exporter</strong>. Le fichier se télécharge ; un gros fichier affiche d’abord <strong>Préparation de votre fichier…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Un tableau appartient à toute l’équipe, sauf si vous le limitez à un projet. Il est alors visible de ceux qui peuvent voir ce projet : toute l’équipe pour un projet public, les membres du projet ainsi que les propriétaires et administrateurs de l’organisation pour un projet protégé.",
         "Quiconque peut voir un tableau peut aussi modifier ses lignes et ses colonnes. L’historique et l’annulation sont le filet de sécurité.",
-        "Pour changer qui peut voir un tableau, ouvrez son menu <strong>Plus</strong>, choisissez <strong>Paramètres du tableau</strong> et modifiez <strong>Qui peut le voir et le modifier</strong>. Ouvrir à toute l’équipe le tableau d’un projet n’est proposé qu’à une personne pouvant modifier ce projet, et seule une personne peut le faire, jamais un agent.",
+        "Pour changer qui peut voir un tableau, ouvrez son menu <strong>Plus</strong>, choisissez <strong>Paramètres du tableau</strong> et modifiez <strong>Qui peut le voir et le modifier</strong>. Ouvrir à toute l’équipe le tableau d’un projet n’est proposé qu’à une personne pouvant modifier ce projet, et seule une personne peut le faire, jamais un agent. Pour limiter l’accès à un projet, choisissez son nom dans la liste. L’ouverture de la liste ne modifie pas l’accès.",
         "Un tableau que quelqu’un ne peut pas voir n’apparaît pas dans sa liste. Les équipes ne voient jamais les tableaux des autres équipes."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Dans <strong>Docs</strong>, ouvrez <strong>Tableaux</strong>, saisissez dans <strong>Trouver un tableau par son nom</strong>, puis ouvrez le tableau.",
         "Pour le renommer, appuyez sur son nom en haut, saisissez le nouveau nom et appuyez sur Entrée. Le nom peut aussi être modifié dans <strong>Plus</strong> → <strong>Paramètres du tableau</strong>.",
-        "Pour envoyer quelqu’un vers le tableau, choisissez <strong>Plus</strong> → <strong>Copier le lien</strong>. Il lui faut tout de même l’accès au tableau pour l’ouvrir.",
+        "Pour envoyer quelqu’un vers le tableau, choisissez <strong>Plus</strong> → <strong>Copier le lien</strong>. Il lui faut tout de même l’accès au tableau pour l’ouvrir. Le lien ouvre la vue enregistrée sélectionnée dans les tableaux de l’équipe. Les recherches et les modifications de filtres non enregistrées ne sont pas incluses.",
         "Pour le supprimer, choisissez <strong>Plus</strong> → <strong>Supprimer le tableau</strong> et confirmez."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Annulation et historique",
       "items": [
-        "Les lignes supprimées, les colonnes retirées et les tableaux supprimés sont conservés 30 jours et peuvent être restaurés, qu’une personne ou un agent les ait supprimés.",
-        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>. Pour voir les modifications plus anciennes, utilisez le bouton en bas de l’historique.",
+        "Les lignes supprimées, les colonnes retirées et les tableaux supprimés sont conservés 30 jours et peuvent être restaurés, qu’une personne ou un agent les ait supprimés. Si seules certaines lignes peuvent être restaurées, Nessie indique le nombre de lignes restaurées et la cause de l’erreur.",
+        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>. Pour voir les modifications plus anciennes, utilisez le bouton en bas de l’historique. Si une ligne ou des modifications antérieures ne se chargent pas, réessayez sans quitter la page. Les entrées déjà affichées restent visibles.",
         "<strong>Supprimés récemment</strong>, sous la liste des Tableaux quand elle contient quelque chose, liste les tableaux supprimés avec <strong>Restaurer</strong>. Les propriétaires et administrateurs de l’organisation peuvent aussi choisir <strong>Tout supprimer définitivement</strong>, ce qui est irréversible."
       ]
     },

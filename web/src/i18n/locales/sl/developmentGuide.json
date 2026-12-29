@@ -70,13 +70,13 @@
     "steps": [
       "Odprite <strong>Dev → Naprave</strong> in izberite napravo s klonom.",
       "Na vrhu strani pritisnite <strong>Nova seja</strong>.",
-      "Če računalnik prikaže modele, v oknu nove seje izberite model in raven sklepanja. Možnosti so odvisne od prijavljenega računa in nastavitev dostopa.",
-      "Izberite <strong>Mapo</strong> – mape, ki ste jih dodali v <strong>Dostop</strong> Nessie Computer – in, če je delo globlje v njej, <strong>Podmapo</strong>, na primer <code>apps/web</code>.",
+      "Če računalnik prikaže modele, v oknu nove seje izberite model in raven sklepanja. Možnosti so odvisne od prijavljenega računa in nastavitev dostopa. Če izbrani programski agent ni več na voljo, pred začetkom seje izberite drugega.",
+      "Izberite <strong>Mapo</strong> – mape, ki ste jih dodali v <strong>Dostop</strong> Nessie Computer – in, če je delo globlje v njej, <strong>Podmapo</strong>, na primer <code>apps/web</code>. Če se mape ne naložijo, poskusite znova. Če izbrana mapa ni več na voljo, pred začetkom seje izberite drugo.",
       "Opišite nalogo pod <strong>Kaj naj naredi Codex?</strong> in pritisnite <strong>Začni</strong>.",
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
     "assistant": "Model osebnega asistenta izberete pod <strong>O agentu → Model</strong>. Če ta model teče na lokalnem gostitelju, preverite, ali je gostitelj na spletu. Če programerska seja potrebuje odobritev ali Nessie ne more ugotoviti, ali se je začela, izberite <strong>Odpri pogovor</strong> in preverite odgovor asistenta, preden začnete znova.",
-    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če začetna zahteva ni dosegla Nessie in pogovorno okno ponuja <strong>Poskusi znova</strong>, jo uporabite za ponovitev iste zahteve. Če računalnik ne more odpreti mape, popravite podmapo ali izberite drugo mapo in znova zaženite sejo."
+    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če Nessie ne potrdi zagona, polja ostanejo samo za branje. Izberite <strong>Poskusi znova</strong>, da znova pošljete isto zahtevo. Če računalnik ne more odpreti mape, popravite podmapo ali izberite drugo mapo in znova zaženite sejo."
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",
@@ -218,7 +218,7 @@
       "<strong>Pravila živijo na računalniku.</strong> Mape, programi, spletna mesta in lokalne aplikacije se nastavijo v Nessie Computer in nikjer drugje. Nessie odloča, katere osebe in agenti v ekipi smejo uporabljati računalnik.",
       "<strong>Terminali se spremljajo, vanje se ne tipka.</strong> Navadno okno ukazov v Nessie prikaže svoj živi zaslon; iz Nessie vanj ne more tipkati nihče.",
       "<strong>Vsaka ekipa stoji zase.</strong> Računalnik, povezan z eno ekipo, se nikoli ne prikaže v drugi, tudi ne za isto osebo.",
-      "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati."
+      "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati. Sejo v aplikaciji Nessie lahko zapre samo oseba, ki je povezala računalnik, in le, če je sejo začela aplikacija Nessie."
     ],
     "more": "Za spremljanje nalog, naprav in T3 Code glejte <dev>Dev</dev>. Kako Nessie Computer varuje napravo, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavite Nessie Computer</setup>."
   },

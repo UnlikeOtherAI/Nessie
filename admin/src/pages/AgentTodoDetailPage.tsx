@@ -18,16 +18,17 @@ import {
   useUpdateAgentTodoStep,
   useUpdateAgentTodoTemplate,
 } from '../facades/agent-todos/hooks'
-import { useAgentTriggers } from '../facades/triggers/hooks'
 import { useChannels } from '../facades/channels/hooks'
-import { useApprovalRequests } from '../facades/approvals/hooks'
+import { useTodoTemplateApprovals } from '../facades/approvals/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useToasts } from '../providers/ToastProvider'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
+import { FormField } from '../components/shared/FormField'
+import { Select } from '../components/shared/FormControls'
 import { Pill } from '../components/primitives/Pill'
-import { proposalFor, todoChannels, todoFromTemplate } from '../components/features/agents/todos/todo-detail'
+import { proposalFor, todoCanStart, todoChannels, todoFromTemplate } from '../components/features/agents/todos/todo-detail'
 import { TodoInstanceCard } from '../components/features/agents/todos/TodoInstanceCard'
 import { TodoTemplateCard } from '../components/features/agents/todos/TodoTemplateCard'
 import { TodoItemEditor } from '../components/features/agents/todos/TodoItemEditor'
@@ -47,18 +48,22 @@ type EditorMode = 'template-edit' | 'create-from-template' | 'make-template'
 
 const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const { t } = useTranslation('agents')
+  const { t: channelText } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
   const { me } = useAuthSession()
   const navigate = useOpenRoute()
   const location = useLocation()
   const { pushToast } = useToasts()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const { data: channels = [] } = useChannels()
-  const { privateHomeAvailable, runnableChannels } = todoChannels(agent, channels, todo?.visibility)
+  const channels = useChannels()
+  const { privateHomeAvailable, runnableChannels, scheduleChannels } = todoChannels(
+    agent, channels.data ?? [], todo?.visibility ?? template?.visibility,
+  )
   const canManageTemplates = isOrganizationAdmin || privateHomeAvailable
   const canManageTemplate = template?.visibility === 'private' || isOrganizationAdmin
   const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
-  const { data: triggers = [] } = useAgentTriggers(agent.id, canSchedule)
-  const approvals = useApprovalRequests(Boolean(template))
+  const approvals = useTodoTemplateApprovals(agent.id,
+    template?.status === 'draft' && template.authorType === 'agent' ? template.id : undefined)
   const createTemplate = useCreateAgentTodoTemplate()
   const updateTemplate = useUpdateAgentTodoTemplate()
   const archiveTemplate = useArchiveAgentTodoTemplate()
@@ -68,10 +73,9 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const runTodo = useRunAgentTodo()
   const [editorMode, setEditorMode] = useState<EditorMode | null>(null)
   const [runChannelId, setRunChannelId] = useState('')
-  useEffect(() => {
-    if (runnableChannels.some((channel) => channel.id === runChannelId)) return
-    setRunChannelId(runnableChannels[0]?.id ?? '')
-  }, [runnableChannels, runChannelId])
+  const target = channels.isSuccess
+    ? runnableChannels.find((channel) => channel.id === runChannelId) ?? runnableChannels[0] : undefined
+  const pending = runTodo.isPending || cancelTodo.isPending || updateStep.isPending
 
   const saveTemplate = async (value: {
     name: string
@@ -105,11 +109,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   }
 
   const run = (record: AgentTodoRecord) => {
-    const target = runnableChannels.find((channel) => channel.id === runChannelId)
-    if (!target) {
-      pushToast({ body: t('todos.instances.noChannel'), title: t('todos.startFailed') })
-      return
-    }
+    if (!target || pending || !todoCanStart(record)) return
     runTodo.mutate({ agentId: agent.id, channelId: target.id, todoId: record.id }, {
       onError: (error) => pushToast({ body: error.message, title: t('todos.startFailed') }),
     })
@@ -148,28 +148,29 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               </button>
             </div>
             {!canManageTemplates ? <p className="text-xs text-[color:var(--tx3)]">{t('todos.ownerOnly')}</p> : null}
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
-                <span>{t('todos.instances.channelForRun')}</span>
-                <select
-                  aria-label={t('todos.instances.channelForRun')}
-                  className="admin-input max-w-full"
-                  onChange={(event) => setRunChannelId(event.target.value)}
-                  value={runChannelId}
-                >
-                  <option value="">{t('todos.instances.noChannel')}</option>
-                  {runnableChannels.map((channel) => (
-                    <option key={channel.id} value={channel.id}>#{channel.label}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            {todoCanStart(todo) ? (
+              <QueryState className="py-2" query={channels} loadingLabel={common('loading')}
+                errorLabel={channelText('channels.listLoadFailed')}
+                isEmpty={!target} emptyLabel={t('todos.instances.noChannel')}>
+                {() => (
+                  <FormField className="min-w-0" label={t('todos.instances.channelForRun')}>
+                    <Select className="w-full min-w-0 max-w-full sm:w-auto" disabled={pending} size="compact"
+                      onChange={(event) => setRunChannelId(event.target.value)} value={target?.id ?? ''}>
+                      {runnableChannels.map((channel) => (
+                        <option key={channel.id} value={channel.id}>#{channel.label}</option>
+                      ))}
+                    </Select>
+                  </FormField>
+                )}
+              </QueryState>
+            ) : null}
             <TodoInstanceCard
               agent={agent}
               currentUserId={me?.user.id}
               isOrganizationAdmin={isOrganizationAdmin}
               onCancel={(record) => cancelTodo.mutate({ agentId: agent.id, todoId: record.id }, { onError: (error) => pushToast({ body: error.message, title: t('todos.cancelFailed') }) })}
-              onRun={run}
+              onRun={target ? run : undefined}
+              pending={pending}
               onUpdateStep={(record, stepKey, status: AgentTodoStepStatus) => updateStep.mutate({ agentId: agent.id, todoId: record.id, stepKey, status }, { onError: (error) => pushToast({ body: error.message, title: t('todos.updateStepFailed') }) })}
               todo={todo}
             />
@@ -211,13 +212,12 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               canManageTemplates={canManageTemplate}
               canSchedule={canSchedule}
               agent={agent}
-              channels={channels}
+              channels={scheduleChannels}
               onArchive={archive}
               onEdit={() => setEditorMode('template-edit')}
               onRefuseOwnerAction={refuseOwnerAction}
-              proposal={proposalFor(approvals.data, template.id)}
+              proposal={proposalFor(approvals.isSuccess ? approvals.data : undefined, template)}
               template={template}
-              trigger={triggers.find((trigger) => trigger.config.todoTemplateId === template.id)}
             />
             {editorMode === 'template-edit' || editorMode === 'create-from-template' ? (
               <TodoItemEditor
@@ -296,6 +296,7 @@ export const AgentTodoDetailPage = () => {
   }
   return (
     <DetailPage
+      key={item.id}
       agent={agent}
       onBack={back}
       todo={todoId ? todoQuery.data : undefined}

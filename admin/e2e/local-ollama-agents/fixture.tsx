@@ -21,6 +21,7 @@ import { AgentModelChip } from '../../src/components/features/model-tiers/AgentM
 import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
 import type { ChannelRecord } from '../../src/lib/api-client'
 import { activateTeamContent } from '../../src/lib/team-content-context'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import '../../src/styles.css'
@@ -144,6 +145,12 @@ const availability = (agentId: string) => ({
     : availabilityMode === 'short-lived' ? 750 : 60_000)).toISOString(),
 })
 
+const manualContext = new URLSearchParams(location.search).get('context') === 'manual'
+const otherComputer = {
+  ...unknownContextOption, displayName: 'Studio 7B', localInferenceHostId: HOST_DESKTOP,
+}
+let answerContext: ((accepted: boolean) => void) | undefined
+
 const client = {
   delete: async (path: string) => { calls.push({ method: 'DELETE', path }) },
   get: async (path: string) => {
@@ -192,7 +199,14 @@ const client = {
   },
   put: async (path: string, body: unknown) => {
     calls.push({ body, method: 'PUT', path })
-    if (path.endsWith('/model-context')) return { ok: true }
+    if (path.endsWith('/model-context')) {
+      if (manualContext) {
+        const accepted = await new Promise<boolean>(resolve => { answerContext = resolve })
+        answerContext = undefined
+        if (!accepted) throw new Error('Fixture context refused')
+      }
+      return { ok: true }
+    }
     if (path.endsWith('/inference.localAgents.enabled') && body && typeof body === 'object' && 'value' in body) {
       teamEnabled = (body as { value: unknown }).value === true
     }
@@ -238,12 +252,17 @@ const Designer = () => {
             void save(option)
           }
         }}
-        options={strataPicker ? [openAiOption] : [localOption, openAiOption, unknownContextOption, personalOption]}
+        options={strataPicker ? [openAiOption] : manualContext ? [localOption, unknownContextOption, otherComputer]
+          : [localOption, openAiOption, unknownContextOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
         teamAgent
       />
+      {manualContext ? <>
+        <button onClick={() => answerContext?.(false)} type="button">Refuse context save</button>
+        <button onClick={() => answerContext?.(true)} type="button">Finish context save</button>
+      </> : null}
       <button className="admin-button admin-button-primary w-fit" onClick={() => void save()} type="button">
         Save agent
       </button>
@@ -298,8 +317,8 @@ const AvailabilitySurfaces = () => {
   })
   return <section className="grid gap-3" data-testid="availability-surfaces">
     <div data-testid="local-chat-header"><ChannelHeader
-      activeCall={false} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
-      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      activeCall={null} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
+      callEligible={false} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Local conversation', title: 'Maxis' }} conversationRename={null}
       conversationAgent={null} onOpenRoute={() => undefined}
       externalAgentIdentity={null} isExternalAgentConversation={false} isPersonalAssistantConversation={false}
@@ -334,9 +353,9 @@ const PersonalAssistantConversation = () => {
   const location = useLocation()
   return <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="pa-conversation">
     <ChannelHeader
-      activeCall={false} activeChannel={paChannel} boundAgents={[personalAssistant]}
+      activeCall={null} activeChannel={paChannel} boundAgents={[personalAssistant]}
       chatToolAgents={[personalAssistant]}
-      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      callEligible={false} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Personal Assistant', title: 'New conversation' }}
       conversationRename={null} externalAgentIdentity={null} isExternalAgentConversation={false}
       conversationAgent={null} onOpenRoute={() => undefined}
@@ -388,15 +407,20 @@ const Fixture = () => (
 )
 
 await initializeLocalization()
-activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
-  organizationId: 'fixture-org', teamId: 'team-design' })
+const context = { organizationId: 'fixture-org', teamId: 'team-design' }
+const user = { id: 'fixture-owner', roleIds: ['owner'] }
+// AgentModelChip scopes tier offers to the viewer, even before private funding resolves.
+const session = { me: { context, user }, sessionState: 'authenticated', token: null } as unknown as AuthSessionContextValue
+activateTeamContent({ apiOrigin: 'https://fixture.test', userId: user.id, ...context })
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
       {/* The team path is the router's basename, exactly as on a tenant host. */}
       <MemoryRouter basename="/unlikeotherai" initialEntries={['/unlikeotherai/admin/channels/pa-chat']}>
-        <Fixture />
+        <AuthSessionContext.Provider value={session}>
+          <Fixture />
+        </AuthSessionContext.Provider>
       </MemoryRouter>
     </ApiClientProvider>
   </QueryClientProvider>,

@@ -81,6 +81,7 @@ export const PairingDecision = ({
   children,
   clientName,
   credentialExpiresAt,
+  disabled = false,
   granted,
   lastsWhileUsed,
   mail,
@@ -93,6 +94,7 @@ export const PairingDecision = ({
   children?: ReactNode
   clientName: string
   credentialExpiresAt: string
+  disabled?: boolean
   granted: AgentAccessScope[]
   /** Until revoked or 90 days unused, instead of a date. */
   lastsWhileUsed?: boolean
@@ -117,7 +119,7 @@ export const PairingDecision = ({
   const superUser = useIsSuperAdmin()
   const grantedStandard = granted.filter(scope => !APPROVAL_SCOPES.includes(scope))
   return (
-    <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
+    <fieldset className="grid min-w-0 gap-3 rounded-lg border border-[var(--bd)] p-3" disabled={disabled}>
       <div className="grid gap-1">
         <div className="text-sm font-medium text-[var(--tx)]">
           <span className="font-semibold">{clientName}</span>
@@ -184,6 +186,6 @@ export const PairingDecision = ({
           onChange={teamAvatar.onChange}
         />
       ) : null}
-    </div>
+    </fieldset>
   )
 }

@@ -5,7 +5,8 @@
       "title": "Novinky a poznámky k vydaniam Nessie",
       "text": [
         "Otvorte ponuku účtu a vyberte <strong>Novinky</strong>. Neprečítané novinky sa zobrazia ako prvé. Inak sa otvoria <strong>Poznámky k vydaniu</strong>. Rozbaľte verziu a pozrite si zmeny. Staršie verzie zobrazíte voľbou <strong>Načítať ďalšie</strong>.",
-        "Na iPhone, iPade a Androide sa po aktualizácii aplikácie raz zobrazia novinky pre vaše zariadenie. Prepínačom môžete automatické zobrazovanie vypnúť. Ak si chcete novinky prečítať alebo znova zapnúť ich zobrazovanie, otvorte <strong>Novinky</strong> → <strong>Poznámky k vydaniu</strong>."
+        "Na iPhone, iPade a Androide sa po aktualizácii aplikácie raz zobrazia novinky pre vaše zariadenie. Prepínačom môžete automatické zobrazovanie vypnúť. Ak si chcete novinky prečítať alebo znova zapnúť ich zobrazovanie, otvorte <strong>Novinky</strong> → <strong>Poznámky k vydaniu</strong>.",
+        "Superpoužívatelia zverejňujú novinky pre všetkých v ponuke <strong>Superpoužívatelia → Oznámenia</strong>. Ak sa obrázok nenahrá, skúste to znova v tom istom editore, aby nevznikol druhý koncept. Po zatvorení editora sa vrátite na stránku zoznamu s daným článkom. Ak sa odkaz na článok nenačíta, skúste to znova. Článok sa otvorí v editore."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Ak chcete pre svoj účet vybrať <strong>Tému</strong>, otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Farby</strong>. Pozrite si <themes>Výber témy</themes>.",
         "V časti <strong>Štýly</strong> vyberte <strong>Veľkosť textu</strong> alebo <strong>Štýl navigácie</strong>. <strong>Klasický</strong> zobrazuje konverzácie agenta vedľa chatu. <strong>Strom</strong> ich zobrazuje pod agentom v ľavej ponuke a otvára dokumenty ako strom.",
         "Ak to aplikácia podporuje, zmeňte v časti <strong>Štýly</strong> <strong>Ikonu aplikácie</strong>.",
-        "Jazyk Nessie zmeníte v ponuke účtu, kde vyberte <strong>Jazyk</strong>."
+        "Jazyk Nessie zmeníte v ponuke účtu, kde vyberte <strong>Jazyk</strong>.",
+        "Ak je na webe k dispozícii iba písomná pomoc, panel pomoci otvoríte aj zatvoríte rovnakým tlačidlom v záhlaví."
       ],
       "after": [
         "<strong>Portréty agentov</strong> nastavujú, ako sa kreslia agenti vášho tímu. Pozrite si <portraits>portréty agentov</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Vyberte, ktoré upozornenia sa k vám dostanú",
       "text": [
-        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>. Rovnaké ovládacie prvky sú aj v časti <strong>Profil</strong>. Zmeny sa ukladajú priebežne."
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>. Rovnaké ovládacie prvky sú aj v časti <strong>Profil</strong>. Zmeny sa ukladajú priebežne. Ak na webe počas ukladania prejdete z jednej stránky na druhú, zmena sa po uložení zobrazí aj na novej stránke."
       ],
       "items": [
         "V časti <strong>Push</strong> použite <strong>Push zapnutý</strong> na riadenie doručovania a v časti <strong>Upozorniť ma na</strong> vyberte druhy. Pozrite si <kinds>čo každý druh posiela</kinds>.",
         "Vypnite <strong>Zobraziť text správy</strong>, aby sa text správ neobjavoval v push upozorneniach. Upozornenia na priame správy zobrazujú názov konverzácie len vtedy, keď sa líši od mena odosielateľa.",
         "Keď je zapnuté zobrazovanie textu správ, upozornenia na odpovede dlhšie ako 20 slov môžu zobraziť jednoriadkové zhrnutie od agenta. Pri kratších odpovediach sa zobrazí text správy.",
-        "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu.",
+        "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu. Ak vo webovej verzii opustíte pole s neúplným časom, obnoví sa predchádzajúci čas.",
         "Ak chcete pozastaviť upozornenia na všetkých zariadeniach Nessie, použite <strong>Režim sústredenia</strong> → <strong>Pozastaviť rozptýlenia</strong>. Pozastaví push upozornenia, odznaky aplikácie a zvýraznenie neprečítaných položiek, kým ho nevypnete.",
         "V podporovanom prehliadači zapnite <strong>Upozornenia prehliadača</strong> a povoľte upozornenia, keď sa prehliadač opýta. Ak ste ich predtým zablokovali, zmeňte povolenie v nastaveniach prehliadača."
       ]
@@ -70,7 +72,7 @@
       "title": "Stlmte alebo zrušte stlmenie konverzácie",
       "steps": [
         "Otvorte konverzáciu a prejdite do <strong>Podrobnosti</strong> → <strong>Upozornenia</strong>.",
-        "Zapnite <strong>Stlmiť túto konverzáciu</strong>.",
+        "Zapnite <strong>Stlmiť túto konverzáciu</strong>. Prepínač zobrazuje uloženú voľbu. Nemusíte čakať, kým sa zoznam konverzácií aktualizuje.",
         "Ak to chcete zrušiť, vráťte sa do nastavení konverzácie alebo otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong> → <strong>Stlmené konverzácie</strong> a pri nej stlačte <strong>Zrušiť stlmenie</strong>."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Otvorte ponuku účtu a vyberte <strong>Nastaviť stav</strong>, alebo <strong>Upraviť stavy</strong>, keď nejaký máte. Môžete tiež otvoriť <strong>Vaše nastavenia</strong> → <strong>Stav</strong>.",
-        "Pre bežný stav stlačte pri <strong>Rýchle pridanie</strong> možnosť <strong>Na stretnutí</strong>, <strong>Chorý</strong> alebo <strong>Dovolenka</strong>. Stav sa vytvorí a zapne.",
+        "Pre bežný stav stlačte pri <strong>Rýchle pridanie</strong> možnosť <strong>Na stretnutí</strong>, <strong>Chorý</strong> alebo <strong>Dovolenka</strong>. Ak už máte tento stav uložený, Nessie ho zapne. Ak sa zoznam nenačíta alebo neobnoví, najprv vyberte <strong>Skúsiť znova</strong>.",
         "Pre vlastný stav stlačte <strong>Nový stav</strong>, vyberte <strong>Ikonu</strong>, napíšte <strong>Popis</strong> a stlačte <strong>Pridať stav</strong>.",
-        "Na stránke stavu vyberte <strong>Automaticky zrušiť</strong>: <strong>Nikdy</strong> alebo čas od 15 minút do 24 hodín. Nový stav sa nastaví na zrušenie po 1 hodine.",
-        "Zapnite <strong>Aktívny</strong>, aby sa zobrazil."
+        "Na stránke stavu vyberte <strong>Automaticky zrušiť</strong>: <strong>Nikdy</strong> alebo čas od 15 minút do 24 hodín. Nový stav sa nastaví na zrušenie po 1 hodine. Ak sa zmena na webe neuloží, vyberte <strong>Skúsiť znova</strong>.",
+        "Na webe vyberte <strong>Ručné zapnutie</strong>. Váš výber má prednosť pred plánom, kým ho nezrušíte alebo nevyprší jeho platnosť."
       ],
       "after": [
         "Naraz môže byť zapnutý iba jeden stav. Vaše stavy sú tiež uvedené v ponuke účtu: vyberte jeden, aby sa zobrazil, alebo použite <strong>Zrušiť stav</strong>, aby sa odstránil."
@@ -243,7 +245,8 @@
         "Stlačte <strong>Pridať plán</strong>."
       ],
       "after": [
-        "Stav sa zapne sám v naplánovanom čase. Ručné vypnutie nezastaví plán, ktorý práve beží."
+        "Stav sa zapne sám v naplánovanom čase. Ručné vypnutie nezastaví plán, ktorý práve beží.",
+        "Ak sa uložia len niektoré dni, skúste to znova. Nessie preskočí už uložené dni. Ak sa odstránili iba niektoré dni, skúste to znova a odstráňte zostávajúce dni."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Nahrajte vlastnú tému",
       "text": [
-        "Správcovia tímu môžu pridávať témy pre svoj tím. Správcovia organizácie ich môžu pridávať pre tím alebo pre celú organizáciu."
+        "Správcovia tímu môžu pridávať témy pre svoj tím. Správcovia organizácie ich môžu pridávať pre tím alebo pre celú organizáciu. Vo webovej aplikácii sa ukážka zavrie, ak stratíte oprávnenie nahrávať motívy pre vybraný tím alebo organizáciu."
       ],
       "steps": [
         "V časti <strong>Farby</strong> stlačte <strong>Nahrať vlastnú tému</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Vaše pripojené účty",
       "text": [
-        "<strong>Pripojené účty</strong> vypisuje prihlásenia, ktoré máte u iných služieb, jednu kartu pre každý účel. Google má vlastnú stránku, <strong>Google</strong>; pozrite si <googleGuide>Pripojenie Google Workspace</googleGuide>."
+        "<strong>Pripojené účty</strong> vypisuje prihlásenia, ktoré máte u iných služieb, jednu kartu pre každý účel. Google má vlastnú stránku, <strong>Google</strong>; pozrite si <googleGuide>Pripojenie Google Workspace</googleGuide>.",
+        "Ak služba vyžaduje kľúč alebo token, zadajte ho pri pripájaní zdroja v nastaveniach tabule. Účet sa potom zobrazí tu. Ak sa zoznam nenačíta, vedľa chybového hlásenia vyberte možnosť Skúsiť znova. Už načítané účty môžete naďalej otvárať."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Na spodku <strong>Profil</strong>, kde vaša Nessie zbiera počty produktu, je v časti <strong>Pomôžte zlepšiť Nessie</strong> jeden prepínač: <strong>Zdieľať počty produktu</strong>. Je predvolene zapnutý a platí pre prehliadač alebo aplikáciu, ktorú používate."
       ],
       "items": [
-        "Počíta sa: otvorené oblasti, čas aktivity, dokončené alebo neúspešné odoslania správ, vytvorenie úloh a dokumentov, platforma a približná krajina.",
+        "Nessie zaznamenáva počet otvorení sekcií a čas aktivity podľa platformy a odhadovanej krajiny. Na webe a v počítačovej aplikácii počíta aj úspešné a neúspešné pokusy o odoslanie správ a vytvorenie úloh a dokumentov.",
         "Nezahŕňa sa: mená, identifikátory účtu alebo zariadenia, text správ, názvy dokumentov, adresy stránok ani presná poloha.",
-        "Vypnutím sa vymažú počty, ktoré ešte neboli odoslané. Denné súčty, ktoré už boli zlúčené, sa pre jednu osobu nedajú odstrániť."
+        "Vypnutím sa vymažú počty, ktoré ešte neboli odoslané. Denné súčty, ktoré už boli zlúčené, sa pre jednu osobu nedajú odstrániť.",
+        "Ak sa výber nepodarí uložiť, zdieľanie zostane vypnuté aj po zmene tímu. Pred zatvorením aplikácie alebo karty skúste vypnutie uložiť znova."
       ]
     }
   }

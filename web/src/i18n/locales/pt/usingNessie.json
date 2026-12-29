@@ -5,7 +5,8 @@
       "text": [
         "Quando você abre o endereço do Nessie da sua equipe, começa em <strong>Canais</strong>. Use a navegação à esquerda no computador ou as abas na parte inferior do telefone para alternar entre as áreas. No navegador do telefone, confira <strong>Mais</strong> se uma aba estiver fora de vista.",
         "Volte a <strong>Canais</strong> para <conversations>retomar uma conversa</conversations>, abra <strong>Projetos</strong> para <projects>encontrar um projeto</projects> ou abra <strong>Documentos</strong> para <documents>encontrar um arquivo</documents>.",
-        "Use <strong>Canais recentes</strong> para voltar rapidamente a uma conversa que você visitou. No computador, use <strong>Voltar</strong> e <strong>Avançar</strong> na barra superior para refazer o caminho percorrido."
+        "Use <strong>Canais recentes</strong> para voltar rapidamente a uma conversa que você visitou. No computador, use <strong>Voltar</strong> e <strong>Avançar</strong> na barra superior para refazer o caminho percorrido.",
+        "Quando muda de página na Web, o Nessie cancela qualquer anúncio pendente do leitor de ecrã sobre o título da página anterior. Se a nova página ainda estiver a carregar, o Nessie espera que o título apareça antes de o anunciar."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "O sino de <strong>Alertas</strong> mostra o que precisa da sua atenção, como menções, convites e solicitações de aprovação. No computador, selecione-o na barra superior para ver alertas recentes e escolha <strong>Mostrar todos</strong> para a lista completa. No telefone, vá para <strong>Canais</strong> e toque no sino do cabeçalho para abrir a lista."
       ],
       "items": [
-        "Abra um alerta para marcá-lo como lido e ir ao item a que ele se refere.",
-        "Escolha <strong>Somente não lidos</strong> na página <strong>Alertas</strong> para ver o que resta. Escolha <strong>Marcar todos como lidos</strong> para limpar os alertas não lidos juntos."
+        "Abra um alerta para marcá-lo como lido e ir ao item a que ele se refere. Na aplicação para iOS, se não for possível marcar o alerta como lido, tente novamente com o botão por baixo do alerta. No Android, se um alerta continuar como não lido após um erro, tente de novo ao lado do alerta sem reabrir o link.",
+        "Escolha <strong>Somente não lidos</strong> na página <strong>Alertas</strong> para ver o que resta. Escolha <strong>Marcar todos como lidos</strong> para limpar os alertas não lidos juntos. Ao alterar o filtro, os alertas mais recentes aparecem primeiro. Ao marcar todos os alertas como lidos, a lista de alertas por ler volta à primeira página. Se vir alertas por ler, pode marcá-los todos como lidos mesmo que o número não apareça. Se não conseguir, tente novamente na mesma lista."
       ],
       "after": [
+        "Se ler todos os alertas da página anterior noutro dispositivo, o Nessie mostra na Web os alertas por ler mais recentes. No aplicativo móvel, os alertas recentes que você leu em outro dispositivo saem da lista de não lidos quando ela é atualizada. No Android, se não for possível carregar mais alertas, conversas ou gatilhos concluídos, tente de novo no fim da lista sem perder sua posição.",
         "Para conversas e respostas por ler, abra a <inbox>Caixa de entrada</inbox> no topo de <strong>Canais</strong>. Veja <conversations>ler e gerir conversas</conversations> para esses controlos, ou <settings>As suas definições</settings> para as notificações."
       ]
     },

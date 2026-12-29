@@ -4,7 +4,7 @@
     "find": {
       "title": "Unde o găsiți",
       "items": [
-        "Deschideți <strong>Documente</strong> și alegeți <strong>Tabele</strong> din prima coloană. Tabelele unui proiect sunt în acel proiect: deschideți <strong>Documente</strong> din proiect și alegeți <strong>Tabele</strong> din partea de sus.",
+        "Deschideți <strong>Documente</strong> și alegeți <strong>Tabele</strong> din prima coloană. Tabelele unui proiect sunt în acel proiect: deschideți <strong>Documente</strong> din proiect și alegeți <strong>Tabele</strong> din partea de sus. Dacă lista tabelelor existente sau șterse recent nu se încarcă, încercați din nou pe aceeași pagină.",
         "În Documente, un spreadsheet, un fișier CSV sau Excel deschis are <strong>Creați un tabel din acesta</strong> printre acțiuni. Deschide importul cu fișierul acela ales.",
         "Când un agent creează sau modifică o tabelă într-o conversație, postează un card cu <strong>Deschide tabela</strong>."
       ]
@@ -24,7 +24,7 @@
         "Apăsați <strong>Creați tabela</strong>. Tabela se deschide cu trei coloane pe care le puteți redenumi sau șterge: Nume, Note și Gata."
       ],
       "after": [
-        "Prima tabelă creată de echipa dumneavoastră durează câteva secunde în plus, cât timp Nessie afișează <strong>Tabelele se pregătesc pentru echipa dumneavoastră…</strong>. Nu trebuie să apăsați nimic."
+        "Prima tabelă creată de echipa dumneavoastră durează câteva secunde în plus, cât timp Nessie afișează <strong>Tabelele se pregătesc pentru echipa dumneavoastră…</strong>. Nu trebuie să apăsați nimic. Dacă reveniți după o configurare nereușită, alegeți „Încercați din nou” pentru a deschide un formular nou."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Deschideți <strong>Tabele</strong> din Documente și apăsați <strong>Importă</strong>, sau folosiți <strong>Creați un tabel din acesta</strong> pentru un fișier din Documente.",
         "Sub <strong>Unde este lista?</strong>, alegeți <strong>Încărcați un fișier</strong> pentru un fișier CSV sau Excel, ori <strong>Alegeți din Documente</strong>. Pentru un fișier Excel cu mai multe foi, alegeți una sub <strong>Ce foaie?</strong>.",
-        "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late. Dacă fișierul nu are un rând de antete, dezactivați <strong>Primul rând conține antetele</strong>. Primul rând este atunci importat ca rând, iar coloanele se numesc Coloana 1, Coloana 2 și așa mai departe, până le redenumiți.",
+        "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late. Dacă fișierul nu are un rând de antete, dezactivați <strong>Primul rând conține antetele</strong>. Primul rând este atunci importat ca rând, iar coloanele se numesc Coloana 1, Coloana 2 și așa mai departe, până le redenumiți. Puteți modifica setarea pentru rândul de antet până când începeți importul.",
         "Dați numele tabelului <strong></strong>, alegeți cine îl poate vedea și schimba și apăsați butonul <strong>Import</strong> care arată numărul de rânduri. Verificați audiența tabelului înainte de a importa dintr-un document restricționat.",
         "Puteți părăsi pagina în timpul importului. Dacă pierdeți accesul la echipă, importul se oprește. Rândurile deja importate rămân în tabel."
       ],
       "after": [
-        "Când se termină importul, verificați câte rânduri au fost importate sau au fost omise, apoi alegeți <strong>Open table</strong>."
+        "Dacă spațiile de documente sau fișierele din ele nu se încarcă, încearcă din nou în aceeași fereastră de selecție. Când se termină importul, verificați câte rânduri au fost importate sau au fost omise, apoi alegeți <strong>Deschideți tabelul</strong>. Dacă previzualizarea, tabelul de destinație sau progresul importului nu se încarcă, încercați din nou. Nu va începe un al doilea import. În aplicația mobilă, dacă închizi previzualizarea și redeschizi importul, alege din nou fișierul."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Editați rânduri și coloane",
       "items": [
-        "<strong>Celule.</strong> Faceți clic pe o celulă pentru a o selecta. Tastați, apăsați Enter sau faceți dublu clic pentru a edita. Enter salvează și coboară, Tab salvează și trece la dreapta, Escape o lasă cum era. Copierea și lipirea funcționează pentru o celulă și pentru un bloc de celule.",
-        "<strong>Rânduri.</strong> <strong>Adaugă rând</strong> adaugă un rând și pune cursorul în prima lui celulă. Bifați rândurile din marginea din stânga ca să le ștergeți sau exportați împreună.",
-        "<strong>Coloane.</strong> <strong>+</strong> de la capătul antetului adaugă o coloană. Meniul fiecărei coloane sortează, filtrează, ascunde, inserează o coloană alături, editează sau elimină. Trageți un antet ca să mutați o coloană, sau marginea lui ca să o faceți mai lată.",
+        "<strong>Celule.</strong> Faceți clic pe o celulă pentru a o selecta. Tastați, apăsați Enter sau faceți dublu clic pentru a edita. Enter salvează și coboară, Tab salvează și trece la dreapta, Escape o lasă cum era. Copierea și lipirea funcționează pentru o celulă și pentru un bloc de celule. Dacă rândul se mută în timp ce scrieți, modificarea se mută odată cu el. Dacă o reîmprospătare separă celulele selectate, selecția se anulează. În versiunea web, deschiderea filtrului salvează modificarea celulei dacă valoarea este validă.",
+        "<strong>Rânduri.</strong> <strong>Adaugă rând</strong> adaugă un rând și pune cursorul în prima lui celulă. Bifați rândurile din marginea din stânga ca să le ștergeți sau exportați împreună. O casetă de selectare din prima celulă rămâne goală până când o bifați. Puteți completa un rând nou chiar dacă nu găsiți nimic la căutare. Rândul nou rămâne vizibil în timp ce se încarcă alte rânduri.",
+        "Pe web, dacă începi să editezi alt rând în timp ce se salvează cel nou, cursorul rămâne în câmpul pe care îl editezi.",
+        "Pe iOS și Android, fereastra de confirmare a ștergerii se închide dacă se schimbă căutarea, vizualizarea sau rândurile selectate.",
+        "<strong>Coloane.</strong> <strong>+</strong> de la capătul antetului adaugă o coloană. Meniul fiecărei coloane sortează, filtrează, ascunde, inserează o coloană alături, editează sau elimină. Trageți un antet ca să mutați o coloană, sau marginea lui ca să o faceți mai lată. Faceți clic pe numele coloanei pentru a-l schimba. Textul tastat sau lipit aici nu modifică celulele selectate.",
         "<strong>Tipuri.</strong> O coloană poate fi Text, Text lung, Număr, Număr întreg, Da/Nu, Dată, Dată și oră, Alegere, E-mail, Link sau Telefon. <strong>Nu poate fi goală</strong> și <strong>Fără duplicate</strong> sunt două comutatoare din setările coloanei.",
-        "<strong>O valoare care nu se potrivește</strong> ține celula deschisă, cu motivul dedesubt, de exemplu „Asta nu este un număr.”",
+        "<strong>O valoare care nu se potrivește</strong> ține celula deschisă, cu motivul dedesubt, de exemplu „Asta nu este un număr.” Pe telefon, corectează valoarea în același câmp, apoi atinge alt câmp pentru a o salva. Pe web, corectează valoarea sau apasă Escape înainte de a schimba filtrul sau vizualizarea.",
         "<strong>Schimbarea tipului unei coloane</strong> vă spune mai întâi dacă fiecare valoare se convertește sau câte ar fi golite, cu <strong>Arată aceste rânduri</strong> ca să le vedeți.",
         "<strong>Altcineva a modificat rândul înaintea dumneavoastră.</strong> Celula arată cea mai nouă valoare, iar un mesaj spune cine a schimbat-o. <strong>Folosește-o pe a mea</strong> pune la loc valoarea dumneavoastră."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sortare</strong> ordonează rândurile după până la trei coloane.",
         "<strong>Coloane</strong> arată și ascunde coloane.",
         "<strong>Sumarizare</strong> grupează rândurile după una până la trei coloane și arată, pentru fiecare grup, <strong>Numărul de rânduri</strong> și, dacă doriți, totaluri, medii, cea mai mică sau cea mai mare valoare sau câte valori diferite are o coloană. Faceți clic pe un grup ca să vedeți rândurile lui.",
-        "<strong>Căutați în această tabelă</strong> găsește rândurile în care orice coloană de text conține ce tastați.",
+        "<strong>Căutați în această tabelă</strong> găsește rândurile în care orice coloană de text conține ce tastați. Când modificați căutarea sau filtrul, se anulează selecția rândurilor.",
         "Linia de sub grilă poate arăta un total pentru fiecare coloană: <strong>Adaugă un total</strong>, apoi alegeți Completate, Goale, Valori diferite, Total, Medie, Cea mai mică sau Cea mai mare. Numără rândurile pe care le arată filtrul și căutarea.",
         "<strong>Date într-un filtru.</strong> O coloană de date poate fi și <strong>această săptămână</strong>, <strong>această lună</strong>, <strong>luna trecută</strong> sau <strong>în ultimele… zile</strong>.",
         "<strong>Date într-un sumar.</strong> Când grupați după o coloană de date, alegeți <strong>pe zi</strong>, <strong>pe săptămână</strong>, <strong>pe lună</strong> sau <strong>pe an</strong>. Începe cu luna."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Salvați o vizualizare",
       "text": [
-        "Când un filtru, o sortare sau un sumar este activ, în bară apare <strong>Salvează ca vizualizare</strong>. Dați vizualizării un nume, de exemplu „De cercetat”. Ea apare ca un filă deasupra grilei, lângă <strong>Toate rândurile</strong>, pentru toți cei care pot vedea tabela. Meniul unei vizualizări o redenumește, o actualizează cu ce se afișează sau o șterge. Ștergerea unei vizualizări nu șterge niciodată rânduri."
+        "Când un filtru, o sortare sau un sumar este activ, în bară apare <strong>Salvează ca vizualizare</strong>. Dați vizualizării un nume, de exemplu „De cercetat”. Ea apare ca un filă deasupra grilei, lângă <strong>Toate rândurile</strong>, pentru toți cei care pot vedea tabela. Meniul unei vizualizări o redenumește, o actualizează cu ce se afișează sau o șterge. Ștergerea unei vizualizări nu șterge niciodată rânduri. Treci la altă filă și revino pentru a restabili filtrele și căutarea salvate în vizualizare.",
+        "Căutarea, filtrele și sortarea se păstrează când redenumești vizualizarea, schimbi lățimea unei coloane sau adaugi un total. Când salvezi sau actualizezi o vizualizare, oricine poate deschide tabelul vede căutarea salvată."
       ]
     },
     "export": {
       "title": "Exportați",
       "steps": [
-        "Deschideți meniul <strong>Mai multe</strong> al tabelei și alegeți <strong>Exportă</strong>, sau apăsați <strong>Exportă aceste rânduri</strong> după o întrebare.",
-        "Alegeți rândurile afișate sau întreaga tabelă, și Excel sau CSV.",
+        "Deschideți meniul <strong>Mai multe</strong> al tabelei și alegeți <strong>Exportă</strong>, sau apăsați <strong>Exportă aceste rânduri</strong> după o întrebare. Pentru exportul rândurilor afișate, Nessie folosește căutarea și filtrele active la deschiderea ferestrei de export.",
+        "Alegeți rândurile afișate sau întreaga tabelă, și Excel sau CSV. Alege rândurile afișate pentru a păstra ordinea de sortare și a exclude coloanele ascunse. Dacă selecția este prea mare, selectează mai puține rânduri sau filtrează tabelul și exportă rândurile afișate.",
         "Apăsați <strong>Exportă</strong>. Fișierul se descarcă; unul mare arată mai întâi <strong>Vă pregătim fișierul…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "O tabelă aparține întregii echipe, dacă nu o limitați la un proiect. Atunci o vede oricine poate vedea proiectul: toți din echipă pentru un proiect public, iar membrii proiectului și proprietarii și administratorii organizației pentru unul protejat.",
         "Oricine poate vedea o tabelă poate modifica rândurile și coloanele ei. Istoricul și anularea sunt plasa de siguranță.",
-        "Ca să schimbați cine poate vedea o tabelă, deschideți meniul ei <strong>Mai multe</strong>, alegeți <strong>Setările tabelei</strong> și schimbați <strong>Cine poate vedea și modifica</strong>. Deschiderea unei tabele de proiect pentru toată echipa este oferită doar celui care poate modifica acel proiect, și doar unei persoane, niciodată unui agent.",
+        "Ca să schimbați cine poate vedea o tabelă, deschideți meniul ei <strong>Mai multe</strong>, alegeți <strong>Setările tabelei</strong> și schimbați <strong>Cine poate vedea și modifica</strong>. Deschiderea unei tabele de proiect pentru toată echipa este oferită doar celui care poate modifica acel proiect, și doar unei persoane, niciodată unui agent. Pentru a limita accesul la un singur proiect, alege-i numele din listă. Deschiderea listei nu schimbă accesul.",
         "O tabelă pe care cineva nu o poate vedea nu apare în lista lui. Echipele nu văd niciodată tabelele altor echipe."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "În <strong>Documente</strong>, deschideți <strong>Tabele</strong> și scrieți în <strong>Găsește un tabel după nume</strong>, apoi deschideți tabelul.",
         "Ca să-l redenumiți, apăsați numele din partea de sus, scrieți noul nume și apăsați Enter. Numele poate fi schimbat și din <strong>Mai multe</strong> → <strong>Setările tabelului</strong>.",
-        "Ca să trimiteți cuiva către el, alegeți <strong>Mai multe</strong> → <strong>Copiază linkul</strong>. Are nevoie totuși de acces la tabel ca să-l deschidă.",
+        "Ca să trimiteți cuiva către el, alegeți <strong>Mai multe</strong> → <strong>Copiază linkul</strong>. Are nevoie totuși de acces la tabel ca să-l deschidă. Linkul deschide vizualizarea salvată selectată în tabelele echipei. Nu include căutările sau modificările filtrelor pe care nu le-ai salvat.",
         "Ca să-l ștergeți, alegeți <strong>Mai multe</strong> → <strong>Șterge tabelul</strong> și confirmați."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Anulare și istoric",
       "items": [
-        "Rândurile șterse, coloanele eliminate și tabelele șterse sunt păstrate 30 de zile și pot fi restaurate, indiferent dacă le-a șters o persoană sau un agent.",
-        "<strong>Istoric</strong>, din meniul <strong>Mai multe</strong> al tabelei, enumeră fiecare modificare, cea mai nouă primă: cine ce a schimbat și când. O intrare pentru rânduri șterse sau o coloană eliminată are <strong>Restaurează</strong>. Pentru modificările mai vechi, folosește butonul de la sfârșitul istoricului.",
+        "Rândurile șterse, coloanele eliminate și tabelele șterse sunt păstrate 30 de zile și pot fi restaurate, indiferent dacă le-a șters o persoană sau un agent. Dacă se pot restaura doar unele rânduri, Nessie arată câte au fost restaurate și cauza erorii.",
+        "<strong>Istoric</strong>, din meniul <strong>Mai multe</strong> al tabelei, enumeră fiecare modificare, cea mai nouă primă: cine ce a schimbat și când. O intrare pentru rânduri șterse sau o coloană eliminată are <strong>Restaurează</strong>. Pentru modificările mai vechi, folosește butonul de la sfârșitul istoricului. Dacă un rând sau modificările anterioare nu se încarcă, încercați din nou fără a părăsi pagina. Intrările deja afișate rămân vizibile.",
         "<strong>Șterse recent</strong>, sub lista Tabele când are ceva, enumeră tabelele șterse cu <strong>Restaurează</strong>. Proprietarii și administratorii organizației pot de asemenea să <strong>Șteargă definitiv tot</strong>, lucru care nu poate fi anulat."
       ]
     },

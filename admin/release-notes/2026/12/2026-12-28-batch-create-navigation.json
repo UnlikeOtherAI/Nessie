@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Stay on the page you chose while a batch job saves",
+  "changes": [
+    "New batch job locks its fields while Nessie creates the draft. If you leave first, you can find the saved job in Batch jobs.",
+    "On the web, an earlier save no longer clears newer draft edits. On phones and tablets, validation messages clear as you correct the fields."
+  ]
+}

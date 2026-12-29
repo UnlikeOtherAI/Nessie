@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Vastused</strong> näitab iga inimest kui <strong>Ootab vastust</strong>, <strong>Vastu võetud</strong>, <strong>Keeldus</strong>, <strong>Vastamata</strong> või <strong>Tühistatud</strong>.",
-      "<strong>Tühista kõne</strong> peatab helisemise enne, kui keegi on liitunud. <strong>Lõpeta kõne</strong> lõpetab käimasoleva kõne.",
-      "Kanalis on korraga üks kõne. Kui see juba käib, pakub <strong>Kõne on juba käimas</strong> valikut <strong>Liitu olemasoleva kõnega</strong>."
+      "<strong>Tühista kõne</strong> peatab helisemise enne, kui keegi on liitunud. <strong>Lõpeta kõne</strong> lõpetab käimasoleva kõne. Pelgalt akna sulgemine ei lõpeta kõnet. Kui alustasid kõnet või võtsid selle vastu, vajuta juhtnuppude uuesti kuvamiseks vestluse päises kõnenuppu. Kõne juhtnupud jäävad kättesaadavaks ka siis, kui ühendus korraks katkeb.",
+      "Kanalis on korraga üks kõne. Kui see juba käib, pakub <strong>Kõne on juba käimas</strong> valikut <strong>Liitu olemasoleva kõnega</strong>. Kui kõne lõpetamise taotlus hilineb, ei katkesta see järgmist kõnet."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Vajuta <strong>Võta vastu</strong>, et avada koosolek, või <strong>Keeldu</strong>, et öelda, et ei liitu."
     ],
     "after": [
-      "Keskendumisrežiimi ja vaikse aja ajal helin vaikib. Kui kõne on juba avatud, ütleb aken seda ja saad ikka lingi kaudu liituda."
+      "Kui kõne lõpeb sel ajal, kui Nessie sinu vastust salvestab, saad kohe järgmisele kõnele vastata. Koosoleku lõppedes kaob liitumislink.",
+      "Keskendumisrežiimi ja vaikse aja ajal helin vaikib. Kui kõne on juba avatud, ütleb aken seda ja saad ikka lingi kaudu liituda. Kui vastust ei salvestatud, vajuta sama nuppu uuesti enne kutse aegumist."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Kui Nessie küsib, vajuta <strong>Ühenda Google</strong> ja luba luua Google Meet'i lingid. Vaata <accounts>ühendatud kontosid</accounts>.",
       "<strong>Microsoft Teams.</strong> Vajuta <strong>Ühenda Microsoft</strong>. Teams'i koosolekud vajavad töö- või koolikontot. Iga koosolek broneeritakse üheks tunniks ja pärast seda saab sellega veel liituda.",
-      "Kui oled ühendanud rohkem kui ühe Microsofti konto, ühenda lahti see, mida ei soovi kasutada."
+      "Kui oled ühendanud sama teenuse mitu kontot, ava Google’i puhul <strong>Ühendatud kontod</strong> või Microsofti puhul <strong>Halda Microsoft 365 kontosid</strong>. Katkesta ühendus kontoga, mida sa kasutada ei soovi."
     ]
   },
   "meetings": {

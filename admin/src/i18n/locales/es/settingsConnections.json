@@ -217,10 +217,10 @@
   },
   "projectTools": {
     "title": "Herramientas de proyecto",
-    "description": "Vincula una cuenta una sola vez y luego añade sus tableros a un proyecto desde Configuración → Fuentes del proyecto. La sincronización usa tus permisos y solo ve lo que tú puedes ver.",
+    "description": "Elige una cuenta en Ajustes del tablero → Fuentes conectadas en un tablero del proyecto. El tablero solo sincroniza los datos a los que tiene acceso esa cuenta.",
     "keyOnlyPrefix": "se conecta",
     "keyOnlyPlural": "se conectan",
-    "keyOnlySuffix": "con una clave API copiada desde Configuración → Fuentes de un proyecto. La conexión aparecerá aquí.",
+    "keyOnlySuffix": "con una clave o un token en Ajustes del tablero → Fuentes conectadas. La cuenta aparecerá aquí.",
     "connect": "Conectar {{provider}}",
     "connected": "Conectado",
     "needsReconnect": "Necesita reconectarse",
@@ -231,14 +231,15 @@
     "emptyBody": "Nada se está sincronizando todavía. Conectar una cuenta aquí no cambia ningún tablero por sí solo: un miembro de un proyecto lo dirige a ese proyecto posteriormente.",
     "removeBody": "Un proyecto que aún sincronice datos con esta cuenta impedirá que la elimines e indicará su nombre. Así no se detendrá ninguna sincronización sin avisarte.",
     "removeTitle": "¿Eliminar tu cuenta de {{provider}}?",
+    "loadError": "No se pudo cargar la lista de herramientas de proyecto.",
     "connectError": "No se pudo iniciar la conexión.",
     "removeError": "No se pudo eliminar la conexión",
-    "keyOnly": "Conecta {{providers}} con una clave API desde Configuración → Fuentes del proyecto. La conexión aparecerá aquí."
+    "keyOnly": "Para {{providers}}, introduce tu clave o token al conectar la fuente en el tablero. La cuenta aparecerá aquí."
   },
   "subscription": {
     "title": "Suscripciones personales de modelos",
     "description": "Conecta tu plan de IA y asígnalo a un agente. Tu conexión sigue siendo privada; los demás pueden usar el agente asignado o sustituir su modelo, pero no pueden gestionar ni reutilizar tu conexión.",
-    "loadError": "No se pudieron cargar las suscripciones.",
+    "loadError": "No se pudo cargar la lista de planes de IA compatibles.",
     "loading": "Cargando suscripciones…",
     "notAvailable": "No disponible en esta implementación",
     "vaultNotice": "Las suscripciones personales necesitan una bóveda de credenciales que no está configurada en esta implementación. Pide a un administrador que la configure.",
@@ -585,7 +586,7 @@
       "modelSaving": "Guardando modelo…",
       "modelUnavailable": "{{model}} — no disponible",
       "modelBusy": "Espera a que terminen las tareas que usan esta conexión y vuelve a elegir el modelo.",
-      "modelChanged": "La conexión o la lista de modelos ha cambiado. Actualiza la página y vuelve a elegir.",
+      "modelChanged": "La conexión o la lista de modelos ha cambiado. Vuelve a elegir un modelo de la lista actualizada.",
       "modelDenied": "Tu equipo ha desactivado la generación de respuestas a través de ordenadores. Pide a un administrador del equipo que la active.",
       "modelFailed": "No se pudo guardar el modelo. Comprueba que el ordenador esté conectado e inténtalo de nuevo."
     },
@@ -812,7 +813,7 @@
     "connectService": "Conectar {{service}}",
     "connectSlack": "Conectar Slack",
     "signInMicrosoft": "Iniciar sesión con Microsoft",
-    "keyConnection": "{{service}} usa una clave de API que se introduce en los ajustes del proyecto al añadir sus tableros. Después, la cuenta aparecerá aquí y en las cuentas conectadas.",
+    "keyConnection": "Para conectar {{service}}, abre Ajustes del tablero → Fuentes conectadas en un tablero del proyecto e introduce tu clave o token al conectar la fuente. La cuenta aparecerá aquí y en Cuentas conectadas.",
     "enableForTeam": "Activarlo para tu equipo",
     "signInGoogle": "Iniciar sesión con Google",
     "googleDescription": "Elige qué pueden usar tus agentes. Puedes cambiar estos permisos más adelante.",
@@ -830,10 +831,10 @@
     "services": {
       "tickets": {
         "about": "Añade los tableros de {{service}} a un proyecto y mantenlos sincronizados.",
-        "community": "La aplicación comunitaria de {{service}} también está en Todas las aplicaciones. Los tableros se sincronizan con la cuenta conectada aquí.",
+        "community": "Para sincronizar tableros no necesitas la aplicación de la comunidad de {{service}} que aparece en Todas las aplicaciones.",
         "company": "No disponible: los tableros se sincronizan como la persona que conectó la cuenta.",
-        "project": "Un miembro del proyecto añade un tablero en los ajustes del proyecto con una cuenta conectada aquí.",
-        "you": "Conecta tu propia cuenta de {{service}} abajo."
+        "project": "Abre un tablero del proyecto y elige Ajustes del tablero → Fuentes conectadas → Conectar una fuente.",
+        "you": "Usa tu propia cuenta de {{service}}. Los tableros se sincronizan con tus permisos."
       },
       "cloud-browser": {
         "name": "Navegador en la nube",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a table import preview",
+  "changes": [
+    "If a preview fails to load, Retry keeps your worksheet and heading choice. You can also pick the same document again or choose a different file without carrying over the old worksheet name."
+  ]
+}

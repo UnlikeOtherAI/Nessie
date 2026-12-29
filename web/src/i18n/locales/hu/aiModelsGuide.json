@@ -9,7 +9,7 @@
     "title": "Hol találja",
     "items": [
       "<strong>Admin</strong> → <strong>MI-modellek</strong>. Mindenki megnyithatja. A szervezet tulajdonosai és rendszergazdái ott módosítják a beállításokat, a csapat saját tulajdonosai és rendszergazdái a csapat részét, mindenki más pedig elolvassa, mi érvényes, és kitől kérdezhet.",
-      "Az oldalnak két fülje van: a <strong>Modellek</strong> a szintekhez és helyekhez, a <strong>Hang és hanganyag</strong> pedig a használt eszközön lévő diktáláshoz.",
+      "Az oldalnak két fülje van: a <strong>Modellek</strong> a szintekhez és helyekhez, a <strong>Hang és hanganyag</strong> pedig a használt eszközön lévő diktáláshoz. Ha a feldolgozási helyek vagy a modellszintek nem töltődnek be, válaszd az <strong>Újra</strong> lehetőséget.",
       "Egy ügynöknek egy szintet úgy választ, hogy megnyitja az ügynököt, és a <strong>Modell</strong> részhez lép. Lásd: <agentModel>Modell kiválasztása</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "A Nessie üzemeltetői döntik el, melyik modell van az egyes szintek mögött, és mennyit gondolkodik. Ha ezt megváltoztatják, az ügynökök a következő futásuktól az új modellt használják.",
+      "A Nessie üzemeltetői döntik el, melyik modell van az egyes szintek mögött, és mennyit gondolkodik. Ha ezt megváltoztatják, az ügynökök a következő futásuktól az új modellt használják. A szintek beállításakor a képernyőolvasó a listában szereplő minden modellnél felolvassa a szolgáltató nevét is. A weben jelöld ki a modell nevét, és írd be a keresőkifejezést. Az Esc billentyűvel megtarthatod a jelenlegi modellt.",
       "Egy ügynök beállítható úgy, hogy többet vagy kevesebbet gondolkodjon, mint a szintje. Lásd: <thinking>Gondolkodás</thinking>.",
       "Az a szint, amely <strong>Itt nem kínált.</strong> feliratot mutat, nem választható: ahol a csapata modelljei futnak, nincs hozzá beállított modell, vagy egy rendszergazda kikapcsolta."
+    ]
+  },
+  "profiles": {
+    "title": "Modellprofilok",
+    "text": [
+      "A <strong>Kiemelt felhasználók</strong> → <strong>Modellprofilok</strong> oldalon válassza az <strong>Új profil</strong> lehetőséget. Nevezze el a feladatot, válasszon modellt, majd nyomja meg a <strong>Profil létrehozása</strong> gombot.",
+      "Ha a modelllista nem töltődik be, nyomja meg a <strong>Modellek újratöltése</strong> gombot. A piszkozat megmarad. A meglévő profilok módosításait a rendszer automatikusan menti. Újabb mentési kísérlet után ellenőrizze, hogy a profil elérhetőségét szabályozó kapcsoló a kívánt állásban van-e."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "A szervezete modelljeivel végzett munka kreditekkel fizethető. Magasabb szint ugyanazért a munkáért többe kerül.",
       "A szinteket az egyes sorokon látható becslés alapján hasonlítsa össze: hány választ vagy hosszabb feladatot vesz meg egy meghatározott számú kredit. Az aktuális modellárakból számítják, ezért útmutató, nem ajánlat. Közzétett ár nélküli szint nem mutat becslést.",
-      "Az oldal nem sorolja fel az egyes modellek árait. Kredit vásárlásához, az egyenleg ellenőrzéséhez vagy annak megtekintéséhez, mit számláztak, nyissa meg az <strong>Admin</strong> → <strong>Jóváírások és számlázás</strong> részt; lásd: <billing>Jóváírások és számlázás</billing>."
+      "Az oldal nem sorolja fel az egyes modellek árait. Kredit vásárlásához, az egyenleg ellenőrzéséhez vagy annak megtekintéséhez, mit számláztak, nyissa meg az <strong>Admin</strong> → <strong>Jóváírások és számlázás</strong> részt; lásd: <billing>Jóváírások és számlázás</billing>.",
+      "A szuperfelhasználók a <strong>Modellek és szintek</strong> → <strong>Összes modell</strong> menüpontban nézhetik meg a modell árait. Nyisd meg a kívánt szolgáltató sorát.",
+      "Ha a webes felületen a <strong>Modellárak</strong> résznél nem sikerül eltávolítani egy egyéni árat, próbáld újra a megerősítő ablakban, vagy válaszd a megszakítást a szabály megtartásához."
     ],
     "after": [
       "Egy régióban való futtatás felárral jár, ahogy a következő szakasz magyarázza. A saját MI-előfizetés vagy a saját számítógépen futó modell nem használja a szervezete kreditjeit."

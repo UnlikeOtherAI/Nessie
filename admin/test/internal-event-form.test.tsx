@@ -116,7 +116,7 @@ test('the form posts exactly the arm the server parses, create and edit alike', 
     config: { event: FINANCE.name, instructions: INSTRUCTIONS }, createdAt: new Date(0).toISOString(), enabled: true,
     id: 'trigger', name: 'Finance research', status: 'active', type: 'event', updatedAt: new Date(0).toISOString(),
   } as AgentTriggerRecord
-  const edited = getEditState(record, [])
+  const edited = getEditState(record)
   assert.deepEqual(edited.internalEvent, { event: FINANCE.name, values: { instructions: INSTRUCTIONS } })
   const resaved = buildSubmitPayload(edited, 'edit', record)
   assert.deepEqual('payload' in resaved ? resaved.payload.config : null, record.config)

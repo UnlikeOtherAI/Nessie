@@ -24,13 +24,13 @@
     "title": "Mis võib agendi äratada",
     "items": [
       "<strong>Ajastus</strong> — kord kindlal ajal või korduv ajastus, näiteks <strong>Tööpäevad 9:00</strong>, valitud ajavööndis.",
-      "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>.",
+      "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>. Sisesta minutite arv täisarvuna, vähemalt 1. Kui muudad intervalli, arvutab Nessie järgmise käivituse aja uuesti. Kirjelduse muutmine seda aega ei muuda.",
       "<strong>Sündmus</strong> — kui Nessies midagi juhtub, näiteks pileti oleku muutus, töövoo lõppemine, uus kommentaar meeskonna Facebooki lehel või Instagrami kontol või saajate uudiskirja avamine.",
       "<strong>Veebikonks</strong>: kui mõni muu teenus kutsub Nessiet selle päästiku enda võtmega. Usaldamatutest inimestest või teenustest pärit andmete kohta vaata <untrusted>Sorteeri usaldamatu sisend</untrusted>.",
       "<strong>Pileti muutus</strong> — kui inimene määrab pileti agendile või viib selle töö alustamise veergu. Igal piletil on oma töölõim. Selle kaart <strong>Ülesanne</strong> ja uudised lähevad projekti vestlusse: privaatse agendi puhul omaniku vestlusse, jagatud agendi puhul selle inimese vestlusse, kes töö alustas.",
       "<strong>Dokumendi muutus</strong> — pärast seda, kui inimene salvestab projektidokumendi, mida agent jälgib. Agent vaatab muudatuse üle lõimes.",
       "<strong>E-kiri saabunud</strong> — kui postkasti jõuab kiri: <strong>Vaata e-kiri üle</strong>, <strong>Valmista vastus ette</strong> või <strong>Vasta automaatselt</strong>.",
-      "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."
+      "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>. Kogu tiimi päästik kasutab agendi õigusi tiimis. Privaatne päästik kasutab sinu õigusi."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Avage ühendatud e-posti konto. Valige jaotises <strong>Kaustatoimingud</strong> üks või mitu agenti loendis <strong>Postkasti lugejad</strong>.",
       "Kui sisendkaust pärib toimingu, loeb iga valitud agent uusi kirju, millele tal on juurdepääs. Sisendkausta jaoks eraldi määratud toiming on ülimuslik. Postkasti vaiketoimingu taastamiseks tühjendage loend.",
       "Isikliku postkasti lugejad valib selle omanik. Ühise postkasti lugejad valivad tiimi administraatorid.",
-      "Automaatvastused vajavad eraldi luba. Erakirjadele vastava agendi vahetamiseks peatage praeguse päästiku automaatvastused ja andke selle asendajale luba. Võtke Clientsis vestlus üle, et ise vastata. Andke vestlus agendile tagasi, jätkates automaatvastuseid."
+      "Automaatvastused vajavad eraldi luba. Erakirjadele vastava agendi vahetamiseks peatage praeguse päästiku automaatvastused ja andke selle asendajale luba. Võtke Clientsis vestlus üle, et ise vastata. Andke vestlus agendile tagasi, jätkates automaatvastuseid. Kui õiguse kontroll ebaõnnestub, saad seda korrata ilma õigust muutmata."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Anna sellele <strong>Päästiku nimi</strong>, näiteks „Hommikune tarnekontroll“, ja vali jaotises <strong>Päästiku tüüp</strong> <strong>Ajastus</strong>.",
       "Kontrolli vormi ülaosas agendi nime ja vali <strong>Kanal</strong>, kuhu ta postitab.",
       "Jaotises <strong>Ajastuse režiim</strong> vali <strong>Ühekordne</strong> ja aeg jaotises <strong>Käivitamise aeg</strong>, või <strong>Cron</strong> korduva ajastuse jaoks.",
-      "Korduva ajastuse jaoks vali jaotises <strong>Kordub</strong> üks valik — <strong>Iga tund</strong>, <strong>Iga päev 9:00</strong>, <strong>Tööpäevad 9:00</strong>, <strong>Iga nädal E 9:00</strong> või <strong>Igal kuul 1. kuupäeval 9:00</strong> — ning kontrolli <strong>Ajavööndit</strong>. <strong>Täpsemalt</strong> võimaldab mis tahes muu ajastuse. Valikute all olev rida ütleb, millal päästik käivitub.",
+      "Korduva ajastuse jaoks vali jaotises <strong>Kordub</strong> üks valik — <strong>Iga tund</strong>, <strong>Iga päev 9:00</strong>, <strong>Tööpäevad 9:00</strong>, <strong>Iga nädal E 9:00</strong> või <strong>Igal kuul 1. kuupäeval 9:00</strong> — ning kontrolli <strong>Ajavööndit</strong>. <strong>Täpsemalt</strong> võimaldab mis tahes muu ajastuse. Valikute all olev rida ütleb, millal päästik käivitub. Eelvaliku tegemisel asendatakse käsitsi sisestatud ajakava.",
       "Kontrolli, mis tavaliselt ei leia midagi, lülita sisse <strong>Koonda vaiksed käivitused üheks olekusõnumiks</strong>: käivitus ilma uue infota muudab viimast sõnumit, selle asemel et lisada uus.",
       "Kui ajakava kordub ja valisid postitamise sinna, kus oled agendiga kahekesi, saab see sinna oma vestluse ja vorm ütleb <strong>Ajakava uuendused ilmuvad omaette vestlusesse.</strong> Kui vorm avatakse mõne muu kui agendi põhivestluse vahekaardilt <strong>Päästikud</strong>, pakub see ka valikut <strong>Postita hoopis siia vestlusse</strong>.",
       "Vajuta <strong>Loo päästik</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Käivita, peata või paranda päästik",
     "items": [
-      "<strong>Käivita kohe</strong> käivitab selle kohe. Vajuta päästiku nime, et avada tema leht, kus käivitus ilmub jaotisse <strong>Viimased edastused</strong>.",
-      "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda.",
+      "<strong>Käivita kohe</strong> käivitab selle kohe. Vajuta päästiku nime, et avada tema leht, kus käivitus ilmub jaotisse <strong>Viimased edastused</strong>. Taotluse töötlemise ajal ei saa nuppu uuesti vajutada. Päästiku lehel näed oma viimase toimingu tulemust.",
+      "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda. Kui salvestatud kanal pole saadaval, jääb see valituks, kuni valid teise kanali.",
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> lõpetatud päästikuid, millele sul on ligipääs.",
       "Pileti päästiku kustutamisel jääb tööajalugu alles. <strong>Peata</strong> muud päästikud, millel on edastuste ajalugu. Pärast jätkamist ava juba määratud pilet ja vali päästiku juures „<strong>Käivita kohe</strong>“. Pausi ajal määratud piletid ei käivitu automaatselt.",

@@ -101,6 +101,19 @@ Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions
 
 Owner on private computer (`/dev/computers/:executorId`, **New session**, `other_coding_sessions` on): `codingSessions.rootNames`, subfolder, CLI model/effort (digest-pinned, 5 min TTL), prompt. `POST …/coding-sessions/starts` routes via PA home (`launchExecutorRun`, `preparedToolCalls: [coding_session_start…]`, idempotent per id). `GET …/starts/:id` → `starting|waiting_approval|started|refused|not_started`. Agents use `dev_thread_start`.
 
+Opening the form selects the initial folder and coding agent. Adding a
+coding agent to the list must not change an open draft, even if it becomes
+the first choice. If a refresh removes the chosen folder or coding agent,
+keep the original choice visible and require the person to choose a
+replacement. Changing agent clears the previous model and thinking effort.
+A failed options read offers a retry. Stale choices
+or an unavailable computer cannot start a fresh session. Refusal messages
+name the submitted folder even if the person edits the draft afterwards.
+
+After a lost response the web and native forms keep the original fields read-only.
+**Try again** resends the same body and id. A definite refusal allows edits
+and **Start** sends a corrected request with a fresh id.
+
 ## Machines
 
 `GET /api/v1/executors/dev/machines` (`DevMachinesResponse`, ≤200, unpaged): **Team machines**, **Your computers**, **Shared with you**. Green icon = monitor online. Load (`useExecutorMonitors`) = `null` if capture >30 s, heartbeat ≥60 s, or offline. `work` shown for own+team only (no process/account names).
@@ -112,6 +125,8 @@ Owner on private computer (`/dev/computers/:executorId`, **New session**, `other
 - `maxSessions`: 1–64 incl. helpers (default `max(1,min(cores/4,ramGiB/8))`).
 - `lendToTeam`: personal takes team tickets only when on (owner unaffected).
 - `viewer.canManage` (`machineViewer`, `packages/executor-manage/src/dev-machines.ts`): owner, computer Admin, or team admin (team machine).
+
+Availability validates each setting independently. Keep incomplete hours in their own field while other settings save. Turning off sessions or builds with incomplete hours preserves the last saved schedule. When the machine changes or the viewer loses edit access, show the saved settings and discard local drafts. On the web, `useAutosave` also allows other controls to save while the session limit is invalid. A refused change reverts and offers Retry.
 
 ### Admission (`evaluateDevAdmission`, `packages/executor-manage/src/dev-admission.ts`)
 
@@ -184,6 +199,7 @@ A thread opens at `/dev/t3/:executorId/:threadId` (`t3/T3SessionScreen`), drawn 
 
 - Browser `dev-snapshots.ts` (origin/person/org/team, generation-guarded, coalesced+pagehide): ≤96 records / 2.5 M chars. Native `DevSnapshots`: scoped, epoch-fenced memory cache + ≤128 records / 32 MiB on disk (protected iOS / Android non-backup). Screens paint synchronously from memory (+ `ChatReadCache` / `NativeReadCache` for eligible routes), coalesce in-flight reads, prefetch sibling sections in parallel (ticket placement, machine environments), flush disk asynchronously (unchanged skipped). `GET /api/v1/executors/dev/machines/t3-sessions` emits a stateless weak `ETag` (`W/"t3l-..."`) after live authorization; unchanged polls get an empty `304`.
 - 24 h TTL except T3 session list + opened sessions (kept offline read-only; drop only on same env + older `observedAt` + lower seq; 503 `COMPUTER_NOT_ANSWERING` preserves cache; `resume-t3-lists.ts`, `DevSync.swift`, `DevSnapshots.kt`). Logout wipes all.
+- A failed T3 list refresh gives in-memory rows the same read-only treatment as restored rows. Close any open row menu, disable the computer’s list switch and offer Retry. Access refusals still evict cached rows.
 - Cache never submits input, answers requests, or supplies stop proof; viewers + close key live. v2 transcripts resume post-cursor. T3 history joins by thread+item (opens newest, prefetches ≤4 short pages, keeps earlier control, work details own cursor).
 - Pace: lists 10 s, working log 4 s, monitor 5 s (`DevLoadDemand`/`useDevLoadDemand`). Strings: `ios/Dev.xcstrings` via `node interface/dev-strings.mjs` (read by `android/page-copy.gradle`; `lint:navigation-surfaces` + `lint:translations`).
 

@@ -107,6 +107,10 @@ export const buildWorkflowGraph = (
 
   const steps = orderedNodes.map((node) => {
     const executableConfig = buildExecutableNodeConfig(node)
+    // Source is editable. Clearing it must restore the full transform context,
+    // even when the loaded step originally carried a narrower binding.
+    const rawInput = { ...node.rawStepInput }
+    if (node.type === 'transform') delete rawInput.source
     // The classifier outcome this node sits under, read off the connections.
     const branch = structure.kind === 'tree' ? structure.branchByNodeId.get(node.id) : undefined
     // W10: keys the canvas inspector doesn't edit survive the round trip —
@@ -116,7 +120,7 @@ export const buildWorkflowGraph = (
       ...(branch ? { branch } : {}),
       id: node.id,
       input: {
-        ...node.rawStepInput,
+        ...rawInput,
         ...executableConfig,
         workflowDesigner: {
           config: executableConfig,

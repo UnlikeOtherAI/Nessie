@@ -58,6 +58,25 @@ const transfer = (page) => page.evaluate(() => {
   return { starts: fixture.started(), exports: fixture.exports(), restoredColumns: fixture.restoredColumns() }
 })
 
+/** Editing the header row starts another preview, which would replace the pending import. */
+const startReviewedImport = async (page, rows, checked) => {
+  const headings = page.getByRole('switch', { name: 'The first row is the headings', exact: true })
+  const submit = page.getByRole('button', { name: `Import ${rows} rows`, exact: true })
+  const preview = await page.evaluate(() => window.tablesFixture.transfer.previews())
+  assert.equal(await headings.isEnabled(), true)
+  await page.evaluate(() => window.tablesFixture.holdWrites())
+  try {
+    await submit.click()
+    await page.locator('button[aria-busy="true"]').filter({ hasText: `Import ${rows} rows` }).waitFor()
+    assert.equal(await submit.isDisabled(), true)
+    assert.equal(await headings.isDisabled(), true)
+    assert.equal(await headings.getAttribute('aria-checked'), String(checked))
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.transfer.previews()), preview)
+  } finally {
+    await page.evaluate(() => window.tablesFixture.releaseWrites())
+  }
+}
+
 /** From an upload to Open table, with the team's first import, a rename, a type change and skipped rows. */
 const importJourney = async (page, output, width) => {
   await page.goto(`${fixture}?page=import&run=skipped&firstImport=1`)
@@ -67,7 +86,13 @@ const importJourney = async (page, output, width) => {
   await look(page, 'Check the columns')
   await page.getByRole('button', { name: 'Include none' }).click()
   await look(page, '0 of 6 columns')
+  const required = page.getByRole('alert').filter({ hasText: /^Choose at least one column to import\.$/ })
+  await page.getByRole('button', { name: 'Import 4,340 rows', exact: true }).click()
+  await required.waitFor()
+  assert.deepEqual((await transfer(page)).starts, [])
   await page.getByRole('button', { name: 'Include all' }).click()
+  await look(page, '6 of 6 columns')
+  await required.waitFor({ state: 'hidden' })
   await page.getByPlaceholder('Find a column').fill('sea')
   assert.equal(await page.getByTestId('import-column').count(), 1)
   await page.getByPlaceholder('Find a column').fill('')
@@ -78,8 +103,9 @@ const importJourney = async (page, output, width) => {
   if (width === 390) {
     await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'import-cards-390.png') })
   }
-  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await startReviewedImport(page, '4,340', true)
   await look(page, 'Getting Tables ready for your team…')
+  assert.equal(await page.getByRole('switch', { name: 'The first row is the headings' }).isDisabled(), true)
   await look(page, 'Importing…')
   await look(page, 'You can leave this page; the import carries on.')
   await look(page, 'of 4,340 rows')
@@ -123,9 +149,11 @@ const headinglessJourney = async (page) => {
   await look(page, 'Import 4,341 rows')
   assert.equal(await page.getByLabel('Name for Column 1').inputValue(), 'Column 1')
   await page.getByLabel('Name for Column 2').fill('Town')
-  await page.getByRole('button', { name: 'Import 4,341 rows' }).click()
+  await startReviewedImport(page, '4,341', false)
   await look(page, 'rows imported')
-  const start = (await transfer(page)).starts.at(-1)
+  const { starts } = await transfer(page)
+  assert.equal(starts.length, 1)
+  const start = starts.at(-1)
   assert.equal(start.source.firstRowIsHeadings, false)
   assert.deepEqual(start.mapping.slice(0, 2).map((entry) => [entry.source, entry.heading, entry.column.name]),
     [[0, '', 'Column 1'], [1, '', 'Town']])
@@ -149,15 +177,104 @@ const importChoices = async (page) => {
   await page.getByLabel('Where Email goes').selectOption({ label: 'Email' })
   await page.getByLabel('Where Notes goes').selectOption({ label: 'New column' })
   await look(page, '3 columns have no match in Venues.')
-  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await startReviewedImport(page, '4,340', true)
   await look(page, 'rows imported')
   const { starts } = await transfer(page)
+  assert.equal(starts.length, 1)
   assert.equal(starts.at(-1).intoTable, VENUES)
   assert.deepEqual(starts.at(-1).mapping.map((entry) => entry.into ?? entry.column.name), ['town', 'email', 'Notes'])
   await page.goto(`${fixture}?page=import&upload=1&run=failed`)
   await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
   await look(page, "We couldn't read this file.")
   await look(page, '3,000 rows were imported before it stopped; they stay in the table.')
+}
+
+/** Hold the debounce so the bar and the last read deliberately disagree. */
+const exportPendingSearch = async page => {
+  await page.goto(`${fixture}?page=table&view=${VIEW}`)
+  await look(page, '3,255 of 4,340 rows')
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 5000))
+  const dialog = page.getByTestId('table-export')
+  const filtered = { version: '0', mode: 'records', from: 'venues', take: 200, search: 'Gull',
+    where: { kind: 'predicate', field: 'researched', op: 'eq', value: false } }
+  const send = async () => {
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Export', exact: true }).dispatchEvent('click')
+    await download
+  }
+  try {
+    await page.getByPlaceholder('Search this table').fill('Gull')
+    await page.getByRole('button', { name: 'Export these rows', exact: true }).dispatchEvent('click')
+    await dialog.getByText('The rows showing', { exact: true }).waitFor()
+    assert.equal(await dialog.getByText('The rows showing (3,255)').count(), 0)
+    await send()
+    const { rowQueries } = await page.evaluate(() => window.tablesFixture.rowActivity())
+    assert.ok(rowQueries.length > 0 && rowQueries.every(query => !query.search))
+    assert.deepEqual((await transfer(page)).exports, [{ format: 'xlsx', query: filtered }])
+  } finally {
+    await page.clock.resume()
+  }
+  await dialog.waitFor({ state: 'detached' })
+  await look(page, '543 of 4,340 rows')
+  await page.getByRole('button', { name: 'Export these rows', exact: true }).click()
+  await dialog.getByText('The rows showing (543)', { exact: true }).waitFor()
+  await page.evaluate(async id => {
+    window.tablesFixture.remoteRemoveView(id)
+    await window.tablesFixture.refreshVenues()
+  }, VIEW)
+  await page.getByRole('tab', { name: 'To research', exact: true, includeHidden: true }).waitFor({ state: 'detached' })
+  await dialog.getByText('The rows showing', { exact: true }).waitFor()
+  await send()
+  assert.deepEqual((await transfer(page)).exports, [
+    { format: 'xlsx', query: filtered }, { format: 'xlsx', query: filtered },
+  ])
+}
+
+/** A sort changes the output even when all 4,340 rows match. Hiding a column does too. */
+const exportViewJourney = async (page, width) => {
+  const rows = page.getByRole('button', { name: 'Export these rows', exact: true })
+  const exportFile = async () => {
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Export', exact: true }).click()
+    await download
+    await page.getByTestId('table-export').waitFor({ state: 'detached' })
+  }
+  await page.goto(`${fixture}?page=table`)
+  await page.getByRole('button', { name: 'Sort', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a sort' }).click()
+  const sort = page.getByTestId('sort-row')
+  await sort.getByLabel('Sort by', { exact: true }).selectOption('town')
+  await sort.getByLabel('Order', { exact: true }).selectOption('desc')
+  await page.keyboard.press('Escape')
+  await rows.click()
+  await look(page, 'The rows showing (4,340)')
+  await exportFile()
+  const query = { version: '0', mode: 'records', from: 'venues', take: 200 }
+  const sorted = { format: 'xlsx', query: { ...query, order: [{ by: 'town', dir: 'desc' }] } }
+  assert.deepEqual((await transfer(page)).exports, [sorted])
+  await rows.click()
+  // ChoiceGroup's real radio covers the card, including its text.
+  const dialog = page.getByTestId('table-export')
+  const showing = dialog.getByRole('radio', { name: 'The rows showing (4,340)', exact: true })
+  const whole = dialog.getByRole('radio', { name: 'The whole table', exact: true })
+  await showing.waitFor()
+  assert.equal(await showing.isChecked(), true)
+  await whole.check()
+  assert.equal(await showing.isChecked(), false)
+  await exportFile()
+  assert.deepEqual((await transfer(page)).exports, [sorted, { format: 'xlsx' }])
+  if (width === 390) return
+
+  await page.goto(`${fixture}?page=table`)
+  await page.getByRole('button', { name: 'Options for the column Email', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Hide', exact: true }).click()
+  await rows.click()
+  await look(page, 'The rows showing (4,340)')
+  await exportFile()
+  assert.deepEqual((await transfer(page)).exports, [{
+    format: 'xlsx', query: { ...query, select: ['name', 'town', 'category', 'capacity', 'researched'] },
+  }])
 }
 
 /** Export from More, from Export these rows beside the count, and from the grid's Export selected. */
@@ -189,6 +306,14 @@ const exportJourney = async (page, output, width) => {
   }
   await page.getByRole('button', { name: 'Export selected' }).click()
   await look(page, 'The ticked rows (2)')
+  await page.getByTestId('table-export').getByRole('button', { name: 'Cancel' }).click()
+  await page.getByTestId('table-export').waitFor({ state: 'detached' })
+  assert.deepEqual((await transfer(page)).exports, [])
+  for (const label of ['Select row 1', 'Select row 2']) {
+    assert.equal(await page.getByLabel(label, { exact: true }).isChecked(), true)
+  }
+  await page.getByRole('button', { name: 'Export selected' }).click()
+  await look(page, 'The ticked rows (2)')
   download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export', exact: true }).click()
   await download
@@ -213,6 +338,24 @@ const historyJourney = async (page, output, width) => {
   await page.goto(`${fixture}?page=table&history=full&open=More&then=History`)
   await page.getByRole('button', { name: 'The Copper Kettle', exact: true }).click()
   await page.locator(`main[data-fixture-path="/knowledge-base/tables/${VENUES}/rows/r-1"]`).waitFor()
+  for (const write of ['restoreConflict', 'ok']) {
+    await page.goto(`${fixture}?page=table&history=full&write=${write}&open=More&then=History`)
+    await page.getByTestId('history-entry').filter({ hasText: 'Scout deleted 14 rows' })
+      .getByRole('button', { name: 'Restore', exact: true }).click()
+    if (write === 'restoreConflict') {
+      await page.getByText('Restored 13 of 14.', { exact: true }).waitFor()
+      await page.getByText('Another row already has this value.', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Restored.', { exact: true }).count(), 0)
+    } else {
+      await page.getByText('Restored.', { exact: true }).waitFor()
+    }
+    const requests = await page.evaluate(id => window.tablesFixture.writes(id), VENUES)
+    assert.deepEqual(requests, [{ mode: 'restore', table: 'venues',
+      ids: Array.from({ length: 14 }, (_, index) => `deleted-venue-${index + 1}`) }])
+    const restored = await page.evaluate(([id, ids]) =>
+      ids.filter(rowId => window.tablesFixture.row(id, rowId)), [VENUES, requests[0].ids])
+    assert.deepEqual(restored, requests[0].ids.slice(write === 'restoreConflict' ? 1 : 0))
+  }
 }
 
 /** Switched off, the section's routes are not found and the card shows nothing. */
@@ -237,8 +380,10 @@ export const transferJourneys = async (browser, { attempt, fixturePage, output }
     await attempt(`journey-headingless-${width}`, page, () => headinglessJourney(page))
     await attempt(`journey-import-choices-${width}`, page, () => importChoices(page))
     await attempt(`journey-export-${width}`, page, () => exportJourney(page, output, width))
+    await attempt(`journey-export-view-${width}`, page, () => exportViewJourney(page, width))
     await attempt(`journey-history-${width}`, page, () => historyJourney(page, output, width))
     await attempt(`journey-off-${width}`, page, () => offJourney(page))
+    await attempt(`journey-export-search-${width}`, page, () => exportPendingSearch(page))
     await attempt(`page-errors-transfer-${width}`, null, async () => {
       assert.deepEqual(errors, [], `page errors in the transfer journeys at ${width}px`)
     })

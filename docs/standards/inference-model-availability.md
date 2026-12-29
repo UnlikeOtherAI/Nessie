@@ -47,10 +47,53 @@ All writes to `inference.residency` and `inference.levelAccess` go through `pack
 
 ## Model test probe & customer price disclosure
 
+On **Models and levels → All models**, identify both the model and provider
+in the accessible names for showing prices, hiding prices and testing. Two
+providers can offer the same model. Each disclosure opens independently and
+shows its own provider ID. Native lists already include the provider in the
+row and open one model's details at a time.
+
 - **`POST /api/v1/inference/models/test`** (Super users → AI models → All models): Builds fresh `createModelClient` per `(provider, model)` (`responses` for OpenAI, `messages` for Claude; never hand-roll fetch — [egress.md](egress.md)) and `close()`s it. Billed with caller provenance; user-only `Hi` prompt, 1024-token cap; 1 retry on 429/5xx; returns HTTP 200 `{ ok: false, ... }` on failure.
 - **`POST /api/v1/inference/model-prices`:** Up to 100 `(provider, model)` pairs. Loads fresh backend Ledger cards → calls UOA `POST /billing/v1/model-prices` with selected team subject, `UOA_BILLING_APP_KEY_NESSIE`, and exact-path actor JWT. Verifies product/org/team/user, pair order, credit units, and 5-min expiry; raw costs/terms never reach browser; non-token/invalid/expired rates show unavailable (never 0); advisory only.
 
 ## Surfaces & verification
+
+In the installation plan each model field names its level. A catalogue
+option's accessible name includes the provider because several providers
+can offer the same model ID. The selected field points to the provider
+and hosting details, or to the unavailability warning. Replacing a model
+name starts a search, even with a shorter term. Deleting without inserting
+text shows the full list. Escape restores the existing selection.
+
+The model tiers and Models home journeys click each residency card's named
+radio. It covers the card, including its text. The wired journey checks an
+organisation owner, a team admin with and without a lock, an unavailable
+place, and a member whose settings read returns 403. The member still sees
+the team's offers and administrator contact. On a failed residency or
+level read, Retry reloads just that query. A failed refresh hides stale
+choices. Retrying the read after a successful change never repeats the
+write. The model tiers journey exercises both first reads and the refresh
+after saving, at desktop and phone widths. For a shared fixture server,
+set `NESSIE_MODELS_HOME_REUSE_SERVER=1`. Set `NESSIE_MODELS_HOME_ARTIFACTS_DIR`
+and `NESSIE_MODEL_TIERS_ARTIFACTS_DIR` outside the checkout for captures.
+
+### Model profile recovery
+
+Only installation superusers read or edit model profiles. A failed
+`tier-plan` read or a response with `choices: null` leaves the profile
+editor open. **Reload models** reads just the model list. A successful empty list
+still uses the picker's normal empty state. Multi-stage routes stay fixed.
+
+Existing profiles save as a whole. A refusal restores the last saved
+values. Retrying reapplies the attempted edit to the form so a later
+change cannot silently undo it. A delayed response must leave newer
+typing alone. The model tiers browser journey covers the two read failures,
+an owner without superuser access, and a refused switch followed by a
+rename and reopen. With both reads and writes failing, **Reload models**
+must leave the refused edit alone and **Retry** must resend only that edit.
+The journey checks both orders under `scenario=profiles&superuser=1&refuse=once`
+with `state=offline` or `state=nocatalogue`. Repeat those cases with mocked
+native responses on iOS and Android. No inference, live profile or provider is needed.
 
 - **Admin screens:** `/admin/advanced/models` (super-admin plan per place + All models tab + `?tab=&model=&page=&limit=`), `/admin/advanced/model-profiles`, `/admin/models` (`ModelsHomeScreen` — org + working team place, lock switch, level access, `LocalInferenceEnablement`; non-admins see read-only + `AdministratorContact`). Pickers encode tiers as `provider: 'nessie/tier', model: <tier>`.
 - **Run routing verification:** `DATABASE_URL=<exclusive> TZ=UTC pnpm exec turbo run test:organisation-model --filter=@nessie/worker --concurrency=1`. Browser: `test:e2e:model-tiers`, `test:e2e:models-home` ([browser-suites.md](../testing/browser-suites.md)).

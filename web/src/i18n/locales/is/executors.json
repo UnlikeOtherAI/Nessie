@@ -87,7 +87,7 @@
       "heading": "Tenging sannar vél og manneskja staðfestir hana",
       "twoSided": "Tenging er tvíhliða sönnun. Nessie Computer biður Nessie um átta stafa parkóða sem gildir í tíu mínútur og virkar einu sinni; Nessie geymir aðeins það sem þarf til að finna þá tilraun. Þegar kóðinn rennur út rofnar ekki tenging við tölvu sem hefur þegar verið pöruð.",
       "machine": "Á vélinni býr Nessie Computer til Ed25519-lyklapar, geymir hann í geymslu sem stýrikerfið verndar og eigandinn einn hefur aðgang að, og skrifar nákvæmlega undirritaða beiðnina á disk <em>áður</em> en neitt netkall er gert — þannig að týnt svar er hægt að endurreyna með sama undirbúna lyklinum í stað þess að tengjast tvisvar án þess að nokkur viti. Nessie geymir opinberu lykilinn og fingrafar hans. Það geymir aldrei einkalykilinn.",
-      "confirm": "Opnaðu <strong>Add a computer</strong> í <strong>Computers</strong> eða fylgdu <strong>Open Nessie to finish</strong> úr forritinu. Sláðu inn kóðann og athugaðu tölvuna og teymið sem birtast áður en þú tengist.",
+      "confirm": "Opnaðu <strong>Add a computer</strong> í <strong>Computers</strong> eða fylgdu <strong>Open Nessie to finish</strong> úr forritinu. Sláðu inn kóðann og athugaðu tölvuna og teymið sem birtast áður en þú tengist. Ef deiling mistekst geturðu reynt aftur án þess að velja fólkið að nýju. Þegar þú tengir tölvuna aftur haldast núverandi heimildir. Þú getur breytt þeim á flipanum Fólk á síðu tölvunnar.",
       "lostKey": "Vél sem týnir lyklinum sínum getur ekki endurheimt skrána sína. Hún er aftengd og tengd aftur sem ný tölva. Lyklaskipti eru hins vegar ein færsla undirrituð bæði af gamla og nýja lyklinum."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Finndu tölvurnar þínar",
     "text": [
-      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> › <strong>Computers</strong> eða opnaðu avatarvalmyndina og veldu <strong>Your settings</strong> › <strong>Your computers</strong>. Ef þú hefur ekki tengt tölvu lendirðu á uppsetningarflipanum. Veldu <strong>Computers</strong> til að sjá vélar sem þegar er deilt með þér.",
-      "Listinn sýnir stöðu hverrar tölvu, hvenær hún sást síðast, hvernig þú getur notað hana og hversu margar lotur þú getur opnað. <strong>Yours</strong> auðkennir vél sem þú tengdir. Sameiginleg tölva nefnir eiganda sinn, teymið eða verkefnið þar sem þú hefur aðgang að þeim upplýsingum."
+      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> › <strong>Computers</strong> eða opnaðu avatarvalmyndina og veldu <strong>Your settings</strong> › <strong>Your computers</strong>. Tölvur sem aðrir hafa deilt með þér birtast fyrir ofan leiðbeiningarnar um uppsetningu. Ef listinn hleðst ekki skaltu velja <strong>Reyna aftur</strong>.",
+      "Listinn sýnir stöðu hverrar tölvu, hvenær hún sást síðast, hvernig þú getur notað hana og hversu margar lotur þú getur opnað. <strong>Yours</strong> auðkennir vél sem þú tengdir. Sameiginleg tölva nefnir eiganda sinn, teymið eða verkefnið þar sem þú hefur aðgang að þeim upplýsingum. Samnýtingarvalmyndin birtist aðeins ef þú hefur heimild til að stjórna tölvunni."
     ],
     "items": [
-      "Opnaðu línu fyrir <strong>Overview</strong>, tengistöðu tölvunnar og hvað hún getur gert. Notaðu <strong>Sessions</strong> í hausnum til að finna lotur á öllum tölvunum þínum.",
+      "Opnaðu línu til að sjá tengistöðu og eiginleika tölvunnar undir <strong>Overview</strong>. Veldu <strong>Computer sessions</strong> á listasíðunni til að sjá lotur á öllum tölvunum. Ef fleiri lotur hlaðast ekki skaltu velja <strong>Reyna aftur</strong> til að sækja síðuna sem vantar. Þegar engin ný síða er til að sækja hverfur hnappurinn en loturnar sem þú hefur sótt sjást áfram.",
       "Fyrir tölvur verkefnis skaltu opna <strong>Settings</strong> › <strong>Computers</strong> í því verkefni. Ef breyting á staðbundinni möppu þarf samþykki þitt skaltu nota <strong>Review edits</strong> fyrir ofan listann.",
-      "<strong>Online</strong> þýðir að vélin er tengd. Athugaðu <strong>People</strong> og <strong>Agents</strong> á síðu tölvunnar fyrir aðgang. Ef vélin er <strong>Offline</strong> eða <strong>Turned off</strong> skaltu fylgja <recovery>Komdu tölvu aftur á netið</recovery>."
+      "<strong>Online</strong> þýðir að vélin er tengd. Athugaðu <strong>People</strong> og <strong>Agents</strong> á síðu tölvunnar fyrir aðgang. Ef vélin er <strong>Offline</strong> eða <strong>Turned off</strong> skaltu fylgja <recovery>Komdu tölvu aftur á netið</recovery>.",
+      "Ef lotulistinn er tómur skaltu biðja fulltrúa með aðgang að tölvunni að hefja lotu. Ef Nessie bíður eftir T3 Code skaltu hafa T3 Code og Nessie Computer í gangi. Ef þú velur uppruna eiga skilaboðin um að engar lotur séu til aðeins við um þann uppruna."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Opnaðu tölvuna úr <strong>Computers</strong>.",
       "Til að endurnefna hana ýtirðu á nafnið efst á síðunni, skrifar nýja nafnið og staðfestir. Aðeins stjórnendur tölvunnar geta endurnefnt hana.",
       "Lestu <strong>Núna</strong> á flipanum <strong>Yfirlit</strong>: stöðu tölvunnar og hversu margar sessions eru í gangi. <strong>Sjá sessions</strong> opnar þær.",
-      "Lestu <strong>Stillt í Nessie</strong> til að sjá nafnið, <strong>Umboðsmenn sem mega nota hana</strong> og <strong>Hver getur notað hana</strong>. Stjórnendur geta breytt þeim með <strong>Velja umboðsmenn</strong> og <strong>Change</strong>.",
+      "Lestu <strong>Stillt í Nessie</strong> til að sjá nafnið, <strong>Umboðsmenn sem mega nota hana</strong> og <strong>Hver getur notað hana</strong>. Stjórnendur geta breytt þeim með <strong>Velja umboðsmenn</strong> og <strong>Change</strong>. Ef aðgangsstillingarnar hlaðast ekki skaltu velja <strong>Reyna aftur</strong> til að sjá hvaða breytingar voru vistaðar.",
       "Lestu kaflann undir <strong>Stillt á</strong> og nafni tölvunnar til að sjá það sem var leyft á vélinni sjálfri: <strong>Möppur sem umboðsmenn mega lesa</strong>, <strong>Forrit sem umboðsmenn mega keyra (skipanalínutól)</strong>, <strong>Öpp sem umboðsmenn mega nota</strong> og <strong>Gervigreind sem keyrir á þessari tölvu</strong>. Þessu breytirðu í Nessie Computer á þeirri vél, ekki í Nessie, og aðeins stjórnendur tölvunnar sjá listana."
     ],
     "after": [
-      "Í Nessie Desktop býður tölvan sem þú notar einnig upp á <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong>."
+      "Í Nessie Desktop býður tölvan sem þú notar einnig upp á <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong>. Ef staðan hleðst ekki skaltu velja <strong>Reyna aftur</strong> til að athuga hana án þess að endurtaka aðgerðina."
     ]
   },
   "activity": {

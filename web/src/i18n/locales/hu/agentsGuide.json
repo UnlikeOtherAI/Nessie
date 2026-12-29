@@ -53,7 +53,7 @@
       "A <strong>Hozzáférés</strong> alatt kapcsolja be a <strong>Megosztás a csapattal</strong> lehetőséget, ha a csapata csatornákban is használhatja, vagy hagyja kikapcsolva, hogy csak Ön használhassa.",
       "A <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem használhat, majd nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel."
     ],
-    "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
+    "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak. Ha a piszkozat újbóli megnyitásakor nem töltődnek be az eszközök, próbáld újra, hogy megmaradjanak a beállításaid."
   },
   "hire": {
     "advertising": "Az <strong>Advertising Agent</strong> azoknak az ügyfeleknek a hirdetéseit kezeli, akik az AdGoes.live-on szerepelnek Önnél. Az Ön UnlikeOtherAI-bejelentkezésével olvassa az adatait, ezért nem kell neki token vagy szolgáltatói jelszó, és minden változtatás előtt kér jóváhagyást.",
@@ -81,7 +81,9 @@
       "A felvétel nem ad többet annál, amit a kártya felsorol. A kutatást, az ügyféladatokat és az <strong>Első lépések</strong> többi részét azok adják meg, akik mindig.",
       "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik.",
       "A Nessie által biztosított ügynök érkezhet saját al-ügynökökkel. A kártyája megmondja, hányat, és a felvételekor mindet létrehozza a rendszer, már hozzá kapcsolva. Az ügynök <strong>Al-ügynökök</strong> lapján találja őket.",
-      "Egy ügynök kezdeti jegyzetekkel is érkezhet. Ilyenkor a vele folytatott beszélgetés már a felvételkor megnyílik, és az ügynök ezeken végigvezeti Önt: mit kell összekapcsolni és milyen ütemezéseket kell beállítani. Ütemezést csak az Ön jóváhagyása után állít be. Mindkét jegyzet az ügynök dokumentumai között marad <strong>INSTALL.md</strong> és <strong>IMPORT.md</strong> néven."
+      "Egy ügynök kezdeti jegyzetekkel is érkezhet. Ilyenkor a vele folytatott beszélgetés már a felvételkor megnyílik, és az ügynök ezeken végigvezeti Önt: mit kell összekapcsolni és milyen ütemezéseket kell beállítani. Ütemezést csak az Ön jóváhagyása után állít be. Mindkét jegyzet az ügynök dokumentumai között marad <strong>INSTALL.md</strong> és <strong>IMPORT.md</strong> néven.",
+      "A sablon kategóriánként korlátozhatja a beépített eszközöket. A korlátozások akkor is érvényesek, ha a sablon alkalmazások eszközeit is felsorolja.",
+      "Az ügynöksablon szerkesztésekor mentsd a módosításokat, mielőtt másik lapra váltasz. Csak a mentett módosítások jelennek meg közzétételkor. A további szerkesztés előtt várja meg a visszajelzést arról, hogy mindkét jegyzetet sikerült menteni. Ha egy sablon nem töltődik be, ugyanazon az oldalon próbálkozhatsz újra."
     ],
     "access": {
       "title": "Mit kér egy felvett ügynök",
@@ -125,6 +127,7 @@
       "title": "Valaki által közzétett ügynök hozzáadása",
       "figureAlt": "Az Ügynökáruház egyik listája a Megjegyzések lappal megnyitva; látható a Hozzáadás a csapatomhoz gomb.",
       "figureCaption": "Nyisd meg az Ellenőrzések lapot, hogy lásd, mikor ellenőrizték a listát, és átnézte-e a Nessie csapata.",
+      "recovery": "Ha az ügynökök listája, az adatlap vagy a beállítások nem töltődnek be, válaszd az <strong>Újra</strong> lehetőséget. Közvetlen hivatkozással is csak akkor adhatsz ügynököket a kiválasztott csapathoz, ha van rá jogosultságod.",
       "steps": [
         "Válts arra a csapatra, amelynek szüksége van az ügynökre. Nyisd meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Agent Store</strong> → <strong>Böngészés</strong> menüt. Keress név szerint, vagy szűkítsd a találatokat a <strong>Kinek szól</strong> és a <strong>Kategória</strong> mezővel.",
         "Nyisd meg a listát, és a pontos útmutatóért olvasd el a <strong>Mi van benne</strong> részt. Az <strong>Ellenőrzések</strong> alatt nézd meg, mit ellenőriztek, és átnézte-e a Nessie csapata.",
@@ -141,26 +144,26 @@
         "A <strong>Mi kerül át</strong> résznél válaszd ki a megosztandó anyagot, majd válaszd a <strong>Előkészítés közzétételhez</strong> lehetőséget. Mindkét utasításdokumentum bekerül. Csak olyan dokumentumokat és megtanult anyagokat válassz, amelyeket a célközönséged olvashat.",
         "Olvasd el az előkészített szöveget. Szerkeszd vagy zárd ki mindazt, amit az ellenőrzések javítani kérnek. Ahol döntést kér a rendszer, jóváhagyás előtt nézd át a részt. Akkor tedd közzé, amikor az ellenőrzések befejeződtek, vagy küldd el a nyilvános verziót ellenőrzésre."
       ],
-      "after": "Térj vissza az <strong>Agent Store</strong> → <strong>Sajátjaim</strong> részhez egy piszkozat folytatásához vagy egy beküldés ellenőrzéséhez. Egy listázott ügynöknél nyisd meg a <strong>Kezelés</strong> menüt új verzió közzétételéhez, vagy válaszd a <strong>Eltávolítás az áruházból</strong> lehetőséget. Az eltávolítás leállítja az új telepítéseket. A már hozzáadott másolatok tovább működnek. A beépített ügynökök, az ideiglenes segítők, a külső termékek ügynökei és a saját számítógépeden futó modellt használó ügynökök nem tehetők közzé."
+      "after": "Térj vissza az <strong>Agent Store</strong> → <strong>Sajátjaim</strong> részhez egy piszkozat folytatásához vagy egy beküldés ellenőrzéséhez. Egy listázott ügynöknél nyisd meg a <strong>Kezelés</strong> menüt új verzió közzétételéhez, vagy válaszd a <strong>Eltávolítás az áruházból</strong> lehetőséget. Az eltávolítás leállítja az új telepítéseket. A már hozzáadott másolatok tovább működnek. A beépített ügynökök, az ideiglenes segítők, a külső termékek ügynökei és a saját számítógépeden futó modellt használó ügynökök nem tehetők közzé. A Nessie munkatársai az ellenőrzési sorban megnyitva a beküldött változatot láthatják a döntést. Az ellenőrzés dátuma csak jóváhagyás után jelenik meg. Az ellenőrök újra betölthetik a várólistát, a kérelmet vagy egy dokumentumot. Jóváhagyás előtt mindkét utasításokat tartalmazó dokumentumnak be kell töltődnie. A modell már közzététel előtt látható. A beküldő akkor is látja a megjegyzésedet, ha a neve nem jelenik meg."
     }
   },
   "page": {
     "portrait": "Az ügynök portréján válassza a ceruzát, hogy képet töltsön fel, vagy újat rajzoljon a csapata portréstílusában, illetve egy másik stílusban, csak arra a portréra. Mentés előtt nézze meg az előnézetet. Az új rajz díját a csapat fizeti.",
     "title": "Az ügynök oldala",
-    "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
+    "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja. A név és a rövid leírás mentése akkor történik meg, amikor egy pillanatra abbahagyod a gépelést. Az ügynöktervező javaslatai csak akkor mentődnek, ha alkalmazod őket. Ha újra megpróbálod menteni a saját módosításaidat, a javaslatok továbbra is a döntésedre várnak.",
     "items": [
       "<strong>Névjegy</strong> — ami figyelmet igényel, a neve és rövid leírása, az utasításai, a modellje, és hogy hol dolgozik. Az <strong>A Nessie biztosítja</strong> polcról felvett ügynöknél itt az <strong>Első lépések</strong> is látszik.",
       "<strong>Készségek</strong> — azok a készségek, amelyek a működését irányítják.",
       "<strong>Teendők</strong> — újrahasználható ellenőrzőlisták, amelyeken végigmegy, ha a teendők be vannak kapcsolva.",
       "<strong>Al-ügynökök</strong> — azok az ügynökök, akiknek munkát adhat át.",
       "<strong>Triggerek</strong> — minden, ami felébreszti: ütemezések, események, webhookok és kézi indítások. Lásd: <automations>triggerek és automatizálás</automations>.",
-      "<strong>Speciális</strong>: ritkán megnyitott rész, amely a <strong>Dokumentumokat</strong>, az <strong>Emlékeket</strong>, a <strong>Hozzáférést</strong> (mire használhatja és ki használhatja) és a <strong>Tevékenységet</strong> (<strong>Beszélgetések</strong>, <strong>Sikertelen feladatok</strong> és <strong>Az általa indított segédek</strong>) tartalmazza, majd a teendőlista kapcsolója és az ügynök törlése."
+      "<strong>Speciális</strong>: ritkán megnyitott rész, amely a <strong>Dokumentumokat</strong>, az <strong>Emlékeket</strong>, a <strong>Hozzáférést</strong> (mire használhatja és ki használhatja) és a <strong>Tevékenységet</strong> (<strong>Beszélgetések</strong>, <strong>Sikertelen feladatok</strong> és <strong>Az általa indított segédek</strong>) tartalmazza, majd a teendőlista kapcsolója és az ügynök törlése. Az üzenetek részleteinél akkor is találhat régebbi üzeneteket, ha az aktuális oldalon egy sem látható."
     ],
     "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> elérhető azoknál az ügynököknél, akikkel közvetlenül beszélhetsz. Ha meg tudsz nézni egy megosztott ügynököt, de nem szerkesztheted, a <strong>Saját másolat létrehozása</strong> lehetőséggel készíthetsz saját példányt. A név alatt, minden lapon láthatod, mit csinál az ügynök, és ki kezeli. Munka közben megjelenik a <strong>Leállítás</strong> gomb.",
     "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Speciálisig",
     "figureCaption": "Egy ügynök oldala. Minden lap a beállítás egy részét fedi le.",
     "assistantTitle": "Segítség egy ügynök módosításához",
-    "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Válassza ezt: <strong>Tervezési asszisztens</strong>. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. Ezen az eszközön a panel minden oldalon megjegyzi, hogy nyitva vagy zárva van-e, és hogy a Súgót vagy az Asszisztenst választotta. A tervezőből kilépve az általános Asszisztens jelenik meg. A beszélgetés és a félbehagyott üzenet megmarad. A Tervezési asszisztens az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon."
+    "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Válassza ezt: <strong>Tervezési asszisztens</strong>. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. Ezen az eszközön a panel minden oldalon megjegyzi, hogy nyitva vagy zárva van-e, és hogy a Súgót vagy az Asszisztenst választotta. A tervezőből kilépve az általános Asszisztens jelenik meg. A beszélgetés és a félbehagyott üzenet megmarad. A Tervezési asszisztens az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon. Amíg az asszisztens betöltődik vagy befejezi a válaszát, tovább gépelhetsz ugyanabban a mezőben. A Hozzáférés részen áttekintheti az eszközökhöz javasolt módosításokat, majd alkalmazhatja vagy elvetheti őket."
   },
   "portraits": {
     "title": "Válassza ki, hogyan nézzenek ki az ügynökei",
@@ -182,7 +185,8 @@
     "notes": [
       "A tulajdonosok és az adminisztrátorok választják ki a csapat stílusát, és a szervezet minden csapatára beállíthatnak egy stílust. Mindenki más látja a használt stílust, és azt, kit kell megkérdeznie.",
       "Az Agent Store ügynökei és az Értékesítési vezető minden stílusban kapnak már kész portrét, a Teljesen egyedi kivételével, így a portréjuk nem kerül semmibe. Minden más rajz a csapatát terheli.",
-      "Az újrarajzolás megtartja a felhasználók által feltöltött képeket és a már az adott stílusban lévő portrékat."
+      "Az újrarajzolás megtartja a felhasználók által feltöltött képeket és a már az adott stílusban lévő portrékat.",
+      "Ha nem töltődik be a stílus, próbálkozz újra. Újrarajzolás előtt nézd meg, hány portréért kell fizetnie a csapatodnak."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Adjon neki készségeket",
-    "intro": "A készség egy közzétett utasításgyűjtemény egyfajta munkához, például a Nessie értékesítési módszere. Az ügynök <strong>Készségek</strong> lapja felsorolja a használható készségeket, mindegyiknél két kapcsolóval.",
+    "intro": "A készség egy közzétett utasításgyűjtemény egyfajta munkához, például a Nessie értékesítési módszere. Az ügynök <strong>Készségek</strong> lapja felsorolja a használható készségeket, mindegyiknél két kapcsolóval. Az összes elérhető készség megtekintéséhez töröld a keresést és a kategóriaszűrőt. Ha a kategóriák nem töltődnek be, próbálkozz újra. A keresés és a kiválasztott kategória megmarad.",
     "items": [
       "<strong>… can use this</strong>, az ügynök nevével — az ügynök tudja, hogy a készség létezik, és megnyitja, ha egy feladat igényli.",
       "<strong>Read it at the start of every task</strong> — az ügynök minden feladat elején megkapja a készség főoldalát. Egy készségnek több oldala is lehet. Az ügynök megtudja a nevüket, és csak akkor olvas el egy oldalt, ha a feladat megkívánja."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Válassza ki, mit használhat",
-    "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. Minden kapcsoló a megnyomáskor mentődik, a szakasz saját kapcsolója pedig az egész szakaszt be- vagy kikapcsolja.",
+    "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. A módosítások azonnal mentésre kerülnek. A szakasz kapcsolója csak azokat az eszközöket kapcsolja be vagy ki, amelyeket módosíthat. A weben a kapcsoló melletti szám keresés közben is az egész csoportra vonatkozik. A keresést törölve visszatérhetsz a korábban megnyitott szakaszokhoz.",
     "items": [
       "<strong>Ki használhatja</strong> — az ügynök privát-e vagy megosztott a csapattal, és kié.",
       "<strong>Eszközök és alkalmazások</strong> — a Nessie saját eszközei, például a webes keresés, a dokumentumok és a jegyek, valamint a csapata által csatlakoztatott alkalmazások.",
@@ -220,7 +224,7 @@
       "<strong>Clients csatornák</strong> — minden Clients csatorna, amelyen az ügynök ebben a csapatban szerepel: a fajtája, az ügynök szerepköre ott, van-e az ügynöknek utasítása hozzá, weboldali csevegésnél pedig a mappák, amelyekből válaszol, és a mai automatikus válaszok. Minden sor megnyitja a csatorna oldalát, ahol a szerepkör és az utasítások módosíthatók. A szakasz ezt is mondja: „When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "Ha van UnlikeOtherAI-rendszergazdai hozzáférésed, az <strong>Eszközök és alkalmazások</strong> részben a <strong>Hozzáférés ellenőrzése</strong> megmutatja, mit érhet el az ügynök, és miért.",
-    "protected": "A felhőböngészőt, a projekt- és más védett eszközöket szervezeti tulajdonosnak vagy adminisztrátornak kell megadnia.",
+    "protected": "A felhőböngészőt, a projekt- és más védett eszközöket szervezeti tulajdonosnak vagy adminisztrátornak kell megadnia. Ha egy DeepCRM-eszközhöz új engedély kell, a kapcsolója az engedély megadásáig kikapcsolva marad. Ha a DeepCRM mentés közben eltávolít egy eszközt, az eltűnik a listáról. A weben a kapcsoló állapota akkor is frissül, ha nyitva hagyod az oldalt.",
     "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva, az eszközei és csatlakoztatott alkalmazásai kapcsolóival",
     "figureCaption": "Hozzáférés: minden kapcsoló a megnyomáskor mentődik."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Hangja telefonon",
-    "text": "A <strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> azt határozza meg, milyen modellel és hanggal beszél az ügynök telefonhíváson. Ez különbözik a <strong>Hang</strong> beállítástól, amely szintén a <strong>További beállítások</strong> alatt van, és az alkalmazásból indított hívások hangja. A csapat telefonszámait magukat a Clients részben állítják be; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéghívásoknál az ügynök a privát utasításai nélkül köszönti a hívót."
+    "text": "A <strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> azt határozza meg, milyen modellel és hanggal beszél az ügynök telefonhíváson. Ez különbözik a <strong>Hang</strong> beállítástól, amely szintén a <strong>További beállítások</strong> alatt van, és az alkalmazásból indított hívások hangja. A csapat telefonszámait magukat a Clients részben állítják be; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéghívásoknál az ügynök a privát utasításai nélkül köszönti a hívót.",
+    "recovery": "Ha a telefonos hang beállításai nem töltődnek be, válassza az <strong>Újra</strong> lehetőséget. Ha a rendszer elutasítja a módosítást, visszaáll a korábbi hang, és ismét kiválaszthatja a kívánt hangot."
   },
   "model": {
     "title": "Válassza ki a modelljét",
     "steps": [
       "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
-      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint ugyanannyi munkáért többet kerül. Az a szint, amelyet nem választhat, szürke, és megmondja, miért; lásd: <levelAccess>Ki választhat szintet</levelAccess>.",
+      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint ugyanannyi munkáért többet kerül. Az a szint, amelyet nem választhat, szürke, és megmondja, miért; lásd: <levelAccess>Ki választhat szintet</levelAccess>. Ha a modellszintek nem töltődnek be, válassza az <strong>Újra</strong> lehetőséget. A mentett beállítás nem változik.",
       "A <strong>Gondolkodás</strong> alatt hagyja a <strong>Standard</strong> beállítást, vagy válassza a <strong>Gyors</strong> lehetőséget a gyorsabb válaszokhoz, illetve a <strong>Mély</strong> lehetőséget az alaposabbakhoz; lásd: <thinking>Gondolkodás</thinking>.",
       "Nyissa meg a <strong>További beállítások</strong> részt a <strong>Munkakörnyezet</strong> és a hívási <strong>Hang</strong> beállításához. Ha az egyik saját modellje van, itt látható a <strong>Gondolkodás mélysége</strong> is, amely azt adja meg, mennyit gondolkodjon a modell."
     ],
@@ -253,7 +258,7 @@
       "Szintet választ, soha nem modellt név szerint. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
       "Saját modell esetén a <strong>Ki</strong> csak ott kapcsolja ki a gondolkodást, ahol a modell engedi. Egyes modellek a legalacsonyabb beállításukon még gondolkodnak egy kicsit.",
       "A szintek mögötti modell attól is függhet, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a modellek</residency>. Ha csapata egy régióban fut, a szint alatti sor ezt jelzi, például: „Az Európai Unióban dolgozzák fel.“",
-      "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
+      "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>. Ha nem töltődnek be a személyes modelljeid, válaszd az <strong>Újra</strong> lehetőséget. Az ügynök mentett modellje nem változik.",
       "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi, és megnevezi a helyet. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy válasszon másik helyet.",
       "Ha a modell nem válaszol többé, az ügynök tulajdonosa egy értesítést kap, és az ügynök <strong>Névjegy</strong> lapja is jelzi ezt. Amint a modell újra működik, az ügynök magától folytatja; ha nem szeretne várni, válasszon másik modellt.",
       "Ha saját géppel vagy helyi hálózattal működő, Ollama vagy más modellszerver által üzemeltetett modellen szeretné futtatni, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>. A helyi modellek soha nem váltanak felhőszolgáltatóra."
@@ -421,8 +426,8 @@
       "A Researcher alapból a webes keresést és az oldalolvasást használja. Ahhoz, hogy böngészőt vagy mély kutatást használhasson, engedélyezze ezeket a <strong>Speciális</strong> → <strong>Hozzáférés</strong> oldalán.",
       "Egy ügynök soha nem adja kölcsön a saját hozzáférését. Minden al-ügynök a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
       "A diagram mutatja, ki kinek ad munkát. Alatta az ügynök saját al-ügynökei állnak az elsők között, mindegyik a feladatával és a szintjével.",
-      "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
-      "Ha egy feladat fut, a diagramon a <strong>Megjelenítés</strong> alatt kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."
+      "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba. Ha a segítők listája nem töltődik be, válassza az <strong>Újra</strong> lehetőséget.",
+      "Ha egy feladat fut, a diagramon a <strong>Megjelenítés</strong> alatt kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja. Várja meg a művelet végét, mielőtt ugyanahhoz a munkához másikat választ. Ha a művelet sikertelen, a hiba a kártyán jelenik meg."
     ],
     "figureAlt": "Egy ügynök Al-ügynökök lapja: diagram, felül az ügynökkel, alatta az al-ügynökökkel, akiknek munkát ad",
     "figureCaption": "Al-ügynökök: a diagram mutatja, ki kinek ad munkát."
@@ -576,7 +581,7 @@
     "title": "Dolgozzon végig egy ügynök teendőin",
     "text": [
       "A teendő egy ellenőrzőlista, amelyen az ügynök lépésenként dolgozik végig. A sablon olyan ellenőrzőlista, amelyet megőriz, és újra meg újra elindít.",
-      "Nyissa meg az ügynök <strong>Teendők</strong> fülét. Ha a teendők ki vannak kapcsolva, a fülön a <strong>Teendők engedélyezése ehhez az ügynökhöz</strong> kapcsoló látszik. A <strong>Speciális</strong> fülön is megtalálható. Ezt csak szervezettulajdonos vagy rendszergazda kapcsolhatja be vagy ki."
+      "Nyissa meg az ügynök <strong>Teendők</strong> fülét. Ha a teendők ki vannak kapcsolva, a fülön a <strong>Teendők engedélyezése ehhez az ügynökhöz</strong> kapcsoló látszik. A <strong>Speciális</strong> fülön is megtalálható. Ezt csak szervezettulajdonos vagy rendszergazda kapcsolhatja be vagy ki. A kapcsolót újra használhatod, amint a Nessie mentette a választásodat."
     ],
     "steps": [
       "Nyomja meg a <strong>Új teendő</strong> gombot. Ha sablont szeretne készíteni, kapcsolja be a <strong>Mentés sablonként</strong> kapcsolót.",
@@ -593,7 +598,7 @@
     "title": "Futtasson egy teendőt, és kövesse",
     "steps": [
       "Nyomjon egy teendőre a listában, hogy megnyissa.",
-      "Válassza a <strong>Futtatás csatornája</strong> mezőt, és nyomja meg a <strong>Futtatás most</strong> gombot. Az ügynöknek abban a csatornában kell lennie; a privát teendő csak az Ön saját beszélgetésében fut.",
+      "Válassza a <strong>Futtatás csatornája</strong> mezőt, és nyomja meg a <strong>Futtatás most</strong> gombot. Az ügynöknek abban a csatornában kell lennie; a privát teendő csak az Ön saját beszélgetésében fut. Az azonnali indításhoz csak olyan csatornát választhatsz, amelynek tagja vagy.",
       "Figyelje a lépéseket. Mindegyik <strong>Függőben</strong>, <strong>Folyamatban</strong>, <strong>Befejezve</strong>, <strong>Sikertelen</strong> vagy <strong>Kihagyva</strong> lehet. A lépés állapotát Ön is beállíthatja, ha Ön hozta létre a teendőt, Ön az ügynök tulajdonosa, vagy szervezettulajdonos vagy rendszergazda.",
       "Nyomja meg a <strong>Szál megnyitása</strong> gombot a beszélgetés olvasásához, vagy a <strong>Teendő megszakítása</strong> gombot a leállításhoz."
     ],
@@ -605,10 +610,10 @@
     "title": "Használjon és ismételjen meg egy sablont",
     "items": [
       "A <strong>Teendő létrehozása sablonból</strong> egy friss teendőt indít egy <strong>Aktív</strong> sablonból. A sablon lehet <strong>Piszkozat</strong> vagy <strong>Archivált</strong> is.",
-      "A <strong>Szerkesztés</strong> a sablont módosítja. Gépelés közben automatikusan mentődik. Az <strong>Archiválás</strong> visszavonja.",
-      "Az <strong>Ismétlés ütemezéssel</strong> a sablon bizonyos óránként fut le. Válassza a <strong>Csatornát</strong> és a <strong>Gyakoriság (órában)</strong> mezőt, majd nyomja meg az <strong>Ütemezés létrehozása</strong> gombot. Ezt szervezettulajdonosok és rendszergazdák tehetik meg.",
+      "A <strong>Szerkesztés</strong> a sablont módosítja. Gépelés közben automatikusan mentődik. Az <strong>Archiválás</strong> visszavonja. Ha újabb verzió jelenik meg, nézze át, mielőtt folytatja a szerkesztést. Egy lépést megismételhet, és minden ismétlést külön jelölhet késznek.",
+      "Az <strong>Ismétlés ütemezéssel</strong> a sablon bizonyos óránként fut le. Válassza a <strong>Csatornát</strong> és a <strong>Gyakoriság (órában)</strong> mezőt, majd nyomja meg az <strong>Ütemezés létrehozása</strong> gombot. Ezt szervezettulajdonosok és rendszergazdák tehetik meg. Ellenőrizze a kiválasztott csatornát. 90 perces időközhöz adjon meg 1,5 órát.",
       "Megosztott sablonokat csak szervezettulajdonosok és rendszergazdák kezelhetnek. Az Ön privát sablonjait Ön módosíthatja.",
-      "Egy ügynök megosztott sablont javasolhat. Ez a <strong>az ügynök javasolta</strong> és a <strong>jóváhagyásra vár</strong> jelölést mutatja, amíg egy rendszergazda nem válaszol a kártyára a beszélgetésben. Az ügynök által az Ön privát munkájához javasolt sablon azonnal használható."
+      "Egy ügynök megosztott sablont javasolhat. Ez a <strong>az ügynök javasolta</strong> és a <strong>jóváhagyásra vár</strong> jelölést mutatja, amíg egy rendszergazda nem válaszol a kártyára a beszélgetésben. Az ügynök által az Ön privát munkájához javasolt sablon azonnal használható. Válaszadás előtt a kártyán a „Teendők megnyitása” lehetőséggel nézheti át a tervezetet. A piszkozat szerkesztésekor vagy archiválásakor eltűnik az előző ellenőrzés állapota."
     ]
   },
   "phoneApps": {

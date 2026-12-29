@@ -43,7 +43,7 @@
       "När du öppnar ett mejl markerar Nessie det som läst. Om det misslyckas kan du ändå läsa meddelandet.",
       "Pilen vid en brevlåda visar mapparna: <strong>Inkorg</strong>, <strong>Flaggade</strong>, <strong>Utkast</strong>, <strong>Skickat</strong>, <strong>Arkiv</strong>, <strong>Skräppost</strong>, <strong>Papperskorg</strong> och egna mappar eller etiketter. Meddelanden du skickar utan svar stannar i Skickat tills någon svarar.",
       "Visa <strong>Alla</strong>, <strong>Olästa</strong>, <strong>Flaggade</strong> eller <strong>Filer</strong>. Avgränsa sökningen med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
-      "Markera flera konversationer för att samtidigt märka dem som lästa, flagga, arkivera, flytta eller slänga dem."
+      "Markera flera konversationer för att samtidigt märka dem som lästa, flagga, arkivera, flytta eller slänga dem. Välj en mapp varje gång du flyttar e-post. Om mapparna inte läses in kan du försöka igen i samma fönster."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Hinna ikapp i Nessie",
     "items": [
-      "<strong>Trådar</strong> visar svarstrådarna du följer. Den finns kvar i menyn även när inget är oläst.",
+      "<strong>Trådar</strong> visar svarstrådarna du följer. Den finns kvar i menyn även när inget är oläst. Nya aviseringar avbryter inte redigeringen. Om listan inte läses in kan du försöka igen. På webben kommer du tillbaka till första sidan när den sista sidan med olästa trådar blir tom.",
       "En rad visas för varje projekt med olästa meddelanden och för <strong>Direkta</strong> och <strong>Delade</strong> kanaler. Den försvinner när allt är läst.",
-      "Öppna en rad för att se de olästa konversationerna bredvid den du läser, från första olästa meddelandet. Svara där.",
+      "Välj en kanal med olästa meddelanden på datorn för att förhandsvisa det senaste meddelandet. Förhandsvisningen stängs när du markerar kanalen som läst eller döljer den med ett filter.",
       "Högerklicka eller håll på en rad för att märka den som läst."
     ]
   },
   "compose": {
     "title": "Skriva och skicka",
     "steps": [
-      "Välj <strong>Nytt mejl</strong>, eller <strong>Svara</strong>, <strong>Svara alla</strong> eller <strong>Vidarebefordra</strong> på ett meddelande.",
+      "Välj <strong>Nytt mejl</strong>, eller <strong>Svara</strong>, <strong>Svara alla</strong> eller <strong>Vidarebefordra</strong> på ett meddelande. Välj <strong>Redigera</strong> för att ändra ett mejl som en agent har förberett. Mottagarfält som du har tömt förblir tomma. Om det ursprungliga mejlet inte laddas kan du försöka igen innan du svarar på det eller vidarebefordrar det.",
       "Kontrollera <strong>Från</strong>, lägg till mottagare och skriv. Du kan formatera text, lägga in bilder och signatur eller diktera.",
       "Lägg till en fil genom att dra in den, välja den på enheten eller använda <strong>Bifoga från Nessie-dokument</strong>. Bifoga en kopia eller infoga en länk till dokumentet.",
-      "Tryck på <strong>Skicka</strong>. Du har 15 sekunder på dig att trycka <strong>Ångra</strong>, som tar tillbaka utkastet."
+      "Tryck på <strong>Skicka</strong>. Du har 15 sekunder på dig att trycka <strong>Ångra</strong>, som tar tillbaka utkastet. Om utkastet i Gmail inte öppnas kan du försöka läsa in det igen. Mejlet skickas inte."
     ]
   },
   "files": {

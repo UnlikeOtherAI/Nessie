@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { BoardIconField } from '../../components/features/projects/kanban/BoardIconField'
@@ -11,6 +11,7 @@ import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { SaveStatus } from '../../components/shared/SaveStatus'
 import { useTransientSaveBanner } from '../../hooks/useAsyncAction'
 import { useProjectSources } from '../../facades/board-sources/hooks'
 import {
@@ -30,6 +31,7 @@ import type { BoardSourceProvider } from '../../facades/board-sources/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { BoardRemovalSection } from './settings/BoardRemovalSection'
 import type { BindableState } from './settings/BoardColumnsEditor'
+import { useBoardNameEdit } from './settings/useBoardNameEdit'
 import { BoardProjectManager } from './settings/BoardProjectManager'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
@@ -75,13 +77,11 @@ const BoardGeneralSettings = ({
 }) => {
   const { t } = useTranslation('projects')
   const updateBoard = useUpdateBoard(projectId)
-  const [name, setName] = useState(board.name)
-  const [nameError, setNameError] = useState<string | undefined>()
-
-  useEffect(() => {
-    setName(board.name)
-    setNameError(undefined)
-  }, [board.id, board.name])
+  const name = useBoardNameEdit({
+    kind: 'board', stored: board.name,
+    saveName: next => updateBoard.mutateAsync({ id: board.id, name: next }),
+    onSaveError, onSaved,
+  })
 
   const update = (input: Omit<Parameters<typeof updateBoard.mutate>[0], 'id'>) => {
     updateBoard.mutate(
@@ -93,30 +93,13 @@ const BoardGeneralSettings = ({
     )
   }
 
-  const saveName = () => {
-    const trimmed = name.trim()
-    if (!trimmed) {
-      setName(board.name)
-      setNameError(t('boardSettings.nameRequired'))
-      return
-    }
-    setNameError(undefined)
-    if (trimmed === board.name) return
-    update({ name: trimmed })
-  }
-
   return (
     <>
       <Section description={t('boardSettings.generalDescription')} title={t('boardSettings.general')}>
         <div className="grid gap-4">
-          <FormField error={nameError} label={t('boardSettings.boardName')} required>
-            <Input
-              className="max-w-lg"
-              disabled={updateBoard.isPending}
-              onBlur={saveName}
-              onChange={(event) => setName(event.target.value)}
-              value={name}
-            />
+          <FormField error={name.validation} label={t('boardSettings.boardName')} required>
+            <Input {...name.input} className="max-w-lg" />
+            {name.status && <SaveStatus {...name.status} />}
           </FormField>
           <FormField label={t('boardSettings.icon')}>
             <BoardIconField
@@ -163,8 +146,11 @@ export const BoardSettingsPage = () => {
   )
   const { markError, markSaved, state: saveState } = useTransientSaveBanner()
   const boards = boardsQuery.data ?? []
-  const board = boards.find((item) => item.id === boardId)
-    ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
+  const activeBoard = boards.find((item) => item.id === boardId)
+  const board = activeBoard ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
+  // An empty archive says nothing about a pending or failed active-board read.
+  // A match in either list can open immediately. Absence needs both answers.
+  const boardQuery = activeBoard || (!board && !boardsQuery.isSuccess) ? boardsQuery : archivedBoardsQuery
   const project = projects.find((item) => item.id === projectId)
   const openBoardHref = board && !board.archivedAt && projectId
     ? board.isDefault
@@ -239,7 +225,7 @@ export const BoardSettingsPage = () => {
         <QueryState loadingVariant="detail"
           errorLabel={t('boardSettings.loadError')}
           loadingLabel={t('boardSettings.loading')}
-          query={boardsQuery.data?.some((item) => item.id === boardId) ? boardsQuery : archivedBoardsQuery}
+          query={boardQuery}
         >
           {() => !board ? (
             <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.missing')}</p>
@@ -253,6 +239,7 @@ export const BoardSettingsPage = () => {
             {!canAdminister && tab !== 'sharing' ? <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.permission')}</p> : null}
             {canAdminister && tab === 'general' ? (
               <BoardGeneralSettings
+                key={board.id}
                 board={board}
                 boards={boards}
                 onSaveError={markError}
@@ -273,6 +260,7 @@ export const BoardSettingsPage = () => {
                     title={t('boardSettings.columns')}
                   >
                     <BoardColumnsEditor
+                      key={board.id}
                       bindableStates={bindableStates}
                       boardId={board.id}
                       columns={board.columns}

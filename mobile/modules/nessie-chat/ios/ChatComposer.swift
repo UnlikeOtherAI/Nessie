@@ -172,8 +172,8 @@ extension EnvironmentValues {
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
     mentions: ChatMentions, navigate: @escaping (String) -> Void,
     refresh: @escaping (ChatSendAttempt?) async throws -> Void,
-    openThread: (() async throws -> String)? = nil,
-    openedThread: ((String) -> Void)? = nil,
+    openThread: (() async throws -> (channelID: String, threadID: String))? = nil,
+    openedThread: ((String, String) -> Void)? = nil,
     steeringPlaceholder: String? = nil
   ) {
     self.api = api
@@ -183,7 +183,7 @@ extension EnvironmentValues {
       channel: channel, thread: thread, root: root, agents: agents, mentions: mentions)
     if let directory = api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation) {
       context.rooms = directory.channels
-      context.conversationHasAgent = directory.agent(for: channel).map { !$0.id.isEmpty } == true
+      context.conversationAgent = directory.agent(for: channel)
       context.assistantRoom = directory.assistant["channel"].id == channel.id
       context.policy = ChatComposerPolicy.forSession(directory.me)
     }
@@ -203,6 +203,11 @@ extension EnvironmentValues {
     if let steeringPlaceholder { return steeringPlaceholder }
     if context.root != nil { return L("Reply to thread") }
     if let words = surfaceCopy.placeholder { return words }
+    if context.channel["systemChannelType"].text.isEmpty, let agent = context.conversationAgent,
+      !agent["name"].text.isEmpty
+    {
+      return String(format: L("Message %@"), agent["name"].text)
+    }
     if context.thread.isEmpty { return L("Start a conversation") }
     if context.channel["type"].text == "dm" {
       return String(format: L("Message %@"), context.channel.label)
@@ -240,6 +245,9 @@ extension EnvironmentValues {
       guard ChatComposerArrival.take(context.root.flatMap { $0.isEmpty ? nil : $0 } ?? context.thread) else { return }
       try? await Task.sleep(for: .milliseconds(600))
       if !Task.isCancelled { composing = true }
+    }
+    .onChange(of: draft.address) { _, _ in
+      model.openingError = nil
     }
     .onChange(of: ObjectIdentifier(api), initial: true) { _, _ in
       model.sent = messageSent
@@ -305,7 +313,11 @@ extension EnvironmentValues {
       dictation.cancel()
       voice.discard()
     }
+    .onAppear { model.visit.enter() }
     .onDisappear {
+      model.visit.leave()
+      model.audience = nil
+      model.oversize = nil
       dictation.cancel()
       voice.discard()
       draft.flush()

@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formule e formattazione.</strong> Formule, formati dei numeri, caratteri, colori, bordi, righe e colonne bloccate, e più fogli in un unico spreadsheet funzionano tutti. <strong>Formato</strong> mostra o nasconde la barra della formattazione.",
         "<strong>Ordina.</strong> Seleziona un intervallo e premi <strong>Ordina…</strong>. Ordina per una o più colonne, e seleziona <strong>I dati hanno una riga di intestazione</strong> per mantenere i titoli in cima.",
-        "<strong>Filtra.</strong> <strong>Filtra</strong> aggiunge un filtro a ogni colonna. Filtra in base ai valori che spunti, o in base a una condizione come <strong>Maggiore di</strong> o <strong>Il testo contiene</strong>. La striscia sopra la griglia elenca i filtri in uso; <strong>Rimuovi tutti</strong> li elimina. Dopo aver cambiato dei valori, <strong>Riapplica</strong> controlla di nuovo le righe rispetto ai filtri.",
-        "<strong>Trova e sostituisci.</strong> Cerca in questo foglio, in tutti i fogli o in un intervallo, con opzioni per distinguere maiuscole e minuscole, corrispondere a celle intere, cercare dentro le formule o usare le espressioni regolari.",
-        "<strong>Schermo intero.</strong> Riempie la finestra con la griglia.",
+        "<strong>Filtra.</strong> <strong>Filtra</strong> aggiunge un filtro a ogni colonna. Filtra in base ai valori che spunti, o in base a una condizione come <strong>Maggiore di</strong> o <strong>Il testo contiene</strong>. La striscia sopra la griglia elenca i filtri in uso; <strong>Rimuovi tutti</strong> li elimina. Dopo aver cambiato dei valori, <strong>Riapplica</strong> controlla di nuovo le righe rispetto ai filtri. Per il primo filtro, seleziona un intervallo che includa la riga di intestazione oppure una sola cella per usare l’intero foglio.",
+        "<strong>Trova e sostituisci.</strong> Cerca in questo foglio, in tutti i fogli o in un intervallo, con opzioni per distinguere maiuscole e minuscole, corrispondere a celle intere, cercare dentro le formule o usare le espressioni regolari. Vedrai quante celle sono cambiate e gli indirizzi di un massimo di tre celle che non è stato possibile modificare. Seleziona un intervallo prima di aprire la ricerca. L’intervallo resta invariato quando passi da un risultato all’altro. Sostituisci tutto elabora fino a 200 celle corrispondenti alla volta. Se ne restano altre, seleziona un intervallo più piccolo. La ricerca include anche le righe con la cella della colonna A vuota. Se modifichi la ricerca, attendi i nuovi risultati prima di sostituire il testo.",
+        "<strong>Schermo intero.</strong> Riempie la finestra con la griglia. Per tornare indietro, premi lo stesso pulsante o il tasto Esc.",
         "<strong>Su telefono o tablet.</strong> Nelle app, tocca una cella per selezionarla e toccala di nuovo per modificarla. Trascina le maniglie rotonde per selezionare un intervallo, oppure tocca un’intestazione per selezionare tutta la riga o la colonna. Mentre scrivi una formula, toccando una cella ne inserisci l’indirizzo. Per cambiare la larghezza di una colonna, selezionala e trascina la maniglia sulla sua intestazione.",
         "Quando incolli un intervallo nell’app mobile, le celle vuote cancellano il contenuto delle celle di destinazione corrispondenti. Se cerchi in un solo foglio, la ricerca passa al foglio che apri dopo."
       ]
@@ -85,9 +85,9 @@
         "Uno spreadsheet non ha bozza né Pubblica: ciò che digiti viene salvato subito. Le versioni sono la tua rete di sicurezza."
       ],
       "items": [
-        "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare.",
-        "Nessie prende anche una versione da solo, prima di qualsiasi operazione distruttiva, come l’eliminazione di righe, dopo alcuni minuti di calma, e ogni 200 modifiche. Un banner indica cosa è successo e chi l’ha fatto, con accanto <strong>Ripristina</strong>.",
-        "<strong>Cronologia</strong> elenca le versioni. Scaricane una qualsiasi come .xlsx, oppure ripristinane una; lo stato attuale viene prima salvato come versione, quindi ripristinare non fa mai perdere nulla."
+        "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare. Se il salvataggio non riesce, il nome digitato rimane nella finestra. Se il ripristino non riesce, riprova dall’avviso o dalla finestra di conferma. Il campo del nome si apre sempre vuoto. Se lo lasci vuoto, Nessie usa un nome predefinito nella tua lingua.",
+        "Nessie prende anche una versione da solo, prima di qualsiasi operazione distruttiva, come l’eliminazione di righe, dopo alcuni minuti di calma, e ogni 200 modifiche. Un avviso mostra cosa è cambiato e chi ha apportato la modifica. Il pulsante <strong>Ripristina</strong> compare solo se puoi modificare il foglio di calcolo.",
+        "<strong>Cronologia</strong> elenca le versioni. Scaricane una qualsiasi come .xlsx, oppure ripristinane una; lo stato attuale viene prima salvato come versione, quindi ripristinare non fa mai perdere nulla. Se la cronologia non si carica, riprova nello stesso pannello."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Premi <strong>Esporta</strong>.",
         "Scegli <strong>Cartella di lavoro Excel (.xlsx) — tutti i fogli</strong>, oppure <strong>CSV (.csv) — un foglio, valori come visualizzati</strong>, e il foglio.",
-        "Premi <strong>Scarica</strong>."
+        "Premi <strong>Scarica</strong>. Se l’esportazione non riesce, il formato e il foglio rimangono selezionati."
       ],
       "after": [
         "Nel libro Excel, le righe nascoste da un filtro restano nascoste. Il libro non conserva le regole del filtro.",

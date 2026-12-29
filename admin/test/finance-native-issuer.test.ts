@@ -177,6 +177,31 @@ test('issuer presentation keeps dated controls and excludes unverified command m
   assert.equal(JSON.stringify(page).includes(key), false)
 })
 
+test('issuer fields and actions name the registration group even when row numbers match', () => {
+  const form = { ...issuerForm(null), registrations: [{ scheme: 'Company', value: '12345678' }],
+    taxRegistrations: [{ scheme: 'VAT', value: 'GB999999973' }] }
+  const display = issuerFormPresentation(form, {}, true, false, key => key, day => day)
+  for (const group of display.registrations) {
+    const row = group.rows[0]!
+    assert.deepEqual(row.fields.map(field => field.label), [group.id + '.scheme', group.id + '.value'])
+    assert.equal(group.add?.label, group.id + '.add')
+    assert.equal(row.remove.accessibleLabel, group.id + '.remove')
+  }
+})
+
+test('issuer history distinguishes a missing legal name from the request outcome', () => {
+  const attempt = { action: 'issuer.configure' as const, command: issuerSetup(issuerIds, null, issuerForm(null), key) }
+  const page = issuerPagePresentation({
+    buffer: { ...emptyIssuerBuffer(issuerIds), initialized: true, history: [{ attempt, receipt: null }] },
+    tab: 'identity', history: true, state: '', active: true, failure: null, loadingRecord: false,
+    canDisplay: true, canConfigure: false, canRebase: false, canView: true, canRetry: false,
+    receiptVerified: false, conflict: false, absent: false, busy: false, errors: {}, currentName: undefined,
+  }, key => key)
+  assert.deepEqual(page.history?.rows, [
+    { id: 0, label: 'savedIssuer', value: undefined, status: 'historyRefused' },
+  ])
+})
+
 test('issuer shows loading until the configured record arrives and offers refresh after a failed read', () => {
   const base = fixtureIssuerState()
   const input: Parameters<typeof issuerPagePresentation>[0] = {

@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>People</strong> → <strong>Overview</strong> under <strong>People and organisation</strong>: when invitations are waiting, their row opens People on <strong>Pending invitations</strong>."
       ],
       "after": [
-        "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again."
+        "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again. If Nessie can’t load your organisation access or the list of teams, choose Retry."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "If <strong>Automatic team access after sign-in</strong> appears under <strong>Admin</strong> → <strong>People</strong>, you can use a verified company email domain to add people to teams when they sign in."
       ],
       "steps": [
-        "As an organisation administrator, press <strong>Add a domain</strong> and enter a domain your organisation controls.",
+        "As an organisation administrator, enter an email domain your organisation controls, such as example.com. Select <strong>Add a domain</strong>.",
         "Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
-        "Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
+        "Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>. If the selected teams change and the confirmation closes, check the teams before trying again."
       ],
       "after": [
         "People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."
@@ -111,7 +111,7 @@
       "steps": [
         "Open the project, then <strong>Settings</strong> → <strong>People</strong>, and press <strong>Invite a guest</strong>. Or, in <strong>Admin</strong> → <strong>People</strong>, press <strong>Invite people</strong> and choose <strong>Invite a guest</strong>.",
         "Enter their email address and, if you like, their name.",
-        "Tick the projects they will work in and press <strong>Send invitation</strong>."
+        "If the list fails to load, retry and check which projects are still selected before sending. Tick the projects they will work in and press <strong>Send invitation</strong>."
       ],
       "after": [
         "A guest sees the project's open channels and the private ones they are added to. To keep something from them, make the channel or document space private and leave them out.",
@@ -137,7 +137,7 @@
       "title": "Choose the right access level",
       "text": [
         "In Admin → People, open Team section defaults to choose the sections members can use. Open a member to allow or deny a section for that person. Team default follows later changes and applies to new members. Docs and Channels are always available. Finance keeps its separate permissions.",
-        "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions."
+        "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions. If a change fails, you’ll see the last saved role and can try again."
       ],
       "items": [
         "<strong>Owner</strong> and <strong>Admin</strong> are management roles. Organisation owners and admins can administer the organisation and, for hosted billing, manage its payments. A team management role applies to that team.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "On <strong>Calendar</strong>, press <strong>Set up</strong> and add your <strong>Crews</strong>, <strong>Places</strong>, and <strong>Vehicles and rooms</strong>. This is worth doing for what you use every week. For the rest, write the place and pick the people as you go.",
-        "Press <strong>Shifts</strong> and then <strong>New shift</strong>. Give it a title and a time, choose the crew or the people, and say where it is.",
-        "Add what else it needs. <strong>Travel</strong> plans the way there and back. <strong>Vehicles, rooms and equipment</strong> keeps a van for it. <strong>Project, ticket or customer</strong> links it to the work. <strong>Repeat</strong> makes it come back every week, or on days on and days off.",
-        "Press <strong>Save as draft</strong> while you are still planning. When the week is right, press <strong>Publish</strong> above it, and everyone is told once.",
-        "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way."
+        "Press <strong>Shifts</strong> and then <strong>New shift</strong>. Give it a title and a time, choose the crew or the people, and say where it is. Day and Month use the selected date. Week and List use today if shown, otherwise the first day shown.",
+        "Add what else it needs. <strong>Travel</strong> plans the way there and back. <strong>Vehicles, rooms and equipment</strong> keeps a van for it. <strong>Project, ticket or customer</strong> links it to the work. <strong>Repeat</strong> makes it come back every week, or on days on and days off. If the customer search is incomplete, try again or choose a customer already shown.",
+        "Press <strong>Save as draft</strong> while you are still planning. When the week is right, press <strong>Publish</strong> above it, and everyone is told once. On the web, Enter in the title saves a draft. Publish journeys from the shift. You can change the driver and distance both ways, where and when you leave on the way there, and where and when you arrive on the way back.",
+        "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way. If copying stops, only weeks Nessie hasn’t tried yet stay selected. Check the week named in the warning for drafts before selecting it again."
       ],
       "after": [
         "Nessie marks what is worth a look: somebody on two shifts at once, away, or outside their working hours, a journey that is too short, too little rest, a van taken twice, or too few people. It warns you and never stops you.",
         "Whoever planned a shift is told when somebody on it can't do it. If a shift still needs people, anybody in the team can press <strong>Take this shift</strong>.",
-        "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>."
+        "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>.",
+        "When you remove a repeating event or shift on the web, only that date is selected each time. To remove other dates too, select them again.",
+        "In Day view, the arrows move one day at a time. Publish covers that day’s drafts. If the place saves but the shift doesn’t, try again with the saved place still selected."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Each person chooses what the team sees of their calendar: <strong>Titles, places and guests</strong>, <strong>Titles and places</strong>, <strong>Only busy</strong> or <strong>Nothing</strong>. Nobody can change that choice for someone else, an owner or admin included. Working hours and time off always show."
       ],
       "steps": [
-        "Open <strong>Clients</strong> and press <strong>Team</strong> under <strong>Calendars</strong>. To show your own time too, press <strong>Set up</strong> and then <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong>. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
+        "Open <strong>Clients</strong> and press <strong>Team</strong> under <strong>Calendars</strong>. To show your own time too, press <strong>Set up</strong> and then <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong>. Your account is then listed under <strong>Calendars</strong>: press it to open your own week. You can still connect an account if you keep a calendar in Nessie. If the choices don’t load, try again here. Only providers approved for calendar access appear here.",
         "Choose <strong>Day</strong>, <strong>Week</strong> or <strong>Month</strong>. A month shows how full each day is and who is away: press a day to see its hours. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
-        "Under <strong>Set up</strong>, check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>. Working hours are in your time zone.",
-        "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
-        "Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
+        "Under <strong>Set up</strong>, check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>. Working hours are in your time zone. If a save fails, try saving the setting named in the warning again.",
+        "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>. If no calendar provider is available, Nessie tells you before you start. A read-only calendar can show when you’re free, but you can’t create meetings in it.",
+        "To schedule a meeting, allow changes on exactly one Google or Outlook calendar in this team. If you need to set anything up, Nessie shows you what to do before you enter the details. Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
       ],
       "after": [
         "A row that says <strong>No calendar connected</strong>, <strong>Calendar can't be read right now</strong> or <strong>Shows the team nothing of their calendar</strong> is never counted as free. You can still invite that person.",
@@ -217,13 +219,13 @@
         "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or name nobody for a date that is only a reminder. Nothing is sent to anybody."
       ],
       "steps": [
-        "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+        "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>. If projects fail to load, try again. If your project is no longer available, choose another project or the whole team.",
         "On <strong>Team</strong>, the calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
         "Give the event a title and a time, add the people it takes time from, and press <strong>Publish</strong>. Tick <strong>These people are away</strong> for a holiday, so they show as away. Press <strong>Repeat</strong> for something that comes back every week or month.",
         "Press an event to open it, then <strong>Change</strong> or <strong>Remove</strong>. Under <strong>Set up</strong>, <strong>Rename</strong> gives a calendar a new name, <strong>Remove</strong> removes it with its events, and <strong>Who can change them</strong> keeps a team calendar to a few people."
       ],
       "after": [
-        "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+        "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>. If Nessie can’t check your calendar accounts, try again here."
       ]
     },
     "supervised": {

@@ -10,7 +10,8 @@
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Dev izbornik ima sedam stranica: <strong>Rad</strong>, <strong>Strojevi</strong>, <strong>Sesije</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, zatim <strong>Čeka vas</strong> i <strong>Tiketi u tijeku</strong> s jednim retkom po tiketu. Vaše sesije T3 Code nalaze se pod <strong>T3 Sessions</strong> iza njih; pritisnite ga da otvorite ili zatvorite popis.",
       "Na iOS-u i Androidu otvorite Dev i dodirnite <strong>Sesije</strong> ispod <strong>Strojevi</strong>. Popis i svaka sesija izgledaju kao u T3 Codeu. Pretražite ili filtrirajte prema računalu ili projektu, a redak povucite ili zadržite da biste ga organizirali. U sesiji se dovršeni rad sažima u jedan redak, a pozivi alata ostaju skriveni dok ih ne dodirnete. Dodirnite model ispod poruke da biste ga promijenili, označili favorite ili postavili njegove opcije. Za favorite i opcije potreban je najnoviji Nessie Computer. Dok agent radi, Pošalji ga usmjerava. Zadržite Pošalji da biste poruku stavili u red za sljedeći korak.",
-      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> grafikonom prikazuje opterećenje procesora i grafičke kartice u posljednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
+      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> grafikonom prikazuje opterećenje procesora i grafičke kartice u posljednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak.",
+      "Ako poveznica na računalo ne radi, vratite se na popis strojeva i odaberite ga ondje."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "U odjeljku Dev otvorite lokalnu sesiju T3 Code da biste pročitali ranije poruke, poslali upute ili zaustavili izvršavanje. Ne morate se ponovno prijaviti. Pomaknite se prema gore u sesiji T3 Code kako bi se starije poruke automatski učitale.",
       "<strong>Nit koju Nessie pokrene za zadatak obična je nit u T3 Codeu.</strong> Vidi se u aplikacijama T3 Codea uz ostale programerove niti i nosi naziv projekta i posla, na primjer <strong>Web-stranica: Popravi obrazac za prijavu</strong>. Jedna nit obavlja cijeli zadatak: kod, testove i pregled izmjene. U zadatku vidite radnu granu i model iz posljednjeg pokretanja. Nakon prekida veze nastavite istu sesiju. Nakon svakog slanja izmjena potreban je novi pregled. Vlasnik računala zasebno odobrava svaki zahtjev za postavljanje. Razgovori o zadacima u odjeljku Dev dostupni su samo za čitanje."
     ],
-    "native": "Dev prikazuje sesije T3 Code. Programske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: otvorite ih iz njihova zadatka ili iz razgovora koji ih je pokrenuo.",
+    "native": "Dev prikazuje sesije T3 Code. Programske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: otvorite ih iz njihova zadatka ili iz razgovora koji ih je pokrenuo. Ako se sesija na webu ne osvježi, odaberite <strong>Pokušaj ponovno</strong> prije nego što odgovorite.",
     "personal": "Otvorite osobnu sesiju pod Dev → Rad → T3 sesije. Dok sesija radi, stavite poruku u red za sljedeći korak ili usmjerite trenutačni. Ako se pokretanje prekine, ponovite isti zahtjev. Izvan mreže možete čitati spremljenu povijest. Osvježite popis nakon ponovnog povezivanja."
   },
   "work": {
     "title": "Pogledajte koji se zadaci razvijaju",
     "intro": "<strong>Rad</strong> navodi zadatke koje agenti razvijaju, a prve one koji trebaju vas.",
     "steps": [
-      "Otvorite <strong>Dev → Rad</strong>. Odabrano je <strong>U tijeku</strong>. Odaberite <strong>Dovršeno</strong> da vidite zadatke čiji je razvoj završen.",
+      "Otvorite <strong>Dev → Rad</strong>. Odabrano je <strong>U tijeku</strong>. Odaberite <strong>Dovršeno</strong> da vidite zadatke čiji je razvoj završen. Ove zadatke možete otvoriti čak i kada nijedno računalo nije povezano.",
       "Pročitajte svaki redak: oznaku, projekt i naslov zadatka; njegovu <strong>Fazu</strong> i ispod nje zašto je u njoj; tko <strong>Radi na njemu</strong>, uz broj sesija i stroj; te njegov <strong>Pull request</strong> sa stanjem provjera.",
       "Pogledajte <strong>Trebaju vas</strong> u izborniku ili fazu <strong>Trebaju vas</strong> na popisu. Ti zadaci čekaju odgovor koji samo vi možete dati.",
       "Otvorite redak da vidite razvoj tog zadatka."
     ],
-    "allSessions": "Ispod popisa zadataka, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računala koja ih prikazuju, s računalom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki redak. Dok je računalo isključeno, njegov zadnji popis ostaje ovdje.",
+    "allSessions": "Ispod popisa zadataka, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računala koja ih prikazuju, s računalom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki redak. Dok je računalo isključeno, njegov zadnji popis ostaje ovdje. Ako se popis sesija ne učita u web-aplikaciji, odaberite „Pokušaj ponovno”. Već učitane sesije ostaju vidljive. Spremljeni popisi T3 sesija dostupni su samo za čitanje do uspješnog osvježavanja.",
     "figure": {
       "alt": "Stranica Rad u odjeljku Dev: popis zadataka s njihovom fazom, agentom i sesijama koje rade na njima te njihovim pull requestom. Dva zadatka na vrhu označena su s Trebaju vas.",
       "caption": "Stranica Rad navodi zadatke koji se razvijaju. Zadaci koji trebaju vas dolaze prvi."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Postavite kada stroj radi i koliko",
-    "intro": "Otvorite stroj sa stranice <strong>Strojevi</strong> i odaberite karticu <strong>Dostupnost</strong>. Promjene se spremaju čim ih napravite.",
+    "intro": "Otvorite stroj sa stranice <strong>Strojevi</strong> i odaberite karticu <strong>Dostupnost</strong>. Promjene se spremaju čim ih napravite. Ako se postavke na webu ne učitaju, odaberite <strong>Pokušaj ponovno</strong> na istoj kartici. Ostale postavke možete spremiti dok još unosite sate. Ako tada isključite sesije ili buildove, zadržava se posljednji spremljeni raspored. U načinu rada samo za čitanje vidite spremljene postavke.",
     "steps": [
       "Pod <strong>Kakav je ovo stroj</strong> odaberite <strong>Osobno računalo</strong> (vlasnikov je rad na prvom mjestu) ili <strong>Timski stroj</strong> (namijenjen radu tima; zadaci najprije idu ovamo).",
       "Pod <strong>Programske sesije</strong>, <strong>Agenti ovdje smiju raditi na zadacima</strong> uključuje ili isključuje rad na zadacima.",
       "Pod <strong>Kada</strong> odaberite <strong>Bilo kada</strong>, <strong>Samo u ovim satima</strong> ili <strong>Izvan ovih sati</strong>, zatim označite dane te postavite vremena za svaki dan i <strong>Vremensku zonu</strong>. Da poslovno računalo koristite noću i vikendom, odaberite <strong>Izvan ovih sati</strong> i unesite svoje radno vrijeme. Na Androidu potražite vremensku zonu prema gradu.",
-      "Pod <strong>Koliko odjednom</strong> postavite <strong>Sesija odjednom</strong>: najveći broj programskih sesija koje smiju istodobno raditi na stroju, uključujući pomoćne.",
+      "Pod <strong>Koliko odjednom</strong> postavite <strong>Sesija odjednom</strong>: najveći broj programskih sesija koje smiju istodobno raditi na stroju, uključujući pomoćne. Unesite cijeli broj od 1 do 64. U mrežnoj verziji ostale se postavke spremaju dok ispravljate taj broj.",
       "Na osobnom računalu uključite <strong>Posudi timu</strong> kako bi se timski zadaci na njemu mogli izvršavati u gore navedenim satima.",
       "Pod <strong>Buildovi</strong>, <strong>Buildovi se smiju pokretati na ovom stroju</strong> i njegovi zasebni sati određuju smiju li se ondje izvršavati timski buildovi i testovi."
     ],
@@ -128,7 +129,7 @@
     "intro": "Upotrijebite ovo kada stroj mora odmah stati: trebate ga natrag, nešto pođe po zlu ili ga namjeravate preseliti.",
     "steps": [
       "Otvorite stroj sa stranice <strong>Strojevi</strong>.",
-      "Pritisnite <strong>Pauziraj sav rad</strong> na vrhu i odaberite <strong>Na 1 sat</strong>, <strong>Do sutra u 08:00</strong> ili <strong>Dok ne nastavim</strong>.",
+      "Pritisnite <strong>Pauziraj sav rad</strong> na vrhu i odaberite <strong>Na 1 sat</strong>, <strong>Do sutra u 08:00</strong> ili <strong>Dok ne nastavim</strong>. Pauza od jednog sata traje 60 minuta čak i pri pomicanju sata. Sutra u 08:00 računa se prema lokalnom vremenu vašeg uređaja.",
       "Koraci koji se izvršavaju staju. Sesije i njihove mape ostaju sačuvane. Stranica navodi tko je pauzirao stroj i do kada, na primjer „Marta je pauzirala sav rad na ovom stroju do 7. 12. 2026. u 11:00.”, stroj na stranici Strojevi prikazuje <strong>Pauzirano</strong>, a njegovi zadaci na stranici Rad prikazuju <strong>Pauzirano</strong>.",
       "Za nastavak pritisnite <strong>Nastavi rad</strong>. Vremenski ograničena pauza završava i sama."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Odaberite preferirane modele i razine napora za agente",
-    "intro": "Otvorite <strong>Dev → Postavke modela</strong> — ili pritisnite <strong>Postavke modela</strong> na vrhu stranice <strong>Posao</strong> ili <strong>Strojevi</strong> — kako biste odredili koji model i razinu napora koriste razvojni agenti vašeg tima. Promjene se spremaju automatski. Tablicu smatrajte početnom smjernicom: agenti mogu odstupiti od nje kada to zahtijevaju rizik zadatka, mogućnosti ili noviji dostupni model.",
+    "intro": "Otvorite <strong>Dev → Postavke modela</strong> — ili pritisnite <strong>Postavke modela</strong> na vrhu stranice <strong>Posao</strong> ili <strong>Strojevi</strong> — kako biste odredili koji model i razinu napora koriste razvojni agenti vašeg tima. Promjene se spremaju automatski. Tablicu smatrajte početnom smjernicom: agenti mogu odstupiti od nje kada to zahtijevaju rizik zadatka, mogućnosti ili noviji dostupni model. Ako se postavke ne učitaju, odaberite „Pokušaj ponovno” da biste ih ponovno dohvatili. Na webu možete poništiti brisanje retka dok se promjena sprema. Ako spremanje ne uspije, opcija „Pokušaj ponovno” šalje vaše najnovije izmjene.",
     "steps": [
       "Provjerite <strong>Dostupni modeli</strong> na vrhu za pregled modela i točnih razina napora koje prijavljuju povezana računala i lokalni hostovi.",
       "Poredajte tablicu <strong>Prioritet</strong> povlačenjem redaka ili gumbima gore i dolje. Kad dva retka jednako odgovaraju, pobjeđuje viši.",
@@ -407,17 +408,17 @@
       "Odaberite <strong>Osvježi</strong> da ponovno pročitate provjere."
     ],
     "after": [
-      "Izbor repozitorija, ograničenje i redoslijed razvrstavanja spremaju se na uređaju koji koristite. Ako neki rezultati nisu mogli biti pročitani, stranica kaže da popis možda nije potpun i ne prikazuje ih kao uspješne."
+      "Izbor repozitorija, ograničenje i redoslijed razvrstavanja spremaju se na uređaju koji koristite. Ako neki rezultati nisu mogli biti pročitani, stranica kaže da popis možda nije potpun i ne prikazuje ih kao uspješne. Ako pretraživanje repozitorija ne uspije ili vrati nepotpune rezultate, pokušajte ponovno bez promjene odabira."
     ]
   },
   "t3Permissions": {
     "title": "Odobrite T3 da radi na računalu i uvezite T3 povijest",
     "text": [
-      "Ovi koraci vrijede za Windows računala, s kartice <strong>Sesije</strong> računala. Zahtjeve šalje Nessie Computer na tom stroju, pa se ništa ne prikazuje dok on ne ponudi zahtjev."
+      "Ovi koraci vrijede za Windows računala, s kartice <strong>Sesije</strong> računala. Zahtjeve šalje Nessie Computer na tom stroju, pa se ništa ne prikazuje dok on ne ponudi zahtjev. Imate pet minuta za potvrdu i odobrenje zahtjeva. Dozvola prestaje vrijediti čim je opozovete, čak i ako je izvorni datum isteka kasniji."
     ],
     "steps": [
       "Otvorite računalo, odaberite <strong>Sesije</strong> i odaberite <strong>Dopuštenje za izvršavanje T3</strong>.",
-      "Pod <strong>Dopusti T3 da radi na ovom računalu</strong> odaberite <strong>Pregledaj zahtjev</strong> uz dostupan zahtjev.",
+      "Otvorite dozvolu da biste vidjeli je li odobrena, istekla ili opozvana. Za izlaz iz prikaza statusa odaberite <strong>Zatvori</strong>. Za novi zahtjev odaberite <strong>Pregledaj zahtjev</strong>.",
       "Potvrdite zahtjev u zaštićenom dijalogu Nessie Computera na računalu, pa osvježite stranicu.",
       "Unesite kôd za prijavu i odaberite <strong>Odobri za ovaj tim</strong>. Dopuštenje traje do 24 sata. <strong>Opozovi dopuštenje</strong> ga završava i ne poništava rad koji je već izvršen.",
       "Da biste prenijeli ranije sesije T3, vlasnik računala odabire <strong>Uvezi T3 povijest</strong>, zatim <strong>Zatraži dopuštenje</strong> za izvor koji računalo nudi, pa <strong>Pregledaj dopuštenje</strong> i odobrava kodom za prijavu. Nakon toga pošaljite zahtjev <strong>Uvezi sačuvanu T3 povijest</strong> i potvrdite ga u Nessie Computeru."

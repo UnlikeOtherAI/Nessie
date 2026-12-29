@@ -35,10 +35,10 @@ export const ContactPage = ({ email, formId, outcome }: {
   const { t } = useTranslation('contactForms')
   const landingFor = useCallback((form: ContactFormPublic, state: ContactOutcome | 'closed') => {
     const words = CONTACT_FORM_WORDS[form.language]
-    const fill = (text: string) => fillContactFormWords(text, { email: email ?? '', team: form.brandName })
+    const fill = (text: string) => email ? fillContactFormWords(text, { email }) : ''
     if (state === 'sent') return { lead: fill(words.sentPage.lead), title: words.sentPage.title }
     if (state === 'confirmed') return { lead: fill(words.marketingConfirmedPage.lead), title: words.marketingConfirmedPage.title }
-    if (state === 'invalid') return { lead: fill(words.invalidPage.lead), title: words.invalidPage.title }
+    if (state === 'invalid') return words.invalidPage
     return { lead: words.notAcceptingPage.lead, title: form.title }
   }, [email])
 
@@ -48,6 +48,7 @@ export const ContactPage = ({ email, formId, outcome }: {
       landingFor={landingFor}
       load={loadPublicContactForm}
       outcome={outcome}
+      pagePath={CONTACT_FORM_PUBLIC_PATHS.page}
       renderConfig={contactFormEmbedConfig}
       renderMarkup={renderContactFormMarkup}
       renderScripts={contactFormScriptUrls}

@@ -53,7 +53,7 @@
       "Em <strong>Acesso</strong>, ative <strong>Partilhado com a equipa</strong> para um agente que a sua equipa possa usar nos canais, ou deixe-o desativado para que só você o possa usar.",
       "Em <strong>Ferramentas e apps</strong>, desligue o que ele não deve usar e carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se."
     ],
-    "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas."
+    "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas. Se as ferramentas não carregarem ao reabrir um rascunho, tente novamente para manter as suas escolhas."
   },
   "hire": {
     "advertising": "O <strong>Agente de publicidade</strong> gere as campanhas dos clientes que tem no AdGoes.live. Lê os seus dados com o seu início de sessão UnlikeOtherAI, por isso não precisa de dar nenhum token nem palavra-passe do fornecedor, e pede a sua aprovação antes de cada alteração.",
@@ -81,7 +81,9 @@
       "Contratar não concede nada além do que o cartão indica. A pesquisa, os registos de clientes e o resto de <strong>Primeiros passos</strong> são concedidos pelas pessoas que sempre os concedem.",
       "Lê o seu método de vendas no início de cada tarefa. Se o método for retirado, não pode iniciar nenhuma tarefa até voltar a ser publicado.",
       "Um agente fornecido pelo Nessie pode vir com subagentes próprios. O cartão dele diz quantos são, e contratá-lo cria todos, já ligados a ele. Encontra-os no separador <strong>Subagentes</strong> do agente.",
-      "Um agente pode vir com notas para começar. Quando isso acontece, a conversa com ele abre assim que o contrata, e ele percorre essas notas consigo: o que ligar e que agendamentos configurar. Só configura um agendamento depois de você concordar. As duas notas ficam nos documentos dele como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>."
+      "Um agente pode vir com notas para começar. Quando isso acontece, a conversa com ele abre assim que o contrata, e ele percorre essas notas consigo: o que ligar e que agendamentos configurar. Só configura um agendamento depois de você concordar. As duas notas ficam nos documentos dele como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>.",
+      "Um modelo pode limitar as ferramentas integradas por categoria. Os limites mantêm-se mesmo que o modelo também inclua ferramentas de aplicações.",
+      "Ao editar um modelo de agente, guarde as alterações antes de mudar de separador. Só são publicadas as alterações guardadas. Aguarde a confirmação de que ambas as notas foram guardadas antes de voltar a editá-las. Se um modelo não carregar, pode tentar novamente na mesma página."
     ],
     "access": {
       "title": "O que um agente contratado pede",
@@ -125,6 +127,7 @@
       "title": "Adicione um agente publicado por outra pessoa",
       "figureAlt": "Uma listagem da Loja de agentes com a aba Verificações aberta e o botão Adicionar à minha equipe visível.",
       "figureCaption": "Abra Verificações para ver quando a listagem foi verificada e se a equipe do Nessie a revisou.",
+      "recovery": "Se a lista de agentes, a ficha ou as respetivas opções não carregarem, escolha <strong>Tentar novamente</strong>. Mesmo com uma ligação direta, precisa de autorização para adicionar agentes à equipa selecionada.",
       "steps": [
         "Mude para a equipe que precisa do agente. Abra <strong>Administração</strong> → <strong>Agentes</strong> → <strong>Loja de agentes</strong> → <strong>Explorar</strong>. Pesquise por nome ou restrinja os resultados com <strong>Para quem é</strong> e <strong>Categoria</strong>.",
         "Abra a listagem e leia <strong>O que há dentro</strong> para ver as instruções exatas. Consulte <strong>Verificações</strong> para saber o que foi verificado e se a equipe do Nessie a revisou.",
@@ -141,26 +144,26 @@
         "Em <strong>O que é compartilhado</strong>, escolha o material que deseja compartilhar e depois escolha <strong>Preparar para publicação</strong>. Os dois documentos de instruções são incluídos. Escolha apenas documentos e material aprendido que seu público possa ler.",
         "Leia o texto preparado. Edite ou exclua tudo o que as verificações exigirem que você corrija. Quando for solicitado a decidir, revise o trecho antes de aprová-lo. Publique quando as verificações estiverem concluídas ou envie uma versão pública para revisão."
       ],
-      "after": "Volte a <strong>Loja de agentes</strong> → <strong>Seus agentes</strong> para continuar um rascunho ou conferir uma submissão. Em um agente listado, abra <strong>Gerenciar</strong> para publicar uma nova versão ou escolha <strong>Retirar da loja</strong>. A retirada impede novas instalações. As cópias já adicionadas continuam funcionando. Agentes integrados, auxiliares temporários, agentes de produtos externos e agentes que usam um modelo no seu próprio computador não podem ser publicados."
+      "after": "Volte a <strong>Loja de agentes</strong> → <strong>Seus agentes</strong> para continuar um rascunho ou conferir uma submissão. Em um agente listado, abra <strong>Gerenciar</strong> para publicar uma nova versão ou escolha <strong>Retirar da loja</strong>. A retirada impede novas instalações. As cópias já adicionadas continuam funcionando. Agentes integrados, auxiliares temporários, agentes de produtos externos e agentes que usam um modelo no seu próprio computador não podem ser publicados. A equipa da Nessie pode abrir um pedido na fila de revisão para consultar a decisão. A data da revisão só aparece após a aprovação. Os revisores podem voltar a carregar a fila, um pedido ou um documento. Antes da aprovação, é necessário carregar os dois documentos de instruções. O modelo é visível antes da publicação. Quem enviou o pedido vê a sua nota mesmo que o nome não apareça."
     }
   },
   "page": {
     "portrait": "Selecione o lápis no retrato de um agente para carregar uma imagem ou desenhar uma nova no estilo de retrato da sua equipa, ou noutro estilo apenas para esse retrato. Veja a pré-visualização antes de guardar. Um novo desenho é cobrado à equipa.",
     "title": "A página do agente",
-    "intro": "Tudo sobre um agente está na sua página, em seis separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores só para leitura.",
+    "intro": "Tudo sobre um agente está na sua página, em seis separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores só para leitura. O nome e a descrição breve são guardados quando faz uma pausa na escrita. As sugestões do criador de agentes são guardadas quando as aplica. Se tentar guardar novamente as suas alterações, as sugestões pendentes continuam a aguardar a sua análise.",
     "items": [
       "<strong>Sobre</strong> — o que é, onde trabalha, quem o gere e tudo o que precisa de atenção. Um agente contratado em <strong>Fornecido pelo Nessie</strong> mostra também aqui <strong>Primeiros passos</strong>.",
       "<strong>Competências</strong> — as competências que orientam a forma como trabalha.",
       "<strong>Tarefas</strong> — listas de verificação reutilizáveis que percorre, quando as tarefas estão ativas.",
       "<strong>Subagentes</strong> — os agentes a quem pode entregar trabalho.",
       "<strong>Gatilhos</strong> — tudo o que o acorda: agendamentos, eventos, webhooks e arranques manuais. Veja <automations>gatilhos e automatizações</automations>.",
-      "<strong>Avançado</strong>: o que abre raramente, os seus <strong>Documentos</strong>, as suas <strong>Memórias</strong>, o seu <strong>Acesso</strong> (o que pode usar e quem pode usá-lo) e a sua <strong>Atividade</strong> (<strong>Conversas</strong>, <strong>Tarefas que falharam</strong> e <strong>Ajudantes que iniciou</strong>), depois o interruptor das tarefas e a eliminação do agente."
+      "<strong>Avançado</strong>: o que abre raramente, os seus <strong>Documentos</strong>, as suas <strong>Memórias</strong>, o seu <strong>Acesso</strong> (o que pode usar e quem pode usá-lo) e a sua <strong>Atividade</strong> (<strong>Conversas</strong>, <strong>Tarefas que falharam</strong> e <strong>Ajudantes que iniciou</strong>), depois o interruptor das tarefas e a eliminação do agente. Nos detalhes da mensagem, pode encontrar mensagens mais antigas mesmo que não veja nenhuma na página atual."
     ],
     "header": "No topo da página, <strong>Abrir conversa</strong> está disponível para agentes com os quais você pode falar diretamente. Se você puder ver um agente compartilhado, mas não puder editá-lo, use <strong>Criar uma cópia sua</strong> para fazer sua própria cópia. Abaixo do nome, em todas as abas, você pode ver o que o agente está fazendo e quem o gerencia. <strong>Parar</strong> aparece enquanto ele trabalha.",
     "figureAlt": "Página de um agente no separador Sobre, com a linha de separadores de Sobre a Avançado",
     "figureCaption": "A página de um agente. Cada separador é uma parte da sua configuração.",
     "assistantTitle": "Obter ajuda para alterar um agente",
-    "assistant": "Num agente que gere, abra o <strong>Assistente</strong> no canto direito da barra de título, ou em <strong>Mais ações da página</strong> num ecrã pequeno. Selecione <strong>Assistente de design</strong>. Peça-lhe que altere as instruções, o nome, a função, o modelo ou as ferramentas do agente. Pode mudar para <strong>Ajuda</strong> para orientação escrita ou para <strong>Assistente</strong> para ajuda geral sobre a página. Neste dispositivo, o painel recorda em todas as páginas se está aberto ou fechado e a escolha de Ajuda ou Assistente. Ao sair do designer, aparece o Assistente geral. A conversa e a mensagem por terminar são mantidas. O Assistente de design fica disponível depois de as instruções carregarem, exceto nas Competências e nas Memórias."
+    "assistant": "Num agente que gere, abra o <strong>Assistente</strong> no canto direito da barra de título, ou em <strong>Mais ações da página</strong> num ecrã pequeno. Selecione <strong>Assistente de design</strong>. Peça-lhe que altere as instruções, o nome, a função, o modelo ou as ferramentas do agente. Pode mudar para <strong>Ajuda</strong> para orientação escrita ou para <strong>Assistente</strong> para ajuda geral sobre a página. Neste dispositivo, o painel recorda em todas as páginas se está aberto ou fechado e a escolha de Ajuda ou Assistente. Ao sair do designer, aparece o Assistente geral. A conversa e a mensagem por terminar são mantidas. O Assistente de design fica disponível depois de as instruções carregarem, exceto nas Competências e nas Memórias. Pode continuar a escrever no mesmo campo enquanto o assistente carrega ou termina a resposta. Em Acesso, reveja as alterações sugeridas para as ferramentas e decida se as quer aplicar ou descartar."
   },
   "portraits": {
     "title": "Escolha o aspeto dos seus agentes",
@@ -182,7 +185,8 @@
     "notes": [
       "Os proprietários e administradores escolhem o estilo da equipa, e podem definir um único estilo para todas as equipas da organização. Os restantes veem o estilo em uso e a quem devem pedir.",
       "Os agentes da Loja de Agentes e o Diretor de Vendas vêm com um retrato já desenhado em cada estilo, exceto em Totalmente personalizado, por isso o retrato não custa nada. Todos os outros desenhos são cobrados à sua equipa.",
-      "Redesenhar mantém as imagens que as pessoas carregaram e os retratos que já estão no estilo."
+      "Redesenhar mantém as imagens que as pessoas carregaram e os retratos que já estão no estilo.",
+      "Se o estilo não carregar, tente novamente. Antes de solicitar que os retratos sejam redesenhados, verifique quantos serão cobrados à sua equipa."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Dê-lhe competências",
-    "intro": "Uma competência é um conjunto de instruções publicado para um tipo de trabalho, como o método de vendas do Nessie. O separador <strong>Competências</strong> do agente lista as competências que pode usar, cada uma com dois interruptores.",
+    "intro": "Uma competência é um conjunto de instruções publicado para um tipo de trabalho, como o método de vendas do Nessie. O separador <strong>Competências</strong> do agente lista as competências que pode usar, cada uma com dois interruptores. Limpe a pesquisa e o filtro de categoria para ver todas as competências disponíveis. Se as categorias não carregarem, pode tentar novamente sem perder a pesquisa nem a categoria selecionada.",
     "items": [
       "<strong>… pode usá-la</strong>, com o nome do agente — o agente sabe que a competência existe e abre-a quando uma tarefa precisa dela.",
       "<strong>Lê-la no início de cada tarefa</strong> — o agente recebe a página principal da competência no início de cada tarefa. Uma competência pode ter mais páginas. O agente é informado dos nomes delas e só lê uma página quando a tarefa precisa."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Escolha o que pode usar",
-    "intro": "Abra o separador <strong>Avançado</strong> do agente e escolha <strong>Acesso</strong>. Cada interruptor é guardado ao ser carregado, e o interruptor de uma secção liga ou desliga a secção inteira.",
+    "intro": "Abra o separador <strong>Avançado</strong> do agente e escolha <strong>Acesso</strong>. As alterações são guardadas de imediato. O interruptor de uma secção só ativa ou desativa as ferramentas que pode alterar. Na Web, a contagem junto ao interruptor inclui todo o grupo, mesmo durante uma pesquisa. Limpe a pesquisa para voltar às secções que tinha abertas.",
     "items": [
       "<strong>Quem pode usar</strong> — se o agente é privado ou partilhado com a equipa, e quem é o seu proprietário.",
       "<strong>Ferramentas e apps</strong> — as ferramentas do próprio Nessie, como a pesquisa na web, os documentos e os tickets, e as apps que a sua equipa ligou.",
@@ -220,7 +224,7 @@
       "<strong>Canais de Clientes</strong> — todos os canais de Clientes em que o agente está nesta equipa: o tipo, a função do agente, se o agente tem instruções para o canal e, num chat do site, as pastas de que responde e as respostas automáticas de hoje. Cada linha abre a página do canal, onde a função e as instruções se alteram. A secção também diz: «Ao responder a visitantes do site, este agente só pode usar as pastas de respostas escolhidas e as ferramentas de resposta a clientes.»"
     ],
     "check": "Se você tiver acesso de administrador do sistema UnlikeOtherAI, <strong>Ferramentas e aplicativos</strong> oferecerá <strong>Verificar acesso</strong> para mostrar a que o agente pode chegar e por quê.",
-    "protected": "O navegador na cloud, os projetos e outras ferramentas protegidas são concedidos por um proprietário ou administrador da organização.",
+    "protected": "O navegador na cloud, os projetos e outras ferramentas protegidas são concedidos por um proprietário ou administrador da organização. Se uma ferramenta do DeepCRM precisar de uma nova autorização, permanece desativada até a receber. Se o DeepCRM remover uma ferramenta durante a gravação, esta desaparece da lista. Na Web, o interruptor é atualizado mesmo que deixe a página aberta.",
     "figureAlt": "Acesso de um agente, aberto a partir de Avançado, com interruptores para as suas ferramentas e apps ligadas",
     "figureCaption": "Acesso: cada interruptor é guardado quando o carrega."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "A sua voz ao telefone",
-    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz do telefone</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. É separado de <strong>Voz</strong>, também em <strong>Mais opções</strong>, que é a voz para as chamadas que faz a partir da app. Os próprios números de telefone da equipa configuram-se em Clientes; veja <crm>números de telefone e canais de clientes</crm>. Nas chamadas de convidados, o agente cumprimenta quem liga sem usar as suas instruções privadas."
+    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz do telefone</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. É separado de <strong>Voz</strong>, também em <strong>Mais opções</strong>, que é a voz para as chamadas que faz a partir da app. Os próprios números de telefone da equipa configuram-se em Clientes; veja <crm>números de telefone e canais de clientes</crm>. Nas chamadas de convidados, o agente cumprimenta quem liga sem usar as suas instruções privadas.",
+    "recovery": "Se as definições de voz para chamadas telefónicas não carregarem, selecione <strong>Tentar novamente</strong>. Se a alteração for recusada, a voz anterior é reposta e pode voltar a escolher a voz que pretende."
   },
   "model": {
     "title": "Escolha o seu modelo",
     "steps": [
       "Abra o separador <strong>Sobre</strong> do agente e vá a <strong>Modelo</strong>.",
-      "Em <strong>Quão capaz deve ser?</strong>, escolha um nível, de <strong>Baixo</strong> a <strong>Ultra</strong>. Cada um mostra o modelo em que corre e, de forma aproximada, quantas respostas ou tarefas mais longas compra um número de créditos; um nível mais elevado custa mais pelo mesmo trabalho. Um nível que não pode escolher aparece a cinzento e indica porquê; veja <levelAccess>Quem pode escolher um nível</levelAccess>.",
+      "Em <strong>Quão capaz deve ser?</strong>, escolha um nível, de <strong>Baixo</strong> a <strong>Ultra</strong>. Cada um mostra o modelo em que corre e, de forma aproximada, quantas respostas ou tarefas mais longas compra um número de créditos; um nível mais elevado custa mais pelo mesmo trabalho. Um nível que não pode escolher aparece a cinzento e indica porquê; veja <levelAccess>Quem pode escolher um nível</levelAccess>. Se os níveis dos modelos não carregarem, selecione <strong>Tentar novamente</strong>. A escolha guardada mantém-se.",
       "Em <strong>Raciocínio</strong>, mantenha <strong>Padrão</strong>, ou escolha <strong>Rápido</strong> para respostas mais rápidas ou <strong>Profundo</strong> para respostas mais cuidadosas; veja <thinking>Raciocínio</thinking>.",
       "Abra <strong>Mais opções</strong> para definir o <strong>Contexto de trabalho</strong> e a <strong>Voz</strong> das chamadas. Num dos seus próprios modelos, aparece também o <strong>Esforço de raciocínio</strong>, que define o esforço de pensamento desse modelo."
     ],
@@ -253,7 +258,7 @@
       "Escolha um nível, nunca um modelo pelo nome. As pessoas que gerem o Nessie escolhem o modelo por trás de cada nível e o quanto ele pensa. Quando o alteram, o seu agente usa o novo modelo a partir da execução seguinte.",
       "Num modelo seu, <strong>Desligado</strong> desliga o raciocínio só onde o modelo o permitir. Alguns modelos continuam a pensar um pouco, no nível mais baixo.",
       "Os modelos por trás dos níveis dependem também de onde são executados os modelos da sua equipa; veja <residency>Onde os modelos são executados</residency>. Quando a sua equipa funciona numa só região, a linha por baixo do nível indica-o, por exemplo «Processado na União Europeia».",
-      "Para executar um agente com um plano de IA que já paga, ligue-o em <strong>Contas ligadas</strong>. Um agente também pode executar-se num modelo do seu próprio computador; veja <localModels>modelos de IA nos seus próprios computadores</localModels>.",
+      "Para executar um agente com um plano de IA que já paga, ligue-o em <strong>Contas ligadas</strong>. Um agente também pode executar-se num modelo do seu próprio computador; veja <localModels>modelos de IA nos seus próprios computadores</localModels>. Se os seus modelos pessoais não forem carregados, selecione <strong>Tentar novamente</strong>. O agente mantém o modelo guardado.",
       "Se não houver nenhum modelo configurado para o local onde os modelos da equipa podem ser executados, o campo do modelo indica-o e nomeia esse local. Escolha um dos seus próprios modelos ou peça a um proprietário ou administrador para escolher outro local.",
       "Se o modelo deixar de responder, o proprietário do agente recebe uma única notificação e o separador <strong>Sobre</strong> do agente indica-o. O agente continua sozinho quando o modelo voltar a funcionar; escolha outro modelo se não quiser esperar.",
       "Para o executar num modelo que aloja, com Ollama ou outro servidor de modelos no seu próprio computador ou na rede local, veja <localModels>modelos de IA nos seus próprios computadores</localModels>. Os modelos locais nunca recorrem a um fornecedor na cloud."
@@ -421,8 +426,8 @@
       "O Researcher começa com pesquisa na web e leitura de páginas. Para o deixar usar um navegador ou pesquisa aprofundada, conceda-as na página <strong>Avançado</strong> → <strong>Acesso</strong> do agente.",
       "Um agente nunca empresta o seu próprio acesso. Cada subagente trabalha com a sua configuração e com o acesso da pessoa que pediu.",
       "O gráfico mostra quem entrega trabalho a quem. Por baixo, os subagentes do próprio agente vêm primeiro, cada um com o que faz e o seu nível.",
-      "Para um único trabalho, um agente pode também iniciar um assistente temporário. Os assistentes aparecem em <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Assistentes que iniciou</strong> e nunca são guardados na equipa.",
-      "Quando um trabalho está em curso, escolha-o em <strong>Mostrar</strong> para ver os seus ramos; <strong>Parar trabalho</strong> para-o."
+      "Para um único trabalho, um agente pode também iniciar um assistente temporário. Os assistentes aparecem em <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Assistentes que iniciou</strong> e nunca são guardados na equipa. Se a lista de auxiliares não carregar, selecione <strong>Tentar novamente</strong>.",
+      "Quando um trabalho está em curso, escolha-o em <strong>Mostrar</strong> para ver os seus ramos; <strong>Parar trabalho</strong> para-o. Aguarde que a ação termine antes de escolher outra para o mesmo trabalho. Se falhar, o cartão apresenta o erro."
     ],
     "figureAlt": "O separador Subagentes de um agente: um gráfico com o agente no topo e os subagentes a quem entrega trabalho por baixo",
     "figureCaption": "Subagentes: o gráfico mostra quem entrega trabalho a quem."
@@ -576,7 +581,7 @@
     "title": "Trabalhar nas tarefas de um agente",
     "text": [
       "Uma tarefa é uma lista de verificação que um agente percorre, passo a passo. Um modelo é uma lista de verificação que guarda e volta a iniciar sempre que quer.",
-      "Abra o separador <strong>Tarefas</strong> do agente. Se as tarefas estiverem desativadas, o separador mostra o interruptor <strong>Ativar tarefas para este agente</strong>. Também está no separador <strong>Avançado</strong>. Só um proprietário ou administrador da organização o pode ligar ou desligar."
+      "Abra o separador <strong>Tarefas</strong> do agente. Se as tarefas estiverem desativadas, o separador mostra o interruptor <strong>Ativar tarefas para este agente</strong>. Também está no separador <strong>Avançado</strong>. Só um proprietário ou administrador da organização o pode ligar ou desligar. Pode voltar a usar o interruptor assim que a Nessie guardar a sua escolha."
     ],
     "steps": [
       "Carregue em <strong>Nova tarefa</strong>. Ative <strong>Guardar como modelo</strong> para criar um modelo em vez disso.",
@@ -593,7 +598,7 @@
     "title": "Executar uma tarefa e acompanhá-la",
     "steps": [
       "Carregue numa tarefa da lista para a abrir.",
-      "Escolha o <strong>Canal onde executar</strong> e carregue em <strong>Executar agora</strong>. O agente tem de estar nesse canal; uma tarefa privada só corre na sua conversa com ele.",
+      "Escolha o <strong>Canal onde executar</strong> e carregue em <strong>Executar agora</strong>. O agente tem de estar nesse canal; uma tarefa privada só corre na sua conversa com ele. Para executar de imediato, só pode escolher canais a que aderiu.",
       "Acompanhe os passos. Cada um está <strong>Pendente</strong>, <strong>Em curso</strong>, <strong>Concluído</strong>, <strong>Falhou</strong> ou <strong>Ignorada</strong>. Pode definir você mesmo o estado de um passo se criou a tarefa, se é dono do agente ou se é proprietário ou administrador da organização.",
       "Carregue em <strong>Abrir tópico</strong> para ler a conversa, ou em <strong>Cancelar tarefa</strong> para a parar."
     ],
@@ -605,10 +610,10 @@
     "title": "Usar e repetir um modelo",
     "items": [
       "<strong>Criar tarefa a partir do modelo</strong> inicia uma tarefa nova a partir de um modelo <strong>Ativo</strong>. Um modelo também pode estar em <strong>Rascunho</strong> ou <strong>Arquivado</strong>.",
-      "<strong>Editar</strong> altera o modelo. Guarda enquanto escreve. <strong>Arquivar</strong> retira-o.",
-      "<strong>Repetir de acordo com um agendamento</strong> executa-o a cada certo número de horas. Escolha o <strong>Canal</strong> e <strong>A cada (horas)</strong>, depois carregue em <strong>Criar agendamento</strong>. Os proprietários e administradores da organização podem fazer isto.",
+      "<strong>Editar</strong> altera o modelo. Guarda enquanto escreve. <strong>Arquivar</strong> retira-o. Se aparecer uma versão mais recente, reveja-a antes de continuar a editar. Pode repetir um passo e marcar cada repetição como concluída em separado.",
+      "<strong>Repetir de acordo com um agendamento</strong> executa-o a cada certo número de horas. Escolha o <strong>Canal</strong> e <strong>A cada (horas)</strong>, depois carregue em <strong>Criar agendamento</strong>. Os proprietários e administradores da organização podem fazer isto. Verifique o canal selecionado. Para um intervalo de 90 minutos, introduza 1,5 horas.",
       "Só os proprietários e administradores da organização podem gerir modelos partilhados. Os seus modelos privados são seus para alterar.",
-      "Um agente pode propor um modelo partilhado. Mostra <strong>proposto pelo agente</strong> e <strong>a aguardar aprovação</strong> até um administrador responder ao cartão na conversa. Um modelo que proponha para o seu trabalho privado pode ser usado de imediato."
+      "Um agente pode propor um modelo partilhado. Mostra <strong>proposto pelo agente</strong> e <strong>a aguardar aprovação</strong> até um administrador responder ao cartão na conversa. Um modelo que proponha para o seu trabalho privado pode ser usado de imediato. Escolha «Abrir tarefas» no cartão para rever o rascunho antes de responder. Ao editar ou arquivar o rascunho, o estado da revisão anterior deixa de aparecer."
     ]
   },
   "phoneApps": {

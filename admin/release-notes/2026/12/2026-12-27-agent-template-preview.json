@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Agent template checks load translated controls",
+  "changes": [
+    "The template preview reads the local language files and keeps template operations simulated. Its browser check can reuse a shared admin server."
+  ]
+}

@@ -17,6 +17,12 @@ It checks shared, help-only and chat-only header toggles, Help and Assistant
 modes, draft retention, close/reopen and Escape at 1280 and 390 px.
 `HELP_HEADER_PHASE=before` captures matching base evidence.
 
+`test:e2e:help-persistence` serves the same synthetic document at the real
+route paths. From Agent designer, choose Help and follow Computers to
+`/admin/computers`. Check for **Computers guidance** and no Design Assistant
+tab. Repeat after dismissing and reopening the rail and after a reload.
+The document interception in this runner keeps reloads inside the fixture.
+
 `test:ui:page-assistants` through Turbo on `@nessie/admin`, with `DATABASE_URL`
 exported, checks the specialist tab contract, portal provider/state retention
 and agent-design controls locally. General chat draft retention is exercised

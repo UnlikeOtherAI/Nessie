@@ -4,6 +4,7 @@ import { AgentConversationSummarySchema, type AgentConversationSummary, type Api
 import type { ApiClient } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from './keys'
+import { useConversationPageFailure } from './conversations/useConversationPageFailure'
 
 type SummaryPage = ApiResponse<AgentConversationSummary[]>
 export type AgentConversationSummaryPages = InfiniteData<SummaryPage, string | undefined>
@@ -32,8 +33,9 @@ export const useSidebarConversations = (
   agentId: string, channelId: string, pageSize: number, bound: SidebarConversationsHalf,
 ) => {
   const apiClient = useApiClient()
+  const options = sidebarConversationsInfiniteQueryOptions(apiClient, agentId, channelId, pageSize, bound)
   const query = useInfiniteQuery({
-    ...sidebarConversationsInfiniteQueryOptions(apiClient, agentId, channelId, pageSize, bound),
+    ...options,
     // A failed read stays mounted while this branch is open. Retry it without
     // asking the reader to press Try again; successful lists stay event-driven.
     refetchInterval: (current) => current.state.status === 'error' ? 30_000 : false,
@@ -45,5 +47,6 @@ export const useSidebarConversations = (
     }
     return [...rows.values()]
   }, [query.data])
-  return { ...query, data }
+  const pageFailure = useConversationPageFailure(options.queryKey, query, query.data?.pages.at(-1)?.meta?.nextCursor)
+  return { ...query, data, pageFailure }
 }

@@ -26,13 +26,14 @@
     "title": "Crear un trabajo por lotes",
     "steps": [
       "Elige <strong>Nuevo trabajo por lotes</strong>.",
-      "Ponle un <strong>Nombre</strong> y un <strong>Objetivo</strong>.",
+      "Ponle un <strong>Nombre</strong> y un <strong>Objetivo</strong>. Ambos campos son obligatorios. También debes elegir un modelo de procesador.",
       "En <strong>Instrucciones compartidas</strong>, di qué hay que hacer con cada elemento, cómo debe ser el resultado y cómo indicar que no se ha encontrado nada.",
       "Elige el procesador, la entrada, la salida y, si quieres, un agente que continúe después.",
       "Elige <strong>Crear trabajo por lotes</strong>. Se guarda como <strong>Borrador</strong>; no se ejecuta nada hasta que lo inicies."
     ],
     "after": [
-      "Mientras un trabajo por lotes no esté terminado, abre <strong>Editar trabajo por lotes</strong> en su página para cambiarlo. Los cambios se guardan a medida que los haces. No puedes editar mientras un elemento se está ejecutando, y el archivo de entrada queda fijado una vez que el trabajo tiene elementos."
+      "Mientras un trabajo por lotes no esté terminado, abre <strong>Editar trabajo por lotes</strong> en su página para cambiarlo. Los cambios se guardan a medida que los haces. No puedes editar mientras un elemento se está ejecutando, y el archivo de entrada queda fijado una vez que el trabajo tiene elementos. Si falta un campo obligatorio o el JSON no es válido, los cambios pendientes se guardan cuando corriges el error.",
+      "No puedes editar los campos mientras se guarda el trabajo. Si sales de la página, encontrarás el borrador en la lista cuando se haya guardado."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "En su página, elige <strong>Añadir concepto</strong> mientras siga siendo un borrador.",
       "Escribe las <strong>Instrucciones del elemento</strong>. Pon el <strong>Tipo de entrada</strong> en Texto o JSON y rellena los <strong>Datos de entrada</strong> si el elemento los necesita.",
       "Si el elemento se basa en otros anteriores, elígelos en <strong>Agregar un requisito previo</strong>. Sus resultados se pasan a este elemento.",
-      "Elige <strong>Añadir concepto</strong>. Los elementos se ejecutan en el orden mostrado."
+      "Elige <strong>Añadir concepto</strong>. Los elementos se ejecutan en el orden mostrado. Mientras se guarda el elemento, el formulario permanece abierto y no puedes editarlo. Si no se guarda, puedes corregir los datos y volver a intentarlo."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Reintenta o salta un elemento",
     "steps": [
-      "Abre el elemento en la tabla <strong>Elementos</strong>. Muestra el estado, el motivo, el número de intentos, la entrada y cualquier resultado.",
+      "Abre el elemento en la tabla <strong>Elementos</strong>. Muestra el estado, el motivo, el número de intentos, la entrada y cualquier resultado. Abra un requisito previo para comprobar el resultado y ciérrelo para volver a la misma página de la tabla.",
       "Si ha fallado o espera un requisito previo, elige <strong>Reintentar elemento</strong> o <strong>Saltar elemento</strong>. Solo se puede reintentar o saltar el siguiente elemento sin terminar.",
       "Después de omitir un elemento, el trabajo queda en pausa. Elige <strong>Reanudar trabajo por lotes</strong>."
     ],

@@ -114,8 +114,8 @@
     "title": "Saglabājiet čeku un reģistrējiet izdevumu",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong> un izvēlieties <strong>Pievienot čeku</strong>.",
-      "Pievienojiet <strong>Oriģinālo failu</strong> ar <strong>Izvēlēties failu</strong>: XML, PDF, JPEG vai PNG, līdz 10 MiB. Tālrunī varat izmantot <strong>Uzņemt čeka foto</strong>. Pārbaudiet, vai datums un kopsumma ir salasāmi.",
-      "Ja vēlaties, izvēlieties <strong>Nolasīt čeka datus</strong>, lai aizpildītu tirgotāju, datumu, valūtu, kopsummu un drukāto PVN. Tas izmanto jūsu komandas modeli, var radīt maksas un neder XML failiem. Pārbaudiet katru vērtību.",
+      "Pievienojiet <strong>Oriģinālo failu</strong> ar <strong>Izvēlēties failu</strong>: XML, PDF, JPEG vai PNG, līdz 10 MiB. Tālrunī varat izmantot <strong>Uzņemt čeka foto</strong>. Pārbaudiet, vai datums un kopsumma ir salasāmi. Kad esat izvēlējies failu vai uzņēmis fotoattēlu, tīmekļa lietotne pirms izmaiņu atmešanas pieprasa apstiprinājumu, pat ja vēl neko neesat ierakstījis.",
+      "Ja vēlaties, izvēlieties <strong>Nolasīt čeka datus</strong>, lai aizpildītu tirgotāju, datumu, valūtu, kopsummu un drukāto PVN. Tas izmanto jūsu komandas modeli, var radīt maksas un neder XML failiem. Pārbaudiet katru vērtību. Ja skenējot tiek atpazīta cita valūta nekā jūsu izvēlētā, ievadiet kopsummu un PVN manuāli.",
       "Ievadiet <strong>Aprakstu</strong>, <strong>Datumu</strong>, <strong>Valūtu</strong> un <strong>Summu</strong>, kas redzama čekā, kā arī jebkuru <strong>Saglabāto piegādātāju</strong> un citu informāciju, un saglabājiet. Ja fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties <strong>Kontu</strong> čeka valūtā un <strong>Maksājuma datumu</strong>. Izdevums tiek reģistrēts, un čeks pāriet uz <strong>Reģistrēts</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong> un sadaļā <strong>Čeki</strong> izvēlieties <strong>Pievienot čeku</strong>.",
-      "Pievienojiet failu un aizpildiet datus. Sadaļā <strong>Kas samaksāja?</strong> izvēlieties <strong>Es samaksāju pats</strong> vai <strong>Uzņēmums (karte vai konts)</strong>.",
+      "Pievienojiet failu un aizpildiet datus. Sadaļā <strong>Kas samaksāja?</strong> izvēlieties <strong>Es samaksāju pats</strong> vai <strong>Uzņēmums (karte vai konts)</strong>. Ja skenējot tiek atpazīta cita valūta nekā jūsu izvēlētā, ievadiet kopsummu un PVN manuāli.",
       "Izvēlieties <strong>Nosūtīt grāmatvedim</strong>. Čeks rāda <strong>Nosūtīts grāmatvedim</strong>, pēc tam <strong>Pieņemts</strong> vai <strong>Atgriezts jums</strong>.",
       "Ja tas tiek atgriezts, izlabojiet to un vēlreiz izvēlieties <strong>Nosūtīt grāmatvedim</strong>. <strong>Iepriekšējie iesniegumi</strong> rāda agrākos datus un iemeslu. Oriģinālais fails paliek pievienots."
     ],
@@ -176,7 +176,7 @@
     "title": "Pārbaudiet, vai neapstiprināta saglabāšana ir izdevusies",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Mēneša beigas</strong> un izvēlieties <strong>Meklēt Finanses darbību</strong>.",
-      "Ievadiet <strong>Darbības atslēgu</strong> vai izvēlieties vienu no sarakstā redzamajām neapstiprināto saglabāšanu atslēgām.",
+      "Ievadiet <strong>Darbības atslēgu</strong> vai izvēlieties vienu no sarakstā redzamajām neapstiprināto saglabāšanu atslēgām. Atverot saiti uz citu darbību, tās rezultāts aizstāj iepriekšējo.",
       "Izvēlieties <strong>Meklēt ierakstus</strong>. Finanses parāda, kad tas tika reģistrēts, ar <strong>Atvērt ierakstu</strong>, vai paziņo, ka darbība nav pieejama."
     ],
     "after": [

@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Përgjigjet</strong> tregon secilin person si <strong>Duke pritur përgjigjen</strong>, <strong>Pranuar</strong>, <strong>Refuzuar</strong>, <strong>Humbur</strong> ose <strong>Anulua</strong>.",
-      "<strong>Anulo thirrjen</strong> ndalon zilen para se dikush të jetë bashkuar. <strong>Mbyll thirrjen</strong> mbyll një thirrje që është në zhvillim.",
-      "Një kanal ka vetëm një thirrje në të njëjtën kohë. Nëse një tjetër po zhvillohet, <strong>Thirrja është tashmë në zhvillim</strong> ofron <strong>Bashkohu me thirrjen ekzistuese</strong>."
+      "<strong>Anulo thirrjen</strong> ndalon zilen para se dikush të jetë bashkuar. <strong>Mbyll thirrjen</strong> mbyll një thirrje që është në zhvillim. Nëse mbyllni vetëm dritaren, telefonata vazhdon. Nëse e nisët ose e pranuat thirrjen, shtypni butonin e thirrjes në krye të bisedës për të hapur sërish komandat. Butonat e telefonatës mbeten të disponueshëm nëse lidhja ndërpritet për pak çaste.",
+      "Një kanal ka vetëm një thirrje në të njëjtën kohë. Nëse një tjetër po zhvillohet, <strong>Thirrja është tashmë në zhvillim</strong> ofron <strong>Bashkohu me thirrjen ekzistuese</strong>. Nëse kërkesa për të mbyllur një telefonatë mbërrin me vonesë, ajo nuk e ndërpret telefonatën tjetër."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Shtyp <strong>Prano</strong> për të hapur takimin, ose <strong>Refuzo</strong> për të thënë që nuk do të bashkohesh."
     ],
     "after": [
-      "Zilja heshtet gjatë modalitetit Focus dhe orëve të qetësisë. Nëse thirrja është tashmë e hapur, dritarja e thotë këtë, dhe ti mund të bashkohesh edhe nga lidhja."
+      "Nëse një telefonatë përfundon ndërsa Nessie ruan përgjigjen tuaj, mund t’i përgjigjeni menjëherë telefonatës tjetër. Lidhja për t’u bashkuar zhduket kur mbaron takimi.",
+      "Zilja heshtet gjatë modalitetit Focus dhe orëve të qetësisë. Nëse thirrja është tashmë e hapur, dritarja e thotë këtë, dhe ti mund të bashkohesh edhe nga lidhja. Nëse përgjigjja nuk u regjistrua, shtyp përsëri të njëjtin buton para se të skadojë ftesa."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Nëse Nessie e kërkon, shtyp <strong>Lidh Google</strong> dhe lejo që të krijojë lidhje Google Meet. Shih <accounts>llogaritë e lidhura</accounts>.",
       "<strong>Microsoft Teams.</strong> Shtyp <strong>Lidh Microsoft</strong>. Takimet e Teams kërkojnë llogari pune ose shkolle. Çdo takim rezervohet për një orë dhe mund t'i bashkohesh edhe pas kësaj.",
-      "Nëse ke lidhur më shumë se një llogari Microsoft, shkëput atë që nuk dëshiron të përdoret."
+      "Nëse keni lidhur disa llogari për të njëjtin shërbim, hapni <strong>Llogaritë e lidhura</strong> për Google ose <strong>Menaxho Microsoft 365</strong> për Microsoft. Shkëputni llogarinë që nuk dëshironi të përdorni."
     ]
   },
   "meetings": {

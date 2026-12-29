@@ -56,44 +56,48 @@
   "write": {
     "title": "Berichten schrijven en erop reageren",
     "steps": [
-      "Open het kanaal en typ in het berichtveld.",
+      "Open het kanaal en typ in het berichtveld. Als het bericht te lang is, kun je alleen het deel behouden dat past. Controleer het bericht voordat je het verstuurt.",
       "Druk op Enter om te versturen, of druk op <strong>Bericht versturen</strong>. Shift en Enter samen maken een nieuwe regel."
     ],
     "items": [
-      "<strong>Iemand noemen.</strong> Typ @ en kies een persoon of een agent. Gebruik de pijltjestoetsen omhoog en omlaag om door de lijst te bewegen, Enter of Tab om te kiezen, en Escape om te sluiten. Zie <mention>wat er gebeurt als zij niet in het kanaal zitten</mention>.",
+      "<strong>Iemand noemen.</strong> Typ @ en kies een persoon of een agent. Gebruik de pijltjestoetsen omhoog en omlaag om door de lijst te bewegen, Enter of Tab om te kiezen, en Escape om te sluiten. Zie <mention>wat er gebeurt als zij niet in het kanaal zitten</mention>. Meteen nadat je een bericht hebt verzonden, kun je @ typen om te kiezen wie je in het volgende bericht wilt vermelden. Op het web blijven de gekozen vermeldingen in je concept staan, ook als je de pagina opnieuw laadt.",
       "<strong>Een kanaal noemen.</strong> Typ # en kies een kanaal.",
-      "<strong>Bestanden toevoegen.</strong> Druk op <strong>Bestanden bijvoegen</strong>, sleep bestanden naar het gesprek of plak een schermafbeelding.",
-      "<strong>Reageren.</strong> Druk bij een bericht op <strong>Emoji-reactie toevoegen</strong>. Druk op een reactie onder het bericht om je eigen reactie toe te voegen of weer weg te halen."
+      "<strong>Bestanden toevoegen.</strong> Druk op <strong>Bestanden bijvoegen</strong>, sleep bestanden naar het gesprek of plak een schermafbeelding. Op het web kun je een lange tekst die je plakt als bestand versturen. Wat je al had getypt, blijft in het berichtvak staan. Tijdens het uploaden van het bestand kun je het verzenden annuleren. Als je tijdens het uploaden het gesprek alleen nog kunt lezen, wordt het bestand niet verzonden.",
+      "<strong>Reageren.</strong> Druk bij een bericht op <strong>Emoji-reactie toevoegen</strong>. Druk op een reactie onder het bericht om je eigen reactie toe te voegen of weer weg te halen. In een gesprek dat je alleen kunt lezen, zie je het aantal reacties, maar kun je je eigen reactie niet toevoegen of verwijderen."
     ],
     "after": [
-      "Als een agent die je noemt niet in het kanaal zit, antwoordt die pas als hij is toegevoegd. Nessie biedt aan hem toe te voegen en te antwoorden."
+      "Als een agent die je noemt niet in het kanaal zit, antwoordt die pas als hij is toegevoegd. Nessie biedt aan hem toe te voegen en te antwoorden. Open op het web in hetzelfde gesprek opnieuw het paneel van dezelfde agent om een concept af te maken of een bericht opnieuw te proberen te versturen. Als Nessie de naam van de agent toevoegt, krijgen mensen met dezelfde naam geen melding. Als je meerdere agenten noemt, voeg je ze een voor een toe."
     ]
   },
   "change": {
     "title": "Een bericht bewerken of verwijderen",
     "text": [
-      "Wijs een bericht aan om de acties ervan te zien, of open het menu op een touchscreen. Je kunt ook <strong>Bericht kopiëren</strong>, <strong>Link naar bericht kopiëren</strong> gebruiken en, als je lid bent, <strong>Markeren als ongelezen</strong>."
+      "Wijs een bericht aan om de acties ervan te zien, of open het menu op een touchscreen. Je kunt ook <strong>Bericht kopiëren</strong>, <strong>Link naar bericht kopiëren</strong> gebruiken en, als je lid bent, <strong>Markeren als ongelezen</strong>.",
+      "Als je een bericht als ongelezen markeert, blijft het ongelezen wanneer er nieuwe berichten binnenkomen terwijl je het gesprek open hebt.",
+      "Een berichtlink opent het gesprek en markeert het bericht. Open je tijdens het laden een andere link, dan brengt Nessie je naar het bericht dat je als laatste hebt gekozen."
     ],
     "steps": [
       "Druk bij je eigen bericht op <strong>Bericht bewerken</strong>.",
-      "Pas de tekst aan en druk op <strong>Opslaan</strong>. Het bericht wordt gemarkeerd als bewerkt."
+      "Pas de tekst aan en druk op <strong>Opslaan</strong>. Het bericht wordt gemarkeerd als bewerkt. Op het web blijft de editor open als opslaan mislukt. Wat je tijdens het opslaan typt, blijft in je concept staan."
     ],
     "after": [
       "Om je eigen bericht te verwijderen, druk je op <strong>Bericht verwijderen</strong> en bevestig je met <strong>Verwijderen</strong>. Dit kan niet ongedaan worden gemaakt, en in het gesprek is te zien dat het bericht is verwijderd.",
-      "Aankondigingen die om bevestiging vragen, antwoorden op agentkaarten en onderzoekskaarten kunnen niet worden bewerkt. In een kanaal met alleen-lezen kunnen alleen de mensen die aankondigingen mogen plaatsen, ze bewerken of verwijderen."
+      "Aankondigingen die om bevestiging vragen, antwoorden op agentkaarten en onderzoekskaarten kunnen niet worden bewerkt. In een kanaal met alleen-lezen kunnen alleen de mensen die aankondigingen mogen plaatsen, ze bewerken of verwijderen.",
+      "Als je geen berichten meer mag plaatsen, kun je wijzigingen niet opslaan. Een open venster om het verwijderen te bevestigen sluit vanzelf."
     ]
   },
   "threads": {
     "title": "Antwoorden in een draad",
     "steps": [
       "Druk bij een bericht op <strong>Antwoorden in draad</strong>. Het paneel <strong>Draad</strong> opent.",
-      "Schrijf je antwoord. Om het ook in het kanaal te tonen, vink je <strong>Ook sturen naar</strong> aan, gevolgd door de naam van het kanaal.",
-      "Verstuur het antwoord. Een balk onder het eerste bericht toont hoeveel antwoorden er zijn en wanneer het laatste binnenkwam."
+      "Schrijf je antwoord. Om het ook in het kanaal te tonen, vink je <strong>Ook sturen naar</strong> aan, gevolgd door de naam van het kanaal. Je keuze wordt bij het concept bewaard en het vinkje verdwijnt zodra het antwoord is verzonden.",
+      "Verstuur het antwoord. Een balk onder het eerste bericht toont hoeveel antwoorden er zijn en wanneer het laatste binnenkwam. Als de bezorging niet is bevestigd, kun je opnieuw proberen het antwoord aan dezelfde mensen te sturen. In de webversie wist een late afleverbevestiging je volgende concept niet en opent die een afgesloten chat ook niet opnieuw."
     ],
     "items": [
       "Je volgt een draad zodra je het eerste bericht erin hebt geschreven, erop hebt geantwoord of erin bent genoemd.",
-      "Om je draden samen te zien, open je <strong>Postvak IN</strong> en dan <strong>Threads</strong>. Je kunt alleen <strong>Alleen ongelezen</strong> tonen, op <strong>Alles als gelezen markeren</strong> of <strong>Markeren als gelezen</strong> drukken, en op <strong>Draad openen</strong> drukken.",
-      "Draden gaan maar één niveau diep. Als het eerste bericht wordt verwijderd, blijven de antwoorden staan, maar kan niemand er meer aan toevoegen.",
+      "Om je draden samen te zien, open je <strong>Postvak IN</strong> en dan <strong>Threads</strong>. Je kunt alleen <strong>Alleen ongelezen</strong> tonen, op <strong>Alles als gelezen markeren</strong> of <strong>Markeren als gelezen</strong> drukken, en op <strong>Draad openen</strong> drukken. Als een gesprek niet wordt geladen, kun je het opnieuw proberen zonder de pagina te verlaten. Selecteer het aantal eerdere reacties om de hele thread te openen. Als je alle reacties op een ander apparaat leest, is de lijst met ongelezen threads op iOS en Android na het vernieuwen leeg.",
+      "Als je de gesprekken ziet maar de kanalen niet zijn geladen, kies je boven de lijst ‘Opnieuw proberen’. De antwoordvelden verschijnen weer waar je mag reageren.",
+      "Draden gaan maar één niveau diep. Als het eerste bericht wordt verwijderd, blijven de antwoorden staan, maar kan niemand er meer aan toevoegen. Om in de werkthread van een ticket te reageren, moet je het bord van dat ticket mogen bewerken.",
       "Start in een openbaar projectkanaal een nieuwe discussie om een ticket over een ander onderwerp bij te werken. Reageer in de oorspronkelijke discussie als de agent eerdere antwoorden nodig heeft waarvoor toegang tot Dev vereist is."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Een direct bericht sturen",
     "steps": [
       "Druk op <strong>Maken</strong> en kies <strong>Bericht</strong>. De pagina <strong>Nieuw bericht</strong> opent.",
-      "Zoek bij <strong>Aan</strong> naar personen of agenten en kies ze.",
+      "Zoek bij <strong>Aan</strong> naar personen of agenten en kies ze. Op het web verdwijnt de waarschuwing dat er een ontvanger ontbreekt zodra je er een kiest. Je concept blijft bewaard. Als er geen resultaten zijn, probeer dan een deel van de naam.",
       "Schrijf je bericht en verstuur het. Het gesprek verschijnt onder <strong>Directe berichten</strong>."
     ],
     "items": [
-      "Kies één persoon voor een gesprek met twee personen, meerdere personen voor een groep, of niemand voor een notitie aan jezelf.",
+      "Ga op het web met Tab naar een suggestie en kies die met Enter. Ga terug naar het veld voor ontvangers om verder te zoeken. Als je toetsenbord verschillende tekens voorstelt, bevestig dan eerst het teken. Druk nogmaals op Enter om de ontvanger te kiezen.",
+      "Als je een agent kiest in het @-menu, tag je niet ook iemand met dezelfde naam.",
+      "Als de chat vóór het verzenden niet opengaat, kun je het bericht en de ontvangers nog wijzigen. Als de lijst met ontvangers niet laadt, kun je het opnieuw proberen zonder je concept kwijt te raken.",
+      "Als de verzending niet is bevestigd, open je <strong>Nieuw bericht</strong> opnieuw op hetzelfde apparaat en probeer je het nog eens. De ontvangers blijven hetzelfde.",
+      "Kies één persoon voor een privégesprek, meerdere personen voor een groep of je eigen naam voor een notitie aan jezelf. Op het web kun je een lang concept inkorten voordat je een ontvanger kiest.",
       "De personen in een direct bericht blijven hetzelfde. Om meer mensen erbij te halen, start je een kanaal.",
-      "Een eigenaar of beheerder van de organisatie kan een gesprek starten waarin agenten samen met andere mensen zitten. Iedereen kan één-op-één schrijven naar een gedeelde agent die hij mag gebruiken, of naar zijn eigen assistent.",
+      "Een eigenaar of beheerder van de organisatie kan een gesprek starten waarin agenten samen met andere mensen zitten. Iedereen kan één-op-één schrijven naar een gedeelde agent die hij mag gebruiken, of naar zijn eigen assistent. Als de naam van een agent verandert, zie je de nieuwe naam in de privéchat en in de chatgegevens. Zelfgekozen titels blijven staan.",
       "Bij <strong>Details</strong> van een direct bericht staan <strong>Algemeen</strong>, <strong>Mensen</strong> en <strong>Meldingen</strong>. Om het een andere naam te geven, zie <agentChat>met agenten werken</agentChat>."
     ]
   },
   "settings": {
     "title": "De instellingen van een kanaal wijzigen",
     "text": [
-      "Druk in de koptekst van het kanaal op <strong>Details</strong>. Elk lid van het kanaal kan de instellingen wijzigen, en een eigenaar of beheerder van de organisatie ook. Alle anderen kunnen ze lezen. Wijzigingen worden direct opgeslagen."
+      "Druk in de koptekst van het kanaal op <strong>Details</strong>. Elk lid van het kanaal kan de instellingen wijzigen, en een eigenaar of beheerder van de organisatie ook. Alle anderen kunnen ze lezen. Op het web worden wijzigingen automatisch opgeslagen. Als je tekst of keuze niet wordt opgeslagen, druk je op Opnieuw proberen. Tik op je telefoon na het bewerken van de tekst op Opslaan."
     ],
     "steps": [
       "Open <strong>Details</strong> en blijf op <strong>Algemeen</strong>.",
-      "Wijzig de <strong>Naam</strong>, het <strong>Onderwerp</strong> of de <strong>Beschrijving</strong>, of kies onder <strong>Wie kan het zien</strong> wie het kanaal ziet."
+      "Wijzig de <strong>Naam</strong>, het <strong>Onderwerp</strong> of de <strong>Beschrijving</strong>, of kies onder <strong>Wie kan het zien</strong> wie het kanaal ziet. Op het web zie je wijzigingen van anderen in de velden die je niet hebt bewerkt."
     ],
     "items": [
-      "<strong>Mensen.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst.",
+      "<strong>Mensen.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst. Als de lijst niet wordt geladen, probeer het dan opnieuw. Je zoekterm blijft staan.",
       "<strong>Agenten.</strong> Een eigenaar of beheerder van de organisatie voegt agenten toe en verwijdert ze. Leden kunnen <strong>Mijn assistent toevoegen</strong> gebruiken. Een privéagent kan niet aan een gedeeld kanaal deelnemen, en een kanaal met alleen-lezen neemt geen agenten op.",
       "<strong>Meldingen.</strong> Leden kunnen op <strong>Dit gesprek dempen</strong> drukken. Je apparaten blijven daarna stil bij nieuwe berichten, maar vermeldingen van jou komen nog wel bij je meldingen aan. Zie <mute>een gesprek dempen</mute>.",
       "<strong>Webhooks.</strong> Laat een ander systeem berichten in het kanaal plaatsen. Zie <webhooks>webhooks van kanalen</webhooks>."
@@ -141,10 +149,10 @@
       "Schrijf de aankondiging, vink <strong>Bevestiging vereist</strong> aan en verstuur hem."
     ],
     "items": [
-      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elk beheerdersbericht naar elk actief persoon in het team van het kanaal, behalve gasten en de auteur. Het dempen van het kanaal schakelt deze meldingen niet uit, en het kanaal moet openbaar blijven.",
-      "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld.",
+      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elk beheerdersbericht naar elk actief persoon in het team van het kanaal, behalve gasten en de auteur. Het dempen van het kanaal schakelt deze meldingen niet uit, en het kanaal moet openbaar blijven. Zet eerst verplichte aankondigingen uit om het kanaal te beschermen. Het kanaal mag ook geen aankondigingen bevatten die een bevestiging vereisen.",
+      "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld. Als de bevestigingsstatus niet wordt geladen, probeer het dan opnieuw bij de aankondiging zelf.",
       "De auteur en andere beheerders van aankondigingen drukken op <strong>Bevestigingen bekijken</strong> om te zien wie heeft bevestigd, wie het heeft gezien zonder te bevestigen, en wie het nog niet heeft gezien.",
-      "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken."
+      "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken. Alleen herinneringen in de verzendwachtrij tellen mee als in behandeling."
     ],
     "after": [
       "De lijst met mensen die om bevestiging wordt gevraagd, wordt vastgelegd op het moment dat je plaatst, en jij staat er niet op. Voor een gedeeld kanaal is dat de organisatie; voor een projectkanaal is dat het team. Zij hoeven het kanaal niet in te gaan."
@@ -161,7 +169,7 @@
       "Kies <strong>Hoe agents reageren</strong>.",
       "Zet <strong>Jev gebruiken voor dit kanaal</strong> aan. Jev helpt agents kiezen wanneer ze antwoorden, een bericht bevestigen of vervolgwerk doen.",
       "Schrijf wat belangrijk is bij <strong>Kanaalrichtlijnen</strong>.",
-      "Stel de <strong>Minimale zekerheid (%)</strong> in. Daaronder onderneemt Nessie geen automatische actie, al kan een agent die je aanspreekt nog wel antwoorden."
+      "Stel de <strong>Minimale zekerheid (%)</strong> in. Daaronder onderneemt Nessie geen automatische actie, al kan een agent die je aanspreekt nog wel antwoorden. Als een veld op het web een ongeldige waarde heeft, behoudt Nessie de opgeslagen instellingen totdat je de waarde corrigeert."
     ],
     "items": [
       "<strong>Bevestigingen.</strong> Kies een <strong>Reactie</strong> en beschrijf <strong>Wanneer gebruiken</strong>. Met <strong>Reactie toevoegen</strong> voeg je er nog een toe, tot 16.",
@@ -169,7 +177,7 @@
       "Stel bij elke uitkomst <strong>Volgende actie</strong> in op <strong>Geen verder werk</strong> of op het vragen aan een agent, en beschrijf het <strong>Werk voor de agent</strong>. Minstens één uitkomst van elke beslissing moet niets doen. Het kanaal heeft een agent nodig voordat je er een kunt vragen."
     ],
     "after": [
-      "Instellingen worden opgeslagen terwijl je ze wijzigt. Als je Jev uitzet, blijven je keuzes bewaard voor later. Vervolgwerk loopt met de toegang van de persoon die de instellingen het laatst heeft opgeslagen, goedkeuringen blijven gelden, en het stopt als die persoon de toegang verliest. Je persoonlijke assistent kan deze instellingen ook voor jou lezen en wijzigen."
+      "Op het web worden wijzigingen automatisch opgeslagen. Voer op je mobiel eerst de instructies in en tik na het bewerken op Opslaan. Als je Jev uitzet, blijven je keuzes bewaard voor later. Vervolgwerk loopt met de toegang van de persoon die de instellingen het laatst heeft opgeslagen, goedkeuringen blijven gelden, en het stopt als die persoon de toegang verliest. Je persoonlijke assistent kan deze instellingen ook voor jou lezen en wijzigen."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Druk in de koptekst van het kanaal op <strong>Berichten zoeken</strong>.",
       "Typ in <strong>Berichten in dit kanaal zoeken</strong>. Elk resultaat toont de auteur, het tijdstip en een stukje van het bericht.",
-      "Druk op een resultaat om er naartoe te gaan. Druk op Escape om het zoeken te sluiten."
+      "Kies een resultaat om het bericht te openen in het bijbehorende gesprek of de antwoordthread. Als de zoekopdracht mislukt, probeer het dan opnieuw. Druk op Esc om de zoekfunctie te sluiten. Als je op het web van tabblad wisselt terwijl een resultaat wordt geladen, gaat het niet open. Selecteer het opnieuw om het te openen."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Wil je het er weer uit halen, druk dan op <strong>Verwijderen uit Met ster</strong>."
     ],
     "after": [
-      "Sterren horen bij jou en bij het team waarin je zit."
+      "Sterren horen bij jou en bij het team waarin je zit. Je kunt een ster bovenaan het gesprek verwijderen, ook als je die via het menu of op een ander apparaat hebt toegevoegd. Een groepschat heeft een eigen ster. Als de wijziging op je iPhone of iPad mislukt, sluit je de melding en probeer je het opnieuw in hetzelfde gesprek. Op het web kun je je inbox openen terwijl Nessie de ster van een directe chat verwijdert."
     ]
   },
   "reminders": {

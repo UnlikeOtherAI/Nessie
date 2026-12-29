@@ -43,7 +43,7 @@
       "Meta tiftaħ email, Nessie timmarkaha bħala moqrija. Jekk dan ma jirnexxix, xorta tista’ taqra l-messaġġ.",
       "Il-vleġġa ta’ kaxxa turi l-folders: <strong>Daħlet</strong>, <strong>Immarkati</strong>, <strong>Abbozzi</strong>, <strong>Mibgħuta</strong>, <strong>Arkivju</strong>, <strong>Spam</strong>, <strong>Skart</strong> u l-folders jew tikketti tiegħek. Messaġġi li tibgħat mingħajr tweġiba jibqgħu f’Mibgħuta sakemm xi ħadd iwieġeb.",
       "Uri <strong>Kollha</strong>, <strong>Mhux moqrija</strong>, <strong>Immarkati</strong> jew <strong>Fajls</strong>. Fit-tfittxija, dejjaq b’<code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> jew <code>since:2026-01-31</code>.",
-      "Agħżel diversi konversazzjonijiet biex timmarkahom bħala moqrija, tqegħdilhom bandiera, tarkivjahom, iċċaqlaqhom jew tarmihom flimkien."
+      "Agħżel diversi konversazzjonijiet biex timmarkahom bħala moqrija, tqegħdilhom bandiera, tarkivjahom, iċċaqlaqhom jew tarmihom flimkien. Agħżel folder kull darba li tmexxi l-posta. Jekk il-folders ma jitgħabbewx, erġa’ pprova fl-istess tieqa."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Ilħaq il-konversazzjonijiet ta’ Nessie",
     "items": [
-      "<strong>Ħjut</strong> turi l-ħjut ta’ tweġibiet li ssegwi. Tibqa’ fil-menu anke meta ma jkun hemm xejn mhux moqri.",
+      "<strong>Ħjut</strong> turi l-ħjut ta’ tweġibiet li ssegwi. Tibqa’ fil-menu anke meta ma jkun hemm xejn mhux moqri. Avviżi ġodda ma jinterrompux il-bidliet li tkun qed tagħmel. Jekk il-lista ma titgħabbiex, tista’ terġa’ tipprova. Fuq il-web, meta titbattal l-aħħar paġna ta’ diskussjonijiet mhux moqrija, terġa’ lura għall-ewwel paġna.",
       "Tidher ringiela għal kull proġett b’messaġġi mhux moqrija, u għall-kanali <strong>Diretti</strong> u <strong>Kondiviżi</strong>. Tisparixxi meta taqra kollox.",
-      "Iftaħ ringiela biex tara l-konversazzjonijiet mhux moqrija ħdejn dik li qed taqra, mill-ewwel messaġġ mhux moqri. Wieġeb hemmhekk.",
+      "Fuq kompjuter, agħżel kanal b’messaġġi mhux moqrija biex tara l-aħħar messaġġ minn qabel. Il-previżjoni tingħalaq meta timmarka l-kanal bħala moqri jew taħbih b’filtru.",
       "Ikklikkja bil-lemin jew żomm fuq ringiela biex timmarkaha bħala moqrija."
     ]
   },
   "compose": {
     "title": "Ikteb u ibgħat",
     "steps": [
-      "Agħżel <strong>Email ġdida</strong>, jew <strong>Wieġeb</strong>, <strong>Wieġeb lil kulħadd</strong> jew <strong>Għaddi</strong> fuq messaġġ.",
+      "Agħżel <strong>Email ġdida</strong>, jew <strong>Wieġeb</strong>, <strong>Wieġeb lil kulħadd</strong> jew <strong>Għaddi</strong> fuq messaġġ. Biex tibdel email imħejjija minn aġent, agħżel <strong>Editja</strong>. L-oqsma tar-riċevituri li żvojtajt jibqgħu vojta. Jekk l-email oriġinali ma titgħabbiex, erġa’ pprova qabel twieġeb jew tgħaddiha lil ħaddieħor.",
       "Iċċekkja <strong>Minn</strong>, żid ir-riċevituri u ikteb. Tista’ tifformattja, iżżid stampi u firma, jew tiddetta.",
       "Biex iżżid fajl, kaxkru, agħżlu mill-apparat jew uża <strong>Ehmeż mid-Dokumenti ta’ Nessie</strong>. Ehmeż kopja jew daħħal link għad-dokument.",
-      "Agħfas <strong>Ibgħat</strong>. Għandek 15-il sekonda biex tagħfas <strong>Annulla</strong>, li ġġib lura l-abbozz."
+      "Agħfas <strong>Ibgħat</strong>. Għandek 15-il sekonda biex tagħfas <strong>Annulla</strong>, li ġġib lura l-abbozz. Jekk l-abbozz tal-Gmail ma jinfetaħx, erġa’ pprova tellgħu. L-email ma tintbagħatx."
     ]
   },
   "files": {

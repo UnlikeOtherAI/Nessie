@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose a channel you’ve joined for Run now",
+  "changes": [
+    "An agent’s to-do offers channels where you and the agent can both take part. On the web you can retry a failed channel lookup, and the picker disappears once a run starts."
+  ]
+}

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import java.util.Date
 import works.nessie.ui.*
 
@@ -148,6 +149,7 @@ internal fun TicketChoiceFields(store: TicketStore) {
             }
             TicketSearchResults(
                 session, "isEpic=true&boardId=${segment(store.boardId)}", setOf(store.taskId.orEmpty()),
+                selectingEpic = true,
             ) { epic ->
                 choosingEpic = false
                 save { store.setEpic(epic.id, epic) }
@@ -196,6 +198,14 @@ internal fun TicketDayRow(store: TicketStore, name: String, day: String, editabl
     )
 }
 
+/** Only the mirrored source owns this ticket's external labels. Old incompatible ones can be removed. */
+internal fun ticketLabelLocked(
+    mirrorId: String, readOnly: Boolean, external: Boolean, labelSourceId: String, held: Boolean,
+): Boolean {
+    if (mirrorId.isEmpty() || !external) return false
+    return if (labelSourceId.isNotEmpty() && labelSourceId != mirrorId) !held else readOnly
+}
+
 /** The ticket's labels: those of its home board, each with its own colour. Replaced as one set with Done. */
 @Composable
 internal fun TicketLabelField(store: TicketStore) {
@@ -205,12 +215,26 @@ internal fun TicketLabelField(store: TicketStore) {
     var chosen by remember { mutableStateOf(emptySet<String>()) }
     val editable = store.editable && !store.writing
     val worn = store.wornLabels
+    val mirror = store.held.obj("externalLink")
+    fun lockReason(label: JSONObject): String? {
+        val source = label.obj("source")
+        val locked = ticketLabelLocked(
+            mirror.text("sourceId"), mirror.text("writeMode") == "read_only", label.optBoolean("external"),
+            source.text("sourceId"), worn.any { it.id == label.id },
+        )
+        if (!locked) return null
+        val provider = projectsProviderName(source.text("provider").ifEmpty { mirror.text("provider") })
+        return session.ticket("taskLabels.ownedBy", "provider" to provider)
+    }
     val save: (List<String>) -> Unit = { ids -> store.change(session.ticket(UNKNOWN)) { store.setLabels(ids) } }
     NessieSection {
         NessieListRow(
             session.ticket("taskLabels.title"), subtitle = session.ticket("taskLabels.add").takeIf { worn.isEmpty() },
             leading = NessieRowLeading.Icon(NessieIconName.Bookmark), accessory = NessieRowAccessory.Chevron,
-            onClick = if (editable) ({ chosen = worn.map { it.id }.toSet(); choosing = true }) else null,
+            onClick = if (editable && store.labelsReady) ({
+                chosen = worn.map { it.id }.toSet()
+                choosing = true
+            }) else null,
         )
         store.manageBoard("labels")?.let { ManageRow(session.ticket("taskLabels.manage"), it) }
         if ("labels" in store.failures) {
@@ -219,9 +243,11 @@ internal fun TicketLabelField(store: TicketStore) {
         if (worn.isNotEmpty()) {
             Row(Modifier.padding(NessieSpace.s16), horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
                 worn.forEach { label ->
+                    val record = store.labels.firstOrNull { it.id == label.id } ?: label
+                    val removable = editable && lockReason(record) == null
                     NessieChip(
                         label.text("name"),
-                        onRemove = if (editable) ({ save(worn.map { it.id } - label.id) }) else null,
+                        onRemove = if (removable) ({ save(worn.map { it.id } - label.id) }) else null,
                     )
                 }
             }
@@ -230,7 +256,7 @@ internal fun TicketLabelField(store: TicketStore) {
     if (choosing) {
         NessieSheet(
             session.ticket("taskLabels.title"), true, { choosing = false }, size = NessieSheetSize.Large,
-            confirm = NessieSheetAction(session.ticket("taskDescription.done"), enabled = !store.writing) {
+            confirm = NessieSheetAction(session.ticket("taskDescription.done"), enabled = editable) {
                 choosing = false
                 save(chosen.toList())
             },
@@ -238,7 +264,10 @@ internal fun TicketLabelField(store: TicketStore) {
             val toggle: (String) -> Unit = { id -> chosen = if (id in chosen) chosen - id else chosen + id }
             TicketOptionResults(
                 session, store.actions, store.labels, chosen, toggle, session.proj("labelSettings.empty"),
-                create = if (store.editable) ({ name -> store.createLabel(name) }) else null,
+                create = if (store.editable && store.labelsReady) ({ name ->
+                    store.createLabel(name)?.let { id -> chosen = chosen + id }
+                }) else null,
+                lockReason = ::lockReason,
                 mark = { TicketColourDot(it.text("color")) },
             )
         }

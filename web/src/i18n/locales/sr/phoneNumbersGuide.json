@@ -154,7 +154,7 @@
       "Da se odreknete broja, pritisnite <strong>Oslobodi broj</strong>. Budući pozivi i poruke se zaustavljaju, a možda nećete moći da dobijete isti broj nazad."
     ],
     "after": [
-      "<strong>Izmeni broj</strong> pod <strong>Detalji broja</strong> menja njegov naziv i opis. Izmene se čuvaju same od sebe."
+      "<strong>Izmeni broj</strong> pod <strong>Detalji broja</strong> menja njegov naziv i opis. Izmene se čuvaju same od sebe. Ako neko drugi prvi sačuva izmene, proverite najnovije podatke pre ponovnog uređivanja."
     ]
   },
   "good": {

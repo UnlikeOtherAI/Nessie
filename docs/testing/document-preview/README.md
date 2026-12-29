@@ -32,6 +32,13 @@ search excerpts supplied by the server are rendered, and empty states omit
 irrelevant controls. The API gate separately checks exact versions and selected
 team boundaries against Postgres.
 
+The current journey opens raw Excel uploads in the workbook viewer. On both
+viewports it checks the first worksheet and a data cell, switches to a sheet
+literally named `first`, then changes the progress spreadsheet from Sales to
+Operations. The old target must clear on the space change. A refused save must
+leave the replacement selected, and a retry must open the Operations link.
+The workbook fixture validates its space against the Documents response schema.
+
 Run locally, headless, from a worktree with free configured API/admin ports:
 `pnpm --filter @nessie/admin test:e2e:document-preview`.
 

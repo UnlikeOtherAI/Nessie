@@ -4,7 +4,7 @@
     "find": {
       "title": "Kje jo najdete",
       "items": [
-        "V levi vrstici odprite <strong>Dokumenti</strong> in v prvem stolpcu izberite <strong>Tabele</strong>. Tabele projekta so v samem projektu: odprite njegove <strong>Dokumenti</strong> in zgoraj izberite <strong>Tabele</strong>.",
+        "V levi vrstici odprite <strong>Dokumenti</strong> in v prvem stolpcu izberite <strong>Tabele</strong>. Tabele projekta so v samem projektu: odprite njegove <strong>Dokumenti</strong> in zgoraj izberite <strong>Tabele</strong>. Če se seznam obstoječih ali nedavno izbrisanih tabel ne naloži, poskusi znova na isti strani.",
         "V Dokumentih ima odprt spreadsheet, datoteka CSV ali Excel med dejanji <strong>Iz tega naredi tabelo</strong>. Odpre se uvoz z izbrano datoteko.",
         "Ko agent v pogovoru ustvari ali spremeni tabelo, objavi kartico z gumbom <strong>Odpri tabelo</strong>."
       ]
@@ -24,7 +24,7 @@
         "Pritisnite <strong>Ustvari tabelo</strong>. Tabela se odpre s tremi stolpci, ki jih lahko preimenujete ali odstranite: Ime, Opombe in Opravljeno."
       ],
       "after": [
-        "Prva tabela vaše ekipe vzame nekaj sekund več, medtem ko Nessie prikazuje <strong>Pripravljamo Tabele za vašo ekipo…</strong>. Ničesar vam ni treba pritisniti."
+        "Prva tabela vaše ekipe vzame nekaj sekund več, medtem ko Nessie prikazuje <strong>Pripravljamo Tabele za vašo ekipo…</strong>. Ničesar vam ni treba pritisniti. Če se vrneš po neuspešni nastavitvi, izberi »Poskusi znova«, da odpreš nov obrazec."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Odprite <strong>Tabele</strong> v Dokumentih in pritisnite <strong>Uvozi</strong>, ali uporabite <strong>Iz tega naredi tabelo</strong> pri datoteki v Dokumentih.",
         "Pod <strong>Kje je seznam?</strong> izberite <strong>Naloži datoteko</strong> za CSV ali Excel ali <strong>Izberi iz Dokumentov</strong>. Pri Excelu z več listi izberite enega pod <strong>Kateri list?</strong>.",
-        "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete.",
+        "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete. Nastavitev vrstice z glavami stolpcev lahko spremenite do začetka uvoza.",
         "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite gumb <strong>Uvozi</strong>, ki prikazuje število vrstic. Pred uvozom iz omejenega dokumenta preverite občinstvo tabele.",
         "Med uvozom lahko zapustite stran. Če izgubite dostop do ekipe, se uvoz ustavi. Že uvožene vrstice ostanejo v tabeli."
       ],
       "after": [
-        "Ko je uvoz končan, preverite, koliko vrstic je bilo uvoženih ali preskočenih, nato izberite <strong>Odpri tabelo</strong>."
+        "Če se prostori za dokumente ali datoteke v njih ne naložijo, poskusite znova v istem izbirnem oknu. Ko je uvoz končan, preverite, koliko vrstic je bilo uvoženih ali preskočenih, nato izberite <strong>Odpri tabelo</strong>. Če se predogled, ciljna tabela ali napredek uvoza ne naloži, poskusite znova. S tem ne boste začeli novega uvoza. Če v mobilni aplikaciji zaprete predogled in znova odprete uvoz, znova izberite datoteko."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Urejanje vrstic in stolpcev",
       "items": [
-        "<strong>Celice.</strong> Kliknite celico, da jo izberete. Pišite, pritisnite Enter ali dvakrat kliknite za urejanje. Enter shrani in gre navzdol, Tab shrani in gre desno, Escape pusti vrednost nespremenjeno. Kopiranje in lepljenje delujeta za eno celico in za blok celic.",
-        "<strong>Vrstice.</strong> <strong>Dodaj vrstico</strong> doda vrstico in postavi kazalec v njeno prvo celico. Označite vrstice v levem robu, da jih skupaj izbrišete ali izvozite.",
-        "<strong>Stolpci.</strong> <strong>+</strong> na koncu glave doda stolpec. Meni vsakega stolpca razvršča, filtrira, skriva, vstavi stolpec ob njem, ga ureja ali odstrani. Glavo povlecite za premik stolpca ali njegov rob za širino.",
+        "<strong>Celice.</strong> Kliknite celico, da jo izberete. Pišite, pritisnite Enter ali dvakrat kliknite za urejanje. Enter shrani in gre navzdol, Tab shrani in gre desno, Escape pusti vrednost nespremenjeno. Kopiranje in lepljenje delujeta za eno celico in za blok celic. Če se vrstica med tipkanjem premakne, se z njo premakne tudi vaš popravek. Če se ob osvežitvi izbrane celice razdelijo na več delov, se izbor prekliče. V spletni različici se ob odprtju filtra sprememba v celici shrani, če je vrednost veljavna.",
+        "<strong>Vrstice.</strong> <strong>Dodaj vrstico</strong> doda vrstico in postavi kazalec v njeno prvo celico. Označite vrstice v levem robu, da jih skupaj izbrišete ali izvozite. Če je v prvi celici potrditveno polje, ostane prazno, dokler ga ne označite. Novo vrstico lahko izpolnite tudi, če iskanje ne najde ničesar. Nova vrstica ostane vidna, medtem ko se nalagajo druge vrstice.",
+        "Če med shranjevanjem nove vrstice v spletu začnete urejati drugo vrstico, kazalec ostane v polju, ki ga urejate.",
+        "V sistemih iOS in Android se okno za potrditev brisanja zapre, če se spremenijo iskanje, pogled ali izbrane vrstice.",
+        "<strong>Stolpci.</strong> <strong>+</strong> na koncu glave doda stolpec. Meni vsakega stolpca razvršča, filtrira, skriva, vstavi stolpec ob njem, ga ureja ali odstrani. Glavo povlecite za premik stolpca ali njegov rob za širino. Če želite preimenovati stolpec, kliknite njegovo ime. Vnos ali lepljenje besedila v to polje ne spremeni izbranih celic.",
         "<strong>Vrste.</strong> Stolpec je Besedilo, Dolgo besedilo, Število, Celo število, Da/Ne, Datum, Datum in čas, Izbira, E-pošta, Povezava ali Telefon. <strong>Ne sme biti prazno</strong> in <strong>Brez dvojnikov</strong> sta dve stikali v nastavitvah stolpca.",
-        "<strong>Vrednost, ki ne ustreza,</strong> pusti celico odprto z razlogom pod njo, na primer „To ni število.“",
+        "<strong>Vrednost, ki ne ustreza,</strong> pusti celico odprto z razlogom pod njo, na primer „To ni število.“ Na telefonu popravite vrednost v istem polju in se dotaknite drugega polja, da jo shranite. V spletni različici pred spremembo filtra ali pogleda popravite vrednost ali pritisnite Escape.",
         "<strong>Sprememba vrste stolpca</strong> vas najprej obvesti, ali se vsaka vrednost pretvori, ali koliko jih bo izpraznjenih; z <strong>Prikaži te vrstice</strong> si jih lahko ogledate.",
         "<strong>Nekdo drug je prej spremenil vrstico.</strong> Celica prikaže najnovejšo vrednost, sporočilo pa pove, kdo jo je spremenil. <strong>Uporabi mojo</strong> vrne vašo vrednost."
       ]
@@ -89,7 +91,7 @@
         "<strong>Razvrsti</strong> uredi vrstice po največ treh stolpcih.",
         "<strong>Stolpci</strong> prikažejo in skrijejo stolpce.",
         "<strong>Povzemi</strong> združi vrstice po enem do treh stolpcih in za vsako skupino prikaže <strong>Število vrstic</strong> ter, če želite, vsote, povprečja, najnižjo ali najvišjo vrednost ali koliko različnih vrednosti ima stolpec. Kliknite skupino, da vidite njene vrstice.",
-        "<strong>Išči v tej tabeli</strong> najde vrstice, v katerih katerikoli besedilni stolpec vsebuje, kar vpišete.",
+        "<strong>Išči v tej tabeli</strong> najde vrstice, v katerih katerikoli besedilni stolpec vsebuje, kar vpišete. Ko spremenite iskanje ali filter, se izbor vrstic prekliče.",
         "Vrstica pod mrežo lahko prikaže vsoto za vsak stolpec: <strong>Dodaj vsoto</strong>, nato izberite Izpolnjeno, Prazno, Različne vrednosti, Skupaj, Povprečje, Najnižja ali Najvišja. Šteje vrstice, ki jih prikazujeta filter in iskanje.",
         "<strong>Datumi v filtru.</strong> Stolpec z datumom je lahko tudi <strong>ta teden</strong>, <strong>ta mesec</strong>, <strong>prejšnji mesec</strong> ali <strong>v zadnjih… dneh</strong>.",
         "<strong>Datumi v povzetku.</strong> Ko združujete po stolpcu z datumom, izberite <strong>po dnevu</strong>, <strong>po tednu</strong>, <strong>po mesecu</strong> ali <strong>po letu</strong>. Začne se po mesecu."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Shranite pogled",
       "text": [
-        "Ko je filter, razvrščanje ali povzetek vklopljen, se v vrstici prikaže <strong>Shrani kot pogled</strong>. Pogledu dajte ime, na primer „Za preverit“. Prikaže se kot zavihek nad mrežo ob <strong>Vse vrstice</strong>, za vse, ki lahko vidijo tabelo. Meni pogleda ga preimenuje, posodobi s tem, kar se prikazuje, ali ga izbriše. Brisanje pogleda nikoli ne izbriše vrstic."
+        "Ko je filter, razvrščanje ali povzetek vklopljen, se v vrstici prikaže <strong>Shrani kot pogled</strong>. Pogledu dajte ime, na primer „Za preverit“. Prikaže se kot zavihek nad mrežo ob <strong>Vse vrstice</strong>, za vse, ki lahko vidijo tabelo. Meni pogleda ga preimenuje, posodobi s tem, kar se prikazuje, ali ga izbriše. Brisanje pogleda nikoli ne izbriše vrstic. Preklopite na drug zavihek in se vrnite, da obnovite filtre in iskanje, shranjene v pogledu.",
+        "Iskanje, filtri in razvrstitev se ohranijo, ko preimenujete pogled, spremenite širino stolpca ali dodate vsoto. Ko shranite ali posodobite pogled, lahko shranjeno iskanje vidijo vsi, ki lahko odprejo tabelo."
       ]
     },
     "export": {
       "title": "Izvoz",
       "steps": [
-        "Odprite meni <strong>Več</strong> tabele in izberite <strong>Izvozi</strong>, ali po vprašanju pritisnite <strong>Izvozi te vrstice</strong>.",
-        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV.",
+        "Odprite meni <strong>Več</strong> tabele in izberite <strong>Izvozi</strong>, ali po vprašanju pritisnite <strong>Izvozi te vrstice</strong>. Pri izvozu prikazanih vrstic Nessie uporabi iskanje in filtre, ki so veljali ob odprtju okna za izvoz.",
+        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV. Izberite prikazane vrstice, da ohranite vrstni red razvrščanja in izpustite skrite stolpce. Če je izbor prevelik, izberite manj vrstic ali filtrirajte tabelo in izvozite prikazane vrstice.",
         "Pritisnite <strong>Izvozi</strong>. Datoteka se prenese; velika datoteka najprej prikaže <strong>Pripravljamo datoteko…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tabela pripada celotni ekipi, razen če jo omejite na projekt. Potem jo vidi, kdor lahko vidi ta projekt: vsa ekipa pri javnem projektu, člani projekta ter lastniki in skrbniki organizacije pri zaščitenem.",
         "Kdor lahko vidi tabelo, lahko spreminja tudi njene vrstice in stolpce. Zgodovina in razveljavitev sta varnostna mreža.",
-        "Če želite spremeniti, kdo lahko vidi tabelo, odprite njen meni <strong>Več</strong>, izberite <strong>Nastavitve tabele</strong> in spremenite <strong>Kdo jo lahko vidi in spreminja</strong>. Odprtje tabele projekta vsej ekipi se ponudi samo osebi, ki lahko spreminja ta projekt, in to lahko naredi samo človek, nikoli agent.",
+        "Če želite spremeniti, kdo lahko vidi tabelo, odprite njen meni <strong>Več</strong>, izberite <strong>Nastavitve tabele</strong> in spremenite <strong>Kdo jo lahko vidi in spreminja</strong>. Odprtje tabele projekta vsej ekipi se ponudi samo osebi, ki lahko spreminja ta projekt, in to lahko naredi samo človek, nikoli agent. Če želite dostop omejiti na en projekt, na seznamu izberite njegovo ime. Če seznam samo odprete, se dostop ne spremeni.",
         "Tabela, ki je nekdo ne more videti, se v njegovem seznamu ne prikaže. Ekipe nikoli ne vidijo tabel drugih ekip."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "V <strong>Dokumenti</strong> odprite <strong>Tabele</strong> in vpišite v <strong>Poišči tabelo po imenu</strong>, nato odprite tabelo.",
         "Če jo želite preimenovati, pritisnite njeno ime na vrhu, vpišite novo in pritisnite Enter. Ime je mogoče spremeniti tudi v <strong>Več</strong> → <strong>Nastavitve tabele</strong>.",
-        "Če želite nekoga poslati do nje, izberite <strong>Več</strong> → <strong>Kopiraj povezavo</strong>. Še vedno potrebuje dostop do tabele, da jo odpre.",
+        "Če želite nekoga poslati do nje, izberite <strong>Več</strong> → <strong>Kopiraj povezavo</strong>. Še vedno potrebuje dostop do tabele, da jo odpre. Povezava odpre izbrani shranjeni pogled v tabelah ekipe. Ne vključuje neshranjenih iskanj in sprememb filtrov.",
         "Če jo želite izbrisati, izberite <strong>Več</strong> → <strong>Izbriši tabelo</strong> in potrdite."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Razveljavitev in zgodovina",
       "items": [
-        "Izbrisane vrstice, odstranjeni stolpci in izbrisane tabele se hranijo 30 dni in jih je mogoče obnoviti, ne glede na to, ali jih je izbrisala oseba ali agent.",
-        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>. Za prikaz starejših sprememb uporabite gumb na dnu zgodovine.",
+        "Izbrisane vrstice, odstranjeni stolpci in izbrisane tabele se hranijo 30 dni in jih je mogoče obnoviti, ne glede na to, ali jih je izbrisala oseba ali agent. Če je mogoče obnoviti le del vrstic, Nessie prikaže število obnovljenih vrstic in vzrok napake.",
+        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>. Za prikaz starejših sprememb uporabite gumb na dnu zgodovine. Če se vrstica ali starejše spremembe ne naložijo, poskusi znova na istem mestu. Že prikazani vnosi ostanejo vidni.",
         "<strong>Nedavno izbrisano</strong> pod seznamom Tabel, ko je tam kaj, izpiše izbrisane tabele z <strong>Obnovi</strong>. Lastniki in skrbniki organizacije lahko izberejo tudi <strong>Trajno izbriši vse</strong>, kar ni mogoče razveljaviti."
       ]
     },

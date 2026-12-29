@@ -70,13 +70,13 @@
     "steps": [
       "Otevřete <strong>Vývoj → Stroje</strong> a vyberte stroj s checkoutem.",
       "Nahoře na stránce stiskněte <strong>Nová relace</strong>.",
-      "Pokud počítač nabízí modely, v okně nové relace vyberte model a úsilí při uvažování. Nabídka závisí na přihlášeném účtu a nastavení přístupu.",
-      "Vyberte <strong>Složku</strong> — složky, které jste přidali v <strong>Přístupu</strong> Nessie Computer — a pokud je práce hlouběji uvnitř, <strong>Podsložku</strong>, například <code>apps/web</code>.",
+      "Pokud počítač nabízí modely, v okně nové relace vyberte model a úsilí při uvažování. Nabídka závisí na přihlášeném účtu a nastavení přístupu. Pokud už vybraný programovací agent není dostupný, před spuštěním relace vyberte jiného.",
+      "Vyberte <strong>Složku</strong> — složky, které jste přidali v <strong>Přístupu</strong> Nessie Computer — a pokud je práce hlouběji uvnitř, <strong>Podsložku</strong>, například <code>apps/web</code>. Pokud se složky nenačtou, zkuste to znovu. Pokud už vybraná složka není dostupná, před spuštěním relace zvolte jinou.",
       "Popište úkol pod <strong>Co má Codex udělat?</strong> a stiskněte <strong>Spustit</strong>.",
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
     "assistant": "Model Osobního asistenta nastavte v <strong>O agentovi → Model</strong>. Pokud model běží na místním hostiteli, zkontrolujte, zda je hostitel online. Pokud relace programování potřebuje schválení nebo Nessie nedokáže zjistit, zda začala, vyberte <strong>Otevřít konverzaci</strong> a před dalším spuštěním zkontrolujte odpověď asistenta.",
-    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud se požadavek na spuštění do Nessie nedostal a dialog nabízí <strong>Zkusit znovu</strong>, použijte ho k opakování stejného požadavku. Pokud počítač složku nemůže otevřít, opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu."
+    "before": "V počítači povolte svého Osobního asistenta v části <strong>Agenti</strong>. Pokud <strong>Nová relace</strong> není dostupná, postupujte podle zprávy na stránce počítače. Offline počítač znovu připojte, pozastavený počítač obnovte v Nessie Computer nebo přidejte chybějící povolenou složku. Pokud Nessie nepotvrdí spuštění, pole zůstanou jen pro čtení. Tlačítkem <strong>Zkusit znovu</strong> odešlete stejný požadavek znovu. Pokud počítač složku nemůže otevřít, opravte podsložku nebo vyberte jinou složku a spusťte relaci znovu."
   },
   "answer": {
     "title": "Odpovězte na to, na co se relace ptá",
@@ -218,7 +218,7 @@
       "<strong>Pravidla žijí na počítači.</strong> Složky, programy, weby a místní aplikace se nastavují v Nessie Computer a nikde jinde. Nessie rozhoduje, které lidi a agenty v týmu smějí počítač používat.",
       "<strong>Terminály se sledují, ale do nich se nepíše.</strong> Prosté okno příkazové řádky ukazuje v Nessie svou živou obrazovku; z Nessie do něj nikdo nemůže psát.",
       "<strong>Každý tým stojí sám.</strong> Počítač připojený k jednomu týmu se v jiném nikdy neobjeví, ani pro stejnou osobu.",
-      "<strong>Sledování nic nespouští.</strong> Otevřete relaci a zkontrolujte její stav. Pokud počítač neodpovídá, před odesláním vstupu počkejte na jeho opětovné připojení. Pokud relace tuto možnost nabízí a chcete ji ukončit, použijte <strong>Zavřít</strong>."
+      "<strong>Sledování nic nespouští.</strong> Otevřete relaci a zkontrolujte její stav. Pokud počítač neodpovídá, před odesláním vstupu počkejte na jeho opětovné připojení. Pokud relace tuto možnost nabízí a chcete ji ukončit, použijte <strong>Zavřít</strong>. V Nessie může relaci ukončit jen ten, kdo počítač připojil, a jen pokud relaci spustila Nessie."
     ],
     "more": "O sledování tiketů, strojích a T3 Code viz <dev>Sekce Vývoj</dev>. O tom, jak Nessie Computer chrání počítač, viz <computers>Nessie Computer</computers>. Instalaci najdete v <setup>Nastavení Nessie Computer</setup>."
   },

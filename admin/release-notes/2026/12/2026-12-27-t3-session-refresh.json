@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a T3 session list refresh",
+  "changes": [
+    "If a T3 session list cannot refresh on the web, you can still read saved rows. Choose Retry to check access before changing the list."
+  ]
+}

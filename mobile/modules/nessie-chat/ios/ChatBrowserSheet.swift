@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 private struct DeviceBrowserKey: EnvironmentKey {
@@ -29,12 +30,15 @@ extension EnvironmentValues {
   @State private var devices: [ChatValue] = []
   @State private var jobs: [ChatValue] = []
   @State private var loaded = false
-  @State private var failed = false
+  @State private var devicesFailed = false
+  @State private var jobsFailed = false
+  @State private var attempt = 0
   @State private var stopping: Set<String> = []
   @State private var actionError: String?
 
   private static let working = ["queued", "accepted", "progress"]
   private var hasActivity: Bool { UUID(uuidString: thread) != nil }
+  private var failed: Bool { devicesFailed || jobsFailed }
 
   private func platform(_ id: String) -> String {
     switch id {
@@ -91,23 +95,38 @@ extension EnvironmentValues {
 
   /// The lists change as browsers come and go and as the agent works, so they are read again while the sheet is open.
   private func watch() async {
+    var retry = failed
     while !Task.isCancelled && api.isActive {
-      var problem = false
-      do {
-        devices = try await api.get("/api/v1/integrations/kelpie/devices").items
-      } catch where !Task.isCancelled {
-        problem = true
-      } catch {}
-      if hasActivity {
+      if !retry || devicesFailed {
         do {
-          jobs = try await api.get("/api/v1/integrations/kelpie/jobs?threadId=" + thread).items
-        } catch where !Task.isCancelled {
-          problem = true
-        } catch {}
+          let next = try await api.get("/api/v1/integrations/kelpie/devices").items
+          guard !Task.isCancelled else { return }
+          devices = next
+          devicesFailed = false
+        } catch {
+          guard !Task.isCancelled else { return }
+          devices = []
+          devicesFailed = true
+        }
       }
-      failed = problem
+      if hasActivity && (!retry || jobsFailed) { await readJobs() }
+      guard !Task.isCancelled else { return }
+      retry = false
       loaded = true
       do { try await Task.sleep(for: .seconds(5)) } catch { return }
+    }
+  }
+
+  private func readJobs() async {
+    do {
+      let next = try await api.get("/api/v1/integrations/kelpie/jobs?threadId=" + thread).items
+      guard !Task.isCancelled else { return }
+      jobs = next
+      jobsFailed = false
+    } catch {
+      guard !Task.isCancelled else { return }
+      jobs = []
+      jobsFailed = true
     }
   }
 
@@ -119,7 +138,7 @@ extension EnvironmentValues {
       defer { stopping.remove(job.id) }
       do {
         try await api.get("/api/v1/integrations/kelpie/jobs/" + job.id, "DELETE")
-        jobs = try await api.get("/api/v1/integrations/kelpie/jobs?threadId=" + thread).items
+        await readJobs()
       } catch where api.isActive && !(error is CancellationError) {
         actionError = L("Could not complete this action. Try again.")
       } catch {}
@@ -146,15 +165,18 @@ extension EnvironmentValues {
             }.frame(minHeight: 44)
           }.listRowBackground(palette.controlSurface)
         }
-        if failed {
-          Text(L("Could not load your browsers. Try again.")).font(.footnote).foregroundStyle(palette.danger)
-            .listRowBackground(palette.surface)
+        if loaded && failed {
+          NessieErrorState(
+            devicesFailed ? L("Could not load your browsers. Try again.") : L("kelpie.activityLoadFailed"),
+            layout: .inline
+          ) { attempt += 1 }
+          .listRowBackground(palette.surface)
         }
         if let actionError {
           Text(actionError).font(.footnote).foregroundStyle(palette.danger).listRowBackground(palette.surface)
         }
         devicesSection
-        if hasActivity { activitySection }
+        if hasActivity && (!failed || !jobs.isEmpty) { activitySection }
         Section {
           Button(action: manage) {
             HStack {
@@ -169,7 +191,7 @@ extension EnvironmentValues {
       .navigationTitle(L("Choose a browser")).navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done"), action: close) } }
     }
-    .tint(palette.link).task { await watch() }
+    .tint(palette.link).task(id: attempt) { await watch() }
     .presentationDetents([.medium, .large]).presentationBackground(palette.surface)
   }
 
@@ -177,7 +199,7 @@ extension EnvironmentValues {
     Section(L("Your browsers")) {
       if !loaded {
         ProgressView().tint(palette.link)
-      } else if devices.isEmpty {
+      } else if devices.isEmpty && !failed {
         Text(L("Sign in to Nessie on a Mac or Windows PC and leave the app open, or open Kelpie with the same account."))
           .font(.footnote).foregroundStyle(palette.textMuted)
       }

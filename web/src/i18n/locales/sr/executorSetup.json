@@ -24,7 +24,7 @@
     "steps": [
       "Na Macu ili Windowsu otvorite Nessie Computer i izaberite <strong>Dodaj drugi tim</strong>. Kopirajte osmeroznamenkasti kod. Za vlastiti poslužitelj organizacije izaberite <strong>Vlastiti Nessie poslužitelj</strong> i najprije unesite njegovu adresu. Na Linuxu pokrenite naredbu u nastavku.",
       "U Nessieju otvorite <strong>Admin</strong> › <strong>Računala</strong> i izaberite <strong>Dodaj računar</strong> ili izaberite <strong>Otvori Nessie za dovršetak</strong> u dijalogu povezivanja.",
-      "Unesite kod i izaberite <strong>Nastavi</strong>. Provjerite naziv računari i izabrani tim, zatim izaberite <strong>Poveži</strong>. Kod radi jednom i istječe nakon deset minuta. Ako istekne, izaberite <strong>Preuzmi novi kod</strong> u Nessie Computeru.",
+      "Unesite kod i izaberite <strong>Nastavi</strong>. Proverite naziv računara i izabrani tim, pa izaberite <strong>Poveži</strong>. Kod važi za jednu upotrebu i ističe nakon deset minuta. Ako istekne, izaberite <strong>Preuzmi novi kod</strong> u aplikaciji Nessie Computer. Sačekajte da se provera završi pre nego što promenite kod. Kad izmenite kod, prethodna poruka o grešci nestaje.",
       "Ostavite Nessie Computer otvoren i računar budnim dok Nessie testira vezu. Kada vidite <strong>Računalo povezano</strong>, pregledajte prikazane mape i programe."
     ],
     "desktop": "U Nessie Desktop na Windows-u, ako kartica za instalaciju nudi <strong>Poveži ovo računar</strong>, izaberite je da povežete računar na kome radite."

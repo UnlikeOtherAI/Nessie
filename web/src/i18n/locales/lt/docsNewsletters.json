@@ -11,8 +11,8 @@
     "items": [
       "<strong>Klientai</strong> › <strong>Naujienlaiškis</strong> turi keturias eilutes: <strong>Kampanijos</strong>, <strong>Rezultatai</strong>, <strong>Prenumeratos formos</strong> ir <strong>Nustatymai</strong>.",
       "Paruošti dizainai atidaromi per <strong>Nauja kampanija</strong> › <strong>Pradėti nuo</strong> › <strong>Dizainai</strong>, o juodraštyje, kuriame dar nėra laiško, — per <strong>Rašyti laišką</strong>.",
-      "<strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong> laiko formas, per kurias žmonės jums rašo.",
-      "Atidarykite kontaktų sąrašą ir paspauskite <strong>Siųsti naujienlaiškį šiam sąrašui</strong> arba <strong>Prenumeratos forma šiam sąrašui</strong> — sąrašas jau pasirinktas."
+      "<strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Kontaktų formos</strong> laiko formas, per kurias žmonės jums rašo. Jei formą ar kampaniją atidarėte iš sąrašo, grįžkite į tą sąrašą paspaudę puslapio viršuje esantį grįžimo mygtuką.",
+      "Atidarykite kontaktų sąrašą ir paspauskite <strong>Siųsti naujienlaiškį šiam sąrašui</strong> arba <strong>Prenumeratos forma šiam sąrašui</strong> — sąrašas jau pasirinktas. Jei nepavyksta įkelti kontaktų sąrašų, bandykite dar kartą neužverdami lango. Įvestas pavadinimas išliks."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Paspauskite <strong>Naudoti šį dizainą</strong>. Grįžę į kampaniją, paspauskite <strong>Sukurti kampaniją</strong> arba <strong>Atidaryti redaktorių</strong>."
     ],
     "after": [
-      "Dizainas tampa kampanijos laišku su pasirinktomis spalvomis, šriftais ir paveikslėliais. Jis atneša ir temą bei peržiūros tekstą, kuriuos keičiate kampanijos puslapyje; juodraštyje jis užpildo tik tuos, kurių dar neparašėte. Norėdami pasirinkti iš naujo prieš sukurdami kampaniją, paspauskite <strong>Rinktis kitą dizainą</strong>."
+      "Dizainas tampa kampanijos laišku su pasirinktomis spalvomis, šriftais ir paveikslėliais. Jis atneša ir temą bei peržiūros tekstą, kuriuos keičiate kampanijos puslapyje; juodraštyje jis užpildo tik tuos, kurių dar neparašėte. Norėdami pasirinkti iš naujo prieš sukurdami kampaniją, paspauskite <strong>Rinktis kitą dizainą</strong>.",
+      "Jei norite dar kartą panaudoti el. laišką, pasirinkite ankstesnę kampaniją. Jei pradedate nuo dizaino, prieš redaguodami palaukite, kol „Nessie“ išsaugos temą ir peržiūros tekstą."
     ],
     "figure": {
       "alt": "Dizainų langas, kuriame eilėje pasirinkta sritis Maistas ir gėrimai, o rodomi keturi naujienlaiškių dizainai su kavinės paveikslėliais.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Jūsų sritis</strong>: dizainai rodomi su šios srities paveikslėliais, kol naudosite savus.",
-      "<strong>Jūsų puslapiai</strong>: jūsų svetainė, el. pašto adresas ir socialinių tinklų puslapiai. Socialinių tinklų piktogramos kiekviename dizaine veda čia. Kiekvienam paspauskite <strong>Pridėti puslapį</strong>.",
+      "<strong>Jūsų puslapiai</strong>: jūsų svetainė, el. pašto adresas ir socialinių tinklų puslapiai. Socialinių tinklų piktogramos kiekviename dizaine veda čia. Kiekvienam paspauskite <strong>Pridėti puslapį</strong>. Žiniatinklio versijoje įvedus ne visą adresą, išsaugota nuoroda nepasikeičia. Jei norite ją ištrinti, paspauskite šalinimo mygtuką.",
       "<strong>Jūsų paveikslėliai</strong>: jūsų pačių paveikslėlis kiekvienai dizaino vietai, pavyzdžiui, pagrindinei scenai, baneriui ar asmeniui. Tuščia vieta rodo paveikslėlį iš jūsų srities. Paveikslėliai imami iš paveikslėlių aplanko, todėl pirmiausia pasirinkite tą aplanką skiltyje <strong>Nustatymai</strong> › <strong>Paveikslėliai</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Suteikite <strong>Pavadinimą</strong>, skirtą jūsų komandai, pasirinkite, kam <strong>Siųsti</strong>, ir skiltyje <strong>Pradėti nuo</strong> pasirinkite dizainą, išdėstymą, vieną iš savo šablonų ar ankstesnę kampaniją. Paspauskite <strong>Sukurti kampaniją</strong>.",
       "Kampanijos puslapyje dalyje <strong>Patikrinti prieš siunčiant</strong> išvardyta, kas dar reikalinga. Pasirinkite adresą <strong>Nuo</strong>, šalia jo įrašykite siuntėjo <strong>Pavadinimą</strong>, o taip pat parašykite <strong>Tema</strong> ir <strong>Peržiūros tekstas</strong>. <strong>Siųsti…</strong> lieka neprieinama, kol neįrašytas pavadinimas.",
       "Paspauskite <strong>Rašyti laišką</strong>. Atsidaro redaktorius.",
-      "Pridėkite blokus iš sąrašo kairėje ir nustatykite šriftus bei spalvas skiltyje <strong>Laiško stilius</strong>. Jis išsaugomas dirbant. Paspauskite <strong>Atlikta</strong>, kad grįžtumėte.",
-      "Paspauskite <strong>Siųsti bandymą į mano gautuosius</strong> ir perskaitykite jį taip, kaip jį skaitys gavėjas.",
+      "Pridėkite blokus iš sąrašo kairėje ir nustatykite šriftus bei spalvas skiltyje <strong>Laiško stilius</strong>. Jis išsaugomas dirbant. Paspauskite <strong>Atlikta</strong>, kad grįžtumėte. Jei išsaugoti nepavyksta, rengyklė lieka atidaryta, kad galėtumėte bandyti dar kartą.",
+      "Prieš siųsdami bandomąjį laišką, siųsdami naujienlaiškį ar planuodami jo siuntimą, palaukite, kol pakeitimai bus išsaugoti. Jei išsaugoti nepavyksta, bandykite dar kartą arba atšaukite pakeitimą. Paspauskite <strong>Siųsti bandymą į mano gautuosius</strong> ir perskaitykite jį taip, kaip jį skaitys gavėjas.",
       "Paspauskite <strong>Siųsti…</strong>. „Nessie“ perskaito sąrašą ir praneša, kas praleistas ir kodėl. Paspauskite <strong>Siųsti … žmonėms</strong> arba naudokite <strong>Planuoti…</strong>, kad pasirinktumėte laiką."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Pažiūrėkite, kaip sekėsi kampanijai",
     "text": [
       "Atidarykite išsiųstą kampaniją. <strong>Apžvalga</strong> rodo, kiek atidarė, paspaudė, atsisakė ir kiek grįžo, kiekvieną palyginus su jūsų vidurkiu, pirmąsias 24 valandas, kurios nuorodos buvo paspaustos ir kodėl žmonės išėjo. <strong>Gavėjai</strong> išvardija kiekvieną asmenį ir ką jis padarė, o <strong>Rodyti</strong> susiaurina sąrašą, tarkime, iki visų, kurie neatidarė.",
-      "<strong>Siųsti iš naujo…</strong> išsiunčia kampaniją dar kartą žmonėms, kurie nuo tada prisijungė prie sąrašo, arba žmonėms, kurie jos neatidarė. <strong>Naujienlaiškis</strong> › <strong>Rezultatai</strong> palygina visas jūsų kampanijas pasirinktu laikotarpiu.",
-      "Išskleiskite gavėjo eilutę, kad peržiūrėtumėte pristatymo informaciją arba atvertumėte kontakto kortelę.",
+      "<strong>Siųsti iš naujo…</strong> išsiunčia kampaniją dar kartą žmonėms, kurie nuo tada prisijungė prie sąrašo, arba žmonėms, kurie jos neatidarė. <strong>Naujienlaiškis</strong> › <strong>Rezultatai</strong> palygina visas jūsų kampanijas pasirinktu laikotarpiu. Pirmiausia rodomos kampanijos, kurių pristatytų laiškų atverta dalis didžiausia. Skaičiuojant vidutinius rodiklius, visos kampanijos, per kurias pristatyta bent po vieną laišką, turi vienodą svorį.",
+      "Išskleiskite gavėjo eilutę, kad peržiūrėtumėte pristatymo informaciją arba atvertumėte kontakto kortelę. Žiniatinklio versijoje ankstesni rezultatai dingsta vos pradėjus naują paiešką arba pakeitus filtrą.",
       "Atverkite suplanuotą kampaniją, patikrinkite gavėjus ir išsiųskite sau bandomąjį laišką. Pradinėje ataskaitoje atverkite pakartotinį siuntimą ir sužinokite, kas toliau bendraus su gavėjais."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Skiltyje <strong>Pridėti į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite jį į savo svetainę arba bendrinkite <strong>Nuorodą į formą</strong>, kurią talpina „Nessie“."
     ],
     "after": [
-      "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo.",
+      "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo. Jei patvirtinimo nuoroda nebegalioja, lankytojai gali pasirinkti formos pavadinimą ir vėl ją atverti, kol ji dar priima atsakymus.",
       "Išskleiskite užblokuotą prenumeratos užklausą, kad pamatytumėte priežastį."
     ]
   },
@@ -193,7 +194,7 @@
       "Naudokite <strong>Kaip dažnai</strong>, kad pasirinktumėte individualius įspėjimus arba suvestinę. Jei norite žinutės Nessie, naudokite <strong>Žinutė iš</strong> ir pasirinkite savo Asmeninį asistentą ar kitą agentą, su kuriuo galite kalbėtis šioje komandoje."
     ],
     "after": [
-      "Jei pasirinktas agentas tampa nepasiekiamas, pasirinkite pasiekiamą agentą žinutėms tęsti. El. pašto įspėjimai laukia prijungtos komandos pašto dėžutės ir automatiškai tęsiami, kai ji tampa pasiekiama."
+      "Jei pasirinktas agentas nebepasiekiamas, pasirinkite kitą, kad vėl gautumėte žinutes. Galite pereiti prie el. pašto arba išjungti pranešimus nepasirinkę kito agento. Pranešimai el. paštu vėl siunčiami automatiškai, kai pasiekiama prijungta komandos pašto dėžutė."
     ]
   },
   "contact": {

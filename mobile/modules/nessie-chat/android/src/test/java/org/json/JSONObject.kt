@@ -49,11 +49,15 @@ class JSONObject() {
         else -> fallback
     }
 
-    @JvmOverloads fun optInt(name: String, fallback: Int = 0): Int = when (val v = map[name]) {
+    private fun intValue(name: String): Int? = when (val v = map[name]) {
         is Number -> v.toInt()
-        is String -> v.toIntOrNull() ?: fallback
-        else -> fallback
+        is String -> v.toIntOrNull()
+        else -> null
     }
+
+    fun getInt(name: String): Int = intValue(name) ?: throw JSONException("Value at $name is not an integer")
+
+    @JvmOverloads fun optInt(name: String, fallback: Int = 0): Int = intValue(name) ?: fallback
 
     @JvmOverloads fun optBoolean(name: String, fallback: Boolean = false): Boolean = when (val v = map[name]) {
         is Boolean -> v

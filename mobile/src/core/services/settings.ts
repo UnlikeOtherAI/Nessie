@@ -1,10 +1,11 @@
+import { attachedProductUsage } from '../../../../admin/src/lib/product-usage'
 import { isNativeLocale } from '../../i18n/native-locale'
 import type { AppCore } from '../navigation/app-core'
 import { SessionEndedError } from '../session/request'
 import type { LanguageKeeper } from './language'
 
 /** What a person changes for themselves in the app's own menus. */
-export type Setting = 'focus' | 'language' | 'text-size'
+export type Setting = 'focus' | 'language' | 'text-size' | 'product-counts'
 
 const TEXT_SIZES = ['small', 'medium', 'large'] as const
 
@@ -12,6 +13,11 @@ const save = (core: AppCore, language: LanguageKeeper, setting: Setting, value: 
   const { record, store } = core
   if (setting === 'focus') {
     return record.save({ focusModeEnabled: store.session()?.me.user.preferences?.focusModeEnabled !== true })
+  }
+  if (setting === 'product-counts') {
+    // The counter owns both local persistence and the inline retry on Profile.
+    if (value === 'on' || value === 'off') attachedProductUsage()?.setConsent(value === 'on')
+    return Promise.resolve()
   }
   if (setting === 'language') {
     if (isNativeLocale(value)) return language.choose(value)

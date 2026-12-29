@@ -154,7 +154,7 @@
       "För att ge upp numret trycker du på <strong>Släpp nummer</strong>. Framtida samtal och meddelanden upphör, och du kanske inte kan få tillbaka samma nummer."
     ],
     "after": [
-      "<strong>Redigera nummer</strong> under <strong>Nummerdetaljer</strong> ändrar dess namn och beskrivning. Ändringar sparas av sig själva."
+      "<strong>Redigera nummer</strong> under <strong>Nummerdetaljer</strong> ändrar dess namn och beskrivning. Ändringar sparas av sig själva. Om någon annan sparar först ska du kontrollera de senaste uppgifterna innan du redigerar igen."
     ]
   },
   "good": {

@@ -6,12 +6,13 @@ import {
   DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS as managementPaths,
   DocumentPublicLinkListItemSchema, DocumentPublicLinkReadSchema, DocumentPublicLinkSchema,
   DownloadPolicySchema, DocumentPublicLinksSettingSchema, KnowledgeItemInfoSchema, KnowledgePageSummarySchema,
+  CreateKnowledgePageShareBodySchema, KnowledgePageShareRecordSchema, UpdateKnowledgePageShareBodySchema,
   OrganizationThemeSchema, SharedDocumentViewSchema,
 } from '@nessie/schemas'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
 import { audio, pdf } from './media.mjs'
 import {
-  API_ORIGIN, BROKEN_IMAGE, INLINE_IMAGE, NOW, ORGANIZATION, OWNER_PAGE, PAGE, PERSON, SHARER, SPACE,
+  API_ORIGIN, BROKEN_IMAGE, GRANT, GRANTEE, INLINE_IMAGE, NOW, ORGANIZATION, OWNER_PAGE, PAGE, PERSON, SHARER, SPACE,
   STALLED_PAGE, TEAM, TEAM_NAME, TITLE, teamAccess,
 } from './fixtures.ts'
 
@@ -78,6 +79,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
   const temporarilyFailing = new Set([...Object.keys(temporaryView), 'content-503'])
   const viewHosts = []
   let managementReads = 0
+  let directShare = null
   const tokens = Object.fromEntries([
     ...Object.keys(files), ...localTokens, ...Object.keys(temporaryView), 'loading', 'unavailable', 'content-gone',
     'content-503', 'long-markdown', 'broken-picture', 'pdf-page-error',
@@ -214,7 +216,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       id: PAGE, spaceId: SPACE, title: TITLE, kind, summary: null, metadata: null, parentPageId: null,
       position: 0, status: 'published', labels: [], latestVersion: null, publishedVersion: null, publishedVersionId: null,
       childPageIds: [], revision: 0, organizationId: PERSON, projectId: SPACE, teamId: TEAM, taskId: null,
-      visibility: 'team', sensitivityTier: 'normal', createdBy: PERSON, deletedAt: null, createdAt: NOW, updatedAt: NOW,
+      visibility: teamAccess.visibility, sensitivityTier: 'normal', createdBy: PERSON, deletedAt: null, createdAt: NOW, updatedAt: NOW,
       sourceRef: 'kb://fixture', visibilityReason: 'Team', policyChainTrace: [], sharedByLink: link !== null,
     })
     if (path === `/api/v1/knowledge/pages/${PAGE}/info` && method === 'GET') return reply(route, KnowledgeItemInfoSchema, {
@@ -227,10 +229,30 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
     })
     if (path === '/api/v1/identity/users' && method === 'GET') return route.fulfill({ json: { data: [
       { id: PERSON, displayName: SHARER, role: 'admin', email: null },
-      { id: TEAM, displayName: 'Sam Patel', role: 'owner', email: null },
+      { id: GRANTEE, displayName: 'Sam Patel', role: 'owner', email: null },
     ] } })
-    if (path === `/api/v1/knowledge/pages/${PAGE}/shares` && method === 'GET') return route.fulfill({ json: { data: [] } })
-    if (path === `/api/v1/identity/users/${PERSON}/avatar` && method === 'GET') return unavailable(route)
+    const sharesPath = `/api/v1/knowledge/pages/${PAGE}/shares`
+    if (path === sharesPath && method === 'GET') {
+      return reply(route, KnowledgePageShareRecordSchema.array(), directShare ? [directShare] : [])
+    }
+    if (path === sharesPath && method === 'POST') {
+      const grant = CreateKnowledgePageShareBodySchema.parse(request.postDataJSON())
+      assert.equal(grant.granteeUserId, GRANTEE)
+      directShare = { id: GRANT, pageId: PAGE, grantedByUserId: PERSON, granteeUserId: grant.granteeUserId,
+        access: grant.access ?? 'view', createdAt: NOW, updatedAt: NOW }
+      return reply(route, KnowledgePageShareRecordSchema, directShare)
+    }
+    if (path === `${sharesPath}/${GRANTEE}` && directShare) {
+      if (method === 'PATCH') {
+        directShare.access = UpdateKnowledgePageShareBodySchema.parse(request.postDataJSON()).access
+        return reply(route, KnowledgePageShareRecordSchema, directShare)
+      }
+      if (method === 'DELETE') {
+        directShare = null
+        return route.fulfill({ status: 204 })
+      }
+    }
+    if ([PERSON, GRANTEE].some(id => path === `/api/v1/identity/users/${id}/avatar`) && method === 'GET') return unavailable(route)
     if (path === managementPaths.list && method === 'GET') {
       if (!administers()) return forbidden(route)
       return reply(route, z.array(DocumentPublicLinkListItemSchema), [

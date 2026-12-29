@@ -26,6 +26,7 @@ import SwiftUI
 
   @Published var form = AutoTriggerForm()
   @Published private(set) var trigger: ChatValue?
+  private(set) var acceptedFirstRunEdit = 0
   @Published private(set) var ready = false
   @Published var errors: [String: String] = [:]
   @Published var formError: String?
@@ -65,7 +66,7 @@ import SwiftUI
   func begin() {
     guard registry.loaded, !ready else { return }
     if let trigger {
-      form = AutoTriggerForm(trigger, channels: registry.channels)
+      form = AutoTriggerForm(trigger)
     } else {
       form = AutoTriggerForm()
       form.workflow = target.map { $0.agentID.isEmpty } ?? !registry.installations.isEmpty
@@ -246,7 +247,9 @@ import SwiftUI
 
   /// A person's change: it saves a trigger that exists.
   func change(typed: Bool = false, _ edit: (inout AutoTriggerForm) -> Void) {
+    let previous = form.nextRun
     edit(&form)
+    if form.nextRun != previous { form.firstRunEdit += 1 }
     settle()
     guard !creating else { return }
     let sent = form
@@ -275,7 +278,7 @@ import SwiftUI
       next.agentID = Self.first(eligibleAgents)
     }
     if next != form { form = next }
-    if !form.workflow, !channels.contains(where: { $0.id == form.channelID }) {
+    if creating, !form.workflow, !channels.contains(where: { $0.id == form.channelID }) {
       form.channelID = channels.first?.id ?? ""
     }
     settleTicket()
@@ -367,12 +370,17 @@ import SwiftUI
     if let field = refusal.field { errors[field] = refusal.message } else { formError = refusal.message }
   }
 
-  func settled(_ saved: ChatValue?, reconnect: String?) {
+  func settled(_ saved: ChatValue?, firstRunEdit: Int, reconnect: String?) {
     held = false
     errors = [:]
     formError = nil
     joinID = ""
-    if let saved { trigger = saved }
+    if let saved {
+      trigger = saved
+      acceptedFirstRunEdit = firstRunEdit
+      let current = form.withCurrentFirstRun(saved, acceptedEdit: firstRunEdit)
+      if current != form { form = current }
+    }
     if let reconnect { self.reconnect = reconnect }
     if saved?["visibility"].text == "team" { self.reconnect = nil }
   }

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Contact actions follow the current search and suggestions",
+  "changes": [
+    "On the web, searching People hides earlier contacts and their Link and Create person actions while the results load.",
+    "Switching between Open and Dismissed or changing pages hides the previous merge suggestions until the selected list arrives."
+  ]
+}

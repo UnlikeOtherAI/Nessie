@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { captureSavedActorAuthority } from '@nessie/runtime'
 import {
-  OUTBOX_LIMITS,
   OutboxChannelSchema,
   type AuthorizedActionContext,
   type OutboxSendAllInput,
@@ -24,7 +23,7 @@ export type OutboxSendAllExecution = OutboxSendAllResult & {
 }
 
 /**
- * Queue all eligible sendable items in `to_review` or `scheduled` for paced
+ * Queue the confirmed revisions still in `to_review` or `scheduled` for paced
  * delivery through the existing `outbox.send` worker. Items with an agent
  * (`with_agent`), non-sendable items, or items with invalid recipients/media
  * are never queued and are counted in `skipped`.
@@ -41,16 +40,20 @@ export const scheduleOutboxSendAll = async (
   capture: OutboxAuthorityCapture = captureSavedActorAuthority,
 ): Promise<OutboxSendAllExecution> => {
   const now = input.now ?? new Date()
-  const { rows } = await listOutboxItems(prisma, scope, {
+  const confirmed = new Map(input.confirmed.map(({ id, expectedRevision }) => [id, expectedRevision]))
+  const page = await listOutboxItems(prisma, scope, {
     view: input.view,
     ...(input.mine ? { mine: 'true' as const } : {}),
     ...(input.request ? { request: input.request } : {}),
     ...(input.lifecycle ? { lifecycle: input.lifecycle } : {}),
     ...(input.unsent ? { unsent: 'true' as const } : {}),
-  }, { limit: OUTBOX_LIMITS.listItems })
+  }, { onlyIds: [...confirmed.keys()] })
+  // Exclude stale drafts before media admission can publish anything. The
+  // existing row lock checks this revision again before scheduling.
+  const rows = page.rows.filter(row => confirmed.get(row.id) === row.revision)
 
   if (rows.length === 0) {
-    return { queued: 0, skipped: 0, pacing: 'mailbox', estimatedSeconds: 0, itemIds: [] }
+    return { queued: 0, skipped: confirmed.size, pacing: 'mailbox', estimatedSeconds: 0, itemIds: [] }
   }
 
   const [sendable, answerable] = await Promise.all([
@@ -67,7 +70,7 @@ export const scheduleOutboxSendAll = async (
   })
 
   if (candidates.length === 0) {
-    return { queued: 0, skipped: rows.length, pacing: 'mailbox', estimatedSeconds: 0, itemIds: [] }
+    return { queued: 0, skipped: confirmed.size, pacing: 'mailbox', estimatedSeconds: 0, itemIds: [] }
   }
 
   const senderIds = [...new Set(candidates.map((row) => outboxSenderIdFor(row)))]
@@ -193,7 +196,7 @@ export const scheduleOutboxSendAll = async (
 
   return {
     queued: queuedIds.length,
-    skipped: Math.max(0, rows.length - queuedIds.length),
+    skipped: confirmed.size - queuedIds.length,
     pacing,
     estimatedSeconds: queuedIds.length > 0 ? Math.ceil(maxOffsetMs / 1000) : 0,
     itemIds: queuedIds,

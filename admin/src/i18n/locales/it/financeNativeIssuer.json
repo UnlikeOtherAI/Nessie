@@ -17,11 +17,17 @@
   "retainedUnsupported": "Valore salvato (non supportato)",
   "invalidField": "Controlla il valore e il formato richiesto.",
   "remove": "Rimuovi",
-  "registration": {
-    "scheme": "Registrazione {{number}} — tipo",
-    "value": "Registrazione {{number}} — numero",
-    "remove": "Rimuovi registrazione {{number}}",
-    "add": "Aggiungi registrazione"
+  "registrations": {
+    "scheme": "Registrazione aziendale {{number}} — tipo",
+    "value": "Registrazione aziendale {{number}} — numero",
+    "remove": "Rimuovi registrazione aziendale {{number}}",
+    "add": "Aggiungi registrazione aziendale"
+  },
+  "taxRegistrations": {
+    "scheme": "Registrazione fiscale {{number}} — tipo",
+    "value": "Registrazione fiscale {{number}} — numero",
+    "remove": "Rimuovi registrazione fiscale {{number}}",
+    "add": "Aggiungi registrazione fiscale"
   },
   "fields": {
     "legalName": "Denominazione legale",
@@ -230,6 +236,8 @@
     "uploadLogo": "Carica logo",
     "replaceLogo": "Sostituisci logo",
     "removeLogo": "Rimuovi logo",
+    "logoLoading": "Caricamento del logo…",
+    "logoUnavailable": "Nessie non è riuscita a caricare l’anteprima del logo.",
     "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
     "logoPlacement": "Posizione logo",
     "logoSize": "Dimensione logo",

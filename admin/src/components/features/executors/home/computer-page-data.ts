@@ -14,7 +14,7 @@ import {
 } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import type { z } from 'zod'
-import type { ExecutorAccessViewWithLocalMcp } from '../../../../facades/executors/local-mcp'
+import { codingSessionsUnchecked, type ExecutorAccessViewWithLocalMcp } from '../../../../facades/executors/local-mcp'
 import { sessionReasonWords } from '../../../../lib/status-sentences'
 import { EXECUTOR_CODING_AGENT_LABELS } from '../executor-presentation'
 import { withOwnerPause, type ComputerAccess, type ComputerPresence } from './computers-home-model'
@@ -121,16 +121,6 @@ const ticketOf = (work: TicketWork): ComputerSession['ticket'] => ({
   href: work.ticket ? `/projects/${work.ticket.projectId}/board?task=${encodeURIComponent(work.ticket.taskId)}` : null,
   title: work.ticket?.title ?? null,
 })
-
-/**
- * Whether the computer has said which coding sessions are open: its coding
- * bridge answered without being asked for them. Unasked says nothing about
- * what is open, so the page must not read it as "nothing is running".
- */
-export const codingSessionsUnchecked = (access: ExecutorAccessViewWithLocalMcp): boolean => {
-  const bridge = access.localMcp?.find((status) => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
-  return Boolean(bridge && !bridge.codingSessions)
-}
 
 const sessionsFor = (sources: ComputerSources): ComputerSession[] => {
   const openable = new Set(sources.hostSessions.map((session) => session.sessionId))

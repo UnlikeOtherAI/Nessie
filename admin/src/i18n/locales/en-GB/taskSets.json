@@ -136,6 +136,13 @@
     "chooseConversation": "Choose a conversation",
     "noEligibleConversation": "This agent is in none of your conversations. Add it to one, or choose another agent.",
     "receiverInstructions": "Receiver instructions",
+    "nameRequired": "Enter a name for the batch job.",
+    "objectiveRequired": "Describe what the batch job should do.",
+    "processorRequired": "Choose a processor model.",
+    "receiverInstructionsRequired": "Tell the receiver what to do with the results.",
+    "folderRequired": "Choose an output folder.",
+    "integerRange": "Enter a whole number from 1 to {{max}}.",
+    "tooLong": "Use at most {{max}} characters.",
     "checkField": "Check this field.",
     "creating": "Creating…"
   },

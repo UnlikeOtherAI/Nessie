@@ -1,7 +1,7 @@
 import { ApiClientError } from '@nessie/client-core'
 import {
   TABLE_REFUSAL_CODES, TableCellValueSchema, type TableCellValue, type TableColumnKind, type TableRefusalCode,
-  type TableTextFormat,
+  type TableTextFormat, type TableWriteRowsResult,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import i18n from '../../../i18n/i18n'
@@ -67,7 +67,20 @@ const targetKey = (target: TableValueTarget): string =>
  */
 export const tableRefusalMessage = (error: unknown, target?: TableValueTarget): string => {
   claimError(error)
-  const refusal = tableRefusal(error)
+  return refusalSentence(tableRefusal(error), target)
+}
+
+/** An HTTP success can still contain refused rows. */
+export const rowWriteProblem = (result: TableWriteRowsResult, expected: number): string | null => {
+  const failed = result.outcomes.find((outcome) => outcome.status === 'refused')
+  if (failed?.error) return refusalSentence(failed.error)
+  if (failed || result.refused || result.accepted !== expected) return i18n.t('tablesGrid:save.noAnswer')
+  return null
+}
+
+export const refusalSentence = (
+  refusal: Pick<TableRefusalDetail, 'code' | 'count' | 'alternatives'> | null, target?: TableValueTarget,
+): string => {
   const code = refusal?.code
   if (!code) return i18n.t('tables:refusals.generic')
   const options = {

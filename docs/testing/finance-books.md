@@ -1,5 +1,24 @@
 # Xero books ownership configuration
 
+Open `/e2e/finance-books/index.html?mode=staleLink`. The account in the link
+is missing. Check that the picker has no selection and offers **Open Xero
+accounts**. Choose the remaining connection. Only now should the page read
+its books, with both the old connection and request removed from the URL.
+Repeat with `?mode=teamRefused` and `?mode=teamMissing`. Both must offer
+**Check again** before any books read. Retry once and check for **Synthetic
+studio books**. None of these steps should prepare or save a declaration.
+On iOS and Android, open an ownership link for a missing connection with
+another account available. Check that you have to choose that account and
+that the original request does not follow the choice.
+
+In the local web fixture at `/e2e/finance-books/index.html?mode=retireRefused`,
+choose **Retire declaration** and confirm. The mock refuses the request.
+Choose **Check again**. The saved declaration should reappear with no open
+dialog and no second retirement request. A background read that replaces the
+declaration must also close an open confirmation, even if the books and team
+names stay the same. The component suite exercises this by replacing the
+generation while the dialog is open.
+
 This is configuration for the separate optional W07c Xero connector track.
 Xero is a functional reference for native Nessie Finance; this declaration is
 not a prerequisite for native drafts, invoices, settlements or forecasts. It
@@ -309,7 +328,7 @@ The headless runner enters Books ownership through the actual Accounts → About
 
 The subsequent 20261108040002_finance_books_provider_fences migration is also required. It scopes locks/version changes to first-party Xero or retained Finance evidence and adds per-connection guards for provider activation and catalogue reassignment. The 31 new PostgreSQL cases passed in the 20b593abb5 run. See the source and race handoff for Read Committed versus stronger snapshot behavior and nonblocking retry semantics.
 
-The browser fixture now mounts the actual Access rules page. An explicit synthetic organisation-admin scenario opens the existing Create rule dialog, selects Finance books, checks that only View/Admin are offered, reads the selected-team guidance and cancels without creating a grant. The ordinary member scenario keeps the page’s real administration refusal. This verifies the changed form and doorway only; it is not live grant management or a declaration on a person’s behalf.
+The browser fixture mounts the actual Access rules page. From Xero’s View refusal, both a member and an organisation admin see “Instance super-admin access required”. Neither can open Create rule and neither fetches policy rules. With the same synthetic organisation role and the separate instance permission (`?mode=viewDenied&role=admin&superAdmin=1`), open Create rule, select Finance books, check that only View and Admin are offered and read the selected-team guidance. Escape closes the dialog without creating a grant. The fixture uses only in-memory data.
 
 ## V07/V08 source handoff and changed-state evidence plan
 

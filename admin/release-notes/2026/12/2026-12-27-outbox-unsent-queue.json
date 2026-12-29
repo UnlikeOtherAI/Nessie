@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Return to the full Outbox",
+  "changes": [
+    "Press × beside “Not sent yet” to bring back the Sent and Won’t send tabs. Your selected status and other filters stay in place.",
+    "On the web, screen readers now announce which Outbox filter each × removes."
+  ]
+}

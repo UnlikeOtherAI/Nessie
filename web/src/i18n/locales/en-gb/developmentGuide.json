@@ -70,13 +70,13 @@
     "steps": [
       "Open <strong>Dev → Machines</strong> and choose the machine with the checkout.",
       "Press <strong>New session</strong> at the top of the page.",
-      "If the computer reports model choices, pick a Model and Thinking effort in the dialog. The choices depend on the signed-in account and the computer’s access settings.",
-      "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>.",
+      "If the computer reports model choices, pick a Model and Thinking effort in the dialog. The choices depend on the signed-in account and the computer’s access settings. If the coding agent you chose is no longer available, choose another before starting the session.",
+      "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>. If the folders fail to load, try again. If your chosen folder is no longer available, pick another before starting the session.",
       "Describe the task under <strong>What should the coding agent do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting the session on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it."
     ],
     "assistant": "Choose the Personal Assistant’s model under its <strong>About → Model</strong>. If that model runs on a local host, check that the host is online. If the coding session needs approval or Nessie cannot tell whether it started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
-    "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request. If the computer can’t open the folder, correct the subfolder or choose another folder and start again."
+    "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If Nessie hasn’t confirmed the start, the fields stay read-only. Select <strong>Try again</strong> to resend the same request. If the computer can’t open the folder, correct the subfolder or choose another folder and start again."
   },
   "answer": {
     "title": "Answer what a session asks",
@@ -218,7 +218,7 @@
       "<strong>The rules live on the computer.</strong> Folders, programs, websites and local apps are set in Nessie Computer and nowhere else. Nessie decides which people and agents in the team may use the computer.",
       "<strong>Terminals are watched, not typed into.</strong> A plain command window shows its live screen in Nessie; nobody can type into it from Nessie.",
       "<strong>Each team stands alone.</strong> A computer connected to one team never appears in another, even for the same person.",
-      "<strong>Watching does not start anything.</strong> Open the session to check its status. If the computer is not answering, wait for it to reconnect before sending input. Use <strong>Close</strong> if the session offers it and you want to end the session."
+      "<strong>Watching does not start anything.</strong> Open the session to check its status. If the computer is not answering, wait for it to reconnect before sending input. Use <strong>Close</strong> if the session offers it and you want to end the session. Only the person who connected the computer can close a session in Nessie, and only if Nessie started it."
     ],
     "more": "For following tickets, machines and T3 Code, see <dev>Dev</dev>. For how Nessie Computer keeps a machine safe, see <computers>Nessie Computer</computers>. To install it, see <setup>Set up Nessie Computer</setup>."
   },

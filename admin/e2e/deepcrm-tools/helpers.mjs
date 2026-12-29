@@ -9,7 +9,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
  * fixture's own record of what the page asked the server.
  */
 
-export const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/deepcrm-tools')
+export const SHOTS = resolve(REPO_ROOT, process.env.NESSIE_DEEPCRM_TOOLS_EVIDENCE_DIR ?? 'e2e/screenshots/deepcrm-tools')
 // The fixture starts the admin's localisation, which follows the browser's
 // language, so the runner pins the source language whose copy it asserts
 // (British English, as Minis' en-GB Chrome would pick anyway) rather than the host's.

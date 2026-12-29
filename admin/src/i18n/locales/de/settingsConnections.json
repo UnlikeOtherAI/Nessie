@@ -217,10 +217,10 @@
   },
   "projectTools": {
     "title": "Projektwerkzeuge",
-    "description": "Verbinden Sie ein Konto einmalig und fügen Sie anschließend dessen Boards über Einstellungen → Quellen des Projekts zu einem Projekt hinzu. Synchronisiert wird mit Ihren Berechtigungen.",
+    "description": "Wähle auf einem Projektboard unter Board-Einstellungen → Verbundene Quellen ein Konto aus. Das Board kann nur Daten synchronisieren, auf die das Konto Zugriff hat.",
     "keyOnlyPrefix": "verbindet",
     "keyOnlyPlural": "verbinden",
-    "keyOnlySuffix": "mit einem API-Schlüssel aus Einstellungen → Quellen eines Projekts. Die Verbindung erscheint anschließend hier.",
+    "keyOnlySuffix": "mit einem Schlüssel oder Token unter Board-Einstellungen → Verbundene Quellen. Das Konto erscheint dann hier.",
     "connect": "{{provider}} verbinden",
     "connected": "Verbunden",
     "needsReconnect": "Muss erneut verbunden werden",
@@ -231,14 +231,15 @@
     "emptyBody": "Es wird noch nichts synchronisiert. Wenn Sie hier ein Konto verknüpfen, ändert sich dadurch kein Forum allein – ein Mitglied eines Projekts weist es anschließend auf dieses Projekt hin.",
     "removeBody": "Ein Projekt, das noch über dieses Konto synchronisiert, verhindert das Entfernen und nennt seinen Namen. So wird keine Synchronisierung unbemerkt beendet.",
     "removeTitle": "Ihr {{provider}}-Konto entfernen?",
+    "loadError": "Die Liste der Projekttools konnte nicht geladen werden.",
     "connectError": "Die Verbindung konnte nicht gestartet werden.",
     "removeError": "Die Verbindung konnte nicht entfernt werden",
-    "keyOnly": "Verbinden Sie {{providers}} mit einem API-Schlüssel aus Einstellungen → Quellen des Projekts. Die Verbindung erscheint anschließend hier."
+    "keyOnly": "Gib für {{providers}} beim Verbinden der Quelle auf dem Board deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier."
   },
   "subscription": {
     "title": "Persönliche Modellabos",
     "description": "Verbinden Sie Ihren eigenen KI-Tarif und weisen Sie ihn einem Agenten zu. Ihre Verbindung bleibt privat; andere dürfen den zugewiesenen Agenten nutzen oder sein Modell ersetzen, Ihre Verbindung aber weder verwalten noch anderweitig nutzen.",
-    "loadError": "Ihre Abos konnten nicht geladen werden.",
+    "loadError": "Die Liste der unterstützten KI-Abos konnte nicht geladen werden.",
     "loading": "Abos werden geladen…",
     "notAvailable": "In dieser Bereitstellung nicht verfügbar",
     "vaultNotice": "Für persönliche Abos ist ein Tresor für Zugangsdaten nötig, der in dieser Bereitstellung nicht eingerichtet ist. Bitten Sie eine zuständige Person, ihn einzurichten.",
@@ -585,7 +586,7 @@
       "modelSaving": "Modell wird gespeichert…",
       "modelUnavailable": "{{model}} — nicht verfügbar",
       "modelBusy": "Warten Sie, bis die Aufgaben über diese Verbindung abgeschlossen sind, und wählen Sie das Modell erneut.",
-      "modelChanged": "Die Verbindung oder die Modellliste hat sich geändert. Laden Sie die Seite neu und wählen Sie erneut.",
+      "modelChanged": "Die Verbindung oder die Modellliste hat sich geändert. Wählen Sie erneut ein Modell aus der aktualisierten Liste.",
       "modelDenied": "Ihr Team hat die Antwortgenerierung über Computer deaktiviert. Bitten Sie einen Teamadministrator, sie zu aktivieren.",
       "modelFailed": "Das Modell konnte nicht gespeichert werden. Prüfen Sie, ob der Computer verbunden ist, und versuchen Sie es erneut."
     },
@@ -812,7 +813,7 @@
     "connectService": "{{service}} verbinden",
     "connectSlack": "Slack verbinden",
     "signInMicrosoft": "Mit Microsoft anmelden",
-    "keyConnection": "{{service}} wird mit einem API-Schlüssel verbunden, den du beim Hinzufügen der Boards in den Projekteinstellungen eingibst. Das Konto erscheint danach hier und unter Verbundene Konten.",
+    "keyConnection": "Um {{service}} zu verbinden, öffne auf einem Projektboard Board-Einstellungen → Verbundene Quellen und gib beim Verbinden der Quelle deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier und unter Verbundene Konten.",
     "enableForTeam": "Für dein Team aktivieren",
     "signInGoogle": "Mit Google anmelden",
     "googleDescription": "Wähle aus, was deine Agenten nutzen dürfen. Du kannst diese Berechtigungen später ändern.",
@@ -830,10 +831,10 @@
     "services": {
       "tickets": {
         "about": "Füge {{service}}-Boards zu einem Projekt hinzu und halte sie synchron.",
-        "community": "Die Community-App {{service}} ist auch unter Alle Apps zu finden. Boards werden über das hier verbundene Konto synchronisiert.",
+        "community": "Zum Synchronisieren der Boards brauchst du die Community-App für {{service}} unter Alle Apps nicht.",
         "company": "Nicht verfügbar: Boards werden als die Person synchronisiert, die das Konto verbunden hat.",
-        "project": "Ein Projektmitglied fügt in den Projekteinstellungen mit einem hier verbundenen Konto ein Board hinzu.",
-        "you": "Verbinde unten dein eigenes {{service}}-Konto."
+        "project": "Öffne ein Projektboard und wähle Board-Einstellungen → Verbundene Quellen → Quelle verbinden.",
+        "you": "Verwende dein eigenes {{service}}-Konto. Boards werden mit deinen Berechtigungen synchronisiert."
       },
       "cloud-browser": {
         "name": "Cloud-Browser",

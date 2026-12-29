@@ -87,7 +87,7 @@
       "heading": "Cruthaíonn nasc meaisín, agus deimhníonn duine é",
       "twoSided": "Is cruthúnas dhá thaobh é nascadh. Iarrann Nessie Computer cód péireála ocht ndigit ar Nessie, a mhaireann deich nóiméad agus a oibríonn uair amháin; coinníonn Nessie an méid a theastaíonn chun an iarracht sin a aimsiú amháin. Ní dhícheanglaítear ríomhaire atá péireáilte cheana nuair a théann an cód in éag.",
       "machine": "Ar an meaisín, giniúnn Nessie Computer péire eochracha Ed25519, stórálann sé i stóras cosanta OS ag úinéir amháin é, agus scríobhann sé an t-iarratas sínithe beacht ar an diosca <em>sula</em> ndéanann sé aon ghlao líonra — ionas gur féidir freagra caillte a athrialú leis an eochair ullmhaithe chéanna in ionad nascadh faoi cheilt faoi dhó. Stórálann Nessie an eochair phoiblí agus a mhéarlorg. Ní stórálann sé an eochair phríobháideach riamh.",
-      "confirm": "Oscail <strong>Add a computer</strong> in <strong>Computers</strong>, nó lean <strong>Open Nessie to finish</strong> ón aip. Cuir an cód isteach agus seiceáil an ríomhaire agus an fhoireann a thaispeántar sula gceanglaíonn tú.",
+      "confirm": "Oscail <strong>Add a computer</strong> in <strong>Computers</strong>, nó lean <strong>Open Nessie to finish</strong> ón aip. Cuir an cód isteach agus seiceáil an ríomhaire agus an fhoireann a thaispeántar sula gceanglaíonn tú. Má theipeann ar an gcomhroinnt, is féidir leat triail eile a bhaint aisti gan na daoine a roghnú arís. Coinnítear na ceadanna reatha nuair a nascann tú arís. Chun iad a athrú, oscail an cluaisín Daoine ar leathanach an ríomhaire.",
       "lostKey": "Ní féidir le meaisín a chaill a eochair a thaifead a éileamh arís. Déantar dínasc air agus nascadh arís mar ríomhaire nua. Ar an taobh eile, is idirbheart amháin é athrú eochair, sínithe ag an sean-eochair agus ag an eochair nua araon."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Aimsigh do ríomhairí",
     "text": [
-      "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> › <strong>Computers</strong> nó oscail roghchlár d’avatar agus roghnaigh <strong>Your settings</strong> › <strong>Your computers</strong>. Mura bhfuil ríomhaire ceangailte agat, tiocfaidh tú ar an gcluaisín suiteála. Roghnaigh <strong>Computers</strong> chun meaisíní atá comhroinnte leat cheana a fheiceáil.",
-      "Taispeánann an liosta stádas gach ríomhaire, cathain a chonacthas an uair dheireanach é, conas is féidir leat é a úsáid agus cé mhéad seisiún is féidir leat a oscailt. Aithníonn <strong>Yours</strong> meaisín a cheangail tú. Ainmníonn ríomhaire comhroinnte a úinéir, foireann nó tionscadal nuair a bhfuil rochtain agat ar an eolas sin."
+      "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> › <strong>Computers</strong> nó oscail roghchlár d’avatar agus roghnaigh <strong>Your settings</strong> › <strong>Your computers</strong>. Tá na ríomhairí a roinneadh leat os cionn na dtreoracha socraithe. Mura lódálann an liosta, roghnaigh <strong>Bain triail eile as</strong>.",
+      "Taispeánann an liosta stádas gach ríomhaire, cathain a chonacthas an uair dheireanach é, conas is féidir leat é a úsáid agus cé mhéad seisiún is féidir leat a oscailt. Aithníonn <strong>Yours</strong> meaisín a cheangail tú. Ainmníonn ríomhaire comhroinnte a úinéir, foireann nó tionscadal nuair a bhfuil rochtain agat ar an eolas sin. Ní fheicfidh tú an roghchlár comhroinnte ach amháin má tá cead agat an ríomhaire a bhainistiú."
     ],
     "items": [
-      "Oscail sraith le haghaidh <strong>Overview</strong>, stádas ceangail an ríomhaire agus cad is féidir leis a dhéanamh. Úsáid <strong>Sessions</strong> sa cheanntásc chun seisiúin trasna do ríomhairí a aimsiú.",
+      "Oscail ró chun stádas an naisc agus cumais an ríomhaire a fheiceáil faoi <strong>Overview</strong>. Roghnaigh <strong>Computer sessions</strong> ar leathanach an liosta chun seisiúin na ríomhairí go léir a fheiceáil. Mura lódálann na chéad seisiúin eile, roghnaigh <strong>Bain triail eile as</strong> chun an leathanach atá ar iarraidh a lódáil. Nuair nach bhfuil leathanach nua le lódáil, imíonn an cnaipe agus fanann na seisiúin atá lódáilte agat le feiceáil.",
       "Maidir le ríomhairí tionscadail, oscail <strong>Settings</strong> › <strong>Computers</strong> an tionscadail sin. Má theastaíonn do chead ó athrú fillteáin áitiúil, úsáid <strong>Review edits</strong> os cionn an liosta.",
-      "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>."
+      "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>.",
+      "Má tá liosta na seisiún folamh, iarr ar ghníomhaire a bhfuil rochtain aige ar an ríomhaire seisiún a thosú. Má tá Nessie ag fanacht le T3 Code, coinnigh T3 Code agus Nessie Computer ar siúl. Má roghnaíonn tú foinse, ní bhaineann an teachtaireacht nach bhfuil aon seisiún ann ach leis an bhfoinse sin."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Oscail an ríomhaire ó <strong>Computers</strong>.",
       "Chun é a athainmniú, brúigh an t-ainm ag barr an leathanaigh, clóscríobh an t-ainm nua agus deimhnigh. Ní féidir ach le riarthóirí an ríomhaire é a athainmniú.",
       "Léigh <strong>Right now</strong> ar chluaisín an <strong>Forbhreathnú</strong>: stádas an ríomhaire agus cé mhéad seisiún atá ag rith. Osclaíonn <strong>See sessions</strong> iad.",
-      "Léigh <strong>Set in Nessie</strong> chun an t-ainm, <strong>Gníomhairí ar féidir leo é a úsáid</strong> agus <strong>Cé is féidir leo é a úsáid</strong> a fheiceáil. Is féidir le riarthóirí iad a athrú le <strong>Choose agents</strong> agus <strong>Change</strong>.",
+      "Léigh <strong>Set in Nessie</strong> chun an t-ainm, <strong>Gníomhairí ar féidir leo é a úsáid</strong> agus <strong>Cé is féidir leo é a úsáid</strong> a fheiceáil. Is féidir le riarthóirí iad a athrú le <strong>Choose agents</strong> agus <strong>Change</strong>. Mura lódálann na socruithe rochtana, roghnaigh <strong>Bain triail eile as</strong> chun na hathruithe a sábháladh a fheiceáil.",
       "Léigh an chuid faoin teideal <strong>Set on</strong> agus ainm an ríomhaire chun an méid a ceadaíodh ar an meaisín féin a fheiceáil: <strong>Fillteáin a bhfuil cead ag gníomhairí iad a léamh</strong>, <strong>Cláir a bhfuil cead ag gníomhairí iad a rith (uirlisí líne ordaithe)</strong>, <strong>Aipeanna a bhfuil cead ag gníomhairí iad a úsáid</strong> agus <strong>AI a rithfidh ar an ríomhaire seo</strong>. Athraíonn tú iad seo in Nessie Computer ar an meaisín sin, ní in Nessie, agus ní fheiceann ach riarthóirí an ríomhaire na liostaí."
     ],
     "after": [
-      "In Nessie Desktop, tairgeann an ríomhaire a bhfuil tú ag úsáid <strong>Tosaigh nó stop Nessie Computer ar an ngléas seo</strong> freisin."
+      "In Nessie Desktop, tairgeann an ríomhaire a bhfuil tú ag úsáid <strong>Tosaigh nó stop Nessie Computer ar an ngléas seo</strong> freisin. Mura lódálann an stádas, roghnaigh <strong>Bain triail eile as</strong> chun é a sheiceáil gan an gníomh a dhéanamh arís."
     ]
   },
   "activity": {

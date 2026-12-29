@@ -1,3 +1,4 @@
+import { useUsers } from '../../src/facades/users/hooks'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelRecordSchema, type ChannelWebhookRecord } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -44,7 +45,7 @@ const address = () => {
 }
 
 const client = {
-  get: async (path: string) => (path.endsWith('/webhooks') ? webhooks : null),
+  get: async (path: string) => (path.endsWith('/webhooks') ? webhooks : []),
   post: async (path: string, body: { name?: string }) => {
     writes.push({ method: 'POST', path, body })
     const url = address()
@@ -76,6 +77,7 @@ const client = {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 const Conversation = () => {
+  const usersQuery = useUsers()
   const navigate = useNavigate()
   const location = useLocation()
   const [room] = useState<ChannelRecord>(channel)
@@ -95,7 +97,7 @@ const Conversation = () => {
       <ConversationDetails
         agentTools={[]}
         agents={[]}
-        allUsers={[]}
+        usersQuery={usersQuery}
         boundAgents={[]}
         channel={room}
         channelUsers={[]}

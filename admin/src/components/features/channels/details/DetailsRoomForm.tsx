@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { toChannelNameInput, toChannelSlug } from '@nessie/schemas'
-import { useId, useRef, useState } from 'react'
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useUpdateChannel } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ChannelRecord } from '../../../../lib/api-client'
@@ -32,10 +33,35 @@ const settingsOf = (channel: ChannelRecord): Settings => ({
   visibility: channel.visibility === 'protected' ? 'protected' : 'public',
 })
 
-const ROOM_FIELDS = ['description', 'label', 'topic', 'visibility'] as const
+const TEXT_FIELDS = ['description', 'label', 'topic'] as const
+type TextField = typeof TEXT_FIELDS[number]
+type SaveRefusal = { message: string; patch: Partial<Settings>; retryable: boolean }
+type TextRefusal = SaveRefusal & { field: TextField }
+
+const ROOM_FIELDS = [...TEXT_FIELDS, 'visibility'] as const
 const ANNOUNCEMENT_FIELDS = ['adminOnlyPosting', 'mandatoryAnnouncements'] as const
 // A choice goes back to what the room holds when it is refused; typed words stay to be corrected.
 const CHOICES: readonly (keyof Settings)[] = ['adminOnlyPosting', 'mandatoryAnnouncements', 'visibility']
+const FIELDS = [...ROOM_FIELDS, ...ANNOUNCEMENT_FIELDS]
+
+const normalize = (patch: Partial<Settings>) => ({
+  ...patch,
+  ...(patch.topic === undefined ? {} : { topic: patch.topic.trim() }),
+  ...(patch.description === undefined ? {} : { description: patch.description.trim() }),
+})
+
+const announcementConflict = (cause: unknown) => {
+  if (!(cause instanceof ApiClientError) || cause.code !== 'CHANNEL_ANNOUNCEMENT_POLICY') return null
+  const details = cause.details
+  if (!details || typeof details !== 'object' || !('reason' in details)) return null
+  switch (details.reason) {
+    case 'public_required': return 'overhaul.announcementsNeedPublic'
+    case 'mandatory_enabled': return 'overhaul.turnOffMandatory'
+    case 'confirmation_required': return 'overhaul.confirmationsNeedPublic'
+    case 'automation_attached': return 'overhaul.removeAutomations'
+    default: return null
+  }
+}
 
 type DetailsRoomFormProps = {
   /** `viewerCanManage`: the room's name, topic, description and visibility. */
@@ -55,9 +81,8 @@ type DetailsRoomFormProps = {
  * "Settings save as they change"): the name when it is left or Enter is
  * pressed, the topic and description when typing rests, a visibility or a
  * switch when it is chosen. Each write sends only what changed, measured
- * against what the person started from rather than the live record — a
- * refresh that lands while they type (somebody else's topic edit) is never
- * overwritten by a field they did not touch, and the decision policy, its own
+ * against the last confirmed value. A refresh replaces only untouched fields,
+ * so an edit to the topic never writes back an old name. The decision policy, its own
  * section, is never part of it. Each field is sent only by somebody its own
  * gate admits, so a team admin's announcement change carries no name.
  *
@@ -71,47 +96,101 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   const { mutateAsync: updateChannel } = useUpdateChannel()
   const announcementsId = useId()
   const stored = useRef<Settings>(settingsOf(channel))
+  const revision = useRef(channel.updatedAt)
+  const edits = useRef<Partial<Settings>>({})
   const [draft, setDraft] = useState<Settings>(stored.current)
-  const [error, setError] = useState<{ message: string; onName: boolean } | null>(null)
-  const latest = useRef(draft)
-  latest.current = draft
-  const refused = useRef<readonly (keyof Settings)[]>([])
+  // A switch rolls back, but a rejected text field stays on screen. Keep its retry available
+  // across unrelated writes and never offer the previous value after a correction.
+  const [choiceError, setChoiceError] = useState<SaveRefusal | null>(null)
+  const [textErrors, setTextErrors] = useState<TextRefusal[]>([])
+  // A second press can deliberately restore the opening value while the first
+  // is in flight. Keep explicit edits until their own save settles.
+  const syncDraft = useCallback((record?: ChannelRecord, settled?: Partial<Settings>) => {
+    if (record && Date.parse(record.updatedAt) >= Date.parse(revision.current)) {
+      revision.current = record.updatedAt
+      stored.current = settingsOf(record)
+    }
+    if (settled) {
+      for (const key of FIELDS) {
+        if (key in settled && edits.current[key] === settled[key]) delete edits.current[key]
+      }
+    }
+    const next = { ...stored.current, ...edits.current }
+    setDraft((current) => FIELDS.some((key) => next[key] !== current[key]) ? next : current)
+  }, [])
 
-  const autosave = useAutosave<Partial<Settings>>(async (patch) => {
-    const admitted = [
-      ...(canManage ? ROOM_FIELDS : []),
-      ...(canConfigureAnnouncements ? ANNOUNCEMENT_FIELDS : []),
-    ] as readonly (keyof Settings)[]
-    const changes = Object.fromEntries(Object.entries(patch)
+  useLayoutEffect(() => { syncDraft(channel) }, [syncDraft, channel])
+  const admitted: readonly (keyof Settings)[] = [
+    ...(canManage ? ROOM_FIELDS : []),
+    ...(canConfigureAnnouncements ? ANNOUNCEMENT_FIELDS : []),
+  ]
+
+  const pending = textErrors.filter(({ field, patch }) => admitted.includes(field) && patch[field] === draft[field])
+  const nameError = pending.find((issue) => !issue.retryable)?.message
+  const retryableText = pending.filter((issue) => issue.retryable)
+  const error = choiceError ?? retryableText[0]
+
+  const { flush, save, saveAfterRest, state } = useAutosave<Partial<Settings>>(async (patch) => {
+    setTextErrors((current) => current.filter(({ field }) => !(field in patch)))
+    const changes = Object.fromEntries(Object.entries(normalize(patch))
       .filter(([key, value]) => admitted.includes(key as keyof Settings)
         && value !== stored.current[key as keyof Settings])) as Partial<Settings>
-    if (Object.keys(changes).length === 0) return
-    await updateChannel({
+    if (Object.keys(changes).length === 0) {
+      syncDraft(undefined, patch)
+      return false
+    }
+    const saved = await updateChannel({
       channelId: channel.id,
       ...changes,
       ...(changes.topic === undefined ? {} : { topic: changes.topic || null }),
       ...(changes.description === undefined ? {} : { description: changes.description || null }),
     })
-    stored.current = { ...stored.current, ...changes }
+    syncDraft(saved, patch)
   }, (patch, cause) => {
-    refused.current = Object.keys(patch) as (keyof Settings)[]
-    const back = Object.fromEntries(Object.keys(patch)
-      .filter((key) => CHOICES.includes(key as keyof Settings))
-      .map((key) => [key, stored.current[key as keyof Settings]]))
-    setDraft((current) => ({ ...current, ...back }))
-    setError({ message: formErrorMessage(cause, t('overhaul.saveChannelFailed')), onName: 'label' in patch })
+    for (const key of CHOICES) if (key in patch) delete edits.current[key]
+    syncDraft()
+    const conflict = announcementConflict(cause)
+    const message = formErrorMessage(cause, t('overhaul.saveChannelFailed'))
+    const choices = Object.fromEntries(CHOICES.filter((key) => key in patch && patch[key] !== stored.current[key])
+      .map((key) => [key, patch[key]]))
+    setChoiceError(Object.keys(choices).length ? {
+      message: conflict ? t(conflict) : message, patch: choices, retryable: !conflict,
+    } : null)
+    const taken = cause instanceof ApiClientError && cause.code === 'CHANNEL_SLUG_CONFLICT'
+    const attempted = normalize(patch)
+    const refused = TEXT_FIELDS.filter((field) => field in patch && attempted[field] !== stored.current[field])
+    setTextErrors((current) => [
+      ...current.filter(({ field }) => !(field in patch)),
+      ...refused.map((field) => ({
+        field,
+        patch: { [field]: patch[field] },
+        message: field === 'label' && taken ? t('createChannel.alreadyExists') : message,
+        retryable: field !== 'label' || !taken,
+      })),
+    ])
   })
-  const { flush, save, saveAfterRest, state } = autosave
-  /** Sends the refused words again as they stand now; a refused choice is simply made again. */
-  const retry = () => save(Object.fromEntries(refused.current
-    .filter((key) => !CHOICES.includes(key))
-    .map((key) => [key, key === 'label' ? toChannelSlug(latest.current.label) : latest.current[key]])))
+  const retry = () => {
+    if (!error?.retryable) return
+    if (choiceError) {
+      const choices = Object.fromEntries(CHOICES.filter((key) => admitted.includes(key) && key in error.patch)
+        .map((key) => [key, error.patch[key]]))
+      Object.assign(edits.current, choices)
+      syncDraft()
+      setChoiceError(null)
+      save(choices)
+      return
+    }
+    save(Object.fromEntries(retryableText.map(({ field, patch }) => [field, patch[field]])))
+  }
   const disabled = !canManage
   const nameMissing = !toChannelSlug(draft.label)
+  const settled = nameError || state === 'failed' ? 'idle' : state
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => {
-    setDraft((current) => ({ ...current, [key]: value }))
-    setError(null)
+    edits.current[key] = value
+    syncDraft()
+    setChoiceError(null)
+    setTextErrors((current) => current.filter(({ field }) => field !== key))
   }
   const choose = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     set(key, value)
@@ -119,11 +198,13 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   }
   const type = (key: 'description' | 'topic', value: string) => {
     set(key, value)
-    saveAfterRest({ [key]: value.trim() })
+    saveAfterRest({ [key]: value })
   }
   const commitName = () => {
+    if (edits.current.label === undefined) return
     const label = toChannelSlug(draft.label)
-    setDraft((current) => ({ ...current, label }))
+    edits.current.label = label
+    syncDraft()
     // An empty name is held, with its rule on the field.
     if (label) save({ label })
   }
@@ -134,14 +215,14 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
       {canManage || canConfigureAnnouncements ? (
         <div className="-mb-3 flex min-h-5 justify-end">
           <SaveStatus
-            error={error && !error.onName ? error.message : null}
-            onRetry={retry}
-            state={error?.onName ? 'idle' : state}
+            error={error?.message}
+            onRetry={error?.retryable && admitted.some((key) => key in error.patch) ? retry : undefined}
+            state={error && state !== 'saving' ? 'failed' : settled}
           />
         </div>
       ) : null}
       <FormField
-        error={error?.onName ? error.message : canManage && nameMissing ? t('overhaul.nameRequired') : undefined}
+        error={nameError ?? (canManage && nameMissing ? t('overhaul.nameRequired') : undefined)}
         help={t('overhaul.nameRules')}
         label={t('overhaul.name')}
         required

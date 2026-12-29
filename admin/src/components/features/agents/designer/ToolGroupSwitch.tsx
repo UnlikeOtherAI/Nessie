@@ -10,6 +10,9 @@ import { Switch } from '../../../primitives/Switch'
 
 type GroupSwitchState = boolean | 'mixed'
 
+const canMove = (tool: DesignerToolOption, state: Record<string, boolean>) =>
+  !tool.locked && !isIncludedWithTicketAccess(tool, state)
+
 export const groupSwitchState = (
   tools: readonly DesignerToolOption[],
   toolState: Record<string, boolean>,
@@ -29,7 +32,7 @@ export const groupSwitchChanges = (
   tools: readonly DesignerToolOption[],
   toolState: Record<string, boolean>,
 ): { enabled: boolean; key: string }[] => {
-  const movable = tools.filter((tool) => !tool.locked && !isIncludedWithTicketAccess(tool, toolState))
+  const movable = tools.filter((tool) => canMove(tool, toolState))
   const enabled = !movable.every((tool) => isToolEnabled(tool, toolState))
   return movable
     .filter((tool) => isToolEnabled(tool, toolState) !== enabled)
@@ -59,23 +62,29 @@ export const GroupSwitch = ({
 }) => {
   const { t } = useTranslation('agents')
   const switchState = groupSwitchState(whole.tools, toolState)
-  const movable = whole.tools.some((tool) => !tool.locked && !isIncludedWithTicketAccess(tool, toolState))
-  const switchLabel = readOnly || !movable
+  // A locked row can keep the count mixed after every editable tool is on.
+  // Announce the next edit, while keeping the actual state of the whole group.
+  const changes = readOnly ? [] : groupSwitchChanges(whole.tools, toolState)
+  const partial = whole.tools.some((tool) => !canMove(tool, toolState))
+  const next = changes[0]
+  const switchLabel = !next
     ? t('designer.tools.sectionState', {
       enabled: whole.tools.filter((tool) => isToolEnabled(tool, toolState)).length,
       section: label,
       total: whole.tools.length,
     })
-    : t(switchState === true ? 'designer.tools.disableSection' : 'designer.tools.enableSection', { section: label })
+    : partial
+      ? t(next.enabled ? 'designer.tools.enableEditable' : 'designer.tools.disableEditable', { section: label })
+      : t(next.enabled ? 'designer.tools.enableSection' : 'designer.tools.disableSection', { section: label })
   return (
     <span className="ml-auto flex flex-shrink-0 items-center gap-3">
       <span className="text-xs text-[color:var(--tx3)]">{count}</span>
       <Switch
         checked={switchState}
-        disabled={readOnly || !movable}
+        disabled={!next}
         label={switchLabel}
         onChange={() => {
-          for (const change of groupSwitchChanges(whole.tools, toolState)) {
+          for (const change of changes) {
             onToggle(change.key, change.enabled)
           }
         }}

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -46,6 +47,9 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val filters = criteria + listOf("request" to request, "view" to view, "mine" to if (mine) "true" else "",
         "delivery" to if (view == "sent") delivery else "")
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
+    fun clearScope(key: String) {
+        session.open(clientMarketingQuery(outboxHome, *filters.filter { it.first != key }.toTypedArray()))
+    }
 
     if (id.isNotEmpty()) {
         LaunchedEffect(queuePath) {
@@ -68,13 +72,14 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
     val scope = rememberCoroutineScope()
     var filtersOpen by remember { mutableStateOf(false) }
-    var confirmSendAll by remember { mutableStateOf(false) }
+    var confirmSendAll by remember(queuePath) { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
     var notice by remember { mutableStateOf<Pair<String, NessieTone>?>(null) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
     val lifecycleStage = criteria.firstOrNull { it.first == "lifecycle" }?.second.orEmpty()
     val activeFilters = outboxActiveFilterCount(mine, request, delivery, lifecycleStage)
     val showSendAll = view == "to_review" || view == "scheduled"
-    val sendableCount = store.rows.count(::outboxCanQuickSend)
+    fun hasEdit(itemId: String) = OutboxEdits.blocksQueue(session.route, itemId)
+    val sendable = if (showSendAll) outboxSendAllVersions(store.rows, ::hasEdit) else emptyList()
 
     var loadedCursors by remember(queuePath, LocalGrantRevision.current) { mutableStateOf<List<String>>(emptyList()) }
 
@@ -153,6 +158,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
 
     fun quickSkip(item: JSONObject) {
+        if (hasEdit(item.id) || !outboxCanQuickSkip(item)) return
         actions.submit("skip-${item.id}", session.copy("Could not complete this action. Try again.")) {
             val updated = session.post(
                 "$outboxApi/items/${segment(item.id)}/skip",
@@ -164,7 +170,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
 
     fun quickSend(item: JSONObject) {
-        if (!outboxCanQuickSend(item)) return
+        if (hasEdit(item.id) || !outboxCanQuickSend(item)) return
         actions.submit("send-${item.id}", session.copy("Could not complete this action. Try again.")) {
             val updated = session.post(
                 "$outboxApi/items/${segment(item.id)}/send",
@@ -178,10 +184,13 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         }
     }
 
-    fun runSendAll() {
-        if (!showSendAll) return
+    fun runSendAll(confirmed: List<Pair<String, Int>>) {
+        if (!showSendAll || confirmed.isEmpty()) return
         actions.submit("send-all", session.copy("Could not complete this action. Try again.")) {
             val payload = JSONObject().put("view", view)
+            payload.put("confirmed", JSONArray(confirmed.map { (itemId, revision) ->
+                clientMarketingBody("id" to itemId, "expectedRevision" to revision)
+            }))
             if (mine) payload.put("mine", true)
             if (request.isNotEmpty()) payload.put("request", request)
             if (lifecycleStage.isNotEmpty()) payload.put("lifecycle", lifecycleStage)
@@ -235,8 +244,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                         ) {
                             OutboxDoublePaperplaneButton(
                                 label = label("b.sendAll.action"),
-                                enabled = actions.busy == null && sendableCount > 0,
-                                onClick = { confirmSendAll = true },
+                                enabled = actions.busy == null && sendable.isNotEmpty(),
+                                onClick = { confirmSendAll = sendable },
                             )
                         }
                     }
@@ -258,9 +267,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
             stage = outboxStageName(store, lifecycleStage),
             request = if (request.isEmpty()) "" else (store.summary?.rows("requests").orEmpty()
                 .clientMarketingOptions().firstOrNull { it.first == request }?.second ?: label("b.menu.requests")),
-            clearUnsent = { session.open(outboxHome) },
-            clearStage = { session.open(clientMarketingQuery(outboxHome,
-                *filters.filter { it.first != "lifecycle" }.toTypedArray())) },
+            clearUnsent = { clearScope("unsent") },
+            clearStage = { clearScope("lifecycle") },
             clearRequest = { request = "" },
         )
         notice?.let { (text, tone) ->
@@ -382,14 +390,16 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         }
     }
 
+    // NessieConfirm dismisses before invoking onConfirm. Keep the batch that was displayed.
+    val confirmed = confirmSendAll
     NessieConfirm(
-        isPresented = confirmSendAll,
-        title = outreachCopy(session, "b.sendAll.confirmTitle", "count" to sendableCount),
-        message = outreachCopy(session, "b.sendAll.confirmBody", "count" to sendableCount),
+        isPresented = confirmed.isNotEmpty(),
+        title = outreachCopy(session, "b.sendAll.confirmTitle", "count" to confirmed.size),
+        message = outreachCopy(session, "b.sendAll.confirmBody", "count" to confirmed.size),
         confirmTitle = label("b.sendAll.confirm"),
         cancelTitle = label("r.actions.cancel"),
         destructive = false,
-        onDismiss = { confirmSendAll = false },
-        onConfirm = { runSendAll() },
+        onDismiss = { confirmSendAll = emptyList() },
+        onConfirm = { runSendAll(confirmed) },
     )
 }

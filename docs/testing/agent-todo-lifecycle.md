@@ -5,6 +5,12 @@ progress card is the in-context doorway; normal completion stores its id-only
 `todoRef` on the reply, and the client resolves that instance through its normal
 access route.
 
+In the agent setup fixture, `?scenario=settings&tab=advanced&pending=todos`
+holds the to-dos switch write open. The selected value should be visible
+with the switch disabled. In the normal case it becomes editable once the
+agent detail refreshes. With `&refuse=web` it returns to the saved value
+and offers another attempt. Both Advanced and To-dos use this switch.
+
 Every agent receives one shared instruction to use available To-dos for repeatable
 multi-step work, reuse or propose a template, and record progress against completed
 deliverables. This stable prompt line does not depend on an existing template or
@@ -105,6 +111,10 @@ promise that another fresh conversation will succeed. The existing human
 authoring doorway is this agent's To-dos tab → New to-do → Save as template.
 Manual creation and later agent reuse are separate acceptance cases from an
 agent-authored proposal; neither is evidence that the blocked proposal worked.
+On web, iOS and Android, **Open to-dos** on a proposal card opens the proposing
+agent's To-dos tab (`?tab=todos`) without answering the request. The agent page
+journey checks the visible draft and the absence of a link when the approval
+does not identify an agent.
 An ordinary agent's exact one-person home can save requester-private templates
 and instances. The existing To-dos inventory shows the caller's private rows
 beside entitled team rows; another member or organization admin cannot read
@@ -128,6 +138,13 @@ An agent may start an active template with an optional instance title, for
 example a dated handover. That changes only the new instance title; it does not
 rename the template, change its version or steps, or rename an existing to-do.
 The title passes the same private-text provenance check as standalone steps.
+
+In the web template editor each change replaces the whole draft. Clearing a
+required field must retire the preceding pending edit, including on blur and
+close. When another window saves a newer revision, the editor displays that
+revision and retires pending edits from the older one. The next intentional
+edit saves against the new revision. The personal-todos browser journey
+checks both cases with a controlled clock and a versioned fixture.
 
 The conversation card counts only `completed` steps as completed. Failed and
 skipped steps retain their distinct marks. Pending notes remain visible outside
@@ -154,3 +171,26 @@ terminal refresh. The final 1280/390 pass at `59a2285b5` records actual `spin`
 with a one-second duration and `none` under reduced motion; page errors, console
 errors and unhandled boundary requests are empty. This fixture does not prove a
 live model records running statuses correctly.
+
+## Approval status on a shared draft
+
+The template detail reads `GET /api/v1/workflows/approvals` with `agentId`,
+`todoTemplateId` and `limit=1`. The server applies the template ID and
+`agent.todo_template.publish` action inside the existing approval audience
+before counting and paging. The reader must have access to the proposal.
+The conversation card remains the only place to answer it.
+
+Open the shared draft with more than 50 newer, unrelated approvals. Check
+the status on web, iOS and Android. Edit the draft or archive it. The old
+request no longer describes the version on screen. In the personal-todos
+fixture, use `?persona=admin&proposal=pending` and `&proposal=rejected`.
+Open **A draft for review** and check that another revision clears the badge.
+
+## Repeated template steps
+
+Create a private template with one step titled `New 1`. Reopen it, add a
+second step and move the blank row above the saved one. Give both rows the
+same title and instructions. After the edit saves, reopen the template and
+create a to-do from it. Completing the first step must leave the second
+pending. Repeat with the added row below the saved one. The API must preserve
+the original step key in both orders and still reject duplicate explicit keys.

@@ -24,13 +24,13 @@
     "title": "Co może obudzić agenta",
     "items": [
       "<strong>Harmonogram</strong> — jednorazowo, o ustalonej godzinie, albo cyklicznie, na przykład <strong>Dni robocze 9:00</strong>, w wybranej przez ciebie strefie czasowej.",
-      "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>.",
+      "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>. Podaj liczbę minut jako liczbę całkowitą nie mniejszą niż 1. Po zmianie interwału Nessie ponownie oblicza czas następnego uruchomienia. Edycja opisu nie zmienia tego czasu.",
       "<strong>Zdarzenie</strong> — gdy w Nessie coś się wydarzy, na przykład zmieni się stan zadania, zakończy się przepływ pracy, pojawi się nowy komentarz na stronie Facebook lub koncie Instagram zespołu albo odbiorcy otworzą newsletter.",
       "<strong>Webhook</strong>: gdy inna usługa wywołuje Nessie kluczem własnym tego wyzwalacza. Dane od osób lub usług, którym nie ufasz, opisuje <untrusted>Sortowanie niezaufanych danych</untrusted>.",
       "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy. Jego karta <strong>Zgłoszenie</strong> i wiadomości trafiają do rozmowy projektu: właściciela w przypadku prywatnego agenta albo osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta.",
       "<strong>Zmiana dokumentu</strong> — po zapisaniu przez osobę dokumentu projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
       "<strong>Otrzymanie e-maila</strong> — gdy wiadomość przychodzi do skrzynki: <strong>Sprawdź e-mail</strong>, <strong>Przygotuj odpowiedź</strong> lub <strong>Odpowiedz automatycznie</strong>.",
-      "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."
+      "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>. Wyzwalacz dla całego zespołu używa uprawnień agenta w zespole. Prywatny wyzwalacz używa Twoich uprawnień."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Otwórz połączone konto pocztowe. W sekcji <strong>Działania dla folderów</strong> wybierz co najmniej jednego agenta w polu <strong>Czytelnicy skrzynki odbiorczej</strong>.",
       "Jeśli skrzynka odbiorcza dziedziczy działanie, każdy wybrany agent czyta nowe wiadomości, do których ma dostęp. Działanie ustawione osobno dla skrzynki odbiorczej ma pierwszeństwo. Wyczyść listę, aby przywrócić domyślne działanie skrzynki pocztowej.",
       "Właściciel prywatnej skrzynki wybiera jej czytelników. Administratorzy zespołu wybierają czytelników wspólnej skrzynki.",
-      "Automatyczne odpowiedzi wymagają osobnego zezwolenia. Aby zmienić agenta odpowiadającego na prywatną pocztę, zatrzymaj automatyczne odpowiedzi obecnego wyzwalacza i zezwól na nie jego następcy. Przejmij rozmowę w sekcji Klienci, aby odpowiedzieć samodzielnie. Wznów odpowiedzi, aby oddać rozmowę agentowi."
+      "Automatyczne odpowiedzi wymagają osobnego zezwolenia. Aby zmienić agenta odpowiadającego na prywatną pocztę, zatrzymaj automatyczne odpowiedzi obecnego wyzwalacza i zezwól na nie jego następcy. Przejmij rozmowę w sekcji Klienci, aby odpowiedzieć samodzielnie. Wznów odpowiedzi, aby oddać rozmowę agentowi. Jeśli nie uda się sprawdzić uprawnienia, możesz spróbować ponownie bez jego zmiany."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Nadaj mu <strong>Nazwę wyzwalacza</strong>, na przykład „Poranna kontrola dostaw”, a w polu <strong>Typ wyzwalacza</strong> wybierz <strong>Harmonogram</strong>.",
       "Sprawdź nazwę agenta na górze formularza i wybierz <strong>Kanał</strong>, do którego publikuje.",
       "W polu <strong>Tryb harmonogramu</strong> wybierz <strong>Jednorazowo</strong> i godzinę w polu <strong>Uruchom o</strong>, albo <strong>Cron</strong> dla harmonogramu cyklicznego.",
-      "Przy cyklicznym harmonogramie wybierz powtarzanie w polu <strong>Powtarza się</strong> — <strong>Co godzinę</strong>, <strong>Codziennie 9:00</strong>, <strong>Dni robocze 9:00</strong>, <strong>Co tydzień, pon. 9:00</strong> lub <strong>Co miesiąc, 1. dnia 9:00</strong> — i sprawdź <strong>Strefę czasową</strong>. <strong>Zaawansowane</strong> pozwala ustawić dowolny inny czas. Wiersz pod wyborami mówi, kiedy wyzwalacz się uruchomi.",
+      "Przy cyklicznym harmonogramie wybierz powtarzanie w polu <strong>Powtarza się</strong> — <strong>Co godzinę</strong>, <strong>Codziennie 9:00</strong>, <strong>Dni robocze 9:00</strong>, <strong>Co tydzień, pon. 9:00</strong> lub <strong>Co miesiąc, 1. dnia 9:00</strong> — i sprawdź <strong>Strefę czasową</strong>. <strong>Zaawansowane</strong> pozwala ustawić dowolny inny czas. Wiersz pod wyborami mówi, kiedy wyzwalacz się uruchomi. Wybór gotowego ustawienia zastępuje harmonogram wprowadzony ręcznie.",
       "Przy sprawdzaniu, które zwykle niczego nie znajduje, włącz <strong>Zwijaj ciche uruchomienia do jednej wiadomości statusu</strong>: uruchomienie bez nowości zmienia ostatnią wiadomość zamiast dodawać nową.",
       "Jeśli harmonogram się powtarza, a wybierzesz publikowanie tam, gdzie jesteście tylko ty i agent, harmonogram dostanie tam własną rozmowę, a formularz napisze <strong>Aktualizacje z harmonogramu pojawią się w osobnej rozmowie.</strong> Otwarty z karty <strong>Wyzwalacze</strong> rozmowy innej niż główna rozmowa agenta formularz oferuje też <strong>Publikuj zamiast tego w tej rozmowie</strong>.",
       "Naciśnij <strong>Utwórz wyzwalacz</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Uruchamianie, wstrzymywanie i naprawa wyzwalacza",
     "items": [
-      "<strong>Uruchom teraz</strong> startuje go od razu. Naciśnij nazwę wyzwalacza, aby otworzyć jego stronę, na której uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>.",
-      "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać.",
+      "<strong>Uruchom teraz</strong> startuje go od razu. Naciśnij nazwę wyzwalacza, aby otworzyć jego stronę, na której uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>. Podczas przetwarzania żądania nie można ponownie nacisnąć przycisku. Na stronie wyzwalacza zobaczysz wynik ostatniej czynności.",
+      "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać. Jeśli zapisany kanał jest niedostępny, pozostaje wybrany, dopóki nie wybierzesz innego.",
       "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
       "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje zakończone wyzwalacze, do których masz dostęp.",
       "Usunięcie wyzwalacza zgłoszeń zachowuje historię pracy. <strong>Wstrzymaj</strong> pozostałe wyzwalacze, które mają historię dostarczeń. Po wznowieniu otwórz już przypisane zgłoszenie i wybierz „<strong>Uruchom teraz</strong>” obok wyzwalacza. Przypisania dokonane podczas wstrzymania nie rozpoczynają pracy automatycznie.",

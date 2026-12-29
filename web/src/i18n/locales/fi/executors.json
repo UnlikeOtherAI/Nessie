@@ -87,7 +87,7 @@
       "heading": "Yhdistäminen todistaa koneen, ja henkilö vahvistaa sen",
       "twoSided": "Yhdistäminen on kaksipuolinen todiste. Nessie Computer pyytää Nessieltä kahdeksanmerkkistä yhdistämiskoodia, joka on voimassa kymmenen minuuttia ja toimii kerran; Nessie säilyttää vain sen, mitä se tarvitsee löytääkseen tuon yrityksen. Koodin vanheneminen ei katkaise jo pariksi liitetyn tietokoneen yhteyttä.",
       "machine": "Koneella Nessie Computer luo Ed25519-avainparin, tallentaa sen vain omistajalle käytettävään, käyttöjärjestelmän suojaamaan tallennustilaan ja kirjoittaa tarkan allekirjoitetun pyynnön levylle <em>ennen</em> kuin tekee mitään verkkokutsua — joten kadonnutta vastausta voidaan yrittää uudelleen samalla valmistellulla avaimella sen sijaan, että yhdistyttäisiin hiljaa kahdesti. Nessie tallentaa julkisen avaimen ja sen sormenjäljen. Se ei koskaan tallenna yksityistä avainta.",
-      "confirm": "Avaa <strong>Lisää tietokone</strong> kohdassa <strong>Tietokonet</strong> tai seuraa sovelluksesta <strong>Avaa Nessie lopettaaksesi</strong>. Syötä koodi ja tarkista näytettävä tietokone ja tiimi ennen yhteyden muodostamista.",
+      "confirm": "Avaa <strong>Lisää tietokone</strong> kohdassa <strong>Tietokonet</strong> tai seuraa sovelluksesta <strong>Avaa Nessie lopettaaksesi</strong>. Syötä koodi ja tarkista näytettävä tietokone ja tiimi ennen yhteyden muodostamista. Jos jakaminen epäonnistuu, voit yrittää uudelleen valitsematta henkilöitä toistamiseen. Kun yhdistät tietokoneen uudelleen, nykyiset käyttöoikeudet säilyvät. Voit muuttaa niitä tietokoneen sivun Henkilöt-välilehdellä.",
       "lostKey": "Kone, joka menettää avaimensa, ei voi palauttaa tietuettaan. Se katkaistaan ja yhdistetään uudelleen uutena tietokoneena. Avainten kierrätys sen sijaan on yksi tapahtuma, jonka allekirjoittavat sekä vanha että uusi avain."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Etsi tietokoneesi",
     "text": [
-      "Valitse tiimisi ja avaa sitten <strong>Järjestelmänvalvoja</strong> › <strong>Tietokonet</strong> tai avatar-valikko ja valitse <strong>Asetuksesi</strong> › <strong>Omat tietokoneet</strong>. Jos et ole yhdistänyt tietokonetta, siirryt asennusvälilehdelle. Valitse <strong>Tietokonet</strong> nähdäksesi koneet, jotka on jo jaettu kanssasi.",
-      "Luettelossa näkyy kunkin tietokoneen tila, milloin se on viimeksi nähty, kuinka voit käyttää sitä ja kuinka monta istuntoa voit avata. <strong>Sinun</strong> tunnistaa yhdistämäsi laitteen. Jaettu tietokone nimeää omistajansa, tiiminsä tai projektinsa, jossa sinulla on pääsy näihin tietoihin."
+      "Valitse tiimisi ja avaa sitten <strong>Järjestelmänvalvoja</strong> › <strong>Tietokonet</strong> tai avatar-valikko ja valitse <strong>Asetuksesi</strong> › <strong>Omat tietokoneet</strong>. Kanssasi jaetut tietokoneet näkyvät asennusohjeiden yläpuolella. Jos luettelo ei lataudu, valitse <strong>Yritä uudelleen</strong>.",
+      "Luettelossa näkyy kunkin tietokoneen tila, milloin se on viimeksi nähty, kuinka voit käyttää sitä ja kuinka monta istuntoa voit avata. <strong>Sinun</strong> tunnistaa yhdistämäsi laitteen. Jaettu tietokone nimeää omistajansa, tiiminsä tai projektinsa, jossa sinulla on pääsy näihin tietoihin. Jakovalikko näkyy vain, jos sinulla on oikeus hallita tietokonetta."
     ],
     "items": [
-      "Avaa rivi <strong>Yleiskatsaus</strong>, tietokoneen yhteyden tila ja sen toiminnot. Käytä otsikon <strong>Istunnot</strong>-kohtaa löytääksesi istunnot eri tietokoneillasi.",
+      "Avaa rivi. <strong>Yleiskatsaus</strong> näyttää tietokoneen yhteyden tilan ja toiminnot. Näet kaikkien tietokoneiden istunnot valitsemalla luettelosivulla <strong>Tietokoneiden istunnot</strong>. Jos lisää istuntoja ei lataudu, lataa puuttuva sivu valitsemalla <strong>Yritä uudelleen</strong>. Kun uutta sivua ei ole ladattavissa, painike katoaa ja ladatut istunnot jäävät näkyviin.",
       "Jos kyseessä on projektin tietokone, avaa projektin <strong>Asetukset</strong> › <strong>Tietokonet</strong>. Jos paikallisen kansion muutos vaatii hyväksynnän, valitse luettelon yläpuolella oleva <strong>Tarkista muokkaukset</strong>.",
-      "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>."
+      "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>.",
+      "Jos istuntoluettelo on tyhjä, pyydä agenttia, jolla on pääsy tietokoneelle, aloittamaan istunto. Jos Nessie odottaa T3 Codea, pidä T3 Code ja Nessie Computer käynnissä. Jos valitset lähteen, ilmoitus istuntojen puuttumisesta koskee vain sitä."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Avaa tietokone kohdasta <strong>Tietokoneet</strong>.",
       "Nimeä se uudelleen painamalla sivun yläosassa olevaa nimeä, kirjoita uusi nimi ja vahvista. Vain tietokoneen ylläpitäjät voivat nimetä sitä uudelleen.",
       "Lue <strong>Juuri nyt</strong> välilehdeltä <strong>Yleiskatsaus</strong>: koneen tila ja kuinka monta istuntoa on käynnissä. <strong>Näytä istunnot</strong> avaa ne.",
-      "Lue <strong>Asetettu Nessiessä</strong>, jotta näet nimen, <strong>Agentit, jotka saavat käyttää sitä</strong> ja <strong>Kuka voi käyttää sitä</strong>. Ylläpitäjät voivat muuttaa niitä painikkeilla <strong>Valitse agentit</strong> ja <strong>Muuta</strong>.",
+      "Lue <strong>Asetettu Nessiessä</strong>, jotta näet nimen, <strong>Agentit, jotka saavat käyttää sitä</strong> ja <strong>Kuka voi käyttää sitä</strong>. Ylläpitäjät voivat muuttaa niitä painikkeilla <strong>Valitse agentit</strong> ja <strong>Muuta</strong>. Jos käyttöoikeusasetukset eivät lataudu, valitse <strong>Yritä uudelleen</strong>, niin näet, mitkä muutokset tallentuivat.",
       "Lue kohta, jonka otsikko on <strong>Asetettu koneella</strong> ja sen perässä koneen nimi. Siinä näkyy, mitä itse koneella on sallittu: <strong>Kansiot, joita agentit saavat lukea</strong>, <strong>Ohjelmat, joita agentit saavat suorittaa (komentorivityökalut)</strong>, <strong>Sovellukset, joita agentit saavat käyttää</strong> ja <strong>Tekoäly, joka toimii tällä tietokoneella</strong>. Muutat näitä Nessie Computerissa siinä koneessa, et Nessiessä, ja vain koneen ylläpitäjät näkevät luettelot."
     ],
     "after": [
-      "Nessie Desktopissa käyttämäsi tietokone tarjoaa myös vaihtoehdon <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong>."
+      "Nessie Desktopissa käyttämäsi tietokone tarjoaa myös vaihtoehdon <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong>. Jos tila ei lataudu, valitse <strong>Yritä uudelleen</strong>. Näin voit tarkistaa tilan toistamatta toimintoa."
     ]
   },
   "activity": {

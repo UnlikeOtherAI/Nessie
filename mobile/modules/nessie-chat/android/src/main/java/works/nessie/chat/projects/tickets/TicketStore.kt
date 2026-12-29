@@ -52,6 +52,8 @@ internal class TicketStore(
         private set
     var labels by mutableStateOf(emptyList<JSONObject>())
         internal set
+    private var labelsBoardId by mutableStateOf("")
+    val labelsReady: Boolean get() = boardId.isNotEmpty() && labelsBoardId == boardId
     var types by mutableStateOf(emptyList<JSONObject>())
         private set
     var fields by mutableStateOf(emptyList<JSONObject>())
@@ -139,7 +141,8 @@ internal class TicketStore(
         get() = if (!isCreate) held.rows("labels")
         else (held.optJSONArray("labelIds") ?: JSONArray()).let { ids -> List(ids.length()) { ids.optString(it) } }
             .map { labelId ->
-                labels.firstOrNull { it.id == labelId } ?: JSONObject().put("id", labelId).put("name", labelId)
+                labels.firstOrNull { it.id == labelId } ?: JSONObject()
+                    .put("id", labelId).put("name", session.ticket("taskLabels.unavailable"))
             }
 
     /** The name a person or an agent is known by; null when no directory names them. */
@@ -169,10 +172,6 @@ internal class TicketStore(
         if (isCreate) {
             if (draft.length() == 0) draft = JSONObject().put("priority", "medium")
             readVocabulary()
-            // A new ticket starts in the board's first column; a kept draft may name one that is gone.
-            if (columns.none { it.id == held.text("columnId") }) {
-                columns.firstOrNull()?.id?.let { setDraft("columnId", it) }
-            }
             if (inEpic.isNotEmpty() && held.text("parentTaskId").isEmpty()) {
                 setDraft("parentTaskId", inEpic)
                 // The epic's own title, so the field names it.
@@ -264,7 +263,8 @@ internal class TicketStore(
         failures = failures - vocabulary
         val parts = coroutineScope {
             listOf(
-                async { read("$projectPath/boards", "boards") }, async { read("$projectPath/fields", "fields") },
+                async { read("$projectPath/boards", "boards") },
+                async { if (isCreate) null else read("$projectPath/fields", "fields") },
                 async { read("$projectPath/iterations", "iterations") },
                 async { read("/api/v1/tasks/assignees", "people") }, async { read("/api/v1/agents", "agents") },
             ).awaitAll()
@@ -300,17 +300,20 @@ internal class TicketStore(
     /** What belongs to the ticket's home board: the labels and the types a ticket on it may wear. */
     suspend fun readBoardVocabulary() {
         failures = failures - setOf("labels", "types")
+        labelsBoardId = ""
         if (boardId.isEmpty()) {
             labels = emptyList()
             types = emptyList()
             return
         }
-        val home = "$projectPath/boards/${segment(boardId)}"
+        val requestedBoard = boardId
+        val home = "$projectPath/boards/${segment(requestedBoard)}"
         val parts = coroutineScope {
             listOf(async { read("$home/labels", "labels") }, async { read("$home/types", "types") }).awaitAll()
         }
-        if (!session.active()) return
+        if (!session.active() || requestedBoard != boardId) return
         labels = parts[0]?.obj("data")?.rows("labels").orEmpty()
+        if (parts[0] != null) labelsBoardId = requestedBoard
         types = parts[1]?.obj("data")?.rows("types").orEmpty()
     }
 

@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { createBoardSettingsFixtures, ids, uuid } from './fixtures.mjs'
+import { exerciseBoardNames } from './names.mjs'
 import { exerciseBoardSharing } from './sharing.mjs'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, adminMode } from '../navigation/lib/config.mjs'
@@ -156,6 +157,7 @@ try {
           )) === JSON.stringify(expected), [uuid(1), uuid(3), uuid(4), uuid(2), uuid(0), uuid(6)])
           await page.goBack()
           await fields.first().waitFor()
+          if (!connected) await exerciseBoardNames(page, fixture, selectTab)
         }
         if (!connected) {
           await selectTab(page, 'Types')

@@ -56,12 +56,13 @@
       "Una declaración de titularidad reserva los registros de ventas de una organización de Xero para un equipo de Nessie. No permite a nadie leer ni cambiar esos registros, y los agentes no la necesitan para usar las herramientas de Xero. Necesitas el permiso de Finanzas para los libros, de ver y de administrar, en el equipo; si no lo tienes, la página ofrece <strong>Reglas de acceso</strong>."
     ],
     "steps": [
-      "Abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong> y, en <strong>Titularidad de la contabilidad</strong>, elige la <strong>Conexión</strong>.",
+      "Abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong> y, en <strong>Titularidad de la contabilidad</strong>, elige la <strong>Conexión</strong>. Si la conexión del enlace no está disponible, elige otra. Si falla la comprobación del equipo, vuelve a intentarlo.",
       "Elige <strong>Revisar titularidad</strong> y comprueba el equipo, los libros de Xero y la conexión.",
       "Marca <strong>Confirmo que todos los registros de ventas pertinentes de esta contabilidad de Xero pertenecen a este equipo de Nessie.</strong> Elige <strong>Guardar declaración</strong> y después <strong>Confirmar titularidad</strong>."
     ],
     "after": [
-      "Solo un equipo de Nessie de cada instalación puede tener los mismos libros de Xero. <strong>Retirar declaración</strong> la termina; el historial se conserva."
+      "Solo un equipo de Nessie de cada instalación puede tener los mismos libros de Xero. <strong>Retirar declaración</strong> la termina; el historial se conserva.",
+      "Si cambia la declaración, se cierra la ventana de confirmación. Revisa la declaración actual antes de volver a intentarlo."
     ]
   },
   "cfo": {

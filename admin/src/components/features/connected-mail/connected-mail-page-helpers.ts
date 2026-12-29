@@ -1,10 +1,11 @@
-import type {
-  ConnectedMailAccountRecord,
-  ConnectedMailSource,
-  ConnectedMailThreadSummary,
+import {
+  type AgentCardPresenter,
+  type ConnectedMailAccountRecord,
+  type ConnectedMailSource,
+  type ConnectedMailThreadSummary,
+  reviewUrlForMailPresentation,
 } from '@nessie/schemas'
 import type { MailAddress } from '../../../facades/mail/hooks'
-import { reviveMailComposeDraft, type MailComposeDraft } from './mail-compose-draft'
 import type { MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
 
 export const MAIL_FILTERS = ['all', 'unread', 'flagged', 'files'] as const
@@ -27,6 +28,18 @@ export const EMPTY_STRUCTURED_SEARCH: StructuredSearchState = {
 
 export const sourceOf = (value: string | undefined): ConnectedMailSource | null =>
   value === 'gmail' || value === 'mailbox' || value === 'microsoft' ? value : null
+
+// A saved provider draft or a claimed card already owns its reply reference.
+export const mailComposeOriginal = (params: URLSearchParams) => {
+  if (params.get('draftId') || params.get('agentCard') || params.get('compose')) return undefined
+  const threadId = params.get('threadId') ?? undefined
+  const mode = params.get('mode')
+  const forward = params.has('forward') || mode === 'forward'
+  const messageId = params.get('forward') ?? params.get('reply')
+  if (!forward && messageId === null && mode !== 'reply' && mode !== 'reply_all'
+    && (!threadId || mode === 'new')) return undefined
+  return { forward, messageId: messageId ?? 'latest', threadId }
+}
 
 export const asMailboxThread = (
   thread: ConnectedMailThreadSummary,
@@ -82,29 +95,29 @@ export const isUuid = (value: string | null): value is string => Boolean(
   value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(value),
 )
 
-type AgentCardComposeState = {
-  agentCardFormValues?: unknown
-  agentCardId?: unknown
-}
+// Match the actual Edit link. INBOX is a default for mailbox reads, never an
+// extra query parameter on a card whose author did not specify a folder.
+export const resolveMailCardEdit = (
+  card: AgentCardPresenter | null | undefined,
+  cardId: string | undefined,
+  address: MailAddress | null,
+  threadId: string | undefined,
+) => {
+  const reference = card?.mailCompose
+  if (!card || card.cardId !== cardId || !reference || card.resolution?.actionKey !== 'edit'
+    || !address || reference.source !== address.source || reference.accountId !== address.accountId
+    || reference.folder !== address.folder || reference.threadId !== threadId) return undefined
+  const destination = reviewUrlForMailPresentation({ ...address, mode: 'compose', threadId })
+  if (card.actions.find(action => action.key === 'edit')?.href !== destination) return undefined
 
-export const readAgentCardComposeState = (
-  state: unknown,
-): { composeId?: string; initialDraft?: MailComposeDraft } => {
-  if (!state || typeof state !== 'object' || Array.isArray(state)) return {}
-  const candidate = state as AgentCardComposeState
-  const values = candidate.agentCardFormValues
-  const draftFields = values && typeof values === 'object' && !Array.isArray(values)
-    ? Object.fromEntries(['bcc', 'body', 'cc', 'subject', 'to'].map((key) => [
-      key,
-      typeof (values as Record<string, unknown>)[key] === 'string'
-        ? (values as Record<string, unknown>)[key]
-        : '',
-    ]))
-    : null
-  const initialDraft = reviveMailComposeDraft(draftFields)
-  const composeId = typeof candidate.agentCardId === 'string'
-    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(candidate.agentCardId)
-    ? candidate.agentCardId
-    : undefined
-  return initialDraft ? { composeId, initialDraft } : {}
+  // The server omits cleared fields. Never restore their card defaults.
+  const values = card.resolution.values
+  const field = (key: string) => {
+    const value = values[key]
+    return typeof value === 'string' ? value : ''
+  }
+  return {
+    reference,
+    draft: { bcc: field('bcc'), body: field('body'), cc: field('cc'), subject: field('subject'), to: field('to') },
+  }
 }

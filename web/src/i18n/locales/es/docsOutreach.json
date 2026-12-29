@@ -12,7 +12,7 @@
       "<strong>Clientes</strong> › <strong>Envíos masivos</strong> › <strong>Lotes</strong> enumera cada lote, con <strong>Nuevo lote</strong> en la parte superior.",
       "<strong>Clientes</strong> › <strong>Envíos masivos</strong> › <strong>Plantillas</strong> contiene las redacciones que reutiliza tu equipo.",
       "Abre una lista de contactos en <strong>Contactos</strong> y pulsa <strong>Enviar mensaje a esta lista…</strong> para iniciar un lote para ella. En una pantalla estrecha está bajo <strong>Más</strong>.",
-      "<strong>Clientes</strong> › <strong>Bandeja de salida</strong> aparece encima de la Bandeja de entrada: <strong>Por revisar</strong>, <strong>Programados</strong>, <strong>Con el agente</strong>, <strong>Enviados</strong> y <strong>No se enviarán</strong>.",
+      "<strong>Clientes</strong> › <strong>Bandeja de salida</strong> aparece encima de la Bandeja de entrada: <strong>Por revisar</strong>, <strong>Programados</strong>, <strong>Con el agente</strong>, <strong>Enviados</strong> y <strong>No se enviarán</strong>. Cada lista vacía indica qué mensajes aparecerán en ella.",
       "Cuando un agente ha preparado mensajes, su tarjeta en tu conversación tiene <strong>Revisar en la Bandeja de salida</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Ve a <strong>Clientes</strong> › <strong>Envíos masivos</strong> y pulsa <strong>Nuevo lote</strong>.",
       "Ponle un <strong>Nombre</strong>. Solo lo ve tu equipo.",
-      "En <strong>Enviar desde</strong>, elige el canal, y en <strong>Para</strong>, la lista de contactos.",
+      "En <strong>Enviar desde</strong>, elige el canal, y en <strong>Para</strong>, la lista de contactos. Si no se cargan los canales, las listas o las plantillas, vuelve a intentarlo en el formulario. Se conservarán los datos que hayas introducido.",
       "Elige la <strong>Finalidad</strong>. <strong>Marketing</strong> solo llega a las personas cuyo consentimiento de marketing está confirmado. <strong>Servicio</strong> es para algo que la gente necesita saber, como un cierre, y nunca llega a quien respondió STOP.",
       "Elige una plantilla o selecciona <strong>Escribir mi propio mensaje</strong>. Un correo también necesita un <strong>Asunto</strong>. Añade un campo, como el nombre, para personalizar el mensaje. Las personas a las que les falte un campo obligatorio quedan excluidas.",
       "Pulsa <strong>Crear borrador</strong>. Se abre la página del lote y guarda cada cambio que haces.",
@@ -39,7 +39,8 @@
       "Pulsa <strong>Enviar a … personas</strong>, o <strong>Programar para … personas</strong> si elegiste una hora."
     ],
     "after": [
-      "Los mensajes salen a unos pocos por minuto, y puedes salir de la página. Cada uno es una conversación normal, así que una respuesta llega a la bandeja de Clientes, marcada con el lote del que procede."
+      "Los mensajes salen a unos pocos por minuto, y puedes salir de la página. Cada uno es una conversación normal, así que una respuesta llega a la bandeja de Clientes, marcada con el lote del que procede.",
+      "En la versión web, si otra persona modifica el borrador, revisa la última versión antes de volver a intentar guardar tu cambio."
     ],
     "figure": {
       "alt": "El diálogo Revisar y enviar de un lote, con su canal, destinatarios, las personas excluidas y un mensaje de ejemplo en cada idioma.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Sigue un lote mientras se envía",
     "text": [
-      "Abre el lote desde <strong>Lotes</strong>. La página cuenta lo enviado, respondido, fallido, no enviado y sin confirmar, y <strong>Destinatarios</strong> enumera a cada persona con lo que ocurrió. <strong>Mostrar destinatarios</strong> acota la lista, y una fila abre la conversación de esa persona.",
+      "Abre el lote desde <strong>Lotes</strong>. La página cuenta lo enviado, respondido, fallido, no enviado y sin confirmar, y <strong>Destinatarios</strong> enumera a cada persona con lo que ocurrió. <strong>Mostrar destinatarios</strong> acota la lista, y una fila abre la conversación de esa persona. En la web, los resultados anteriores desaparecen en cuanto haces una nueva búsqueda o cambias un filtro.",
       "Si se agota el crédito de SMS, usa <strong>Recargar</strong> y pulsa <strong>Reanudar</strong>. Si el remitente original ha perdido el acceso, alguien que pueda enviar desde el canal puede pulsar <strong>Reanudar</strong>. La página muestra la hora del reintento cuando el proveedor pide a Nessie que reduzca la velocidad o el canal no está disponible temporalmente.",
       "Para detener un lote que ya se está enviando, elige <strong>Más</strong> › <strong>Detener envío</strong>. Los mensajes que ya se hayan entregado al proveedor aún pueden terminar de enviarse. Para detener un lote programado antes de que empiece, elige <strong>Más</strong> › <strong>Cancelar lote</strong>. Crea un lote nuevo si quieres enviar un texto diferente."
     ]
@@ -83,10 +84,12 @@
       "Abre un mensaje. Primero aparece el mensaje, con a quién va y quién lo envía. Debajo, <strong>Por qué este mensaje</strong> muestra por qué el agente los eligió, lo que encontró y las pruebas.",
       "¿Terminaste con una parte del razonamiento? Pulsa su encabezado para plegarla. Permanece plegada para cada mensaje que abras en este dispositivo; púlsala de nuevo para desplegarla.",
       "En un correo, elige en <strong>De</strong> un buzón conectado desde el que tengas permiso para enviar. Edita o añade direcciones en <strong>Para</strong> y pulsa <strong>Cc</strong> para enviar una copia a otras personas. Separa las direcciones con comas. Aquí puedes elegir tu buzón privado. Solo tú puedes enviar mensajes desde él. Al pedir borradores, puedes indicar tu dirección de correo privada como remitente. Si devuelves un borrador al agente para que lo revise, conservará el remitente que elegiste.",
-      "Edita el asunto o el texto si quieres. <strong>Deshacer mis cambios</strong> devuelve la versión del agente.",
+      "Edita el asunto o el texto si quieres. <strong>Deshacer mis cambios</strong> devuelve la versión del agente. «Enviar todo» omite los borradores con cambios sin guardar. El aviso desaparece cuando todos los campos coinciden con la versión guardada.",
       "Pulsa <strong>Enviar correo</strong> o <strong>Enviar texto</strong>, o <strong>Programar…</strong> para enviarlo más tarde. Se abre el siguiente mensaje."
     ],
     "after": [
+      "Pulsa × junto a «Aún sin enviar» para volver a ver todas las pestañas de la Bandeja de salida.",
+      "Antes de elegir «Enviar todo», carga los demás mensajes que quieras incluir. Puedes confirmar hasta 500 a la vez. Nessie omite los que cambien después de abrir la ventana de confirmación.",
       "En el teléfono, el mensaje ocupa toda la pantalla, con su firma debajo del texto, y lo que escribes se guarda solo. Pulsa una dirección para mostrar <strong>Cc</strong>. Pulsa el texto para ver el formato y los adjuntos encima del teclado. El avión de papel de arriba envía el mensaje; si no puedes enviar desde su dirección, primero te ofrece las tuyas. <strong>Más</strong> incluye <strong>Programar…</strong>, <strong>Devolver al agente…</strong>, <strong>Registrar aperturas</strong>, <strong>Historial de versiones</strong>, <strong>Por qué este mensaje</strong> y <strong>No enviar</strong>.",
       "En Bandeja de salida → Enviados, filtra los correos por estado. Las conversaciones del contacto muestran los correos devueltos y el motivo.",
       "El seguimiento de aperturas está activado. Desactívalo junto al título del mensaje para un correo o en los ajustes de clientes para todo el equipo. En Enviados verás cuándo se cargó la imagen. Las aplicaciones de correo pueden cargarla automáticamente.",

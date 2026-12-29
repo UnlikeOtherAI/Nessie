@@ -1,9 +1,7 @@
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
-import type { AgentConversationRecord, RenameThreadBody } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { agentKeys } from '../agents/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
 import { threadKeys } from './keys'
@@ -62,17 +60,6 @@ export const useLocateThreadMessage = () => {
   )
 }
 
-export const useRenameThread = () =>
-  useApiMutation<AgentConversationRecord, { threadId: string } & RenameThreadBody>({
-    mutationFn: (apiClient, { threadId, ...body }) =>
-      apiClient.patch<AgentConversationRecord>(`/api/v1/agents/threads/${encodeURIComponent(threadId)}`, body),
-    onSuccess: (conversation, _input, { queryClient }) => {
-      queryClient.setQueryData(threadKeys.conversation(conversation.id), conversation)
-      void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(conversation.agentId) })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
-    },
-  })
-
 export const useMarkThreadRead = (threadId?: string) =>
   useApiMutation<
     unknown,
@@ -110,4 +97,4 @@ export const useMarkThreadRead = (threadId?: string) =>
   })
 
 export { useThreadStream } from './thread-stream'
-export { useConversation } from './conversation'
+export { useConversation, useRenameThread } from './conversation'

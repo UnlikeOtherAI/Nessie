@@ -86,7 +86,8 @@
   "calls": {
     "title": "اختيار المكان الذي تُفتح فيه مكالمات الفريق",
     "text": [
-      "ضمن <strong>المكالمات</strong> في تبويب <strong>عام</strong> للفريق، اختر <strong>Google Meet</strong> أو <strong>Jitsi</strong> أو <strong>Microsoft Teams</strong>. لا يمكن اختيار مزوّد غير مُعدّ لـ Nessie الخاص بك. انظر <calls>المكالمات</calls>."
+      "ضمن <strong>المكالمات</strong> في تبويب <strong>عام</strong> للفريق، اختر <strong>Google Meet</strong> أو <strong>Jitsi</strong> أو <strong>Microsoft Teams</strong>. لا يمكن اختيار مزوّد غير مُعدّ لـ Nessie الخاص بك. انظر <calls>المكالمات</calls>.",
+      "إذا لم تعد الخدمة المحفوظة متاحة، فاختر خدمة متاحة قبل بدء المكالمة التالية."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>الأسرار</strong>: <strong>المفاتيح المتاحة</strong>."
     ],
     "after": [
-      "الصف الرمادي يوضح من يستطيع فتح ذلك الإعداد."
+      "الصف الرمادي يوضح من يستطيع فتح ذلك الإعداد. يفتح خيار المنطقة الزمنية ملف المؤسسة، حيث يمكنك رؤية الإعدادين الافتراضيين للمؤسسة والفريق الحالي."
     ]
   },
   "profile": {

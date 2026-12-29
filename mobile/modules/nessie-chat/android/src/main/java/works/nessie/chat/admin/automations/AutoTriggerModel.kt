@@ -34,6 +34,8 @@ internal class AutoTriggerModel(
         private set
     var trigger by mutableStateOf(trigger)
         private set
+    var acceptedFirstRunEdit = 0
+        private set
     var ready by mutableStateOf(false)
         private set
     var errors by mutableStateOf(emptyMap<String, String>())
@@ -65,7 +67,7 @@ internal class AutoTriggerModel(
     fun begin() {
         if (!registry.loaded || ready) return
         val saved = trigger
-        form = if (saved != null) AutoTriggerForm.of(saved, registry.channels) else {
+        form = if (saved != null) AutoTriggerForm.of(saved) else {
             val document = target?.document
             val placed = registry.installations.isNotEmpty()
             AutoTriggerForm(
@@ -254,7 +256,8 @@ internal class AutoTriggerModel(
 
     /** A person's change: it saves a trigger that exists. */
     fun change(typed: Boolean = false, edit: (AutoTriggerForm) -> AutoTriggerForm) {
-        form = edit(form)
+        val next = edit(form)
+        form = if (next.nextRun == form.nextRun) next else next.copy(firstRunEdit = form.firstRunEdit + 1)
         settle()
         if (creating) return
         val sent = form
@@ -276,12 +279,16 @@ internal class AutoTriggerModel(
         formError = if (field == null) refusal.message else null
     }
 
-    fun settled(saved: AutoValue?, reconnect: String?) {
+    fun settled(saved: AutoValue?, firstRunEdit: Int, reconnect: String?) {
         held = false
         errors = emptyMap()
         formError = null
         joinId = ""
-        if (saved != null) trigger = saved
+        if (saved != null) {
+            trigger = saved
+            acceptedFirstRunEdit = firstRunEdit
+            form = form.withCurrentFirstRun(saved, firstRunEdit)
+        }
         if (reconnect != null) this.reconnect = reconnect
         if (saved?.get("visibility")?.text == "team") this.reconnect = null
     }

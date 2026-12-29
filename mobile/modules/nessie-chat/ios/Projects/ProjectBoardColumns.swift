@@ -67,8 +67,9 @@ struct BoardColumnsTab: View {
   private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   @ViewBuilder private var adder: some View {
-    NessieFormField(projectsText("boardSettings.newColumnName")) {
-      NessieTextField(projectsText("boardSettings.newColumnNamePlaceholder"), text: $name)
+    let error = BoardNameRule.column.error(trimmed, required: false)
+    NessieFormField(projectsText("boardSettings.newColumnName"), error: error) {
+      NessieTextField(projectsText("boardSettings.newColumnNamePlaceholder"), text: $name, hasError: error != nil)
     }
     .nessiePageMargin()
     NessieFormField(projectsText("columnIcon.choose")) {
@@ -82,11 +83,12 @@ struct BoardColumnsTab: View {
     NessieButton(
       projectsText("boardSettings.addColumn"), variant: .primary, fullWidth: true, isLoading: store.busy
     ) { Task { await add() } }
-      .disabled(trimmed.isEmpty)
+      .disabled(trimmed.isEmpty || error != nil)
       .nessiePageMargin()
   }
 
   private func add() async {
+    guard BoardNameRule.column.error(trimmed) == nil else { return }
     let emoji = icon.trimmingCharacters(in: .whitespacesAndNewlines)
     let body: [String: Any] = [
       "name": trimmed, "category": sources.isEmpty ? "todo" : stage,
@@ -154,9 +156,10 @@ private struct BoardColumnEditor: View {
   private var path: String { store.boardPath + "/columns/" + ClientsLink.segment(column.id) }
 
   var body: some View {
+    let nameError = BoardNameRule.column.error(trimmed)
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      NessieFormField(projectsText("boardSettings.columnName"), isRequired: true) {
-        NessieTextField(projectsText("boardSettings.columnName"), text: $name)
+      NessieFormField(projectsText("boardSettings.columnName"), isRequired: true, error: nameError) {
+        NessieTextField(projectsText("boardSettings.columnName"), text: $name, hasError: nameError != nil)
       }
       .nessiePageMargin()
       NessieFormField(projectsText("columnIcon.choose")) {
@@ -166,7 +169,7 @@ private struct BoardColumnEditor: View {
       NessieButton(projectsText("common.save"), variant: .primary, fullWidth: true, isLoading: store.busy) {
         Task { await saveWords() }
       }
-      .disabled(trimmed.isEmpty)
+      .disabled(nameError != nil)
       .nessiePageMargin()
       if !sources.isEmpty { mapping }
       NessieSection {
@@ -251,6 +254,7 @@ private struct BoardColumnEditor: View {
   }
 
   private func saveWords() async {
+    guard BoardNameRule.column.error(trimmed) == nil else { return }
     let emoji = icon.trimmingCharacters(in: .whitespacesAndNewlines)
     await update(
       ["name": trimmed, "iconEmoji": emoji.isEmpty ? NSNull() : emoji], "boardSettings.renameColumnError")

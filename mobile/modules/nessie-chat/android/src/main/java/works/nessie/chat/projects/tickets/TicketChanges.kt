@@ -43,18 +43,23 @@ private suspend fun TicketStore.patch(body: JSONObject) {
 }
 
 /**
- * Words typed into a custom field: null when they are no value. A new ticket's draft takes them as they are typed;
- * an open ticket's wait for the field to be left, for Save or for the sheet to close.
+ * Only saved tickets accept custom fields. Keep edits until blur, Save or dismissal.
  */
 internal fun TicketStore.typeField(fieldId: String, value: Any?) {
-    if (isCreate) return putDraftField(fieldId, value)
+    if (isCreate) return
     val held = task.optJSONObject("fieldValues")?.opt(fieldId) ?: JSONObject.NULL
     typedFields = if (value == null || value == held) typedFields - fieldId else typedFields + (fieldId to value)
 }
 
-private fun TicketStore.putDraftField(fieldId: String, value: Any?) {
-    val values = JSONObject(draft.optJSONObject("fieldValues")?.toString() ?: "{}")
-    setDraft("fieldValues", values.put(fieldId, value ?: JSONObject.NULL))
+/** Only a saved ticket can patch custom fields. Creation uses the smaller CreateTicketInputSchema. */
+private suspend fun TicketStore.patchText(name: String, description: String, points: Int?) {
+    val body = JSONObject()
+    if (name != task.text("title")) body.put("title", name)
+    if (description != task.text("detail")) body.put("detail", description)
+    val previousPoints = (task.opt("storyPoints") as? Number)?.toInt()
+    if (points != previousPoints) body.put("storyPoints", points ?: JSONObject.NULL)
+    if (typedFields.isNotEmpty()) body.put("fieldValues", JSONObject(typedFields))
+    if (body.length() > 0) patch(body)
 }
 
 /**
@@ -68,19 +73,12 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
     // An emptied title is held: a ticket keeps its own, and none is made without one.
     if (name.isEmpty()) return if (isCreate) null else taskId
     if (!isCreate) {
-        val body = JSONObject()
-        if (name != task.text("title")) body.put("title", name)
-        if (description != task.text("detail")) body.put("detail", description)
-        val held = task.opt("storyPoints")?.takeIf { it is Number }?.let { (it as Number).toInt() }
-        if (points != held) body.put("storyPoints", points ?: JSONObject.NULL)
-        if (typedFields.isNotEmpty()) body.put("fieldValues", JSONObject(typedFields))
-        if (body.length() > 0) patch(body)
+        patchText(name, description, points)
         return taskId
     }
     val body = JSONObject().put("title", name).put("projectId", projectId).put("priority", held.text("priority"))
     if (description.isNotEmpty()) body.put("detail", description)
     points?.let { body.put("storyPoints", it) }
-    held.text("columnId").takeIf(String::isNotEmpty)?.let { body.put("columnId", it) }
     for (key in listOf("purpose", "typeId", "parentTaskId", "iterationId")) {
         held.text(key).takeIf(String::isNotEmpty)?.let { body.put(key, it) }
     }
@@ -93,22 +91,9 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
         is TicketAssignee.Agent -> body.put("assigneeAgentId", who.id)
     }
     held.text("dueDate").takeIf(String::isNotEmpty)?.let { body.put("dueDate", it) }
-    held.optJSONObject("fieldValues")?.let { values ->
-        val kept = JSONObject()
-        values.keys().forEach { key ->
-            val value = values.opt(key)
-            // An empty value is no value: it is left off a new ticket.
-            if (!value.isNullOrEmpty()) kept.put(key, value)
-        }
-        if (kept.length() > 0) body.put("fieldValues", kept)
-    }
     if (boardId.isNotEmpty()) body.put("boardId", boardId)
-    return session.post("/api/v1/tasks", body).id.ifEmpty { null }
+    return confirmedTicketId { session.post("/api/v1/tasks", body).id }
 }
-
-/** Nothing, or an empty string or array: a field left blank. */
-private fun Any?.isNullOrEmpty(): Boolean = this == null || this == JSONObject.NULL || this == "" ||
-    (this is JSONArray && this.length() == 0)
 
 internal suspend fun TicketStore.setType(id: String?) {
     if (isCreate) {
@@ -142,6 +127,8 @@ internal suspend fun TicketStore.setEpic(id: String?, epic: JSONObject? = null) 
 internal suspend fun TicketStore.group(childId: String, epicId: String?) {
     val body = JSONObject().put("parentTaskId", epicId ?: JSONObject.NULL)
     session.exchange("/api/v1/tasks/${segment(childId)}", "PATCH", body)
+    // Progress is part of the epic's detail read.
+    reread()
 }
 
 internal suspend fun TicketStore.setPriority(priority: String) {
@@ -169,7 +156,7 @@ internal suspend fun TicketStore.setLabels(ids: List<String>) {
 
 /** `null` clears the field. */
 internal suspend fun TicketStore.setField(fieldId: String, value: Any?) {
-    if (isCreate) return putDraftField(fieldId, value)
+    if (isCreate) return
     val held = task.optJSONObject("fieldValues")?.opt(fieldId) ?: JSONObject.NULL
     if (held != (value ?: JSONObject.NULL)) {
         patch(JSONObject().put("fieldValues", JSONObject().put(fieldId, value ?: JSONObject.NULL)))
@@ -199,7 +186,7 @@ internal suspend fun TicketStore.setSprint(id: String?) {
 
 /** A column on the ticket's board. `position` is the place in that column; null puts it last. */
 internal suspend fun TicketStore.move(columnId: String, position: Int? = null) {
-    if (isCreate) return setDraft("columnId", columnId)
+    if (isCreate) return
     val body = JSONObject().put("columnId", columnId)
     position?.let { body.put("position", it) }
     session.exchange("$taskPath/move", "POST", body)
@@ -227,6 +214,7 @@ internal suspend fun TicketStore.setStatus(status: String) {
 /** A new label on the ticket's board, in the palette's first colour; its id once it exists. */
 internal suspend fun TicketStore.createLabel(name: String): String? {
     val made = session.post("$projectPath/boards/${segment(boardId)}/labels", JSONObject().put("name", name))
-    readBoardVocabulary()
-    return made.id.ifEmpty { null }
+    if (!session.active() || !labelsReady || made.text("boardId") != boardId || made.id.isEmpty()) return null
+    labels = labels.filterNot { it.id == made.id } + made
+    return made.id
 }

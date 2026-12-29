@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { parseTicketReference, type TaskRecord } from '@nessie/schemas'
+import { parseTicketReference, type TaskRecord, type TaskSearchRecord } from '@nessie/schemas'
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { iterationKeys } from '../iterations/keys'
@@ -14,6 +14,7 @@ export type TicketSearch = {
   restingBoardId?: string
   isEpic?: boolean
   includeArchived?: boolean
+  includeColumn?: boolean
   parentTaskId?: 'none'
 }
 
@@ -45,8 +46,9 @@ export const ticketSearchText = (text: string): string | undefined => {
 }
 
 export const ticketSearchNeedsText = (search: TicketSearch, text: string): boolean =>
-  ticketSearchText(text) === undefined && !search.boardId && !search.restingBoardId
-  && search.isEpic === undefined && !search.parentTaskId
+  ticketSearchText(text) === undefined && (Boolean(text.trim()) || (
+    !search.boardId && !search.restingBoardId && search.isEpic === undefined && !search.parentTaskId
+  ))
 
 export const useTicketSearch = (search: TicketSearch | null, text: string, enabled: boolean) => {
   const query = ticketSearchText(text)
@@ -54,15 +56,15 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
     ? withQueryParams('/api/v1/tasks/search', {
         boardId: search.boardId ?? (query ? undefined : search.restingBoardId),
         includeArchived: search.includeArchived === undefined ? undefined : String(search.includeArchived),
+        includeColumn: search.includeColumn ? 'true' : undefined,
         isEpic: search.isEpic === undefined ? undefined : String(search.isEpic),
         parentTaskId: search.parentTaskId,
         query,
         limit: EPIC_TICKETS_PAGE_SIZE,
       })
     : ''
-  return useApiQuery<TaskRecord[]>({
+  return useApiQuery<TaskSearchRecord[]>({
     enabled: enabled && Boolean(search && !ticketSearchNeedsText(search, text)),
-    keepPrevious: true,
     path,
     queryKey: taskKeys.ticketSearch(path),
     staleTime: 15_000,

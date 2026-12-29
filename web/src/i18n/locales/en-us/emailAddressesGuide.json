@@ -78,9 +78,9 @@
   "fields": {
     "title": "Decide which details people fill in",
     "text": [
-      "Under <strong>Signature fields</strong> on the same tab, add a field such as a mobile number with <strong>Add field</strong>. <strong>Position</strong> and <strong>Phone</strong> are there to start with. Name the field as the question people will answer.",
+      "Under <strong>Signature fields</strong> on the same tab, add a field such as a mobile number with <strong>Add field</strong>. <strong>Position</strong> and <strong>Phone</strong> are there to start with. Name the field as the question people will answer. If the code is already in use, choose another name. Renaming an existing field keeps its code and everyone’s answers.",
       "Nessie fills <code>{EMAIL}</code> with the address the email is sent from. Each person types the other fields under <strong>Your settings</strong> › <strong>Profile</strong>. A line whose fields are all empty is left out.",
-      "At present, <code>{FULL_NAME}</code> is left empty when a person signs their own email in an organization that signs in through single sign-on, so add a field of your own for the name."
+      "<code>{FULL_NAME}</code> uses the current name on the sender’s profile. If Nessie can’t read the name, the field stays blank."
     ],
     "after": [
       "Removing a field also deletes everyone’s answers to it. This cannot be undone."

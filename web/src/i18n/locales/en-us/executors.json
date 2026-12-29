@@ -87,7 +87,7 @@
       "heading": "Connecting proves a machine, and a person confirms it",
       "twoSided": "Connecting is a two-sided proof. Nessie Computer asks Nessie for an eight-digit pairing code, which lasts ten minutes and works once; Nessie keeps only what it needs to find that attempt. Code expiration does not disconnect an already paired computer.",
       "machine": "On the machine, Nessie Computer generates an Ed25519 key pair, stores it in owner-only OS-protected storage, and writes the exact signed request to disk <em>before</em> it makes any network call — so a lost response can be retried with the same prepared key rather than quietly connecting twice. Nessie stores the public key and its fingerprint. It never stores the private key.",
-      "confirm": "Open <strong>Add a computer</strong> in <strong>Computers</strong>, or follow <strong>Open Nessie to finish</strong> from the app. Enter the code and check the computer and team shown before connecting.",
+      "confirm": "Open <strong>Add a computer</strong> in <strong>Computers</strong>, or follow <strong>Open Nessie to finish</strong> from the app. Enter the code and check the computer and team shown before connecting. If sharing fails, you can try again without selecting people a second time. Reconnecting keeps existing permissions. To change them, open the People tab on the computer’s page.",
       "lostKey": "A machine that loses its key cannot reclaim its record. It is disconnected and connected again as a new computer. Key rotation, by contrast, is a single transaction signed by both the old key and the new one."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Find your computers",
     "text": [
-      "Select your team, then open <strong>Admin</strong> › <strong>Computers</strong> or open your avatar menu and choose <strong>Your settings</strong> › <strong>Your computers</strong>. If you haven’t connected a computer, you’ll land on the install tab. Choose <strong>Computers</strong> to see machines already shared with you.",
-      "The list shows each computer’s status, when it was last seen, how you can use it and how many sessions you can open. <strong>Yours</strong> identifies a machine you connected. A shared computer names its owner, team or project where you have access to that information."
+      "Select your team, then open <strong>Admin</strong> › <strong>Computers</strong> or open your avatar menu and choose <strong>Your settings</strong> › <strong>Your computers</strong>. Computers shared with you appear above the setup steps. If the list fails to load, choose <strong>Retry</strong>.",
+      "The list shows each computer’s status, when it was last seen, how you can use it and how many sessions you can open. <strong>Yours</strong> identifies a machine you connected. A shared computer names its owner, team or project where you have access to that information. The sharing menu appears only if you can manage the computer."
     ],
     "items": [
-      "Open a row for <strong>Overview</strong>, the computer’s connection status and what it can do. Use <strong>Sessions</strong> in the header to find sessions across your computers.",
+      "Open a row to see the computer’s connection status and capabilities in <strong>Overview</strong>. Choose <strong>Computer sessions</strong> on the list page to see sessions across your computers. If more sessions fail to load, choose <strong>Retry</strong> to load the missing page. When there’s no new page to load, the button disappears and the sessions you’ve loaded stay visible.",
       "For a project’s computers, open that project’s <strong>Settings</strong> › <strong>Computers</strong>. If a local folder change needs your approval, use <strong>Review edits</strong> above the list.",
-      "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>."
+      "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>.",
+      "If the session list is empty, ask an agent with access to the computer to start a session. If Nessie is waiting for T3 Code, keep T3 Code and Nessie Computer running. If you filter by source, the empty list applies only to that source."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Open the computer from <strong>Computers</strong>.",
       "To rename it, press the name at the top of the page, type the new name, and confirm. Only the computer’s administrators can rename it.",
       "Read <strong>Right now</strong> on the <strong>Overview</strong> tab: the computer’s status and how many sessions are running. <strong>See sessions</strong> opens them.",
-      "Read <strong>Set in Nessie</strong> to see the name, <strong>Agents that may use it</strong>, and <strong>Who can use it</strong>. Administrators can change them with <strong>Choose agents</strong> and <strong>Change</strong>.",
+      "Read <strong>Set in Nessie</strong> to see the name, <strong>Agents that may use it</strong>, and <strong>Who can use it</strong>. Administrators can change them with <strong>Choose agents</strong> and <strong>Change</strong>. If access settings don’t load, choose <strong>Retry</strong> to see which changes were saved.",
       "Read the part headed <strong>Set on</strong> followed by the computer’s name for what was allowed on the machine itself: <strong>Folders agents may read</strong>, <strong>Programs agents may run (command-line tools)</strong>, <strong>Apps agents may use</strong>, and <strong>AI that runs on this computer</strong>. You change these in Nessie Computer on that machine, not in Nessie, and only the computer’s administrators see the lists."
     ],
     "after": [
-      "In Nessie Desktop, the computer you are using also offers <strong>Start or stop Nessie Computer on this device</strong>."
+      "In Nessie Desktop, the computer you are using also offers <strong>Start or stop Nessie Computer on this device</strong>. If the status fails to load, choose <strong>Retry</strong> to check it without repeating the action."
     ]
   },
   "activity": {

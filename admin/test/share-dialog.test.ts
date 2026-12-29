@@ -9,6 +9,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { makeMe } from '../e2e/live-entitlements/data.js'
 import { ShareDialog } from '../src/components/features/knowledge/finder/ShareDialog.js'
+import { documentPublicLinkKeys, knowledgeKeys } from '../src/facades/knowledge/keys.js'
+import { userKeys } from '../src/facades/users/keys.js'
 import { initializeLocalization } from '../src/i18n/i18n.js'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 import {
@@ -33,8 +35,15 @@ before(async () => {
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
-const render = (props: Partial<Parameters<typeof ShareDialog>[0]> = {}): string => {
-  const queryClient = new QueryClient()
+const render = (props: Partial<Parameters<typeof ShareDialog>[0]> = {},
+  loaded: 'neither' | 'people' | 'link' | 'both' = 'neither'): string => {
+  const pageId = props.pageId ?? '00000000-0000-4000-8000-000000000010'
+  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
+  queryClient.setQueryData(userKeys.all, [])
+  if (loaded === 'people' || loaded === 'both') queryClient.setQueryData(knowledgeKeys.pageShares(pageId), [])
+  if (loaded === 'link' || loaded === 'both') {
+    queryClient.setQueryData(documentPublicLinkKeys.detail(pageId), { link: null, blockedBy: null, canManage: true })
+  }
   const unavailable = async () => { throw new Error('unexpected API call') }
   const apiClient = {
     delete: unavailable,
@@ -54,7 +63,7 @@ const render = (props: Partial<Parameters<typeof ShareDialog>[0]> = {}): string 
           createElement(ShareDialog, {
             onClose: () => undefined,
             open: true,
-            pageId: '00000000-0000-4000-8000-000000000010',
+            pageId,
             subjectKind: 'document',
             title: 'Plan',
             ...props,
@@ -123,8 +132,13 @@ test('the level control opens on Can view', () => {
   assert.match(markup, /aria-checked="true"[^>]*role="radio"[^>]*>Can view</)
 })
 
-test('an unshared document says so plainly rather than showing an empty list', () => {
-  assert.match(render(), /Only you, so far\./)
+test('an unshared document says so only after both the people and the link have loaded', () => {
+  for (const loaded of ['neither', 'people', 'link'] as const) {
+    assert.doesNotMatch(render({}, loaded), /Only you, so far\./)
+  }
+  const ready = render({}, 'both')
+  assert.match(ready, /Only you, so far\./)
+  assert.ok(ready.indexOf('Can edit') < ready.indexOf('Add a person'), 'choose access before the immediate grant')
 })
 
 test('the dialog has no Save: every control writes on use', () => {

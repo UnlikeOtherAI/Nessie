@@ -34,11 +34,11 @@
     "steps": [
       "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Düzenleyen ve numaralandırma</strong>’yı açın. Ekibin birden fazla işletmesi varsa, kurmak istediğiniz işletmeyi <strong>İşletme birimi</strong> altından seçin.",
       "Henüz hiçbir şey kaydedilmemişse, birimin kaydından başlamak için <strong>İşletme biriminden doldur</strong>’u seçebilirsiniz.",
-      "<strong>İşletme bilgileri</strong> altında yasal adı, yasal biçimi, adresi, kayıtları ve belgelerinizde görünmesi gereken iletişim ve kayıt bilgilerini girin.",
+      "<strong>İşletme bilgileri</strong> altında yasal adı, yasal biçimi, adresi, işletme sicil numaralarını ve vergi numaralarını ve belgelerinizde görünmesi gereken iletişim ve kayıt bilgilerini girin.",
       "<strong>Vergi ve kurallar</strong> altında ülkeyi kontrol edin, para birimini seçin ve KDV kaydını geçerli olduğu tarihlerle birlikte girin. Yalnızca gösterebileceğiniz tarihleri girin. Bilinmeyen bir bitiş tarihi ile hiç bitiş tarihi olmaması farklı yanıtlardır.",
-      "<strong>Görünüm ve logo</strong> altında en fazla 2 MiB, kenarları 16 ile 4.096 piksel arasında bir PNG ya da JPEG logo yükleyin. Yerini ve boyutunu, <strong>Fatura şablonu</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ya da <strong>Executive</strong>), kâğıt boyutunu, vurgu rengini, fatura dilini ve gösterilecek sütunları seçin.",
+      "<strong>Görünüm ve logo</strong> altında en fazla 2 MiB, kenarları 16 ile 4.096 piksel arasında bir PNG ya da JPEG logo yükleyin. Yerini ve boyutunu, <strong>Fatura şablonu</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ya da <strong>Executive</strong>), kâğıt boyutunu, vurgu rengini, fatura dilini ve gösterilecek sütunları seçin. Logo önizlemesi yüklenmezse dosyayı yeniden yüklemeden veya faturayı değiştirmeden tekrar deneyin.",
       "<strong>Banka ve ödeme bilgileri</strong> altında hesabı, ödeme talimatlarını, varsayılan vade günlerini ve varsayılan ödeme koşullarını girin.",
-      "Düzeni kontrol etmek için <strong>Örnek PDF indir</strong>’i, sonra <strong>Düzenleyen bilgilerini kaydet</strong>’i seçin.",
+      "Düzeni kontrol etmek için <strong>Örnek PDF indir</strong>’i, sonra <strong>Düzenleyen bilgilerini kaydet</strong>’i seçin. Yasal adı boş bıraksanız bile bu cihazdaki son isteklerde sonucu görebilirsiniz.",
       "<strong>Numaralandırma</strong> altında belge türünü, A’dan Z’ye, 0’dan 9’a, / ya da - karakterlerinden oluşan bir önek ve kullanılmamış ilk numarayı seçin. <strong>Numara serisi oluştur</strong>’u seçin. Faturalar ve kredi notları ayrı serilere ihtiyaç duyar."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Bir fatura taslağı yazın",
     "steps": [
       "<strong>Finans</strong> › <strong>Faturalar</strong>’ı açın ve <strong>Yeni fatura</strong>’yı seçin. Aynı düğme Finans genel bakışında da vardır. Düzenleyen varsayılanları para birimini, düzenleme tarihini, vade tarihini ve ödeme koşullarını doldurabilir.",
-      "<strong>Taraflar</strong> altında <strong>Faturalanacak kişiyi seç</strong>’i seçin. Başka biri ödüyorsa bir ödeyen, PDF’i e-posta ile göndereceksiniz ise bir teslimat kişisi ekleyin. Teslimat kişisinin bir e-posta adresi olmalıdır.",
+      "<strong>Taraflar</strong> altında <strong>Faturalanacak kişiyi seç</strong>’i seçin. Başka biri ödüyorsa bir ödeyen, PDF’i e-posta ile göndereceksiniz ise bir teslimat kişisi ekleyin. Teslimat kişisinin bir e-posta adresi olmalıdır. Sonuç sayfasının süresi dolarsa ilk sayfaya dönmek için <strong>Yeniden dene</strong> seçeneğini kullanın. Bir müşteriye erişilemiyorsa aynı pencerede başka bir müşteri seçin.",
       "Belgede görünecek ad için adı girin ya da <strong>Mevcut adı bu taslağa kopyala</strong>’yı seçin.",
       "<strong>Belge</strong> altında para birimini, planlanan düzenleme ve vade tarihlerini, ödeme koşullarını ve düzenleyen bilgilerini kontrol edin.",
       "<strong>Kalemler</strong> altında <strong>Satır ekle</strong>’yi seçin. Her satıra bir açıklama, miktar, birim fiyat, indirim (yoksa 0) ve vergi hesaplaması verin: <strong>Vergi hesaplaması yok</strong>, <strong>Vergi nete eklenir</strong> ya da <strong>Vergi fiyata dahildir</strong>.",

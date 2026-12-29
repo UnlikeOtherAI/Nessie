@@ -26,13 +26,14 @@
     "title": "Opprett en batchjobb",
     "steps": [
       "Velg <strong>Ny batchjobb</strong>.",
-      "Gi det et <strong>Navn</strong> og et <strong>Mål</strong>.",
+      "Gi det et <strong>Navn</strong> og et <strong>Mål</strong>. Begge feltene er obligatoriske. Du må også velge en behandlermodell.",
       "Under <strong>Felles instruksjoner</strong> skriver du hva som skal gjøres med hver post, hvordan resultatet skal se ut, og hvordan det skal noteres at ingenting ble funnet.",
       "Velg behandleren, inndataen, utdataen og, hvis du vil, en agent som overtar etterpå.",
       "Velg <strong>Opprett batchjobb</strong>. Den lagres som et <strong>Utkast</strong>; ingenting kjører før du starter den."
     ],
     "after": [
-      "Så lenge en batchjobb ikke er ferdig, åpner du <strong>Rediger batchjobb</strong> på siden for å endre den. Endringer lagres etter hvert som du gjør dem. Du kan ikke redigere mens et element kjører, og inndatafilen er låst når jobben har elementer."
+      "Så lenge en batchjobb ikke er ferdig, åpner du <strong>Rediger batchjobb</strong> på siden for å endre den. Endringer lagres etter hvert som du gjør dem. Du kan ikke redigere mens et element kjører, og inndatafilen er låst når jobben har elementer. Hvis et obligatorisk felt er tomt eller JSON er ugyldig, lagres ventende endringer først når du retter feilen.",
+      "Du kan ikke redigere feltene mens jobben lagres. Hvis du forlater siden, finner du utkastet i listen når det er lagret."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Velg <strong>Legg til post</strong> på siden mens det fortsatt er et utkast.",
       "Skriv <strong>Instruksjoner for posten</strong>. Sett <strong>Inndatatype</strong> til Tekst eller JSON, og fyll inn <strong>Inndata</strong> hvis posten trenger det.",
       "Hvis posten bygger på tidligere poster, velger du dem under <strong>Legg til en forutsetning</strong>. Resultatene deres sendes til denne posten.",
-      "Velg <strong>Legg til post</strong>. Postene kjøres i rekkefølgen som vises."
+      "Velg <strong>Legg til post</strong>. Postene kjøres i rekkefølgen som vises. Mens posten lagres, er skjemaet åpent, og du kan ikke redigere det. Hvis lagringen mislykkes, kan du rette opplysningene og prøve igjen."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Prøv en post på nytt eller hopp over den",
     "steps": [
-      "Åpne posten i tabellen <strong>Poster</strong>. Den viser status, årsak, antall forsøk, inndata og eventuelt resultat.",
+      "Åpne posten i tabellen <strong>Poster</strong>. Den viser status, årsak, antall forsøk, inndata og eventuelt resultat. Åpne en forutsetning for å sjekke resultatet, og lukk den for å komme tilbake til samme side i tabellen.",
       "Hvis den feilet eller venter på en forutsetning, velger du <strong>Prøv posten på nytt</strong> eller <strong>Hopp over post</strong>. Bare den neste uferdige posten kan prøves på nytt eller hoppes over.",
       "Etter et hopp er jobben satt på pause. Velg <strong>Gjenoppta batchjobb</strong>."
     ],

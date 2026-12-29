@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ako nacrt kaže da će slanje podijeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može otvoriti. Da biste zaustavili rad tog linka, otvorite <publicDocument>kontrole dijeljenja dokumenta</publicDocument> i isključite <strong>Svako s linkom može pregledati</strong>.",
+      "Ako datoteka sprečava slanje, uklonite je iz nacrta. Nessie će ponovo provjeriti preostale datoteke.",
       "Vlasnik organizacije ili administrator piše potpis kompanije, a vi popunjavate svoje podatke: pogledajte <emailAddresses>Postavljanje adresa e-pošte kompanije i potpisa</emailAddresses>.",
       "Ako dostava nije potvrđena, provjerite poslane poruke kod svog pružaoca usluge prije nego što napišete novi e-mail.",
       "Ako ne možete sigurno urediti nacrt ili izmjena nije potvrđena, provjerite ga u Gmailu prije nego što počnete novu poruku.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendari uz vaše razgovore",
     "items": [
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smjene</strong>. Odjeljak se u početku prikazuje skupljen i pamti vaš izbor na ovom uređaju. Zajednički kalendar prikazuje učesnike.",
-      "Ispod kalendara, spisak objašnjava šta znači svaka boja.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smjene</strong>. Odjeljak se u početku prikazuje skupljen i pamti vaš izbor na ovom uređaju. Zajednički kalendar prikazuje učesnike. Novi događaji i smjene počinju odabranog dana. Sedmični prikaz i lista koriste današnji dan ako je vidljiv, inače prvi prikazani dan.",
+      "U web verziji slobodni termini prikazuju se nakon što Nessie provjeri dostupnost odabranih osoba za odabrane datume. Ispod kalendara, spisak objašnjava šta znači svaka boja. Kada zakazujete sastanak, sačekajte da se učitaju adrese članova tima, zatim provjerite goste i dodajte adrese koje nedostaju.",
       "Ako nema potvrde da je sastanak zakazan, provjerite kalendar prije nego što ponovo pošaljete pozivnice."
     ]
   },

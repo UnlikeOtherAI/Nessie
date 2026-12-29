@@ -34,11 +34,11 @@
     "steps": [
       "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Issuer and numbering</strong>. If the team has more than one business, choose the one you are setting up under <strong>Business entity</strong>.",
       "If nothing is saved yet, you can choose <strong>Prefill from business entity</strong> to start from the entity’s record.",
-      "In <strong>Business details</strong>, enter the legal name, legal form, address, registrations, and the contact and register details that must appear on your documents.",
+      "In <strong>Business details</strong>, enter the legal name, legal form, address, business and tax registration numbers, and the contact and register details that must appear on your documents.",
       "In <strong>Tax and rules</strong>, check the country, choose the currency and record the VAT registration with the dates it is valid. Enter only dates you can show. An unknown end date and no end date are different answers.",
-      "In <strong>Appearance & logo</strong>, upload a PNG or JPEG logo of up to 2 MiB, between 16 and 4,096 pixels a side. Choose its placement and size, the <strong>Invoice template</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong>, or <strong>Executive</strong>), the paper size, accent color, invoice language, and the columns to show.",
+      "In <strong>Appearance & logo</strong>, upload a PNG or JPEG logo of up to 2 MiB, between 16 and 4,096 pixels a side. Choose its placement and size, the <strong>Invoice template</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong>, or <strong>Executive</strong>), the paper size, accent color, invoice language, and the columns to show. If the logo preview fails, retry it without uploading the file again or changing the invoice.",
       "Under <strong>Bank and payment details</strong>, enter the account, payment instructions, default due days, and default payment terms.",
-      "Choose <strong>Download sample PDF</strong> to check the layout, then <strong>Save issuer details</strong>.",
+      "Choose <strong>Download sample PDF</strong> to check the layout, then <strong>Save issuer details</strong>. Check recent requests on this device for the outcome, even if you left the legal name blank.",
       "In <strong>Numbering</strong>, choose the document type, a prefix made of A to Z, 0 to 9, /, or -, and the first unused number. Choose <strong>Create numbering series</strong>. Invoices and credit notes need separate series."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Write an invoice draft",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Invoices</strong> and choose <strong>New invoice</strong>. The same button is on the Finance overview. Issuer defaults can fill in the currency, issue date, due date, and payment terms.",
-      "In <strong>Parties</strong>, choose <strong>Choose who to bill</strong>. Add a payer if someone else pays, and a delivery contact if you will email the PDF. The delivery contact needs an email address.",
+      "In <strong>Parties</strong>, choose <strong>Choose who to bill</strong>. Add a payer if someone else pays, and a delivery contact if you will email the PDF. The delivery contact needs an email address. If the results page expires, choose <strong>Retry</strong> to start on page one. If a client is unavailable, choose another in the same window.",
       "For the name on the document, enter it or choose <strong>Copy current name to this draft</strong>.",
       "In <strong>Document</strong>, check the currency, intended issue and due dates, payment terms, and issuer details.",
       "In <strong>Lines</strong>, choose <strong>Add line</strong>. Give each line a description, quantity, unit price, discount (0 if there is none), and tax calculation: <strong>No tax calculation</strong>, <strong>Tax added to net</strong>, or <strong>Tax included in price</strong>.",

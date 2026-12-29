@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review mailbox access again when a selection expires",
+  "changes": [
+    "Changing a pairing code or reopening the review clears your previous choices, even when you enter the same code again.",
+    "If a mailbox selection expires, Nessie refreshes the list so you can choose again without restarting the connection or losing your other permissions."
+  ]
+}

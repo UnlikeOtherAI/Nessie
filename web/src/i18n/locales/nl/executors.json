@@ -87,7 +87,7 @@
       "heading": "Verbinden bewijst een machine, en een persoon bevestigt het",
       "twoSided": "Verbinden is een tweezijdig bewijs. Nessie Computer vraagt Nessie om een koppelcode van acht cijfers, die tien minuten geldig is en één keer werkt; Nessie bewaart alleen wat nodig is om die poging terug te vinden. Als de code verloopt, blijft een al gekoppelde computer verbonden.",
       "machine": "Op de machine genereert Nessie Computer een Ed25519-sleutelpaar, bewaart het in opslag die alleen de eigenaar kan lezen en die door het besturingssysteem wordt beschermd, en schrijft het exacte ondertekende verzoek naar schijf <em>voordat</em> er een netwerkaanroep wordt gedaan — zodat een verloren antwoord opnieuw kan worden geprobeerd met dezelfde voorbereide sleutel in plaats van stilletjes twee keer te verbinden. Nessie bewaart de publieke sleutel en de vingerafdruk ervan. Het bewaart nooit de privésleutel.",
-      "confirm": "Open <strong>Een computer toevoegen</strong> in <strong>Computers</strong>, of volg <strong>Nessie openen om te voltooien</strong> vanuit de app. Voer de code in en controleer vóór het verbinden de getoonde computer en het team.",
+      "confirm": "Open <strong>Een computer toevoegen</strong> in <strong>Computers</strong>, of volg <strong>Nessie openen om te voltooien</strong> vanuit de app. Voer de code in en controleer vóór het verbinden de getoonde computer en het team. Als het delen mislukt, kun je het opnieuw proberen zonder de personen opnieuw te selecteren. Als je de computer opnieuw verbindt, blijven de bestaande rechten behouden. Je wijzigt ze op het tabblad Personen op de pagina van de computer.",
       "lostKey": "Een machine die zijn sleutel verliest, kan zijn record niet terugeisen. Hij wordt verbroken en opnieuw verbonden als een nieuwe computer. Sleutelrotatie daarentegen is één transactie die door zowel de oude als de nieuwe sleutel wordt ondertekend."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Je computers vinden",
     "text": [
-      "Selecteer je team en open <strong>Admin</strong> › <strong>Computers</strong>, of open je avatarmenu en kies <strong>Je instellingen</strong> › <strong>Je computers</strong>. Heb je geen computer verbonden, dan kom je op het installatietabblad. Kies <strong>Computers</strong> om machines te zien die al met jou zijn gedeeld.",
-      "De lijst toont de status van elke computer, wanneer die voor het laatst is gezien, hoe je hem kunt gebruiken en hoeveel sessies je kunt openen. <strong>Van jou</strong> markeert een machine die je hebt verbonden. Een gedeelde computer vermeldt de eigenaar, het team of project waarvan je toegang hebt tot die informatie."
+      "Selecteer je team en open <strong>Admin</strong> › <strong>Computers</strong>, of open je avatarmenu en kies <strong>Je instellingen</strong> › <strong>Je computers</strong>. Computers die anderen met je hebben gedeeld, staan boven de installatiestappen. Kies <strong>Opnieuw proberen</strong> als de lijst niet wordt geladen.",
+      "De lijst toont de status van elke computer, wanneer die voor het laatst is gezien, hoe je hem kunt gebruiken en hoeveel sessies je kunt openen. <strong>Van jou</strong> markeert een machine die je hebt verbonden. Een gedeelde computer vermeldt de eigenaar, het team of project waarvan je toegang hebt tot die informatie. Het deelmenu verschijnt alleen als je de computer mag beheren."
     ],
     "items": [
-      "Open een rij voor <strong>Overzicht</strong>, de verbindingsstatus van de computer en wat hij kan. Gebruik <strong>Sessies</strong> in de kop om sessies op al je computers te vinden.",
+      "Open een rij om de verbindingsstatus en mogelijkheden van de computer te bekijken onder <strong>Overzicht</strong>. Kies <strong>Computersessies</strong> op de lijstpagina voor de sessies op al je computers. Als de volgende sessies niet worden geladen, kies je <strong>Opnieuw proberen</strong> om de ontbrekende pagina te laden. Als er geen nieuwe pagina is om te laden, verdwijnt de knop en blijven de geladen sessies zichtbaar.",
       "Open voor de computers van een project <strong>Instellingen</strong> › <strong>Computers</strong> van dat project. Moet een wijziging van een lokale map door jou worden goedgekeurd, gebruik dan <strong>Bewerkingen controleren</strong> boven de lijst.",
-      "<strong>Online</strong> betekent dat de machine is verbonden. Controleer <strong>Mensen</strong> en <strong>Agents</strong> op de computerpagina voor toegang. Is de machine <strong>Offline</strong> of <strong>Uitgeschakeld</strong>, volg dan <recovery>Een computer weer online krijgen</recovery>."
+      "<strong>Online</strong> betekent dat de machine is verbonden. Controleer <strong>Mensen</strong> en <strong>Agents</strong> op de computerpagina voor toegang. Is de machine <strong>Offline</strong> of <strong>Uitgeschakeld</strong>, volg dan <recovery>Een computer weer online krijgen</recovery>.",
+      "Als de lijst met sessies leeg is, vraag dan een agent met toegang tot de computer om een sessie te starten. Als Nessie op T3 Code wacht, laat je T3 Code en Nessie Computer draaien. Als je op bron filtert, geldt de melding dat er geen sessies zijn alleen voor die bron."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Open de computer vanuit <strong>Computers</strong>.",
       "Om hem te hernoemen, druk je op de naam bovenaan de pagina, typ je de nieuwe naam en bevestig je. Alleen de beheerders van de computer kunnen hem hernoemen.",
       "Lees <strong>Nu</strong> op het tabblad <strong>Overzicht</strong>: de status van de computer en hoeveel sessies er draaien. <strong>Sessies bekijken</strong> opent ze.",
-      "Lees <strong>Ingesteld in Nessie</strong> voor de naam, <strong>Agents die hem mogen gebruiken</strong> en <strong>Wie hem kan gebruiken</strong>. Beheerders kunnen ze wijzigen met <strong>Agents kiezen</strong> en <strong>Wijzigen</strong>.",
+      "Lees <strong>Ingesteld in Nessie</strong> voor de naam, <strong>Agents die hem mogen gebruiken</strong> en <strong>Wie hem kan gebruiken</strong>. Beheerders kunnen ze wijzigen met <strong>Agents kiezen</strong> en <strong>Wijzigen</strong>. Als de toegangsinstellingen niet laden, kies dan <strong>Opnieuw proberen</strong> om te zien welke wijzigingen zijn opgeslagen.",
       "Lees het deel met de kop <strong>Ingesteld op</strong> gevolgd door de naam van de computer, voor wat op de computer zelf is toegestaan: <strong>Mappen die agents mogen lezen</strong>, <strong>Programma's die agents mogen uitvoeren (opdrachtregelprogramma's)</strong>, <strong>Apps die agents mogen gebruiken</strong> en <strong>AI die op deze computer draait</strong>. Je wijzigt deze in Nessie Computer op die computer, niet in Nessie, en alleen de beheerders van de computer zien de lijsten."
     ],
     "after": [
-      "In Nessie Desktop biedt de computer die je gebruikt ook <strong>Nessie Computer op dit apparaat starten of stoppen</strong> aan."
+      "In Nessie Desktop biedt de computer die je gebruikt ook <strong>Nessie Computer op dit apparaat starten of stoppen</strong> aan. Als de status niet wordt geladen, kies je <strong>Opnieuw proberen</strong> om de status te controleren zonder de actie te herhalen."
     ]
   },
   "activity": {

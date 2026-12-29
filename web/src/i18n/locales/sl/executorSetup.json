@@ -24,7 +24,7 @@
     "steps": [
       "V Macu ali Windowsu odprite Nessie Computer in izberite <strong>Dodaj drugo ekipo</strong>. Kopirajte osemmestno kodo. Za lasten strežnik organizacije izberite <strong>Lasten strežnik Nessie</strong> in najprej vnesite njegov naslov. V Linuxu zaženite spodnji ukaz.",
       "V Nessie pojdite v <strong>Skrbništvo</strong> › <strong>Računalniki</strong> in izberite <strong>Dodaj računalnik</strong> ali v pogovornem oknu za povezovanje izberite <strong>Odpri Nessie za dokončanje</strong>.",
-      "Vnesite kodo in izberite <strong>Nadaljuj</strong>. Preverite ime računalnika in izbrano ekipo, nato izberite <strong>Poveži</strong>. Koda deluje enkrat in poteče po desetih minutah. Če poteče, v Nessie Computer izberite <strong>Pridobi novo kodo</strong>.",
+      "Vnesite kodo in izberite <strong>Nadaljuj</strong>. Preverite ime računalnika in izbrano ekipo, nato izberite <strong>Poveži</strong>. Koda deluje enkrat in poteče po desetih minutah. Če poteče, v Nessie Computer izberite <strong>Pridobi novo kodo</strong>. Preden spremenite kodo, počakajte, da se preverjanje konča. Ko uredite kodo, prejšnje sporočilo o napaki izgine.",
       "Nessie Computer pustite odprt in računalnik buden, medtem ko Nessie preizkuša povezavo. Ko vidite <strong>Računalnik povezan</strong>, preglejte prikazane mape in programe."
     ],
     "desktop": "V Nessie Desktop v sistemu Windows izberite <strong>Poveži ta računalnik</strong>, če zavihek za namestitev to ponudi, da povežete stroj, ki ga uporabljate."

@@ -12,7 +12,8 @@ enum ChatPostRefusal: Equatable {
     if channel["viewerCanPost"] == .flag(false) {
       return channel["adminOnlyPosting"].yes ? .readOnly : .unavailable
     }
-    guard root != nil, let parent else { return nil }
+    guard let root, let parent else { return nil }
+    guard ChatTranscriptRead.isRoot(root, parent: parent) else { return .unavailable }
     if parent["deletedAt"] != .null { return .repliesClosed }
     return parent["requiresConfirmation"].yes ? .awaitingConfirmation : nil
   }

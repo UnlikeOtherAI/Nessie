@@ -10,7 +10,8 @@
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
       "A Dev menüje hét oldalt tartalmaz: <strong>Munka</strong>, <strong>Gépek</strong>, <strong>Munkamenetek</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> és <strong>Model preferences</strong>. Utána következnek a <strong>Needs you</strong> és a <strong>Tickets in progress</strong> pontok, feladatonként egy sorral. A T3 Code munkamenetei ezek után, a <strong>T3 Sessions</strong> alatt találhatók. A lista megnyitásához vagy bezárásához nyomja meg ezt.",
       "iOS-en és Androidon nyisd meg a Dev menüt, és koppints a <strong>Munkamenetek</strong> elemre a <strong>Gépek</strong> alatt. A lista és minden munkamenet úgy néz ki, mint a T3 Code-ban. Keress, vagy szűrj számítógép vagy projekt szerint, és húzd el vagy tartsd nyomva a sort a rendezéshez. A munkamenetben a befejezett munka egy sorba csukódik, az eszközhívások pedig rejtve maradnak, amíg rájuk nem koppintasz. Koppints az üzeneted alatti modellre, ha másikat választanál, kedvenceket jelölnél vagy a beállításait módosítanád. A kedvencekhez és a beállításokhoz a legújabb Nessie Computer kell. Amíg az ügynök dolgozik, a Küldés irányítja. Tartsd nyomva a Küldés gombot, ha az üzenetet a következő körre állítanád sorba.",
-      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához."
+      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához.",
+      "Ha egy számítógép hivatkozása nem működik, térjen vissza a gépek listájához, és válassza ki ott a számítógépet."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "A Dev részben nyisd meg a helyi T3 Code-munkamenetet. Újabb bejelentkezés nélkül olvashatsz korábbi üzeneteket, küldhetsz utasításokat vagy állíthatod le a futást. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "<strong>A szál, amelyet a Nessie egy jegyhez indít, közönséges T3 Code-szál.</strong> A T3 Code saját alkalmazásaiban a fejlesztő többi szála mellett jelenik meg, és a projektről meg a munkáról kapja a nevét, például <strong>Webhely: A bejelentkezési űrlap javítása</strong>. Egyetlen szál végzi el az egész jegyet: a kódot, a teszteket és a módosítás ellenőrzését. A jegyen látható a munkaág és az utolsó futtatás során használt modell. Ha megszakad a kapcsolat, ugyanazt a munkamenetet folytassa. Minden új feltöltés érvényteleníti az előző ellenőrzést. A számítógép tulajdonosa minden beállítási kérelmet külön hagy jóvá. A Dev nézetben a jegyekhez tartozó beszélgetések csak olvashatók."
     ],
-    "native": "A Dev a T3 Code-munkameneteket listázza. A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: nyisd meg őket a hozzájuk tartozó jegyből vagy abból a beszélgetésből, amely elindította őket.",
+    "native": "A Dev a T3 Code-munkameneteket listázza. A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: nyisd meg őket a hozzájuk tartozó jegyből vagy abból a beszélgetésből, amely elindította őket. Ha a weben nem frissül a munkamenet, válaszadás előtt válaszd az <strong>Újra</strong> lehetőséget.",
     "personal": "A személyes munkamenetet a Dev → Munka → T3-munkamenetek alatt nyissa meg. Futás közben állítsa sorba az üzenetet a következő körre, vagy irányítsa a folyamatban lévő kört. Ha az indítás megszakad, próbálja újra az eredeti kérést. Kapcsolat nélkül olvashatja a mentett előzményeket. Újracsatlakozás után frissítse a listát."
   },
   "work": {
     "title": "Nézze meg, mely jegyeket fejlesztik",
     "intro": "A <strong>Munka</strong> az ügynökök által fejlesztett jegyeket sorolja fel, elöl az Önre várókat.",
     "steps": [
-      "Nyissa meg a <strong>Dev → Munka</strong> oldalt. A <strong>Folyamatban</strong> van kiválasztva. A <strong>Kész</strong> választásával a befejezett fejlesztésű jegyeket látja.",
+      "Nyissa meg a <strong>Dev → Munka</strong> oldalt. A <strong>Folyamatban</strong> van kiválasztva. A <strong>Kész</strong> választásával a befejezett fejlesztésű jegyeket látja. Ezeket a jegyeket akkor is megnyithatja, ha egyetlen számítógép sem csatlakozik.",
       "Olvassa el az egyes sorokat: a jegy kulcsát, projektjét és címét; a <strong>Szakaszt</strong> és alatta, miért ott tart; hogy ki <strong>Dolgozik rajta</strong>, a munkamenetek számával és a géppel; valamint a <strong>Pull request</strong> oszlopot az ellenőrzések állapotával.",
       "Nézze meg a menüben az <strong>Önre vár</strong> részt, vagy a listában az <strong>Önre vár</strong> szakaszt. Ezek a jegyek olyan válaszra várnak, amelyet csak Ön adhat meg.",
       "Nyisson meg egy sort, hogy lássa az adott jegy fejlesztését."
     ],
-    "allSessions": "A tételista alatt a <strong>T3 Sessions</strong> listázza az összes T3 Code-munkamenetét minden olyan számítógépről, amely megjeleníti azokat; soronként a számítógéppel, a projekt jelvényével, az állapot színével, a PR-ek számával és a modell ikonjával. Ha egy számítógép offline, az utolsó listája itt marad.",
+    "allSessions": "A tételista alatt a <strong>T3 Sessions</strong> listázza az összes T3 Code-munkamenetét minden olyan számítógépről, amely megjeleníti azokat; soronként a számítógéppel, a projekt jelvényével, az állapot színével, a PR-ek számával és a modell ikonjával. Ha egy számítógép offline, az utolsó listája itt marad. Ha a weben nem töltődik be egy munkamenetlista, válaszd az Újrapróbálkozás lehetőséget. A már betöltött munkamenetek láthatók maradnak. A mentett T3-munkamenetlisták a sikeres frissítésig csak olvashatók.",
     "figure": {
       "alt": "A Dev Munka oldala: jegylista a szakasszal, a rajtuk dolgozó ügynökkel és munkamenetekkel, valamint a pull requesttel. A felül lévő két jegy Önre vár jelölést kapott.",
       "caption": "A Munka a fejlesztés alatt álló jegyeket sorolja fel. Az Önre váró jegyek vannak elöl."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Állítsa be, mikor és mennyit dolgozzon egy gép",
-    "intro": "Nyissa meg a gépet a <strong>Gépek</strong> oldalról, és válassza az <strong>Elérhetőség</strong> lapot. A módosítások menet közben mentődnek.",
+    "intro": "Nyissa meg a gépet a <strong>Gépek</strong> oldalról, és válassza az <strong>Elérhetőség</strong> lapot. A módosítások menet közben mentődnek. Ha a weben nem töltődnek be a beállítások, válaszd ugyanazon a lapon az <strong>Újra</strong> lehetőséget. A többi beállítást akkor is mentheted, ha az időpontok még hiányosak. Ha ekkor kikapcsolod a munkameneteket vagy a buildeket, megmarad a legutóbb mentett ütemezés. Csak olvasható módban a mentett beállításokat látod.",
     "steps": [
       "A <strong>Milyen gép ez</strong> alatt válassza a <strong>Személyes számítógép</strong> (a tulajdonos munkája az első) vagy a <strong>Csapatgép</strong> (a csapat munkájára fenntartva; a jegyek először ide kerülnek) lehetőséget.",
       "A <strong>Kódolási munkamenetek</strong> alatt az <strong>Az ügynökök itt dolgozhatnak jegyeken</strong> kapcsoló be- vagy kikapcsolja a jegyeken végzett munkát.",
       "A <strong>Mikor</strong> alatt válassza a <strong>Bármikor</strong>, a <strong>Csak ezekben az órákban</strong> vagy az <strong>Ezeken az órákon kívül</strong> lehetőséget, majd jelölje be a napokat, adja meg napi időpontjaikat és az <strong>Időzónát</strong>. Ha egy munkahelyi gépet éjjel és hétvégén szeretne használni, válassza az <strong>Ezeken az órákon kívül</strong> lehetőséget, és adja meg a munkaidejét. Androidon város alapján kereshet időzónát.",
-      "A <strong>Hány egyszerre</strong> alatt állítsa be az <strong>Egyidejű munkamenetek</strong> értékét: a gépen együtt futó kódolási munkamenetek legnagyobb számát, a segédeket is beleértve.",
+      "A <strong>Hány egyszerre</strong> alatt állítsa be az <strong>Egyidejű munkamenetek</strong> értékét: a gépen együtt futó kódolási munkamenetek legnagyobb számát, a segédeket is beleértve. Adjon meg egy egész számot 1 és 64 között. A webes változatban a többi beállítás a szám javítása közben is mentésre kerül.",
       "Személyes számítógépen kapcsolja be a <strong>Kölcsönadás a csapatnak</strong> kapcsolót, hogy a fenti órákban csapatjegyek futhassanak rajta.",
       "A <strong>Buildek</strong> alatt a <strong>Buildek futhatnak ezen a gépen</strong> kapcsoló és a saját órái döntik el, futhatnak-e ott a csapat buildjei és tesztjei."
     ],
@@ -128,7 +129,7 @@
     "intro": "Akkor használja, ha egy gépnek azonnal le kell állnia: vissza kell kapnia, valami elromlik, vagy éppen elköltöztetik.",
     "steps": [
       "Nyissa meg a gépet a <strong>Gépek</strong> oldalról.",
-      "Felül nyomja meg a <strong>Minden munka szüneteltetése</strong> gombot, és válassza az <strong>1 órára</strong>, a <strong>Holnap 08:00-ig</strong> vagy az <strong>Amíg folytatom</strong> lehetőséget.",
+      "Felül nyomja meg a <strong>Minden munka szüneteltetése</strong> gombot, és válassza az <strong>1 órára</strong>, a <strong>Holnap 08:00-ig</strong> vagy az <strong>Amíg folytatom</strong> lehetőséget. Az egyórás szünet óraátállításkor is 60 percig tart. A holnap reggel 8 óra az eszközöd helyi ideje szerint értendő.",
       "A futó lépések leállnak. A munkamenetek és mappáik megmaradnak. Az oldal megmutatja, ki és meddig szüneteltette a gépet, például: „Marta szüneteltetett minden munkát ezen a gépen 2026. dec. 7. 11:00-ig.”, a gép a Gépek oldalon <strong>Szüneteltetve</strong> állapotot mutat, a jegyei pedig a Munka oldalon <strong>Szüneteltetve</strong> állapotban vannak.",
       "Az újraindításhoz nyomja meg a <strong>Munka folytatása</strong> gombot. A határidős szüneteltetés magától is véget ér."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Az ügynökök preferált modelljeinek és erőfeszítésének beállítása",
-    "intro": "Nyissa meg a <strong>Dev → Modellbeállítások</strong> oldalt — vagy kattintson a <strong>Modellbeállítások</strong> gombra a <strong>Munka</strong> vagy a <strong>Gépek</strong> tetején — annak megadásához, melyik modellt és milyen erőfeszítéssel válasszák a csapat fejlesztői ügynökei. A módosítások automatikusan mentődnek. Tekintse a táblázatot kiinduló iránymutatásnak: az ügynökök eltérhetnek tőle, ha a feladat kockázata, a képességek vagy egy újabb elérhető modell ezt indokolja.",
+    "intro": "Nyissa meg a <strong>Dev → Modellbeállítások</strong> oldalt — vagy kattintson a <strong>Modellbeállítások</strong> gombra a <strong>Munka</strong> vagy a <strong>Gépek</strong> tetején — annak megadásához, melyik modellt és milyen erőfeszítéssel válasszák a csapat fejlesztői ügynökei. A módosítások automatikusan mentődnek. Tekintse a táblázatot kiinduló iránymutatásnak: az ügynökök eltérhetnek tőle, ha a feladat kockázata, a képességek vagy egy újabb elérhető modell ezt indokolja. Ha a beállítások nem töltődnek be, kérje le őket újra az Újrapróbálkozás lehetőséggel. A webes felületen mentés közben is visszavonhatja egy sor törlését. Ha a mentés sikertelen, az Újrapróbálkozás gomb a legutóbbi módosításait küldi el.",
     "steps": [
       "Fent az <strong>Elérhető modellek</strong> részben láthatja a csatlakoztatott gépek és helyi kiszolgálók által jelentett modelleket és pontos erőfeszítési szintjeiket.",
       "Rendezze a <strong>Prioritás</strong> táblázatot húzással vagy a fel/le gombokkal. Egyenlő illeszkedés esetén a feljebb lévő sor nyer.",
@@ -407,17 +408,17 @@
       "Válassza a <strong>Frissítés</strong> lehetőséget, hogy újra beolvassa az ellenőrzéseket."
     ],
     "after": [
-      "A tárolók kiválasztása, a korlát és a rendezési sorrend abban az eszközben mentődik, amelyet használ. Ha egyes eredményeket nem sikerült beolvasni, az oldal jelzi, hogy a lista hiányos lehet, és nem tünteti fel őket sikeresnek."
+      "A tárolók kiválasztása, a korlát és a rendezési sorrend abban az eszközben mentődik, amelyet használ. Ha egyes eredményeket nem sikerült beolvasni, az oldal jelzi, hogy a lista hiányos lehet, és nem tünteti fel őket sikeresnek. Ha a tárolók keresése sikertelen, vagy a találatok hiányosak, próbálja újra. A kijelölések megmaradnak."
     ]
   },
   "t3Permissions": {
     "title": "T3 futtatásának engedélyezése egy számítógépen, és a T3 előzmények importálása",
     "text": [
-      "Ezek a lépések Windows-számítógépekre vonatkoznak, a számítógép <strong>Sessions</strong> lapjáról. A kérések a gépen futó Nessie Computertől érkeznek, ezért addig nincs lista, amíg az nem kínál kérést."
+      "Ezek a lépések Windows-számítógépekre vonatkoznak, a számítógép <strong>Sessions</strong> lapjáról. A kérések a gépen futó Nessie Computertől érkeznek, ezért addig nincs lista, amíg az nem kínál kérést. Öt perce van a kérés megerősítésére és jóváhagyására. A visszavonás azonnal érvényteleníti az engedélyt, még akkor is, ha az eredeti lejárat későbbi."
     ],
     "steps": [
       "Nyissa meg a számítógépet, válassza a <strong>Sessions</strong> lehetőséget, majd a <strong>T3 execution permission</strong> lehetőséget.",
-      "A <strong>T3 futtatásának engedélyezése ezen a számítógépen</strong> alatt, egy elérhető kérésnél válassza a <strong>Review request</strong> lehetőséget.",
+      "Nyisd meg az engedélyt, és nézd meg, hogy jóváhagyták, lejárt vagy visszavonták. Az állapotnézetből a <strong>Close</strong> gombbal léphetsz ki. Új kérelem esetén válaszd a <strong>Review request</strong> lehetőséget.",
       "Erősítse meg a kérést a számítógépen a védett Nessie Computer párbeszédablakban, majd frissítse az oldalt.",
       "Adja meg a bejelentkezési kódot, és válassza az <strong>Approve for this team</strong> lehetőséget. Az engedély legfeljebb 24 óráig érvényes. A <strong>Revoke permission</strong> megszünteti, de nem vonja vissza a már lefutott munkát.",
       "A korábbi T3 munkamenetek átvételéhez a számítógép tulajdonosa válassza az <strong>Import T3 history</strong>, majd a számítógép által kínált forrásnál a <strong>Request permission</strong> lehetőséget, azután a <strong>Review permission</strong> lehetőséget, és hagyja jóvá a bejelentkezési kóddal. Ezután küldje el az <strong>Import retained T3 history</strong> kérést, és erősítse meg a Nessie Computerben."

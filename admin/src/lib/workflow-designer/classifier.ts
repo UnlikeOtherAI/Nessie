@@ -80,6 +80,36 @@ export const nextOutcomeId = (taken: string[], prefix: string): string => {
   return `${prefix}-${index}`
 }
 
+/** A removed row frees its id, but another row can still have the suggested name. */
+export const nextOutcomeName = (rows: { label: string }[], numbered: (index: number) => string): string => {
+  const names = new Set(rows.map(row => row.label.trim()))
+  let index = rows.length + 1
+  let name = numbered(index)
+  // N existing names can occupy at most N consecutive numbered suggestions.
+  while (index <= rows.length + names.size && names.has(name.trim())) name = numbered(++index)
+  return name
+}
+
+/** Split the last range with an unused whole-number start, keeping existing paths and cutoffs. */
+export const addClassifierBand = (bands: ClassifierBand[], label: string): ClassifierBand[] => {
+  const id = nextOutcomeId(bands.map(band => band.id), 'band')
+  for (let index = bands.length - 1; index >= 0; index -= 1) {
+    const start = bands[index]!.from
+    const end = bands[index + 1]?.from ?? 100
+    if (end - start <= 1) continue
+    const fresh = { from: Math.round((start + end) / 2), id, label }
+    return [...bands.slice(0, index + 1), fresh, ...bands.slice(index + 1)]
+  }
+  return [{ from: 0, id, label }, ...bands]
+}
+
+/** The first start is fixed in the inspector, including after its predecessor is removed. */
+export const removeClassifierBand = (bands: ClassifierBand[], index: number): ClassifierBand[] => {
+  const remaining = bands.filter((_, current) => current !== index)
+  if (remaining[0]) remaining[0] = { ...remaining[0], from: 0 }
+  return remaining
+}
+
 /** The keys that belong to one answer type; switching type clears the others'. */
 const KIND_KEYS = [
   'bands', 'levels', 'minimumConfidence', 'noMeans', 'options', 'stopOutcomes', 'threshold', 'yesMeans',

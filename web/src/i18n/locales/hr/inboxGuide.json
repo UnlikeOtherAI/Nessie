@@ -43,7 +43,7 @@
       "Kad otvorite e-poruku, Nessie je označava kao pročitanu. Ako to ne uspije, i dalje možete pročitati poruku.",
       "Strelica uz sandučić prikazuje mape: <strong>Pristiglo</strong>, <strong>Označeno</strong>, <strong>Skice</strong>, <strong>Poslano</strong>, <strong>Arhiva</strong>, <strong>Neželjeno</strong>, <strong>Smeće</strong> i vaše mape ili oznake. Poruke koje pošaljete bez odgovora ostaju u Poslano dok netko ne odgovori.",
       "Prikažite <strong>Sve</strong>, <strong>Nepročitano</strong>, <strong>Označeno</strong> ili <strong>Datoteke</strong>. U pretraživanju suzite rezultate s <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ili <code>since:2026-01-31</code>.",
-      "Odaberite više razgovora da ih zajedno označite pročitanima, istaknete, arhivirate, premjestite ili bacite."
+      "Odaberite više razgovora da ih zajedno označite pročitanima, istaknete, arhivirate, premjestite ili bacite. Pri svakom premještanju pošte odaberite mapu. Ako se mape ne učitaju, pokušajte ponovno u istom prozoru."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Praćenje razgovora u Nessieju",
     "items": [
-      "<strong>Niti</strong> prikazuju niti odgovora koje pratite. Ostaju u izborniku i kad nema ničega nepročitanog.",
+      "<strong>Niti</strong> prikazuju niti odgovora koje pratite. Ostaju u izborniku i kad nema ničega nepročitanog. Nove obavijesti ne prekidaju uređivanje. Ako se popis ne učita, možete pokušati ponovno. Na webu se vraćate na prvu stranicu kad se posljednja stranica nepročitanih niti isprazni.",
       "Redak se pojavljuje za svaki projekt s nepročitanim porukama te za <strong>Izravne</strong> i <strong>Zajedničke</strong> kanale. Nestaje kad sve pročitate.",
-      "Otvorite redak da vidite nepročitane razgovore uz onaj koji čitate, od prve nepročitane poruke. Odgovorite ondje.",
+      "Na računalu odaberite kanal s nepročitanim porukama za pretpregled posljednje poruke. Pretpregled se zatvara kad kanal označite kao pročitan ili ga sakrijete filtrom.",
       "Desnim klikom ili dugim pritiskom označite redak pročitanim."
     ]
   },
   "compose": {
     "title": "Pisanje i slanje",
     "steps": [
-      "Odaberite <strong>Nova poruka</strong> ili na poruci <strong>Odgovori</strong>, <strong>Odgovori svima</strong> ili <strong>Proslijedi</strong>.",
+      "Odaberite <strong>Nova poruka</strong> ili na poruci <strong>Odgovori</strong>, <strong>Odgovori svima</strong> ili <strong>Proslijedi</strong>. Za izmjenu e-poruke koju je pripremio agent odaberite <strong>Uredi</strong>. Polja primatelja koja ste ispraznili ostaju prazna. Ako se izvorna poruka ne učita, pokušajte ponovno prije nego što odgovorite ili je proslijedite.",
       "Provjerite <strong>Od</strong>, dodajte primatelje i pišite. Možete oblikovati tekst, dodati slike i potpis ili diktirati.",
       "Datoteku dodajte povlačenjem, odabirom s uređaja ili putem <strong>Priloži iz Nessie dokumenata</strong>. Priložite kopiju ili umetnite poveznicu na dokument.",
-      "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća skicu."
+      "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća skicu. Ako se skica na Gmailu ne otvori, pokušajte je ponovno učitati. Poruka se time neće poslati."
     ]
   },
   "files": {

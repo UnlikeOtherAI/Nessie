@@ -43,7 +43,7 @@
       "Quando apri un’email, Nessie la contrassegna come letta. Se l’operazione non riesce, puoi comunque leggere il messaggio.",
       "La freccia di una casella mostra le cartelle: <strong>Posta in arrivo</strong>, <strong>Contrassegnati</strong>, <strong>Bozze</strong>, <strong>Inviati</strong>, <strong>Archivio</strong>, <strong>Spam</strong>, <strong>Cestino</strong> e le tue cartelle o etichette. I messaggi inviati senza risposta restano in Inviati finché qualcuno non risponde.",
       "Mostra <strong>Tutti</strong>, <strong>Non letti</strong>, <strong>Contrassegnati</strong> o <strong>File</strong>. Nella ricerca restringi con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
-      "Seleziona più conversazioni per segnarle come lette, contrassegnarle, archiviarle, spostarle o cestinarle insieme."
+      "Seleziona più conversazioni per segnarle come lette, contrassegnarle, archiviarle, spostarle o cestinarle insieme. Scegli una cartella ogni volta che sposti la posta. Se le cartelle non si caricano, riprova nella stessa finestra."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Recuperare le conversazioni Nessie",
     "items": [
-      "<strong>Discussioni</strong> elenca le discussioni che segui. Resta nel menu anche senza nulla da leggere.",
+      "<strong>Discussioni</strong> elenca le discussioni che segui. Resta nel menu anche senza nulla da leggere. I nuovi avvisi non interrompono le modifiche in corso. Se l’elenco non si carica, puoi riprovare. Sul web, quando l’ultima pagina delle discussioni non lette si svuota, torni alla prima pagina.",
       "Compare una riga per ogni progetto con messaggi non letti e per i canali <strong>Diretti</strong> e <strong>Condivisi</strong>. Scompare quando hai letto tutto.",
-      "Apri una riga per vedere le conversazioni non lette accanto a quella che stai leggendo, dal primo messaggio non letto. Rispondi lì.",
+      "Sul computer, seleziona un canale con messaggi non letti per vedere l’anteprima dell’ultimo messaggio. L’anteprima si chiude quando segni il canale come letto o lo nascondi con un filtro.",
       "Fai clic destro o tieni premuta una riga per segnarla come letta."
     ]
   },
   "compose": {
     "title": "Scrivere e inviare",
     "steps": [
-      "Scegli <strong>Nuova email</strong>, oppure <strong>Rispondi</strong>, <strong>Rispondi a tutti</strong> o <strong>Inoltra</strong> su un messaggio.",
+      "Scegli <strong>Nuova email</strong>, oppure <strong>Rispondi</strong>, <strong>Rispondi a tutti</strong> o <strong>Inoltra</strong> su un messaggio. Per modificare un’email preparata da un agente, scegli <strong>Modifica</strong>. I campi dei destinatari che hai svuotato restano vuoti. Se l’email originale non si carica, riprova prima di rispondere o inoltrarla.",
       "Controlla <strong>Da</strong>, aggiungi i destinatari e scrivi. Puoi formattare il testo, aggiungere immagini e firma o dettare.",
       "Per allegare un file trascinalo, sceglilo dal dispositivo o usa <strong>Allega dai Documenti Nessie</strong>. Puoi allegare una copia o inserire un link al documento.",
-      "Premi <strong>Invia</strong>. Hai 15 secondi per premere <strong>Annulla</strong>, che riporta la bozza."
+      "Premi <strong>Invia</strong>. Hai 15 secondi per premere <strong>Annulla</strong>, che riporta la bozza. Se la bozza di Gmail non si apre, riprova a caricarla. L’email non verrà inviata."
     ]
   },
   "files": {

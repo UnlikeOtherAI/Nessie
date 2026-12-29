@@ -42,7 +42,11 @@ private fun DevReportedSessions(session: PageSession, actions: PageActions, mach
             "executorId" to machine.orEmpty(), "pageSource" to provider, "cursor" to cursor)
     val read = devRead(session, address(), actions)
     DevReadResult(session, read, actions, "work.loadError") { data ->
-        data.rows("sections").filter { it.text("availability") == "reported" && it.rows("rows").isNotEmpty() }
+        val reported = data.rows("sections").filter { it.text("availability") == "reported" }
+        if (source != "all" && reported.all { it.rows("rows").isEmpty() }) {
+            NessieNotice(session.dev("executors.catalog.emptyReported"))
+        }
+        reported.filter { it.rows("rows").isNotEmpty() }
             .forEach { section ->
                 val provider = section.text("source")
                 key(machine, source, provider) {

@@ -5,7 +5,8 @@
       "title": "Aħbarijiet u noti tal-verżjonijiet ta’ Nessie",
       "text": [
         "Iftaħ il-menu tal-kont u agħżel <strong>Aħbarijiet</strong>. Jekk hemm aħbarijiet li għadek ma qrajtx, jidhru l-ewwel. Inkella jinfetħu <strong>Noti tal-verżjonijiet</strong>. Iftaħ verżjoni biex tara x’inbidel. Agħżel <strong>Uri aktar</strong> biex tara verżjonijiet eqdem.",
-        "Fuq iPhone, iPad u Android, il-bidliet għat-tagħmir tiegħek jidhru darba wara li taġġorna l-app. Uża l-iswiċċ biex twaqqaf il-wiri awtomatiku. Iftaħ <strong>Aħbarijiet</strong> → <strong>Noti tal-verżjonijiet</strong> biex taqra n-noti jew terġa’ tattiva l-wiri awtomatiku."
+        "Fuq iPhone, iPad u Android, il-bidliet għat-tagħmir tiegħek jidhru darba wara li taġġorna l-app. Uża l-iswiċċ biex twaqqaf il-wiri awtomatiku. Iftaħ <strong>Aħbarijiet</strong> → <strong>Noti tal-verżjonijiet</strong> biex taqra n-noti jew terġa’ tattiva l-wiri awtomatiku.",
+        "Is-superutenti jippubblikaw aħbarijiet għal kulħadd taħt <strong>Superutenti → Avviżi</strong>. Jekk immaġni ma tittellax, erġa’ pprova fl-istess editur biex ma toħloqx abbozz ieħor. Meta tagħlaq l-editur, terġa’ lura fil-paġna tal-lista fejn jinsab l-artiklu. Jekk il-link għal artiklu ma titlax, erġa’ pprova biex tiftaħ l-artiklu fl-editur."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Dehra</strong> → <strong>Kuluri</strong> biex tagħżel <strong>Tema</strong> għall-kont tiegħek. Ara <themes>Agħżel tema</themes>.",
         "Taħt <strong>Stili</strong>, agħżel id-<strong>Daqs tat-test</strong> jew l-<strong>Istil tan-navigazzjoni</strong> tiegħek. <strong>Klassiku</strong> jelenka l-konverżazzjonijiet tal-aġent ħdejn iċ-chat. <strong>Siġra</strong> telenkahom taħt l-aġent fil-menu tax-xellug u tiftaħ id-dokumenti bħala siġra.",
         "Fejn l-app tappoġġjaha, ibdel l-<strong>Ikona tal-app</strong> taħt <strong>Stili</strong>.",
-        "Biex tibdel il-lingwa ta’ Nessie, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Lingwa</strong>."
+        "Biex tibdel il-lingwa ta’ Nessie, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Lingwa</strong>.",
+        "Fil-paġni tal-web li joffru għajnuna bil-miktub biss, uża l-istess buttuna fl-istrixxa tat-titlu biex tiftaħ u tagħlaq il-pannell tal-għajnuna."
       ],
       "after": [
         "<strong>Ritratti tal-aġenti</strong> jissettja kif jinġibdu l-aġenti tat-tim tiegħek. Ara <portraits>ritratti tal-aġenti</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Agħżel liema notifiki jilħquk",
       "text": [
-        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom."
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom. Fuq il-web, jekk taqleb bejn dawn iż-żewġ paġni waqt li tkun qed tiġi ssejvjata bidla, taraha fil-paġna l-ġdida malli tiġi ssejvjata."
       ],
       "items": [
         "Taħt <strong>Push</strong>, uża <strong>Push attiv</strong> biex tikkontrolla l-kunsinna, u agħżel it-tipi taħt <strong>Ibagħtli notifika dwar</strong>. Ara <kinds>x’jibgħat kull tip</kinds>.",
         "Itfi <strong>Uri t-test tal-messaġġ</strong> biex it-test tal-messaġġi jibqa’ barra mill-notifiki push. Notifiki ta’ messaġġi diretti juru biss l-isem tal-konverżazzjoni meta jkun differenti mill-isem tal-bagħat.",
         "Meta jintwera t-test tal-messaġġi, in-notifiki għal tweġibiet ta’ aktar minn 20 kelma jistgħu juru sommarju ta’ linja waħda miktub mill-aġent. Għal tweġibiet iqsar jintwera t-test tal-messaġġ.",
-        "Ixgħel <strong>Sigħat kwieti</strong> u agħżel <strong>Bidu</strong>, <strong>Tmiem</strong> u <strong>Żona tal-ħin</strong> biex tikkalma t-twassil skont skeda.",
+        "Ixgħel <strong>Sigħat kwieti</strong> u agħżel <strong>Bidu</strong>, <strong>Tmiem</strong> u <strong>Żona tal-ħin</strong> biex tikkalma t-twassil skont skeda. Fuq il-web, jekk toħroġ mill-kamp qabel ma ddaħħal il-ħin sħiħ, jerġa’ jidher il-ħin ta’ qabel.",
         "Għal pawża fuq it-tagħmir Nessie kollu tiegħek, uża <strong>Modalità Fokus</strong> → <strong>Pawża d-distrazzjonijiet</strong>. Din tqiegħed f’pawża notifiki push, badges tal-app u enfasi mhux moqrija sakemm titfiha.",
         "Fuq browser appoġġjat, ixgħel <strong>Notifiki tal-browser</strong> u ħalli n-notifiki meta jitlob il-browser. Jekk qabel imblukkajthom, ibdel il-permess fis-settings tal-browser tiegħek."
       ]
@@ -70,7 +72,7 @@
       "title": "Sieket jew neħħi s-skiet ta’ konverżazzjoni",
       "steps": [
         "Iftaħ il-konverżazzjoni u mur għal <strong>Dettalji</strong> → <strong>Notifiki</strong>.",
-        "Ixgħel <strong>Sieket din il-konverżazzjoni</strong>.",
+        "Ixgħel <strong>Sieket din il-konverżazzjoni</strong>. Is-swiċċ juri l-għażla li ssejvjajt. M’għandekx għalfejn tistenna li l-lista tal-konversazzjonijiet tiġi aġġornata.",
         "Biex tneħħiha, erġa’ lura għas-settings tal-konverżazzjoni jew iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong> → <strong>Konverżazzjonijiet siekta</strong> u agħfas <strong>Neħħi s-skiet</strong> ħdejha."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Iftaħ il-menu tal-kont tiegħek u agħżel <strong>Issettja status</strong>, jew <strong>Editja l-istatus</strong> ladarba jkollok wieħed. Tista’ wkoll tiftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Status</strong>.",
-        "Għal wieħed komuni, ipprema <strong>F’laqgħa</strong>, <strong>Marid</strong> jew <strong>Vaganza</strong> ħdejn <strong>Żieda mgħaġġla</strong>. Jinħoloq u jitqabbad.",
+        "Għal wieħed komuni, ipprema <strong>F’laqgħa</strong>, <strong>Marid</strong> jew <strong>Vaganza</strong> ħdejn <strong>Żieda mgħaġġla</strong>. Jekk diġà ssejvjajt dak l-istatus, Nessie jattivah. Jekk il-lista ma titgħabbiex jew ma tiġġeddidx, l-ewwel agħżel <strong>Erġa’ pprova</strong>.",
         "Għal tiegħek, ipprema <strong>Status ġdid</strong>, agħżel <strong>Ikona</strong>, ikteb <strong>Tikketta</strong> u ipprema <strong>Żid status</strong>.",
-        "Fuq il-paġna tal-istatus, agħżel <strong>Ħassar awtomatikament</strong>: <strong>Qatt</strong>, jew ħin minn 15 minuta sa 24 siegħa. Status ġdid jiġi issettjat biex jitħassar wara siegħa.",
-        "Ixgħel <strong>Attiva</strong> biex juriha."
+        "Fuq il-paġna tal-istatus, agħżel <strong>Ħassar awtomatikament</strong>: <strong>Qatt</strong>, jew ħin minn 15 minuta sa 24 siegħa. Status ġdid jiġi issettjat biex jitħassar wara siegħa. Jekk bidla fuq il-web ma tiġix salvata, agħżel <strong>Erġa’ pprova</strong>.",
+        "Fuq il-web, ixgħel <strong>Attivazzjoni manwali</strong>. L-għażla tiegħek tieħu prijorità fuq l-iskeda sakemm tneħħiha jew tiskadi."
       ],
       "after": [
         "Status wieħed biss jista’ jkun imixgħel fl-istess ħin. L-istatus tiegħek jidher ukoll fil-menu tal-kont: agħżel wieħed biex juriha, jew uża <strong>Neħħi l-istatus</strong> biex titneħħa."
@@ -243,7 +245,8 @@
         "Ipprema <strong>Żid skeda</strong>."
       ],
       "after": [
-        "L-istatus jixgħel waħdu fil-ħin skedat. It-tfija bl-idejn ma twaqqafx skeda li qed taħdem."
+        "L-istatus jixgħel waħdu fil-ħin skedat. It-tfija bl-idejn ma twaqqafx skeda li qed taħdem.",
+        "Jekk jiġu ssejvjati biss xi ġranet, erġa’ pprova. Nessie taqbeż il-ġranet li diġà ssejvjajt. Jekk tneħħew biss xi ġranet, erġa’ pprova biex tneħħi l-ġranet li fadal."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Tella’ t-tema tiegħek stess",
       "text": [
-        "L-amministraturi tat-tim jistgħu jżidu temi għat-tim tagħhom. L-amministraturi tal-organizzazzjoni jistgħu jżidu temi għal tim jew għall-organizzazzjoni kollha."
+        "L-amministraturi tat-tim jistgħu jżidu temi għat-tim tagħhom. L-amministraturi tal-organizzazzjoni jistgħu jżidu temi għal tim jew għall-organizzazzjoni kollha. Fuq il-web, il-previżjoni tingħalaq jekk titlef il-permess biex ittella’ temi għat-tim jew għall-organizzazzjoni li għażilt."
       ],
       "steps": [
         "Fuq <strong>Kuluri</strong>, ipprema <strong>Tella’ tema personalizzata</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Il-kontijiet konnessi tiegħek",
       "text": [
-        "<strong>Kontijiet konnessi</strong> telenka l-logins li għandek f’servizzi oħra, b’tab wieħed għal kull skop. Google għandu paġna tiegħu, <strong>Google</strong>; ara <googleGuide>Qabbad Google Workspace</googleGuide>."
+        "<strong>Kontijiet konnessi</strong> telenka l-logins li għandek f’servizzi oħra, b’tab wieħed għal kull skop. Google għandu paġna tiegħu, <strong>Google</strong>; ara <googleGuide>Qabbad Google Workspace</googleGuide>.",
+        "Jekk servizz jitlob ċavetta jew token, daħħlu meta tqabbad is-sors fis-settings tal-bord. Il-kont imbagħad jidher hawn. Jekk lista ma titgħabbiex, agħżel l-għażla biex terġa’ tipprova ħdejn il-messaġġ ta’ żball. Xorta tista’ tiftaħ il-kontijiet li diġà ttellgħu."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Fl-aħħar ta’ <strong>Profil</strong>, fejn Nessie tiegħek tiġbor għadd tal-prodott, <strong>Għin ittejjeb Nessie</strong> għandu swiċċ wieħed: <strong>Aqsam l-għadd tal-prodott</strong>. Huwa mixgħul b’mod awtomatiku u japplika għall-browser jew l-app li qed tuża."
       ],
       "items": [
-        "Jitgħodd: l-oqsma miftuħa, il-ħin attiv, il-messaġġi mibgħuta b’suċċess jew falliment, il-ħolqien ta’ kompiti u dokumenti, il-pjattaforma u l-pajjiż approssimattiv.",
+        "Nessie jgħodd kemm-il darba jinfetħu t-taqsimiet u jkejjel il-ħin attiv skont il-pjattaforma u l-pajjiż stmat. Fuq il-web u fl-app tad-desktop jgħodd ukoll it-tentattivi biex jintbagħtu messaġġi u jinħolqu kompiti u dokumenti, kemm dawk li jirnexxu kif ukoll dawk li jfallu.",
         "Mhux inklużi: ismijiet, identifikaturi tal-kont jew tat-tagħmir, test tal-messaġġi, titoli tad-dokumenti, indirizzi tal-paġni jew pożizzjoni preċiża.",
-        "Jekk titfih, jitneħħew l-għadd li għadu ma nbagħatx. Totali ta’ kuljum li diġà ġew magħqudin ma jistgħux jitneħħew għal persuna waħda."
+        "Jekk titfih, jitneħħew l-għadd li għadu ma nbagħatx. Totali ta’ kuljum li diġà ġew magħqudin ma jistgħux jitneħħew għal persuna waħda.",
+        "Jekk l-għażla tiegħek ma tiġix issejvjata, il-kondiviżjoni tibqa’ mitfija anki jekk tibdel it-tim. Erġa’ pprova ssejvja l-għażla li titfiha qabel tagħlaq l-app jew it-tab."
       ]
     }
   }

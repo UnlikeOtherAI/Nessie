@@ -34,11 +34,11 @@
     "steps": [
       "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Emissor e numeração</strong>. Se a equipa tiver mais do que um negócio, escolha aquele que está a configurar em <strong>Entidade empresarial</strong>.",
       "Se ainda não houver nada guardado, pode escolher <strong>Preencher a partir da entidade empresarial</strong> para começar a partir do registo da entidade.",
-      "Em <strong>Dados da empresa</strong>, escreva o nome legal, a forma jurídica, a morada, os registos e os dados de contacto e de registo que têm de aparecer nos seus documentos.",
+      "Em <strong>Dados da empresa</strong>, escreva o nome legal, a forma jurídica, a morada, os números de registo comercial e de identificação fiscal e os dados de contacto e de registo que têm de aparecer nos seus documentos.",
       "Em <strong>Impostos e regras</strong>, verifique o país, escolha a moeda e registe o registo de IVA com as datas em que é válido. Escreva apenas datas que consiga comprovar. Uma data de fim desconhecida e a ausência de data de fim são respostas diferentes.",
-      "Em <strong>Aparência e logótipo</strong>, carregue um logótipo PNG ou JPEG até 2 MiB, com entre 16 e 4.096 pixels por lado. Escolha a sua posição e tamanho, o <strong>Modelo de fatura</strong> (<strong>Classic</strong>, <strong>Moderno</strong>, <strong>Mínimo</strong> ou <strong>Executivo</strong>), o tamanho do papel, a cor de destaque, o idioma da fatura e as colunas a mostrar.",
+      "Em <strong>Aparência e logótipo</strong>, carregue um logótipo PNG ou JPEG até 2 MiB, com entre 16 e 4.096 pixels por lado. Escolha a sua posição e tamanho, o <strong>Modelo de fatura</strong> (<strong>Classic</strong>, <strong>Moderno</strong>, <strong>Mínimo</strong> ou <strong>Executivo</strong>), o tamanho do papel, a cor de destaque, o idioma da fatura e as colunas a mostrar. Se a pré-visualização do logótipo falhar, tente novamente sem voltar a carregar o ficheiro nem alterar a fatura.",
       "Em <strong>Dados bancários e de pagamento</strong>, escreva a conta, as instruções de pagamento, os dias predefinidos até ao vencimento e os prazos de pagamento predefinidos.",
-      "Escolha <strong>Transferir PDF de exemplo</strong> para verificar o layout e depois <strong>Guardar dados do emissor</strong>.",
+      "Escolha <strong>Transferir PDF de exemplo</strong> para verificar o layout e depois <strong>Guardar dados do emissor</strong>. Os pedidos recentes neste dispositivo mostram o resultado mesmo que tenha deixado a denominação social em branco.",
       "Em <strong>Numeração</strong>, escolha o tipo de documento, um prefixo formado por A a Z, 0 a 9, / ou -, e o primeiro número não usado. Escolha <strong>Criar série de numeração</strong>. As faturas e as notas de crédito precisam de séries separadas."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Escreva um rascunho de fatura",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Faturas</strong> e escolha <strong>Nova fatura</strong>. O mesmo botão está na visão geral das Finanças. As predefinições do emissor podem preencher a moeda, a data de emissão, a data de vencimento e os prazos de pagamento.",
-      "Em <strong>Partes</strong>, escolha <strong>Escolher quem fatura</strong>. Adicione um pagador se outra pessoa pagar, e um contacto de entrega se for enviar o PDF por email. O contacto de entrega precisa de um endereço de email.",
+      "Em <strong>Partes</strong>, escolha <strong>Escolher quem fatura</strong>. Adicione um pagador se outra pessoa pagar, e um contacto de entrega se for enviar o PDF por email. O contacto de entrega precisa de um endereço de email. Se a página de resultados expirar, escolha <strong>Tentar novamente</strong> para voltar à primeira página. Se um cliente estiver indisponível, escolha outro na mesma janela.",
       "Para o nome no documento, escreva-o ou escolha <strong>Copiar o nome atual para este rascunho</strong>.",
       "Em <strong>Documento</strong>, verifique a moeda, as datas previstas de emissão e de vencimento, os prazos de pagamento e os dados do emissor.",
       "Em <strong>Linhas</strong>, escolha <strong>Adicionar linha</strong>. Dê a cada linha uma descrição, quantidade, preço unitário, desconto (0 se não houver) e cálculo do imposto: <strong>Sem cálculo de imposto</strong>, <strong>Imposto acrescentado ao líquido</strong> ou <strong>Imposto incluído no preço</strong>.",

@@ -24,13 +24,13 @@
     "title": "Was einen Agenten wecken kann",
     "items": [
       "<strong>Zeitplan</strong> – einmal zu einer festgelegten Zeit oder nach einem wiederkehrenden Plan wie <strong>Werktags 9:00</strong>, in der Zeitzone Ihrer Wahl.",
-      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>.",
+      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>. Gib die Minuten als ganze Zahl ab 1 ein. Bei einer Änderung des Intervalls berechnet Nessie den Zeitpunkt des nächsten Laufs neu. Änderungen an der Beschreibung lassen diesen Zeitpunkt unverändert.",
       "<strong>Ereignis</strong> – wenn in Nessie etwas geschieht, etwa wenn eine Aufgabe ihren Status ändert, ein Workflow abgeschlossen wird, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams erscheint oder Empfänger einen Newsletter öffnen.",
       "<strong>Webhook</strong>: wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Auslösers aufruft. Für Daten von Personen oder Diensten, denen Sie nicht trauen, siehe <untrusted>Unsichere Eingaben sortieren</untrusted>.",
       "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread. Seine Karte <strong>Ticket</strong> und seine Neuigkeiten kommen in eine Unterhaltung für das Projekt: bei einem privaten Agenten in die des Besitzers, bei einem geteilten Agenten in die der Person, die die Arbeit gestartet hat.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
-      "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt."
+      "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt. Ein teamweiter Auslöser nutzt die Rechte des Agenten im Team. Ein privater Auslöser nutzt Ihre Rechte."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Öffnen Sie das verbundene E-Mail-Konto. Wählen Sie unter <strong>Ordneraktionen</strong> bei <strong>Agenten für den Posteingang</strong> einen oder mehrere Agenten aus.",
       "Wenn der Posteingang die Aktion erbt, liest jeder ausgewählte Agent neue E-Mails, auf die er Zugriff hat. Eine direkt für den Posteingang festgelegte Aktion hat Vorrang. Leeren Sie die Liste, um die Standardaktion des Postfachs wiederherzustellen.",
       "Bei einem privaten Postfach wählt die Person, der es gehört, die Leser aus. Team-Admins verwalten die Leser eines gemeinsamen Postfachs.",
-      "Automatische Antworten benötigen eine eigene Freigabe. Soll ein anderer Agent private E-Mails beantworten, stoppen Sie die automatischen Antworten des bisherigen Auslösers und erteilen Sie dem neuen die Freigabe. Übernehmen Sie die Unterhaltung in Clients, um selbst zu antworten. Setzen Sie die Antworten fort, um sie dem Agenten zurückzugeben."
+      "Automatische Antworten benötigen eine eigene Freigabe. Soll ein anderer Agent private E-Mails beantworten, stoppen Sie die automatischen Antworten des bisherigen Auslösers und erteilen Sie dem neuen die Freigabe. Übernehmen Sie die Unterhaltung in Clients, um selbst zu antworten. Setzen Sie die Antworten fort, um sie dem Agenten zurückzugeben. Wenn die Berechtigung nicht geprüft werden kann, kannst du die Prüfung wiederholen, ohne die Berechtigung zu ändern."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Geben Sie unter <strong>Name des Auslösers</strong> einen Namen ein, etwa „Prüfung der Morgenlieferungen“, und wählen Sie unter <strong>Auslösertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
       "Prüfen Sie den Namen des Agenten oben im Formular und wählen Sie den <strong>Kanal</strong>, in den er schreibt.",
       "Wählen Sie unter <strong>Zeitplanmodus</strong> <strong>Einmalig</strong> und eine Zeit unter <strong>Ausführen um</strong> oder <strong>Cron</strong> für einen wiederkehrenden Plan.",
-      "Bei einem wiederkehrenden Plan wählen Sie unter <strong>Wiederholungen</strong> einen Eintrag – <strong>Stündlich</strong>, <strong>Täglich 9:00</strong>, <strong>Werktags 9:00</strong>, <strong>Wöchentlich Mo 9:00</strong> oder <strong>Monatlich am 1. um 9:00</strong> – und prüfen Sie die <strong>Zeitzone</strong>. <strong>Erweitert</strong> nimmt jede andere Taktung an. Die Zeile unter der Auswahl zeigt, wann er läuft.",
+      "Bei einem wiederkehrenden Plan wählen Sie unter <strong>Wiederholungen</strong> einen Eintrag – <strong>Stündlich</strong>, <strong>Täglich 9:00</strong>, <strong>Werktags 9:00</strong>, <strong>Wöchentlich Mo 9:00</strong> oder <strong>Monatlich am 1. um 9:00</strong> – und prüfen Sie die <strong>Zeitzone</strong>. <strong>Erweitert</strong> nimmt jede andere Taktung an. Die Zeile unter der Auswahl zeigt, wann er läuft. Eine Voreinstellung ersetzt den Zeitplan, den du selbst eingegeben hast.",
       "Bei einer Prüfung, die meist nichts findet, aktivieren Sie <strong>Stille Läufe in einer Statusmeldung bündeln</strong>: Ein Lauf ohne Neuigkeiten bearbeitet die letzte Meldung, statt eine neue hinzuzufügen.",
       "Wenn der Zeitplan sich wiederholt und Sie als Kanal den Ort gewählt haben, an dem nur Sie und der Agent sind, bekommt er dort eine eigene Unterhaltung, und das Formular zeigt <strong>Seine Updates erscheinen in einer eigenen Unterhaltung.</strong> Öffnen Sie das Formular vom Tab <strong>Auslöser</strong> einer anderen Unterhaltung als der Hauptunterhaltung des Agenten aus, bietet es zusätzlich <strong>Stattdessen in dieser Unterhaltung posten</strong>.",
       "Drücken Sie <strong>Auslöser erstellen</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Auslöser ausführen, pausieren oder korrigieren",
     "items": [
-      "<strong>Jetzt starten</strong> startet ihn sofort. Drücken Sie auf den Namen des Auslösers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>.",
-      "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn. Wenn Sie einen Dokumentauslöser pausieren, starten ausstehende Prüfungen nicht. Erreicht ein Zeitplan sein festgelegtes Ende, kann der letzte geplante Lauf noch stattfinden.",
+      "<strong>Jetzt starten</strong> startet ihn sofort. Drücken Sie auf den Namen des Auslösers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>. Während die Anfrage verarbeitet wird, kannst du die Schaltfläche nicht erneut drücken. Auf der Seite des Auslösers sehen Sie das Ergebnis der letzten Aktion.",
+      "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn. Wenn Sie einen Dokumentauslöser pausieren, starten ausstehende Prüfungen nicht. Erreicht ein Zeitplan sein festgelegtes Ende, kann der letzte geplante Lauf noch stattfinden. Ist der gespeicherte Kanal nicht verfügbar, bleibt er ausgewählt, bis Sie einen anderen wählen.",
       "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
       "Auf dem Tab <strong>Auslöser</strong> eines Agenten werden die aktiven Auslöser immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Auslöser ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> die für Sie sichtbaren erledigten Auslöser.",
       "Beim Löschen eines Ticket-Auslösers endet die Automatisierung und der Arbeitsverlauf bleibt erhalten. <strong>Pausieren</strong> Sie andere Auslöser mit Zustellungsverlauf. Öffnen Sie nach der Reaktivierung ein bereits zugewiesenes Ticket und wählen Sie neben dem Auslöser <strong>Jetzt starten</strong>. Zuweisungen während der Pause starten die Arbeit nicht automatisch.",

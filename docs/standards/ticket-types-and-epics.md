@@ -70,10 +70,46 @@ One-level epic tree (`Task.parentTaskId`). Separate from [dependencies](ticket-n
 
 - **Doorways:** Types admin = Board → Settings → **Types** (`?tab=types`, via *Manage types…* / Board settings); Type field (`TaskTypeMenu`) & Epic field (`TaskEpicField`, pushes `?task=`) in ticket dialog; board filter `?type=all|none|<id>` (`board-type-filter-action.ts`, `kind: 'menu'`, applied in `visibleTasks` like `?assignee=`, desktop shows name, phone folds into More); *Tickets in this epic* (`TaskEpicChildrenSection`, 25/page, `new-in:<epicId>` draft key, `Add existing…` via `TicketSearchPicker`, `Remove from epic`, Move up/down; writes child immediately); List view (`?view=list`). Create menu clears type/epic/labels on board/project change; creating epic drops active sprint (H8); `task.updated` refreshes open dialogs.
 
+### Selecting a ticket
+
+Epic and dependency pickers withdraw previous rows as soon as the text changes.
+Only the current search can offer a ticket, including during the typing delay.
+An empty search can list the board. A single letter asks for more text, and a
+single digit searches for that number. Enter on a pending or unmatched search
+must leave the current epic and its tickets unchanged. If the search fails,
+Retry repeats it in place with the same text. The picker offers no tickets
+until the read succeeds. On web, Retry returns focus to the search field.
+
+Failed, cancelled and archived epics remain visible in the parent picker
+with the reason they cannot be selected. Their own ticket lists keep links
+and allow removal for editors. Adding or reordering would submit a closed
+parent, so those actions are absent. A done epic can still take tickets
+until it is archived.
+
+### Retrying the tickets in an epic
+
+On web, iOS and Android, Retry on the initial read requests the first page.
+If a later page fails temporarily, keep the loaded rows and retry the same
+cursor. An access refusal hides the rows and requires a fresh first page.
+After a child joins or leaves, read the epic's progress again. A fresh first
+page replaces the rows in order. Only an appended page excludes IDs already
+on screen. The `epic-retry` and `epic-denied` ticket dialog scenes exercise
+both recovery paths. The native Projects checks cover replacement and overlap.
+
+Use the arrows in the epic dialog or the ticket's menu on mobile to swap
+adjacent loaded tickets. Move up puts this ticket before its predecessor.
+Move down puts the next ticket before this one. Never append past an unread
+page. Reread the visible pages with fresh cursors after the write. If a move
+fails, the web dialog shows the error beside the ticket the person chose.
+
 ## The List view
 
 - `BoardListView` (`?view=list`, no drag): `buildBoardListTree` orders top-level by column + board read, children by `parentPosition` then id (unranked after ranked). Omitted/unmatched epics render muted as context rows (*Shown for the tickets under it*).
 - Collapse store: `nessie.board.<boardId>.collapsed-epics` (`useCollapsedEpics`, guarded storage; filters temporarily expand). Coarse pointer 44 px targets; `<40rem` container shows mark, title, column only.
+
+## Empty filtered boards
+
+In Cards, Lines and List, a nonempty board with no matches names the active filter. With both type and assignee selected, say that no card matches both. Either filter may have matches on its own. Offer one reset per active filter and preserve the other filter and view on web, iOS and Android.
 
 ## Cards and lines
 

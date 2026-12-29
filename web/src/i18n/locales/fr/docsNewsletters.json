@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> comporte quatre lignes : <strong>Campagnes</strong>, <strong>Performances</strong>, <strong>Formulaires d’inscription</strong> et <strong>Réglages</strong>.",
       "Les modèles terminés s’ouvrent depuis <strong>Nouvelle campagne</strong> › <strong>Partir de</strong> › <strong>Modèles</strong>, et depuis <strong>Rédiger l’e-mail</strong> sur un brouillon qui n’a pas encore d’e-mail.",
-      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> regroupe les formulaires par lesquels les personnes vous écrivent.",
-      "Ouvrez une liste de contacts et appuyez sur <strong>Envoyer une newsletter à cette liste</strong> ou <strong>Formulaire d’inscription pour cette liste</strong> : la liste est déjà choisie."
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> regroupe les formulaires par lesquels les personnes vous écrivent. Si vous avez ouvert un formulaire ou une campagne depuis une liste, utilisez le bouton de retour en haut de la page pour revenir à cette liste.",
+      "Ouvrez une liste de contacts et appuyez sur <strong>Envoyer une newsletter à cette liste</strong> ou <strong>Formulaire d’inscription pour cette liste</strong> : la liste est déjà choisie. Si les listes de contacts ne se chargent pas, réessayez sans fermer la fenêtre. Le nom saisi reste en place."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Appuyez sur <strong>Utiliser ce modèle</strong>. De retour dans la campagne, appuyez sur <strong>Créer la campagne</strong> ou <strong>Ouvrir l’éditeur</strong>."
     ],
     "after": [
-      "Le modèle devient l’e-mail de la campagne, avec les couleurs, les polices et les images que vous avez choisies. Il apporte aussi un objet et un texte d’aperçu, que vous modifiez sur la page de la campagne ; sur un brouillon, il ne remplit que ceux que vous n’avez pas encore rédigés. Pour choisir à nouveau avant de créer la campagne, appuyez sur <strong>Choisir un autre modèle</strong>."
+      "Le modèle devient l’e-mail de la campagne, avec les couleurs, les polices et les images que vous avez choisies. Il apporte aussi un objet et un texte d’aperçu, que vous modifiez sur la page de la campagne ; sur un brouillon, il ne remplit que ceux que vous n’avez pas encore rédigés. Pour choisir à nouveau avant de créer la campagne, appuyez sur <strong>Choisir un autre modèle</strong>.",
+      "Pour réutiliser un e-mail, choisissez une campagne précédente. Si vous partez d’un modèle, attendez que Nessie enregistre l’objet et le texte d’aperçu avant de faire des modifications."
     ],
     "figure": {
       "alt": "La fenêtre Modèles avec Restauration et boissons choisi dans la rangée des secteurs, et quatre modèles de newsletter affichés avec des images de café.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Votre secteur</strong> : les modèles s’affichent avec les images de ce secteur tant que vous n’utilisez pas les vôtres.",
-      "<strong>Vos pages</strong> : votre site web, votre adresse e-mail et vos pages sur les réseaux sociaux. Les icônes de réseaux sociaux de chaque modèle mènent ici. Appuyez sur <strong>Ajouter une page</strong> pour chacune.",
+      "<strong>Vos pages</strong> : votre site web, votre adresse e-mail et vos pages sur les réseaux sociaux. Les icônes de réseaux sociaux de chaque modèle mènent ici. Appuyez sur <strong>Ajouter une page</strong> pour chacune. Sur le Web, si vous saisissez une adresse incomplète, le lien enregistré reste intact. Pour l’effacer, utilisez le bouton de suppression.",
       "<strong>Vos images</strong> : votre propre image pour chaque emplacement d’un modèle, comme une scène principale, une bannière ou une personne. Un emplacement vide affiche une image de votre secteur. Vos images proviennent du dossier d’images ; choisissez donc d’abord ce dossier sous <strong>Réglages</strong> › <strong>Images</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez à qui <strong>Envoyer à</strong>, et sous <strong>Partir de</strong> sélectionnez un modèle, une mise en page, l’un de vos gabarits ou une campagne passée. Appuyez sur <strong>Créer la campagne</strong>.",
       "La page de la campagne liste ce qui manque encore sous <strong>Vérifier avant l’envoi</strong>. Choisissez l’adresse <strong>De</strong>, renseignez le <strong>Nom</strong> de l’expéditeur à côté, puis rédigez l’<strong>Objet</strong> et le <strong>Texte d’aperçu</strong>. <strong>Envoyer…</strong> reste indisponible tant que le nom n’est pas renseigné.",
       "Appuyez sur <strong>Rédiger l’e-mail</strong>. L’éditeur s’ouvre.",
-      "Ajoutez des blocs depuis la liste de gauche et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. Il s’enregistre au fur et à mesure. Appuyez sur <strong>Terminé</strong> pour revenir en arrière.",
-      "Appuyez sur <strong>Envoyer un test dans ma boîte</strong> et lisez-le comme le fera un destinataire.",
+      "Ajoutez des blocs depuis la liste de gauche et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. Il s’enregistre au fur et à mesure. Appuyez sur <strong>Terminé</strong> pour revenir en arrière. Si l’enregistrement échoue, l’éditeur reste ouvert pour que vous puissiez réessayer.",
+      "Attendez que les modifications soient enregistrées avant d’envoyer un test, d’envoyer la newsletter ou de programmer son envoi. Si l’enregistrement échoue, réessayez ou annulez la modification. Appuyez sur <strong>Envoyer un test dans ma boîte</strong> et lisez-le comme le fera un destinataire.",
       "Appuyez sur <strong>Envoyer…</strong>. Nessie lit la liste et vous indique qui est laissé de côté, et pourquoi. Appuyez sur <strong>Envoyer à … personnes</strong>, ou utilisez <strong>Planifier…</strong> pour choisir une heure."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Voir les résultats d’une campagne",
     "text": [
       "Ouvrez une campagne envoyée. <strong>Vue d’ensemble</strong> indique combien de personnes l’ont ouverte, cliquée, se sont désabonnées ou ont été refusées, chacun comparé à votre moyenne, les premières 24 heures, les liens sur lesquels on a cliqué et les raisons des désabonnements. <strong>Destinataires</strong> liste chaque personne et ce qu’elle a fait, et <strong>Afficher</strong> permet de restreindre la liste, par exemple à tous ceux qui n’ont pas ouvert.",
-      "<strong>Renvoyer…</strong> envoie de nouveau la campagne aux personnes arrivées depuis dans la liste, ou à celles qui ne l’ont pas ouverte. <strong>Newsletter</strong> › <strong>Performances</strong> compare toutes vos campagnes sur une période que vous choisissez.",
-      "Dépliez la ligne d’un destinataire pour vérifier la livraison ou ouvrir sa fiche de contact.",
+      "<strong>Renvoyer…</strong> envoie de nouveau la campagne aux personnes arrivées depuis dans la liste, ou à celles qui ne l’ont pas ouverte. <strong>Newsletter</strong> › <strong>Performances</strong> compare toutes vos campagnes sur une période que vous choisissez. Les campagnes dont la proportion d’e-mails ouverts parmi les e-mails distribués est la plus élevée apparaissent en premier. Chaque campagne ayant au moins un e-mail distribué a le même poids dans le calcul des taux moyens.",
+      "Dépliez la ligne d’un destinataire pour vérifier la livraison ou ouvrir sa fiche de contact. Sur le Web, les résultats précédents disparaissent dès que vous lancez une nouvelle recherche ou modifiez un filtre.",
       "Ouvrez une campagne programmée pour vérifier les destinataires et vous envoyer un e-mail de test. Depuis le rapport initial, ouvrez un renvoi pour voir qui assure le suivi."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Dans <strong>Ajouter à votre site</strong>, appuyez sur <strong>Copier le code</strong> et collez-le dans votre site web, ou partagez le <strong>Lien vers le formulaire</strong> que Nessie héberge."
     ],
     "after": [
-      "Chaque inscription est confirmée par e-mail avant d’être prise en compte, de sorte que personne ne peut être ajouté par quelqu’un qui tape son adresse à sa place. L’onglet <strong>Inscriptions</strong> affiche chacune d’elles, signale les adresses jetables ou suspectes, et peut renvoyer la confirmation.",
+      "Chaque inscription est confirmée par e-mail avant d’être prise en compte, de sorte que personne ne peut être ajouté par quelqu’un qui tape son adresse à sa place. L’onglet <strong>Inscriptions</strong> affiche chacune d’elles, signale les adresses jetables ou suspectes, et peut renvoyer la confirmation. Si le lien de confirmation expire, les visiteurs peuvent sélectionner le titre du formulaire pour le rouvrir tant qu’il accepte encore des réponses.",
       "Dépliez une inscription bloquée pour en connaître la raison."
     ]
   },
@@ -193,7 +194,7 @@
       "Utilisez <strong>Fréquence</strong> pour choisir des alertes individuelles ou un digest. Pour un message dans Nessie, utilisez <strong>Message de</strong> pour choisir votre Assistant personnel ou un autre agent avec lequel vous pouvez discuter dans cette équipe."
     ],
     "after": [
-      "Si votre agent choisi devient indisponible, sélectionnez un agent disponible pour reprendre les messages. Les alertes par e-mail attendent une boîte de réception d’équipe connectée et reprennent automatiquement lorsqu’une est disponible."
+      "Si votre agent n’est plus disponible, choisissez-en un autre pour recevoir à nouveau des messages. Vous pouvez aussi passer à l’e-mail ou désactiver les alertes sans choisir de remplaçant. Les alertes par e-mail reprennent automatiquement dès qu’une boîte de l’équipe est connectée et disponible."
     ]
   },
   "contact": {

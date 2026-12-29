@@ -88,7 +88,9 @@
   "registry": {
     "title": "Pregledajte registar alata",
     "text": [
-      "Registar navodi svaki alat koji agent može dobiti: one koje isporučuje Nessie, one iz povezanih aplikacija i one iz uparene sesije."
+      "Registar navodi svaki alat koji agent može dobiti: one koje isporučuje Nessie, one iz povezanih aplikacija i one iz uparene sesije.",
+      "Samo superkorisnici instalacije mogu otvoriti <strong>Superkorisnici → Povratne informacije o alatima sustava</strong>. Pretražite prijave po izrazu ili ih filtrirajte po točnom nazivu alata. Kad promijenite izraz, zadržava se odabrani redoslijed po datumu.",
+      "Ako pretraživanje po značenju nije dostupno, i dalje možete pretraživati tekst prijava. Ako se prijava ili popis ne učita, odaberite <strong>Pokušaj ponovno</strong> kako biste zadržali filtre."
     ],
     "steps": [
       "Otvorite <strong>Administracija</strong> → <strong>Napredno</strong> → <strong>Registar alata</strong>.",

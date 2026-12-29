@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check the required Channel selector for shared email triggers",
+  "changes": [
+    "The browser journeys now match the required labels on Create and Edit. They check the selected channel’s name and ID as well as the saved destination."
+  ]
+}

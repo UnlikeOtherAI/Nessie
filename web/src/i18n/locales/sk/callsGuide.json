@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Odpovede</strong> ukazuje každú osobu ako <strong>Čaká sa na odpoveď</strong>, <strong>Prijaté</strong>, <strong>Odmietnuté</strong>, <strong>Zmeškané</strong> alebo <strong>Zrušený</strong>.",
-      "<strong>Zrušiť hovor</strong> zastaví zvonenie predtým, než sa niekto pripojí. <strong>Ukončiť hovor</strong> ukončí hovor, ktorý práve prebieha.",
-      "Kanál má naraz jeden hovor. Ak už jeden beží, <strong>Hovor už prebieha</strong> ponúkne <strong>Pripojiť sa k existujúcemu hovoru</strong>."
+      "<strong>Zrušiť hovor</strong> zastaví zvonenie predtým, než sa niekto pripojí. <strong>Ukončiť hovor</strong> ukončí hovor, ktorý práve prebieha. Samotným zatvorením okna hovor neukončíte. Ak ste hovor začali alebo prijali, ovládanie znova otvoríte tlačidlom hovoru v záhlaví chatu. Pri krátkom výpadku pripojenia zostane ovládanie hovoru dostupné.",
+      "Kanál má naraz jeden hovor. Ak už jeden beží, <strong>Hovor už prebieha</strong> ponúkne <strong>Pripojiť sa k existujúcemu hovoru</strong>. Ak požiadavka na ukončenie hovoru príde neskoro, ďalší hovor nepreruší."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Stlačte <strong>Prijať</strong> a otvorte stretnutie, alebo <strong>Odmietnuť</strong>, ak sa nechcete pripojiť."
     ],
     "after": [
-      "Zvonenie je počas režimu sústredenia a tichých hodín ticho. Ak je hovor už otvorený, okno to oznámi a stále sa môžete pripojiť cez odkaz."
+      "Ak sa hovor skončí, kým Nessie ukladá vašu odpoveď, môžete hneď prijať ďalší hovor. Po skončení schôdze odkaz na pripojenie zmizne.",
+      "Zvonenie je počas režimu sústredenia a tichých hodín ticho. Ak je hovor už otvorený, okno to oznámi a stále sa môžete pripojiť cez odkaz. Ak sa odpoveď neuložila, stlačte rovnaké tlačidlo znova, kým pozvánka platí."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Ak to Nessie vyžiada, stlačte <strong>Pripojiť Google</strong> a povoľte vytváranie odkazov Google Meet. Pozri <accounts>pripojené účty</accounts>.",
       "<strong>Microsoft Teams.</strong> Stlačte <strong>Pripojiť Microsoft</strong>. Stretnutia v Teams vyžadujú pracovný alebo školský účet. Každé stretnutie sa rezervuje na jednu hodinu a po nej sa dá pripojiť.",
-      "Ak máte pripojených viac účtov Microsoft, odpojte ten, ktorý sa nemá používať."
+      "Ak máte k tej istej službe pripojených viac účtov, pre Google otvorte <strong>Pripojené účty</strong> a pre Microsoft <strong>Spravovať Microsoft 365</strong>. Odpojte účet, ktorý nechcete používať."
     ]
   },
   "meetings": {

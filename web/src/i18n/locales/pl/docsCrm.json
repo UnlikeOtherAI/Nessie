@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> wymienia wszystkich. Otwórz wiersz, by pokazać każdy etap cyklu życia osobno.",
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> zawiera listę wszystkich osób. Użyj strzałki obok nazwy, aby zobaczyć etapy cyklu życia. Jeśli żaden etap się nie pojawi, w menu znajdziesz wyjaśnienie.",
       "W sekcji <strong>Kontakty</strong> znajdziesz też <strong>Jeszcze nie w CRM</strong>, <strong>Formularze kontaktowe</strong>, swoje <strong>Listy</strong> oraz — jeśli są — <strong>Sugestie scalenia</strong>.",
       "<strong>Clients</strong> › <strong>Firmy</strong> ma <strong>Wszystkie</strong> dla firm oraz <strong>Lokalizacje</strong> dla ich sklepów, biur i obiektów.",
       "W rozmowie dane klienta obok mają <strong>Otwórz osobę</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "CRM twojego zespołu to DeepCRM, połączony z zespołem automatycznie. Jeśli strona informuje, że rekordy klientów nie są skonfigurowane, właściciel lub administrator zespołu naciska <strong>Sprawdź połączenie z CRM</strong>, co otwiera stronę aplikacji DeepCRM."
+      "CRM twojego zespołu to DeepCRM, połączony z zespołem automatycznie. Jeśli strona informuje, że rekordy klientów nie są skonfigurowane, właściciel lub administrator zespołu naciska <strong>Sprawdź połączenie z CRM</strong>, co otwiera stronę aplikacji DeepCRM. Ten sam komunikat pojawia się w kalendarzu, gdy szukasz klienta przed skonfigurowaniem bazy klientów zespołu."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupuj osoby na listach",
     "text": [
-      "Lista to nazwana grupa kontaktów do jednego celu, na przykład gości warsztatów albo listy telefonów. Kontakt może być na kilku listach, a wszyscy w zespole je widzą. Naciśnij <strong>+</strong> obok <strong>Kontakty</strong> › <strong>Nowa lista</strong>, nadaj jej <strong>Nazwę</strong> i naciśnij <strong>Utwórz listę</strong>. Dodawaj osoby przez <strong>Dodaj do listy</strong> w ich wierszach.",
+      "Lista to nazwana grupa kontaktów do jednego celu, na przykład gości warsztatów albo listy telefonów. Kontakt może być na kilku listach, a wszyscy w zespole je widzą. Naciśnij <strong>+</strong> obok <strong>Kontakty</strong> › <strong>Nowa lista</strong>, nadaj jej <strong>Nazwę</strong> i naciśnij <strong>Utwórz listę</strong>. Dodawaj osoby przez <strong>Dodaj do listy</strong> w ich wierszach. W przeglądarce wybierz nazwę listy, aby ją zmienić. Naciśnij Enter, aby zapisać, lub Esc, aby anulować.",
       "Na stronie listy zaczynasz <newsletters>newsletter</newsletters> albo <outreach>wysyłkę zbiorczą</outreach> do niej. Usunięcie listy zachowuje wszystkie osoby z niej jako kontakty."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Otwórz kogoś z <strong>Osób</strong>. <strong>Przegląd</strong> pokazuje, kim jest, jej kolejne działania, ostatnią notatkę i relacje. <strong>Oś czasu</strong> to historia: naciśnij <strong>Dodaj notatkę</strong> albo <strong>Zapisz kontakt</strong> przy rozmowie telefonicznej, spotkaniu lub e-mailu. <strong>Rozmowy</strong> wymienia każdą rozmowę z nią we wszystkich kanałach, a <strong>Szczegóły</strong> zawierają jej pola.",
       "Naciśnij <strong>Add follow-up</strong> dla czegoś do wykonania później. Pojawia się w <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Przypisując adres do rekordu, możesz wyświetlić więcej wyników lub utworzyć rekord bez wychodzenia z wyszukiwarki."
+      "Przypisując adres do rekordu, możesz wyświetlić więcej wyników lub utworzyć rekord bez wychodzenia z wyszukiwarki. Podczas powiązywania lub scalania kontaktów poprzednie wyniki znikają po zmianie wyszukiwanego tekstu. Jeśli wyszukiwanie się nie powiedzie, możesz je powtórzyć.",
+      "Jeśli powiązane adresy e-mail lub numery telefonów się nie wczytają, spróbuj ponownie w rekordzie tej osoby. Pozostałe pola pozostaną widoczne."
     ],
     "figure": {
       "alt": "Rekord osoby w CRM, z jej danymi, etapem cyklu życia, kolejnymi działaniami i ostatnią notatką.",
@@ -61,19 +62,19 @@
     "text": [
       "Przejdź do <strong>Firmy</strong> › <strong>Wszystkie</strong> i naciśnij <strong>Dodaj firmę</strong>. Rekord firmy ma <strong>Szczegóły</strong>, <strong>Następne kroki</strong> i <strong>Relacje</strong>. Gdy twój CRM ma skonfigurowane odpowiadające typy rekordów, <strong>Osoby</strong> i <strong>Lokalizacje</strong> pokazują jej pracowników i obiekty. W sekcji <strong>Lokalizacje</strong> <strong>Dodaj lokalizację</strong> zapisuje sklep, biuro lub obiekt.",
       "Jeśli w sekcji <strong>Lokalizacje</strong> widać, że CRM twojego zespołu nie jest jeszcze dla nich skonfigurowany, poproś właściciela lub administratora zespołu o otwarcie sekcji <strong>Clients</strong>. Konfiguracja zakończy się wtedy automatycznie.",
-      "Użyj przycisków pod listą, aby przejrzeć więcej firm i lokalizacji w swoim zespole.",
-      "Otwórz <strong>Relacje</strong>, by zobaczyć lub powiązać istniejące rekordy. Każda <strong>Relacja</strong> czyta się jak jedno zdanie, pokazujące, kto z kim jest powiązany: <strong>Kontakty → pracuje w → Piekarnia Harbour</strong>. Naciśnij <strong>Wybierz z Kontaktów</strong>, wybierz osobę, a potem sprawdź <strong>To połączy</strong>, zanim naciśniesz <strong>Połącz rekord</strong>. <strong>Zmień</strong> ponownie otwiera wyszukiwanie; <strong>Anuluj</strong> zamyka je bez dodania powiązania. Niektóre relacje pozwalają najpierw wybrać typ rekordu. <strong>Rozłącz</strong> usuwa tylko powiązanie i zostawia rekord. Nazwy relacji i typy rekordów pochodzą z twojego CRM. Definicje o identycznych nazwach zachowują osobne powiązania; sprawdź rekordy połączone poniżej i zapytaj administratora CRM, jeśli nie jesteś pewny, której definicji użyć. Aby przejrzeć wszystkie rekordy bieżącego typu, otwórz <strong>Szczegóły</strong> → <strong>Otwórz katalog rekordów</strong>."
+      "Użyj przycisków pod listą, aby przejrzeć więcej firm i lokalizacji w swoim zespole. Jeśli lista się nie wczyta, możesz spróbować ponownie bez ponownego wpisywania szukanej frazy.",
+      "Otwórz <strong>Relacje</strong>, by zobaczyć lub powiązać istniejące rekordy. Każda <strong>Relacja</strong> czyta się jak jedno zdanie, pokazujące, kto z kim jest powiązany: <strong>Kontakty → pracuje w → Piekarnia Harbour</strong>. Naciśnij <strong>Wybierz z Kontaktów</strong>, wybierz osobę, a potem sprawdź <strong>To połączy</strong>, zanim naciśniesz <strong>Połącz rekord</strong>. <strong>Zmień</strong> ponownie otwiera wyszukiwanie; <strong>Anuluj</strong> zamyka je bez dodania powiązania. Niektóre relacje pozwalają najpierw wybrać typ rekordu. <strong>Rozłącz</strong> usuwa tylko powiązanie i zostawia rekord. Nazwy relacji i typy rekordów pochodzą z twojego CRM. Definicje o identycznych nazwach zachowują osobne powiązania; sprawdź rekordy połączone poniżej i zapytaj administratora CRM, jeśli nie jesteś pewny, której definicji użyć. Aby przejrzeć wszystkie rekordy bieżącego typu, otwórz <strong>Szczegóły</strong> → <strong>Otwórz katalog rekordów</strong>. Jeśli wyszukiwanie w CRM się nie powiedzie, spróbuj ponownie z tym samym tekstem i typem rekordu. Powiązanie pozostanie bez zmian."
     ]
   },
   "tidy": {
     "title": "Porządkuj rekordy",
     "items": [
-      "<strong>Jeszcze nie w CRM</strong> wymienia osoby, które do ciebie napisały, ale nie mają rekordu. Naciśnij <strong>Połącz</strong>, by przypiąć je do właściwej osoby, albo <strong>Utwórz osobę</strong>.",
-      "Otwórz <strong>Sugestie scalania</strong> w <strong>Kontakty</strong> lub użyj karty na <strong>Dashboard</strong>. Sprawdź, dlaczego rekordy zostały dopasowane, na przykład przez wspólny numer telefonu, adres e-mail lub nazwę. <strong>Scalanie</strong> otwiera przegląd, w którym wybierasz, który kontakt zachować. <strong>Cofanie scalania</strong> cofa scalanie. <strong>Powiązanie</strong> otwiera kontakt, aby wybrać jego rekord CRM. Odrzuć sugestię, aby usunąć ją z otwartej listy.",
+      "<strong>Jeszcze nie w CRM</strong> wymienia osoby, które do ciebie napisały, ale nie mają rekordu. Naciśnij <strong>Połącz</strong>, by przypiąć je do właściwej osoby, albo <strong>Utwórz osobę</strong>. W wersji internetowej poprzednie wyniki znikają, gdy tylko rozpoczniesz nowe wyszukiwanie lub zmienisz filtr.",
+      "Otwórz <strong>Sugestie scalania</strong> w <strong>Kontakty</strong> lub użyj karty na <strong>Dashboard</strong>. Sprawdź, dlaczego rekordy zostały dopasowane, na przykład przez wspólny numer telefonu, adres e-mail lub nazwę. <strong>Scalanie</strong> otwiera przegląd, w którym wybierasz, który kontakt zachować. <strong>Cofanie scalania</strong> cofa scalanie. <strong>Powiązanie</strong> otwiera kontakt, aby wybrać jego rekord CRM. Odrzuć sugestię, aby usunąć ją z otwartej listy. Aby ponownie otworzyć sugestię, znajdź ją na liście odrzuconych sugestii.",
       "Gdy klient w wiadomości podaje nowy szczegół — nowego współpracownika, numer telefonu — blok <strong>Znaleziono w tej wiadomości</strong> proponuje jego dodanie. Naciśnij <strong>Dodaj</strong> albo odrzuć.",
       "<strong>Pola</strong>, na górze Osób i Firm, pozwalają właścicielowi lub administratorowi zespołu dodać pola niestandardowe, na przykład numer członkostwa albo datę umowy.",
       "Otwórz osobę lub firmę i wybierz <strong>Usuń</strong> z działań na stronie (w sekcji <strong>Więcej</strong> na wąskich ekranach). Potwierdź, by usunąć ją z aktywnych widoków bez wymazywania. Reguły relacji mogą blokować usunięcie albo także usuwać powiązane rekordy i łącza. Notatki to niezależne rekordy: użyj <strong>Otwórz rekord</strong> przy wpisie na osi czasu, by usunąć go osobno.",
-      "Aby przywrócić osobę, otwórz <strong>Osoby</strong> → <strong>Usunięte</strong>. Katalogi firm i innych rekordów mają <strong>Pokaż rekordy</strong> → <strong>Usunięte</strong>. Otwórz rekord i wybierz <strong>Przywróć</strong>. Przeładowanie zachowuje wybrany widok. DeepCRM sprawdza twoje bieżące uprawnienia i może odmówić przywrócenia, które koliduje z bieżącymi rekordami lub powiązaniami.",
+      "Aby przywrócić osobę, otwórz <strong>Osoby</strong> → <strong>Usunięte</strong>. Katalogi firm i innych rekordów mają <strong>Pokaż rekordy</strong> → <strong>Usunięte</strong>. Otwórz rekord i wybierz <strong>Przywróć</strong>. Przeładowanie zachowuje wybrany widok. DeepCRM sprawdza twoje bieżące uprawnienia i może odmówić przywrócenia, które koliduje z bieżącymi rekordami lub powiązaniami. Jeśli nie ma wyników, wyczyść pole wyszukiwania, aby zobaczyć wszystkie usunięte rekordy. W razie problemu z konfiguracją CRM komunikat wskaże, kto może go rozwiązać.",
       "Jeśli CRM prosi o potwierdzenie, sprawdź je, zanim naciśniesz <strong>Potwierdź</strong>. Zamknięcie zachowuje oczekującą czynność dostępną w tej karcie przeglądarki po przeładowaniu. Jeśli odpowiedź zaginie, użyj <strong>Sprawdź rekord</strong>; Nessie odczytuje oryginalny rekord, nie powtarzając zmiany. Nieznany wynik pozostaje nieznany, dopóki nie można go sprawdzić.",
       "Żądanie do CRM, które wymaga zatwierdzenia przez innego administratora, pozostaje tu zablokowane, także po przeładowaniu. Ta strona nie może wznowić tego zatwierdzenia, bo jego kontynuacja nie została zachowana. Poproś uprawnionego administratora CRM o osobne sprawdzenie rekordu. <strong>Sprawdź rekord</strong> odczytuje tylko bieżący stan rekordu; nie zatwierdza żądania."
     ]

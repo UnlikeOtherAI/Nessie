@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom'
 
 import { devSnapshot } from '../../../lib/dev-snapshots'
 import { executorKeys } from '../../../facades/executors/keys'
-import { TranscriptSchema } from '../../../facades/executors/use-session-transcript'
+import { TranscriptSchema, useSessionTranscript } from '../../../facades/executors/use-session-transcript'
+import { isTemporarySessionReadFailure, type ExecutorSessionToolView } from '../../../facades/executors/session-transport'
 import { ExecutorTranscript } from './ExecutorTranscript'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
@@ -34,6 +35,17 @@ const unavailableComposer: ExecutorSessionConversation = {
   messages: [], sendMode: null, canInterrupt: false, truncated: false, capturedAt: new Date(0).toISOString(),
 }
 
+/** Keep the last messages without mounting the live requests, terminal or composer. */
+const SavedConversation = ({ executorId, sessionId, view }: {
+  executorId: string
+  sessionId: string
+  view: ExecutorSessionToolView
+}) => {
+  const transcript = useSessionTranscript(executorId, sessionId, false)
+  return <ExecutorTranscript legacy={view.conversation?.messages ?? []}
+    events={view.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION ? transcript.data?.events : undefined} />
+}
+
 /**
  * One piece of coding work, watched. This is the whole screen, and both
  * addresses that lead to it render it: Dev's own (`/dev/:computer/:task`) and
@@ -55,24 +67,25 @@ const NativeExecutorSessionWatch = ({
   const view = useExecutorSessionView(executorId, sessionId)
   const toolRoot = useRef<HTMLDivElement>(null)
   const live = view.isSuccess && view.isFetchedAfterMount && !view.isPaused
+  const failed = view.isError || view.isPaused
+  const unavailable = view.isError && !isTemporarySessionReadFailure(view.error)
   useSessionSiteAgent(toolRoot, executorId, sessionId, live ? view.data : undefined)
-  const session = view.data?.session
+  const session = unavailable ? undefined : view.data?.session
   const streaming = view.data?.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
   // Who may close is the computer's own answer, and only its administrators
   // are given it. Asking as anybody else would be a refusal, so nobody else
-  // asks â€” exactly as a computer's page decides it.
+  // asks — exactly as a computer's page decides it.
   const access = useExecutorAccess(executorId)
-  const canManage = access.data?.executorId === executorId && access.data.canManage === true
-  const coding = useExecutorCodingSessions(executorId, canManage)
-  const record = coding.data?.sessions.find((candidate) => candidate.sessionId === sessionId)
+  const coding = useExecutorCodingSessions(executorId, access.isSuccess && !access.isPaused ? access.data : undefined)
+  const record = coding?.sessions.find((candidate) => candidate.sessionId === sessionId)
   const closable = Boolean(
-    live && canManage && !coding.isError && coding.data?.canClose && record && record.origin !== 'external'
+    live && coding?.canClose && record && record.origin !== 'external'
     && record.status !== 'closed' && record.status !== 'failed',
   )
   const close = useCloseExecutorCodingSession(executorId)
   const onClose = () => {
-    if (!record) return
+    if (!closable || !record || record.closing || close.isPending) return
     setCloseFailed(false)
     close.mutate({ ownerKey: record.ownerKey, sessionId }, {
       // A close is a request the machine answers on its next heartbeat. The
@@ -109,8 +122,8 @@ const NativeExecutorSessionWatch = ({
         title={session?.title ?? t('session.title')}
       />
       <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <QueryState query={{ ...view, isError: view.isError && !view.data }} loadingVariant="detail"
-          loadingLabel={t('session.loading')} errorLabel={t('session.error')}>
+        <QueryState query={{ isError: failed, isLoading: !live && !failed, refetch: view.refetch }} loadingVariant="detail"
+          loadingLabel={t('session.loading')} errorLabel={t(unavailable ? 'session.error' : 'session.refreshError')}>
           {() => view.data ? (
             <>
               {closeFailed ? (
@@ -136,7 +149,7 @@ const NativeExecutorSessionWatch = ({
                     folder: session.root,
                     program: EXECUTOR_CODING_AGENT_LABELS[session.agent],
                   })}
-                  {external ? ` Â· ${dev('watch.existing')}` : ''}
+                  {external ? ` · ${dev('watch.existing')}` : ''}
                 </p>
               ) : null}
               {record?.ticketWork?.ticket ? (
@@ -182,6 +195,9 @@ const NativeExecutorSessionWatch = ({
             </>
           ) : null}
         </QueryState>
+        {!live && !unavailable && view.data ? (
+          <SavedConversation executorId={executorId} sessionId={sessionId} view={view.data} />
+        ) : null}
       </div>
       {live && view.data?.canShare ? (
         <ExecutorSessionSharing

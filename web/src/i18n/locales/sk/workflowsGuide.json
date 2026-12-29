@@ -27,21 +27,23 @@
     "title": "Nakreslite pracovný postup",
     "steps": [
       "Otvorte <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Pracovné postupy</strong> a vyberte <strong>Nový pracovný postup</strong>.",
-      "Dajte mu názov do poľa hore.",
-      "Prvý krok pridajte z dlaždíc vľavo na plátne alebo kliknite pravým tlačidlom na plátno. Na dotykovej obrazovke podržte prst. Pracovný postup zvyčajne začína krokom spúšťača.",
+      "Dajte mu názov do poľa hore. Ak odídete pred vytvorením pracovného postupu, v rovnakom tíme a prehliadači znova otvorte nový postup. Obnoví sa váš koncept.",
+      "Prvý krok pridajte z dlaždíc vľavo na plátne alebo kliknite pravým tlačidlom na plátno. Na dotykovej obrazovke podržte prst. Ak chcete začať spúšťačom, vyberte <strong>Spúšťače</strong> a potom typ spúšťača.",
       "Ďalší krok pridajte tlačidlom <strong>+</strong> na výstupe predchádzajúceho kroku. Nový krok sa umiestni za ním a pripojí sa.",
-      "Vyberte krok, aby sa otvorili <strong>Nastavenia kroku</strong>. Dajte mu <strong>Názov</strong> a vyplňte polia pre jeho druh.",
-      "Vyberte <strong>Vytvoriť pracovný postup</strong>. Odvtedy sa pracovný postup ukladá sám, ako ho meníte."
+      "Vyberte krok, aby sa otvorili <strong>Nastavenia kroku</strong>. Dajte mu <strong>Názov</strong> a vyplňte polia pre jeho druh. Pri úprave brány podľa čísla podmienky spoznáte jej výsledok aj tlačidlo na odstránenie. Na webe prejdite tabulátorom na názov kroku a stlačením klávesu Enter alebo medzerníka otvorte jeho nastavenia.",
+      "Vyberte <strong>Vytvoriť pracovný postup</strong>. Odvtedy sa pracovný postup ukladá sám, ako ho meníte. Pri odchode z editora Nessie odošle všetky čakajúce zmeny. Ak sa počas ukladania preruší pripojenie, skúste uložiť zmeny znova bez spustenia pracovného postupu."
     ],
     "items": [
-      "<strong>Prepojenia:</strong> presuňte myšou z výstupu kroku na ďalší krok. Každý krok musí byť súčasťou jedného reťazca. Z kroku vedie jedno prepojenie von, okrem klasifikátora, ktorý má jedno pre každý výsledok. Vetvy sa nemôžu znova spojiť a reťazec sa nemôže zacykliť.",
+      "<strong>Prepojenia:</strong> presuňte myšou z výstupu kroku na ďalší krok. Na webe môžete výstup a potom vstup ďalšieho kroku vybrať aj kliknutím, ťuknutím, klávesom Enter alebo medzerníkom. Výber zrušíte klávesom Esc. Každý krok musí byť súčasťou jedného reťazca. Z kroku vedie jedno prepojenie von, okrem klasifikátora, ktorý má jedno pre každý výsledok. Vetvy sa nemôžu znova spojiť a reťazec sa nemôže zacykliť. Pri bodovaní sa prvý rozsah vždy začína od 0. Pri pridaní rozsahu sa rozdelí posledný rozsah, do ktorého sa zmestí ďalšia počiatočná hodnota.",
       "<strong>Pohyb:</strong> <strong>Vybrať (V)</strong> presúva kroky a <strong>Posúvať (H)</strong> posúva plátno. <strong>Zobraziť všetky kroky</strong> zmestí celý pracovný postup na obrazovku.",
       "<strong>Odstránenie kroku:</strong> vyberte ho a zvoľte <strong>Odstrániť krok</strong> alebo stlačte Delete. Nessie sa najprv opýta, lebo späť sa to nedá vrátiť.",
       "<strong>V aplikáciách pre telefón:</strong> presuňte krok prstom, aby ste ho premiestnili. Ak chcete prepojiť dva kroky, ťuknite na výstup prvého a vyberte ďalší zo zoznamu."
     ],
     "after": [
-      "Ak niekto iný uloží ten istý pracovný postup, kým ho upravujete, hlavička zobrazí <strong>Niekto iný tento pracovný postup uložil — vaše plátno sa zachová</strong>. Vyberte <strong>Ponechať moje</strong>, aby sa uložilo vaše, alebo <strong>Vziať ich</strong>, aby sa načítalo ich.",
-      "Môžete tiež požiadať svojho osobného asistenta, aby pripravil pracovný postup, a potom ho tu otvorte."
+      "Ak niekto iný uloží ten istý pracovný postup, kým ho upravujete, hlavička zobrazí <strong>Niekto iný tento pracovný postup uložil — vaše plátno sa zachová</strong>. Vyberte <strong>Ponechať moje</strong>, aby sa uložilo vaše, alebo <strong>Vziať ich</strong>, aby sa načítalo ich. V upozornení nájdete obe možnosti. Ak si ponecháte svoje zmeny, prepíšete novšiu verziu. Ak sa uložený pracovný postup nenačíta, skúste to znova, aby ste videli jeho kroky. Keď načítate verziu druhého používateľa, názov a kroky pracovného postupu z tejto verzie nahradia vaše úpravy.",
+      "Môžete tiež požiadať svojho osobného asistenta, aby pripravil pracovný postup, a potom ho tu otvorte.",
+      "Ak na webe vrátite späť zmenu, ktorú sa nepodarilo uložiť, a potom ju obnovíte, znova sa zobrazí možnosť Skúsiť znova.",
+      "Ak sa na webe počas vytvárania pracovného postupu vrátite späť, editor zostane zatvorený. Neskoršie zmeny zostanú v koncepte."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Ak chcete výsledok preniesť z jedného kroku do ďalšieho, použite <strong>Použiť výstup predchádzajúceho kroku</strong> alebo do poľa vložte znak, napríklad <code>steps.STEP.output.result</code>, v dvojitých zložených zátvorkách. Nessie ho doplní, keď beh prebehne.",
-      "Importované pracovné postupy môžu obsahovať aj krok <strong>Spustiť prostredie</strong>."
+      "Importované pracovné postupy môžu obsahovať aj krok <strong>Spustiť prostredie</strong>.",
+      "V kroku transformácie vyberte pole z ukážky a pozrite si jeho hodnotu. Ak chcete vložiť celú cestu, nechajte zdroj prázdny. Ak ako zdroj zadáte výstup niektorého z predchádzajúcich krokov, cesta sa začne od neho."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Pri <strong>Vybrať jednu možnosť</strong> pomenujte dva až 16 výsledkov a napíšte, kedy vybrať každý z nich. Nastavte <strong>Minimálnu istotu (%)</strong>, aby sa pochybné odpovede poslali do <strong>Nie som si istý</strong>. Pri hodnote 0 sa vždy vezme najlepší odhad.",
       "Pri <strong>Áno alebo nie</strong> nastavte <strong>Áno od (%)</strong> a ak to pomôže, opíšte, čo sa počíta ako áno a ako nie.",
       "Pri <strong>Skóre</strong> opíšte <strong>Stupnicu</strong> v dvoch až desiatich úrovniach, najnižšiu prvú, a potom rozdeľte hodnoty 0 až 100 do najviac ôsmich <strong>Rozsahov</strong>.",
-      "Pri každom výsledku vyberte <strong>Pokračovať na vlastnej ceste</strong> alebo <strong>Zastaviť tu</strong>. Aspoň jeden musí pokračovať.",
+      "Pri každom výsledku vyberte <strong>Pokračovať na vlastnej ceste</strong> alebo <strong>Zastaviť tu</strong>. Aspoň jeden musí pokračovať. Nové možnosti a bodové pásma preskočia názvy, ktoré sa už používajú.",
       "Pridajte kroky za každý výsledok jeho vlastným <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Opravte zlyhaný alebo zablokovaný beh",
     "steps": [
-      "V zozname pracovných postupov vyberte <strong>Čo zlyhalo?</strong>, alebo otvorte beh z jeho inštalácie.",
+      "V zozname pracovných postupov vyberte <strong>Čo zlyhalo?</strong>, alebo otvorte beh z jeho inštalácie. Ak sa odkaz na spustenie alebo plán tiketu neotvorí, skúste to znova. Po zatvorení spustenia sa jeho ID odstráni z adresy v prehliadači.",
       "Prečítajte si chybu v behu a v kroku, ktorý zlyhal. <strong>Vstup</strong> a <strong>Výstup</strong> ukazujú, čo krok dostal a vrátil.",
       "Opravte príčinu a potom vyberte <strong>Skúsiť znova</strong>. Nessie spustí nový beh a ukáže, ktorého behu je opakovaním."
     ],
@@ -146,7 +149,8 @@
       "<strong>Preskočiť</strong> obíde čakajúci alebo zablokovaný krok."
     ],
     "after": [
-      "Tieto ovládacie prvky sú pre vlastníkov a správcov organizácie. Beh, ktorý zlyhá s hláškou <strong>Tento pracovný postup beží ako služba. Na spustenie tohto kroku agenta ho musí spustiť človek.</strong>, sa spustil automaticky: ak ho chcete spustiť s vlastnými oprávneniami, vyberte <strong>Spustiť beh</strong>."
+      "Tieto ovládacie prvky sú pre vlastníkov a správcov organizácie. Beh, ktorý zlyhá s hláškou <strong>Tento pracovný postup beží ako služba. Na spustenie tohto kroku agenta ho musí spustiť človek.</strong>, sa spustil automaticky: ak ho chcete spustiť s vlastnými oprávneniami, vyberte <strong>Spustiť beh</strong>.",
+      "Keď beh pozastavíte alebo zrušíte, tlačidlá na schválenie zmiznú. Stav overíte výberom možnosti <strong>Obnoviť beh</strong>."
     ]
   },
   "transfer": {

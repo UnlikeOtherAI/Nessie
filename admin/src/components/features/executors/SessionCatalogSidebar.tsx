@@ -102,7 +102,7 @@ export const SessionCatalogSidebar = ({ host, otherSessions, sections, tasks, no
   sections: ExecutorSessionCatalog['sections']
   tasks: readonly CatalogTask[]
   now: number
-  query: { isPending: boolean; isError: boolean; refetch: () => unknown }
+  query: { isPending: boolean; isError: boolean; onRetry: () => void }
   more?: { busy: boolean; onPress: () => void }
 }) => {
   const { t } = useTranslation('executors')
@@ -127,17 +127,20 @@ export const SessionCatalogSidebar = ({ host, otherSessions, sections, tasks, no
   // - beside T3 or each other, a section per source, newest first;
   // - a single source alone keeps Working / Settled.
   const reportedGroups = (): SidebarMenuGroup[] => {
-    if ((query.isPending || query.isError) && !tasks.length) {
-      return hasT3 ? [] : [{
-        id: 'session-catalog-state',
-        header: { label: t('sessions.list') },
-        items: query.isError
-          ? { status: 'error', message: t('sessions.error'), retryLabel: common('retry'), onRetry: () => { void query.refetch() } }
-          : { status: 'loading', label: t('sessions.loading') },
+    const error: SidebarMenuGroup = {
+      id: 'session-catalog-state',
+      header: { label: t('sessions.list') },
+      items: { status: 'error', message: t('sessions.error'), retryLabel: common('retry'), onRetry: query.onRetry },
+    }
+    if (!tasks.length) {
+      if (query.isError) return [error]
+      if (query.isPending) return hasT3 ? [] : [{
+        id: 'session-catalog-state', header: { label: t('sessions.list') },
+        items: { status: 'loading', label: t('sessions.loading') },
       }]
     }
     const renderTask = (task: CatalogTask) => nativeSidebarRow(task, now, pathname, selectedSource)
-    const pages: SidebarMenuGroup[] = more ? [{
+    const pages: SidebarMenuGroup[] = query.isError ? [error] : more ? [{
       id: 'dev-session-pages',
       items: { status: 'ready', items: [], more: { ...more, label: t('catalog.more') } },
     }] : []

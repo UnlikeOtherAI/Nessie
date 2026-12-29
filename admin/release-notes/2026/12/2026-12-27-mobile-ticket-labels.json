@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Create a board’s first label from a ticket on mobile",
+  "changes": [
+    "On iOS and Android, open Labels on a ticket and type a name even when the board has no labels yet.",
+    "On Android, deselecting a label you just created now clears its check mark."
+  ]
+}

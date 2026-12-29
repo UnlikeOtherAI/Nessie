@@ -90,10 +90,13 @@ struct AdvancedToolFeedbackScreen: View {
   }
 
   private func search() {
-    query = String(typed.advancedTrimmed.prefix(500))
+    let phrase = String(typed.advancedTrimmed.prefix(500))
+    if group.isEmpty && query.isEmpty != phrase.isEmpty {
+      sort = phrase.isEmpty ? "newest" : "similarity"
+    }
+    query = phrase
     tool = String(typedTool.advancedTrimmed.prefix(100))
     page = 1
-    if group.isEmpty { sort = query.isEmpty ? "newest" : "similarity" }
   }
 
   @ViewBuilder private func reports(_ found: ChatValue) -> some View {

@@ -59,7 +59,7 @@
         "<strong>Administravimas</strong> → <strong>Žmonės</strong> → <strong>Apžvalga</strong> skiltyje <strong>Žmonės ir organizacija</strong>: kai laukiama kvietimų, jų eilutė atveria Žmones skirtuke <strong>Laukiantys kvietimai</strong>."
       ],
       "after": [
-        "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones."
+        "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones. Jei „Nessie“ nepavyksta įkelti jūsų prieigos prie organizacijos teisių arba komandų sąrašo, pasirinkite „Bandyti dar kartą“."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Jei skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> rodoma <strong>Automatinė komandos prieiga po prisijungimo</strong>, galite naudoti patvirtintą įmonės el. pašto domeną žmonėms į komandas pridėti, kai jie prisijungia."
       ],
       "steps": [
-        "Būdami organizacijos administratoriumi paspauskite <strong>Pridėti domeną</strong> ir įveskite domeną, kurį valdo jūsų organizacija.",
+        "Kaip organizacijos administratorius įveskite organizacijos valdomą el. pašto domeną, pavyzdžiui, example.com. Pasirinkite <strong>Pridėti domeną</strong>.",
         "Į DNS pridėkite Nessie pateiktą TXT įrašą. Paspauskite <strong>Patikrinti DNS dabar</strong>, tada patikrinkite dar kartą praėjus bent dešimčiai minučių.",
-        "Pasirinkite <strong>Komandos, į kurias pridėti žmones</strong>. Įjunkite <strong>Automatiškai pridėti žmones iš [domain]</strong> ir patvirtinkite pasirinkdami <strong>Įjungti ir pridėti žmones</strong>."
+        "Pasirinkite <strong>Komandos, į kurias pridėti žmones</strong>. Įjunkite <strong>Automatiškai pridėti žmones iš [domain]</strong> ir patvirtinkite pasirinkdami <strong>Įjungti ir pridėti žmones</strong>. Jei pasikeitus pasirinktoms komandoms patvirtinimo langas užsidaro, prieš bandydami dar kartą patikrinkite komandas."
       ],
       "after": [
         "Žmonės prisijungia kaip pasirinktų komandų nariai. Esami tinkantys nariai įjungiami fone, kai taisyklę įjungiate. Pristabdžius taisyklę nauji žmonės nebepridedami. Jau prisijungę žmonės išlaiko prieigą."
@@ -111,7 +111,7 @@
       "steps": [
         "Atidarykite projektą, tada <strong>Nustatymai</strong> → <strong>Žmonės</strong>, ir paspauskite <strong>Kviesti svečią</strong>. Arba skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> paspauskite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti svečią</strong>.",
         "Įveskite jo el. pašto adresą ir, jei norite, vardą.",
-        "Pažymėkite projektus, kuriuose jis dirbs, ir paspauskite <strong>Siųsti kvietimą</strong>."
+        "Jei sąrašo nepavyko įkelti, bandykite dar kartą ir prieš siųsdami kvietimą patikrinkite, kurie projektai vis dar pažymėti. Pažymėkite projektus, kuriuose jis dirbs, ir paspauskite <strong>Siųsti kvietimą</strong>."
       ],
       "after": [
         "Svečias mato atvirus projekto kanalus ir privačius kanalus, į kuriuos jį įtraukiate. Jei norite ką nors nuo jo paslėpti, padarykite kanalą ar dokumentų erdvę privačią ir jo neįtraukite.",
@@ -137,7 +137,7 @@
       "title": "Pasirinkite tinkamą prieigos lygį",
       "text": [
         "Skiltyje Administravimas → Žmonės pasirinkite komandai pagal numatytuosius nustatymus pasiekiamas skiltis. Atverkite nario kortelę ir leiskite arba uždrauskite jam pasiekti skiltį. Numatytieji nustatymai taikomi ir naujiems nariams. Dokumentai ir kanalai visada pasiekiami. Finansams taikomi atskiri leidimai.",
-        "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų."
+        "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų. Jei pakeitimo išsaugoti nepavyks, matysite paskutinį išsaugotą vaidmenį ir galėsite bandyti dar kartą."
       ],
       "items": [
         "<strong>Savininkas</strong> ir <strong>Administratorius</strong> yra valdymo vaidmenys. Organizacijos savininkai ir administratoriai gali administruoti organizaciją ir, kai atsiskaitymai priglobti, tvarkyti jos mokėjimus. Komandos valdymo vaidmuo taikomas tai komandai.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Skiltyje <strong>Kalendorius</strong> paspauskite <strong>Nustatymai</strong> ir pridėkite savo <strong>Brigados</strong>, <strong>Vietos</strong> ir <strong>Transporto priemonės ir patalpos</strong>. Verta tai padaryti tam, ką naudojate kas savaitę. Kitiems atvejams įrašykite vietą ir pasirinkite žmones jau tada, kai reikia.",
-        "Paspauskite <strong>Pamainos</strong>, tada <strong>Nauja pamaina</strong>. Suteikite jai pavadinimą ir laiką, pasirinkite brigadą arba žmones ir nurodykite, kur ji vyks.",
-        "Pridėkite, ko dar reikia. <strong>Kelionė</strong> suplanuoja kelią į darbą ir atgal. <strong>Transporto priemonės, patalpos ir įranga</strong> rezervuoja jai furgoną. <strong>Projektas, užduotis ar klientas</strong> susieja su darbu. <strong>Kartoti</strong> pakartoja ją kas savaitę arba pagal darbo ir poilsio dienas.",
-        "Kol planuojate, paspauskite <strong>Išsaugoti kaip juodraštį</strong>. Kai savaitė tinka, paspauskite virš jos esantį <strong>Paskelbti</strong>, ir visiems pranešama vieną kartą.",
-        "Tą pačią savaitę galite matyti pagal <strong>Asmuo</strong>, <strong>Brigada</strong>, <strong>Projektas</strong>, <strong>Vieta</strong> arba <strong>Transporto priemonė ar patalpa</strong>. Vilkite pamainą į kitą dieną ar kitą eilutę, kad ją perkeltumėte. <strong>Kopijuoti šią savaitę</strong> tuo pačiu būdu suplanuoja kelias kitas savaites."
+        "Paspauskite <strong>Pamainos</strong>, tada <strong>Nauja pamaina</strong>. Suteikite jai pavadinimą ir laiką, pasirinkite brigadą arba žmones ir nurodykite, kur ji vyks. Dienos ir mėnesio rodiniuose naudojama pasirinkta data. Savaitės ir sąrašo rodiniuose naudojama šiandienos data, jei ji matoma, kitu atveju – pirma rodoma diena.",
+        "Pridėkite, ko dar reikia. <strong>Kelionė</strong> suplanuoja kelią į darbą ir atgal. <strong>Transporto priemonės, patalpos ir įranga</strong> rezervuoja jai furgoną. <strong>Projektas, užduotis ar klientas</strong> susieja su darbu. <strong>Kartoti</strong> pakartoja ją kas savaitę arba pagal darbo ir poilsio dienas. Jei rodomi ne visi klientų paieškos rezultatai, bandykite dar kartą arba pasirinkite vieną iš rodomų klientų.",
+        "Kol planuojate, paspauskite <strong>Išsaugoti kaip juodraštį</strong>. Kai savaitė tinka, paspauskite virš jos esantį <strong>Paskelbti</strong>, ir visiems pranešama vieną kartą. Žiniatinklyje paspaudus „Enter“ pavadinimo lauke išsaugomas juodraštis. Keliones skelbkite iš pamainos. Abiem kryptimis galite keisti vairuotoją ir atstumą, vykdami į darbą – išvykimo laiką ir vietą, o grįždami – atvykimo laiką ir vietą.",
+        "Tą pačią savaitę galite matyti pagal <strong>Asmuo</strong>, <strong>Brigada</strong>, <strong>Projektas</strong>, <strong>Vieta</strong> arba <strong>Transporto priemonė ar patalpa</strong>. Vilkite pamainą į kitą dieną ar kitą eilutę, kad ją perkeltumėte. <strong>Kopijuoti šią savaitę</strong> tuo pačiu būdu suplanuoja kelias kitas savaites. Jei kopijavimas sustoja, lieka pasirinktos tik tos savaitės, į kurias „Nessie“ dar nebandė kopijuoti pamainų. Prieš vėl pasirinkdami nurodytą savaitę patikrinkite, ar joje jau yra juodraščių."
       ],
       "after": [
         "Nessie pažymi, kas vertas dėmesio: žmogus dviejose pamainose vienu metu, nesantis arba dirba ne darbo valandomis, per trumpa kelionė, per mažai poilsio, furgonas paimtas du kartus arba per mažai žmonių. Nessie įspėja, bet niekada neblokuoja.",
         "Tam, kas planavo pamainą, pranešama, kai kas nors iš jos dalyvių negali dalyvauti. Jei pamainai dar reikia žmonių, bet kuris komandos narys gali paspausti <strong>Prisiimti šią pamainą</strong>.",
-        "Tai, kas suplanuota projektui, užduočiai ar klientui, taip pat išvardyta jo atskirame puslapyje, skiltyje <strong>Suplanuota</strong>."
+        "Tai, kas suplanuota projektui, užduočiai ar klientui, taip pat išvardyta jo atskirame puslapyje, skiltyje <strong>Suplanuota</strong>.",
+        "Kai žiniatinklyje šalinate pasikartojantį įvykį ar pamainą, kaskart pažymima tik ta data. Jei norite pašalinti ir kitas datas, pasirinkite jas iš naujo.",
+        "Dienos rodinyje rodyklėmis pereinama po vieną dieną. Skelbiami tik tos dienos juodraščiai. Jei vieta išsaugota, o pamaina ne, palikite išsaugotą vietą pasirinktą ir bandykite dar kartą."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Kiekvienas žmogus pats pasirenka, ką komanda mato iš jo kalendoriaus: <strong>Pavadinimus, vietas ir dalyvius</strong>, <strong>Pavadinimus ir vietas</strong>, <strong>Tik užimtumą</strong> arba <strong>Nieko</strong>. Niekas negali šio pasirinkimo pakeisti už kitą žmogų, net organizacijos savininkas ar administratorius. Darbo laikas ir nebuvimas visada rodomi."
       ],
       "steps": [
-        "Atidarykite <strong>Klientai</strong> ir paspauskite <strong>Komanda</strong>, esančią skiltyje <strong>Kalendoriai</strong>. Norėdami matyti ir savo laiką, paspauskite <strong>Nustatymai</strong>, tada <strong>Prijungti Google Calendar</strong> arba <strong>Prijungti Outlook</strong>. Tada jūsų paskyra bus išvardyta skiltyje <strong>Kalendoriai</strong>: paspauskite ją, kad atvertumėte savo savaitę.",
+        "Atidarykite <strong>Klientai</strong> ir paspauskite <strong>Komanda</strong>, esančią skiltyje <strong>Kalendoriai</strong>. Norėdami matyti ir savo laiką, paspauskite <strong>Nustatymai</strong>, tada <strong>Prijungti Google Calendar</strong> arba <strong>Prijungti Outlook</strong>. Tada jūsų paskyra bus išvardyta skiltyje <strong>Kalendoriai</strong>: paspauskite ją, kad atvertumėte savo savaitę. Paskyrą galite prijungti net ir tada, kai jau tvarkote kalendorių „Nessie“. Jei parinktys neįkeliamos, čia bandykite dar kartą. Čia rodomi tik tie paslaugų teikėjai, kuriems leidžiama prieiga prie kalendoriaus.",
         "Pasirinkite <strong>Diena</strong>, <strong>Savaitė</strong> arba <strong>Mėnuo</strong>. Mėnesio rodinyje matyti, kiek užimta kiekviena diena ir kas išvykęs. Paspauskite dieną, kad pamatytumėte jos valandas. Paspauskite <strong>Visi</strong>, kad pasirinktumėte rodomus žmones, arba paspauskite vardą, kad pamatytumėte to žmogaus savaitę.",
-        "Skiltyje <strong>Nustatymai</strong> patikrinkite <strong>Jūsų darbo laikas</strong>. Iš pradžių nurodyta nuo pirmadienio iki penktadienio, nuo 09:00 iki 17:00: pakeiskite laikus arba išjunkite dieną, kurios nedirbate. Atostogas pridėkite skiltyje <strong>Nebuvimas</strong>. Darbo laikas nurodomas jūsų laiko juostoje.",
-        "Pasirinkite susitikimo trukmę – <strong>30 min</strong>, <strong>1 val.</strong> arba <strong>2 val.</strong>, tada paspauskite žalią bloką skiltyje <strong>Visiems laisva</strong> arba paspauskite <strong>Suplanuoti susitikimą</strong>.",
-        "Suteikite susitikimui pavadinimą, patikrinkite dalyvius ir paspauskite <strong>Sukurti ir pakviesti</strong>. Susitikimas atsiras jūsų kalendoriuje, o kvietimus išsiųs jūsų kalendorius."
+        "Skiltyje <strong>Nustatymai</strong> patikrinkite <strong>Jūsų darbo laikas</strong>. Iš pradžių nurodyta nuo pirmadienio iki penktadienio, nuo 09:00 iki 17:00: pakeiskite laikus arba išjunkite dieną, kurios nedirbate. Atostogas pridėkite skiltyje <strong>Nebuvimas</strong>. Darbo laikas nurodomas jūsų laiko juostoje. Jei išsaugoti nepavyksta, bandykite dar kartą išsaugoti įspėjime nurodytą nuostatą.",
+        "Pasirinkite susitikimo trukmę – <strong>30 min</strong>, <strong>1 val.</strong> arba <strong>2 val.</strong>, tada paspauskite žalią bloką skiltyje <strong>Visiems laisva</strong> arba paspauskite <strong>Suplanuoti susitikimą</strong>. Jei nėra nė vieno pasiekiamo kalendoriaus paslaugų teikėjo, „Nessie“ apie tai praneša iš anksto. Tik skaitomame kalendoriuje galite matyti laisvą laiką, bet negalite kurti susitikimų.",
+        "Norėdami suplanuoti susitikimą, leiskite keisti tik vieną šios komandos „Google“ arba „Outlook“ kalendorių. Jei ką nors reikia nustatyti, „Nessie“ parodys, ką daryti, dar prieš įvedant susitikimo duomenis. Suteikite susitikimui pavadinimą, patikrinkite dalyvius ir paspauskite <strong>Sukurti ir pakviesti</strong>. Susitikimas atsiras jūsų kalendoriuje, o kvietimus išsiųs jūsų kalendorius."
       ],
       "after": [
         "Eilutė su užrašu <strong>Kalendorius neprijungtas</strong>, <strong>Kalendoriaus dabar nepavyksta nuskaityti</strong> arba <strong>Komandai nieko nerodo iš savo kalendoriaus</strong> niekada neskaičiuojama kaip laisva. Vis tiek galite pakviesti tą žmogų.",
@@ -217,13 +219,13 @@
         "Įvykis atima laiką tik iš jame nurodytų žmonių. Bendroms įmonės atostogoms pažymėkite <strong>Visi komandos nariai</strong>, o jei data tik priminimas, nenurodykite nė vieno. Niekam nieko nesiunčiama."
       ],
       "steps": [
-        "Atidarykite <strong>Kalendorius</strong>, paspauskite <strong>Nustatymai</strong>, tada <strong>Kalendoriai</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>.",
+        "Atidarykite <strong>Kalendorius</strong>, paspauskite <strong>Nustatymai</strong>, tada <strong>Kalendoriai</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>. Jei projektai neįkeliami, bandykite dar kartą. Jei jūsų projektas nebepasiekiamas, pasirinkite kitą projektą arba visą komandą.",
         "Skiltyje <strong>Komanda</strong> kalendorius rodomas kaip eilutė virš žmonių. Paspauskite pliuso ženklą šalia jo pavadinimo, kad pridėtumėte įvykį. Jis taip pat išvardytas meniu skiltyje <strong>Kalendoriai</strong>: paspauskite jį ten, kad pamatytumėte tik šį kalendorių.",
         "Suteikite įvykiui pavadinimą ir laiką, įtraukite žmones, iš kurių jis atima laiką, ir paspauskite <strong>Paskelbti</strong>. Atostogoms pažymėkite <strong>Šie žmonės nesantys</strong>, tada jie rodomi kaip nesantys. Paspauskite <strong>Kartoti</strong>, jei įvykis kartojasi kas savaitę ar mėnesį.",
         "Paspauskite įvykį, kad jį atvertumėte, tada <strong>Keisti</strong> arba <strong>Pašalinti</strong>. Skiltyje <strong>Nustatymai</strong> <strong>Pervadinti</strong> suteikia kalendoriui naują pavadinimą, <strong>Pašalinti</strong> pašalina jį kartu su įvykiais, o <strong>Kas gali juos keisti</strong> leidžia komandos kalendorių keisti tik keliems žmonėms."
       ],
       "after": [
-        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>."
+        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>. Jei „Nessie“ nepavyksta patikrinti jūsų kalendoriaus paskyrų, bandykite dar kartą čia."
       ]
     },
     "supervised": {

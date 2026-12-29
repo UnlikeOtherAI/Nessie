@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Explain an empty Computer sessions list",
+  "changes": [
+    "On the web, Computer sessions now tells you when there are no sessions yet or when Nessie is waiting for T3 Code."
+  ]
+}

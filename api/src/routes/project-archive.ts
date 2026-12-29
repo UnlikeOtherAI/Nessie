@@ -58,7 +58,7 @@ export const registerProjectArchiveRoutes = (app: FastifyInstance, deps: RouteDe
           await tx.dashboardWidget.updateMany({ where: { dashboard: { projectId } },
             data: { archivedProjectDatasetId: null } })
         }
-        return mapProjectRecord(updated)
+        return mapProjectRecord(updated, { viewerCanManageArchive: true })
       })
       await emitAuditEvent(deps.prisma, { actorContext: actor, action: `project.${action === 'archive' ? 'archived' : 'restored'}`,
         resourceType: 'project', resourceId: projectId, outcome: 'success' })

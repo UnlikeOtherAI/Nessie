@@ -55,6 +55,8 @@ internal fun OrgLoaded(
     session: AdminSession,
     path: String,
     failure: String? = null,
+    /** Pages that edit access must lose their controls when a refresh fails. */
+    discardOnFailure: Boolean = false,
     /** Milliseconds until the next silent read, for an answer that is still moving. */
     poll: (JSONObject) -> Long? = { null },
     /** Copy for a refusal this page explains itself. */
@@ -75,6 +77,7 @@ internal fun OrgLoaded(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
+                if (discardOnFailure) answer = null
                 problem = refusal(error) ?: failure ?: session.orgMessage(error)
                 return@LaunchedEffect
             }

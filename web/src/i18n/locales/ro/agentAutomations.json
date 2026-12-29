@@ -24,13 +24,13 @@
     "title": "Ce poate trezi un agent",
     "items": [
       "<strong>Program</strong> — o singură dată, la o oră stabilită, sau după un program care se repetă, cum ar fi <strong>Zilele lucrătoare, 9:00</strong>, în fusul orar pe care îl alegeți.",
-      "<strong>Interval</strong> — la fiecare câteva minute, de la o primă rulare aleasă de dumneavoastră, opțional până la ora <strong>Oprește după</strong>.",
+      "<strong>Interval</strong> — la fiecare câteva minute, de la o primă rulare aleasă de dumneavoastră, opțional până la ora <strong>Oprește după</strong>. Introdu un număr întreg de minute, de cel puțin 1. La schimbarea intervalului, Nessie recalculează ora următoarei rulări. Editarea descrierii nu schimbă această oră.",
       "<strong>Eveniment</strong> — atunci când se întâmplă ceva în Nessie, de exemplu când o sarcină își schimbă starea, când se termină un flux de lucru, când apare un comentariu nou pe pagina de Facebook sau pe contul de Instagram al echipei ori când destinatarii deschid un buletin informativ.",
       "<strong>Webhook</strong>: când un alt serviciu apelează Nessie cu cheia proprie a acestui declanșator. Pentru date de la persoane sau servicii în care nu aveți încredere, vedeți <untrusted>Sortați intrările nesigure</untrusted>.",
       "<strong>Modificarea unui tichet</strong> — când o persoană atribuie un tichet agentului sau îl mută într-o coloană de început al lucrului. Fiecare tichet are propriul fir de lucru. Cardul <strong>Tichet</strong> și noutățile lui ajung într-o conversație a proiectului: a proprietarului, la un agent privat, sau a persoanei care a pornit lucrul, la un agent partajat.",
       "<strong>Modificarea unui document</strong> — după ce o persoană salvează un document de proiect pe care agentul îl urmărește. Agentul analizează modificarea într-un fir de discuție.",
       "<strong>E-mail primit</strong> — atunci când sosește un e-mail într-o cutie poștală: <strong>Revizuiește e-mailul</strong>, <strong>Pregătește un răspuns</strong> sau <strong>Răspunde automat</strong>.",
-      "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>."
+      "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>. Un declanșator pentru întreaga echipă folosește permisiunile agentului în echipă. Un declanșator privat folosește permisiunile dvs."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Deschideți contul de e-mail conectat. În <strong>Acțiuni pentru dosare</strong>, alegeți unul sau mai mulți agenți în <strong>Cititori ai mesajelor primite</strong>.",
       "Dacă dosarul de mesaje primite moștenește acțiunea, fiecare agent selectat citește mesajele noi la care are acces. O acțiune stabilită direct pentru dosar are prioritate. Goliți lista pentru a restabili acțiunea implicită a căsuței poștale.",
       "Proprietarul unei căsuțe poștale private îi alege cititorii. Administratorii echipei aleg cititorii unei căsuțe partajate.",
-      "Răspunsurile automate necesită o permisiune separată. Pentru a schimba agentul care răspunde la e-mailurile private, opriți răspunsurile automate ale declanșatorului actual și autorizați-l pe cel nou. În Clients, preluați conversația ca să răspundeți personal. Reluați răspunsurile pentru a o reda agentului."
+      "Răspunsurile automate necesită o permisiune separată. Pentru a schimba agentul care răspunde la e-mailurile private, opriți răspunsurile automate ale declanșatorului actual și autorizați-l pe cel nou. În Clients, preluați conversația ca să răspundeți personal. Reluați răspunsurile pentru a o reda agentului. Dacă verificarea permisiunii eșuează, poți încerca din nou fără să o modifici."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Dați-i un <strong>Numele declanșatorului</strong>, de exemplu „Verificarea livrărilor de dimineață”, iar la <strong>Tipul declanșatorului</strong> alegeți <strong>Program</strong>.",
       "Verificați numele agentului din partea de sus a formularului și alegeți <strong>Canal</strong> în care publică.",
       "La <strong>Modul de programare</strong>, alegeți <strong>O singură dată</strong> și o oră la <strong>Rulează la</strong>, sau <strong>Cron</strong> pentru un program care se repetă.",
-      "Pentru un program care se repetă, alegeți unul la <strong>Se repetă</strong> — <strong>Orar</strong>, <strong>Zilnic, 9:00</strong>, <strong>Zilele lucrătoare, 9:00</strong>, <strong>Săptămânal, luni 9:00</strong> sau <strong>Lunar, ziua 1, 9:00</strong> — și verificați <strong>Fus orar</strong>. <strong>Avansat</strong> acceptă orice altă programare. Rândul de sub opțiuni arată când rulează.",
+      "Pentru un program care se repetă, alegeți unul la <strong>Se repetă</strong> — <strong>Orar</strong>, <strong>Zilnic, 9:00</strong>, <strong>Zilele lucrătoare, 9:00</strong>, <strong>Săptămânal, luni 9:00</strong> sau <strong>Lunar, ziua 1, 9:00</strong> — și verificați <strong>Fus orar</strong>. <strong>Avansat</strong> acceptă orice altă programare. Rândul de sub opțiuni arată când rulează. Dacă alegeți o opțiune prestabilită, aceasta înlocuiește programul personalizat introdus.",
       "Pentru o verificare care de obicei nu găsește nimic, activați <strong>Grupează rulările fără noutăți într-un singur mesaj de stare</strong>: o rulare fără nimic nou modifică ultimul mesaj în loc să adauge unul nou.",
       "Dacă programarea se repetă și ai ales să publici acolo unde sunteți doar tu și agentul, programarea primește acolo o conversație proprie, iar formularul spune <strong>Actualizările programate vor apărea într-o conversație separată.</strong> Deschis din fila <strong>Declanșatoare</strong> a unei conversații care nu este conversația principală a agentului, formularul oferă și <strong>Publică în schimb în această conversație</strong>.",
       "Apăsați <strong>Creați declanșatorul</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Rulați, puneți pe pauză sau reparați un declanșator",
     "items": [
-      "<strong>Rulează acum</strong> îl pornește imediat. Apăsați numele declanșatorului ca să deschideți pagina lui, unde rularea apare la <strong>Livrări recente</strong>.",
-      "<strong>Pune pe pauză</strong> îl oprește până apăsați <strong>Reia</strong>. <strong>Editați</strong> îl modifică. Dacă puneți pe pauză un declanșator pentru documente, verificările aflate în așteptare nu pornesc. Când o planificare ajunge la termenul stabilit, ultima execuție programată poate avea loc în continuare.",
+      "<strong>Rulează acum</strong> îl pornește imediat. Apăsați numele declanșatorului ca să deschideți pagina lui, unde rularea apare la <strong>Livrări recente</strong>. Nu poți apăsa din nou butonul cât timp se procesează cererea. Pagina declanșatorului arată rezultatul ultimei acțiuni.",
+      "<strong>Pune pe pauză</strong> îl oprește până apăsați <strong>Reia</strong>. <strong>Editați</strong> îl modifică. Dacă puneți pe pauză un declanșator pentru documente, verificările aflate în așteptare nu pornesc. Când o planificare ajunge la termenul stabilit, ultima execuție programată poate avea loc în continuare. În cazul în care canalul salvat nu este disponibil, acesta rămâne selectat până când alegeți altul.",
       "Un program setat să ruleze o singură dată trece sub <strong>Gata</strong> după ce ora lui a trecut: un rând cu momentul rulării și cu modul în care s-a încheiat. Apăsați rândul ca să îl deschideți. Ca să îl rulați din nou, apăsați <strong>Editează</strong> pe pagina lui și dați-i o oră nouă; revine printre programele active.",
       "Pe fila <strong>Declanșatoare</strong> a unui agent, declanșatoarele active sunt mereu afișate integral, deasupra celor încheiate. Lista celor încheiate este împărțită în pagini; schimbați paginile în partea de jos. În <strong>Automatizări</strong>, filtrul <strong>Gata</strong> afișează declanșatoarele încheiate la care aveți acces.",
       "Ștergerea unui declanșator de tichete păstrează istoricul lucrului. <strong>Puneți pe pauză</strong> celelalte declanșatoare care au istoric de livrări. După reluare, deschideți tichetul deja atribuit și alegeți „<strong>Rulează acum</strong>” lângă declanșator. Atribuirile făcute în timpul pauzei nu pornesc lucrul automat.",

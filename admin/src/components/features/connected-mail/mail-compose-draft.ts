@@ -38,6 +38,8 @@ export type MailComposeDraft = {
   forwardedAttachments?: ForwardedMailAttachmentDraft[]
   /** Durable action identity for a provider draft created by this composer. */
   gmailDraftId?: string
+  /** After Undo, the provider owns both the text and the attachments. */
+  gmailUndoDraftId?: string
   /** Universal held-send state across Gmail, Microsoft 365, and SMTP/IMAP. */
   heldSend?: { actionId: string; draftId?: string; sendAfter: string; source: ConnectedMailSource }
   /** Persisted before a create/send so a reload can replay the same action. */
@@ -211,6 +213,9 @@ export const reviveMailComposeDraft = (stored: unknown): MailComposeDraft | null
   if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return null
   const record = stored as Record<string, unknown>
   const hasFields = ['bcc', 'body', 'cc', 'subject', 'to'].every((key) => typeof record[key] === 'string')
+  if (isUuid(record.gmailUndoDraftId) && isUuid(record.requestId)) {
+    return { ...emptyDraft, gmailUndoDraftId: record.gmailUndoDraftId, requestId: record.requestId }
+  }
   const held = record.gmailHeldSend
   const gmailHeldSend = held && typeof held === 'object' && !Array.isArray(held)
     && isUuid((held as { draftId?: unknown }).draftId)

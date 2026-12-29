@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formule i oblikovanje.</strong> Formule, formati brojeva, fontovi, boje, ivice, zamrznuti redovi i kolone, i više listova u jednom spreadsheetu rade. <strong>Format</strong> prikazuje ili skriva traku za oblikovanje.",
         "<strong>Sortiranje.</strong> Izaberite opseg i pritisnite <strong>Sortiraj…</strong>. Sortirajte po jednoj ili više kolona i označite <strong>Podaci imaju red zaglavlja</strong> da zaglavlja ostanu na vrhu.",
-        "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrednostima koje označite ili po uslovu kao što je <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad tabele navodi filtere u upotrebi; <strong>Obriši sve</strong> ih uklanja. Kada se vrednosti promene, <strong>Primeni ponovo</strong> ponovo proverava redove prema filterima.",
-        "<strong>Pronađi &amp; zameni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapa veličinu slova, poklapa cele ćelije, pretražuje unutar formula ili koristi regularne izraze.",
-        "<strong>Preko celog ekrana.</strong> Ispunjava prozor mrežom.",
+        "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrednostima koje označite ili po uslovu kao što je <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad tabele navodi filtere u upotrebi; <strong>Obriši sve</strong> ih uklanja. Kada se vrednosti promene, <strong>Primeni ponovo</strong> ponovo proverava redove prema filterima. Za prvi filter izaberite opseg sa redom zaglavlja ili samo jednu ćeliju ako želite da koristite ceo list.",
+        "<strong>Pronađi &amp; zameni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapa veličinu slova, poklapa cele ćelije, pretražuje unutar formula ili koristi regularne izraze. Videćete broj izmenjenih ćelija i adrese do tri ćelije koje nije bilo moguće izmeniti. Izaberite opseg pre otvaranja pretrage. Opseg ostaje isti dok se krećete kroz rezultate. Opcija „Zameni sve” obrađuje do 200 pronađenih ćelija odjednom. Ako ih ima još, izaberite manji opseg. Pretraga obuhvata i redove sa praznom ćelijom u koloni A. Posle izmene pretrage sačekajte nove rezultate pre zamene.",
+        "<strong>Preko celog ekrana.</strong> Ispunjava prozor mrežom. Za povratak pritisnite isto dugme ili taster Esc.",
         "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je izaberete, a zatim je ponovo dodirnite da je izmenite. Prevucite okrugle ručice da izaberete opseg ili dodirnite zaglavlje za ceo red ili kolonu. Dok pišete formulu, dodir na ćeliju unosi njenu adresu. Da promenite širinu kolone, izaberite je i prevucite ručicu na njenom zaglavlju.",
         "Kada u mobilnoj aplikaciji nalepite opseg, prazne ćelije brišu sadržaj odgovarajućih odredišnih ćelija. Ako pretražujete samo jedan list, pretraga se nastavlja na sledećem listu koji otvorite."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheet nema nacrt i nema Objavi: ono što ukucate čuva se odmah. Verzije su vaša mreža sigurnosti."
       ],
       "items": [
-        "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti.",
-        "Nessie takođe sam pravi verziju pre bilo koje destruktivne radnje, kao što je brisanje redova, posle nekoliko mirnih minuta i na svakih 200 izmena. Obaveštenje kaže šta se desilo i ko je to uradio, uz <strong>Vrati</strong> pored.",
-        "<strong>Istorija</strong> navodi verzije. Preuzmite bilo koju kao .xlsx ili je vratite; trenutno stanje se prvo čuva kao verzija, pa vraćanje ništa ne gubi."
+        "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti. Ako čuvanje ne uspe, uneti naziv ostaje. Ako vraćanje ne uspe, pokušajte ponovo iz obaveštenja ili prozora za potvrdu. Polje za naziv je svaki put prazno. Ako ga ostavite praznim, Nessie koristi podrazumevani naziv na vašem jeziku.",
+        "Nessie takođe sam pravi verziju pre bilo koje destruktivne radnje, kao što je brisanje redova, posle nekoliko mirnih minuta i na svakih 200 izmena. Obaveštenje prikazuje šta se promenilo i ko je uneo izmenu. Dugme <strong>Vrati</strong> se prikazuje samo ako možete da uređujete tabelu.",
+        "<strong>Istorija</strong> navodi verzije. Preuzmite bilo koju kao .xlsx ili je vratite; trenutno stanje se prvo čuva kao verzija, pa vraćanje ništa ne gubi. Ako se istorija ne učita, pokušajte ponovo na istom panelu."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Pritisnite <strong>Izvoz</strong>.",
         "Izaberite <strong>Excel radna sveska (.xlsx) — svi listovi</strong>, ili <strong>CSV (.csv) — jedan list, vrednosti kako su prikazane</strong>, pa list.",
-        "Pritisnite <strong>Preuzmi</strong>."
+        "Pritisnite <strong>Preuzmi</strong>. Ako izvoz ne uspe, format i list ostaju izabrani."
       ],
       "after": [
         "U radnoj knjizi programa Excel retci skriveni filtrom ostaju skriveni. Radna knjiga ne zadržava pravila filtra.",

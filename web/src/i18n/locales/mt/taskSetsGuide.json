@@ -26,13 +26,14 @@
     "title": "Oħloq xogħol bil-gruppi",
     "steps": [
       "Agħżel <strong>Xogħol bil-gruppi ġdid</strong>.",
-      "Agħtih <strong>Isem</strong> u <strong>Għan</strong>.",
+      "Agħtih <strong>Isem</strong> u <strong>Għan</strong>. Iż-żewġ oqsma huma obbligatorji. Trid tagħżel ukoll mudell għall-ipproċessar.",
       "Taħt <strong>Istruzzjonijiet komuni</strong>, għid x’għandu jsir b’kull oġġett, kif għandu jidher ir-riżultat u kif jiġi rrekordjat li ma nstab xejn.",
       "Agħżel il-processur, l-input, l-output u, jekk trid, aġent li jieħu over wara.",
       "Agħżel <strong>Oħloq xogħol bil-gruppi</strong>. Jinħażen bħala <strong>Abbozz</strong>; ma jaħdem xejn sakemm tibdih."
     ],
     "after": [
-      "Waqt li xogħol bil-gruppi ma jkunx lest, iftaħ <strong>Editja x-xogħol bil-gruppi</strong> fuq il-paġna tiegħu biex tbiddlu. Il-bidliet jinħażnu hekk kif tagħmilhom. Ma tistax teditja waqt li oġġett ikun qed jaħdem, u l-fajl tal-input jibqa’ fiss ladarba x-xogħol ikollu oġġetti."
+      "Waqt li xogħol bil-gruppi ma jkunx lest, iftaħ <strong>Editja x-xogħol bil-gruppi</strong> fuq il-paġna tiegħu biex tbiddlu. Il-bidliet jinħażnu hekk kif tagħmilhom. Ma tistax teditja waqt li oġġett ikun qed jaħdem, u l-fajl tal-input jibqa’ fiss ladarba x-xogħol ikollu oġġetti. Jekk qasam obbligatorju jkun vojt jew il-JSON ma jkunx validu, il-bidliet pendenti jiġu ssejvjati wara li tikkoreġi l-iżball.",
+      "Ma tistax teditja l-oqsma waqt li jkun għaddej l-issejvjar. Jekk titlaq mill-paġna, issib l-abbozz fil-lista ladarba jiġi ssejvjat."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Fuq il-paġna tiegħu, agħżel <strong>Żid oġġett</strong> waqt li jkun għadu abbozz.",
       "Ikteb l-<strong>Istruzzjonijiet tal-oġġett</strong>. Issettja <strong>Tip tal-input</strong> għal Test jew JSON u imla <strong>Data tal-input</strong> jekk l-oġġett għandu bżonnha.",
       "Jekk l-oġġett jibni fuq oħrajn ta’ qabel, agħżel dawk taħt <strong>Żid prerekwiżit</strong>. Ir-riżultati tagħhom jingħataw lil dan l-oġġett.",
-      "Agħżel <strong>Żid oġġett</strong>. L-oġġetti jaħdmu fl-ordni murija."
+      "Agħżel <strong>Żid oġġett</strong>. L-oġġetti jaħdmu fl-ordni murija. Waqt li l-oġġett ikun qed jiġi ssejvjat, il-formola tibqa’ miftuħa u ma tistax teditjaha. Jekk ma jiġix issejvjat, tista’ tikkoreġi d-dettalji u terġa’ tipprova."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Erġa’ pprova jew aqbeż oġġett",
     "steps": [
-      "Iftaħ l-oġġett fit-tabella <strong>Oġġetti</strong>. Juri l-istatus, ir-raġuni, in-numru ta’ tentattivi, l-input u kull riżultat.",
+      "Iftaħ l-oġġett fit-tabella <strong>Oġġetti</strong>. Juri l-istatus, ir-raġuni, in-numru ta’ tentattivi, l-input u kull riżultat. Iftaħ prerekwiżit biex tiċċekkja r-riżultat tiegħu, imbagħad agħlqu biex terġa’ lura għall-istess paġna tat-tabella.",
       "Jekk falla jew qed jistenna prerekwiżit, agħżel <strong>Erġa’ pprova oġġett</strong> jew <strong>Aqbeż oġġett</strong>. Jista’ jiġi pprovat jew mqabbeż biss l-oġġett li jmiss li ma spiċċax.",
       "Wara li tiskippja, ix-xogħol jiġi ppawżat. Agħżel <strong>Erġa’ ibda x-xogħol bil-gruppi</strong>."
     ],

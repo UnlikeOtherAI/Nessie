@@ -19,6 +19,25 @@ struct RecordsAddress {
   subscript(_ n: Int) -> String { parts.indices.contains(n) ? parts[n] : "" }
   subscript(_ key: String) -> String { query.first { $0.name == key }?.value ?? "" }
 
+  /// A reference picker reads one team. Only a ready scope can confirm no matches.
+  static func pickerReady(_ statuses: [String]) -> Bool {
+    !statuses.isEmpty && statuses.allSatisfy { $0 == "ready" }
+  }
+
+  /// A directory can return HTTP 200 with a failed CRM scope and no rows.
+  func directoryMessages(
+    statuses: [String], canConfigure: Bool, hasRecords: Bool, emptyKey: String
+  ) -> [String] {
+    let setupErrors = ["CRM_MODEL_UNCONFIGURED", "CRM_MAPPING_INVALID", "CRM_MODEL_CONFLICT"]
+    var seen = Set<String>()
+    let errors = statuses.filter { $0 != "ready" && seen.insert($0).inserted }.map { code in
+      !canConfigure && setupErrors.contains(code) ? "fields.memberErrors." + code : "fields.errors." + code
+    }
+    guard errors.isEmpty, !hasRecords else { return errors }
+    if !self["q"].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return ["profiles.noMatch"] }
+    return [self["state"] == "deleted" ? "recordLifecycle.empty" : emptyKey]
+  }
+
   func updating(_ values: [String: String], removing: [String] = [], append: [URLQueryItem] = []) -> String {
     var items = query.filter { values[$0.name] == nil && !removing.contains($0.name) }
     for (key, value) in values.sorted(by: { $0.key < $1.key }) where !value.isEmpty {

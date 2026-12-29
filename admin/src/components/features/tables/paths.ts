@@ -13,7 +13,10 @@ export const TABLES_IMPORT_PATH = `${TABLES_PATH}/import`
 export const TABLES_DELETED_PATH = `${TABLES_PATH}/deleted`
 
 /** A table's own address, the one a copied link and a conversation card carry. */
-export const tablePagePath = (tableId: string): string => `${TABLES_PATH}/${encodeURIComponent(tableId)}`
+export const tablePagePath = (tableId: string, viewId?: string): string => {
+  const path = `${TABLES_PATH}/${encodeURIComponent(tableId)}`
+  return viewId ? `${path}?${new URLSearchParams({ view: viewId })}` : path
+}
 
 /** A project's tables, in its Docs. */
 export const projectTablesPath = (projectId: string): string =>

@@ -5,7 +5,7 @@ import { Pill } from '../../../primitives/Pill'
 import type { ApprovalRequest } from '../../../../facades/approvals/hooks'
 import { templateStatusTone } from './todo-presentation'
 import { ScheduledTodoTemplate } from './ScheduledTodoTemplate'
-import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 
 type TodoTemplateCardProps = {
   canManageTemplates: boolean
@@ -17,7 +17,6 @@ type TodoTemplateCardProps = {
   onRefuseOwnerAction: () => void
   proposal?: ApprovalRequest
   template: AgentTodoTemplateRecord
-  trigger?: AgentTriggerRecord
 }
 
 /**
@@ -34,7 +33,6 @@ export const TodoTemplateCard = ({
   onRefuseOwnerAction,
   proposal,
   template,
-  trigger,
 }: TodoTemplateCardProps) => {
   const { t } = useTranslation('agents')
   const ownerAction = (action: () => void) => {
@@ -107,7 +105,7 @@ export const TodoTemplateCard = ({
 
       {template.status === 'active' && canSchedule ? (
         <div className="border-t border-[color:var(--sep)] px-4 py-2.5">
-          <ScheduledTodoTemplate agent={agent} channels={channels} templateId={template.id} trigger={trigger} />
+          <ScheduledTodoTemplate key={template.id} agent={agent} channels={channels} templateId={template.id} />
         </div>
       ) : null}
     </article>

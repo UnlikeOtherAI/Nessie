@@ -9,7 +9,7 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Admin</strong> → <strong>AI-modeller</strong>. Alla kan öppna den. Ägare och administratörer för organisationen ändrar inställningarna där, ett teams egna ägare och administratörer ändrar teamets del, och alla andra läser vad som gäller och vem de ska fråga.",
-      "Sidan har två flikar: <strong>Modeller</strong> för nivåer och platser, och <strong>Röst och ljud</strong> för diktering på enheten du använder.",
+      "Sidan har två flikar: <strong>Modeller</strong> för nivåer och platser, och <strong>Röst och ljud</strong> för diktering på enheten du använder. Om platserna för bearbetning eller modellnivåerna inte läses in väljer du <strong>Försök igen</strong>.",
       "Om du vill välja en nivå för en agent öppnar du agenten och går till <strong>Modell</strong>. Se <agentModel>Välj dess modell</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "De som driver Nessie väljer modellen bakom varje nivå och hur mycket den tänker. När de ändrar den använder agenterna den nya modellen från sin nästa körning.",
+      "De som driver Nessie väljer modellen bakom varje nivå och hur mycket den tänker. När de ändrar den använder agenterna den nya modellen från sin nästa körning. När du ställer in nivåerna läser skärmläsaren upp leverantören för varje modell i listan. Markera modellens namn på webben och skriv in din sökning. Tryck på Esc för att behålla den nuvarande modellen.",
       "En agent kan ställas in på att tänka mer eller mindre än vad dess nivå gör. Se <thinking>Tänkande</thinking>.",
       "En nivå som visar <strong>Erbjuds inte här.</strong> kan inte väljas: ingen modell är inställd för den där teamets modeller körs, eller så har en administratör stängt av den."
+    ]
+  },
+  "profiles": {
+    "title": "Modellprofiler",
+    "text": [
+      "Välj <strong>Ny profil</strong> under <strong>Superanvändare</strong> → <strong>Modellprofiler</strong>. Ge uppgiften ett namn, välj en modell och tryck på <strong>Skapa profil</strong>.",
+      "Om modellistan inte läses in kan du trycka på <strong>Läs in modeller igen</strong> utan att förlora utkastet. Befintliga profiler sparas automatiskt. När du har försökt spara igen kontrollerar du att reglaget för att erbjuda profilen står som du valde."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Arbete med organisationens modeller betalas med poäng. En högre nivå kostar mer för samma arbete.",
       "Jämför nivåer med uppskattningen på varje rad: hur många svar eller längre uppgifter ett visst antal poäng räcker till. Den bygger på aktuella modellpriser, så den är en vägledning och inte ett pris. En nivå utan publicerat pris visar ingen uppskattning.",
-      "Sidan listar inte priser för varje modell. Om du vill köpa poäng, kontrollera saldot eller se vad som debiterats öppnar du <strong>Admin</strong> → <strong>Poäng och fakturering</strong>. Se <billing>Poäng och fakturering</billing>."
+      "Sidan listar inte priser för varje modell. Om du vill köpa poäng, kontrollera saldot eller se vad som debiterats öppnar du <strong>Admin</strong> → <strong>Poäng och fakturering</strong>. Se <billing>Poäng och fakturering</billing>.",
+      "Superanvändare kan se priserna för en modell under <strong>Modeller och nivåer</strong> → <strong>Alla modeller</strong>. Öppna raden för den leverantör du vill använda.",
+      "Om det inte går att ta bort ett eget pris under <strong>Modellpriser</strong> på webben kan du försöka igen i bekräftelsefönstret eller avbryta för att behålla regeln."
     ],
     "after": [
       "Att köra i en region ökar priset, som nästa avsnitt förklarar. En AI-plan du har själv, eller en modell på din egen dator, använder inte organisationens poäng."

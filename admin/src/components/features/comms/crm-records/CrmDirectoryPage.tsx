@@ -110,7 +110,10 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
       && !authorities.data?.teams.find((team) => team.id === failure.teamId)?.canConfigure
       ? t(`fields.memberErrors.${failure.status}`)
       : t(`fields.errors.${failure.status}`, { defaultValue: t('fields.loadFailed') })
-  const objectIndex = kind === 'objects' && !role && !route.objectId
+  // A named object can only be queried after its type has been resolved in this team's catalogue.
+  const needsCatalog = kind === 'objects' && !role && Boolean(authorityScope)
+  const objectIndex = needsCatalog && !route.objectId
+  const prerequisite = needsCatalog ? catalog : authorities
   const columns = directoryColumns({
     locale: i18n.resolvedLanguage ?? i18n.language,
     schemas,
@@ -123,11 +126,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
       {addLabel}
     </button>
   ) : undefined
-  const empty = recordState === 'deleted' && !search.trim() ? (
-    <EmptyState>{t('recordLifecycle.empty')}</EmptyState>
-  ) : search.trim() ? (
-    <EmptyState>{t('profiles.noMatch')}</EmptyState>
-  ) : !authorityScope ? (
+  const empty = !authorityScope ? (
     // Nowhere to keep a record yet: the one doorway is where records are
     // kept, for whoever may choose it.
     <EmptyState
@@ -141,6 +140,10 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
     >
       {t('create.noCrm')}
     </EmptyState>
+  ) : recordState === 'deleted' && !search.trim() ? (
+    <EmptyState>{t('recordLifecycle.empty')}</EmptyState>
+  ) : search.trim() ? (
+    <EmptyState>{t('profiles.noMatch')}</EmptyState>
   ) : (
     <EmptyState action={addButton}>
       {t(kind === 'businesses' ? 'businesses.noneYet'
@@ -176,19 +179,19 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
       ) : null}
       <PageBody>
         <div className="grid gap-4">
-          {objectIndex ? (
-            <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={catalog}>
-              {() => (
+          <QueryState query={prerequisite} loadingLabel={t('loading')}
+            errorLabel={t(needsCatalog ? 'fields.loadFailed' : 'create.loadFailed')}>
+            {() => {
+              if (!authorityScope) return empty
+              if (objectIndex) return (
                 <RowList label={t('profiles.objects')}>
                   {catalog.data?.objects.map((item) => (
                     <Row key={item.id} title={item.label} href={crmObjectsPath(catalog.data!, item.id)} />
                   ))}
                 </RowList>
-              )}
-            </QueryState>
-          ) : (
-            <>
-              {authorityScope ? (
+              )
+              if (needsCatalog && !object) return <EmptyState>{t('profiles.unknownRecordType')}</EmptyState>
+              return <>
                 <ListToolbar
                   search={{
                     label: t(kind === 'businesses' ? 'businesses.search'
@@ -211,37 +214,36 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                     </Select>
                   ) : null}
                 </ListToolbar>
-              ) : null}
-              {failures.map((failure) => (
-                <Notice key={failure.teamId} tone="warning">
-                  {teams.find((team) => team.id === failure.teamId)?.name}:{' '}
-                  {failureCopy(failure)}
-                </Notice>
-              ))}
-              {list.query.isError ? (
-                <EmptyState>{t('fields.loadFailed')}</EmptyState>
-              ) : !authorityScope && authorities.isSuccess ? (
-                empty
-              ) : failures.length > 0 && list.items.length === 0 ? null : (
-                <DataTable<DirectoryRecord>
-                  columns={columns}
-                  emptyRow={empty}
-                  expandable={false}
-                  label={t('directory.tableLabel')}
-                  layout="fixed"
-                  loading={authorities.isLoading || list.query.isLoading}
-                  rowKey={(record) => `${record.authorityId}:${record.objectId}:${record.id}`}
-                  rows={list.items}
-                />
-              )}
-              {!teamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
-                <p className="text-sm text-[color:var(--tx3)]">{t('fields.chooseTeamToContinue')}</p>
-              ) : null}
-            </>
-          )}
+                {failures.map((failure) => (
+                  <Notice key={failure.teamId} tone="warning">
+                    {teams.find((team) => team.id === failure.teamId)?.name}:{' '}
+                    {failureCopy(failure)}
+                  </Notice>
+                ))}
+                <QueryState query={list.query} loadingLabel={t('loading')}
+                  errorLabel={t(kind === 'businesses' ? 'businesses.failed' : 'fields.loadFailed')}>
+                  {() => failures.length > 0 && list.items.length === 0 ? null : (
+                    <DataTable<DirectoryRecord>
+                      columns={columns}
+                      emptyRow={empty}
+                      expandable={false}
+                      label={t('directory.tableLabel')}
+                      layout="fixed"
+                      rowKey={(record) => `${record.authorityId}:${record.objectId}:${record.id}`}
+                      rows={list.items}
+                    />
+                  )}
+                </QueryState>
+                {!teamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
+                  <p className="text-sm text-[color:var(--tx3)]">{t('fields.chooseTeamToContinue')}</p>
+                ) : null}
+              </>
+            }}
+          </QueryState>
         </div>
       </PageBody>
-      {!objectIndex && (list.items.length > 0 || list.canNext || list.canPrevious) ? (
+      {authorityScope && (!needsCatalog || object) && !prerequisite.isError
+        && (list.items.length > 0 || list.canNext || list.canPrevious) ? (
         <PageFooter>
           <PaginationFooter
             canNext={list.canNext}

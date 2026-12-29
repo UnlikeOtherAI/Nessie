@@ -38,6 +38,12 @@ columns and continuous conversation/comment feeds. These retain their existing
 preview or continuous-scroll behavior rather than pretending to be full-page
 tables. Full activity/history lists have their own owning pagers.
 
+Agent Activity can receive a page with no visible messages and a cursor for
+older ones. The agent page journey (`state=message-retry`) checks that Next
+stays available and failures do not display empty-page counts. Retry repeats
+the read. Restart from newest clears a cursor belonging to this agent, even
+after Previous reaches page one with a backward cursor.
+
 Run focused pure preference, cursor and read-projection regressions through
 `pnpm exec turbo run test:index-pagination --filter=@nessie/admin` with
 `DATABASE_URL` exported. The ordinary admin unit suite also includes them. Run local-only headless browser proof:

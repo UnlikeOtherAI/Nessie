@@ -23,7 +23,9 @@ import {
 } from '../../src/components/features/model-tiers/tier-options'
 import { TIER_PLAN_TABS, TierPlanScreen, type TierPlanTab } from '../../src/components/features/model-tiers/TierPlanScreen'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import type { CuratedProfile } from '../../src/facades/inference-profiles/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
+import { ModelProfilesPage } from '../../src/pages/admin/ModelProfilesPage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { AgentThinkingField } from '../../src/components/features/agents/designer/AgentThinkingField'
 import {
@@ -42,7 +44,11 @@ import '../../src/styles.css'
  * `&state=withdrawn` with a saved model the list no longer has, `&tab=`),
  * `residency` (Admin › AI models working in the Studio team, with the seed
  * switches `models-home/fixture-data.ts` reads: `org`, `own`, `required`,
- * `access`, `teamaccess`, the counts, and `viewer=manager|teamAdmin|reader`),
+ * `access`, `teamaccess`, the counts, and `viewer=manager|teamAdmin|reader`;
+ * `readError=residency|levels` fails the first settings or offers request,
+ * `readError=refresh` fails the settings read after a change),
+ * `profiles` (organisation owner unless `superuser=1`; `state=nocatalogue|offline`
+ * fails the first model read, `refuse=once` refuses the first edit),
  * `picker` (an agent's model field with the levels, a linked plan, who may
  * choose each level — `&access=` — and Thinking; `&current=<tier>` the agent's
  * stored level, `&admin=1` an admin choosing) and `labels` (an agent's level named on
@@ -54,29 +60,67 @@ const scenario = params.get('scenario') ?? 'plan'
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 const AGENT_ID = '70000000-0000-4000-8000-000000000002'
 const USER_ID = '70000000-0000-4000-8000-000000000004'
-const reader = params.get('viewer') === 'reader' || params.get('viewer') === 'member'
-// A team's own owner or admin is a member of the organisation.
-const organisationMember = reader || params.get('viewer') === 'teamAdmin'
-const viewerAdmin = params.get('viewer') !== 'reader' && params.get('viewer') !== 'member'
+const superAdmin = scenario === 'profiles' && params.get('superuser') === '1'
+const profilePath = '/api/v1/inference/routing-profiles'
+let profile: CuratedProfile = {
+  id: '70000000-0000-4000-8000-000000000007', enabled: true, label: 'Quick discovery',
+  lifecycleStatus: 'approved', mode: 'single',
+  routeGraph: { stages: [{ id: 'answer', model: 'claude-haiku-5-5', provider: 'anthropic', role: 'executor' }] },
+}
 
 type Write = { body: unknown; path: string }
 const fixture = {
   plan: planSettings(params.get('state')),
+  planReads: 0,
+  profileReads: 0,
+  modelReads: { residency: 0, levels: 0 },
+  releaseRetry: null as (() => void) | null,
   seed: seedFromSearch(location.search),
   writes: [] as Write[],
 }
+// The team admin can change Studio's choices without managing the organisation.
+const organisationMember = fixture.seed.viewer !== 'manager'
+const viewerAdmin = fixture.seed.viewer !== 'member'
 /** The one read, as the server answers it for the seed's viewer: a member is refused. */
 const residencyNow = () => residencySettings(fixture.seed)
 Object.assign(window, { __modelTiersFixture: fixture })
 
+const modelRead = async (kind: 'residency' | 'levels') => {
+  const attempt = ++fixture.modelReads[kind]
+  const fault = params.get('readError')
+  const failAt = fault === kind ? 1 : fault === 'refresh' && kind === 'residency' ? 2 : null
+  if (!failAt) return
+  if (attempt === failAt) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+  if (attempt === failAt + 1 && params.get('holdRetry') === '1') {
+    await new Promise<void>((resolve) => { fixture.releaseRetry = resolve })
+  }
+}
+
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
-  if (url.pathname === '/api/v1/inference/tier-plan') return fixture.plan
+  if (url.pathname === profilePath) {
+    fixture.profileReads += 1
+    if (!superAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    return [profile]
+  }
+  if (url.pathname === '/api/v1/inference/tier-plan') {
+    fixture.planReads += 1
+    if (scenario === 'profiles') {
+      if (!superAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+      if (fixture.planReads > 1) return planSettings(null)
+      if (params.get('state') === 'offline') throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    }
+    return fixture.plan
+  }
   if (url.pathname === '/api/v1/inference/residency') {
-    if (fixture.seed.viewer === 'member') throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    await modelRead('residency')
+    if (!viewerAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
     return residencyNow()
   }
-  if (url.pathname === '/api/v1/inference/tiers') return offersFor(fixture.seed, viewerAdmin)
+  if (url.pathname === '/api/v1/inference/tiers') {
+    await modelRead('levels')
+    return offersFor(fixture.seed, viewerAdmin)
+  }
   if (url.pathname === '/api/v1/identity/organizations/current') {
     return { administration: { status: organisationMember ? 'forbidden' : 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
   }
@@ -102,6 +146,12 @@ const put = async (path: string, body: unknown): Promise<unknown> => {
       value,
     }
     return fixture.plan
+  }
+  const { canEdit } = residencyNow()
+  const teamWrite = path !== '/api/v1/inference/residency/required'
+    && (body as WriteModelResidencyBody).scope === 'team'
+  if (!viewerAdmin || !(teamWrite ? canEdit.team : canEdit.organisation)) {
+    throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
   }
   if (path === '/api/v1/inference/residency') {
     const write = body as WriteModelResidencyBody
@@ -130,8 +180,19 @@ const client = {
   delete: async () => ({ ok: true }),
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
-  patch: async () => ({ ok: true }),
-  post: async () => ({ ok: true }),
+  patch: async (path: string, body: Partial<CuratedProfile>) => {
+    fixture.writes.push({ body, path })
+    if (!superAdmin || path !== `${profilePath}/${profile.id}`) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    if (params.get('refuse') === 'once' && fixture.writes.length === 1) {
+      throw new ApiClientError('Refused', 'PROFILE_SAVE_FAILED', 409)
+    }
+    profile = { ...profile, ...body }
+    return profile
+  },
+  post: async (path: string, body: unknown) => {
+    fixture.writes.push({ body, path })
+    throw new Error(`Unexpected POST ${path}`)
+  },
   put,
 } as unknown as ApiClient
 
@@ -140,7 +201,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 const session = {
   me: {
     context: { organizationId: '70000000-0000-4000-8000-000000000006', teamId: TEAM_ID },
-    user: { id: USER_ID, roleIds: [organisationMember ? 'member' : 'owner'] },
+    user: { id: USER_ID, roleIds: [organisationMember ? 'member' : 'owner'], superAdmin },
   },
   sessionState: 'authenticated',
   startupSettled: true,
@@ -261,6 +322,7 @@ const ResidencyScenario = () => (
 )
 
 const Scenario = () => {
+  if (scenario === 'profiles') return <ModelProfilesPage />
   if (scenario === 'picker') return <PickerScenario />
   if (scenario === 'labels') return <LabelsScenario />
   if (scenario === 'residency') return <ResidencyScenario />

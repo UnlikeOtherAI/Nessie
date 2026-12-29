@@ -56,44 +56,48 @@
   "write": {
     "title": "Pisz wiadomości i reaguj na nie",
     "steps": [
-      "Otwórz kanał i pisz w polu wiadomości.",
+      "Otwórz kanał i pisz w polu wiadomości. Jeśli wiadomość jest za długa, możesz zachować tylko tę część, która mieści się w limicie. Sprawdź wiadomość przed wysłaniem.",
       "Naciśnij Enter, aby wysłać, albo naciśnij <strong>Wyślij wiadomość</strong>. Shift i Enter razem zaczynają nowy wiersz."
     ],
     "items": [
-      "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>.",
+      "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>. Zaraz po wysłaniu wiadomości możesz wpisać @ i wybrać, o kim wspomnieć w kolejnej. W wersji internetowej wybrane wzmianki pozostają w wersji roboczej nawet po odświeżeniu strony.",
       "<strong>Wspomnij o kanale.</strong> Wpisz # i wybierz kanał.",
-      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu.",
-      "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć."
+      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu. W aplikacji internetowej możesz wysłać zbyt długi wklejony tekst jako plik. Wcześniej wpisany tekst pozostanie w polu wiadomości. Możesz anulować wysyłkę pliku, gdy trwa jego przesyłanie na serwer. Jeśli podczas przesyłania rozmowa przejdzie w tryb tylko do odczytu, plik nie zostanie wysłany.",
+      "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć. W rozmowie tylko do odczytu widzisz liczbę reakcji, ale nie możesz dodać ani usunąć własnej reakcji."
     ],
     "after": [
-      "Jeśli wspomniany agent nie jest w kanale, nie odpowie, dopóki go nie dodasz. Nessie proponuje dodanie go i odpowiedź."
+      "Jeśli wspomniany agent nie jest w kanale, nie odpowie, dopóki go nie dodasz. Nessie proponuje dodanie go i odpowiedź. W przeglądarce ponownie otwórz panel tego samego agenta w tej samej rozmowie, aby dokończyć wersję roboczą lub ponowić próbę wysłania wiadomości. Kiedy Nessie dodaje nazwę agenta, osoby o takim samym imieniu nie otrzymują powiadomienia. Jeśli wspomnisz o kilku agentach, dodawaj ich pojedynczo."
     ]
   },
   "change": {
     "title": "Edytuj albo usuń wiadomość",
     "text": [
-      "Najedź na wiadomość, aby zobaczyć jej działania, albo otwórz jej menu na ekranie dotykowym. Możesz też <strong>Copy message</strong>, <strong>Copy link to message</strong> i, jeśli jesteś członkiem, <strong>Mark as unread</strong>."
+      "Najedź na wiadomość, aby zobaczyć jej działania, albo otwórz jej menu na ekranie dotykowym. Możesz też <strong>Copy message</strong>, <strong>Copy link to message</strong> i, jeśli jesteś członkiem, <strong>Mark as unread</strong>.",
+      "Jeśli oznaczysz wiadomość jako nieprzeczytaną, pozostanie ona nieprzeczytana także wtedy, gdy w otwartej rozmowie pojawią się nowe wiadomości.",
+      "Link do wiadomości otwiera rozmowę i wyróżnia wiadomość. Jeśli w trakcie ładowania otworzysz inny link, Nessie przeniesie Cię do ostatnio wybranej wiadomości."
     ],
     "steps": [
       "Przy swojej wiadomości naciśnij <strong>Edytuj wiadomość</strong>.",
-      "Zmień tekst i naciśnij <strong>Zapisz</strong>. Wiadomość zostaje oznaczona jako edytowana."
+      "Zmień tekst i naciśnij <strong>Zapisz</strong>. Wiadomość zostaje oznaczona jako edytowana. W wersji internetowej edytor pozostaje otwarty, jeśli zapis się nie uda. Tekst wpisany podczas zapisywania pozostaje w wersji roboczej."
     ],
     "after": [
       "Aby usunąć swoją wiadomość, naciśnij <strong>Usuń wiadomość</strong> i potwierdź przyciskiem <strong>Usuń</strong>. Nie da się tego cofnąć, a rozmowa pokazuje, że wiadomość została usunięta.",
-      "Ogłoszeń, które wymagają potwierdzenia, odpowiedzi na kartach agentów i kart badań nie można edytować. W kanale tylko do odczytu edytować lub usuwać je mogą tylko osoby, które mogą publikować ogłoszenia."
+      "Ogłoszeń, które wymagają potwierdzenia, odpowiedzi na kartach agentów i kart badań nie można edytować. W kanale tylko do odczytu edytować lub usuwać je mogą tylko osoby, które mogą publikować ogłoszenia.",
+      "Jeśli utracisz uprawnienia do wysyłania wiadomości, nie możesz zapisać zmian, a otwarte okno potwierdzenia usunięcia zostanie zamknięte."
     ]
   },
   "threads": {
     "title": "Odpowiedz w wątku",
     "steps": [
       "Naciśnij przy wiadomości <strong>Odpowiedz w wątku</strong>. Otworzy się panel <strong>Wątek</strong>.",
-      "Napisz odpowiedź. Aby pokazała się też w kanale, zaznacz <strong>Also send to</strong> i nazwę kanału.",
-      "Wyślij odpowiedź. Pasek pod pierwszą wiadomością pokazuje, ile jest odpowiedzi i kiedy przyszła ostatnia."
+      "Napisz odpowiedź. Aby pokazała się też w kanale, zaznacz <strong>Also send to</strong> i nazwę kanału. Wybór zostaje zapisany z wersją roboczą i znika po wysłaniu odpowiedzi.",
+      "Wyślij odpowiedź. Pasek pod pierwszą wiadomością pokazuje, ile jest odpowiedzi i kiedy przyszła ostatnia. Jeśli nie ma potwierdzenia dostarczenia, spróbuj ponownie wysłać odpowiedź do tych samych osób. W wersji internetowej spóźnione potwierdzenie dostarczenia nie usunie kolejnego szkicu ani nie otworzy ponownie zamkniętego czatu."
     ],
     "items": [
       "Śledzisz wątek od chwili, gdy napiszesz w nim pierwszą wiadomość, odpowiesz w nim albo zostaniesz w nim wspomniany.",
-      "Aby zobaczyć swoje wątki razem, otwórz <strong>Skrzynka</strong>, a potem <strong>Wątki</strong>. Możesz pokazać <strong>Tylko nieprzeczytane</strong>, nacisnąć <strong>Oznacz wszystko jako przeczytane</strong> albo <strong>Mark read</strong> i nacisnąć <strong>Otwórz wątek</strong>.",
-      "Wątki mają jeden poziom zagnieżdżenia. Jeśli pierwsza wiadomość zostanie usunięta, odpowiedzi zostają, ale nikt nie może dodać kolejnych.",
+      "Aby zobaczyć swoje wątki razem, otwórz <strong>Skrzynka</strong>, a potem <strong>Wątki</strong>. Możesz pokazać <strong>Tylko nieprzeczytane</strong>, nacisnąć <strong>Oznacz wszystko jako przeczytane</strong> albo <strong>Mark read</strong> i nacisnąć <strong>Otwórz wątek</strong>. Jeśli wątek się nie załaduje, możesz spróbować ponownie bez opuszczania strony. Wybierz liczbę wcześniejszych odpowiedzi, aby otworzyć cały wątek. Jeśli przeczytasz wszystkie odpowiedzi na innym urządzeniu, po odświeżeniu lista nieprzeczytanych wątków w systemach iOS i Android będzie pusta.",
+      "Jeśli widzisz wątki, ale nie udało się wczytać kanałów, wybierz „Spróbuj ponownie” nad listą. Pola odpowiedzi pojawią się ponownie tam, gdzie możesz odpowiadać.",
+      "Wątki mają jeden poziom zagnieżdżenia. Jeśli pierwsza wiadomość zostanie usunięta, odpowiedzi zostają, ale nikt nie może dodać kolejnych. Aby odpowiedzieć w wątku pracy nad zgłoszeniem, musisz mieć uprawnienia do edycji tablicy, na której się ono znajduje.",
       "Na publicznym kanale projektu rozpocznij nowy wątek, aby zaktualizować zgłoszenie niezwiązane z rozmową. Odpowiedz w pierwotnym wątku, jeśli agent potrzebuje wcześniejszych odpowiedzi, które wymagają dostępu do sekcji Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Wyślij wiadomość bezpośrednią",
     "steps": [
       "Naciśnij <strong>Utwórz</strong> i wybierz <strong>Wiadomość</strong>. Otworzy się strona <strong>Nowa wiadomość</strong>.",
-      "W polu <strong>Do</strong> szukaj osób albo agentów i wybierz ich.",
+      "W polu <strong>Do</strong> szukaj osób albo agentów i wybierz ich. W wersji internetowej ostrzeżenie o braku odbiorcy znika po jego wybraniu. Wersja robocza pozostaje bez zmian. Jeśli nie ma wyników, spróbuj wpisać tylko część nazwy.",
       "Napisz wiadomość i wyślij ją. Rozmowa pojawi się w sekcji <strong>Bezpośrednie</strong>."
     ],
     "items": [
-      "Wybierz jedną osobę do rozmowy jeden na jeden, kilka osób do rozmowy grupowej albo nikogo, by zostawić notatkę dla siebie.",
+      "W wersji internetowej przejdź do podpowiedzi klawiszem Tab i wybierz ją klawiszem Enter. Wróć do pola odbiorców, aby kontynuować wyszukiwanie. Jeśli klawiatura proponuje kilka znaków, najpierw zatwierdź znak. Naciśnij Enter ponownie, aby wybrać odbiorcę.",
+      "Gdy wybierzesz agenta z menu @, nie oznaczysz przy tym osoby o tej samej nazwie.",
+      "Jeśli czat nie otworzy się przed wysłaniem, nadal możesz edytować wiadomość i zmienić odbiorców. Jeśli lista odbiorców się nie wczyta, możesz spróbować ponownie bez utraty wersji roboczej.",
+      "Jeśli wysłanie nie zostało potwierdzone, ponownie otwórz „<strong>Nowa wiadomość</strong>” na tym samym urządzeniu i spróbuj jeszcze raz. Odbiorcy pozostaną ci sami.",
+      "Wybierz jedną osobę do rozmowy prywatnej, kilka do grupy lub własne imię, aby napisać notatkę do siebie. W wersji internetowej możesz skrócić długi szkic przed wyborem odbiorcy.",
       "Osoby w wiadomości bezpośredniej pozostają te same. Aby dołączyć więcej osób, rozpocznij kanał.",
-      "Właściciel albo administrator organizacji może rozpocząć rozmowę, w której agenci są razem z innymi osobami. Każdy może pisać jeden na jeden do wspólnego agenta, z którego może korzystać, albo do swojego asystenta.",
+      "Właściciel albo administrator organizacji może rozpocząć rozmowę, w której agenci są razem z innymi osobami. Każdy może pisać jeden na jeden do wspólnego agenta, z którego może korzystać, albo do swojego asystenta. Gdy zmieni się nazwa agenta, w rozmowie z nim i w jej szczegółach zobaczysz nową nazwę. Nadane przez Ciebie tytuły pozostaną bez zmian.",
       "W <strong>Szczegóły</strong> wiadomości bezpośredniej są <strong>Ogólne</strong>, <strong>People</strong> i <strong>Powiadomienia</strong>. Aby nadać jej inną nazwę, zobacz <agentChat>praca z agentami</agentChat>."
     ]
   },
   "settings": {
     "title": "Zmień ustawienia kanału",
     "text": [
-      "Naciśnij <strong>Szczegóły</strong> w nagłówku kanału. Każdy członek kanału może zmieniać jego ustawienia, podobnie właściciel albo administrator organizacji. Wszyscy pozostali mogą je czytać. Zmiany zapisują się w trakcie ich wprowadzania."
+      "Naciśnij <strong>Szczegóły</strong> w nagłówku kanału. Każdy członek kanału może zmieniać jego ustawienia, podobnie właściciel albo administrator organizacji. Wszyscy pozostali mogą je czytać. W przeglądarce zmiany zapisują się automatycznie. Jeśli nie uda się zapisać tekstu lub wyboru, naciśnij „Spróbuj ponownie”. W aplikacji mobilnej po edycji tekstu stuknij „Zapisz”."
     ],
     "steps": [
       "Otwórz <strong>Szczegóły</strong> i zostań na <strong>Ogólne</strong>.",
-      "Zmień <strong>Nazwę</strong>, <strong>Topic</strong> albo <strong>Opis</strong> albo wybierz, kto widzi kanał, w sekcji <strong>Who can see it</strong>."
+      "Zmień <strong>Nazwę</strong>, <strong>Topic</strong> albo <strong>Opis</strong> albo wybierz, kto widzi kanał, w sekcji <strong>Who can see it</strong>. W wersji internetowej zmiany innych osób pojawiają się w polach, których nie edytujesz."
     ],
     "items": [
-      "<strong>Osoby.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę.",
+      "<strong>Osoby.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę. Jeśli lista się nie wczyta, spróbuj ponownie. Wyszukiwana fraza pozostanie w polu.",
       "<strong>Agenci.</strong> Właściciel albo administrator organizacji dodaje i usuwa agentów. Członkowie mogą użyć <strong>Dodaj mojego asystenta</strong>. Prywatny agent nie może dołączyć do wspólnego kanału, a kanał tylko do odczytu nie przyjmuje agentów.",
       "<strong>Powiadomienia.</strong> Członkowie mogą nacisnąć <strong>Wycisz tę rozmowę</strong>. Twoje urządzenia wtedy milczą przy nowych wiadomościach, a wzmianki o tobie nadal trafiają do alertów. Zobacz <mute>wyciszanie rozmowy</mute>.",
       "<strong>Webhooki.</strong> Pozwól innemu systemowi publikować w kanale. Zobacz <webhooks>webhooki kanału</webhooks>."
@@ -141,10 +149,10 @@
       "Napisz ogłoszenie, zaznacz <strong>Requires confirmation</strong> i wyślij je."
     ],
     "items": [
-      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym wpisie administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości i autora. Wyciszenie kanału ich nie wyłącza, a kanał musi pozostać publiczny.",
-      "Czytelnicy naciskają <strong>Potwierdź</strong>. Odpowiedzi są wyłączone w ogłoszeniu, które wymaga potwierdzenia.",
+      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym wpisie administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości i autora. Wyciszenie kanału ich nie wyłącza, a kanał musi pozostać publiczny. Aby ustawić kanał jako chroniony, najpierw wyłącz obowiązkowe ogłoszenia. W kanale nie może być ogłoszeń wymagających potwierdzenia.",
+      "Czytelnicy naciskają <strong>Potwierdź</strong>. Odpowiedzi są wyłączone w ogłoszeniu, które wymaga potwierdzenia. Jeśli nie uda się wczytać stanu potwierdzenia, spróbuj ponownie w samym ogłoszeniu.",
       "Autor i inni administratorzy ogłoszeń naciskają <strong>Zobacz potwierdzenia</strong>, aby zobaczyć, kto potwierdził, kto widział ogłoszenie bez potwierdzenia i kto go jeszcze nie widział.",
-      "Administrator, który je opublikował, może nacisnąć <strong>Przypomnij o niepotwierdzonych</strong>."
+      "Administrator, który je opublikował, może nacisnąć <strong>Przypomnij o niepotwierdzonych</strong>. Jako oczekujące liczą się tylko przypomnienia w kolejce do wysłania."
     ],
     "after": [
       "Lista osób proszonych o potwierdzenie jest ustalana przy publikacji i nie obejmuje Ciebie. W kanale współdzielonym jest to organizacja, a w kanale projektu zespół. Osoby te nie muszą dołączać do kanału."
@@ -161,7 +169,7 @@
       "Wybierz <strong>Jak agenci odpowiadają</strong>.",
       "Włącz <strong>Używaj Jev w tym kanale</strong>. Jev pomaga agentom wybrać, kiedy odpowiedzieć, potwierdzić wiadomość lub wykonać dalsze zadania.",
       "Napisz, co jest ważne, w polu <strong>Wskazówki dla kanału</strong>.",
-      "Ustaw <strong>Minimalna pewność (%)</strong>. Poniżej tej wartości Nessie nie podejmuje automatycznych działań, choć agent, do którego zwrócono się bezpośrednio, może nadal odpowiedzieć."
+      "Ustaw <strong>Minimalna pewność (%)</strong>. Poniżej tej wartości Nessie nie podejmuje automatycznych działań, choć agent, do którego zwrócono się bezpośrednio, może nadal odpowiedzieć. Jeśli w wersji internetowej pole ma nieprawidłową wartość, Nessie zachowuje zapisane ustawienia do czasu jej poprawienia."
     ],
     "items": [
       "<strong>Potwierdzenia.</strong> Wybierz <strong>Reakcję</strong> i opisz, <strong>Kiedy jej używać</strong>. <strong>Dodaj reakcję</strong> dodaje kolejną, do 16.",
@@ -169,7 +177,7 @@
       "Dla każdego wyniku ustaw <strong>Następne działanie</strong> na <strong>Brak dalszych zadań</strong> albo na zlecenie agentowi, i opisz <strong>Zadanie dla agenta</strong>. Co najmniej jeden wynik każdej decyzji musi nic nie robić. Kanał potrzebuje agenta, zanim będzie można go o coś poprosić."
     ],
     "after": [
-      "Ustawienia zapisują się w miarę zmian. Wyłączenie Jev zachowuje Twoje wybory na później. Dalsze zadania działają z uprawnieniami osoby, która ostatnio zapisała ustawienia; zatwierdzenia nadal obowiązują, a zadanie zatrzymuje się, jeśli ta osoba straci dostęp. Twój osobisty asystent może też odczytywać i zmieniać te ustawienia za Ciebie."
+      "W wersji internetowej zmiany zapisują się automatycznie. Na urządzeniu mobilnym najpierw wpisz wskazówki, a po zakończeniu edycji stuknij Zapisz. Wyłączenie Jev zachowuje Twoje wybory na później. Dalsze zadania działają z uprawnieniami osoby, która ostatnio zapisała ustawienia; zatwierdzenia nadal obowiązują, a zadanie zatrzymuje się, jeśli ta osoba straci dostęp. Twój osobisty asystent może też odczytywać i zmieniać te ustawienia za Ciebie."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Naciśnij <strong>Szukaj wiadomości</strong> w nagłówku kanału.",
       "Wpisz w polu <strong>Szukaj wiadomości w tym kanale</strong>. Każdy wynik pokazuje autora, czas i fragment wiadomości.",
-      "Naciśnij wynik, aby do niego przejść. Naciśnij Escape, aby zamknąć wyszukiwanie."
+      "Wybierz wynik, aby otworzyć wiadomość w odpowiedniej rozmowie lub wątku odpowiedzi. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie. Naciśnij Esc, aby zamknąć wyszukiwanie. Jeśli w wersji internetowej zmienisz kartę podczas ładowania wyniku, wynik się nie otworzy. Wybierz go ponownie, aby go otworzyć."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Aby go usunąć, naciśnij <strong>Usuń z oznaczonych gwiazdką</strong>."
     ],
     "after": [
-      "Gwiazdki należą do Ciebie i do zespołu, w którym jesteś."
+      "Gwiazdki należą do Ciebie i do zespołu, w którym jesteś. Gwiazdkę możesz usunąć w nagłówku rozmowy, nawet jeśli dodano ją z menu lub na innym urządzeniu. Czat grupowy ma osobną gwiazdkę. Jeśli nie uda się zapisać zmiany na iPhonie lub iPadzie, zamknij komunikat i spróbuj ponownie w tej samej rozmowie. W wersji internetowej możesz otworzyć skrzynkę odbiorczą, gdy Nessie usuwa gwiazdkę z czatu bezpośredniego."
     ]
   },
   "reminders": {

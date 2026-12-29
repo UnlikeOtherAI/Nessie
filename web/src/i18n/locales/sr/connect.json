@@ -45,7 +45,7 @@
     "intro": "Izaberite „Nastavi u pregledaču“, pa izaberite svoj tim po organizaciji i slici ili inicijalima. Na <strong>Povežite program</strong> proverite nalog, tim i adresu za povratak. Nastavite samo ako ste upravo pokrenuli povezivanje u toj aplikaciji.",
     "items": [
       "<strong>Šta sme da radi.</strong> Ako aplikacija ne traži dozvole za odobrenja, polje <strong>Sve tražene dozvole</strong> je označeno. Odznačite ga da biste birali dozvole jednu po jednu, počevši od prazne liste. Ako aplikacija traži i dozvole za odobrenja, to polje se ne prikazuje: svaka dozvola je navedena, dozvole za odobrenja su neoznačene, a ostale označene. <strong>Označi sve</strong> i <strong>Obriši sve</strong> menjaju sve dozvole osim onih za odobrenja. Objava dokumenta nije posebna dozvola: aplikacija pita, a zahtev traži odobrenje. Odobravate ga vi, osim ako ste označili <strong>Odlučuj o odobrenjima umesto mene</strong>, što aplikaciji dozvoljava da sama odobrava zahteve, uključujući svoje.",
-      "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutnim timom ili izaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."
+      "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutnim timom ili izaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima. Ako otkazivanje nije potvrđeno dok dodajete timove, <strong>pokušajte ponovo da otkažete</strong>. Neće se dodati drugi timovi ni poštanski sandučići."
     ],
     "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija ne bude koristila vezu 90 dana. Svako korišćenje ponovo pokreće 90 dana."
   },
@@ -94,12 +94,12 @@
     "heading": "Pitanja o vašoj pošti",
     "intro": "Aplikacija može raditi sa sandučadima koje ste povezali s Nessiejem i odgovarati na pitanja poput „U koje je sanduče stigla izmenjena ponuda?“. Podesite to u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>. Aplikacija ne čita poštu dok to ne dozvolite:",
     "items": [
-      "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje izabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija sme da čita. Vidite adresu svakog i da li je vaš ili deljen sa timom. Na početku ništa nije označeno, a svaki dodatni tim dobija sopstveni izbor.",
+      "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje izabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija sme da čita. Vidite adresu svakog i da li je vaš ili deljen sa timom. Na početku ništa nije označeno, a svaki dodatni tim dobija sopstveni izbor. Ponovo izaberite poštanske sandučiće ako izmenite kod za uparivanje, ponovo otvorite prozor ili vaš izbor istekne.",
       "<strong>Promijenite spisak poštanskih sandučića.</strong> Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, opozovite program i ponovo ga povežite s novim odabirom. Novo povezani sandučići ostaju neoznačeni.",
       "<strong>Izmene i slanje su zasebne dozvole.</strong> Čitanje omogućava aplikaciji pretragu odabranih sandučadi bez pitanja svaki put. Razvrstavati, pripremati nacrte ili slati može samo ako i to dozvolite. Slanje se može poništiti 15 sekundi.",
       "<strong>Imejl kanali u Klijentima su odvojeni.</strong> Aplikacija čita razgovore kanala uz dozvolu <strong>Čitanje Klijenata</strong>, i samo ono što su Klijenti primili."
     ],
-    "retention": "Pošta koju je aplikacija već pročitala ostaje kod nje prema njenim sopstvenim pravilima o privatnosti i čuvanju. Opoziv zaustavlja dalje čitanje, ali ne briše ono što je aplikacija zadržala."
+    "retention": "Ako je veza već završena, ne morate da je opozovete. Pošta koju je aplikacija već pročitala ostaje kod nje prema njenim sopstvenim pravilima o privatnosti i čuvanju. Opoziv zaustavlja dalje čitanje, ali ne briše ono što je aplikacija zadržala."
   },
   "manage": {
     "heading": "Pregled i prekidanje onoga što ste povezali",

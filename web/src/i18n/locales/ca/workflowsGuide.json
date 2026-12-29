@@ -27,21 +27,23 @@
     "title": "Dibuixa un flux de treball",
     "steps": [
       "Obre <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Fluxos de treball</strong> i tria <strong>Nou flux de treball</strong>.",
-      "Posa-li un nom al camp de dalt.",
-      "Afegeix el primer pas des de les targetes de l’esquerra del llenç, o fes clic dret al llenç. En una pantalla tàctil, mantén premut. Un flux de treball sol començar amb un pas de disparador.",
+      "Posa-li un nom al camp de dalt. Si surts abans de crear el flux de treball, torna a obrir un flux nou al mateix equip i navegador per recuperar l’esborrany.",
+      "Afegeix el primer pas des de les targetes de l’esquerra del llenç, o fes clic dret al llenç. En una pantalla tàctil, mantén premut. Per començar amb un disparador, tria <strong>Disparadors</strong> i després el tipus de disparador.",
       "Afegeix el següent pas amb el <strong>+</strong> de la sortida de l’anterior. El pas nou es col·loca després i es connecta.",
-      "Selecciona un pas per obrir la <strong>Configuració del pas</strong>. Posa-li un <strong>Nom</strong> i omple els camps del seu tipus.",
-      "Tria <strong>Crea el flux de treball</strong>. A partir d’aquí, el flux de treball es desa sol a mesura que el canvies."
+      "Selecciona un pas per obrir la <strong>Configuració del pas</strong>. Posa-li un <strong>Nom</strong> i omple els camps del seu tipus. Quan editis una porta, el número de la condició identifica el resultat i el botó per eliminar-la. Al web, aneu al nom del pas amb la tecla Tab i premeu Retorn o la barra espaiadora per obrir-ne la configuració.",
+      "Tria <strong>Crea el flux de treball</strong>. A partir d’aquí, el flux de treball es desa sol a mesura que el canvies. Quan surts de l’editor, Nessie envia els canvis pendents. Si es perd la connexió en desar, torna-ho a provar per desar els canvis sense executar el flux de treball."
     ],
     "items": [
-      "<strong>Connexions:</strong> arrossega des de la sortida d’un pas fins al següent. Cada pas ha de formar part d’una sola cadena. Un pas té una connexió de sortida, excepte un classificador, que en té una per a cada resultat. Les branques no es poden tornar a unir i la cadena no pot fer bucle.",
+      "<strong>Connexions:</strong> arrossega des de la sortida d’un pas fins al següent. Al web, també pots seleccionar la sortida i després l’entrada del pas següent amb un clic, un toc, la tecla Retorn o la barra espaiadora. Prem Esc per cancel·lar. Cada pas ha de formar part d’una sola cadena. Un pas té una connexió de sortida, excepte un classificador, que en té una per a cada resultat. Les branques no es poden tornar a unir i la cadena no pot fer bucle. En puntuar, el primer interval sempre comença a 0. Quan afegeixes un interval, es divideix l’últim que admet un nou valor inicial.",
       "<strong>Moure’t pel llenç:</strong> <strong>Selecciona (V)</strong> arrossega els passos i <strong>Mou pel llenç (H)</strong> arrossega el llenç. <strong>Mostra tots els passos</strong> encaixa tot el flux de treball a la pantalla.",
       "<strong>Eliminar un pas:</strong> selecciona’l i tria <strong>Elimina el pas</strong>, o prem Suprimeix. Nessie pregunta primer, perquè no hi ha desfer.",
       "<strong>A les aplicacions de telèfon:</strong> arrossega un pas per moure’l. Per connectar dos passos, toca la sortida del primer i tria el següent de la llista."
     ],
     "after": [
-      "Si algú altre desa el mateix flux de treball mentre l’edites, la capçalera diu <strong>Algú més ha desat aquest flux de treball; el teu llenç es conserva</strong>. Tria <strong>Mantén el meu</strong> per desar el teu, o <strong>Pren el seu</strong> per carregar el d’aquella persona.",
-      "També pots demanar al teu Assistent personal que n’esbossi un flux de treball i després obrir-lo aquí."
+      "Si algú altre desa el mateix flux de treball mentre l’edites, la capçalera diu <strong>Algú més ha desat aquest flux de treball; el teu llenç es conserva</strong>. Tria <strong>Mantén el meu</strong> per desar el teu, o <strong>Pren el seu</strong> per carregar el d’aquella persona. L’avís mostra les dues opcions. Si conserves els teus canvis, substituiran la versió més recent. Si un flux de treball desat no es carrega, torna-ho a provar per veure’n els passos. Quan carregues la versió de l’altra persona, el nom i els passos del flux de treball d’aquella versió substitueixen els teus canvis.",
+      "També pots demanar al teu Assistent personal que n’esbossi un flux de treball i després obrir-lo aquí.",
+      "Al web, si desfeu un canvi que no s’ha pogut desar i el refeu, torna a aparèixer l’opció de tornar-ho a provar.",
+      "Al web, si torneu enrere mentre la Nessie crea el flux de treball, l’editor queda tancat. Els canvis posteriors es conserven a l’esborrany."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Per passar un resultat d’un pas al següent, fes servir <strong>Usa la sortida d’un pas anterior</strong> o enganxa en un camp un testimoni com <code>steps.STEP.output.result</code> entre dobles claus. Nessie l’omple quan s’executa el flux.",
-      "Els fluxos de treball importats també poden contenir un pas <strong>Llança l’entorn</strong>."
+      "Els fluxos de treball importats també poden contenir un pas <strong>Llança l’entorn</strong>.",
+      "Al pas de transformació, trieu un camp de la mostra per veure’n el valor. Si deixeu l’origen en blanc, s’insereix el camí complet. Si indiqueu la sortida d’un pas anterior, el camí comença en aquesta sortida."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Per a <strong>Tria una opció</strong>, indica de dos a 16 resultats i digues quan s’ha de triar cadascun. Defineix la <strong>Confiança mínima (%)</strong> per enviar les respostes dubtoses a <strong>No n’estic segur</strong>. Amb 0, sempre s’agafa la millor suposició.",
       "Per a <strong>Sí o no</strong>, defineix <strong>Sí a partir de (%)</strong> i, si ajuda, descriu què compta com a sí i com a no.",
       "Per a <strong>Puntuació</strong>, descriu l’<strong>Escala</strong> en de dos a deu nivells, de més baix a més alt, i després reparteix el 0 a 100 en fins a vuit <strong>Rangs</strong>.",
-      "Per a cada resultat, tria <strong>Continua pel seu propi camí</strong> o <strong>Atura aquí</strong>. Almenys un ha de continuar.",
+      "Per a cada resultat, tria <strong>Continua pel seu propi camí</strong> o <strong>Atura aquí</strong>. Almenys un ha de continuar. Les opcions i els intervals de puntuació nous ometen els noms que ja s’utilitzen.",
       "Afegeix passos després de cada resultat amb el seu propi <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Arregla una execució fallida o bloquejada",
     "steps": [
-      "Tria <strong>Què ha fallat?</strong> a la llista de fluxos de treball, o obre l’execució des de la seva instal·lació.",
+      "Tria <strong>Què ha fallat?</strong> a la llista de fluxos de treball, o obre l’execució des de la seva instal·lació. Si no s’obre l’enllaç a una execució o al pla d’un tiquet, torna-ho a provar. En tancar l’execució al navegador, se n’elimina l’identificador de l’adreça.",
       "Llegeix l’error de l’execució i del pas que ha fallat. <strong>Entrada</strong> i <strong>Sortida</strong> mostren el que el pas ha rebut i ha retornat.",
       "Arregla la causa i després tria <strong>Torna-ho a provar</strong>. Nessie inicia una execució nova i indica de quina n’és un reintent."
     ],
@@ -146,7 +149,8 @@
       "<strong>Omet</strong> salta un pas pendent o bloquejat."
     ],
     "after": [
-      "Aquests controls són per als propietaris i administradors de l’organització. Una execució que falla amb <strong>Aquest flux de treball s’executa com a servei. Una persona ha d’iniciar el flux de treball per executar aquest pas d’agent.</strong> s’ha iniciat automàticament: tria <strong>Inicia l’execució</strong> per executar-la amb els teus propis permisos."
+      "Aquests controls són per als propietaris i administradors de l’organització. Una execució que falla amb <strong>Aquest flux de treball s’executa com a servei. Una persona ha d’iniciar el flux de treball per executar aquest pas d’agent.</strong> s’ha iniciat automàticament: tria <strong>Inicia l’execució</strong> per executar-la amb els teus propis permisos.",
+      "Quan poseu en pausa o cancel·leu una execució, els botons d’aprovació desapareixen. Trieu <strong>Actualitza l’execució</strong> per comprovar-ne l’estat."
     ]
   },
   "transfer": {

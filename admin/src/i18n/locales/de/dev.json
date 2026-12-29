@@ -430,7 +430,7 @@
     "searchError": "GitHub-Repositorys konnten nicht gesucht werden.",
     "searching": "Repositorys werden gesucht…",
     "noRepositories": "Keine Repositorys gefunden. Versuche es mit Inhaber/Repository.",
-    "searchIncomplete": "Es gibt weitere Treffer. Grenze die Suche ein.",
+    "searchIncomplete": "Die Suchergebnisse von GitHub sind unvollständig. Grenze die Suche ein.",
     "done": "Fertig",
     "perRepository": "Pull Requests pro Repository",
     "sort": "Sortieren nach",
@@ -452,6 +452,8 @@
     "updated": "Aktualisiert {{time}}"
   },
   "newSession": {
+    "agentMissing": "Dieser Computer bietet {{agent}} nicht mehr an. Wähle einen anderen Programmieragenten.",
+    "optionsFailed": "Die Ordner und Modelle für eine neue Sitzung konnten nicht geladen werden.",
     "action": "Neue Sitzung",
     "title": "Neue Sitzung",
     "description": "Der Programmieragent arbeitet in deinem Namen auf {{computer}} im gewählten Ordner. Dein persönlicher Assistent startet die Sitzung.",
@@ -468,7 +470,7 @@
     "openConversation": "Unterhaltung öffnen",
     "openAgents": "Agenten des Computers öffnen",
     "sendRefused": "Nessie hat diesen Start nicht angenommen. Ändern Sie die Angaben und starten Sie erneut.",
-    "sendFailed": "Der Start hat Nessie nicht erreicht. Versuchen Sie es erneut — er startet nicht zweimal.",
+    "sendFailed": "Nessie hat den Start nicht bestätigt. Versuchen Sie es erneut, um dieselbe Anfrage noch einmal zu senden, ohne eine zweite Sitzung zu starten.",
     "message": "Starte eine {{agent}}-Sitzung auf {{computer}} in {{folder}} mit der Aufgabe unten. Ich verfolge sie in Dev, du musst sie also nicht beobachten.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "Für neue Programmiersitzungen muss dieser Computer online sein.",
@@ -1017,7 +1019,8 @@
     "limit": {
       "title": "Wie viele gleichzeitig",
       "description": "Die höchste Zahl von Programmiersitzungen, die hier gleichzeitig laufen dürfen, Hilfssitzungen eingeschlossen. Ein Start über diese Zahl wird abgelehnt, damit der Rechner nicht überlastet wird.",
-      "label": "Gleichzeitige Sitzungen"
+      "label": "Gleichzeitige Sitzungen",
+      "invalid": "Gib eine ganze Zahl zwischen 1 und {{max}} ein."
     },
     "lend": {
       "label": "An das Team verleihen",

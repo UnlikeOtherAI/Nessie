@@ -61,6 +61,7 @@ struct AutoBatch: View {
   @StateObject private var processors = AutoQuery()
   @StateObject private var models = AutoLocalModels()
   @StateObject private var work = AutoWork()
+  @StateObject private var itemSubmission = AutoWork()
   @StateObject private var form = AutoSaver()
   @StateObject private var items = AutoSaver()
   @State private var selected: String?
@@ -191,7 +192,10 @@ struct AutoBatch: View {
       button("retry", adminText("taskSets.detail.retryDelivery"), true)
     }
     if status == "draft", job["source"] == .null {
-      lines.append(.button("add-item", adminText("taskSets.detail.addItem")) { adding = true })
+      lines.append(.button("add-item", adminText("taskSets.detail.addItem")) {
+        itemSubmission.error = nil
+        adding = true
+      })
     }
     if ["running", "waiting", "importing"].contains(status) {
       button("pause", adminText("taskSets.detail.pause"), false)
@@ -258,9 +262,12 @@ struct AutoBatch: View {
       })
     }
     if adding, status == "draft", job?["source"] == .null {
-      return AutoSheet(adminText("taskSets.detail.addItemDialog"), close: { adding = false }, content: {
+      return AutoSheet(adminText("taskSets.detail.addItemDialog"), locked: itemSubmission.busy, close: {
+        if !itemSubmission.busy { adding = false }
+      }, content: {
         AutoBatchItemEditor(
-          session: session, jobID: id, item: nil, saver: items, changed: changed, close: { adding = false })
+          session: session, jobID: id, item: nil, saver: items, work: itemSubmission,
+          changed: changed, close: { adding = false })
       })
     }
     if editing, editable || receiverOnly, let job {

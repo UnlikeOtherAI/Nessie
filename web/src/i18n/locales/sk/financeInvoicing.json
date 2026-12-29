@@ -34,11 +34,11 @@
     "steps": [
       "Otvorte <strong>Admin</strong> › <strong>Nastavenia financií</strong> › <strong>Vystavovateľ a číslovanie</strong>. Ak má tím viac firiem, v časti <strong>Obchodný subjekt</strong> vyberte tú, ktorú nastavujete.",
       "Ak zatiaľ nič nie je uložené, môžete zvoliť <strong>Predvyplniť z obchodného subjektu</strong> a začať zo záznamu subjektu.",
-      "V časti <strong>Údaje o firme</strong> zadajte úradný názov, právnu formu, adresu, registrácie a kontaktné a registračné údaje, ktoré musia byť na vašich dokumentoch.",
+      "V časti <strong>Údaje o firme</strong> zadajte úradný názov, právnu formu, adresu, čísla firemných a daňových registrácií a kontaktné a registračné údaje, ktoré musia byť na vašich dokumentoch.",
       "V časti <strong>Daň a pravidlá</strong> skontrolujte krajinu, zvoľte menu a zaznamenajte registráciu DPH s dátumami, v ktorých platí. Zadávajte iba dátumy, ktoré viete preukázať. Neznámy dátum konca a žiadny dátum konca sú rozdielne odpovede.",
-      "V časti <strong>Vzhľad a logo</strong> nahrajte logo vo formáte PNG alebo JPEG do 2 MiB, s rozmerom strany od 16 do 4 096 pixelov. Zvoľte jeho umiestnenie a veľkosť, <strong>Šablónu faktúry</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> alebo <strong>Executive</strong>), veľkosť papiera, zvýrazňujúcu farbu, jazyk faktúry a stĺpce, ktoré sa majú zobraziť.",
+      "V časti <strong>Vzhľad a logo</strong> nahrajte logo vo formáte PNG alebo JPEG do 2 MiB, s rozmerom strany od 16 do 4 096 pixelov. Zvoľte jeho umiestnenie a veľkosť, <strong>Šablónu faktúry</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> alebo <strong>Executive</strong>), veľkosť papiera, zvýrazňujúcu farbu, jazyk faktúry a stĺpce, ktoré sa majú zobraziť. Ak sa ukážka loga nenačíta, skúste to znova. Súbor nemusíte znova nahrať a faktúra sa nezmení.",
       "V časti <strong>Bankové a platobné údaje</strong> zadajte účet, pokyny na platbu, predvolený počet dní splatnosti a predvolené platobné podmienky.",
-      "Zvoľte <strong>Stiahnuť vzorové PDF</strong>, aby ste skontrolovali rozloženie, a potom <strong>Uložiť údaje vystavovateľa</strong>.",
+      "Zvoľte <strong>Stiahnuť vzorové PDF</strong>, aby ste skontrolovali rozloženie, a potom <strong>Uložiť údaje vystavovateľa</strong>. V posledných žiadostiach na tomto zariadení uvidíte výsledok, aj keď ste nevyplnili obchodné meno.",
       "V časti <strong>Číslovanie</strong> zvoľte typ dokumentu, predponu zloženú z písmen A až Z, číslic 0 až 9, znakov / alebo - a prvé nepoužité číslo. Zvoľte <strong>Vytvoriť číselný rad</strong>. Faktúry a dobropisy potrebujú samostatné rady."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Napíšte koncept faktúry",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Faktúry</strong> a zvoľte <strong>Nová faktúra</strong>. Rovnaké tlačidlo je na prehľade Financií. Predvolené hodnoty vystavovateľa môžu vyplniť menu, dátum vystavenia, dátum splatnosti a platobné podmienky.",
-      "V časti <strong>Strany</strong> zvoľte <strong>Vybrať, komu fakturovať</strong>. Ak platí niekto iný, pridajte platiteľa, a ak budete PDF posielať e-mailom, pridajte kontakt na doručenie. Kontakt na doručenie potrebuje e-mailovú adresu.",
+      "V časti <strong>Strany</strong> zvoľte <strong>Vybrať, komu fakturovať</strong>. Ak platí niekto iný, pridajte platiteľa, a ak budete PDF posielať e-mailom, pridajte kontakt na doručenie. Kontakt na doručenie potrebuje e-mailovú adresu. Ak platnosť stránky s výsledkami vyprší, výberom možnosti <strong>Skúsiť znova</strong> sa vrátite na prvú stránku. Ak klient nie je dostupný, vyberte v tom istom okne iného.",
       "Pre názov na dokumente ho zadajte alebo zvoľte <strong>Skopírovať aktuálny názov do tohto konceptu</strong>.",
       "V časti <strong>Dokument</strong> skontrolujte menu, zamýšľané dátumy vystavenia a splatnosti, platobné podmienky a údaje vystavovateľa.",
       "V časti <strong>Lines</strong> zvoľte <strong>Pridať riadok</strong>. Každému riadku zadajte popis, množstvo, jednotkovú cenu, zľavu (0, ak žiadna nie je) a výpočet dane: <strong>Bez výpočtu dane</strong>, <strong>Daň pripočítaná k základu</strong> alebo <strong>Daň zahrnutá v cene</strong>.",

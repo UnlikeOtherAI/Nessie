@@ -10,8 +10,9 @@
     "items": [
       "A <strong>Projectes</strong>, desplega un projecte i tria <strong>Taulers</strong>. Cada tauler apareix a sota; el tauler per defecte del projecte s'obre primer.",
       "Al telèfon, obre el projecte; els taulers són una franja a la part superior del tauler. Consulta <phone>Taulers i projectes al telèfon</phone>.",
-      "<strong>Crea nou</strong> → <strong>Tiquet</strong> afegeix un tiquet a qualsevol projecte i tauler des de qualsevol punt de l'aplicació.",
-      "Cercar un tiquet pel seu títol l'obre al seu tauler."
+      "<strong>Crea nou</strong> → <strong>Tiquet</strong> apareix si pots afegir tiquets a un projecte actiu. Tria el projecte i el tauler des de qualsevol punt de l’aplicació. Si alguna llista no es carrega, torna-ho a provar sense tancar l’esborrany.",
+      "Cercar un tiquet pel seu títol l'obre al seu tauler.",
+      "Al web, l’opció <strong>Tasca nova</strong> apareix quan es carrega un tauler on podeu afegir tasques. Les targetes del tauler s’obren a <strong>Detalls</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "A la llista de Projectes, tria <strong>+</strong> al costat de <strong>Taulers</strong>. També pots fer servir <strong>Configura</strong> → <strong>Tauler nou…</strong> en qualsevol tauler, o <strong>Tauler nou</strong> a <strong>Configuració</strong> → <strong>Taulers</strong> del projecte.",
       "Posa-li un <strong>Nom</strong> i, si vols, una icona. La icona és com apareix el tauler a la llista de Projectes.",
-      "A <strong>Columnes</strong>, comença amb les columnes per defecte o copia les columnes d'un altre tauler.",
-      "Tria <strong>Crea el tauler</strong>. S'obre el tauler nou."
+      "A <strong>Columnes</strong>, comença amb les columnes per defecte o copia les columnes d'un altre tauler actiu del mateix projecte.",
+      "Tria <strong>Crea el tauler</strong>. S'obre el tauler nou. Els camps es bloquegen mentre es desen les dades. Si no es poden desar, pots modificar les dades introduïdes i tornar-ho a provar."
     ]
   },
   "boardSettings": {
     "title": "Configuració del tauler",
     "text": [
-      "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong>, <strong>Fonts connectades</strong> i <strong>Compartició</strong>. A <strong>General</strong> canvies el nom del tauler i la seva icona, i tries <strong>Fes-lo predeterminat</strong> per fer-lo el tauler que s’obre amb el projecte.",
+      "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong>, <strong>Fonts connectades</strong> i <strong>Compartició</strong>. A <strong>General</strong> canvies el nom del tauler i la seva icona, i tries <strong>Fes-lo predeterminat</strong> per fer-lo el tauler que s’obre amb el projecte. Si la configuració no es carrega, torna a provar d’obrir el mateix tauler.",
+      "El nom d’un tauler pot tenir fins a 120 caràcters i el d’una columna, fins a 80. Al web, deixa d’escriure un moment o prem Retorn per desar el nom nou. Si no es desa, tria <strong>Torna-ho a provar</strong>. A iOS i Android, toca <strong>Desa</strong>.",
       "Un convidat no veu la pestanya <strong>Compartició</strong>. Consulta <share>Comparteix un tauler amb un altre equip</share> per saber què fa aquesta pestanya."
     ]
   },
@@ -61,7 +63,7 @@
       "A <strong>Configuració del tauler…</strong> → <strong>General</strong>, tria <strong>Suprimeix el tauler</strong> i decideix què passa amb els tiquets:"
     ],
     "items": [
-      "<strong>Arxiva el tauler</strong> conserva el tauler i els seus tiquets com a arxiu de només lectura a <strong>Configuració</strong> → <strong>Taulers</strong> → <strong>Taulers arxivats</strong>, i atura la seva sincronització i la feina programada.",
+      "<strong>Arxiva el tauler</strong> conserva el tauler i els seus tiquets com a arxiu de només lectura a <strong>Configuració</strong> → <strong>Taulers</strong> → <strong>Taulers arxivats</strong>, i atura la seva sincronització i la feina programada. La cerca i els enllaços desats obren els tiquets d’aquest tauler en mode de només lectura.",
       "<strong>Mou a un altre tauler</strong> mou cada tiquet i cada font connectada al tauler que triïs, mantenint-ne els estats, i després suprimeix aquest tauler.",
       "<strong>Suprimeix tots els tiquets</strong> suprimeix el tauler i tots els seus tiquets, comentaris inclosos, després d'una segona confirmació. Les incidències de GitHub, Jira, Linear o Trello no es toquen."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configura</strong> → <strong>Targetes</strong>, <strong>Línies</strong> o <strong>Llista</strong>. Targetes mostra els tiquets a les seves columnes. Línies mostra una línia per targeta. Llista mostra tots els tiquets en una sola llista, amb els tiquets de cada èpica a sota; <strong>Planega-ho tot</strong> i <strong>Desplega-ho tot</strong> plegen o desplegan les èpiques.",
       "El filtre de tipus (<strong>Tots els tipus</strong>) mostra un tipus de tiquet, o els tiquets <strong>Sense tipus</strong>.",
-      "El filtre d'assignat (<strong>Tots els assignats</strong>) mostra els <strong>Meus assumptes</strong>, els <strong>Sense assignar</strong> o els tiquets d'una persona o d'un agent.",
+      "El filtre d'assignat (<strong>Tots els assignats</strong>) mostra els <strong>Meus assumptes</strong>, els <strong>Sense assignar</strong> o els tiquets d'una persona o d'un agent. Si cap targeta no compleix tots dos filtres, pots treure’n un i mantenir l’altre.",
       "<strong>Configura</strong> → <strong>Mostra els arxivats</strong> afegeix una última columna amb la feina cancel·lada, fallida i arxivada."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Crea un tiquet",
     "steps": [
-      "Al tauler, tria <strong>Tasca nova</strong>. Des d'un altre lloc, fes servir <strong>Crea nou</strong> → <strong>Tiquet</strong> i tria el projecte i el tauler.",
-      "Escriu un <strong>Títol</strong>. Tot la resta és opcional: un <strong>Extracte</strong>, una <strong>Descripció</strong> (enganxa o arrossega-hi imatges), el <strong>Tipus</strong>, l'<strong>Èpica</strong>, la <strong>Prioritat</strong>, l'<strong>Assignat</strong>, el <strong>Termini</strong>, les <strong>Etiquetes</strong> i qualsevol camp personalitzat.",
-      "Tria <strong>Crea la tasca</strong>. El tiquet apareix a la primera columna del tauler."
+      "Al tauler, tria <strong>Tasca nova</strong>. Des d'un altre lloc, fes servir <strong>Crea nou</strong> → <strong>Tiquet</strong> i tria el projecte i el tauler. Nessie recorda la teva tria per separat per a cada equip en aquest dispositiu.",
+      "Escriu un <strong>Títol</strong>. Tot la resta és opcional: un <strong>Extracte</strong>, una <strong>Descripció</strong> (enganxa o arrossega-hi imatges), el <strong>Tipus</strong>, l'<strong>Èpica</strong>, la <strong>Prioritat</strong>, l'<strong>Assignat</strong>, el <strong>Termini</strong> i les <strong>Etiquetes</strong>.",
+      "Tria <strong>Crea la tasca</strong>. El tiquet apareix a la primera columna del tauler. Obre el tiquet per omplir els camps personalitzats o moure’l a una altra columna."
     ],
     "after": [
-      "Si tanques el diàleg abans de crear el tiquet, el teu esborrany es guarda per a la propera vegada."
+      "Si tanques el diàleg abans de crear el tiquet, el teu esborrany es guarda per a la propera vegada. Mentre Nessie crea el tiquet, no pots editar ni tancar l’esborrany. Si Nessie no pot confirmar que s’ha creat el tiquet, comprova el tauler abans de tornar-ho a provar per evitar duplicats. Si canvia el tauler, torna a triar les etiquetes, el tipus i l’èpica.",
+      "Al web, els canvis al tiquet es desen automàticament. Si un canvi no es desa, trieu <strong>Torna-ho a provar</strong> abans de tancar el tiquet, encara que s’hagi desat un altre camp."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Comentaris</strong>: escriu a la caixa de sota i tria <strong>Publica</strong>. <strong>Adjunta</strong> afegeix un fitxer, com a document o com a adjunt. Els teus propis comentaris es poden editar o suprimir des del seu menú.",
       "<strong>Adjunts</strong>: <strong>Puja un fitxer</strong>, o arrossega fitxers a la llista. Eliminar un fitxer el marca com a eliminat, amb el teu nom i un motiu opcional; encara es pot descarregar. Selecciona un fitxer per previsualitzar-lo; el so i el vídeo es reprodueixen a la previsualització.",
       "<strong>Documents</strong>: enllaça un document o una carpeta des de Docs del projecte, puja un fitxer, o inicia una <strong>Nota nova</strong> o un <strong>Spreadsheet nou</strong> que pertanyi al tiquet. Tria un document enllaçat per obrir-lo a Documents, on es pot baixar un fitxer. Cada document enllaçat llista després el tiquet a <strong>Tiquets enllaçats</strong>.",
-      "<strong>Etiquetes</strong>: tria d'entre les que ja existeixen, o escriu un nom nou i crea'l. <strong>Gestiona les etiquetes…</strong> obre la configuració d'etiquetes del tauler.",
+      "<strong>Etiquetes</strong>: tria d'entre les que ja existeixen, o escriu un nom nou i crea'l. <strong>Gestiona les etiquetes…</strong> obre la configuració d'etiquetes del tauler. Als tiquets d’una font de només lectura, només podeu canviar les etiquetes de Nessie.",
       "<strong>Activitat</strong>: la tercera pestanya del tiquet llista què ha canviat i qui ho ha canviat, de més recent a més antic, mentre el tiquet existeixi. Si un canvi anomena alguna cosa que ja no podeu obrir, la llista s'atura allà i ho diu."
     ]
   },
   "checklist": {
     "title": "Llistes de comprovació",
     "text": [
-      "Una llista de comprovació divideix un tiquet en passos, cadascun amb espai per al que s'ha trobat. Les persones i els agents que treballen el tiquet marquen els passos a mesura que avancen."
+      "Una llista de comprovació divideix un tiquet en passos, cadascun amb espai per al que s'ha trobat. Les persones i els agents que treballen el tiquet marquen els passos a mesura que avancen.",
+      "Si el tiquet és de només lectura, no pots editar la llista de comprovació. Si la llista no es carrega, torna-ho a provar aquí. Si no es pot crear, el títol es conserva al camp.",
+      "Al web, si no es desa el text d’una llista de control o d’una comprovació, podeu tornar-ho a provar fins i tot després de marcar una casella. Abans de tornar-ho a provar, podeu corregir el títol d’un pas nou."
     ],
     "steps": [
       "Obre el tiquet i tria la pestanya <strong>Llista de comprovació</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans.",
-      "Un flux de treball és més estricte. No pot moure un tiquet a Fet mentre una avaluació no estigui marcada, tret que això s’hagi permès al flux de treball amb un motiu, que es publica al tiquet. Les avaluacions que comproven el lloc en viu mantenen el tiquet fora de Fet per a tothom fins que passen. <live>La verificació en viu</live> explica com configurar-les."
+      "Un flux de treball és més estricte. No pot moure un tiquet a Fet mentre una avaluació no estigui marcada, tret que això s’hagi permès al flux de treball amb un motiu, que es publica al tiquet. Les avaluacions que comproven el lloc en viu mantenen el tiquet fora de Fet per a tothom fins que passen. <live>La verificació en viu</live> explica com configurar-les.",
+      "Si no es carreguen les comprovacions, trieu Torna-ho a provar. Al web, si no podeu afegir una comprovació, podeu canviar-ne el títol o el mètode abans de tornar-ho a provar. Si no es desa un enllaç al web, torna a obrir l’editor per corregir-lo i torna-ho a provar."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Un tiquet està acabat quan arriba a una columna <strong>Fet</strong>.",
       "<strong>Configura</strong> → <strong>Arxiva tot el fet</strong> o <strong>Arxiva els de fa més d'una setmana</strong> treu els tiquets acabats de Fet. Continuen com a fets i tornen amb <strong>Mostra els arxivats</strong>, on <strong>Desarxiva</strong> en torna un.",
-      "<strong>Cancel·la la tasca</strong>, al final d'un tiquet, el treu del tauler. Un tiquet cancel·lat o fallit es pot tornar a posar amb <strong>Restaura</strong>."
+      "<strong>Cancel·la la tasca</strong>, al final d'un tiquet, el treu del tauler. Un tiquet cancel·lat o fallit es pot tornar a posar amb <strong>Restaura</strong>. Els tiquets que han fallat tornen a «En curs». Per cancel·lar un tiquet acabat, mou-lo primer a una columna activa."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Una èpica és un tiquet que conté altres tiquets del mateix tauler, de manera que una feina més gran es pot seguir com una sola. Un tipus és o bé un tiquet estàndard o bé una èpica, i es tria en crear el tipus."
     ],
     "items": [
-      "Per posar un tiquet en una èpica, tria l'<strong>Èpica</strong> dins del tiquet, o arrossega la seva targeta sobre la targeta de l'èpica.",
-      "Una èpica mostra els <strong>Tiquets d'aquesta èpica</strong> i quants estan fets. <strong>Afegeix un tiquet</strong> en crea un de nou dins seu; <strong>Afegeix-ne un d'existent…</strong> porta un tiquet que ja hi és al tauler.",
-      "Una èpica no pot estar dins d'una altra èpica."
+      "Per posar un tiquet en una èpica, tria l'<strong>Èpica</strong> dins del tiquet, o arrossega la seva targeta sobre la targeta de l'èpica. Per cercar, escriu almenys dos caràcters o el número del tiquet i tria entre els nous resultats.",
+      "Una èpica mostra els <strong>Tiquets d'aquesta èpica</strong> i quants estan fets. <strong>Afegeix un tiquet</strong> en crea un de nou dins seu; <strong>Afegeix-ne un d'existent…</strong> porta un tiquet que ja hi és al tauler. Els tiquets es carreguen de 25 en 25. Si no es carrega la pàgina següent, torneu-ho a provar al final de la llista. Per moure un tiquet amunt o avall, fes servir les fletxes del costat o obre’n el menú al mòbil.",
+      "Una èpica no pot estar dins d'una altra èpica. No pots afegir tiquets a una èpica fallida, cancel·lada o arxivada."
     ]
   },
   "dependencies": {
     "title": "Dependències",
     "text": [
-      "Una dependència indica que un tiquet n’espera un altre. Un tiquet pot dependre de diversos tiquets i diversos poden dependre d’ell, també entre projectes del teu equip."
+      "Una dependència indica que un tiquet n’espera un altre. Un tiquet pot dependre de diversos tiquets i diversos poden dependre d’ell, també entre projectes del teu equip.",
+      "Els resultats de la cerca mostren en quina columna del tauler és cada tiquet o, si no és en cap columna, el seu estat. Si no es pot afegir una dependència, la cerca es manté oberta i mostra el motiu."
     ],
     "steps": [
       "Obre el tiquet i busca <strong>Depèn de</strong>.",
-      "Tria <strong>Afegeix una dependència</strong>, cerca per títol o número i selecciona un tiquet. Repeteix-ho per a cadascun.",
+      "Tria <strong>Afegeix una dependència</strong>, cerca per títol o número i selecciona un tiquet. Repeteix-ho per a cadascun. Si la cerca falla, torna-ho a provar sense haver de tornar a escriure el text.",
       "Per treure’n una, tria <strong>Elimina</strong> al costat (una creu al telèfon)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiquetes",
     "text": [
-      "Les etiquetes són marques per ordenar els tiquets: una botiga, un client, un equip. Pertanyen al tauler. Afegeix-les des d'un tiquet, o a <strong>Configuració del tauler…</strong> → <strong>Etiquetes</strong> amb <strong>Etiqueta nova</strong>, on cadascuna es pot reanomenar, canviar de color o suprimir."
+      "Les etiquetes són marques per ordenar els tiquets: una botiga, un client, un equip. Pertanyen al tauler. Afegeix-les des d'un tiquet, o a <strong>Configuració del tauler…</strong> → <strong>Etiquetes</strong> amb <strong>Etiqueta nova</strong>, on cadascuna es pot reanomenar, canviar de color o suprimir. En un tiquet al web, escriu una part del nom per cercar entre les etiquetes del tauler abans de crear-ne una de nova. Si una etiqueta de l’esborrany ja no està disponible, treu-la abans de crear el tiquet. Al mòbil, obriu les etiquetes del tiquet i escriviu el nom de la primera etiqueta. Al web, tria una etiqueta o prem Retorn per crear-ne una i escriu el nom següent. La llista es tanca quan passes a un altre camp."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Per a una opció, afegeix-ne les possibilitats. Activa <strong>Mostra a la targeta</strong> per veure el valor al tauler."
     ],
     "after": [
-      "El tipus d'un camp no es pot canviar un cop existeix; afegeix-ne un de nou. Suprimir un camp elimina el seu valor de cada tiquet del projecte."
+      "El tipus d'un camp no es pot canviar un cop existeix; afegeix-ne un de nou. Suprimir un camp elimina el seu valor de cada tiquet del projecte. Una opció retirada continua visible als tiquets on es va desar fins que l’esborris o la substitueixis."
     ]
   },
   "agents": {

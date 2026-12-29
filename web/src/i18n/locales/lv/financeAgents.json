@@ -56,12 +56,13 @@
       "Īpašumtiesību deklarācija rezervē Xero organizācijas pārdošanas ierakstus vienai Nessie komandai. Tā nevienam neļauj lasīt vai mainīt šos ierakstus, un aģentiem tā nav vajadzīga, lai izmantotu Xero rīkus. Jums komandai vajadzīga Finanses grāmatu atļauja Skatīt un Admin; ja tādas nav, lapa piedāvā <strong>Piekļuves noteikumi</strong>."
     ],
     "steps": [
-      "Atveriet <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pārskats</strong> un sadaļā <strong>Grāmatu īpašums</strong> izvēlieties <strong>Savienojums</strong>.",
+      "Atveriet <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pārskats</strong> un sadaļā <strong>Grāmatu īpašums</strong> izvēlieties <strong>Savienojums</strong>. Ja saitē norādītais savienojums nav pieejams, izvēlieties citu. Ja komandas pārbaude neizdodas, mēģiniet vēlreiz.",
       "Izvēlieties <strong>Pārskatīt īpašumtiesības</strong> un pārbaudiet komandu, Xero grāmatas un savienojumu.",
       "Atzīmējiet <strong>Apstiprinu, ka visi attiecīgie pārdošanas ieraksti šajās Xero grāmatās pieder šai Nessie komandai.</strong> Izvēlieties <strong>Saglabāt deklarāciju</strong>, pēc tam <strong>Apstiprināt īpašumtiesības</strong>."
     ],
     "after": [
-      "Vienā instalācijā tās pašas Xero grāmatas var turēt tikai viena Nessie komanda. <strong>Atsaukt deklarāciju</strong> to beidz; vēsture tiek saglabāta."
+      "Vienā instalācijā tās pašas Xero grāmatas var turēt tikai viena Nessie komanda. <strong>Atsaukt deklarāciju</strong> to beidz; vēsture tiek saglabāta.",
+      "Ja deklarācija mainās, apstiprinājuma logs tiek aizvērts. Pirms mēģināt vēlreiz, pārskatiet pašreizējo deklarāciju."
     ]
   },
   "cfo": {

@@ -10,7 +10,8 @@
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
       "Meniul Dev are șapte pagini: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> și <strong>Preferințe modele</strong>, apoi <strong>Necesită atenția dvs.</strong> și <strong>Tickete în lucru</strong>, cu un rând pentru fiecare ticket. Sesiunile dvs. T3 Code sunt sub <strong>T3 Sessions</strong>, după ele. Apăsați-l ca să deschideți sau să închideți lista.",
       "Pe iOS și Android, deschideți Dev și atingeți <strong>Sessions</strong>, sub <strong>Machines</strong>. Lista și fiecare sesiune arată ca în T3 Code. Căutați sau filtrați după computer ori proiect și glisați un rând sau țineți-l apăsat pentru a-l organiza. Într-o sesiune, munca încheiată se restrânge la un singur rând, iar apelurile de instrumente rămân ascunse până le atingeți. Atingeți modelul de sub mesaj pentru a-l schimba, a marca favorite sau a-i stabili opțiunile. Favoritele și opțiunile au nevoie de cea mai recentă versiune Nessie Computer. Cât timp agentul lucrează, Trimite îl ghidează. Țineți apăsat Trimite pentru a pune mesajul în coadă pentru runda următoare.",
-      "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul). <strong>Monitor</strong> arată într-un grafic utilizarea procesorului și a plăcii grafice din ultimele 60 de secunde; în aplicațiile pentru telefon și tabletă, atingeți graficul ca să citiți un anumit moment."
+      "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul). <strong>Monitor</strong> arată într-un grafic utilizarea procesorului și a plăcii grafice din ultimele 60 de secunde; în aplicațiile pentru telefon și tabletă, atingeți graficul ca să citiți un anumit moment.",
+      "Dacă linkul către un computer nu funcționează, reveniți la lista de mașini și selectați computerul de acolo."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code lângă celelalte fire ale dezvoltatorului și poartă numele proiectului și al lucrării, de exemplu <strong>Site web: Repară formularul de conectare</strong>. Un singur fir face tot tichetul: codul, testele și verificarea modificării. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare. În Dev, conversațiile asociate tichetelor pot fi doar citite."
     ],
-    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o.",
+    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o. Dacă sesiunea nu se actualizează pe web, alege <strong>Reîncercați</strong> înainte de a răspunde.",
     "personal": "Deschide sesiunea personală din Dev → Lucru → Sesiuni T3. Cât timp rulează, pune mesajul în coadă pentru runda următoare sau îndrumă runda în curs. Dacă pornirea este întreruptă, reîncearcă solicitarea inițială. Offline poți citi istoricul salvat. Actualizează lista după reconectare."
   },
   "work": {
     "title": "Vedeți ce tichete sunt în dezvoltare",
     "intro": "<strong>Work</strong> listează tichetele pe care le dezvoltă agenții, cu cele care vă așteaptă la început.",
     "steps": [
-      "Deschideți <strong>Dev → Work</strong>. Este selectat <strong>In progress</strong> (În lucru). Alegeți <strong>Done</strong> (Finalizate) pentru tichetele a căror dezvoltare s-a încheiat.",
+      "Deschideți <strong>Dev → Work</strong>. Este selectat <strong>In progress</strong> (În lucru). Alegeți <strong>Done</strong> (Finalizate) pentru tichetele a căror dezvoltare s-a încheiat. Puteți deschide aceste tichete chiar dacă nu este conectat niciun computer.",
       "Citiți fiecare rând: cheia, proiectul și titlul tichetului; <strong>Stage</strong> (Etapa) și, dedesubt, de ce se află acolo; cine este <strong>Working on it</strong> (Lucrează la el), cu numărul de sesiuni și mașina; și <strong>Pull request</strong> cu starea verificărilor.",
       "Uitați-vă la <strong>Needs you</strong> din meniu sau la etapa <strong>Needs you</strong> din listă. Acele tichete așteaptă un răspuns pe care îl puteți da doar dumneavoastră.",
       "Deschideți un rând pentru a vedea dezvoltarea acelui tichet."
     ],
-    "allSessions": "Sub listă, <strong>T3 Sessions</strong> afișează sesiunile dumneavoastră T3 Code de pe fiecare calculator care le arată, cu calculatorul, insigna proiectului, culoarea stării, numărul de PR-uri și pictograma modelului pentru fiecare rând. Cât timp un calculator este offline, ultima lui listă rămâne aici.",
+    "allSessions": "Sub listă, <strong>T3 Sessions</strong> afișează sesiunile dumneavoastră T3 Code de pe fiecare calculator care le arată, cu calculatorul, insigna proiectului, culoarea stării, numărul de PR-uri și pictograma modelului pentru fiecare rând. Cât timp un calculator este offline, ultima lui listă rămâne aici. Dacă o listă de sesiuni nu se încarcă pe web, alege Încearcă din nou. Sesiunile deja încărcate rămân vizibile. Listele salvate de sesiuni T3 pot fi doar citite până când actualizarea reușește.",
     "figure": {
       "alt": "Pagina Work din Dev: o listă de tichete cu etapa, agentul și sesiunile care lucrează la ele și pull requestul. Două tichete de sus sunt marcate Needs you.",
       "caption": "Work listează tichetele în dezvoltare. Cele care vă așteaptă sunt primele."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Stabiliți când și cât lucrează o mașină",
-    "intro": "Deschideți mașina din <strong>Machines</strong> și alegeți fila <strong>Availability</strong>. Modificările se salvează pe măsură ce le faceți.",
+    "intro": "Deschideți mașina din <strong>Machines</strong> și alegeți fila <strong>Availability</strong>. Modificările se salvează pe măsură ce le faceți. Dacă setările nu se încarcă pe web, alege <strong>Reîncercați</strong> în aceeași filă. Poți salva alte setări chiar dacă nu ai terminat de introdus orele. Dacă dezactivezi atunci sesiunile sau compilările, Nessie păstrează ultimul program salvat. În modul doar pentru citire vezi setările salvate.",
     "steps": [
       "La <strong>What this machine is</strong> (Ce este această mașină), alegeți <strong>A personal computer</strong> (Un computer personal; lucrul proprietarului are prioritate) sau <strong>A team machine</strong> (O mașină a echipei; păstrată pentru lucrul echipei, tichetele merg întâi aici).",
       "La <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Agenții pot lucra aici la tichete) pornește sau oprește lucrul la tichete.",
       "La <strong>When</strong> (Când), alegeți <strong>Any time</strong> (Oricând), <strong>Only during these hours</strong> (Doar în aceste ore) sau <strong>Not during these hours</strong> (Nu în aceste ore), apoi bifați zilele și stabiliți orele fiecăreia și <strong>Time zone</strong> (Fusul orar). Pentru a folosi un computer de serviciu noaptea și în weekend, alegeți <strong>Not during these hours</strong> și introduceți programul de lucru. Pe Android, caută fusul orar după oraș.",
-      "La <strong>How many at once</strong> (Câte simultan), stabiliți <strong>Sessions at once</strong> (Sesiuni simultane): numărul maxim de sesiuni de programare care pot rula împreună pe mașină, inclusiv cele ajutătoare.",
+      "La <strong>How many at once</strong> (Câte simultan), stabiliți <strong>Sessions at once</strong> (Sesiuni simultane): numărul maxim de sesiuni de programare care pot rula împreună pe mașină, inclusiv cele ajutătoare. Introduceți un număr întreg între 1 și 64. În versiunea web, celelalte setări se salvează și în timp ce corectați acest număr.",
       "Pe un computer personal, activați <strong>Lend to the team</strong> (Împrumută echipei) pentru ca tichetele echipei să poată rula pe el în orele de mai sus.",
       "La <strong>Builds</strong>, <strong>Builds may run on this machine</strong> (Pe această mașină pot rula compilări) și propriul program decid dacă pot rula acolo compilările și testele echipei."
     ],
@@ -128,7 +129,7 @@
     "intro": "Folosiți asta când o mașină trebuie oprită imediat: aveți nevoie de ea, ceva merge prost sau urmează să fie mutată.",
     "steps": [
       "Deschideți mașina din <strong>Machines</strong>.",
-      "Apăsați sus <strong>Pause all work</strong> și alegeți <strong>For 1 hour</strong> (Pentru 1 oră), <strong>Until tomorrow at 08:00</strong> (Până mâine la 08:00) sau <strong>Until I resume it</strong> (Până îl reiau).",
+      "Apăsați sus <strong>Pause all work</strong> și alegeți <strong>For 1 hour</strong> (Pentru 1 oră), <strong>Until tomorrow at 08:00</strong> (Până mâine la 08:00) sau <strong>Until I resume it</strong> (Până îl reiau). O pauză de o oră durează 60 de minute chiar și la schimbarea orei. Ora 08:00 de mâine se raportează la ora locală a dispozitivului tău.",
       "Pașii în curs se opresc. Sesiunile și dosarele lor sunt păstrate. Pagina spune cine a pus mașina pe pauză și până când, de exemplu „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta a pus pe pauză tot lucrul de pe această mașină până la 7 decembrie 2026, 11:00), mașina apare ca <strong>Paused</strong> (Pe pauză) în Machines, iar tichetele ei apar ca <strong>Paused</strong> în Work.",
       "Pentru a porni din nou, apăsați <strong>Resume work</strong> (Reia lucrul). O pauză cu termen se încheie și de la sine."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Alege modelele și nivelurile de efort preferate de agenți",
-    "intro": "Deschide <strong>Dev → Preferințe modele</strong> — sau apasă <strong>Preferințe modele</strong> în partea de sus a paginilor <strong>Lucru</strong> sau <strong>Mașini</strong> — pentru a stabili ce model și ce nivel de efort aleg agenții de programare ai echipei. Modificările se salvează automat. Priviți tabelul ca pe un ghid inițial: agenții se pot abate de la el când riscul sarcinii, capabilitățile sau un model mai nou disponibil o cer.",
+    "intro": "Deschide <strong>Dev → Preferințe modele</strong> — sau apasă <strong>Preferințe modele</strong> în partea de sus a paginilor <strong>Lucru</strong> sau <strong>Mașini</strong> — pentru a stabili ce model și ce nivel de efort aleg agenții de programare ai echipei. Modificările se salvează automat. Priviți tabelul ca pe un ghid inițial: agenții se pot abate de la el când riscul sarcinii, capabilitățile sau un model mai nou disponibil o cer. Dacă preferințele nu se încarcă, alegeți „Reîncercați” pentru a le solicita din nou. Pe web puteți anula ștergerea unui rând chiar în timpul salvării. Dacă salvarea eșuează, opțiunea „Reîncercați” trimite cele mai recente modificări.",
     "steps": [
       "Verifică <strong>Modele disponibile</strong> sus pentru a vedea modelele și nivelurile exacte de efort raportate de computerele conectate și gazdele locale.",
       "Ordonează tabelul <strong>Prioritate</strong> trăgând rândurile sau folosind butoanele sus/jos. La potrivire egală câștigă rândul de mai sus.",
@@ -407,17 +408,17 @@
       "Alegeți <strong>Reîmprospătați</strong> ca să citiți din nou verificările."
     ],
     "after": [
-      "Alegerea depozitelor, limita și ordinea de sortare sunt salvate pe dispozitivul pe care îl folosiți. Dacă unele rezultate nu au putut fi citite, pagina spune că lista poate fi incompletă și nu le arată ca trecute."
+      "Alegerea depozitelor, limita și ordinea de sortare sunt salvate pe dispozitivul pe care îl folosiți. Dacă unele rezultate nu au putut fi citite, pagina spune că lista poate fi incompletă și nu le arată ca trecute. Dacă nu reușești să cauți depozite sau rezultatele sunt incomplete, încearcă din nou. Selecția se păstrează."
     ]
   },
   "t3Permissions": {
     "title": "Aprobați ca T3 să ruleze pe un computer și importați istoricul T3",
     "text": [
-      "Acești pași sunt pentru computerele Windows, din fila <strong>Sessions</strong> a unui computer. Cererile vin de la Nessie Computer de pe acea mașină, deci nu apare nimic până când nu oferă una."
+      "Acești pași sunt pentru computerele Windows, din fila <strong>Sessions</strong> a unui computer. Cererile vin de la Nessie Computer de pe acea mașină, deci nu apare nimic până când nu oferă una. Ai cinci minute să confirmi și să aprobi cererea. Permisiunea încetează imediat ce o revoci, chiar dacă data inițială de expirare este mai târziu."
     ],
     "steps": [
       "Deschideți computerul, alegeți <strong>Sessions</strong> și alegeți <strong>Permisiunea de execuție T3</strong>.",
-      "Sub <strong>Permite T3 să ruleze pe acest computer</strong>, alegeți <strong>Revizuiește cererea</strong> la o cerere disponibilă.",
+      "Deschide o permisiune pentru a vedea dacă a fost aprobată, a expirat sau a fost revocată. Alege <strong>Închide</strong> pentru a ieși din ecranul de stare. Pentru o cerere nouă, alege <strong>Revizuiește cererea</strong>.",
       "Confirmați cererea în caseta protejată Nessie Computer de pe computer, apoi reîmprospătați pagina.",
       "Introduceți codul de conectare și alegeți <strong>Aprobă pentru această echipă</strong>. Permisiunea durează până la 24 de ore. <strong>Revocă permisiunea</strong> o oprește și nu anulează lucrul deja rulat.",
       "Ca să aduceți sesiunile T3 mai vechi, proprietarul computerului alege <strong>Importă istoricul T3</strong>, apoi <strong>Cere permisiunea</strong> pentru o sursă pe care o oferă computerul, apoi <strong>Revizuiește permisiunea</strong> și aprobă cu codul de conectare. După aceea, trimiteți cererea <strong>Importă istoricul T3 păstrat</strong> și confirmați-o în Nessie Computer."

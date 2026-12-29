@@ -49,6 +49,9 @@ person paste a URL and nothing else.
 - The address is answered **once**: by the create and the new-address responses
   (`ChannelWebhookWithUrlSchema`). Listing never carries it. A person who loses
   it gives the webhook a new address; the old one stops in the same write.
+- Keep the displayed address tied to its webhook. Renaming preserves the URL
+  and updates its label. After successful deletion, dismiss that webhook's
+  address and test command. Cancelling or deleting another webhook leaves them available.
 - The path is redacted from request logs (`api/src/lib/request-log-url.ts`).
 - A path that is not shaped like a token is refused before any lookup.
 

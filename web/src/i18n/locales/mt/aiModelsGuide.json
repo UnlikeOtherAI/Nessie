@@ -9,7 +9,7 @@
     "title": "Fejn issibu",
     "items": [
       "<strong>Amministrazzjoni</strong> → <strong>Mudelli tal-IA</strong>. Kulħadd jista’ jiftaħha. Sidien u amministraturi tal-organizzazzjoni jibdlu l-issettjar hemm, sidien u amministraturi tat-tim jibdlu l-parti tat-tim, u kulħadd ieħor jaqra x’japplika u lil min jistaqsi.",
-      "Il-paġna għandha żewġ tabs: <strong>Mudelli</strong> għal livelli u postijiet, u <strong>Vuċi u awdjo</strong> għad-dettar bil-vuċi fuq it-tagħmir li qed tuża.",
+      "Il-paġna għandha żewġ tabs: <strong>Mudelli</strong> għal livelli u postijiet, u <strong>Vuċi u awdjo</strong> għad-dettar bil-vuċi fuq it-tagħmir li qed tuża. Jekk il-postijiet tal-ipproċessar jew il-livelli tal-mudelli ma jitgħabbewx, agħżel <strong>Erġa’ pprova</strong>.",
       "Biex tagħżel livell għal aġent wieħed, iftaħ l-aġent u mur għal <strong>Mudell</strong>. Ara <agentModel>Agħżel il-mudell tiegħu</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "In-nies li jiddirigħu n-Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jibdluh, l-aġenti jużaw il-mudell il-ġdid mill-mexxija li jmiss tagħhom.",
+      "In-nies li jiddirigħu n-Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jibdluh, l-aġenti jużaw il-mudell il-ġdid mill-mexxija li jmiss tagħhom. Meta tissettja l-livelli, il-qarrej tal-iskrin jaqra l-isem tal-fornitur ta’ kull mudell fil-lista. Fuq il-web, agħżel isem il-mudell u ikteb dak li qed tfittex. Agħfas Esc biex iżżomm il-mudell attwali.",
       "Aġent wieħed jista’ jiġi stabbilit biex jaħseb aktar jew inqas mil-livell tiegħu. Ara <thinking>Ħsieb</thinking>.",
       "Livell li juri <strong>Mhux offrut hawn.</strong> ma jistax jintgħażel: m’hemm ebda mudell issettjat għalih fejn jaħdmu l-mudelli tat-tim tiegħek, jew amministratur tfih."
+    ]
+  },
+  "profiles": {
+    "title": "Profili tal-mudelli",
+    "text": [
+      "Taħt <strong>Superutenti</strong> → <strong>Profili tal-mudelli</strong>, agħżel <strong>Profil ġdid</strong>. Agħti isem lill-kompitu, agħżel mudell u agħfas <strong>Oħloq profil</strong>.",
+      "Jekk il-lista tal-mudelli ma titgħabbiex, agħfas <strong>Erġa’ tella’ l-mudelli</strong>. L-abbozz tiegħek jibqa’ hemm. Il-bidliet fil-profili eżistenti jiġu ssejvjati awtomatikament. Wara li terġa’ tipprova tissejvja, iċċekkja li l-iswiċċ biex toffri l-profil jirrifletti l-għażla tiegħek."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Ix-xogħol fuq il-mudelli tal-organizzazzjoni tiegħek jitħallas bil-krediti. Livell ogħla jiswa aktar għall-istess xogħol.",
       "Qabbel il-livelli bl-istima fuq kull ringiela: kemm tweġiba jew kompitu itwal jixtru numru fiss ta’ krediti. Tiġi kkalkulata mill-prezzijiet attwali tal-mudelli, għalhekk hija gwida u mhux kwotazzjoni. Livell mingħajr prezz ippubblikat ma juri ebda stima.",
-      "Il-paġna ma telenkax prezzijiet għal kull mudell. Biex tixtri krediti, tara l-bilanċ jew tara x’ġie mħallas, iftaħ <strong>Amministrazzjoni</strong> → <strong>Krediti u kontijiet</strong>; ara <billing>Krediti u kontijiet</billing>."
+      "Il-paġna ma telenkax prezzijiet għal kull mudell. Biex tixtri krediti, tara l-bilanċ jew tara x’ġie mħallas, iftaħ <strong>Amministrazzjoni</strong> → <strong>Krediti u kontijiet</strong>; ara <billing>Krediti u kontijiet</billing>.",
+      "Is-superutenti jistgħu jaraw il-prezzijiet ta’ mudell taħt <strong>Mudelli u livelli</strong> → <strong>Il-mudelli kollha</strong>. Iftaħ ir-ringiela tal-fornitur li trid.",
+      "Jekk ma jirnexxilekx tneħħi prezz personalizzat taħt <strong>Prezzijiet tal-mudelli</strong> fuq il-web, erġa’ pprova fit-tieqa tal-konferma jew ikkanċella biex iżżomm ir-regola."
     ],
     "after": [
       "Li tmexxi f’reġjun wieħed iżid mal-prezz, kif jispjega t-taqsima li jmiss. Pjan tal-IA tiegħek stess, jew mudell fuq il-kompjuter tiegħek, ma jużax il-krediti tal-organizzazzjoni tiegħek."

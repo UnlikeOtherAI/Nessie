@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when a recipient search finds no matches",
+  "changes": [
+    "In New message on the web, the To field now shows “No matches” once people and agents have loaded. Try part of a name to broaden the search.",
+    "Backspace in the empty To field removes the last recipient even when you’ve selected everyone."
+  ]
+}

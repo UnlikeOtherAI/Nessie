@@ -153,12 +153,14 @@
     "createdInvited_many": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosta.",
     "createdInvited_other": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hostů.",
     "openAccounts": "Otevřít Připojené účty",
+    "noProvider": "Žádná kalendářová služba tu není nastavená pro vytváření schůzek.",
     "refusal": {
-      "not_connected": "Abyste odsud mohli naplánovat schůzku, připojte kalendář.",
-      "needs_permission": "Váš kalendář je připojený jen pro čtení. Nejdřív v něm povolte změny.",
+      "not_connected": "Pokud chcete naplánovat schůzku, připojte Kalendář Google nebo Outlook a povolte změny.",
+      "needs_permission": "K naplánování schůzky potřebuje Nessie oprávnění měnit váš kalendář Google nebo Outlook.",
       "needs_reauthorization": "Ke kalendáři se musíte znovu přihlásit.",
-      "ambiguous": "Máte připojených víc kalendářů. Odpojte ten, který nechcete, a zkuste to znovu."
-    }
+      "ambiguous": "Změny jsou povolené u více kalendářů. Nechte je v tomto týmu povolené jen u jednoho kalendáře Google nebo Outlook."
+    },
+    "accessFailed": "Nessie se nepodařilo ověřit, jestli můžete naplánovat schůzku."
   },
   "help": {
     "shows": {
@@ -171,11 +173,11 @@
     },
     "steps": {
       "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
-      "step1": "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Tým</strong>. Chcete-li vidět i svůj čas, stiskněte <strong>Nastavení</strong> a pak <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
+      "step1": "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Tým</strong>. Chcete-li vidět i svůj čas, stiskněte <strong>Nastavení</strong> a pak <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden. Účet můžete připojit, i když už si vedete kalendář v Nessie. Pokud se možnosti nenačtou, zkuste to tady znovu. Zobrazí se jen poskytovatelé, u kterých je povolený přístup ke kalendáři.",
       "step2": "Zvolte <strong>Den</strong>, <strong>Týden</strong> nebo <strong>Měsíc</strong>. Měsíc ukazuje, jak je každý den zaplněný a kdo je pryč: stisknutím dne uvidíte jeho hodiny. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
-      "step3": "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu.",
-      "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
-      "step5": "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+      "step3": "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu. Pokud se změna neuloží, zkuste znovu uložit nastavení uvedené v upozornění.",
+      "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>. Pokud není k dispozici žádný poskytovatel kalendáře, Nessie vás na to upozorní předem. V kalendáři jen pro čtení vidíte volné termíny, ale nemůžete v něm vytvářet schůzky.",
+      "step5": "Pro plánování schůzek povolte v tomto týmu změny jen u jednoho kalendáře Google nebo Outlook. Ještě před zadáním údajů o schůzce vám Nessie ukáže, co je potřeba nastavit. Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
     },
     "unknown": {
       "title": "Co se nikdy nepočítá jako volno",
@@ -189,11 +191,11 @@
       "title": "Vedení kalendáře v Nessie",
       "body1": "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
       "body2": "Událost bere čas jen lidem, které jmenuje. Pro firemní svátek zaškrtněte <strong>Všichni v týmu</strong>, u data, které je jen připomínka, nikoho nejmenujte. Nikomu se nic neposílá.",
-      "step1": "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a pak <strong>Kalendáře</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+      "step1": "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a pak <strong>Kalendáře</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>. Pokud se projekty nenačtou, zkuste to znovu. Pokud už váš projekt není dostupný, vyberte jiný nebo celý tým.",
       "step2": "Na <strong>Tým</strong> se kalendář objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce pod <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
       "step3": "Dejte události název a čas, přidejte lidi, kterým bere čas, a stiskněte <strong>Zveřejnit</strong>. Pro svátek zaškrtněte <strong>Tito lidé jsou pryč</strong>, aby se ukázali jako nepřítomní. Pro něco, co se vrací každý týden nebo měsíc, stiskněte <strong>Opakovat</strong>.",
       "step4": "Stiskněte událost a otevřete ji, pak stiskněte <strong>Změnit</strong> nebo <strong>Odebrat</strong>. V části <strong>Nastavení</strong> dá <strong>Přejmenovat</strong> kalendáři nový název, <strong>Odebrat</strong> ho odebere i s událostmi a <strong>Kdo je může měnit</strong> omezí týmový kalendář na pár lidí.",
-      "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+      "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>. Pokud se Nessie nepodaří ověřit vaše účty kalendáře, zkuste to zde znovu."
     },
     "mine": {
       "title": "Naplánujte den, týden a měsíc",
@@ -210,13 +212,15 @@
       "body1": "<strong>Směny</strong> slouží pro práci, která musí být na určitém místě v určený čas: montéři, řidiči, pečovatelé, rozpis směn v obchodě. Směna říká, kdo jde, kam a kdy, pro jaký projekt, úkol nebo zákazníka, jaké vozidlo vezme a jak se tam dostane.",
       "body2": "Směna uložená jako koncept nikomu nezabere čas a nikdo o ní neví. <strong>Zveřejnit</strong> informuje lidi na směně a ta se pak ukáže v jejich vlastních dnech.",
       "step1": "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a přidejte své <strong>Party</strong>, <strong>Místa</strong> a <strong>Vozidla a místnosti</strong>. Vyplatí se je nastavit kvůli věcem, které používáte každý týden. Ostatní napište místo a vyberte lidi, až je budete potřebovat.",
-      "step2": "Stiskněte <strong>Směny</strong> a pak <strong>Nová směna</strong>. Dejte jí název a čas, vyberte partu nebo lidi a napište, kde je.",
-      "step3": "Přidejte, co ještě potřebuje. <strong>Cesta</strong> naplánuje cestu tam a zpět. <strong>Vozidla, místnosti a vybavení</strong> pro ni rezervuje dodávku. <strong>Projekt, úkol nebo zákazník</strong> ji propojí s prací. <strong>Opakovat</strong> ji nechá vracet se každý týden, nebo podle dnů práce a dnů volna.",
-      "step4": "Dokud plánujete, stiskněte <strong>Uložit jako koncept</strong>. Až je týden v pořádku, stiskněte nad ním <strong>Zveřejnit</strong> a všichni se dozvědí jednou.",
-      "step5": "Stejný týden zobrazíte podle <strong>Osoba</strong>, <strong>Parta</strong>, <strong>Projekt</strong>, <strong>Místo</strong> nebo <strong>Vozidlo nebo místnost</strong>. Směnu přesunete přetažením na jiný den nebo do jiného řádku. <strong>Kopírovat tento týden</strong> naplánuje dalších pár týdnů stejně.",
+      "step2": "Stiskněte <strong>Směny</strong> a pak <strong>Nová směna</strong>. Dejte jí název a čas, vyberte partu nebo lidi a napište, kde je. V denním a měsíčním zobrazení se použije vybrané datum. V týdnu a seznamu se použije dnešek, pokud je vidět, jinak první zobrazený den.",
+      "step3": "Přidejte, co ještě potřebuje. <strong>Cesta</strong> naplánuje cestu tam a zpět. <strong>Vozidla, místnosti a vybavení</strong> pro ni rezervuje dodávku. <strong>Projekt, úkol nebo zákazník</strong> ji propojí s prací. <strong>Opakovat</strong> ji nechá vracet se každý týden, nebo podle dnů práce a dnů volna. Pokud se nenačtou všechny výsledky hledání zákazníků, zkuste to znovu nebo vyberte některého ze zobrazených zákazníků.",
+      "step4": "Dokud plánujete, stiskněte <strong>Uložit jako koncept</strong>. Až je týden v pořádku, stiskněte nad ním <strong>Zveřejnit</strong> a všichni se dozvědí jednou. Na webu uložíte koncept stisknutím klávesy Enter v názvu. Cesty zveřejníte ze směny. V obou směrech můžete změnit řidiče a vzdálenost, cestou tam čas a místo odjezdu a cestou zpět čas a místo příjezdu.",
+      "step5": "Stejný týden zobrazíte podle <strong>Osoba</strong>, <strong>Parta</strong>, <strong>Projekt</strong>, <strong>Místo</strong> nebo <strong>Vozidlo nebo místnost</strong>. Směnu přesunete přetažením na jiný den nebo do jiného řádku. <strong>Kopírovat tento týden</strong> naplánuje dalších pár týdnů stejně. Pokud se kopírování zastaví, zůstanou vybrané jen týdny, na které ještě nepřišla řada. Než znovu vyberete týden uvedený v upozornění, zkontrolujte, zda už v něm nejsou koncepty.",
       "after1": "Nessie označí, co stojí za pozornost: někdo na dvou směnách naráz, pryč nebo mimo pracovní dobu, cesta, která je moc krátká, málo odpočinku, dodávka rezervovaná dvakrát, nebo málo lidí. Upozorní vás a nikdy vás nezastaví.",
       "after2": "Ten, kdo směnu naplánoval, se dozví, když na ní někdo nemůže. Pokud směně ještě chybí lidé, může kdokoli v týmu stisknout <strong>Převzít tuto směnu</strong>.",
-      "after3": "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>."
+      "after3": "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>.",
+      "after4": "Při každém otevření potvrzení pro odstranění opakované události nebo směny na webu je vybraný jen tento termín. Chcete-li odstranit i další termíny, vyberte je znovu.",
+      "after5": "V denním zobrazení se šipkami posunete o jeden den. Zveřejní se jen koncepty na daný den. Pokud se místo uloží, ale směna ne, nechte uložené místo vybrané a zkuste to znovu."
     }
   },
   "nessie": {
@@ -232,6 +236,9 @@
     "name": "Název",
     "for": "Pro",
     "forTeam": "Celý tým",
+    "projectsLoading": "Načítání projektů…",
+    "projectsFailed": "Projekty se nepodařilo načíst.",
+    "projectMissing": "Tento projekt není dostupný. Vyberte jiný projekt nebo celý tým.",
     "create": "Vytvořit kalendář",
     "rename": "Přejmenovat",
     "save": "Uložit",
@@ -240,6 +247,9 @@
     "removeAsk": "Odebrat kalendář {{name}} i se všemi událostmi? Tento krok nelze vrátit.",
     "removeConfirm": "Odebrat kalendář",
     "keepOwn": "Vést svůj kalendář v Nessie",
+    "accountsLoading": "Kontrola účtů kalendáře…",
+    "accountsFailed": "Účty kalendáře se nepodařilo ověřit.",
+    "retryAccounts": "Znovu ověřit účty",
     "keepOwnHelp": "Nemáte kalendář Google ani Outlook? Veďte si události tady. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku Volno pro všechny.",
     "ownKept": "Vedete si kalendář v Nessie. Události, které do něj přidáte, jsou váš vlastní čas.",
     "addEvent": "Přidat událost",

@@ -9,7 +9,7 @@
     "title": "Où le trouver",
     "items": [
       "<strong>Admin</strong> → <strong>Modèles d’IA</strong>. Tout le monde peut l’ouvrir. Les propriétaires et administrateurs de l’organisation modifient les réglages, les propriétaires et administrateurs d’une équipe modifient la partie de l’équipe, et les autres lisent ce qui s’applique et savent à qui s’adresser.",
-      "La page compte deux onglets : <strong>Modèles</strong> pour les niveaux et les lieux, et <strong>Voix et audio</strong> pour la dictée sur l’appareil que vous utilisez.",
+      "La page compte deux onglets : <strong>Modèles</strong> pour les niveaux et les lieux, et <strong>Voix et audio</strong> pour la dictée sur l’appareil que vous utilisez. Si les lieux de traitement ou les niveaux de modèle ne se chargent pas, choisissez <strong>Réessayer</strong>.",
       "Pour choisir un niveau pour un agent, ouvrez l’agent et allez à <strong>Modèle</strong>. Voir <agentModel>Choisir son modèle</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Les personnes qui gèrent Nessie choisissent le modèle derrière chaque niveau et son effort de réflexion. Quand elles le changent, les agents utilisent le nouveau modèle à partir de leur prochaine exécution.",
+      "Les personnes qui gèrent Nessie choisissent le modèle derrière chaque niveau et son effort de réflexion. Quand elles le changent, les agents utilisent le nouveau modèle à partir de leur prochaine exécution. Lors de la configuration des niveaux, le lecteur d’écran annonce le fournisseur de chaque modèle de la liste. Sur le Web, sélectionnez le nom du modèle et saisissez votre recherche. Appuyez sur Échap pour conserver le modèle actuel.",
       "Un agent peut être réglé pour réfléchir plus ou moins que ne le prévoit son niveau. Voir <thinking>Réflexion</thinking>.",
       "Un niveau qui affiche <strong>Non proposé ici.</strong> ne peut pas être choisi : aucun modèle n’est configuré pour lui là où tournent les modèles de votre équipe, ou un administrateur l’a désactivé."
+    ]
+  },
+  "profiles": {
+    "title": "Profils de modèles",
+    "text": [
+      "Dans <strong>Super-utilisateurs</strong> → <strong>Profils de modèles</strong>, choisissez <strong>Nouveau profil</strong>. Nommez la tâche, sélectionnez un modèle et appuyez sur <strong>Créer le profil</strong>.",
+      "Si la liste des modèles ne se charge pas, appuyez sur <strong>Recharger les modèles</strong>. Votre brouillon est conservé. Les profils existants s’enregistrent automatiquement. Après une nouvelle tentative d’enregistrement, vérifiez que le réglage permettant de proposer le profil correspond à votre choix."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Le travail sur les modèles de votre organisation se paie en crédits. Un niveau plus élevé coûte plus cher pour le même travail.",
       "Comparez les niveaux grâce à l’estimation de chaque ligne : combien de réponses ou de tâches plus longues un nombre fixe de crédits permet d’obtenir. Elle est calculée à partir des prix actuels des modèles ; c’est donc une indication et non un devis. Un niveau sans prix publié n’affiche aucune estimation.",
-      "La page ne liste pas les prix de chaque modèle. Pour acheter des crédits, consulter le solde ou voir ce qui a été facturé, ouvrez <strong>Admin</strong> → <strong>Crédits et facturation</strong> ; voir <billing>Crédits et facturation</billing>."
+      "La page ne liste pas les prix de chaque modèle. Pour acheter des crédits, consulter le solde ou voir ce qui a été facturé, ouvrez <strong>Admin</strong> → <strong>Crédits et facturation</strong> ; voir <billing>Crédits et facturation</billing>.",
+      "Les superutilisateurs peuvent consulter les tarifs d’un modèle dans <strong>Modèles et niveaux</strong> → <strong>Tous les modèles</strong>. Ouvrez la ligne du fournisseur souhaité.",
+      "Si la suppression d’un tarif personnalisé échoue dans <strong>Tarification des modèles</strong> sur le Web, réessayez dans la fenêtre de confirmation ou annulez pour conserver la règle."
     ],
     "after": [
       "Une exécution dans une seule région augmente le prix, comme l’explique la section suivante. Un abonnement IA personnel, ou un modèle sur votre propre ordinateur, n’utilise pas les crédits de votre organisation."

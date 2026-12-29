@@ -27,7 +27,8 @@
         "<strong>Lista</strong> — një dosje për herë, me datën e ndryshimit, madhësinë dhe llojin e çdo elementi."
       ],
       "after": [
-        "Për të hapur një dokument nga pema e dokumenteve ose nga menyja <strong>Dokumentet</strong> e një projekti, klikojeni ose prekeni një herë.",
+        "Për të hapur një dokument nga pema e dokumenteve ose nga menyja <strong>Dokumentet</strong> e një projekti, klikojeni ose prekeni një herë. Zgjidhni një dosje mbi titullin e dokumentit për të parë përmbajtjen e saj.",
+        "Klikoni me të djathtën mbi një dosje në kolonën e parë ose mbajeni shtypur për të hapur menynë e saj. Për të rifreskuar kolonën, klikoni me të djathtën në një vend bosh brenda saj.",
         "<strong>Rendit</strong> e rendit një dosje sipas emrit, datës së ndryshimit, datës së krijimit, madhësisë ose llojit. Shiriti në fund numëron çfarë ka në dosje dhe tregon sa nga hapësira e organizatës suaj është përdorur."
       ]
     },
@@ -49,7 +50,7 @@
         "Lexoni detajet. Shtypni shtegun pranë <strong>Ku</strong> për të shkuar te ajo dosje, ose shtypni <strong>Ndaj</strong> për të ndryshuar kush ka qasje."
       ],
       "items": [
-        "<strong>Lloji</strong>, <strong>Madhësia</strong>, <strong>Krijuar</strong> dhe <strong>Ndryshuar</strong> e përshkruajnë elementin. Një dosje tregon edhe çfarë <strong>Përmban</strong>.",
+        "<strong>Lloji</strong>, <strong>Madhësia</strong>, <strong>Krijuar</strong> dhe <strong>Ndryshuar</strong> e përshkruajnë elementin. Një dosje tregon edhe çfarë <strong>Përmban</strong>. Nëse dosja i përket një bilete, mund ta hapni biletën këtu.",
         "<strong>Në disk</strong> shfaqet kur elementi zë më shumë hapësirë se madhësia e tij, për shembull sepse mbahen versionet e mëparshme.",
         "<strong>Ndarja</strong> thotë me fjalë të thjeshta kush e shikon.",
         "<strong>Kërkimi</strong> thotë <strong>E kërkueshme</strong>, <strong>Indeksohet…</strong> ose <strong>Duke përgatitur kërkimin…</strong>. Për një dosje numëron çfarë është e kërkueshme, çfarë indeksohet akoma dhe çfarë nuk është indeksuar.",
@@ -61,7 +62,7 @@
       "title": "Të fundit, Të ndara me mua, Dokumentet e mia, Tabelat, Agjentët dhe hapësirat",
       "items": [
         "<strong>Të fundit</strong> — çfarë redaktuat më së fundmi ju dhe ekipi juaj, më i riu i pari.",
-        "<strong>Të ndara me mua</strong> — dokumentet që të tjerët ua ndanë direkt me ju. Numri pranë tij i numëron.",
+        "<strong>Të ndara me mua</strong> — dokumentet që të tjerët ua ndanë direkt me ju. Numri pranë tij i numëron. Te Të fundit dhe Të ndara me mua, klikoni me të djathtën mbi një element ose mbajeni shtypur për të parë veprimet dhe historikun e versioneve pa dalë nga lista.",
         "<strong>Dokumentet e mia</strong> — dokumentet tuaja. Vetëm ju i shihni, dhe kushdo me të cilin i ndani.",
         "<strong>Tabelat</strong> — listat e ekipit tuaj me një kolonë për çdo fakt, të ndara nga dosjet. Shih <tables>tabelat</tables>.",
         "<strong>Projektet</strong> — një dosje për çdo projekt ku jeni. E sheh gjithë projekti. Pronarët dhe administratorët e organizatës mund të lexojnë edhe dosjet e projekteve në ekipin e zgjedhur pa iu bashkuar projektit.",
@@ -77,7 +78,7 @@
       "steps": [
         "Hapni Dokumentet dhe zgjidhni <strong>Të re</strong> → <strong>Hapësirë…</strong>, ose shtypni <strong>+</strong> pranë <strong>Hapësirave</strong> në pemë.",
         "Jepini një <strong>Emër</strong>.",
-        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekt</strong> për gjithë njerëzit e një projekti. Hapësirat <strong>Privat</strong> dhe <strong>Kanalin</strong> janë të hapura vetëm për ju dhe për personat dhe agjentët që shtoni. Një hapësirë <strong>Ekipi</strong> hapet edhe për agjentët që punojnë në kanalet e ekipit.",
+        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekt</strong> për gjithë njerëzit e një projekti. Hapësirat <strong>Privat</strong> dhe <strong>Kanalin</strong> janë të hapura vetëm për ju dhe për personat dhe agjentët që shtoni. Një hapësirë <strong>Ekipi</strong> hapet edhe për agjentët që punojnë në kanalet e ekipit. Për dukshmërinë „Projekt“, zgjidhni projektin anëtarët e të cilit duhet të kenë qasje.",
         "Shënoni çdo <strong>Agjent</strong> që duhet të mund të lexojë dhe të shkruajë në të.",
         "Shtypni <strong>Krijo hapësirën</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Ndryshoni kush është në një hapësirë",
       "text": [
-        "Hapni hapësirën dhe shtypni <strong>Ndarja &amp; cilësimet</strong> (butoni me rrëshqitës te shiriti i veglave), ose zgjidhni <strong>Ndarja &amp; cilësimet…</strong> nga menuja e saj. Aty ndryshoni emrin, përshkrimin dhe dukshmërinë, shtoni ose hiqni <strong>Persona me qasje</strong> dhe <strong>Agjentët me qasje</strong>, dhe ndizni <strong>Kufizo redaktimin</strong> që vetëm personat që listoni të mund të ndryshojnë diçka; të tjerët mund ta lexojnë akoma. Çdo ndryshim ruhet sapo e bëni."
+        "Hapni hapësirën dhe shtypni <strong>Ndarja &amp; cilësimet</strong> (butoni me rrëshqitës te shiriti i veglave), ose zgjidhni <strong>Ndarja &amp; cilësimet…</strong> nga menuja e saj. Aty ndryshoni emrin, përshkrimin dhe dukshmërinë, shtoni ose hiqni <strong>Persona me qasje</strong> dhe <strong>Agjentët me qasje</strong>, dhe ndizni <strong>Kufizo redaktimin</strong> që vetëm personat që listoni të mund të ndryshojnë diçka; të tjerët mund ta lexojnë akoma. Çdo ndryshim ruhet sapo e bëni. Në pemë, ndryshimet zbatohen në hapësirën menunë e së cilës keni hapur, edhe kur shfletoni një hapësirë tjetër.",
+        "Nëse ndryshimi i qasjes dështon, rikthehet cilësimi i mëparshëm. Mund të provoni përsëri të njëjtin ndryshim. Nëse lista e personave ose e agjentëve nuk ngarkohet, mund të ringarkoni vetëm atë listë.",
+        "Nëse mund ta redaktoni hapësirën, zgjidhni <strong>Fshi</strong> në menynë e saj. Kontrolloni emrin e dosjes para se të konfirmoni. Hapësira dhe e gjithë përmbajtja e saj do të zhduken nga Dokumentet për të gjithë ata që kishin qasje."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Shkruani një titull. Një dokument i ri hapet në redaktues; një spreadsheet hapet gati për përdorim. Për një sajt ose wireframe, në vend të kësaj thoni për çfarë shërben."
       ],
       "after": [
-        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të.",
+        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të. Nëse dosja nuk krijohet, emri i saj mbetet në fushë. Mund të provoni përsëri ose ta anuloni veprimin.",
         "Një tabelë nuk ruhet në dosje: hapet te <strong>Tabelat</strong>, dhe ajo e krijuar në dosjen e një projekti i përket atij projekti."
       ]
     },
     "write": {
       "title": "Shkruani dhe publikoni një dokument",
       "steps": [
-        "Hapni dokumentin dhe shtypni <strong>Redakto</strong>.",
-        "Shkruani. Në një dokument që ekziston, ndryshimet ruhen ndërsa shkruani.",
-        "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin."
+        "Hapni dokumentin dhe shtypni <strong>Redakto</strong>. Lexuesit e ekranit e njohin tekstin e ruajtur si dokument dhe redaktuesin si kuti teksti.",
+        "Shkruani. Në një dokument që ekziston, ndryshimet ruhen ndërsa shkruani. Para se të përfundoni redaktimin, vendosni një titull me 1 deri në 240 karaktere. Komenti i versionit mund të përmbajë deri në 1 000 karaktere. Nëse dikush tjetër e ruan dokumentin para jush, prisni të ngarkohen ndryshimet e tij. Nëse është nevoja, provoni përsëri. Titulli i dokumentit përditësohet edhe në dosje.",
+        "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin. Nëse ruajtja e fundit dështon, redaktori mbetet i hapur që të mund të provoni përsëri."
       ],
       "items": [
         "Mund të publikosh dokumente të zakonshme nga seksioni Dokumentet i një agjenti që zotëron, sipas rregullave të miratimit të organizatës sate. Në bisedë, hap kartën e miratimit për të parë nëse versioni i rishikuar është publikuar. Nëse dokumenti ka ndryshuar ose qasja jote ka mbaruar, karta shpjegon pse u ndal publikimi. Kontrollo dokumentin dhe qasjen tënde përpara se të kërkosh një rishikim të ri.",
         "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
         "<strong>Etiketat.</strong> Shkruani etiketat nën tekst; një presje ose hapësirë e kthen çdo etiketë në një shenjë me të cilën mund të gjeni dokumente.",
-        "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>.",
+        "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>. Shtypni Esc për të mbyllur sugjerimet dhe për të ruajtur tekstin që shkruat.",
         "<strong>Asistenti i faqes.</strong> Butoni <strong>Asistenti i faqes</strong> në krye djathtas hap një agjent pranë dokumentit. Ai lexon dokumentin ku jeni dhe mund ta redaktojë për ju, përmes të njëjtit Redakto dhe Ruaj që përdorni ju."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Skedarët e spreadsheet-eve.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një spreadsheet që mund ta redaktoni këtu. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
         "<strong>Skedarët e tekstit.</strong> Hapni një skedar Markdown dhe shtypni <strong>Redakto</strong> për ta ndryshuar. Një skedar HTML hapet me kodin e tij dhe faqen, të përshkruara te <websiteCode>kodi i faqes</websiteCode>.",
         "<strong>Një version i ri i një skedari.</strong> Nëse redaktoni një skedar në një aplikacion tjetër, zgjidhni <strong>Ngarko version të ri…</strong> nga menyja e skedarit dhe zgjidhni skedarin e rishikuar. Lidhja dhe historiku i versioneve mbeten me të.",
-        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>View archive contents</strong>. <strong>Unarchive</strong> i vendos në një dosje të re pranë tij. Mund ta mbash ZIP-in për ta shkarkuar më vonë. Arkivi origjinal mbetet në vend pas shpaketimit."
+        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>View archive contents</strong>. <strong>Unarchive</strong> i vendos në një dosje të re pranë tij. Mund ta mbash ZIP-in për ta shkarkuar më vonë. Arkivi origjinal mbetet në vend pas shpaketimit. Nëse arkivi nuk ngarkohet, provoni përsëri në të njëjtën dritare dialogu."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Ndiqni kërkimin në një skedar Excel rresht pas rreshti",
       "text": [
-        "Ngarkimi i një skedari .xlsx me <strong>Ngarko…</strong> e bën atë një spreadsheet. Një skedar Excel që është ende skedar, si një i ruajtur nga një bisedë, hapet si <strong>Shikimi i librit të punës</strong>. Zgjidhni një <strong>Fleta e punës</strong>, ose shkruani një numër te <strong>Shko te rreshti</strong> dhe shtypni <strong>Shko</strong>. Skedari origjinal mbetet i pandryshuar."
+        "Ngarkimi i një skedari .xlsx me <strong>Ngarko…</strong> e bën atë një spreadsheet. Një skedar Excel që është ende skedar, si një i ruajtur nga një bisedë, hapet si <strong>Shikimi i librit të punës</strong>. Zgjidhni një <strong>Fleta e punës</strong>, ose shkruani një numër te <strong>Shko te rreshti</strong> dhe shtypni <strong>Shko</strong>. Skedari origjinal mbetet i pandryshuar.",
+        "Nëse provon sërish pas një gabimi të përkohshëm gjatë ngarkimit, hapet e njëjta fletë pune në të njëjtin rresht. Mund të kalosh në një rresht tjetër edhe kur zona aktuale është bosh. Nëse një lidhje të çon përtej rreshtit të fundit, shtyp Prapa për të hapur faqen e fundit."
       ],
       "steps": [
         "Shtypni <strong>Përpuno rreshtat</strong> për të krijuar një punë në grup që punon nëpër skedar. Shihni <taskSets>punët në grup</taskSets>.",
-        "Shtypni <strong>Lidh spreadsheet-in e progresit</strong> dhe zgjidhni spreadsheet-in ku agjentët tuaj regjistrojnë kërkimin e tyre. Fleta e tij e parë ka nevojë për kolonat <strong>Rreshti burimor</strong> dhe <strong>Statusi i kërkimit</strong>, dhe ka nevojë për një version të ruajtur. Ju nevojitet leje për të redaktuar skedarin.",
-        "Shtypni <strong>Rifresko progresin</strong> për të lexuar versionin më të fundit të ruajtur. Paraparja tregon statusin pranë çdo rreshti."
+        "Shtypni <strong>Lidh spreadsheet-in e progresit</strong> dhe zgjidhni spreadsheet-in ku agjentët tuaj regjistrojnë kërkimin e tyre. Fleta e tij e parë ka nevojë për kolonat <strong>Rreshti burimor</strong> dhe <strong>Statusi i kërkimit</strong>, dhe ka nevojë për një version të ruajtur. Ju nevojitet leje për të redaktuar skedarin. Nëse ndërroni hapësirën në ueb, zgjidhni një fletëllogaritëse në hapësirën e re para se ta lidhni.",
+        "Shtypni <strong>Rifresko progresin</strong> për të lexuar versionin më të fundit të ruajtur. Paraparja tregon statusin pranë çdo rreshti. Ecuria shfaqet vetëm në fletën e punës që keni lidhur. Në atë fletë pune, zgjidhni <strong>Lidh spreadsheet-in e progresit</strong> dhe më pas <strong>Shkëput progresin</strong>. Mund ta hiqni lidhjen edhe kur tabela nuk është e disponueshme. Nëse skedari ka ndryshuar, hape sërish dhe kontrollo lidhjen para se të provosh përsëri. Në ueb, nëse shfaqet një gabim, shtypni Escape për t’u kthyer te fleta e punës."
       ],
       "items": [
         "<strong>Rreshti burimor</strong> është numri i rreshtit në skedarin origjinal Excel, duke numëruar titullin si rreshtin 1.",
         "<strong>Statusi i kërkimit</strong> pranon Nuk ka filluar, Duke kërkuar, I përfunduar, Dublikatë, Provo përsëri, I bllokuar ose I anashkaluar.",
-        "<strong>Shkarko kopjen me shënime</strong> ruan vlerat e fletës së punës me progresin e shtuar. Formatimi, formulat dhe fletët e tjera mbeten në shkarkimin origjinal.",
+        "<strong>Shkarko kopjen me shënime</strong> ruan vlerat e fletës së punës me progresin e shtuar. Formatimi, formulat dhe fletët e tjera mbeten në shkarkimin origjinal. Nëse shkarkimi dështon, kthehuni te fleta e lidhur e punës dhe provoni përsëri.",
         "Një skedar CSV, TSV, SQLite, JSON ose JSONL ka <strong>Përpuno me Punën në grup</strong> nën <strong>Më shumë veprime për skedarin</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Kodi i faqes dhe faqet që i keni tashmë",
       "text": [
         "Një sajt këtu është një skedar HTML. <strong>Code</strong> e shfaq HTML-në e tij në një redaktor, dhe <strong>Side by side</strong> i shfaq së bashku kodin dhe faqen, me faqen që përditësohet ndërsa shkruani.",
-        "Ngarkoni një skedar HTML për të punuar në një faqe që e keni tashmë. Për ta zëvendësuar me një të ndryshuar, zgjidhni <strong>Upload new version…</strong> nga menyja e skedarit. Lidhja dhe historiku i versioneve mbeten me skedarin.",
+        "Ngarkoni një skedar HTML për të punuar në një faqe që e keni tashmë. Për ta zëvendësuar me një të ndryshuar, zgjidhni <strong>Upload new version…</strong> nga menyja e skedarit. Lidhja dhe historiku i versioneve mbeten me skedarin. Nëse skedari HTML nuk ngarkohet në shfletues, shtyp <strong>Provo përsëri</strong> për ta hapur pa u larguar nga faqja.",
         "Kur të tjerë e kanë skedarin të hapur, fotografitë e tyre shfaqen në shiritin mbi të, bashkë me emrin e kujtdo që e ndryshon, përfshirë agjentin. Ndryshimet e tyre shfaqen ndërsa ruhen.",
         "Nëse dy persona ndryshojnë të njëjtën pjesë, ruajtja automatike pezullohet. Shqyrtoni të dyja ndryshimet në pamjen e kodit dhe provoni ta ruani përsëri."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Kthehuni te një version më i hershëm",
       "steps": [
-        "Hapni menunë e dokumentit dhe zgjidhni <strong>Historiku i versioneve</strong>, ose shtypni butonin e orës në fund të një dokumenti të hapur.",
+        "Hapni menunë e dokumentit dhe zgjidhni <strong>Historiku i versioneve</strong>, ose shtypni butonin e orës në fund të një dokumenti të hapur. Nëse historiku nuk ngarkohet, provoni sërish në të njëjtin panel. Në pemë mund të shihni historikun e një dokumenti tjetër pa mbyllur dokumentin që po lexoni.",
         "Zgjidhni një version. Dy kolonat tregojnë çfarë thoshte ai dhe çfarë thotë dokumenti tani, me ndryshimet të shënuara.",
         "Shtypni <strong>Rikthe si version të ri</strong> për ta sjellë përsëri. Teksti aktual mbetet edhe në historik, kështu që asgjë nuk humbet."
       ],
       "after": [
-        "<strong>Emërto këtë version…</strong> nga menuja e redaktimit të një dokumenti i jep emër versionit aktual, që lista të ketë kuptim edhe një muaj më vonë. Historiku i një skedari ju lejon të shkarkoni çdo version më të hershëm."
+        "<strong>Emërto këtë version…</strong> nga menuja e redaktimit të një dokumenti i jep emër versionit aktual, që lista të ketë kuptim edhe një muaj më vonë. Historiku i një skedari ju lejon të shkarkoni çdo version më të hershëm. Nëse shkarkimi dështon, provoni sërish nga i njëjti version. Fusha e emrit hapet bosh çdo herë. Nëse e lini bosh, Nessie përdor një emër të paracaktuar në gjuhën tuaj."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Ndani një dokument nga Dokumentet e mia",
       "steps": [
         "Klikoni me të djathtën mbi dokumentin, skedarin ose dosjen dhe zgjidhni <strong>Ndaj</strong>.",
-        "Zgjidhni një person te <strong>Shto një person…</strong>.",
-        "Zgjidhni <strong>Mund ta shohë</strong> për ta lejuar ta lexojë dhe shkarkojë, ose <strong>Mund ta redaktojë</strong> për ta lejuar ta ndryshojë edhe atë.",
+        "Zgjidhni <strong>Mund ta shohë</strong> për ta lejuar ta lexojë dhe shkarkojë, ose <strong>Mund ta redaktojë</strong> për ta lejuar ta ndryshojë edhe atë. Nëse kontrolli i qasjes ose i lidhjes dështon, provoni përsëri me butonin pranë mesazhit të gabimit. Personi merr qasje sapo ta zgjidhni.",
+        "Zgjidhni një person te <strong>Shto një person…</strong>. Kërkoni me emër mes të gjithë anëtarëve të ekipit të zgjedhur që mund të shtoni.",
         "Shtypni <strong>Gati</strong>. E shohin menjëherë te <strong>Të ndara me mua</strong>; askush nuk duhet ta miratojë."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Dërgoni një lidhje",
       "text": [
-        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Marrësi duhet të hyjë në llogarinë e vet dhe të ketë tashmë qasje."
+        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Marrësi duhet të hyjë në llogarinë e vet dhe të ketë tashmë qasje. Para se ta ngjitni lidhjen, prisni konfirmimin se është kopjuar."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Klikoni me butonin e djathtë mbi çdo dokument ose dosje — ose shtypni butonin <strong>⋯</strong>, ose mbajeni në një ekran me prekje — për menunë e tij."
       ],
       "items": [
-        "<strong>Riemërto</strong> (F2) ndryshon emrin e tij aty ku është.",
+        "<strong>Riemërto</strong> (F2) ndryshon emrin e tij aty ku është. Nëse riemërtimi dështon, emri i ri mbetet në fushë. Mund të provoni përsëri ose ta anuloni ndryshimin. Emrin e dosjes mund ta ndryshoni edhe te cilësimet e saj.",
         "<strong>Zhvendos te…</strong> hap një zgjedhës dosjesh. Mund të tërhiqni elemente edhe mbi një dosje. Nëse zhvendosja do të ndryshonte kush e sheh, Nessie ju thotë kush do ta shohë më pas dhe pyet së pari.",
         "<strong>Fshi</strong> pyet një herë për një dokument të vetëm ose një dosje të vogël. Fshirja e një dosjeje me më shumë brenda, ose e disa elementeve njëherësh, pyet edhe një herë, sepse fshin çdo gjë brenda për të gjithë. Fshirja nuk mund të zhbëhet."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Hapni një dokument në dritaren e vet",
       "text": [
-        "Te <desktop>aplikacioni desktop i Nessie</desktop>, hapja e një dokumenti ose skedari i jep një dritare të vetën, me emrin e tij. Ka të njëjtat bashkëngjitje, historik versionesh, koment dhe redaktues, pa shiritin anësor. Në një shfletues, dokumentet hapen pranë dosjeve tuaja."
+        "Te <desktop>aplikacioni desktop i Nessie</desktop>, hapja e një dokumenti ose skedari i jep një dritare të vetën, me emrin e tij. Ka të njëjtat bashkëngjitje, historik versionesh, koment dhe redaktues, pa shiritin anësor. Në një shfletues, dokumentet hapen pranë dosjeve tuaja. Në aplikacionin për kompjuter, hapini dosjet nga dritarja kryesore."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Në aplikacionet për telefon hapet menyja e ndarjes, ku zgjidhni ku ta ruani ose ta dërgoni skedarin. Në shfletues, skedari kalon përmes shkarkimeve të shfletuesit tuaj."
       ],
       "after": [
+        "Nëse shkarkimi në shfletues dështon, mbajeni skedarin hapur dhe shtypni sërish <strong>Shkarko</strong>.",
         "Aplikacionet për telefon shkarkojnë deri në 60 MiB njëherësh. Për më shumë, përdorni një shfletues."
       ]
     },

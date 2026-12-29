@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry older updates in Ongoing",
+  "changes": [
+    "If older conversations fail to load, Try again stays available and works during a refresh. In Ongoing, Show more also works when there are no visible updates on the first page."
+  ]
+}

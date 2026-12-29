@@ -14,10 +14,12 @@ final class OutboxProbeTests: XCTestCase {
       let cc: String?
       let trackOpens: Bool?
     }
-    struct Item: Decodable { let id, status, endpointId: String; let message: Message }
+    struct Item: Decodable { let id, status, endpointId: String; let message: Message; let revision: Int }
+    struct Revision: Decodable { let id: String; let expectedRevision: Int }
     struct Sent: Decodable { let action, endpointId: String }
     let items: [Item]
     let sent: [Sent]
+    let confirmed: [Revision]
     var message: Message { items[0].message }
   }
 
@@ -36,14 +38,16 @@ final class OutboxProbeTests: XCTestCase {
     return try XCTUnwrap(result).get()
   }
 
-  private func open(_ path: String, dark: Bool = false) throws {
+  private func open(_ path: String? = nil, dark: Bool = false) throws {
     continueAfterFailure = false
     _ = try server("reset")
     app.launchEnvironment = [
-      "OUTBOX_PATH": path, "OUTBOX_ORIGIN": origin, "OUTBOX_APPEARANCE": dark ? "dark" : "light"
+      "OUTBOX_ORIGIN": origin, "OUTBOX_APPEARANCE": dark ? "dark" : "light"
     ]
+    app.launchEnvironment["OUTBOX_PATH"] = path
     app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
     app.launch()
+    guard let path else { return }
     XCTAssertTrue(body.waitForExistence(timeout: 20), app.debugDescription)
     XCTAssertTrue(text("Maple Studio").waitForExistence(timeout: 10) || dark || path == first, app.debugDescription)
   }
@@ -72,6 +76,42 @@ final class OutboxProbeTests: XCTestCase {
       Thread.sleep(forTimeInterval: 0.5)
     }
     XCTFail(what)
+  }
+
+  func testSendAllConfirmsOnlyTheLoadedVersions() throws {
+    try open()
+    let button = app.navigationBars.buttons["Send all"].firstMatch
+    XCTAssertTrue(button.waitForExistence(timeout: 15))
+    try eventually("Send all stayed disabled.") { button.isEnabled }
+    button.tap()
+    let dialog = app.alerts["Send 2 messages?"]
+    XCTAssertTrue(dialog.waitForExistence(timeout: 5))
+    dialog.buttons["Cancel"].tap()
+    XCTAssertTrue(try server().confirmed.isEmpty)
+    button.tap()
+    XCTAssertTrue(dialog.waitForExistence(timeout: 5))
+    dialog.buttons["Send all"].tap()
+    try eventually("Missing confirmed versions.") { try server().confirmed.count == 2 }
+    let result = try server()
+    XCTAssertEqual(result.confirmed.map(\.id), result.items.map(\.id))
+    XCTAssertEqual(result.confirmed.map(\.expectedRevision), result.items.map(\.revision))
+  }
+
+  func testUndoAfterRefusedEdit() throws {
+    try open(first)
+    let original = try server("refuse-edits").message.subject
+    field("Subject").tap()
+    app.typeText(" 2027")
+    let warning = text("Could not complete this action.")
+    XCTAssertTrue(warning.waitForExistence(timeout: 12), app.debugDescription)
+    app.navigationBars.buttons["More"].firstMatch.tap()
+    app.buttons["Undo my edits"].tap()
+    try eventually("Undo left an unsaved subject or warning.") {
+      self.field("Subject").value as? String == original && !warning.exists
+    }
+    let result = try server()
+    XCTAssertEqual(result.items[0].revision, 1)
+    XCTAssertTrue(result.sent.isEmpty && result.confirmed.isEmpty)
   }
 
   func testWritingAndSending() throws {

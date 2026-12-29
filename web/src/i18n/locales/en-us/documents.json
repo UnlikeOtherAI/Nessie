@@ -27,7 +27,8 @@
         "<strong>List</strong> — one folder at a time, with the date modified, size and kind of each item."
       ],
       "after": [
-        "In the Documents tree or a project’s <strong>Docs</strong> menu, click or tap a document once to open it.",
+        "In the Documents tree or a project’s <strong>Docs</strong> menu, click or tap a document once to open it. Choose a folder above the document title to see its contents.",
+        "Right-click a folder in the first column or press and hold it to open its menu. Right-click an empty spot in that column to refresh it.",
         "<strong>Sort</strong> orders a folder by name, date modified, date created, size or kind. The strip at the bottom counts what is in the folder and shows how much of your organization’s storage is used."
       ]
     },
@@ -49,7 +50,7 @@
         "Read the details. Press the path beside <strong>Where</strong> to go to that folder, or press <strong>Share</strong> to change who has access."
       ],
       "items": [
-        "<strong>Created</strong> and <strong>Modified</strong>, along with <strong>Kind</strong> and <strong>Size</strong>, describe the item. A folder also shows what it <strong>Contains</strong>.",
+        "<strong>Created</strong> and <strong>Modified</strong>, along with <strong>Kind</strong> and <strong>Size</strong>, describe the item. A folder also shows what it <strong>Contains</strong>. If the folder belongs to a ticket, you can open the ticket here.",
         "<strong>On disk</strong> appears when the item takes more storage than its size, for example because earlier versions are kept.",
         "<strong>Sharing</strong> says in plain words who can see it.",
         "<strong>Search</strong> says <strong>Searchable</strong>, <strong>Indexing…</strong>, or <strong>Preparing search…</strong>. For a folder it counts what is searchable, still indexing and not indexed.",
@@ -61,7 +62,7 @@
       "title": "Latest, Shared with me, My Documents, Tables, Agents and spaces",
       "items": [
         "<strong>Latest</strong> — what you and your team edited most recently, newest first.",
-        "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them.",
+        "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them. In Latest and Shared with me, right-click or press and hold an item to see its actions and read version history without leaving the list.",
         "<strong>My Documents</strong> — your own documents. Only you see them, and anyone you share them with.",
         "<strong>Tables</strong> — your team’s lists with a column for each fact, kept apart from the folders. See <tables>tables</tables>.",
         "<strong>Projects</strong> — one folder for each project you are in. Everyone in the project sees it. Organization owners and admins can also read project folders in the selected team without joining the project.",
@@ -77,7 +78,7 @@
       "steps": [
         "Open Documents and choose <strong>New</strong> → <strong>Space…</strong>, or press <strong>+</strong> beside <strong>Spaces</strong> in the tree.",
         "Give it a <strong>Name</strong>.",
-        "Choose its <strong>Visibility</strong>. <strong>Organization</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong> and <strong>Channel</strong> spaces are open only to you and the people and agents you add. A <strong>Team</strong> space also opens to agents that work in the team’s channels.",
+        "Choose its <strong>Visibility</strong>. <strong>Organization</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong> and <strong>Channel</strong> spaces are open only to you and the people and agents you add. A <strong>Team</strong> space also opens to agents that work in the team’s channels. For Project visibility, choose the project whose members should have access.",
         "Tick any <strong>Agents</strong> that should be able to read and write in it.",
         "Press <strong>Create space</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Change who is in a space",
       "text": [
-        "Open the space and press <strong>Sharing &amp; settings</strong> (the sliders button in the toolbar), or choose <strong>Sharing &amp; settings…</strong> from its menu. There you change its name, description and visibility, add or remove <strong>People with access</strong> and <strong>Agents with access</strong>, and switch on <strong>Restrict editing</strong> so only the people you list can change anything; everyone else can still read. Each change is saved as you make it."
+        "Open the space and press <strong>Sharing &amp; settings</strong> (the sliders button in the toolbar), or choose <strong>Sharing &amp; settings…</strong> from its menu. There you change its name, description and visibility, add or remove <strong>People with access</strong> and <strong>Agents with access</strong>, and switch on <strong>Restrict editing</strong> so only the people you list can change anything; everyone else can still read. Each change is saved as you make it. In the tree, changes apply to the space whose menu you opened, even while you browse another space.",
+        "If an access change fails, the previous setting returns. You can retry the same change. If the list of people or agents fails to load, you can reload just that list.",
+        "If you can edit a space, choose <strong>Delete</strong> from its menu. Check the folder name before you confirm. The space and everything in it will disappear from Documents for everyone who had access."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Type a title. A new document opens in the editor; a spreadsheet opens ready to use. For a website or a wireframe, say what it is for instead."
       ],
       "after": [
-        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for the ones that go in it.",
+        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for the ones that go in it. If the folder cannot be created, its name stays in the field. You can try again or cancel.",
         "A table is not kept in the folder: it opens in <strong>Tables</strong>, and one made in a project’s folder belongs to that project."
       ]
     },
     "write": {
       "title": "Write and publish a document",
       "steps": [
-        "Open the document and press <strong>Edit</strong>.",
-        "Write. In a document that already exists, your changes save as you type.",
-        "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing."
+        "Open the document and press <strong>Edit</strong>. Screen readers identify the saved text as a document and the editor as a text box.",
+        "Write. In a document that already exists, your changes save as you type. Before you finish editing, enter a title of 1 to 240 characters. A version comment can contain up to 1,000 characters. If someone else saves first, wait for their changes to load. Retry if needed. The document title updates in the folder too.",
+        "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing. If the final save fails, the editor stays open so you can try again."
       ],
       "items": [
         "You can publish regular documents from the Documents area of an agent you own, subject to your organization’s approval rules. In the conversation, open the approval card to see whether the reviewed version was published. If the document changed or your access ended, the card explains why publication stopped. Check the document and your access before asking for a fresh review.",
         "<strong>Drafts.</strong> A document marked <strong>Draft</strong> is not published yet. Search finds it only once it is. Edits update the same draft until you publish it.",
         "<strong>Labels.</strong> Type labels under the text; a comma or space turns each into a tag you can find documents by.",
-        "<strong>Links between documents.</strong> Type <strong>[[</strong> and the start of a title to link another document. If it does not exist yet, Nessie offers to create it. A document lists the documents that link to it under <strong>Linked from</strong>.",
+        "<strong>Links between documents.</strong> Type <strong>[[</strong> and the start of a title to link another document. If it does not exist yet, Nessie offers to create it. A document lists the documents that link to it under <strong>Linked from</strong>. Press Esc to close the suggestions and keep what you typed.",
         "<strong>Page assistant.</strong> The <strong>Page assistant</strong> button at the top right opens an agent beside the document. It reads the document you are on and can edit it for you, through the same Edit and save you use."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Text files.</strong> Open a Markdown file and press <strong>Edit</strong> to change it. An HTML file opens with its code and the page, described under <websiteCode>the page’s code</websiteCode>.",
         "<strong>A new version of a file.</strong> If you edit a file in another app, choose <strong>Upload new version…</strong> from the file’s menu and select the revised file. Its link and version history stay with it.",
-        "<strong>Archives.</strong> Upload a .zip to keep the files together for later download. Choose <strong>View archive contents</strong> to see what it contains. To extract the files into a new folder beside the original archive, choose <strong>Unarchive</strong>."
+        "<strong>Archives.</strong> Upload a .zip to keep the files together for later download. Choose <strong>View archive contents</strong> to see what it contains. To extract the files into a new folder beside the original archive, choose <strong>Unarchive</strong>. If the archive fails to load, try again in the same dialog."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Track research on an Excel file row by row",
       "text": [
-        "Uploading an .xlsx file with <strong>Upload…</strong> makes it a spreadsheet. An Excel file that is still a file, such as one saved from a conversation, opens as a <strong>Workbook preview</strong>. Choose a <strong>Worksheet</strong>, or enter a number in <strong>Go to row</strong> and press <strong>Go</strong>. The original file stays unchanged."
+        "Uploading an .xlsx file with <strong>Upload…</strong> makes it a spreadsheet. An Excel file that is still a file, such as one saved from a conversation, opens as a <strong>Workbook preview</strong>. Choose a <strong>Worksheet</strong>, or enter a number in <strong>Go to row</strong> and press <strong>Go</strong>. The original file stays unchanged.",
+        "Retrying after a temporary loading error opens the same worksheet at the same row. You can jump to another row even when the current range is empty. If a link points past the last row, press Previous to open the last page."
       ],
       "steps": [
         "Press <strong>Process rows</strong> to set up a batch job that works through the file. See <taskSets>batch jobs</taskSets>.",
-        "Press <strong>Link progress spreadsheet</strong> and choose the spreadsheet where your agents record their research. Its first worksheet needs <strong>Source row</strong> and <strong>Research status</strong> columns, and it needs a saved version. You need permission to edit the file.",
-        "Press <strong>Refresh progress</strong> to read the latest saved version. The preview shows the status beside each row."
+        "Press <strong>Link progress spreadsheet</strong> and choose the spreadsheet where your agents record their research. Its first worksheet needs <strong>Source row</strong> and <strong>Research status</strong> columns, and it needs a saved version. You need permission to edit the file. On the web, if you switch spaces, choose a spreadsheet in the new space before linking it.",
+        "Press <strong>Refresh progress</strong> to read the latest saved version. The preview shows the status beside each row. Progress appears only on the worksheet you linked. On that worksheet, choose <strong>Link progress spreadsheet</strong> then <strong>Unlink progress</strong> to remove the link, even if the spreadsheet is unavailable. If the file has changed, reopen it and check the link before trying again. On the web, press Escape after an error to return to the worksheet."
       ],
       "items": [
         "<strong>Source row</strong> is the row number in the original Excel file, counting the header as row 1.",
         "<strong>Research status</strong> accepts Not started, Researching, Completed, Duplicate, Retry, Blocked, or Skipped.",
-        "<strong>Download annotated copy</strong> saves the worksheet’s values with the progress added. Formatting, formulas and other worksheets stay in the original download.",
+        "<strong>Download annotated copy</strong> saves the worksheet’s values with the progress added. Formatting, formulas and other worksheets stay in the original download. If the download fails, return to the linked worksheet and try again.",
         "A CSV, TSV, SQLite, JSON, or JSONL file has <strong>Process with Batch Job</strong> under <strong>More file actions</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "The page’s code, and pages you already have",
       "text": [
         "A website here is one HTML file. <strong>Code</strong> shows its HTML in an editor, and <strong>Side by side</strong> shows the code and the page together, with the page updating as you type.",
-        "Upload an HTML file to work on a page you already have. To replace it with a revised one, choose <strong>Upload new version…</strong> from its file menu. The link and version history stay with the file.",
+        "Upload an HTML file to work on a page you already have. To replace it with a revised one, choose <strong>Upload new version…</strong> from its file menu. The link and version history stay with the file. If the HTML file fails to load in your browser, press <strong>Retry</strong> to open it without leaving the page.",
         "When other people have the file open, their pictures appear in the bar above it, along with the name of anyone changing it, the agent included. Their changes show up as they are saved.",
         "If two people edit the same passage, autosave pauses. Review both edits in Code, then retry the save."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Go back to an earlier version",
       "steps": [
-        "Open the document’s menu and choose <strong>Version history</strong>, or press the clock button at the bottom of an open document.",
+        "Open the document’s menu and choose <strong>Version history</strong>, or press the clock button at the bottom of an open document. If history fails to load, you can retry in the same panel. In the tree, you can check another document’s history while keeping yours open.",
         "Choose a version. The two columns show what it said and what the document says now, with the differences marked.",
         "Press <strong>Restore as new version</strong> to bring it back. The current text stays in the history too, so nothing is lost."
       ],
       "after": [
-        "<strong>Name this version…</strong> in a document’s editing menu gives the current version a name, so the list still makes sense a month later. A file’s history lets you download any earlier version."
+        "<strong>Name this version…</strong> in a document’s editing menu gives the current version a name, so the list still makes sense a month later. A file’s history lets you download any earlier version. If the download fails, try again from the same version. The name field starts empty each time. If you leave it blank, Nessie uses a default name in your language."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Share a document from My Documents",
       "steps": [
         "Right-click the document, file, or folder and choose <strong>Share</strong>.",
-        "Choose a person in <strong>Add a person…</strong>.",
-        "Choose <strong>Can view</strong> to let them read and download it, or <strong>Can edit</strong> to let them change it too.",
+        "Choose <strong>Can view</strong> for reading and downloading, or <strong>Can edit</strong> to allow changes too. If either check fails, press Retry access check or Retry link check beside the error. The person gets access as soon as you select them.",
+        "Choose a person in <strong>Add a person…</strong>. Search by name to find anyone you can add from the selected team.",
         "Press <strong>Done</strong>. They see it straight away under <strong>Shared with me</strong>; nobody has to approve it."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Send a link",
       "text": [
-        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. The recipient needs to sign in and already have access."
+        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. The recipient needs to sign in and already have access. Wait for “Link copied” before pasting the address."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Right-click any document or folder — or press its <strong>⋯</strong> button, or hold it on a touch screen — for its menu."
       ],
       "items": [
-        "<strong>Rename</strong> (F2) changes its name in place.",
+        "<strong>Rename</strong> (F2) changes its name in place. If renaming fails, the new name stays in the field. You can try again or cancel. You can also rename a folder in its settings.",
         "<strong>Move to…</strong> opens a folder picker. You can also drag items onto a folder. If the move would change who can see it, Nessie tells you who will see it afterwards and asks first.",
         "<strong>Delete</strong> asks once for a single document or a small folder. Deleting a folder with more inside, or several items at once, asks a second time, because it deletes everything inside for everyone. Deleting cannot be undone."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Open a document in its own window",
       "text": [
-        "In the <desktop>Nessie desktop app</desktop>, opening a document or file gives it a window of its own, titled with its name. It has the same attachments, version history, comments, and editor, without the sidebar. In a browser, documents open beside your folders."
+        "In the <desktop>Nessie desktop app</desktop>, opening a document or file gives it a window of its own, titled with its name. It has the same attachments, version history, comments, and editor, without the sidebar. In a browser, documents open beside your folders. In the desktop app, open folders from the main window."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "In the phone apps, the share sheet opens, where you choose where to save or send the file. In a browser, the file goes through your browser’s downloads."
       ],
       "after": [
+        "If a download fails in your browser, keep the file open and press <strong>Download</strong> again.",
         "The phone apps download up to 60 MiB at a time. For more, use a browser."
       ]
     },

@@ -103,7 +103,7 @@ internal class TableRowWrites(
         val error = outcome.error ?: return Answer.Refused(page.tables("save.noAnswer"))
         val current = outcome.current
         if (error.code == TableRefusalCode.VERSION_CONFLICT.wire && current != null) {
-            remember(row.id, current.version)
+            // Only "Use mine" may retry against this version. Queued edits keep theirs.
             return Answer.Theirs(current, outcome.currentBy)
         }
         return Answer.Refused(page.tablesValueRefusal(error.code, column.style))

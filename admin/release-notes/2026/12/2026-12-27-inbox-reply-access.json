@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See where you can reply in Threads",
+  "changes": [
+    "In Inbox, a ticket’s work thread now tells you when you need permission to edit the board before you can reply. If the permission check fails, you can retry it on the same card.",
+    "A link that opens a reply on its own no longer offers a second level of replies that would fail to send."
+  ]
+}

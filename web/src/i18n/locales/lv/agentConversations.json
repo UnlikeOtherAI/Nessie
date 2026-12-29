@@ -16,8 +16,9 @@
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
-      "Jūsu pašu sarunu ar aģentu sarakstā <strong>Notiekošie</strong> ir virs <strong>Tērzēšanas</strong>. Tur ir sarunas, kurās raksta rutīnas un darbs pie uzdevumiem. Aģenta galvenā saruna ir tā, kurai ir aģenta vārds.",
+      "Jūsu pašu sarunu ar aģentu sarakstā <strong>Notiekošie</strong> ir virs <strong>Tērzēšanas</strong>. Tur ir sarunas, kurās raksta rutīnas un darbs pie uzdevumiem. Aģenta galvenā saruna ir tā, kurai ir aģenta vārds. Ja mainās aģenta vārds, galvenajā sarunā redzams jaunais vārds. Jūsu izvēlētie nosaukumi nemainās. Meklējiet parādīto nosaukumu, lai atrastu sarunu kanālu sadaļā.",
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
+      "Lai skatītu senākas aģentu sarunas, aģenta lapā atveriet <strong>Papildu iestatījumi</strong> → <strong>Aktivitāte</strong> un izvēlieties <strong>Rādīt vairāk</strong>. Ja sarunas neielādējas, mēģiniet vēlreiz sarakstā.",
       "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu.",
       "Lai piezvanītu aģentam, atlasītajā komandā atveriet sarunu ar to un nospiediet zvanīšanas pogu. Lai saglabātu sarunas atšifrējumu, jums ir vajadzīga atļauja rakstīt šajā sarunā.",
       "<strong>Atzīmēts</strong> rāda cilvēkus, aģentus un telpas, kam varat piekļūt izvēlētajā komandā.",
@@ -31,7 +32,7 @@
       "Atveriet aģentu no izvēlnes vai nospiediet <strong>Atvērt sarunu</strong> tā lapā.",
       "Aģenta atvēršanas lapā ir ziņojuma lauks. Uzrakstiet, kas nepieciešams, kā kolēģim, un, ja noder, pievienojiet failus. Datorā varat sākt rakstīt, tiklīdz lapa ir atvērta; tālrunī lauks atrodas ekrāna apakšā. iPhone pārlūkā Safari pieskarieties ziņas laukam, lai atvērtu tastatūru. Lapas tālummaiņas līmenis nemainās.",
       "Nosūtiet ziņu, lai sāktu sarunu. Sāciet jaunu sarunu, kad maināt tēmu. Lai turpinātu ar to pašu kontekstu, atkārtoti atveriet iepriekšējo sarunu un pieminiet ziņu vai failu, ko aģentam jāizmanto.",
-      "Vai nospiediet jautājumu zem <strong>Mēģiniet jautāt</strong>, lai to nosūtītu kā pirmo ziņu. Līdz brīdim, kad esat runājis ar aģentu, tas piedāvā vienu jautājumu; pēc tam — trīs, kas ņemti no jūsu pēdējām sarunām ar to.",
+      "Vai nospiediet jautājumu zem <strong>Mēģiniet jautāt</strong>, lai to nosūtītu kā pirmo ziņu. Līdz brīdim, kad esat runājis ar aģentu, tas piedāvā vienu jautājumu; pēc tam — trīs, kas ņemti no jūsu pēdējām sarunām ar to. Ja tīmekļa versijā jautājuma sūtīšanas laikā pārslēgsieties uz citu sarunu, tajā arī paliksiet.",
       "Lai turpinātu iepriekšēju tematu, sarakstā izvēlieties tā sarunu. Sarakstā <strong>Jauna saruna</strong> atver tukšu sarunu.",
       "Aģents atbild sarunā. Tā statuss redzams sarakstā blakus katrai sarunai.",
       "Kamēr aģents pēta jūsu jautājumu, varat iziet. Atbilde paliks šeit, pat ja apklusināsiet paziņojumus. Turpiniet saraksti vai zvaniet aģentam, ja ir pieejama zvana poga."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Rīks nosūta POST pieprasījumu ar vienkāršu tekstu vai ar JSON, piemēram, <code>{\"text\": \"Deploy finished\"}</code>. Saturs bez lauka <code>text</code> vai <code>content</code> tiek parādīts kā nosūtītais JSON.",
-      "<strong>New address</strong> uzreiz aptur veco adresi. <strong>Delete</strong> noņem webhook, bet saglabā tā publicētās ziņas.",
+      "<strong>New address</strong> uzreiz aptur veco adresi. <strong>Delete</strong> noņem webhook, bet saglabā tā publicētās ziņas. Mainot nosaukumu, adrese nemainās. Pēc dzēšanas vairs netiek rādīta ne adrese, ne pārbaudes komanda.",
       "Ikviens, kas var mainīt kanālu, var pievienot līdz desmit webhook. Kanālā, kurā raksta tikai administratori, to var tikai viņi.",
       "Ziņām no webhook ir etiķete <strong>webhook</strong>, tās nevienu nepiemin un nepalaiž nevienu aģentu. Aģents, kuram par tādu ziņu jautā, to lasa kā informāciju no rīka, nekad kā norādījumu."
     ]
@@ -82,7 +83,7 @@
       "Lai mainītu, kuri aģenti var atbildēt, organizācijas īpašnieks vai administrators atver <strong>Details</strong> → <strong>Agents</strong>. Tiešās ziņas dalībnieki nemainās. Ja diskusijā jāiesaista vairāk cilvēku, sāciet kanālu.",
       "Ja esat kanāla dalībnieks, atveriet <strong>Details</strong> → <strong>Agents</strong> → <strong>Pievienot manu asistentu</strong>, lai pievienotu savu personīgo asistentu. Citi dalībnieki var tam uzdot jautājumus par kopīgo sarunu. Jūsu privātie dokumenti paliek privāti. Lai izņemtu asistentu no kanāla, blakus tam izvēlieties <strong>Remove from channel</strong>. Ja vajadzīga jauna atļauja, izņemiet asistentu un pievienojiet to vēlreiz.",
       "Lai apklusinātu aktīvu sarunu, atveriet <strong>Details</strong> → <strong>Notifications</strong> un ieslēdziet <strong>Mute this conversation</strong>. Jūsu pieminējumi joprojām parādīsies brīdinājumos.",
-      "Lai sarunai piešķirtu nosaukumu, ko vēlāk varat atrast, tās galvenē izvēlieties <strong>Rename</strong>. Tas pieejams sarunas sāktājam un cilvēkiem, kuri var pārvaldīt tās kanālu. Lai pārdēvētu pašu kanālu, atveriet <strong>Details</strong> → <strong>General</strong>."
+      "Lai sarunai piešķirtu nosaukumu, ko vēlāk varat atrast, tās galvenē izvēlieties <strong>Rename</strong>. Tas pieejams sarunas sāktājam un cilvēkiem, kuri var pārvaldīt tās kanālu. Lai pārdēvētu pašu kanālu, atveriet <strong>Details</strong> → <strong>General</strong>. Tīmeklī nospiediet Enter vai aktivizējiet citu vadīklu, lai saglabātu nosaukumu. Ja saglabāšana neizdodas, atgriezieties nosaukuma laukā un mēģiniet vēlreiz. Esc atceļ nesaglabātās izmaiņas. Tālrunī ievadiet citu nosaukumu, kas nepārsniedz 80 rakstzīmes, un pieskarieties pogai <strong>Saglabāt</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Pārceļot sapulci kalendārā, ieplānotās pārbaudes nemainās.",
       "Dažas rutīnas darbojas kā iepriekš: webhook, kas iestatīts uz <strong>Neuzticama ievade</strong>, notikums, kas katram ierakstam, uzdevumam vai citam objektam atver savu pavedienu, un grafiks, kas raksta tikai tad, kad tā sarunā ir kaut kas jauns.",
       "Saruna parādās sadaļā <strong>Notiekošie</strong>, tiklīdz rutīna pirmo reizi kaut ko pasaka. Izpilde, kas neko nepublicē, to nepievieno un nepaceļ augstāk.",
-      "<strong>Notiekošie</strong> rāda piecas nesen aktīvākās sarunas, katru ar zīmi par to, kas tajā raksta, un patur redzamu to, kuru esat atvēris. <strong>Rādīt vairāk</strong> parāda vecākās.",
+      "<strong>Notiekošie</strong> rāda piecas nesen aktīvākās sarunas, katru ar zīmi par to, kas tajā raksta, un patur redzamu to, kuru esat atvēris. <strong>Rādīt vairāk</strong> parāda vecākās. Ja vecāki atjauninājumi netiek ielādēti, mēģiniet vēlreiz šajā sadaļā.",
       "Ja rutīnu iestatāt paši, saruna nes tās nosaukumu. Citādi tā nosaukta pēc jaunumu veida, piemēram, <strong>Plānotie jaunumi</strong>; tāpat ir ar e-pasta trigeri jebkuram aģentam, izņemot jūsu personīgo asistentu, un ar pastkastes e-pasta iestatījumos noteiktu noteikumu. Varat to pārdēvēt.",
       "Sakiet „raksti šeit“, lai rutīna paliktu tērzēšanā, kurā to lūdzat; tad šī tērzēšana ir redzama sadaļā <strong>Notiekošie</strong>. Ja to sakāt aģenta galvenajā sarunā, rutīna paliek tur, un galvenā saruna sadaļā <strong>Notiekošie</strong> nav redzama. Vienreizējs atgādinājums atgriežas tērzēšanā, kurā to lūdzat.",
       "Darbplūsmas, sekotie CRM ieraksti un paziņojumi par jaunumu vēstules abonentiem darbojas tāpat: viena saruna katrai darbplūsmai, viena visiem sekotajiem ierakstiem un viena jaunumu vēstules abonentiem.",
-      "Atveriet jebkuru sarunu ar aģentu, izņemot tā galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu, kas tajā raksta. Pašu iestatītos trigerus varat lasīt; šajā cilnē tos mainīt var tikai organizācijas īpašnieks vai administrators. Lai mainītu vai apturētu grafiku, ko lūdzāt aģentam, palūdziet to aģentam. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>, tikai pēc veida, ja jums to nav atļauts lasīt."
+      "Atveriet jebkuru sarunu ar aģentu, izņemot tā galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu, kas tajā raksta. Pašu iestatītos trigerus varat lasīt; šajā cilnē tos mainīt var tikai organizācijas īpašnieks vai administrators. Lai mainītu vai apturētu grafiku, ko lūdzāt aģentam, palūdziet to aģentam. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>, tikai pēc veida, ja jums to nav atļauts lasīt. Mobilās lietotnes sadaļā <strong>Pabeigtie</strong> skatiet katra aktivizētāja pēdējās izpildes rezultātu. Lai redzētu senākus ierakstus, izvēlieties <strong>Ielādēt vēl</strong>."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Vērojiet, kā tas strādā",
-    "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>. Tālrunī vai planšetdatorā aizveriet domu gaitas skatu, lai atgrieztos tajā pašā sarunas vietā.",
+    "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Lai skatītu pēdējos rīku izsaukumus, aģenta lapā atveriet <strong>Papildu iestatījumi</strong> → <strong>Aktivitāte</strong> → <strong>Rīku žurnāls (tehnisks)</strong>. Ja žurnālu neizdodas ielādēt, mēģiniet vēlreiz. Tālrunī vai planšetdatorā aizveriet domu gaitas skatu, lai atgrieztos tajā pašā sarunas vietā.",
     "figureAlt": "Divi aģenti darbā: katrs burbulis rāda aģenta nosaukumu, tā pēdējo domu un pauzes un apturēšanas pogas",
     "figureCaption": "Strādājoša aģenta burbulis ar pauzi un apturēšanu."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Sarunā ar aģentu uzrakstiet, ko vēlaties, un kas būtu uzskatāms par pabeigtu.",
       "Ziņojumu lodziņā, Sūtīt vietā, nospiediet <strong>Iestatīt mērķi</strong>. Tas nosūta jūsu ziņojumu kā mērķi.",
-      "Skatiet mērķa kartīti. Tā rāda stāvokli, šķērsli un to, kam jābūt patiesam, lai mērķis tiktu uzskatīts par pabeigtu.",
-      "Nospiediet <strong>Pauze</strong>, lai to apturētu, <strong>Resume</strong>, lai turpinātu, vai <strong>Stop</strong>, lai to beigtu. Kartīte piedāvā tikai to, kas attiecas.",
+      "Skatiet mērķa kartīti. Tā rāda stāvokli, šķērsli un to, kam jābūt patiesam, lai mērķis tiktu uzskatīts par pabeigtu. Ja darbība neizdodas, kartītē tiek parādīta kļūda.",
+      "Nospiediet <strong>Pauze</strong>, lai to apturētu, <strong>Resume</strong>, lai turpinātu, vai <strong>Stop</strong>, lai to beigtu. Kartīte piedāvā tikai to, kas attiecas. Ja darbība neizdodas, Nessie vēlreiz pārbauda mērķi. Pirms atkārtota mēģinājuma pārskatiet jaunāko informāciju. Kamēr tiek veikta darbība ar mērķi, pārējās šī darba vadīklas nav pieejamas.",
       "Lai mainītu mērķi, jautājiet tajā pašā sarunā."
     ],
-    "ticket": "Uzdevuma darbam atveriet uzdevumu un nospiediet <strong>Palaist kā mērķi</strong> aģenta darbam. Jums jābūt atļaujai rediģēt uzdevuma dēli.",
+    "ticket": "Uzdevuma darbam atveriet uzdevumu un nospiediet <strong>Palaist kā mērķi</strong> aģenta darbam. Jums jābūt atļaujai rediģēt uzdevuma dēli. Mērķa statuss ir redzams zem aģenta vārda. Ja mērķi neizdodas ielādēt, mēģiniet to ielādēt vēlreiz. Tas nesāks mērķa izpildi no jauna.",
     "states": [
       "<strong>Aktīvs</strong>: aģents strādā, lai to sasniegtu.",
       "<strong>Gaida</strong>: tas gaida kaut ko, piemēram, atbildi vai apstiprinājumu.",
@@ -219,8 +220,8 @@
     "title": "Apturiet izpildi",
     "steps": [
       "Nospiediet apturēšanas pogu aģenta burbulī sarunā vai pavedienā vai tā statusā aģenta lapā. Burbulim ir arī pauzes poga.",
-      "Tiek rādīts <strong>Notiek apturēšana…</strong>, kamēr aģents pabeidz pašreizējo soli. Tas apstājas drošā punktā, nevis darbības vidū.",
-      "Tas, ko tas jau izdarīja, paliek sarunā. Ja apturētas vai pauzētas izpildes paziņojumā ir piedāvāts <strong>Turpināt</strong>, aģents turpina tur, kur apstājās."
+      "Tiek rādīts <strong>Notiek apturēšana…</strong>, kamēr aģents pabeidz pašreizējo soli. Tas apstājas drošā punktā, nevis darbības vidū. Ja apturēšana neizdodas, pirms atkārtota mēģinājuma pārbaudiet, kura izpilde ir aktīva. Poga aptur tikai pašreizējo izpildi.",
+      "Tas, ko tas jau izdarīja, paliek sarunā. Ja apturētas vai pauzētas izpildes paziņojumā ir piedāvāts <strong>Turpināt</strong>, aģents turpina tur, kur apstājās. Ja izpilde ir atsākta, pēc pogas nospiešanas tās vietā parādās apstiprinājums."
     ],
     "busy": "Ja MI pakalpojums ir pārāk aizņemts, lai atbildētu, aģents nogaida un tad turpina no vietas, kur apstājās: vispirms pēc minūtes, pēc tam pēc arvien garākām pauzēm līdz piecpadsmit minūtēm. Tikmēr tas joprojām rāda, ka strādā. Nospiediet apturēšanas pogu, lai to uzreiz beigtu. Ja gaidīšana ilgst divas stundas, aģents vienreiz par to pasaka sarunā un turpina gaidīt.",
     "stalled": "Aģents arī pats nopauzējas, kad garš uzdevums vairs nevirzās uz priekšu: trīs reizes pēc kārtas tā darba konteksts piepildījās un tika saspiests, bet tas nesaglabāja neko jaunu. Paziņojumā tas ir norādīts, un <strong>Turpināt</strong> vai atbilde atsāk uzdevumu.",
@@ -230,15 +231,15 @@
     "title": "Atbildiet uz to, ko tas jautā",
     "intro": "Pirms darbības, kurai nepieciešama persona, aģents apstājas un sarunā, kurā strādā, ievieto kartīti. Kartītē ir teikts, ko tas vēlas darīt un kāpēc.",
     "steps": [
-      "Izlasiet kartīti. Ja pieejams, izmantojiet <strong>Show the details</strong>, lai pārbaudītu, ko aģents vēlas darīt. Ja tas lūdz publicēt biļetes komentāru ar ekrānuzņēmumiem, pirms apstiprināšanas pārbaudiet komentāru un attēlus.",
-      "Nospiediet <strong>Apstiprināt</strong>, lai ļautu tam turpināt. E-pasta gadījumā pogas nosaukums ir <strong>Sūtīt</strong>, vai <strong>Sūtīt e-pastu</strong>, ja aģents to uzrakstīja no savas adreses. Aģents turpina no vietas, kur apstājās.",
+      "Izlasiet kartīti. Ja pieejams, izmantojiet <strong>Show the details</strong>, lai pārbaudītu, ko aģents vēlas darīt. Ja tas lūdz publicēt biļetes komentāru ar ekrānuzņēmumiem, pirms apstiprināšanas pārbaudiet komentāru un attēlus. Ja ekrānuzņēmums netiek ielādēts, mēģiniet vēlreiz. Komentāru varēsiet apstiprināt, kad būs redzami visi ekrānuzņēmumi. Ja priekšskatījums netiek ielādēts, mēģiniet vēlreiz kartītē. Ja melnraksta derīguma termiņš ir beidzies, palūdziet aģentam sagatavot jaunu.",
+      "Nospiediet <strong>Apstiprināt</strong>, lai ļautu tam turpināt. E-pasta gadījumā pogas nosaukums ir <strong>Sūtīt</strong>, vai <strong>Sūtīt e-pastu</strong>, ja aģents to uzrakstīja no savas adreses. Aģents turpina no vietas, kur apstājās. Ja kartītē nav apstiprinājuma, ka komentārs publicēts, pirms atkārtota mēģinājuma pārbaudiet to lietotnē Linear.",
       "Nospiediet <strong>Cancel</strong>, lai noraidītu ierosināto darbību. Ja vēlaties citu izmaiņu, izskaidrojiet to sarunā, lai aģents varētu sagatavot jaunu priekšlikumu."
     ],
     "notes": [
       "Uz katru kartīti atbild vienreiz. Kartīte, uz kuru neviens neatbild, beidzas, un nekas nenotiek.",
       "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, Aģentu dizainera priekšlikumam ir <strong>Pieņemt</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
-      "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
+      "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju. Kamēr tiek saglabāta kārtula, šo e-pasta ziņojumu nevar atsevišķi nosūtīt vai atcelt tā sūtīšanu.",
       "Nessie nav atsevišķa apstiprinājumu saraksta. Tie atrodas sarunā, no kuras radušies. Kad atbildat, kartīte paliek un norāda, kas izlemts. Tīmekļa versijā e-pasta kartītē ir norādīts arī, kurš lēma un kad. Auditācijas žurnālā ir saglabāts arī lēmums. Savienota programma var uzskaitīt un izlemt tos, kas gaida jūsu lēmumu, ja to atļāvāt; skatiet <connect>Savienot lietotni</connect>.",
       "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar vadīklām uz pašas kartītes. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes.",
       "Lapu vai uzdevumu sarakstu var atvērt no publicēšanas kartītes arī pēc lēmuma pieņemšanas."
@@ -294,7 +295,7 @@
       "Atveriet sarunu un virs ziņām izvēlieties <strong>Faili</strong> cilņu rindā.",
       "Faili tiek rādīti kā flīzes, jaunākie pirmie. Attēls rādās pats; jebkurš cits fails rāda sava veida ikonu. Faila nosaukums atrodas zem katras flīzes, un pilns nosaukums parādās, kad uz tā norādāt.",
       "Nospiediet flīzi, lai atvērtu failu. No turienes varat <strong>Lejupielādēt</strong> to vai <strong>Saglabāt Docs</strong>.",
-      "Ja sarunā ir vairāk failu, nekā var ietilpināt vienā lappusē, <strong>Nākamā</strong> un <strong>Iepriekšējā</strong> zem flīzēm pārvieto starp lappusēm."
+      "Ja sarunā ir vairāk failu, nekā var ietilpināt vienā lappusē, <strong>Nākamā</strong> un <strong>Iepriekšējā</strong> zem flīzēm pārvieto starp lappusēm. Ja lapu neizdodas ielādēt, mēģiniet vēlreiz vai atgriezieties iepriekšējā lapā."
     ],
     "notes": [
       "Ar aģentu cilne aptver visas jūsu sarunas ar to un tās atbilžu pavedienus, nevis tikai atvērto sarunu.",

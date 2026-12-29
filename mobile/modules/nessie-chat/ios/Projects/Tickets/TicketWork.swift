@@ -195,13 +195,20 @@ private struct TicketWorkGoal: View {
     if let goal {
       TicketGoalControls(goal: goal, canEdit: canEdit) { action in
         Task {
+          guard !store.writing else { return }
           if let next = await store.controlGoal(record.id, revision: goal["revision"].count, action: action) {
             self.goal = next
+          } else if store.api.isActive, !Task.isCancelled {
+            self.goal = nil
+            await load()
           }
         }
       }
+      .disabled(store.writing)
     } else if failed {
-      Text(ticketsText("specialistTeams.goal.failed")).nessieText(.footnote, .dangerText)
+      NessieErrorState(ticketsText("specialistTeams.goal.loadFailed"), layout: .inline) {
+        Task { await load() }
+      }
     } else {
       NessieSpinner()
     }
@@ -209,7 +216,8 @@ private struct TicketWorkGoal: View {
 
   /// The goal as it stands; a read that fails is said, not hidden.
   private func load() async {
-    guard enabled, goal == nil, !failed else { return }
+    guard enabled, goal == nil else { return }
+    failed = false
     do {
       goal = try await store.readGoal(record.id)
     } catch {
@@ -252,9 +260,6 @@ struct TicketGoalControls: View {
           if goal["canStop"].yes {
             NessieButton(ticketsText("specialistTeams.goal.stop"), size: .compact) { press("stop") }
           }
-        }
-        if goal["canStop"].yes, !criteria.isEmpty {
-          Text(ticketsText("specialistTeams.goal.amendHint")).nessieText(.footnote, .inkMuted)
         }
       }
     }

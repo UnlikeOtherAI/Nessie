@@ -49,9 +49,9 @@
       "items": [
         "<strong>Foirmlí agus formáidiú.</strong> Oibríonn foirmlí, formáidí uimhreacha, clónna, dathanna, teorainneacha, sraitheanna agus colúin reoite, agus roinnt leathanach i spreadsheet amháin. Taispeánann nó folaíonn <strong>Formáid</strong> barra uirlisí an fhormáidithe.",
         "<strong>Sórtáil.</strong> Roghnaigh raon agus brúigh <strong>Sórtáil…</strong>. Sórtáil de réir colún amháin nó níos mó, agus tic <strong>Tá sraith ceannteideal ag na sonraí</strong> chun na ceannteidil a choinneáil ag barr.",
-        "<strong>Filter.</strong> <strong>Scagaire</strong> cuireann scagaire le gach colún. Scag de réir na luachanna a sheiceálann tú, nó de réir coinníolla mar <strong>Níos mó ná</strong> nó <strong>Téacs go bhfuil</strong>. Liostaíonn an stiall os cionn an ghraif na scagairí in úsáid; <strong>Glan iad uile</strong> bainean iad. Tar éis luachanna a athrú, seiceálann <strong>Cuir i bhfeidhm arís</strong> na sraitheanna arís i gcoinne na scagairí.",
-        "<strong>Aimsigh &amp; cuir in ionad.</strong> Cuardaigh an bileog seo, gach bileog nó raon, le roghanna chun cás a mheaitseáil, cealla iomlána a mheaitseáil, cuardach laistigh de fhoirmlí nó úsáid abairtí rialta.",
-        "<strong>Lánscáileán.</strong> Líonann sé an fhuinneog leis an ngreille.",
+        "<strong>Filter.</strong> <strong>Scagaire</strong> cuireann scagaire le gach colún. Scag de réir na luachanna a sheiceálann tú, nó de réir coinníolla mar <strong>Níos mó ná</strong> nó <strong>Téacs go bhfuil</strong>. Liostaíonn an stiall os cionn an ghraif na scagairí in úsáid; <strong>Glan iad uile</strong> bainean iad. Tar éis luachanna a athrú, seiceálann <strong>Cuir i bhfeidhm arís</strong> na sraitheanna arís i gcoinne na scagairí. Don chéad scagaire, roghnaigh raon ina bhfuil an ró ceanntásca, nó roghnaigh cill amháin chun an bhileog iomlán a úsáid.",
+        "<strong>Aimsigh &amp; cuir in ionad.</strong> Cuardaigh an bileog seo, gach bileog nó raon, le roghanna chun cás a mheaitseáil, cealla iomlána a mheaitseáil, cuardach laistigh de fhoirmlí nó úsáid abairtí rialta. Feicfidh tú líon na gceall a athraíodh agus seoltaí suas le trí chill nárbh fhéidir a athrú. Roghnaigh raon sula n-osclaíonn tú an cuardach. Fanann an raon céanna agat agus tú ag bogadh idir torthaí. Próiseálann Ionadaigh uile suas le 200 cill mheaitseála ag an am. Má tá tuilleadh fágtha, roghnaigh raon níos lú. Cuimsíonn an cuardach sraitheanna ina bhfuil an chill i gcolún A folamh. Má athraíonn tú an cuardach, fan leis na torthaí nua sula ndéanann tú ionadú.",
+        "<strong>Lánscáileán.</strong> Líonann sé an fhuinneog leis an ngreille. Brúigh an cnaipe céanna nó an eochair Esc le filleadh.",
         "<strong>Ar fhón nó ar tháibléad.</strong> Sna haipeanna, tapáil cill chun í a roghnú agus tapáil arís í chun í a chur in eagar. Tarraing na hanlaí cruinne chun raon a roghnú, nó tapáil ceannteideal chun sraith nó colún iomlán a roghnú. Agus foirmle á scríobh agat, cuireann tapáil ar chill a seoladh isteach. Chun leithead colúin a athrú, roghnaigh an colún agus tarraing an greim ar a cheannteideal.",
         "Nuair a ghreamaíonn tú raon san aip mhóibíleach, glanann na cealla bána ábhar na gceall comhfhreagrach ag an gceann scríbe. Má chuardaíonn tú bileog amháin, leanann an cuardach ar aghaidh sa chéad bhileog eile a osclaíonn tú."
       ]
@@ -85,9 +85,9 @@
         "Níl dréacht ag spreadsheet agus níl Foilsigh aige: sábháiltear an méid a chlóscríobhann tú díreach. Is é líonra sábháilteachta na leaganacha atá agat."
       ],
       "items": [
-        "<strong>Sábháil leagan</strong> sábhálann leagan ainmnithe ar féidir leat filleadh air.",
-        "Déanann Nessie leagan dó féin freisin sula ndéantar rud ar bith millteach, mar shampla sraitheanna a scriosadh, tar éis cúpla nóiméad ciúin, agus gach 200 eagarthóireacht. Ainmníonn meabhrán cad a tharla agus cé a rinne é, agus tá <strong>Athchóirigh</strong> in aice leis.",
-        "Liostálann <strong>Stair</strong> na leaganacha. Íoslódáil ceann ar bith díobh mar .xlsx, nó athchóirigh ceann; sábháiltear an staid reatha mar leagan ar dtús, mar sin ní chailltear rud ar bith riamh trí athchóiriú."
+        "<strong>Sábháil leagan</strong> sábhálann leagan ainmnithe ar féidir leat filleadh air. Má theipeann ar an sábháil, coinnítear an t-ainm a chlóscríobh tú. Má theipeann ar an athchóiriú, bain triail eile as ón bhfógra nó ón bhfuinneog deimhnithe. Bíonn réimse an ainm folamh gach uair. Má fhágann tú folamh é, úsáideann Nessie ainm réamhshocraithe i do theanga.",
+        "Déanann Nessie leagan dó féin freisin sula ndéantar rud ar bith millteach, mar shampla sraitheanna a scriosadh, tar éis cúpla nóiméad ciúin, agus gach 200 eagarthóireacht. Léiríonn fógra cad a athraíodh agus cé a rinne an t-athrú. Ní fheicfidh tú an cnaipe <strong>Athchóirigh</strong> ach amháin más féidir leat an scarbhileog a chur in eagar.",
+        "Liostálann <strong>Stair</strong> na leaganacha. Íoslódáil ceann ar bith díobh mar .xlsx, nó athchóirigh ceann; sábháiltear an staid reatha mar leagan ar dtús, mar sin ní chailltear rud ar bith riamh trí athchóiriú. Mura lódálann an stair, bain triail eile as sa phainéal céanna."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Brúigh <strong>Easpórtáil</strong>.",
         "Roghnaigh <strong>Leabhar oibre Excel (.xlsx) — gach bileog</strong>, nó <strong>CSV (.csv) — bileog amháin, luachanna mar a taispeántar</strong> agus an bhileog.",
-        "Brúigh <strong>Íoslódáil</strong>."
+        "Brúigh <strong>Íoslódáil</strong>. Má theipeann ar an easpórtáil, fanann an fhormáid agus an bhileog roghnaithe."
       ],
       "after": [
         "I leabhar oibre Excel, fanann sraitheanna atá folaithe ag scagaire folaithe. Ní choinníonn an leabhar oibre rialacha an scagaire.",

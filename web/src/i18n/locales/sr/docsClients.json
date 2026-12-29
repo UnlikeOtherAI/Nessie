@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ako nacrt kaže da će slanje podeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može da otvori. Da biste ukinuli taj link, otvorite <publicDocument>kontrole deljenja dokumenta</publicDocument> i isključite <strong>Svako ko ima link može da pregleda</strong>.",
+      "Ako datoteka sprečava slanje poruke, uklonite je iz nacrta. Nessie će ponovo proveriti preostale datoteke.",
       "Vlasnik organizacije ili administrator piše potpis kompanije, a vi unosite svoje podatke: pogledajte <emailAddresses>Podešavanje imejl adresa kompanije i potpisa</emailAddresses>.",
       "Ako isporuka nije potvrđena, proverite Poslato kod svog provajdera imejla pre nego što napišete drugu poruku.",
       "Ako Nessie ne može bezbedno da izmeni nacrt ili potvrdi izmenu, proverite nacrt u Gmail-u pre nego što počnete novi imejl.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendari uz vaše razgovore",
     "items": [
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smene</strong>. Odeljak je podrazumevano skupljen i pamti vaš izbor na ovom uređaju. Deljeni kalendar prikazuje učesnike.",
-      "Ispod kalendara spisak objašnjava šta znači svaka boja.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smene</strong>. Odeljak je podrazumevano skupljen i pamti vaš izbor na ovom uređaju. Deljeni kalendar prikazuje učesnike. Novi događaji i smene počinju izabranog dana. Nedeljni prikaz i lista koriste današnji dan ako je vidljiv, inače prvi prikazani dan.",
+      "U veb verziji slobodni termini se prikazuju kada Nessie proveri dostupnost izabranih osoba za izabrane datume. Ispod kalendara spisak objašnjava šta znači svaka boja. Kada zakazujete sastanak, sačekajte da se učitaju adrese članova tima. Zatim proverite goste i dodajte adrese koje nedostaju.",
       "Ako ne dobijete potvrdu da je sastanak napravljen, proverite svoj kalendar pre nego što ponovo pošaljete pozivnice."
     ]
   },

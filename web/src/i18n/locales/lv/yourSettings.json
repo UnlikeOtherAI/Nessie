@@ -5,7 +5,8 @@
       "title": "Nessie jaunumi un laidienu piezīmes",
       "text": [
         "Atveriet konta izvēlni un izvēlieties <strong>Jaunumi</strong>. Nelasītie jaunumi tiek rādīti vispirms. Ja tādu nav, tiek atvērtas <strong>Laidienu piezīmes</strong>. Izvērsiet versiju, lai redzētu izmaiņas. Lai skatītu vecākas versijas, izvēlieties <strong>Ielādēt vēl</strong>.",
-        "Ierīcēs iPhone, iPad un Android pēc lietotnes atjaunināšanas vienreiz tiek parādītas jūsu ierīces izmaiņas. Ar slēdzi izslēdziet automātisko rādīšanu. Lai lasītu piezīmes vai atkal ieslēgtu rādīšanu, atveriet <strong>Jaunumi</strong> → <strong>Laidienu piezīmes</strong>."
+        "Ierīcēs iPhone, iPad un Android pēc lietotnes atjaunināšanas vienreiz tiek parādītas jūsu ierīces izmaiņas. Ar slēdzi izslēdziet automātisko rādīšanu. Lai lasītu piezīmes vai atkal ieslēgtu rādīšanu, atveriet <strong>Jaunumi</strong> → <strong>Laidienu piezīmes</strong>.",
+        "Superlietotāji sadaļā <strong>Superlietotāji → Paziņojumi</strong> publicē ziņas visiem. Ja attēla augšupielāde neizdodas, mēģiniet vēlreiz tajā pašā redaktorā, lai neveidotu otru melnrakstu. Aizverot redaktoru, atgriezīsieties tajā saraksta lapā, kurā ir raksts. Ja neizdodas ielādēt saiti uz rakstu, mēģiniet vēlreiz, lai atvērtu rakstu redaktorā."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Izskats</strong> → <strong>Krāsas</strong>, lai izvēlētos <strong>Motīvu</strong> savam kontam. Skatiet <themes>Izvēlēties motīvu</themes>.",
         "Sadaļā <strong>Styles</strong> izvēlieties <strong>Text size</strong> vai <strong>Navigation style</strong>. <strong>Classic</strong> aģenta sarunas uzskaita blakus tērzēšanai. <strong>Tree</strong> tās uzskaita zem aģenta kreisajā izvēlnē un dokumentus atver kā koku.",
         "Ja lietotne to atbalsta, sadaļā <strong>Styles</strong> mainiet <strong>App icon</strong>.",
-        "Lai mainītu Nessie valodu, atveriet konta izvēlni un izvēlieties <strong>Language</strong>."
+        "Lai mainītu Nessie valodu, atveriet konta izvēlni un izvēlieties <strong>Language</strong>.",
+        "Ja tīmekļa lapā pieejama tikai rakstiska palīdzība, palīdzības paneli var atvērt un aizvērt ar vienu un to pašu pogu virsrakstjoslā."
       ],
       "after": [
         "<strong>Aģentu portreti</strong> nosaka, kā tiek zīmēti jūsu komandas aģenti. Skatiet <portraits>aģentu portretus</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Izvēlieties, kuri paziņojumi jūs sasniedz",
       "text": [
-        "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz."
+        "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz. Ja tīmekļa versijā izmaiņu saglabāšanas laikā pāriesiet no vienas lapas uz otru, izmaiņas būs redzamas jaunajā lapā uzreiz pēc saglabāšanas."
       ],
       "items": [
         "Sadaļā <strong>Push</strong> izmantojiet <strong>Push ieslēgts</strong>, lai kontrolētu piegādi, un izvēlieties veidus sadaļā <strong>Paziņot man par</strong>. Skatiet <kinds>ko katrs veids nosūta</kinds>.",
         "Izslēdziet <strong>Rādīt ziņas tekstu</strong>, lai ziņu teksts netiktu rādīts push paziņojumos. Tiešo ziņu paziņojumos sarunas nosaukums tiek rādīts tikai tad, ja tas atšķiras no sūtītāja vārda.",
         "Ja tiek rādīts ziņojuma teksts, paziņojumā par atbildi, kas garāka par 20 vārdiem, var tikt parādīts aģenta rakstīts vienas rindas kopsavilkums. Īsākām atbildēm tiek rādīts ziņojuma teksts.",
-        "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi.",
+        "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi. Tīmekļa versijā, ja atstājat lauku, pirms laiks ir ievadīts pilnībā, tiek atjaunots iepriekšējais laiks.",
         "Lai apturētu paziņojumus visās Nessie ierīcēs, izmantojiet <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Tas aptur push paziņojumus, lietotnes emblēmas un neizlasīto izcelšanu, līdz to izslēdzat.",
         "Atbalstītā pārlūkprogrammā ieslēdziet <strong>Browser notifications</strong> un atļaujiet paziņojumus, kad pārlūkprogramma to lūdz. Ja iepriekš tos bloķējāt, mainiet atļauju pārlūkprogrammas iestatījumos."
       ]
@@ -70,7 +72,7 @@
       "title": "Apklusiniet vai atkal ieslēdziet sarunu",
       "steps": [
         "Atveriet sarunu un dodieties uz <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Ieslēdziet <strong>Mute this conversation</strong>.",
+        "Ieslēdziet <strong>Mute this conversation</strong>. Slēdzis rāda saglabāto izvēli. Nav jāgaida, līdz tiks atsvaidzināts sarunu saraksts.",
         "Lai to atceltu, atgriezieties sarunas iestatījumos vai atveriet <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> un blakus tai nospiediet <strong>Unmute</strong>."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Atveriet konta izvēlni un izvēlieties <strong>Iestatīt statusu</strong>, vai <strong>Rediģēt statusus</strong>, kad jau ir viens. Varat arī atvērt <strong>Jūsu iestatījumi</strong> → <strong>Statuss</strong>.",
-        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Tas tiek izveidots un ieslēgts.",
+        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Ja jau saglabājāt šo statusu, Nessie to ieslēdz. Ja saraksts netiek ielādēts vai atsvaidzināts, vispirms izvēlieties <strong>Mēģināt vēlreiz</strong>.",
         "Savam statusam nospiediet <strong>Jauns statuss</strong>, izvēlieties <strong>Ikonu</strong>, ierakstiet <strong>Etiķeti</strong> un nospiediet <strong>Pievienot statusu</strong>.",
-        "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas.",
-        "Ieslēdziet <strong>Aktīvs</strong>, lai to parādītu."
+        "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas. Ja tīmekļa versijā neizdodas saglabāt izmaiņas, izvēlies <strong>Mēģināt vēlreiz</strong>.",
+        "Tīmeklī ieslēdziet <strong>Manuālo aktivizēšanu</strong>. Jūsu izvēlei ir priekšroka pār grafiku, līdz to atceļat vai beidzas tās termiņš."
       ],
       "after": [
         "Vienlaikus var būt ieslēgts tikai viens statuss. Jūsu statusi ir uzskaitīti arī konta izvēlnē: atlasiet vienu, lai to parādītu, vai izmantojiet <strong>Notīrīt statusu</strong>, lai to noņemtu."
@@ -243,7 +245,8 @@
         "Nospiediet <strong>Pievienot grafiku</strong>."
       ],
       "after": [
-        "Statuss ieslēdzas pats ieplānotajā laikā. Ja to izslēdzat ar roku, darbojošos grafiku tas neaptur."
+        "Statuss ieslēdzas pats ieplānotajā laikā. Ja to izslēdzat ar roku, darbojošos grafiku tas neaptur.",
+        "Ja saglabātas tikai dažas dienas, mēģiniet vēlreiz. Nessie izlaidīs jau saglabātās dienas. Ja noņemtas tikai dažas dienas, mēģiniet vēlreiz noņemt atlikušās dienas."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Augšupielādēt savu motīvu",
       "text": [
-        "Komandas administratori var pievienot motīvus savai komandai. Organizācijas administratori var pievienot tos komandai vai visai organizācijai."
+        "Komandas administratori var pievienot motīvus savai komandai. Organizācijas administratori var pievienot tos komandai vai visai organizācijai. Tīmekļa versijā priekšskatījums tiek aizvērts, ja zaudējat tiesības augšupielādēt dizainus izvēlētajai komandai vai organizācijai."
       ],
       "steps": [
         "Sadaļā <strong>Krāsas</strong> nospiediet <strong>Augšupielādēt pielāgotu motīvu</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Jūsu savienotie konti",
       "text": [
-        "<strong>Savienotie konti</strong> uzskaita pierakstīšanās datus citos pakalpojumos, ar vienu cilni katram nolūkam. Google ir sava lapa, <strong>Google</strong>; skatiet <googleGuide>Savienot Google Workspace</googleGuide>."
+        "<strong>Savienotie konti</strong> uzskaita pierakstīšanās datus citos pakalpojumos, ar vienu cilni katram nolūkam. Google ir sava lapa, <strong>Google</strong>; skatiet <googleGuide>Savienot Google Workspace</googleGuide>.",
+        "Ja pakalpojums pieprasa atslēgu vai pilnvaru, norādiet to, savienojot avotu tāfeles iestatījumos. Pēc tam konts būs redzams šeit. Ja sarakstu neizdodas ielādēt, blakus kļūdas paziņojumam izvēlieties iespēju mēģināt vēlreiz. Jau ielādētos kontus joprojām varat atvērt."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "<strong>Profila</strong> apakšā, kur jūsu Nessie apkopo produkta skaitļus, <strong>Palīdzēt uzlabot Nessie</strong> ir viens slēdzis: <strong>Kopīgot produkta skaitļus</strong>. Tas pēc noklusējuma ir ieslēgts un attiecas uz pārlūkprogrammu vai lietotni, ko lietojat."
       ],
       "items": [
-        "Tiek skaitīts: atvērtās sadaļas, aktīvais laiks, pabeigtās vai neizdevušās ziņu nosūtīšanas, uzdevumu un dokumentu izveide, platforma un aptuvenā valsts.",
+        "Nessie apkopo sadaļu atvēršanas reižu skaitu un aktivitātes laiku pēc platformas un aptuvenās valsts. Tīmeklī un datora lietotnē tiek skaitīti arī veiksmīgie un neveiksmīgie mēģinājumi nosūtīt ziņas un izveidot uzdevumus un dokumentus.",
         "Netiek iekļauts: vārdi, konta vai ierīces identifikatori, ziņu teksts, dokumentu nosaukumi, lapu adreses vai precīza atrašanās vieta.",
-        "Izslēdzot, tiek notīrīti skaitļi, kas vēl nav nosūtīti. Dienas kopsummas, kas jau ir apvienotas, vienai personai nevar noņemt."
+        "Izslēdzot, tiek notīrīti skaitļi, kas vēl nav nosūtīti. Dienas kopsummas, kas jau ir apvienotas, vienai personai nevar noņemt.",
+        "Ja izvēli neizdodas saglabāt, kopīgošana paliek izslēgta arī pēc komandas maiņas. Pirms lietotnes vai cilnes aizvēršanas mēģiniet vēlreiz saglabāt izslēgto iestatījumu."
       ]
     }
   }

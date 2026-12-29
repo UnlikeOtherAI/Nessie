@@ -3,6 +3,23 @@ import Foundation
 import NessieUI
 #endif
 
+/// A bounded replace may stop early even when every attempted cell was accepted.
+struct DocsSheetReplacement {
+  let applied: Int
+  let refused: [String]
+  let truncated: Bool
+
+  func message(_ text: (String, [String: String]) -> String) -> String {
+    var fields = ["replaced": String(applied)]
+    if !refused.isEmpty {
+      fields["refused"] = String(refused.count)
+      fields["details"] = refused.prefix(3).joined(separator: ", ")
+    }
+    let summary = text(refused.isEmpty ? "find.replaced" : "find.replacedSome", fields)
+    return truncated ? summary + " " + text("find.remainingMatches", [:]) : summary
+  }
+}
+
 /// How cells are asked to look. What is nil stays as it is. The same rules live in docs/DocsSheetWrites.kt.
 struct DocsSheetStyle: Equatable {
   var bold: Bool?

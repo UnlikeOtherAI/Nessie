@@ -31,6 +31,7 @@ export const createRelationshipsFixture = () => {
   const indistinguishableRelation = { ...relations[0], id: 'separate-identical-definition' }
   const reads = []
   const directoryReads = []
+  let unavailableQuery = null
   const writes = []
   const writePaths = []
   let mode = 'done'
@@ -55,6 +56,7 @@ export const createRelationshipsFixture = () => {
       displayName: base.records.get(body.targetObjectId).get(body.targetRecordId).displayName })
   }
   return { ...base, relations, reads, directoryReads, relationshipWrites: writes, writePaths, links,
+    failSearchOnce: query => { unavailableQuery = query },
     setMode: value => { mode = value }, setPermitted: value => { permitted = value },
     setAdvanced: value => { advanced = value },
     setIdentical: value => { identical = value }, setForeignRows: value => { foreignRows = value },
@@ -101,6 +103,11 @@ export const createRelationshipsFixture = () => {
       }
       if (url.pathname === '/api/v1/comms/crm-records/objects') return base.respond({ fulfill: answer => {
         directoryReads.push(Object.fromEntries(url.searchParams))
+        if (unavailableQuery && url.searchParams.get('query') === unavailableQuery) {
+          unavailableQuery = null
+          return send(route, { records: [], nextCursor: null,
+            scopes: [{ teamId: base.ids.team, status: 'CRM_UNAVAILABLE', nextCursor: null }] })
+        }
         const body = JSON.parse(answer.body)
         const example = body.data.records[0]
         if (example && foreignRows) body.data.records.push(

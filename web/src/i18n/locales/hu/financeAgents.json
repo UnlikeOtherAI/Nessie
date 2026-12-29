@@ -56,12 +56,13 @@
       "A tulajdonjog-nyilatkozat egy Xero-szervezet értékesítési nyilvántartásait egy Nessie-csapatnak tartja fenn. Nem ad jogot senkinek ezek olvasására vagy módosítására, és az ügynököknek sincs rá szükségük a Xero-eszközök használatához. A csapatra vonatkozó Finance-könyvek megtekintési és adminisztrátori jogosultsága kell; ha nincs meg, az oldal a <strong>Hozzáférési szabályok</strong> lehetőséget ajánlja."
     ],
     "steps": [
-      "Nyissa meg az <strong>Apps</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> részt, és a <strong>A könyvelés tulajdonosa</strong> alatt válassza a <strong>Kapcsolat</strong>ot.",
+      "Nyissa meg az <strong>Apps</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> részt, és a <strong>A könyvelés tulajdonosa</strong> alatt válassza a <strong>Kapcsolat</strong>ot. Ha a hivatkozásban megadott kapcsolat nem érhető el, válasszon másikat. Ha a csapat ellenőrzése sikertelen, próbálja újra.",
       "Válassza a <strong>Tulajdonjog átnézése</strong> lehetőséget, és ellenőrizze a csapatot, a Xero-könyveket és a kapcsolatot.",
       "Jelölje be ezt: <strong>Megerősítem, hogy ezeknek a Xero-könyveknek minden releváns értékesítési nyilvántartása ehhez a Nessie-csapathoz tartozik.</strong> Válassza a <strong>Nyilatkozat mentése</strong> lehetőséget, majd a <strong>Tulajdonjog megerősítése</strong> gombot."
     ],
     "after": [
-      "Egy telepítésen belül csak egy Nessie-csapat tarthatja ugyanazokat a Xero-könyveket. A <strong>Nyilatkozat visszavonása</strong> megszünteti; az előzmények megmaradnak."
+      "Egy telepítésen belül csak egy Nessie-csapat tarthatja ugyanazokat a Xero-könyveket. A <strong>Nyilatkozat visszavonása</strong> megszünteti; az előzmények megmaradnak.",
+      "Ha a nyilatkozat megváltozik, a megerősítő ablak bezárul. Újabb próbálkozás előtt nézze át az aktuális nyilatkozatot."
     ]
   },
   "cfo": {

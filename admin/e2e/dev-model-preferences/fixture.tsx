@@ -2,9 +2,11 @@ import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import {
   compileDevModelPreferencesPrompt,
   createDefaultDevModelRows,
+  DevModelPreferencesUpdateBodySchema,
   type DevModelAvailable,
   type DevModelPreferenceRow,
   type DevModelPreferencesResponse,
+  type DevModelPreferencesUpdateBody,
 } from '@nessie/schemas/dev-model-preferences'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -18,6 +20,7 @@ import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
 import { DevModelPreferencesPage, type DevModelPreferencesFixtureProps } from '../../src/pages/DevModelPreferencesPage'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { requestUrl } from '../support/request-url'
 import '../../src/styles.css'
 
 const params = new URLSearchParams(window.location.search)
@@ -105,7 +108,7 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
     onlineComputers = 1
     const kept = models.filter((m) => m.vendor === 'openai')
     models.length = 0
-    models.push(...kept)
+    models.push(...kept.map((model) => ({ ...model, onlineComputers })))
   }
   if (stateName === 'long-notes') {
     rows[0]!.notes = 'Long-running and complex architecture work across backend services, database migrations, '
@@ -228,13 +231,68 @@ if (!readTeamContentContext().key) {
 
 const noAction = () => undefined
 const layer = () => document.querySelector<HTMLElement>('main')
-const client = createApiClient({ baseUrl: '', token: 'dev-model-prefs-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Fixture root is missing.')
 document.documentElement.dataset.theme = theme
 
 const fixtureProps = buildFixture()
+const readRecovery = stateName === 'retry'
+const writeRecovery = stateName === 'write'
+if (readRecovery || writeRecovery) {
+  // Exercise the real preferences query, including the strict response schema.
+  const initial = fixtureProps.initialData!
+  const catalogModels = Object.fromEntries(initial.availableModels.map(model => {
+    const { slug, displayName, vendor, kind, efforts, lastSeenAt, where } = model
+    return [slug, { slug, displayName, vendor, kind, efforts, lastSeenAt, where }]
+  }))
+  const nativeFetch = window.fetch.bind(window)
+  let refuse = readRecovery
+  let current: DevModelPreferencesResponse = { ...initial, catalogModels, canEdit: writeRecovery }
+  const writes: DevModelPreferencesUpdateBody[] = []
+  let release: (() => void) | undefined
+  Object.assign(window, { preferenceWrites: { writes, current: () => current, release: () => release?.() } })
+  const reads = {
+    count: 0,
+    failRefresh: () => {
+      refuse = true
+      return queries.refetchQueries({ type: 'active' })
+    },
+  }
+  Object.assign(window, { preferenceReads: reads })
+  window.fetch = async (input, init) => {
+    const { pathname } = new URL(requestUrl(input), location.origin)
+    if (!pathname.startsWith('/api/')) return nativeFetch(input, init)
+    const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
+    if (pathname !== '/api/v1/executors/dev/model-preferences') throw new Error('Unexpected fixture request')
+    if (writeRecovery && method === 'PUT') {
+      const body = DevModelPreferencesUpdateBodySchema.parse(await new Request(input, init).json())
+      writes.push(body)
+      if (writes.length === 1) {
+        await new Promise<void>(resolve => { release = resolve })
+        if (params.get('fail') === 'save') {
+          return Response.json({ error: { code: 'BAD_REQUEST', message: 'Save refused' } }, { status: 400 })
+        }
+      }
+      if (body.expectedRevision !== current.revision) throw new Error('Stale preferences revision')
+      const rows = body.resetToDefaults
+        ? [...createDefaultDevModelRows(current.defaultsVersion),
+          ...(body.resetToDefaults.removeCustomRows ? [] : current.rows.filter(row => !row.presetKey))]
+        : body.rows ?? current.rows
+      current = { ...current, revision: current.revision + 1, rows,
+        compiled: compileDevModelPreferencesPrompt(rows, catalogModels) }
+      return Response.json({ data: current })
+    }
+    if (method !== 'GET') throw new Error('Unexpected model preferences request')
+    reads.count += 1
+    if (refuse) {
+      refuse = false
+      return Response.json({ error: { code: 'BAD_REQUEST', message: 'Read refused' } }, { status: 400 })
+    }
+    return Response.json({ data: current })
+  }
+}
+const client = createApiClient({ baseUrl: '', token: 'dev-model-prefs-fixture' })
 
 void initializeLocalization().then(() => {
   createRoot(root).render(
@@ -267,7 +325,8 @@ void initializeLocalization().then(() => {
                     <main className="flex min-h-screen min-w-0 flex-1 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
                       <OverlayLayerProvider element={layer}>
                         <Routes>
-                          <Route element={<DevModelPreferencesPage fixture={fixtureProps} />} path="*" />
+                          <Route path="*" element={readRecovery || writeRecovery
+                            ? <DevModelPreferencesPage /> : <DevModelPreferencesPage fixture={fixtureProps} />} />
                         </Routes>
                       </OverlayLayerProvider>
                     </main>

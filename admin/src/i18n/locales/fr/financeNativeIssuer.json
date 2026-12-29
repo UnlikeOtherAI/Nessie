@@ -17,11 +17,17 @@
   "retainedUnsupported": "Valeur enregistrée (non prise en charge)",
   "invalidField": "Vérifiez cette valeur et le format requis.",
   "remove": "Retirer",
-  "registration": {
-    "scheme": "Immatriculation {{number}} — type",
-    "value": "Immatriculation {{number}} — numéro",
-    "remove": "Retirer l’immatriculation {{number}}",
-    "add": "Ajouter une immatriculation"
+  "registrations": {
+    "scheme": "Immatriculation de l’entreprise {{number}} — type",
+    "value": "Immatriculation de l’entreprise {{number}} — numéro",
+    "remove": "Retirer l’immatriculation de l’entreprise {{number}}",
+    "add": "Ajouter une immatriculation de l’entreprise"
+  },
+  "taxRegistrations": {
+    "scheme": "Immatriculation fiscale {{number}} — type",
+    "value": "Immatriculation fiscale {{number}} — numéro",
+    "remove": "Retirer l’immatriculation fiscale {{number}}",
+    "add": "Ajouter une immatriculation fiscale"
   },
   "fields": {
     "legalName": "Raison sociale",
@@ -230,6 +236,8 @@
     "uploadLogo": "Importer un logo",
     "replaceLogo": "Remplacer le logo",
     "removeLogo": "Supprimer le logo",
+    "logoLoading": "Chargement du logo…",
+    "logoUnavailable": "Nessie n’a pas pu charger l’aperçu du logo.",
     "logoMeta": "{{width}} × {{height}} px · {{kb}} Ko",
     "logoPlacement": "Position du logo",
     "logoSize": "Taille du logo",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Details shows the current agent name in direct chats",
+  "changes": [
+    "When an agent is renamed, open Details in an existing direct chat to see the new name. Custom chat names and group names stay the same."
+  ]
+}

@@ -27,21 +27,23 @@
     "title": "Nakreslete pracovní postup",
     "steps": [
       "Otevřete <strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Pracovní postupy</strong> a zvolte <strong>Nový workflow</strong>.",
-      "Dejte mu název do pole nahoře.",
-      "Přidejte první krok z dlaždic vlevo na plátně, nebo klikněte pravým tlačítkem na plátno. Na dotykové obrazovce podržte prst. Pracovní postup obvykle začíná krokem spouštěče.",
+      "Dejte mu název do pole nahoře. Pokud odejdete před vytvořením pracovního postupu, otevřete ve stejném týmu a prohlížeči znovu nový postup. Obnoví se váš koncept.",
+      "Přidejte první krok z dlaždic vlevo na plátně, nebo klikněte pravým tlačítkem na plátno. Na dotykové obrazovce podržte prst. Chcete-li začít spouštěčem, vyberte <strong>Spouštěče</strong> a pak typ spouštěče.",
       "Další krok přidejte tlačítkem <strong>+</strong> na výstupu předchozího kroku. Nový krok se umístí za něj a připojí se.",
-      "Vyberte krok a otevřete <strong>Nastavení kroku</strong>. Dejte mu <strong>Název</strong> a vyplňte pole pro jeho druh.",
-      "Zvolte <strong>Vytvořit workflow</strong>. Od té chvíle se pracovní postup ukládá sám, jak ho měníte."
+      "Vyberte krok a otevřete <strong>Nastavení kroku</strong>. Dejte mu <strong>Název</strong> a vyplňte pole pro jeho druh. Podle čísla podmínky JMESPath poznáte její výsledek i tlačítko pro její odebrání. Na webu přejděte tabulátorem na název kroku a stisknutím klávesy Enter nebo mezerníku otevřete jeho nastavení.",
+      "Zvolte <strong>Vytvořit workflow</strong>. Od té chvíle se pracovní postup ukládá sám, jak ho měníte. Při odchodu z editoru Nessie odešle všechny čekající změny. Pokud se při ukládání přeruší připojení, zkuste uložení znovu. Pracovní postup se nespustí."
     ],
     "items": [
-      "<strong>Spojení:</strong> přetáhněte výstup kroku na další krok. Každý krok musí být součástí jednoho řetězce. Krok má jedno spojení ven, kromě klasifikátoru, který má jedno pro každý výsledek. Větve se nemohou znovu spojit a řetězec nemůže tvořit smyčku.",
+      "<strong>Spojení:</strong> přetáhněte výstup kroku na další krok. Na webu můžete také vybrat výstup a pak vstup dalšího kroku kliknutím, klepnutím, klávesou Enter nebo mezerníkem. Výběr zrušíte klávesou Esc. Každý krok musí být součástí jednoho řetězce. Krok má jedno spojení ven, kromě klasifikátoru, který má jedno pro každý výsledek. Větve se nemohou znovu spojit a řetězec nemůže tvořit smyčku. Při bodování začíná první rozsah vždy na 0. Když přidáte rozsah, rozdělí se poslední, do kterého se vejde další počáteční hodnota.",
       "<strong>Pohyb po plátně:</strong> <strong>Vybírat (V)</strong> přetahuje kroky a <strong>Posouvat (H)</strong> přetahuje plátno. <strong>Zobrazit všechny kroky</strong> umístí celý pracovní postup na obrazovku.",
       "<strong>Odebrání kroku:</strong> vyberte ho a zvolte <strong>Odebrat krok</strong>, nebo stiskněte Delete. Nessie se nejdřív zeptá, protože není možné vrácení zpět.",
       "<strong>V aplikacích pro telefon:</strong> přetažením krok přesunete. Chcete-li spojit dva kroky, klepněte na výstup prvního a z seznamu vyberte další."
     ],
     "after": [
-      "Pokud pracovní postup uloží někdo jiný, zatímco ho upravujete, záhlaví napíše <strong>Toto workflow mezitím uložil někdo jiný. Vaše plátno zůstalo zachováno.</strong> Zvolte <strong>Ponechat moji</strong>, chcete-li uložit svůj, nebo <strong>Použít jejich verzi</strong>, chcete-li načíst jejich.",
-      "Můžete také požádat svého osobního asistenta, aby navrhl pracovní postup, a pak ho zde otevřete."
+      "Pokud pracovní postup uloží někdo jiný, zatímco ho upravujete, záhlaví napíše <strong>Toto workflow mezitím uložil někdo jiný. Vaše plátno zůstalo zachováno.</strong> Zvolte <strong>Ponechat moji</strong>, chcete-li uložit svůj, nebo <strong>Použít jejich verzi</strong>, chcete-li načíst jejich. Obě možnosti najdete v upozornění. Ponecháte-li své změny, přepíšete novější verzi. Pokud se uložený pracovní postup nenačte, zkuste to znovu, abyste viděli jeho kroky. Když načtete verzi druhého uživatele, název a kroky pracovního postupu z této verze nahradí vaše úpravy.",
+      "Můžete také požádat svého osobního asistenta, aby navrhl pracovní postup, a pak ho zde otevřete.",
+      "Pokud na webu vrátíte zpět změnu, kterou se nepodařilo uložit, a pak ji obnovíte, znovu se zobrazí možnost Zkusit znovu.",
+      "Když se na webu během vytváření pracovního postupu vrátíte zpět, editor se znovu neotevře. Pozdější změny zůstanou v konceptu."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Chcete-li předat výsledek z jednoho kroku do dalšího, použijte <strong>Použít výstup předchozího kroku</strong>, nebo do pole vložte žeton, například <code>steps.STEP.output.result</code>, v dvojitých složených závorkách. Nessie ho doplní, když běh proběhne.",
-      "Importované pracovní postupy mohou obsahovat také krok <strong>Spuštění prostředí</strong>."
+      "Importované pracovní postupy mohou obsahovat také krok <strong>Spuštění prostředí</strong>.",
+      "V kroku transformace vyberte pole z ukázky a zobrazte si jeho hodnotu. Když necháte Zdroj prázdný, vloží se celá cesta. Pokud jako zdroj zadáte výstup některého z předchozích kroků, cesta začne u něj."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "U <strong>Vybrat jednu možnost</strong> pojmenujte dva až 16 výsledků a napište, kdy vybrat který. Nastavte <strong>Minimální jistota (%)</strong>, aby se pochybné odpovědi poslaly do <strong>Není jisté</strong>. Při hodnotě 0 se vždy vezme nejlepší odhad.",
       "U <strong>Ano nebo ne</strong> nastavte <strong>Ano od (%)</strong> a případně popište, co se počítá jako ano a co jako ne.",
       "U <strong>Skóre</strong> popište <strong>Stupnici</strong> o dvou až deseti úrovních, nejnižší první, a pak rozdělte 0 až 100 do nejvýše osmi <strong>Rozsahů</strong>.",
-      "U každého výsledku zvolte <strong>Pokračovat vlastní cestou</strong> nebo <strong>Tady skončit</strong>. Alespoň jeden musí pokračovat.",
+      "U každého výsledku zvolte <strong>Pokračovat vlastní cestou</strong> nebo <strong>Tady skončit</strong>. Alespoň jeden musí pokračovat. Nové možnosti a bodová pásma přeskakují názvy, které už používáte.",
       "Kroky za každým výsledkem přidejte jeho vlastním <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Opravte selhaný nebo zablokovaný běh",
     "steps": [
-      "V seznamu pracovních postupů zvolte <strong>Co se nezdařilo?</strong>, nebo otevřete běh z jeho instalace.",
+      "V seznamu pracovních postupů zvolte <strong>Co se nezdařilo?</strong>, nebo otevřete běh z jeho instalace. Pokud se odkaz na běh nebo plán tiketu neotevře, zkuste to znovu. Po zavření běhu v prohlížeči jeho ID z adresy zmizí.",
       "Přečtěte si chybu u běhu a u kroku, který selhal. <strong>Vstup</strong> a <strong>Výstup</strong> ukazují, co krok dostal a co vrátil.",
       "Opravte příčinu a zvolte <strong>Zkusit znovu</strong>. Nessie spustí nový běh a ukáže, který běh opakuje."
     ],
@@ -146,7 +149,8 @@
       "<strong>Přeskočit</strong> přeskočí čekající nebo zablokovaný krok."
     ],
     "after": [
-      "Tyto ovládací prvky jsou určeny pro vlastníky a správce organizace. Běh, který selže hlášením <strong>Tento pracovní postup běží jako služba. Aby se tento krok agenta mohl provést, musí pracovní postup spustit člověk.</strong>, se spustil automaticky: zvolte <strong>Spustit běh</strong>, aby běžel s vašimi vlastními oprávněními."
+      "Tyto ovládací prvky jsou určeny pro vlastníky a správce organizace. Běh, který selže hlášením <strong>Tento pracovní postup běží jako služba. Aby se tento krok agenta mohl provést, musí pracovní postup spustit člověk.</strong>, se spustil automaticky: zvolte <strong>Spustit běh</strong>, aby běžel s vašimi vlastními oprávněními.",
+      "Když běh pozastavíte nebo zrušíte, tlačítka pro schválení zmizí. Stav ověříte volbou <strong>Aktualizovat běh</strong>."
     ]
   },
   "transfer": {

@@ -121,7 +121,7 @@ internal fun ConversationTranscript(
     val statuses = readPage(Triple(session.route.owner, "presence", state.rows.lastOrNull()?.id), 0) {
         session.get("/api/v1/identity/presence").rows("users")
     }.value.orEmpty().associate { it.text("userId") to it.text("statusEmoji") }
-    val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
+    val latest = state.latestReadable(route.root)
     val target = session.uri.getQueryParameter("message")
         ?: session.uri.getQueryParameter("messageId") ?: session.route.highlightMessageId
     val unreadCount = channel.optInt("unreadCount")
@@ -132,17 +132,12 @@ internal fun ConversationTranscript(
     var positioned by remember(state, target) { mutableStateOf(false) }
     var highlighted by remember(state, target) { mutableStateOf("") }
     var foldedDays by remember(state) { mutableStateOf(emptySet<String>()) }
+    var selection by remember(state, target) { mutableStateOf(TranscriptJump(target)) }
     // A reply's link to an earlier message scrolls to it when it is loaded here.
     val jump by rememberUpdatedState<(String) -> Boolean> { id ->
-        val index = rows.indexOfFirst { it.id == id }
-        if (index >= 0) scope.launch {
-            foldedDays = emptySet()
-            list.animateScrollToItem(index + 1)
-            highlighted = id
-            delay(5000)
-            if (highlighted == id) highlighted = ""
-        }
-        index >= 0
+        val loaded = rows.any { it.id == id }
+        if (loaded) selection = selection.select(id)
+        loaded
     }
     var missing by remember(state, target) { mutableStateOf(false) }
     val changes = remember(state) { ConversationMessageChanges() }
@@ -166,28 +161,40 @@ internal fun ConversationTranscript(
         if (start.isEmpty()) rows.lastIndex else rows.indexOfLast { it.transcriptTime() <= start }
     }
     val last = rows.lastOrNull()?.id
-    LaunchedEffect(state.confirmed, state, target) {
+    // The route and an in-message reference share a single cancellable
+    // scroll. A late lookup must not redirect a newer selection.
+    val request = selection
+    LaunchedEffect(state.confirmed, state, request) {
         if (!state.confirmed) return@LaunchedEffect
-        if (target.isNotEmpty()) {
-            val resolved = try {
-                session.get("${route.threadApi}/messages/${segment(target)}").obj("message")
-            } catch (error: CancellationException) { throw error }
-            catch (_: Exception) { JSONObject() }
-            val root = resolved.text("rootMessageId")
-            if (root.isNotEmpty() && root != route.root && target != route.root) {
-                session.open(route.messagePath(target, root))
-                return@LaunchedEffect
+        highlighted = ""
+        missing = false
+        val id = request.id
+        if (id.isNotEmpty()) {
+            if (state.parent?.id != id && state.rows.none { it.id == id }) {
+                val resolved = try {
+                    session.get("${route.threadApi}/messages/${segment(id)}").obj("message")
+                } catch (error: CancellationException) { throw error }
+                catch (_: Exception) { JSONObject() }
+                ensureActive()
+                if (request != selection) return@LaunchedEffect
+                val root = resolved.text("rootMessageId")
+                if (root.isNotEmpty() && root != route.root && id != route.root) {
+                    session.open(route.messagePath(id, root))
+                    return@LaunchedEffect
+                }
             }
             var pages = 0
-            while (state.parent?.id != target && state.rows.none { it.id == target } &&
+            while (state.parent?.id != id && state.rows.none { it.id == id } &&
                 state.cursor.isNotEmpty() && !state.olderFailed && pages++ < 60) {
-                state.previous(session, route)
+                if (state.older) snapshotFlow { state.older }.first { !it } else state.previous(session, route)
+                ensureActive()
+                if (request != selection) return@LaunchedEffect
             }
-            val index = (listOfNotNull(state.parent) + state.rows.sortedBy { it.transcriptTime() }).indexOfFirst { it.id == target }
+            val index = request.indexIn(listOfNotNull(state.parent) + state.rows.sortedBy { it.transcriptTime() })
             if (index >= 0) {
                 foldedDays = emptySet()
-                list.scrollToItem(index + 1)
-                highlighted = target
+                if (request.serial == 0) list.scrollToItem(index + 1) else list.animateScrollToItem(index + 1)
+                highlighted = id
             } else missing = true
         } else if (rows.isNotEmpty()) {
             if (unreadCount > 0 && route.root.isEmpty()) {
@@ -205,13 +212,11 @@ internal fun ConversationTranscript(
         }
     }
     val reading = pageCanAcknowledge() && activity == null && !state.withdrawn && state.confirmed
-    LaunchedEffect(reading, newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
-        if (!reading || !positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
+    LaunchedEffect(reading, newest, positioned, LocalGrantRevision.current) {
+        if (!reading || !positioned || newest.isEmpty() || state.acknowledged == newest ||
             !channel.optBoolean("viewerIsMember", true)) return@LaunchedEffect
-        val body = JSONObject()
-        if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("lastReadMessageId", newest)
         try {
-            session.post("${route.threadApi}/read", body)
+            session.post("${route.threadApi}/read", state.beginRead(route.root, newest))
             state.acknowledged = newest
         } catch (error: CancellationException) { throw error }
         catch (_: Exception) { }
@@ -313,7 +318,7 @@ internal fun ConversationTranscript(
                         session.post("${route.threadApi}/read", JSONObject()
                             .put("rootMessageId", message.text("rootMessageId").ifEmpty { message.id })
                             .put("lastReadMessageId", message.id).put("unread", true))
-                        state.acknowledgedEnabled = false
+                        state.preserveUnreadMarks = true
                         unread = message.id
                     }
                 },

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Quiet hours keep the last complete time",
+  "changes": [
+    "On the web, leaving a start or end time unfinished restores its previous value. Turning quiet hours back on now saves the schedule even after you clear a time."
+  ]
+}

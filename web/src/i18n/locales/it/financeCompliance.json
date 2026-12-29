@@ -37,6 +37,9 @@
       "Inserisci l’<strong>Entità aziendale</strong>, il <strong>Titolo</strong>, l’<strong>Autorità</strong> e la <strong>Data di scadenza</strong>. Scegli la <strong>Categoria</strong>, il <strong>Formato di esportazione</strong> e la <strong>Cadenza</strong>, e aggiungi note se vuoi.",
       "In <strong>Giorni di preavviso (separati da virgola)</strong>, lascia 30, 14, 7, 3, 1 oppure inserisci fino a 12 numeri da 0 a 365.",
       "Scegli <strong>Salva scadenza</strong>."
+    ],
+    "after": [
+      "Se Nessie non può confermare il salvataggio, controlla l’elenco prima di riprovare. Se annulli, i dati inseriti nel modulo e l’avviso vengono rimossi."
     ]
   },
   "adjust": {

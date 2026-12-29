@@ -4,7 +4,7 @@
     "find": {
       "title": "Where to find it",
       "items": [
-        "Open <strong>Docs</strong> and choose <strong>Tables</strong> in its first column. A project’s own tables are in that project: open its <strong>Docs</strong> and choose <strong>Tables</strong> at the top.",
+        "Open <strong>Docs</strong> and choose <strong>Tables</strong> in its first column. A project’s own tables are in that project: open its <strong>Docs</strong> and choose <strong>Tables</strong> at the top. If the list of current or recently deleted tables fails to load, you can retry on the same page.",
         "In Docs, an open spreadsheet, CSV or Excel file has <strong>Make a table from this</strong> in its actions. It opens the import with that file chosen.",
         "When an agent makes or changes a table in a conversation, it posts a card with <strong>Open table</strong>."
       ]
@@ -24,7 +24,7 @@
         "Press <strong>Create table</strong>. The table opens with three columns you can rename or remove: Name, Notes and Done."
       ],
       "after": [
-        "The first table your team makes takes a few seconds longer while Nessie shows <strong>Getting Tables ready for your team…</strong>. Nobody has to press anything."
+        "The first table your team makes takes a few seconds longer while Nessie shows <strong>Getting Tables ready for your team…</strong>. Nobody has to press anything. If you return after setup failed, choose Try again to open a new form."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Open <strong>Tables</strong> in Docs and press <strong>Import</strong>, or use <strong>Make a table from this</strong> on a file in Docs.",
         "Under <strong>Where is the list?</strong>, choose <strong>Upload a file</strong> for a CSV or Excel file, or <strong>Choose from Documents</strong>. For an Excel file with several sheets, pick one under <strong>Which sheet?</strong>.",
-        "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them.",
+        "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them. You can change the heading row setting until you start the import.",
         "Give the <strong>Table name</strong>, choose who can see and change it, and press the <strong>Import</strong> button showing the row count. Check the table’s audience before importing from a restricted document.",
         "You can leave the page during the import. If you lose access to the team, the import stops. Rows already imported stay in the table."
       ],
       "after": [
-        "When the import finishes, check how many rows were imported or skipped, then choose <strong>Open table</strong>."
+        "If document spaces or their files don’t load, try again in the same picker. When the import finishes, check how many rows were imported or skipped, then choose <strong>Open table</strong>. If the preview, destination table or import progress fails to load, try again. This won’t start a second import. In the mobile app, choose the file again if you close the preview and reopen the import."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Edit rows and columns",
       "items": [
-        "<strong>Cells.</strong> Click a cell to select it. Type, press Enter or double-click to edit it. Enter saves and moves down, Tab saves and moves right, Escape leaves it as it was. Copy and paste work for one cell and for a block of cells.",
-        "<strong>Rows.</strong> <strong>Add row</strong> adds a row and puts the cursor in its first cell. Tick rows in the left-hand gutter to delete or export them together.",
-        "<strong>Columns.</strong> The <strong>+</strong> at the end of the header adds a column. Each column's menu sorts, filters, hides, inserts a column beside it, edits it or removes it. Drag a header to move a column, or its edge to make it wider.",
+        "<strong>Cells.</strong> Click a cell to select it. Type, press Enter or double-click to edit it. Enter saves and moves down, Tab saves and moves right, Escape leaves it as it was. Copy and paste work for one cell and for a block of cells. If a row moves while you type, your edit moves with it. If a refresh splits a block of selected cells, the selection clears. On the web, opening Filter saves a valid cell edit.",
+        "<strong>Rows.</strong> <strong>Add row</strong> adds a row and puts the cursor in its first cell. Tick rows in the left-hand gutter to delete or export them together. A checkbox in the first cell stays empty until you tick it. You can fill in a new row even when the search finds nothing. The new row stays in view as more rows load.",
+        "On the web, if you start editing another row while the new one saves, the cursor stays in the field you’re editing.",
+        "On iOS and Android, the delete confirmation closes if the search, view or selected rows change.",
+        "<strong>Columns.</strong> The <strong>+</strong> at the end of the header adds a column. Each column's menu sorts, filters, hides, inserts a column beside it, edits it or removes it. Drag a header to move a column, or its edge to make it wider. Click a column name to rename it. Typing or pasting here leaves selected cells unchanged.",
         "<strong>Types.</strong> A column is Text, Long text, Number, Whole number, Yes/No, Date, Date and time, Choice, Email, Link or Phone. <strong>Can't be empty</strong> and <strong>No duplicates</strong> are two switches in the column's settings.",
-        "<strong>A value that doesn't fit</strong> keeps the cell open with the reason under it, for example “That isn't a number.”",
+        "<strong>A value that doesn't fit</strong> keeps the cell open with the reason under it, for example “That isn't a number.” On a phone, correct the value in the same field, then tap another field to save it. On the web, correct the value or press Escape before changing the filter or view.",
         "<strong>Changing a column's type</strong> tells you first whether every value converts, or how many would be emptied, with <strong>Show these rows</strong> to look at them.",
         "<strong>Someone else changed the row first.</strong> The cell shows the latest value and a message names who changed it. <strong>Use mine</strong> puts your value back."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sort</strong> orders the rows by up to three columns.",
         "<strong>Columns</strong> shows and hides columns.",
         "<strong>Summarise</strong> groups the rows by one to three columns and shows, for each group, the <strong>Number of rows</strong> and, if you want, totals, averages, the lowest or highest value, or how many different values a column has. Click a group to see its rows.",
-        "<strong>Search this table</strong> finds rows where any text column contains what you type.",
+        "<strong>Search this table</strong> finds rows where any text column contains what you type. Changing the search or filter clears your row selection.",
         "The line under the grid can show a total for each column: <strong>Add a total</strong>, then choose Filled in, Blank, Different values, Total, Average, Lowest or Highest. It counts the rows the filter and the search show.",
         "<strong>Dates in a filter.</strong> A date column can also be <strong>this week</strong>, <strong>this month</strong>, <strong>last month</strong> or <strong>in the last… days</strong>.",
         "<strong>Dates in a summary.</strong> When you group by a date column, choose <strong>by day</strong>, <strong>by week</strong>, <strong>by month</strong> or <strong>by year</strong>. It starts by month."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Save a view",
       "text": [
-        "When a filter, sort or summary is on, <strong>Save as a view</strong> appears in the bar. Give the view a name, for example “To research”. It appears as a tab above the grid, beside <strong>All rows</strong>, for everyone who can see the table. A view's menu renames it, updates it with what is showing, or deletes it. Deleting a view never deletes rows."
+        "When a filter, sort or summary is on, <strong>Save as a view</strong> appears in the bar. Give the view a name, for example “To research”. It appears as a tab above the grid, beside <strong>All rows</strong>, for everyone who can see the table. A view's menu renames it, updates it with what is showing, or deletes it. Deleting a view never deletes rows. Switch to another tab and back to restore the view’s saved filters and search.",
+        "Your search, filters and sort stay in place when you rename the view, resize a column or add a total. When you save or update a view, anyone who can open the table can see the saved search."
       ]
     },
     "export": {
       "title": "Export",
       "steps": [
-        "Open the table's <strong>More</strong> menu and choose <strong>Export</strong>, or press <strong>Export these rows</strong> after a question.",
-        "Choose the rows showing or the whole table, and Excel or CSV.",
+        "Open the table's <strong>More</strong> menu and choose <strong>Export</strong>, or press <strong>Export these rows</strong> after a question. For the rows showing, Nessie uses the search and filters in place when you open the export dialog.",
+        "Choose the rows showing or the whole table, and Excel or CSV. Choose the rows showing to keep the sort order and leave out hidden columns. If the selection is too large, select fewer rows or filter the table and export the rows showing.",
         "Press <strong>Export</strong>. The file downloads; a large one shows <strong>Preparing your file…</strong> first."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "A table belongs to the whole team unless you limit it to a project. Then whoever can see that project can see it: everyone in the team for a public project, the project's members and the organisation's owners and admins for a protected one.",
         "Anyone who can see a table can change its rows and its columns. History and undo are the safety net.",
-        "To change who can see a table, open its <strong>More</strong> menu, choose <strong>Table settings</strong> and change <strong>Who can see and change it</strong>. Opening a project's table to the whole team is offered only to someone who can change that project, and only a person can do it, never an agent.",
+        "To change who can see a table, open its <strong>More</strong> menu, choose <strong>Table settings</strong> and change <strong>Who can see and change it</strong>. Opening a project's table to the whole team is offered only to someone who can change that project, and only a person can do it, never an agent. To limit access to one project, choose its name from the list. Opening the list leaves access unchanged.",
         "A table someone cannot see does not appear in their list. Teams never see each other's tables."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "In <strong>Docs</strong>, open <strong>Tables</strong> and type in <strong>Find a table by name</strong>, then open the table.",
         "To rename it, press its name at the top, type the new one and press Enter. The name can also be changed in <strong>More</strong> → <strong>Table settings</strong>.",
-        "To send someone to it, choose <strong>More</strong> → <strong>Copy link</strong>. They still need access to the table to open it.",
+        "To send someone to it, choose <strong>More</strong> → <strong>Copy link</strong>. They still need access to the table to open it. The link opens the selected saved view in the team’s tables. It leaves out unsaved searches and filter changes.",
         "To delete it, choose <strong>More</strong> → <strong>Delete table</strong> and confirm."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Undo and history",
       "items": [
-        "Deleted rows, removed columns and deleted tables are kept for 30 days and can be restored, whether a person or an agent deleted them.",
-        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>. For older entries, choose “Show earlier changes” at the bottom of History.",
+        "Deleted rows, removed columns and deleted tables are kept for 30 days and can be restored, whether a person or an agent deleted them. If only some rows can be restored, Nessie shows how many came back and why a row could not be restored.",
+        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>. For older entries, choose “Show earlier changes” at the bottom of History. If a row or earlier changes fail to load, retry in place. The entries already shown stay visible.",
         "<strong>Recently deleted</strong>, under the Tables list when it holds something, lists deleted tables with <strong>Restore</strong>. Organisation owners and admins can also <strong>Delete all for good</strong>, which cannot be undone."
       ]
     },

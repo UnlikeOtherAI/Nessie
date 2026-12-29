@@ -87,7 +87,7 @@
       "heading": "Menghubungkan membuktikan sebuah mesin, dan seseorang mengonfirmasinya",
       "twoSided": "Menghubungkan adalah pembuktian dua sisi. Nessie Computer meminta Nessie untuk kode pemasangan delapan digit, yang berlaku sepuluh menit dan hanya berfungsi sekali; Nessie hanya menyimpan apa yang diperlukan untuk menemukan percobaan itu. Kode yang kedaluwarsa tidak memutus koneksi komputer yang sudah dipasangkan.",
       "machine": "Di mesin, Nessie Computer membuat pasangan kunci Ed25519, menyimpannya di penyimpanan yang dilindungi OS khusus pemilik, dan menulis permintaan bertanda tangan yang tepat ke disk <em>sebelum</em> melakukan panggilan jaringan apa pun — sehingga respons yang hilang dapat dicoba ulang dengan kunci yang sudah disiapkan, alih-alih diam-diam terhubung dua kali. Nessie menyimpan kunci publik dan sidik jarinya. Ia tidak pernah menyimpan kunci privat.",
-      "confirm": "Buka <strong>Tambah komputer</strong> di <strong>Komputer</strong>, atau ikuti <strong>Buka Nessie untuk menyelesaikan</strong> dari aplikasi. Masukkan kode dan periksa komputer serta tim yang ditampilkan sebelum menghubungkan.",
+      "confirm": "Buka <strong>Tambah komputer</strong> di <strong>Komputer</strong>, atau ikuti <strong>Buka Nessie untuk menyelesaikan</strong> dari aplikasi. Masukkan kode dan periksa komputer serta tim yang ditampilkan sebelum menghubungkan. Jika berbagi gagal, Anda dapat mencoba lagi tanpa perlu memilih ulang orang yang sama. Saat komputer dihubungkan kembali, izin yang ada tetap berlaku. Untuk mengubahnya, buka tab Orang di halaman komputer.",
       "lostKey": "Mesin yang kehilangan kuncinya tidak dapat mengklaim kembali catatannya. Ia diputus dan dihubungkan lagi sebagai komputer baru. Rotasi kunci, sebaliknya, adalah satu transaksi yang ditandatangani oleh kunci lama dan kunci baru sekaligus."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Temukan komputer Anda",
     "text": [
-      "Pilih tim Anda, lalu buka <strong>Admin</strong> › <strong>Komputer</strong> atau buka menu avatar dan pilih <strong>Pengaturan Anda</strong> › <strong>Komputer Anda</strong>. Jika Anda belum menghubungkan komputer, Anda akan masuk ke tab instalasi. Pilih <strong>Komputer</strong> untuk melihat mesin yang sudah dibagikan dengan Anda.",
-      "Daftar menampilkan status setiap komputer, kapan terakhir terlihat, cara Anda dapat menggunakannya, dan berapa banyak sesi yang dapat dibuka. <strong>Milik Anda</strong> mengidentifikasi mesin yang Anda hubungkan. Komputer bersama menyebutkan pemilik, tim, atau proyek tempat Anda memiliki akses ke informasi tersebut."
+      "Pilih tim Anda, lalu buka <strong>Admin</strong> › <strong>Komputer</strong> atau buka menu avatar dan pilih <strong>Pengaturan Anda</strong> › <strong>Komputer Anda</strong>. Komputer yang dibagikan kepada Anda muncul di atas langkah penyiapan. Jika daftar gagal dimuat, pilih <strong>Coba lagi</strong>.",
+      "Daftar menampilkan status setiap komputer, kapan terakhir terlihat, cara Anda dapat menggunakannya, dan berapa banyak sesi yang dapat dibuka. <strong>Milik Anda</strong> mengidentifikasi mesin yang Anda hubungkan. Komputer bersama menyebutkan pemilik, tim, atau proyek tempat Anda memiliki akses ke informasi tersebut. Menu berbagi hanya muncul jika Anda berhak mengelola komputer."
     ],
     "items": [
-      "Buka baris untuk melihat <strong>Ikhtisar</strong>, status koneksi komputer, dan hal yang dapat dilakukannya. Gunakan <strong>Sesi</strong> di tajuk untuk menemukan sesi di seluruh komputer Anda.",
+      "Buka satu baris untuk melihat status koneksi dan kemampuan komputer di <strong>Ikhtisar</strong>. Pilih <strong>Sesi komputer</strong> di halaman daftar untuk melihat sesi di semua komputer. Jika sesi lainnya gagal dimuat, pilih <strong>Coba lagi</strong> untuk memuat halaman yang belum tampil. Jika tidak ada halaman baru untuk dimuat, tombol akan hilang dan sesi yang telah dimuat tetap terlihat.",
       "Untuk komputer sebuah proyek, buka <strong>Pengaturan</strong> › <strong>Komputer</strong> proyek tersebut. Jika perubahan folder lokal memerlukan persetujuan Anda, gunakan <strong>Tinjau editan</strong> di atas daftar.",
-      "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>."
+      "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>.",
+      "Jika daftar sesi kosong, minta agen yang memiliki akses ke komputer untuk memulai sesi. Jika Nessie menunggu T3 Code, biarkan T3 Code dan Nessie Computer tetap berjalan. Jika Anda memilih sumber, pesan bahwa tidak ada sesi hanya berlaku untuk sumber tersebut."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Buka komputer dari <strong>Komputer</strong>.",
       "Untuk mengganti namanya, tekan nama di bagian atas halaman, ketik nama baru, lalu konfirmasi. Hanya admin komputer yang dapat mengganti namanya.",
       "Baca <strong>Saat ini</strong> di tab <strong>Ikhtisar</strong>: status komputer dan berapa banyak sesi yang berjalan. <strong>Lihat sesi</strong> membuka sesi-sesi itu.",
-      "Baca <strong>Diatur di Nessie</strong> untuk melihat nama, <strong>Agen yang boleh memakainya</strong>, dan <strong>Siapa yang dapat memakainya</strong>. Admin dapat mengubahnya dengan <strong>Pilih agen</strong> dan <strong>Ubah</strong>.",
+      "Baca <strong>Diatur di Nessie</strong> untuk melihat nama, <strong>Agen yang boleh memakainya</strong>, dan <strong>Siapa yang dapat memakainya</strong>. Admin dapat mengubahnya dengan <strong>Pilih agen</strong> dan <strong>Ubah</strong>. Jika pengaturan akses gagal dimuat, pilih <strong>Coba lagi</strong> untuk melihat perubahan yang tersimpan.",
       "Baca bagian dengan judul <strong>Diatur di</strong> diikuti nama komputer untuk melihat apa yang diizinkan di mesin itu sendiri: <strong>Folder yang boleh dibaca agen</strong>, <strong>Program yang boleh dijalankan agen (alat baris perintah)</strong>, <strong>Aplikasi yang boleh dipakai agen</strong>, dan <strong>AI yang berjalan di komputer ini</strong>. Anda mengubah ini di Nessie Computer pada mesin tersebut, bukan di Nessie, dan hanya admin komputer yang melihat daftarnya."
     ],
     "after": [
-      "Di Nessie Desktop, komputer yang sedang Anda pakai juga menawarkan <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>."
+      "Di Nessie Desktop, komputer yang sedang Anda pakai juga menawarkan <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>. Jika status gagal dimuat, pilih <strong>Coba lagi</strong> untuk memeriksa status tanpa mengulangi tindakan."
     ]
   },
   "activity": {

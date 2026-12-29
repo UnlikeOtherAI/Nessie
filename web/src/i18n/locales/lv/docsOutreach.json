@@ -12,7 +12,7 @@
       "<strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Izsūtnes</strong> uzskaita katru izsūtni ar <strong>Jauna izsūtne</strong> augšā.",
       "<strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Veidnes</strong> satur tekstus, ko jūsu komanda atkārtoti izmanto.",
       "Atveriet kontaktu sarakstu zem <strong>Kontakti</strong> un nospiediet <strong>Ziņot šim sarakstam…</strong>, lai sāktu izsūtni tam. Šaurā ekrānā tas ir zem <strong>Vairāk</strong>.",
-      "<strong>Klienti</strong> › <strong>Izejošās ziņas</strong> atrodas virs iesūtnes: <strong>Jāpārskata</strong>, <strong>Ieplānots</strong>, <strong>Pie aģenta</strong>, <strong>Nosūtīts</strong> un <strong>Netiks nosūtīts</strong>.",
+      "<strong>Klienti</strong> › <strong>Izejošās ziņas</strong> atrodas virs iesūtnes: <strong>Jāpārskata</strong>, <strong>Ieplānots</strong>, <strong>Pie aģenta</strong>, <strong>Nosūtīts</strong> un <strong>Netiks nosūtīts</strong>. Katrā tukšajā sarakstā ir paskaidrots, kādi ziņojumi tajā būs redzami.",
       "Kad aģents ir sagatavojis ziņas, tā kartītē jūsu sarunā ir <strong>Pārskatīt izejošajās ziņās</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Dodieties uz <strong>Klienti</strong> › <strong>Sazināšanās</strong> un nospiediet <strong>Jauna izsūtne</strong>.",
       "Dodiet tai <strong>Nosaukumu</strong>. To redz tikai jūsu komanda.",
-      "Sadaļā <strong>Sūtīt no</strong> izvēlieties kanālu, bet sadaļā <strong>Kam</strong> — kontaktu sarakstu.",
+      "Sadaļā <strong>Sūtīt no</strong> izvēlieties kanālu, bet sadaļā <strong>Kam</strong> — kontaktu sarakstu. Ja kanāli, saraksti vai veidnes netiek ielādētas, mēģiniet vēlreiz tajā pašā veidlapā. Ievadītie dati saglabāsies.",
       "Izvēlieties <strong>Mērķi</strong>. <strong>Mārketings</strong> sasniedz tikai cilvēkus, kuru mārketinga piekrišana ir apstiprināta. <strong>Pakalpojums</strong> ir paredzēts kaut kam, kas cilvēkiem jāzina, piemēram, slēgšanai, un nekad nesasniedz to, kas atbildēja STOP.",
       "Izvēlieties veidni vai <strong>Write my own message</strong>. E-pastam nepieciešams arī <strong>Subject</strong>. Pievienojiet tādu lauku kā vārds, lai personalizētu ziņu. Persona, kurai trūkst obligāta lauka, tiek izlaista.",
       "Nospiediet <strong>Izveidot melnrakstu</strong>. Izsūtnes lapa atveras un saglabā katru izmaiņu, kamēr strādājat.",
@@ -39,7 +39,8 @@
       "Nospiediet <strong>Sūtīt … cilvēkiem</strong> vai <strong>Ieplānot … cilvēkiem</strong>, ja izvēlējāties laiku."
     ],
     "after": [
-      "Ziņas tiek sūtītas pa dažām minūtē, un jūs varat aiziet no lapas. Katra ir parasta saruna, tāpēc atbilde nonāk Klientu iesūtnē, atzīmēta ar izsūtni, no kuras tā nākusi."
+      "Ziņas tiek sūtītas pa dažām minūtē, un jūs varat aiziet no lapas. Katra ir parasta saruna, tāpēc atbilde nonāk Klientu iesūtnē, atzīmēta ar izsūtni, no kuras tā nākusi.",
+      "Ja kāds cits ir rediģējis melnrakstu, tīmekļa lietotnē pārbaudiet jaunāko versiju, pirms vēlreiz mēģināt saglabāt savas izmaiņas."
     ],
     "figure": {
       "alt": "Izsūtnes Pārskatīt un nosūtīt dialoglodziņš ar kanālu, saņēmējiem, cilvēkiem, kas izlaisti, un paraugziņu katrā valodā.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Sekojiet izsūtnei, kamēr tā tiek sūtīta",
     "text": [
-      "Atveriet izsūtni no <strong>Izsūtnēm</strong>. Lapa skaita, kas nosūtīts, atbildēts, neizdevies, nav nosūtīts un nav apstiprināts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. <strong>Rādīt saņēmējus</strong> sašaurina sarakstu, un rinda atver šīs personas sarunu.",
+      "Atveriet izsūtni no <strong>Izsūtnēm</strong>. Lapa skaita, kas nosūtīts, atbildēts, neizdevies, nav nosūtīts un nav apstiprināts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. <strong>Rādīt saņēmējus</strong> sašaurina sarakstu, un rinda atver šīs personas sarunu. Tīmekļa versijā iepriekšējie rezultāti pazūd, tiklīdz sākat jaunu meklēšanu vai maināt filtru.",
       "Ja beidzas SMS kredīts, izmantojiet <strong>Top up</strong> un nospiediet <strong>Resume</strong>. Ja sākotnējais sūtītājs zaudēja piekļuvi, kāds, kas var sūtīt no kanāla, var nospiest <strong>Resume</strong>. Lapa rāda atkārtošanas laiku, kad nodrošinātājs lūdz Nessie palēnināt darbu vai kanāls īslaicīgi nav pieejams.",
       "Lai apturētu jau nosūtīšanā esošu paketi, izvēlieties <strong>More</strong> › <strong>Stop sending</strong>. Ziņas, kas jau nodotas nodrošinātājam, joprojām var tikt pabeigtas. Lai apturētu ieplānotu paketi pirms sākuma, izvēlieties <strong>More</strong> › <strong>Cancel batch</strong>. Ja vēlaties sūtīt citu formulējumu, izveidojiet jaunu paketi."
     ]
@@ -83,10 +84,12 @@
       "Atveriet ziņu. Ziņa ir pirmā, ar to, kam tā adresēta un no kā tā nāk. Zemāk <strong>Kāpēc šī ziņa</strong> parāda, kāpēc aģents izvēlējās šos cilvēkus, ko tas atrada un pierādījumus.",
       "Pabeidzis ar daļu no pamatojuma? Nospiediet tās virsrakstu, lai to salocītu. Tas paliek salocīts katrai ziņai, ko atverat šajā ierīcē; nospiediet vēlreiz, lai to atvērtu.",
       "E-pastā laukā <strong>No</strong> izvēlies pievienotu pastkasti, no kuras drīksti sūtīt komandas vārdā. Laukā <strong>Kam</strong> labo vai pievieno adreses un nospied <strong>Kopija</strong>, lai nosūtītu kopiju citiem. Adreses atdali ar komatiem. Šeit varat izvēlēties savu privāto pastkasti. Tikai jūs varat no tās sūtīt vēstules. Lūdzot sagatavot melnrakstus, kā sūtītāja adresi varat norādīt savu privāto e-pasta adresi. Atgriežot melnrakstu aģentam labošanai, izvēlētā sūtītāja adrese saglabājas.",
-      "Rediģējiet tematu vai tekstu, ja vēlaties. <strong>Atsaukt manus labojumus</strong> atjauno aģenta versiju.",
+      "Rediģējiet tematu vai tekstu, ja vēlaties. <strong>Atsaukt manus labojumus</strong> atjauno aģenta versiju. „Sūtīt visu” izlaiž melnrakstus ar nesaglabātām izmaiņām. Brīdinājums pazūd, kad visi lauki atbilst saglabātajai versijai.",
       "Nospiediet <strong>Sūtīt e-pastu</strong> vai <strong>Sūtīt īsziņu</strong>, vai <strong>Ieplānot…</strong>, lai nosūtītu vēlāk. Atveras nākamā ziņa."
     ],
     "after": [
+      "Nospiediet × blakus „Vēl nav nosūtīts”, lai atkal redzētu visas izsūtnes cilnes.",
+      "Pirms izvēlaties „Sūtīt visus”, ielādējiet arī pārējos ziņojumus, ko vēlaties iekļaut. Vienlaikus varat apstiprināt līdz 500 ziņojumiem. Nessie izlaiž tos, kas mainīti pēc apstiprinājuma loga atvēršanas.",
       "Telefonā ziņa aizpilda visu ekrānu, zem teksta ir paraksts, un ierakstītais saglabājas automātiski. Pieskarieties adresei, lai redzētu <strong>Kopija</strong>. Pieskarieties tekstam, lai izmantotu formatējumu un pielikumus virs tastatūras. Augšā esošā papīra lidmašīna nosūta ziņu; ja no tās adreses nevar sūtīt, vispirms piedāvā jūsu adresi. Sadaļā <strong>Vairāk</strong> ir <strong>Ieplānot…</strong>, <strong>Nosūtīt aģentam atpakaļ…</strong>, <strong>Atvēršanas izsekošana</strong>, <strong>Izmaiņu vēsture</strong>, <strong>Kāpēc šī ziņa</strong> un <strong>Nesūtiet</strong>.",
       "Sadaļā Izsūtne → Nosūtītie filtrējiet e-pastus pēc rezultāta. Kontaktpersonas sarunās redzami atgrieztie e-pasti un iemesls.",
       "Atvēršanas izsekošana pēc noklusējuma ir ieslēgta. Vienai vēstulei to izslēdziet blakus ziņojuma virsrakstam, bet komandai – klientu iestatījumos. Nosūtītajās vēstulēs redzams attēla ielādes laiks. Pasta lietotne to var ielādēt automātiski.",

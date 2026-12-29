@@ -25,6 +25,7 @@ struct ReachQueue: View {
   let navigate: (String) -> Void
   @State private var filtersOpen = false
   @State private var confirmSendAll = false
+  @State private var confirmedItems: [(id: String, revision: Int)] = []
   @State private var sendAllBusy = false
   @State private var rowBusyId = ""
   @State private var notice = ""
@@ -34,7 +35,14 @@ struct ReachQueue: View {
   var criteria: [String: String] { reachCriteria(parameters) }
   var view: String { criteria["view"] ?? "" }
   private var showSendAll: Bool { view == "to_review" || view == "scheduled" }
-  private var sendableCount: Int { store.rows.filter(reachOutboxCanQuickSend).count }
+  private func saved(_ row: ChatValue) -> Bool {
+    !ReachOutboxSession.scoped(api).hasUnsavedEdit(row.id)
+  }
+  private var sendable: [(id: String, revision: Int)] {
+    guard store.matches(criteria) else { return [] }
+    return store.rows.filter { saved($0) && reachOutboxCanQuickSend($0) }.prefix(500)
+      .map { (id: $0.id, revision: $0["revision"].count) }
+  }
   private var activeFilterCount: Int { reachOutboxActiveFilterCount(criteria) }
   private var liveInterval: Int { store.rows.contains { $0["status"].text == "sending" } ? 4 : 30 }
 
@@ -59,6 +67,7 @@ struct ReachQueue: View {
 
   var body: some View {
     let matched = store.matches(criteria)
+    let batch = sendable
     VStack(spacing: NessieSpace.s0) {
       ReachOutboxCategoryBar(criteria: criteria, counts: store.summary["counts"]) { nextView in
         filter("view", nextView)
@@ -70,7 +79,7 @@ struct ReachQueue: View {
       }
       ReachScopeChips(
         criteria: criteria, summary: store.summary, requests: requests,
-        clearUnsent: { navigate(reachBox) }, clear: { filter($0, "") })
+        clear: { filter($0, "") })
       NessieList(style: .plain) {
         if matched && !store.error.isEmpty {
           NessieListSection {
@@ -95,7 +104,7 @@ struct ReachQueue: View {
                 navigate(reachURL(reachBox + "/" + row.id, criteria))
               }
               .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                if reachOutboxCanQuickSend(row) {
+                if saved(row) && reachOutboxCanQuickSend(row) {
                   Button {
                     quickSend(row)
                   } label: {
@@ -104,7 +113,7 @@ struct ReachQueue: View {
                   .tint(palette.conversationTheme.content.accent)
                   .disabled(rowBusyId == row.id)
                 }
-                if reachOutboxCanQuickSkip(row) {
+                if saved(row) && reachOutboxCanQuickSkip(row) {
                   Button(role: .destructive) {
                     quickSkip(row)
                   } label: {
@@ -136,15 +145,18 @@ struct ReachQueue: View {
     .toolbar {
       ToolbarItemGroup(placement: .topBarTrailing) {
         if showSendAll {
-          Button { confirmSendAll = true } label: {
+          Button {
+            confirmedItems = batch
+            confirmSendAll = true
+          } label: {
             ReachOutboxDoublePaperplane()
               .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
               .contentShape(Rectangle())
           }
           .buttonStyle(.nessieFade)
           .nessieScope(.bar)
-          .disabled(sendAllBusy || sendableCount == 0)
-          .opacity(sendAllBusy || sendableCount == 0 ? NessieOpacity.disabled : 1)
+          .disabled(sendAllBusy || batch.isEmpty)
+          .opacity(sendAllBusy || batch.isEmpty ? NessieOpacity.disabled : 1)
           .accessibilityLabel(reachText("b.sendAll.action"))
           .transition(.scale.combined(with: .opacity))
         }
@@ -164,9 +176,9 @@ struct ReachQueue: View {
       filterSheetContent
     }
     .nessieConfirm(
-      reachText("b.sendAll.confirmTitle", ["count": "\(sendableCount)"]),
+      reachText("b.sendAll.confirmTitle", ["count": "\(confirmedItems.count)"]),
       isPresented: $confirmSendAll,
-      message: reachText("b.sendAll.confirmBody", ["count": "\(sendableCount)"]),
+      message: reachText("b.sendAll.confirmBody", ["count": "\(confirmedItems.count)"]),
       confirmTitle: reachText("b.sendAll.confirm"),
       cancelTitle: reachText("r.actions.cancel"),
       destructive: false
@@ -235,7 +247,7 @@ struct ReachQueue: View {
   }
 
   private func quickSkip(_ row: ChatValue) {
-    guard rowBusyId.isEmpty else { return }
+    guard rowBusyId.isEmpty, saved(row), reachOutboxCanQuickSkip(row) else { return }
     let grant = ClientsGrant(api)
     rowBusyId = row.id
     notice = ""
@@ -259,7 +271,7 @@ struct ReachQueue: View {
   }
 
   private func quickSend(_ row: ChatValue) {
-    guard rowBusyId.isEmpty, reachOutboxCanQuickSend(row) else { return }
+    guard rowBusyId.isEmpty, saved(row), reachOutboxCanQuickSend(row) else { return }
     let grant = ClientsGrant(api)
     rowBusyId = row.id
     notice = ""
@@ -284,7 +296,8 @@ struct ReachQueue: View {
   }
 
   private func performSendAll() {
-    guard !sendAllBusy, showSendAll else { return }
+    guard !sendAllBusy, showSendAll, !confirmedItems.isEmpty else { return }
+    let confirmed = confirmedItems
     let grant = ClientsGrant(api)
     sendAllBusy = true
     notice = ""
@@ -292,6 +305,7 @@ struct ReachQueue: View {
       defer { sendAllBusy = false }
       do {
         var input: [String: Any] = ["view": view]
+        input["confirmed"] = confirmed.map { ["id": $0.id, "expectedRevision": $0.revision] as [String: Any] }
         if criteria["mine"] == "true" { input["mine"] = true }
         if let req = criteria["request"], !req.isEmpty { input["request"] = req }
         if let lifecycle = criteria["lifecycle"], !lifecycle.isEmpty { input["lifecycle"] = lifecycle }

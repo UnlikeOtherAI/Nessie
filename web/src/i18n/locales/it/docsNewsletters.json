@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clienti</strong> › <strong>Newsletter</strong> ha quattro voci: <strong>Campagne</strong>, <strong>Rendimento</strong>, <strong>Moduli di iscrizione</strong> e <strong>Impostazioni</strong>.",
       "I modelli già pronti si aprono da <strong>Nuova campagna</strong> › <strong>Parti da</strong> › <strong>Modelli</strong> e da <strong>Scrivi l’email</strong> in una bozza che non ha ancora un’email.",
-      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Moduli di contatto</strong> contiene i moduli con cui le persone ti scrivono.",
-      "Apri un elenco di contatti e premi <strong>Invia una newsletter a questo elenco</strong> oppure <strong>Modulo di iscrizione per questo elenco</strong>, e l’elenco è già selezionato."
+      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Moduli di contatto</strong> contiene i moduli con cui le persone ti scrivono. Se hai aperto un modulo o una campagna da un elenco, usa il pulsante Indietro in alto per tornare all’elenco.",
+      "Apri un elenco di contatti e premi <strong>Invia una newsletter a questo elenco</strong> oppure <strong>Modulo di iscrizione per questo elenco</strong>, e l’elenco è già selezionato. Se gli elenchi di contatti non si caricano, riprova senza chiudere la finestra. Il nome che hai inserito rimane nel campo."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Premi <strong>Usa questo modello</strong>. Tornato nella campagna, premi <strong>Crea campagna</strong> o <strong>Apri l’editor</strong>."
     ],
     "after": [
-      "Il modello diventa l’email della campagna, con i colori, i caratteri e le immagini che hai scelto. Porta con sé anche un oggetto e un testo di anteprima, che cambi nella pagina della campagna; in una bozza riempie solo quelli che non hai ancora scritto. Per scegliere di nuovo prima di creare la campagna, premi <strong>Scegli un altro modello</strong>."
+      "Il modello diventa l’email della campagna, con i colori, i caratteri e le immagini che hai scelto. Porta con sé anche un oggetto e un testo di anteprima, che cambi nella pagina della campagna; in una bozza riempie solo quelli che non hai ancora scritto. Per scegliere di nuovo prima di creare la campagna, premi <strong>Scegli un altro modello</strong>.",
+      "Per riutilizzare un’email, scegli una campagna precedente. Se parti da un modello, attendi che Nessie salvi l’oggetto e il testo di anteprima prima di fare modifiche."
     ],
     "figure": {
       "alt": "La finestra Modelli con Cibo e bevande scelto nella riga dei settori e quattro modelli di newsletter mostrati con immagini di un caffè.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Il tuo settore</strong>: i modelli vengono mostrati con le immagini di questo settore finché non usi le tue.",
-      "<strong>Le tue pagine</strong>: il tuo sito web, il tuo indirizzo email e le tue pagine social. Le icone social di ogni modello portano qui. Premi <strong>Aggiungi una pagina</strong> per ciascuna.",
+      "<strong>Le tue pagine</strong>: il tuo sito web, il tuo indirizzo email e le tue pagine social. Le icone social di ogni modello portano qui. Premi <strong>Aggiungi una pagina</strong> per ciascuna. Sul web, un indirizzo incompleto lascia invariato il link salvato. Per eliminarlo, usa il pulsante di rimozione.",
       "<strong>Le tue immagini</strong>: la tua immagine per ogni posto che ha un modello, come una scena principale, un banner o una persona. Un posto vuoto mostra un’immagine del tuo settore. Le tue immagini vengono dalla cartella delle immagini, quindi scegli prima quella cartella in <strong>Impostazioni</strong> › <strong>Immagini</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Dalle un <strong>Nome</strong> per il tuo team, scegli a chi <strong>Invia a</strong> e, sotto <strong>Parti da</strong>, scegli un modello, un layout, uno dei tuoi modelli salvati o una campagna passata. Premi <strong>Crea campagna</strong>.",
       "La pagina della campagna elenca ciò che manca sotto <strong>Controlla prima di inviare</strong>. Scegli l’indirizzo <strong>Da</strong>, compila accanto il <strong>Nome</strong> del mittente, e scrivi l’<strong>Oggetto</strong> e il <strong>Testo di anteprima</strong>. <strong>Invia…</strong> resta non disponibile finché il nome non è compilato.",
       "Premi <strong>Scrivi l’email</strong>. Si apre l’editor.",
-      "Aggiungi blocchi dall’elenco a sinistra e imposta caratteri e colori in <strong>Stile dell’email</strong>. Si salva man mano. Premi <strong>Fatto</strong> per tornare indietro.",
-      "Premi <strong>Invia una prova alla mia casella</strong> e leggila come la leggerà un destinatario.",
+      "Aggiungi blocchi dall’elenco a sinistra e imposta caratteri e colori in <strong>Stile dell’email</strong>. Si salva man mano. Premi <strong>Fatto</strong> per tornare indietro. Se il salvataggio non riesce, l’editor resta aperto per consentirti di riprovare.",
+      "Attendi che le modifiche vengano salvate prima di inviare una prova, inviare la newsletter o programmarne l’invio. Se il salvataggio non riesce, riprova o annulla la modifica. Premi <strong>Invia una prova alla mia casella</strong> e leggila come la leggerà un destinatario.",
       "Premi <strong>Invia…</strong>. Nessie legge l’elenco e ti dice chi viene escluso e perché. Premi <strong>Invia a … persone</strong>, oppure usa <strong>Pianifica…</strong> per scegliere un orario."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Vedere come è andata una campagna",
     "text": [
       "Apri una campagna inviata. <strong>Panoramica</strong> mostra quanti l’hanno aperta, cliccata, disiscritta e quanti non sono arrivati, ciascuno confrontato con la tua media; le prime 24 ore; quali link sono stati cliccati e perché le persone se ne sono andate. <strong>Destinatari</strong> elenca ogni persona e cosa ha fatto, e <strong>Mostra</strong> lo restringe, per esempio a tutti quelli che non l’hanno aperta.",
-      "<strong>Reinvia…</strong> invia di nuovo la campagna alle persone entrate nell’elenco da allora, oppure a quelle che non l’hanno aperta. <strong>Newsletter</strong> › <strong>Rendimento</strong> confronta tutte le tue campagne in un periodo che scegli.",
-      "Espandi un destinatario per controllare i dettagli della consegna o aprire la sua scheda contatto.",
+      "<strong>Reinvia…</strong> invia di nuovo la campagna alle persone entrate nell’elenco da allora, oppure a quelle che non l’hanno aperta. <strong>Newsletter</strong> › <strong>Rendimento</strong> confronta tutte le tue campagne in un periodo che scegli. Le campagne con la percentuale più alta di aperture sulle email recapitate compaiono per prime. Ogni campagna con almeno un’email recapitata ha lo stesso peso nel calcolo dei tassi medi.",
+      "Espandi un destinatario per controllare i dettagli della consegna o aprire la sua scheda contatto. Sul web, i risultati precedenti scompaiono appena avvii una nuova ricerca o modifichi un filtro.",
       "Apri una campagna programmata per verificare i destinatari e inviarti un’email di prova. Dal rapporto originale, apri un nuovo invio per vedere chi si occupa del seguito."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "In <strong>Aggiungi al tuo sito</strong>, premi <strong>Copia codice</strong> e incollalo nel tuo sito, oppure condividi il <strong>Link al modulo</strong> che Nessie ospita."
     ],
     "after": [
-      "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma.",
+      "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma. Se il link di conferma scade, i visitatori possono selezionare il titolo del modulo per riaprirlo finché accetta ancora risposte.",
       "Espandi un’iscrizione bloccata per scoprirne il motivo."
     ]
   },
@@ -193,7 +194,7 @@
       "Usa <strong>Quanto spesso</strong> per scegliere avvisi individuali o un digest. Per un messaggio in Nessie, usa <strong>Messaggio da</strong> per scegliere il tuo Personal Assistant o un altro agente con cui puoi chattare in questo team."
     ],
     "after": [
-      "Se l'agente scelto diventa non disponibile, seleziona un agente disponibile per riprendere i messaggi. Gli avvisi email attendono un mailbox di team connesso e riprendono automaticamente quando uno è disponibile."
+      "Se il tuo agente non è più disponibile, scegline un altro per tornare a ricevere messaggi. Puoi passare all’email o disattivare gli avvisi senza scegliere un sostituto. Gli avvisi via email riprendono automaticamente quando è disponibile una casella di posta collegata del team."
     ]
   },
   "contact": {

@@ -171,17 +171,25 @@ try {
       // The first press moves Load more below those ten new rows. Bring it
       // back into view before pressing again and check the actual page read.
       await more.evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }))
-      const [older] = await Promise.all([
-        page.waitForResponse((response) => {
-          const url = new URL(response.url())
-          return response.request().method() === 'GET'
-            && url.pathname === `/api/v1/agents/${agents[0].id}/conversation-summaries`
-            && url.searchParams.get('bound') === 'exclude' && url.searchParams.get('cursor') === '15'
-        }),
-        more.click(),
-      ])
+      const olderRead = () => page.waitForResponse((response) => {
+        const url = new URL(response.url())
+        return response.request().method() === 'GET'
+          && url.pathname === `/api/v1/agents/${agents[0].id}/conversation-summaries`
+          && url.searchParams.get('bound') === 'exclude' && url.searchParams.get('cursor') === '15'
+      })
+      fixture.olderChatsUnavailable(true)
+      const [unavailable] = await Promise.all([olderRead(), more.click()])
+      assert.equal(unavailable.status(), 503)
+      const retryOlder = cto.getByRole('button', { name: 'Try again', exact: true })
+      await retryOlder.waitFor()
+      assert.equal(await chats.count(), 15)
+      assert.equal(await ongoing.count(), 2)
+      assert.equal(await more.count(), 0)
+      fixture.olderChatsUnavailable(false)
+      const [older] = await Promise.all([olderRead(), retryOlder.click()])
       assert.equal(older.status(), 200)
       await cto.getByText('CTO conversation 20', { exact: true }).waitFor()
+      assert.equal(await retryOlder.count(), 0)
       assert.ok(fixture.requests.some((read) => read.agentId === agents[0].id
         && read.bound === 'exclude' && read.cursor === '15'))
       assert.equal(await chats.count(), 18)

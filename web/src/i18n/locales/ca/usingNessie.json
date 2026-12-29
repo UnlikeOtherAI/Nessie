@@ -5,7 +5,8 @@
       "text": [
         "Quan obres l’adreça de Nessie del teu equip, comences a <strong>Canals</strong>. Fes servir la navegació de l’esquerra en un ordinador, o les pestanyes de la part inferior en un telèfon, per moure’t entre les àrees. En un navegador del telèfon, comprova <strong>Més</strong> si una pestanya queda fora de vista.",
         "Torna a <strong>Canals</strong> per <conversations>reprendre una conversa</conversations>, obre <strong>Projectes</strong> per <projects>trobar un projecte</projects> o obre <strong>Documents</strong> per <documents>trobar un fitxer</documents>.",
-        "Fes servir <strong>Canals recents</strong> per tornar ràpidament a una conversa que has visitat. En un ordinador, fes servir <strong>Enrere</strong> i <strong>Endavant</strong> a la barra superior per recórrer els llocs on has estat."
+        "Fes servir <strong>Canals recents</strong> per tornar ràpidament a una conversa que has visitat. En un ordinador, fes servir <strong>Enrere</strong> i <strong>Endavant</strong> a la barra superior per recórrer els llocs on has estat.",
+        "Quan canvieu de pàgina al web, Nessie cancel·la qualsevol anunci pendent del lector de pantalla sobre el títol de la pàgina anterior. Si la pàgina nova encara s’està carregant, Nessie espera que n’aparegui el títol per anunciar-lo."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "La campana d’<strong>Avisos</strong> mostra el que necessita la teva atenció, com ara mencions, invitacions i peticions d’aprovació. En un ordinador, selecciona-la a la barra superior per veure els avisos recents i tria <strong>Mostra-ho tot</strong> per consultar la llista completa. Al telèfon, ves a <strong>Canals</strong> i toca la campana de la capçalera per obrir la llista."
       ],
       "items": [
-        "Obre un avís per marcar-lo com a llegit i anar a l’element al qual fa referència.",
-        "Tria <strong>Només no llegits</strong> a la pàgina <strong>Avisos</strong> per veure què queda. Tria <strong>Marca-ho tot com a llegit</strong> per esborrar junts els avisos no llegits."
+        "Obre un avís per marcar-lo com a llegit i anar a l’element al qual fa referència. A l’aplicació per a iOS, si l’avís no es marca com a llegit, torna-ho a provar des de sota l’avís. A Android, si un avís continua sense llegir després d’un error, torneu-ho a provar al costat de l’avís sense tornar a obrir l’enllaç.",
+        "Tria <strong>Només no llegits</strong> a la pàgina <strong>Avisos</strong> per veure què queda. Tria <strong>Marca-ho tot com a llegit</strong> per esborrar junts els avisos no llegits. Quan canvies el filtre, es mostren primer els avisos més recents. Quan marqueu tots els avisos com a llegits, la llista d’avisos sense llegir torna a la primera pàgina. Si veus avisos sense llegir, pots marcar-los tots com a llegits encara que no se’n mostri el nombre. Si falla, torna-ho a provar des de la mateixa llista."
       ],
       "after": [
+        "Si llegeixes en un altre dispositiu tots els avisos de la pàgina anterior, al web Nessie et mostra els avisos no llegits més recents. A l’aplicació mòbil, quan s’actualitza la llista d’alertes no llegides, en desapareixen les alertes recents que heu llegit en un altre dispositiu. A Android, si no es poden carregar més avisos, fils o activadors completats, torneu-ho a provar al final de la llista sense perdre el punt on éreu.",
         "Per a converses i respostes sense llegir, obre la <inbox>Safata d’entrada</inbox> a dalt de <strong>Canals</strong>. Vegeu <conversations>llegir i gestionar converses</conversations> per a aquests controls, o <settings>La teva configuració</settings> per a les notificacions."
       ]
     },

@@ -96,8 +96,10 @@ export const TriggerMetaFields = ({
   workflowInstallations,
 }: TriggerMetaFieldsProps) => {
   const { t } = useTranslation('triggers')
+  const { t: workflowText } = useTranslation('workflows')
   const emptyChannel = channelEmptyLabel ?? t('meta.bindAgentChannel')
   const creating = mode === 'create'
+  const missingChannel = !creating && !agentChannels.some(channel => channel.id === form.targetChannelId)
   const displayedVisibility = creating ? formTriggerVisibility(form) : form.visibility ?? trigger?.visibility ?? 'team'
   // An edit keeps the target it was saved with; only its channel may move.
   const agentTarget = creating ? form.targetKind === 'agent' : Boolean(trigger?.agentId)
@@ -219,11 +221,14 @@ export const TriggerMetaFields = ({
             setForm((current) => ({
               ...current,
               targetChannelId: nextEvent.target.value,
+              channelEdit: (current.channelEdit ?? 0) + 1,
             }))
           }
-          value={form.targetChannelId}
+          value={missingChannel ? '' : form.targetChannelId}
         >
-          {agentChannels.length === 0 ? (
+          {missingChannel ? (
+            <option disabled value="">{workflowText('unavailableChannel')}</option>
+          ) : agentChannels.length === 0 ? (
             <option value="">{emptyChannel}</option>
           ) : null}
           {agentChannels.map((channel) => (
@@ -265,6 +270,7 @@ export const TriggerMetaFields = ({
 
     {triggerVisibilityIsChosen(form, selectedAgent, trigger) ? (
       <TriggerVisibilityField
+        manual={form.triggerType === 'manual'}
         onChange={(visibility) => {
           if (visibility !== displayedVisibility) setForm((current) => ({ ...current, visibility }))
         }}

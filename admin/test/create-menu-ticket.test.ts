@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
+  canCreateTicketIn,
   parseStoredTicketDestination,
   resolveTicketBoardId,
   resolveTicketProjectId,
@@ -36,7 +37,7 @@ test('the remembered board is used only on its own project, and only while it is
   assert.equal(resolveTicketBoardId(stored, 'p-alpha', undefined), null)
 })
 
-test('a stored destination is read defensively and kept per person and organisation', () => {
+test('stored ticket destinations are independent for each person, organisation and selected team', () => {
   assert.deepEqual(parseStoredTicketDestination({ boardId: 'b-dev', projectId: 'p-alpha' }), {
     boardId: 'b-dev',
     projectId: 'p-alpha',
@@ -48,8 +49,11 @@ test('a stored destination is read defensively and kept per person and organisat
   assert.equal(parseStoredTicketDestination({ boardId: 'b-dev' }), null)
   assert.equal(parseStoredTicketDestination('p-alpha'), null)
   assert.equal(parseStoredTicketDestination(null), null)
-  assert.notEqual(ticketDestinationStorageKey('org-1', 'user-1'), ticketDestinationStorageKey('org-2', 'user-1'))
-  assert.notEqual(ticketDestinationStorageKey('org-1', 'user-1'), ticketDestinationStorageKey('org-1', 'user-2'))
+  const first = ticketDestinationStorageKey('org-1', 'team-1', 'user-1')
+  assert.notEqual(first, ticketDestinationStorageKey('org-2', 'team-1', 'user-1'))
+  assert.notEqual(first, ticketDestinationStorageKey('org-1', 'team-1', 'user-2'))
+  assert.notEqual(first, ticketDestinationStorageKey('org-1', 'team-2', 'user-1'))
+  assert.notEqual(first, 'nessie.ticketDestination.org-1.user-1', 'the old choice has no team')
 })
 
 test('Create offers Ticket directly after Message, and only with a project to put it in', () => {
@@ -68,7 +72,10 @@ test('Create offers Ticket directly after Message, and only with a project to pu
     shell.split('onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}').length - 1,
     1,
   )
-  assert.match(shellHook, /canCreateTicket: projects\.length > 0,/)
+  assert.match(shellHook, /canCreateTicket: projects\.some\(canCreateTicketIn\),/)
+  const visible = [{ viewerCanWrite: false }, { viewerCanWrite: true, archivedAt: '2026-12-01T00:00:00Z' }]
+  assert.equal(visible.some(canCreateTicketIn), false)
+  assert.equal([...visible, { viewerCanWrite: true }].some(canCreateTicketIn), true)
   // The dialog's code loads on demand, so it is mounted only while it is open.
   const dialogs = read('layouts/admin-shell/SidebarDialogs.tsx')
   assert.match(dialogs, /import\('\.\.\/\.\.\/components\/features\/projects\/kanban\/CreateTicketDialog'\)/)
@@ -121,7 +128,11 @@ test('a create is made whether or not the caller listens for it', () => {
   const create = read('components/features/projects/kanban/useTaskDialogCreate.ts')
   assert.doesNotMatch(dialog, /\?\.\(\s*await\b/)
   assert.doesNotMatch(create, /\?\.\(\s*await\b/)
-  assert.match(create, /created = await createTask\.mutateAsync\(create\)\n\s+input\.onCreated\?\.\(created\)/)
+  const submitted = create.indexOf('created = await createTask.mutateAsync(create)')
+  const announced = create.indexOf('input.onCreated?.(created)')
+  assert.ok(submitted >= 0 && announced > submitted, 'the optional listener receives the completed create')
+  assert.match(create, /try \{ input\.onCreated\?\.\(created\) \} finally \{ input\.onDone\(\) \}/,
+    'a confirmed ticket clears its draft even if the listener throws')
 })
 
 test('create-mode empty-title validation uses create copy rather than edit-mode held-title copy', () => {

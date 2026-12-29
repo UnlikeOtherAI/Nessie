@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> hat vier Zeilen: <strong>Kampagnen</strong>, <strong>Leistung</strong>, <strong>Anmeldeformulare</strong> und <strong>Einstellungen</strong>.",
       "Fertige Vorlagen öffnen Sie über <strong>Neue Kampagne</strong> › <strong>Beginnen mit</strong> › <strong>Vorlagen</strong> und über <strong>E-Mail schreiben</strong> bei einem Entwurf, der noch keine E-Mail hat.",
-      "<strong>Clients</strong> › <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> enthält die Formulare, über die Menschen Ihnen schreiben.",
-      "Öffnen Sie eine Kontaktliste und drücken Sie <strong>Newsletter an diese Liste senden</strong> oder <strong>Anmeldeformular für diese Liste</strong>; die Liste ist dann bereits ausgewählt."
+      "<strong>Clients</strong> › <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> enthält die Formulare, über die Menschen Ihnen schreiben. Wenn Sie ein Formular oder eine Kampagne aus der Liste geöffnet haben, gelangen Sie über die Zurück-Schaltfläche oben wieder zur Liste.",
+      "Öffnen Sie eine Kontaktliste und drücken Sie <strong>Newsletter an diese Liste senden</strong> oder <strong>Anmeldeformular für diese Liste</strong>; die Liste ist dann bereits ausgewählt. Wenn die Kontaktlisten nicht geladen werden, versuchen Sie es erneut, ohne das Fenster zu schließen. Der eingegebene Name bleibt erhalten."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Drücken Sie <strong>Diese Vorlage verwenden</strong>. Zurück in der Kampagne drücken Sie <strong>Kampagne erstellen</strong> oder <strong>Editor öffnen</strong>."
     ],
     "after": [
-      "Die Vorlage wird zur E-Mail der Kampagne, mit den Farben, Schriften und Bildern, die Sie gewählt haben. Sie bringt auch einen Betreff und einen Vorschautext mit, die Sie auf der Kampagnenseite ändern; bei einem Entwurf füllt sie nur die aus, die Sie noch nicht geschrieben haben. Um vor dem Erstellen der Kampagne neu zu wählen, drücken Sie <strong>Andere Vorlage wählen</strong>."
+      "Die Vorlage wird zur E-Mail der Kampagne, mit den Farben, Schriften und Bildern, die Sie gewählt haben. Sie bringt auch einen Betreff und einen Vorschautext mit, die Sie auf der Kampagnenseite ändern; bei einem Entwurf füllt sie nur die aus, die Sie noch nicht geschrieben haben. Um vor dem Erstellen der Kampagne neu zu wählen, drücken Sie <strong>Andere Vorlage wählen</strong>.",
+      "Um eine E-Mail erneut zu verwenden, wählen Sie eine frühere Kampagne. Wenn Sie mit einer Vorlage beginnen, warten Sie mit der Bearbeitung, bis Nessie den Betreff und den Vorschautext gespeichert hat."
     ],
     "figure": {
       "alt": "Das Fenster Vorlagen mit Essen und Trinken in der Reihe der Branchen und vier Newsletter-Vorlagen mit Café-Bildern.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Ihre Branche</strong>: Die Vorlagen werden mit den Bildern dieser Branche gezeigt, bis Sie eigene verwenden.",
-      "<strong>Ihre Seiten</strong>: Ihre Website, E-Mail-Adresse und Social-Media-Seiten. Die Symbole für soziale Netzwerke in jeder Vorlage führen hierher. Drücken Sie für jede <strong>Seite hinzufügen</strong>.",
+      "<strong>Ihre Seiten</strong>: Ihre Website, E-Mail-Adresse und Social-Media-Seiten. Die Symbole für soziale Netzwerke in jeder Vorlage führen hierher. Drücken Sie für jede <strong>Seite hinzufügen</strong>. In der Webversion bleibt der gespeicherte Link bei einer unvollständigen Adresse erhalten. Mit der Schaltfläche zum Entfernen löschen Sie ihn.",
       "<strong>Ihre Bilder</strong>: Ihr eigenes Bild für jeden Platz, den eine Vorlage hat, etwa eine Hauptszene, ein Banner oder eine Person. Ein leerer Platz zeigt ein Bild aus Ihrer Branche. Ihre Bilder stammen aus dem Bilderordner; wählen Sie diesen Ordner daher zuerst unter <strong>Einstellungen</strong> › <strong>Bilder</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Geben Sie ihr unter <strong>Name</strong> einen Namen für Ihr Team, wählen Sie unter <strong>Senden an</strong>, an wen sie geht, und wählen Sie unter <strong>Beginnen mit</strong> ein Design, ein Layout, eine Ihrer Vorlagen oder eine frühere Kampagne. Drücken Sie <strong>Kampagne erstellen</strong>.",
       "Die Kampagnenseite listet unter <strong>Vor dem Senden prüfen</strong> auf, was noch fehlt. Wählen Sie die Adresse unter <strong>Von</strong>, tragen Sie daneben den Absendernamen <strong>Name</strong> ein und schreiben Sie den <strong>Betreff</strong> und den <strong>Vorschautext</strong>. <strong>Senden…</strong> bleibt nicht verfügbar, bis der Name eingetragen ist.",
       "Drücken Sie <strong>E-Mail schreiben</strong>. Der Editor öffnet sich.",
-      "Fügen Sie Blöcke aus der Liste links hinzu und legen Sie Schriften und Farben unter <strong>E-Mail-Stil</strong> fest. Es wird während des Arbeitens gespeichert. Drücken Sie <strong>Fertig</strong>, um zurückzukehren.",
-      "Drücken Sie <strong>Testversand an mein Postfach</strong> und lesen Sie die E-Mail so, wie ein Empfänger sie liest.",
+      "Fügen Sie Blöcke aus der Liste links hinzu und legen Sie Schriften und Farben unter <strong>E-Mail-Stil</strong> fest. Es wird während des Arbeitens gespeichert. Drücken Sie <strong>Fertig</strong>, um zurückzukehren. Wenn das Speichern fehlschlägt, bleibt der Editor geöffnet und Sie können es erneut versuchen.",
+      "Warten Sie, bis Ihre Änderungen gespeichert sind, bevor Sie eine Testmail verschicken, den Newsletter versenden oder den Versand planen. Schlägt das Speichern fehl, versuchen Sie es erneut oder machen Sie die Änderung rückgängig. Drücken Sie <strong>Testversand an mein Postfach</strong> und lesen Sie die E-Mail so, wie ein Empfänger sie liest.",
       "Drücken Sie <strong>Senden…</strong>. Nessie liest die Liste und zeigt Ihnen, wer ausgelassen wird und warum. Drücken Sie <strong>An … Personen senden</strong> oder wählen Sie <strong>Planen…</strong>, um eine Uhrzeit festzulegen."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Sehen, wie eine Kampagne gelaufen ist",
     "text": [
       "Öffnen Sie eine gesendete Kampagne. <strong>Übersicht</strong> zeigt, wie viele sie geöffnet, angeklickt, abbestellt und zurückgewiesen haben, jeweils im Vergleich zu Ihrem Durchschnitt, die ersten 24 Stunden, welche Links angeklickt wurden und warum Menschen gegangen sind. <strong>Empfänger</strong> listet jede Person und ihre Aktionen auf, und <strong>Anzeigen</strong> engt das ein, etwa auf alle, die nicht geöffnet haben.",
-      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl.",
-      "Klappen Sie einen Empfänger auf, um die Zustelldetails anzusehen oder seinen Kontakteintrag zu öffnen.",
+      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl. Kampagnen mit dem höchsten Anteil geöffneter E-Mails an den zugestellten E-Mails stehen oben. Bei der Berechnung der Durchschnittswerte zählt jede Kampagne mit mindestens einer zugestellten E-Mail gleich viel.",
+      "Klappen Sie einen Empfänger auf, um die Zustelldetails anzusehen oder seinen Kontakteintrag zu öffnen. Im Web verschwinden die bisherigen Ergebnisse, sobald Sie eine neue Suche starten oder einen Filter ändern.",
       "Öffnen Sie eine geplante Kampagne, um die Empfänger zu prüfen und sich eine Testmail zu senden. Öffnen Sie im ursprünglichen Bericht einen erneuten Versand, um zu sehen, wer nachfasst."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Drücken Sie unter <strong>Auf Ihre Website übernehmen</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet."
     ],
     "after": [
-      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden.",
+      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden. Wenn der Bestätigungslink abläuft, können Besucher das Formular über seinen Titel erneut öffnen, solange es noch Antworten annimmt.",
       "Klappen Sie eine blockierte Anmeldung auf, um den Grund zu sehen."
     ]
   },
@@ -193,7 +194,7 @@
       "Wählen Sie unter <strong>Wie oft?</strong>, ob Sie einzelne Benachrichtigungen oder eine Zusammenfassung erhalten möchten. Für Nachrichten in Nessie wählen Sie unter <strong>Nachricht von</strong> Ihren persönlichen Assistant oder einen anderen Agent, mit dem Sie in diesem Team chatten können."
     ],
     "after": [
-      "Wird der ausgewählte Agent nicht mehr angeboten, wählen Sie einen verfügbaren Agent, um Nachrichten wieder aufzunehmen. E-Mail-Benachrichtigungen warten auf ein verbundenes Team-Postfach und werden automatisch fortgesetzt, sobald eines verfügbar ist."
+      "Ist der gewählte Agent nicht mehr verfügbar, wählen Sie einen anderen, um wieder Nachrichten zu erhalten. Sie können auch ohne Ersatz auf E-Mail umstellen oder die Benachrichtigungen ausschalten. Sobald ein verbundenes Teampostfach verfügbar ist, werden E-Mails automatisch wieder versendet."
     ]
   },
   "contact": {

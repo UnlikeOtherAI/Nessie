@@ -376,7 +376,7 @@ export const searchChannelsForViewer = async (
     text,
     lexical: buildLexicalTsQuery(exact.remainder),
     exactIds: [...exact.anyKind, ...(exact.byKind.channel ?? [])],
-  }, Math.min(input.limit ?? 20, 50))
+  }, Math.min(input.limit ?? 20, 50), viewer.actorContext)
   if (rows.length === 0) return []
 
   // Every room is in the selected team: its label is read once, not per row.
@@ -390,13 +390,13 @@ export const searchChannelsForViewer = async (
   }
   const fullIds = rows.filter((row) => row.access === 'full').map((row) => row.id)
   const limitedIds = rows.filter((row) => row.access === 'limited').map((row) => row.id)
-  const [channels, pending, organization] = await Promise.all([
+  const [channels, pending, organization, memberships] = await Promise.all([
     fullIds.length > 0
       ? prisma.channel.findMany({
           where: { id: { in: fullIds } },
           include: {
             ...channelTeamInclude,
-            members: { select: { userId: true, role: true }, orderBy: { createdAt: 'asc' } },
+            members: rosterInclude,
             threads: { where: { agentId: null }, orderBy: { createdAt: 'asc' }, take: 1, select: { id: true } },
           },
         })
@@ -407,19 +407,20 @@ export const searchChannelsForViewer = async (
           select: { thread: { select: { channelId: true } } },
         })
       : [],
-    fullIds.length > 0
-      ? prisma.organization.findUnique({
-          where: { id: viewer.organizationId },
-          select: { externalOrgId: true },
-        })
-      : Promise.resolve(null),
+    fullIds.length ? prisma.organization.findUnique({
+      where: { id: viewer.organizationId }, select: { externalOrgId: true },
+    }) : null,
+    fullIds.length ? prisma.channelMember.findMany({
+      where: { userId: viewer.userId, channelId: { in: fullIds } },
+      select: { channelId: true, role: true, muted: true, startWithLatestConversation: true },
+    }) : [],
   ])
+  const membershipByChannel = new Map(memberships.map((member) => [member.channelId, member]))
   const channelById = new Map(channels.map((channel) => [channel.id, channel]))
   const pendingIds = new Set(pending.map((message) => message.thread.channelId))
   const defaultThreadByChannelId = new Map<string, string>()
-  for (const channel of channels) {
-    const existing = channel.threads[0]?.id
-    if (existing) defaultThreadByChannelId.set(channel.id, existing)
+  for (const { id, threads } of channels) {
+    if (threads[0]) defaultThreadByChannelId.set(id, threads[0].id)
   }
   const missingThreadChannels = channels.filter((channel) => !defaultThreadByChannelId.has(channel.id))
   if (missingThreadChannels.length > 0) {
@@ -473,28 +474,26 @@ export const searchChannelsForViewer = async (
     const channel = channelById.get(row.id)
     if (!channel) return null
     const defaultThreadId = defaultThreadByChannelId.get(channel.id)
-    const viewerMembership = channel.members.find((member) => member.userId === viewer.userId)
+    const channelMember = membershipByChannel.get(channel.id) ?? null
     return {
       access: 'full',
       channel: await mapChannelRecord(prisma, channel, viewer.userId, {
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         actorContext: viewer.actorContext,
-        label: dmLabelByChannelId.get(channel.id) ?? null,
+        label: dmLabelByChannelId.get(channel.id) ?? (channel.slug ? null : row.agent_home_label),
         teamName: await teamLabel(channel.teamId),
-        ...(defaultThreadId
-          ? {
-              prefetched: {
-                defaultThreadId,
-                unreadCount: unreadCountsByThread.get(defaultThreadId) ?? 0,
-                lastMessageAt: lastMessageAtByThread.get(defaultThreadId) ?? null,
-                channelMemberRole: viewerMembership?.role ?? null,
-                externalOrgId: organization?.externalOrgId ?? null,
-                localTeamRole: localTeamRoleByTeamId.get(channel.teamId) ?? null,
-              },
-            }
-          : {}),
+        prefetched: {
+          channelMember,
+          externalOrgId: organization?.externalOrgId ?? null,
+          localTeamRole: localTeamRoleByTeamId.get(channel.teamId) ?? null,
+          ...(defaultThreadId ? {
+            defaultThreadId,
+            unreadCount: unreadCountsByThread.get(defaultThreadId) ?? 0,
+            lastMessageAt: lastMessageAtByThread.get(defaultThreadId) ?? null,
+          } : {}),
+        },
       }),
-      viewerIsMember: Boolean(viewerMembership),
+      viewerIsMember: channelMember !== null,
     }
   }))
   return entries.filter((entry): entry is ChannelDirectoryEntry => entry !== null)

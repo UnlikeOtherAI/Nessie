@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Connect a service in Apps",
     "steps": [
-      "Search at the top of Apps. Your search stays in place when you switch between verified apps and the public store. Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>.",
-      "On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel.",
+      "Search at the top of Apps. Your search stays in place when you switch between verified apps and the public store. Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>. If the app fails to open, choose <strong>Retry</strong> to reload its details without connecting an account.",
+      "On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel. To use the app as a source for a project board, select the board. If the list fails to load, choose <strong>Retry</strong>.",
       "Review the connection and complete the provider’s sign-in. If the app asks for a key, choose <strong>Add the key</strong> and enter it in <strong>API key or token</strong>. Nessie stores it encrypted and does not display it again.",
       "For a project or channel connection, use <strong>Agents with access</strong> to choose which agents can use it."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Repair or disconnect a service",
     "items": [
+      "In your custom app, open <strong>Manage → Connection method</strong>. Nessie saves your last choice. If loading or saving fails, select <strong>Retry</strong>.",
       "If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
       "If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
-      "To stop future use of the account through the app, open the connection and choose <strong>Disconnect</strong>."
+      "If the connection card in chat fails to refresh, choose <strong>Try again</strong> to check its status. This won’t resend your key or resume your routines a second time.",
+      "To stop future use of the account through the app, open the connection and choose <strong>Disconnect</strong>.",
+      "Check the list before you confirm <strong>Remove all accounts</strong>. If the list changes, the confirmation closes. If some accounts stay connected, review those accounts before you try again."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Every app Nessie supports",
       "body": "Open <strong>Apps</strong> and choose <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> you can search every service Nessie connects; <strong>Load more</strong> shows the rest of the list. <strong>Made by Nessie</strong> marks an app Nessie runs itself, <strong>Built into Nessie</strong> one of Nessie’s own connectors, and <strong>Reviewed by Nessie</strong> a vendor’s own connector: Nessie checked that the vendor publishes it and how you sign in, but has not tried it with a real account.",
-      "audience": "When connecting an app, choose who can use the account. Choose Custom to add people, projects or all projects. You can change this later under the app’s Accounts tab.",
+      "audience": "When connecting an app, choose who can use the account. Choose Custom to add people, projects or all projects. You can change this later under the app’s Accounts tab. To pick a different project or channel, use the list below the audience options.",
       "accounts": "Any app can hold as many connected accounts as you need, even within the same audience. Enter an optional account label when you connect — such as Sandbox or Live — or edit it later via Edit audience. For Odoo, Google Analytics, Stripe and Fermentea, each account also has a <strong>Basic tools</strong> and <strong>Full toolset</strong> switch under <strong>Accounts</strong>: Basic gives agents the everyday tools, and Full adds every operation the service documents.",
-      "required": "Each member connects a personal account for each required app. Team admins can require an app for the team. Organization admins can also require it for the organization or a project. At sign-in or after a refresh, choose Connect beside each required app. Lower priority numbers appear first. See <connections>Connections</connections> for what each person connects and where."
+      "required": "Each member connects a personal account for each required app. Team admins can require an app for the team. Organization admins can also require it for the organization or a project. At sign-in or after a refresh, choose Connect beside each required app. Lower priority numbers appear first. See <connections>Connections</connections> for what each person connects and where. If an app fails to open, choose Retry to reload its details without connecting an account."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Open <strong>Apps</strong> and choose <strong>Add a custom app</strong>.",
-      "Paste the secure address into <strong>App address</strong>, give it a <strong>Name</strong> if you like, and choose <strong>Add app</strong>.",
+      "Paste the secure address into <strong>App address</strong>, give it a <strong>Name</strong> if you like, and choose <strong>Add app</strong>. If Nessie rejects the address, paste the full HTTPS address from the app provider. The name you entered stays in the form.",
       "Nessie checks how the app connects and shows you the sign-in details before creating an account.",
       "Choose <strong>Connect for you</strong>, or <strong>Connect for a project or channel</strong> to set it up for a shared audience, and finish the sign-in."
     ],

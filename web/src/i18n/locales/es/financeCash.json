@@ -114,8 +114,8 @@
     "title": "Archiva un recibo y registra el gasto",
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Recibos</strong> y elige <strong>Añadir recibo</strong>.",
-      "Adjunta el <strong>Archivo original</strong> con <strong>Elegir archivo</strong>: XML, PDF, JPEG o PNG, de hasta 10 MiB. En un teléfono puedes usar <strong>Fotografiar el recibo</strong>. Comprueba que la fecha y el total se lean bien.",
-      "Si quieres, elige <strong>Leer los datos del recibo</strong> para rellenar el comercio, la fecha, la moneda, el total y el IVA impreso. Usa el modelo de tu equipo, puede tener costes y no funciona con XML. Revisa cada valor.",
+      "Adjunta el <strong>Archivo original</strong> con <strong>Elegir archivo</strong>: XML, PDF, JPEG o PNG, de hasta 10 MiB. En un teléfono puedes usar <strong>Fotografiar el recibo</strong>. Comprueba que la fecha y el total se lean bien. Cuando eliges un archivo o haces una foto, la aplicación web pide confirmación antes de descartar los cambios, aunque no hayas escrito nada.",
+      "Si quieres, elige <strong>Leer los datos del recibo</strong> para rellenar el comercio, la fecha, la moneda, el total y el IVA impreso. Usa el modelo de tu equipo, puede tener costes y no funciona con XML. Revisa cada valor. Si el escaneo detecta una moneda distinta de la que elegiste, introduce el total y el IVA a mano.",
       "Introduce la <strong>Descripción</strong>, la <strong>Fecha</strong>, la <strong>Moneda</strong> y el <strong>Importe</strong> que aparecen en el recibo, además de cualquier <strong>Proveedor guardado</strong> y otros datos, y guarda. Si el archivo ya está archivado, elige <strong>Abrir el recibo conservado</strong>.",
       "Abre el recibo guardado y elige <strong>Registrar gasto</strong>. Selecciona una <strong>Cuenta</strong> en la moneda del recibo y la <strong>Fecha de pago</strong>. El gasto se registra y el recibo pasa a <strong>Registrado</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong> y, en <strong>Recibos</strong>, elige <strong>Añadir recibo</strong>.",
-      "Adjunta el archivo y rellena los datos. En <strong>¿Quién pagó?</strong>, elige <strong>Yo, de mi bolsillo</strong> o <strong>La empresa (tarjeta o cuenta)</strong>.",
+      "Adjunta el archivo y rellena los datos. En <strong>¿Quién pagó?</strong>, elige <strong>Yo, de mi bolsillo</strong> o <strong>La empresa (tarjeta o cuenta)</strong>. Si el escaneo detecta una moneda distinta de la que elegiste, introduce el total y el IVA a mano.",
       "Elige <strong>Enviar a contabilidad</strong>. El recibo muestra <strong>Enviado a contabilidad</strong> y después <strong>Aceptado</strong> o <strong>Devuelto para que lo corrijas</strong>.",
       "Si te lo devuelven, corrígelo y elige <strong>Enviar a contabilidad</strong> otra vez. <strong>Envíos anteriores</strong> muestra los datos anteriores y el motivo. El archivo original se mantiene adjunto."
     ],
@@ -176,7 +176,7 @@
     "title": "Comprueba si un guardado no confirmado llegó a completarse",
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Cierre mensual</strong> y elige <strong>Consultar una operación de Finanzas</strong>.",
-      "Introduce la <strong>Clave de la operación</strong> o elige una de las claves de guardados no confirmados que aparecen en la lista.",
+      "Introduce la <strong>Clave de la operación</strong> o elige una de las claves de guardados no confirmados que aparecen en la lista. Al abrir el enlace a otra operación, su resultado sustituye al anterior.",
       "Elige <strong>Buscar registros</strong>. Finanzas muestra cuándo se registró, con <strong>Abrir registro</strong>, o indica que la operación no está disponible."
     ],
     "after": [

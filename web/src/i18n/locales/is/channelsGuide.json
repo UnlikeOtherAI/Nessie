@@ -56,44 +56,48 @@
   "write": {
     "title": "Skrifaðu og bregðastu við skilaboðum",
     "steps": [
-      "Opnaðu rásina og skrifaðu í skilaboðareitinn.",
+      "Opnaðu rásina og skrifaðu í skilaboðareitinn. Ef skilaboðin eru of löng geturðu haldið aðeins þeim hluta sem rúmast innan stafafjöldans. Farðu yfir skilaboðin áður en þú sendir þau.",
       "Ýttu á Enter til að senda, eða ýttu á <strong>Senda skilaboð</strong>. Shift og Enter saman byrja nýja línu."
     ],
     "items": [
-      "<strong>Nefndu einhvern.</strong> Skrifaðu @ og veldu manneskju eða agent. Notaðu upp- og niðurörvarnar til að fara um listann, Enter eða Tab til að velja og Escape til að loka honum. Sjá <mention>hvað gerist þegar þeir eru ekki í rásinni</mention>.",
+      "<strong>Nefndu einhvern.</strong> Skrifaðu @ og veldu manneskju eða agent. Notaðu upp- og niðurörvarnar til að fara um listann, Enter eða Tab til að velja og Escape til að loka honum. Sjá <mention>hvað gerist þegar þeir eru ekki í rásinni</mention>. Strax eftir að þú sendir skilaboð geturðu slegið inn @ til að velja hvern þú vilt nefna í næstu skilaboðum. Á vefnum haldast þær tilvísanir sem þú valdir í drögunum þótt þú endurhleður síðuna.",
       "<strong>Nefndu rás.</strong> Skrifaðu # og veldu rás.",
-      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd.",
-      "<strong>Bregðastu við.</strong> Ýttu á <strong>Bæta við emoji-viðbrögðum</strong> á skilaboði. Ýttu á viðbrögð undir skilaboðunum til að bæta þínum við eða taka þau til baka."
+      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd. Í vefforritinu geturðu sent langan texta sem þú límir inn sem skrá. Það sem þú hafðir þegar skrifað verður áfram í skilaboðareitnum. Þú getur hætt við að senda skrána á meðan henni er hlaðið upp. Ef samtalið verður skrifvarið á meðan skránni er hlaðið upp verður hún ekki send.",
+      "<strong>Bregðastu við.</strong> Ýttu á <strong>Bæta við emoji-viðbrögðum</strong> á skilaboði. Ýttu á viðbrögð undir skilaboðunum til að bæta þínum við eða taka þau til baka. Í samtali sem þú getur aðeins lesið sérðu fjölda viðbragða en getur hvorki bætt við né fjarlægt eigin viðbrögð."
     ],
     "after": [
-      "Ef agent sem þú nefnir er ekki í rásinni svarar hann ekki fyrr en hann er bættur við. Nessie býðst til að bæta honum við og svara."
+      "Ef agent sem þú nefnir er ekki í rásinni svarar hann ekki fyrr en hann er bættur við. Nessie býðst til að bæta honum við og svara. Opnaðu spjald sama aðstoðaraðila aftur í sama samtali á vefnum til að ljúka við uppkast eða reyna aftur að senda skilaboð. Þegar Nessie bætir við nafni fulltrúans fær fólk með sama nafn enga tilkynningu. Ef þú nefnir fleiri en einn agent skaltu bæta þeim við einum í einu."
     ]
   },
   "change": {
     "title": "Breyttu eða eyddu skilaboði",
     "text": [
-      "Bentu á skilaboð til að sjá aðgerðir þess, eða opnaðu valmyndina þess á snertiskjá. Þú getur líka <strong>Afrita skilaboð</strong>, <strong>Afrita tengil á skilaboð</strong> og, ef þú ert meðlimur, <strong>Merkja sem ólesið</strong>."
+      "Bentu á skilaboð til að sjá aðgerðir þess, eða opnaðu valmyndina þess á snertiskjá. Þú getur líka <strong>Afrita skilaboð</strong>, <strong>Afrita tengil á skilaboð</strong> og, ef þú ert meðlimur, <strong>Merkja sem ólesið</strong>.",
+      "Ef þú merkir skilaboð sem ólesin haldast þau ólesin þegar ný skilaboð berast á meðan samtalið er opið.",
+      "Tengill á skilaboð opnar samtalið og auðkennir skilaboðin. Ef þú opnar annan tengil meðan skilaboðin hlaðast fer Nessie að skilaboðunum sem þú valdir síðast."
     ],
     "steps": [
       "Á þínu eigin skilaboði skaltu ýta á <strong>Breyta skilaboði</strong>.",
-      "Breyttu textanum og ýttu á <strong>Vista</strong>. Skilaboðin eru merkt sem breytt."
+      "Breyttu textanum og ýttu á <strong>Vista</strong>. Skilaboðin eru merkt sem breytt. Á vefnum helst ritillinn opinn ef vistun mistekst. Það sem þú skrifar á meðan er áfram í drögunum."
     ],
     "after": [
       "Til að fjarlægja eigin skilaboð skaltu ýta á <strong>Eyða skilaboðum</strong> og staðfesta með <strong>Eyða</strong>. Ekki er hægt að afturkalla það og samtalið sýnir að skilaboðin voru eydd.",
-      "Ekki er hægt að breyta tilkynningum sem biðja um staðfestingu, svörum á spjöldum agenta og rannsóknarspjöldum. Í rás sem aðeins er hægt að lesa geta aðeins þeir sem mega birta tilkynningar breytt þeim eða eytt."
+      "Ekki er hægt að breyta tilkynningum sem biðja um staðfestingu, svörum á spjöldum agenta og rannsóknarspjöldum. Í rás sem aðeins er hægt að lesa geta aðeins þeir sem mega birta tilkynningar breytt þeim eða eytt.",
+      "Ef þú missir leyfið til að senda skilaboð geturðu ekki vistað breytingar og opinn gluggi til að staðfesta eyðingu lokast."
     ]
   },
   "threads": {
     "title": "Svaraðu í þræði",
     "steps": [
       "Ýttu á <strong>Svara í þræði</strong> á skilaboði. Hliðarspjaldið <strong>Þráður</strong> opnast.",
-      "Skrifaðu svarið. Til að sýna það líka í rásinni skaltu haka í <strong>Senda einnig til</strong> og síðan heiti rásarinnar.",
-      "Sendu svarið. Stika undir fyrstu skilaboðunum sýnir hversu mörg svör eru og hvenær það síðasta barst."
+      "Skrifaðu svarið. Til að sýna það líka í rásinni skaltu haka í <strong>Senda einnig til</strong> og síðan heiti rásarinnar. Valið vistast með drögunum og er hreinsað þegar svarið hefur verið sent.",
+      "Sendu svarið. Stika undir fyrstu skilaboðunum sýnir hversu mörg svör eru og hvenær það síðasta barst. Ef afhending hefur ekki verið staðfest skaltu reyna aftur að senda svarið til sama fólks. Í vefútgáfunni eyðir síðbúin staðfesting á afhendingu ekki næstu drögum þínum og opnar ekki aftur spjall sem þú hefur lokað."
     ],
     "items": [
       "Þú fylgist með þræði um leið og þú hefur skrifað fyrstu skilaboðin í honum, svarað eða verið nefnd/ur í honum.",
-      "Til að sjá þræðina þína saman skaltu opna <strong>Innhólf</strong> og síðan <strong>Þræðir</strong>. Þú getur sýnt <strong>Aðeins ólesið</strong>, ýtt á <strong>Merkja allt sem lesið</strong> eða <strong>Merkja sem lesið</strong>, og ýtt á <strong>Opna þráð</strong>.",
-      "Þræðir ná aðeins einu þrepi niður. Ef fyrstu skilaboðin eru eydd haldast svörin en enginn getur bætt við fleiri.",
+      "Til að sjá þræðina þína saman skaltu opna <strong>Innhólf</strong> og síðan <strong>Þræðir</strong>. Þú getur sýnt <strong>Aðeins ólesið</strong>, ýtt á <strong>Merkja allt sem lesið</strong> eða <strong>Merkja sem lesið</strong>, og ýtt á <strong>Opna þráð</strong>. Ef þráður hleðst ekki geturðu reynt aftur án þess að fara af síðunni. Ýttu á fjölda eldri svara til að opna allan þráðinn. Ef þú lest öll svörin í öðru tæki tæmist listinn yfir ólesna þræði á iOS og Android þegar hann er uppfærður.",
+      "Ef þú sérð þræðina en rásirnar hlóðust ekki skaltu velja „Reyna aftur“ fyrir ofan listann. Svarreitirnir birtast aftur þar sem þú mátt svara.",
+      "Þræðir ná aðeins einu þrepi niður. Ef fyrstu skilaboðin eru eydd haldast svörin en enginn getur bætt við fleiri. Til að svara í vinnuþræði verkbeiðni þarftu heimild til að breyta töflunni sem hún er á.",
       "Byrjaðu nýjan þráð á opinni rás verkefnisins til að uppfæra mál sem tengist ekki umræðunni. Svaraðu í upprunalega þræðinum ef aðstoðarmaðurinn þarf eldri svör sem krefjast aðgangs að Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Sendu beinskilaboð",
     "steps": [
       "Ýttu á <strong>Búa til</strong> og veldu <strong>Skilaboð</strong>. Síðan <strong>Ný skilaboð</strong> opnast.",
-      "Í <strong>Til</strong> skaltu leita að fólki eða agentum og velja þau.",
+      "Í <strong>Til</strong> skaltu leita að fólki eða agentum og velja þau. Í vefútgáfunni hverfur viðvörunin um að viðtakanda vanti um leið og þú velur viðtakanda. Drögin haldast óbreytt. Ef ekkert finnst skaltu prófa að slá inn hluta af nafninu.",
       "Skrifaðu skilaboðin og sendu þau. Samtalið birtist undir <strong>Beinskilaboð</strong>."
     ],
     "items": [
-      "Veldu eina manneskju fyrir samtal milli tveggja, fleiri fyrir hóp, eða engan fyrir minnispunkt til sjálfs þín.",
+      "Í vefútgáfunni skaltu ýta á Tab til að fara á tillögu og Enter til að velja hana. Farðu aftur í móttakandareitinn til að halda leitinni áfram. Ef lyklaborðið býður upp á nokkra stafi skaltu fyrst staðfesta stafinn. Ýttu aftur á Enter til að velja viðtakanda.",
+      "Þegar þú velur fulltrúa úr @-valmyndinni merkirðu ekki um leið einstakling með sama nafni.",
+      "Ef spjallið opnast ekki fyrir sendingu geturðu samt breytt skilaboðunum og viðtakendum. Ef listinn yfir viðtakendur hleðst ekki inn geturðu reynt aftur án þess að tapa uppkastinu.",
+      "Ef sendingin er óstaðfest skaltu opna <strong>Ný skilaboð</strong> aftur í sama tæki og reyna aftur. Viðtakendur eru þeir sömu.",
+      "Veldu einn einstakling fyrir einkasamtal, fleiri fyrir hóp eða eigið nafn fyrir minnispunkt til þín. Á vefnum geturðu stytt löng drög áður en þú velur viðtakanda.",
       "Fólkið í beinskilaboðum helst það sama. Til að bæta fleirum við skaltu hefja rás.",
-      "Eigandi eða stjórnandi fyrirtækisins getur hafið samtal sem setur agenta saman með öðru fólki. Hver sem er getur skrifað í samtal milli tveggja aðila við sameiginlegan agent sem hann má nota, eða við sinn eigin aðstoðarmann.",
+      "Eigandi eða stjórnandi fyrirtækisins getur hafið samtal sem setur agenta saman með öðru fólki. Hver sem er getur skrifað í samtal milli tveggja aðila við sameiginlegan agent sem hann má nota, eða við sinn eigin aðstoðarmann. Ef nafn fulltrúa breytist birtist nýja nafnið í einkaspjallinu og í upplýsingum um það. Titlar sem þú valdir haldast óbreyttir.",
       "<strong>Upplýsingar</strong> beinskilaboðanna hafa <strong>Almennt</strong>, <strong>Fólk</strong> og <strong>Viðvaranir</strong>. Til að gefa þeim annað heiti skaltu sjá <agentChat>vinna með agentum</agentChat>."
     ]
   },
   "settings": {
     "title": "Breyttu stillingum rásar",
     "text": [
-      "Ýttu á <strong>Upplýsingar</strong> í haus rásarinnar. Sérhver meðlimur rásarinnar getur breytt stillingum hennar, og það getur eigandi eða stjórnandi fyrirtækisins líka. Allir aðrir geta lesið þær. Breytingar vistast jafnóðum og þú gerir þær."
+      "Ýttu á <strong>Upplýsingar</strong> í haus rásarinnar. Sérhver meðlimur rásarinnar getur breytt stillingum hennar, og það getur eigandi eða stjórnandi fyrirtækisins líka. Allir aðrir geta lesið þær. Á vefnum vistast breytingar sjálfkrafa. Ef textinn eða valið vistast ekki skaltu ýta á Reyna aftur. Í símanum skaltu ýta á Vista eftir að þú hefur breytt textanum."
     ],
     "steps": [
       "Opnaðu <strong>Upplýsingar</strong> og vertu áfram á <strong>Almennt</strong>.",
-      "Breyttu <strong>Heiti</strong>, <strong>Umræðuefni</strong> eða <strong>Lýsingu</strong>, eða veldu hver getur séð rásina undir <strong>Hver getur séð hana</strong>."
+      "Breyttu <strong>Heiti</strong>, <strong>Umræðuefni</strong> eða <strong>Lýsingu</strong>, eða veldu hver getur séð rásina undir <strong>Hver getur séð hana</strong>. Á vefnum birtast breytingar annarra í reitum sem þú hefur ekki breytt."
     ],
     "items": [
-      "<strong>Fólk.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista.",
+      "<strong>Fólk.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista. Ef listinn hleðst ekki skaltu reyna aftur. Leitarorðið helst í reitnum.",
       "<strong>Agentar.</strong> Eigandi eða stjórnandi fyrirtækisins bætir agentum við og fjarlægir þá. Meðlimir geta notað <strong>Bæta aðstoðarmanninum mínum við</strong>. Einkaagent getur ekki tekið þátt í sameiginlegri rás, og rás sem aðeins er hægt að lesa tekur engum agentum.",
       "<strong>Viðvaranir.</strong> Meðlimir geta ýtt á <strong>Þagga þetta samtal</strong>. Tækin þín eru þá hljóð fyrir ný skilaboð, en nefningar á þér ná samt í viðvaranir þínar. Sjá <mute>þagga samtal</mute>.",
       "<strong>Vefkróka.</strong> Leyfðu öðru kerfi að birta skilaboð í rásinni. Sjá <webhooks>vefkróka rásar</webhooks>."
@@ -141,10 +149,10 @@
       "Skrifaðu tilkynninguna, hakaðu í <strong>Krefst staðfestingar</strong> og sendu hana."
     ],
     "items": [
-      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun við hverja færslu stjórnanda til allra virkra notenda í liðinu sem eru í rásinni, nema gesta og höfundarins. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opin.",
-      "Lesendur ýta á <strong>Staðfesta</strong>. Svör eru óvirk við tilkynningu sem krefst staðfestingar.",
+      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun við hverja færslu stjórnanda til allra virkra notenda í liðinu sem eru í rásinni, nema gesta og höfundarins. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opin. Til að vernda rásina skaltu fyrst slökkva á skyldutilkynningum. Engar tilkynningar sem krefjast staðfestingar mega vera á rásinni.",
+      "Lesendur ýta á <strong>Staðfesta</strong>. Svör eru óvirk við tilkynningu sem krefst staðfestingar. Ef staða staðfestingar hleðst ekki skaltu reyna aftur í tilkynningunni sjálfri.",
       "Höfundur og aðrir stjórnendur tilkynninga ýta á <strong>Skoða staðfestingar</strong> til að sjá hverjir hafa staðfest, hverjir hafa séð hana án þess að staðfesta og hverjir hafa ekki séð hana.",
-      "Stjórnandinn sem birti hana getur ýtt á <strong>Minna á þá sem hafa ekki staðfest</strong>."
+      "Stjórnandinn sem birti hana getur ýtt á <strong>Minna á þá sem hafa ekki staðfest</strong>. Aðeins áminningar í sendingarbiðröð teljast í bið."
     ],
     "after": [
       "Listinn yfir fólk sem er beðið um að staðfesta er fastur þegar þú birtir, og þú ert ekki á honum. Fyrir sameiginlega rás er hann fyrirtækið; fyrir verkefnisrás er það teymið. Fólkið þarf ekki að taka þátt í rásinni."
@@ -161,7 +169,7 @@
       "Veldu <strong>Hvernig umboðsmenn svara</strong>.",
       "Kveiktu á <strong>Nota Jev í þessari rás</strong>. Jev hjálpar umboðsmönnum að velja hvenær þeir svara, staðfesta skilaboð eða vinna eftirfylgni.",
       "Skrifaðu það sem skiptir máli í <strong>Leiðbeiningar fyrir rás</strong>.",
-      "Stilltu <strong>Lágmarksvissa (%)</strong>. Undir henni tekur Nessie enga sjálfvirka aðgerð, þó að umboðsmaður sem þú ávarpar geti samt svarað."
+      "Stilltu <strong>Lágmarksvissa (%)</strong>. Undir henni tekur Nessie enga sjálfvirka aðgerð, þó að umboðsmaður sem þú ávarpar geti samt svarað. Ef gildi í reit er ógilt á vefnum heldur Nessie vistuðu stillingunum þar til þú leiðréttir það."
     ],
     "items": [
       "<strong>Staðfestingar.</strong> Veldu <strong>Viðbragð</strong> og lýstu <strong>Hvenær á að nota það</strong>. <strong>Bæta við viðbragði</strong> bætir öðru við, allt að 16.",
@@ -169,7 +177,7 @@
       "Fyrir hverja niðurstöðu skaltu stilla <strong>Næsta aðgerð</strong> á <strong>Engin frekari vinna</strong> eða biðja umboðsmann um verk, og lýsa <strong>Verk fyrir umboðsmanninn</strong>. Að minnsta kosti ein niðurstaða í hverri ákvörðun verður að gera ekkert. Rásin þarf umboðsmann áður en þú getur beðið um hann."
     ],
     "after": [
-      "Stillingar vistast jafnóðum og þú breytir þeim. Ef þú slekkur á Jev geymast valin þín fyrir síðar. Eftirfylgni keyrir með aðgangi þess sem vistaði stillingarnar síðast, samþykki gilda enn, og hún stöðvast ef sá aðili missir aðgang. Persónulegi aðstoðarmaðurinn þinn getur líka lesið og breytt þessum stillingum fyrir þig."
+      "Á vefnum vistast breytingar sjálfkrafa. Í farsíma skaltu fyrst slá inn leiðbeiningarnar og pikka svo á Vista að breytingum loknum. Ef þú slekkur á Jev geymast valin þín fyrir síðar. Eftirfylgni keyrir með aðgangi þess sem vistaði stillingarnar síðast, samþykki gilda enn, og hún stöðvast ef sá aðili missir aðgang. Persónulegi aðstoðarmaðurinn þinn getur líka lesið og breytt þessum stillingum fyrir þig."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Ýttu á <strong>Leita í skilaboðum</strong> í haus rásarinnar.",
       "Skrifaðu í <strong>Leita í skilaboðum í þessari rás</strong>. Hver niðurstaða sýnir höfundinn, tímann og brot úr skilaboðunum.",
-      "Ýttu á niðurstöðu til að fara beint í hana. Ýttu á Escape til að loka leitinni."
+      "Veldu niðurstöðu til að opna skilaboðin í viðkomandi samtali eða svarþræði. Ef leitin mistekst skaltu reyna aftur. Ýttu á Esc til að loka leitinni. Ef þú skiptir um flipa á vefnum á meðan niðurstaða er að hlaðast opnast hún ekki. Veldu hana aftur til að opna hana."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Til að taka hana út aftur skaltu ýta á <strong>Fjarlægja úr Stjörnumerkt</strong>."
     ],
     "after": [
-      "Stjörnur tilheyra þér og teyminu sem þú ert í."
+      "Stjörnur tilheyra þér og teyminu sem þú ert í. Þú getur fjarlægt stjörnuna efst í samtalinu þótt þú hafir bætt henni við úr valmyndinni eða í öðru tæki. Hópspjall hefur sína eigin stjörnu. Ef breytingin vistast ekki á iPhone eða iPad skaltu loka viðvöruninni og reyna aftur í sama samtali. Á vefnum geturðu opnað innhólfið á meðan Nessie fjarlægir stjörnuna af einkaspjalli."
     ]
   },
   "reminders": {

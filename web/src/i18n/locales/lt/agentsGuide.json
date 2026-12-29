@@ -53,7 +53,7 @@
       "Skiltyje <strong>Prieiga</strong> įjunkite <strong>Bendrinti su komanda</strong>, jei agentą gali naudoti jūsų komanda kanaluose, arba palikite išjungta, kad jį galėtumėte naudoti tik jūs.",
       "Skiltyje <strong>Įrankiai ir programėlės</strong> išjunkite viską, ko agentas neturėtų naudoti, tada paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu."
     ],
-    "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
+    "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti. Jei iš naujo atidarius juodraštį įrankiai neįkeliami, bandykite dar kartą, kad išsaugotumėte savo pasirinkimus."
   },
   "hire": {
     "advertising": "<strong>Reklamos agentas</strong> tvarko kampanijas klientų, kuriuos turite AdGoes.live. Jis skaito jūsų duomenis naudodamas jūsų UnlikeOtherAI prisijungimą, todėl jums nereikia duoti jokio rakto ar paslaugos teikėjo slaptažodžio, ir prieš kiekvieną pakeitimą jis prašo jūsų patvirtinimo.",
@@ -81,7 +81,9 @@
       "Pasamdymas nesuteikia nieko daugiau, nei nurodyta kortelėje. Tyrimus, klientų įrašus ir kitką iš <strong>Darbo pradžia</strong> suteikia žmonės, kurie juos visada suteikia.",
       "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas.",
       "Nessie teikiamas agentas gali turėti savo pagalbininkų. Jo kortelėje parašyta, kiek jų yra, o pasamdžius sukuriami visi, jau prijungti prie jo. Rasite juos agento skirtuke <strong>Pagalbininkai</strong>.",
-      "Agentas gali turėti pradžios pastabų. Kai taip yra, pokalbis su juo atsidaro vos jį pasamdę, ir jis su jumis jas peržiūri: ką prijungti ir kokius tvarkaraščius nustatyti. Tvarkaraštį jis nustato tik gavęs jūsų sutikimą. Abi pastabos lieka jo dokumentuose kaip <strong>INSTALL.md</strong> ir <strong>IMPORT.md</strong>."
+      "Agentas gali turėti pradžios pastabų. Kai taip yra, pokalbis su juo atsidaro vos jį pasamdę, ir jis su jumis jas peržiūri: ką prijungti ir kokius tvarkaraščius nustatyti. Tvarkaraštį jis nustato tik gavęs jūsų sutikimą. Abi pastabos lieka jo dokumentuose kaip <strong>INSTALL.md</strong> ir <strong>IMPORT.md</strong>.",
+      "Šablone galima apriboti įtaisytuosius įrankius pagal kategoriją. Šie apribojimai galioja ir tada, kai šablone nurodyti ir programėlių įrankiai.",
+      "Redaguodami agento šabloną, prieš pereidami į kitą kortelę išsaugokite pakeitimus. Skelbiami tik išsaugoti pakeitimai. Prieš tęsdami redagavimą, palaukite patvirtinimo, kad abu užrašai išsaugoti. Jei šablonas neįkeliamas, bandykite dar kartą tame pačiame puslapyje."
     ],
     "access": {
       "title": "Ko prašo pasamdytas agentas",
@@ -125,6 +127,7 @@
       "title": "Pridėkite kieno nors paskelbtą agentą",
       "figureAlt": "Agentų parduotuvės įrašas su atidarytu skirtuku Tikrinimai ir matomu mygtuku Pridėti prie mano komandos.",
       "figureCaption": "Atidarykite Tikrinimai, kad pamatytumėte, kada įrašas buvo patikrintas ir ar jį peržiūrėjo Nessie darbuotojai.",
+      "recovery": "Jei nepavyksta įkelti agentų sąrašo, agento kortelės ar jos parinkčių, pasirinkite <strong>Bandyti dar kartą</strong>. Net ir turėdami tiesioginę nuorodą turite turėti teisę įtraukti agentus į pasirinktą komandą.",
       "steps": [
         "Perjunkite į komandą, kuriai reikia agento. Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Agentų parduotuvė</strong> → <strong>Naršyti</strong>. Ieškokite pagal pavadinimą arba susiaurinkite rezultatus naudodami <strong>Kam jis skirtas</strong> ir <strong>Kategorija</strong>.",
         "Atidarykite įrašą ir perskaitykite <strong>Kas viduje</strong>, kad sužinotumėte tikslias instrukcijas. Peržiūrėkite <strong>Tikrinimai</strong>, kad pamatytumėte, kas patikrinta ir ar įrašą peržiūrėjo Nessie darbuotojai.",
@@ -141,26 +144,26 @@
         "Skiltyje <strong>Kas perkeliama</strong> pasirinkite medžiagą, kurią norite bendrinti, tada pasirinkite <strong>Paruošti skelbimui</strong>. Abu instrukcijų dokumentai įtraukiami. Rinkitės tik dokumentus ir išmoktą medžiagą, kurią gali skaityti jūsų auditorija.",
         "Perskaitykite paruoštą tekstą. Pataisykite arba neįtraukite visko, ką tikrinimai reikalauja sutvarkyti. Kai prašoma priimti sprendimą, prieš patvirtindami peržiūrėkite ištrauką. Skelbkite, kai tikrinimai baigti, arba siųskite viešą versiją peržiūrai."
       ],
-      "after": "Grįžkite į <strong>Agentų parduotuvė</strong> → <strong>Jūsų</strong>, kad tęstumėte juodraštį arba patikrintumėte pateiktą įrašą. Paskelbtame agente atidarykite <strong>Tvarkyti</strong>, kad paskelbtumėte naują versiją, arba pasirinkite <strong>Pašalinti iš parduotuvės</strong>. Pašalinus nauji diegimai sustabdomi, o jau pridėtos kopijos toliau veikia. Įmontuotų agentų, laikinų pagalbininkų, išorinių produktų agentų ir agentų, naudojančių jūsų kompiuteryje esantį modelį, skelbti negalima."
+      "after": "Grįžkite į <strong>Agentų parduotuvė</strong> → <strong>Jūsų</strong>, kad tęstumėte juodraštį arba patikrintumėte pateiktą įrašą. Paskelbtame agente atidarykite <strong>Tvarkyti</strong>, kad paskelbtumėte naują versiją, arba pasirinkite <strong>Pašalinti iš parduotuvės</strong>. Pašalinus nauji diegimai sustabdomi, o jau pridėtos kopijos toliau veikia. Įmontuotų agentų, laikinų pagalbininkų, išorinių produktų agentų ir agentų, naudojančių jūsų kompiuteryje esantį modelį, skelbti negalima. „Nessie“ darbuotojai gali atidaryti paraišką peržiūros eilėje ir pamatyti sprendimą. Peržiūros data rodoma tik patvirtinus paraišką. Tikrintojai gali iš naujo įkelti eilę, paraišką ar dokumentą. Prieš patvirtinant turi būti įkelti abu nurodymų dokumentai. Modelį galite matyti dar prieš paskelbiant. Siuntėjas matys jūsų pastabą, net jei jo vardas nerodomas."
     }
   },
   "page": {
     "portrait": "Spustelėkite pieštuką ant agento portreto, kad įkeltumėte nuotrauką arba nupieštumėte naują pagal komandos portretų stilių ar kitą stilių tik tam portretui. Prieš išsaugodami peržiūrėkite. Naujas piešinys apmokestinamas komandai.",
     "title": "Agento puslapis",
-    "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui.",
+    "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui. Vardas ir trumpas aprašymas išsaugomi, kai trumpam nustojate rašyti. Agentų kūrėjo pasiūlymai išsaugomi tik juos pritaikius. Kai dar kartą bandote išsaugoti savo pakeitimus, pasiūlymai lieka laukti jūsų peržiūros.",
     "items": [
       "<strong>Apie</strong> — kas reikalauja dėmesio, jo pavadinimas ir trumpas aprašymas, instrukcijos, modelis ir kur jis dirba. Agentas, pasamdytas iš <strong>Teikia Nessie</strong>, čia taip pat rodo <strong>Darbo pradžia</strong>.",
       "<strong>Įgūdžiai</strong> — įgūdžiai, kurie nukreipia, kaip jis dirba.",
       "<strong>Darbai</strong> — pakartotinai naudojami kontroliniai sąrašai, kuriuos jis atlieka, kai darbai įjungti.",
       "<strong>Pagalbininkai</strong> — agentai, kuriems jis gali perduoti darbą.",
       "<strong>Paleidikliai</strong> — viskas, kas jį pažadina: tvarkaraščiai, įvykiai, webhook ir rankiniai paleidimai. Žr. <automations>paleidikliai ir automatizavimas</automations>.",
-      "<strong>Išplėstinė</strong>: tai, ką atidarote retai, – jo <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (<strong>Pokalbiai</strong>, <strong>Nepavykusios užduotys</strong> ir <strong>Pagalbininkai, kuriuos jis paleido</strong>), tada užduočių jungiklis ir ištrynimas."
+      "<strong>Išplėstinė</strong>: tai, ką atidarote retai, – jo <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (<strong>Pokalbiai</strong>, <strong>Nepavykusios užduotys</strong> ir <strong>Pagalbininkai, kuriuos jis paleido</strong>), tada užduočių jungiklis ir ištrynimas. Pranešimų informacijoje galite rasti senesnių pranešimų, net jei šiame puslapyje nematote nė vieno."
     ],
     "header": "Puslapio viršuje <strong>Atidaryti pokalbį</strong> galima agentams, su kuriais galite kalbėtis tiesiogiai. Jei bendrą agentą galite peržiūrėti, bet negalite redaguoti, naudokite <strong>Sukurti jums priklausančią kopiją</strong>. Po pavadinimu, kiekviename skirtuke, matote, ką agentas daro ir kas jį valdo. Jam dirbant rodoma <strong>Stabdyti</strong>.",
     "figureAlt": "Agento puslapis skirtuke Apie, su skirtukų eilute nuo Apie iki Išplėstinė",
     "figureCaption": "Agento puslapis. Kiekvienas skirtukas — viena jo nustatymų dalis.",
     "assistantTitle": "Gaukite pagalbos keičiant agentą",
-    "assistant": "Agente, kuriuo valdote, atidarykite <strong>Asistentas</strong> pavadinimo juostos dešinėje pusėje arba iš <strong>Daugiau puslapio veiksmų</strong> mažame ekrane. Pasirinkite <strong>Projektavimo asistentas</strong>. Paprašykite jo pakeisti agento instrukcijas, vardą, vaidmenį, modelį ar įrankius. Galite perjungti į <strong>Pagalba</strong> rašytinėms gairėms arba į <strong>Asistentas</strong> bendrai pagalbai su puslapiu. Šiame įrenginyje skydelis visuose puslapiuose prisimena, ar yra atidarytas, ar uždarytas, ir Pagalbos arba Asistento pasirinkimą. Išėjus iš dizainerio rodomas bendrasis Asistentas. Pokalbis ir nebaigta žinutė išlieka. Projektavimo asistentas pasiekiamas, kai instrukcijos įkeltos, išskyrus Įgūdžių ir Atminties skirtukus."
+    "assistant": "Agente, kuriuo valdote, atidarykite <strong>Asistentas</strong> pavadinimo juostos dešinėje pusėje arba iš <strong>Daugiau puslapio veiksmų</strong> mažame ekrane. Pasirinkite <strong>Projektavimo asistentas</strong>. Paprašykite jo pakeisti agento instrukcijas, vardą, vaidmenį, modelį ar įrankius. Galite perjungti į <strong>Pagalba</strong> rašytinėms gairėms arba į <strong>Asistentas</strong> bendrai pagalbai su puslapiu. Šiame įrenginyje skydelis visuose puslapiuose prisimena, ar yra atidarytas, ar uždarytas, ir Pagalbos arba Asistento pasirinkimą. Išėjus iš dizainerio rodomas bendrasis Asistentas. Pokalbis ir nebaigta žinutė išlieka. Projektavimo asistentas pasiekiamas, kai instrukcijos įkeltos, išskyrus Įgūdžių ir Atminties skirtukus. Galite toliau rašyti tame pačiame lauke, kol asistentas įkeliamas arba baigia atsakyti. Skiltyje „Prieiga“ peržiūrėkite siūlomus įrankių pakeitimus ir pasirinkite, ar juos taikyti, ar atmesti."
   },
   "portraits": {
     "title": "Pasirinkite, kaip atrodys jūsų agentai",
@@ -182,7 +185,8 @@
     "notes": [
       "Savininkai ir administratoriai pasirenka komandos stilių ir gali nustatyti vieną stilių visoms organizacijos komandoms. Visi kiti mato naudojamą stilių ir tai, ko klausti.",
       "Agentai iš Agentų parduotuvės ir Pardavimų direktorius ateina su jau nupieštu portretu kiekviename stiliuje, išskyrus Visiškai pritaikytą, todėl jų portretas nieko nekainuoja. Visi kiti piešiniai apmokestinami jūsų komandai.",
-      "Perpiešiant išlieka žmonių įkelti paveikslėliai ir portretai, jau atitinkantys stilių."
+      "Perpiešiant išlieka žmonių įkelti paveikslėliai ir portretai, jau atitinkantys stilių.",
+      "Jei stiliaus nepavyksta įkelti, bandykite dar kartą. Prieš perpiešdami patikrinkite, už kiek portretų mokės jūsų komanda."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Suteikite jam įgūdžių",
-    "intro": "Įgūdis yra paskelbtas instrukcijų rinkinys vienai darbo rūšiai, pavyzdžiui, Nessie pardavimų metodas. Agento skirtuke <strong>Įgūdžiai</strong> išvardyti įgūdžiai, kuriais jis gali naudotis, ir kiekvienas turi du jungiklius.",
+    "intro": "Įgūdis yra paskelbtas instrukcijų rinkinys vienai darbo rūšiai, pavyzdžiui, Nessie pardavimų metodas. Agento skirtuke <strong>Įgūdžiai</strong> išvardyti įgūdžiai, kuriais jis gali naudotis, ir kiekvienas turi du jungiklius. Kad matytumėte visus prieinamus įgūdžius, išvalykite paieškos lauką ir pašalinkite kategorijos filtrą. Jei kategorijos neįkeliamos, bandykite dar kartą. Paieškos tekstas ir pasirinkta kategorija išliks.",
     "items": [
       "<strong>… gali tai naudoti</strong>, su agento vardu — agentas žino, kad įgūdis egzistuoja, ir atidaro jį, kai užduočiai to reikia.",
       "<strong>Skaityti kiekvienos užduoties pradžioje</strong> — agentas gauna pagrindinį įgūdžio puslapį kiekvienos užduoties pradžioje. Įgūdis gali turėti ir daugiau puslapių. Agentui pasakomi jų pavadinimai ir jis skaito puslapį tik tada, kai užduočiai to reikia."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Pasirinkite, ką jis gali naudoti",
-    "intro": "Atidarykite agento skirtuką <strong>Išplėstinė</strong> ir pasirinkite <strong>Prieiga</strong>. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate, o skyriaus jungiklis įjungia arba išjungia visą skyrių.",
+    "intro": "Atidarykite agento skirtuką <strong>Išplėstinė</strong> ir pasirinkite <strong>Prieiga</strong>. Pakeitimai išsaugomi iškart. Skyriaus jungiklis įjungia arba išjungia tik tuos įrankius, kuriuos galite keisti. Naršyklėje skaičius šalia jungiklio apima visą grupę net ir ieškant. Išvalykite paiešką, kad grįžtumėte į anksčiau atvertas skiltis.",
     "items": [
       "<strong>Kas gali naudoti</strong> — ar agentas privatus, ar bendras su komanda, ir kas jį valdo.",
       "<strong>Įrankiai ir programėlės</strong> — paties Nessie įrankiai, pavyzdžiui interneto paieška, dokumentai ir užduotys, bei programėlės, kurias komanda prijungė.",
@@ -220,7 +224,7 @@
       "<strong>Klientų kanalai</strong> — kiekvienas šios komandos Klientų kanalas, kuriame yra agentas: jo rūšis, agento vaidmuo jame, ar agentas turi jam skirtų instrukcijų, o svetainės pokalbio atveju — aplankai, iš kurių jis atsako, ir šiandienos automatiniai atsakymai. Kiekviena eilutė atidaro kanalo puslapį, kuriame keičiami vaidmuo ir instrukcijos. Skiltyje taip pat parašyta: „Atsakydamas svetainės lankytojams, šis agentas gali naudoti tik pasirinktus atsakymų aplankus ir atsakymo klientams įrankius.“"
     ],
     "check": "Jei turite UnlikeOtherAI sistemos administratoriaus prieigą, skiltyje <strong>Įrankiai ir programos</strong> rasite <strong>Patikrinti prieigą</strong>, kur galėsite pamatyti, ką agentas gali pasiekti ir kodėl.",
-    "protected": "Debesies naršyklę, projektų ir kitus apsaugotus įrankius suteikia organizacijos savininkas ar administratorius.",
+    "protected": "Debesies naršyklę, projektų ir kitus apsaugotus įrankius suteikia organizacijos savininkas ar administratorius. Jei „DeepCRM“ įrankiui reikia naujo leidimo, jis lieka išjungtas, kol leidimas bus suteiktas. Jei išsaugant pakeitimus „DeepCRM“ pašalina įrankį, jis dingsta iš sąrašo. Naršyklėje jungiklio būsena atnaujinama ir tada, kai puslapis atvertas.",
     "figureAlt": "Agento prieiga, atidaryta iš Išplėstinė, su jungikliais jo įrankiams ir prijungtoms programėlėms",
     "figureCaption": "Prieiga: kiekvienas jungiklis išsaugomas, kai jį paspaudžiate."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Jo balsas telefone",
-    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Telefono balsas</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambutyje. Jis skiriasi nuo <strong>Balsas</strong>, taip pat esančio skiltyje <strong>Daugiau parinkčių</strong>, – tai balsas skambučiams, kuriuos skambinate iš programos. Pačius komandos telefono numerius nustatote Klientų skyriuje; žr. <crm>telefono numerius ir klientų kanalus</crm>. Svečių skambučiuose agentas pasisveikina su skambinančiuoju, nenaudodamas savo privačių nurodymų."
+    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Telefono balsas</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambutyje. Jis skiriasi nuo <strong>Balsas</strong>, taip pat esančio skiltyje <strong>Daugiau parinkčių</strong>, – tai balsas skambučiams, kuriuos skambinate iš programos. Pačius komandos telefono numerius nustatote Klientų skyriuje; žr. <crm>telefono numerius ir klientų kanalus</crm>. Svečių skambučiuose agentas pasisveikina su skambinančiuoju, nenaudodamas savo privačių nurodymų.",
+    "recovery": "Jei nepavyksta įkelti telefono skambučių balso nustatymų, pasirinkite <strong>Bandyti dar kartą</strong>. Jei pakeitimas atmetamas, atkuriamas ankstesnis balsas ir galite vėl pasirinkti norimą balsą."
   },
   "model": {
     "title": "Pasirinkite jo modelį",
     "steps": [
       "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
-      "Skiltyje <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis daugiau mąsto ir tam pačiam darbui kainuoja daugiau. Lygis, kurio negalite pasirinkti, yra pilkas ir nurodo priežastį; žr. <levelAccess>Kas gali pasirinkti lygį</levelAccess>.",
+      "Skiltyje <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis daugiau mąsto ir tam pačiam darbui kainuoja daugiau. Lygis, kurio negalite pasirinkti, yra pilkas ir nurodo priežastį; žr. <levelAccess>Kas gali pasirinkti lygį</levelAccess>. Jei nepavyksta įkelti modelių lygių, pasirinkite <strong>Bandyti dar kartą</strong>. Išsaugotas pasirinkimas nepasikeis.",
       "Skiltyje <strong>Mąstymas</strong> palikite <strong>Standartinis</strong>, arba pasirinkite <strong>Greitas</strong>, kad atsakymai ateitų greičiau, ar <strong>Gilus</strong>, kad atsakymai būtų atidesni; žr. <thinking>Mąstymas</thinking>.",
       "Atidarykite <strong>Daugiau parinkčių</strong>, kad nustatytumėte <strong>Darbo kontekstas</strong> ir skambučių <strong>Balsas</strong>. Su vienu iš jūsų pačių modelių rodomas ir <strong>Mąstymo pastangos</strong>, kuris nustato, kiek sunkiai tas modelis mąsto."
     ],
@@ -253,7 +258,7 @@
       "Pasirenkate lygį, o ne modelį pagal pavadinimą. Nessie valdantys žmonės parenka modelį kiekvienam lygiui ir tai, kiek jis turi mąstyti. Kai jie tai pakeičia, jūsų agentas nuo kito vykdymo naudoja naują modelį.",
       "Savo modelyje <strong>Išjungta</strong> išjungia mąstymą tik ten, kur modelis tai leidžia. Kai kurie modeliai vis tiek šiek tiek mąsto savo žemiausiu nustatymu.",
       "Modelį už lygio taip pat lemia tai, kur gali veikti jūsų organizacijos modeliai; žr. <residency>Kur veikia modeliai</residency>. Kai jūsų komanda veikia viename regione, eilutė po lygiu tai nurodo, pavyzdžiui: „Apdorojama Europos Sąjungoje.“",
-      "Norėdami paleisti agentą su DI planu, už kurį jau mokate, prijunkite jį <strong>Prijungtose paskyrose</strong>. Agentas taip pat gali veikti su modeliu jūsų kompiuteryje; žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
+      "Norėdami paleisti agentą su DI planu, už kurį jau mokate, prijunkite jį <strong>Prijungtose paskyrose</strong>. Agentas taip pat gali veikti su modeliu jūsų kompiuteryje; žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>. Jei nepavyksta įkelti jūsų asmeninių modelių, pasirinkite <strong>Bandyti dar kartą</strong>. Įrašytas agento modelis nesikeičia.",
       "Jei modeliui nenustatyta vieta, kur gali veikti jūsų komandos modeliai, modelio laukas tai nurodo. Pasirinkite vieną iš savo modelių arba paprašykite savininko ar administratoriaus pasirinkti kitą vietą, kur veikia modeliai.",
       "Jei modelis nustoja atsakyti, agento savininkas gauna vieną pranešimą, o agento skirtukas <strong>Apie</strong> tai parodo. Modeliui vėl veikiant, agentas tęsia pats; jei nenorite laukti, pasirinkite kitą modelį.",
       "Norėdami paleisti jį su modeliu, kurį talpinate patys, naudodami Ollama ar kitą modelių serverį savo kompiuteryje ar vietiniame tinkle, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>. Vietiniai modeliai niekada neperjungia į debesies teikėją."
@@ -421,8 +426,8 @@
       "Researcher pradeda nuo interneto paieškos ir puslapių skaitymo. Kad galėtų naudoti naršyklę ar gilų tyrimą, suteikite jam šias teises <strong>Išplėstinė</strong> → <strong>Prieiga</strong> puslapyje.",
       "Agentas niekada neskolina savo prieigos. Kiekvienas pagalbininkas dirba su savo nustatymais ir prašiusio asmens prieiga.",
       "Schemoje matyti, kas kam perduoda darbą. Po ja pirmiausia rodomi paties agento pagalbininkai, kiekvienas su tuo, ką jis daro, ir su savo lygiu.",
-      "Vienam darbui agentas taip pat gali paleisti laikiną pagalbininką. Pagalbininkai rodomi skiltyje <strong>Išplėstinė</strong> → <strong>Veikla</strong> → <strong>Pradėti pagalbininkai</strong> ir niekada neišsaugomi komandai.",
-      "Kai darbas vyksta, pasirinkite jį skiltyje <strong>Rodyti</strong>, kad pamatytumėte jo šakas; <strong>Stabdyti darbą</strong> jį sustabdo."
+      "Vienam darbui agentas taip pat gali paleisti laikiną pagalbininką. Pagalbininkai rodomi skiltyje <strong>Išplėstinė</strong> → <strong>Veikla</strong> → <strong>Pradėti pagalbininkai</strong> ir niekada neišsaugomi komandai. Jei nepavyksta įkelti pagalbininkų sąrašo, pasirinkite <strong>Bandyti dar kartą</strong>.",
+      "Kai darbas vyksta, pasirinkite jį skiltyje <strong>Rodyti</strong>, kad pamatytumėte jo šakas; <strong>Stabdyti darbą</strong> jį sustabdo. Prieš pasirinkdami kitą to paties darbo veiksmą, palaukite, kol baigsis ankstesnis. Jei veiksmas nepavyks, kortelėje matysite klaidą."
     ],
     "figureAlt": "Agento skirtukas Pagalbininkai: schema, kurios viršuje yra agentas, o žemiau – pagalbininkai, kuriems jis perduoda darbą",
     "figureCaption": "Pagalbininkai: schema rodo, kas kam perduoda darbą."
@@ -576,7 +581,7 @@
     "title": "Atlikite agento darbus",
     "text": [
       "Darbas yra kontrolinis sąrašas, pagal kurį agentas dirba vieną žingsnį po kito. Šablonas yra kontrolinis sąrašas, kurį išsaugote ir pradedate iš naujo kartą po karto.",
-      "Atidarykite agento skirtuką <strong>Darbai</strong>. Jei darbai išjungti, skirtuke rodomas jungiklis <strong>Įjungti šio agento darbus</strong>. Jis taip pat yra skirtuke <strong>Išplėstinė</strong>. Įjungti ar išjungti jį gali tik organizacijos savininkas ar administratorius."
+      "Atidarykite agento skirtuką <strong>Darbai</strong>. Jei darbai išjungti, skirtuke rodomas jungiklis <strong>Įjungti šio agento darbus</strong>. Jis taip pat yra skirtuke <strong>Išplėstinė</strong>. Įjungti ar išjungti jį gali tik organizacijos savininkas ar administratorius. Kai „Nessie“ išsaugos jūsų pasirinkimą, vėl galėsite naudoti jungiklį."
     ],
     "steps": [
       "Spustelėkite <strong>Naujas darbas</strong>. Įjunkite <strong>Išsaugoti kaip šabloną</strong>, kad vietoj to sukurtumėte šabloną.",
@@ -593,7 +598,7 @@
     "title": "Paleiskite darbą ir sekite jį",
     "steps": [
       "Sąraše paspauskite darbą, kad jį atidarytumėte.",
-      "Pasirinkite <strong>Kanalas, kuriame vykdyti</strong> ir spustelėkite <strong>Paleisti dabar</strong>. Agentas turi būti tame kanale; privatus darbas vykdomas tik jūsų pokalbyje su juo.",
+      "Pasirinkite <strong>Kanalas, kuriame vykdyti</strong> ir spustelėkite <strong>Paleisti dabar</strong>. Agentas turi būti tame kanale; privatus darbas vykdomas tik jūsų pokalbyje su juo. Norėdami paleisti iš karto, galite rinktis tik tuos kanalus, prie kurių prisijungėte.",
       "Stebėkite žingsnius. Kiekvienas yra <strong>Laukiama</strong>, <strong>Vykdoma</strong>, <strong>Baigta</strong>, <strong>Nepavyko</strong> arba <strong>Praleista</strong>. Žingsnio būseną galite nustatyti patys, jei sukūrėte darbą, valdote agentą ar esate organizacijos savininkas ar administratorius.",
       "Spustelėkite <strong>Atidaryti giją</strong>, kad perskaitytumėte pokalbį, arba <strong>Atšaukti darbą</strong>, kad jį sustabdytumėte."
     ],
@@ -605,10 +610,10 @@
     "title": "Naudokite šabloną ir kartokite jį",
     "items": [
       "<strong>Sukurti darbą iš šablono</strong> pradeda naują darbą iš <strong>Aktyvaus</strong> šablono. Šablonas taip pat gali būti <strong>Juodraštis</strong> arba <strong>Archyvuotas</strong>.",
-      "<strong>Redaguoti</strong> keičia šabloną. Jis išsaugomas, kai rašote. <strong>Archyvuoti</strong> jį pašalina iš naudojimo.",
-      "<strong>Kartoti pagal tvarkaraštį</strong> paleidžia jį kas tam tikras valandas. Pasirinkite <strong>Kanalą</strong> ir <strong>Kas (valandas)</strong>, tada spustelėkite <strong>Sukurti tvarkaraštį</strong>. Tai gali daryti organizacijos savininkai ir administratoriai.",
+      "<strong>Redaguoti</strong> keičia šabloną. Jis išsaugomas, kai rašote. <strong>Archyvuoti</strong> jį pašalina iš naudojimo. Jei rodoma naujesnė versija, prieš tęsdami redagavimą ją peržiūrėkite. Galite pakartoti žingsnį ir kiekvieną kartą atskirai pažymėti, kad jis atliktas.",
+      "<strong>Kartoti pagal tvarkaraštį</strong> paleidžia jį kas tam tikras valandas. Pasirinkite <strong>Kanalą</strong> ir <strong>Kas (valandas)</strong>, tada spustelėkite <strong>Sukurti tvarkaraštį</strong>. Tai gali daryti organizacijos savininkai ir administratoriai. Patikrinkite pasirinktą kanalą. Jei norite 90 minučių intervalo, įveskite 1,5 valandos.",
       "Tik organizacijos savininkai ir administratoriai gali tvarkyti bendrus šablonus. Jūsų privačius šablonus keičiate tik jūs.",
-      "Agentas gali pasiūlyti bendrą šabloną. Jis rodo <strong>pasiūlė agentas</strong> ir <strong>laukia patvirtinimo</strong>, kol administratorius atsakys į kortelę pokalbyje. Šablonas, kurį agentas pasiūlo jūsų privačiam darbui, iš karto tinka naudoti."
+      "Agentas gali pasiūlyti bendrą šabloną. Jis rodo <strong>pasiūlė agentas</strong> ir <strong>laukia patvirtinimo</strong>, kol administratorius atsakys į kortelę pokalbyje. Šablonas, kurį agentas pasiūlo jūsų privačiam darbui, iš karto tinka naudoti. Prieš atsakydami kortelėje pasirinkite „Atidaryti užduotis“ ir peržiūrėkite juodraštį. Pakeitus arba suarchyvavus juodraštį, ankstesnės peržiūros būsena neberodoma."
     ]
   },
   "phoneApps": {

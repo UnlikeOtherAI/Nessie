@@ -5,6 +5,7 @@ import {
   buildToolPolicy,
   deepCrmToolState,
   ordinaryToolOptions,
+  type DesignerToolGroup,
   type DesignerToolOption,
 } from '../../../facades/designer/tool-catalog'
 
@@ -88,13 +89,15 @@ export type ToolAccessSaveOutcome = {
    */
   landed: { changes: ExplicitToolChange[]; policy: boolean }
   /** Rows DeepCRM retired while the page was open: dropped from the save, the rest saved. */
-  removed: string[]
+  removed: ExplicitToolChange[]
 }
 
 /** The row a 404 says is gone — a sweep removed it — when the refusal names one of these. */
 const removedEntry = (error: unknown, changes: readonly ExplicitToolChange[]): ExplicitToolChange | null => {
   if (!(error instanceof ApiClientError) || error.status !== 404) return null
   if (error.code !== 'TOOL_REGISTRY_ENTRY_NOT_FOUND') return null
+  // Builtins use a separate policy key. A missing registry link there is a failed grant.
+  if (changes.some(change => change.key !== undefined)) return null
   const named = (error.details as { toolRegistryEntryId?: unknown } | undefined)?.toolRegistryEntryId
   if (changes.length === 1 && (named === undefined || named === changes[0]!.registryEntryId)) {
     return changes[0]!
@@ -117,7 +120,7 @@ export const runToolAccessSave = async (
   steps: readonly ToolAccessSaveStep[],
   writers: ToolAccessSaveWriters,
 ): Promise<ToolAccessSaveOutcome> => {
-  const removed: string[] = []
+  const removed: ExplicitToolChange[] = []
   const landed: ToolAccessSaveOutcome['landed'] = { changes: [], policy: false }
   for (const step of steps) {
     if (step.kind === 'policy') {
@@ -139,12 +142,26 @@ export const runToolAccessSave = async (
       } catch (error) {
         const gone = removedEntry(error, changes)
         if (!gone) return { failure: { error, names: changes.map((change) => change.name) }, landed, removed }
-        removed.push(gone.name)
+        removed.push(gone)
         changes = changes.filter((change) => change !== gone)
       }
     }
   }
   return { failure: null, landed, removed }
+}
+
+/** Keep a retired grant out of both group switches and subsequent saves, even during a stale catalogue read. */
+export const remainingDeepCrmTools = (
+  groups: DesignerToolGroup[],
+  removed: ReadonlySet<string>,
+): DesignerToolGroup[] => {
+  if (!removed.size) return groups
+  return groups.flatMap(group => {
+    const tools = group.tools.filter(tool => !removed.has(tool.key))
+    if (!tools.length) return []
+    return [{ ...group, tools, ...(group.subgroups
+      ? { subgroups: remainingDeepCrmTools(group.subgroups, removed) } : {}) }]
+  })
 }
 
 /**
@@ -154,6 +171,18 @@ export const runToolAccessSave = async (
  * `true` in the policy and off in a run).
  */
 export type ToolAccessState = { deepCrm: Record<string, boolean>; tools: Record<string, boolean> }
+
+/** Let the live catalogue own a saved verdict again. Preserve a newer press in the queue. */
+export const releaseConfirmedDeepCrm = (
+  confirmed: readonly DesignerToolOption[],
+  state: ToolAccessState,
+): ToolAccessState => {
+  const deepCrm = { ...state.deepCrm }
+  for (const tool of confirmed) {
+    if (deepCrm[tool.key] === tool.defaultEnabled) delete deepCrm[tool.key]
+  }
+  return { ...state, deepCrm }
+}
 
 export type ToolAccessOptions = {
   deepCrm: readonly DesignerToolOption[]

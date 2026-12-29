@@ -73,6 +73,7 @@ export const criterionLabel = (
 }
 
 type FilterChipsBarProps = {
+  canWrite: boolean
   headerLabels?: Record<number, string>
   model: SpreadsheetFilterModel
   onClearAll: () => void
@@ -82,6 +83,7 @@ type FilterChipsBarProps = {
 }
 
 export const FilterChipsBar = ({
+  canWrite,
   headerLabels,
   model,
   onClearAll,
@@ -102,7 +104,7 @@ export const FilterChipsBar = ({
       data-testid="spreadsheet-filter-chips"
     >
       <span className="text-xs text-[color:var(--tx3)]">
-        {t('filteredRange', { range: formatA1Range(model.range) })}:
+        {t('filteredRange', { range: formatA1Range(model.range) })}
       </span>
       {entries.map(({ column, criterion }) => (
         <span
@@ -111,17 +113,18 @@ export const FilterChipsBar = ({
           key={column}
         >
           {criterionLabel(column, criterion, headerLabels?.[column], t)}
-          <button
+          {canWrite ? <button
             aria-label={t('clearColumnFilter', { column: columnIndexToLabel(column) })}
             className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+            disabled={pending}
             onClick={() => onClearColumn(column)}
             type="button"
           >
             <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
-          </button>
+          </button> : null}
         </span>
       ))}
-      <div className="ml-auto flex shrink-0 gap-1.5">
+      {canWrite ? <div className="ml-auto flex shrink-0 gap-1.5">
         <button
           className="admin-button admin-button-secondary admin-button-compact gap-1.5"
           data-testid="spreadsheet-filter-reapply"
@@ -135,12 +138,13 @@ export const FilterChipsBar = ({
         </button>
         <button
           className="admin-button admin-button-secondary admin-button-compact"
+          disabled={pending}
           onClick={onClearAll}
           type="button"
         >
           {t('clearAll')}
         </button>
-      </div>
+      </div> : null}
     </div>
   )
 }

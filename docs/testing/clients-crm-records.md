@@ -10,6 +10,11 @@ cover native structures, relationships, typed fields and recoverable setup.
 
 ## Repeatable verification
 
+`test:e2e:crm-pagination` opens a filtered record directory at 1280 and 390 pixels.
+It refuses the team CRM, catalogue and directory reads in turn. Each Retry
+must preserve the team, record type and search, then show the matching row.
+A missing record type must never produce an unscoped read or an empty results message.
+
 The admin `test:crm-recovery` Turbo gate checks active/deleted cache separation,
 record-prefix and CRM-root invalidation of both views, and revision-only
 placeholder reuse within the same authority/team/object/record bindings.
@@ -35,6 +40,25 @@ use `CRM_SHOTS_DIR`, or the user-state testing directory outside the
 checkout; Chromium runs headless.
 An admitted create whose response cannot be confirmed sends one request and
 asks the person to check the CRM before another attempt.
+
+The `test:e2e:crm-person` journey at both widths refuses the first linked
+contact on Details with one and two links. The job title stays available.
+Check for a single Retry, no empty message, no substitute language editor
+and no duplicate review. Restore the contact and retry to see both addresses.
+Open History, then simulate the second contact merging into the first
+between the assignments and contact reads. Retry must re-read the assignments
+and restore History with one contact. Repeat on iOS and Android with recorded
+responses. The native checks are `mobile/test/clients-routes/run.mjs` and
+`RecordContactsTest`.
+
+On iOS and Android, open Locations with the same selected-team directory
+responses as `admin/e2e/crm-records/mapping-errors.mjs`. A failed CRM scope
+with zero records should show just the setup guidance. Members should see
+who can finish setup, and admins should see how to review it. With a ready
+directory, switch to Deleted and search for a missing name. Expect “No
+records match.” Clear the search and expect the deleted records again, or
+“No deleted records.” when there are none. The Swift Clients routes check
+and Android `RecordDirectoryTest` cover these choices.
 
 For paired field-definition validation captures, set
 `CRM_FIELD_VALIDATION_ONLY=1` to stop after the empty name, empty select
@@ -81,6 +105,15 @@ no record writes. `CRM_HOURS_SHOTS_DIR` chooses the screenshot directory;
 uppercase toggle-only sections with chevrons, and the Contacts plus opening
 the shared creation dialog for the current team. `test:e2e:comms` covers the
 full existing Clients workflow, including import recovery in seven locales.
+
+`pnpm --filter @nessie/admin test:e2e:clients-lifecycle` opens the People
+disclosure from Outbox at 1280 pixels and the Clients menu at 390 pixels.
+It checks the named loading state, setup and team messages, a ready list
+with no stages, Retry after provider failure and refusal without Retry.
+Check that folding finishes before the children disappear and that the saved
+choice survives reload. On iOS and Android, tap People to open the directory,
+then return and use its arrow. Verify links appear before counts, a failed
+refresh keeps the links with Retry, and a refusal removes them.
 
 `pnpm --filter @nessie/admin test:e2e:clients-loading` exercises the actual
 Clients menu, Inbox, Contacts and conversation reader at 1280 and 390 pixels.

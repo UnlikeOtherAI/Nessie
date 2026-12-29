@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
+import { copyInternalLink, internalDocumentLink } from '../../../../lib/document-link'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -14,7 +15,7 @@ import { TableGridSlot } from '../grid/TableGridSlot'
 import { TableHistoryDrawer } from '../history/TableHistoryDrawer'
 import { TablesMark } from '../TablesIcon'
 import { isTableFull } from '../page-state'
-import { useTablesPaths } from '../paths'
+import { tablePagePath, useTablesPaths } from '../paths'
 import { TableQueryPanelSlot } from '../query/TableQueryPanelSlot'
 import { TableExportDialog } from '../transfer/TableExportDialog'
 import { useTableQueryState } from '../useTableQueryState'
@@ -31,6 +32,7 @@ import { ALL_ROWS_TAB, TableViewsStrip } from './TableViewsStrip'
  */
 export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
   const { t } = useTranslation('tables')
+  const { t: finder } = useTranslation('knowledgeFinder')
   const openRoute = useOpenRoute()
   const paths = useTablesPaths()
   const backToList = () => void openRoute(paths.list)
@@ -39,7 +41,9 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
   const { table, columns, views } = detail
   const [tab, selectTab] = useTabParam('view', [ALL_ROWS_TAB, ...views.map((view) => view.id)], ALL_ROWS_TAB)
   const view = views.find((candidate) => candidate.id === tab) ?? null
-  const state = useTableQueryState(table, columns, view)
+  const finishEditRef = useRef<(() => boolean) | null>(null)
+  const finishEdit = useCallback(() => finishEditRef.current?.() ?? true, [])
+  const state = useTableQueryState(table, columns, view, finishEdit)
   const rename = useUpdateTable(table.id)
   const remove = useDeleteTable(table.id)
   const restore = useRestoreTable()
@@ -68,8 +72,10 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     setExportRows(target)
     setOverlay('export')
   }
-  const copyLink = () => {
-    void navigator.clipboard?.writeText(window.location.href).then(() => pushToast({ body: '', title: t('page.linkCopied') }))
+  const copyLink = async () => {
+    const copied = await copyInternalLink(internalDocumentLink(tablePagePath(table.id, view?.id)))
+    pushToast(copied ? { body: '', title: t('page.linkCopied') }
+      : { body: finder('pleaseTryAgain'), title: finder('linkCopyFailed') })
   }
   const menu: PageHeaderMenuItem[] = [
     { disabled: full, href: paths.importInto(table.id), icon: 'upload', id: 'import-rows',
@@ -106,7 +112,9 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
         {table.description ? (
           <p className="truncate text-sm text-[color:var(--tx2)]" data-testid="table-description">{table.description}</p>
         ) : null}
-        <TableViewsStrip columns={columns} detail={detail} onSelect={selectTab} selected={view} state={state} />
+        <TableViewsStrip columns={columns} detail={detail} onSelect={id => {
+          if (finishEdit()) selectTab(id)
+        }} selected={view} state={state} />
         {phone ? (
           <div className="flex items-center gap-2">
             <TableSearchField className="min-w-0 flex-1" state={state} />
@@ -120,7 +128,7 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
         <TableQueryPanelSlot detail={detail} onClose={() => setAsking(false)} onExportRows={openExport} open={asking}
           state={state} />
         <div className="flex min-h-0 flex-1 flex-col">
-          <TableGridSlot addRowRequest={addRowRequest} detail={detail} onImportRows={() =>
+          <TableGridSlot addRowRequest={addRowRequest} detail={detail} finishEditRef={finishEditRef} onImportRows={() =>
             void openRoute(paths.importInto(table.id))} onExportRows={openExport}
           onOpenHistory={() => setOverlay('history')} showAsTable={showAsTable} state={state} />
         </div>

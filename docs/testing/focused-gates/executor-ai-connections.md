@@ -46,9 +46,14 @@ with a dedicated migrated `DATABASE_URL`. The same six cases remain in
 and account source, optimistic revisions, private agent and built-in overlay
 updates, unchanged run pins and refusal while a pinned task is active.
 
-Run `pnpm --filter @nessie/admin test:e2e:chatgpt-model` locally, with free
-worktree ports. It uses the existing local-inference fixture and real shared
-controls at 1280/390 px, both doorways, all seven locales, and save refusal/retry.
+Run `pnpm --filter @nessie/admin test:e2e:chatgpt-model` locally. To reuse the
+running admin with the local inference fixture enabled, set
+`CHATGPT_MODEL_REUSE_SERVER=1`. The check exercises the shared controls at
+1280/390 px, both doorways, all seven locales, and save refusal and retry.
+After a choice conflict or catalogue change, the picker waits for the new
+list. An explicit second choice sends the refreshed revision. Check the same
+flow on iOS and Android with a mock connection. If the refresh fails, Retry
+must reload the list without submitting a choice.
 It captures no images unless `CHATGPT_MODEL_SCREENSHOTS` names a directory.
 Keep PostgreSQL near the test process: the full authority suite uses short interactive
 transactions and must not be verified over an SSH database tunnel.

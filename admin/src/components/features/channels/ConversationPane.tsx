@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { ChannelRecord } from '../../../lib/api-client'
 import type { useStickToBottom } from '../../../hooks/useStickToBottom'
 import { Button } from '../../primitives/Button'
@@ -18,6 +17,7 @@ export type ChannelComposerBinding = Pick<
   | 'invitingAgentId'
   | 'isSendPending'
   | 'mentionInvite'
+  | 'mentionRanges'
   | 'mentionRef'
   | 'message'
   | 'pendingAgentInvites'
@@ -66,6 +66,7 @@ export const composerCoreProps = (
   invitingAgentId: composer.invitingAgentId,
   isSendPending: overrides?.isSendPending ?? composer.isSendPending,
   mentionInvite: composer.mentionInvite,
+  mentionRanges: composer.mentionRanges,
   mentionRef: composer.mentionRef,
   message: composer.message,
   onChangeMessage: composer.setMessage,
@@ -83,22 +84,9 @@ export const composerCoreProps = (
 export const ComposerOversizePasteDialog = ({
   composer,
 }: {
-  composer: Pick<
-    ReturnType<typeof useChannelComposer>,
-    'mentionRef' | 'oversizePaste' | 'sendAsFile' | 'setOversizePaste'
-  >
+  composer: Pick<ReturnType<typeof useChannelComposer>, 'oversizeDialog' | 'sendAsFile'>
 }) => (
-  <OversizePasteDialog
-    limit={CHAT_MESSAGE_MAX_CHARS}
-    onCancel={() => composer.setOversizePaste(null)}
-    onInsertTrimmed={(trimmed) => {
-      composer.setOversizePaste(null)
-      composer.mentionRef.current?.insertText(trimmed)
-    }}
-    onSendAsFile={(text) => composer.sendAsFile(text)}
-    open={composer.oversizePaste !== null}
-    pastedText={composer.oversizePaste ?? ''}
-  />
+  <OversizePasteDialog {...composer.oversizeDialog} onSendAsFile={composer.sendAsFile} />
 )
 
 /** Shared stick-to-bottom message scroller used by feed, drawers, and reply panel. */

@@ -11,6 +11,7 @@ import { tableRefusalMessage, useEmptyTablesBin, useRestoreTable, useTablesBin }
 import { TABLES_PATH } from '../paths'
 import { actorName, formatDay, restorableUntil } from '../present'
 import { TablesMark } from '../TablesIcon'
+import { TablesReadFailed } from '../TablesReadFailed'
 
 /**
  * Recently deleted: every deleted table, who deleted it and when, until when
@@ -33,7 +34,7 @@ export const TablesBinScreen = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={<TablesMark />} onBack={() => void openRoute(TABLES_PATH)} title={t('bin.title')} />
       <PageBody>
-        {bin.isError ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(bin.error)}</p> : (
+        {bin.isError ? <TablesReadFailed query={bin} /> : (
           <DataTable
             columns={[
               { key: 'name', header: t('bin.name'), render: (table) => (
@@ -71,7 +72,7 @@ export const TablesBinScreen = () => {
             rows={tables}
           />
         )}
-        {canEmpty && tables.length > 0 ? (
+        {canEmpty && bin.isSuccess && tables.length > 0 ? (
           <button className="admin-button admin-button-secondary justify-self-start text-[color:var(--danger-text)]"
             onClick={() => setAsking('first')} type="button">
             {t('bin.emptyAll')}

@@ -13,10 +13,28 @@ Chromium executable is outside Playwright's cache. Keep it headless.
 
 The journey checks the native checkbox's accessible label and keyboard Space
 activation, true and false `alsoSendToChannel` extras, root-message routing,
-pending and unknown-result disabled gates, and retry with the same message key.
+pending and unknown-result disabled gates, and retry after reload with the same
+message key and visible destination. After delivery the next reply must have
+its checkbox cleared. For manual testing, add `&delivery=retry` to either
+`?surface=inbox` or `?surface=panel` to fail the first send and accept the next.
 It captures the complete consumer in unchecked, checked, pending, unresolved
 and completed states at 1280×900 and touch-enabled 390×844. Date is fixed and
 screenshot animations/caret are suppressed for comparison.
+
+After delivery, both surfaces also exercise `&scenario=root-error` and
+`&scenario=replies-error`. Retry must fetch only the failed part. On desktop,
+edit a reply, cancel its deletion, then confirm and check that only this reply
+disappears. The fixture records edits and deletions in memory. The
+`read-only`, `deleted` and `announcement` scenarios keep the replies visible
+and remove both the composer and its channel-copy option at both widths.
+In the announcement, open **View confirmations** and check for one acknowledgement
+from Morgan Example. **Hide confirmations** must leave the seeded reply visible.
+Close the panel to return to the Design channel. In
+`?surface=inbox&scenario=earlier`, **Open 1 earlier reply** opens all four
+replies in the Review plan conversation. **Back to channel** should return to
+Review plan. The card's **Open thread** still opens that conversation directly.
+Repeat the divider and heading checks on iOS and Android using a named
+conversation with at least four replies to one message.
 
 For paired captures, run the identical fixture against the base consumer source
 with `REPLY_BROADCAST_PHASE=before`, then against final consumer source with

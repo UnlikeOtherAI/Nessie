@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep Create task within reach after choosing labels",
+  "changes": [
+    "On the web, choosing a label puts the cursor in Labels so you can type the next name. Moving to another field with the keyboard or assistive technology closes the list and keeps your choices."
+  ]
+}

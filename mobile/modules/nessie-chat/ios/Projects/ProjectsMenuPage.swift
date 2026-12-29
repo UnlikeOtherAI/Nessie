@@ -121,7 +121,7 @@ struct ProjectsMenuPage: View {
     .navigationTitle(projectsText("shell.navigation.projects"))
     .nessieSheet(
       projectsText("createDialog.title"),
-      isPresented: $showCreate,
+      isPresented: Binding(get: { showCreate }, set: { if !creating { showCreate = $0 } }),
       size: .medium,
       confirm: NessieSheetAction(
         projectsText("createDialog.create"),
@@ -132,6 +132,7 @@ struct ProjectsMenuPage: View {
       NessieFormField(projectsText("createDialog.name"), isRequired: true, error: createError) {
         NessieTextField(projectsText("createDialog.namePlaceholder"), text: $newName)
       }
+      .disabled(creating)
       .nessiePageMargin()
       NessieFormField(projectsText("createDialog.visibility")) {
         NessieSegmentedControl(
@@ -143,6 +144,7 @@ struct ProjectsMenuPage: View {
           ]
         )
       }
+      .disabled(creating)
       .nessiePageMargin()
     }
     .nessieConfirm(
@@ -185,10 +187,13 @@ struct ProjectsMenuPage: View {
         : ProjectsRoute.project(project.id)
       navigate(target)
     }
+    let menu = actions(project, archived: archived)
     return HStack(spacing: NessieSpace.s0) {
       row
-      NessieMoreButton(items: actions(project, archived: archived))
-        .accessibilityLabel(projectsText("shell.projects.actionsFor", ["name": project["name"].text]))
+      if !menu.isEmpty {
+        NessieMoreButton(items: menu)
+          .accessibilityLabel(projectsText("shell.projects.actionsFor", ["name": project["name"].text]))
+      }
     }
   }
 
@@ -196,23 +201,28 @@ struct ProjectsMenuPage: View {
   private func actions(_ project: ChatValue, archived: Bool) -> [NessieMenuItem] {
     let id = project.id
     let named = ["name": project["name"].text]
+    let canManageArchive = project["viewerCanManageArchive"].yes
     if archived {
+      guard canManageArchive else { return [] }
       return [NessieMenuItem(id: "restore", projectsText("shell.projects.restore"), icon: .archive) {
         Task { await archive(id, "restore") }
       }]
     }
     let starred = starredIDs.contains(id)
-    return [
+    var items = [
       NessieMenuItem(
         id: "star", projectsText(starred ? "shell.sidebar.unstar" : "shell.sidebar.star", named), icon: .star
       ) { Task { await setStar(id, !starred) } },
       NessieMenuItem(id: "settings", projectsText("shell.overhaul.projectSettings"), icon: .settings) {
         navigate(ProjectsRoute.project(id, tab: "settings"))
-      },
-      NessieMenuItem(id: "archive", projectsText("shell.projects.archive"), icon: .archive) {
-        archiving = project
       }
     ]
+    if canManageArchive {
+      items.append(NessieMenuItem(id: "archive", projectsText("shell.projects.archive"), icon: .archive) {
+        archiving = project
+      })
+    }
+    return items
   }
 
   @MainActor private func archive(_ id: String, _ action: String) async {

@@ -11,7 +11,8 @@ struct ChatComposerContext {
   /// Every room the person can see, for the `#` list.
   var rooms: [ChatValue] = []
   /// The room is a conversation with one agent, which is what a goal is set with.
-  var conversationHasAgent = false
+  var conversationAgent: ChatValue?
+  var conversationHasAgent: Bool { conversationAgent != nil }
   /// The Personal Assistant's own conversation, where a run on a computer is not offered.
   var assistantRoom = false
   /// What the surface lets the box offer; a family team's chats get a plain one.
@@ -19,9 +20,9 @@ struct ChatComposerContext {
   /// The document this conversation with the designer was opened from. Its messages carry no files.
   @MainActor var design: DocsDesignContext? { root == nil ? DocsDesignChats.context(thread: thread) : nil }
   /// Called before posting when sending from an agent home without an active thread yet.
-  var openThread: (() async throws -> String)? = nil
+  var openThread: (() async throws -> (channelID: String, threadID: String))? = nil
   /// Called after an opening message lands cleanly so the host opens the conversation.
-  var openedThread: ((String) -> Void)? = nil
+  var openedThread: ((String, String) -> Void)? = nil
 
   /// A standard room may ask a mentioned outsider to join; a DM or a system conversation may not.
   var mayAskToInvite: Bool { channel["type"].text == "standard" && channel["systemChannelType"].text.isEmpty }
@@ -88,10 +89,12 @@ enum ChatComposerLimits {
 
   var api: ChatAPI
   let draft: ChatComposerDraft
+  var visit = ChatComposerVisit()
   let refresh: (ChatSendAttempt?) async throws -> Void
   /// Told `<thread>/<message>` once the server has the message.
   var sent: (String) -> Void = { _ in }
   var error: String?
+  var openingError: String?
   var working = false
   var requiresConfirmation = false
   var pendingAgents: [PendingAgent] = []
@@ -123,8 +126,9 @@ enum ChatComposerLimits {
 
   /// Send what is typed, or repeat the send that is waiting for an answer.
   func submit(_ context: ChatComposerContext, goal: Bool = false) async {
-    guard !busy, !draft.attachmentBusy else { return }
+    guard visit.id != nil, !busy, !draft.attachmentBusy else { return }
     error = nil
+    openingError = nil
     if let attempt = draft.attempt {
       await deliver(attempt, context)
       return
@@ -132,7 +136,7 @@ enum ChatComposerLimits {
     let typed = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard goal ? !typed.isEmpty : (!typed.isEmpty || !draft.attachments.isEmpty) else { return }
     let content = goal ? String(format: L("Set a goal and continue until it is finished: %@"), typed) : typed
-    let addressed = context.mentions.addressedAgents(in: typed, picked: draft.agents)
+    let addressed = context.mentions.addressedAgents(in: typed, picked: draft.agents, people: draft.people)
     if addressed.ambiguous {
       error = L("Pick each assistant again from the @ menu. Two of them have the same name.")
       return
@@ -141,8 +145,8 @@ enum ChatComposerLimits {
       error = L("A mentioned assistant is no longer in this conversation. Update the mention before sending.")
       return
     }
-    await compose(
-      Turn(content: content, agentIDs: addressed.plain, goal: goal, presences: addressed.presences), context)
+    let agents = addressed.plain.filter { draft.address.count == 0 || draft.address.agents[$0] != nil }
+    await compose(Turn(content: content, agentIDs: agents, goal: goal, presences: addressed.presences), context)
   }
 
   /// The checks a send passes before a request: length, credentials, then who a mention reaches.
@@ -157,7 +161,8 @@ enum ChatComposerLimits {
     }
     working = true
     defer { working = false }
-    guard context.mayAskToInvite, turn.content.contains("@") else {
+    let picked = !draft.people.isEmpty || !draft.agents.isEmpty
+    guard context.mayAskToInvite || picked, turn.content.contains("@") else {
       await start(turn, delivery: nil, context)
       return
     }
@@ -170,7 +175,7 @@ enum ChatComposerLimits {
   ) async {
     // One attempt per draft: a send that began while another composer on this destination was still asking
     // about its audience must not replace the one already made.
-    guard draft.attempt == nil else { return }
+    guard visit.id != nil, draft.attempt == nil else { return }
     let announcement = context.channel["adminOnlyPosting"].yes && context.channel["visibility"].text == "public"
     let attempt = ChatSendAttempt(
       clientMessageId: UUID().uuidString, content: turn.content,
@@ -196,7 +201,9 @@ enum ChatComposerLimits {
   func deliver(_ saved: ChatSendAttempt, _ context: ChatComposerContext) async {
     // The draft's own flag is the claim, so a second composer on the same destination (an iPad column beside
     // the full screen) cannot send the same attempt while this one is out.
-    guard !draft.sending, draft.attempt?.clientMessageId == saved.clientMessageId else { return }
+    guard let original = visit.id, !draft.sending, draft.attempt?.clientMessageId == saved.clientMessageId else {
+      return
+    }
     working = true
     draft.sending = true
     defer {
@@ -214,11 +221,14 @@ enum ChatComposerLimits {
       } else if let existing = attempt.targetThreadId, !existing.isEmpty {
         threadID = existing
       } else if let openThread = context.openThread {
-        threadID = try await openThread()
+        let target = try await openThread()
         guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
+        threadID = target.threadID
+        attempt.targetChannelId = target.channelID
         attempt.targetThreadId = threadID
         draft.attempt = attempt
         draft.flush()
+        guard visit.accepts(original) else { return }
       } else {
         throw ChatFailure(message: L("Conversation unavailable"))
       }
@@ -251,7 +261,9 @@ enum ChatComposerLimits {
       draft.clear()
       requiresConfirmation = false
       try? await refresh(attempt)
-      if context.thread.isEmpty { context.openedThread?(threadID) }
+      if context.thread.isEmpty, visit.accepts(original) {
+        context.openedThread?(attempt.targetChannelId ?? context.channel.id, threadID)
+      }
     } catch {
       settle(error, attempt, mayHaveBeenAccepted: mayHaveBeenAccepted)
     }
@@ -271,6 +283,13 @@ enum ChatComposerLimits {
   /// else leaves the attempt in place, with its key and its audience, and the composer offers the same request
   /// again; a refusal that someone can act on (a sign-in, an access) is said without settling it.
   private func settle(_ failure: Error, _ attempt: ChatSendAttempt, mayHaveBeenAccepted: Bool) {
+    if draft.releaseUnsentOpening(attempt.clientMessageId) {
+      draft.flush()
+      if !(failure is CancellationError), api.isActive {
+        openingError = (failure as? ChatFailure)?.message ?? L("Could not start a conversation. Please try again.")
+      }
+      return
+    }
     guard !(failure is CancellationError), api.isActive, draft.attempt?.clientMessageId == attempt.clientMessageId
     else { return }
     switch ChatSendReconciliation.settlement(

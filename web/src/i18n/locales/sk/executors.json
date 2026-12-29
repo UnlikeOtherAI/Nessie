@@ -87,7 +87,7 @@
       "heading": "Pripojenie dokazuje stroj a osoba ho potvrdí",
       "twoSided": "Pripojenie je dvojstranný dôkaz. Nessie Computer si od Nessie vyžiada osemmiestny párovací kód, ktorý platí desať minút a funguje raz; Nessie si ponechá iba to, čo potrebuje na nájdenie tohto pokusu. Vypršanie kódu neodpojí už spárovaný počítač.",
       "machine": "Na stroji Nessie Computer vygeneruje pár kľúčov Ed25519, uloží ho do úložiska chráneného operačným systémom, prístupného iba vlastníkovi, a presný podpísaný požiadavok zapíše na disk <em>predtým</em>, než urobí akékoľvek sieťové volanie — takže stratená odpoveď sa môže zopakovať s rovnakým pripraveným kľúčom namiesto tichého pripojenia dvakrát. Nessie ukladá verejný kľúč a jeho odtlačok. Súkromný kľúč nikdy neukladá.",
-      "confirm": "Otvorte <strong>Pridať počítač</strong> v časti <strong>Počítače</strong> alebo v aplikácii postupujte podľa možnosti <strong>Otvoriť Nessie a dokončiť</strong>. Zadajte kód a pred pripojením skontrolujte zobrazený počítač a tím.",
+      "confirm": "Otvorte <strong>Pridať počítač</strong> v časti <strong>Počítače</strong> alebo v aplikácii postupujte podľa možnosti <strong>Otvoriť Nessie a dokončiť</strong>. Zadajte kód a pred pripojením skontrolujte zobrazený počítač a tím. Ak zdieľanie zlyhá, skúste to znova. Ľudí už nemusíte vyberať odznova. Pri opätovnom pripojení sa zachovajú existujúce povolenia. Zmeníte ich na karte Ľudia na stránke počítača.",
       "lostKey": "Stroj, ktorý stratí svoj kľúč, nemôže získať späť svoj záznam. Je odpojený a znova pripojený ako nový počítač. Rotácia kľúča je naopak jediná transakcia podpísaná starým aj novým kľúčom."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Nájdite svoje počítače",
     "text": [
-      "Vyberte tím a potom otvorte <strong>Správa</strong> › <strong>Počítače</strong> alebo otvorte ponuku avatara a vyberte <strong>Vaše nastavenia</strong> › <strong>Vaše počítače</strong>. Ak ste počítač ešte nepripojili, otvorí sa karta inštalácie. Výberom možnosti <strong>Počítače</strong> zobrazíte počítače, ktoré s vami už boli zdieľané.",
-      "Zoznam zobrazuje stav každého počítača, čas posledného zaznamenania, ako ho môžete používať a koľko sedení môžete otvoriť. <strong>Vaše</strong> označuje počítač, ktorý ste pripojili. Pri zdieľanom počítači sa zobrazí jeho vlastník, tím alebo projekt, ak k tejto informácii máte prístup."
+      "Vyberte tím a potom otvorte <strong>Správa</strong> › <strong>Počítače</strong> alebo otvorte ponuku avatara a vyberte <strong>Vaše nastavenia</strong> › <strong>Vaše počítače</strong>. Počítače, ktoré s vami ostatní zdieľajú, nájdete nad postupom nastavenia. Ak sa zoznam nenačíta, vyberte <strong>Skúsiť znova</strong>.",
+      "Zoznam zobrazuje stav každého počítača, čas posledného zaznamenania, ako ho môžete používať a koľko sedení môžete otvoriť. <strong>Vaše</strong> označuje počítač, ktorý ste pripojili. Pri zdieľanom počítači sa zobrazí jeho vlastník, tím alebo projekt, ak k tejto informácii máte prístup. Ponuka zdieľania sa zobrazí len vtedy, ak môžete počítač spravovať."
     ],
     "items": [
-      "Otvorte riadok a zobrazte <strong>Prehľad</strong>, stav pripojenia počítača a jeho možnosti. Pomocou <strong>Sedenia</strong> v hlavičke nájdite sedenia naprieč svojimi počítačmi.",
+      "Otvorte riadok počítača. Na karte <strong>Prehľad</strong> uvidíte stav pripojenia a možnosti počítača. Všetky relácie nájdete na stránke so zoznamom pod položkou <strong>Relácie počítačov</strong>. Ak sa ďalšie relácie nenačítajú, vyberte <strong>Skúsiť znova</strong> a načítajte chýbajúcu stránku. Keď už nie je k dispozícii ďalšia stránka, tlačidlo zmizne a načítané relácie zostanú viditeľné.",
       "Pri počítačoch projektu otvorte <strong>Nastavenia</strong> projektu › <strong>Počítače</strong>. Ak zmena miestneho priečinka vyžaduje vaše schválenie, použite nad zoznamom <strong>Skontrolovať úpravy</strong>.",
-      "<strong>Online</strong> znamená, že počítač je pripojený. Na stránke počítača skontrolujte <strong>Ľudia</strong> a <strong>Agenti</strong> a overte prístup. Ak je počítač <strong>Offline</strong> alebo <strong>Vypnuté</strong>, postupujte podľa <recovery>Obnoviť počítač online</recovery>."
+      "<strong>Online</strong> znamená, že počítač je pripojený. Na stránke počítača skontrolujte <strong>Ľudia</strong> a <strong>Agenti</strong> a overte prístup. Ak je počítač <strong>Offline</strong> alebo <strong>Vypnuté</strong>, postupujte podľa <recovery>Obnoviť počítač online</recovery>.",
+      "Ak je zoznam relácií prázdny, požiadajte agenta s prístupom k počítaču, aby spustil reláciu. Ak Nessie čaká na T3 Code, nechajte T3 Code aj Nessie Computer spustené. Ak vyberiete zdroj, správa o prázdnom zozname sa týka iba tohto zdroja."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Otvorte počítač v časti <strong>Počítače</strong>.",
       "Ak ho chcete premenovať, stlačte názov hore na stránke, napíšte nový názov a potvrďte ho. Premenovať ho môžu iba správcovia počítača.",
       "Na karte <strong>Prehľad</strong> si prečítajte <strong>Práve teraz</strong>: stav počítača a počet bežiacich sedení. <strong>Zobraziť sedenia</strong> ich otvorí.",
-      "Prečítajte si <strong>Nastavené v Nessie</strong>, kde uvidíte názov, <strong>Agenti, ktorí ho môžu používať</strong> a <strong>Kto ho môže používať</strong>. Správcovia ich môžu zmeniť tlačidlami <strong>Vybrať agentov</strong> a <strong>Zmeniť</strong>.",
+      "Prečítajte si <strong>Nastavené v Nessie</strong>, kde uvidíte názov, <strong>Agenti, ktorí ho môžu používať</strong> a <strong>Kto ho môže používať</strong>. Správcovia ich môžu zmeniť tlačidlami <strong>Vybrať agentov</strong> a <strong>Zmeniť</strong>. Ak sa nastavenia prístupu nenačítajú, vyberte <strong>Skúsiť znova</strong> a skontrolujte, ktoré zmeny sa uložili.",
       "Prečítajte si časť s nadpisom <strong>Nastavené na</strong> a za ním názov počítača, kde je uvedené, čo bolo povolené priamo na stroji: <strong>Priečinky, ktoré môžu agenti čítať</strong>, <strong>Programy, ktoré môžu agenti spúšťať (nástroje príkazového riadka)</strong>, <strong>Aplikácie, ktoré môžu agenti používať</strong> a <strong>AI, ktorá beží na tomto počítači</strong>. Tieto nastavenia meníte v Nessie Computer na danom stroji, nie v Nessie, a zoznamy vidia iba správcovia počítača."
     ],
     "after": [
-      "V Nessie Desktop ponúka počítač, ktorý používate, aj možnosť <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong>."
+      "V Nessie Desktop ponúka počítač, ktorý používate, aj možnosť <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong>. Ak sa stav nenačíta, vyberte možnosť <strong>Skúsiť znova</strong>. Stav tak skontrolujete bez opakovania akcie."
     ]
   },
   "activity": {

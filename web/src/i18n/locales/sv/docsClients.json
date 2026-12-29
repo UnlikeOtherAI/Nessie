@@ -138,6 +138,7 @@
     ],
     "after": [
       "Om utkastet säger att skickandet delar ett dokument eller en video från <strong>Dokument</strong>, skapar skickandet eller schemaläggningen en länk som vem som helst kan öppna. För att stänga den länken öppnar du <publicDocument>dokumentets delningsinställningar</publicDocument> och stänger av <strong>Vem som helst med länken kan visa</strong>.",
+      "Om en fil hindrar dig från att skicka mejlet tar du bort filen från utkastet. Nessie kontrollerar de återstående filerna igen.",
       "En teamägare eller administratör skriver företagets signatur, och du fyller i dina egna uppgifter: se <emailAddresses>Ställ in företagets e-postadresser och signaturer</emailAddresses>.",
       "Om leveransen inte har bekräftats ska du kontrollera skickade meddelanden hos din e-postleverantör innan du skriver ett nytt.",
       "Om utkastet inte kan redigeras säkert eller ändringen inte har bekräftats bör du kontrollera utkastet i Gmail innan du börjar skriva ett nytt mejl.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendrar bredvid dina konversationer",
     "items": [
-      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong> för <strong>Dina dagar</strong>, <strong>Team</strong> och <strong>Pass</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten. Den delade kalendern visar deltagarna.",
-      "Under kalendern förklarar en lista vad varje färg betyder.",
+      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong> för <strong>Dina dagar</strong>, <strong>Team</strong> och <strong>Pass</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten. Den delade kalendern visar deltagarna. Nya händelser och arbetspass börjar på den valda dagen. I vecko- och listvyn används dagens datum om det syns, annars den första dagen som visas.",
+      "På webben visas lediga tider när Nessie har kontrollerat när de valda personerna är lediga på de datum du valt. Under kalendern förklarar en lista vad varje färg betyder. När du bokar ett möte väntar du tills gruppmedlemmarnas adresser har lästs in. Kontrollera sedan gästerna och lägg till adresser som saknas.",
       "Om du inte får någon bekräftelse på att mötet har skapats bör du kontrollera kalendern innan du skickar inbjudningarna igen."
     ]
   },

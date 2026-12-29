@@ -43,6 +43,7 @@ internal class AdminAgentForm(
     /** What the assistant changed and nobody has agreed to yet. */
     var proposed by mutableStateOf<Set<AdminAgentSetting>>(emptySet())
     var proposedTools by mutableStateOf<Map<String, Boolean>>(emptyMap())
+    var pendingToolSelection by mutableStateOf<Set<String>?>(null)
     var funding by mutableStateOf(funding)
     var needsReselect by mutableStateOf(false)
     var tiers by mutableStateOf<AdminAgentTiers?>(null)
@@ -54,10 +55,17 @@ internal class AdminAgentForm(
     var organizationModels by mutableStateOf(false)
         private set
     private var tiersSettled by mutableStateOf(false)
+    var retryingLevels by mutableStateOf(false)
+        private set
+    var retryingCatalogue by mutableStateOf(false)
+        private set
     private var catalogueSettled by mutableStateOf(false)
     private var modelProblem by mutableStateOf<String?>(null)
     private var catalogue by mutableStateOf<List<AdminAgentOption>>(emptyList())
     private var owned by mutableStateOf<List<AdminAgentOption>>(emptyList())
+    private enum class PrivateRead { Loading, Ready, Failed }
+    private var privateRead by mutableStateOf(PrivateRead.Loading)
+    var privateModelRetry by mutableIntStateOf(0)
 
     // What saving needs to remember between two writes.
     /** Outlives the page, so leaving it still sends what was typed last. */
@@ -87,7 +95,15 @@ internal class AdminAgentForm(
     val storedTier: AdminAgentTier?
         get() = agent?.takeIf { it.provider.isEmpty() }?.let { AdminAgentTier.of(it.value.text("modelTier")) }
     val personalPlan: Boolean get() = draft.model.provider == "executor/chatgpt"
-    val loadingModels: Boolean get() = !tiersSettled || !catalogueSettled && options.isEmpty()
+    val privateModelsFailed: Boolean get() = privateCreate && privateRead == PrivateRead.Failed
+    val catalogueFailure: String? get() = if (!privateCreate && catalogue.isEmpty()) modelProblem else null
+    val modelListUnread: Boolean
+        get() = if (privateCreate) privateRead != PrivateRead.Ready else !catalogueSettled || catalogueFailure != null
+    val loadingModels: Boolean
+        get() {
+            val waiting = if (privateCreate) privateRead == PrivateRead.Loading else !catalogueSettled
+            return !tiersSettled || waiting && options.isEmpty()
+        }
     val noTierOffered: Boolean get() = tiersSettled && tiers?.offers?.isEmpty() == true
     val selected: AdminAgentOption? get() = option(draft.model)
 
@@ -164,12 +180,21 @@ internal class AdminAgentForm(
     }
 
     /** What stopped the models from being offered, when that leaves nothing to choose. */
-    val modelRefusal: String?
-        get() = when {
-            modelOnly && funding == null -> session.adminText("settingsConnections.funding.failed")
-            options.isEmpty() -> modelProblem
-            else -> null
-        }
+    val fundingRefusal: String?
+        get() = if (modelOnly && funding == null) session.adminText("settingsConnections.funding.failed") else null
+
+    /** Apply the accepted window to both catalogues without bringing back a model the person left. */
+    fun entered(key: AdminAgentModelKey, tokens: Int) {
+        fun updated(option: AdminAgentOption) = if (option.key == key && option.needsContext) {
+            option.copy(context = tokens, contextSource = "entered")
+        } else option
+        catalogue = catalogue.map(::updated)
+        owned = owned.map(::updated)
+        val current = selected ?: return
+        if (current.key != key || !current.needsContext || current.disabled) return
+        needsReselect = agent != null
+        save.choose(current)
+    }
 
     suspend fun loadModels() {
         coroutineScope {
@@ -197,17 +222,45 @@ internal class AdminAgentForm(
         catalogueSettled = true
     }
 
+    suspend fun retryCatalogue() {
+        if (catalogueFailure == null || retryingCatalogue) return
+        retryingCatalogue = true
+        try {
+            loadCatalogue()
+            checkComputer()
+        } finally {
+            retryingCatalogue = false
+        }
+    }
+
     private suspend fun loadTiers() {
         val path = AdminAgentPath.query("/api/v1/inference/tiers", "agentId" to agent?.id.orEmpty())
         attempt { session.get(path) }?.let { tiers = AdminAgentTiers(it) }
         tiersSettled = true
     }
 
+    suspend fun retryLevels() {
+        if (tiers != null || !tiersSettled || retryingLevels) return
+        retryingLevels = true
+        try {
+            loadTiers()
+            presetModel()
+        } finally {
+            retryingLevels = false
+        }
+    }
+
     /** The models only their owner may use, for an agent only its owner will see. */
     suspend fun loadOwned() {
         if (!privateCreate || owned.isNotEmpty()) return
+        privateRead = PrivateRead.Loading
         val answer = attempt { session.envelope("/api/v1/agents/models?scope=private_create") }
-        owned = answer?.let(::models).orEmpty()
+        if (answer == null) {
+            privateRead = PrivateRead.Failed
+            return
+        }
+        owned = models(answer)
+        privateRead = PrivateRead.Ready
     }
 
     private fun models(answer: JSONObject): List<AdminAgentOption> =
@@ -244,6 +297,7 @@ internal class AdminAgentForm(
         val chosen = selected
         if (agent == null || chosen == null || !chosen.usesComputer) return
         val reason = attempt { session.get(AdminAgentPath.agent(agent.id, "/availability")) }?.text("reason")
+        if (selected?.key != chosen.key) return
         needsReselect = reason == "needs_reauthorization" ||
             (chosen.teamCodex || chosen.ownCodex) && reason == "policy_denied"
     }
@@ -266,13 +320,18 @@ internal class AdminAgentForm(
 
     // Making the agent.
 
+    val waitingForTools: Boolean get() = toolCatalog == null && draft.tools.isNotEmpty()
+
     val blocker: String?
         get() {
             val nameless = draft.name.isBlank()
             val modelless = selected == null || awaitsLending
             return when {
+                waitingForTools -> toolProblem ?: session.adminText("agents.designer.tools.loading")
                 personalPlan && draft.effort == AdminAgentEffort.Off.wire ->
                     session.adminText("agentPage.config.personalEffortRequired")
+                selected?.requiresContextEntry == true ->
+                    session.adminText("settingsConnections.localInference.context.required")
                 nameless && modelless ->
                     session.adminText("agents.designer.saveBlocked.create.nameAndModel")
                 nameless -> session.adminText("agents.designer.saveBlocked.create.name")
@@ -292,7 +351,7 @@ internal class AdminAgentForm(
         )
         if (picture.isNotEmpty()) body["avatarAttachmentId"] = picture
         if (draft.instructions.isNotBlank()) body["systemPrompt"] = draft.instructions.trim()
-        val policy = AdminAgentToolPolicy.build(toolCatalog?.tools.orEmpty(), draft.tools)
+        val policy = AdminAgentToolPolicy.forCreation(toolCatalog, draft.tools) ?: return null
         if (policy.isNotEmpty()) body["toolPolicy"] = policy
         val tier = model.tier
         if (model.usesComputer) {

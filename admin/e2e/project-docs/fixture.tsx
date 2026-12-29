@@ -1,5 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { KnowledgeDirectoryPageSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import { createPageTools } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -22,24 +22,48 @@ import '../../src/styles.css'
 // Real project Docs provider, Finder, editor and navigation; only API transport
 // is isolated. The paged list intentionally omits the canonical folder.
 const projectId = '70000000-0000-4000-8000-000000000001'
-const spaceId = '70000000-0000-4000-8000-000000000002'
 const params = new URLSearchParams(location.search)
+// A new document is deliberately restored by space and parent. Give each
+// manual recovery case its own space and let a tester start another sample
+// without deleting the unfinished draft in an earlier one.
+let sealMode = params.get('seal')
+const sample = params.get('sample') ?? '0'
+const slot = sealMode === 'refused' ? 3 : sealMode === 'conflict' ? 4 : 2
+const run = slot !== 2 && /^[1-9]\d{0,2}$/.test(sample) ? sample.padStart(3, '0') : '000'
+const spaceId = `70000000-0000-4000-8${run}-00000000000${slot}`
 let refused = params.get('state') === 'error'
 let releaseEnsure: (() => void) | undefined
 const ensureReady = params.get('state') === 'pending'
   ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
-const space = {
+let refuseFolder = ['retry', 'held'].includes(params.get('folder') ?? '')
+let refuseRename = params.get('rename') === 'retry'
+let releaseFolder: (() => void) | undefined
+const folderReady = params.get('folder') === 'held'
+  ? new Promise<void>(resolve => { releaseFolder = resolve }) : Promise.resolve()
+let refusedPageRead: string | null = null
+let releaseSeal: (() => void) | undefined
+const sealReady = sealMode === 'retry' || sealMode === 'held'
+  ? new Promise<void>(resolve => { releaseSeal = resolve }) : Promise.resolve()
+const space = KnowledgeSpaceResponseSchema.parse({
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
   memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
-} as unknown as KnowledgeSpaceRecord
+  organizationId: projectId, teamId: projectId, description: null, writeRestricted: false,
+  createdAt: '2026-10-13T12:00:00Z', updatedAt: '2026-10-13T12:00:00Z',
+  sensitivityTier: 'normal', createdBy: 'fixture-user', deletedAt: null,
+  sourceRef: 'fixture:project-documents', visibilityReason: 'Project readers', policyChainTrace: [],
+} satisfies KnowledgeSpaceRecord)
 const pages: KnowledgePageRecord[] = []
+const summary = (page: KnowledgePageRecord) => KnowledgePageSummarySchema.parse({
+  ...page,
+  latestVersion: page.latestVersion ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
+})
 const reads: string[] = []
 const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
   key: string; contentHash: string; parentPageId: string | null
   createdRevision: number; createdVersionId: string | null
 } }>()
-const writes: { path: string; body: unknown }[] = []
+const writes: { path: string; body: unknown; ifMatch?: string }[] = []
 type FixturePagePatch = Partial<SavePageInput> & { version?: boolean }
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
@@ -52,16 +76,36 @@ const get = async (path: string) => {
     return receipt
   }
   if (route === `/api/v1/knowledge/spaces/${spaceId}/pages`) return [...pages]
-  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return pages.map(page =>
-    KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
-      ...page.latestVersion, body: null, bodyRef: null, changeComment: null,
-    } : null }))
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return pages.map(summary)
+  // A successful write repairs the loaded Finder from this one row. It
+  // does not request the full page-summaries list a second time.
+  if (route?.startsWith('/api/v1/knowledge/directory/pages/')) {
+    const page = pages.find(item => route === `/api/v1/knowledge/directory/pages/${item.id}`)
+    if (!page) throw new ApiClientError('Page not found', 'NOT_FOUND', 404)
+    const parentPath: { id: string; title: string }[] = []
+    let parentId = page.parentPageId
+    while (parentId) {
+      const parent = pages.find(item => item.id === parentId)
+      if (!parent || parentPath.some(item => item.id === parent.id)) return unexpected(route)
+      parentPath.unshift({ id: parent.id, title: parent.title })
+      parentId = parent.parentPageId
+    }
+    return KnowledgeDirectoryPageSchema.parse({
+      page: summary(page), listInSpace: true, shared: null,
+      home: { spaceId, spaceName: space.name, rootKind: 'project', projectId,
+        projectName: space.name, ownerAgentId: null, parentPath },
+    })
+  }
   if (route === `/api/v1/knowledge/spaces/${spaceId}`) return space
   if (route === '/api/v1/knowledge/spaces') return []
   if (route === '/api/v1/tasks/projects') return [{ id: projectId, name: 'Email decisions' }]
   if (route === '/api/v1/agents') return []
   if (route?.startsWith('/api/v1/knowledge/pages/')) {
     const page = pages.find((item) => route === `/api/v1/knowledge/pages/${item.id}`)
+    if (page && page.id === refusedPageRead) {
+      refusedPageRead = null
+      throw new ApiClientError('Page temporarily unavailable', 'FAILED', 503)
+    }
     if (page) return page
     return []
   }
@@ -79,17 +123,25 @@ const client = {
       return space
     }
     if (path === `/api/v1/knowledge/spaces/${spaceId}/pages`) {
+      // Only document drafts use the creation-receipt path. A folder is
+      // published immediately, carries no content and has no first version.
+      const folder = body.kind === 'folder'
+      if (folder && refuseFolder) {
+        await folderReady
+        refuseFolder = false
+        throw new ApiClientError('Folder creation unavailable', 'FAILED', 503)
+      }
       const key = headers?.['Idempotency-Key']
-      if (!key) throw new Error('Document creation requires its idempotency key')
-      const existing = receipts.get(key)
+      if (!folder && !key) throw new Error('Document creation requires its idempotency key')
+      const existing = key ? receipts.get(key) : undefined
       if (existing) return existing.page
       const page = {
         organizationId: projectId, projectId, visibility: 'project', sensitivityTier: 'normal',
         taskId: null, createdBy: projectId, deletedAt: null, revision: 0, childPageIds: [],
         ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
         spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
-        status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
-        latestVersion: {
+        status: folder ? 'published' : 'draft', labels: [], metadata: null, summary: null, position: pages.length,
+        latestVersion: folder ? null : {
           id: `71000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
           pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
           body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
@@ -101,7 +153,7 @@ const client = {
         sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
       } satisfies KnowledgePageRecord
       pages.push(page)
-      receipts.set(key, { page, creation: {
+      if (key) receipts.set(key, { page, creation: {
         key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
         createdRevision: page.revision ?? 0, createdVersionId: page.latestVersion?.id ?? null,
       } })
@@ -110,10 +162,25 @@ const client = {
     if (path === '/api/v1/messaging/alerts/clear') return { count: 0 }
     return unexpected(path)
   },
-  patch: async (path: string, body: FixturePagePatch) => {
-    writes.push({ path, body })
+  patch: async (path: string, body: FixturePagePatch, headers?: Record<string, string>) => {
     const page = pages.find(item => path === `/api/v1/knowledge/pages/${item.id}`)
     if (!page) return unexpected(path)
+    writes.push({ path, body, ifMatch: headers?.['If-Match'] })
+    if (page.kind === 'folder' && refuseRename) {
+      refuseRename = false
+      throw new ApiClientError('Rename unavailable', 'FAILED', 503)
+    }
+    if (body.version && sealMode) {
+      const mode = sealMode
+      sealMode = null
+      await sealReady
+      if (mode === 'retry' || mode === 'refused') throw new ApiClientError('Version unavailable', 'FAILED', 503)
+      if (mode === 'conflict') {
+        pages[pages.indexOf(page)] = { ...page, title: 'Another editor’s revision', revision: (page.revision ?? 0) + 1 }
+        refusedPageRead = page.id
+        throw new ApiClientError('Page changed', 'KNOWLEDGE_PAGE_REVISION_CONFLICT', 409)
+      }
+    }
     const latestVersion = page.latestVersion
     const updated = {
       ...page,
@@ -139,6 +206,8 @@ Object.assign(window, { __projectDocsFixture: {
   settled: whenStackSettled,
   contentAdmitted: readTeamContentContext().key !== null,
   releaseEnsure: () => releaseEnsure?.(),
+  releaseFolder: () => releaseFolder?.(),
+  releaseSeal: () => releaseSeal?.(),
 } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue

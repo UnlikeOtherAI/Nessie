@@ -1,3 +1,4 @@
+import type { useUsers } from '../../../../facades/users/hooks'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +16,7 @@ import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ChannelAutomationsPanel } from '../ChannelAutomationsPanel'
+import { channelRoomLabel } from '../channel-header-presentation'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
 import { DetailsAgents } from './DetailsAgents'
 import { DetailsGeneral } from './DetailsGeneral'
@@ -30,7 +32,7 @@ type ConversationDetailsProps = {
   agentTools: readonly ChatTool[]
   /** Every agent that may be placed in a channel, global ones included. */
   agents: AgentRecord[]
-  allUsers: UserRecord[]
+  usersQuery: ReturnType<typeof useUsers>
   boundAgents: AgentRecord[]
   channel: ChannelRecord
   channelUsers: UserRecord[]
@@ -64,7 +66,7 @@ type ConversationDetailsProps = {
 export const ConversationDetails = ({
   agentTools,
   agents,
-  allUsers,
+  usersQuery,
   boundAgents,
   channel,
   channelUsers,
@@ -83,6 +85,7 @@ export const ConversationDetails = ({
   const offered = detailsSections(channel)
   const [section, selectSection] = useDetailsSection(channel.id, offered)
   const adding = route?.step === 'add-members'
+  const label = channelRoomLabel(channel, boundAgents.length === 1 ? boundAgents[0] : null)
 
   const addPeopleAction: PageHeaderAction[] | undefined =
     section === 'people' && !adding && canAddPeople(channel)
@@ -96,13 +99,21 @@ export const ConversationDetails = ({
       : undefined
 
   const body = adding ? (
-    <DetailsAddPeople allUsers={allUsers} channel={channel} channelUsers={channelUsers} currentUserId={currentUserId} />
+    <DetailsAddPeople
+      channel={channel}
+      channelUsers={channelUsers}
+      currentUserId={currentUserId}
+      key={channel.id}
+      usersQuery={usersQuery}
+    />
   ) : section === 'people' ? (
     <DetailsPeople
       assistantPresences={!isRoom(channel) && boundAgents.length === 1 ? personalAssistantPresences : undefined}
       channel={channel}
       channelUsers={channelUsers}
       currentUserId={currentUserId}
+      key={channel.id}
+      usersQuery={usersQuery}
     />
   ) : section === 'agents' ? (
     <DetailsAgents
@@ -113,20 +124,21 @@ export const ConversationDetails = ({
       personalAssistantPresences={personalAssistantPresences}
     />
   ) : section === 'notifications' ? (
-    <DetailsNotifications channel={channel} />
+    <DetailsNotifications channel={channel} key={channel.id} />
   ) : section === 'responses' ? (
     // Keyed by the room: another room's policy is never this one's edit.
     <DetailsResponses boundAgents={boundAgents} channel={channel} key={channel.id} />
   ) : section === 'automations' ? (
     <ChannelAutomationsPanel channelId={channel.id} />
   ) : section === 'webhooks' ? (
-    <DetailsWebhooks channel={channel} />
+    <DetailsWebhooks channel={channel} key={channel.id} />
   ) : (
     <DetailsGeneral
       agentCount={boundAgents.length}
       agentTools={agentTools}
       channel={channel}
       currentUserId={currentUserId}
+      label={label}
       onOpenFiles={() => void navigate(`/channels/${channel.id}?tab=files`)}
       onOpenTool={onOpenTool}
       peopleCount={channelUsers.length}
@@ -145,7 +157,7 @@ export const ConversationDetails = ({
       <ScreenHeader
         actions={addPeopleAction}
         backLabel={adding ? t('overhaul.backToPeople') : t('overhaul.backToConversation')}
-        eyebrow={isRoom(channel) ? `#${channel.label}` : channel.label}
+        eyebrow={isRoom(channel) ? `#${label}` : label}
         onBack={onClose}
         tabs={adding ? undefined : (
           <TabBar

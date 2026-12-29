@@ -25,6 +25,77 @@ class TableGridLogicTest {
         row("r1", 3, "name" to text("A"), "spend" to text("1")), row("r2", 5, "name" to text("B")),
     )
 
+    @Test
+    fun metadataChangesKeepDraftsAndViewSavesKeepSearch() {
+        val parts = TableQueryParts(hidden = listOf("email"))
+        val query = tableViewQuery("venues", parts, " Gull ")
+        assertEquals("Gull", query.search)
+        assertNull((query as TableQueryDocument.Records).query.select)
+        val view = TableView(
+            id = "view", tableId = "table", name = "To research", query = query,
+            layout = TableViewLayout.PLAIN.copy(hiddenColumns = parts.hidden), position = 1.0,
+            createdAt = "before", createdBy = "me", updatedAt = "now", updatedBy = "me", dropped = emptyList(),
+        )
+        val opened = TableViewSource(view)
+        val layout = view.layout.copy(widths = mapOf("name" to 180.0), footer = mapOf("spend" to "sum"))
+        assertEquals(opened, TableViewSource(view.copy(name = "Scout list", updatedAt = "later", layout = layout)))
+        assertFalse(opened == TableViewSource(view.copy(layout = TableViewLayout.PLAIN)))
+        assertFalse(opened == TableViewSource(view.copy(query = tableViewQuery("venues", parts, "Bay"))))
+        assertFalse(opened == TableViewSource(view.copy(id = "other")))
+    }
+
+    @Test
+    fun tickedRowsKeepTheLastIdOrRefuseTheEntireSelection() {
+        val ids = List(1601) { "r-$it" }
+        val filter = tableRowIdSets(ids) as TablePredicate.AnyOf
+        assertEquals(17, filter.conditionCount)
+        assertEquals(tableRowIdSets(listOf("r-1600")), filter.items.last())
+        assertNull(tableRowIdSets(emptyList()))
+        assertNull(tableRowIdSets(List(6001) { it.toString() }))
+    }
+
+    @Test
+    fun exportCapturesTheSearchBeforeTheNextRead() {
+        val parts = TableQueryParts(search = "Earlier")
+        val view = TableExportView("venues", parts, " Gull ", listOf("name", "email"))
+        assertTrue(view.parts.offersViewExport)
+        assertEquals("Gull", view.query.search)
+        val cleared = TableExportView("venues", view.parts, "", listOf("name", "email"))
+        assertFalse(cleared.parts.offersViewExport)
+        assertNull(cleared.query.search)
+    }
+
+    @Test
+    fun deletionNeedsTheSameViewSearchAndSelection() {
+        val first = TableQueryParts(search = "Gull")
+        val second = TableQueryParts(search = "Bay")
+        val all = TableRowSelection.All
+        fun target(
+            parts: TableQueryParts, selection: TableRowSelection?, view: String? = null,
+            shown: TableQueryParts = parts, search: String = parts.search,
+        ) = tableRowDeletion(view, parts, shown, search, selection, 75)
+        val pending = target(first, all)
+        assertEquals(75, pending?.count)
+        assertNull(target(first, all, search = "Bay"))
+        assertNull(target(second, null, shown = first))
+        assertFalse(target(first, all, view = "another") == pending)
+        assertFalse(target(second, all) == pending)
+        assertFalse(target(first, null) == pending)
+        val picked = TableRowSelection.Ids(setOf("r1"))
+        assertFalse(target(first, picked) == target(first, TableRowSelection.Ids(setOf("r2"))))
+        assertNull(target(TableQueryParts.EMPTY, null))
+        assertEquals(1, target(TableQueryParts.EMPTY, picked)?.count)
+    }
+
+    @Test
+    fun viewExportKeepsSortAndHiddenColumnsWithoutFiltering() {
+        assertFalse(TableQueryParts.EMPTY.offersViewExport)
+        val sorted = TableQueryParts(order = listOf(TableOrder("name", "asc")))
+        assertFalse(sorted.isNarrowed)
+        assertTrue(sorted.offersViewExport)
+        assertTrue(TableQueryParts(hidden = listOf("email")).offersViewExport)
+    }
+
     private fun column(
         key: String, type: TableColumnType, unit: String? = null, choices: List<TableChoiceOption> = emptyList(),
     ) = TableColumn(
@@ -124,6 +195,26 @@ class TableGridLogicTest {
         assertEquals(TablePastePlan(), plan(listOf(listOf("a")), TablePasteTarget(top = 0, left = 5)))
         val cleared = plan(listOf(listOf("")), TablePasteTarget(top = 0, left = 0, columns = 3))
         assertEquals(listOf("name", "email", "spend").associateWith { TableCell.Empty }, cleared.updates.first().values)
+    }
+
+    @Test
+    fun aSelectionFollowsOnlyAnIntactBlock() {
+        val before = listOf("a", "b", "c", "d")
+        fun start(vararg after: String) = TableGridShape.spanStart(2, 4, before, after.toList()) { it }
+        assertEquals(1, start("b", "c", "d"))
+        assertNull(start("a", "b", "other", "d"))
+        assertNull(start("a", "b", "c"))
+        assertNull(start("a", "c", "b", "d"))
+    }
+
+    @Test
+    fun aLiveReadCannotGrantAnOpenEditorPermissionToOverwriteANewerVersion() {
+        val old = row("r1", 3, "name" to text("Old"))
+        val latest = row("r1", 4, "name" to text("Theirs"))
+        assertEquals(old, tableEditBase(old, latest, "name", text("Mine")))
+        assertNull(tableEditBase(old, latest, "name", text("Old")))
+        assertNull(tableEditBase(old, latest, "name", text("Theirs")))
+        assertNull(tableEditBase(old, row("r2", 1), "name", text("Mine")))
     }
 
     @Test

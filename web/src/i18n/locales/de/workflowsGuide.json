@@ -27,21 +27,23 @@
     "title": "Einen Workflow zeichnen",
     "steps": [
       "Öffnen Sie <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Arbeitsabläufe</strong> und wählen Sie <strong>Neuer Workflow</strong>.",
-      "Geben Sie ihm im Feld oben einen Namen.",
-      "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Ein Workflow beginnt meist mit einem Trigger-Schritt.",
+      "Geben Sie ihm im Feld oben einen Namen. Wenn du die Seite vor dem Erstellen verlässt, öffne im selben Team und Browser erneut einen neuen Workflow, um deinen Entwurf wieder aufzurufen.",
+      "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Um mit einem Auslöser zu beginnen, wählen Sie <strong>Auslöser</strong> und dann den gewünschten Typ.",
       "Fügen Sie den nächsten Schritt über das <strong>+</strong> am Ausgang des vorherigen Schritts hinzu. Der neue Schritt wird danach platziert und verbunden.",
-      "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus.",
-      "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst."
+      "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus. An der Nummer einer JMESPath-Bedingung erkennen Sie das zugehörige Ergebnis und die Schaltfläche zum Entfernen. Im Web gelangst du mit der Tabulatortaste zum Namen des Schritts. Mit der Eingabe- oder Leertaste öffnest du seine Einstellungen.",
+      "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst. Wenn du den Editor verlässt, sendet Nessie alle noch ausstehenden Änderungen. Wenn die Verbindung beim Speichern abbricht, kannst du erneut speichern, ohne den Workflow zu starten."
     ],
     "items": [
-      "<strong>Verbindungen:</strong> Ziehen Sie vom Ausgang eines Schritts zum nächsten. Jeder Schritt muss Teil einer einzigen Kette sein. Ein Schritt hat eine ausgehende Verbindung, außer ein Klassifikator, der für jedes Ergebnis eine hat. Zweige können sich nicht wieder vereinen, und die Kette darf keine Schleife bilden.",
+      "<strong>Verbindungen:</strong> Ziehen Sie vom Ausgang eines Schritts zum nächsten. Im Web können Sie auch erst den Ausgang und dann den Eingang des nächsten Schritts per Klick, Tippen, Eingabe- oder Leertaste auswählen. Mit Esc brechen Sie ab. Jeder Schritt muss Teil einer einzigen Kette sein. Ein Schritt hat eine ausgehende Verbindung, außer ein Klassifikator, der für jedes Ergebnis eine hat. Zweige können sich nicht wieder vereinen, und die Kette darf keine Schleife bilden. Bei der Bewertung beginnt der erste Bereich immer bei 0. Wenn du einen Bereich hinzufügst, wird der letzte mit Platz für einen weiteren Startwert geteilt.",
       "<strong>Bewegen:</strong> <strong>Auswählen (V)</strong> zieht Schritte, und <strong>Verschieben (H)</strong> zieht die Zeichenfläche. <strong>Alle Schritte zeigen</strong> passt den ganzen Workflow auf den Bildschirm.",
       "<strong>Schritt entfernen:</strong> Wählen Sie ihn aus und wählen Sie <strong>Schritt entfernen</strong> oder drücken Sie Entf. Nessie fragt vorher nach, weil es kein Rückgängig gibt.",
       "<strong>In den Telefon-Apps:</strong> Ziehen Sie einen Schritt, um ihn zu verschieben. Um zwei Schritte zu verbinden, tippen Sie auf den Ausgang des ersten und wählen den nächsten aus der Liste."
     ],
     "after": [
-      "Speichert jemand anderes denselben Workflow, während Sie ihn bearbeiten, sagt die Kopfzeile <strong>Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.</strong> Wählen Sie <strong>Meine behalten</strong>, um Ihre Version zu speichern, oder <strong>Deren Version übernehmen</strong>, um die andere zu laden.",
-      "Sie können auch Ihren persönlichen Assistenten bitten, einen Workflow zu entwerfen, und ihn dann hier öffnen."
+      "Speichert jemand anderes denselben Workflow, während Sie ihn bearbeiten, sagt die Kopfzeile <strong>Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.</strong> Wählen Sie <strong>Meine behalten</strong>, um Ihre Version zu speichern, oder <strong>Deren Version übernehmen</strong>, um die andere zu laden. Beide Optionen stehen in der Warnung. Wenn Sie Ihre Änderungen behalten, überschreiben Sie die neuere Version. Wenn ein gespeicherter Workflow nicht geladen wird, versuche es erneut, um seine Schritte zu sehen. Wenn Sie die andere Version laden, ersetzen der Name und die Schritte des Workflows aus dieser Version Ihre Änderungen.",
+      "Sie können auch Ihren persönlichen Assistenten bitten, einen Workflow zu entwerfen, und ihn dann hier öffnen.",
+      "Wenn Sie im Web eine fehlgeschlagene Änderung rückgängig machen und wiederherstellen, erscheint Erneut versuchen wieder.",
+      "Wenn Sie im Web zurückgehen, während Nessie den Workflow erstellt, bleibt der Editor geschlossen. Spätere Änderungen bleiben im Entwurf erhalten."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Um ein Ergebnis von einem Schritt an den nächsten weiterzugeben, verwenden Sie <strong>Ausgabe eines vorherigen Schritts verwenden</strong> oder fügen Sie in ein Feld ein Merkmal wie <code>steps.STEP.output.result</code> in doppelten geschweiften Klammern ein. Nessie trägt es ein, wenn der Lauf ausgeführt wird.",
-      "Importierte Workflows können auch einen Schritt <strong>Umgebung starten</strong> enthalten."
+      "Importierte Workflows können auch einen Schritt <strong>Umgebung starten</strong> enthalten.",
+      "Wählen Sie im Transformationsschritt ein Feld aus den Beispieldaten aus, um seinen Wert zu sehen. Bleibt Quelle leer, wird der vollständige Pfad eingefügt. Geben Sie die Ausgabe eines früheren Schritts als Quelle an, beginnt der Pfad dort."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Bei <strong>Eine Option wählen</strong> nennen Sie zwei bis 16 Ergebnisse und beschreiben, wann jedes gewählt wird. Setzen Sie <strong>Mindestvertrauen (%)</strong>, damit zweifelhafte Antworten an <strong>Nicht sicher</strong> gehen. Bei 0 wird immer die beste Vermutung genommen.",
       "Bei <strong>Ja oder nein</strong> setzen Sie <strong>Ja ab (%)</strong> und beschreiben, falls hilfreich, was als Ja und was als Nein gilt.",
       "Bei <strong>Bewertung</strong> beschreiben Sie die <strong>Skala</strong> mit zwei bis zehn Stufen, die niedrigste zuerst, und teilen dann 0 bis 100 in bis zu acht <strong>Bereiche</strong> auf.",
-      "Wählen Sie für jedes Ergebnis <strong>Auf eigenem Weg fortfahren</strong> oder <strong>Hier beenden</strong>. Mindestens eines muss weitergehen.",
+      "Wählen Sie für jedes Ergebnis <strong>Auf eigenem Weg fortfahren</strong> oder <strong>Hier beenden</strong>. Mindestens eines muss weitergehen. Neue Optionen und Punktebereiche überspringen bereits vergebene Namen.",
       "Fügen Sie nach jedem Ergebnis über dessen eigenes <strong>+</strong> Schritte hinzu."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Einen fehlgeschlagenen oder blockierten Lauf beheben",
     "steps": [
-      "Wählen Sie in der Workflow-Liste <strong>Was ist fehlgeschlagen?</strong> oder öffnen Sie den Lauf über seine Installation.",
+      "Wählen Sie in der Workflow-Liste <strong>Was ist fehlgeschlagen?</strong> oder öffnen Sie den Lauf über seine Installation. Wenn sich ein Link zu einem Lauf oder Ticketplan nicht öffnen lässt, wählen Sie „Erneut versuchen“. Beim Schließen des Laufs wird seine ID aus der Browseradresse entfernt.",
       "Lesen Sie den Fehler im Lauf und im fehlgeschlagenen Schritt. <strong>Eingabe</strong> und <strong>Ausgabe</strong> zeigen, was der Schritt erhalten und zurückgegeben hat.",
       "Beheben Sie die Ursache und wählen Sie dann <strong>Erneut versuchen</strong>. Nessie startet einen neuen Lauf und zeigt, welchen Lauf er wiederholt."
     ],
@@ -146,7 +149,8 @@
       "<strong>Überspringen</strong> übergeht einen wartenden oder blockierten Schritt."
     ],
     "after": [
-      "Diese Steuerungen sind für Eigentümer und Administratoren der Organisation gedacht. Ein Lauf, der mit <strong>Dieser Workflow läuft als Dienst. Damit dieser Agentenschritt ausgeführt werden kann, muss eine Person den Workflow starten.</strong> fehlschlägt, wurde automatisch gestartet. Wählen Sie <strong>Lauf starten</strong>, um ihn mit Ihren eigenen Berechtigungen auszuführen."
+      "Diese Steuerungen sind für Eigentümer und Administratoren der Organisation gedacht. Ein Lauf, der mit <strong>Dieser Workflow läuft als Dienst. Damit dieser Agentenschritt ausgeführt werden kann, muss eine Person den Workflow starten.</strong> fehlschlägt, wurde automatisch gestartet. Wählen Sie <strong>Lauf starten</strong>, um ihn mit Ihren eigenen Berechtigungen auszuführen.",
+      "Wenn Sie einen Lauf pausieren oder abbrechen, verschwinden die Schaltflächen zur Genehmigung. Wählen Sie <strong>Lauf aktualisieren</strong>, um den Status zu prüfen."
     ]
   },
   "transfer": {

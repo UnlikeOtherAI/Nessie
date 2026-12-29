@@ -40,6 +40,16 @@ test('a new-conversation retry restores its exact message key, recipients and fi
     text: 'masked first message',
   })
   assert.equal(channelConversationDraftIsEmpty(restored!), false)
+  const agentOnly = reviveChannelConversationDraft({
+    ...stored, sendAttempt: { ...stored.sendAttempt, channelMentionUserIds: [] },
+  })
+  assert.deepEqual(agentOnly?.sendAttempt?.channelMentionUserIds, [], 'an explicit empty human audience survives retry')
+  const picked = reviveChannelConversationDraft({
+    ...stored, sendAttempt: {
+      ...stored.sendAttempt, recipients: [{ id: 'sam', kind: 'user' }], channelMentionUserIds: ['sam', 'removed'],
+    },
+  })
+  assert.deepEqual(picked?.sendAttempt?.channelMentionUserIds, ['sam'])
   assert.deepEqual(restored?.sendAttempt?.creditBudgetIntent, { limitCredits: '12.75' })
   assert.equal(reviveChannelConversationDraft({ ...stored, sendAttempt: { clientMessageId: '' } })?.sendAttempt, undefined)
 

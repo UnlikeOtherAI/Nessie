@@ -28,15 +28,43 @@ const NO_KEY = { kind: 'person', provider: 'hubspot', objectId: '', recordId: ''
 export const useRecordPerson = (key: (AssignmentTarget & { teamId: string }) | null): RecordPerson => {
   const api = useApiClient()
   const assignments = useRecordAssignments(key ?? NO_KEY, Boolean(key))
-  const identities = assignments.data?.identities ?? []
-  const contactIds = [...new Set(identities.map((row) => row.contactId))]
+  const identities = key && assignments.isSuccess ? assignments.data.identities : []
+  const links = new Map<string, string[]>()
+  for (const { contactId, id } of identities) {
+    const existing = links.get(contactId)
+    if (existing) existing.push(id)
+    else links.set(contactId, [id])
+  }
+  const contactIds = [...links.keys()]
   const details = useQueries({ queries: contactIds.map((id) => contactDetailQuery(api, id)) })
-  const contacts = details.flatMap((query) => query.data?.status === 'ready' ? [query.data.contact] : [])
+  // The first contact owns Conversations, History and the language editor. Omitting a
+  // slow or failed read here would silently give those controls to the next contact.
+  const contacts: PersonContact[] = []
+  let incomplete = false
+  details.forEach((query, index) => {
+    if (query.isPending) return
+    const contact = query.isSuccess && query.data.status === 'ready' ? query.data.contact : null
+    if (contact && contact.id === contactIds[index] && contact.teamId === key?.teamId
+      && links.get(contact.id)?.every((id) => contact.identities.some((row) => row.id === id))) contacts.push(contact)
+    else incomplete = true
+  })
+  const isError = Boolean(key) && (assignments.isError || incomplete)
+  const isPending = Boolean(key) && !isError && (assignments.isPending || details.some((query) => query.isPending))
   return {
-    contacts,
+    contacts: isPending || isError ? [] : contacts,
     linkedIdentityIds: new Set(identities.map((row) => row.id)),
-    isPending: Boolean(key) && (assignments.isPending || details.some((query) => query.isPending)),
-    isError: assignments.isError,
-    refetch: () => void assignments.refetch(),
+    isPending,
+    isError,
+    refetch: async () => {
+      if (!key) return
+      // A merge can move addresses to an already loaded survivor. Refresh that
+      // contact too, without fetching the removed contact again.
+      const refreshed = await assignments.refetch()
+      if (!refreshed.isSuccess) return
+      const current = new Set(refreshed.data.identities.map((row) => row.contactId))
+      contactIds.forEach((id, index) => {
+        if (current.has(id)) void details[index]?.refetch()
+      })
+    },
   }
 }

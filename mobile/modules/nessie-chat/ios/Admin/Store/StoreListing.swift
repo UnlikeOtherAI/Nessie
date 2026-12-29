@@ -117,8 +117,9 @@ struct StoreListingScreen: View {
   private func publication(_ listing: ChatValue) -> String {
     let publisher = listing["publisherName"].text
     let published = listing["publishedAt"].text
+    guard !published.isEmpty else { return "" }
     let by = publisher.isEmpty ? "" : adminText("agentStore.listing.publishedBy", ["name": publisher])
-    guard listing["version"] != .null && !published.isEmpty else { return by }
+    guard listing["version"] != .null else { return by }
     let line = adminText(
       "agentStore.listing.versionLine",
       ["date": StoreText.date(published), "number": String(listing["version"].count)])

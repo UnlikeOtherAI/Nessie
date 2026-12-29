@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jika draf menyatakan bahwa pengiriman akan membagikan dokumen atau video dari <strong>Dokumen</strong>, pengiriman atau penjadwalan membuat tautan yang bisa dibuka siapa pun. Untuk membuat tautan itu tidak berfungsi lagi, buka <publicDocument>kontrol berbagi dokumen</publicDocument> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
+      "Jika ada file yang menghalangi pengiriman email, hapus file tersebut dari draf. Nessie akan memeriksa kembali file yang tersisa.",
       "Pemilik atau admin organisasi menulis tanda tangan perusahaan, dan Anda mengisi detail Anda sendiri: lihat <emailAddresses>Atur alamat email dan tanda tangan perusahaan</emailAddresses>.",
       "Jika pengiriman belum dikonfirmasi, periksa folder Terkirim di layanan email Anda sebelum menulis pesan lain.",
       "Jika draf tidak dapat diedit dengan aman atau perubahan belum dikonfirmasi, periksa draf di Gmail sebelum memulai email baru.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalender di samping percakapan Anda",
     "items": [
-      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong> untuk <strong>Hari Anda</strong>, <strong>Tim</strong>, dan <strong>Shift</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Kalender bersama menampilkan peserta.",
-      "Di bawah kalender, daftar menjelaskan arti setiap warna.",
+      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong> untuk <strong>Hari Anda</strong>, <strong>Tim</strong>, dan <strong>Shift</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Kalender bersama menampilkan peserta. Acara dan giliran kerja baru dimulai pada hari yang dipilih. Tampilan minggu dan daftar menggunakan hari ini jika terlihat, atau hari pertama yang ditampilkan jika tidak.",
+      "Di web, waktu luang muncul setelah Nessie memeriksa ketersediaan orang yang Anda pilih pada tanggal yang ditentukan. Di bawah kalender, daftar menjelaskan arti setiap warna. Saat menjadwalkan rapat, tunggu hingga alamat rekan satu tim dimuat. Lalu periksa daftar tamu dan tambahkan alamat yang belum tercantum.",
       "Jika Anda belum menerima konfirmasi bahwa rapat berhasil dibuat, periksa kalender sebelum mengirim ulang undangan."
     ]
   },

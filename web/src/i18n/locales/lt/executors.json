@@ -87,7 +87,7 @@
       "heading": "Prijungimas patvirtina mašiną, o asmuo — patvirtina ją",
       "twoSided": "Prijungimas yra dvipusis įrodymas. Nessie Computer prašo „Nessie“ aštuonženklio susiejimo kodo, kuris galioja dešimt minučių ir veikia vieną kartą; „Nessie“ saugo tik tai, ko reikia tam bandymui rasti. Pasibaigus kodo galiojimui, jau susieto kompiuterio ryšys nenutrūksta.",
       "machine": "Mašinoje Nessie Computer sugeneruoja Ed25519 raktų porą, saugo ją saugykloje, apsaugotoje OS ir pasiekiamoje tik savininkui, ir įrašo tiksliai pasirašytą užklausą į diską <em>prieš</em> bet kokį tinklo kvietimą — todėl prarastas atsakymas gali būti kartojamas su tuo pačiu paruoštu raktu, o ne tyliai prisijungiama du kartus. „Nessie“ saugo viešąjį raktą ir jo pirštų atspaudą. Privataus rakto ji niekada nesaugo.",
-      "confirm": "Atidarykite <strong>Pridėti kompiuterį</strong> skiltyje <strong>Kompiuteriai</strong> arba programoje vykdykite <strong>Atidaryti Nessie ir užbaigti</strong>. Įveskite kodą ir prieš prijungdami patikrinkite rodomą kompiuterį bei komandą.",
+      "confirm": "Atidarykite <strong>Pridėti kompiuterį</strong> skiltyje <strong>Kompiuteriai</strong> arba programoje vykdykite <strong>Atidaryti Nessie ir užbaigti</strong>. Įveskite kodą ir prieš prijungdami patikrinkite rodomą kompiuterį bei komandą. Jei bendrinti nepavyks, galite bandyti dar kartą iš naujo nesirinkdami žmonių. Prijungus kompiuterį iš naujo, esamos teisės išlieka. Jas galite pakeisti kompiuterio puslapio skirtuke Žmonės.",
       "lostKey": "Mašina, kuri praranda savo raktą, negali atgauti savo įrašo. Ji atjungiama ir vėl prijungiama kaip naujas kompiuteris. Raktų keitimas, priešingai, yra vienas sandoris, pasirašytas tiek senuoju, tiek naujuoju raktu."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Raskite savo kompiuterius",
     "text": [
-      "Pasirinkite komandą, tada atidarykite <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> arba atidarykite savo avataro meniu ir pasirinkite <strong>Jūsų nustatymai</strong> › <strong>Jūsų kompiuteriai</strong>. Jei dar neprijungėte kompiuterio, pateksite į diegimo skirtuką. Pasirinkite <strong>Kompiuteriai</strong>, kad pamatytumėte su jumis jau bendrinamas mašinas.",
-      "Sąraše rodoma kiekvieno kompiuterio būsena, kada jis paskutinį kartą buvo matomas, kaip galite jį naudoti ir kiek seansų galite atidaryti. <strong>Jūsų</strong> nurodo jūsų prijungtą mašiną. Bendrinamame kompiuteryje nurodomas jo savininkas, komanda arba projektas, kurio informaciją galite matyti."
+      "Pasirinkite komandą, tada atidarykite <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> arba atidarykite savo avataro meniu ir pasirinkite <strong>Jūsų nustatymai</strong> › <strong>Jūsų kompiuteriai</strong>. Kompiuteriai, kuriais su jumis dalijasi kiti, rodomi virš sąrankos veiksmų. Jei sąrašas neįkeliamas, pasirinkite <strong>Bandyti dar kartą</strong>.",
+      "Sąraše rodoma kiekvieno kompiuterio būsena, kada jis paskutinį kartą buvo matomas, kaip galite jį naudoti ir kiek seansų galite atidaryti. <strong>Jūsų</strong> nurodo jūsų prijungtą mašiną. Bendrinamame kompiuteryje nurodomas jo savininkas, komanda arba projektas, kurio informaciją galite matyti. Bendrinimo meniu rodomas tik tada, kai turite teisę tvarkyti kompiuterį."
     ],
     "items": [
-      "Atidarykite eilutę, kad pamatytumėte <strong>Apžvalgą</strong>, kompiuterio ryšio būseną ir ką jis gali atlikti. Naudokite antraštės <strong>Seansai</strong>, kad rastumėte seansus visuose savo kompiuteriuose.",
+      "Atverkite eilutę. Skiltyje <strong>Apžvalga</strong> matysite ryšio būseną ir kompiuterio galimybes. Norėdami peržiūrėti visus seansus, sąrašo puslapyje pasirinkite <strong>Kompiuterių seansai</strong>. Jei nepavyksta įkelti daugiau seansų, pasirinkite <strong>Bandyti dar kartą</strong>, kad įkeltumėte trūkstamą puslapį. Kai nėra naujo puslapio, mygtukas dingsta, o įkelti seansai lieka matomi.",
       "Projekto kompiuteriams atidarykite projekto <strong>Nustatymai</strong> › <strong>Kompiuteriai</strong>. Jei vietinio aplanko pakeitimui reikia jūsų patvirtinimo, virš sąrašo naudokite <strong>Peržiūrėti pakeitimus</strong>.",
-      "<strong>Prisijungęs</strong> reiškia, kad mašina prijungta. Kompiuterio puslapyje patikrinkite <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad sužinotumėte apie prieigą. Jei mašina yra <strong>Neprisijungusi</strong> arba <strong>Išjungta</strong>, vykdykite <recovery>Grąžinti kompiuterį į tinklą</recovery>."
+      "<strong>Prisijungęs</strong> reiškia, kad mašina prijungta. Kompiuterio puslapyje patikrinkite <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad sužinotumėte apie prieigą. Jei mašina yra <strong>Neprisijungusi</strong> arba <strong>Išjungta</strong>, vykdykite <recovery>Grąžinti kompiuterį į tinklą</recovery>.",
+      "Jei seansų sąrašas tuščias, paprašykite prieigą prie kompiuterio turinčio agento pradėti seansą. Jei „Nessie“ laukia „T3 Code“, palikite „T3 Code“ ir „Nessie Computer“ veikti. Jei pasirinkote šaltinį, pranešimas, kad seansų nėra, taikomas tik tam šaltiniui."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Atidarykite kompiuterį iš <strong>Kompiuteriai</strong>.",
       "Norėdami jį pervardyti, paspauskite pavadinimą puslapio viršuje, įveskite naują pavadinimą ir patvirtinkite. Pervardyti gali tik kompiuterio administratoriai.",
       "Perskaitykite skirtuke <strong>Apžvalga</strong> skyrių <strong>Dabar</strong>: kompiuterio būseną ir kiek seansų vyksta. <strong>Žiūrėti seansus</strong> juos atidaro.",
-      "Perskaitykite <strong>Nustatyta Nessie</strong>, kad pamatytumėte pavadinimą, <strong>Agentai, kurie gali jį naudoti</strong> ir <strong>Kas gali jį naudoti</strong>. Administratoriai gali juos pakeisti su <strong>Pasirinkti agentus</strong> ir <strong>Keisti</strong>.",
+      "Perskaitykite <strong>Nustatyta Nessie</strong>, kad pamatytumėte pavadinimą, <strong>Agentai, kurie gali jį naudoti</strong> ir <strong>Kas gali jį naudoti</strong>. Administratoriai gali juos pakeisti su <strong>Pasirinkti agentus</strong> ir <strong>Keisti</strong>. Jei prieigos nustatymai neįkeliami, pasirinkite <strong>Bandyti dar kartą</strong> ir patikrinkite, kurie pakeitimai išsaugoti.",
       "Perskaitykite skyrių, kurio antraštė <strong>Nustatyta kompiuteryje</strong>, o po ja — kompiuterio pavadinimas: ką leista pačiame kompiuteryje. Tai <strong>Aplankai, kuriuos agentai gali skaityti</strong>, <strong>Programos, kurias agentai gali paleisti (komandinės eilutės įrankiai)</strong>, <strong>Programėlės, kurias agentai gali naudoti</strong> ir <strong>DI, veikiantis šiame kompiuteryje</strong>. Šiuos dalykus keičiate Nessie Computer tame kompiuteryje, o ne Nessie, ir sąrašus mato tik kompiuterio administratoriai."
     ],
     "after": [
-      "Nessie Desktop programoje kompiuteris, kuriuo naudojatės, taip pat siūlo <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>."
+      "Nessie Desktop programoje kompiuteris, kuriuo naudojatės, taip pat siūlo <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>. Jei nepavyksta įkelti būsenos, pasirinkite „<strong>Bandyti dar kartą</strong>“, kad patikrintumėte būseną nekartodami veiksmo."
     ]
   },
   "activity": {

@@ -10,6 +10,7 @@ import i18n, { initializeLocalization } from '../src/i18n/i18n'
 import { buildSubmitPayload, getEditState } from '../src/components/features/triggers/trigger-config'
 import {
   canRunTriggerNow,
+  getFormTriggerTypeLabel,
   getScheduleSummary,
   getTriggerTypeLabel,
 } from '../src/components/features/triggers/trigger-presentation'
@@ -66,6 +67,24 @@ test('the picker names a schedule in the reader\'s language, as every other opti
     assert.match(czech, /Plán/)
     assert.match(czech, /Běží podle plánu Cron nebo jednou v určený čas\./)
     assert.doesNotMatch(czech, /Schedule|Runs on a repeating schedule/)
+    assert.equal(getTriggerTypeLabel(record('manual')), 'Ruční spuštění')
+    assert.equal(getTriggerTypeLabel(record('interval')), 'Opakovaný interval')
+    assert.equal(getTriggerTypeLabel(record('event')), 'Systémová událost')
+    assert.equal(getTriggerTypeLabel(record('ticket_changed')), 'Změna úkolu')
+    assert.equal(getTriggerTypeLabel(record('document_changed')), 'Změna dokumentu')
+    const recurring = record('scheduled', { cron: '0 9 * * *', timezone: 'UTC' })
+    assert.equal(getTriggerTypeLabel(recurring), 'Plán Cron')
+    assert.equal(getFormTriggerTypeLabel('scheduled', 'cron'), 'Plán Cron')
+    assert.equal(getTriggerTypeLabel(record('scheduled')), 'Jednorázový plán')
+    assert.equal(getFormTriggerTypeLabel('scheduled', 'once'), 'Jednorázový plán')
+    for (const mode of ['create', 'edit'] as const) {
+      const form = { ...getEditState(recurring), name: 'Souhrn', cron: '  ' }
+      assert.deepEqual(buildSubmitPayload(form, mode, mode === 'edit' ? recurring : undefined),
+        { error: 'Vyberte, kdy se má opakovat.', field: 'cron' })
+      const once = buildSubmitPayload({ ...form, scheduleMode: 'once' }, mode,
+        mode === 'edit' ? record('scheduled') : undefined)
+      assert.deepEqual(once, { error: 'Zvolte datum a čas jednorázového spuštění.', field: 'nextRunAt' })
+    }
   } finally {
     await i18n.changeLanguage(previous)
   }
@@ -95,7 +114,7 @@ test('editing a document trigger posts its typed config back, clearing what was 
     instructions: { general: 'Review it.' },
   }
   const trigger = record('document_changed', stored)
-  const loaded = getEditState(trigger, [])
+  const loaded = getEditState(trigger)
   assert.equal(loaded.triggerType, 'document_changed')
   assert.deepEqual(loaded.document, {
     spaceId: stored.spaceId,
@@ -142,7 +161,7 @@ test('editing a ticket trigger posts its typed config back, never an event list'
     instructions: { general: 'Triage it. Comment a plan.' },
   }
   const trigger = record('ticket_changed', stored)
-  const form = { ...getEditState(trigger, []), name: 'Pick up' }
+  const form = { ...getEditState(trigger), name: 'Pick up' }
   const result = buildSubmitPayload(form, 'edit', trigger)
   assert.ok('payload' in result, JSON.stringify(result))
   assert.deepEqual(result.payload.config, {

@@ -4,7 +4,7 @@
     "find": {
       "title": "Waar je hem vindt",
       "items": [
-        "Open <strong>Docs</strong> en kies <strong>Tabellen</strong> in de eerste kolom. De tabellen van een project staan in dat project: open daar de <strong>Docs</strong> en kies bovenaan <strong>Tabellen</strong>.",
+        "Open <strong>Docs</strong> en kies <strong>Tabellen</strong> in de eerste kolom. De tabellen van een project staan in dat project: open daar de <strong>Docs</strong> en kies bovenaan <strong>Tabellen</strong>. Als de lijst met huidige of onlangs verwijderde tabellen niet wordt geladen, kun je het op dezelfde pagina opnieuw proberen.",
         "In Docs heeft een geopende spreadsheet, CSV- of Excel-bestand onder de acties <strong>Maak hiervan een tabel</strong>. Dat opent de import met dat bestand al gekozen.",
         "Wanneer een agent in een gesprek een tabel maakt of wijzigt, plaatst hij een kaart met <strong>Tabel openen</strong>."
       ]
@@ -24,7 +24,7 @@
         "Druk op <strong>Tabel maken</strong>. De tabel opent met drie kolommen die je kunt hernoemen of verwijderen: Naam, Notities en Klaar."
       ],
       "after": [
-        "De eerste tabel die je team maakt, duurt een paar seconden langer terwijl Nessie <strong>Tabellen worden klaargemaakt voor je team…</strong> toont. Niemand hoeft iets te doen."
+        "De eerste tabel die je team maakt, duurt een paar seconden langer terwijl Nessie <strong>Tabellen worden klaargemaakt voor je team…</strong> toont. Niemand hoeft iets te doen. Kom je terug nadat de configuratie is mislukt, kies dan Opnieuw proberen om een nieuw formulier te openen."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Open <strong>Tabellen</strong> in Docs en druk op <strong>Importeren</strong>, of gebruik <strong>Maak hiervan een tabel</strong> bij een bestand in Docs.",
         "Kies onder <strong>Waar staat de lijst?</strong> <strong>Bestand uploaden</strong> voor een CSV- of Excel-bestand, of <strong>Kies uit Documenten</strong>. Voor een Excel-bestand met meerdere werkbladen kies je één onder <strong>Welk werkblad?</strong>.",
-        "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden. Heeft het bestand geen kopregel, zet dan <strong>De eerste rij bevat de kolomnamen</strong> uit. De eerste rij wordt dan als rij geïmporteerd en de kolommen heten Kolom 1, Kolom 2 enzovoort tot je ze hernoemt.",
+        "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden. Heeft het bestand geen kopregel, zet dan <strong>De eerste rij bevat de kolomnamen</strong> uit. De eerste rij wordt dan als rij geïmporteerd en de kolommen heten Kolom 1, Kolom 2 enzovoort tot je ze hernoemt. Je kunt de instelling voor de koprij wijzigen totdat je de import start.",
         "Geef de <strong>Naam van de tabel</strong>, kies wie die mag zien en wijzigen en druk op de knop <strong>Importeren</strong> met het aantal rijen. Controleer het publiek van de tabel voordat je uit een beperkt document importeert.",
         "Je kunt de pagina tijdens het importeren verlaten. Als je de toegang tot het team verliest, stopt de import. De rijen die al zijn geïmporteerd, blijven in de tabel staan."
       ],
       "after": [
-        "Controleer na afloop van de import hoeveel rijen zijn geïmporteerd of overgeslagen en kies daarna <strong>Tabel openen</strong>."
+        "Als de documentruimten of de bestanden daarin niet laden, probeer het dan opnieuw in hetzelfde keuzevenster. Controleer na afloop van de import hoeveel rijen zijn geïmporteerd of overgeslagen en kies daarna <strong>Tabel openen</strong>. Als het voorbeeld, de doeltabel of de voortgang van de import niet wordt geladen, probeer het dan opnieuw. Dit start geen tweede import. Als u in de mobiele app het voorbeeld sluit en de import opnieuw opent, kiest u het bestand opnieuw."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Rijen en kolommen bewerken",
       "items": [
-        "<strong>Cellen.</strong> Klik op een cel om hem te selecteren. Typ, druk op Enter of dubbelklik om te bewerken. Enter slaat op en gaat omlaag, Tab slaat op en gaat naar rechts, Escape laat hem zoals hij was. Kopiëren en plakken werken voor één cel en voor een blok cellen.",
-        "<strong>Rijen.</strong> <strong>Rij toevoegen</strong> voegt een rij toe en zet de cursor in de eerste cel. Vink rijen aan in de linkermarge om ze samen te verwijderen of te exporteren.",
-        "<strong>Kolommen.</strong> De <strong>+</strong> aan het eind van de kop voegt een kolom toe. Het menu van elke kolom sorteert, filtert, verbergt, voegt een kolom ernaast in, bewerkt de kolom of verwijdert hem. Sleep een kop om een kolom te verplaatsen, of de rand om hem breder te maken.",
+        "<strong>Cellen.</strong> Klik op een cel om hem te selecteren. Typ, druk op Enter of dubbelklik om te bewerken. Enter slaat op en gaat omlaag, Tab slaat op en gaat naar rechts, Escape laat hem zoals hij was. Kopiëren en plakken werken voor één cel en voor een blok cellen. Als een rij tijdens het typen verschuift, gaat je wijziging mee. Als een vernieuwing het geselecteerde blok cellen opsplitst, vervalt de selectie. In de webversie wordt de wijziging in de cel bij het openen van het filter opgeslagen als de waarde geldig is.",
+        "<strong>Rijen.</strong> <strong>Rij toevoegen</strong> voegt een rij toe en zet de cursor in de eerste cel. Vink rijen aan in de linkermarge om ze samen te verwijderen of te exporteren. Een selectievakje in de eerste cel blijft leeg totdat je het aanvinkt. Je kunt een nieuwe rij invullen, ook als de zoekopdracht geen resultaten oplevert. De nieuwe rij blijft zichtbaar terwijl er meer rijen worden geladen.",
+        "Als je op het web een andere rij begint te bewerken terwijl de nieuwe rij wordt opgeslagen, blijft de cursor in het veld dat je bewerkt.",
+        "Op iOS en Android sluit het bevestigingsvenster voor verwijderen als de zoekopdracht, de weergave of de geselecteerde rijen veranderen.",
+        "<strong>Kolommen.</strong> De <strong>+</strong> aan het eind van de kop voegt een kolom toe. Het menu van elke kolom sorteert, filtert, verbergt, voegt een kolom ernaast in, bewerkt de kolom of verwijdert hem. Sleep een kop om een kolom te verplaatsen, of de rand om hem breder te maken. Klik op de kolomnaam om deze te wijzigen. Als je hier tekst typt of plakt, blijven de geselecteerde cellen ongewijzigd.",
         "<strong>Typen.</strong> Een kolom is Tekst, Lange tekst, Getal, Geheel getal, Ja/Nee, Datum, Datum en tijd, Keuze, E-mail, Link of Telefoon. <strong>Mag niet leeg zijn</strong> en <strong>Geen duplicaten</strong> zijn twee schakelaars in de instellingen van de kolom.",
-        "<strong>Een waarde die niet past</strong> houdt de cel open, met de reden eronder, bijvoorbeeld “Dat is geen getal.”",
+        "<strong>Een waarde die niet past</strong> houdt de cel open, met de reden eronder, bijvoorbeeld “Dat is geen getal.” Corrigeer op je telefoon de waarde in hetzelfde veld en tik op een ander veld om de waarde op te slaan. Corrigeer in de webversie de waarde of druk op Escape voordat je het filter of de weergave wijzigt.",
         "<strong>Het type van een kolom wijzigen</strong> vertelt je eerst of elke waarde omgezet kan worden, of hoeveel er leeg worden gemaakt, met <strong>Deze rijen tonen</strong> om ze te bekijken.",
         "<strong>Iemand anders heeft de rij eerder gewijzigd.</strong> De cel toont de nieuwste waarde en een melding zegt wie hem heeft gewijzigd. <strong>Mijn waarde gebruiken</strong> zet jouw waarde terug."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sorteren</strong> ordent de rijen op maximaal drie kolommen.",
         "<strong>Kolommen</strong> toont en verbergt kolommen.",
         "<strong>Samenvatten</strong> groepeert de rijen op één tot drie kolommen en toont per groep het <strong>Aantal rijen</strong> en, als je wilt, totalen, gemiddelden, de laagste of hoogste waarde, of hoeveel verschillende waarden een kolom heeft. Klik op een groep om de rijen te zien.",
-        "<strong>Deze tabel doorzoeken</strong> vindt rijen waarin een tekstkolom bevat wat je typt.",
+        "<strong>Deze tabel doorzoeken</strong> vindt rijen waarin een tekstkolom bevat wat je typt. Als je de zoekopdracht of het filter wijzigt, verdwijnt de selectie van rijen.",
         "De regel onder het raster kan een totaal per kolom tonen: <strong>Totaal toevoegen</strong>, en kies dan Ingevuld, Leeg, Verschillende waarden, Totaal, Gemiddelde, Laagste of Hoogste. Hij telt de rijen die het filter en de zoekopdracht tonen.",
         "<strong>Datums in een filter.</strong> Een datumkolom kan ook <strong>deze week</strong>, <strong>deze maand</strong>, <strong>vorige maand</strong> of <strong>in de laatste… dagen</strong> zijn.",
         "<strong>Datums in een overzicht.</strong> Wanneer je groepeert op een datumkolom, kies je <strong>per dag</strong>, <strong>per week</strong>, <strong>per maand</strong> of <strong>per jaar</strong>. Het begint met per maand."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Een weergave opslaan",
       "text": [
-        "Wanneer een filter, sortering of samenvatting actief is, verschijnt <strong>Opslaan als weergave</strong> in de balk. Geef de weergave een naam, bijvoorbeeld “Te onderzoeken”. Ze verschijnt als tabblad boven het raster, naast <strong>Alle rijen</strong>, voor iedereen die de tabel kan zien. Het menu van een weergave hernoemt haar, werkt haar bij met wat er wordt getoond, of verwijdert haar. Een weergave verwijderen verwijdert nooit rijen."
+        "Wanneer een filter, sortering of samenvatting actief is, verschijnt <strong>Opslaan als weergave</strong> in de balk. Geef de weergave een naam, bijvoorbeeld “Te onderzoeken”. Ze verschijnt als tabblad boven het raster, naast <strong>Alle rijen</strong>, voor iedereen die de tabel kan zien. Het menu van een weergave hernoemt haar, werkt haar bij met wat er wordt getoond, of verwijdert haar. Een weergave verwijderen verwijdert nooit rijen. Ga naar een ander tabblad en weer terug om de opgeslagen filters en zoekopdracht van de weergave te herstellen.",
+        "Je zoekopdracht, filters en sortering blijven behouden als je de weergave hernoemt, de kolombreedte aanpast of een totaal toevoegt. Als je een weergave opslaat of bijwerkt, kan iedereen die de tabel kan openen de opgeslagen zoekopdracht zien."
       ]
     },
     "export": {
       "title": "Exporteren",
       "steps": [
-        "Open het menu <strong>Meer</strong> van de tabel en kies <strong>Exporteren</strong>, of druk na een vraag op <strong>Deze rijen exporteren</strong>.",
-        "Kies de rijen die worden getoond of de hele tabel, en Excel of CSV.",
+        "Open het menu <strong>Meer</strong> van de tabel en kies <strong>Exporteren</strong>, of druk na een vraag op <strong>Deze rijen exporteren</strong>. Voor de weergegeven rijen gebruikt Nessie de zoekopdracht en filters die actief waren toen je het exportvenster opende.",
+        "Kies de rijen die worden getoond of de hele tabel, en Excel of CSV. Kies de weergegeven rijen om de sorteervolgorde te behouden en verborgen kolommen weg te laten. Als de selectie te groot is, selecteer je minder rijen of filter je de tabel en exporteer je de getoonde rijen.",
         "Druk op <strong>Downloaden</strong>. Het bestand wordt gedownload; een groot bestand toont eerst <strong>Je bestand wordt voorbereid…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Een tabel hoort bij het hele team, tenzij je hem tot een project beperkt. Dan ziet hem iedereen die het project kan zien: iedereen in het team bij een openbaar project, en de projectleden en de eigenaren en beheerders van de organisatie bij een beschermd project.",
         "Wie een tabel kan zien, kan de rijen en kolommen wijzigen. Geschiedenis en ongedaan maken zijn het vangnet.",
-        "Om te wijzigen wie een tabel kan zien, open je het menu <strong>Meer</strong>, kies je <strong>Tabelinstellingen</strong> en wijzig je <strong>Wie kan het zien en wijzigen</strong>. Een projecttabel voor het hele team openzetten wordt alleen aangeboden aan iemand die dat project kan wijzigen, en alleen aan een persoon, nooit aan een agent.",
+        "Om te wijzigen wie een tabel kan zien, open je het menu <strong>Meer</strong>, kies je <strong>Tabelinstellingen</strong> en wijzig je <strong>Wie kan het zien en wijzigen</strong>. Een projecttabel voor het hele team openzetten wordt alleen aangeboden aan iemand die dat project kan wijzigen, en alleen aan een persoon, nooit aan een agent. Kies de projectnaam in de lijst om de toegang tot één project te beperken. Alleen de lijst openen verandert de toegang niet.",
         "Een tabel die iemand niet kan zien, verschijnt niet in zijn lijst. Teams zien nooit de tabellen van andere teams."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Open in <strong>Docs</strong> de optie <strong>Tabellen</strong>, typ bij <strong>Een tabel op naam zoeken</strong> en open de tabel.",
         "Om die te hernoemen, tik je op de naam bovenaan, typ je de nieuwe en druk je op Enter. De naam kan ook worden gewijzigd via <strong>Meer</strong> → <strong>Tabelinstellingen</strong>.",
-        "Om iemand ernaartoe te sturen, kies je <strong>Meer</strong> → <strong>Link kopiëren</strong>. Die persoon heeft nog steeds toegang tot de tabel nodig om hem te openen.",
+        "Om iemand ernaartoe te sturen, kies je <strong>Meer</strong> → <strong>Link kopiëren</strong>. Die persoon heeft nog steeds toegang tot de tabel nodig om hem te openen. De link opent de geselecteerde opgeslagen weergave in de tabellen van het team. Niet-opgeslagen zoekopdrachten en filterwijzigingen gaan niet mee.",
         "Om hem te verwijderen, kies je <strong>Meer</strong> → <strong>Tabel verwijderen</strong> en bevestig je."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Ongedaan maken en geschiedenis",
       "items": [
-        "Verwijderde rijen, verwijderde kolommen en verwijderde tabellen worden 30 dagen bewaard en kunnen worden hersteld, of een persoon of een agent ze heeft verwijderd.",
-        "<strong>Geschiedenis</strong>, in het menu <strong>Meer</strong> van de tabel, toont elke wijziging, nieuwste eerst: wie wat wanneer heeft gewijzigd. Een item voor verwijderde rijen of een verwijderde kolom heeft <strong>Herstellen</strong>. Gebruik de knop onderaan de geschiedenis om oudere wijzigingen te bekijken.",
+        "Verwijderde rijen, verwijderde kolommen en verwijderde tabellen worden 30 dagen bewaard en kunnen worden hersteld, of een persoon of een agent ze heeft verwijderd. Als maar een deel van de rijen kan worden hersteld, laat Nessie zien hoeveel rijen zijn hersteld en wat er misging.",
+        "<strong>Geschiedenis</strong>, in het menu <strong>Meer</strong> van de tabel, toont elke wijziging, nieuwste eerst: wie wat wanneer heeft gewijzigd. Een item voor verwijderde rijen of een verwijderde kolom heeft <strong>Herstellen</strong>. Gebruik de knop onderaan de geschiedenis om oudere wijzigingen te bekijken. Als een rij of eerdere wijzigingen niet laden, probeer je het op dezelfde plek opnieuw. De getoonde vermeldingen blijven zichtbaar.",
         "<strong>Recent verwijderd</strong>, onder de lijst Tabellen wanneer die iets bevat, toont verwijderde tabellen met <strong>Herstellen</strong>. Eigenaren en beheerders van de organisatie kunnen ook <strong>Alles definitief verwijderen</strong>, en dat kan niet ongedaan worden gemaakt."
       ]
     },

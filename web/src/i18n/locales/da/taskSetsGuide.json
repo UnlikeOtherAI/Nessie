@@ -26,13 +26,14 @@
     "title": "Opret et batchjob",
     "steps": [
       "Vælg <strong>Nyt batchjob</strong>.",
-      "Giv det et <strong>Navn</strong> og et <strong>Formål</strong>.",
+      "Giv det et <strong>Navn</strong> og et <strong>Formål</strong>. Begge felter er obligatoriske. Du skal også vælge en model til behandlingen.",
       "Under <strong>Fælles instruktioner</strong> skriver du, hvad der skal gøres med hver post, hvordan resultatet skal se ud, og hvordan man noterer, at intet blev fundet.",
       "Vælg processoren, input, output og, hvis du vil, en agent, der overtager bagefter.",
       "Vælg <strong>Opret batchjob</strong>. Det gemmes som en <strong>Kladde</strong>; intet kører, før du starter det."
     ],
     "after": [
-      "Mens et batchjob er ufærdigt, åbner du <strong>Rediger batchjob</strong> på dets side for at ændre det. Ændringer gemmes, mens du laver dem. Du kan ikke redigere, mens et element kører, og inputfilen er låst, når jobbet har elementer."
+      "Mens et batchjob er ufærdigt, åbner du <strong>Rediger batchjob</strong> på dets side for at ændre det. Ændringer gemmes, mens du laver dem. Du kan ikke redigere, mens et element kører, og inputfilen er låst, når jobbet har elementer. Hvis et obligatorisk felt er tomt, eller JSON er ugyldig, gemmes ventende ændringer først, når du retter fejlen.",
+      "Du kan ikke redigere felterne, mens jobbet gemmes. Hvis du forlader siden, kan du finde kladden på joblisten, når den er gemt."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "På dets side vælger du <strong>Tilføj post</strong>, mens det stadig er en kladde.",
       "Skriv <strong>Instruktioner til post</strong>. Sæt <strong>Inputtype</strong> til Tekst eller JSON, og udfyld <strong>Inputdata</strong>, hvis posten har brug for det.",
       "Hvis posten bygger på tidligere poster, vælg dem under <strong>Tilføj en forudsætning</strong>. Deres resultater sendes til denne post.",
-      "Vælg <strong>Tilføj post</strong>. Poster kører i den viste rækkefølge."
+      "Vælg <strong>Tilføj post</strong>. Poster kører i den viste rækkefølge. Mens posten gemmes, forbliver formularen åben, og du kan ikke redigere den. Hvis det ikke lykkes at gemme, kan du rette oplysningerne og prøve igen."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Prøv en post igen eller spring den over",
     "steps": [
-      "Åbn posten i tabellen <strong>Poster</strong>. Den viser status, årsag, antal forsøg, input og eventuelt resultat.",
+      "Åbn posten i tabellen <strong>Poster</strong>. Den viser status, årsag, antal forsøg, input og eventuelt resultat. Åbn en forudsætning for at se resultatet, og luk den for at vende tilbage til samme side i tabellen.",
       "Hvis den fejlede eller venter på en forudsætning, vælg <strong>Prøv post igen</strong> eller <strong>Spring post over</strong>. Kun den næste uafsluttede post kan prøves igen eller springes over.",
       "Efter et spring er jobbet sat på pause. Vælg <strong>Genoptag batchjob</strong>."
     ],

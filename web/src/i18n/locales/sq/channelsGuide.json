@@ -56,44 +56,48 @@
   "write": {
     "title": "Shkruaj dhe reago ndaj mesazheve",
     "steps": [
-      "Hap kanalin dhe shkruaj në kutinë e mesazhit.",
+      "Hap kanalin dhe shkruaj në kutinë e mesazhit. Nëse mesazhi është shumë i gjatë, mund të mbash vetëm pjesën që hyn brenda kufirit. Kontrolloje para se ta dërgosh.",
       "Shtyp Enter për të dërguar, ose shtyp <strong>Dërgo mesazhin</strong>. Shift dhe Enter së bashku fillojnë një rresht të ri."
     ],
     "items": [
-      "<strong>Përmend dikë.</strong> Shkruaj @ dhe zgjidh një person ose një agjent. Përdor shigjetat lart dhe poshtë për të lëvizur në listë, Enter ose Tab për të zgjedhur, dhe Escape për ta mbyllur. Shih <mention>çfarë ndodh kur ata nuk janë në kanal</mention>.",
+      "<strong>Përmend dikë.</strong> Shkruaj @ dhe zgjidh një person ose një agjent. Përdor shigjetat lart dhe poshtë për të lëvizur në listë, Enter ose Tab për të zgjedhur, dhe Escape për ta mbyllur. Shih <mention>çfarë ndodh kur ata nuk janë në kanal</mention>. Menjëherë pasi të dërgosh një mesazh, mund të shkruash @ për të zgjedhur kë të përmendësh në mesazhin tjetër. Në ueb, përmendjet që zgjodhe mbeten në draft edhe pasi të ringarkosh faqen.",
       "<strong>Përmend një kanal.</strong> Shkruaj # dhe zgjidh një kanal.",
-      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani.",
-      "<strong>Reago.</strong> Shtyp <strong>Shto reagim emoji</strong> mbi një mesazh. Shtyp një reagim nën mesazh për ta shtuar tënden ose për ta hequr."
+      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani. Në ueb mund ta dërgosh si skedar një tekst të gjatë që ngjit. Ajo që ke shkruar më parë mbetet në fushën e mesazhit. Mund ta anulosh dërgimin ndërsa skedari po ngarkohet. Nëse gjatë ngarkimit biseda kalon në modalitetin vetëm për lexim, skedari nuk do të dërgohet.",
+      "<strong>Reago.</strong> Shtyp <strong>Shto reagim emoji</strong> mbi një mesazh. Shtyp një reagim nën mesazh për ta shtuar tënden ose për ta hequr. Në një bisedë vetëm për lexim, sheh numrin e reagimeve, por nuk mund ta shtosh ose ta heqësh reagimin tënd."
     ],
     "after": [
-      "Nëse një agjent që përmend nuk është në kanal, ai nuk përgjigjet derisa të shtohet. Nessie ofron ta shtojë dhe t'i përgjigjet."
+      "Nëse një agjent që përmend nuk është në kanal, ai nuk përgjigjet derisa të shtohet. Nessie ofron ta shtojë dhe t'i përgjigjet. Në ueb, rihap panelin e të njëjtit agjent në të njëjtën bisedë për të përfunduar një draft ose për të provuar sërish të dërgosh një mesazh. Kur Nessie shton emrin e agjentit, personat me të njëjtin emër nuk marrin njoftim. Nëse përmendni disa agjentë, shtojini një nga një."
     ]
   },
   "change": {
     "title": "Ndrysho ose fshi një mesazh",
     "text": [
-      "Kalo mbi një mesazh për të parë veprimet e tij, ose hap menynë e tij në ekran me prekje. Mund të <strong>Kopjo mesazhin</strong>, <strong>Kopjo lidhjen e mesazhit</strong> dhe, nëse je anëtar, <strong>Shëno si të palexuar</strong>."
+      "Kalo mbi një mesazh për të parë veprimet e tij, ose hap menynë e tij në ekran me prekje. Mund të <strong>Kopjo mesazhin</strong>, <strong>Kopjo lidhjen e mesazhit</strong> dhe, nëse je anëtar, <strong>Shëno si të palexuar</strong>.",
+      "Nëse e shënoni një mesazh si të palexuar, ai mbetet i palexuar kur mbërrijnë mesazhe të reja ndërsa biseda është e hapur.",
+      "Lidhja e një mesazhi hap bisedën dhe e thekson mesazhin. Nëse hapni një lidhje tjetër gjatë ngarkimit, Nessie ju çon te mesazhi i fundit që zgjodhët."
     ],
     "steps": [
       "Te mesazhi yt, shtyp <strong>Ndrysho mesazhin</strong>.",
-      "Ndrysho tekstin dhe shtyp <strong>Ruaj</strong>. Mesazhi shënohet si i ndryshuar."
+      "Ndrysho tekstin dhe shtyp <strong>Ruaj</strong>. Mesazhi shënohet si i ndryshuar. Në ueb, redaktori mbetet i hapur nëse ruajtja dështon. Teksti që shkruani gjatë ruajtjes mbetet në draft."
     ],
     "after": [
       "Për të hequr mesazhin tënd, shtyp <strong>Fshi mesazhin</strong> dhe konfirmo me <strong>Fshi</strong>. Kjo nuk mund të zhbëhet, dhe bisedë tregon se mesazhi u fshi.",
-      "Njoftimet që kërkojnë konfirmim, përgjigjet te kartelat e agjentëve dhe kartelat e kërkimit nuk mund të ndryshohen. Në një kanal vetëm për lexim, vetëm personat që lejohen të postojnë njoftime mund t'i ndryshojnë ose t'i fshijnë ato."
+      "Njoftimet që kërkojnë konfirmim, përgjigjet te kartelat e agjentëve dhe kartelat e kërkimit nuk mund të ndryshohen. Në një kanal vetëm për lexim, vetëm personat që lejohen të postojnë njoftime mund t'i ndryshojnë ose t'i fshijnë ato.",
+      "Nëse humbet lejen për të dërguar mesazhe, nuk mund t’i ruash ndryshimet dhe dritarja e hapur për konfirmimin e fshirjes mbyllet."
     ]
   },
   "threads": {
     "title": "Përgjigju në një fije",
     "steps": [
       "Shtyp <strong>Përgjigju në fije</strong> te një mesazh. Hapet paneli <strong>Fija</strong>.",
-      "Shkruaj përgjigjen tënde. Për ta shfaqur edhe në kanal, shëno <strong>Dërgoje edhe te</strong> dhe pastaj emrin e kanalit.",
-      "Dërgo përgjigjen. Një shirit nën mesazhin e parë tregon sa përgjigje ka dhe kur arriti e fundit."
+      "Shkruaj përgjigjen tënde. Për ta shfaqur edhe në kanal, shëno <strong>Dërgoje edhe te</strong> dhe pastaj emrin e kanalit. Zgjedhja ruhet me draftin dhe hiqet pasi të dërgohet përgjigjja.",
+      "Dërgo përgjigjen. Një shirit nën mesazhin e parë tregon sa përgjigje ka dhe kur arriti e fundit. Nëse dorëzimi nuk konfirmohet, provo sërish t’ua dërgosh përgjigjen të njëjtëve persona. Në versionin në ueb, një konfirmim i vonuar i dorëzimit nuk do të fshijë draftin tuaj të radhës dhe as do të rihapë një bisedë që keni mbyllur."
     ],
     "items": [
       "Ndjek një fije sapo shkruan mesazhin e parë të saj, përgjigjesh në të ose përmendesh në të.",
-      "Për të parë fijet e tua së bashku, hap <strong>Kutia hyrëse</strong> dhe pastaj <strong>Fijet</strong>. Mund të shfaqësh vetëm <strong>Të palexuarat</strong>, të shtypësh <strong>Shënoji të gjitha si të lexuara</strong> ose <strong>Shëno si të lexuar</strong>, dhe të shtypësh <strong>Hap fijen</strong>.",
-      "Fijet shkojnë vetëm një nivel thellë. Nëse mesazhi i parë fshihet, përgjigjet mbeten, por askush nuk mund të shtojë të tjera.",
+      "Për të parë fijet e tua së bashku, hap <strong>Kutia hyrëse</strong> dhe pastaj <strong>Fijet</strong>. Mund të shfaqësh vetëm <strong>Të palexuarat</strong>, të shtypësh <strong>Shënoji të gjitha si të lexuara</strong> ose <strong>Shëno si të lexuar</strong>, dhe të shtypësh <strong>Hap fijen</strong>. Nëse diskutimi nuk ngarkohet, mund të provoni përsëri pa u larguar nga faqja. Shtyp numrin e përgjigjeve të mëparshme për të hapur të gjithë fillin. Në iOS dhe Android, nëse i lexoni të gjitha përgjigjet në një pajisje tjetër, lista e diskutimeve të palexuara zbrazet kur rifreskohet.",
+      "Nëse shihni temat e diskutimit, por kanalet nuk u ngarkuan, zgjidhni “Provo përsëri” mbi listë. Fushat e përgjigjes do të rishfaqen aty ku keni leje të përgjigjeni.",
+      "Fijet shkojnë vetëm një nivel thellë. Nëse mesazhi i parë fshihet, përgjigjet mbeten, por askush nuk mund të shtojë të tjera. Për t’u përgjigjur në fillin e punës së një kërkese, të duhet leje për të redaktuar tabelën ku ndodhet kërkesa.",
       "Në një kanal publik të projektit, nisni një diskutim të ri për të përditësuar një kërkesë që nuk lidhet me temën. Përgjigjuni në diskutimin fillestar nëse agjentit i duhen përgjigje të mëparshme që kërkojnë qasje te Zhvillimi."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Dërgo një mesazh direkt",
     "steps": [
       "Shtyp <strong>Krijo</strong> dhe zgjidh <strong>Mesazhi</strong>. Hapet faqja <strong>Mesazh i ri</strong>.",
-      "Te <strong>Për</strong>, kërko persona ose agjentë dhe zgjidhi ata.",
+      "Te <strong>Për</strong>, kërko persona ose agjentë dhe zgjidhi ata. Në versionin në ueb, paralajmërimi se mungon marrësi zhduket sapo të zgjedhësh një të tillë. Drafti ruhet. Nëse nuk ka rezultate, provoni të shkruani vetëm një pjesë të emrit.",
       "Shkruaj mesazhin dhe dërgoje. Biseda shfaqet nën <strong>Mesazhet e drejtpërdrejta</strong>."
     ],
     "items": [
-      "Zgjidh një person për një bisedë një-për-një, disa persona për një grup, ose askënd për një shënim për vetveten.",
+      "Në versionin në ueb, shtyp Tab për të kaluar te një sugjerim dhe Enter për ta zgjedhur. Kthehu te fusha e marrësve për të vazhduar kërkimin. Nëse tastiera ju ofron disa karaktere, konfirmoni fillimisht karakterin. Shtypni sërish Enter për të zgjedhur marrësin.",
+      "Kur zgjidhni një agjent nga menyja @, nuk etiketoni edhe një person me të njëjtin emër.",
+      "Nëse biseda nuk hapet para dërgimit, mund të ndryshoni ende mesazhin dhe marrësit. Nëse lista e marrësve nuk ngarkohet, mund të provosh sërish pa humbur draftin.",
+      "Nëse dërgimi nuk konfirmohet, hap sërish «<strong>Mesazh i ri</strong>» në të njëjtën pajisje dhe provo përsëri. Marrësit mbeten të njëjtë.",
+      "Zgjidhni një person për bisedë private, disa për grup ose emrin tuaj për një shënim për vete. Në ueb mund ta shkurtoni një draft të gjatë para se të zgjidhni marrësin.",
       "Personat në një mesazh direkt mbeten të njëjtë. Për të sjellë më shumë njerëz, nis një kanal.",
-      "Një pronar ose administrator i organizatës mund të nisë një bisedë që bashkon agjentë me persona të tjerë. Çdokush mund t'i shkruajë një-për-një një agjenti të përbashkët që mund ta përdorë, ose asistentit të vet.",
+      "Një pronar ose administrator i organizatës mund të nisë një bisedë që bashkon agjentë me persona të tjerë. Çdokush mund t'i shkruajë një-për-një një agjenti të përbashkët që mund ta përdorë, ose asistentit të vet. Nëse ndryshon emri i agjentit, në bisedën e drejtpërdrejtë dhe në hollësitë e saj do të shfaqet emri i ri. Titujt që keni zgjedhur mbeten të njëjtë.",
       "<strong>Detajet</strong> e një mesazhi direkt kanë <strong>Të përgjithshme</strong>, <strong>Personat</strong> dhe <strong>Njoftimet</strong>. Për t'i dhënë një emër tjetër, shih <agentChat>punën me agjentët</agentChat>."
     ]
   },
   "settings": {
     "title": "Ndrysho cilësimet e një kanali",
     "text": [
-      "Shtyp <strong>Detajet</strong> në krye të kanalit. Çdo anëtar i kanalit mund të ndryshojë cilësimet e tij, dhe po ashtu një pronar ose administrator i organizatës. Të tjerët mund t'i lexojnë. Ndryshimet ruhen ndërsa i bën."
+      "Shtyp <strong>Detajet</strong> në krye të kanalit. Çdo anëtar i kanalit mund të ndryshojë cilësimet e tij, dhe po ashtu një pronar ose administrator i organizatës. Të tjerët mund t'i lexojnë. Në ueb, ndryshimet ruhen automatikisht. Nëse teksti ose zgjedhja nuk ruhet, shtyp Provo përsëri. Në telefon, pasi të redaktosh tekstin, prek Ruaj."
     ],
     "steps": [
       "Hap <strong>Detajet</strong> dhe qëndro te <strong>Të përgjithshme</strong>.",
-      "Ndrysho <strong>Emrin</strong>, <strong>Temën</strong> ose <strong>Përshkrimin</strong>, ose zgjidh kush mund ta shohë kanalin te <strong>Kush e sheh</strong>."
+      "Ndrysho <strong>Emrin</strong>, <strong>Temën</strong> ose <strong>Përshkrimin</strong>, ose zgjidh kush mund ta shohë kanalin te <strong>Kush e sheh</strong>. Në ueb, ndryshimet e të tjerëve shfaqen në fushat që nuk keni redaktuar."
     ],
     "items": [
-      "<strong>Persona.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë.",
+      "<strong>Persona.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë. Nëse lista nuk ngarkohet, provo sërish pa e shkruar përsëri kërkimin.",
       "<strong>Agjentët.</strong> Një pronar ose administrator i organizatës shton dhe heq agjentë. Anëtarët mund të përdorin <strong>Shto asistentin tim</strong>. Një agjent privat nuk mund t'i bashkohet një kanali të përbashkët, dhe një kanal vetëm për lexim nuk pranon agjentë.",
       "<strong>Njoftimet.</strong> Anëtarët mund të shtypin <strong>Hesht këtë bisedë</strong>. Pajisjet e tua qëndrojnë atëherë në heshtje për mesazhe të reja, dhe përmendjet e tua arrijnë prapë te njoftimet e tua. Shih <mute>heshtja e një bisede</mute>.",
       "<strong>Webhook-et.</strong> Lejo një sistem tjetër të postojë në kanal. Shih <webhooks>webhook-et e kanalit</webhooks>."
@@ -141,10 +149,10 @@
       "Shkruaj njoftimin, shëno <strong>Kërkon konfirmim</strong> dhe dërgoje."
     ],
     "items": [
-      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin e kanalit, përveç mysafirëve dhe autorit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik.",
-      "Lexuesit shtypin <strong>Konfirmo leximin</strong>. Përgjigjet janë të fikura te një njoftim që kërkon konfirmim.",
+      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin e kanalit, përveç mysafirëve dhe autorit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik. Për të mbrojtur kanalin, së pari çaktivizoni njoftimet e detyrueshme. Kanali nuk duhet të përmbajë njoftime që kërkojnë konfirmim.",
+      "Lexuesit shtypin <strong>Konfirmo leximin</strong>. Përgjigjet janë të fikura te një njoftim që kërkon konfirmim. Nëse gjendja e konfirmimit nuk ngarkohet, provo përsëri te vetë njoftimi.",
       "Autori dhe administratorët e tjerë të njoftimeve shtypin <strong>Shiko konfirmimet</strong> për të parë kush e ka konfirmuar, kush e ka parë pa e konfirmuar dhe kush nuk e ka parë.",
-      "Administratori që e ka postuar mund të shtypë <strong>Kujto të pakonfirmuarit</strong>."
+      "Administratori që e ka postuar mund të shtypë <strong>Kujto të pakonfirmuarit</strong>. Vetëm kujtesat në radhën e dërgimit llogariten si në pritje."
     ],
     "after": [
       "Lista e personave që kërkohen të konfirmojnë fiksohet kur postohet njoftimi, dhe nuk të përfshin ty. Për një kanal të përbashkët, ajo është organizata; për një kanal projekti, është ekipi. Ata nuk duhet të bashkohen me kanalin."
@@ -161,7 +169,7 @@
       "Zgjidh <strong>Si u përgjigjen agjentët</strong>.",
       "Ndiz <strong>Përdor Jev për këtë kanal</strong>. Jev i ndihmon agjentët të zgjedhin kur t'i përgjigjen, të konfirmojnë një mesazh ose të bëjnë punë ndjekëse.",
       "Shkruaj atë që ka rëndësi te <strong>Udhëzimet e kanalit</strong>.",
-      "Vendos <strong>Besueshmërinë minimale (%)</strong>. Nën të, Nessie nuk bën asnjë veprim automatik, megjithëse një agjent që e adreson mund të përgjigjet prapë."
+      "Vendos <strong>Besueshmërinë minimale (%)</strong>. Nën të, Nessie nuk bën asnjë veprim automatik, megjithëse një agjent që e adreson mund të përgjigjet prapë. Në ueb, nëse një fushë ka vlerë të pavlefshme, Nessie i mban cilësimet e ruajtura derisa ta korrigjoni vlerën."
     ],
     "items": [
       "<strong>Konfirmimet.</strong> Zgjidh një <strong>Reagim</strong> dhe përshkruaj <strong>Kur ta përdorësh</strong>. <strong>Shto reagim</strong> shton një tjetër, deri në 16.",
@@ -169,7 +177,7 @@
       "Për çdo rezultat, vendos <strong>Veprimi tjetër</strong> në <strong>Pa punë të mëtejshme</strong> ose kërko një agjent, dhe përshkruaj <strong>Puna për agjentin</strong>. Të paktën një rezultat i çdo vendimi duhet të mos bëjë asgjë. Kanali duhet të ketë një agjent përpara se ta kërkosh një."
     ],
     "after": [
-      "Cilësimet ruhen ndërsa i ndryshon. Fikja e Jev-it i ruan zgjedhjet e tua për më vonë. Puna ndjekëse kryhet me qasjen e personit që ruajti cilësimet e fundit, miratimet zbatohen prapë, dhe ndalon nëse ai person humb qasjen. Asistenti yt Personal mund t'i lexojë dhe t'i ndryshojë këto cilësime për ty."
+      "Në ueb, ndryshimet ruhen automatikisht. Në celular, fillimisht shkruaj udhëzimet dhe pas redaktimit prek Ruaj. Fikja e Jev-it i ruan zgjedhjet e tua për më vonë. Puna ndjekëse kryhet me qasjen e personit që ruajti cilësimet e fundit, miratimet zbatohen prapë, dhe ndalon nëse ai person humb qasjen. Asistenti yt Personal mund t'i lexojë dhe t'i ndryshojë këto cilësime për ty."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Shtyp <strong>Kërko mesazhet</strong> në krye të kanalit.",
       "Shkruaj te <strong>Kërko mesazhet në këtë kanal</strong>. Çdo rezultat tregon autorin, orën dhe një pjesë të mesazhit.",
-      "Shtyp një rezultat për të shkuar tek ai. Shtyp Escape për ta mbyllur kërkimin."
+      "Zgjidh një rezultat për të hapur mesazhin në bisedën ose vargun e përgjigjeve ku bën pjesë. Nëse kërkimi dështon, provo përsëri. Shtyp Esc për të mbyllur kërkimin. Në ueb, nëse ndërroni skedën gjatë ngarkimit të një rezultati, ai nuk do të hapet. Zgjidheni sërish për ta hapur."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Për ta hequr përsëri, shtypni <strong>Hiq nga Me yll</strong>."
     ],
     "after": [
-      "Yjet i takojnë ty dhe ekipit ku je."
+      "Yjet i takojnë ty dhe ekipit ku je. Mund ta hiqni yllin nga kreu i bisedës edhe nëse e keni shtuar nga menyja ose në një pajisje tjetër. Biseda në grup ka yllin e vet. Nëse ndryshimi nuk ruhet në iPhone ose iPad, mbyllni njoftimin dhe provoni sërish në të njëjtën bisedë. Në ueb, mund të hapni kutinë hyrëse ndërsa Nessie heq yllin nga një bisedë e drejtpërdrejtë."
     ]
   },
   "reminders": {

@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Hubungkan layanan di Aplikasi",
     "steps": [
-      "Gunakan kolom pencarian di bagian atas halaman aplikasi. Buka <strong>Aplikasi › Store publik</strong> lalu cari layanan tersebut. Jika penyedia tepercaya memberi Anda alamat MCP jarak jauh, pilih <strong>Tambah aplikasi khusus</strong>, tempel URL HTTPS ke <strong>Alamat aplikasi</strong>, lalu pilih <strong>Tambah aplikasi</strong>.",
-      "Pada daftar aplikasi, pilih <strong>Hubungkan untuk Anda</strong> untuk menggunakannya dalam percakapan Anda sendiri. Jika aplikasi menawarkan <strong>Hubungkan untuk proyek atau kanal</strong>, pilih untuk menyiapkan koneksi bagi proyek atau kanal tersebut.",
+      "Gunakan kolom pencarian di bagian atas halaman aplikasi. Buka <strong>Aplikasi › Store publik</strong> lalu cari layanan tersebut. Jika penyedia tepercaya memberi Anda alamat MCP jarak jauh, pilih <strong>Tambah aplikasi khusus</strong>, tempel URL HTTPS ke <strong>Alamat aplikasi</strong>, lalu pilih <strong>Tambah aplikasi</strong>. Jika aplikasi tidak dapat dibuka, pilih <strong>Coba lagi</strong> untuk memuat ulang detailnya tanpa menghubungkan akun.",
+      "Pada daftar aplikasi, pilih <strong>Hubungkan untuk Anda</strong> untuk menggunakannya dalam percakapan Anda sendiri. Jika aplikasi menawarkan <strong>Hubungkan untuk proyek atau kanal</strong>, pilih untuk menyiapkan koneksi bagi proyek atau kanal tersebut. Untuk menggunakan aplikasi sebagai sumber bagi papan proyek, pilih papan tersebut. Jika daftar gagal dimuat, pilih <strong>Coba lagi</strong>.",
       "Tinjau koneksi lalu selesaikan login penyedia. Jika aplikasi meminta kunci, pilih <strong>Tambah kunci</strong> lalu masukkan di <strong>Kunci API atau token</strong>. Nessie menyimpannya secara terenkripsi dan tidak menampilkannya lagi.",
       "Untuk koneksi proyek atau kanal, gunakan <strong>Agen dengan akses</strong> untuk memilih agen yang dapat menggunakannya."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Perbaiki atau putuskan layanan",
     "items": [
+      "Di aplikasi kustom Anda, buka <strong>Kelola → Metode koneksi</strong>. Nessie menyimpan pilihan terakhir Anda. Jika pemuatan atau penyimpanan gagal, pilih <strong>Coba lagi</strong>.",
       "Jika jendela penyedia diblokir, pilih <strong>Buka login ↗</strong> dalam dialog koneksi. Login dengan akun yang memang ingin Anda hubungkan.",
       "Jika koneksi menyatakan <strong>Perlu dihubungkan kembali</strong>, buka koneksi di halaman aplikasi lalu pilih <strong>Hubungkan kembali</strong>. Selesaikan login penyedia atau berikan kunci baru jika diminta.",
-      "Untuk menghentikan penggunaan akun di masa depan melalui aplikasi, buka koneksi lalu pilih <strong>Putuskan</strong>."
+      "Jika kartu koneksi di obrolan gagal diperbarui, pilih <strong>Coba lagi</strong> untuk memeriksa statusnya. Kunci Anda tidak akan dikirim ulang dan rutinitas Anda tidak akan dilanjutkan untuk kedua kalinya.",
+      "Untuk menghentikan penggunaan akun di masa depan melalui aplikasi, buka koneksi lalu pilih <strong>Putuskan</strong>.",
+      "Periksa daftar sebelum mengonfirmasi <strong>Hapus semua akun</strong>. Jika daftar berubah, jendela konfirmasi akan ditutup. Periksa akun yang masih terhubung sebelum mencoba lagi."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Setiap aplikasi yang didukung Nessie",
       "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan.",
-      "audience": "Saat menghubungkan aplikasi, pilih siapa yang dapat menggunakan akun. Pilihan khusus memungkinkan Anda menambahkan orang, proyek, atau semua proyek. Akses dapat diubah nanti di tab akun aplikasi.",
+      "audience": "Saat menghubungkan aplikasi, pilih siapa yang dapat menggunakan akun. Pilihan khusus memungkinkan Anda menambahkan orang, proyek, atau semua proyek. Akses dapat diubah nanti di tab akun aplikasi. Untuk memilih proyek atau saluran lain, gunakan daftar di bawah opsi akses.",
       "accounts": "Aplikasi apa pun dapat menampung sebanyak mungkin akun terhubung yang Anda butuhkan, bahkan dalam audiens yang sama. Masukkan label akun opsional saat menghubungkan — seperti Sandbox atau Live — atau ubah nanti melalui Edit audiens. Untuk Odoo, Google Analytics, Stripe, dan Fermentea, setiap akun juga memiliki sakelar <strong>Basic tools</strong> dan <strong>Full toolset</strong> di bawah <strong>Accounts</strong>: Basic memberi agen alat sehari-hari, dan Full menambahkan setiap operasi yang didokumentasikan layanan.",
-      "required": "Setiap anggota menghubungkan akun pribadi untuk setiap aplikasi yang diwajibkan. Admin tim dapat mewajibkan sebuah aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Saat masuk atau setelah penyegaran, pilih Hubungkan di sebelah setiap aplikasi yang diwajibkan. Nomor prioritas yang lebih kecil tampil lebih dulu. Lihat <connections>Koneksi</connections> untuk mengetahui apa yang dihubungkan setiap orang dan di mana."
+      "required": "Setiap anggota menghubungkan akun pribadi untuk setiap aplikasi yang diwajibkan. Admin tim dapat mewajibkan sebuah aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Saat masuk atau setelah penyegaran, pilih Hubungkan di sebelah setiap aplikasi yang diwajibkan. Nomor prioritas yang lebih kecil tampil lebih dulu. Lihat <connections>Koneksi</connections> untuk mengetahui apa yang dihubungkan setiap orang dan di mana. Jika aplikasi tidak terbuka, pilih Coba lagi untuk memuat ulang detailnya tanpa menghubungkan akun."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Buka <strong>Apps</strong> lalu pilih <strong>Tambahkan aplikasi kustom</strong>.",
-      "Tempel alamat aman ke dalam <strong>Alamat aplikasi</strong>, beri <strong>Nama</strong> jika Anda mau, lalu pilih <strong>Tambahkan aplikasi</strong>.",
+      "Tempel alamat aman ke dalam <strong>Alamat aplikasi</strong>, beri <strong>Nama</strong> jika Anda mau, lalu pilih <strong>Tambahkan aplikasi</strong>. Jika Nessie menolak alamat tersebut, tempelkan alamat HTTPS lengkap dari penyedia aplikasi. Nama yang Anda masukkan tetap ada di formulir.",
       "Nessie memeriksa bagaimana aplikasi terhubung dan menampilkan rincian login sebelum membuat akun.",
       "Pilih <strong>Connect for you</strong>, atau <strong>Hubungkan untuk proyek atau kanal</strong> untuk menyiapkannya bagi khalayak bersama, lalu selesaikan login."
     ],

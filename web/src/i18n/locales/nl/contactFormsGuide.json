@@ -24,7 +24,7 @@
   "build": {
     "title": "Een formulier bouwen",
     "steps": [
-      "Druk op <strong>Nieuw contactformulier</strong>.",
+      "Druk op <strong>Nieuw contactformulier</strong>. Als de contactlijsten niet laden, probeer je het opnieuw zonder het venster te sluiten. De ingevulde naam blijft staan.",
       "Geef het een <strong>Naam</strong> voor je team, kies bij <strong>Mensen komen binnen via</strong> (een eigen nieuwe lijst, of de lijst van een ander contactformulier) en de <strong>Taal</strong>, en druk daarna op <strong>Formulier aanmaken</strong>.",
       "Schrijf op het tabblad <strong>Formulier</strong> wat het formulier zegt: de titel, de regel onder de titel, de knop en de woorden die na het verzenden worden getoond. Een leeg veld gebruikt de woorden die grijs worden getoond.",
       "Stel de <strong>Velden</strong> in. Kies <strong>Veld toevoegen…</strong>, geef elk veld een <strong>Label</strong> en een <strong>Soort</strong>, markeer het als <strong>Verplicht</strong> als het moet worden ingevuld, en verplaats velden omhoog of omlaag.",
@@ -54,7 +54,7 @@
     "title": "Toestemming voor marketing vragen",
     "text": [
       "Het selectievakje voor marketing is nooit verplicht. Dat je iemand schrijft, is geen toestemming voor marketing, dus een formulier vult alleen lijsten die toestemming vereisen.",
-      "Wie het vakje aanvinkt, krijgt een bevestigingsmail. Campagnes naar de lijst bereiken hen pas nadat ze op de link hebben gedrukt. Drukken ze er niet binnen 30 dagen op, dan toont het bericht <strong>Nooit bevestigd</strong>."
+      "Wie het vakje aanvinkt, krijgt een bevestigingsmail. Campagnes naar de lijst bereiken hen pas nadat ze op de link hebben gedrukt. Drukken ze er niet binnen 30 dagen op, dan toont het bericht <strong>Nooit bevestigd</strong>. Als de bevestigingslink verloopt, kunnen bezoekers het formulier via de titel opnieuw openen zolang het nog reacties accepteert."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "De berichten lezen",
     "steps": [
       "Open het formulier en kies <strong>Berichten</strong>.",
-      "Zoek, of gebruik <strong>Tonen</strong> om <strong>Alles</strong>, <strong>Ongelezen</strong> of <strong>Om marketing gevraagd</strong> te tonen.",
+      "Zoek, of gebruik <strong>Tonen</strong> om <strong>Alles</strong>, <strong>Ongelezen</strong> of <strong>Om marketing gevraagd</strong> te tonen. Op het web verdwijnen de vorige resultaten zodra je een nieuwe zoekopdracht start of een filter wijzigt.",
       "Druk op een bericht. Daarvandaan kun je <strong>Per e-mail beantwoorden</strong>, <strong>Record openen</strong> in de CRM, of <strong>Bericht verwijderen</strong>."
     ],
     "after": [
-      "Een bericht verwijderen haalt het weg voor iedereen. Het CRM-record en de plek ervan op de lijst blijven bestaan.",
+      "Als je het bericht sluit voordat je bevestigt, wordt het niet verwijderd. Een bericht verwijderen haalt het weg voor iedereen. Het CRM-record en de plek ervan op de lijst blijven bestaan.",
       "De e-mail naar het teampostvak somt elk antwoord op, en antwoorden daarop schrijft naar de persoon."
     ]
   },

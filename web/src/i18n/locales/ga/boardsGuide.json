@@ -10,8 +10,9 @@
     "items": [
       "Faoi <strong>Tionscadail</strong>, leathnaigh tionscadal agus roghnaigh <strong>Cláir</strong>. Liostáiltear gach clár faoina; osclaítear clár réamhshocraithe an tionscadail ar dtús.",
       "Ar ghuthán, oscail an tionscadal; is stiall ag barr an chláir na cláir. Féach <phone>Cláir agus tionscadail ar ghuthán</phone>.",
-      "Cuireann <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> ticéad le haon tionscadal agus clár ó áit ar bith san aip.",
-      "Nuair a chuardaíonn tú ticéad faoina theideal, osclaítear é ar a chlár."
+      "Feictear <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> más féidir leat ticéid a chur le tionscadal gníomhach. Roghnaigh an tionscadal agus an clár ó áit ar bith san aip. Mura lódálann ceachtar den dá liosta, bain triail eile as gan do dhréacht a dhúnadh.",
+      "Nuair a chuardaíonn tú ticéad faoina theideal, osclaítear é ar a chlár.",
+      "Ar an ngréasán, feictear <strong>Tasc nua</strong> nuair a lódáiltear clár ar féidir leat tascanna a chur leis. Osclaítear cártaí ón gclár ar an gcluaisín <strong>Sonraí</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Sa liosta Tionscadail, roghnaigh <strong>+</strong> in aice le <strong>Cláir</strong>. Is féidir leat <strong>Cumraigh</strong> → <strong>Clár nua…</strong> a úsáid ar aon chlár, nó <strong>Clár nua</strong> i <strong>Socruithe</strong> → <strong>Cláir</strong> an tionscadail.",
       "Tabhair <strong>Ainm</strong> dó agus, más mian leat, deilbhín. Is é an deilbhín an chaoi a dtaispeántar an clár sa liosta Tionscadail.",
-      "Faoi <strong>Colúin</strong>, tosaigh leis na colúin réamhshocraithe nó cóipeáil colúin clár eile.",
-      "Roghnaigh <strong>Cruthaigh clár</strong>. Osclaítear an clár nua."
+      "Faoi <strong>Colúin</strong>, tosaigh leis na colúin réamhshocraithe nó cóipeáil na colúin ó chlár gníomhach eile sa tionscadal seo.",
+      "Roghnaigh <strong>Cruthaigh clár</strong>. Osclaítear an clár nua. Bíonn na réimsí faoi ghlas agus Nessie ag sábháil. Má theipeann ar an sábháil, is féidir leat na sonraí a chuir tú isteach a athrú agus triail eile a bhaint as."
     ]
   },
   "boardSettings": {
     "title": "Socruithe an chláir",
     "text": [
-      "Oscail clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong>. Is iad a chluaisíní <strong>General</strong>, <strong>Colúin</strong>, <strong>Faireoirí</strong>, <strong>Lipéid</strong>, <strong>Cineálacha</strong>, <strong>Foinsí nasctha</strong> agus <strong>Roinnt</strong>. Ar <strong>General</strong> athainmníonn tú an clár, athraíonn tú a chomhartha, agus roghnaíonn tú <strong>Déan an réamhshocrú</strong> chun é a dhéanamh ar an gclár a osclaíonn an tionscadal.",
+      "Oscail clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong>. Is iad a chluaisíní <strong>General</strong>, <strong>Colúin</strong>, <strong>Faireoirí</strong>, <strong>Lipéid</strong>, <strong>Cineálacha</strong>, <strong>Foinsí nasctha</strong> agus <strong>Roinnt</strong>. Ar <strong>General</strong> athainmníonn tú an clár, athraíonn tú a chomhartha, agus roghnaíonn tú <strong>Déan an réamhshocrú</strong> chun é a dhéanamh ar an gclár a osclaíonn an tionscadal. Mura lódálann na socruithe, bain triail eile as an gclár céanna a oscailt.",
+      "Is féidir suas le 120 carachtar a bheith in ainm cláir agus suas le 80 in ainm colúin. Ar an ngréasán, stop ag clóscríobh ar feadh nóiméid nó brúigh Enter chun an t-ainm nua a shábháil. Má theipeann ar an sábháil, roghnaigh <strong>Bain triail eile as</strong>. Ar iOS agus Android, tapáil <strong>Sábháil</strong>.",
       "Ní fheiceann aoi an cluaisín <strong>Roinnt</strong>. Féach <share>Roinn clár le foireann eile</share> le haghaidh an rud a dhéanann an cluaisín sin."
     ]
   },
@@ -61,7 +63,7 @@
       "I <strong>Socruithe clár…</strong> → <strong>Ginearálta</strong>, roghnaigh <strong>Scrios clár</strong> agus cinn cad a tharlaíonn do na ticéid:"
     ],
     "items": [
-      "<strong>Cartlann clár</strong> coinníonn an clár agus a thicéid mar chartlann inléite faoi <strong>Socruithe</strong> → <strong>Cláir</strong> → <strong>Cláir chartlainne</strong>, agus stopann sé a shioncrónú agus a obair sceidealaithe.",
+      "<strong>Cartlann clár</strong> coinníonn an clár agus a thicéid mar chartlann inléite faoi <strong>Socruithe</strong> → <strong>Cláir</strong> → <strong>Cláir chartlainne</strong>, agus stopann sé a shioncrónú agus a obair sceidealaithe. Osclaíonn torthaí cuardaigh agus naisc shábháilte ticéid an bhoird seo i mód inléite amháin.",
       "<strong>Bog chuig clár eile</strong> bogann gach ticéad agus foinse nasctha go dtí an clár a roghnaíonn tú, agus coinnítear a stádais; ansin scriostar an clár seo.",
       "<strong>Scrios gach ticéad</strong> scriostar an clár agus a thicéid go léir, tuairimí san áireamh, tar éis dara deimhniú. Ní bhaineann sé le saincheisteanna i GitHub, Jira, Linear nó Trello."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Cumraigh</strong> → <strong>Cártaí</strong>, <strong>Línte</strong> nó <strong>Liosta</strong>. Taispeánann Cártaí ticéid ina gcolúin. Taispeánann Línte líne amháin do gach cárta. Taispeánann Liosta gach ticéad i liosta amháin, agus ticéid gach eipice faoi; cuireann <strong>Tiontaigh gach ceann</strong> agus <strong>Leathnaigh gach ceann</strong> na heipicí i bhfilleadh.",
       "Taispeánann an scagaire cineáil (<strong>Gach cineál</strong>) cineál ticéid amháin, nó ticéid gan <strong>Cineál</strong>.",
-      "Taispeánann an scagaire sannaithe (<strong>Gach sannaí</strong>) <strong>Mo shaincheisteanna</strong>, <strong>Neamhshannta</strong> nó ticéid duine amháin nó gníomhaire amháin.",
+      "Taispeánann an scagaire sannaithe (<strong>Gach sannaí</strong>) <strong>Mo shaincheisteanna</strong>, <strong>Neamhshannta</strong> nó ticéid duine amháin nó gníomhaire amháin. Mura dtagann aon chárta leis an dá scagaire, is féidir leat ceann acu a bhaint agus an ceann eile a choinneáil.",
       "Cuireann <strong>Cumraigh</strong> → <strong>Taispeáin cartlanna</strong> colún deiridh leis le hobair a cuireadh ar ceal, a theip nó a cartlanníodh."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Cruthaigh ticéad",
     "steps": [
-      "Ar an gclár, roghnaigh <strong>Tasc nua</strong>. Ó áit eile, úsáid <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> agus roghnaigh an tionscadal agus an clár.",
-      "Scríobh <strong>Teideal</strong>. Tá gach rud eile roghnach: <strong>Sleachta</strong>, <strong>Cur síos</strong> (greamaigh nó scaoil íomhánna isteach ann), an <strong>Cineál</strong>, an <strong>Eipic</strong>, an <strong>Tosaíocht</strong>, an <strong>Sannaí</strong>, an <strong>Sprioc-dáta</strong>, na <strong>Lipéid</strong> agus aon réimsí saincheaptha.",
-      "Roghnaigh <strong>Cruthaigh tasc</strong>. Léirítear an ticéad sa chéad cholún den chlár."
+      "Ar an gclár, roghnaigh <strong>Tasc nua</strong>. Ó áit eile, úsáid <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> agus roghnaigh an tionscadal agus an clár. Cuimhníonn Nessie ar do rogha do gach foireann ar leith ar an ngléas seo.",
+      "Scríobh <strong>Teideal</strong>. Tá gach rud eile roghnach: <strong>Sleachta</strong>, <strong>Cur síos</strong> (greamaigh nó scaoil íomhánna isteach ann), an <strong>Cineál</strong>, an <strong>Eipic</strong>, an <strong>Tosaíocht</strong>, an <strong>Sannaí</strong>, an <strong>Sprioc-dáta</strong> agus na <strong>Lipéid</strong>.",
+      "Roghnaigh <strong>Cruthaigh tasc</strong>. Léirítear an ticéad sa chéad cholún den chlár. Oscail an ticéad chun na réimsí saincheaptha a líonadh nó chun an ticéad a bhogadh go colún eile."
     ],
     "after": [
-      "Má dhúnann tú an dialóg sula gcruthaítear an ticéad, coinnítear do dhréacht don chéad uair eile."
+      "Má dhúnann tú an dialóg sula gcruthaítear an ticéad, coinnítear do dhréacht don chéad uair eile. Ní féidir leat an dréacht a chur in eagar ná a dhúnadh agus Nessie ag cruthú an ticéid. Mura féidir le Nessie a dheimhniú gur cruthaíodh an ticéad, seiceáil an clár sula mbainfidh tú triail eile as chun dúblach a sheachaint. Má athraíonn an clár, roghnaigh na lipéid, an cineál agus an eipic arís.",
+      "Ar an ngréasán, sábháiltear athruithe ar an ticéad go huathoibríoch. Mura sábháiltear athrú, roghnaigh <strong>Bain triail eile as</strong> sula ndúnann tú an ticéad, fiú má sábháladh réimse eile."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Tuairimí</strong>: scríobh sa bhosca ag an mbun agus roghnaigh <strong>Postáil</strong>. Cuireann <strong>Ceangail</strong> comhad leis, mar dhoiciméad nó mar cheangaltán. Is féidir do thuairimí féin a chur in eagar nó a scriosadh ón roghchlár.",
       "<strong>Ceangaltáin</strong>: <strong>Uaslódáil comhad</strong>, nó scaoil comhaid ar an liosta. Marcálann comhad a bhaintear go bhfuil sé baite, le d’ainm agus cúis roghnach; is féidir é a íoslódáil fós. Roghnaigh comhad chun réamhamharc air; seinntear fuaim agus físeán sa réamhamharc.",
       "<strong>Doiciméid</strong>: nasc doiciméad nó fillteán ó Dhoiciméid an tionscadail, uaslódáil comhad, nó tosaigh <strong>Nóta nua</strong> nó <strong>Spreadsheet nua</strong> a bhaineann leis an ticéad. Roghnaigh doiciméad nasctha chun é a oscailt sna Doiciméid, áit a bhfuil comhad iníoslódáilte. Ansin liostálann gach doiciméad nasctha an ticéad faoi <strong>Ticéid nasctha</strong>.",
-      "<strong>Lipéid</strong>: roghnaigh iad atá ann cheana, nó clóscríobh ainm nua agus cruthaigh é. Osclaíonn <strong>Bainistigh lipéid…</strong> socruithe lipéad an chláir.",
+      "<strong>Lipéid</strong>: roghnaigh iad atá ann cheana, nó clóscríobh ainm nua agus cruthaigh é. Osclaíonn <strong>Bainistigh lipéid…</strong> socruithe lipéad an chláir. Ar thicéad ó fhoinse inléite amháin, ní féidir leat ach lipéid Nessie a athrú.",
       "<strong>Gníomhaíocht</strong>: liostaíonn an tríú cluaisín den ticéad cad a d'athraigh air agus cé a d'athraigh é, an ceann is nuaí ar dtús, fad is atá an ticéad ann. Má ainmníonn athrú rud nach féidir leat a oscailt a thuilleadh, stopann an liosta ansin agus deir sé sin."
     ]
   },
   "checklist": {
     "title": "Liostaí seiceála",
     "text": [
-      "Briseann liosta seiceála ticéad ina chéimeanna, agus spás ag gach ceann don méid a fuarthas. Cuireann daoine agus gníomhairí a oibríonn ar an ticéad tic leis na céimeanna de réir mar a théann siad ar aghaidh."
+      "Briseann liosta seiceála ticéad ina chéimeanna, agus spás ag gach ceann don méid a fuarthas. Cuireann daoine agus gníomhairí a oibríonn ar an ticéad tic leis na céimeanna de réir mar a théann siad ar aghaidh.",
+      "Má tá an ticéad inléite amháin, ní féidir leat an liosta seiceála a chur in eagar. Mura lódálann an liosta, bain triail eile as anseo. Má theipeann ort é a chruthú, fanann an teideal sa réimse.",
+      "Ar an ngréasán, mura sábháiltear téacs seicliosta nó seiceála, is féidir leat triail eile a bhaint as fiú tar éis duit tic a chur i mbosca. Is féidir leat teideal céime nua a cheartú roimh an gcéad iarracht eile."
     ],
     "steps": [
       "Oscail an ticéad agus roghnaigh an cluaisín <strong>Liosta seiceála</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Ní bhogann seiceálacha ticéad riamh: is féidir leat an ticéad a bhogadh go Déanta fiú nuair a bhíonn seiceálacha fós gan tic. Nuair a roghnaíonn tú nasc doiciméid, osclaítear an doiciméad sna Doiciméid, áit a bhfuil comhad iníoslódáilte; ní thugann nasc rochtain do dhuine ar bith ar dhoiciméad nach bhféadfadh sé a oscailt cheana.",
-      "Tá sreabhadh oibre níos déine. Ní féidir leis ticéad a bhogadh go Déanta fad is nach bhfuil Eval marcáilte, mura gceadaíodh é sin sa sreabhadh oibre le cúis, a phostáiltear ar an ticéad. Coinníonn Evals a sheiceálann an suíomh beo an ticéad as Déanta do gach duine go dtí go rith siad. <live>Live verification</live> a mhíníonn conas iad a shocrú."
+      "Tá sreabhadh oibre níos déine. Ní féidir leis ticéad a bhogadh go Déanta fad is nach bhfuil Eval marcáilte, mura gceadaíodh é sin sa sreabhadh oibre le cúis, a phostáiltear ar an ticéad. Coinníonn Evals a sheiceálann an suíomh beo an ticéad as Déanta do gach duine go dtí go rith siad. <live>Live verification</live> a mhíníonn conas iad a shocrú.",
+      "Mura lódálann na seiceálacha, roghnaigh Bain triail eile as. Ar an ngréasán, má theipeann ort seiceáil a chur leis, is féidir leat an teideal nó an modh a athrú roimh an gcéad iarracht eile. Mura sábháiltear nasc ar an ngréasán, oscail an t-eagarthóir arís, ceartaigh an nasc agus bain triail eile as."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Bíonn ticéad críochnaithe nuair a shroicheann sé colún <strong>Déanta</strong>.",
       "Glanann <strong>Cumraigh</strong> → <strong>Cartlannaigh gach déanta</strong> nó <strong>Cartlannaigh níos sine ná seachtain</strong> ticéid chríochnaithe as Déanta. Fanann siad déanta agus filleann siad le <strong>Taispeáin cartlanna</strong>, áit a bhfilleann <strong>Díchartlannaigh</strong> ceann amháin.",
-      "<strong>Cealaigh tasc</strong>, ag bun ticéid, baineann sé den chlár é. Is féidir ticéad a cealaíodh nó a theip a chur ar ais le <strong>Athchóirigh</strong>."
+      "<strong>Cealaigh tasc</strong>, ag bun ticéid, baineann sé den chlár é. Is féidir ticéad a cealaíodh nó a theip a chur ar ais le <strong>Athchóirigh</strong>. Filleann ticéid ar theip orthu ar an stádas Ar siúl. Chun ticéad críochnaithe a chealú, bog go colún gníomhach ar dtús é."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Is ticéad é eipic a bhfuil ticéid eile ar an gclár céanna aige, ionas gur féidir obair níos mó a leanúint mar aon rud amháin. Is ticéad caighdeánach nó eipic é cineál, rogha a dhéantar nuair a chruthaítear an cineál."
     ],
     "items": [
-      "Chun ticéad a chur in eipic, roghnaigh an <strong>Eipic</strong> sa ticéad, nó tarraing a chárta ar chárta na heipice.",
-      "Taispeánann eipic <strong>Ticéid san eipic seo</strong> agus cé mhéad atá déanta. Cruthaíonn <strong>Cuir ticéad leis</strong> ceann nua laistigh de; tugann <strong>Cuir ceann atá ann cheana leis…</strong> isteach ticéad atá ar an gclár cheana.",
-      "Ní féidir eipic a bheith istigh in eipic eile."
+      "Chun ticéad a chur in eipic, roghnaigh an <strong>Eipic</strong> sa ticéad, nó tarraing a chárta ar chárta na heipice. Cuir isteach dhá charachtar ar a laghad nó uimhir ticéid, ansin roghnaigh ceann de na torthaí nua.",
+      "Taispeánann eipic <strong>Ticéid san eipic seo</strong> agus cé mhéad atá déanta. Cruthaíonn <strong>Cuir ticéad leis</strong> ceann nua laistigh de; tugann <strong>Cuir ceann atá ann cheana leis…</strong> isteach ticéad atá ar an gclár cheana. Lódáiltear 25 ticéad ag an am. Mura lódáiltear an chéad leathanach eile, bain triail eile as ag deireadh an liosta. Chun ticéad a bhogadh suas nó síos, úsáid na saigheada in aice leis nó oscail a roghchlár ar d’fhón.",
+      "Ní féidir eipic a bheith istigh in eipic eile. Ní féidir ticéid a chur le heipic ar theip uirthi, a cuireadh ar ceal nó a cuireadh sa chartlann."
     ]
   },
   "dependencies": {
     "title": "Spleáchais",
     "text": [
-      "Deir spleáchas go bhfuil ticéad ag fanacht le ticéad eile. Is féidir le ticéad brath ar roinnt ticéad eile, agus is féidir le roinnt acu brath air, fiú idir tionscadail i d’fhoireann."
+      "Deir spleáchas go bhfuil ticéad ag fanacht le ticéad eile. Is féidir le ticéad brath ar roinnt ticéad eile, agus is féidir le roinnt acu brath air, fiú idir tionscadail i d’fhoireann.",
+      "Sna torthaí cuardaigh feictear colún gach ticéid ar an gclár, nó a stádas mura bhfuil sé i gcolún ar bith. Mura féidir spleáchas a chur leis, fanann an cuardach ar oscailt agus feicfidh tú an chúis."
     ],
     "steps": [
       "Oscail an ticéad agus aimsigh <strong>Depends on</strong>.",
-      "Roghnaigh <strong>Add dependency</strong>, cuardaigh de réir teidil nó uimhreach agus pioc ticéad. Déan arís é do gach ceann.",
+      "Roghnaigh <strong>Add dependency</strong>, cuardaigh de réir teidil nó uimhreach agus pioc ticéad. Déan arís é do gach ceann. Má theipeann ar an gcuardach, bain triail eile as gan an téacs a chlóscríobh arís.",
       "Chun ceann a bhaint, roghnaigh <strong>Remove</strong> lena thaobh (cros ar an bhfón)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Lipéid",
     "text": [
-      "Is clibeanna iad lipéid chun ticéid a shórtáil: siopa, custaiméir, foireann. Baineann siad leis an gclár. Cuir leo ó ticéad, nó i <strong>Socruithe clár…</strong> → <strong>Lipéid</strong> le <strong>Lipéad nua</strong>, áit a bhfuil athainmniú, athdhathú nó scriosadh ar gach ceann acu."
+      "Is clibeanna iad lipéid chun ticéid a shórtáil: siopa, custaiméir, foireann. Baineann siad leis an gclár. Cuir leo ó ticéad, nó i <strong>Socruithe clár…</strong> → <strong>Lipéid</strong> le <strong>Lipéad nua</strong>, áit a bhfuil athainmniú, athdhathú nó scriosadh ar gach ceann acu. I dticéad ar an ngréasán, clóscríobh cuid den ainm chun lipéid an chláir a chuardach sula gcruthóidh tú ceann nua. Mura bhfuil lipéad i do dhréacht ar fáil a thuilleadh, bain é sula gcruthóidh tú an ticéad. Ar ghuthán, oscail lipéid an ticéid agus clóscríobh ainm don chéad lipéad. Ar an ngréasán, roghnaigh lipéad nó brúigh Enter chun ceann a chruthú, ansin clóscríobh an chéad ainm eile. Dúnann an liosta nuair a bhogann tú go réimse eile."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Le haghaidh roghanna, cuir na roghanna leis. Cas ar <strong>Taispeáin ar an gcárta</strong> chun an luach ar an gclár a fheiceáil."
     ],
     "after": [
-      "Ní féidir cineál réimse a athrú nuair a bhíonn sé ann; cuir réimse nua leis ina ionad. Má scriostar réimse, baintear a luach as gach ticéad sa tionscadal."
+      "Ní féidir cineál réimse a athrú nuair a bhíonn sé ann; cuir réimse nua leis ina ionad. Má scriostar réimse, baintear a luach as gach ticéad sa tionscadal. Fanann rogha atá curtha as úsáid le feiceáil ar na ticéid inar sábháladh í go dtí go nglanann tú í nó go gcuireann tú rogha eile ina háit."
     ]
   },
   "agents": {

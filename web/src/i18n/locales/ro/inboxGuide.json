@@ -43,7 +43,7 @@
       "Când deschideți un e-mail, Nessie îl marchează ca citit. Dacă marcarea nu reușește, puteți citi în continuare mesajul.",
       "Săgeata unei căsuțe arată dosarele: <strong>Primite</strong>, <strong>Marcate</strong>, <strong>Ciorne</strong>, <strong>Trimise</strong>, <strong>Arhivă</strong>, <strong>Spam</strong>, <strong>Coș</strong> și dosarele sau etichetele dvs. Mesajele trimise fără răspuns rămân în Trimise până când cineva răspunde.",
       "Afișați <strong>Toate</strong>, <strong>Necitite</strong>, <strong>Marcate</strong> sau <strong>Fișiere</strong>. În căutare, restrângeți cu <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> sau <code>since:2026-01-31</code>.",
-      "Selectați mai multe conversații pentru a le marca drept citite, semnala, arhiva, muta sau arunca împreună."
+      "Selectați mai multe conversații pentru a le marca drept citite, semnala, arhiva, muta sau arunca împreună. Alege un dosar de fiecare dată când muți mesaje. Dacă dosarele nu se încarcă, încearcă din nou în aceeași fereastră."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Recuperarea conversațiilor Nessie",
     "items": [
-      "<strong>Fire</strong> listează firele de răspunsuri pe care le urmăriți. Rămâne în meniu și când nu e nimic necitit.",
+      "<strong>Fire</strong> listează firele de răspunsuri pe care le urmăriți. Rămâne în meniu și când nu e nimic necitit. Alertele noi nu întrerup editarea. Dacă lista nu se încarcă, poți încerca din nou. Pe web, când ultima pagină de fire necitite se golește, revii la prima pagină.",
       "Apare un rând pentru fiecare proiect cu mesaje necitite și pentru canalele <strong>Directe</strong> și <strong>Partajate</strong>. Dispare după ce citiți tot.",
-      "Deschideți un rând pentru a vedea conversațiile necitite lângă cea pe care o citiți, de la primul mesaj necitit. Răspundeți acolo.",
+      "Pe computer, selectează un canal cu mesaje necitite pentru a previzualiza cel mai recent mesaj. Previzualizarea se închide când marchezi canalul ca citit sau îl ascunzi cu un filtru.",
       "Clic dreapta sau apăsare lungă pe un rând îl marchează drept citit."
     ]
   },
   "compose": {
     "title": "Scriere și trimitere",
     "steps": [
-      "Alegeți <strong>E-mail nou</strong> sau <strong>Răspunde</strong>, <strong>Răspunde tuturor</strong> ori <strong>Redirecționează</strong> la un mesaj.",
+      "Alegeți <strong>E-mail nou</strong> sau <strong>Răspunde</strong>, <strong>Răspunde tuturor</strong> ori <strong>Redirecționează</strong> la un mesaj. Pentru a modifica un e-mail pregătit de un agent, alege <strong>Editează</strong>. Câmpurile de destinatari pe care le-ai golit rămân goale. Dacă mesajul original nu se încarcă, încercați din nou înainte să răspundeți sau să îl redirecționați.",
       "Verificați <strong>De la</strong>, adăugați destinatari și scrieți. Puteți formata textul, adăuga imagini și semnătura sau dicta.",
       "Pentru un fișier, trageți-l, alegeți-l de pe dispozitiv sau folosiți <strong>Atașează din Documente Nessie</strong>. Puteți atașa o copie sau insera un link către document.",
-      "Apăsați <strong>Trimite</strong>. Aveți 15 secunde să apăsați <strong>Anulează</strong>, care readuce ciorna."
+      "Apăsați <strong>Trimite</strong>. Aveți 15 secunde să apăsați <strong>Anulează</strong>, care readuce ciorna. Dacă ciorna din Gmail nu se deschide, încercați să o încărcați din nou. Mesajul nu va fi trimis."
     ]
   },
   "files": {

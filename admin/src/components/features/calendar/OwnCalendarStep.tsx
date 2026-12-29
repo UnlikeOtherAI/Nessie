@@ -15,7 +15,7 @@ export const OwnCalendarStep = ({ self }: { self: TeamCalendarPerson | undefined
   const own = useOwnCalendar(self)
   if (!self) return null
   const asks = own.attention.find((connection) => connection.state !== 'unavailable')
-  const step = asks ? 'attention' : own.notConnected && !own.noProvider ? 'connect' : !self.workingHours ? 'hours' : null
+  const step = asks ? 'attention' : self.calendar === 'not_connected' && own.offered ? 'connect' : !self.workingHours ? 'hours' : null
   if (!step) return null
   return (
     <p className="cal-step" data-step={step}>

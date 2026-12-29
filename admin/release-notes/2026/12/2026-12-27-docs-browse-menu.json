@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open folder menus in Browse",
+  "changes": [
+    "In Columns and List, right-click or press and hold a top-level folder to open its actions. Refresh on the empty background now updates the folders in Browse."
+  ]
+}

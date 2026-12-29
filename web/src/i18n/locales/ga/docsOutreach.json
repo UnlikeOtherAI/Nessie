@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Cur chun cinn</strong> › <strong>Baisc</strong> liostálann gach baiste, agus <strong>Baiste nua</strong> ag barr an leathanaigh.",
       "<strong>Clients</strong> › <strong>Cur chun cinn</strong> › <strong>Teimpléid</strong> coinníonn focail a athúsáideann d’fhoireann.",
       "Oscail liosta teagmhálaithe faoi <strong>Teagmhálaithe</strong> agus brúigh <strong>Teachtaireacht chuig an liosta seo…</strong> chun baisc a thosú dó. Ar scáileán caol, faoi <strong>Tuilleadh</strong> atá sé.",
-      "Tá <strong>Clients</strong> › <strong>Bosca Amach</strong> os cionn an Bhosca isteach: <strong>Le athbhreithniú</strong>, <strong>Sceidealta</strong>, <strong>Leis an ngníomhaire</strong>, <strong>Seolta</strong> agus <strong>Ní sheolfar</strong>.",
+      "Tá <strong>Clients</strong> › <strong>Bosca Amach</strong> os cionn an Bhosca isteach: <strong>Le athbhreithniú</strong>, <strong>Sceidealta</strong>, <strong>Leis an ngníomhaire</strong>, <strong>Seolta</strong> agus <strong>Ní sheolfar</strong>. Mínítear i ngach liosta folamh cé na teachtaireachtaí a bheidh le feiceáil ann.",
       "Nuair a d’ullmhaigh gníomhaire teachtaireachtaí, tá <strong>Athbhreithnigh sa Bhosca Amach</strong> ar a chárta i do chomhrá."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Téigh go <strong>Clients</strong> › <strong>Cur chun cinn</strong> agus brúigh <strong>Baiste nua</strong>.",
       "Tabhair <strong>Ainm</strong> dó. Ní fheiceann ach d’fhoireann é.",
-      "Faoi <strong>Seol ó</strong>, roghnaigh an cainéal, agus faoi <strong>Chuig</strong>, an liosta teagmhálaithe.",
+      "Faoi <strong>Seol ó</strong>, roghnaigh an cainéal, agus faoi <strong>Chuig</strong>, an liosta teagmhálaithe. Mura lódálann na cainéil, na liostaí nó na teimpléid, bain triail eile as san fhoirm. Fanfaidh an t-eolas a chuir tú isteach inti.",
       "Roghnaigh an <strong>Cuspóir</strong>. Ní shroicheann <strong>Margaíocht</strong> ach daoine a bhfuil a dtoiliú margaíochta dearbhaithe. Is le haghaidh rud a bhfuil eolas de dhíth ar dhaoine air a bhíonn <strong>Seirbhís</strong>, mar shampla dúnadh, agus ní shroicheann sé riamh duine a d’fhreagair STOP.",
       "Roghnaigh teimpléad, nó roghnaigh <strong>Write my own message</strong>. Teastaíonn <strong>Subject</strong> ó ríomhphost freisin. Cuir réimse amhail céadainm leis chun an teachtaireacht a phearsantú. Fágtar duine nach bhfuil réimse riachtanach aige amach.",
       "Brúigh <strong>Cruthaigh dréacht</strong>. Osclaítear leathanach an bhaiste agus sábháiltear gach athrú de réir mar a dhéanann tú é.",
@@ -39,7 +39,8 @@
       "Brúigh <strong>Seol chuig … daoine</strong>, nó <strong>Sceidealaigh do … daoine</strong> más am a roghnaigh tú."
     ],
     "after": [
-      "Téann teachtaireachtaí amach cúpla ceann sa nóiméad, agus is féidir leat an leathanach a fhágáil. Is comhrá gnáthach é gach ceann acu, mar sin tagann freagra isteach sa bhosca isteach Clients, marcáilte leis an mbaisc as ar tháinig sé."
+      "Téann teachtaireachtaí amach cúpla ceann sa nóiméad, agus is féidir leat an leathanach a fhágáil. Is comhrá gnáthach é gach ceann acu, mar sin tagann freagra isteach sa bhosca isteach Clients, marcáilte leis an mbaisc as ar tháinig sé.",
+      "Ar an ngréasán, má chuireann duine eile an dréacht in eagar, seiceáil an leagan is déanaí sula ndéanann tú iarracht eile d’athrú a shábháil."
     ],
     "figure": {
       "alt": "Dialóg Athbhreithnigh agus seol do bhaiste, lena chainéal, faighteoirí, na daoine a fágadh amach agus teachtaireacht shamplach i ngach teanga.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Lean baiste agus é ag seoladh",
     "text": [
-      "Oscail an baiste ó <strong>Baisc</strong>. Comhaireann an leathanach cad a seoladh, cad a fhreagraigh, cad a theip, cad nár seoladh agus cad nach ndearbhaíodh. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a tharla dóibh. Cúngaíonn <strong>Taispeáin faighteoirí</strong> an liosta, agus osclaíonn sraith comhrá an duine sin.",
+      "Oscail an baiste ó <strong>Baisc</strong>. Comhaireann an leathanach cad a seoladh, cad a fhreagraigh, cad a theip, cad nár seoladh agus cad nach ndearbhaíodh. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a tharla dóibh. Cúngaíonn <strong>Taispeáin faighteoirí</strong> an liosta, agus osclaíonn sraith comhrá an duine sin. Ar an ngréasán, imíonn na torthaí roimhe seo a luaithe a thosaíonn tú cuardach nua nó a athraíonn tú scagaire.",
       "Má ritheann creidmheas SMS amach, úsáid <strong>Top up</strong> agus brúigh <strong>Resume</strong>. Má chaill an seoltóir bunaidh rochtain, is féidir le duine atá in ann seoladh ón gcainéal <strong>Resume</strong> a bhrú. Taispeánann an leathanach am na hathiarrachta nuair a iarrann an soláthraí ar Nessie moilliú nó nuair nach bhfuil an cainéal ar fáil go sealadach.",
       "Chun baisc atá ag dul amach cheana a stopadh, roghnaigh <strong>More</strong> › <strong>Stop sending</strong>. Is féidir le teachtaireachtaí a tugadh don soláthraí cheana críochnú fós. Chun baisc sceidealta a stopadh sula dtosaíonn sí, roghnaigh <strong>More</strong> › <strong>Cancel batch</strong>. Cruthaigh baisc nua más mian leat foclaíocht dhifriúil a sheoladh."
     ]
@@ -83,10 +84,12 @@
       "Oscail teachtaireacht. Tagann an teachtaireacht ar dtús, leis an duine a bhfuil sí dó agus an duine ó a bhfuil sí. Faoi, taispeánann <strong>Cén fáth an teachtaireacht seo</strong> cén fáth ar roghnaigh an gníomhaire iad, cad a fuair sé agus an fhianaise.",
       "An bhfuil tú déanta le cuid den réasúnaíocht? Brúigh a ceannteideal chun é a phlé. Fanann sé plé do gach teachtaireacht a osclaíonn tú ar an ngléas seo; brúigh arís é chun é a oscailt.",
       "I ríomhphost, roghnaigh bosca poist nasctha ar féidir leat seoladh uaidh sa réimse <strong>Ó</strong>. Cuir seoltaí in eagar nó cuir leo sa réimse <strong>Chuig</strong> agus brúigh <strong>Cc</strong> chun cóip a sheoladh chuig daoine eile. Scar na seoltaí le camóga. Is féidir leat do bhosca poist príobháideach a roghnú anseo. Is tusa amháin atá in ann teachtaireachtaí a sheoladh uaidh. Agus dréachtaí á n-iarraidh agat, is féidir leat do sheoladh ríomhphoist príobháideach a lua mar sheoladh an tseoltóra. Coinníonn an gníomhaire an seoladh a roghnaigh tú nuair a sheolann tú dréacht ar ais lena leasú.",
-      "Cuir an t-ábhar nó an téacs in eagar más maith leat. Cuireann <strong>Cealaigh na hathruithe agam</strong> leagan an ghníomhaire ar ais.",
+      "Cuir an t-ábhar nó an téacs in eagar más maith leat. Cuireann <strong>Cealaigh na hathruithe agam</strong> leagan an ghníomhaire ar ais. Fágann “Seol gach ceann” dréachtaí le hathruithe gan sábháil ar lár. Imíonn an rabhadh nuair atá gach réimse mar a bhí sé sa leagan sábháilte.",
       "Brúigh <strong>Seol ríomhphost</strong> nó <strong>Seol téacs</strong>, nó <strong>Sceidealaigh…</strong> chun é a sheoladh ar ball. Osclaítear an chéad teachtaireacht eile."
     ],
     "after": [
+      "Brúigh × in aice le “Gan seoladh fós” chun na cluaisíní go léir sa Bhosca Amach a fheiceáil arís.",
+      "Lódáil aon teachtaireachtaí eile is mian leat a chur san áireamh sula roghnaíonn tú “Seol gach ceann”. Is féidir leat suas le 500 a dheimhniú ag an am. Fágann Nessie ar lár aon teachtaireacht a athraítear tar éis don fhuinneog deimhnithe oscailt.",
       "Ar ghuthán líonann an teachtaireacht an scáileán, agus a sínithe faoin téacs, agus sábhálann do scríobh é féin. Tapáil seoladh chun <strong>Cc</strong> a thaispeáint. Tapáil an téacs le haghaidh formáidithe agus iatáin os cionn na méarchláir. Seolann an plána páipéir ag barr an scáileáin an teachtaireacht; mura féidir leat seoladh óna sheoladh féin, tairgeann sé do sheoladh féin ar dtús. Faoi <strong>Tuilleadh</strong> tá <strong>Sceidealaigh…</strong>, <strong>Seol ar ais chuig an ngníomhaire…</strong>, <strong>Rianú oscailtí</strong>, <strong>Stair leasuithe</strong>, <strong>Cén fáth an teachtaireacht seo</strong> agus <strong>Ná seol</strong>.",
       "Sa Bhosca Amach → Seolta, scag ríomhphoist de réir toraidh. Taispeánann comhráite an teagmhálaí ríomhphoist a cuireadh ar ais agus an chúis.",
       "Tá rianú oscailtí ar siúl de réir réamhshocraithe. Múch é in aice le teideal na teachtaireachta do ríomhphost amháin nó i socruithe na gcliant don fhoireann. Sna teachtaireachtaí seolta feicfidh tú cathain a lódáladh an íomhá. Is féidir leis an aip í a lódáil go huathoibríoch.",

@@ -10,7 +10,8 @@
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
       "Dev-valikossa on seitsemän sivua: <strong>Työ</strong>, <strong>Koneet</strong>, <strong>Istunnot</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>. Niiden jälkeen tulevat <strong>Tarvitsee sinua</strong> ja <strong>Käynnissä olevat tiketit</strong>, yksi rivi tikettiä kohden. T3 Code -istuntosi ovat kohdan <strong>T3 Sessions</strong> alla. Avaa tai sulje luettelo painamalla sitä.",
       "Avaa iOS:ssä tai Androidissa Dev ja napauta kohtaa <strong>Istunnot</strong>, joka on kohdan <strong>Koneet</strong> alla. Luettelo ja jokainen istunto näyttävät samalta kuin T3 Codessa. Hae tai suodata tietokoneen tai projektin mukaan, ja järjestä istunto pyyhkäisemällä riviä tai pitämällä sitä painettuna. Istunnossa valmis työ tiivistyy yhdelle riville, ja työkalukutsut pysyvät piilossa, kunnes napautat niitä. Vaihda malli, merkitse suosikkeja tai muuta mallin asetuksia napauttamalla mallia viestisi alla. Suosikit ja asetukset vaativat uusimman Nessie Computerin. Kun agentti työskentelee, Lähetä ohjaa sitä. Lisää viesti jonoon seuraavalle vuorolle pitämällä Lähetä-painiketta painettuna.",
-      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>. <strong>Seuranta</strong> näyttää kaaviona suorittimen ja grafiikan käytön viimeisten 60 sekunnin ajalta; puhelin- ja tablettisovelluksissa voit lukea yksittäisen hetken koskettamalla kaaviota."
+      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>. <strong>Seuranta</strong> näyttää kaaviona suorittimen ja grafiikan käytön viimeisten 60 sekunnin ajalta; puhelin- ja tablettisovelluksissa voit lukea yksittäisen hetken koskettamalla kaaviota.",
+      "Jos tietokoneen linkki ei toimi, palaa koneluetteloon ja valitse tietokone sieltä."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Avaa paikallinen T3 Code -istunto Dev-osiossa. Voit lukea aiempia viestejä, lähettää ohjeita tai pysäyttää suorituksen kirjautumatta uudelleen. Kun vierität T3 Code -istuntoa ylöspäin, vanhemmat viestit latautuvat automaattisesti.",
       "<strong>Säie, jonka Nessie aloittaa tikettiä varten, on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla, ja se on nimetty projektin ja työn mukaan, esimerkiksi <strong>Verkkosivusto: Korjaa kirjautumislomake</strong>. Yksi säie hoitaa koko tiketin: koodin, testit ja muutoksen tarkistuksen. Tehtävässä näkyvät työhaara ja viimeisimmässä ajossa käytetty malli. Jos yhteys katkeaa, jatka samaa istuntoa. Jokainen lähetetty muutos vaatii uuden tarkistuksen. Tietokoneen omistaja hyväksyy kunkin asetuspyynnön erikseen. Dev-näkymässä tikettien viestiketjuja voi vain lukea."
     ],
-    "native": "Dev listaa T3 Code -istunnot. Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: avaa ne tiketistään tai keskustelusta, joka sai ne alkamaan.",
+    "native": "Dev listaa T3 Code -istunnot. Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: avaa ne tiketistään tai keskustelusta, joka sai ne alkamaan. Jos istunto ei päivity verkkoversiossa, valitse <strong>Yritä uudelleen</strong> ennen kuin vastaat.",
     "personal": "Avaa henkilökohtainen istuntosi kohdasta Dev → Työ → T3-istunnot. Lisää viesti jonoon seuraavalle vuorolle tai ohjaa käynnissä olevaa vuoroa. Jos käynnistys keskeytyy, yritä samaa pyyntöä uudelleen. Tallennetun historian voi lukea ilman yhteyttä. Päivitä luettelo yhteyden palattua."
   },
   "work": {
     "title": "Katso, mitä tikettejä kehitetään",
     "intro": "<strong>Työ</strong> luettelee tiketit, joita agentit kehittävät. Sinua tarvitsevat ovat ensimmäisinä.",
     "steps": [
-      "Avaa <strong>Dev → Työ</strong>. <strong>Käynnissä</strong> on valittuna. Valitse <strong>Valmis</strong>, niin näet tiketit, joiden kehitys on päättynyt.",
+      "Avaa <strong>Dev → Työ</strong>. <strong>Käynnissä</strong> on valittuna. Valitse <strong>Valmis</strong>, niin näet tiketit, joiden kehitys on päättynyt. Voit avata nämä tiketit, vaikka yhtään tietokonetta ei olisi yhdistetty.",
       "Lue jokaiselta riviltä: tiketin tunnus, projekti ja otsikko; sen <strong>Vaihe</strong> ja sen alta, miksi se on siinä; kuka <strong>Työstää sitä</strong> sekä istuntojen määrä ja kone; ja sen <strong>Pull request</strong> sekä tarkistusten tila.",
       "Katso valikosta <strong>Tarvitsee sinua</strong> tai luettelosta vaihe <strong>Tarvitsee sinua</strong>. Ne tiketit odottavat vastausta, jonka vain sinä voit antaa.",
       "Avaa rivi, niin näet kyseisen tiketin kehityksen."
     ],
-    "allSessions": "Luettelon alla <strong>T3 Sessions</strong> näyttää T3 Code -istuntosi kaikilta tietokoneilta, jotka niitä näyttävät, ja jokaisella rivillä tietokoneen, projektimerkin, tilaväreen, PR-määrän ja mallikuvakkeen. Kun tietokone on offline-tilassa, sen viimeisin luettelo pysyy täällä.",
+    "allSessions": "Luettelon alla <strong>T3 Sessions</strong> näyttää T3 Code -istuntosi kaikilta tietokoneilta, jotka niitä näyttävät, ja jokaisella rivillä tietokoneen, projektimerkin, tilaväreen, PR-määrän ja mallikuvakkeen. Kun tietokone on offline-tilassa, sen viimeisin luettelo pysyy täällä. Jos istuntoluettelo ei lataudu verkossa, valitse Yritä uudelleen. Jo ladatut istunnot pysyvät näkyvissä. Tallennetut T3-istuntoluettelot ovat vain luku -tilassa, kunnes päivitys onnistuu.",
     "figure": {
       "alt": "Devin Työ-sivu: luettelo tiketeistä, niiden vaiheesta, niitä työstävästä agentista ja istunnoista sekä pull requestista. Kaksi ylintä tikettiä on merkitty Tarvitsee sinua.",
       "caption": "Työ luettelee kehitettävät tiketit. Sinua tarvitsevat tulevat ensin."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Aseta, milloin kone tekee työtä ja kuinka paljon",
-    "intro": "Avaa kone sivulta <strong>Koneet</strong> ja valitse välilehti <strong>Saatavuus</strong>. Muutokset tallentuvat sitä mukaa kuin teet niitä.",
+    "intro": "Avaa kone sivulta <strong>Koneet</strong> ja valitse välilehti <strong>Saatavuus</strong>. Muutokset tallentuvat sitä mukaa kuin teet niitä. Jos asetukset eivät lataudu verkkoversiossa, valitse samalla välilehdellä <strong>Yritä uudelleen</strong>. Voit tallentaa muita asetuksia, vaikka kellonajat ovat vielä kesken. Jos poistat silloin istunnot tai koonnit käytöstä, viimeksi tallennettu aikataulu säilyy. Lukutilassa näet tallennetut asetukset.",
     "steps": [
       "Kohdassa <strong>Mikä tämä kone on</strong> valitse <strong>Henkilökohtainen tietokone</strong> (omistajan työ tulee ensin) tai <strong>Tiimin kone</strong> (varattu tiimin työlle; tiketit menevät ensin tänne).",
       "Kohdassa <strong>Koodausistunnot</strong> kytkin <strong>Agentit saavat työstää tikettejä täällä</strong> ottaa tikettityön käyttöön tai pois.",
       "Kohdassa <strong>Milloin</strong> valitse <strong>Milloin tahansa</strong>, <strong>Vain näinä aikoina</strong> tai <strong>Ei näinä aikoina</strong>, rastita päivät ja aseta kunkin päivän kellonajat sekä <strong>Aikavyöhyke</strong>. Jos haluat käyttää työkonetta öisin ja viikonloppuisin, valitse <strong>Ei näinä aikoina</strong> ja syötä työaikasi. Androidissa voit etsiä aikavyöhykkeen kaupungin nimellä.",
-      "Kohdassa <strong>Montako kerralla</strong> aseta <strong>Istuntoja kerralla</strong>: suurin määrä koodausistuntoja, jotka saavat pyöriä koneella yhtä aikaa, apuistunnot mukaan lukien.",
+      "Kohdassa <strong>Montako kerralla</strong> aseta <strong>Istuntoja kerralla</strong>: suurin määrä koodausistuntoja, jotka saavat pyöriä koneella yhtä aikaa, apuistunnot mukaan lukien. Anna kokonaisluku väliltä 1–64. Verkkoversiossa muut asetukset tallentuvat myös silloin, kun korjaat lukua.",
       "Henkilökohtaisella tietokoneella kytke <strong>Lainaa tiimille</strong>, jos tiimin tiketit saavat pyöriä sillä yllä olevina aikoina.",
       "Kohdassa <strong>Koonnit</strong> kytkin <strong>Koonteja saa ajaa tällä koneella</strong> ja sen omat ajat päättävät, saavatko tiimin koonnit ja testit pyöriä siellä."
     ],
@@ -128,7 +129,7 @@
     "intro": "Käytä tätä, kun koneen pitää pysähtyä heti: tarvitset sen takaisin, jokin menee vikaan tai sitä ollaan siirtämässä.",
     "steps": [
       "Avaa kone sivulta <strong>Koneet</strong>.",
-      "Paina ylhäällä <strong>Keskeytä kaikki työ</strong> ja valitse <strong>Tunniksi</strong>, <strong>Huomiseen klo 08.00 asti</strong> tai <strong>Kunnes jatkan</strong>.",
+      "Paina ylhäällä <strong>Keskeytä kaikki työ</strong> ja valitse <strong>Tunniksi</strong>, <strong>Huomiseen klo 08.00 asti</strong> tai <strong>Kunnes jatkan</strong>. Tunnin tauko kestää 60 minuuttia myös kelloja siirrettäessä. Huomisaamun klo 8 määräytyy laitteesi paikallisen ajan mukaan.",
       "Käynnissä olevat vaiheet pysähtyvät. Istunnot ja niiden kansiot säilyvät. Sivu kertoo, kuka keskeytti koneen ja mihin asti, esimerkiksi ”Marta keskeytti kaiken työn tällä koneella 7.12.2026 klo 11.00 asti.”, kone näkyy sivulla Koneet tilassa <strong>Keskeytetty</strong> ja sen tiketit sivulla Työ tilassa <strong>Keskeytetty</strong>.",
       "Aloita uudelleen painamalla <strong>Jatka työtä</strong>. Määräaikainen keskeytys päättyy myös itsestään."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Valitse agenttien suosimat mallit ja panostustasot",
-    "intro": "Avaa <strong>Dev → Malliasetukset</strong> — tai paina <strong>Malliasetukset</strong> <strong>Työ</strong>- tai <strong>Koneet</strong>-näkymän yläreunassa — määrittääksesi, mitä mallia ja panostustasoa tiimin koodausagentit käyttävät kullekin tehtävätyypille. Muutokset tallentuvat automaattisesti. Pidä taulukkoa lähtökohtaisena ohjeena: agentit voivat poiketa siitä, kun tehtävän riski, kyvykkyys tai uudempi saatavilla oleva malli sitä vaatii.",
+    "intro": "Avaa <strong>Dev → Malliasetukset</strong> — tai paina <strong>Malliasetukset</strong> <strong>Työ</strong>- tai <strong>Koneet</strong>-näkymän yläreunassa — määrittääksesi, mitä mallia ja panostustasoa tiimin koodausagentit käyttävät kullekin tehtävätyypille. Muutokset tallentuvat automaattisesti. Pidä taulukkoa lähtökohtaisena ohjeena: agentit voivat poiketa siitä, kun tehtävän riski, kyvykkyys tai uudempi saatavilla oleva malli sitä vaatii. Jos asetukset eivät lataudu, hae ne uudelleen valitsemalla Yritä uudelleen. Verkkoversiossa voit kumota rivin poiston jo tallennuksen aikana. Jos tallennus epäonnistuu, Yritä uudelleen lähettää viimeisimmät muutoksesi.",
     "steps": [
       "Tarkista ylhäältä <strong>Saatavilla olevat mallit</strong> nähdäksesi yhdistettyjen tietokoneiden ja paikallisten palvelinten raportoimat mallit ja niiden tarkat panostustasot.",
       "Järjestä <strong>Prioriteetti</strong>-taulukko vetämällä rivejä tai ylös/alas-painikkeilla. Tasatilanteessa ylempi rivi voittaa.",
@@ -407,17 +408,17 @@
       "Valitse <strong>Päivitä</strong> lukeaksesi tarkistukset uudelleen."
     ],
     "after": [
-      "Repositorioiden valinta, raja ja lajittelujärjestys tallennetaan käyttämällesi laitteelle. Jos joitakin tuloksia ei voitu lukea, sivu kertoo, että luettelo voi olla puutteellinen, eikä merkitse niitä onnistuneiksi."
+      "Repositorioiden valinta, raja ja lajittelujärjestys tallennetaan käyttämällesi laitteelle. Jos joitakin tuloksia ei voitu lukea, sivu kertoo, että luettelo voi olla puutteellinen, eikä merkitse niitä onnistuneiksi. Jos tietovarastojen haku epäonnistuu tai tulokset ovat puutteellisia, voit yrittää uudelleen. Valintasi säilyvät."
     ]
   },
   "t3Permissions": {
     "title": "Hyväksy T3:n suorittaminen tietokoneella ja tuo T3-historia",
     "text": [
-      "Nämä vaiheet koskevat Windows-tietokoneita, ja ne tehdään tietokoneen <strong>Istunnot</strong>-välilehdeltä. Pyynnöt tulevat kyseisellä koneella olevalta Nessie Computerilta, joten mitään ei näy ennen kuin se tarjoaa pyynnön."
+      "Nämä vaiheet koskevat Windows-tietokoneita, ja ne tehdään tietokoneen <strong>Istunnot</strong>-välilehdeltä. Pyynnöt tulevat kyseisellä koneella olevalta Nessie Computerilta, joten mitään ei näy ennen kuin se tarjoaa pyynnön. Sinulla on viisi minuuttia aikaa vahvistaa ja hyväksyä pyyntö. Lupa lakkaa olemasta voimassa heti, kun perut sen, vaikka alkuperäinen päättymisaika olisi myöhemmin."
     ],
     "steps": [
       "Avaa tietokone, valitse <strong>Istunnot</strong> ja valitse <strong>T3-suoritusoikeus</strong>.",
-      "Kohdassa <strong>Salli T3:n suorittaminen tällä tietokoneella</strong> valitse saatavilla olevasta pyynnöstä <strong>Tarkista pyyntö</strong>.",
+      "Avaa lupa nähdäksesi, onko se hyväksytty, vanhentunut vai peruttu. Poistu tilanäkymästä valitsemalla <strong>Sulje</strong>. Jos pyyntö on uusi, valitse <strong>Tarkista pyyntö</strong>.",
       "Vahvista pyyntö suojatussa Nessie Computer -ikkunassa tietokoneella ja päivitä sitten sivu.",
       "Anna kirjautumiskoodi ja valitse <strong>Hyväksy tälle tiimille</strong>. Oikeus on voimassa enintään 24 tuntia. <strong>Peruuta oikeus</strong> lopettaa sen, mutta ei peru jo suoritettua työtä.",
       "Tuodaksesi aiemmat T3-istunnot tietokoneen omistaja valitsee <strong>Tuo T3-historia</strong>, sitten <strong>Pyydä oikeutta</strong> lähteelle, jonka tietokone tarjoaa, sitten <strong>Tarkista oikeus</strong> ja hyväksyy kirjautumiskoodilla. Sen jälkeen lähetä pyyntö <strong>Tuo säilytetty T3-historia</strong> ja vahvista se Nessie Computerissa."

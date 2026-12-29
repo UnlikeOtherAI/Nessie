@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See the latest payment status after checkout",
+  "changes": [
+    "On web and Android, a failed payment check no longer leaves old checkout instructions on screen. If the payment is confirmed but the balance cannot refresh, the confirmation stays visible."
+  ]
+}

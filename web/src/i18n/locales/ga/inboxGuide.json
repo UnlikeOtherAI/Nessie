@@ -43,7 +43,7 @@
       "Nuair a osclaíonn tú ríomhphost, marcálann Nessie mar léite é. Má theipeann air sin, is féidir leat an teachtaireacht a léamh fós.",
       "Taispeánann saighead an bhosca na fillteáin: <strong>Bosca isteach</strong>, <strong>Bratach orthu</strong>, <strong>Dréachtaí</strong>, <strong>Seolta</strong>, <strong>Cartlann</strong>, <strong>Dramhphost</strong>, <strong>Bruscar</strong> agus d’fhillteáin nó lipéid féin. Fanann teachtaireachtaí a sheolann tú gan fhreagra i Seolta go dtí go bhfreagraíonn duine éigin.",
       "Taispeáin <strong>Uile</strong>, <strong>Neamhléite</strong>, <strong>Bratach orthu</strong> nó <strong>Comhaid</strong>. Sa chuardach, cúngaigh le <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> nó <code>since:2026-01-31</code>.",
-      "Roghnaigh roinnt comhráite chun iad a mharcáil léite, bratach a chur orthu, a chartlannú, a bhogadh nó a chaitheamh amach le chéile."
+      "Roghnaigh roinnt comhráite chun iad a mharcáil léite, bratach a chur orthu, a chartlannú, a bhogadh nó a chaitheamh amach le chéile. Roghnaigh fillteán gach uair a bhogann tú ríomhphost. Mura lódálann na fillteáin, bain triail eile as san fhuinneog chéanna."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Teacht suas le comhráite Nessie",
     "items": [
-      "Liostaíonn <strong>Snáitheanna</strong> na snáitheanna freagraí a leanann tú. Fanann sé sa roghchlár fiú gan aon rud neamhléite.",
+      "Liostaíonn <strong>Snáitheanna</strong> na snáitheanna freagraí a leanann tú. Fanann sé sa roghchlár fiú gan aon rud neamhléite. Ní chuireann foláirimh nua isteach ar an eagarthóireacht. Mura lódálann an liosta, is féidir triail eile a bhaint as. Ar an ngréasán, nuair a bhíonn an leathanach deireanach de shnáitheanna neamhléite folamh, filleann tú ar an gcéad leathanach.",
       "Feictear sraith do gach tionscadal a bhfuil teachtaireachtaí neamhléite ann, agus do chainéil <strong>Dhíreacha</strong> agus <strong>Chomhroinnte</strong>. Imíonn sí nuair atá gach rud léite.",
-      "Oscail sraith chun na comhráite neamhléite a fheiceáil taobh leis an gceann atá á léamh agat, ón gcéad teachtaireacht neamhléite. Freagair ansin.",
+      "Ar ríomhaire, roghnaigh cainéal ina bhfuil teachtaireachtaí gan léamh chun réamhamharc ar an teachtaireacht is déanaí a fheiceáil. Dúnann an réamhamharc nuair a mharcálann tú an cainéal mar léite nó nuair a cheileann tú le scagaire é.",
       "Deaschliceáil nó brúigh go fada ar shraith chun í a mharcáil léite."
     ]
   },
   "compose": {
     "title": "Scríobh agus seol",
     "steps": [
-      "Roghnaigh <strong>Ríomhphost nua</strong>, nó <strong>Freagair</strong>, <strong>Freagair gach duine</strong> nó <strong>Cuir ar aghaidh</strong> ar theachtaireacht.",
+      "Roghnaigh <strong>Ríomhphost nua</strong>, nó <strong>Freagair</strong>, <strong>Freagair gach duine</strong> nó <strong>Cuir ar aghaidh</strong> ar theachtaireacht. Chun ríomhphost a d’ullmhaigh gníomhaire a athrú, roghnaigh <strong>Cuir in eagar</strong>. Fanann na réimsí faighteoirí a ghlan tú folamh. Mura lódálann an bunríomhphost, bain triail eile as sula bhfreagróidh tú é nó sula gcuirfidh tú ar aghaidh é.",
       "Seiceáil <strong>Ó</strong>, cuir faighteoirí leis agus scríobh. Is féidir téacs a fhormáidiú, pictiúir agus síniú a chur leis, nó deachtú.",
       "Chun comhad a chur leis, tarraing é, roghnaigh ód ghléas é nó úsáid <strong>Ceangail ó Cháipéisí Nessie</strong>. Ceangail cóip nó cuir isteach nasc chuig an gcáipéis.",
-      "Brúigh <strong>Seol</strong>. Tá 15 soicind agat chun <strong>Cealaigh</strong> a bhrú, a thugann an dréacht ar ais."
+      "Brúigh <strong>Seol</strong>. Tá 15 soicind agat chun <strong>Cealaigh</strong> a bhrú, a thugann an dréacht ar ais. Mura n-osclaítear an dréacht Gmail, bain triail as é a lódáil arís. Ní sheolfar an ríomhphost."
     ]
   },
   "files": {

@@ -58,9 +58,8 @@ try {
       assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
       return route.fulfill({ contentType: types[index], body: bytes[index] })
     })
-    await context.route('**/api/v1/knowledge/pages/*/versions/*/download', (route) => route.fulfill({
-      contentType: 'application/pdf', body: bytes[3],
-    }))
+    await context.route('**/api/v1/knowledge/pages/*/versions/*/download?draftRevision=0', (route) =>
+      failDownload ? route.fulfill({ status: 503 }) : route.fulfill({ contentType: 'application/pdf', body: bytes[3] }))
     await context.route('**/api/v1/knowledge/pages/*/attachments', (route) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: [] }),
     }))
@@ -176,6 +175,49 @@ try {
     await page.screenshot({ path: resolve(evidence, `${width}-documents-pdf.png`) })
     assert.deepEqual(await pdfAppearance(documentPreview), chatPdfAppearance,
       'Documents and chat use the same PDF frame')
+    const documentDownload = page.getByTestId('knowledge-detail-action-bar')
+      .getByRole('button', { name: 'Download', exact: true })
+    failDownload = true
+    await documentDownload.click()
+    const failure = page.getByRole('alert').filter({ hasText: 'Could not download this file. Try again.' })
+    await failure.waitFor()
+    assert.equal(await documentPreview.isVisible(), true)
+    failDownload = false
+    const retried = page.waitForEvent('download')
+    await documentDownload.click()
+    assert.deepEqual(await readFile(await (await retried).path()), bytes[3])
+    await failure.waitFor({ state: 'detached' })
+    if (width === 1280) {
+      // HTML has a header menu instead of the file action bar. A failed read
+      // and a failed download must each keep their own recovery action.
+      const html = Buffer.from('<!doctype html><html><body><h1>Quarterly report</h1></body></html>')
+      failDownload = true
+      await page.route('**/api/v1/knowledge/pages/*/versions/*/download?draftRevision=0', (route) =>
+        failDownload ? route.fulfill({ status: 503 }) : route.fulfill({ contentType: 'text/html', body: html }))
+      await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?documents=1&filename=report.html`)
+      const retry = page.getByTestId('html-studio').getByRole('button', { name: 'Retry', exact: true })
+      const more = page.getByRole('button', { name: 'More file actions' })
+      const full = page.getByRole('menuitem', { name: 'Full-size preview' })
+      const save = page.getByRole('menuitem', { name: 'Download', exact: true })
+      await retry.waitFor()
+      await more.click()
+      assert.equal(await full.isDisabled(), true)
+      await save.click()
+      await failure.waitFor()
+      assert.equal(await retry.isVisible(), true)
+      failDownload = false
+      await more.click()
+      const saved = page.waitForEvent('download')
+      await save.click()
+      assert.deepEqual(await readFile(await (await saved).path()), html)
+      await failure.waitFor({ state: 'detached' })
+      await retry.click()
+      await page.getByTestId('html-workbench').waitFor()
+      await more.click()
+      await full.click()
+      await page.frameLocator('[data-testid="html-file-preview"]').getByRole('heading', { name: 'Quarterly report' }).waitFor()
+      await page.keyboard.press('Escape')
+    }
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`PASS attachment viewer ${width}: tap, lazy text/code, PDF zoom/pages, downloads, mail shell${

@@ -7,11 +7,9 @@ import { useLocation, useParams } from 'react-router-dom'
 import {
   type ConnectedMailThreadFilter,
   type MailReplyMode,
-  reviewUrlForMailPresentation,
 } from '@nessie/schemas'
 
 import { lazyDoorway } from '../hooks/lazy-doorway'
-import { reviveMailComposeDraft } from '../components/features/connected-mail/ConnectedMailCompose'
 import { ConnectedMailAccounts } from '../components/features/connected-mail/ConnectedMailAccounts'
 import { MailListPane } from '../components/features/connected-mail/ConnectedMailListPane'
 import {
@@ -53,7 +51,8 @@ import {
   accountAddress,
   isUuid,
   MAIL_FILTERS,
-  readAgentCardComposeState,
+  mailComposeOriginal,
+  resolveMailCardEdit,
   sourceOf,
 } from '../components/features/connected-mail/connected-mail-page-helpers'
 import { useConnectedMailPageState } from '../components/features/connected-mail/useConnectedMailPageState'
@@ -68,8 +67,6 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { formErrorMessage } from '../facades/forms/form-errors'
-import { notifyMutationError } from '../providers/ToastProvider'
 import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts } from '../facades/mail/hooks'
 import { useOpenMailSettings } from '../components/shared/useOpenMailSettings'
 import { useOpenPrograms } from '../components/features/paired-agents/MailAiAppsDoorway'
@@ -108,53 +105,35 @@ export const ConnectedMailPage = () => {
   const isDefaultComposeRoute = routeLocation.pathname === '/channels/inbox/mail/compose'
   const isAllInboxes = routeLocation.pathname === '/channels/inbox/all'
   const baseAddress = accountAddress(source, accountId)
-  const folder = searchParams.get('folder') ?? (!isAllInboxes && baseAddress ? 'INBOX' : undefined)
+  const requestedFolder = searchParams.get('folder') ?? undefined
+  const folder = requestedFolder ?? (!isAllInboxes && baseAddress ? 'INBOX' : undefined)
   const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
   useEffect(() => {
-    if (!isDefaultComposeRoute || accounts.isPending) return
+    if (!isDefaultComposeRoute || !accounts.data) return
     const target = accounts.data?.find((item) => item.canCompose) ?? accounts.data?.[0]
     redirect(
       target
         ? { pathname: `${mailPath({ accountId: target.id, source: target.source })}/compose`, search: routeLocation.search }
         : { pathname: '/channels/inbox' },
     )
-  }, [accounts.data, accounts.isPending, isDefaultComposeRoute, redirect, routeLocation.search])
+  }, [accounts.data, isDefaultComposeRoute, redirect, routeLocation.search])
 
   const account = accounts.data?.find((item) => item.source === source && item.id === accountId)
   const isCompose = Boolean(address && routeLocation.pathname.endsWith('/compose'))
   const [filter, setFilter] = useTabParam<ConnectedMailThreadFilter>('filter', MAIL_FILTERS, 'all')
   const replyThreadId = searchParams.get('threadId') ?? undefined
   const modeParam = searchParams.get('mode')
-  const replyMessageId = searchParams.get('reply')
-    ?? ((modeParam === 'reply' || modeParam === 'reply_all') && replyThreadId ? 'latest' : undefined)
-  const forwardMessageId = searchParams.get('forward')
-    ?? (modeParam === 'forward' ? (searchParams.get('reply') ?? (replyThreadId ? 'latest' : undefined)) : undefined)
   const replyMode: MailReplyMode = searchParams.get('replyAll') === '1' || modeParam === 'reply_all'
     ? 'all'
     : 'sender'
   const agentCardParam = searchParams.get('agentCard')
   const agentCardId = isUuid(agentCardParam) ? agentCardParam : undefined
   const agentCard = useAgentCard(agentCardId)
-  const cardCompose = readAgentCardComposeState(routeLocation.state)
-  const editDestination = address ? reviewUrlForMailPresentation({
-    ...address, mode: 'compose', threadId: agentCard.data?.mailCompose?.threadId,
-  }) : undefined
-  const cardEditAction = agentCard.data?.actions.find((action) => action.key === 'edit')
-  // The opaque card is an authorization-scoped recovery pointer. Both its
-  // server-authored destination and current account must agree before either
-  // restored values or transient router state can prefill this composer.
-  const hasMatchingCardDestination = cardEditAction?.href === editDestination
-  const cardReplyReference = hasMatchingCardDestination && agentCard.data?.mailCompose?.source === source
-    && agentCard.data.mailCompose.accountId === accountId ? agentCard.data.mailCompose : undefined
-  const resolvedCardDraft = agentCard.data?.resolution?.actionKey === 'edit'
-    && hasMatchingCardDestination
-    ? reviveMailComposeDraft(agentCard.data.resolution.values) ?? undefined
-    : undefined
-  const routedCardDraft = hasMatchingCardDestination && cardCompose.composeId === agentCardId
-    ? cardCompose.initialDraft
-    : undefined
-  const composeId = searchParams.get('compose') ?? agentCardId ?? cardCompose.composeId
+  const cardEdit = resolveMailCardEdit(
+    agentCard.data, agentCardId, baseAddress && { ...baseAddress, folder: requestedFolder }, replyThreadId,
+  )
+  const composeId = agentCardId ?? searchParams.get('compose') ?? undefined
   const newCompose = searchParams.get('new') === '1'
   const gmailDraftId = searchParams.get('draftId') ?? undefined
   const accountIdentity = isAllInboxes
@@ -170,23 +149,34 @@ export const ConnectedMailPage = () => {
     accountsRefetch: accounts.refetch,
     address,
     filter,
-    forwardMessageId,
     isAllInboxes,
     isCompose,
     isLegacyMailRoute,
     layout,
     pageSize,
-    replyMessageId,
-    replyThreadId,
     routeSearch: routeLocation.search,
     threadId,
   })
 
-  if (isLegacyMailRoute || isDefaultComposeRoute) return null
+  if (isLegacyMailRoute) return null
+  const closeCompose = () => navigation?.performRouteBack()
+  const hasAccount = isAllInboxes ? accounts.data?.some((item) => item.canRead) : Boolean(account)
+  const accountProblem = hasAccount ? null
+    : accounts.isPending ? <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.loadingAccounts')} variant="list" />
+      : accounts.isError ? <MailAccountsUnreachable onRetry={() => void accounts.refetch()} />
+        : <MailAccountMissing />
+  if (isDefaultComposeRoute || (isCompose && !account)) {
+    if (isDefaultComposeRoute && accounts.data) return null
+    return (
+      <div className="flex h-full flex-col">
+        <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
+        {accountProblem}
+      </div>
+    )
+  }
   if (!isAllInboxes && !address) return <ConnectedMailAccounts />
 
-  const closeCompose = () => navigation?.performRouteBack()
-  if (isCompose && address) {
+  if (isCompose && address && account) {
     return (
       <ConnectedMailComposeView
         account={account}
@@ -195,21 +185,19 @@ export const ConnectedMailPage = () => {
         agentCardError={agentCard.isError}
         agentCardFetching={agentCard.isFetching}
         agentCardId={agentCardId}
-        cardReplyReference={cardReplyReference}
+        cardReplyReference={cardEdit?.reference}
         closeCompose={closeCompose}
         completeNewCompose={completeNewCompose}
         composeId={composeId}
-        forwardMessageId={forwardMessageId}
         gmailDraftId={gmailDraftId}
         newCompose={newCompose}
         onOpenSettings={openMailSettings}
         onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
         onSwitchAccount={(next) => navigate(`${mailPath(next)}/compose`)}
-        replyMessageId={replyMessageId}
         replyMode={replyMode}
-        replyTo={state.replyTo}
-        resolvedCardDraft={resolvedCardDraft}
-        routedCardDraft={routedCardDraft}
+        original={mailComposeOriginal(searchParams)}
+        onRetryCard={() => void agentCard.refetch()}
+        resolvedCardDraft={cardEdit?.draft}
       />
     )
   }
@@ -289,11 +277,7 @@ export const ConnectedMailPage = () => {
       filter={filter}
       hasProblem={Boolean(problem)}
       isAllInboxes={isAllInboxes}
-      onMoveSelected={!isAllInboxes ? () => {
-        state.organise.reset()
-        state.setMoveTargetIds([...state.selectedThreadIds])
-        state.setMoveDialogOpen(true)
-      } : undefined}
+      onMoveSelected={!isAllInboxes ? () => state.openMove([...state.selectedThreadIds]) : undefined}
       onOpenSettings={openMailSettings}
       onOrganiseBulk={state.runBulkOrganise}
       onPageSizeChange={setPageSize}
@@ -349,9 +333,7 @@ export const ConnectedMailPage = () => {
           onOrganise={(action) => {
             if (!state.effectiveAddress || !state.activeThreadId) return
             if (action === 'move') {
-              state.organise.reset()
-              state.setMoveTargetIds([state.activeThreadId])
-              state.setMoveDialogOpen(true)
+              state.openMove([state.activeThreadId])
               return
             }
             state.runOrganiseFor(state.effectiveAddress, [state.activeThreadId], action)
@@ -375,8 +357,6 @@ export const ConnectedMailPage = () => {
   ) : state.threads.length > 0 ? (
     <p className="flex items-center justify-center px-4 text-sm text-[color:var(--tx3)]">{t('mail.selectConversation')}</p>
   ) : <div />))
-
-  const hasReadableAny = (accounts.data?.some((item) => item.canRead) ?? false)
 
   return (
     <HelpRailLayout
@@ -413,19 +393,11 @@ export const ConnectedMailPage = () => {
           subtitle={!isAllInboxes && folder && folder.toUpperCase() !== 'INBOX' ? folder : undefined}
           title={isAllInboxes ? t('inbox.allInboxes') : (account?.label ?? t('mail.mail'))}
         />
-        {accounts.isLoading
-          ? <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.loadingAccounts')} variant="list" />
-          : accounts.isError && !account && !isAllInboxes
-            ? <MailAccountsUnreachable onRetry={() => void accounts.refetch()} />
-            : !isAllInboxes && !account
-              ? <MailAccountMissing />
-              : isAllInboxes && !hasReadableAny
-                ? <MailAccountMissing />
-                : single && threadId
-                  ? reader
-                  : single
-                    ? <div className="flex min-h-0 flex-1 flex-col">{list}</div>
-                    : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />}
+        {accountProblem ?? (single && threadId
+          ? reader
+          : single
+            ? <div className="flex min-h-0 flex-1 flex-col">{list}</div>
+            : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />)}
       </div>
 
       {state.saveToDocsTarget ? (
@@ -456,38 +428,12 @@ export const ConnectedMailPage = () => {
           threadId={state.activeThreadId ?? null}
         />
       ) : null}
-      {state.moveDialogOpen ? (
+      {state.moveTargetIds && state.effectiveAddress ? (
         <MoveMailToFolderDialog
-          error={state.organise.error}
-          folders={state.movableFolders}
-          isError={state.organise.isError}
-          isPending={state.organise.isPending}
-          moveFolderId={state.moveFolderId}
-          onClose={() => { state.organise.reset(); state.setMoveDialogOpen(false) }}
-          onConfirm={() => {
-            if (!state.effectiveAddress || state.moveTargetIds.length === 0 || !state.moveFolderId) return
-            state.organise.mutate(
-              {
-                address: state.effectiveAddress,
-                input: {
-                  action: 'move', folder: state.effectiveAddress.folder,
-                  targetFolder: state.moveFolderId, threadIds: state.moveTargetIds,
-                },
-              },
-              {
-                onError: (cause) => notifyMutationError(formErrorMessage(cause, t('mail.actions.organiseFailed'))),
-                onSuccess: () => {
-                  state.setMoveDialogOpen(false)
-                  state.setSelectedThreadIds(new Set())
-                  if (address && threadId && state.moveTargetIds.includes(threadId)) {
-                    navigate(`${mailPath(address)}${mailFolderSearch(address)}`)
-                  }
-                },
-              },
-            )
-          }}
-          onSelectFolder={state.setMoveFolderId}
-          open={state.moveDialogOpen}
+          address={state.effectiveAddress}
+          onClose={state.closeMove}
+          onMoved={state.finishMove}
+          threadIds={state.moveTargetIds}
         />
       ) : null}
     </HelpRailLayout>

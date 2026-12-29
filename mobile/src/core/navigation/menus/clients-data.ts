@@ -1,5 +1,5 @@
-import type { MenuInput, MenuRead } from '../menu-model'
-import { countOf, fieldsOf, rowsOf, textOf, type Fields } from '../read'
+import type { MenuInput, MenuRead, MenuReadProgress } from '../menu-model'
+import { countOf, fieldsOf, ReadRefusedError, rowsOf, textOf, type Fields } from '../read'
 
 export type Account = {
   id: string; label: string; provider: string; mailbox: string; personal: boolean
@@ -28,10 +28,13 @@ export type ClientsData = {
   numbers: { endpointId: string; address: string }[]
   outbox: { counts: Readonly<Record<string, number>>; stages: Stage[]; inboxStages: Stage[] }
   /** The people of each lifecycle stage; read while the row is open. */
-  people: { teamId: string; stages: Stage[] } | null
+  people: { teamId: string; stages: Stage[]; refreshFailed?: boolean }
+    | { status: 'notConfigured' | 'needsTeam' | 'denied' | 'error' } | null
 }
 
 export const PEOPLE_FOLD = 'records'
+export const peopleExpanded = (input: MenuInput): boolean =>
+  input.expanded('contacts', true) && input.expanded(PEOPLE_FOLD, false)
 
 export const NO_CLIENTS_DATA: ClientsData = {
   accounts: [], teams: [], hasCrm: false, counts: { all: 0, mine: 0, unassigned: 0 }, teamCounts: {}, attention: {},
@@ -62,7 +65,7 @@ const mailboxIn = (row: Fields): Mailbox => ({
 type Step = (data: ClientsData) => ClientsData
 
 /** Each read changes its own part, so a failed one leaves the rest of the list as it was. */
-const reads = (get: MenuRead, input: MenuInput): Promise<Step>[] => {
+const reads = (get: MenuRead): Promise<Step>[] => {
   const directory = async (): Promise<Step> => {
     const [endpoints, authorities] = await Promise.all([
       get('/api/v1/comms/endpoints'), get('/api/v1/comms/crm-authorities'),
@@ -89,17 +92,6 @@ const reads = (get: MenuRead, input: MenuInput): Promise<Step>[] => {
   const part = async (path: string, change: (answer: unknown, data: ClientsData) => ClientsData): Promise<Step> => {
     const answer = await get(path)
     return data => change(answer, data)
-  }
-  const people = async (): Promise<Step> => {
-    const [stages, lifecycle] = await Promise.all([
-      get('/api/v1/comms/overview/stages'), get('/api/v1/comms/overview/lifecycle'),
-    ])
-    const counts = new Map(stagesIn(fieldsOf(lifecycle).stages).map(stage => [stage.key, stage.count]))
-    const { state, teamId } = fieldsOf(stages)
-    return data => ({ ...data, people: state !== 'ready' ? null : {
-      teamId: textOf(teamId),
-      stages: stagesIn(fieldsOf(stages).stages).map(stage => ({ ...stage, count: counts.get(stage.key) ?? 0 })),
-    } })
   }
   return [
     directory(),
@@ -134,15 +126,51 @@ const reads = (get: MenuRead, input: MenuInput): Promise<Step>[] => {
       return { ...data, outbox: { counts: tallies(summary.counts),
         stages: stagesIn(summary.lifecycle), inboxStages: stagesIn(summary.inboxLifecycle) } }
     }),
-    ...(input.expanded(PEOPLE_FOLD, false) ? [people()] : []),
   ]
 }
 
+const readStages = async (
+  get: MenuRead, previous: ClientsData['people'],
+): Promise<NonNullable<ClientsData['people']>> => {
+  let answer: Fields
+  try {
+    answer = fieldsOf(await get('/api/v1/comms/overview/stages'))
+  } catch (error) {
+    if (error instanceof ReadRefusedError) {
+      if ([401, 403, 404].includes(error.status)) return { status: 'denied' }
+      if (error.status < 500 && error.status !== 429) return { status: 'error' }
+    }
+    answer = { state: 'unavailable' }
+  }
+  if (answer.state === 'not_configured') return { status: 'notConfigured' }
+  if (answer.state === 'needs_team') return { status: 'needsTeam' }
+  const teamId = textOf(answer.teamId)
+  if (answer.state === 'ready' && teamId && Array.isArray(answer.stages)) {
+    return { teamId, stages: stagesIn(answer.stages) }
+  }
+  return previous && 'stages' in previous && previous.stages.length
+    ? { ...previous, refreshFailed: true } : { status: 'error' }
+}
+
 export const readClients = async (
-  get: MenuRead, input: MenuInput, previous: ClientsData = NO_CLIENTS_DATA,
+  get: MenuRead, input: MenuInput, previous: ClientsData = NO_CLIENTS_DATA, progress?: MenuReadProgress<ClientsData>,
 ): Promise<ClientsData> => {
-  const settled = await Promise.allSettled(reads(get, input))
+  const [settled, people] = await Promise.all([
+    Promise.allSettled(progress?.expanding ? [] : reads(get)),
+    peopleExpanded(input) ? readStages(get, previous.people) : null,
+  ])
   const failed = settled.find((read): read is PromiseRejectedResult => read.status === 'rejected')
-  if (failed && settled.every(read => read.status === 'rejected')) throw failed.reason
-  return settled.reduce((data, read) => read.status === 'fulfilled' ? read.value(data) : data, previous)
+  if (!people && failed && settled.every(read => read.status === 'rejected')) throw failed.reason
+  const data = settled.reduce((result, read) => read.status === 'fulfilled' ? read.value(result) : result,
+    { ...previous, people })
+  if (!people || !('stages' in people) || !people.stages.length || people.refreshFailed) return data
+
+  // A count is optional. A slow or refused summary must not keep the stage links out of reach.
+  if (!previous.people || !('stages' in previous.people) || previous.people.refreshFailed
+    || previous.people.teamId !== people.teamId || !previous.people.stages.length) progress?.publish(data)
+  const summary = fieldsOf(await get('/api/v1/comms/overview/lifecycle').catch(() => null))
+  if (summary.state !== 'ready' || summary.teamId !== people.teamId) return data
+  const counts = new Map(stagesIn(summary.stages).map(stage => [stage.key, stage.count]))
+  return { ...data, people: { ...people,
+    stages: people.stages.map(stage => ({ ...stage, count: counts.get(stage.key) ?? 0 })) } }
 }

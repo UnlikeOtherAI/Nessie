@@ -56,44 +56,48 @@
   "write": {
     "title": "Pišite in se odzivajte na sporočila",
     "steps": [
-      "Odprite kanal in pišite v polje za sporočilo.",
+      "Odprite kanal in pišite v polje za sporočilo. Če je sporočilo predolgo, lahko obdržite le del, ki se prilega omejitvi dolžine. Pred pošiljanjem sporočilo preverite.",
       "Pritisnite Enter za pošiljanje ali pritisnite <strong>Pošlji sporočilo</strong>. Shift in Enter skupaj začneta novo vrstico."
     ],
     "items": [
-      "<strong>Omenite nekoga.</strong> Vpišite @ in izberite osebo ali agenta. Puščici gor in dol premikata po seznamu, Enter ali Tab izbereta, Escape pa ga zapre. Glejte <mention>kaj se zgodi, če ni v kanalu</mention>.",
+      "<strong>Omenite nekoga.</strong> Vpišite @ in izberite osebo ali agenta. Puščici gor in dol premikata po seznamu, Enter ali Tab izbereta, Escape pa ga zapre. Glejte <mention>kaj se zgodi, če ni v kanalu</mention>. Takoj po pošiljanju sporočila lahko vnesete @ in izberete, koga želite omeniti v naslednjem sporočilu. V spletni aplikaciji izbrane omembe ostanejo v osnutku tudi po ponovnem nalaganju strani.",
       "<strong>Omenite kanal.</strong> Vpišite # in izberite kanal.",
-      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, povlecite datoteke v pogovor ali prilepite posnetek zaslona.",
-      "<strong>Odzovite se.</strong> Pri sporočilu pritisnite <strong>Dodaj emoji odziv</strong>. Pritisnite odziv pod sporočilom, da dodate svojega ali ga umaknete."
+      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, povlecite datoteke v pogovor ali prilepite posnetek zaslona. V spletni aplikaciji lahko predolgo prilepljeno besedilo pošljete kot datoteko. Kar ste že napisali, ostane v polju za sporočilo. Med nalaganjem datoteke lahko prekličete pošiljanje. Če je med nalaganjem pogovor na voljo le še za branje, se datoteka ne pošlje.",
+      "<strong>Odzovite se.</strong> Pri sporočilu pritisnite <strong>Dodaj emoji odziv</strong>. Pritisnite odziv pod sporočilom, da dodate svojega ali ga umaknete. V pogovoru, ki je samo za branje, vidite število odzivov, svojega odziva pa ne morete dodati ali odstraniti."
     ],
     "after": [
-      "Če agent, ki ga omenite, ni v kanalu, ne odgovori, dokler ga ne dodate. Nessie ponudi, da ga doda in odgovori."
+      "Če agent, ki ga omenite, ni v kanalu, ne odgovori, dokler ga ne dodate. Nessie ponudi, da ga doda in odgovori. V spletni različici v istem pogovoru znova odprite ploščo istega agenta, da dokončate osnutek ali znova poskusite poslati sporočilo. Ko Nessie doda ime agenta, ljudje z istim imenom ne prejmejo obvestila. Če omenite več agentov, jih dodajte enega za drugim."
     ]
   },
   "change": {
     "title": "Uredite ali izbrišite sporočilo",
     "text": [
-      "Nad sporočilom se prikažejo dejanja, na zaslonu na dotik pa odprete njegov meni. Lahko tudi <strong>Kopiraj sporočilo</strong>, <strong>Kopiraj povezavo do sporočila</strong> in, če ste član, <strong>Označi kot neprebrano</strong>."
+      "Nad sporočilom se prikažejo dejanja, na zaslonu na dotik pa odprete njegov meni. Lahko tudi <strong>Kopiraj sporočilo</strong>, <strong>Kopiraj povezavo do sporočila</strong> in, če ste član, <strong>Označi kot neprebrano</strong>.",
+      "Če sporočilo označite kot neprebrano, ostane neprebrano tudi takrat, ko v odprti pogovor prispejo nova sporočila.",
+      "Povezava do sporočila odpre pogovor in označi sporočilo. Če med nalaganjem odprete drugo povezavo, vas Nessie popelje do nazadnje izbranega sporočila."
     ],
     "steps": [
       "Pri svojem sporočilu pritisnite <strong>Uredi sporočilo</strong>.",
-      "Spremenite besedilo in pritisnite <strong>Shrani</strong>. Sporočilo je označeno kot urejeno."
+      "Spremenite besedilo in pritisnite <strong>Shrani</strong>. Sporočilo je označeno kot urejeno. V spletni različici ostane urejevalnik odprt, če shranjevanje ne uspe. Besedilo, vneseno med shranjevanjem, ostane v osnutku."
     ],
     "after": [
       "Če želite odstraniti svoje sporočilo, pritisnite <strong>Izbriši sporočilo</strong> in potrdite z <strong>Izbriši</strong>. Tega ni mogoče razveljaviti, pogovor pa pokaže, da je bilo sporočilo izbrisano.",
-      "Obvestil, ki zahtevajo potrditev, odgovorov na kartice agentov in kartic raziskav ni mogoče urejati. V kanalu samo za branje lahko obvestila urejajo ali brišejo samo ljudje, ki smejo objavljati obvestila."
+      "Obvestil, ki zahtevajo potrditev, odgovorov na kartice agentov in kartic raziskav ni mogoče urejati. V kanalu samo za branje lahko obvestila urejajo ali brišejo samo ljudje, ki smejo objavljati obvestila.",
+      "Če izgubite dovoljenje za pošiljanje sporočil, sprememb ne morete shraniti, odprto okno za potrditev brisanja pa se zapre."
     ]
   },
   "threads": {
     "title": "Odgovorite v niti",
     "steps": [
       "Pri sporočilu pritisnite <strong>Odgovori v niti</strong>. Odpre se podokno <strong>Nit</strong>.",
-      "Napišite odgovor. Če ga želite prikazati tudi v kanalu, obkljukajte <strong>Pošlji tudi v</strong> in ime kanala.",
-      "Pošljite odgovor. Vrstica pod prvim sporočilom pokaže, koliko je odgovorov in kdaj je prispel zadnji."
+      "Napišite odgovor. Če ga želite prikazati tudi v kanalu, obkljukajte <strong>Pošlji tudi v</strong> in ime kanala. Izbira se shrani z osnutkom in prekliče, ko je odgovor poslan.",
+      "Pošljite odgovor. Vrstica pod prvim sporočilom pokaže, koliko je odgovorov in kdaj je prispel zadnji. Če dostava ni potrjena, poskusite odgovor znova poslati istim osebam. V spletni različici zakasnelo potrdilo o dostavi ne izbriše vašega naslednjega osnutka in ne odpre znova pogovora, ki ste ga zaprli."
     ],
     "items": [
       "Nit spremljate, ko napišete njeno prvo sporočilo, odgovorite v njej ali vas omenijo v njej.",
-      "Če si želite ogledati svoje niti skupaj, odprite <strong>Prejeto</strong> in nato <strong>Niti</strong>. Lahko prikažete <strong>Samo neprebrano</strong>, pritisnete <strong>Označi vse kot prebrano</strong> ali <strong>Označi kot prebrano</strong> in pritisnete <strong>Odpri nit</strong>.",
-      "Niti imajo samo eno raven. Če je prvo sporočilo izbrisano, odgovori ostanejo, vendar nihče ne more dodati novih.",
+      "Če si želite ogledati svoje niti skupaj, odprite <strong>Prejeto</strong> in nato <strong>Niti</strong>. Lahko prikažete <strong>Samo neprebrano</strong>, pritisnete <strong>Označi vse kot prebrano</strong> ali <strong>Označi kot prebrano</strong> in pritisnete <strong>Odpri nit</strong>. Če se nit ne naloži, lahko poskusite znova, ne da bi zapustili stran. Pritisnite število prejšnjih odgovorov, da odprete celotno nit. Če vse odgovore preberete v drugi napravi, se seznam neprebranih niti v sistemih iOS in Android ob osvežitvi izprazni.",
+      "Če vidite niti, vendar se kanali niso naložili, nad seznamom izberite »Poskusi znova«. Polja za odgovor se bodo znova prikazala tam, kjer smete odgovarjati.",
+      "Niti imajo samo eno raven. Če je prvo sporočilo izbrisano, odgovori ostanejo, vendar nihče ne more dodati novih. Za odgovor v delovni niti zahtevka potrebujete dovoljenje za urejanje table, na kateri je zahtevek.",
       "V javnem kanalu projekta začnite novo nit za posodobitev naloge, ki ni povezana s pogovorom. Odgovorite v prvotni niti, če agent potrebuje prejšnje odgovore, za katere je potreben dostop do razdelka Razvoj."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Pošljite neposredno sporočilo",
     "steps": [
       "Pritisnite <strong>Ustvari</strong> in izberite <strong>Sporočilo</strong>. Odpre se stran <strong>Novo sporočilo</strong>.",
-      "V polju <strong>Za</strong> poiščite osebe ali agente in jih izberite.",
+      "V polju <strong>Za</strong> poiščite osebe ali agente in jih izberite. V spletni različici opozorilo o manjkajočem prejemniku izgine, ko izberete prejemnika. Osnutek se ohrani. Če ni zadetkov, poskusite vnesti le del imena.",
       "Napišite sporočilo in ga pošljite. Pogovor se prikaže pod <strong>Neposredna sporočila</strong>."
     ],
     "items": [
-      "Za pogovor z eno osebo izberite eno osebo, za skupino več ljudi ali nikogar za opombo zase.",
+      "V spletni različici se s tipko Tab pomaknite na predlog in ga izberite s tipko Enter. Za nadaljevanje iskanja se vrnite v polje za prejemnike. Če tipkovnica ponudi več znakov, najprej potrdite znak. Za izbiro prejemnika znova pritisnite Enter.",
+      "Če v meniju @ izberete agenta, s tem ne označite tudi osebe z enakim imenom.",
+      "Če se klepet pred pošiljanjem ne odpre, lahko še vedno uredite sporočilo in spremenite prejemnike. Če se seznam prejemnikov ne naloži, lahko poskusite znova, ne da bi izgubili osnutek.",
+      "Če pošiljanje ni potrjeno, v isti napravi znova odprite »<strong>Novo sporočilo</strong>« in poskusite še enkrat. Prejemniki ostanejo isti.",
+      "Za zasebni pogovor izberite eno osebo, za skupino več oseb, za beležko zase pa svoje ime. V spletni različici lahko dolg osnutek skrajšate, še preden izberete prejemnika.",
       "Ljudje v neposrednem sporočilu ostanejo enaki. Če želite dodati več ljudi, začnite kanal.",
-      "Lastnik ali skrbnik organizacije lahko začne pogovor, ki poveže agente z drugimi ljudmi. Kdorkoli lahko piše enega na ena deljenemu agentu, ki ga sme uporabljati, ali svojemu pomočniku.",
+      "Lastnik ali skrbnik organizacije lahko začne pogovor, ki poveže agente z drugimi ljudmi. Kdorkoli lahko piše enega na ena deljenemu agentu, ki ga sme uporabljati, ali svojemu pomočniku. Če se ime agenta spremeni, se v neposrednem pogovoru in njegovih podrobnostih prikaže novo ime. Naslovi, ki ste jih izbrali, ostanejo enaki.",
       "V <strong>Podrobnosti</strong> neposrednega sporočila so <strong>Splošno</strong>, <strong>Osebe</strong> in <strong>Obvestila</strong>. Če mu želite dati drugo ime, glejte <agentChat>delo z agenti</agentChat>."
     ]
   },
   "settings": {
     "title": "Spremenite nastavitve kanala",
     "text": [
-      "Pritisnite <strong>Podrobnosti</strong> v glavi kanala. Vsak član kanala lahko spremeni njegove nastavitve, enako lahko lastnik ali skrbnik organizacije. Vsi drugi jih lahko preberejo. Spremembe se shranijo takoj, ko jih naredite."
+      "Pritisnite <strong>Podrobnosti</strong> v glavi kanala. Vsak član kanala lahko spremeni njegove nastavitve, enako lahko lastnik ali skrbnik organizacije. Vsi drugi jih lahko preberejo. V spletu se spremembe shranijo samodejno. Če se besedilo ali izbira ne shrani, pritisnite »Poskusi znova«. Na telefonu po urejanju besedila tapnite »Shrani«."
     ],
     "steps": [
       "Odprite <strong>Podrobnosti</strong> in ostanite na <strong>Splošno</strong>.",
-      "Spremenite <strong>Ime</strong>, <strong>Temo</strong> ali <strong>Opis</strong> ali izberite, kdo lahko vidi kanal, pod <strong>Kdo ga lahko vidi</strong>."
+      "Spremenite <strong>Ime</strong>, <strong>Temo</strong> ali <strong>Opis</strong> ali izberite, kdo lahko vidi kanal, pod <strong>Kdo ga lahko vidi</strong>. V spletni različici se spremembe drugih prikažejo v poljih, ki jih niste urejali."
     ],
     "items": [
-      "<strong>Osebe.</strong> Poiščite člane, pritisnite <strong>Dodaj osebe</strong> ali <strong>Odstrani iz kanala</strong>. Število članov v glavi odpre isti seznam.",
+      "<strong>Osebe.</strong> Poiščite člane, pritisnite <strong>Dodaj osebe</strong> ali <strong>Odstrani iz kanala</strong>. Število članov v glavi odpre isti seznam. Če se seznam ne naloži, poskusite znova. Iskalnega izraza ni treba znova vnesti.",
       "<strong>Agenti.</strong> Lastnik ali skrbnik organizacije dodaja in odstranjuje agente. Člani lahko uporabijo <strong>Dodaj mojega pomočnika</strong>. Zasebni agent se ne more pridružiti deljenemu kanalu, kanal samo za branje pa ne sprejema agentov.",
       "<strong>Obvestila.</strong> Člani lahko pritisnejo <strong>Utišaj ta pogovor</strong>. Vaše naprave nato ostanejo tihe za nova sporočila, omembe vas pa še vedno dosežejo do vaših opozoril. Glejte <mute>utišanje pogovora</mute>.",
       "<strong>Webhooki.</strong> Dovolite drugemu sistemu objavljanje v kanal. Glejte <webhooks>webhooke kanala</webhooks>."
@@ -141,10 +149,10 @@
       "Napišite obvestilo, obkljukajte <strong>Zahteva potrditev</strong> in ga pošljite."
     ],
     "items": [
-      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom in avtorju. Izklop zvoka kanala tega ne ustavi, kanal pa mora ostati javen.",
-      "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev.",
+      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom in avtorju. Izklop zvoka kanala tega ne ustavi, kanal pa mora ostati javen. Če želite zaščititi kanal, najprej izklopite obvezna obvestila. Kanal ne sme vsebovati obvestil, ki zahtevajo potrditev.",
+      "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev. Če se stanje potrditve ne naloži, poskusite znova v samem obvestilu.",
       "Avtor in drugi skrbniki objav pritisnejo <strong>Poglej potrditve</strong>, da vidijo, kdo je potrdil, kdo je obvestilo videl, a ga ni potrdil, in kdo ga še ni videl.",
-      "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>."
+      "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>. Kot čakajoči se štejejo le opomniki v čakalni vrsti za pošiljanje."
     ],
     "after": [
       "Seznam ljudi, ki jih prosimo za potrditev, je ob objavi fiksen in vas ne vključuje. Za deljeni kanal je to organizacija, za projektni kanal pa ekipa. Ti ljudje se ne smejo pridružiti kanalu."
@@ -161,7 +169,7 @@
       "Izberite <strong>Kako agenti odgovarjajo</strong>.",
       "Vklopite <strong>Uporabi Jev za ta kanal</strong>. Jev pomaga agentom izbrati, kdaj odgovoriti, potrditi sporočilo ali opraviti naknadno delo.",
       "V <strong>Navodila za kanal</strong> napišite, kaj je pomembno.",
-      "Nastavite <strong>Najmanjša zanesljivost (%)</strong>. Pod to vrednostjo Nessie ne sprejme samodejnih dejanj, čeprav lahko agent, ki ga nagovorite, še vedno odgovori."
+      "Nastavite <strong>Najmanjša zanesljivost (%)</strong>. Pod to vrednostjo Nessie ne sprejme samodejnih dejanj, čeprav lahko agent, ki ga nagovorite, še vedno odgovori. Če je v spletni različici vrednost polja neveljavna, Nessie ohrani shranjene nastavitve, dokler vrednosti ne popravite."
     ],
     "items": [
       "<strong>Potrditve.</strong> Izberite <strong>Odziv</strong> in opišite <strong>Kdaj ga uporabiti</strong>. <strong>Dodaj odziv</strong> doda še enega, največ 16.",
@@ -169,7 +177,7 @@
       "Pri vsakem izidu nastavite <strong>Naslednje dejanje</strong> na <strong>Brez nadaljnjega dela</strong> ali na prošnjo agentu in opišite <strong>Delo za agenta</strong>. Vsaj en izid vsake odločitve mora ne storiti ničesar. Kanal potrebuje agenta, preden ga lahko prosite za delo."
     ],
     "after": [
-      "Nastavitve se shranijo, ko jih spreminjate. Izklop Jev ohrani vaše izbire za pozneje. Naknadna opravila se izvajajo z dostopom osebe, ki je nazadnje shranila nastavitve, odobritve še vedno veljajo, in se ustavijo, če ta oseba izgubi dostop. Vaš osebni pomočnik lahko te nastavitve tudi bere in spreminja namesto vas."
+      "V spletni različici se spremembe shranijo samodejno. V mobilni aplikaciji najprej vnesite navodila in po urejanju tapnite Shrani. Izklop Jev ohrani vaše izbire za pozneje. Naknadna opravila se izvajajo z dostopom osebe, ki je nazadnje shranila nastavitve, odobritve še vedno veljajo, in se ustavijo, če ta oseba izgubi dostop. Vaš osebni pomočnik lahko te nastavitve tudi bere in spreminja namesto vas."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "V glavi kanala pritisnite <strong>Iskanje sporočil</strong>.",
       "Pišite v <strong>Iskanje sporočil v tem kanalu</strong>. Vsak rezultat prikaže avtorja, čas in del sporočila.",
-      "Pritisnite rezultat, da skočite nanj. Pritisnite Escape, da zaprete iskanje."
+      "Izberite zadetek, da odprete sporočilo v ustreznem pogovoru ali niti odgovorov. Če iskanje ne uspe, poskusite znova. Iskanje zaprete s tipko Esc. Če v spletni različici med nalaganjem rezultata zamenjate zavihek, se rezultat ne odpre. Če ga želite odpreti, ga izberite znova."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Če ga želite znova odstraniti, pritisnite <strong>Odstrani iz označenih</strong>."
     ],
     "after": [
-      "Zvezdice pripadajo vam in ekipi, v kateri ste."
+      "Zvezdice pripadajo vam in ekipi, v kateri ste. Zvezdico lahko odstranite v glavi pogovora, tudi če ste jo dodali v meniju ali v drugi napravi. Skupinski klepet ima svojo zvezdico. Če spremembe na iPhonu ali iPadu ni mogoče shraniti, zaprite opozorilo in poskusite znova v istem pogovoru. V spletni različici lahko odprete nabiralnik, medtem ko Nessie odstranjuje zvezdico iz neposrednega pogovora."
     ]
   },
   "reminders": {

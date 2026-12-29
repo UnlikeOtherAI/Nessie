@@ -17,7 +17,7 @@
       "Çdo Mac ose kompjuter Windows ku je i identifikuar në Nessie, dhe çdo shfletues Kelpie i identifikuar me llogarinë tënde, shfaqet këtu për ty. Vetëm ti mund ta shohësh këtë listë."
     ],
     "steps": [
-      "Hap <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Shfletuesit</strong>. Nga <strong>Zgjidh një shfletues</strong>, mund të shtypësh edhe <strong>Menaxho shfletuesit e tu</strong>.",
+      "Hap <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Shfletuesit</strong>. Nga <strong>Zgjidh një shfletues</strong>, mund të shtypësh edhe <strong>Menaxho shfletuesit e tu</strong>. Nëse lista e shfletuesve ose aktiviteti nuk ngarkohet, zgjidhni <strong>Provo sërish</strong>. Lista rifreskohet pa përsëritur asnjë veprim.",
       "Te <strong>Shfletuesit e tu</strong>, shtyp <strong>Shkëput</strong> pranë një shfletuesi që nuk dëshiron më që Nessie ta përdorë, dhe konfirmo. Ai nuk pranon më punë nga Nessie, dhe puna që po kryhet atje ndalet.",
       "Për ta lejuar përsëri të punojë, shtyp <strong>Lejo lidhjen</strong>. Shfaqet si jashtë linje derisa ai kompjuter të lidhet sërish.",
       "Te <strong>Aktiviteti i shfletuesve tuaj</strong>, kontrollo çfarë kanë bërë shfletuesit e tu në ekipin ku je, dhe shtyp <strong>Ndalo</strong> pranë punës që vazhdon ende."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Para se të përdorni shfletuesin në renë kompjuterike",
     "steps": [
-      "Një superpërdorues i instancës Nessie e konfiguron llogarinë e përbashkët të Browserbase nën <strong>Superpërdoruesit → Shfletuesit në cloud</strong>. Nessie e siguron atë llogari, kështu që ti nuk lidh një të tillë dhe nuk të duhet çelës API. Kontrollo bilancin paraprak te <strong>Kredite dhe faturimi</strong>. Koha e shfletuesit faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin e fiksuar mujor.",
+      "Një superpërdorues i instancës Nessie e konfiguron llogarinë e përbashkët të Browserbase nën <strong>Superpërdoruesit → Shfletuesit në cloud</strong>. Nessie e siguron atë llogari, kështu që ti nuk lidh një të tillë dhe nuk të duhet çelës API. Kontrollo bilancin paraprak te <strong>Kredite dhe faturimi</strong>. Koha e shfletuesit faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin e fiksuar mujor. Formulari i konfigurimit për superpërdoruesin tregon nëse mungon çelësi i API-së ose ID-ja e projektit.",
       "Nëse shfletuesi njofton se faturimi kërkon vëmendje, zgjidhni <strong>Hap faturimin</strong> ose kontaktoni administratorin e organizatës suaj.",
       "Ndiz <strong>Shfletuesi</strong> nën <strong>Të avancuara</strong> → <strong>Qasja</strong> të agjentit për të lejuar shfletimin e paguar në cloud.",
       "Hyni një herë në llogaritë që duhet të përdorë agjenti, si përshkruhet te <signIn>Hyrjet dhe fjalëkalimet</signIn>."

@@ -21,7 +21,6 @@ internal fun ConversationAuthor(
     close: () -> Unit,
 ) {
     val t = session.copy
-    val actions = rememberActions()
     if (presence != null) {
         NessieSheet(t("agentInfo.participantTitle", name), true, close) {
             NessieAvatar(name, size = NessieAvatarSize.Lg)
@@ -32,9 +31,13 @@ internal fun ConversationAuthor(
         return
     }
     if (agent != null && route.thread.isNotEmpty()) {
-        AgentPanel(session, route.copy(root = ""), channel, agent, name, agents, people, actions, family, close)
+        key(session.route.owner, route.thread, agent.id) {
+            AgentPanel(session, route.copy(root = ""), channel, agent, name, agents, people,
+                rememberActions(), family, close)
+        }
         return
     }
+    val actions = rememberActions()
     NessieSheet(name, true, close) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (agent != null) {
@@ -179,7 +182,7 @@ private fun AddressedComposer(
     val t = session.copy
     val name = agent.conversationLabel()
     var input by remember(agent.id) { mutableStateOf("") }
-    var key by remember(agent.id, input) { mutableStateOf(UUID.randomUUID().toString()) }
+    val key = remember(agent.id, input.trim()) { UUID.randomUUID().toString() }
     var refused by remember(agent.id, input) { mutableStateOf(false) }
     if (refused) NessieNotice(
         t("That looks like it contains a password or key. Remove it, then send again."), tone = NessieTone.Danger)
@@ -191,11 +194,9 @@ private fun AddressedComposer(
             return@NessieComposer
         }
         actions.submit("addressed", t("conversation.couldNotSendMessage")) {
-            val content = if (text.contains("@$name", ignoreCase = true)) text else "@$name $text"
-            val body = JSONObject().put("content", content).put("clientMessageId", key)
-                .put("agentMentions", JSONArray().put(JSONObject().put("type", "agent").put("agentId", agent.id)))
+            val body = agentPanelMessage(text, name, agent.id, key)
             session.post("/api/v1/messaging/threads/${segment(route.thread)}/messages", body)
-            input = ""
+            if (input.trim() == text) input = ""
         }
     }, isBusy = actions.busy == "addressed", canSend = input.isNotBlank() && actions.busy == null)
 }

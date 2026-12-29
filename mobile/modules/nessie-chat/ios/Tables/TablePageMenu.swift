@@ -9,8 +9,8 @@ extension TablePage {
       NessieMenuItem(tablesText("page.history"), icon: .history) { showHistory = true },
       NessieMenuItem(tablesText("page.copyLink"), icon: .link) { copyLink() }
     ]
-    if model.parts.summary == nil && !model.rows.isEmpty {
-      exporting.append(NessieMenuItem(tablesText("selection.all"), icon: .check) { selection = .all })
+    if model.canSelectRows(search: search) {
+      exporting.append(NessieMenuItem(tablesText("selection.all"), icon: .check) { rowSelection.wrappedValue = .all })
     }
     if !isWide {
       exporting.append(
@@ -37,9 +37,9 @@ extension TablePage {
         NessieMenuItem(tablesText("page.delete"), icon: .trash, destructive: true) { askingDeleteTable = true }
       ]
     ]
-    if let count = model.deletable, selection == nil {
-      let title = tablesCount("bulk.delete", count, ["formatted": tableCount(count)])
-      groups.insert([NessieMenuItem(title, icon: .trash, destructive: true) { askDelete(count) }], at: 0)
+    if selection == nil, let target = deletionTarget {
+      let title = tablesCount("bulk.delete", target.count, ["formatted": tableCount(target.count)])
+      groups.insert([NessieMenuItem(title, icon: .trash, destructive: true) { askDelete(target) }], at: 0)
     }
     return groups
   }
@@ -47,18 +47,5 @@ extension TablePage {
   private func openFields(_ mode: TableFieldsModel.Mode) {
     columnEditor.show(mode)
     sheet = .fields
-  }
-
-  private func askDelete(_ count: Int) {
-    if count > TableQueryLimit.filterWrite {
-      toast = NessieToast(tablesText("bulk.cannotDeleteAll"))
-    } else {
-      deleting = count
-      askingDelete = true
-    }
-  }
-
-  @MainActor func deleteMatching() async {
-    toast = NessieToast(await model.deleteMatching(client, tableID: tableID, expected: deleting))
   }
 }

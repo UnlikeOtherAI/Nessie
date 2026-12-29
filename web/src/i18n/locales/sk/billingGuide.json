@@ -11,7 +11,7 @@
     "steps": [
       "Ako vlastník alebo správca organizácie otvorte <strong>Kredity a fakturácia</strong>. Ak sa zobrazí výzva, nastavte <strong>Región fakturácie</strong>. Tým sa nastaví mena a neskôr ju nemožno zmeniť.",
       "V časti <strong>Váš plán</strong> skontrolujte cenu, čo sa účtuje samostatne a aké akcie môžete vykonať. Ak sa zobrazí výzva na <strong>Počet miest na nákup</strong>, pred pokračovaním zadajte počet miest.",
-      "Pomocou dostupnej platobnej akcie pridajte kartu alebo schváľte platbu. Po návrate počkajte, kým Nessie platbu skontroluje. Ak treba ďalšiu kontrolu, použite <strong>Skontrolovať znova</strong>."
+      "Pomocou dostupnej platobnej akcie pridajte kartu alebo schváľte platbu. Po návrate počkajte, kým Nessie platbu skontroluje. Ak treba ďalšiu kontrolu, použite <strong>Skontrolovať znova</strong>. Ak overenie zlyhá, predchádzajúce pokyny na platbu zmiznú. Ak sa nepodarí aktualizovať iba zostatok, potvrdenie o platbe zostane viditeľné."
     ],
     "after": [
       "Ak používate verziu Nessie z Obchodu s aplikáciami, platby uskutočnite otvorením svojho tímu vo webovom prehliadači."
@@ -41,6 +41,7 @@
     "title": "Predplatená spotreba",
     "text": [
       "Kredity platia meranú prácu, napríklad AI a cloudové prehliadače. Pred začatím platenej práce skontrolujte <strong>Zostatok kreditov</strong>. Telefónne čísla majú samostatné predplatné. Vaše účty poskytovateľov a miestne modely majú vlastné financovanie.",
+      "Keď sa minú tokeny, správca fakturácie môže doplniť kredity. Vo verziách z App Storu môže kontaktovať podporu priamo z upozornenia v čete.",
       "Keď sa kredity minú, práca, ktorá ich potrebuje, sa pozastaví. Ak sa ponúka možnosť <strong>Požiadať o kredity</strong>, použite ju na upozornenie správcu fakturácie alebo kontaktujte správcu tímu. Keď budú kredity dostupné, akciu zopakujte sami."
     ]
   },

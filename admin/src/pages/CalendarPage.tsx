@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
 import {
-  CALENDAR_PATH, CALENDAR_TABS, calendarEventPath, calendarTabOf, SETUP_PARTS, type CalendarTab, type SetupPart,
+  CALENDAR_PATH, CALENDAR_TABS, calendarEventPath, calendarTabOf, PLAN_VIEWS, SETUP_PARTS,
+  type CalendarTab, type PlanView, type SetupPart,
 } from '../components/features/calendar/calendar-address'
 import { EventDialog } from '../components/features/calendar/EventDialog'
-import { nextSpan, type EventStart } from '../components/features/calendar/event-form'
+import { newPlanSpan, type EventStart } from '../components/features/calendar/event-form'
 import { MyCalendar } from '../components/features/calendar/MyCalendar'
 import { NewResourceDialog } from '../components/features/calendar/ResourceLists'
 import { SetUp } from '../components/features/calendar/SetUp'
 import { ShiftsView } from '../components/features/calendar/ShiftsView'
+import { useCalendarPlan } from '../components/features/calendar/useCalendarPlan'
 import { TeamCalendarHelpRail } from '../components/features/team-calendar/TeamCalendarHelpRail'
 import { TeamCalendarView } from '../components/features/team-calendar/TeamCalendarView'
 import { TabBar } from '../components/primitives/TabBar'
@@ -20,7 +22,6 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useFirstWorkingHours } from '../facades/team-calendar/availability-settings'
 import { usePlanningSetup, type CalendarResourceKind } from '../facades/team-calendar/schedule'
-import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useRedirect } from '../navigation/redirect'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
@@ -32,6 +33,9 @@ import { useToasts } from '../providers/ToastProvider'
  * another part of the same day is the next question.
  */
 const PART_PARAMS = ['view', 'by', 'part', 'people', 'calendar', 'account', 'length'] as const
+
+/** A week of shift rows does not fit on a phone. */
+const PHONE_SHIFT_VIEWS: readonly PlanView[] = ['day', 'list', 'month']
 
 /**
  * Calendar (`/calendar`): one person's days, the team's free time, the team's
@@ -54,7 +58,8 @@ export const CalendarPage = () => {
   const [tab, setTab] = useTabParam<CalendarTab>('tab', CALENDAR_TABS, 'mine', { clears: PART_PARAMS })
   const [part, setPart] = useTabParam<SetupPart>('part', SETUP_PARTS, 'own')
   const firstHours = useFirstWorkingHours()
-  const phone = useNavigationLayout() === 'single'
+  const plan = useCalendarPlan(PLAN_VIEWS, 'week', 'day', tab === 'shifts' ? PHONE_SHIFT_VIEWS : PLAN_VIEWS)
+  const phone = plan.single
   const [creating, setCreating] = useState<EventStart | null>(null)
   const [adding, setAdding] = useState<CalendarResourceKind | null>(null)
 
@@ -74,10 +79,11 @@ export const CalendarPage = () => {
   const resource: CalendarResourceKind | null = tab === 'setup' && (part === 'crews' || part === 'places' || part === 'bookables') ? part : null
   const actions: PageHeaderAction[] = tab === 'mine' ? [{
     id: 'new', label: t('new.any'), icon: 'plus', primary: true, priority: 3,
-    onSelect: () => begin({ kind: 'event', calendarId: 'mine', ...nextSpan('event', new Date()) }),
+    onSelect: () => begin({ kind: 'event', calendarId: 'mine', ...newPlanSpan('event', plan, new Date()) }),
   }] : tab === 'shifts' && canPlan ? [{
     id: 'new', label: t('new.shift'), icon: 'plus', primary: true, priority: 3,
-    onSelect: () => begin({ kind: 'shift', calendarId: setup.data?.scheduleCalendarId ?? 'schedule', ...nextSpan('shift', new Date()) }),
+    onSelect: () => begin({ kind: 'shift', calendarId: setup.data?.scheduleCalendarId ?? 'schedule',
+      ...newPlanSpan('shift', plan, new Date()) }),
   }] : resource && canPlan ? [{
     // The part on screen says what is new, where a phone has no room to.
     id: 'new', label: phone ? t('new.any') : t(`resource.new.${resource}`), title: t(`resource.new.${resource}`),
@@ -94,9 +100,9 @@ export const CalendarPage = () => {
             onChange={setTab} role="tablist" value={tab} />
           <div aria-labelledby={`calendar-tab-${tab}`} id={`calendar-tabpanel-${tab}`} role="tabpanel">
             {!settled ? null
-              : tab === 'mine' ? <MyCalendar onNew={begin} />
+              : tab === 'mine' ? <MyCalendar onNew={begin} plan={plan} />
                 : tab === 'team' ? <TeamCalendarView onNew={begin} />
-                  : tab === 'shifts' ? <ShiftsView onNew={begin} />
+                  : tab === 'shifts' ? <ShiftsView onNew={begin} plan={plan} />
                     : <SetUp firstHours={firstHours} onNew={begin} onNewResource={setAdding}
                       onPart={setPart} part={part} />}
           </div>

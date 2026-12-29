@@ -43,7 +43,7 @@
       "Wenn Sie eine E-Mail öffnen, markiert Nessie sie als gelesen. Falls das fehlschlägt, können Sie die Nachricht trotzdem lesen.",
       "Der Pfeil eines Postfachs öffnet die Ordner: <strong>Posteingang</strong>, <strong>Gekennzeichnet</strong>, <strong>Entwürfe</strong>, <strong>Gesendet</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Papierkorb</strong> sowie eigene Ordner oder Labels. Gesendete Nachrichten ohne Antwort bleiben in Gesendet, bis jemand antwortet.",
       "Zeigen Sie <strong>Alle</strong>, <strong>Ungelesen</strong>, <strong>Gekennzeichnet</strong> oder <strong>Dateien</strong> an. In der Suche grenzen <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> oder <code>since:2026-01-31</code> die Treffer ein.",
-      "Wählen Sie mehrere Unterhaltungen aus, um sie gemeinsam als gelesen zu markieren, zu kennzeichnen, zu archivieren, zu verschieben oder zu löschen."
+      "Wählen Sie mehrere Unterhaltungen aus, um sie gemeinsam als gelesen zu markieren, zu kennzeichnen, zu archivieren, zu verschieben oder zu löschen. Wählen Sie bei jedem Verschieben einen Ordner aus. Wenn die Ordner nicht geladen werden, versuchen Sie es im selben Fenster erneut."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Nessie-Unterhaltungen nachholen",
     "items": [
-      "<strong>Threads</strong> listet die Antwort-Threads, denen Sie folgen. Der Eintrag bleibt auch ohne Ungelesenes im Menü.",
+      "<strong>Threads</strong> listet die Antwort-Threads, denen Sie folgen. Der Eintrag bleibt auch ohne Ungelesenes im Menü. Neue Benachrichtigungen unterbrechen die Bearbeitung nicht. Wenn die Liste nicht geladen wird, können Sie es erneut versuchen. Wenn die letzte Seite mit ungelesenen Threads leer wird, gelangen Sie im Web zurück zur ersten Seite.",
       "Für jedes Projekt mit Ungelesenem sowie für <strong>Direkt</strong>- und <strong>Gemeinsame</strong> Kanäle erscheint eine Zeile. Sie verschwindet, sobald alles darin gelesen ist.",
-      "Öffnen Sie eine Zeile, um die ungelesenen Unterhaltungen neben der aktuellen zu sehen, ab der ersten ungelesenen Nachricht. Antworten Sie direkt dort.",
+      "Wählen Sie am Computer einen Kanal mit ungelesenen Nachrichten aus, um die neueste Nachricht in der Vorschau zu sehen. Die Vorschau schließt sich, wenn Sie den Kanal als gelesen markieren oder mit einem Filter ausblenden.",
       "Mit Rechtsklick oder langem Drücken markieren Sie eine Zeile als gelesen."
     ]
   },
   "compose": {
     "title": "Schreiben und senden",
     "steps": [
-      "Wählen Sie <strong>Neue E-Mail</strong> oder bei einer Nachricht <strong>Antworten</strong>, <strong>Allen antworten</strong> oder <strong>Weiterleiten</strong>.",
+      "Wählen Sie <strong>Neue E-Mail</strong> oder bei einer Nachricht <strong>Antworten</strong>, <strong>Allen antworten</strong> oder <strong>Weiterleiten</strong>. Um eine von einem Agenten vorbereitete E-Mail zu ändern, wählen Sie <strong>Bearbeiten</strong>. Geleerte Empfängerfelder bleiben leer. Wenn die ursprüngliche E-Mail nicht geladen wird, versuchen Sie es erneut, bevor Sie antworten oder die Nachricht weiterleiten.",
       "Prüfen Sie <strong>Von</strong>, fügen Sie Empfänger hinzu und schreiben Sie. Sie können Text formatieren, Bilder und Signatur einfügen oder diktieren.",
       "Eine Datei fügen Sie per Ziehen, aus Ihrem Gerät oder über <strong>Aus Nessie-Dokumenten anhängen</strong> hinzu, als Kopie oder als Link zum Dokument.",
-      "Drücken Sie <strong>Senden</strong>. 15 Sekunden lang holt <strong>Rückgängig</strong> den Entwurf zurück."
+      "Drücken Sie <strong>Senden</strong>. 15 Sekunden lang holt <strong>Rückgängig</strong> den Entwurf zurück. Falls sich der Gmail-Entwurf nicht öffnet, laden Sie ihn erneut. Die E-Mail wird dabei nicht gesendet."
     ]
   },
   "files": {

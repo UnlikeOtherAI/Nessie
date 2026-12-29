@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
 
 import { SpreadsheetEngineError, type SpreadsheetEngineModel } from '../src/engine.js'
-import { findInWorkbook, replaceInWorkbook } from '../src/find.js'
+import { FIND_MATCH_LIMIT, findInWorkbook, replaceInWorkbook } from '../src/find.js'
 import { runPaused } from '../src/write.js'
 
 import { nodeModel } from './support/engine.js'
@@ -95,6 +95,24 @@ describe('find', () => {
 })
 
 describe('replace', () => {
+  it('reports more matches only when a matching cell was left beyond the limit', async () => {
+    const model = await nodeModel('replace-limit')
+    runPaused(model, () => {
+      for (let row = 1; row <= FIND_MATCH_LIMIT + 1; row++) model.setUserInput(0, row, 1, 'unprocessed')
+    })
+    const options = { query: 'unprocessed', replacement: 'done' }
+    const first = replaceInWorkbook(model, options)
+    assert.equal(first.replaced.length, FIND_MATCH_LIMIT)
+    assert.equal(first.truncated, true)
+    assert.equal(model.cellContent(0, FIND_MATCH_LIMIT + 1, 1), 'unprocessed')
+    const exact = replaceInWorkbook(model, { query: 'done', replacement: 'processed' })
+    assert.equal(exact.replaced.length, FIND_MATCH_LIMIT)
+    assert.equal(exact.truncated, false)
+    const last = replaceInWorkbook(model, options)
+    assert.equal(last.replaced.length, 1)
+    assert.equal(last.truncated, false)
+  })
+
   it('replaces in formatted values and reports what it wrote', async () => {
     const model = await workbook()
     const result = replaceInWorkbook(model, {

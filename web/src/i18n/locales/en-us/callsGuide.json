@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Responses</strong> shows each person as <strong>Waiting for response</strong>, <strong>Accepted</strong>, <strong>Declined</strong>, <strong>Missed</strong>, or <strong>Canceled</strong>.",
-      "<strong>Cancel call</strong> stops the ringing before anyone has joined. <strong>End call</strong> ends a call that is under way.",
-      "A channel has one call at a time. If one is already running, <strong>Call already in progress</strong> offers <strong>Join existing call</strong>."
+      "<strong>Cancel call</strong> stops the ringing before anyone has joined. <strong>End call</strong> ends a call that is under way. Closing the window leaves the call running. If you started or accepted the call, press the call button at the top of the chat to reopen the controls. The call controls stay available if your connection briefly drops.",
+      "A channel has one call at a time. If one is already running, <strong>Call already in progress</strong> offers <strong>Join existing call</strong>. If a request to end a call arrives late, it won’t interrupt the next call."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Press <strong>Accept</strong> to open the meeting, or <strong>Decline</strong> to say you will not join."
     ],
     "after": [
-      "The ringtone stays silent during Focus mode and quiet hours. If the call is already open, the window says so and you can still join from the link."
+      "If a call ends while Nessie saves your answer, you can answer the next call right away. The link to join disappears when the meeting ends.",
+      "The ringtone stays silent during Focus mode and quiet hours. If the call is already open, the window says so and you can still join from the link. If your answer could not be recorded, press the same button again before the invitation expires."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> If Nessie asks, press <strong>Connect Google</strong> and allow it to create Google Meet links. See <accounts>connected accounts</accounts>.",
       "<strong>Microsoft Teams.</strong> Press <strong>Connect Microsoft</strong>. Teams meetings need a work or school account. Each meeting is booked for one hour and can be joined after that.",
-      "If you have connected more than one Microsoft account, disconnect the one you do not want used."
+      "If you’ve connected several accounts for the same service, open <strong>Connected accounts</strong> for Google or <strong>Manage Microsoft 365</strong> for Microsoft. Disconnect the account you don’t want to use."
     ]
   },
   "meetings": {

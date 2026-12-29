@@ -27,7 +27,8 @@
         "<strong>Lista</strong> — uma pasta de cada vez, com a data de alteração, o tamanho e o tipo de cada item."
       ],
       "after": [
-        "Para abrir um documento na árvore de documentos ou no menu <strong>Docs</strong> de um projeto, clique ou toque nele uma vez.",
+        "Para abrir um documento na árvore de documentos ou no menu <strong>Docs</strong> de um projeto, clique ou toque nele uma vez. Escolha uma pasta acima do título do documento para ver o seu conteúdo.",
+        "Clique com o botão direito do rato numa pasta da primeira coluna ou mantenha a pasta premida para abrir o respetivo menu. Para atualizar a coluna, clique com o botão direito do rato numa área vazia da coluna.",
         "<strong>Ordenar</strong> ordena uma pasta por nome, data de alteração, data de criação, tamanho ou tipo. A faixa em baixo conta o que está na pasta e mostra quanto do armazenamento da sua organização está em uso."
       ]
     },
@@ -49,7 +50,7 @@
         "Leia os detalhes. Prima o caminho ao lado de <strong>Onde</strong> para ir a essa pasta, ou prima <strong>Partilhar</strong> para alterar quem tem acesso."
       ],
       "items": [
-        "<strong>Tipo</strong>, <strong>Tamanho</strong>, <strong>Criado</strong> e <strong>Modificado</strong> descrevem o item. Uma pasta mostra também o que <strong>Contém</strong>.",
+        "<strong>Tipo</strong>, <strong>Tamanho</strong>, <strong>Criado</strong> e <strong>Modificado</strong> descrevem o item. Uma pasta mostra também o que <strong>Contém</strong>. Se a pasta pertencer a um ticket, pode abri-lo aqui.",
         "<strong>No disco</strong> aparece quando o item ocupa mais armazenamento do que o seu tamanho, por exemplo porque as versões anteriores são mantidas.",
         "<strong>Partilha</strong> diz, em termos simples, quem o pode ver.",
         "<strong>Pesquisar</strong> diz <strong>Pesquisável</strong>, <strong>A indexar…</strong> ou <strong>A preparar a pesquisa…</strong>. Numa pasta, conta o que é pesquisável, o que ainda está a ser indexado e o que não está indexado.",
@@ -61,7 +62,7 @@
       "title": "Recentes, Partilhados comigo, Os meus documentos, Tabelas, Agentes e espaços",
       "items": [
         "<strong>Recentes</strong> — o que você e a sua equipa editaram mais recentemente, do mais novo para o mais antigo.",
-        "<strong>Partilhados comigo</strong> — documentos que outras pessoas partilharam diretamente consigo. O número ao lado conta-os.",
+        "<strong>Partilhados comigo</strong> — documentos que outras pessoas partilharam diretamente consigo. O número ao lado conta-os. Em Recentes e Partilhados comigo, clique com o botão direito do rato num item ou mantenha-o premido para ver as ações disponíveis e consultar o histórico de versões sem sair da lista.",
         "<strong>Os meus documentos</strong> — os seus próprios documentos. Só você os vê, e quem você indicar.",
         "<strong>Tabelas</strong> — as listas da sua equipa, com uma coluna para cada dado, guardadas separadamente das pastas. Veja <tables>tabelas</tables>.",
         "<strong>Projetos</strong> — uma pasta para cada projeto em que está. Todos no projeto a veem. Os proprietários e administradores da organização também podem ler as pastas dos projetos da equipa selecionada sem aderir ao projeto.",
@@ -77,7 +78,7 @@
       "steps": [
         "Abra os Documentos e escolha <strong>Novo</strong> → <strong>Espaço…</strong>, ou carregue em <strong>+</strong> ao lado de <strong>Espaços</strong> na árvore.",
         "Dê-lhe um <strong>Nome</strong>.",
-        "Escolha a sua <strong>Visibilidade</strong>. <strong>Organização</strong> abre-o a toda a equipa, e <strong>Projeto</strong> a todos num projeto. Os espaços <strong>Privado</strong> e <strong>Canal</strong> ficam abertos apenas a si e às pessoas e agentes que adicionar. Um espaço de <strong>Equipa</strong> abre-se também aos agentes que trabalham nos canais da equipa.",
+        "Escolha a sua <strong>Visibilidade</strong>. <strong>Organização</strong> abre-o a toda a equipa, e <strong>Projeto</strong> a todos num projeto. Os espaços <strong>Privado</strong> e <strong>Canal</strong> ficam abertos apenas a si e às pessoas e agentes que adicionar. Um espaço de <strong>Equipa</strong> abre-se também aos agentes que trabalham nos canais da equipa. Se escolher a visibilidade Projeto, selecione o projeto cujos membros terão acesso.",
         "Marque os <strong>Agentes</strong> que devem poder ler e escrever nele.",
         "Carregue em <strong>Criar espaço</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Alterar quem está num espaço",
       "text": [
-        "Abra o espaço e carregue em <strong>Partilha &amp; definições</strong> (o botão de controlos na barra de ferramentas), ou escolha <strong>Partilha &amp; definições…</strong> no seu menu. Aí altera o nome, a descrição e a visibilidade, acrescenta ou remove as <strong>Pessoas com acesso</strong> e os <strong>Agentes com acesso</strong>, e ativa <strong>Restringir a edição</strong> para que só as pessoas que indicar possam alterar algo; todos os outros continuam a poder ler. Cada alteração é guardada à medida que a faz."
+        "Abra o espaço e carregue em <strong>Partilha &amp; definições</strong> (o botão de controlos na barra de ferramentas), ou escolha <strong>Partilha &amp; definições…</strong> no seu menu. Aí altera o nome, a descrição e a visibilidade, acrescenta ou remove as <strong>Pessoas com acesso</strong> e os <strong>Agentes com acesso</strong>, e ativa <strong>Restringir a edição</strong> para que só as pessoas que indicar possam alterar algo; todos os outros continuam a poder ler. Cada alteração é guardada à medida que a faz. Na árvore, as alterações aplicam-se ao espaço cujo menu abriu, mesmo que esteja a consultar outro espaço.",
+        "Se a alteração de acesso falhar, a definição anterior é reposta. Pode tentar aplicar novamente a mesma alteração. Se a lista de pessoas ou de agentes não carregar, pode voltar a carregar apenas essa lista.",
+        "Se puder editar um espaço, escolha <strong>Eliminar</strong> no respetivo menu. Verifique o nome da pasta antes de confirmar. O espaço e todo o seu conteúdo desaparecerão de Documentos para todas as pessoas que tinham acesso."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Escreva um título. Um novo documento abre-se no editor; um spreadsheet abre-se pronto a usar. Para um website ou um wireframe, diga antes para que serve."
       ],
       "after": [
-        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela.",
+        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela. Se não for possível criar a pasta, o nome continua no campo. Pode tentar novamente ou cancelar.",
         "Uma tabela não fica guardada na pasta: abre-se em <strong>Tabelas</strong>, e uma tabela criada na pasta de um projeto pertence a esse projeto."
       ]
     },
     "write": {
       "title": "Escrever e publicar um documento",
       "steps": [
-        "Abra o documento e carregue em <strong>Editar</strong>.",
-        "Escreva. Num documento que já existe, as suas alterações são guardadas à medida que escreve.",
-        "Carregue em <strong>Publicar</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Concluído</strong> para deixar de editar."
+        "Abra o documento e carregue em <strong>Editar</strong>. Os leitores de ecrã identificam o texto guardado como documento e o editor como caixa de texto.",
+        "Escreva. Num documento que já existe, as suas alterações são guardadas à medida que escreve. Antes de concluir a edição, introduza um título com 1 a 240 caracteres. O comentário da versão pode ter até 1000 caracteres. Se outra pessoa guardar primeiro, aguarde até que as alterações sejam carregadas. Se necessário, tente novamente. O título do documento também é atualizado na pasta.",
+        "Carregue em <strong>Publicar</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Concluído</strong> para deixar de editar. Se a gravação final falhar, o editor permanece aberto para que possa tentar novamente."
       ],
       "items": [
         "Podes publicar documentos normais na secção Documentos de um agente que te pertence, de acordo com as regras de aprovação da tua organização. Na conversa, abre o cartão de aprovação para veres se a versão revista foi publicada. Se o documento mudou ou se o teu acesso terminou, o cartão explica por que razão a publicação parou. Verifica o documento e o teu acesso antes de pedires uma nova revisão.",
         "<strong>Rascunhos.</strong> Um documento marcado como <strong>Rascunho</strong> ainda não está publicado. A pesquisa só o encontra depois de publicado. As alterações são guardadas no mesmo rascunho até à publicação.",
         "<strong>Etiquetas.</strong> Escreva etiquetas por baixo do texto; uma vírgula ou um espaço transforma cada uma numa marca pela qual pode encontrar documentos.",
-        "<strong>Ligações entre documentos.</strong> Escreva <strong>[[</strong> e o início de um título para ligar outro documento. Se ainda não existir, o Nessie oferece-se para o criar. Um documento lista os documentos que o ligam em <strong>Ligado a partir de</strong>.",
+        "<strong>Ligações entre documentos.</strong> Escreva <strong>[[</strong> e o início de um título para ligar outro documento. Se ainda não existir, o Nessie oferece-se para o criar. Um documento lista os documentos que o ligam em <strong>Ligado a partir de</strong>. Prima Esc para fechar as sugestões e manter o texto que escreveu.",
         "<strong>Assistente da página.</strong> O botão <strong>Assistente da página</strong> no canto superior direito abre um agente ao lado do documento. Lê o documento em que está e pode editá-lo por si, através do mesmo Editar e guardar que usa."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheets.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se um spreadsheet que pode editar aqui. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Ficheiros de texto.</strong> Abra um ficheiro Markdown e prima <strong>Editar</strong> para o alterar. Um ficheiro HTML abre com o seu código e a página, descritos em <websiteCode>o código da página</websiteCode>.",
         "<strong>Uma nova versão de um arquivo.</strong> Se você editar um arquivo em outro aplicativo, escolha <strong>Carregar nova versão…</strong> no menu do arquivo e selecione o arquivo revisado. O link e o histórico de versões permanecem com ele.",
-        "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca-o numa nova pasta ao lado. Você pode guardar o ZIP para baixar depois. O arquivo compactado original permanece no mesmo local após a extração."
+        "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca-o numa nova pasta ao lado. Você pode guardar o ZIP para baixar depois. O arquivo compactado original permanece no mesmo local após a extração. Se o arquivo não carregar, tente novamente na mesma caixa de diálogo."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Acompanhar a pesquisa num ficheiro Excel linha a linha",
       "text": [
-        "Carregar um ficheiro .xlsx com <strong>Carregar…</strong> transforma-o num spreadsheet. Um ficheiro Excel que ainda seja um ficheiro, como um guardado a partir de uma conversa, abre como uma <strong>Pré-visualização do livro</strong>. Escolha uma <strong>Folha de cálculo</strong>, ou escreva um número em <strong>Ir para a linha</strong> e prima <strong>Ir</strong>. O ficheiro original mantém-se sem alterações."
+        "Carregar um ficheiro .xlsx com <strong>Carregar…</strong> transforma-o num spreadsheet. Um ficheiro Excel que ainda seja um ficheiro, como um guardado a partir de uma conversa, abre como uma <strong>Pré-visualização do livro</strong>. Escolha uma <strong>Folha de cálculo</strong>, ou escreva um número em <strong>Ir para a linha</strong> e prima <strong>Ir</strong>. O ficheiro original mantém-se sem alterações.",
+        "Se tentar de novo após um erro temporário de carregamento, a mesma folha abre na mesma linha. Pode ir para outra linha mesmo quando o intervalo atual está vazio. Se uma ligação apontar para além da última linha, prima Anterior para abrir a última página."
       ],
       "steps": [
         "Prima <strong>Processar linhas</strong> para criar uma tarefa em lote que percorre o ficheiro. Veja <taskSets>tarefas em lote</taskSets>.",
-        "Prima <strong>Ligar spreadsheet de progresso</strong> e escolha o spreadsheet onde os seus agentes registam a pesquisa. A primeira folha dele precisa das colunas <strong>Linha de origem</strong> e <strong>Estado da pesquisa</strong>, e precisa de uma versão guardada. Precisa de permissão de edição do ficheiro.",
-        "Prima <strong>Atualizar progresso</strong> para ler a versão guardada mais recente. A pré-visualização mostra o estado ao lado de cada linha."
+        "Prima <strong>Ligar spreadsheet de progresso</strong> e escolha o spreadsheet onde os seus agentes registam a pesquisa. A primeira folha dele precisa das colunas <strong>Linha de origem</strong> e <strong>Estado da pesquisa</strong>, e precisa de uma versão guardada. Precisa de permissão de edição do ficheiro. Se mudar de espaço na aplicação web, escolha uma folha de cálculo do novo espaço antes de a ligar.",
+        "Prima <strong>Atualizar progresso</strong> para ler a versão guardada mais recente. A pré-visualização mostra o estado ao lado de cada linha. O progresso só aparece na folha de cálculo que ligou. Nessa folha, escolha <strong>Ligar spreadsheet de progresso</strong> e depois <strong>Desligar progresso</strong>. Pode remover a ligação mesmo que a folha de cálculo esteja indisponível. Se o ficheiro tiver mudado, volte a abri-lo e verifique a ligação antes de tentar de novo. Na Web, se aparecer um erro, prima Esc para voltar à folha de cálculo."
       ],
       "items": [
         "<strong>Linha de origem</strong> é o número da linha no ficheiro Excel original, contando o cabeçalho como linha 1.",
         "<strong>Estado da pesquisa</strong> aceita Não iniciado, A pesquisar, Concluído, Duplicado, Repetir, Bloqueado ou Ignorado.",
-        "<strong>Transferir cópia anotada</strong> guarda os valores da folha com o progresso acrescentado. A formatação, as fórmulas e as outras folhas ficam no transferido original.",
+        "<strong>Transferir cópia anotada</strong> guarda os valores da folha com o progresso acrescentado. A formatação, as fórmulas e as outras folhas ficam no transferido original. Se a transferência falhar, volte à folha de cálculo associada e tente novamente.",
         "Um ficheiro CSV, TSV, SQLite, JSON ou JSONL tem <strong>Processar com tarefa em lote</strong> em <strong>Mais ações do ficheiro</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "O código da página e as páginas que já tem",
       "text": [
         "Aqui, um website é um único ficheiro HTML. <strong>Code</strong> mostra o HTML dele num editor e <strong>Side by side</strong> mostra o código e a página juntos, com a página a atualizar-se enquanto escreve.",
-        "Carregue um ficheiro HTML para trabalhar numa página que já tem. Para a substituir por uma versão revista, escolha <strong>Upload new version…</strong> no menu do ficheiro. O link e o histórico de versões ficam com o ficheiro.",
+        "Carregue um ficheiro HTML para trabalhar numa página que já tem. Para a substituir por uma versão revista, escolha <strong>Upload new version…</strong> no menu do ficheiro. O link e o histórico de versões ficam com o ficheiro. Se o ficheiro HTML não carregar no navegador, prima <strong>Tentar novamente</strong> para o abrir sem sair da página.",
         "Quando outras pessoas têm o ficheiro aberto, as fotografias delas aparecem na barra acima dele, juntamente com o nome de quem o estiver a alterar, incluindo o agente. As alterações aparecem assim que são guardadas.",
         "Se duas pessoas editarem a mesma passagem, a gravação automática é interrompida. Reveja ambas as alterações na vista de código e tente gravar novamente."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Voltar a uma versão anterior",
       "steps": [
-        "Abra o menu do documento e escolha <strong>Histórico de versões</strong>, ou carregue no botão do relógio na parte inferior de um documento aberto.",
+        "Abra o menu do documento e escolha <strong>Histórico de versões</strong>, ou carregue no botão do relógio na parte inferior de um documento aberto. Se o histórico não carregar, tente novamente no mesmo painel. Na árvore, pode consultar o histórico de outro documento sem fechar o que está a ler.",
         "Escolha uma versão. As duas colunas mostram o que dizia e o que o documento diz agora, com as diferenças assinaladas.",
         "Carregue em <strong>Restaurar como nova versão</strong> para a repor. O texto atual também fica no histórico, por isso nada se perde."
       ],
       "after": [
-        "<strong>Dar nome a esta versão…</strong>, no menu de edição de um documento, dá um nome à versão atual, para que a lista continue a fazer sentido um mês depois. O histórico de um ficheiro permite transferir qualquer versão anterior."
+        "<strong>Dar nome a esta versão…</strong>, no menu de edição de um documento, dá um nome à versão atual, para que a lista continue a fazer sentido um mês depois. O histórico de um ficheiro permite transferir qualquer versão anterior. Se a transferência falhar, tente novamente a partir da mesma versão. O campo do nome começa sempre vazio. Se o deixar em branco, a Nessie usa um nome predefinido no seu idioma."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Partilhar um documento de Os meus documentos",
       "steps": [
         "Clique com o botão direito no documento, ficheiro ou pasta e escolha <strong>Partilhar</strong>.",
-        "Escolha uma pessoa em <strong>Adicionar uma pessoa…</strong>.",
-        "Escolha <strong>Pode ver</strong> para a deixar ler e transferir, ou <strong>Pode editar</strong> para a deixar também alterar.",
+        "Escolha <strong>Pode ver</strong> para a deixar ler e transferir, ou <strong>Pode editar</strong> para a deixar também alterar. Se a verificação do acesso ou da ligação falhar, tente novamente junto à mensagem de erro. A pessoa obtém acesso assim que a selecionar.",
+        "Escolha uma pessoa em <strong>Adicionar uma pessoa…</strong>. Pesquise por nome entre todas as pessoas da equipa selecionada que pode adicionar.",
         "Carregue em <strong>Concluído</strong>. Vê-o de imediato em <strong>Partilhados comigo</strong>; ninguém tem de o aprovar."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Enviar uma ligação",
       "text": [
-        "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. O destinatário precisa de iniciar sessão e já ter acesso."
+        "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. O destinatário precisa de iniciar sessão e já ter acesso. Aguarde a confirmação de que a ligação foi copiada antes de a colar."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Clique com o botão direito em qualquer documento ou pasta — ou carregue no seu botão <strong>⋯</strong>, ou mantenha o dedo num ecrã tátil — para o seu menu."
       ],
       "items": [
-        "<strong>Mudar o nome</strong> (F2) altera o nome no próprio local.",
+        "<strong>Mudar o nome</strong> (F2) altera o nome no próprio local. Se não for possível alterar o nome, o novo nome fica no campo. Pode tentar novamente ou cancelar a alteração. Também pode mudar o nome de uma pasta nas respetivas definições.",
         "<strong>Mover para…</strong> abre um seletor de pastas. Também pode arrastar itens para uma pasta. Se a mudança alterar quem o pode ver, o Nessie indica quem o verá depois e pede confirmação antes.",
         "<strong>Eliminar</strong> pede confirmação uma vez para um único documento ou uma pasta pequena. Eliminar uma pasta com mais conteúdo, ou vários itens de uma vez, pede uma segunda confirmação, porque apaga tudo o que está dentro, para todos. Eliminar não pode ser desfeito."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Abrir um documento na sua própria janela",
       "text": [
-        "Na <desktop>aplicação desktop do Nessie</desktop>, abrir um documento ou ficheiro dá-lhe uma janela própria, com o nome como título. Tem os mesmos anexos, histórico de versões, comentários e editor, sem a barra lateral. Num navegador, os documentos abrem ao lado das suas pastas."
+        "Na <desktop>aplicação desktop do Nessie</desktop>, abrir um documento ou ficheiro dá-lhe uma janela própria, com o nome como título. Tem os mesmos anexos, histórico de versões, comentários e editor, sem a barra lateral. Num navegador, os documentos abrem ao lado das suas pastas. Na aplicação para computador, abra as pastas a partir da janela principal."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Nas apps para telemóvel abre-se o menu de partilha, onde escolhe onde guardar ou enviar o ficheiro. Em um navegador, o arquivo passa pelos downloads do navegador."
       ],
       "after": [
+        "Se a transferência no navegador falhar, mantenha o ficheiro aberto e volte a premir <strong>Baixar</strong>.",
         "As apps para telemóvel transferem até 60 MiB de cada vez. Para mais, use um navegador."
       ]
     },

@@ -24,7 +24,7 @@
   "build": {
     "title": "Koosta vorm",
     "steps": [
-      "Vajuta <strong>Uus kontaktivorm</strong>.",
+      "Vajuta <strong>Uus kontaktivorm</strong>. Kui kontaktiloendeid ei laadita, proovi uuesti ilma akent sulgemata. Sisestatud nimi jääb alles.",
       "Anna sellele meeskonna jaoks <strong>Nimi</strong>, vali <strong>Inimesed liituvad</strong> (oma uus nimekiri või teise kontaktivormi nimekiri) ja <strong>Keel</strong>, seejärel vajuta <strong>Loo vorm</strong>.",
       "Vahekaardil <strong>Vorm</strong> kirjuta, mida vorm ütleb: pealkiri, pealkirja all olev rida, nupp ja sõnad, mis kuvatakse pärast saatmist. Tühi seade kasutab hallilt kuvatud sõnu.",
       "Määra <strong>Väljad</strong>. Vali <strong>Lisa väli…</strong>, anna igale väljale <strong>Silt</strong> ja <strong>Tüüp</strong>, märgi <strong>Kohustuslik</strong>, kui sellele peab vastama, ning liiguta välju üles või alla.",
@@ -54,7 +54,7 @@
     "title": "Küsi turundusnõusolekut",
     "text": [
       "Turundusnõusoleku märkeruut ei ole kunagi kohustuslik. Sulle kirjutamine ei ole nõusolek turundusele, seega vorm täidab ainult nimekirju, mis nõuavad nõusolekut.",
-      "Kes märkeruudu märgib, saab kinnituskirja. Nimekirja kampaaniad jõuavad temani alles pärast seda, kui ta on oma lingil klõpsanud. Kui ta seda 30 päeva jooksul ei tee, näitab sõnum <strong>Ei kinnitatud kunagi</strong>."
+      "Kes märkeruudu märgib, saab kinnituskirja. Nimekirja kampaaniad jõuavad temani alles pärast seda, kui ta on oma lingil klõpsanud. Kui ta seda 30 päeva jooksul ei tee, näitab sõnum <strong>Ei kinnitatud kunagi</strong>. Kui kinnituslink aegub, saavad külastajad vormi pealkirja kaudu uuesti avada, kuni vorm veel vastuseid vastu võtab."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Loe sõnumeid",
     "steps": [
       "Ava vorm ja vali <strong>Sõnumid</strong>.",
-      "Otsi või kasuta <strong>Näita</strong>, et loetleda <strong>Kõik</strong>, <strong>Lugemata</strong> või <strong>Küsitud turunduse kohta</strong>.",
+      "Otsi või kasuta <strong>Näita</strong>, et loetleda <strong>Kõik</strong>, <strong>Lugemata</strong> või <strong>Küsitud turunduse kohta</strong>. Veebis kaovad eelmised tulemused kohe, kui alustad uut otsingut või muudad filtrit.",
       "Vajuta sõnumit. Sealt saad <strong>Vasta e-kirjaga</strong>, <strong>Ava kirje</strong> CRM-is või <strong>Kustuta sõnum</strong>."
     ],
     "after": [
-      "Sõnumi kustutamine eemaldab selle kõigi jaoks. CRM-i kirje ja selle koht nimekirjas jäävad alles.",
+      "Kui sulged sõnumi enne kinnitamist, jääb see kustutamata. Sõnumi kustutamine eemaldab selle kõigi jaoks. CRM-i kirje ja selle koht nimekirjas jäävad alles.",
       "Meeskonna postkasti e-kiri loetleb iga vastuse ja sellele vastamine kirjutab inimesele."
     ]
   },

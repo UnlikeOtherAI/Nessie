@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Odgovori</strong> prikazuju svaku osobu kao <strong>Čeka se odgovor</strong>, <strong>Prihvaćeno</strong>, <strong>Odbijeno</strong>, <strong>Propušteno</strong> ili <strong>Otkazan</strong>.",
-      "<strong>Otkaži poziv</strong> zaustavlja zvonjavu pre nego što se iko pridruži. <strong>Završi poziv</strong> završava poziv koji je u toku.",
-      "Kanal ima samo jedan poziv u isto vreme. Ako je već u toku, <strong>Poziv je već u toku</strong> nudi <strong>Pridruži se postojećem pozivu</strong>."
+      "<strong>Otkaži poziv</strong> zaustavlja zvonjavu pre nego što se iko pridruži. <strong>Završi poziv</strong> završava poziv koji je u toku. Ako samo zatvorite prozor, poziv se nastavlja. Ako ste započeli ili prihvatili poziv, pritisnite dugme za poziv u zaglavlju razgovora da biste ponovo otvorili kontrole. Контроле позива остају доступне ако се веза накратко прекине.",
+      "Kanal ima samo jedan poziv u isto vreme. Ako je već u toku, <strong>Poziv je već u toku</strong> nudi <strong>Pridruži se postojećem pozivu</strong>. Ако захтев за завршетак позива стигне са закашњењем, неће прекинути следећи позив."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Pritisnite <strong>Prihvati</strong> da otvorite sastanak, ili <strong>Odbij</strong> da kažete da se nećete pridružiti."
     ],
     "after": [
-      "Melodija zvonjave ostaje utišana u režimu Fokus i tokom tihih sati. Ako je poziv već otvoren, prozor to kaže i možete se i dalje pridružiti preko linka."
+      "Ako se poziv završi dok Nessie čuva vaš odgovor, možete odmah da se javite na sledeći poziv. Link za pridruživanje nestaje kada se sastanak završi.",
+      "Melodija zvonjave ostaje utišana u režimu Fokus i tokom tihih sati. Ako je poziv već otvoren, prozor to kaže i možete se i dalje pridružiti preko linka. Ako odgovor nije zabeležen, ponovo pritisnite isto dugme pre isteka pozivnice."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Ako Nessie to traži, pritisnite <strong>Poveži Google</strong> i dozvolite mu da pravi Google Meet linkove. Pogledajte <accounts>povezane naloge</accounts>.",
       "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Teams sastanci zahtevaju poslovni ili školski nalog. Svaki sastanak se rezerviše na jedan sat i posle toga se može pristupiti.",
-      "Ako ste povezali više od jednog Microsoft naloga, prekinite vezu sa onim koji ne želite da se koristi."
+      "Ako ste povezali više naloga za istu uslugu, otvorite <strong>Povezani nalozi</strong> za Google ili <strong>Upravljanje uslugom Microsoft 365</strong> za Microsoft. Prekinite vezu sa nalogom koji ne želite da koristite."
     ]
   },
   "meetings": {

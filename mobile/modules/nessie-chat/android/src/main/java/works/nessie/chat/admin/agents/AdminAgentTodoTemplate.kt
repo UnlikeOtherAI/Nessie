@@ -89,35 +89,53 @@ internal fun AdminAgentTemplateView(
 
 @Composable
 private fun TemplateOverview(session: AdminSession, template: JSONObject) {
+    if (template.text("status") != "draft" || template.text("authorType") != "agent") {
+        TemplateSummary(session, template, null)
+        return
+    }
+    val agentId = template.text("agentId")
+    val path = "/api/v1/workflows/approvals?agentId=" + segment(agentId) +
+        "&todoTemplateId=" + segment(template.id) + "&limit=1"
+    AdminAgentLoad(session, path) { answer ->
+        TemplateSummary(session, template, templateProposalStatus(answer.rows("data"), template))
+    }
+}
+
+internal fun templateProposalStatus(rows: List<JSONObject>, template: JSONObject): String? {
+    val version = template.optInt("version")
+    if (version <= 0 || template.text("status") != "draft" || template.text("authorType") != "agent") return null
+    return rows.firstOrNull {
+        val context = it.obj("context")
+        it.text("action") == "agent.todo_template.publish" && it.text("agentId") == template.text("agentId") &&
+            context.text("templateId") == template.id && context.opt("version") == template.opt("version")
+    }?.text("status")
+}
+
+@Composable
+private fun TemplateSummary(session: AdminSession, template: JSONObject, proposal: String?) {
     val status = template.text("status")
-    AdminAgentLoad(session, "/api/v1/workflows/approvals?limit=50", quiet = true) { answer ->
-        val proposal = answer.rows("data").firstOrNull {
-            it.text("action") == "agent.todo_template.publish" &&
-                it.obj("context").text("templateId") == template.id
-        }?.text("status")
-        NessieSection {
-            NessieListRow(
-                session.agentWords.adminCount("agents.todos.templates.stepCount", template.rows("steps").size),
-                subtitle = agentJoined(
-                    AdminAgentTodoRules.visibility(session, template.text("visibility")),
-                    template.text("description"),
-                    if (template.text("authorType") == "agent") {
-                        session.adminText("agents.todos.templates.proposedByAgent")
-                    } else null,
-                    when (proposal) {
-                        "rejected" -> session.adminText("agents.todos.templates.rejected")
-                        "pending" -> session.adminText("agents.todos.templates.awaitingApproval")
-                        else -> null
-                    },
-                    separator = "\n",
-                ),
-                leading = NessieRowLeading.Icon(NessieIconName.Copy),
-                accessory = NessieRowAccessory.Pill(
-                    session.adminText("agents.todos.templateStatus." + status), AdminAgentTodoRules.tone(status),
-                ),
-                subtitleLines = 12,
-            )
-        }
+    NessieSection {
+        NessieListRow(
+            session.agentWords.adminCount("agents.todos.templates.stepCount", template.rows("steps").size),
+            subtitle = agentJoined(
+                AdminAgentTodoRules.visibility(session, template.text("visibility")),
+                template.text("description"),
+                if (template.text("authorType") == "agent") {
+                    session.adminText("agents.todos.templates.proposedByAgent")
+                } else null,
+                when (proposal) {
+                    "rejected" -> session.adminText("agents.todos.templates.rejected")
+                    "pending" -> session.adminText("agents.todos.templates.awaitingApproval")
+                    else -> null
+                },
+                separator = "\n",
+            ),
+            leading = NessieRowLeading.Icon(NessieIconName.Copy),
+            accessory = NessieRowAccessory.Pill(
+                session.adminText("agents.todos.templateStatus." + status), AdminAgentTodoRules.tone(status),
+            ),
+            subtitleLines = 12,
+        )
     }
 }
 

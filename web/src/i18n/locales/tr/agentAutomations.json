@@ -24,13 +24,13 @@
     "title": "Bir ajanı neler uyandırabilir",
     "items": [
       "<strong>Zamanlama</strong> — belirlediğiniz bir saatte bir kez ya da seçtiğiniz saat dilimine göre <strong>Hafta içi 9:00</strong> gibi tekrarlanan bir programda.",
-      "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar.",
+      "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar. Dakika sayısını en az 1 olacak şekilde tam sayı olarak girin. Aralığı değiştirdiğinizde Nessie bir sonraki çalıştırma zamanını yeniden hesaplar. Açıklamayı düzenlemek bu zamanı değiştirmez.",
       "<strong>Olay</strong> — Nessie’de bir şey olduğunda: bir görevin durumu değiştiğinde, bir iş akışı tamamlandığında, ekibin Facebook Sayfası ya da Instagram hesabına yeni bir yorum geldiğinde ya da alıcılar bir bülteni açtığında.",
       "<strong>Webhook</strong>: Başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında. Güvenmediğiniz kişilerden veya hizmetlerden gelen veriler için bkz. <untrusted>Güvenilmeyen girdiyi ayırın</untrusted>.",
       "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşma dizisi vardır. <strong>Talep</strong> kartı ve haberleri projenin bir konuşmasına gider: ajan özelse sahibinin, paylaşılansa işi başlatan kişinin konuşmasına.",
       "<strong>Belge değişikliği</strong> — bir kişi ajanın izlediği bir proje belgesini kaydettikten sonra. Ajan değişikliği bir konuşmada inceler.",
       "<strong>E-posta alındı</strong> — bir posta kutusuna posta geldiğinde: <strong>E-postayı incele</strong>, <strong>Yanıt taslağı hazırla</strong> ya da <strong>Otomatik yanıtla</strong>.",
-      "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."
+      "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında. Tüm ekibe açık tetikleyici, ajanın ekipteki izinlerini kullanır. Özel tetikleyici sizin izinlerinizi kullanır."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Bağlı e-posta hesabını açın. <strong>Klasör işlemleri</strong> altında <strong>Gelen kutusu okuyucuları</strong> listesinden bir veya daha fazla aracı seçin.",
       "Gelen kutusu işlemi devralıyorsa seçilen her aracı erişebildiği yeni e-postaları okur. Gelen kutusu için özel olarak ayarlanmış işlem önceliklidir. Posta kutusunun varsayılan işlemini geri yüklemek için listeyi temizleyin.",
       "Özel posta kutusunun sahibi, kutuyu kimlerin okuyacağını seçer. Paylaşılan posta kutusunun okuyucularını ekip yöneticileri seçer.",
-      "Otomatik yanıtlar ayrı izin gerektirir. Özel postayı yanıtlayan aracıyı değiştirmek için mevcut tetikleyicinin otomatik yanıtlarını durdurun ve yeni tetikleyiciye izin verin. Clients’ta kendiniz yanıtlamak için konuşmayı devralın. Aracıya geri vermek için yanıtları sürdürün."
+      "Otomatik yanıtlar ayrı izin gerektirir. Özel postayı yanıtlayan aracıyı değiştirmek için mevcut tetikleyicinin otomatik yanıtlarını durdurun ve yeni tetikleyiciye izin verin. Clients’ta kendiniz yanıtlamak için konuşmayı devralın. Aracıya geri vermek için yanıtları sürdürün. İzin denetimi başarısız olursa izni değiştirmeden yeniden deneyebilirsiniz."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Bir <strong>Tetikleyici adı</strong> verin, örneğin “Sabah teslimat kontrolü”, ve <strong>Tetikleyici türü</strong> altında <strong>Zamanlama</strong>’yı seçin.",
       "Formun üstündeki ajan adını kontrol edin ve mesaj göndereceği <strong>Kanal</strong>’ı seçin.",
       "<strong>Zamanlama modu</strong> altında <strong>Tek seferlik</strong>’i ve <strong>Şu zamanda çalıştır</strong> altında bir saat seçin ya da tekrarlanan bir zamanlama için <strong>Cron</strong>’u seçin.",
-      "Tekrarlanan bir zamanlama için <strong>Tekrar</strong> altından birini seçin — <strong>Saatlik</strong>, <strong>Her gün 9:00</strong>, <strong>Hafta içi 9:00</strong>, <strong>Haftalık Pzt 9:00</strong> ya da <strong>Aylık 1. gün 9:00</strong> — ve <strong>Saat dilimi</strong>ni kontrol edin. <strong>Gelişmiş</strong>, başka her zamanlamayı kabul eder. Seçeneklerin altındaki satır ne zaman çalışacağını gösterir.",
+      "Tekrarlanan bir zamanlama için <strong>Tekrar</strong> altından birini seçin — <strong>Saatlik</strong>, <strong>Her gün 9:00</strong>, <strong>Hafta içi 9:00</strong>, <strong>Haftalık Pzt 9:00</strong> ya da <strong>Aylık 1. gün 9:00</strong> — ve <strong>Saat dilimi</strong>ni kontrol edin. <strong>Gelişmiş</strong>, başka her zamanlamayı kabul eder. Seçeneklerin altındaki satır ne zaman çalışacağını gösterir. Hazır bir seçenek belirlediğinizde elle girdiğiniz zamanlama değişir.",
       "Genellikle hiçbir şey bulmayan bir kontrol için <strong>Sessiz çalışmaları tek bir durum mesajında topla</strong> seçeneğini açın: yeni bir şey olmayan bir çalıştırma, yeni bir mesaj eklemek yerine son mesajını günceller.",
       "Program tekrarlanıyorsa ve yalnızca sizin ve ajanın olduğu yerde paylaşmayı seçtiyseniz program orada kendi konuşmasını alır ve form <strong>Zamanlanmış güncellemeler ayrı bir konuşmada görünecek.</strong> der. Ajanın ana konuşması dışındaki bir konuşmanın <strong>Tetikleyiciler</strong> sekmesinden açıldığında form ayrıca <strong>Bunun yerine bu konuşmada paylaş</strong> seçeneğini sunar.",
       "<strong>Tetikleyici oluştur</strong> düğmesine basın."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Bir tetikleyiciyi çalıştırın, duraklatın ya da düzeltin",
     "items": [
-      "<strong>Şimdi çalıştır</strong> onu hemen başlatır. Tetikleyicinin adına basarak sayfasını açın; çalıştırma orada <strong>Son teslimatlar</strong> altında görünür.",
-      "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir. Belge tetikleyicisini duraklattığınızda sıradaki incelemeler başlamaz. Bir zamanlama belirlenen bitiş saatine ulaştığında planlanan son görev yine de çalışabilir.",
+      "<strong>Şimdi çalıştır</strong> onu hemen başlatır. Tetikleyicinin adına basarak sayfasını açın; çalıştırma orada <strong>Son teslimatlar</strong> altında görünür. İstek işlenirken düğmeye tekrar basamazsınız. Tetikleyici sayfasında son işleminizin sonucunu görebilirsiniz.",
+      "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir. Belge tetikleyicisini duraklattığınızda sıradaki incelemeler başlamaz. Bir zamanlama belirlenen bitiş saatine ulaştığında planlanan son görev yine de çalışabilir. Kayıtlı kanal kullanılamıyorsa siz başka bir kanal seçene kadar o kanal seçili kalır.",
       "Bir kez çalışacak şekilde ayarlanan bir zamanlama, zamanı geçince <strong>Tamamlananlar</strong> altına taşınır: ne zaman çalıştığını ve nasıl sonuçlandığını gösteren tek bir satır. Açmak için satıra basın. Yeniden çalıştırmak için sayfasında <strong>Düzenle</strong>’ye basıp yeni bir zaman verin; etkin zamanlamalar arasına geri döner.",
       "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi erişebildiğiniz tamamlanan tetikleyicileri gösterir.",
       "Bir görev tetikleyicisini silmek çalışma geçmişini korur. Teslimat geçmişi olan diğer tetikleyicileri <strong>duraklatın</strong>. Tetikleyiciyi sürdürdükten sonra daha önce atanmış görevi açın ve tetikleyicinin yanındaki <strong>Şimdi çalıştır</strong> seçeneğini seçin. Duraklatma sırasında yapılan atamalar çalışmayı otomatik başlatmaz.",

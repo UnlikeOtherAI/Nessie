@@ -21,6 +21,7 @@ import { TablesMark } from '../TablesIcon'
 import { TablesFirstTime } from './TablesFirstTime'
 import { TablesHelpRail } from './TablesHelpRail'
 import { TablesProjectEmpty } from './TablesProjectEmpty'
+import { TablesReadFailed } from '../TablesReadFailed'
 import { TablesCreateFailed, TablesGettingReady } from './TablesStates'
 import { TablesTable } from './TablesTable'
 
@@ -48,7 +49,6 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const bin = useTablesBin()
   const create = useCreateTable()
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [lastRequest, setLastRequest] = useState<TableCreateRequest | null>(null)
   const [search, setSearch] = useState('')
   const [pageSize, setPageSize] = usePageSizePreference('tables')
   const [requestedPage, setRequestedPage] = useState(0)
@@ -56,20 +56,28 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const listed = list.data?.tables ?? []
   // A project's list is the explicit filter its Docs asks for; the team's shows every table the reader may use.
   const tables = projectId ? listed.filter((table) => table.project?.id === projectId) : listed
-  const gettingReady = list.data?.database === 'creating'
+  const gettingReady = (!list.isError && list.data?.database === 'creating')
     || (create.isPending && isTablesGettingReady(create.failureReason))
-  const createFailed = isTablesUnavailable(create.error)
-    || (!create.isPending && list.data?.database === 'failed' && listed.length === 0)
+  const createUnavailable = isTablesUnavailable(create.error)
+  const setupFailed = !list.isError && !create.isPending && list.data?.database === 'failed' && listed.length === 0
+  const createFailed = createUnavailable || setupFailed
   const hasDeleted = (bin.data?.deletedTables.length ?? 0) > 0
 
   const startCreate = (request: TableCreateRequest) => {
-    setLastRequest(request)
     create.mutate(request, {
       onSuccess: (detail) => { setDialogOpen(false); void openRoute(paths.table(detail.table.id)) },
     })
   }
-  const retry = () => { if (lastRequest) startCreate(lastRequest); else setDialogOpen(true) }
-  const dialogError = create.error && !isTablesUnavailable(create.error) && !isTablesGettingReady(create.error)
+  // A failed setup can outlive the tab that submitted it. Only replay a refusal we still own.
+  const retryCreate = () => {
+    if (createUnavailable && create.variables) startCreate(create.variables)
+    else setDialogOpen(true)
+  }
+  const retryList = () => {
+    void list.refetch()
+    if (bin.isError && !bin.isFetching) void bin.refetch()
+  }
+  const dialogError = create.error && !createUnavailable && !isTablesGettingReady(create.error)
     ? tableRefusalMessage(create.error) : null
 
   const needle = search.trim().toLocaleLowerCase()
@@ -82,9 +90,9 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const body = gettingReady ? <TablesGettingReady />
     : createFailed ? (
       <TablesCreateFailed {...(list.data?.failureCode ? { failureCode: list.data.failureCode } : {})}
-        onRetry={retry} retrying={create.isPending} />
+        onRetry={retryCreate} retrying={create.isPending} />
     ) : list.isPending ? <TablesTable loading onOpen={open} onPrewarm={() => undefined} tables={[]} />
-      : list.isError ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(list.error)}</p>
+      : list.isError ? <TablesReadFailed onRetry={retryList} query={list} />
         : tables.length === 0 ? (projectId ? (
           <TablesProjectEmpty onImport={() => void openRoute(paths.import)} onNewTable={() => setDialogOpen(true)}
             pending={create.isPending} />
@@ -127,8 +135,12 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
         subtitle={projectName}
         title={t('title')}
       />
-      <PageBody>{body}</PageBody>
-      {tables.length > 0 && !gettingReady && !createFailed ? (
+      <PageBody>
+        {body}
+        {list.isSuccess && !gettingReady && !createFailed && bin.isError
+          ? <TablesReadFailed label={t('list.recentlyDeleted')} query={bin} /> : null}
+      </PageBody>
+      {list.isSuccess && tables.length > 0 && !gettingReady && !createFailed ? (
         <PageFooter>
           <PaginationFooter canNext={page < pageCount - 1} canPrevious={page > 0}
             label={t('list.range', { end: Math.min((page + 1) * pageSize, shown.length),
@@ -138,7 +150,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
         </PageFooter>
       ) : null}
       <NewTableDialog error={dialogError} initialProjectId={projectId} key={projectId ?? 'team'} onClose={() => { setDialogOpen(false); create.reset() }}
-        onCreate={startCreate} open={dialogOpen && !gettingReady && !createFailed} pending={create.isPending} />
+        onCreate={startCreate} open={dialogOpen && !gettingReady && !createUnavailable} pending={create.isPending} />
     </HelpRailLayout>
   )
 }

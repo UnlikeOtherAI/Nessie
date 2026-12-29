@@ -15,6 +15,8 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 private val PRIORITIES = listOf("low", "medium", "high", "urgent")
+private const val SAVE_TICKET = "save-ticket"
+private val TicketStore.submittingDraft: Boolean get() = isCreate && actions.busy == SAVE_TICKET
 
 /** The three fields of a ticket a person types into. */
 private data class TicketWords(val title: String, val detail: String, val points: String)
@@ -67,7 +69,7 @@ internal fun ProjectTicketSheet(
     /** The words as typed go to the ticket; the sheet closes once they have landed. */
     fun saveWords(after: () -> Unit) {
         val fallback = session.proj("common.forms.actionFailed")
-        actions.submitRecovering("save-ticket", { session.ticketFailure(it, fallback) }) {
+        actions.submitRecovering(SAVE_TICKET, { session.ticketFailure(it, fallback) }) {
             // An emptied title is held, and the ticket keeps its own.
             val name = title.ifBlank { store.held.text("title") }
             if (store.saveText(name, detail, points.trim().toIntOrNull()) != null) {
@@ -83,7 +85,8 @@ internal fun ProjectTicketSheet(
      * being sent ends first, so what is saved here is not turned away.
      */
     fun leave(then: () -> Unit) {
-        if (leaving) return
+        // A failed creation must stay open with the draft and its refusal.
+        if (leaving || store.submittingDraft) return
         if (store.writing) {
             leaving = true
             scope.launch {
@@ -225,14 +228,15 @@ private fun TicketSheetWords(
         NessiePageMargin { NessieNotice(source, tone = NessieTone.Info) }
     }
     val titleLabel = session.ticket("taskDialog.title")
+    val canEditWords = store.editable && !store.submittingDraft
     NessiePageMargin {
         NessieFormField(titleLabel, isRequired = true) {
-            NessieTextField(title, setTitle, session.ticket("taskDialog.titlePlaceholder"), enabled = store.editable)
+            NessieTextField(title, setTitle, session.ticket("taskDialog.titlePlaceholder"), enabled = canEditWords)
         }
     }
     // The description in Markdown, drawn as it reads; edited with the library's editor by whoever may.
     val descriptionLabel = session.proj("taskDescription.title")
-    if (store.editable) {
+    if (canEditWords) {
         NessiePageMargin { EmailBodyEditor(session, descriptionLabel, detail, change = setDetail) }
     } else if (detail.isNotBlank()) {
         NessieSectionHeader(descriptionLabel)
@@ -240,24 +244,26 @@ private fun TicketSheetWords(
     }
     // The board's columns as the board page already read them, until the store has its own.
     val shown = store.columns.ifEmpty { columns }
-    if (shown.isNotEmpty()) {
+    if (!store.isCreate && shown.isNotEmpty()) {
         val current = held.obj("boardPlacement").text("columnId").ifEmpty { held.text("columnId") }
         val columnLabel = session.proj("taskFields.column")
         // A connected source's board takes only the states the ticket's own workflow allows.
-        val managed = if (store.taskId == null) "" else store.board?.text("managedSourceId").orEmpty()
+        val managed = store.board?.text("managedSourceId").orEmpty()
         val allowed = ticketTargets(shown, held, managed).map { it.id }.toSet()
         val help = if (managed.isEmpty()) "taskFields.columnHelp" else "linearBoards.moveHelp"
+        val movable = idle && if (managed.isEmpty()) !TicketBoardModel.isArchived(held)
+            else held.text("archivedAt").isEmpty()
         NessiePageMargin {
             NessieFormField(columnLabel, help = session.ticket(help)) {
                 if (managed.isEmpty()) NessieSelect(
                     columnLabel, current.takeIf(String::isNotEmpty), { store.change(fail) { store.move(it) } },
                     shown.map { NessieOption(it.id, session.projColumnName(it)) },
-                    enabled = idle,
+                    enabled = movable,
                 ) else {
                     // A state the ticket cannot take stays listed, switched off. NessieSelect has no such option.
                     val states = shown.map { column ->
                         NessieMenuItem(session.projColumnName(column), isSelected = column.id == current,
-                            enabled = idle && (column.id == current || column.id in allowed),
+                            enabled = movable && (column.id == current || column.id in allowed),
                             onClick = { store.change(fail) { store.move(column.id) } })
                     }
                     val chosen = shown.firstOrNull { it.id == current }?.let(session::projColumnName) ?: columnLabel
@@ -281,7 +287,7 @@ private fun TicketSheetWords(
     NessiePageMargin {
         NessieFormField(session.proj("backlog.storyPoints")) {
             NessieTextField(
-                points, { setPoints(it.filter(Char::isDigit)) }, "0", enabled = store.editable,
+                points, { setPoints(it.filter(Char::isDigit)) }, "0", enabled = canEditWords,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
@@ -291,7 +297,7 @@ private fun TicketSheetWords(
         TicketChoiceFields(store)
         TicketLabelField(store)
     }
-    TicketCustomFields(store)
+    if (!store.isCreate) TicketCustomFields(store)
 }
 
 /** What can be done with the ticket as a whole. */
@@ -304,8 +310,10 @@ private fun TicketSheetActions(
     val editable = store.editable && !store.writing
     val fail = session.ticket("taskDialog.unknownError")
     val archived = held.text("archivedAt").isNotEmpty()
-    val stopped = held.text("status") in setOf("cancelled", "failed")
+    val status = held.text("status")
+    val target = TicketBoardModel.restoreStatus(status)
     val sourceManaged = store.board?.isNull("managedSourceId") == false
+    val canChange = editable && !sourceManaged && held.obj("externalLink").text("writeMode") != "read_only"
     val link = ticketLink(session, store)
     val dev = devTicketPath(held.id)
     val route = store.onOpenRoute
@@ -330,18 +338,16 @@ private fun TicketSheetActions(
             NessieListRow(session.ticket("taskDialog.unarchive"), leading = icon) {
                 store.change(session.ticket("taskDialog.unarchiveError")) { store.setArchived(false) }
             }
-        } else if (editable && stopped && !sourceManaged) {
-            // A cancelled or failed ticket comes back to the board where it started.
-            val restore = session.ticket(
-                "taskDialog.restoreStatus", "status" to session.projStatusLabel(held.text("status")),
-            )
+        } else if (canChange && target != null) {
+            val restore = if (status == "failed") session.ticket("taskDialog.restoreFailed")
+            else session.ticket("taskDialog.restoreStatus", "status" to session.projStatusLabel(status))
             NessieListRow(restore, leading = NessieRowLeading.Icon(NessieIconName.Refresh, NessieTone.Accent)) {
                 store.change(fail) {
-                    store.setStatus("inbox")
+                    store.setStatus(target)
                     onSaved()
                 }
             }
-        } else if (editable && !sourceManaged) {
+        } else if (canChange && status != "done") {
             val icon = NessieRowLeading.Icon(NessieIconName.CloseCircle, NessieTone.Danger)
             NessieListRow(
                 session.ticket("taskDialog.cancelTask"), leading = icon, destructive = true, onClick = askCancel,

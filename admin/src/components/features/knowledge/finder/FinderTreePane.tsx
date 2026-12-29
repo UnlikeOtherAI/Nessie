@@ -7,6 +7,7 @@ import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 import { ColumnEdgeResizer } from '../../../shared/ColumnEdgeResizer'
 import { FinderTreeDetail } from './FinderTreeDetail'
 import type { FinderRowMenus } from './finder-menu-types'
+import type { SubmitFolderIn } from './NewFolderRow'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
 import { FinderTreeVirtualDetail } from './FinderTreeVirtualDetail'
 import { ProjectDocumentsMenuPublisher } from './ProjectDocumentsMenuPublisher'
@@ -21,7 +22,7 @@ type FinderTreePaneProps = {
   menus?: FinderRowMenus
   onCancelFolder: () => void
   onCreateSpace?: () => void
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolderIn
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onOpenRoot: (row: FinderRootRow) => void
   pagePath: string[]

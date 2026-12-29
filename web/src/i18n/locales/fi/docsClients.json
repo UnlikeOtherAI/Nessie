@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jos luonnoksessa lukee, että lähettäminen jakaa dokumentin tai videon kohdasta <strong>Dokumentit</strong>, lähettäminen tai ajastaminen luo linkin, jonka kuka tahansa voi avata. Voit estää linkin toimimisen avaamalla <publicDocument>dokumentin jakoasetukset</publicDocument> ja poistamalla käytöstä kohdan <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
+      "Jos tiedosto estää viestin lähettämisen, poista se luonnoksesta. Nessie tarkistaa muut tiedostot uudelleen.",
       "Organisaation omistaja tai ylläpitäjä kirjoittaa yrityksen allekirjoituksen, ja sinä täytät omat tietosi: katso <emailAddresses>Yhteisten sähköpostiosoitteiden ja allekirjoitusten määrittäminen</emailAddresses>.",
       "Jos toimitusta ei ole vahvistettu, tarkista sähköpostipalvelun lähetetyt viestit ennen uuden viestin kirjoittamista.",
       "Jos luonnosta ei voi muokata turvallisesti tai muutosta ei ole vahvistettu, tarkista luonnos Gmailissa ennen uuden viestin aloittamista.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalenterit keskustelujesi rinnalla",
     "items": [
-      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta, kohdat <strong>Omat päivät</strong>, <strong>Tiimi</strong> ja <strong>Vuorot</strong>. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat.",
-      "Kalenterin alla luettelo selittää, mitä kukin väri tarkoittaa.",
+      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta, kohdat <strong>Omat päivät</strong>, <strong>Tiimi</strong> ja <strong>Vuorot</strong>. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat. Uudet tapahtumat ja työvuorot alkavat valittuna päivänä. Viikko- ja luettelonäkymissä käytetään tätä päivää, jos se näkyy, muussa tapauksessa ensimmäistä näkyvää päivää.",
+      "Verkossa vapaat ajat näkyvät, kun Nessie on tarkistanut valittujen henkilöiden kalenterit valituilta päiviltä. Kalenterin alla luettelo selittää, mitä kukin väri tarkoittaa. Kun ajoitat kokousta, odota, että tiimin jäsenten osoitteet latautuvat. Tarkista sitten vieraat ja lisää puuttuvat osoitteet.",
       "Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen."
     ]
   },

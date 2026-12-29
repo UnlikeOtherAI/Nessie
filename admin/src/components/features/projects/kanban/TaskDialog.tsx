@@ -34,7 +34,7 @@ import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { TaskDependenciesSection } from './TaskDependenciesSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
-import { displayedTaskAssignee, taskCreateDraftScope, type TaskDraft } from './task-dialog-draft'
+import { displayedTaskAssignee, draftForTicketBoard, patchTicketDraft, taskCreateDraftScope, type TaskDraft } from './task-dialog-draft'
 import { toDateInputValue } from './task-meta'
 import { useTaskDialogCreate, type TaskDialogSource } from './useTaskDialogCreate'
 import { useTaskDialogAutosave } from './useTaskDialogAutosave'
@@ -106,7 +106,8 @@ const TaskDialogEditor = ({
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
   const { data: homeBoards = [] } = useProjectBoards(open ? fieldsProjectId ?? undefined : undefined)
-  const sourceManaged = homeBoards.some(board => board.id === homeBoardId && board.managedSourceId)
+  const sourceManaged = homeBoards.some(board => board.managedSourceId
+    && (homeBoardId ? board.id === homeBoardId : board.isDefault))
 
   const titleRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -153,13 +154,8 @@ const TaskDialogEditor = ({
     [parentTaskId, task, taskColumnId],
   )
 
-  // Drafts (docs/navigation/overview.md → "Drafts"): a new ticket's draft is
-  // kept, so dismissing this dialog — by Escape, the scrim or the close cross —
-  // keeps the words instead of asking whether to discard them. Each project /
-  // board keeps its own slot so an unfinished draft (and board-specific labels
-  // or type) never bleeds into another project or board; `+ Create new →
-  // Ticket` uses `new:global`, an epic's *Add ticket* uses `new-in:<epicId>`,
-  // and an open ticket keeps none because each field saves as it is finished.
+  // Fixed boards and epics keep separate drafts. The Create menu keeps the
+  // words across destinations, with type, epic and labels bound to a board.
   const taskDraft = useDraft<TaskDraft>(
     open && !task
       ? draftKey('task', taskCreateDraftScope({
@@ -171,6 +167,8 @@ const TaskDialogEditor = ({
       : null,
     { initial: baseline },
   )
+  const choicesBoardId = pickDestination ? homeBoardId : undefined
+  const draft = draftForTicketBoard(taskDraft.draft, choicesBoardId)
   const {
     assignee: storedAssignee,
     assigneeTouched,
@@ -189,15 +187,15 @@ const TaskDialogEditor = ({
     priority,
     purpose,
     title,
-  } = taskDraft.draft
+  } = draft
   const assignee = displayedTaskAssignee(task?.assigneeDelegated === true, baseline.assignee,
     { assignee: storedAssignee, assigneeTouched })
   const setDraft = taskDraft.setDraft
   const patchDraft = useCallback(
-    (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
-    [setDraft],
+    (patch: Partial<TaskDraft>) => setDraft(current => patchTicketDraft(current, patch, choicesBoardId)),
+    [choicesBoardId, setDraft],
   )
-  const autosave = useTaskDialogAutosave({ draft: taskDraft.draft, patchDraft,
+  const autosave = useTaskDialogAutosave({ draft, patchDraft,
     task: readOnly ? null : task, taskColumnId })
   // An open ticket starts from what it holds each time it is opened.
   const { reset: resetAutosave } = autosave
@@ -259,7 +257,8 @@ const TaskDialogEditor = ({
     )
   }
 
-  const archived = task ? isArchivedStatus(task.status) : false
+  const archived = task ? Boolean(task.archivedAt) || isArchivedStatus(task.status) : false
+  const canChangeStatus = !sourceManaged && task?.externalLink?.writeMode !== 'read_only' && task?.status !== 'done'
   // The server decides; a viewer outside the project reads the ticket only.
   const canEdit = !readOnly && (task ? task.viewerCanEdit : true)
     && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
@@ -269,14 +268,14 @@ const TaskDialogEditor = ({
 
   /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = () => createTask.submit({
-    draft: { ...taskDraft.draft, assignee, labelIds, typeId, parentTaskId: draftParentId, pendingAttachmentIds },
+    draft: { ...draft, assignee, labelIds, typeId, parentTaskId: draftParentId, pendingAttachmentIds },
     destination: { projectId: fieldsProjectId, boardId: homeBoardId },
     draftIsEpic: hierarchy.draftIsEpic, iterationId, source, t, onCreated,
     onDone: () => { taskDraft.clear(); onClose() },
     setAttempted: setAttemptedCreate, setError, setFieldRefusal,
   })
   const sourceView = source && !isEdit
-    ? { projectId: fieldsProjectId, boardId: homeBoardId, draft: taskDraft.draft, patchDraft } : null
+    ? { projectId: fieldsProjectId, boardId: homeBoardId, draft, patchDraft } : null
 
   const handleStatus = async (status: TaskRecord['status']) => {
     if (!task) return
@@ -328,11 +327,13 @@ const TaskDialogEditor = ({
         </div>
       ) : null}
 
-      {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={readOnly} taskId={task.id} /> : null}
+      {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={!canEdit} taskId={task.id} /> : null}
       {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab onLeave={handleClose} taskId={task.id} /> : null}
 
       {isEdit && task && dialogTab === 'details' ? <LiveVerificationPanel canCheck={canEdit} taskId={task.id} /> : null}
-      {sourceView ? source?.header(sourceView) : null}
+      {sourceView ? (
+        <fieldset className="min-w-0" disabled={createTask.isPending}>{source?.header(sourceView)}</fieldset>
+      ) : null}
 
       <form
         className={dialogTab === 'details' ? 'task-dialog-form' : 'hidden'}
@@ -344,7 +345,7 @@ const TaskDialogEditor = ({
       >
         {/* Three groups: DOM order is the phone order (short controls, then
             long content), grid placement is the desktop layout — ui.md §5.2. */}
-        <div className="task-dialog-head">
+        <fieldset className="task-dialog-head" disabled={createTask.isPending}>
           <FormField
             error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired')
               : !isEdit && attemptedCreate && !title.trim() ? t('taskDialog.titleRequiredCreate') : undefined}
@@ -377,12 +378,12 @@ const TaskDialogEditor = ({
               value={purpose}
             />
           </FormField>
-        </div>
+        </fieldset>
 
         <TaskDialogMeta
           archived={archived}
           boardId={boardId}
-          canEdit={canEdit}
+          canEdit={canEdit && !createTask.isPending}
           columnId={columnId}
           destination={destination}
           draft={{ assignee, due, fieldValues, labelIds, parentTaskId: draftParentId, priority, typeId }}
@@ -431,7 +432,7 @@ const TaskDialogEditor = ({
                 <TaskEpicChildrenSection
                   boardId={hierarchy.boardId}
                   canEdit={canEdit}
-                  epicId={task.id}
+                  epic={record ?? task}
                   onAddTicket={() => setAddingToEpic(true)}
                   progress={hierarchy.progress}
                   projectId={task.projectId}
@@ -449,16 +450,11 @@ const TaskDialogEditor = ({
           ) : null}
         </div>
 
-        {/*
-          One banner for four mutations (save, column move, status transition,
-          unarchive),
-          so it belongs to the form rather than to a field — no `aria-invalid`
-          target exists. `role="alert"` is the whole delta: each of the three
-          catch blocks clears the message before its await and writes it only
-          on failure, so it announces once per rejected action.
-        */}
-        {sourceView ? source?.footer(sourceView) : null}
+        {sourceView ? (
+          <fieldset className="min-w-0" disabled={createTask.isPending}>{source?.footer(sourceView)}</fieldset>
+        ) : null}
 
+        {/* Each form action clears the banner before sending, so a refusal is announced once. */}
         {error ? (
           <Notice role="alert" size="sm" tone="danger">
             {error}
@@ -466,13 +462,14 @@ const TaskDialogEditor = ({
         ) : null}
 
         <TaskDialogActions
+          pending={pending}
           readOnly={!canEdit}
           archived={archived}
-          canChangeStatus={!sourceManaged}
+          canChangeStatus={canChangeStatus}
           canSubmit={canSubmit}
           onCancel={() => setCancelConfirmOpen(true)}
           onClose={handleClose}
-          onRestore={() => void handleStatus('inbox')}
+          onRestore={(status) => void handleStatus(status)}
           onUnarchive={() => void handleUnarchive()}
           saveStatus={isEdit ? (
             <SaveStatus error={autosave.status.error} onRetry={autosave.status.onRetry} state={autosave.status.state} />
@@ -490,7 +487,7 @@ const TaskDialogEditor = ({
           setCancelConfirmOpen(false)
           void handleStatus('cancelled')
         }}
-        open={cancelConfirmOpen}
+        open={cancelConfirmOpen && canEdit && canChangeStatus && !archived}
         title={task
           ? t('taskDialog.cancelNamed', { title: task.title ?? task.purpose ?? t('taskDialog.thisTask') })
           : t('taskDialog.cancelThisTask')}

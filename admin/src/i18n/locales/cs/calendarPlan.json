@@ -88,6 +88,7 @@
   "more_many": "Ještě {{count}}",
   "more_other": "Ještě {{count}}",
   "draft": "Koncept",
+  "draftJourneyNote": "Tato cesta je koncept. Otevřete směnu a zveřejněte ji i s cestami.",
   "draftNote": "Koncept. Nikdo o něm neví a nikomu nezabere čas, dokud se nezveřejní.",
   "leads": "Vede",
   "drives": "Řídí",
@@ -231,6 +232,7 @@
     "done_few": "Zkopírovány {{count}} směny",
     "done_many": "Zkopírováno {{count}} směny",
     "done_other": "Zkopírováno {{count}} směn",
+    "unconfirmed": "Nessie nemohla potvrdit zkopírování do týdne {{week}}. Než ho znovu vyberete, zkontrolujte, zda už v něm nejsou koncepty.",
     "asDrafts": "Jsou to koncepty. Zatím o nich nikdo neví."
   },
   "check": {
@@ -332,6 +334,7 @@
     "one": "Zákazník",
     "gone": "Zákazník, který tu už není",
     "find": "Najít zákazníka",
+    "failed": "Některé výsledky hledání zákazníků se nepodařilo načíst.",
     "none": "Zákazník s tímto názvem neexistuje."
   },
   "bookable": {

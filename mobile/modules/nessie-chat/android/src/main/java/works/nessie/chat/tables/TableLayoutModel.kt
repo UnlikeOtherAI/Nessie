@@ -90,7 +90,7 @@ internal class TableLayoutModel(
         val layout = JSONObject().put("hiddenColumns", JSONArray(view.layout.hiddenColumns))
             .put("widths", JSONObject(widths)).put("footer", JSONObject(footer))
         return try {
-            page.keptLayout(session.updateTableView(page.tableId, view.id, JSONObject().put("layout", layout)))
+            session.updateTableView(page.tableId, view.id, JSONObject().put("layout", layout))
             if (current == keeping) page.load(page.viewId)
             null
         } catch (cancelled: CancellationException) {

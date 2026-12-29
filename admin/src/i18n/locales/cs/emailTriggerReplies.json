@@ -1,6 +1,7 @@
 {
   "title": "Automatické odpovědi",
   "loading": "Načítání oprávnění…",
+  "readFailed": "Oprávnění se nepodařilo ověřit.",
   "failed": "Oprávnění se nepodařilo ověřit nebo uložit. Zkuste to znovu.",
   "project": "Informace projektu",
   "noProject": "Bez dalších informací projektu",

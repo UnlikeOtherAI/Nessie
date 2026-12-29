@@ -17,7 +17,7 @@
       "Chaque Mac ou PC Windows où vous êtes connecté à Nessie, et chaque navigateur Kelpie connecté avec votre compte, figure dans la liste. Vous seul pouvez la voir."
     ],
     "steps": [
-      "Ouvrez <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Navigateurs</strong>. Depuis <strong>Choisir un navigateur</strong>, vous pouvez aussi appuyer sur <strong>Gérer vos navigateurs</strong>.",
+      "Ouvrez <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Navigateurs</strong>. Depuis <strong>Choisir un navigateur</strong>, vous pouvez aussi appuyer sur <strong>Gérer vos navigateurs</strong>. Si la liste des navigateurs ou l’activité ne se charge pas, sélectionnez <strong>Réessayer</strong>. La liste est actualisée sans répéter les actions.",
       "Sous <strong>Vos navigateurs</strong>, appuyez sur <strong>Déconnecter</strong> à côté d’un navigateur que Nessie ne doit plus utiliser, puis confirmez. Il n’accepte plus de travail venant de Nessie, et le travail déjà en cours là-bas est arrêté.",
       "Pour le remettre en service, appuyez sur <strong>Autoriser la connexion</strong>. Il apparaît hors ligne tant que cet ordinateur ne s’est pas reconnecté.",
       "Sous <strong>Votre activité de navigation</strong>, vérifiez ce que vos navigateurs ont fait dans l’équipe où vous vous trouvez, et appuyez sur <strong>Arrêter</strong> à côté du travail encore en cours."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Avant d’utiliser le navigateur cloud",
     "steps": [
-      "Un superutilisateur de l’instance Nessie configure le compte Browserbase partagé sous <strong>Superutilisateurs → Navigateurs cloud</strong>. Nessie fournit ce compte : vous n’en connectez pas un et vous n’avez pas besoin de clé API. Vérifiez votre solde prépayé dans <strong>Crédits et facturation</strong>. Le temps de navigation est facturé à la minute commencée, au prix indiqué dans les réglages du navigateur. Nessie paie l’abonnement mensuel fixe.",
+      "Un superutilisateur de l’instance Nessie configure le compte Browserbase partagé sous <strong>Superutilisateurs → Navigateurs cloud</strong>. Nessie fournit ce compte : vous n’en connectez pas un et vous n’avez pas besoin de clé API. Vérifiez votre solde prépayé dans <strong>Crédits et facturation</strong>. Le temps de navigation est facturé à la minute commencée, au prix indiqué dans les réglages du navigateur. Nessie paie l’abonnement mensuel fixe. Le formulaire de configuration du superutilisateur signale toute clé API ou tout identifiant de projet manquant.",
       "Si le navigateur indique que la facturation doit être vérifiée, choisissez <strong>Ouvrir la facturation</strong> ou contactez l’administrateur de votre organisation.",
       "Activez <strong>Navigateur</strong> sous <strong>Avancé</strong> → <strong>Accès</strong> de l’agent pour autoriser la navigation cloud payante.",
       "Connectez-vous une fois aux comptes que l’agent doit utiliser, comme décrit sous <signIn>Connexions et mots de passe</signIn>."

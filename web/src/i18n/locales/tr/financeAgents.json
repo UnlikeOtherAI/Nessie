@@ -56,12 +56,13 @@
       "Sahiplik beyanı, bir Xero kuruluşunun satış kayıtlarını tek bir Nessie ekibine ayırır. Kimsenin bu kayıtları okumasına ya da değiştirmesine izin vermez ve ajanların Xero araçlarını kullanması için gerekmez. Ekip için Finance defterleri Görüntüleme ve Yönetici iznine ihtiyacınız vardır. Yoksa sayfa <strong>Erişim kuralları</strong> seçeneğini sunar."
     ],
     "steps": [
-      "<strong>Apps</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> sayfasını açın ve <strong>Defter sahipliği</strong> altında <strong>Bağlantı</strong>’yı seçin.",
+      "<strong>Apps</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> sayfasını açın ve <strong>Defter sahipliği</strong> altında <strong>Bağlantı</strong>’yı seçin. Bağlantıda belirtilen Xero bağlantısı kullanılamıyorsa başka birini seçin. Ekip denetimi başarısız olursa tekrar deneyin.",
       "<strong>Sahipliği incele</strong>’yi seçin ve ekibi, Xero defterlerini ve bağlantıyı kontrol edin.",
       "<strong>Bu Xero defterlerindeki ilgili tüm satış kayıtlarının bu Nessie ekibine ait olduğunu onaylıyorum.</strong> seçeneğini işaretleyin. <strong>Beyanı kaydet</strong>’i, sonra <strong>Sahipliği onayla</strong>’yı seçin."
     ],
     "after": [
-      "Bir Nessie kurulumunda aynı Xero defterlerini yalnızca bir Nessie ekibi tutabilir. <strong>Beyanı geri çek</strong> bunu sonlandırır; geçmiş korunur."
+      "Bir Nessie kurulumunda aynı Xero defterlerini yalnızca bir Nessie ekibi tutabilir. <strong>Beyanı geri çek</strong> bunu sonlandırır; geçmiş korunur.",
+      "Beyan değişirse onay penceresi kapanır. Tekrar denemeden önce geçerli beyanı gözden geçirin."
     ]
   },
   "cfo": {

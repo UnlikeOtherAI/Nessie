@@ -13,8 +13,12 @@ import { OwnPlanDialog } from './OwnPlanDialog'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
 import { Notice } from '../../../primitives/Notice'
-import { modelOptionDescription, modelOptionUsesExecutor, type ChosenModelOption } from './model-options'
+import {
+  canEnterLocalContext, modelOptionDescription, modelOptionUsesExecutor, type ChosenModelOption,
+} from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
+import { QueryState } from '../../../shared/QueryState'
+import type { AgentConfigForm } from '../page/useAgentConfigForm'
 
 type AgentModelFieldProps = {
   disabled: boolean
@@ -36,6 +40,9 @@ type AgentModelFieldProps = {
   streaming: boolean
   /** A team agent, which teammates can use on its owner's computer once that is shared. */
   teamAgent: boolean
+  unconfirmed?: boolean
+  /** Personal choices can still be used while this independent read is retried. */
+  unreadLevels?: AgentConfigForm['unreadLevels']
 }
 
 /**
@@ -71,18 +78,19 @@ const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | 
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, residency = null, selected, streaming, teamAgent,
+  agentId, disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
+  provider, residency = null, selected, streaming, teamAgent, unconfirmed, unreadLevels,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
+  const { t: pageT } = useTranslation('agentPage')
   const navigate = useOpenRoute()
   const [lending, setLending] = useState<AgentModelOption | null>(null)
-  const unavailable = Boolean((model || provider) && !selected)
+  const unavailable = Boolean((model || provider) && !selected && !unconfirmed)
   const personalPlan = provider === 'executor/chatgpt'
   const visibleError = personalPlan ? undefined : error
   const errorAria = fieldErrorAria(id, visibleError)
   // Every way of choosing passes here, so a team agent never gets a person's own plan without their yes.
-  const choose = (option: AgentModelOption) => {
+  const choose = (option: ChosenModelOption) => {
     if (teamAgent && option.ownCodex) setLending(option)
     else onSelect(option)
   }
@@ -104,12 +112,23 @@ export const AgentModelField = ({
       />
       <OwnPlanDialog option={lending} onCancel={() => setLending(null)}
         onConfirm={(option) => { setLending(null); onSelect({ ...option, ownPlanForTeam: true }) }} />
+      {unreadLevels ? (
+        <QueryState className="py-2" query={unreadLevels}
+          errorLabel={pageT('errors.levelsLoadFailed')} loadingLabel={t('designer.loadingModels')}>
+          {() => null}
+        </QueryState>
+      ) : null}
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} residency={residency} /> : null}
       {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)
         ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
-      {selected && modelOptionUsesExecutor(selected) && !disabled
-        ? <LocalModelContextField onEntered={choose} option={selected} /> : null}
+      {selected && canEnterLocalContext(selected) && !disabled && !selected.selectionDisabled ? (
+        <LocalModelContextField
+          key={JSON.stringify([agentId, selected.localInferenceHostId, selected.model, selected.localManifestDigest])}
+          onEntered={option => choose({ ...option, contextEntered: true })}
+          option={selected}
+        />
+      ) : null}
       {selected && needsReselect ? (
         <Notice data-testid="local-model-reselect" tone="warning">
           <span className="grid justify-items-start gap-2">

@@ -19,6 +19,7 @@ import {
   useDevModelPreferencesState,
   type DevModelPreferencesFixtureProps,
 } from '../components/features/dev/model-preferences/useDevModelPreferencesState'
+import { Button } from '../components/primitives/Button'
 import { Icon } from '../components/primitives/icons'
 import { Notice } from '../components/primitives/Notice'
 import { PageBody } from '../components/shared/PageBody'
@@ -32,6 +33,7 @@ export const DevModelPreferencesPage = ({
   fixture?: DevModelPreferencesFixtureProps
 } = {}) => {
   const { t } = useTranslation('dev')
+  const { t: common } = useTranslation('common')
   const rootRef = useRef<HTMLDivElement>(null)
   const state = useDevModelPreferencesState(fixture)
 
@@ -116,6 +118,10 @@ export const DevModelPreferencesPage = ({
   })
 
   const customRowCount = state.rows.filter((r) => !r.presetKey).length
+  const loadFailed = !fixture && state.query.isError
+  // A failed first read says nothing about the team's computers or permissions.
+  // Keep the existing table and any edits on screen if a refresh fails.
+  const showPreferences = state.isLoading || Boolean(state.serverData)
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="dev-model-preferences-page" ref={rootRef}>
@@ -135,12 +141,15 @@ export const DevModelPreferencesPage = ({
         <div className="grid min-w-0 gap-8">
           <p className="max-w-[78ch] text-sm text-[color:var(--tx2)]">
             {t('modelPreferences.lead')}
-            {!state.isLoading && !state.canEdit ? ` ${t('modelPreferences.readOnlyLead')}` : ''}
+            {state.serverData && !state.isLoading && !state.canEdit ? ` ${t('modelPreferences.readOnlyLead')}` : ''}
           </p>
 
-          {!state.isLoading && state.query.isError && !fixture ? (
-            <Notice role="alert" tone="danger">
+          {loadFailed ? (
+            <Notice className="flex flex-wrap items-center justify-between gap-3" role="alert" tone="danger">
               {t('modelPreferences.loadError')}
+              <Button disabled={state.query.isFetching} onClick={() => void state.query.refetch()}>
+                {common('retry')}
+              </Button>
             </Notice>
           ) : null}
 
@@ -276,16 +285,18 @@ export const DevModelPreferencesPage = ({
             </Notice>
           ) : null}
 
-          <AvailableModelsSection
-            canEdit={state.canEdit && !state.corrupt}
-            connectedComputers={state.connectedComputers}
-            discoveryIncomplete={state.discoveryIncomplete}
-            loading={state.isLoading}
-            models={state.availableModels}
-            onAddForModel={state.handleAddForModel}
-          />
+          {showPreferences ? (
+            <AvailableModelsSection
+              canEdit={state.canEdit && !state.corrupt}
+              connectedComputers={state.connectedComputers}
+              discoveryIncomplete={state.discoveryIncomplete}
+              loading={state.isLoading}
+              models={state.availableModels}
+              onAddForModel={state.handleAddForModel}
+            />
+          ) : null}
 
-          {!state.corrupt ? (
+          {showPreferences && !state.corrupt ? (
             <PriorityTableSection
               autoOpenTarget={state.autoOpenTarget}
               canEdit={state.canEdit}
@@ -314,7 +325,7 @@ export const DevModelPreferencesPage = ({
             />
           ) : null}
 
-          {!state.isLoading && !state.corrupt ? (
+          {state.serverData && !state.isLoading && !state.corrupt ? (
             <PromptPreviewSection compiled={state.compiled} onAnnounce={state.announce} />
           ) : null}
         </div>

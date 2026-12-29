@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { attachProductUsage, ProductUsage, UsagePreference, USAGE_ENDPOINTS } from '../../../admin/src/lib/product-usage'
 import { AppLanguage, deviceLocale, type NativeLocale } from '../i18n/native-locale'
 import { answer, faults, FakeSessionModule, meOf, settled, signedIn } from './core-fixtures'
 import type { CoreServiceContext, MeResponse, SessionOutcome } from './contract'
@@ -110,6 +111,29 @@ const next = (waiting: Waiting[]): Waiting => {
   assert.ok(first, 'The server was asked nothing.')
   return first
 }
+
+test('Profile switches product counts on this installation without writing a person setting', async () => {
+  const { change, waiting, notices } = await setUp()
+  const choices: boolean[] = []
+  const owner = new ProductUsage({
+    endpoint: USAGE_ENDPOINTS[1], platform: 'android', now: () => 0, today: () => '2026-12-27',
+    storage: new UsagePreference(() => null, value => { choices.push(JSON.parse(value).enabled) }),
+    send: () => Promise.reject(new Error('No transport in this test')),
+  })
+  attachProductUsage(owner)
+  try {
+    await change('product-counts', 'on')
+    assert.equal(owner.getSnapshot().enabled, true)
+    await change('product-counts', 'off')
+    await change('product-counts', 'invalid')
+    assert.equal(owner.getSnapshot().enabled, false)
+    assert.deepEqual(choices, [true, false])
+    assert.deepEqual([waiting, notices], [[], []])
+  } finally {
+    attachProductUsage(null)
+    owner.dispose()
+  }
+})
 
 test('a choice shows at once, and the server has the last word', async () => {
   const { chosen, record, waiting } = await setUp({ fontScale: 'medium' })

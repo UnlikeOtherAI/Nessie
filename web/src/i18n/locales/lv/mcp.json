@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Pievienojiet pakalpojumu sadaļā Apps",
     "steps": [
-      "Meklējiet lietotņu lapas augšdaļā. Atveriet <strong>Apps › Public store</strong> un meklējiet pakalpojumu. Ja uzticams nodrošinātājs ir devis attālu MCP adresi, izvēlieties <strong>Add a custom app</strong>, ielīmējiet HTTPS URL laukā <strong>App address</strong> un atlasiet <strong>Add app</strong>.",
-      "Lietotnes ierakstā izvēlieties <strong>Connect for you</strong>, lai to izmantotu savās sarunās. Ja lietotne piedāvā <strong>Connect for a project or channel</strong>, izvēlieties to, lai iestatītu savienojumu šim projektam vai kanālam.",
+      "Meklējiet lietotņu lapas augšdaļā. Atveriet <strong>Apps › Public store</strong> un meklējiet pakalpojumu. Ja uzticams nodrošinātājs ir devis attālu MCP adresi, izvēlieties <strong>Add a custom app</strong>, ielīmējiet HTTPS URL laukā <strong>App address</strong> un atlasiet <strong>Add app</strong>. Ja lietotne neatveras, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai vēlreiz ielādētu informāciju par to, nepievienojot kontu.",
+      "Lietotnes ierakstā izvēlieties <strong>Connect for you</strong>, lai to izmantotu savās sarunās. Ja lietotne piedāvā <strong>Connect for a project or channel</strong>, izvēlieties to, lai iestatītu savienojumu šim projektam vai kanālam. Lai lietotni izmantotu kā projekta tāfeles datu avotu, atlasiet tāfeli. Ja sarakstu neizdodas ielādēt, izvēlieties <strong>Mēģināt vēlreiz</strong>.",
       "Pārskatiet savienojumu un pabeidziet nodrošinātāja pieteikšanos. Ja lietotne pieprasa atslēgu, izvēlieties <strong>Add the key</strong> un ievadiet to laukā <strong>API key or token</strong>. Nessie to glabā šifrētu un vairs neparāda.",
       "Projekta vai kanāla savienojumam izmantojiet <strong>Agents with access</strong>, lai izvēlētos, kuri aģenti to var izmantot."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Labojiet vai atvienojiet pakalpojumu",
     "items": [
+      "Pielāgotajā lietotnē atveriet <strong>Pārvaldīt → Savienojuma veids</strong>. Nessie saglabā jūsu pēdējo izvēli. Ja ielāde vai saglabāšana neizdodas, atlasiet <strong>Mēģināt vēlreiz</strong>.",
       "Ja nodrošinātāja logs tika bloķēts, savienojuma dialogā atlasiet <strong>Open sign-in ↗</strong>. Piesakieties ar kontu, kuru paredzējāt pievienot.",
       "Ja savienojums norāda <strong>Needs reconnecting</strong>, atveriet to lietotnes lapā un atlasiet <strong>Reconnect</strong>. Pabeidziet nodrošinātāja pieteikšanos vai, ja tiek prasīts, ievadiet jaunu atslēgu.",
-      "Lai pārtrauktu turpmāku konta izmantošanu caur lietotni, atveriet savienojumu un izvēlieties <strong>Disconnect</strong>."
+      "Ja tērzēšanā neizdodas atsvaidzināt savienojuma kartīti, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai pārbaudītu statusu. Atslēga netiks nosūtīta vēlreiz, un rutīnas netiks atsāktas otrreiz.",
+      "Lai pārtrauktu turpmāku konta izmantošanu caur lietotni, atveriet savienojumu un izvēlieties <strong>Disconnect</strong>.",
+      "Pirms apstiprināt darbību <strong>Noņemt visus kontus</strong>, pārbaudiet sarakstu. Ja saraksts mainās, apstiprinājuma logs aizveras. Pirms mēģināt vēlreiz, pārbaudiet, kuri konti joprojām ir pievienoti."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Visas lietotnes, ko atbalsta Nessie",
       "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu.",
-      "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē.",
+      "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē. Citu projektu vai kanālu izvēlieties sarakstā zem piekļuves opcijām.",
       "accounts": "Jebkura lietotne var uzturēt tik daudz pievienotu kontu, cik nepieciešams, pat vienas auditorijas ietvaros. Pievienojot ievadiet neobligātu konta nosaukumu — piemēram, Tests vai Ražošana — vai mainiet to vēlāk sadaļā Rediģēt auditoriju. Odoo, Google Analytics, Stripe un Fermentea gadījumā katram kontam sadaļā <strong>Accounts</strong> ir arī pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
-      "required": "Katrs dalībnieks pievieno savu personīgo kontu katrai obligātajai lietotnei. Komandu administratori var prasīt lietotni komandai. Organizāciju administratori to var prasīt arī organizācijai vai projektam. Pierakstoties vai pēc atjaunošanas izvēlieties Savienot blakus katrai obligātajai lietotnei. Zemākie prioritātes numuri parādās pirmie. Skatiet <connections>Savienojumi</connections> par to, ko katrs cilvēks savieno un kur."
+      "required": "Katrs dalībnieks pievieno savu personīgo kontu katrai obligātajai lietotnei. Komandu administratori var prasīt lietotni komandai. Organizāciju administratori to var prasīt arī organizācijai vai projektam. Pierakstoties vai pēc atjaunošanas izvēlieties Savienot blakus katrai obligātajai lietotnei. Zemākie prioritātes numuri parādās pirmie. Skatiet <connections>Savienojumi</connections> par to, ko katrs cilvēks savieno un kur. Ja lietotne neatveras, izvēlieties Mēģināt vēlreiz, lai atkārtoti ielādētu tās datus, nepievienojot kontu."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Atveriet <strong>Apps</strong> un izvēlieties <strong>Pievienot pielāgotu lietotni</strong>.",
-      "Ielīmējiet drošo adresi laukā <strong>Lietotnes adrese</strong>, ja vēlaties, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Pievienot lietotni</strong>.",
+      "Ielīmējiet drošo adresi laukā <strong>Lietotnes adrese</strong>, ja vēlaties, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Pievienot lietotni</strong>. Ja Nessie noraida adresi, ielīmējiet pilnu lietotnes nodrošinātāja sniegto HTTPS adresi. Ievadītais nosaukums paliek veidlapā.",
       "Nessie pārbauda, kā lietotne savienojas, un pirms konta izveides parāda pierakstīšanās datus.",
       "Izvēlieties <strong>Savienot jūsu vārdā</strong> vai <strong>Savienot projektam vai kanālam</strong>, lai to iestatītu kopīgai auditorijai, un pabeidziet pierakstīšanos."
     ],

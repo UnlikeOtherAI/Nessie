@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when a run has continued",
+  "changes": [
+    "When you press Continue, the button changes to a confirmation even if someone else already resumed the run. If the agent is busy, you can try again.",
+    "Continue is easier to tap on a phone. Run controls on the web no longer show an extra error message when they already explain the result."
+  ]
+}

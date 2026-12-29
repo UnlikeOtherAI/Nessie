@@ -44,7 +44,8 @@ export const useTableCount = (detail: TableDetailResponse, state: TableQueryStat
     const groups = state.result?.mode === 'aggregate' ? state.result.total : null
     return groups === null ? '' : t('bar.groups', { count: groups, formatted: formatCount(groups) })
   }
-  if (state.narrowed && state.result?.mode === 'records') {
+  if (state.narrowed) {
+    if (state.result?.mode !== 'records') return ''
     return t('bar.rowsOf', { count: total, formatted: formatCount(total), shown: formatCount(state.result.total) })
   }
   return t('bar.rows', { count: total, formatted: formatCount(total) })
@@ -132,7 +133,7 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
           data-testid="table-count">
           {count}
         </span>
-        {state.refined || state.narrowed ? (
+        {state.offersViewExport ? (
           <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5" onClick={onExport}
             type="button">
             <Icon name="download" size="sm" />
@@ -163,7 +164,9 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
           </div>
         </Sheet>
       ) : (
-        <Popover anchorRef={anchor}
+        // Assistive activation can leave focus in a cell. Enter the panel so the
+        // editor commits before a new filter or column choice can hide that cell.
+        <Popover anchorRef={anchor} focusOnOpen
           className="overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
           label={open ? t(`bar.popover.${open}`) : t('bar.more')}
           onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">

@@ -4,7 +4,7 @@
     "find": {
       "title": "Kde ji najdete",
       "items": [
-        "Otevřete <strong>Dokumenty</strong> a v jejich prvním sloupci vyberte <strong>Tabulky</strong>. Tabulky konkrétního projektu jsou v něm: otevřete jeho <strong>Dokumenty</strong> a nahoře vyberte <strong>Tabulky</strong>.",
+        "Otevřete <strong>Dokumenty</strong> a v jejich prvním sloupci vyberte <strong>Tabulky</strong>. Tabulky konkrétního projektu jsou v něm: otevřete jeho <strong>Dokumenty</strong> a nahoře vyberte <strong>Tabulky</strong>. Když se seznam stávajících nebo nedávno smazaných tabulek nenačte, zkuste to znovu na stejné stránce.",
         "V Dok. má otevřený spreadsheet, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
         "Když agent v konverzaci vytvoří nebo změní tabulku, pošle kartu s tlačítkem <strong>Otevřít tabulku</strong>."
       ]
@@ -24,7 +24,7 @@
         "Stiskněte <strong>Vytvořit tabulku</strong>. Tabulka se otevře se třemi sloupci, které můžete přejmenovat nebo odstranit: Název, Poznámky a Hotovo."
       ],
       "after": [
-        "První tabulka vašeho týmu se vytvoří o několik sekund déle, zatímco Nessie zobrazuje <strong>Připravujeme Tabulky pro váš tým…</strong>. Nic není potřeba stisknout."
+        "První tabulka vašeho týmu se vytvoří o několik sekund déle, zatímco Nessie zobrazuje <strong>Připravujeme Tabulky pro váš tým…</strong>. Nic není potřeba stisknout. Pokud se po neúspěšném nastavení vrátíte, volbou „Zkusit znovu“ otevřete nový formulář."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Otevřete <strong>Tabulky</strong> v Dokumentech a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dokumentech.",
         "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
-        "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete.",
+        "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete. Nastavení řádku záhlaví můžete změnit až do spuštění importu.",
         "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může zobrazit a měnit, a stiskněte tlačítko <strong>Importovat</strong> s uvedeným počtem řádků. Před importem z omezeného dokumentu zkontrolujte publikum tabulky.",
         "Během importu můžete stránku opustit. Pokud ztratíte přístup k týmu, import se zastaví. Již importované řádky v tabulce zůstanou."
       ],
       "after": [
-        "Po dokončení importu zkontrolujte, kolik řádků se importovalo nebo přeskočilo, a potom zvolte <strong>Otevřít tabulku</strong>."
+        "Pokud se prostory dokumentů nebo jejich soubory nenačtou, zkuste to znovu přímo ve výběru souboru. Po dokončení importu zkontrolujte, kolik řádků se importovalo nebo přeskočilo, a potom zvolte <strong>Otevřít tabulku</strong>. Pokud se náhled, cílová tabulka nebo průběh importu nenačte, zkuste to znovu. Další import se tím nespustí. Pokud v mobilní aplikaci zavřete náhled a znovu otevřete import, vyberte soubor znovu."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Úprava řádků a sloupců",
       "items": [
-        "<strong>Buňky.</strong> Kliknutím buňku vyberte. Pište, stiskněte Enter nebo dvakrát klikněte pro úpravu. Enter uloží a přesune dolů, Tab uloží a přesune doprava, Escape ponechá původní hodnotu. Kopírování a vkládání funguje pro jednu buňku i pro blok buněk.",
-        "<strong>Řádky.</strong> <strong>Přidat řádek</strong> přidá řádek a kurzor umístí do jeho první buňky. Zaškrtněte řádky v levém okraji a smažte je nebo exportujte najednou.",
-        "<strong>Sloupce.</strong> <strong>+</strong> na konci záhlaví přidá sloupec. Nabídka každého sloupce řadí, filtruje, skrývá, vkládá sloupec vedle, upravuje nebo odstraňuje. Záhlaví přetáhněte pro přesun sloupce, nebo jeho okraj pro zvětšení šířky.",
+        "<strong>Buňky.</strong> Kliknutím buňku vyberte. Pište, stiskněte Enter nebo dvakrát klikněte pro úpravu. Enter uloží a přesune dolů, Tab uloží a přesune doprava, Escape ponechá původní hodnotu. Kopírování a vkládání funguje pro jednu buňku i pro blok buněk. Když se řádek během psaní přesune, vaše úprava zůstane ve stejném řádku. Pokud aktualizace rozdělí vybranou oblast buněk, výběr se zruší. Na webu se při otevření filtru uloží změna v buňce, pokud je hodnota platná.",
+        "<strong>Řádky.</strong> <strong>Přidat řádek</strong> přidá řádek a kurzor umístí do jeho první buňky. Zaškrtněte řádky v levém okraji a smažte je nebo exportujte najednou. Pokud je v první buňce zaškrtávací políčko, zůstane prázdné, dokud ho nezaškrtnete. Nový řádek můžete vyplnit, i když hledání nic nenajde. Nový řádek zůstane viditelný i při načítání dalších řádků.",
+        "Pokud na webu během ukládání nového řádku začnete upravovat jiný řádek, kurzor zůstane v poli, které upravujete.",
+        "Na iOS a Androidu se při změně hledání, zobrazení nebo výběru řádků zavře okno s potvrzením smazání.",
+        "<strong>Sloupce.</strong> <strong>+</strong> na konci záhlaví přidá sloupec. Nabídka každého sloupce řadí, filtruje, skrývá, vkládá sloupec vedle, upravuje nebo odstraňuje. Záhlaví přetáhněte pro přesun sloupce, nebo jeho okraj pro zvětšení šířky. Kliknutím na název sloupce ho přejmenujete. Psaní ani vkládání textu do názvu nezmění vybrané buňky.",
         "<strong>Typy.</strong> Sloupec je Text, Dlouhý text, Číslo, Celé číslo, Ano/Ne, Datum, Datum a čas, Volba, E-mail, Odkaz nebo Telefon. <strong>Nesmí být prázdné</strong> a <strong>Bez duplicit</strong> jsou dva přepínače v nastavení sloupce.",
-        "<strong>Hodnota, která se nevejde,</strong> nechá buňku otevřenou s důvodem pod ní, například „To není číslo.“",
+        "<strong>Hodnota, která se nevejde,</strong> nechá buňku otevřenou s důvodem pod ní, například „To není číslo.“ Na telefonu opravte hodnotu ve stejném poli a klepnutím na jiné pole ji uložte. Na webu před změnou filtru nebo pohledu opravte hodnotu nebo stiskněte Escape.",
         "<strong>Změna typu sloupce</strong> vás nejdřív upozorní, zda se každá hodnota převede, nebo kolik jich bude vymazáno; tlačítkem <strong>Zobrazit tyto řádky</strong> si je prohlédnete.",
         "<strong>Někdo jiný změnil řádek jako první.</strong> Buňka ukáže nejnovější hodnotu a zpráva řekne, kdo ji změnil. <strong>Použít moje</strong> vrátí vaši hodnotu."
       ]
@@ -89,7 +91,7 @@
         "<strong>Řazení</strong> seřadí řádky podle až tří sloupců.",
         "<strong>Sloupce</strong> zobrazí a skryjí sloupce.",
         "<strong>Shrnutí</strong> seskupí řádky podle jednoho až tří sloupců a u každé skupiny ukáže <strong>Počet řádků</strong> a podle potřeby součty, průměry, nejnižší nebo nejvyšší hodnotu, nebo kolik různých hodnot sloupec má. Kliknutím na skupinu uvidíte její řádky.",
-        "<strong>Hledat v tabulce</strong> najde řádky, kde některý textový sloupec obsahuje to, co napíšete.",
+        "<strong>Hledat v tabulce</strong> najde řádky, kde některý textový sloupec obsahuje to, co napíšete. Změnou hledání nebo filtru se výběr řádků zruší.",
         "Řádek pod mřížkou může ukázat součet každého sloupce: <strong>Přidat součet</strong>, pak zvolte Vyplněno, Prázdné, Různé hodnoty, Součet, Průměr, Nejnižší nebo Nejvyšší. Počítá řádky, které ukazuje filtr a hledání.",
         "<strong>Data ve filtru.</strong> Sloupec s datem může mít také hodnotu <strong>tento týden</strong>, <strong>tento měsíc</strong>, <strong>minulý měsíc</strong> nebo <strong>za posledních… dní</strong>.",
         "<strong>Data v souhrnu.</strong> Když seskupujete podle sloupce s datem, zvolte <strong>po dnech</strong>, <strong>po týdnech</strong>, <strong>po měsících</strong> nebo <strong>po letech</strong>. Začíná se po měsících."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Uložení pohledu",
       "text": [
-        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky."
+        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky. Když přejdete na jinou kartu a vrátíte se, zobrazení znovu použije uložené filtry a hledaný výraz.",
+        "Na webu i v aplikacích zůstanou hledaný výraz, filtry a řazení beze změny, když pohled přejmenujete, změníte šířku sloupce nebo přidáte součet. Když pohled uložíte nebo aktualizujete, uložený výraz uvidí každý, kdo může tabulku otevřít."
       ]
     },
     "export": {
       "title": "Export",
       "steps": [
-        "Otevřete nabídku <strong>Další</strong> tabulky a zvolte <strong>Exportovat</strong>, nebo po otázce stiskněte <strong>Exportovat tyto řádky</strong>.",
-        "Zvolte řádky, které jsou zobrazeny, nebo celou tabulku, a Excel nebo CSV.",
+        "Otevřete nabídku <strong>Další</strong> tabulky a zvolte <strong>Exportovat</strong>, nebo po otázce stiskněte <strong>Exportovat tyto řádky</strong>. Při exportu zobrazených řádků se použije hledání a filtry z okamžiku, kdy otevřete okno exportu.",
+        "Zvolte řádky, které jsou zobrazeny, nebo celou tabulku, a Excel nebo CSV. Vyberte zobrazené řádky. Zachováte tak řazení a vynecháte skryté sloupce. Pokud je výběr příliš velký, vyberte méně řádků nebo tabulku vyfiltrujte a exportujte zobrazené řádky.",
         "Stiskněte <strong>Exportovat</strong>. Soubor se stáhne; velký soubor nejdřív ukáže <strong>Připravujeme soubor…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tabulka patří celému týmu, pokud ji neomezíte na projekt. Pak ji může vidět každý, kdo vidí daný projekt: u veřejného projektu celý tým, u chráněného členové projektu a vlastníci a správci organizace.",
         "Kdo může tabulku vidět, může měnit i její řádky a sloupce. Historie a vrácení změn jsou pojistkou.",
-        "Kdo tabulku vidí, změníte tak, že otevřete její nabídku <strong>Další</strong>, zvolíte <strong>Nastavení tabulky</strong> a změníte <strong>Kdo ji může vidět a měnit</strong>. Otevření tabulky projektu celému týmu se nabídne jen tomu, kdo může měnit daný projekt, a to jen člověku, nikdy agentovi.",
+        "Kdo tabulku vidí, změníte tak, že otevřete její nabídku <strong>Další</strong>, zvolíte <strong>Nastavení tabulky</strong> a změníte <strong>Kdo ji může vidět a měnit</strong>. Otevření tabulky projektu celému týmu se nabídne jen tomu, kdo může měnit daný projekt, a to jen člověku, nikdy agentovi. Chcete-li omezit přístup na jeden projekt, vyberte jeho název ze seznamu. Samotné otevření seznamu přístup nezmění.",
         "Tabulka, kterou někdo nemůže vidět, se v jeho seznamu neobjeví. Týmy nikdy nevidí tabulky ostatních týmů."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "V části <strong>Dokumenty</strong> otevřete <strong>Tabulky</strong>, napište do pole <strong>Najít tabulku podle názvu</strong> a tabulku otevřete.",
         "Chcete-li ji přejmenovat, klikněte na její název nahoře, napište nový a stiskněte Enter. Název lze změnit také v části <strong>Více</strong> → <strong>Nastavení tabulky</strong>.",
-        "Chcete-li na ni někoho poslat, zvolte <strong>Více</strong> → <strong>Kopírovat odkaz</strong>. Aby ji mohl otevřít, potřebuje stále přístup k tabulce.",
+        "Chcete-li na ni někoho poslat, zvolte <strong>Více</strong> → <strong>Kopírovat odkaz</strong>. Aby ji mohl otevřít, potřebuje stále přístup k tabulce. Odkaz otevře vybrané uložené zobrazení v tabulkách týmu. Nezahrnuje neuložená hledání ani neuložené změny filtrů.",
         "Chcete-li ji smazat, zvolte <strong>Více</strong> → <strong>Smazat tabulku</strong> a potvrďte."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Vrácení a historie",
       "items": [
-        "Smazané řádky, odstraněné sloupce a smazané tabulky se uchovávají 30 dní a lze je obnovit, ať je smazal člověk, nebo agent.",
-        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>. Starší změny načtete tlačítkem na konci historie.",
+        "Smazané řádky, odstraněné sloupce a smazané tabulky se uchovávají 30 dní a lze je obnovit, ať je smazal člověk, nebo agent. Pokud se nepodaří obnovit všechny řádky, Nessie ukáže počet obnovených řádků a důvod chyby.",
+        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>. Starší změny načtete tlačítkem na konci historie. Pokud se řádek nebo starší změny nenačtou, zkuste to znovu na stejném místě. Dosavadní záznamy zůstanou viditelné.",
         "<strong>Nedávno smazané</strong> pod seznamem tabulek, pokud něco obsahuje, vypíše smazané tabulky s tlačítkem <strong>Obnovit</strong>. Vlastníci a správci organizace mohou také zvolit <strong>Smazat vše natrvalo</strong>, což nelze vrátit."
       ]
     },

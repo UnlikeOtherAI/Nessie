@@ -70,13 +70,13 @@
     "steps": [
       "Åpne <strong>Dev → Maskiner</strong> og velg maskinen med utsjekkingen.",
       "Trykk på <strong>Ny økt</strong> øverst på siden.",
-      "Hvis datamaskinen viser modeller, velger du modell og resonneringsnivå i dialogen for en ny økt. Valgene avhenger av kontoen som er logget på, og tilgangsinnstillingene.",
-      "Velg en <strong>Mappe</strong> – mappene du la til under <strong>Tilgang</strong> i Nessie Computer – og, hvis arbeidet ligger dypere inne i den, en <strong>Undermappe</strong> som <code>apps/web</code>.",
+      "Hvis datamaskinen viser modeller, velger du modell og resonneringsnivå i dialogen for en ny økt. Valgene avhenger av kontoen som er logget på, og tilgangsinnstillingene. Hvis kodeagenten du valgte ikke lenger er tilgjengelig, velger du en annen før du starter økten.",
+      "Velg en <strong>Mappe</strong> – mappene du la til under <strong>Tilgang</strong> i Nessie Computer – og, hvis arbeidet ligger dypere inne i den, en <strong>Undermappe</strong> som <code>apps/web</code>. Prøv igjen hvis mappene ikke lastes inn. Hvis mappen du valgte ikke lenger er tilgjengelig, velger du en annen før du starter økten.",
       "Beskriv oppgaven under <strong>Hva skal Codex gjøre?</strong> og trykk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åpner deretter økten. Send oppfølgingsspørsmål, trykk på <strong>Avbryt</strong> for å stoppe en runde, og <strong>Lukk</strong> for å avslutte økten, som for enhver annen økt."
     ],
     "assistant": "Velg Personal Assistant-ens modell under <strong>Om → Modell</strong>. Hvis modellen kjører på en lokal vert, kontroller at verten er på nett. Hvis kodeøkten krever godkjenning, eller Nessie ikke kan se om den startet, velg <strong>Åpne samtalen</strong> og sjekk assistentens svar før du starter på nytt.",
-    "before": "Tillat den personlige assistenten din på datamaskinen under <strong>Agenter</strong>. Hvis <strong>Ny økt</strong> ikke er tilgjengelig, følger du meldingen på datamaskinens side. Koble en frakoblet datamaskin til igjen, fortsett en satt på pause i Nessie Computer, eller legg til en tillatt mappe hvis den mangler. Hvis startforespørselen ikke nådde Nessie og dialogen tilbyr <strong>Prøv igjen</strong>, bruker du den for å prøve den samme forespørselen på nytt. Hvis datamaskinen ikke kan åpne mappen, kan du rette undermappen eller velge en annen mappe og starte økten på nytt."
+    "before": "Tillat den personlige assistenten din på datamaskinen under <strong>Agenter</strong>. Hvis <strong>Ny økt</strong> ikke er tilgjengelig, følger du meldingen på datamaskinens side. Koble en frakoblet datamaskin til igjen, fortsett en satt på pause i Nessie Computer, eller legg til en tillatt mappe hvis den mangler. Hvis Nessie ikke bekrefter starten, er feltene skrivebeskyttet. Velg <strong>Prøv igjen</strong> for å sende den samme forespørselen på nytt. Hvis datamaskinen ikke kan åpne mappen, kan du rette undermappen eller velge en annen mappe og starte økten på nytt."
   },
   "answer": {
     "title": "Svar på det en økt spør om",
@@ -218,7 +218,7 @@
       "<strong>Reglene ligger på maskinen.</strong> Mapper, programmer, nettsider og lokale apper settes i Nessie Computer og ingen andre steder. Nessie avgjør hvilke personer og agenter i teamet som kan bruke maskinen.",
       "<strong>Terminaler følges, de skrives ikke inn i.</strong> Et rent kommandovindu viser sin levende skjerm i Nessie; ingen kan skrive inn i det fra Nessie.",
       "<strong>Hvert team står alene.</strong> En maskin koblet til ett team vises aldri i et annet, heller ikke for samme person.",
-      "<strong>Å følge med starter ingenting.</strong> Åpne økten for å kontrollere statusen. Hvis datamaskinen ikke svarer, venter du på at den kobler seg til igjen før du sender inndata. Bruk <strong>Lukk</strong> hvis økten tilbyr det, og du vil avslutte økten."
+      "<strong>Å følge med starter ingenting.</strong> Åpne økten for å kontrollere statusen. Hvis datamaskinen ikke svarer, venter du på at den kobler seg til igjen før du sender inndata. Bruk <strong>Lukk</strong> hvis økten tilbyr det, og du vil avslutte økten. Bare den som koblet til datamaskinen, kan lukke en økt i Nessie, og bare hvis Nessie startet økten."
     ],
     "more": "Om å følge saker, maskiner og T3 Code, se <dev>Dev</dev>. For hvordan Nessie Computer holder en maskin trygg, se <computers>Nessie Computer</computers>. For å installere den, se <setup>Sett opp Nessie Computer</setup>."
   },

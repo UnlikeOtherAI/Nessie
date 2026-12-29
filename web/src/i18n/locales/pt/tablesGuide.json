@@ -4,7 +4,7 @@
     "find": {
       "title": "Onde a encontrar",
       "items": [
-        "Abra os <strong>Docs</strong> e escolha <strong>Tabelas</strong> na primeira coluna. As tabelas de um projeto estão nesse projeto: abra lá os <strong>Docs</strong> e escolha <strong>Tabelas</strong> no topo.",
+        "Abra os <strong>Docs</strong> e escolha <strong>Tabelas</strong> na primeira coluna. As tabelas de um projeto estão nesse projeto: abra lá os <strong>Docs</strong> e escolha <strong>Tabelas</strong> no topo. Se a lista de tabelas atuais ou eliminadas recentemente não carregar, tente de novo na mesma página.",
         "Nos Docs, um spreadsheet, um ficheiro CSV ou Excel aberto tem <strong>Criar tabela a partir disto</strong> nas suas ações. Abre a importação com esse ficheiro já escolhido.",
         "Quando um agente cria ou altera uma tabela numa conversa, publica um cartão com <strong>Abrir tabela</strong>."
       ]
@@ -24,7 +24,7 @@
         "Carregue em <strong>Criar tabela</strong>. A tabela abre com três colunas que pode mudar de nome ou remover: Nome, Notas e Feito."
       ],
       "after": [
-        "A primeira tabela que a sua equipa cria demora alguns segundos a mais, enquanto o Nessie mostra <strong>A preparar as Tabelas para a sua equipa…</strong>. Ninguém tem de carregar em nada."
+        "A primeira tabela que a sua equipa cria demora alguns segundos a mais, enquanto o Nessie mostra <strong>A preparar as Tabelas para a sua equipa…</strong>. Ninguém tem de carregar em nada. Se voltar depois de uma falha na configuração, escolha Tentar novamente para abrir um novo formulário."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Abra as <strong>Tabelas</strong> nos Docs e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
         "Em <strong>Onde está a lista?</strong>, escolha <strong>Carregar ficheiro</strong> para um ficheiro CSV ou Excel, ou <strong>Escolher dos Documentos</strong>. Para um ficheiro Excel com várias folhas, escolha uma em <strong>Qual folha?</strong>.",
-        "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome.",
+        "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome. Pode alterar a definição da linha de cabeçalhos até iniciar a importação.",
         "Informe o <strong>Nome da tabela</strong>, escolha quem pode vê-la e alterá-la e pressione o botão <strong>Importar</strong> que mostra a contagem de linhas. Confira o público da tabela antes de importar de um documento restrito.",
         "Pode sair da página durante a importação. Se perder o acesso à equipa, a importação para. As linhas já importadas permanecem na tabela."
       ],
       "after": [
-        "Quando a importação terminar, confira quantas linhas foram importadas ou ignoradas e escolha <strong>Abrir tabela</strong>."
+        "Se os espaços de documentos ou os respetivos ficheiros não carregarem, tente novamente na mesma janela de seleção. Quando a importação terminar, confira quantas linhas foram importadas ou ignoradas e escolha <strong>Abrir tabela</strong>. Se a prévia, a tabela de destino ou o progresso da importação não carregar, tente novamente. Isso não iniciará outra importação. Na aplicação móvel, se fechar a pré-visualização e voltar a abrir a importação, escolha novamente o ficheiro."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Editar linhas e colunas",
       "items": [
-        "<strong>Células.</strong> Clique numa célula para a selecionar. Escreva, carregue em Enter ou faça duplo clique para editar. Enter guarda e desce, Tab guarda e avança para a direita, Escape deixa-a como estava. Copiar e colar funcionam para uma célula e para um bloco de células.",
-        "<strong>Linhas.</strong> <strong>Adicionar linha</strong> acrescenta uma linha e coloca o cursor na primeira célula. Marque linhas na margem esquerda para as eliminar ou exportar em conjunto.",
-        "<strong>Colunas.</strong> O <strong>+</strong> no fim do cabeçalho acrescenta uma coluna. O menu de cada coluna ordena, filtra, oculta, insere uma coluna ao lado, edita ou remove. Arraste um cabeçalho para mover uma coluna, ou a sua margem para a alargar.",
+        "<strong>Células.</strong> Clique numa célula para a selecionar. Escreva, carregue em Enter ou faça duplo clique para editar. Enter guarda e desce, Tab guarda e avança para a direita, Escape deixa-a como estava. Copiar e colar funcionam para uma célula e para um bloco de células. Se uma linha mudar de posição enquanto escreve, a alteração acompanha a linha. Se uma atualização separar as células selecionadas, a seleção é anulada. Na versão web, ao abrir o filtro, a alteração na célula é guardada se o valor for válido.",
+        "<strong>Linhas.</strong> <strong>Adicionar linha</strong> acrescenta uma linha e coloca o cursor na primeira célula. Marque linhas na margem esquerda para as eliminar ou exportar em conjunto. Uma caixa de verificação na primeira célula fica vazia até a selecionar. Pode preencher uma nova linha mesmo que a pesquisa não encontre nada. A nova linha continua visível enquanto são carregadas mais linhas.",
+        "Na Web, se começar a editar outra linha enquanto a nova é guardada, o cursor fica no campo que está a editar.",
+        "No iOS e no Android, a janela de confirmação da eliminação fecha-se se a pesquisa, a vista ou as linhas selecionadas mudarem.",
+        "<strong>Colunas.</strong> O <strong>+</strong> no fim do cabeçalho acrescenta uma coluna. O menu de cada coluna ordena, filtra, oculta, insere uma coluna ao lado, edita ou remove. Arraste um cabeçalho para mover uma coluna, ou a sua margem para a alargar. Clique no nome da coluna para o alterar. Escrever ou colar texto aqui não altera as células selecionadas.",
         "<strong>Tipos.</strong> Uma coluna pode ser Texto, Texto longo, Número, Número inteiro, Sim/Não, Data, Data e hora, Escolha, E-mail, Ligação ou Telefone. <strong>Não pode estar vazia</strong> e <strong>Sem duplicados</strong> são dois interruptores nas definições da coluna.",
-        "<strong>Um valor que não cabe</strong> mantém a célula aberta, com o motivo por baixo, por exemplo, «Isso não é um número».",
+        "<strong>Um valor que não cabe</strong> mantém a célula aberta, com o motivo por baixo, por exemplo, «Isso não é um número». No telemóvel, corrija o valor no mesmo campo e toque noutro campo para o guardar. Na Web, corrija o valor ou prima Escape antes de mudar o filtro ou a vista.",
         "<strong>Alterar o tipo de uma coluna</strong> diz-lhe primeiro se todos os valores se convertem, ou quantos ficariam vazios, com <strong>Mostrar estas linhas</strong> para os ver.",
         "<strong>Outra pessoa alterou a linha primeiro.</strong> A célula mostra o valor mais recente e uma mensagem indica quem o alterou. <strong>Usar o meu</strong> repõe o seu valor."
       ]
@@ -89,7 +91,7 @@
         "<strong>Ordenar</strong> ordena as linhas por até três colunas.",
         "<strong>Colunas</strong> mostra e oculta colunas.",
         "<strong>Resumir</strong> agrupa as linhas por uma a três colunas e mostra, para cada grupo, o <strong>Número de linhas</strong> e, se quiser, totais, médias, o valor mais baixo ou mais alto, ou quantos valores diferentes tem uma coluna. Clique num grupo para ver as suas linhas.",
-        "<strong>Pesquisar esta tabela</strong> encontra linhas em que alguma coluna de texto contém o que escreve.",
+        "<strong>Pesquisar esta tabela</strong> encontra linhas em que alguma coluna de texto contém o que escreve. Ao alterar a pesquisa ou o filtro, a seleção de linhas é anulada.",
         "A linha abaixo da grelha pode mostrar um total por coluna: <strong>Adicionar um total</strong>, e depois escolha Preenchido, Vazio, Valores diferentes, Total, Média, Mais baixo ou Mais alto. Conta as linhas que o filtro e a pesquisa mostram.",
         "<strong>Datas num filtro.</strong> Uma coluna de data também pode ser <strong>esta semana</strong>, <strong>este mês</strong>, <strong>o mês passado</strong> ou <strong>nos últimos… dias</strong>.",
         "<strong>Datas num resumo.</strong> Quando agrupa por uma coluna de data, escolha <strong>por dia</strong>, <strong>por semana</strong>, <strong>por mês</strong> ou <strong>por ano</strong>. Começa por mês."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Guardar uma vista",
       "text": [
-        "Quando um filtro, uma ordenação ou um resumo está ativo, aparece <strong>Guardar como vista</strong> na barra. Dê um nome à vista, por exemplo «Para pesquisar». Aparece como um separador acima da grelha, ao lado de <strong>Todas as linhas</strong>, para todos os que podem ver a tabela. O menu de uma vista permite mudar-lhe o nome, atualizá-la com o que está a ser mostrado ou eliminá-la. Eliminar uma vista nunca elimina linhas."
+        "Quando um filtro, uma ordenação ou um resumo está ativo, aparece <strong>Guardar como vista</strong> na barra. Dê um nome à vista, por exemplo «Para pesquisar». Aparece como um separador acima da grelha, ao lado de <strong>Todas as linhas</strong>, para todos os que podem ver a tabela. O menu de uma vista permite mudar-lhe o nome, atualizá-la com o que está a ser mostrado ou eliminá-la. Eliminar uma vista nunca elimina linhas. Mude para outro separador e volte para repor os filtros e a pesquisa guardados na vista.",
+        "A pesquisa, os filtros e a ordenação mantêm-se quando muda o nome da vista, ajusta a largura de uma coluna ou adiciona um total. Quando guarda ou atualiza uma vista, todas as pessoas com acesso à tabela podem ver a pesquisa guardada."
       ]
     },
     "export": {
       "title": "Exportar",
       "steps": [
-        "Abra o menu <strong>Mais</strong> da tabela e escolha <strong>Exportar</strong>, ou carregue em <strong>Exportar estas linhas</strong> depois de uma pergunta.",
-        "Escolha as linhas que estão a ser mostradas ou a tabela inteira, e Excel ou CSV.",
+        "Abra o menu <strong>Mais</strong> da tabela e escolha <strong>Exportar</strong>, ou carregue em <strong>Exportar estas linhas</strong> depois de uma pergunta. Ao exportar as linhas apresentadas, o Nessie usa a pesquisa e os filtros ativos quando abriu a janela de exportação.",
+        "Escolha as linhas que estão a ser mostradas ou a tabela inteira, e Excel ou CSV. Escolha as linhas apresentadas para manter a ordenação e excluir as colunas ocultas. Se a seleção for demasiado grande, selecione menos linhas ou filtre a tabela e exporte as linhas apresentadas.",
         "Carregue em <strong>Exportar</strong>. O ficheiro é transferido; um ficheiro grande mostra primeiro <strong>A preparar o seu ficheiro…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Uma tabela pertence a toda a equipa, a menos que a limite a um projeto. Nesse caso, pode vê-la quem puder ver o projeto: todos na equipa, num projeto público, e os membros do projeto e os proprietários e administradores da organização, num projeto protegido.",
         "Quem pode ver uma tabela pode alterar as suas linhas e colunas. O histórico e o desfazer são a rede de segurança.",
-        "Para alterar quem pode ver uma tabela, abra o menu <strong>Mais</strong>, escolha <strong>Definições da tabela</strong> e altere <strong>Quem pode ver e alterar</strong>. Abrir uma tabela de projeto a toda a equipa só é oferecido a quem pode alterar esse projeto, e só a uma pessoa, nunca a um agente.",
+        "Para alterar quem pode ver uma tabela, abra o menu <strong>Mais</strong>, escolha <strong>Definições da tabela</strong> e altere <strong>Quem pode ver e alterar</strong>. Abrir uma tabela de projeto a toda a equipa só é oferecido a quem pode alterar esse projeto, e só a uma pessoa, nunca a um agente. Para limitar o acesso a um projeto, escolha o nome na lista. Abrir a lista não altera o acesso.",
         "Uma tabela que alguém não pode ver não aparece na lista dessa pessoa. As equipas nunca veem as tabelas de outras equipas."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Em <strong>Docs</strong>, abra <strong>Tabelas</strong> e escreva em <strong>Procurar uma tabela pelo nome</strong>, depois abra a tabela.",
         "Para lhe mudar o nome, carregue no nome no topo, escreva o novo e carregue em Enter. O nome também pode ser alterado em <strong>Mais</strong> → <strong>Definições da tabela</strong>.",
-        "Para enviar alguém para ela, escolha <strong>Mais</strong> → <strong>Copiar ligação</strong>. Essa pessoa continua a precisar de acesso à tabela para a abrir.",
+        "Para enviar alguém para ela, escolha <strong>Mais</strong> → <strong>Copiar ligação</strong>. Essa pessoa continua a precisar de acesso à tabela para a abrir. A ligação abre a vista guardada selecionada nas tabelas da equipa. Não inclui pesquisas nem alterações de filtros que não tenha guardado.",
         "Para a eliminar, escolha <strong>Mais</strong> → <strong>Eliminar tabela</strong> e confirme."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Desfazer e histórico",
       "items": [
-        "As linhas eliminadas, as colunas removidas e as tabelas eliminadas são guardadas durante 30 dias e podem ser restauradas, quer as tenha eliminado uma pessoa quer um agente.",
-        "<strong>Histórico</strong>, no menu <strong>Mais</strong> da tabela, lista cada alteração, da mais recente para a mais antiga: quem alterou o quê e quando. Uma entrada de linhas eliminadas ou de uma coluna removida tem <strong>Restaurar</strong>. Para ver alterações anteriores, use o botão no final do histórico.",
+        "As linhas eliminadas, as colunas removidas e as tabelas eliminadas são guardadas durante 30 dias e podem ser restauradas, quer as tenha eliminado uma pessoa quer um agente. Se só for possível restaurar algumas linhas, o Nessie indica quantas foram restauradas e o motivo do erro.",
+        "<strong>Histórico</strong>, no menu <strong>Mais</strong> da tabela, lista cada alteração, da mais recente para a mais antiga: quem alterou o quê e quando. Uma entrada de linhas eliminadas ou de uma coluna removida tem <strong>Restaurar</strong>. Para ver alterações anteriores, use o botão no final do histórico. Se uma linha ou as alterações anteriores não carregarem, tente novamente sem sair da página. As entradas já apresentadas continuam visíveis.",
         "<strong>Eliminadas recentemente</strong>, abaixo da lista de Tabelas quando tem algo, lista as tabelas eliminadas com <strong>Restaurar</strong>. Os proprietários e administradores da organização podem também <strong>Eliminar tudo para sempre</strong>, o que não pode ser anulado."
       ]
     },

@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CONTACT_FORM_ROUTES,
   ContactFormSchema,
@@ -44,7 +44,6 @@ export const useContactSubmissions = (formId: string, filter: ContactFormSubmiss
   return useInfiniteQuery({
     getNextPageParam: (page: ContactFormSubmissionPage) => page.meta.nextCursor ?? null,
     initialPageParam: null as string | null,
-    placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }): Promise<ContactFormSubmissionPage> =>
       ContactFormSubmissionPageSchema.parse(await api.get(withQueryParams(
         CONTACT_FORM_ROUTES.submissions(encodeURIComponent(formId)),

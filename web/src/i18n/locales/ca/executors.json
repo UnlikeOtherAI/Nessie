@@ -87,7 +87,7 @@
       "heading": "Connectar demostra una màquina, i una persona la confirma",
       "twoSided": "Connectar és una demostració de dues bandes. Nessie Computer demana a Nessie un codi d'aparellament de vuit dígits, que dura deu minuts i només funciona una vegada; Nessie només guarda el que necessita per trobar aquell intent. La caducitat del codi no desconnecta un ordinador que ja està vinculat.",
       "machine": "A la màquina, Nessie Computer genera un parell de claus Ed25519, l'emmagatzema en un emmagatzematge protegit pel sistema operatiu només accessible pel propietari, i escriu la petició signada exacta al disc <em>abans</em> de fer cap crida de xarxa —així, una resposta perduda es pot reintentar amb la mateixa clau preparada en lloc de connectar-se dues vegades en silenci. Nessie guarda la clau pública i la seva empremta. Mai no guarda la clau privada.",
-      "confirm": "Obre <strong>Afegeix un ordinador</strong> a <strong>Ordinadors</strong>, o segueix <strong>Obre Nessie per acabar</strong> des de l’aplicació. Introdueix el codi i comprova l’ordinador i l’equip que es mostren abans de connectar.",
+      "confirm": "Obre <strong>Afegeix un ordinador</strong> a <strong>Ordinadors</strong>, o segueix <strong>Obre Nessie per acabar</strong> des de l’aplicació. Introdueix el codi i comprova l’ordinador i l’equip que es mostren abans de connectar. Si no es pot compartir, torna-ho a provar sense haver de seleccionar de nou les persones. Quan torneu a connectar l’ordinador, es mantenen els permisos existents. Podeu canviar-los a la pestanya Persones de la pàgina de l’ordinador.",
       "lostKey": "Una màquina que perd la seva clau no pot recuperar el seu registre. Es desconnecta i es torna a connectar com un ordinador nou. En canvi, la rotació de claus és una sola transacció signada tant per la clau antiga com per la nova."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Troba els teus ordinadors",
     "text": [
-      "Selecciona l’equip i obre <strong>Admin</strong> › <strong>Ordinadors</strong>, o obre el menú del teu avatar i tria <strong>La teva configuració</strong> › <strong>Els teus ordinadors</strong>. Si no has connectat cap ordinador, aniràs a la pestanya d’instal·lació. Tria <strong>Ordinadors</strong> per veure les màquines que ja s’han compartit amb tu.",
-      "La llista mostra l’estat de cada ordinador, quan s’ha vist per última vegada, com el pots fer servir i quantes sessions hi pots obrir. <strong>Teus</strong> identifica una màquina que has connectat tu. Un ordinador compartit indica el seu propietari, l’equip o el projecte on tens accés a aquesta informació."
+      "Selecciona l’equip i obre <strong>Admin</strong> › <strong>Ordinadors</strong>, o obre el menú del teu avatar i tria <strong>La teva configuració</strong> › <strong>Els teus ordinadors</strong>. Els ordinadors que altres persones han compartit amb tu apareixen a sobre dels passos de configuració. Si la llista no es carrega, tria <strong>Torna-ho a provar</strong>.",
+      "La llista mostra l’estat de cada ordinador, quan s’ha vist per última vegada, com el pots fer servir i quantes sessions hi pots obrir. <strong>Teus</strong> identifica una màquina que has connectat tu. Un ordinador compartit indica el seu propietari, l’equip o el projecte on tens accés a aquesta informació. El menú per compartir només apareix si podeu gestionar l’ordinador."
     ],
     "items": [
-      "Obre una fila per veure <strong>Informació general</strong>, l’estat de connexió de l’ordinador i què pot fer. Fes servir <strong>Sessions</strong> a la capçalera per trobar sessions en tots els teus ordinadors.",
+      "Obre una fila per veure la connexió i les funcions de l’ordinador a <strong>Informació general</strong>. Per veure totes les sessions, tria <strong>Sessions dels ordinadors</strong> a la pàgina de la llista. Si no es carreguen més sessions, tria <strong>Torna-ho a provar</strong> per carregar la pàgina que falta. Quan no hi ha cap pàgina nova, el botó per carregar més sessions desapareix i les sessions carregades continuen visibles.",
       "Per als ordinadors d’un projecte, obre <strong>Configuració</strong> › <strong>Ordinadors</strong> del projecte. Si un canvi de carpeta local necessita la teva aprovació, fes servir <strong>Revisa els canvis</strong> damunt de la llista.",
-      "<strong>En línia</strong> vol dir que la màquina està connectada. Comprova <strong>Persones</strong> i <strong>Agents</strong> a la pàgina de l’ordinador per consultar l’accés. Si la màquina està <strong>Fora de línia</strong> o <strong>Apagada</strong>, segueix <recovery>Torna a posar un ordinador en línia</recovery>."
+      "<strong>En línia</strong> vol dir que la màquina està connectada. Comprova <strong>Persones</strong> i <strong>Agents</strong> a la pàgina de l’ordinador per consultar l’accés. Si la màquina està <strong>Fora de línia</strong> o <strong>Apagada</strong>, segueix <recovery>Torna a posar un ordinador en línia</recovery>.",
+      "Si la llista de sessions és buida, demaneu a un agent amb accés a l’ordinador que n’iniciï una. Si Nessie espera T3 Code, manteniu oberts T3 Code i Nessie Computer. Si trieu una font, el missatge que indica que no hi ha sessions només s’aplica a aquesta font."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Obre l’ordinador des de <strong>Ordinadors</strong>.",
       "Per reanomenar-lo, prem el nom a la part superior de la pàgina, escriu el nou nom i confirma. Només els administradors de l’ordinador el poden reanomenar.",
       "Llegeix <strong>Ara mateix</strong> a la pestanya <strong>Visió general</strong>: l’estat de l’ordinador i quantes sessions s’estan executant. <strong>Veure sessions</strong> les obre.",
-      "Llegeix <strong>Definit a Nessie</strong> per veure el nom, <strong>Agents que el poden usar</strong> i <strong>Qui el pot usar</strong>. Els administradors ho poden canviar amb <strong>Tria agents</strong> i <strong>Canvia</strong>.",
+      "Llegeix <strong>Definit a Nessie</strong> per veure el nom, <strong>Agents que el poden usar</strong> i <strong>Qui el pot usar</strong>. Els administradors ho poden canviar amb <strong>Tria agents</strong> i <strong>Canvia</strong>. Si no es carrega la configuració d’accés, tria <strong>Torna-ho a provar</strong> per veure quins canvis s’han desat.",
       "Llegeix l’apartat encapçalat per <strong>Definit a</strong> seguit del nom de l’ordinador per saber què s’ha permès a la mateixa màquina: <strong>Carpetes que els agents poden llegir</strong>, <strong>Programes que els agents poden executar (eines de línia d’ordres)</strong>, <strong>Aplicacions que els agents poden usar</strong> i <strong>IA que s’executa en aquest ordinador</strong>. Ho canvies a Nessie Computer en aquella màquina, no a Nessie, i només els administradors de l’ordinador veuen les llistes."
     ],
     "after": [
-      "A Nessie Desktop, l’ordinador que fas servir també ofereix <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong>."
+      "A Nessie Desktop, l’ordinador que fas servir també ofereix <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong>. Si no es carrega l’estat, trieu «<strong>Torna-ho a provar</strong>» per consultar-lo sense repetir l’acció."
     ]
   },
   "activity": {

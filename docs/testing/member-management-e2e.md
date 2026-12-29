@@ -1,5 +1,74 @@
 # Member management browser evaluation
 
+The member, overlay and app connection fixtures share the Admin origin.
+Keep their viewers in memory and their API calls inside the fixture.
+In fresh browser contexts the runners check that unrelated preferences
+and drafts survive, and that the fixture creates no browser sign-in.
+Exercise the signed-out roster, the signed-in roster and both invitation
+directories. Also check New message with the keyboard open and the
+outside-press menu. Never seed an account to run these cases.
+
+## Guest projects
+
+At 390 and 1280 px, open `/e2e/member-management/index.html?fail=guests`.
+Choose Invite people → Invite a guest. The failed read offers Retry, and
+Send invitation stays disabled. Retry keeps the address and shows First
+proof and Launch. With `fail=guest-empty` there is nothing to share.
+The same guard applies to keyboard submission.
+
+The `guest-recovery.mjs` journey uses `fail=guest-refresh` to refuse the
+second read while First proof is checked. After Retry only Launch is
+offered. Sending requires a new selection and the single mock invitation
+must contain only Launch and target Design. Repeat from the Guests tab
+with Change projects or Remove open. A failed read closes the dialog and
+Retry does not reopen it. With `fail=guest-left` the next successful read
+removes Robin from the list and closes the dialog without a write.
+With `fail=guest-projects` a refresh withdraws both projects from the
+invitation choices. Changing Robin’s projects still shows Launch because
+Robin already has it. Saving must retain Launch and omit First proof.
+
+For iOS and Android use the tablet Admin fixture with
+`ADMIN_NATIVE_GUEST_RECOVERY=first`. From Members open Invite people →
+Guest and retry the initial read. Repeat with `empty` for no choices.
+With `ADMIN_NATIVE_GUEST_RECOVERY=refresh`, choose First proof and trigger
+a credential refresh while the form stays open. Retry the failed read,
+choose Launch and check that the local fixture accepts only Launch.
+From a fresh fixture open `/admin/people?tab=guests` and trigger the same
+refresh with a confirmation open. No confirmation should survive Retry.
+
+## Automatic access and roster recovery
+
+In `/e2e/form-validation-settings/index.html?surface=automatic`, submit
+an empty email domain. Check that the field is required and no request
+is made. Submit `non-domain`, an email address, `co.uk` and a personal
+email provider in turn. Each refused name should stay in the field with
+a linked explanation. Correct it to `Studio.Example.test` and check that
+`studio.example.test` is waiting for DNS. This fixture holds all data
+in memory and makes no DNS requests. On iOS and Android, simulate a
+400 `AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED` response under People →
+Automatic team access after sign-in. Editing the value should clear the
+field error, and a successful submission should reload the domain list.
+
+Append `&review=1` to the automatic access fixture. At 390 and 1280 px,
+open the switch for `studio.example.test` and check that the dialog
+names Design. The runner changes a progress count, then replaces Design
+with Studio. Only the second refresh should close the dialog. Open it
+again to check the new team and cancel. Pause automatic access and
+simulate another admin pausing it first. The dialog must close. Open
+Remove domain, refuse the refresh with 403, then retry the read. The
+controls should return with no dialog and no writes. A fresh activation
+must send one request for the reviewed domain. Use the same responses on
+iOS and Android during a reconciliation poll. A failed read must leave
+only the error and Retry, without the previous settings or confirmation.
+
+Open `/e2e/member-management/index.html?signedIn&scope=team&fail=organization-read`
+and repeat with `fail=teams-read`. The first visit reports a problem loading
+organisation access. The second names the team list. At 390 and 1280 px, the
+member-management journey checks that Retry repeats only the failed read and
+the Design roster loads only after both reads succeed. On iOS and Android,
+refuse the current organisation read or the teams read once in People, then
+retry. The messages and selected team should match the web page.
+
 The current-team journey verifies both a seat-payment refusal and a missing
 billing-setup refusal on Resend in both
 team and organisation rosters at desktop and phone widths: the dialog stays open,

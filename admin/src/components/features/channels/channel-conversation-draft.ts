@@ -8,13 +8,17 @@ import {
 import type { Recipient } from '../../../lib/channel-compose-recipients'
 import { draftKey } from '../../../hooks/useDraft'
 import type { StagedAttachment } from './useComposerAttachments'
+import type { MentionRange } from '../../../lib/markdown-editor'
+import { reviveDraftMentions } from './composer-mention-draft'
 
 export type ChannelConversationDraft = {
+  mentionRanges?: MentionRange[]
   attachments: StagedAttachment[]
   recipients: Recipient[]
   text: string
   sendAttempt?: {
     agentMentions: AgentMention[]
+    channelMentionUserIds?: string[]
     attachmentIds: string[]
     channelId?: string
     clientMessageId: string
@@ -99,6 +103,12 @@ export const reviveChannelConversationDraft = (stored: unknown): ChannelConversa
     && attemptRecipients.length > 0
     ? {
       agentMentions: rawAttempt.agentMentions as AgentMention[],
+      ...(rawAttempt.channelMentionUserIds !== undefined ? {
+        channelMentionUserIds: Array.isArray(rawAttempt.channelMentionUserIds)
+          ? rawAttempt.channelMentionUserIds.filter((id): id is string =>
+            attemptRecipients.some(recipient => recipient.kind === 'user' && recipient.id === id))
+          : [],
+      } : {}),
       attachmentIds: attemptAttachments,
       ...(typeof rawAttempt.channelId === 'string' ? { channelId: rawAttempt.channelId } : {}),
       clientMessageId: rawAttempt.clientMessageId,
@@ -113,5 +123,6 @@ export const reviveChannelConversationDraft = (stored: unknown): ChannelConversa
     : undefined
   return text.length === 0 && recipients.length === 0 && attachments.length === 0 && !sendAttempt
     ? null
-    : { attachments, recipients, text, ...(sendAttempt ? { sendAttempt } : {}) }
+    : { attachments, recipients, text, ...reviveDraftMentions(text, stored.mentionRanges),
+      ...(sendAttempt ? { sendAttempt } : {}) }
 }

@@ -19,6 +19,33 @@ class CalendarPlanTest {
         weekdays.joinToString(",") { day -> "'$day':" + if (day in listOf("sat", "sun")) "null" else "{'start':'09:00','end':'17:00'}" } + "}}")
 
     @Test
+    fun aShiftFixesOneEndOfEachJourney() {
+        val there = PlanFields("journey", false, "there")
+        val back = PlanFields("journey", false, "back")
+        val separate = PlanFields("journey", false)
+        assertTrue(there.editableStart && !there.editableEnd && !there.people)
+        assertTrue(!back.editableStart && back.editableEnd && !back.people)
+        assertEquals("field.driver", there.lead)
+        assertTrue(separate.editableStart && separate.editableEnd && separate.people)
+    }
+
+    @Test
+    fun onlyUnattemptedWeeksRemainSelectedAfterAPartialCopy() {
+        val first = monday.plusPlanDays(7)
+        val second = monday.plusPlanDays(14)
+        val third = monday.plusPlanDays(21)
+        val start = CalendarWeekCopy(setOf(first)).toggle(second).toggle(third)
+        val partial = start.finish(first, 4).finish(second, null).toggle(first)
+        assertEquals(setOf(third), partial.chosen)
+        assertEquals(mapOf(first to 4), partial.completed)
+        val retry = partial.toggle(second)
+        assertEquals(setOf(second, third), retry.chosen)
+        val confirmed = retry.finish(second, 0).toggle(second)
+        assertEquals(setOf(third), confirmed.chosen)
+        assertEquals(mapOf(first to 4, second to 0), confirmed.completed)
+    }
+
+    @Test
     fun aPlannedShiftIsShownOnceAndWaitsForItsAnswer() {
         val event = shift("e1", 8, 16, "'me'")
         val week = json("{'people':[{'self':true,'userId':'me','events':[{'id':'x1','eventId':'e1','start':'${at(8)}','end':'${at(16)}'}," +

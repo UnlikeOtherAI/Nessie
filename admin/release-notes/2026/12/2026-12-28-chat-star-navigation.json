@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Finish removing a direct chat from Starred",
+  "changes": [
+    "On the web, if a direct chat was starred twice, switching to Inbox during removal no longer leaves a second star behind."
+  ]
+}

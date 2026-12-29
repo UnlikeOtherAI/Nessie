@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open Excel worksheets named first",
+  "changes": [
+    "Choosing a worksheet named “first” in the web preview now shows its own rows and progress even when a different worksheet comes first in the workbook."
+  ]
+}

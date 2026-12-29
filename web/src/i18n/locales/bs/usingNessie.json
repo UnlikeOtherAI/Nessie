@@ -5,7 +5,8 @@
       "text": [
         "Kada otvorite adresu Nessieja svog tima, počinjete u <strong>Kanalima</strong>. Koristite navigaciju lijevo na računaru ili kartice pri dnu na telefonu za kretanje između područja. U pregledniku telefona provjerite <strong>Više</strong> ako kartica nije vidljiva.",
         "Vratite se u <strong>Kanale</strong> da <conversations>nastavite razgovor</conversations>, otvorite <strong>Projekte</strong> da <projects>pronađete projekat</projects> ili otvorite <strong>Dokumente</strong> da <documents>pronađete datoteku</documents>.",
-        "Koristite <strong>Nedavni kanali</strong> da se vratite na razgovor koji ste posjetili. Na računaru koristite <strong>Nazad</strong> i <strong>Naprijed</strong> u gornjoj traci da se vratite svojim koracima."
+        "Koristite <strong>Nedavni kanali</strong> da se vratite na razgovor koji ste posjetili. Na računaru koristite <strong>Nazad</strong> i <strong>Naprijed</strong> u gornjoj traci da se vratite svojim koracima.",
+        "Kada promijenite stranicu u web verziji, Nessie otkazuje najavu naslova prethodne stranice ako je čitač ekrana još nije pročitao. Ako se nova stranica još učitava, Nessie čeka da se pojavi njen naslov prije nego što ga pročita."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "Zvono <strong>Obavještenja</strong> pokazuje šta traži vašu pažnju, poput spominjanja, poziva i zahtjeva za odobrenje. Na računaru ga izaberite u gornjoj traci da vidite nedavna obavještenja, pa izaberite <strong>Prikaži sve</strong> za cijeli spisak. Na telefonu otvorite <strong>Kanale</strong> i dodirnite zvono u zaglavlju da otvorite spisak."
       ],
       "items": [
-        "Otvorite obavještenje da ga označite kao pročitano i odete na stavku na koju se odnosi.",
-        "Na stranici <strong>Obavještenja</strong> izaberite <strong>Samo nepročitano</strong> da vidite šta je ostalo. Izaberite <strong>Označi sve kao pročitano</strong> da zajedno očistite nepročitana obavještenja."
+        "Otvorite obavještenje da ga označite kao pročitano i odete na stavku na koju se odnosi. Ako se obavijest u aplikaciji za iOS ne označi kao pročitana, pokušajte ponovo ispod nje. Ako na Androidu obavijest nakon greške ostane nepročitana, pokušajte ponovo pored nje bez ponovnog otvaranja veze.",
+        "Na stranici <strong>Obavještenja</strong> izaberite <strong>Samo nepročitano</strong> da vidite šta je ostalo. Izaberite <strong>Označi sve kao pročitano</strong> da zajedno očistite nepročitana obavještenja. Kad promijenite filter, prvo se prikazuju najnovija obavještenja. Kad sva obavještenja označite kao pročitana, lista nepročitanih obavještenja vraća se na prvu stranicu. Ako vidite nepročitana obavještenja, možete ih sve označiti kao pročitana čak i kad njihov broj nije prikazan. Ako ne uspijete, pokušajte ponovo u istom spisku."
       ],
       "after": [
+        "Ako na drugom uređaju pročitate sva obavještenja s prethodne stranice, Nessie na webu prikazuje najnovija nepročitana obavještenja. U mobilnoj aplikaciji nakon osvježavanja s liste nepročitanih obavještenja nestaju nedavna obavještenja koja ste pročitali na drugom uređaju. Ako na Androidu ne uspije učitavanje dodatnih obavijesti, niti ili završenih okidača, pokušajte ponovo na kraju liste bez gubitka mjesta.",
         "Nepročitane razgovore i odgovore naći ćete u <inbox>Primljenoj pošti</inbox> na vrhu <strong>Kanala</strong>. Za upravljanje pogledajte <conversations>čitanje i upravljanje razgovorima</conversations>, a za obavještenja <settings>Vaše postavke</settings>."
       ]
     },

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find where to connect a project board",
+  "changes": [
+    "Apps and Connected accounts now direct you to Connected sources in Board settings when GitHub, Jira, Linear or Trello needs a key or token."
+  ]
+}

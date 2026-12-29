@@ -9,7 +9,7 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Admin</strong> → <strong>AI modeļi</strong>. Ikviens to var atvērt. Organizācijas īpašnieki un administratori maina tur esošos iestatījumus, komandas īpašnieki un administratori maina komandas daļu, bet visi pārējie lasa, kas attiecas, un zina, kam jautāt.",
-      "Lapai ir divas cilnes: <strong>Modeļi</strong> līmeņiem un vietām, un <strong>Voice and audio</strong> diktēšanai ierīcē, ko lietojat.",
+      "Lapai ir divas cilnes: <strong>Modeļi</strong> līmeņiem un vietām, un <strong>Voice and audio</strong> diktēšanai ierīcē, ko lietojat. Ja apstrādes vietas vai modeļu līmeņi netiek ielādēti, izvēlieties <strong>Mēģināt vēlreiz</strong>.",
       "Lai izvēlētos līmeni vienam aģentam, atveriet aģentu un dodieties uz <strong>Modelis</strong>. Skatiet <agentModel>Izvēlieties tā modeli</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik tas domā. Kad viņi to maina, aģenti no nākamā palaiduma izmanto jauno modeli.",
+      "Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik tas domā. Kad viņi to maina, aģenti no nākamā palaiduma izmanto jauno modeli. Iestatot līmeņus, ekrāna lasītājs nosauc katra sarakstā esošā modeļa nodrošinātāju. Tīmeklī iezīmējiet modeļa nosaukumu un ievadiet meklējamo tekstu. Nospiediet Esc, lai saglabātu pašreizējo modeli.",
       "Vienu aģentu var iestatīt domāt vairāk vai mazāk nekā tā līmenis. Skatiet <thinking>Domāšana</thinking>.",
       "Līmeni, kas rāda <strong>Šeit nav piedāvāts.</strong>, nevar izvēlēties: tam nav iestatīts neviens modelis vietās, kur darbojas jūsu komandas modeļi, vai administrators to ir izslēdzis."
+    ]
+  },
+  "profiles": {
+    "title": "Modeļu profili",
+    "text": [
+      "Sadaļā <strong>Superlietotāji</strong> → <strong>Modeļu profili</strong> izvēlieties <strong>Jauns profils</strong>. Nosauciet uzdevumu, izvēlieties modeli un nospiediet <strong>Izveidot profilu</strong>.",
+      "Ja modeļu sarakstu neizdodas ielādēt, nospiediet <strong>Ielādēt modeļus vēlreiz</strong>. Melnraksts tiks saglabāts. Esošo profilu izmaiņas tiek saglabātas automātiski. Pēc atkārtota saglabāšanas mēģinājuma pārbaudiet, vai profila piedāvāšanas slēdža pozīcija atbilst jūsu izvēlei."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Darbu ar organizācijas modeļiem apmaksā ar kredītiem. Augstāks līmenis tam pašam darbam maksā vairāk.",
       "Salīdziniet līmeņus pēc aplēses katrā rindā: cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu var nopirkt. To aprēķina no pašreizējām modeļu cenām, tāpēc tā ir orientācija, nevis piedāvājums. Līmenis bez publicētas cenas aplēsi nerāda.",
-      "Lapā nav uzskaitītas katra modeļa cenas. Lai iegādātos kredītus, pārbaudītu atlikumu vai redzētu, kas ir iekasēts, atveriet <strong>Admin</strong> → <strong>Credits and billing</strong>; skatiet <billing>Credits and billing</billing>."
+      "Lapā nav uzskaitītas katra modeļa cenas. Lai iegādātos kredītus, pārbaudītu atlikumu vai redzētu, kas ir iekasēts, atveriet <strong>Admin</strong> → <strong>Credits and billing</strong>; skatiet <billing>Credits and billing</billing>.",
+      "Superlietotāji modeļa cenas var apskatīt sadaļā <strong>Modeļi un līmeņi</strong> → <strong>Visi modeļi</strong>. Atveriet vajadzīgā pakalpojuma sniedzēja rindu.",
+      "Ja tīmekļa sadaļā <strong>Modeļu cenas</strong> neizdodas noņemt pielāgotu cenu, mēģiniet vēlreiz apstiprinājuma logā vai atceliet darbību, lai saglabātu noteikumu."
     ],
     "after": [
       "Darbs vienā reģionā palielina cenu, kā paskaidro nākamā sadaļa. Jūsu pašu AI plāns vai modelis jūsu pašā datorā neizmanto jūsu organizācijas kredītus."

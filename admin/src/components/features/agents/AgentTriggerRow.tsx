@@ -1,9 +1,13 @@
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
+import { useState } from 'react'
 import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger } from '../../../facades/triggers/hooks'
 import type { AgentTriggerActivityRecord, AgentTriggerRecord } from '../../../lib/api-client'
+import { claimError } from '../../../lib/claimed-errors'
 import { triggerStateSentence } from '../../../lib/status-sentences'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
@@ -22,12 +26,11 @@ import {
   managedTriggerNameKey,
 } from '../triggers/trigger-presentation'
 
-export type AgentTriggerRowActions = {
-  onEdit: (trigger: AgentTriggerRecord) => void
-  onFire: (trigger: AgentTriggerRecord) => void
-  onPause: (triggerId: string) => void
-  onReauthorize: (triggerId: string) => void
-  onResume: (triggerId: string) => void
+type TriggerActionsProps = {
+  agentId: string
+  agentName: string
+  onEdit: () => void
+  trigger: AgentTriggerRecord
 }
 
 const buttonClass = 'admin-button admin-button-secondary'
@@ -42,17 +45,15 @@ const buttonClass = 'admin-button admin-button-secondary'
  */
 export const AgentTriggerRow = ({
   activity,
-  actions,
+  agentId,
   agentName,
+  onEdit,
   trigger,
   readOnly = false,
   opensPage = false,
   marksPrivate = false,
-}: {
+}: TriggerActionsProps & {
   activity: AgentTriggerActivityRecord | undefined
-  actions: AgentTriggerRowActions
-  agentName: string
-  trigger: AgentTriggerRecord
   readOnly?: boolean
   /**
    * A read-only row whose reader may still open the trigger's page: the
@@ -133,32 +134,63 @@ export const AgentTriggerRow = ({
         </div>
       </div>
       {!readOnly && !trigger.config?.managedMailSource ? (
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {canRunTriggerNow(trigger) ? (
-            <ChannelActionButton className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">
-              {triggerText('detail.runNow')}
-            </ChannelActionButton>
-          ) : null}
-          {source && !repositoryVerified(source) || isSettledArrivalWatch(trigger) ? null
-            : trigger.status === 'needs_reauthorization' ? (
-            <ChannelActionButton className={buttonClass} onClick={() => actions.onReauthorize(trigger.id)} type="button">
-              {t('triggers.reauthorize')}
-            </ChannelActionButton>
-          ) : trigger.status === 'paused' || trigger.status === 'error' ? (
-            <ChannelActionButton className={buttonClass} onClick={() => actions.onResume(trigger.id)} type="button">
-              {t('triggers.resume')}
-            </ChannelActionButton>
-          ) : trigger.status === 'active' ? (
-            <ChannelActionButton className={buttonClass} onClick={() => actions.onPause(trigger.id)} type="button">
-              {t('triggers.pause')}
-            </ChannelActionButton>
-          ) : null}
-          {source || isArrivalWatch(trigger) ? null
-            : <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
-            {t('triggers.edit')}
-          </ChannelActionButton>}
-        </div>
+        <TriggerActions agentId={agentId} agentName={agentName} onEdit={onEdit} trigger={trigger} />
       ) : null}
     </li>
+  )
+}
+
+// A second press on Run now creates another delivery. Keep the pending state
+// and any refusal with this row, even if another trigger is used meanwhile.
+const TriggerActions = ({ agentId, agentName, onEdit, trigger }: TriggerActionsProps) => {
+  const { t } = useTranslation('agents')
+  const { t: triggerText } = useTranslation('triggers')
+  const pause = usePauseTrigger()
+  const resume = useResumeTrigger()
+  const reauthorize = useReauthorizeTrigger()
+  const fire = useFireTrigger()
+  const [error, setError] = useState<string | null>(null)
+  const source = readRepositorySource(trigger.config)
+  const busy = pause.isPending || resume.isPending || reauthorize.isPending || fire.isPending
+  const feedback = (fallback: string) => {
+    setError(null)
+    return { onError: (cause: unknown) => {
+      claimError(cause)
+      setError(formErrorMessage(cause, fallback))
+    } }
+  }
+  const run = () => fire.mutate({
+    payload: { agentId, triggerType: trigger.type },
+    prompt: t('triggers.runPrompt', { name: agentName }),
+    triggerId: trigger.id,
+  }, feedback(t('triggers.fireFailed')))
+  const button = { className: buttonClass, disabled: busy, type: 'button' as const }
+  return (
+    <div className="flex max-w-full flex-wrap gap-2">
+      {canRunTriggerNow(trigger) ? (
+        <ChannelActionButton {...button} onClick={run}>
+          {triggerText(fire.isPending ? 'detail.firing' : 'detail.runNow')}
+        </ChannelActionButton>
+      ) : null}
+      {source && !repositoryVerified(source) || isSettledArrivalWatch(trigger) ? null
+        : trigger.status === 'needs_reauthorization' ? (
+        <ChannelActionButton {...button}
+          onClick={() => reauthorize.mutate({ triggerId: trigger.id }, feedback(t('triggers.reauthorizeFailed')))}>
+          {t('triggers.reauthorize')}
+        </ChannelActionButton>
+      ) : trigger.status === 'paused' || trigger.status === 'error' ? (
+        <ChannelActionButton {...button} onClick={() => resume.mutate(trigger.id, feedback(t('triggers.resumeFailed')))}>
+          {t('triggers.resume')}
+        </ChannelActionButton>
+      ) : trigger.status === 'active' ? (
+        <ChannelActionButton {...button} onClick={() => pause.mutate(trigger.id, feedback(t('triggers.pauseFailed')))}>
+          {t('triggers.pause')}
+        </ChannelActionButton>
+      ) : null}
+      {source || isArrivalWatch(trigger) ? null : (
+        <ChannelActionButton {...button} onClick={onEdit}>{t('triggers.edit')}</ChannelActionButton>
+      )}
+      {error ? <p className="basis-full text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+    </div>
   )
 }

@@ -11,7 +11,7 @@
     "steps": [
       "Öffnen Sie als Organisationsinhaber oder Administrator <strong>Guthaben und Abrechnung</strong>. Legen Sie bei Aufforderung die <strong>Abrechnungsregion</strong> fest. Damit wird die Währung festgelegt; später kann sie nicht mehr geändert werden.",
       "Unter <strong>Ihr Tarif</strong> finden Sie den Preis, separat berechnete Leistungen und mögliche Aktionen. Wenn Sie nach <strong>Zu kaufende Plätze</strong> gefragt werden, geben Sie die Anzahl ein, bevor Sie fortfahren.",
-      "Führen Sie die verfügbare Zahlungsaktion aus, um eine Karte hinzuzufügen oder die Zahlung zu bestätigen. Warten Sie nach der Rückkehr, bis Nessie die Zahlung geprüft hat. Wählen Sie <strong>Erneut prüfen</strong>, falls eine weitere Prüfung nötig ist."
+      "Führen Sie die verfügbare Zahlungsaktion aus, um eine Karte hinzuzufügen oder die Zahlung zu bestätigen. Warten Sie nach der Rückkehr, bis Nessie die Zahlung geprüft hat. Wählen Sie <strong>Erneut prüfen</strong>, falls eine weitere Prüfung nötig ist. Schlägt die Prüfung fehl, verschwinden die bisherigen Zahlungsanweisungen. Scheitert nur die Aktualisierung des Guthabens, bleibt die Zahlungsbestätigung sichtbar."
     ],
     "after": [
       "Wenn Sie eine App-Store-Version von Nessie verwenden, öffnen Sie Ihr Team in einem Webbrowser, um Zahlungen vorzunehmen."
@@ -41,6 +41,7 @@
     "title": "Vorausbezahlte Nutzung",
     "text": [
       "Guthaben bezahlt nutzungsabhängige Arbeit wie KI und Cloud-Browser. Prüfen Sie vor kostenpflichtiger Arbeit den <strong>Guthabenstand</strong>. Telefonnummern haben ein separates Abonnement. Die Finanzierung Ihrer Anbieter-Konten und lokalen Modelle bleibt davon unabhängig.",
+      "Wenn die Tokens aufgebraucht sind, kann die für die Abrechnung zuständige Person Guthaben aufladen. In den Versionen aus dem App Store kann sie über den Hinweis im Chat den Support kontaktieren.",
       "Wenn das Guthaben aufgebraucht ist, wird Arbeit, für die Guthaben nötig ist, angehalten. Wählen Sie, sofern angeboten, <strong>Guthaben anfordern</strong>, um die Abrechnungsverantwortlichen zu benachrichtigen, oder wenden Sie sich an die Teamadministration. Sobald Guthaben verfügbar ist, wiederholen Sie die Aktion selbst."
     ]
   },

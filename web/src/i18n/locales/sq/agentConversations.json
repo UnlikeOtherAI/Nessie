@@ -16,8 +16,9 @@
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
-      "Në listën tënde të bisedave me një agjent, <strong>Në vazhdim</strong> ndodhet mbi <strong>Chat-et</strong>. Aty janë bisedat ku publikojnë rutinat dhe puna me biletat. Biseda kryesore e agjentit është ajo që mban emrin e agjentit.",
+      "Në listën tënde të bisedave me një agjent, <strong>Në vazhdim</strong> ndodhet mbi <strong>Chat-et</strong>. Aty janë bisedat ku publikojnë rutinat dhe puna me biletat. Biseda kryesore e agjentit është ajo që mban emrin e agjentit. Kur ndryshon emri i agjentit, biseda kryesore shfaq emrin e ri. Emrat që keni zgjedhur mbeten të njëjtë. Kërkoni emrin që shfaqet për ta gjetur bisedën te Kanalet.",
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
+      "Për të parë biseda më të vjetra mes agjentëve, hap <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> në faqen e agjentit dhe zgjidh <strong>Shfaq më shumë</strong>. Nëse bisedat nuk ngarkohen, provo përsëri nga lista.",
       "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit.",
       "Për të telefonuar një agjent, hapni bisedën me të në ekipin e zgjedhur dhe shtypni butonin e telefonatës. Për të ruajtur transkriptin, duhet të keni leje të shkruani në atë bisedë.",
       "<strong>Me yll</strong> shfaq personat, agjentët dhe dhomat që mund t'i qaseni në ekipin e zgjedhur.",
@@ -31,7 +32,7 @@
       "Hapni agjentin nga menuja, ose shtypni <strong>Hap bisedën</strong> në faqen e tij.",
       "Faqja e hapjes së agjentit ka një kuti mesazhi. Shkruani atje çfarë ju nevojitet, si do t’i shkruanit një kolegu, dhe bashkëngjitni skedarë nëse ndihmojnë. Në një kompjuter mund të filloni të shkruani sapo hapet faqja; në telefon kutia është në fund të ekranit. Në Safari në iPhone, prekni fushën e mesazhit për të hapur tastierën. Niveli i zmadhimit të faqes mbetet i njëjtë.",
       "Dërgojeni për ta nisur bisedën. Nisni një të re kur ndryshoni temën. Për të vazhduar me të njëjtin kontekst, rihapni bisedën e mëparshme dhe përmendni mesazhin ose skedarin që dëshironi të përdorë agjenti.",
-      "Ose shtypni një pyetje nën <strong>Provo të pyesësh</strong> për ta dërguar si mesazhin tuaj të parë. Derisa të keni biseduar me agjentin, ofron një pyetje; pas kësaj, tri të zgjedhura nga bisedat tuaja të fundit me të.",
+      "Ose shtypni një pyetje nën <strong>Provo të pyesësh</strong> për ta dërguar si mesazhin tuaj të parë. Derisa të keni biseduar me agjentin, ofron një pyetje; pas kësaj, tri të zgjedhura nga bisedat tuaja të fundit me të. Nëse në versionin në ueb kaloni në një bisedë tjetër gjatë dërgimit të pyetjes, do të qëndroni në bisedën e zgjedhur.",
       "Për të vazhduar një temë më të hershme, zgjidhni bisedën e saj nga lista. <strong>Bisedë e re</strong> në atë listë hap një bisedë bosh.",
       "Agjenti përgjigjet në bisedë. Gjendja e tij shfaqet në listë, pranë çdo bisede.",
       "Mund të largoheni ndërsa agjenti shqyrton pyetjen tuaj. Përgjigjja mbetet këtu edhe nëse i heshtni njoftimet. Vazhdoni në bisedë ose telefonojini agjentit nëse butoni i thirrjes është i disponueshëm."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Mjeti dërgon një kërkesë POST me tekst të thjeshtë ose me JSON si <code>{\"text\": \"Deploy finished\"}</code>. Një përmbajtje pa fushën <code>text</code> ose <code>content</code> shfaqet si JSON-i që u dërgua.",
-      "<strong>New address</strong> e ndalon menjëherë adresën e vjetër. <strong>Delete</strong> e heq webhook-un dhe i mban mesazhet që ka postuar.",
+      "<strong>New address</strong> e ndalon menjëherë adresën e vjetër. <strong>Delete</strong> e heq webhook-un dhe i mban mesazhet që ka postuar. Ndryshimi i emrit nuk e ndryshon adresën. Pas fshirjes, adresa dhe komanda e provës nuk shfaqen më.",
       "Kushdo që mund ta ndryshojë kanalin mund të shtojë deri në dhjetë webhook. Në një kanal ku postojnë vetëm administratorët, mund ta bëjnë vetëm ata.",
       "Mesazhet nga një webhook mbajnë etiketën <strong>webhook</strong>, nuk përmendin askënd dhe nuk nisin asnjë agjent. Një agjent që pyetet për një mesazh të tillë e lexon si informacion nga një mjet, kurrë si udhëzim."
     ]
@@ -82,7 +83,7 @@
       "Për të ndryshuar cilët agjentë mund të përgjigjen, një pronar ose administrator i organizatës hap <strong>Detajet</strong> → <strong>Agjentët</strong>. Personat në një mesazh të drejtpërdrejtë mbeten të njëjtë. Nisni një kanal nëse duhet të përfshini më shumë persona në diskutim.",
       "Nëse je anëtar i kanalit, hap <strong>Detajet</strong> → <strong>Agjentët</strong> → <strong>Shto asistentin tim</strong> për të shtuar asistentin tënd personal. Anëtarët e tjerë mund ta pyesin për bisedën e përbashkët. Dokumentet e tua private mbeten private. Zgjidh <strong>Hiq nga kanali</strong> pranë asistentit për ta hequr nga kanali. Nëse i duhet një autorizim i ri, hiqe dhe shtoje përsëri.",
       "Për të qetësuar një bisedë të ngarkuar, hapni <strong>Detajet</strong> → <strong>Njoftimet</strong> dhe aktivizoni <strong>Hesht këtë bisedë</strong>. Përmendjet e juaja shfaqen ende në sinjalizime.",
-      "Për t’i dhënë një bisedë një emër që mund ta gjeni më vonë, zgjidhni <strong>Riemërto</strong> në krye të saj. Kjo është e disponueshme për personin që e nisi dhe për personat që mund të menaxhojnë kanalin e saj. Për të riemërtuar vetë kanalin, hapni <strong>Detajet</strong> → <strong>Të përgjithshme</strong>."
+      "Për t’i dhënë një bisedë një emër që mund ta gjeni më vonë, zgjidhni <strong>Riemërto</strong> në krye të saj. Kjo është e disponueshme për personin që e nisi dhe për personat që mund të menaxhojnë kanalin e saj. Për të riemërtuar vetë kanalin, hapni <strong>Detajet</strong> → <strong>Të përgjithshme</strong>. Në ueb, shtypni Enter ose aktivizoni një komandë tjetër për të ruajtur titullin. Nëse ruajtja dështon, kthehuni te titulli dhe provoni përsëri. Esc anulon ndryshimet e paruajtura. Në telefon, shkruani një titull tjetër me deri në 80 karaktere dhe prekni <strong>Ruaj</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Nëse ndryshon orarin e një takimi në kalendar, kontrollet e planifikuara mbeten të pandryshuara.",
       "Disa rutina vazhdojnë të punojnë si më parë: një webhook i vendosur te <strong>Hyrje e pabesuar</strong>, një ngjarje që hap një fije për çdo postim, biletë ose temë tjetër, dhe një orar që publikon vetëm kur biseda e tij ka diçka të re.",
       "Biseda shfaqet nën <strong>Në vazhdim</strong> sapo rutina thotë diçka për herë të parë. Një ekzekutim që nuk publikon asgjë nuk e shton dhe nuk e ngre lart.",
-      "<strong>Në vazhdim</strong> tregon pesë bisedat me aktivitetin më të fundit, secila me një shenjë për atë që publikon aty, dhe e mban në pah atë që ke hapur. <strong>Shfaq më shumë</strong> tregon bisedat më të vjetra.",
+      "<strong>Në vazhdim</strong> tregon pesë bisedat me aktivitetin më të fundit, secila me një shenjë për atë që publikon aty, dhe e mban në pah atë që ke hapur. <strong>Shfaq më shumë</strong> tregon bisedat më të vjetra. Nëse përditësimet e mëparshme nuk ngarkohen, provo përsëri në këtë seksion.",
       "Biseda mban emrin e rutinës kur e konfigurove vetë. Përndryshe, emërtohet sipas llojit të përditësimeve, si <strong>Përditësime të planifikuara</strong>; po kështu edhe një aktivizues emaili te çdo agjent përveç asistentit tënd personal, dhe një rregull i vendosur te cilësimet e emailit të një kutie postare. Mund ta riemërtosh.",
       "Thuaj “publikoje këtu” që një rutinë të mbetet në chat-in ku e kërkove; ai chat renditet pastaj nën <strong>Në vazhdim</strong>. Nëse e thua në bisedën kryesore të agjentit, rutina mbetet aty dhe biseda kryesore nuk renditet nën <strong>Në vazhdim</strong>. Një kujtesë e njëhershme kthehet në chat-in ku e kërkove.",
       "Rrjedhat e punës, regjistrimet CRM që ndjek dhe njoftimet për abonentët e buletinit funksionojnë njësoj: një bisedë për çdo rrjedhë pune, një për të gjitha regjistrimet që ndjek dhe një për abonentët e buletinit.",
-      "Hap çdo bisedë me agjentin që nuk është biseda e tij kryesore dhe zgjidh <strong>Aktivizuesit</strong> për të parë çfarë publikon aty. Mund t’i lexosh aktivizuesit që konfigurove vetë; vetëm një pronar ose administrator i organizatës mund t’i ndryshojë në atë skedë. Për të ndryshuar ose ndalur një plan që i kërkove agjentit, kërkoja agjentit. Çdo gjë tjetër që publikon aty renditet nën <strong>Publikon edhe këtu</strong>, vetëm sipas llojit kur nuk ke leje ta lexosh."
+      "Hap çdo bisedë me agjentin që nuk është biseda e tij kryesore dhe zgjidh <strong>Aktivizuesit</strong> për të parë çfarë publikon aty. Mund t’i lexosh aktivizuesit që konfigurove vetë; vetëm një pronar ose administrator i organizatës mund t’i ndryshojë në atë skedë. Për të ndryshuar ose ndalur një plan që i kërkove agjentit, kërkoja agjentit. Çdo gjë tjetër që publikon aty renditet nën <strong>Publikon edhe këtu</strong>, vetëm sipas llojit kur nuk ke leje ta lexosh. Në aplikacionin celular, te <strong>Të përfunduarat</strong>, shihni rezultatin e ekzekutimit të fundit të secilit aktivizues. Zgjidhni <strong>Ngarko më shumë</strong> për të parë hyrjet e mëparshme."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Shikojeni duke punuar",
-    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>. Në telefon ose tablet, mbyllni pamjen e arsyetimit për t’u kthyer në të njëjtin vend në bisedë.",
+    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Për të parë thirrjet e fundit të mjeteve, hap <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Regjistri i mjeteve (teknik)</strong> në faqen e agjentit. Nëse regjistri nuk ngarkohet, provo përsëri. Në telefon ose tablet, mbyllni pamjen e arsyetimit për t’u kthyer në të njëjtin vend në bisedë.",
     "figureAlt": "Dy agjentë në punë: çdo flluskë tregon emrin e agjentit, mendimin e tij më të fundit, dhe butonat e pauzës dhe të ndalimit",
     "figureCaption": "Flluska e një agjenti që punon, me pauzë dhe ndalim."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Në një bisedë me një agjent, shkruani çfarë dëshironi dhe çfarë do të konsiderohej e përfunduar.",
       "Shtypni <strong>Cakto qëllimin</strong> te kutia e mesazhit në vend të Dërgo. Kjo e dërgon mesazhin tuaj si qëllim.",
-      "Shikoni kartën e qëllimit. Ajo tregon gjendjen, çdo pengesë dhe çfarë duhet të jetë e vërtetë që qëllimi të konsiderohet i përfunduar.",
-      "Shtypni <strong>Pauzë</strong> për ta mbajtur, <strong>Rifillo</strong> për të vazhduar, ose <strong>Ndalo</strong> për ta mbyllur. Karta ofron vetëm ato që zbatohen.",
+      "Shikoni kartën e qëllimit. Ajo tregon gjendjen, çdo pengesë dhe çfarë duhet të jetë e vërtetë që qëllimi të konsiderohet i përfunduar. Nëse një veprim dështon, gabimi shfaqet në kartë.",
+      "Shtypni <strong>Pauzë</strong> për ta mbajtur, <strong>Rifillo</strong> për të vazhduar, ose <strong>Ndalo</strong> për ta mbyllur. Karta ofron vetëm ato që zbatohen. Nëse veprimi dështon, Nessie e kontrollon sërish qëllimin. Shqyrto hollësitë e fundit para se të provosh përsëri. Gjatë kryerjes së një veprimi për qëllimin, komandat e tjera për atë punë nuk janë të disponueshme.",
       "Për të ndryshuar qëllimin, pyetni në të njëjtën bisedë."
     ],
-    "ticket": "Për punë mbi një biletë, hapni biletën dhe shtypni <strong>Ekzekuto si qëllim</strong> te puna e agjentit. Ju duhet leje për të ndryshuar tabelën e biletës.",
+    "ticket": "Për punë mbi një biletë, hapni biletën dhe shtypni <strong>Ekzekuto si qëllim</strong> te puna e agjentit. Ju duhet leje për të ndryshuar tabelën e biletës. Statusi i qëllimit shfaqet poshtë emrit të agjentit. Nëse qëllimi nuk ngarkohet, provoni ta ngarkoni përsëri. Kjo nuk e nis qëllimin nga e para.",
     "states": [
       "<strong>Aktiv</strong>: agjenti punon drejt tij.",
       "<strong>Në pritje</strong>: pret diçka, si një përgjigje ose një miratim.",
@@ -219,8 +220,8 @@
     "title": "Ndaloni një ekzekutim",
     "steps": [
       "Shtypni butonin e ndalimit në flluskën e agjentit në bisedë ose në fijen e përgjigjes, ose te gjendja e tij në faqen e agjentit. Flluska ka edhe një buton pauze.",
-      "Shfaqet <strong>Duke u ndalur…</strong> ndërsa agjenti mbaron hapin ku ndodhet. Ndalet në një pikë të sigurt, jo në mes të një veprimi.",
-      "Ajo që ka bërë tashmë mbetet në bisedë. Kur njoftimi i një ekzekutimi të ndalur ose të pezulluar ofron <strong>Vazhdo</strong>, agjenti rifillon aty ku u ndal."
+      "Shfaqet <strong>Duke u ndalur…</strong> ndërsa agjenti mbaron hapin ku ndodhet. Ndalet në një pikë të sigurt, jo në mes të një veprimi. Nëse ndalimi dështon, kontrolloni cili ekzekutim është aktiv para se të provoni përsëri. Butoni ndalon vetëm ekzekutimin aktual.",
+      "Ajo që ka bërë tashmë mbetet në bisedë. Kur njoftimi i një ekzekutimi të ndalur ose të pezulluar ofron <strong>Vazhdo</strong>, agjenti rifillon aty ku u ndal. Nëse ekzekutimi ka rifilluar, pasi të shtypësh butonin, në vend të tij shfaqet një konfirmim."
     ],
     "busy": "Nëse shërbimi i IA-së është shumë i zënë për t’u përgjigjur, agjenti pret dhe më pas vazhdon nga aty ku kishte mbetur: fillimisht pas një minute, pastaj pas pritjesh gjithnjë më të gjata, deri në pesëmbëdhjetë minuta. Ndërkohë vazhdon të tregojë se po punon. Shtypni butonin e ndalimit për ta përfunduar menjëherë. Nëse pritja zgjat dy orë, agjenti jua thotë një herë në bisedë dhe vazhdon të presë.",
     "stalled": "Agjenti gjithashtu ndalon vetë kur një detyrë e gjatë nuk ecën më përpara: tri herë rresht konteksti i tij i punës u mbush dhe u ngjesh pa ruajtur asgjë të re. Njoftimi e thotë këtë, dhe <strong>Vazhdo</strong> ose një përgjigje e rinisin detyrën.",
@@ -230,15 +231,15 @@
     "title": "Përgjigjuni asaj që pyet",
     "intro": "Para një veprimi që kërkon një person, agjenti ndalet dhe publikon një kartelë në bisedën ku po punon. Kartela thotë çfarë dëshiron të bëjë dhe pse.",
     "steps": [
-      "Lexoni kartën. Përdorni <strong>Shfaq detajet</strong> kur ofrohet për të parë çfarë dëshiron të bëjë agjenti. Nëse kërkon të postojë një koment bilete me pamje ekrani, kontrolloni komentin dhe imazhet para miratimit.",
-      "Shtypni <strong>Miro</strong> për ta lënë të vazhdojë. Për një email, butoni është <strong>Dërgo</strong>, ose <strong>Dërgo email</strong> kur agjenti e ka shkruar nga adresa e vet. Agjenti vazhdon aty ku u ndal.",
+      "Lexoni kartën. Përdorni <strong>Shfaq detajet</strong> kur ofrohet për të parë çfarë dëshiron të bëjë agjenti. Nëse kërkon të postojë një koment bilete me pamje ekrani, kontrolloni komentin dhe imazhet para miratimit. Nëse një pamje ekrani nuk ngarkohet, provo sërish. Mund ta miratosh komentin vetëm kur të shfaqen të gjitha pamjet e ekranit. Nëse pamja paraprake nuk ngarkohet, provoni përsëri nga karta. Nëse drafti ka skaduar, kërkojini agjentit një të ri.",
+      "Shtypni <strong>Miro</strong> për ta lënë të vazhdojë. Për një email, butoni është <strong>Dërgo</strong>, ose <strong>Dërgo email</strong> kur agjenti e ka shkruar nga adresa e vet. Agjenti vazhdon aty ku u ndal. Nëse karta nuk e konfirmon publikimin e komentit, kontrolloni në Linear para se të provoni përsëri.",
       "Shtypni <strong>Anulo</strong> për të refuzuar veprimin e propozuar. Nëse dëshironi një ndryshim tjetër, shpjegojeni në bisedë që agjenti të përgatisë një propozim të ri."
     ],
     "notes": [
       "Çdo kartelë përgjigjet vetëm një herë. Një kartelë që askush nuk e përgjigjet skadon, dhe nuk ndodh asgjë.",
       "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Dizajnuesit të agjentëve, për shembull, ka <strong>Prano</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
-      "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
+      "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim. Gjatë ruajtjes së rregullit, nuk mund ta dërgoni këtë email ose ta anuloni dërgimin e tij veçmas.",
       "Në Nessie nuk ka listë të veçantë miratimesh. Ato janë në bisedën nga e cila dolën. Pasi të përgjigjeni, kartela mbetet dhe thotë çfarë u vendos. Në web, kartela e një emaili thotë edhe kush vendosi dhe kur. Regjistri i auditimit e ruan edhe vendimin. Një program që keni lidhur mund të listojë dhe të vendosë për ato që presin për ju, nëse e keni lejuar; shihni <connect>Lidhni një aplikacion</connect>.",
       "Përgjigjuni një karte miratimi ose lejeje me butonat në vetë kartën. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta.",
       "Faqen ose listën e detyrave mund ta hapni nga karta e publikimit edhe pasi të keni marrë vendimin."
@@ -294,7 +295,7 @@
       "Hapni bisedën dhe zgjidhni <strong>Skedarët</strong> në rreshtin e skedave mbi mesazhet.",
       "Skedarët shfaqen si pllaka, më të rinjtë e parë. Një foto shfaqet vetvetiu; çdo skedar tjetër shfaq një ikonë të llojit të vet. Emri i skedarit është nën çdo pllakë, dhe emri i plotë shfaqet kur vendosni kursorin mbi të.",
       "Shtypni një pllakë për të hapur skedarin. Nga aty mund ta <strong>Shkarkoni</strong> ose ta <strong>Ruani në Docs</strong>.",
-      "Kur një bisedë ka më shumë skedarë se sa mund të nxënë në një faqe, <strong>Tjetra</strong> dhe <strong>E mëparshmja</strong> nën pllaka lëvizin midis faqeve."
+      "Kur një bisedë ka më shumë skedarë se sa mund të nxënë në një faqe, <strong>Tjetra</strong> dhe <strong>E mëparshmja</strong> nën pllaka lëvizin midis faqeve. Nëse një faqe nuk ngarkohet, provo përsëri ose kthehu te faqja e mëparshme."
     ],
     "notes": [
       "Me një agjent, skeda mbulon çdo bisedë që keni pasur me të dhe fijet e tyre të përgjigjeve, jo vetëm atë që është e hapur.",

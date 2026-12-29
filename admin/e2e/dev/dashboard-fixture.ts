@@ -49,9 +49,8 @@ export const dashboardFixture = <Computer extends { id: string; label: string; s
       history: source.history.map((point, index) => ({ ...point, cpu: index === 19 ? cpu : point.cpu,
         gpu: gpu === null ? null : index === 19 ? gpu : point.gpu })),
       gpuMemoryUsedBytes: i === 1 ? 12 * 1024 ** 3 : null, gpuMemoryTotalBytes: i === 1 ? 24 * 1024 ** 3 : null,
-      subscriptions: accounts[i]!, ci: { checkedAt: new Date(now).toISOString(), status: 'ready' as const,
-        truncated: false, pullRequests: i < 2 ? [{ repository: 'UnlikeOtherAI/Nessie', number: 100,
-          title: 'Recover a disconnected computer', url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/100' }] : [] },
+      // readExecutorMonitor strips legacy CI data. Failing CI has its own GitHub fixture.
+      subscriptions: accounts[i]!,
     } satisfies ExecutorMonitorSnapshot]
   }))
   return { computers: fleet, monitors: snapshots }

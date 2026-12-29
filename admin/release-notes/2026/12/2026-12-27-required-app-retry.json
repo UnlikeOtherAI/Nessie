@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry opening a required app",
+  "changes": [
+    "If an app fails to open, use Retry to load its details again. You still review the connection before linking an account."
+  ]
+}

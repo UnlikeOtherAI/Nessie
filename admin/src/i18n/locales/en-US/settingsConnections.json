@@ -217,10 +217,10 @@
   },
   "projectTools": {
     "title": "Project tools",
-    "description": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see.",
+    "description": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access.",
     "keyOnlyPrefix": " connects",
     "keyOnlyPlural": " connect",
-    "keyOnlySuffix": " with an API key, pasted from a project’s Settings → Sources. The connection appears here afterwards.",
+    "keyOnlySuffix": " with a key or token entered under Board settings → Connected sources. The account then appears here.",
     "connect": "Connect {{provider}}",
     "connected": "Connected",
     "needsReconnect": "Needs reconnecting",
@@ -231,14 +231,15 @@
     "emptyBody": "Nothing is syncing yet. Connecting an account here does not change any board on its own — a member of a project points it at that project afterwards.",
     "removeBody": "Any project still syncing under this account will refuse the removal and name itself, so nothing stops updating without somebody deciding it should.",
     "removeTitle": "Remove your {{provider}} account?",
+    "loadError": "Could not load the list of project tools.",
     "connectError": "Could not start the sign-in",
     "removeError": "Could not remove the connection",
-    "keyOnly": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterward."
+    "keyOnly": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
   },
   "subscription": {
     "title": "Personal model subscriptions",
     "description": "Link your own AI plan and assign it to an agent. Your connection stays private; others may use the assigned agent or replace its model, but cannot manage or reuse your connection.",
-    "loadError": "Could not load your subscriptions.",
+    "loadError": "Could not load the list of supported AI plans.",
     "loading": "Loading subscriptions…",
     "notAvailable": "Not available on this deployment",
     "vaultNotice": "Personal subscriptions need a credential vault, which this deployment has not configured. Ask an administrator to set one up.",
@@ -585,7 +586,7 @@
       "modelSaving": "Saving model…",
       "modelUnavailable": "{{model}} — unavailable",
       "modelBusy": "Wait for tasks using this connection to finish, then choose the model again.",
-      "modelChanged": "The connection or model list changed. Refresh and choose again.",
+      "modelChanged": "The connection or model list changed. Choose again from the updated list.",
       "modelDenied": "Your team has turned off inference through computers. Ask a team administrator to enable it.",
       "modelFailed": "Could not save the model. Check that the computer is connected and try again."
     },
@@ -812,7 +813,7 @@
     "connectService": "Connect {{service}}",
     "connectSlack": "Connect Slack",
     "signInMicrosoft": "Sign in with Microsoft",
-    "keyConnection": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts.",
+    "keyConnection": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts.",
     "enableForTeam": "Turn it on for your team",
     "signInGoogle": "Sign in with Google",
     "googleDescription": "Choose what your agents may use. You can change these permissions later.",
@@ -830,10 +831,10 @@
     "services": {
       "tickets": {
         "about": "Bring {{service}} boards into a project and keep them in sync.",
-        "community": "The community {{service}} app is also in All apps. Boards sync through the account connected here.",
+        "community": "You can sync boards without the community {{service}} app listed in All apps.",
         "company": "Not offered: boards sync as the person who connected the account.",
-        "project": "A project member adds a board in project settings using an account connected here.",
-        "you": "Connect your own {{service}} account below."
+        "project": "Open a project board and choose Board settings → Connected sources → Connect a source.",
+        "you": "Use your own {{service}} account. Boards sync with your permissions."
       },
       "cloud-browser": {
         "name": "Cloud browser",

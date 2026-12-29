@@ -10,8 +10,9 @@
     "items": [
       "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Papan</strong>. Setiap papan tercantum di bawahnya; papan default proyek terbuka lebih dulu.",
       "Di ponsel, buka proyek; papan berada di baris atas di bagian atas papan. Lihat <phone>Papan dan proyek di ponsel</phone>.",
-      "<strong>Buat baru</strong> → <strong>Tiket</strong> menambahkan tiket ke proyek dan papan mana pun dari mana saja di aplikasi.",
-      "Mencari tiket berdasarkan judulnya akan membukanya di papannya."
+      "<strong>Buat baru</strong> → <strong>Tiket</strong> muncul jika Anda dapat menambahkan tiket ke proyek aktif. Pilih proyek dan papan dari mana saja di aplikasi. Jika salah satu daftar gagal dimuat, coba lagi tanpa menutup draf.",
+      "Mencari tiket berdasarkan judulnya akan membukanya di papannya.",
+      "Di web, <strong>Tugas baru</strong> muncul setelah papan tempat Anda dapat menambahkan tugas selesai dimuat. Kartu yang Anda buka dari papan menampilkan tab <strong>Detail</strong> terlebih dahulu."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Di daftar Proyek, pilih <strong>+</strong> di samping <strong>Papan</strong>. Anda juga dapat menggunakan <strong>Konfigurasi</strong> → <strong>Papan baru…</strong> pada papan mana pun, atau <strong>Papan baru</strong> di <strong>Pengaturan</strong> → <strong>Papan</strong> proyek.",
       "Beri <strong>Nama</strong> dan, jika Anda mau, ikon. Ikon menentukan bagaimana papan tampil di daftar Proyek.",
-      "Di bawah <strong>Kolom</strong>, mulailah dengan kolom default atau salin kolom dari papan lain.",
-      "Pilih <strong>Buat papan</strong>. Papan baru terbuka."
+      "Di bawah <strong>Kolom</strong>, mulailah dengan kolom default atau salin kolom dari papan aktif lain dalam proyek ini.",
+      "Pilih <strong>Buat papan</strong>. Papan baru terbuka. Kolom terkunci selama proses penyimpanan. Jika penyimpanan gagal, Anda dapat mengubah data yang telah dimasukkan dan mencoba lagi."
     ]
   },
   "boardSettings": {
     "title": "Pengaturan papan",
     "text": [
-      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, <strong>Sumber terhubung</strong>, dan <strong>Berbagi</strong>. Pada <strong>Umum</strong> Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar menjadi papan yang dibuka proyek.",
+      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, <strong>Sumber terhubung</strong>, dan <strong>Berbagi</strong>. Pada <strong>Umum</strong> Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar menjadi papan yang dibuka proyek. Jika pengaturan gagal dimuat, coba buka kembali papan yang sama.",
+      "Nama papan boleh berisi hingga 120 karakter dan nama kolom hingga 80 karakter. Di web, berhenti mengetik sejenak atau tekan Enter untuk menyimpan nama baru. Jika gagal, pilih <strong>Coba lagi</strong>. Di iOS dan Android, ketuk <strong>Simpan</strong>.",
       "Tamu tidak melihat tab <strong>Berbagi</strong>. Lihat <share>Bagikan papan ke tim lain</share> untuk fungsi tab itu."
     ]
   },
@@ -61,7 +63,7 @@
       "Di <strong>Pengaturan papan…</strong> → <strong>Umum</strong>, pilih <strong>Hapus papan</strong> dan tentukan apa yang terjadi pada tiketnya:"
     ],
     "items": [
-      "<strong>Arsipkan papan</strong> menyimpan papan dan tiketnya sebagai arsip hanya-baca di <strong>Pengaturan</strong> → <strong>Papan</strong> → <strong>Papan yang diarsipkan</strong>, serta menghentikan sinkronisasi dan pekerjaan terjadwalnya.",
+      "<strong>Arsipkan papan</strong> menyimpan papan dan tiketnya sebagai arsip hanya-baca di <strong>Pengaturan</strong> → <strong>Papan</strong> → <strong>Papan yang diarsipkan</strong>, serta menghentikan sinkronisasi dan pekerjaan terjadwalnya. Hasil pencarian dan tautan tersimpan membuka tiket dari papan ini dalam mode hanya baca.",
       "<strong>Pindahkan ke papan lain</strong> memindahkan setiap tiket dan sumber terhubung ke papan yang Anda pilih, dengan status yang tetap sama, lalu menghapus papan ini.",
       "<strong>Hapus semua tiket</strong> menghapus papan beserta semua tiketnya, termasuk komentar, setelah konfirmasi kedua. Isu di GitHub, Jira, Linear, atau Trello tidak tersentuh."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurasi</strong> → <strong>Kartu</strong>, <strong>Baris</strong>, atau <strong>Daftar</strong>. Kartu menampilkan tiket di kolomnya. Baris menampilkan satu baris per kartu. Daftar menampilkan setiap tiket dalam satu daftar, dengan tiket setiap epik di bawahnya; <strong>Ciutkan semua</strong> dan <strong>Perluas semua</strong> melipat atau membuka epik.",
       "Filter jenis (<strong>Semua jenis</strong>) menampilkan satu jenis tiket, atau tiket yang <strong>Tanpa jenis</strong>.",
-      "Filter penerima tugas (<strong>Semua penerima tugas</strong>) menampilkan <strong>Isu saya</strong>, <strong>Belum ditugaskan</strong>, atau tiket milik satu orang atau agen.",
+      "Filter penerima tugas (<strong>Semua penerima tugas</strong>) menampilkan <strong>Isu saya</strong>, <strong>Belum ditugaskan</strong>, atau tiket milik satu orang atau agen. Jika tidak ada kartu yang cocok dengan kedua filter, Anda dapat menghapus salah satu filter dan mempertahankan yang lain.",
       "<strong>Konfigurasi</strong> → <strong>Tampilkan yang diarsipkan</strong> menambahkan kolom terakhir berisi pekerjaan yang dibatalkan, gagal, dan diarsipkan."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Buat tiket",
     "steps": [
-      "Di papan, pilih <strong>Tugas baru</strong>. Dari tempat lain, gunakan <strong>Buat baru</strong> → <strong>Tiket</strong> lalu pilih proyek dan papannya.",
-      "Tulis <strong>Judul</strong>. Semua yang lain bersifat opsional: <strong>Kutipan</strong>, <strong>Deskripsi</strong> (tempel atau seret gambar ke dalamnya), <strong>Jenis</strong>, <strong>Epik</strong>, <strong>Prioritas</strong>, <strong>Penerima tugas</strong>, <strong>Tenggat</strong>, <strong>Label</strong>, dan bidang kustom apa pun.",
-      "Pilih <strong>Buat tugas</strong>. Tiket muncul di kolom pertama papan."
+      "Di papan, pilih <strong>Tugas baru</strong>. Dari tempat lain, gunakan <strong>Buat baru</strong> → <strong>Tiket</strong> lalu pilih proyek dan papannya. Nessie mengingat pilihan Anda untuk setiap tim secara terpisah di perangkat ini.",
+      "Tulis <strong>Judul</strong>. Semua yang lain bersifat opsional: <strong>Kutipan</strong>, <strong>Deskripsi</strong> (tempel atau seret gambar ke dalamnya), <strong>Jenis</strong>, <strong>Epik</strong>, <strong>Prioritas</strong>, <strong>Penerima tugas</strong>, <strong>Tenggat</strong>, dan <strong>Label</strong>.",
+      "Pilih <strong>Buat tugas</strong>. Tiket muncul di kolom pertama papan. Buka tiket untuk mengisi bidang kustom atau memindahkannya ke kolom lain."
     ],
     "after": [
-      "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali."
+      "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali. Selama Nessie membuat tiket, Anda tidak dapat mengedit atau menutup draf. Jika Nessie tidak dapat memastikan apakah tiket sudah dibuat, periksa papan sebelum mencoba lagi agar tiket tidak terduplikasi. Jika papan berubah, pilih kembali label, jenis, dan epik.",
+      "Di web, perubahan pada tiket disimpan otomatis. Jika ada perubahan yang gagal disimpan, pilih <strong>Coba lagi</strong> sebelum menutup tiket, meskipun kolom lain berhasil disimpan."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",
       "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh. Pilih berkas untuk melihat pratinjaunya; suara dan video diputar di dalam pratinjau.",
       "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Spreadsheet baru</strong> yang menjadi milik tiket. Pilih dokumen yang ditautkan untuk membukanya di Dokumen, tempat berkas dapat diunduh. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>.",
-      "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan.",
+      "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan. Pada tiket dari sumber hanya baca, Anda hanya dapat mengubah label Nessie.",
       "<strong>Aktivitas</strong>: tab ketiga tiket mendaftar apa yang berubah dan siapa yang mengubahnya, terbaru lebih dulu, selama tiket ada. Jika suatu perubahan menyebut sesuatu yang tidak lagi bisa Anda buka, daftar berhenti di situ dan mengatakannya."
     ]
   },
   "checklist": {
     "title": "Daftar periksa",
     "text": [
-      "Daftar periksa memecah sebuah tiket menjadi langkah-langkah, masing-masing dengan ruang untuk apa yang ditemukan. Orang dan agen yang mengerjakan tiket itu memberi tanda pada langkah yang sudah mereka selesaikan."
+      "Daftar periksa memecah sebuah tiket menjadi langkah-langkah, masing-masing dengan ruang untuk apa yang ditemukan. Orang dan agen yang mengerjakan tiket itu memberi tanda pada langkah yang sudah mereka selesaikan.",
+      "Jika tiket hanya bisa dibaca, Anda tidak bisa mengubah daftar periksa. Jika daftar gagal dimuat, coba lagi di sini. Jika daftar gagal dibuat, judul tetap ada di kolomnya.",
+      "Di web, jika teks daftar periksa atau pemeriksaan gagal disimpan, Anda bisa mencoba lagi meski sudah mencentang kotak. Anda bisa memperbaiki judul langkah baru sebelum mencoba lagi."
     ],
     "steps": [
       "Buka tiket dan pilih tab <strong>Daftar periksa</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Pemeriksaan tidak pernah memindahkan tiket: Anda bisa memindahkan tiket ke Selesai meski pemeriksaannya belum dicentang. Memilih tautan dokumen membuka dokumen di Dokumen, tempat berkas dapat diunduh; tautan tidak memberi siapa pun akses ke dokumen yang tidak bisa mereka buka sebelumnya.",
-      "Alur kerja lebih ketat. Alur kerja tidak dapat memindahkan tiket ke Selesai selama sebuah Evaluasi belum dicentang, kecuali hal itu diizinkan di alur kerja dengan alasan, yang diposting di tiket. Evaluasi yang memeriksa situs langsung membuat tiket tetap di luar Selesai untuk semua orang sampai lolos. <live>Verifikasi langsung</live> menjelaskan cara mengaturnya."
+      "Alur kerja lebih ketat. Alur kerja tidak dapat memindahkan tiket ke Selesai selama sebuah Evaluasi belum dicentang, kecuali hal itu diizinkan di alur kerja dengan alasan, yang diposting di tiket. Evaluasi yang memeriksa situs langsung membuat tiket tetap di luar Selesai untuk semua orang sampai lolos. <live>Verifikasi langsung</live> menjelaskan cara mengaturnya.",
+      "Jika pemeriksaan tidak dimuat, pilih Coba lagi. Di web, jika pemeriksaan gagal ditambahkan, Anda dapat mengubah judul atau metodenya sebelum mencoba lagi. Jika tautan gagal disimpan di web, buka kembali editor untuk memperbaikinya dan coba lagi."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Sebuah tiket dianggap selesai ketika mencapai kolom <strong>Selesai</strong>.",
       "<strong>Konfigurasi</strong> → <strong>Arsipkan semua yang selesai</strong> atau <strong>Arsipkan yang lebih dari seminggu</strong> mengeluarkan tiket yang sudah selesai dari Selesai. Tiket tersebut tetap selesai dan muncul kembali dengan <strong>Tampilkan yang diarsipkan</strong>, tempat <strong>Batalkan pengarsipan</strong> mengembalikan satu tiket.",
-      "<strong>Batalkan tugas</strong>, di bagian bawah tiket, mengeluarkannya dari papan. Tiket yang dibatalkan atau gagal dapat dikembalikan dengan <strong>Pulihkan</strong>."
+      "<strong>Batalkan tugas</strong>, di bagian bawah tiket, mengeluarkannya dari papan. Tiket yang dibatalkan atau gagal dapat dikembalikan dengan <strong>Pulihkan</strong>. Tiket yang gagal kembali ke status Sedang dikerjakan. Untuk membatalkan tiket yang sudah selesai, pindahkan dahulu ke kolom aktif."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epik adalah tiket yang memuat tiket lain pada papan yang sama, sehingga pekerjaan yang lebih besar dapat diikuti sebagai satu kesatuan. Sebuah jenis adalah tiket standar atau epik, dipilih saat jenis itu dibuat."
     ],
     "items": [
-      "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik.",
-      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan.",
-      "Sebuah epik tidak dapat berada di dalam epik lain."
+      "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik. Masukkan setidaknya dua karakter atau nomor tiket, lalu pilih dari hasil yang baru.",
+      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan. Tiket dimuat 25 sekaligus. Jika halaman berikutnya gagal dimuat, coba lagi di akhir daftar. Untuk memindahkan tiket ke atas atau ke bawah, gunakan panah di sampingnya atau buka menu tiket di ponsel.",
+      "Sebuah epik tidak dapat berada di dalam epik lain. Anda tidak dapat menambahkan tiket ke epik yang gagal, dibatalkan, atau diarsipkan."
     ]
   },
   "dependencies": {
     "title": "Dependensi",
     "text": [
-      "Dependensi berarti sebuah tiket menunggu tiket lain. Satu tiket bisa bergantung pada beberapa tiket, dan beberapa tiket bisa bergantung padanya, juga antarproyek di tim Anda."
+      "Dependensi berarti sebuah tiket menunggu tiket lain. Satu tiket bisa bergantung pada beberapa tiket, dan beberapa tiket bisa bergantung padanya, juga antarproyek di tim Anda.",
+      "Hasil pencarian menampilkan kolom setiap tiket di papan, atau statusnya jika tiket tidak berada di kolom mana pun. Jika dependensi gagal ditambahkan, jendela pencarian tetap terbuka dan menampilkan alasannya."
     ],
     "steps": [
       "Buka tiket dan temukan <strong>Bergantung pada</strong>.",
-      "Pilih <strong>Tambah dependensi</strong>, cari berdasarkan judul atau nomor, lalu pilih tiket. Ulangi untuk setiap tiket.",
+      "Pilih <strong>Tambah dependensi</strong>, cari berdasarkan judul atau nomor, lalu pilih tiket. Ulangi untuk setiap tiket. Jika pencarian gagal, coba lagi tanpa mengetik ulang teksnya.",
       "Untuk menghapusnya, pilih <strong>Hapus</strong> di sampingnya (tanda silang di ponsel)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Label",
     "text": [
-      "Label adalah tag untuk mengurutkan tiket: sebuah toko, seorang pelanggan, sebuah tim. Label dimiliki oleh papan. Tambahkan dari sebuah tiket, atau di <strong>Pengaturan papan…</strong> → <strong>Label</strong> dengan <strong>Label baru</strong>, tempat setiap label dapat diganti namanya, diwarnai ulang, atau dihapus."
+      "Label adalah tag untuk mengurutkan tiket: sebuah toko, seorang pelanggan, sebuah tim. Label dimiliki oleh papan. Tambahkan dari sebuah tiket, atau di <strong>Pengaturan papan…</strong> → <strong>Label</strong> dengan <strong>Label baru</strong>, tempat setiap label dapat diganti namanya, diwarnai ulang, atau dihapus. Di tiket pada aplikasi web, ketik sebagian nama untuk mencari label papan sebelum membuat label baru. Jika label dalam draf tidak lagi tersedia, hapus label tersebut sebelum membuat tiket. Di ponsel, buka label tiket dan ketik nama label pertama. Di web, pilih label atau tekan Enter untuk membuatnya, lalu ketik nama berikutnya. Daftar tertutup saat Anda beralih ke kolom lain."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Untuk pilihan, tambahkan opsinya. Aktifkan <strong>Tampilkan di kartu</strong> untuk melihat nilainya di papan."
     ],
     "after": [
-      "Jenis sebuah bidang tidak dapat diubah setelah bidang itu ada; tambahkan bidang baru sebagai gantinya. Menghapus bidang juga menghapus nilainya dari setiap tiket di proyek."
+      "Jenis sebuah bidang tidak dapat diubah setelah bidang itu ada; tambahkan bidang baru sebagai gantinya. Menghapus bidang juga menghapus nilainya dari setiap tiket di proyek. Opsi yang dinonaktifkan tetap terlihat di tiket yang menyimpannya hingga Anda menghapus atau menggantinya."
     ]
   },
   "agents": {

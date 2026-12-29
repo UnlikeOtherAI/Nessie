@@ -87,7 +87,7 @@
       "heading": "Povezava dokaže stroj, oseba pa jo potrdi",
       "twoSided": "Povezovanje je dvostranski dokaz. Nessie Computer zahteva od Nessie osemmestno kodo za seznanitev, ki velja deset minut in deluje enkrat; Nessie hrani samo tisto, kar potrebuje, da najde ta poskus. Potek kode ne prekine povezave z že seznanjenim računalnikom.",
       "machine": "Na stroju Nessie Computer ustvari par ključev Ed25519, ga shrani v zaščiteno shrambo operacijskega sistema, dostopno samo lastniku, in zapiše točno podpisano zahtevo na disk <em>preden</em> opravi kateri koli omrežni klic – tako se lahko izgubljen odgovor ponovi z istim pripravljenim ključem in ne tiho poveže dvakrat. Nessie shrani javni ključ in njegov prstni odtis. Zasebnega ključa nikoli ne shrani.",
-      "confirm": "V <strong>Računalniki</strong> odprite <strong>Dodaj računalnik</strong> ali v aplikaciji sledite možnosti <strong>Odpri Nessie za dokončanje</strong>. Vnesite kodo in pred povezovanjem preverite prikazana računalnik in ekipo.",
+      "confirm": "V <strong>Računalniki</strong> odprite <strong>Dodaj računalnik</strong> ali v aplikaciji sledite možnosti <strong>Odpri Nessie za dokončanje</strong>. Vnesite kodo in pred povezovanjem preverite prikazana računalnik in ekipo. Če deljenje ne uspe, lahko poskusite znova, ne da bi ponovno izbirali osebe. Ob ponovni povezavi se obstoječa dovoljenja ohranijo. Spremenite jih na zavihku Ljudje na strani računalnika.",
       "lostKey": "Stroj, ki izgubi ključ, ne more zahtevati nazaj svojega zapisa. Odklopi se in ponovno poveže kot nov računalnik. Menjava ključa je nasprotno ena transakcija, podpisana s starim in novim ključem."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Poiščite svoje računalnike",
     "text": [
-      "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> ali odprite meni avatarja in izberite <strong>Vaše nastavitve</strong> › <strong>Vaši računalniki</strong>. Če računalnika še niste povezali, boste pristali na zavihku za namestitev. Izberite <strong>Računalniki</strong>, da vidite naprave, ki so že v skupni rabi z vami.",
-      "Seznam prikazuje stanje vsakega računalnika, kdaj je bil nazadnje viden, kako ga lahko uporabljate in koliko sej lahko odprete. <strong>Vaš</strong> označuje napravo, ki ste jo povezali. Skupni računalnik navede lastnika, ekipo ali projekt, kjer imate dostop do teh podatkov."
+      "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> ali odprite meni avatarja in izberite <strong>Vaše nastavitve</strong> › <strong>Vaši računalniki</strong>. Računalniki, ki so jih drugi delili z vami, so prikazani nad navodili za nastavitev. Če se seznam ne naloži, izberite <strong>Poskusi znova</strong>.",
+      "Seznam prikazuje stanje vsakega računalnika, kdaj je bil nazadnje viden, kako ga lahko uporabljate in koliko sej lahko odprete. <strong>Vaš</strong> označuje napravo, ki ste jo povezali. Skupni računalnik navede lastnika, ekipo ali projekt, kjer imate dostop do teh podatkov. Meni za skupno rabo je prikazan le, če lahko upravljate računalnik."
     ],
     "items": [
-      "Odprite vrstico za <strong>Pregled</strong>, stanje povezave računalnika in njegova dejanja. Uporabite <strong>Seje</strong> v glavi, da poiščete seje v vseh svojih računalnikih.",
+      "Odprite vrstico. V razdelku <strong>Pregled</strong> vidite stanje povezave in zmožnosti računalnika. Za ogled vseh sej na strani s seznamom izberite <strong>Seje v računalnikih</strong>. Če se naslednje seje ne naložijo, izberite <strong>Poskusi znova</strong>, da naložite manjkajočo stran. Ko ni več novih strani za nalaganje, gumb izgine, naložene seje pa ostanejo vidne.",
       "Za računalnike projekta odprite projektove <strong>Nastavitve</strong> › <strong>Računalniki</strong>. Če sprememba lokalne mape potrebuje vašo odobritev, nad seznamom uporabite <strong>Preglej spremembe</strong>.",
-      "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>."
+      "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>.",
+      "Če je seznam sej prazen, prosite agenta z dostopom do računalnika, naj začne sejo. Če Nessie čaka na T3 Code, naj programa T3 Code in Nessie Computer ostaneta zagnana. Če izberete vir, se sporočilo, da ni sej, nanaša samo na ta vir."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Odprite računalnik iz <strong>Računalniki</strong>.",
       "Za preimenovanje pritisnite ime na vrhu strani, vpišite novo ime in potrdite. Računalnik lahko preimenujejo samo njegovi skrbniki.",
       "Na zavihku <strong>Pregled</strong> preberite <strong>Zdaj</strong>: stanje računalnika in koliko sej teče. <strong>Poglej seje</strong> jih odpre.",
-      "Preberite <strong>Nastavljeno v Nessie</strong> za ime, <strong>Agenti, ki ga smejo uporabljati</strong> in <strong>Kdo ga lahko uporablja</strong>. Skrbniki lahko spremenijo to z <strong>Izberi agente</strong> in <strong>Spremeni</strong>.",
+      "Preberite <strong>Nastavljeno v Nessie</strong> za ime, <strong>Agenti, ki ga smejo uporabljati</strong> in <strong>Kdo ga lahko uporablja</strong>. Skrbniki lahko spremenijo to z <strong>Izberi agente</strong> in <strong>Spremeni</strong>. Če se nastavitve dostopa ne naložijo, izberite <strong>Poskusi znova</strong>, da vidite, katere spremembe so bile shranjene.",
       "Preberite del z naslovom <strong>Nastavljeno na</strong> in imenom računalnika, kjer je zapisano, kaj je dovoljeno na samem stroju: <strong>Mape, ki jih agenti smejo brati</strong>, <strong>Programi, ki jih agenti smejo zagnati (orodja ukazne vrstice)</strong>, <strong>Aplikacije, ki jih agenti smejo uporabljati</strong> in <strong>UI, ki teče na tem računalniku</strong>. To spreminjate v Nessie Computer na tistem stroju, ne v Nessie, in sezname vidijo samo skrbniki računalnika."
     ],
     "after": [
-      "V Nessie Desktop računalnik, ki ga uporabljate, ponuja tudi <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>."
+      "V Nessie Desktop računalnik, ki ga uporabljate, ponuja tudi <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>. Če se stanje ne naloži, izberite <strong>Poskusi znova</strong>, da ga preverite brez ponavljanja dejanja."
     ]
   },
   "activity": {

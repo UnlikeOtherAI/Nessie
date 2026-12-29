@@ -87,7 +87,7 @@
       "heading": "Forbindelse beviser en maskine, og en person bekræfter den",
       "twoSided": "Forbindelse er et tosidet bevis. Nessie Computer beder Nessie om en parringskode med otte cifre, som varer ti minutter og virker én gang; Nessie gemmer kun det, den behøver for at finde forsøget. Når koden udløber, afbrydes forbindelsen til en allerede parret computer ikke.",
       "machine": "På maskinen genererer Nessie Computer et Ed25519-nøglepar, gemmer det i OS-beskyttet lager, der kun er tilgængeligt for ejeren, og skriver den præcise signerede anmodning til disk <em>før</em> den foretager et netværkskald — så et tabt svar kan forsøges igen med den samme forberedte nøgle i stedet for stille at forbinde to gange. Nessie gemmer den offentlige nøgle og dens fingeraftryk. Den gemmer aldrig den private nøgle.",
-      "confirm": "Åbn <strong>Tilføj en computer</strong> i <strong>Computere</strong>, eller følg <strong>Åbn Nessie for at afslutte</strong> fra appen. Indtast koden, og kontrollér den viste computer og det viste team, før du forbinder.",
+      "confirm": "Åbn <strong>Tilføj en computer</strong> i <strong>Computere</strong>, eller følg <strong>Åbn Nessie for at afslutte</strong> fra appen. Indtast koden, og kontrollér den viste computer og det viste team, før du forbinder. Hvis delingen mislykkes, kan du prøve igen uden at vælge personerne på ny. Når du forbinder computeren igen, bevares de eksisterende tilladelser. Du kan ændre dem på fanen Personer på computerens side.",
       "lostKey": "En maskine, der mister sin nøgle, kan ikke genvinde sin post. Den afbrydes og forbindes igen som en ny computer. Nøglerotation er derimod en enkelt transaktion, signeret af både den gamle og den nye nøgle."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Find dine computere",
     "text": [
-      "Vælg dit team, og åbn derefter <strong>Admin</strong> › <strong>Computere</strong>, eller åbn din avatarmenu og vælg <strong>Dine indstillinger</strong> › <strong>Dine computere</strong>. Hvis du ikke har forbundet en computer, lander du på installationsfanen. Vælg <strong>Computere</strong> for at se maskiner, der allerede er delt med dig.",
-      "Listen viser hver computers status, hvornår den sidst blev set, hvordan du kan bruge den, og hvor mange sessioner du kan åbne. <strong>Dine</strong> identificerer en maskine, du har forbundet. En delt computer angiver dens ejer, team eller projekt, hvor du har adgang til oplysningerne."
+      "Vælg dit team, og åbn derefter <strong>Admin</strong> › <strong>Computere</strong>, eller åbn din avatarmenu og vælg <strong>Dine indstillinger</strong> › <strong>Dine computere</strong>. Computere, som andre har delt med dig, vises over vejledningen til opsætning. Hvis listen ikke indlæses, skal du vælge <strong>Prøv igen</strong>.",
+      "Listen viser hver computers status, hvornår den sidst blev set, hvordan du kan bruge den, og hvor mange sessioner du kan åbne. <strong>Dine</strong> identificerer en maskine, du har forbundet. En delt computer angiver dens ejer, team eller projekt, hvor du har adgang til oplysningerne. Delingsmenuen vises kun, hvis du kan administrere computeren."
     ],
     "items": [
-      "Åbn en række for <strong>Oversigt</strong>, computerens forbindelsesstatus og hvad den kan. Brug <strong>Sessioner</strong> i sidehovedet for at finde sessioner på tværs af dine computere.",
+      "Åbn en række for at se computerens forbindelse og funktioner under <strong>Oversigt</strong>. Vælg <strong>Computersessioner</strong> på listesiden for at se sessioner på tværs af computere. Hvis flere sessioner ikke indlæses, skal du vælge <strong>Prøv igen</strong> for at hente den manglende side. Når der ikke er en ny side, forsvinder knappen til at hente flere sessioner. De hentede sessioner er stadig synlige.",
       "For et projekts computere skal du åbne projektets <strong>Indstillinger</strong> › <strong>Computere</strong>. Hvis en lokal mappeændring kræver din godkendelse, skal du bruge <strong>Gennemgå ændringer</strong> over listen.",
-      "<strong>Online</strong> betyder, at maskinen er forbundet. Kontrollér <strong>Personer</strong> og <strong>Agenter</strong> på computerens side for adgang. Hvis maskinen er <strong>Offline</strong> eller <strong>Slået fra</strong>, skal du følge <recovery>Få en computer online igen</recovery>."
+      "<strong>Online</strong> betyder, at maskinen er forbundet. Kontrollér <strong>Personer</strong> og <strong>Agenter</strong> på computerens side for adgang. Hvis maskinen er <strong>Offline</strong> eller <strong>Slået fra</strong>, skal du følge <recovery>Få en computer online igen</recovery>.",
+      "Hvis listen over sessioner er tom, kan du bede en agent med adgang til computeren om at starte en session. Hvis Nessie venter på T3 Code, skal du lade T3 Code og Nessie Computer køre. Hvis du vælger en kilde, gælder beskeden om manglende sessioner kun den kilde."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Åbn computeren under <strong>Computere</strong>.",
       "Hvis du vil omdøbe den, trykker du på navnet øverst på siden, skriver det nye navn og bekræfter. Kun computerens administratorer kan omdøbe den.",
       "Læs <strong>Lige nu</strong> på fanen <strong>Oversigt</strong>: computerens status og hvor mange sessioner der kører. <strong>Se sessioner</strong> åbner dem.",
-      "Læs <strong>Angivet i Nessie</strong> for at se navnet, <strong>Agenter, der må bruge den</strong> og <strong>Hvem der kan bruge den</strong>. Administratorer kan ændre dem med <strong>Vælg agenter</strong> og <strong>Skift</strong>.",
+      "Læs <strong>Angivet i Nessie</strong> for at se navnet, <strong>Agenter, der må bruge den</strong> og <strong>Hvem der kan bruge den</strong>. Administratorer kan ændre dem med <strong>Vælg agenter</strong> og <strong>Skift</strong>. Hvis adgangsindstillingerne ikke indlæses, skal du vælge <strong>Prøv igen</strong> for at se, hvilke ændringer der blev gemt.",
       "Læs afsnittet med overskriften <strong>Angivet på</strong> efterfulgt af computerens navn for det, der er tilladt på selve maskinen: <strong>Mapper agenter må læse</strong>, <strong>Programmer agenter må køre (kommandolinjeværktøjer)</strong>, <strong>Apps agenter må bruge</strong> og <strong>AI, der kører på denne computer</strong>. Du ændrer dem i Nessie Computer på den pågældende maskine, ikke i Nessie, og det er kun computerens administratorer, der ser listerne."
     ],
     "after": [
-      "I Nessie Desktop tilbyder den computer, du bruger, også <strong>Start eller stop Nessie Computer på denne enhed</strong>."
+      "I Nessie Desktop tilbyder den computer, du bruger, også <strong>Start eller stop Nessie Computer på denne enhed</strong>. Hvis status ikke indlæses, kan du vælge „<strong>Prøv igen</strong>“ for at tjekke den uden at gentage handlingen."
     ]
   },
   "activity": {

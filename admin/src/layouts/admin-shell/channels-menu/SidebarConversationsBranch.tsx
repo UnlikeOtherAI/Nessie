@@ -24,7 +24,9 @@ import {
   SIDEBAR_TREE_PAGE_SIZE,
 } from '../../../facades/agents/conversations/sidebar-tree-window'
 import { useSidebarConversationRows } from '../../../facades/agents/conversations/useAgentConversationRows'
-import { splitListState } from '../../../facades/agents/conversations/conversation-list-state'
+import {
+  conversationPageSource, fetchOlderConversations, splitListState,
+} from '../../../facades/agents/conversations/conversation-list-state'
 import { ongoingShowMore, ongoingWindow } from '../../../facades/agents/conversations/ongoing-window'
 import { CONVERSATION_SOURCE_ICONS } from '../../../components/features/agents/conversations/conversation-source-icon'
 
@@ -85,18 +87,13 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     channelId,
   })
   const ongoingQuery = list.ongoing.query
+  const updates = conversationPageSource(ongoingQuery, list.ongoing.rows.length, true)
+  const chats = conversationPageSource(list.query, list.loaded, true)
   const ongoing = ongoingWindow({
-    activeThreadId, expanded: ongoingExpanded, hasNextPage: ongoingQuery.hasNextPage, rows: list.ongoing.rows,
+    activeThreadId, expanded: ongoingExpanded, hasNextPage: updates.hasNextPage, rows: list.ongoing.rows,
   })
-  // Ongoing and the chats stand on their own: a half that failed with no
-  // answer yet keeps its retry note while the other half is drawn. A refetch
-  // error still has the last successful page, which can be empty; only an
-  // error with no previous answer leaves that half unknown.
-  const half = (query: typeof ongoingQuery, rowCount: number) => ({
-    hasNextPage: query.hasNextPage, isError: query.isLoadingError, isPending: query.isPending, rowCount,
-  })
-  const state = splitListState([half(ongoingQuery, list.ongoing.rows.length), half(list.query, list.loaded)])
-  const nothingYet = state === 'empty' && !ongoingQuery.isLoadingError && !list.query.isLoadingError
+  const state = splitListState([updates, chats])
+  const nothingYet = state === 'empty'
   const loadingMore = list.query.isFetchingNextPage
 
   const startConversation = async () => {
@@ -126,7 +123,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       loaded: list.loaded,
     })
     setRevealed(step.target)
-    if (step.fetchNextPage) void list.query.fetchNextPage()
+    if (step.fetchNextPage) fetchOlderConversations(list.query)
   }
 
   // Every loaded Ongoing row, and the next page once those are all shown.
@@ -137,7 +134,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       loaded: list.ongoing.rows.length, shown: ongoing.rows.length,
     })
     setOngoingExpanded(step.expanded)
-    if (step.fetchNextPage) void ongoingQuery.fetchNextPage()
+    if (step.fetchNextPage) fetchOlderConversations(ongoingQuery)
   }
 
   // An Ongoing row carries the mark of what reports into it.
@@ -203,19 +200,25 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   }]
 
   // A half that failed says so where its rows would be, and retries itself.
-  const failedNote = (id: string, query: typeof ongoingQuery): SidebarMenuItem[] => !query.isError ? [] : [{
-    action: { label: t('list.tryAgain'), onPress: () => void query.refetch() },
-    id,
-    kind: 'note',
-    text: t('list.loadFailed'),
-    tone: 'error',
-  }]
+  const failedNote = (
+    id: string, query: typeof ongoingQuery, nextFailed = false,
+  ): SidebarMenuItem[] => {
+    if (!query.isError && !nextFailed) return []
+    const onPress = () => {
+      if (nextFailed) fetchOlderConversations(query)
+      else void query.refetch()
+    }
+    return [{
+      action: { label: t('list.tryAgain'), onPress },
+      id, kind: 'note', text: t('list.loadFailed'), tone: 'error',
+    }]
+  }
 
   // The section stands only when something reports here; then the chats are named too.
-  const ongoingItems: SidebarMenuItem[] = ongoing.rows.length === 0 ? [] : [
+  const ongoingItems: SidebarMenuItem[] = updates.isError || (!ongoing.rows.length && !ongoing.hasMore) ? [] : [
     { id: 'ongoing', kind: 'heading', label: t('list.ongoing') },
     ...ongoing.rows.map((conversation) => row(conversation, true)),
-    ...(ongoing.hasMore ? [{
+    ...(ongoing.hasMore && !updates.nextFailed ? [{
       disabled: ongoingQuery.isFetchingNextPage,
       id: 'ongoing-more',
       kind: 'row' as const,
@@ -225,7 +228,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       testId: 'agent-conversation-ongoing-more',
       tone: 'quiet' as const,
     }] : []),
-    ...(list.conversations.length > 0 || list.query.isPending
+    ...(chats.isError || list.conversations.length > 0 || list.query.isPending
       ? [{ id: 'chats', kind: 'heading' as const, label: t('list.chats') }] : []),
   ]
 
@@ -237,17 +240,17 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       text: t('list.empty'),
       tone: 'quiet' as const,
     }] : []),
-    ...(nothingYet ? [] : failedNote('ongoing-load-failed', ongoingQuery)),
+    ...(nothingYet ? [] : failedNote('ongoing-load-failed', ongoingQuery, updates.nextFailed)),
     ...loadingNote('ongoing-loading', ongoingQuery),
     ...ongoingItems,
-    ...(nothingYet ? [] : failedNote('load-failed', list.query)),
+    ...(nothingYet ? [] : failedNote('load-failed', list.query, chats.nextFailed)),
     ...loadingNote('chats-loading', list.query),
-    ...list.conversations.map((conversation) => row(conversation)),
+    ...(chats.isError ? [] : list.conversations.map((conversation) => row(conversation))),
   ]
 
   return children({
     items,
-    ...(list.hasMore
+    ...(list.hasMore && !chats.isError && !chats.nextFailed
       ? {
         more: {
           // While a page is on its way the row says so, and its name says so too.

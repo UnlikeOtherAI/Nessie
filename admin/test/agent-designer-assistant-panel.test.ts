@@ -25,8 +25,10 @@ test('the agent page contributes Design Assistant to the shared Help rail', () =
   // The assistant is offered to someone who manages the agent; the two widest
   // views (the skill catalogue, the memory reader) keep their width.
   assert.match(page, /<HelpRailLayout/)
-  assert.match(page,
-    /assistant=\{manages && instructionsReadable && view !== 'skills' && view !== 'memories' \? \{/)
+  const condition = "const canAsk = manages && instructionsReadable && documents?.data?.core?.state !== 'draft_pending'"
+    + " && view !== 'skills' && view !== 'memories'"
+  assert.ok(page.replace(/\s+/g, ' ').includes(condition), 'Design Assistant requires readable, settled instructions')
+  assert.match(page, /assistant=\{canAsk \? \{/)
   assert.match(page, /pageContext=\{agentPageAssistantContext\(view, t\)\}/)
   assert.doesNotMatch(page, /DesignerAssistantDock|dockOpen/)
   assert.match(rail, /tone: 'primary'/)

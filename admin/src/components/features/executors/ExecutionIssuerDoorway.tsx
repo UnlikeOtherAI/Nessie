@@ -17,6 +17,7 @@ import { QueryState } from '../../shared/QueryState'
 import { DataTable } from '../../shared/DataTable'
 import { FormError } from '../../shared/FormActions'
 import { ExecutionIssuerReviewFlow } from './ExecutionIssuerReviewFlow'
+import { ExecutionIssuerPermissions } from './ExecutionIssuerReview'
 
 export const useExecutionPanel = ({ executorId, enrollmentId, signal, onSelect }: {
   executorId: string; enrollmentId?: string; signal: AbortSignal; onSelect: (id: string) => void
@@ -88,14 +89,7 @@ const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }
           </QueryState>
           <QueryState query={facade.enrollments} loadingLabel={t('executionIssuer.loading')}
             errorLabel={t('executionIssuer.unavailable')}>
-            {() => <DataTable rows={facade.enrollments.data ?? []} rowKey={row => row.enrollmentId} expandable={false}
-              label={t('executionIssuer.permissions')} empty={<p>{t('executionIssuer.noPermissions')}</p>}
-              columns={[{ key: 'status', header: t('sessions.status'), render: row =>
-                <span data-execution-enrollment={row.enrollmentId}>{t(`executionIssuer.status.${row.status}`)}</span> },
-              { key: 'expires', header: t('retainedImport.expires'), render: row =>
-                new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
-                  .format(new Date(row.expiresAt)) }]}
-              onRowClick={row => onSelect(row.enrollmentId)} rowActionLabel={() => t('executionIssuer.review')} />}
+            {() => <ExecutionIssuerPermissions rows={facade.enrollments.data ?? []} now={now} onSelect={onSelect} />}
           </QueryState>
         </>}
       </QueryState>

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Tell business and tax registrations apart",
+  "changes": [
+    "In Issuer and numbering, each registration field and its Add and Remove controls now identify whether you’re editing a business or tax registration."
+  ]
+}

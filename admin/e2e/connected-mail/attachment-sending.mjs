@@ -1,6 +1,9 @@
+import { gmailUndoJourneys } from './gmail-undo.mjs'
+
 export const attachmentSending = async ({
   adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot,
 }) => {
+  await gmailUndoJourneys(browser, adminUrl)
   for (const viewport of [{ height: 800, name: 'desktop', width: 1280 }, { height: 844, name: 'phone', width: 390 }]) {
     for (const source of ['gmail', 'mailbox']) {
       const fixture = createMailFixtures()

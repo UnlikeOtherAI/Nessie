@@ -17,7 +17,7 @@
       "Every Mac or Windows PC where you are signed in to Nessie, and every Kelpie browser signed in with your account, is listed for you. Only you can see the list."
     ],
     "steps": [
-      "Open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>Browsers</strong>. From <strong>Choose a browser</strong>, you can also press <strong>Manage your browsers</strong>.",
+      "Open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>Browsers</strong>. From <strong>Choose a browser</strong>, you can also press <strong>Manage your browsers</strong>. If the browser list or activity fails to load, select <strong>Retry</strong>. This refreshes the list without repeating any actions.",
       "Under <strong>Your browsers</strong>, press <strong>Disconnect</strong> beside a browser you no longer want Nessie to use, and confirm. It stops accepting work from Nessie, and work already running there is stopped.",
       "To let it work again, press <strong>Allow connection</strong>. It shows as offline until that computer connects again.",
       "Under <strong>Your browser activity</strong>, check what your browsers have done in the team you are in, and press <strong>Stop</strong> beside work that is still running."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Before using the cloud browser",
     "steps": [
-      "A Nessie instance superuser sets up the shared Browserbase account under <strong>Super users → Cloud browsers</strong>. Nessie supplies that account, so you do not connect one and you do not need an API key. Check your prepaid balance in <strong>Credits and billing</strong>. Browser time is billed per started minute at the price shown in browser settings. Nessie pays the fixed monthly subscription.",
+      "A Nessie instance superuser sets up the shared Browserbase account under <strong>Super users → Cloud browsers</strong>. Nessie supplies that account, so you do not connect one and you do not need an API key. Check your prepaid balance in <strong>Credits and billing</strong>. Browser time is billed per started minute at the price shown in browser settings. Nessie pays the fixed monthly subscription. The superuser’s setup form highlights a missing API key or project ID.",
       "If the browser says billing needs attention, choose <strong>Open Billing</strong> or contact your organisation administrator.",
       "Switch on <strong>Browser</strong> under the agent’s <strong>Advanced</strong> → <strong>Access</strong> to allow paid cloud browsing.",
       "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>."

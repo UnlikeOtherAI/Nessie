@@ -166,6 +166,16 @@ export const ComputerDetailContent = (props: ComputerDetailContentProps) => {
         slots={{
           activity: computer.canManage && data.record?.scope.kind === 'private'
             ? <ExecutorStandingAccessPanel executorId={executorId} /> : undefined,
+          agents: data.agentRead && (
+            <QueryState errorLabel={t('agentsLoadFailed')} loadingLabel={t('tabs.agents')} query={data.agentRead}>
+              {() => null}
+            </QueryState>
+          ),
+          people: data.sharingRead && (
+            <QueryState errorLabel={t('sharingLoadFailed')} loadingLabel={t('tabs.people')} query={data.sharingRead}>
+              {() => null}
+            </QueryState>
+          ),
           notice: <ComputerOwnerConfirmation executorId={executorId} />,
           overview: computer.canManage && data.access
             ? <ExecutorLocalMcpPanel descriptorRevisions={data.access.descriptorRevisions ?? []}

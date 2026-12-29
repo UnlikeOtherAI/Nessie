@@ -114,8 +114,8 @@
     "title": "Arkivér en kvittering og registrér udgiften",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>, og vælg <strong>Tilføj kvittering</strong>.",
-      "Vedhæft <strong>Originalfil</strong> med <strong>Vælg fil</strong>: XML, PDF, JPEG eller PNG, op til 10 MiB. På en telefon kan du bruge <strong>Tag et billede af kvitteringen</strong>. Kontrollér, at datoen og totalen kan læses.",
-      "Hvis du vil, kan du vælge <strong>Læs kvitteringens oplysninger</strong> for at udfylde forhandler, dato, valuta, total og trykt moms. Det bruger dit teams model, kan medføre omkostninger og virker ikke for XML. Kontrollér hver værdi.",
+      "Vedhæft <strong>Originalfil</strong> med <strong>Vælg fil</strong>: XML, PDF, JPEG eller PNG, op til 10 MiB. På en telefon kan du bruge <strong>Tag et billede af kvitteringen</strong>. Kontrollér, at datoen og totalen kan læses. Når du har valgt en fil eller taget et billede, beder webappen om bekræftelse, før du kasserer ændringerne, selv om du ikke har skrevet noget.",
+      "Hvis du vil, kan du vælge <strong>Læs kvitteringens oplysninger</strong> for at udfylde forhandler, dato, valuta, total og trykt moms. Det bruger dit teams model, kan medføre omkostninger og virker ikke for XML. Kontrollér hver værdi. Hvis scanningen viser en anden valuta end den, du har valgt, skal du selv indtaste totalbeløbet og momsen.",
       "Indtast <strong>Beskrivelse</strong>, <strong>Dato</strong>, <strong>Valuta</strong> og <strong>Beløb</strong> som vist på kvitteringen, samt eventuel <strong>Gemt leverandør</strong> og andre oplysninger, og gem derefter. Hvis filen allerede er arkiveret, vælger du <strong>Åbn gemt kvittering</strong>.",
       "Åbn den gemte kvittering, og vælg <strong>Registrér udgift</strong>. Vælg en <strong>Konto</strong> i kvitteringens valuta og <strong>Betalingsdato</strong>. Udgiften registreres, og kvitteringen flyttes til <strong>Registreret</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Min løn og udgifter</strong>, og vælg <strong>Tilføj kvittering</strong> under <strong>Kvitteringer</strong>.",
-      "Vedhæft filen, og udfyld oplysningerne. Under <strong>Hvem betalte?</strong> vælger du <strong>Jeg betalte selv</strong> eller <strong>Virksomheden (kort eller konto)</strong>.",
+      "Vedhæft filen, og udfyld oplysningerne. Under <strong>Hvem betalte?</strong> vælger du <strong>Jeg betalte selv</strong> eller <strong>Virksomheden (kort eller konto)</strong>. Hvis scanningen viser en anden valuta end den, du har valgt, skal du selv indtaste totalbeløbet og momsen.",
       "Vælg <strong>Send til bogholderi</strong>. Kvitteringen viser <strong>Sendt til bogholderi</strong> og derefter <strong>Accepteret</strong> eller <strong>Sendt tilbage til dig</strong>.",
       "Hvis den sendes tilbage, retter du den og vælger <strong>Send til bogholderi</strong> igen. <strong>Tidligere indsendelser</strong> viser de tidligere oplysninger og begrundelsen. Originalfilen bliver vedhæftet."
     ],
@@ -176,7 +176,7 @@
     "title": "Kontrollér, om en ubekræftet gemning gik igennem",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Månedsafslutning</strong>, og vælg <strong>Slå en Finance-handling op</strong>.",
-      "Indtast <strong>Handlingsnøgle</strong>, eller vælg en af de viste nøgler til ubekræftede gemninger.",
+      "Indtast <strong>Handlingsnøgle</strong>, eller vælg en af de viste nøgler til ubekræftede gemninger. Når du åbner et link til en anden handling, erstatter resultatet det forrige.",
       "Vælg <strong>Søg i poster</strong>. Finance viser, hvornår den blev registreret, med <strong>Åbn post</strong>, eller siger, at handlingen ikke er tilgængelig."
     ],
     "after": [

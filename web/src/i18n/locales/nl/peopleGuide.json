@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Mensen</strong> → <strong>Overzicht</strong> onder <strong>Personen en organisatie</strong>: wanneer er uitnodigingen wachten, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
       ],
       "after": [
-        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw."
+        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw. Als Nessie je toegangsrechten voor de organisatie of de lijst met teams niet kan laden, kies je Opnieuw proberen."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Verschijnt onder <strong>Admin</strong> → <strong>Mensen</strong> <strong>Automatische teamtoegang na inloggen</strong>, dan kun je een geverifieerd bedrijfs-e-maildomein gebruiken om mensen bij het inloggen aan teams toe te voegen."
       ],
       "steps": [
-        "Druk als organisatiebeheerder op <strong>Domein toevoegen</strong> en voer een domein in dat je organisatie beheert.",
+        "Voer als beheerder een e-maildomein in dat je organisatie beheert, bijvoorbeeld example.com. Kies <strong>Domein toevoegen</strong>.",
         "Voeg het TXT-record dat Nessie geeft toe aan je DNS. Druk op <strong>DNS nu controleren</strong> en controleer minstens tien minuten later opnieuw.",
-        "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>."
+        "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>. Als de teamselectie verandert en het bevestigingsvenster sluit, controleer dan de teams voordat je het opnieuw probeert."
       ],
       "after": [
         "Mensen worden lid van de gekozen teams. Bestaande leden die overeenkomen, worden na inschakelen op de achtergrond toegevoegd. Pauzeren van de regel stopt het toevoegen van nieuwe mensen. Mensen die al lid zijn, behouden hun toegang."
@@ -111,7 +111,7 @@
       "steps": [
         "Open het project, daarna <strong>Instellingen</strong> → <strong>Mensen</strong>, en druk op <strong>Gast uitnodigen</strong>. Of druk in <strong>Admin</strong> → <strong>Mensen</strong> op <strong>Mensen uitnodigen</strong> en kies <strong>Gast uitnodigen</strong>.",
         "Vul het e-mailadres in en, als je wilt, de naam.",
-        "Vink de projecten aan waarin de gast gaat werken en druk op <strong>Uitnodiging verzenden</strong>."
+        "Als de lijst niet wordt geladen, probeer het dan opnieuw en controleer vóór het versturen welke projecten nog zijn geselecteerd. Vink de projecten aan waarin de gast gaat werken en druk op <strong>Uitnodiging verzenden</strong>."
       ],
       "after": [
         "Een gast ziet de open kanalen van het project en de privékanalen waaraan de gast is toegevoegd. Wil je iets voor de gast verborgen houden, maak het kanaal of de documentruimte dan privé en voeg de gast niet toe.",
@@ -137,7 +137,7 @@
       "title": "Het juiste toegangsniveau kiezen",
       "text": [
         "Kies onder Beheer → Personen welke onderdelen standaard toegankelijk zijn. Open een lid om toegang tot een onderdeel toe te staan of te weigeren. De standaardinstellingen gelden ook voor nieuwe leden. Documenten en kanalen blijven beschikbaar. Voor financiën gelden afzonderlijke rechten.",
-        "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen."
+        "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen. Als de wijziging mislukt, zie je de laatst opgeslagen rol en kun je het opnieuw proberen."
       ],
       "items": [
         "<strong>Eigenaar</strong> en <strong>Beheerder</strong> zijn beheerrollen. Eigenaren en beheerders van de organisatie kunnen de organisatie beheren en bij gehoste facturering de betalingen regelen. Een teambeheerrol geldt voor dat team.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Ga naar <strong>Agenda</strong>, druk op <strong>Instellen</strong> en voeg je <strong>Ploegen</strong>, <strong>Locaties</strong> en <strong>Voertuigen en ruimtes</strong> toe. Dat is de moeite waard voor wat je elke week gebruikt. Voor de rest typ je de locatie en kies je de mensen onderweg.",
-        "Druk op <strong>Diensten</strong> en daarna op <strong>Nieuwe dienst</strong>. Geef hem een titel en een tijd, kies de ploeg of de mensen, en zeg waar hij is.",
-        "Voeg toe wat er verder nodig is. <strong>Reis</strong> plant de heen- en terugreis. <strong>Voertuigen, ruimtes en apparatuur</strong> houdt een bestelwagen voor de dienst vrij. <strong>Project, ticket of klant</strong> koppelt hem aan het werk. <strong>Herhalen</strong> zorgt dat hij elke week terugkomt, of op werkdagen en vrije dagen.",
-        "Druk op <strong>Opslaan als concept</strong> zolang je nog aan het plannen bent. Als de week klopt, druk je erboven op <strong>Publiceren</strong>, en iedereen wordt één keer op de hoogte gebracht.",
-        "Bekijk dezelfde week per <strong>Persoon</strong>, <strong>Ploeg</strong>, <strong>Project</strong>, <strong>Locatie</strong> of <strong>Voertuig of ruimte</strong>. Sleep een dienst naar een andere dag of een andere rij om hem te verplaatsen. <strong>Deze week kopiëren</strong> plant de volgende weken op dezelfde manier."
+        "Druk op <strong>Diensten</strong> en daarna op <strong>Nieuwe dienst</strong>. Geef hem een titel en een tijd, kies de ploeg of de mensen, en zeg waar hij is. De dag- en maandweergave gebruiken de gekozen datum. De week- en lijstweergave gebruiken vandaag als die dag zichtbaar is, anders de eerste getoonde dag.",
+        "Voeg toe wat er verder nodig is. <strong>Reis</strong> plant de heen- en terugreis. <strong>Voertuigen, ruimtes en apparatuur</strong> houdt een bestelwagen voor de dienst vrij. <strong>Project, ticket of klant</strong> koppelt hem aan het werk. <strong>Herhalen</strong> zorgt dat hij elke week terugkomt, of op werkdagen en vrije dagen. Als de zoekresultaten voor klanten onvolledig zijn, probeer het dan opnieuw of kies een van de getoonde klanten.",
+        "Druk op <strong>Opslaan als concept</strong> zolang je nog aan het plannen bent. Als de week klopt, druk je erboven op <strong>Publiceren</strong>, en iedereen wordt één keer op de hoogte gebracht. Op het web sla je met Enter in het titelveld een concept op. Publiceer de ritten vanuit de dienst. Je kunt voor beide ritten de bestuurder en afstand wijzigen, voor de heenrit de vertrektijd en vertrekplaats en voor de terugrit de aankomsttijd en aankomstplaats.",
+        "Bekijk dezelfde week per <strong>Persoon</strong>, <strong>Ploeg</strong>, <strong>Project</strong>, <strong>Locatie</strong> of <strong>Voertuig of ruimte</strong>. Sleep een dienst naar een andere dag of een andere rij om hem te verplaatsen. <strong>Deze week kopiëren</strong> plant de volgende weken op dezelfde manier. Als het kopiëren stopt, blijven alleen de weken die nog niet aan de beurt waren geselecteerd. Controleer of er al concepten staan in de week die de waarschuwing noemt voordat je die opnieuw kiest."
       ],
       "after": [
         "Nessie markeert wat de moeite waard is om even naar te kijken: iemand die tegelijk op twee diensten staat, afwezig is of buiten zijn werktijd valt, een reis die te kort is, te weinig rust, een bestelwagen die twee keer is ingepland, of te weinig mensen. Het waarschuwt je en houdt je nooit tegen.",
         "Wie een dienst heeft gepland, krijgt bericht als iemand erin niet kan. Als een dienst nog mensen nodig heeft, kan iedereen in het team op <strong>Neem deze dienst</strong> drukken.",
-        "Wat gepland staat voor een project, ticket of klant, staat ook op de eigen pagina daarvan, onder <strong>Gepland</strong>."
+        "Wat gepland staat voor een project, ticket of klant, staat ook op de eigen pagina daarvan, onder <strong>Gepland</strong>.",
+        "Als je op het web een terugkerende afspraak of dienst verwijdert, is telkens alleen die datum geselecteerd. Wil je ook andere datums verwijderen, selecteer die dan opnieuw.",
+        "In de dagweergave ga je met de pijlen één dag vooruit of terug. Je publiceert alleen de concepten voor die dag. Is de locatie opgeslagen maar de dienst niet? Laat de opgeslagen locatie geselecteerd en probeer het opnieuw."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Elke persoon kiest wat het team van zijn of haar agenda ziet: <strong>Titels, locaties en gasten</strong>, <strong>Titels en locaties</strong>, <strong>Alleen bezet</strong> of <strong>Niets</strong>. Niemand kan die keuze voor iemand anders wijzigen, ook geen eigenaar of beheerder. Werktijden en verlof worden altijd getoond."
       ],
       "steps": [
-        "Open <strong>Clients</strong> en druk onder <strong>Agenda’s</strong> op <strong>Team</strong>. Om ook je eigen tijd te tonen, druk je op <strong>Instellen</strong> en daarna op <strong>Google Calendar koppelen</strong> of <strong>Outlook koppelen</strong>. Je account staat daarna onder <strong>Agenda’s</strong>: druk erop om je eigen week te openen.",
+        "Open <strong>Clients</strong> en druk onder <strong>Agenda’s</strong> op <strong>Team</strong>. Om ook je eigen tijd te tonen, druk je op <strong>Instellen</strong> en daarna op <strong>Google Calendar koppelen</strong> of <strong>Outlook koppelen</strong>. Je account staat daarna onder <strong>Agenda’s</strong>: druk erop om je eigen week te openen. Ook als je al een agenda in Nessie bijhoudt, kun je een account koppelen. Probeer het hier opnieuw als de opties niet laden. Je ziet hier alleen aanbieders waarvoor toegang tot de agenda is goedgekeurd.",
         "Kies <strong>Dag</strong>, <strong>Week</strong> of <strong>Maand</strong>. In de maandweergave zie je hoe vol elke dag is en wie er afwezig is. Druk op een dag om de uren te zien. Druk op <strong>Iedereen</strong> om de mensen te kiezen die je wilt tonen, of druk op een naam om de week van die persoon te zien.",
-        "Controleer onder <strong>Instellen</strong> <strong>Jouw werktijden</strong>. Die staan standaard op maandag tot en met vrijdag, 09:00 tot 17:00: wijzig de tijden, of vink een dag uit die je niet werkt. Voeg vakantiedagen toe onder <strong>Verlof</strong>. Je werktijden staan in je eigen tijdzone.",
-        "Kies hoe lang de vergadering duurt: <strong>30 min</strong>, <strong>1 u</strong> of <strong>2 u</strong>. Druk daarna op een groen blok in <strong>Vrij voor iedereen</strong> of druk op <strong>Vergadering plannen</strong>.",
-        "Geef de vergadering een titel, controleer de gasten en druk op <strong>Aanmaken en uitnodigen</strong>. De vergadering komt in je eigen agenda, en je agenda verstuurt de uitnodigingen."
+        "Controleer onder <strong>Instellen</strong> <strong>Jouw werktijden</strong>. Die staan standaard op maandag tot en met vrijdag, 09:00 tot 17:00: wijzig de tijden, of vink een dag uit die je niet werkt. Voeg vakantiedagen toe onder <strong>Verlof</strong>. Je werktijden staan in je eigen tijdzone. Lukt het opslaan niet, probeer dan de instelling uit de waarschuwing opnieuw op te slaan.",
+        "Kies hoe lang de vergadering duurt: <strong>30 min</strong>, <strong>1 u</strong> of <strong>2 u</strong>. Druk daarna op een groen blok in <strong>Vrij voor iedereen</strong> of druk op <strong>Vergadering plannen</strong>. Als er geen agenda-aanbieder beschikbaar is, laat Nessie je dat vooraf weten. Een alleen-lezenagenda kan je vrije tijden tonen, maar je kunt er geen vergaderingen in plannen.",
+        "Sta voor het plannen van een vergadering wijzigingen toe in precies één Google- of Outlook-agenda in dit team. Als je iets moet instellen, laat Nessie je zien wat je moet doen voordat je de gegevens invult. Geef de vergadering een titel, controleer de gasten en druk op <strong>Aanmaken en uitnodigen</strong>. De vergadering komt in je eigen agenda, en je agenda verstuurt de uitnodigingen."
       ],
       "after": [
         "Een rij met <strong>Geen agenda gekoppeld</strong>, <strong>Agenda kan nu niet worden gelezen</strong> of <strong>Toont het team niets van hun agenda</strong> telt nooit als vrij. Je kunt die persoon wel nog uitnodigen.",
@@ -217,13 +219,13 @@
         "Een afspraak neemt alleen tijd in van de mensen die erin worden genoemd. Vink <strong>Iedereen in het team</strong> aan voor een bedrijfsvrije dag, of vink niemand aan voor een datum die alleen een herinnering is. Er wordt niets naar iemand verstuurd."
       ],
       "steps": [
-        "Ga naar <strong>Agenda</strong>, druk op <strong>Instellen</strong> en daarna op <strong>Agenda’s</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>.",
+        "Ga naar <strong>Agenda</strong>, druk op <strong>Instellen</strong> en daarna op <strong>Agenda’s</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>. Probeer het opnieuw als de projecten niet laden. Is je project niet meer beschikbaar, kies dan een ander project of het hele team.",
         "Op <strong>Team</strong> verschijnt de agenda als een rij boven de mensen. Druk op het plusteken naast de naam om een afspraak toe te voegen. Hij staat ook in het menu onder <strong>Agenda’s</strong>: druk daar op om alleen die agenda te zien.",
         "Geef de afspraak een titel en een tijd, voeg de mensen toe van wie de tijd wordt genomen, en druk op <strong>Publiceren</strong>. Vink <strong>Deze mensen zijn afwezig</strong> aan voor een vrije dag, zodat ze als afwezig worden getoond. Druk op <strong>Herhalen</strong> voor iets dat elke week of elke maand terugkomt.",
         "Druk op een afspraak om hem te openen, en daarna op <strong>Wijzigen</strong> of <strong>Verwijderen</strong>. Onder <strong>Instellen</strong> geeft <strong>Hernoemen</strong> een agenda een nieuwe naam, <strong>Verwijderen</strong> verwijdert die met de afspraken, en <strong>Wie kan ze wijzigen</strong> houdt een teamagenda beperkt tot een paar mensen."
       ],
       "after": [
-        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>."
+        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>. Als Nessie je agenda-accounts niet kan controleren, probeer het dan hier opnieuw."
       ]
     },
     "supervised": {

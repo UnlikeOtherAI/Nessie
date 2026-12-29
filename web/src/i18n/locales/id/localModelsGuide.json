@@ -114,6 +114,7 @@
     "steps": [
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
       "Buka kolom model. Di bawah <strong>Komputer Anda</strong>, pilih modelnya; model dari server yang Anda tambahkan dinamai sesuai server, seperti “Studio GPU · qwen3:8b”. Mengetik di kolom mencari berdasarkan salah satu nama.",
+      "Jika Nessie meminta ukuran jendela konteks, masukkan jumlah token yang ditetapkan untuk model ini di komputer ini dan pilih <strong>Simpan konteks</strong>.",
       "Pilihan tersimpan dengan sendirinya."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Jika peramban tidak terbuka, baca pesan merah di dialog. <strong>Periksa lagi</strong> menyimpan nama yang Anda ketik dan mengulang pemeriksaan. Pembaruan komputer, koneksi server, dan masalah akun memiliki pesan yang berbeda.",
       "Koneksi juga berfungsi dengan Nessie yang di-hosting: Nessie yang di-hosting tidak masuk ke OpenAI dan tidak menerima kredensial ChatGPT Anda. Komputer Anda harus tetap menyala dan terhubung.",
       "Setiap koneksi memiliki proses masuknya sendiri. Keluar akan menghapus kredensial koneksi itu dari komputer ini. Pekerjaan latar belakang tetap nonaktif sampai Anda mengizinkannya secara eksplisit.",
-      "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Designer Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada.",
+      "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Designer Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada. Jika pilihan atau daftar model berubah, tunggu hingga Nessie memperbarui daftar, lalu pilih lagi.",
       "Kontrol model yang sama juga ada di <strong>Admin</strong> › <strong>Komputer</strong>: buka komputer dan paket ChatGPT-nya. Kredensial akun Anda dan permintaan ke OpenAI tetap berada di Nessie Computer saat Anda mengubah model di Nessie."
     ]
   },

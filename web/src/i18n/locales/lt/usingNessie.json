@@ -5,7 +5,8 @@
       "text": [
         "Atidarę savo komandos Nessie adresą pradedate skiltyje <strong>Kanalai</strong>. Kompiuteryje naudokite navigaciją kairėje, o telefone – skirtukus apačioje, kad pereitumėte tarp sričių. Telefono naršyklėje, jei skirtukas nematomas, patikrinkite <strong>Daugiau</strong>.",
         "Grįžkite į <strong>Kanalai</strong>, kad <conversations>tęstumėte pokalbį</conversations>, atidarykite <strong>Projektai</strong>, kad <projects>rastumėte projektą</projects>, arba atidarykite <strong>Docs</strong>, kad <documents>rastumėte failą</documents>.",
-        "Naudokite <strong>Naujausi kanalai</strong>, kad grįžtumėte į aplankytą pokalbį. Kompiuteryje viršutinėje juostoje naudokite <strong>Atgal</strong> ir <strong>Pirmyn</strong>, kad grįžtumėte per aplankytas vietas."
+        "Naudokite <strong>Naujausi kanalai</strong>, kad grįžtumėte į aplankytą pokalbį. Kompiuteryje viršutinėje juostoje naudokite <strong>Atgal</strong> ir <strong>Pirmyn</strong>, kad grįžtumėte per aplankytas vietas.",
+        "Kai žiniatinklio versijoje pereinate į kitą puslapį, „Nessie“ atšaukia laukiantį ekrano skaitytuvo pranešimą apie ankstesnio puslapio pavadinimą. Jei naujas puslapis dar įkeliamas, „Nessie“ palaukia, kol pasirodys jo antraštė, ir tada ją perskaito."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "<strong>Įspėjimų</strong> varpelis rodo, kam reikia jūsų dėmesio, pavyzdžiui, paminėjimus, kvietimus ir patvirtinimo užklausas. Kompiuteryje pasirinkite jį viršutinėje juostoje, kad pamatytumėte naujausius įspėjimus, tada pasirinkite <strong>Rodyti visus</strong>, kad pamatytumėte visą sąrašą. Telefone eikite į <strong>Kanalai</strong> ir antraštėje palieskite varpelį, kad atidarytumėte sąrašą."
       ],
       "items": [
-        "Atidarykite įspėjimą, kad pažymėtumėte jį kaip perskaitytą ir pereitumėte į nurodytą elementą.",
-        "Puslapyje <strong>Įspėjimai</strong> pasirinkite <strong>Tik neskaityti</strong>, kad pamatytumėte, kas liko. Pasirinkite <strong>Pažymėti visus kaip perskaitytus</strong>, kad kartu išvalytumėte neskaitytus įspėjimus."
+        "Atidarykite įspėjimą, kad pažymėtumėte jį kaip perskaitytą ir pereitumėte į nurodytą elementą. Jei „iOS“ programėlėje nepavyksta pažymėti pranešimo kaip perskaityto, bandykite dar kartą paspaudę po juo esantį mygtuką. Jei po klaidos „Android“ įspėjimas lieka neperskaitytas, bandykite dar kartą šalia įspėjimo. Nuoroda iš naujo neatsidarys.",
+        "Puslapyje <strong>Įspėjimai</strong> pasirinkite <strong>Tik neskaityti</strong>, kad pamatytumėte, kas liko. Pasirinkite <strong>Pažymėti visus kaip perskaitytus</strong>, kad kartu išvalytumėte neskaitytus įspėjimus. Pakeitus filtrą, pirmiausia rodomi naujausi įspėjimai. Kai visus pranešimus pažymite kaip perskaitytus, neskaitytų pranešimų sąrašas grįžta į pirmąjį puslapį. Jei matote neskaitytų pranešimų, galite visus pažymėti kaip skaitytus, net jei jų skaičius nerodomas. Jei nepavyksta, bandykite dar kartą tame pačiame sąraše."
       ],
       "after": [
+        "Jei kitame įrenginyje perskaitysite visus ankstesnio puslapio įspėjimus, žiniatinklyje „Nessie“ parodys naujausius neperskaitytus įspėjimus. Mobiliojoje programėlėje atnaujinus neperskaitytų įspėjimų sąrašą iš jo dingsta naujausi įspėjimai, kuriuos perskaitėte kitame įrenginyje. Jei „Android“ nepavyksta įkelti daugiau įspėjimų, gijų ar baigtų paleidiklių, bandykite dar kartą sąrašo pabaigoje. Jūsų vieta sąraše išliks.",
         "Neskaitytus pokalbius ir atsakymus rasite <inbox>Gautuosiuose</inbox> skilties <strong>Kanalai</strong> viršuje. Apie valdiklius žr. <conversations>pokalbių skaitymas ir valdymas</conversations>, apie pranešimus — <settings>Jūsų nustatymai</settings>."
       ]
     },

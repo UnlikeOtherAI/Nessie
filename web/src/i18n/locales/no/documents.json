@@ -27,7 +27,8 @@
         "<strong>Liste</strong> — én mappe om gangen, med dato for endring, størrelse og type for hvert element."
       ],
       "after": [
-        "Klikk eller trykk én gang på et dokument for å åpne det fra dokumenttreet eller menyen <strong>Dokumenter</strong> i et prosjekt.",
+        "Klikk eller trykk én gang på et dokument for å åpne det fra dokumenttreet eller menyen <strong>Dokumenter</strong> i et prosjekt. Velg en mappe over dokumenttittelen for å se innholdet.",
+        "Høyreklikk på en mappe i den første kolonnen eller trykk og hold på den for å åpne menyen. Høyreklikk på et tomt sted i kolonnen for å oppdatere den.",
         "<strong>Sorter</strong> ordner en mappe etter navn, dato for endring, dato for opprettelse, størrelse eller type. Linjen nederst teller hva som er i mappen, og viser hvor mye av organisasjonens lagringsplass som er brukt."
       ]
     },
@@ -49,7 +50,7 @@
         "Les detaljene. Trykk på stien ved siden av <strong>Hvor</strong> for å gå til den mappen, eller trykk <strong>Del</strong> for å endre hvem som har tilgang."
       ],
       "items": [
-        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Opprettet</strong> og <strong>Endret</strong> beskriver elementet. En mappe viser også hva den <strong>Inneholder</strong>.",
+        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Opprettet</strong> og <strong>Endret</strong> beskriver elementet. En mappe viser også hva den <strong>Inneholder</strong>. Hvis mappen tilhører en sak, kan du åpne saken her.",
         "<strong>På disk</strong> vises når elementet tar mer lagringsplass enn størrelsen, for eksempel fordi tidligere versjoner beholdes.",
         "<strong>Deling</strong> sier med enkle ord hvem som kan se det.",
         "<strong>Søk</strong> sier <strong>Søkbar</strong>, <strong>Indekserer…</strong> eller <strong>Forbereder søk…</strong>. For en mappe teller den hva som er søkbart, fortsatt indekseres og ikke er indeksert.",
@@ -61,7 +62,7 @@
       "title": "Sist brukt, Delt med meg, Mine dokumenter, Tabeller, Agenter og områder",
       "items": [
         "<strong>Sist brukt</strong> — det du og teamet ditt redigerte sist, nyeste først.",
-        "<strong>Delt med meg</strong> — dokumenter andre delte direkte med deg. Tallet ved siden av teller dem.",
+        "<strong>Delt med meg</strong> — dokumenter andre delte direkte med deg. Tallet ved siden av teller dem. I Sist brukt og Delt med meg kan du høyreklikke på et element eller trykke og holde på det for å se handlingene og lese versjonsloggen uten å forlate listen.",
         "<strong>Mine dokumenter</strong> — dine egne dokumenter. Bare du ser dem, og de du deler dem med.",
         "<strong>Tabeller</strong> — teamets lister med en kolonne for hver opplysning, holdt adskilt fra mappene. Se <tables>tabeller</tables>.",
         "<strong>Prosjekter</strong> — én mappe for hvert prosjekt du er i. Alle i prosjektet ser den. Organisasjonens eiere og administratorer kan også lese prosjektmapper i det valgte teamet uten å bli med i prosjektet.",
@@ -77,7 +78,7 @@
       "steps": [
         "Åpne Dokumenter og velg <strong>Ny</strong> → <strong>Område…</strong>, eller trykk på <strong>+</strong> ved siden av <strong>Områder</strong> i treet.",
         "Gi det et <strong>Navn</strong>.",
-        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er bare åpne for deg og personene og agentene du legger til. Et <strong>Team</strong>-område åpnes også for agenter som arbeider i teamets kanaler.",
+        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er bare åpne for deg og personene og agentene du legger til. Et <strong>Team</strong>-område åpnes også for agenter som arbeider i teamets kanaler. Hvis du velger synligheten Prosjekt, velger du prosjektet som skal gi medlemmene tilgang.",
         "Hak av for de <strong>Agentene</strong> som skal kunne lese og skrive i det.",
         "Trykk på <strong>Opprett område</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Endre hvem som er i et område",
       "text": [
-        "Åpne området og trykk på <strong>Deling &amp; innstillinger</strong> (glidebryterknappen i verktøylinjen), eller velg <strong>Deling &amp; innstillinger…</strong> fra menyen. Der endrer du navn, beskrivelse og synlighet, legger til eller fjerner <strong>Personer med tilgang</strong> og <strong>Agenter med tilgang</strong>, og slår på <strong>Begrens redigering</strong>, slik at bare de du lister opp, kan endre noe; alle andre kan fortsatt lese. Hver endring lagres etter hvert som du gjør den."
+        "Åpne området og trykk på <strong>Deling &amp; innstillinger</strong> (glidebryterknappen i verktøylinjen), eller velg <strong>Deling &amp; innstillinger…</strong> fra menyen. Der endrer du navn, beskrivelse og synlighet, legger til eller fjerner <strong>Personer med tilgang</strong> og <strong>Agenter med tilgang</strong>, og slår på <strong>Begrens redigering</strong>, slik at bare de du lister opp, kan endre noe; alle andre kan fortsatt lese. Hver endring lagres etter hvert som du gjør den. I trevisningen gjelder endringene området du åpnet menyen for, selv om du ser på et annet område.",
+        "Hvis en endring av tilgangen mislykkes, gjenopprettes den forrige innstillingen. Du kan prøve samme endring på nytt. Hvis listen over personer eller agenter ikke lastes inn, kan du laste inn bare den listen på nytt.",
+        "Hvis du kan redigere et område, velger du <strong>Slett</strong> i menyen for området. Kontroller mappenavnet før du bekrefter. Området og alt innholdet forsvinner fra Dokumenter for alle som hadde tilgang."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Skriv en tittel. Et nytt dokument åpnes i redigeringsverktøyet; et spreadsheet åpnes klart til bruk. For et nettsted eller en wireframe sier du i stedet hva det skal brukes til."
       ],
       "after": [
-        "Høyreklikk på en tom del av en mappe for de samme valgene. En tom mappe viser også knapper for dem som hører hjemme i den.",
+        "Høyreklikk på en tom del av en mappe for de samme valgene. En tom mappe viser også knapper for dem som hører hjemme i den. Hvis mappen ikke kan opprettes, blir navnet stående i feltet. Du kan prøve på nytt eller avbryte.",
         "En tabell lagres ikke i mappen: den åpnes i <strong>Tabeller</strong>, og en tabell laget i et prosjekts mappe hører til det prosjektet."
       ]
     },
     "write": {
       "title": "Skriv og publiser et dokument",
       "steps": [
-        "Åpne dokumentet og trykk på <strong>Rediger</strong>.",
-        "Skriv. I et dokument som allerede finnes, lagres endringene dine mens du skriver.",
-        "Trykk på <strong>Publiser</strong> når det er klart for andre, eller behold det som et utkast. Trykk på <strong>Ferdig</strong> for å slutte å redigere."
+        "Åpne dokumentet og trykk på <strong>Rediger</strong>. Skjermlesere kjenner igjen den lagrede teksten som et dokument og redigeringsområdet som et tekstfelt.",
+        "Skriv. I et dokument som allerede finnes, lagres endringene dine mens du skriver. Skriv inn en tittel på 1 til 240 tegn før du avslutter redigeringen. En versjonskommentar kan inneholde opptil 1 000 tegn. Hvis noen andre lagrer først, venter du til endringene deres er lastet inn. Prøv igjen ved behov. Dokumenttittelen oppdateres også i mappen.",
+        "Trykk på <strong>Publiser</strong> når det er klart for andre, eller behold det som et utkast. Trykk på <strong>Ferdig</strong> for å slutte å redigere. Hvis den siste lagringen mislykkes, forblir redigeringsverktøyet åpent slik at du kan prøve igjen."
       ],
       "items": [
         "Du kan publisere vanlige dokumenter fra Dokumenter for en agent du eier, i tråd med organisasjonens godkjenningsregler. I samtalen åpner du godkjenningskortet for å se om den gjennomgåtte versjonen ble publisert. Hvis dokumentet er endret, eller tilgangen din er avsluttet, forklarer kortet hvorfor publiseringen stoppet. Kontroller dokumentet og tilgangen din før du ber om en ny gjennomgang.",
         "<strong>Utkast.</strong> Et dokument merket <strong>Utkast</strong> er ikke publisert ennå. Søk finner det først når det er publisert. Endringer lagres i det samme utkastet frem til det publiseres.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellomrom gjør hver til en merkelapp du kan finne dokumenter etter.",
-        "<strong>Lenker mellom dokumenter.</strong> Skriv <strong>[[</strong> og begynnelsen på en tittel for å lenke til et annet dokument. Finnes det ikke ennå, tilbyr Nessie å opprette det. Et dokument lister dokumentene som lenker til det, under <strong>Lenket fra</strong>.",
+        "<strong>Lenker mellom dokumenter.</strong> Skriv <strong>[[</strong> og begynnelsen på en tittel for å lenke til et annet dokument. Finnes det ikke ennå, tilbyr Nessie å opprette det. Et dokument lister dokumentene som lenker til det, under <strong>Lenket fra</strong>. Trykk på Esc for å lukke forslagene og beholde teksten du skrev.",
         "<strong>Sideassistent.</strong> Knappen <strong>Sideassistent</strong> øverst til høyre åpner en agent ved siden av dokumentet. Den leser dokumentet du er på og kan redigere det for deg, gjennom den samme Rediger og lagre som du bruker."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheet-filer.</strong> En opplastet .xlsx-, .csv- eller .tsv-fil blir et spreadsheet du kan redigere her. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Åpne en Markdown-fil og trykk <strong>Rediger</strong> for å endre den. En HTML-fil åpnes med koden og siden, beskrevet under <websiteCode>sidens kode</websiteCode>.",
         "<strong>En ny versjon av en fil.</strong> Hvis du redigerer en fil i en annen app, velger du <strong>Last opp ny versjon…</strong> fra filens meny og velger den reviderte filen. Lenken og versjonshistorikken følger fortsatt med.",
-        "<strong>Arkiver.</strong> En .zip- eller annen arkivfil viser innholdet med <strong>View archive contents</strong>. <strong>Unarchive</strong> legger innholdet i en ny mappe ved siden av. Du kan beholde ZIP-filen for å laste den ned senere. Det opprinnelige arkivet blir liggende etter utpakking."
+        "<strong>Arkiver.</strong> En .zip- eller annen arkivfil viser innholdet med <strong>View archive contents</strong>. <strong>Unarchive</strong> legger innholdet i en ny mappe ved siden av. Du kan beholde ZIP-filen for å laste den ned senere. Det opprinnelige arkivet blir liggende etter utpakking. Hvis arkivet ikke lastes inn, kan du prøve på nytt i samme dialogboks."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Følg research i en Excel-fil rad for rad",
       "text": [
-        "Når du laster opp en .xlsx-fil med <strong>Last opp…</strong>, blir den et regneark. En Excel-fil som fortsatt er en fil, for eksempel en som er lagret fra en samtale, åpnes som en <strong>Forhåndsvisning av arbeidsbok</strong>. Velg et <strong>Regneark</strong>, eller skriv et tall i <strong>Gå til rad</strong> og trykk <strong>Gå</strong>. Originalfilen forblir uendret."
+        "Når du laster opp en .xlsx-fil med <strong>Last opp…</strong>, blir den et regneark. En Excel-fil som fortsatt er en fil, for eksempel en som er lagret fra en samtale, åpnes som en <strong>Forhåndsvisning av arbeidsbok</strong>. Velg et <strong>Regneark</strong>, eller skriv et tall i <strong>Gå til rad</strong> og trykk <strong>Gå</strong>. Originalfilen forblir uendret.",
+        "Det samme regnearket åpnes på samme rad når du prøver igjen etter en midlertidig lastefeil. Du kan gå til en annen rad selv om området som vises, er tomt. Hvis en lenke peker forbi siste rad, trykker du på Forrige for å åpne siste side."
       ],
       "steps": [
         "Trykk <strong>Behandle rader</strong> for å sette opp en batchjobb som går gjennom filen. Se <taskSets>batchjobber</taskSets>.",
-        "Trykk <strong>Koble til fremdriftsregneark</strong> og velg regnearket der agentene dine fører researchen sin. Det første regnearket må ha kolonnene <strong>Kilderad</strong> og <strong>Researchstatus</strong>, og det må ha en lagret versjon. Du trenger tillatelse til å redigere filen.",
-        "Trykk <strong>Oppdater fremdrift</strong> for å lese den nyeste lagrede versjonen. Forhåndsvisningen viser statusen ved siden av hver rad."
+        "Trykk <strong>Koble til fremdriftsregneark</strong> og velg regnearket der agentene dine fører researchen sin. Det første regnearket må ha kolonnene <strong>Kilderad</strong> og <strong>Researchstatus</strong>, og det må ha en lagret versjon. Du trenger tillatelse til å redigere filen. Hvis du bytter område i nettappen, velger du et regneark i det nye området før du kobler det til.",
+        "Trykk <strong>Oppdater fremdrift</strong> for å lese den nyeste lagrede versjonen. Forhåndsvisningen viser statusen ved siden av hver rad. Fremdriften vises bare på regnearket du koblet til. På det aktuelle arket velger du <strong>Koble til fremdriftsregneark</strong> og deretter <strong>Koble fra fremdrift</strong>. Du kan fjerne koblingen selv om regnearket er utilgjengelig. Hvis filen er endret, åpner du den på nytt og sjekker koblingen før du prøver igjen. Hvis du får en feil på nettet, trykker du på Escape for å gå tilbake til regnearket."
       ],
       "items": [
         "<strong>Kilderad</strong> er radnummeret i den opprinnelige Excel-filen, der overskriften telles som rad 1.",
         "<strong>Researchstatus</strong> godtar Not started, Researching, Completed, Duplicate, Retry, Blocked eller Skipped.",
-        "<strong>Last ned kommentert kopi</strong> lagrer verdiene i regnearket med fremdriften lagt til. Formatering, formler og andre regneark blir i den opprinnelige nedlastingen.",
+        "<strong>Last ned kommentert kopi</strong> lagrer verdiene i regnearket med fremdriften lagt til. Formatering, formler og andre regneark blir i den opprinnelige nedlastingen. Hvis nedlastingen mislykkes, går du tilbake til det tilknyttede regnearket og prøver igjen.",
         "En CSV-, TSV-, SQLite-, JSON- eller JSONL-fil har <strong>Behandle med batchjobb</strong> under <strong>Flere filhandlinger</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Sidens kode, og sider du allerede har",
       "text": [
         "Et nettsted er her én HTML-fil. <strong>Code</strong> viser HTML-koden i en editor, og <strong>Side by side</strong> viser koden og siden sammen, der siden oppdateres mens du skriver.",
-        "Last opp en HTML-fil for å jobbe med en side du allerede har. For å erstatte den med en revidert versjon velger du <strong>Upload new version…</strong> i filmenyen. Lenken og versjonshistorikken beholdes.",
+        "Last opp en HTML-fil for å jobbe med en side du allerede har. For å erstatte den med en revidert versjon velger du <strong>Upload new version…</strong> i filmenyen. Lenken og versjonshistorikken beholdes. Hvis HTML-filen ikke lastes inn i nettleseren, trykker du på <strong>Prøv igjen</strong> uten å forlate siden.",
         "Når andre har filen åpen, vises profilbildene deres i linjen over den, sammen med navnet til hver som endrer den, inkludert agenten. Endringene deres vises etter hvert som de lagres.",
         "Hvis to personer redigerer samme avsnitt, settes automatisk lagring på pause. Se gjennom begge endringene i kodevisningen, og prøv å lagre på nytt."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Gå tilbake til en tidligere versjon",
       "steps": [
-        "Åpne dokumentets meny og velg <strong>Versjonshistorikk</strong>, eller trykk på klokkeknappen nederst i et åpent dokument.",
+        "Åpne dokumentets meny og velg <strong>Versjonshistorikk</strong>, eller trykk på klokkeknappen nederst i et åpent dokument. Hvis historikken ikke lastes inn, kan du prøve igjen i samme panel. I treet kan du se historikken til et annet dokument uten å lukke det du leser.",
         "Velg en versjon. De to kolonnene viser hva den sa og hva dokumentet sier nå, med forskjellene merket.",
         "Trykk på <strong>Gjenopprett som ny versjon</strong> for å hente den tilbake. Den nåværende teksten blir også i historikken, så ingenting går tapt."
       ],
       "after": [
-        "<strong>Gi denne versjonen et navn…</strong> i et dokuments redigeringsmeny gir den nåværende versjonen et navn, slik at listen fortsatt gir mening en måned senere. En fils historikk lar deg laste ned enhver tidligere versjon."
+        "<strong>Gi denne versjonen et navn…</strong> i et dokuments redigeringsmeny gir den nåværende versjonen et navn, slik at listen fortsatt gir mening en måned senere. En fils historikk lar deg laste ned enhver tidligere versjon. Hvis nedlastingen mislykkes, kan du prøve igjen fra samme versjon. Navnefeltet er tomt hver gang. Hvis du lar det stå tomt, bruker Nessie et standardnavn på språket ditt."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Del et dokument fra Mine dokumenter",
       "steps": [
         "Høyreklikk dokumentet, filen eller mappen og velg <strong>Del</strong>.",
-        "Velg en person under <strong>Legg til en person…</strong>.",
-        "Velg <strong>Kan se</strong> for å la dem lese og laste det ned, eller <strong>Kan redigere</strong> for å la dem endre det også.",
+        "Velg <strong>Kan se</strong> for å la dem lese og laste det ned, eller <strong>Kan redigere</strong> for å la dem endre det også. Hvis kontrollen av tilgang eller lenke mislykkes, kan du prøve igjen ved feilmeldingen. Personen får tilgang så snart du velger vedkommende.",
+        "Velg en person under <strong>Legg til en person…</strong>. Søk etter navn blant alle i det valgte teamet som du kan legge til.",
         "Trykk på <strong>Ferdig</strong>. De ser det med en gang under <strong>Delt med meg</strong>; ingen må godkjenne det."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Send en lenke",
       "text": [
-        "<strong>Kopier lenke</strong> i et dokuments meny kopierer adressen. <strong>Del lenke</strong> øverst i et åpent dokument gjør det samme, og på en telefon åpner den telefonens egen delingsmeny. Mottakeren må logge inn og ha tilgang fra før."
+        "<strong>Kopier lenke</strong> i et dokuments meny kopierer adressen. <strong>Del lenke</strong> øverst i et åpent dokument gjør det samme, og på en telefon åpner den telefonens egen delingsmeny. Mottakeren må logge inn og ha tilgang fra før. Vent på bekreftelsen på at lenken er kopiert før du limer den inn."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Høyreklikk på et dokument eller en mappe – eller trykk på knappen <strong>⋯</strong>, eller hold den inne på en berøringsskjerm – for menyen."
       ],
       "items": [
-        "<strong>Gi nytt navn</strong> (F2) endrer navnet på stedet.",
+        "<strong>Gi nytt navn</strong> (F2) endrer navnet på stedet. Hvis navneendringen mislykkes, blir det nye navnet stående i feltet. Du kan prøve på nytt eller avbryte. Du kan også endre navnet på en mappe i mappeinnstillingene.",
         "<strong>Flytt til…</strong> åpner en mappevelger. Du kan også dra elementer over på en mappe. Hvis flyttingen ville endre hvem som kan se det, forteller Nessie deg hvem som vil se det etterpå, og spør først.",
         "<strong>Slett</strong> spør én gang for et enkelt dokument eller en liten mappe. Å slette en mappe med mer inni, eller flere elementer samtidig, spør en gang til, fordi det sletter alt inni for alle. Sletting kan ikke angres."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Åpne et dokument i eget vindu",
       "text": [
-        "I <desktop>Nessie-skrivebordsappen</desktop> får et dokument eller en fil et eget vindu når det åpnes, med navnet sitt som tittel. Det har de samme vedleggene, versjonshistorikken, kommentarene og redigeringsverktøyet, uten sidepanelet. I en nettleser åpnes dokumenter ved siden av mappene dine."
+        "I <desktop>Nessie-skrivebordsappen</desktop> får et dokument eller en fil et eget vindu når det åpnes, med navnet sitt som tittel. Det har de samme vedleggene, versjonshistorikken, kommentarene og redigeringsverktøyet, uten sidepanelet. I en nettleser åpnes dokumenter ved siden av mappene dine. I skrivebordsappen åpner du mapper fra hovedvinduet."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "I mobilappene åpnes delingsmenyen, der du velger hvor filen skal lagres eller sendes. I en nettleser går filen gjennom nettleserens nedlastinger."
       ],
       "after": [
+        "Hvis nedlastingen i nettleseren mislykkes, lar du filen stå åpen og trykker på <strong>Last ned</strong> igjen.",
         "Mobilappene laster ned opptil 60 MiB om gangen. Bruk en nettleser for mer."
       ]
     },

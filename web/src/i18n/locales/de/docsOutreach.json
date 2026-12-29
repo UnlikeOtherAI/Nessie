@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Stapel</strong> listet jeden Stapel auf, oben mit <strong>Neuer Stapel</strong>.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Vorlagen</strong> enthält Formulierungen, die Ihr Team wiederverwendet.",
       "Öffnen Sie eine Kontaktliste unter <strong>Kontakte</strong> und drücken Sie <strong>Dieser Liste schreiben…</strong>, um dafür einen Stapel zu beginnen. Auf einem schmalen Bildschirm steht sie unter <strong>Mehr</strong>.",
-      "<strong>Clients</strong> › <strong>Outbox</strong> steht über dem Posteingang: <strong>Zu prüfen</strong>, <strong>Geplant</strong>, <strong>Beim Agenten</strong>, <strong>Gesendet</strong> und <strong>Werden nicht gesendet</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> steht über dem Posteingang: <strong>Zu prüfen</strong>, <strong>Geplant</strong>, <strong>Beim Agenten</strong>, <strong>Gesendet</strong> und <strong>Werden nicht gesendet</strong>. Jede leere Liste erklärt, welche Nachrichten dort erscheinen.",
       "Wenn ein Agent Nachrichten vorbereitet hat, hat seine Karte in Ihrer Unterhaltung <strong>In der Outbox prüfen</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Gehen Sie zu <strong>Clients</strong> › <strong>Outreach</strong> und drücken Sie <strong>Neuer Stapel</strong>.",
       "Geben Sie ihm einen <strong>Namen</strong>. Nur Ihr Team sieht ihn.",
-      "Wählen Sie unter <strong>Senden von</strong> den Kanal und unter <strong>An</strong> die Kontaktliste.",
+      "Wählen Sie unter <strong>Senden von</strong> den Kanal und unter <strong>An</strong> die Kontaktliste. Falls Kanäle, Listen oder Vorlagen nicht geladen werden, versuchen Sie es direkt im Formular erneut. Ihre Eingaben bleiben erhalten.",
       "Wählen Sie den <strong>Zweck</strong>. <strong>Marketing</strong> erreicht nur Personen, deren Marketing-Einwilligung bestätigt ist. <strong>Service</strong> dient dazu, etwas mitzuteilen, das Menschen wissen müssen, etwa eine Schließung, und erreicht nie jemanden, der mit STOP geantwortet hat.",
       "Wählen Sie eine Vorlage oder <strong>Eigene Nachricht schreiben</strong>. Eine E-Mail benötigt außerdem einen <strong>Betreff</strong>. Fügen Sie ein Feld wie den Vornamen ein, um die Nachricht zu personalisieren. Personen ohne erforderliches Feld werden ausgelassen.",
       "Drücken Sie <strong>Entwurf erstellen</strong>. Die Seite des Stapels öffnet sich und speichert jede Änderung, sobald Sie sie vornehmen.",
@@ -39,7 +39,8 @@
       "Drücken Sie <strong>An … Personen senden</strong> oder <strong>Für … Personen planen</strong>, wenn Sie eine Uhrzeit gewählt haben."
     ],
     "after": [
-      "Nachrichten gehen einige pro Minute hinaus, und Sie können die Seite verlassen. Jede ist eine gewöhnliche Unterhaltung, daher landet eine Antwort im Clients-Posteingang, markiert mit dem Stapel, aus dem sie stammt."
+      "Nachrichten gehen einige pro Minute hinaus, und Sie können die Seite verlassen. Jede ist eine gewöhnliche Unterhaltung, daher landet eine Antwort im Clients-Posteingang, markiert mit dem Stapel, aus dem sie stammt.",
+      "Wenn jemand anderes den Entwurf bearbeitet hat, prüfen Sie in der Webversion den aktuellen Stand, bevor Sie erneut versuchen, Ihre Änderung zu speichern."
     ],
     "figure": {
       "alt": "Der Dialog Prüfen und senden für einen Stapel mit Kanal, Empfängern, den ausgelassenen Personen und einer Musternachricht in jeder Sprache.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Einen Stapel während des Versands verfolgen",
     "text": [
-      "Öffnen Sie den Stapel unter <strong>Stapel</strong>. Die Seite zählt, was gesendet, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt wurde, und <strong>Empfänger</strong> listet jede Person mit dem, was passiert ist. <strong>Empfänger anzeigen</strong> engt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person.",
+      "Öffnen Sie den Stapel unter <strong>Stapel</strong>. Die Seite zählt, was gesendet, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt wurde, und <strong>Empfänger</strong> listet jede Person mit dem, was passiert ist. <strong>Empfänger anzeigen</strong> engt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person. Im Web verschwinden die bisherigen Ergebnisse, sobald Sie eine neue Suche starten oder einen Filter ändern.",
       "Wenn das SMS-Guthaben aufgebraucht ist, wählen Sie <strong>Aufladen</strong> und dann <strong>Fortsetzen</strong>. Hat der ursprüngliche Absender den Zugriff verloren, kann eine Person mit Sendeberechtigung für den Kanal <strong>Fortsetzen</strong> wählen. Die Seite zeigt den Zeitpunkt des erneuten Versuchs an, wenn der Anbieter Nessie zur Drosselung auffordert oder der Kanal vorübergehend nicht verfügbar ist.",
       "Um das Versenden einer bereits laufenden Nachrichtenserie zu stoppen, wählen Sie <strong>Mehr</strong> › <strong>Senden stoppen</strong>. Nachrichten, die bereits an den Anbieter übergeben wurden, können noch zugestellt werden. Um eine geplante Serie vor dem Start anzuhalten, wählen Sie <strong>Mehr</strong> › <strong>Serie abbrechen</strong>. Erstellen Sie eine neue Serie, wenn Sie einen anderen Wortlaut senden möchten."
     ]
@@ -83,10 +84,12 @@
       "Öffnen Sie eine Nachricht. Zuerst kommt die Nachricht, mit Empfänger und Absender. Darunter zeigt <strong>Warum diese Nachricht</strong>, weshalb der Agent sie gewählt hat, was er gefunden hat und die Belege.",
       "Ist ein Teil der Begründung erledigt? Drücken Sie seine Überschrift, um ihn einzuklappen. Er bleibt für jede Nachricht eingeklappt, die Sie auf diesem Gerät öffnen; drücken Sie erneut, um ihn zu öffnen.",
       "Wähle bei einer E-Mail unter <strong>Von</strong> ein verbundenes Postfach, über das du für dein Team senden darfst. Ändere oder ergänze Adressen unter <strong>An</strong> und klicke auf <strong>Cc</strong>, um weitere Personen in Kopie zu setzen. Trenne mehrere Adressen durch Kommas. Hier können Sie Ihr privates Postfach auswählen. Nur Sie können daraus Nachrichten versenden. Wenn Sie um Entwürfe bitten, können Sie Ihre private E-Mail-Adresse als Absender angeben. Wenn Sie einen Entwurf zur Überarbeitung zurückgeben, behält der Agent die gewählte Absenderadresse bei.",
-      "Ändern Sie bei Bedarf Betreff oder Text. <strong>Meine Änderungen rückgängig machen</strong> stellt die Fassung des Agenten wieder her.",
+      "Ändern Sie bei Bedarf Betreff oder Text. <strong>Meine Änderungen rückgängig machen</strong> stellt die Fassung des Agenten wieder her. „Alle senden“ überspringt Entwürfe mit ungespeicherten Änderungen. Sobald alle Felder mit der gespeicherten Version übereinstimmen, verschwindet die Warnung.",
       "Drücken Sie <strong>E-Mail senden</strong> oder <strong>Text senden</strong> oder <strong>Planen…</strong>, um sie später zu senden. Die nächste Nachricht öffnet sich."
     ],
     "after": [
+      "Drücke auf × neben „Noch nicht gesendet“, um wieder alle Tabs im Postausgang zu sehen.",
+      "Lade alle weiteren Nachrichten, die du einschließen möchtest, bevor du „Alle senden“ wählst. Du kannst bis zu 500 auf einmal bestätigen. Nessie überspringt Nachrichten, die sich nach dem Öffnen des Bestätigungsfensters ändern.",
       "Auf dem Telefon füllt die Nachricht den ganzen Bildschirm, ihre Signatur steht unter dem Text, und was Sie tippen, wird automatisch gespeichert. Tippen Sie auf eine Adresse, um <strong>Cc</strong> anzuzeigen. Tippen Sie in den Text, um über der Tastatur Formatierung und Anhänge zu öffnen. Der Papierflieger oben sendet die Nachricht; wenn Sie von ihrer Adresse nicht senden können, bietet er zuerst Ihre eigenen Adressen an. <strong>Mehr</strong> enthält <strong>Planen…</strong>, <strong>An Agenten zurückschicken…</strong>, <strong>Öffnungen erfassen</strong>, <strong>Versionsverlauf</strong>, <strong>Warum diese Nachricht</strong> und <strong>Nicht senden</strong>.",
       "Unter Postausgang → Gesendet kannst du E-Mails nach Status filtern. In den Unterhaltungen des Kontakts stehen unzustellbare E-Mails und der Grund.",
       "Öffnungen werden standardmäßig erfasst. Schalten Sie dies neben der Nachrichtenüberschrift für eine E-Mail oder in den Kundeneinstellungen für das Team aus. Unter Gesendet sehen Sie, wann das Bild geladen wurde. Mailprogramme können es automatisch laden.",

@@ -5,7 +5,11 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 import { verifyMandatoryApps } from './mandatory.mjs'
+import { verifyBoardSourcePicker } from './board-source.mjs'
+import { checkAppDetailRecovery } from './detail.mjs'
+import { checkHeldAudience } from './held-audience.mjs'
 
 const screenshotDirectory = 'e2e/screenshots/project-usability/app-connect-scope'
 const screenshots = resolve(REPO_ROOT, screenshotDirectory)
@@ -14,12 +18,35 @@ const projectScreenshotPath = resolve(screenshots, 'project-audience-compact-pro
 const reviewScreenshotPath = resolve(screenshots, 'mixed-pending-review-doorway.png')
 const recoveryScreenshotPath = resolve(screenshots, 'account-recovery-actions.png')
 const recoveryFailureScreenshotPath = resolve(screenshots, 'account-recovery-failure.png')
+
+// The fixture shares the Admin origin. Opening a card or browsing the
+// catalogue in this fresh context must leave browser sign-in untouched.
+const checkFixtureIsolation = async (page) => {
+  const base = `${ADMIN_URL}/e2e/app-connect-scope/`
+  await markFixtureStorage(page)
+  await page.goto(base + 'index.html?view=offer&connector=odoo')
+  await page.getByRole('button', { name: 'Connect GitHub', exact: true }).waitFor()
+  await page.getByTestId('app-setup-other-apps').click()
+  await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).waitFor()
+  await checkFixtureStorage(page)
+  await page.goto(base + 'index.html?view=builtin&connector=odoo')
+  await page.getByTestId('app-setup-open-integration').waitFor()
+  await checkFixtureStorage(page)
+  await page.goto(base + 'catalogue.html')
+  await page.getByRole('textbox', { name: 'Search apps', exact: true }).waitFor()
+  await checkFixtureStorage(page)
+}
+
 const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 let page
 try {
-  const context = await browser.newContext({ viewport: { height: 720, width: 1280 } })
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 720, width: 1280 } })
+  // Exercise the blocked popup path without opening any real provider.
+  await context.addInitScript(() => { window.open = () => null })
   page = await context.newPage()
+  await checkFixtureIsolation(page)
+  await checkAppDetailRecovery(page, ADMIN_URL)
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html`)
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--layer-modal') === '70')
   const audience = page.getByLabel('Choose who this app connection is for')
@@ -68,6 +95,12 @@ try {
   assert.equal(await page.getByTestId('app-connect-confirm').isDisabled(), true)
   assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls.length), 0)
   await page.screenshot({ fullPage: true, path: projectScreenshotPath })
+  const projectPicker = page.getByTestId('app-connect-project-picker')
+  const [targetId] = await projectPicker.selectOption({ label: 'Fixture project' })
+  await audience.click()
+  await project.click()
+  assert.equal(await projectPicker.inputValue(), targetId, 'reselecting A project keeps the project')
+  assert.equal(await page.getByTestId('app-connect-confirm').isEnabled(), true)
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await page.getByRole('heading', { name: 'Review connection to KiloTalk fixture' }).waitFor({ state: 'hidden' })
   const review = page.getByRole('link', { name: 'Review capabilities' })
@@ -112,10 +145,13 @@ try {
   await page.screenshot({ fullPage: true, path: recoveryScreenshotPath })
   await recovery.getByRole('button', { name: 'Reconnect' }).click()
   await page.getByRole('heading', { name: 'Reconnect KiloTalk fixture' }).waitFor()
-  await page.waitForFunction(
-    () => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/reconnect')),
-  )
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  const reconnect = page.getByRole('dialog', { name: 'Reconnect KiloTalk fixture' })
+  await reconnect.getByRole('button', { name: 'Add the key', exact: true }).waitFor()
+  assert.deepEqual(await page.evaluate(() => window.__appConnectScopeFixture.calls
+    .filter(call => call.path.endsWith('/reconnect')).map(call => call.path)), [
+    '/api/v1/integrations/app-connections/77777777-7777-4777-8777-777777777777/reconnect',
+  ])
+  await reconnect.getByRole('button', { name: 'Close', exact: true }).click()
   await page.getByRole('heading', { name: 'Reconnect KiloTalk fixture' }).waitFor({ state: 'hidden' })
   await recovery.getByRole('button', { name: 'Refresh capabilities' }).click()
   const refreshStatus = page.getByText('Capabilities updated: 3 available.', { exact: true })
@@ -144,23 +180,9 @@ try {
     && call.body?.scopeType === 'team'
     && call.body?.accountLabel === 'Marketing Workspace'
     && !call.body.scopeId))
-  await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=edit-audience&connector=asana`)
-  const editAudience = page.getByRole('button', { name: 'Edit audience' })
-  const saveAudience = page.getByRole('button', { name: 'Save audience' })
-  await editAudience.click()
-  await page.getByTestId('app-audience-account-label').fill('Updated Workspace')
-  await audience.click()
-  await menu.getByRole('option', { name: 'Custom', exact: true }).click()
-  assert.equal(await saveAudience.isEnabled(), false)
-  await address.fill('Morgan')
-  await page.getByRole('option', { name: 'Morgan Rivers' }).click()
-  await address.press('Escape')
-  await saveAudience.click()
-  await saveAudience.waitFor({ state: 'hidden' })
-  await editAudience.click()
-  assert.equal(await page.getByTestId('app-audience-account-label').inputValue(), 'Updated Workspace')
-  await page.getByRole('dialog', { name: 'Edit audience' }).getByText('Morgan Rivers', { exact: true }).waitFor()
-  assert.equal(await saveAudience.isEnabled(), true)
+  await page.getByTestId('app-connect-popup-blocked').waitFor()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await checkHeldAudience(page, ADMIN_URL)
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=account-modes&connector=stripe`)
   const shop = page.getByRole('listitem').filter({ hasText: 'Shop' })
   const events = page.getByRole('listitem').filter({ hasText: 'Events' })
@@ -171,6 +193,7 @@ try {
   await events.getByRole('radio', { name: 'Basic' }).click()
   await events.getByRole('radio', { name: 'Basic', checked: true }).waitFor()
   await verifyMandatoryApps(page, ADMIN_URL)
+  await verifyBoardSourcePicker(page, ADMIN_URL)
   await context.close()
   console.log(`App connection scope proofs passed: ${menuScreenshotPath}, ${projectScreenshotPath}, ${reviewScreenshotPath}, ${recoveryScreenshotPath}, ${recoveryFailureScreenshotPath}`)
 } finally {

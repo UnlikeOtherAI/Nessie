@@ -430,7 +430,7 @@
     "searchError": "Could not search GitHub repositories.",
     "searching": "Searching repositories…",
     "noRepositories": "No repositories found. Try an owner/repository name.",
-    "searchIncomplete": "More repositories match. Narrow your search to find yours.",
+    "searchIncomplete": "GitHub returned incomplete results. Try a more specific search.",
     "done": "Done",
     "perRepository": "Pull requests per repository",
     "sort": "Sort by",
@@ -452,6 +452,8 @@
     "updated": "Updated {{time}}"
   },
   "newSession": {
+    "agentMissing": "This computer no longer offers {{agent}}. Choose another coding agent.",
+    "optionsFailed": "Could not load the folders and models for a new session.",
     "action": "New session",
     "title": "New session",
     "description": "Your coding agent works as you on {{computer}}, in the folder you pick. Your Personal Assistant starts the session.",
@@ -468,7 +470,7 @@
     "openConversation": "Open the conversation",
     "openAgents": "Open the computer’s agents",
     "sendRefused": "Nessie didn’t accept that start. Change the details and start again.",
-    "sendFailed": "The start didn’t reach Nessie. Try again — it won’t start twice.",
+    "sendFailed": "Nessie hasn’t confirmed the start. Try again to resend the same request without starting a second session.",
     "message": "Start a {{agent}} session on {{computer}} in {{folder}} with the task below. I’ll follow it in Dev, so there’s no need to watch it.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "New coding sessions need this computer to be online.",
@@ -1017,7 +1019,8 @@
     "limit": {
       "title": "How many at once",
       "description": "The most coding sessions that may run here at once, helpers included. A start beyond this number is refused, so the machine cannot be overloaded.",
-      "label": "Sessions at once"
+      "label": "Sessions at once",
+      "invalid": "Enter a whole number from 1 to {{max}}."
     },
     "lend": {
       "label": "Lend to the team",

@@ -3,8 +3,12 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ApiClientError } from '@nessie/client-core'
+import { CHAT_MESSAGE_MAX_CHARS, parseAgentId, parseUserId } from '@nessie/schemas'
 import {
+  addressedMentions,
+  agentPanelContent,
   emptyComposerDraft,
+  replyBroadcastChecked,
   reviveComposerDraft,
   settleComposerSendAttempt,
 } from '../src/components/features/channels/composer-draft'
@@ -29,6 +33,38 @@ const attemptDraft = {
   },
   text: 'original text',
 }
+
+test('an agent panel keeps explicit tags and never substitutes a personal assistant for its recipient', () => {
+  const ada = { type: 'agent', agentId: parseAgentId('10000000-0000-4000-8000-000000000001') } as const
+  const bo = { type: 'agent', agentId: parseAgentId('10000000-0000-4000-8000-000000000002') } as const
+  const assistant = { ...ada, principalUserId: parseUserId('20000000-0000-4000-8000-000000000001') }
+  assert.deepEqual(addressedMentions([bo, ada], ada.agentId), [bo, ada])
+  assert.deepEqual(addressedMentions([bo, assistant], ada.agentId), [ada, bo, assistant])
+  assert.deepEqual(addressedMentions([], ada.agentId), [ada])
+  assert.deepEqual(addressedMentions([bo]), [bo])
+})
+
+test('an agent label cannot move picked tags, fill an empty post or overflow a valid message', () => {
+  assert.equal(agentPanelContent('Ahoj!', 'Ada'), '@Ada Ahoj!')
+  assert.equal(agentPanelContent('Ahoj @Bo!', 'Ada'), 'Ahoj @Bo!')
+  assert.equal(agentPanelContent('', 'Ada'), '')
+  const full = '🦊'.repeat(CHAT_MESSAGE_MAX_CHARS / 2)
+  assert.equal(agentPanelContent(full, 'Ada'), full)
+})
+
+test('a reply restores its own audience and shows the exact destination of a locked retry', () => {
+  const draft = { ...emptyComposerDraft, text: 'Status update', alsoSendToChannel: true }
+  assert.equal(replyBroadcastChecked(reviveComposerDraft(draft)!), true)
+  assert.equal(replyBroadcastChecked(reviveComposerDraft({ ...draft, alsoSendToChannel: 'true' })!), false)
+  for (const choice of [true, false, undefined]) {
+    const restored = reviveComposerDraft({
+      ...draft, alsoSendToChannel: !choice,
+      sendAttempt: { ...attemptDraft.sendAttempt, extras: { rootMessageId: 'root', alsoSendToChannel: choice } },
+    })
+    assert.equal(replyBroadcastChecked(restored!), choice === true)
+  }
+  assert.equal(replyBroadcastChecked(emptyComposerDraft), false)
+})
 
 test('an uncertain offline or server result preserves the exact attempt for replay', () => {
   const editedWhileWaiting = { ...attemptDraft, text: 'typed while the request was settling' }

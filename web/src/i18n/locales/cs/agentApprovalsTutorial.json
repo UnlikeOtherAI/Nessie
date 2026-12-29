@@ -23,7 +23,7 @@
     "title": "2. Požádejte o e-mail a schvalte ho",
     "steps": [
       "Nahoře na stránce agenta stiskněte <strong>Otevřít konverzaci</strong>. Odešlete tuto zprávu a na místo, kde je [your address], napište svou adresu: „Pošli e-mail na [your address] s předmětem Vaše catering objednávka. Napiš, že v pátek doručíme 20 obědů ve 12:00, a podepiš ho jménem kavárny.“",
-      "Počkejte na kartu s nadpisem <strong>E-mail k odeslání</strong>. Přečtěte si, komu je určen, předmět a zprávu. Zatím nic neodešlo.",
+      "Počkejte na kartu s nadpisem <strong>E-mail k odeslání</strong>. Přečtěte si, komu je určen, předmět a zprávu. Zatím nic neodešlo. Pokud se žádost o schválení nenačte, zkuste to znovu přímo na kartě. E-mail se tím neodešle.",
       "Stiskněte <strong>Odeslat e-mail</strong>. Karta se změní na <strong>Akce schválena</strong>, Menu writer pokračuje a e-mail odejde na vaši adresu."
     ],
     "after": [

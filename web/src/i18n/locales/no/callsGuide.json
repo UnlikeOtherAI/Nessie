@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Svar</strong> viser hver person som <strong>Venter på svar</strong>, <strong>Godtatt</strong>, <strong>Avslått</strong>, <strong>Ubesvart</strong> eller <strong>Avbrutt</strong>.",
-      "<strong>Avbryt samtale</strong> stopper ringingen før noen har blitt med. <strong>Avslutt samtale</strong> avslutter en samtale som pågår.",
-      "En kanal har bare én samtale om gangen. Hvis en allerede pågår, tilbyr <strong>Samtale pågår allerede</strong> <strong>Bli med i den eksisterende samtalen</strong>."
+      "<strong>Avbryt samtale</strong> stopper ringingen før noen har blitt med. <strong>Avslutt samtale</strong> avslutter en samtale som pågår. Hvis du bare lukker vinduet, fortsetter samtalen. Hvis du startet eller besvarte samtalen, kan du åpne kontrollene igjen med ringeknappen øverst i chatten. Knappene for samtalen er fortsatt tilgjengelige hvis forbindelsen brytes et øyeblikk.",
+      "En kanal har bare én samtale om gangen. Hvis en allerede pågår, tilbyr <strong>Samtale pågår allerede</strong> <strong>Bli med i den eksisterende samtalen</strong>. Hvis en forespørsel om å avslutte en samtale kommer for sent, avbryter den ikke den neste samtalen."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Trykk på <strong>Godta</strong> for å åpne møtet, eller <strong>Avslå</strong> for å si at du ikke blir med."
     ],
     "after": [
-      "Ringetonen er stille under fokusmodus og stille tid. Hvis samtalen allerede er åpen, sier vinduet det, og du kan fortsatt bli med via lenken."
+      "Hvis en samtale avsluttes mens Nessie lagrer svaret ditt, kan du svare på neste anrop med én gang. Lenken for å bli med forsvinner når møtet er over.",
+      "Ringetonen er stille under fokusmodus og stille tid. Hvis samtalen allerede er åpen, sier vinduet det, og du kan fortsatt bli med via lenken. Hvis svaret ditt ikke ble registrert, trykker du på samme knapp igjen før invitasjonen utløper."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Hvis Nessie spør, trykk på <strong>Koble til Google</strong> og tillat at det opprettes Google Meet-lenker. Se <accounts>tilkoblede kontoer</accounts>.",
       "<strong>Microsoft Teams.</strong> Trykk på <strong>Koble til Microsoft</strong>. Teams-møter krever en jobb- eller skolekonto. Hvert møte bestilles for én time og kan brukes etter det.",
-      "Hvis du har koblet til mer enn én Microsoft-konto, kobler du fra den du ikke vil skal brukes."
+      "Hvis du har koblet til flere kontoer for samme tjeneste, åpner du <strong>Tilkoblede kontoer</strong> for Google eller <strong>Administrer Microsoft 365</strong> for Microsoft. Koble fra kontoen du ikke vil bruke."
     ]
   },
   "meetings": {

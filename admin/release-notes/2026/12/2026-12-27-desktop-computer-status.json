@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check when Nessie Computer has stopped",
+  "changes": [
+    "Nessie Desktop follows a pending stop until it finishes. If the status check fails, Retry checks again without sending another command."
+  ]
+}

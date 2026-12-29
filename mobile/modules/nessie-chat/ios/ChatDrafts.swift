@@ -39,6 +39,22 @@ struct ChatDraftScope: Equatable {
   var attachmentBusy: Bool { busyFiles > 0 }
   var hasContent: Bool { !text.isEmpty || !attachments.isEmpty || attempt != nil }
   var locked: Bool { attempt != nil }
+  private(set) var address = ChatMessageAddress()
+
+  func changeAddress(_ change: (inout ChatMessageAddress) -> Void) {
+    guard !locked, !sending, !attachmentBusy else { return }
+    change(&address)
+    changed()
+  }
+
+  /// A room lookup never sends the message. Until it returns a destination there is no post to retry.
+  @discardableResult
+  func releaseUnsentOpening(_ id: String) -> Bool {
+    guard address.count > 0, let saved = attempt, saved.clientMessageId == id, saved.requested == false,
+          saved.targetThreadId == nil, !saved.sourcePosted else { return false }
+    attempt = nil
+    return true
+  }
 
   @ObservationIgnored private var persist: ((ChatStoredDraft) -> Bool)?
   @ObservationIgnored private var pending: DispatchWorkItem?
@@ -46,7 +62,8 @@ struct ChatDraftScope: Equatable {
 
   var stored: ChatStoredDraft {
     ChatStoredDraft(text: text, alsoSend: alsoSend, attachments: attachments, agents: agents, people: people,
-      attempt: attempt, conversationKey: conversationKey, devDispatch: devDispatch)
+      attempt: attempt, conversationKey: conversationKey, address: address.count == 0 ? nil : address,
+      devDispatch: devDispatch)
   }
 
   /// Attaches the draft to its file and fills it with what that file holds.
@@ -60,6 +77,8 @@ struct ChatDraftScope: Equatable {
       people = saved.people
       attempt = saved.attempt
       conversationKey = saved.conversationKey
+      address = saved.address ?? ChatMessageAddress()
+      if let attempt { releaseUnsentOpening(attempt.clientMessageId) }
       devDispatch = saved.devDispatch
     }
     restoring = false
@@ -105,6 +124,7 @@ struct ChatDraftScope: Equatable {
     people.removeAll()
     attempt = nil
     conversationKey = nil
+    address = ChatMessageAddress()
     devDispatch = nil
     restoring = false
     flush()

@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Respostes</strong> mostra cada persona com a <strong>Esperant resposta</strong>, <strong>Acceptat</strong>, <strong>Rebutjada</strong>, <strong>Perduda</strong> o <strong>Cancel·lada</strong>.",
-      "<strong>Cancel·la la trucada</strong> atura el sonar abans que ningú s’hagi unit. <strong>Finalitza la trucada</strong> acaba una trucada que està en curs.",
-      "Un canal només té una trucada alhora. Si ja n’hi ha una en curs, <strong>Ja hi ha una trucada en curs</strong> ofereix <strong>Uneix-te a la trucada existent</strong>."
+      "<strong>Cancel·la la trucada</strong> atura el sonar abans que ningú s’hagi unit. <strong>Finalitza la trucada</strong> acaba una trucada que està en curs. Tancar la finestra no finalitza la trucada. Si has iniciat o acceptat la trucada, prem el botó de trucada a la capçalera del xat per tornar a obrir els controls. Els controls de la trucada continuen disponibles si la connexió es perd momentàniament.",
+      "Un canal només té una trucada alhora. Si ja n’hi ha una en curs, <strong>Ja hi ha una trucada en curs</strong> ofereix <strong>Uneix-te a la trucada existent</strong>. Si la sol·licitud de finalitzar una trucada arriba tard, no interromprà la següent."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Prem <strong>Accepta</strong> per obrir la reunió, o <strong>Refusa</strong> per dir que no te’n uniràs."
     ],
     "after": [
-      "El to de trucada queda en silenci durant el mode Concentració i les hores de silenci. Si la trucada ja és oberta, la finestra ho diu i encara pots unir-te des de l’enllaç."
+      "Si una trucada acaba mentre Nessie desa la teva resposta, pots respondre a la següent de seguida. L’enllaç per unir-t’hi desapareix quan acaba la reunió.",
+      "El to de trucada queda en silenci durant el mode Concentració i les hores de silenci. Si la trucada ja és oberta, la finestra ho diu i encara pots unir-te des de l’enllaç. Si no es registra la resposta, torneu a prémer el mateix botó abans que caduqui la invitació."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Si Nessie ho demana, prem <strong>Connecta Google</strong> i permet-li crear enllaços de Google Meet. Consulta <accounts>comptes connectats</accounts>.",
       "<strong>Microsoft Teams.</strong> Prem <strong>Connecta Microsoft</strong>. Les reunions de Teams necessiten un compte de treball o d’escola. Cada reunió es reserva durant una hora i s’hi pot entrar després d’aquest temps.",
-      "Si has connectat més d’un compte de Microsoft, desconnecta el que no vols que s’utilitzi."
+      "Si has connectat més d’un compte del mateix servei, obre <strong>Comptes connectats</strong> per a Google o <strong>Gestiona Microsoft 365</strong> per a Microsoft. Desconnecta el compte que no vulguis utilitzar."
     ]
   },
   "meetings": {

@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Orang</strong> → <strong>Ikhtisar</strong> di bawah <strong>Orang dan organisasi</strong>: jika ada undangan yang menunggu, barisnya membuka Orang di <strong>Undangan tertunda</strong>."
       ],
       "after": [
-        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi."
+        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi. Jika Nessie tidak dapat memuat hak akses Anda ke organisasi atau daftar tim, pilih Coba lagi."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Jika <strong>Akses tim otomatis setelah login</strong> muncul di bawah <strong>Admin</strong> → <strong>Orang</strong>, Anda dapat menggunakan domain email perusahaan yang terverifikasi untuk menambahkan orang ke tim saat mereka login."
       ],
       "steps": [
-        "Sebagai administrator organisasi, tekan <strong>Tambah domain</strong> lalu masukkan domain yang dikendalikan organisasi Anda.",
+        "Sebagai administrator organisasi, masukkan domain email yang dikelola organisasi Anda, seperti example.com. Pilih <strong>Tambah domain</strong>.",
         "Tambahkan catatan TXT yang diberikan Nessie ke DNS Anda. Tekan <strong>Periksa DNS sekarang</strong>, lalu periksa lagi setidaknya sepuluh menit kemudian.",
-        "Pilih <strong>Tim untuk menambahkan orang</strong>. Aktifkan <strong>Tambahkan orang dari [domain] secara otomatis</strong> lalu konfirmasi dengan <strong>Aktifkan dan tambahkan orang</strong>."
+        "Pilih <strong>Tim untuk menambahkan orang</strong>. Aktifkan <strong>Tambahkan orang dari [domain] secara otomatis</strong> lalu konfirmasi dengan <strong>Aktifkan dan tambahkan orang</strong>. Jika pilihan tim berubah dan jendela konfirmasi tertutup, periksa tim sebelum mencoba lagi."
       ],
       "after": [
         "Orang bergabung sebagai anggota tim yang dipilih. Anggota yang sudah ada dan cocok ditambahkan di latar belakang saat Anda mengaktifkannya. Menjeda aturan menghentikan penambahan orang baru. Orang yang sudah bergabung tetap memiliki akses."
@@ -111,7 +111,7 @@
       "steps": [
         "Buka proyek, lalu <strong>Pengaturan</strong> → <strong>Orang</strong>, dan tekan <strong>Undang tamu</strong>. Atau, di <strong>Admin</strong> → <strong>Orang</strong>, tekan <strong>Undang orang</strong> lalu pilih <strong>Undang tamu</strong>.",
         "Masukkan alamat emailnya dan, jika mau, namanya.",
-        "Centang proyek tempat mereka akan bekerja, lalu tekan <strong>Kirim undangan</strong>."
+        "Jika daftar gagal dimuat, coba lagi dan periksa proyek yang masih dipilih sebelum mengirim undangan. Centang proyek tempat mereka akan bekerja, lalu tekan <strong>Kirim undangan</strong>."
       ],
       "after": [
         "Tamu melihat kanal terbuka proyek dan kanal pribadi tempat mereka ditambahkan. Untuk menyembunyikan sesuatu dari mereka, jadikan kanal atau ruang dokumen pribadi dan jangan tambahkan mereka.",
@@ -137,7 +137,7 @@
       "title": "Pilih tingkat akses yang tepat",
       "text": [
         "Di Administrasi → Orang, pilih bagian yang dapat diakses tim secara default. Buka profil anggota untuk mengizinkan atau menolak akses ke suatu bagian. Pengaturan default juga berlaku untuk anggota baru. Dokumen dan Kanal selalu tersedia. Keuangan memiliki izin tersendiri.",
-        "Gunakan <strong>Peran</strong> di <strong>Anggota</strong> untuk mengubah akses dalam tim ini. Gunakan <strong>Peran organisasi</strong> di <strong>Semua orang dalam organisasi</strong> untuk tanggung jawab seluruh organisasi. Peran dan tindakan yang tersedia bergantung pada izin Anda."
+        "Gunakan <strong>Peran</strong> di <strong>Anggota</strong> untuk mengubah akses dalam tim ini. Gunakan <strong>Peran organisasi</strong> di <strong>Semua orang dalam organisasi</strong> untuk tanggung jawab seluruh organisasi. Peran dan tindakan yang tersedia bergantung pada izin Anda. Jika perubahan gagal, Anda akan melihat peran terakhir yang disimpan dan dapat mencoba lagi."
       ],
       "items": [
         "<strong>Pemilik</strong> dan <strong>Admin</strong> adalah peran pengelolaan. Pemilik dan admin organisasi dapat mengelola organisasi dan, untuk penagihan ter-host, mengelola pembayarannya. Peran pengelolaan tim berlaku untuk tim tersebut.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Pada <strong>Kalender</strong>, tekan <strong>Atur</strong> dan tambahkan <strong>Kru</strong>, <strong>Tempat</strong>, dan <strong>Kendaraan dan ruang</strong>. Ini layak dilakukan untuk yang Anda pakai setiap minggu. Untuk selebihnya, tulis tempatnya dan pilih orangnya saat bekerja.",
-        "Tekan <strong>Shift</strong> lalu <strong>Shift baru</strong>. Beri judul dan waktu, pilih kru atau orang-orangnya, dan tentukan lokasinya.",
-        "Tambahkan hal lain yang dibutuhkannya. <strong>Perjalanan</strong> merencanakan pergi dan pulang. <strong>Kendaraan, ruang, dan peralatan</strong> menyimpan van untuknya. <strong>Proyek, tiket, atau pelanggan</strong> menautkannya ke pekerjaan. <strong>Ulangi</strong> membuatnya kembali setiap minggu, atau pada hari kerja dan hari libur bergantian.",
-        "Tekan <strong>Simpan sebagai draf</strong> selagi Anda masih merencanakan. Saat minggunya sudah benar, tekan <strong>Terbitkan</strong> di atasnya, dan semua orang diberi tahu sekali.",
-        "Lihat minggu yang sama menurut <strong>Orang</strong>, <strong>Kru</strong>, <strong>Proyek</strong>, <strong>Tempat</strong>, atau <strong>Kendaraan atau ruang</strong>. Seret shift ke hari lain atau baris lain untuk memindahkannya. <strong>Salin minggu ini</strong> merencanakan minggu-minggu berikutnya dengan cara yang sama."
+        "Tekan <strong>Shift</strong> lalu <strong>Shift baru</strong>. Beri judul dan waktu, pilih kru atau orang-orangnya, dan tentukan lokasinya. Tampilan hari dan bulan menggunakan tanggal yang dipilih. Tampilan minggu dan daftar menggunakan tanggal hari ini jika terlihat, atau hari pertama yang ditampilkan.",
+        "Tambahkan hal lain yang dibutuhkannya. <strong>Perjalanan</strong> merencanakan pergi dan pulang. <strong>Kendaraan, ruang, dan peralatan</strong> menyimpan van untuknya. <strong>Proyek, tiket, atau pelanggan</strong> menautkannya ke pekerjaan. <strong>Ulangi</strong> membuatnya kembali setiap minggu, atau pada hari kerja dan hari libur bergantian. Jika hasil pencarian pelanggan tidak lengkap, coba lagi atau pilih salah satu pelanggan yang ditampilkan.",
+        "Tekan <strong>Simpan sebagai draf</strong> selagi Anda masih merencanakan. Saat minggunya sudah benar, tekan <strong>Terbitkan</strong> di atasnya, dan semua orang diberi tahu sekali. Di web, menekan Enter pada judul akan menyimpan draf. Publikasikan perjalanan dari sif. Anda bisa mengubah pengemudi dan jarak untuk kedua arah, waktu dan tempat keberangkatan saat pergi, serta waktu dan tempat tiba saat pulang.",
+        "Lihat minggu yang sama menurut <strong>Orang</strong>, <strong>Kru</strong>, <strong>Proyek</strong>, <strong>Tempat</strong>, atau <strong>Kendaraan atau ruang</strong>. Seret shift ke hari lain atau baris lain untuk memindahkannya. <strong>Salin minggu ini</strong> merencanakan minggu-minggu berikutnya dengan cara yang sama. Jika penyalinan terhenti, hanya minggu yang belum dicoba oleh Nessie yang tetap dipilih. Periksa apakah sudah ada draf di minggu yang disebutkan dalam peringatan sebelum memilihnya lagi."
       ],
       "after": [
         "Nessie menandai hal yang layak diperiksa: seseorang di dua shift sekaligus, sedang cuti, atau di luar jam kerja, perjalanan yang terlalu singkat, istirahat yang kurang, van yang dipakai dua kali, atau orang yang terlalu sedikit. Nessie memperingatkan Anda dan tidak pernah menghentikan Anda.",
         "Orang yang merencanakan shift diberi tahu ketika seseorang di dalamnya tidak bisa menjalankannya. Jika sebuah shift masih membutuhkan orang, siapa pun di tim dapat menekan <strong>Ambil shift ini</strong>.",
-        "Yang direncanakan untuk proyek, tiket, atau pelanggan juga tercantum di halamannya sendiri, di bawah <strong>Terjadwal</strong>."
+        "Yang direncanakan untuk proyek, tiket, atau pelanggan juga tercantum di halamannya sendiri, di bawah <strong>Terjadwal</strong>.",
+        "Saat Anda menghapus acara atau giliran kerja berulang di web, hanya tanggal tersebut yang dipilih setiap kali. Untuk menghapus tanggal lain juga, pilih kembali tanggal tersebut.",
+        "Dalam tampilan harian, tombol panah menggeser tanggal satu hari setiap kali ditekan. Hanya draf untuk hari itu yang diterbitkan. Jika tempat sudah tersimpan tetapi giliran kerja belum, biarkan tempat tersebut tetap dipilih dan coba lagi."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Setiap orang memilih apa yang dilihat tim dari kalendernya: <strong>Judul, tempat dan tamu</strong>, <strong>Judul dan tempat</strong>, <strong>Hanya sibuk</strong> atau <strong>Tidak ada</strong>. Tidak seorang pun dapat mengubah pilihan itu untuk orang lain, termasuk pemilik atau admin. Jam kerja dan waktu libur selalu ditampilkan."
       ],
       "steps": [
-        "Buka <strong>Klien</strong> dan tekan <strong>Tim</strong> di bawah <strong>Kalender</strong>. Untuk menampilkan waktu Anda sendiri juga, tekan <strong>Atur</strong> lalu <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong>. Akun Anda kemudian tercantum di bawah <strong>Kalender</strong>: tekan akun tersebut untuk membuka minggu Anda sendiri.",
+        "Buka <strong>Klien</strong> dan tekan <strong>Tim</strong> di bawah <strong>Kalender</strong>. Untuk menampilkan waktu Anda sendiri juga, tekan <strong>Atur</strong> lalu <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong>. Akun Anda kemudian tercantum di bawah <strong>Kalender</strong>: tekan akun tersebut untuk membuka minggu Anda sendiri. Anda tetap dapat menghubungkan akun meski sudah memiliki kalender di Nessie. Jika pilihan gagal dimuat, coba lagi di sini. Hanya penyedia yang disetujui untuk akses kalender yang muncul di sini.",
         "Pilih <strong>Hari</strong>, <strong>Minggu</strong> atau <strong>Bulan</strong>. Tampilan bulan menunjukkan seberapa penuh setiap hari dan siapa yang tidak hadir: tekan satu hari untuk melihat jamnya. Tekan <strong>Semua orang</strong> untuk memilih orang yang ingin ditampilkan, atau tekan sebuah nama untuk melihat minggu orang tersebut.",
-        "Di bawah <strong>Atur</strong>, periksa <strong>Jam kerja Anda</strong>. Awalnya Senin sampai Jumat, 09.00 sampai 17.00: ubah jamnya, atau hapus centang pada hari yang tidak Anda kerjakan. Tambahkan hari libur di bawah <strong>Waktu libur</strong>. Jam kerja mengikuti zona waktu Anda.",
-        "Pilih lama rapat, <strong>30 menit</strong>, <strong>1 jam</strong> atau <strong>2 jam</strong>, lalu tekan blok hijau di <strong>Semua bebas</strong> atau tekan <strong>Jadwalkan rapat</strong>.",
-        "Beri rapat judul, periksa tamunya, lalu tekan <strong>Buat dan undang</strong>. Rapat masuk ke kalender Anda sendiri, dan kalender Anda yang mengirim undangannya."
+        "Di bawah <strong>Atur</strong>, periksa <strong>Jam kerja Anda</strong>. Awalnya Senin sampai Jumat, 09.00 sampai 17.00: ubah jamnya, atau hapus centang pada hari yang tidak Anda kerjakan. Tambahkan hari libur di bawah <strong>Waktu libur</strong>. Jam kerja mengikuti zona waktu Anda. Jika penyimpanan gagal, coba simpan lagi pengaturan yang disebutkan dalam peringatan.",
+        "Pilih lama rapat, <strong>30 menit</strong>, <strong>1 jam</strong> atau <strong>2 jam</strong>, lalu tekan blok hijau di <strong>Semua bebas</strong> atau tekan <strong>Jadwalkan rapat</strong>. Jika tidak ada penyedia kalender yang tersedia, Nessie akan memberi tahu Anda sebelum Anda mulai. Kalender hanya baca dapat menunjukkan waktu luang Anda, tetapi Anda tidak dapat membuat rapat di dalamnya.",
+        "Untuk menjadwalkan rapat, izinkan perubahan pada satu kalender Google atau Outlook saja di tim ini. Jika ada yang perlu diatur, Nessie menunjukkan caranya sebelum Anda mengisi detail rapat. Beri rapat judul, periksa tamunya, lalu tekan <strong>Buat dan undang</strong>. Rapat masuk ke kalender Anda sendiri, dan kalender Anda yang mengirim undangannya."
       ],
       "after": [
         "Baris yang berisi <strong>Belum ada kalender terhubung</strong>, <strong>Kalender tidak dapat dibaca saat ini</strong> atau <strong>Tidak menampilkan apa pun dari kalendernya kepada tim</strong> tidak pernah dihitung sebagai bebas. Anda tetap dapat mengundang orang itu.",
@@ -217,13 +219,13 @@
         "Sebuah acara hanya memakan waktu dari orang-orang yang disebutkannya. Centang <strong>Semua orang di tim</strong> untuk hari libur perusahaan, atau jangan sebutkan siapa pun untuk tanggal yang hanya berupa pengingat. Tidak ada yang dikirimi apa pun."
       ],
       "steps": [
-        "Pada <strong>Kalender</strong>, tekan <strong>Atur</strong> lalu <strong>Kalender</strong>. Ketik nama di bawah <strong>Kalender baru</strong>, pilih <strong>Seluruh tim</strong> atau sebuah proyek, lalu tekan <strong>Buat kalender</strong>.",
+        "Pada <strong>Kalender</strong>, tekan <strong>Atur</strong> lalu <strong>Kalender</strong>. Ketik nama di bawah <strong>Kalender baru</strong>, pilih <strong>Seluruh tim</strong> atau sebuah proyek, lalu tekan <strong>Buat kalender</strong>. Jika proyek gagal dimuat, coba lagi. Jika proyek Anda tidak lagi tersedia, pilih proyek lain atau seluruh tim.",
         "Pada <strong>Tim</strong>, kalender muncul sebagai baris di atas orang-orang. Tekan tanda plus di samping namanya untuk menambahkan acara. Kalender ini juga tercantum di bawah <strong>Kalender</strong> pada menu: tekan di sana untuk melihat kalender itu saja.",
         "Beri acara judul dan waktu, tambahkan orang-orang yang waktunya dipakai, lalu tekan <strong>Terbitkan</strong>. Centang <strong>Orang-orang ini sedang cuti</strong> untuk libur, agar mereka tampil sebagai sedang cuti. Tekan <strong>Ulangi</strong> untuk sesuatu yang kembali setiap minggu atau bulan.",
         "Tekan acara untuk membukanya, lalu <strong>Ubah</strong> atau <strong>Hapus</strong>. Di bawah <strong>Atur</strong>, <strong>Ganti nama</strong> memberi kalender nama baru, <strong>Hapus</strong> menghapusnya beserta acaranya, dan <strong>Siapa yang bisa mengubahnya</strong> membatasi kalender tim hanya untuk beberapa orang."
       ],
       "after": [
-        "Tidak punya kalender Google atau Outlook? Tekan <strong>Simpan kalender Anda di Nessie</strong>. Tim Anda kemudian dapat melihat kapan Anda sibuk, sejauh yang Anda pilih, dan Anda dihitung dalam <strong>Semua bebas</strong>."
+        "Tidak punya kalender Google atau Outlook? Tekan <strong>Simpan kalender Anda di Nessie</strong>. Tim Anda kemudian dapat melihat kapan Anda sibuk, sejauh yang Anda pilih, dan Anda dihitung dalam <strong>Semua bebas</strong>. Jika Nessie tidak dapat memeriksa akun kalender Anda, coba lagi di sini."
       ]
     },
     "supervised": {

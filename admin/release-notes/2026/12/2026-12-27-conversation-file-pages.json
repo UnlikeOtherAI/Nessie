@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your place in conversation files",
+  "changes": [
+    "If a page of files fails to load on the web, you can retry it or go back to the previous page. The pager shows the current page without guessing how many are left.",
+    "On iPhone and iPad, retrying Load more keeps the files you already opened. Both phone apps wait until the last page before saying there are no files."
+  ]
+}

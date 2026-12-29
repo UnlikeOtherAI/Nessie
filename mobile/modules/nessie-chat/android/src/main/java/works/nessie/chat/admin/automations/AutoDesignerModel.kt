@@ -44,6 +44,7 @@ internal class AutoDesignerModel(val session: AdminSession, private val draft: A
     private var version: Int? = null
     private var saved: Stand? = null
     private var refused: Stand? = null
+    private var retryable = false
     private var timer: Job? = null
     private var fading: Job? = null
     private var kept: KeptPage? = null
@@ -51,6 +52,7 @@ internal class AutoDesignerModel(val session: AdminSession, private val draft: A
     private val stand: Stand get() = Stand(name.trim(), graph.steps, graph.edges)
     private val path: String get() = "/api/v1/workflows/" + segment(id.orEmpty())
     val savable: Boolean get() = graph.steps.isNotEmpty() && name.isNotBlank()
+    val canRetrySave: Boolean get() = retryable && ready && !saving && !conflict && error != null && stand == refused
     val step: AutoStep? get() = graph.steps.firstOrNull { it.id == selected }
 
     // MARK: Reading
@@ -67,6 +69,7 @@ internal class AutoDesignerModel(val session: AdminSession, private val draft: A
 
     /** Reads what the server has. When a canvas is already here, a failed read leaves it as it is. */
     suspend fun read() {
+        if (saving) return
         val held = saved != null
         failed = false
         ready = false
@@ -221,6 +224,7 @@ internal class AutoDesignerModel(val session: AdminSession, private val draft: A
             return null
         }
         error = null
+        retryable = false
         val body = try {
             if (unreadable) throw AutoCanvasRefusal(session.adminText("workflows.configJsonError"), selected)
             graph.body(session, written.name)
@@ -251,7 +255,10 @@ internal class AutoDesignerModel(val session: AdminSession, private val draft: A
         } catch (failure: Exception) {
             refused = written
             if (failure.autoCode == "WORKFLOW_TEMPLATE_VERSION_CONFLICT") conflict = true
-            else error = reason(failure)
+            else {
+                retryable = id != null && version != null && mode != Mode.Overwrite && !failure.refusedDefinitively
+                error = reason(failure)
+            }
             return null
         } finally {
             saving = false

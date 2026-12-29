@@ -117,13 +117,13 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
     id, title: t('fields.' + id),
     rows: form[id].map((row, index) => ({ index,
       fields: (['scheme', 'value'] as const).map(part => financeField(part,
-        t('registration.' + part, { number: index + 1 }), row[part], {
+        t(id + '.' + part, { number: index + 1 }), row[part], {
           disabled: !canConfigure, error: errors[id] ? t('invalidField') : undefined,
         })),
       remove: { ...financeAction('remove', t('remove'), !canConfigure),
-        accessibleLabel: t('registration.remove', { number: index + 1 }) },
+        accessibleLabel: t(id + '.remove', { number: index + 1 }) },
     })),
-    add: canConfigure && form[id].length < 20 ? financeAction('add', t('registration.add')) : null,
+    add: canConfigure && form[id].length < 20 ? financeAction('add', t(id + '.add')) : null,
   })
   const covered = (version: string) => {
     const window = financeNativeRulesWindow(version)
@@ -281,7 +281,7 @@ export function issuerPagePresentation(input: {
       rows: input.history ? buffer.history.map((row, index) => ({
         id: index, label: t(row.attempt.action === 'issuer.configure' ? 'savedIssuer' : 'savedSeries'),
         value: row.attempt.action === 'issuer.configure'
-          ? row.attempt.command.configuration.business.legalName || t('missing') : row.attempt.command.prefix || t('noPrefix'),
+          ? row.attempt.command.configuration.business.legalName : row.attempt.command.prefix || t('noPrefix'),
         status: t(row.receipt ? 'historyAccepted' : 'historyRefused'),
       })) : [] } : null,
   }

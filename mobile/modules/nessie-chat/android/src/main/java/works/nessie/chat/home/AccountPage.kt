@@ -117,11 +117,12 @@ internal fun AccountPage(session: PageSession) {
                     accessory = NessieRowAccessory.Chevron, onClick = { session.open("/settings/status") })
                 account.statuses.forEach { item ->
                     val selected = item.optBoolean("activeNow")
+                    val manualStatus = item.optBoolean("isActive")
                     val emoji = item.text("emoji").ifEmpty { "💬" }
                     NessieListRow(emoji + " " + item.text("label").ifEmpty { item.text("name") },
                         accessory = if (selected) NessieRowAccessory.Check else null,
-                        onClick = if (actions.busy != null) null else ({
-                            if (selected) write("statuses/active", "DELETE")
+                        onClick = if (actions.busy != null || (selected && !manualStatus)) null else ({
+                            if (manualStatus) write("statuses/active", "DELETE")
                             else write("statuses/" + segment(item.id) + "/activate", "POST", JSONObject())
                         }))
                 }

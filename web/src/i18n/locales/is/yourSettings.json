@@ -5,7 +5,8 @@
       "title": "Fréttir og útgáfuupplýsingar Nessie",
       "text": [
         "Opnaðu reikningsvalmyndina og veldu <strong>Fréttir</strong>. Ólesnar fréttir birtast fyrst. Annars opnast <strong>Útgáfuupplýsingar</strong>. Opnaðu útgáfu til að sjá breytingarnar. Veldu <strong>Hlaða fleiru</strong> til að sjá eldri útgáfur.",
-        "Á iPhone, iPad og Android birtast breytingar fyrir tækið þitt einu sinni eftir að forritið er uppfært. Slökktu á sjálfvirkri birtingu með rofanum. Opnaðu <strong>Fréttir</strong> → <strong>Útgáfuupplýsingar</strong> til að lesa upplýsingarnar eða kveikja aftur á sjálfvirkri birtingu."
+        "Á iPhone, iPad og Android birtast breytingar fyrir tækið þitt einu sinni eftir að forritið er uppfært. Slökktu á sjálfvirkri birtingu með rofanum. Opnaðu <strong>Fréttir</strong> → <strong>Útgáfuupplýsingar</strong> til að lesa upplýsingarnar eða kveikja aftur á sjálfvirkri birtingu.",
+        "Ofurnotendur birta fréttir fyrir alla undir <strong>Ofurnotendur → Tilkynningar</strong>. Ef ekki tekst að hlaða upp mynd skaltu reyna aftur í sama ritli svo ekki verði til önnur drög. Þegar þú lokar ritlinum ferðu aftur á þá síðu listans þar sem greinin er. Ef tengill á grein opnast ekki skaltu reyna aftur til að opna greinina í ritlinum."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Útlit</strong> → <strong>Litir</strong> til að velja <strong>Þema</strong> fyrir reikninginn þinn. Sjá <themes>Veldu þema</themes>.",
         "Undir <strong>Styles</strong> skaltu velja <strong>Text size</strong> eða <strong>Navigation style</strong>. <strong>Classic</strong> sýnir samtöl umboðsmanns við hlið spjallsins. <strong>Tree</strong> sýnir þau undir umboðsmanninum í vinstri valmyndinni og opnar skjöl sem tré.",
         "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>.",
-        "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>."
+        "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>.",
+        "Á vefsíðum þar sem aðeins er boðið upp á skriflega hjálp opnarðu og lokar hjálparspjaldinu með sama hnappi á titilstikunni."
       ],
       "after": [
         "<strong>Myndir umboðsmanna</strong> stillir hvernig umboðsmenn teymisins þíns eru teiknaðir. Sjá <portraits>myndir umboðsmanna</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Veldu hvaða tilkynningar berast þér",
       "text": [
-        "Opnaðu <strong>Your settings</strong> → <strong>Notifications</strong>. Sömu stjórntæki eru á <strong>Profile</strong>. Breytingar vistast um leið og þú gerir þær."
+        "Opnaðu <strong>Your settings</strong> → <strong>Notifications</strong>. Sömu stjórntæki eru á <strong>Profile</strong>. Breytingar vistast um leið og þú gerir þær. Ef þú skiptir á milli þessara síðna á vefnum á meðan verið er að vista breytingu birtist hún á nýju síðunni um leið og vistun lýkur."
       ],
       "items": [
         "Undir <strong>Ýtitilkynningar</strong>, notaðu <strong>Ýtitilkynningar virkar</strong> til að stjórna afhendingu, og veldu gerðir undir <strong>Láta mig vita um</strong>. Sjá <kinds>hvað hver gerð sendir</kinds>.",
         "Slökktu á <strong>Sýna skilaboðatexta</strong> til að halda texta skilaboða úr ýtitilkynningum. Tilkynningar um beinskilaboð sýna heiti samtalsins aðeins þegar það er annað en nafn sendanda.",
         "Þegar skilaboðatexti er sýndur geta tilkynningar um svör sem eru lengri en 20 orð sýnt einnar línu samantekt frá aðstoðarmanninum. Fyrir styttri svör birtist texti skilaboðanna.",
-        "Kveiktu á <strong>Quiet hours</strong> og veldu <strong>Start</strong>, <strong>End</strong> og <strong>Time zone</strong> til að stilla afhendingu niður samkvæmt tímaáætlun.",
+        "Kveiktu á <strong>Quiet hours</strong> og veldu <strong>Start</strong>, <strong>End</strong> og <strong>Time zone</strong> til að stilla afhendingu niður samkvæmt tímaáætlun. Í vefútgáfunni birtist fyrri tími aftur ef þú ferð úr reitnum áður en þú hefur slegið inn allan tímann.",
         "Fyrir hlé á öllum Nessie-tækjunum þínum skaltu nota <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Það setur ýtitilkynningar, forritamerki og áherslu á ólesið í bið þar til þú slekkur á því.",
         "Í studdum vafra skaltu kveikja á <strong>Browser notifications</strong> og leyfa tilkynningar þegar vafrinn biður um það. Ef þú lokaðir þeim áður skaltu breyta heimildinni í stillingum vafrans."
       ]
@@ -70,7 +72,7 @@
       "title": "Þaggaðu eða kveiktu aftur á samtali",
       "steps": [
         "Opnaðu samtalið og farðu í <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Kveiktu á <strong>Mute this conversation</strong>.",
+        "Kveiktu á <strong>Mute this conversation</strong>. Rofinn sýnir hvaða valkost þú vistaðir. Þú þarft ekki að bíða eftir að samtalalistinn uppfærist.",
         "Til að afturkalla þetta skaltu fara aftur í stillingar samtalsins eða opna <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> og ýta á <strong>Unmute</strong> við hlið þess."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Opnaðu reikningsvalmyndina þína og veldu <strong>Setja upp stöðu</strong>, eða <strong>Breyta stöðum</strong> þegar þú átt eina. Þú getur líka opnað <strong>Stillingarnar þínar</strong> → <strong>Staða</strong>.",
-        "Fyrir algenga stöðu, ýttu á <strong>Á fundi</strong>, <strong>Veikur</strong> eða <strong>Í fríi</strong> við hliðina á <strong>Fljótleg viðbót</strong>. Hún er búin til og kveikt er á henni.",
+        "Fyrir algenga stöðu, ýttu á <strong>Á fundi</strong>, <strong>Veikur</strong> eða <strong>Í fríi</strong> við hliðina á <strong>Fljótleg viðbót</strong>. Ef þú hefur þegar vistað þessa stöðu kveikir Nessie á henni. Ef listinn hleðst ekki eða uppfærist ekki skaltu fyrst velja <strong>Reyna aftur</strong>.",
         "Fyrir þína eigin, ýttu á <strong>Ný staða</strong>, veldu <strong>Tákn</strong>, skrifaðu <strong>Merkimiða</strong> og ýttu á <strong>Bæta við stöðu</strong>.",
-        "Á síðu stöðunnar, veldu <strong>Hreinsa sjálfkrafa</strong>: <strong>Aldrei</strong>, eða tíma frá 15 mínútum upp í 24 klukkustundir. Ný staða er stillt á að hreinsast eftir 1 klukkustund.",
-        "Kveiktu á <strong>Virk</strong> til að sýna hana."
+        "Á síðu stöðunnar, veldu <strong>Hreinsa sjálfkrafa</strong>: <strong>Aldrei</strong>, eða tíma frá 15 mínútum upp í 24 klukkustundir. Ný staða er stillt á að hreinsast eftir 1 klukkustund. Ef breyting vistast ekki á vefnum skaltu velja <strong>Reyna aftur</strong>.",
+        "Kveiktu á <strong>Handvirkri virkjun</strong> á vefnum. Valið þitt hefur forgang fram yfir áætlunina þar til þú afturkallar það eða það rennur út."
       ],
       "after": [
         "Aðeins ein staða getur verið kveikt í einu. Stöðurnar þínar eru líka á listanum í reikningsvalmyndinni: veldu eina til að sýna hana, eða notaðu <strong>Hreinsa stöðu</strong> til að fjarlægja hana."
@@ -243,7 +245,8 @@
         "Ýttu á <strong>Bæta við áætlun</strong>."
       ],
       "after": [
-        "Staðan kveikist sjálf á áætluðum tíma. Ef þú slekkur á henni handvirkt stöðvast ekki áætlun sem er í gangi."
+        "Staðan kveikist sjálf á áætluðum tíma. Ef þú slekkur á henni handvirkt stöðvast ekki áætlun sem er í gangi.",
+        "Ef aðeins sumir dagar vistast skaltu reyna aftur. Nessie sleppir dögum sem þegar hafa verið vistaðir. Ef aðeins sumir dagar voru fjarlægðir skaltu reyna aftur til að fjarlægja þá sem eftir eru."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Hladdu upp þínu eigin þema",
       "text": [
-        "Stjórnendur teyma geta bætt þemum við teymið sitt. Stjórnendur stofnunar geta bætt þeim við eitt teymi eða alla stofnunina."
+        "Stjórnendur teyma geta bætt þemum við teymið sitt. Stjórnendur stofnunar geta bætt þeim við eitt teymi eða alla stofnunina. Í vefútgáfunni lokast forskoðunin ef þú missir heimild til að hlaða upp þemum fyrir teymið eða stofnunina sem þú valdir."
       ],
       "steps": [
         "Undir <strong>Litir</strong>, ýttu á <strong>Hlaða upp sérsniðnu þema</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Tengdu reikningarnir þínir",
       "text": [
-        "<strong>Tengdir reikningar</strong> listar innskráningarnar sem þú átt hjá öðrum þjónustum, með einum flipa fyrir hvern tilgang. Google hefur sína eigin síðu, <strong>Google</strong>; sjá <googleGuide>Tengdu Google Workspace</googleGuide>."
+        "<strong>Tengdir reikningar</strong> listar innskráningarnar sem þú átt hjá öðrum þjónustum, með einum flipa fyrir hvern tilgang. Google hefur sína eigin síðu, <strong>Google</strong>; sjá <googleGuide>Tengdu Google Workspace</googleGuide>.",
+        "Ef þjónusta biður um lykil eða aðgangstákn skaltu slá það inn þegar þú tengir gagnagjafann í stillingum töflunnar. Reikningurinn birtist síðan hér. Ef listi hleðst ekki skaltu velja að reyna aftur við hlið villuboðanna. Þú getur áfram opnað reikninga sem þegar hafa hlaðist."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Neðst í <strong>Prófíl</strong>, þar sem Nessie þitt safnar notkunartölum, er <strong>Hjálpaðu til við að bæta Nessie</strong> með einum rofa: <strong>Deila notkunartölum</strong>. Hann er kveiktur sjálfgefið og gildir fyrir vafrann eða forritið sem þú notar."
       ],
       "items": [
-        "Talið: opnuð svæði, virkur tími, sendingar skilaboða sem tókust eða mistókust, sköpun verkefna og skjala, stýrikerfi og áætlað land.",
+        "Nessie telur hve oft hlutar eru opnaðir og mælir virkan tíma eftir kerfi og áætluðu landi. Á vefnum og í tölvuforritinu telur Nessie líka tilraunir til að senda skilaboð og búa til verkefni og skjöl, hvort sem þær takast eða mistakast.",
         "Ekki innifalið: nöfn, auðkenni reiknings eða tækis, texti skilaboða, heiti skjala, vefslóðir síðna eða nákvæm staðsetning.",
-        "Að slökkva á því hreinsar talningarnar sem ekki hafa verið sendar. Dagssamtölur sem þegar eru sameinaðar er ekki hægt að fjarlægja fyrir einn einstakling."
+        "Að slökkva á því hreinsar talningarnar sem ekki hafa verið sendar. Dagssamtölur sem þegar eru sameinaðar er ekki hægt að fjarlægja fyrir einn einstakling.",
+        "Ef ekki tekst að vista valið er áfram slökkt á deilingu þótt þú skiptir um teymi. Reyndu aftur að vista stillinguna sem óvirka áður en þú lokar forritinu eða flipanum."
       ]
     }
   }

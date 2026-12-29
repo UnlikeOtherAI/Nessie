@@ -56,44 +56,48 @@
   "write": {
     "title": "Rakstīt un reaģēt uz ziņojumiem",
     "steps": [
-      "Atveriet kanālu un rakstiet ziņojumu laukā.",
+      "Atveriet kanālu un rakstiet ziņojumu laukā. Ja ziņojums ir pārāk garš, varat paturēt tikai to daļu, kas ietilpst atļautajā garumā. Pirms nosūtīšanas pārbaudiet ziņojumu.",
       "Nospiediet Enter, lai nosūtītu, vai nospiediet <strong>Nosūtīt ziņojumu</strong>. Shift un Enter kopā sāk jaunu rindu."
     ],
     "items": [
-      "<strong>Pieminēt kādu.</strong> Ierakstiet @ un izvēlieties cilvēku vai aģentu. Lai pārvietotos sarakstā, izmantojiet augšup un lejup bultiņas, lai izvēlētos, — Enter vai Tab, un lai to aizvērtu, — Escape. Skatiet <mention>kas notiek, ja viņi nav kanālā</mention>.",
+      "<strong>Pieminēt kādu.</strong> Ierakstiet @ un izvēlieties cilvēku vai aģentu. Lai pārvietotos sarakstā, izmantojiet augšup un lejup bultiņas, lai izvēlētos, — Enter vai Tab, un lai to aizvērtu, — Escape. Skatiet <mention>kas notiek, ja viņi nav kanālā</mention>. Uzreiz pēc ziņas nosūtīšanas varat ierakstīt @ un izvēlēties, kuru pieminēt nākamajā ziņā. Tīmekļa versijā izvēlētie pieminējumi saglabājas melnrakstā arī pēc lapas pārlādes.",
       "<strong>Pieminēt kanālu.</strong> Ierakstiet # un izvēlieties kanālu.",
-      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu.",
-      "<strong>Reaģēt.</strong> Nospiediet <strong>Pievienot emoji reakciju</strong> uz ziņojuma. Nospiediet reakciju zem ziņojuma, lai pievienotu savu vai to atsauktu."
+      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu. Tīmekļa lietotnē garu ielīmētu tekstu varat nosūtīt kā failu. Iepriekš ievadītais teksts paliek ziņojuma laukā. Kamēr fails tiek augšupielādēts, varat atcelt tā nosūtīšanu. Ja augšupielādes laikā saruna kļūst pieejama tikai lasīšanai, fails netiks nosūtīts.",
+      "<strong>Reaģēt.</strong> Nospiediet <strong>Pievienot emoji reakciju</strong> uz ziņojuma. Nospiediet reakciju zem ziņojuma, lai pievienotu savu vai to atsauktu. Tikai lasāmā sarunā varat redzēt reakciju skaitu, bet nevarat pievienot vai noņemt savu reakciju."
     ],
     "after": [
-      "Ja aģents, kuru pieminat, nav kanālā, tas neatbild, kamēr to nepievieno. Nessie piedāvā to pievienot un atbildēt."
+      "Ja aģents, kuru pieminat, nav kanālā, tas neatbild, kamēr to nepievieno. Nessie piedāvā to pievienot un atbildēt. Lai pabeigtu melnrakstu vai vēlreiz mēģinātu nosūtīt ziņu, tīmekļa versijā tajā pašā sarunā no jauna atveriet tā paša aģenta paneli. Kad Nessie pievieno aģenta vārdu, cilvēki ar tādu pašu vārdu nesaņem paziņojumu. Ja pieminat vairākus aģentus, pievienojiet tos pa vienam."
     ]
   },
   "change": {
     "title": "Rediģēt vai dzēst ziņojumu",
     "text": [
-      "Novietojiet rādītāju uz ziņojuma, lai redzētu tā darbības, vai skārienekrānā atveriet tā izvēlni. Varat arī <strong>Kopēt ziņojumu</strong>, <strong>Kopēt saiti uz ziņojumu</strong> un, ja esat dalībnieks, <strong>Atzīmēt kā nelasītu</strong>."
+      "Novietojiet rādītāju uz ziņojuma, lai redzētu tā darbības, vai skārienekrānā atveriet tā izvēlni. Varat arī <strong>Kopēt ziņojumu</strong>, <strong>Kopēt saiti uz ziņojumu</strong> un, ja esat dalībnieks, <strong>Atzīmēt kā nelasītu</strong>.",
+      "Ja atzīmējat ziņu kā nelasītu, tā paliek nelasīta arī tad, kad atvērtajā sarunā pienāk jaunas ziņas.",
+      "Ziņas saite atver sarunu un izceļ ziņu. Ja ielādes laikā atvērsiet citu saiti, Nessie parādīs pēdējo jūsu izvēlēto ziņu."
     ],
     "steps": [
       "Savā ziņojumā nospiediet <strong>Rediģēt ziņojumu</strong>.",
-      "Mainiet tekstu un nospiediet <strong>Save</strong>. Ziņojums tiek atzīmēts kā rediģēts."
+      "Mainiet tekstu un nospiediet <strong>Save</strong>. Ziņojums tiek atzīmēts kā rediģēts. Tīmeklī redaktors paliek atvērts, ja saglabāšana neizdodas. Saglabāšanas laikā ievadītais teksts paliek melnrakstā."
     ],
     "after": [
       "Lai noņemtu savu ziņojumu, nospiediet <strong>Dzēst ziņojumu</strong> un apstipriniet ar <strong>Dzēst</strong>. To nevar atsaukt, un sarunā redzams, ka ziņojums ir dzēsts.",
-      "Paziņojumus, kas prasa apstiprinājumu, atbildes aģentu kartītēs un pētījumu kartītes nevar rediģēt. Kanālā tikai lasīšanai paziņojumus var rediģēt vai dzēst tikai tie, kam ir atļauts publicēt paziņojumus."
+      "Paziņojumus, kas prasa apstiprinājumu, atbildes aģentu kartītēs un pētījumu kartītes nevar rediģēt. Kanālā tikai lasīšanai paziņojumus var rediģēt vai dzēst tikai tie, kam ir atļauts publicēt paziņojumus.",
+      "Ja zaudējat tiesības sūtīt ziņojumus, izmaiņas nevar saglabāt un atvērtais dzēšanas apstiprinājuma logs aizveras."
     ]
   },
   "threads": {
     "title": "Atbildēt pavedienā",
     "steps": [
       "Uz ziņojuma nospiediet <strong>Atbildēt pavedienā</strong>. Atveras panelis <strong>Pavediens</strong>.",
-      "Uzrakstiet atbildi. Lai to rādītu arī kanālā, atzīmējiet <strong>Nosūtīt arī uz</strong> un aiz tā kanāla nosaukumu.",
-      "Nosūtiet atbildi. Josla zem pirmā ziņojuma rāda, cik atbilžu ir un kad atnāca pēdējā."
+      "Uzrakstiet atbildi. Lai to rādītu arī kanālā, atzīmējiet <strong>Nosūtīt arī uz</strong> un aiz tā kanāla nosaukumu. Izvēle tiek saglabāta kopā ar melnrakstu un noņemta pēc atbildes nosūtīšanas.",
+      "Nosūtiet atbildi. Josla zem pirmā ziņojuma rāda, cik atbilžu ir un kad atnāca pēdējā. Ja piegāde nav apstiprināta, mēģiniet vēlreiz nosūtīt atbildi tiem pašiem cilvēkiem. Tīmekļa versijā novēlots piegādes apstiprinājums neizdzēsīs nākamo melnrakstu un atkārtoti neatvērs aizvērto sarunu."
     ],
     "items": [
       "Pavedienu jūs sekojat pēc tam, kad esat uzrakstījis tā pirmo ziņojumu, atbildējis tajā vai jūs tajā pieminēts.",
-      "Lai redzētu savus pavedienus kopā, atveriet <strong>Iesūtne</strong> un pēc tam <strong>Pavedieni</strong>. Varat rādīt tikai <strong>Nelasītos</strong>, nospiest <strong>Atzīmēt visu kā izlasītu</strong> vai <strong>Atzīmēt kā izlasītu</strong> un nospiest <strong>Atvērt pavedienu</strong>.",
-      "Pavedieni ir vienu līmeni dziļi. Ja pirmais ziņojums tiek dzēsts, atbildes paliek, bet neviens nevar pievienot jaunas.",
+      "Lai redzētu savus pavedienus kopā, atveriet <strong>Iesūtne</strong> un pēc tam <strong>Pavedieni</strong>. Varat rādīt tikai <strong>Nelasītos</strong>, nospiest <strong>Atzīmēt visu kā izlasītu</strong> vai <strong>Atzīmēt kā izlasītu</strong> un nospiest <strong>Atvērt pavedienu</strong>. Ja pavedienu neizdodas ielādēt, varat mēģināt vēlreiz, neizejot no lapas. Lai atvērtu visu pavedienu, nospiediet iepriekšējo atbilžu skaitu. Ja visas atbildes izlasāt citā ierīcē, iOS un Android ierīcēs nelasīto pavedienu saraksts pēc atsvaidzināšanas ir tukšs.",
+      "Ja redzat pavedienus, bet kanālus neizdevās ielādēt, virs saraksta izvēlieties “Mēģināt vēlreiz”. Atbilžu lauki atkal būs redzami tur, kur drīkstat atbildēt.",
+      "Pavedieni ir vienu līmeni dziļi. Ja pirmais ziņojums tiek dzēsts, atbildes paliek, bet neviens nevar pievienot jaunas. Lai atbildētu pieteikuma darba pavedienā, jums jābūt tiesībām rediģēt tā dēli.",
       "Projekta publiskajā kanālā sāciet jaunu pavedienu, lai atjauninātu ar sarunu nesaistītu uzdevumu. Atbildiet sākotnējā pavedienā, ja aģentam vajadzīgas iepriekšējās atbildes, kuru lasīšanai nepieciešama piekļuve sadaļai Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Nosūtīt tiešo ziņu",
     "steps": [
       "Nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Ziņojums</strong>. Atveras lapa <strong>Jauns ziņojums</strong>.",
-      "Laukā <strong>Kam</strong> meklējiet cilvēkus vai aģentus un izvēlieties tos.",
+      "Laukā <strong>Kam</strong> meklējiet cilvēkus vai aģentus un izvēlieties tos. Tīmekļa versijā brīdinājums par trūkstošu adresātu pazūd, tiklīdz izvēlaties adresātu. Melnraksts saglabājas. Ja nav rezultātu, mēģiniet ievadīt tikai daļu vārda.",
       "Uzrakstiet ziņojumu un nosūtiet to. Saruna parādās sadaļā <strong>Tiešās ziņas</strong>."
     ],
     "items": [
-      "Izvēlieties vienu cilvēku sarunai starp diviem, vairākus cilvēkus grupai vai neviena, ja tā ir piezīme sev.",
+      "Tīmeklī ar taustiņu Tab pārejiet uz ieteikumu un ar taustiņu Enter atlasiet to. Lai turpinātu meklēšanu, atgriezieties adresātu laukā. Ja tastatūra piedāvā vairākas rakstzīmes, vispirms apstipriniet rakstzīmi. Lai atlasītu adresātu, vēlreiz nospiediet Enter.",
+      "Izvēloties aģentu izvēlnē @, netiks atzīmēta persona ar tādu pašu vārdu.",
+      "Ja pirms nosūtīšanas neizdodas atvērt sarunu, joprojām varat rediģēt ziņu un mainīt adresātus. Ja neizdodas ielādēt adresātu sarakstu, varat mēģināt vēlreiz, nezaudējot melnrakstu.",
+      "Ja nosūtīšana nav apstiprināta, tajā pašā ierīcē vēlreiz atveriet sadaļu “<strong>Jauns ziņojums</strong>” un mēģiniet vēlreiz. Adresāti paliks tie paši.",
+      "Privātai sarunai izvēlieties vienu cilvēku, grupai – vairākus, bet piezīmei sev – savu vārdu. Tīmekļa versijā garu melnrakstu varat saīsināt pirms adresāta izvēles.",
       "Cilvēki tiešajā ziņā paliek tie paši. Lai pievienotu vēl cilvēkus, sāciet kanālu.",
-      "Organizācijas īpašnieks vai administrators var sākt sarunu, kurā kopā ir aģenti un citi cilvēki. Ikviens var rakstīt savstarpēji ar kopīgu aģentu, ko var izmantot, vai ar savu asistentu.",
+      "Organizācijas īpašnieks vai administrators var sākt sarunu, kurā kopā ir aģenti un citi cilvēki. Ikviens var rakstīt savstarpēji ar kopīgu aģentu, ko var izmantot, vai ar savu asistentu. Ja mainās aģenta vārds, privātajā sarunā un tās informācijā redzēsiet jauno vārdu. Jūsu izvēlētie nosaukumi nemainīsies.",
       "Tiešās ziņas <strong>Details</strong> ir <strong>General</strong>, <strong>People</strong> un <strong>Notifications</strong>. Lai tai dotu citu nosaukumu, skatiet <agentChat>darbs ar aģentiem</agentChat>."
     ]
   },
   "settings": {
     "title": "Mainīt kanāla iestatījumus",
     "text": [
-      "Nospiediet <strong>Details</strong> kanāla galvenē. Jebkurš kanāla dalībnieks var mainīt tā iestatījumus, tāpat kā organizācijas īpašnieks vai administrators. Visi pārējie tos var lasīt. Izmaiņas tiek saglabātas, kamēr tās veicat."
+      "Nospiediet <strong>Details</strong> kanāla galvenē. Jebkurš kanāla dalībnieks var mainīt tā iestatījumus, tāpat kā organizācijas īpašnieks vai administrators. Visi pārējie tos var lasīt. Tīmeklī izmaiņas tiek saglabātas automātiski. Ja neizdodas saglabāt tekstu vai izvēli, nospiediet “Mēģināt vēlreiz”. Mobilajā lietotnē pēc teksta rediģēšanas pieskarieties “Saglabāt”."
     ],
     "steps": [
       "Atveriet <strong>Details</strong> un paliekiet cilnē <strong>General</strong>.",
-      "Mainiet <strong>Nosaukumu</strong>, <strong>Tēmu</strong> vai <strong>Aprakstu</strong> vai sadaļā <strong>Who can see it</strong> izvēlieties, kas var redzēt kanālu."
+      "Mainiet <strong>Nosaukumu</strong>, <strong>Tēmu</strong> vai <strong>Aprakstu</strong> vai sadaļā <strong>Who can see it</strong> izvēlieties, kas var redzēt kanālu. Tīmekļa versijā citu veiktās izmaiņas redzamas laukos, kurus neesat rediģējis."
     ],
     "items": [
-      "<strong>Cilvēki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu.",
+      "<strong>Cilvēki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu. Ja saraksts netiek ielādēts, mēģiniet vēlreiz. Meklētais vārds paliks laukā.",
       "<strong>Aģenti.</strong> Organizācijas īpašnieks vai administrators pievieno un noņem aģentus. Dalībnieki var izmantot <strong>Add my assistant</strong>. Privātais aģents nevar pievienoties koplietotam kanālam, un kanāls tikai lasīšanai aģentus nepieņem.",
       "<strong>Notifications.</strong> Dalībnieki var nospiest <strong>Mute this conversation</strong>. Tad jūsu ierīces paliek klusas jaunām ziņām, bet pieminējumi par jums joprojām sasniedz jūsu brīdinājumus. Skatiet <mute>izslēgt sarunas skaņu</mute>.",
       "<strong>Webhook.</strong> Ļauj citai sistēmai ierakstīt kanālā. Skatiet <webhooks>kanāla webhook</webhooks>."
@@ -141,10 +149,10 @@
       "Uzrakstiet paziņojumu, atzīmējiet <strong>Requires confirmation</strong> un nosūtiet to."
     ],
     "items": [
-      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katrai aktīvajai personai kanāla komandā, izņemot viesus un autoru. Kanāla apklusināšana šos neizslēdz, un kanālam jābūt publiskam.",
-      "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums.",
+      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katrai aktīvajai personai kanāla komandā, izņemot viesus un autoru. Kanāla apklusināšana šos neizslēdz, un kanālam jābūt publiskam. Lai aizsargātu kanālu, vispirms izslēdziet obligātos paziņojumus. Kanālā nedrīkst būt paziņojumu, kuriem vajadzīgs apstiprinājums.",
+      "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums. Ja apstiprinājuma statusu neizdodas ielādēt, mēģiniet vēlreiz pašā paziņojumā.",
       "Autors un citi paziņojumu administratori nospiež <strong>Skatīt apstiprinājumus</strong>, lai redzētu, kas ir apstiprinājis, kas to ir redzējis, bet nav apstiprinājis, un kas to nav redzējis.",
-      "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>."
+      "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>. Gaidīšanas statusā ieskaita tikai tos atgādinājumus, kas ir nosūtīšanas rindā."
     ],
     "after": [
       "Cilvēku saraksts, kuriem jālūdz apstiprināt, tiek fiksēts, kad publicējat, un jūs tajā neesat iekļauts. Koplietotam kanālam tā ir organizācija; projekta kanālam tā ir komanda. Viņiem nav jāpievienojas kanālam."
@@ -161,7 +169,7 @@
       "Izvēlieties <strong>Kā aģenti reaģē</strong>.",
       "Ieslēdziet <strong>Izmantot Jev šim kanālam</strong>. Jev palīdz aģentiem izvēlēties, kad atbildēt, apstiprināt ziņojumu vai veikt turpmāku darbu.",
       "Uzrakstiet svarīgāko sadaļā <strong>Kanāla norādījumi</strong>.",
-      "Iestatiet <strong>Minimālā ticamība (%)</strong>. Zem šā līmeņa Nessie neveic automātiskas darbības, lai gan aģents, kuru uzrunājat, joprojām var atbildēt."
+      "Iestatiet <strong>Minimālā ticamība (%)</strong>. Zem šā līmeņa Nessie neveic automātiskas darbības, lai gan aģents, kuru uzrunājat, joprojām var atbildēt. Ja tīmekļa versijā lauka vērtība nav derīga, Nessie saglabā iepriekšējos iestatījumus, līdz to izlabojat."
     ],
     "items": [
       "<strong>Apstiprinājumi.</strong> Izvēlieties <strong>Reakcija</strong> un aprakstiet <strong>Kad to lietot</strong>. <strong>Pievienot reakciju</strong> pievieno vēl vienu, līdz 16.",
@@ -169,7 +177,7 @@
       "Katram iznākumam iestatiet <strong>Nākamā darbība</strong> uz <strong>Nekāda turpmāka darbība</strong> vai pieprasiet aģentam un aprakstiet <strong>Darbs aģentam</strong>. Vismaz vienam katra lēmuma iznākumam nekas nav jādara. Kanālam pirms jautāšanas vajag aģentu."
     ],
     "after": [
-      "Iestatījumi tiek saglabāti, kamēr tos maināt. Ja Jev izslēdzat, jūsu izvēles tiek saglabātas nākotnei. Turpmākais darbs tiek veikts ar tās personas piekļuvi, kura pēdējo reizi saglabāja iestatījumus; apstiprinājumi joprojām ir spēkā, un tas apstājas, ja šī persona zaudē piekļuvi. Jūsu personiskais asistents var arī lasīt un mainīt šos iestatījumus jūsu vietā."
+      "Tīmeklī izmaiņas tiek saglabātas automātiski. Mobilajā ierīcē vispirms ievadiet norādījumus un pēc rediģēšanas pieskarieties pogai Saglabāt. Ja Jev izslēdzat, jūsu izvēles tiek saglabātas nākotnei. Turpmākais darbs tiek veikts ar tās personas piekļuvi, kura pēdējo reizi saglabāja iestatījumus; apstiprinājumi joprojām ir spēkā, un tas apstājas, ja šī persona zaudē piekļuvi. Jūsu personiskais asistents var arī lasīt un mainīt šos iestatījumus jūsu vietā."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Kanāla galvenē nospiediet <strong>Meklēt ziņojumus</strong>.",
       "Rakstiet laukā <strong>Meklēt ziņojumus šajā kanālā</strong>. Katrs rezultāts rāda autoru, laiku un ziņojuma daļu.",
-      "Nospiediet rezultātu, lai pārietu uz to. Nospiediet Escape, lai aizvērtu meklēšanu."
+      "Izvēlieties rezultātu, lai atvērtu ziņojumu attiecīgajā sarunā vai atbilžu pavedienā. Ja meklēšana neizdodas, mēģiniet vēlreiz. Lai aizvērtu meklēšanu, nospiediet Esc. Ja tīmeklī rezultāta ielādes laikā pārslēgsiet cilni, rezultāts netiks atvērts. Lai to atvērtu, atlasiet to vēlreiz."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Lai to atkal izņemtu, nospiediet <strong>Noņemt no sadaļas Atzīmēts</strong>."
     ],
     "after": [
-      "Atzīmes pieder jums un komandai, kurā esat."
+      "Atzīmes pieder jums un komandai, kurā esat. Zvaigznīti var noņemt sarunas galvenē arī tad, ja to pievienojāt izvēlnē vai citā ierīcē. Grupas tērzēšanai ir sava zvaigznīte. Ja iPhone vai iPad ierīcē izmaiņas neizdodas saglabāt, aizveriet brīdinājumu un mēģiniet vēlreiz tajā pašā sarunā. Tīmeklī varat atvērt iesūtni, kamēr Nessie noņem zvaigznīti no tiešās sarakstes."
     ]
   },
   "reminders": {

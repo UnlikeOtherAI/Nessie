@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show Close only for sessions you can end",
+  "changes": [
+    "Nessie checks the computer’s access and session report before offering Close. Sessions started outside Nessie stay viewable without a Close button."
+  ]
+}

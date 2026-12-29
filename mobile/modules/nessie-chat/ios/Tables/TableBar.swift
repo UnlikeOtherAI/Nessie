@@ -36,11 +36,13 @@ struct TableViewsStrip: View {
   @ObservedObject var model: TablePageModel
   let client: TablesClient
   let tableID: String
+  let search: String
   let toast: (NessieToast) -> Void
 
   @State private var renaming: TableView?
   @State private var name = ""
   @State private var askingDelete = false
+  @State private var deleting: TableView?
   @State private var saving = false
 
   private var views: [TableView] { model.detail?.orderedViews ?? [] }
@@ -54,15 +56,9 @@ struct TableViewsStrip: View {
   /// The bar differs from the open view: Update with what is showing has something to keep.
   private var changed: Bool {
     guard let view = model.selectedView else { return false }
-    var opened = tablePartsFromView(view)
-    opened.search = ""
-    return !tablePartsMatch(changedParts, opened)
-  }
-
-  private var changedParts: TableQueryParts {
     var parts = model.parts
-    parts.search = ""
-    return parts
+    parts.search = search
+    return !tablePartsMatch(parts, tablePartsFromView(view))
   }
 
   private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -79,7 +75,10 @@ struct TableViewsStrip: View {
             renaming = view
           },
           NessieMenuItem(tablesText("views.update"), disabled: !changed || saving) { Task { await keep(view) } },
-          NessieMenuItem(tablesText("views.delete"), destructive: true) { askingDelete = true }
+          NessieMenuItem(tablesText("views.delete"), destructive: true) {
+            deleting = view
+            askingDelete = true
+          }
         ])
       }
     }
@@ -97,16 +96,23 @@ struct TableViewsStrip: View {
       .nessiePageMargin()
     }
     .nessieConfirm(
-      tablesText("views.deleteTitle", ["name": model.selectedView?.name ?? ""]),
+      tablesText("views.deleteTitle", ["name": deleting?.name ?? ""]),
       isPresented: $askingDelete,
       message: tablesText("views.deleteBody"),
       confirmTitle: tablesText("views.deleteConfirm"),
       cancelTitle: tablesText("query.saveView.cancel")
-    ) { Task { await delete() } }
+    ) {
+      if let deleting { Task { await delete(deleting) } }
+    }
+    .onChange(of: model.viewID) { _, _ in
+      renaming = nil
+      askingDelete = false
+      deleting = nil
+    }
   }
 
   private func rename() async {
-    guard let view = renaming else { return }
+    guard let view = renaming, view.id == model.viewID else { return }
     saving = true
     defer { saving = false }
     do {
@@ -120,13 +126,10 @@ struct TableViewsStrip: View {
 
   /// "Update with what is showing": the view's query and hidden columns, from the bar as it is now.
   private func keep(_ view: TableView) async {
-    guard let detail = model.detail else { return }
+    guard let detail = model.detail, view.id == model.viewID else { return }
     saving = true
     defer { saving = false }
-    var parts = changedParts
-    parts.hidden = []
-    let liveKeys = detail.liveColumns.map(\.key)
-    let query = tableQueryDocument(tableKey: detail.table.key, parts: parts, liveKeys: liveKeys)
+    let query = tableViewQuery(tableKey: detail.table.key, parts: model.parts, search: search)
     let layout: [String: Any] = [
       "hiddenColumns": model.parts.hidden, "widths": view.layout.widths, "footer": view.layout.footer
     ]
@@ -139,12 +142,12 @@ struct TableViewsStrip: View {
   }
 
   /// Deleting a view keeps the rows; only this way of showing them goes. All rows shows next.
-  private func delete() async {
-    guard let view = model.selectedView else { return }
+  private func delete(_ view: TableView) async {
+    guard view.id == model.viewID else { return }
     do {
       try await client.deleteView(tableID, view.id)
-      model.select(view: nil)
-      await model.load(client, tableID: tableID, view: nil)
+      if view.id == model.viewID { model.select(view: nil) }
+      await model.load(client, tableID: tableID, view: model.viewID)
     } catch {
       toast(NessieToast(tablesRefusalMessage(tablesRefusalRead(of: error))))
     }

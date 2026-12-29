@@ -1,6 +1,7 @@
 import './kb-prose.css'
 import { useEffect, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
+import { useTranslation } from 'react-i18next'
 import StarterKit from '@tiptap/starter-kit'
 import { KnowledgeImage } from './knowledge-image'
 import { knowledgeTableKit } from './knowledge-table'
@@ -37,10 +38,13 @@ export const RichTextContent = ({
   onNoteHover,
   onSelectNote,
 }: RichTextContentProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const editor = useEditor({
     content: html,
     editable: false,
-    editorProps: { attributes: { class: 'kb-prose' } },
+    // Tiptap defaults to a textbox even when editing is disabled. This is a
+    // reading surface whose lists, code and links retain their own semantics.
+    editorProps: { attributes: { class: 'kb-prose', role: 'document', 'aria-label': t('documentBody') } },
     extensions: [
       StarterKit.configure({ link: { openOnClick: true } }),
       knowledgeTableKit,

@@ -10,7 +10,8 @@
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
       "Devs meny har sju sidor: <strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Sessioner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>. Sedan kommer <strong>Behöver dig</strong> och <strong>Ärenden som pågår</strong> med en rad per ärende. Dina T3 Code-sessioner finns under <strong>T3 Sessions</strong> efter dem. Tryck på den för att öppna eller stänga listan.",
       "Öppna Dev på iOS eller Android och tryck på <strong>Sessioner</strong> under <strong>Maskiner</strong>. Listan och varje session ser ut som i T3 Code. Sök, eller filtrera efter dator eller projekt, och svep eller håll på en rad för att ordna den. I en session fälls färdigt arbete ihop till en rad och verktygsanrop är dolda tills du trycker på dem. Tryck på modellen under meddelandet för att byta den, märka favoriter eller ställa in dess alternativ. Favoriter och alternativ kräver senaste Nessie Computer. Medan agenten arbetar styr Skicka den. Håll på Skicka för att köa meddelandet till nästa tur.",
-      "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick."
+      "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick.",
+      "Om en länk till en dator inte fungerar går du tillbaka till listan över maskiner och väljer datorn där."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Öppna din lokala T3 Code-session i Dev för att läsa tidigare meddelanden, skicka instruktioner eller stoppa en körning. Du behöver inte logga in igen. Rulla uppåt i en T3 Code-session för att läsa in äldre meddelanden automatiskt.",
       "<strong>En tråd som Nessie startar för ett ärende är en vanlig T3 Code-tråd.</strong> Den visas i T3 Codes egna appar bredvid utvecklarens andra trådar och har fått namn efter projektet och arbetet, till exempel <strong>Webbplats: Rätta inloggningsformuläret</strong>. En tråd gör hela ärendet: koden, testerna och granskningen av ändringen. Ärendet visar arbetsgrenen och modellen från den senaste körningen. Fortsätt i samma session om anslutningen bryts. Efter varje push krävs en ny granskning. Datorns ägare godkänner varje begäran om konfigurering separat. I Dev kan du bara läsa trådar som hör till ärenden."
     ],
-    "native": "Dev listar T3 Code-sessioner. Kodsessioner som Nessie Computer själv kör fungerar som förut: öppna en från dess ärende eller från konversationen som startade den.",
+    "native": "Dev listar T3 Code-sessioner. Kodsessioner som Nessie Computer själv kör fungerar som förut: öppna en från dess ärende eller från konversationen som startade den. Om sessionen inte uppdateras på webben väljer du <strong>Försök igen</strong> innan du svarar.",
     "personal": "Öppna din personliga session via Dev → Arbete → T3-sessioner. Medan den körs kan du köa ett meddelande till nästa tur eller styra den pågående turen. Om starten avbryts, försök igen med den ursprungliga begäran. Offline kan du läsa den sparade historiken. Uppdatera listan när anslutningen är tillbaka."
   },
   "work": {
     "title": "Se vilka ärenden som utvecklas",
     "intro": "<strong>Arbete</strong> listar ärendena som agenter utvecklar, med de som behöver dig överst.",
     "steps": [
-      "Öppna <strong>Dev → Arbete</strong>. <strong>Pågår</strong> är valt. Välj <strong>Klart</strong> för att se ärenden där utvecklingen är avslutad.",
+      "Öppna <strong>Dev → Arbete</strong>. <strong>Pågår</strong> är valt. Välj <strong>Klart</strong> för att se ärenden där utvecklingen är avslutad. Du kan öppna dessa ärenden även när ingen dator är ansluten.",
       "Läs varje rad: ärendets nyckel, projekt och titel; dess <strong>Skede</strong> och under det varför det är där; vem som <strong>Arbetar med det</strong>, med antalet sessioner och maskinen; och dess <strong>Pull request</strong> med läget för kontrollerna.",
       "Titta på <strong>Behöver dig</strong> i menyn eller skedet <strong>Behöver dig</strong> i listan. De ärendena väntar på ett svar som bara du kan ge.",
       "Öppna en rad för att se utvecklingen av det ärendet."
     ],
-    "allSessions": "Under listan visar <strong>T3 Sessions</strong> dina T3 Code-sessioner från varje dator som visar dem, med datorn, projektmärket, statusfärgen, antalet PR:er och modellikonen för varje rad. När en dator är offline ligger dess senaste lista kvar här.",
+    "allSessions": "Under listan visar <strong>T3 Sessions</strong> dina T3 Code-sessioner från varje dator som visar dem, med datorn, projektmärket, statusfärgen, antalet PR:er och modellikonen för varje rad. När en dator är offline ligger dess senaste lista kvar här. Om en sessionslista inte läses in på webben väljer du Försök igen. Sessioner som redan har lästs in är fortfarande synliga. Sparade listor över T3-sessioner är skrivskyddade tills uppdateringen lyckas.",
     "figure": {
       "alt": "Devs sida Arbete: en lista med ärenden med skede, agenten och sessionerna som arbetar med dem och deras pull request. Två ärenden överst är markerade Behöver dig.",
       "caption": "Arbete listar ärendena som utvecklas. Ärenden som behöver dig kommer först."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Ställ in när en maskin arbetar och hur mycket",
-    "intro": "Öppna maskinen från <strong>Maskiner</strong> och välj fliken <strong>Tillgänglighet</strong>. Ändringar sparas när du gör dem.",
+    "intro": "Öppna maskinen från <strong>Maskiner</strong> och välj fliken <strong>Tillgänglighet</strong>. Ändringar sparas när du gör dem. Om inställningarna inte läses in på webben väljer du <strong>Försök igen</strong> på samma flik. Du kan spara andra inställningar medan du fyller i tiderna. Om du då stänger av sessioner eller byggen behålls det senast sparade schemat. I skrivskyddat läge ser du de sparade inställningarna.",
     "steps": [
       "Under <strong>Vad den här maskinen är</strong> väljer du <strong>En personlig dator</strong> (ägarens arbete går först) eller <strong>En teammaskin</strong> (avsatt för teamets arbete; ärenden går hit först).",
       "Under <strong>Kodsessioner</strong> slår <strong>Agenter får arbeta med ärenden här</strong> på eller av ärendearbetet.",
       "Under <strong>När</strong> väljer du <strong>När som helst</strong>, <strong>Endast under dessa timmar</strong> eller <strong>Inte under dessa timmar</strong>, bockar sedan för dagarna och anger varje dags tider och <strong>Tidszon</strong>. Vill du använda en arbetsdator på natten och på helger väljer du <strong>Inte under dessa timmar</strong> och anger din arbetstid. På Android kan du söka efter tidszonen med stadsnamnet.",
-      "Under <strong>Hur många samtidigt</strong> anger du <strong>Sessioner samtidigt</strong>: det högsta antalet kodsessioner som får köras samtidigt på maskinen, hjälpsessioner inräknade.",
+      "Under <strong>Hur många samtidigt</strong> anger du <strong>Sessioner samtidigt</strong>: det högsta antalet kodsessioner som får köras samtidigt på maskinen, hjälpsessioner inräknade. Ange ett heltal från 1 till 64. I webbversionen sparas de andra inställningarna även när du rättar talet.",
       "På en personlig dator slår du på <strong>Låna ut till teamet</strong> för att låta teamets ärenden köras på den under timmarna ovan.",
       "Under <strong>Byggen</strong> avgör <strong>Byggen får köras på den här maskinen</strong> och dess egna timmar om teamets byggen och tester får köras där."
     ],
@@ -128,7 +129,7 @@
     "intro": "Använd det när en maskin måste sluta nu: du behöver tillbaka den, något går fel eller den ska flyttas.",
     "steps": [
       "Öppna maskinen från <strong>Maskiner</strong>.",
-      "Tryck på <strong>Pausa allt arbete</strong> längst upp och välj <strong>I 1 timme</strong>, <strong>Till i morgon kl. 08.00</strong> eller <strong>Tills jag återupptar det</strong>.",
+      "Tryck på <strong>Pausa allt arbete</strong> längst upp och välj <strong>I 1 timme</strong>, <strong>Till i morgon kl. 08.00</strong> eller <strong>Tills jag återupptar det</strong>. En timmes paus varar i 60 minuter även när klockan ställs om. I morgon kl. 08.00 avser den lokala tiden på din enhet.",
       "Pågående steg stoppas. Sessionerna och deras mappar behålls. Sidan säger vem som pausade maskinen och till när, till exempel ”Marta har pausat allt arbete på den här maskinen till 7 dec. 2026 11.00.”, maskinen visas som <strong>Pausad</strong> under Maskiner och dess ärenden visas som <strong>Pausad</strong> under Arbete.",
       "Tryck på <strong>Återuppta arbetet</strong> för att börja igen. En tidsbegränsad paus tar också slut av sig själv."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Välj föredragna modeller och ansträngningsnivåer för agenter",
-    "intro": "Öppna <strong>Dev → Modellinställningar</strong> — eller klicka på <strong>Modellinställningar</strong> högst upp på <strong>Arbete</strong> eller <strong>Maskiner</strong> — för att välja vilken modell och ansträngning teamets kodagenter använder. Ändringar sparas automatiskt. Se tabellen som en startvägledning: agenter kan avvika från den när uppgiftens risk, kapacitet eller en nyare tillgänglig modell motiverar det.",
+    "intro": "Öppna <strong>Dev → Modellinställningar</strong> — eller klicka på <strong>Modellinställningar</strong> högst upp på <strong>Arbete</strong> eller <strong>Maskiner</strong> — för att välja vilken modell och ansträngning teamets kodagenter använder. Ändringar sparas automatiskt. Se tabellen som en startvägledning: agenter kan avvika från den när uppgiftens risk, kapacitet eller en nyare tillgänglig modell motiverar det. Om inställningarna inte laddas väljer du Försök igen för att hämta dem på nytt. På webben kan du ångra borttagningen av en rad medan ändringen sparas. Om det inte går att spara skickar Försök igen dina senaste ändringar.",
     "steps": [
       "Kontrollera <strong>Tillgängliga modeller</strong> högst upp för att se modeller och exakta ansträngningsnivåer från anslutna datorer och lokala värdar.",
       "Ordna tabellen <strong>Prioritet</strong> genom att dra rader eller använda upp/ned-knapparna. Vid lika bra träff vinner den övre raden.",
@@ -407,17 +408,17 @@
       "Välj <strong>Uppdatera</strong> för att läsa kontrollerna igen."
     ],
     "after": [
-      "Valet av förråd, gränsen och sorteringsordningen sparas på enheten du använder. Om vissa resultat inte kunde läsas, säger sidan att listan kan vara ofullständig och redovisar dem inte som godkända."
+      "Valet av förråd, gränsen och sorteringsordningen sparas på enheten du använder. Om vissa resultat inte kunde läsas, säger sidan att listan kan vara ofullständig och redovisar dem inte som godkända. Om sökningen efter kodförråd misslyckas eller ger ofullständiga resultat kan du försöka igen utan att ändra dina val."
     ]
   },
   "t3Permissions": {
     "title": "Godkänn att T3 körs på en dator och importera T3-historik",
     "text": [
-      "Dessa steg gäller Windows-datorer, från datorns flik <strong>Sessioner</strong>. Begärandena kommer från Nessie Computer på den maskinen, så inget visas förrän den erbjuder en."
+      "Dessa steg gäller Windows-datorer, från datorns flik <strong>Sessioner</strong>. Begärandena kommer från Nessie Computer på den maskinen, så inget visas förrän den erbjuder en. Du har fem minuter på dig att bekräfta och godkänna begäran. Behörigheten upphör så snart du återkallar den, även om det ursprungliga utgångsdatumet ligger längre fram."
     ],
     "steps": [
       "Öppna datorn, välj <strong>Sessioner</strong> och välj <strong>T3-körbehörighet</strong>.",
-      "Under <strong>Tillåt T3 att köra på den här datorn</strong>, välj <strong>Granska begäran</strong> för en tillgänglig begäran.",
+      "Öppna en behörighet för att se om den har godkänts, gått ut eller återkallats. Välj <strong>Stäng</strong> för att lämna statusvyn. Välj <strong>Granska begäran</strong> för en ny begäran.",
       "Bekräfta begäran i den skyddade dialogrutan för Nessie Computer på datorn, och uppdatera sedan sidan.",
       "Ange inloggningskoden och välj <strong>Godkänn för det här teamet</strong>. Behörigheten gäller i upp till 24 timmar. <strong>Återkalla behörighet</strong> avslutar den och ångrar inte arbete som redan körts.",
       "För att föra över tidigare T3-sessioner väljer datorns ägare <strong>Importera T3-historik</strong>, sedan <strong>Begär behörighet</strong> för en källa som datorn erbjuder, sedan <strong>Granska behörighet</strong> och godkänner med inloggningskoden. Därefter skickar du begäran <strong>Importera sparad T3-historik</strong> och bekräftar den i Nessie Computer."

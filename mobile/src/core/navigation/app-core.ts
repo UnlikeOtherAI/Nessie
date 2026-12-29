@@ -1,4 +1,5 @@
 import type { NativeLocale } from '../../i18n/native'
+import { canCreateTicketIn } from '../../../../admin/src/facades/boards/ticket-destination'
 import type {
   CoreService, CoreServiceContext, NessieSessionModule, SessionOutcome, SignedInSession, TeamChoice,
 } from '../contract'
@@ -477,7 +478,7 @@ export class AppCore {
     void readNavigationFacts(this.config.links.app, session, this.request).then(facts => {
       if (!facts || this.running !== session.generation) return
       this.navigation.learn(session.generation, facts)
-      this.chrome.offerTicket((facts.projects ?? []).length > 0)
+      this.chrome.offerTicket(facts.projects?.some(canCreateTicketIn) ?? false)
     }).catch(this.reportRead)
   }
 

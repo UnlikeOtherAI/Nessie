@@ -136,6 +136,13 @@
     "chooseConversation": "Scegli una conversazione",
     "noEligibleConversation": "Questo agente non è in nessuna delle tue conversazioni. Aggiungilo a una, oppure scegline un altro.",
     "receiverInstructions": "Istruzioni del ricevitore",
+    "nameRequired": "Inserisci un nome per il processo batch.",
+    "objectiveRequired": "Descrivi cosa deve fare il processo batch.",
+    "processorRequired": "Scegli un modello di processore.",
+    "receiverInstructionsRequired": "Indica al destinatario cosa fare con i risultati.",
+    "folderRequired": "Scegli una cartella di destinazione.",
+    "integerRange": "Inserisci un numero intero da 1 a {{max}}.",
+    "tooLong": "Usa al massimo {{max}} caratteri.",
     "checkField": "Controlla questo campo.",
     "creating": "Creazione…"
   },

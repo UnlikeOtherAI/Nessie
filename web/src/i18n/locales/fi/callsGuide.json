@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Vastaukset</strong> näyttää jokaisen henkilön tilan: <strong>Odotetaan vastausta</strong>, <strong>Hyväksytty</strong>, <strong>Hylätty</strong>, <strong>Vastaamatta</strong> tai <strong>Peruttu</strong>.",
-      "<strong>Peru puhelu</strong> lopettaa soimisen ennen kuin kukaan on liittynyt. <strong>Lopeta puhelu</strong> lopettaa käynnissä olevan puhelun.",
-      "Kanavalla on kerrallaan yksi puhelu. Jos sellainen on jo käynnissä, <strong>Puhelu on jo käynnissä</strong> tarjoaa <strong>Liity olemassa olevaan puheluun</strong>."
+      "<strong>Peru puhelu</strong> lopettaa soimisen ennen kuin kukaan on liittynyt. <strong>Lopeta puhelu</strong> lopettaa käynnissä olevan puhelun. Pelkkä ikkunan sulkeminen ei lopeta puhelua. Jos aloitit puhelun tai vastasit siihen, saat hallintapainikkeet uudelleen esiin painamalla keskustelun yläreunan puhelupainiketta. Puhelun painikkeet pysyvät näkyvissä, vaikka yhteys katkeaisi hetkeksi.",
+      "Kanavalla on kerrallaan yksi puhelu. Jos sellainen on jo käynnissä, <strong>Puhelu on jo käynnissä</strong> tarjoaa <strong>Liity olemassa olevaan puheluun</strong>. Jos puhelun lopetuspyyntö saapuu myöhässä, se ei katkaise seuraavaa puhelua."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Avaa kokous painamalla <strong>Hyväksy</strong>, tai ilmoita, ettet liity, painamalla <strong>Hylkää</strong>."
     ],
     "after": [
-      "Soittoääni on hiljaa Keskittymis-tilassa ja hiljaisina tunteina. Jos puhelu on jo auki, ikkuna kertoo sen, ja voit silti liittyä linkistä."
+      "Jos puhelu päättyy, kun Nessie tallentaa vastaustasi, voit vastata heti seuraavaan puheluun. Liittymislinkki poistuu näkyvistä, kun kokous päättyy.",
+      "Soittoääni on hiljaa Keskittymis-tilassa ja hiljaisina tunteina. Jos puhelu on jo auki, ikkuna kertoo sen, ja voit silti liittyä linkistä. Jos vastaustasi ei tallennettu, paina samaa painiketta uudelleen ennen kutsun vanhenemista."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Jos Nessie kysyy, paina <strong>Yhdistä Google</strong> ja salli Google Meet -linkkien luominen. Katso <accounts>yhdistetyt tilit</accounts>.",
       "<strong>Microsoft Teams.</strong> Paina <strong>Yhdistä Microsoft</strong>. Teams-kokoukset vaativat työ- tai koulutilin. Jokainen kokous varataan yhdeksi tunniksi, ja siihen voi liittyä sen jälkeen.",
-      "Jos olet yhdistänyt useamman kuin yhden Microsoft-tilin, katkaise yhteys siihen, jota et halua käytettävän."
+      "Jos olet yhdistänyt useita saman palvelun tilejä, avaa Googlen kohdalla <strong>Yhdistetyt tilit</strong> tai Microsoftin kohdalla <strong>Hallitse Microsoft 365:tä</strong>. Katkaise sen tilin yhteys, jota et halua käyttää."
     ]
   },
   "meetings": {

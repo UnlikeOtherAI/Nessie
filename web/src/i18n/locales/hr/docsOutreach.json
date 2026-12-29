@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Serije</strong> popisuje svaku seriju, s <strong>Nova serija</strong> na vrhu.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Predlošci</strong> sadrži tekstove koje vaš tim ponovno koristi.",
       "Otvorite popis kontakata pod <strong>Kontakti</strong> i pritisnite <strong>Pošalji poruku ovom popisu…</strong> da pokrenete seriju za njega. Na uskom zaslonu nalazi se pod <strong>Više</strong>.",
-      "<strong>Clients</strong> › <strong>Odlazna pošta</strong> nalazi se iznad sandučića: <strong>Za pregled</strong>, <strong>Zakazano</strong>, <strong>Kod agenta</strong>, <strong>Poslano</strong> i <strong>Neće se slati</strong>.",
+      "<strong>Clients</strong> › <strong>Odlazna pošta</strong> nalazi se iznad sandučića: <strong>Za pregled</strong>, <strong>Zakazano</strong>, <strong>Kod agenta</strong>, <strong>Poslano</strong> i <strong>Neće se slati</strong>. Na svakom praznom popisu piše koje će se poruke na njemu prikazivati.",
       "Kad agent pripremi poruke, njegova kartica u vašem razgovoru ima <strong>Pregledaj u odlaznoj pošti</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Idite na <strong>Clients</strong> › <strong>Outreach</strong> i pritisnite <strong>Nova serija</strong>.",
       "Dajte joj <strong>Naziv</strong>. Vidi je samo vaš tim.",
-      "Pod <strong>Šalje s</strong> odaberite kanal, a pod <strong>Za</strong> popis kontakata.",
+      "Pod <strong>Šalje s</strong> odaberite kanal, a pod <strong>Za</strong> popis kontakata. Ako se kanali, popisi ili predlošci ne učitaju, pokušajte ponovno u obrascu. Uneseni podaci ostaju u obrascu.",
       "Odaberite <strong>Svrha</strong>. <strong>Marketing</strong> dopire samo do osoba čiji je marketinški pristanak potvrđen. <strong>Usluga</strong> je za nešto što ljudi moraju znati, primjerice zatvaranje, i nikad ne dopire do nikoga tko je odgovorio STOP.",
       "Odaberite predložak ili odaberite <strong>Napiši vlastitu poruku</strong>. E-pošti je potreban i <strong>Predmet</strong>. Dodajte polje poput imena da biste personalizirali poruku. Osoba kojoj nedostaje obavezno polje izostavlja se.",
       "Pritisnite <strong>Stvori nacrt</strong>. Otvara se stranica serije i sprema svaku vašu promjenu dok radite.",
@@ -39,7 +39,8 @@
       "Pritisnite <strong>Pošalji … osobama</strong> ili, ako ste odabrali vrijeme, <strong>Zakaži za … osoba</strong>."
     ],
     "after": [
-      "Poruke odlaze nekoliko u minuti, a stranicu možete napustiti. Svaka je obična razgovor, pa odgovor stiže u sandučić Clients, označen serijom iz koje dolazi."
+      "Poruke odlaze nekoliko u minuti, a stranicu možete napustiti. Svaka je obična razgovor, pa odgovor stiže u sandučić Clients, označen serijom iz koje dolazi.",
+      "Ako netko drugi uredi skicu, u web-verziji provjerite najnoviju verziju prije nego što ponovno pokušate spremiti izmjenu."
     ],
     "figure": {
       "alt": "Dijaloški okvir Pregled i slanje za seriju, s kanalom, primateljima, ljudima koji su izostavljeni i primjerom poruke na svakom jeziku.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Pratite seriju dok se šalje",
     "text": [
-      "Otvorite seriju iz <strong>Serije</strong>. Stranica broji što je poslano, odgovoreno, neuspjelo, nije poslano i nepotvrđeno, a <strong>Primatelji</strong> popisuje svaku osobu s onim što se dogodilo. <strong>Prikaži primatelje</strong> sužava popis, a redak otvara razgovor te osobe.",
+      "Otvorite seriju iz <strong>Serije</strong>. Stranica broji što je poslano, odgovoreno, neuspjelo, nije poslano i nepotvrđeno, a <strong>Primatelji</strong> popisuje svaku osobu s onim što se dogodilo. <strong>Prikaži primatelje</strong> sužava popis, a redak otvara razgovor te osobe. U web-verziji prethodni rezultati nestaju čim pokrenete novu pretragu ili promijenite filtar.",
       "Ako ponestane SMS kredita, upotrijebite <strong>Nadoplati</strong> i pritisnite <strong>Nastavi</strong>. Ako je izvorni pošiljatelj izgubio pristup, netko tko može slati s kanala može pritisnuti <strong>Nastavi</strong>. Stranica prikazuje vrijeme ponovnog pokušaja kada davatelj zatraži da Nessie uspori ili je kanal privremeno nedostupan.",
       "Da biste zaustavili grupu koja se već šalje, odaberite <strong>Više</strong> › <strong>Zaustavi slanje</strong>. Poruke već predane davatelju ipak se mogu dovršiti. Da biste zaustavili zakazanu grupu prije početka, odaberite <strong>Više</strong> › <strong>Otkaži grupu</strong>. Izradite novu grupu ako želite poslati drugačiji tekst."
     ]
@@ -83,10 +84,12 @@
       "Otvorite poruku. Najprije dolazi poruka, s onim kome je upućena i tko je šalje. Ispod nje <strong>Zašto ova poruka</strong> prikazuje zašto ju je agent odabrao, što je pronašao i dokaze.",
       "Gotovi ste s jednim dijelom razmišljanja? Pritisnite njegov naslov da ga sklopite. Ostaje sklopljen za svaku poruku koju otvorite na ovom uređaju; pritisnite ga ponovno da ga otvorite.",
       "U e-poruci u polju <strong>Od</strong> odaberite povezani poštanski sandučić s kojeg smijete slati u ime tima. U polju <strong>Za</strong> uredite ili dodajte adrese i pritisnite <strong>Kopija</strong> da kopiju pošaljete drugima. Adrese odvojite zarezima. Ovdje možete odabrati svoj privatni poštanski sandučić. Samo vi možete slati poruke iz njega. Kad tražite skice, možete navesti svoju privatnu adresu kao adresu pošiljatelja. Kad skicu vratite agentu na doradu, odabrana adresa ostaje ista.",
-      "Uredite predmet ili tekst ako želite. <strong>Poništi moje izmjene</strong> vraća agentovu verziju.",
+      "Uredite predmet ili tekst ako želite. <strong>Poništi moje izmjene</strong> vraća agentovu verziju. „Pošalji sve” preskače skice s nespremljenim izmjenama. Upozorenje nestaje kada sva polja odgovaraju spremljenoj verziji.",
       "Pritisnite <strong>Pošalji e-poštu</strong> ili <strong>Pošalji tekst</strong>, ili <strong>Zakaži…</strong> za slanje kasnije. Otvara se sljedeća poruka."
     ],
     "after": [
+      "Pritisnite × pokraj „Još nije poslano” da biste ponovno vidjeli sve kartice u odjeljku Izlazno.",
+      "Prije nego što odaberete „Pošalji sve”, učitajte i ostale poruke koje želite uključiti. Odjednom možete potvrditi do 500 poruka. Nessie preskače poruke izmijenjene nakon otvaranja prozora za potvrdu.",
       "Na telefonu poruka ispunjava cijeli zaslon, s potpisom ispod teksta, a ono što upišete sprema se samo od sebe. Dodirnite adresu da prikažete <strong>Kopija</strong>. Dodirnite tekst za oblikovanje i priloge iznad tipkovnice. Papirnati avion na vrhu šalje poruku; ako ne možete slati s njezine adrese, prvo nudi vašu. <strong>Više</strong> sadrži <strong>Zakaži…</strong>, <strong>Vrati agentu…</strong>, <strong>Praćenje otvaranja</strong>, <strong>Povijest izmjena</strong>, <strong>Zašto ova poruka</strong> i <strong>Ne šalji</strong>.",
       "U Izlazno → Poslano filtrirajte e-poštu prema ishodu. Razgovori kontakta prikazuju vraćene poruke i razlog.",
       "Praćenje otvaranja uključeno je prema zadanim postavkama. Isključite ga uz naslov poruke za jednu e-poruku ili u postavkama klijenata za cijeli tim. U poslanim porukama vidite kada je slika učitana. Aplikacija za poštu može je učitati automatski.",

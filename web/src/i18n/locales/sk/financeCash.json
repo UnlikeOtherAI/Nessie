@@ -114,8 +114,8 @@
     "title": "Uložte doklad a zaznamenajte výdavok",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Doklady</strong> a zvoľte <strong>Pridať doklad</strong>.",
-      "Pripojte <strong>Pôvodný súbor</strong> pomocou <strong>Vybrať súbor</strong>: XML, PDF, JPEG alebo PNG, najviac 10 MiB. Na telefóne môžete použiť <strong>Odfotiť doklad</strong>. Skontrolujte, či sú dátum a celková suma čitateľné.",
-      "Ak chcete, zvoľte <strong>Prečítať údaje dokladu</strong> a vyplní sa obchodník, dátum, mena, celková suma a vytlačená DPH. Používa model vášho tímu, môže zaťažiť poplatky a pre XML nefunguje. Skontrolujte každú hodnotu.",
+      "Pripojte <strong>Pôvodný súbor</strong> pomocou <strong>Vybrať súbor</strong>: XML, PDF, JPEG alebo PNG, najviac 10 MiB. Na telefóne môžete použiť <strong>Odfotiť doklad</strong>. Skontrolujte, či sú dátum a celková suma čitateľné. Po výbere súboru alebo odfotení dokladu si webová aplikácia pred zahodením zmien vyžiada potvrdenie, aj keď ste ešte nič nenapísali.",
+      "Ak chcete, zvoľte <strong>Prečítať údaje dokladu</strong> a vyplní sa obchodník, dátum, mena, celková suma a vytlačená DPH. Používa model vášho tímu, môže zaťažiť poplatky a pre XML nefunguje. Skontrolujte každú hodnotu. Ak sa načítaná mena líši od tej, ktorú ste vybrali, zadajte celkovú sumu a DPH ručne.",
       "Zadajte <strong>Popis</strong>, <strong>Dátum</strong>, <strong>Menu</strong> a <strong>Sumu</strong> uvedené na doklade, plus prípadného <strong>Uloženého dodávateľa</strong> a ďalšie údaje, a potom uložte. Ak je súbor už uložený, zvoľte <strong>Otvoriť uložený doklad</strong>.",
       "Otvorte uložený doklad a zvoľte <strong>Zaznamenať výdavok</strong>. Vyberte <strong>Účet</strong> v mene dokladu a <strong>Dátum platby</strong>. Výdavok sa zaznamená a doklad sa presunie do <strong>Zaznamenané</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Moja mzda a výdavky</strong> a na karte <strong>Doklady</strong> zvoľte <strong>Pridať doklad</strong>.",
-      "Pripojte súbor a vyplňte údaje. V časti <strong>Kto zaplatil?</strong> zvoľte <strong>Zaplatil(a) som sám/sama</strong> alebo <strong>Firma (karta alebo účet)</strong>.",
+      "Pripojte súbor a vyplňte údaje. V časti <strong>Kto zaplatil?</strong> zvoľte <strong>Zaplatil(a) som sám/sama</strong> alebo <strong>Firma (karta alebo účet)</strong>. Ak sa načítaná mena líši od tej, ktorú ste vybrali, zadajte celkovú sumu a DPH ručne.",
       "Zvoľte <strong>Odoslať účtovníkovi</strong>. Doklad ukáže <strong>Odoslané účtovníkovi</strong> a potom <strong>Prijaté</strong> alebo <strong>Vrátené vám</strong>.",
       "Ak sa vráti, opravte ho a znovu zvoľte <strong>Odoslať účtovníkovi</strong>. <strong>Predchádzajúce podania</strong> ukazuje skoršie údaje a dôvod. Pôvodný súbor ostáva pripojený."
     ],
@@ -176,7 +176,7 @@
     "title": "Skontrolujte, či neoverené uloženie prebehlo",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Koniec mesiaca</strong> a zvoľte <strong>Vyhľadať operáciu Financií</strong>.",
-      "Zadajte <strong>Kľúč operácie</strong> alebo zvoľte jeden z uvedených kľúčov neoverených uložení.",
+      "Zadajte <strong>Kľúč operácie</strong> alebo zvoľte jeden z uvedených kľúčov neoverených uložení. Keď otvoríte odkaz na inú operáciu, jej výsledok nahradí ten predchádzajúci.",
       "Zvoľte <strong>Hľadať záznamy</strong>. Financie ukážu, kedy bola operácia zaznamenaná, s tlačidlom <strong>Otvoriť záznam</strong>, alebo uvedú, že operácia nie je dostupná."
     ],
     "after": [

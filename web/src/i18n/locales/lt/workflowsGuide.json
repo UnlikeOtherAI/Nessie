@@ -27,21 +27,23 @@
     "title": "Nubraižyti darbo eigą",
     "steps": [
       "Atidarykite <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Darbo eigos</strong> ir pasirinkite <strong>Nauja darbo eiga</strong>.",
-      "Suteikite jai pavadinimą viršutiniame lauke.",
-      "Pridėkite pirmą žingsnį iš plytelių kairėje drobės pusėje arba dešiniuoju pelės klavišu spustelėkite drobę. Jutiklinio ekrano atveju palaikykite pirštą. Darbo eiga paprastai prasideda trigerio žingsniu.",
+      "Suteikite jai pavadinimą viršutiniame lauke. Jei išeisite prieš sukurdami darbo eigą, toje pačioje komandoje ir naršyklėje vėl atidarykite naują darbo eigą, kad atkurtumėte juodraštį.",
+      "Pridėkite pirmą žingsnį iš plytelių kairėje drobės pusėje arba dešiniuoju pelės klavišu spustelėkite drobę. Jutiklinio ekrano atveju palaikykite pirštą. Norėdami pradėti nuo paleidiklio, pasirinkite <strong>Paleidikliai</strong>, o tada paleidiklio tipą.",
       "Kitą žingsnį pridėkite mygtuku <strong>+</strong> prie ankstesnio žingsnio išvesties. Naujas žingsnis įdedamas po jo ir sujungiamas.",
-      "Pasirinkite žingsnį, kad atvertumėte <strong>Žingsnio nustatymai</strong>. Suteikite jam <strong>Pavadinimą</strong> ir užpildykite jo tipo laukus.",
-      "Pasirinkite <strong>Sukurti darbo eigą</strong>. Nuo tada darbo eiga išsisaugo pati, kai ją keičiate."
+      "Pasirinkite žingsnį, kad atvertumėte <strong>Žingsnio nustatymai</strong>. Suteikite jam <strong>Pavadinimą</strong> ir užpildykite jo tipo laukus. Redaguodami sąlyginį žingsnį pagal sąlygos numerį atpažinsite jos rezultatą ir pašalinimo mygtuką. Žiniatinklyje tabuliavimo klavišu pereikite prie veiksmo pavadinimo ir paspauskite įvedimo klavišą arba tarpo klavišą, kad atidarytumėte veiksmo nustatymus.",
+      "Pasirinkite <strong>Sukurti darbo eigą</strong>. Nuo tada darbo eiga išsisaugo pati, kai ją keičiate. Išėjus iš rengyklės, „Nessie“ išsiunčia laukiančius pakeitimus. Jei įrašant nutrūksta ryšys, galite bandyti įrašyti dar kartą nepaleisdami darbo eigos."
     ],
     "items": [
-      "<strong>Ryšiai:</strong> vilkite nuo žingsnio išvesties iki kito žingsnio. Kiekvienas žingsnis turi būti vienos grandinės dalis. Žingsnis turi vieną išeinantį ryšį, išskyrus klasifikatorių, kuris turi po vieną kiekvienam rezultatui. Šakos negali vėl susijungti, o grandinė negali ciklinti.",
+      "<strong>Ryšiai:</strong> vilkite nuo žingsnio išvesties iki kito žingsnio. Naršyklėje taip pat galite pasirinkti išvestį, tada kito žingsnio įvestį spustelėdami, bakstelėdami arba paspausdami įvesties ar tarpo klavišą. Norėdami atšaukti, paspauskite Esc. Kiekvienas žingsnis turi būti vienos grandinės dalis. Žingsnis turi vieną išeinantį ryšį, išskyrus klasifikatorių, kuris turi po vieną kiekvienam rezultatui. Šakos negali vėl susijungti, o grandinė negali ciklinti. Vertinant balais pirmasis intervalas visada prasideda nuo 0. Pridėjus intervalą, padalijamas paskutinis, kuriame telpa dar viena pradinė reikšmė.",
       "<strong>Judėjimas:</strong> <strong>Pasirinkti (V)</strong> vilkia žingsnius, o <strong>Judėti aplink (H)</strong> vilkia drobę. <strong>Rodyti visus žingsnius</strong> išdėsto visą darbo eigą ekrane.",
       "<strong>Žingsnio šalinimas:</strong> pasirinkite jį ir pasirinkite <strong>Pašalinti žingsnį</strong> arba paspauskite Delete. Nessie pirma klausia, nes atšaukti nebegalima.",
       "<strong>Telefono programose:</strong> vilkite žingsnį, kad jį perkeltumėte. Norėdami sujungti du žingsnius, palieskite pirmojo išvestį ir sąraše pasirinkite kitą."
     ],
     "after": [
-      "Jei kažkas kitas išsaugo tą pačią darbo eigą, kol redaguojate, antraštėje rodoma <strong>Kažkas kitas išsaugojo šią darbo eigą — jūsų drobė išlaikyta</strong>. Pasirinkite <strong>Palikti mano</strong>, kad išsaugotumėte savo, arba <strong>Imti jų</strong>, kad įkeltumėte jų.",
-      "Taip pat galite paprašyti savo Asmeninio asistento parengti darbo eigos juodraštį, tada ją atidaryti čia."
+      "Jei kažkas kitas išsaugo tą pačią darbo eigą, kol redaguojate, antraštėje rodoma <strong>Kažkas kitas išsaugojo šią darbo eigą — jūsų drobė išlaikyta</strong>. Pasirinkite <strong>Palikti mano</strong>, kad išsaugotumėte savo, arba <strong>Imti jų</strong>, kad įkeltumėte jų. Įspėjime matysite abu pasirinkimus. Jei pasiliksite savo pakeitimus, jie perrašys naujesnę versiją. Jei išsaugota darbo eiga neįkeliama, bandykite dar kartą, kad pamatytumėte jos veiksmus. Įkėlus kito naudotojo versiją, jo įrašytas darbo eigos pavadinimas ir veiksmai pakeičia jūsų atliktus pakeitimus.",
+      "Taip pat galite paprašyti savo Asmeninio asistento parengti darbo eigos juodraštį, tada ją atidaryti čia.",
+      "Jei žiniatinklyje atšauksite pakeitimą, kurio nepavyko išsaugoti, ir vėl jį pritaikysite, vėl bus rodoma parinktis Bandyti dar kartą.",
+      "Jei žiniatinklyje grįšite atgal, kol „Nessie“ kuria darbo eigą, rengyklė liks uždaryta. Vėlesni pakeitimai išliks juodraštyje."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Norėdami perduoti rezultatą iš vieno žingsnio į kitą, naudokite <strong>Naudoti ankstesnio žingsnio rezultatą</strong> arba į lauką įklijuokite žetoną, pavyzdžiui <code>steps.STEP.output.result</code>, dvigubuose riestiniuose skliaustuose. Nessie jį įrašo, kai vykdymas paleidžiamas.",
-      "Importuotose darbo eigose taip pat gali būti žingsnis <strong>Paleisti aplinką</strong>."
+      "Importuotose darbo eigose taip pat gali būti žingsnis <strong>Paleisti aplinką</strong>.",
+      "Transformavimo veiksme pasirinkite pavyzdžio lauką, kad pamatytumėte jo reikšmę. Jei šaltinį paliksite tuščią, bus įterptas visas kelias. Jei šaltiniu nurodysite ankstesnio veiksmo išvestį, kelias prasidės nuo jos."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Pasirinkiniui <strong>Pasirinkti vieną variantą</strong> nurodykite nuo dviejų iki 16 rezultatų ir aprašykite, kada rinktis kiekvieną. Nustatykite <strong>Mažiausią patikimumą (%)</strong>, kad abejotini atsakymai eitų į <strong>Neaišku</strong>. Kai nustatyta 0, visada imamas geriausias spėjimas.",
       "Pasirinkiniui <strong>Taip arba ne</strong> nustatykite <strong>Taip nuo (%)</strong> ir, jei padeda, aprašykite, kas laikoma taip ir ne.",
       "Pasirinkiniui <strong>Balas</strong> aprašykite <strong>Skalę</strong> nuo dviejų iki dešimties lygių, mažiausias pirmas, tada padalinkite intervalą nuo 0 iki 100 į ne daugiau kaip aštuonis <strong>Intervalus</strong>.",
-      "Kiekvienam rezultatui pasirinkite <strong>Tęsti savo keliu</strong> arba <strong>Sustoti čia</strong>. Bent vienas turi tęstis.",
+      "Kiekvienam rezultatui pasirinkite <strong>Tęsti savo keliu</strong> arba <strong>Sustoti čia</strong>. Bent vienas turi tęstis. Naujos parinktys ir balų intervalai praleidžia jau naudojamus pavadinimus.",
       "Po kiekvieno rezultato pridėkite žingsnius su jo paties <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Ištaisyti nepavykusį ar užblokuotą vykdymą",
     "steps": [
-      "Darbo eigų sąraše pasirinkite <strong>Kas nepavyko?</strong> arba atidarykite vykdymą iš jo diegimo.",
+      "Darbo eigų sąraše pasirinkite <strong>Kas nepavyko?</strong> arba atidarykite vykdymą iš jo diegimo. Jei nepavyksta atidaryti vykdymo ar bilieto plano nuorodos, bandykite dar kartą. Uždarius vykdymą jo ID pašalinamas iš naršyklės adreso.",
       "Perskaitykite klaidą vykdyme ir žingsnyje, kuris nepavyko. <strong>Įvestis</strong> ir <strong>Rezultatas</strong> rodo, ką žingsnis gavo ir grąžino.",
       "Ištaisykite priežastį, tada pasirinkite <strong>Bandyti dar kartą</strong>. Nessie pradeda naują vykdymą ir parodo, kurio vykdymo bandymas tai yra."
     ],
@@ -146,7 +149,8 @@
       "<strong>Praleisti</strong> peršoka laukiantį ar užblokuotą žingsnį."
     ],
     "after": [
-      "Šie valdikliai skirti organizacijos savininkams ir administratoriams. Vykdymas, kuris nepavyksta su <strong>Ši darbo eiga vykdoma kaip paslauga. Kad šis agento žingsnis vyktų, darbo eigą turi paleisti žmogus.</strong>, buvo paleistas automatiškai: pasirinkite <strong>Pradėti vykdymą</strong>, kad jis vyktų pagal jūsų pačių leidimus."
+      "Šie valdikliai skirti organizacijos savininkams ir administratoriams. Vykdymas, kuris nepavyksta su <strong>Ši darbo eiga vykdoma kaip paslauga. Kad šis agento žingsnis vyktų, darbo eigą turi paleisti žmogus.</strong>, buvo paleistas automatiškai: pasirinkite <strong>Pradėti vykdymą</strong>, kad jis vyktų pagal jūsų pačių leidimus.",
+      "Pristabdžius arba atšaukus vykdymą, patvirtinimo mygtukai dingsta. Būseną patikrinsite pasirinkę <strong>Atnaujinti vykdymą</strong>."
     ]
   },
   "transfer": {

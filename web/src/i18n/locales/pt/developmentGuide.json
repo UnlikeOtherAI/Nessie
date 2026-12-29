@@ -70,13 +70,13 @@
     "steps": [
       "Abra <strong>Dev → Machines</strong> e escolha a máquina com o checkout.",
       "Carregue em <strong>Nova sessão</strong> no topo da página.",
-      "Se o computador mostrar modelos, escolha o modelo e o nível de raciocínio na janela da nova sessão. As opções dependem da conta com sessão iniciada e das definições de acesso.",
-      "Escolha uma <strong>Pasta</strong> — as pastas que acrescentou em <strong>Acesso</strong> no Nessie Computer — e, se o trabalho estiver mais dentro dela, uma <strong>Subpasta</strong> como <code>apps/web</code>.",
+      "Se o computador mostrar modelos, escolha o modelo e o nível de raciocínio na janela da nova sessão. As opções dependem da conta com sessão iniciada e das definições de acesso. Se o agente de programação escolhido já não estiver disponível, escolha outro antes de iniciar a sessão.",
+      "Escolha uma <strong>Pasta</strong> — as pastas que acrescentou em <strong>Acesso</strong> no Nessie Computer — e, se o trabalho estiver mais dentro dela, uma <strong>Subpasta</strong> como <code>apps/web</code>. Se as pastas não forem carregadas, tente novamente. Se a pasta escolhida já não estiver disponível, escolha outra antes de iniciar a sessão.",
       "Descreva a tarefa em <strong>O que deve o Codex fazer?</strong> e carregue em <strong>Iniciar</strong>.",
       "A janela mostra <strong>A iniciar o Codex em …</strong> e depois abre a sessão. Envie seguimentos, carregue em <strong>Interromper</strong> para parar uma intervenção, e em <strong>Fechar</strong> para terminar, como em qualquer sessão."
     ],
     "assistant": "Escolha o modelo do Personal Assistant em <strong>Sobre → Modelo</strong>. Se esse modelo correr num servidor local, verifique se o servidor está online. Se a sessão de código precisar de aprovação ou o Nessie não conseguir dizer se começou, selecione <strong>Abrir a conversa</strong> e veja a resposta do assistente antes de começar de novo.",
-    "before": "Permita o uso do seu Assistente pessoal no computador em <strong>Agentes</strong>. Se <strong>Nova sessão</strong> estiver indisponível, siga a mensagem na página do computador. Coloque um computador offline novamente online, retome um computador pausado no Nessie Computer ou adicione uma pasta permitida se ela estiver ausente. Se a solicitação de início não tiver chegado ao Nessie e a caixa de diálogo oferecer <strong>Tentar novamente</strong>, use-a para repetir a mesma solicitação. Se o computador não conseguir abrir a pasta, corrija a subpasta ou escolha outra pasta e inicie a sessão novamente."
+    "before": "Permita o uso do seu Assistente pessoal no computador em <strong>Agentes</strong>. Se <strong>Nova sessão</strong> estiver indisponível, siga a mensagem na página do computador. Coloque um computador offline novamente online, retome um computador pausado no Nessie Computer ou adicione uma pasta permitida se ela estiver ausente. Se o Nessie não confirmar o início, os campos ficam somente para leitura. Selecione <strong>Tentar novamente</strong> para reenviar a mesma solicitação. Se o computador não conseguir abrir a pasta, corrija a subpasta ou escolha outra pasta e inicie a sessão novamente."
   },
   "answer": {
     "title": "Responda ao que uma sessão pede",
@@ -218,7 +218,7 @@
       "<strong>As regras ficam no computador.</strong> As pastas, os programas, os sites e as aplicações locais são definidos no Nessie Computer e em mais lado nenhum. O Nessie decide que pessoas e agentes da equipa podem usar o computador.",
       "<strong>Os terminais são acompanhados, não escritos.</strong> Uma janela de comandos simples mostra o seu ecrã em direto no Nessie; ninguém lhe pode escrever a partir do Nessie.",
       "<strong>Cada equipa é independente.</strong> Um computador ligado a uma equipa nunca aparece noutra, mesmo para a mesma pessoa.",
-      "<strong>Observar não inicia nada.</strong> Abra a sessão para verificar seu status. Se o computador não responder, espere a reconexão antes de enviar uma entrada. Use <strong>Fechar</strong> se a sessão oferecer essa opção e você quiser encerrá-la."
+      "<strong>Observar não inicia nada.</strong> Abra a sessão para verificar seu status. Se o computador não responder, espere a reconexão antes de enviar uma entrada. Use <strong>Fechar</strong> se a sessão oferecer essa opção e você quiser encerrá-la. Só a pessoa que ligou o computador pode fechar uma sessão no Nessie, e apenas se tiver sido iniciada pelo Nessie."
     ],
     "more": "Para acompanhar tickets, máquinas e o T3 Code, veja <dev>Dev</dev>. Para saber como o Nessie Computer mantém uma máquina segura, veja <computers>Nessie Computer</computers>. Para o instalar, veja <setup>Configurar o Nessie Computer</setup>."
   },

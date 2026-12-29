@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Message actions follow your current posting permissions",
+  "changes": [
+    "If you lose permission to post, Nessie closes any open delete confirmation and stops you saving an edit. On the web, you can reopen the draft when you can post again.",
+    "In a read-only conversation, opening an agent’s profile no longer offers a second way to write a message."
+  ]
+}

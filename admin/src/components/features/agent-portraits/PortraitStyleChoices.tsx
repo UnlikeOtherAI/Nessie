@@ -34,7 +34,8 @@ const ExampleTile = ({ example }: { example: PortraitExample }) => (
  * It is the theme strip's control (`settings-theme-choices`) at portrait size:
  * a radiogroup of pictures, and pressing one is the choice.
  */
-export const PortraitStyleChoices = ({ label, onChoose, value }: {
+export const PortraitStyleChoices = ({ disabled, label, onChoose, value }: {
+  disabled: boolean
   label: string
   onChoose: (choice: PortraitChoice) => void
   value: PortraitChoice
@@ -47,6 +48,7 @@ export const PortraitStyleChoices = ({ label, onChoose, value }: {
           aria-checked={value === choice}
           className="portrait-style-choice"
           data-portrait-style={choice}
+          disabled={disabled}
           key={choice}
           onClick={() => onChoose(choice)}
           role="radio"

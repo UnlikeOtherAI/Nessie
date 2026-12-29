@@ -53,7 +53,7 @@
       "Under <strong>Åtkomst</strong> slår du på <strong>Delas med teamet</strong> för en agent som ditt team kan använda i kanaler, eller låter det vara avslaget så att bara du kan använda den.",
       "Under <strong>Verktyg och appar</strong> slår du av det den inte ska använda, och trycker sedan på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas."
     ],
-    "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början."
+    "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början. Om verktygen inte läses in när du öppnar ett utkast igen kan du försöka på nytt för att behålla dina val."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> sköter kampanjerna för de kunder du har i AdGoes.live. Den läser dina data med din UnlikeOtherAI-inloggning, så du behöver inte ge den någon token eller leverantörslösenord, och den frågar efter ditt godkännande före varje ändring.",
@@ -81,7 +81,9 @@
       "Att anlita ger inget utöver det som kortet listar. Research, kunduppgifter och resten av <strong>Kom igång</strong> ges av de personer som alltid ger dem.",
       "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen.",
       "En agent som Nessie tillhandahåller kan komma med egna underagenter. Kortet visar hur många det är, och när du anlitar agenten skapas alla, redan kopplade till den. Du hittar dem under agentens flik <strong>Underagenter</strong>.",
-      "En agent kan komma med anteckningar om hur man kommer igång. När den gör det öppnas din konversation med den så snart du anlitar den, och den går igenom dem med dig: vad som ska kopplas och vilka scheman som ska ställas in. Den ställer bara in ett schema efter att du har godkänt det. Båda anteckningarna finns kvar i dess dokument som <strong>INSTALL.md</strong> och <strong>IMPORT.md</strong>."
+      "En agent kan komma med anteckningar om hur man kommer igång. När den gör det öppnas din konversation med den så snart du anlitar den, och den går igenom dem med dig: vad som ska kopplas och vilka scheman som ska ställas in. Den ställer bara in ett schema efter att du har godkänt det. Båda anteckningarna finns kvar i dess dokument som <strong>INSTALL.md</strong> och <strong>IMPORT.md</strong>.",
+      "En mall kan begränsa de inbyggda verktygen efter kategori. Begränsningarna gäller även när mallen innehåller verktyg från appar.",
+      "När du redigerar en agentmall ska du spara ändringarna innan du byter flik. Bara sparade ändringar publiceras. Vänta på bekräftelsen att båda anteckningarna har sparats innan du redigerar dem igen. Om en mall inte läses in kan du försöka igen på samma sida."
     ],
     "access": {
       "title": "Vad en anlitad agent ber om",
@@ -125,6 +127,7 @@
       "title": "Lägg till en agent som någon har publicerat",
       "figureAlt": "En Agent Store-listning med fliken Checks öppen och knappen Add to my team synlig.",
       "figureCaption": "Öppna Kontroller för att se när listningen kontrollerades och om Nessies personal granskade den.",
+      "recovery": "Om agentlistan, posten eller alternativen inte läses in väljer du <strong>Försök igen</strong>. Även med en direktlänk behöver du behörighet att lägga till agenter i det valda teamet.",
       "steps": [
         "Byt till teamet som behöver agenten. Öppna <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agent Store</strong> → <strong>Bläddra</strong>. Sök efter namn eller begränsa resultaten med <strong>Vem den är till för</strong> och <strong>Kategori</strong>.",
         "Öppna listningen och läs <strong>Vad som ingår</strong> för de exakta instruktionerna. Titta under <strong>Kontroller</strong> för att se vad som kontrollerades och om Nessies personal granskade det.",
@@ -141,26 +144,26 @@
         "Under <strong>Vad följer med</strong> väljer du materialet du vill dela och väljer sedan <strong>Förbered publicering</strong>. Båda instruktionsdokumenten ingår. Välj bara dokument och inlärt material som målgruppen får läsa.",
         "Läs den förberedda texten. Redigera eller ta bort allt som kontrollerna kräver att du åtgärdar. När du ombeds fatta ett beslut granskar du avsnittet innan du godkänner det. Publicera när kontrollerna är klara, eller skicka en offentlig version för granskning."
       ],
-      "after": "Gå tillbaka till <strong>Agent Store</strong> → <strong>Dina</strong> för att fortsätta ett utkast eller kontrollera en inskickad version. För en listad agent öppnar du <strong>Hantera</strong> för att publicera en ny version eller väljer <strong>Ta bort från butiken</strong>. Då stoppas nya installationer. Kopior som redan lagts till fortsätter fungera. Inbyggda agenter, tillfälliga hjälpare, externa produktagenter och agenter som använder en modell på din egen dator kan inte publiceras."
+      "after": "Gå tillbaka till <strong>Agent Store</strong> → <strong>Dina</strong> för att fortsätta ett utkast eller kontrollera en inskickad version. För en listad agent öppnar du <strong>Hantera</strong> för att publicera en ny version eller väljer <strong>Ta bort från butiken</strong>. Då stoppas nya installationer. Kopior som redan lagts till fortsätter fungera. Inbyggda agenter, tillfälliga hjälpare, externa produktagenter och agenter som använder en modell på din egen dator kan inte publiceras. Nessies personal kan öppna ett inskickat förslag i granskningskön för att se beslutet. Granskningsdatumet visas först efter godkännande. Granskare kan läsa in kön, ett inskickat förslag eller ett dokument igen. Båda instruktionsdokumenten måste läsas in före godkännandet. Modellen visas redan före publicering. Avsändaren ser din kommentar även om namnet inte visas."
     }
   },
   "page": {
     "portrait": "Välj pennan på en agents porträtt för att ladda upp en bild eller rita en ny i ditt teams porträttstil, eller i en annan stil för just det porträttet. Förhandsgranska innan du sparar. En ny teckning debiteras teamet.",
     "title": "Agentens sida",
-    "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade.",
+    "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade. Namnet och den korta beskrivningen sparas när du gör en kort paus i skrivandet. Agentdesignerns förslag sparas när du tillämpar dem. Om du försöker spara dina egna ändringar igen väntar förslagen fortfarande på din granskning.",
     "items": [
       "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar. En agent som anlitats från <strong>Tillhandahålls av Nessie</strong> visar också <strong>Kom igång</strong> här.",
       "<strong>Färdigheter</strong> — de färdigheter som styr hur den arbetar.",
       "<strong>Att göra</strong> — återanvändbara checklistor som den arbetar igenom, när att-göra-listor är på.",
       "<strong>Underagenter</strong> — de agenter den kan lämna arbete till.",
       "<strong>Utlösare</strong> — allt som väcker den: scheman, händelser, webhooks och manuella starter. Se <automations>utlösare och automatiseringar</automations>.",
-      "<strong>Avancerat</strong>: det du sällan öppnar, dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (<strong>Konversationer</strong>, <strong>Uppgifter som misslyckades</strong> och <strong>Hjälpare den startade</strong>), därefter att-göra-reglaget och att ta bort den."
+      "<strong>Avancerat</strong>: det du sällan öppnar, dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (<strong>Konversationer</strong>, <strong>Uppgifter som misslyckades</strong> och <strong>Hjälpare den startade</strong>), därefter att-göra-reglaget och att ta bort den. I meddelandeinformationen kan du hitta äldre meddelanden även om inga syns på den aktuella sidan."
     ],
     "header": "Överst på sidan finns <strong>Öppna konversation</strong> för agenter som du kan prata direkt med. Om du kan se en delad agent men inte redigera den använder du <strong>Skapa en egen kopia</strong> för att skapa din egen kopia. Under namnet, på varje flik, ser du vad agenten gör och vem som hanterar den. <strong>Stoppa</strong> visas medan den arbetar.",
     "figureAlt": "En agents sida på fliken Om, med raden av flikar från Om till Avancerat",
     "figureCaption": "En agents sida. Varje flik är en del av dess uppsättning.",
     "assistantTitle": "Få hjälp att ändra en agent",
-    "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Välj <strong>Designassistenten</strong>. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas. Designassistenten är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen."
+    "assistant": "På en agent du hanterar öppnar du <strong>Assistent</strong> längst till höger i namnraden, eller från <strong>Fler sidåtgärder</strong> på en liten skärm. Välj <strong>Designassistenten</strong>. Be den ändra agentens instruktioner, namn, roll, modell eller verktyg. Du kan byta till <strong>Hjälp</strong> för skriftlig vägledning eller <strong>Assistent</strong> för allmän hjälp med sidan. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas. Designassistenten är tillgänglig när instruktionerna har laddats, utom på Färdigheter och Minnen. Du kan fortsätta skriva i samma fält medan assistenten läses in eller avslutar sitt svar. Granska de föreslagna ändringarna av verktygen under Åtkomst och välj om du vill tillämpa eller förkasta dem."
   },
   "portraits": {
     "title": "Välj hur dina agenter ser ut",
@@ -182,7 +185,8 @@
     "notes": [
       "Ägare och administratörer väljer teamets stil och kan ställa in en stil för alla team i organisationen. Alla andra ser stilen som används och vem de ska fråga.",
       "Agenter från Agent Store och Säljchefen kommer med ett porträtt som redan är ritat i varje stil utom Completely Custom, så deras porträtt kostar ingenting. Alla andra teckningar debiteras ditt team.",
-      "En omritning behåller bilder som folk laddat upp och porträtt som redan finns i stilen."
+      "En omritning behåller bilder som folk laddat upp och porträtt som redan finns i stilen.",
+      "Försök igen om stilen inte läses in. Kontrollera hur många porträtt ditt team behöver betala för innan du låter rita om dem."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Ge den skills",
-    "intro": "En skill är en publicerad uppsättning instruktioner för en sorts jobb, till exempel Nessies säljmetod. Agentens flik <strong>Skills</strong> listar de skills den får använda, var och en med två reglage.",
+    "intro": "En skill är en publicerad uppsättning instruktioner för en sorts jobb, till exempel Nessies säljmetod. Agentens flik <strong>Skills</strong> listar de skills den får använda, var och en med två reglage. Rensa sökningen och kategorifiltret för att se alla tillgängliga skills. Om kategorierna inte läses in kan du försöka igen utan att förlora din sökning eller den valda kategorin.",
     "items": [
       "<strong>… får använda den här</strong>, med agentens namn — agenten vet att skillen finns och öppnar den när en uppgift behöver den.",
       "<strong>Läs den i början av varje uppgift</strong> — agenten får skillens huvudsida i början av varje uppgift. En skill kan ha fler sidor. Agenten får veta deras namn och läser en sida bara när uppgiften behöver den."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Välj vad den får använda",
-    "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Varje reglage sparas när du trycker på det, och ett avsnitts eget reglage slår på eller av hela avsnittet.",
+    "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Ändringarna sparas direkt. Reglaget för ett avsnitt slår bara på eller av de verktyg du får ändra. På webben gäller antalet bredvid reglaget hela gruppen även när du söker. Rensa sökningen för att gå tillbaka till avsnitten du hade öppna.",
     "items": [
       "<strong>Vem som får använda den</strong> — om agenten är privat eller delad med teamet, och vem som äger den.",
       "<strong>Verktyg och appar</strong> — Nessies egna verktyg, som webbsökning, dokument och ärenden, och de appar ditt team har anslutit.",
@@ -220,7 +224,7 @@
       "<strong>Clients-kanaler</strong> — varje Clients-kanal som agenten finns på i det här teamet: dess typ, agentens roll där, om agenten har instruktioner för den, och för en webbplatschatt de mappar den svarar från och dagens automatiska svar. Varje rad öppnar kanalens sida, där roll och instruktioner ändras. Avsnittet säger också: “När den här agenten svarar webbplatsbesökare kan den bara använda de valda svarsmapparna och verktygen för kundsvar.”"
     ],
     "check": "Om du har systemadministratörsbehörighet i UnlikeOtherAI erbjuder <strong>Verktyg och appar</strong> <strong>Kontrollera åtkomst</strong>, där du ser vad agenten kan nå och varför.",
-    "protected": "Molnwebbläsaren, projektverktyg och andra skyddade verktyg är för en ägare eller administratör i organisationen att bevilja.",
+    "protected": "Molnwebbläsaren, projektverktyg och andra skyddade verktyg är för en ägare eller administratör i organisationen att bevilja. Om ett DeepCRM-verktyg behöver ett nytt tillstånd är det avstängt tills tillståndet har beviljats. Om DeepCRM tar bort ett verktyg medan du sparar försvinner det från listan. På webben uppdateras reglaget även när sidan är öppen.",
     "figureAlt": "En agents Åtkomst, öppnad från Avancerat, med reglage för dess verktyg och anslutna appar",
     "figureCaption": "Åtkomst: varje reglage sparas när du trycker på det."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Dess röst i telefon",
-    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten agenten talar med i ett telefonsamtal. Den är separat från <strong>Röst</strong>, också under <strong>Fler alternativ</strong>, som är rösten för samtal du ringer från appen. Teamets telefonnummer ställs in i Clients. Se <crm>telefonnummer och kundkanaler</crm>. I gästsamtal hälsar agenten på den som ringer utan att använda sina privata instruktioner."
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten agenten talar med i ett telefonsamtal. Den är separat från <strong>Röst</strong>, också under <strong>Fler alternativ</strong>, som är rösten för samtal du ringer från appen. Teamets telefonnummer ställs in i Clients. Se <crm>telefonnummer och kundkanaler</crm>. I gästsamtal hälsar agenten på den som ringer utan att använda sina privata instruktioner.",
+    "recovery": "Om röstinställningarna för telefonsamtal inte läses in väljer du <strong>Försök igen</strong>. Om ändringen nekas återställs den tidigare rösten och du kan välja den röst du vill ha igen."
   },
   "model": {
     "title": "Välj dess modell",
     "steps": [
       "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
-      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå, från <strong>Låg</strong> till <strong>Ultra</strong>. Varje visar modellen den körs på och ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en högre nivå kostar mer för samma arbete. En nivå du inte får välja är nedtonad och säger varför; se <levelAccess>Vem som kan välja en nivå</levelAccess>.",
+      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå, från <strong>Låg</strong> till <strong>Ultra</strong>. Varje visar modellen den körs på och ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en högre nivå kostar mer för samma arbete. En nivå du inte får välja är nedtonad och säger varför; se <levelAccess>Vem som kan välja en nivå</levelAccess>. Om modellnivåerna inte läses in väljer du <strong>Försök igen</strong>. Ditt sparade val ändras inte.",
       "Under <strong>Tänkande</strong> behåller du <strong>Standard</strong>, eller väljer <strong>Snabb</strong> för snabbare svar eller <strong>Djup</strong> för mer noggranna; se <thinking>Tänkande</thinking>.",
       "Öppna <strong>Fler alternativ</strong> för att ställa in <strong>Arbetskontext</strong> och samtalets <strong>Röst</strong>. På en av dina egna modeller visas också <strong>Resonemangsnivå</strong>, som anger hur hårt modellen tänker."
     ],
@@ -253,7 +258,7 @@
       "Du väljer en nivå, aldrig en modell med namn. De som driver Nessie väljer modellen bakom varje nivå och hur hårt den tänker. När de byter den använder din agent den nya modellen från sin nästa körning.",
       "På en egen modell stänger <strong>Av</strong> av tänkandet bara där modellen tillåter det. Vissa modeller tänker ändå lite på sin lägsta nivå.",
       "Vilken modell som ligger bakom en nivå beror också på var ditt teams modeller får köras; se <residency>Var modeller körs</residency>. Kör ditt team bara i en region säger raden under nivån det, till exempel „Behandlas i Europeiska unionen.“",
-      "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>.",
+      "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>. Om dina personliga modeller inte läses in väljer du <strong>Försök igen</strong>. Agenten behåller den sparade modellen.",
       "Om ingen modell är konfigurerad för var ditt teams modeller får köras, säger modellfältet det och nämner platsen. Välj en av dina egna modeller, eller be en ägare eller administratör välja en annan plats.",
       "Om modellen slutar svara får agentens ägare en avisering, och agentens flik <strong>Om</strong> visar det. Agenten fortsätter av sig själv när modellen fungerar igen; välj en annan modell om du inte vill vänta.",
       "För att köra den på en modell du själv är värd, med Ollama eller en annan modellserver på din egen dator eller ditt lokala nätverk, se <localModels>AI-modeller på dina egna datorer</localModels>. Lokala modeller går aldrig över till en molnleverantör."
@@ -421,8 +426,8 @@
       "Researcher börjar med webbsökning och läsning av sidor. Om den ska kunna använda en webbläsare eller djup forskning ger du behörigheten på dess <strong>Avancerat</strong> → <strong>Åtkomst</strong>-sida.",
       "En agent lånar aldrig ut sin egen åtkomst. Varje underagent arbetar med sina egna inställningar och åtkomsten hos personen som bad om arbetet.",
       "Diagrammet visar vem som lämnar arbete till vem. Under det visas agentens egna underagenter först, var och en med vad den gör och dess nivå.",
-      "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet.",
-      "När ett jobb körs väljer du det under <strong>Visa</strong> för att se dess grenar. <strong>Stoppa jobbet</strong> stoppar det."
+      "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet. Om listan över hjälpare inte läses in väljer du <strong>Försök igen</strong>.",
+      "När ett jobb körs väljer du det under <strong>Visa</strong> för att se dess grenar. <strong>Stoppa jobbet</strong> stoppar det. Vänta tills åtgärden är klar innan du väljer en annan för samma jobb. Om åtgärden misslyckas visas felet på kortet."
     ],
     "figureAlt": "Fliken Underagenter för en agent: ett diagram med agenten överst och de underagenter den lämnar arbete till under den",
     "figureCaption": "Underagenter: diagrammet visar vem som lämnar arbete till vem."
@@ -576,7 +581,7 @@
     "title": "Arbeta igenom en agents att-göra-listor",
     "text": [
       "En att göra är en checklista som en agent arbetar igenom, ett steg i taget. En mall är en checklista du sparar och startar om och om igen.",
-      "Öppna agentens flik <strong>Att göra</strong>. Om att-göra-listor är avstängda visar fliken reglaget <strong>Aktivera att-göra för den här agenten</strong>. Det finns också på fliken <strong>Avancerat</strong>. Bara en ägare eller administratör för organisationen kan slå på eller av det."
+      "Öppna agentens flik <strong>Att göra</strong>. Om att-göra-listor är avstängda visar fliken reglaget <strong>Aktivera att-göra för den här agenten</strong>. Det finns också på fliken <strong>Avancerat</strong>. Bara en ägare eller administratör för organisationen kan slå på eller av det. Du kan använda reglaget igen när Nessie har sparat ditt val."
     ],
     "steps": [
       "Tryck på <strong>Ny att-göra</strong>. Slå på <strong>Spara som mall</strong> för att skapa en mall i stället.",
@@ -593,7 +598,7 @@
     "title": "Kör en att-göra och följ den",
     "steps": [
       "Tryck på en att-göra i listan för att öppna den.",
-      "Välj <strong>Kanal att köra i</strong> och tryck på <strong>Kör nu</strong>. Agenten måste finnas i den kanalen. En privat att-göra körs bara i din egen konversation med den.",
+      "Välj <strong>Kanal att köra i</strong> och tryck på <strong>Kör nu</strong>. Agenten måste finnas i den kanalen. En privat att-göra körs bara i din egen konversation med den. För att starta direkt kan du bara välja kanaler som du är medlem i.",
       "Följ stegen. Varje steg är <strong>Väntande</strong>, <strong>Pågår</strong>, <strong>Klart</strong>, <strong>Misslyckades</strong> eller <strong>Hoppad över</strong>. Du kan själv ange ett stegs status om du skapade att-göran, äger agenten eller är ägare eller administratör för organisationen.",
       "Tryck på <strong>Öppna tråden</strong> för att läsa konversationen, eller på <strong>Avbryt att-göra</strong> för att stoppa den."
     ],
@@ -605,10 +610,10 @@
     "title": "Använd och upprepa en mall",
     "items": [
       "<strong>Skapa att-göra från mall</strong> startar en ny att-göra från en <strong>Aktiv</strong> mall. En mall kan också vara <strong>Utkast</strong> eller <strong>Arkiverad</strong>.",
-      "<strong>Redigera</strong> ändrar mallen. Den sparas medan du skriver. <strong>Arkivera</strong> tar ur bruk den.",
-      "<strong>Upprepa enligt schema</strong> kör den var tredje timme eller med annat antal timmar. Välj <strong>Kanal</strong> och <strong>Var (timme)</strong>, och tryck sedan på <strong>Skapa schema</strong>. Ägare och administratörer för organisationen kan göra detta.",
+      "<strong>Redigera</strong> ändrar mallen. Den sparas medan du skriver. <strong>Arkivera</strong> tar ur bruk den. Om en nyare version visas bör du granska den innan du fortsätter att redigera. Du kan upprepa ett steg och bocka av varje upprepning för sig.",
+      "<strong>Upprepa enligt schema</strong> kör den var tredje timme eller med annat antal timmar. Välj <strong>Kanal</strong> och <strong>Var (timme)</strong>, och tryck sedan på <strong>Skapa schema</strong>. Ägare och administratörer för organisationen kan göra detta. Kontrollera den valda kanalen. Ange 1,5 timmar för ett intervall på 90 minuter.",
       "Bara ägare och administratörer för organisationen kan hantera delade mallar. Dina privata mallar är dina att ändra.",
-      "En agent kan föreslå en delad mall. Den visar <strong>föreslagen av agenten</strong> och <strong>väntar på godkännande</strong> tills en administratör svarar på kortet i konversationen. En mall som den föreslår för ditt privata arbete kan du använda direkt."
+      "En agent kan föreslå en delad mall. Den visar <strong>föreslagen av agenten</strong> och <strong>väntar på godkännande</strong> tills en administratör svarar på kortet i konversationen. En mall som den föreslår för ditt privata arbete kan du använda direkt. Välj ”Öppna uppgifter” på kortet för att granska utkastet innan du svarar. När du redigerar eller arkiverar utkastet försvinner statusen för den tidigare granskningen."
     ]
   },
   "phoneApps": {

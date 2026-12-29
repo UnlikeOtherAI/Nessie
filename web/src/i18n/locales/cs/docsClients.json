@@ -138,6 +138,7 @@
     ],
     "after": [
       "Pokud koncept říká, že odesláním se sdílí dokument nebo video z <strong>Dokumenty</strong>, odesláním nebo naplánováním vznikne odkaz, který může otevřít kdokoli. Aby tento odkaz přestal fungovat, otevřete <publicDocument>nastavení sdílení dokumentu</publicDocument> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
+      "Pokud kvůli některému souboru nejde e-mail odeslat, odeberte ho z konceptu. Nessie ostatní soubory znovu zkontroluje.",
       "Vlastník nebo správce organizace napíše firemní podpis a vy doplníte své vlastní údaje: viz <emailAddresses>Nastavení firemních e-mailových adres a podpisů</emailAddresses>.",
       "Pokud doručení není potvrzené, před napsáním dalšího e-mailu zkontrolujte odeslanou poštu u svého poskytovatele.",
       "Pokud koncept nelze bezpečně upravit nebo se změnu nepodařilo potvrdit, zkontrolujte ho v Gmailu, než začnete psát nový e-mail.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendáře vedle konverzací",
     "items": [
-      "Otevřete <strong>Kalendáře</strong> přímo nad <strong>Outbox</strong> pro <strong>Vaše dny</strong>, <strong>Tým</strong> a <strong>Směny</strong>. Část je zpočátku sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář ukazuje své účastníky.",
-      "Pod kalendářem je seznam, který vysvětluje, co znamená každá barva.",
+      "Otevřete <strong>Kalendáře</strong> přímo nad <strong>Outbox</strong> pro <strong>Vaše dny</strong>, <strong>Tým</strong> a <strong>Směny</strong>. Část je zpočátku sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář ukazuje své účastníky. Nové události a směny začínají ve vybraný den. V týdenním zobrazení a v seznamu se použije dnešní datum, pokud je vidět, jinak první zobrazený den.",
+      "Ve webové verzi se volné termíny zobrazí, jakmile Nessie ověří dostupnost vybraných lidí ve zvolených dnech. Pod kalendářem je seznam, který vysvětluje, co znamená každá barva. Při plánování schůzky počkejte, až se načtou adresy členů týmu. Pak zkontrolujte hosty a doplňte chybějící adresy.",
       "Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář."
     ]
   },

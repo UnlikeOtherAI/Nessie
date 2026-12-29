@@ -17,6 +17,7 @@
   "stopping": "Arrêt en cours…",
   "stopNamed": "Arrêter {{name}}",
   "stop": "Arrêter",
+  "activityLoadFailed": "Impossible de charger l’activité de vos navigateurs. Réessayez.",
   "loadFailed": "Impossible de charger vos navigateurs. Réessayez.",
   "actionFailed": "Impossible de terminer cette action. Réessayez.",
   "disconnectBody": "Ce navigateur cessera d’accepter du travail de Nessie. Le travail en cours sera arrêté.",

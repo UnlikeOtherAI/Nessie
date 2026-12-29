@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useAddChannelMember, useRemoveChannelMember } from '../../../../facades/channels/hooks'
+import type { useUsers } from '../../../../facades/users/hooks'
+import { QueryState, type QueryStateProps } from '../../../shared/QueryState'
 import { useProjectMembers } from '../../../../facades/projects/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type {
@@ -24,7 +26,21 @@ import { isRoom } from './details-sections'
 export const canAddPeople = (channel: ChannelRecord): boolean =>
   isRoom(channel) && channel.viewerCanManage
 
+const PeopleRead = ({ query }: Pick<QueryStateProps, 'query'>) => {
+  const { t: settingsText } = useTranslation('settings')
+  return (
+    <QueryState
+      errorLabel={settingsText('people.peopleLoadFailed')}
+      loadingLabel={settingsText('people.loadingPeople')}
+      query={query}
+    >
+      {() => null}
+    </QueryState>
+  )
+}
+
 type DetailsPeopleProps = {
+  usersQuery: ReturnType<typeof useUsers>
   /**
    * The assistants standing in a direct conversation with one agent. Such a
    * conversation has neither an Agents section here nor a roster of its own,
@@ -45,12 +61,15 @@ type DetailsPeopleProps = {
  * looks for them here. A person's own assistant is the exception in a direct
  * conversation with one agent (`assistantPresences`).
  */
-export const DetailsPeople = ({ assistantPresences, channel, channelUsers, currentUserId }: DetailsPeopleProps) => {
+export const DetailsPeople = ({
+  assistantPresences, channel, channelUsers, currentUserId, usersQuery,
+}: DetailsPeopleProps) => {
   const { t } = useTranslation('channels')
   const removeMember = useRemoveChannelMember()
   const [search, setSearch] = useState('')
   const { filteredUsers } = useUserMemberFilters({ allUsers: [], members: channelUsers, search })
   const room = isRoom(channel)
+  const ready = usersQuery.isSuccess
 
   return (
     <DetailsRosterFrame
@@ -66,7 +85,8 @@ export const DetailsPeople = ({ assistantPresences, channel, channelUsers, curre
       searchPlaceholder={t('overhaul.searchPeople')}
     >
       <div className="grid gap-0.5">
-        {filteredUsers.map((person) => (
+        <PeopleRead query={usersQuery} />
+        {ready && filteredUsers.map((person) => (
           <CurrentUserRow
             canRemove={room && channel.viewerCanManage}
             currentUserId={currentUserId}
@@ -77,7 +97,7 @@ export const DetailsPeople = ({ assistantPresences, channel, channelUsers, curre
             user={person}
           />
         ))}
-        {filteredUsers.length === 0 ? (
+        {ready && filteredUsers.length === 0 ? (
           <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">{t('overhaul.noPeopleMatch')}</p>
         ) : null}
       </div>
@@ -94,27 +114,30 @@ export const DetailsPeople = ({ assistantPresences, channel, channelUsers, curre
 }
 
 type DetailsAddPeopleProps = {
-  allUsers: UserRecord[]
+  usersQuery: ReturnType<typeof useUsers>
   channel: ChannelRecord
   channelUsers: UserRecord[]
   currentUserId: string
 }
 
 /** The screen over People that adds a person to a room. */
-export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserId }: DetailsAddPeopleProps) => {
+export const DetailsAddPeople = ({
+  channel, channelUsers, currentUserId, usersQuery,
+}: DetailsAddPeopleProps) => {
   const { t } = useTranslation('channels')
   const addMember = useAddChannelMember()
   const [search, setSearch] = useState('')
   const isProjectChannel = channel.scope === 'project' && Boolean(channel.projectId)
-  const { data: projectMembers } = useProjectMembers(isProjectChannel ? channel.projectId : null)
-  const projectMemberIds = useMemo(
-    () => (projectMembers ? new Set(projectMembers.map((member) => member.userId)) : null),
-    [projectMembers],
-  )
-  const others = useMemo(
-    () => filterChannelAddCandidates(allUsers, { channel, currentUserId, projectMemberIds }),
-    [allUsers, channel, currentUserId, projectMemberIds],
-  )
+  // Only a guest needs the project check. Keep verified team members available if that read fails.
+  const checkGuests = canAddPeople(channel) && isProjectChannel && usersQuery.isSuccess
+    && usersQuery.data.some((person) => person.guest && !person.deactivatedAt
+      && person.id !== currentUserId && !person.channelIds.includes(channel.id))
+  const project = useProjectMembers(checkGuests ? channel.projectId : null)
+  const projectMembers = checkGuests && project.isSuccess && !project.isFetching ? project.data : null
+  const others = useMemo(() => filterChannelAddCandidates(usersQuery.data ?? [], {
+    channel, currentUserId,
+    projectMemberIds: projectMembers && new Set(projectMembers.map((member) => member.userId)),
+  }), [channel, currentUserId, projectMembers, usersQuery.data])
   const { availableUsers } = useUserMemberFilters({ allUsers: others, members: channelUsers, search })
 
   if (!canAddPeople(channel)) {
@@ -137,7 +160,11 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
       subtext={<p className="text-xs text-[color:var(--tx3)]">{t('overhaul.alreadyInConversation')}</p>}
     >
       <div className="grid gap-0.5">
-        {availableUsers.map((person) => (
+        <PeopleRead query={usersQuery} />
+        {checkGuests ? (
+          <PeopleRead query={{ isError: project.isError, isLoading: project.isFetching, refetch: project.refetch }} />
+        ) : null}
+        {usersQuery.isSuccess && availableUsers.map((person) => (
           <AvailableUserRow
             addPending={addMember.isPending}
             key={person.id}
@@ -145,7 +172,7 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
             user={person}
           />
         ))}
-        {availableUsers.length === 0 ? (
+        {usersQuery.isSuccess && (!checkGuests || projectMembers) && availableUsers.length === 0 ? (
           <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">{t('overhaul.noPeopleAvailable')}</p>
         ) : null}
       </div>

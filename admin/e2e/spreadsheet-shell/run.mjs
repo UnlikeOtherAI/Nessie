@@ -15,6 +15,9 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, VIEWPORTS } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkDownloads } from './downloads.mjs'
+import { checkReplacements } from './replacements.mjs'
+import { checkVersionWrites } from './versions.mjs'
 import {
   assertClassicWorkbook, assertThemeSwitchKeepsEdit, setAppTheme, WORKBOOK_APP_THEMES,
 } from './classic-theme.mjs'
@@ -213,14 +216,125 @@ try {
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-save-version-dialog').waitFor({ state: 'detached' })
 
-    // Fullscreen is an overlay, and Escape closes it.
-    await page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true }).click()
+    // The shared screen bar uses the title as the accessible name. The
+    // control must describe the action it will take in either direction.
+    const fullscreenButton = async pressed => {
+      const name = pressed ? 'Exit fullscreen' : 'Fill the window with the grid'
+      const action = page.getByRole('toolbar', { name: 'Spreadsheet actions', exact: true })
+        .getByRole('button', { name, exact: true, pressed })
+      await action.waitFor()
+      assert.equal(await action.getAttribute('data-page-header-action'), 'fullscreen')
+      assert.equal(await action.getAttribute('title'), name)
+      assert.equal(await action.innerText(), pressed ? 'Exit fullscreen' : 'Fullscreen')
+      return action
+    }
+    await (await fullscreenButton(false)).click()
     await page.getByTestId('spreadsheet-fullscreen').waitFor()
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
     await assertClassicWorkbook(page, 'fullscreen')
+    await fullscreenButton(true)
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
+    await (await fullscreenButton(false)).click()
+    await page.getByTestId('spreadsheet-fullscreen').waitFor()
+    await (await fullscreenButton(true)).click()
+    await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
+    await fullscreenButton(false)
 
+    // Start without a filter, as on a newly imported sheet. Cancelling must
+    // give the grid focus back without creating a header funnel or a chip.
+    await page.goto(`${url}?open=1&unfiltered=1`)
+    const canvas = page.locator('.ic-worksheet-sheet-canvas')
+    await canvas.waitFor()
+    await page.waitForFunction(() => window.__spreadsheetShell !== undefined)
+    const filter = page.locator('[data-page-header-action="filter"]').filter({ visible: true })
+    const picker = page.getByTestId('spreadsheet-filter-popover')
+    const chips = page.getByTestId('spreadsheet-filter-chips')
+    const headers = page.locator('[data-testid^="spreadsheet-filter-header-"]')
+    await filter.click()
+    await picker.getByRole('button', { name: 'Cancel' }).click()
+    await picker.waitFor({ state: 'detached' })
+    assert.equal(await canvas.evaluate((node) => !!node.closest('[inert]')), false)
+    assert.equal(await headers.count(), 0)
+    assert.equal(await chips.count(), 0)
+
+    // One selected cell in Owner chooses that column over the entire used sheet.
+    const owner = await page.evaluate(() => window.__spreadsheetShell.cellPoint(2, 3))
+    await page.mouse.click(owner.x, owner.y)
+    await filter.click()
+    await picker.getByRole('checkbox', { name: 'Ravi', exact: true }).click()
+    await picker.getByTestId('spreadsheet-filter-apply').click()
+    await page.getByTestId('spreadsheet-filter-chip-3').waitFor()
+    assert.match(await chips.innerText(), /A1:C6/)
+    assert.doesNotMatch(await chips.innerText(), /Ravi/)
+    await page.getByTestId('spreadsheet-filter-header-3').waitFor()
+    await page.getByTestId('spreadsheet-filter-chip-3').getByRole('button').click()
+    await chips.waitFor({ state: 'detached' })
+    assert.equal(await headers.count(), 0)
+
+    // Removing the last chip must release the previous range as well.
+    const start = await page.evaluate(() => window.__spreadsheetShell.cellPoint(1, 2))
+    const end = await page.evaluate(() => window.__spreadsheetShell.cellPoint(4, 3))
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(end.x, end.y, { steps: 8 })
+    await page.mouse.up()
+    await filter.click()
+    await picker.getByTestId('spreadsheet-filter-apply').click()
+    await page.getByTestId('spreadsheet-filter-chip-2').waitFor()
+    assert.match(await chips.innerText(), /B1:C4/)
+    await chips.getByRole('button', { name: 'Clear all' }).click()
+    await chips.waitFor({ state: 'detached' })
+    await filter.click()
+    await picker.waitFor()
+    await page.keyboard.press('Escape')
+    await picker.waitFor({ state: 'detached' })
+    assert.equal(await canvas.evaluate((node) => !!node.closest('[inert]')), false)
+    assert.equal(await headers.count(), 0)
+
+    // A viewer can see why rows are hidden, but cannot change shared filters.
+    await page.goto(`${url}?open=1&readonly=1`)
+    await canvas.waitFor()
+    await chips.waitFor()
+    assert.match(await chips.innerText(), /Dana/)
+    assert.equal(await filter.count(), 0)
+    assert.equal(await headers.count(), 0)
+    assert.equal(await chips.getByRole('button').count(), 0)
+    const notice = page.getByTestId('spreadsheet-version-saved-notice')
+    await notice.getByText('Saved a version before delete rows 2-4').waitFor()
+    assert.equal(await notice.getByTestId('spreadsheet-notice-restore').count(), 0)
+    await notice.getByRole('button', { name: 'Dismiss' }).click()
+    await notice.waitFor({ state: 'detached' })
+    await page.locator('[data-page-header-action="history"]').filter({ visible: true }).click()
+    await page.getByTestId('spreadsheet-version-3').waitFor()
+    assert.equal(await page.locator('[data-testid^="spreadsheet-restore-"]').count(), 0)
+
+    // A failed history read must not look like an empty workbook. Retry in place.
+    const historyLayer = page.getByTestId('spreadsheet-history-layer')
+    const historyButton = page.locator('[data-page-header-action="history"]').filter({ visible: true })
+    await page.goto(`${url}?open=1&readonly=1&history=retry`)
+    await canvas.waitFor()
+    await historyButton.click()
+    await historyLayer.getByText('Could not load version history.').waitFor()
+    assert.equal(await historyLayer.getByText('No versions yet').count(), 0)
+    const retry = historyLayer.getByRole('button', { name: 'Retry', exact: true })
+    await retry.click()
+    await historyLayer.getByTestId('spreadsheet-version-3').waitFor()
+    assert.equal(await retry.count(), 0)
+    assert.equal(await historyLayer.getByRole('button', { name: /^Download v/ }).count(), 3)
+    assert.equal(await historyLayer.locator('[data-testid^="spreadsheet-restore-"]').count(), 0)
+
+    await page.goto(`${url}?open=1&readonly=1&history=empty`)
+    await canvas.waitFor()
+    assert.equal(await notice.count(), 0, 'an empty history cannot advertise a saved v3')
+    await historyButton.click()
+    await historyLayer.getByText('No versions yet', { exact: true }).waitFor()
+    assert.equal(await retry.count(), 0)
+    assert.equal(await historyLayer.getByText('Save version').count(), 0)
+
+    await checkDownloads(page, url)
+    await checkReplacements(page, url)
+    await checkVersionWrites(page, url)
     assert.equal(errors.length, 0, `Dialog errors: ${errors.join(' | ')}`)
     await context.close()
   }
@@ -281,8 +395,11 @@ try {
     await page.goto(`${url}?open=1`)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
 
-    const fullscreen = page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
+    const actions = page.getByRole('toolbar', { name: 'Spreadsheet actions', exact: true })
+    const fullscreen = actions.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
     assert.equal(await fullscreen.innerText(), 'Fullscreen', 'fullscreen keeps its label on phone')
+    assert.equal(await fullscreen.getAttribute('aria-label'), 'Fill the window with the grid')
+    assert.equal(await fullscreen.getAttribute('aria-pressed'), 'false')
     // IronCalc's own toolbar costs grid height a phone cannot spare, so the
     // pane parks it behind "Format" and starts closed. The formula bar and the
     // sheet tabs stay: those are how a value is typed and a sheet is switched.
@@ -303,11 +420,19 @@ try {
       return area.getBoundingClientRect().top - container.getBoundingClientRect().top
     })
     assert.equal(gridTop, 0, `the collapsed toolbar still reserves ${gridTop}px`)
-    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: /Format/ }).click()
+    // The document header has its own More button. The workbook menu is portalled.
+    const more = actions.getByRole('button', { name: 'More page actions', exact: true })
+    const menu = page.getByRole('menu', { name: 'More page actions', exact: true })
+    const menuId = await more.getAttribute('aria-controls')
+    assert.ok(menuId)
+    await more.click()
+    await menu.waitFor()
+    assert.equal(await menu.getAttribute('id'), menuId)
+    await menu.getByRole('menuitem', { name: 'Format', exact: true }).click()
     assert.equal(await page.locator('.ic-toolbar-wrapper').isVisible(), true, '"Format" reveals it')
-    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: /Format/ }).click()
+    await more.click()
+    await menu.getByRole('menuitem', { name: 'Hide Format', exact: true }).click()
+    assert.equal(await page.locator('.ic-toolbar-wrapper').isVisible(), false, '"Hide Format" collapses it')
     await page.locator('.ic-formula-bar-root').waitFor()
     await page.locator('.ic-sheet-tab-bar-container').waitFor()
 

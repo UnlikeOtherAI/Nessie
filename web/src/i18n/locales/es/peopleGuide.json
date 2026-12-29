@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personas</strong> → <strong>Resumen</strong>, en <strong>Personas y organización</strong>: cuando hay invitaciones esperando, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
       ],
       "after": [
-        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas."
+        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas. Si Nessie no puede cargar tus permisos de acceso a la organización o la lista de equipos, elige Reintentar."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Si aparece <strong>Acceso automático al equipo después de iniciar sesión</strong> en <strong>Administración</strong> → <strong>Personas</strong>, puedes usar un dominio de correo corporativo verificado para añadir personas a los equipos cuando inicien sesión."
       ],
       "steps": [
-        "Como administrador de la organización, pulsa <strong>Añadir un dominio</strong> e introduce un dominio que controle tu organización.",
+        "Como administrador de la organización, introduce un dominio de correo que controle tu organización, como example.com. Selecciona <strong>Añadir un dominio</strong>.",
         "Añade a tu DNS el registro TXT que te proporciona Nessie. Pulsa <strong>Comprobar DNS ahora</strong> y vuelve a comprobarlo al menos diez minutos después.",
-        "Elige <strong>Equipos a los que añadir personas</strong>. Activa <strong>Añadir automáticamente personas de [dominio]</strong> y confirma con <strong>Activar y añadir personas</strong>."
+        "Elige <strong>Equipos a los que añadir personas</strong>. Activa <strong>Añadir automáticamente personas de [dominio]</strong> y confirma con <strong>Activar y añadir personas</strong>. Si cambia la selección de equipos y se cierra la ventana de confirmación, revisa los equipos antes de volver a intentarlo."
       ],
       "after": [
         "Las personas se unen como miembros de los equipos elegidos. Los miembros existentes que coincidan se añaden en segundo plano al activarlo. Pausar la regla impide añadir personas nuevas. Las personas que ya se unieron conservan su acceso."
@@ -111,7 +111,7 @@
       "steps": [
         "Abre el proyecto, luego <strong>Configuración</strong> → <strong>Personas</strong>, y pulsa <strong>Invitar a un invitado</strong>. O, en <strong>Admin</strong> → <strong>Personas</strong>, pulsa <strong>Invitar a personas</strong> y elige <strong>Invitar a un invitado</strong>.",
         "Introduce su dirección de correo electrónico y, si quieres, su nombre.",
-        "Marca los proyectos en los que trabajará y pulsa <strong>Enviar invitación</strong>."
+        "Si la lista no se carga, vuelve a intentarlo y revisa qué proyectos siguen seleccionados antes de enviar la invitación. Marca los proyectos en los que trabajará y pulsa <strong>Enviar invitación</strong>."
       ],
       "after": [
         "Un invitado ve los canales abiertos del proyecto y los privados a los que se le añada. Para ocultarle algo, haz privado el canal o el espacio de documentos y no lo añadas.",
@@ -137,7 +137,7 @@
       "title": "Elige el nivel de acceso adecuado",
       "text": [
         "En Administración → Personas, elige las secciones disponibles por defecto. Abre la ficha de una persona para permitirle o denegarle una sección. Los cambios en el valor predeterminado también se aplican a los nuevos miembros. Documentos y Canales siempre están disponibles. Finanzas conserva sus propios permisos.",
-        "Usa <strong>Rol</strong> en <strong>Miembros</strong> para cambiar el acceso en este equipo. Usa <strong>Rol en la organización</strong> en <strong>Toda la organización</strong> para las responsabilidades de toda la organización. Los roles y las acciones disponibles dependen de tus permisos."
+        "Usa <strong>Rol</strong> en <strong>Miembros</strong> para cambiar el acceso en este equipo. Usa <strong>Rol en la organización</strong> en <strong>Toda la organización</strong> para las responsabilidades de toda la organización. Los roles y las acciones disponibles dependen de tus permisos. Si el cambio falla, verás el último rol guardado y podrás volver a intentarlo."
       ],
       "items": [
         "<strong>Propietario</strong> y <strong>Administrador</strong> son roles de gestión. Los propietarios y administradores de la organización pueden administrar la organización y, en la facturación alojada, gestionar sus pagos. Un rol de gestión de equipo se aplica a ese equipo.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y añade tus <strong>Cuadrillas</strong>, <strong>Lugares</strong> y <strong>Vehículos y salas</strong>. Merece la pena hacerlo con lo que usas cada semana. Para lo demás, escribe el lugar y elige a las personas según vayas.",
-        "Pulsa <strong>Turnos</strong> y después <strong>Turno nuevo</strong>. Ponle un título y una hora, elige la cuadrilla o las personas, y di dónde es.",
-        "Añade lo que más necesite. <strong>Desplazamiento</strong> planifica la ida y la vuelta. <strong>Vehículos, salas y equipos</strong> reserva una furgoneta para él. <strong>Proyecto, ticket o cliente</strong> lo vincula al trabajo. <strong>Repetir</strong> hace que vuelva cada semana, o con días de trabajo y días libres.",
-        "Pulsa <strong>Guardar como borrador</strong> mientras sigas planificando. Cuando la semana esté bien, pulsa <strong>Publicar</strong> encima de ella, y se avisa a todos una sola vez.",
-        "Mira la misma semana por <strong>Persona</strong>, <strong>Cuadrilla</strong>, <strong>Proyecto</strong>, <strong>Lugar</strong> o <strong>Vehículo o sala</strong>. Arrastra un turno a otro día o a otra fila para moverlo. <strong>Copiar esta semana</strong> planifica las semanas siguientes de la misma manera."
+        "Pulsa <strong>Turnos</strong> y después <strong>Turno nuevo</strong>. Ponle un título y una hora, elige la cuadrilla o las personas, y di dónde es. En las vistas de día y mes se usa la fecha seleccionada. En las de semana y lista se usa hoy si está visible o, en su defecto, el primer día que se muestra.",
+        "Añade lo que más necesite. <strong>Desplazamiento</strong> planifica la ida y la vuelta. <strong>Vehículos, salas y equipos</strong> reserva una furgoneta para él. <strong>Proyecto, ticket o cliente</strong> lo vincula al trabajo. <strong>Repetir</strong> hace que vuelva cada semana, o con días de trabajo y días libres. Si faltan resultados en la búsqueda de clientes, vuelve a intentarlo o elige uno de los clientes que aparecen.",
+        "Pulsa <strong>Guardar como borrador</strong> mientras sigas planificando. Cuando la semana esté bien, pulsa <strong>Publicar</strong> encima de ella, y se avisa a todos una sola vez. En la web, pulsar Intro en el título guarda un borrador. Publica los desplazamientos desde el turno. Puedes cambiar el conductor y la distancia en ambos sentidos, la hora y el lugar de salida en la ida y los de llegada en la vuelta.",
+        "Mira la misma semana por <strong>Persona</strong>, <strong>Cuadrilla</strong>, <strong>Proyecto</strong>, <strong>Lugar</strong> o <strong>Vehículo o sala</strong>. Arrastra un turno a otro día o a otra fila para moverlo. <strong>Copiar esta semana</strong> planifica las semanas siguientes de la misma manera. Si se interrumpe la copia, solo quedan seleccionadas las semanas que Nessie aún no ha intentado copiar. Antes de volver a elegir la semana indicada, comprueba si ya tiene borradores."
       ],
       "after": [
         "Nessie marca lo que conviene revisar: alguien en dos turnos a la vez, ausente o fuera de su horario de trabajo, un desplazamiento demasiado corto, poco descanso, una furgoneta reservada dos veces o muy pocas personas. Te avisa, y nunca te impide nada.",
         "Quien planificó un turno recibe aviso cuando alguien del turno no puede hacerlo. Si un turno todavía necesita gente, cualquiera del equipo puede pulsar <strong>Cubrir este turno</strong>.",
-        "Lo planificado para un proyecto, un ticket o un cliente aparece también en su propia página, en <strong>Planificado</strong>."
+        "Lo planificado para un proyecto, un ticket o un cliente aparece también en su propia página, en <strong>Planificado</strong>.",
+        "Al eliminar un evento o turno recurrente en la web, cada vez se selecciona solo esa fecha. Para eliminar también otras fechas, vuelve a seleccionarlas.",
+        "En la vista de día, las flechas cambian la fecha de día en día. Solo se publican los borradores de ese día. Si se guarda el lugar pero no el turno, deja seleccionado el lugar guardado y vuelve a intentarlo."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Cada persona elige qué ve el equipo de su calendario: <strong>Títulos, lugares e invitados</strong>, <strong>Títulos y lugares</strong>, <strong>Solo ocupado</strong> o <strong>Nada</strong>. Nadie puede cambiar esa elección por otra persona, ni siquiera un propietario o un administrador. El horario de trabajo y las ausencias se muestran siempre."
       ],
       "steps": [
-        "Abre <strong>Clientes</strong> y pulsa <strong>Equipo</strong>, en <strong>Calendarios</strong>. Para ver también tu propio tiempo, pulsa <strong>Configurar</strong> y después <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong>. Tu cuenta aparece entonces en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
+        "Abre <strong>Clientes</strong> y pulsa <strong>Equipo</strong>, en <strong>Calendarios</strong>. Para ver también tu propio tiempo, pulsa <strong>Configurar</strong> y después <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong>. Tu cuenta aparece entonces en <strong>Calendarios</strong>: púlsala para abrir tu propia semana. Puedes conectar una cuenta aunque ya tengas un calendario en Nessie. Si las opciones no se cargan, vuelve a intentarlo aquí. Solo aparecen los proveedores para los que está autorizado el acceso al calendario.",
         "Elige <strong>Día</strong>, <strong>Semana</strong> o <strong>Mes</strong>. El mes muestra lo ocupado que está cada día y quién está ausente: pulsa un día para ver sus horas. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
-        "En <strong>Configurar</strong>, revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
-        "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
-        "Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
+        "En <strong>Configurar</strong>, revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria. Si falla el guardado, vuelve a guardar el ajuste que indica el aviso.",
+        "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>. Si no hay ningún proveedor de calendarios disponible, Nessie te avisa antes de empezar. Un calendario de solo lectura puede mostrar tu disponibilidad, pero no permite crear reuniones.",
+        "Para programar una reunión, permite cambios en un único calendario de Google o de Outlook en este equipo. Si falta algún ajuste, Nessie te indica qué hacer antes de que introduzcas los datos de la reunión. Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
       ],
       "after": [
         "Una fila que dice <strong>Ningún calendario conectado</strong>, <strong>El calendario no se puede leer ahora mismo</strong> o <strong>No muestra al equipo nada de su calendario</strong> nunca cuenta como libre. Aun así puedes invitar a esa persona.",
@@ -217,13 +219,13 @@
         "Un evento solo ocupa el tiempo de las personas que nombra. Marca <strong>Todo el equipo</strong> para un festivo de la empresa, o no nombres a nadie si la fecha es solo un recordatorio. No se envía nada a nadie."
       ],
       "steps": [
-        "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y después <strong>Calendarios</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto, y pulsa <strong>Crear calendario</strong>.",
+        "En <strong>Calendario</strong>, pulsa <strong>Configurar</strong> y después <strong>Calendarios</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto, y pulsa <strong>Crear calendario</strong>. Si no se cargan los proyectos, vuelve a intentarlo. Si tu proyecto ya no está disponible, elige otro proyecto o todo el equipo.",
         "En <strong>Equipo</strong>, el calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en <strong>Calendarios</strong>, en el menú: púlsalo ahí para ver solo ese calendario.",
         "Pon al evento un título y una hora, añade a las personas a las que ocupa el tiempo y pulsa <strong>Publicar</strong>. Marca <strong>Estas personas están ausentes</strong> para un festivo, para que aparezcan como ausentes. Pulsa <strong>Repetir</strong> para algo que vuelve cada semana o cada mes.",
         "Pulsa un evento para abrirlo y después <strong>Cambiar</strong> o <strong>Quitar</strong>. En <strong>Configurar</strong>, <strong>Cambiar nombre</strong> da un nombre nuevo a un calendario, <strong>Quitar</strong> lo borra con sus eventos y <strong>Quién puede cambiarlos</strong> limita un calendario de equipo a unas pocas personas."
       ],
       "after": [
-        "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>."
+        "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>. Si Nessie no puede comprobar tus cuentas de calendario, vuelve a intentarlo aquí."
       ]
     },
     "supervised": {

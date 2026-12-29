@@ -207,7 +207,15 @@ internal class AutoReplyConsent {
         val pending = live?.takeIf { it["state"].text == "pending" }
         val scope = live?.get("scope") ?: AutoValue.NULL
         heading("consent", adminText("emailTriggerReplies.title"))
-        if (permission.pending) loading("consent-pending", adminText("emailTriggerReplies.loading"))
+        if (permission.pending) {
+            loading("consent-pending", adminText("emailTriggerReplies.loading"))
+            return@with
+        }
+        permission.failure?.let { failure ->
+            val message = session.autoError(failure, adminText("emailTriggerReplies.readFailed"))
+            lines.pending(permission, message, prefix = "consent-")
+            return@with
+        }
         trouble(this)
         if (pending != null) {
             notice("asked", adminText("emailTriggerReplies.asked",
@@ -233,7 +241,7 @@ internal class AutoReplyConsent {
     }
 
     private fun trouble(lines: AutoLines): Unit = with(lines) {
-        val failure = error ?: permission.failure ?: return@with
+        val failure = error ?: return@with
         val conflict = failure.autoCode == "EMAIL_REPLY_PERMISSION_EXISTS"
         notice("consent-error", when {
             conflict -> adminText("emailTriggerReplies.conflict")

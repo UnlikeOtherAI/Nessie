@@ -2,6 +2,7 @@ import './token-input.css'
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -27,6 +28,8 @@ export type TokenInputProps = {
   /** The create row's text. Defaults to `Create “x”`. */
   createLabel?: (text: string) => string
   disabled?: boolean
+  /** Replaces the empty result while options are loading or unavailable. */
+  emptyMessage?: string
   /** A line under the list, outside it — *Manage labels…*. */
   footer?: ReactNode
   /** The input's id, for a `<label htmlFor>`. */
@@ -37,6 +40,8 @@ export type TokenInputProps = {
    * id, which the field then adds; a rejection is shown in the list.
    */
   onCreate?: (text: string) => Promise<{ id: string }>
+  /** Load options for any way the list can open, including input without focus. */
+  onOpen?: () => void
   onRemove: (id: string) => void
   options: TokenInputOption[]
   placeholder?: string
@@ -68,10 +73,12 @@ export const TokenInput = ({
   ariaLabel,
   createLabel,
   disabled = false,
+  emptyMessage,
   footer,
   id,
   onAdd,
   onCreate,
+  onOpen,
   onRemove,
   options,
   placeholder,
@@ -83,11 +90,13 @@ export const TokenInput = ({
   const formatCreateLabel = createLabel ?? ((text: string) => t('tokenInput.createNamed', { name: text }))
   const generatedId = useId()
   const inputId = id ?? `${generatedId}-input`
+  const popoverId = `${generatedId}-popover`
   const listboxId = `${generatedId}-listbox`
   const optionId = (index: number) => `${generatedId}-option-${index}`
 
   const fieldRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const creatingWithFocus = useRef(false)
   const listRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -108,6 +117,20 @@ export const TokenInput = ({
   )
   const activeRow = activeIndex === null ? undefined : rows[activeIndex]
 
+  // Inserting the new pill can leave focus on the document or the modal's
+  // recovery target. Recover only the original, still open typing session.
+  // Tab, dismissal and focus moving to another control all end that session.
+  useLayoutEffect(() => {
+    if (creating !== null || !creatingWithFocus.current) return
+    creatingWithFocus.current = false
+    const input = inputRef.current
+    if (!open || disabled || !input) return
+    const { activeElement, body } = input.ownerDocument
+    if (activeElement === body || activeElement === input.closest('[aria-modal="true"]')) {
+      input.focus({ preventScroll: true })
+    }
+  }, [creating, disabled, open, selectedIds])
+
   // A list that shrank under the active row (a filter, a refetch) keeps a
   // valid index or none.
   useEffect(() => {
@@ -123,7 +146,13 @@ export const TokenInput = ({
       ?.scrollIntoView({ block: 'nearest' })
   }, [activeIndex, open])
 
+  const openList = () => {
+    if (!open) onOpen?.()
+    setOpen(true)
+  }
+
   const close = () => {
+    creatingWithFocus.current = false
     setOpen(false)
     setActiveIndex(null)
   }
@@ -135,10 +164,14 @@ export const TokenInput = ({
 
   const create = (text: string) => {
     if (!onCreate || creating !== null) return
+    const input = inputRef.current
+    creatingWithFocus.current = !!input && input.ownerDocument.activeElement === input
     setCreating(text)
     setCreateError(null)
     onCreate(text)
       .then(({ id: createdId }) => {
+        // A replaced picker no longer owns a selection (for example, after a board change).
+        if (!inputRef.current) return
         if (!selectedIdsRef.current.includes(createdId)) onAddRef.current(createdId)
         setQuery((current) => current.trim() === text ? '' : current)
         setActiveIndex(null)
@@ -146,11 +179,7 @@ export const TokenInput = ({
       .catch((cause) => {
         setCreateError(cause instanceof Error && cause.message ? cause.message : t('tokenInput.createFailed'))
       })
-      .finally(() => {
-        // The create gesture kept input focus. Completion must not reclaim it
-        // after the person has moved to another field.
-        setCreating(null)
-      })
+      .finally(() => setCreating(null))
   }
 
   const apply = (action: TokenKeyAction) => {
@@ -158,7 +187,7 @@ export const TokenInput = ({
       case 'none':
         return
       case 'open':
-        setOpen(true)
+        openList()
         setActiveIndex(action.activeIndex)
         return
       case 'move':
@@ -210,16 +239,32 @@ export const TokenInput = ({
   }
 
   const pickRow = (row: TokenInputRow) => {
+    if (row.kind === 'create' ? creating !== null : row.option.disabled) return
+    // Autofill and assistive input can open this list without focusing the
+    // field. Options prevent mousedown focus, so give this explicit selection
+    // a typing target now, before any asynchronous create starts.
+    inputRef.current?.focus({ preventScroll: true })
     if (row.kind === 'create') {
       create(row.text)
       return
     }
-    if (row.option.disabled) return
     apply({ type: 'toggle', id: row.option.id })
   }
 
   return (
-    <div className="admin-token-input-wrap">
+    <div
+      className="admin-token-input-wrap"
+      onBlur={(event) => {
+        const next = event.relatedTarget
+        const field = event.currentTarget
+        if (!next || next === field.ownerDocument.body || next === field.closest('[aria-modal="true"]')) return
+        creatingWithFocus.current = false
+        // Focus can move independently of a press or Tab. The portalled
+        // footer (e.g. Manage labels) is still part of this picker.
+        if (field.contains(next) || field.ownerDocument.getElementById(popoverId)?.contains(next)) return
+        close()
+      }}
+    >
       <div
         className="admin-input admin-token-input"
         data-disabled={disabled ? 'true' : undefined}
@@ -229,8 +274,9 @@ export const TokenInput = ({
         onMouseDown={(event) => {
           if (disabled || event.target === inputRef.current) return
           event.preventDefault()
-          inputRef.current?.focus()
-          setOpen(true)
+          const input = inputRef.current
+          if (input && input.ownerDocument.activeElement !== input) input.focus()
+          else openList()
         }}
         ref={fieldRef}
       >
@@ -272,10 +318,11 @@ export const TokenInput = ({
             setActiveIndex(null)
             setHighlightedTokenId(null)
             setCreateError(null)
-            setOpen(true)
+            openList()
           }}
+          onClick={openList}
           onFocus={() => {
-            if (!disabled) setOpen(true)
+            if (!disabled) openList()
           }}
           onKeyDown={onKeyDown}
           placeholder={tokens.length === 0 ? placeholder : undefined}
@@ -289,6 +336,8 @@ export const TokenInput = ({
       <Popover
         anchorRef={fieldRef}
         className="admin-token-input-popover"
+        closeOnOutsideActivation
+        id={popoverId}
         label={ariaLabel}
         matchAnchorWidth
         onClose={close}
@@ -306,7 +355,7 @@ export const TokenInput = ({
         >
           {rows.length === 0 ? (
             <div className="admin-token-input-empty" role="presentation">
-              {query.trim() ? t('noMatches') : t('tokenInput.nothingToChoose')}
+              {emptyMessage ?? (query.trim() ? t('noMatches') : t('tokenInput.nothingToChoose'))}
             </div>
           ) : null}
           {rows.map((row, index) => {

@@ -164,7 +164,7 @@ struct IssuerIdentity: View {
       ForEach(rows.indices, id: \.self) { index in
         let number = ["number": String(index + 1)]
         ForEach(["scheme", "value"], id: \.self) { part in
-          let label = issuerCopy("registration." + part, number)
+          let label = issuerCopy(key + "." + part, number)
           NessieFormField(label) {
             NessieTextField(label, text: Binding(get: { rows[index][part].text }, set: { value in
               edit(key) { list in
@@ -174,14 +174,14 @@ struct IssuerIdentity: View {
           }
         }
         if read.admin {
-          NessieButton(issuerCopy("registration.remove", number)) {
+          NessieButton(issuerCopy(key + ".remove", number)) {
             edit(key) { if $0.indices.contains(index) { $0.remove(at: index) } }
           }
         }
       }
       if errors.contains(key) { NessieNotice(issuerCopy("invalidField")) }
       if read.admin && rows.count < 20 {
-        NessieButton(issuerCopy("registration.add")) {
+        NessieButton(issuerCopy(key + ".add")) {
           edit(key) { $0.append(.object(["scheme": .string(""), "value": .string("")])) }
         }
       }

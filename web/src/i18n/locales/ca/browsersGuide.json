@@ -17,7 +17,7 @@
       "Cada Mac o PC amb Windows on has iniciat la sessió a Nessie, i cada navegador Kelpie amb sessió iniciada amb el teu compte, apareix a la llista. Només tu la pots veure."
     ],
     "steps": [
-      "Obre <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Navegadors</strong>. A <strong>Tria un navegador</strong>, també pots prémer <strong>Gestiona els teus navegadors</strong>.",
+      "Obre <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Navegadors</strong>. A <strong>Tria un navegador</strong>, també pots prémer <strong>Gestiona els teus navegadors</strong>. Si no es carrega la llista de navegadors o l’activitat, tria <strong>Torna-ho a provar</strong>. La llista s’actualitza sense repetir cap acció.",
       "A <strong>Els teus navegadors</strong>, prem <strong>Desconnecta</strong> al costat d’un navegador que ja no vols que Nessie utilitzi, i confirma. Deixa d’acceptar feina de Nessie, i la feina que ja s’executa allà s’atura.",
       "Per tornar-lo a fer servir, prem <strong>Permet la connexió</strong>. Apareixerà com a fora de línia fins que aquell ordinador es torni a connectar.",
       "A <strong>La teva activitat als navegadors</strong>, comprova què han fet els teus navegadors a l’equip en què ets, i prem <strong>Atura</strong> al costat de la feina que encara s’executa."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Abans de fer servir el navegador al núvol",
     "steps": [
-      "Un superusuari de la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. Nessie proporciona aquest compte, així que no n’has de connectar cap i no necessites una clau API. Comprova el saldo prepagat a <strong>Crèdits i facturació</strong>. El temps de navegador es factura per minut començat, al preu que es mostra a la configuració del navegador. Nessie paga la subscripció mensual fixa.",
+      "Un superusuari de la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. Nessie proporciona aquest compte, així que no n’has de connectar cap i no necessites una clau API. Comprova el saldo prepagat a <strong>Crèdits i facturació</strong>. El temps de navegador es factura per minut començat, al preu que es mostra a la configuració del navegador. Nessie paga la subscripció mensual fixa. El formulari del superusuari indica si falta la clau de l’API o l’identificador del projecte.",
       "Si el navegador indica que cal revisar la facturació, tria <strong>Obre la facturació</strong> o contacta amb l’administrador de la teva organització.",
       "Activa <strong>Navegador</strong> a <strong>Avançat</strong> → <strong>Accés</strong> de l’agent per permetre la navegació de pagament al núvol.",
       "Inicia sessió una vegada als comptes que ha de fer servir l'agent, tal com es descriu a <signIn>Inicis de sessió i contrasenyes</signIn>."

@@ -17,7 +17,7 @@
       "Setiap Mac atau PC Windows tempat Anda masuk ke Nessie, dan setiap browser Kelpie yang masuk dengan akun Anda, tercantum untuk Anda. Hanya Anda yang dapat melihat daftar ini."
     ],
     "steps": [
-      "Buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Browser</strong>. Dari <strong>Pilih browser</strong>, Anda juga dapat menekan <strong>Kelola browser Anda</strong>.",
+      "Buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Browser</strong>. Dari <strong>Pilih browser</strong>, Anda juga dapat menekan <strong>Kelola browser Anda</strong>. Jika daftar browser atau aktivitas gagal dimuat, pilih <strong>Coba lagi</strong>. Daftar akan dimuat ulang tanpa mengulangi tindakan apa pun.",
       "Di bawah <strong>Browser Anda</strong>, tekan <strong>Putuskan</strong> di samping browser yang tidak ingin Anda gunakan lagi oleh Nessie, lalu konfirmasi. Browser itu berhenti menerima pekerjaan dari Nessie, dan pekerjaan yang sedang berjalan di sana dihentikan.",
       "Untuk membuatnya bekerja lagi, tekan <strong>Izinkan koneksi</strong>. Browser itu tampil sebagai luring sampai komputer tersebut terhubung kembali.",
       "Di bawah <strong>Aktivitas browser Anda</strong>, periksa apa yang telah dilakukan browser Anda di tim yang sedang Anda gunakan, lalu tekan <strong>Hentikan</strong> di samping pekerjaan yang masih berjalan."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Sebelum menggunakan peramban cloud",
     "steps": [
-      "Superuser instance Nessie mengatur akun Browserbase bersama di <strong>Pengguna super → Peramban cloud</strong>. Nessie menyediakan akun itu, jadi Anda tidak perlu menghubungkan akun dan tidak memerlukan kunci API. Periksa saldo prabayar Anda di <strong>Kredit dan penagihan</strong>. Waktu browser ditagih per menit yang dimulai, dengan harga yang ditampilkan di pengaturan browser. Nessie membayar langganan bulanan tetap.",
+      "Superuser instance Nessie mengatur akun Browserbase bersama di <strong>Pengguna super → Peramban cloud</strong>. Nessie menyediakan akun itu, jadi Anda tidak perlu menghubungkan akun dan tidak memerlukan kunci API. Periksa saldo prabayar Anda di <strong>Kredit dan penagihan</strong>. Waktu browser ditagih per menit yang dimulai, dengan harga yang ditampilkan di pengaturan browser. Nessie membayar langganan bulanan tetap. Formulir pengaturan pengguna super menunjukkan jika kunci API atau ID proyek belum diisi.",
       "Jika browser menyatakan bahwa penagihan perlu ditinjau, pilih <strong>Buka Penagihan</strong> atau hubungi administrator organisasi Anda.",
       "Nyalakan <strong>Peramban</strong> di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen untuk mengizinkan penelusuran cloud berbayar.",
       "Masuk sekali ke akun yang harus digunakan agen, seperti dijelaskan di <signIn>Masuk dan kata sandi</signIn>."

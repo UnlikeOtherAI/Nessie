@@ -9,6 +9,68 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const outDir = resolve(REPO_ROOT, 'e2e/screenshots/page-header')
 
+const verifyConversationRenames = async (page) => {
+  const url = `${ADMIN_URL}/e2e/page-header/index.html?rename=`
+  const header = page.getByTestId('channel-header-real')
+  const action = header.getByRole('button', { name: 'Rename this conversation', exact: true })
+  const field = header.getByRole('textbox', { name: 'Rename this conversation', exact: true })
+  const heading = name => header.getByRole('heading', { name, exact: true })
+  const writes = () => page.evaluate(() => window.__conversationRename.writes)
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  await page.goto(url + 'retry')
+  await action.click()
+  assert.equal(await field.inputValue(), 'Channel with agent')
+  await field.fill('Cancelled')
+  await field.press('Escape')
+  await heading('Channel with agent').waitFor()
+  assert.deepEqual(await writes(), [])
+  await action.click()
+  await field.fill('  Plán  ')
+  await field.press('Tab')
+  await header.getByRole('alert').waitFor()
+  assert.equal(await field.inputValue(), '  Plán  ')
+  assert.deepEqual(await writes(), ['Plán'])
+  await field.press('Enter')
+  await heading('Plán').waitFor()
+  assert.deepEqual(await writes(), ['Plán', 'Plán'])
+
+  // A semantic press on another action may never move DOM focus.
+  await page.goto(url + 'retry')
+  const search = header.getByRole('button', { name: 'Search messages', exact: true })
+  await action.click()
+  await field.fill('Kontrola')
+  await field.dispatchEvent('click')
+  assert.deepEqual(await writes(), [])
+  await search.dispatchEvent('click')
+  await header.getByRole('alert').waitFor()
+  assert.equal(await field.evaluate(node => document.activeElement === node), true)
+  await search.dispatchEvent('click')
+  await field.press('Tab')
+  assert.deepEqual(await writes(), ['Kontrola'], 'leaving once never retries a refused name')
+  await field.dispatchEvent('click')
+  await search.dispatchEvent('click')
+  await heading('Kontrola').waitFor()
+  assert.deepEqual(await writes(), ['Kontrola', 'Kontrola'])
+
+  await page.goto(url + 'hold')
+  await action.click()
+  await field.fill('計画')
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await field.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+  assert.equal(await field.inputValue(), '計画')
+  assert.deepEqual(await writes(), [])
+  await field.press('Enter')
+  await page.waitForFunction(() => window.__conversationRename.writes.length === 1)
+  await field.fill('Final plan')
+  await field.press('Enter')
+  await field.press('Tab')
+  assert.equal(await field.inputValue(), 'Final plan')
+  assert.deepEqual(await writes(), ['計画'])
+  await page.evaluate(() => window.__conversationRename.release())
+  await heading('Final plan').waitFor()
+  assert.deepEqual(await writes(), ['計画', 'Final plan'])
+}
+
 // The geometry the tokens promise, per pointer kind. The compact geometry is
 // the fine-pointer case; a coarse pointer restores the touch geometry so a
 // finger keeps its 48px target (docs/standards/design-system.md).
@@ -168,6 +230,8 @@ try {
     await realChannelMore.click()
   }
   await realChannelHeader.screenshot({ path: resolve(outDir, 'channel-with-agent-narrow.png') })
+  await verifyConversationRenames(page)
+  assert.deepEqual(errors, [])
   console.log(`Page header visuals written to ${outDir}`)
   await context.close()
 
@@ -192,21 +256,36 @@ try {
   const phoneContext = await browser.newContext({
     deviceScaleFactor: 2,
     hasTouch: true,
+    locale: 'en-GB',
     viewport: { height: 844, width: 390 },
   })
   const phonePage = await phoneContext.newPage()
   await phonePage.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
   const phoneConversation = phonePage.getByTestId('channel-header-real')
   const phoneRename = phoneConversation.getByRole('button', { name: 'Rename this conversation', exact: true })
-  if (!await phoneRename.isVisible()) {
-    await phoneConversation.getByRole('button', { name: 'More page actions', exact: true }).click()
-    await phonePage.getByRole('menuitem', { name: 'Rename', exact: true }).waitFor()
+  const conversationMore = phoneConversation.getByRole('button', { name: 'More page actions', exact: true })
+  // DOMContentLoaded precedes localisation and the measured action row.
+  // More can be present for another action while Rename still fits inline.
+  const phoneHeading = phoneConversation.getByRole('heading', { name: 'Channel with agent', exact: true })
+  await phoneHeading.waitFor()
+  await phonePage.evaluate(async () => { await document.fonts.ready })
+  await phoneRename.or(conversationMore).first().waitFor()
+  if (await phoneRename.isVisible()) {
     await phoneConversation.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
-    await phonePage.keyboard.press('Escape')
+    await phoneRename.tap()
   } else {
-    await phoneRename.waitFor()
-    await phoneConversation.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
+    await conversationMore.tap()
+    const menu = phonePage.getByRole('menu', { name: 'More page actions', exact: true })
+    const renameItem = menu.getByRole('menuitem', { name: 'Rename', exact: true })
+    await renameItem.waitFor()
+    await phonePage.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
+    await renameItem.tap()
   }
+  const phoneField = phoneConversation.getByRole('textbox', { name: 'Rename this conversation', exact: true })
+  assert.equal(await phoneField.inputValue(), 'Channel with agent')
+  await phoneField.press('Escape')
+  await phoneHeading.waitFor()
+  assert.deepEqual(await phonePage.evaluate(() => window.__conversationRename.writes), [])
   const phoneEditorHeader = phonePage.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
   const phoneHeadingBox = await phoneEditorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
   const phoneLocationBox = await phoneEditorHeader.getByRole('navigation', { name: 'Document location' }).boundingBox()

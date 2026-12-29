@@ -5,6 +5,8 @@ import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFolderRecovery } from './folder-recovery.mjs'
+import { checkDoneRecovery } from './done-recovery.mjs'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const output = resolve(process.env.SITE_AGENT_KNOWLEDGE_EVIDENCE_DIR
@@ -15,6 +17,36 @@ assert.ok(isAbsolute(relativeEvidence) || relativeEvidence.startsWith('..'),
   'Knowledge Site Agent screenshots must live outside the worktree')
 const statusOnly = process.env.PROJECT_DOCS_CASES === 'status'
 assert.ok(!process.env.PROJECT_DOCS_CASES || statusOnly, 'Select status or leave PROJECT_DOCS_CASES unset')
+
+// Tree and List are desktop layouts. On a phone every view preference opens
+// the active folder as a single screen with its own creation controls.
+const checkEmptyFolder = async (page, width, canWrite) => {
+  if (width === 390) {
+    const welcome = page.getByTestId('finder-folder-welcome').filter({ visible: true })
+    await welcome.getByRole('heading', { name: 'No files yet', exact: true }).waitFor()
+    const instruction = canWrite
+      ? 'Choose files from your device to add them to this folder.'
+      : 'You can view this folder, but cannot add files.'
+    await welcome.getByText(instruction, { exact: true }).waitFor()
+    if (canWrite) {
+      for (const name of ['Choose files', 'New folder', 'New document', 'New website', 'New wireframe', 'New spreadsheet']) {
+        const action = welcome.getByRole('button', { name, exact: true })
+        await action.waitFor()
+        assert.equal(await action.isEnabled(), true, `${name} is available in the writable phone folder`)
+      }
+    } else {
+      assert.equal(await welcome.getByRole('button').count(), 0)
+    }
+    assert.equal(await welcome.getByText(/drop files?/i).count(), 0, 'touch instructions need no drop target')
+  } else {
+    const instruction = canWrite ? 'Nothing here yet. Use New to add a document.' : 'Nothing here yet.'
+    await page.getByText(instruction, { exact: true }).waitFor()
+  }
+  assert.equal(await page.getByText(/drop a file/i).count(), 0)
+  if (!canWrite) assert.equal(await page.getByText(/use New/i).count(), 0,
+    'read-only emptiness never names an unavailable action')
+}
+
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -145,13 +177,11 @@ try {
     for (const view of statusOnly ? [] : ['columns', 'tree', 'list']) {
       currentView = view
       console.log(`Project Docs journey: ${view}, ${width}px`)
-      await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
+      const seal = view === 'columns' ? 'retry' : view === 'list' ? 'held' : ''
+      await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}&seal=${seal}`)
       assert.equal(await page.evaluate(() => window.__projectDocsFixture.contentAdmitted), true)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
-      if (view === 'columns') {
-        await page.getByText('Nothing here yet. Use New to add a document.', { exact: true }).waitFor()
-        assert.equal(await page.getByText(/drop a file/).count(), 0)
-      }
+      if (view === 'columns' || width === 390) await checkEmptyFolder(page, width, true)
       await create.waitFor()
       const beforeMenu = await inspect()
       await checked(beforeMenu, `${view}/${width}/new-menu-before`)
@@ -234,6 +264,16 @@ try {
       let readBack = state.pages.find((item) => item.title === titleValue)
       assert.ok(readBack, 'normal facade readback contains the new document')
       assert.equal(readBack.latestVersion?.body, creates[0].body.body, 'rendered readback matches the saved document')
+      const reader = page.getByRole('document', { name: 'Document body', exact: true })
+      const checkReader = async () => {
+        await reader.getByText('☐ Check the approval path', { exact: true }).waitFor()
+        await reader.getByText('☑ Keep the receipt', { exact: true }).waitFor()
+        const block = reader.locator('pre > code').filter({ hasText: 'export const approved = true' })
+        assert.equal(await block.textContent(), codeBlockText, 'the reader preserves the exact fenced code')
+        assert.equal(await reader.getAttribute('contenteditable'), 'false')
+        assert.equal(await page.getByRole('textbox', { name: 'Document body', exact: true }).count(), 0)
+      }
+      await checkReader()
       const saved = await inspect()
       await checked(saved, `${view}/${width}/saved-document-detail`)
       await page.screenshot({ path: resolve(output, `saved-document-detail-${view}-${width}.png`) })
@@ -241,6 +281,7 @@ try {
       assert.ok(commentComposer.control.ref, 'saved document exposes an accessible comment composer ref')
       await click('Edit document', 'button')
       await page.getByRole('textbox', { name: 'Document body', exact: true }).waitFor()
+      assert.equal(await reader.count(), 0)
       const editBefore = await inspect()
       await checked(editBefore, `${view}/${width}/existing-document-editor`)
       await page.screenshot({ path: resolve(output, `existing-document-before-edit-${view}-${width}.png`) })
@@ -251,11 +292,42 @@ try {
       readBack.id, { timeout: 15_000 })
       await page.screenshot({ path: resolve(output, `existing-document-after-edit-${view}-${width}.png`) })
       await click('Done', 'button')
+      const later = 'Added while the previous version was saving.'
+      if (seal) {
+        const editable = page.getByRole('textbox', { name: 'Document body', exact: true })
+        const done = disabled => page.getByRole('button', { name: 'Done', exact: true, disabled })
+        await page.waitForFunction(() => window.__projectDocsFixture.writes.some(write => write.body.version === true))
+        await done(true).waitFor()
+        assert.equal(await editable.isVisible(), true, 'Done waits for the version before leaving')
+        if (seal === 'held') await fill([{ name: 'Document body', value: `${revisedMarkdown}\n\n${later}` }])
+        await page.evaluate(() => window.__projectDocsFixture.releaseSeal())
+        if (seal === 'retry') {
+          const failure = page.getByRole('alert').filter({ hasText: 'Couldn’t save.' })
+          await failure.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+          assert.ok((await editable.innerText()).includes('Edited through the shared page editor.'))
+          assert.equal(await page.evaluate(() => window.__projectDocsFixture.writes
+            .filter(write => write.body.version === true).length), 1)
+          await click('Retry', 'button')
+        } else {
+          await done(false).waitFor()
+          await editable.getByText(later, { exact: true }).waitFor()
+          await click('Done', 'button')
+        }
+      }
       await page.getByRole('heading', { name: titleValue, exact: true }).last().waitFor()
       await page.waitForFunction((pageId) => window.__projectDocsFixture.writes.some(write =>
         write.path === `/api/v1/knowledge/pages/${pageId}` && write.body.version === true), readBack.id, { timeout: 15_000 })
       const editedState = await page.evaluate(() => window.__projectDocsFixture)
       const edits = editedState.writes.filter(write => write.path === `/api/v1/knowledge/pages/${readBack.id}`)
+      const versions = edits.filter(write => write.body.version === true)
+      assert.equal(versions.length, seal ? 2 : 1)
+      assert.equal(versions[0].ifMatch, String(edits.indexOf(versions[0])), 'seal uses the last accepted revision')
+      if (seal === 'retry') assert.deepEqual(versions[1], versions[0], 'Retry sends the refused version unchanged')
+      if (seal === 'held') {
+        assert.equal(versions[0].body.body.includes(later), false)
+        assert.ok(versions[1].body.body.includes(later))
+        assert.equal(versions[1].ifMatch, String(edits.indexOf(versions[1])))
+      }
       assert.ok(edits.length >= 2, 'editing and leaving the editor use the normal autosave and version-seal callbacks')
       assert.ok(edits.some(write => write.body.body?.includes('<pre><code')
         && write.body.body.includes('Edited through the shared page editor.')))
@@ -263,37 +335,78 @@ try {
       assert.ok(readBack?.latestVersion?.body.includes('<pre><code'))
       assert.ok(readBack.latestVersion.body.includes('Edited through the shared page editor.'),
         'the updated document is present in the normal facade readback')
+      await checkReader()
+      await reader.getByText('Edited through the shared page editor.', { exact: true }).waitFor()
+      if (seal === 'held') await reader.getByText(later, { exact: true }).waitFor()
       const savedEdit = await inspect()
       await checked(savedEdit, `${view}/${width}/edited-document-detail`)
       await page.screenshot({ path: resolve(output, `edited-document-detail-${view}-${width}.png`) })
     }
+    if (!statusOnly) await checkDoneRecovery(page, `${ADMIN_URL}/e2e/project-docs/index.html`)
     const footer = page.locator('[data-finder-status-bar]:visible')
+    // QueryState names its list skeleton for assistive technology. Only the
+    // desktop Finder also prints the loading text in a persistent footer.
+    const loading = page.getByRole('status', { name: 'Loading documents…', exact: true })
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    const checkUnresolved = async () => {
+      assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+      assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
+      assert.equal(await page.getByText('Nothing here yet.', { exact: false }).count(), 0)
+      assert.equal(await page.getByTestId('finder-folder-welcome').count(), 0)
+      if (width === 390) assert.equal(await footer.count(), 0)
+    }
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=pending`)
     await page.waitForFunction(() => window.__projectDocsFixture?.writes
       .some(write => write.path.endsWith('/documents')))
     await page.locator('[data-phone-navigation-layer="current"]').waitFor()
-    await page.getByText('Loading documents…', { exact: true }).first().waitFor()
-    assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
-    if (width === 1280) await footer.getByText('Loading documents…', { exact: true }).waitFor()
+    await loading.waitFor()
+    assert.equal(await loading.getAttribute('aria-busy'), 'true')
+    assert.equal(await loading.getAttribute('data-skeleton'), 'list')
+    assert.equal(await retry.count(), 0)
+    await checkUnresolved()
+    if (width === 1280) {
+      await footer.getByText('Loading documents…', { exact: true }).waitFor()
+      assert.equal(await footer.getAttribute('aria-busy'), 'true')
+    }
     await page.screenshot({ path: resolve(output, `ensure-pending-${width}.png`) })
     await page.evaluate(() => window.__projectDocsFixture.releaseEnsure())
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    await checkEmptyFolder(page, width, true)
+    assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-empty-${width}.png`) })
-    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
-    await page.getByText('Couldn’t load these documents.', { exact: false }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
-    assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
-    if (width === 1280) await footer.getByText('Couldn’t load your documents.', { exact: true }).waitFor()
+    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error&folder=held&rename=retry`)
+    const failure = page.getByText('Couldn’t load these documents.', { exact: false })
+    await failure.waitFor()
+    await retry.waitFor()
+    assert.equal(await retry.isEnabled(), true)
+    assert.equal(await loading.count(), 0)
+    await checkUnresolved()
+    if (width === 1280) {
+      await footer.getByText('Couldn’t load your documents.', { exact: true }).waitFor()
+      assert.equal(await footer.getAttribute('aria-busy'), 'false')
+    }
     await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
-    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await retry.click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    await page.waitForFunction(() => {
+      const { reads, spaceId } = window.__projectDocsFixture
+      return reads.includes(`/api/v1/knowledge/spaces/${spaceId}/page-summaries`)
+    })
+    assert.equal(await page.evaluate(() => {
+      const { writes, projectId } = window.__projectDocsFixture
+      return writes.filter(write => write.path === `/api/v1/knowledge/projects/${projectId}/documents`).length
+    }), 2, 'Retry resolves the same project folder once after the failed request')
+    await checkEmptyFolder(page, width, true)
+    assert.equal(await retry.count(), 0)
+    assert.equal(await failure.count(), 0)
+    assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
+    await checkFolderRecovery(page, width, `${ADMIN_URL}/e2e/project-docs/index.html`)
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
-    await page.getByText('Nothing here yet.', { exact: true }).waitFor()
-    assert.equal(await page.getByText(/use New/).count(), 0, 'read-only emptiness never names an unavailable action')
+    await checkEmptyFolder(page, width, false)
     await page.screenshot({ path: resolve(output, `readonly-${width}.png`) })
     assert.deepEqual(errors, [])
     await context.close()

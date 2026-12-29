@@ -23,7 +23,7 @@
     "title": "2. Poproś o e-mail i zatwierdź go",
     "steps": [
       "Na górze strony agenta naciśnij <strong>Otwórz rozmowę</strong>. Wyślij to, wpisując swój adres tam, gdzie jest [your address]: „Wyślij e-mail na [your address] z tematem Zamówienie na catering. Napisz, że dostarczymy 20 lunchów w piątek o 12:00 i podpisz go w imieniu kawiarni.”",
-      "Poczekaj na kartę zatytułowaną <strong>E-mail do wysłania</strong>. Przeczytaj, do kogo jest, temat i treść. Nic jeszcze nie zostało wysłane.",
+      "Poczekaj na kartę zatytułowaną <strong>E-mail do wysłania</strong>. Przeczytaj, do kogo jest, temat i treść. Nic jeszcze nie zostało wysłane. Jeśli prośba o zatwierdzenie się nie załaduje, spróbuj ponownie na karcie. Nie spowoduje to wysłania wiadomości.",
       "Naciśnij <strong>Wyślij e-mail</strong>. Karta zmienia się na <strong>Działanie zatwierdzone</strong>, Menu writer działa dalej, a e-mail trafia na twój adres."
     ],
     "after": [

@@ -1,6 +1,7 @@
 {
   "title": "Automatic replies",
   "loading": "Loading permission…",
+  "readFailed": "Permission could not be checked.",
   "failed": "Permission could not be checked or saved. Try again.",
   "project": "Project information",
   "noProject": "No additional project information",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find the account settings for a failed call",
+  "changes": [
+    "When more than one Google account is connected, the call window explains how to choose the one to use. If Teams cannot create a meeting link, you can open Microsoft 365 settings from the same window.",
+    "On the web, a connection failure while starting a call now opens the call error window."
+  ]
+}

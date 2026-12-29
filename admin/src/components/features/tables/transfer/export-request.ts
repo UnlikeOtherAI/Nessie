@@ -1,5 +1,5 @@
 import {
-  TABLE_FIXED_LIMITS, TABLE_QUERY_LIMITS,
+  TABLE_FIXED_LIMITS, TABLE_QUERY_LIMITS, TableQuerySchema,
   type TableExportRequest, type TablePredicate, type TableQuery, type TableRecordsQuery,
 } from '@nessie/schemas'
 import type { TableExportRowsTarget } from '../page/slot-props'
@@ -12,29 +12,44 @@ import type { TableExportRowsTarget } from '../page/slot-props'
 export type ExportWhat = 'showing' | 'chosen' | 'whole'
 export type ExportFormat = TableExportRequest['format']
 
-/** Ticked rows by id: sets of 100, joined by "any of", as many as a group holds. */
-export const rowIdsWhere = (ids: readonly string[]): TablePredicate => {
+/** Group the IDs without truncation. Each nested group replaces 16 terms with one. */
+export const rowIdsWhere = (ids: readonly string[]): TablePredicate | null => {
+  const { maxBooleanItems, maxInValues, maxPredicateNodes } = TABLE_QUERY_LIMITS
+  const leaves = Math.ceil(ids.length / maxInValues)
+  const groups = Math.max(0, Math.ceil((leaves - maxBooleanItems) / (maxBooleanItems - 1)))
+  if (!leaves || leaves + groups + 1 > maxPredicateNodes) return null
   const sets: TablePredicate[] = []
-  for (let start = 0; start < ids.length && sets.length < TABLE_QUERY_LIMITS.maxBooleanItems;
-    start += TABLE_QUERY_LIMITS.maxInValues) {
-    sets.push({ kind: 'predicate', field: 'id', op: 'in',
-      values: ids.slice(start, start + TABLE_QUERY_LIMITS.maxInValues) })
+  for (let start = 0; start < ids.length; start += maxInValues) {
+    sets.push({ kind: 'predicate', field: 'id', op: 'in', values: ids.slice(start, start + maxInValues) })
   }
-  return sets.length === 1 ? sets[0] as TablePredicate : { kind: 'or', items: sets }
+  if (sets.length === 1) return sets[0]!
+  const nested = Array.from({ length: groups }, (): TablePredicate => ({
+    kind: 'or', items: sets.splice(0, maxBooleanItems),
+  }))
+  return { kind: 'or', items: [...nested, ...sets] }
 }
 
-type RecordsParts = Pick<TableRecordsQuery, 'where' | 'search' | 'select'>
+type RecordsParts = Pick<TableRecordsQuery, 'where' | 'search' | 'select' | 'order'>
 const records = (tableKey: string, parts: RecordsParts): TableRecordsQuery => ({
   version: '0', mode: 'records', from: tableKey, ...parts, take: TABLE_FIXED_LIMITS.gridPageRows,
 })
 
 /** The rows a target names, as a query on the table. */
-export const targetQuery = (tableKey: string, target: TableExportRowsTarget, showing: TableQuery): TableQuery => {
-  const select = showing.mode === 'records' && showing.select ? { select: showing.select } : {}
+const targetQuery = (tableKey: string, target: TableExportRowsTarget, showing: TableQuery): TableQuery | null => {
+  const layout = showing.mode === 'records' ? {
+    ...(showing.select ? { select: showing.select } : {}),
+    ...(showing.order ? { order: showing.order } : {}),
+  } : {}
   switch (target.kind) {
-    case 'ids': return records(tableKey, { where: rowIdsWhere(target.ids), ...select })
+    case 'ids': {
+      const where = rowIdsWhere(target.ids)
+      if (!where) return null
+      const query = records(tableKey, { where, ...layout })
+      // Long IDs can hit the document byte limit before the predicate limit.
+      return TableQuerySchema.safeParse(query).success ? query : null
+    }
     case 'where': return records(tableKey, { where: target.where, ...(target.search ? { search: target.search } : {}),
-      ...select })
+      ...layout })
     case 'query': {
       // A counted answer exports the rows it counted, not the one-line count.
       if (target.query.mode === 'records') return target.query
@@ -50,10 +65,13 @@ export const exportRequest = (input: {
   tableKey: string
   showing: TableQuery
   target: TableExportRowsTarget | null
-}): TableExportRequest => {
+}): TableExportRequest | null => {
   const { format, showing, target, tableKey, what } = input
   if (what === 'whole') return { format }
-  if (what === 'chosen' && target) return { format, query: targetQuery(tableKey, target, showing) }
+  if (what === 'chosen') {
+    const query = target && targetQuery(tableKey, target, showing)
+    return query ? { format, query } : null
+  }
   return { format, query: showing }
 }
 
@@ -63,12 +81,11 @@ export const targetCount = (target: TableExportRowsTarget): number | null =>
 
 /**
  * What the dialog offers under What: the rows a selection or an answer named,
- * the rows showing only while a filter, a search or a summary narrows them,
- * and the whole table. With nothing narrowed and nothing named, the whole
- * table is the only answer and the dialog asks only for the format.
+ * the current view when it changes the file, and the whole table. With
+ * the default view and no target the dialog asks only for the format.
  */
-export const exportChoices = (input: { target: boolean; narrowed: boolean }): ExportWhat[] => [
+export const exportChoices = (input: { target: boolean; offersViewExport: boolean }): ExportWhat[] => [
   ...(input.target ? ['chosen' as const] : []),
-  ...(input.narrowed ? ['showing' as const] : []),
+  ...(input.offersViewExport ? ['showing' as const] : []),
   'whole',
 ]

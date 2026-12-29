@@ -64,7 +64,7 @@ export type MentionInputHandle = {
    * already inside this editor.
    * Painting stored state never emits a user edit through `onChange`.
    */
-  setText: (text: string) => void
+  setText: (text: string, mentions?: ReturnType<typeof collectMentionRanges>) => void
 }
 
 type Props = {
@@ -151,15 +151,13 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       item?.scrollIntoView({ block: 'nearest' })
     }, [selectedIdx])
 
-    // The blur-close delay (below) is a plain event-handler timer, not an
-    // effect's own — this is the one thing that owns its lifetime and clears
-    // it on unmount so a blur just before unmount can't fire into disposed
-    // state.
-    useEffect(() => {
-      return () => {
-        if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current)
-      }
+    // A send briefly makes the composer inert. Its blur must not close a
+    // suggestion list opened after the editor regains focus.
+    const cancelBlurClose = useCallback(() => {
+      if (blurTimeoutRef.current !== null) clearTimeout(blurTimeoutRef.current)
+      blurTimeoutRef.current = null
     }, [])
+    useEffect(() => cancelBlurClose, [cancelBlurClose])
 
     const showPopup = mentionContext !== null && filtered.length > 0
 
@@ -205,7 +203,7 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
         const element = editorRef.current
         if (!element || signal?.aborted || submitDisabled
           || (maxLength !== undefined && text.length > maxLength)) return false
-        decorateMarkdownEditor(element, text)
+        decorateMarkdownEditor(element, text, [])
         element.focus({ preventScroll: true })
         const cursor = document.createRange()
         cursor.selectNodeContents(element)
@@ -317,16 +315,16 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       insertHashSign() {
         insertTrigger('#')
       },
-      setText(text: string) {
+      setText(text: string, mentions: ReturnType<typeof collectMentionRanges> = []) {
         const el = editorRef.current
         if (!el) return
+        setMentionContext(null)
         if (!text) {
           clearChildren(el)
           setHasContent(false)
-          setMentionContext(null)
           return
         }
-        decorateMarkdownEditor(el, text)
+        decorateMarkdownEditor(el, text, mentions)
         setHasContent(text.trim().length > 0)
       },
       insertText(text: string) {
@@ -397,10 +395,12 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
           onCompositionStart={() => {
             composingRef.current = true
           }}
+          onFocus={cancelBlurClose}
           onBlur={() => {
             rememberCaret()
-            // Delay so mouseDown on popup fires first
-            if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current)
+            cancelBlurClose()
+            // Allow the suggestion's pointer event to finish before closing.
+            if (!mentionContext) return
             blurTimeoutRef.current = setTimeout(() => setMentionContext(null), 150)
           }}
           onInput={() => {

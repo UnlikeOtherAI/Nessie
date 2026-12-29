@@ -188,8 +188,8 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.match(recipientBar, /setFocused\(true\)/)
   // Browser contact/email autofill must not cover the address book.
   assert.match(recipientBar, /autoComplete="off"/)
-  // A blur that did not leave the field does not close the list underneath it.
-  assert.match(recipientBar, /document\.activeElement !== inputRef\.current/)
+  // A keyboard user can reach a suggestion before leaving the picker.
+  assert.match(recipientBar, /next !== inputRef\.current && !suggestionsRef\.current\?\.contains\(next\)/)
   // The compose screen keeps its own handle, because it focuses the field on
   // events the bar knows nothing about — a send with no recipient chosen.
   assert.match(source, /inputRef=\{addressInputRef\}/)
@@ -206,10 +206,18 @@ test('the new-message surface excludes the sender and keeps recipients available
   // Selecting somebody does not close the list: the bar keeps offering whoever
   // is left, which is what makes addressing several people one gesture. Also
   // moved into RecipientBar with the rest of the address bar.
-  assert.match(recipientBar, /const showOptions = focused && options\.length > 0/)
+  assert.match(recipientBar, /const canSearch = focused && !disabled && !\(single && recipients\.length > 0\)/)
+  assert.match(recipientBar, /const showOptions = canSearch && options\.length > 0/)
   assert.doesNotMatch(source, /\(you\)/)
   // The message is written in the one composer, at the foot of the flow.
-  assert.match(source, /<div className="mt-auto flex-shrink-0">\s*<ChannelComposer/)
+  const footer = source.split('<div className="mt-auto flex-shrink-0">')[1]?.split('</div>')[0]
+  assert.ok(footer)
+  const [provider, composer, duplicate] = footer.split('<ChannelComposer')
+  assert.equal(provider?.trim(), '<ComposerPolicyContext.Provider value={{ ...policy, holdSend }}>')
+  assert.ok(composer)
+  assert.equal(duplicate, undefined)
+  assert.ok(composer.includes("sendError={error?.kind === 'recipient' ? t('compose.chooseRecipient') : error?.message"))
+  assert.match(footer, /\/>\s*<\/ComposerPolicyContext\.Provider>\s*$/)
   assert.match(source, /StartChannelConversation/)
 })
 

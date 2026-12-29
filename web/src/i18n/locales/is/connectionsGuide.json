@@ -88,7 +88,9 @@
   "registry": {
     "title": "Skoðaðu verkfæraskrána",
     "text": [
-      "Skráin sýnir hvert verkfæri sem umboðsmaður getur fengið: þau sem Nessie fylgir, þau sem koma frá tengdum öppum og þau frá paraðri lotu."
+      "Skráin sýnir hvert verkfæri sem umboðsmaður getur fengið: þau sem Nessie fylgir, þau sem koma frá tengdum öppum og þau frá paraðri lotu.",
+      "Aðeins ofurnotendur uppsetningarinnar geta opnað <strong>Ofurnotendur → Ábendingar um kerfisverkfæri</strong>. Leitaðu að orðasambandi í tilkynningunum eða síaðu eftir nákvæmu heiti verkfæris. Röðun eftir dagsetningu helst óbreytt þegar þú breytir leitinni.",
+      "Ef leit eftir merkingu er ekki tiltæk geturðu samt leitað í texta skýrslnanna. Ef skýrsla eða listi hleðst ekki skaltu velja <strong>Reyna aftur</strong> til að halda síunum."
     ],
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> → <strong>Ítarlegt</strong> → <strong>Verkfæraskrá</strong>.",

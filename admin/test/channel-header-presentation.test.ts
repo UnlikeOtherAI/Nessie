@@ -3,10 +3,14 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { createInstance } from 'i18next'
+import { CallRecordSchema } from '@nessie/schemas'
 
+import english from '../src/i18n/locales/en-GB/channels.json'
 import type { ChannelRecord } from '../src/lib/api-client'
 import {
   channelCallHeaderAction,
+  channelComposerPlaceholder,
   resolveChannelRoomTitle,
   resolveUserDmLabel,
 } from '../src/components/features/channels/channel-header-presentation'
@@ -109,12 +113,37 @@ test('resolveChannelRoomTitle shows live person name for self-DM and preserves P
   )
 })
 
+test('a renamed agent is the addressee while explicit room titles and group names stay intact', async () => {
+  const language = createInstance()
+  await language.init({ lng: 'en-GB', resources: { 'en-GB': { channels: english } } })
+  const conversationAgent = { name: 'Renamed researcher' }
+  const heading = (activeChannel: ChannelRecord) => resolveChannelRoomTitle({
+    activeChannel, conversationAgent, channelUsers: [], externalAgentIdentity: null,
+    isExternalAgentConversation: false, isPersonalAssistantConversation: false, t: identityT,
+  })
+  const prompt = (room: ChannelRecord, threadAgent: { name: string } | null = null) =>
+    channelComposerPlaceholder({
+      channel: room, conversationAgent, threadAgent, personalAssistant: false, users: [],
+      t: language.getFixedT('en-GB', 'channels'),
+    })
+  const home = channel({ label: 'Old researcher', dmUserId: null, slug: null })
+  assert.equal(heading(home), 'Renamed researcher')
+  assert.equal(prompt(home), 'Message Renamed researcher')
+  const named = { ...home, slug: 'briefs', label: 'Briefs' }
+  assert.equal(heading(named), 'Briefs')
+  assert.equal(prompt(named), 'Message Renamed researcher')
+  const group = { ...home, isGroupDm: true, label: 'Working group' }
+  assert.equal(heading(group), 'Working group')
+  assert.equal(prompt(group), 'Message Working group')
+  assert.equal(prompt(group, { name: 'Editor' }), 'Message Editor')
+  assert.equal(heading(channel({ label: 'Colleague' })), 'Colleague')
+})
+
 test('channelCallHeaderAction hides the call button in a self-DM', () => {
   const action = channelCallHeaderAction({
-    activeCall: false,
+    activeCall: null,
     activeChannel: channel({ dmUserId: VIEWER_ID as ChannelRecord['dmUserId'] }),
     callEligible: false,
-    callMeetingUri: null,
     callStarting: false,
     isExternalAgentConversation: false,
     isPersonalAssistantConversation: false,
@@ -129,10 +158,9 @@ test('channelCallHeaderAction hides the call button in a self-DM', () => {
 
 test('channelCallHeaderAction uses callNeedsMembers instead of humanCallsOnly on shared team channels with fewer than 2 people', () => {
   const action = channelCallHeaderAction({
-    activeCall: false,
+    activeCall: null,
     activeChannel: channel({ type: 'standard', dmUserId: null, label: 'random' }),
     callEligible: false,
-    callMeetingUri: null,
     callStarting: false,
     isExternalAgentConversation: false,
     isPersonalAssistantConversation: false,
@@ -173,10 +201,9 @@ test('channelCallHeaderAction keeps humanCallsOnly for agent-only conversations 
 
   for (const item of cases) {
     const action = channelCallHeaderAction({
-      activeCall: false,
+      activeCall: null,
       activeChannel: item.activeChannel,
       callEligible: false,
-      callMeetingUri: null,
       callStarting: false,
       isExternalAgentConversation: item.isExternalAgentConversation,
       isPersonalAssistantConversation: item.isPersonalAssistantConversation,
@@ -194,10 +221,9 @@ test('channelCallHeaderAction keeps humanCallsOnly for agent-only conversations 
 
 test('channelCallHeaderAction enables Start a call on eligible channels and voice call on supported agents', () => {
   const roomAction = channelCallHeaderAction({
-    activeCall: false,
+    activeCall: null,
     activeChannel: channel({ type: 'standard', dmUserId: null, label: 'general' }),
     callEligible: true,
-    callMeetingUri: null,
     callStarting: false,
     isExternalAgentConversation: false,
     isPersonalAssistantConversation: false,
@@ -212,10 +238,9 @@ test('channelCallHeaderAction enables Start a call on eligible channels and voic
   assert.equal('disabled' in roomAction && roomAction.disabled, false)
 
   const voiceAction = channelCallHeaderAction({
-    activeCall: false,
+    activeCall: null,
     activeChannel: channel({ systemChannelType: 'personal_assistant', dmUserId: null }),
     callEligible: false,
-    callMeetingUri: null,
     callStarting: false,
     isExternalAgentConversation: false,
     isPersonalAssistantConversation: true,
@@ -231,10 +256,9 @@ test('channelCallHeaderAction enables Start a call on eligible channels and voic
 
   // Any other agent's conversation also takes a voice call, and it is not the assistant.
   const agentAction = channelCallHeaderAction({
-    activeCall: false,
+    activeCall: null,
     activeChannel: channel({ dmUserId: null }),
     callEligible: false,
-    callMeetingUri: null,
     callStarting: false,
     isExternalAgentConversation: false,
     isPersonalAssistantConversation: false,
@@ -246,6 +270,45 @@ test('channelCallHeaderAction enables Start a call on eligible channels and voic
   })
   assert.ok(agentAction)
   assert.equal(agentAction.label, 'header.voiceCall')
+})
+
+test('closing a meeting leaves its controls reachable only for the caller and accepted participants', () => {
+  const room = channel({ type: 'standard', dmUserId: null })
+  const meetingUri = 'https://meet.example/room'
+  let opened = 0
+  const actionFor = (
+    caller: string, status: 'ringing' | 'active', reply: 'ringing' | 'accepted' | 'declined',
+    invitee: string = caller === VIEWER_ID ? COLLEAGUE_ID : VIEWER_ID,
+  ) =>
+    channelCallHeaderAction({
+      activeCall: CallRecordSchema.parse({
+        id: '00000000-0000-4000-8000-000000000012', channelId: room.id, channelName: room.label,
+        roomId: null, provider: 'jitsi', meetingUri, status, startedById: caller, startedByDisplayName: null,
+        startedAt: room.createdAt, ringExpiresAt: null, endedAt: null, revision: 1, participants: [],
+        invites: [{ userId: invitee, displayName: null, state: reply, respondedAt: null }],
+      }),
+      activeChannel: room, callEligible: false, callStarting: false,
+      isExternalAgentConversation: false, isPersonalAssistantConversation: false,
+      onCallButton: () => { opened++ }, t: identityT, viewerUserId: VIEWER_ID,
+      voiceCallActive: false, voiceCallSupported: false,
+    })
+  for (const status of ['ringing', 'active'] as const) {
+    const action = actionFor(VIEWER_ID, status, 'ringing')
+    assert.ok(action && 'onSelect' in action && !action.disabled)
+    action.onSelect()
+  }
+  const accepted = actionFor(COLLEAGUE_ID, 'active', 'accepted')
+  assert.ok(accepted && 'onSelect' in accepted && !accepted.disabled)
+  accepted.onSelect()
+  assert.equal(opened, 3)
+  for (const guest of [
+    actionFor(COLLEAGUE_ID, 'ringing', 'ringing'),
+    actionFor(COLLEAGUE_ID, 'active', 'declined'),
+    actionFor(COLLEAGUE_ID, 'active', 'accepted', '00000000-0000-4000-8000-000000000013'),
+  ]) {
+    assert.ok(guest?.kind === 'link')
+    assert.equal(guest.href, meetingUri)
+  }
 })
 
 test('ChannelHeader delegates room title and call action to channel-header-presentation', () => {

@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Connecta un servei a Aplicacions",
     "steps": [
-      "Cerca a la part superior de la pàgina d’aplicacions. Obre <strong>Aplicacions › Botiga pública</strong> i busca el servei. Si un proveïdor de confiança t’ha donat una adreça MCP remota, tria <strong>Afegeix una aplicació personalitzada</strong>, enganxa l’URL HTTPS a <strong>Adreça de l’aplicació</strong> i selecciona <strong>Afegeix l’aplicació</strong>.",
-      "A la fitxa de l’aplicació, tria <strong>Connecta per a tu</strong> per fer-la servir en les teves converses. Si l’aplicació ofereix <strong>Connecta per a un projecte o canal</strong>, tria-ho per configurar una connexió per a aquell projecte o canal.",
+      "Cerca a la part superior de la pàgina d’aplicacions. Obre <strong>Aplicacions › Botiga pública</strong> i busca el servei. Si un proveïdor de confiança t’ha donat una adreça MCP remota, tria <strong>Afegeix una aplicació personalitzada</strong>, enganxa l’URL HTTPS a <strong>Adreça de l’aplicació</strong> i selecciona <strong>Afegeix l’aplicació</strong>. Si l’aplicació no s’obre, trieu <strong>Torna-ho a provar</strong> per tornar a carregar-ne els detalls sense connectar cap compte.",
+      "A la fitxa de l’aplicació, tria <strong>Connecta per a tu</strong> per fer-la servir en les teves converses. Si l’aplicació ofereix <strong>Connecta per a un projecte o canal</strong>, tria-ho per configurar una connexió per a aquell projecte o canal. Per fer servir l’aplicació com a font d’un tauler de projecte, selecciona el tauler. Si la llista no es carrega, tria <strong>Torna-ho a provar</strong>.",
       "Revisa la connexió i completa l’inici de sessió del proveïdor. Si l’aplicació demana una clau, tria <strong>Afegeix la clau</strong> i introdueix-la a <strong>Clau d’API o testimoni</strong>. Nessie la desa xifrada i no la torna a mostrar.",
       "Per a una connexió de projecte o canal, fes servir <strong>Agents amb accés</strong> per triar quins agents la poden fer servir."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Repara o desconnecta un servei",
     "items": [
+      "A l’aplicació personalitzada, obriu <strong>Gestiona → Mètode de connexió</strong>. Nessie desa la vostra última selecció. Si falla la càrrega o el desament, trieu <strong>Torna-ho a provar</strong>.",
       "Si la finestra del proveïdor s’ha bloquejat, selecciona <strong>Obre l’inici de sessió ↗</strong> al diàleg de connexió. Inicia sessió amb el compte que volies connectar.",
       "Si la connexió diu <strong>Cal tornar a connectar</strong>, obre-la a la pàgina de l’aplicació i selecciona <strong>Torna a connectar</strong>. Completa l’inici de sessió del proveïdor o proporciona una clau nova si se’t demana.",
-      "Per aturar l’ús futur del compte a través de l’aplicació, obre la connexió i tria <strong>Desconnecta</strong>."
+      "Si la targeta de connexió del xat no s’actualitza, tria <strong>Torna-ho a provar</strong> per comprovar-ne l’estat. Això no tornarà a enviar la clau ni a reprendre les rutines.",
+      "Per aturar l’ús futur del compte a través de l’aplicació, obre la connexió i tria <strong>Desconnecta</strong>.",
+      "Revisa la llista abans de confirmar <strong>Elimina tots els comptes</strong>. Si la llista canvia, es tanca la finestra de confirmació. Si encara hi ha comptes connectats, revisa’ls abans de tornar-ho a provar."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Totes les aplicacions que Nessie admet",
       "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real.",
-      "audience": "Quan connecteu una aplicació, trieu qui pot utilitzar el compte. L’opció personalitzada permet afegir persones, projectes o tots els projectes. Podeu canviar l’accés més endavant a la pestanya de comptes de l’aplicació.",
+      "audience": "Quan connecteu una aplicació, trieu qui pot utilitzar el compte. L’opció personalitzada permet afegir persones, projectes o tots els projectes. Podeu canviar l’accés més endavant a la pestanya de comptes de l’aplicació. Per triar un altre projecte o canal, feu servir la llista que hi ha sota les opcions d’accés.",
       "accounts": "Qualsevol aplicació pot tenir tants comptes connectats com necessiteu, fins i tot dins del mateix públic. Introduïu una etiqueta de compte opcional en connectar — com Proves o Producció — o editeu-la més endavant mitjançant Edita el públic. Per a Odoo, Google Analytics, Stripe i Fermentea, cada compte també té un interruptor <strong>Basic tools</strong> i <strong>Full toolset</strong> a <strong>Accounts</strong>: Basic dona als agents les eines habituals, i Full hi afegeix totes les operacions que documenta el servei.",
-      "required": "Cada membre connecta un compte personal per a cada app obligatòria. Els administradors de l’equip poden fer obligatòria una app per a l’equip. Els administradors de l’organització també la poden fer obligatòria per a l’organització o per a un projecte. En iniciar la sessió o després d’una actualització, trieu Connecta al costat de cada app obligatòria. Els números de prioritat més baixos apareixen primer. Vegeu <connections>Connexions</connections> per saber què connecta cada persona i on."
+      "required": "Cada membre connecta un compte personal per a cada app obligatòria. Els administradors de l’equip poden fer obligatòria una app per a l’equip. Els administradors de l’organització també la poden fer obligatòria per a l’organització o per a un projecte. En iniciar la sessió o després d’una actualització, trieu Connecta al costat de cada app obligatòria. Els números de prioritat més baixos apareixen primer. Vegeu <connections>Connexions</connections> per saber què connecta cada persona i on. Si l’aplicació no s’obre, tria Torna-ho a provar per carregar-ne els detalls sense connectar cap compte."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Obriu <strong>Apps</strong> i trieu <strong>Afegeix una app personalitzada</strong>.",
-      "Enganxeu l’adreça segura a <strong>Adreça de l’app</strong>, poseu-li un <strong>Nom</strong> si voleu, i trieu <strong>Afegeix l’app</strong>.",
+      "Enganxeu l’adreça segura a <strong>Adreça de l’app</strong>, poseu-li un <strong>Nom</strong> si voleu, i trieu <strong>Afegeix l’app</strong>. Si Nessie rebutja l’adreça, enganxeu l’adreça HTTPS completa del proveïdor de l’aplicació. El nom que heu escrit es manté al formulari.",
       "Nessie comprova com es connecta l’app i us mostra les dades d’inici de sessió abans de crear un compte.",
       "Trieu <strong>Connect for you</strong>, o <strong>Connectar per a un projecte o canal</strong> per configurar-la per a un públic compartit, i acabeu l’inici de sessió."
     ],

@@ -17,6 +17,113 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
   expect(left == right, "\(what) got \(left), wanted \(right)", line: line)
 }
 
+do {
+  let there = PlanFields(kind: "journey", personal: false, leg: "there")
+  let back = PlanFields(kind: "journey", personal: false, leg: "back")
+  let separate = PlanFields(kind: "journey", personal: false)
+  expect(there.editableStart && !there.editableEnd && !there.people, "The shift fixes arrival")
+  expect(!back.editableStart && back.editableEnd && !back.people, "The shift fixes departure")
+  expectEqual(there.lead, "field.driver")
+  expect(separate.editableStart && separate.editableEnd && separate.people, "Independent journey")
+}
+
+do {
+  var copy = CalendarWeekCopy()
+  copy.toggle(2)
+  copy.toggle(3)
+  copy.finish(1, count: 4)
+  copy.finish(2, count: nil)
+  copy.toggle(1)
+  expectEqual(copy.chosen, [3], "Only the unattempted week stays selected")
+  expectEqual(copy.unconfirmed, 2)
+  expectEqual(copy.completed, [1: 4])
+  copy.toggle(2)
+  copy.finish(2, count: 0)
+  copy.toggle(2)
+  expectEqual(copy.chosen, [3], "Even a confirmed empty week is complete")
+  expectEqual(copy.completed, [1: 4, 2: 0])
+  expectEqual(copy.unconfirmed, nil)
+  expectEqual(CalendarWeekCopy().chosen, [1])
+}
+
+do {
+  let mailOnly = ChatValue.object([
+    "provider": .string("google"), "available": .flag(true), "approvedCapabilities": .array([.string("gmail.read")])
+  ])
+  let calendar = ChatValue.object([
+    "provider": .string("google"), "available": .flag(true), "approvedCapabilities": .array([.string("calendar.read")])
+  ])
+  let outlook = ChatValue.object(["provider": .string("microsoft"), "available": .flag(true)])
+  let disabled = ChatValue.object(["provider": .string("microsoft"), "available": .flag(false)])
+  let slack = ChatValue.object(["provider": .string("slack"), "available": .flag(true)])
+  func choices(_ list: [ChatValue]) -> [String] {
+    ClientsConnections.offeredCalendars(.object(["providers": .array(list)]))
+  }
+  expectEqual(choices([mailOnly, outlook]), ["microsoft"])
+  expectEqual(choices([mailOnly, disabled, slack]), [])
+  expectEqual(choices([calendar, outlook]), ["google", "microsoft"])
+}
+
+do {
+  let empty = ChatValue.object(["accounts": .array([])])
+  let account = ChatValue.object(["id": .string("provider"), "state": .string("needs_permission")])
+  let linked = ChatValue.object(["accounts": .array([account])])
+  expect(PlanAround.accounts(in: nil, checking: false) == nil, "A failed read does not offer a personal calendar")
+  expect(PlanAround.accounts(in: empty, checking: true) == nil, "Wait for the account check")
+  expectEqual(PlanAround.accounts(in: empty, checking: false), [], "A confirmed empty account list permits setup")
+  expectEqual(PlanAround.accounts(in: linked, checking: false), [account], "Keep a calendar needing permission")
+}
+
+do {
+  var empty = PlanCustomerResults(query: "Casey")
+  empty.include(.object(["scopes": .array([])]))
+  expect(!empty.hasDirectory && !empty.failed, "An unconfigured team has no directory to search")
+  empty.include(.object(["scopes": .array([.object(["status": .string("ready")])])]))
+  empty.include(.object(["scopes": .array([])]))
+  expect(empty.hasDirectory && empty.matches.isEmpty && !empty.failed, "A ready directory had no matches")
+
+  var search = PlanCustomerResults(query: "Casey")
+  search.include(.object(["scopes": .array([.object(["status": .string("CRM_MAPPING_INVALID")])])]))
+  expect(search.failed && search.matches.isEmpty, "An unavailable CRM is not an empty directory")
+  let customers: [ChatValue] = ["people", "companies"].map { object in
+    .object(["id": .string("abc/one"), "provider": .string("deepcrm"), "teamId": .string("team"),
+             "objectId": .string(object), "displayName": .string("Casey")])
+  }
+  search.include(.object(["records": .array(customers)]))
+  expect(search.failed && search.matches.count == 2, "Other matches remain available alongside retry")
+  let person = search.matches[0].id
+  expect(search.matches[1].id != person, "Matching IDs on different objects are different customers")
+  expectEqual(person.recordPath, "/api/v1/comms/crm-records/objects/deepcrm/team/objects/people/records/abc%2Fone")
+  expectEqual(person.address, "/comms/records/deepcrm/team/people/abc%2Fone")
+  let response = ChatValue.object(["record": customers[0], "schema": customers[0]])
+  expect(person.scope.accepts(response, id: person.record), "The linked record's name is available")
+  expect(!search.matches[1].id.scope.accepts(response, id: person.record), "Never borrow another object's name")
+}
+
+do {
+  let first = ChatValue.object(["id": .string("first"), "archivedAt": .null])
+  let second = ChatValue.object(["id": .string("second"), "viewerCanWrite": .flag(true)])
+  let archived = ChatValue.object(["id": .string("old"), "archivedAt": .string("2026-11-01")])
+  let readOnly = ChatValue.object(["id": .string("first"), "viewerCanWrite": .flag(false)])
+  expect(CalendarProjects([first, second]).allows("first"), "A project can be selected")
+  let refreshed = CalendarProjects([second, readOnly, archived])
+  expectEqual(refreshed.open.map { $0.id }, ["second"], "Only projects you can change")
+  expect(!refreshed.allows("first"), "Losing write access cannot turn a project calendar into a team calendar")
+  expect(!CalendarProjects([]).allows("first"), "A missing project blocks submission")
+  expect(refreshed.allows("") && refreshed.allows("second"), "Choose the team or another project")
+}
+
+do {
+  var failures = CalendarSaveFailures()
+  failures.record("person.workingHours", saved: false)
+  failures.record("clock.timeZone", saved: true)
+  expect(failures.contains("person.workingHours"), "Changing time zone cannot resolve refused hours")
+  failures.record("clock.timeZone", saved: false)
+  failures.record("person.workingHours", saved: true)
+  expect(!failures.contains("person.workingHours"), "A successful retry clears the hours warning")
+  expect(failures.contains("clock.timeZone"), "A refused time zone is still unsaved")
+}
+
 // The rules are the web's (`admin/test/calendar-plan.test.ts`) and Android's (`CalendarPlanTest.kt`).
 guard let monday = ClientsCalendarClock.date("2026-12-07") else { exit(1) }
 let now = hour(7)
@@ -40,6 +147,14 @@ func entry(_ event: ChatValue) -> PlanEntry {
   guard let entry = CalendarPlan.entry(event, user: "me", now: now) else { exit(1) }
   return entry
 }
+expectEqual(CalendarMeetingAccess(json("{'refusal':null}")), .ready)
+expectEqual(CalendarMeetingAccess(json("{'refusal':'no_provider'}")), .unavailable)
+expectEqual(CalendarMeetingAccess.refusal("no_provider"), nil)
+for reason in ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"] {
+  expectEqual(CalendarMeetingAccess(json("{'refusal':'\(reason)'}")), .setup(reason))
+}
+expectEqual(CalendarMeetingAccess(json("{'calendar':'connected'}")), .failed)
+expectEqual(CalendarMeetingAccess(json("{'refusal':'other'}")), .failed)
 let hours = json("{'timeZone':'\(TimeZone.current.identifier)','days':{" + ClientsCalendarClock.weekdays.map {
   "'\($0)':" + (["sat", "sun"].contains($0) ? "null" : "{'start':'09:00','end':'17:00'}")
 }.joined(separator: ",") + "}}")

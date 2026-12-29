@@ -26,13 +26,14 @@
     "title": "Créer un traitement par lots",
     "steps": [
       "Choisissez <strong>Nouveau traitement par lots</strong>.",
-      "Donnez-lui un <strong>Nom</strong> et un <strong>Objectif</strong>.",
+      "Donnez-lui un <strong>Nom</strong> et un <strong>Objectif</strong>. Ces deux champs sont obligatoires. Vous devez aussi choisir un modèle de processeur.",
       "Sous <strong>Consignes partagées</strong>, indiquez ce qu’il faut faire pour chaque élément, à quoi doit ressembler le résultat et comment noter que rien n’a été trouvé.",
       "Choisissez le processeur, l’entrée, la sortie et, si vous le souhaitez, un agent qui prendra le relais ensuite.",
       "Choisissez <strong>Créer un traitement par lots</strong>. Il est enregistré comme <strong>Brouillon</strong> ; rien ne s’exécute tant que vous ne le lancez pas."
     ],
     "after": [
-      "Tant qu’un traitement par lots n’est pas terminé, ouvrez <strong>Modifier le traitement par lots</strong> sur sa page pour le changer. Les modifications s’enregistrent au fur et à mesure. Vous ne pouvez pas modifier pendant qu’un élément s’exécute, et le fichier d’entrée est figé dès que le traitement contient des éléments."
+      "Tant qu’un traitement par lots n’est pas terminé, ouvrez <strong>Modifier le traitement par lots</strong> sur sa page pour le changer. Les modifications s’enregistrent au fur et à mesure. Vous ne pouvez pas modifier pendant qu’un élément s’exécute, et le fichier d’entrée est figé dès que le traitement contient des éléments. Si un champ obligatoire est vide ou si le JSON est invalide, les modifications en attente sont enregistrées une fois l’erreur corrigée.",
+      "Vous ne pouvez pas modifier les champs pendant l’enregistrement. Si vous quittez la page, vous retrouverez le brouillon dans la liste une fois l’enregistrement terminé."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Sur sa page, choisissez <strong>Ajouter un article</strong> tant qu’il est encore un brouillon.",
       "Rédigez les <strong>Instructions pour l'article</strong>. Réglez <strong>Type d'entrée</strong> sur Texte ou JSON et remplissez <strong>Données d'entrée</strong> si l’élément en a besoin.",
       "Si l’élément s’appuie sur des éléments précédents, choisissez-les sous <strong>Ajouter un prérequis</strong>. Leurs résultats sont transmis à cet élément.",
-      "Choisissez <strong>Ajouter un article</strong>. Les éléments s’exécutent dans l’ordre affiché."
+      "Choisissez <strong>Ajouter un article</strong>. Les éléments s’exécutent dans l’ordre affiché. Pendant l’enregistrement de l’article, le formulaire reste ouvert et vous ne pouvez pas le modifier. En cas d’échec, vous pouvez corriger les informations et réessayer."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Réessayer ou passer un élément",
     "steps": [
-      "Ouvrez l’élément dans le tableau <strong>Éléments</strong>. Il affiche le statut, la raison, le nombre de tentatives, l’entrée et le résultat éventuel.",
+      "Ouvrez l’élément dans le tableau <strong>Éléments</strong>. Il affiche le statut, la raison, le nombre de tentatives, l’entrée et le résultat éventuel. Ouvrez un prérequis pour vérifier son résultat, puis fermez-le pour revenir à la même page du tableau.",
       "S’il a échoué ou s’il attend un prérequis, choisissez <strong>Réessayer l'élément</strong> ou <strong>Passer l'élément</strong>. Seul l’élément non terminé suivant peut être réessayé ou passé.",
       "Après un saut, le traitement est suspendu. Choisissez <strong>Reprendre le traitement par lots</strong>."
     ],

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -12,6 +13,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * 390 px, and a computer's People tab (the executor-detail fixture, with this
  * script's own demo answers). Pictures land in the ignored `.artifacts/`;
  * the published WebP copies are made from them by hand with ffmpeg.
+ * Before using the pictures, verify the pending and already answered states
+ * with ?page=watch and ?page=watch&answered=1. The list must show both
+ * active Harbour sessions in the Work page's unified catalogue.
  */
 const output = resolve(REPO_ROOT, '.artifacts/development-docs')
 const executorId = '33333333-3333-4333-8333-333333333333'
@@ -71,18 +75,46 @@ try {
     const context = await browser.newContext({ deviceScaleFactor: 1, hasTouch: width === 390, locale: 'en-GB',
       viewport: { height, width } })
     const page = await context.newPage()
-    page.on('pageerror', (error) => console.error(`page error: ${error}`))
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/development-docs/index.html?page=watch`, { timeout: 120_000 })
-    await page.getByText('Run the booking tests').first().waitFor({ timeout: 90_000 })
-    await page.waitForTimeout(800)
+    const request = page.getByTestId('dev-request-req-tests')
+    const title = request.getByRole('heading', { name: 'Run the booking tests', exact: true })
+    const approve = request.getByRole('button', { name: 'Approve', exact: true })
+    const earlier = page.getByTestId('dev-requests-earlier')
+    await title.waitFor({ timeout: 90_000 })
+    assert.equal(await earlier.count(), 0)
+    await request.getByText('Needs you', { exact: true }).waitFor()
+    await approve.waitFor()
+    assert.equal(await approve.isEnabled(), true)
+    await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `session-approval-${width}.png`) })
     await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `session-approval-${width}-full.png`) })
+    // A separate synthetic read, with no submission or command.
+    await page.goto(`${ADMIN_URL}/e2e/development-docs/index.html?page=watch&answered=1`, { timeout: 120_000 })
+    // Requests already answered before opening the page are in the folded
+    // history. A decision made on this page would remain above the composer.
+    const history = earlier.getByText('1 earlier request', { exact: true })
+    await history.waitFor()
+    assert.equal(await earlier.getAttribute('open'), null)
+    assert.equal(await request.isVisible(), false)
+    await history.click()
+    await earlier.getByTestId('dev-request-req-tests').waitFor()
+    await title.waitFor()
+    await request.getByText('Answered', { exact: true }).waitFor()
+    await request.getByText('Answered in Claude Code on Build Mac.', { exact: true }).waitFor()
+    assert.equal(await request.getByRole('button').count(), 0)
     if (width === 1280) {
       await page.goto(`${ADMIN_URL}/e2e/development-docs/index.html`, { timeout: 120_000 })
-      await page.getByText('Active sessions').first().waitFor({ timeout: 90_000 })
-      await page.waitForTimeout(800)
+      const main = page.getByRole('main')
+      await main.getByText('All coding sessions', { exact: true }).waitFor({ timeout: 90_000 })
+      const sessions = main.locator('[data-unified-chronological-list]')
+      await sessions.getByText('HAR-42 Opening hours on the booking page', { exact: true }).waitFor()
+      await sessions.getByText('HAR-39 Faster availability search', { exact: true }).waitFor()
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ animations: 'disabled', path: resolve(output, 'dev-list-1280.png') })
     }
+    assert.deepEqual(errors, [])
     await context.close()
   }
   const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })

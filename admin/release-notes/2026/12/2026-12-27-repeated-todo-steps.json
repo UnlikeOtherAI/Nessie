@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Repeat a step in a to-do template",
+  "changes": [
+    "You can now add a step with the same title and instructions as a saved step. Each one keeps its own place in the list and can be marked complete separately."
+  ]
+}

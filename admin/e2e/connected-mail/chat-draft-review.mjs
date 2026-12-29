@@ -1,3 +1,5 @@
+import { composeBodyText, composeRecipients } from './compose-fields.mjs'
+
 // Chat-mail review scenarios share the production connected-mail fixture and
 // browser setup from run.mjs. Keeping them together makes the card-to-editor
 // contract visible without turning the main runner into another test framework.
@@ -71,14 +73,14 @@ const chatDoorway = async ({ adminUrl, assert, browser, expectNoErrors, fixture,
     assert(await doorwayContent.getAttribute('data-fullscreen') === 'true', 'maximize did not mark the expanded doorway')
     const maximizedWidth = (await page.getByRole('dialog', { name: 'Compose email' }).boundingBox())?.width ?? 0
     assert(maximizedWidth > restoredWidth, `maximize did not expand the email doorway (${restoredWidth}px -> ${maximizedWidth}px)`)
-    assert(await page.getByRole('textbox', { name: /^cc$/i }).inputValue() === 'team@acme.example', 'maximize discarded Cc')
-    assert(await page.getByRole('textbox', { name: 'Bcc', exact: true }).inputValue() === 'audit@acme.example', 'maximize discarded Bcc')
+    assert(await composeRecipients(page.getByRole('textbox', { name: /^cc$/i })) === 'team@acme.example', 'maximize discarded Cc')
+    assert(await composeRecipients(page.getByRole('textbox', { name: 'Bcc', exact: true })) === 'audit@acme.example', 'maximize discarded Bcc')
     assert(await page.getByRole('textbox', { name: 'Subject', exact: true }).inputValue() === 'Launch plan review', 'maximize discarded the subject')
-    assert(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'The doorway draft is ready to send.', 'maximize discarded the body')
+    assert(await composeBodyText(page.getByRole('textbox', { name: 'Message', exact: true })) === 'The doorway draft is ready to send.', 'maximize discarded the body')
     await page.getByTestId('mail-compose-dialog-restore').click()
     await page.getByTestId('mail-compose-dialog-maximize').waitFor()
     assert(await doorwayContent.getAttribute('data-fullscreen') === 'false', 'restore did not return the doorway to its normal state')
-    assert(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'The doorway draft is ready to send.', 'restore discarded the body')
+    assert(await composeBodyText(page.getByRole('textbox', { name: 'Message', exact: true })) === 'The doorway draft is ready to send.', 'restore discarded the body')
     await shot(page, 'chat-doorway-compose-form')
     await page.getByTestId('mail-compose-dialog-maximize').click()
     await page.getByTestId('mail-compose-dialog-restore').waitFor()
@@ -253,11 +255,11 @@ const agentCardMailDraft = async ({ adminUrl, assert, browser, expectNoErrors, f
     await card.getByTestId('agent-card-action-edit').click()
     await page.waitForURL(new RegExp(`/mail/mailbox/mailbox-1/compose\\?agentCard=${fixture.ids.mailboxComposeCard}`))
     await page.getByRole('heading', { name: 'Compose email' }).waitFor()
-    assert(await page.getByRole('textbox', { name: 'To', exact: true }).inputValue() === '', 'Edit did not preserve an intentionally blank required field')
-    assert(await page.getByRole('textbox', { name: /^cc$/i }).inputValue() === 'team@acme.example', 'Edit did not preserve Cc')
-    assert(await page.getByRole('textbox', { name: 'Bcc', exact: true }).inputValue() === 'audit@acme.example', 'Edit did not preserve Bcc')
+    assert(await composeRecipients(page.getByRole('textbox', { name: 'To', exact: true })) === '', 'Edit did not preserve an intentionally blank required field')
+    assert(await composeRecipients(page.getByRole('textbox', { name: /^cc$/i })) === 'team@acme.example', 'Edit did not preserve Cc')
+    assert(await composeRecipients(page.getByRole('textbox', { name: 'Bcc', exact: true })) === 'audit@acme.example', 'Edit did not preserve Bcc')
     assert(await page.getByRole('textbox', { name: 'Subject', exact: true }).inputValue() === 'Launch plan', 'Edit did not preserve Subject')
-    assert(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'Please review the attached launch plan.', 'Edit did not preserve Message')
+    assert(await composeBodyText(page.getByRole('textbox', { name: 'Message', exact: true })) === 'Please review the attached launch plan.', 'Edit did not preserve Message')
     const composeSurface = page.getByTestId('connected-mail-compose-dialog')
     assert(await composeSurface.getAttribute('data-fullscreen') === 'false', 'SMTP edit unexpectedly started maximized')
     await page.getByTestId('mail-compose-dialog-maximize').click()
@@ -265,19 +267,19 @@ const agentCardMailDraft = async ({ adminUrl, assert, browser, expectNoErrors, f
     assert(await composeSurface.getAttribute('data-fullscreen') === 'true', 'SMTP edit did not enter full viewport mode')
     const fullscreenBounds = await page.getByRole('dialog', { name: 'Compose email' }).boundingBox()
     assert((fullscreenBounds?.width ?? 0) >= 1_200, `SMTP edit did not occupy the desktop viewport (${fullscreenBounds?.width ?? 0}px)`)
-    assert(await page.getByRole('textbox', { name: 'To', exact: true }).inputValue() === '', 'SMTP maximize discarded an intentionally blank To')
-    assert(await page.getByRole('textbox', { name: /^cc$/i }).inputValue() === 'team@acme.example', 'SMTP maximize discarded Cc')
-    assert(await page.getByRole('textbox', { name: 'Bcc', exact: true }).inputValue() === 'audit@acme.example', 'SMTP maximize discarded Bcc')
+    assert(await composeRecipients(page.getByRole('textbox', { name: 'To', exact: true })) === '', 'SMTP maximize discarded an intentionally blank To')
+    assert(await composeRecipients(page.getByRole('textbox', { name: /^cc$/i })) === 'team@acme.example', 'SMTP maximize discarded Cc')
+    assert(await composeRecipients(page.getByRole('textbox', { name: 'Bcc', exact: true })) === 'audit@acme.example', 'SMTP maximize discarded Bcc')
     assert(await page.getByRole('textbox', { name: 'Subject', exact: true }).inputValue() === 'Launch plan', 'SMTP maximize discarded Subject')
-    assert(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'Please review the attached launch plan.', 'SMTP maximize discarded Message')
+    assert(await composeBodyText(page.getByRole('textbox', { name: 'Message', exact: true })) === 'Please review the attached launch plan.', 'SMTP maximize discarded Message')
     await page.getByTestId('mail-compose-dialog-restore').click()
     await page.getByTestId('mail-compose-dialog-maximize').waitFor()
     assert(await composeSurface.getAttribute('data-fullscreen') === 'false', 'SMTP restore did not leave full viewport mode')
-    assert(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'Please review the attached launch plan.', 'SMTP restore discarded Message')
+    assert(await composeBodyText(page.getByRole('textbox', { name: 'Message', exact: true })) === 'Please review the attached launch plan.', 'SMTP restore discarded Message')
     await page.reload()
     await page.getByRole('heading', { name: 'Compose email' }).waitFor()
-    assert(await page.getByRole('textbox', { name: 'To', exact: true }).inputValue() === '', 'an Edit reload lost the intentionally blank recipient')
-    assert(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'Please review the attached launch plan.', 'an Edit reload lost the viewer-scoped draft')
+    assert(await composeRecipients(page.getByRole('textbox', { name: 'To', exact: true })) === '', 'an Edit reload lost the intentionally blank recipient')
+    assert(await composeBodyText(page.getByRole('textbox', { name: 'Message', exact: true })) === 'Please review the attached launch plan.', 'an Edit reload lost the viewer-scoped draft')
     await shot(page, 'agent-card-mail-draft-edit')
 
     // A card carries one selected mailbox. Even an otherwise-authorized
@@ -426,9 +428,10 @@ const agentCardMailAddRecipients = async ({ adminUrl, assert, browser, expectNoE
       await card.getByTestId('agent-card-action-edit').click()
       await target.page.getByRole('textbox', { name: /^cc$/i }).fill('team@acme.example')
       await target.page.getByRole('textbox', { name: /^bcc$/i }).fill('audit@acme.example')
-      assert(await target.page.getByRole('textbox', { name: /^cc$/i }).inputValue() === 'team@acme.example',
+      await target.page.getByRole('textbox', { name: /^bcc$/i }).press('Enter')
+      assert(await composeRecipients(target.page.getByRole('textbox', { name: /^cc$/i })) === 'team@acme.example',
         'Edit could not add Cc to an initially empty form')
-      assert(await target.page.getByRole('textbox', { name: /^bcc$/i }).inputValue() === 'audit@acme.example',
+      assert(await composeRecipients(target.page.getByRole('textbox', { name: /^bcc$/i })) === 'audit@acme.example',
         'Edit could not add Bcc to an initially empty form')
       await shot(target.page, `${width}-canonical-mail-add-recipients`)
     } finally { expectNoErrors(target.errors, fixture); await target.close() }

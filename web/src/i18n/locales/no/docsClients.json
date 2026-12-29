@@ -138,6 +138,7 @@
     ],
     "after": [
       "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
+      "Hvis en fil hindrer deg i å sende e-posten, fjerner du den fra utkastet. Nessie sjekker de resterende filene på nytt.",
       "En eier eller administrator av organisasjonen skriver firmasignaturen, og du fyller inn dine egne opplysninger: se <emailAddresses>Sett opp firmaets e-postadresser og signaturer</emailAddresses>.",
       "Hvis leveringen ikke er bekreftet, sjekk sendt e-post hos e-postleverandøren før du skriver en ny melding.",
       "Hvis utkastet ikke kan redigeres trygt eller endringen ikke er bekreftet, bør du sjekke utkastet i Gmail før du begynner på en ny e-post.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendere ved siden av samtalene dine",
     "items": [
-      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong> for <strong>Dagene dine</strong>, <strong>Team</strong> og <strong>Vakter</strong>. Delen starter sammenfoldet og husker valget ditt på denne enheten. Den delte kalenderen viser deltakerne.",
-      "Under kalenderen forklarer en liste hva hver farge betyr.",
+      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong> for <strong>Dagene dine</strong>, <strong>Team</strong> og <strong>Vakter</strong>. Delen starter sammenfoldet og husker valget ditt på denne enheten. Den delte kalenderen viser deltakerne. Nye hendelser og vakter starter på den valgte dagen. Uke- og listevisningen bruker dagens dato hvis den er synlig, ellers den første dagen som vises.",
+      "På nettet vises ledige tider når Nessie har sjekket når de valgte personene er ledige på de valgte datoene. Under kalenderen forklarer en liste hva hver farge betyr. Når du planlegger et møte, må du vente til adressene til teammedlemmene er lastet inn. Sjekk deretter gjestene og legg til eventuelle manglende adresser.",
       "Hvis du ikke får bekreftet at møtet er opprettet, bør du sjekke kalenderen før du sender invitasjonene på nytt."
     ]
   },

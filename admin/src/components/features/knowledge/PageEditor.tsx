@@ -11,7 +11,7 @@ import { FormError } from '../../shared/FormActions'
 import { KnowledgePane } from './KnowledgePane'
 import { PageAutosaveEditor } from './PageAutosaveEditor'
 import { PageEditorChrome } from './PageEditorChrome'
-import { splitLabels, type PageFormValues } from './PageEditorForm'
+import { documentTitleIssue, splitLabels, type PageFormValues } from './PageEditorForm'
 import type { PageSaveAttempt } from './page-save-attempt'
 import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
 import { readPageCreationRecovery, type PageCreationRecovery } from '../../../facades/knowledge/page-creation-recovery-state'
@@ -123,8 +123,14 @@ export const usePageSubmission = ({
   const { body, changeComment, labels, parentPageId: draftParentPageId, title } = pageDraft.draft
   const setDraft = pageDraft.setDraft
   const patchDraft = useCallback(
-    (patch: Partial<PageDraft>) => setDraft((current) => ({ ...current, ...patch })),
-    [setDraft],
+    (patch: Partial<PageDraft>) => {
+      if (patch.title !== undefined && titleError) {
+        const issue = documentTitleIssue(patch.title)
+        setTitleError(issue ? t(issue) : undefined)
+      }
+      setDraft((current) => ({ ...current, ...patch }))
+    },
+    [setDraft, t, titleError],
   )
   const committedLabels = splitLabels(labels)
   // Drafts predating revision tracking are unverified too. Loading the current
@@ -147,8 +153,9 @@ export const usePageSubmission = ({
   const save = async (publish = true) => {
     if (submitting.current || pending || conflict) return
     const shouldPublish = mode === 'create' && createAction === 'publish' && publish
-    if (!title.trim()) {
-      setTitleError(t('titleRequired'))
+    const issue = documentTitleIssue(title)
+    if (issue) {
+      setTitleError(t(issue))
       return
     }
     setTitleError(undefined)

@@ -32,17 +32,19 @@ const PRIVATE_HELP = 'Only you see this trigger. It runs as you, so the agent ca
   + 'accounts you can.'
 const TEAM_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
   + 'Automatic runs and Run now use the agent’s access in this team.'
+const MANUAL_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
+  + 'Run now uses the agent’s access in this team.'
 
 const choice = (dialog) => dialog.getByRole('radiogroup', { name: 'Who it is for' })
 // A type card is one radio laid over its label, so the radio is what takes the press.
 const pickType = (dialog, type) => dialog.getByRole('group', { name: 'Trigger type' })
   .locator(`input[type="radio"][value="${type}"]`).check()
 const option = (dialog, name) => choice(dialog).getByRole('radio', { name, exact: true })
-const assertPicked = async (dialog, name, label) => {
+const assertPicked = async (dialog, name, label, teamHelp = TEAM_HELP) => {
   const other = name === 'Private' ? 'Team-wide' : 'Private'
   assert.equal(await option(dialog, name).getAttribute('aria-checked'), 'true', `${label}: ${name} is picked`)
   assert.equal(await option(dialog, other).getAttribute('aria-checked'), 'false', `${label}: ${other} is not`)
-  await dialog.getByText(name === 'Private' ? PRIVATE_HELP : TEAM_HELP, { exact: true }).waitFor()
+  await dialog.getByText(name === 'Private' ? PRIVATE_HELP : teamHelp, { exact: true }).waitFor()
 }
 const createTrigger = async (dialog) => {
   await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
@@ -65,7 +67,7 @@ const create = async (browser, { name, options }) => {
   const width = options.viewport.width
   const { context, dialog, errors, page } = await openDialog(browser, options, 'create')
   await choice(dialog).waitFor()
-  await assertPicked(dialog, 'Team-wide', `${name} manual`)
+  await assertPicked(dialog, 'Team-wide', `${name} manual`, MANUAL_HELP)
   await page.screenshot({ path: resolve(SHOTS, `visibility-team-default-${width}.png`) })
 
   await pickType(dialog, 'scheduled')
@@ -278,7 +280,46 @@ const untrusted = async (browser, { name, options }) => {
   await context.close()
 }
 
-const admin = await startAdmin({ reuseExisting: false })
+const missingDestination = async (browser, { name, options }) => {
+  const { context, errors, page } = await openPage(browser, options, 'visibility&destination=missing')
+  try {
+    const row = page.getByTestId('agent-trigger-row').filter({ hasText: 'Deploy finished' })
+    const edit = row.getByRole('button', { name: 'Edit', exact: true })
+    await edit.click()
+    const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+    const channel = dialog.locator('#trigger-channel')
+    assert.equal(await channel.locator('option:checked').innerText(), 'Unavailable channel')
+    const description = dialog.locator('#trigger-description')
+    const reopen = async text => {
+      await closeEditor(dialog)
+      await row.getByText(text, { exact: true }).waitFor()
+      await edit.click()
+      assert.equal(await description.inputValue(), text)
+    }
+    await description.fill('A change to the notes only')
+    await description.blur()
+    const [notes] = await savedEdits(page, TEAM_TRIGGER, 1)
+    assert.equal(notes.description, 'A change to the notes only')
+    assert.equal(notes.targetChannelId, undefined, `${name}: editing notes must not move the trigger`)
+    await reopen(notes.description)
+    assert.equal(await channel.locator('option:checked').innerText(), 'Unavailable channel')
+    const engineering = '60000000-0000-4000-8000-000000000002'
+    await channel.selectOption(engineering)
+    const [, moved] = await savedEdits(page, TEAM_TRIGGER, 2)
+    assert.equal(moved.targetChannelId, engineering)
+    await description.fill('With a new destination')
+    await description.blur()
+    const [, , after] = await savedEdits(page, TEAM_TRIGGER, 3)
+    assert.equal(after.description, 'With a new destination')
+    assert.equal(after.targetChannelId, undefined)
+    await reopen(after.description)
+    assert.equal(await channel.inputValue(), engineering)
+    assert.equal((await savedEdits(page, TEAM_TRIGGER, 3)).length, 3, 'reopening never changes the destination')
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+const admin = await startAdmin({ reuseExisting: process.env.NESSIE_AGENT_TRIGGERS_REUSE_SERVER === '1' })
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
@@ -289,6 +330,7 @@ try {
     await notAsked(browser, viewport, 'pa', 'the Personal Assistant')
     await notAsked(browser, viewport, 'agent&private=1', 'a private agent')
     await panel(browser, viewport)
+    await missingDestination(browser, viewport)
     await signed(browser, viewport)
     await completed(browser, viewport)
   }

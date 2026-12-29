@@ -9,7 +9,7 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>. Allir geta opnað hana. Eigendur og stjórnendur stofnunarinnar breyta stillingunum þar, eigendur og stjórnendur teymis breyta hluta teymisins, og allir aðrir lesa hvað gildir og hverjum þeir eiga að spyrja.",
-      "Síðan hefur tvo flipa: <strong>Líkön</strong> fyrir stig og staði, og <strong>Voice and audio</strong> fyrir diktun í tækinu sem þú notar.",
+      "Síðan hefur tvo flipa: <strong>Líkön</strong> fyrir stig og staði, og <strong>Voice and audio</strong> fyrir diktun í tækinu sem þú notar. Ef vinnslustaðir eða stig líkana hlaðast ekki skaltu velja <strong>Reyna aftur</strong>.",
       "Til að velja stig fyrir einn umboðsmann, opnaðu hann og farðu í <strong>Líkan</strong>. Sjá <agentModel>Veldu líkan hans</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Fólkið sem keyrir Nessie velur líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þau breyta því nota umboðsmenn nýja líkanið frá næstu keyrslu.",
+      "Fólkið sem keyrir Nessie velur líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þau breyta því nota umboðsmenn nýja líkanið frá næstu keyrslu. Þegar þú stillir stigin les skjálesarinn upp nafn þjónustuveitunnar fyrir hvert líkan á listanum. Á vefnum skaltu velja heiti líkansins og slá inn leitarorð. Ýttu á Esc til að halda núverandi líkani.",
       "Hægt er að stilla einn umboðsmann til að hugsa meira eða minna en stig hans gerir. Sjá <thinking>Hugsun</thinking>.",
       "Stig sem sýnir <strong>Ekki í boði hér.</strong> er ekki hægt að velja: ekkert líkan er sett upp fyrir það þar sem líkön teymisins þíns keyra, eða stjórnandi hefur slökkt á því."
+    ]
+  },
+  "profiles": {
+    "title": "Líkanssnið",
+    "text": [
+      "Veldu <strong>Nýtt snið</strong> undir <strong>Ofurnotendur</strong> → <strong>Líkanssnið</strong>. Gefðu verkefninu nafn, veldu líkan og ýttu á <strong>Búa til snið</strong>.",
+      "Ef listinn yfir líkön hleðst ekki skaltu ýta á <strong>Endurhlaða líkön</strong>. Drögin haldast. Breytingar á eldri sniðum vistast sjálfkrafa. Þegar þú hefur reynt að vista aftur skaltu ganga úr skugga um að rofinn sem gerir sniðið aðgengilegt sé í þeirri stöðu sem þú valdir."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Vinna á líkönum stofnunarinnar þinnar er greidd með inneignum. Hærra stig kostar meira fyrir sömu vinnu.",
       "Berðu stigin saman eftir áætluninni á hverri línu: hversu mörg svör eða lengri verk ákveðinn fjöldi inneigna kaupir. Hún er reiknuð út frá núverandi verði líkananna, svo hún er viðmið en ekki tilboð. Stig án birts verðs sýnir enga áætlun.",
-      "Síðan sýnir ekki verð fyrir hvert líkan. Til að kaupa inneignir, athugaðu stöðuna eða sjáðu hvað var rukkað, opnaðu <strong>Stjórnun</strong> → <strong>Credits and billing</strong>; sjá <billing>Credits and billing</billing>."
+      "Síðan sýnir ekki verð fyrir hvert líkan. Til að kaupa inneignir, athugaðu stöðuna eða sjáðu hvað var rukkað, opnaðu <strong>Stjórnun</strong> → <strong>Credits and billing</strong>; sjá <billing>Credits and billing</billing>.",
+      "Ofurnotendur geta skoðað verð á líkani undir <strong>Líkön og stig</strong> → <strong>Öll líkön</strong>. Opnaðu röðina fyrir þjónustuveituna sem þú vilt nota.",
+      "Ef ekki tekst að fjarlægja sérsniðið verð undir <strong>Verð líkana</strong> á vefnum skaltu reyna aftur í staðfestingarglugganum eða hætta við til að halda reglunni."
     ],
     "after": [
       "Keyrsla á einu svæði bætist við verðið, eins og næsti hluti útskýrir. Eigin gervigreindaráskrift þín, eða líkan á þinni eigin tölvu, notar ekki inneignir stofnunarinnar þinnar."

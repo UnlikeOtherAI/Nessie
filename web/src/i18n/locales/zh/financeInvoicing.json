@@ -34,11 +34,11 @@
     "steps": [
       "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>开票方和编号</strong>。如果团队有多个业务，请在<strong>企业主体</strong>下选择你正在设置的业务。",
       "如果尚未保存任何内容，可以选择<strong>从企业主体预填</strong>，以该主体的记录作为起点。",
-      "在<strong>企业信息</strong>中，输入法定名称、法律形式、地址、注册信息，以及必须出现在文件上的联系和登记信息。",
+      "在<strong>企业信息</strong>中，输入法定名称、法律形式、地址、企业注册号和税务登记号，以及必须出现在文件上的联系和登记信息。",
       "在<strong>税务与规则</strong>中，核对国家，选择货币，并记录增值税登记及其有效日期。只输入你能够证明的日期。未知的结束日期与没有结束日期是两种不同的答案。",
-      "在<strong>外观与标志</strong>中，上传一个 PNG 或 JPEG 标志，最大 2 MiB，每边长度在 16 至 4,096 像素之间。选择其位置和大小、<strong>发票模板</strong>（<strong>Classic</strong>、<strong>现代</strong>、<strong>简约</strong>或<strong>行政</strong>）、纸张尺寸、强调色、发票语言以及要显示的列。",
+      "在<strong>外观与标志</strong>中，上传一个 PNG 或 JPEG 标志，最大 2 MiB，每边长度在 16 至 4,096 像素之间。选择其位置和大小、<strong>发票模板</strong>（<strong>Classic</strong>、<strong>现代</strong>、<strong>简约</strong>或<strong>行政</strong>）、纸张尺寸、强调色、发票语言以及要显示的列。如果徽标预览加载失败，请重试。无需重新上传文件，发票也不会更改。",
       "在<strong>银行与付款信息</strong>下，输入账户、付款说明、默认到期天数和默认付款条件。",
-      "选择<strong>下载 PDF 样本</strong>检查版式，然后选择<strong>保存开票方信息</strong>。",
+      "选择<strong>下载 PDF 样本</strong>检查版式，然后选择<strong>保存开票方信息</strong>。 即使未填写法定名称，也可以在此设备的最近请求中查看结果。",
       "在<strong>编号</strong>中，选择文档类型、由 A 至 Z、0 至 9、/ 或 - 组成的前缀，以及第一个未使用的编号。选择<strong>创建编号系列</strong>。发票和贷项通知单需要各自独立的编号系列。"
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "编写发票草稿",
     "steps": [
       "打开<strong>财务</strong> › <strong>发票</strong>，然后选择<strong>新建发票</strong>。财务概览上也有同一个按钮。开票方的默认设置可以预填货币、开具日期、到期日和付款条件。",
-      "在<strong>往来方</strong>中，选择<strong>选择开票对象</strong>。如果由他人付款，请添加付款人；如果你将以邮件发送 PDF，请添加收件联系人。收件联系人需要一个电子邮件地址。",
+      "在<strong>往来方</strong>中，选择<strong>选择开票对象</strong>。如果由他人付款，请添加付款人；如果你将以邮件发送 PDF，请添加收件联系人。收件联系人需要一个电子邮件地址。如果结果页已过期，请选择<strong>重试</strong>返回第一页。如果某位客户不可用，请在同一窗口中选择其他客户。",
       "对于文件上显示的名称，请输入名称，或选择<strong>将当前名称复制到此草稿</strong>。",
       "在<strong>文档</strong>中，核对货币、预定的开具日期和到期日、付款条件以及开票方信息。",
       "在<strong>Lines</strong>中，选择<strong>添加明细行</strong>。为每一行填写描述、数量、单价、折扣（没有则填 0）和税额计算方式：<strong>不计算税额</strong>、<strong>税额加在净额上</strong>或<strong>税额包含在价格内</strong>。",

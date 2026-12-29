@@ -42,13 +42,10 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
   const [purchaseState, setPurchaseState] = useState<{
     key: string
     value: OrganisationPurchaseStatus
+    openError?: unknown
   } | null>(null)
   const [nativeOpened, setNativeOpened] = useState(false)
-  const [continueState, setContinueState] = useState<{
-    key: string
-    pending: boolean
-    error: unknown
-  }>({ key: '', pending: false, error: null })
+  const [continuing, setContinuing] = useState<string | null>(null)
   const continueInFlight = useRef(false)
   const refetchCapability = capability.refetch
   const canManage = capability.isSuccess && capability.data.canManageBilling
@@ -63,10 +60,11 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     ? purchaseStatus.continuation
     : undefined
   const canContinue = Boolean(continuation?.purchase_id && continuation.purchase_id === purchaseId)
-  const continuePending = continueState.key === statusKey && continueState.pending
-  const continueError = continueState.key === statusKey ? continueState.error : null
+  const continuePending = continuing === statusKey
+  const continueError = purchaseState?.key === statusKey && !continuePending ? purchaseState.openError : null
   const refresh = useCallback(() => {
     if (!isCurrentTeamContent(context)) return
+    setPurchaseState(null)
     setStatus('refreshing')
     void refetchCapability().then((result) => {
       if (!isCurrentTeamContent(context)) return
@@ -75,20 +73,24 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     })
   }, [context, refetchCapability, setStatus])
   const continuePayment = useCallback(async () => {
-    if (!continuation || continuation.purchase_id !== purchaseId || continueInFlight.current
+    if (!purchaseState || !continuation || continuation.purchase_id !== purchaseId || continueInFlight.current
       || !isCurrentTeamContent(context)) return
     continueInFlight.current = true
-    setContinueState({ key: statusKey, pending: true, error: null })
-    let error: unknown = null
+    setContinuing(statusKey)
+    let openError: unknown = null
     try {
       await openBillingHostedRedirect(continuation, context)
-    } catch (caught) {
-      if (isCurrentTeamContent(context)) error = caught
+    } catch (error) {
+      openError = error
     } finally {
       continueInFlight.current = false
-      if (isCurrentTeamContent(context)) setContinueState({ key: statusKey, pending: false, error })
+      // A late opener result belongs only to the receipt that offered the action.
+      if (isCurrentTeamContent(context)) {
+        setContinuing(null)
+        setPurchaseState(current => current === purchaseState ? { ...purchaseState, openError } : current)
+      }
     }
-  }, [context, continuation, purchaseId, statusKey])
+  }, [context, continuation, purchaseId, purchaseState, statusKey])
 
   useEffect(() => {
     const opened = () => setNativeOpened(true)
@@ -162,9 +164,13 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
         if (attempt < CHECK_DELAYS_MS.length) timer = setTimeout(() => { void check() }, CHECK_DELAYS_MS[attempt])
         else setStatus('refreshed')
       } catch {
-        if (!cancelled && isCurrentTeamContent(context)) setStatus('failed')
+        if (!cancelled && isCurrentTeamContent(context)) {
+          setPurchaseState(null)
+          setStatus('failed')
+        }
       }
     }
+    setPurchaseState(null)
     void check()
     return () => { cancelled = true; if (timer) clearTimeout(timer) }
   }, [apiClient, canManage, checkoutSerial, context, locale, presentationKey, purchaseId, statusKey,

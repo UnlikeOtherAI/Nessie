@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See reactions in read-only conversations",
+  "changes": [
+    "On the web, iPhone and iPad, you can see how many people reacted to a message even when you can’t post in the conversation."
+  ]
+}

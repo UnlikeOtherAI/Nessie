@@ -136,3 +136,29 @@ from the separate service tests. Capture cold loading, settled Finder, opened
 body, destination loading, Project Docs reload, error and retry at 1280 and
 390 px. The existing document-reader and project-docs journeys cover further
 navigation and creation regressions. Browser tests run locally, never in CI.
+
+The document-reader fixture supplies an empty mandatory-app list, a chosen
+user time zone for the selected team and an empty ticket group for each
+known document. The reader checks those requests at both widths. The
+project sidebar also reads an unlocked, empty DeepTest project list.
+Only a GET without query parameters matches that fixture route. Unknown
+documents, broader relationship queries and attempts to overwrite the
+chosen time zone must still fail the unexpected-request check.
+
+Return from the report to Laundry using its breadcrumb at 1280 px and
+Back to folder at 390 px. The report row must be visible again. Neither
+folder on the path may trigger a page body, presence or linked-ticket
+request, even briefly while the address changes.
+
+In the document-reader journey, tap citation 12 in the first paragraph at
+390 px and click it at 1280 px. The phone’s Sources dialog and the desktop
+sidebar must each show only the laundry guide, with the exact URL as both
+the link name and destination. Check that the link is reachable within the
+viewport without opening the external site. Close the sheet before checking
+the last reference in the report.
+
+The archive-documents journey opens a view-only ZIP from Shared with me
+at both widths. The initial page lookup fails on desktop and returns no
+saved version on the phone. Retry must fetch the file, the exact version
+and draft revision, then the requested text entry. The owner’s folder
+must remain unread. No extraction action or write is permitted.

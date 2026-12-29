@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Συνδέστε υπηρεσία στις Εφαρμογές",
     "steps": [
-      "Κάντε αναζήτηση στο επάνω μέρος της σελίδας εφαρμογών. Στα ελληνικά: Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>.",
-      "Στα ελληνικά: On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel.",
+      "Κάντε αναζήτηση στο επάνω μέρος της σελίδας εφαρμογών. Στα ελληνικά: Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>. Αν η εφαρμογή δεν ανοίγει, επιλέξτε <strong>Δοκιμή ξανά</strong> για να φορτώσετε ξανά τα στοιχεία της χωρίς να συνδέσετε λογαριασμό.",
+      "Στα ελληνικά: On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel. Για να χρησιμοποιήσετε την εφαρμογή ως πηγή για έναν πίνακα έργου, επιλέξτε τον πίνακα. Αν η λίστα δεν φορτωθεί, επιλέξτε <strong>Δοκιμή ξανά</strong>.",
       "Στα ελληνικά: Review the connection and complete the provider’s sign-in. If the app asks for a key, choose <strong>Add the key</strong> and enter it in <strong>API key or token</strong>. Nessie stores it encrypted and does not display it again.",
       "Για σύνδεση έργου ή καναλιού, χρησιμοποιήστε τους <strong>Agents με πρόσβαση</strong> για να επιλέξετε ποιοι agents μπορούν να τη χρησιμοποιούν."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Επιδιορθώστε ή αποσυνδέστε υπηρεσία",
     "items": [
+      "Στην προσαρμοσμένη εφαρμογή, ανοίξτε τη <strong>Διαχείριση → Μέθοδος σύνδεσης</strong>. Το Nessie αποθηκεύει την τελευταία σας επιλογή. Αν η φόρτωση ή η αποθήκευση αποτύχει, επιλέξτε <strong>Δοκιμή ξανά</strong>.",
       "Στα ελληνικά: If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
       "Στα ελληνικά: If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
-      "Για να σταματήσετε μελλοντική χρήση του λογαριασμού μέσω της εφαρμογής, ανοίξτε τη σύνδεση και επιλέξτε <strong>Αποσύνδεση</strong>."
+      "Αν η κάρτα σύνδεσης στη συνομιλία δεν ενημερωθεί, επιλέξτε <strong>Δοκιμή ξανά</strong> για να ελέγξετε την κατάσταση. Δεν θα σταλεί ξανά το κλειδί ούτε θα συνεχιστούν ξανά οι ρουτίνες σας.",
+      "Για να σταματήσετε μελλοντική χρήση του λογαριασμού μέσω της εφαρμογής, ανοίξτε τη σύνδεση και επιλέξτε <strong>Αποσύνδεση</strong>.",
+      "Ελέγξτε τη λίστα πριν επιβεβαιώσετε την <strong>Κατάργηση όλων των λογαριασμών</strong>. Αν αλλάξει η λίστα, το παράθυρο επιβεβαίωσης κλείνει. Ελέγξτε ποιοι λογαριασμοί παραμένουν συνδεδεμένοι πριν δοκιμάσετε ξανά."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Κάθε εφαρμογή που υποστηρίζει το Nessie",
       "body": "Ανοίξτε το <strong>Apps</strong> και επιλέξτε <strong>Verified by Nessie</strong>. Στην ενότητα <strong>Every app Nessie supports</strong> μπορείτε να αναζητήσετε κάθε υπηρεσία που συνδέει το Nessie· το <strong>Load more</strong> εμφανίζει την υπόλοιπη λίστα. Το <strong>Made by Nessie</strong> σημαίνει εφαρμογή που εκτελεί το ίδιο το Nessie, το <strong>Built into Nessie</strong> έναν από τους δικούς του συνδέσμους και το <strong>Reviewed by Nessie</strong> τον δικό σύνδεσμο ενός παρόχου: το Nessie έλεγξε ότι ο πάροχος τον δημοσιεύει και πώς συνδέεστε, αλλά δεν τον δοκίμασε με πραγματικό λογαριασμό.",
-      "audience": "Κατά τη σύνδεση μιας εφαρμογής, επιλέξτε ποιος μπορεί να χρησιμοποιεί τον λογαριασμό. Με την προσαρμοσμένη επιλογή μπορείτε να προσθέσετε άτομα, έργα ή όλα τα έργα. Μπορείτε να αλλάξετε την πρόσβαση αργότερα στην καρτέλα λογαριασμών της εφαρμογής.",
+      "audience": "Κατά τη σύνδεση μιας εφαρμογής, επιλέξτε ποιος μπορεί να χρησιμοποιεί τον λογαριασμό. Με την προσαρμοσμένη επιλογή μπορείτε να προσθέσετε άτομα, έργα ή όλα τα έργα. Μπορείτε να αλλάξετε την πρόσβαση αργότερα στην καρτέλα λογαριασμών της εφαρμογής. Για να επιλέξετε άλλο έργο ή κανάλι, χρησιμοποιήστε τη λίστα κάτω από τις επιλογές πρόσβασης.",
       "accounts": "Κάθε εφαρμογή μπορεί να διατηρεί όσους συνδεδεμένους λογαριασμούς χρειάζεστε, ακόμη και μέσα στο ίδιο κοινό. Κατά τη σύνδεση εισαγάγετε μια προαιρετική ετικέτα λογαριασμού — όπως Δοκιμαστικός ή Παραγωγής — ή επεξεργαστείτε τη αργότερα από την επιλογή Επεξεργασία κοινού. Για τα Odoo, Google Analytics, Stripe και Fermentea, κάθε λογαριασμός διαθέτει επίσης έναν διακόπτη <strong>Basic tools</strong> και <strong>Full toolset</strong> στην ενότητα <strong>Accounts</strong>: το Basic δίνει στους πράκτορες τα καθημερινά εργαλεία και το Full προσθέτει κάθε λειτουργία που τεκμηριώνει η υπηρεσία.",
-      "required": "Κάθε μέλος συνδέει έναν προσωπικό λογαριασμό για κάθε απαιτούμενη εφαρμογή. Οι διαχειριστές της ομάδας μπορούν να απαιτούν μια εφαρμογή για την ομάδα. Οι διαχειριστές του οργανισμού μπορούν επίσης να την απαιτούν για τον οργανισμό ή για ένα έργο. Κατά τη σύνδεση ή μετά από ανανέωση, επιλέξτε Σύνδεση δίπλα σε κάθε απαιτούμενη εφαρμογή. Οι μικρότεροι αριθμοί προτεραιότητας εμφανίζονται πρώτοι. Δείτε <connections>Συνδέσεις</connections> για το τι συνδέει κάθε άτομο και πού."
+      "required": "Κάθε μέλος συνδέει έναν προσωπικό λογαριασμό για κάθε απαιτούμενη εφαρμογή. Οι διαχειριστές της ομάδας μπορούν να απαιτούν μια εφαρμογή για την ομάδα. Οι διαχειριστές του οργανισμού μπορούν επίσης να την απαιτούν για τον οργανισμό ή για ένα έργο. Κατά τη σύνδεση ή μετά από ανανέωση, επιλέξτε Σύνδεση δίπλα σε κάθε απαιτούμενη εφαρμογή. Οι μικρότεροι αριθμοί προτεραιότητας εμφανίζονται πρώτοι. Δείτε <connections>Συνδέσεις</connections> για το τι συνδέει κάθε άτομο και πού. Αν η εφαρμογή δεν ανοίγει, επιλέξτε «Επανάληψη» για να φορτώσετε τα στοιχεία της χωρίς να συνδέσετε λογαριασμό."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Ανοίξτε τα <strong>Apps</strong> και επιλέξτε <strong>Προσθήκη προσαρμοσμένης εφαρμογής</strong>.",
-      "Επικολλήστε την ασφαλή διεύθυνση στο <strong>Διεύθυνση εφαρμογής</strong>, δώστε ένα <strong>Όνομα</strong> αν θέλετε, και επιλέξτε <strong>Προσθήκη εφαρμογής</strong>.",
+      "Επικολλήστε την ασφαλή διεύθυνση στο <strong>Διεύθυνση εφαρμογής</strong>, δώστε ένα <strong>Όνομα</strong> αν θέλετε, και επιλέξτε <strong>Προσθήκη εφαρμογής</strong>. Αν το Nessie απορρίψει τη διεύθυνση, επικολλήστε την πλήρη διεύθυνση HTTPS που σας έδωσε ο πάροχος της εφαρμογής. Το όνομα που πληκτρολογήσατε παραμένει στη φόρμα.",
       "Το Nessie ελέγχει πώς συνδέεται η εφαρμογή και σας δείχνει τα στοιχεία σύνδεσης πριν δημιουργήσει λογαριασμό.",
       "Επιλέξτε <strong>Connect for you</strong>, ή <strong>Σύνδεση για ένα έργο ή κανάλι</strong> για να την ρυθμίσετε για κοινή χρήση, και ολοκληρώστε τη σύνδεση."
     ],

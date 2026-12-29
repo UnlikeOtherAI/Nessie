@@ -27,21 +27,23 @@
     "title": "Munkafolyamat megrajzolása",
     "steps": [
       "Nyissa meg az <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Munkafolyamatok</strong> részt, és válassza az <strong>Új munkafolyamat</strong> lehetőséget.",
-      "Adjon neki nevet a tetején lévő mezőben.",
-      "Az első lépést a vászon bal oldali csempéiről adja hozzá, vagy kattintson jobb gombbal a vászonra. Érintőképernyőn nyomja meg és tartsa lenyomva. A munkafolyamat általában egy indító lépéssel kezdődik.",
+      "Adjon neki nevet a tetején lévő mezőben. Ha a munkafolyamat létrehozása előtt kilépsz, a piszkozat visszaállításához nyiss újra egy új munkafolyamatot ugyanabban a csapatban és böngészőben.",
+      "Az első lépést a vászon bal oldali csempéiről adja hozzá, vagy kattintson jobb gombbal a vászonra. Érintőképernyőn nyomja meg és tartsa lenyomva. Ha indítóval szeretné kezdeni, válassza a <strong>Triggerek</strong> menüpontot, majd az indító típusát.",
       "A következő lépést az előző lépés kimenetén lévő <strong>+</strong> jellel adja hozzá. Az új lépés utána kerül, és össze van kötve vele.",
-      "Egy lépés kijelölésével megnyitja a <strong>Lépés beállításai</strong> részt. Adjon neki <strong>Nevet</strong>, és töltse ki a típusához tartozó mezőket.",
-      "Válassza a <strong>Munkafolyamat létrehozása</strong> lehetőséget. Ettől kezdve a munkafolyamat a változtatásaival együtt magától mentődik."
+      "Egy lépés kijelölésével megnyitja a <strong>Lépés beállításai</strong> részt. Adjon neki <strong>Nevet</strong>, és töltse ki a típusához tartozó mezőket. Az elágazás szerkesztésekor a feltétel száma alapján azonosíthatod a hozzá tartozó eredményt és az eltávolítás gombját. A weben a Tab billentyűvel lépjen a lépés nevére, majd nyomja meg az Entert vagy a szóközt a beállítások megnyitásához.",
+      "Válassza a <strong>Munkafolyamat létrehozása</strong> lehetőséget. Ettől kezdve a munkafolyamat a változtatásaival együtt magától mentődik. A szerkesztőből kilépve a Nessie elküldi a függőben lévő módosításokat. Ha mentés közben megszakad a kapcsolat, a munkafolyamat elindítása nélkül próbálkozhat újra a mentéssel."
     ],
     "items": [
-      "<strong>Kapcsolatok:</strong> húzzon egy lépés kimenetétől a következő lépésig. Minden lépésnek egy láncolat része kell legyen. Egy lépésből egy kapcsolat indul ki, kivéve az osztályozót, amelynek minden kimenetelhez van egy. Az ágak nem egyesülhetnek újra, és a lánc nem hurkolhat.",
+      "<strong>Kapcsolatok:</strong> húzzon egy lépés kimenetétől a következő lépésig. A weben kattintással, koppintással, az Enter vagy a szóköz billentyűvel is kiválaszthatja a kimenetet, majd a következő lépés bemenetét. Az Esc billentyűvel megszakíthatja a műveletet. Minden lépésnek egy láncolat része kell legyen. Egy lépésből egy kapcsolat indul ki, kivéve az osztályozót, amelynek minden kimenetelhez van egy. Az ágak nem egyesülhetnek újra, és a lánc nem hurkolhat. Pontozáskor az első tartomány mindig 0-nál kezdődik. Új tartomány hozzáadásakor az utolsó olyan tartomány válik ketté, amelybe még belefér egy új kezdőérték.",
       "<strong>Mozgás a vásznon:</strong> a <strong>Kijelölés (V)</strong> lépéseket mozgat, a <strong>Mozgatás (H)</strong> pedig a vásznat húzza. A <strong>Minden lépés megjelenítése</strong> az egész munkafolyamatot a képernyőre igazítja.",
       "<strong>Lépés eltávolítása:</strong> jelölje ki, és válassza a <strong>Lépés eltávolítása</strong> lehetőséget, vagy nyomja meg a Delete billentyűt. A Nessie előbb megkérdez, mert nincs visszavonás.",
       "<strong>A telefonos alkalmazásokban:</strong> húzással mozgatja a lépést. Két lépés összekapcsolásához koppintson az első kimenetére, és a listából válassza ki a következőt."
     ],
     "after": [
-      "Ha valaki más menti ugyanazt a munkafolyamatot, miközben Ön szerkeszti, a fejléc ezt írja: <strong>Valaki más mentette ezt a munkafolyamatot — a vászna megmarad</strong>. A <strong>Sajátom megtartása</strong> gombbal menti az Önét, vagy az <strong>Az övéké betöltése</strong> gombbal betölti az övékét.",
-      "Személyi asszisztensét is megkérheti, hogy készítsen munkafolyamat-vázlatot, majd nyissa meg itt."
+      "Ha valaki más menti ugyanazt a munkafolyamatot, miközben Ön szerkeszti, a fejléc ezt írja: <strong>Valaki más mentette ezt a munkafolyamatot — a vászna megmarad</strong>. A <strong>Sajátom megtartása</strong> gombbal menti az Önét, vagy az <strong>Az övéké betöltése</strong> gombbal betölti az övékét. A figyelmeztetésben mindkét lehetőség megjelenik. Ha megtartod a módosításaidat, felülírod az újabb verziót. Ha egy mentett munkafolyamat nem töltődik be, próbáld újra a lépések megtekintéséhez. Ha betölti a másik felhasználó verzióját, az általa mentett munkafolyamat neve és lépései felülírják az Ön módosításait.",
+      "Személyi asszisztensét is megkérheti, hogy készítsen munkafolyamat-vázlatot, majd nyissa meg itt.",
+      "Ha a weben visszavon egy módosítást, amelyet nem sikerült menteni, majd visszaállítja, ismét megjelenik a mentés újrapróbálásának lehetősége.",
+      "Ha a webes felületen a munkafolyamat létrehozása közben visszalép, a szerkesztő zárva marad. A későbbi módosítások megmaradnak a piszkozatban."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Egy eredmény egyik lépésből a következőbe való átadásához használja a <strong>Korábbi lépés kimenetének használata</strong> lehetőséget, vagy illesszen be egy mezőbe egy jelölőt, például <code>steps.STEP.output.result</code>, dupla kapcsos zárójelben. A Nessie a futtatáskor tölti ki.",
-      "Az importált munkafolyamatok tartalmazhatnak <strong>Környezet indítása</strong> lépést is."
+      "Az importált munkafolyamatok tartalmazhatnak <strong>Környezet indítása</strong> lépést is.",
+      "Az átalakítási lépésben válasszon ki egy mezőt a mintából az érték megtekintéséhez. A teljes elérési út beszúrásához hagyja üresen a forrást. Ha forrásként egy korábbi lépés kimenetét adja meg, az útvonal onnan indul."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Az <strong>Egy lehetőség kiválasztása</strong> esetén adjon meg kettő és tizenhat közötti kimenetelt, és írja le, mikor kell választani mindegyiket. A <strong>Minimális megbízhatóság (%)</strong> beállításával a kétes válaszok a <strong>Nem biztos</strong> kimenetelbe kerülnek. 0-nál mindig a legjobb tipp érvényesül.",
       "<strong>Igen vagy nem</strong> esetén állítsa be az <strong>Igen ettől (%)</strong> értéket, és ha segít, írja le, mit tekint igennek és nemnek.",
       "A <strong>Pontszám</strong> esetén írja le a <strong>Skálát</strong> két és tíz szint között, a legalacsonyabbal kezdve, majd ossza fel a 0–100 tartományt legfeljebb nyolc <strong>Tartományra</strong>.",
-      "Minden kimenetelnél válassza a <strong>Folytatás a saját útvonalán</strong> vagy az <strong>Itt megáll</strong> lehetőséget. Legalább egynek folytatódnia kell.",
+      "Minden kimenetelnél válassza a <strong>Folytatás a saját útvonalán</strong> vagy az <strong>Itt megáll</strong> lehetőséget. Legalább egynek folytatódnia kell. Az új lehetőségek és pontszámtartományok kihagyják a már használt neveket.",
       "Minden kimenetel után adjon hozzá lépéseket a saját <strong>+</strong> jelével."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Sikertelen vagy elakadt futás javítása",
     "steps": [
-      "Válassza a <strong>Mi hibázott?</strong> lehetőséget a munkafolyamat-listában, vagy nyissa meg a futást a telepítéséből.",
+      "Válassza a <strong>Mi hibázott?</strong> lehetőséget a munkafolyamat-listában, vagy nyissa meg a futást a telepítéséből. Ha a futásra vagy a jegy tervére mutató hivatkozás nem nyílik meg, próbáld újra. A futás bezárásakor az azonosítója eltűnik a böngésző címsorából.",
       "Olvassa el a hibát a futáson és a sikertelen lépésen. Az <strong>Bemenet</strong> és a <strong>Kimenet</strong> megmutatja, mit kapott és mit adott vissza a lépés.",
       "Javítsa ki az okot, majd válassza az <strong>Újrapróbálkozás</strong> lehetőséget. A Nessie új futást indít, és megmutatja, melyik futás újrapróbálása."
     ],
@@ -146,7 +149,8 @@
       "A <strong>Kihagyás</strong> átugrik egy függőben lévő vagy zárolt lépést."
     ],
     "after": [
-      "Ezek a vezérlők a szervezeti tulajdonosoknak és rendszergazdáknak szólnak. Az a futás, amely ezzel hibázik: <strong>Ez a munkafolyamat szolgáltatásként fut. Egy személynek kell elindítania a munkafolyamatot, hogy lefusson ez az ügynöklépés.</strong>, automatikusan indult: válassza a <strong>Futtatás indítása</strong> lehetőséget, hogy a saját jogosultságaival fusson."
+      "Ezek a vezérlők a szervezeti tulajdonosoknak és rendszergazdáknak szólnak. Az a futás, amely ezzel hibázik: <strong>Ez a munkafolyamat szolgáltatásként fut. Egy személynek kell elindítania a munkafolyamatot, hogy lefusson ez az ügynöklépés.</strong>, automatikusan indult: válassza a <strong>Futtatás indítása</strong> lehetőséget, hogy a saját jogosultságaival fusson.",
+      "Ha szünetelteti vagy megszakítja a futást, a jóváhagyó gombok eltűnnek. Az állapot ellenőrzéséhez válassza a <strong>Futás frissítése</strong> lehetőséget."
     ]
   },
   "transfer": {

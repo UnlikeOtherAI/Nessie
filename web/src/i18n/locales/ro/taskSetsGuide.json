@@ -26,13 +26,14 @@
     "title": "Creați o sarcină în lot",
     "steps": [
       "Alegeți <strong>Sarcină nouă în lot</strong>.",
-      "Dați-i un <strong>Nume</strong> și un <strong>Obiectiv</strong>.",
+      "Dați-i un <strong>Nume</strong> și un <strong>Obiectiv</strong>. Ambele câmpuri sunt obligatorii. Trebuie să alegeți și un model de procesare.",
       "Sub <strong>Instrucțiuni comune</strong>, spuneți ce trebuie făcut cu fiecare element, cum trebuie să arate rezultatul și cum se consemnează că nu s-a găsit nimic.",
       "Alegeți procesorul, intrarea, ieșirea și, dacă doriți, un agent care să preia după aceea.",
       "Alegeți <strong>Creați sarcina în lot</strong>. Se salvează ca <strong>Ciornă</strong>; nimic nu rulează până nu o porniți."
     ],
     "after": [
-      "Cât timp o sarcină în lot nu este terminată, deschideți <strong>Editați sarcina în lot</strong> pe pagina ei ca s-o modificați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce sarcina are elemente."
+      "Cât timp o sarcină în lot nu este terminată, deschideți <strong>Editați sarcina în lot</strong> pe pagina ei ca s-o modificați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce sarcina are elemente. Dacă un câmp obligatoriu este gol sau datele JSON nu sunt valide, modificările în așteptare se salvează după ce corectezi eroarea.",
+      "Nu puteți edita câmpurile în timpul salvării. Dacă părăsiți pagina, veți găsi schița în listă după ce a fost salvată."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Pe pagina lui, alegeți <strong>Adaugă element</strong> cât timp este încă ciornă.",
       "Scrieți <strong>Instrucțiunile elementului</strong>. Setați <strong>Tipul intrării</strong> la Text sau JSON și completați <strong>Datele de intrare</strong> dacă elementul are nevoie de ele.",
       "Dacă elementul se bazează pe cele anterioare, alegeți-le sub <strong>Adaugă o condiție prealabilă</strong>. Rezultatele lor sunt transmise acestui element.",
-      "Alegeți <strong>Adaugă element</strong>. Elementele rulează în ordinea afișată."
+      "Alegeți <strong>Adaugă element</strong>. Elementele rulează în ordinea afișată. Cât timp se salvează elementul, formularul rămâne deschis și nu îl puteți edita. Dacă salvarea eșuează, puteți corecta datele și puteți încerca din nou."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Reîncercați sau săriți un element",
     "steps": [
-      "Deschideți elementul din tabelul <strong>Elemente</strong>. Arată starea, motivul, numărul de încercări, intrarea și orice rezultat.",
+      "Deschideți elementul din tabelul <strong>Elemente</strong>. Arată starea, motivul, numărul de încercări, intrarea și orice rezultat. Deschideți un element obligatoriu anterior pentru a-i verifica rezultatul, apoi închideți-l pentru a reveni la aceeași pagină din tabel.",
       "Dacă a eșuat sau așteaptă o condiție prealabilă, alegeți <strong>Reîncearcă elementul</strong> sau <strong>Sari peste element</strong>. Doar următorul element nefinalizat poate fi reîncercat sau sărit.",
       "După o omitere, sarcina este pusă pe pauză. Alegeți <strong>Reluați sarcina în lot</strong>."
     ],

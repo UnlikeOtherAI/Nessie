@@ -86,7 +86,8 @@
   "calls": {
     "title": "Escolher onde abrem as chamadas de uma equipa",
     "text": [
-      "Em <strong>Chamadas</strong>, no separador <strong>Geral</strong> da equipa, escolha <strong>Google Meet</strong>, <strong>Jitsi</strong> ou <strong>Microsoft Teams</strong>. Não pode escolher um fornecedor que não esteja configurado para o seu Nessie. Veja <calls>Chamadas</calls>."
+      "Em <strong>Chamadas</strong>, no separador <strong>Geral</strong> da equipa, escolha <strong>Google Meet</strong>, <strong>Jitsi</strong> ou <strong>Microsoft Teams</strong>. Não pode escolher um fornecedor que não esteja configurado para o seu Nessie. Veja <calls>Chamadas</calls>.",
+      "Se o serviço guardado não estiver disponível, escolha um serviço disponível antes da próxima chamada."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Segredos</strong>: <strong>Chaves disponíveis</strong>."
     ],
     "after": [
-      "Uma linha a cinzento indica quem pode abrir essa definição."
+      "Uma linha a cinzento indica quem pode abrir essa definição. Fuso horário abre o perfil da organização, onde pode ver os fusos horários predefinidos da organização e da equipa atual."
     ]
   },
   "profile": {

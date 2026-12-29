@@ -24,7 +24,7 @@
   "build": {
     "title": "Lag et skjema",
     "steps": [
-      "Trykk på <strong>Nytt kontaktskjema</strong>.",
+      "Trykk på <strong>Nytt kontaktskjema</strong>. Hvis kontaktlistene ikke lastes inn, kan du prøve på nytt uten å lukke vinduet. Navnet du skrev inn, blir stående.",
       "Gi det et <strong>Navn</strong> for teamet ditt, velg <strong>Personer blir med</strong> (en ny egen liste, eller listen til et annet kontaktskjema) og <strong>Språk</strong>, og trykk deretter på <strong>Opprett skjema</strong>.",
       "På fanen <strong>Skjema</strong> skriver du hva skjemaet sier: tittelen, linjen under tittelen, knappen og ordene som vises etter sending. En tom innstilling bruker ordene som vises i grått.",
       "Sett <strong>Felt</strong>. Velg <strong>Legg til et felt…</strong>, gi hvert felt en <strong>Etikett</strong> og en <strong>Type</strong>, merk det <strong>Påkrevd</strong> hvis det må besvares, og flytt feltene opp eller ned.",
@@ -54,7 +54,7 @@
     "title": "Be om samtykke til markedsføring",
     "text": [
       "Avkrysningsboksen for markedsføring er aldri påkrevd. At noen skriver til deg, er ikke samtykke til markedsføring, så et skjema fyller bare lister som krever samtykke.",
-      "Den som krysser av i boksen, får en bekreftelses-e-post. Kampanjer til listen når dem først etter at de trykker på lenken. Hvis de ikke trykker på den innen 30 dager, viser meldingen <strong>Aldri bekreftet</strong>."
+      "Den som krysser av i boksen, får en bekreftelses-e-post. Kampanjer til listen når dem først etter at de trykker på lenken. Hvis de ikke trykker på den innen 30 dager, viser meldingen <strong>Aldri bekreftet</strong>. Hvis bekreftelseslenken utløper, kan besøkende velge tittelen på skjemaet for å åpne det på nytt så lenge det tar imot svar."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Les meldingene",
     "steps": [
       "Åpne skjemaet og velg <strong>Meldinger</strong>.",
-      "Søk, eller bruk <strong>Vis</strong> for å liste <strong>Alle</strong>, <strong>Uleste</strong> eller <strong>Bedt om markedsføring</strong>.",
+      "Søk, eller bruk <strong>Vis</strong> for å liste <strong>Alle</strong>, <strong>Uleste</strong> eller <strong>Bedt om markedsføring</strong>. På nettet forsvinner de forrige resultatene så snart du starter et nytt søk eller endrer et filter.",
       "Trykk på en melding. Derfra kan du <strong>Svar på e-post</strong>, <strong>Åpne posten</strong> i CRM-en, eller <strong>Slett melding</strong>."
     ],
     "after": [
-      "Å slette en melding fjerner den for alle. CRM-posten og plassen den har på listen, blir værende.",
+      "Hvis du lukker meldingen før du bekrefter, blir den ikke slettet. Å slette en melding fjerner den for alle. CRM-posten og plassen den har på listen, blir værende.",
       "E-posten til teampostkassen lister hvert svar, og hvis du svarer på den, skrives svaret til personen."
     ]
   },

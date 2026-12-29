@@ -87,8 +87,7 @@ final class TableLayoutModel: ObservableObject {
     defer { if current == keeping { waiting = nil } }
     let layout: [String: Any] = ["hiddenColumns": next.hiddenColumns, "widths": widths, "footer": footer]
     do {
-      let saved = try await client.updateView(tableID, view.id, ["layout": layout])
-      page.keptLayout(saved)
+      _ = try await client.updateView(tableID, view.id, ["layout": layout])
       if current == keeping { await page.load(client, tableID: tableID, view: page.viewID) }
       return nil
     } catch {

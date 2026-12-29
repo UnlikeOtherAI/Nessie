@@ -20,22 +20,11 @@ import SwiftUI
   private var have: [String: Bool] = [:]
   private var agentID = ""
 
-  /// DeepCRM keeps its own state, so an untouched switch shows what it said.
-  var state: [String: Bool] { drawn(want) }
-
-  private func drawn(_ state: [String: Bool]) -> [String: Bool] {
-    var shown = state
-    for tool in catalog?.crmTools ?? [] where shown[tool.key] == nil { shown[tool.key] = tool.defaultEnabled }
-    return shown
-  }
+  var state: [String: Bool] { want }
 
   func load(_ session: AdminSession, agent: AdminAgentRecord, editable: Bool) async {
     problem = nil
-    if agentID != agent.id || !saving {
-      agentID = agent.id
-      want = AdminAgentToolPolicy.of(agent.value["toolPolicy"])
-      have = want
-    }
+    agentID = agent.id
     let admin = session.viewer.isOwnerOrAdmin && editable
     let advertising = agent.value["recruitKey"].text == "advertising-agent"
     do {
@@ -54,6 +43,10 @@ import SwiftUI
       if advertising { next.becomeAdvertising() }
       next.add(crm: try await crm)
       if Task.isCancelled { return }
+      if !saving {
+        want = next.openingPolicy(agent.isAssistant ? [:] : AdminAgentToolPolicy.of(agent.value["toolPolicy"]))
+        have = want
+      }
       catalog = next
     } catch {
       if Task.isCancelled { return }
@@ -61,8 +54,8 @@ import SwiftUI
     }
   }
 
-  func set(_ key: String, _ on: Bool, session: AdminSession) {
-    want[key] = on
+  func set(_ changes: [String: Bool], session: AdminSession) {
+    want.merge(changes) { $1 }
     guard !saving else { return }
     saving = true
     Task { @MainActor in
@@ -75,20 +68,18 @@ import SwiftUI
   private func flush(_ session: AdminSession) async -> Bool {
     guard let catalog else { return false }
     let sent = want
-    let before = drawn(have)
-    let after = drawn(sent)
     func moved(_ tool: AdminAgentTool) -> Bool {
-      (before[tool.key] ?? tool.defaultEnabled) != (after[tool.key] ?? tool.defaultEnabled)
+      (have[tool.key] ?? tool.defaultEnabled) != (sent[tool.key] ?? tool.defaultEnabled)
     }
     func change(_ tool: AdminAgentTool) -> Change {
-      Change(tool: tool, on: after[tool.key] ?? tool.defaultEnabled)
+      Change(tool: tool, on: sent[tool.key] ?? tool.defaultEnabled)
     }
     let granted = catalog.tools.filter { $0.protected && moved($0) }.map { [change($0)] }
     let crm = catalog.crmTools.filter { $0.crm?.explicit == true && !$0.locked && moved($0) }.map(change)
     let batches = Dictionary(grouping: crm) { $0.tool.crm?.instance ?? "" }.values.flatMap { all in
       stride(from: 0, to: all.count, by: 100).map { Array(all[$0..<min($0 + 100, all.count)]) }
     }
-    let body = policy(catalog, before: before, after: after)
+    let body = policy(catalog, before: have, after: sent)
     guard !granted.isEmpty || !batches.isEmpty || !body.isEmpty else { return false }
     notice = nil
     var removed: [String] = []
@@ -111,7 +102,7 @@ import SwiftUI
         ? reason : AdminAgentWords.adminCount("agents.deepCrm.saveFailed", names.count, values)
       want = have
     }
-    if !removed.isEmpty {
+    if !removed.isEmpty, refusal == nil {
       notice = adminText("agents.deepCrm.removedTools", ["tools": AdminAgentWords.list(removed)])
     }
     return want != sent && refusal == nil
@@ -150,8 +141,10 @@ import SwiftUI
       } catch let error as ChatFailure where error.status == 404 && error.code == "TOOL_REGISTRY_ENTRY_NOT_FOUND" {
         let named = error.details["toolRegistryEntryId"].text
         let place = rest.firstIndex { $0.entry == named } ?? (rest.count == 1 && named.isEmpty ? 0 : nil)
-        guard let place else { throw error }
-        removed.append(rest.remove(at: place).tool.label)
+        guard let place, rest[place].tool.crm != nil else { throw error }
+        let gone = rest.remove(at: place).tool
+        catalog?.retireCrmTool(gone.key)
+        removed.append(gone.label)
       }
     }
     return removed
@@ -218,9 +211,13 @@ struct AdminAgentToolPicker: View {
     NessieSection(group.title, footer: ownerOnly) {
       if !readOnly, movable.count > 1 {
         let all = movable.allSatisfy { AdminAgentToolPolicy.isOn($0, state) }
-        let title = all
-          ? adminText("agents.designer.tools.disableSection", ["section": whole.title])
-          : adminText("agents.designer.tools.enableSection", ["section": whole.title])
+        let partial = movable.count < whole.tools.count
+        let key = if partial {
+          all ? "agents.designer.tools.disableEditable" : "agents.designer.tools.enableEditable"
+        } else {
+          all ? "agents.designer.tools.disableSection" : "agents.designer.tools.enableSection"
+        }
+        let title = adminText(key, ["section": whole.title])
         NessieListRow(title, leading: .icon(.sliders)) {
           for tool in movable where AdminAgentToolPolicy.isOn(tool, state) == all { onToggle(tool.key, !all) }
         }
@@ -233,7 +230,9 @@ struct AdminAgentToolPicker: View {
     let on = AdminAgentToolPolicy.isOn(tool, state)
     let movable = !readOnly && AdminAgentToolPolicy.canMove(tool, state)
     let project = tool.projectOnly ? adminText("agents.overhaul.projectDelegatedOnly") : nil
-    let words = AdminAgentWords.joined([tool.detail, project], " ")
+    let stale = movable && tool.crm?.stale == true && !on && state[tool.key] == nil
+    let renewal = stale ? adminText("agents.deepCrm.staleGrant") : nil
+    let words = AdminAgentWords.joined([tool.detail, project, renewal], " ")
     return NessieSwitchRow(
       tool.label, detail: AdminAgentWords.joined([words, tool.code], "\n"),
       isOn: Binding(get: { on }, set: { onToggle(tool.key, $0) }), lockedReason: movable ? nil : reason(tool, on))
@@ -257,10 +256,21 @@ struct AdminAgentTools: View {
   let session: AdminSession
   let agent: AdminAgentRecord
   let editable: Bool
-  /// Switches the assistant moved, waiting for somebody to agree.
-  @Binding var proposed: [String: Bool]
+  @ObservedObject var form: AdminAgentForm
   @StateObject private var access = AdminAgentToolAccess()
   @State private var attempt = 0
+
+  private var proposed: [String: Bool] {
+    guard editable, let catalog = access.catalog else { return [:] }
+    return catalog.review(
+      selection: form.pendingToolSelection, toggles: form.proposedTools, current: access.state)
+  }
+
+  private func settleSelection() {
+    guard form.pendingToolSelection != nil else { return }
+    form.proposedTools = proposed
+    form.pendingToolSelection = nil
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
@@ -270,9 +280,11 @@ struct AdminAgentTools: View {
         AdminAgentToolPicker(
           groups: catalog.groups, state: access.state.merging(proposed) { $1 }, readOnly: !editable
         ) { key, on in
-          proposed[key] = nil
-          access.set(key, on, session: session)
+          settleSelection()
+          form.proposedTools[key] = nil
+          access.set([key: on], session: session)
         }
+        .onChange(of: form.pendingToolSelection, initial: true) { _, _ in settleSelection() }
       } else if let problem = access.problem {
         NessieErrorState(problem, layout: .inline) { attempt += 1 }
       } else {
@@ -294,10 +306,14 @@ struct AdminAgentTools: View {
     if !session.viewer.isOwnerOrAdmin { AdminAgentNote(adminText("agents.tools.protectedAccessOwnerOnly")) }
     if !proposed.isEmpty {
       AdminAgentNote(AdminAgentWords.adminCount("agents.tools.assistantProposed", proposed.count)) {
-        NessieButton(adminText("agents.tools.discardProposed"), size: .compact) { proposed = [:] }
+        NessieButton(adminText("agents.tools.discardProposed"), size: .compact) {
+          form.pendingToolSelection = nil
+          form.proposedTools = [:]
+        }
         NessieButton(adminText("agents.tools.applyProposed"), variant: .primary, size: .compact) {
-          for (key, on) in proposed { access.set(key, on, session: session) }
-          proposed = [:]
+          access.set(proposed, session: session)
+          form.pendingToolSelection = nil
+          form.proposedTools = [:]
         }
       }
     }

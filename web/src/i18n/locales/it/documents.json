@@ -27,7 +27,8 @@
         "<strong>Elenco</strong> — una cartella alla volta, con la data di modifica, la dimensione e il tipo di ogni elemento."
       ],
       "after": [
-        "Per aprire un documento dall’albero dei documenti o dal menu <strong>Docs</strong> di un progetto, fai clic o toccalo una volta.",
+        "Per aprire un documento dall’albero dei documenti o dal menu <strong>Docs</strong> di un progetto, fai clic o toccalo una volta. Seleziona una cartella sopra il titolo del documento per vederne il contenuto.",
+        "Fai clic con il tasto destro su una cartella della prima colonna o tienila premuta per aprirne il menu. Per aggiornare la colonna, fai clic con il tasto destro in un punto vuoto della colonna.",
         "<strong>Ordina</strong> dispone una cartella per nome, data di modifica, data di creazione, dimensione o tipo. La barra in basso conta ciò che è nella cartella e mostra quanto spazio della tua organizzazione è in uso."
       ]
     },
@@ -49,7 +50,7 @@
         "Leggi i dettagli. Premi il percorso accanto a <strong>Dove</strong> per andare a quella cartella, oppure premi <strong>Condividi</strong> per cambiare chi ha accesso."
       ],
       "items": [
-        "<strong>Tipo</strong>, <strong>Dimensione</strong>, <strong>Creata</strong> e <strong>Modificato</strong> descrivono l’elemento. Una cartella mostra anche cosa <strong>Contiene</strong>.",
+        "<strong>Tipo</strong>, <strong>Dimensione</strong>, <strong>Creata</strong> e <strong>Modificato</strong> descrivono l’elemento. Una cartella mostra anche cosa <strong>Contiene</strong>. Se la cartella appartiene a un ticket, puoi aprire il ticket da qui.",
         "<strong>Su disco</strong> compare quando l’elemento occupa più spazio della sua dimensione, per esempio perché vengono conservate versioni precedenti.",
         "<strong>Condivisione</strong> dice in parole semplici chi può vederlo.",
         "<strong>Ricerca</strong> dice <strong>Ricercabile</strong>, <strong>Indicizzazione…</strong> o <strong>Preparazione della ricerca…</strong>. Per una cartella conta quanti elementi sono ricercabili, ancora in indicizzazione e non indicizzati.",
@@ -61,7 +62,7 @@
       "title": "Recenti, Condivisi con me, I miei Documenti, Tabelle, Agenti e spazi",
       "items": [
         "<strong>Recenti</strong> — ciò che tu e il tuo team avete modificato più di recente, dal più nuovo.",
-        "<strong>Condivisi con me</strong> — documenti che altre persone hanno condiviso direttamente con te. Il numero accanto li conta.",
+        "<strong>Condivisi con me</strong> — documenti che altre persone hanno condiviso direttamente con te. Il numero accanto li conta. In Recenti e Condivisi con me, fai clic con il tasto destro su un elemento o tienilo premuto per vedere le azioni disponibili e consultare la cronologia delle versioni senza uscire dall’elenco.",
         "<strong>I miei Documenti</strong> — i tuoi documenti. Li vedi solo tu, e chiunque tu li condivida.",
         "<strong>Tabelle</strong> — gli elenchi del tuo team con una colonna per ogni dato, separati dalle cartelle. Vedi <tables>tabelle</tables>.",
         "<strong>Progetti</strong> — una cartella per ciascun progetto a cui partecipi. Tutti nel progetto la vedono. I proprietari e gli amministratori dell’organizzazione possono anche leggere le cartelle dei progetti del team selezionato senza aderire al progetto.",
@@ -77,7 +78,7 @@
       "steps": [
         "Apri Documenti e scegli <strong>Nuovo</strong> → <strong>Spazio…</strong>, oppure premi <strong>+</strong> accanto a <strong>Spazi</strong> nell’albero.",
         "Dagli un <strong>Nome</strong>.",
-        "Scegli la sua <strong>Visibilità</strong>. <strong>Organizzazione</strong> lo apre a tutti nel team, e <strong>Progetto</strong> a tutti in un progetto. Gli spazi <strong>Privato</strong> e <strong>Canale</strong> sono aperti solo a te e alle persone e agli agenti che aggiungi. Uno spazio <strong>Team</strong> si apre anche agli agenti che lavorano nei canali del team.",
+        "Scegli la sua <strong>Visibilità</strong>. <strong>Organizzazione</strong> lo apre a tutti nel team, e <strong>Progetto</strong> a tutti in un progetto. Gli spazi <strong>Privato</strong> e <strong>Canale</strong> sono aperti solo a te e alle persone e agli agenti che aggiungi. Uno spazio <strong>Team</strong> si apre anche agli agenti che lavorano nei canali del team. Per la visibilità Progetto, scegli il progetto i cui membri avranno accesso allo spazio.",
         "Seleziona gli <strong>Agenti</strong> che devono poter leggere e scrivere al suo interno.",
         "Premi <strong>Crea spazio</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Cambiare chi è in uno spazio",
       "text": [
-        "Apri lo spazio e premi <strong>Condivisione e impostazioni</strong> (il pulsante con i cursori nella barra degli strumenti), oppure scegli <strong>Condivisione e impostazioni…</strong> dal suo menu. Lì cambi nome, descrizione e visibilità, aggiungi o rimuovi <strong>Persone con accesso</strong> e <strong>Agenti con accesso</strong>, e attivi <strong>Limita la modifica</strong> così che solo le persone che elenchi possano cambiare qualcosa; gli altri possono comunque leggere. Ogni modifica viene salvata appena la fai."
+        "Apri lo spazio e premi <strong>Condivisione e impostazioni</strong> (il pulsante con i cursori nella barra degli strumenti), oppure scegli <strong>Condivisione e impostazioni…</strong> dal suo menu. Lì cambi nome, descrizione e visibilità, aggiungi o rimuovi <strong>Persone con accesso</strong> e <strong>Agenti con accesso</strong>, e attivi <strong>Limita la modifica</strong> così che solo le persone che elenchi possano cambiare qualcosa; gli altri possono comunque leggere. Ogni modifica viene salvata appena la fai. Nell’albero, le modifiche si applicano allo spazio di cui hai aperto il menu, anche se ne stai consultando un altro.",
+        "Se la modifica degli accessi non riesce, viene ripristinata l’impostazione precedente. Puoi riprovare ad applicare la stessa modifica. Se l’elenco delle persone o degli agenti non si carica, puoi ricaricare solo quell’elenco.",
+        "Se puoi modificare uno spazio, scegli <strong>Elimina</strong> dal suo menu. Controlla il nome della cartella prima di confermare. Lo spazio e tutto il suo contenuto scompariranno da Documenti per tutte le persone che vi avevano accesso."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Digita un titolo. Un nuovo documento si apre nell’editor; uno spreadsheet si apre pronto all’uso. Per un sito web o un wireframe, di’ invece a cosa serve."
       ],
       "after": [
-        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno.",
+        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno. Se non riesci a creare la cartella, il nome rimane nel campo. Puoi riprovare o annullare.",
         "Una tabella non viene salvata nella cartella: si apre in <strong>Tabelle</strong>, e quella creata nella cartella di un progetto appartiene a quel progetto."
       ]
     },
     "write": {
       "title": "Scrivere e pubblicare un documento",
       "steps": [
-        "Apri il documento e premi <strong>Modifica</strong>.",
-        "Scrivi. In un documento già esistente, le modifiche si salvano mentre scrivi.",
-        "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare."
+        "Apri il documento e premi <strong>Modifica</strong>. I lettori di schermo riconoscono il testo salvato come documento e l’editor come casella di testo.",
+        "Scrivi. In un documento già esistente, le modifiche si salvano mentre scrivi. Prima di terminare le modifiche, inserisci un titolo da 1 a 240 caratteri. Il commento alla versione può contenere fino a 1.000 caratteri. Se un’altra persona salva prima di te, attendi che vengano caricate le sue modifiche. Se necessario, riprova. Il titolo del documento si aggiorna anche nella cartella.",
+        "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare. Se il salvataggio finale non riesce, l’editor rimane aperto e puoi riprovare."
       ],
       "items": [
         "Puoi pubblicare documenti ordinari dalla sezione Documenti di un agente di cui sei proprietario, secondo le regole di approvazione della tua organizzazione. Nella conversazione, apri la scheda di approvazione per vedere se è stata pubblicata la versione revisionata. Se il documento è cambiato o il tuo accesso è terminato, la scheda spiega perché la pubblicazione si è fermata. Controlla il documento e il tuo accesso prima di chiedere una nuova revisione.",
         "<strong>Bozze.</strong> Un documento contrassegnato come <strong>Bozza</strong> non è ancora pubblicato. La ricerca lo trova solo una volta pubblicato. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione.",
         "<strong>Etichette.</strong> Digita le etichette sotto il testo; una virgola o uno spazio trasforma ciascuna in un tag con cui puoi trovare i documenti.",
-        "<strong>Link tra documenti.</strong> Digita <strong>[[</strong> e l’inizio di un titolo per collegare un altro documento. Se non esiste ancora, Nessie propone di crearlo. Un documento elenca i documenti che lo collegano sotto <strong>Collegato da</strong>.",
+        "<strong>Link tra documenti.</strong> Digita <strong>[[</strong> e l’inizio di un titolo per collegare un altro documento. Se non esiste ancora, Nessie propone di crearlo. Un documento elenca i documenti che lo collegano sotto <strong>Collegato da</strong>. Premi Esc per chiudere i suggerimenti e mantenere il testo digitato.",
         "<strong>Assistente della pagina.</strong> Il pulsante <strong>Assistente della pagina</strong> in alto a destra apre un agente accanto al documento. Legge il documento su cui sei e può modificarlo per te, tramite le stesse modifiche e il salvataggio che usi tu."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>File di spreadsheet.</strong> Un file .xlsx, .csv o .tsv caricato diventa uno spreadsheet che puoi modificare qui. Vedi <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>File di testo.</strong> Apri un file Markdown e premi <strong>Modifica</strong> per cambiarlo. Un file HTML si apre con il suo codice e la pagina, descritti in <websiteCode>il codice della pagina</websiteCode>.",
         "<strong>Una nuova versione di un file.</strong> Se modifichi un file in un'altra app, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file revisionato. Il suo collegamento e la cronologia delle versioni restano con esso.",
-        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Mostra il contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto. Puoi conservare lo ZIP per scaricarlo in seguito. L’archivio originale rimane al suo posto dopo l’estrazione."
+        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Mostra il contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto. Puoi conservare lo ZIP per scaricarlo in seguito. L’archivio originale rimane al suo posto dopo l’estrazione. Se l’archivio non si carica, riprova nella stessa finestra di dialogo."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Seguire la ricerca su un file Excel riga per riga",
       "text": [
-        "Caricare un file .xlsx con <strong>Carica…</strong> lo rende uno spreadsheet. Un file Excel che è ancora un file, come uno salvato da una conversazione, si apre come <strong>Anteprima della cartella di lavoro</strong>. Scegli un <strong>Foglio di lavoro</strong>, oppure scrivi un numero in <strong>Vai alla riga</strong> e premi <strong>Vai</strong>. Il file originale resta invariato."
+        "Caricare un file .xlsx con <strong>Carica…</strong> lo rende uno spreadsheet. Un file Excel che è ancora un file, come uno salvato da una conversazione, si apre come <strong>Anteprima della cartella di lavoro</strong>. Scegli un <strong>Foglio di lavoro</strong>, oppure scrivi un numero in <strong>Vai alla riga</strong> e premi <strong>Vai</strong>. Il file originale resta invariato.",
+        "Se riprovi dopo un errore temporaneo di caricamento, si apre lo stesso foglio alla stessa riga. Puoi passare a un’altra riga anche se l’intervallo attuale è vuoto. Se un link punta oltre l’ultima riga, premi Precedente per aprire l’ultima pagina."
       ],
       "steps": [
         "Premi <strong>Elabora righe</strong> per impostare un processo batch che lavora sul file. Vedi <taskSets>processi batch</taskSets>.",
-        "Premi <strong>Collega lo spreadsheet di avanzamento</strong> e scegli lo spreadsheet in cui i tuoi agenti registrano le loro ricerche. Il suo primo foglio di lavoro richiede le colonne <strong>Riga di origine</strong> e <strong>Stato della ricerca</strong>, e richiede una versione salvata. Ti serve il permesso di modificare il file.",
-        "Premi <strong>Aggiorna avanzamento</strong> per leggere l’ultima versione salvata. L’anteprima mostra lo stato accanto a ogni riga."
+        "Premi <strong>Collega lo spreadsheet di avanzamento</strong> e scegli lo spreadsheet in cui i tuoi agenti registrano le loro ricerche. Il suo primo foglio di lavoro richiede le colonne <strong>Riga di origine</strong> e <strong>Stato della ricerca</strong>, e richiede una versione salvata. Ti serve il permesso di modificare il file. Sul web, se cambi spazio, scegli un foglio di calcolo del nuovo spazio prima di collegarlo.",
+        "Premi <strong>Aggiorna avanzamento</strong> per leggere l’ultima versione salvata. L’anteprima mostra lo stato accanto a ogni riga. L’avanzamento è visibile solo nel foglio di lavoro che hai collegato. In quel foglio, scegli <strong>Collega lo spreadsheet di avanzamento</strong> e poi <strong>Scollega avanzamento</strong>. Puoi rimuovere il collegamento anche se lo spreadsheet non è disponibile. Se il file è cambiato, riaprilo e controlla il collegamento prima di riprovare. Sul web, se compare un errore, premi Esc per tornare al foglio di lavoro."
       ],
       "items": [
         "<strong>Riga di origine</strong> è il numero di riga nel file Excel originale, contando l’intestazione come riga 1.",
         "<strong>Stato della ricerca</strong> accetta Non avviato, In ricerca, Completato, Duplicato, Riprova, Bloccato o Ignorato.",
-        "<strong>Scarica copia annotata</strong> salva i valori del foglio di lavoro con l’avanzamento aggiunto. Formattazione, formule e altri fogli di lavoro restano nel download originale.",
+        "<strong>Scarica copia annotata</strong> salva i valori del foglio di lavoro con l’avanzamento aggiunto. Formattazione, formule e altri fogli di lavoro restano nel download originale. Se il download non riesce, torna al foglio collegato e riprova.",
         "Un file CSV, TSV, SQLite, JSON o JSONL ha <strong>Elabora con processo batch</strong> sotto <strong>Altre azioni file</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Il codice della pagina e le pagine che hai già",
       "text": [
         "Qui un sito web è un unico file HTML. <strong>Codice</strong> mostra il suo HTML in un editor e <strong>Affiancati</strong> mostra il codice e la pagina insieme, con la pagina che si aggiorna mentre scrivi.",
-        "Carica un file HTML per lavorare su una pagina che hai già. Per sostituirla con una versione rivista, scegli <strong>Carica nuova versione…</strong> dal menu del file. Il link e la cronologia delle versioni restano con il file.",
+        "Carica un file HTML per lavorare su una pagina che hai già. Per sostituirla con una versione rivista, scegli <strong>Carica nuova versione…</strong> dal menu del file. Il link e la cronologia delle versioni restano con il file. Se il file HTML non si carica nel browser, premi <strong>Riprova</strong> per aprirlo senza uscire dalla pagina.",
         "Quando altre persone hanno il file aperto, le loro foto profilo compaiono nella barra sopra di esso, insieme al nome di chi lo sta modificando, agente compreso. Le loro modifiche appaiono man mano che vengono salvate.",
         "Se due persone modificano lo stesso passaggio, il salvataggio automatico si interrompe. Controlla entrambe le modifiche nella vista del codice, poi riprova a salvare."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Tornare a una versione precedente",
       "steps": [
-        "Apri il menu del documento e scegli <strong>Cronologia versioni</strong>, oppure premi il pulsante con l’orologio in fondo a un documento aperto.",
+        "Apri il menu del documento e scegli <strong>Cronologia versioni</strong>, oppure premi il pulsante con l’orologio in fondo a un documento aperto. Se la cronologia non si carica, riprova nello stesso pannello. Nell’albero puoi consultare la cronologia di un altro documento senza chiudere quello che stai leggendo.",
         "Scegli una versione. Le due colonne mostrano cosa diceva e cosa dice il documento ora, con le differenze evidenziate.",
         "Premi <strong>Ripristina come nuova versione</strong> per riportarla. Il testo attuale resta anche nella cronologia, quindi non si perde nulla."
       ],
       "after": [
-        "<strong>Dai un nome a questa versione…</strong> nel menu di modifica di un documento assegna un nome alla versione attuale, così l’elenco ha ancora senso un mese dopo. La cronologia di un file ti permette di scaricare qualsiasi versione precedente."
+        "<strong>Dai un nome a questa versione…</strong> nel menu di modifica di un documento assegna un nome alla versione attuale, così l’elenco ha ancora senso un mese dopo. La cronologia di un file ti permette di scaricare qualsiasi versione precedente. Se il download non riesce, riprova dalla stessa versione. Il campo del nome si apre sempre vuoto. Se lo lasci vuoto, Nessie usa un nome predefinito nella tua lingua."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Condividere un documento da I miei Documenti",
       "steps": [
         "Fai clic destro sul documento, file o cartella e scegli <strong>Condividi</strong>.",
-        "Scegli una persona in <strong>Aggiungi una persona…</strong>.",
-        "Scegli <strong>Può visualizzare</strong> per permettere di leggerlo e scaricarlo, oppure <strong>Può modificare</strong> per permettere anche di cambiarlo.",
+        "Scegli <strong>Può visualizzare</strong> per permettere di leggerlo e scaricarlo, oppure <strong>Può modificare</strong> per permettere anche di cambiarlo. In caso di errore, premi Ricontrolla gli accessi o Ricontrolla il link. La persona ottiene l’accesso appena la selezioni.",
+        "Scegli una persona in <strong>Aggiungi una persona…</strong>. Cerca per nome tra tutte le persone del team selezionato che puoi aggiungere.",
         "Premi <strong>Fine</strong>. Lo vedono subito in <strong>Condivisi con me</strong>; nessuno deve approvarlo."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Inviare un link",
       "text": [
-        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong>, in alto in un documento aperto, fa lo stesso e su un telefono apre il foglio di condivisione del telefono. Il destinatario deve accedere e avere già l’accesso."
+        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong>, in alto in un documento aperto, fa lo stesso e su un telefono apre il foglio di condivisione del telefono. Il destinatario deve accedere e avere già l’accesso. Attendi il messaggio «Link copiato» prima di incollare l’indirizzo."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Fai clic destro su qualsiasi documento o cartella — oppure premi il suo pulsante <strong>⋯</strong>, o tienilo premuto su uno schermo touch — per il suo menu."
       ],
       "items": [
-        "<strong>Rinomina</strong> (F2) ne cambia il nome sul posto.",
+        "<strong>Rinomina</strong> (F2) ne cambia il nome sul posto. Se la modifica del nome non riesce, il nuovo nome resta nel campo. Puoi riprovare o annullare la modifica. Puoi anche rinominare una cartella dalle sue impostazioni.",
         "<strong>Sposta in…</strong> apre un selettore di cartelle. Puoi anche trascinare gli elementi su una cartella. Se lo spostamento cambierebbe chi può vederlo, Nessie te lo dice e chiede prima.",
         "<strong>Elimina</strong> chiede una volta per un singolo documento o una piccola cartella. Eliminare una cartella con più contenuto, o più elementi insieme, chiede una seconda volta, perché elimina tutto ciò che contiene per tutti. L’eliminazione non può essere annullata."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Aprire un documento nella sua finestra",
       "text": [
-        "Nell’<desktop>app desktop di Nessie</desktop>, aprire un documento o un file gli dà una finestra propria, con il nome come titolo. Ha gli stessi allegati, la cronologia delle versioni, i commenti e l’editor, senza la barra laterale. In un browser, i documenti si aprono accanto alle tue cartelle."
+        "Nell’<desktop>app desktop di Nessie</desktop>, aprire un documento o un file gli dà una finestra propria, con il nome come titolo. Ha gli stessi allegati, la cronologia delle versioni, i commenti e l’editor, senza la barra laterale. In un browser, i documenti si aprono accanto alle tue cartelle. Nell’app desktop, apri le cartelle dalla finestra principale."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Nelle app per telefono si apre il menu di condivisione, dove scegli dove salvare o inviare il file. In un browser, il file passa attraverso i download del browser."
       ],
       "after": [
+        "Se il download nel browser non riesce, lascia aperto il file e premi di nuovo <strong>Download</strong>.",
         "Le app per telefono scaricano fino a 60 MiB alla volta. Per di più, usa un browser."
       ]
     },

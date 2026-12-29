@@ -8,7 +8,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "<strong>客户</strong> › <strong>联系人</strong> › <strong>个人</strong>列出所有人。打开某一行即可单独显示每个生命周期阶段。",
+      "<strong>客户</strong> › <strong>联系人</strong> › <strong>个人</strong>列出所有人。选择“个人”旁边的箭头即可查看生命周期阶段。如果没有显示任何阶段，菜单会说明原因。",
       "在<strong>联系人</strong>下，你还可以找到<strong>尚未加入 CRM</strong>、<strong>联系表单</strong>、你的<strong>列表</strong>，以及在存在时显示的<strong>合并建议</strong>。",
       "<strong>客户</strong> › <strong>企业</strong>中，<strong>全部</strong>列出公司，<strong>地点</strong>列出它们的店铺、办公室和场所。",
       "在对话中，客户旁边的详细信息提供<strong>打开个人</strong>。"
@@ -17,7 +17,7 @@
   "before": {
     "title": "开始之前",
     "items": [
-      "你团队的 CRM 是 DeepCRM，会自动关联到你的团队。如果某个页面提示客户记录尚未设置，团队所有者或管理员可以按下<strong>检查 CRM 连接</strong>，它会打开 DeepCRM 应用页面。"
+      "你团队的 CRM 是 DeepCRM，会自动关联到你的团队。如果某个页面提示客户记录尚未设置，团队所有者或管理员可以按下<strong>检查 CRM 连接</strong>，它会打开 DeepCRM 应用页面。如果团队尚未设置客户记录，你在日历中搜索客户时也会看到这条消息。"
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "将人员分组到列表中",
     "text": [
-      "列表是为某一目的而设的一组命名联系人，例如研讨会嘉宾或电话拨打清单。一位联系人可以同时属于多个列表，团队中的每个人都能看到它们。请按下<strong>联系人</strong>旁边的 <strong>+</strong> › <strong>新建列表</strong>，为其填写<strong>名称</strong>，然后按下<strong>创建列表</strong>。在每个人所在的行上使用<strong>添加到列表</strong>即可添加人员。",
+      "列表是为某一目的而设的一组命名联系人，例如研讨会嘉宾或电话拨打清单。一位联系人可以同时属于多个列表，团队中的每个人都能看到它们。请按下<strong>联系人</strong>旁边的 <strong>+</strong> › <strong>新建列表</strong>，为其填写<strong>名称</strong>，然后按下<strong>创建列表</strong>。在每个人所在的行上使用<strong>添加到列表</strong>即可添加人员。在网页版中，选择列表名称即可编辑。按 Enter 保存，按 Esc 取消。",
       "在列表的页面上，你可以开始向该列表发送<newsletters>新闻简报</newsletters>或<outreach>外展批次</outreach>。删除列表时，其中的每个人仍会保留为联系人。"
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "从<strong>个人</strong>中打开某人。<strong>概览</strong>显示其身份、跟进事项、最新备注及人际关系。<strong>时间线</strong>是历史记录：按下<strong>添加备注</strong>，或为通话、会议或电子邮件使用<strong>记录互动</strong>。<strong>对话</strong>列出你与其在各渠道上的所有对话，<strong>详情</strong>则保存其字段。",
       "对于以后要做的事情，按 <strong>Add follow-up</strong>。它会显示在 <strong>Clients</strong> › <strong>Tasks</strong> 中。",
-      "将地址关联到记录时，可以直接在搜索页查看更多匹配项或创建记录。"
+      "将地址关联到记录时，可以直接在搜索页查看更多匹配项或创建记录。关联或合并联系人时，更改搜索内容会清除之前的匹配结果。如果搜索失败，可以重试。",
+      "如果关联的电子邮件地址或电话号码加载失败，请在该人员的记录中重试。其他字段仍会显示。"
     ],
     "figure": {
       "alt": "CRM 中某人的记录，显示其详细信息、生命周期阶段、跟进事项和最新备注。",
@@ -61,19 +62,19 @@
     "text": [
       "进入<strong>企业</strong> › <strong>全部</strong>，然后按下<strong>添加企业</strong>。企业记录包含<strong>详情</strong>、<strong>下一步</strong>和<strong>人际关系</strong>。当你的 CRM 已设置相应的记录类型时，<strong>个人</strong>和<strong>地点</strong>会显示其员工和场所。在<strong>地点</strong>下，<strong>添加地点</strong>可记录一家店铺、办公室或场所。",
       "如果<strong>地点</strong>提示团队的 CRM 尚未为其完成设置，请让团队所有者或管理员打开<strong>客户</strong>。之后设置会自动完成。",
-      "使用列表下方的按钮浏览团队中的更多企业和地点。",
-      "打开<strong>人际关系</strong>，可查看或关联现有记录。每条<strong>人际关系</strong>都以一句话的形式呈现，说明谁与谁相关：<strong>联系人 → 任职于 → Harbour Bakery</strong>。按下<strong>从联系人中选择</strong>，选择该人员，然后在按下<strong>关联记录</strong>之前，先检查<strong>将会关联</strong>的内容。<strong>更改</strong>会重新打开搜索；<strong>取消</strong>则关闭搜索，不添加任何关联。某些人际关系允许你先选择记录类型。<strong>解除关联</strong>只会移除该关联，并保留记录。人际关系的名称和记录类型都来自你的 CRM。名称相同的定义会各自保留独立的关联；请检查下方所关联的记录，如果你不确定应使用哪个定义，请询问 CRM 管理员。若要浏览当前类型的所有记录，请打开<strong>详情</strong> → <strong>打开记录目录</strong>。"
+      "使用列表下方的按钮浏览团队中的更多企业和地点。如果列表加载失败，可以直接重试，无需重新输入搜索词。",
+      "打开<strong>人际关系</strong>，可查看或关联现有记录。每条<strong>人际关系</strong>都以一句话的形式呈现，说明谁与谁相关：<strong>联系人 → 任职于 → Harbour Bakery</strong>。按下<strong>从联系人中选择</strong>，选择该人员，然后在按下<strong>关联记录</strong>之前，先检查<strong>将会关联</strong>的内容。<strong>更改</strong>会重新打开搜索；<strong>取消</strong>则关闭搜索，不添加任何关联。某些人际关系允许你先选择记录类型。<strong>解除关联</strong>只会移除该关联，并保留记录。人际关系的名称和记录类型都来自你的 CRM。名称相同的定义会各自保留独立的关联；请检查下方所关联的记录，如果你不确定应使用哪个定义，请询问 CRM 管理员。若要浏览当前类型的所有记录，请打开<strong>详情</strong> → <strong>打开记录目录</strong>。如果 CRM 搜索失败，请使用相同的搜索文字和记录类型重试。重试不会更改关联。"
     ]
   },
   "tidy": {
     "title": "保持记录整洁",
     "items": [
-      "<strong>尚未加入 CRM</strong>列出了写信给你但尚无记录的人员。按下<strong>关联</strong>可将其附加到正确的人员上，或按下<strong>创建个人</strong>。",
-      "在 <strong>Contacts</strong> 下打开 <strong>Merge suggestions</strong>，或使用 <strong>Dashboard</strong> 上的卡片。检查记录为何匹配，例如共享的电话号码、电子邮件地址或姓名。<strong>Merge</strong> 会打开审核页面，让你选择要保留的联系人。<strong>Unmerge</strong> 可撤销合并。<strong>Link</strong> 会打开联系人，让你选择其 CRM 记录。关闭建议可将其从待处理列表中移除。",
+      "<strong>尚未加入 CRM</strong>列出了写信给你但尚无记录的人员。按下<strong>关联</strong>可将其附加到正确的人员上，或按下<strong>创建个人</strong>。在网页版中，一旦开始新搜索或更改筛选条件，之前的结果就会消失。",
+      "在 <strong>Contacts</strong> 下打开 <strong>Merge suggestions</strong>，或使用 <strong>Dashboard</strong> 上的卡片。检查记录为何匹配，例如共享的电话号码、电子邮件地址或姓名。<strong>Merge</strong> 会打开审核页面，让你选择要保留的联系人。<strong>Unmerge</strong> 可撤销合并。<strong>Link</strong> 会打开联系人，让你选择其 CRM 记录。关闭建议可将其从待处理列表中移除。若要重新打开某条建议，请在已忽略的建议列表中找到它。",
       "当客户在消息中提到一个新的细节——一位新同事、一个电话号码——<strong>在此消息中发现</strong>区块会提议将其添加。按下<strong>添加</strong>，或将其关闭。",
       "位于“个人”和“企业”顶部的<strong>字段</strong>，允许团队所有者或管理员添加自定义字段，例如会员编号或合同日期。",
       "打开某个人或企业，然后从页面操作中选择<strong>删除</strong>（在窄屏幕上位于<strong>更多</strong>之下）。确认后，它会从活动视图中移除，但并不会被抹去。人际关系规则可能会阻止删除，或同时移除相关记录和关联。备注是独立的记录：在时间线条目上使用<strong>打开记录</strong>，即可单独删除它。",
-      "若要恢复某人，请打开<strong>个人</strong> → <strong>已删除</strong>。企业及其他记录目录则有<strong>显示记录</strong> → <strong>已删除</strong>。打开该记录并选择<strong>恢复</strong>。重新加载后会保留所选的视图。DeepCRM 会检查你当前的权限，并可能拒绝与当前记录或关联相冲突的恢复操作。",
+      "若要恢复某人，请打开<strong>个人</strong> → <strong>已删除</strong>。企业及其他记录目录则有<strong>显示记录</strong> → <strong>已删除</strong>。打开该记录并选择<strong>恢复</strong>。重新加载后会保留所选的视图。DeepCRM 会检查你当前的权限，并可能拒绝与当前记录或关联相冲突的恢复操作。如果没有匹配项，请清空搜索框以查看所有已删除的记录。如果 CRM 设置有问题，提示消息会说明谁可以解决。",
       "如果 CRM 要求确认，请先审阅，然后再按下<strong>确认</strong>。关闭之后，待处理的操作在重新加载后仍可在此浏览器标签页中使用。如果某个响应丢失，请使用<strong>检查记录</strong>；Nessie 会读取原始记录，而不会重复执行该变更。结果未知的状态会一直保持未知，直到可以进行检查为止。",
       "需要其他 CRM 管理员批准的 CRM 请求，会在此处保持阻止状态，包括在重新加载之后。由于该请求的后续流程未被保留，此页面无法继续该批准。请让符合条件的 CRM 管理员单独审阅该记录。<strong>检查记录</strong>只读取当前记录的状态，并不会批准该请求。"
     ]

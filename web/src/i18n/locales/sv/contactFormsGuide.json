@@ -24,7 +24,7 @@
   "build": {
     "title": "Bygg ett formulär",
     "steps": [
-      "Tryck på <strong>Nytt kontaktformulär</strong>.",
+      "Tryck på <strong>Nytt kontaktformulär</strong>. Om kontaktlistorna inte läses in kan du försöka igen utan att stänga fönstret. Namnet du skrev in står kvar.",
       "Ge det ett <strong>Namn</strong> för ditt team, välj <strong>Personer går med</strong> (en egen ny lista, eller en annan kontaktformulärs lista) och <strong>Språk</strong>, och tryck sedan på <strong>Skapa formulär</strong>.",
       "På fliken <strong>Formulär</strong>, skriv vad formuläret säger: rubriken, raden under rubriken, knappen och orden som visas efter att det skickats. En tom inställning använder orden som visas i grått.",
       "Ställ in <strong>Fälten</strong>. Välj <strong>Lägg till ett fält…</strong>, ge varje fält en <strong>Etikett</strong> och en <strong>Typ</strong>, markera det som <strong>Obligatoriskt</strong> om det måste besvaras, och flytta fälten upp eller ned.",
@@ -54,7 +54,7 @@
     "title": "Be om samtycke till marknadsföring",
     "text": [
       "Kryssrutan för marknadsföring är aldrig obligatorisk. Att skriva till dig är inte ett godkännande av marknadsföring, så ett formulär fyller bara listor som kräver samtycke.",
-      "Den som kryssar i rutan får ett bekräftelsemejl. Kampanjer till listan når dem först efter att de trycker på dess länk. Om de inte trycker på den inom 30 dagar visar meddelandet <strong>Aldrig bekräftad</strong>."
+      "Den som kryssar i rutan får ett bekräftelsemejl. Kampanjer till listan når dem först efter att de trycker på dess länk. Om de inte trycker på den inom 30 dagar visar meddelandet <strong>Aldrig bekräftad</strong>. Om bekräftelselänken går ut kan besökare välja formulärets rubrik för att öppna det igen så länge det tar emot svar."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Läs meddelandena",
     "steps": [
       "Öppna formuläret och välj <strong>Meddelanden</strong>.",
-      "Sök, eller använd <strong>Visa</strong> för att lista <strong>Alla</strong>, <strong>Olästa</strong> eller <strong>Bad om marknadsföring</strong>.",
+      "Sök, eller använd <strong>Visa</strong> för att lista <strong>Alla</strong>, <strong>Olästa</strong> eller <strong>Bad om marknadsföring</strong>. På webben försvinner de tidigare resultaten så snart du startar en ny sökning eller ändrar ett filter.",
       "Tryck på ett meddelande. Därifrån kan du <strong>Svara via e-post</strong>, <strong>Öppna post</strong> i CRM, eller <strong>Ta bort meddelande</strong>."
     ],
     "after": [
-      "Att ta bort ett meddelande tar bort det för alla. CRM-posten och dess plats på listan finns kvar.",
+      "Om du stänger meddelandet innan du bekräftar tas det inte bort. Att ta bort ett meddelande tar bort det för alla. CRM-posten och dess plats på listan finns kvar.",
       "E-postmeddelandet till din teambrevlåda listar varje svar, och att svara på det skriver till personen."
     ]
   },

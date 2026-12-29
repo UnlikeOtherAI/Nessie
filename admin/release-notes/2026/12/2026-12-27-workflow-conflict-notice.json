@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Resolve workflow edits in the conflict warning",
+  "changes": [
+    "If someone saves a newer workflow, the browser shows Keep mine and Take theirs beside the warning, even on narrow screens. Your edits stay on the canvas until you choose."
+  ]
+}

@@ -7,8 +7,9 @@ import { useToasts } from '../../../../providers/ToastProvider'
 import { Sheet } from '../../../overlays/Sheet'
 import { Icon } from '../../../primitives/icons'
 import { Skeleton } from '../../../primitives/Skeleton'
-import { tableRefusalMessage, useRestoreColumn, useTableHistory, useWriteTableRows } from '../api'
-import { restoreRequests } from '../grid/row-selection'
+import { tableRefusalMessage, useRestoreColumn, useTableHistory } from '../api'
+import { TablesReadFailed } from '../TablesReadFailed'
+import { useDeletedRows } from '../grid/useDeletedRows'
 import { useTablesPaths } from '../paths'
 import { actorName } from '../present'
 import type { TableQueryState } from '../useTableQueryState'
@@ -41,7 +42,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
   const history = useTableHistory(detail.table.id, open)
   const entries = useMemo(() => history.data?.pages.flatMap((page) => page.entries) ?? [], [history.data])
   const names = useHistoryNames(detail, entries, locale, yesNo)
-  const write = useWriteTableRows(detail.table.id)
+  const { restoreRows } = useDeletedRows(detail)
   const restoreColumn = useRestoreColumn(detail.table.id)
   const [restoring, setRestoring] = useState<number | null>(null)
 
@@ -58,9 +59,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
     try {
       if (sentence.restore.kind === 'column') {
         await restoreColumn.mutateAsync(sentence.restore.columnId)
-      } else {
-        for (const request of restoreRequests(detail.table.key, sentence.restore.ids)) await write.mutateAsync(request)
-      }
+      } else if (!await restoreRows(sentence.restore.ids)) return
       pushToast({ body: '', title: t('history.restored') })
     } catch (error) {
       pushToast({ body: '', title: tableRefusalMessage(error) })
@@ -82,9 +81,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
           {history.isPending ? <div className="py-4"><Skeleton variant="list" /></div> : null}
-          {history.isError ? (
-            <p className="py-4 text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(history.error)}</p>
-          ) : null}
+          {history.isError && !history.isFetchNextPageError ? <TablesReadFailed query={history} /> : null}
           {history.isSuccess && entries.length === 0 ? (
             <p className="py-4 text-sm text-[color:var(--tx2)]">{t('history.empty')}</p>
           ) : null}
@@ -100,7 +97,9 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
               )
             })}
           </ul>
-          {history.hasNextPage ? (
+          {history.isFetchNextPageError ? (
+            <TablesReadFailed query={history} onRetry={() => void history.fetchNextPage()} />
+          ) : history.hasNextPage ? (
             <div className="py-3">
               <LoadMoreButton query={history}>
                 {t('history.earlier')}

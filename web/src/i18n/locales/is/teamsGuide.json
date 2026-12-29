@@ -86,7 +86,8 @@
   "calls": {
     "title": "Veldu hvar símtöl teymis opnast",
     "text": [
-      "Undir <strong>Símtöl</strong> á flipanum <strong>Almennt</strong> hjá teyminu, veldu <strong>Google Meet</strong>, <strong>Jitsi</strong> eða <strong>Microsoft Teams</strong>. Ekki er hægt að velja þjónustuveitu sem er ekki sett upp fyrir Nessie þitt. Sjá <calls>Símtöl</calls>."
+      "Undir <strong>Símtöl</strong> á flipanum <strong>Almennt</strong> hjá teyminu, veldu <strong>Google Meet</strong>, <strong>Jitsi</strong> eða <strong>Microsoft Teams</strong>. Ekki er hægt að velja þjónustuveitu sem er ekki sett upp fyrir Nessie þitt. Sjá <calls>Símtöl</calls>.",
+      "Ef vistaða þjónustan er ekki tiltæk skaltu velja þjónustu sem er tiltæk fyrir næsta símtal."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Leyndarmál</strong>: <strong>Tiltækir lyklar</strong>."
     ],
     "after": [
-      "Grá lína segir hver getur opnað þá stillingu."
+      "Grá lína segir hver getur opnað þá stillingu. Tímabelti opnar prófíl fyrirtækisins þar sem þú sérð sjálfgefin tímabelti fyrirtækisins og núverandi teymis."
     ]
   },
   "profile": {

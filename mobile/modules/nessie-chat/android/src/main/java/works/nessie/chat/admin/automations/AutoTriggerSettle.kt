@@ -43,7 +43,7 @@ internal class AutoTriggerSettle(private val model: AutoTriggerModel) {
     fun settled(start: AutoTriggerForm, put: (AutoTriggerForm) -> Unit): AutoTriggerForm {
         var form = whom(start)
         put(form)
-        if (!form.workflow && model.channels.none { it.id == form.channelId }) {
+        if (model.creating && !form.workflow && model.channels.none { it.id == form.channelId }) {
             form = form.copy(channelId = model.channels.firstOrNull()?.id.orEmpty())
             put(form)
         }

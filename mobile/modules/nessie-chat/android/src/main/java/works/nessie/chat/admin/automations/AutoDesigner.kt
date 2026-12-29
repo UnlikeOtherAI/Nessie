@@ -93,6 +93,11 @@ private class AutoStepPage(private val session: AdminSession, draft: AutoStepDra
         if (model.saving) loading("saving", adminText("workflows.saving"))
         else if (message != null && error == null) notice("saved", message)
         val blocked = !model.savable || model.saving
+        if (model.canRetrySave) {
+            button("retry-save", adminText("common.autosave.retry")) {
+                autoLaunch { model.save(AutoDesignerModel.Mode.Manual) }
+            }
+        }
         if (model.id == null) {
             button("create", adminText("workflows.createWorkflow"), disabled = blocked) {
                 autoLaunch { model.save(AutoDesignerModel.Mode.Manual) }

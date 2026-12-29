@@ -430,7 +430,7 @@
     "searchError": "Impossibile cercare i repository GitHub.",
     "searching": "Ricerca dei repository…",
     "noRepositories": "Nessun repository trovato. Prova con proprietario/repository.",
-    "searchIncomplete": "Ci sono altri repository corrispondenti. Restringi la ricerca.",
+    "searchIncomplete": "GitHub ha restituito risultati incompleti. Prova una ricerca più specifica.",
     "done": "Fatto",
     "perRepository": "Pull request per repository",
     "sort": "Ordina per",
@@ -452,6 +452,8 @@
     "updated": "Aggiornato {{time}}"
   },
   "newSession": {
+    "agentMissing": "Questo computer non offre più {{agent}}. Scegli un altro agente di programmazione.",
+    "optionsFailed": "Impossibile caricare le cartelle e i modelli per una nuova sessione.",
     "action": "Nuova sessione",
     "title": "Nuova sessione",
     "description": "L’agente di programmazione lavora a tuo nome su {{computer}}, nella cartella che scegli. L’assistente personale avvia la sessione.",
@@ -468,7 +470,7 @@
     "openConversation": "Apri la conversazione",
     "openAgents": "Apri gli agenti del computer",
     "sendRefused": "Nessie non ha accettato questo avvio. Modifica i dettagli e riavvialo.",
-    "sendFailed": "L’avvio non ha raggiunto Nessie. Riprova: non partirà due volte.",
+    "sendFailed": "Nessie non ha confermato l’avvio. Riprova per inviare di nuovo la stessa richiesta senza avviare una seconda sessione.",
     "message": "Avvia una sessione {{agent}} su {{computer}} in {{folder}} con il compito qui sotto. La seguirò in Dev, quindi non serve che la controlli.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "Il computer deve essere online per avviare una sessione di programmazione.",
@@ -1017,7 +1019,8 @@
     "limit": {
       "title": "Quante sessioni contemporaneamente",
       "description": "Il numero massimo di sessioni di programmazione che possono essere eseguite qui contemporaneamente, comprese quelle di supporto. Un avvio oltre questo numero viene rifiutato, per evitare di sovraccaricare la macchina.",
-      "label": "Sessioni contemporanee"
+      "label": "Sessioni contemporanee",
+      "invalid": "Inserisci un numero intero da 1 a {{max}}."
     },
     "lend": {
       "label": "Presta al team",

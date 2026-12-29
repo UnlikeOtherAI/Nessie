@@ -10,7 +10,8 @@
       "Oscail <strong>Dev</strong> sa phríomh-chliathán, faoi <strong>Projects</strong> (Tionscadail). Osclaíonn sé ar <strong>Work</strong> (Obair).",
       "Tá sé ag roghchlár Dev seacht leathanach, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> agus <strong>Model preferences</strong>, agus ansin <strong>Needs you</strong> agus <strong>Tickets in progress</strong> le sraith amháin do gach ticéad. Tá do sheisiúin T3 Code faoi <strong>T3 Sessions</strong> ina ndiaidh; brúigh é chun an liosta a oscailt nó a dhúnadh.",
       "Ar iOS agus Android, oscail Dev agus tapáil <strong>Sessions</strong>, faoi <strong>Machines</strong>. Tá an liosta agus gach seisiún mar atá siad in T3 Code. Cuardaigh, nó scag de réir ríomhaire nó tionscadail, agus svaidhpeáil ró nó coinnigh síos é chun é a eagrú. I seisiún, filleann obair chríochnaithe isteach in aon líne amháin agus fanann glaonna uirlisí i bhfolach go dtí go dtapálann tú iad. Tapáil an tsamhail faoi do theachtaireacht chun í a athrú, ceanáin a mharcáil nó a roghanna a shocrú. Teastaíonn an Nessie Computer is déanaí le haghaidh ceanán agus roghanna. Agus an gníomhaire ag obair, treoraíonn Seol é. Coinnigh Seol síos chun an teachtaireacht a chur sa scuaine don chéad chasadh eile.",
-      "Osclaítear leathanach meaisín óna shraith ar <strong>Machines</strong>. Tá na cluaisíní <strong>Monitor</strong> (Monatóireacht), <strong>Computer sessions</strong> (Seisiúin ríomhaire) agus <strong>Availability</strong> (Infhaighteacht) air, agus <strong>Pause all work</strong> (Cuir an obair ar fad ar sos) ag a bharr. Taispeánann <strong>Monitor</strong> úsáid an phróiseálaí agus na grafaice le 60 soicind anuas i gcairt; sna haipeanna fóin agus táibléid, teagmhaigh leis an gcairt chun nóiméad ar leith a léamh."
+      "Osclaítear leathanach meaisín óna shraith ar <strong>Machines</strong>. Tá na cluaisíní <strong>Monitor</strong> (Monatóireacht), <strong>Computer sessions</strong> (Seisiúin ríomhaire) agus <strong>Availability</strong> (Infhaighteacht) air, agus <strong>Pause all work</strong> (Cuir an obair ar fad ar sos) ag a bharr. Taispeánann <strong>Monitor</strong> úsáid an phróiseálaí agus na grafaice le 60 soicind anuas i gcairt; sna haipeanna fóin agus táibléid, teagmhaigh leis an gcairt chun nóiméad ar leith a léamh.",
+      "Mura n-oibríonn nasc chuig ríomhaire, téigh ar ais chuig liosta na meaisíní agus roghnaigh an ríomhaire ansin."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "In Dev, oscail do sheisiún áitiúil T3 Code chun teachtaireachtaí níos sine a léamh, treoracha a sheoladh nó rith a stopadh. Ní gá duit síniú isteach arís. Scrollaigh suas i seisiún T3 Code chun teachtaireachtaí níos sine a lódáil go huathoibríoch.",
       "<strong>Gnáthshnáithe T3 Code is ea snáithe a thosaíonn Nessie do thicéad.</strong> Feictear é in aipeanna T3 Code féin in aice le snáitheanna eile an fhorbróra, agus tugtar ainm an tionscadail agus na hoibre air, mar shampla <strong>Suíomh gréasáin: Deisigh an fhoirm sínithe isteach</strong>. Déanann snáithe amháin an ticéad ar fad: an cód, na tástálacha agus athbhreithniú an athraithe. Taispeánann an ticéad an brainse oibre agus an tsamhail a úsáideadh sa rith deireanach. Má chailltear an nasc, lean ar aghaidh sa seisiún céanna. Teastaíonn athbhreithniú nua gach uair a sheoltar athruithe. Ceadaíonn úinéir an ríomhaire gach iarratas ar shocrú ar leithligh. In Dev, ní féidir ach snáitheanna na dticéad a léamh."
     ],
-    "native": "Liostaíonn Dev seisiúin T3 Code. Oibríonn seisiúin códaithe a ritheann Nessie Computer féin mar a bhí: oscail ceann acu ón ticéad nó ón gcomhrá a thosaigh é.",
+    "native": "Liostaíonn Dev seisiúin T3 Code. Oibríonn seisiúin códaithe a ritheann Nessie Computer féin mar a bhí: oscail ceann acu ón ticéad nó ón gcomhrá a thosaigh é. Mura n-athnuaitear an seisiún ar an ngréasán, roghnaigh <strong>Bain triail eile as</strong> sula bhfreagraíonn tú.",
     "personal": "Oscail do sheisiún pearsanta ó Dev → Obair → Seisiúin T3. Agus é ar siúl, cuir teachtaireacht sa scuaine don chéad chasadh eile nó treoraigh an casadh reatha. Má chuirtear isteach ar an seoladh, bain triail eile as an iarratas céanna. Is féidir an stair shábháilte a léamh as líne. Athnuaigh an liosta nuair a fhilleann an nasc."
   },
   "work": {
     "title": "Féach cé na ticéid atá á bhforbairt",
     "intro": "Liostaíonn <strong>Work</strong> na ticéid atá á bhforbairt ag gníomhairí, agus iad siúd a bhfuil tú de dhíth orthu ar dtús.",
     "steps": [
-      "Oscail <strong>Dev → Work</strong>. Tá <strong>In progress</strong> (Ar siúl) roghnaithe. Roghnaigh <strong>Done</strong> (Déanta) chun ticéid a bhfuil a bhforbairt críochnaithe a fheiceáil.",
+      "Oscail <strong>Dev → Work</strong>. Tá <strong>In progress</strong> (Ar siúl) roghnaithe. Roghnaigh <strong>Done</strong> (Déanta) chun ticéid a bhfuil a bhforbairt críochnaithe a fheiceáil. Is féidir leat na ticéid seo a oscailt fiú mura bhfuil ríomhaire ar bith ceangailte.",
       "Léigh gach sraith: eochair, tionscadal agus teideal an ticéid; a <strong>Stage</strong> (Céim) agus, faoi, cén fáth a bhfuil sé ansin; cé atá <strong>Working on it</strong> (Ag obair air), le líon na seisiún agus an meaisín; agus a <strong>Pull request</strong> (Iarratas tarraingthe) le staid a sheiceálacha.",
       "Féach ar <strong>Needs you</strong> sa roghchlár, nó ar an gcéim <strong>Needs you</strong> sa liosta. Tá na ticéid sin ag fanacht le freagra nach féidir ach leatsa a thabhairt.",
       "Oscail sraith chun forbairt an ticéid sin a fheiceáil."
     ],
-    "allSessions": "Faoin liosta ticéad, taispeánann <strong>T3 Sessions</strong> do sheisiúin T3 Code ó gach ríomhaire a thaispeánann iad, leis an ríomhaire, badóg an tionscadail, dath na stádais, líon na PR agus deilbhín an mhodheil do gach sraith. Fad a bhíonn ríomhaire as líne, fanann a liosta deiridh anseo.",
+    "allSessions": "Faoin liosta ticéad, taispeánann <strong>T3 Sessions</strong> do sheisiúin T3 Code ó gach ríomhaire a thaispeánann iad, leis an ríomhaire, badóg an tionscadail, dath na stádais, líon na PR agus deilbhín an mhodheil do gach sraith. Fad a bhíonn ríomhaire as líne, fanann a liosta deiridh anseo. Mura lódálann liosta seisiún ar an ngréasán, roghnaigh Bain triail eile as. Fanann na seisiúin atá lódáilte cheana le feiceáil. Ní féidir ach liostaí sábháilte seisiún T3 a léamh go dtí go n-éireoidh leis an athnuachan.",
     "figure": {
       "alt": "Leathanach Work i Dev: liosta ticéad lena gcéim, an gníomhaire agus na seisiúin atá ag obair orthu, agus a n-iarratas tarraingthe. Tá dhá thicéad ag an mbarr marcáilte Needs you.",
       "caption": "Liostaíonn Work na ticéid atá á bhforbairt. Tagann na cinn atá ag fanacht leat ar dtús."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Socraigh cathain a oibríonn meaisín agus cé mhéad",
-    "intro": "Oscail an meaisín ó <strong>Machines</strong> agus roghnaigh an cluaisín <strong>Availability</strong>. Sábháiltear athruithe de réir mar a dhéanann tú iad.",
+    "intro": "Oscail an meaisín ó <strong>Machines</strong> agus roghnaigh an cluaisín <strong>Availability</strong>. Sábháiltear athruithe de réir mar a dhéanann tú iad. Mura lódáiltear na socruithe ar an ngréasán, roghnaigh <strong>Bain triail eile as</strong> ar an gcluaisín céanna. Is féidir leat socruithe eile a shábháil agus na huaireanta á líonadh agat. Má mhúchann tú seisiúin nó tógálacha ansin, fanann an sceideal deireanach a sábháladh i bhfeidhm. I mód inléite amháin, feiceann tú na socruithe a sábháladh.",
     "steps": [
       "Faoi <strong>What this machine is</strong> (Cén sórt meaisín é seo), roghnaigh <strong>A personal computer</strong> (Ríomhaire pearsanta) (tagann obair an úinéara ar dtús) nó <strong>A team machine</strong> (Meaisín foirne) (coinnithe d’obair na foirne; téann ticéid anseo ar dtús).",
       "Faoi <strong>Coding sessions</strong>, casann <strong>Agents may work on tickets here</strong> (Féadfaidh gníomhairí oibriú ar thicéid anseo) obair ar thicéid air nó as.",
       "Faoi <strong>When</strong> (Cathain), roghnaigh <strong>Any time</strong> (Am ar bith), <strong>Only during these hours</strong> (Le linn na n-uaireanta seo amháin) nó <strong>Not during these hours</strong> (Ní le linn na n-uaireanta seo), ansin cuir tic leis na laethanta agus socraigh amanna gach lae agus an <strong>Time zone</strong> (Crios ama). Chun ríomhaire oibre a úsáid san oíche agus ag an deireadh seachtaine, roghnaigh <strong>Not during these hours</strong> agus cuir isteach d’uaireanta oibre. Ar Android, cuardaigh an crios ama de réir cathrach.",
-      "Faoi <strong>How many at once</strong> (Cé mhéad ag an am céanna), socraigh <strong>Sessions at once</strong> (Seisiúin ag an am céanna): an líon is mó seisiún códaithe a fhéadfaidh rith le chéile ar an meaisín, seisiúin chúnta san áireamh.",
+      "Faoi <strong>How many at once</strong> (Cé mhéad ag an am céanna), socraigh <strong>Sessions at once</strong> (Seisiúin ag an am céanna): an líon is mó seisiún códaithe a fhéadfaidh rith le chéile ar an meaisín, seisiúin chúnta san áireamh. Cuir isteach slánuimhir ó 1 go 64. Ar an ngréasán, sábháiltear na socruithe eile agus an uimhir seo á ceartú agat.",
       "Ar ríomhaire pearsanta, cas air <strong>Lend to the team</strong> (Tabhair ar iasacht don fhoireann) chun ligean do thicéid foirne rith air le linn na n-uaireanta thuas.",
       "Faoi <strong>Builds</strong>, is iad <strong>Builds may run on this machine</strong> (Féadfaidh tógálacha rith ar an meaisín seo) agus a uaireanta féin a shocraíonn an féidir le tógálacha agus tástálacha na foirne rith ansin."
     ],
@@ -128,7 +129,7 @@
     "intro": "Úsáid é seo nuair is gá meaisín a stopadh anois: tá sé uait ar ais, tá rud éigin ag dul amú, nó tá sé ar tí a bheith bogtha.",
     "steps": [
       "Oscail an meaisín ó <strong>Machines</strong>.",
-      "Brúigh <strong>Pause all work</strong> ag an mbarr agus roghnaigh <strong>For 1 hour</strong> (Ar feadh 1 uair an chloig), <strong>Until tomorrow at 08:00</strong> (Go dtí 08:00 amárach) nó <strong>Until I resume it</strong> (Go dtí go n-atosóidh mé é).",
+      "Brúigh <strong>Pause all work</strong> ag an mbarr agus roghnaigh <strong>For 1 hour</strong> (Ar feadh 1 uair an chloig), <strong>Until tomorrow at 08:00</strong> (Go dtí 08:00 amárach) nó <strong>Until I resume it</strong> (Go dtí go n-atosóidh mé é). Maireann sos uair an chloig 60 nóiméad fiú nuair a athraítear na cloig. Is de réir am áitiúil do ghléis a ríomhtar 08:00 amárach.",
       "Stopann céimeanna atá ar siúl. Coinnítear seisiúin agus a bhfillteáin. Deir an leathanach cé a chuir an meaisín ar sos agus go dtí cén uair, mar shampla “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Chuir Marta an obair ar fad ar an meaisín seo ar sos go dtí 7 Nollaig 2026, 11:00), taispeánann an meaisín <strong>Paused</strong> (Ar sos) ar Machines, agus taispeánann a thicéid <strong>Paused</strong> ar Work.",
       "Chun tosú arís, brúigh <strong>Resume work</strong> (Atosaigh an obair). Tagann deireadh le sos ama leis féin freisin."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Roghnaigh na samhlacha agus leibhéil iarrachta is fearr le gníomhairí",
-    "intro": "Oscail <strong>Dev → Roghanna samhlacha</strong> — nó brúigh <strong>Roghhanna samhlacha</strong> ag barr <strong>Obair</strong> nó <strong>Meaisíní</strong> — chun a shocrú cén tsamhail agus cén leibhéal iarrachta a roghnaíonn gníomhairí códaithe d’fhoirne. Sábháiltear athruithe go huathoibríoch. Caith leis an tábla mar threoir tosaigh: féadfaidh gníomhairí imeacht uaidh nuair a éilíonn riosca an taisc, cumas nó samhail níos nuaí atá ar fáil é.",
+    "intro": "Oscail <strong>Dev → Roghanna samhlacha</strong> — nó brúigh <strong>Roghhanna samhlacha</strong> ag barr <strong>Obair</strong> nó <strong>Meaisíní</strong> — chun a shocrú cén tsamhail agus cén leibhéal iarrachta a roghnaíonn gníomhairí códaithe d’fhoirne. Sábháiltear athruithe go huathoibríoch. Caith leis an tábla mar threoir tosaigh: féadfaidh gníomhairí imeacht uaidh nuair a éilíonn riosca an taisc, cumas nó samhail níos nuaí atá ar fáil é. Mura lódálann na sainroghanna, roghnaigh Bain triail eile as chun iad a iarraidh arís. Ar an ngréasán, is féidir leat scriosadh ró a chealú agus an t-athrú á shábháil. Má theipeann ar an sábháil, seolann Bain triail eile as na hathruithe is déanaí uait.",
     "steps": [
       "Seiceáil <strong>Samhlacha ar fáil</strong> ag an mbarr chun na samhlacha agus na leibhéil iarrachta cruinne ó ríomhairí ceangailte agus óstaigh áitiúla a fheiceáil.",
       "Cuir an tábla <strong>Tosaíocht</strong> in ord trí shraitheanna a tharraingt nó na cnaipí suas agus síos a úsáid. Má oireann dhá shraith chomh maith céanna, buann an tsraith is airde.",
@@ -407,17 +408,17 @@
       "Roghnaigh <strong>Athnuaigh</strong> chun na seiceálacha a léamh arís."
     ],
     "after": [
-      "Sábhálfar rogha na stórtha, an teorainn agus an t-ord sórtála ar an ngléas a úsáideann tú. Mura bhféadfaí roinnt torthaí a léamh, deir an leathanach go bhféadfadh an liosta a bheith neamhiomlán agus ní thuairiscíonn sé mar rathúil iad."
+      "Sábhálfar rogha na stórtha, an teorainn agus an t-ord sórtála ar an ngléas a úsáideann tú. Mura bhféadfaí roinnt torthaí a léamh, deir an leathanach go bhféadfadh an liosta a bheith neamhiomlán agus ní thuairiscíonn sé mar rathúil iad. Má theipeann ar an gcuardach stórtha nó má bhíonn na torthaí neamhiomlán, bain triail eile as gan do roghanna a athrú."
     ]
   },
   "t3Permissions": {
     "title": "Ceadaigh do T3 rith ar ríomhaire, agus stair T3 a allmhairiú",
     "text": [
-      "Tá na céimeanna seo do ríomhairí Windows, ó chluaisín <strong>Sessions</strong> an ríomhaire. Tagann na hiarratais ó Nessie Computer ar an meaisín sin, agus mar sin ní liostáiltear aon rud go dtairgeann sé ceann."
+      "Tá na céimeanna seo do ríomhairí Windows, ó chluaisín <strong>Sessions</strong> an ríomhaire. Tagann na hiarratais ó Nessie Computer ar an meaisín sin, agus mar sin ní liostáiltear aon rud go dtairgeann sé ceann. Tá cúig nóiméad agat chun an t-iarratas a dheimhniú agus a cheadú. Tagann deireadh leis an gcead a luaithe a chúlghaireann tú é, fiú má tá an dáta éaga bunaidh níos déanaí."
     ],
     "steps": [
       "Oscail an ríomhaire, roghnaigh <strong>Sessions</strong> agus roghnaigh <strong>T3 execution permission</strong>.",
-      "Faoi <strong>Lig do T3 rith ar an ríomhaire seo</strong>, roghnaigh <strong>Review request</strong> ar iarratas atá ar fáil.",
+      "Oscail cead lena fheiceáil an bhfuil sé ceadaithe, imithe in éag nó cúlghairthe. Roghnaigh <strong>Close</strong> chun an t-amharc stádais a fhágáil. Le haghaidh iarratas nua, roghnaigh <strong>Review request</strong>.",
       "Deimhnigh an t-iarratas sa dialóg chosanta Nessie Computer ar an ríomhaire, agus athnuaigh an leathanach ansin.",
       "Cuir isteach an cód logála isteach agus roghnaigh <strong>Approve for this team</strong>. Maireann an cead suas le 24 uair an chloig. Cuireann <strong>Revoke permission</strong> deireadh leis, ach ní chuireann sé an obair a rith cheana ar ais.",
       "Chun seisiúin T3 a bhí ann roimhe a thabhairt chugat, roghnaíonn úinéir an ríomhaire <strong>Import T3 history</strong>, ansin <strong>Request permission</strong> le haghaidh foinse a thairgeann an ríomhaire, ansin <strong>Review permission</strong> agus ceadaíonn sé leis an cód logála isteach. Ina dhiaidh sin, seol an iarratas <strong>Import retained T3 history</strong> agus deimhnigh é i Nessie Computer."

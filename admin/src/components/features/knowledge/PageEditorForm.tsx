@@ -19,6 +19,14 @@ export type PageFormValues = {
   title: string
 }
 
+// Both knowledge page write contracts validate the trimmed title and comment.
+export const DOCUMENT_COMMENT_LIMIT = 1000
+export const documentTitleIssue = (title: string): 'titleRequired' | 'titleTooLong' | undefined => {
+  const trimmed = title.trim()
+  if (!trimmed) return 'titleRequired'
+  return trimmed.length > 240 ? 'titleTooLong' : undefined
+}
+
 type ParentOption = { depth: number; page: KnowledgePageRecord }
 
 const parentOptions = (pages: KnowledgePageRecord[]): ParentOption[] => {
@@ -93,6 +101,7 @@ export const PageEditorForm = ({
   page,
   pages,
   plainFormatting = false,
+  reloading = false,
   showChangeComment,
   spaceName,
   titleError,
@@ -115,6 +124,8 @@ export const PageEditorForm = ({
   pages: KnowledgePageRecord[]
   /** The rich editor's plain formatting row (`RichTextEditor` → `plain`). */
   plainFormatting?: boolean
+  /** A rejected revision must be replaced before another edit can be accepted. */
+  reloading?: boolean
   showChangeComment: boolean
   spaceName: string
   titleError?: string
@@ -161,7 +172,7 @@ export const PageEditorForm = ({
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto" inert={reloading}>
       <div
         className="kb-editor-body relative mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16"
         ref={bodyRef}
@@ -289,6 +300,7 @@ export const PageEditorForm = ({
             <input
               aria-label={t('changeComment')}
               className="min-w-0 flex-1 border-none bg-transparent py-2 text-sm text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+              maxLength={DOCUMENT_COMMENT_LIMIT}
               onChange={(event) => onChange({ changeComment: event.target.value })}
               placeholder={t('changeCommentPlaceholder')}
               value={changeComment}

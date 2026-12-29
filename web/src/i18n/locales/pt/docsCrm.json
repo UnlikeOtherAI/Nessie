@@ -8,7 +8,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Pessoas</strong> lista todos. Abra a linha para mostrar cada fase do ciclo de vida em separado.",
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Pessoas</strong> mostra todas as pessoas. Use a seta junto a Pessoas para ver as fases do ciclo de vida. Se não aparecer nenhuma, o menu explica porquê.",
       "Em <strong>Contactos</strong> encontra também <strong>Ainda não está no seu CRM</strong>, <strong>Formulários de contacto</strong>, as suas <strong>Listas</strong> e, quando existem, as <strong>Sugestões de fusão</strong>.",
       "<strong>Clientes</strong> › <strong>Empresas</strong> tem <strong>Todas</strong> para as empresas e <strong>Localizações</strong> para as suas lojas, escritórios e instalações.",
       "Numa conversa, os dados do cliente ao lado têm <strong>Abrir pessoa</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Antes de começar",
     "items": [
-      "O CRM da sua equipa é o DeepCRM, ligado automaticamente à sua equipa. Se uma página indicar que os registos de clientes não estão configurados, um proprietário ou administrador da equipa carrega em <strong>Verificar ligação ao CRM</strong>, que abre a página da aplicação DeepCRM."
+      "O CRM da sua equipa é o DeepCRM, ligado automaticamente à sua equipa. Se uma página indicar que os registos de clientes não estão configurados, um proprietário ou administrador da equipa carrega em <strong>Verificar ligação ao CRM</strong>, que abre a página da aplicação DeepCRM. O calendário também mostra esta mensagem se procurar um cliente antes de os registos de clientes da equipa estarem configurados."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Agrupar pessoas em listas",
     "text": [
-      "Uma lista é um grupo com nome de contactos para uma finalidade, como os convidados de uma oficina ou uma folha de chamadas. Um contacto pode estar em várias listas, e toda a equipa as vê. Carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> › <strong>Nova lista</strong>, dê-lhe um <strong>Nome</strong> e carregue em <strong>Criar lista</strong>. Acrescente pessoas com <strong>Adicionar à lista</strong> nas suas linhas.",
+      "Uma lista é um grupo com nome de contactos para uma finalidade, como os convidados de uma oficina ou uma folha de chamadas. Um contacto pode estar em várias listas, e toda a equipa as vê. Carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> › <strong>Nova lista</strong>, dê-lhe um <strong>Nome</strong> e carregue em <strong>Criar lista</strong>. Acrescente pessoas com <strong>Adicionar à lista</strong> nas suas linhas. Na versão Web, selecione o nome da lista para o editar. Prima Enter para guardar ou Esc para cancelar.",
       "A página de uma lista é onde começa uma <newsletters>newsletter</newsletters> ou um <outreach>lote de prospeção</outreach> para ela. Eliminar uma lista mantém todos os seus membros como contactos."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Abra alguém a partir de <strong>Pessoas</strong>. A <strong>Visão geral</strong> mostra quem é, os seus seguimentos, a última nota e as suas relações. A <strong>Linha temporal</strong> é o histórico: carregue em <strong>Adicionar nota</strong>, ou em <strong>Registar interação</strong> para uma chamada, reunião ou email. As <strong>Conversas</strong> listam todas as conversas com essa pessoa em todos os canais, e os <strong>Detalhes</strong> guardam os seus campos.",
       "Pressione <strong>Adicionar acompanhamento</strong> para algo a fazer mais tarde. Ele aparece em <strong>Clientes</strong> › <strong>Tarefas</strong>.",
-      "Ao associar um endereço a um registo, pode ver mais resultados ou criar um registo sem sair da pesquisa."
+      "Ao associar um endereço a um registo, pode ver mais resultados ou criar um registo sem sair da pesquisa. Ao associar ou unir contactos, os resultados anteriores desaparecem assim que alterar o texto da pesquisa. Se a pesquisa falhar, pode tentar novamente.",
+      "Se os endereços de e-mail ou os números de telefone associados não forem carregados, tente novamente na ficha da pessoa. Os restantes campos continuam visíveis."
     ],
     "figure": {
       "alt": "O registo de uma pessoa no CRM, com os seus dados, a fase do ciclo de vida, os seguimentos e a última nota.",
@@ -61,19 +62,19 @@
     "text": [
       "Vá a <strong>Empresas</strong> › <strong>Todas</strong> e carregue em <strong>Adicionar empresa</strong>. Um registo de empresa tem <strong>Detalhes</strong>, <strong>Próximos passos</strong> e <strong>Relações</strong>. Quando o seu CRM tem configurados os tipos de registo correspondentes, <strong>Pessoas</strong> e <strong>Localizações</strong> mostram os seus colaboradores e instalações. Em <strong>Localizações</strong>, <strong>Adicionar localização</strong> regista uma loja, escritório ou instalação.",
       "Se <strong>Localizações</strong> indicar que o CRM da sua equipa ainda não está configurado para elas, peça a um proprietário ou administrador da equipa que abra <strong>Clientes</strong>. Depois, a configuração conclui-se automaticamente.",
-      "Use os controlos abaixo da lista para consultar mais empresas e localizações na sua equipa.",
-      "Abra as <strong>Relações</strong> para ver ou ligar registos existentes. Cada <strong>Relação</strong> lê-se como uma frase que mostra quem se relaciona com quem: <strong>Contactos → trabalha em → Harbour Bakery</strong>. Carregue em <strong>Escolher em Contactos</strong>, escolha a pessoa, depois confirme <strong>Isto vai ligar</strong> antes de carregar em <strong>Ligar registo</strong>. <strong>Alterar</strong> reabre a pesquisa; <strong>Cancelar</strong> fecha-a sem acrescentar uma ligação. Algumas relações permitem escolher primeiro um tipo de registo. <strong>Desligar</strong> remove apenas a ligação e mantém o registo. Os nomes das relações e os tipos de registo vêm do seu CRM. Definições com nomes idênticos mantêm ligações separadas; verifique os registos ligados abaixo, e pergunte a um administrador do CRM se não tiver a certeza de qual definição usar. Para navegar por todos os registos do tipo atual, abra <strong>Detalhes</strong> → <strong>Abrir diretório de registos</strong>."
+      "Use os controlos abaixo da lista para consultar mais empresas e localizações na sua equipa. Se a lista não carregar, pode tentar novamente sem perder a pesquisa.",
+      "Abra as <strong>Relações</strong> para ver ou ligar registos existentes. Cada <strong>Relação</strong> lê-se como uma frase que mostra quem se relaciona com quem: <strong>Contactos → trabalha em → Harbour Bakery</strong>. Carregue em <strong>Escolher em Contactos</strong>, escolha a pessoa, depois confirme <strong>Isto vai ligar</strong> antes de carregar em <strong>Ligar registo</strong>. <strong>Alterar</strong> reabre a pesquisa; <strong>Cancelar</strong> fecha-a sem acrescentar uma ligação. Algumas relações permitem escolher primeiro um tipo de registo. <strong>Desligar</strong> remove apenas a ligação e mantém o registo. Os nomes das relações e os tipos de registo vêm do seu CRM. Definições com nomes idênticos mantêm ligações separadas; verifique os registos ligados abaixo, e pergunte a um administrador do CRM se não tiver a certeza de qual definição usar. Para navegar por todos os registos do tipo atual, abra <strong>Detalhes</strong> → <strong>Abrir diretório de registos</strong>. Se a pesquisa no CRM falhar, tente novamente com o mesmo texto e tipo de registo. A ligação mantém-se inalterada."
     ]
   },
   "tidy": {
     "title": "Mantenha os registos organizados",
     "items": [
-      "<strong>Ainda não está no seu CRM</strong> lista as pessoas que lhe escreveram mas ainda não têm registo. Carregue em <strong>Ligar</strong> para as associar à pessoa certa, ou em <strong>Criar pessoa</strong>.",
-      "Abra <strong>Sugestões de mesclagem</strong> em <strong>Contatos</strong> ou use o cartão no <strong>Painel</strong>. Confira por que os registros foram associados, como um número de telefone, endereço de e-mail ou nome compartilhado. <strong>Mesclar</strong> abre uma revisão na qual você escolhe qual contato manter. <strong>Desfazer mesclagem</strong> desfaz uma mesclagem. <strong>Vincular</strong> abre o contato para que você escolha seu registro de CRM. Descarte uma sugestão para removê-la da lista aberta.",
+      "<strong>Ainda não está no seu CRM</strong> lista as pessoas que lhe escreveram mas ainda não têm registo. Carregue em <strong>Ligar</strong> para as associar à pessoa certa, ou em <strong>Criar pessoa</strong>. Na versão web, os resultados anteriores desaparecem assim que inicia uma nova pesquisa ou altera um filtro.",
+      "Abra <strong>Sugestões de mesclagem</strong> em <strong>Contatos</strong> ou use o cartão no <strong>Painel</strong>. Confira por que os registros foram associados, como um número de telefone, endereço de e-mail ou nome compartilhado. <strong>Mesclar</strong> abre uma revisão na qual você escolhe qual contato manter. <strong>Desfazer mesclagem</strong> desfaz uma mesclagem. <strong>Vincular</strong> abre o contato para que você escolha seu registro de CRM. Descarte uma sugestão para removê-la da lista aberta. Para reabrir uma sugestão, procure-a na lista de sugestões descartadas.",
       "Quando um cliente menciona um novo dado numa mensagem — um novo colega, um número de telefone —, um bloco <strong>Encontrado nesta mensagem</strong> oferece acrescentá-lo. Carregue em <strong>Adicionar</strong>, ou dispense-o.",
       "Os <strong>Campos</strong>, no topo de Pessoas e Empresas, permitem que um proprietário ou administrador da equipa acrescente campos personalizados, como um número de sócio ou uma data de contrato.",
       "Abra uma pessoa ou empresa e escolha <strong>Eliminar</strong> nas ações da página (em <strong>Mais</strong> nos ecrãs estreitos). Confirme para a retirar das vistas ativas sem a apagar. As regras de relação podem bloquear a eliminação ou também remover registos e ligações relacionados. As notas são registos independentes: use <strong>Abrir registo</strong> numa entrada da Linha temporal para a eliminar separadamente.",
-      "Para recuperar uma pessoa, abra <strong>Pessoas</strong> → <strong>Eliminadas</strong>. Os diretórios de empresas e de outros registos têm <strong>Mostrar registos</strong> → <strong>Eliminados</strong>. Abra o registo e escolha <strong>Restaurar</strong>. Recarregar mantém a vista selecionada. O DeepCRM verifica a sua permissão atual e pode recusar uma restauração que entre em conflito com os registos ou as ligações atuais.",
+      "Para recuperar uma pessoa, abra <strong>Pessoas</strong> → <strong>Eliminadas</strong>. Os diretórios de empresas e de outros registos têm <strong>Mostrar registos</strong> → <strong>Eliminados</strong>. Abra o registo e escolha <strong>Restaurar</strong>. Recarregar mantém a vista selecionada. O DeepCRM verifica a sua permissão atual e pode recusar uma restauração que entre em conflito com os registos ou as ligações atuais. Se não houver resultados, limpe a pesquisa para ver todos os registos eliminados. Se houver um problema com a configuração do CRM, a mensagem indica quem o pode resolver.",
       "Se o CRM pedir confirmação, reveja-a antes de carregar em <strong>Confirmar</strong>. Fechar mantém a ação pendente disponível neste separador do navegador, depois de recarregar. Se uma resposta se perder, use <strong>Verificar registo</strong>; o Nessie lê o registo original sem repetir a alteração. Um resultado desconhecido continua desconhecido até poder ser verificado.",
       "Um pedido ao CRM que precise da aprovação de um administrador diferente continua bloqueado aqui, mesmo depois de recarregar. Esta página não consegue retomar essa aprovação, porque a sua continuação não foi guardada. Peça a um administrador do CRM elegível que reveja o registo em separado. <strong>Verificar registo</strong> lê apenas o estado atual do registo; não aprova o pedido."
     ]

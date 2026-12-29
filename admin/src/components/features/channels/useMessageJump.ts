@@ -1,5 +1,5 @@
 import { virtualTranscriptFor } from '../../../lib/virtual-transcript'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { notifyMutationError } from '../../../providers/ToastProvider'
@@ -27,28 +27,36 @@ export const useMessageJump = ({
   const intent = useConsumedIntent('messageId', { enabled })
   const [request, setRequest] = useState<{ id: string; serial: number; scope: string } | null>(null)
   const serial = useRef(0)
-  const consumed = useRef('')
+  const consumedIntent = useRef(0)
+  const consumedAddress = useRef('')
   const completed = useRef(0)
   const attemptedPage = useRef('')
   const [failedPage, setFailedPage] = useState('')
   const [selected, setSelected] = useState<{ element: HTMLElement; serial: number } | null>(null)
-  const jumpToMessage = useCallback((id: string) => {
-    setRequest({ id, serial: ++serial.current, scope: scopeKey })
-  }, [scopeKey])
   const stateId = (location.state as { highlightMessageId?: unknown } | null)?.highlightMessageId
+  const addressId = new URLSearchParams(location.search).get('message')
+    ?? (typeof stateId === 'string' ? stateId : null)
+  // A copied link is part of the address. A one-shot alert is stripped by
+  // navigation, so removing its messageId must not interrupt the lookup.
+  const scope = JSON.stringify([scopeKey, location.pathname, addressId])
+  const jumpToMessage = useCallback((id: string) => {
+    setRequest({ id, serial: ++serial.current, scope })
+  }, [scope])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // A covered feed can remain mounted. Discard its pending pagination and
+    // highlight so Back cannot revive them in a later visit.
+    setRequest(current => enabled && current?.scope === scope ? current : null)
+    const freshIntent = intent.serial !== consumedIntent.current
+    consumedIntent.current = intent.serial
     if (!enabled) return
-    const permalink = new URLSearchParams(location.search).get('message')
-    const id = permalink ?? (typeof stateId === 'string' ? stateId : intent.value)
-    const arrival = permalink ? `link:${location.key}:${scopeKey}`
-      : typeof stateId === 'string' ? `state:${location.key}` : `intent:${intent.serial}`
-    if (!id || arrival === consumed.current) return
-    consumed.current = arrival
-    jumpToMessage(id)
-  }, [enabled, intent.serial, intent.value, jumpToMessage, location.key, location.search, scopeKey, stateId])
+    const address = addressId ? `${location.key}:${scope}` : ''
+    if (addressId && address !== consumedAddress.current) jumpToMessage(addressId)
+    else if (!addressId && freshIntent && intent.value) jumpToMessage(intent.value)
+    consumedAddress.current = address
+  }, [addressId, enabled, intent.serial, intent.value, jumpToMessage, location.key, scope])
 
-  const active = enabled && request?.scope === scopeKey ? request : null
+  const active = enabled && request?.scope === scope ? request : null
   const revealMessageId = active?.id ?? null
   const { hasMore, isLoading, loadMore, pageCount } = history
 
@@ -99,7 +107,11 @@ export const useMessageJump = ({
   }, [active, container, failedPage, hasMore, isLoading, loadMore, loaded, messages, pageCount, releasePin, t])
 
   useEffect(() => {
-    if (!selected || !active || selected.serial !== active.serial) return
+    if (!selected) return
+    if (!active || selected.serial !== active.serial) {
+      setSelected(null)
+      return
+    }
     const { element } = selected
     releasePin()
     element.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' })

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clientes</strong> › <strong>Newsletter</strong> tem quatro linhas: <strong>Campanhas</strong>, <strong>Desempenho</strong>, <strong>Formulários de inscrição</strong> e <strong>Definições</strong>.",
       "Os desenhos prontos abrem-se em <strong>Nova campanha</strong> › <strong>Começar a partir de</strong> › <strong>Desenhos</strong>, e em <strong>Escrever o email</strong> num rascunho que ainda não tem email.",
-      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formulários de contacto</strong> guarda os formulários através dos quais as pessoas lhe escrevem.",
-      "Abra uma lista de contactos e carregue em <strong>Enviar uma newsletter para esta lista</strong> ou em <strong>Formulário de inscrição para esta lista</strong>, e a lista já fica escolhida."
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formulários de contacto</strong> guarda os formulários através dos quais as pessoas lhe escrevem. Se abriu um formulário ou uma campanha a partir de uma lista, use o botão de voltar no topo da página para regressar a essa lista.",
+      "Abra uma lista de contactos e carregue em <strong>Enviar uma newsletter para esta lista</strong> ou em <strong>Formulário de inscrição para esta lista</strong>, e a lista já fica escolhida. Se as listas de contactos não carregarem, tente novamente sem fechar a janela. O nome introduzido mantém-se."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Carregue em <strong>Usar este desenho</strong>. De volta à campanha, carregue em <strong>Criar campanha</strong> ou em <strong>Abrir o editor</strong>."
     ],
     "after": [
-      "O desenho passa a ser o email da campanha, com as cores, os tipos de letra e as imagens que escolheu. Traz também um assunto e um texto de pré-visualização, que altera na página da campanha; num rascunho, preenche apenas os que ainda não escreveu. Para escolher de novo antes de criar a campanha, carregue em <strong>Escolher outro desenho</strong>."
+      "O desenho passa a ser o email da campanha, com as cores, os tipos de letra e as imagens que escolheu. Traz também um assunto e um texto de pré-visualização, que altera na página da campanha; num rascunho, preenche apenas os que ainda não escreveu. Para escolher de novo antes de criar a campanha, carregue em <strong>Escolher outro desenho</strong>.",
+      "Para reutilizar um email, escolha uma campanha anterior. Se começar com um desenho, aguarde que a Nessie guarde o assunto e o texto de pré-visualização antes de fazer alterações."
     ],
     "figure": {
       "alt": "A janela dos Desenhos com Comida e bebida escolhido na linha de setores, e quatro desenhos de newsletter mostrados com imagens de cafés.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>O seu setor</strong>: os desenhos mostram as imagens deste setor até usar as suas.",
-      "<strong>As suas páginas</strong>: o seu site, endereço de email e páginas nas redes sociais. Os ícones sociais de cada desenho levam para aqui. Carregue em <strong>Acrescentar uma página</strong> para cada uma.",
+      "<strong>As suas páginas</strong>: o seu site, endereço de email e páginas nas redes sociais. Os ícones sociais de cada desenho levam para aqui. Carregue em <strong>Acrescentar uma página</strong> para cada uma. Na web, um endereço incompleto não altera a ligação guardada. Para a apagar, use o botão de remoção.",
       "<strong>As suas imagens</strong>: a sua imagem para cada sítio que um desenho tem, como uma cena principal, um banner ou uma pessoa. Um sítio vazio mostra uma imagem do seu setor. As suas imagens vêm da pasta de imagens, por isso escolha essa pasta primeiro em <strong>Definições</strong> › <strong>Imagens</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Dê-lhe um <strong>Nome</strong> para a sua equipa, escolha a quem <strong>Enviar para</strong>, e em <strong>Começar a partir de</strong> escolha um desenho, um layout, um dos seus modelos ou uma campanha anterior. Carregue em <strong>Criar campanha</strong>.",
       "A página da campanha lista o que ainda falta em <strong>Verificar antes de enviar</strong>. Escolha o endereço <strong>De</strong>, preencha o <strong>Nome</strong> do remetente ao lado, e escreva o <strong>Assunto</strong> e o <strong>Texto de pré-visualização</strong>. <strong>Enviar…</strong> fica indisponível até o nome ser preenchido.",
       "Carregue em <strong>Escrever o email</strong>. Abre-se o editor.",
-      "Acrescente blocos da lista à esquerda e defina tipos de letra e cores em <strong>Estilo do email</strong>. Guarda à medida que trabalha. Carregue em <strong>Concluído</strong> para voltar.",
-      "Carregue em <strong>Enviar um teste para a minha caixa de entrada</strong> e leia-o como o destinatário o lerá.",
+      "Acrescente blocos da lista à esquerda e defina tipos de letra e cores em <strong>Estilo do email</strong>. Guarda à medida que trabalha. Carregue em <strong>Concluído</strong> para voltar. Se não conseguir guardar as alterações, o editor fica aberto para poder tentar novamente.",
+      "Aguarde até que as alterações sejam guardadas antes de enviar um teste, enviar a newsletter ou agendar o envio. Se não conseguir guardar as alterações, tente novamente ou desfaça a alteração. Carregue em <strong>Enviar um teste para a minha caixa de entrada</strong> e leia-o como o destinatário o lerá.",
       "Carregue em <strong>Enviar…</strong>. O Nessie lê a lista e indica quem fica de fora e porquê. Carregue em <strong>Enviar para … pessoas</strong>, ou use <strong>Agendar…</strong> para escolher uma hora."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Veja como correu uma campanha",
     "text": [
       "Abra uma campanha enviada. A <strong>Visão geral</strong> mostra quantos abriram, clicaram, cancelaram a subscrição e falharam, cada um comparado com a sua média, as primeiras 24 horas, que ligações foram clicadas e porque saíram as pessoas. Os <strong>Destinatários</strong> listam cada pessoa e o que fez, e <strong>Mostrar</strong> restringe a lista a, por exemplo, quem não abriu.",
-      "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher.",
-      "Expanda um destinatário para consultar os detalhes da entrega ou abrir a ficha de contacto.",
+      "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher. As campanhas com a maior percentagem de aberturas entre os e-mails entregues aparecem primeiro. Cada campanha com entregas tem o mesmo peso no cálculo das taxas médias.",
+      "Expanda um destinatário para consultar os detalhes da entrega ou abrir a ficha de contacto. Na versão web, os resultados anteriores desaparecem assim que inicia uma nova pesquisa ou altera um filtro.",
       "Abra uma campanha agendada para verificar os destinatários e enviar um email de teste para si. No relatório original, abra um reenvio para ver quem faz o acompanhamento."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Em <strong>Acrescentar ao seu site</strong>, carregue em <strong>Copiar código</strong> e cole-o no seu site, ou partilhe a <strong>Ligação para o formulário</strong> que o Nessie aloja."
     ],
     "after": [
-      "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação.",
+      "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação. Se a ligação de confirmação expirar, os visitantes podem selecionar o título do formulário para o reabrir enquanto este aceitar respostas.",
       "Expanda uma inscrição bloqueada para ver o motivo."
     ]
   },
@@ -193,7 +194,7 @@
       "Use <strong>Com que frequência</strong> para escolher alertas individuais ou um resumo. Para uma mensagem no Nessie, use <strong>Mensagem de</strong> para escolher seu Assistente pessoal ou outro agente com quem você pode conversar nesta equipe."
     ],
     "after": [
-      "Se o agente escolhido ficar indisponível, selecione um agente disponível para retomar as mensagens. Os alertas por e-mail aguardam uma caixa de correio conectada da equipe e são retomados automaticamente quando uma estiver disponível."
+      "Se o agente escolhido deixar de estar disponível, escolha outro para voltar a receber mensagens. Pode mudar para o e-mail ou desativar os alertas sem escolher outro agente. Os alertas por e-mail são retomados automaticamente assim que uma caixa de correio ligada à equipa estiver disponível."
     ]
   },
   "contact": {

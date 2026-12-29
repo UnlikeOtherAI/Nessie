@@ -37,6 +37,9 @@
       "Ievadiet <strong>Uzņēmuma vienību</strong>, <strong>Nosaukumu</strong>, <strong>Iestādi</strong> un <strong>Apmaksas termiņu</strong>. Izvēlieties <strong>Kategoriju</strong>, <strong>Eksporta formātu</strong> un <strong>Biežumu</strong>, un pēc vēlēšanās pievienojiet piezīmes.",
       "Laukā <strong>Atgādinājuma dienas pirms (atdalītas ar komatu)</strong> atstājiet 30, 14, 7, 3, 1 vai ievadiet līdz 12 skaitļiem no 0 līdz 365.",
       "Izvēlieties <strong>Saglabāt termiņu</strong>."
+    ],
+    "after": [
+      "Ja Nessie nevar apstiprināt saglabāšanu, pirms nākamā mēģinājuma pārbaudiet sarakstu. Atceļot tiek notīrīta veidlapa un pazūd brīdinājums."
     ]
   },
   "adjust": {

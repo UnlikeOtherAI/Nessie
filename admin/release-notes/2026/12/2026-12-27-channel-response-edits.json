@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the correct settings for how agents respond",
+  "changes": [
+    "On the web, clearing a field or entering an invalid confidence level no longer saves part of what you typed. You can keep editing while a previous change saves without seeing a warning about another editor."
+  ]
+}

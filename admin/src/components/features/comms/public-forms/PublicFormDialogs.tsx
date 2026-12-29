@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormDialog } from '../../../shared/FormDialog'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
+import { ContactListField, type ContactListsRead } from '../contacts/ContactListField'
 import { useSendLanguage } from '../newsletter/useSendLanguage'
 
 const OWN_LIST = '__own__'
@@ -31,6 +32,7 @@ export type NewPublicFormWords = {
 
 /** Shared "New form" dialog for both newsletter signup forms and contact forms. */
 export const NewPublicFormDialog = ({
+  consentRequired = false,
   createMutation,
   formatError,
   initialListId = null,
@@ -40,13 +42,14 @@ export const NewPublicFormDialog = ({
   onCreated,
   words,
 }: {
+  consentRequired?: boolean
   createMutation: {
     isPending: boolean
     mutateAsync: (input: { language: UiLanguage; listId: string | null; name: string }) => Promise<{ id: string }>
   }
   formatError: (error: unknown, fallback: string) => string
   initialListId?: string | null
-  lists: readonly CommsContactList[]
+  lists: ContactListsRead
   maxNameLength: number
   onClose: () => void
   onCreated: (id: string) => void
@@ -58,11 +61,13 @@ export const NewPublicFormDialog = ({
   const [language, setLanguage] = useState<UiLanguage>(useSendLanguage())
   const [error, setError] = useState('')
   const [attempted, setAttempted] = useState(false)
-  const listId = chosenList !== null && lists.some((list) => list.id === chosenList) ? chosenList : OWN_LIST
+  const options = (lists.data ?? []).filter(list => !consentRequired || list.consentRequired)
+  const listId = chosenList !== null && options.some((list) => list.id === chosenList) ? chosenList : OWN_LIST
   const trimmed = name.trim()
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (!lists.isSuccess || createMutation.isPending) return
     setAttempted(true)
     if (!trimmed) return
     setError('')
@@ -80,21 +85,23 @@ export const NewPublicFormDialog = ({
       onSubmit={submit}
       open
       pending={createMutation.isPending}
+      submitDisabled={!lists.isSuccess}
       submitLabel={words.create}
       title={words.title}
     >
       <FormField error={attempted && !trimmed ? commonT('required') : undefined}
         help={words.nameHelp} label={words.name} required>
-        <Input autoFocus maxLength={maxNameLength} onChange={(event) => setName(event.target.value)} value={name} />
+        <Input autoFocus disabled={createMutation.isPending} maxLength={maxNameLength}
+          onChange={(event) => setName(event.target.value)} value={name} />
       </FormField>
-      <FormField help={words.listHelp} label={words.list} required>
-        <Select onChange={(event) => setChosenList(event.target.value)} value={listId}>
-          <option value={OWN_LIST}>{trimmed ? words.ownList(trimmed) : words.ownListUnnamed}</option>
-          {lists.map((list) => <option key={list.id} value={list.id}>{words.listOption(list)}</option>)}
-        </Select>
-      </FormField>
+      <ContactListField disabled={createMutation.isPending} help={words.listHelp} label={words.list}
+        onChange={setChosenList} query={lists} required value={listId}>
+        <option value={OWN_LIST}>{trimmed ? words.ownList(trimmed) : words.ownListUnnamed}</option>
+        {options.map((list) => <option key={list.id} value={list.id}>{words.listOption(list)}</option>)}
+      </ContactListField>
       <FormField help={words.languageHelp} label={words.language}>
-        <Select onChange={(event) => setLanguage(event.target.value as UiLanguage)} value={language}>
+        <Select disabled={createMutation.isPending}
+          onChange={(event) => setLanguage(event.target.value as UiLanguage)} value={language}>
           {LANGUAGES.map((entry) => <option key={entry.code} value={entry.code}>{entry.nativeName}</option>)}
         </Select>
       </FormField>

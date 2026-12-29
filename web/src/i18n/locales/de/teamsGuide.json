@@ -86,7 +86,8 @@
   "calls": {
     "title": "Festlegen, wo die Anrufe eines Teams geöffnet werden",
     "text": [
-      "Wählen Sie unter <strong>Anrufe</strong> auf dem Reiter <strong>Allgemein</strong> des Teams <strong>Google Meet</strong>, <strong>Jitsi</strong> oder <strong>Microsoft Teams</strong>. Ein Anbieter, der für Ihr Nessie nicht eingerichtet ist, kann nicht gewählt werden. Siehe <calls>Anrufe</calls>."
+      "Wählen Sie unter <strong>Anrufe</strong> auf dem Reiter <strong>Allgemein</strong> des Teams <strong>Google Meet</strong>, <strong>Jitsi</strong> oder <strong>Microsoft Teams</strong>. Ein Anbieter, der für Ihr Nessie nicht eingerichtet ist, kann nicht gewählt werden. Siehe <calls>Anrufe</calls>.",
+      "Wenn der gespeicherte Dienst nicht mehr verfügbar ist, wähle vor dem nächsten Anruf einen verfügbaren Dienst aus."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Geheimnisse</strong>: <strong>Verfügbare Schlüssel</strong>."
     ],
     "after": [
-      "Eine ausgegraute Zeile sagt, wer diese Einstellung öffnen kann."
+      "Eine ausgegraute Zeile sagt, wer diese Einstellung öffnen kann. Unter „Zeitzone“ öffnet sich das Organisationsprofil mit den Standardzeitzonen der Organisation und des aktuellen Teams."
     ]
   },
   "profile": {

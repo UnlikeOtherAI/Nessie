@@ -5,6 +5,7 @@ import { BrowserRouter, Link, useLocation } from 'react-router-dom'
 import type { MeResponse } from '@nessie/schemas'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { activateTeamContent } from '../../src/lib/team-content-context'
+import { COMPUTERS_PATH } from '../../src/navigation/computers'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { SiteAgentHostProvider } from '../../src/providers/SiteAgentHostProvider'
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
@@ -25,7 +26,7 @@ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }
 
 const Page = () => {
   const location = useLocation()
-  const page = location.pathname === '/admin/executors' ? 'computers'
+  const page = location.pathname === COMPUTERS_PATH ? 'computers'
     : location.pathname === '/projects' ? 'projects' : 'agents'
   const title = page === 'agents' ? 'Agent designer' : page === 'computers' ? 'Computers' : 'Projects'
   const rail = useHelpRail(page)
@@ -33,7 +34,7 @@ const Page = () => {
     <ScreenHeader title={title} />
     <nav className="flex gap-4 p-5" aria-label="Fixture pages">
       <Link to="/admin/agents/71000000-0000-4000-8000-000000000005?assistant=page">Agent designer</Link>
-      <Link to="/admin/executors?assistant=help">Computers</Link>
+      <Link to={`${COMPUTERS_PATH}?assistant=help`}>Computers</Link>
       <Link to="/projects">Projects</Link>
     </nav>
   </div>

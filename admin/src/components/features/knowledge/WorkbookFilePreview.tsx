@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import type { WorkbookPreview } from '@nessie/schemas'
 import { useWorkbookPreview } from '../../../facades/knowledge/workbook-preview'
 import type { KnowledgePageRecord, KnowledgeVersionRecord } from '../../../facades/knowledge/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { downloadAuthedPath } from '../../../lib/uploads'
+import { useViewerDownload } from '../../../hooks/useViewerDownload'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { WorkbookProgressDialog } from './WorkbookProgressDialog'
@@ -31,14 +32,13 @@ export const useWorkbookFilePreview = (pageId?: string,
   page: KnowledgePageRecord; canWrite: boolean
 }) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: common } = useTranslation('common')
   const { token } = useAuthSession()
   const navigate = useOpenRoute()
   const [progressOpen, setProgressOpen] = useState(false)
-  const [downloadPending, setDownloadPending] = useState(false)
-  const [downloadError, setDownloadError] = useState(false)
   const [params, setParams] = useSearchParams()
   const location = useLocation()
-  const sheet = params.get('workbookSheet') ?? undefined
+  const sheet = params.get('workbookSheet') || undefined
   const requestedRow = positiveInteger(params.get('workbookRow'), 1, 1_048_576)
   const pageSize = positiveInteger(params.get('workbookRows'), 25, 100)
   const firstRow = Math.floor((requestedRow - 1) / pageSize) * pageSize + 1
@@ -47,11 +47,23 @@ export const useWorkbookFilePreview = (pageId?: string,
   const draftRevision = version?.draftRevision ?? 0
   const query = useWorkbookPreview(pageId, versionId, { sheet, firstRow, limit: pageSize, draftRevision })
   const data = query.data
+  const progressVersion = data?.progress?.state === 'ready' ? data.progress.versionId : undefined
+  const downloadPath = pageId && versionId && data && progressVersion
+    ? `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download`
+      + `?draftRevision=${draftRevision}&sheet=${encodeURIComponent(data.sheet)}`
+    : null
+  const { downloading, downloadError, handleDownload } = useViewerDownload(
+    downloadPath, `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token, progressVersion,
+  )
+  const linked = data?.progress?.state === 'ready' || data?.progress?.state === 'unavailable'
   const selected = data?.sheets.find(candidate => candidate.name === data.sheet)
   const total = selected?.rows
   const worksheetEmpty = total === 0 || Boolean(data && firstRow === 1 && !data.hasMore && data.rows.length === 0)
   const page = Math.floor((firstRow - 1) / pageSize)
   const pageCount = total ? Math.max(1, Math.ceil(total / pageSize)) : page + (data?.hasMore ? 2 : 1)
+  // A shared address may point beyond a shorter replacement worksheet.
+  // Keep the requested range visible and return to the last page in one press.
+  const pastEnd = total != null && firstRow > total && data?.rows.length === 0 && !data.hasMore
   const change = (patch: { sheet?: string | null; firstRow?: number; pageSize?: number }) => {
     setRowInput('')
     setParams(current => {
@@ -119,18 +131,12 @@ export const useWorkbookFilePreview = (pageId?: string,
           <Link className="admin-link text-sm" to={`/knowledge-base/spaces/${data.progress.spaceId}/items/${data.progress.pageId}`}>
             {t('workbook.openProgress', { title: data.progress.title })}
           </Link>
-          <button className="admin-button admin-button-secondary" disabled={downloadPending} onClick={() => {
-            if (!data || !pageId || !versionId) return
-            setDownloadError(false)
-            setDownloadPending(true)
-            void downloadAuthedPath(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download?draftRevision=${draftRevision}&sheet=${encodeURIComponent(data.sheet)}`,
-              `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token)
-              .catch(() => setDownloadError(true)).finally(() => setDownloadPending(false))
-          }} type="button">{t(downloadPending ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>
+          <button className="admin-button admin-button-secondary" disabled={downloading} onClick={handleDownload}
+            type="button">{t(downloading ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>
         </> : null}
         {options?.canWrite && data ? <button className="admin-button admin-button-secondary"
           onClick={() => setProgressOpen(true)} type="button">{t('workbook.linkProgress')}</button> : null}
-        {data?.progress?.state === 'ready' || data?.progress?.state === 'unavailable' ?
+        {linked ?
           <button className="admin-button admin-button-secondary" onClick={() => void query.refetch()}
             type="button">{t('workbook.refreshProgress')}</button> : null}
       </div>
@@ -140,13 +146,16 @@ export const useWorkbookFilePreview = (pageId?: string,
       {data?.progress?.state === 'ready' ? <p className="text-xs text-[color:var(--tx3)]">{t('workbook.progressCopyHelp')}</p> : null}
       {progressOpen && options && versionId && data ? <WorkbookProgressDialog page={options.page} sheet={data.sheet}
         versionId={versionId} draftRevision={draftRevision} onClose={() => setProgressOpen(false)}
-        linked={Boolean(options.page.metadata?.workbookProgress)} current={data.progress?.state === 'ready' ? data.progress : undefined} /> : null}
+        linked={linked} current={data.progress?.state === 'ready' ? data.progress : undefined} /> : null}
       {query.isError ? (
         <div className="flex flex-wrap items-center gap-3" role="alert">
           <p className="text-sm text-[color:var(--danger-text)]">{t('workbook.loadError')}</p>
           <button className="admin-button admin-button-secondary" onClick={() => {
-            if (sheet) change({ sheet: null, firstRow: 1 })
-            else void query.refetch()
+            // Only a rejected sheet or range needs a different request. A
+            // temporary failure must retry the worksheet and row in the URL.
+            if (sheet && query.error instanceof ApiClientError && [400, 413].includes(query.error.status)) {
+              change({ sheet: null, firstRow: 1 })
+            } else void query.refetch()
           }} type="button">{t('workbook.retry')}</button>
         </div>
       ) : (
@@ -157,12 +166,15 @@ export const useWorkbookFilePreview = (pageId?: string,
       )}
     </section>
   ) : null
+  const range = pastEnd ? t('workbook.emptyRange') : worksheetEmpty ? t('workbook.empty')
+    : t(total ? 'workbook.range' : 'workbook.rangeUnknown', {
+      first: firstRow, last: Math.min(total ?? 1_048_576, firstRow + pageSize - 1), total,
+    })
   const footer = data && pageId && versionId ? (
     <PaginationFooter canNext={data.hasMore} canPrevious={firstRow > 1}
-      label={worksheetEmpty ? t('workbook.empty') : t(total ? 'workbook.range' : 'workbook.rangeUnknown', {
-        first: firstRow, last: total ? Math.min(total, firstRow + pageSize - 1) : firstRow + pageSize - 1, total,
-      })}
-      maxPageSize={100} onPageChange={next => change({ firstRow: Math.max(1, next * pageSize + 1) })}
+      positionLabel={pastEnd ? common('pagination.emptyOf', { total }) : undefined}
+      label={range} maxPageSize={100} onPageChange={next =>
+        change({ firstRow: Math.max(1, (pastEnd ? pageCount - 1 : next) * pageSize + 1) })}
       onPageSizeChange={next => change({ pageSize: next, firstRow: 1 })}
       page={page} pageCount={pageCount} pageSize={pageSize} />
   ) : null

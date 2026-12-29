@@ -10,8 +10,9 @@
     "items": [
       "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Taulut</strong>. Jokainen taulu on luetteloitu alla; projektin oletustaulu aukeaa ensin.",
       "Puhelimella avaa projekti; taulut ovat nauhana taulun yläreunassa. Katso <phone>Taulut ja projektit puhelimella</phone>.",
-      "<strong>Luo uusi</strong> → <strong>Tiketti</strong> lisää tiketin mihin tahansa projektiin ja tauluun mistä tahansa sovelluksessa.",
-      "Tiketin etsiminen otsikon perusteella avaa sen sen taululta."
+      "<strong>Luo uusi</strong> → <strong>Tiketti</strong> näkyy, jos voit lisätä tikettejä aktiiviseen projektiin. Voit valita projektin ja taulun missä tahansa sovelluksessa. Jos jompikumpi luettelo ei lataudu, yritä uudelleen sulkematta luonnosta.",
+      "Tiketin etsiminen otsikon perusteella avaa sen sen taululta.",
+      "Verkkoversiossa <strong>Uusi tehtävä</strong> näkyy, kun taulu, johon voit lisätä tehtäviä, on latautunut. Taulun kortit avautuvat <strong>Tiedot</strong>-välilehdelle."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Projektit-luettelossa valitse <strong>+</strong> kohdan <strong>Taulut</strong> vierestä. Voit myös käyttää mitä tahansa taulua varten kohtaa <strong>Määritä</strong> → <strong>Uusi taulu…</strong>, tai projektin <strong>Asetukset</strong> → <strong>Taulut</strong> -kohdan <strong>Uusi taulu</strong>.",
       "Anna sille <strong>Nimi</strong> ja halutessasi kuvake. Kuvake näkyy taulun paikkana Projektit-luettelossa.",
-      "Kohdassa <strong>Sarakkeet</strong> aloita oletussarakkeilla tai kopioi toisen taulun sarakkeet.",
-      "Valitse <strong>Luo taulu</strong>. Uusi taulu avautuu."
+      "Kohdassa <strong>Sarakkeet</strong> aloita oletussarakkeilla tai kopioi tämän projektin toisen aktiivisen taulun sarakkeet.",
+      "Valitse <strong>Luo taulu</strong>. Uusi taulu avautuu. Kentät ovat lukittuina tallennuksen ajan. Jos tallennus epäonnistuu, voit muokata syöttämiäsi tietoja ja yrittää uudelleen."
     ]
   },
   "boardSettings": {
     "title": "Taulun asetukset",
     "text": [
-      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Sen välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong>, <strong>Yhdistetyt lähteet</strong> ja <strong>Jakaminen</strong>. Kohdassa <strong>Yleiset</strong> voit nimetä taulun uudelleen, vaihtaa sen kuvakkeen ja valita <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tähän tauluun.",
+      "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Sen välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong>, <strong>Yhdistetyt lähteet</strong> ja <strong>Jakaminen</strong>. Kohdassa <strong>Yleiset</strong> voit nimetä taulun uudelleen, vaihtaa sen kuvakkeen ja valita <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tähän tauluun. Jos asetukset eivät lataudu, yritä avata sama taulu uudelleen.",
+      "Taulun nimessä voi olla enintään 120 merkkiä ja sarakkeen nimessä 80. Verkossa uusi nimi tallentuu, kun pidät lyhyen tauon kirjoittamisessa tai painat Enteriä. Jos tallennus epäonnistuu, valitse <strong>Yritä uudelleen</strong>. Napauta iOS- ja Android-sovelluksissa <strong>Tallenna</strong>.",
       "Vieras ei näe välilehteä <strong>Jakaminen</strong>. Katso, mitä se välilehti tekee, kohdasta <share>Jaa taulu toiselle tiimille</share>."
     ]
   },
@@ -61,7 +63,7 @@
       "Valitse kohdassa <strong>Taulun asetukset…</strong> → <strong>Yleiset</strong> <strong>Poista taulu</strong> ja päätä, mitä tiketeille tapahtuu:"
     ],
     "items": [
-      "<strong>Arkistoi taulu</strong> säilyttää taulun ja sen tiketit vain luettavana arkistona kohdassa <strong>Asetukset</strong> → <strong>Taulut</strong> → <strong>Arkistoidut taulut</strong> ja pysäyttää sen synkronoinnin ja aikataulutetun työn.",
+      "<strong>Arkistoi taulu</strong> säilyttää taulun ja sen tiketit vain luettavana arkistona kohdassa <strong>Asetukset</strong> → <strong>Taulut</strong> → <strong>Arkistoidut taulut</strong> ja pysäyttää sen synkronoinnin ja aikataulutetun työn. Hakutulokset ja tallennetut linkit avaavat tämän taulun tiketit vain luku -tilassa.",
       "<strong>Siirrä toiselle taululle</strong> siirtää jokaisen tiketin ja yhdistetyn lähteen valitsemallesi taululle säilyttäen niiden tilat, ja poistaa sitten tämän taulun.",
       "<strong>Poista kaikki tiketit</strong> poistaa taulun ja kaikki sen tiketit kommentit mukaan lukien toisen vahvistuksen jälkeen. Asioita GitHubissa, Jirassa, Linearissa tai Trellossa ei kosketa."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Määritä</strong> → <strong>Kortit</strong>, <strong>Rivit</strong> tai <strong>Lista</strong>. Kortit näyttää tiketit niiden sarakkeissa. Rivit näyttää yhden rivin kutakin korttia kohden. Lista näyttää kaikki tiketit yhdessä listassa, ja kunkin epicin tiketit ovat sen alla; <strong>Tiivistä kaikki</strong> ja <strong>Laajenna kaikki</strong> taittavat epicit.",
       "Tyyppisuodatin (<strong>Kaikki tyypit</strong>) näyttää yhden tikettityypin tai tiketit, joilla on <strong>Ei tyyppiä</strong>.",
-      "Vastuuhenkilön suodatin (<strong>Kaikki vastuuhenkilöt</strong>) näyttää <strong>Minun ongelmani</strong>, <strong>Vastuuta ei ole määritetty</strong> tai yhden henkilön tai agentin tiketit.",
+      "Vastuuhenkilön suodatin (<strong>Kaikki vastuuhenkilöt</strong>) näyttää <strong>Minun ongelmani</strong>, <strong>Vastuuta ei ole määritetty</strong> tai yhden henkilön tai agentin tiketit. Jos yksikään kortti ei vastaa molempia suodattimia, voit poistaa toisen ja jättää toisen voimaan.",
       "<strong>Määritä</strong> → <strong>Näytä arkistoidut</strong> lisää viimeisen sarakkeen peruutetuille, epäonnistuneille ja arkistoiduille töille."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Luo tiketti",
     "steps": [
-      "Valitse taululla <strong>Uusi tehtävä</strong>. Muualta käytä <strong>Luo uusi</strong> → <strong>Tiketti</strong> ja valitse projekti ja taulu.",
-      "Kirjoita <strong>Otsikko</strong>. Kaikki muu on valinnaista: <strong>Tiivistelmä</strong>, <strong>Kuvaus</strong> (liitä tai pudota kuvia siihen), <strong>Tyyppi</strong>, <strong>Epic</strong>, <strong>Prioriteetti</strong>, <strong>Vastuuhenkilö</strong>, <strong>Määräaika</strong>, <strong>Tunnisteet</strong> ja mahdolliset mukautetut kentät.",
-      "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen."
+      "Valitse taululla <strong>Uusi tehtävä</strong>. Muualta käytä <strong>Luo uusi</strong> → <strong>Tiketti</strong> ja valitse projekti ja taulu. Nessie muistaa valintasi tällä laitteella erikseen jokaiselle tiimille.",
+      "Kirjoita <strong>Otsikko</strong>. Kaikki muu on valinnaista: <strong>Tiivistelmä</strong>, <strong>Kuvaus</strong> (liitä tai pudota kuvia siihen), <strong>Tyyppi</strong>, <strong>Epic</strong>, <strong>Prioriteetti</strong>, <strong>Vastuuhenkilö</strong>, <strong>Määräaika</strong> ja <strong>Tunnisteet</strong>.",
+      "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen. Avaa tiketti, jos haluat täyttää mukautetut kentät tai siirtää tiketin toiseen sarakkeeseen."
     ],
     "after": [
-      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten."
+      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten. Kun Nessie luo tikettiä, et voi muokata tai sulkea luonnosta. Jos Nessie ei voi vahvistaa tiketin luontia, tarkista taulu ennen uutta yritystä, jotta et luo samaa tikettiä kahdesti. Jos taulu vaihtuu, valitse tunnisteet, tyyppi ja epic uudelleen.",
+      "Verkkoversiossa tiketin muutokset tallentuvat automaattisesti. Jos muutos ei tallennu, valitse <strong>Yritä uudelleen</strong> ennen tiketin sulkemista, vaikka toinen kenttä olisi tallentunut."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Kommentit</strong>: kirjoita alalaidan ruutuun ja valitse <strong>Julkaise</strong>. <strong>Liitä</strong> lisää tiedoston joko dokumenttina tai liitteenä. Omia kommentteja voi muokata tai poistaa niiden valikosta.",
       "<strong>Liitteet</strong>: <strong>Lataa tiedosto</strong>, tai pudota tiedostoja listalle. Tiedoston poistaminen merkitsee sen poistetuksi omalla nimelläsi ja valinnaisella syyllä; sen voi silti ladata. Esikatsele tiedostoa valitsemalla se; ääni ja video toistetaan esikatselussa.",
       "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi spreadsheet</strong>, joka kuuluu tikettiin. Valitse linkitetty dokumentti avataksesi sen Dokumentit-osiossa, josta tiedoston voi ladata. Jokainen linkitetty dokumentti listaa tämän jälkeen tiketin kohdassa <strong>Linkitetyt tiketit</strong>.",
-      "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset.",
+      "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset. Vain luku -tilassa olevasta lähteestä tuodussa tiketissä voit muuttaa vain Nessien omia tunnisteita.",
       "<strong>Toiminta</strong>: tiketin kolmas välilehti listaa, mitä siinä on muuttunut ja kuka muutti, uusin ensin, niin kauan kuin tiketti on olemassa. Jos muutos mainitsee jotain, mitä et enää voi avata, luettelo päättyy siihen ja sanoo sen."
     ]
   },
   "checklist": {
     "title": "Tarkistuslistat",
     "text": [
-      "Tarkistuslista jakaa tiketin vaiheisiin, joista kussakin on tilaa löydetylle. Tiketillä työskentelevät ihmiset ja agentit rastittavat vaiheita edetessään."
+      "Tarkistuslista jakaa tiketin vaiheisiin, joista kussakin on tilaa löydetylle. Tiketillä työskentelevät ihmiset ja agentit rastittavat vaiheita edetessään.",
+      "Jos sinulla on tikettiin vain lukuoikeus, et voi muokata tarkistuslistaa. Jos lista ei lataudu, yritä tässä uudelleen. Jos listan luominen epäonnistuu, otsikko säilyy kentässä.",
+      "Jos tarkistuslistan tai tarkistuskohdan teksti ei tallennu verkkoversiossa, voit yrittää uudelleen myös valintaruudun merkitsemisen jälkeen. Voit korjata uuden vaiheen otsikon ennen uutta yritystä."
     ],
     "steps": [
       "Avaa tiketti ja valitse välilehti <strong>Tarkistuslista</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Tarkistuskohdat eivät koskaan siirrä tikettiä: voit siirtää tiketin Valmis-sarakkeeseen, vaikka tarkistuskohdat ovat vielä rastittamatta. Dokumenttilinkin valitseminen avaa dokumentin Dokumenteissa, josta tiedoston voi ladata; linkki ei anna kenellekään pääsyä dokumenttiin, jota hän ei jo voinut avata.",
-      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun jokin Eval on ruksaamatta, ellei työnkulussa ole sallittu sitä syyn kanssa, ja syy kirjoitetaan tikettiin. Live-sivustoa tarkistavat Evalit pitävät tiketin poissa kohdasta Valmis kaikilta, kunnes ne läpäisevät tarkistuksen. <live>Live-tarkistus</live> kertoo, miten ne määritetään."
+      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun jokin Eval on ruksaamatta, ellei työnkulussa ole sallittu sitä syyn kanssa, ja syy kirjoitetaan tikettiin. Live-sivustoa tarkistavat Evalit pitävät tiketin poissa kohdasta Valmis kaikilta, kunnes ne läpäisevät tarkistuksen. <live>Live-tarkistus</live> kertoo, miten ne määritetään.",
+      "Jos tarkistuskohdat eivät lataudu, valitse Yritä uudelleen. Jos tarkistuskohdan lisääminen verkkoversiossa epäonnistuu, voit muuttaa otsikkoa tai menetelmää ennen uutta yritystä. Jos linkin tallennus verkkoversiossa epäonnistuu, avaa muokkain uudelleen, korjaa linkki ja yritä uudestaan."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Tiketti on valmis, kun se saavuttaa <strong>Valmis</strong>-sarakkeen.",
       "<strong>Määritä</strong> → <strong>Arkistoi kaikki valmiit</strong> tai <strong>Arkistoi vanhemmat kuin viikko</strong> siivoaa valmiit tiketit pois Valmis-sarakkeesta. Ne pysyvät valmiina ja tulevat takaisin <strong>Näytä arkistoidut</strong> -kohdassa, jossa <strong>Palauta arkistosta</strong> palauttaa yhden.",
-      "<strong>Peruuta tehtävä</strong> tiketin alalaidassa poistaa sen taululta. Peruutetun tai epäonnistuneen tiketin voi palauttaa painikkeella <strong>Palauta</strong>."
+      "<strong>Peruuta tehtävä</strong> tiketin alalaidassa poistaa sen taululta. Peruutetun tai epäonnistuneen tiketin voi palauttaa painikkeella <strong>Palauta</strong>. Epäonnistuneet tiketit palaavat tilaan Käynnissä. Jos haluat perua valmiin tiketin, siirrä se ensin aktiiviseen sarakkeeseen."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epic on tiketti, joka pitää sisällään muita samalla taululla olevia tikettejä, jotta suurempaa työkokonaisuutta voi seurata yhtenä. Tyyppi on joko tavallinen tiketti tai epic, ja se valitaan tyyppiä luotaessa."
     ],
     "items": [
-      "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle.",
-      "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin.",
-      "Epic ei voi olla toisen epicin sisällä."
+      "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle. Kirjoita vähintään kaksi merkkiä tai tiketin numero ja valitse uusista tuloksista.",
+      "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin. Tiketit ladataan 25 kerrallaan. Jos seuraava sivu ei lataudu, yritä uudelleen luettelon lopussa. Siirrä tikettiä ylös tai alas sen vieressä olevilla nuolilla tai avaa puhelimessa tiketin valikko.",
+      "Epic ei voi olla toisen epicin sisällä. Epäonnistuneeseen, peruttuun tai arkistoituun epiciin ei voi lisätä tikettejä."
     ]
   },
   "dependencies": {
     "title": "Riippuvuudet",
     "text": [
-      "Riippuvuus kertoo, että tiketti odottaa toista tikettiä. Tiketti voi riippua useasta muusta ja useat voivat riippua siitä, myös tiimisi eri projektien välillä."
+      "Riippuvuus kertoo, että tiketti odottaa toista tikettiä. Tiketti voi riippua useasta muusta ja useat voivat riippua siitä, myös tiimisi eri projektien välillä.",
+      "Hakutuloksissa näkyy kunkin tiketin sarake taululla. Jos tiketti ei ole missään sarakkeessa, näet sen tilan. Jos riippuvuuden lisääminen epäonnistuu, haku pysyy auki ja näet syyn."
     ],
     "steps": [
       "Avaa tiketti ja etsi <strong>Riippuu tiketeistä</strong>.",
-      "Valitse <strong>Lisää riippuvuus</strong>, hae otsikolla tai numerolla ja valitse tiketti. Toista jokaiselle.",
+      "Valitse <strong>Lisää riippuvuus</strong>, hae otsikolla tai numerolla ja valitse tiketti. Toista jokaiselle. Jos haku epäonnistuu, voit yrittää uudelleen kirjoittamatta hakua uudestaan.",
       "Poista riippuvuus valitsemalla sen vierestä <strong>Poista</strong> (puhelimessa rasti)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Tunnisteet",
     "text": [
-      "Tunnisteet ovat tikettien lajitteluun käytettäviä merkkejä: kauppa, asiakas, tiimi. Ne kuuluvat taululle. Lisää niitä tiketistä tai kohdassa <strong>Taulun asetukset…</strong> → <strong>Tunnisteet</strong> painikkeella <strong>Uusi tunniste</strong>, jolloin jokaisen voi nimetä uudelleen, värittää uudelleen tai poistaa."
+      "Tunnisteet ovat tikettien lajitteluun käytettäviä merkkejä: kauppa, asiakas, tiimi. Ne kuuluvat taululle. Lisää niitä tiketistä tai kohdassa <strong>Taulun asetukset…</strong> → <strong>Tunnisteet</strong> painikkeella <strong>Uusi tunniste</strong>, jolloin jokaisen voi nimetä uudelleen, värittää uudelleen tai poistaa. Kirjoita verkkosovelluksessa tiketin tunnistekenttään osa nimestä, niin voit hakea taulun tunnisteita ennen uuden luomista. Jos luonnoksessa oleva tunniste ei ole enää käytettävissä, poista se ennen tiketin luomista. Avaa puhelimella tiketin tunnisteet ja kirjoita ensimmäisen tunnisteen nimi. Valitse verkossa tunniste tai luo se painamalla Enter ja kirjoita sitten seuraava nimi. Luettelo sulkeutuu, kun siirryt toiseen kenttään."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Valintakenttää varten lisää vaihtoehdot. Kytke <strong>Näytä kortissa</strong> päälle, jotta arvo näkyy taululla."
     ],
     "after": [
-      "Kentän tyyppiä ei voi vaihtaa, kun se on olemassa; lisää sen sijaan uusi kenttä. Kentän poistaminen poistaa sen arvon jokaiselta projektin tiketiltä."
+      "Kentän tyyppiä ei voi vaihtaa, kun se on olemassa; lisää sen sijaan uusi kenttä. Kentän poistaminen poistaa sen arvon jokaiselta projektin tiketiltä. Käytöstä poistettu vaihtoehto näkyy edelleen tiketeissä, joihin se on tallennettu, kunnes poistat tai vaihdat sen."
     ]
   },
   "agents": {

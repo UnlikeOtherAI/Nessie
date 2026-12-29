@@ -59,7 +59,7 @@
         "在 <strong>人员与组织</strong> 下的 <strong>管理后台</strong> → <strong>人员</strong> → <strong>概览</strong>:当有邀请等待处理时,其所在行会打开 <strong>待处理的邀请</strong> 下的人员页面。"
       ],
       "after": [
-        "该页面始终显示你当前所在的团队。要查看其他团队的成员，请用团队切换器切换到该团队，然后再次打开人员页面。"
+        "该页面始终显示你当前所在的团队。要查看其他团队的成员，请用团队切换器切换到该团队，然后再次打开人员页面。如果 Nessie 无法加载你的组织访问权限或团队列表，请选择“重试”。"
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "如果 <strong>Admin</strong> → <strong>People</strong> 下出现 <strong>Automatic team access after sign-in</strong>，你可以使用已验证的公司电子邮件域，让人员登录时自动加入团队。"
       ],
       "steps": [
-        "作为组织管理员，按 <strong>Add a domain</strong> 并输入组织控制的域名。",
+        "以组织管理员身份输入由组织管理的电子邮件域名（例如 example.com），然后选择<strong>添加域名</strong>。",
         "将 Nessie 提供的 TXT 记录添加到 DNS。按 <strong>Check DNS now</strong>，至少十分钟后再检查一次。",
-        "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。"
+        "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。如果所选团队发生变化，确认窗口会关闭。请核对团队后重试。"
       ],
       "after": [
         "人员会作为成员加入选定团队。开启规则后，匹配的现有成员会在后台加入。暂停规则会停止添加新人；已加入的人员保留访问权限。"
@@ -111,7 +111,7 @@
       "steps": [
         "打开项目，然后进入<strong>设置</strong> → <strong>人员</strong>，按<strong>邀请访客</strong>。或者在<strong>管理后台</strong> → <strong>人员</strong>中按<strong>邀请成员</strong>，再选择<strong>邀请访客</strong>。",
         "输入对方的邮箱地址，也可以填写姓名。",
-        "勾选对方要参与的项目，然后按<strong>发送邀请</strong>。"
+        "如果列表加载失败，请重试，并在发送邀请前确认仍勾选了哪些项目。勾选对方要参与的项目，然后按<strong>发送邀请</strong>。"
       ],
       "after": [
         "访客能看到项目的公开频道，以及被加入的私有频道。若有内容不想让访客看到，请把该频道或文档空间设为私有，并且不要加入访客。",
@@ -137,7 +137,7 @@
       "title": "选择合适的访问级别",
       "text": [
         "在“管理 → 人员”中选择团队默认可用的版块。打开成员详情，即可单独允许或拒绝该成员访问某个版块。默认设置也适用于新成员。文档和频道始终可用，财务操作仍需相应的独立权限。",
-        "在 <strong>Members</strong> 上使用 <strong>Role</strong> 更改此团队中的访问权限。在 <strong>Everyone in the organisation</strong> 上使用 <strong>Organisation role</strong> 设置组织范围的职责。可用角色和操作取决于你的权限。"
+        "在 <strong>Members</strong> 上使用 <strong>Role</strong> 更改此团队中的访问权限。在 <strong>Everyone in the organisation</strong> 上使用 <strong>Organisation role</strong> 设置组织范围的职责。可用角色和操作取决于你的权限。如果更改失败，系统会显示上次保存的角色，你可以重试。"
       ],
       "items": [
         "<strong>Owner</strong> 和 <strong>Admin</strong> 是管理角色。组织所有者和管理员可以管理组织，并在托管计费中管理付款。团队管理角色仅适用于该团队。",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "在<strong>日历</strong>中点按<strong>设置</strong>，添加你的<strong>班组</strong>、<strong>地点</strong>和<strong>车辆和房间</strong>。每周都会用到的内容值得先设置。其余的可以在排班时直接填写地点、选择人员。",
-        "点按<strong>班次</strong>，再点按<strong>新建班次</strong>。填写标题和时间，选择班组或人员，并写明地点。",
-        "添加还需要的其他内容。<strong>出行</strong>用于规划往返。<strong>车辆、房间和设备</strong>可为班次预留一辆货车。<strong>项目、工单或客户</strong>可将班次与工作关联。<strong>重复</strong>会让班次每周重复，或按工作日与休息日的规律重复。",
-        "规划期间点按<strong>存为草稿</strong>。当一周安排妥当后，点按其上方的<strong>发布</strong>，所有人会收到一次通知。",
-        "可按<strong>人员</strong>、<strong>班组</strong>、<strong>项目</strong>、<strong>地点</strong>或<strong>车辆或房间</strong>查看同一周。将班次拖到另一天或另一行即可移动。<strong>复制本周</strong>会以同样方式安排之后几周。"
+        "点按<strong>班次</strong>，再点按<strong>新建班次</strong>。填写标题和时间，选择班组或人员，并写明地点。日视图和月视图使用所选日期。周视图和列表视图中，如果能看到今天，就使用今天的日期，否则使用显示的第一天。",
+        "添加还需要的其他内容。<strong>出行</strong>用于规划往返。<strong>车辆、房间和设备</strong>可为班次预留一辆货车。<strong>项目、工单或客户</strong>可将班次与工作关联。<strong>重复</strong>会让班次每周重复，或按工作日与休息日的规律重复。如果客户搜索结果不完整，请重试或选择已显示的客户。",
+        "规划期间点按<strong>存为草稿</strong>。当一周安排妥当后，点按其上方的<strong>发布</strong>，所有人会收到一次通知。在网页版的标题栏按 Enter 即可保存草稿。请从班次页面发布关联行程。往返行程都可以更改司机和距离，去程还可以更改出发时间和地点，返程可以更改到达时间和地点。",
+        "可按<strong>人员</strong>、<strong>班组</strong>、<strong>项目</strong>、<strong>地点</strong>或<strong>车辆或房间</strong>查看同一周。将班次拖到另一天或另一行即可移动。<strong>复制本周</strong>会以同样方式安排之后几周。如果复制中断，只有尚未尝试复制到的周会保持选中状态。再次选择警告中提到的那一周之前，请先查看是否已有草稿。"
       ],
       "after": [
         "Nessie 会标出值得留意的情况：某人同时被排在两个班次中、外出或不在工作时间内、行程过短、休息时间不足、同一辆车被占用两次，或人手不足。它只会提醒你，从不阻止操作。",
         "当班次中的人员无法参加时，安排该班次的人会收到通知。如果班次仍需人员，团队中的任何人都可以点按<strong>接下这个班次</strong>。",
-        "为某个项目、工单或客户所做的排班，也会列在其各自页面的<strong>已安排</strong>下。"
+        "为某个项目、工单或客户所做的排班，也会列在其各自页面的<strong>已安排</strong>下。",
+        "在网页版中移除重复的日程或班次时，每次默认只选中当天。如需一并移除其他日期，请重新选择。",
+        "在日视图中，点按箭头可前后移动一天。发布时只会发布当天的草稿。如果地点已保存但班次未能保存，请保留已选的地点并重试。"
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "每个人自行决定团队能看到自己日历的哪些内容：<strong>标题、地点和参会人</strong>、<strong>标题和地点</strong>、<strong>仅显示忙碌</strong>或<strong>不显示任何内容</strong>。任何人都不能替他人更改这一选择，包括所有者或管理员。工作时间和休假始终可见。"
       ],
       "steps": [
-        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>团队</strong>。若也要显示你自己的时间，请点按<strong>设置</strong>，然后点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。",
+        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>团队</strong>。若也要显示你自己的时间，请点按<strong>设置</strong>，然后点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。即使已在 Nessie 中管理日历，你仍可连接账户。如果选项加载失败，请在此重试。这里只列出已获准访问日历的服务提供商。",
         "选择<strong>日</strong>、<strong>周</strong>或<strong>月</strong>。月视图显示每天的忙碌程度以及谁不在。点按某一天可查看当天的时段。点按<strong>所有人</strong>选择要显示的人员，或点按某个姓名查看该人员的一周安排。",
-        "在<strong>设置</strong>下检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。工作时间按你的时区计算。",
-        "选择会议时长：<strong>30 分钟</strong>、<strong>1 小时</strong>或<strong>2 小时</strong>，然后点按<strong>全员空闲</strong>中的一个绿色块，或点按<strong>安排会议</strong>。",
-        "为会议填写标题，检查参会人，然后点按<strong>创建并邀请</strong>。会议会添加到你自己的日历中，并由你的日历发送邀请。"
+        "在<strong>设置</strong>下检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。工作时间按你的时区计算。如果保存失败，请重新保存警告中提到的设置。",
+        "选择会议时长：<strong>30 分钟</strong>、<strong>1 小时</strong>或<strong>2 小时</strong>，然后点按<strong>全员空闲</strong>中的一个绿色块，或点按<strong>安排会议</strong>。如果没有可用的日历服务，Nessie 会在你开始前提示你。只读日历可以显示您的空闲时间，但您无法在其中创建会议。",
+        "要安排会议，请在此团队中只允许 Nessie 修改一个 Google 或 Outlook 日历。如需设置，Nessie 会在你填写会议详情前告诉你该怎么做。为会议填写标题，检查参会人，然后点按<strong>创建并邀请</strong>。会议会添加到你自己的日历中，并由你的日历发送邀请。"
       ],
       "after": [
         "显示<strong>未连接日历</strong>、<strong>目前无法读取日历</strong>或<strong>不向团队显示其日历的任何内容</strong>的行，永远不会被计为空闲。你仍然可以邀请该人员。",
@@ -217,13 +219,13 @@
         "一个事件只占用它所指定人员的时间。公司假日请勾选<strong>团队所有人</strong>；仅作提醒的日期则不指定任何人。不会向任何人发送任何内容。"
       ],
       "steps": [
-        "在<strong>日历</strong>中点按<strong>设置</strong>，再点按<strong>日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。",
+        "在<strong>日历</strong>中点按<strong>设置</strong>，再点按<strong>日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。如果项目加载失败，请重试。如果所选项目已不可用，请选择其他项目或整个团队。",
         "在<strong>团队</strong>中，日历会以一行的形式显示在各成员上方。点按其名称旁的加号即可添加事件。它也会列在菜单的<strong>日历</strong>下：在那里点按它，即可单独查看该日历。",
         "为事件填写标题和时间，添加占用时间的人员，然后点按<strong>发布</strong>。若是休假等外出情况，请勾选<strong>这些人外出</strong>，使其显示为外出状态。点按<strong>重复</strong>可设置每周或每月重复的事件。",
         "点按某个事件即可<strong>更改</strong>或<strong>移除</strong>。在<strong>设置</strong>下，<strong>重命名</strong>可为日历设置新名称，<strong>移除</strong>会连同其中的事件一并删除该日历，<strong>谁可以更改</strong>可将团队日历限制为少数人可编辑。"
       ],
       "after": [
-        "没有 Google 或 Outlook 日历？请点按<strong>将你的日历保存在 Nessie 中</strong>。之后，团队可以看到你在哪些时段忙碌（范围由你选择），而你也会计入<strong>全员空闲</strong>。"
+        "没有 Google 或 Outlook 日历？请点按<strong>将你的日历保存在 Nessie 中</strong>。之后，团队可以看到你在哪些时段忙碌（范围由你选择），而你也会计入<strong>全员空闲</strong>。如果 Nessie 无法检查你的日历账号，请在这里重试。"
       ]
     },
     "supervised": {

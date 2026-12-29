@@ -70,13 +70,13 @@
     "steps": [
       "Atveriet <strong>Dev → Machines</strong> un izvēlieties mašīnu, kurā ir klons.",
       "Nospiediet <strong>Jauna sesija</strong> lapas augšdaļā.",
-      "Ja dators rāda modeļus, jaunās sesijas logā izvēlieties modeli un spriešanas līmeni. Izvēle ir atkarīga no konta, ar kuru esat pierakstījies, un piekļuves iestatījumiem.",
-      "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>.",
+      "Ja dators rāda modeļus, jaunās sesijas logā izvēlieties modeli un spriešanas līmeni. Izvēle ir atkarīga no konta, ar kuru esat pierakstījies, un piekļuves iestatījumiem. Ja izvēlētais programmēšanas aģents vairs nav pieejams, pirms sesijas sākšanas izvēlieties citu.",
+      "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>. Ja neizdodas ielādēt mapes, mēģiniet vēlreiz. Ja izvēlētā mape vairs nav pieejama, pirms sesijas sākšanas izvēlieties citu.",
       "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
     "assistant": "Izvēlieties Personal Assistant modeli sadaļā <strong>Par → Modelis</strong>. Ja šis modelis darbojas vietējā serverī, pārbaudiet, vai serveris ir tiešsaistē. Ja koda sesijai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai tā sākās, izvēlieties <strong>Open the conversation</strong> un pārbaudiet asistenta atbildi, pirms sākat vēlreiz.",
-    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai. Ja dators nevar atvērt mapi, izlabojiet apakšmapi vai izvēlieties citu mapi un sāciet sesiju no jauna."
+    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja Nessie neapstiprina palaišanu, lauki paliek tikai lasāmi. Izvēlieties <strong>Mēģināt vēlreiz</strong>, lai vēlreiz nosūtītu to pašu pieprasījumu. Ja dators nevar atvērt mapi, izlabojiet apakšmapi vai izvēlieties citu mapi un sāciet sesiju no jauna."
   },
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",
@@ -218,7 +218,7 @@
       "<strong>Noteikumi atrodas datorā.</strong> Mapes, programmas, tīmekļa vietnes un vietējās lietotnes iestata Nessie Computer un nekur citur. Nessie izlemj, kuri cilvēki un aģenti komandā drīkst izmantot datoru.",
       "<strong>Termināļi tiek vēroti, nevis rakstīti.</strong> Parastais komandu logs Nessie rāda savu tiešraides ekrānu; neviens no Nessie nevar tajā rakstīt.",
       "<strong>Katra komanda ir neatkarīga.</strong> Dators, kas savienots ar vienu komandu, nekad neparādās citā, pat tai pašai personai.",
-      "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt."
+      "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt. Sistēmā Nessie sesiju var aizvērt tikai persona, kas pievienoja datoru, un tikai tad, ja sesiju sāka Nessie."
     ],
     "more": "Par sekošanu uzdevumiem, mašīnām un T3 Code skatiet <dev>Dev</dev>. Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>."
   },

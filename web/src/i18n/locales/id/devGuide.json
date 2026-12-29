@@ -10,7 +10,8 @@
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
       "Menu Dev memiliki tujuh halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Sesi</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu <strong>Perlu Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris untuk setiap tiket. Sesi T3 Code Anda ada di bawah <strong>T3 Sessions</strong> setelahnya; tekan untuk membuka atau menutup daftar.",
       "Di iOS dan Android, buka Dev lalu ketuk <strong>Sesi</strong> di bawah <strong>Mesin</strong>. Daftar dan setiap sesi tampil seperti di T3 Code. Cari atau filter berdasarkan komputer atau proyek, dan geser atau tahan sebuah baris untuk menatanya. Di dalam sesi, pekerjaan yang selesai dilipat menjadi satu baris dan panggilan alat tetap tersembunyi sampai Anda mengetuknya. Ketuk model di bawah pesan Anda untuk menggantinya, menandai favorit, atau mengatur opsinya. Favorit dan opsi memerlukan Nessie Computer terbaru. Selama agen bekerja, Kirim mengarahkannya. Tahan Kirim untuk mengantrekan pesan bagi giliran berikutnya.",
-      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu."
+      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu.",
+      "Jika tautan ke komputer tidak berfungsi, kembali ke daftar mesin dan pilih komputer tersebut di sana."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Di Dev, buka sesi T3 Code lokal Anda untuk membaca pesan terdahulu, mengirim instruksi, atau menghentikan proses. Anda tidak perlu masuk lagi. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
       "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code sendiri di samping thread lain milik pengembang, dengan nama proyek dan pekerjaannya, misalnya <strong>Situs web: Perbaiki formulir masuk</strong>. Satu thread mengerjakan seluruh tiket: kode, pengujian, dan peninjauan perubahannya. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah. Di Dev, percakapan tiket hanya dapat dibaca."
     ],
-    "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya.",
+    "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya. Jika sesi di web gagal diperbarui, pilih <strong>Coba lagi</strong> sebelum membalas.",
     "personal": "Buka sesi pribadi di Dev → Pekerjaan → Sesi T3. Saat sesi berjalan, antrekan pesan untuk giliran berikutnya atau arahkan giliran yang sedang berlangsung. Jika peluncuran terputus, coba lagi permintaan yang sama. Saat luring, Anda dapat membaca riwayat tersimpan. Segarkan daftar setelah tersambung kembali."
   },
   "work": {
     "title": "Lihat tiket mana yang sedang dikembangkan",
     "intro": "<strong>Pekerjaan</strong> mencantumkan tiket yang sedang dikembangkan agen, dengan yang memerlukan Anda di urutan pertama.",
     "steps": [
-      "Buka <strong>Dev → Pekerjaan</strong>. <strong>Sedang dikerjakan</strong> sudah terpilih. Pilih <strong>Selesai</strong> untuk melihat tiket yang pengembangannya sudah rampung.",
+      "Buka <strong>Dev → Pekerjaan</strong>. <strong>Sedang dikerjakan</strong> sudah terpilih. Pilih <strong>Selesai</strong> untuk melihat tiket yang pengembangannya sudah rampung. Anda tetap dapat membuka tiket ini meskipun tidak ada komputer yang terhubung.",
       "Baca setiap baris: kunci, proyek, dan judul tiket; <strong>Tahap</strong>-nya beserta alasannya di bawahnya; siapa yang <strong>Mengerjakan</strong>, dengan jumlah sesi dan mesinnya; serta <strong>Pull request</strong> dan status pemeriksaannya.",
       "Lihat <strong>Memerlukan Anda</strong> di menu, atau tahap <strong>Memerlukan Anda</strong> di daftar. Tiket itu menunggu jawaban yang hanya bisa Anda berikan.",
       "Buka sebuah baris untuk melihat pengembangan tiket itu."
     ],
-    "allSessions": "Di bawah daftar tiket, <strong>T3 Sessions</strong> menampilkan sesi T3 Code Anda dari setiap komputer yang menampilkannya, dengan komputer, lencana proyek, warna status, jumlah PR, dan ikon model di setiap baris. Saat komputer offline, daftar terakhirnya tetap di sini.",
+    "allSessions": "Di bawah daftar tiket, <strong>T3 Sessions</strong> menampilkan sesi T3 Code Anda dari setiap komputer yang menampilkannya, dengan komputer, lencana proyek, warna status, jumlah PR, dan ikon model di setiap baris. Saat komputer offline, daftar terakhirnya tetap di sini. Jika daftar sesi gagal dimuat di web, pilih Coba lagi. Sesi yang sudah dimuat tetap terlihat. Daftar sesi T3 yang tersimpan hanya dapat dibaca hingga berhasil diperbarui.",
     "figure": {
       "alt": "Halaman Pekerjaan di Dev: daftar tiket dengan tahapnya, agen dan sesi yang mengerjakannya, serta pull request-nya. Dua tiket teratas ditandai memerlukan Anda.",
       "caption": "Pekerjaan mencantumkan tiket yang sedang dikembangkan. Tiket yang memerlukan Anda muncul lebih dulu."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Atur kapan dan seberapa banyak mesin bekerja",
-    "intro": "Buka mesin dari <strong>Mesin</strong> lalu pilih tab <strong>Ketersediaan</strong>. Perubahan tersimpan saat Anda membuatnya.",
+    "intro": "Buka mesin dari <strong>Mesin</strong> lalu pilih tab <strong>Ketersediaan</strong>. Perubahan tersimpan saat Anda membuatnya. Jika pengaturan di web gagal dimuat, pilih <strong>Coba lagi</strong> di tab yang sama. Anda dapat menyimpan pengaturan lain saat jam belum lengkap. Jika Anda menonaktifkan sesi atau build saat itu, jadwal yang terakhir disimpan tetap tersimpan. Dalam mode hanya baca, Anda melihat pengaturan yang tersimpan.",
     "steps": [
       "Di <strong>Apa mesin ini</strong>, pilih <strong>Komputer pribadi</strong> (pekerjaan pemiliknya didahulukan) atau <strong>Mesin tim</strong> (disediakan untuk pekerjaan tim; tiket pergi ke sini lebih dulu).",
       "Di <strong>Sesi coding</strong>, <strong>Agen boleh mengerjakan tiket di sini</strong> menyalakan atau mematikan pekerjaan tiket.",
       "Di <strong>Kapan</strong>, pilih <strong>Kapan saja</strong>, <strong>Hanya selama jam ini</strong>, atau <strong>Tidak selama jam ini</strong>, lalu centang harinya, atur waktu tiap hari dan <strong>Zona waktu</strong>. Untuk memakai komputer kerja pada malam hari dan akhir pekan, pilih <strong>Tidak selama jam ini</strong> dan masukkan jam kerja Anda. Di Android, cari zona waktu berdasarkan kota.",
-      "Di <strong>Berapa sekaligus</strong>, atur <strong>Sesi sekaligus</strong>: jumlah maksimum sesi coding yang boleh berjalan bersamaan di mesin, termasuk sesi pembantu.",
+      "Di <strong>Berapa sekaligus</strong>, atur <strong>Sesi sekaligus</strong>: jumlah maksimum sesi coding yang boleh berjalan bersamaan di mesin, termasuk sesi pembantu. Masukkan bilangan bulat dari 1 hingga 64. Di versi web, pengaturan lain tetap tersimpan saat Anda memperbaiki angka ini.",
       "Di komputer pribadi, nyalakan <strong>Pinjamkan ke tim</strong> agar tiket tim bisa berjalan di sana selama jam di atas.",
       "Di <strong>Build</strong>, <strong>Build boleh berjalan di mesin ini</strong> dan jamnya sendiri menentukan apakah build dan pengujian tim boleh berjalan di sana."
     ],
@@ -128,7 +129,7 @@
     "intro": "Gunakan ini saat mesin harus berhenti sekarang: Anda memerlukannya kembali, ada yang salah, atau mesin akan dipindahkan.",
     "steps": [
       "Buka mesin dari <strong>Mesin</strong>.",
-      "Tekan <strong>Jeda semua pekerjaan</strong> di bagian atas lalu pilih <strong>Selama 1 jam</strong>, <strong>Sampai besok pukul 08.00</strong>, atau <strong>Sampai saya lanjutkan</strong>.",
+      "Tekan <strong>Jeda semua pekerjaan</strong> di bagian atas lalu pilih <strong>Selama 1 jam</strong>, <strong>Sampai besok pukul 08.00</strong>, atau <strong>Sampai saya lanjutkan</strong>. Jeda satu jam berlangsung selama 60 menit meskipun jam bergeser karena perubahan waktu musiman. Pukul 08.00 besok mengacu pada waktu setempat di perangkat Anda.",
       "Langkah yang sedang berjalan berhenti. Sesi dan foldernya dipertahankan. Halaman menyebut siapa yang menjeda mesin dan sampai kapan, misalnya “Marta menjeda semua pekerjaan di mesin ini sampai 7 Des 2026, 11.00.”, mesin ditampilkan <strong>Dijeda</strong> di Mesin, dan tiketnya ditampilkan <strong>Dijeda</strong> di Pekerjaan.",
       "Untuk memulai lagi, tekan <strong>Lanjutkan pekerjaan</strong>. Jeda berwaktu juga berakhir sendiri."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Pilih model dan tingkat upaya yang diutamakan agen",
-    "intro": "Buka <strong>Dev → Preferensi model</strong> — atau tekan <strong>Preferensi model</strong> di bagian atas <strong>Pekerjaan</strong> atau <strong>Mesin</strong> — untuk menentukan model dan tingkat upaya yang dipilih agen pengkodean tim Anda. Perubahan disimpan otomatis. Anggap tabel ini sebagai panduan awal: agen dapat menyimpang darinya saat risiko tugas, kemampuan, atau model baru yang tersedia memerlukannya.",
+    "intro": "Buka <strong>Dev → Preferensi model</strong> — atau tekan <strong>Preferensi model</strong> di bagian atas <strong>Pekerjaan</strong> atau <strong>Mesin</strong> — untuk menentukan model dan tingkat upaya yang dipilih agen pengkodean tim Anda. Perubahan disimpan otomatis. Anggap tabel ini sebagai panduan awal: agen dapat menyimpang darinya saat risiko tugas, kemampuan, atau model baru yang tersedia memerlukannya. Jika preferensi gagal dimuat, pilih Coba lagi untuk memintanya kembali. Di web, Anda dapat mengurungkan penghapusan baris saat perubahan sedang disimpan. Jika penyimpanan gagal, Coba lagi mengirim perubahan terbaru Anda.",
     "steps": [
       "Periksa <strong>Model tersedia</strong> di bagian atas untuk melihat model dan tingkat upaya persis yang dilaporkan komputer terhubung dan host inferensi lokal.",
       "Urutkan tabel <strong>Prioritas</strong> dengan menyeret baris atau memakai tombol naik/turun. Jika dua baris sama cocoknya, baris lebih atas menang.",
@@ -407,17 +408,17 @@
       "Pilih <strong>Muat ulang</strong> untuk membaca pemeriksaan lagi."
     ],
     "after": [
-      "Pilihan repositori, batas, dan urutan disimpan di perangkat yang Anda pakai. Jika sebagian hasil tidak dapat dibaca, halaman menyatakan bahwa daftar mungkin tidak lengkap dan tidak melaporkannya sebagai lulus."
+      "Pilihan repositori, batas, dan urutan disimpan di perangkat yang Anda pakai. Jika sebagian hasil tidak dapat dibaca, halaman menyatakan bahwa daftar mungkin tidak lengkap dan tidak melaporkannya sebagai lulus. Jika pencarian repositori gagal atau hasilnya tidak lengkap, coba lagi tanpa mengubah pilihan Anda."
     ]
   },
   "t3Permissions": {
     "title": "Setujui T3 untuk berjalan di komputer, dan impor riwayat T3",
     "text": [
-      "Langkah-langkah ini untuk komputer Windows, dari tab <strong>Sesi</strong> milik komputer. Permintaannya datang dari Nessie Computer di mesin itu, jadi tidak ada yang tercantum sebelum mesin itu menawarkannya."
+      "Langkah-langkah ini untuk komputer Windows, dari tab <strong>Sesi</strong> milik komputer. Permintaannya datang dari Nessie Computer di mesin itu, jadi tidak ada yang tercantum sebelum mesin itu menawarkannya. Anda punya waktu lima menit untuk mengonfirmasi dan menyetujui permintaan. Izin langsung berakhir saat dicabut, meskipun waktu kedaluwarsa semula belum tiba."
     ],
     "steps": [
       "Buka komputer, pilih <strong>Sesi</strong>, lalu pilih <strong>Izin eksekusi T3</strong>.",
-      "Di bawah <strong>Izinkan T3 berjalan di komputer ini</strong>, pilih <strong>Tinjau permintaan</strong> pada permintaan yang tersedia.",
+      "Buka izin untuk melihat apakah izin telah disetujui, kedaluwarsa, atau dicabut. Pilih <strong>Tutup</strong> untuk keluar dari tampilan status. Untuk permintaan baru, pilih <strong>Tinjau permintaan</strong>.",
       "Konfirmasi permintaan di dialog Nessie Computer yang dilindungi di komputer, lalu muat ulang halaman.",
       "Masukkan kode masuk dan pilih <strong>Setujui untuk tim ini</strong>. Izin berlaku hingga 24 jam. <strong>Cabut izin</strong> mengakhirinya dan tidak membatalkan pekerjaan yang sudah dijalankan.",
       "Untuk membawa sesi T3 sebelumnya, pemilik komputer memilih <strong>Impor riwayat T3</strong>, lalu <strong>Minta izin</strong> untuk sumber yang ditawarkan komputer, lalu <strong>Tinjau izin</strong> dan menyetujui dengan kode masuk. Setelah itu, kirim permintaan <strong>Impor riwayat T3 yang disimpan</strong> dan konfirmasi di Nessie Computer."

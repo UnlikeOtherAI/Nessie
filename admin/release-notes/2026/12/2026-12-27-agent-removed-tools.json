@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep editing an agent’s tools when DeepCRM removes one",
+  "changes": [
+    "If DeepCRM removes a tool while you’re changing permissions, its switch disappears. Nessie saves the remaining changes without repeatedly requesting access to the removed tool."
+  ]
+}

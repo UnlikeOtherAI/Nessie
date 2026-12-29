@@ -24,13 +24,13 @@
     "title": "Co může agenta probudit",
     "items": [
       "<strong>Plán</strong> — jednou v nastavený čas, nebo podle opakujícího se rozvrhu, například <strong>Pracovní dny v 9:00</strong>, v časovém pásmu, které zvolíte.",
-      "<strong>Interval</strong> — každých několik minut, od prvního spuštění, které zvolíte, volitelně až do času <strong>Ukončit po</strong>.",
+      "<strong>Interval</strong> — každých několik minut, od prvního spuštění, které zvolíte, volitelně až do času <strong>Ukončit po</strong>. Zadejte celý počet minut, nejméně 1. Když změníte interval, Nessie přepočítá čas dalšího spuštění. Úpravou popisu se tento čas nezmění.",
       "<strong>Událost</strong> — když se v Nessie něco stane, například když se změní stav úkolu, dokončí workflow, přibude nový komentář na Facebook Page nebo účtu Instagram týmu, nebo když příjemci otevřou newsletter.",
       "<strong>Webhook</strong>: když jiná služba zavolá Nessie s vlastním klíčem tohoto spouštěče. Data od lidí nebo služeb, kterým nedůvěřujete, najdete v <untrusted>Třídění nedůvěryhodného vstupu</untrusted>.",
       "<strong>Změna úkolu</strong> — když člověk přiřadí úkol agentovi nebo ho přesune do sloupce pro zahájení práce. Každý úkol dostane vlastní vlákno práce. Jeho karta <strong>Úkol</strong> a novinky jdou do konverzace projektu: u soukromého agenta do konverzace vlastníka, u sdíleného agenta do konverzace toho, kdo práci spustil.",
       "<strong>Změna dokumentu</strong> — poté, co člověk uloží projektový dokument, který agent sleduje. Agent změnu zkontroluje ve vlákně.",
       "<strong>E-mail dorazil</strong> — když dorazí pošta do schránky: <strong>Zkontrolovat e-mail</strong>, <strong>Připravit odpověď</strong> nebo <strong>Odpovědět automaticky</strong>.",
-      "<strong>Ruční</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>."
+      "<strong>Ruční</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>. Spouštěč pro celý tým používá oprávnění agenta v týmu. Soukromý spouštěč používá vaše oprávnění."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Otevřete připojený e-mailový účet. V části <strong>Akce složek</strong> vyberte jednoho nebo více agentů v položce <strong>Agenti pro doručenou poštu</strong>.",
       "Pokud složka Doručená pošta akci přebírá, každý vybraný agent čte nové zprávy, ke kterým má přístup. Přednost má akce nastavená přímo pro složku. Vyprázdněním seznamu obnovíte výchozí akci schránky.",
       "U soukromé schránky vybírá agenty její vlastník. U sdílené schránky je vybírají správci týmu.",
-      "Automatické odpovědi vyžadují samostatné povolení. Chcete-li změnit agenta, který odpovídá na soukromou poštu, vypněte automatické odpovědi současného spouštěče a povolte je jeho náhradě. V sekci Klienti převezměte konverzaci, abyste mohli odpovědět sami. Obnovením odpovědí ji předáte zpět agentovi."
+      "Automatické odpovědi vyžadují samostatné povolení. Chcete-li změnit agenta, který odpovídá na soukromou poštu, vypněte automatické odpovědi současného spouštěče a povolte je jeho náhradě. V sekci Klienti převezměte konverzaci, abyste mohli odpovědět sami. Obnovením odpovědí ji předáte zpět agentovi. Pokud se oprávnění nepodaří ověřit, můžete ověření zopakovat beze změny oprávnění."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Zadejte <strong>Název triggeru</strong>, například „Kontrola ranních dodávek“, a v poli <strong>Typ triggeru</strong> zvolte <strong>Plán</strong>.",
       "Zkontrolujte jméno agenta v horní části formuláře a zvolte <strong>Kanál</strong>, do kterého bude zveřejňovat.",
       "V poli <strong>Režim plánu</strong> zvolte <strong>Jednorázově</strong> a čas v poli <strong>Spustit v</strong>, nebo <strong>Cron</strong> pro opakující se plán.",
-      "U opakujícího se plánu vyberte jednu možnost v <strong>Opakování</strong> — <strong>Každou hodinu</strong>, <strong>Denně v 9:00</strong>, <strong>Pracovní dny v 9:00</strong>, <strong>Každé pondělí v 9:00</strong> nebo <strong>Prvního v měsíci v 9:00</strong> — a zkontrolujte <strong>Časové pásmo</strong>. <strong>Pokročilé</strong> umožní zadat jakékoli jiné časování. Řádek pod volbami ukazuje, kdy se spustí.",
+      "U opakujícího se plánu vyberte jednu možnost v <strong>Opakování</strong> — <strong>Každou hodinu</strong>, <strong>Denně v 9:00</strong>, <strong>Pracovní dny v 9:00</strong>, <strong>Každé pondělí v 9:00</strong> nebo <strong>Prvního v měsíci v 9:00</strong> — a zkontrolujte <strong>Časové pásmo</strong>. <strong>Pokročilé</strong> umožní zadat jakékoli jiné časování. Řádek pod volbami ukazuje, kdy se spustí. Výběrem předvolby nahradíte ručně zadaný časový plán.",
       "U kontroly, která obvykle nic nenajde, zapněte <strong>Sloučit tiché běhy do jedné stavové zprávy</strong>: běh bez novinek upraví poslední zprávu místo přidání nové.",
       "Pokud se plán opakuje a jako kanál jste zvolili místo, kde jste s agentem jen vy dva, dostane tam plán vlastní konverzaci a formulář ukáže <strong>Jeho aktualizace se objeví ve vlastní konverzaci.</strong> Když formulář otevřete z karty <strong>Spouštěče</strong> v jiné konverzaci, než je hlavní konverzace agenta, nabídne i <strong>Místo toho psát do této konverzace</strong>.",
       "Stiskněte <strong>Vytvořit trigger</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Spusťte, pozastavte nebo opravte spouštěč",
     "items": [
-      "<strong>Spustit nyní</strong> ho spustí hned. Stiskněte název spouštěče a otevře se jeho stránka, kde se běh zobrazí pod <strong>Nedávná doručení</strong>.",
-      "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní. Když pozastavíte spouštěč změn dokumentů, čekající kontroly se nespustí. Když plán dosáhne nastaveného konce, jeho poslední naplánovaný běh může ještě proběhnout.",
+      "<strong>Spustit nyní</strong> ho spustí hned. Stiskněte název spouštěče a otevře se jeho stránka, kde se běh zobrazí pod <strong>Nedávná doručení</strong>. Dokud se požadavek zpracovává, tlačítko nejde stisknout znovu. Na stránce spouštěče uvidíte výsledek poslední akce.",
+      "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní. Když pozastavíte spouštěč změn dokumentů, čekající kontroly se nespustí. Když plán dosáhne nastaveného konce, jeho poslední naplánovaný běh může ještě proběhnout. Pokud uložený kanál není dostupný, zůstane nastavený, dokud nevyberete jiný.",
       "Plán nastavený na jednorázové spuštění se po uplynutí času přesune pod <strong>Hotovo</strong>: jeden řádek s tím, kdy běžel a jak skončil. Stiskněte řádek a otevřete jej. Chcete-li jej spustit znovu, stiskněte na jeho stránce <strong>Upravit</strong> a nastavte nový čas; vrátí se mezi aktivní plány.",
       "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V části <strong>Automatizace</strong> zobrazíte dostupné dokončené spouštěče filtrem <strong>Hotovo</strong>.",
       "Smazáním spouštěče úkolů zastavíte automatizaci a zachováte historii práce na úkolu. Ostatní spouštěče s historií doručení zastavte tlačítkem <strong>Pozastavit</strong>. Po obnovení spouštěče otevřete již přiřazený úkol a vedle spouštěče zvolte <strong>Spustit nyní</strong>. Přiřazení provedená během pozastavení sama práci nespustí.",

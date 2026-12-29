@@ -150,21 +150,24 @@ export const devOpenWork: DevWorkList = {
 }
 const doneOne = ticket({
   taskId: '10000000-0000-4000-8000-00000000000a', key: 'NES-408', title: 'Open ticket links in a new tab',
+  startedAt: '2026-12-06T14:00:00.000Z',
   stage: 'done', column: 'Done', pullRequest: {
     url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/408', number: 408, state: 'merged', checks: 'passing',
   }, sessions: [t3({ id: 't3-nes-408', role: 'implementer', title: 'Finish ticket links', state: 'closed',
-    updatedAt: '2026-12-06T16:20:00.000Z' })], updatedAt: '2026-12-06T16:20:00.000Z',
+    startedAt: '2026-12-06T14:05:00.000Z', updatedAt: '2026-12-06T16:20:00.000Z' })], updatedAt: '2026-12-06T16:20:00.000Z',
 })
 const doneTwo = ticket({
   taskId: '10000000-0000-4000-8000-00000000000b', key: 'NES-401', title: 'Return stable health check timestamps',
+  startedAt: '2026-12-05T12:00:00.000Z',
   project: apiProject, board: apiBoard, stage: 'done', column: 'Done', pullRequest: {
     url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/401', number: 401, state: 'merged', checks: 'passing',
   }, sessions: [t3({ id: 't3-nes-401', role: 'implementer', title: 'Finish health timestamps', state: 'closed',
-    provider: 'claude', model: 'claude-opus-5-5', updatedAt: '2026-12-05T14:10:00.000Z' })],
+    provider: 'claude', model: 'claude-opus-5-5', startedAt: '2026-12-05T12:05:00.000Z', updatedAt: '2026-12-05T14:10:00.000Z' })],
   updatedAt: '2026-12-05T14:10:00.000Z',
 })
 export const devDoneWork: DevWorkList = { items: [doneOne, doneTwo], other: [], nextCursor: null }
 export const devEmptyWork: DevWorkList = { items: [], other: [], nextCursor: null }
+const tickets = [...devOpenWork.items, ...devDoneWork.items]
 
 const machine = (
   id: string, label: string, os: DevMachine['os'], settings: DevMachine['settings'],
@@ -219,9 +222,9 @@ export const devMachines: DevMachinesResponse = { machines: [
 
 const event = (id: string, at: string, kind: string, sessionId: string | null, detail: string | null): DevWorkEvent =>
   ({ id, at, kind, sessionId, detail })
-export const devWorkDetails: Record<string, DevWorkDetail> = {
-  [working.taskId]: { ...working, ticketPath: '/admin/projects/30000000-0000-4000-8000-000000000001/tickets/NES-413',
-    threadPath: '/admin/channels/engineering', events: [
+const histories: Record<string, Pick<DevWorkDetail, 'threadPath' | 'events' | 'usage'>> = {
+  [working.taskId]: {
+    threadPath: '/channels/engineering/threads/keyboard-menu', events: [
       event('413-6', '2026-12-07T09:56:00.000Z', 'session_progress', implementer.id, 'Keyboard tests are passing.'),
       event('413-5', '2026-12-07T09:54:00.000Z', 'session_progress', helper.id, 'Checking focus return.'),
       event('413-4', '2026-12-07T09:32:00.000Z', 'session_started', helper.id, 'Started an accessibility review.'),
@@ -239,8 +242,8 @@ export const devWorkDetails: Record<string, DevWorkDetail> = {
         inputTokens: null, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: null,
         subagentInputTokens: null, subagentOutputTokens: null },
     ] } },
-  [needsApproval.taskId]: { ...needsApproval, ticketPath: '/admin/projects/30000000-0000-4000-8000-000000000002/tickets/NES-414',
-    threadPath: '/admin/channels/platform', usage: { rows: [], missingRuns: 0 }, events: [
+  [needsApproval.taskId]: {
+    threadPath: '/channels/platform/threads/cleanup-migration', usage: { rows: [], missingRuns: 0 }, events: [
       event('414-6', '2026-12-07T09:58:00.000Z', 'approval_requested', approval.id, 'Approve the reviewed migration.'),
       event('414-5', '2026-12-07T09:43:00.000Z', 'session_progress', approval.id, 'Checked the rollback plan.'),
       event('414-4', '2026-12-07T09:25:00.000Z', 'session_progress', approval.id, 'Migration rehearsal passed.'),
@@ -248,7 +251,7 @@ export const devWorkDetails: Record<string, DevWorkDetail> = {
       event('414-2', '2026-12-07T08:44:00.000Z', 'session_started', approval.id, 'Implementation started.'),
       event('414-1', startedAt, 'started', null, 'CTO picked up the ticket.'),
     ] },
-  [merging.taskId]: { ...merging, ticketPath: '/admin/projects/30000000-0000-4000-8000-000000000002/tickets/NES-417',
+  [merging.taskId]: {
     threadPath: null, events: [
       event('417-7', '2026-12-07T09:46:00.000Z', 'checks_pending', mergeSession.id, 'Two checks are still running.'),
       event('417-6', '2026-12-07T09:38:00.000Z', 'pull_request_opened', mergeSession.id, 'Opened pull request #417.'),
@@ -260,9 +263,31 @@ export const devWorkDetails: Record<string, DevWorkDetail> = {
     ] },
 }
 
+// The Work table, sidebar and Done tab all open the same detail route.
+export const devWorkDetails: Record<string, DevWorkDetail> = Object.fromEntries(tickets.map(item => [
+  item.taskId, {
+    ...item, ticketPath: `/projects/${item.project.id}/board?task=${item.taskId}`,
+    ...(histories[item.taskId] ?? {
+      threadPath: null,
+      events: [
+        ...(item.stage === 'done'
+          ? [event(`${item.key}-merged`, item.updatedAt, 'pull_request_merged', null, null)] : []),
+        ...item.sessions.flatMap(session => session.startedAt
+          ? [event(session.id, session.startedAt, 'session_started', session.id, null)] : []),
+      ],
+    }),
+  },
+]))
+
 const logEntry = (seed: Pick<DevLogEntry, 'id' | 'at' | 'kind' | 'text'> & Partial<DevLogEntry>): DevLogEntry =>
   ({ tool: null, truncated: false, ...seed })
 export const devSessionLogs: Record<string, DevSessionLog> = {
+  ...Object.fromEntries(tickets.flatMap(item => item.sessions.filter(session => session.source === 't3').map(session => [
+    session.id, {
+      session, olderCursor: null, newestCursor: null,
+      entries: [logEntry({ id: `${session.id}-task`, at: session.startedAt, kind: 'user', text: item.title })],
+    },
+  ]))),
   [implementer.id]: { session: implementer, olderCursor: 'before:413:20', newestCursor: 'after:413:26', entries: [
     logEntry({ id: '413-log-1', at: '2026-12-07T09:30:00.000Z', kind: 'user', text: 'Finish the keyboard interactions.' }),
     logEntry({ id: '413-log-2', at: '2026-12-07T09:31:00.000Z', kind: 'assistant', text: 'I will check the focus flow first.' }),
@@ -292,6 +317,13 @@ const placementOption = (
   sessions: { running, limit },
 })
 export const devPlacementViews: Record<string, DevPlacementView> = {
+  ...Object.fromEntries(tickets.map(item => [item.taskId, {
+    canEdit: item.stage !== 'done', placement: { platform: null, pinnedMachineId: null },
+    options: devMachines.machines.map(({ id, label, settings, os, sessions, now }) => ({
+      machineId: id, label, kind: settings.kind, os, sessions,
+      eligible: now.sessions.available, reason: now.sessions.reason, changesAt: now.sessions.changesAt,
+    })),
+  }])),
   [working.taskId]: { placement: { platform: null, pinnedMachineId: maxis.id }, canEdit: true, options: [
     placementOption(maxis, 'team', 'windows', 4, 6, null),
     placementOption(minis, 'team', 'windows', 3, 3, 'pinned_elsewhere'),

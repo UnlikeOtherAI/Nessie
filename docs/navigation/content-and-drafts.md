@@ -71,10 +71,11 @@
 
 | Surface | Key |
 | --- | --- |
-| Channel / DM composers + info drawers | `draft:composer:<channelId>` |
+| Channel / DM composers + person drawer | `draft:composer:<channelId>` (a named conversation uses its thread ID) |
+| Agent drawer on the web | `draft:agent-panel:<threadId>:<agentId>`. Keep each addressed draft and pending send separate from the room and other agents. |
 | Reply-thread composer (panel + Threads inbox) | `draft:reply:<rootMessageId>` |
 | Message inline edit | `draft:message-edit:<messageId>` |
-| New-task dialog | `draft:task:<new \| new-ticket \| new-in:epicId>` |
+| New-task dialog | `draft:task:new:global`, `draft:task:new:<projectId>[:<boardId>]` or `draft:task:new-in:<epicId>`. Create → Ticket remembers its project and board separately for each person and selected team. Ignore legacy preferences without a team and resolve both IDs against current writable destinations. In a draft with a destination picker, restore labels, type and epic only on their recorded board. Keep text and staged attachments across board changes. |
 | Ticket checklist first title & next step | `draft:task-checklist:<taskId>` |
 | New agent | `draft:agent-designer:new` |
 | Agent Store install choices (team-scoped, reopened by `?install=<slug>`; `?add=true` consumed first) | `draft:agent-store-install:<listingSlug>` |
@@ -82,11 +83,13 @@
 | Knowledge page editor | `draft:kb-page:<pageId \| new>` |
 | Trigger editor | `draft:trigger:<triggerId \| new>` (or `agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |
 | Dashboard edit mode | `draft:dashboard-layout:<dashboardId>` |
-| Workflow designer (legacy own store) | `nessie.workflow-designer.draft.<templateId \| new>` |
+| Workflow designer (new sequential workflow, shared buffer) | `nessie.admin.workflow-designer.draft.new` |
 
 - **Two lanes, no retry loop:** signature diff skips unchanged writes. Server rejections are remembered and never auto-retried (only explicit `flush()`); surfaced as `saveError` (never blocking dialog). Storage errors degrade to memory.
 - **Key swap ordering:** persists outgoing draft under old key synchronously before reading new key. `revision` increments only on hook replacement (swap, restore, `clear()`).
 - **Attachments & secrets:** composer drafts store metadata only (`status === 'done'` + `attachmentId`, never bytes). Text triggering `detectSecrets` counts as empty and deletes stored draft (`components/features/channels/composer-draft.ts`).
+- **Shortening a message:** For a long paste, Insert first uses the space left after the existing text. For an overlong submission, it replaces the editor and saved draft with a single shortened copy. Neither action posts anything or creates a conversation.
+- **Long pastes on the web:** Send as file posts the paste separately. During upload, closing the dialog, choosing a shorter version or switching drafts cancels the send. Discard the unclaimed upload when it finishes. Once posting begins, the usual delivery and retry rules apply. The local attempt records `preserveDraftText` so success, retry and history reconciliation keep the unsent editor text and drop the delivered attachments. When the entire editor value is sent as a file, the draft clears on delivery.
 - **Existing ticket editor:** keyed by live task ID before focus/blur so closed create dialog draft never validates against newly opened ticket.
 - **Save vs autosave:**
   - Create forms (task, new agent, new page) and new triggers keep local drafts; new knowledge doc primary action publishes in submit flow (**Save as draft** secondary).

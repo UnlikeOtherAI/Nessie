@@ -111,8 +111,10 @@ export const AgentPortraitsSettings = () => {
       level={level}
       onLevelChange={changeLevel}
       onOrganisationChange={changeOrganisation}
+      onRetry={() => { void levelSettings.refetch() }}
       organisation={organisation}
       owner={owner}
+      retrying={levelSettings.isFetching}
       redraw={(
         <PortraitRedrawOffer
           announce={changed}

@@ -5,7 +5,8 @@
       "text": [
         "Quando apri l'indirizzo Nessie del tuo team, inizi in <strong>Channels</strong>. Usa la navigazione a sinistra su un computer, o le schede in basso su un telefono, per spostarti tra le aree. In un browser su telefono, controlla <strong>Altro</strong> se una scheda è fuori vista.",
         "Torna a <strong>Channels</strong> per <conversations>riprendere una conversazione</conversations>, apri <strong>Projects</strong> per <projects>trovare un progetto</projects>, o apri <strong>Docs</strong> per <documents>trovare un file</documents>.",
-        "Usa <strong>Canali recenti</strong> per tornare a una conversazione visitata. Su un computer, usa <strong>Indietro</strong> e <strong>Avanti</strong> nella barra superiore per ripercorrere dove sei stato."
+        "Usa <strong>Canali recenti</strong> per tornare a una conversazione visitata. Su un computer, usa <strong>Indietro</strong> e <strong>Avanti</strong> nella barra superiore per ripercorrere dove sei stato.",
+        "Quando cambi pagina sul web, Nessie annulla l’eventuale annuncio in sospeso del titolo della pagina precedente da parte del lettore di schermo. Se la nuova pagina è ancora in fase di caricamento, Nessie attende che compaia il titolo prima di annunciarlo."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "La campana <strong>Avvisi</strong> mostra ciò che richiede la tua attenzione, come menzioni, inviti e richieste di approvazione. Su un computer, selezionala nella barra superiore per vedere gli avvisi recenti, quindi scegli <strong>Mostra tutto</strong> per l'elenco completo. Su un telefono, vai a <strong>Canali</strong> e tocca la campana nell'intestazione per aprire l'elenco."
       ],
       "items": [
-        "Apri un avviso per contrarlo come letto e andare all'elemento a cui si riferisce.",
-        "Scegli <strong>Solo non letti</strong> nella pagina <strong>Avvisi</strong> per vedere cosa resta. Scegli <strong>Segna tutto come letto</strong> per eliminare gli avvisi non letti insieme."
+        "Apri un avviso per contrarlo come letto e andare all'elemento a cui si riferisce. Nell’app per iOS, se non è possibile contrassegnare l’avviso come letto, riprova con il pulsante sotto l’avviso. Su Android, se un avviso rimane da leggere dopo un errore, riprova accanto all’avviso senza riaprire il link.",
+        "Scegli <strong>Solo non letti</strong> nella pagina <strong>Avvisi</strong> per vedere cosa resta. Scegli <strong>Segna tutto come letto</strong> per eliminare gli avvisi non letti insieme. Quando cambi filtro, vedi per primi gli avvisi più recenti. Quando segni tutti gli avvisi come letti, l’elenco degli avvisi non letti torna alla prima pagina. Se vedi avvisi non letti, puoi contrassegnarli tutti come letti anche quando il conteggio non è disponibile. Se l’operazione non riesce, riprova dallo stesso elenco."
       ],
       "after": [
+        "Se leggi tutti gli avvisi della pagina precedente su un altro dispositivo, Nessie sul web ti mostra gli avvisi non letti più recenti. Nell’app mobile, le notifiche recenti che hai letto su un altro dispositivo scompaiono dall’elenco di quelle non lette quando si aggiorna. Su Android, se non riesci a caricare altri avvisi, discussioni o trigger completati, riprova in fondo all’elenco senza perdere il segno.",
         "Per conversazioni e risposte non lette, apri <inbox>Posta in arrivo</inbox> in cima a <strong>Canali</strong>. Vedi <conversations>leggere e gestire le conversazioni</conversations> per questi comandi, o <settings>Le tue impostazioni</settings> per le notifiche."
       ]
     },

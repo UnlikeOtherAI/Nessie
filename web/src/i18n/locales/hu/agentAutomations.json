@@ -24,13 +24,13 @@
     "title": "Mi ébreszthet fel egy ügynököt",
     "items": [
       "<strong>Ütemezés</strong> — egyszer, egy megadott időpontban, vagy ismétlődő ütemezés szerint, például <strong>Hétköznap 9:00</strong>, az Ön által választott időzónában.",
-      "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig.",
+      "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig. A percek számát legalább 1 értékű egész számként add meg. Az időköz módosításakor a Nessie újraszámítja a következő futás időpontját. A leírás szerkesztése nem változtatja meg ezt az időpontot.",
       "<strong>Esemény</strong> — ha valami történik a Nessie-ben, például egy feladat állapotot vált, egy munkafolyamat befejeződik, a csapat Facebook-oldalán vagy Instagram-fiókján új hozzászólás érkezik, vagy a címzettek megnyitnak egy hírlevelet.",
       "<strong>Webhook</strong>: amikor egy másik szolgáltatás a trigger saját kulcsával hív meg a Nessie-t. Nem megbízható személyektől vagy szolgáltatásoktól érkező adatokhoz lásd: <untrusted>Nem megbízható bemenet kezelése</untrusted>.",
       "<strong>Jegyváltozás</strong> — amikor valaki jegyet rendel az ügynökhöz, vagy egy munkakezdő oszlopba helyezi. Minden jegynek saját munkaszála van. A <strong>Jegy</strong> kártyája és a hírei a projekt beszélgetésébe kerülnek: privát ügynöknél a tulajdonoséba, megosztott ügynöknél azéba, aki a munkát elindította.",
       "<strong>Dokumentumváltozás</strong> — miután valaki elment egy olyan projektdokumentumot, amelyet az ügynök figyel. A változást szálban vizsgálja át.",
       "<strong>Beérkező e-mail</strong> — amikor levél érkezik egy postafiókba: <strong>E-mail ellenőrzése</strong>, <strong>Válasz előkészítése</strong> vagy <strong>Automatikus válasz</strong>.",
-      "<strong>Kézi</strong> — csak akkor, ha valaki megnyomja a <strong>Futtatás most</strong> gombot."
+      "<strong>Kézi</strong> — csak akkor, ha valaki megnyomja a <strong>Futtatás most</strong> gombot. A teljes csapatra érvényes eseményindító az ügynök csapaton belüli jogosultságait használja. A privát eseményindító az Ön jogosultságait használja."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Nyissa meg a csatlakoztatott e-mail-fiókot. A <strong>Mappaműveletek</strong> alatt válasszon ki egy vagy több ügynököt <strong>A beérkező levelek olvasói</strong> listában.",
       "Ha a beérkező mappa örökli a műveletet, minden kiválasztott ügynök azokat az új leveleket olvassa, amelyekhez hozzáfér. A mappához külön beállított művelet elsőbbséget élvez. Ürítse ki a listát a postafiók alapértelmezett műveletének visszaállításához.",
       "A privát postafiók olvasóit a tulajdonosa választja ki. A megosztott postafiók olvasóit a csapat adminisztrátorai állítják be.",
-      "Az automatikus válaszokhoz külön engedély kell. A privát levelekre válaszoló ügynök cseréjéhez állítsa le a jelenlegi indító automatikus válaszait, és engedélyezze az új indítót. A Clients felületén vegye át a beszélgetést, ha saját maga szeretne válaszolni. A válaszok folytatásával visszaadhatja az ügynöknek."
+      "Az automatikus válaszokhoz külön engedély kell. A privát levelekre válaszoló ügynök cseréjéhez állítsa le a jelenlegi indító automatikus válaszait, és engedélyezze az új indítót. A Clients felületén vegye át a beszélgetést, ha saját maga szeretne válaszolni. A válaszok folytatásával visszaadhatja az ügynöknek. Ha az engedély ellenőrzése sikertelen, az engedély módosítása nélkül próbálkozhatsz újra."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Adja meg a <strong>Trigger neve</strong> mezőt, például „Reggeli kézbesítés-ellenőrzés”, majd a <strong>Trigger típusa</strong> alatt válassza az <strong>Ütemezés</strong> lehetőséget.",
       "Ellenőrizze az ügynök nevét az űrlap tetején, és válassza ki azt a <strong>Csatornát</strong>, ahová közzéteszi az eredményt.",
       "Az <strong>Ütemezési mód</strong> alatt válassza az <strong>Egyszeri</strong> lehetőséget és a <strong>Futtatás ekkor</strong> mezőben egy időpontot, vagy a <strong>Cron</strong> lehetőséget ismétlődő ütemezéshez.",
-      "Ismétlődő ütemezésnél válasszon egyet az <strong>Ismétlődés</strong> mezőben — <strong>Óránként</strong>, <strong>Naponta 9:00</strong>, <strong>Hétköznap 9:00</strong>, <strong>Hetente hétfő 9:00</strong> vagy <strong>Havonta az 1. 9:00</strong> —, és ellenőrizze az <strong>Időzóna</strong> beállítását. A <strong>Speciális</strong> lehetőség bármely más időzítést megenged. A választások alatti sor megmutatja, mikor fut.",
+      "Ismétlődő ütemezésnél válasszon egyet az <strong>Ismétlődés</strong> mezőben — <strong>Óránként</strong>, <strong>Naponta 9:00</strong>, <strong>Hétköznap 9:00</strong>, <strong>Hetente hétfő 9:00</strong> vagy <strong>Havonta az 1. 9:00</strong> —, és ellenőrizze az <strong>Időzóna</strong> beállítását. A <strong>Speciális</strong> lehetőség bármely más időzítést megenged. A választások alatti sor megmutatja, mikor fut. Az előre beállított ütemezés kiválasztásával felülírja a kézzel megadott ütemezést.",
       "Olyan ellenőrzésnél, amely általában nem talál semmit, kapcsolja be a <strong>Csendes futtatások összevonása egyetlen állapotüzenetbe</strong> lehetőséget: az újdonság nélküli futtatás az utolsó üzenetét szerkeszti, ahelyett hogy újat adna hozzá.",
       "Ha az ütemezés ismétlődik, és azt a helyet választottad, ahol csak te és az ügynök vagytok, akkor ott saját beszélgetést kap, és az űrlap ezt írja: <strong>Az ütemezett frissítések külön beszélgetésben jelennek meg.</strong> Ha az ügynök főbeszélgetésétől eltérő beszélgetés <strong>Triggerek</strong> lapjáról nyitod meg, az űrlap ezt is felkínálja: <strong>Közzététel inkább ebben a beszélgetésben</strong>.",
       "Nyomja meg a <strong>Trigger létrehozása</strong> gombot."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Futtatás, szüneteltetés vagy javítás",
     "items": [
-      "A <strong>Futtatás most</strong> azonnal elindítja. Nyomja meg a trigger nevét a lapja megnyitásához, ahol a futtatás a <strong>Legutóbbi kézbesítések</strong> alatt jelenik meg.",
-      "A <strong>Szüneteltetés</strong> addig állítja le, amíg meg nem nyomja a <strong>Folytatás</strong> gombot. A <strong>Szerkesztés</strong> módosítja. A dokumentumváltozásokhoz beállított eseményindító szüneteltetésekor a sorban álló ellenőrzések nem indulnak el. Ha az ütemezés eléri a beállított záróidőpontot, az utolsó ütemezett futásra még sor kerülhet.",
+      "A <strong>Futtatás most</strong> azonnal elindítja. Nyomja meg a trigger nevét a lapja megnyitásához, ahol a futtatás a <strong>Legutóbbi kézbesítések</strong> alatt jelenik meg. A kérés feldolgozása közben a gombot nem lehet újra megnyomni. A trigger oldalán a legutóbbi művelet eredménye látható.",
+      "A <strong>Szüneteltetés</strong> addig állítja le, amíg meg nem nyomja a <strong>Folytatás</strong> gombot. A <strong>Szerkesztés</strong> módosítja. A dokumentumváltozásokhoz beállított eseményindító szüneteltetésekor a sorban álló ellenőrzések nem indulnak el. Ha az ütemezés eléri a beállított záróidőpontot, az utolsó ütemezett futásra még sor kerülhet. Ha a mentett csatorna nem érhető el, mindaddig az marad kijelölve, amíg másikat nem választ.",
       "Ha egy egyszer futtatandó ütemezés ideje elmúlt, a <strong>Kész</strong> alá kerül: egy sor azzal, hogy mikor futott és hogyan végződött. A sorra kattintva megnyitható. Az újrafuttatáshoz nyomja meg az oldalán a <strong>Szerkesztés</strong> gombot, és adjon meg új időpontot; visszakerül az élő ütemezések közé.",
       "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő az Ön számára látható befejezett triggereket mutatja.",
       "A feladathoz tartozó trigger törlése leállítja az automatizálást, és megőrzi az elvégzett munka előzményeit. <strong>Szüneteltesse</strong> a kézbesítési előzményekkel rendelkező többi triggert. Az újbóli bekapcsolás után nyissa meg a már hozzárendelt feladatot, majd a trigger mellett válassza a <strong>Futtatás most</strong> lehetőséget. A szünet alatt hozzárendelt feladatokon nem indul el automatikusan a munka.",

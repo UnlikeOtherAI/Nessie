@@ -36,7 +36,7 @@ export const SubscribePage = ({ email, formId, outcome }: {
     const words = newsletterSignupPageWords(form)
     if (state === 'sent') return words.sent(email ?? '')
     if (state === 'confirmed') return words.confirmed(email ?? '')
-    if (state === 'invalid') return words.invalid
+    if (state === 'invalid') return form.accepting ? words.invalid : { title: words.invalid.title, lead: words.notAccepting }
     return { lead: words.notAccepting, title: form.title }
   }, [email])
 
@@ -46,6 +46,7 @@ export const SubscribePage = ({ email, formId, outcome }: {
       landingFor={landingFor}
       load={loadPublicSignupForm}
       outcome={outcome}
+      pagePath={NEWSLETTER_SIGNUP_PUBLIC_PATHS.page}
       renderConfig={newsletterSignupEmbedConfig}
       renderMarkup={renderNewsletterSignupMarkup}
       renderScripts={newsletterSignupScriptUrls}

@@ -17,6 +17,33 @@ const itemView = (tab) => tab.evaluate(async () => {
   return (await response.json()).data
 })
 const button = (scope, name) => scope.getByRole('button', { name, exact: true })
+const placeCaretInGreeting = async (tab, editor) => {
+  // A paragraph fills the editor's width. Clicking its centre can land after the greeting's final character.
+  const greeting = editor.locator('p').first()
+  assert.equal(await greeting.textContent(), 'Hi Sarah,')
+  const position = await greeting.evaluate((paragraph) => {
+    const firstLetter = document.createRange()
+    firstLetter.setStart(paragraph.firstChild, 0)
+    firstLetter.setEnd(paragraph.firstChild, 1)
+    const letter = firstLetter.getBoundingClientRect()
+    const box = paragraph.getBoundingClientRect()
+    return { x: letter.left - box.left + letter.width / 4, y: letter.top - box.top + letter.height / 2 }
+  })
+  await greeting.click({ position })
+  await tab.keyboard.press('Home')
+  await tab.keyboard.press('ArrowRight')
+  const caret = await greeting.evaluate((paragraph) => {
+    const selection = window.getSelection()
+    return {
+      focused: document.activeElement === paragraph.closest('[contenteditable="true"]'),
+      collapsed: selection?.isCollapsed,
+      inGreeting: selection?.anchorNode === paragraph.firstChild,
+      offset: selection?.anchorOffset,
+    }
+  })
+  assert.deepEqual(caret, { focused: true, collapsed: true, inGreeting: true, offset: 1 },
+    'the caret is after H in the greeting before opening Picture')
+}
 const choosePicture = async (tab, panel, file) => {
   const chooser = tab.waitForEvent('filechooser')
   await button(panel, 'Choose a picture…').click()
@@ -93,9 +120,7 @@ try {
     await shot('composer')
     const file = await pictureFile(tab)
 
-    await editor.locator('p').first().click()
-    await editor.press('Home')
-    await editor.press('ArrowRight')
+    await placeCaretInGreeting(tab, editor)
     await open('Picture')
     await shot('picture-computer')
     await choosePicture(tab, panel, file)
@@ -104,9 +129,7 @@ try {
     await local.waitFor()
     const position = await editor.locator('p').evaluateAll((paragraphs) => paragraphs.map((p) =>
       p.querySelector('img[alt="Rush Pale Ale"]') ? 'picture' : p.textContent))
-    const preceding = position.findIndex((line) => line?.includes('Hi Sarah'))
-    const following = position.findIndex((line) => line?.includes('Here is a look'))
-    assert.ok(preceding < position.indexOf('picture') && position.indexOf('picture') < following, position.join(' | '))
+    assert.deepEqual(position, ['Hi Sarah,', 'picture', 'Here is a look at Rush Brewery.'])
     await local.click()
     await controls.waitFor()
     const play = tab.getByRole('switch', { name: 'Show a play button' })
@@ -260,6 +283,7 @@ try {
           const signature = tab.locator('.email-composer-signature')
           // The signature is drawn as the HTML it will be sent as, inside its own frame.
           await signature.frameLocator('iframe').getByText(/Rush Brewery/).waitFor()
+          await signature.frameLocator('iframe').getByText('sales@rush.example', { exact: false }).waitFor()
           await signature.scrollIntoViewIfNeeded()
           await assertAboveFooter(signature)
           await notice.scrollIntoViewIfNeeded()
@@ -272,9 +296,10 @@ try {
         if (state === 'shared' || state === 'sent') assert.equal(await notice.count(), 0)
         if (state === 'sent') {
           assert.equal(await insert.count(), 0)
-          assert.equal(await tab.getByRole('link', { name: 'Meet our brewers' }).getAttribute('href'),
+          const message = tab.getByTestId('outbox-email')
+          assert.equal(await message.getByRole('link', { name: 'Meet our brewers', exact: true }).getAttribute('href'),
             'https://video.example/brewery')
-          await tab.getByTestId('markdown-picture-play').waitFor()
+          await message.getByTestId('markdown-picture-play').waitFor()
           await documentCard.getByText('Anyone with the link can open this.').waitFor()
           await tab.getByText(/No image load recorded/).waitFor()
         }
@@ -287,6 +312,18 @@ try {
         await shot(state)
       }
     }
+    await go(tab, 'removed-document')
+    await notice.getByText(/ask someone who can edit it in Documents to share it/).waitFor()
+    assert.ok(await send.isDisabled())
+    assert.ok(await schedule.isDisabled())
+    await button(tab, 'Remove Trade price list.pdf').click()
+    await notice.getByText(/Couldn’t check sharing/).waitFor()
+    await pics('Taproom').waitFor()
+    assert.doesNotMatch(await notice.innerText(), /Trade price list|ask someone who can edit it/)
+    assert.ok(await send.isEnabled())
+    assert.ok(await schedule.isEnabled())
+    await shot('removed-document')
+
     await go(tab, 'new-email')
     await button(tab, 'New email').click()
     const firstEmail = tab.getByRole('dialog', { name: 'Email a customer' })

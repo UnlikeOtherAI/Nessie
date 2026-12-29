@@ -27,21 +27,23 @@
     "title": "Desenați un flux de lucru",
     "steps": [
       "Deschideți <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong> și alegeți <strong>Flux de lucru nou</strong>.",
-      "Dați-i un nume în câmpul de sus.",
-      "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Un flux de lucru începe de obicei cu un pas de declanșare.",
+      "Dați-i un nume în câmpul de sus. Dacă ieși înainte de a crea fluxul de lucru, deschide din nou un flux nou în aceeași echipă și în același browser pentru a recupera ciorna.",
+      "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Pentru a începe cu un declanșator, alegeți <strong>Declanșatoare</strong>, apoi selectați tipul de declanșator.",
       "Adăugați pasul următor cu <strong>+</strong> de la ieșirea pasului anterior. Pasul nou este așezat după el și legat.",
-      "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui.",
-      "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați."
+      "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui. Când editezi un pas de decizie, numărul condiției indică rezultatul și butonul de eliminare corespunzător. Pe web, mergi cu Tab la numele pasului și apasă Enter sau bara de spațiu pentru a-i deschide setările.",
+      "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați. Când ieși din editor, Nessie trimite modificările în așteptare. Dacă se întrerupe conexiunea în timpul salvării, încearcă din nou să salvezi fără să rulezi fluxul de lucru."
     ],
     "items": [
-      "<strong>Conexiuni:</strong> trageți de la ieșirea unui pas până la pasul următor. Fiecare pas trebuie să facă parte dintr-un singur lanț. Un pas are o conexiune de ieșire, cu excepția unui clasificator, care are câte una pentru fiecare rezultat. Ramurile nu se pot uni din nou, iar lanțul nu poate face buclă.",
+      "<strong>Conexiuni:</strong> trageți de la ieșirea unui pas până la pasul următor. Pe web, puteți selecta și ieșirea, apoi intrarea pasului următor prin clic, atingere sau cu tasta Enter ori bara de spațiu. Apăsați Esc pentru a anula. Fiecare pas trebuie să facă parte dintr-un singur lanț. Un pas are o conexiune de ieșire, cu excepția unui clasificator, care are câte una pentru fiecare rezultat. Ramurile nu se pot uni din nou, iar lanțul nu poate face buclă. La punctare, primul interval începe întotdeauna de la 0. Când adaugi un interval, se împarte ultimul în care încape o nouă valoare de început.",
       "<strong>Deplasarea:</strong> <strong>Selectează (V)</strong> trage pașii, iar <strong>Mută pe pânză (H)</strong> trage pânza. <strong>Arată fiecare pas</strong> încadrează întregul flux pe ecran.",
       "<strong>Eliminarea unui pas:</strong> selectați-l și alegeți <strong>Elimină pasul</strong>, sau apăsați Delete. Nessie întreabă mai întâi, pentru că nu există anulare.",
       "<strong>În aplicațiile de telefon:</strong> trageți un pas ca să-l mutați. Ca să legați doi pași, atingeți ieșirea primului și alegeți următorul din listă."
     ],
     "after": [
-      "Dacă altcineva salvează același flux de lucru cât timp îl editați, antetul spune <strong>Altcineva a salvat acest flux de lucru — pânza dvs. este păstrată</strong>. Alegeți <strong>Păstrează-l pe al meu</strong> ca să salvați a dvs., sau <strong>Ia-l pe al lor</strong> ca să îl încărcați pe al lor.",
-      "Puteți cere și Asistentului Personal să schițeze un flux de lucru, apoi să-l deschideți aici."
+      "Dacă altcineva salvează același flux de lucru cât timp îl editați, antetul spune <strong>Altcineva a salvat acest flux de lucru — pânza dvs. este păstrată</strong>. Alegeți <strong>Păstrează-l pe al meu</strong> ca să salvați a dvs., sau <strong>Ia-l pe al lor</strong> ca să îl încărcați pe al lor. Avertismentul afișează ambele opțiuni. Dacă îți păstrezi modificările, acestea vor suprascrie versiunea mai nouă. Dacă un flux de lucru salvat nu se încarcă, încearcă din nou pentru a vedea pașii acestuia. Când încărcați versiunea celeilalte persoane, numele și pașii fluxului de lucru salvați de aceasta înlocuiesc modificările dvs.",
+      "Puteți cere și Asistentului Personal să schițeze un flux de lucru, apoi să-l deschideți aici.",
+      "Pe web, dacă anulați o modificare care nu s-a salvat și apoi o restabiliți, opțiunea de a încerca din nou reapare.",
+      "Pe web, dacă revii la pagina anterioară în timp ce Nessie creează fluxul de lucru, editorul rămâne închis. Modificările ulterioare se păstrează în ciornă."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Ca să treacă un rezultat de la un pas la următorul, folosiți <strong>Folosiți rezultatul pasului anterior</strong> sau lipiți într-un câmp un token precum <code>steps.STEP.output.result</code>, între acolade duble. Nessie îl completează când rularea se execută.",
-      "Fluxurile importate pot conține și un pas <strong>Lansează mediul</strong>."
+      "Fluxurile importate pot conține și un pas <strong>Lansează mediul</strong>.",
+      "Într-un pas de transformare, alege un câmp din eșantion pentru a-i vedea valoarea. Lasă sursa necompletată pentru a insera calea completă. Dacă alegi ca sursă rezultatul unui pas anterior, calea va începe de acolo."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Pentru <strong>Alegeți o opțiune</strong>, numiți de la două până la 16 rezultate și spuneți când se alege fiecare. Setați <strong>Încredere minimă (%)</strong> ca să trimiteți răspunsurile îndoielnice la <strong>Nu sunt sigur</strong>. La 0 se ia întotdeauna cea mai bună presupunere.",
       "Pentru <strong>Da sau nu</strong>, setați <strong>Da de la (%)</strong> și, dacă ajută, descrieți ce înseamnă da și ce înseamnă nu.",
       "Pentru <strong>Scor</strong>, descrieți <strong>Scara</strong> în două până la zece niveluri, cel mai mic primul, apoi împărțiți de la 0 la 100 în cel mult opt <strong>Intervale</strong>.",
-      "Pentru fiecare rezultat, alegeți <strong>Continuă pe calea proprie</strong> sau <strong>Oprește aici</strong>. Cel puțin unul trebuie să continue.",
+      "Pentru fiecare rezultat, alegeți <strong>Continuă pe calea proprie</strong> sau <strong>Oprește aici</strong>. Cel puțin unul trebuie să continue. Opțiunile și intervalele de punctaj noi omit numele deja folosite.",
       "Adăugați pași după fiecare rezultat, cu propriul <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Reparați o rulare eșuată sau blocată",
     "steps": [
-      "Alegeți <strong>Ce a eșuat?</strong> din lista fluxurilor sau deschideți rularea din instalarea ei.",
+      "Alegeți <strong>Ce a eșuat?</strong> din lista fluxurilor sau deschideți rularea din instalarea ei. Dacă linkul către o rulare sau planul unui tichet nu se deschide, încearcă din nou. Când închizi rularea, ID-ul acesteia dispare din adresa din browser.",
       "Citiți eroarea de la rulare și de la pasul care a eșuat. <strong>Intrarea</strong> și <strong>Ieșirea</strong> arată ce a primit pasul și ce a returnat.",
       "Reparați cauza, apoi alegeți <strong>Reîncearcă</strong>. Nessie pornește o rulare nouă și arată al cărei reîncercare este."
     ],
@@ -146,7 +149,8 @@
       "<strong>Omite</strong> trece peste un pas în așteptare sau blocat."
     ],
     "after": [
-      "Aceste comenzi sunt pentru proprietarii și administratorii organizației. O rulare care eșuează cu <strong>Acest flux de lucru rulează ca un serviciu. O persoană trebuie să pornească fluxul ca să ruleze acest pas de agent.</strong> a fost pornită automat: alegeți <strong>Porniți rularea</strong> ca s-o rulați cu propriile permisiuni."
+      "Aceste comenzi sunt pentru proprietarii și administratorii organizației. O rulare care eșuează cu <strong>Acest flux de lucru rulează ca un serviciu. O persoană trebuie să pornească fluxul ca să ruleze acest pas de agent.</strong> a fost pornită automat: alegeți <strong>Porniți rularea</strong> ca s-o rulați cu propriile permisiuni.",
+      "Când întrerupeți sau anulați o rulare, butoanele de aprobare dispar. Alegeți <strong>Reîmprospătați rularea</strong> pentru a verifica starea acesteia."
     ]
   },
   "transfer": {

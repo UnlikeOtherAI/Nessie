@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lists every batch, with <strong>New batch</strong> at the top.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> holds wording your team reuses.",
       "Open a contact list under <strong>Contacts</strong> and press <strong>Message this list…</strong> to start a batch for it. On a narrow screen it is under <strong>More</strong>.",
-      "<strong>Clients</strong> › <strong>Outbox</strong> sits above the Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> and <strong>Won’t send</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> sits above the Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> and <strong>Won’t send</strong>. Each empty list explains which messages will appear there.",
       "When an agent has prepared messages, its card in your conversation has <strong>Review in the Outbox</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Go to <strong>Clients</strong> › <strong>Outreach</strong> and press <strong>New batch</strong>.",
       "Give it a <strong>Name</strong>. Only your team sees it.",
-      "Under <strong>Send from</strong>, choose the channel, and under <strong>To</strong>, the contact list.",
+      "Under <strong>Send from</strong>, choose the channel, and under <strong>To</strong>, the contact list. If channels, lists or templates fail to load, retry in the form. Your entries stay in place.",
       "Choose the <strong>Purpose</strong>. <strong>Marketing</strong> reaches only people whose marketing consent is confirmed. <strong>Service</strong> is for something people need to know, such as a closure, and never reaches anyone who replied STOP.",
       "Pick a template, or choose <strong>Write my own message</strong>. An email also needs a <strong>Subject</strong>. Add a field such as first name to personalise the message. A person missing a required field is left out.",
       "Press <strong>Create draft</strong>. The batch page opens and saves every change as you make it.",
@@ -39,7 +39,8 @@
       "Press <strong>Send to … people</strong>, or <strong>Schedule for … people</strong> if you chose a time."
     ],
     "after": [
-      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from."
+      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from.",
+      "On the web, if someone else edits the draft, check the latest version before you retry your change."
     ],
     "figure": {
       "alt": "The Review and send dialog for a batch, with its channel, recipients, the people left out and a sample message in each language.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Follow a batch while it sends",
     "text": [
-      "Open the batch from <strong>Batches</strong>. The page counts what was sent, replied, failed, not sent and unconfirmed, and <strong>Recipients</strong> lists every person with what happened. <strong>Show recipients</strong> narrows the list, and a row opens that person's conversation.",
+      "Open the batch from <strong>Batches</strong>. The page counts what was sent, replied, failed, not sent and unconfirmed, and <strong>Recipients</strong> lists every person with what happened. <strong>Show recipients</strong> narrows the list, and a row opens that person's conversation. On the web, the previous results disappear as soon as you start a new search or change a filter.",
       "If SMS credit runs out, use <strong>Top up</strong> and press <strong>Resume</strong>. If the original sender lost access, someone who can send from the channel can press <strong>Resume</strong>. The page shows the retry time when the provider asks Nessie to slow down or the channel is temporarily unavailable.",
       "To stop a batch already going out, choose <strong>More</strong> › <strong>Stop sending</strong>. Messages already handed to the provider can still finish. To stop a scheduled batch before it starts, choose <strong>More</strong> › <strong>Cancel batch</strong>. Create a new batch if you want to send different wording."
     ]
@@ -83,10 +84,12 @@
       "Open a message. The message comes first, with who it is to and who it is from. Below it, <strong>Why this message</strong> shows why the agent chose them, what it found and the evidence.",
       "Done with a part of the reasoning? Press its heading to fold it. It stays folded for every message you open on this device; press it again to open it.",
       "For an email, choose a connected mailbox you can send from in <strong>From</strong>. Edit or add addresses in <strong>To</strong> and press <strong>Cc</strong> to copy someone else. Separate addresses with commas. You can choose your private mailbox here. Only you can send from it. When you ask for drafts, you can name your private email address as the sender. When you send a draft back for a rewrite, the agent keeps the From address you chose.",
-      "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back.",
+      "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back. “Send all” skips drafts with unsaved changes. The save warning disappears when every field matches the saved version.",
       "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
     ],
     "after": [
+      "Press × next to “Not sent yet” to see all the Outbox tabs again.",
+      "Load any other messages you want to include before choosing “Send all”. You can confirm up to 500 at a time. Nessie skips any that change after the confirmation window opens.",
       "On a phone the message fills the screen, with its signature under the text, and what you type saves itself. Tap an address to show <strong>Cc</strong>. Tap the text for formatting and attachments above the keyboard. The paper plane at the top sends the message; if you cannot send from its address, it offers yours first. <strong>More</strong> has <strong>Schedule…</strong>, <strong>Send back to agent…</strong>, <strong>Track opens</strong>, <strong>Revision history</strong>, <strong>Why this message</strong> and <strong>Don’t send</strong>.",
       "In Outbox → Sent, use Email outcome to filter messages. The contact’s Conversations tab shows bounced emails and their reasons.",
       "Open tracking starts on. Turn it off beside Message for one email, or under Admin → Clients → Email tracking for the team. Sent shows when the tracking image loaded. Mail apps can load images automatically.",

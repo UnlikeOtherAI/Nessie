@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  isAuthorizationEnded,
+  isInvalidMailboxSelection,
   useAgentAuthorizationTeamSteps,
   type AgentAuthorizationProgress,
   type AuthorizationPendingTeam,
 } from '../../../facades/agent-access/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { claimError } from '../../../lib/claimed-errors'
 import { activeTeam, type Team } from '../../../lib/teams'
 import { recoverTeamSwitchFailure } from '../../../lib/team-switch-recovery'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -26,8 +29,9 @@ const attemptedSwitches = new Set<string>()
 export type AuthorizationTeamsState =
   | { kind: 'working'; team: string | null }
   /** In a further team, choosing which of its mailboxes the program may read. */
-  | { kind: 'choosing-mail'; team: string }
+  | { kind: 'choosing-mail'; team: string; message?: string }
   | { kind: 'blocked'; message: string | null; pending: AuthorizationPendingTeam }
+  | { kind: 'cancelling'; failed: boolean }
   | { kind: 'failed'; message: string }
   | { kind: 'leaving' }
 
@@ -36,10 +40,11 @@ export type AuthorizationTeamsState =
  * says it stands. Runs once per mount: a switch into the next team remounts
  * the admin, and the new mount carries on.
  */
-export const useAuthorizationTeamSteps = ({ progress, requestId, returnToProgram }: {
+export const useAuthorizationTeamSteps = ({ progress, requestId, returnToProgram, decisionError }: {
   progress: AgentAuthorizationProgress | undefined
   requestId: string
   returnToProgram: (url: string) => Promise<void>
+  decisionError: (error: unknown) => string
 }) => {
   const { t } = useTranslation('settings')
   const { me, reconcileSession, switchContext, switchUoaTeam } = useAuthSession()
@@ -129,14 +134,35 @@ export const useAuthorizationTeamSteps = ({ progress, requestId, returnToProgram
   return {
     /** Add the team this session is in, with the mailboxes chosen for it (none skips mail). */
     addTeam: (mailboxSelections: string[]) => run(async () => {
-      setState({ kind: 'working', team: activeTeam(me)?.label ?? null })
-      const next = await addTeam.mutateAsync({ mailboxSelections, requestId })
+      const team = activeTeam(me)?.label ?? ''
+      setState({ kind: 'working', team })
+      let next: { remaining: AuthorizationPendingTeam[] }
+      try {
+        next = await addTeam.mutateAsync({ mailboxSelections, requestId })
+      } catch (error) {
+        if (!isInvalidMailboxSelection(error)) throw error
+        setState({ kind: 'choosing-mail', team, message: decisionError(error) })
+        return
+      }
       await advance(next.remaining)
     }),
-    cancel: () => run(async () => {
-      setState({ kind: 'working', team: null })
-      leave((await cancel.mutateAsync(requestId)).redirectTo)
-    }),
+    // After Cancel, the only write still offered is another cancellation of this request.
+    // A lost response may mean the server already ended it. Never resume adding teams.
+    cancel: () => {
+      setState({ kind: 'cancelling', failed: false })
+      cancel.mutate(requestId, {
+        onSuccess: ({ redirectTo }) => {
+          if (redirectTo) leave(redirectTo)
+          else setState({ kind: 'failed', message: t('pairedAgents.invalidAuthorization') })
+        },
+        onError: (error) => {
+          claimError(error)
+          setState(isAuthorizationEnded(error)
+            ? { kind: 'failed', message: t('pairedAgents.invalidAuthorization') }
+            : { kind: 'cancelling', failed: true })
+        },
+      })
+    },
     skip: (pending: AuthorizationPendingTeam) => run(async () => {
       setState({ kind: 'working', team: null })
       const next = await addTeam.mutateAsync({ requestId, skip: pending.teamRef })

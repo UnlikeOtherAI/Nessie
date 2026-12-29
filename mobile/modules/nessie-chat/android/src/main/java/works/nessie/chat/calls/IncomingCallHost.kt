@@ -91,7 +91,7 @@ internal fun IncomingCallHost(session: PageSession) {
 
 private fun IncomingCallPresentation.title(t: PageCopy) = t(
     when (this) {
-        IncomingCallPresentation.Ringing -> "Incoming call"
+        IncomingCallPresentation.Ringing, IncomingCallPresentation.RetryDecline -> "Incoming call"
         IncomingCallPresentation.Open -> "Call is open"
         IncomingCallPresentation.Missed -> "Call missed"
         IncomingCallPresentation.Retry -> "Couldn’t accept call"
@@ -105,6 +105,7 @@ private fun IncomingCallPresentation.description(t: PageCopy) = t(
         IncomingCallPresentation.Missed ->
             "This call is no longer ringing. The link remains available if the call is still running."
         IncomingCallPresentation.Retry -> "Try accepting again, or join from the link."
+        IncomingCallPresentation.RetryDecline -> "call.actionError"
     },
 )
 
@@ -131,10 +132,20 @@ private fun IncomingCallScreen(
                             NessieButton(t("Accept"), onClick = { IncomingCalls.accept(context) },
                                 variant = NessieButtonVariant.Primary, enabled = !pending, isLoading = pending)
                         }
-                        else -> {
+                        IncomingCallPresentation.RetryDecline -> {
                             NessieButton(t("Close"), onClick = { IncomingCalls.close() }, enabled = !pending)
+                            NessieButton(t("Decline"), onClick = { IncomingCalls.decline() },
+                                variant = NessieButtonVariant.Primary, enabled = !pending, isLoading = pending)
+                        }
+                        else -> {
+                            if (presentation == IncomingCallPresentation.Retry) {
+                                NessieButton(t("Accept"), onClick = { IncomingCalls.accept(context) },
+                                    enabled = !pending, isLoading = pending)
+                            } else {
+                                NessieButton(t("Close"), onClick = { IncomingCalls.close() }, enabled = !pending)
+                            }
                             NessieButton(t("Join call"), onClick = { IncomingCalls.join(context) },
-                                variant = NessieButtonVariant.Primary)
+                                variant = NessieButtonVariant.Primary, enabled = !pending)
                         }
                     }
                 }

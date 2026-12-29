@@ -14,16 +14,19 @@ import {
   AGENT_TODO_STEP_TITLE_MAX,
   AGENT_TODO_TEMPLATE_DESCRIPTION_MAX,
   AGENT_TODO_TEMPLATE_NAME_MAX,
+  parseChannelId,
+  parseRunId,
   type AgentTodoRecord,
   type AgentTodoTemplateRecord,
 } from '@nessie/schemas'
 
 import { AgentTodosSetting } from '../src/components/features/agents/page/AgentConfigFields.js'
 import { TodoInstanceCard, canChangeTodo } from '../src/components/features/agents/todos/TodoInstanceCard.js'
+import { proposalFor, todoCanStart, todoChannels } from '../src/components/features/agents/todos/todo-detail.js'
 import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTemplateCard.js'
 import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
-import type { AgentRecord } from '../src/lib/api-client.js'
+import type { AgentRecord, ChannelRecord } from '../src/lib/api-client.js'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -123,6 +126,7 @@ const template: AgentTodoTemplateRecord = {
   steps: [{ instructions: 'Verify the release.', key: 'verify-release', title: 'Verify release' }],
   updatedAt: timestamp,
   version: 1,
+  visibility: 'team',
 }
 
 const todo: AgentTodoRecord = {
@@ -153,6 +157,7 @@ const todo: AgentTodoRecord = {
   title: 'Release checklist',
   triggerId: null,
   updatedAt: timestamp,
+  visibility: 'team',
 }
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -295,6 +300,29 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   }
 })
 
+test('Run now requires membership in a bound channel and preserves the separate schedule rules', () => {
+  const unjoined = {
+    id: parseChannelId('10000000-0000-4000-8000-000000000001'), type: 'standard', visibility: 'public', viewerIsMember: false,
+  } as ChannelRecord
+  const joined = { ...unjoined, id: parseChannelId('10000000-0000-4000-8000-000000000002'), viewerIsMember: true }
+  const unbound = { ...joined, id: parseChannelId('10000000-0000-4000-8000-000000000003') }
+  const home: ChannelRecord = {
+    ...joined, id: parseChannelId('10000000-0000-4000-8000-000000000004'), type: 'dm', visibility: 'private',
+  }
+  const shared = { ...agent, channelIds: [unjoined.id, joined.id, home.id] }
+  const rooms = [unjoined, unbound, joined, home]
+  const choices = todoChannels(shared, rooms, 'team')
+  assert.deepEqual(choices.scheduleChannels, [unjoined, joined, home])
+  assert.deepEqual(choices.runnableChannels, [joined, home])
+  assert.deepEqual(todoChannels(shared, rooms, 'private').runnableChannels, [home])
+  assert.deepEqual(todoChannels(shared, [unbound, unjoined], 'team').runnableChannels, [])
+  assert.equal(todoCanStart(todo), true)
+  assert.equal(todoCanStart({ status: 'running', activeRunId: null }), true)
+  assert.equal(todoCanStart({ status: 'running', activeRunId: parseRunId('20000000-0000-4000-8000-000000000001') }), false)
+  assert.equal(todoCanStart({ status: 'cancelled', activeRunId: null }), false)
+  assert.equal(todoCanStart({ status: 'completed', activeRunId: null }), false)
+})
+
 test('to-do cards render sane step copy and only expose changes to entitled people', () => {
   // The card links to the to-do's conversation, which it reads for itself; this
   // to-do has none, so nothing is fetched and the providers only have to exist.
@@ -353,6 +381,8 @@ test('agent proposals show their review state and never a second decision', () =
   const proposal = {
     action: 'agent.todo_template.publish',
     agentId,
+    organizationId, teamId: null, projectId: null, taskId: null, channelId: null, runId: null,
+    agentAccessCredentialId: null, requiredApproverRole: 'admin', toolName: null,
     context: { templateId, version: 1 },
     createdAt: timestamp,
     expiresAt: timestamp,
@@ -362,9 +392,19 @@ test('agent proposals show their review state and never a second decision', () =
     resolution: null,
     resolutionNote: null,
     resolverId: null,
+    resolvedAt: null,
+    updatedAt: timestamp,
     status: 'pending',
   }
   const proposedTemplate = { ...template, authorType: 'agent' as const, status: 'draft' as const }
+  assert.equal(proposalFor([proposal], proposedTemplate), proposal)
+  assert.equal(proposalFor([{ ...proposal, agentId: null }], proposedTemplate), undefined)
+  assert.equal(proposalFor([proposal], { ...proposedTemplate, version: 2 }), undefined)
+  assert.equal(proposalFor([proposal], { ...proposedTemplate, status: 'archived' }), undefined)
+  assert.equal(proposalFor([proposal], { ...proposedTemplate, authorType: 'user' }), undefined)
+  const rejected = { ...proposal, status: 'rejected' }
+  assert.equal(proposalFor([rejected], proposedTemplate), rejected)
+  assert.equal(proposalFor([rejected], { ...proposedTemplate, status: 'active' }), undefined)
   const owner = renderToStaticMarkup(createElement(TodoTemplateCard, {
     canManageTemplates: true, canSchedule: false, agent, channels: [],
     onArchive: () => undefined,

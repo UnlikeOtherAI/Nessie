@@ -43,7 +43,7 @@
       "Wanneer je een e-mail opent, markeert Nessie die als gelezen. Als dat niet lukt, kun je het bericht nog steeds lezen.",
       "Het pijltje bij een mailbox toont de mappen: <strong>Postvak IN</strong>, <strong>Gemarkeerd</strong>, <strong>Concepten</strong>, <strong>Verzonden</strong>, <strong>Archief</strong>, <strong>Spam</strong>, <strong>Prullenbak</strong> en je eigen mappen of labels. Verzonden berichten zonder antwoord blijven in Verzonden staan totdat iemand terugschrijft.",
       "Toon <strong>Alle</strong>, <strong>Ongelezen</strong>, <strong>Gemarkeerd</strong> of <strong>Bestanden</strong>. Verfijn een zoekopdracht met <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> of <code>since:2026-01-31</code>.",
-      "Selecteer meerdere gesprekken om ze samen als gelezen te markeren, te vlaggen, te archiveren, te verplaatsen of weg te gooien."
+      "Selecteer meerdere gesprekken om ze samen als gelezen te markeren, te vlaggen, te archiveren, te verplaatsen of weg te gooien. Kies telkens een map wanneer je e-mail verplaatst. Als de mappen niet laden, probeer het dan opnieuw in hetzelfde venster."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Nessie-gesprekken inhalen",
     "items": [
-      "<strong>Threads</strong> toont de antwoordthreads die je volgt. Het blijft in het menu staan, ook zonder ongelezen berichten.",
+      "<strong>Threads</strong> toont de antwoordthreads die je volgt. Het blijft in het menu staan, ook zonder ongelezen berichten. Nieuwe meldingen onderbreken het bewerken niet. Als de lijst niet wordt geladen, kun je het opnieuw proberen. Op het web ga je terug naar de eerste pagina zodra de laatste pagina met ongelezen gesprekken leeg is.",
       "Er verschijnt een regel voor elk project met ongelezen berichten en voor <strong>Directe</strong> en <strong>Gedeelde</strong> kanalen. Hij verdwijnt als je alles hebt gelezen.",
-      "Open een regel om de ongelezen gesprekken naast het huidige te zien, vanaf het eerste ongelezen bericht. Antwoord daar.",
+      "Selecteer op de computer een kanaal met ongelezen berichten om een voorbeeld van het nieuwste bericht te zien. Het voorbeeld sluit zodra je het kanaal als gelezen markeert of met een filter verbergt.",
       "Klik rechts of houd een regel ingedrukt om hem als gelezen te markeren."
     ]
   },
   "compose": {
     "title": "Schrijven en verzenden",
     "steps": [
-      "Kies <strong>Nieuwe e-mail</strong>, of <strong>Beantwoorden</strong>, <strong>Allen beantwoorden</strong> of <strong>Doorsturen</strong> bij een bericht.",
+      "Kies <strong>Nieuwe e-mail</strong>, of <strong>Beantwoorden</strong>, <strong>Allen beantwoorden</strong> of <strong>Doorsturen</strong> bij een bericht. Kies <strong>Bewerken</strong> om een e-mail van een agent aan te passen. Leeggemaakte velden voor ontvangers blijven leeg. Als de oorspronkelijke e-mail niet wordt geladen, probeer het dan opnieuw voordat je de mail beantwoordt of doorstuurt.",
       "Controleer <strong>Van</strong>, voeg ontvangers toe en schrijf. Je kunt tekst opmaken, afbeeldingen en je handtekening toevoegen of dicteren.",
       "Voeg een bestand toe door het te slepen, van je apparaat te kiezen of via <strong>Bijvoegen uit Nessie-documenten</strong>. Voeg een kopie bij of een link naar het document.",
-      "Druk op <strong>Verzenden</strong>. Je hebt 15 seconden om op <strong>Ongedaan maken</strong> te drukken, waarna het concept terugkomt."
+      "Druk op <strong>Verzenden</strong>. Je hebt 15 seconden om op <strong>Ongedaan maken</strong> te drukken, waarna het concept terugkomt. Als je Gmail-concept niet opent, probeer het dan opnieuw te laden. De e-mail wordt daarbij niet verzonden."
     ]
   },
   "files": {

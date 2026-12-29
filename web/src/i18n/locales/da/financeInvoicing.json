@@ -34,11 +34,11 @@
     "steps": [
       "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Udsteder og nummerering</strong>. Hvis teamet har mere end én virksomhed, vælger du den, du opsætter, under <strong>Virksomhedsenhed</strong>.",
       "Hvis intet er gemt endnu, kan du vælge <strong>Udfyld fra virksomhedsenhed</strong> for at starte fra enhedens post.",
-      "Under <strong>Virksomhedsoplysninger</strong> indtaster du det juridiske navn, juridisk form, adresse, registreringer samt de kontakt- og registeroplysninger, der skal stå på dine dokumenter.",
+      "Under <strong>Virksomhedsoplysninger</strong> indtaster du det juridiske navn, juridisk form, adresse, virksomhedens registreringsnumre og skattenumre samt de kontakt- og registeroplysninger, der skal stå på dine dokumenter.",
       "Under <strong>Moms og regler</strong> kontrollerer du landet, vælger valuta og registrerer momsregistreringen med de datoer, den gælder i. Indtast kun datoer, du kan dokumentere. En ukendt slutdato og ingen slutdato er to forskellige svar.",
-      "Under <strong>Udseende og logo</strong> uploader du et PNG- eller JPEG-logo på op til 2 MiB, mellem 16 og 4.096 pixel på hver side. Vælg placering og størrelse, <strong>Fakturaskabelon</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), papirstørrelse, accentfarve, fakturasprog og de kolonner, der skal vises.",
+      "Under <strong>Udseende og logo</strong> uploader du et PNG- eller JPEG-logo på op til 2 MiB, mellem 16 og 4.096 pixel på hver side. Vælg placering og størrelse, <strong>Fakturaskabelon</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), papirstørrelse, accentfarve, fakturasprog og de kolonner, der skal vises. Hvis du ikke kan se en forhåndsvisning af logoet, kan du prøve igen uden at uploade filen igen eller ændre fakturaen.",
       "Under <strong>Bank- og betalingsoplysninger</strong> indtaster du kontoen, betalingsinstruktioner, standard antal forfaldsdage og standard betalingsbetingelser.",
-      "Vælg <strong>Hent PDF-eksempel</strong> for at kontrollere layoutet, og vælg derefter <strong>Gem udstederoplysninger</strong>.",
+      "Vælg <strong>Hent PDF-eksempel</strong> for at kontrollere layoutet, og vælg derefter <strong>Gem udstederoplysninger</strong>. I de seneste anmodninger på denne enhed kan du se resultatet, selvom du lod det juridiske navn stå tomt.",
       "Under <strong>Nummerering</strong> vælger du dokumenttypen, et præfiks med tegnene A til Z, 0 til 9, / eller -, og det første ubrugte nummer. Vælg <strong>Opret nummerserie</strong>. Fakturaer og kreditnotaer skal have separate serier."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Skriv et fakturaudkast",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Fakturaer</strong>, og vælg <strong>Ny faktura</strong>. Den samme knap findes på Finance-oversigten. Udstederens standardværdier kan udfylde valuta, udstedelsesdato, forfaldsdato og betalingsbetingelser.",
-      "Under <strong>Parter</strong> vælger du <strong>Vælg hvem der faktureres</strong>. Tilføj en betaler, hvis en anden betaler, og en leveringskontakt, hvis du vil sende PDF'en pr. mail. Leveringskontakten skal have en mailadresse.",
+      "Under <strong>Parter</strong> vælger du <strong>Vælg hvem der faktureres</strong>. Tilføj en betaler, hvis en anden betaler, og en leveringskontakt, hvis du vil sende PDF'en pr. mail. Leveringskontakten skal have en mailadresse. Hvis resultatsiden udløber, skal du vælge <strong>Prøv igen</strong> for at gå tilbage til første side. Hvis en kunde ikke er tilgængelig, kan du vælge en anden i samme vindue.",
       "For navnet på dokumentet indtaster du det eller vælger <strong>Kopiér det nuværende navn til dette udkast</strong>.",
       "Under <strong>Dokument</strong> kontrollerer du valuta, de planlagte udstedelses- og forfaldsdatoer, betalingsbetingelser og udstederoplysningerne.",
       "Under <strong>Linjer</strong> vælger du <strong>Tilføj linje</strong>. Giv hver linje en beskrivelse, et antal, en stykpris, en rabat (0, hvis der ikke er nogen) og en momsberegning: <strong>Ingen momsberegning</strong>, <strong>Moms lagt til nettoprisen</strong> eller <strong>Moms inkluderet i prisen</strong>.",

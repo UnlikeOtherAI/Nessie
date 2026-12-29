@@ -92,7 +92,7 @@ private data class AgentTemplateMemberDraft(
             val pages = pageSkills.split(Regex("[\\s,]+")).filter { it.isNotEmpty() }
             if (pages.isNotEmpty()) agent.put("pageSkills", JSONArray(pages))
         }
-        val exactTools = member != null && (!member.isNull("tools") || !member.isNull("apps"))
+        val exactTools = member != null && !member.isNull("tools")
         if (!exactTools && limitTools) agent.put("toolCategories", JSONArray(categories))
         val handedBy = if (member != null && member.id == draft.text("lead")) emptyList()
         else links.map { it.from to it.purpose.trim() }
@@ -226,7 +226,7 @@ private fun AgentTemplateMemberForm(session: AdminSession, detail: JSONObject, m
             )
         }
     }
-    if (member == null || (member.isNull("tools") && member.isNull("apps"))) {
+    if (member == null || member.isNull("tools")) {
         NessieSection(
             title = session.adminText("agentStore.templates.agent.tools"),
             footer = session.adminText("agentStore.templates.agent.toolsHelp"),

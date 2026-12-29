@@ -56,6 +56,26 @@ export type WorkflowNodeDragState = {
 
 const DRAG_THRESHOLD = 3
 
+// Touch captures pointer events at the start button. Resolve the real target
+// from the release coordinates, even if the last move has not rendered yet.
+const handleAt = (event: PointerEvent): WorkflowHoveredHandle | null => {
+  const element = document.elementFromPoint(event.clientX, event.clientY)
+    ?.closest<HTMLElement>('[data-workflow-node-id][data-workflow-handle-kind]')
+  if (!element) return null
+  const { workflowNodeId: nodeId, workflowHandleKind: kind, workflowPort: port } = element.dataset
+  return nodeId && (kind === 'input' || kind === 'output') ? { nodeId, kind, port } : null
+}
+
+const sameHandle = (a: WorkflowHoveredHandle | null, b: WorkflowHoveredHandle) =>
+  a?.nodeId === b.nodeId && a.kind === b.kind && a.port === b.port
+
+type HandlePress = {
+  handle: WorkflowHoveredHandle
+  pointerId: number
+  x: number
+  y: number
+}
+
 export function useWorkflowGraphEdits({ nodes, connections, setNodes, setConnections }:
   Pick<UseWorkflowCanvasInteractionsInput, 'nodes' | 'connections' | 'setNodes' | 'setConnections'>) {
   const moveNode = useCallback((nodeId: string, x: number, y: number) => {
@@ -90,6 +110,8 @@ export const useWorkflowCanvasInteractions = ({
 }: UseWorkflowCanvasInteractionsInput) => {
   const dragStateRef = useRef<WorkflowNodeDragState | null>(null)
 
+  const handlePress = useRef<HandlePress | null>(null)
+  const [active, setActive] = useState<WorkflowHoveredHandle | null>(null)
   const [draftConnection, setDraftConnection] = useState<WorkflowDraftConnection | null>(null)
   const [hoveredHandle, setHoveredHandle] = useState<WorkflowHoveredHandle | null>(null)
   const [hoveredConnectionId, setHoveredConnectionId] = useState<string | null>(null)
@@ -130,69 +152,45 @@ export const useWorkflowCanvasInteractions = ({
     return null
   }, [connections, draftConnection, hoveredHandle])
 
-  const finishDraftConnection = useCallback(
-    (
-      currentDraftConnection: WorkflowDraftConnection | null,
-      currentHoveredHandle: WorkflowHoveredHandle | null,
-    ) => {
-      if (!currentDraftConnection) {
-        return
-      }
+  const join = useCallback((first: WorkflowHoveredHandle, second: WorkflowHoveredHandle) => {
+    const candidate = getDraftConnectionCandidate({
+      startHandleKind: first.kind, startNodeId: first.nodeId, startPort: first.port,
+    }, second)
+    if (candidate) connectNodes(candidate)
+    setActive(null)
+  }, [connectNodes])
 
-      const candidateConnection = getDraftConnectionCandidate(
-        currentDraftConnection,
-        currentHoveredHandle,
-      )
+  const activate = useCallback((handle: WorkflowHoveredHandle) => {
+    if (active && active.kind !== handle.kind) join(active, handle)
+    else setActive(sameHandle(active, handle) ? null : handle)
+  }, [active, join])
 
-      if (candidateConnection) connectNodes(candidateConnection)
-
-      setDraftConnection(null)
-      setHoveredHandle(null)
-    },
-    [connectNodes],
-  )
+  const cancelConnection = useCallback(() => {
+    handlePress.current = null
+    setDraftConnection(null)
+    setHoveredHandle(null)
+    setActive(null)
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setDraftConnection(null)
-        setHoveredHandle(null)
+        cancelConnection()
         setHoveredConnectionId(null)
       }
     }
-
+    const dismiss = (event: MouseEvent) => {
+      if (event.target instanceof Element && !event.target.closest('[data-workflow-handle-kind]')) {
+        setActive(null)
+      }
+    }
     document.addEventListener('keydown', handleKeyDown)
-
+    document.addEventListener('click', dismiss, true)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('click', dismiss, true)
     }
-  }, [])
-
-  useEffect(() => {
-    const handleDocumentClick = () => {
-      if (!draftConnection) {
-        return
-      }
-
-      finishDraftConnection(draftConnection, hoveredHandle)
-    }
-
-    const handleWindowBlur = () => {
-      if (!draftConnection) {
-        return
-      }
-
-      finishDraftConnection(draftConnection, hoveredHandle)
-    }
-
-    document.addEventListener('click', handleDocumentClick, true)
-    window.addEventListener('blur', handleWindowBlur)
-
-    return () => {
-      document.removeEventListener('click', handleDocumentClick, true)
-      window.removeEventListener('blur', handleWindowBlur)
-    }
-  }, [draftConnection, finishDraftConnection, hoveredHandle])
+  }, [cancelConnection])
 
   useEffect(() => {
     const stopNodeDrag = (pointerId?: number) => {
@@ -224,27 +222,8 @@ export const useWorkflowCanvasInteractions = ({
         }
       }
 
-      if (draftConnection) {
-        const hoveredHandleElement = document
-          .elementFromPoint(event.clientX, event.clientY)
-          ?.closest('[data-workflow-node-id][data-workflow-handle-kind]')
-        const nextHoveredHandle =
-          hoveredHandleElement instanceof HTMLElement
-            ? {
-                kind: hoveredHandleElement.dataset.workflowHandleKind as
-                  | 'input'
-                  | 'output',
-                nodeId: hoveredHandleElement.dataset.workflowNodeId ?? '',
-                ...(hoveredHandleElement.dataset.workflowPort
-                  ? { port: hoveredHandleElement.dataset.workflowPort }
-                  : {}),
-              }
-            : null
-
-        setHoveredHandle(
-          nextHoveredHandle?.nodeId ? nextHoveredHandle : null,
-        )
-
+      if (handlePress.current?.pointerId === event.pointerId) {
+        setHoveredHandle(handleAt(event))
         const point = toWorld(event.clientX, event.clientY)
         setDraftConnection((currentDraft) =>
           currentDraft ? { ...currentDraft, x: point.x, y: point.y } : currentDraft,
@@ -255,26 +234,30 @@ export const useWorkflowCanvasInteractions = ({
     const handlePointerUp = (event: PointerEvent) => {
       stopNodeDrag(event.pointerId)
 
-      const target = event.target
-      const releasedOverHandle =
-        target instanceof Element &&
-        target.closest('[data-workflow-handle-kind]')
-
-      if (releasedOverHandle || hoveredHandle) {
-        finishDraftConnection(draftConnection, hoveredHandle)
-        return
-      }
-
+      const press = handlePress.current
+      if (!press || press.pointerId !== event.pointerId) return
+      handlePress.current = null
       setDraftConnection(null)
       setHoveredHandle(null)
+      const target = handleAt(event)
+      if (sameHandle(target, press.handle)
+        && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= DRAG_THRESHOLD) {
+        activate(press.handle)
+      } else if (target) {
+        join(press.handle, target)
+      } else {
+        setActive(null)
+      }
     }
 
     const handlePointerCancel = (event: PointerEvent) => {
       stopNodeDrag(event.pointerId)
+      if (handlePress.current?.pointerId === event.pointerId) cancelConnection()
     }
 
     const handleWindowBlur = () => {
       stopNodeDrag()
+      cancelConnection()
     }
 
     document.addEventListener('pointermove', handlePointerMove)
@@ -288,7 +271,7 @@ export const useWorkflowCanvasInteractions = ({
       document.removeEventListener('pointercancel', handlePointerCancel)
       window.removeEventListener('blur', handleWindowBlur)
     }
-  }, [draftConnection, hoveredHandle, finishDraftConnection, moveNode, toWorld, viewportRef])
+  }, [activate, cancelConnection, join, moveNode, toWorld, viewportRef])
 
   const handleNodePointerDown = (
     event: ReactPointerEvent<HTMLDivElement>,
@@ -336,14 +319,21 @@ export const useWorkflowCanvasInteractions = ({
     startHandleKind: 'input' | 'output',
     port?: string,
   ) => {
-    event.preventDefault()
     event.stopPropagation()
+    if (event.button !== 0 || handlePress.current) return
+    event.preventDefault()
 
     const node = nodes.find((candidate) => candidate.id === nodeId)
     if (!node) {
       return
     }
 
+    handlePress.current = {
+      handle: { nodeId, kind: startHandleKind, port },
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    }
     const startAnchor =
       startHandleKind === 'input'
         ? getNodeInputAnchor(node)
@@ -384,6 +374,7 @@ export const useWorkflowCanvasInteractions = ({
     invalidDraftTarget,
     handleNodePointerDown,
     handleConnectionStart,
+    connectorSelection: { active, activate },
     handleConnectionDelete,
     selectNode, moveNode, connectNodes,
   }

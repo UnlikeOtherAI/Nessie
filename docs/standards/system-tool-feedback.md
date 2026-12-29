@@ -39,7 +39,7 @@ locked recovery sweep restores stale/dead jobs and reindexes model changes.
 Provider exception bodies are never persisted. Vectors with the wrong width
 or nonfinite entries are rejected; comparisons require matching model/width.
 
-The home is **Admin → Advanced → System tool feedback**, with separate report
+The home is **Admin → Super users → System tool feedback**, with separate report
 detail pages and the navigation framework's Back. This is platform operational
 feedback, like System health and Agent Store review: it is intentionally
 installation-wide, outside selected-team content listings. Every list, query,
@@ -61,10 +61,18 @@ reports with cosine similarity at least 0.70. Scores express similarity, not
 confidence. Each incident keeps its own detail/provenance; grouping never merges
 or deletes reports. Counts and pagination apply to the same candidate predicate.
 Inside a group, the search field explicitly searches text within that group.
-Text/tool input updates URL state immediately and debounces requests by 300 ms
-to avoid generating query embeddings for each keystroke. Changing a filter
-resets pagination; an explicit date sort remains honored after a search starts.
+Text and tool inputs keep the typed spaces in URL state. The API receives
+trimmed values after a 300 ms debounce. The fields enforce the query schema's
+500 and 100 character limits. Changing a filter resets pagination. A new phrase
+starts in similarity order and editing it preserves an explicit date sort.
 All seven supported locales provide the same controls and source-ID labels.
+
+**Search reports** covers text and meaning matches. When the service cannot
+rank by meaning, the status explains that text search still works. Within a
+group the field keeps its group-specific text label. A failed report, list or
+group title offers Retry with the same filters and page. A group title and
+its results load separately, so retry only the failed reads. A caller denied
+access gets no Retry and makes no report requests.
 
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run
 test:system-tool-feedback --filter=@nessie/api --filter=@nessie/worker
@@ -77,10 +85,15 @@ external directory. Ports follow the shared resolver and browser discovery uses
 `CHROMIUM_PATH` or Playwright's installed Chromium. The evaluation starts its own
 admin unless `TOOL_FEEDBACK_REUSE_ADMIN=1` explicitly authorises this worktree's
 already-running server; it never chooses another worktree's ports automatically.
-The suite also runs the live page in a deterministic transport fixture, covering
+Both the screenshot states and the routed journey mount the live page with
+the same synthetic session and report API. The routed journey starts at the
+Super users links. The checks cover
 filter/search/group/sort/pagination and refusal for member/admin/owner sessions.
+With `state=paged&error=list-once`, retry the list, open issue 56 on the second
+page and go back. Searching for `issue 66` should keep the same document,
+return to page one with the ten-row limit and show only that report.
 It then opens the actual app router and shell with intercepted API responses,
-verifying the Advanced doorway, lazy routes, detail/reload/Back and superuser
+verifying the Super users doorway, lazy routes, detail/reload/Back and superuser
 visibility. These are mocked-transport browser checks; the focused PostgreSQL
 suite separately verifies the real API authorization and semantic predicates.
 

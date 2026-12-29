@@ -384,6 +384,9 @@
     "scenario": "Predeterminado",
     "question": "¿Aprobar esta revisión?",
     "reason": "Revisa los bloqueos pendientes.",
+    "condition": "Condición {{number}}",
+    "conditionOutcome": "Resultado de la condición {{number}}",
+    "removeCondition": "Quitar condición {{number}}",
     "jmes": "Condición JMESPath",
     "installation": "Instalación {{number}}",
     "revoked": "Revocada",
@@ -399,6 +402,7 @@
     "destinationHealth": "Conecta el chat del proyecto o un asistente personal y vuelve a intentarlo.",
     "recover": "Reanuda para comprobar la operación original o cancela la ejecución.",
     "selected": "Columna seleccionada",
+    "saveBeforePublish": "Guarda los cambios antes de publicar este workflow.",
     "retryHint": "Revisa la configuración del paso y vuelve a intentarlo."
   },
   "v2": {

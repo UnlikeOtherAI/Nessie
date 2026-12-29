@@ -46,9 +46,8 @@ export const useKelpieComposer = (threadId?: string) => {
     </button> : null,
     dialog: open ? (
       <Suspense fallback={null}>
-        <KelpiePicker open onClose={() => setOpen(false)} devices={devices.data ?? []}
-          jobs={jobs.data ?? []} selectedId={selected?.deviceId ?? null}
-          loading={devices.isPending} failed={devices.isError || jobs.isError}
+        <KelpiePicker open onClose={() => setOpen(false)} devices={devices} jobs={jobs}
+          selectedId={selected?.deviceId ?? null}
           actionError={control.error ? formErrorMessage(control.error, t('actionFailed')) : undefined}
           pending={control.isPending} onClear={() => setSelection(null)}
           onSelect={device => { if (threadId) setSelection({ scope, deviceId: device.id, label: device.label }) }}

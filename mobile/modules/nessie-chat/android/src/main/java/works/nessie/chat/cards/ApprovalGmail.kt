@@ -9,10 +9,9 @@ import works.nessie.ui.*
  */
 @Composable
 internal fun ApprovalGmailRule(
-    card: ConversationCard, id: String, enabled: Boolean, decide: (Boolean, Int?, String) -> Unit,
+    card: ConversationCard, id: String, enabled: Boolean, actions: PageActions, decide: (Boolean, Int?, String) -> Unit,
 ) {
     val t = card.t
-    val actions = rememberActions()
     var duration by remember(id) { mutableStateOf("30d") }
     val ready = enabled && actions.busy == null
     NessieSelect(t("How long to stop asking"), duration, { duration = it }, listOf(

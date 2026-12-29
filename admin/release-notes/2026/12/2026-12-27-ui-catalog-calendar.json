@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Restore the UI catalogue preview",
+  "changes": [
+    "The calendar example shows a week on desktop and lets you select a day on a phone. Source links open the current GitHub repository."
+  ]
+}

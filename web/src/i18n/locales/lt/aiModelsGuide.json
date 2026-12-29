@@ -9,7 +9,7 @@
     "title": "Kur tai rasti",
     "items": [
       "<strong>Administravimas</strong> → <strong>AI modeliai</strong>. Jį gali atidaryti visi. Organizacijos savininkai ir administratoriai keičia ten esančius nustatymus, komandos savininkai ir administratoriai keičia komandos dalį, o visi kiti skaito, kas taikoma, ir sužino, ko klausti.",
-      "Puslapyje yra du skirtukai: <strong>Modeliai</strong> lygiams ir vietoms bei <strong>Balsas ir garsas</strong> diktavimui jūsų naudojamame įrenginyje.",
+      "Puslapyje yra du skirtukai: <strong>Modeliai</strong> lygiams ir vietoms bei <strong>Balsas ir garsas</strong> diktavimui jūsų naudojamame įrenginyje. Jei nepavyksta įkelti apdorojimo vietų ar modelių lygių, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Norėdami pasirinkti lygį vienam agentui, atidarykite agentą ir eikite į <strong>Modelis</strong>. Žr. <agentModel>Pasirinkite jo modelį</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Tie, kas valdo Nessie, pasirenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jį pakeičia, agentai naudoja naują modelį nuo kito vykdymo.",
+      "Tie, kas valdo Nessie, pasirenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jį pakeičia, agentai naudoja naują modelį nuo kito vykdymo. Nustatant lygius, ekrano skaitytuvas perskaito kiekvieno sąraše esančio modelio teikėjo pavadinimą. Žiniatinklyje pažymėkite modelio pavadinimą ir įveskite paieškos žodžius. Jei norite palikti dabartinį modelį, paspauskite Esc.",
       "Vienas agentas gali būti nustatytas mąstyti daugiau ar mažiau nei jo lygis. Žr. <thinking>Mąstymas</thinking>.",
       "Lygis, kuriame rodoma <strong>Čia nesiūloma.</strong>, negali būti pasirinktas: jam nėra nustatyto modelio ten, kur veikia jūsų komandos modeliai, arba administratorius jį išjungė."
+    ]
+  },
+  "profiles": {
+    "title": "Modelių profiliai",
+    "text": [
+      "Skiltyje <strong>Supernaudotojai</strong> → <strong>Modelių profiliai</strong> pasirinkite <strong>Naujas profilis</strong>. Pavadinkite užduotį, pasirinkite modelį ir paspauskite <strong>Sukurti profilį</strong>.",
+      "Jei modelių sąrašo įkelti nepavyksta, paspauskite <strong>Iš naujo įkelti modelius</strong>. Juodraštis išliks. Esamų profilių pakeitimai įrašomi automatiškai. Dar kartą pabandę įrašyti patikrinkite, ar profilio siūlymo jungiklio padėtis atitinka jūsų pasirinkimą."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Darbas su organizacijos modeliais apmokamas kreditais. Aukštesnis lygis tam pačiam darbui kainuoja daugiau.",
       "Lygius palyginkite pagal kiekvienos eilutės įvertinimą: kiek atsakymų ar ilgesnių užduočių nusipirksite už nustatytą kreditų kiekį. Jis apskaičiuojamas pagal dabartines modelių kainas, todėl tai orientyras, o ne pasiūlymas. Lygis be paskelbtos kainos įvertinimo nerodo.",
-      "Puslapyje kiekvieno modelio kainos nerodomos. Norėdami nusipirkti kreditų, patikrinti balansą ar pamatyti, kas buvo nurašyta, atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong>; žr. <billing>Kreditai ir atsiskaitymai</billing>."
+      "Puslapyje kiekvieno modelio kainos nerodomos. Norėdami nusipirkti kreditų, patikrinti balansą ar pamatyti, kas buvo nurašyta, atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong>; žr. <billing>Kreditai ir atsiskaitymai</billing>.",
+      "Supernaudotojai modelio kainas gali patikrinti skiltyje <strong>Modeliai ir lygiai</strong> → <strong>Visi modeliai</strong>. Atverkite norimo paslaugų teikėjo eilutę.",
+      "Jei žiniatinklio skiltyje <strong>Modelių kainos</strong> nepavyksta pašalinti pasirinktinės kainos, patvirtinimo lange bandykite dar kartą arba atšaukite veiksmą, kad taisyklė liktų galioti."
     ],
     "after": [
       "Veikimas viename regione prideda prie kainos, kaip paaiškinama kitame skyriuje. Organizacijos kreditų nenaudoja nei jūsų pačių AI planas, nei modelis jūsų kompiuteryje."

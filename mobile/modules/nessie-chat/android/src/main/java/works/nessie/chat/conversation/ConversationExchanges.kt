@@ -22,8 +22,18 @@ internal class ConversationExchangeRows(
     var failed by mutableStateOf(false)
     var retry by mutableIntStateOf(0)
 
-    fun more() { depth++ }
-    fun again() { retry++ }
+    fun more() {
+        if (loading || failed || !hasMore) return
+        loading = true
+        depth++
+    }
+
+    fun again() {
+        if (loading || !failed) return
+        failed = false
+        loading = true
+        retry++
+    }
 
     @Composable
     fun Row(exchange: JSONObject) {
@@ -47,6 +57,7 @@ internal fun rememberConversationExchanges(
     val list = remember(session, agent, search) { ConversationExchangeRows(session, agent) }
     LaunchedEffect(list, list.depth, list.retry, LocalGrantRevision.current) {
         while (true) {
+            if (list.failed) list.loading = true
             list.failed = false
             try {
                 val read = mutableListOf<JSONObject>()

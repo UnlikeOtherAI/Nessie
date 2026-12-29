@@ -10,8 +10,9 @@
     "items": [
       "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Quadros</strong>. Cada quadro aparece por baixo; o quadro predefinido do projeto abre primeiro.",
       "No telemóvel, abra o projeto; os quadros estão numa faixa no topo do quadro. Veja <phone>Quadros e projetos no telemóvel</phone>.",
-      "<strong>Criar novo</strong> → <strong>Ticket</strong> adiciona um ticket a qualquer projeto e quadro, a partir de qualquer ponto da aplicação.",
-      "Pesquisar um ticket pelo título abre-o no respetivo quadro."
+      "<strong>Criar novo</strong> → <strong>Ticket</strong> aparece se puder adicionar tickets a um projeto ativo. Escolha o projeto e o quadro a partir de qualquer ponto da aplicação. Se alguma das listas não carregar, tente novamente sem fechar o rascunho.",
+      "Pesquisar um ticket pelo título abre-o no respetivo quadro.",
+      "Na Web, a opção <strong>Nova tarefa</strong> aparece depois de carregar um quadro onde pode adicionar tarefas. Os cartões que abre a partir do quadro mostram primeiro o separador <strong>Detalhes</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Na lista de Projetos, escolha <strong>+</strong> ao lado de <strong>Quadros</strong>. Também pode usar <strong>Configurar</strong> → <strong>Novo quadro…</strong> em qualquer quadro, ou <strong>Novo quadro</strong> em <strong>Definições</strong> → <strong>Quadros</strong> do projeto.",
       "Dê-lhe um <strong>Nome</strong> e, se quiser, um ícone. O ícone é a forma como o quadro aparece na lista de Projetos.",
-      "Em <strong>Colunas</strong>, comece com as colunas predefinidas ou copie as colunas de outro quadro.",
-      "Escolha <strong>Criar quadro</strong>. O novo quadro abre-se."
+      "Em <strong>Colunas</strong>, comece com as colunas predefinidas ou copie as colunas de outro quadro ativo deste projeto.",
+      "Escolha <strong>Criar quadro</strong>. O novo quadro abre-se. Os campos ficam bloqueados durante a gravação. Se a gravação falhar, pode alterar os dados introduzidos e tentar novamente."
     ]
   },
   "boardSettings": {
     "title": "Definições do quadro",
     "text": [
-      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fontes ligadas</strong> e <strong>Partilha</strong>. Em <strong>Geral</strong>, muda o nome do quadro, altera o ícone e escolhe <strong>Definir como predefinido</strong> para ser o quadro que o projeto abre.",
+      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fontes ligadas</strong> e <strong>Partilha</strong>. Em <strong>Geral</strong>, muda o nome do quadro, altera o ícone e escolhe <strong>Definir como predefinido</strong> para ser o quadro que o projeto abre. Se as definições não carregarem, tente abrir novamente o mesmo quadro.",
+      "O nome do quadro pode ter até 120 caracteres e o da coluna, até 80. Na Web, faça uma pausa na digitação ou pressione Enter para salvar o novo nome. Se não conseguir salvar, escolha <strong>Tentar novamente</strong>. No iOS e no Android, toque em <strong>Salvar</strong>.",
       "Um convidado não vê o separador <strong>Partilha</strong>. Veja <share>Partilhar um quadro com outra equipa</share> para saber o que esse separador faz."
     ]
   },
@@ -61,7 +63,7 @@
       "Em <strong>Definições do quadro…</strong> → <strong>Geral</strong>, escolha <strong>Eliminar quadro</strong> e decida o que acontece aos tickets:"
     ],
     "items": [
-      "<strong>Arquivar quadro</strong> mantém o quadro e os seus tickets como um arquivo só de leitura em <strong>Definições</strong> → <strong>Quadros</strong> → <strong>Quadros arquivados</strong>, e pára a sincronização e o trabalho agendado.",
+      "<strong>Arquivar quadro</strong> mantém o quadro e os seus tickets como um arquivo só de leitura em <strong>Definições</strong> → <strong>Quadros</strong> → <strong>Quadros arquivados</strong>, e pára a sincronização e o trabalho agendado. Os resultados da pesquisa e as ligações guardadas abrem os tickets deste quadro em modo só de leitura.",
       "<strong>Mover para outro quadro</strong> move cada ticket e fonte ligada para o quadro que escolher, mantendo os seus estados, e depois elimina este quadro.",
       "<strong>Eliminar todos os tickets</strong> elimina o quadro e todos os seus tickets, incluindo os comentários, após uma segunda confirmação. As questões no GitHub, no Jira, no Linear ou no Trello não são tocadas."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configurar</strong> → <strong>Cartões</strong>, <strong>Linhas</strong> ou <strong>Lista</strong>. Cartões mostra os tickets nas suas colunas. Linhas mostra uma linha por cartão. Lista mostra todos os tickets numa só lista, com os tickets de cada épico por baixo; <strong>Recolher tudo</strong> e <strong>Expandir tudo</strong> dobram os épicos.",
       "O filtro de tipo (<strong>Todos os tipos</strong>) mostra um tipo de ticket, ou os tickets <strong>Sem tipo</strong>.",
-      "O filtro de responsável (<strong>Todos os responsáveis</strong>) mostra <strong>As minhas questões</strong>, <strong>Não atribuídos</strong> ou os tickets de uma pessoa ou de um agente.",
+      "O filtro de responsável (<strong>Todos os responsáveis</strong>) mostra <strong>As minhas questões</strong>, <strong>Não atribuídos</strong> ou os tickets de uma pessoa ou de um agente. Se nenhum cartão corresponder aos dois filtros, pode remover um e manter o outro.",
       "<strong>Configurar</strong> → <strong>Mostrar arquivados</strong> acrescenta uma última coluna com o trabalho cancelado, falhado e arquivado."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Criar um ticket",
     "steps": [
-      "No quadro, escolha <strong>Nova tarefa</strong>. A partir de outro ponto, use <strong>Criar novo</strong> → <strong>Ticket</strong> e escolha o projeto e o quadro.",
-      "Escreva um <strong>Título</strong>. Tudo o resto é opcional: um <strong>Resumo</strong>, uma <strong>Descrição</strong> (cole ou arraste imagens para lá), o <strong>Tipo</strong>, o <strong>Épico</strong>, a <strong>Prioridade</strong>, o <strong>Responsável</strong>, o <strong>Prazo</strong>, as <strong>Etiquetas</strong> e quaisquer campos personalizados.",
-      "Escolha <strong>Criar tarefa</strong>. O ticket aparece na primeira coluna do quadro."
+      "No quadro, escolha <strong>Nova tarefa</strong>. A partir de outro ponto, use <strong>Criar novo</strong> → <strong>Ticket</strong> e escolha o projeto e o quadro. O Nessie memoriza a sua escolha separadamente para cada equipa neste dispositivo.",
+      "Escreva um <strong>Título</strong>. Tudo o resto é opcional: um <strong>Resumo</strong>, uma <strong>Descrição</strong> (cole ou arraste imagens para lá), o <strong>Tipo</strong>, o <strong>Épico</strong>, a <strong>Prioridade</strong>, o <strong>Responsável</strong>, o <strong>Prazo</strong> e as <strong>Etiquetas</strong>.",
+      "Escolha <strong>Criar tarefa</strong>. O ticket aparece na primeira coluna do quadro. Abra o ticket para preencher os campos personalizados ou movê-lo para outra coluna."
     ],
     "after": [
-      "Se fechar a janela antes de criar o ticket, o seu rascunho fica guardado para a próxima vez."
+      "Se fechar a janela antes de criar o ticket, o seu rascunho fica guardado para a próxima vez. Enquanto o Nessie cria o ticket, não pode editar nem fechar o rascunho. Se o Nessie não conseguir confirmar a criação do ticket, verifique o quadro antes de tentar novamente para evitar duplicados. Se o quadro mudar, escolha novamente as etiquetas, o tipo e o épico.",
+      "Na Web, as alterações ao ticket são guardadas automaticamente. Se uma alteração não for guardada, escolha <strong>Tentar novamente</strong> antes de fechar o ticket, mesmo que outro campo tenha sido guardado."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Comentários</strong>: escreva na caixa em baixo e escolha <strong>Publicar</strong>. <strong>Anexar</strong> acrescenta um ficheiro, como documento ou como anexo. Os seus próprios comentários podem ser editados ou eliminados a partir do menu.",
       "<strong>Anexos</strong>: <strong>Carregar ficheiro</strong>, ou arraste ficheiros para a lista. Remover um ficheiro marca-o como removido, com o seu nome e um motivo opcional; continua a poder ser transferido. Selecione um ficheiro para o pré-visualizar; o som e o vídeo são reproduzidos na pré-visualização.",
       "<strong>Documentos</strong>: ligue um documento ou uma pasta dos Documentos do projeto, carregue um ficheiro, ou inicie uma <strong>Nova nota</strong> ou um <strong>Novo spreadsheet</strong> que pertença ao ticket. Escolha um documento ligado para o abrir em Documentos, onde um ficheiro pode ser transferido. Cada documento ligado lista depois o ticket em <strong>Tickets associados</strong>.",
-      "<strong>Etiquetas</strong>: escolha as existentes, ou escreva um novo nome e crie-o. <strong>Gerir etiquetas…</strong> abre as definições de etiquetas do quadro.",
+      "<strong>Etiquetas</strong>: escolha as existentes, ou escreva um novo nome e crie-o. <strong>Gerir etiquetas…</strong> abre as definições de etiquetas do quadro. Num pedido de uma origem só de leitura, apenas pode alterar as etiquetas do Nessie.",
       "<strong>Atividade</strong>: o terceiro separador do pedido lista o que mudou e quem mudou, do mais recente para o mais antigo, enquanto o pedido existir. Se uma alteração nomeia algo que já não pode abrir, a lista pára aí e di-lo."
     ]
   },
   "checklist": {
     "title": "Listas de verificação",
     "text": [
-      "Uma lista de verificação divide um ticket em passos, cada um com espaço para o que foi encontrado. As pessoas e os agentes que trabalham no ticket assinalam os passos à medida que avançam."
+      "Uma lista de verificação divide um ticket em passos, cada um com espaço para o que foi encontrado. As pessoas e os agentes que trabalham no ticket assinalam os passos à medida que avançam.",
+      "Se o ticket for só de leitura, não pode editar a lista de verificação. Se a lista não carregar, tente novamente aqui. Se não conseguir criá-la, o título fica no campo.",
+      "Na Web, se o texto de uma lista de controlo ou de uma verificação não for guardado, pode tentar novamente mesmo depois de marcar uma caixa. Pode corrigir o título de um novo passo antes de tentar novamente."
     ],
     "steps": [
       "Abra o ticket e escolha o separador <strong>Lista de verificação</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "As verificações nunca movem um ticket: pode mover um ticket para Concluído com verificações ainda por assinalar. Escolher uma ligação a um documento abre-o em Documentos, onde um ficheiro pode ser transferido; uma ligação não dá acesso a um documento que a pessoa não podia abrir antes.",
-      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma avaliação estiver desmarcada, a não ser que isso tenha sido permitido no fluxo de trabalho com um motivo, que é publicado no ticket. As avaliações que verificam o site em produção impedem o ticket de ficar em Concluído, para todos, até passarem. <live>A verificação em produção</live> explica como as configurar."
+      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma avaliação estiver desmarcada, a não ser que isso tenha sido permitido no fluxo de trabalho com um motivo, que é publicado no ticket. As avaliações que verificam o site em produção impedem o ticket de ficar em Concluído, para todos, até passarem. <live>A verificação em produção</live> explica como as configurar.",
+      "Se as verificações não carregarem, escolha Tentar novamente. Na Web, se não conseguir adicionar uma verificação, pode alterar o título ou o método antes de tentar novamente. Na Web, se não conseguir guardar uma ligação, volte a abrir o editor para a corrigir e tente novamente."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Um ticket está concluído quando chega a uma coluna <strong>Concluído</strong>.",
       "<strong>Configurar</strong> → <strong>Arquivar todos os concluídos</strong> ou <strong>Arquivar os mais antigos do que uma semana</strong> tira os tickets concluídos de Concluído. Continuam concluídos e voltam com <strong>Mostrar arquivados</strong>, onde <strong>Desarquivar</strong> devolve um.",
-      "<strong>Cancelar tarefa</strong>, na parte inferior de um ticket, retira-o do quadro. Um ticket cancelado ou falhado pode ser reposto com <strong>Restaurar</strong>."
+      "<strong>Cancelar tarefa</strong>, na parte inferior de um ticket, retira-o do quadro. Um ticket cancelado ou falhado pode ser reposto com <strong>Restaurar</strong>. Os tickets com falha voltam ao estado «Em curso». Para cancelar um ticket concluído, mova-o primeiro para uma coluna ativa."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Um épico é um ticket que contém outros tickets do mesmo quadro, para que um trabalho maior possa ser acompanhado como um só. Um tipo é um ticket normal ou um épico, escolhido quando o tipo é criado."
     ],
     "items": [
-      "Para colocar um ticket num épico, escolha o <strong>Épico</strong> no ticket, ou arraste o seu cartão para o cartão do épico.",
-      "Um épico mostra <strong>Tickets neste épico</strong> e quantos estão concluídos. <strong>Adicionar ticket</strong> cria um novo dentro dele; <strong>Adicionar existente…</strong> traz um ticket que já está no quadro.",
-      "Um épico não pode estar dentro de outro épico."
+      "Para colocar um ticket num épico, escolha o <strong>Épico</strong> no ticket, ou arraste o seu cartão para o cartão do épico. Introduza pelo menos dois carateres ou o número do pedido e escolha entre os novos resultados.",
+      "Um épico mostra <strong>Tickets neste épico</strong> e quantos estão concluídos. <strong>Adicionar ticket</strong> cria um novo dentro dele; <strong>Adicionar existente…</strong> traz um ticket que já está no quadro. Os tickets são carregados 25 de cada vez. Se a página seguinte não carregar, tente novamente no fim da lista. Para mover um ticket para cima ou para baixo, use as setas ao lado dele ou abra o respetivo menu no telemóvel.",
+      "Um épico não pode estar dentro de outro épico. Não pode adicionar tickets a um épico que falhou, foi cancelado ou foi arquivado."
     ]
   },
   "dependencies": {
     "title": "Dependências",
     "text": [
-      "Uma dependência indica que um ticket espera por outro. Um ticket pode depender de vários outros e vários podem depender dele, também entre projetos da sua equipe."
+      "Uma dependência indica que um ticket espera por outro. Um ticket pode depender de vários outros e vários podem depender dele, também entre projetos da sua equipe.",
+      "Os resultados da pesquisa mostram a coluna do quadro em que se encontra cada ticket ou, se não estiver em nenhuma coluna, o respetivo estado. Se não for possível adicionar uma dependência, a pesquisa mantém-se aberta e mostra o motivo."
     ],
     "steps": [
       "Abra o ticket e encontre <strong>Depende de</strong>.",
-      "Escolha <strong>Adicionar dependência</strong>, pesquise por título ou número e selecione um ticket. Repita para cada um.",
+      "Escolha <strong>Adicionar dependência</strong>, pesquise por título ou número e selecione um ticket. Repita para cada um. Se a pesquisa falhar, pode tentar novamente sem voltar a escrever o texto.",
       "Para retirar uma, escolha <strong>Remover</strong> ao lado (uma cruz no telefone)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiquetas",
     "text": [
-      "As etiquetas são marcas para ordenar os tickets: uma loja, um cliente, uma equipa. Pertencem ao quadro. Adicione-as a partir de um ticket, ou em <strong>Definições do quadro…</strong> → <strong>Etiquetas</strong> com <strong>Nova etiqueta</strong>, onde cada uma pode ser renomeada, recolorida ou eliminada."
+      "As etiquetas são marcas para ordenar os tickets: uma loja, um cliente, uma equipa. Pertencem ao quadro. Adicione-as a partir de um ticket, ou em <strong>Definições do quadro…</strong> → <strong>Etiquetas</strong> com <strong>Nova etiqueta</strong>, onde cada uma pode ser renomeada, recolorida ou eliminada. Num ticket na web, escreva parte do nome para pesquisar nas etiquetas do quadro antes de criar uma nova. Se uma etiqueta do rascunho já não estiver disponível, remova-a antes de criar o ticket. No telemóvel, abra as etiquetas do pedido e introduza um nome para criar a primeira etiqueta do quadro. Na Web, escolha uma etiqueta ou prima Enter para criar uma e escreva o nome seguinte. A lista fecha quando passa para outro campo."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Para uma escolha, acrescente as opções. Ative <strong>Mostrar no cartão</strong> para ver o valor no quadro."
     ],
     "after": [
-      "O tipo de um campo não pode mudar depois de existir; adicione um campo novo. Eliminar um campo remove o seu valor de todos os tickets do projeto."
+      "O tipo de um campo não pode mudar depois de existir; adicione um campo novo. Eliminar um campo remove o seu valor de todos os tickets do projeto. Uma opção retirada continua visível nos pedidos em que foi guardada até a limpar ou substituir."
     ]
   },
   "agents": {

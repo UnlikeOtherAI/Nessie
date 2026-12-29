@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifyFormBack } from './detail-back.mjs'
+import { verifyHostedOutcome } from './hosted-outcomes.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifyListRecovery } from './list-recovery.mjs'
+import { verifyMessageConfirmation, verifyPeopleResults } from '../comms/people-results.mjs'
 
 /**
  * Pictures of Clients › Contacts › Contact forms over the newsletter
@@ -99,6 +103,7 @@ try {
         await see(tab, screen.headline, 120_000)
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open })
+      await verifyHostedOutcome(tab, screen.name, HOSTED, 'Write to Acme Coffee')
       if (screen.name === 'dialog-new-form') {
         const dialog = tab.getByRole('dialog', { name: 'New contact form', exact: true })
         const create = dialog.getByRole('button', { name: 'Create form', exact: true })
@@ -112,7 +117,14 @@ try {
       }
     }
 
+    if (screens.some(screen => screen.name === 'form-messages')) {
+      const path = `${WEBSITE}?tab=messages`
+      await open(tab, path)
+      await verifyMessageConfirmation(tab)
+      await verifyPeopleResults({ tab, width, list: 'messages', open: () => open(tab, path, 'state=late-people') })
+    }
     if (flow) {
+      await verifyListRecovery(tab, open, 'contact')
       // A first form, into a list of its own named after it; it opens on its own page with the preview drawn.
       await open(tab, FORMS, 'state=empty')
       await see(tab, 'Let people write to you from your website')
@@ -130,6 +142,7 @@ try {
       await dialog.getByRole('button', { name: 'Create form' }).click()
       await see(tab, 'Where messages go')
       await shoot(tab, `flow-created-${width}.png`, { fullPage: true })
+      if (width >= 768) await verifyFormBack(tab, 'Contact forms', 'Spring fair', 'Where messages go')
 
       // A dropdown added; the preview draws it with its sample options.
       await open(tab, WEBSITE)

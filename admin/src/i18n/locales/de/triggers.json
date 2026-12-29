@@ -608,6 +608,7 @@
         "research_effect_uncertain": "das Ergebnis einer CRM-Aktion ist ungewiss; das Unternehmen bleibt angehalten"
       },
       "headline": "{{agent}} · {{status}} · gestartet {{time}}",
+      "goalHeadline": "{{agent}} · gestartet {{time}}",
       "limitRemedy": "Verschiebe das Ticket aus einer Startarbeitsspalte und wieder hinein, um fortzufahren.",
       "queuePositionReason": "Warteschlange: Position {{position}} — {{reason}}.",
       "queuePosition": "Warteschlange: Position {{position}}.",
@@ -1033,6 +1034,8 @@
     "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
     "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
     "teamFact": "Teamweit. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team.",
+    "teamManualFact": "Teamweit. „Jetzt starten“ verwendet die Rechte des Agenten in diesem Team.",
+    "teamManualHelp": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. „Jetzt starten“ verwendet die Rechte des Agenten in diesem Team.",
     "teamRunNowFact": "Teamweit. Automatische Ausführungen und „Jetzt starten“ verwenden die Rechte des Agenten in diesem Team.",
     "sentryFact": "Teamweit. Bevor Nessie Sentry-Tickets anlegt, prüft es den Zugriff der Person, die den Webhook autorisiert hat, auf das Zielprojekt.",
     "webhookReconnect": "Dieser Webhook ist jetzt privat. Erstellen Sie auf seiner Seite ein Geheimnis. Der bisherige Schlüssel funktioniert nicht mehr.",

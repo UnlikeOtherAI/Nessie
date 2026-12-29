@@ -10,7 +10,8 @@
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
       "Het menu van Dev heeft zeven pagina’s, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> en <strong>Modelvoorkeuren</strong>, daarna <strong>Heeft jou nodig</strong> en <strong>Tickets in uitvoering</strong> met één rij per ticket. Je T3 Code-sessies staan daarna onder <strong>T3 Sessions</strong>; druk erop om de lijst te openen of te sluiten.",
       "Open Dev op iOS of Android en tik op <strong>Sessions</strong>, onder <strong>Machines</strong>. De lijst en elke sessie zien eruit zoals in T3 Code. Zoek, of filter op computer of project, en veeg over een rij of houd hem vast om hem te ordenen. In een sessie vouwt afgerond werk samen tot één regel en blijven toolaanroepen verborgen tot je erop tikt. Tik op het model onder je bericht om het te wisselen, favorieten te markeren of de opties in te stellen. Favorieten en opties vragen om de nieuwste Nessie Computer. Terwijl de agent werkt, stuurt Verzenden hem bij. Houd Verzenden ingedrukt om het bericht in de wachtrij te zetten voor de volgende beurt.",
-      "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren). <strong>Monitor</strong> toont in een grafiek het gebruik van de processor en de grafische kaart in de afgelopen 60 seconden; raak in de telefoon- en tabletapps de grafiek aan om een moment af te lezen."
+      "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren). <strong>Monitor</strong> toont in een grafiek het gebruik van de processor en de grafische kaart in de afgelopen 60 seconden; raak in de telefoon- en tabletapps de grafiek aan om een moment af te lezen.",
+      "Als een link naar een computer niet werkt, ga dan terug naar de lijst met machines en kies daar de computer."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Open in Dev je lokale T3 Code-sessie om eerdere berichten te lezen, instructies te sturen of een uitvoering te stoppen. Je hoeft niet opnieuw in te loggen. Scrol omhoog in een T3 Code-sessie om oudere berichten automatisch te laden.",
       "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij staat in de apps van T3 Code naast de andere threads van de ontwikkelaar en is genoemd naar het project en het werk, bijvoorbeeld <strong>Website: Inlogformulier repareren</strong>. Eén thread doet het hele ticket: de code, de tests en de beoordeling van de wijziging. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
     ],
-    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen.",
+    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen. Kies <strong>Opnieuw proberen</strong> voordat je antwoordt als de sessie op het web niet wordt vernieuwd.",
     "personal": "Open je persoonlijke sessie via Dev → Werk → T3-sessies. Zet tijdens het uitvoeren een bericht in de wachtrij voor de volgende beurt of stuur de huidige beurt bij. Wordt het starten onderbroken, probeer dan hetzelfde verzoek opnieuw. Offline kun je de opgeslagen geschiedenis lezen. Vernieuw de lijst zodra de verbinding terug is."
   },
   "work": {
     "title": "Zien welke tickets worden ontwikkeld",
     "intro": "<strong>Work</strong> toont de tickets die agents ontwikkelen, met die op jou wachten bovenaan.",
     "steps": [
-      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> (In uitvoering) is geselecteerd. Kies <strong>Done</strong> (Klaar) voor de tickets waarvan de ontwikkeling is afgerond.",
+      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> (In uitvoering) is geselecteerd. Kies <strong>Done</strong> (Klaar) voor de tickets waarvan de ontwikkeling is afgerond. Je kunt deze tickets ook openen als er geen computer is verbonden.",
       "Lees elke rij: de sleutel, het project en de titel van het ticket; de <strong>Stage</strong> (Fase) met daaronder waarom het daar staat; wie er <strong>Working on it</strong> (Mee bezig) is, met het aantal sessies en de machine; en de <strong>Pull request</strong> met de stand van de controles.",
       "Kijk in het menu bij <strong>Needs you</strong>, of naar de fase <strong>Needs you</strong> in de lijst. Die tickets wachten op een antwoord dat alleen jij kunt geven.",
       "Open een rij om de ontwikkeling van dat ticket te zien."
     ],
-    "allSessions": "Onder de ticketlijst toont <strong>T3 Sessions</strong> je T3 Code-sessies van elke computer die ze toont, met per rij de computer, het projectlabel, de statuskleur, het aantal PR’s en het modelpictogram. Zolang een computer offline is, blijft de laatste lijst hier staan.",
+    "allSessions": "Onder de ticketlijst toont <strong>T3 Sessions</strong> je T3 Code-sessies van elke computer die ze toont, met per rij de computer, het projectlabel, de statuskleur, het aantal PR’s en het modelpictogram. Zolang een computer offline is, blijft de laatste lijst hier staan. Als een sessielijst op het web niet wordt geladen, kies je Opnieuw proberen. Al geladen sessies blijven zichtbaar. Opgeslagen lijsten met T3-sessies blijven alleen-lezen totdat het vernieuwen lukt.",
     "figure": {
       "alt": "De pagina Work van Dev: een lijst tickets met hun fase, de agent en sessies die eraan werken en hun pull request. Twee tickets bovenaan zijn gemarkeerd als Needs you.",
       "caption": "Work toont de tickets in ontwikkeling. Die op jou wachten staan eerst."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Instellen wanneer en hoeveel een machine werkt",
-    "intro": "Open de machine via <strong>Machines</strong> en kies het tabblad <strong>Availability</strong>. Wijzigingen worden meteen opgeslagen.",
+    "intro": "Open de machine via <strong>Machines</strong> en kies het tabblad <strong>Availability</strong>. Wijzigingen worden meteen opgeslagen. Kies <strong>Opnieuw proberen</strong> op hetzelfde tabblad als de instellingen op het web niet worden geladen. Je kunt andere instellingen opslaan terwijl je de tijden nog invult. Schakel je dan sessies of builds uit, dan blijft het laatst opgeslagen schema bewaard. Met alleen leesrechten zie je de opgeslagen instellingen.",
     "steps": [
       "Kies onder <strong>What this machine is</strong> (Wat deze machine is) <strong>A personal computer</strong> (Een persoonlijke computer; het werk van de eigenaar gaat voor) of <strong>A team machine</strong> (Een teammachine; voor teamwerk, tickets gaan eerst hierheen).",
       "Onder <strong>Coding sessions</strong> zet <strong>Agents may work on tickets here</strong> (Agents mogen hier aan tickets werken) het ticketwerk aan of uit.",
       "Kies onder <strong>When</strong> (Wanneer) <strong>Any time</strong> (Altijd), <strong>Only during these hours</strong> (Alleen tijdens deze uren) of <strong>Not during these hours</strong> (Niet tijdens deze uren), vink dan de dagen aan en stel per dag de tijden en de <strong>Time zone</strong> (Tijdzone) in. Wil je een werkcomputer ’s nachts en in het weekend gebruiken, kies dan <strong>Not during these hours</strong> en voer je werktijden in. Zoek op Android je tijdzone op plaatsnaam.",
-      "Stel onder <strong>How many at once</strong> (Hoeveel tegelijk) <strong>Sessions at once</strong> (Sessies tegelijk) in: het maximale aantal codesessies dat samen op de machine mag draaien, hulpsessies inbegrepen.",
+      "Stel onder <strong>How many at once</strong> (Hoeveel tegelijk) <strong>Sessions at once</strong> (Sessies tegelijk) in: het maximale aantal codesessies dat samen op de machine mag draaien, hulpsessies inbegrepen. Voer een geheel getal van 1 tot en met 64 in. In de webversie worden de andere instellingen ook opgeslagen terwijl je dit getal corrigeert.",
       "Zet op een persoonlijke computer <strong>Lend to the team</strong> (Aan het team uitlenen) aan, zodat teamtickets er tijdens bovenstaande uren op mogen draaien.",
       "Onder <strong>Builds</strong> bepalen <strong>Builds may run on this machine</strong> (Builds mogen op deze machine draaien) en de eigen uren of de builds en tests van het team daar mogen draaien."
     ],
@@ -128,7 +129,7 @@
     "intro": "Gebruik dit als een machine nu moet stoppen: je hebt haar nodig, er gaat iets mis of ze wordt verplaatst.",
     "steps": [
       "Open de machine via <strong>Machines</strong>.",
-      "Druk bovenaan op <strong>Pause all work</strong> en kies <strong>For 1 hour</strong> (1 uur), <strong>Until tomorrow at 08:00</strong> (Tot morgen 08:00) of <strong>Until I resume it</strong> (Tot ik het hervat).",
+      "Druk bovenaan op <strong>Pause all work</strong> en kies <strong>For 1 hour</strong> (1 uur), <strong>Until tomorrow at 08:00</strong> (Tot morgen 08:00) of <strong>Until I resume it</strong> (Tot ik het hervat). Een pauze van een uur duurt ook bij het verzetten van de klok 60 minuten. Voor morgen om 08.00 uur geldt de lokale tijd van je apparaat.",
       "Lopende stappen stoppen. Sessies en hun mappen blijven bewaard. De pagina zegt wie de machine heeft gepauzeerd en tot wanneer, bijvoorbeeld ‘Marta paused all work on this machine until 7 Dec 2026, 11:00.’ (Marta heeft al het werk op deze machine gepauzeerd tot 7 december 2026, 11:00), de machine toont <strong>Paused</strong> (Gepauzeerd) onder Machines en haar tickets tonen <strong>Paused</strong> onder Work.",
       "Druk op <strong>Resume work</strong> (Werk hervatten) om weer te beginnen. Een pauze met eindtijd stopt ook vanzelf."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Voorkeursmodellen en inspanningsniveaus voor agenten instellen",
-    "intro": "Open <strong>Dev → Modelvoorkeuren</strong> — of klik bovenaan op <strong>Werk</strong> of <strong>Machines</strong> op <strong>Modelvoorkeuren</strong> — om te kiezen welk model en inspanningsniveau de ontwikkelagenten van je team gebruiken. Wijzigingen worden automatisch opgeslagen. Beschouw de tabel als startrichtlijn: agenten kunnen ervan afwijken wanneer het risico van de taak, de mogelijkheden of een nieuwer beschikbaar model daarom vraagt.",
+    "intro": "Open <strong>Dev → Modelvoorkeuren</strong> — of klik bovenaan op <strong>Werk</strong> of <strong>Machines</strong> op <strong>Modelvoorkeuren</strong> — om te kiezen welk model en inspanningsniveau de ontwikkelagenten van je team gebruiken. Wijzigingen worden automatisch opgeslagen. Beschouw de tabel als startrichtlijn: agenten kunnen ervan afwijken wanneer het risico van de taak, de mogelijkheden of een nieuwer beschikbaar model daarom vraagt. Als de voorkeuren niet worden geladen, kies je Opnieuw proberen om ze nogmaals op te vragen. Op het web kun je het verwijderen van een rij al tijdens het opslaan ongedaan maken. Als het opslaan mislukt, verstuur je met Opnieuw proberen je laatste wijzigingen.",
     "steps": [
       "Bekijk bovenaan <strong>Beschikbare modellen</strong> voor de modellen en exacte inspanningsniveaus die verbonden computers en lokale hosts melden.",
       "Orden de tabel <strong>Prioriteit</strong> door rijen te slepen of met de knoppen omhoog/omlaag. Bij gelijke geschiktheid wint de bovenste rij.",
@@ -407,17 +408,17 @@
       "Kies <strong>Vernieuwen</strong> om de controles opnieuw te lezen."
     ],
     "after": [
-      "De keuze van repositories, de limiet en de sorteervolgorde worden bewaard op het apparaat dat je gebruikt. Kunnen sommige resultaten niet worden gelezen, dan zegt de pagina dat de lijst mogelijk onvolledig is, en meldt hij ze niet als geslaagd."
+      "De keuze van repositories, de limiet en de sorteervolgorde worden bewaard op het apparaat dat je gebruikt. Kunnen sommige resultaten niet worden gelezen, dan zegt de pagina dat de lijst mogelijk onvolledig is, en meldt hij ze niet als geslaagd. Als het zoeken naar repository’s mislukt of onvolledige resultaten oplevert, kun je het opnieuw proberen. Je selectie blijft behouden."
     ]
   },
   "t3Permissions": {
     "title": "T3 toestemming geven om op een computer te draaien, en T3-geschiedenis importeren",
     "text": [
-      "Deze stappen gelden voor Windows-computers, vanaf het tabblad <strong>Sessions</strong> van een computer. De verzoeken komen van Nessie Computer op die machine, dus er staat niets in de lijst totdat die er een aanbiedt."
+      "Deze stappen gelden voor Windows-computers, vanaf het tabblad <strong>Sessions</strong> van een computer. De verzoeken komen van Nessie Computer op die machine, dus er staat niets in de lijst totdat die er een aanbiedt. Je hebt vijf minuten om het verzoek te bevestigen en goed te keuren. De toestemming eindigt zodra je die intrekt, ook als de oorspronkelijke vervaldatum later ligt."
     ],
     "steps": [
       "Open de computer, kies <strong>Sessions</strong> en kies <strong>Toestemming voor T3-uitvoering</strong>.",
-      "Kies onder <strong>T3 toestaan op deze computer te draaien</strong> bij een beschikbaar verzoek <strong>Verzoek bekijken</strong>.",
+      "Open een machtiging om te zien of deze is goedgekeurd, verlopen of ingetrokken. Kies <strong>Sluiten</strong> om het statusvenster te verlaten. Kies bij een nieuw verzoek <strong>Verzoek bekijken</strong>.",
       "Bevestig het verzoek in het beveiligde dialoogvenster van Nessie Computer op de computer, en vernieuw daarna de pagina.",
       "Voer de inlogcode in en kies <strong>Goedkeuren voor dit team</strong>. De toestemming geldt tot 24 uur. <strong>Toestemming intrekken</strong> beëindigt haar en maakt werk dat al is uitgevoerd niet ongedaan.",
       "Om eerdere T3-sessies over te brengen, kiest de eigenaar van de computer <strong>T3-geschiedenis importeren</strong>, daarna <strong>Toestemming aanvragen</strong> voor een bron die de computer aanbiedt, daarna <strong>Toestemming bekijken</strong> en keurt hij goed met de inlogcode. Stuur daarna het verzoek <strong>Bewaarde T3-geschiedenis importeren</strong> en bevestig het in Nessie Computer."

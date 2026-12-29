@@ -114,6 +114,7 @@
     "steps": [
       "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
       "Otvorte pole modelu. Pod <strong>Vaše počítače</strong> vyberte model; model zo servera, ktorý ste pridali, nesie názov servera, napríklad „Studio GPU · qwen3:8b“. Písanie do poľa vyhľadáva podľa ktoréhokoľvek z týchto názvov.",
+      "Ak vás Nessie požiada o veľkosť kontextového okna, zadajte počet tokenov nastavený pre tento model na tomto počítači a vyberte <strong>Uložiť kontext</strong>.",
       "Voľba sa uloží sama."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Ak sa prehliadač neotvorí, prečítajte si červenú správu v dialógu. <strong>Skontrolovať znova</strong> zachová názov, ktorý ste zadali, a zopakuje kontrolu. Aktualizácia počítača, serverové pripojenie a problém s účtom majú rôzne správy.",
       "Pripojenie funguje aj s hosťovaným Nessie: hosťovaný Nessie sa nehlási do OpenAI a neprijíma vaše prihlasovacie údaje k ChatGPT. Váš počítač musí zostať zapnutý a pripojený.",
       "Každé pripojenie má vlastné prihlásenie. Odhlásenie odstráni prihlasovacie údaje tohto pripojenia z tohto počítača. Práca na pozadí zostáva vypnutá, kým ju výslovne nepovolíte.",
-      "Voľba modelu platí pre vaše súkromné agenty, ktoré už toto pripojenie používajú, vrátane vašich volieb pre Personal Assistant a Designer. Ak úloha pripojenie používa, počkajte, kým sa skončí, a vyberte znova. Pripojenie bez voľby modelu si ponechá existujúce voľby pre jednotlivých agentov.",
+      "Voľba modelu platí pre vaše súkromné agenty, ktoré už toto pripojenie používajú, vrátane vašich volieb pre Personal Assistant a Designer. Ak úloha pripojenie používa, počkajte, kým sa skončí, a vyberte znova. Pripojenie bez voľby modelu si ponechá existujúce voľby pre jednotlivých agentov. Ak sa zmení výber alebo zoznam modelov, počkajte, kým Nessie zoznam aktualizuje, a vyberte znova.",
       "Rovnakú kontrolu modelu nájdete v <strong>Admin</strong> › <strong>Počítače</strong>: otvorte počítač a jeho plány ChatGPT. Vaše prihlasovacie údaje a žiadosti na OpenAI zostávajú v Nessie Computer, keď model zmeníte v Nessie."
     ]
   },

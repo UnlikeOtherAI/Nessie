@@ -55,6 +55,10 @@ internal sealed class DocsPlace {
     companion object {
         private const val PLAIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"
 
+        /** Preserve the team's path prefix and the item's already encoded segments. */
+        fun teamLink(home: String, path: String): String =
+            home.substringBefore('#').substringBefore('?').trimEnd('/') + path
+
         fun segment(value: String): String = buildString {
             for (byte in value.toByteArray(Charsets.UTF_8)) {
                 val character = (byte.toInt() and 0xff).toChar()

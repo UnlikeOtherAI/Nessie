@@ -1,4 +1,5 @@
 import type { TableDetailResponse, TablePredicate, TableQuery } from '@nessie/schemas'
+import type { RefObject } from 'react'
 import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
 
 // What the table page hands the parts the grid and query tranches fill. The
@@ -7,6 +8,8 @@ import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
 
 /** `grid/TableGridSlot.tsx`: the grid, its states, and on a phone the row list. */
 export type TableGridSlotProps = {
+  /** Returns false when a cell needs correcting before the rows can change. */
+  finishEditRef?: RefObject<(() => boolean) | null>
   detail: TableDetailResponse
   state: TableQueryState
   /** Bumped by the title row's Add row: add a row and put the cursor in its first cell. */
@@ -60,6 +63,6 @@ export type TableImportSlotProps = {
 
 /** `grid/TableRowSlot.tsx`: one row's page on a phone, `/tables/:tableId/rows/:rowId`. */
 export type TableRowSlotProps = {
-  tableId: string
+  detail: TableDetailResponse
   rowId: string
 }

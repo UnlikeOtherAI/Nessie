@@ -11,7 +11,7 @@
     "steps": [
       "En tant que propriétaire ou administrateur d'organisation, ouvrez <strong>Crédits et facturation</strong>. Si demandé, définissez la <strong>Région de facturation</strong>. Cela définit la devise et ne peut pas être modifiée ensuite.",
       "Vérifiez <strong>Votre plan</strong> pour le prix, ce qui est facturé séparément et les actions que vous pouvez prendre. Si cela demande <strong>Places à acheter</strong>, saisissez le nombre de places avant de continuer.",
-      "Suivez l'action de paiement disponible pour ajouter une carte ou approuver le paiement. Au retour, attendez que Nessie vérifie le paiement. Utilisez <strong>Vérifier à nouveau</strong> s'il en a besoin d'une autre vérification."
+      "Suivez l'action de paiement disponible pour ajouter une carte ou approuver le paiement. Au retour, attendez que Nessie vérifie le paiement. Utilisez <strong>Vérifier à nouveau</strong> s'il en a besoin d'une autre vérification. Si la vérification échoue, les instructions de paiement précédentes disparaissent. Si seule la mise à jour du solde échoue, la confirmation de paiement reste visible."
     ],
     "after": [
       "Si vous utilisez une version App Store de Nessie, ouvrez votre équipe dans un navigateur web pour effectuer des paiements."
@@ -41,6 +41,7 @@
     "title": "Utilisation prépayée",
     "text": [
       "Les crédits paient le travail mesuré comme l'IA et les navigateurs cloud. Vérifiez <strong>Solde de crédits</strong> avant de commencer un travail payant. Les numéros de téléphone ont un abonnement séparé. Vos propres comptes de fournisseurs et modèles locaux conservent leur propre financement.",
+      "Lorsque les tokens sont épuisés, un responsable de la facturation peut ajouter des crédits. Dans les versions de l’App Store, il peut contacter l’assistance depuis l’avis dans la conversation.",
       "Lorsque les crédits s'épuisent, le travail qui en a besoin s'interrompt. Utilisez <strong>Demander des crédits</strong> là où il est proposé pour notifier un gestionnaire de facturation, ou contactez votre administrateur d'équipe. Une fois les crédits disponibles, réessayez l'action vous-même."
     ]
   },

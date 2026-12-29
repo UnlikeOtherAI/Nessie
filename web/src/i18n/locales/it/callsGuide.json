@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Risposte</strong> mostra ogni persona come <strong>In attesa di risposta</strong>, <strong>Accettata</strong>, <strong>Rifiutata</strong>, <strong>Persa</strong> o <strong>Annullato</strong>.",
-      "<strong>Annulla chiamata</strong> interrompe il squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso.",
-      "Un canale ha una sola chiamata alla volta. Se ce n’è già una in corso, <strong>Chiamata già in corso</strong> offre <strong>Partecipa alla chiamata esistente</strong>."
+      "<strong>Annulla chiamata</strong> interrompe lo squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso. Se chiudi solo la finestra, la chiamata continua. Se hai avviato o accettato la chiamata, premi il pulsante di chiamata in cima alla chat per riaprire i comandi. I comandi della chiamata restano disponibili anche se la connessione si interrompe per un attimo.",
+      "Un canale ha una sola chiamata alla volta. Se ce n’è già una in corso, <strong>Chiamata già in corso</strong> offre <strong>Partecipa alla chiamata esistente</strong>. Se la richiesta di terminare una chiamata arriva in ritardo, non interrompe la chiamata successiva."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Premi <strong>Accetta</strong> per aprire la riunione, o <strong>Rifiuta</strong> per dire che non ti unirai."
     ],
     "after": [
-      "La suoneria resta muta durante la modalità Concentrazione e le ore silenziose. Se la chiamata è già aperta, la finestra lo dice e puoi comunque partecipare dal link."
+      "Se una chiamata termina mentre Nessie salva la tua risposta, puoi rispondere subito alla successiva. Il link per partecipare scompare quando la riunione termina.",
+      "La suoneria resta muta durante la modalità Concentrazione e le ore silenziose. Se la chiamata è già aperta, la finestra lo dice e puoi comunque partecipare dal link. Se la risposta non è stata registrata, premi di nuovo lo stesso pulsante prima che scada l’invito."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Se Nessie lo chiede, premi <strong>Collega Google</strong> e consenti di creare link di Google Meet. Vedi <accounts>account collegati</accounts>.",
       "<strong>Microsoft Teams.</strong> Premi <strong>Collega Microsoft</strong>. Le riunioni di Teams richiedono un account di lavoro o di scuola. Ogni riunione è prenotata per un’ora e può essere raggiunta anche dopo.",
-      "Se hai collegato più di un account Microsoft, scollega quello che non vuoi usare."
+      "Se hai collegato più account dello stesso servizio, apri <strong>Conti collegati</strong> per Google o <strong>Gestisci Microsoft 365</strong> per Microsoft. Scollega l’account che non vuoi usare."
     ]
   },
   "meetings": {

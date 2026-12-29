@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review guest projects after a failed refresh",
+  "changes": [
+    "If the project list fails to load, you can retry without retyping the guest’s email address. Invitations include only checked projects still on the list.",
+    "If the guest list fails to refresh or the guest leaves the team, Nessie closes any open project or removal prompt for that guest."
+  ]
+}

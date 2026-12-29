@@ -430,7 +430,7 @@
     "searchError": "No se pudieron buscar repositorios de GitHub.",
     "searching": "Buscando repositorios…",
     "noRepositories": "No se encontraron repositorios. Prueba con propietario/repositorio.",
-    "searchIncomplete": "Hay más repositorios que coinciden. Acota la búsqueda.",
+    "searchIncomplete": "GitHub devolvió resultados incompletos. Prueba con una búsqueda más específica.",
     "done": "Listo",
     "perRepository": "Pull requests por repositorio",
     "sort": "Ordenar por",
@@ -452,6 +452,8 @@
     "updated": "Actualizado {{time}}"
   },
   "newSession": {
+    "agentMissing": "Este equipo ya no ofrece {{agent}}. Elige otro agente de programación.",
+    "optionsFailed": "No se pudieron cargar las carpetas y los modelos para una nueva sesión.",
     "action": "Nueva sesión",
     "title": "Nueva sesión",
     "description": "El agente de programación trabaja en tu nombre en {{computer}}, en la carpeta que elijas. Tu asistente personal inicia la sesión.",
@@ -468,7 +470,7 @@
     "openConversation": "Abrir la conversación",
     "openAgents": "Abrir los agentes del ordenador",
     "sendRefused": "Nessie no aceptó ese inicio. Cambia los datos e inícialo de nuevo.",
-    "sendFailed": "El inicio no llegó a Nessie. Inténtalo de nuevo; no se iniciará dos veces.",
+    "sendFailed": "Nessie no ha confirmado el inicio. Vuelve a intentarlo para reenviar la misma solicitud sin iniciar una segunda sesión.",
     "message": "Inicia una sesión de {{agent}} en {{computer}} en {{folder}} con la tarea de abajo. La seguiré en Dev, así que no hace falta que la vigiles.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "El ordenador debe estar en línea para iniciar una sesión de programación.",
@@ -1017,7 +1019,8 @@
     "limit": {
       "title": "Cuántas a la vez",
       "description": "El máximo de sesiones de programación que pueden ejecutarse aquí a la vez, incluidas las auxiliares. Se rechaza iniciar más de ese número, para que la máquina no se sobrecargue.",
-      "label": "Sesiones a la vez"
+      "label": "Sesiones a la vez",
+      "invalid": "Introduce un número entero entre 1 y {{max}}."
     },
     "lend": {
       "label": "Prestar al equipo",

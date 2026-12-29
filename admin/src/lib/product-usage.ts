@@ -10,7 +10,7 @@ type Measure = 'app_open' | 'return_same_day' | 'return_next_day' | 'return_with
   | 'activity_leave' | 'active_seconds' | 'control_use' | 'load_error'
 export type UsageRow = { activity: Activity; measure: Measure; stage: Stage; control: 'none' | 'submit'; value: number }
 export type UsageBatch = { schema: 1; platform: UsagePlatform; rows: UsageRow[] }
-export type UsageState = { available: boolean; enabled: boolean; saveError: boolean }
+export type UsageState = { available: boolean; enabled: boolean; saveError: boolean; saving: boolean | null }
 export const USAGE_ENDPOINTS = [
   'https://unlikeotherai.com/_metrics/v1/collect/nessie',
   'https://unlikeotherai.com/_metrics-qa/v1/collect/nessie',
@@ -22,8 +22,41 @@ type UsageOptions = {
   platform: UsagePlatform
   now: () => number
   today: () => string
-  storage: { read: () => string | null; write: (value: string) => void }
+  storage: UsagePreference
   send: (endpoint: string, batch: UsageBatch, signal: AbortSignal) => Promise<void>
+}
+
+/** A choice belongs to this installation. Each signed-in team gets a separate counter. */
+export class UsagePreference {
+  private writing: Promise<void> | undefined
+  private failed = false
+
+  constructor(
+    readonly read: () => string | null,
+    private readonly write: (value: string) => void | Promise<void>,
+  ) {}
+
+  get pending() { return this.writing }
+  get saveError() { return this.failed }
+
+  /** A rejected Off must not turn back into a previously saved On when a team changes. */
+  save(value: string): void | Promise<void> {
+    let pending: Promise<void> | undefined
+    const finish = (failed: boolean) => {
+      this.failed = failed
+      if (this.writing === pending) this.writing = undefined
+    }
+    try {
+      // Browser storage is synchronous. Phone writes must reach storage in tap order.
+      const write = this.writing ? this.writing.then(() => this.write(value)) : this.write(value)
+      if (!write) return finish(false)
+      pending = write.then(() => finish(false), () => finish(true))
+      this.writing = pending
+      return pending
+    } catch {
+      finish(true)
+    }
+  }
 }
 
 export class ProductUsage {
@@ -42,7 +75,8 @@ export class ProductUsage {
 
   constructor(private readonly options: UsageOptions) {
     this.state = {
-      available: USAGE_ENDPOINTS.some(value => value === options.endpoint), enabled: false, saveError: false,
+      available: USAGE_ENDPOINTS.some(value => value === options.endpoint),
+      enabled: false, saveError: false, saving: null,
     }
     this.lastTick = options.now()
   }
@@ -52,8 +86,8 @@ export class ProductUsage {
     this.listeners.add(listener)
     return () => { this.listeners.delete(listener) }
   }
-  private publish(enabled: boolean, saveError: boolean) {
-    this.state = { ...this.state, enabled, saveError }
+  private publish(enabled: boolean, saveError: boolean, saving: boolean | null = null) {
+    this.state = { ...this.state, enabled, saveError, saving }
     for (const listener of this.listeners) listener()
   }
   private reset() {
@@ -66,7 +100,7 @@ export class ProductUsage {
     this.remainder = 0
     this.acted = false
   }
-  private saved(freshInstall = false): { enabled: boolean; day: string } {
+  private saved(freshInstall = false): { enabled: boolean; day: string } | null {
     try {
       const raw = this.options.storage.read()
       if (raw === null) return { enabled: freshInstall, day: '' }
@@ -79,36 +113,50 @@ export class ProductUsage {
         enabled: 'enabled' in value && value.enabled === true,
         day: 'day' in value && typeof value.day === 'string' ? value.day : '',
       }
-    } catch { return { enabled: false, day: '' } }
+    } catch { return null }
   }
   restore() {
     if (!this.state.available) return
+    const { storage } = this.options
+    if (storage.pending) {
+      const epoch = this.epoch
+      void storage.pending.then(() => { if (epoch === this.epoch) this.restore() })
+      return
+    }
     const saved = this.saved(true)
+    if (storage.saveError || !saved) return this.publish(false, true)
     if (saved.enabled) this.setConsent(true, saved.day)
+    else this.publish(false, false)
   }
   /** Storage-event revocation is effective before another batch can leave this tab. */
   storageChanged() {
-    if (!this.saved().enabled) {
+    const saved = this.saved()
+    if (!saved?.enabled) {
       this.reset()
       this.day = ''
-      this.publish(false, false)
+      this.publish(false, !saved)
     }
   }
   setConsent(enabled: boolean, previous = this.day) {
     if (!this.state.available) return
     this.reset()
-    this.publish(false, false)
+    const epoch = this.epoch
+    this.day = ''
     const today = this.options.today()
-    try {
-      this.options.storage.write(JSON.stringify({ version: 1, enabled, day: enabled ? today : '' }))
-    } catch {
-      this.day = ''
-      this.publish(false, true)
-      return
+    const { storage } = this.options
+    const pending = storage.save(JSON.stringify({ version: 1, enabled, day: enabled ? today : '' }))
+    const finish = () => {
+      if (epoch !== this.epoch) return
+      const active = enabled && !storage.saveError
+      this.day = active ? today : ''
+      this.publish(active, storage.saveError)
+      if (active) this.openApp(today, previous)
     }
-    this.day = enabled ? today : ''
-    this.publish(enabled, false)
-    if (!enabled) return
+    if (!pending) return finish()
+    this.publish(false, false, enabled)
+    void pending.then(finish)
+  }
+  private openApp(today: string, previous: string) {
     this.count('app', 'app_open')
     const stamp = Date.parse(previous)
     const days = (Date.parse(today) - stamp) / 86_400_000

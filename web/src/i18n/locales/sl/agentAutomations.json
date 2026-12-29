@@ -24,13 +24,13 @@
     "title": "Kaj lahko prebudi agenta",
     "items": [
       "<strong>Urnik</strong> – enkrat ob določenem času ali po ponavljajočem se urniku, na primer <strong>Delavniki 9:00</strong>, v časovnem pasu, ki ga izberete.",
-      "<strong>Interval</strong> – vsakih toliko minut, od prvega zagona, ki ga izberete, po želji do časa <strong>Ustavi po</strong>.",
+      "<strong>Interval</strong> – vsakih toliko minut, od prvega zagona, ki ga izberete, po želji do časa <strong>Ustavi po</strong>. Vnesite celo število minut, najmanj 1. Ko spremenite interval, Nessie znova izračuna čas naslednjega zagona. Urejanje opisa tega časa ne spremeni.",
       "<strong>Dogodek</strong> – ko se v Nessie nekaj zgodi, na primer ko se stanje naloge spremeni, delovni tok konča, na strani Facebook ali računu Instagram ekipe se pojavi nov komentar ali prejemniki odprejo e-novico.",
       "<strong>Webhook</strong>: ko drug servis pokliče Nessie s ključem tega sprožilca. Za podatke od ljudi ali storitev, ki jim ne zaupate, glejte <untrusted>Razvrstite nezaupljive vhodne podatke</untrusted>.",
       "<strong>Sprememba naloge</strong> — ko oseba nalogo dodeli agentu ali jo premakne v stolpec za začetek dela. Vsaka naloga dobi svojo nit dela. Njena kartica <strong>Zahtevek</strong> in novice gredo v pogovor projekta: lastniku pri zasebnem agentu ali osebi, ki je delo začela, pri deljenem agentu.",
       "<strong>Sprememba dokumenta</strong> – potem ko oseba shrani projektni dokument, ki ga agent spremlja. Spremembo pregleda v niti.",
       "<strong>Prejeta e-pošta</strong> – ko v poštni predal prispe sporočilo: <strong>Pregledaj e-pošto</strong>, <strong>Pripravi odgovor</strong> ali <strong>Samodejno odgovori</strong>.",
-      "<strong>Ročno</strong> – samo takrat, ko nekdo pritisne <strong>Zaženi zdaj</strong>."
+      "<strong>Ročno</strong> – samo takrat, ko nekdo pritisne <strong>Zaženi zdaj</strong>. Sprožilec za celotno ekipo uporablja pravice agenta v ekipi. Zasebni sprožilec uporablja vaše pravice."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Odprite povezani e-poštni račun. V razdelku <strong>Dejanja za mape</strong> izberite enega ali več agentov pod <strong>Bralci prejete pošte</strong>.",
       "Če mapa prejete pošte podeduje dejanje, vsak izbrani agent bere nova sporočila, do katerih ima dostop. Posebej določeno dejanje za mapo ima prednost. Izpraznite seznam, da obnovite privzeto dejanje nabiralnika.",
       "Lastnik zasebnega nabiralnika izbere njegove bralce. Skrbniki ekipe izberejo bralce skupnega nabiralnika.",
-      "Za samodejne odgovore je potrebno posebno dovoljenje. Če želite zamenjati agenta, ki odgovarja na zasebno pošto, ustavite samodejne odgovore trenutnega sprožilca in dovolite odgovore njegovemu nasledniku. V Clients prevzemite pogovor, da odgovorite sami. Nadaljujte odgovarjanje, da pogovor vrnete agentu."
+      "Za samodejne odgovore je potrebno posebno dovoljenje. Če želite zamenjati agenta, ki odgovarja na zasebno pošto, ustavite samodejne odgovore trenutnega sprožilca in dovolite odgovore njegovemu nasledniku. V Clients prevzemite pogovor, da odgovorite sami. Nadaljujte odgovarjanje, da pogovor vrnete agentu. Če preverjanje dovoljenja ne uspe, lahko poskusite znova, ne da bi spremenili dovoljenje."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Vnesite <strong>Ime sprožilca</strong>, na primer „Jutranji pregled dostave“, pod <strong>Vrsta sprožilca</strong> pa izberite <strong>Urnik</strong>.",
       "Preverite ime agenta na vrhu obrazca in izberite <strong>Kanal</strong>, v katerega objavlja.",
       "Pod <strong>Način urnika</strong> izberite <strong>Enkratno</strong> in čas pod <strong>Zaženi ob</strong> ali <strong>Cron</strong> za ponavljajoči se urnik.",
-      "Za ponavljajoči se urnik izberite možnost pod <strong>Ponavljanje</strong> – <strong>Vsako uro</strong>, <strong>Dnevno 9:00</strong>, <strong>Delavniki 9:00</strong>, <strong>Tedensko pon 9:00</strong> ali <strong>Mesečno 1. 9:00</strong> – in preverite <strong>Časovni pas</strong>. <strong>Napredno</strong> omogoča kakršen koli drug čas. Vrstica pod možnostmi pove, kdaj se zažene.",
+      "Za ponavljajoči se urnik izberite možnost pod <strong>Ponavljanje</strong> – <strong>Vsako uro</strong>, <strong>Dnevno 9:00</strong>, <strong>Delavniki 9:00</strong>, <strong>Tedensko pon 9:00</strong> ali <strong>Mesečno 1. 9:00</strong> – in preverite <strong>Časovni pas</strong>. <strong>Napredno</strong> omogoča kakršen koli drug čas. Vrstica pod možnostmi pove, kdaj se zažene. Z izbiro prednastavitve zamenjate urnik, ki ste ga vnesli ročno.",
       "Pri preverjanju, ki ponavadi ne najde ničesar, vklopite <strong>Tihe zagone združi v eno sporočilo o stanju</strong>: zagon brez novosti uredi zadnje sporočilo namesto da doda novo.",
       "Če se urnik ponavlja in ste izbrali objavljanje tja, kjer sta samo vi in agent, dobi urnik tam svoj pogovor, obrazec pa pravi <strong>Posodobitve po urniku bodo v ločenem pogovoru.</strong> Če obrazec odprete z zavihka <strong>Sprožilci</strong> pogovora, ki ni glavni pogovor agenta, ponudi tudi <strong>Namesto tega objavljaj v tem pogovoru</strong>.",
       "Pritisnite <strong>Ustvari sprožilec</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Zaženite, začasno ustavite ali popravite sprožilec",
     "items": [
-      "<strong>Zaženi zdaj</strong> ga zažene takoj. Pritisnite ime sprožilca, da odprete njegovo stran, kjer se zagon prikaže pod <strong>Nedavne dostave</strong>.",
-      "<strong>Začasno ustavi</strong> ga ustavi, dokler ne pritisnete <strong>Nadaljuj</strong>. <strong>Uredi</strong> ga spremeni. Če začasno ustavite sprožilec za dokumente, se pregledi v čakalni vrsti ne začnejo. Ko urnik doseže nastavljeni čas konca, se lahko zadnje načrtovano opravilo še vedno izvede.",
+      "<strong>Zaženi zdaj</strong> ga zažene takoj. Pritisnite ime sprožilca, da odprete njegovo stran, kjer se zagon prikaže pod <strong>Nedavne dostave</strong>. Med obdelavo zahteve gumba ne morete znova pritisniti. Na strani sprožilca vidite rezultat zadnjega dejanja.",
+      "<strong>Začasno ustavi</strong> ga ustavi, dokler ne pritisnete <strong>Nadaljuj</strong>. <strong>Uredi</strong> ga spremeni. Če začasno ustavite sprožilec za dokumente, se pregledi v čakalni vrsti ne začnejo. Ko urnik doseže nastavljeni čas konca, se lahko zadnje načrtovano opravilo še vedno izvede. Če shranjeni kanal ni na voljo, ostane izbran, dokler ne izberete drugega.",
       "Urnik, nastavljen za enkratni zagon, se po poteku časa premakne pod <strong>Opravljeno</strong>: ena vrstica s tem, kdaj je tekel in kako se je končal. Pritisnite vrstico, da jo odprete. Če ga želite znova zagnati, na njegovi strani pritisnite <strong>Uredi</strong> in vnesite nov čas; vrne se med žive urnike.",
       "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže opravljene sprožilce, do katerih imate dostop.",
       "Brisanje sprožilca za naloge ohrani zgodovino dela. Druge sprožilce z zgodovino dostav <strong>začasno ustavite</strong>. Po nadaljevanju odprite že dodeljeno nalogo in ob sprožilcu izberite »<strong>Zaženi zdaj</strong>«. Dodelitve med premorom ne zaženejo dela samodejno.",

@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Partie</strong> wymienia każdą partię, z <strong>Nowa partia</strong> na górze.",
       "<strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> › <strong>Szablony</strong> zawiera treści, których zespół używa ponownie.",
       "Otwórz listę kontaktów w sekcji <strong>Kontakty</strong> i naciśnij <strong>Napisz do tej listy…</strong>, by zacząć dla niej partię. Na wąskim ekranie jest w sekcji <strong>Więcej</strong>.",
-      "<strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> znajduje się nad skrzynką odbiorczą: <strong>Do sprawdzenia</strong>, <strong>Zaplanowane</strong>, <strong>U agenta</strong>, <strong>Wysłane</strong> i <strong>Nie zostaną wysłane</strong>.",
+      "<strong>Clients</strong> › <strong>Skrzynka wychodząca</strong> znajduje się nad skrzynką odbiorczą: <strong>Do sprawdzenia</strong>, <strong>Zaplanowane</strong>, <strong>U agenta</strong>, <strong>Wysłane</strong> i <strong>Nie zostaną wysłane</strong>. Na każdej pustej liście znajdziesz informację, jakie wiadomości się na niej pojawią.",
       "Gdy agent przygotował wiadomości, jego karta w twojej rozmowie ma <strong>Sprawdź w skrzynce wychodzącej</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Przejdź do <strong>Clients</strong> › <strong>Wysyłka zbiorcza</strong> i naciśnij <strong>Nowa partia</strong>.",
       "Nadaj jej <strong>Nazwę</strong>. Widzi ją tylko twój zespół.",
-      "W sekcji <strong>Wyślij z</strong> wybierz kanał, a w sekcji <strong>Do</strong> — listę kontaktów.",
+      "W sekcji <strong>Wyślij z</strong> wybierz kanał, a w sekcji <strong>Do</strong> — listę kontaktów. Jeśli kanały, listy lub szablony się nie wczytają, spróbuj ponownie w formularzu. Wprowadzone dane pozostaną na miejscu.",
       "Wybierz <strong>Cel</strong>. <strong>Marketing</strong> dociera tylko do osób, których zgoda marketingowa jest potwierdzona. <strong>Obsługa</strong> dotyczy czegoś, o czym ludzie muszą wiedzieć, na przykład zamknięcia, i nigdy nie trafia do tych, którzy odpisali STOP.",
       "Wybierz szablon albo wybierz <strong>Napisz własną wiadomość</strong>. E-mail również wymaga <strong>Temat</strong>. Dodaj pole, takie jak pierwsze imię, aby spersonalizować wiadomość. Osoba, która nie ma wymaganego pola, jest pomijana.",
       "Naciśnij <strong>Utwórz szkic</strong>. Otworzy się strona partii i zapisuje każdą zmianę w trakcie.",
@@ -39,7 +39,8 @@
       "Naciśnij <strong>Wyślij do … osób</strong> albo <strong>Zaplanuj dla … osób</strong>, jeśli wybrałeś godzinę."
     ],
     "after": [
-      "Wiadomości wychodzą po kilka na minutę, a ty możesz opuścić stronę. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do skrzynki Clients, oznaczona partią, z której pochodzi."
+      "Wiadomości wychodzą po kilka na minutę, a ty możesz opuścić stronę. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do skrzynki Clients, oznaczona partią, z której pochodzi.",
+      "Jeśli ktoś inny edytował szkic, sprawdź jego najnowszą wersję w aplikacji internetowej, zanim ponownie spróbujesz zapisać swoją zmianę."
     ],
     "figure": {
       "alt": "Okno Przegląd i wysyłka dla partii, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Śledź partię podczas wysyłki",
     "text": [
-      "Otwórz partię z <strong>Partii</strong>. Strona liczy, ile wysłano, na ile odpowiedziano, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych; <strong>Odbiorcy</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Pokaż odbiorców</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby.",
+      "Otwórz partię z <strong>Partii</strong>. Strona liczy, ile wysłano, na ile odpowiedziano, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych; <strong>Odbiorcy</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Pokaż odbiorców</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby. W wersji internetowej poprzednie wyniki znikają, gdy tylko rozpoczniesz nowe wyszukiwanie lub zmienisz filtr.",
       "Jeśli kredyt SMS się wyczerpie, użyj <strong>Top up</strong> i naciśnij <strong>Resume</strong>. Jeśli oryginalny nadawca stracił dostęp, ktoś, kto może wysyłać z kanału, może nacisnąć <strong>Resume</strong>. Strona pokazuje czas ponownej próby, gdy dostawca prosi Nessie o spowolnienie lub kanał jest tymczasowo niedostępny.",
       "Aby zatrzymać serię już wychodzącą, wybierz <strong>More</strong> › <strong>Stop sending</strong>. Wiadomości już przekazane dostawcy mogą nadal się zakończyć. Aby zatrzymać zaplanowaną serię przed jej rozpoczęciem, wybierz <strong>More</strong> › <strong>Cancel batch</strong>. Utwórz nową serię, jeśli chcesz wysłać inne sformułowanie."
     ]
@@ -83,10 +84,12 @@
       "Otwórz wiadomość. Najpierw jest sama wiadomość, z tym, do kogo jest i od kogo. Poniżej <strong>Dlaczego ta wiadomość</strong> pokazuje, dlaczego agent wybrał tych ludzi, co znalazł i jakie ma dowody.",
       "Skończyłeś z częścią rozumowania? Naciśnij jej nagłówek, by ją zwinąć. Pozostaje zwinięta dla każdej wiadomości, którą otworzysz na tym urządzeniu; naciśnij ponownie, by ją rozwinąć.",
       "W e-mailu wybierz w polu <strong>Od</strong> połączoną skrzynkę, z której możesz wysyłać wiadomości. Zmień lub dodaj adresy w polu <strong>Do</strong> i kliknij <strong>DW</strong>, aby wysłać kopię innym osobom. Oddziel adresy przecinkami. Możesz tu wybrać swoją prywatną skrzynkę. Tylko Ty możesz z niej wysyłać wiadomości. Prosząc o przygotowanie wersji roboczych, możesz podać swój prywatny adres e-mail jako adres nadawcy. Gdy zwrócisz wersję roboczą agentowi do poprawy, wybrany adres nadawcy zostanie zachowany.",
-      "Jeśli chcesz, edytuj temat lub tekst. <strong>Cofnij moje zmiany</strong> przywraca wersję agenta.",
+      "Jeśli chcesz, edytuj temat lub tekst. <strong>Cofnij moje zmiany</strong> przywraca wersję agenta. „Wyślij wszystkie” pomija wersje robocze z niezapisanymi zmianami. Ostrzeżenie znika, gdy wszystkie pola są zgodne z zapisaną wersją.",
       "Naciśnij <strong>Wyślij e-mail</strong> albo <strong>Wyślij SMS</strong>, albo <strong>Zaplanuj…</strong>, by wysłać później. Otworzy się następna wiadomość."
     ],
     "after": [
+      "Naciśnij × obok opcji „Jeszcze niewysłane”, aby znów zobaczyć wszystkie karty w Skrzynce nadawczej.",
+      "Zanim wybierzesz „Wyślij wszystkie”, wczytaj pozostałe wiadomości, które chcesz uwzględnić. Możesz potwierdzić do 500 naraz. Nessie pomija wiadomości zmienione po otwarciu okna potwierdzenia.",
       "Na telefonie wiadomość zajmuje cały ekran, z podpisem pod tekstem, a to, co wpisujesz, zapisuje się automatycznie. Dotknij adresu, aby pokazać <strong>DW</strong>. Dotknij tekstu, aby zobaczyć formatowanie i załączniki nad klawiaturą. Ikona papierowego samolotu u góry wysyła wiadomość; jeśli nie możesz wysłać z jej adresu, najpierw zaproponuje twój. <strong>Więcej</strong> zawiera <strong>Zaplanuj…</strong>, <strong>Odeślij do agenta…</strong>, <strong>Śledzenie otwarć</strong>, <strong>Historia zmian</strong>, <strong>Dlaczego ta wiadomość</strong> i <strong>Nie wysyłaj</strong>.",
       "W Skrzynce nadawczej → Wysłane filtruj e-maile według wyniku. Rozmowy kontaktu pokazują zwrócone wiadomości i przyczynę zwrotu.",
       "Śledzenie otwarć jest domyślnie włączone. Wyłącz je obok nagłówka wiadomości dla jednego e-maila lub w ustawieniach klientów dla całego zespołu. W wysłanych wiadomościach widać czas wczytania obrazu. Program pocztowy może go wczytać automatycznie.",

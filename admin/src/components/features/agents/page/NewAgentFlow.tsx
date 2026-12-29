@@ -9,6 +9,7 @@ import { Switch } from '../../../primitives/Switch'
 import { Disclosure } from '../../../shared/Disclosure'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PageBody } from '../../../shared/PageBody'
+import { QueryState } from '../../../shared/QueryState'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
@@ -19,6 +20,7 @@ import {
   AgentInstructionsField,
   AgentMannerFields,
   AgentModelFields,
+  AgentModelReadState,
   AgentNameRoleFields,
 } from './AgentConfigFields'
 import { newAgentAssistantContext } from './agent-page-tabs'
@@ -106,6 +108,7 @@ export function useNewAgentFlow(onCreated: NewAgentFlowProps['onCreated']) {
 }
 
 export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
+  const { t: toolsT } = useTranslation('agents')
   const { t, setupT, isOrganizationAdmin, mode, selectMode, form, assistant, webTools, dispatch,
     modelOptionsOpen, setModelOptionsOpen, describe, startOver, started, create } = useNewAgentFlow(onCreated)
   // The one thing this page makes. What is still missing is said on the
@@ -138,6 +141,12 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
         <Notice className="mx-[var(--page-gutter)] mt-3 flex-shrink-0" role="alert" size="sm" tone="danger">
           {form.saveError}
         </Notice>
+      ) : null}
+      {form.waitingForTools ? (
+        <div className="mx-[var(--page-gutter)] mt-3 flex-shrink-0">
+          <QueryState query={form.toolCatalog} errorLabel={toolsT('designer.tools.loadFailed')}
+            loadingLabel={toolsT('designer.tools.loading')}>{() => null}</QueryState>
+        </div>
       ) : null}
       {/* The conversation only hides: it is the page's one conversation, and
           what was said in it must still be there after a look at Advanced. */}
@@ -204,6 +213,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
 
               <SettingsGroup title={setupT('advancedForm.model')}>
                 <div className="settings-group-inset grid gap-4">
+                  <AgentModelReadState form={form} />
                   <CapabilitySection form={form} onOpenAdvanced={() => setModelOptionsOpen(true)} />
                   <Disclosure
                     data-testid="agent-model-more"
@@ -249,11 +259,13 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     onChange={form.actions.setTodosEnabled}
                   />
                 </SettingsRow>
-                <div className="settings-group-inset">
-                  <Disclosure data-testid="agent-tools-more" label={setupT('advancedForm.tools')}>
-                    <NewAgentTools form={form} />
-                  </Disclosure>
-                </div>
+                {!form.waitingForTools ? (
+                  <div className="settings-group-inset">
+                    <Disclosure data-testid="agent-tools-more" label={setupT('advancedForm.tools')}>
+                      <NewAgentTools form={form} />
+                    </Disclosure>
+                  </div>
+                ) : null}
               </SettingsGroup>
               {started ? (
                 <div>

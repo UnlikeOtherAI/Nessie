@@ -384,6 +384,9 @@
     "scenario": "Standard",
     "question": "Diese Version freigeben?",
     "reason": "Prüfen Sie die verbleibenden Hindernisse.",
+    "condition": "Bedingung {{number}}",
+    "conditionOutcome": "Ergebnis für Bedingung {{number}}",
+    "removeCondition": "Bedingung {{number}} entfernen",
     "jmes": "JMESPath-Bedingung",
     "installation": "Installation {{number}}",
     "revoked": "Widerrufen",
@@ -399,6 +402,7 @@
     "destinationHealth": "Verbinden Sie einen Projektchat oder persönlichen Assistenten und versuchen Sie es erneut.",
     "recover": "Setzen Sie den Lauf fort, um den ursprünglichen Vorgang zu prüfen, oder brechen Sie ihn ab.",
     "selected": "Spalte ausgewählt",
+    "saveBeforePublish": "Speichern Sie Ihre Änderungen, bevor Sie den Workflow veröffentlichen.",
     "retryHint": "Prüfen Sie die Schritteinstellungen und versuchen Sie es erneut."
   },
   "v2": {

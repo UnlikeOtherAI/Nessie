@@ -1,8 +1,6 @@
 import NessieUI
 import SwiftUI
 
-private let docsWorkbookRows = 25
-
 /// The rows of an uploaded workbook, read by the server, with the research progress linked to it.
 /// The uploaded file is never changed.
 struct DocsWorkbookSection: View {
@@ -13,13 +11,12 @@ struct DocsWorkbookSection: View {
   let navigate: (String) -> Void
   let changed: () -> Void
 
-  @State private var sheet = ""
-  @State private var firstRow = 1
+  @State private var range = DocsWorkbookRange()
   @State private var jump = ""
   @State private var data: ChatValue?
-  @State private var failed = false
-  @State private var downloading = false
-  @State private var downloadFailed = false
+  @State private var retryRange: DocsWorkbookRange?
+  @State private var downloading: DocsWorkbookCopy?
+  @State private var failedCopy: DocsWorkbookCopy?
   @State private var shared: DocsSharedFile?
   @State private var folders: [URL] = []
   @State private var linking = false
@@ -34,7 +31,7 @@ struct DocsWorkbookSection: View {
     VStack(alignment: .leading, spacing: NessieSpace.s12) {
       NessieNotice(docsText("workbook.originalHelp"), title: docsText("workbook.preview"), tone: .info)
         .nessiePageMargin()
-      if failed {
+      if retryRange != nil {
         NessieErrorState(docsText("workbook.loadError"), layout: .inline) { retry() }
       } else if let data {
         sheets(data)
@@ -44,12 +41,14 @@ struct DocsWorkbookSection: View {
         NessieSpinner()
       }
     }
-    .task(id: "\(version.id):\(sheet):\(firstRow):\(revision)") { await load() }
+    .task(id: "\(version.id):\(version.draftRevision):\(range.sheet):\(range.firstRow):\(revision)") {
+      await load(range)
+    }
     .nessieSheet(docsText("workbook.linkProgress"), isPresented: $linking, size: .large) {
       if let data {
         DocsProgressLinkSheet(
           api: api, page: page, version: version, sheet: data["sheet"].text,
-          linked: data["progress"]["state"].text == "ready"
+          linked: docsWorkbookHasProgress(data["progress"]["state"].text)
         ) {
           linking = false
           revision += 1
@@ -77,39 +76,46 @@ struct DocsWorkbookSection: View {
     let linked = data["progress"]
     let state = linked["state"].text
     if state == "ready" {
+      let copy = DocsWorkbookCopy(
+        sourceVersionID: version.id, draftRevision: version.draftRevision,
+        sheet: data["sheet"].text, progressVersionID: linked["versionId"].text)
       NessieSection {
         NessieListRow(
           docsText("workbook.openProgress", ["title": linked["title"].text]),
           leading: .icon(.fileSpreadsheet, tone: .info), accessory: .chevron
         ) { navigate(address(linked)) }
       }
-      NessieButton(docsText("workbook.downloadProgress"), icon: .download, fullWidth: true, isLoading: downloading) {
-        Task { await download(data["sheet"].text) }
+      NessieButton(
+        docsText("workbook.downloadProgress"), icon: .download, fullWidth: true, isLoading: downloading == copy
+      ) {
+        Task { await download(copy) }
       }
+      .disabled(downloading != nil)
       .nessiePageMargin()
+      if failedCopy == copy {
+        NessieNotice(docsText("workbook.progressDownloadError"), tone: .warning).nessiePageMargin()
+      }
       NessieNotice(docsText("workbook.progressCopyHelp"), tone: .info).nessiePageMargin()
     }
     if state == "unavailable" {
       NessieNotice(docsText("workbook.progressUnavailable"), tone: .warning).nessiePageMargin()
     }
-    if downloadFailed {
-      NessieNotice(docsText("workbook.progressDownloadError"), tone: .warning).nessiePageMargin()
-    }
     if writable {
       NessieButton(docsText("workbook.linkProgress"), icon: .link, fullWidth: true) { linking = true }
         .nessiePageMargin()
     }
-    if state == "ready" || state == "unavailable" {
+    if docsWorkbookHasProgress(state) {
       NessieButton(docsText("workbook.refreshProgress"), variant: .plain, fullWidth: true) { revision += 1 }
     }
   }
 
   @ViewBuilder private func rows(_ data: ChatValue) -> some View {
     let found = data["rows"].items
+    let firstRow = range.firstRow
+    let empty = range.isEmpty(rowCount: found.count, hasMore: data["hasMore"].yes)
     let total = data["sheets"].items.first { $0["name"].text == data["sheet"].text }?["rows"].count ?? 0
     if found.isEmpty {
-      let none = total == 0 && firstRow == 1
-      NessieEmptyState(docsText(none ? "workbook.empty" : "workbook.emptyRange"), icon: .fileSpreadsheet)
+      NessieEmptyState(docsText(empty ? "workbook.empty" : "workbook.emptyRange"), icon: .fileSpreadsheet)
     }
     ForEach(Array(found.enumerated()), id: \.offset) { _, row in
       record(row)
@@ -118,14 +124,14 @@ struct DocsWorkbookSection: View {
     let pages: Int? = total > 0 ? max(1, (total + docsWorkbookRows - 1) / docsWorkbookRows) : nil
     NessiePager(
       page: number, pageCount: pages, hasNext: data["hasMore"].yes,
-      onPrevious: { show(row: max(1, firstRow - docsWorkbookRows)) },
-      onNext: { show(row: firstRow + docsWorkbookRows) })
-    if !found.isEmpty {
+      onPrevious: { show(DocsWorkbookRange(sheet: range.sheet, firstRow: max(1, firstRow - docsWorkbookRows))) },
+      onNext: { show(DocsWorkbookRange(sheet: range.sheet, firstRow: firstRow + docsWorkbookRows)) })
+    if !empty {
       NessieFormField(docsText("workbook.goToRow")) { NessieTextField(String(firstRow), text: $jump) }
         .nessiePageMargin()
       NessieButton(docsText("workbook.go"), variant: .secondary, fullWidth: true) {
-        guard let row = Int(jump), (1...max(1, total > 0 ? total : 1_048_576)).contains(row) else { return }
-        show(row: (row - 1) / docsWorkbookRows * docsWorkbookRows + 1)
+        guard let row = Int(jump), let target = range.jump(to: row, total: total) else { return }
+        show(target)
       }
       .nessiePageMargin()
     }
@@ -172,50 +178,50 @@ struct DocsWorkbookSection: View {
 
   private func open(_ names: [String], _ index: Int) {
     guard names.indices.contains(index), names[index] != data?["sheet"].text else { return }
-    sheet = names[index]
-    show(row: 1)
+    show(DocsWorkbookRange(sheet: names[index]))
   }
 
-  private func show(row: Int) {
-    firstRow = row
+  private func show(_ next: DocsWorkbookRange) {
     jump = ""
+    // A same-page jump cannot restart .task. Keep the rows already loaded.
+    guard next != range else { return }
+    range = next
     data = nil
   }
 
   private func retry() {
-    failed = false
+    guard let target = retryRange else { return }
+    retryRange = nil
     data = nil
-    // A sheet that is gone is not asked for again.
-    sheet = ""
-    firstRow = 1
+    show(target)
     revision += 1
   }
 
-  @MainActor private func load() async {
+  @MainActor private func load(_ request: DocsWorkbookRange) async {
     var input = [
-      "draftRevision": String(version.draftRevision), "firstRow": String(firstRow),
+      "draftRevision": String(version.draftRevision), "firstRow": String(request.firstRow),
       "limit": String(docsWorkbookRows)
     ]
-    if !sheet.isEmpty { input["sheet"] = sheet }
+    if !request.sheet.isEmpty { input["sheet"] = request.sheet }
     do {
       let read = try await api.get(docsQuery(base + "/workbook", input), forceNetwork: true)
       guard !Task.isCancelled else { return }
       data = read
-      failed = false
+      retryRange = nil
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      failed = true
+      retryRange = request.retry(status: (error as? ChatFailure)?.status)
     }
   }
 
-  @MainActor private func download(_ sheetName: String) async {
-    guard !downloading else { return }
-    downloading = true
-    downloadFailed = false
-    defer { downloading = false }
+  @MainActor private func download(_ copy: DocsWorkbookCopy) async {
+    guard downloading == nil else { return }
+    downloading = copy
+    failedCopy = nil
+    defer { downloading = nil }
     let path = docsQuery(
       base + "/workbook-progress/download",
-      ["draftRevision": String(version.draftRevision), "sheet": sheetName])
+      ["draftRevision": String(copy.draftRevision), "sheet": copy.sheet])
     do {
       let folder = try DocsFiles.temporaryFolder()
       folders.append(folder)
@@ -226,7 +232,7 @@ struct DocsWorkbookSection: View {
       shared = DocsSharedFile(url: target)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      downloadFailed = true
+      failedCopy = copy
     }
   }
 }
@@ -242,38 +248,48 @@ struct DocsProgressLinkSheet: View {
 
   @State private var chosen: ChatValue?
   @State private var busy = false
-  @State private var failed = false
+  @State private var unlinking = false
+  @State private var failure: DocsWorkbookProgressFailure?
+  private var disabled: Bool { busy || failure == .changed }
 
   var body: some View {
     NessieNotice(docsText("workbook.progressHelp"), tone: .info).nessiePageMargin()
     NessieNotice(docsText("workbook.progressColumns"), tone: .info).nessiePageMargin()
-    if failed { NessieNotice(docsText("workbook.progressSaveError"), tone: .warning).nessiePageMargin() }
+    if let failure { NessieNotice(docsText(failure.rawValue), tone: .warning).nessiePageMargin() }
     if let chosen {
       NessieSection {
         NessieListRow(chosen["title"].text, leading: .icon(.fileSpreadsheet, tone: .accent), accessory: .check)
       }
     }
     NessieButton(
-      docsText("workbook.linkProgress"), variant: .primary, fullWidth: true, isLoading: busy
-    ) { Task { await save(chosen?.id) } }
-    .disabled(chosen == nil || busy)
+      docsText("workbook.linkProgress"), variant: .primary, fullWidth: true, isLoading: busy && !unlinking
+    ) {
+      if let chosen { Task { await save(chosen.id) } }
+    }
+    .disabled(chosen == nil || disabled)
     .nessiePageMargin()
     if linked {
-      NessieButton(docsText("workbook.unlinkProgress"), variant: .secondary, fullWidth: true) {
+      NessieButton(
+        docsText("workbook.unlinkProgress"), variant: .secondary, fullWidth: true, isLoading: busy && unlinking
+      ) {
         Task { await save(nil) }
       }
-      .disabled(busy)
+      .disabled(disabled)
       .nessiePageMargin()
     }
     NessieSection(docsText("workbook.progressSpreadsheet")) {
-      DocsTicketBrowser(api: api, disabled: busy, only: "spreadsheet") { chosen = $0 }
+      DocsTicketBrowser(api: api, disabled: disabled, only: "spreadsheet") {
+        chosen = $0
+        failure = nil
+      }
     }
   }
 
   @MainActor private func save(_ progress: String?) async {
-    guard !busy else { return }
+    guard !disabled else { return }
     busy = true
-    failed = false
+    unlinking = progress == nil
+    failure = nil
     defer { busy = false }
     var body: [String: Any] = [
       "sourceVersionId": version.id, "sourceDraftRevision": version.draftRevision, "sheet": sheet,
@@ -286,7 +302,7 @@ struct DocsProgressLinkSheet: View {
       saved()
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      failed = true
+      failure = DocsWorkbookProgressFailure(status: (error as? ChatFailure)?.status, unlinking: progress == nil)
     }
   }
 }

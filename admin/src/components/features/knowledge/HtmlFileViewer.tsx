@@ -7,7 +7,7 @@ import { useLiveDraft, useShownRevision, type LiveDraft, type LiveDraftStore } f
 import { useDocumentLiveLane } from '../../../facades/knowledge/presence-lane'
 import { useAuthedTextFromPath } from '../../../hooks/useAuthedFile'
 import { useApiClient } from '../../../providers/ApiClientProvider'
-import { Skeleton } from '../../primitives/Skeleton'
+import { QueryState } from '../../shared/QueryState'
 import { useCollaborationPresence, type CollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
 import type { DesignChatControl } from './html/DesignChatToggle'
@@ -27,6 +27,7 @@ type Props = {
   canWrite: boolean
   downloadPath: string
   onClosePreview: () => void
+  onPreviewReadyChange?: (ready: boolean) => void
   /** A link on the page leads to another file here. */
   onOpenFile: (file: KnowledgePageRecord) => void
   /** One autosave of the file; `seal` ends the sitting. Resolves to the version written. */
@@ -120,13 +121,18 @@ type SessionProps = Props & {
  * the moment that has arrived: the page and the code change in place, with no
  * reload, and what the person was typing goes on top (`html-session.ts`).
  */
-function HtmlFileSession({ downloadPath, live, onBlankChange, ...props }: SessionProps) {
-  const { t } = useTranslation('knowledgeContent')
+function HtmlFileSession({ downloadPath, live, onBlankChange, onPreviewReadyChange, ...props }: SessionProps) {
   const [session, setSession] = useState(emptyHtmlSession)
-  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const head = props.page.latestVersion
 
   const { passed, shown } = session
+  const ready = shown !== null
+  useEffect(() => {
+    if (!ready) return
+    onPreviewReadyChange?.(true)
+    return () => onPreviewReadyChange?.(false)
+  }, [ready, onPreviewReadyChange])
   useShownRevision(live.store, shown && fileRevisionKey(shown))
   const text = shown?.text ?? null
   const blank = useMemo(() => text !== null
@@ -136,32 +142,41 @@ function HtmlFileSession({ downloadPath, live, onBlankChange, ...props }: Sessio
   const needed = head && (!shown || fileRevisionKey(head) !== fileRevisionKey(shown))
     && !passed.has(fileRevisionKey(head))
   return <>
-    {needed ? <HtmlVersionLoader key={downloadPath} path={downloadPath} token={props.token}
-      onFailed={() => setFailed(true)}
+    {needed ? <HtmlVersionLoader key={`${downloadPath}:${attempt}`} path={downloadPath} token={props.token}
+      initial={!shown} onRetry={() => setAttempt((value) => value + 1)}
       onText={(text) => {
-        setFailed(false)
         setSession((now) => adoptHtmlVersion(now, {
           id: head.id, versionNumber: head.versionNumber, draftRevision: head.draftRevision, text,
         }))
       }} /> : null}
     {shown ? <HtmlWorkbench {...props} blank={blank} version={shown} writing={live.draft}
       onSaved={(version, text) => setSession((now) => ownHtmlVersion(now, { ...version, text }))} />
-      : failed || !head
-        ? <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>
-        : <Skeleton className="p-4" label={t('loadingPreview')} variant="detail" />}
+      : !head ? <HtmlUnavailable /> : null}
   </>
 }
 
+function HtmlUnavailable() {
+  const { t } = useTranslation('knowledgeContent')
+  return <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>
+}
+
 /** Downloads one version's text. Keyed by its path, so what it reports is always that version's. */
-function HtmlVersionLoader({ onFailed, onText, path, token }: {
-  onFailed: () => void; onText: (text: string) => void; path: string; token: string | null
+function HtmlVersionLoader({ initial, onRetry, onText, path, token }: {
+  initial: boolean; onRetry: () => void; onText: (text: string) => void; path: string; token: string | null
 }) {
+  const { t } = useTranslation('knowledgeContent')
   const source = useAuthedTextFromPath(path, token, MAX_HTML_BYTES)
-  const handlers = useRef({ onFailed, onText })
-  handlers.current = { onFailed, onText }
+  const receive = useRef(onText)
+  receive.current = onText
   useEffect(() => {
-    if (source.text !== null && !source.truncated) handlers.current.onText(source.text)
-    else if (!source.loading) handlers.current.onFailed()
+    if (source.text !== null && !source.truncated) receive.current(source.text)
   }, [source])
-  return null
+  // New versions load behind the open editor. Only the first read owns the pane.
+  if (!initial) return null
+  if (source.truncated) return <HtmlUnavailable />
+  return <QueryState className="p-4" loadingVariant="detail"
+    errorLabel={t('htmlLoadError')} loadingLabel={t('loadingPreview')}
+    query={{ isError: source.error, isLoading: source.loading, refetch: onRetry }}>
+    {() => null}
+  </QueryState>
 }

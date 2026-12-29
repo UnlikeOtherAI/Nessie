@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Separate model list and profile save retries",
+  "changes": [
+    "In a model profile, Reload models fetches the list again. If a change also failed to save, Retry resubmits the change."
+  ]
+}

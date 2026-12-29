@@ -4,7 +4,7 @@
     "find": {
       "title": "Cá bhfaighear í",
       "items": [
-        "Oscail <strong>Docs</strong> agus roghnaigh <strong>Tablaí</strong> sa chéad cholún. Tá tablaí tionscadail laistigh den tionscadal féin: oscail a <strong>Docs</strong> agus roghnaigh <strong>Tablaí</strong> ag barr an leathanaigh.",
+        "Oscail <strong>Docs</strong> agus roghnaigh <strong>Tablaí</strong> sa chéad cholún. Tá tablaí tionscadail laistigh den tionscadal féin: oscail a <strong>Docs</strong> agus roghnaigh <strong>Tablaí</strong> ag barr an leathanaigh. Mura lódálann liosta na dtáblaí reatha nó na dtáblaí a scriosadh le déanaí, bain triail eile as ar an leathanach céanna.",
         "I Docs, tá <strong>Déan tábla as seo</strong> sa ngníomhartha ag comhad spreadsheet, CSV nó Excel atá oscailte. Osclaíonn sé an iompórtáil leis an gcomhad sin roghnaithe.",
         "Nuair a dhéanann nó a athraíonn gníomhaire tábla i gcomhrá, postálann sé cárta le <strong>Oscail an tábla</strong>."
       ]
@@ -24,7 +24,7 @@
         "Brúigh <strong>Cruthaigh tábla</strong>. Osclaítear an tábla le trí cholún, ar féidir leat iad a athainmniú nó a bhaint: Ainm, Nótaí agus Déanta."
       ],
       "after": [
-        "Tógann an chéad tábla a dhéanann d'fhoireann cúpla soicind breise agus Nessie ag taispeáint <strong>Ag ullmhú Tablaí do d'fhoireann…</strong>. Ní gá duit brú ar aon rud."
+        "Tógann an chéad tábla a dhéanann d'fhoireann cúpla soicind breise agus Nessie ag taispeáint <strong>Ag ullmhú Tablaí do d'fhoireann…</strong>. Ní gá duit brú ar aon rud. Má fhilleann tú tar éis don socrú teip, roghnaigh Bain triail eile as chun foirm nua a oscailt."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Oscail <strong>Tablaí</strong> i Docs agus brúigh <strong>Iompórtáil</strong>, nó úsáid <strong>Déan tábla as seo</strong> ar chomhad i Docs.",
         "Faoi <strong>Cá bhfuil an liosta?</strong>, roghnaigh <strong>Uaslódáil comhad</strong> le haghaidh comhaid CSV nó Excel, nó <strong>Roghnaigh ó Cháipéisí</strong>. Le haghaidh comhad Excel a bhfuil roinnt bileog ann, roghnaigh ceann faoi <strong>Cén bileog?</strong>.",
-        "Faoi <strong>Seiceáil na colúin</strong>, féach ar gach colún: an ndéanfar é a chur san áireamh, a ainm agus a chineál, le trí luach samplach. Molann Nessie cineál ó na luachanna agus insíonn sé cén fáth, mar shampla “Is dáta é gach luach, mar sin is féidir é a sórtáil de réir dáta.” Athraigh rud ar bith atá mícheart. Cabhraíonn <strong>Cuir gach ceann san áireamh</strong>, <strong>Ná cuir aon cheann san áireamh</strong> agus <strong>Aimsigh colún</strong> le comhaid leathana. Mura bhfuil ró ceannteideal sa chomhad, múch <strong>Is iad na ceannteidil an chéad ró</strong>. Iompórtálfar an chéad ró mar ró ansin, agus ainmneofar na colúin Colún 1, Colún 2 agus mar sin de go dtí go n-athainmníonn tú iad.",
+        "Faoi <strong>Seiceáil na colúin</strong>, féach ar gach colún: an ndéanfar é a chur san áireamh, a ainm agus a chineál, le trí luach samplach. Molann Nessie cineál ó na luachanna agus insíonn sé cén fáth, mar shampla “Is dáta é gach luach, mar sin is féidir é a sórtáil de réir dáta.” Athraigh rud ar bith atá mícheart. Cabhraíonn <strong>Cuir gach ceann san áireamh</strong>, <strong>Ná cuir aon cheann san áireamh</strong> agus <strong>Aimsigh colún</strong> le comhaid leathana. Mura bhfuil ró ceannteideal sa chomhad, múch <strong>Is iad na ceannteidil an chéad ró</strong>. Iompórtálfar an chéad ró mar ró ansin, agus ainmneofar na colúin Colún 1, Colún 2 agus mar sin de go dtí go n-athainmníonn tú iad. Is féidir leat an socrú don ró ceannteideal a athrú go dtí go dtosaíonn tú an t-iompórtáil.",
         "Tabhair an <strong>Table name</strong>, roghnaigh cé atá in ann é a fheiceáil agus a athrú, agus brúigh an cnaipe <strong>Import</strong> a thaispeánann comhaireamh na sraitheanna. Seiceáil lucht féachana an tábla sula n-iompórtálann tú ó dhoiciméad srianta.",
         "Is féidir leat an leathanach a fhágáil le linn na hiompórtála. Má chailleann tú rochtain ar an bhfoireann, stopfaidh an iompórtáil. Fanfaidh na rónna atá iompórtáilte cheana féin sa tábla."
       ],
       "after": [
-        "Nuair a chríochnaíonn an t-iompórtáil, seiceáil cé mhéad sraith a iompórtáladh nó a scipeáladh, ansin roghnaigh <strong>Open table</strong>."
+        "Mura lódálann spásanna doiciméad nó na comhaid iontu, bain triail eile as sa roghnóir céanna. Nuair a chríochnaíonn an t-iompórtáil, seiceáil cé mhéad sraith a iompórtáladh nó a scipeáladh, ansin roghnaigh <strong>Oscail tábla</strong>. Mura lódálann an réamhamharc, an spriocthábla nó dul chun cinn na hiompórtála, bain triail eile as. Ní chuirfidh sé sin tús le hiompórtáil eile. San aip mhóibíleach, roghnaigh an comhad arís má dhúnann tú an réamhamharc agus má osclaíonn tú an t-iompórtáil arís."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Cuir línte agus colúin in eagar",
       "items": [
-        "<strong>Cealla.</strong> Cliceáil cill chun í a roghnú. Clóscríobh, brúigh Enter nó cliceáil faoi dhó chun í a chur in eagar. Sábhálann Enter agus téann sé síos, sábhálann Tab agus téann sé ar dheis, fágann Escape mar a bhí í. Oibríonn cóipeáil agus greamú do chill amháin agus do bhloc cealla.",
-        "<strong>Línte.</strong> Cuireann <strong>Cuir líne leis</strong> líne leis agus cuireann sé an cúrsóir ina chéad chill. Cuir tic i línte sa ghutter ar chlé chun iad a scriosadh nó a easpórtáil le chéile.",
-        "<strong>Colúin.</strong> Cuireann an <strong>+</strong> ag deireadh an cheanntháir colún leis. Déanann roghchlár gach colúin sórtáil, scagadh, folach, colún a chur in aice leis, é a chur in eagar nó a bhaint. Tarraing ceanntásc chun colún a bhogadh, nó a imeall chun é a dhéanamh níos leithne.",
+        "<strong>Cealla.</strong> Cliceáil cill chun í a roghnú. Clóscríobh, brúigh Enter nó cliceáil faoi dhó chun í a chur in eagar. Sábhálann Enter agus téann sé síos, sábhálann Tab agus téann sé ar dheis, fágann Escape mar a bhí í. Oibríonn cóipeáil agus greamú do chill amháin agus do bhloc cealla. Má bhogtar ró agus tú ag clóscríobh, bogann d’athrú leis. Má scarann athnuachan na cealla roghnaithe óna chéile, glantar an roghnú. Sa leagan gréasáin, sábháiltear an t-athrú sa chill nuair a osclaíonn tú an scagaire má tá an luach bailí.",
+        "<strong>Línte.</strong> Cuireann <strong>Cuir líne leis</strong> líne leis agus cuireann sé an cúrsóir ina chéad chill. Cuir tic i línte sa ghutter ar chlé chun iad a scriosadh nó a easpórtáil le chéile. Má tá ticbhosca sa chéad chill, fanann sé folamh go dtí go gcuireann tú tic leis. Is féidir leat ró nua a líonadh isteach fiú mura bhfaigheann an cuardach aon toradh. Fanann an ró nua le feiceáil agus tuilleadh rónna á luchtú.",
+        "Ar an ngréasán, má thosaíonn tú ag cur ró eile in eagar agus an ró nua á shábháil, fanann an cúrsóir sa réimse atá á chur in eagar agat.",
+        "Ar iOS agus Android, dúnann an fhuinneog deimhnithe scriosta má athraíonn an cuardach, an t-amharc nó na rónna roghnaithe.",
+        "<strong>Colúin.</strong> Cuireann an <strong>+</strong> ag deireadh an cheanntháir colún leis. Déanann roghchlár gach colúin sórtáil, scagadh, folach, colún a chur in aice leis, é a chur in eagar nó a bhaint. Tarraing ceanntásc chun colún a bhogadh, nó a imeall chun é a dhéanamh níos leithne. Cliceáil ar ainm colúin chun é a athrú. Ní athraíonn téacs a chlóscríobhann tú nó a ghreamaíonn tú anseo na cealla roghnaithe.",
         "<strong>Cineálacha.</strong> Is Téacs, Téacs fada, Uimhir, Slánuimhir, Tá/Níl, Dáta, Dáta agus am, Rogha, Ríomhphost, Nasc nó Guthán colún. Is dhá lasc iad <strong>Ní féidir a bheith folamh</strong> agus <strong>Gan dúblaigh</strong> i socruithe an cholúin.",
-        "<strong>Luach nach oireann</strong> coinníonn sé an chill ar oscailt, leis an gcúis faoi, mar shampla “Ní uimhir é sin.”",
+        "<strong>Luach nach oireann</strong> coinníonn sé an chill ar oscailt, leis an gcúis faoi, mar shampla “Ní uimhir é sin.” Ar fhón, ceartaigh an luach sa réimse céanna, ansin tapáil réimse eile chun é a shábháil. Ar an ngréasán, ceartaigh an luach nó brúigh Escape sula n-athraíonn tú an scagaire nó an t-amharc.",
         "<strong>Cineál colúin a athrú</strong> insíonn sé duit ar dtús an dtiontófar gach luach, nó cé mhéad a fhágfar folamh, le <strong>Taispeáin na línte seo</strong> chun iad a fhéachaint.",
         "<strong>Athraigh duine eile an líne ar dtús.</strong> Taispeánann an chill an luach is déanaí agus teachtaireacht ag ainmniú cé a d'athraigh é. Cuireann <strong>Úsáid mo luach</strong> do luach ar ais."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sórtáil</strong> orduíonn sé na línte de réir suas le trí cholún.",
         "<strong>Colúin</strong> taispeánann agus folaíonn sé colúin.",
         "<strong>Achoimrigh</strong> grúpálann sé na línte de réir ceann go trí cholún agus taispeánann sé, do gach grúpa, an <strong>Líon línte</strong> agus, más mian leat, iomláin, meánta, an luach is ísle nó is airde, nó cé mhéad luach éagsúil atá i gcolún. Cliceáil grúpa chun a línte a fheiceáil.",
-        "<strong>Cuardaigh an tábla seo</strong> aimsíonn sé línte ina bhfuil an téacs a chlóscríobhann tú i gcolún téacs ar bith.",
+        "<strong>Cuardaigh an tábla seo</strong> aimsíonn sé línte ina bhfuil an téacs a chlóscríobhann tú i gcolún téacs ar bith. Nuair a athraíonn tú an cuardach nó an scagaire, cuirtear roghnú na rónna ar ceal.",
         "Is féidir le líne faoin ngreille iomlán do gach colún a thaispeáint: <strong>Cuir iomlán leis</strong>, agus ansin roghnaigh Líonta, Folamh, Luachanna éagsúla, Iomlán, Meán, Is ísle nó Is airde. Comhaireamh sé na línte a thaispeánann an scagadh agus an cuardach.",
         "<strong>Dátaí i scagaire.</strong> Is féidir le colún dáta a bheith <strong>an tseachtain seo</strong>, <strong>an mhí seo</strong>, <strong>an mhí seo caite</strong> nó <strong>sna… laethanta seo caite</strong>.",
         "<strong>Dátaí i achoimre.</strong> Nuair a ghrúpálann tú de réir colúin dháta, roghnaigh <strong>de réir lae</strong>, <strong>de réir seachtaine</strong>, <strong>de réir míosa</strong> nó <strong>de réir bliana</strong>. Tosaíonn sé de réir míosa."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Sábháil radharc",
       "text": [
-        "Nuair a bhíonn scagadh, sórtáil nó achoimre ar siúl, taispeántar <strong>Sábháil mar radharc</strong> sa bharra. Tabhair ainm don radharc, mar shampla “Le taighde a dhéanamh”. Taispeántar sé mar tab os cionn na greille, in aice le <strong>Gach líne</strong>, do gach duine a fhéadann an tábla a fheiceáil. Leasaíonn roghchlár radhairc an t-ainm, nuashonraíonn sé le hard-scagadh an tsamhlaithe, nó scriosann sé é. Ní scriosann radharc a scriosadh riamh línte."
+        "Nuair a bhíonn scagadh, sórtáil nó achoimre ar siúl, taispeántar <strong>Sábháil mar radharc</strong> sa bharra. Tabhair ainm don radharc, mar shampla “Le taighde a dhéanamh”. Taispeántar sé mar tab os cionn na greille, in aice le <strong>Gach líne</strong>, do gach duine a fhéadann an tábla a fheiceáil. Leasaíonn roghchlár radhairc an t-ainm, nuashonraíonn sé le hard-scagadh an tsamhlaithe, nó scriosann sé é. Ní scriosann radharc a scriosadh riamh línte. Téigh go cluaisín eile agus ar ais chun na scagairí agus an cuardach a sábháladh san amharc a chur ar ais.",
+        "Fanann do chuardach, do scagairí agus d’ord sórtála mar atá nuair a athainmníonn tú an t-amharc, nuair a athraíonn tú leithead colúin nó nuair a chuireann tú iomlán leis. Nuair a shábhálann tú nó a nuashonraíonn tú amharc, is féidir le gach duine a bhfuil rochtain aige ar an tábla an cuardach sábháilte a fheiceáil."
       ]
     },
     "export": {
       "title": "Easpórtáil",
       "steps": [
-        "Oscail roghchlár <strong>Tuilleadh</strong> an tábla agus roghnaigh <strong>Easpórtáil</strong>, nó brúigh <strong>Easpórtáil na línte seo</strong> tar éis ceiste.",
-        "Roghnaigh na línte atá ar taispeáint nó an tábla ar fad, agus Excel nó CSV.",
+        "Oscail roghchlár <strong>Tuilleadh</strong> an tábla agus roghnaigh <strong>Easpórtáil</strong>, nó brúigh <strong>Easpórtáil na línte seo</strong> tar éis ceiste. Agus na rónna atá ar taispeáint á n-easpórtáil, úsáideann Nessie an cuardach agus na scagairí a bhí i bhfeidhm nuair a d’oscail tú an fhuinneog easpórtála.",
+        "Roghnaigh na línte atá ar taispeáint nó an tábla ar fad, agus Excel nó CSV. Roghnaigh na rónna atá ar taispeáint chun an t-ord sórtála a choinneáil agus na colúin fholaithe a fhágáil ar lár. Má tá an roghnú rómhór, roghnaigh níos lú rónna nó scag an tábla agus easpórtáil na rónna atá ar taispeáint.",
         "Brúigh <strong>Easpórtáil</strong>. Íoslódálfar an comhad; taispeántar <strong>Ag ullmhú do chomhaid…</strong> roimhe sin má tá sé mór."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Baineann tábla leis an bhfoireann ar fad mura gcuirtear teorainn leis go tionscadal. Ansin, cibé duine atá in ann an tionscadal sin a fheiceáil, is féidir leis an tábla a fheiceáil: gach duine san fhoireann do thionscadal poiblí, baill an tionscadail agus riarthóirí agus úinéirí na heagraíochta do thionscadal cosanta.",
         "Is féidir le duine ar bith a fhéadann tábla a fheiceáil a líne agus a colúin a athrú. Is é stair agus cúlghairm an líon sábhála.",
-        "Chun a athrú cé atá in ann tábla a fheiceáil, oscail roghchlár <strong>Tuilleadh</strong> an tábla, roghnaigh <strong>Socruithe an tábla</strong> agus athraigh <strong>Cé atá in ann é a fheiceáil agus a athrú?</strong>. Ní thairgtear tábla tionscadail don fhoireann ar fad oscailte ach do dhuine atá in ann an tionscadal sin a athrú, agus ní féidir ach le duine é a dhéanamh, riamh ní ghníomhaire.",
+        "Chun a athrú cé atá in ann tábla a fheiceáil, oscail roghchlár <strong>Tuilleadh</strong> an tábla, roghnaigh <strong>Socruithe an tábla</strong> agus athraigh <strong>Cé atá in ann é a fheiceáil agus a athrú?</strong>. Ní thairgtear tábla tionscadail don fhoireann ar fad oscailte ach do dhuine atá in ann an tionscadal sin a athrú, agus ní féidir ach le duine é a dhéanamh, riamh ní ghníomhaire. Chun rochtain a theorannú do thionscadal amháin, roghnaigh a ainm ón liosta. Ní athraíonn an rochtain nuair a osclaíonn tú an liosta.",
         "Ní thaispeántar tábla nach féidir le duine a fheiceáil ina liosta. Ní fheiceann foirne táblaí a chéile riamh."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "In <strong>Docs</strong>, oscail <strong>Tablaí</strong> agus scríobh isteach <strong>Aimsigh tábla de réir ainm</strong>, agus oscail an tábla ansin.",
         "Chun í a athainmniú, brúigh a hainm ag barr, scríobh an t-ainm nua agus brúigh Enter. Is féidir an t-ainm a athrú freisin i <strong>Tuilleadh</strong> → <strong>Socruithe an tábla</strong>.",
-        "Chun duine a sheoladh chuige, roghnaigh <strong>Tuilleadh</strong> → <strong>Cóipeáil an nasc</strong>. Teastaíonn rochtain ar an tábla uathu fós chun é a oscailt.",
+        "Chun duine a sheoladh chuige, roghnaigh <strong>Tuilleadh</strong> → <strong>Cóipeáil an nasc</strong>. Teastaíonn rochtain ar an tábla uathu fós chun é a oscailt. Osclaíonn an nasc an t-amharc sábháilte roghnaithe i dtáblaí na foirne. Ní chuirtear cuardaigh ná athruithe ar scagairí nár sábháladh san áireamh.",
         "Chun í a scriosadh, roghnaigh <strong>Tuilleadh</strong> → <strong>Scrios an tábla</strong> agus deimhnigh."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Cúlghairm agus stair",
       "items": [
-        "Coinnítear línte scriosta, colúin bhainte agus táblaí scriosta ar feadh 30 lá agus is féidir iad a athchóiriú, cibé duine nó gníomhaire a scrios iad.",
-        "Liostaíonn <strong>Stair</strong>, i roghchlár <strong>Tuilleadh</strong> an tábla, gach athrú, is déanaí ar dtús: cé a d'athraigh cad agus cathain. Tá <strong>Athchóirigh</strong> ag iontráil do líne scriosta nó colún bainte. Chun athruithe níos sine a fheiceáil, úsáid an cnaipe ag bun na staire.",
+        "Coinnítear línte scriosta, colúin bhainte agus táblaí scriosta ar feadh 30 lá agus is féidir iad a athchóiriú, cibé duine nó gníomhaire a scrios iad. Mura féidir ach cuid de na rónna a aischur, taispeánann Nessie cé mhéad a cuireadh ar ais agus cúis na hearráide.",
+        "Liostaíonn <strong>Stair</strong>, i roghchlár <strong>Tuilleadh</strong> an tábla, gach athrú, is déanaí ar dtús: cé a d'athraigh cad agus cathain. Tá <strong>Athchóirigh</strong> ag iontráil do líne scriosta nó colún bainte. Chun athruithe níos sine a fheiceáil, úsáid an cnaipe ag bun na staire. Mura lódálann sraith nó athruithe níos luaithe, bain triail eile as san áit chéanna. Fanann na hiontrálacha atá ar taispeáint le feiceáil.",
         "Liostaíonn <strong>Scriosta le déanaí</strong>, faoi liosta na dTáblaí nuair a bhíonn rud ann, táblaí scriosta le <strong>Athchóirigh</strong>. Is féidir le húinéirí agus riarthóirí na heagraíochta <strong>Scrios uile go buan</strong> freisin, rud nach féidir a chúlghairm."
       ]
     },

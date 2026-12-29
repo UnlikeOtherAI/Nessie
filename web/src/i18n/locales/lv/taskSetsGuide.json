@@ -26,13 +26,14 @@
     "title": "Paketes darba izveide",
     "steps": [
       "Izvēlieties <strong>Jauns paketes darbs</strong>.",
-      "Piešķiriet tai <strong>Nosaukumu</strong> un <strong>Mērķi</strong>.",
+      "Piešķiriet tai <strong>Nosaukumu</strong> un <strong>Mērķi</strong>. Abi lauki ir obligāti. Jāizvēlas arī apstrādes modelis.",
       "Sadaļā <strong>Kopīgie norādījumi</strong> pateiciet, ko darīt ar katru vienumu, kādam jābūt rezultātam un kā ierakstīt, ka nekas netika atrasts.",
       "Izvēlieties apstrādātāju, ievadi, izvadi un, ja vēlaties, aģentu, kas pēc tam pārņems darbu.",
       "Izvēlieties <strong>Izveidot paketes darbu</strong>. Tas tiek saglabāts kā <strong>Melnraksts</strong>; nekas nesākas, kamēr to nepalaižat."
     ],
     "after": [
-      "Kamēr paketes darbs nav pabeigts, lai to mainītu, atveriet tā lapā <strong>Rediģēt paketes darbu</strong>. Izmaiņas saglabājas, kad tās veicat. Rediģēt nevar, kamēr vienums darbojas, un ievades fails ir fiksēts, kad darbam ir vienumi."
+      "Kamēr paketes darbs nav pabeigts, lai to mainītu, atveriet tā lapā <strong>Rediģēt paketes darbu</strong>. Izmaiņas saglabājas, kad tās veicat. Rediģēt nevar, kamēr vienums darbojas, un ievades fails ir fiksēts, kad darbam ir vienumi. Ja obligātais lauks ir tukšs vai JSON nav derīgs, gaidošās izmaiņas tiek saglabātas pēc kļūdas izlabošanas.",
+      "Saglabāšanas laikā laukus nevar rediģēt. Ja atstājat lapu, pēc veiksmīgas saglabāšanas melnrakstu atradīsiet sarakstā."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Tās lapā, kamēr tā vēl ir melnraksts, izvēlieties <strong>Pievienot vienumu</strong>.",
       "Uzrakstiet <strong>Vienuma norādījumus</strong>. Iestatiet <strong>Ievades tipu</strong> uz Teksts vai JSON un aizpildiet <strong>Ievades datus</strong>, ja vienumam tie vajadzīgi.",
       "Ja vienums balstās uz iepriekšējiem, izvēlieties tos sadaļā <strong>Pievienot priekšnosacījumu</strong>. To rezultāti tiek nodoti šim vienumam.",
-      "Izvēlieties <strong>Pievienot vienumu</strong>. Vienumi tiek palaisti redzamajā secībā."
+      "Izvēlieties <strong>Pievienot vienumu</strong>. Vienumi tiek palaisti redzamajā secībā. Kamēr vienums tiek saglabāts, veidlapa paliek atvērta un to nevar rediģēt. Ja saglabāšana neizdodas, varat labot datus un mēģināt vēlreiz."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Mēģināt vēlreiz vai izlaist vienumu",
     "steps": [
-      "Atveriet vienumu tabulā <strong>Vienumi</strong>. Tajā redzams statuss, iemesls, mēģinājumu skaits, ievade un rezultāts, ja tāds ir.",
+      "Atveriet vienumu tabulā <strong>Vienumi</strong>. Tajā redzams statuss, iemesls, mēģinājumu skaits, ievade un rezultāts, ja tāds ir. Atveriet priekšnosacījumu, lai pārbaudītu tā rezultātu, un aizveriet to, lai atgrieztos tajā pašā tabulas lapā.",
       "Ja vienums neizdevās vai gaida priekšnosacījumu, izvēlieties <strong>Mēģināt vienumu vēlreiz</strong> vai <strong>Izlaist vienumu</strong>. Vēlreiz var mēģināt vai izlaist tikai nākamo nepabeigto vienumu.",
       "Pēc izlaišanas darbs tiek apturēts. Izvēlieties <strong>Atsākt paketes darbu</strong>."
     ],

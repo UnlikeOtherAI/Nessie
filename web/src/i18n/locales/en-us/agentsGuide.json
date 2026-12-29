@@ -53,7 +53,7 @@
       "Under <strong>Access</strong>, switch <strong>Shared with the team</strong> on for an agent your team can use in channels, or leave it off so only you can use it.",
       "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>. Your conversation with the new agent opens."
     ],
-    "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
+    "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off. If the tools don’t load when you reopen a draft, retry to keep your choices."
   },
   "hire": {
     "advertising": "The <strong>Advertising Agent</strong> manages the campaigns of the clients you have in AdGoes.live. It reads your data with your UnlikeOtherAI sign-in, so you give it no token or vendor password, and it asks for your approval before each change.",
@@ -81,7 +81,9 @@
       "Hiring grants nothing beyond what its card lists. Research, client records and the rest of <strong>Getting started</strong> are granted by the people who always grant them.",
       "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again.",
       "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab.",
-      "An agent can come with notes on getting started. When it does, your conversation with it opens as soon as you hire it, and it goes through them with you: what to connect, and which schedules to set up. It sets up a schedule only after you agree. Both notes stay in its documents as <strong>INSTALL.md</strong> and <strong>IMPORT.md</strong>."
+      "An agent can come with notes on getting started. When it does, your conversation with it opens as soon as you hire it, and it goes through them with you: what to connect, and which schedules to set up. It sets up a schedule only after you agree. Both notes stay in its documents as <strong>INSTALL.md</strong> and <strong>IMPORT.md</strong>.",
+      "A template can limit built-in tools by category. Those limits still apply when the template also lists tools from apps.",
+      "When editing an agent template, save your changes before switching tabs. Only saved changes are published. Wait for confirmation that both notes have been saved before editing them again. If a template fails to load, you can retry on the same page."
     ],
     "access": {
       "title": "What a hired agent asks for",
@@ -125,6 +127,7 @@
       "title": "Add an agent someone published",
       "figureAlt": "An Agent Store listing with the Checks tab open and the Add to my team button visible.",
       "figureCaption": "Open Checks to see when the listing was checked and whether Nessie staff reviewed it.",
+      "recovery": "If the agent list, a listing or its options fail to load, choose <strong>Retry</strong>. Even with a direct link, you need permission to add agents to the selected team.",
       "steps": [
         "Switch to the team that needs the agent. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Search by name or narrow the results with <strong>Who it is for</strong> and <strong>Category</strong>.",
         "Open the listing and read <strong>What's inside</strong> for the exact instructions. Look at <strong>Checks</strong> to see what was checked and whether Nessie staff reviewed it.",
@@ -141,26 +144,26 @@
         "Under <strong>What travels</strong>, choose the material you want to share, then choose <strong>Prepare for publishing</strong>. Both instruction documents are included. Choose only documents and learned material that your audience may read.",
         "Read the prepared text. Edit or exclude anything the checks require you to fix. Where you are asked to decide, review the passage before approving it. Publish when the checks are complete, or send a public version for review."
       ],
-      "after": "Return to <strong>Agent Store</strong> → <strong>Yours</strong> to continue a draft or check a submission. On a listed agent, open <strong>Manage</strong> to publish a new version or choose <strong>Withdraw from the store</strong>. Withdrawal stops new installs. Copies already added keep working. Built-in agents, temporary helpers, external product agents and agents that use a model on your own computer cannot be published."
+      "after": "Return to <strong>Agent Store</strong> → <strong>Yours</strong> to continue a draft or check a submission. On a listed agent, open <strong>Manage</strong> to publish a new version or choose <strong>Withdraw from the store</strong>. Withdrawal stops new installs. Copies already added keep working. Built-in agents, temporary helpers, external product agents and agents that use a model on your own computer cannot be published. Nessie staff can open a submission in the review queue to see the decision. The review date appears only after approval. Reviewers can retry loading the queue, a submission, or a document. Both instruction documents must load before approval. You can see the model before publication. The sender sees your note even if their name is unavailable."
     }
   },
   "page": {
     "portrait": "Select the pencil on an agent’s portrait to upload a picture or draw a new one in your team’s portrait style, or in another style for that one portrait. Preview it before saving. A new drawing is charged to the team.",
     "title": "The agent’s page",
-    "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
+    "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only. The name and short description save when you pause typing. Agent Designer suggestions are saved when you apply them. Retrying a save of your own edits leaves pending suggestions for you to review.",
     "items": [
       "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works. An agent hired from <strong>Provided by Nessie</strong> also shows <strong>Getting started</strong> here.",
       "<strong>Skills</strong> — the skills that guide how it works.",
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
       "<strong>Sub-agents</strong> — the agents it can hand work to.",
       "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
-      "<strong>Advanced</strong>: what you open rarely, its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it), and its <strong>Activity</strong> (<strong>Conversations</strong>, <strong>Tasks that failed</strong>, and <strong>Helpers it started</strong>), then the to-dos switch and deleting it."
+      "<strong>Advanced</strong>: what you open rarely, its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it), and its <strong>Activity</strong> (<strong>Conversations</strong>, <strong>Tasks that failed</strong>, and <strong>Helpers it started</strong>), then the to-dos switch and deleting it. In Message details, you may still find older messages even if none are visible on the current page."
     ],
     "header": "At the top of the page, <strong>Open conversation</strong> is available for agents you can talk to directly. If you can view a shared agent but cannot edit it, use <strong>Create a copy you own</strong> to make your own copy. Under the name, on every tab, you can see what the agent is doing and who manages it. <strong>Stop</strong> appears while it works.",
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
-    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. Select <strong>Design Assistant</strong>. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
+    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. Select <strong>Design Assistant</strong>. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept. Design Assistant is available once the instructions have loaded, except on Skills and Memories. You can keep typing in the same field while the assistant loads or finishes a reply. Under Access, review the suggested tool changes and choose whether to apply or discard them."
   },
   "portraits": {
     "title": "Choose how your agents look",
@@ -182,7 +185,8 @@
     "notes": [
       "Owners and admins choose the team’s style, and can set one style for every team in the organization. Everyone else sees the style in use and whom to ask.",
       "Agents from the Agent Store and the Sales Director come with a portrait already drawn in each style except Completely Custom, so their portrait costs nothing. Every other drawing is charged to your team.",
-      "A redraw keeps pictures people uploaded and portraits already in the style."
+      "A redraw keeps pictures people uploaded and portraits already in the style.",
+      "If the style fails to load, try again. Before redrawing, check how many portraits your team will pay for."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Give it skills",
-    "intro": "A skill is a published set of instructions for one kind of job, such as Nessie’s sales method. The agent’s <strong>Skills</strong> tab lists the skills it may use, each with two switches.",
+    "intro": "A skill is a published set of instructions for one kind of job, such as Nessie’s sales method. The agent’s <strong>Skills</strong> tab lists the skills it may use, each with two switches. Clear the search and category filters to see all available skills. If categories fail to load, you can retry without losing your search or selected category.",
     "items": [
       "<strong>… can use this</strong>, with the agent’s name — the agent knows the skill exists and opens it when a task needs it.",
       "<strong>Read it at the start of every task</strong> — the agent gets the skill’s main page at the start of every task. A skill can have more pages. The agent is told their names and reads a page only when the task needs it."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Choose what it may use",
-    "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Each switch saves as you press it, and a section’s own switch turns the whole section on or off.",
+    "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Changes save immediately. A section’s switch turns only the tools you can change on or off. On the web, the count beside a switch covers the whole group even during a search. Clear the search to return to the sections you had open.",
     "items": [
       "<strong>Who may use it</strong> — whether the agent is private or shared with the team, and who owns it.",
       "<strong>Tools and apps</strong> — Nessie’s own tools, such as web search, documents and tickets, and the apps your team has connected.",
@@ -220,7 +224,7 @@
       "<strong>Clients channels</strong> — every Clients channel the agent is on in this team: its kind, the agent’s role there, whether the agent has instructions for it, and for a website chat the folders it answers from and today’s automatic replies. Each row opens the channel’s page, where the role and instructions are changed. The section also says: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "If you have UnlikeOtherAI system administrator access, <strong>Tools and apps</strong> offers <strong>Check access</strong> to see what the agent can reach and why.",
-    "protected": "Cloud browser, project and other protected tools are for an organization owner or admin to grant.",
+    "protected": "Cloud browser, project and other protected tools are for an organization owner or admin to grant. If a DeepCRM tool needs fresh permission, its switch stays off until an owner grants access. If DeepCRM removes a tool while you save, it disappears from the list. On the web, the switch updates while the page is open.",
     "figureAlt": "An agent’s Access, opened from Advanced, with switches for its tools and connected apps",
     "figureCaption": "Access: each switch saves as you press it."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Its voice on the phone",
-    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a telephone call. It is separate from <strong>Voice</strong>, also under <strong>More options</strong>, which is the voice for calls you make from the app. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions."
+    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a telephone call. It is separate from <strong>Voice</strong>, also under <strong>More options</strong>, which is the voice for calls you make from the app. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions.",
+    "recovery": "If the telephone voice settings don’t load, select <strong>Retry</strong>. If a change is refused, the previous voice returns and you can choose the voice you want again."
   },
   "model": {
     "title": "Choose its model",
     "steps": [
       "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
-      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is grayed out and says why; see <levelAccess>Who can choose a level</levelAccess>.",
+      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is grayed out and says why; see <levelAccess>Who can choose a level</levelAccess>. If model levels don’t load, select <strong>Retry</strong>. Your saved choice stays the same.",
       "Under <strong>Thinking</strong>, keep <strong>Standard</strong>, or choose <strong>Quick</strong> for faster replies or <strong>Deep</strong> for more careful ones; see <thinking>Thinking</thinking>.",
       "Open <strong>More options</strong> to set <strong>Working context</strong> and the call <strong>Voice</strong>. On one of your own models it also shows <strong>Reasoning effort</strong>, which sets how hard that model thinks."
     ],
@@ -253,7 +258,7 @@
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how much it thinks. When they change it, your agent uses the new model from its next run.",
       "On your own model, <strong>Off</strong> turns thinking off only where the model allows it. Some models still think a little, at their lowest setting.",
       "The model behind a level can also depend on where your team’s models run; see <residency>Where models run</residency>. When your team runs in one region, the line under the level says so, for example “Processed in the European Union.”",
-      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
+      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>. If your personal models don’t load, select <strong>Retry</strong>. The agent keeps its saved model.",
       "If no model is set up for the place where your team’s models run, the model field says so and names the place. Choose one of your own models, or ask an owner or admin to choose another place.",
       "If the model stops answering, the agent’s owner gets one notification and the agent’s <strong>About</strong> tab says so. The agent carries on by itself once the model works again; choose another model if you don’t want to wait.",
       "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
@@ -421,8 +426,8 @@
       "The Researcher starts with web search and page reading. To let it use a browser or deep research, grant them on its <strong>Advanced</strong> → <strong>Access</strong> page.",
       "An agent never lends its own access. Each sub-agent works with its own setup and the access of the person who asked.",
       "The chart shows who hands work to whom. Under it, the agent’s own sub-agents come first, each with what it does and its level.",
-      "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
-      "When a job is running, choose it under <strong>Show</strong> to see its branches; <strong>Stop job</strong> stops it."
+      "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team. If the list of helpers doesn’t load, select <strong>Retry</strong>.",
+      "When a job is running, choose it under <strong>Show</strong> to see its branches; <strong>Stop job</strong> stops it. Wait for one action to finish before choosing another for the same job. If it fails, the card shows the error."
     ],
     "figureAlt": "An agent’s Sub-agents tab: a chart with the agent at the top and the sub-agents it hands work to below it",
     "figureCaption": "Sub-agents: the chart shows who hands work to whom."
@@ -576,7 +581,7 @@
     "title": "Work through an agent’s to-dos",
     "text": [
       "A to-do is a checklist an agent works through, one step at a time. A template is a checklist you keep and start again and again.",
-      "Open the agent’s <strong>To-dos</strong> tab. If to-dos are off, the tab shows the <strong>Enable to-dos for this agent</strong> switch. It is also on the <strong>Advanced</strong> tab. Only an organization owner or admin can turn it on or off."
+      "Open the agent’s <strong>To-dos</strong> tab. If to-dos are off, the tab shows the <strong>Enable to-dos for this agent</strong> switch. It is also on the <strong>Advanced</strong> tab. Only an organization owner or admin can turn it on or off. You can use the switch again once Nessie finishes saving your choice."
     ],
     "steps": [
       "Press <strong>New to-do</strong>. Switch on <strong>Save as template</strong> to make a template instead.",
@@ -593,7 +598,7 @@
     "title": "Run a to-do and follow it",
     "steps": [
       "Press a to-do in the list to open it.",
-      "Choose the <strong>Channel to run in</strong> and press <strong>Run now</strong>. The agent must be in that channel; a private to-do runs only in your own conversation with it.",
+      "Choose the <strong>Channel to run in</strong> and press <strong>Run now</strong>. The agent must be in that channel; a private to-do runs only in your own conversation with it. For an immediate run, you can choose only channels you’ve joined.",
       "Watch the steps. Each is <strong>Pending</strong>, <strong>In progress</strong>, <strong>Completed</strong>, <strong>Failed</strong>, or <strong>Skipped</strong>. You can set a step’s status yourself if you created the to-do, own the agent, or are an organization owner or admin.",
       "Press <strong>Open thread</strong> to read the conversation, or <strong>Cancel to-do</strong> to stop it."
     ],
@@ -605,10 +610,10 @@
     "title": "Use and repeat a template",
     "items": [
       "<strong>Create to-do from template</strong> starts a fresh to-do from an <strong>Active</strong> template. A template can also be <strong>Draft</strong> or <strong>Archived</strong>.",
-      "<strong>Edit</strong> changes the template. It saves as you type. <strong>Archive</strong> retires it.",
-      "<strong>Repeat on a schedule</strong> runs it every so many hours. Choose the <strong>Channel</strong> and <strong>Every (hours)</strong>, then press <strong>Create schedule</strong>. Organization owners and admins can do this.",
+      "<strong>Edit</strong> changes the template. It saves as you type. <strong>Archive</strong> retires it. If a newer version appears, review it before you continue editing. You can repeat a step and mark each copy as done separately.",
+      "<strong>Repeat on a schedule</strong> runs it every so many hours. Choose the <strong>Channel</strong> and <strong>Every (hours)</strong>, then press <strong>Create schedule</strong>. Organization owners and admins can do this. Check the selected channel. For a 90-minute interval, enter 1.5 hours.",
       "Only organization owners and admins can manage shared templates. Your private templates are yours to change.",
-      "An agent can propose a shared template. It shows <strong>proposed by the agent</strong> and <strong>awaiting approval</strong> until an admin answers the card in the conversation. A template it proposes for your private work is usable at once."
+      "An agent can propose a shared template. It shows <strong>proposed by the agent</strong> and <strong>awaiting approval</strong> until an admin answers the card in the conversation. A template it proposes for your private work is usable at once. Choose “Open to-dos” on the card to review the draft before you answer. Editing or archiving the draft clears the previous review status."
     ]
   },
   "phoneApps": {

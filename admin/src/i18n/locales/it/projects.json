@@ -65,6 +65,7 @@
     "noMatches": "Nessun membro corrisponde alla ricerca."
   },
   "boardDirectory": {
+    "emptyArchived": "Nessuna bacheca archiviata.",
     "new": "Nuova bacheca",
     "back": "Torna alla bacheca",
     "title": "Bacheche",
@@ -98,7 +99,9 @@
     "loadingTasks": "Caricamento delle attività…",
     "showAllAssignees": "Mostra tutti gli assegnatari",
     "noCardsForAssignee": "Nessuna scheda per questo assegnatario.",
-    "filteredEmptyDescription": "Questa bacheca contiene schede, ma nessuna è assegnata alla persona selezionata nel filtro.",
+    "noCardsForFilters": "Nessuna scheda corrisponde a entrambi i filtri.",
+    "noUnassignedCards": "Tutte le schede sono assegnate.",
+    "noUntypedCards": "Tutte le schede hanno un tipo.",
     "addColumns": "Aggiungi colonne",
     "noColumns": "Questa bacheca non contiene ancora colonne.",
     "noColumnsDescription": "Aggiungi una colonna per ogni fase che questa bacheca deve mostrare.",
@@ -297,6 +300,7 @@
     "emptyAfter": "per creare il primo spazio di questo progetto."
   },
   "taskDialog": {
+    "createUnconfirmed": "Non è stato possibile confermare la creazione del ticket. Controlla la bacheca prima di riprovare.",
     "unknownError": "Si è verificato un errore.",
     "updateStatusError": "Impossibile aggiornare lo stato.",
     "unarchiveError": "Impossibile ripristinare l’attività dall’archivio.",
@@ -326,6 +330,7 @@
     "cancelThisTask": "Annullare questa attività?",
     "thisTask": "questa attività",
     "unarchive": "Ripristina dall’archivio",
+    "restoreFailed": "Ripristina lo stato “In corso”",
     "restoreStatus": "Ripristina ({{status}})",
     "close": "Chiudi",
     "createTask": "Crea attività",
@@ -359,6 +364,8 @@
     "epicChildrenAddExisting": "Aggiungi esistente…",
     "epicChildrenNoneFree": "Ogni ticket di questa board è già in un epic.",
     "epicChildrenRemove": "Rimuovi dall’epic",
+    "epicChildrenMoveUp": "Sposta {{title}} su",
+    "epicChildrenMoveDown": "Sposta {{title}} giù",
     "epicChildrenRemoveNamed": "Rimuovi “{{title}}” da questo epic",
     "epicChildrenLoading": "Caricamento dei ticket…",
     "epicChildrenLoadError": "Impossibile caricare i ticket di questo epic.",
@@ -619,6 +626,7 @@
     "createError": "Impossibile creare l’etichetta",
     "loading": "Caricamento etichette…",
     "add": "Aggiungi etichette",
+    "unavailable": "Etichetta non disponibile",
     "loadError": "Impossibile caricare le etichette.",
     "retry": "Riprova"
   },
@@ -654,6 +662,8 @@
     "changeCategoryError": "Impossibile cambiare la categoria della colonna",
     "bindingError": "Impossibile modificare il contenuto della colonna",
     "columnName": "Nome colonna",
+    "columnNameRequired": "Il nome della colonna è obbligatorio.",
+    "nameLimit": "Usa al massimo {{limit}} caratteri.",
     "columnCategory": "Categoria colonna",
     "shows": "Mostra",
     "everythingInStage": "tutto in questa fase",

@@ -51,7 +51,7 @@ export const usePersonRecord = ({ authority, record }: {
   })
   return {
     // A phone's title row is the name's, as on a contact's page.
-    leading: single || person.isPending ? undefined : (
+    leading: single || person.isPending || person.isError ? undefined : (
       <CustomerIdentityTile name={first?.label ?? record.displayName} pictureUrl={first?.pictureUrl ?? null}
         seed={seed} size={36} />
     ),

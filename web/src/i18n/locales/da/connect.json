@@ -45,7 +45,7 @@
     "intro": "Vælg dit team i browseren ud fra organisationens navn og teamets billede eller initialer. På <strong>Forbind et program</strong> skal du kontrollere kontoen, teamet og returadressen. Fortsæt kun, hvis du lige har startet forbindelsen i den app.",
     "items": [
       "<strong>Hvad det må.</strong> Hvis appen ikke beder om godkendelsestilladelser, er <strong>Alle ønskede tilladelser</strong> markeret. Fjern markeringen for at vælge tilladelser én for én, startende fra en tom liste. Hvis appen også beder om godkendelsestilladelser, vises den boks ikke: hver tilladelse vises på listen, med godkendelsestilladelserne umarkerede og de øvrige markerede. <strong>Markér alle</strong> og <strong>Ryd alle</strong> ændrer alle tilladelser undtagen godkendelsestilladelserne. Det at udgive et dokument er ikke en tilladelse i sig selv: appen spørger, og anmodningen kræver en godkendelse. Du giver den, medmindre du har markeret <strong>Træf godkendelsesbeslutninger for dig</strong>, som lader appen godkende anmodninger selv, også sine egne.",
-      "<strong>Hvilke teams.</strong> For forbindelser, der giver dig et valg, skal du starte med dit aktuelle team eller vælge <strong>Alle mine teams</strong>. Det omfatter teams, du tilslutter dig senere. Appen arbejder med ét team ad gangen, og hvert teams regler gælder."
+      "<strong>Hvilke teams.</strong> For forbindelser, der giver dig et valg, skal du starte med dit aktuelle team eller vælge <strong>Alle mine teams</strong>. Det omfatter teams, du tilslutter dig senere. Appen arbejder med ét team ad gangen, og hvert teams regler gælder. Hvis annulleringen ikke bliver bekræftet, mens du tilføjer teams, kan du <strong>prøve at annullere igen</strong>. Der tilføjes ingen flere teams eller postkasser."
     ],
     "lifetime": "En forbindelse varer, indtil du tilbagekalder den, eller indtil appen har været 90 dage uden at bruge den. Hver gang appen bruger den, starter de 90 dage forfra."
   },
@@ -94,12 +94,12 @@
     "heading": "Spørg om din mail",
     "intro": "En app kan arbejde med de postkasser, du har forbundet til Nessie, og besvare spørgsmål som „Hvilken indbakke modtog det reviderede tilbud?“. Sæt det op under <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>. Appen læser ingen post, før du tillader det:",
     "items": [
-      "<strong>Du vælger hver postkasse.</strong> På godkendelsesskærmen sætter du flueben ved <strong>Læs valgte postkasser</strong> og derefter ved hver postkasse, appen må læse. Du ser hver adresse, og om den er din eller delt med teamet. Ingen er valgt fra start, og hvert ekstra team får sit eget valg.",
+      "<strong>Du vælger hver postkasse.</strong> På godkendelsesskærmen sætter du flueben ved <strong>Læs valgte postkasser</strong> og derefter ved hver postkasse, appen må læse. Du ser hver adresse, og om den er din eller delt med teamet. Ingen er valgt fra start, og hvert ekstra team får sit eget valg. Vælg postkasserne igen, hvis du ændrer parringskoden, åbner vinduet igen, eller dit valg udløber.",
       "<strong>Skift postkasselisten.</strong> Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>, tilbagekald programmet, og forbind det igen med det nye valg. Nyligt forbundne postkasser forbliver umarkerede.",
       "<strong>Ændring og afsendelse er egne tilladelser.</strong> Læsning lader appen søge i de valgte postkasser uden at spørge hver gang. Den kan kun sortere, lave kladder eller sende, hvis du også tillader det. En afsendelse kan fortrydes i 15 sekunder.",
       "<strong>Mailkanaler i Clients er adskilt.</strong> Appen læser en kanals samtaler med tilladelsen <strong>Læs Clients</strong>, og kun det, Clients har modtaget."
     ],
-    "retention": "Mail, som appen allerede har læst, bliver hos appen under dens egne regler for privatliv og opbevaring. Tilbagekaldelse stopper yderligere læsning, men sletter ikke det, appen har gemt."
+    "retention": "Hvis forbindelsen allerede er afsluttet, behøver du ikke at tilbagekalde den. Mail, som appen allerede har læst, bliver hos appen under dens egne regler for privatliv og opbevaring. Tilbagekaldelse stopper yderligere læsning, men sletter ikke det, appen har gemt."
   },
   "manage": {
     "heading": "Se og afbryd det, du har forbundet",

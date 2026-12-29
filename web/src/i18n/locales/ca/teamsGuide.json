@@ -86,7 +86,8 @@
   "calls": {
     "title": "Tria on s’obren les trucades d’un equip",
     "text": [
-      "A <strong>Trucades</strong>, a la pestanya <strong>General</strong> de l’equip, tria <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. No es pot triar un proveïdor que no estigui configurat per al teu Nessie. Mira <calls>Trucades</calls>."
+      "A <strong>Trucades</strong>, a la pestanya <strong>General</strong> de l’equip, tria <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. No es pot triar un proveïdor que no estigui configurat per al teu Nessie. Mira <calls>Trucades</calls>.",
+      "Si el servei desat ja no està disponible, trieu-ne un de disponible abans de la propera trucada."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Secrets</strong>: <strong>Claus disponibles</strong>."
     ],
     "after": [
-      "Una fila en gris indica qui pot obrir aquella configuració."
+      "Una fila en gris indica qui pot obrir aquella configuració. Fus horari obre el perfil de l’organització amb els fusos horaris predeterminats de l’organització i de l’equip actual."
     ]
   },
   "profile": {

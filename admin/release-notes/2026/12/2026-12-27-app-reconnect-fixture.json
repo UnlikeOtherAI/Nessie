@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check reconnect after the test team loads",
+  "changes": [
+    "The app connection journey now checks that the expired account reaches the key prompt and keeps the provider popup local to the test."
+  ]
+}

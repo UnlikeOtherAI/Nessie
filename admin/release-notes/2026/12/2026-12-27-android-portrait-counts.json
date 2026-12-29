@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "See which portraits will change before redrawing them",
+  "changes": [
+    "Appearance now shows how many portraits can switch for free and how many new drawings your team will pay for. Uploaded pictures and portraits already in the chosen style stay as they are.",
+    "With no team selected, you can open the organisation’s portrait style without loading a team redraw."
+  ]
+}

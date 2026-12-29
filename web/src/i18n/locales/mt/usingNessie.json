@@ -5,7 +5,8 @@
       "text": [
         "Meta tiftaħ l-indirizz Nessie tat-tim tiegħek, tibda f’<strong>Kanali</strong>. Uża n-navigazzjoni fuq ix-xellug fuq kompjuter, jew it-tabs fil-qiegħ fuq telefon, biex tiċċaqlaq bejn l-oqsma. F’browser tat-telefon, iċċekkja <strong>Aktar</strong> jekk tab ma tkunx tidher.",
         "Erġa’ lura għal <strong>Kanali</strong> biex <conversations>tkompli konverżazzjoni</conversations>, iftaħ <strong>Proġetti</strong> biex <projects>ssib proġett</projects>, jew iftaħ <strong>Dokumenti</strong> biex <documents>ssib fajl</documents>.",
-        "Uża <strong>Kanali riċenti</strong> biex taqbeż lura għal konverżazzjoni li żort. Fuq kompjuter, uża <strong>Lura</strong> u <strong>’L quddiem</strong> fil-bar ta’ fuq biex terġa’ tgħaddi minn fejn kont."
+        "Uża <strong>Kanali riċenti</strong> biex taqbeż lura għal konverżazzjoni li żort. Fuq kompjuter, uża <strong>Lura</strong> u <strong>’L quddiem</strong> fil-bar ta’ fuq biex terġa’ tgħaddi minn fejn kont.",
+        "Meta tibdel il-paġna fuq il-web, Nessie tikkanċella kull avviż pendenti għall-qarrej tal-iskrin dwar it-titlu tal-paġna ta’ qabel. Jekk il-paġna l-ġdida għadha qed titgħabba, Nessie jistenna li jidher it-titlu tagħha qabel jaqrah."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "Il-qanpiena tat-<strong>Twissijiet</strong> turi x’jeħtieġ l-attenzjoni tiegħek, bħal mentions, stediniet u talbiet għal approvazzjoni. Fuq kompjuter, agħżelha fil-bar ta’ fuq biex tara twissijiet riċenti, imbagħad agħżel <strong>Uri kollox</strong> għal-lista sħiħa. Fuq telefon, mur għal <strong>Kanali</strong> u tektek il-qanpiena fl-intestatura biex tiftaħ il-lista."
       ],
       "items": [
-        "Iftaħ twissija biex timmarkaha moqrija u tmur għall-oġġett li tirreferi għalih.",
-        "Agħżel <strong>Mhux moqrija biss</strong> fil-paġna <strong>Twissijiet</strong> biex tara x’fadal. Agħżel <strong>Immarka kollox moqri</strong> biex tneħħi t-twissijiet mhux moqrija flimkien."
+        "Iftaħ twissija biex timmarkaha moqrija u tmur għall-oġġett li tirreferi għalih. Jekk fl-app tal-iOS it-twissija ma tiġix immarkata bħala moqrija, erġa’ pprova bil-buttuna ta’ taħtha. Fuq Android, jekk twissija tibqa’ mhux moqrija wara żball, erġa’ pprova ħdejn it-twissija mingħajr ma terġa’ tiftaħ il-link.",
+        "Agħżel <strong>Mhux moqrija biss</strong> fil-paġna <strong>Twissijiet</strong> biex tara x’fadal. Agħżel <strong>Immarka kollox moqri</strong> biex tneħħi t-twissijiet mhux moqrija flimkien. Meta tibdel il-filtru, l-ewwel jidhru l-aktar twissijiet reċenti. Meta timmarka l-avviżi kollha bħala moqrija, il-lista tal-avviżi mhux moqrija terġa’ lura għall-ewwel paġna. Jekk tara avviżi mhux moqrija, tista’ timmarkahom kollha bħala moqrija anki jekk ma jidhirx l-għadd tagħhom. Jekk ma jirnexxilekx, erġa’ pprova mill-istess lista."
       ],
       "after": [
+        "Jekk taqra t-twissijiet kollha tal-paġna ta’ qabel fuq apparat ieħor, Nessie jurik l-aktar twissijiet ġodda li għadek ma qrajtx fuq il-web. Fl-app tal-mowbajl, it-twissijiet reċenti li qrajt fuq apparat ieħor jitneħħew mil-lista tat-twissijiet mhux moqrija meta din tiġġedded. Fuq Android, jekk ma jitilgħux aktar twissijiet, diskussjonijiet jew skattaturi lesti, erġa’ pprova fl-aħħar tal-lista mingħajr ma titlef postok.",
         "Għal konversazzjonijiet u tweġibiet mhux moqrija, iftaħ il-<inbox>Kaxxa tad-dħul</inbox> fil-quċċata ta’ <strong>Kanali</strong>. Ara <conversations>aqra u mmaniġġja l-konversazzjonijiet</conversations> għall-kontrolli, jew <settings>Is-settings tiegħek</settings> għan-notifiki."
       ]
     },

@@ -102,10 +102,12 @@ internal fun CalendarPage(session: PageSession) {
                     session.open("/settings/accounts?tab=mail")
                 }
                 val waiting = read.loading || read.failed
-                MeetingEditor(session, edit, query["guest"].orEmpty(), minutes, actions, people, waiting, accounts) { count ->
-                    draft = null
-                    invited = count
-                    if (count == null && consumed) change("schedule" to null, "guest" to null)
+                key(edit) {
+                    MeetingEditor(session, edit, query["guest"].orEmpty(), minutes, actions, people, waiting, accounts) { count ->
+                        draft = null
+                        invited = count
+                        if (count == null && consumed) change("schedule" to null, "guest" to null)
+                    }
                 }
             }
         } else if (event != null) {

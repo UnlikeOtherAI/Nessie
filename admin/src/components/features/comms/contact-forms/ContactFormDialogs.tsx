@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { CONTACT_FORM_LIMITS, type CommsContactList, type ContactForm } from '@nessie/schemas'
+import { CONTACT_FORM_LIMITS, type ContactForm } from '@nessie/schemas'
 
 import { useCreateContactForm, useDeleteContactForm } from '../../../../facades/comms-contact-forms/hooks'
+import type { ContactListsRead } from '../contacts/ContactListField'
 import { NewPublicFormDialog, PublicFormConfirmDialog } from '../public-forms/PublicFormDialogs'
 import { useContactFormRefusal } from './contact-form-errors'
 
 /** New contact form: name, consent-required list, and language. */
 export const NewContactFormDialog = ({ lists, onClose, onCreated }: {
-  lists: readonly CommsContactList[]
+  lists: ContactListsRead
   onClose: () => void
   onCreated: (id: string) => void
 }) => {
@@ -18,7 +19,8 @@ export const NewContactFormDialog = ({ lists, onClose, onCreated }: {
     <NewPublicFormDialog
       createMutation={create}
       formatError={refusal}
-      lists={lists.filter((list) => list.consentRequired)}
+      consentRequired
+      lists={lists}
       maxNameLength={CONTACT_FORM_LIMITS.formNameCharacters}
       onClose={onClose}
       onCreated={onCreated}

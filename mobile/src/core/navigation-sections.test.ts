@@ -23,7 +23,8 @@ test('a saved order wins, and a section it does not name follows it', () => {
 })
 
 test('a shortcut needs a project the API still lists, and the Projects section', () => {
-  const projects = [{ id: 'p1', name: 'Rocket' }, { id: 'p2', name: 'Old', archivedAt: '2026-01-01' }]
+  const projects = [{ id: 'p1', name: 'Rocket', viewerCanWrite: false },
+    { id: 'p2', name: 'Old', archivedAt: '2026-01-01' }]
   const order = ['project:p1', 'project:p2', 'project:p3']
   const { tabs } = sectionsFor('nessie', meOf({ order }), COPY, { projects })
   assert.deepEqual(tabs.filter(({ key }) => key.startsWith('project:')).map(({ title, path }) => [title, path]),

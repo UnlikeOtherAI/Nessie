@@ -2,10 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  firstThreadPage,
   readThreadInboxUnreadOnly,
   THREADS_UNREAD_ONLY_STORAGE_KEY,
   writeThreadInboxUnreadOnly,
 } from '../src/pages/thread-inbox-filter.js'
+
+test('an exhausted unread page drops its entire trail and keeps the chosen page size', () => {
+  const current = new URLSearchParams('limit=10&cursor=c&page=3&direction=forward&scope=true&trail=a&trail=b&tab=chat')
+  assert.equal(firstThreadPage(current).toString(), 'limit=10&tab=chat')
+  assert.equal(current.get('cursor'), 'c')
+})
 
 const createStorage = () => {
   const values = new Map<string, string>()

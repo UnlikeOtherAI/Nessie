@@ -10,8 +10,9 @@
     "items": [
       "Í <strong>Verkefnum</strong>, opnaðu verkefni og veldu <strong>Borð</strong>. Hvert borð er skráð undir; sjálfgefna borð verkefnisins opnast fyrst.",
       "Í síma, opnaðu verkefnið; borðin eru röð efst á borðinu. Sjá <phone>Borð og verkefni í síma</phone>.",
-      "<strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> bætir verkmiða við hvaða verkefni og borð sem er, hvar sem er í forritinu.",
-      "Ef þú leitar að verkmiða eftir titli opnast hann á sínu borði."
+      "<strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> birtist ef þú getur bætt verkbeiðnum við virkt verkefni. Veldu verkefni og borð hvar sem er í forritinu. Ef annar hvor listinn hleðst ekki skaltu reyna aftur án þess að loka drögunum.",
+      "Ef þú leitar að verkmiða eftir titli opnast hann á sínu borði.",
+      "Á vefnum birtist <strong>Nýtt verkefni</strong> þegar tafla sem þú getur bætt verkefnum við hefur hlaðist. Spjöld sem þú opnar af töflunni opnast á flipanum <strong>Upplýsingar</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Í listanum yfir verkefni velurðu <strong>+</strong> við hlið <strong>Borð</strong>. Þú getur líka notað <strong>Stilla</strong> → <strong>Nýtt borð…</strong> á hvaða borði sem er, eða <strong>Nýtt borð</strong> undir <strong>Stillingar</strong> → <strong>Borð</strong> verkefnisins.",
       "Gefðu því <strong>Nafn</strong> og, ef þú vilt, táknmynd. Táknmyndin er það sem birtist fyrir borðið í listanum yfir verkefni.",
-      "Undir <strong>Dálkar</strong> byrjarðu á sjálfgefnu dálkunum eða afritar dálka annars borðs.",
-      "Veldu <strong>Búa til borð</strong>. Nýja borðið opnast."
+      "Undir <strong>Dálkar</strong> byrjarðu á sjálfgefnu dálkunum eða afritar dálka annars virks borðs í þessu verkefni.",
+      "Veldu <strong>Búa til borð</strong>. Nýja borðið opnast. Reitirnir eru læstir á meðan Nessie vistar. Ef vistun mistekst geturðu breytt upplýsingunum sem þú slóst inn og reynt aftur."
     ]
   },
   "boardSettings": {
     "title": "Stillingar borðs",
     "text": [
-      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>General</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong>, <strong>Tengdar uppsprettur</strong> og <strong>Deiling</strong>. Á <strong>General</strong> endurnefnir þú borðið, breytir tákninu þess og velur <strong>Gera sjálfgefið</strong> til að gera það að borðinu sem verkefnið opnast á.",
+      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>General</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong>, <strong>Tengdar uppsprettur</strong> og <strong>Deiling</strong>. Á <strong>General</strong> endurnefnir þú borðið, breytir tákninu þess og velur <strong>Gera sjálfgefið</strong> til að gera það að borðinu sem verkefnið opnast á. Ef stillingarnar hlaðast ekki skaltu reyna aftur að opna sömu töflu.",
+      "Heiti borðs má vera allt að 120 stafir og heiti dálks allt að 80. Á vefnum skaltu gera stutt hlé á innslætti eða ýta á Enter til að vista nýja heitið. Ef vistun mistakast skaltu velja <strong>Reyna aftur</strong>. Í iOS og Android skaltu pikka á <strong>Vista</strong>.",
       "Gestur sér ekki flipann <strong>Deiling</strong>. Sjá <share>Deila borði með öðru teymi</share> um hvað sá flipi gerir."
     ]
   },
@@ -61,7 +63,7 @@
       "Undir <strong>Stillingar borðs…</strong> → <strong>Almennt</strong> velurðu <strong>Eyða borði</strong> og ákveður hvað verður um verkmiðana:"
     ],
     "items": [
-      "<strong>Geyma borð</strong> heldur borðinu og verkmiðum þess sem skrifvörðu safni undir <strong>Stillingar</strong> → <strong>Borð</strong> → <strong>Geymd borð</strong>, og stöðvar samstillingu þess og tímasett verk.",
+      "<strong>Geyma borð</strong> heldur borðinu og verkmiðum þess sem skrifvörðu safni undir <strong>Stillingar</strong> → <strong>Borð</strong> → <strong>Geymd borð</strong>, og stöðvar samstillingu þess og tímasett verk. Leitarniðurstöður og vistaðir tenglar opna verkmiða á þessari töflu í lesham.",
       "<strong>Færa á annað borð</strong> færir sérhvern verkmiða og tengda uppsprettu á borðið sem þú velur, og heldur stöðum þeirra, og eyðir síðan þessu borði.",
       "<strong>Eyða öllum verkmiðum</strong> eyðir borðinu og öllum verkmiðum þess, þar með töldum athugasemdum, eftir aðra staðfestingu. Mál í GitHub, Jira, Linear eða Trello eru ekki snert."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Stilla</strong> → <strong>Spjöld</strong>, <strong>Línur</strong> eða <strong>Listi</strong>. Spjöld sýnir verkmiða í dálkum sínum. Línur sýnir eina línu fyrir hvert spjald. Listi sýnir alla verkmiða á einum lista, með verkmiðum hvers yfirflokks undir sér; <strong>Fella allt saman</strong> og <strong>Opna allt</strong> fella yfirflokkana saman eða út.",
       "Gerðasían (<strong>Allar gerðir</strong>) sýnir eina verkmiðagerð, eða verkmiða með <strong>Engin gerð</strong>.",
-      "Úthlutunarsían (<strong>Allar úthlutanir</strong>) sýnir <strong>Mín mál</strong>, <strong>Óúthlutað</strong> eða verkmiða einnar manneskju eða eins umboðsmanns.",
+      "Úthlutunarsían (<strong>Allar úthlutanir</strong>) sýnir <strong>Mín mál</strong>, <strong>Óúthlutað</strong> eða verkmiða einnar manneskju eða eins umboðsmanns. Ef ekkert spjald passar við báðar síurnar geturðu fjarlægt aðra þeirra og haldið hinni.",
       "<strong>Stilla</strong> → <strong>Sýna geymd</strong> bætir síðasta dálki við með hættu, mistókst og geymdu verki."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Búðu til verkmiða",
     "steps": [
-      "Á borðinu velurðu <strong>Nýtt verkefni</strong>. Annars staðar notarðu <strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> og velur verkefni og borð.",
-      "Skrifaðu <strong>Titil</strong>. Allt annað er valfrjálst: <strong>Útdráttur</strong>, <strong>Lýsing</strong> (límdu eða dragðu myndir inn í hana), <strong>Gerð</strong>, <strong>Yfirflokkur</strong>, <strong>Forgangur</strong>, <strong>Úthlutun</strong>, <strong>Skilafrestur</strong>, <strong>Merkimiðar</strong> og sérsniðnir reitir.",
-      "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins."
+      "Á borðinu velurðu <strong>Nýtt verkefni</strong>. Annars staðar notarðu <strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> og velur verkefni og borð. Nessie man valið þitt fyrir hvert teymi fyrir sig á þessu tæki.",
+      "Skrifaðu <strong>Titil</strong>. Allt annað er valfrjálst: <strong>Útdráttur</strong>, <strong>Lýsing</strong> (límdu eða dragðu myndir inn í hana), <strong>Gerð</strong>, <strong>Yfirflokkur</strong>, <strong>Forgangur</strong>, <strong>Úthlutun</strong>, <strong>Skilafrestur</strong> og <strong>Merkimiðar</strong>.",
+      "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins. Opnaðu verkmiðann til að fylla út sérsniðna reiti eða færa hann í annan dálk."
     ],
     "after": [
-      "Ef þú lokar glugganum áður en verkmiðinn er búinn til er drögunum haldið fyrir næst."
+      "Ef þú lokar glugganum áður en verkmiðinn er búinn til er drögunum haldið fyrir næst. Á meðan Nessie býr til verkmiðann geturðu hvorki breytt drögunum né lokað þeim. Ef Nessie getur ekki staðfest að verkmiðinn hafi verið búinn til skaltu skoða borðið áður en þú reynir aftur til að forðast tvítekningu. Ef borðið breytist skaltu velja merkimiða, gerð og yfirflokk aftur.",
+      "Á vefnum vistast breytingar á verkmiða sjálfkrafa. Ef breyting vistast ekki skaltu velja <strong>Reyna aftur</strong> áður en þú lokar verkmiðanum, jafnvel þótt annar reitur hafi vistast."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Athugasemdir</strong>: skrifaðu í reitinn neðst og veldu <strong>Birta</strong>. <strong>Hengja við</strong> bætir við skrá, annaðhvort sem skjali eða viðhengi. Þínar eigin athugasemdir er hægt að breyta eða eyða úr valmyndinni.",
       "<strong>Viðhengi</strong>: <strong>Hlaða upp skrá</strong>, eða dragðu skrár inn á listann. Þegar skrá er fjarlægð er hún merkt fjarlægð, með nafninu þínu og valfrjálsri ástæðu; hana er samt hægt að sækja. Veldu skrá til að forskoða hana; hljóð og myndbönd spilast í forskoðuninni.",
       "<strong>Skjöl</strong>: tengdu skjal eða möppu úr Skjölum verkefnisins, hlaðið upp skrá, eða byrjaðu <strong>Nýja minnisblað</strong> eða <strong>Nýtt spreadsheet</strong> sem tilheyrir verkmiðanum. Veldu tengt skjal til að opna það í Skjölum, þar sem hægt er að sækja skrána. Hvert tengt skjal sýnir síðan verkbeiðnina undir <strong>Tengdar verkbeiðnir</strong>.",
-      "<strong>Merkimiðar</strong>: veldu þá sem fyrir eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Stjórna merkimiðum…</strong> opnar stillingar merkimiða borðsins.",
+      "<strong>Merkimiðar</strong>: veldu þá sem fyrir eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Stjórna merkimiðum…</strong> opnar stillingar merkimiða borðsins. Á verkbeiðni úr skrifvarinni gagnalind geturðu aðeins breytt merkjum Nessie.",
       "<strong>Virkni</strong>: þriðji flipi beiðninnar sýnir hvað breyttist og hver breytti því, nýjast fyrst, svo lengi sem beiðnin er til. Nefni breyting eitthvað sem þú getur ekki lengur opnað stöðvast listinn þar og segir það."
     ]
   },
   "checklist": {
     "title": "Gátlistar",
     "text": [
-      "Gátlisti brýtur verkmiða niður í skref, og hvert hefur pláss fyrir það sem fannst. Manneskjur og umboðsmenn sem vinna að verkmiðanum merkja skref af eftir því sem þau fara."
+      "Gátlisti brýtur verkmiða niður í skref, og hvert hefur pláss fyrir það sem fannst. Manneskjur og umboðsmenn sem vinna að verkmiðanum merkja skref af eftir því sem þau fara.",
+      "Ef þú hefur aðeins lesaðgang að verkmiðanum geturðu ekki breytt gátlistanum. Ef listinn hleðst ekki skaltu reyna aftur hér. Ef ekki tekst að búa hann til helst titillinn í reitnum.",
+      "Ef texti gátlista eða staðfestingar vistast ekki á vefnum geturðu reynt aftur, jafnvel eftir að hafa merkt við reit. Þú getur leiðrétt heiti nýs skrefs áður en þú reynir aftur."
     ],
     "steps": [
       "Opnaðu verkmiðann og veldu flipann <strong>Gátlisti</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Staðfestingar færa aldrei verkmiða: þú getur fært hann í Lokið með óhakaðar staðfestingar. Þegar valinn er skjalatengill opnast skjalið í Skjölum, þar sem hægt er að sækja skrána; tengill veitir engum aðgang að skjali sem viðkomandi gat ekki opnað áður.",
-      "Vinnuflæði er strangara. Það getur ekki fært verkmiða í Done á meðan Eval er ekki hakað, nema það hafi verið leyft í vinnuflæðinu með ástæðu, sem birtist á verkmiðanum. Evals sem athuga lifandi vefsíðuna halda verkmiðanum úti af Done fyrir alla þar til þær standast. <live>Staðfesting í beinni</live> útskýrir hvernig á að setja þær upp."
+      "Vinnuflæði er strangara. Það getur ekki fært verkmiða í Done á meðan Eval er ekki hakað, nema það hafi verið leyft í vinnuflæðinu með ástæðu, sem birtist á verkmiðanum. Evals sem athuga lifandi vefsíðuna halda verkmiðanum úti af Done fyrir alla þar til þær standast. <live>Staðfesting í beinni</live> útskýrir hvernig á að setja þær upp.",
+      "Ef staðfestingarnar hlaðast ekki skaltu velja Reyna aftur. Ef ekki tekst að bæta við staðfestingu á vefnum geturðu breytt heitinu eða aðferðinni áður en þú reynir aftur. Ef ekki tekst að vista tengil á vefnum skaltu opna ritilinn aftur, leiðrétta tengilinn og reyna aftur."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Verkmiði er kláraður þegar hann nær <strong>Lokið</strong>-dálki.",
       "<strong>Stilla</strong> → <strong>Geyma allt lokið</strong> eða <strong>Geyma eldra en viku</strong> hreinsar kláruð verkefni út úr Lokið. Þau haldast kláruð og birtast aftur undir <strong>Sýna geymd</strong>, þar sem <strong>Taka úr geymslu</strong> skilar einu þeirra.",
-      "<strong>Hætta við verkefni</strong>, neðst á verkmiða, tekur hann af borðinu. Hætt við eða mistekinn verkmiði er hægt að setja aftur með <strong>Endurheimta</strong>."
+      "<strong>Hætta við verkefni</strong>, neðst á verkmiða, tekur hann af borðinu. Hætt við eða mistekinn verkmiði er hægt að setja aftur með <strong>Endurheimta</strong>. Verkmiðar sem mistókust fara aftur í vinnslu. Til að hætta við lokið verk skaltu fyrst færa verkmiðann í virkan dálk."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Yfirflokkur er verkmiði sem heldur öðrum verkmiðum á sama borði, þannig að stærra verk er hægt að fylgja eftir sem einu. Gerð er annaðhvort venjulegur verkmiði eða yfirflokkur, og er valið þegar gerðin er búin til."
     ],
     "items": [
-      "Til að setja verkmiða í yfirflokk velurðu <strong>Yfirflokk</strong> í verkmiðanum, eða dregur spjald hans yfir spjald yfirflokksins.",
-      "Yfirflokkur sýnir <strong>Verkmiða í þessum yfirflokki</strong> og hversu margir eru búnir. <strong>Bæta við verkmiða</strong> býr til nýjan inni í honum; <strong>Bæta við því sem er til…</strong> færir inn verkmiða sem þegar er á borðinu.",
-      "Yfirflokkur getur ekki verið inni í öðrum yfirflokki."
+      "Til að setja verkmiða í yfirflokk velurðu <strong>Yfirflokk</strong> í verkmiðanum, eða dregur spjald hans yfir spjald yfirflokksins. Sláðu inn að minnsta kosti tvo stafi eða númer verkbeiðni og veldu úr nýju niðurstöðunum.",
+      "Yfirflokkur sýnir <strong>Verkmiða í þessum yfirflokki</strong> og hversu margir eru búnir. <strong>Bæta við verkmiða</strong> býr til nýjan inni í honum; <strong>Bæta við því sem er til…</strong> færir inn verkmiða sem þegar er á borðinu. Verkmiðar hlaðast inn 25 í einu. Ef næsta síða hleðst ekki inn skaltu reyna aftur neðst á listanum. Til að færa verkmiða upp eða niður skaltu nota örvarnar við hliðina á honum eða opna valmynd hans í símanum.",
+      "Yfirflokkur getur ekki verið inni í öðrum yfirflokki. Ekki er hægt að bæta verkmiðum við yfirflokk sem mistókst, var hætt við eða settur í geymslu."
     ]
   },
   "dependencies": {
     "title": "Tengsl milli verkmiða",
     "text": [
-      "Tengsl segja að einn verkmiði bíði eftir öðrum. Verkmiði getur beðið eftir mörgum öðrum og margir geta beðið eftir honum, líka á milli verkefna í teyminu þínu."
+      "Tengsl segja að einn verkmiði bíði eftir öðrum. Verkmiði getur beðið eftir mörgum öðrum og margir geta beðið eftir honum, líka á milli verkefna í teyminu þínu.",
+      "Leitarniðurstöðurnar sýna í hvaða dálki á töflunni hver verkmiði er, eða stöðu hans ef hann er ekki í neinum dálki. Ef ekki tekst að bæta við tengslum milli verkmiða helst leitarglugginn opinn og sýnir ástæðuna."
     ],
     "steps": [
       "Opnaðu verkmiðann og finndu <strong>Depends on</strong>.",
-      "Veldu <strong>Add dependency</strong>, leitaðu eftir titli eða númeri og veldu verkmiða. Endurtaktu fyrir hvern og einn.",
+      "Veldu <strong>Add dependency</strong>, leitaðu eftir titli eða númeri og veldu verkmiða. Endurtaktu fyrir hvern og einn. Ef leitin mistekst geturðu reynt aftur án þess að slá textann inn á ný.",
       "Til að taka tengsl burt velurðu <strong>Remove</strong> við hliðina (kross í síma)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Merkimiðar",
     "text": [
-      "Merkimiðar eru tögg til að raða verkmiðum: verslun, viðskiptavinur, teymi. Þeir tilheyra borðinu. Bættu þeim við úr verkmiða, eða í <strong>Stillingar borðs…</strong> → <strong>Merkimiðar</strong> með <strong>Nýr merkimiði</strong>, þar sem hvern merkimiða er hægt að endurnefna, lita upp á nýtt eða eyða."
+      "Merkimiðar eru tögg til að raða verkmiðum: verslun, viðskiptavinur, teymi. Þeir tilheyra borðinu. Bættu þeim við úr verkmiða, eða í <strong>Stillingar borðs…</strong> → <strong>Merkimiðar</strong> með <strong>Nýr merkimiði</strong>, þar sem hvern merkimiða er hægt að endurnefna, lita upp á nýtt eða eyða. Í verkbeiðni á vefnum geturðu slegið inn hluta af heiti til að leita í merkimiðum borðsins áður en þú býrð til nýjan. Ef merkimiði í drögunum er ekki lengur í boði skaltu fjarlægja hann áður en þú stofnar verkbeiðnina. Í símanum opnarðu merki verkbeiðninnar og slærð inn heiti fyrsta merkisins. Á vefnum skaltu velja merki eða ýta á Enter til að búa til nýtt og slá svo inn næsta heiti. Listinn lokast þegar þú ferð í annan reit."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Fyrir val bætirðu við valkostunum. Kveiktu á <strong>Sýna á spjaldi</strong> til að sjá gildið á borðinu."
     ],
     "after": [
-      "Gerð reits er ekki hægt að breyta þegar hann er til; bættu frekar við nýjum reit. Ef reit er eytt er gildi hans fjarlægt af hverjum verkmiða í verkefninu."
+      "Gerð reits er ekki hægt að breyta þegar hann er til; bættu frekar við nýjum reit. Ef reit er eytt er gildi hans fjarlægt af hverjum verkmiða í verkefninu. Valmöguleiki sem tekinn hefur verið úr notkun sést áfram á þeim verkbeiðnum þar sem hann var vistaður þar til þú fjarlægir hann eða skiptir honum út."
     ]
   },
   "agents": {

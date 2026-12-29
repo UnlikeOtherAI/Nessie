@@ -380,6 +380,8 @@
       "noMatches": "Nástrojům neodpovídá „{{query}}“.",
       "enableSection": "Zapnout všechny nástroje sekce {{section}}",
       "disableSection": "Vypnout všechny nástroje sekce {{section}}",
+      "enableEditable": "Zapnout nástroje sekce {{section}}, které můžete měnit",
+      "disableEditable": "Vypnout nástroje sekce {{section}}, které můžete měnit",
       "sectionState": "V sekci {{section}} je zapnuto {{enabled}} z {{total}} nástrojů"
     },
     "model": "Model",
@@ -662,6 +664,7 @@
     "schedule": "plán",
     "scheduleCreateFailed": "Plán se nepodařilo vytvořit.",
     "scheduleChannel": "Kanál",
+    "scheduleHoursError": "Zadejte méně než 100 000 hodin. Po zaokrouhlení musí být interval alespoň jedna minuta.",
     "scheduleEveryHours": "Každých (hodin)",
     "scheduling": "Plánování…",
     "scheduledTriggerDescription": "Spouští tuto šablonu úkolů podle opakujícího se plánu.",

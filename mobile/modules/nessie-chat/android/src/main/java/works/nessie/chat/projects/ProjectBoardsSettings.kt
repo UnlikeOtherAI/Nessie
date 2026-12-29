@@ -59,16 +59,17 @@ internal fun ProjectBoardsSettings(
         }
     }
 
+    val saving = actions.busy == "create-board"
     NessieSheet(
         title = session.proj("boards.create.title"),
         isPresented = creating,
-        onClose = { creating = false },
+        onClose = { if (!saving) creating = false },
         subtitle = session.proj("boards.create.description"),
         size = NessieSheetSize.Large,
         confirm = NessieSheetAction(
             title = session.proj("boards.create.submit"),
             enabled = name.isNotBlank() && actions.busy == null,
-            isLoading = actions.busy == "create-board",
+            isLoading = saving,
         ) {
             val body = JSONObject().put("name", name.trim())
             if (icon.isNotBlank()) body.put("iconEmoji", icon.trim())
@@ -83,12 +84,12 @@ internal fun ProjectBoardsSettings(
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
         NessiePageMargin {
             NessieFormField(session.proj("common.name"), isRequired = true) {
-                NessieTextField(name, { name = it }, session.proj("boards.create.placeholder"))
+                NessieTextField(name, { name = it }, session.proj("boards.create.placeholder"), enabled = !saving)
             }
         }
         NessiePageMargin {
             NessieFormField(session.proj("boardSettings.icon"), help = session.proj("boards.create.iconHelp")) {
-                NessieTextField(icon, { icon = it }, session.proj("boardIcon.choose"))
+                NessieTextField(icon, { icon = it }, session.proj("boardIcon.choose"), enabled = !saving)
             }
         }
         NessiePageMargin {
@@ -102,6 +103,7 @@ internal fun ProjectBoardsSettings(
                             it.id, session.proj("boards.create.copyColumns", "name" to session.projBoardName(it)),
                         )
                     },
+                    enabled = !saving,
                 )
             }
         }

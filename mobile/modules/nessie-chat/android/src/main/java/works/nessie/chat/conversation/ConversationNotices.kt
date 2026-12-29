@@ -105,7 +105,7 @@ internal fun ConversationCreditNotice(session: PageSession) {
     }
     // Coming back from billing, or after a minute: the person's role may have changed meanwhile.
     RefreshVisiblePage(session, capability.loading, 60_000L, actions::refresh)
-    NessieNotice(t("We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."),
+    NessieNotice(t("We’ve run out of tokens. AI requests can resume once a billing manager adds credits."),
         tone = NessieTone.Warning) {
         val value = capability.value
         when {

@@ -87,7 +87,7 @@
       "heading": "A csatlakozás egy gépet igazol, és egy személy megerősíti",
       "twoSided": "A csatlakozás kétoldalú igazolás. A Nessie Computer a Nessie-től egy nyolcjegyű párosítókódot kér, amely tíz percig érvényes és egyszer használható; a Nessie csak azt tartja meg, ami ahhoz kell, hogy megtalálja ezt a próbálkozást. A kód lejárata nem szakítja meg a már párosított számítógép kapcsolatát.",
       "machine": "A gépen a Nessie Computer Ed25519 kulcspárt generál, azt csak a tulajdonos számára hozzáférhető, az operációs rendszer által védett tárolóban tárolja, és a pontos aláírt kérést lemezre írja <em>mielőtt</em> bármilyen hálózati hívást tenne — így egy elveszett válasz ugyanazzal az előkészített kulccsal újrapróbálható, nem pedig csendben kétszer csatlakozik. A Nessie a nyilvános kulcsot és annak ujjlenyomatát tárolja. A privát kulcsot soha nem tárolja.",
-      "confirm": "Nyisd meg a <strong>Számítógép hozzáadása</strong> menüt a <strong>Számítógépek</strong> alatt, vagy kövesd az alkalmazás <strong>Nessie megnyitása a befejezéshez</strong> utasítását. Írd be a kódot, és csatlakoztatás előtt ellenőrizd a megjelenő számítógépet és csapatot.",
+      "confirm": "Nyisd meg a <strong>Számítógép hozzáadása</strong> menüt a <strong>Számítógépek</strong> alatt, vagy kövesd az alkalmazás <strong>Nessie megnyitása a befejezéshez</strong> utasítását. Írd be a kódot, és csatlakoztatás előtt ellenőrizd a megjelenő számítógépet és csapatot. Ha a megosztás sikertelen, újra próbálkozhatsz anélkül, hogy ismét ki kellene választanod a személyeket. Újracsatlakozáskor a meglévő jogosultságok megmaradnak. A számítógép oldalán a Személyek lapon módosíthatja őket.",
       "lostKey": "Egy gép, amely elveszíti a kulcsát, nem szerezheti vissza a nyilvántartását. Szétkapcsolják, és új számítógépként újra csatlakoztatják. A kulcscsere ezzel szemben egyetlen tranzakció, amelyet a régi és az új kulcs is aláír."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Számítógépek megkeresése",
     "text": [
-      "Válaszd ki a csapatodat, majd nyisd meg az <strong>Admin</strong> › <strong>Számítógépek</strong> menüt, vagy nyisd meg az avatármenüt, és válaszd a <strong>Saját beállítások</strong> › <strong>Saját számítógépek</strong> lehetőséget. Ha még nem csatlakoztattál számítógépet, a telepítési lapra kerülsz. A már veled megosztott gépek megtekintéséhez válaszd a <strong>Számítógépek</strong> lehetőséget.",
-      "A lista minden számítógép állapotát, utolsó észlelési idejét, használati módját és a megnyitható munkamenetek számát mutatja. A <strong>Sajátjaim</strong> jelöli a te általad csatlakoztatott gépet. A megosztott számítógép a tulajdonosát, csapatát vagy azt a projektet nevezi meg, amelyhez van hozzáférésed."
+      "Válaszd ki a csapatodat, majd nyisd meg az <strong>Admin</strong> › <strong>Számítógépek</strong> menüt, vagy nyisd meg az avatármenüt, és válaszd a <strong>Saját beállítások</strong> › <strong>Saját számítógépek</strong> lehetőséget. A veled megosztott számítógépek a beállítási lépések felett jelennek meg. Ha a lista nem töltődik be, válaszd az <strong>Újra</strong> lehetőséget.",
+      "A lista minden számítógép állapotát, utolsó észlelési idejét, használati módját és a megnyitható munkamenetek számát mutatja. A <strong>Sajátjaim</strong> jelöli a te általad csatlakoztatott gépet. A megosztott számítógép a tulajdonosát, csapatát vagy azt a projektet nevezi meg, amelyhez van hozzáférésed. A megosztási menü csak akkor jelenik meg, ha jogosult a számítógép kezelésére."
     ],
     "items": [
-      "A <strong>Áttekintés</strong> megnyitásához nyiss meg egy sort; itt láthatod a számítógép kapcsolatállapotát és képességeit. A számítógépeid munkameneteinek megkereséséhez használd a fejlécben a <strong>Munkamenetek</strong> lehetőséget.",
+      "Nyiss meg egy sort. Az <strong>Áttekintés</strong> lapon láthatod a kapcsolat állapotát és a gép képességeit. Az összes munkamenethez válaszd a lista oldalán a <strong>Számítógépes munkamenetek</strong> lehetőséget. Ha nem töltődnek be a további munkamenetek, válaszd az <strong>Újra</strong> lehetőséget a hiányzó oldal betöltéséhez. Ha nincs újabb betölthető oldal, a gomb eltűnik, és a betöltött munkamenetek láthatók maradnak.",
       "Egy projekt számítógépeihez nyisd meg a projekt <strong>Beállítások</strong> › <strong>Számítógépek</strong> menüt. Ha egy helyi mappamódosítás jóváhagyásodra vár, a lista fölött használd a <strong>Módosítások áttekintése</strong> lehetőséget.",
-      "Az <strong>Online</strong> azt jelenti, hogy a gép csatlakoztatva van. A hozzáférés ellenőrzéséhez nézd meg a számítógép oldalán a <strong>Személyek</strong> és <strong>Ügynökök</strong> lapot. Ha a gép <strong>Offline</strong> vagy <strong>Kikapcsolva</strong>, kövesd a <recovery>Számítógép visszahozása online állapotba</recovery> útmutatót."
+      "Az <strong>Online</strong> azt jelenti, hogy a gép csatlakoztatva van. A hozzáférés ellenőrzéséhez nézd meg a számítógép oldalán a <strong>Személyek</strong> és <strong>Ügynökök</strong> lapot. Ha a gép <strong>Offline</strong> vagy <strong>Kikapcsolva</strong>, kövesd a <recovery>Számítógép visszahozása online állapotba</recovery> útmutatót.",
+      "Ha a munkamenetek listája üres, kérjen meg egy, a számítógéphez hozzáférő ügynököt egy munkamenet indítására. Ha a Nessie a T3 Code-ra vár, hagyja futni a T3 Code és a Nessie Computer alkalmazást. Ha forrást választ, a munkamenetek hiányáról szóló üzenet csak erre a forrásra vonatkozik."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Nyissa meg a számítógépet a <strong>Számítógépek</strong> menüpontból.",
       "Az átnevezéshez nyomja meg a nevet az oldal tetején, írja be az új nevet, és erősítse meg. Csak a számítógép adminisztrátorai nevezhetik át.",
       "Olvassa el az <strong>Áttekintés</strong> fülön a <strong>Most</strong> részt: a számítógép állapotát és a futó munkamenetek számát. A <strong>Munkamenetek megtekintése</strong> megnyitja őket.",
-      "Olvassa el a <strong>Beállítva a Nessie-ben</strong> részt: a nevet, az <strong>Ügynökök, amelyek használhatják</strong> és a <strong>Ki használhatja</strong> mezőket. Az adminisztrátorok az <strong>Ügynökök kiválasztása</strong> és a <strong>Módosítás</strong> gombokkal módosíthatják őket.",
+      "Olvassa el a <strong>Beállítva a Nessie-ben</strong> részt: a nevet, az <strong>Ügynökök, amelyek használhatják</strong> és a <strong>Ki használhatja</strong> mezőket. Az adminisztrátorok az <strong>Ügynökök kiválasztása</strong> és a <strong>Módosítás</strong> gombokkal módosíthatják őket. Ha a hozzáférési beállítások nem töltődnek be, válassza az <strong>Újra</strong> lehetőséget. Így láthatja, mely módosításokat mentette a rendszer.",
       "Olvassa el a <strong>Beállítva rajta</strong> utáni, a számítógép nevét követő részt, amely azt mutatja, mi van engedélyezve magon a gépen: <strong>Mappák, amelyeket az ügynökök olvashatnak</strong>, <strong>Programok, amelyeket az ügynökök futtathatnak (parancssori eszközök)</strong>, <strong>Alkalmazások, amelyeket az ügynökök használhatnak</strong> és <strong>Ezen a számítógépen futó MI</strong>. Ezeket a gépen futó Nessie Computerben módosítja, nem a Nessie-ben, és a listákat csak a számítógép adminisztrátorai látják."
     ],
     "after": [
-      "A Nessie Desktopban az a számítógép, amelyet éppen használ, a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget is kínálja."
+      "A Nessie Desktopban az a számítógép, amelyet éppen használ, a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget is kínálja. Ha az állapot nem töltődik be, az <strong>Újra</strong> gombbal a művelet megismétlése nélkül ellenőrizheti."
     ]
   },
   "activity": {

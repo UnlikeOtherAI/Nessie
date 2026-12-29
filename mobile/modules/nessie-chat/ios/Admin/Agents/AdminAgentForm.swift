@@ -3,6 +3,7 @@ import SwiftUI
 /// The settings of one agent, new or existing: what they are, what may be chosen, and where the assistant writes.
 @MainActor final class AdminAgentForm: ObservableObject {
   enum Saving { case idle, saving, saved, failed }
+  private enum PrivateRead { case loading, ready, failed }
   struct Level {
     let option: AdminAgentOption
     let offer: ChatValue
@@ -21,6 +22,7 @@ import SwiftUI
   /// What the assistant changed and nobody has agreed to yet.
   @Published var proposed: Set<AdminAgentSetting> = []
   @Published var proposedTools: [String: Bool] = [:]
+  @Published var pendingToolSelection: Set<String>?
   @Published var saving = Saving.idle
   @Published var problem: String?
   @Published var canRetry = true
@@ -33,6 +35,8 @@ import SwiftUI
 
   @Published private(set) var tiers: AdminAgentTiers?
   @Published private(set) var tiersSettled = false
+  @Published private(set) var retryingLevels = false
+  @Published private(set) var retryingCatalogue = false
   @Published private(set) var catalogueSettled = false
   @Published private(set) var modelProblem: String?
   @Published private(set) var toolCatalog: AdminAgentToolCatalog?
@@ -40,9 +44,12 @@ import SwiftUI
   @Published private(set) var organizationModels = false
   @Published private var catalogue: [AdminAgentOption] = []
   @Published private var owned: [AdminAgentOption] = []
+  @Published private var privateRead = PrivateRead.loading
+  @Published var privateModelRetry = 0
 
   // What saving needs to remember between two writes.
   var stored: AdminAgentDraft
+  var beforeProposal = AdminAgentDraft()
   var refused = AdminAgentDraft()
   var touched: Set<AdminAgentSetting> = []
   var failed: Set<AdminAgentSetting> = []
@@ -136,7 +143,15 @@ extension AdminAgentForm {
     return AdminAgentTier(rawValue: agent.value["modelTier"].text)
   }
   var personalPlan: Bool { draft.model.provider == "executor/chatgpt" }
-  var loadingModels: Bool { !tiersSettled || !catalogueSettled && options.isEmpty }
+  var privateModelsFailed: Bool { privateCreate && privateRead == .failed }
+  var catalogueFailure: String? { !privateCreate && catalogue.isEmpty ? modelProblem : nil }
+  var modelListUnread: Bool {
+    privateCreate ? privateRead != .ready : !catalogueSettled || catalogueFailure != nil
+  }
+  var loadingModels: Bool {
+    let waiting = privateCreate ? privateRead == .loading : !catalogueSettled
+    return !tiersSettled || waiting && options.isEmpty
+  }
   var noTierOffered: Bool { tiersSettled && tiers?.offers.isEmpty == true }
   var selected: AdminAgentOption? { option(for: draft.model) }
 
@@ -218,6 +233,23 @@ extension AdminAgentForm {
     return matches.first
   }
 
+  /// The private creation list takes precedence over the shared catalogue. Update both
+  /// after the computer accepts the window, without restoring a choice the person left.
+  func entered(_ key: AdminAgentModelKey, tokens: Int) {
+    func updated(_ option: AdminAgentOption) -> AdminAgentOption {
+      guard option.key == key, option.needsContext else { return option }
+      var result = option
+      result.context = tokens
+      result.contextSource = "entered"
+      return result
+    }
+    catalogue = catalogue.map(updated)
+    owned = owned.map(updated)
+    guard let current = selected, current.key == key, current.needsContext, !current.disabled else { return }
+    needsReselect = agent != nil
+    choose(current)
+  }
+
   func loadModels() async {
     async let own: Void = loadCatalogue()
     async let levels: Void = loadTiers()
@@ -241,17 +273,40 @@ extension AdminAgentForm {
     catalogueSettled = true
   }
 
+  func retryCatalogue() async {
+    guard catalogueFailure != nil, !retryingCatalogue else { return }
+    retryingCatalogue = true
+    defer { retryingCatalogue = false }
+    await loadCatalogue()
+    if !Task.isCancelled { await checkComputer() }
+  }
+
   private func loadTiers() async {
     let path = AdminAgentPath.query("/api/v1/inference/tiers", [("agentId", agent?.id ?? "")])
     if let answer = try? await session.get(path) { tiers = AdminAgentTiers(answer) }
     if !Task.isCancelled { tiersSettled = true }
   }
 
+  func retryLevels() async {
+    guard tiers == nil, tiersSettled, !retryingLevels else { return }
+    retryingLevels = true
+    defer { retryingLevels = false }
+    await loadTiers()
+    if !Task.isCancelled { presetModel() }
+  }
+
   /// The models only their owner may use, for an agent only its owner will see.
   func loadOwned() async {
     guard privateCreate, owned.isEmpty else { return }
+    privateRead = .loading
     let answer = try? await session.get("/api/v1/agents/models?scope=private_create")
-    owned = answer?.items.map(AdminAgentOption.init).filter { $0.source != "ledger" } ?? []
+    guard !Task.isCancelled else { return }
+    guard let answer else {
+      privateRead = .failed
+      return
+    }
+    owned = answer.items.map(AdminAgentOption.init).filter { $0.source != "ledger" }
+    privateRead = .ready
   }
 
   /// The tools a new agent can be given from the start.
@@ -279,6 +334,7 @@ extension AdminAgentForm {
   private func checkComputer() async {
     guard let agent, let selected, selected.usesComputer else { return }
     let reason = try? await session.get(AdminAgentPath.agent(agent.id, "/availability"))["reason"].text
+    guard !Task.isCancelled, self.selected?.key == selected.key else { return }
     needsReselect =
       reason == "needs_reauthorization" || (selected.teamCodex || selected.ownCodex) && reason == "policy_denied"
   }
@@ -292,16 +348,20 @@ extension AdminAgentForm {
     }
   }
 
-  /// What stopped the models from being offered, when that leaves nothing to choose.
-  var modelRefusal: String? {
-    if modelOnly, funding == .null { return adminText("settingsConnections.funding.failed") }
-    return options.isEmpty ? modelProblem : nil
+  var fundingRefusal: String? {
+    modelOnly && funding == .null ? adminText("settingsConnections.funding.failed") : nil
   }
 }
 
 // Making the agent.
 extension AdminAgentForm {
+  var waitingForTools: Bool { toolCatalog == nil && !draft.tools.isEmpty }
+
   var blocker: String? {
+    if waitingForTools { return toolProblem ?? adminText("agents.designer.tools.loading") }
+    if selected?.requiresContextEntry == true {
+      return adminText("settingsConnections.localInference.context.required")
+    }
     if personalPlan, draft.effort == AdminAgentEffort.none.rawValue {
       return adminText("agentPage.config.personalEffortRequired")
     }
@@ -326,7 +386,7 @@ extension AdminAgentForm {
     if !picture.isEmpty { body["avatarAttachmentId"] = picture }
     let instructions = draft.instructions.agentTrimmed
     if !instructions.isEmpty { body["systemPrompt"] = instructions }
-    let policy = AdminAgentToolPolicy.build(toolCatalog?.tools ?? [], draft.tools)
+    guard let policy = AdminAgentToolPolicy.forCreation(toolCatalog, draft.tools) else { return nil }
     if !policy.isEmpty { body["toolPolicy"] = policy }
     if selected.usesComputer {
       let lent = lends(selected) && draft.lent == selected.key

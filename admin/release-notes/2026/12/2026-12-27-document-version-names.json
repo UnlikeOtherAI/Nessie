@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Start each version with a fresh name",
+  "changes": [
+    "The document editor clears the name after you save or cancel. An empty name uses a label in your language in documents and spreadsheets."
+  ]
+}

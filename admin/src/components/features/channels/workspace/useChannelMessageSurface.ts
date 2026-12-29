@@ -20,6 +20,7 @@ import {
   type MessageUserIdentity,
 } from '../channel-participants'
 import { buildFeedItems } from '../channel-feed'
+import { channelRoomControls } from '../channel-room-controls'
 import { channelComposerDraftKey } from '../composer-draft'
 import { useComposerPolicy } from '../composer-policy'
 import { useAgentLivenessHint } from '../useAgentLivenessHint'
@@ -156,8 +157,10 @@ export const useChannelMessageSurface = ({
   })
 
   const kelpieComposer = useKelpieComposer(activeThreadId)
+  const room = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
+  const canPostToThread = room.canPost && postingReady && !firstMessage && Boolean(activeThreadId)
   const composer = useChannelComposer({
-    activeChannel,
+    activeChannel: canPostToThread || firstMessage ? activeChannel : null,
     activeThreadId,
     currentUserId,
     draftKey: firstMessage
@@ -176,7 +179,7 @@ export const useChannelMessageSurface = ({
     takeFiles ?? composer.attachments.addFiles,
     composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext && !takeFiles),
   )
-  const messageActions = useChannelMessageActions(activeThreadId)
+  const messageActions = useChannelMessageActions(canPostToThread && visibleActiveTab === 'messages' ? activeThreadId : undefined)
   const cancelEdit = messageActions.cancelEdit
   const shareRestricted = useShareRestrictedMessage(activeThreadId)
   const feedScroll = useStickToBottom(
@@ -191,9 +194,11 @@ export const useChannelMessageSurface = ({
       pageCount: threadMessagePageCount,
     },
   )
+  const visibleThreadId = visibleActiveTab === 'messages' && !firstMessage && !replyThread.openRootMessageId
+    ? activeThreadId : undefined
   const messageJump = useMessageJump({
     container: feedScroll.container,
-    enabled: Boolean(activeThreadId) && visibleActiveTab === 'messages' && !replyThread.openRootMessageId,
+    enabled: Boolean(visibleThreadId),
     loaded: threadMessagePageCount > 0 && !threadMessagesArePlaceholder,
     messages: threadMessages,
     scopeKey: activeThreadId ?? '',
@@ -207,7 +212,7 @@ export const useChannelMessageSurface = ({
       pageCount: threadMessagePageCount,
     },
   })
-  const search = useChannelMessageSearch(activeChannel?.id, messageJump)
+  const search = useChannelMessageSearch(activeChannel, visibleThreadId, messageJump)
   const resetSearch = search.resetSearch
   const joinChannel = useJoinChannel()
 
@@ -282,6 +287,7 @@ export const useChannelMessageSurface = ({
 
   return {
     browserThreadId,
+    canPostToThread,
     channelLiveness,
     chatDrop,
     composer,
@@ -292,20 +298,21 @@ export const useChannelMessageSurface = ({
     feedItems: buildFeedItems(threadMessages),
     feedScroll,
     fetchOlderThreadMessages,
-    hasOlderThreadMessages,
     hasRespondingAgent,
-    isLoadingOlderThreadMessages,
+    history: {
+      hasOlder: Boolean(hasOlderThreadMessages),
+      isLoadingOlder: isLoadingOlderThreadMessages,
+      olderLoadFailed: olderThreadMessagesFailed,
+      retryOlder: feedScroll.loadOlder,
+    },
     joinChannel,
     messageActions,
     mentionEntities,
     messagesQuery,
-    olderThreadMessagesFailed,
-    oversizePaste: composer.oversizePaste,
     pendingMessages,
     renderContent,
     replyThread,
     search,
-    setOversizePaste: composer.setOversizePaste,
     shareRestricted,
     threadMessagePageCount,
     threadMessages,

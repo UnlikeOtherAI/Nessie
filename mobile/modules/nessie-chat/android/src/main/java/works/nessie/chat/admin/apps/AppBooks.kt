@@ -24,44 +24,60 @@ import works.nessie.ui.*
 /** Which Xero account keeps the team's books. Setup is offered inside a team that is not a family. */
 @Composable
 internal fun AppBooksBlock(session: AdminSession, app: JSONObject) {
-    var selected by remember { mutableStateOf("") }
     if (session.viewer.teamId.isEmpty() || session.viewer.teamInterface == "family") return
     val connections = app.rows("connections")
-    val wanted = selected.ifEmpty { session.query["connection"].orEmpty() }
-    val connection = connections.firstOrNull { it.id == wanted } ?: connections.firstOrNull()
     fun homonym(name: String) = connections.count { it.text("displayName") == name } > 1
     AppsStack {
         NessieSectionHeader(session.adminText("apps.books.title"))
         AppsProse(session.adminText("apps.books.explanation"))
         AppsProse(session.adminText("apps.books.nativeIndependent"))
-        if (connection == null) {
+        if (connections.isEmpty()) {
             NessiePageMargin { NessieNotice(session.adminText("apps.books.connectFirst")) }
             if (app.appsBool("availableForNewConnections") != false) {
                 AppsAction(session.adminText("apps.app.connect")) { session.open(AppsCard.path(app, "connect")) }
             }
         } else {
+            var choice by remember(session.viewer.teamId, session.route.path) {
+                mutableStateOf(AppBooksChoice(connections.first().id, session.query))
+            }
+            val connection = choice.connection(connections)
             val title = session.adminText("apps.books.connection")
             NessiePageMargin {
-                NessieFormField(title) {
+                NessieFormField(title, error = if (connection == null) {
+                    AppBooksCopy.message(session, "connectionMissing")
+                } else null) {
                     NessieSelect(
-                        title, connection.id, { selected = it },
+                        if (connection == null) session.adminText("apps.app.unavailable") else title,
+                        connection?.id, { choice = AppBooksChoice(it) },
                         connections.map {
                             val name = it.text("displayName")
                             NessieOption(it.id, if (homonym(name)) "$name · ${it.id}" else name)
                         },
+                        hasError = connection == null,
                     )
                 }
             }
-            key(connection.id) {
+            if (connection == null) {
+                AppsAction(session.adminText("apps.books.openAccounts")) {
+                    session.open(AppsCard.path(app, "accounts"))
+                }
+            } else key(connection.id) {
                 AppBooksConnection(
                     session, app, connection.id, connection.text("displayName"),
                     disambiguate = homonym(connection.text("displayName")),
-                    proposalId = if (connection.id == session.query["connection"]) session.query["proposal"]
-                    else null,
+                    proposalId = choice.proposalId,
                 )
             }
         }
     }
+}
+
+/** Keep the chosen account through refreshes. A manual choice leaves the linked request behind. */
+internal class AppBooksChoice(firstId: String, query: Map<String, String> = emptyMap()) {
+    private val connectionId = query["connection"] ?: firstId
+    val proposalId = if ("connection" in query) query["proposal"] else null
+
+    fun connection(rows: List<JSONObject>): JSONObject? = rows.firstOrNull { it.id == connectionId }
 }
 
 /** The words and places shared by the books setup and its requests. */

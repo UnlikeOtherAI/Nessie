@@ -67,3 +67,20 @@ in CI. Evidence lives outside the checkout under
 A live GitHub account remains necessary to verify the deployment's actual
 connector and provider permissions. Fixture checks do not claim that sign-in or
 an installed computer upgrade was exercised.
+
+## Repository search recovery
+
+Use `/e2e/dev/index.html?page=ci&ci=ready&ciSearch=recovery` on web
+(`checkRepositorySearch` in `admin/e2e/dev/ci-search.mjs`). The installed
+[Dev fixture](dev-native.md) uses the same recorded replies with
+`DEV_NATIVE_FIXTURE=1` and `DEV_NATIVE_CI_RECOVERY=1`. Start with no selections.
+
+1. Open **Failing CI**. Choose repositories on web. Enter `UnlikeOtherAI`.
+   The first search is incomplete with zero rows. Show the incomplete notice,
+   never the no-matches message.
+2. Retry the same search. A failed read offers another retry without retyping.
+3. Retry, select **UnlikeOtherAI/Nessie** in the partial results, then retry
+   again. All three results appear with that repository still selected.
+4. Enter `absent`. Only the selected repository remains. This complete empty
+   reply shows the no-matches message. Deselect the repository to restore the
+   original fixture preferences. Leave external links untouched.

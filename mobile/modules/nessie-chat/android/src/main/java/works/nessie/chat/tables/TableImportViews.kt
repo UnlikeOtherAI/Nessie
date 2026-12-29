@@ -86,8 +86,19 @@ private fun TableImportSteps(
     model.problem?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
     if (model.gettingReady) NessieSpinner(label = session.tables("transfer.import.progress.gettingReady"))
     when (val stage = model.stage) {
-        TableImportStage.Closed -> Unit
-        TableImportStage.Source -> TableStack {
+        is TableImportStage.ReadFailed -> NessiePageMargin {
+            NessieErrorState(
+                stage.sentence, layout = NessieStateLayout.Inline,
+                onRetry = { scope.launch { model.resume(stage.link) } },
+            )
+        }
+        TableImportStage.Source, is TableImportStage.PreviewFailed -> TableStack {
+            if (stage is TableImportStage.PreviewFailed && model.problem == null) {
+                NessieErrorState(
+                    stage.sentence, layout = NessieStateLayout.Inline,
+                    onRetry = { scope.launch { model.retryPreview() } },
+                )
+            }
             NessieText(session.tables("transfer.import.source.title"), role = NessieTextRole.Heading)
             NessieButton(
                 session.tables(
@@ -98,22 +109,37 @@ private fun TableImportSteps(
             )
             NessieButton(
                 session.tables("transfer.import.source.documents"), onClick = { scope.launch { model.browse() } },
-                icon = NessieIconName.FileText, fullWidth = true,
+                icon = NessieIconName.FileText, fullWidth = true, enabled = !model.busy,
             )
         }
         TableImportStage.Documents -> {
-            TableStack {
-                NessieFormField(session.tables("transfer.import.source.space")) {
-                    NessieSelect(
-                        session.tables("transfer.import.source.space"), model.spaceId.ifEmpty { null },
-                        { scope.launch { model.chooseSpace(it) } },
-                        model.spaces.map { NessieOption(it.id, it.name) },
-                    )
+            val directory = model.directory
+            if (directory.spaces.isNotEmpty()) {
+                TableStack {
+                    NessieFormField(session.tables("transfer.import.source.space")) {
+                        NessieSelect(
+                            session.tables("transfer.import.source.space"), directory.spaceId,
+                            { scope.launch { model.browse(it) } },
+                            directory.spaces.map { NessieOption(it.id, it.title) },
+                        )
+                    }
                 }
             }
-            if (model.documents.isNotEmpty()) {
-                NessieSection(title = session.tables("transfer.import.source.document")) {
-                    model.documents.forEach { document ->
+            val failure = directory.failure
+            when {
+                directory.pending != null -> NessieSpinner()
+                failure != null -> NessiePageMargin {
+                    val spaceId = directory.spaceId
+                    NessieErrorState(
+                        failure, layout = NessieStateLayout.Inline,
+                        onRetry = { scope.launch { model.browse(spaceId) } },
+                    )
+                }
+                directory.documents.isEmpty() -> NessieEmptyState(
+                    session.tables("importPicker.empty"), icon = NessieIconName.FileText,
+                )
+                else -> NessieSection(title = session.tables("transfer.import.source.document")) {
+                    directory.documents.forEach { document ->
                         NessieListRow(
                             document.title,
                             leading = NessieRowLeading.Icon(NessieIconName.FileText, NessieTone.Neutral),
@@ -133,7 +159,10 @@ private fun TableImportSteps(
                 )
             }
         }
-        is TableImportStage.Review -> TableImportReview(session, model, stage.proposal)
+        // Reading replaces the review. Keep the preview job alive in the sheet's scope.
+        is TableImportStage.Review -> TableImportReview(session, model, stage.proposal) { first ->
+            scope.launch { model.setFirstRowIsHeadings(first) }
+        }
         is TableImportStage.Progress -> TableImportProgress(session, model, stage.imported, open)
     }
 }

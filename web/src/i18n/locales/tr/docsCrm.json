@@ -8,7 +8,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İnsanlar</strong> herkesi listeler. Satırı açarak her yaşam döngüsü aşamasını ayrı ayrı görün.",
+      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İnsanlar</strong> herkesi listeler. Yaşam döngüsü aşamalarını görmek için adın yanındaki oku seçin. Hiçbir aşama görünmüyorsa menüde nedeni açıklanır.",
       "<strong>Kişiler</strong> altında ayrıca <strong>CRM’inizde henüz yok</strong>, <strong>İletişim formları</strong>, <strong>Listeleriniz</strong> ve varsa <strong>Birleştirme önerileri</strong> bulunur.",
       "<strong>Clients</strong> › <strong>İşletmeler</strong>, şirketler için <strong>Tümü</strong>’ne ve onların dükkânları, ofisleri ve sahaları için <strong>Konumlar</strong>’a sahiptir.",
       "Bir konuşmada, yanındaki müşteri ayrıntılarında <strong>Kişiyi aç</strong> bulunur."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Ekibinizin CRM’i DeepCRM’dir ve ekibinize otomatik olarak bağlanır. Bir sayfa müşteri kayıtlarının kurulmadığını söylerse, bir ekip sahibi ya da yöneticisi <strong>CRM bağlantısını denetle</strong>’ye basar; bu, DeepCRM uygulama sayfasını açar."
+      "Ekibinizin CRM’i DeepCRM’dir ve ekibinize otomatik olarak bağlanır. Bir sayfa müşteri kayıtlarının kurulmadığını söylerse, bir ekip sahibi ya da yöneticisi <strong>CRM bağlantısını denetle</strong>’ye basar; bu, DeepCRM uygulama sayfasını açar. Ekibin müşteri kayıtları ayarlanmadan önce takvimde müşteri aradığınızda da bu mesaj görünür."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "İnsanları listelerde gruplayın",
     "text": [
-      "Bir liste, tek bir amaç için adlandırılmış bir kişi grubudur; örneğin atölye konukları ya da bir arama listesi. Bir kişi birden fazla listede olabilir ve ekibinizdeki herkes bunları görür. <strong>Kişiler</strong> › <strong>Yeni liste</strong>’nin yanındaki <strong>+</strong>’ya basın, bir <strong>Ad</strong> verin ve <strong>Liste oluştur</strong>’a basın. İnsanları satırlarındaki <strong>Listeye ekle</strong> ile ekleyin.",
+      "Bir liste, tek bir amaç için adlandırılmış bir kişi grubudur; örneğin atölye konukları ya da bir arama listesi. Bir kişi birden fazla listede olabilir ve ekibinizdeki herkes bunları görür. <strong>Kişiler</strong> › <strong>Yeni liste</strong>’nin yanındaki <strong>+</strong>’ya basın, bir <strong>Ad</strong> verin ve <strong>Liste oluştur</strong>’a basın. İnsanları satırlarındaki <strong>Listeye ekle</strong> ile ekleyin. Web sürümünde liste adını değiştirmek için adı seçin. Kaydetmek için Enter, iptal etmek için Esc tuşuna basın.",
       "Bir listenin sayfası, ona bir <newsletters>bülten</newsletters> ya da bir <outreach>toplu iletişim grubu</outreach> başlattığınız yerdir. Bir listeyi silmek, içindeki herkesi kişi olarak tutar."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "<strong>İnsanlar</strong>’dan birini açın. <strong>Genel bakış</strong> kim olduklarını, takiplerini, en son notu ve ilişkilerini gösterir. <strong>Zaman çizelgesi</strong> geçmiştir: <strong>Not ekle</strong>’ye ya da bir arama, toplantı ya da e-posta için <strong>Etkileşimi kaydet</strong>’e basın. <strong>Konuşmalar</strong>, kanallar boyunca onlarla yapılan her konuşmayı listeler; <strong>Ayrıntılar</strong> ise alanlarını tutar.",
       "Basın <strong>Ekleyin follow-up</strong> for something içiçinde do later. It appears içinde <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Bir adresi bir kayda bağlarken aramadan çıkmadan daha fazla sonuç görebilir veya kayıt oluşturabilirsiniz."
+      "Bir adresi bir kayda bağlarken aramadan çıkmadan daha fazla sonuç görebilir veya kayıt oluşturabilirsiniz. Kişileri bağlarken veya birleştirirken arama metnini değiştirdiğiniz anda önceki sonuçlar kaybolur. Arama başarısız olursa tekrar deneyebilirsiniz.",
+      "Bağlı e-posta adresleri veya telefon numaraları yüklenmezse kişinin kaydından tekrar deneyin. Diğer alanlar görünür kalır."
     ],
     "figure": {
       "alt": "CRM’de bir kişinin kaydı; ayrıntıları, yaşam döngüsü aşaması, takipleri ve en son notuyla.",
@@ -61,19 +62,19 @@
     "text": [
       "<strong>İşletmeler</strong> › <strong>Tümü</strong>’ne gidin ve <strong>İşletme ekle</strong>’ye basın. Bir işletme kaydının <strong>Ayrıntılar</strong>, <strong>Sonraki adımlar</strong> ve <strong>İlişkiler</strong> bölümleri vardır. CRM’iniz karşılık gelen kayıt türlerini kurduğunda, <strong>İnsanlar</strong> ve <strong>Konumlar</strong> onun çalışanlarını ve sahalarını gösterir. <strong>Konumlar</strong> altında <strong>Konum ekle</strong>, bir dükkânı, ofisi ya da sahayı kaydeder.",
       "<strong>Konumlar</strong>, ekibinizin CRM’inin bunlar için henüz ayarlanmadığını gösteriyorsa ekip sahibinden veya yöneticisinden <strong>Clients</strong> bölümünü açmasını isteyin. Ardından kurulum otomatik olarak tamamlanır.",
-      "Ekibinizdeki diğer işletmeleri ve konumları görmek için listenin altındaki düğmeleri kullanın.",
-      "Mevcut kayıtları görmek ya da bağlamak için <strong>İlişkiler</strong>’i açın. Her <strong>İlişki</strong>, kimin kiminle ilişkili olduğunu gösteren tek bir cümle olarak okunur: <strong>Kişiler → şurada çalışır → Harbour Bakery</strong>. <strong>Kişilerden seç</strong>’e basın, kişiyi seçin, ardından <strong>Kaydı bağla</strong>’ya basmadan önce <strong>Bu bağlanacak</strong> bölümünü kontrol edin. <strong>Değiştir</strong> aramayı yeniden açar; <strong>İptal</strong> ise bağlantı eklemeden kapatır. Bazı ilişkiler önce bir kayıt türü seçmenize izin verir. <strong>Bağlantıyı kaldır</strong> yalnızca bağlantıyı siler ve kaydı tutar. İlişki adları ve kayıt türleri CRM’inizden gelir. Aynı adlı tanımlar ayrı bağlantıları korur; aşağıda bağlı kayıtları kontrol edin ve hangi tanımı kullanacağınızdan emin değilseniz bir CRM yöneticisine sorun. Geçerli türdeki tüm kayıtlara göz atmak için <strong>Ayrıntılar</strong> → <strong>Kayıt dizinini aç</strong>’ı açın."
+      "Ekibinizdeki diğer işletmeleri ve konumları görmek için listenin altındaki düğmeleri kullanın. Liste yüklenmezse arama terimini yeniden girmeden tekrar deneyebilirsiniz.",
+      "Mevcut kayıtları görmek ya da bağlamak için <strong>İlişkiler</strong>’i açın. Her <strong>İlişki</strong>, kimin kiminle ilişkili olduğunu gösteren tek bir cümle olarak okunur: <strong>Kişiler → şurada çalışır → Harbour Bakery</strong>. <strong>Kişilerden seç</strong>’e basın, kişiyi seçin, ardından <strong>Kaydı bağla</strong>’ya basmadan önce <strong>Bu bağlanacak</strong> bölümünü kontrol edin. <strong>Değiştir</strong> aramayı yeniden açar; <strong>İptal</strong> ise bağlantı eklemeden kapatır. Bazı ilişkiler önce bir kayıt türü seçmenize izin verir. <strong>Bağlantıyı kaldır</strong> yalnızca bağlantıyı siler ve kaydı tutar. İlişki adları ve kayıt türleri CRM’inizden gelir. Aynı adlı tanımlar ayrı bağlantıları korur; aşağıda bağlı kayıtları kontrol edin ve hangi tanımı kullanacağınızdan emin değilseniz bir CRM yöneticisine sorun. Geçerli türdeki tüm kayıtlara göz atmak için <strong>Ayrıntılar</strong> → <strong>Kayıt dizinini aç</strong>’ı açın. CRM araması başarısız olursa aynı metin ve kayıt türüyle yeniden deneyin. Bağlantı değişmez."
     ]
   },
   "tidy": {
     "title": "Kayıtları düzenli tutun",
     "items": [
-      "<strong>CRM’inizde henüz yok</strong>, kayıtı olmadan size yazmış kişileri listeler. Onları doğru kişiye bağlamak için <strong>Bağla</strong>’ya ya da <strong>Kişi oluştur</strong>’a basın.",
-      "Açın <strong>Merge suggestions</strong> under <strong>Contacts</strong>, veya use card üzerinde <strong>Dashboard</strong>. Kontrol edin why records olur matched, such as bir paylaşılan telefon number, e-posta address veya ad. <strong>Merge</strong> opens bir review where siz choose which contact içiçinde keep. <strong>Unmerge</strong> undoes bir merge. <strong>Link</strong> opens contact so siz ebilir choose its CRM record. Dismiss bir suggestion içiçinde kaldır it şuradan open list.",
+      "<strong>CRM’inizde henüz yok</strong>, kayıtı olmadan size yazmış kişileri listeler. Onları doğru kişiye bağlamak için <strong>Bağla</strong>’ya ya da <strong>Kişi oluştur</strong>’a basın. Web sürümünde yeni bir arama başlattığınızda veya bir filtreyi değiştirdiğinizde önceki sonuçlar hemen kaybolur.",
+      "Açın <strong>Merge suggestions</strong> under <strong>Contacts</strong>, veya use card üzerinde <strong>Dashboard</strong>. Kontrol edin why records olur matched, such as bir paylaşılan telefon number, e-posta address veya ad. <strong>Merge</strong> opens bir review where siz choose which contact içiçinde keep. <strong>Unmerge</strong> undoes bir merge. <strong>Link</strong> opens contact so siz ebilir choose its CRM record. Dismiss bir suggestion içiçinde kaldır it şuradan open list. Bir öneriyi yeniden açmak için reddedilen öneriler listesinde bulun.",
       "Bir müşteri bir iletide yeni bir ayrıntı — yeni bir meslektaş, bir telefon numarası — bahsettiğinde, <strong>Bu iletide bulundu</strong> bloğu bunu eklemeyi önerir. <strong>Ekle</strong>’ye basın ya da kapatın.",
       "Kişiler ve İşletmeler’in en üstündeki <strong>Alanlar</strong>, bir ekip sahibinin ya da yöneticisinin üyelik numarası ya da sözleşme tarihi gibi özel alanlar eklemesini sağlar.",
       "Bir kişiyi ya da işletmeyi açın ve sayfa işlemlerinden <strong>Sil</strong>’i seçin (dar ekranlarda <strong>Diğer</strong> altında). Onaylayın; bu, kaydı silmeden etkin görünümlerden kaldırır. İlişki kuralları silmeyi engelleyebilir ya da ilgili kayıtları ve bağlantıları da kaldırabilir. Notlar bağımsız kayıtlardır: birini ayrıca silmek için bir Zaman çizelgesi girdisinde <strong>Kaydı aç</strong>’ı kullanın.",
-      "Bir kişiyi geri getirmek için <strong>İnsanlar</strong> → <strong>Silinenler</strong>’i açın. İşletme ve diğer kayıt dizinlerinde <strong>Kayıtları göster</strong> → <strong>Silinenler</strong> bulunur. Kaydı açın ve <strong>Geri yükle</strong>’yi seçin. Yeniden yükleme seçili görünümü korur. DeepCRM, geçerli izninizi denetler ve geçerli kayıtlarla ya da bağlantılarla çakışan bir geri yüklemeyi reddedebilir.",
+      "Bir kişiyi geri getirmek için <strong>İnsanlar</strong> → <strong>Silinenler</strong>’i açın. İşletme ve diğer kayıt dizinlerinde <strong>Kayıtları göster</strong> → <strong>Silinenler</strong> bulunur. Kaydı açın ve <strong>Geri yükle</strong>’yi seçin. Yeniden yükleme seçili görünümü korur. DeepCRM, geçerli izninizi denetler ve geçerli kayıtlarla ya da bağlantılarla çakışan bir geri yüklemeyi reddedebilir. Eşleşme yoksa silinen tüm kayıtları görmek için arama alanını temizleyin. CRM kurulumunda bir sorun varsa mesajda sorunu kimin çözebileceği belirtilir.",
       "CRM onay isterse, <strong>Onayla</strong>’ya basmadan önce gözden geçirin. Kapatmak bekleyen eylemi, yeniden yüklemeden sonra bu tarayıcı sekmesinde kullanılabilir tutar. Bir yanıt kaybolursa <strong>Kaydı denetle</strong>’yi kullanın; Nessie orijinal kaydı, değişikliği tekrarlamadan okur. Bilinmeyen bir sonuç, denetlenebilene kadar bilinmeyen kalır.",
       "Farklı bir yöneticinin onayını gerektiren bir CRM isteği, yeniden yüklemeden sonra bile burada engelli kalır. Bu sayfa o onayı sürdüremez, çünkü devamı saklanmadı. Uygun bir CRM yöneticisinin kaydı ayrıca incelemesini isteyin. <strong>Kaydı denetle</strong> yalnızca geçerli kayıt durumunu okur; isteği onaylamaz."
     ]

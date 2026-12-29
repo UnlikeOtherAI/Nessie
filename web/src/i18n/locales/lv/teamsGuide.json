@@ -86,7 +86,8 @@
   "calls": {
     "title": "Izvēlieties, kur atveras komandas zvani",
     "text": [
-      "Komandas cilnē <strong>Vispārīgi</strong> sadaļā <strong>Zvani</strong> izvēlieties <strong>Google Meet</strong>, <strong>Jitsi</strong> vai <strong>Microsoft Teams</strong>. Pakalpojumu sniedzēju, kas jūsu Nessie nav iestatīts, izvēlēties nevar. Skatiet <calls>Zvani</calls>."
+      "Komandas cilnē <strong>Vispārīgi</strong> sadaļā <strong>Zvani</strong> izvēlieties <strong>Google Meet</strong>, <strong>Jitsi</strong> vai <strong>Microsoft Teams</strong>. Pakalpojumu sniedzēju, kas jūsu Nessie nav iestatīts, izvēlēties nevar. Skatiet <calls>Zvani</calls>.",
+      "Ja saglabātais pakalpojums nav pieejams, pirms nākamā zvana izvēlieties kādu no pieejamajiem pakalpojumiem."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Noslēpumi</strong>: <strong>Pieejamās atslēgas</strong>."
     ],
     "after": [
-      "Pelēkā rindā ir teikts, kas var atvērt šo iestatījumu."
+      "Pelēkā rindā ir teikts, kas var atvērt šo iestatījumu. Izvēloties laika joslu, tiek atvērts organizācijas profils ar organizācijas un pašreizējās komandas noklusējuma laika joslām."
     ]
   },
   "profile": {

@@ -5,6 +5,7 @@ import { WorkflowCanvas } from '../../components/features/workflow-designer/Work
 import { WorkflowUnitInspector, type UnitEditor } from '../../components/features/workflow-designer/WorkflowUnitInspector'
 import { WorkflowV2Inspector } from '../../components/features/workflow-designer/WorkflowV2Inspector'
 import { newNode, nodeKinds, removeWorkflowNode, workflowDiagram } from '../../lib/workflow-designer/graph-v2'
+import type { WorkflowHoveredHandle } from '../../lib/workflow-designer/types'
 import { useWorkflowViewport } from './useWorkflowViewport'
 
 export function useWorkflowDiagram({ graph, change, disabled, units }: {
@@ -91,6 +92,12 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
     if (origin) connect(origin.id, key, 'completed', origin.outcome)
     select(key)
   }
+  const activate = ({ nodeId, kind, port }: WorkflowHoveredHandle) => {
+    if (disabled) return
+    if (kind === 'output') {
+      setOrigin(origin?.id === nodeId && origin.outcome === port ? undefined : { id: nodeId, outcome: port })
+    } else if (origin) connect(origin.id, nodeId, 'completed', origin.outcome)
+  }
   const start = (e: PointerEvent<HTMLDivElement>, nodeId: string) => {
     if (e.button !== 0) return
     const node = nodes.find(n => n.id === nodeId)!
@@ -103,6 +110,10 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
   return <div className="wf-board flex min-h-0 flex-1">
     <WorkflowCanvas readOnly={disabled} canvasRef={canvasRef} canvasProps={{
       ...viewport.canvasProps,
+      onKeyDown: e => {
+        if (e.key === 'Escape') setOrigin(undefined)
+        viewport.canvasProps.onKeyDown(e)
+      },
       onPointerMove: e => {
         viewport.canvasProps.onPointerMove(e)
         const d = drag.current
@@ -124,11 +135,12 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
       selectedNodeId={selected} draftConnection={null} dragStateRef={drag} stepRunsByNodeId={new Map()}
       viewport={viewport.viewport} isPanning={viewport.isPanning} handTool={viewport.effectiveTool === 'pan'}
       controls={{ onFit: fit, onResetZoom: viewport.resetZoom, onZoomIn: viewport.zoomIn, onZoomOut: viewport.zoomOut }}
+      connectorSelection={{
+        active: origin ? { nodeId: origin.id, kind: 'output', port: origin.outcome } : null, activate,
+      }}
       onNodeActivate={choose} onNodePointerDown={start} onConnectionStart={(e, id, side, outcome) => {
         e.stopPropagation()
-        if (disabled) return
-        if (side === 'output') setOrigin({ id, outcome })
-        else if (origin) connect(origin.id, id, 'completed', origin.outcome)
+        if (e.button === 0) activate({ nodeId: id, kind: side, port: outcome })
       }}
       onConnectionDelete={key => {
         if (disabled) return

@@ -4,7 +4,7 @@
     "find": {
       "title": "Slik finner du det",
       "items": [
-        "Åpne <strong>Dokumenter</strong> og velg <strong>Tabeller</strong> i den første kolonnen. Et prosjekts egne tabeller finner du i prosjektet: åpne <strong>Dokumenter</strong> der og velg <strong>Tabeller</strong> øverst.",
+        "Åpne <strong>Dokumenter</strong> og velg <strong>Tabeller</strong> i den første kolonnen. Et prosjekts egne tabeller finner du i prosjektet: åpne <strong>Dokumenter</strong> der og velg <strong>Tabeller</strong> øverst. Hvis listen over eksisterende eller nylig slettede tabeller ikke lastes inn, kan du prøve igjen på samme side.",
         "I Dokumenter har et åpnet spreadsheet, CSV- eller Excel-fil <strong>Lag en tabell av dette</strong> blant handlingene. Det åpner importen med den filen valgt.",
         "Når en agent lager eller endrer en tabell i en samtale, legger den inn et kort med <strong>Åpne tabell</strong>."
       ]
@@ -24,7 +24,7 @@
         "Trykk på <strong>Opprett tabell</strong>. Tabellen åpnes med tre kolonner du kan gi nytt navn eller fjerne: Navn, Notater og Ferdig."
       ],
       "after": [
-        "Den første tabellen teamet ditt lager tar noen sekunder lenger mens Nessie viser <strong>Tabeller gjøres klare for teamet ditt…</strong>. Ingen må trykke på noe."
+        "Den første tabellen teamet ditt lager tar noen sekunder lenger mens Nessie viser <strong>Tabeller gjøres klare for teamet ditt…</strong>. Ingen må trykke på noe. Hvis du kommer tilbake etter at oppsettet mislyktes, velger du Prøv igjen for å åpne et nytt skjema."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Åpne <strong>Tabeller</strong> i Dokumenter og trykk på <strong>Importer</strong>, eller bruk <strong>Lag en tabell av dette</strong> på en fil i Dokumenter.",
         "Under <strong>Hvor er listen?</strong> velger du <strong>Last opp en fil</strong> for en CSV- eller Excel-fil, eller <strong>Velg fra Dokumenter</strong>. For en Excel-fil med flere ark velger du ett under <strong>Hvilket ark?</strong>.",
-        "Under <strong>Sjekk kolonnene</strong> ser du på hver kolonne: om den skal tas med, navnet og typen, med tre eksempelverdier. Nessie foreslår en type ut fra verdiene og forklarer hvorfor, for eksempel «Alle verdiene er datoer, så den kan sorteres etter dato». Endre det som er feil. <strong>Ta med alle</strong>, <strong>Ta med ingen</strong> og <strong>Finn en kolonne</strong> hjelper med brede filer. Hvis filen ikke har en overskriftsrad, slår du av <strong>Første rad er overskriftene</strong>. Den første raden importeres da som en rad, og kolonnene heter Kolonne 1, Kolonne 2 og så videre til du gir dem nytt navn.",
+        "Under <strong>Sjekk kolonnene</strong> ser du på hver kolonne: om den skal tas med, navnet og typen, med tre eksempelverdier. Nessie foreslår en type ut fra verdiene og forklarer hvorfor, for eksempel «Alle verdiene er datoer, så den kan sorteres etter dato». Endre det som er feil. <strong>Ta med alle</strong>, <strong>Ta med ingen</strong> og <strong>Finn en kolonne</strong> hjelper med brede filer. Hvis filen ikke har en overskriftsrad, slår du av <strong>Første rad er overskriftene</strong>. Den første raden importeres da som en rad, og kolonnene heter Kolonne 1, Kolonne 2 og så videre til du gir dem nytt navn. Du kan endre innstillingen for overskriftsraden frem til du starter importen.",
         "Angi <strong>Tabellnavn</strong>, velg hvem som kan se og endre den, og trykk på <strong>Importer</strong>-knappen som viser antallet rader. Kontroller tabellens målgruppe før du importerer fra et begrenset dokument.",
         "Du kan forlate siden mens importen pågår. Hvis du mister tilgangen til teamet, stopper importen. Radene som allerede er importert, blir værende i tabellen."
       ],
       "after": [
-        "Når importen er ferdig, kontrollerer du hvor mange rader som ble importert eller hoppet over, og velger deretter <strong>Åpne tabell</strong>."
+        "Hvis dokumentområdene eller filene i dem ikke lastes inn, kan du prøve på nytt i samme filvelger. Når importen er ferdig, kontrollerer du hvor mange rader som ble importert eller hoppet over, og velger deretter <strong>Åpne tabell</strong>. Hvis forhåndsvisningen, måltabellen eller fremdriften for importen ikke lastes inn, kan du prøve igjen. Det starter ikke en ny import. Hvis du lukker forhåndsvisningen i mobilappen og åpner importen på nytt, må du velge filen igjen."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Rediger rader og kolonner",
       "items": [
-        "<strong>Celler.</strong> Klikk på en celle for å velge den. Skriv, trykk Enter eller dobbeltklikk for å redigere. Enter lagrer og går ned, Tab lagrer og går til høyre, Escape lar den være som den var. Kopiering og liming fungerer for én celle og for et blokk av celler.",
-        "<strong>Rader.</strong> <strong>Legg til rad</strong> legger til en rad og plasserer markøren i første celle. Kryss av rader i venstre kant for å slette eller eksportere dem sammen.",
-        "<strong>Kolonner.</strong> <strong>+</strong> på slutten av overskriften legger til en kolonne. Hver kolonnes meny sorterer, filtrerer, skjuler, setter inn en kolonne ved siden av, redigerer eller fjerner den. Dra en overskrift for å flytte en kolonne, eller kanten for å gjøre den bredere.",
+        "<strong>Celler.</strong> Klikk på en celle for å velge den. Skriv, trykk Enter eller dobbeltklikk for å redigere. Enter lagrer og går ned, Tab lagrer og går til høyre, Escape lar den være som den var. Kopiering og liming fungerer for én celle og for et blokk av celler. Hvis en rad flyttes mens du skriver, følger endringen din med. Hvis en oppdatering deler opp de merkede cellene, fjernes merkingen. I nettversjonen lagres endringen i cellen når du åpner filteret, hvis verdien er gyldig.",
+        "<strong>Rader.</strong> <strong>Legg til rad</strong> legger til en rad og plasserer markøren i første celle. Kryss av rader i venstre kant for å slette eller eksportere dem sammen. En avmerkingsboks i den første cellen er tom til du krysser av. Du kan fylle ut en ny rad selv når søket ikke gir treff. Den nye raden forblir synlig mens flere rader lastes inn.",
+        "Hvis du begynner å redigere en annen rad på nettet mens den nye lagres, blir markøren i feltet du redigerer.",
+        "På iOS og Android lukkes vinduet for å bekrefte slettingen hvis søket, visningen eller de valgte radene endres.",
+        "<strong>Kolonner.</strong> <strong>+</strong> på slutten av overskriften legger til en kolonne. Hver kolonnes meny sorterer, filtrerer, skjuler, setter inn en kolonne ved siden av, redigerer eller fjerner den. Dra en overskrift for å flytte en kolonne, eller kanten for å gjøre den bredere. Klikk på kolonnenavnet for å endre det. Tekst du skriver eller limer inn her, endrer ikke de merkede cellene.",
         "<strong>Typer.</strong> En kolonne er Tekst, Lang tekst, Tall, Heltall, Ja/Nei, Dato, Dato og tid, Valg, E-post, Lenke eller Telefon. <strong>Kan ikke være tom</strong> og <strong>Ingen duplikater</strong> er to brytere i kolonnens innstillinger.",
-        "<strong>En verdi som ikke passer</strong> holder cellen åpen med grunnen under, for eksempel «Det er ikke et tall».",
+        "<strong>En verdi som ikke passer</strong> holder cellen åpen med grunnen under, for eksempel «Det er ikke et tall». På telefonen retter du verdien i samme felt og trykker på et annet felt for å lagre den. På nett må du rette verdien eller trykke på Escape før du bytter filter eller visning.",
         "<strong>Endring av en kolonnes type</strong> forteller deg først om hver verdi kan konverteres, eller hvor mange som blir tomme, med <strong>Vis disse radene</strong> for å se på dem.",
         "<strong>Noen andre endret raden først.</strong> Cellen viser den siste verdien, og en melding sier hvem som endret den. <strong>Bruk min</strong> setter verdien din tilbake."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sorter</strong> sorterer radene på opptil tre kolonner.",
         "<strong>Kolonner</strong> viser og skjuler kolonner.",
         "<strong>Oppsummer</strong> grupperer radene på én til tre kolonner og viser for hver gruppe <strong>Antall rader</strong> og, hvis du vil, summer, gjennomsnitt, laveste eller høyeste verdi, eller hvor mange ulike verdier en kolonne har. Klikk på en gruppe for å se radene.",
-        "<strong>Søk i denne tabellen</strong> finner rader der en tekstkolonne inneholder det du skriver.",
+        "<strong>Søk i denne tabellen</strong> finner rader der en tekstkolonne inneholder det du skriver. Når du endrer søket eller filteret, fjernes markeringen av radene.",
         "Linjen under rutenettet kan vise en sum for hver kolonne: <strong>Legg til en sum</strong>, og velg deretter Utfylt, Tom, Ulike verdier, Sum, Gjennomsnitt, Laveste eller Høyeste. Den teller radene filteret og søket viser.",
         "<strong>Datoer i et filter.</strong> En datokolonne kan også være <strong>denne uken</strong>, <strong>denne måneden</strong>, <strong>forrige måned</strong> eller <strong>de siste … dagene</strong>.",
         "<strong>Datoer i en oppsummering.</strong> Når du grupperer etter en datokolonne, velger du <strong>etter dag</strong>, <strong>etter uke</strong>, <strong>etter måned</strong> eller <strong>etter år</strong>. Den starter med måned."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Lagre en visning",
       "text": [
-        "Når et filter, en sortering eller en oppsummering er aktiv, vises <strong>Lagre som visning</strong> i linjen. Gi visningen et navn, for eksempel «Å undersøke». Den vises som en fane over rutenettet ved siden av <strong>Alle rader</strong>, for alle som kan se tabellen. Menyen til en visning gir den nytt navn, oppdaterer den med det som vises, eller sletter den. Å slette en visning sletter aldri rader."
+        "Når et filter, en sortering eller en oppsummering er aktiv, vises <strong>Lagre som visning</strong> i linjen. Gi visningen et navn, for eksempel «Å undersøke». Den vises som en fane over rutenettet ved siden av <strong>Alle rader</strong>, for alle som kan se tabellen. Menyen til en visning gir den nytt navn, oppdaterer den med det som vises, eller sletter den. Å slette en visning sletter aldri rader. Bytt til en annen fane og tilbake for å gjenopprette filtrene og søket som er lagret i visningen.",
+        "Søket, filtrene og sorteringen beholdes når du endrer navnet på visningen, justerer kolonnebredden eller legger til en sum. Når du lagrer eller oppdaterer en visning, kan alle som kan åpne tabellen, se det lagrede søket."
       ]
     },
     "export": {
       "title": "Eksporter",
       "steps": [
-        "Åpne tabellens meny <strong>Mer</strong> og velg <strong>Eksporter</strong>, eller trykk på <strong>Eksporter disse radene</strong> etter et spørsmål.",
-        "Velg radene som vises eller hele tabellen, og Excel eller CSV.",
+        "Åpne tabellens meny <strong>Mer</strong> og velg <strong>Eksporter</strong>, eller trykk på <strong>Eksporter disse radene</strong> etter et spørsmål. Når du eksporterer radene som vises, bruker Nessie søket og filtrene som var aktive da du åpnet eksportvinduet.",
+        "Velg radene som vises eller hele tabellen, og Excel eller CSV. Velg radene som vises for å beholde sorteringen og utelate skjulte kolonner. Hvis utvalget er for stort, velger du færre rader eller filtrerer tabellen og eksporterer radene som vises.",
         "Trykk på <strong>Last ned</strong>. Filen lastes ned; en stor fil viser først <strong>Klargjør filen din…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "En tabell hører til hele teamet med mindre du begrenser den til et prosjekt. Da ser den alle som kan se prosjektet: alle i teamet for et offentlig prosjekt, og prosjektets medlemmer og organisasjonens eiere og administratorer for et beskyttet.",
         "Alle som kan se en tabell, kan endre radene og kolonnene. Historikk og angre er sikkerhetsnettet.",
-        "For å endre hvem som kan se en tabell, åpner du menyen <strong>Mer</strong>, velger <strong>Tabellinnstillinger</strong> og endrer <strong>Hvem kan se og endre den</strong>. Å åpne en prosjekttabell for hele teamet tilbys bare den som kan endre prosjektet, og bare en person, aldri en agent.",
+        "For å endre hvem som kan se en tabell, åpner du menyen <strong>Mer</strong>, velger <strong>Tabellinnstillinger</strong> og endrer <strong>Hvem kan se og endre den</strong>. Å åpne en prosjekttabell for hele teamet tilbys bare den som kan endre prosjektet, og bare en person, aldri en agent. Velg prosjektnavnet fra listen for å begrense tilgangen til ett prosjekt. Tilgangen endres ikke når du åpner listen.",
         "En tabell noen ikke kan se, vises ikke i listen deres. Team ser aldri andre teams' tabeller."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "I <strong>Dokumenter</strong> åpner du <strong>Tabeller</strong>, skriver i <strong>Finn en tabell etter navn</strong> og åpner tabellen.",
         "For å gi den nytt navn, trykk på navnet øverst, skriv det nye og trykk Enter. Navnet kan også endres under <strong>Mer</strong> → <strong>Tabellinnstillinger</strong>.",
-        "For å sende noen dit, velg <strong>Mer</strong> → <strong>Kopier lenke</strong>. De trenger fortsatt tilgang til tabellen for å åpne den.",
+        "For å sende noen dit, velg <strong>Mer</strong> → <strong>Kopier lenke</strong>. De trenger fortsatt tilgang til tabellen for å åpne den. Lenken åpner den valgte lagrede visningen i teamets tabeller. Søk og filterendringer du ikke har lagret, følger ikke med.",
         "For å slette den, velg <strong>Mer</strong> → <strong>Slett tabell</strong> og bekreft."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Angre og historikk",
       "items": [
-        "Slettede rader, fjernede kolonner og slettede tabeller beholdes i 30 dager og kan gjenopprettes, enten en person eller en agent slettet dem.",
-        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>. Bruk knappen nederst i historikken for å se eldre endringer.",
+        "Slettede rader, fjernede kolonner og slettede tabeller beholdes i 30 dager og kan gjenopprettes, enten en person eller en agent slettet dem. Hvis bare noen av radene kan gjenopprettes, viser Nessie hvor mange som ble gjenopprettet og hva som gikk galt.",
+        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>. Bruk knappen nederst i historikken for å se eldre endringer. Hvis en rad eller tidligere endringer ikke lastes inn, kan du prøve igjen på samme sted. Oppføringene du allerede ser, forblir synlige.",
         "<strong>Nylig slettet</strong>, under listen Tabeller når den har noe, lister slettede tabeller med <strong>Gjenopprett</strong>. Eiere og administratorer i organisasjonen kan også <strong>Slett alt for godt</strong>, og det kan ikke angres."
       ]
     },

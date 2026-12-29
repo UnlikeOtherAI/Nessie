@@ -4,7 +4,7 @@
     "find": {
       "title": "Dónde encontrarla",
       "items": [
-        "Abre <strong>Documentos</strong> y elige <strong>Tablas</strong> en su primera columna. Las tablas de un proyecto están en ese proyecto: abre sus <strong>Documentos</strong> y elige <strong>Tablas</strong> arriba.",
+        "Abre <strong>Documentos</strong> y elige <strong>Tablas</strong> en su primera columna. Las tablas de un proyecto están en ese proyecto: abre sus <strong>Documentos</strong> y elige <strong>Tablas</strong> arriba. Si no se carga la lista de tablas actuales o eliminadas recientemente, vuelve a intentarlo en la misma página.",
         "En Docs, un spreadsheet, un archivo CSV o uno de Excel abierto tiene <strong>Convertir en una tabla</strong> entre sus acciones. Abre la importación con ese archivo elegido.",
         "Cuando un agente crea o cambia una tabla en una conversación, publica una tarjeta con <strong>Abrir la tabla</strong>."
       ]
@@ -24,7 +24,7 @@
         "Pulsa <strong>Crear tabla</strong>. La tabla se abre con tres columnas que puedes renombrar o quitar: Nombre, Notas y Hecho."
       ],
       "after": [
-        "La primera tabla de tu equipo tarda unos segundos más mientras Nessie muestra <strong>Preparando las Tablas para tu equipo…</strong>. No tienes que pulsar nada."
+        "La primera tabla de tu equipo tarda unos segundos más mientras Nessie muestra <strong>Preparando las Tablas para tu equipo…</strong>. No tienes que pulsar nada. Si vuelves después de un error de configuración, elige «Volver a intentarlo» para abrir un formulario nuevo."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Abre <strong>Tablas</strong> en Documentos y pulsa <strong>Importar</strong>, o usa <strong>Convertir en una tabla</strong> en un archivo de Documentos.",
         "En <strong>¿Dónde está la lista?</strong>, elige <strong>Subir un archivo</strong> para un CSV o Excel, o <strong>Elegir de Documentos</strong>. Si es un Excel con varias hojas, elige una en <strong>¿Qué hoja?</strong>.",
-        "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos. Si el archivo no tiene fila de encabezados, desactiva <strong>La primera fila contiene los encabezados</strong>. La primera fila se importa entonces como una fila más, y las columnas se llaman Columna 1, Columna 2, etc., hasta que les cambies el nombre.",
+        "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos. Si el archivo no tiene fila de encabezados, desactiva <strong>La primera fila contiene los encabezados</strong>. La primera fila se importa entonces como una fila más, y las columnas se llaman Columna 1, Columna 2, etc., hasta que les cambies el nombre. Puedes cambiar el ajuste de la fila de encabezados hasta que inicies la importación.",
         "Indica el <strong>Nombre de la tabla</strong>, elige quién puede verla y cambiarla y pulsa el botón <strong>Importar</strong> que muestra el número de filas. Comprueba la audiencia de la tabla antes de importar desde un documento restringido.",
         "Puedes salir de la página durante la importación. Si pierdes el acceso al equipo, la importación se detiene. Las filas ya importadas permanecen en la tabla."
       ],
       "after": [
-        "Cuando termine la importación, comprueba cuántas filas se importaron u omitieron y elige <strong>Abrir tabla</strong>."
+        "Si no se cargan los espacios de documentos o sus archivos, vuelve a intentarlo en el mismo selector. Cuando termine la importación, comprueba cuántas filas se importaron u omitieron y elige <strong>Abrir tabla</strong>. Si no se carga la vista previa, la tabla de destino o el progreso de la importación, vuelve a intentarlo. No se iniciará otra importación. En la aplicación móvil, si cierras la vista previa y vuelves a abrir la importación, elige el archivo de nuevo."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Editar filas y columnas",
       "items": [
-        "<strong>Celdas.</strong> Haz clic en una celda para seleccionarla. Escribe, pulsa Intro o haz doble clic para editarla. Intro guarda y baja, Tab guarda y pasa a la derecha, Escape la deja como estaba. Copiar y pegar funciona con una celda y con un bloque de celdas.",
-        "<strong>Filas.</strong> <strong>Añadir fila</strong> añade una fila y pone el cursor en su primera celda. Marca filas en el margen izquierdo para borrarlas o exportarlas juntas.",
-        "<strong>Columnas.</strong> El <strong>+</strong> al final del encabezado añade una columna. El menú de cada columna ordena, filtra, oculta, inserta una columna junto a ella, la edita o la quita. Arrastra un encabezado para mover una columna, o su borde para ensancharla.",
+        "<strong>Celdas.</strong> Haz clic en una celda para seleccionarla. Escribe, pulsa Intro o haz doble clic para editarla. Intro guarda y baja, Tab guarda y pasa a la derecha, Escape la deja como estaba. Copiar y pegar funciona con una celda y con un bloque de celdas. Si una fila se mueve mientras escribes, tu cambio se mueve con ella. Si una actualización divide el bloque de celdas seleccionado, se anula la selección. En la web, al abrir el filtro se guarda el cambio en la celda si el valor es válido.",
+        "<strong>Filas.</strong> <strong>Añadir fila</strong> añade una fila y pone el cursor en su primera celda. Marca filas en el margen izquierdo para borrarlas o exportarlas juntas. Si la primera celda es una casilla, queda vacía hasta que la marques. Puedes rellenar una fila nueva aunque la búsqueda no encuentre nada. La fila nueva sigue visible mientras se cargan más filas.",
+        "En la web, si empiezas a editar otra fila mientras se guarda la nueva, el cursor se queda en el campo que estás editando.",
+        "En iOS y Android, la confirmación de borrado se cierra si cambian la búsqueda, la vista o las filas seleccionadas.",
+        "<strong>Columnas.</strong> El <strong>+</strong> al final del encabezado añade una columna. El menú de cada columna ordena, filtra, oculta, inserta una columna junto a ella, la edita o la quita. Arrastra un encabezado para mover una columna, o su borde para ensancharla. Haz clic en el nombre de la columna para cambiarlo. Escribir o pegar texto aquí no modifica las celdas seleccionadas.",
         "<strong>Tipos.</strong> Una columna es Texto, Texto largo, Número, Número entero, Sí/No, Fecha, Fecha y hora, Opción, Correo, Enlace o Teléfono. <strong>No puede estar vacía</strong> y <strong>Sin duplicados</strong> son dos interruptores en los ajustes de la columna.",
-        "<strong>Un valor que no cabe</strong> deja la celda abierta con el motivo debajo, por ejemplo «Eso no es un número».",
+        "<strong>Un valor que no cabe</strong> deja la celda abierta con el motivo debajo, por ejemplo «Eso no es un número». En el móvil, corrige el valor en el mismo campo y toca otro campo para guardarlo. En la web, corrige el valor o pulsa Escape antes de cambiar el filtro o la vista.",
         "<strong>Cambiar el tipo de una columna</strong> te dice antes si cada valor se convierte o cuántos se vaciarían, con <strong>Mostrar estas filas</strong> para verlos.",
         "<strong>Otra persona cambió la fila antes.</strong> La celda muestra el valor más reciente y un mensaje indica quién lo cambió. <strong>Usar la mía</strong> vuelve a poner tu valor."
       ]
@@ -89,7 +91,7 @@
         "<strong>Ordenar</strong> ordena las filas por hasta tres columnas.",
         "<strong>Columnas</strong> muestra y oculta columnas.",
         "<strong>Resumir</strong> agrupa las filas por una a tres columnas y muestra, para cada grupo, el <strong>Número de filas</strong> y, si lo quieres, totales, medias, el valor más bajo o más alto, o cuántos valores distintos tiene una columna. Haz clic en un grupo para ver sus filas.",
-        "<strong>Buscar en esta tabla</strong> encuentra las filas en las que alguna columna de texto contiene lo que escribes.",
+        "<strong>Buscar en esta tabla</strong> encuentra las filas en las que alguna columna de texto contiene lo que escribes. Al cambiar la búsqueda o el filtro, se desmarcan las filas seleccionadas.",
         "La línea bajo la cuadrícula puede mostrar un total por columna: <strong>Añadir un total</strong>, y luego elige Rellenas, Vacío, Valores distintos, Total, Media, Mínimo o Máximo. Cuenta las filas que muestran el filtro y la búsqueda.",
         "<strong>Fechas en un filtro.</strong> Una columna de fecha también puede ser <strong>esta semana</strong>, <strong>este mes</strong>, <strong>el mes pasado</strong> o <strong>en los últimos… días</strong>.",
         "<strong>Fechas en un resumen.</strong> Cuando agrupas por una columna de fecha, elige <strong>por día</strong>, <strong>por semana</strong>, <strong>por mes</strong> o <strong>por año</strong>. Empieza por mes."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Guardar una vista",
       "text": [
-        "Cuando hay un filtro, un orden o un resumen activo, en la barra aparece <strong>Guardar como vista</strong>. Ponle un nombre, por ejemplo «Por investigar». Aparece como pestaña sobre la cuadrícula, junto a <strong>Todas las filas</strong>, para todos los que pueden ver la tabla. El menú de una vista la renombra, la actualiza con lo que se muestra o la elimina. Eliminar una vista nunca elimina filas."
+        "Cuando hay un filtro, un orden o un resumen activo, en la barra aparece <strong>Guardar como vista</strong>. Ponle un nombre, por ejemplo «Por investigar». Aparece como pestaña sobre la cuadrícula, junto a <strong>Todas las filas</strong>, para todos los que pueden ver la tabla. El menú de una vista la renombra, la actualiza con lo que se muestra o la elimina. Eliminar una vista nunca elimina filas. Cambia de pestaña y vuelve para recuperar los filtros y la búsqueda guardados en la vista.",
+        "La búsqueda, los filtros y el orden se mantienen al cambiar el nombre de la vista, ajustar el ancho de una columna o añadir un total. Al guardar o actualizar una vista, cualquier persona con acceso a la tabla puede ver la búsqueda guardada."
       ]
     },
     "export": {
       "title": "Exportar",
       "steps": [
-        "Abre el menú <strong>Más</strong> de la tabla y elige <strong>Exportar</strong>, o pulsa <strong>Exportar estas filas</strong> después de una pregunta.",
-        "Elige las filas que se muestran o la tabla entera, y Excel o CSV.",
+        "Abre el menú <strong>Más</strong> de la tabla y elige <strong>Exportar</strong>, o pulsa <strong>Exportar estas filas</strong> después de una pregunta. Para exportar las filas visibles, Nessie usa la búsqueda y los filtros activos al abrir la ventana de exportación.",
+        "Elige las filas que se muestran o la tabla entera, y Excel o CSV. Elige las filas que se muestran para conservar el orden y omitir las columnas ocultas. Si la selección es demasiado grande, selecciona menos filas o filtra la tabla y exporta las filas que se muestran.",
         "Pulsa <strong>Exportar</strong>. El archivo se descarga; si es grande, primero aparece <strong>Preparando tu archivo…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Una tabla pertenece a todo el equipo a menos que la limites a un proyecto. Entonces la ve quien pueda ver ese proyecto: todo el equipo en un proyecto público, los miembros del proyecto y los propietarios y administradores de la organización en uno protegido.",
         "Quien pueda ver una tabla puede cambiar también sus filas y sus columnas. El historial y deshacer son la red de seguridad.",
-        "Para cambiar quién puede ver una tabla, abre su menú <strong>Más</strong>, elige <strong>Ajustes de la tabla</strong> y cambia <strong>Quién puede verla y cambiarla</strong>. Abrir a todo el equipo la tabla de un proyecto solo se ofrece a quien puede cambiar ese proyecto, y solo lo puede hacer una persona, nunca un agente.",
+        "Para cambiar quién puede ver una tabla, abre su menú <strong>Más</strong>, elige <strong>Ajustes de la tabla</strong> y cambia <strong>Quién puede verla y cambiarla</strong>. Abrir a todo el equipo la tabla de un proyecto solo se ofrece a quien puede cambiar ese proyecto, y solo lo puede hacer una persona, nunca un agente. Para limitar el acceso a un proyecto, elige su nombre en la lista. Abrir la lista no cambia el acceso.",
         "Una tabla que alguien no puede ver no aparece en su lista. Los equipos nunca ven las tablas de otros equipos."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "En <strong>Documentos</strong>, abre <strong>Tablas</strong>, escribe en <strong>Buscar una tabla por su nombre</strong> y luego abre la tabla.",
         "Para renombrarla, pulsa su nombre arriba, escribe el nuevo y pulsa Intro. El nombre también se puede cambiar en <strong>Más</strong> → <strong>Ajustes de la tabla</strong>.",
-        "Para enviar a alguien a ella, elige <strong>Más</strong> → <strong>Copiar enlace</strong>. Aun así necesita acceso a la tabla para abrirla.",
+        "Para enviar a alguien a ella, elige <strong>Más</strong> → <strong>Copiar enlace</strong>. Aun así necesita acceso a la tabla para abrirla. El enlace abre la vista guardada seleccionada en las tablas del equipo. No incluye las búsquedas ni los cambios de filtros sin guardar.",
         "Para eliminarla, elige <strong>Más</strong> → <strong>Eliminar tabla</strong> y confirma."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Deshacer e historial",
       "items": [
-        "Las filas eliminadas, las columnas quitadas y las tablas borradas se guardan 30 días y se pueden restaurar, lo haya eliminado una persona o un agente.",
-        "<strong>Historial</strong>, en el menú <strong>Más</strong> de la tabla, lista cada cambio, del más reciente al más antiguo: quién cambió qué y cuándo. Una entrada de filas eliminadas o de una columna quitada tiene <strong>Restaurar</strong>. Para ver cambios anteriores, usa el botón que aparece al final del historial.",
+        "Las filas eliminadas, las columnas quitadas y las tablas borradas se guardan 30 días y se pueden restaurar, lo haya eliminado una persona o un agente. Si solo se pueden restaurar algunas filas, Nessie indica cuántas se han restaurado y el motivo del error.",
+        "<strong>Historial</strong>, en el menú <strong>Más</strong> de la tabla, lista cada cambio, del más reciente al más antiguo: quién cambió qué y cuándo. Una entrada de filas eliminadas o de una columna quitada tiene <strong>Restaurar</strong>. Para ver cambios anteriores, usa el botón que aparece al final del historial. Si no se carga una fila o los cambios anteriores, vuelve a intentarlo sin salir de la página. Las entradas ya visibles se mantienen.",
         "<strong>Eliminadas recientemente</strong>, bajo la lista de Tablas cuando tiene algo, muestra las tablas eliminadas con <strong>Restaurar</strong>. Los propietarios y administradores de la organización también pueden <strong>Eliminar todo definitivamente</strong>, lo que no se puede deshacer."
       ]
     },

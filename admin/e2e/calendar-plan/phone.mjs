@@ -3,6 +3,10 @@
 // answer, starting and finishing. And the same pages on a tablet.
 import assert from 'node:assert/strict'
 import { catalog, en, until } from './browser.mjs'
+import { checkRemovalScope } from './removal.mjs'
+import { checkPartialCopy } from './copy-week.mjs'
+import { checkEmptyShifts } from './empty-shifts.mjs'
+import { checkLinkedJourneys } from './linked-journeys.mjs'
 import { at, DAY, MONDAY, TODAY } from './seed.mjs'
 
 const calendar = catalog('en-GB', 'teamCalendar')
@@ -45,11 +49,21 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
     }
     check('390 px: her day, week, month and list fit a phone, with a strip of days to press')
 
-    await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
+    await checkEmptyShifts(page, kit, ['day', 'month', 'list'])
+    check('390 px: an empty day, month and list start a shift on the selected date')
+    await checkLinkedJourneys(page, kit, world)
+    await kit.goto(page, `/calendar?tab=shifts&view=week&day=${MONDAY}`)
     await page.locator('.cal-cards .cal-shift').first().waitFor()
+    assert.equal(await page.locator('.cal-planbar-drafts').count(), 0, 'Monday cannot publish Thursday’s drafts')
+    await page.getByRole('button', { name: en.step.day.on, exact: true }).tap()
+    await page.waitForURL(url => url.searchParams.get('day') === DAY.tue)
+    await page.getByRole('button', { name: en.step.day.back, exact: true }).tap()
+    await page.waitForURL(url => url.searchParams.get('day') === MONDAY)
+    check('390 px: a weekly Shifts link opens a day and the arrows move one day at a time')
     await kit.fits(page, 'shifts on a phone')
     await kit.pressable(page, '.cal-toolbar, .cal-planbar, .cal-cards', 'shifts on a phone')
     await kit.shot(page, '390-shifts-day')
+    await checkPartialCopy(page)
     await view(en.view.list)
     await page.locator('.cal-list').waitFor()
     await kit.shot(page, '390-shifts-list')
@@ -95,6 +109,10 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
     await kit.fits(page, 'a crew on a phone')
     await kit.shot(page, '390-crew')
     check('390 px: a shift is planned and published from a phone, and Set up fits one')
+    await kit.goto(page, `/calendar/events/${events.install.id}`)
+    await page.locator('.cal-facts').waitFor()
+    await checkRemovalScope(page, events.install.id)
+    check('390 px: a cancelled series removal starts again with just one date selected')
     await close()
   }
   {

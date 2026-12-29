@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review the current Xero declaration",
+  "changes": [
+    "On the web, the retirement confirmation closes if another declaration replaces the one you reviewed. After a failed attempt, Check again refreshes the details and leaves the confirmation closed."
+  ]
+}

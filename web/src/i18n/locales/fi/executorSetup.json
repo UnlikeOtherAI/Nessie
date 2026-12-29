@@ -24,7 +24,7 @@
     "steps": [
       "Avaa Macissa tai Windowsissa Nessie Computer ja valitse <strong>Lisää toinen tiimi</strong>. Kopioi kahdeksannumeroinen koodi. Valitse organisaation omalle palvelimelle <strong>Oma Nessie-palvelin</strong> ja kirjoita ensin sen osoite. Linuxissa, suorita alla oleva komento.",
       "Siirry Nessiessä kohtaan <strong>Järjestelmänvalvoja</strong> › <strong>Tietokoneet</strong> ja valitse <strong>Lisää tietokone</strong> tai valitse pariliitosvalintaikkunasta <strong>Avaa Nessie lopettaaksesi</strong>.",
-      "Anna koodi ja valitse <strong>Jatka</strong>. Tarkista tietokoneen nimi ja valittu tiimi ja valitse sitten <strong>Yhdistä</strong>. Koodi toimii kerran ja vanhenee kymmenen minuutin kuluttua. Jos se vanhenee, valitse Nessie Computerissa <strong>Hanki uusi koodi</strong>.",
+      "Anna koodi ja valitse <strong>Jatka</strong>. Tarkista tietokoneen nimi ja valittu tiimi ja valitse sitten <strong>Yhdistä</strong>. Koodi toimii kerran ja vanhenee kymmenen minuutin kuluttua. Jos se vanhenee, valitse Nessie Computerissa <strong>Hanki uusi koodi</strong>. Odota tarkistuksen päättymistä ennen kuin muutat koodia. Kun muokkaat koodia, aiempi virheilmoitus poistuu.",
       "Pidä Nessie-tietokone auki ja kone hereillä, kun Nessie testaa yhteyttä. Kun näet tekstin <strong>Tietokone yhdistetty</strong>, tarkista näytettävät kansiot ja ohjelmat."
     ],
     "desktop": "Nessie Desktopissa Windowsilla, jos asennusvälilehti tarjoaa <strong>Yhdistä tämä tietokone</strong> -vaihtoehdon, valitse se yhdistääksesi koneen, jota käytät."

@@ -56,44 +56,48 @@
   "write": {
     "title": "Skriv og reager på meldinger",
     "steps": [
-      "Åpne kanalen og skriv i meldingsfeltet.",
+      "Åpne kanalen og skriv i meldingsfeltet. Hvis meldingen er for lang, kan du beholde bare den delen det er plass til. Se over meldingen før du sender den.",
       "Trykk på Enter for å sende, eller trykk på <strong>Send melding</strong>. Shift og Enter sammen starter en ny linje."
     ],
     "items": [
-      "<strong>Nevn noen.</strong> Skriv @ og velg en person eller en agent. Bruk piltastene opp og ned for å gå gjennom listen, Enter eller Tab for å velge, og Esc for å lukke den. Se <mention>hva som skjer når de ikke er i kanalen</mention>.",
+      "<strong>Nevn noen.</strong> Skriv @ og velg en person eller en agent. Bruk piltastene opp og ned for å gå gjennom listen, Enter eller Tab for å velge, og Esc for å lukke den. Se <mention>hva som skjer når de ikke er i kanalen</mention>. Rett etter at du har sendt en melding, kan du skrive @ for å velge hvem du vil nevne i den neste. På nett beholder utkastet omtalene du valgte, selv om du laster inn siden på nytt.",
       "<strong>Nevn en kanal.</strong> Skriv # og velg en kanal.",
-      "<strong>Legg ved filer.</strong> Trykk på <strong>Legg ved filer</strong>, dra filer inn i samtalen, eller lim inn et skjermbilde.",
-      "<strong>Reager.</strong> Trykk på <strong>Legg til emoji-reaksjon</strong> på en melding. Trykk på en reaksjon under meldingen for å legge til din egen eller ta den tilbake."
+      "<strong>Legg ved filer.</strong> Trykk på <strong>Legg ved filer</strong>, dra filer inn i samtalen, eller lim inn et skjermbilde. På nettet kan du sende en lang tekst du limer inn, som en fil. Det du allerede har skrevet, blir stående i meldingsfeltet. Du kan avbryte sendingen mens filen lastes opp. Hvis samtalen blir skrivebeskyttet under opplastingen, sendes ikke filen.",
+      "<strong>Reager.</strong> Trykk på <strong>Legg til emoji-reaksjon</strong> på en melding. Trykk på en reaksjon under meldingen for å legge til din egen eller ta den tilbake. I en skrivebeskyttet samtale ser du antall reaksjoner, men du kan ikke legge til eller fjerne din egen."
     ],
     "after": [
-      "Hvis en agent du nevner ikke er i kanalen, svarer den ikke før den blir lagt til. Nessie tilbyr å legge den til og svare."
+      "Hvis en agent du nevner ikke er i kanalen, svarer den ikke før den blir lagt til. Nessie tilbyr å legge den til og svare. På nettet kan du åpne panelet til den samme agenten i den samme samtalen igjen for å fullføre et utkast eller prøve å sende en melding på nytt. Når Nessie legger til agentens navn, får ikke personer med samme navn noe varsel. Hvis du nevner flere agenter, legger du dem til én om gangen."
     ]
   },
   "change": {
     "title": "Rediger eller slett en melding",
     "text": [
-      "Pek på en melding for å se handlingene, eller åpne menyen på en berøringsskjerm. Du kan også <strong>Kopier melding</strong>, <strong>Kopier lenke til melding</strong> og, hvis du er medlem, <strong>Merk som ulest</strong>."
+      "Pek på en melding for å se handlingene, eller åpne menyen på en berøringsskjerm. Du kan også <strong>Kopier melding</strong>, <strong>Kopier lenke til melding</strong> og, hvis du er medlem, <strong>Merk som ulest</strong>.",
+      "Hvis du merker en melding som ulest, forblir den ulest når det kommer nye meldinger mens du har samtalen åpen.",
+      "En meldingslenke åpner samtalen og fremhever meldingen. Hvis du åpner en annen lenke mens meldingen lastes inn, går Nessie til den siste meldingen du valgte."
     ],
     "steps": [
       "På din egen melding trykker du på <strong>Rediger melding</strong>.",
-      "Endre teksten og trykk på <strong>Lagre</strong>. Meldingen merkes som redigert."
+      "Endre teksten og trykk på <strong>Lagre</strong>. Meldingen merkes som redigert. På nett forblir redigeringsfeltet åpent hvis lagringen mislykkes. Det du skriver mens meldingen lagres, blir værende i utkastet."
     ],
     "after": [
       "For å fjerne din egen melding trykker du på <strong>Slett melding</strong> og bekrefter med <strong>Slett</strong>. Dette kan ikke angres, og samtalen viser at meldingen ble slettet.",
-      "Kunngjøringer som krever bekreftelse, svar på agentkort og forskningskort kan ikke redigeres. I en kanal som bare kan leses, kan bare personene som har lov til å legge ut kunngjøringer, redigere eller slette dem."
+      "Kunngjøringer som krever bekreftelse, svar på agentkort og forskningskort kan ikke redigeres. I en kanal som bare kan leses, kan bare personene som har lov til å legge ut kunngjøringer, redigere eller slette dem.",
+      "Hvis du mister retten til å sende meldinger, kan du ikke lagre endringer, og et åpent vindu for å bekrefte sletting lukkes."
     ]
   },
   "threads": {
     "title": "Svar i en tråd",
     "steps": [
       "Trykk på <strong>Svar i tråd</strong> på en melding. Panelet <strong>Tråd</strong> åpnes.",
-      "Skriv svaret ditt. For å vise det i kanalen også, huk av for <strong>Send også til</strong> etterfulgt av kanalnavnet.",
-      "Send svaret. En linje under den første meldingen viser hvor mange svar det er, og når det siste kom."
+      "Skriv svaret ditt. For å vise det i kanalen også, huk av for <strong>Send også til</strong> etterfulgt av kanalnavnet. Valget lagres med utkastet og nullstilles når svaret er sendt.",
+      "Send svaret. En linje under den første meldingen viser hvor mange svar det er, og når det siste kom. Hvis leveringen ikke er bekreftet, kan du prøve å sende svaret til de samme personene på nytt. På nettet vil en forsinket leveringsbekreftelse verken slette det neste utkastet ditt eller åpne en samtale du har lukket."
     ],
     "items": [
       "Du følger en tråd når du har skrevet den første meldingen i den, svart i den, eller blitt nevnt i den.",
-      "For å se trådene dine samlet åpner du <strong>Innboks</strong> og deretter <strong>Tråder</strong>. Du kan vise <strong>Bare uleste</strong>, trykke på <strong>Merk alt som lest</strong> eller <strong>Merk som lest</strong>, og trykke på <strong>Åpne tråden</strong>.",
-      "Tråder går bare ett nivå dypt. Hvis den første meldingen slettes, blir svarene liggende, men ingen kan legge til flere.",
+      "For å se trådene dine samlet åpner du <strong>Innboks</strong> og deretter <strong>Tråder</strong>. Du kan vise <strong>Bare uleste</strong>, trykke på <strong>Merk alt som lest</strong> eller <strong>Merk som lest</strong>, og trykke på <strong>Åpne tråden</strong>. Hvis en tråd ikke lastes inn, kan du prøve igjen uten å forlate siden. Trykk på antallet tidligere svar for å åpne hele tråden. Hvis du leser alle svarene på en annen enhet, tømmes listen over uleste tråder på iOS og Android når den oppdateres.",
+      "Hvis du ser trådene, men kanalene ikke ble lastet inn, velger du «Prøv på nytt» over listen. Svarfeltene vises igjen der du har lov til å svare.",
+      "Tråder går bare ett nivå dypt. Hvis den første meldingen slettes, blir svarene liggende, men ingen kan legge til flere. Du må ha tillatelse til å redigere tavlen saken ligger på, for å svare i arbeidstråden.",
       "Start en ny tråd i en offentlig prosjektkanal for å oppdatere en sak som ikke gjelder samtalen. Svar i den opprinnelige tråden hvis agenten trenger tidligere svar som krever tilgang til Utvikling."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Send en direktemelding",
     "steps": [
       "Trykk på <strong>Opprett</strong> og velg <strong>Melding</strong>. Siden <strong>Ny melding</strong> åpnes.",
-      "Søk etter personer eller agenter under <strong>Til</strong> og velg dem.",
+      "Søk etter personer eller agenter under <strong>Til</strong> og velg dem. På nettet forsvinner varselet om at det mangler en mottaker så snart du velger en. Utkastet blir liggende. Hvis du ikke får noen treff, kan du prøve å skrive bare en del av navnet.",
       "Skriv meldingen og send den. Samtalen vises under <strong>Direktemeldinger</strong>."
     ],
     "items": [
-      "Velg én person for en samtale mellom to, flere personer for en gruppe, eller ingen for en notis til deg selv.",
+      "På nett kan du gå til et forslag med Tab og velge det med Enter. Gå tilbake til mottakerfeltet for å fortsette søket. Hvis tastaturet foreslår tegn, bekrefter du først tegnet. Trykk på Enter igjen for å velge mottakeren.",
+      "Når du velger en agent i @-menyen, merker du ikke samtidig en person med samme navn.",
+      "Hvis chatten ikke åpnes før sending, kan du fortsatt redigere meldingen og endre mottakerne. Hvis mottakerlisten ikke lastes inn, kan du prøve igjen uten å miste utkastet.",
+      "Hvis sendingen ikke er bekreftet, åpner du <strong>Ny melding</strong> på nytt på samme enhet og prøver igjen. Mottakerne er de samme.",
+      "Velg én person for en privat samtale, flere for en gruppe eller ditt eget navn for et notat til deg selv. På nettet kan du korte ned et langt utkast før du velger mottaker.",
       "Personene i en direktemelding forblir de samme. For å få flere med, start en kanal.",
-      "En eier eller administrator i organisasjonen kan starte en samtale som samler agenter og andre personer. Alle kan skrive til én og én til en delt agent de kan bruke, eller til sin egen assistent.",
+      "En eier eller administrator i organisasjonen kan starte en samtale som samler agenter og andre personer. Alle kan skrive til én og én til en delt agent de kan bruke, eller til sin egen assistent. Hvis agenten endrer navn, ser du det nye navnet i den direkte samtalen og i samtaledetaljene. Titlene du har valgt, beholdes.",
       "Under <strong>Detaljer</strong> for en direktemelding finner du <strong>Generelt</strong>, <strong>Personer</strong> og <strong>Varsler</strong>. For å gi den et annet navn, se <agentChat>arbeid med agenter</agentChat>."
     ]
   },
   "settings": {
     "title": "Endre innstillingene for en kanal",
     "text": [
-      "Trykk på <strong>Detaljer</strong> i kanalens topp. Alle medlemmer av kanalen kan endre innstillingene, og det samme kan en eier eller administrator i organisasjonen. Alle andre kan lese dem. Endringer lagres etter hvert som du gjør dem."
+      "Trykk på <strong>Detaljer</strong> i kanalens topp. Alle medlemmer av kanalen kan endre innstillingene, og det samme kan en eier eller administrator i organisasjonen. Alle andre kan lese dem. På nett lagres endringer automatisk. Hvis teksten eller valget ditt ikke blir lagret, trykker du på Prøv igjen. På mobilen trykker du på Lagre etter at du har redigert teksten."
     ],
     "steps": [
       "Åpne <strong>Detaljer</strong> og bli på <strong>Generelt</strong>.",
-      "Endre <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller velg hvem som kan se kanalen under <strong>Hvem kan se den</strong>."
+      "Endre <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller velg hvem som kan se kanalen under <strong>Hvem kan se den</strong>. På nettet vises andres endringer i feltene du ikke har redigert."
     ],
     "items": [
-      "<strong>Personer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen.",
+      "<strong>Personer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen. Hvis listen ikke lastes inn, kan du prøve igjen uten å skrive inn søket på nytt.",
       "<strong>Agenter.</strong> En eier eller administrator i organisasjonen legger til og fjerner agenter. Medlemmer kan bruke <strong>Legg til assistenten min</strong>. En privat agent kan ikke bli med i en delt kanal, og en kanal som bare kan leses, tar ikke imot agenter.",
       "<strong>Varsler.</strong> Medlemmer kan trykke på <strong>Demp denne samtalen</strong>. Enhetene dine blir da stille for nye meldinger, men omtaler av deg når likevel frem til varslene dine. Se <mute>demp en samtale</mute>.",
       "<strong>Webhooks.</strong> La et annet system legge inn meldinger i kanalen. Se <webhooks>webhooks for kanaler</webhooks>."
@@ -141,10 +149,10 @@
       "Skriv kunngjøringen, huk av for <strong>Krever bekreftelse</strong> og send den."
     ],
     "items": [
-      "<strong>Obligatoriske administratorkunngjøringer</strong> sender et varsel for hver administratorpost til hver aktiv person i kanalens team, unntatt gjester og forfatteren. Å dempe kanalen slår ikke av disse, og kanalen må forbli offentlig.",
-      "Leserne trykker på <strong>Bekreft lesing</strong>. Svar er slått av på en kunngjøring som krever bekreftelse.",
+      "<strong>Obligatoriske administratorkunngjøringer</strong> sender et varsel for hver administratorpost til hver aktiv person i kanalens team, unntatt gjester og forfatteren. Å dempe kanalen slår ikke av disse, og kanalen må forbli offentlig. Slå av obligatoriske kunngjøringer før du beskytter kanalen. Kanalen kan heller ikke inneholde kunngjøringer som krever bekreftelse.",
+      "Leserne trykker på <strong>Bekreft lesing</strong>. Svar er slått av på en kunngjøring som krever bekreftelse. Hvis bekreftelsesstatusen ikke lastes inn, kan du prøve på nytt i selve kunngjøringen.",
       "Forfatteren og andre administratorer for kunngjøringer trykker på <strong>Se bekreftelser</strong> for å se hvem som har bekreftet, hvem som har sett den uten å bekrefte, og hvem som ikke har sett den.",
-      "Administratoren som la den ut, kan trykke på <strong>Minn om ubekreftede</strong>."
+      "Administratoren som la den ut, kan trykke på <strong>Minn om ubekreftede</strong>. Bare påminnelser som ligger i kø for sending, regnes som ventende."
     ],
     "after": [
       "Listen over personer som skal bekrefte, låses når du legger ut kunngjøringen, og du er ikke med på den. For en delt kanal er det organisasjonen; for en prosjektkanal er det teamet. De må ikke være med i kanalen."
@@ -161,7 +169,7 @@
       "Velg <strong>Hvordan agenter svarer</strong>.",
       "Slå på <strong>Bruk Jev for denne kanalen</strong>. Jev hjelper agentene med å velge når de skal svare, bekrefte en melding eller gjøre oppfølgingsarbeid.",
       "Skriv det som er viktig under <strong>Retningslinjer for kanalen</strong>.",
-      "Sett <strong>Minimum sikkerhet (%)</strong>. Under den tar Nessie ingen automatiske handlinger, selv om en agent du adresserer fortsatt kan svare."
+      "Sett <strong>Minimum sikkerhet (%)</strong>. Under den tar Nessie ingen automatiske handlinger, selv om en agent du adresserer fortsatt kan svare. Hvis et felt har en ugyldig verdi på nettet, beholder Nessie de lagrede innstillingene til du retter den."
     ],
     "items": [
       "<strong>Bekreftelser.</strong> Velg en <strong>Reaksjon</strong> og beskriv <strong>Når den skal brukes</strong>. <strong>Legg til reaksjon</strong> legger til en til, opptil 16.",
@@ -169,7 +177,7 @@
       "For hvert utfall setter du <strong>Neste handling</strong> til <strong>Ingen videre arbeid</strong> eller til å be en agent, og beskriver <strong>Arbeid for agenten</strong>. Minst ett utfall i hver beslutning må ikke gjøre noe. Kanalen trenger en agent før du kan be om noe."
     ],
     "after": [
-      "Innstillingene lagres etter hvert som du endrer dem. Når du slår av Jev, beholdes valgene dine til senere. Oppfølgingsarbeid kjøres med tilgangen til personen som sist lagret innstillingene, godkjenninger gjelder fortsatt, og det stopper hvis den personen mister tilgangen. Din personlige assistent kan også lese og endre disse innstillingene for deg."
+      "På nettet lagres endringene automatisk. På mobilen skriver du først inn veiledningen og trykker på Lagre etter redigering. Når du slår av Jev, beholdes valgene dine til senere. Oppfølgingsarbeid kjøres med tilgangen til personen som sist lagret innstillingene, godkjenninger gjelder fortsatt, og det stopper hvis den personen mister tilgangen. Din personlige assistent kan også lese og endre disse innstillingene for deg."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Trykk på <strong>Søk i meldinger</strong> i kanalens topp.",
       "Skriv i <strong>Søk i meldinger i denne kanalen</strong>. Hvert resultat viser avsenderen, tidspunktet og et utdrag av meldingen.",
-      "Trykk på et resultat for å hoppe til det. Trykk på Esc for å lukke søket."
+      "Velg et treff for å åpne meldingen i samtalen eller svartråden den tilhører. Hvis søket mislykkes, kan du prøve igjen. Trykk på Esc for å lukke søket. Hvis du bytter fane på nettet mens et resultat lastes inn, åpnes det ikke. Velg det på nytt for å åpne det."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "For å fjerne den igjen, trykk <strong>Fjern fra Stjernemerket</strong>."
     ],
     "after": [
-      "Stjerner tilhører deg og teamet du er i."
+      "Stjerner tilhører deg og teamet du er i. Du kan fjerne stjernen øverst i samtalen selv om du la den til fra menyen eller på en annen enhet. Gruppechatter har sin egen stjerne. Hvis endringen ikke lagres på iPhone eller iPad, lukker du varselet og prøver på nytt i samme samtale. På nettet kan du åpne innboksen mens Nessie fjerner stjernen fra en direkte samtale."
     ]
   },
   "reminders": {

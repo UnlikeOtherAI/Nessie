@@ -114,6 +114,7 @@
     "steps": [
       "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
       "Avaa mallikenttä. Kohdassa <strong>Sinun tietokoneesi</strong> valitse malli; lisäämäsi palvelimen malli on nimetty palvelimen mukaan, kuten ”Studio GPU · qwen3:8b”. Kentän kirjoittaminen hakee kummankin nimen perusteella.",
+      "Jos Nessie kysyy konteksti-ikkunan kokoa, anna tälle mallille tällä tietokoneella määritetty tokenien määrä ja valitse <strong>Tallenna konteksti</strong>.",
       "Valinta tallentuu itsestään."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Jos selain ei avaudu, lue valintaikkunan punainen viesti. <strong>Tarkista uudelleen</strong> säilyttää kirjoittamasi nimen ja yrittää tarkistusta uudelleen. Tietokoneen päivityksellä, palvelinyhteydellä ja tiliongelmalla on kullakin omat viestinsä.",
       "Yhteys toimii myös hostatun Nessien kanssa: hostattu Nessie ei kirjaudu OpenAI:hin eikä vastaanota ChatGPT-tunnuksiasi. Tietokoneesi on pysyttävä päällä ja yhdistettynä.",
       "Jokaisella yhteydellä on oma kirjautumisensa. Uloskirjautuminen poistaa kyseisen yhteyden tunnukset tältä tietokoneelta. Taustatyöt pysyvät pois päältä, kunnes sallit ne erikseen.",
-      "Mallivalinta koskee yksityisiä agenttejasi, jotka jo käyttävät tätä yhteyttä, mukaan lukien omat Personal Assistant- ja Designer-valintasi. Jos tehtävä käyttää yhteyttä, odota, että se valmistuu, ja valitse uudelleen. Yhteys ilman mallivalintaa säilyttää agenttikohtaiset valinnat.",
+      "Mallivalinta koskee yksityisiä agenttejasi, jotka jo käyttävät tätä yhteyttä, mukaan lukien omat Personal Assistant- ja Designer-valintasi. Jos tehtävä käyttää yhteyttä, odota, että se valmistuu, ja valitse uudelleen. Yhteys ilman mallivalintaa säilyttää agenttikohtaiset valinnat. Jos valinta tai malliluettelo muuttuu, odota, että Nessie päivittää luettelon, ja valitse uudelleen.",
       "Pääset samaan mallin asetukseen kohdasta <strong>Ylläpito</strong> › <strong>Tietokoneet</strong>: avaa tietokone ja sen ChatGPT-tilaukset. Tilisi tunnukset ja OpenAI-pyynnöt pysyvät Nessie Computerissa, kun vaihdat mallin Nessiessä."
     ]
   },

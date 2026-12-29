@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a channel setting that failed to save",
+  "changes": [
+    "On the web, Retry now sends your original visibility or announcement choice again. Previously, it could say Saved while leaving the old setting in place."
+  ]
+}

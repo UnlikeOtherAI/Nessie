@@ -45,7 +45,7 @@
     "intro": "Kies in de browser je team aan de hand van de organisatienaam en de teamafbeelding of initialen. Controleer bij <strong>Een programma verbinden</strong> het account, team en retouradres. Ga alleen verder als je de verbinding zojuist in die app bent gestart.",
     "items": [
       "<strong>Wat het mag doen.</strong> Vraagt de app geen goedkeuringsmachtigingen, dan is <strong>Alle gevraagde machtigingen</strong> aangevinkt. Vink het uit om machtigingen een voor een te kiezen, beginnend met een lege lijst. Vraagt de app ook goedkeuringsmachtigingen, dan wordt dat vakje niet getoond: elke machtiging staat op de lijst, de goedkeuringsmachtigingen niet aangevinkt en de andere wel. <strong>Alles aanvinken</strong> en <strong>Alles wissen</strong> wijzigen elke machtiging behalve de goedkeuringsmachtigingen. Een document publiceren is geen eigen machtiging: de app vraagt erom, en het verzoek heeft een goedkeuring nodig. Jij geeft die, tenzij je <strong>Goedkeuringen voor jou beslissen</strong> hebt aangevinkt; dan mag de app verzoeken zelf goedkeuren, ook die van zichzelf.",
-      "<strong>Welke teams.</strong> Begin bij verbindingen met een keuze met je huidige team of selecteer <strong>Al mijn teams</strong>. Daaronder vallen ook teams waarvan je later lid wordt. De app werkt met één team tegelijk en de regels van elk team gelden."
+      "<strong>Welke teams.</strong> Begin bij verbindingen met een keuze met je huidige team of selecteer <strong>Al mijn teams</strong>. Daaronder vallen ook teams waarvan je later lid wordt. De app werkt met één team tegelijk en de regels van elk team gelden. Krijg je tijdens het toevoegen van teams geen bevestiging van de annulering, <strong>probeer dan opnieuw te annuleren</strong>. Er worden geen extra teams of postvakken toegevoegd."
     ],
     "lifetime": "Een verbinding duurt tot je haar intrekt, of tot de app 90 dagen niet gebruikt wordt. Elke keer dat de app haar gebruikt, begint de periode van 90 dagen opnieuw."
   },
@@ -94,12 +94,12 @@
     "heading": "Vragen over je mail",
     "intro": "Een app kan werken met de mailboxen die je aan Nessie hebt gekoppeld, om vragen te beantwoorden als ‘In welk postvak kwam de herziene offerte binnen?’. Stel dit in bij <strong>Je instellingen › Beveiliging › Nessie MCP</strong>. De app leest geen mail zonder jouw toestemming:",
     "items": [
-      "<strong>Je vinkt elke mailbox zelf aan.</strong> Vink op het goedkeuringsscherm <strong>Gekozen mailboxen lezen</strong> aan en daarna elke mailbox die de app mag lezen. Je ziet het adres van elke mailbox en of die van jou is of met het team gedeeld. Er is in het begin niets aangevinkt, en elk extra team krijgt een eigen keuze.",
+      "<strong>Je vinkt elke mailbox zelf aan.</strong> Vink op het goedkeuringsscherm <strong>Gekozen mailboxen lezen</strong> aan en daarna elke mailbox die de app mag lezen. Je ziet het adres van elke mailbox en of die van jou is of met het team gedeeld. Er is in het begin niets aangevinkt, en elk extra team krijgt een eigen keuze. Kies de mailboxen opnieuw als je de koppelingscode wijzigt, het venster opnieuw opent of je selectie verloopt.",
       "<strong>De mailboxlijst wijzigen.</strong> Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong>, trek het programma in en verbind het opnieuw met de nieuwe selectie. Nieuw verbonden mailboxen blijven uitgevinkt.",
       "<strong>Wijzigen en verzenden zijn aparte rechten.</strong> Met lezen doorzoekt de app de gekozen mailboxen zonder telkens te vragen. Ordenen, concepten maken of verzenden kan alleen als je dat ook toestaat. Een verzending kun je 15 seconden lang terughalen.",
       "<strong>E-mailkanalen in Clients staan los.</strong> De app leest de gesprekken van een kanaal met de machtiging <strong>Clients lezen</strong>, en alleen wat Clients heeft ontvangen."
     ],
-    "retention": "Mail die de app al heeft gelezen, blijft bij die app volgens haar eigen privacy- en bewaarregels. Intrekken stopt verder lezen, maar verwijdert niet wat de app heeft bewaard."
+    "retention": "Als de verbinding al is beëindigd, hoef je die niet in te trekken. Mail die de app al heeft gelezen, blijft bij die app volgens haar eigen privacy- en bewaarregels. Intrekken stopt verder lezen, maar verwijdert niet wat de app heeft bewaard."
   },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",

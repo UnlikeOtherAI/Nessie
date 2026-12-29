@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Reacties</strong> toont elke persoon als <strong>Wacht op reactie</strong>, <strong>Geaccepteerd</strong>, <strong>Afgewezen</strong>, <strong>Gemist</strong> of <strong>Geannuleerd</strong>.",
-      "<strong>Gesprek annuleren</strong> stopt het bellen voordat iemand is aangesloten. <strong>Gesprek beëindigen</strong> beëindigt een gesprek dat al loopt.",
-      "Een kanaal heeft één gesprek tegelijk. Als er al een loopt, biedt <strong>Gesprek loopt al</strong> <strong>Deelnemen aan bestaand gesprek</strong> aan."
+      "<strong>Gesprek annuleren</strong> stopt het bellen voordat iemand is aangesloten. <strong>Gesprek beëindigen</strong> beëindigt een gesprek dat al loopt. Als je alleen het venster sluit, gaat het gesprek door. Als je het gesprek hebt gestart of aangenomen, druk je op de belknop bovenaan de chat om de bediening weer te openen. Als de verbinding even wegvalt, blijven de knoppen voor het gesprek beschikbaar.",
+      "Een kanaal heeft één gesprek tegelijk. Als er al een loopt, biedt <strong>Gesprek loopt al</strong> <strong>Deelnemen aan bestaand gesprek</strong> aan. Als het verzoek om een gesprek te beëindigen te laat aankomt, gaat het volgende gesprek gewoon door."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Druk op <strong>Accepteren</strong> om de vergadering te openen, of op <strong>Afwijzen</strong> om te laten weten dat je niet meedoet."
     ],
     "after": [
-      "De beltoon blijft stil tijdens Focusmodus en stille uren. Als het gesprek al open is, zegt het venster dat, en kun je nog steeds via de link deelnemen."
+      "Als een gesprek eindigt terwijl Nessie je antwoord opslaat, kun je de volgende oproep meteen aannemen. De deelnamelink verdwijnt zodra de vergadering is afgelopen.",
+      "De beltoon blijft stil tijdens Focusmodus en stille uren. Als het gesprek al open is, zegt het venster dat, en kun je nog steeds via de link deelnemen. Als je antwoord niet is opgeslagen, druk dan nogmaals op dezelfde knop voordat de uitnodiging verloopt."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Als Nessie erom vraagt, druk je op <strong>Google koppelen</strong> en sta je toe dat Google Meet-links worden gemaakt. Zie <accounts>gekoppelde accounts</accounts>.",
       "<strong>Microsoft Teams.</strong> Druk op <strong>Microsoft koppelen</strong>. Teams-vergaderingen hebben een zakelijk of schoolaccount nodig. Elke vergadering wordt voor één uur gepland en kan daarna nog worden bijgewoond.",
-      "Als je meer dan één Microsoft-account hebt gekoppeld, koppel dan het account los dat je niet wilt gebruiken."
+      "Als je meerdere accounts voor dezelfde dienst hebt gekoppeld, open je <strong>Gekoppelde accounts</strong> voor Google of <strong>Microsoft 365 beheren</strong> voor Microsoft. Ontkoppel het account dat je niet wilt gebruiken."
     ]
   },
   "meetings": {

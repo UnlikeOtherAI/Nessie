@@ -24,7 +24,7 @@
     "steps": [
       "Macis või Windowsis ava Nessie Computer ja vali <strong>Add another team</strong>. Kopeeri kaheksakohaline kood. Organisatsiooni enda serveri puhul vali esmalt <strong>Own Nessie server</strong> ja sisesta selle aadress. Linuxis käivita allolev käsk.",
       "Ava Nessies <strong>Admin</strong> › <strong>Computers</strong> ja vali <strong>Add a computer</strong> või vali ühendamisdialoogis <strong>Open Nessie to finish</strong>.",
-      "Sisesta kood ja vali <strong>Continue</strong>. Kontrolli arvuti nime ja valitud meeskonda ning vali <strong>Connect</strong>. Kood töötab ühe korra ja aegub kümne minuti pärast. Aegumise korral vali Nessie Computeris <strong>Get a new code</strong>.",
+      "Sisesta kood ja vali <strong>Continue</strong>. Kontrolli arvuti nime ja valitud meeskonda ning vali <strong>Connect</strong>. Kood töötab ühe korra ja aegub kümne minuti pärast. Aegumise korral vali Nessie Computeris <strong>Get a new code</strong>. Enne koodi muutmist oota, kuni kontroll lõpeb. Koodi muutmisel kaob eelmine veateade.",
       "Hoia Nessie Computer avatuna ja masin ärkvel, kuni Nessie ühendust testib. Kui näed teadet <strong>Computer connected</strong>, vaata näidatud kaustad ja programmid üle."
     ],
     "desktop": "Windowsi Nessie Desktopis vali, kui installimise vahekaart pakub <strong>Connect this computer</strong>, et ühendada masin, mida kasutad."

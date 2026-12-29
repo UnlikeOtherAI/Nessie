@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Persoane</strong> → <strong>Prezentare generală</strong>, la <strong>Persoane și organizație</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
       ],
       "after": [
-        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane."
+        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane. Dacă Nessie nu vă poate încărca drepturile de acces la organizație sau lista echipelor, alegeți Reîncercați."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Dacă <strong>Accesul automat al echipei după conectare</strong> apare sub <strong>Admin</strong> → <strong>People</strong>, puteți utiliza un domeniu de e-mail verificat al companiei pentru a adăuga persoane la echipe atunci când se conectează."
       ],
       "steps": [
-        "Ca administrator de organizație, apăsați <strong>Adăugați un domeniu</strong> și introduceți un domeniu controlat de organizația dvs.",
+        "Ca administrator al organizației, introdu un domeniu de e-mail pe care organizația îl controlează, de exemplu example.com. Alege <strong>Adaugă un domeniu</strong>.",
         "Adaugă înregistrarea TXT pe care ți-o oferă Nessie la DNS-ul tău. Apăsați <strong>Verificați DNS acum</strong>, apoi verificați din nou cel puțin zece minute mai târziu.",
-        "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>."
+        "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>. Dacă selecția echipelor se schimbă și fereastra de confirmare se închide, verifică echipele înainte de a încerca din nou."
       ],
       "after": [
         "Oamenii se alătură ca membri ai echipelor alese. Membrii existenți care se potrivesc sunt adăugați în fundal când îl porniți. Întreruperea regulii oprește adăugarea de persoane noi. Persoanele care s-au alăturat deja își păstrează accesul."
@@ -111,7 +111,7 @@
       "steps": [
         "Deschideți proiectul, apoi <strong>Setări</strong> → <strong>Persoane</strong>, și apăsați <strong>Invită un oaspete</strong>. Sau, în <strong>Admin</strong> → <strong>Persoane</strong>, apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită un oaspete</strong>.",
         "Introduceți adresa de e-mail și, dacă doriți, numele.",
-        "Bifați proiectele în care va lucra și apăsați <strong>Trimiteți invitația</strong>."
+        "Dacă lista nu se încarcă, încercați din nou și verificați ce proiecte au rămas selectate înainte de a trimite invitația. Bifați proiectele în care va lucra și apăsați <strong>Trimiteți invitația</strong>."
       ],
       "after": [
         "Oaspetele vede canalele deschise ale proiectului și canalele private în care este adăugat. Pentru a ascunde ceva de el, faceți canalul sau spațiul de documente privat și nu-l adăugați.",
@@ -137,7 +137,7 @@
       "title": "Alegeți nivelul de acces potrivit",
       "text": [
         "În Administrare → Persoane, alege secțiunile disponibile implicit pentru echipă. Deschide profilul unui membru pentru a-i permite sau refuza accesul la o secțiune. Setările implicite se aplică și membrilor noi. Documentele și canalele sunt mereu disponibile. Finanțele au permisiuni separate.",
-        "Utilizați <strong>Role</strong> pe <strong>Members</strong> pentru a modifica accesul în această echipă. Utilizați <strong>Rolul organizației</strong> pe <strong>Toți cei din organizație</strong> pentru responsabilități la nivelul întregii organizații. Rolurile și acțiunile disponibile depind de permisiunile dvs."
+        "Utilizați <strong>Role</strong> pe <strong>Members</strong> pentru a modifica accesul în această echipă. Utilizați <strong>Rolul organizației</strong> pe <strong>Toți cei din organizație</strong> pentru responsabilități la nivelul întregii organizații. Rolurile și acțiunile disponibile depind de permisiunile dvs. Dacă modificarea eșuează, veți vedea ultimul rol salvat și veți putea încerca din nou."
       ],
       "items": [
         "<strong>Owner</strong> și <strong>Admin</strong> sunt roluri de management. Proprietarii și administratorii organizației pot administra organizația și, pentru facturarea găzduită, pot gestiona plățile acesteia. Un rol de management de echipă se aplică acelei echipe.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "În <strong>Calendar</strong>, apăsați <strong>Configurare</strong> și adăugați <strong>Brigăzi</strong>, <strong>Locuri</strong> și <strong>Vehicule și săli</strong>. Merită făcut pentru ce folosiți în fiecare săptămână. Pentru restul, scrieți locul și alegeți persoanele pe măsură ce lucrați.",
-        "Apăsați <strong>Ture</strong>, apoi <strong>Tură nouă</strong>. Dați-i un titlu și o oră, alegeți brigada sau persoanele și scrieți unde este.",
-        "Adăugați ce mai are nevoie. <strong>Deplasare</strong> planifică drumul dus și întors. <strong>Vehicule, săli și echipamente</strong> păstrează o dubă pentru ea. <strong>Proiect, sarcină sau client</strong> o leagă de lucrare. <strong>Repetă</strong> o face să revină în fiecare săptămână sau în zile de lucru și zile libere.",
-        "Cât timp încă planificați, apăsați <strong>Salvați ca ciornă</strong>. Când săptămâna este gata, apăsați <strong>Publicați</strong> deasupra ei, iar toți sunt anunțați o singură dată.",
-        "Vedeți aceeași săptămână după <strong>Persoană</strong>, <strong>Brigadă</strong>, <strong>Proiect</strong>, <strong>Loc</strong> sau <strong>Vehicul sau sală</strong>. Trageți o tură pe altă zi sau pe alt rând ca s-o mutați. <strong>Copiați săptămâna aceasta</strong> planifică săptămânile următoare în același fel."
+        "Apăsați <strong>Ture</strong>, apoi <strong>Tură nouă</strong>. Dați-i un titlu și o oră, alegeți brigada sau persoanele și scrieți unde este. În vizualizările pe zi și pe lună se folosește data selectată. În cele pe săptămână și în listă se folosește ziua de azi dacă este vizibilă, altfel prima zi afișată.",
+        "Adăugați ce mai are nevoie. <strong>Deplasare</strong> planifică drumul dus și întors. <strong>Vehicule, săli și echipamente</strong> păstrează o dubă pentru ea. <strong>Proiect, sarcină sau client</strong> o leagă de lucrare. <strong>Repetă</strong> o face să revină în fiecare săptămână sau în zile de lucru și zile libere. Dacă rezultatele căutării clienților sunt incomplete, încercați din nou sau alegeți unul dintre clienții afișați.",
+        "Cât timp încă planificați, apăsați <strong>Salvați ca ciornă</strong>. Când săptămâna este gata, apăsați <strong>Publicați</strong> deasupra ei, iar toți sunt anunțați o singură dată. Pe web, tasta Enter în câmpul titlului salvează o ciornă. Publică drumurile din tură. Poți schimba șoferul și distanța în ambele sensuri, ora și locul plecării la dus și ale sosirii la întors.",
+        "Vedeți aceeași săptămână după <strong>Persoană</strong>, <strong>Brigadă</strong>, <strong>Proiect</strong>, <strong>Loc</strong> sau <strong>Vehicul sau sală</strong>. Trageți o tură pe altă zi sau pe alt rând ca s-o mutați. <strong>Copiați săptămâna aceasta</strong> planifică săptămânile următoare în același fel. Dacă se întrerupe copierea, rămân selectate doar săptămânile în care Nessie nu a încercat încă să copieze turele. Înainte să selectați din nou săptămâna indicată, verificați dacă există deja ciorne."
       ],
       "after": [
         "Nessie semnalează ce merită privit: cineva are două ture deodată, este plecat sau în afara programului de lucru, o deplasare este prea scurtă, există prea puțin repaus, o dubă este rezervată de două ori sau sunt prea puțini oameni. Vă avertizează și nu vă oprește niciodată.",
         "Cel care a planificat o tură este anunțat când cineva de pe ea nu poate veni. Dacă o tură mai are nevoie de oameni, oricine din echipă poate apăsa <strong>Preluați această tură</strong>.",
-        "Ce este planificat pentru un proiect, o sarcină sau un client apare și pe pagina lui, la <strong>Planificate</strong>."
+        "Ce este planificat pentru un proiect, o sarcină sau un client apare și pe pagina lui, la <strong>Planificate</strong>.",
+        "Când eliminați un eveniment sau o tură care se repetă în versiunea web, de fiecare dată este selectată doar data respectivă. Pentru a elimina și alte date, selectați-le din nou.",
+        "În vizualizarea pe zile, săgețile schimbă data cu câte o zi. Se publică doar ciornele din acea zi. Dacă locul s-a salvat, dar tura nu, lăsați locul salvat selectat și încercați din nou."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Fiecare persoană alege ce vede echipa din calendarul ei: <strong>Titluri, locuri și invitați</strong>, <strong>Titluri și locuri</strong>, <strong>Doar ocupat</strong> sau <strong>Nimic</strong>. Nimeni nu poate schimba această alegere pentru altcineva, nici proprietarul sau administratorul. Programul de lucru și concediile se afișează mereu."
       ],
       "steps": [
-        "Deschideți <strong>Clienți</strong> și apăsați <strong>Echipa</strong> din secțiunea <strong>Calendare</strong>. Ca să vedeți și timpul dvs., apăsați <strong>Configurare</strong> și apoi <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>. Contul dvs. apare apoi sub <strong>Calendare</strong>: apăsați-l ca să deschideți propria săptămână.",
+        "Deschideți <strong>Clienți</strong> și apăsați <strong>Echipa</strong> din secțiunea <strong>Calendare</strong>. Ca să vedeți și timpul dvs., apăsați <strong>Configurare</strong> și apoi <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>. Contul dvs. apare apoi sub <strong>Calendare</strong>: apăsați-l ca să deschideți propria săptămână. Puteți conecta un cont chiar dacă folosiți deja un calendar în Nessie. Dacă opțiunile nu se încarcă, încercați din nou aici. Aici apar doar furnizorii pentru care este aprobat accesul la calendar.",
         "Alegeți <strong>Zi</strong>, <strong>Săptămână</strong> sau <strong>Lună</strong>. Vederea lunară arată cât de ocupată este fiecare zi și cine lipsește. Apăsați pe o zi ca să vedeți orele ei. Apăsați <strong>Toți</strong> ca să alegeți persoanele afișate sau apăsați un nume ca să vedeți săptămâna acelei persoane.",
-        "Sub <strong>Configurare</strong>, verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>. Programul de lucru este în fusul dvs. orar.",
-        "Alegeți cât durează întâlnirea, <strong>30 min</strong>, <strong>1 h</strong> sau <strong>2 h</strong>, apoi apăsați un bloc verde din <strong>Liber pentru toți</strong> sau apăsați <strong>Programați o întâlnire</strong>.",
-        "Dați întâlnirii un titlu, verificați invitații și apăsați <strong>Creați și invitați</strong>. Întâlnirea se adaugă în calendarul dvs., iar calendarul dvs. trimite invitațiile."
+        "Sub <strong>Configurare</strong>, verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>. Programul de lucru este în fusul dvs. orar. Dacă salvarea eșuează, încearcă să salvezi din nou setarea indicată în avertisment.",
+        "Alegeți cât durează întâlnirea, <strong>30 min</strong>, <strong>1 h</strong> sau <strong>2 h</strong>, apoi apăsați un bloc verde din <strong>Liber pentru toți</strong> sau apăsați <strong>Programați o întâlnire</strong>. Dacă nu este disponibil niciun furnizor de calendare, Nessie te anunță înainte să începi. Un calendar doar pentru citire vă poate arăta când sunteți disponibil, dar nu puteți crea întâlniri în el.",
+        "Pentru a programa o întâlnire, permite modificări într-un singur calendar Google sau Outlook din această echipă. Dacă trebuie să configurezi ceva, Nessie îți arată ce ai de făcut înainte de a introduce detaliile. Dați întâlnirii un titlu, verificați invitații și apăsați <strong>Creați și invitați</strong>. Întâlnirea se adaugă în calendarul dvs., iar calendarul dvs. trimite invitațiile."
       ],
       "after": [
         "Un rând care spune <strong>Niciun calendar conectat</strong>, <strong>Calendarul nu poate fi citit acum</strong> sau <strong>Nu arată echipei nimic din calendar</strong> nu se numără niciodată drept liber. Îi puteți trimite în continuare invitație persoanei respective.",
@@ -217,13 +219,13 @@
         "Un eveniment ocupă timp doar de la persoanele pe care le numește. Bifați <strong>Toți din echipă</strong> pentru o zi de sărbătoare a companiei sau nu numiți pe nimeni pentru o dată care este doar un memento. Nu se trimite nimic nimănui."
       ],
       "steps": [
-        "În <strong>Calendar</strong>, apăsați <strong>Configurare</strong> și apoi <strong>Calendare</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>.",
+        "În <strong>Calendar</strong>, apăsați <strong>Configurare</strong> și apoi <strong>Calendare</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>. Dacă proiectele nu se încarcă, încercați din nou. Dacă proiectul nu mai este disponibil, alegeți alt proiect sau întreaga echipă.",
         "Pe fila <strong>Echipa</strong>, calendarul apare ca un rând deasupra persoanelor. Apăsați semnul plus de lângă numele lui ca să adăugați un eveniment. Apare și sub <strong>Calendare</strong> în meniu: apăsați-l acolo ca să vedeți doar acel calendar.",
         "Dați evenimentului un titlu și o oră, bifați persoanele de la care ia timp și apăsați <strong>Publicați</strong>. Bifați <strong>Acești oameni sunt plecați</strong> pentru un concediu, ca să-i arătați ca plecați. Apăsați <strong>Repetă</strong> pentru ceva care revine în fiecare săptămână sau lună.",
         "Apăsați un eveniment ca să-l deschideți, apoi <strong>Modificați</strong> sau <strong>Eliminați</strong>. Sub <strong>Configurare</strong>, <strong>Redenumiți</strong> îi dă un nume nou calendarului, <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale, iar <strong>Cine le poate modifica</strong> limitează calendarul echipei la câteva persoane."
       ],
       "after": [
-        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>."
+        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>. Dacă Nessie nu poate verifica conturile dvs. de calendar, încercați din nou aici."
       ]
     },
     "supervised": {

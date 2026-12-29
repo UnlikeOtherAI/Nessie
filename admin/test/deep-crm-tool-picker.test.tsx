@@ -10,6 +10,9 @@ import type { DeepCrmAgentToolsResponse } from '@nessie/schemas'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { ToolPicker } from '../src/components/features/agents/designer/ToolPicker.js'
 import {
+  drawnToolState, releaseConfirmedDeepCrm, remainingDeepCrmTools, toolAccessChanges,
+} from '../src/components/features/agents/tool-access-save.js'
+import {
   groupSwitchChanges,
   groupSwitchState,
 } from '../src/components/features/agents/designer/ToolGroupSwitch.js'
@@ -96,6 +99,18 @@ const response = (viewerCanGrant: boolean, teams = [team(TEAM_A, 'Sales')]): Dee
   viewerCanGrant,
 })
 
+test('a retired row in a stale catalogue never enters the next save, even with another team’s same-named row', () => {
+  const { groups } = deepCrmToolSections(response(true, [team(TEAM_A, 'Sales'), team(TEAM_B, 'Support', 10)]))
+  const kept = remainingDeepCrmTools(groups, new Set([id(3)]))
+  assert.deepEqual(kept.map(section => section.tools.length), [5, 6])
+  assert.deepEqual(kept.map(section => section.subgroups?.map(group => group.tools.length)), [[3, 2], [3, 3]])
+  const options = { deepCrm: kept.flatMap(section => section.tools), tools: [] }
+  const have = { deepCrm: {}, tools: {} }
+  assert.equal(toolAccessChanges(options, { ...have, deepCrm: { [id(3)]: true } }, have), null)
+  const next = toolAccessChanges(options, { ...have, deepCrm: { [id(3)]: true, [id(13)]: true } }, have)
+  assert.deepEqual(next?.deepCrmExplicit.map(change => change.registryEntryId), [id(13)])
+})
+
 test('one section per team: "DeepCRM" alone, "DeepCRM · <team>" beside another', () => {
   const one = deepCrmToolSections(response(true))
   assert.deepEqual(one.groups.map((group) => group.name), ['DeepCRM'])
@@ -122,6 +137,23 @@ test("a row's state is the server's verdict, never the policy: a stale grant rea
   assert.equal(state[id(6)], false, 'the stale explicit row is off although the policy says true')
   assert.equal(state[id(5)], true)
   assert.equal(deepCrmToolState(options, { [id(3)]: true })[id(3)], true, 'an edit overrides the verdict')
+})
+
+test('a confirmed edit yields to the next catalogue without losing a queued reversal', () => {
+  const { options } = deepCrmToolSections(response(true))
+  const confirmed = options.filter(tool => tool.key === id(5))
+  const saved = { tools: { [id(5)]: true }, deepCrm: { [id(5)]: true } }
+  const have = releaseConfirmedDeepCrm(confirmed, saved)
+  const queued = releaseConfirmedDeepCrm(confirmed, { ...saved, deepCrm: { [id(5)]: false } })
+  assert.deepEqual(have.deepCrm, {})
+  assert.equal(queued.deepCrm[id(5)], false)
+  assert.deepEqual(toolAccessChanges({ tools: [], deepCrm: options }, queued, have)?.deepCrmExplicit
+    .map(row => [row.registryEntryId, row.enabled]), [[id(5), false]])
+  const changed = { tools: [], deepCrm: confirmed.map(tool => ({ ...tool, defaultEnabled: false })) }
+  assert.equal(drawnToolState(changed, have)[id(5)], false)
+  assert.equal(toolAccessChanges(changed, have, have), null)
+  assert.deepEqual(toolAccessChanges(changed, saved, have)?.deepCrmExplicit
+    .map(row => [row.registryEntryId, row.enabled]), [[id(5), true]])
 })
 
 test('explicit rows are locked for a viewer who may not grant; standard rows never are', () => {
@@ -368,22 +400,57 @@ test('a member sees explicit rows disabled and the group says owners and admins 
     assert.equal(deleteSwitch.disabled, true)
     assert.match(container.textContent ?? '', /Off until an owner or admin grants it\./)
     const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][2]!
+    assert.equal(recordsSwitch.getAttribute('aria-checked'), 'mixed')
+    assert.equal(recordsSwitch.getAttribute('aria-label'), 'Disable the Records tools you can change')
     await click(recordsSwitch)
-    assert.deepEqual(toggles.map((change) => change.key), [id(1), id(2)])
+    assert.deepEqual(toggles, [{ enabled: false, key: id(1) }, { enabled: false, key: id(2) }])
   } finally {
     await cleanup()
   }
 })
 
-test('search opens only the groups that still match', async () => {
-  const { cleanup, container, type } = await mount(true)
+test('search opens only matches and both header counts describe the full group switches', async () => {
+  const { cleanup, click, container, toggles, type } = await mount(true)
   try {
     await type('delete')
     const text = container.textContent ?? ''
     assert.match(text, /crm_record_delete/)
     assert.doesNotMatch(text, /crm_schema_get/)
+    assert.match(text, /3\/6 enabled/)
     assert.equal(headerNamed(container, /^Schema/), undefined, 'a group with no match is not drawn')
-    assert.equal(headerNamed(container, /^Records/)!.getAttribute('aria-expanded'), 'true')
+    const records = headerNamed(container, /^Records/)!
+    assert.equal(records.getAttribute('aria-expanded'), 'true')
+    assert.equal(records.getAttribute('aria-label'), 'Records, 2/3 enabled')
+    await click(container.querySelector('[role="switch"][aria-label="Enable all DeepCRM tools"]')!)
+    assert.deepEqual(toggles.map(change => change.key).sort(), [id(3), id(4), id(6)])
+  } finally {
+    await cleanup()
+  }
+})
+
+test('search results collapse independently and clearing restores groups hidden by the filter', async () => {
+  const { cleanup, click, container, toggles, type } = await mount(true)
+  try {
+    const heading = (pattern: RegExp) => headerNamed(container, pattern)!
+    await click(heading(/^DeepCRM/))
+    await click(heading(/^Schema/))
+    await type('delete')
+    await click(heading(/^Records/))
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'false')
+    assert.doesNotMatch(container.textContent ?? '', /crm_record_delete/)
+    await click(heading(/^DeepCRM/))
+    assert.equal(heading(/^DeepCRM/).getAttribute('aria-expanded'), 'false')
+    await click(heading(/^DeepCRM/))
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'false')
+    await type('record_get')
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'true')
+    await type('no matching tool')
+    assert.equal(headerNamed(container, /^DeepCRM/), undefined)
+    await type('')
+    assert.equal(heading(/^DeepCRM/).getAttribute('aria-expanded'), 'true')
+    assert.equal(heading(/^Schema/).getAttribute('aria-expanded'), 'true')
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'false')
+    assert.deepEqual(toggles, [])
   } finally {
     await cleanup()
   }

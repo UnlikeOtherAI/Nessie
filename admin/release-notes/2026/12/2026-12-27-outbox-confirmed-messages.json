@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Send all respects the count you confirm",
+  "changes": [
+    "Send all includes only the saved messages counted when you open the confirmation. Load more messages first to include them. Nessie skips drafts that change while you decide.",
+    "Update the app to use Send all. You can still send individual messages from an older version."
+  ]
+}

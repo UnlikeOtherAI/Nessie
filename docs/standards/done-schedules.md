@@ -90,11 +90,14 @@ conversation's Triggers tab and the dashboard designer's schedule list.
   `threadId`, which a conversation's Triggers tab sends, and answers
   `{ trigger, lastOutcome }` rows newest first with a total. The outcome rides
   with the row so the activity read never has to walk every schedule an agent
-  finished.
-- **The reads keep the list's gate.** All three sit behind `holderForRead`: an
-  owner or admin for a shared agent, and on the Personal Assistant only the
-  reader's own triggers in the selected team. The same visibility filter
-  applies to live and done rows. Done rows on a shared agent show the Private
+  finished. In the Android conversation tab, use the nested `trigger.id` for
+  both page deduplication and rendering. The wrapper has no ID of its own.
+- **The reads keep the list's gate.** All three use `holderForRead`. An owner
+  or admin manages a shared agent's triggers. In their own session, a member
+  can also read triggers they set up for their own DM with that agent in the
+  selected team. On the Personal Assistant, each person sees only their own
+  triggers. Live and done rows share the same visibility filter.
+  Done rows on a shared agent show the Private
   marker next to the reader's private schedules. See [trigger visibility](trigger-visibility.md).
 - **The pager goes where the page's footer is.** `AgentScheduleTab` renders the
   panel in `PageBody` and `DoneSchedulesPager` in `PageFooter`. A panel inside a

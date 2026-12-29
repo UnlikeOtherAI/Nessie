@@ -23,13 +23,14 @@ const screenshots = resolve(process.env.NESSIE_AGENT_TEMPLATES_SCREENSHOTS
 const fixture = (at, extra = {}) =>
   `${ADMIN_URL}/e2e/agent-templates/index.html?${new URLSearchParams({ at, ...extra })}`
 
-await assertFreshServersAvailable()
-const admin = await startAdmin()
+const reuseExisting = process.env.NESSIE_AGENT_TEMPLATES_REUSE_SERVER === '1'
+if (!reuseExisting) await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting })
 const browser = await launchBrowser()
 const errors = []
 let activePage
 const open = async (viewport, at, extra) => {
-  const page = await browser.newPage({ viewport })
+  const page = await browser.newPage({ locale: 'en-GB', viewport })
   activePage = page
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(30_000)
@@ -47,11 +48,172 @@ const openTab = (page, name) => clickTab(page, 'Parts of this template', name)
 const DESKTOP = { height: 900, width: 1280 }
 const PHONE = { height: 844, width: 390 }
 
+const checkListingAndNotes = async (viewport) => {
+  const page = await open(viewport, `${LIST}/sales-director?tab=listing`)
+  const listing = page.getByTestId('template-listing')
+  const summary = listing.getByLabel('What it does, in a sentence or two')
+  const research = listing.getByRole('checkbox', { name: 'Allow research', exact: true })
+  const saved = listing.getByText('Saved. Teams get it when you publish.', { exact: true })
+  const description = 'Checks prospects before the weekly review.'
+  const instructions = 'Connect the customer directory.'
+  await summary.fill(description)
+  await research.uncheck()
+  await listing.getByRole('button', { name: 'Save', exact: true }).click()
+  await saved.waitFor()
+  await research.check()
+  assert.equal(await saved.count(), 0, 'an unsaved setup step clears the saved confirmation')
+  await research.uncheck()
+  await saved.waitFor()
+  await summary.fill('')
+  assert.equal(await saved.count(), 0, 'an invalid edit is not saved')
+  await summary.fill('Do not copy this unsaved summary into the notes update.')
+  await research.check()
+
+  await openTab(page, 'After it is added')
+  const install = page.getByTestId('template-note-install')
+  const after = page.getByTestId('template-note-after-import')
+  const saveNotes = page.getByTestId('template-notes-save')
+  const notesSaved = page.getByTestId('template-notes').getByRole('status')
+  assert.equal(await notesSaved.count(), 0)
+  await install.fill(instructions)
+  await saveNotes.click()
+  await page.locator('[data-testid="template-notes-save"]:disabled').filter({ hasText: /^Save$/u }).waitFor()
+  await notesSaved.waitFor()
+  assert.equal(await notesSaved.textContent(), 'Saved. Teams get it when you publish.')
+  await after.fill('Unsaved first conversation')
+  assert.equal(await notesSaved.count(), 0, 'either note can make the working copy dirty')
+  await openTab(page, 'How it is offered')
+  assert.equal(await summary.inputValue(), description)
+  assert.equal(await research.isChecked(), false)
+  assert.equal(await saved.count(), 0, 'reopening a tab does not repeat its success message')
+  await openTab(page, 'After it is added')
+  assert.equal(await install.inputValue(), instructions)
+  assert.equal(await after.inputValue(), '')
+  assert.ok(await saveNotes.isDisabled())
+  assert.equal(await notesSaved.count(), 0, 'returning to the notes does not claim a new save')
+  const writes = (await calls(page)).filter(({ method }) => method === 'PUT').map(({ body }) => body)
+  assert.deepEqual(writes.map(({ revision }) => revision), [0, 1], 'only explicit saves wrote a revision')
+  assert.deepEqual(writes[1].package, { ...writes[0].package, install: instructions })
+  await page.close()
+}
+
+const checkPendingNotes = async (viewport) => {
+  const page = await open(viewport, `${LIST}/sales-director?tab=after`, { save: 'held' })
+  const notes = page.getByTestId('template-notes')
+  const install = notes.getByTestId('template-note-install')
+  const after = notes.getByTestId('template-note-after-import')
+  const save = notes.getByTestId('template-notes-save')
+  const error = notes.getByTestId('template-problems')
+  const saved = notes.getByRole('status')
+  await install.fill('Set up the directory.')
+  await after.fill('Ask which day to review.')
+  await save.click()
+  await notes.getByRole('button', { disabled: true }).waitFor()
+  assert.ok(await install.isDisabled() && await after.isDisabled())
+  assert.equal(await saved.count(), 0)
+  await page.getByRole('button', { name: 'Refuse save' }).click()
+  await error.waitFor()
+  assert.equal(await page.getByText(await error.innerText(), { exact: true }).count(), 1)
+  assert.equal(await install.inputValue(), 'Set up the directory.')
+  assert.equal(await after.inputValue(), 'Ask which day to review.')
+  assert.ok(await install.isEditable() && await after.isEditable())
+  await after.fill('Ask which time to review.')
+  await save.click()
+  await error.waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'Complete save' }).click()
+  await saved.waitFor()
+  assert.ok(await save.isDisabled() && await install.isEditable() && await after.isEditable())
+  assert.equal(await after.inputValue(), 'Ask which time to review.')
+  await install.fill('')
+  assert.equal(await saved.count(), 0)
+  const writes = (await calls(page)).filter(({ method }) => method === 'PUT')
+  assert.deepEqual(writes.map(({ body }) => body.revision), [0, 0])
+  assert.equal(writes[1].body.package.afterImport, 'Ask which time to review.')
+  await page.close()
+}
+
+const checkCategoryEdits = async (viewport) => {
+  const page = await open(viewport, `${LIST}/researcher`, { tools: 'apps' })
+  const edit = page.getByRole('button', { name: 'Open: Researcher', exact: true })
+  const form = page.getByTestId('template-agent-form')
+  const category = (name) => form.getByRole('checkbox', { name, exact: true })
+  const web = category('Web & research')
+  const browserCategory = category('Browser')
+  const finish = (name) => form.getByRole('button', { name, exact: true }).click()
+  await edit.click()
+  assert.ok(await web.isChecked() && await browserCategory.isChecked())
+  await form.getByTestId('template-agent-exact-tools').getByText('Tools switched on or off').click()
+  await form.getByText('Help desk (1)', { exact: false }).waitFor()
+  await form.getByLabel('Job').fill('Checks the sources')
+  await finish('Save')
+  await edit.click()
+  assert.equal(await form.getByLabel('Job').inputValue(), 'Checks the sources')
+  assert.ok(await browserCategory.isChecked())
+  await browserCategory.uncheck()
+  await finish('Cancel')
+  await edit.click()
+  assert.ok(await browserCategory.isChecked(), 'cancelled changes must not alter the saved selection')
+  await browserCategory.uncheck()
+  await finish('Save')
+  await edit.click()
+  assert.ok(await web.isChecked())
+  assert.equal(await browserCategory.isChecked(), false)
+  const writes = (await calls(page)).filter((call) => call.method === 'PUT')
+  assert.deepEqual(writes.map(({ body }) => body.revision), [1, 2])
+  assert.deepEqual(writes.map(({ body }) => body.package.agents[0].toolCategories), [['web', 'browser'], ['web']])
+  for (const { body } of writes) {
+    assert.deepEqual(body.package.agents[0].apps, [
+      { catalogueKey: 'helpdesk', name: 'Help desk', toolIds: ['read_ticket'] },
+    ])
+  }
+  await page.close()
+}
+
+const checkReadRecovery = async (viewport) => {
+  for (const [path, destination] of [
+    [LIST, 'agent-templates-page'],
+    [`${LIST}/researcher?tab=listing`, 'template-listing'],
+    [`${LIST}/researcher/agents/researcher`, 'template-agent-form'],
+    [`${LIST}/researcher/add-agent`, 'template-agent-form'],
+  ]) {
+    const page = await open(viewport, path, { read: 'once' })
+    await page.getByText('Agent templates could not be loaded.').waitFor()
+    assert.equal(await page.getByTestId('template-missing').count(), 0)
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    await retry.click()
+    await page.getByTestId(destination).waitFor()
+    assert.equal(await retry.count(), 0)
+    const location = await page.evaluate(() => window.__agentTemplatesRouter.state.location)
+    assert.equal(location.pathname + location.search, path)
+    assert.deepEqual(await calls(page), [])
+    await page.close()
+  }
+  const missing = await open(viewport, `${LIST}/missing-template`)
+  await missing.getByTestId('template-missing').waitFor()
+  assert.equal(await missing.getByRole('button', { name: 'Retry', exact: true }).count(), 0)
+  await missing.close()
+  for (const path of [`${LIST}/researcher`, `${LIST}/researcher/agents/researcher`]) {
+    const gated = await open(viewport, path, { cached: '1', superAdmin: '0' })
+    await gated.getByTestId('templates-not-superuser').waitFor()
+    assert.equal(await gated.getByRole('heading', { name: 'Researcher', exact: true }).count(), 0)
+    assert.equal(await gated.getByRole('button', { name: 'Publish', exact: true }).count(), 0)
+    assert.equal(await gated.getByTestId('template-agent-form').count(), 0)
+    await gated.close()
+  }
+}
+
 try {
   await mkdir(screenshots, { recursive: true })
+  for (const viewport of [DESKTOP, PHONE]) {
+    await checkReadRecovery(viewport)
+    await checkCategoryEdits(viewport)
+    await checkListingAndNotes(viewport)
+    await checkPendingNotes(viewport)
+  }
 
   // The list: built-ins are always there, and only a template with news says so.
   const page = await open(DESKTOP, LIST)
+  await page.getByRole('heading', { name: 'Agent templates', exact: true }).waitFor()
   const list = page.getByTestId('agent-templates-page')
   await list.getByText('Sales Director', { exact: true }).waitFor()
   // The state is also written under the name for a phone, hidden here: read what is shown.

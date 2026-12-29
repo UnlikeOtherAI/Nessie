@@ -24,7 +24,7 @@
   "build": {
     "title": "Byg en formular",
     "steps": [
-      "Tryk på <strong>Ny kontaktformular</strong>.",
+      "Tryk på <strong>Ny kontaktformular</strong>. Hvis kontaktlisterne ikke indlæses, kan du prøve igen uden at lukke vinduet. Det indtastede navn bliver stående.",
       "Giv den et <strong>Navn</strong> for dit team, vælg <strong>Personer tilmelder sig</strong> (sin egen nye liste eller en anden kontaktformulars liste) og <strong>Sprog</strong>, og tryk derefter på <strong>Opret formular</strong>.",
       "På fanen <strong>Formular</strong> skriver du, hvad formularen siger: titlen, linjen under titlen, knappen og ordene, der vises efter afsendelse. En tom indstilling bruger ordene vist med grå.",
       "Angiv <strong>Felter</strong>. Vælg <strong>Tilføj et felt…</strong>, giv hvert felt en <strong>Etiket</strong> og en <strong>Type</strong>, markér det som <strong>Påkrævet</strong>, hvis det skal besvares, og flyt felter op eller ned.",
@@ -54,7 +54,7 @@
     "title": "Bed om samtykke til markedsføring",
     "text": [
       "Afkrydsningsfeltet for markedsføring er aldrig påkrævet. At skrive til dig er ikke en accept af markedsføring, så en formular fylder kun lister, der kræver samtykke.",
-      "Den, der sætter flueben i feltet, får en bekræftelsesmail. Kampagner til listen når dem først, når de trykker på dens link. Trykker de ikke på det inden for 30 dage, viser beskeden <strong>Aldrig bekræftet</strong>."
+      "Den, der sætter flueben i feltet, får en bekræftelsesmail. Kampagner til listen når dem først, når de trykker på dens link. Trykker de ikke på det inden for 30 dage, viser beskeden <strong>Aldrig bekræftet</strong>. Hvis bekræftelseslinket udløber, kan besøgende vælge formularens titel for at åbne den igen, så længe den tager imod svar."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Læs beskederne",
     "steps": [
       "Åbn formularen, og vælg <strong>Beskeder</strong>.",
-      "Søg, eller brug <strong>Vis</strong> til at liste <strong>Alle</strong>, <strong>Ulæste</strong> eller <strong>Har bedt om markedsføring</strong>.",
+      "Søg, eller brug <strong>Vis</strong> til at liste <strong>Alle</strong>, <strong>Ulæste</strong> eller <strong>Har bedt om markedsføring</strong>. På nettet forsvinder de tidligere resultater, så snart du starter en ny søgning eller ændrer et filter.",
       "Tryk på en besked. Derfra kan du <strong>Svar på mail</strong>, <strong>Åbn post</strong> i CRM'et eller <strong>Slet besked</strong>."
     ],
     "after": [
-      "Sletter du en besked, fjernes den for alle. CRM-posten og dens plads på listen bliver.",
+      "Hvis du lukker beskeden, før du bekræfter, bliver den ikke slettet. Sletter du en besked, fjernes den for alle. CRM-posten og dens plads på listen bliver.",
       "Mailen til din teampostkasse lister hvert svar, og et svar på den skrives til personen."
     ]
   },

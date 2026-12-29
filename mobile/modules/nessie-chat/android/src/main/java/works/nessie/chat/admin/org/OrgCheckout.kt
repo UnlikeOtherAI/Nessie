@@ -50,22 +50,24 @@ internal fun rememberOrgCheckout(session: AdminSession): OrgCheckout {
 /** What became of a payment, once the person is back from it. */
 @Composable
 internal fun OrgCheckoutPanel(session: AdminSession, checkout: OrgCheckout, settled: () -> Unit) {
-    var phase by remember { mutableStateOf(CheckoutPhase.Checking) }
-    var purchase by remember { mutableStateOf<JSONObject?>(null) }
+    val id = checkout.purchaseId
+    val attempt = checkout.attempt
+    var phase by remember(id, attempt) { mutableStateOf(CheckoutPhase.Checking) }
+    var purchase by remember(id, attempt) { mutableStateOf<JSONObject?>(null) }
     RefreshVisiblePage(session.page, busy = false, refresh = checkout::returned)
-    LaunchedEffect(checkout.attempt) {
-        if (checkout.attempt == 0) return@LaunchedEffect
-        phase = CheckoutPhase.Checking
+    LaunchedEffect(attempt) {
+        if (attempt == 0) return@LaunchedEffect
         phase = try {
-            check(session, checkout.purchaseId) { purchase = it }
+            check(session, id) { purchase = it }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
+            purchase = null
             CheckoutPhase.Failed
         }
         if (phase != CheckoutPhase.Failed) settled()
     }
-    if (checkout.attempt == 0) return
+    if (attempt == 0) return
     Panel(session, checkout, phase, purchase)
 }
 
@@ -104,12 +106,7 @@ private fun Panel(session: AdminSession, checkout: OrgCheckout, phase: CheckoutP
         CheckoutPhase.Refreshed -> session.adminText("billing.checkout.refreshed")
         else -> session.adminText("billing.checkout.refreshing")
     }
-    val extra = when {
-        purchase == null -> null
-        partial -> session.adminText("billing.checkout.detailsRefreshFailed")
-        failed -> plain
-        else -> null
-    }
+    val extra = if (partial) session.adminText("billing.checkout.detailsRefreshFailed") else null
     val tone = when {
         failed || partial || state in listOf("requires_action", "failed", "expired", "needs_review") ->
             NessieTone.Warning

@@ -60,7 +60,15 @@ struct IncomingCall: Equatable {
 
 /// What the ring screen says once the person has answered.
 enum CallRingPresentation: Equatable {
-  case ringing, open, missed, retry
+  case ringing, open, missed, retry, retryDecline
+
+  static func failure(_ code: String?, declining: Bool) -> CallRingPresentation {
+    switch code {
+    case "CALL_ALREADY_ACCEPTED": return .open
+    case "CALL_NO_LONGER_RINGING": return .missed
+    default: return declining ? .retryDecline : .retry
+    }
+  }
 
   /// The server's own answer to an accept. No code, or a call already accepted, opens the meeting; a call
   /// that stopped ringing was missed; anything else asks the person to try again.
@@ -107,8 +115,12 @@ enum CallRingTime {
 /// an older one.
 struct CallRingLog: Equatable {
   private(set) var calls: [String: IncomingCall] = [:]
-  /// A call that ended for this person, with the revision it ended at.
-  private(set) var tombstones: [String: Int] = [:]
+  /// A response can end an invitation while the meeting stays open.
+  struct End: Equatable {
+    let revision: Int
+    let meetingRevision: Int?
+  }
+  private(set) var tombstones: [String: End] = [:]
   private var lastEventIDs: [String: UInt64] = [:]
 
   /// Whether a frame that is not a ring still has something to say. One older than a frame already
@@ -122,20 +134,37 @@ struct CallRingLog: Equatable {
 
   mutating func arrive(_ call: IncomingCall, now: Date) {
     guard call.expiresAt > now, call.revision >= (calls[call.callID]?.revision ?? 0),
-          call.revision > (tombstones[call.callID] ?? -1) else { return }
+          call.revision > (tombstones[call.callID]?.revision ?? -1) else { return }
     calls[call.callID] = call
   }
 
   /// The call ended for this person at `revision`: cancelled, or answered somewhere else.
-  mutating func end(_ callID: String, revision: Int) {
-    guard revision >= (tombstones[callID] ?? -1) else { return }
-    tombstones[callID] = revision
+  mutating func end(_ callID: String, revision: Int, meetingEnded: Bool = false) {
+    let previous = tombstones[callID]
+    guard revision >= (previous?.revision ?? -1), revision >= (calls[callID]?.revision ?? -1) else { return }
+    tombstones[callID] = End(revision: revision, meetingRevision: meetingEnded ? revision : previous?.meetingRevision)
     calls.removeValue(forKey: callID)
+  }
+
+  func meetingHasEnded(_ call: IncomingCall) -> Bool {
+    call.revision <= (tombstones[call.callID]?.meetingRevision ?? -1)
+  }
+
+  /// A notification or retry can outlive a ring, even without a stream frame.
+  func isLive(_ call: IncomingCall, at now: Date) -> Bool {
+    call.expiresAt > now && call.revision > (tombstones[call.callID]?.revision ?? -1)
+  }
+
+  /// The stream must have verified this invitation. Opening a notification alone stays silent.
+  func canRing(_ shown: IncomingCall, at now: Date) -> Bool {
+    guard let ring = calls[shown.callID], ring.source == shown.source, ring.channelID == shown.channelID
+    else { return false }
+    return isLive(ring, at: now)
   }
 
   /// What still rings, the one that stops first leading.
   func live(at now: Date) -> [IncomingCall] {
-    calls.values.filter { $0.expiresAt > now }
+    calls.values.filter { isLive($0, at: now) }
       .sorted { ($0.expiresAt, $0.callID) < ($1.expiresAt, $1.callID) }
   }
 

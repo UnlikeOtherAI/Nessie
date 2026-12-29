@@ -70,13 +70,13 @@
     "steps": [
       "Öppna <strong>Dev → Maskiner</strong> och välj maskinen med klonen.",
       "Tryck på <strong>Ny session</strong> överst på sidan.",
-      "Om datorn visar modeller väljer du modell och resonemangsnivå i dialogrutan för en ny session. Alternativen beror på det inloggade kontot och åtkomstinställningarna.",
-      "Välj en <strong>Mapp</strong> — de mappar du lagt till i Nessie Computers <strong>Åtkomst</strong> — och, om arbetet ligger djupare, en <strong>Undermapp</strong> som <code>apps/web</code>.",
+      "Om datorn visar modeller väljer du modell och resonemangsnivå i dialogrutan för en ny session. Alternativen beror på det inloggade kontot och åtkomstinställningarna. Om kodagenten du valde inte längre är tillgänglig väljer du en annan innan du startar sessionen.",
+      "Välj en <strong>Mapp</strong> — de mappar du lagt till i Nessie Computers <strong>Åtkomst</strong> — och, om arbetet ligger djupare, en <strong>Undermapp</strong> som <code>apps/web</code>. Försök igen om mapparna inte laddas. Om mappen du valde inte längre är tillgänglig väljer du en annan innan du startar sessionen.",
       "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
     "assistant": "Välj den personliga assistentens modell under <strong>Om → Modell</strong>. Om modellen körs på en lokal värd, kontrollera att värden är online. Om kodningssessionen behöver godkännande eller Nessie inte kan avgöra om den har startat, välj <strong>Öppna konversationen</strong> och kontrollera assistentens svar innan du startar om.",
-    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om startbegäran inte nådde Nessie och dialogen erbjuder <strong>Försök igen</strong> använder du det för att försöka med samma begäran igen. Om datorn inte kan öppna mappen, rätta undermappen eller välj en annan mapp och starta sessionen igen."
+    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om Nessie inte bekräftar starten är fälten skrivskyddade. Välj <strong>Försök igen</strong> för att skicka samma begäran igen. Om datorn inte kan öppna mappen, rätta undermappen eller välj en annan mapp och starta sessionen igen."
   },
   "answer": {
     "title": "Svara på det en session frågar om",
@@ -218,7 +218,7 @@
       "<strong>Reglerna finns på datorn.</strong> Mappar, program, webbplatser och lokala appar ställs bara in i Nessie Computer och ingen annanstans. Nessie avgör vilka personer och agenter i teamet som får använda datorn.",
       "<strong>Terminaler följs, de skrivs inte i.</strong> Ett vanligt kommandofönster visar sin levande skärm i Nessie; ingen kan skriva i det från Nessie.",
       "<strong>Varje team står för sig.</strong> En dator som ansluten till ett team visas aldrig i ett annat, inte ens för samma person.",
-      "<strong>Att titta startar ingenting.</strong> Öppna sessionen för att kontrollera statusen. Om datorn inte svarar väntar du på att den återansluter innan du skickar indata. Använd <strong>Stäng</strong> om sessionen erbjuder det och du vill avsluta sessionen."
+      "<strong>Att titta startar ingenting.</strong> Öppna sessionen för att kontrollera statusen. Om datorn inte svarar väntar du på att den återansluter innan du skickar indata. Använd <strong>Stäng</strong> om sessionen erbjuder det och du vill avsluta sessionen. Bara den som anslöt datorn kan stänga en session i Nessie, och bara om Nessie startade den."
     ],
     "more": "Om att följa ärenden, maskiner och T3 Code, se <dev>Dev</dev>. För hur Nessie Computer håller en maskin säker, se <computers>Nessie Computer</computers>. För att installera den, se <setup>Konfigurera Nessie Computer</setup>."
   },

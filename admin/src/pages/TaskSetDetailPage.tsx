@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { Link, useParams } from 'react-router-dom'
 import { useBatchJob } from '../components/features/task-sets/useBatchJob'
@@ -21,6 +22,7 @@ import {
 export const TaskSetDetailPage = () => {
   const { taskSetId = '' } = useParams<{ taskSetId: string }>()
   const navigate = useOpenRoute()
+  const [submittingItem, setSubmittingItem] = useState(false)
   const { t, query, action, adding, setAdding, itemId, rows, set, selectItem,
     editable, receiverOnly, actions, processor, form } = useBatchJob(taskSetId)
   return (
@@ -79,7 +81,7 @@ export const TaskSetDetailPage = () => {
                 {editable ? t('detail.edit') : receiverOnly ? t('detail.changeReceiver') : t('detail.configuration')}
               </summary>
               <div className="pt-5">
-                {form ? <TaskSetForm {...form} />
+                {form ? <TaskSetForm key={form.identity} {...form} />
                   : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}
               </div>
             </details>
@@ -87,8 +89,9 @@ export const TaskSetDetailPage = () => {
         </QueryState>
       </PageBody>
       <PageFooter><PaginationFooter {...rows} /></PageFooter>
-      <Dialog onClose={() => setAdding(false)} open={adding} size="lg" title={t('detail.addItemDialog')}>
-        <TaskSetItemEditor onSaved={() => setAdding(false)} setId={taskSetId} />
+      <Dialog dismissDisabled={submittingItem} onClose={() => setAdding(false)} open={adding}
+        size="lg" title={t('detail.addItemDialog')}>
+        <TaskSetItemEditor onSaved={() => setAdding(false)} onSubmitting={setSubmittingItem} setId={taskSetId} />
       </Dialog>
       <Dialog onClose={() => selectItem()} open={Boolean(itemId)} size="lg" title={t('detail.itemDialog')}>
         {itemId ? <TaskSetItemDetail editable={editable} itemId={itemId} setId={taskSetId} /> : null}

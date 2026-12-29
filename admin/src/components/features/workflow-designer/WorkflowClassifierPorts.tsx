@@ -18,6 +18,7 @@ import type {
 } from '../../../lib/workflow-designer/types'
 import type { WorkflowStepRunRecord } from '../../../lib/api-client'
 import { Icon } from '../../primitives/icons'
+import { connectorButton, type ConnectorSelection } from './connector-button'
 
 type WorkflowClassifierPortsProps = {
   connections: WorkflowConnection[]
@@ -26,6 +27,7 @@ type WorkflowClassifierPortsProps = {
   node: WorkflowCanvasNode
   /** The "+" on an open outcome: opens the step menu beside it. */
   onAddAfter?: (nodeId: string, element: HTMLElement, port?: string) => void
+  connectorSelection?: ConnectorSelection
   onConnectionStart: (
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
@@ -65,6 +67,7 @@ export const WorkflowClassifierPorts = ({
   invalidDraftTarget,
   node,
   onAddAfter,
+  connectorSelection,
   onConnectionStart,
   readOnly,
   stepRun,
@@ -137,9 +140,7 @@ export const WorkflowClassifierPorts = ({
                   'items-center justify-center transition-transform',
                   isHovered ? 'scale-125' : 'hover:scale-125',
                 ].join(' ')}
-                data-workflow-handle-kind="output"
-                data-workflow-node-id={node.id}
-                data-workflow-port={port.id}
+                {...connectorButton(connectorSelection, { nodeId: node.id, kind: 'output', port: port.id })}
                 onPointerDown={(event) => onConnectionStart(event, node.id, 'output', port.id)}
                 title={connectLabel}
                 type="button"

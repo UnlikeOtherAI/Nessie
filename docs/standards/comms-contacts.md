@@ -17,6 +17,24 @@ contact not in the CRM yet keeps its own page, headed by "Not in your CRM
 yet" with Link to a person and Create a person. This assignment is separate from contact and CRM merges; other identities
 keep their own targets.
 
+Linking and merging offer matches only for the text in the search field.
+Editing it immediately removes the old choices and paging controls. Enter
+cannot submit the previous match while a new lookup is pending. When a
+directory returns a failed scope inside an HTTP 200 response, show the
+search failure and allow retry. Other directories can still supply matches.
+
+People and the unlinked preview hide earlier matches as soon as the web
+search changes. The CRM list can arrive before the preview. The preview
+must never show Link or Create person for a previous search beside that list.
+Merge suggestions and their actions belong to the selected status and page.
+
+The person page reads linked contacts in assignment order. It only shows
+contact history, language controls and duplicate reviews once every linked
+address belongs to the expected contact in that team. A failed read or a
+merge between reads offers Retry while the CRM fields remain available.
+Retry reads the current assignments again. Only a successful empty list
+means there are no linked addresses.
+
 A website chat visitor who gives an email is linked by the website chat's
 CRM capture, in the name of the widget's CRM identity, through the same link
 writer a person's link takes (`createContactRecordLink` in
@@ -45,8 +63,9 @@ another team's contact or CRM suggestion updates.
 Run `DATABASE_URL=… pnpm exec turbo run test:clients-identity --filter=@nessie/api
 --filter=@nessie/team-admin` against a dedicated migrated database for server
 coverage. The headless `@nessie/admin` `test:e2e:identity-assignment` journey
-proves the rendered chooser and its stateful request flow at desktop and phone
-widths; it does not write to a live CRM provider.
+exercises the chooser at desktop and phone widths. It holds the search timer
+while replacing a match and pressing Enter, delays a merge lookup and retries
+a refused people search alongside available businesses. All writes use fixtures.
 
 ## MCP
 

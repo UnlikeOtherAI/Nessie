@@ -38,7 +38,7 @@ before(async () => {
   await initializeTestLocalization()
 })
 
-const project = (id: string): ProjectRecord => ({ id, name: `Project ${id}` }) as unknown as ProjectRecord
+const project = (id: string) => ({ id, name: `Project ${id}`, viewerCanManageArchive: true }) as unknown as ProjectRecord
 
 const board = (id: string, extra: Partial<BoardRecord> = {}): BoardRecord =>
   ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, ...extra }) as unknown as BoardRecord
@@ -58,6 +58,8 @@ const build = (overrides: Partial<ProjectsMenuInput> = {}, calls: Calls = []): S
     expandedProjectIds: new Set(),
     knowledgeByProjectId: {},
     onCreateBoard: record('createBoard'),
+    onArchiveProject: record('archive'),
+    onRestoreProject: record('restore'),
     onCreateProject: record('createProject'),
     onOpenProjectSettings: record('settings'),
     onToggleStar: record('star'),
@@ -445,11 +447,12 @@ test('Docs is the softer parent while one of its documents is on screen, and onl
   assert.equal(at({ currentSectionId: 'board', documents: holding }), undefined)
 })
 
-
 test('archived projects leave the active and starred lists, remain browseable, and offer Restore', () => {
   const calls: Calls = []
-  const model = build({ projects: [project('active'), { ...project('archive'), archivedAt: '2026-11-06T10:00:00Z' }],
-    starredProjectIds: new Set(['archive']), onRestoreProject: (id) => { calls.push(['restore', id]) } }, calls)
+  const archivedAt = '2026-11-06T10:00:00Z'
+  const model = build({ starredProjectIds: new Set(['archive']), projects: [project('active'),
+    { ...project('archive'), archivedAt }, { ...project('public'), archivedAt, viewerCanManageArchive: false }] }, calls)
+  assert.equal(row(model, 'archived-projects', 'projects:public').menu, undefined)
   assert.equal(model.groups.some((held) => held.id === 'starred'), false)
   assert.equal(group(model, 'archived-projects').header?.startsCollapsed, true)
   assert.deepEqual(rows(itemsOf(group(model, 'projects').items)).map((held) => held.id),
@@ -463,7 +466,6 @@ test('archived projects leave the active and starred lists, remain browseable, a
   archived.menu.items[0].onPress()
   assert.deepEqual(calls, [['restore', 'archive']])
 })
-
 
 test('Dashboards expands into the selected project and marks its detail as a child', () => {
   const dashboardRow = (expanded: boolean, activeDashboardId?: string) =>

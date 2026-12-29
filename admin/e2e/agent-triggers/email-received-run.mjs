@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { assertNoSidewaysScroll, openDialog, openPage, posted, settled, shot } from './helpers.mjs'
+import { assertNoSidewaysScroll, chooseEngineeringChannel, openDialog, openPage, posted, settled, shot } from './helpers.mjs'
 
 const PA_ID = '60000000-0000-4000-8000-000000000050'
 const PA_DM = '60000000-0000-4000-8000-000000000051'
@@ -18,7 +18,7 @@ export const emailDestinationMembershipJourneys = async (browser, { name, option
         await dialog.getByLabel('Trigger name').fill('Project email')
         await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
       }
-      await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+      await chooseEngineeringChannel(dialog)
       // An Edit saves the channel as it is chosen; a create waits for Create trigger.
       if (!edit) await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'The person who set up this email trigger needs to join this channel.' }).waitFor()
@@ -91,7 +91,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
     assert.equal(await dialog.getByLabel('Event names', { exact: true }).count(), 0)
     assert.equal(await dialog.getByLabel('Event filter JSON', { exact: true }).count(), 0)
-    await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+    await chooseEngineeringChannel(dialog)
     await dialog.getByLabel('Instructions', { exact: true }).fill('Přečti e-mail, odpověď připrav ke kontrole.')
     await snapshot(page, 'email-review', width)
     await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
@@ -110,7 +110,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
   {
     const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
     const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
-    await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+    await chooseEngineeringChannel(dialog)
     await page.waitForFunction((count) => window.__agentTriggersFixture.posted.length >= count, 1)
     await snapshot(page, 'email-shared-edit-destination', width)
     const [updated] = await posted(page)

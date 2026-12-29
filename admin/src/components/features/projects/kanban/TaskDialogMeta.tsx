@@ -62,8 +62,7 @@ type TaskDialogMetaProps = {
  * The ticket dialog's right column (`.task-dialog-meta`): where the ticket
  * goes, what an agent's work on it is doing, and the short fields a person
  * sets beside the description — priority, assignee, deadline, column, labels
- * and custom fields. Every value is the dialog's draft, saved with its one
- * explicit Save.
+ * and custom fields. Column moves and custom fields require a saved ticket.
  */
 export const TaskDialogMeta = ({
   archived,
@@ -88,7 +87,9 @@ export const TaskDialogMeta = ({
   const openRoute = useOpenRoute()
   const teamInterface = useTeamInterface()
   const [assigneeOpened, setAssigneeOpened] = useState(false)
-  const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
+  // Only an existing ticket can store custom fields. A create would discard them.
+  const fields = useTaskFields(isEdit && fieldsProjectId ? fieldsProjectId : undefined)
+  const fieldDefinitions = isEdit && !fields.isPlaceholderData ? fields.data ?? [] : []
   const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
   const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
     ? { name: task.assigneeName } : null
@@ -142,9 +143,6 @@ export const TaskDialogMeta = ({
   const labelsBoardId = fieldsProjectId && !boardsQuery.isPlaceholderData
     ? resolveHomeBoardId(boardsQuery.data, homeBoardId)
     : null
-  const readOnlySourceName = task?.externalLink?.writeMode === 'read_only'
-    ? PROVIDER_LABEL[task.externalLink.provider]
-    : null
   const changeAssignee = (next: AssigneeValue) => patchDraft({ assignee: next, assigneeTouched: true })
 
   return (
@@ -153,9 +151,7 @@ export const TaskDialogMeta = ({
           labels and the project's fields. */}
       {pickDestination ? (
         <TaskDestinationFields
-          boardId={destination.boardId}
-          boards={destination.boards}
-          boardsFailed={destination.boardsFailed}
+          destination={destination}
           disabled={pending}
           // Another board's labels and type would be refused there
           // (LABEL_NOT_ON_BOARD, TYPE_NOT_ON_BOARD), so a new destination
@@ -168,9 +164,6 @@ export const TaskDialogMeta = ({
             destination.selectProject(nextProjectId)
             patchDraft({ fieldValues: {}, labelIds: [], parentTaskId: null, typeId: null })
           }}
-          projectId={destination.projectId}
-          projects={destination.projects}
-          projectsLoaded={destination.projectsLoaded}
         />
       ) : null}
 
@@ -281,7 +274,7 @@ export const TaskDialogMeta = ({
           onChange={(next) => patchDraft({ labelIds: next })}
           onLeave={onLeave}
           projectId={fieldsProjectId}
-          readOnlySourceName={readOnlySourceName}
+          source={task?.externalLink}
           taskLabels={task?.labels}
           value={labelIds}
         />

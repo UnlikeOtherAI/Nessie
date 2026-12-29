@@ -44,10 +44,12 @@ export const CalendarEventPage = () => {
   const remove = useRemoveCalendarEvent()
   const [editing, setEditing] = useState(false)
   const [copy, setCopy] = useState<EventStart | null>(null)
-  const [removing, setRemoving] = useState(false)
-  const [scope, setScope] = useState<NessieEventScope>('one')
+  const [removal, setRemoval] = useState<{ target: string; scope: NessieEventScope } | null>(null)
   const detail = query.data
   const event = detail?.event
+  const target = JSON.stringify([teamId, eventId, event?.seriesId])
+  // A choice about other dates belongs only to this open confirmation.
+  const scope = removal?.target === target && detail?.canChange ? removal.scope : null
 
   const duplicate = () => {
     if (!detail) return
@@ -63,11 +65,12 @@ export const CalendarEventPage = () => {
   const checks = detail?.checks.filter((check) => !check.repeats) ?? []
   const against = (id: string | undefined) => detail?.against.find((other) => other.id === id)
   const actions: PageHeaderAction[] = !detail?.canChange ? [] : [
-    ...(event?.draft ? [{ id: 'publish', label: t('publish.publish', { count: 1 }), primary: true, priority: 3, disabled: change.isPending,
+    ...(event?.draft && !event.shiftId ? [{ id: 'publish', label: t('publish.publish', { count: 1 }), primary: true, priority: 3, disabled: change.isPending,
       onSelect: () => change.mutate({ eventId, patch: { draft: false } }, { onError: claimError }) }] : []),
     { id: 'edit', label: t('edit.edit'), icon: 'pencil', priority: 2, onSelect: () => setEditing(true) },
     ...(event?.shiftId ? [] : [{ id: 'duplicate', label: t('edit.duplicate'), icon: 'copy' as const, priority: 1, onSelect: duplicate }]),
-    { id: 'remove', label: t('edit.remove'), icon: 'trash', priority: 0, tone: 'danger', onSelect: () => setRemoving(true) },
+    { id: 'remove', label: t('edit.remove'), icon: 'trash', priority: 0, tone: 'danger',
+      onSelect: () => setRemoval({ target, scope: 'one' }) },
   ]
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
@@ -78,7 +81,7 @@ export const CalendarEventPage = () => {
           <CalendarProblem query={query}>
             {detail && event ? (
               <>
-                {event.draft ? <p className="cal-draft-note">{t('draftNote')}</p> : null}
+                {event.draft ? <p className="cal-draft-note">{t(event.shiftId ? 'draftJourneyNote' : 'draftNote')}</p> : null}
                 {change.isError ? <FormError>{formErrorMessage(change.error, t('problem.failed'))}</FormError> : null}
                 <OwnStanding detail={detail} now={now} userId={me?.user.id ?? ''} />
                 {checks.length > 0 ? (
@@ -102,13 +105,16 @@ export const CalendarEventPage = () => {
         body={event?.seriesId ? (
           <div className="cal-form-scope">
             <p>{t('scope.askRemove')}</p>
-            <TabBar ariaLabel={t('scope.askRemove')} items={(['one', 'following', 'all'] as const).map((value) => ({ label: t(`scope.${value}`), value }))}
-              menuLayer="modal" onChange={setScope} role="radiogroup" value={scope} />
+            <TabBar<NessieEventScope> ariaLabel={t('scope.askRemove')}
+              items={(['one', 'following', 'all'] as const).map((value) => ({
+                disabled: remove.isPending, label: t(`scope.${value}`), value,
+              }))}
+              menuLayer="modal" onChange={(scope) => setRemoval({ target, scope })} role="radiogroup" value={scope ?? 'one'} />
           </div>
         ) : t(event?.draft || event?.kind === 'block' ? 'edit.removeQuiet' : 'edit.removeTold')}
         cancelLabel={t('cancel')} confirmLabel={t('edit.remove')} errorFallback={t('problem.failed')} mutation={remove}
-        onClose={() => setRemoving(false)} onSuccess={removed} open={removing}
-        title={t('edit.removeAsk', { title: event?.title ?? '' })} variables={{ eventId, scope }}
+        onClose={() => setRemoval(null)} onSuccess={removed} open={scope !== null}
+        title={t('edit.removeAsk', { title: event?.title ?? '' })} variables={scope ? { eventId, scope } : null}
       />
     </HelpRailLayout>
   )

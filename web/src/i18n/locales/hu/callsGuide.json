@@ -28,8 +28,8 @@
     ],
     "items": [
       "A <strong>Válaszok</strong> mindenkit megmutat: <strong>Válaszra vár</strong>, <strong>Elfogadva</strong>, <strong>Elutasítva</strong>, <strong>Nem fogadott</strong> vagy <strong>Visszavonva</strong> állapotban.",
-      "A <strong>Hívás visszavonása</strong> leállítja a csengetést, mielőtt bárki csatlakozna. A <strong>Hívás befejezése</strong> a folyamatban lévő hívást fejezi be.",
-      "Egy csatornában egyszerre csak egy hívás lehet. Ha már fut egy, a <strong>Hívás már folyamatban van</strong> üzenet a <strong>Meglévő híváshoz csatlakozás</strong> lehetőséget kínálja."
+      "A <strong>Hívás visszavonása</strong> leállítja a csengetést, mielőtt bárki csatlakozna. A <strong>Hívás befejezése</strong> a folyamatban lévő hívást fejezi be. Ha csak az ablakot zárod be, a hívás folytatódik. Ha te indítottad vagy fogadtad a hívást, a csevegés fejlécében lévő hívásgombbal újra megnyithatod a vezérlőket. A hívás vezérlői akkor is elérhetők maradnak, ha a kapcsolat rövid időre megszakad.",
+      "Egy csatornában egyszerre csak egy hívás lehet. Ha már fut egy, a <strong>Hívás már folyamatban van</strong> üzenet a <strong>Meglévő híváshoz csatlakozás</strong> lehetőséget kínálja. Ha egy hívás befejezésére vonatkozó kérés késve érkezik, nem szakítja meg a következő hívást."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Nyomja meg az <strong>Elfogadás</strong> gombot az értekezlet megnyitásához, vagy az <strong>Elutasítás</strong> gombot, ha nem szeretne csatlakozni."
     ],
     "after": [
-      "A csengőhang a Fókusz módban és a csendes órákban néma marad. Ha a hívás már nyitva van, az ablak ezt jelzi, és a hivatkozáson keresztül továbbra is csatlakozhat."
+      "Ha egy hívás véget ér, miközben a Nessie menti a válaszodat, azonnal fogadhatod a következőt. A csatlakozási hivatkozás az értekezlet végén eltűnik.",
+      "A csengőhang a Fókusz módban és a csendes órákban néma marad. Ha a hívás már nyitva van, az ablak ezt jelzi, és a hivatkozáson keresztül továbbra is csatlakozhat. Ha a rendszer nem rögzítette a válaszát, nyomja meg újra ugyanazt a gombot, mielőtt a meghívó lejár."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Ha a Nessie kéri, nyomja meg a <strong>Google csatlakoztatása</strong> gombot, és engedélyezze a Google Meet-hivatkozások létrehozását. Lásd: <accounts>csatlakoztatott fiókok</accounts>.",
       "<strong>Microsoft Teams.</strong> Nyomja meg a <strong>Microsoft csatlakoztatása</strong> gombot. A Teams-értekezletekhez munkahelyi vagy iskolai fiók kell. Minden értekezlet egy órára foglalt, és ezután is csatlakozni lehet hozzá.",
-      "Ha egynél több Microsoft-fiókot csatlakoztatott, válassza le azt, amelyet nem szeretné használni."
+      "Ha ugyanahhoz a szolgáltatáshoz több fiókot csatlakoztattál, a Google esetében nyisd meg a <strong>Csatlakoztatott fiókok</strong>, a Microsoft esetében pedig a <strong>Microsoft 365 kezelése</strong> oldalt. Válaszd le a használni nem kívánt fiókot."
     ]
   },
   "meetings": {

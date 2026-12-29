@@ -10,14 +10,13 @@ struct ReachScopeChips: View {
   let criteria: [String: String]
   let summary: ChatValue
   let requests: [String: String]
-  let clearUnsent: () -> Void
   let clear: (String) -> Void
 
   var body: some View {
     if ["unsent", "lifecycle", "request"].contains(where: { criteria[$0] != nil }) {
       NessieChipStrip {
         if criteria["unsent"] != nil {
-          NessieChip(reachText("b.sales.unsent"), onRemove: clearUnsent)
+          NessieChip(reachText("b.sales.unsent"), onRemove: { clear("unsent") })
         }
         if let stage = criteria["lifecycle"] {
           NessieChip(reachStageName(summary, stage), onRemove: { clear("lifecycle") })
@@ -42,7 +41,8 @@ struct ReachQueueEmpty: View {
 
   /// No agent has prepared anything for this reader yet.
   private var firstTime: Bool {
-    ["delivery", "lifecycle", "unsent", "request", "conversationId", "contactId"].allSatisfy { criteria[$0] == nil }
+    view == "to_review"
+      && ["delivery", "lifecycle", "unsent", "request", "conversationId", "contactId"].allSatisfy { criteria[$0] == nil }
       && counts != .null && reachViews.allSatisfy { counts[$0].count < 1 }
   }
 

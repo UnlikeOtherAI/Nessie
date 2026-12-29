@@ -12,7 +12,7 @@
       "A <strong>Clients</strong> › <strong>Megkeresés</strong> › <strong>Kötegek</strong> listázza az összes köteget, a tetején az <strong>Új köteg</strong> gombbal.",
       "A <strong>Clients</strong> › <strong>Megkeresés</strong> › <strong>Sablonok</strong> tartalmazza azokat a szövegeket, amelyeket a csapata újrahasznosít.",
       "A <strong>Kapcsolatok</strong> alatt nyisson meg egy kapcsolattartási listát, és nyomja meg az <strong>Üzenet küldése ennek a listának…</strong> gombot, hogy köteget indítson hozzá. Keskeny képernyőn a <strong>További</strong> menüben található.",
-      "A <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> a Postafiók fölött áll: <strong>Átnézésre vár</strong>, <strong>Ütemezve</strong>, <strong>Az ügynöknél</strong>, <strong>Elküldve</strong> és <strong>Nem lesz elküldve</strong>.",
+      "A <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> a Postafiók fölött áll: <strong>Átnézésre vár</strong>, <strong>Ütemezve</strong>, <strong>Az ügynöknél</strong>, <strong>Elküldve</strong> és <strong>Nem lesz elküldve</strong>. Minden üres listánál látható, hogy milyen üzenetek jelennek majd meg benne.",
       "Amikor egy ügynök üzeneteket készített, a beszélgetésében lévő kártyáján ott a <strong>Felülvizsgálat a Kimenő üzenetekben</strong> gomb."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Lépjen a <strong>Clients</strong> › <strong>Megkeresés</strong> menübe, és nyomja meg az <strong>Új köteg</strong> gombot.",
       "Adjon neki <strong>Nevet</strong>. Csak a csapata látja.",
-      "A <strong>Küldés innen</strong> alatt válassza ki a csatornát, a <strong>Címzett</strong> alatt pedig a kapcsolattartási listát.",
+      "A <strong>Küldés innen</strong> alatt válassza ki a csatornát, a <strong>Címzett</strong> alatt pedig a kapcsolattartási listát. Ha a csatornák, listák vagy sablonok nem töltődnek be, próbálja újra az űrlapon. A megadott adatok megmaradnak.",
       "Válassza ki a <strong>Célt</strong>. A <strong>Marketing</strong> csak olyan személyekhez jut el, akiknek a marketing-hozzájárulása meg van erősítve. A <strong>Szolgáltatás</strong> olyasmire való, amit az embereknek tudniuk kell, például egy bezárásra, és soha nem jut el senkihez, aki STOP-pal válaszolt.",
       "Válassz egy sablont, vagy válaszd a <strong>Saját üzenet írása</strong> lehetőséget. E-mailhez <strong>Tárgy</strong> is kell. Személyre szabáshoz adj hozzá egy mezőt, például a keresztnevet. A kötelező mezővel nem rendelkező személy kimarad.",
       "Nyomja meg a <strong>Köteg létrehozása</strong> gombot. A köteg oldala megnyílik, és minden módosítást azonnal ment.",
@@ -39,7 +39,8 @@
       "Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés ennyi személynek: …</strong> gombot, ha időpontot választott."
     ],
     "after": [
-      "Az üzenetek percenként néhányan mennek ki, és elhagyhatja az oldalt. Mindegyik egy közönséges beszélgetés, így a válasz a Clients postafiókjába érkezik, megjelölve azzal a köteggel, amelyből származik."
+      "Az üzenetek percenként néhányan mennek ki, és elhagyhatja az oldalt. Mindegyik egy közönséges beszélgetés, így a válasz a Clients postafiókjába érkezik, megjelölve azzal a köteggel, amelyből származik.",
+      "Ha valaki más is szerkeszti a piszkozatot, a webes felületen ellenőrizd a legfrissebb változatot, mielőtt újra megpróbálod menteni a módosításodat."
     ],
     "figure": {
       "alt": "A köteg Áttekintés és küldés párbeszédablaka a csatornával, a címzettekkel, a kimaradt személyekkel és egy mintaüzenettel nyelvenként.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Egy köteg követése küldés közben",
     "text": [
-      "Nyissa meg a köteget a <strong>Kötegek</strong> közül. Az oldal számolja, mi ment ki, mire válaszoltak, mi hibázott, mi nem ment ki és mi nem igazolt; a <strong>Címzettek</strong> minden személyt felsorol azzal, mi történt. A <strong>Címzettek megjelenítése</strong> leszűkíti a listát, egy sorra kattintva pedig megnyílik az adott személy beszélgetése.",
+      "Nyissa meg a köteget a <strong>Kötegek</strong> közül. Az oldal számolja, mi ment ki, mire válaszoltak, mi hibázott, mi nem ment ki és mi nem igazolt; a <strong>Címzettek</strong> minden személyt felsorol azzal, mi történt. A <strong>Címzettek megjelenítése</strong> leszűkíti a listát, egy sorra kattintva pedig megnyílik az adott személy beszélgetése. A webes felületen a korábbi találatok azonnal eltűnnek, amint új keresést indít vagy módosít egy szűrőt.",
       "Ha elfogy az SMS-jóváírás, használd a <strong>Feltöltés</strong> lehetőséget, majd nyomd meg a <strong>Folytatás</strong> gombot. Ha az eredeti feladó elvesztette a hozzáférést, a csatornáról küldeni képes személy megnyomhatja a <strong>Folytatás</strong> gombot. Az oldal megmutatja az újrapróbálás idejét, amikor a szolgáltató lassítást kér a Nessie-től, vagy a csatorna átmenetileg nem érhető el.",
       "A már küldés alatt lévő köteg leállításához válaszd a <strong>Továbbiak</strong> › <strong>Küldés leállítása</strong> lehetőséget. A szolgáltatónak már átadott üzenetek még befejeződhetnek. Egy ütemezett köteg indítás előtti leállításához válaszd a <strong>Továbbiak</strong> › <strong>Köteg törlése</strong> lehetőséget. Ha más szöveget szeretnél küldeni, hozz létre új köteget."
     ]
@@ -83,10 +84,12 @@
       "Nyisson meg egy üzenetet. Az üzenet áll elöl, azzal, kinek szól és kitől származik. Alatta a <strong>Miért ez az üzenet</strong> megmutatja, miért ezeket a személyeket választotta az ügynök, mit talált, és a bizonyítékot.",
       "Végzett az érvelés egy részével? Nyomja meg annak címsorát, hogy összecsukja. Ez minden olyan üzenetnél összecsukva marad, amelyet ezen az eszközön megnyit; újra megnyomva kinyitható.",
       "E-mailnél a <strong>Feladó</strong> mezőben válassz olyan csatlakoztatott postafiókot, amelyből küldhetsz a csapat nevében. A <strong>Címzett</strong> mezőben módosíthatsz vagy hozzáadhatsz címeket, a <strong>Másolat</strong> gombbal pedig másoknak is küldhetsz másolatot. A címeket vesszővel válaszd el. Itt kiválaszthatja a saját privát postafiókját. Csak Ön küldhet belőle levelet. Amikor piszkozatokat kér, megadhatja a saját privát e-mail-címét feladóként. Ha egy piszkozatot átdolgozásra visszaküld az ügynöknek, a kiválasztott feladói cím megmarad.",
-      "Ha szeretné, szerkessze a tárgyat vagy a szöveget. A <strong>Módosításaim visszavonása</strong> visszaállítja az ügynök változatát.",
+      "Ha szeretné, szerkessze a tárgyat vagy a szöveget. A <strong>Módosításaim visszavonása</strong> visszaállítja az ügynök változatát. Az „Összes küldése” kihagyja a nem mentett módosításokat tartalmazó piszkozatokat. A figyelmeztetés eltűnik, ha minden mező megegyezik a mentett változattal.",
       "Nyomja meg az <strong>E-mail küldése</strong> vagy az <strong>SMS küldése</strong> gombot, vagy az <strong>Ütemezés…</strong> gombot, hogy később menjen ki. A következő üzenet nyílik meg."
     ],
     "after": [
+      "A Kimenő üzenetek összes lapjának újbóli megjelenítéséhez nyomja meg a „Még nincs elküldve” melletti × jelet.",
+      "Az „Összes küldése” kiválasztása előtt töltse be a többi elküldeni kívánt üzenetet is. Egyszerre legfeljebb 500 üzenetet erősíthet meg. A Nessie kihagyja azokat, amelyek a megerősítő ablak megnyitása után megváltoznak.",
       "Telefonon az üzenet kitölti a képernyőt, a szöveg alatt az aláírással, és amit beír, magától mentődik. Koppintson egy címre a <strong>Másolat</strong> megjelenítéséhez. Koppintson a szövegre a formázáshoz és a mellékletekhez, amelyek a billentyűzet fölött jelennek meg. A tetején lévő papírrepülő küldi el az üzenetet; ha nem tud abból a címből küldeni, először az Ön címét ajánlja fel. A <strong>Továbbiak</strong> menüben: <strong>Ütemezés…</strong>, <strong>Visszaküldés az ügynöknek…</strong>, <strong>Megnyitáskövetés</strong>, <strong>Változtatási előzmények</strong>, <strong>Miért ez az üzenet</strong> és <strong>Ne küldje el</strong>.",
       "A Kimenő üzenetek → Elküldött nézetben eredmény szerint szűrheted az e-maileket. A kapcsolat beszélgetései mutatják a visszapattant leveleket és az okot.",
       "A megnyitáskövetés alapból be van kapcsolva. Egy levélnél az üzenet címe mellett, a csapatnál az ügyfélbeállításokban kapcsolhatja ki. Az elküldött leveleknél látható a kép betöltésének ideje. A levelezőprogram automatikusan is betöltheti.",

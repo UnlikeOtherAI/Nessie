@@ -45,7 +45,7 @@
     "intro": "U pregledniku odaberite tim prema nazivu organizacije i slici ili inicijalima tima. Na zaslonu <strong>Poveži program</strong> provjerite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
     "items": [
       "<strong>Što smije raditi.</strong> Ako aplikacija ne traži dopuštenja za odobravanje, označeno je <strong>Sva zatražena dopuštenja</strong>. Odznačite to da biste birali dopuštenja jedno po jedno, počevši od praznog popisa. Ako aplikacija traži i dopuštenja za odobravanje, taj okvir se ne prikazuje: svako dopuštenje je navedeno, dopuštenja za odobravanje su neoznačena, a ostala označena. <strong>Označi sve</strong> i <strong>Poništi sve</strong> mijenjaju svako dopuštenje osim onih za odobravanje. Objavljivanje dokumenta nije zasebno dopuštenje: aplikacija pita, a zahtjev treba odobrenje. Vi ga odobravate, osim ako ste označili <strong>Odlučuj o odobrenjima umjesto vas</strong>, što aplikaciji omogućuje da sama odobrava zahtjeve, uključujući vlastite.",
-      "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutačnim timom ili odaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."
+      "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutačnim timom ili odaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima. Ako otkazivanje nije potvrđeno tijekom dodavanja timova, <strong>pokušajte ponovno otkazati</strong>. Neće se dodati drugi timovi ni poštanski sandučići."
     ],
     "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija 90 dana ne upotrijebi vezu. Svaki put kad aplikacija upotrijebi vezu, 90 dana počinje ispočetka."
   },
@@ -94,12 +94,12 @@
     "heading": "Pitanja o vašoj pošti",
     "intro": "Aplikacija može raditi sa sandučićima koje ste povezali s Nessiejem i odgovarati na pitanja poput „U koji je sandučić stigla izmijenjena ponuda?“. Postavite to u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>. Aplikacija ne čita poštu dok to ne dopustite:",
     "items": [
-      "<strong>Vi označavate svaki sandučić.</strong> Na zaslonu za odobrenje označite <strong>Čitanje odabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija smije čitati. Vidite adresu svakog i je li vaš ili dijeljen s timom. Na početku ništa nije označeno, a svaki dodatni tim dobiva vlastiti izbor.",
+      "<strong>Vi označavate svaki sandučić.</strong> Na zaslonu za odobrenje označite <strong>Čitanje odabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija smije čitati. Vidite adresu svakog i je li vaš ili dijeljen s timom. Na početku ništa nije označeno, a svaki dodatni tim dobiva vlastiti izbor. Ponovno odaberite poštanske sandučiće ako promijenite kod za uparivanje, ponovno otvorite prozor ili vaš odabir istekne.",
       "<strong>Promijenite popis poštanskih sandučića.</strong> Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, opozovite program i ponovno ga povežite s novim odabirom. Novo povezani sandučići ostaju neoznačeni.",
       "<strong>Izmjene i slanje zasebna su dopuštenja.</strong> Čitanje omogućuje aplikaciji pretraživanje odabranih sandučića bez pitanja svaki put. Razvrstavati, pripremati skice ili slati može samo ako i to dopustite. Slanje se može poništiti 15 sekundi.",
       "<strong>E-mail kanali u Clients su odvojeni.</strong> Aplikacija čita razgovore kanala uz dopuštenje <strong>Čitanje Clients</strong>, i samo ono što je Clients primio."
     ],
-    "retention": "Pošta koju je aplikacija već pročitala ostaje kod nje prema njezinim vlastitim pravilima o privatnosti i čuvanju. Opoziv zaustavlja daljnje čitanje, ali ne briše ono što je aplikacija zadržala."
+    "retention": "Ako je veza već završila, ne morate je opozvati. Pošta koju je aplikacija već pročitala ostaje kod nje prema njezinim vlastitim pravilima o privatnosti i čuvanju. Opoziv zaustavlja daljnje čitanje, ali ne briše ono što je aplikacija zadržala."
   },
   "manage": {
     "heading": "Pregled i prekid onoga što ste povezali",

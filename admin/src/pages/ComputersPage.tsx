@@ -117,6 +117,7 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
         {...(shell.kind === 'desktop' ? { onConnectThisComputer: () => setAdding(true) } : {})}
         onOpenComputer={(executorId) => void navigate(computerPath(executorId))}
         onPrewarmComputer={(executorId) => prewarm(computerPath(executorId))}
+        onRetryList={list.query.isError ? () => void list.query.refetch({ cancelRefetch: false }) : undefined}
         onReviewDrafts={() => setShowDrafts(true)}
         scrollKey={personal ? 'executors:personal-list' : 'executors:list'}
         sessionsHref={COMPUTER_SESSIONS_PATH}

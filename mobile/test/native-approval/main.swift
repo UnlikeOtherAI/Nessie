@@ -218,18 +218,47 @@ check(NativeMailSource(tool: "clients_reply").path(approval: approval) == "/api/
 
 // MARK: Ticket comment
 
+let posted = json(#"{"publicationPosted":true}"#)
+let notCopied = json(#"{"publicationPosted":true,"publicationNotCopied":true}"#)
+check(TicketPublicationReceipt.read(notCopied, draftState: "completed") == .notCopied, "readable without local copy")
+check(TicketPublicationReceipt.read(posted, draftState: "unknown") == .posted, "confirmation beats earlier uncertainty")
+check(TicketPublicationReceipt.read(.null, draftState: "unknown") == .unknown, "uncertain preview")
+check(TicketPublicationReceipt.read(.null, draftState: "approved") == nil, "approval does not confirm delivery")
+
 func ticketDraft(path: String? = nil, mime: String = "image/png", body: String? = nil, state: String = "pending")
   -> ChatValue {
   let route = path ?? "/api/v1/workflows/approvals/\(approval)/ticket-comment/files/\(file)"
   let text = body ?? "Fixed ![shot](\(route)) and ![x](https://evil.test/p.png)"
   return json("""
     {"approvalId":"\(approval)","body":"\(text)","awaitsAnswer":true,"state":"\(state)",
+    "expiresAt":"\(future)",
     "destination":{"ticketTitle":"Login","externalKey":"NES-1","provider":"linear"},
     "files":[{"id":"\(file)","filename":"shot.png","mime":"\(mime)","previewPath":"\(route)","inline":true}]}
     """)
 }
 let comment = NativeTicketDraft(ticketDraft(), approvalID: approval)
+if let comment {
+  check(comment.isReadable(at: comment.expiresAt.addingTimeInterval(-1)), "one second left to review")
+  check(!comment.isReadable(at: comment.expiresAt), "the comment closes at its own deadline")
+}
+if case .object(var invalid) = ticketDraft() {
+  invalid["expiresAt"] = nil
+  check(NativeTicketDraft(.object(invalid), approvalID: approval) == nil, "no deadline for the comment")
+}
+check(NativeTicketDraft(ticketDraft(state: "rejected"), approvalID: approval) == nil, "no rejected preview")
 check(comment?.files.count == 1 && comment?.awaitsAnswer == true, "ticket draft")
+check(comment?.reviewed(pictures: [], missing: [file]) == false, "failed screenshot")
+check(comment?.reviewed(pictures: [other], missing: []) == false, "waiting for this screenshot on retry")
+check(comment?.reviewed(pictures: [file], missing: []) == true, "decoded screenshot after retry")
+if case .object(var draft) = ticketDraft(), case .array(let entries) = draft["files"] ?? .null {
+  draft["files"] = .array(entries + entries)
+  check(NativeTicketDraft(.object(draft), approvalID: approval) == nil, "duplicate screenshot")
+  draft["files"] = nil
+  check(NativeTicketDraft(.object(draft), approvalID: approval) == nil, "missing screenshot inventory")
+  draft["files"] = .array([])
+  check(NativeTicketDraft(.object(draft), approvalID: approval)?.reviewed(pictures: [], missing: []) == true,
+    "empty screenshot inventory")
+}
 let shown = comment?.shownBody(screenshot: "[Screenshot: %@]", image: "[Picture: %@]") ?? ""
 check(shown == "Fixed [Screenshot: shot.png] and [Picture: x https://evil.test/p.png]", "images named, got \(shown)")
 check(NativeTicketDraft(ticketDraft(path: "/api/v1/workflows/approvals/\(other)/ticket-comment/files/\(file)"), approvalID: approval)

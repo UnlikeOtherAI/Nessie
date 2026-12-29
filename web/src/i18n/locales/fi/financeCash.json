@@ -114,8 +114,8 @@
     "title": "Arkistoi kuitti ja kirjaa meno",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong> ja valitse <strong>Lisää kuitti</strong>.",
-      "Liitä <strong>Alkuperäinen tiedosto</strong> painikkeella <strong>Valitse tiedosto</strong>: XML, PDF, JPEG tai PNG, enintään 10 MiB. Puhelimella voit käyttää <strong>Ota kuitista kuva</strong> -toimintoa. Tarkista, että päivämäärä ja loppusumma ovat luettavissa.",
-      "Jos haluat, valitse <strong>Lue kuitin tiedot</strong>, jolloin kauppias, päivämäärä, valuutta, loppusumma ja painettu ALV täyttyvät. Se käyttää tiimisi mallia, voi aiheuttaa maksuja, eikä se toimi XML-tiedostoille. Tarkista jokainen arvo.",
+      "Liitä <strong>Alkuperäinen tiedosto</strong> painikkeella <strong>Valitse tiedosto</strong>: XML, PDF, JPEG tai PNG, enintään 10 MiB. Puhelimella voit käyttää <strong>Ota kuitista kuva</strong> -toimintoa. Tarkista, että päivämäärä ja loppusumma ovat luettavissa. Kun valitset tiedoston tai otat kuvan, verkkosovellus pyytää vahvistusta ennen muutosten hylkäämistä, vaikka et olisi vielä kirjoittanut mitään.",
+      "Jos haluat, valitse <strong>Lue kuitin tiedot</strong>, jolloin kauppias, päivämäärä, valuutta, loppusumma ja painettu ALV täyttyvät. Se käyttää tiimisi mallia, voi aiheuttaa maksuja, eikä se toimi XML-tiedostoille. Tarkista jokainen arvo. Jos skannaus tunnistaa eri valuutan kuin valitsit, syötä loppusumma ja arvonlisävero itse.",
       "Kirjoita kuitista näkyvät <strong>Kuvaus</strong>, <strong>Päivämäärä</strong>, <strong>Valuutta</strong> ja <strong>Summa</strong> sekä mahdollinen <strong>Tallennettu toimittaja</strong> ja muut tiedot, ja tallenna. Jos tiedosto on jo arkistoitu, valitse <strong>Avaa tallennettu kuitti</strong>.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse kuitin valuutassa oleva <strong>Tili</strong> ja <strong>Maksupäivä</strong>. Meno kirjataan, ja kuitti siirtyy tilaan <strong>Kirjattu</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong> ja valitse kohdasta <strong>Kuitit</strong> <strong>Lisää kuitti</strong>.",
-      "Liitä tiedosto ja täytä tiedot. Kohdassa <strong>Kuka maksoi?</strong> valitse <strong>Maksoin itse</strong> tai <strong>Yritys (kortti tai tili)</strong>.",
+      "Liitä tiedosto ja täytä tiedot. Kohdassa <strong>Kuka maksoi?</strong> valitse <strong>Maksoin itse</strong> tai <strong>Yritys (kortti tai tili)</strong>. Jos skannaus tunnistaa eri valuutan kuin valitsit, syötä loppusumma ja arvonlisävero itse.",
       "Valitse <strong>Lähetä kirjanpitoon</strong>. Kuitti näyttää tilan <strong>Lähetetty kirjanpitoon</strong> ja sitten <strong>Hyväksytty</strong> tai <strong>Palautettu sinulle</strong>.",
       "Jos kuitti palautetaan, korjaa se ja valitse <strong>Lähetä kirjanpitoon</strong> uudelleen. <strong>Aiemmat lähetykset</strong> näyttää aiemmat tiedot ja syyn. Alkuperäinen tiedosto pysyy liitettynä."
     ],
@@ -176,7 +176,7 @@
     "title": "Tarkista, menikö tallennus läpi, kun sitä ei vahvistettu",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Kuukauden lopetus</strong> ja valitse <strong>Hae Talouden toiminto</strong>.",
-      "Kirjoita <strong>Toiminnon tunnus</strong>, tai valitse yksi luetelluista vahvistamattomien tallennusten tunnuksista.",
+      "Kirjoita <strong>Toiminnon tunnus</strong>, tai valitse yksi luetelluista vahvistamattomien tallennusten tunnuksista. Kun avaat toisen toiminnon linkin, sen tulos korvaa edellisen tuloksen.",
       "Valitse <strong>Hae tietueita</strong>. Talous näyttää, milloin se kirjattiin, painikkeella <strong>Avaa tietue</strong>, tai kertoo, että toiminto ei ole käytettävissä."
     ],
     "after": [

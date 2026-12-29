@@ -12,6 +12,18 @@ import org.json.JSONObject
  */
 internal const val WORKING_HOURS = "person.workingHours"
 internal const val TIME_ZONE = "clock.timeZone"
+
+/** A successful setting change clears only the warning for the setting that was saved. */
+internal class CalendarSaveFailures {
+    private val keys = mutableStateMapOf<String, Unit>()
+
+    fun record(key: String, saved: Boolean) {
+        if (saved) keys.remove(key) else keys[key] = Unit
+    }
+
+    operator fun contains(key: String): Boolean = key in keys
+}
+
 private const val SETTINGS = "/api/v1/workflows/settings/scoped"
 internal val weekdays = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 private val usualDays = weekdays.take(5).associateWith { "09:00" to "17:00" }

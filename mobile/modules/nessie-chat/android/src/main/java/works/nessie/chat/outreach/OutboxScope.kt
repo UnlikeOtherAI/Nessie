@@ -30,7 +30,7 @@ internal fun OutboxEmpty(
 ) {
     fun label(key: String) = outreachCopy(session, key)
     // No agent has prepared anything for this reader yet.
-    val firstTime = criteria.isEmpty() && request.isEmpty() && counts != null &&
+    val firstTime = view == "to_review" && criteria.isEmpty() && request.isEmpty() && counts != null &&
         counts.keys().asSequence().all { counts.optInt(it) == 0 }
     val stage = criteria.firstOrNull { it.first == "lifecycle" }?.second.orEmpty()
     when {

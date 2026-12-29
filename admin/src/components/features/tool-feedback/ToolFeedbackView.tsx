@@ -5,6 +5,7 @@ import { DataTable } from '../../shared/DataTable'
 import { Input, Select } from '../../shared/FormControls'
 import { PageBody, PageFooter } from '../../shared/PageBody'
 import { PaginationFooter } from '../../shared/PaginationFooter'
+import { QueryState, type QueryStateProps } from '../../shared/QueryState'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 
 export const feedbackWordKeys = [
@@ -17,14 +18,23 @@ export const feedbackWordKeys = [
 ] as const
 export type FeedbackWords = Record<typeof feedbackWordKeys[number], string>
 export type FeedbackFilters = { query: string; tool: string; status: string; sort: string; page: number; limit: number }
+type FeedbackRead = QueryStateProps['query']
+
+const ReadFailure = ({ read, words }: { read: FeedbackRead; words: FeedbackWords }) => (
+  <div role="alert">
+    <QueryState query={read} errorLabel={words.loadError} loadingLabel={words.loading}>
+      {() => null}
+    </QueryState>
+  </div>
+)
 
 /** One procedural report list, shared by the live page and its browser fixture. */
 export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, onOpen,
-  groupTitle, onClearGroup, loading, error, semanticAvailable, permitted = true,
+  group, read, semanticAvailable, permitted = true,
 }: {
   words: FeedbackWords; reports: SystemToolFeedbackReport[]; total: number; filters: FeedbackFilters;
   onChange: (next: Partial<FeedbackFilters>) => void; onOpen: (report: SystemToolFeedbackReport) => void;
-  groupTitle?: string; onClearGroup?: () => void; loading?: boolean; error?: boolean;
+  group?: { title?: string; clear: () => void }; read: FeedbackRead;
   semanticAvailable?: boolean; permitted?: boolean;
 }) => (
   <div className="flex h-full flex-col" data-testid="tool-feedback-list">
@@ -32,18 +42,20 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
     <PageBody>
       {!permitted ? <p role="status">{w.superusersOnly}</p> : <>
         <p className="text-sm text-[color:var(--tx3)]">{w.description}</p>
-        {groupTitle ? <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm">{w.groupOf}: <strong>{groupTitle}</strong></p>
-          <button className="admin-button" onClick={onClearGroup}>{w.allReports}</button>
+        {group ? <div className="flex flex-wrap items-center gap-3">
+          {group.title ? <p className="text-sm">{w.groupOf}: <strong>{group.title}</strong></p> : null}
+          <button className="admin-button" onClick={group.clear} type="button">{w.allReports}</button>
           <p className="w-full text-xs text-[color:var(--tx3)]">{w.groupExplanation}</p>
         </div> : null}
         <form className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
-          <label className="grid gap-1 text-sm">{groupTitle ? w.searchText : w.search}
-            <Input value={filters.query} onChange={(event) => onChange({ query: event.target.value, page: 1 })}
+          <label className="grid gap-1 text-sm">{group ? w.searchText : w.search}
+            <Input maxLength={500} value={filters.query}
+              onChange={(event) => onChange({ query: event.target.value, page: 1 })}
               placeholder={w.searchPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.tool}
-            <Input value={filters.tool} onChange={(event) => onChange({ tool: event.target.value, page: 1 })}
+            <Input maxLength={100} value={filters.tool}
+              onChange={(event) => onChange({ tool: event.target.value, page: 1 })}
               placeholder={w.toolPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.indexing}
@@ -56,15 +68,15 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
           <label className="grid gap-1 text-sm">{w.sort}
             <Select aria-label={w.sort} value={filters.sort}
               onChange={(event) => onChange({ sort: event.target.value, page: 1 })}>
-              {(['newest', 'oldest', ...(filters.query || groupTitle ? ['similarity' as const] : [])] as const)
+              {(['newest', 'oldest', ...(filters.query.trim() || group ? ['similarity' as const] : [])] as const)
                 .map((value) => <option key={value} value={value}>{w[value]}</option>)}
             </Select>
           </label>
         </form>
-        {(filters.query || groupTitle || filters.sort === 'similarity') && semanticAvailable === false
+        {(filters.query.trim() || group || filters.sort === 'similarity') && semanticAvailable === false
           ? <p role="status" className="text-sm text-[color:var(--tx3)]">{w.semanticUnavailable}</p> : null}
         <p className="text-xs text-[color:var(--tx3)]">{w.indexingExplanation}</p>
-        {error ? <p role="alert">{w.loadError}</p> : <DataTable
+        {read.isError ? <ReadFailure read={read} words={w} /> : <DataTable
           columns={[
             { key: 'title', header: w.report, render: (row) => <div className="grid gap-1">
               <span className="break-words whitespace-normal font-medium">{row.title}</span>
@@ -77,16 +89,16 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
             </div> },
             { key: 'createdAt', header: w.reported, secondary: true,
               render: (row) => new Date(row.createdAt).toLocaleDateString() },
-            ...(filters.query || groupTitle ? [{ key: 'similarity', header: w.match, secondary: true,
+            ...(filters.query.trim() || group ? [{ key: 'similarity', header: w.match, secondary: true,
               render: (row: SystemToolFeedbackReport) => row.similarity === null ? '—' : row.similarity.toFixed(2) }] : []),
           ]}
           empty={<p className="py-10 text-center text-sm text-[color:var(--tx3)]">
-            {filters.query || filters.tool || filters.status !== 'all' || groupTitle ? w.emptyFiltered : w.empty}</p>}
-          expandable={false} layout="fixed" label={w.title} loading={loading} onRowClick={onOpen}
+            {filters.query.trim() || filters.tool.trim() || filters.status !== 'all' || group ? w.emptyFiltered : w.empty}</p>}
+          expandable={false} layout="fixed" label={w.title} loading={read.isLoading} onRowClick={onOpen}
           rowActionLabel={(row) => `${w.open}: ${row.title}`} rowKey={(row) => row.id} rows={reports} />}
       </>}
     </PageBody>
-    {permitted ? <PageFooter><PaginationFooter
+    {permitted && !read.isError ? <PageFooter><PaginationFooter
       canNext={filters.page * filters.limit < total} canPrevious={filters.page > 1}
       label={`${total === 0 ? 0 : (filters.page - 1) * filters.limit + 1}–${Math.min(filters.page * filters.limit, total)} / ${total}`}
       onPageChange={(page) => onChange({ page: page + 1 })}
@@ -97,9 +109,9 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
 )
 
 export const ToolFeedbackDetailView = ({ words: w, report, onGroup, onBack, preview = false,
-  loading, error, permitted = true }: {
+  read, permitted = true }: {
   words: FeedbackWords; report?: SystemToolFeedbackReport; onGroup: () => void;
-  loading?: boolean; error?: boolean; permitted?: boolean;
+  read: FeedbackRead; permitted?: boolean;
   onBack?: () => void; preview?: boolean;
 }) => (
   <div className="flex h-full flex-col" data-testid="tool-feedback-detail">
@@ -107,7 +119,8 @@ export const ToolFeedbackDetailView = ({ words: w, report, onGroup, onBack, prev
       actions={permitted && report?.embeddingStatus === 'indexed'
         ? [{ id: 'group', label: w.showGroup, priority: 100, primary: true, onSelect: onGroup }] : []} />
     <PageBody>
-      {!permitted ? <p>{w.superusersOnly}</p> : loading ? <Skeleton label={w.loading} variant="detail" /> : error ? <p role="alert">{w.loadError}</p>
+      {!permitted ? <p>{w.superusersOnly}</p> : read.isLoading ? <Skeleton label={w.loading} variant="detail" />
+        : read.isError ? <ReadFailure read={read} words={w} />
         : report ? <>
           <h2 className="text-lg font-medium">{report.title}</h2>
           <p className="text-sm text-[color:var(--tx3)]">{report.tools.join(', ')} · {w[report.embeddingStatus]}</p>

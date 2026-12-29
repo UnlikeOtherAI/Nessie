@@ -70,13 +70,13 @@
     "steps": [
       "Ouvrez <strong>Dev → Machines</strong> et choisissez la machine qui contient le checkout.",
       "Appuyez sur <strong>Nouvelle session</strong> en haut de la page.",
-      "Si l’ordinateur présente des modèles, choisissez le Modèle et l’Effort de raisonnement dans la fenêtre. Les choix dépendent du compte connecté et des réglages d’accès.",
-      "Choisissez un <strong>Dossier</strong> — l’un des dossiers ajoutés dans <strong>Accès</strong> de Nessie Computer — et, si le travail se trouve plus profondément, un <strong>Sous-dossier</strong> tel que <code>apps/web</code>.",
+      "Si l’ordinateur présente des modèles, choisissez le Modèle et l’Effort de raisonnement dans la fenêtre. Les choix dépendent du compte connecté et des réglages d’accès. Si l’agent de programmation choisi n’est plus disponible, choisissez-en un autre avant de démarrer la session.",
+      "Choisissez un <strong>Dossier</strong> — l’un des dossiers ajoutés dans <strong>Accès</strong> de Nessie Computer — et, si le travail se trouve plus profondément, un <strong>Sous-dossier</strong> tel que <code>apps/web</code>. Si les dossiers ne se chargent pas, réessayez. Si le dossier choisi n’est plus disponible, choisissez-en un autre avant de démarrer la session.",
       "Décrivez la tâche sous <strong>Que doit faire Codex ?</strong> et appuyez sur <strong>Démarrer</strong>.",
       "La fenêtre affiche <strong>Démarrage de Codex sur …</strong>, puis ouvre la session. Envoyez des messages de suivi, appuyez sur <strong>Interrompre</strong> pour arrêter un tour, et sur <strong>Fermer</strong> pour terminer la session, comme pour toute autre session."
     ],
     "assistant": "Choisissez le modèle de l’assistant personnel sous <strong>À propos → Modèle</strong>. Si ce modèle tourne sur un hôte local, vérifiez que l’hôte est en ligne. Si la session de programmation demande une approbation ou si Nessie ne peut pas dire si elle a démarré, sélectionnez <strong>Ouvrir la conversation</strong> et lisez la réponse de l’assistant avant de recommencer.",
-    "before": "Autorisez votre Assistant personnel sur l'ordinateur sous <strong>Agents</strong>. Si <strong>New session</strong> est indisponible, suivez le message sur la page de l'ordinateur. Ramenez un ordinateur hors ligne en ligne, reprenez un ordinateur en pause dans Nessie Computer, ou ajoutez un dossier autorisé s'il manque. Si la demande de démarrage n'a pas atteint Nessie et que la boîte de dialogue propose <strong>Try again</strong>, utilisez-la pour réessayer la même demande. Si l’ordinateur ne peut pas ouvrir le dossier, corrigez le sous-dossier ou choisissez un autre dossier, puis relancez la session."
+    "before": "Autorisez votre Assistant personnel sur l'ordinateur sous <strong>Agents</strong>. Si <strong>New session</strong> est indisponible, suivez le message sur la page de l'ordinateur. Ramenez un ordinateur hors ligne en ligne, reprenez un ordinateur en pause dans Nessie Computer, ou ajoutez un dossier autorisé s'il manque. Si Nessie ne confirme pas le démarrage, les champs restent en lecture seule. Sélectionnez <strong>Réessayer</strong> pour renvoyer la même demande. Si l’ordinateur ne peut pas ouvrir le dossier, corrigez le sous-dossier ou choisissez un autre dossier, puis relancez la session."
   },
   "answer": {
     "title": "Répondre à ce qu’une session demande",
@@ -218,7 +218,7 @@
       "<strong>Les règles résident sur l’ordinateur.</strong> Les dossiers, les programmes, les sites web et les applications locales se règlent dans Nessie Computer et nulle part ailleurs. Nessie décide quelles personnes et quels agents de l’équipe peuvent utiliser l’ordinateur.",
       "<strong>Les terminaux se suivent, on n’y tape pas.</strong> Une simple fenêtre de commandes affiche son écran en direct dans Nessie ; personne ne peut y saisir de texte depuis Nessie.",
       "<strong>Chaque équipe est indépendante.</strong> Un ordinateur connecté à une équipe n’apparaît jamais dans une autre, même pour la même personne.",
-      "<strong>Regarder ne démarre rien.</strong> Ouvrez la session pour vérifier son état. Si l'ordinateur ne répond pas, attendez qu'il se reconnecte avant d'envoyer une entrée. Utilisez <strong>Close</strong> si la session le propose et que vous voulez terminer la session."
+      "<strong>Regarder ne démarre rien.</strong> Ouvrez la session pour vérifier son état. Si l'ordinateur ne répond pas, attendez qu'il se reconnecte avant d'envoyer une entrée. Utilisez <strong>Close</strong> si la session le propose et que vous voulez terminer la session. Seule la personne qui a connecté l’ordinateur peut fermer une session dans Nessie, et uniquement si Nessie l’a démarrée."
     ],
     "more": "Pour suivre les tickets, les machines et T3 Code, voir <dev>Dev</dev>. Pour savoir comment Nessie Computer assure la sécurité d’une machine, voir <computers>Nessie Computer</computers>. Pour l’installer, voir <setup>Configurer Nessie Computer</setup>."
   },

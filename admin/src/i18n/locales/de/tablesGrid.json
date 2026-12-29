@@ -87,6 +87,7 @@
     "export": "Auswahl exportieren",
     "clear": "Auswahl aufheben",
     "undo": "Rückgängig",
+    "partialRestore": "{{restored}} von {{requested}} wiederhergestellt.",
     "askBody": "Sie werden 30 Tage aufbewahrt und können aus dem Verlauf wiederhergestellt werden.",
     "keep": "Behalten",
     "cannotDeleteAll": "Diese Zeilen lassen sich nicht auf einmal löschen. Grenzen Sie den Filter ein und versuchen Sie es erneut.",

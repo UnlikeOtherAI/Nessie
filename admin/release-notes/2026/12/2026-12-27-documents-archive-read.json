@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry opening a shared archive",
+  "changes": [
+    "If Documents can’t load an archive’s version from Latest or Shared with me, the dialog now lets you retry without leaving the folder."
+  ]
+}

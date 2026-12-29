@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> għandu erba’ ringieli: <strong>Kampanji</strong>, <strong>Prestazzjoni</strong>, <strong>Formoli ta’ reġistrazzjoni</strong> u <strong>Impostazzjonijiet</strong>.",
       "Disinji lesti jinfetħu minn <strong>Kampanja ġdida</strong> › <strong>Ibda minn</strong> › <strong>Disinji</strong>, u minn <strong>Ikteb l-email</strong> fuq abbozz li għadu m’għandux email.",
-      "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Formoli tal-kuntatt</strong> iżomm il-formoli li bihom in-nies jikitbulek.",
-      "Iftaħ lista ta’ kuntatti u agħfas <strong>Ibgħat newsletter lil din il-lista</strong> jew <strong>Formola ta’ reġistrazzjoni għal din il-lista</strong>, u l-lista tkun diġà magħżula."
+      "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Formoli tal-kuntatt</strong> iżomm il-formoli li bihom in-nies jikitbulek. Jekk ftaħt formola jew kampanja minn lista, uża l-buttuna lura fin-naħa ta’ fuq biex terġa’ lura għal dik il-lista.",
+      "Iftaħ lista ta’ kuntatti u agħfas <strong>Ibgħat newsletter lil din il-lista</strong> jew <strong>Formola ta’ reġistrazzjoni għal din il-lista</strong>, u l-lista tkun diġà magħżula. Jekk il-listi tal-kuntatti ma jitgħabbewx, erġa’ pprova mingħajr ma tagħlaq it-tieqa. L-isem li daħħalt jibqa’ fil-kaxxa."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Agħfas <strong>Uża dan id-disinn</strong>. Lura fil-kampanja, agħfas <strong>Oħloq kampanja</strong> jew <strong>Iftaħ il-builder</strong>."
     ],
     "after": [
-      "Id-disinn isir l-email tal-kampanja, bil-kuluri, il-fonts u l-istampi li għażilt. Iġib ukoll suġġett u test ta’ preview, li tbiddel fuq il-paġna tal-kampanja; fuq abbozz, jimla biss dawk li ma kitibtx. Biex tagħżel mill-ġdid qabel toħloq il-kampanja, agħfas <strong>Agħżel disinn ieħor</strong>."
+      "Id-disinn isir l-email tal-kampanja, bil-kuluri, il-fonts u l-istampi li għażilt. Iġib ukoll suġġett u test ta’ preview, li tbiddel fuq il-paġna tal-kampanja; fuq abbozz, jimla biss dawk li ma kitibtx. Biex tagħżel mill-ġdid qabel toħloq il-kampanja, agħfas <strong>Agħżel disinn ieħor</strong>.",
+      "Biex terġa’ tuża email, agħżel kampanja preċedenti. Jekk tibda b’disinn, stenna sakemm Nessie jsalva s-suġġett u t-test tal-previżjoni qabel ma tibda teditja."
     ],
     "figure": {
       "alt": "It-tieqa tad-Disinji b’Ikel u xorb magħżul fil-ringiela tal-industriji u erba’ disinji ta’ newsletter b’stampi ta’ kafetterija.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>L-industrija tiegħek</strong>: id-disinji jintwerew bl-istampi ta’ din l-industrija sakemm tuża tiegħek.",
-      "<strong>Il-paġni tiegħek</strong>: il-websajt, l-indirizz tal-email u l-paġni soċjali tiegħek. L-ikoni soċjali f’kull disinn iwasslu hawn. Agħfas <strong>Żid paġna</strong> għal kull waħda.",
+      "<strong>Il-paġni tiegħek</strong>: il-websajt, l-indirizz tal-email u l-paġni soċjali tiegħek. L-ikoni soċjali f’kull disinn iwasslu hawn. Agħfas <strong>Żid paġna</strong> għal kull waħda. Fuq il-web, indirizz mhux komplut ma jibdilx il-link issejvjata. Biex tħassarha, uża l-buttuna tat-tneħħija.",
       "<strong>L-istampi tiegħek</strong>: l-istampa tiegħek għal kull post li għandu d-disinn, bħal xena ewlenija, banner jew persuna. Post vojt juri stampa mill-industrija tiegħek. L-istampi tiegħek ġejjin mill-folder tal-istampi, għalhekk agħżel dak il-folder l-ewwel taħt <strong>Impostazzjonijiet</strong> › <strong>Stampi</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Agħtiha <strong>Isem</strong> għat-tim tiegħek, agħżel lil min tibgħat taħt <strong>Ibgħat lil</strong>, u taħt <strong>Ibda minn</strong> agħżel disinn, layout, wieħed mit-templates tiegħek jew kampanja passata. Agħfas <strong>Oħloq kampanja</strong>.",
       "Il-paġna tal-kampanja telenka dak li għadu meħtieġ taħt <strong>Iċċekkja qabel ma tibgħat</strong>. Agħżel l-indirizz <strong>Minn</strong>, imla l-<strong>Isem</strong> tal-bagħtu ħdejh, u ikteb is-<strong>Suġġett</strong> u t-<strong>Test ta’ preview</strong>. <strong>Ibgħat…</strong> jibqa’ ma jkunx disponibbli sakemm ma jiġix mimli l-isem.",
       "Agħfas <strong>Ikteb l-email</strong>. Il-builder jinfetaħ.",
-      "Żid blokki mil-lista fuq ix-xellug u issettja l-fonts u l-kuluri taħt <strong>Stil tal-email</strong>. Jisejvja waqt li taħdem. Agħfas <strong>Lest</strong> biex terġa’ lura.",
-      "Agħfas <strong>Ibgħat test lill-inbox tiegħi</strong> u aqraha bħalma jaqraha wieħed mill-wieħed.",
+      "Żid blokki mil-lista fuq ix-xellug u issettja l-fonts u l-kuluri taħt <strong>Stil tal-email</strong>. Jisejvja waqt li taħdem. Agħfas <strong>Lest</strong> biex terġa’ lura. Jekk il-bidliet ma jinżammux, l-editur jibqa’ miftuħ biex tkun tista’ terġa’ tipprova.",
+      "Stenna sakemm jiġu ssejvjati l-bidliet qabel tibgħat messaġġ bi prova, tibgħat in-newsletter jew tiskeda meta tintbagħat. Jekk il-bidliet ma jiġux issejvjati, erġa’ pprova jew annulla l-bidla. Agħfas <strong>Ibgħat test lill-inbox tiegħi</strong> u aqra l-messaġġ kif se jarah min jirċevih.",
       "Agħfas <strong>Ibgħat…</strong>. Nessie jaqra l-lista u jgħidlek min ħalla barra u għaliex. Agħfas <strong>Ibgħat lil … persuna</strong>, jew uża <strong>Skeda…</strong> biex tagħżel ħin."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Ara kif marret kampanja",
     "text": [
       "Iftaħ kampanja mibgħuta. <strong>Ħarsa ġenerali</strong> juri kemm fetħu, kklikkjaw, ħarġu u ġew lura, kull wieħed kontra l-medja tiegħek, l-ewwel 24 siegħa, liema links kklikkjaw u għalfejn telqu n-nies. <strong>Riċevituri</strong> jelenka kull persuna u x’għamlet, u <strong>Uri</strong> jiddaqqas il-lista, pereżempju għal kulħadd li ma fetaħx.",
-      "<strong>Erġa’ ibgħat…</strong> jibgħat il-kampanja mill-ġdid lil nies li ngħaqdu mal-lista minn dakinhar, jew lil nies li ma fetħuhiex. <strong>Newsletter</strong> › <strong>Prestazzjoni</strong> iqabbel il-kampanji kollha tiegħek f’perjodu li tagħżel.",
-      "Espandi r-ringiela ta’ riċevitur biex tiċċekkja d-dettalji tal-kunsinna jew tiftaħ ir-rekord tal-kuntatt.",
+      "<strong>Erġa’ ibgħat…</strong> jibgħat il-kampanja mill-ġdid lil nies li ngħaqdu mal-lista minn dakinhar, jew lil nies li ma fetħuhiex. <strong>Newsletter</strong> › <strong>Prestazzjoni</strong> iqabbel il-kampanji kollha tiegħek f’perjodu li tagħżel. L-ewwel jidhru l-kampanji bl-ogħla persentaġġ ta’ emails miftuħa minn dawk li waslu. Kull kampanja b’mill-inqas email waħda li waslet għandha l-istess piż fil-kalkolu tar-rati medji.",
+      "Espandi r-ringiela ta’ riċevitur biex tiċċekkja d-dettalji tal-kunsinna jew tiftaħ ir-rekord tal-kuntatt. Fuq il-web, ir-riżultati ta’ qabel jisparixxu malli tibda tfittxija ġdida jew tibdel filtru.",
       "Iftaħ kampanja skedata biex tiċċekkja r-riċevituri u tibgħat email ta’ prova lilek innifsek. Mir-rapport oriġinali, iftaħ messaġġ mibgħut mill-ġdid biex tara min se jieħu ħsieb il-kuntatt li jmiss."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Fuq <strong>Żid mas-sit tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejstu fuq il-websajt tiegħek, jew aqsam il-<strong>Link għall-formola</strong> li Nessie jospita."
     ],
     "after": [
-      "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma.",
+      "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma. Jekk tiskadi l-link ta’ konferma, il-viżitaturi jistgħu jagħżlu t-titlu tal-formola biex jerġgħu jiftħuha sakemm tkun għadha taċċetta t-tweġibiet.",
       "Espandi reġistrazzjoni mblukkata biex tara għaliex ġiet imblukkata."
     ]
   },
@@ -193,7 +194,7 @@
       "Uża <strong>Kemm-il darba</strong> biex tagħżel twissijiet individwali jew digest. Għal messaġġ f’Nessie, uża <strong>Messaġġ minn</strong> biex tagħżel l-Assistent Personali tiegħek jew aġent ieħor li tista’ titkellem miegħu f’dan it-tim."
     ],
     "after": [
-      "Jekk l-aġent magħżul tiegħek ma jibqax disponibbli, agħżel aġent disponibbli biex tkompli l-messaġġi. It-twissijiet bl-email jistennew kaxxa tal-posta tat-tim konnessa u jkomplu awtomatikament meta waħda tkun disponibbli."
+      "Jekk l-aġent li għażilt ma jibqax disponibbli, agħżel ieħor biex terġa’ tirċievi l-messaġġi. Tista’ wkoll taqleb għall-email jew titfi t-twissijiet mingħajr ma tagħżel aġent ieħor. It-twissijiet bl-email jerġgħu jibdew awtomatikament meta tkun disponibbli kaxxa tal-posta konnessa tat-tim."
     ]
   },
   "contact": {

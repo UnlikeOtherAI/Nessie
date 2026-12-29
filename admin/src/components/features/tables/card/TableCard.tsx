@@ -25,9 +25,6 @@ export const TableCard = ({ metadata }: { metadata: Record<string, unknown> | un
   return enabled && pointer ? <ResolvedTableCard pointer={pointer} /> : null
 }
 
-const tableHref = (tableId: string, viewId: string | undefined): string =>
-  viewId ? `${tablePagePath(tableId)}?${new URLSearchParams({ view: viewId })}` : tablePagePath(tableId)
-
 const ResolvedTableCard = ({ pointer }: { pointer: TableCardRef }) => {
   const { t } = useTranslation('tablesTransfer')
   const table = useTable(pointer.tableId)
@@ -66,7 +63,7 @@ const ResolvedTableCard = ({ pointer }: { pointer: TableCardRef }) => {
                 </div>
               ) : null}
               <Link className="admin-button admin-button-secondary admin-button-compact mt-2 inline-flex"
-                to={tableHref(form.tableId, form.view?.id)}>
+                to={tablePagePath(form.tableId, form.view?.id)}>
                 {t('card.open')}
               </Link>
             </>

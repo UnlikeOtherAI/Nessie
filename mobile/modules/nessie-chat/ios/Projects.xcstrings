@@ -4401,6 +4401,59 @@
         }
       }
     },
+    "boardSettings.columnNameRequired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Column name is required."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Column name is required."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Column name is required."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Název sloupce je povinný."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Spaltenname ist erforderlich."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre de la columna es obligatorio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom de la colonne est obligatoire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il nome della colonna è obbligatorio."
+          }
+        }
+      }
+    },
     "boardSettings.columns": {
       "extractionState": "manual",
       "localizations": {
@@ -5298,6 +5351,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa board non esiste più."
+          }
+        }
+      }
+    },
+    "boardSettings.nameLimit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use {{limit}} characters or fewer."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use {{limit}} characters or fewer."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use {{limit}} characters or fewer."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použijte nejvýše {{limit}} znaků."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwenden Sie höchstens {{limit}} Zeichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un máximo de {{limit}} caracteres."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez au maximum {{limit}} caractères."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa al massimo {{limit}} caratteri."
           }
         }
       }
@@ -55334,55 +55440,161 @@
         }
       }
     },
-    "board.filteredEmptyDescription": {
+    "board.noCardsForFilters": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This board has cards, but none are assigned to the person selected in the filter."
+            "value": "No cards match both filters."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This board has cards, but none are assigned to the person selected in the filter."
+            "value": "No cards match both filters."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This board has cards, but none are assigned to the person selected in the filter."
+            "value": "No cards match both filters."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na této nástěnce jsou karty, ale žádná není přiřazena osobě vybrané ve filtru."
+            "value": "Oběma filtrům nevyhovuje žádná karta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf diesem Board gibt es Karten, aber keine davon ist der im Filter ausgewählten Person zugewiesen."
+            "value": "Keine Karte entspricht beiden Filtern."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este tablero tiene tarjetas, pero ninguna está asignada a la persona seleccionada en el filtro."
+            "value": "Ninguna tarjeta coincide con ambos filtros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce tableau contient des cartes, mais aucune n’est attribuée à la personne sélectionnée dans le filtre."
+            "value": "Aucune carte ne correspond aux deux filtres."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa bacheca contiene schede, ma nessuna è assegnata alla persona selezionata nel filtro."
+            "value": "Nessuna scheda corrisponde a entrambi i filtri."
+          }
+        }
+      }
+    },
+    "board.noUnassignedCards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unassigned cards."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unassigned cards."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unassigned cards."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádné nepřiřazené karty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Karten sind zugewiesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay tarjetas sin asignar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les cartes sont attribuées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le schede sono assegnate."
+          }
+        }
+      }
+    },
+    "board.noUntypedCards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every card has a type."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every card has a type."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every card has a type."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každá karta má typ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Karte hat einen Typ."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las tarjetas tienen un tipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les cartes ont un type."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le schede hanno un tipo."
           }
         }
       }
@@ -57344,6 +57556,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} persona"
+          }
+        }
+      }
+    },
+    "ticketGrouping.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not move this ticket. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not move this ticket. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not move this ticket. Try again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiket se nepodařilo přesunout. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ticket konnte nicht verschoben werden. Bitte erneut versuchen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo mover el ticket. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de déplacer ce ticket. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile spostare il ticket. Riprova."
           }
         }
       }

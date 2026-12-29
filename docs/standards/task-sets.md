@@ -12,6 +12,30 @@ field mappings when typing rests — sending only what differs, and a set or
 item that does not validate is held with its rules on their fields; creating
 a set or adding an item keeps its button.
 
+While Add item is pending, web, iOS and Android lock the instructions, input,
+prerequisites and dialog dismissal. A refusal reopens those controls with the
+same draft and client key. Only success clears the draft and closes the editor.
+
+Creating a job also locks its fields until the request settles. A successful
+create opens the job only from the form that sent it. If the person left,
+the job is available in the list. Web removes a matching local draft and
+keeps any newer edits. Native forms clear corrected validation errors as
+the person edits, in line with the web form.
+
+Clearing a required field or breaking the JSON retires earlier edits still
+waiting for the typing delay or a previous request. A request already sent
+can finish. The editor keeps changed fields together until the latest valid
+edit succeeds. A superseded save cannot report success or offer a stale retry.
+
+The web form maps local validation issues to the control that can correct them.
+The processor picker represents both provider and model, so it has one message.
+The receiver conversation and instructions each have their own. A failed create
+keeps the draft and clears each corrected field's message without another submit.
+
+Opening an item or following a prerequisite changes only `item` in the job's
+query string. Close removes that key. The Items table keeps its page, cursor,
+direction and page size even when the prerequisite belongs to an earlier page.
+
 ## Execution contract
 
 One set processes one item at a time, in its persisted sequence. Dependencies

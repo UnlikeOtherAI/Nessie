@@ -56,7 +56,10 @@ export const ChannelUserInfoDrawer = ({
 }: ChannelUserInfoDrawerProps) => {
   const { t, i18n } = useTranslation('channels')
   const { mutate: openDirectMessage } = useOpenDm()
-  const [dmChannel, setDmChannel] = useState<ChannelRecord | null>(null)
+  const [opened, setOpened] = useState<{ userId: string; channel: ChannelRecord } | null>(null)
+  // The drawer stays mounted. Never put the previous person's conversation
+  // under a new name, even on the render before the open effect runs.
+  const dmChannel = opened && opened.userId === target?.id ? opened.channel : null
   const [openError, setOpenError] = useState<string | null>(null)
 
   const user = useMemo(() => {
@@ -75,19 +78,19 @@ export const ChannelUserInfoDrawer = ({
 
   useEffect(() => {
     if (!target) {
-      setDmChannel(null)
+      setOpened(null)
       setOpenError(null)
       return
     }
     let cancelled = false
-    setDmChannel(null)
+    setOpened(null)
     setOpenError(null)
     openDirectMessage(target.id, {
       onError: () => {
         if (!cancelled) setOpenError(t('userInfo.conversationUnavailable'))
       },
       onSuccess: (channel) => {
-        if (!cancelled) setDmChannel(channel)
+        if (!cancelled) setOpened({ userId: target.id, channel })
       },
     })
     return () => {
@@ -96,20 +99,22 @@ export const ChannelUserInfoDrawer = ({
   }, [openDirectMessage, t, target])
 
   const messageHistory = useThreadMessages(dmChannel?.defaultThreadId)
-  const threadMessages = useMemo(() => messageHistory.data ?? [], [messageHistory.data])
+  const threadMessages = useMemo(() => messageHistory.isPlaceholderData ? [] : messageHistory.data ?? [],
+    [messageHistory.data, messageHistory.isPlaceholderData])
   const { pendingMessages } = useThreadStream(dmChannel?.defaultThreadId)
   const feedItems = useMemo(() => buildFeedItems(threadMessages, i18n.language), [threadMessages, i18n.language])
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const renderContent = useCallback((text: string) => text, [])
+  const canPost = Boolean(target && dmChannel && dmChannel.viewerCanPost !== false)
   const composer = useChannelComposer({
-    activeChannel: dmChannel,
+    activeChannel: canPost ? dmChannel : null,
     activeThreadId: dmChannel?.defaultThreadId,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(dmChannel?.id),
     loadedMessages: messageHistory.isPlaceholderData ? undefined : threadMessages,
   })
   const { message } = composer
-  const messageActions = useChannelMessageActions(dmChannel?.defaultThreadId)
+  const messageActions = useChannelMessageActions(canPost ? dmChannel?.defaultThreadId : undefined, target?.id)
 
   const drawerScroll = useStickToBottom(dmChannel?.id, true, {
     failed: messageHistory.isFetchNextPageError,
@@ -171,6 +176,7 @@ export const ChannelUserInfoDrawer = ({
             {dmChannel ? (
               <ChannelMessageFeed
                 {...feedActionProps(messageActions)}
+                readOnly={!canPost}
                 agentById={agentMap}
                 agentMap={agentMap}
                 channelId={dmChannel.id}
@@ -193,7 +199,7 @@ export const ChannelUserInfoDrawer = ({
             ) : null}
           </ConversationScrollPane>
 
-          {dmChannel ? (
+          {canPost ? (
             <ChannelComposer
               {...composerCoreProps(composer)}
               mentionEntities={emptyMentions}
@@ -216,7 +222,7 @@ export const ChannelUserInfoDrawer = ({
       </Sheet>
 
       {messageActions.deleteConfirm}
-      <ComposerOversizePasteDialog composer={composer} />
+      {canPost ? <ComposerOversizePasteDialog composer={composer} /> : null}
     </>
   )
 }

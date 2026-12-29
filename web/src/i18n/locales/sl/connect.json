@@ -45,7 +45,7 @@
     "intro": "V brskalniku izberite ekipo glede na ime organizacije ter sliko ali začetnice ekipe. Na strani <strong>Poveži program</strong> preverite račun, ekipo in povratni naslov. Nadaljujte samo, če ste povezavo v tej aplikaciji pravkar začeli.",
     "items": [
       "<strong>Kaj sme početi.</strong> Če aplikacija ne zahteva nobenih pravic za odobritve, je označeno <strong>Vse zahtevane pravice</strong>. Odznačite ga, če želite pravice izbrati posamezno, začenši s praznim seznamom. Če aplikacija zahteva tudi pravice za odobritve, to polje ni prikazano: vsaka pravica je navedena, pravice za odobritve so neoznačene, ostale pa označene. <strong>Označi vse</strong> in <strong>Počisti vse</strong> spremenita vse pravice razen tistih za odobritve. Objava dokumenta ni samostojna pravica: aplikacija vpraša, zahtevek pa potrebuje odobritev. Odobritev dajete vi, razen če ste označili <strong>Odločanje o odobritvah namesto vas</strong>, s čimer aplikaciji dovolite, da odobri zahtevke sama, tudi svoje.",
-      "<strong>Katere ekipe.</strong> Pri povezavah, ki ponujajo izbiro, začnite s trenutno ekipo ali izberite <strong>Vse moje ekipe</strong>. To vključuje ekipe, ki se jim pridružite pozneje. Aplikacija deluje v eni ekipi naenkrat in veljajo pravila vsake ekipe."
+      "<strong>Katere ekipe.</strong> Pri povezavah, ki ponujajo izbiro, začnite s trenutno ekipo ali izberite <strong>Vse moje ekipe</strong>. To vključuje ekipe, ki se jim pridružite pozneje. Aplikacija deluje v eni ekipi naenkrat in veljajo pravila vsake ekipe. Če med dodajanjem ekip ne prejmete potrditve preklica, <strong>poskusite znova preklicati</strong>. Dodane ne bodo nobene druge ekipe ali poštni predali."
     ],
     "lifetime": "Povezava traja, dokler je ne prekličete ali dokler aplikacija povezave 90 dni ne uporablja. Vsaka uporaba znova začne 90-dnevno obdobje."
   },
@@ -94,12 +94,12 @@
     "heading": "Vprašanja o vaši pošti",
     "intro": "Aplikacija lahko dela s predali, ki ste jih povezali z Nessie, in odgovarja na vprašanja, kot je »V kateri predal je prišla popravljena ponudba?«. Nastavite v <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
     "items": [
-      "<strong>Vsak predal označite sami.</strong> Na zaslonu za odobritev označite <strong>Branje izbranih predalov</strong>, nato pa vsak predal, ki ga aplikacija sme brati. Vidite naslov vsakega in ali je vaš ali deljen z ekipo. Na začetku ni označeno nič, vsaka dodatna ekipa pa ima svojo izbiro.",
+      "<strong>Vsak predal označite sami.</strong> Na zaslonu za odobritev označite <strong>Branje izbranih predalov</strong>, nato pa vsak predal, ki ga aplikacija sme brati. Vidite naslov vsakega in ali je vaš ali deljen z ekipo. Na začetku ni označeno nič, vsaka dodatna ekipa pa ima svojo izbiro. Če spremenite kodo za seznanjanje, znova odprete okno ali veljavnost izbire poteče, znova izberite poštne predale.",
       "<strong>Spremenite seznam nabiralnikov.</strong> Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, prekličite program in ga znova povežite z novo izbiro. Novo povezani nabiralniki ostanejo neoznačeni.",
       "<strong>Spreminjanje in pošiljanje sta ločeni dovoljenji.</strong> Branje aplikaciji omogoča iskanje po izbranih predalih brez vsakokratnega vprašanja. Urejati, pripravljati osnutke ali pošiljati sme le, če tudi to dovolite. Pošiljanje lahko prekličete 15 sekund.",
       "<strong>E-poštni kanali v Clients so ločeni.</strong> Aplikacija bere pogovore kanala z dovoljenjem <strong>Branje Clients</strong>, in le tisto, kar je Clients prejel."
     ],
-    "retention": "Pošta, ki jo je aplikacija že prebrala, ostane pri njej po njenih lastnih pravilih o zasebnosti in hrambi. Preklic ustavi nadaljnje branje, ne izbriše pa tega, kar je aplikacija obdržala."
+    "retention": "Če se je povezava že končala, je ni treba preklicati. Pošta, ki jo je aplikacija že prebrala, ostane pri njej po njenih lastnih pravilih o zasebnosti in hrambi. Preklic ustavi nadaljnje branje, ne izbriše pa tega, kar je aplikacija obdržala."
   },
   "manage": {
     "heading": "Pregled in odklop tistega, kar ste povezali",

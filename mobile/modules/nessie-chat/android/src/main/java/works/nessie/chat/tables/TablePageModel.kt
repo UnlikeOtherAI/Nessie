@@ -46,10 +46,9 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
     private var cursor: String? = null
     /** Which read of the rows is the current one; an answer to an older one is dropped. */
     private var read = 0
-    /** The open view and when it last changed; a view changed since is opened again from itself. */
-    private var viewStamp = ""
+    private var openedView: TableViewSource? = null
     /** The parts the rows on screen answer. */
-    private var shownParts: TableQueryParts? = null
+    private var shownParts by mutableStateOf<TableQueryParts?>(null)
 
     /** Rows matching the query are left to read. */
     val hasMore: Boolean get() = cursor != null
@@ -81,8 +80,10 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
     suspend fun load(view: String?) {
         failure = null
         if (detail == null) session.keptRead { session.tableDetail(tableId) }?.let { show(it, view) }
+        val selected = viewId
         try {
-            show(session.tableDetail(tableId), view)
+            val fresh = session.tableDetail(tableId)
+            show(fresh, if (selected == viewId) view else viewId)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -112,34 +113,23 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
         total = null
         paging = NessiePagingState.Finished
         rowsLoading = false
-        viewStamp = ""
+        openedView = null
         failure = sentence
     }
 
-    private fun stamp(view: TableView?): String = view?.let { it.id + ":" + it.updatedAt } ?: "all"
-
-    /** A view whose layout alone changed here: the bar keeps what it has set. */
-    fun keptLayout(view: TableView) {
-        viewStamp = stamp(view)
-    }
-
     private fun adopt(read: TableDetail, routeView: String?) {
-        val wanted = read.views.firstOrNull { it.id == routeView }
-        val next = stamp(wanted)
-        if (next == viewStamp) return
-        viewStamp = next
-        viewId = wanted?.id
-        parts = tablePartsFromView(wanted)
+        val next = TableViewSource(read.views.firstOrNull { it.id == routeView })
+        if (next == openedView) return
+        openedView = next
+        viewId = next.id
+        parts = next.parts
     }
 
     /** Opens a view, or All rows for null: its query is what shows. */
     fun select(view: String?) {
         val held = detail ?: return
         if (view == viewId) return
-        val wanted = held.views.firstOrNull { it.id == view }
-        viewId = view
-        viewStamp = stamp(wanted)
-        parts = tablePartsFromView(wanted)
+        adopt(held, view)
     }
 
     /** The query of what shows, for running it and for exporting it. */
@@ -150,17 +140,18 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
      * takes no rows off the screen. An answer to an older read is dropped. */
     suspend fun run() {
         val document = query() ?: return
+        val requested = parts
         val current = ++read
         val depth = if (shownParts == parts) rows.size else 0
         rowsLoading = true
         rowsFailure = null
         if (rows.isEmpty() && groups.isEmpty()) {
             val kept = session.keptRead { session.tableQuery(tableId, document) }
-            if (kept != null && current == read) show(kept, appended = false)
+            if (kept != null && current == read && parts == requested) show(kept, appended = false, cached = true)
         }
         try {
             val answer = readTo(depth, document) { current == read }
-            if (current == read) show(answer, appended = false)
+            if (current == read && parts == requested) show(answer, appended = false)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -178,6 +169,7 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
                 if (shownParts != parts) {
                     rows = emptyList()
                     groups = emptyList()
+                    total = null
                     cursor = null
                     paging = NessiePagingState.Finished
                 }
@@ -202,12 +194,12 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
     suspend fun more() {
         val document = query() ?: return
         val after = cursor ?: return
-        if (paging == NessiePagingState.Loading) return
+        if (paging == NessiePagingState.Loading || rowsLoading || shownParts != parts) return
         val current = ++read
         paging = NessiePagingState.Loading
         try {
             val answer = session.tableQuery(tableId, document.next(after))
-            if (current == read) show(answer, appended = true)
+            if (current == read && shownParts == parts) show(answer, appended = true)
         } catch (cancelled: CancellationException) {
             paging = NessiePagingState.More
             throw cancelled
@@ -225,8 +217,8 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
         }
     }
 
-    private fun show(answer: TableQueryResult, appended: Boolean) {
-        rowsLoading = false
+    private fun show(answer: TableQueryResult, appended: Boolean, cached: Boolean = false) {
+        rowsLoading = cached
         shownParts = parts
         total = answer.total
         when (answer) {
@@ -267,23 +259,29 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
         return null
     }
 
-    /** How many rows "Delete N rows" would take: a narrowed list of records, for someone who may edit. */
-    val deletable: Int?
-        get() {
-            val held = detail ?: return null
-            if (!held.access.canEdit || held.table.deletedAt != null) return null
-            if (parts.summary != null || !parts.isNarrowed || rowsLoading) return null
-            return total?.takeIf { it > 0 }
-        }
+    fun exportTotal(view: TableExportView): Int? =
+        total?.takeIf { shownParts == view.parts && !rowsLoading && rowsFailure == null }
+
+    fun canSelectRows(search: String): Boolean =
+        parts.summary == null && search == parts.search && shownParts == parts &&
+            !rowsLoading && rowsFailure == null && rows.isNotEmpty()
+
+    /** A previous result or a saved read cannot supply a delete target. */
+    fun deletion(search: String, selection: TableRowSelection?): TableRowDeletion? {
+        val held = detail ?: return null
+        if (!held.access.canEdit || held.table.deletedAt != null) return null
+        if (!canSelectRows(search)) return null
+        return tableRowDeletion(viewId, parts, shownParts, search, selection, total)
+    }
 
     /** Deletes every row the filter and the search select, if they still number what was confirmed. */
-    suspend fun deleteMatching(expected: Int) {
+    suspend fun deleteMatching(target: TableRowDeletion) {
         val key = detail?.table?.key ?: return
-        val filter = parts.filter
+        val filter = target.parts.filter
             ?: TablePredicate.Field(TableFieldPredicate("id", TableComparison.IS_NOT_NULL))
         val body = JSONObject().put("table", key).put("mode", "deleteWhere")
-            .put("where", filter.wire()).put("expectedCount", expected)
-        if (parts.trimmedSearch.isNotEmpty()) body.put("search", parts.trimmedSearch)
+            .put("where", filter.wire()).put("expectedCount", target.count)
+        if (target.parts.trimmedSearch.isNotEmpty()) body.put("search", target.parts.trimmedSearch)
         try {
             val answer = session.tableWrite(tableId, body)
             val refused = answer.outcomes.firstOrNull { !it.isAccepted }

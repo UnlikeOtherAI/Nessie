@@ -5,7 +5,8 @@
       "title": "Nessie-nyheter og versjonsmerknader",
       "text": [
         "Åpne kontomenyen og velg <strong>Nyheter</strong>. Uleste nyheter vises først. Ellers åpnes <strong>Versjonsmerknader</strong>. Utvid en versjon for å se endringene. Velg <strong>Last inn flere</strong> for å se eldre versjoner.",
-        "På iPhone, iPad og Android vises endringene for enheten din én gang etter at appen er oppdatert. Slå av automatisk visning med bryteren. Åpne <strong>Nyheter</strong> → <strong>Versjonsmerknader</strong> for å lese merknadene eller slå på automatisk visning igjen."
+        "På iPhone, iPad og Android vises endringene for enheten din én gang etter at appen er oppdatert. Slå av automatisk visning med bryteren. Åpne <strong>Nyheter</strong> → <strong>Versjonsmerknader</strong> for å lese merknadene eller slå på automatisk visning igjen.",
+        "Superbrukere publiserer nyheter for alle under <strong>Superbrukere → Kunngjøringer</strong>. Hvis du ikke får lastet opp et bilde, kan du prøve igjen i samme redigeringsvindu for å unngå et ekstra utkast. Når du lukker redigeringsvinduet, kommer du tilbake til siden i listen der artikkelen står. Hvis en lenke til en artikkel ikke lastes inn, kan du prøve igjen for å åpne artikkelen i redigeringsverktøyet."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Åpne <strong>Dine innstillinger</strong> → <strong>Utseende</strong> → <strong>Farger</strong> for å velge et <strong>Tema</strong> for kontoen din. Se <themes>Velg et tema</themes>.",
         "Under <strong>Stiler</strong> velger du <strong>Tekststørrelse</strong> eller <strong>Navigasjonsstil</strong>. <strong>Klassisk</strong> lister en agents samtaler ved siden av chatten. <strong>Tre</strong> lister dem under agenten i venstremenyen og åpner dokumenter som et tre.",
         "Når appen støtter det, endrer du <strong>Appikon</strong> under <strong>Stiler</strong>.",
-        "Hvis du vil bytte språk i Nessie, åpner du kontomenyen og velger <strong>Språk</strong>."
+        "Hvis du vil bytte språk i Nessie, åpner du kontomenyen og velger <strong>Språk</strong>.",
+        "På nettsider med bare skriftlig hjelp åpner og lukker du hjelpepanelet med samme knapp i tittellinjen."
       ],
       "after": [
         "<strong>Agentportretter</strong> bestemmer hvordan teamets agenter tegnes. Se <portraits>agentportretter</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Velg hvilke varsler som når deg",
       "text": [
-        "Åpne <strong>Dine innstillinger</strong> → <strong>Varsler</strong>. De samme kontrollene finnes under <strong>Profil</strong>. Endringene lagres mens du gjør dem."
+        "Åpne <strong>Dine innstillinger</strong> → <strong>Varsler</strong>. De samme kontrollene finnes under <strong>Profil</strong>. Endringene lagres mens du gjør dem. Hvis du bytter mellom disse sidene på nettet mens en endring lagres, vises den på den nye siden så snart den er lagret."
       ],
       "items": [
         "Under <strong>Push</strong> bruker du <strong>Push aktivert</strong> til å styre levering, og velger typer under <strong>Varsle meg om</strong>. Se <kinds>hva hver type sender</kinds>.",
         "Slå av <strong>Vis meldingstekst</strong> for å holde meldingsteksten ut av push-varsler. Varsler om direktemeldinger viser samtalenavnet bare når det avviker fra avsenderens navn.",
         "Når meldingsteksten vises, kan varsler om svar på over 20 ord vise et sammendrag på én linje skrevet av agenten. For kortere svar vises meldingsteksten.",
-        "Slå på <strong>Stille timer</strong> og velg <strong>Start</strong>, <strong>Slutt</strong> og <strong>Tidssone</strong> for å dempe leveringen etter en tidsplan.",
+        "Slå på <strong>Stille timer</strong> og velg <strong>Start</strong>, <strong>Slutt</strong> og <strong>Tidssone</strong> for å dempe leveringen etter en tidsplan. På nettet vises det forrige klokkeslettet igjen hvis du går ut av feltet før du har fylt inn hele klokkeslettet.",
         "Hvis du vil sette alt på pause på tvers av Nessie-enhetene dine, bruker du <strong>Fokusmodus</strong> → <strong>Sett distraksjoner på pause</strong>. Det setter push-varsler, appmerker og utheving av uleste på pause til du slår det av.",
         "I en støttet nettleser slår du på <strong>Nettleservarsler</strong> og tillater varsler når nettleseren spør. Hvis du blokkerte dem tidligere, endrer du tillatelsen i nettleserinnstillingene."
       ]
@@ -70,7 +72,7 @@
       "title": "Demp eller opphev demping av en samtale",
       "steps": [
         "Åpne samtalen og gå til <strong>Detaljer</strong> → <strong>Varsler</strong>.",
-        "Slå på <strong>Demp denne samtalen</strong>.",
+        "Slå på <strong>Demp denne samtalen</strong>. Bryteren viser det lagrede valget ditt. Du trenger ikke å vente på at samtalelisten oppdateres.",
         "Hvis du vil oppheve det, går du tilbake til samtalens innstillinger eller åpner <strong>Dine innstillinger</strong> → <strong>Varsler</strong> → <strong>Dempede samtaler</strong> og trykker på <strong>Opphev demping</strong> ved siden av den."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Åpne kontomenyen din og velg <strong>Opprett en status</strong>, eller <strong>Rediger statuser</strong> når du har en. Du kan også åpne <strong>Dine innstillinger</strong> → <strong>Status</strong>.",
-        "For en vanlig en trykker du <strong>I et møte</strong>, <strong>Syk</strong> eller <strong>Ferie</strong> ved siden av <strong>Hurtigvalg</strong>. Den opprettes og slås på.",
+        "For en vanlig en trykker du <strong>I et møte</strong>, <strong>Syk</strong> eller <strong>Ferie</strong> ved siden av <strong>Hurtigvalg</strong>. Hvis du allerede har lagret denne statusen, slår Nessie den på. Hvis listen ikke lastes inn eller oppdateres, velger du først <strong>Prøv igjen</strong>.",
         "For din egen trykker du <strong>Ny status</strong>, velger et <strong>Ikon</strong>, skriver en <strong>Etikett</strong> og trykker <strong>Legg til status</strong>.",
-        "På statusens side velger du <strong>Fjern automatisk</strong>: <strong>Aldri</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status settes til å fjernes etter 1 time.",
-        "Slå på <strong>Aktiv</strong> for å vise den."
+        "På statusens side velger du <strong>Fjern automatisk</strong>: <strong>Aldri</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status settes til å fjernes etter 1 time. Hvis en endring ikke lagres på nettet, velger du <strong>Prøv igjen</strong>.",
+        "Slå på <strong>Manuell aktivering</strong> på nettet. Valget ditt går foran tidsplanen til du fjerner det eller det utløper."
       ],
       "after": [
         "Bare én status kan være på om gangen. Statusene dine vises også i kontomenyen: velg en for å vise den, eller bruk <strong>Fjern status</strong> for å fjerne den."
@@ -243,7 +245,8 @@
         "Trykk <strong>Legg til plan</strong>."
       ],
       "after": [
-        "Statusen slås på av seg selv til planlagt tid. Å slå den av manuelt stopper ikke en plan som kjører."
+        "Statusen slås på av seg selv til planlagt tid. Å slå den av manuelt stopper ikke en plan som kjører.",
+        "Hvis bare noen av dagene lagres, kan du prøve på nytt. Nessie hopper over dagene som allerede er lagret. Hvis bare noen av dagene ble fjernet, kan du prøve igjen for å fjerne resten."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Last opp ditt eget tema",
       "text": [
-        "Teamadministratorer kan legge til temaer for teamet sitt. Administratorer i organisasjonen kan legge dem til for et team eller for hele organisasjonen."
+        "Teamadministratorer kan legge til temaer for teamet sitt. Administratorer i organisasjonen kan legge dem til for et team eller for hele organisasjonen. På nettet lukkes forhåndsvisningen hvis du mister tillatelsen til å laste opp temaer for teamet eller organisasjonen du valgte."
       ],
       "steps": [
         "Under <strong>Farger</strong> trykker du <strong>Last opp eget tema</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Dine tilkoblede kontoer",
       "text": [
-        "<strong>Tilkoblede kontoer</strong> lister innloggingene du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Koble til Google Workspace</googleGuide>."
+        "<strong>Tilkoblede kontoer</strong> lister innloggingene du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Koble til Google Workspace</googleGuide>.",
+        "Hvis en tjeneste ber om en nøkkel eller et token, oppgir du det når du kobler til kilden i tavleinnstillingene. Kontoen vises deretter her. Hvis en liste ikke lastes inn, velger du Prøv igjen ved siden av feilmeldingen. Du kan fortsatt åpne kontoer som er lastet inn."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Nederst i <strong>Profil</strong>, der Nessie samler produkttellinger, har <strong>Hjelp å forbedre Nessie</strong> én bryter: <strong>Del produkttellinger</strong>. Den er på som standard og gjelder for nettleseren eller appen du bruker."
       ],
       "items": [
-        "Telles: åpnede områder, aktiv tid, fullførte eller mislykkede meldingsutsendelser, opprettelse av oppgaver og dokumenter, plattform og omtrentlig land.",
+        "Nessie teller hvor ofte du åpner ulike deler av appen, og måler aktiv tid fordelt på plattform og antatt land. På nettet og i skrivebordsappen telles også vellykkede og mislykkede forsøk på å sende meldinger og opprette oppgaver og dokumenter.",
         "Ikke med: navn, konto- eller enhetsidentifikatorer, meldingstekst, dokumenttitler, adresser til sider eller nøyaktig posisjon.",
-        "Hvis du slår det av, slettes tellingene som ikke er sendt. Daglige totaler som allerede er slått sammen, kan ikke fjernes for én person."
+        "Hvis du slår det av, slettes tellingene som ikke er sendt. Daglige totaler som allerede er slått sammen, kan ikke fjernes for én person.",
+        "Hvis valget ikke kan lagres, er deling fortsatt slått av selv om du bytter team. Prøv å lagre innstillingen Av på nytt før du lukker appen eller fanen."
       ]
     }
   }

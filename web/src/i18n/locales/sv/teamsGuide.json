@@ -86,7 +86,8 @@
   "calls": {
     "title": "Välj var ett teams samtal öppnas",
     "text": [
-      "Under <strong>Samtal</strong> på teamets flik <strong>Allmänt</strong>, välj <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En leverantör som inte är konfigurerad för din Nessie kan inte väljas. Se <calls>Samtal</calls>."
+      "Under <strong>Samtal</strong> på teamets flik <strong>Allmänt</strong>, välj <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En leverantör som inte är konfigurerad för din Nessie kan inte väljas. Se <calls>Samtal</calls>.",
+      "Om den sparade tjänsten inte är tillgänglig väljer du en tillgänglig tjänst före nästa samtal."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Hemligheter</strong>: <strong>Tillgängliga nycklar</strong>."
     ],
     "after": [
-      "En gråtonad rad säger vem som kan öppna den inställningen."
+      "En gråtonad rad säger vem som kan öppna den inställningen. Tidszon öppnar organisationsprofilen, där du ser standardtidszonerna för organisationen och det aktuella teamet."
     ]
   },
   "profile": {

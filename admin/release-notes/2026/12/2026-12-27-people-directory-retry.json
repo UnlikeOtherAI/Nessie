@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a failed lookup in People",
+  "changes": [
+    "People now tells you whether Nessie couldn’t load your organisation access or the team list. Choose Retry to try that lookup again."
+  ]
+}

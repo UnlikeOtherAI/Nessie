@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>E-novica</strong> ima štiri vrstice: <strong>Kampanje</strong>, <strong>Uspešnost</strong>, <strong>Obrazci za prijavo</strong> in <strong>Nastavitve</strong>.",
       "Gotove zasnove se odprejo prek <strong>Nova kampanja</strong> › <strong>Začni z</strong> › <strong>Zasnove</strong> in prek <strong>Napiši e-pošto</strong> pri osnutku, ki še nima e-pošte.",
-      "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Stični obrazci</strong> hrani obrazce, prek katerih vam ljudje pišejo.",
-      "Odprite seznam stikov in pritisnite <strong>Pošlji e-novico temu seznamu</strong> ali <strong>Obrazec za prijavo za ta seznam</strong>; seznam je že izbran."
+      "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Stični obrazci</strong> hrani obrazce, prek katerih vam ljudje pišejo. Če ste obrazec ali kampanjo odprli s seznama, se na ta seznam vrnete z gumbom za nazaj na vrhu strani.",
+      "Odprite seznam stikov in pritisnite <strong>Pošlji e-novico temu seznamu</strong> ali <strong>Obrazec za prijavo za ta seznam</strong>; seznam je že izbran. Če se seznami stikov ne naložijo, poskusite znova, ne da bi zaprli okno. Vneseno ime ostane v polju."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Pritisnite <strong>Uporabi to zasnovo</strong>. Ko se vrnete v kampanjo, pritisnite <strong>Ustvari kampanjo</strong> ali <strong>Odpri urejevalnik</strong>."
     ],
     "after": [
-      "Zasnova postane e-pošta kampanje z barvami, pisavami in slikami, ki ste jih izbrali. Prinese tudi zadevo in predogled besedila, ki ju spremenite na strani kampanje; pri osnutku dopolni le tiste, ki jih še niste napisali. Če želite izbrati znova, preden ustvarite kampanjo, pritisnite <strong>Izberi drugo zasnovo</strong>."
+      "Zasnova postane e-pošta kampanje z barvami, pisavami in slikami, ki ste jih izbrali. Prinese tudi zadevo in predogled besedila, ki ju spremenite na strani kampanje; pri osnutku dopolni le tiste, ki jih še niste napisali. Če želite izbrati znova, preden ustvarite kampanjo, pritisnite <strong>Izberi drugo zasnovo</strong>.",
+      "Če želite znova uporabiti e-poštno sporočilo, izberite prejšnjo kampanjo. Če začnete z zasnovo, pred urejanjem počakajte, da Nessie shrani zadevo in besedilo predogleda."
     ],
     "figure": {
       "alt": "Okno Zasnove z izbrano Hrano in pijačo v vrsti panog ter štiri zasnove e-novic s slikami kavarn.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaša panoga</strong>: zasnove so prikazane s slikami te panoge, dokler ne uporabite lastnih.",
-      "<strong>Vaše strani</strong>: vaše spletno mesto, e-poštni naslov in strani na družabnih omrežjih. Ikone družabnih omrežij v vsaki zasnovi vodijo sem. Pritisnite <strong>Dodaj stran</strong> za vsako.",
+      "<strong>Vaše strani</strong>: vaše spletno mesto, e-poštni naslov in strani na družabnih omrežjih. Ikone družabnih omrežij v vsaki zasnovi vodijo sem. Pritisnite <strong>Dodaj stran</strong> za vsako. V spletni različici nepopoln naslov ne spremeni shranjene povezave. Če jo želite izbrisati, uporabite gumb za odstranitev.",
       "<strong>Vaše slike</strong>: vaša lastna slika za vsako mesto, ki ga zasnova ima, na primer glavni prizor, pasico ali osebo. Prazno mesto prikaže sliko iz vaše panoge. Vaše slike pridejo iz mape slik, zato najprej izberite to mapo pod <strong>Nastavitve</strong> › <strong>Slike</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Dajte ji <strong>Ime</strong> za vašo ekipo, izberite, komu jo <strong>Pošlji</strong>, pod <strong>Začni z</strong> pa izberite zasnovo, postavitev, eno od svojih predlog ali prejšnjo kampanjo. Pritisnite <strong>Ustvari kampanjo</strong>.",
       "Stran kampanje našteje, kaj je še treba pod <strong>Preveri pred pošiljanjem</strong>. Izberite naslov <strong>Od</strong>, poleg njega vnesite <strong>Ime</strong> pošiljatelja ter napišite <strong>Zadevo</strong> in <strong>Predogled besedila</strong>. <strong>Pošlji…</strong> ostane nedostopno, dokler ni vneseno ime.",
       "Pritisnite <strong>Napiši e-pošto</strong>. Odpre se urejevalnik.",
-      "Dodajte bloke s seznama na levi in nastavite pisave ter barve pod <strong>Slog e-pošte</strong>. Shranjuje se sproti. Pritisnite <strong>Končano</strong>, da se vrnete.",
-      "Pritisnite <strong>Pošlji preizkus v moj nabiralnik</strong> in ga preberite, kot ga bo prejemnik.",
+      "Dodajte bloke s seznama na levi in nastavite pisave ter barve pod <strong>Slog e-pošte</strong>. Shranjuje se sproti. Pritisnite <strong>Končano</strong>, da se vrnete. Če shranjevanje ne uspe, urejevalnik ostane odprt, da lahko poskusite znova.",
+      "Preden pošljete preizkusno sporočilo, pošljete e-novice ali načrtujete njihovo pošiljanje, počakajte, da se spremembe shranijo. Če shranjevanje ne uspe, poskusite znova ali razveljavite spremembo. Pritisnite <strong>Pošlji preizkus v moj nabiralnik</strong> in ga preberite, kot ga bo prejemnik.",
       "Pritisnite <strong>Pošlji…</strong>. Nessie prebere seznam in vam pove, kdo je izpuščen in zakaj. Pritisnite <strong>Pošlji … osebam</strong> ali uporabite <strong>Načrtuj…</strong>, da izberete čas."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Oglejte si, kako je kampanja uspela",
     "text": [
       "Odprite poslano kampanjo. <strong>Pregled</strong> prikazuje, koliko jih je odprlo, kliknilo, se odjavilo in koliko se jih je odbilo, vsako primerjano z vašim povprečjem, prvih 24 ur, kateri odseki so bili kliknjeni in zakaj so ljudje odstopili. <strong>Prejemniki</strong> našteva vsako osebo in kaj je naredila, <strong>Prikaži</strong> pa jo zoži na npr. vse, ki niso odprli.",
-      "<strong>Ponovno pošlji…</strong> pošlje kampanjo znova ljudem, ki so se pridružili seznamu od takrat, ali ljudem, ki je niso odprli. <strong>E-novica</strong> › <strong>Uspešnost</strong> primerja vse vaše kampanje v obdobju, ki ga izberete.",
-      "Razširite vrstico prejemnika, da preverite podatke o dostavi ali odprete zapis stika.",
+      "<strong>Ponovno pošlji…</strong> pošlje kampanjo znova ljudem, ki so se pridružili seznamu od takrat, ali ljudem, ki je niso odprli. <strong>E-novica</strong> › <strong>Uspešnost</strong> primerja vse vaše kampanje v obdobju, ki ga izberete. Najprej so prikazane kampanje z največjim deležem odprtih sporočil med dostavljenimi. Pri izračunu povprečnih stopenj imajo vse kampanje z vsaj enim dostavljenim sporočilom enako težo.",
+      "Razširite vrstico prejemnika, da preverite podatke o dostavi ali odprete zapis stika. V spletni različici prejšnji rezultati izginejo takoj, ko začnete novo iskanje ali spremenite filter.",
       "Odprite načrtovano kampanjo, preverite prejemnike in si pošljite preizkusno e-pošto. V prvotnem poročilu odprite ponovno pošiljanje, da vidite, kdo bo nadaljeval komunikacijo."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Pod <strong>Dodajte na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto ali delite <strong>Povezavo do obrazca</strong>, ki jo gosti Nessie."
     ],
     "after": [
-      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev.",
+      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev. Če povezava za potrditev poteče, lahko obiskovalci s klikom na naslov znova odprejo obrazec, dokler ta še sprejema odgovore.",
       "Razširite blokirano prijavo, da vidite razlog za blokado."
     ]
   },
@@ -193,7 +194,7 @@
       "Z možnostjo <strong>Kako pogosto</strong> izberite posamezna opozorila ali povzetek. Pri sporočilu v Nessie uporabite <strong>Sporočilo od</strong>, da izberete osebnega pomočnika ali drugega agenta, s katerim lahko klepetate v tej ekipi."
     ],
     "after": [
-      "Če izbrani agent postane nedosegljiv, izberite razpoložljivega agenta za nadaljevanje sporočil. E-poštna opozorila počakajo na povezan nabiralnik ekipe in se samodejno nadaljujejo, ko je ta na voljo."
+      "Če izbrani agent ni več na voljo, izberite drugega, da boste znova prejemali sporočila. Na e-pošto lahko preklopite ali izklopite obvestila tudi brez izbire drugega agenta. Obvestila po e-pošti se samodejno nadaljujejo, ko je na voljo povezan poštni predal ekipe."
     ]
   },
   "contact": {

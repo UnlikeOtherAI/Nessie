@@ -4824,6 +4824,59 @@
         }
       }
     },
+    "find.remainingMatches" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More matches remain. Select a smaller range to continue."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More matches remain. Select a smaller range to continue."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More matches remain. Select a smaller range to continue."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbývají další shody. Pokračujte výběrem menší oblasti."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt weitere Treffer. Wählen Sie einen kleineren Bereich aus, um fortzufahren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan más coincidencias. Selecciona un intervalo más pequeño para continuar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste des résultats. Sélectionnez une plage plus petite pour continuer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sono altre corrispondenze. Seleziona un intervallo più piccolo per continuare."
+          }
+        }
+      }
+    },
     "find.replace" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -31,6 +31,13 @@ export type MenuInput = {
 /** Reads one API path and answers its `data`. `total` answers `meta.total`, for a list asked with `countOnly`. */
 export type MenuRead = ((path: string) => Promise<unknown>) & { total(path: string): Promise<number> }
 
+export type MenuReadProgress<Data> = {
+  /** Only a newly disclosed branch needs a read. */
+  expanding: boolean
+  /** Show links before their optional counts arrive. */
+  publish(data: Data): void
+}
+
 /**
  * One section's list. `read` may answer in part: what failed keeps the value
  * of `previous`. It throws only when nothing at all could be read.
@@ -39,7 +46,9 @@ export type MenuSource<Data = unknown> = {
   id: string
   /** The section's own address, which is also the key of its slot. */
   root: string
-  read(get: MenuRead, input: MenuInput, previous: Data | undefined): Promise<Data>
+  read(get: MenuRead, input: MenuInput, previous: Data | undefined, progress?: MenuReadProgress<Data>): Promise<Data>
+  /** A newly opened branch needs data that was not requested while folded. */
+  readOnExpand?(id: string, input: MenuInput): boolean
   /** `data` is absent until the first read lands: rows that need no reading are drawn at once. */
   draw(data: Data | undefined, input: MenuInput): MenuColumn
   /** What a row's long-press item changes. Absent where the list only reads. */

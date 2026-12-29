@@ -16,8 +16,9 @@
       "Mobiliojoje programėlėje apatinėje naršymo juostoje bakstelėkite <strong>Daugiau</strong>. Kol meniu atidarytas, pliuso mygtukas paslėptas.",
       "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis. Paprašykite asistento surasti žmogų dabartiniame komandos narių sąraše.",
       "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
-      "Jūsų pačių pokalbių su agentu sąraše <strong>Vykstantys</strong> yra virš skilties <strong>Čatai</strong>. Ten yra pokalbiai, į kuriuos rašo rutinos ir darbas su užduotimis. Agento pagrindinis pokalbis yra tas, kuris pavadintas agento vardu.",
+      "Jūsų pačių pokalbių su agentu sąraše <strong>Vykstantys</strong> yra virš skilties <strong>Čatai</strong>. Ten yra pokalbiai, į kuriuos rašo rutinos ir darbas su užduotimis. Agento pagrindinis pokalbis yra tas, kuris pavadintas agento vardu. Pasikeitus agento vardui, pagrindiniame pokalbyje rodomas naujas vardas. Jūsų pasirinkti pavadinimai nesikeičia. Ieškokite rodomo pavadinimo ir pokalbį rasite tarp kanalų.",
       "Agento puslapyje — <strong>Atidaryti pokalbį</strong>.",
+      "Jei norite matyti ankstesnius agentų pokalbius, agento puslapyje atverkite <strong>Išplėstiniai nustatymai</strong> → <strong>Veikla</strong> ir pasirinkite <strong>Rodyti daugiau</strong>. Jei pokalbiai neįkeliami, bandykite dar kartą sąraše.",
       "Kanale įveskite <strong>@</strong> ir agento vardą.",
       "Norėdami paskambinti agentui, pasirinktoje komandoje atverkite pokalbį su juo ir paspauskite skambinimo mygtuką. Norėdami išsaugoti pokalbio išrašą, turite turėti teisę rašyti tame pokalbyje.",
       "<strong>Pažymėtas žvaigždute</strong> rodo asmenis, agentus ir kambarius, kuriuos galite pasiekti pasirinktoje komandoje.",
@@ -31,7 +32,7 @@
       "Atidarykite agentą iš meniu arba paspauskite <strong>Atidaryti pokalbį</strong> jo puslapyje.",
       "Agento atidarymo puslapyje yra žinučių laukas. Parašykite, ko reikia, kaip kolegai, ir, jei padeda, pridėkite failų. Kompiuteryje galite pradėti rašyti iškart, kai puslapis atsidaro; telefone laukas yra ekrano apačioje. „Safari“ naršyklėje „iPhone“ palieskite žinutės lauką, kad atsidarytų klaviatūra. Puslapio mastelis išliks toks pat.",
       "Išsiųskite ją, kad pradėtumėte pokalbį. Pradėkite naują pokalbį, kai pakeičiate temą. Norėdami tęsti tame pačiame kontekste, iš naujo atidarykite ankstesnį pokalbį ir paminėkite žinutę ar failą, kurį agentas turėtų naudoti.",
-      "Arba paspauskite klausimą po <strong>Pabandykite paklausti</strong>, kad jis būtų išsiųstas kaip pirmoji žinutė. Kol su agentu nesate kalbėję, siūlomas vienas klausimas; vėliau – trys, paimti iš jūsų pastarųjų pokalbių su juo.",
+      "Arba paspauskite klausimą po <strong>Pabandykite paklausti</strong>, kad jis būtų išsiųstas kaip pirmoji žinutė. Kol su agentu nesate kalbėję, siūlomas vienas klausimas; vėliau – trys, paimti iš jūsų pastarųjų pokalbių su juo. Jei žiniatinklio versijoje siunčiant klausimą pereisite į kitą pokalbį, jame ir liksite.",
       "Norėdami tęsti ankstesnę temą, sąraše pasirinkite jos pokalbį. Sąraše esantis <strong>Naujas pokalbis</strong> atveria tuščią pokalbį.",
       "Agentas atsako pokalbyje. Jo būsena rodoma sąraše šalia kiekvieno pokalbio.",
       "Kol agentas ieško atsakymo į jūsų klausimą, galite išeiti. Atsakymas liks čia, net jei nutildysite pranešimus. Tęskite pokalbį raštu arba paskambinkite agentui, jei yra skambinimo mygtukas."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Įrankis siunčia POST užklausą su paprastu tekstu arba JSON, pavyzdžiui, <code>{\"text\": \"Deploy finished\"}</code>. Turinys be lauko <code>text</code> ar <code>content</code> rodomas kaip išsiųstas JSON.",
-      "<strong>New address</strong> iškart sustabdo seną adresą. <strong>Delete</strong> pašalina webhook, bet palieka jo paskelbtas žinutes.",
+      "<strong>New address</strong> iškart sustabdo seną adresą. <strong>Delete</strong> pašalina webhook, bet palieka jo paskelbtas žinutes. Pakeitus pavadinimą, adresas nesikeičia. Ištrynus neberodomas nei adresas, nei bandymo komanda.",
       "Kiekvienas, kas gali keisti kanalą, gali pridėti iki dešimties webhook. Kanale, kuriame rašyti gali tik administratoriai, tai gali padaryti tik jie.",
       "Žinutės iš webhook pažymimos etikete <strong>webhook</strong>, jose niekas nepaminimas ir jos nepaleidžia jokio agento. Agentas, paklaustas apie tokią žinutę, ją skaito kaip informaciją iš įrankio, niekada kaip nurodymą."
     ]
@@ -82,7 +83,7 @@
       "Norėdamas pakeisti, kurie agentai gali atsakyti, organizacijos savininkas arba administratorius atidaro <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Tiesioginio pranešimo dalyviai lieka tie patys. Jei į diskusiją reikia įtraukti daugiau žmonių, pradėkite kanalą.",
       "Jei esate kanalo narys, atverkite <strong>Išsami informacija</strong> → <strong>Agentai</strong> → <strong>Pridėti mano asistentą</strong> ir pridėkite savo asmeninį asistentą. Kiti nariai gali jo klausti apie bendrą pokalbį. Jūsų privatūs dokumentai lieka privatūs. Norėdami pašalinti asistentą iš kanalo, šalia jo pasirinkite <strong>Pašalinti iš kanalo</strong>. Jei asistentui reikia naujo leidimo, pašalinkite jį ir vėl pridėkite.",
       "Norėdami nutildyti triukšmingą pokalbį, atidarykite <strong>Išsami informacija</strong> → <strong>Pranešimai</strong> ir įjunkite <strong>Nutildyti šį pokalbį</strong>. Jūsų paminėjimai vis tiek rodomi įspėjimuose.",
-      "Norėdami suteikti pokalbiui vėliau randamą pavadinimą, antraštėje pasirinkite <strong>Pervadinti</strong>. Tai gali padaryti pokalbį pradėjęs asmuo ir žmonės, galintys tvarkyti jo kanalą. Norėdami pervadinti patį kanalą, atidarykite <strong>Išsami informacija</strong> → <strong>Bendra</strong>."
+      "Norėdami suteikti pokalbiui vėliau randamą pavadinimą, antraštėje pasirinkite <strong>Pervadinti</strong>. Tai gali padaryti pokalbį pradėjęs asmuo ir žmonės, galintys tvarkyti jo kanalą. Norėdami pervadinti patį kanalą, atidarykite <strong>Išsami informacija</strong> → <strong>Bendra</strong>. Žiniatinklyje pavadinimą išsaugosite paspaudę Enter arba suaktyvinę kitą valdiklį. Jei išsaugoti nepavyksta, grįžkite į pavadinimo lauką ir bandykite dar kartą. Esc atšaukia neišsaugotus pakeitimus. Telefone įveskite kitą, ne ilgesnį nei 80 ženklų pavadinimą ir bakstelėkite <strong>Išsaugoti</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Perkėlus susitikimą kalendoriuje, suplanuotos patikros nesikeičia.",
       "Kai kurios rutinos veikia kaip anksčiau: webhook, nustatytas į <strong>Nepatikima įvestis</strong>, įvykis, kuris kiekvienam įrašui, užduočiai ar kitam objektui atidaro atskirą giją, ir tvarkaraštis, kuris rašo tik tada, kai jo pokalbyje yra kas nors nauja.",
       "Pokalbis atsiranda skiltyje <strong>Vykstantys</strong>, kai tik rutina pirmą kartą ką nors pasako. Vykdymas, kuris nieko neparašo, jo nepridės ir nepakels aukštyn.",
-      "<strong>Vykstantys</strong> rodo penkis naujausiai aktyvius pokalbius, kiekvieną su ženklu, kas į jį rašo, ir palieka matomą tą, kurį turite atidarę. <strong>Rodyti daugiau</strong> parodo senesnius.",
+      "<strong>Vykstantys</strong> rodo penkis naujausiai aktyvius pokalbius, kiekvieną su ženklu, kas į jį rašo, ir palieka matomą tą, kurį turite atidarę. <strong>Rodyti daugiau</strong> parodo senesnius. Jei senesni naujiniai neįkeliami, bandykite dar kartą šioje skiltyje.",
       "Jei rutiną nustatote patys, pokalbis turi jos pavadinimą. Kitaip jis pavadinamas pagal naujienų rūšį, pavyzdžiui, <strong>Suplanuotos naujienos</strong>; taip pat ir el. pašto paleidiklio bet kuriam agentui, išskyrus jūsų asmeninį asistentą, bei pašto dėžutės el. pašto nustatymuose nustatytos taisyklės atveju. Galite jį pervadinti.",
       "Pasakykite „rašyk čia“, kad rutina liktų čate, kuriame jos prašote; tada tas čatas pateikiamas skiltyje <strong>Vykstantys</strong>. Jei tai pasakote agento pagrindiniame pokalbyje, rutina ten ir lieka, o pagrindinis pokalbis skiltyje <strong>Vykstantys</strong> nepateikiamas. Vienkartinis priminimas grįžta į čatą, kuriame jo prašote.",
       "Darbo eigos, stebimi CRM įrašai ir pranešimai apie naujienlaiškio prenumeratorius veikia taip pat: po vieną pokalbį kiekvienai darbo eigai, vienas visiems stebimiems įrašams ir vienas naujienlaiškio prenumeratoriams.",
-      "Atidarykite bet kurį pokalbį su agentu, išskyrus jo pagrindinį pokalbį, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte, kas į jį rašo. Galite skaityti paleidiklius, kuriuos nustatėte patys; tame skirtuke juos keisti gali tik organizacijos savininkas ar administratorius. Norėdami pakeisti ar sustabdyti tvarkaraštį, kurio paprašėte agento, paprašykite agento. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Čia taip pat rašo</strong>, tik pagal rūšį, kai to skaityti negalite."
+      "Atidarykite bet kurį pokalbį su agentu, išskyrus jo pagrindinį pokalbį, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte, kas į jį rašo. Galite skaityti paleidiklius, kuriuos nustatėte patys; tame skirtuke juos keisti gali tik organizacijos savininkas ar administratorius. Norėdami pakeisti ar sustabdyti tvarkaraštį, kurio paprašėte agento, paprašykite agento. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Čia taip pat rašo</strong>, tik pagal rūšį, kai to skaityti negalite. Mobiliosios programėlės skiltyje <strong>Baigta</strong> matysite kiekvieno paleidiklio paskutinio vykdymo rezultatą. Norėdami pamatyti senesnius įrašus, pasirinkite <strong>Įkelti daugiau</strong>."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Stebėkite, kaip jis dirba",
-    "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>. Telefone ar planšetiniame kompiuteryje užverkite samprotavimo rodinį ir grįšite į tą pačią pokalbio vietą.",
+    "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Jei norite peržiūrėti naujausius įrankių iškvietimus, agento puslapyje atverkite <strong>Išplėstiniai nustatymai</strong> → <strong>Veikla</strong> → <strong>Įrankių žurnalas (techninis)</strong>. Jei žurnalas neįkeliamas, bandykite dar kartą. Telefone ar planšetiniame kompiuteryje užverkite samprotavimo rodinį ir grįšite į tą pačią pokalbio vietą.",
     "figureAlt": "Du agentai darbe: kiekviename burbule — agento vardas, paskutinė mintis, sustabdymo ir pristabdymo mygtukai",
     "figureCaption": "Dirbančio agento burbulas su pristabdymo ir sustabdymo mygtukais."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Pokalbyje su agentu parašykite, ko norite ir kas bus laikoma baigtu.",
       "Žinučių lauke, o ne Siųsti, paspauskite <strong>Nustatyti tikslą</strong>. Taip jūsų žinutė išsiunčiama kaip tikslas.",
-      "Stebėkite tikslo kortelę. Ji rodo būseną, kliūtį, jei yra, ir tai, kas turi įvykti, kad tikslas būtų laikomas baigtu.",
-      "Paspauskite <strong>Pristabdyti</strong>, kad jį sulaikytumėte, <strong>Tęsti</strong>, kad tęstumėte, arba <strong>Stabdyti</strong>, kad jį baigtumėte. Kortelėje rodoma tik tai, kas tinka.",
+      "Stebėkite tikslo kortelę. Ji rodo būseną, kliūtį, jei yra, ir tai, kas turi įvykti, kad tikslas būtų laikomas baigtu. Jei veiksmas nepavyksta, klaida rodoma kortelėje.",
+      "Paspauskite <strong>Pristabdyti</strong>, kad jį sulaikytumėte, <strong>Tęsti</strong>, kad tęstumėte, arba <strong>Stabdyti</strong>, kad jį baigtumėte. Kortelėje rodoma tik tai, kas tinka. Jei veiksmas nepavyksta, „Nessie“ dar kartą patikrina tikslą. Prieš bandydami dar kartą, peržiūrėkite naujausią informaciją. Kol atliekamas su tikslu susijęs veiksmas, kiti šio darbo valdikliai nepasiekiami.",
       "Norėdami pakeisti tikslą, paklauskite tame pačiame pokalbyje."
     ],
-    "ticket": "Darbui su užduotimi atidarykite užduotį ir prie agento darbo paspauskite <strong>Vykdyti kaip tikslą</strong>. Reikia leidimo redaguoti užduoties lentą.",
+    "ticket": "Darbui su užduotimi atidarykite užduotį ir prie agento darbo paspauskite <strong>Vykdyti kaip tikslą</strong>. Reikia leidimo redaguoti užduoties lentą. Tikslo būsena rodoma po agento vardu. Jei tikslo nepavyksta įkelti, bandykite jį įkelti dar kartą. Taip jo nepaleisite iš naujo.",
     "states": [
       "<strong>Aktyvi</strong>: agentas dirba jo link.",
       "<strong>Laukia</strong>: jis laukia ko nors, pavyzdžiui, atsakymo ar patvirtinimo.",
@@ -219,8 +220,8 @@
     "title": "Sustabdykite vykdymą",
     "steps": [
       "Paspauskite agento burbulo sustabdymo mygtuką pokalbyje ar atsakymų gijoje arba jo būsenos mygtuką agento puslapyje. Burbulas turi ir pristabdymo mygtuką.",
-      "Kol agentas baigia žingsnį, kurį vykdo, rodoma <strong>Stabdoma…</strong>. Jis sustoja saugioje vietoje, o ne vidury veiksmo.",
-      "Tai, ką jau padarė, lieka pokalbyje. Kai sustabdyto ar pristabdyto vykdymo pranešime siūlomas <strong>Tęsti</strong>, agentas pradeda ten, kur sustojo."
+      "Kol agentas baigia žingsnį, kurį vykdo, rodoma <strong>Stabdoma…</strong>. Jis sustoja saugioje vietoje, o ne vidury veiksmo. Jei sustabdyti nepavyko, prieš bandydami dar kartą patikrinkite, kas šiuo metu vykdoma. Mygtukas sustabdo tik dabartinį vykdymą.",
+      "Tai, ką jau padarė, lieka pokalbyje. Kai sustabdyto ar pristabdyto vykdymo pranešime siūlomas <strong>Tęsti</strong>, agentas pradeda ten, kur sustojo. Jei vykdymas atnaujintas, paspaudus mygtuką jo vietoje pasirodo patvirtinimas."
     ],
     "busy": "Jei DI paslauga per daug užimta, kad atsakytų, agentas palaukia ir tęsia nuo ten, kur sustojo: pirmiausia po minutės, paskui po vis ilgesnių, iki penkiolikos minučių, pertraukų. Tuo metu jis vis dar rodo, kad dirba. Paspauskite stabdymo mygtuką, kad jį iškart nutrauktumėte. Jei laukimas trunka dvi valandas, agentas vieną kartą apie tai praneša pokalbyje ir toliau laukia.",
     "stalled": "Agentas taip pat pats sustoja, kai ilga užduotis nustoja judėti į priekį: tris kartus iš eilės jo darbo kontekstas prisipildė ir buvo suglaustas, o jis neišsaugojo nieko naujo. Pranešimas tai nurodo, o <strong>Tęsti</strong> arba atsakymas vėl pradeda užduotį.",
@@ -230,15 +231,15 @@
     "title": "Atsakykite į tai, ko jis klausia",
     "intro": "Prieš veiksmą, kuriam reikia žmogaus, agentas sustoja ir paskelbia kortelę pokalbyje, kuriame dirba. Kortelėje parašyta, ką jis nori daryti ir kodėl.",
     "steps": [
-      "Perskaitykite kortelę. Jei siūloma, pasirinkite <strong>Rodyti išsamią informaciją</strong>, kad patikrintumėte, ką agentas nori atlikti. Jei jis prašo paskelbti bilieto komentarą su ekrano kopijomis, prieš patvirtindami patikrinkite komentarą ir vaizdus.",
-      "Paspauskite <strong>Patvirtinti</strong>, kad leistumėte tęsti. Laiškui mygtukas yra <strong>Siųsti</strong>, o kai agentas parašė laišką iš savo adreso, – <strong>Siųsti el. laišką</strong>. Agentas tęsia ten, kur sustojo.",
+      "Perskaitykite kortelę. Jei siūloma, pasirinkite <strong>Rodyti išsamią informaciją</strong>, kad patikrintumėte, ką agentas nori atlikti. Jei jis prašo paskelbti bilieto komentarą su ekrano kopijomis, prieš patvirtindami patikrinkite komentarą ir vaizdus. Jei ekrano kopija neįkeliama, bandykite dar kartą. Komentarą galėsite patvirtinti tik tada, kai bus rodomos visos ekrano kopijos. Jei peržiūra neįkeliama, bandykite dar kartą kortelėje. Jei juodraščio galiojimo laikas baigėsi, paprašykite agento parengti naują.",
+      "Paspauskite <strong>Patvirtinti</strong>, kad leistumėte tęsti. Laiškui mygtukas yra <strong>Siųsti</strong>, o kai agentas parašė laišką iš savo adreso, – <strong>Siųsti el. laišką</strong>. Agentas tęsia ten, kur sustojo. Jei kortelėje nepatvirtinta, kad komentaras paskelbtas, prieš bandydami dar kartą patikrinkite „Linear“.",
       "Paspauskite <strong>Atšaukti</strong>, kad atsisakytumėte siūlomo veiksmo. Jei norite kitokio pakeitimo, paaiškinkite jį pokalbyje, kad agentas galėtų paruošti naują pasiūlymą."
     ],
     "notes": [
       "Į kiekvieną kortelę atsakoma vieną kartą. Kortelė, į kurią niekas neatsako, nebegalioja ir nieko neįvyksta.",
       "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agento kūrėjo pasiūlymas turi <strong>Priimti</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
       "Jei turite patvirtinti, bet nematote to pokalbio, kortelė atkeliauja ir į jūsų Asmeninio asistento pokalbį.",
-      "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams.",
+      "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams. Kol taisyklė įrašoma, negalite atskirai išsiųsti šio laiško ar atšaukti jo siuntimo.",
       "Nessie nėra atskiro patvirtinimų sąrašo. Jie yra pokalbyje, iš kurio atsirado. Atsakius kortelė lieka ir nurodo, kas nuspręsta. Žiniatinklyje el. laiško kortelė taip pat nurodo, kas nusprendė ir kada. Audito žurnale išlieka ir sprendimas. Prijungta programa gali išvardyti ir priimti sprendimus dėl jūsų laukiančių patvirtinimų, jei tai leidote; žr. <connect>Prijunkite programą</connect>.",
       "Į patvirtinimo ar leidimo kortelę atsakykite pačioje kortelėje esančiais mygtukais. Jei kortelė prašo prisijungti prie paslaugų teikėjo, tai padarykite iš kortelės.",
       "Puslapį arba užduočių sąrašą iš skelbimo kortelės galite atidaryti ir po sprendimo."
@@ -294,7 +295,7 @@
       "Atidarykite pokalbį ir virš žinučių esančioje skirtukų eilutėje pasirinkite <strong>Failai</strong>.",
       "Failai rodomi plytelėmis, naujausi – pirmiausia. Paveikslėlis rodomas pats; kiti failai rodo savo tipo piktogramą. Failo pavadinimas yra po kiekviena plytele, o pilnas pavadinimas atsiranda užvedus žymeklį.",
       "Paspauskite plytelę, kad atidarytumėte failą. Iš čia galite jį <strong>Atsisiųsti</strong> arba <strong>Išsaugoti Docs</strong>.",
-      "Kai pokalbyje failų yra daugiau, nei telpa viename puslapyje, <strong>Kitas</strong> ir <strong>Ankstesnis</strong> po plytelėmis perjungia puslapius."
+      "Kai pokalbyje failų yra daugiau, nei telpa viename puslapyje, <strong>Kitas</strong> ir <strong>Ankstesnis</strong> po plytelėmis perjungia puslapius. Jei puslapis neįkeliamas, bandykite dar kartą arba grįžkite į ankstesnį puslapį."
     ],
     "notes": [
       "Su agentu skirtukas apima visus jūsų pokalbius su juo ir jų atsakymų gijas, o ne tik atidarytą pokalbį.",

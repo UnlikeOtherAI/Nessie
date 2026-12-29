@@ -8,7 +8,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Henkilöt</strong> listaa kaikki. Avaa rivi nähdäksesi kunkin elinkaaren vaiheen erikseen.",
+      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Henkilöt</strong> näyttää kaikki henkilöt. Näet elinkaaren vaiheet valitsemalla nimen vieressä olevan nuolen. Jos vaiheita ei näy, valikossa kerrotaan syy.",
       "Kohdan <strong>Kontaktit</strong> alla löydät myös <strong>Ei vielä CRM:ssäsi</strong>, <strong>Yhteydenottolomakkeet</strong>, <strong>Listat</strong> ja, kun niitä on, <strong>Yhdistämisehdotukset</strong>.",
       "<strong>Clients</strong> › <strong>Yritykset</strong> sisältää kohdan <strong>Kaikki</strong> yrityksille ja <strong>Toimipaikat</strong> niiden myymälöille, toimistoille ja kohteille.",
       "Keskustelussa asiakkaan tiedoilla on sen vieressä <strong>Avaa henkilö</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Tiimisi CRM on DeepCRM, joka linkittyy tiimiisi automaattisesti. Jos sivu kertoo, että asiakastietueet eivät ole käytössä, tiimin omistaja tai ylläpitäjä painaa <strong>Tarkista CRM-yhteys</strong>, joka avaa DeepCRM-sovelluksen sivun."
+      "Tiimisi CRM on DeepCRM, joka linkittyy tiimiisi automaattisesti. Jos sivu kertoo, että asiakastietueet eivät ole käytössä, tiimin omistaja tai ylläpitäjä painaa <strong>Tarkista CRM-yhteys</strong>, joka avaa DeepCRM-sovelluksen sivun. Kalenterissa näkyy sama ilmoitus, jos haet asiakasta ennen kuin tiimin asiakasrekisteri on otettu käyttöön."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Ryhmittele ihmiset listoihin",
     "text": [
-      "Lista on nimetty kontaktiryhmä yhteen tarkoitukseen, kuten työpajan vieraat tai soittolista. Kontakti voi kuulua useisiin listoihin, ja kaikki tiimissäsi näkevät ne. Paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> › <strong>Uusi lista</strong>, anna sille <strong>Nimi</strong> ja paina <strong>Luo lista</strong>. Lisää ihmisiä <strong>Lisää listaan</strong> -painikkeella heidän rivillään.",
+      "Lista on nimetty kontaktiryhmä yhteen tarkoitukseen, kuten työpajan vieraat tai soittolista. Kontakti voi kuulua useisiin listoihin, ja kaikki tiimissäsi näkevät ne. Paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> › <strong>Uusi lista</strong>, anna sille <strong>Nimi</strong> ja paina <strong>Luo lista</strong>. Lisää ihmisiä <strong>Lisää listaan</strong> -painikkeella heidän rivillään. Voit muuttaa luettelon nimeä valitsemalla sen verkkoversiossa. Tallenna painamalla Enter tai peruuta painamalla Esc.",
       "Listan sivulla aloitat <newsletters>uutiskirjeen</newsletters> tai <outreach>tavoitteluerän</outreach> lähettämisen siihen. Listan poistaminen säilyttää kaikki siinä olleet kontaktina."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Avaa joku kohdasta <strong>Henkilöt</strong>. <strong>Yleiskatsaus</strong> näyttää, keitä he ovat, heidän seurantansa, viimeisimmän muistiinpanon ja suhteensa. <strong>Aikajana</strong> on historia: paina <strong>Lisää muistiinpano</strong> tai <strong>Kirjaa vuorovaikutus</strong> puhelulle, tapaamiselle tai sähköpostille. <strong>Keskustelut</strong> listaa kaikki keskustelut heidän kanssaan kanavittain, ja <strong>Tiedot</strong> sisältää heidän kenttänsä.",
       "Paina <strong>Lisää seuranta</strong>, jos haluat tehdä jotain myöhemmin. Se näkyy kohdassa <strong>Asiakkaat</strong> › <strong>Tasks</strong>.",
-      "Kun liität osoitteen tietueeseen, voit näyttää lisää hakutuloksia tai luoda tietueen suoraan haussa."
+      "Kun liität osoitteen tietueeseen, voit näyttää lisää hakutuloksia tai luoda tietueen suoraan haussa. Kun linkität tai yhdistät yhteystietoja, hakutekstin muuttaminen poistaa aiemmat hakutulokset näkyvistä. Jos haku epäonnistuu, voit yrittää uudelleen.",
+      "Jos linkitetyt sähköpostiosoitteet tai puhelinnumerot eivät lataudu, yritä uudelleen henkilön tietueessa. Muut kentät pysyvät näkyvissä."
     ],
     "figure": {
       "alt": "Henkilön tietue CRM:ssä, tietoineen, elinkaaren vaiheineen, seurantoineen ja viimeisimpine muistiinpanoineen.",
@@ -61,19 +62,19 @@
     "text": [
       "Mene kohtaan <strong>Yritykset</strong> › <strong>Kaikki</strong> ja paina <strong>Lisää yritys</strong>. Yritystietueessa on <strong>Tiedot</strong>, <strong>Seuraavat askeleet</strong> ja <strong>Suhteet</strong>. Kun CRM:ssäsi on vastaavat tietuetyypit asetettu, <strong>Henkilöt</strong> ja <strong>Toimipaikat</strong> näyttävät sen henkilöstön ja kohteet. Kohdassa <strong>Toimipaikat</strong> <strong>Lisää toimipaikka</strong> tallentaa myymälän, toimiston tai kohteen.",
       "Jos <strong>Toimipaikat</strong> kertoo, ettei tiimisi CRM:ää ole vielä määritetty niitä varten, pyydä tiimin omistajaa tai ylläpitäjää avaamaan <strong>Clients</strong>. Sen jälkeen määritys valmistuu automaattisesti.",
-      "Selaa tiimisi muita yrityksiä ja toimipaikkoja luettelon alla olevilla painikkeilla.",
-      "Avaa <strong>Suhteet</strong> nähdäksesi tai linkittääksesi olemassa olevia tietueita. Jokainen <strong>Suhde</strong> luetaan yhtenä lauseena, joka näyttää, kuka liittyy keneen: <strong>Kontaktit → työskentelee → Harbour Bakery</strong>. Paina <strong>Valitse kontakteista</strong>, valitse henkilö ja tarkista <strong>Tämä linkittää</strong> ennen kuin painat <strong>Linkitä tietue</strong>. <strong>Vaihda</strong> avaa haun uudelleen; <strong>Peruuta</strong> sulkee sen lisäämättä linkkiä. Jotkin suhteet antavat valita ensin tietuetyypin. <strong>Irrota linkki</strong> poistaa vain linkin ja säilyttää tietueen. Suhteiden nimet ja tietuetyypit tulevat CRM:stäsi. Samannimiset määritelmät pitävät omat linkkinsä erillään; tarkista alla linkitetyt tietueet, ja kysy CRM-ylläpitäjältä, jos et ole varma, mitä määritelmää käytät. Selataksesi kaikkia nykyisen tyypin tietueita avaa <strong>Tiedot</strong> → <strong>Avaa tietuehakemisto</strong>."
+      "Selaa tiimisi muita yrityksiä ja toimipaikkoja luettelon alla olevilla painikkeilla. Jos luettelo ei lataudu, voit yrittää uudelleen kirjoittamatta hakusanaa uudelleen.",
+      "Avaa <strong>Suhteet</strong> nähdäksesi tai linkittääksesi olemassa olevia tietueita. Jokainen <strong>Suhde</strong> luetaan yhtenä lauseena, joka näyttää, kuka liittyy keneen: <strong>Kontaktit → työskentelee → Harbour Bakery</strong>. Paina <strong>Valitse kontakteista</strong>, valitse henkilö ja tarkista <strong>Tämä linkittää</strong> ennen kuin painat <strong>Linkitä tietue</strong>. <strong>Vaihda</strong> avaa haun uudelleen; <strong>Peruuta</strong> sulkee sen lisäämättä linkkiä. Jotkin suhteet antavat valita ensin tietuetyypin. <strong>Irrota linkki</strong> poistaa vain linkin ja säilyttää tietueen. Suhteiden nimet ja tietuetyypit tulevat CRM:stäsi. Samannimiset määritelmät pitävät omat linkkinsä erillään; tarkista alla linkitetyt tietueet, ja kysy CRM-ylläpitäjältä, jos et ole varma, mitä määritelmää käytät. Selataksesi kaikkia nykyisen tyypin tietueita avaa <strong>Tiedot</strong> → <strong>Avaa tietuehakemisto</strong>. Jos CRM-haku epäonnistuu, yritä uudelleen samalla hakutekstillä ja tietuetyypillä. Linkitys ei muutu."
     ]
   },
   "tidy": {
     "title": "Pidä tietueet siistinä",
     "items": [
-      "<strong>Ei vielä CRM:ssäsi</strong> listaa ihmiset, jotka kirjoittivat sinulle mutta joilla ei ole tietuetta. Paina <strong>Linkitä</strong> liittääksesi heidät oikeaan henkilöön tai <strong>Luo henkilö</strong>.",
-      "Avaa <strong>Yhdistämisehdotukset</strong> kohdassa <strong>Yhteystiedot</strong> tai käytä korttia <strong>Hallintapaneelissa</strong>. Tarkista, miksi tietueet täsmäytettiin, kuten jaettu puhelinnumero, sähköpostiosoite tai nimi. <strong>Yhdistä</strong> avaa tarkistuksen, jossa voit valita säilytettävän yhteystiedon. <strong>Poista yhdistäminen</strong> kumoaa yhdistämisen. <strong>Linkki</strong> avaa kontaktin, jotta voit valita sen CRM-tietueen. Hylkää ehdotus sen poistamiseksi avoimesta luettelosta.",
+      "<strong>Ei vielä CRM:ssäsi</strong> listaa ihmiset, jotka kirjoittivat sinulle mutta joilla ei ole tietuetta. Paina <strong>Linkitä</strong> liittääksesi heidät oikeaan henkilöön tai <strong>Luo henkilö</strong>. Verkossa aiemmat tulokset katoavat heti, kun aloitat uuden haun tai muutat suodatinta.",
+      "Avaa <strong>Yhdistämisehdotukset</strong> kohdassa <strong>Yhteystiedot</strong> tai käytä korttia <strong>Hallintapaneelissa</strong>. Tarkista, miksi tietueet täsmäytettiin, kuten jaettu puhelinnumero, sähköpostiosoite tai nimi. <strong>Yhdistä</strong> avaa tarkistuksen, jossa voit valita säilytettävän yhteystiedon. <strong>Poista yhdistäminen</strong> kumoaa yhdistämisen. <strong>Linkki</strong> avaa kontaktin, jotta voit valita sen CRM-tietueen. Hylkää ehdotus sen poistamiseksi avoimesta luettelosta. Voit avata ehdotuksen uudelleen hylättyjen ehdotusten luettelosta.",
       "Kun asiakas mainitsee viestissä uuden tiedon — uuden kollegan tai puhelinnumeron — <strong>Löytyi tästä viestistä</strong> -lohko tarjoaa lisäämistä. Paina <strong>Lisää</strong> tai hylkää se.",
       "<strong>Kentät</strong> Henkilöt- ja Yritykset-sivujen yläreunassa antavat tiimin omistajan tai ylläpitäjän lisätä mukautettuja kenttiä, kuten jäsennumeron tai sopimuspäivän.",
       "Avaa henkilö tai yritys ja valitse sivun toiminnoista <strong>Poista</strong> (kohdassa <strong>Lisää</strong> kapeilla näytöillä). Vahvista poistaaksesi sen aktiivisista näkymistä pyyhkimättä sitä. Suhdesäännöt voivat estää poistamisen tai poistaa myös siihen liittyvät tietueet ja linkit. Muistiinpanot ovat itsenäisiä tietueita: käytä <strong>Avaa tietue</strong> -toimintoa aikajanan merkinnässä poistaaksesi sen erikseen.",
-      "Palauttaaksesi henkilön avaa <strong>Henkilöt</strong> → <strong>Poistetut</strong>. Yritysten ja muiden tietuehakemistojen kohdassa on <strong>Näytä tietueet</strong> → <strong>Poistetut</strong>. Avaa tietue ja valitse <strong>Palauta</strong>. Uudelleenlataus säilyttää valitun näkymän. DeepCRM tarkistaa nykyiset oikeutesi ja voi kieltäytyä palautuksesta, joka ristiriitaa nykyisten tietueiden tai linkkien kanssa.",
+      "Palauttaaksesi henkilön avaa <strong>Henkilöt</strong> → <strong>Poistetut</strong>. Yritysten ja muiden tietuehakemistojen kohdassa on <strong>Näytä tietueet</strong> → <strong>Poistetut</strong>. Avaa tietue ja valitse <strong>Palauta</strong>. Uudelleenlataus säilyttää valitun näkymän. DeepCRM tarkistaa nykyiset oikeutesi ja voi kieltäytyä palautuksesta, joka ristiriitaa nykyisten tietueiden tai linkkien kanssa. Jos osumia ei löydy, tyhjennä hakukenttä, niin näet kaikki poistetut tietueet. Jos CRM:n asetuksissa on ongelma, viestissä kerrotaan, kuka voi korjata sen.",
       "Jos CRM pyytää vahvistusta, tarkista se ennen kuin painat <strong>Vahvista</strong>. Sulkeminen säilyttää odottavan toiminnon käytettävissä tämän selainvälilehden uudelleenlatauksen jälkeen. Jos vastaus katoaa, käytä <strong>Tarkista tietue</strong> -toimintoa; Nessie lukee alkuperäisen tietueen toistamatta muutosta. Tuntematon tulos pysyy tuntemattomana, kunnes se voidaan tarkistaa.",
       "CRM-pyyntö, joka vaatii toisen ylläpitäjän hyväksynnän, pysyy estettynä täällä, myös uudelleenlatauksen jälkeen. Tämä sivu ei voi jatkaa sitä hyväksyntää, koska sen jatkoa ei tallennettu. Pyydä hyväksyntään oikeutettua CRM-ylläpitäjää tarkistamaan tietue erikseen. <strong>Tarkista tietue</strong> lukee vain tietueen nykyisen tilan; se ei hyväksy pyyntöä."
     ]

@@ -29,6 +29,14 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
     var confirmation by mutableStateOf(saved.optBoolean("confirmation"))
     var goal by mutableStateOf(saved.optBoolean("goal"))
     var sending by mutableStateOf(false)
+    var address by mutableStateOf(NewMessageAddress.restore(saved))
+        private set
+
+    fun changeAddress(next: NewMessageAddress) {
+        if (attempt != null || sending) return
+        address = next
+        save()
+    }
     /** Words chosen elsewhere in the conversation, for the composer to send. */
     var requested by mutableStateOf(false)
     /** Agents a sent message named that are not in the room, asked about under the composer. Not saved. */
@@ -39,6 +47,7 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
             .put("files", JSONArray(files))
             .put("mentions", JSONArray(mentions)).put("alsoSend", alsoSend)
             .put("confirmation", confirmation).put("goal", goal).putOpt("attempt", attempt)
+            .apply { if (address.entries.isNotEmpty()) put("address", address.stored()) }
 
     fun save() {
         if (!PersonStore.isHere(key.substringBefore('/'))) return
@@ -55,6 +64,7 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
         text = ""
         files = emptyList()
         attempt = null
+        address = NewMessageAddress()
         mentions = emptyList()
         alsoSend = false
         confirmation = false
@@ -101,12 +111,12 @@ internal fun ConversationComposer(
     resolveNew: (suspend () -> Pair<String, String>)? = null,
     /** The empty message box of a screen that calls the conversation something of its own. */
     placeholder: String? = null,
+    actions: PageActions = rememberActions(),
 ) {
     val copy = session.copy
     val context = LocalContext.current
     // Set when this conversation is about a wireframe or an HTML file. The designer is sent no files.
     val design = remember(route.thread, route.root) { DocsDesignChats.context(route) }
-    val actions = rememberActions()
     var held by remember(draft) { mutableStateOf<HeldCredential?>(null) }
     val pictures = rememberPictures(session)
     var oversized by remember(draft) { mutableStateOf(false) }
@@ -156,8 +166,10 @@ internal fun ConversationComposer(
     val candidates = mentionTargets(members.value.orEmpty(), directory.value.orEmpty(), roomAgents,
         channel, session.route.user, assistantName(copy, family))
     fun insertMention(target: MentionTarget) {
-        draft.text = draft.text.substring(0, mentionStart) + "@${target.insertion} "
-        draft.mentions = (draft.mentions + target.pick())
+        val before = draft.text.substring(0, mentionStart)
+        draft.text = before + "@${target.insertion} "
+        val retained = draft.mentions.filter { before.contains("@" + it.text("name"), ignoreCase = true) }
+        draft.mentions = (retained + target.pick())
             .distinctBy { Triple(it.text("type"), it.id, it.text("principalUserId")) }
         draft.save()
     }
@@ -203,7 +215,9 @@ internal fun ConversationComposer(
                         val (channelId, threadId) = resolveNew()
                         request.put("targetChannelId", channelId).put("targetThreadId", threadId)
                     }
-                    val check = if (resolveNew != null) null else conversationCheckAudience(session, route, request)
+                    val canInvite = resolveNew == null && channel.text("type") == "standard" &&
+                        channel.text("systemChannelType").isBlank()
+                    val check = if (canInvite) conversationCheckAudience(session, route, request) else null
                     if (check != null) audience = check
                     else {
                         draft.attempt = request
@@ -440,7 +454,8 @@ private fun conversationAttempt(
 ): JSONObject {
     val body = JSONObject().put("content", draft.text.trim()).put("clientMessageId", UUID.randomUUID().toString())
     if (draft.files.isNotEmpty()) body.put("attachmentIds", JSONArray(draft.files.map { it.id }))
-    addressMentions(body, draft.text, draft.mentions, candidates, user)
+    val address = draft.address.takeIf { it.entries.isNotEmpty() }
+    addressMentions(body, draft.text, draft.mentions, candidates, user, address)
     if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("alsoSendToChannel", draft.alsoSend)
     if (draft.goal) body.put("explicitGoalIntent", true)
     if (design != null) body.put("wireframeContext", design.body())

@@ -70,13 +70,13 @@
     "steps": [
       "Ava <strong>Dev → Machines</strong> ja vali masin, milles on kloon.",
       "Vajuta lehe ülaosas <strong>Uus seanss</strong>.",
-      "Kui arvuti näitab mudeleid, vali uue seansi aknas mudel ja arutlemise tase. Valikud sõltuvad sisselogitud kontost ja juurdepääsu seadetest.",
-      "Vali <strong>Kaust</strong> — kaustad, mille lisasid Nessie Computeri vahekaardil <strong>Ligipääs</strong> — ja kui töö on sees sügavamal, <strong>Alamkaust</strong>, näiteks <code>apps/web</code>.",
+      "Kui arvuti näitab mudeleid, vali uue seansi aknas mudel ja arutlemise tase. Valikud sõltuvad sisselogitud kontost ja juurdepääsu seadetest. Kui valitud programmeerimisagent pole enam saadaval, vali enne seansi alustamist mõni teine.",
+      "Vali <strong>Kaust</strong> — kaustad, mille lisasid Nessie Computeri vahekaardil <strong>Ligipääs</strong> — ja kui töö on sees sügavamal, <strong>Alamkaust</strong>, näiteks <code>apps/web</code>. Kui kaustu ei laadita, proovi uuesti. Kui valitud kaust pole enam saadaval, vali enne seansi alustamist teine kaust.",
       "Kirjelda ülesannet jaotises <strong>Mida Codex peaks tegema?</strong> ja vajuta <strong>Alusta</strong>.",
       "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
     ],
     "assistant": "Vali Personal Assistanti mudel jaotises <strong>Teave → Mudel</strong>. Kui see mudel töötab kohalikus serveris, kontrolli, et server on võrgus. Kui koodiseanss vajab kinnitust või Nessie ei saa aru, kas see alustas, vali <strong>Open the conversation</strong> ja vaata assistendi vastust enne uuesti alustamist.",
-    "before": "Luba oma Personal Assistant arvutis jaotises <strong>Agents</strong>. Kui <strong>New session</strong> pole saadaval, järgi arvuti lehel kuvatud teadet. Too võrguühenduseta arvuti tagasi võrku, jätka Nessie Computeris pausil arvutiga või lisa puuduv lubatud kaust. Kui käivituspäring ei jõudnud Nessieni ja dialoog pakub valikut <strong>Try again</strong>, kasuta seda sama päringu kordamiseks. Kui arvuti ei saa kausta avada, paranda alamkausta nimi või vali teine kaust ja käivita seanss uuesti."
+    "before": "Luba oma Personal Assistant arvutis jaotises <strong>Agents</strong>. Kui <strong>New session</strong> pole saadaval, järgi arvuti lehel kuvatud teadet. Too võrguühenduseta arvuti tagasi võrku, jätka Nessie Computeris pausil arvutiga või lisa puuduv lubatud kaust. Kui Nessie ei kinnita käivitamist, jäävad väljad kirjutuskaitstuks. Sama päringu uuesti saatmiseks vali <strong>Proovi uuesti</strong>. Kui arvuti ei saa kausta avada, paranda alamkausta nimi või vali teine kaust ja käivita seanss uuesti."
   },
   "answer": {
     "title": "Vasta sellele, mida seanss küsib",
@@ -218,7 +218,7 @@
       "<strong>Reeglid elavad arvutis.</strong> Kaustad, programmid, veebilehed ja kohalikud rakendused seatakse Nessie Computeris ja mitte kusagil mujal. Nessie otsustab, millised inimesed ja agendid meeskonnas arvutit kasutada tohivad.",
       "<strong>Terminale jälgitakse, neisse ei kirjutata.</strong> Tavaline käsuaken näitab oma elavat ekraani Nessies; keegi ei saa Nessiest sinna kirjutada.",
       "<strong>Iga meeskond on iseseisev.</strong> Ühele meeskonnale ühendatud arvuti ei ilmu kunagi teises, isegi samale inimesele.",
-      "<strong>Jälgimine ei käivita midagi.</strong> Ava seanss, et kontrollida selle olekut. Kui arvuti ei vasta, oota enne sisendi saatmist ühenduse taastumist. Kui seanss seda pakub ja soovid selle lõpetada, kasuta valikut <strong>Close</strong>."
+      "<strong>Jälgimine ei käivita midagi.</strong> Ava seanss, et kontrollida selle olekut. Kui arvuti ei vasta, oota enne sisendi saatmist ühenduse taastumist. Kui seanss seda pakub ja soovid selle lõpetada, kasuta valikut <strong>Close</strong>. Nessies saab seansi sulgeda ainult arvuti ühendanud inimene ja sedagi ainult siis, kui seansi käivitas Nessie."
     ],
     "more": "Piletite, masinate ja T3 Code'i jälgimise kohta vaata <dev>Dev</dev>. Selle kohta, kuidas Nessie Computer hoiab masina turvalisena, vaata <computers>Nessie Computer</computers>. Paigaldamiseks vaata <setup>Nessie Computeri seadistamine</setup>."
   },

@@ -4,7 +4,7 @@
     "find": {
       "title": "Gdzie to znaleźć",
       "items": [
-        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>.",
+        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>. Jeśli lista bieżących lub ostatnio usuniętych tabel się nie wczyta, spróbuj ponownie na tej samej stronie.",
         "W Dokumentach otwarty spreadsheet, plik CSV lub Excel ma w swoich działaniach <strong>Zrób z tego tabelę</strong>. Otwiera on import z wybranym plikiem.",
         "Gdy agent utworzy lub zmieni tabelę w rozmowie, opublikuje kartę z przyciskiem <strong>Otwórz tabelę</strong>."
       ]
@@ -24,7 +24,7 @@
         "Naciśnij <strong>Utwórz tabelę</strong>. Tabela otworzy się z trzema kolumnami, które możesz zmienić nazwę lub usunąć: Nazwa, Notatki i Gotowe."
       ],
       "after": [
-        "Pierwsza tabela twojego zespołu powstaje kilka sekund dłużej, gdy Nessie pokazuje <strong>Przygotowujemy Tabele dla twojego zespołu…</strong>. Nie musisz nic naciskać."
+        "Pierwsza tabela twojego zespołu powstaje kilka sekund dłużej, gdy Nessie pokazuje <strong>Przygotowujemy Tabele dla twojego zespołu…</strong>. Nie musisz nic naciskać. Jeśli wracasz po nieudanej konfiguracji, wybierz „Spróbuj ponownie”, aby otworzyć nowy formularz."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Otwórz <strong>Tabele</strong> w Dokumentach i naciśnij <strong>Importuj</strong>, albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
         "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
-        "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw.",
+        "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw. Ustawienie wiersza nagłówków możesz zmienić do chwili rozpoczęcia importu.",
         "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij przycisk <strong>Import</strong> pokazujący liczbę wierszy. Sprawdź odbiorców tabeli przed importem z ograniczonego dokumentu.",
         "Podczas importu możesz opuścić stronę. Jeśli utracisz dostęp do zespołu, import się zatrzyma. Już zaimportowane wiersze pozostaną w tabeli."
       ],
       "after": [
-        "Po zakończeniu importu sprawdź, ile wierszy zostało zaimportowanych lub pominiętych, a następnie wybierz <strong>Otwórz tabelę</strong>."
+        "Jeśli przestrzenie dokumentów lub znajdujące się w nich pliki się nie wczytają, spróbuj ponownie w tym samym oknie wyboru. Po zakończeniu importu sprawdź, ile wierszy zostało zaimportowanych lub pominiętych, a następnie wybierz <strong>Otwórz tabelę</strong>. Jeśli nie uda się wczytać podglądu, tabeli docelowej lub postępu importu, spróbuj ponownie. Nie rozpocznie to kolejnego importu. Jeśli w aplikacji mobilnej zamkniesz podgląd i ponownie otworzysz import, wybierz plik jeszcze raz."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Edycja wierszy i kolumn",
       "items": [
-        "<strong>Komórki.</strong> Kliknij komórkę, aby ją zaznaczyć. Pisz, naciśnij Enter lub kliknij dwukrotnie, aby edytować. Enter zapisuje i przechodzi w dół, Tab zapisuje i przechodzi w prawo, Escape zostawia wartość bez zmian. Kopiowanie i wklejanie działa dla jednej komórki i dla bloku komórek.",
-        "<strong>Wiersze.</strong> <strong>Dodaj wiersz</strong> dodaje wiersz i ustawia kursor w jego pierwszej komórce. Zaznacz wiersze w lewym marginesie, aby je razem usunąć lub wyeksportować.",
-        "<strong>Kolumny.</strong> <strong>+</strong> na końcu nagłówka dodaje kolumnę. Menu każdej kolumny sortuje, filtruje, ukrywa, wstawia kolumnę obok, edytuje ją lub usuwa. Przeciągnij nagłówek, aby przenieść kolumnę, albo jej krawędź, aby ją poszerzyć.",
+        "<strong>Komórki.</strong> Kliknij komórkę, aby ją zaznaczyć. Pisz, naciśnij Enter lub kliknij dwukrotnie, aby edytować. Enter zapisuje i przechodzi w dół, Tab zapisuje i przechodzi w prawo, Escape zostawia wartość bez zmian. Kopiowanie i wklejanie działa dla jednej komórki i dla bloku komórek. Jeśli wiersz przesunie się w trakcie pisania, zmiana przeniesie się razem z nim. Jeśli odświeżenie podzieli zaznaczony blok komórek, zaznaczenie zostanie usunięte. W wersji internetowej po otwarciu filtra zmiana w komórce zostaje zapisana, jeśli wartość jest prawidłowa.",
+        "<strong>Wiersze.</strong> <strong>Dodaj wiersz</strong> dodaje wiersz i ustawia kursor w jego pierwszej komórce. Zaznacz wiersze w lewym marginesie, aby je razem usunąć lub wyeksportować. Pole wyboru w pierwszej komórce pozostaje puste, dopóki go nie zaznaczysz. Możesz wypełnić nowy wiersz, nawet gdy wyszukiwanie nie zwraca żadnych wyników. Nowy wiersz pozostaje widoczny podczas wczytywania kolejnych wierszy.",
+        "Jeśli w wersji internetowej zaczniesz edytować inny wiersz podczas zapisywania nowego, kursor pozostanie w edytowanym polu.",
+        "Na iOS i Androidzie okno potwierdzenia usunięcia zamyka się po zmianie wyszukiwania, widoku lub zaznaczonych wierszy.",
+        "<strong>Kolumny.</strong> <strong>+</strong> na końcu nagłówka dodaje kolumnę. Menu każdej kolumny sortuje, filtruje, ukrywa, wstawia kolumnę obok, edytuje ją lub usuwa. Przeciągnij nagłówek, aby przenieść kolumnę, albo jej krawędź, aby ją poszerzyć. Kliknij nazwę kolumny, aby ją zmienić. Wpisanie lub wklejenie tu tekstu nie zmienia zaznaczonych komórek.",
         "<strong>Typy.</strong> Kolumna to Tekst, Długi tekst, Liczba, Liczba całkowita, Tak/Nie, Data, Data i godzina, Wybór, E-mail, Link lub Telefon. <strong>Nie może być pusta</strong> i <strong>Bez duplikatów</strong> to dwa przełączniki w ustawieniach kolumny.",
-        "<strong>Wartość, która nie pasuje,</strong> zostawia komórkę otwartą z powodem pod spodem, na przykład „To nie jest liczba.”",
+        "<strong>Wartość, która nie pasuje,</strong> zostawia komórkę otwartą z powodem pod spodem, na przykład „To nie jest liczba.” Na telefonie popraw wartość w tym samym polu, a następnie dotknij innego pola, aby ją zapisać. W wersji internetowej popraw wartość lub naciśnij Escape, zanim zmienisz filtr lub widok.",
         "<strong>Zmiana typu kolumny</strong> najpierw informuje, czy każda wartość się przekonwertuje, czy ile zostanie wyczyszczonych; przyciskiem <strong>Pokaż te wiersze</strong> możesz je zobaczyć.",
         "<strong>Ktoś inny zmienił wiersz wcześniej.</strong> Komórka pokazuje najnowszą wartość, a komunikat mówi, kto ją zmienił. <strong>Użyj mojej</strong> przywraca twoją wartość."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sortuj</strong> układa wiersze według do trzech kolumn.",
         "<strong>Kolumny</strong> pokazuje i ukrywa kolumny.",
         "<strong>Podsumuj</strong> grupuje wiersze według jednej do trzech kolumn i pokazuje dla każdej grupy <strong>Liczbę wierszy</strong> oraz, jeśli chcesz, sumy, średnie, najmniejszą lub największą wartość albo liczbę różnych wartości w kolumnie. Kliknij grupę, aby zobaczyć jej wiersze.",
-        "<strong>Szukaj w tej tabeli</strong> znajduje wiersze, w których jakakolwiek kolumna tekstowa zawiera to, co wpiszesz.",
+        "<strong>Szukaj w tej tabeli</strong> znajduje wiersze, w których jakakolwiek kolumna tekstowa zawiera to, co wpiszesz. Zmiana wyszukiwania lub filtra usuwa zaznaczenie wierszy.",
         "Wiersz pod siatką może pokazać sumę dla każdej kolumny: <strong>Dodaj sumę</strong>, potem wybierz Wypełnione, Puste, Różne wartości, Suma, Średnia, Najmniejsza lub Największa. Liczy wiersze, które pokazują filtr i wyszukiwanie.",
         "<strong>Daty w filtrze.</strong> Kolumna daty może też być <strong>ten tydzień</strong>, <strong>ten miesiąc</strong>, <strong>poprzedni miesiąc</strong> albo <strong>w ostatnich… dniach</strong>.",
         "<strong>Daty w podsumowaniu.</strong> Gdy grupujesz według kolumny daty, wybierz <strong>według dnia</strong>, <strong>według tygodnia</strong>, <strong>według miesiąca</strong> lub <strong>według roku</strong>. Domyślnie jest według miesiąca."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Zapisz widok",
       "text": [
-        "Gdy filtr, sortowanie lub podsumowanie jest włączone, na pasku pojawia się <strong>Zapisz jako widok</strong>. Nadaj widokowi nazwę, na przykład „Do sprawdzenia”. Widok pojawi się jako karta nad siatką, obok <strong>Wszystkie wiersze</strong>, dla każdego, kto może zobaczyć tabelę. Menu widoku zmienia jego nazwę, aktualizuje go o to, co jest widoczne, albo go usuwa. Usunięcie widoku nigdy nie usuwa wierszy."
+        "Gdy filtr, sortowanie lub podsumowanie jest włączone, na pasku pojawia się <strong>Zapisz jako widok</strong>. Nadaj widokowi nazwę, na przykład „Do sprawdzenia”. Widok pojawi się jako karta nad siatką, obok <strong>Wszystkie wiersze</strong>, dla każdego, kto może zobaczyć tabelę. Menu widoku zmienia jego nazwę, aktualizuje go o to, co jest widoczne, albo go usuwa. Usunięcie widoku nigdy nie usuwa wierszy. Przejdź na inną kartę i wróć, aby przywrócić filtry i wyszukiwanie zapisane w widoku.",
+        "Wyszukiwanie, filtry i sortowanie pozostają bez zmian, gdy zmieniasz nazwę widoku, dostosowujesz szerokość kolumny lub dodajesz sumę. Po zapisaniu lub zaktualizowaniu widoku zapisane wyszukiwanie widzą wszyscy, którzy mogą otworzyć tabelę."
       ]
     },
     "export": {
       "title": "Eksport",
       "steps": [
-        "Otwórz menu <strong>Więcej</strong> tabeli i wybierz <strong>Eksportuj</strong>, albo po pytaniu naciśnij <strong>Eksportuj te wiersze</strong>.",
-        "Wybierz wiersze widoczne albo całą tabelę oraz Excel lub CSV.",
+        "Otwórz menu <strong>Więcej</strong> tabeli i wybierz <strong>Eksportuj</strong>, albo po pytaniu naciśnij <strong>Eksportuj te wiersze</strong>. Podczas eksportu wyświetlanych wierszy Nessie używa wyszukiwania i filtrów aktywnych w chwili otwarcia okna eksportu.",
+        "Wybierz wiersze widoczne albo całą tabelę oraz Excel lub CSV. Wybierz wyświetlane wiersze, aby zachować kolejność sortowania i pominąć ukryte kolumny. Jeśli zaznaczenie jest za duże, zaznacz mniej wierszy lub przefiltruj tabelę i wyeksportuj widoczne wiersze.",
         "Naciśnij <strong>Eksportuj</strong>. Plik się pobierze; duży plik najpierw pokaże <strong>Przygotowujemy plik…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tabela należy do całego zespołu, chyba że ograniczysz ją do projektu. Wtedy widzi ją każdy, kto widzi ten projekt: cały zespół przy projekcie publicznym, członkowie projektu oraz właściciele i administratorzy organizacji przy chronionym.",
         "Każdy, kto widzi tabelę, może też zmieniać jej wiersze i kolumny. Historia i cofanie to siatka bezpieczeństwa.",
-        "Aby zmienić, kto widzi tabelę, otwórz jej menu <strong>Więcej</strong>, wybierz <strong>Ustawienia tabeli</strong> i zmień <strong>Kto może ją widzieć i zmieniać</strong>. Otwarcie tabeli projektu dla całego zespołu jest proponowane tylko osobie, która może zmieniać ten projekt, i tylko człowiek może to zrobić, nigdy agent.",
+        "Aby zmienić, kto widzi tabelę, otwórz jej menu <strong>Więcej</strong>, wybierz <strong>Ustawienia tabeli</strong> i zmień <strong>Kto może ją widzieć i zmieniać</strong>. Otwarcie tabeli projektu dla całego zespołu jest proponowane tylko osobie, która może zmieniać ten projekt, i tylko człowiek może to zrobić, nigdy agent. Aby ograniczyć dostęp do jednego projektu, wybierz jego nazwę z listy. Samo otwarcie listy nie zmienia dostępu.",
         "Tabela, której ktoś nie może zobaczyć, nie pojawia się na jego liście. Zespoły nigdy nie widzą tabel innych zespołów."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "W <strong>Dokumenty</strong> otwórz <strong>Tabele</strong>, wpisz w polu <strong>Znajdź tabelę po nazwie</strong> i otwórz tabelę.",
         "Aby zmienić jej nazwę, naciśnij nazwę u góry, wpisz nową i naciśnij Enter. Nazwę można też zmienić w <strong>Więcej</strong> → <strong>Ustawienia tabeli</strong>.",
-        "Aby kogoś do niej odesłać, wybierz <strong>Więcej</strong> → <strong>Kopiuj link</strong>. Ta osoba nadal potrzebuje dostępu do tabeli, żeby ją otworzyć.",
+        "Aby kogoś do niej odesłać, wybierz <strong>Więcej</strong> → <strong>Kopiuj link</strong>. Ta osoba nadal potrzebuje dostępu do tabeli, żeby ją otworzyć. Link otwiera wybrany zapisany widok w tabelach zespołu. Nie zawiera niezapisanych wyszukiwań ani zmian filtrów.",
         "Aby ją usunąć, wybierz <strong>Więcej</strong> → <strong>Usuń tabelę</strong> i potwierdź."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Cofanie i historia",
       "items": [
-        "Usunięte wiersze, usunięte kolumny i skasowane tabele są przechowywane przez 30 dni i można je przywrócić, niezależnie od tego, czy usunęła je osoba, czy agent.",
-        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>. Aby zobaczyć starsze zmiany, użyj przycisku na dole historii.",
+        "Usunięte wiersze, usunięte kolumny i skasowane tabele są przechowywane przez 30 dni i można je przywrócić, niezależnie od tego, czy usunęła je osoba, czy agent. Jeśli uda się przywrócić tylko część wierszy, Nessie pokaże liczbę przywróconych wierszy i przyczynę błędu.",
+        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>. Aby zobaczyć starsze zmiany, użyj przycisku na dole historii. Jeśli wiersz lub wcześniejsze zmiany się nie wczytają, spróbuj ponownie w tym samym miejscu. Wyświetlone już wpisy pozostaną widoczne.",
         "<strong>Ostatnio usunięte</strong>, pod listą Tabel, gdy coś tam jest, wypisuje usunięte tabele z przyciskiem <strong>Przywróć</strong>. Właściciele i administratorzy organizacji mogą też użyć <strong>Usuń wszystko na dobre</strong>, czego nie da się cofnąć."
       ]
     },

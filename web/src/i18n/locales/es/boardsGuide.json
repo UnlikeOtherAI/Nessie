@@ -10,8 +10,9 @@
     "items": [
       "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Tableros</strong>. Cada tablero aparece debajo; el tablero predeterminado del proyecto se abre primero.",
       "En un teléfono, abre el proyecto; los tableros aparecen en una franja en la parte superior del tablero. Consulta <phone>Tableros y proyectos en un teléfono</phone>.",
-      "<strong>Crear nuevo</strong> → <strong>Ticket</strong> añade un ticket a cualquier proyecto y tablero desde cualquier punto de la aplicación.",
-      "Buscar un ticket por su título lo abre en su tablero."
+      "<strong>Crear nuevo</strong> → <strong>Ticket</strong> aparece si puedes añadir tickets a un proyecto activo. Elige el proyecto y el tablero desde cualquier punto de la aplicación. Si alguna de las listas no se carga, vuelve a intentarlo sin cerrar el borrador.",
+      "Buscar un ticket por su título lo abre en su tablero.",
+      "En la web, <strong>Nueva tarea</strong> aparece cuando se carga un tablero al que puedes añadir tareas. Las tarjetas que abres desde el tablero se muestran en <strong>Detalles</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "En la lista de Proyectos, elige <strong>+</strong> junto a <strong>Tableros</strong>. También puedes usar <strong>Configurar</strong> → <strong>Nuevo tablero…</strong> en cualquier tablero, o <strong>Nuevo tablero</strong> en <strong>Ajustes</strong> → <strong>Tableros</strong> del proyecto.",
       "Ponle un <strong>Nombre</strong> y, si quieres, un icono. El icono es la forma en que el tablero aparece en la lista de Proyectos.",
-      "En <strong>Columnas</strong>, empieza con las columnas predeterminadas o copia las columnas de otro tablero.",
-      "Elige <strong>Crear tablero</strong>. Se abre el nuevo tablero."
+      "En <strong>Columnas</strong>, empieza con las columnas predeterminadas o copia las columnas de otro tablero activo del mismo proyecto.",
+      "Elige <strong>Crear tablero</strong>. Se abre el nuevo tablero. Los campos se bloquean mientras se guardan los datos. Si no se pueden guardar, puedes modificar lo que has introducido y volver a intentarlo."
     ]
   },
   "boardSettings": {
     "title": "Ajustes del tablero",
     "text": [
-      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fuentes conectadas</strong> y <strong>Compartir</strong>. En <strong>General</strong> cambias el nombre del tablero, cambias su icono y eliges <strong>Establecer como predeterminado</strong> para que sea el tablero que se abre con el proyecto.",
+      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fuentes conectadas</strong> y <strong>Compartir</strong>. En <strong>General</strong> cambias el nombre del tablero, cambias su icono y eliges <strong>Establecer como predeterminado</strong> para que sea el tablero que se abre con el proyecto. Si no se carga la configuración, vuelve a intentar abrir el mismo tablero.",
+      "El nombre del tablero puede tener hasta 120 caracteres y el de la columna, hasta 80. En la web, deja de escribir un momento o pulsa Intro para guardar el nuevo nombre. Si no se guarda, elige <strong>Reintentar</strong>. En iOS y Android, toca <strong>Guardar</strong>.",
       "Un invitado no ve la pestaña <strong>Compartir</strong>. Consulta <share>Compartir un tablero con otro equipo</share> para saber qué hace esa pestaña."
     ]
   },
@@ -61,7 +63,7 @@
       "En <strong>Ajustes del tablero…</strong> → <strong>General</strong>, elige <strong>Eliminar tablero</strong> y decide qué ocurre con los tickets:"
     ],
     "items": [
-      "<strong>Archivar tablero</strong> conserva el tablero y sus tickets como archivo de solo lectura en <strong>Ajustes</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong>, y detiene su sincronización y su trabajo programado.",
+      "<strong>Archivar tablero</strong> conserva el tablero y sus tickets como archivo de solo lectura en <strong>Ajustes</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong>, y detiene su sincronización y su trabajo programado. Los resultados de búsqueda y los enlaces guardados abren los tickets de este tablero en modo de solo lectura.",
       "<strong>Trasladar a otro tablero</strong> mueve cada ticket y cada fuente conectada al tablero que elijas, conservando sus estados, y después elimina este tablero.",
       "<strong>Eliminar todos los tickets</strong> borra el tablero y todos sus tickets, con sus comentarios, tras una segunda confirmación. Las incidencias de GitHub, Jira, Linear o Trello no se tocan."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configurar</strong> → <strong>Tarjetas</strong>, <strong>Líneas</strong> o <strong>Lista</strong>. Tarjetas muestra los tickets en sus columnas. Líneas muestra una línea por tarjeta. Lista muestra todos los tickets en una sola lista, con los tickets de cada épica debajo; <strong>Contraer todo</strong> y <strong>Expandir todo</strong> pliegan las épicas.",
       "El filtro por tipo (<strong>Todos los tipos</strong>) muestra un tipo de ticket, o los tickets <strong>Sin tipo</strong>.",
-      "El filtro por responsable (<strong>Todos los responsables</strong>) muestra <strong>Mis incidencias</strong>, <strong>Sin asignar</strong> o los tickets de una persona o de un agente.",
+      "El filtro por responsable (<strong>Todos los responsables</strong>) muestra <strong>Mis incidencias</strong>, <strong>Sin asignar</strong> o los tickets de una persona o de un agente. Si ninguna tarjeta coincide con ambos filtros, puedes quitar uno y conservar el otro.",
       "<strong>Configurar</strong> → <strong>Mostrar archivados</strong> añade una última columna con el trabajo cancelado, fallido y archivado."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Crear un ticket",
     "steps": [
-      "En el tablero, elige <strong>Nueva tarea</strong>. Desde otro lugar, usa <strong>Crear nuevo</strong> → <strong>Ticket</strong> y elige el proyecto y el tablero.",
-      "Escribe un <strong>Título</strong>. Todo lo demás es opcional: un <strong>Extracto</strong>, una <strong>Descripción</strong> (pega o arrastra imágenes en ella), el <strong>Tipo</strong>, la <strong>Épica</strong>, la <strong>Prioridad</strong>, el <strong>Responsable</strong>, la <strong>Fecha límite</strong>, las <strong>Etiquetas</strong> y cualquier campo personalizado.",
-      "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero."
+      "En el tablero, elige <strong>Nueva tarea</strong>. Desde otro lugar, usa <strong>Crear nuevo</strong> → <strong>Ticket</strong> y elige el proyecto y el tablero. Nessie recuerda tu elección por separado para cada equipo en este dispositivo.",
+      "Escribe un <strong>Título</strong>. Todo lo demás es opcional: un <strong>Extracto</strong>, una <strong>Descripción</strong> (pega o arrastra imágenes en ella), el <strong>Tipo</strong>, la <strong>Épica</strong>, la <strong>Prioridad</strong>, el <strong>Responsable</strong>, la <strong>Fecha límite</strong> y las <strong>Etiquetas</strong>.",
+      "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero. Abre el ticket para rellenar los campos personalizados o moverlo a otra columna."
     ],
     "after": [
-      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez."
+      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez. Mientras Nessie crea el ticket, no puedes editar ni cerrar el borrador. Si Nessie no puede confirmar si se creó el ticket, comprueba el tablero antes de volver a intentarlo para evitar duplicados. Si cambia el tablero, vuelve a elegir las etiquetas, el tipo y la épica.",
+      "En la web, los cambios en un ticket se guardan automáticamente. Si un cambio no se guarda, elige <strong>Reintentar</strong> antes de cerrar el ticket, aunque se haya guardado otro campo."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
       "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable. Selecciona un archivo para previsualizarlo; el sonido y el vídeo se reproducen en la vista previa.",
       "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket. Elige un documento vinculado para abrirlo en Documentos, donde se puede descargar un archivo. Cada documento vinculado muestra entonces el ticket en <strong>Tickets vinculados</strong>.",
-      "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero.",
+      "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero. En un ticket de una fuente de solo lectura, solo puedes cambiar las etiquetas de Nessie.",
       "<strong>Actividad</strong>: la tercera pestaña de la tarea lista qué cambió y quién lo cambió, de lo más reciente a lo más antiguo, mientras la tarea exista. Si un cambio nombra algo que ya no puede abrir, la lista se detiene ahí y lo dice."
     ]
   },
   "checklist": {
     "title": "Listas de comprobación",
     "text": [
-      "Una lista de comprobación divide un ticket en pasos, cada uno con espacio para lo que se encontró. Las personas y los agentes que trabajan en el ticket marcan los pasos a medida que avanzan."
+      "Una lista de comprobación divide un ticket en pasos, cada uno con espacio para lo que se encontró. Las personas y los agentes que trabajan en el ticket marcan los pasos a medida que avanzan.",
+      "Si el ticket es de solo lectura, no puedes editar la lista de comprobación. Si la lista no se carga, vuelve a intentarlo aquí. Si no se puede crear, el título se conserva en el campo.",
+      "En la web, si no se guarda el texto de una lista de control o una comprobación, puedes volver a intentarlo incluso después de marcar una casilla. Puedes corregir el título de un paso nuevo antes de reintentar."
     ],
     "steps": [
       "Abre el ticket y elige la pestaña <strong>Lista de comprobación</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Las comprobaciones nunca mueven una tarea: puedes pasarla a Hecho aunque queden comprobaciones sin marcar. Un enlace a un documento lo abre en Documentos, donde se puede descargar un archivo; un enlace no da a nadie acceso a un documento que antes no podía abrir.",
-      "Un flujo de trabajo es más estricto. No puede mover un ticket a Hecho mientras una Evaluación esté sin marcar, salvo que el flujo de trabajo lo haya permitido con un motivo, que se publica en el ticket. Las evaluaciones que comprueban el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen. <live>La verificación en vivo</live> explica cómo configurarlas."
+      "Un flujo de trabajo es más estricto. No puede mover un ticket a Hecho mientras una Evaluación esté sin marcar, salvo que el flujo de trabajo lo haya permitido con un motivo, que se publica en el ticket. Las evaluaciones que comprueban el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen. <live>La verificación en vivo</live> explica cómo configurarlas.",
+      "Si no se cargan las comprobaciones, elige Reintentar. En la web, si no se puede añadir una comprobación, puedes cambiar el título o el método antes de volver a intentarlo. Si no se guarda un enlace en la web, vuelve a abrir el editor para corregirlo e inténtalo de nuevo."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Un ticket está terminado cuando llega a una columna <strong>Hecho</strong>.",
       "<strong>Configurar</strong> → <strong>Archivar todo lo hecho</strong> o <strong>Archivar lo anterior a una semana</strong> saca los tickets terminados de Hecho. Siguen como hechos y vuelven con <strong>Mostrar archivados</strong>, donde <strong>Desarchivar</strong> devuelve uno.",
-      "<strong>Cancelar tarea</strong>, al final de un ticket, lo retira del tablero. Un ticket cancelado o fallido puede volver con <strong>Restaurar</strong>."
+      "<strong>Cancelar tarea</strong>, al final de un ticket, lo retira del tablero. Un ticket cancelado o fallido puede volver con <strong>Restaurar</strong>. Los tickets que han fallado vuelven a «En curso». Para cancelar un ticket terminado, pásalo primero a una columna activa."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Una épica es un ticket que contiene otros tickets del mismo tablero, de modo que un trabajo más grande puede seguirse como uno solo. Un tipo es un ticket estándar o una épica, según se elige al crear el tipo."
     ],
     "items": [
-      "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica.",
-      "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero.",
-      "Una épica no puede estar dentro de otra épica."
+      "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica. Escribe al menos dos caracteres o el número del ticket y elige entre los nuevos resultados.",
+      "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero. Los tickets se cargan de 25 en 25. Si no se carga la página siguiente, vuelva a intentarlo al final de la lista. Para mover un ticket hacia arriba o hacia abajo, usa las flechas que tiene al lado o abre su menú en el móvil.",
+      "Una épica no puede estar dentro de otra épica. No puedes añadir tickets a una épica fallida, cancelada o archivada."
     ]
   },
   "dependencies": {
     "title": "Dependencias",
     "text": [
-      "Una dependencia indica que un ticket espera a otro. Un ticket puede depender de varios y varios pueden depender de él, también entre proyectos de tu equipo."
+      "Una dependencia indica que un ticket espera a otro. Un ticket puede depender de varios y varios pueden depender de él, también entre proyectos de tu equipo.",
+      "Los resultados de búsqueda muestran la columna del tablero en la que está cada ticket o, si no está en ninguna, su estado. Si no se puede añadir una dependencia, la búsqueda sigue abierta y muestra el motivo."
     ],
     "steps": [
       "Abre el ticket y busca <strong>Depende de</strong>.",
-      "Elige <strong>Añadir dependencia</strong>, busca por título o número y escoge un ticket. Repítelo con cada uno.",
+      "Elige <strong>Añadir dependencia</strong>, busca por título o número y escoge un ticket. Repítelo con cada uno. Si la búsqueda falla, vuelve a intentarlo sin tener que escribir el texto de nuevo.",
       "Para quitar una, elige <strong>Quitar</strong> a su lado (una cruz en el teléfono)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiquetas",
     "text": [
-      "Las etiquetas son marcas para clasificar tickets: una tienda, un cliente, un equipo. Pertenecen al tablero. Añádelas desde un ticket, o en <strong>Ajustes del tablero…</strong> → <strong>Etiquetas</strong> con <strong>Nueva etiqueta</strong>, donde cada una puede renombrarse, recolorearse o eliminarse."
+      "Las etiquetas son marcas para clasificar tickets: una tienda, un cliente, un equipo. Pertenecen al tablero. Añádelas desde un ticket, o en <strong>Ajustes del tablero…</strong> → <strong>Etiquetas</strong> con <strong>Nueva etiqueta</strong>, donde cada una puede renombrarse, recolorearse o eliminarse. En un ticket en la web, escribe parte del nombre para buscar entre las etiquetas del tablero antes de crear una nueva. Si una etiqueta del borrador ya no está disponible, quítala antes de crear el ticket. En el móvil, abre las etiquetas del ticket y escribe un nombre para crear la primera etiqueta del tablero. En la web, elige una etiqueta o pulsa Intro para crear una y escribe el siguiente nombre. La lista se cierra cuando pasas a otro campo."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "En el caso de una opción, añade las opciones. Activa <strong>Mostrar en la tarjeta</strong> para ver el valor en el tablero."
     ],
     "after": [
-      "El tipo de un campo no puede cambiar una vez existe; añade un campo nuevo en su lugar. Eliminar un campo quita su valor de todos los tickets del proyecto."
+      "El tipo de un campo no puede cambiar una vez existe; añade un campo nuevo en su lugar. Eliminar un campo quita su valor de todos los tickets del proyecto. Una opción retirada sigue visible en los tickets donde se guardó hasta que la borres o la sustituyas."
     ]
   },
   "agents": {

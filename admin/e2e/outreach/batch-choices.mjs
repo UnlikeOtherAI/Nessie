@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+
+const listId = '60000000-0000-4000-8000-000000000002'
+const smsTemplate = '70000000-0000-4000-8000-000000000001'
+const button = (root, name) => root.getByRole('button', { name, exact: true })
+const list = root => root.getByRole('combobox', { name: /^To\b/ })
+const template = root => root.getByRole('combobox', { name: 'Template', exact: true })
+
+/** The list link, name and wording survive separate failed requests. No send or review. */
+export const walkBatchChoices = async ({ draft, open, tab }) => {
+  await open(tab, `/comms/outreach?new=1&list=${listId}`, 'state=retry-options,hold-email-templates&help=0')
+  const dialog = tab.getByRole('dialog')
+  const create = button(dialog, 'Create draft')
+  const name = dialog.getByRole('textbox', { name: /^Name/ })
+  await button(dialog, 'Retry channels').waitFor()
+  await button(dialog, 'Retry contact lists').waitFor()
+  assert.equal(await dialog.getByText('Connect one in Channels').count(), 0)
+  assert.ok(await create.isDisabled())
+  await name.fill('Saturday notice')
+  await button(dialog, 'Retry channels').click()
+  const body = dialog.getByRole('textbox', { name: /^Message/ })
+  await body.fill('V sobotu máme zavřeno.')
+  assert.ok(await create.isDisabled(), 'a failed list read still blocks the draft')
+  await button(dialog, 'Retry contact lists').click()
+  assert.equal(await list(dialog).inputValue(), listId)
+  await button(dialog, 'Retry templates').click()
+  await template(dialog).waitFor()
+  assert.equal(await name.inputValue(), 'Saturday notice')
+  assert.equal(await body.inputValue(), 'V sobotu máme zavřeno.')
+  assert.ok(await create.isEnabled())
+  await template(dialog).selectOption(smsTemplate)
+  await dialog.getByRole('combobox', { name: /^Send from/ }).selectOption('50000000-0000-4000-8000-000000000002')
+  await dialog.getByRole('status', { name: 'Loading templates…' }).waitFor()
+  assert.equal(await template(dialog).count(), 0, 'the previous SMS wording must not be offered for email')
+  await button(dialog, 'Cancel').click()
+
+  await open(tab, draft, 'state=retry-options')
+  const main = tab.locator('main')
+  const review = button(main, 'Review…')
+  await button(main, 'Retry templates').waitFor()
+  assert.ok(await review.isDisabled())
+  assert.equal(await main.getByText('Ready to review.').count(), 0)
+  await button(main, 'Retry contact lists').click()
+  assert.equal(await list(main).inputValue(), listId)
+  assert.ok(await review.isDisabled(), 'the saved template has not loaded')
+  await button(main, 'Retry templates').click()
+  assert.equal(await template(main).inputValue(), smsTemplate)
+  await main.getByText('Ready to review.', { exact: true }).waitFor()
+  assert.ok(await review.isEnabled())
+}

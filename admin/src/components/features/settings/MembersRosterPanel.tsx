@@ -323,7 +323,9 @@ export const MembersRosterPanel = ({
             ) : (
               members.length === 0 ? (
                 <EmptyState title={list === 'active' ? t('members.noActiveMembers') : t('members.noDeactivatedMembers')}>
-                  {list === 'active' ? t('members.inviteFirst') : t('members.deactivatedHelp')}
+                  {list === 'active'
+                    ? canInvite && t('members.inviteFirst')
+                    : roster.query.data?.data.permissions.deactivateMember && t('members.deactivatedHelp')}
                 </EmptyState>
               ) : (
                 <RowList label={t(list === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}>
@@ -372,7 +374,9 @@ export const MembersRosterPanel = ({
         scope={scope}
         {...(scope === 'team' && team ? { team: { id: team.id, name: team.name } } : {})}
       />
+      {/* Each opening owns its save queue, including any changes still being sent after Close. */}
       <MemberDetailsDialog
+        key={`${scope}:${teamId}:${selectedMember?.uoaSub}`}
         member={selectedMember}
         onClose={() => setSelectedMember(null)}
         open={selectedMember !== null}

@@ -34,11 +34,11 @@
     "steps": [
       "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Wystawca i numeracja</strong>. Jeśli zespół ma więcej niż jedną firmę, wybierz tę, którą konfigurujesz, w polu <strong>Podmiot gospodarczy</strong>.",
       "Jeśli nic jeszcze nie zapisano, możesz wybrać <strong>Uzupełnij z podmiotu gospodarczego</strong>, aby zacząć od rekordu podmiotu.",
-      "W <strong>Dane firmy</strong> wpisz nazwę prawną, formę prawną, adres, rejestracje oraz dane kontaktowe i rejestrowe, które mają się pojawić na twoich dokumentach.",
+      "W <strong>Dane firmy</strong> wpisz nazwę prawną, formę prawną, adres, numery rejestracyjne firmy i numery identyfikacji podatkowej oraz dane kontaktowe i rejestrowe, które mają się pojawić na twoich dokumentach.",
       "W <strong>Podatki i zasady</strong> sprawdź kraj, wybierz walutę i wpisz rejestrację VAT wraz z datami, w których jest ważna. Wpisuj tylko daty, które możesz pokazać. Nieznana data końca i brak daty końca to różne odpowiedzi.",
-      "W <strong>Wygląd i logo</strong> wgraj logo w PNG lub JPEG do 2 MiB, o bokach od 16 do 4096 pikseli. Wybierz jego położenie i rozmiar, <strong>Szablon faktury</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> albo <strong>Menedżerski</strong>), format papieru, kolor akcentu, język faktury i kolumny do pokazania.",
+      "W <strong>Wygląd i logo</strong> wgraj logo w PNG lub JPEG do 2 MiB, o bokach od 16 do 4096 pikseli. Wybierz jego położenie i rozmiar, <strong>Szablon faktury</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> albo <strong>Menedżerski</strong>), format papieru, kolor akcentu, język faktury i kolumny do pokazania. Jeśli podgląd logo się nie wczyta, spróbuj ponownie. Nie musisz ponownie przesyłać pliku, a faktura pozostanie bez zmian.",
       "W <strong>Dane bankowe i płatności</strong> wpisz konto, instrukcje płatności, domyślną liczbę dni do płatności i domyślne warunki płatności.",
-      "Wybierz <strong>Download sample PDF</strong>, aby sprawdzić układ, a potem <strong>Zapisz dane wystawcy</strong>.",
+      "Wybierz <strong>Download sample PDF</strong>, aby sprawdzić układ, a potem <strong>Zapisz dane wystawcy</strong>. W ostatnich żądaniach na tym urządzeniu zobaczysz wynik, nawet jeśli pole oficjalnej nazwy firmy pozostało puste.",
       "W <strong>Numeracja</strong> wybierz rodzaj dokumentu, prefiks złożony z liter A–Z, cyfr 0–9, / lub -, oraz pierwszy nieużyty numer. Wybierz <strong>Utwórz serię numeracji</strong>. Faktury i noty kredytowe potrzebują osobnych serii."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Napisz szkic faktury",
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Faktury</strong> i wybierz <strong>Nowa faktura</strong>. Ten sam przycisk jest na przeglądzie Finansów. Domyślne ustawienia wystawcy mogą uzupełnić walutę, datę wystawienia, termin płatności i warunki płatności.",
-      "W <strong>Kontrahenci</strong> wybierz <strong>Wybierz odbiorcę faktury</strong>. Dodaj płatnika, jeśli płaci ktoś inny, oraz kontakt do dostawy, jeśli będziesz wysyłać PDF e-mailem. Kontakt do dostawy potrzebuje adresu e-mail.",
+      "W <strong>Kontrahenci</strong> wybierz <strong>Wybierz odbiorcę faktury</strong>. Dodaj płatnika, jeśli płaci ktoś inny, oraz kontakt do dostawy, jeśli będziesz wysyłać PDF e-mailem. Kontakt do dostawy potrzebuje adresu e-mail. Jeśli strona wyników wygasła, wybierz <strong>Spróbuj ponownie</strong>, aby wrócić do pierwszej strony. Jeśli klient jest niedostępny, wybierz innego w tym samym oknie.",
       "Nazwę na dokumencie wpisz albo wybierz <strong>Skopiuj obecną nazwę do tego szkicu</strong>.",
       "W <strong>Dokument</strong> sprawdź walutę, zamierzone daty wystawienia i płatności, warunki płatności oraz dane wystawcy.",
       "W <strong>Lines</strong> wybierz <strong>Dodaj pozycję</strong>. Każdej pozycji podaj opis, ilość, cenę jednostkową, rabat (0, jeśli go nie ma) oraz sposób obliczenia podatku: <strong>Bez obliczania podatku</strong>, <strong>Podatek doliczony do netto</strong> albo <strong>Podatek wliczony w cenę</strong>.",

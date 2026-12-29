@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Osebe</strong> → <strong>Pregled</strong> pod <strong>Osebe in organizacija</strong>: kadar čakajo povabila, njihova vrstica odpre Osebe na zavihku <strong>Čakajoča povabila</strong>."
       ],
       "after": [
-        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe."
+        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe. Če Nessie ne more naložiti vaših pravic dostopa do organizacije ali seznama ekip, izberite Poskusi znova."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Če se pod <strong>Skrbništvo</strong> → <strong>Ljudje</strong> prikaže <strong>Samodejni dostop do ekipe po prijavi</strong>, lahko s preverjeno domeno službene e-pošte ob prijavi dodajate ljudi v ekipe."
       ],
       "steps": [
-        "Kot skrbnik organizacije pritisnite <strong>Dodaj domeno</strong> in vnesite domeno, ki jo nadzoruje vaša organizacija.",
+        "Kot skrbnik organizacije vnesite e-poštno domeno, ki jo upravlja vaša organizacija, na primer example.com. Izberite <strong>Dodaj domeno</strong>.",
         "Zapis TXT, ki vam ga da Nessie, dodajte v svoj DNS. Pritisnite <strong>Preveri DNS zdaj</strong>, nato preverite znova čez vsaj deset minut.",
-        "Izberite <strong>Ekipe, v katere želite dodati ljudi</strong>. Vklopite <strong>Samodejno dodaj ljudi iz [domena]</strong> in potrdite z <strong>Vklopi in dodaj ljudi</strong>."
+        "Izberite <strong>Ekipe, v katere želite dodati ljudi</strong>. Vklopite <strong>Samodejno dodaj ljudi iz [domena]</strong> in potrdite z <strong>Vklopi in dodaj ljudi</strong>. Če se izbor ekip spremeni in se potrditveno okno zapre, preverite ekipe in poskusite znova."
       ],
       "after": [
         "Ljudje se pridružijo kot člani izbranih ekip. Obstoječi člani, ki ustrezajo, se ob vklopu dodajo v ozadju. Začasna ustavitev pravila prepreči dodajanje novih ljudi. Ljudje, ki so se že pridružili, ohranijo svoj dostop."
@@ -111,7 +111,7 @@
       "steps": [
         "Odprite projekt, nato <strong>Nastavitve</strong> → <strong>Osebe</strong>, in pritisnite <strong>Povabi gosta</strong>. Ali pa v <strong>Admin</strong> → <strong>Osebe</strong> pritisnite <strong>Povabi osebe</strong> in izberite <strong>Povabi gosta</strong>.",
         "Vnesite njegov e-poštni naslov in po želji ime.",
-        "Označite projekte, v katerih bo delal, in pritisnite <strong>Pošlji povabilo</strong>."
+        "Če se seznam ne naloži, poskusite znova in pred pošiljanjem povabila preverite, kateri projekti so še izbrani. Označite projekte, v katerih bo delal, in pritisnite <strong>Pošlji povabilo</strong>."
       ],
       "after": [
         "Gost vidi odprte kanale projekta in zasebne kanale, v katere ga dodate. Če želite kaj skriti pred njim, nastavite kanal ali prostor za dokumente kot zaseben in ga ne dodajte.",
@@ -137,7 +137,7 @@
       "title": "Izberite pravo raven dostopa",
       "text": [
         "V razdelku Upravljanje → Osebe izberite privzeto dostopne razdelke ekipe. Odprite profil člana in mu dovolite ali zavrnite dostop do razdelka. Privzete nastavitve veljajo tudi za nove člane. Dokumenti in kanali so vedno dostopni. Finance imajo ločena dovoljenja.",
-        "Z možnostjo <strong>Vloga</strong> pod <strong>Člani</strong> spremenite dostop v tej ekipi. Z možnostjo <strong>Vloga v organizaciji</strong> pod <strong>Vsi v organizaciji</strong> določite odgovornosti na ravni organizacije. Razpoložljive vloge in dejanja so odvisni od vaših dovoljenj."
+        "Z možnostjo <strong>Vloga</strong> pod <strong>Člani</strong> spremenite dostop v tej ekipi. Z možnostjo <strong>Vloga v organizaciji</strong> pod <strong>Vsi v organizaciji</strong> določite odgovornosti na ravni organizacije. Razpoložljive vloge in dejanja so odvisni od vaših dovoljenj. Če sprememba ne uspe, se prikaže zadnja shranjena vloga in poskusite lahko znova."
       ],
       "items": [
         "<strong>Lastnik</strong> in <strong>Skrbnik</strong> sta upravljavski vlogi. Lastniki in skrbniki organizacije lahko upravljajo organizacijo in pri gostovanem obračunavanju tudi njena plačila. Vloga za upravljanje ekipe velja za to ekipo.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in dodajte svoje <strong>Brigade</strong>, <strong>Kraje</strong> in <strong>Vozila in prostore</strong>. To se splača za tisto, kar uporabljate vsak teden. Za ostalo vpišite kraj in izberite ljudi, ko delate.",
-        "Pritisnite <strong>Izmene</strong> in nato <strong>Nova izmena</strong>. Vpišite naslov in čas, izberite brigado ali ljudi in povejte, kje je.",
-        "Dodajte, kar še potrebuje. <strong>Prevoz</strong> načrtuje pot tja in nazaj. <strong>Vozila, prostori in oprema</strong> zanjo rezervira kombi. <strong>Projekt, naloga ali stranka</strong> jo poveže z delom. <strong>Ponovi</strong> jo vrne vsak teden ali po dnevih dela in dnevih prostega.",
-        "Medtem ko še načrtujete, pritisnite <strong>Shrani kot osnutek</strong>. Ko je teden v redu, pritisnite <strong>Objavi</strong> nad njim, in vsi so enkrat obveščeni.",
-        "Isti teden si oglejte po <strong>Osebi</strong>, <strong>Brigadi</strong>, <strong>Projektu</strong>, <strong>Kraju</strong> ali <strong>Vozilu ali prostoru</strong>. Izmeno premaknete tako, da jo povlečete na drug dan ali v drugo vrstico. <strong>Kopiraj ta teden</strong> načrtuje naslednje tedne na enak način."
+        "Pritisnite <strong>Izmene</strong> in nato <strong>Nova izmena</strong>. Vpišite naslov in čas, izberite brigado ali ljudi in povejte, kje je. V dnevnem in mesečnem pogledu se uporabi izbrani datum. V tedenskem pogledu in na seznamu se uporabi današnji dan, če je viden, sicer prvi prikazani dan.",
+        "Dodajte, kar še potrebuje. <strong>Prevoz</strong> načrtuje pot tja in nazaj. <strong>Vozila, prostori in oprema</strong> zanjo rezervira kombi. <strong>Projekt, naloga ali stranka</strong> jo poveže z delom. <strong>Ponovi</strong> jo vrne vsak teden ali po dnevih dela in dnevih prostega. Če rezultati iskanja strank niso popolni, poskusite znova ali izberite eno od prikazanih strank.",
+        "Medtem ko še načrtujete, pritisnite <strong>Shrani kot osnutek</strong>. Ko je teden v redu, pritisnite <strong>Objavi</strong> nad njim, in vsi so enkrat obveščeni. Na spletu s tipko Enter v naslovnem polju shranite osnutek. Poti objavite iz izmene. V obe smeri lahko spremenite voznika in razdaljo, na poti tja čas in kraj odhoda, na poti nazaj pa čas in kraj prihoda.",
+        "Isti teden si oglejte po <strong>Osebi</strong>, <strong>Brigadi</strong>, <strong>Projektu</strong>, <strong>Kraju</strong> ali <strong>Vozilu ali prostoru</strong>. Izmeno premaknete tako, da jo povlečete na drug dan ali v drugo vrstico. <strong>Kopiraj ta teden</strong> načrtuje naslednje tedne na enak način. Če se kopiranje ustavi, ostanejo izbrani le tedni, ki še niso prišli na vrsto. Preden znova izberete teden, naveden v opozorilu, preverite, ali so v njem že osnutki."
       ],
       "after": [
         "Nessie označi, kar je vredno pogleda: nekdo je na dveh izmenah hkrati, je odsoten ali zunaj svojega delovnega časa, pot je prekratka, premalo je počitka, kombi je zasedel dvakrat ali je ljudi premalo. Opozori vas in vas nikoli ne ustavi.",
         "Tisti, ki je izmeno načrtoval, je obveščen, kadar nekdo na njej ne more. Če izmena še potrebuje ljudi, lahko kdorkoli v ekipi pritisne <strong>Prevzemi to izmeno</strong>.",
-        "Kar je načrtovano za projekt, nalogo ali stranko, je navedeno tudi na njegovi strani, pod <strong>Načrtovano</strong>."
+        "Kar je načrtovano za projekt, nalogo ali stranko, je navedeno tudi na njegovi strani, pod <strong>Načrtovano</strong>.",
+        "Pri odstranjevanju ponavljajočega se dogodka ali izmene v spletu je vsakič izbran samo ta datum. Če želite odstraniti tudi druge datume, jih izberite znova.",
+        "V dnevnem pogledu s puščicama premaknete datum za en dan. Objavijo se samo osnutki za ta dan. Če se je kraj shranil, izmena pa ne, pustite shranjeni kraj izbran in poskusite znova."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Vsaka oseba sama izbere, kaj ekipa vidi iz njenega koledarja: <strong>Naslove, kraje in goste</strong>, <strong>Naslove in kraje</strong>, <strong>Samo zaseden</strong> ali <strong>Nič</strong>. Te izbire nihče ne more spremeniti namesto nje, tudi lastnik ali skrbnik ne. Delovni čas in odsotnost se vedno prikazujeta."
       ],
       "steps": [
-        "Odprite <strong>Clients</strong> in pritisnite <strong>Ekipa</strong> pod <strong>Koledarji</strong>. Da se prikaže tudi vaš čas, pritisnite <strong>Nastavitve</strong> in nato <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden.",
+        "Odprite <strong>Clients</strong> in pritisnite <strong>Ekipa</strong> pod <strong>Koledarji</strong>. Da se prikaže tudi vaš čas, pritisnite <strong>Nastavitve</strong> in nato <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden. Račun lahko povežete, tudi če že vodite koledar v aplikaciji Nessie. Če se možnosti ne naložijo, poskusite znova tukaj. Prikažejo se samo ponudniki, za katere je dovoljen dostop do koledarja.",
         "Izberite <strong>Dan</strong>, <strong>Teden</strong> ali <strong>Mesec</strong>. Mesečni pogled prikazuje, kako zaseden je vsak dan in kdo je odsoten. Pritisnite dan, da vidite njegove ure. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
-        "Pod <strong>Nastavitve</strong> preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu.",
-        "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
-        "Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
+        "Pod <strong>Nastavitve</strong> preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu. Če shranjevanje ne uspe, poskusite znova shraniti nastavitev, navedeno v opozorilu.",
+        "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>. Če ni na voljo nobenega ponudnika koledarja, vas Nessie o tem obvesti pred začetkom. Koledar samo za branje lahko pokaže proste termine, vendar v njem ne morete ustvariti sestankov.",
+        "Za načrtovanje sestanka dovolite spremembe v samo enem Googlovem ali Outlookovem koledarju v tej ekipi. Če morate kaj nastaviti, vam Nessie pred vnosom podrobnosti pokaže, kaj storiti. Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
       ],
       "after": [
         "Vrstica, ki pravi <strong>Ni povezanega koledarja</strong>, <strong>Koledarja trenutno ni mogoče prebrati</strong> ali <strong>Ekipi ne prikazuje ničesar iz svojega koledarja</strong>, se nikoli ne šteje kot prosta. Tako osebo lahko še vedno povabite.",
@@ -217,13 +219,13 @@
         "Dogodek vzame čas samo od ljudi, ki jih navede. Za praznik podjetja označite <strong>Vsi v ekipi</strong>, za datum, ki je samo opomnik, pa nikogar ne navedite. Nikomur ni poslano nič."
       ],
       "steps": [
-        "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in nato <strong>Koledarji</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
+        "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in nato <strong>Koledarji</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>. Če se projekti ne naložijo, poskusite znova. Če vaš projekt ni več na voljo, izberite drug projekt ali celotno ekipo.",
         "Na zavihku <strong>Ekipa</strong> se koledar prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek. Naveden je tudi pod <strong>Koledarji</strong> v meniju: pritisnite ga tam, da si ogledate samo ta koledar.",
         "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Objavi</strong>. Za dopust označite <strong>Te osebe so odsotne</strong>, da se prikažejo kot odsotne. Pritisnite <strong>Ponovi</strong> za nekaj, kar se vrača vsak teden ali mesec.",
         "Pritisnite dogodek, da ga odprete, nato <strong>Spremeni</strong> ali <strong>Odstrani</strong>. Pod <strong>Nastavitve</strong> <strong>Preimenuj</strong> koledarju da novo ime, <strong>Odstrani</strong> ga odstrani skupaj z njegovimi dogodki, <strong>Kdo jih lahko spreminja</strong> pa ekipni koledar omeji na nekaj ljudi."
       ],
       "after": [
-        "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>."
+        "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>. Če Nessie ne more preveriti vaših računov za koledar, poskusite znova tukaj."
       ]
     },
     "supervised": {

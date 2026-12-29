@@ -70,13 +70,13 @@
     "steps": [
       "打开 <strong>Dev → Machines</strong>，选择包含该检出的机器。",
       "按下页面顶部的<strong>新建会话</strong>。",
-      "如果电脑显示模型选项，请在新建会话窗口中选择模型和推理强度。可选项取决于当前登录的账户和访问设置。",
-      "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。",
+      "如果电脑显示模型选项，请在新建会话窗口中选择模型和推理强度。可选项取决于当前登录的账户和访问设置。如果所选的编程智能体已不可用，请在启动会话前选择其他智能体。",
+      "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。如果文件夹加载失败，请重试。如果所选文件夹已不可用，请先选择其他文件夹，再启动会话。",
       "在<strong>Codex 应当做什么？</strong>下描述任务，然后按下<strong>开始</strong>。",
       "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"
     ],
     "assistant": "在<strong>About → Model</strong>下选择个人助理的模型。如果该模型运行在本地主机上，请检查主机是否在线。如果编码会话需要批准，或 Nessie 无法判断它是否已开始，请选择<strong>打开对话</strong>，先查看助理的回复，再重新开始。",
-    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。 如果电脑无法打开该文件夹，请修正子文件夹或选择其他文件夹，然后重新启动会话。"
+    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果 Nessie 尚未确认启动，字段将保持只读。选择<strong>重试</strong>可重新发送同一请求。 如果电脑无法打开该文件夹，请修正子文件夹或选择其他文件夹，然后重新启动会话。"
   },
   "answer": {
     "title": "回答会话提出的问题",
@@ -218,7 +218,7 @@
       "<strong>规则保存在电脑上。</strong>文件夹、程序、网站和本地应用都只在 Nessie Computer 中设置，别处均不设置。Nessie 决定团队中哪些人员和智能体可以使用该电脑。",
       "<strong>终端只供观看，不能输入。</strong>普通的命令窗口会在 Nessie 中显示其实时画面；任何人都无法从 Nessie 向其中输入内容。",
       "<strong>每个团队彼此独立。</strong>连接到某个团队的电脑，绝不会出现在另一个团队中，即使对同一个人而言也是如此。",
-      "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。"
+      "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。只有连接这台电脑的人才能在 Nessie 中关闭会话，而且只能关闭由 Nessie 启动的会话。"
     ],
     "more": "关于跟进工单、机器和 T3 Code，请参阅 <dev>Dev</dev>。关于 Nessie Computer 如何保护机器安全，请参阅 <computers>Nessie Computer</computers>。安装方法见<setup>设置 Nessie Computer</setup>。"
   },

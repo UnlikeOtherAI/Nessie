@@ -13,6 +13,8 @@ import {
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
 import { buildViewerThreadWhere } from './agent-conversation-access.js'
+import { canReadOrdinaryConversationAgent } from './agent-conversation-agent-access.js'
+import { findConversationAgent, withConversationHomeLabel } from './agent-conversation-home-label.js'
 import { resolveViewerIsOrganizationAdmin } from './agent-conversation-filters.js'
 import { loadConversationSourceViews } from './agent-conversation-source-view.js'
 import { conversationThreadSelect, projectConversationSummary, resolveGeneralThreadAgentId,
@@ -381,11 +383,16 @@ export const loadConversationRecordForUser = async (
   if (row.channel.systemChannelType === 'client_channel'
     && !(await resolveCommsActivityRoomAccess(prisma, { ...input, channelId: row.channel.id }))) return null
 
+  const agentId = row.agentId ?? resolveGeneralThreadAgentId(row, input.userId)
+  const viewer = agentId && row.channel.type === 'dm' && !row.channel.slug && !row.channel.systemChannelType
+    ? { ...input, agentId, liveEntitlements } : null
+  const agent = viewer && await canReadOrdinaryConversationAgent(prisma, viewer)
+    ? await findConversationAgent(prisma, viewer) : null
   const [record] = await buildConversationRecords(prisma, {
     liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
-    rows: [row],
+    rows: [agent ? withConversationHomeLabel(row, agent.homes) : row],
     teamId: input.teamId,
     userId: input.userId,
   })

@@ -9,7 +9,7 @@
     "title": "Gde ga pronaći",
     "items": [
       "<strong>Admin</strong> → <strong>AI modeli</strong>. Svi mogu da je otvore. Vlasnici i administratori organizacije menjaju podešavanja tu, vlasnici i administratori tima menjaju deo tima, a svi ostali čitaju šta važi i koga da pitaju.",
-      "Stranica ima dve kartice: <strong>Modeli</strong> za nivoe i mesta, i <strong>Glas i zvuk</strong> za diktiranje na uređaju koji koristite.",
+      "Stranica ima dve kartice: <strong>Modeli</strong> za nivoe i mesta, i <strong>Glas i zvuk</strong> za diktiranje na uređaju koji koristite. Ako se mesta obrade zahteva ili nivoi modela ne učitaju, izaberite <strong>Pokušaj ponovo</strong>.",
       "Da izaberete nivo za jednog agenta, otvorite agenta i idite na <strong>Model</strong>. Pogledajte <agentModel>Izaberi njegov model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko on razmišlja. Kada ga promene, agenti koriste novi model od sledećeg pokretanja.",
+      "Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko on razmišlja. Kada ga promene, agenti koriste novi model od sledećeg pokretanja. Pri podešavanju nivoa čitač ekrana izgovara ime dobavljača svakog modela na listi. Na vebu označite naziv modela i upišite pojam za pretragu. Pritisnite Esc da biste zadržali trenutni model.",
       "Jedan agent može da bude podešen da razmišlja više ili manje nego što njegov nivo predviđa. Pogledajte <thinking>Razmišljanje</thinking>.",
       "Nivo koji prikazuje <strong>Ovde nije ponuđeno.</strong> ne može da se izabere: za njega nije podešen model tamo gde rade modeli vašeg tima, ili ga je administrator isključio."
+    ]
+  },
+  "profiles": {
+    "title": "Profili modela",
+    "text": [
+      "U odeljku <strong>Superkorisnici</strong> → <strong>Profili modela</strong> izaberite <strong>Novi profil</strong>. Imenujte zadatak, izaberite model i pritisnite <strong>Napravi profil</strong>.",
+      "Ako se lista modela ne učita, pritisnite <strong>Ponovo učitaj modele</strong>. Nacrt ostaje sačuvan. Promene postojećih profila čuvaju se automatski. Posle ponovnog pokušaja čuvanja proverite da li položaj prekidača za ponudu profila odgovara vašem izboru."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Rad na modelima vaše organizacije plaća se kreditima. Viši nivo košta više za isti posao.",
       "Uporedite nivoe po proceni u svakom redu: koliko odgovora ili dužih zadataka određen broj kredita kupuje. Računa se iz trenutnih cena modela, pa je to vodič, a ne ponuda. Nivo bez objavljene cene nema procenu.",
-      "Stranica ne navodi cene za svaki model. Da kupite kredite, proverite stanje ili pogledajte šta je naplaćeno, otvorite <strong>Admin</strong> → <strong>Stanje i naplata</strong>; pogledajte <billing>Stanje i naplata</billing>."
+      "Stranica ne navodi cene za svaki model. Da kupite kredite, proverite stanje ili pogledajte šta je naplaćeno, otvorite <strong>Admin</strong> → <strong>Stanje i naplata</strong>; pogledajte <billing>Stanje i naplata</billing>.",
+      "Superkorisnici mogu da provere cene modela u odeljku <strong>Modeli i nivoi</strong> → <strong>Svi modeli</strong>. Otvorite red željenog pružaoca usluge.",
+      "Ако уклањање прилагођене цене у одељку <strong>Цене модела</strong> на вебу не успе, покушајте поново у прозору за потврду или откажите да бисте задржали правило."
     ],
     "after": [
       "Rad u jednom regionu povećava cenu, kako objašnjava sledeći odeljak. Sopstveni AI plan ili model na sopstvenom računaru ne troši kredite vaše organizacije."

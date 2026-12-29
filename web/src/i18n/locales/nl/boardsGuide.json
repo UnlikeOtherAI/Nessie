@@ -10,8 +10,9 @@
     "items": [
       "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Borden</strong>. Elk bord staat eronder vermeld; het standaardbord van het project opent als eerste.",
       "Op een telefoon open je het project; de borden staan als strook bovenaan het bord. Zie <phone>Borden en projecten op een telefoon</phone>.",
-      "<strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> voegt een ticket toe aan elk project en bord, vanaf elk punt in de app.",
-      "Een ticket zoeken op zijn titel opent het op zijn bord."
+      "<strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> verschijnt als je tickets aan een actief project kunt toevoegen. Kies het project en het bord vanuit elk deel van de app. Als een van de lijsten niet laadt, probeer het dan opnieuw zonder je concept te sluiten.",
+      "Een ticket zoeken op zijn titel opent het op zijn bord.",
+      "Op het web verschijnt <strong>Nieuwe taak</strong> zodra een bord is geladen waaraan je taken kunt toevoegen. Kaarten die je vanaf het bord opent, beginnen op het tabblad <strong>Details</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Kies in de lijst Projecten de <strong>+</strong> naast <strong>Borden</strong>. Je kunt ook <strong>Configureren</strong> → <strong>Nieuw bord…</strong> gebruiken op elk bord, of <strong>Nieuw bord</strong> onder <strong>Instellingen</strong> → <strong>Borden</strong> van het project.",
       "Geef het een <strong>Naam</strong> en, als je wilt, een pictogram. Het pictogram bepaalt hoe het bord in de lijst Projecten verschijnt.",
-      "Begin onder <strong>Kolommen</strong> met de standaardkolommen, of kopieer de kolommen van een ander bord.",
-      "Kies <strong>Bord aanmaken</strong>. Het nieuwe bord opent."
+      "Begin onder <strong>Kolommen</strong> met de standaardkolommen, of kopieer de kolommen van een ander actief bord in dit project.",
+      "Kies <strong>Bord aanmaken</strong>. Het nieuwe bord opent. Tijdens het opslaan zijn de velden vergrendeld. Als het opslaan mislukt, kun je je invoer aanpassen en het opnieuw proberen."
     ]
   },
   "boardSettings": {
     "title": "Bordinstellingen",
     "text": [
-      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Gekoppelde bronnen</strong> en <strong>Delen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken dat het project als eerste opent.",
+      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Gekoppelde bronnen</strong> en <strong>Delen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken dat het project als eerste opent. Als de instellingen niet laden, probeer dan hetzelfde bord opnieuw te openen.",
+      "Een bordnaam mag maximaal 120 tekens bevatten en een kolomnaam 80. Op het web wordt de nieuwe naam opgeslagen als je even stopt met typen of op Enter drukt. Lukt het opslaan niet, kies dan <strong>Opnieuw proberen</strong>. Tik op iOS en Android op <strong>Opslaan</strong>.",
       "Een gast ziet het tabblad <strong>Delen</strong> niet. Zie <share>Een bord met een ander team delen</share> voor wat dat tabblad doet."
     ]
   },
@@ -61,7 +63,7 @@
       "Kies in <strong>Bordinstellingen…</strong> → <strong>Algemeen</strong> de optie <strong>Bord verwijderen</strong> en bepaal wat er met de tickets gebeurt:"
     ],
     "items": [
-      "<strong>Bord archiveren</strong> bewaart het bord en zijn tickets als een alleen-lezen archief onder <strong>Instellingen</strong> → <strong>Borden</strong> → <strong>Gearchiveerde borden</strong>, en stopt het synchroniseren en het geplande werk.",
+      "<strong>Bord archiveren</strong> bewaart het bord en zijn tickets als een alleen-lezen archief onder <strong>Instellingen</strong> → <strong>Borden</strong> → <strong>Gearchiveerde borden</strong>, en stopt het synchroniseren en het geplande werk. Via zoekresultaten en opgeslagen links kun je tickets van dit bord alleen lezen.",
       "<strong>Naar een ander bord verplaatsen</strong> verplaatst elk ticket en elke gekoppelde bron naar het bord dat je kiest, met behoud van hun statussen, en verwijdert daarna dit bord.",
       "<strong>Alle tickets verwijderen</strong> verwijdert het bord en al zijn tickets, inclusief opmerkingen, na een tweede bevestiging. Issues in GitHub, Jira, Linear of Trello blijven ongemoeid."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configureren</strong> → <strong>Kaarten</strong>, <strong>Regels</strong> of <strong>Lijst</strong>. Kaarten toont tickets in hun kolommen. Regels toont één regel per kaart. Lijst toont elk ticket in één lijst, met de tickets van elke epic eronder; <strong>Alles samenvouwen</strong> en <strong>Alles uitvouwen</strong> klappen de epics dicht of open.",
       "Het typefilter (<strong>Alle typen</strong>) toont één tickettype, of tickets zonder <strong>Geen type</strong>.",
-      "Het filter op toegewezen persoon (<strong>Alle toegewezenen</strong>) toont <strong>Mijn issues</strong>, <strong>Niet toegewezen</strong> of de tickets van één persoon of agent.",
+      "Het filter op toegewezen persoon (<strong>Alle toegewezenen</strong>) toont <strong>Mijn issues</strong>, <strong>Niet toegewezen</strong> of de tickets van één persoon of agent. Als geen enkele kaart aan beide filters voldoet, kun je het ene filter wissen en het andere behouden.",
       "<strong>Configureren</strong> → <strong>Gearchiveerde tonen</strong> voegt een laatste kolom toe met geannuleerd, mislukt en gearchiveerd werk."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Een ticket aanmaken",
     "steps": [
-      "Kies op het bord <strong>Nieuwe taak</strong>. Vanaf elders gebruik je <strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> en kies je het project en het bord.",
-      "Schrijf een <strong>Titel</strong>. Al het andere is optioneel: een <strong>Samenvatting</strong>, een <strong>Beschrijving</strong> (plak of sleep er afbeeldingen in), het <strong>Type</strong>, de <strong>Epic</strong>, de <strong>Prioriteit</strong>, de <strong>Toegewezen aan</strong>, de <strong>Deadline</strong>, de <strong>Labels</strong> en eventuele aangepaste velden.",
-      "Kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in de eerste kolom van het bord."
+      "Kies op het bord <strong>Nieuwe taak</strong>. Vanaf elders gebruik je <strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> en kies je het project en het bord. Nessie onthoudt je keuze op dit apparaat voor elk team afzonderlijk.",
+      "Schrijf een <strong>Titel</strong>. Al het andere is optioneel: een <strong>Samenvatting</strong>, een <strong>Beschrijving</strong> (plak of sleep er afbeeldingen in), het <strong>Type</strong>, de <strong>Epic</strong>, de <strong>Prioriteit</strong>, de <strong>Toegewezen aan</strong>, de <strong>Deadline</strong> en de <strong>Labels</strong>.",
+      "Kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in de eerste kolom van het bord. Open het ticket om aangepaste velden in te vullen of het ticket naar een andere kolom te verplaatsen."
     ],
     "after": [
-      "Als je het venster sluit voordat je het ticket aanmaakt, wordt je concept voor de volgende keer bewaard."
+      "Als je het venster sluit voordat je het ticket aanmaakt, wordt je concept voor de volgende keer bewaard. Terwijl Nessie het ticket aanmaakt, kun je het concept niet bewerken of sluiten. Als Nessie niet kan bevestigen dat het ticket is aangemaakt, controleer dan eerst het bord voordat je het opnieuw probeert om een dubbel ticket te voorkomen. Als het bord verandert, kies dan opnieuw de labels, het type en de epic.",
+      "Op het web worden wijzigingen in een ticket automatisch opgeslagen. Als dat voor een wijziging mislukt, kies dan <strong>Opnieuw proberen</strong> voordat je het ticket sluit, ook als een ander veld wel is opgeslagen."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Opmerkingen</strong>: schrijf in het vak onderaan en kies <strong>Plaatsen</strong>. <strong>Bijvoegen</strong> voegt een bestand toe, als document of als bijlage. Je eigen opmerkingen kun je bewerken of verwijderen via hun menu.",
       "<strong>Bijlagen</strong>: <strong>Bestand uploaden</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met jouw naam en een optionele reden; het kan nog steeds worden gedownload. Selecteer een bestand om er een voorbeeld van te zien; geluid en video speel je daar af.",
       "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort. Kies een gekoppeld document om het in Documenten te openen, waar een bestand kan worden gedownload. Elk gekoppeld document toont het ticket daarna onder <strong>Gekoppelde tickets</strong>.",
-      "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord.",
+      "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord. Bij een ticket uit een alleen-lezenbron kun je alleen de labels van Nessie wijzigen.",
       "<strong>Activiteit</strong>: het derde tabblad van het ticket toont wat er is veranderd en wie het veranderde, nieuwste eerst, zolang het ticket bestaat. Noemt een wijziging iets wat u niet meer kunt openen, dan stopt de lijst daar en zegt dat."
     ]
   },
   "checklist": {
     "title": "Checklists",
     "text": [
-      "Een checklist splitst een ticket op in stappen, elk met ruimte voor wat er is gevonden. Personen en agents die aan het ticket werken, vinken stappen af terwijl ze verder gaan."
+      "Een checklist splitst een ticket op in stappen, elk met ruimte voor wat er is gevonden. Personen en agents die aan het ticket werken, vinken stappen af terwijl ze verder gaan.",
+      "Als je het ticket alleen mag lezen, kun je de checklist niet bewerken. Als de lijst niet laadt, probeer het dan hier opnieuw. Als het maken van de lijst mislukt, blijft de titel in het veld staan.",
+      "Als tekst in een checklist of controle op het web niet wordt opgeslagen, kun je het ook na het aanvinken van een vakje opnieuw proberen. Je kunt eerst de titel van een nieuwe stap corrigeren."
     ],
     "steps": [
       "Open het ticket en kies het tabblad <strong>Checklist</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Controles verplaatsen nooit een ticket: je kunt een ticket naar Klaar verplaatsen terwijl de controles nog niet zijn afgevinkt. Een documentlink kiezen opent het document in Documenten, waar een bestand kan worden gedownload; een link geeft niemand toegang tot een document dat hij of zij daarvoor niet kon openen.",
-      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een Eval niet is aangevinkt, tenzij dat in de workflow met een reden is toegestaan; die reden wordt op het ticket geplaatst. Evals die de live site controleren, houden het ticket voor iedereen uit Klaar totdat ze slagen. <live>Live verificatie</live> legt uit hoe je ze instelt."
+      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een Eval niet is aangevinkt, tenzij dat in de workflow met een reden is toegestaan; die reden wordt op het ticket geplaatst. Evals die de live site controleren, houden het ticket voor iedereen uit Klaar totdat ze slagen. <live>Live verificatie</live> legt uit hoe je ze instelt.",
+      "Als de controles niet laden, kies je Opnieuw proberen. Als het toevoegen van een controle op het web mislukt, kun je de titel of methode wijzigen voordat je het opnieuw probeert. Als het opslaan van een link in de webversie mislukt, open je de editor opnieuw om de link te corrigeren en het nogmaals te proberen."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Een ticket is af wanneer het een kolom <strong>Klaar</strong> bereikt.",
       "<strong>Configureren</strong> → <strong>Alle afgeronde archiveren</strong> of <strong>Ouder dan een week archiveren</strong> haalt afgeronde tickets uit Klaar. Ze blijven afgerond en verschijnen weer met <strong>Gearchiveerde tonen</strong>, waar <strong>Dearchiveren</strong> er één terugzet.",
-      "<strong>Taak annuleren</strong>, onderaan een ticket, haalt het van het bord. Een geannuleerd of mislukt ticket kun je terugzetten met <strong>Herstellen</strong>."
+      "<strong>Taak annuleren</strong>, onderaan een ticket, haalt het van het bord. Een geannuleerd of mislukt ticket kun je terugzetten met <strong>Herstellen</strong>. Mislukte tickets krijgen weer de status In behandeling. Wil je een afgerond ticket annuleren, verplaats het dan eerst naar een actieve kolom."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Een epic is een ticket dat andere tickets op hetzelfde bord bevat, zodat een groter stuk werk als één geheel kan worden gevolgd. Een type is ofwel een standaardticket of een epic, en dat kies je bij het aanmaken van het type."
     ],
     "items": [
-      "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic.",
-      "Een epic toont <strong>Tickets in deze epic</strong> en hoeveel er af zijn. <strong>Ticket toevoegen</strong> maakt er een nieuw in; <strong>Bestaande toevoegen…</strong> haalt een ticket dat al op het bord staat erin.",
-      "Een epic kan niet binnen een andere epic staan."
+      "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic. Voer minstens twee tekens of een ticketnummer in en kies uit de nieuwe resultaten.",
+      "Een epic toont <strong>Tickets in deze epic</strong> en hoeveel er af zijn. <strong>Ticket toevoegen</strong> maakt er een nieuw in; <strong>Bestaande toevoegen…</strong> haalt een ticket dat al op het bord staat erin. Tickets worden met 25 tegelijk geladen. Als de volgende pagina niet wordt geladen, kunt u het onderaan de lijst opnieuw proberen. Gebruik de pijlen naast een ticket om het omhoog of omlaag te verplaatsen, of open het ticketmenu op je telefoon.",
+      "Een epic kan niet binnen een andere epic staan. Je kunt geen tickets toevoegen aan een mislukte, geannuleerde of gearchiveerde epic."
     ]
   },
   "dependencies": {
     "title": "Afhankelijkheden",
     "text": [
-      "Een afhankelijkheid zegt dat een ticket op een ander wacht. Een ticket kan van meerdere andere afhangen en meerdere kunnen ervan afhangen, ook tussen projecten in je team."
+      "Een afhankelijkheid zegt dat een ticket op een ander wacht. Een ticket kan van meerdere andere afhangen en meerdere kunnen ervan afhangen, ook tussen projecten in je team.",
+      "De zoekresultaten tonen in welke kolom van het bord elk ticket staat. Staat een ticket in geen enkele kolom, dan zie je de status. Als je een afhankelijkheid niet kunt toevoegen, blijft het zoekvenster open en zie je waarom."
     ],
     "steps": [
       "Open het ticket en zoek <strong>Hangt af van</strong>.",
-      "Kies <strong>Afhankelijkheid toevoegen</strong>, zoek op titel of nummer en kies een ticket. Herhaal dit voor elk ticket.",
+      "Kies <strong>Afhankelijkheid toevoegen</strong>, zoek op titel of nummer en kies een ticket. Herhaal dit voor elk ticket. Als het zoeken mislukt, kun je het opnieuw proberen zonder de tekst opnieuw te typen.",
       "Kies <strong>Verwijderen</strong> ernaast om er een weg te halen (een kruisje op een telefoon)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Labels",
     "text": [
-      "Labels zijn tags om tickets te sorteren: een winkel, een klant, een team. Ze horen bij het bord. Voeg ze toe vanuit een ticket, of via <strong>Bordinstellingen…</strong> → <strong>Labels</strong> met <strong>Nieuw label</strong>, waar elk label kan worden hernoemd, opnieuw gekleurd of verwijderd."
+      "Labels zijn tags om tickets te sorteren: een winkel, een klant, een team. Ze horen bij het bord. Voeg ze toe vanuit een ticket, of via <strong>Bordinstellingen…</strong> → <strong>Labels</strong> met <strong>Nieuw label</strong>, waar elk label kan worden hernoemd, opnieuw gekleurd of verwijderd. Typ in een ticket op het web een deel van de naam om de labels van het bord te doorzoeken voordat je een nieuw label maakt. Als een label in je concept niet meer beschikbaar is, verwijder het dan voordat je het ticket aanmaakt. Open op je telefoon de labels van het ticket en typ een naam om het eerste label van het bord te maken. Kies op het web een label of druk op Enter om er een te maken en typ daarna de volgende naam. De lijst sluit zodra je naar een ander veld gaat."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Voor een keuze voeg je de opties toe. Zet <strong>Tonen op kaart</strong> aan om de waarde op het bord te zien."
     ],
     "after": [
-      "Het type van een veld kan niet worden gewijzigd zodra het bestaat; voeg in plaats daarvan een nieuw veld toe. Een veld verwijderen haalt de waarde ervan uit elk ticket in het project."
+      "Het type van een veld kan niet worden gewijzigd zodra het bestaat; voeg in plaats daarvan een nieuw veld toe. Een veld verwijderen haalt de waarde ervan uit elk ticket in het project. Een vervallen optie blijft zichtbaar op tickets waarop deze is opgeslagen totdat je de optie verwijdert of vervangt."
     ]
   },
   "agents": {

@@ -10,8 +10,9 @@
     "items": [
       "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Tavler</strong>. Hver tavle står opført nedenunder; projektets standardtavle åbner først.",
       "På en telefon åbner du projektet; tavlerne vises som en stribe øverst på tavlen. Se <phone>Tavler og projekter på en telefon</phone>.",
-      "<strong>Opret ny</strong> → <strong>Ticket</strong> tilføjer et ticket til et hvilket som helst projekt og en hvilken som helst tavle fra hvor som helst i appen.",
-      "Søger du efter et ticket på titlen, åbnes det på sin tavle."
+      "<strong>Opret ny</strong> → <strong>Ticket</strong> vises, hvis du kan føje tickets til et aktivt projekt. Vælg projekt og tavle hvor som helst i appen. Hvis en af listerne ikke indlæses, kan du prøve igen uden at lukke kladden.",
+      "Søger du efter et ticket på titlen, åbnes det på sin tavle.",
+      "På nettet vises <strong>Ny opgave</strong>, når en tavle, du kan tilføje opgaver på, er indlæst. Kort fra tavlen åbner på fanen <strong>Detaljer</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "På listen Projekter vælger du <strong>+</strong> ved siden af <strong>Tavler</strong>. Du kan også bruge <strong>Konfigurér</strong> → <strong>Ny tavle…</strong> på en hvilken som helst tavle, eller <strong>Ny tavle</strong> under projektets <strong>Indstillinger</strong> → <strong>Tavler</strong>.",
       "Giv den et <strong>Navn</strong> og, hvis du vil, et ikon. Ikonet er, hvordan tavlen vises på listen Projekter.",
-      "Under <strong>Kolonner</strong> starter du med standardkolonnerne eller kopierer kolonnerne fra en anden tavle.",
-      "Vælg <strong>Opret tavle</strong>. Den nye tavle åbner."
+      "Under <strong>Kolonner</strong> starter du med standardkolonnerne eller kopierer kolonnerne fra en anden aktiv tavle i dette projekt.",
+      "Vælg <strong>Opret tavle</strong>. Den nye tavle åbner. Felterne er låst, mens Nessie gemmer. Hvis det mislykkes, kan du rette det, du har indtastet, og prøve igen."
     ]
   },
   "boardSettings": {
     "title": "Tavleindstillinger",
     "text": [
-      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Dens faner er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Forbundne kilder</strong> og <strong>Deling</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer dens ikon og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på.",
+      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Dens faner er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Forbundne kilder</strong> og <strong>Deling</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer dens ikon og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på. Hvis indstillingerne ikke indlæses, kan du prøve at åbne den samme tavle igen.",
+      "En tavles navn kan være på op til 120 tegn og en kolonnes på op til 80. På nettet skal du holde en kort skrivepause eller trykke på Enter for at gemme det nye navn. Hvis det mislykkes, skal du vælge <strong>Prøv igen</strong>. På iOS og Android skal du trykke på <strong>Gem</strong>.",
       "En gæst ser ikke fanen <strong>Deling</strong>. Se <share>Del en tavle med et andet team</share> for, hvad den fane gør."
     ]
   },
@@ -61,7 +63,7 @@
       "Under <strong>Tavleindstillinger…</strong> → <strong>Generelt</strong> vælger du <strong>Slet tavle</strong> og beslutter, hvad der sker med tickets:"
     ],
     "items": [
-      "<strong>Arkivér tavle</strong> beholder tavlen og dens tickets som et skrivebeskyttet arkiv under <strong>Indstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverede tavler</strong>, og stopper dens synkronisering og planlagte arbejde.",
+      "<strong>Arkivér tavle</strong> beholder tavlen og dens tickets som et skrivebeskyttet arkiv under <strong>Indstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverede tavler</strong>, og stopper dens synkronisering og planlagte arbejde. Søgning og gemte links åbner tickets fra denne tavle i skrivebeskyttet tilstand.",
       "<strong>Flyt til en anden tavle</strong> flytter hvert ticket og hver forbundet kilde til den tavle, du vælger, og beholder deres statusser, og sletter derefter denne tavle.",
       "<strong>Slet alle tickets</strong> sletter tavlen og alle dens tickets, inklusive kommentarer, efter en bekræftelse mere. Issues i GitHub, Jira, Linear eller Trello røres ikke."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurér</strong> → <strong>Kort</strong>, <strong>Linjer</strong> eller <strong>Liste</strong>. Kort viser tickets i deres kolonner. Linjer viser én linje pr. kort. Liste viser alle tickets i én liste, med hver epics tickets under sig; <strong>Skjul alle</strong> og <strong>Vis alle</strong> fælder epics sammen eller ud.",
       "Typefilteret (<strong>Alle typer</strong>) viser én tickettype, eller tickets med <strong>Ingen type</strong>.",
-      "Ansvarlig-filteret (<strong>Alle ansvarlige</strong>) viser <strong>Mine opgaver</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents tickets.",
+      "Ansvarlig-filteret (<strong>Alle ansvarlige</strong>) viser <strong>Mine opgaver</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents tickets. Hvis ingen kort matcher begge filtre, kan du fjerne det ene og beholde det andet.",
       "<strong>Konfigurér</strong> → <strong>Vis arkiverede</strong> tilføjer en sidste kolonne med annullerede, mislykkede og arkiverede opgaver."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Opret et ticket",
     "steps": [
-      "På tavlen vælger du <strong>Ny opgave</strong>. Fra andre steder bruger du <strong>Opret ny</strong> → <strong>Ticket</strong> og vælger projekt og tavle.",
-      "Skriv en <strong>Titel</strong>. Alt andet er valgfrit: et <strong>Uddrag</strong>, en <strong>Beskrivelse</strong> (indsæt eller slip billeder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong>, <strong>Etiketter</strong> og eventuelle brugerdefinerede felter.",
-      "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne."
+      "På tavlen vælger du <strong>Ny opgave</strong>. Fra andre steder bruger du <strong>Opret ny</strong> → <strong>Ticket</strong> og vælger projekt og tavle. Nessie husker dit valg for hvert team for sig på denne enhed.",
+      "Skriv en <strong>Titel</strong>. Alt andet er valgfrit: et <strong>Uddrag</strong>, en <strong>Beskrivelse</strong> (indsæt eller slip billeder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong> og <strong>Etiketter</strong>.",
+      "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne. Åbn ticketet for at udfylde brugerdefinerede felter eller flytte det til en anden kolonne."
     ],
     "after": [
-      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang."
+      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang. Mens Nessie opretter ticketet, kan du hverken redigere eller lukke udkastet. Hvis Nessie ikke kan bekræfte, at dit ticket er oprettet, skal du tjekke tavlen, før du prøver igen, så du undgår dubletter. Hvis tavlen skifter, skal du vælge etiketter, type og epic igen.",
+      "På nettet gemmes ændringer i et ticket automatisk. Hvis en ændring ikke gemmes, skal du vælge <strong>Prøv igen</strong>, før du lukker ticketet, også selvom et andet felt blev gemt."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Kommentarer</strong>: skriv i feltet nederst, og vælg <strong>Send</strong>. <strong>Vedhæft</strong> tilføjer en fil, enten som et dokument eller som en vedhæftning. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",
       "<strong>Vedhæftninger</strong>: <strong>Upload fil</strong>, eller slip filer på listen. Fjerner du en fil, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades. Vælg en fil for at se den; lyd og video afspilles i visningen.",
       "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt spreadsheet</strong>, der hører til ticketet. Vælg et tilknyttet dokument for at åbne det i Documents, hvor en fil kan downloades. Hvert tilknyttet dokument viser derefter ticketet under <strong>Tilknyttede tickets</strong>.",
-      "<strong>Etiketter</strong>: vælg eksisterende, eller skriv et nyt navn og opret det. <strong>Administrér etiketter…</strong> åbner tavlens etiketindstillinger.",
+      "<strong>Etiketter</strong>: vælg eksisterende, eller skriv et nyt navn og opret det. <strong>Administrér etiketter…</strong> åbner tavlens etiketindstillinger. På sager fra en skrivebeskyttet kilde kan du kun ændre Nessies egne etiketter.",
       "<strong>Aktivitet</strong>: sagens tredje fane viser, hvad der er ændret, og hvem der ændrede det, nyeste først, så længe sagen findes. Nævner en ændring noget, du ikke længere kan åbne, stopper listen der og siger det."
     ]
   },
   "checklist": {
     "title": "Tjeklister",
     "text": [
-      "En tjekliste deler et ticket op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på ticketet, sætter kryds ved trin, efterhånden som de går."
+      "En tjekliste deler et ticket op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på ticketet, sætter kryds ved trin, efterhånden som de går.",
+      "Hvis du kun har læseadgang til ticketet, kan du ikke ændre tjeklisten. Hvis listen ikke indlæses, kan du prøve igen her. Hvis listen ikke kan oprettes, bliver titlen stående i feltet.",
+      "Hvis tekst i en tjekliste eller et tjek ikke bliver gemt på nettet, kan du prøve igen, selv efter du har sat et flueben. Du kan rette titlen på et nyt trin, før du prøver igen."
     ],
     "steps": [
       "Åbn ticketet, og vælg fanen <strong>Tjekliste</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før.",
-      "En workflow er strengere. Den kan ikke flytte en ticket til Færdig, mens en Eval ikke er markeret, medmindre det var tilladt i workflowen med en begrundelse, som bliver skrevet på ticketen. Evals, der kontrollerer det levende website, holder ticketen ude af Færdig for alle, indtil de består. <live>Livekontrol</live> forklarer, hvordan du opsætter dem."
+      "En workflow er strengere. Den kan ikke flytte en ticket til Færdig, mens en Eval ikke er markeret, medmindre det var tilladt i workflowen med en begrundelse, som bliver skrevet på ticketen. Evals, der kontrollerer det levende website, holder ticketen ude af Færdig for alle, indtil de består. <live>Livekontrol</live> forklarer, hvordan du opsætter dem.",
+      "Hvis dine tjek ikke indlæses, skal du vælge Prøv igen. Hvis du ikke kan tilføje et tjek på nettet, kan du ændre titlen eller metoden, før du prøver igen. Hvis et link ikke kan gemmes i webversionen, kan du åbne redigeringsvinduet igen, rette linket og prøve igen."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Et ticket er færdigt, når det når en kolonne <strong>Færdig</strong>.",
       "<strong>Konfigurér</strong> → <strong>Arkivér alle færdige</strong> eller <strong>Arkivér ældre end en uge</strong> rydder færdige tickets ud af Færdig. De forbliver færdige og kommer tilbage med <strong>Vis arkiverede</strong>, hvor <strong>Fjern fra arkiv</strong> henter ét tilbage.",
-      "<strong>Annullér opgave</strong>, nederst på et ticket, fjerner det fra tavlen. Et annulleret eller mislykket ticket kan sættes tilbage med <strong>Gendan</strong>."
+      "<strong>Annullér opgave</strong>, nederst på et ticket, fjerner det fra tavlen. Et annulleret eller mislykket ticket kan sættes tilbage med <strong>Gendan</strong>. Mislykkede tickets vender tilbage til I gang. Flyt først et afsluttet ticket til en aktiv kolonne, hvis du vil annullere det."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "En epic er et ticket, der rummer andre tickets på samme tavle, så et større stykke arbejde kan følges som ét. En type er enten et almindeligt ticket eller en epic, valgt når typen oprettes."
     ],
     "items": [
-      "For at lægge et ticket i en epic vælger du <strong>Epic</strong> i ticketet, eller trækker dets kort over epicens kort.",
-      "En epic viser <strong>Tickets i denne epic</strong> og hvor mange, der er færdige. <strong>Tilføj ticket</strong> opretter et nyt inde i den; <strong>Tilføj eksisterende…</strong> henter et ticket, der allerede er på tavlen.",
-      "En epic kan ikke ligge inde i en anden epic."
+      "For at lægge et ticket i en epic vælger du <strong>Epic</strong> i ticketet, eller trækker dets kort over epicens kort. Søg med mindst to tegn eller sagens nummer, og vælg blandt de nye resultater.",
+      "En epic viser <strong>Tickets i denne epic</strong> og hvor mange, der er færdige. <strong>Tilføj ticket</strong> opretter et nyt inde i den; <strong>Tilføj eksisterende…</strong> henter et ticket, der allerede er på tavlen. Tickets indlæses 25 ad gangen. Hvis den næste side ikke indlæses, kan du prøve igen nederst på listen. Brug pilene ved en ticket til at flytte den op eller ned, eller åbn dens menu på telefonen.",
+      "En epic kan ikke ligge inde i en anden epic. Du kan ikke føje tickets til en mislykket, annulleret eller arkiveret epic."
     ]
   },
   "dependencies": {
     "title": "Afhængigheder",
     "text": [
-      "En afhængighed siger, at et ticket venter på et andet. Et ticket kan afhænge af flere andre, og flere kan afhænge af det, også på tværs af projekter i dit team."
+      "En afhængighed siger, at et ticket venter på et andet. Et ticket kan afhænge af flere andre, og flere kan afhænge af det, også på tværs af projekter i dit team.",
+      "Søgeresultaterne viser, hvilken kolonne på tavlen hvert ticket er i, eller dets status, hvis det ikke er i en kolonne. Hvis en afhængighed ikke kan tilføjes, forbliver søgefeltet åbent, og du kan se hvorfor."
     ],
     "steps": [
       "Åbn ticketet, og find <strong>Afhænger af</strong>.",
-      "Vælg <strong>Tilføj afhængighed</strong>, søg på titel eller nummer, og vælg et ticket. Gentag for hvert enkelt.",
+      "Vælg <strong>Tilføj afhængighed</strong>, søg på titel eller nummer, og vælg et ticket. Gentag for hvert enkelt. Hvis søgningen mislykkes, kan du prøve igen uden at skrive teksten på ny.",
       "Vælg <strong>Fjern</strong> ved siden af for at tage en væk (et kryds på telefonen)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiketter",
     "text": [
-      "Etiketter er mærker til at sortere tickets: en butik, en kunde, et team. De hører til tavlen. Tilføj dem fra et ticket, eller under <strong>Tavleindstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etiket</strong>, hvor hver kan omdøbes, få ny farve eller slettes."
+      "Etiketter er mærker til at sortere tickets: en butik, en kunde, et team. De hører til tavlen. Tilføj dem fra et ticket, eller under <strong>Tavleindstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etiket</strong>, hvor hver kan omdøbes, få ny farve eller slettes. I en sag på nettet kan du skrive en del af navnet for at søge i tavlens etiketter, før du opretter en ny. Hvis en etiket i kladden ikke længere er tilgængelig, skal du fjerne den, før du opretter dit ticket. Åbn sagens etiketter på telefonen, og skriv navnet på den første etiket. På nettet kan du vælge en etiket eller trykke på Enter for at oprette en og derefter skrive det næste navn. Listen lukker, når du går til et andet felt."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Til et valg tilføjer du mulighederne. Slå <strong>Vis på kort</strong> til for at se værdien på tavlen."
     ],
     "after": [
-      "Et felts type kan ikke ændres, når det først findes; tilføj et nyt felt i stedet. Sletter du et felt, fjernes dets værdi fra alle tickets i projektet."
+      "Et felts type kan ikke ændres, når det først findes; tilføj et nyt felt i stedet. Sletter du et felt, fjernes dets værdi fra alle tickets i projektet. En udgået valgmulighed vises stadig på de opgaver, hvor den er gemt, indtil du fjerner eller erstatter den."
     ]
   },
   "agents": {

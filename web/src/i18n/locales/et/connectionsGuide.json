@@ -88,7 +88,9 @@
   "registry": {
     "title": "Vaata läbi tööriistade register",
     "text": [
-      "Register loetleb iga tööriista, mida agendile võib anda: need, mille Nessie kaasa toob, need, mis tulevad ühendatud rakendustest, ja need, mis tulevad seotud seansist."
+      "Register loetleb iga tööriista, mida agendile võib anda: need, mille Nessie kaasa toob, need, mis tulevad ühendatud rakendustest, ja need, mis tulevad seotud seansist.",
+      "Ainult paigalduse superkasutajad saavad avada jaotise <strong>Superkasutajad → Süsteemitööriistade tagasiside</strong>. Otsi teadetest fraasi või filtreeri teateid tööriista täpse nime järgi. Fraasi muutmisel säilib valitud kuupäevajärjestus.",
+      "Kui tähenduse järgi otsimine pole saadaval, saad endiselt otsida aruannete tekstist. Kui aruannet või loendit ei õnnestu laadida, vali <strong>Proovi uuesti</strong>. Filtrid jäävad alles."
     ],
     "steps": [
       "Ava <strong>Admin</strong> → <strong>Täpsemalt</strong> → <strong>Tööriistade register</strong>.",

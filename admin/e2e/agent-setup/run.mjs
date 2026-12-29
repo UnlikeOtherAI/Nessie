@@ -6,7 +6,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { deletionCases } from './deletion.mjs'
 import { listCases } from './list.mjs'
-import { createdConversationCases, newAgentCases } from './new-agent.mjs'
+import { createdConversationCases, designerCreditCases, newAgentCases, restoredToolChoices } from './new-agent.mjs'
 import { savedComputerCase, settingsCases, telephoneVoice } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
 import { personalCreationCases } from './personal-creation.mjs'
@@ -48,7 +48,9 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const harness = createHarness(context, viewport)
     try {
-      if (process.argv.includes('--saved-computer-only')) {
+      if (process.argv.includes('--designer-credits-only')) {
+        await designerCreditCases(harness)
+      } else if (process.argv.includes('--saved-computer-only')) {
         await savedComputerCase(harness)
       } else if (process.argv.includes('--conversation-only')) {
         await createdConversationCases(harness)
@@ -60,6 +62,10 @@ try {
         await telephoneVoice(harness)
       } else if (process.argv.includes('--personal-only')) {
         await personalCreationCases(harness)
+      } else if (process.argv.includes('--draft-tools-only')) {
+        await restoredToolChoices(harness)
+      } else if (process.argv.includes('--settings-only')) {
+        await settingsCases(harness)
       } else {
         if (!process.argv.includes('--context-only')) {
           await newAgentCases(harness)

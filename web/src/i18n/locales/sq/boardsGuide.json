@@ -10,8 +10,9 @@
     "items": [
       "Te <strong>Projektet</strong>, zgjeroni një projekt dhe zgjidhni <strong>Tabelat</strong>. Çdo tabelë shfaqet më poshtë; tabela parazgjedhur e projektit hapet e para.",
       "Në telefon, hapni projektin; tabelat janë një shirit në krye të tabelës. Shihni <phone>Tabelat dhe projektet në telefon</phone>.",
-      "<strong>Krijo të re</strong> → <strong>Biletë</strong> shton një biletë në çdo projekt dhe tabelë nga çdo vend i aplikacionit.",
-      "Kërkimi i një bilete me titullin e saj e hap atë në tabelën e vet."
+      "<strong>Krijo të re</strong> → <strong>Biletë</strong> shfaqet nëse mund të shtoni bileta në një projekt aktiv. Zgjidhni projektin dhe tabelën nga kudo në aplikacion. Nëse ndonjëra nga listat nuk ngarkohet, provoni përsëri pa e mbyllur draftin.",
+      "Kërkimi i një bilete me titullin e saj e hap atë në tabelën e vet.",
+      "Në ueb, <strong>Detyrë e re</strong> shfaqet pasi të ngarkohet një tabelë ku mund të shtoni detyra. Kartat që hapni nga tabela shfaqin fillimisht skedën <strong>Detajet</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Te lista e Projekteve, zgjidhni <strong>+</strong> pranë <strong>Tabelat</strong>. Mund të përdorni edhe <strong>Konfiguro</strong> → <strong>Tabelë e re…</strong> në çdo tabelë, ose <strong>Tabelë e re</strong> te <strong>Cilësimet</strong> → <strong>Tabelat</strong> e projektit.",
       "Jepini një <strong>Emër</strong> dhe, nëse dëshironi, një ikonë. Ikona është mënyra si shfaqet tabela në listën e Projekteve.",
-      "Te <strong>Kolonat</strong>, filloni me kolonat parazgjedhje ose kopjoni kolonat e një tabele tjetër.",
-      "Zgjidhni <strong>Krijo tabelën</strong>. Tabela e re hapet."
+      "Te <strong>Kolonat</strong>, filloni me kolonat parazgjedhje ose kopjoni kolonat e një tabele tjetër aktive në këtë projekt.",
+      "Zgjidhni <strong>Krijo tabelën</strong>. Tabela e re hapet. Fushat janë të kyçura gjatë ruajtjes. Nëse ruajtja dështon, mund t’i ndryshoni të dhënat që futët dhe të provoni përsëri."
     ]
   },
   "boardSettings": {
     "title": "Cilësimet e tabelës",
     "text": [
-      "Hapni një tabelë dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong>. Skedat e saj janë <strong>Të përgjithshme</strong>, <strong>Kolonat</strong>, <strong>Vëzhguesit</strong>, <strong>Etiketat</strong>, <strong>Llojet</strong>, <strong>Burimet e lidhura</strong> dhe <strong>Ndarja</strong>. Te <strong>Të përgjithshme</strong> e riemërtoni tabelën, ndryshoni ikonën e saj, dhe zgjidhni <strong>Bëje parazgjedhje</strong> për ta bërë tabelën që hapet kur hapet projekti.",
+      "Hapni një tabelë dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong>. Skedat e saj janë <strong>Të përgjithshme</strong>, <strong>Kolonat</strong>, <strong>Vëzhguesit</strong>, <strong>Etiketat</strong>, <strong>Llojet</strong>, <strong>Burimet e lidhura</strong> dhe <strong>Ndarja</strong>. Te <strong>Të përgjithshme</strong> e riemërtoni tabelën, ndryshoni ikonën e saj, dhe zgjidhni <strong>Bëje parazgjedhje</strong> për ta bërë tabelën që hapet kur hapet projekti. Nëse cilësimet nuk ngarkohen, provo ta hapësh përsëri të njëjtën tabelë.",
+      "Emri i tabelës mund të ketë deri në 120 karaktere dhe ai i kolonës deri në 80. Në ueb, ndaloni së shkruari për një çast ose shtypni Enter për të ruajtur emrin e ri. Nëse ruajtja dështon, zgjidhni <strong>Provo përsëri</strong>. Në iOS dhe Android, prekni <strong>Ruaj</strong>.",
       "Një mysafir nuk e sheh skedën <strong>Ndarja</strong>. Shihni <share>Ndani një tabelë me një ekip tjetër</share> për atë që bën ajo skedë."
     ]
   },
@@ -61,7 +63,7 @@
       "Te <strong>Cilësimet e tabelës…</strong> → <strong>Të përgjithshme</strong>, zgjidhni <strong>Fshi tabelën</strong> dhe vendosni çfarë ndodh me biletat:"
     ],
     "items": [
-      "<strong>Arkivo tabelën</strong> e ruan tabelën dhe biletat e saj si arkiv vetëm për lexim, te <strong>Cilësimet</strong> → <strong>Tabelat</strong> → <strong>Tabelat e arkivuara</strong>, dhe ndalon sinkronizimin dhe punët e programuara të saj.",
+      "<strong>Arkivo tabelën</strong> e ruan tabelën dhe biletat e saj si arkiv vetëm për lexim, te <strong>Cilësimet</strong> → <strong>Tabelat</strong> → <strong>Tabelat e arkivuara</strong>, dhe ndalon sinkronizimin dhe punët e programuara të saj. Rezultatet e kërkimit dhe lidhjet e ruajtura i hapin biletat e këtij bordi vetëm për lexim.",
       "<strong>Zhvendos te një tabelë tjetër</strong> i zhvendos të gjitha biletat dhe burimet e lidhura te tabela që zgjidhni, duke ruajtur statuset e tyre, pastaj fshin këtë tabelë.",
       "<strong>Fshi të gjitha biletat</strong> fshin tabelën dhe të gjitha biletat e saj, përfshirë komentet, pasi të konfirmoni edhe një herë. Çështjet në GitHub, Jira, Linear ose Trello nuk preken."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfiguro</strong> → <strong>Kartela</strong>, <strong>Rreshta</strong> ose <strong>Listë</strong>. Kartelat shfaq biletat në kolonat e tyre. Rreshtat shfaq një rresht për kartelë. Lista shfaq çdo biletë në një listë të vetme, me biletat e çdo epike nën të; <strong>Palos të gjitha</strong> dhe <strong>Zgjero të gjitha</strong> i palosin ose zgjerojnë epikat.",
       "Filtri i llojit (<strong>Të gjitha llojet</strong>) shfaq një lloj biletë, ose biletat pa <strong>Pa lloj</strong>.",
-      "Filtri i personit të caktuar (<strong>Të gjithë të caktuarit</strong>) shfaq <strong>Çështjet e mia</strong>, <strong>Të pacaktuara</strong> ose biletat e një personi ose agjenti.",
+      "Filtri i personit të caktuar (<strong>Të gjithë të caktuarit</strong>) shfaq <strong>Çështjet e mia</strong>, <strong>Të pacaktuara</strong> ose biletat e një personi ose agjenti. Nëse asnjë kartë nuk përputhet me të dy filtrat, mund të hiqni njërin dhe të mbani tjetrin.",
       "<strong>Konfiguro</strong> → <strong>Shfaq të arkivuarat</strong> shton një kolonë të fundit me punët e anuluara, të dështuara dhe të arkivuara."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Krijoni një biletë",
     "steps": [
-      "Në tabelë, zgjidhni <strong>Detyrë e re</strong>. Nga një vend tjetër, përdorni <strong>Krijo të re</strong> → <strong>Biletë</strong> dhe zgjidhni projektin dhe tabelën.",
-      "Shkruani një <strong>Titull</strong>. Gjithçka tjetër është opsionale: një <strong>Përmbledhje</strong>, një <strong>Përshkrim</strong> (ngjitni ose lëshoni imazhe brenda tij), <strong>Llojin</strong>, <strong>Epikën</strong>, <strong>Prioritetin</strong>, <strong>Personin e caktuar</strong>, <strong>Afatin</strong>, <strong>Etiketat</strong> dhe çdo fushë të personalizuar.",
-      "Zgjidhni <strong>Krijo detyrën</strong>. Biletat shfaqen në kolonën e parë të tabelës."
+      "Në tabelë, zgjidhni <strong>Detyrë e re</strong>. Nga një vend tjetër, përdorni <strong>Krijo të re</strong> → <strong>Biletë</strong> dhe zgjidhni projektin dhe tabelën. Nessie e mban mend zgjedhjen tuaj veçmas për secilin ekip në këtë pajisje.",
+      "Shkruani një <strong>Titull</strong>. Gjithçka tjetër është opsionale: një <strong>Përmbledhje</strong>, një <strong>Përshkrim</strong> (ngjitni ose lëshoni imazhe brenda tij), <strong>Llojin</strong>, <strong>Epikën</strong>, <strong>Prioritetin</strong>, <strong>Personin e caktuar</strong>, <strong>Afatin</strong> dhe <strong>Etiketat</strong>.",
+      "Zgjidhni <strong>Krijo detyrën</strong>. Bileta shfaqet në kolonën e parë të tabelës. Hapni biletën për të plotësuar fushat e personalizuara ose për ta zhvendosur në një kolonë tjetër."
     ],
     "after": [
-      "Nëse mbyllni dialogun para se të krijoni biletën, drafti juaj ruhet për herën tjetër."
+      "Nëse mbyllni dialogun para se të krijoni biletën, drafti juaj ruhet për herën tjetër. Ndërsa Nessie krijon biletën, nuk mund ta ndryshoni ose ta mbyllni draftin. Nëse Nessie nuk mund të konfirmojë krijimin e biletës, kontrolloni tabelën para se të provoni përsëri për të shmangur dublikatat. Nëse ndryshon tabela, zgjidhni përsëri etiketat, llojin dhe epikën.",
+      "Në ueb, ndryshimet në biletë ruhen automatikisht. Nëse një ndryshim nuk ruhet, zgjidhni <strong>Provo përsëri</strong> para se ta mbyllni biletën, edhe nëse një fushë tjetër u ruajt."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentet</strong>: shkruani në kutinë në fund dhe zgjidhni <strong>Posto</strong>. <strong>Bashkëngjit</strong> shton një skedar, ose si dokument ose si bashkëngjitje. Komentet tuaja mund të redaktohen ose fshihen nga menuja e tyre.",
       "<strong>Bashkëngjitjet</strong>: <strong>Ngarko skedarin</strong>, ose lëshoni skedarë mbi listë. Heqja e një skedari e shënon si të hequr, me emrin tuaj dhe një arsye opsionale; ai mund të shkarkohet akoma. Zgjidhni një skedar për ta parë; zëri dhe videoja luhen aty.",
       "<strong>Dokumentet</strong>: lidhni një dokument ose dosje nga Dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>Shënim të ri</strong> ose një <strong>Spreadsheet të ri</strong> që i përket biletës. Zgjidhni një dokument të lidhur për ta hapur te Dokumentet, ku një skedar mund të shkarkohet. Çdo dokument i lidhur e radhit më pas biletën te <strong>Bileta të lidhura</strong>.",
-      "<strong>Etiketat</strong>: zgjidhni ato ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Menaxho etiketat…</strong> hap cilësimet e etiketave të tabelës.",
+      "<strong>Etiketat</strong>: zgjidhni ato ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Menaxho etiketat…</strong> hap cilësimet e etiketave të tabelës. Në një kërkesë nga një burim vetëm për lexim mund të ndryshoni vetëm etiketat e Nessie.",
       "<strong>Aktiviteti</strong>: skeda e tretë e kërkesës rendit çfarë ka ndryshuar dhe kush e ndryshoi, nga më e reja, për sa kohë ekziston kërkesa. Nëse një ndryshim emërton diçka që nuk mund ta hapni më, lista ndalon aty dhe e thotë këtë."
     ]
   },
   "checklist": {
     "title": "Listat e kontrollit",
     "text": [
-      "Një listë kontrolli e ndan një biletë në hapa, secili me vend për atë që u gjet. Personat dhe agjentët që punojnë në biletë i shënojnë hapat si i kryejnë."
+      "Një listë kontrolli e ndan një biletë në hapa, secili me vend për atë që u gjet. Personat dhe agjentët që punojnë në biletë i shënojnë hapat si i kryejnë.",
+      "Nëse bileta është vetëm për lexim, nuk mund ta ndryshoni listën e kontrollit. Nëse lista nuk ngarkohet, provoni përsëri këtu. Nëse krijimi i saj dështon, titulli mbetet në fushë.",
+      "Në ueb, nëse teksti i listës së kontrollit ose i verifikimit nuk ruhet, mund të provoni përsëri edhe pasi të shënoni një kuti. Mund të korrigjoni titullin e një hapi të ri përpara se të provoni përsëri."
     ],
     "steps": [
       "Hapni biletën dhe zgjidhni skedën <strong>Lista e kontrollit</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Verifikimet nuk e zhvendosin kurrë një biletë: mund ta zhvendosni te E kryer me verifikimet ende të pashënuara. Zgjedhja e një lidhjeje dokumenti e hap dokumentin te Dokumentet, ku një skedar mund të shkarkohet; një lidhje nuk i jep askujt qasje në një dokument që nuk mund ta hapte më parë.",
-      "Një rrjedhë pune është më e rreptë. Nuk mund ta zhvendosë një biletë në Done ndërsa një Eval është i pashënuar, përveç nëse kjo ishte lejuar në rrjedhën e punës me një arsye, që postohet te biletë. Evals që kontrollojnë faqen live e mbajnë biletën jashtë Done për të gjithë derisa të kalojnë. <live>Verifikimi live</live> shpjegon si t’i konfiguroni."
+      "Një rrjedhë pune është më e rreptë. Nuk mund ta zhvendosë një biletë në Done ndërsa një Eval është i pashënuar, përveç nëse kjo ishte lejuar në rrjedhën e punës me një arsye, që postohet te biletë. Evals që kontrollojnë faqen live e mbajnë biletën jashtë Done për të gjithë derisa të kalojnë. <live>Verifikimi live</live> shpjegon si t’i konfiguroni.",
+      "Nëse verifikimet nuk ngarkohen, zgjidhni Provo përsëri. Nëse shtimi i një verifikimi në ueb dështon, mund të ndryshoni titullin ose metodën përpara se të provoni përsëri. Nëse një lidhje nuk ruhet në ueb, hapni sërish redaktuesin, korrigjoni lidhjen dhe provoni përsëri."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Një biletë përfundon kur arrin në një kolonë <strong>E kryer</strong>.",
       "<strong>Konfiguro</strong> → <strong>Arkivo të gjitha të kryerat</strong> ose <strong>Arkivo ato më të vjetra se një javë</strong> i heq biletat e përfunduara nga E kryer. Ato mbeten të kryera dhe kthehen me <strong>Shfaq të arkivuarat</strong>, ku <strong>Hiqe nga arkivi</strong> kthen një bilete.",
-      "<strong>Anulo detyrën</strong>, në fund të një biletë, e heq nga tabela. Një biletë e anuluar ose e dështuar mund të rikthehet me <strong>Rikthe</strong>."
+      "<strong>Anulo detyrën</strong>, në fund të një biletë, e heq nga tabela. Një biletë e anuluar ose e dështuar mund të rikthehet me <strong>Rikthe</strong>. Biletat që kanë dështuar kthehen te “Në vazhdim”. Për të anuluar një biletë të përfunduar, fillimisht zhvendose në një kolonë aktive."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Një epikë është një biletë që mban biletat e tjera në të njëjtën tabelë, që një pjesë më e madhe pune të ndiqet si një e vetme. Një lloj është ose një biletë standarde ose një epikë, dhe zgjidhet kur krijohet lloji."
     ],
     "items": [
-      "Për ta vendosur një biletë në një epikë, zgjidhni <strong>Epikën</strong> te biletë, ose tërhiqni kartelën e saj mbi kartelën e epikës.",
-      "Një epikë shfaq <strong>Biletat në këtë epikë</strong> dhe sa prej tyre janë të kryera. <strong>Shto biletë</strong> krijon një të re brenda saj; <strong>Shto ekzistuese…</strong> sjell brenda një biletë që është tashmë në tabelë.",
-      "Një epikë nuk mund të jetë brenda një epike tjetër."
+      "Për ta vendosur një biletë në një epikë, zgjidhni <strong>Epikën</strong> te biletë, ose tërhiqni kartelën e saj mbi kartelën e epikës. Shkruaj të paktën dy karaktere ose numrin e kërkesës dhe zgjidh nga rezultatet e reja.",
+      "Një epikë shfaq <strong>Biletat në këtë epikë</strong> dhe sa prej tyre janë të kryera. <strong>Shto biletë</strong> krijon një të re brenda saj; <strong>Shto ekzistuese…</strong> sjell brenda një biletë që është tashmë në tabelë. Biletat ngarkohen nga 25 njëherësh. Nëse faqja tjetër nuk ngarkohet, provoni përsëri në fund të listës. Për ta lëvizur një biletë lart ose poshtë, përdorni shigjetat përkrah saj ose hapni menynë e saj në telefon.",
+      "Një epikë nuk mund të jetë brenda një epike tjetër. Nuk mund të shtoni bileta në një epikë që ka dështuar, është anuluar ose është arkivuar."
     ]
   },
   "dependencies": {
     "title": "Varësitë",
     "text": [
-      "Një varësi tregon se një biletë pret një tjetër. Një biletë mund të varet nga disa të tjera dhe disa mund të varen prej saj, edhe mes projekteve të ekipit tuaj."
+      "Një varësi tregon se një biletë pret një tjetër. Një biletë mund të varet nga disa të tjera dhe disa mund të varen prej saj, edhe mes projekteve të ekipit tuaj.",
+      "Rezultatet e kërkimit tregojnë kolonën e tabelës ku ndodhet çdo biletë ose statusin e saj nëse nuk ndodhet në asnjë kolonë. Nëse nuk mund të shtoni një varësi, dritarja e kërkimit qëndron e hapur dhe tregon arsyen."
     ],
     "steps": [
       "Hapni biletën dhe gjeni <strong>Varet nga</strong>.",
-      "Zgjidhni <strong>Shto varësi</strong>, kërkoni sipas titullit ose numrit dhe zgjidhni një biletë. Përsëriteni për secilën.",
+      "Zgjidhni <strong>Shto varësi</strong>, kërkoni sipas titullit ose numrit dhe zgjidhni një biletë. Përsëriteni për secilën. Nëse kërkimi dështon, provoni përsëri pa e shkruar tekstin nga e para.",
       "Për të hequr një varësi, zgjidhni <strong>Hiq</strong> pranë saj (një kryq në telefon)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiketat",
     "text": [
-      "Etiketat janë shenja për renditjen e biletave: një dyqan, një klient, një ekip. Ato i përkasin tabelës. Shtojini nga një biletë, ose te <strong>Cilësimet e tabelës…</strong> → <strong>Etiketat</strong> me <strong>Etiketë e re</strong>, ku secila mund të riemërtohet, ri-ngjyroset ose fshihet."
+      "Etiketat janë shenja për renditjen e biletave: një dyqan, një klient, një ekip. Ato i përkasin tabelës. Shtojini nga një biletë, ose te <strong>Cilësimet e tabelës…</strong> → <strong>Etiketat</strong> me <strong>Etiketë e re</strong>, ku secila mund të riemërtohet, ri-ngjyroset ose fshihet. Në një kërkesë në ueb, shkruani një pjesë të emrit për të kërkuar mes etiketave të tabelës para se të krijoni një të re. Nëse një etiketë në draft nuk është më e disponueshme, hiqeni para se të krijoni biletën. Në telefon, hapni etiketat e kërkesës dhe shkruani emrin e etiketës së parë. Në ueb, zgjidhni një etiketë ose shtypni Enter për ta krijuar dhe pastaj shkruani emrin tjetër. Lista mbyllet kur kalon te një fushë tjetër."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Për një zgjedhje, shtoni opsionet. Aktivizoni <strong>Shfaq në kartelë</strong> për ta parë vlerën në tabelë."
     ],
     "after": [
-      "Lloji i një fushe nuk mund të ndryshojë pasi ekziston; shtoni një fushë të re. Fshirja e një fushe heq vlerën e saj nga çdo biletë e projektit."
+      "Lloji i një fushe nuk mund të ndryshojë pasi ekziston; shtoni një fushë të re. Fshirja e një fushe heq vlerën e saj nga çdo biletë e projektit. Një opsion i hequr nga lista mbetet i dukshëm në biletat ku është ruajtur derisa ta fshish ose ta zëvendësosh."
     ]
   },
   "agents": {

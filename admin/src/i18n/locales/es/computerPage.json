@@ -46,6 +46,8 @@
   "back": "Volver a Ordenadores",
   "fallbackTitle": "Ordenador",
   "loading": "Cargando el ordenador…",
+  "agentsLoadFailed": "No se ha podido cargar el acceso de los agentes.",
+  "sharingLoadFailed": "No se ha podido cargar la configuración de uso compartido.",
   "loadFailed": "No se ha podido cargar este ordenador.",
   "staleBuild": "Esta versión de Nessie es más antigua que el servidor con el que habla, así que no puede leer este ordenador. Actualiza o reinstala Nessie Desktop.",
   "missing": "No se ha encontrado este ordenador, o ya no puedes verlo.",

@@ -4,7 +4,7 @@
     "find": {
       "title": "On trobar-la",
       "items": [
-        "Obre <strong>Docs</strong> i tria <strong>Taules</strong> a la primera columna. Les taules d'un projecte són dins d'aquest projecte: obre els seus <strong>Docs</strong> i tria <strong>Taules</strong> a dalt.",
+        "Obre <strong>Docs</strong> i tria <strong>Taules</strong> a la primera columna. Les taules d'un projecte són dins d'aquest projecte: obre els seus <strong>Docs</strong> i tria <strong>Taules</strong> a dalt. Si no es carrega la llista de taules actuals o suprimides recentment, torna-ho a provar a la mateixa pàgina.",
         "A Docs, un spreadsheet, un fitxer CSV o un fitxer Excel obert té <strong>Fes una taula amb això</strong> entre les seves accions. Obre la importació amb aquest fitxer seleccionat.",
         "Quan un agent crea o canvia una taula en una conversa, publica una targeta amb <strong>Obre la taula</strong>."
       ]
@@ -24,7 +24,7 @@
         "Prem <strong>Crea la taula</strong>. La taula s'obre amb tres columnes que pots reanomenar o treure: Nom, Notes i Fet."
       ],
       "after": [
-        "La primera taula que fa el teu equip triga uns segons més mentre Nessie mostra <strong>S'estan preparant les Taules per al vostre equip…</strong>. Ningú no ha de prémer res."
+        "La primera taula que fa el teu equip triga uns segons més mentre Nessie mostra <strong>S'estan preparant les Taules per al vostre equip…</strong>. Ningú no ha de prémer res. Si hi tornes després d’un error de configuració, tria «Torna-ho a provar» per obrir un formulari nou."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Obre <strong>Taules</strong> a Docs i prem <strong>Importa</strong>, o fes servir <strong>Fes una taula amb això</strong> en un fitxer de Docs.",
         "A <strong>On és la llista?</strong>, tria <strong>Puja un fitxer</strong> per a un CSV o un Excel, o <strong>Tria de Documents</strong>. Per a un fitxer Excel amb diversos fulls, tria'n un a <strong>Quin full?</strong>.",
-        "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis. Si el fitxer no té fila d'encapçalaments, desactiva <strong>La primera fila conté els encapçalaments</strong>. Aleshores la primera fila s'importa com una fila més, i les columnes es diuen Columna 1, Columna 2 i així successivament fins que les canviïs de nom.",
+        "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis. Si el fitxer no té fila d'encapçalaments, desactiva <strong>La primera fila conté els encapçalaments</strong>. Aleshores la primera fila s'importa com una fila més, i les columnes es diuen Columna 1, Columna 2 i així successivament fins que les canviïs de nom. Pots canviar la configuració de la fila de capçaleres fins que iniciïs la importació.",
         "Indica el <strong>Nom de la taula</strong>, tria qui la pot veure i canviar i prem el botó <strong>Importa</strong> que mostra el recompte de files. Comprova l’audiència de la taula abans d’importar des d’un document restringit.",
         "Pots sortir de la pàgina mentre dura la importació. Si perds l’accés a l’equip, la importació s’atura. Les files que ja s’han importat es queden a la taula."
       ],
       "after": [
-        "Quan acabi la importació, comprova quantes files s’han importat o omès i tria <strong>Obre la taula</strong>."
+        "Si no es carreguen els espais de documents o els fitxers que contenen, torna-ho a provar al mateix selector. Quan acabi la importació, comprova quantes files s’han importat o omès i tria <strong>Obre la taula</strong>. Si no es carrega la previsualització, la taula de destinació o el progrés de la importació, torna-ho a provar. No s’iniciarà una segona importació. A l’aplicació mòbil, si tanques la previsualització i tornes a obrir la importació, tria el fitxer de nou."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Edita files i columnes",
       "items": [
-        "<strong>Cel·les.</strong> Fes clic en una cel·la per seleccionar-la. Escriu, prem Intro o fes doble clic per editar-la. Intro desa i baixa, Tab desa i va a la dreta, Esc deixa el valor tal com estava. Copiar i enganxar funcionen per a una cel·la i per a un bloc de cel·les.",
-        "<strong>Files.</strong> <strong>Afegeix fila</strong> afegeix una fila i posa el cursor a la primera cel·la. Marca files al marge esquerre per esborrar-les o exportar-les juntes.",
-        "<strong>Columnes.</strong> El <strong>+</strong> al final de la capçalera afegeix una columna. El menú de cada columna ordena, filtra, amaga, insereix una columna al costat, l'edita o l'elimina. Arrossega una capçalera per moure una columna, o la seva vora per ampliar-la.",
+        "<strong>Cel·les.</strong> Fes clic en una cel·la per seleccionar-la. Escriu, prem Intro o fes doble clic per editar-la. Intro desa i baixa, Tab desa i va a la dreta, Esc deixa el valor tal com estava. Copiar i enganxar funcionen per a una cel·la i per a un bloc de cel·les. Si la fila es mou mentre escrius, el canvi es manté a la mateixa fila. Si una actualització separa les cel·les seleccionades, es desfà la selecció. Al web, en obrir el filtre es desa el canvi a la cel·la si el valor és vàlid.",
+        "<strong>Files.</strong> <strong>Afegeix fila</strong> afegeix una fila i posa el cursor a la primera cel·la. Marca files al marge esquerre per esborrar-les o exportar-les juntes. Si la primera cel·la és una casella de selecció, queda buida fins que la marquis. Pots emplenar una fila nova encara que la cerca no trobi res. La fila nova continua visible mentre es carreguen més files.",
+        "Al web, si comenceu a editar una altra fila mentre es desa la nova, el cursor es queda al camp que editeu.",
+        "A iOS i Android, la finestra de confirmació de la supressió es tanca si canvien la cerca, la vista o les files seleccionades.",
+        "<strong>Columnes.</strong> El <strong>+</strong> al final de la capçalera afegeix una columna. El menú de cada columna ordena, filtra, amaga, insereix una columna al costat, l'edita o l'elimina. Arrossega una capçalera per moure una columna, o la seva vora per ampliar-la. Fes clic al nom de la columna per canviar-lo. Escriure-hi o enganxar-hi text no modifica les cel·les seleccionades.",
         "<strong>Tipus.</strong> Una columna és Text, Text llarg, Número, Número enter, Sí/No, Data, Data i hora, Opció, Correu, Enllaç o Telèfon. <strong>No pot estar buida</strong> i <strong>Sense duplicats</strong> són dos interruptors a la configuració de la columna.",
-        "<strong>Un valor que no encaixa</strong> deixa la cel·la oberta amb el motiu a sota, per exemple «Això no és un número».",
+        "<strong>Un valor que no encaixa</strong> deixa la cel·la oberta amb el motiu a sota, per exemple «Això no és un número». Al telèfon, corregiu el valor al mateix camp i toqueu un altre camp per desar-lo. Al web, corregeix el valor o prem Escape abans de canviar el filtre o la vista.",
         "<strong>Canviar el tipus d'una columna</strong> primer t'indica si tots els valors es poden convertir, o quants es buidarien, amb <strong>Mostra aquestes files</strong> per veure'ls.",
         "<strong>Algú altre ha canviat la fila primer.</strong> La cel·la mostra l'últim valor i un missatge diu qui l'ha canviat. <strong>Fes servir la meva</strong> torna a posar el teu valor."
       ]
@@ -89,7 +91,7 @@
         "<strong>Ordena</strong> ordena les files per fins a tres columnes.",
         "<strong>Columnes</strong> mostra i amaga columnes.",
         "<strong>Resum</strong> agrupa les files per una a tres columnes i mostra, per a cada grup, el <strong>Nombre de files</strong> i, si vols, totals, mitjanes, el valor més baix o el més alt, o quants valors diferents té una columna. Fes clic en un grup per veure'n les files.",
-        "<strong>Cerca en aquesta taula</strong> troba les files on alguna columna de text conté el que escriguis.",
+        "<strong>Cerca en aquesta taula</strong> troba les files on alguna columna de text conté el que escriguis. Quan canvies la cerca o el filtre, es desfà la selecció de files.",
         "La línia sota la graella pot mostrar un total per a cada columna: <strong>Afegeix un total</strong>, i després tria Omplert, Buit, Valors diferents, Total, Mitjana, Mínim o Màxim. Compta les files que mostren el filtre i la cerca.",
         "<strong>Dates en un filtre.</strong> Una columna de data també pot ser <strong>aquesta setmana</strong>, <strong>aquest mes</strong>, <strong>el mes passat</strong> o <strong>en els últims… dies</strong>.",
         "<strong>Dates en un resum.</strong> Quan agrupes per una columna de data, tria <strong>per dia</strong>, <strong>per setmana</strong>, <strong>per mes</strong> o <strong>per any</strong>. Comença per mes."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Desa una vista",
       "text": [
-        "Quan hi ha un filtre, un ordre o un resum activat, apareix <strong>Desa com a vista</strong> a la barra. Posa-li un nom, per exemple «Per investigar». Apareix com una pestanya sobre la graella, al costat de <strong>Totes les files</strong>, per a tothom que pugui veure la taula. El menú d'una vista la reanomena, l'actualitza amb el que es mostra o l'esborra. Esborrar una vista mai no esborra files."
+        "Quan hi ha un filtre, un ordre o un resum activat, apareix <strong>Desa com a vista</strong> a la barra. Posa-li un nom, per exemple «Per investigar». Apareix com una pestanya sobre la graella, al costat de <strong>Totes les files</strong>, per a tothom que pugui veure la taula. El menú d'una vista la reanomena, l'actualitza amb el que es mostra o l'esborra. Esborrar una vista mai no esborra files. Quan canvies de pestanya i hi tornes, la vista recupera els filtres i la cerca desats.",
+        "Al web i a les aplicacions, la cerca, els filtres i l’ordre es mantenen quan canvies el nom de la vista o l’amplada d’una columna, o hi afegeixes un total. Quan deses o actualitzes una vista, tothom qui pot obrir la taula veu la cerca desada."
       ]
     },
     "export": {
       "title": "Exporta",
       "steps": [
-        "Obre el menú <strong>Més</strong> de la taula i tria <strong>Exporta</strong>, o prem <strong>Exporta aquestes files</strong> després d'una pregunta.",
-        "Tria les files que es mostren o tota la taula, i Excel o CSV.",
+        "Obre el menú <strong>Més</strong> de la taula i tria <strong>Exporta</strong>, o prem <strong>Exporta aquestes files</strong> després d'una pregunta. En exportar les files que es mostren, s’utilitzen la cerca i els filtres actius en obrir la finestra d’exportació.",
+        "Tria les files que es mostren o tota la taula, i Excel o CSV. Trieu les files que es mostren per conservar l’ordre i excloure les columnes amagades. Si la selecció és massa gran, selecciona menys files o filtra la taula i exporta les files que es mostren.",
         "Prem <strong>Exporta</strong>. El fitxer es descarrega; un de gran mostra primer <strong>S'està preparant el fitxer…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Una taula pertany a tot l'equip tret que la limitis a un projecte. Llavors la pot veure qui pugui veure aquell projecte: tothom de l'equip en un projecte públic, els membres del projecte i els propietaris i administradors de l'organització en un de protegit.",
         "Qui pot veure una taula en pot canviar les files i les columnes. L'historial i desfer són la xarxa de seguretat.",
-        "Per canviar qui pot veure una taula, obre el seu menú <strong>Més</strong>, tria <strong>Configuració de la taula</strong> i canvia <strong>Qui la pot veure i canviar</strong>. Obrir la taula d'un projecte a tot l'equip només s'ofereix a qui pot canviar aquell projecte, i només una persona ho pot fer, mai un agent.",
+        "Per canviar qui pot veure una taula, obre el seu menú <strong>Més</strong>, tria <strong>Configuració de la taula</strong> i canvia <strong>Qui la pot veure i canviar</strong>. Obrir la taula d'un projecte a tot l'equip només s'ofereix a qui pot canviar aquell projecte, i només una persona ho pot fer, mai un agent. Per limitar l’accés a un projecte, tria’n el nom a la llista. Obrir la llista no canvia l’accés.",
         "Una taula que algú no pot veure no apareix a la seva llista. Els equips mai no veuen les taules dels altres."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "A <strong>Documents</strong>, obre <strong>Taules</strong> i escriu a <strong>Cerca una taula pel nom</strong>, i després obre la taula.",
         "Per canviar-li el nom, prem el nom de dalt, escriu el nou i prem Intro. El nom també es pot canviar a <strong>Més</strong> → <strong>Configuració de la taula</strong>.",
-        "Per enviar-li algú, tria <strong>Més</strong> → <strong>Copia l’enllaç</strong>. Encara necessita accés a la taula per obrir-la.",
+        "Per enviar-li algú, tria <strong>Més</strong> → <strong>Copia l’enllaç</strong>. Encara necessita accés a la taula per obrir-la. L’enllaç obre la vista desada seleccionada a les taules de l’equip. No inclou les cerques ni els canvis de filtre sense desar.",
         "Per suprimir-la, tria <strong>Més</strong> → <strong>Suprimeix la taula</strong> i confirma."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Desfer i historial",
       "items": [
-        "Les files esborrades, les columnes eliminades i les taules esborrades es guarden durant 30 dies i es poden restaurar, tant si les ha esborrat una persona com un agent.",
-        "<strong>Historial</strong>, al menú <strong>Més</strong> de la taula, llista cada canvi, el més nou primer: qui ha canviat què i quan. Una entrada de files esborrades o d'una columna eliminada té <strong>Restaura</strong>. Per veure els canvis anteriors, feu servir el botó al peu de l’historial.",
+        "Les files esborrades, les columnes eliminades i les taules esborrades es guarden durant 30 dies i es poden restaurar, tant si les ha esborrat una persona com un agent. Si no es poden restaurar totes les files, Nessie indica quantes se n’han restaurat i el motiu de l’error.",
+        "<strong>Historial</strong>, al menú <strong>Més</strong> de la taula, llista cada canvi, el més nou primer: qui ha canviat què i quan. Una entrada de files esborrades o d'una columna eliminada té <strong>Restaura</strong>. Per veure els canvis anteriors, feu servir el botó al peu de l’historial. Si no es carrega una fila o els canvis anteriors, torna-ho a provar sense sortir de la pàgina. Les entrades ja visibles es mantenen.",
         "<strong>Esborrat recentment</strong>, sota la llista de Taules quan té alguna cosa, llista les taules esborrades amb <strong>Restaura</strong>. Els propietaris i administradors de l'organització també poden <strong>Esborra-ho tot per sempre</strong>, cosa que no es pot desfer."
       ]
     },

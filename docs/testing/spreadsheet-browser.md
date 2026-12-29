@@ -40,6 +40,57 @@ test/spreadsheet-pane.test.tsx` from `admin/`. `SPREADSHEET_EVIDENCE_DIR` keeps
 their screenshots outside the checkout. The folder welcome journey also checks
 all three creation doorways and their absence for readers.
 
+In the shell fixture, open Find and replace. Replace all occurrences of
+North with Northern. Expect one replacement. Search for SUM, check that
+replacement is disabled, then enable formula search and replace SUM with
+`SUM(((`. The warning should identify Sheet1!B6, report zero changes and keep
+the panel open. These synthetic POST replies cover the result display.
+Check journal replay separately in a live workbook.
+
+Select A2:A3 in the same workbook. Open Find with Ctrl+F and choose
+Specific range. Searching for `th` should find North and South. Press Enter
+in Find to reach South, then Enter on Replace to change only A3. A further
+search for North must still find A2. Replace all must send A2:A3. Changing
+the Find field disables both writes until the current search completes.
+
+Open the shell with `?open=1&readonly=1&history=retry` and choose History.
+The first read fails. Retry should recover three downloadable versions in
+the same panel, with no Restore buttons. With `history=empty`, a successful
+read should show an empty history without directing viewers to Save version.
+Documents and files use the same loading and retry control.
+
+In the unfiltered shell, search for `North[` with regular expressions on.
+The alert must explain the incomplete pattern. Both replacement buttons
+stay disabled, then switching regular expressions off clears the alert.
+Successful and partly refused replacements must announce a status.
+Changing the search must clear that status before the next replacement.
+On iOS and Android, step to a match and change the term, scope or a search
+option with reads delayed. The old cell highlight must clear immediately.
+Previous, Next and both replacement actions stay disabled until fresh matches
+arrive. Changing only the replacement keeps the current match. Test with
+`mobile/test/docs-native/run.mjs` and the Android `DocsSheetFindTest`.
+
+The desktop large-snapshot case finds `Unlabelled entry` in GW21 with
+column A blank. It distinguishes exactly 200 matches from 200+ before
+searching the 250 synthetic rows for `Synthetic import record` and
+choosing Replace all. The bounded result must
+show the applied count and say that more matches remain. Check the same
+on iOS and Android. Exactly 200 matching cells should finish normally.
+When the response includes both refused formulas and `truncated: true`,
+keep the refused addresses and show the remaining-matches warning too.
+
+The shell's `?open=1&readonly=1&download=retry` scene refuses version
+downloads and the first CSV export. Check that each failure is visible on
+the requested version or in the open export dialog. Repeat the CSV export
+and check its filename, bytes and sheet index. The file history check in
+`knowledge-document-ux` retries a refused download against the original PNG.
+
+In `?open=1&writes=retry`, the first named save and the first restore of
+each version fail. Check that the notice stays available, a failed save
+keeps the name, and History shows the restore error inside the confirmation.
+The next attempt should submit the same name or version ID. The fixture
+records writes in memory. Workbook reconstruction belongs to the live suite.
+
 ## Classic white workbook
 
 The same local headless `test:e2e:spreadsheet-shell` journey checks that the
@@ -48,6 +99,10 @@ uploaded and organisation themes on desktop and phone. It samples an empty cell
 on the real canvas and switches themes while a cell edit is open. The edit must
 remain open with its text intact. Fullscreen uses the same white workbook;
 Nessie's surrounding page and dialogs retain the selected theme.
+Check the fullscreen control's name and tooltip change from “Fill the
+window with the grid” to “Exit fullscreen” as the pressed state turns on.
+Leave with Escape and with the exit button on separate passes. Both must
+restore the original action.
 
 Capture matching Before/After screenshots at 1280 and 390 px under a dark theme,
 a tinted light theme and an uploaded palette. Keep them in

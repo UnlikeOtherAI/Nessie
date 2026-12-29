@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "DeepCRM access checks cover email and Clients channels",
+  "changes": [
+    "The agent access fixture models an unconfigured mailbox and an empty channel list. It checks the shared agent, a read-only agent and the Personal Assistant, and still fails on unexpected requests."
+  ]
+}

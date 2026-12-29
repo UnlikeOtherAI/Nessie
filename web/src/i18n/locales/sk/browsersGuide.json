@@ -17,7 +17,7 @@
       "Každý Mac alebo počítač so systémom Windows, kde ste prihlásený do Nessie, a každý prehliadač Kelpie prihlásený vaším účtom, je v zozname pre vás. Zoznam vidíte len vy."
     ],
     "steps": [
-      "Otvorte <strong>Vaše nastavenia</strong> › <strong>Pripojené účty</strong> › <strong>Prehliadače</strong>. Pri <strong>Vyberte prehliadač</strong> môžete tiež stlačiť <strong>Spravovať prehliadače</strong>.",
+      "Otvorte <strong>Vaše nastavenia</strong> › <strong>Pripojené účty</strong> › <strong>Prehliadače</strong>. Pri <strong>Vyberte prehliadač</strong> môžete tiež stlačiť <strong>Spravovať prehliadače</strong>. Ak sa zoznam prehliadačov alebo aktivita nenačíta, vyberte <strong>Skúsiť znova</strong>. Zoznam sa obnoví bez opakovania akcií.",
       "V časti <strong>Vaše prehliadače</strong> stlačte <strong>Odpojiť</strong> pri prehliadači, ktorý už Nessie nemá používať, a potvrďte. Prehliadač prestane prijímať úlohy od Nessie a práca, ktorá v ňom beží, sa zastaví.",
       "Ak ho chcete znovu použiť, stlačte <strong>Povoliť pripojenie</strong>. Kým sa tento počítač znovu nepripojí, zobrazí sa ako offline.",
       "V časti <strong>Aktivita vašich prehliadačov</strong> skontrolujte, čo vaše prehliadače urobili v tíme, v ktorom ste, a pri práci, ktorá ešte beží, stlačte <strong>Zastaviť</strong>."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Pred použitím cloudového prehliadača",
     "steps": [
-      "Superužívateľ inštancie Nessie nastaví zdieľaný účet Browserbase v časti <strong>Superužívatelia → Cloudové prehliadače</strong>. Účet dodáva Nessie, takže ho nepripájate a API kľúč nepotrebujete. Predplatený zostatok skontrolujte v časti <strong>Kredity a fakturácia</strong>. Čas prehliadača sa účtuje za každú začatú minútu podľa ceny zobrazenej v nastaveniach prehliadača. Pevný mesačný poplatok hradí Nessie.",
+      "Superužívateľ inštancie Nessie nastaví zdieľaný účet Browserbase v časti <strong>Superužívatelia → Cloudové prehliadače</strong>. Účet dodáva Nessie, takže ho nepripájate a API kľúč nepotrebujete. Predplatený zostatok skontrolujte v časti <strong>Kredity a fakturácia</strong>. Čas prehliadača sa účtuje za každú začatú minútu podľa ceny zobrazenej v nastaveniach prehliadača. Pevný mesačný poplatok hradí Nessie. Formulár pre superpoužívateľa upozorní na chýbajúci kľúč API alebo ID projektu.",
       "Ak prehliadač oznámi, že treba vyriešiť fakturáciu, vyberte <strong>Otvoriť fakturáciu</strong> alebo kontaktujte správcu svojej organizácie.",
       "Zapnite <strong>Prehliadač</strong> v časti agenta <strong>Rozšírené</strong> → <strong>Prístup</strong>, ak chcete povoliť platené prehliadanie v cloude.",
       "Raz sa prihláste do účtov, ktoré má agent používať, ako je opísané v <signIn>Prihlásenia a heslá</signIn>."

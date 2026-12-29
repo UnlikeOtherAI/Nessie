@@ -1,6 +1,7 @@
 {
   "title": "Risposte automatiche",
   "loading": "Caricamento autorizzazione…",
+  "readFailed": "Impossibile verificare l’autorizzazione.",
   "failed": "Impossibile verificare o salvare l’autorizzazione. Riprova.",
   "project": "Informazioni del progetto",
   "noProject": "Nessuna ulteriore informazione del progetto",

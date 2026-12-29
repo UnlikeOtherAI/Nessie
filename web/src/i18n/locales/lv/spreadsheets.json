@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formulas un formatējums.</strong> Formulas, skaitļu formāti, fonti, krāsas, robežas, saldētas rindas un kolonnas un vairākas lapas vienā spreadsheet darbojas. <strong>Formāts</strong> parāda vai slēpj formatēšanas rīkjoslu.",
         "<strong>Kārtošana.</strong> Atlasiet diapazonu un nospiediet <strong>Kārtot…</strong>. Kārtojiet pēc vienas vai vairākām kolonnām un atzīmējiet <strong>Datiem ir galvenes rinda</strong>, lai virsraksti paliktu augšā.",
-        "<strong>Filtrs.</strong> <strong>Filtrs</strong> pievieno filtru katrai kolonnai. Filtrējiet pēc vērtībām, kuras atzīmējat, vai pēc nosacījuma, piemēram, <strong>Lielāks par</strong> vai <strong>Teksts satur</strong>. Josla virs režģa uzskaita izmantotos filtrus; <strong>Notīrīt visu</strong> tos noņem. Pēc vērtību maiņas <strong>Piemērot vēlreiz</strong> pārbauda rindas pret filtriem vēlreiz.",
-        "<strong>Meklēt &amp; aizstāt.</strong> Meklējiet šajā lapā, visās lapās vai diapazonā, ar iespējām saskaņot reģistru, saskaņot veselas šūnas, meklēt formulās vai izmantot regulārās izteiksmes.",
-        "<strong>Pilnekrāns.</strong> Aizpilda logu ar režģi.",
+        "<strong>Filtrs.</strong> <strong>Filtrs</strong> pievieno filtru katrai kolonnai. Filtrējiet pēc vērtībām, kuras atzīmējat, vai pēc nosacījuma, piemēram, <strong>Lielāks par</strong> vai <strong>Teksts satur</strong>. Josla virs režģa uzskaita izmantotos filtrus; <strong>Notīrīt visu</strong> tos noņem. Pēc vērtību maiņas <strong>Piemērot vēlreiz</strong> pārbauda rindas pret filtriem vēlreiz. Pirmajam filtram atlasiet diapazonu kopā ar virsrakstu rindu vai vienu šūnu, lai izmantotu visu lapu.",
+        "<strong>Meklēt &amp; aizstāt.</strong> Meklējiet šajā lapā, visās lapās vai diapazonā, ar iespējām saskaņot reģistru, saskaņot veselas šūnas, meklēt formulās vai izmantot regulārās izteiksmes. Redzēsiet mainīto šūnu skaitu un līdz trim to šūnu adresēm, kuras neizdevās mainīt. Pirms meklēšanas atvēršanas atlasiet diapazonu. Pārejot no viena rezultāta uz citu, diapazons nemainās. Funkcija „Aizstāt visus” vienlaikus apstrādā līdz 200 atbilstošām šūnām. Ja vēl ir atbilstības, izvēlieties mazāku diapazonu. Meklēšana ietver arī rindas, kurās A kolonnas šūna ir tukša. Pēc meklēšanas nosacījumu maiņas pirms aizstāšanas sagaidiet jaunos rezultātus.",
+        "<strong>Pilnekrāns.</strong> Aizpilda logu ar režģi. Lai atgrieztos, nospiediet to pašu pogu vai taustiņu Esc.",
         "<strong>Tālrunī vai planšetdatorā.</strong> Lietotnēs pieskarieties šūnai, lai to atlasītu, un pieskarieties vēlreiz, lai to rediģētu. Velciet apaļos rokturus, lai atlasītu diapazonu, vai pieskarieties galvenei, lai atlasītu visu rindu vai kolonnu. Rakstot formulu, pieskāriens šūnai ievieto tās adresi. Lai mainītu kolonnas platumu, atlasiet kolonnu un velciet rokturi tās galvenē.",
         "Ielīmējot diapazonu mobilajā lietotnē, tukšās šūnas dzēš atbilstošo mērķa šūnu saturu. Ja meklējat tikai vienā lapā, meklēšana turpinās nākamajā atvērtajā lapā."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheetam nav melnraksta un nav Publicēt: kas ierakstīts, tiek saglabāts uzreiz. Versijas ir jūsu drošības tīkls."
       ],
       "items": [
-        "<strong>Saglabāt versiju</strong> saglabā nosauktu versiju, uz kuru varat atgriezties.",
-        "Nessie arī pats saglabā versiju pirms jebkuras destruktīvas darbības, piemēram, rindu dzēšanas, pēc dažām klusām minūtēm un ik pēc 200 rediģējumiem. Joslā ir teikts, kas notika un kas to izdarīja, un blakus ir <strong>Atjaunot</strong>.",
-        "<strong>Vēsture</strong> uzskaita versijas. Lejupielādējiet jebkuru no tām kā .xlsx vai atjaunojiet vienu; pašreizējais stāvoklis vispirms tiek saglabāts kā versija, tāpēc atjaunošana nekad neko nezaudē."
+        "<strong>Saglabāt versiju</strong> saglabā nosauktu versiju, uz kuru varat atgriezties. Ja saglabāšana neizdodas, ievadītais nosaukums paliek. Ja atjaunošana neizdodas, mēģiniet vēlreiz paziņojumā vai apstiprinājuma logā. Nosaukuma lauks katru reizi ir tukšs. Ja to atstājat tukšu, Nessie izmanto noklusējuma nosaukumu jūsu valodā.",
+        "Nessie arī pats saglabā versiju pirms jebkuras destruktīvas darbības, piemēram, rindu dzēšanas, pēc dažām klusām minūtēm un ik pēc 200 rediģējumiem. Paziņojumā redzams, kas ir mainīts un kurš to izdarīja. Poga <strong>Atjaunot</strong> ir redzama tikai tad, ja varat rediģēt izklājlapu.",
+        "<strong>Vēsture</strong> uzskaita versijas. Lejupielādējiet jebkuru no tām kā .xlsx vai atjaunojiet vienu; pašreizējais stāvoklis vispirms tiek saglabāts kā versija, tāpēc atjaunošana nekad neko nezaudē. Ja vēsture netiek ielādēta, mēģiniet vēlreiz tajā pašā panelī."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Nospiediet <strong>Eksportēt</strong>.",
         "Izvēlieties <strong>Excel darbgrāmata (.xlsx) — visas lapas</strong> vai <strong>CSV (.csv) — viena lapa, vērtības kā parādītas</strong>, un lapu.",
-        "Nospiediet <strong>Lejupielādēt</strong>."
+        "Nospiediet <strong>Lejupielādēt</strong>. Ja eksportēšana neizdodas, formāts un lapa paliek atlasīti."
       ],
       "after": [
         "Excel darbgrāmatā rindas, ko paslēpis filtrs, paliek paslēptas. Darbgrāmatā filtra noteikumi netiek saglabāti.",

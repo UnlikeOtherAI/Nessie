@@ -4,7 +4,7 @@
     "find": {
       "title": "Di mana menemukannya",
       "items": [
-        "Buka <strong>Dokumen</strong> dan pilih <strong>Tabel</strong> di kolom pertamanya. Tabel milik proyek ada di dalam proyek itu: buka <strong>Dokumen</strong>-nya dan pilih <strong>Tabel</strong> di bagian atas.",
+        "Buka <strong>Dokumen</strong> dan pilih <strong>Tabel</strong> di kolom pertamanya. Tabel milik proyek ada di dalam proyek itu: buka <strong>Dokumen</strong>-nya dan pilih <strong>Tabel</strong> di bagian atas. Jika daftar tabel yang ada atau yang baru dihapus gagal dimuat, coba lagi di halaman yang sama.",
         "Di Dokumen, berkas spreadsheet, CSV, atau Excel yang terbuka memiliki <strong>Buat tabel dari ini</strong> di tindakannya. Tindakan ini membuka impor dengan berkas tersebut sudah dipilih.",
         "Saat agen membuat atau mengubah tabel dalam percakapan, agen memposting kartu dengan <strong>Buka tabel</strong>."
       ]
@@ -24,7 +24,7 @@
         "Tekan <strong>Buat tabel</strong>. Tabel terbuka dengan tiga kolom yang dapat Anda ganti namanya atau hapus: Nama, Catatan, dan Selesai."
       ],
       "after": [
-        "Tabel pertama yang dibuat tim Anda membutuhkan beberapa detik lebih lama selagi Nessie menampilkan <strong>Menyiapkan Tabel untuk tim Anda…</strong>. Tidak ada yang perlu menekan apa pun."
+        "Tabel pertama yang dibuat tim Anda membutuhkan beberapa detik lebih lama selagi Nessie menampilkan <strong>Menyiapkan Tabel untuk tim Anda…</strong>. Tidak ada yang perlu menekan apa pun. Jika Anda kembali setelah penyiapan gagal, pilih Coba lagi untuk membuka formulir baru."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Buka <strong>Tabel</strong> di Dokumen dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
         "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
-        "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya.",
+        "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya. Anda dapat mengubah pengaturan baris judul hingga Anda memulai impor.",
         "Berikan <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan tombol <strong>Impor</strong> yang menampilkan jumlah baris. Periksa audiens tabel sebelum mengimpor dari dokumen terbatas.",
         "Anda dapat meninggalkan halaman selama impor berlangsung. Jika Anda kehilangan akses ke tim, impor akan berhenti. Baris yang sudah diimpor tetap ada di tabel."
       ],
       "after": [
-        "Saat impor selesai, periksa jumlah baris yang diimpor atau dilewati, lalu pilih <strong>Buka tabel</strong>."
+        "Jika ruang dokumen atau berkas di dalamnya tidak dimuat, coba lagi di jendela pemilihan yang sama. Saat impor selesai, periksa jumlah baris yang diimpor atau dilewati, lalu pilih <strong>Buka tabel</strong>. Jika pratinjau, tabel tujuan atau progres impor gagal dimuat, coba lagi. Tindakan ini tidak akan memulai impor kedua. Di aplikasi seluler, pilih ulang file jika Anda menutup pratinjau lalu membuka kembali impor."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Ubah baris dan kolom",
       "items": [
-        "<strong>Sel.</strong> Klik sel untuk memilihnya. Ketik, tekan Enter, atau klik dua kali untuk mengedit. Enter menyimpan dan pindah ke bawah, Tab menyimpan dan pindah ke kanan, Escape membiarkannya seperti semula. Salin dan tempel berfungsi untuk satu sel maupun blok sel.",
-        "<strong>Baris.</strong> <strong>Tambah baris</strong> menambahkan baris dan menempatkan kursor di sel pertamanya. Centang baris di gutter kiri untuk menghapus atau mengekspornya bersama-sama.",
-        "<strong>Kolom.</strong> <strong>+</strong> di ujung header menambahkan kolom. Menu setiap kolom dapat mengurutkan, memfilter, menyembunyikan, menyisipkan kolom di sebelahnya, mengedit, atau menghapusnya. Seret header untuk memindahkan kolom, atau tepinya untuk memperlebarnya.",
+        "<strong>Sel.</strong> Klik sel untuk memilihnya. Ketik, tekan Enter, atau klik dua kali untuk mengedit. Enter menyimpan dan pindah ke bawah, Tab menyimpan dan pindah ke kanan, Escape membiarkannya seperti semula. Salin dan tempel berfungsi untuk satu sel maupun blok sel. Jika baris berpindah saat Anda mengetik, perubahan Anda tetap berada di baris tersebut. Jika penyegaran memisahkan sel yang dipilih, pilihan dibatalkan. Di web, saat Anda membuka filter, perubahan sel disimpan jika nilainya valid.",
+        "<strong>Baris.</strong> <strong>Tambah baris</strong> menambahkan baris dan menempatkan kursor di sel pertamanya. Centang baris di gutter kiri untuk menghapus atau mengekspornya bersama-sama. Kotak centang di sel pertama tetap kosong sampai Anda mencentangnya. Anda tetap bisa mengisi baris baru meski pencarian tidak menemukan apa pun. Baris baru tetap terlihat saat baris lain dimuat.",
+        "Di web, jika Anda mulai mengedit baris lain saat baris baru sedang disimpan, kursor tetap berada di kolom yang Anda edit.",
+        "Di iOS dan Android, jendela konfirmasi penghapusan tertutup jika pencarian, tampilan, atau baris yang dipilih berubah.",
+        "<strong>Kolom.</strong> <strong>+</strong> di ujung header menambahkan kolom. Menu setiap kolom dapat mengurutkan, memfilter, menyembunyikan, menyisipkan kolom di sebelahnya, mengedit, atau menghapusnya. Seret header untuk memindahkan kolom, atau tepinya untuk memperlebarnya. Klik nama kolom untuk menggantinya. Mengetik atau menempelkan teks di sini tidak mengubah sel yang dipilih.",
         "<strong>Jenis.</strong> Kolom berupa Teks, Teks panjang, Angka, Bilangan bulat, Ya/Tidak, Tanggal, Tanggal dan waktu, Pilihan, Email, Tautan, atau Telepon. <strong>Tidak boleh kosong</strong> dan <strong>Tidak boleh duplikat</strong> adalah dua sakelar di pengaturan kolom.",
-        "<strong>Nilai yang tidak sesuai</strong> membuat sel tetap terbuka dengan alasannya di bawahnya, misalnya “Itu bukan angka.”",
+        "<strong>Nilai yang tidak sesuai</strong> membuat sel tetap terbuka dengan alasannya di bawahnya, misalnya “Itu bukan angka.” Di ponsel, perbaiki nilai di kolom yang sama, lalu ketuk kolom lain untuk menyimpannya. Di web, perbaiki nilai atau tekan Escape sebelum mengubah filter atau tampilan.",
         "<strong>Mengubah jenis kolom</strong> memberi tahu terlebih dahulu apakah setiap nilai dapat dikonversi, atau berapa banyak yang akan kosong, dengan <strong>Tampilkan baris ini</strong> untuk memeriksanya.",
         "<strong>Orang lain mengubah baris lebih dulu.</strong> Sel menampilkan nilai terbaru dan pesan menyebutkan siapa yang mengubahnya. <strong>Pakai milik saya</strong> mengembalikan nilai Anda."
       ]
@@ -89,7 +91,7 @@
         "<strong>Urutkan</strong> mengurutkan baris menurut hingga tiga kolom.",
         "<strong>Kolom</strong> menampilkan dan menyembunyikan kolom.",
         "<strong>Ringkas</strong> mengelompokkan baris menurut satu hingga tiga kolom dan menampilkan, untuk setiap grup, <strong>Jumlah baris</strong> serta, jika diinginkan, total, rata-rata, nilai terendah atau tertinggi, atau berapa banyak nilai berbeda dalam sebuah kolom. Klik grup untuk melihat barisnya.",
-        "<strong>Cari di tabel ini</strong> menemukan baris yang kolom teksnya berisi apa yang Anda ketik.",
+        "<strong>Cari di tabel ini</strong> menemukan baris yang kolom teksnya berisi apa yang Anda ketik. Saat Anda mengubah pencarian atau filter, pilihan baris dibatalkan.",
         "Baris di bawah kisi dapat menampilkan total untuk setiap kolom: <strong>Tambah total</strong>, lalu pilih Terisi, Kosong, Nilai berbeda, Total, Rata-rata, Terendah, atau Tertinggi. Ini menghitung baris yang ditampilkan filter dan pencarian.",
         "<strong>Tanggal dalam filter.</strong> Kolom tanggal juga dapat berisi <strong>minggu ini</strong>, <strong>bulan ini</strong>, <strong>bulan lalu</strong> atau <strong>dalam… hari terakhir</strong>.",
         "<strong>Tanggal dalam ringkasan.</strong> Saat Anda mengelompokkan menurut kolom tanggal, pilih <strong>per hari</strong>, <strong>per minggu</strong>, <strong>per bulan</strong> atau <strong>per tahun</strong>. Awalnya menurut bulan."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Simpan tampilan",
       "text": [
-        "Saat filter, urutan, atau ringkasan aktif, <strong>Simpan sebagai tampilan</strong> muncul di bilah. Beri tampilan nama, misalnya “Untuk diteliti”. Tampilan itu muncul sebagai tab di atas kisi, di sebelah <strong>Semua baris</strong>, untuk semua orang yang dapat melihat tabel. Menu tampilan dapat mengganti namanya, memperbaruinya dengan apa yang sedang ditampilkan, atau menghapusnya. Menghapus tampilan tidak pernah menghapus baris."
+        "Saat filter, urutan, atau ringkasan aktif, <strong>Simpan sebagai tampilan</strong> muncul di bilah. Beri tampilan nama, misalnya “Untuk diteliti”. Tampilan itu muncul sebagai tab di atas kisi, di sebelah <strong>Semua baris</strong>, untuk semua orang yang dapat melihat tabel. Menu tampilan dapat mengganti namanya, memperbaruinya dengan apa yang sedang ditampilkan, atau menghapusnya. Menghapus tampilan tidak pernah menghapus baris. Beralihlah ke tab lain lalu kembali untuk memulihkan filter dan pencarian yang tersimpan dalam tampilan.",
+        "Pencarian, filter, dan urutan tetap sama saat Anda mengganti nama tampilan, mengubah lebar kolom, atau menambahkan total. Saat Anda menyimpan atau memperbarui tampilan, siapa pun yang dapat membuka tabel bisa melihat pencarian yang disimpan."
       ]
     },
     "export": {
       "title": "Ekspor",
       "steps": [
-        "Buka menu <strong>Lainnya</strong> tabel dan pilih <strong>Ekspor</strong>, atau tekan <strong>Ekspor baris ini</strong> setelah sebuah pertanyaan.",
-        "Pilih baris yang ditampilkan atau seluruh tabel, lalu Excel atau CSV.",
+        "Buka menu <strong>Lainnya</strong> tabel dan pilih <strong>Ekspor</strong>, atau tekan <strong>Ekspor baris ini</strong> setelah sebuah pertanyaan. Untuk mengekspor baris yang ditampilkan, Nessie menggunakan pencarian dan filter yang aktif saat Anda membuka jendela ekspor.",
+        "Pilih baris yang ditampilkan atau seluruh tabel, lalu Excel atau CSV. Pilih baris yang ditampilkan untuk mempertahankan urutan dan mengecualikan kolom tersembunyi. Jika pilihan terlalu besar, pilih lebih sedikit baris atau filter tabel dan ekspor baris yang ditampilkan.",
         "Tekan <strong>Ekspor</strong>. Berkas diunduh; berkas besar menampilkan <strong>Menyiapkan berkas Anda…</strong> terlebih dahulu."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tabel dimiliki seluruh tim kecuali Anda membatasinya ke sebuah proyek. Dalam hal itu, siapa pun yang dapat melihat proyek tersebut dapat melihatnya: semua anggota tim untuk proyek publik, anggota proyek beserta pemilik dan admin organisasi untuk proyek yang dilindungi.",
         "Siapa pun yang dapat melihat tabel dapat mengubah barisnya dan kolomnya. Riwayat dan urungkan adalah jaring pengamannya.",
-        "Untuk mengubah siapa yang dapat melihat tabel, buka menu <strong>Lainnya</strong> tabel, pilih <strong>Pengaturan tabel</strong>, lalu ubah <strong>Siapa yang dapat melihat dan mengubahnya</strong>. Membuka tabel proyek untuk seluruh tim hanya ditawarkan kepada orang yang dapat mengubah proyek tersebut, dan hanya orang yang dapat melakukannya, bukan agen.",
+        "Untuk mengubah siapa yang dapat melihat tabel, buka menu <strong>Lainnya</strong> tabel, pilih <strong>Pengaturan tabel</strong>, lalu ubah <strong>Siapa yang dapat melihat dan mengubahnya</strong>. Membuka tabel proyek untuk seluruh tim hanya ditawarkan kepada orang yang dapat mengubah proyek tersebut, dan hanya orang yang dapat melakukannya, bukan agen. Untuk membatasi akses ke satu proyek, pilih namanya dari daftar. Membuka daftar saja tidak mengubah akses.",
         "Tabel yang tidak dapat dilihat seseorang tidak muncul di daftarnya. Tim tidak pernah melihat tabel tim lain."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Di <strong>Dokumen</strong>, buka <strong>Tabel</strong> lalu ketik di <strong>Cari tabel menurut nama</strong>, kemudian buka tabelnya.",
         "Untuk mengganti namanya, tekan namanya di bagian atas, ketik nama baru, lalu tekan Enter. Nama juga dapat diubah di <strong>Lainnya</strong> → <strong>Pengaturan tabel</strong>.",
-        "Untuk mengirim seseorang ke tabel itu, pilih <strong>Lainnya</strong> → <strong>Salin tautan</strong>. Mereka tetap memerlukan akses ke tabel untuk membukanya.",
+        "Untuk mengirim seseorang ke tabel itu, pilih <strong>Lainnya</strong> → <strong>Salin tautan</strong>. Mereka tetap memerlukan akses ke tabel untuk membukanya. Tautan membuka tampilan tersimpan yang dipilih di tabel tim. Pencarian dan perubahan filter yang belum disimpan tidak disertakan.",
         "Untuk menghapusnya, pilih <strong>Lainnya</strong> → <strong>Hapus tabel</strong> lalu konfirmasi."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Urungkan dan riwayat",
       "items": [
-        "Baris yang dihapus, kolom yang dihapus, dan tabel yang dihapus disimpan selama 30 hari dan dapat dipulihkan, baik yang menghapusnya orang maupun agen.",
-        "<strong>Riwayat</strong>, di menu <strong>Lainnya</strong> tabel, mencantumkan setiap perubahan, yang terbaru di atas: siapa mengubah apa dan kapan. Entri untuk baris yang dihapus atau kolom yang dihapus memiliki <strong>Pulihkan</strong>. Untuk melihat perubahan yang lebih lama, gunakan tombol di bagian bawah riwayat.",
+        "Baris yang dihapus, kolom yang dihapus, dan tabel yang dihapus disimpan selama 30 hari dan dapat dipulihkan, baik yang menghapusnya orang maupun agen. Jika hanya sebagian baris yang dapat dipulihkan, Nessie menampilkan jumlah baris yang dipulihkan dan penyebab kegagalan.",
+        "<strong>Riwayat</strong>, di menu <strong>Lainnya</strong> tabel, mencantumkan setiap perubahan, yang terbaru di atas: siapa mengubah apa dan kapan. Entri untuk baris yang dihapus atau kolom yang dihapus memiliki <strong>Pulihkan</strong>. Untuk melihat perubahan yang lebih lama, gunakan tombol di bagian bawah riwayat. Jika baris atau perubahan sebelumnya gagal dimuat, coba lagi tanpa meninggalkan halaman. Entri yang sudah ditampilkan tetap terlihat.",
         "<strong>Baru dihapus</strong>, di bawah daftar Tabel saat ada isinya, mencantumkan tabel yang dihapus dengan <strong>Pulihkan</strong>. Pemilik dan admin organisasi juga dapat <strong>Hapus semua secara permanen</strong>, yang tidak dapat dibatalkan."
       ]
     },

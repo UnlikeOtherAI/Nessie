@@ -34,11 +34,11 @@
     "steps": [
       "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Izdevējs un numerācija</strong>. Ja komandai ir vairāk nekā viens uzņēmums, sadaļā <strong>Uzņēmuma vienība</strong> izvēlieties to, kuru iestatāt.",
       "Ja nekas vēl nav saglabāts, varat izvēlēties <strong>Aizpildīt no uzņēmuma vienības</strong>, lai sāktu no vienības ieraksta.",
-      "Sadaļā <strong>Uzņēmuma dati</strong> ievadiet juridisko nosaukumu, juridisko formu, adresi, reģistrācijas un kontaktu un reģistra datus, kuriem jāparādās jūsu dokumentos.",
+      "Sadaļā <strong>Uzņēmuma dati</strong> ievadiet juridisko nosaukumu, juridisko formu, adresi, uzņēmuma un nodokļu maksātāja reģistrācijas numurus, kā arī kontaktu un reģistra datus, kuriem jāparādās jūsu dokumentos.",
       "Sadaļā <strong>Nodokļi un noteikumi</strong> pārbaudiet valsti, izvēlieties valūtu un ierakstiet PVN reģistrāciju ar datumiem, kuros tā ir spēkā. Ievadiet tikai datumus, ko varat parādīt. Nezināms beigu datums un nav beigu datuma ir dažādas atbildes.",
-      "Sadaļā <strong>Izskats un logotips</strong> augšupielādējiet PNG vai JPEG logotipu līdz 2 MiB, ar malu izmēru no 16 līdz 4,096 pikseļiem. Izvēlieties tā novietojumu un izmēru, <strong>Rēķina veidni</strong> (<strong>Klasiska</strong>, <strong>Moderna</strong>, <strong>Minimāla</strong> vai <strong>Izpildvadības</strong>), lapas izmēru, uzsvara krāsu, rēķina valodu un kolonnas, ko rādīt.",
+      "Sadaļā <strong>Izskats un logotips</strong> augšupielādējiet PNG vai JPEG logotipu līdz 2 MiB, ar malu izmēru no 16 līdz 4,096 pikseļiem. Izvēlieties tā novietojumu un izmēru, <strong>Rēķina veidni</strong> (<strong>Klasiska</strong>, <strong>Moderna</strong>, <strong>Minimāla</strong> vai <strong>Izpildvadības</strong>), lapas izmēru, uzsvara krāsu, rēķina valodu un kolonnas, ko rādīt. Ja logotipa priekšskatījums netiek ielādēts, mēģiniet vēlreiz. Fails nav jāaugšupielādē atkārtoti, un rēķins nemainīsies.",
       "Sadaļā <strong>Bankas un maksājumu dati</strong> ievadiet kontu, maksājuma norādījumus, noklusējuma apmaksas dienas un noklusējuma maksājuma nosacījumus.",
-      "Izvēlieties <strong>Lejupielādēt paraugu PDF</strong>, lai pārbaudītu izkārtojumu, un pēc tam <strong>Saglabāt izdevēja datus</strong>.",
+      "Izvēlieties <strong>Lejupielādēt paraugu PDF</strong>, lai pārbaudītu izkārtojumu, un pēc tam <strong>Saglabāt izdevēja datus</strong>. Šīs ierīces nesenajos pieprasījumos redzēsiet rezultātu arī tad, ja nenorādījāt juridisko nosaukumu.",
       "Sadaļā <strong>Numerācija</strong> izvēlieties dokumenta tipu, priekšvārdu, kas sastāv no A līdz Z, 0 līdz 9, / vai -, un pirmo neizmantoto numuru. Izvēlieties <strong>Izveidot numerācijas sēriju</strong>. Rēķiniem un kredītrēķiniem vajadzīgas atsevišķas sērijas."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Uzrakstiet rēķina melnrakstu",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Rēķini</strong> un izvēlieties <strong>Jauns rēķins</strong>. Tā pati poga ir Finanses pārskatā. Izdevēja noklusējumi var aizpildīt valūtu, izrakstīšanas datumu, apmaksas termiņu un maksājuma nosacījumus.",
-      "Sadaļā <strong>Puses</strong> izvēlieties <strong>Izvēlēties, kam izrakstīt</strong>. Pievienojiet maksātāju, ja maksā kāds cits, un piegādes kontaktpersonu, ja PDF sūtīsiet e-pastā. Piegādes kontaktpersonai nepieciešama e-pasta adrese.",
+      "Sadaļā <strong>Puses</strong> izvēlieties <strong>Izvēlēties, kam izrakstīt</strong>. Pievienojiet maksātāju, ja maksā kāds cits, un piegādes kontaktpersonu, ja PDF sūtīsiet e-pastā. Piegādes kontaktpersonai nepieciešama e-pasta adrese. Ja rezultātu lapai beidzies derīguma termiņš, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai atgrieztos pirmajā lapā. Ja klients nav pieejams, tajā pašā logā izvēlieties citu.",
       "Dokumentā redzamajam nosaukumam ievadiet to vai izvēlieties <strong>Kopēt pašreizējo nosaukumu uz šo melnrakstu</strong>.",
       "Sadaļā <strong>Dokuments</strong> pārbaudiet valūtu, paredzētos izrakstīšanas un apmaksas datumus, maksājuma nosacījumus un izdevēja datus.",
       "Sadaļā <strong>Rindas</strong> izvēlieties <strong>Pievienot rindu</strong>. Katrai rindai ievadiet aprakstu, daudzumu, vienības cenu, atlaidi (0, ja tādas nav) un nodokļu aprēķinu: <strong>Nav nodokļu aprēķina</strong>, <strong>Nodoklis pieskaitīts neto summai</strong> vai <strong>Nodoklis iekļauts cenā</strong>.",

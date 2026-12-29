@@ -27,21 +27,23 @@
     "title": "Joonista töövoog",
     "steps": [
       "Ava <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Töövood</strong> ja vali <strong>Uus töövoog</strong>.",
-      "Anna sellele nimi ülal olevas väljas.",
-      "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Töövoog algab tavaliselt päästikuga.",
+      "Anna sellele nimi ülal olevas väljas. Kui lahkud enne töövoo loomist, ava samas tiimis ja brauseris uuesti uus töövoog, et mustand taastada.",
+      "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Päästikuga alustamiseks vali <strong>Päästikud</strong> ja seejärel päästiku tüüp.",
       "Lisa järgmine samm eelmise sammu väljundi <strong>+</strong>-nupuga. Uus samm asetatakse selle järele ja ühendatakse.",
-      "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad.",
-      "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad."
+      "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad. Otsustussammu muutmisel näitab tingimuse number, milline tulemus ja eemaldamisnupp selle juurde kuuluvad. Veebis liigu tabeldusklahviga sammu nimele ja vajuta selle sätete avamiseks sisestusklahvi või tühikuklahvi.",
+      "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad. Redaktorist lahkudes saadab Nessie kõik ootel muudatused. Kui ühendus salvestamise ajal katkeb, proovi uuesti. Töövoogu ei käivitata."
     ],
     "items": [
-      "<strong>Ühendused:</strong> lohista sammu väljundist järgmisele sammule. Iga samm peab kuuluma ühte ahelasse. Sammul on üks väljuv ühendus, välja arvatud klassifitseerijal, millel on üks iga tulemuse kohta. Harud ei saa uuesti kokku ühineda ja ahel ei saa tsükkel olla.",
+      "<strong>Ühendused:</strong> lohista sammu väljundist järgmisele sammule. Veebis saad valida väljundi ja seejärel järgmise sammu sisendi ka klõpsu, puudutuse, sisestusklahvi või tühikuklahviga. Tühistamiseks vajuta Esc. Iga samm peab kuuluma ühte ahelasse. Sammul on üks väljuv ühendus, välja arvatud klassifitseerijal, millel on üks iga tulemuse kohta. Harud ei saa uuesti kokku ühineda ja ahel ei saa tsükkel olla. Hindamisel algab esimene vahemik alati 0-st. Vahemiku lisamisel jagatakse viimane vahemik, kuhu mahub veel üks algväärtus.",
       "<strong>Liikumine:</strong> <strong>Vali (V)</strong> lohistab samme ja <strong>Liigu ringi (H)</strong> lohistab lõuendit. <strong>Näita kõiki samme</strong> mahutab kogu töövoo ekraanile.",
       "<strong>Sammu eemaldamine:</strong> vali see ja vali <strong>Eemalda samm</strong> või vajuta Delete. Nessie küsib enne, sest tagasi ei saa.",
       "<strong>Telefoni rakendustes:</strong> lohista samm, et seda liigutada. Kahe sammu ühendamiseks puuduta esimese väljundit ja vali järgmine loendist."
     ],
     "after": [
-      "Kui keegi teine salvestab sama töövoo sel ajal, kui sina muudad, ütleb päis <strong>Keegi teine salvestas selle töövoo — sinu lõuend on alles</strong>. Vali <strong>Hoia minu oma</strong>, et salvestada oma, või <strong>Võta nende oma</strong>, et laadida nende oma.",
-      "Võid ka paluda oma isiklikul assistendil koostada töövoo mustandi ja seejärel avada see siin."
+      "Kui keegi teine salvestab sama töövoo sel ajal, kui sina muudad, ütleb päis <strong>Keegi teine salvestas selle töövoo — sinu lõuend on alles</strong>. Vali <strong>Hoia minu oma</strong>, et salvestada oma, või <strong>Võta nende oma</strong>, et laadida nende oma. Hoiatuses on mõlemad valikud. Oma muudatusi säilitades kirjutad uuema versiooni üle. Kui salvestatud töövoogu ei laadita, proovi selle sammude vaatamiseks uuesti. Kui laadid teise kasutaja versiooni, asendatakse sinu muudatused tema salvestatud töövoo nime ja sammudega.",
+      "Võid ka paluda oma isiklikul assistendil koostada töövoo mustandi ja seejärel avada see siin.",
+      "Kui võtad veebis salvestamata jäänud muudatuse tagasi ja taastad selle, ilmub valik Proovi uuesti.",
+      "Kui lähed veebis töövoo loomise ajal tagasi, jääb redaktor suletuks. Hilisemad muudatused säilivad mustandis."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Et anda tulemus ühelt sammult järgmisele, kasuta <strong>Kasuta varasema sammu väljundit</strong> või kleebi väljale kahekordsetes looksulgudes märk, näiteks <code>steps.STEP.output.result</code>. Nessie täidab selle, kui käivitus töötab.",
-      "Imporditud töövoos võib olla ka samm <strong>Käivita keskkond</strong>."
+      "Imporditud töövoos võib olla ka samm <strong>Käivita keskkond</strong>.",
+      "Vali teisendusetapis näidisandmetest väli, et näha selle väärtust. Täieliku tee lisamiseks jäta allikas tühjaks. Kui määrad allikaks varasema etapi väljundi, algab tee sealt."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "<strong>Vali üks valik</strong> puhul nimeta kaks kuni 16 tulemust ja kirjelda, millal kumbagi valida. Sea <strong>Miinimumkindlus (%)</strong>, et kahtlased vastused saadetaks <strong>Pole kindel</strong> alla. Väärtusel 0 võetakse alati parim oletus.",
       "<strong>Jah või ei</strong> puhul sea <strong>Jah alates (%)</strong> ja kui see aitab, kirjelda, mis loetakse jaatuseks ja mis eituseks.",
       "<strong>Skoori</strong> puhul kirjelda <strong>Skaalat</strong> kahe kuni kümne tasemega, madalaim esimesena, ning jaga 0 kuni 100 kuni kaheksaks <strong>Vahemikuks</strong>.",
-      "Iga tulemuse jaoks vali <strong>Jätka oma teel</strong> või <strong>Peatu siin</strong>. Vähemalt üks peab jätkama.",
+      "Iga tulemuse jaoks vali <strong>Jätka oma teel</strong> või <strong>Peatu siin</strong>. Vähemalt üks peab jätkama. Uued valikud ja punktivahemikud jätavad juba kasutusel olevad nimed vahele.",
       "Lisa sammud iga tulemuse järele selle oma <strong>+</strong>-nupuga."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Paranda ebaõnnestunud või blokeeritud käitus",
     "steps": [
-      "Vali töövoogude loendis <strong>Mis ebaõnnestus?</strong> või ava käitus selle paigalduse kaudu.",
+      "Vali töövoogude loendis <strong>Mis ebaõnnestus?</strong> või ava käitus selle paigalduse kaudu. Kui käivituse või pileti plaani link ei avane, proovi uuesti. Käivituse sulgemisel eemaldatakse selle ID brauseri aadressilt.",
       "Loe käituse ja ebaõnnestunud sammu viga. <strong>Sisend</strong> ja <strong>Väljund</strong> näitavad, mida samm sai ja mida tagastas.",
       "Kõrvalda põhjus ja vali seejärel <strong>Proovi uuesti</strong>. Nessie alustab uut käitust ja näitab, mille kordusest see on."
     ],
@@ -146,7 +149,8 @@
       "<strong>Jäta vahele</strong> möödub ootel või blokeeritud sammust."
     ],
     "after": [
-      "Need juhtnupud on organisatsiooni omanikele ja administraatoritele. Käitus, mis ebaõnnestus teatega <strong>See töövoog töötab teenusena. Töövoo käivitamiseks peab inimene selle agendi sammu käivitama.</strong>, käivitati automaatselt: vali <strong>Alusta käitust</strong>, et see käivitada oma õigustega."
+      "Need juhtnupud on organisatsiooni omanikele ja administraatoritele. Käitus, mis ebaõnnestus teatega <strong>See töövoog töötab teenusena. Töövoo käivitamiseks peab inimene selle agendi sammu käivitama.</strong>, käivitati automaatselt: vali <strong>Alusta käitust</strong>, et see käivitada oma õigustega.",
+      "Kui peatad või tühistad käivituse, kaovad kinnitamisnupud. Oleku kontrollimiseks vali <strong>Värskenda käivitust</strong>."
     ]
   },
   "transfer": {

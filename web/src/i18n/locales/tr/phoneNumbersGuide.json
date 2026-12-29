@@ -154,7 +154,7 @@
       "Numarayı bırakmak için <strong>Numarayı bırak</strong> düğmesine basın. Sonraki aramalar ve mesajlar durur ve aynı numarayı geri alamayabilirsiniz."
     ],
     "after": [
-      "<strong>Numara ayrıntıları</strong> altındaki <strong>Numarayı düzenle</strong>, adını ve açıklamasını değiştirir. Değişiklikler kendiliğinden kaydedilir."
+      "<strong>Numara ayrıntıları</strong> altındaki <strong>Numarayı düzenle</strong>, adını ve açıklamasını değiştirir. Değişiklikler kendiliğinden kaydedilir. Başka biri önce kaydederse yeniden düzenlemeden önce en güncel bilgileri kontrol edin."
     ]
   },
   "good": {

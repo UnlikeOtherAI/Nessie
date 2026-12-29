@@ -16,6 +16,7 @@ import {
   type OutreachErrorCode,
 } from '@nessie/schemas'
 
+import { createPeopleReadGate } from '../comms/people-read'
 import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEMPLATES, id, recipientsOf, seedBatches }
   from './mock-data'
 
@@ -31,7 +32,7 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  */
 
 export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress', 'batch-fields',
-  'loading', 'failing'] as const
+  'save-conflict', 'retry-options', 'hold-email-templates', 'late-people', 'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const ROOT = '/api/v1/comms/outreach'
@@ -97,6 +98,13 @@ const never = new Promise<Response>(() => undefined)
 export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   let batches = scenario.has('empty') ? [] : seedBatches()
   const templates = structuredClone(TEMPLATES)
+  const refused = new Set(scenario.has('retry-options') ? [
+    '/api/v1/comms/contact-lists', '/api/v1/comms/endpoints', `${ROOT}/templates`,
+  ] : [])
+  if (scenario.has('retry-options')) {
+    batches = batches.map(batch => batch.id === BATCH.draft
+      ? { ...batch, body: '', templateId: templates[0]!.id } : batch)
+  }
   if (scenario.has('batch-fields')) {
     templates[0]!.mergeFields = [{ key: 'opening_time', label: 'opening_time', source: 'custom' }]
     templates[0]!.variants[0]!.body = 'Hi {{first_name}}, open at {{opening_time}}!'
@@ -119,6 +127,7 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   let progressReads = 0
   let moved = scenario.has('list-moved')
   let replaced = scenario.has('review-replaced')
+  let concurrentEdit = scenario.has('save-conflict')
   const find = (batchId: string | undefined) => {
     const found = batches.find((row) => row.id === batchId)
     if (!found) throw new Refusal(404, 'OUTREACH_BATCH_NOT_FOUND')
@@ -166,7 +175,11 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     }),
     route('PATCH', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ body, params }) => {
       const { expectedRevision, ...changes } = parse(OutreachBatchUpdateSchema, body, 'Batch update')
-      const batch = find(params[0])
+      let batch = find(params[0])
+      if (concurrentEdit) {
+        concurrentEdit = false
+        batch = put({ ...batch, body: 'New opening hours from another editor.', revision: batch.revision + 1 })
+      }
       if (expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
       const onlyName = Object.keys(changes).every((key) => key === 'name')
       const { scheduledFor, subject, templateId, ...rest } = changes
@@ -288,12 +301,19 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       consent: { at: NOW_ISO, source: 'manual', state: 'confirmed' }, recent: [], skipped: [] })),
   ]
   const network = window.fetch.bind(window)
+  const holdPeople = scenario.has('late-people') ? createPeopleReadGate() : null
   window.fetch = async (input, init) => {
     const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const url = new URL(href, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     const ours = url.pathname.startsWith(ROOT)
+    if (holdPeople && method === 'GET' && ours) await holdPeople(url)
+    if (scenario.has('hold-email-templates') && url.pathname === `${ROOT}/templates`
+      && url.searchParams.get('channel') === 'email') return never
+    if (method === 'GET' && refused.delete(url.pathname)) {
+      return json({ code: 'INTERNAL_ERROR', message: 'The first read failed.' }, 503)
+    }
     if (scenario.has('loading') && ours) return never
     if (scenario.has('failing') && ours && method === 'GET') {
       return json({ code: 'INTERNAL_ERROR', message: 'Asked to fail.' }, 500)

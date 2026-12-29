@@ -7,6 +7,7 @@ import { useUsers } from '../../../facades/users/hooks'
 import type { AgentRecord, UserRecord } from '../../../lib/api-client'
 import { selectAddressableAgents, type Recipient } from '../../../lib/channel-compose-recipients'
 import type { MentionEntity } from '../../shared/MentionInput'
+import { mentionableUsers } from './mention-invite'
 
 const recipientName = (
   recipient: Recipient,
@@ -24,9 +25,11 @@ export const useChannelConversationAddressBook = (viewerId: string | undefined, 
   const { t: tCommon } = useTranslation('common')
   const { t: tAgents } = useTranslation('agents')
   const isAdmin = useIsOrganizationAdmin()
-  const { data: allUsers = [] } = useUsers()
+  const people = useUsers()
+  const allUsers = useMemo(() => mentionableUsers(people.data ?? []), [people.data])
   // `all` includes addressable system agents omitted from the default list.
-  const { data: allAgents = [] } = useAgents({ scope: 'all' })
+  const roster = useAgents({ scope: 'all' })
+  const { data: allAgents = [] } = roster
 
   const viewer = useMemo(
     () => allUsers.find((user) => user.id === viewerId) ?? null,
@@ -49,7 +52,10 @@ export const useChannelConversationAddressBook = (viewerId: string | undefined, 
     })),
     [allAgents, isAdmin, tAgents, viewerId],
   )
-  const agentsById = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
+  const agentsById = useMemo(
+    () => new Map<string, AgentRecord>(agents.map((agent) => [agent.id, agent])),
+    [agents],
+  )
   const mentionEntities = useMemo<MentionEntity[]>(
     () => recipients.map((recipient) => ({
       detail: recipient.kind === 'user' ? 'person' : 'agent',
@@ -62,5 +68,12 @@ export const useChannelConversationAddressBook = (viewerId: string | undefined, 
     [agentsById, recipients, tCommon, usersById],
   )
 
-  return { agents, mentionEntities, selfOption, users }
+  // A restored chip may outlive its person or agent. Never drop it silently or start a new chat
+  // with an unverified recipient. An already posted message has its own immutable retry address.
+  const unavailable = recipients.some(({ kind, id }) => kind === 'user'
+    ? people.isSuccess && !usersById.has(id)
+    : roster.isSuccess && !agentsById.has(id))
+  const blocked = unavailable || recipients.some(({ kind }) => kind === 'user'
+    ? !people.isSuccess : !roster.isSuccess)
+  return { agents, blocked, mentionEntities, people, roster, selfOption, unavailable, users }
 }

@@ -2,11 +2,11 @@ import type { AgentStoreMineRow } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useMyAgentListings } from '../../../facades/agent-store/publish-hooks'
-import { Notice } from '../../primitives/Notice'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { Skeleton } from '../../primitives/Skeleton'
 import { EmptyState } from '../../shared/EmptyState'
 import { Row, RowList } from '../../shared/RowList'
+import { CatalogueReadError } from '../apps/CatalogueChrome'
 import { ListingAvatar } from './ListingAvatar'
 import { useStoreDates } from './agent-store-dates'
 import { mineRowAction, mineRowState, type MineRowState } from './mine-view'
@@ -39,7 +39,7 @@ const STATE_TONE: Record<MineRowState, PillTone> = {
 export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
-  const { data, isError, isPending } = useMyAgentListings(true)
+  const { data, isError, isPending, refetch } = useMyAgentListings(true)
 
   const stateLabel = useMineStateLabel()
 
@@ -48,7 +48,7 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
       {isPending ? (
         <Skeleton variant="list" />
       ) : isError ? (
-        <Notice data-testid="agent-store-mine-error" role="alert" tone="danger">{t('mine.loadError')}</Notice>
+        <CatalogueReadError label={t('mine.loadError')} onRetry={() => void refetch()} testId="agent-store-mine-error" />
       ) : data.listings.length === 0 ? (
         <div data-testid="agent-store-mine-empty">
           <EmptyState

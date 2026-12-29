@@ -38,35 +38,46 @@ export const FolderSettingsDialog = ({
   const { mutateAsync: rename } = useRenamePage()
   const [name, setName] = useState(folder.title)
   const [error, setError] = useState<string | null>(null)
-  // The revision the next rename is made against: the folder as read, then each rename that landed.
-  const revision = useRef(folder.revision)
+  const saved = useRef({ revision: folder.revision, title: folder.title })
+  const submitted = useRef<string | null>(null)
+  const typing = useRef(false)
   const conflicted = useRef(false)
 
-  useEffect(() => {
-    if (open) setError(null)
-  }, [folder.id, open])
-  // The folder as stored — at opening, after a rename lands, or renamed by
-  // somebody else — is what the field shows and what the next rename builds on.
-  useEffect(() => {
-    setName(folder.title)
-    revision.current = folder.revision
-  }, [folder.revision, folder.title])
-
   const autosave = useAutosave<{ title: string }>(async ({ title }) => {
-    const saved = await rename({ pageId: folder.id, revision: revision.current, spaceId, title })
-    revision.current = saved.revision
+    const result = await rename({ pageId: folder.id, revision: saved.current.revision, spaceId, title })
+    saved.current = { revision: result.revision, title: result.title }
+    if (submitted.current === title) submitted.current = null
+    if (!typing.current && !submitted.current) setName(result.title)
   }, (_patch, failure) => {
+    submitted.current = null
     conflicted.current = isKnowledgeConflict(failure, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
+    typing.current = !conflicted.current
     setError(conflicted.current ? common('autosave.conflict')
       : toFormErrors(failure).formError ?? t('renameFolderError'))
   })
+
+  // The Finder optimistically renames its row and rolls that change back
+  // on failure. Neither event is a new revision of the folder. A delayed
+  // directory refresh must not take back newer words in this field either.
+  useEffect(() => {
+    if (typing.current || submitted.current) return
+    if (folder.revision !== undefined && folder.revision > (saved.current.revision ?? -1)) {
+      saved.current = { revision: folder.revision, title: folder.title }
+      setName(folder.title)
+    } else if (conflicted.current) setName(saved.current.title)
+  }, [autosave.state, folder.revision, folder.title])
 
   if (!open) return null
 
   const commit = () => {
     const title = name.trim()
-    // An empty name is held: the folder keeps the one it has.
-    if (title && title !== folder.title) autosave.save({ title })
+    if (!title) return
+    typing.current = false
+    if (title === (submitted.current ?? saved.current.title)) return
+    submitted.current = title
+    conflicted.current = false
+    setError(null)
+    autosave.save({ title })
   }
 
   return (
@@ -76,12 +87,17 @@ export const FolderSettingsDialog = ({
           <Input
             autoComplete="off"
             autoFocus
-            onBlur={commit}
+            maxLength={240}
+            onBlur={() => { if (autosave.state !== 'failed' || !error) commit() }}
             onChange={(event) => {
+              typing.current = true
+              conflicted.current = false
               setName(event.target.value)
               setError(null)
             }}
-            onKeyDown={(event) => { if (event.key === 'Enter') commit() }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) commit()
+            }}
             value={name}
           />
         </FormField>
@@ -91,7 +107,7 @@ export const FolderSettingsDialog = ({
         <FormActions>
           <SaveStatus
             error={error}
-            onRetry={conflicted.current ? undefined : autosave.retry}
+            onRetry={conflicted.current || !name.trim() || name.trim() === saved.current.title ? undefined : commit}
             state={autosave.state}
           />
           <Button onClick={onClose} variant="secondary">{t('close')}</Button>

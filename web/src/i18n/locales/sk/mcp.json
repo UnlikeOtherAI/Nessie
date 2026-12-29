@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Pripojte službu v Aplikáciách",
     "steps": [
-      "Vyhľadávanie nájdete hore na stránke aplikácií. Otvorte <strong>Aplikácie › Verejný obchod</strong> a vyhľadajte službu. Ak vám poskytovateľ, ktorému dôverujete, dodal vzdialenú adresu MCP, vyberte <strong>Pridať vlastnú aplikáciu</strong>, vložte URL HTTPS do poľa <strong>Adresa aplikácie</strong> a vyberte <strong>Pridať aplikáciu</strong>.",
-      "V zázname aplikácie vyberte <strong>Pripojiť pre seba</strong> a používajte ju vo vlastných konverzáciách. Ak aplikácia ponúka <strong>Pripojiť pre projekt alebo kanál</strong>, vyberte ju a nastavte pripojenie pre daný projekt alebo kanál.",
+      "Vyhľadávanie nájdete hore na stránke aplikácií. Otvorte <strong>Aplikácie › Verejný obchod</strong> a vyhľadajte službu. Ak vám poskytovateľ, ktorému dôverujete, dodal vzdialenú adresu MCP, vyberte <strong>Pridať vlastnú aplikáciu</strong>, vložte URL HTTPS do poľa <strong>Adresa aplikácie</strong> a vyberte <strong>Pridať aplikáciu</strong>. Ak sa aplikácia neotvorí, vyberte <strong>Skúsiť znova</strong>. Podrobnosti sa načítajú znova bez pripojenia účtu.",
+      "V zázname aplikácie vyberte <strong>Pripojiť pre seba</strong> a používajte ju vo vlastných konverzáciách. Ak aplikácia ponúka <strong>Pripojiť pre projekt alebo kanál</strong>, vyberte ju a nastavte pripojenie pre daný projekt alebo kanál. Ak chcete aplikáciu použiť ako zdroj pre projektovú nástenku, vyberte nástenku. Ak sa zoznam nenačíta, vyberte <strong>Skúsiť znova</strong>.",
       "Skontrolujte pripojenie a dokončite prihlásenie u poskytovateľa. Ak aplikácia požiada o kľúč, vyberte <strong>Pridať kľúč</strong> a zadajte ho do poľa <strong>Kľúč alebo token API</strong>. Nessie ho uloží zašifrovaný a znova ho nezobrazí.",
       "Pri pripojení projektu alebo kanála pomocou <strong>Agenti s prístupom</strong> vyberte agentov, ktorí ho môžu používať."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Opravte alebo odpojte službu",
     "items": [
+      "Vo vlastnej aplikácii otvorte <strong>Spravovať → Spôsob pripojenia</strong>. Nessie uloží vašu poslednú voľbu. Ak sa načítanie alebo uloženie nepodarí, vyberte <strong>Skúsiť znova</strong>.",
       "Ak bolo okno poskytovateľa zablokované, v dialógu pripojenia vyberte <strong>Otvoriť prihlásenie ↗</strong>. Prihláste sa účtom, ktorý ste chceli pripojiť.",
       "Ak pripojenie oznámi <strong>Vyžaduje opätovné pripojenie</strong>, otvorte ho na stránke aplikácie a vyberte <strong>Znova pripojiť</strong>. Dokončite prihlásenie u poskytovateľa alebo na výzvu zadajte nový kľúč.",
-      "Ak chcete zastaviť budúce používanie účtu cez aplikáciu, otvorte pripojenie a vyberte <strong>Odpojiť</strong>."
+      "Ak sa karta pripojenia v čete neaktualizuje, vyberte <strong>Skúsiť znova</strong> a skontrolujte stav. Kľúč sa znova neodošle a rutiny sa nespustia druhýkrát.",
+      "Ak chcete zastaviť budúce používanie účtu cez aplikáciu, otvorte pripojenie a vyberte <strong>Odpojiť</strong>.",
+      "Pred potvrdením možnosti <strong>Odstrániť všetky účty</strong> skontrolujte zoznam. Ak sa zmení, okno s potvrdením sa zatvorí. Pred ďalším pokusom skontrolujte, ktoré účty zostali pripojené."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Všetky aplikácie, ktoré Nessie podporuje",
       "body": "Otvorte <strong>Apps</strong> a vyberte <strong>Verified by Nessie</strong>. V časti <strong>Every app Nessie supports</strong> vyhľadáte každú službu, ktorú Nessie pripája; <strong>Load more</strong> zobrazí zvyšok zoznamu. <strong>Made by Nessie</strong> označuje aplikáciu, ktorú Nessie prevádzkuje sama, <strong>Built into Nessie</strong> jeden z vlastných konektorov Nessie a <strong>Reviewed by Nessie</strong> vlastný konektor dodávateľa: Nessie overila, že ho dodávateľ zverejňuje a ako sa prihlásite, ale so skutočným účtom ho nevyskúšala.",
-      "audience": "Pri pripájaní aplikácie vyberte, kto môže účet používať. Vlastný výber umožňuje pridať ľudí, projekty alebo všetky projekty. Prístup môžete neskôr zmeniť na karte účtov aplikácie.",
+      "audience": "Pri pripájaní aplikácie vyberte, kto môže účet používať. Vlastný výber umožňuje pridať ľudí, projekty alebo všetky projekty. Prístup môžete neskôr zmeniť na karte účtov aplikácie. Iný projekt alebo kanál vyberiete zo zoznamu pod možnosťami prístupu.",
       "accounts": "Každá aplikácia môže mať toľko pripojených účtov, koľko potrebujete, aj v rámci rovnakého publika. Pri pripájaní zadajte voliteľné označenie účtu — napríklad Testovací alebo Produkčný — alebo ho neskôr upravte cez Upraviť publikum. Pri službách Odoo, Google Analytics, Stripe a Fermentea má každý účet v časti <strong>Accounts</strong> aj prepínač <strong>Basic tools</strong> a <strong>Full toolset</strong>: Basic dáva agentom bežné nástroje a Full pridáva každú operáciu, ktorú služba dokumentuje.",
-      "required": "Každý člen pripojí osobný účet ku každej požadovanej aplikácii. Správcovia tímu môžu aplikáciu požadovať pre tím. Správcovia organizácie ju môžu požadovať aj pre organizáciu alebo projekt. Pri prihlásení alebo po obnovení vyberte pri každej požadovanej aplikácii Pripojiť. Nižšie čísla priority sa zobrazia prvé. Pozrite si <connections>Pripojenia</connections>, kde a čo každá osoba pripája."
+      "required": "Každý člen pripojí osobný účet ku každej požadovanej aplikácii. Správcovia tímu môžu aplikáciu požadovať pre tím. Správcovia organizácie ju môžu požadovať aj pre organizáciu alebo projekt. Pri prihlásení alebo po obnovení vyberte pri každej požadovanej aplikácii Pripojiť. Nižšie čísla priority sa zobrazia prvé. Pozrite si <connections>Pripojenia</connections>, kde a čo každá osoba pripája. Ak sa aplikácia neotvorí, vyberte Skúsiť znova. Podrobnosti sa načítajú bez pripojenia účtu."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Otvorte <strong>Apps</strong> a vyberte <strong>Pridať vlastnú aplikáciu</strong>.",
-      "Vložte zabezpečenú adresu do poľa <strong>Adresa aplikácie</strong>, ak chcete, zadajte <strong>Názov</strong> a vyberte <strong>Pridať aplikáciu</strong>.",
+      "Vložte zabezpečenú adresu do poľa <strong>Adresa aplikácie</strong>, ak chcete, zadajte <strong>Názov</strong> a vyberte <strong>Pridať aplikáciu</strong>. Ak Nessie adresu odmietne, vložte celú adresu HTTPS od poskytovateľa aplikácie. Zadaný názov zostane vo formulári.",
       "Nessie overí, ako sa aplikácia pripája, a skôr než vytvorí účet, vám ukáže údaje na prihlásenie.",
       "Vyberte <strong>Connect for you</strong> alebo <strong>Connect pre projekt alebo kanál</strong>, ak ju chcete nastaviť pre zdieľané publikum, a dokončite prihlásenie."
     ],

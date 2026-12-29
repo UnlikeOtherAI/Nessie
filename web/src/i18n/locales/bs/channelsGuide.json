@@ -56,44 +56,48 @@
   "write": {
     "title": "Pišite i reagujte na poruke",
     "steps": [
-      "Otvorite kanal i pišite u polje za poruke.",
+      "Otvorite kanal i pišite u polje za poruke. Ako je poruka preduga, možete zadržati samo dio koji stane. Provjerite poruku prije slanja.",
       "Pritisnite Enter za slanje ili pritisnite <strong>Pošalji poruku</strong>. Shift i Enter zajedno počinju novi red."
     ],
     "items": [
-      "<strong>Spomenite nekog.</strong> Upišite @ i izaberite osobu ili agenta. Koristite strelice gore i dolje za kretanje kroz listu, Enter ili Tab za izbor, a Escape za zatvaranje. Pogledajte <mention>šta se dešava kada nisu u kanalu</mention>.",
+      "<strong>Spomenite nekog.</strong> Upišite @ i izaberite osobu ili agenta. Koristite strelice gore i dolje za kretanje kroz listu, Enter ili Tab za izbor, a Escape za zatvaranje. Pogledajte <mention>šta se dešava kada nisu u kanalu</mention>. Odmah nakon slanja poruke možete upisati @ da izaberete koga ćete spomenuti u sljedećoj. U web aplikaciji nacrt zadržava odabrana spominjanja i nakon ponovnog učitavanja stranice.",
       "<strong>Spomenite kanal.</strong> Upišite # i izaberite kanal.",
-      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, prevucite datoteke u razgovor ili nalijepite snimak ekrana.",
-      "<strong>Reagujte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je vratite."
+      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, prevucite datoteke u razgovor ili nalijepite snimak ekrana. U web-aplikaciji možete poslati dugi zalijepljeni tekst kao datoteku. Ono što ste već napisali ostaje u polju za poruku. Dok se datoteka učitava, možete otkazati slanje. Ako tokom otpremanja razgovor postane dostupan samo za čitanje, datoteka se neće poslati.",
+      "<strong>Reagujte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je vratite. U razgovoru koji možete samo čitati vidite broj reakcija, ali ne možete dodati ili ukloniti svoju reakciju."
     ],
     "after": [
-      "Ako agent kojeg spominjete nije u kanalu, neće odgovoriti dok ga ne dodate. Nessie nudi da ga doda i odgovori."
+      "Ako agent kojeg spominjete nije u kanalu, neće odgovoriti dok ga ne dodate. Nessie nudi da ga doda i odgovori. Na webu ponovo otvorite panel istog agenta u istom razgovoru da nastavite pisati nacrt ili ponovo pokušate poslati poruku. Kada Nessie doda ime agenta, osobe s istim imenom ne dobijaju obavijest. Ako spomenete više agenata, dodajte ih jednog po jednog."
     ]
   },
   "change": {
     "title": "Izmijenite ili obrišite poruku",
     "text": [
-      "Pokažite na poruku da vidite njene radnje, ili otvorite njen meni na ekranu osjetljivom na dodir. Također možete <strong>Kopiraj poruku</strong>, <strong>Kopiraj link do poruke</strong> i, ako ste član, <strong>Označi kao nepročitano</strong>."
+      "Pokažite na poruku da vidite njene radnje, ili otvorite njen meni na ekranu osjetljivom na dodir. Također možete <strong>Kopiraj poruku</strong>, <strong>Kopiraj link do poruke</strong> i, ako ste član, <strong>Označi kao nepročitano</strong>.",
+      "Ako poruku označite kao nepročitanu, ona ostaje nepročitana kada stignu nove poruke dok je razgovor otvoren.",
+      "Link do poruke otvara razgovor i ističe poruku. Ako tokom učitavanja otvorite drugi link, Nessie vas vodi do posljednje poruke koju ste odabrali."
     ],
     "steps": [
       "Na svojoj poruci pritisnite <strong>Uredi poruku</strong>.",
-      "Promijenite tekst i pritisnite <strong>Sačuvaj</strong>. Poruka se označava kao izmijenjena."
+      "Promijenite tekst i pritisnite <strong>Sačuvaj</strong>. Poruka se označava kao izmijenjena. Na webu uređivač ostaje otvoren ako spremanje ne uspije. Tekst koji unesete tokom spremanja ostaje u nacrtu."
     ],
     "after": [
       "Da uklonite svoju poruku, pritisnite <strong>Obriši poruku</strong> i potvrdite s <strong>Obriši</strong>. Ovo se ne može poništiti, a razgovor pokazuje da je poruka obrisana.",
-      "Obavještenja koja traže potvrdu, odgovori na karticama agenta i kartice istraživanja ne mogu se mijenjati. U kanalu samo za čitanje, samo osobe koje smiju objavljivati obavještenja mogu ih mijenjati ili brisati."
+      "Obavještenja koja traže potvrdu, odgovori na karticama agenta i kartice istraživanja ne mogu se mijenjati. U kanalu samo za čitanje, samo osobe koje smiju objavljivati obavještenja mogu ih mijenjati ili brisati.",
+      "Ako izgubite dozvolu za slanje poruka, ne možete sačuvati izmjene i otvoreni prozor za potvrdu brisanja se zatvara."
     ]
   },
   "threads": {
     "title": "Odgovorite u niti",
     "steps": [
       "Pritisnite <strong>Odgovori u niti</strong> na poruci. Otvara se panel <strong>Nit</strong>.",
-      "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Pošalji i u</strong>, pa naziv kanala.",
-      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao posljednji."
+      "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Pošalji i u</strong>, pa naziv kanala. Izbor se čuva uz nacrt odgovora i poništava nakon slanja.",
+      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao posljednji. Ako isporuka nije potvrđena, pokušajte ponovo poslati odgovor istim primaocima. U web verziji zakašnjela potvrda isporuke neće izbrisati vašu sljedeću skicu niti ponovo otvoriti razgovor koji ste napustili."
     ],
     "items": [
       "Pratite nit čim napišete njenu prvu poruku, odgovorite ili budete spomenuti u njoj.",
-      "Da vidite svoje niti zajedno, otvorite <strong>Primljena pošta</strong>, pa <strong>Niti</strong>. Možete prikazati <strong>Samo nepročitano</strong>, pritisnuti <strong>Označavanje svega kao pročitanog</strong> ili <strong>Označi kao pročitano</strong>, i pritisnuti <strong>Otvori nit</strong>.",
-      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove.",
+      "Da vidite svoje niti zajedno, otvorite <strong>Primljena pošta</strong>, pa <strong>Niti</strong>. Možete prikazati <strong>Samo nepročitano</strong>, pritisnuti <strong>Označavanje svega kao pročitanog</strong> ili <strong>Označi kao pročitano</strong>, i pritisnuti <strong>Otvori nit</strong>. Ako se nit ne učita, možete pokušati ponovo na istom mjestu. Pritisnite broj ranijih odgovora da otvorite cijelu nit. Na iOS-u i Androidu se lista nepročitanih niti prazni pri osvježavanju ako ste sve odgovore pročitali na drugom uređaju.",
+      "Ako vidite niti, ali se kanali nisu učitali, odaberite „Pokušaj ponovo“ iznad liste. Polja za odgovor ponovo će se pojaviti tamo gdje imate dozvolu da odgovorite.",
+      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove. Za odgovor u radnoj niti tiketa trebate dozvolu za uređivanje njegove ploče.",
       "U javnom kanalu projekta otvorite novu nit za izmjenu nepovezanog zadatka. Odgovorite u izvornoj niti ako su agentu potrebni raniji odgovori za koje je potreban pristup odjeljku Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Pošaljite direktnu poruku",
     "steps": [
       "Pritisnite <strong>Kreiraj</strong> i izaberite <strong>Poruka</strong>. Otvara se stranica <strong>Nova poruka</strong>.",
-      "U polju <strong>Za</strong> pretražite ljude ili agente i izaberite ih.",
+      "U polju <strong>Za</strong> pretražite ljude ili agente i izaberite ih. U web verziji upozorenje da niste odabrali primaoca nestaje čim ga odaberete. Nacrt ostaje sačuvan. Ako nema rezultata, unesite samo dio imena.",
       "Napišite poruku i pošaljite je. Razgovor se pojavljuje pod <strong>Direktne poruke</strong>."
     ],
     "items": [
-      "Izaberite jednu osobu za razgovor između dvoje, više osoba za grupu, ili nikoga za bilješku za sebe.",
+      "U web verziji tipkom Tab prijeđite na prijedlog i izaberite ga tipkom Enter. Vratite se u polje za primaoce da nastavite pretragu. Ako tastatura nudi znakove, prvo potvrdite znak, a zatim ponovo pritisnite Enter da odaberete primaoca.",
+      "Ako izaberete agenta iz menija @, nećete označiti i osobu istog imena.",
+      "Ako se razgovor ne otvori prije slanja, i dalje možete mijenjati poruku i primaoce. Ako se lista primalaca ne učita, možete pokušati ponovo bez gubitka nacrta.",
+      "Ako slanje nije potvrđeno, ponovo otvorite „<strong>Nova poruka</strong>“ na istom uređaju i pokušajte ponovo. Primaoci ostaju isti.",
+      "Odaberite jednu osobu za privatni razgovor, više osoba za grupu ili svoje ime za bilješku sebi. Na webu možete skratiti dugu skicu prije nego što odaberete primaoca.",
       "Ljudi u direktnoj poruci ostaju isti. Da dodate još ljudi, pokrenite kanal.",
-      "Vlasnik ili administrator organizacije može pokrenuti razgovor koji spaja agente s drugim ljudima. Svako može pisati jedan na jedan dijeljenom agentu kojeg može koristiti, ili svom asistentu.",
+      "Vlasnik ili administrator organizacije može pokrenuti razgovor koji spaja agente s drugim ljudima. Svako može pisati jedan na jedan dijeljenom agentu kojeg može koristiti, ili svom asistentu. Ako agent promijeni ime, u direktnom razgovoru i njegovim detaljima prikazuje se novo ime. Naslovi koje ste odabrali ostaju isti.",
       "<strong>Detalji</strong> direktne poruke imaju <strong>Opšte</strong>, <strong>Ljude</strong> i <strong>Obavještenja</strong>. Da joj date drugi naziv, pogledajte <agentChat>rad s agentima</agentChat>."
     ]
   },
   "settings": {
     "title": "Promijenite postavke kanala",
     "text": [
-      "Pritisnite <strong>Detalji</strong> u zaglavlju kanala. Svaki član kanala može promijeniti postavke, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Promjene se čuvaju čim ih napravite."
+      "Pritisnite <strong>Detalji</strong> u zaglavlju kanala. Svaki član kanala može promijeniti postavke, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Na webu se promjene čuvaju automatski. Ako se tekst ili odabrana postavka ne sačuva, pritisnite „Pokušaj ponovo“. Na telefonu nakon uređivanja teksta pritisnite „Sačuvaj“."
     ],
     "steps": [
       "Otvorite <strong>Detalji</strong> i ostanite na <strong>Opšte</strong>.",
-      "Promijenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili izaberite ko može vidjeti kanal pod <strong>Ko ga može vidjeti</strong>."
+      "Promijenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili izaberite ko može vidjeti kanal pod <strong>Ko ga može vidjeti</strong>. Na webu se tuđe izmjene prikazuju u poljima koja niste mijenjali."
     ],
     "items": [
-      "<strong>Ljudi.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu.",
+      "<strong>Ljudi.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu. Ako se lista ne učita, pokušajte ponovo bez ponovnog unosa pojma za pretragu.",
       "<strong>Agenti.</strong> Vlasnik ili administrator organizacije dodaje i uklanja agente. Članovi mogu koristiti <strong>Dodaj mog asistenta</strong>. Privatni agent ne može ući u dijeljeni kanal, a kanal samo za čitanje ne prima agente.",
       "<strong>Obavještenja.</strong> Članovi mogu pritisnuti <strong>Utišaj ovaj razgovor</strong>. Vaši uređaji tada ostaju tihi za nove poruke, a spominjanja vas i dalje stižu do vaših upozorenja. Pogledajte <mute>utišavanje razgovora</mute>.",
       "<strong>Webhookovi.</strong> Dozvolite drugom sistemu da objavljuje u kanalu. Pogledajte <webhooks>webhookove kanala</webhooks>."
@@ -141,10 +149,10 @@
       "Napišite obavještenje, označite <strong>Zahtijeva potvrdu</strong> i pošaljite ga."
     ],
     "items": [
-      "<strong>Obavezna administratorska obavještenja</strong> šalje upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima i autoru. Isključivanje zvuka kanala ih ne gasi, a kanal mora ostati javan.",
-      "Čitaoci pritiskaju <strong>Potvrdi prijem</strong>. Odgovori su isključeni kod obavještenja koje traži potvrdu.",
+      "<strong>Obavezna administratorska obavještenja</strong> šalje upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima i autoru. Isključivanje zvuka kanala ih ne gasi, a kanal mora ostati javan. Da biste zaštitili kanal, prvo isključite obavezne objave. Kanal ne smije sadržavati objave za koje je potrebna potvrda.",
+      "Čitaoci pritiskaju <strong>Potvrdi prijem</strong>. Odgovori su isključeni kod obavještenja koje traži potvrdu. Ako se status potvrde ne učita, pokušajte ponovo na samom obavještenju.",
       "Autor i drugi administratori obavještenja pritisnu <strong>Pregledaj potvrde</strong> da vide ko je potvrdio, ko je pogledao bez potvrde i ko nije pogledao.",
-      "Administrator koji ga je objavio može pritisnuti <strong>Podsjeti one koji nisu potvrdili</strong>."
+      "Administrator koji ga je objavio može pritisnuti <strong>Podsjeti one koji nisu potvrdili</strong>. Na čekanju su samo podsjetnici u redu za slanje."
     ],
     "after": [
       "Spisak ljudi koje treba zamoliti da potvrde utvrđen je kada objavite, i vi niste na njemu. Za dijeljeni kanal to je organizacija; za kanal projekta to je tim. Ne moraju se pridružiti kanalu."
@@ -161,7 +169,7 @@
       "Izaberite <strong>Kako agenti odgovaraju</strong>.",
       "Uključite <strong>Koristi Jev za ovaj kanal</strong>. Jev pomaže agentima da izaberu kada će odgovoriti, potvrditi poruku ili uraditi naknadni posao.",
       "Napišite što je bitno pod <strong>Smjernice za kanal</strong>.",
-      "Postavite <strong>Minimalna pouzdanost (%)</strong>. Ispod toga Nessie ne preduzima automatske radnje, mada agent kojeg oslovite i dalje može odgovoriti."
+      "Postavite <strong>Minimalna pouzdanost (%)</strong>. Ispod toga Nessie ne preduzima automatske radnje, mada agent kojeg oslovite i dalje može odgovoriti. Na webu Nessie zadržava sačuvane postavke dok ne ispravite neispravan unos."
     ],
     "items": [
       "<strong>Potvrde.</strong> Izaberite <strong>Reakciju</strong> i opišite <strong>Kada je koristiti</strong>. <strong>Dodaj reakciju</strong> dodaje još jednu, do 16.",
@@ -169,7 +177,7 @@
       "Za svaki ishod postavite <strong>Sljedeća radnja</strong> na <strong>Nema daljnjeg posla</strong> ili zatražite agenta, i opišite <strong>Posao za agenta</strong>. Najmanje jedan ishod svake odluke mora ne raditi ništa. Kanal mora imati agenta prije nego ga zatražite."
     ],
     "after": [
-      "Postavke se čuvaju čim ih promijenite. Isključivanje Jeva čuva vaše izbore za kasnije. Naknadni posao radi s pristupom osobe koja je zadnja sačuvala postavke, odobrenja se i dalje primjenjuju, i prestaje ako ta osoba izgubi pristup. Vaš Personal Assistant također može čitati i mijenjati ove postavke za vas."
+      "Na webu se izmjene čuvaju automatski. Na mobilnom uređaju prvo unesite upute, a nakon uređivanja dodirnite Sačuvaj. Isključivanje Jeva čuva vaše izbore za kasnije. Naknadni posao radi s pristupom osobe koja je zadnja sačuvala postavke, odobrenja se i dalje primjenjuju, i prestaje ako ta osoba izgubi pristup. Vaš Personal Assistant također može čitati i mijenjati ove postavke za vas."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Pritisnite <strong>Pretraži poruke</strong> u zaglavlju kanala.",
       "Upišite u <strong>Pretraži poruke u ovom kanalu</strong>. Svaki rezultat prikazuje autora, vrijeme i dio poruke.",
-      "Pritisnite rezultat da skočite na njega. Pritisnite Escape da zatvorite pretragu."
+      "Odaberite rezultat da otvorite poruku u razgovoru ili niti odgovora kojoj pripada. Ako pretraga ne uspije, pokušajte ponovo. Pritisnite Escape da zatvorite pretragu. Na webu se rezultat neće otvoriti ako promijenite karticu tokom učitavanja. Ponovo ga odaberite da ga otvorite."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Da ga ponovo uklonite, pritisnite <strong>Ukloni iz Označeno zvjezdicom</strong>."
     ],
     "after": [
-      "Oznake zvjezdicom pripadaju vama i timu u kojem ste."
+      "Oznake zvjezdicom pripadaju vama i timu u kojem ste. Zvjezdicu možete ukloniti iz zaglavlja razgovora čak i ako ste je dodali iz menija ili na drugom uređaju. Grupni razgovor ima zasebnu zvjezdicu. Ako se promjena ne sačuva na iPhoneu ili iPadu, zatvorite upozorenje i pokušajte opet u istom razgovoru. Na webu možete otvoriti prijemno sanduče dok Nessie uklanja zvjezdicu s direktnog razgovora."
     ]
   },
   "reminders": {

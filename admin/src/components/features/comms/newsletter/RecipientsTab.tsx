@@ -37,12 +37,14 @@ export const RecipientsTab = ({ campaignId, counts, onOpenRecord }: {
   const rows = recipients.data?.pages.flatMap((page) => page.rows) ?? []
   const total = recipients.data?.pages[0]?.meta.total
   const stripCounts = counts ? recipientFilterCounts(counts) : null
-  const loaded = recipients.data !== undefined
+  // Retire the previous results as soon as the search changes, including
+  // the debounce before the new query reaches the URL.
+  const loading = draft.trim() !== query.trim() || recipients.isPending
 
   return (
     <>
       <ListToolbar
-        count={!loaded ? undefined : total !== undefined && rows.length < total
+        count={loading || !recipients.data ? undefined : total !== undefined && rows.length < total
           ? t('recipients.showing', { shown: rows.length, total })
           : t('recipients.count', { count: total ?? rows.length })}
         search={{ label: t('recipients.search'), onChange: setDraft, value: draft }}
@@ -58,7 +60,7 @@ export const RecipientsTab = ({ campaignId, counts, onOpenRecord }: {
           value={show}
         />
       </ListToolbar>
-      {!loaded && !recipients.isError ? <NewsletterRecipientsTable loading onOpen={() => undefined} rows={[]} /> : (
+      {loading ? <NewsletterRecipientsTable loading onOpen={() => undefined} rows={[]} /> : (
         <QueryState errorLabel={t('recipients.loadFailed')} loadingLabel={t('recipients.loading')} query={recipients}>
           {() => rows.length === 0 ? <EmptyState>{t('recipients.empty')}</EmptyState> : (
             <>

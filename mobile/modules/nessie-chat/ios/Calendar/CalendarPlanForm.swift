@@ -50,7 +50,31 @@ struct PlanCustomer: Hashable {
   }
   /// The record as `calendar/linked` asks for it.
   var key: String { [provider, ClientsLink.segment(object), ClientsLink.segment(record)].joined(separator: ":") }
-  var address: String { ClientsLink.path(["comms", "records", provider, team, object, record]) }
+  var scope: RecordsScope { RecordsScope(kind: "objects", provider: provider, team: team, object: object) }
+  var address: String { scope.detail(object, record) }
+  var recordPath: String { scope.recordPath(record) }
+}
+
+struct PlanCustomerResults {
+  struct Match: Identifiable {
+    let id: PlanCustomer
+    let name: String
+  }
+
+  let query: String
+  var failed = false
+  private(set) var hasDirectory = false
+  var matches: [Match] = []
+
+  mutating func include(_ page: ChatValue) {
+    if !page["scopes"].items.isEmpty { hasDirectory = true }
+    if page["scopes"].items.contains(where: { $0["status"].text != "ready" }) { failed = true }
+    matches += page["records"].items.map { row in
+      let id = PlanCustomer(
+        provider: row["provider"].text, team: row["teamId"].text, object: row["objectId"].text, record: row.id)
+      return Match(id: id, name: row["displayName"].text)
+    }
+  }
 }
 
 /// The event sheet's fields as values, and what saving them sends. The rules are the web's
@@ -185,7 +209,11 @@ struct PlanFields {
 
   let kind: String
   let personal: Bool
-  var ofShift = false
+  var leg: String?
+
+  var ofShift: Bool { leg != nil }
+  var editableStart: Bool { leg != "back" }
+  var editableEnd: Bool { leg != "there" }
 
   var people: Bool { !personal && !ofShift }
   var crew: Bool { people && kind != "block" }

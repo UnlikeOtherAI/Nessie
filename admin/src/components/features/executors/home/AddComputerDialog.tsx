@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import type { UserRecord } from '../../../../lib/api-client'
+import type { PairingSharing } from './usePairingSharing'
 import { CodeInput } from '../../../primitives/CodeInput'
 import { Icon } from '../../../primitives/icons'
 import { Dialog } from '../../../shared/Dialog'
@@ -9,7 +9,6 @@ import { GuideLink } from '../../../shared/GuideLink'
 import { StepStrip } from '../../../shared/StepStrip'
 import {
   ConfirmStep, ConnectedStep, Heading, ShareStep, TestingStep, type AddConnection, type FoundComputer,
-  type ShareChoice,
 } from './AddComputerConnectSteps'
 import { NessieComputerIcon } from './computer-glyphs'
 import { COMPUTER_SETUP_GUIDE_URL } from './computer-downloads'
@@ -21,7 +20,7 @@ import { ExampleScreen } from './ExampleScreen'
 import { OpenNessieComputer, usesCustomNessieServer } from './OpenNessieComputer'
 import { InstallTerminal } from './InstallTerminal'
 
-export type { AddConnection, FoundComputer, ShareChoice } from './AddComputerConnectSteps'
+export type { AddConnection, FoundComputer } from './AddComputerConnectSteps'
 
 export const ADD_STEPS = ['installed', 'code', 'enter', 'testing', 'connected', 'share'] as const
 export type AddStep = (typeof ADD_STEPS)[number]
@@ -56,12 +55,10 @@ export type AddComputerDialogProps = {
   onLookUpCode: (code: string) => Promise<CodeOutcome>
   /** Forget the found computer, to type another code. */
   onOtherCode: () => void
-  onShare: (choice: ShareChoice) => Promise<boolean>
   open: boolean
+  sharing: PairingSharing
   shell: ComputersShell
   teamName: string
-  /** The people it could be shared with, drawn by the same control that addresses a message. */
-  users: UserRecord[]
 }
 
 /**
@@ -151,17 +148,17 @@ export const useComputerPairing = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the code the dialog opened with
   }, [])
 
-  return { step, setStep, code, setCode, busy, refusal, setRefusal, showInstall, setShowInstall, accept }
+  return { step, setStep, code, setCode, busy, setBusy, refusal, setRefusal, showInstall, setShowInstall, accept }
 }
 
 const AddComputerFlow = ({
   connection, found, initialCode, initialCodeRefusal, initialShowInstall = false, initialStep = 'installed', manifest,
   nessieAddress, onClose, onConnect, onConnectThisComputer, onFinished, onKeepWaiting, onLookUpCode, onOtherCode,
-  onShare, shell, teamName, users,
+  sharing, shell, teamName,
 }: AddComputerDialogProps) => {
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
-  const { step, setStep, code, setCode, busy, refusal, setRefusal, showInstall, setShowInstall, accept } =
+  const { step, setStep, code, setCode, busy, setBusy, refusal, setRefusal, showInstall, setShowInstall, accept } =
     useComputerPairing({ connection, initialCode, initialCodeRefusal, initialShowInstall, initialStep, onLookUpCode })
   const secondary = 'admin-button admin-button-secondary'
   const primary = 'admin-button admin-button-primary'
@@ -209,11 +206,13 @@ const AddComputerFlow = ({
               </div>
             ) : null}
             <FormActions wrap>
-              <button className={secondary} onClick={onClose} type="button">{t('cancel')}</button>
+              <button className={secondary} disabled={busy} onClick={onClose} type="button">{t('cancel')}</button>
               {showInstall ? null : (
-                <button className={secondary} onClick={() => setShowInstall(true)} type="button">{t('add.installed.notYet')}</button>
+                <button className={secondary} disabled={busy} onClick={() => setShowInstall(true)} type="button">
+                  {t('add.installed.notYet')}
+                </button>
               )}
-              <button className={primary} onClick={() => { setRefusal(null); setStep('code') }} type="button">
+              <button className={primary} disabled={busy} onClick={() => { setRefusal(null); setStep('code') }} type="button">
                 {t('add.installed.yes')}
               </button>
             </FormActions>
@@ -262,7 +261,7 @@ const AddComputerFlow = ({
             if (/^\d{8}$/.test(code) && !busy) void accept(() => onLookUpCode(code), 'enter')
           }}>
             <Heading text={t('add.enter.text')} title={t('add.enter.title')} />
-            <CodeInput groupSize={4} label={t('add.enter.label')} length={8} numeric
+            <CodeInput disabled={busy} groupSize={4} label={t('add.enter.label')} length={8} numeric
               onChange={(value) => { setCode(value); setRefusal(null) }} value={code} />
             <FormError>{refusal ? t(`add.refusal.${refusal}`) : null}</FormError>
             <FormActions wrap>
@@ -285,8 +284,8 @@ const AddComputerFlow = ({
         ) : null}
 
         {step === 'share' && connection ? (
-          <ShareStep machineName={connection.machineName} onFinished={onFinished} onShare={onShare} teamName={teamName}
-            users={users} />
+          <ShareStep key={sharing.scope} busy={busy} machineName={connection.machineName} onBusyChange={setBusy}
+            onFinished={onFinished} sharing={sharing} teamName={teamName} />
         ) : null}
       </div>
     </Dialog>

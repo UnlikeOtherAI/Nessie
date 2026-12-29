@@ -17,7 +17,7 @@ import {
   requireKnowledgePolicy, type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { FileDraftRevisionQuery, hasFileDraftRevision } from './knowledge-base-file-access.js'
-import { createWorkbookProgressAccess } from './knowledge-workbook-progress-access.js'
+import { createWorkbookProgressAccess, workbookProgressForSheet } from './knowledge-workbook-progress-access.js'
 
 export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const access = createKnowledgeAccess(deps)
@@ -55,7 +55,12 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
         sourceVersionId: body.sourceVersionId, sourceDraftRevision: source.draftRevision,
         sheet: body.sheet, progressPageId: body.progressPageId,
       }
-      else delete metadata.workbookProgress
+      else {
+        if (!workbookProgressForSheet(metadata.workbookProgress, observed, body.sheet)) {
+          throw new KnowledgePageRevisionConflictError(page.revision)
+        }
+        delete metadata.workbookProgress
+      }
       const saved = await access.provider.updatePage(pageId, { organizationId: actor.tenant.organizationId,
         metadata, expectedRevision: body.expectedRevision,
         authorId: actor.actor.actorId, authorType: actorAuthorType(actor) })

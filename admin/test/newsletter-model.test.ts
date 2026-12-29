@@ -19,6 +19,7 @@ import {
   matchesFilter,
   matchesSearch,
   openRate,
+  pastCampaignChoice,
   recipientFilterCounts,
   resendCount,
   sendingShare,
@@ -26,8 +27,27 @@ import {
   skippedReasons,
   skippedTotal,
   sortCampaigns,
+  subscriberAlertUpdate,
   unsubscribeRate,
 } from '../src/components/features/comms/newsletter/newsletter-model'
+
+test('subscriber alerts can be turned off or emailed after losing access to the sender', () => {
+  const saved = {
+    agentId: 'previous', agentUnavailable: true, cadence: 'weekly', channel: 'notification',
+    emailUnavailable: false, timezone: 'Europe/Prague',
+  } as const
+  const zone = 'Europe/London'
+  for (const channel of ['email', 'off'] as const) {
+    assert.deepEqual(subscriberAlertUpdate(saved, { channel }, zone), {
+      agentId: null, channel, cadence: saved.cadence, timezone: zone,
+    })
+    assert.equal(subscriberAlertUpdate({ ...saved, agentUnavailable: false }, { channel }, zone).agentId, 'previous')
+    assert.equal(subscriberAlertUpdate({ ...saved, channel }, { channel: 'notification' }, zone).agentId, null)
+  }
+  assert.equal(subscriberAlertUpdate(saved, { agentId: 'replacement' }, zone).agentId, 'replacement')
+  assert.equal(subscriberAlertUpdate(saved, { cadence: 'daily' }, zone).agentId, 'previous',
+    'changing frequency alone never starts delivery from a different sender')
+})
 
 // docs/standards/newsletter.md; the contract is `@nessie/schemas` `newsletter.ts`.
 
@@ -43,6 +63,16 @@ const campaign = (fields: Partial<NewsletterCampaignSummary> = {}): NewsletterCa
   updatedAt: '2026-10-01T00:00:00.000Z', ...fields,
 })
 
+test('the first past email loads with the list and a refresh cannot silently change the chosen email', () => {
+  const first = campaign({ hasContent: true })
+  const second = campaign({ hasContent: true, id: '30000000-0000-4000-8000-000000000002' })
+  assert.deepEqual(pastCampaignChoice([], ''), { id: '', missing: false })
+  assert.deepEqual(pastCampaignChoice([first, second], ''), { id: first.id, missing: false })
+  assert.deepEqual(pastCampaignChoice([second, first], first.id), { id: first.id, missing: false })
+  assert.deepEqual(pastCampaignChoice([second], first.id), { id: second.id, missing: true })
+  assert.deepEqual(pastCampaignChoice([], first.id), { id: '', missing: true })
+})
+
 const october = counts({
   bounced: 20, clicked: 100, failed: 2, opened: 800, recipients: 1802, sent: 1800, unsubscribedAll: 2,
   unsubscribedList: 3,
@@ -55,6 +85,17 @@ test('every rate is a share of delivered emails; bounces are a share of what the
   assert.equal(unsubscribeRate(october), 5 / 1780)
   assert.equal(bounceRate(october), 20 / 1800)
   assert.equal(openRate(counts()), 0, 'nothing delivered is no rate, not a division by zero')
+})
+
+test('performance gives each campaign with deliveries equal weight, regardless of list size', () => {
+  const small = counts({ recipients: 10, sent: 10, opened: 8, clicked: 2, unsubscribedList: 1 })
+  assert.ok(small.opened < october.opened && openRate(small) > openRate(october))
+  const averages = averageRates([small, october].map(row => campaign({ counts: row, status: 'sent' })))
+  assert.deepEqual(averages, {
+    open: (8 / 10 + 800 / 1780) / 2,
+    click: (2 / 10 + 100 / 1780) / 2,
+    unsubscribe: (1 / 10 + 5 / 1780) / 2,
+  })
 })
 
 test('a campaign still going out has no numbers to judge', () => {

@@ -49,6 +49,7 @@ try {
     assert.equal(await all.isChecked(), true)
     const work = dialog.getByRole('checkbox', { name: 'Work', exact: true })
     const support = dialog.getByRole('checkbox', { name: 'Support', exact: true })
+    const allTeams = dialog.getByRole('switch', { name: 'All my teams' })
     await work.waitFor()
     assert.equal(await work.isChecked(), false)
     assert.equal(await support.isChecked(), false)
@@ -64,6 +65,64 @@ try {
     const [device] = await calls(page, '/api/v1/integrations/mcp/agent-access/decide')
     assert.deepEqual(device.body.mailboxSelections, ['token-sales-work'])
     assert.ok(device.body.scopes.includes('mail_read'))
+
+    // Editing a character and putting it back starts a new review, even for the same code.
+    await open(page, 'device')
+    await all.uncheck()
+    await mail.check()
+    await work.check()
+    await allTeams.click()
+    const code = dialog.getByRole('textbox')
+    await code.last().press('Backspace')
+    await work.waitFor({ state: 'hidden' })
+    await code.last().fill('5')
+    await work.waitFor()
+    assert.equal(await all.isChecked(), true)
+    assert.equal(await work.isChecked(), false)
+    assert.equal(await allTeams.getAttribute('aria-checked'), 'false')
+
+    // Neither a cancelled approval nor the mailbox travels with a retyped code.
+    await open(page, 'device', '&approvals=1')
+    const approval = dialog.getByRole('checkbox', { name: 'Decide approvals for you', exact: true })
+    await approval.check()
+    await work.check()
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Pair an agent', exact: true }).click()
+    assert.equal(await code.first().inputValue(), '')
+    await code.first().fill('MAIL2345')
+    await work.waitFor()
+    assert.equal(await work.isChecked(), false)
+    assert.equal(await approval.isChecked(), false)
+    assert.equal((await calls(page, '/api/v1/integrations/mcp/agent-access/decide')).length, 0)
+
+    // A refusal in the same review preserves the choices. Pending decisions cannot be edited.
+    for (const surface of ['device', 'oauth']) {
+      await open(page, surface, '&refuseOnce=1')
+      await all.uncheck()
+      await mail.check()
+      await work.check()
+      const allow = dialog.getByRole('button', { name: 'Allow', exact: true })
+      await allow.click()
+      await dialog.getByRole('button', { name: /^(Pairing|Connecting)…$/ }).waitFor()
+      for (const input of [all, mail, work, allTeams]) assert.equal(await input.isDisabled(), true)
+      await page.evaluate(() => window.mailPrograms.releaseDecision())
+      await dialog.getByText('That decision could not be recorded. Try again.').waitFor()
+      assert.equal(await all.isChecked(), false)
+      assert.equal(await work.isChecked(), true)
+      await work.uncheck()
+      await support.check()
+      await allow.click()
+      if (surface === 'device') {
+        await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
+        const attempts = await calls(page, '/api/v1/integrations/mcp/agent-access/decide')
+        assert.deepEqual(attempts.map(call => call.body.mailboxSelections), [['token-sales-work'], ['token-sales-support']])
+      } else {
+        await page.getByText('Returned to the program').waitFor()
+        const retried = await page.evaluate(() => JSON.parse(sessionStorage.getItem('mailProgramsDecision')))
+        assert.deepEqual(retried.mailboxSelections, ['token-sales-support'])
+      }
+    }
 
     // Unticking mail after choosing a mailbox sends no mailbox at all.
     await open(page, 'device')
@@ -84,7 +143,6 @@ try {
     assert.equal(await all.isChecked(), true)
     await support.check()
     await dialog.getByText('claude.ai', { exact: false }).first().waitFor()
-    const allTeams = dialog.getByRole('switch', { name: 'All my teams' })
     assert.equal(await allTeams.getAttribute('aria-checked'), 'false')
     await dialog.getByText('Your other team isn’t included unless you turn on All my teams.').waitFor()
     await allTeams.click()
@@ -178,12 +236,88 @@ try {
     await page.getByRole('button', { name: 'Add team with these mailboxes', exact: true }).click()
     await page.getByText('Returned to the program').waitFor()
 
+    // A failed cancellation must never resume adding a team, even after a mailbox was selected.
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true })
+    const retryCancel = dialog.getByRole('button', { name: 'Retry cancellation', exact: true })
+    const cancellation = '/api/v1/integrations/mcp/agent-access/authorization/cancel'
+    const writes = () => page.evaluate(() => window.mailPrograms.calls.filter(call => call.method === 'POST'))
+    for (const extra of ['', '&blockedTeam=1']) {
+      await open(page, 'oauth-team', '&cancel=refuseOnce&holdCancel=1' + extra)
+      if (!extra) await desk.check()
+      await cancel.click()
+      await page.waitForFunction(() => window.mailPrograms.calls.some(call => call.path.endsWith('/cancel')))
+      assert.ok(await dialog.getByRole('button', { name: /^Cancell?ing…$/u }).isDisabled())
+      await page.keyboard.press('Escape')
+      assert.ok(await dialog.isVisible())
+      await page.evaluate(() => window.mailPrograms.releaseDecision())
+      await retryCancel.waitFor()
+      await dialog.getByRole('alert').filter({ hasText: 'Nessie couldn’t confirm' }).waitFor()
+      assert.equal(await desk.count(), 0)
+      assert.equal(await dialog.getByRole('button', { name: /Add team|Continue without|Skip|Done/ }).count(), 0)
+      const [attempt] = await writes()
+      assert.equal(attempt.path, cancellation)
+      assert.deepEqual(Object.keys(attempt.body), ['requestId'])
+      const reviewed = await page.evaluate(() => window.mailPrograms.calls.find(call => call.path.includes('/authorization?request=')))
+      assert.equal(attempt.body.requestId, new URL(reviewed.path, page.url()).searchParams.get('request'))
+      assert.deepEqual(await writes(), [attempt])
+      if (!extra) await capture(page, 'retry-cancellation', width)
+      await retryCancel.click()
+      await page.getByText('Returned to the program').waitFor()
+      const recorded = await page.evaluate(() => JSON.parse(sessionStorage.getItem('mailProgramsCancellation')))
+      assert.deepEqual(recorded, [attempt, attempt])
+    }
+    await open(page, 'oauth-team', '&cancel=ended')
+    await cancel.click()
+    await dialog.getByText(/This connection request has expired or was already answered/).waitFor()
+    assert.equal(await retryCancel.count(), 0)
+    assert.equal(await desk.count(), 0)
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    assert.deepEqual((await writes()).map(call => call.path), [cancellation])
+
+    // A refused mailbox choice refreshes in place in both ways of adding a team.
+    for (const surface of ['oauth-team', 'credential']) {
+      const resume = surface === 'oauth-team'
+      await open(page, surface, '&changedMailbox=1' + (resume ? '' : '&addTeam=1'))
+      await desk.check()
+      const add = page.getByRole('button', { name: resume ? /Add team with these mailboxes/ : /Add Support desk/ })
+      await add.click()
+      await page.getByText('The mailbox selection is no longer valid. Choose the mailboxes again.').waitFor()
+      const updated = page.getByRole('checkbox', { name: 'Help desk', exact: true })
+      await updated.waitFor()
+      assert.equal(await updated.isChecked(), false)
+      assert.equal(await desk.count(), 0)
+      const teamWrites = () => page.evaluate(() => window.mailPrograms.calls.filter(call => call.path.endsWith('/teams')))
+      assert.equal((await teamWrites()).length, 1, 'no automatic retry')
+      await updated.check()
+      await add.click()
+      if (resume) await page.getByText('Returned to the program').waitFor()
+      else {
+        await page.getByText('Sales, Support desk', { exact: true }).first().waitFor()
+        assert.deepEqual((await teamWrites()).map(call => call.body.mailboxSelections),
+          [['token-support-desk'], ['token-help-desk']])
+      }
+    }
+
     // The owner sees the credential's mailboxes; the organisation never asks.
     await open(page, 'credential')
     await page.getByText('Mailboxes it can read in Sales').first().waitFor()
     await page.getByText('dana@northwind.example · Yours').waitFor()
     await page.getByText(/revoke this connection below and connect the app again/).waitFor()
+    const revoke = page.getByRole('button', { name: 'Revoke', exact: true })
+    await revoke.waitFor()
     await capture(page, 'credential-mailboxes', width)
+    for (const ended of ['revoked', 'expired']) {
+      await open(page, 'credential', `&${ended}=1`)
+      await page.getByText('This connection has ended, so it can’t read any mailbox.', { exact: true }).waitFor()
+      await page.getByText(/Mail it has already read stays with that app/).waitFor()
+      assert.equal(await page.getByText(/revoke this connection below/).count(), 0)
+      assert.equal(await revoke.count(), 0)
+      assert.equal(await page.getByText(/@northwind\.example/).count(), 0)
+      assert.equal(await page.evaluate(() => window.mailPrograms.calls.some(call => call.path.endsWith('/mailboxes'))),
+        false, `${ended} connection requested mailbox addresses`)
+      await capture(page, `credential-${ended}`, width)
+    }
     await open(page, 'credential', '&addTeam=1')
     await page.getByText('To allow all teams, switch to Sales and open this program there. You can also add Support desk below.').waitFor()
     await page.getByRole('checkbox', { name: 'Support desk', exact: true }).check()

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep messages with the agent you chose",
+  "changes": [
+    "On the web, opening another agent’s panel no longer brings over your draft, attachments or a pending send. Return to the same agent in the same conversation to retry.",
+    "Use Set goal in the agent’s conversation. The agent panel no longer offers a button that would send an ordinary message instead.",
+    "On iPhone and iPad, an agent’s panel respects the same posting restrictions as the conversation."
+  ]
+}

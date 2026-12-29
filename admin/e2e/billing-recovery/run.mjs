@@ -9,6 +9,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 import { fixtureContext, sourceFixtures } from './fixture.mjs'
 import { createSidebarMenuFixtures } from '../sidebar-menus/fixtures.mjs'
 import { verifyResponsiveBilling } from './responsive.mjs'
+import { checkReceiptRecovery } from './receipt-recovery.mjs'
 import { organisationPresentation } from '../billing-organisation/presentation.mjs'
 
 const output = process.env.BILLING_E2E_ARTIFACTS_DIR
@@ -189,6 +190,9 @@ try {
     'a locale change hides the previous source presentation before the new read')
   report.push({ case: 'unverifiable status offers explicit retry; later check preserves exact purchase id', passed: true })
   await failedPurchase.context.close()
+
+  await checkReceiptRecovery(browser, ADMIN_URL)
+  report.push({ case: 'a new receipt check replaces obsolete payment instructions and handoff errors', passed: true })
 
   for (const outcome of ['requires_action', 'failed', 'expired', 'needs_review']) {
     const payment = await fixtureContext(browser, { native: true, width: 390 })

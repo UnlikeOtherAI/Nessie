@@ -8,7 +8,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Personen</strong> toont iedereen. Open de rij om elke levensfase apart te zien.",
+      "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Personen</strong> toont alle personen. Gebruik de pijl naast Personen om de levensfasen te bekijken. Als er geen fasen verschijnen, lees je in het menu waarom.",
       "Onder <strong>Contacten</strong> vind je ook <strong>Nog niet in je CRM</strong>, <strong>Contactformulieren</strong>, je <strong>Lijsten</strong> en, wanneer die er zijn, <strong>Samenvoegsuggesties</strong>.",
       "<strong>Clients</strong> › <strong>Bedrijven</strong> heeft <strong>Alle</strong> voor bedrijven en <strong>Locaties</strong> voor hun winkels, kantoren en vestigingen.",
       "In een gesprek heeft de klantgegevens ernaast <strong>Persoon openen</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "De CRM van je team is DeepCRM, dat automatisch aan je team is gekoppeld. Als een pagina zegt dat klantrecords niet zijn ingesteld, drukt een eigenaar of beheerder van het team op <strong>CRM-verbinding controleren</strong>, wat de app-pagina van DeepCRM opent."
+      "De CRM van je team is DeepCRM, dat automatisch aan je team is gekoppeld. Als een pagina zegt dat klantrecords niet zijn ingesteld, drukt een eigenaar of beheerder van het team op <strong>CRM-verbinding controleren</strong>, wat de app-pagina van DeepCRM opent. De agenda toont deze melding ook als je een klant zoekt voordat het klantenbestand van je team is ingesteld."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Personen in lijsten groeperen",
     "text": [
-      "Een lijst is een benoemde groep contacten met één doel, zoals workshopgasten of een belronde. Een contact kan in meerdere lijsten staan, en iedereen in je team ziet ze. Druk op <strong>+</strong> naast <strong>Contacten</strong> › <strong>Nieuwe lijst</strong>, geef er een <strong>Naam</strong> en druk op <strong>Lijst aanmaken</strong>. Voeg mensen toe met <strong>Aan lijst toevoegen</strong> op hun rij.",
+      "Een lijst is een benoemde groep contacten met één doel, zoals workshopgasten of een belronde. Een contact kan in meerdere lijsten staan, en iedereen in je team ziet ze. Druk op <strong>+</strong> naast <strong>Contacten</strong> › <strong>Nieuwe lijst</strong>, geef er een <strong>Naam</strong> en druk op <strong>Lijst aanmaken</strong>. Voeg mensen toe met <strong>Aan lijst toevoegen</strong> op hun rij. Selecteer op het web de naam van de lijst om die te wijzigen. Druk op Enter om op te slaan of op Esc om te annuleren.",
       "Op de pagina van een lijst start je een <newsletters>nieuwsbrief</newsletters> of een <outreach>outreachbatch</outreach> naar die lijst. Een lijst verwijderen houdt iedereen erin als contact."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Open iemand vanuit <strong>Personen</strong>. <strong>Overzicht</strong> toont wie het is, de vervolgacties, de laatste notitie en de relaties. <strong>Tijdlijn</strong> is de geschiedenis: druk op <strong>Notitie toevoegen</strong>, of op <strong>Interactie registreren</strong> voor een telefoontje, afspraak of e-mail. <strong>Gesprekken</strong> toont elk gesprek met hen over alle kanalen heen, en <strong>Details</strong> bevat hun velden.",
       "Druk op <strong>Vervolgactie toevoegen</strong> voor iets dat later moet gebeuren. Het verschijnt in <strong>Clients</strong> › <strong>Taken</strong>.",
-      "Als je een adres aan een record koppelt, kun je meer resultaten bekijken of direct vanuit de zoekopdracht een record maken."
+      "Als je een adres aan een record koppelt, kun je meer resultaten bekijken of direct vanuit de zoekopdracht een record maken. Als je contacten koppelt of samenvoegt, verdwijnen de vorige resultaten zodra je de zoektekst wijzigt. Als het zoeken mislukt, kun je het opnieuw proberen.",
+      "Als gekoppelde e-mailadressen of telefoonnummers niet laden, probeer het dan opnieuw vanuit het dossier van de persoon. De andere velden blijven zichtbaar."
     ],
     "figure": {
       "alt": "Het record van een persoon in de CRM, met hun gegevens, levensfase, vervolgacties en laatste notitie.",
@@ -61,19 +62,19 @@
     "text": [
       "Ga naar <strong>Bedrijven</strong> › <strong>Alle</strong> en druk op <strong>Bedrijf toevoegen</strong>. Een bedrijfsrecord heeft <strong>Details</strong>, <strong>Vervolgstappen</strong> en <strong>Relaties</strong>. Wanneer je CRM de bijbehorende recordtypen heeft ingesteld, tonen <strong>Personen</strong> en <strong>Locaties</strong> de medewerkers en vestigingen. Onder <strong>Locaties</strong> legt <strong>Locatie toevoegen</strong> een winkel, kantoor of vestiging vast.",
       "Meldt <strong>Locaties</strong> dat het CRM van je team daar nog niet voor is ingesteld, vraag dan een eigenaar of beheerder van het team om <strong>Clients</strong> te openen. De installatie wordt daarna automatisch afgerond.",
-      "Gebruik de knoppen onder de lijst om meer bedrijven en locaties van je team te bekijken.",
-      "Open <strong>Relaties</strong> om bestaande records te bekijken of te koppelen. Elke <strong>Relatie</strong> leest als één zin die laat zien wie met wie verbonden is: <strong>Contacten → werkt bij → Harbour Bakery</strong>. Druk op <strong>Kiezen uit Contacten</strong>, kies de persoon en controleer daarna <strong>Dit koppelt</strong> voordat je op <strong>Record koppelen</strong> drukt. <strong>Wijzigen</strong> opent het zoeken opnieuw; <strong>Annuleren</strong> sluit het zonder een koppeling toe te voegen. Sommige relaties laten je eerst een recordtype kiezen. <strong>Ontkoppelen</strong> verwijdert alleen de koppeling en behoudt het record. Relatienamen en recordtypen komen uit je CRM. Definities met identieke namen houden aparte koppelingen; controleer de records hieronder, en vraag een CRM-beheerder als je niet zeker weet welke definitie je moet gebruiken. Om alle records van het huidige type te bladeren, open je <strong>Details</strong> → <strong>Recordmap openen</strong>."
+      "Gebruik de knoppen onder de lijst om meer bedrijven en locaties van je team te bekijken. Als de lijst niet wordt geladen, kun je het opnieuw proberen zonder je zoekopdracht kwijt te raken.",
+      "Open <strong>Relaties</strong> om bestaande records te bekijken of te koppelen. Elke <strong>Relatie</strong> leest als één zin die laat zien wie met wie verbonden is: <strong>Contacten → werkt bij → Harbour Bakery</strong>. Druk op <strong>Kiezen uit Contacten</strong>, kies de persoon en controleer daarna <strong>Dit koppelt</strong> voordat je op <strong>Record koppelen</strong> drukt. <strong>Wijzigen</strong> opent het zoeken opnieuw; <strong>Annuleren</strong> sluit het zonder een koppeling toe te voegen. Sommige relaties laten je eerst een recordtype kiezen. <strong>Ontkoppelen</strong> verwijdert alleen de koppeling en behoudt het record. Relatienamen en recordtypen komen uit je CRM. Definities met identieke namen houden aparte koppelingen; controleer de records hieronder, en vraag een CRM-beheerder als je niet zeker weet welke definitie je moet gebruiken. Om alle records van het huidige type te bladeren, open je <strong>Details</strong> → <strong>Recordmap openen</strong>. Als het zoeken in het CRM mislukt, probeer het dan opnieuw met dezelfde zoektekst en hetzelfde recordtype. De koppeling blijft ongewijzigd."
     ]
   },
   "tidy": {
     "title": "Houd de records netjes",
     "items": [
-      "<strong>Nog niet in je CRM</strong> toont personen die je hebben geschreven maar nog geen record hebben. Druk op <strong>Koppelen</strong> om ze aan de juiste persoon te hangen, of op <strong>Persoon aanmaken</strong>.",
-      "Open <strong>Samenvoegsuggesties</strong> onder <strong>Contacten</strong>, of gebruik de kaart op het <strong>Dashboard</strong>. Controleer waarom de records zijn gekoppeld, zoals een gedeeld telefoonnummer, e-mailadres of naam. <strong>Samenvoegen</strong> opent een controle waarin je kiest welk contact je behoudt. <strong>Samenvoeging ongedaan maken</strong> maakt een samenvoeging ongedaan. <strong>Koppelen</strong> opent het contact zodat je het CRM-record kunt kiezen. Wijs een suggestie af om haar uit de open lijst te verwijderen.",
+      "<strong>Nog niet in je CRM</strong> toont personen die je hebben geschreven maar nog geen record hebben. Druk op <strong>Koppelen</strong> om ze aan de juiste persoon te hangen, of op <strong>Persoon aanmaken</strong>. Op het web verdwijnen de vorige resultaten zodra je een nieuwe zoekopdracht start of een filter wijzigt.",
+      "Open <strong>Samenvoegsuggesties</strong> onder <strong>Contacten</strong>, of gebruik de kaart op het <strong>Dashboard</strong>. Controleer waarom de records zijn gekoppeld, zoals een gedeeld telefoonnummer, e-mailadres of naam. <strong>Samenvoegen</strong> opent een controle waarin je kiest welk contact je behoudt. <strong>Samenvoeging ongedaan maken</strong> maakt een samenvoeging ongedaan. <strong>Koppelen</strong> opent het contact zodat je het CRM-record kunt kiezen. Wijs een suggestie af om haar uit de open lijst te verwijderen. Je kunt een suggestie opnieuw openen vanuit de lijst met afgewezen suggesties.",
       "Wanneer een klant in een bericht een nieuw detail noemt — een nieuwe collega, een telefoonnummer — biedt een blok <strong>Gevonden in dit bericht</strong> aan om het toe te voegen. Druk op <strong>Toevoegen</strong>, of wijs het af.",
       "<strong>Velden</strong>, bovenaan Personen en Bedrijven, laat een eigenaar of beheerder van het team aangepaste velden toevoegen, zoals een lidmaatschapsnummer of een contractdatum.",
       "Open een persoon of bedrijf en kies <strong>Verwijderen</strong> uit de paginacties (onder <strong>Meer</strong> op smalle schermen). Bevestig om het uit de actieve weergaven te halen zonder het te wissen. Relatieregels kunnen verwijderen blokkeren of ook verwante records en koppelingen verwijderen. Notities zijn zelfstandige records: gebruik <strong>Record openen</strong> bij een item op de Tijdlijn om het apart te verwijderen.",
-      "Om een persoon te herstellen, open je <strong>Personen</strong> → <strong>Verwijderd</strong>. Recordmappen voor bedrijven en andere records hebben <strong>Records tonen</strong> → <strong>Verwijderd</strong>. Open het record en kies <strong>Herstellen</strong>. Opnieuw laden behoudt de gekozen weergave. DeepCRM controleert je huidige recht en kan een herstel weigeren dat conflicteert met huidige records of koppelingen.",
+      "Om een persoon te herstellen, open je <strong>Personen</strong> → <strong>Verwijderd</strong>. Recordmappen voor bedrijven en andere records hebben <strong>Records tonen</strong> → <strong>Verwijderd</strong>. Open het record en kies <strong>Herstellen</strong>. Opnieuw laden behoudt de gekozen weergave. DeepCRM controleert je huidige recht en kan een herstel weigeren dat conflicteert met huidige records of koppelingen. Als er geen resultaten zijn, maak je het zoekveld leeg om alle verwijderde records te zien. Bij een probleem met de CRM-instellingen staat in de melding wie het kan oplossen.",
       "Vraagt de CRM om bevestiging, controleer die dan voordat je op <strong>Bevestigen</strong> drukt. Sluiten houdt de openstaande actie beschikbaar in dit browsertabblad na opnieuw laden. Gaat een antwoord verloren, gebruik dan <strong>Record controleren</strong>; Nessie leest het oorspronkelijke record zonder de wijziging te herhalen. Een onbekend resultaat blijft onbekend totdat het kan worden gecontroleerd.",
       "Een CRM-verzoek dat de goedkeuring van een andere beheerder nodig heeft, blijft hier geblokkeerd, ook na opnieuw laden. Deze pagina kan die goedkeuring niet hervatten omdat de voortzetting niet is bewaard. Vraag een bevoegde CRM-beheerder het record apart te beoordelen. <strong>Record controleren</strong> leest alleen de huidige status van het record; het keurt het verzoek niet goed."
     ]

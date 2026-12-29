@@ -123,6 +123,25 @@ try {
         await use('Unslop').waitFor()
         assert.equal(await use('Unslop').isDisabled(), true)
         await shoot('built-in')
+        // An empty catalogue is different from a filter that matches nothing.
+        state.skills = []
+        state.agent.systemManaged = false
+        await open(`/admin/agents/${state.agent.id}?tab=skills`)
+        const empty = page.getByText(copy.noneAvailable, { exact: true })
+        const clear = page.getByRole('button', { name: copy.clearSearch, exact: true })
+        await empty.waitFor()
+        assert.equal(await clear.count(), 0)
+        await shoot('empty-catalogue')
+        await search().fill('No matching skill')
+        await page.getByText(copy.noMatches, { exact: true }).waitFor()
+        await clear.click()
+        await empty.waitFor()
+        assert.equal(await search().inputValue(), '')
+        await page.getByLabel(copy.category, { exact: true }).selectOption({ label: 'Authoring' })
+        await page.getByText(copy.noMatches, { exact: true }).waitFor()
+        await clear.click()
+        await empty.waitFor()
+        assert.equal(await clear.count(), 0)
       } catch (error) {
         await page.screenshot({ path: resolve(output, `skills-failure-${locale}-${width}.png`), fullPage: true })
         console.log('Skill journey failure', locale, width, page.url(), errors, state.policy,

@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Respons</strong> menampilkan setiap orang sebagai <strong>Menunggu respons</strong>, <strong>Diterima</strong>, <strong>Ditolak</strong>, <strong>Terlewat</strong> atau <strong>Dibatalkan</strong>.",
-      "<strong>Batalkan panggilan</strong> menghentikan dering sebelum ada yang bergabung. <strong>Akhiri panggilan</strong> mengakhiri panggilan yang sedang berlangsung.",
-      "Sebuah saluran hanya memiliki satu panggilan pada satu waktu. Jika sudah ada yang berjalan, <strong>Panggilan sudah berlangsung</strong> menawarkan <strong>Gabung panggilan yang ada</strong>."
+      "<strong>Batalkan panggilan</strong> menghentikan dering sebelum ada yang bergabung. <strong>Akhiri panggilan</strong> mengakhiri panggilan yang sedang berlangsung. Menutup jendela saja tidak mengakhiri panggilan. Jika Anda memulai atau menerima panggilan, tekan tombol panggilan di bagian atas obrolan untuk membuka kembali kontrolnya. Kontrol panggilan tetap tersedia jika koneksi terputus sebentar.",
+      "Sebuah saluran hanya memiliki satu panggilan pada satu waktu. Jika sudah ada yang berjalan, <strong>Panggilan sudah berlangsung</strong> menawarkan <strong>Gabung panggilan yang ada</strong>. Jika permintaan untuk mengakhiri panggilan terlambat diterima, panggilan berikutnya tidak akan terputus."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Tekan <strong>Terima</strong> untuk membuka rapat, atau <strong>Tolak</strong> untuk menyatakan Anda tidak akan bergabung."
     ],
     "after": [
-      "Nada dering tetap senyap selama mode Fokus dan jam tenang. Jika panggilan sudah dibuka, jendela akan menyatakannya dan Anda tetap dapat bergabung lewat tautan."
+      "Jika panggilan berakhir saat Nessie menyimpan jawaban Anda, Anda bisa langsung menjawab panggilan berikutnya. Tautan untuk bergabung hilang saat rapat berakhir.",
+      "Nada dering tetap senyap selama mode Fokus dan jam tenang. Jika panggilan sudah dibuka, jendela akan menyatakannya dan Anda tetap dapat bergabung lewat tautan. Jika jawaban Anda tidak tercatat, tekan lagi tombol yang sama sebelum undangan kedaluwarsa."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Jika Nessie meminta, tekan <strong>Hubungkan Google</strong> dan izinkan untuk membuat tautan Google Meet. Lihat <accounts>akun terhubung</accounts>.",
       "<strong>Microsoft Teams.</strong> Tekan <strong>Hubungkan Microsoft</strong>. Rapat Teams memerlukan akun kerja atau sekolah. Setiap rapat dipesan selama satu jam dan dapat dimasuki setelah itu.",
-      "Jika Anda telah menghubungkan lebih dari satu akun Microsoft, putuskan yang tidak ingin digunakan."
+      "Jika Anda menghubungkan beberapa akun untuk layanan yang sama, buka <strong>Akun terhubung</strong> untuk Google atau <strong>Kelola Microsoft 365</strong> untuk Microsoft. Putuskan koneksi akun yang tidak ingin Anda gunakan."
     ]
   },
   "meetings": {

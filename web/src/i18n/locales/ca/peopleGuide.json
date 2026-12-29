@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Persones</strong> → <strong>Visió general</strong> dins de <strong>Persones i organització</strong>: quan hi ha invitacions pendents, la seva fila obre Persones a <strong>Invitacions pendents</strong>."
       ],
       "after": [
-        "La pàgina sempre mostra l’equip en què treballes. Per veure les persones d’un altre equip, canvia a aquest equip amb el selector d’equips i torna a obrir Persones."
+        "La pàgina sempre mostra l’equip en què treballes. Per veure les persones d’un altre equip, canvia a aquest equip amb el selector d’equips i torna a obrir Persones. Si Nessie no pot carregar les dades d’accés a l’organització o la llista d’equips, tria Torna-ho a provar."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Si <strong>Accés automàtic a l’equip després d’iniciar sessió</strong> apareix a <strong>Admin</strong> → <strong>Persones</strong>, pots fer servir un domini de correu d’empresa verificat per afegir persones als equips quan iniciïn sessió."
       ],
       "steps": [
-        "Com a administrador de l’organització, prem <strong>Afegeix un domini</strong> i introdueix un domini que controli la teva organització.",
+        "Com a administrador de l’organització, introduïu un domini de correu que controleu, com ara example.com. Trieu <strong>Afegeix un domini</strong>.",
         "Afegeix el registre TXT que et dona Nessie al DNS. Prem <strong>Comprova el DNS ara</strong> i torna-ho a comprovar almenys deu minuts més tard.",
-        "Tria <strong>Equips als quals afegir persones</strong>. Activa <strong>Afegeix automàticament persones de [domini]</strong> i confirma amb <strong>Activa i afegeix persones</strong>."
+        "Tria <strong>Equips als quals afegir persones</strong>. Activa <strong>Afegeix automàticament persones de [domini]</strong> i confirma amb <strong>Activa i afegeix persones</strong>. Si canvia la selecció d’equips i es tanca la finestra de confirmació, revisa els equips abans de tornar-ho a provar."
       ],
       "after": [
         "Les persones s’uneixen com a membres dels equips triats. Els membres existents que coincideixin s’hi afegeixen en segon pla quan ho actives. Posar la regla en pausa impedeix afegir persones noves. Les persones que ja s’hi han unit conserven l’accés."
@@ -111,7 +111,7 @@
       "steps": [
         "Obre el projecte, després <strong>Configuració</strong> → <strong>Persones</strong>, i prem <strong>Convida un convidat</strong>. O bé, a <strong>Admin</strong> → <strong>Persones</strong>, prem <strong>Convida persones</strong> i tria <strong>Convida un convidat</strong>.",
         "Escriu la seva adreça electrònica i, si vols, el seu nom.",
-        "Marca els projectes on treballarà i prem <strong>Envia la invitació</strong>."
+        "Si la llista no es carrega, torna-ho a provar i comprova els projectes seleccionats abans d’enviar la invitació. Marca els projectes on treballarà i prem <strong>Envia la invitació</strong>."
       ],
       "after": [
         "Un convidat veu els canals oberts del projecte i els privats on l’afegeixis. Per amagar-li alguna cosa, fes privat el canal o l’espai de documents i no l’hi afegeixis.",
@@ -137,7 +137,7 @@
       "title": "Tria el nivell d’accés adequat",
       "text": [
         "A Administració → Persones, tria les seccions accessibles per defecte. Obre la fitxa d’una persona per permetre-li o denegar-li una secció. Els canvis en els valors per defecte també s’apliquen als membres nous. Documents i Canals sempre estan disponibles. Finances conserva permisos propis.",
-        "Fes servir <strong>Rol</strong> a <strong>Membres</strong> per canviar l’accés en aquest equip. Fes servir <strong>Rol a l’organització</strong> a <strong>Tothom a l’organització</strong> per a les responsabilitats de tota l’organització. Els rols i les accions disponibles depenen dels teus permisos."
+        "Fes servir <strong>Rol</strong> a <strong>Membres</strong> per canviar l’accés en aquest equip. Fes servir <strong>Rol a l’organització</strong> a <strong>Tothom a l’organització</strong> per a les responsabilitats de tota l’organització. Els rols i les accions disponibles depenen dels teus permisos. Si no es desa el canvi, veuràs l’últim rol desat i podràs tornar-ho a provar."
       ],
       "items": [
         "<strong>Propietari</strong> i <strong>Administrador</strong> són rols de gestió. Els propietaris i administradors de l’organització poden administrar l’organització i, per a la facturació allotjada, gestionar-ne els pagaments. Un rol de gestió d’equip s’aplica a aquell equip.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Al <strong>Calendari</strong>, prem <strong>Configura</strong> i afegeix les teves <strong>Colles</strong>, <strong>Llocs</strong> i <strong>Vehicles i sales</strong>. Val la pena fer-ho per al que fas cada setmana. Per a la resta, escriu el lloc i tria les persones mentre avances.",
-        "Prem <strong>Torns</strong> i després <strong>Nou torn</strong>. Posa-li un títol i una hora, tria la colla o les persones, i indica on és.",
-        "Afegeix el que més necessiti. <strong>Desplaçament</strong> planifica l’anada i la tornada. <strong>Vehicles, sales i equips</strong> reserva una furgoneta per al torn. <strong>Projecte, tiquet o client</strong> l’enllaça amb la feina. <strong>Repeteix</strong> fa que torni cada setmana, o en dies de feina i dies lliures.",
-        "Prem <strong>Desa com a esborrany</strong> mentre encara estàs planificant. Quan la setmana sigui correcta, prem <strong>Publica</strong> a sobre, i tothom n’és informat una sola vegada.",
-        "Mira la mateixa setmana per <strong>Persona</strong>, <strong>Colla</strong>, <strong>Projecte</strong>, <strong>Lloc</strong> o <strong>Vehicle o sala</strong>. Arrossega un torn a un altre dia o a una altra fila per moure’l. <strong>Copia aquesta setmana</strong> planifica les setmanes següents de la mateixa manera."
+        "Prem <strong>Torns</strong> i després <strong>Nou torn</strong>. Posa-li un títol i una hora, tria la colla o les persones, i indica on és. En les vistes de dia i de mes es fa servir la data triada. En les de setmana i de llista es fa servir avui si és visible i, si no, el primer dia que es mostra.",
+        "Afegeix el que més necessiti. <strong>Desplaçament</strong> planifica l’anada i la tornada. <strong>Vehicles, sales i equips</strong> reserva una furgoneta per al torn. <strong>Projecte, tiquet o client</strong> l’enllaça amb la feina. <strong>Repeteix</strong> fa que torni cada setmana, o en dies de feina i dies lliures. Si falten resultats a la cerca de clients, torna-ho a provar o tria un dels clients que es mostren.",
+        "Prem <strong>Desa com a esborrany</strong> mentre encara estàs planificant. Quan la setmana sigui correcta, prem <strong>Publica</strong> a sobre, i tothom n’és informat una sola vegada. Al web, prémer Retorn al títol desa un esborrany. Publica els trajectes des del torn. Pots canviar el conductor i la distància en tots dos sentits, l’hora i el lloc de sortida a l’anada i els d’arribada a la tornada.",
+        "Mira la mateixa setmana per <strong>Persona</strong>, <strong>Colla</strong>, <strong>Projecte</strong>, <strong>Lloc</strong> o <strong>Vehicle o sala</strong>. Arrossega un torn a un altre dia o a una altra fila per moure’l. <strong>Copia aquesta setmana</strong> planifica les setmanes següents de la mateixa manera. Si la còpia s’atura, només queden seleccionades les setmanes que encara no s’han intentat copiar. Abans de tornar a triar la setmana indicada, comprova si ja hi ha esborranys."
       ],
       "after": [
         "Nessie marca el que val la pena revisar: algú en dos torns alhora, absent o fora del seu horari laboral, un desplaçament massa curt, poc descans, una furgoneta presa dues vegades o massa poca gent. T’avisa i mai no t’atura.",
         "Qui va planificar un torn n’és informat quan algú que hi és no pot anar-hi. Si un torn encara necessita gent, qualsevol de l’equip pot prémer <strong>Agafa aquest torn</strong>.",
-        "El que està planificat per a un projecte, un tiquet o un client també apareix a la seva pròpia pàgina, sota <strong>Planificat</strong>."
+        "El que està planificat per a un projecte, un tiquet o un client també apareix a la seva pròpia pàgina, sota <strong>Planificat</strong>.",
+        "Al web, quan elimines un esdeveniment o un torn que es repeteix, cada vegada només queda seleccionada aquella data. Si també vols eliminar altres dates, torna-les a seleccionar.",
+        "A la vista de dia, les fletxes mouen la data d’un dia en un. Només es publiquen els esborranys d’aquell dia. Si es desa el lloc però no el torn, torneu-ho a provar amb el lloc desat seleccionat."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Cada persona tria què veu l’equip del seu calendari: <strong>Títols, llocs i convidats</strong>, <strong>Títols i llocs</strong>, <strong>Només ocupat</strong> o <strong>Res</strong>. Ningú no pot canviar aquesta opció per a una altra persona, ni tan sols un propietari o administrador. L’horari laboral i les absències sempre es mostren."
       ],
       "steps": [
-        "Obre <strong>Clients</strong> i prem <strong>Equip</strong> sota <strong>Calendaris</strong>. Per mostrar també el teu propi temps, prem <strong>Configura</strong> i després <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong>. El teu compte apareix aleshores sota <strong>Calendaris</strong>: prem-lo per obrir la teva pròpia setmana.",
+        "Obre <strong>Clients</strong> i prem <strong>Equip</strong> sota <strong>Calendaris</strong>. Per mostrar també el teu propi temps, prem <strong>Configura</strong> i després <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong>. El teu compte apareix aleshores sota <strong>Calendaris</strong>: prem-lo per obrir la teva pròpia setmana. Pots connectar un compte encara que tinguis un calendari a Nessie. Si les opcions no es carreguen, torna-ho a provar aquí. Només hi apareixen els proveïdors amb accés al calendari autoritzat.",
         "Tria <strong>Dia</strong>, <strong>Setmana</strong> o <strong>Mes</strong>. El mes mostra quant ocupat està cada dia i qui és absent: prem un dia per veure’n les hores. Prem <strong>Tothom</strong> per triar les persones que es mostren, o prem un nom per veure la setmana d’aquella persona.",
-        "Sota <strong>Configura</strong>, revisa <strong>El teu horari laboral</strong>. Comença de dilluns a divendres, de les 09:00 a les 17:00: canvia les hores, o desmarca un dia que no treballes. Afegeix festius a <strong>Absències</strong>. L’horari laboral és a la teva zona horària.",
-        "Tria la durada de la reunió, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, i després prem un bloc verd de <strong>Lliure per a tothom</strong> o prem <strong>Programa una reunió</strong>.",
-        "Posa un títol a la reunió, revisa els convidats i prem <strong>Crea i convida</strong>. La reunió va al teu propi calendari, i el teu calendari envia les invitacions."
+        "Sota <strong>Configura</strong>, revisa <strong>El teu horari laboral</strong>. Comença de dilluns a divendres, de les 09:00 a les 17:00: canvia les hores, o desmarca un dia que no treballes. Afegeix festius a <strong>Absències</strong>. L’horari laboral és a la teva zona horària. Si es produeix un error en desar, torna a desar l’opció indicada a l’avís.",
+        "Tria la durada de la reunió, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, i després prem un bloc verd de <strong>Lliure per a tothom</strong> o prem <strong>Programa una reunió</strong>. Si no hi ha cap proveïdor de calendaris disponible, Nessie t’avisa abans de començar. Un calendari de només lectura pot mostrar la disponibilitat, però no permet crear reunions.",
+        "Per programar una reunió, permet els canvis en un sol calendari de Google o de l’Outlook d’aquest equip. Si cal configurar-lo, Nessie t’indica què has de fer abans que n’introdueixis els detalls. Posa un títol a la reunió, revisa els convidats i prem <strong>Crea i convida</strong>. La reunió va al teu propi calendari, i el teu calendari envia les invitacions."
       ],
       "after": [
         "Una fila que diu <strong>No hi ha cap calendari connectat</strong>, <strong>El calendari no es pot llegir ara mateix</strong> o <strong>No mostra a l’equip res del seu calendari</strong> mai no es compta com a lliure. Encara pots convidar aquella persona.",
@@ -217,13 +219,13 @@
         "Un esdeveniment només treu temps de les persones que nomena. Marca <strong>Tothom de l’equip</strong> per a un festiu d’empresa, o no marquis ningú per a una data que només és un recordatori. No s’envia res a ningú."
       ],
       "steps": [
-        "Al <strong>Calendari</strong>, prem <strong>Configura</strong> i després <strong>Calendaris</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>.",
+        "Al <strong>Calendari</strong>, prem <strong>Configura</strong> i després <strong>Calendaris</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>. Si no es carreguen els projectes, torna-ho a provar. Si el teu projecte ja no està disponible, tria’n un altre o tot l’equip.",
         "A <strong>Equip</strong>, el calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment. També apareix sota <strong>Calendaris</strong> al menú: prem-lo allà per veure només aquest calendari.",
         "Posa a l’esdeveniment un títol i una hora, afegeix les persones a qui treu temps, i prem <strong>Publica</strong>. Marca <strong>Aquestes persones estan fora</strong> per a unes vacances, perquè apareguin com a fora. Prem <strong>Repeteix</strong> per a alguna cosa que torni cada setmana o cada mes.",
         "Prem un esdeveniment per obrir-lo, i després <strong>Canvia</strong> o <strong>Elimina</strong>. Sota <strong>Configura</strong>, <strong>Canvia el nom</strong> dona un nom nou a un calendari, <strong>Elimina</strong> l’elimina amb els seus esdeveniments, i <strong>Qui pot canviar-los</strong> limita un calendari d’equip a unes poques persones."
       ],
       "after": [
-        "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>."
+        "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>. Si Nessie no pot comprovar els teus comptes de calendari, torna-ho a provar aquí."
       ]
     },
     "supervised": {

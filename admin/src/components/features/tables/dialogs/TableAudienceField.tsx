@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useProjects } from '../../../../facades/projects/hooks'
 import { useAuthSession } from '../../../../providers/auth-session-context'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
-import { FormField } from '../../../shared/FormField'
-import { Select } from '../../../shared/FormControls'
+import { ProjectChoiceField } from '../../../shared/ProjectChoiceField'
 
 export type TableAudience = { kind: 'team' } | { kind: 'project'; projectId: string | null }
 
@@ -29,13 +28,12 @@ export const TableAudienceField = ({ error, onChange, teamDisabledReason, value 
   const { t } = useTranslation('tables')
   const projects = useProjects()
   const guest = useAuthSession().me?.context.standing === 'guest'
-  const choices = (projects.data ?? []).filter((project) => !project.archivedAt)
   return (
     <div className="grid gap-3">
       {guest ? null : <ChoiceGroup
         label={t('audience.label')}
         onChange={(kind) => onChange(kind === 'team' ? { kind: 'team' }
-          : { kind: 'project', projectId: value.kind === 'project' ? value.projectId : choices[0]?.id ?? null })}
+          : { kind: 'project', projectId: value.kind === 'project' ? value.projectId : null })}
         options={[
           { description: teamDisabledReason ?? t('audience.teamHelp'), disabled: Boolean(teamDisabledReason),
             label: t('audience.team'), value: 'team' },
@@ -45,13 +43,9 @@ export const TableAudienceField = ({ error, onChange, teamDisabledReason, value 
         variant="card"
       />}
       {value.kind === 'project' ? (
-        <FormField error={error} id="table-audience-project" label={t('audience.projectPicker')} required>
-          <Select onChange={(event) => onChange({ kind: 'project', projectId: event.target.value || null })}
-            value={value.projectId ?? ''}>
-            <option disabled value="">{t('audience.chooseProject')}</option>
-            {choices.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-          </Select>
-        </FormField>
+        <ProjectChoiceField error={error} id="table-audience-project" label={t('audience.projectPicker')}
+          onChange={projectId => onChange({ kind: 'project', projectId })}
+          placeholder={t('audience.chooseProject')} query={projects} value={value.projectId} />
       ) : null}
     </div>
   )

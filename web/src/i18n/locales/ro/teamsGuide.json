@@ -86,7 +86,8 @@
   "calls": {
     "title": "Alegeți unde se deschid apelurile unei echipe",
     "text": [
-      "Sub <strong>Apeluri</strong>, pe fila <strong>General</strong> a echipei, alegeți <strong>Google Meet</strong>, <strong>Jitsi</strong> sau <strong>Microsoft Teams</strong>. Un furnizor care nu este configurat pentru Nessie-ul dvs. nu poate fi ales. Vedeți <calls>Apeluri</calls>."
+      "Sub <strong>Apeluri</strong>, pe fila <strong>General</strong> a echipei, alegeți <strong>Google Meet</strong>, <strong>Jitsi</strong> sau <strong>Microsoft Teams</strong>. Un furnizor care nu este configurat pentru Nessie-ul dvs. nu poate fi ales. Vedeți <calls>Apeluri</calls>.",
+      "Dacă serviciul salvat nu este disponibil, alegeți un serviciu disponibil înainte de următorul apel."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Secrete</strong>: <strong>Chei disponibile</strong>."
     ],
     "after": [
-      "Un rând estompat spune cine poate deschide acea setare."
+      "Un rând estompat spune cine poate deschide acea setare. Fus orar deschide profilul organizației, unde poți vedea fusurile orare implicite ale organizației și ale echipei curente."
     ]
   },
   "profile": {

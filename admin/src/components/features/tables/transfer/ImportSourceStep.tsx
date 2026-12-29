@@ -5,12 +5,14 @@ import { uploadAttachment } from '../../../../lib/uploads'
 import { useAuthSession } from '../../../../providers/auth-session-context'
 import { Icon } from '../../../primitives/icons'
 import { KnowledgeDocumentPicker } from '../../knowledge/KnowledgeDocumentPicker'
-import { tableRefusalMessage } from '../refusals'
-import { IMPORT_ACCEPT, importFailureSentence, isImportableName } from './import-failure'
+import { tableRefusal, tableRefusalMessage } from '../refusals'
+import { TablesReadFailed } from '../TablesReadFailed'
+import { IMPORT_ACCEPT, importFailureMessage, importFailureSentence, isImportableName } from './import-failure'
 
 type ImportSourceStepProps = {
   /** Why the last file could not be read, in the import's own words. */
-  error: string | null
+  error: unknown
+  onRetry: () => void
   maxRows: number
   onUpload: (attachmentId: string) => void
   onDocument: (pageId: string) => void
@@ -21,7 +23,7 @@ type ImportSourceStepProps = {
  * Choose from Documents (spreadsheets and CSV and Excel files).
  * docs/plans/2026-11-17-team-databases/interface.md → "6. Import"
  */
-export const ImportSourceStep = ({ error, maxRows, onDocument, onUpload }: ImportSourceStepProps) => {
+export const ImportSourceStep = ({ error, maxRows, onDocument, onRetry, onUpload }: ImportSourceStepProps) => {
   const { t } = useTranslation('tablesTransfer')
   const { token } = useAuthSession()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -44,14 +46,15 @@ export const ImportSourceStep = ({ error, maxRows, onDocument, onUpload }: Impor
     }
   }
   const { dropHandlers, isDragging } = useFileDrop(firstFileOnly((file) => void upload(file)), uploading)
-  const shown = problem ?? error
+  const shown = problem ?? (error && tableRefusal(error)?.code ? importFailureMessage(error, maxRows) : null)
 
   return (
     <section aria-labelledby="table-import-source" className="grid gap-4" data-testid="import-source">
       <h2 className="text-lg font-semibold text-[color:var(--tx)]" id="table-import-source">
         {t('import.source.title')}
       </h2>
-      {shown ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{shown}</p> : null}
+      {shown ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{shown}</p>
+        : error ? <TablesReadFailed query={{ error, isFetching: uploading, refetch: onRetry }} /> : null}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="grid content-start gap-2">
           <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('import.source.upload')}</h3>

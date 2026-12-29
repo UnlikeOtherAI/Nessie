@@ -45,7 +45,7 @@
     "intro": "În browser, alege echipa după numele organizației și după imaginea sau inițialele echipei. Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
     "items": [
       "<strong>Ce are voie să facă.</strong> Dacă aplicația nu cere permisiuni de aprobare, <strong>Toate permisiunile solicitate</strong> este bifată. Debifați-o ca să alegeți permisiunile una câte una, pornind de la o listă goală. Dacă aplicația cere și permisiuni de aprobare, această casetă nu apare: fiecare permisiune este listată, cele de aprobare debifate, iar celelalte bifate. <strong>Bifați tot</strong> și <strong>Șterge tot</strong> schimbă fiecare permisiune, cu excepția celor de aprobare. Publicarea unui document nu este o permisiune separată: aplicația întreabă, iar cererea necesită o aprobare. Le acordați dvs., cu excepția cazului în care ați bifat <strong>Decide aprobările în locul dvs.</strong>, ceea ce permite aplicației să aprobe singură cererile, inclusiv pe ale sale.",
-      "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe."
+      "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe. Dacă anularea nu este confirmată când adăugați echipe, <strong>încercați din nou să anulați</strong>. Nu se vor adăuga alte echipe sau căsuțe poștale."
     ],
     "lifetime": "O conexiune durează până o revocați sau până când aplicația nu o folosește timp de 90 de zile. De fiecare dată când aplicația o folosește, cele 90 de zile încep din nou."
   },
@@ -94,12 +94,12 @@
     "heading": "Întrebări despre e-mailul tău",
     "intro": "O aplicație poate lucra cu căsuțele conectate la Nessie, pentru întrebări precum „În care căsuță a ajuns oferta revizuită?”. Configurați în <strong>Setările dvs. › Securitate › Nessie MCP</strong>. Aplicația nu citește e-mail până nu permiteți:",
     "items": [
-      "<strong>Bifezi tu fiecare căsuță.</strong> Pe ecranul de aprobare, bifează <strong>Citește căsuțele alese</strong>, apoi fiecare căsuță pe care aplicația o poate citi. Vezi adresa fiecăreia și dacă este a ta sau partajată cu echipa. La început nu este bifat nimic, iar fiecare echipă în plus are propria alegere.",
+      "<strong>Bifezi tu fiecare căsuță.</strong> Pe ecranul de aprobare, bifează <strong>Citește căsuțele alese</strong>, apoi fiecare căsuță pe care aplicația o poate citi. Vezi adresa fiecăreia și dacă este a ta sau partajată cu echipa. La început nu este bifat nimic, iar fiecare echipă în plus are propria alegere. Alege din nou căsuțele poștale dacă modifici codul de asociere, redeschizi fereastra sau îți expiră selecția.",
       "<strong>Schimbați lista cutiei poștale.</strong> Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong>, revocați programul și conectați-l din nou cu noua selecție. Cutiile poștale nou conectate sunt lăsate nebifate.",
       "<strong>Modificarea și trimiterea sunt permisiuni separate.</strong> Citirea permite aplicației să caute în căsuțele alese fără să întrebe de fiecare dată. Poate organiza, pregăti ciorne sau trimite doar dacă permiteți și asta. O trimitere poate fi anulată timp de 15 secunde.",
       "<strong>Canalele de e-mail din Clienți sunt separate.</strong> Aplicația citește conversațiile unui canal cu permisiunea <strong>Citește Clienți</strong>, și doar ce a primit Clienți."
     ],
-    "retention": "E-mailurile deja citite de aplicație rămân la ea, după propriile reguli de confidențialitate și păstrare. Revocarea oprește citirile următoare, dar nu șterge ce a păstrat aplicația."
+    "retention": "Dacă conexiunea s-a încheiat deja, nu trebuie să o revocați. E-mailurile deja citite de aplicație rămân la ea, după propriile reguli de confidențialitate și păstrare. Revocarea oprește citirile următoare, dar nu șterge ce a păstrat aplicația."
   },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",

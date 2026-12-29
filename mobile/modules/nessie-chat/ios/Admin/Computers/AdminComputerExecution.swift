@@ -28,7 +28,6 @@ struct AdminComputerExecutionKeys: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      AdminComputerNote(adminText("executors.executionIssuer.explanation"))
       if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
       AdminComputerLoad(
         id: "execution:\(actions.revision)", every: .seconds(5),
@@ -37,6 +36,7 @@ struct AdminComputerExecutionKeys: View {
         if let enrollment = data.enrollments.first(where: { $0["enrollmentId"].text == selected }) {
           review(enrollment, computer: data.computer)
         } else {
+          AdminComputerNote(adminText("executors.executionIssuer.explanation"))
           list(data)
         }
       }
@@ -65,6 +65,10 @@ struct AdminComputerExecutionKeys: View {
     return status
   }
 
+  private func expiryLabel(_ state: String) -> String {
+    adminText(state == "active" ? "executors.retainedImport.expires" : "executors.executionIssuer.originalExpiry")
+  }
+
   @ViewBuilder private func list(_ data: AdminComputerExecutionData) -> some View {
     if data.offers.isEmpty { AdminComputerNote(adminText("executors.executionIssuer.empty")) }
     ForEach(data.offers, id: \.self) { offer in
@@ -84,10 +88,12 @@ struct AdminComputerExecutionKeys: View {
         NessieListRow(adminText("executors.executionIssuer.noPermissions"), titleLines: 6)
       }
       ForEach(data.enrollments, id: \.self) { enrollment in
+        let state = status(enrollment)
+        let expiry = AdminComputerWords.dateTime(enrollment["expiresAt"].text)
         NessieListRow(
-          adminText("executors.executionIssuer.status.\(status(enrollment))"),
-          meta: AdminComputerWords.dateTime(enrollment["expiresAt"].text), accessory: .chevron,
-          titleLines: 8
+          adminText("executors.executionIssuer.status.\(state)"),
+          subtitle: "\(expiryLabel(state))\n\(expiry)", accessory: .chevron,
+          titleLines: 8, subtitleLines: 4
         ) {
           challenge = AdminComputerChallenge()
           revoking = false
@@ -113,15 +119,24 @@ struct AdminComputerExecutionKeys: View {
 
   @ViewBuilder private func review(_ enrollment: ChatValue, computer: ChatValue) -> some View {
     let state = status(enrollment)
+    let request = state == "pending-local" || state == "pending-human"
     let id = enrollment["enrollmentId"].text
     NessiePageHeader(
-      adminText("executors.executionIssuer.review"),
+      adminText(request ? "executors.executionIssuer.title" : "executors.executionIssuer.statusTitle"),
       subtitle: adminText("executors.executionIssuer.status.\(state)"))
+    AdminComputerNote(adminText(request ? "executors.executionIssuer.explanation" : "executors.executionIssuer.scope"))
     NessieSection {
       NessieValueRow(adminText("executors.retainedImport.computer"), value: computer["label"].text)
       NessieValueRow(adminText("executors.retainedImport.team"), value: session.viewer.teamName)
+      if ["pending-local", "pending-human"].contains(enrollment["status"].text),
+        case .number(let millis) = enrollment["challenge"]["expiresAtMs"] {
+        let deadline = Date(timeIntervalSince1970: millis / 1_000)
+        NessieValueRow(
+          adminText("executors.executionIssuer.approvalDeadline"),
+          value: AdminComputerWords.dateTime(deadline.ISO8601Format()))
+      }
       NessieValueRow(
-        adminText("executors.retainedImport.expires"),
+        expiryLabel(state),
         value: AdminComputerWords.dateTime(enrollment["expiresAt"].text))
       NessieValueRow(adminText("executors.retainedImport.enrollmentId"), value: id, isMonospaced: true)
       descriptor(enrollment["descriptor"])
@@ -144,7 +159,8 @@ struct AdminComputerExecutionKeys: View {
         if revoking { revoke(id) } else { revoking = true }
       }
     }
-    AdminComputerButton(title: adminText("common.close"), variant: .plain) {
+    let cancelling = request || (revoking && state == "active")
+    AdminComputerButton(title: adminText(cancelling ? "common.cancel" : "common.close"), variant: .plain) {
       selected = ""
       challenge = AdminComputerChallenge()
       revoking = false

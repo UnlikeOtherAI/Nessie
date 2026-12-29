@@ -41,7 +41,7 @@ export const projects = [
   { id: HAMPERS, name: 'Christmas hampers 2025', avatarEmoji: '🎁', avatarAttachmentId: null,
     archivedAt: '2026-01-10T10:00:00Z' as string | null, description: 'Hamper orders and delivery.', visibility: 'public',
     memberCount: 3, organizationId: ORG, createdAt: T0, updatedAt: T0 },
-]
+].map((row) => ({ ...row, viewerCanManageArchive: true, viewerCanWrite: !row.archivedAt }))
 
 export const users = [
   { id: ME, displayName: 'Maya Okafor', email: 'maya@tideline.example' },
@@ -227,7 +227,7 @@ export const channels = [
     lastMessageAt: recent(4) },
 ]
 
-const SPACE = 'df000000-0000-4000-8000-000000000001'
+export const SPACE = 'df000000-0000-4000-8000-000000000001'
 const page = (n: number, title: string, kind: string, hours: number) => ({
   id: `df100000-0000-4000-8000-00000000000${n}`, spaceId: SPACE, spaceName: 'Spring menu', title, kind,
   status: 'published', updatedAt: recent(hours),

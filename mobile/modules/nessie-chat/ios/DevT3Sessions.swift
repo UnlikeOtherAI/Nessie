@@ -46,7 +46,7 @@ struct DevCatalog: View {
   var body: some View {
     DevFeatures(api: api) { otherSessions in
       if otherSessions {
-        if let machine { DevStart(api: api, machine: machine, navigate: navigate) }
+        if let machine { DevStart(api: api, machine: machine, navigate: navigate).id(machine) }
         sources
       }
       if !otherSessions || filter == "all" || filter == "t3" {
@@ -107,7 +107,7 @@ private struct DevReportedSessions: View {
   var body: some View {
     DevRead(api: api, path: path(), loadingKey: "work.loading", errorKey: "work.loadError",
             revision: revision) { data in
-      let sections = data["sections"].items.filter { $0["availability"].text != "directory" }
+      let sections = data["sections"].items.filter { $0["availability"].text == "reported" }
       let populated = sections.filter { !$0["rows"].items.isEmpty }
       if populated.isEmpty && source != "all" {
         Section { NessieNotice(devText("executors.catalog.emptyReported")) }

@@ -70,13 +70,13 @@
     "steps": [
       "Otvorite <strong>Dev → Mašine</strong> i izaberite mašinu s checkoutom.",
       "Pritisnite <strong>Nova sesija</strong> pri vrhu stranice.",
-      "Ako računar prikaže modele, odaberite model i nivo razmišljanja u prozoru za novu sesiju. Izbor zavisi od prijavljenog računa i postavki pristupa.",
-      "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>.",
+      "Ako računar prikaže modele, odaberite model i nivo razmišljanja u prozoru za novu sesiju. Izbor zavisi od prijavljenog računa i postavki pristupa. Ako odabrani agent za programiranje više nije dostupan, odaberite drugog prije pokretanja sesije.",
+      "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>. Ako se mape ne učitaju, pokušajte ponovo. Ako odabrana mapa više nije dostupna, odaberite drugu prije pokretanja sesije.",
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge sesije."
     ],
     "assistant": "Izaberite model Personal Assistant-a pod <strong>O agentu → Model</strong>. Ako taj model radi na lokalnom hostu, provjerite je li host na mreži. Ako sesija za kodiranje traži odobrenje ili Nessie ne može utvrditi je li počela, izaberite <strong>Otvori razgovor</strong> i provjerite odgovor asistenta prije nego što ponovo počnete.",
-    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, upotrijebite to da ponovite isti zahtjev. Ako računar ne može otvoriti mapu, ispravite podmapu ili odaberite drugu mapu pa ponovo pokrenite sesiju."
+    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako Nessie ne potvrdi pokretanje, polja ostaju samo za čitanje. Odaberite <strong>Pokušaj ponovo</strong> da ponovo pošaljete isti zahtjev. Ako računar ne može otvoriti mapu, ispravite podmapu ili odaberite drugu mapu pa ponovo pokrenite sesiju."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",
@@ -218,7 +218,7 @@
       "<strong>Pravila žive na računaru.</strong> Fascikle, programi, web stranice i lokalne aplikacije postavljaju se u Nessie Computeru i nigdje drugdje. Nessie odlučuje koje osobe i agenti u timu smiju koristiti računar.",
       "<strong>Terminali se prate, ne kuca se u njih.</strong> Običan prozor komandne linije prikazuje svoj živi ekran u Nessieju; niko ne može kucati u njega iz Nessieja.",
       "<strong>Svaki tim stoji samostalno.</strong> Računar povezan s jednim timom nikad se ne pojavljuje u drugom, čak ni za istu osobu.",
-      "<strong>Praćenje ne pokreće ništa.</strong> Otvorite sesiju da provjerite njen status. Ako računar ne odgovara, sačekajte da se ponovo poveže prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako sesija to nudi i želite je završiti."
+      "<strong>Praćenje ne pokreće ništa.</strong> Otvorite sesiju da provjerite njen status. Ako računar ne odgovara, sačekajte da se ponovo poveže prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako sesija to nudi i želite je završiti. Samo osoba koja je povezala računar može zatvoriti sesiju u aplikaciji Nessie, i to samo ako ju je pokrenula Nessie."
     ],
     "more": "Za praćenje tiketa, mašina i T3 Codea pogledajte <dev>Dev</dev>. Za to kako Nessie Computer čuva mašinu sigurnom pogledajte <computers>Nessie Computer</computers>. Za instalaciju pogledajte <setup>Podešavanje Nessie Computera</setup>."
   },

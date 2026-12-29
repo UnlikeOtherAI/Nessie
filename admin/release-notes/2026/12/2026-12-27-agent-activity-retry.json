@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an agent’s activity log",
+  "changes": [
+    "If the tool log or list of failed tasks can’t load, you can retry it on the agent’s Activity page.",
+    "Completed tool calls no longer appear active when the duration is zero or missing."
+  ]
+}

@@ -43,7 +43,7 @@
       "Kun avaat sähköpostiviestin, Nessie merkitsee sen luetuksi. Vaikka merkintä epäonnistuisi, voit silti lukea viestin.",
       "Postilaatikon nuoli näyttää kansiot: <strong>Saapuneet</strong>, <strong>Liputetut</strong>, <strong>Luonnokset</strong>, <strong>Lähetetyt</strong>, <strong>Arkisto</strong>, <strong>Roskaposti</strong>, <strong>Roskakori</strong> sekä omat kansiot tai tunnisteet. Lähettämäsi viestit ilman vastausta pysyvät Lähetetyissä, kunnes joku vastaa.",
       "Näytä <strong>Kaikki</strong>, <strong>Lukemattomat</strong>, <strong>Liputetut</strong> tai <strong>Tiedostot</strong>. Rajaa hakua ehdoilla <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> tai <code>since:2026-01-31</code>.",
-      "Valitse useita keskusteluja, niin voit merkitä ne luetuiksi, liputtaa, arkistoida, siirtää tai poistaa kerralla."
+      "Valitse useita keskusteluja, niin voit merkitä ne luetuiksi, liputtaa, arkistoida, siirtää tai poistaa kerralla. Valitse kansio aina, kun siirrät viestejä. Jos kansiot eivät lataudu, yritä uudelleen samassa ikkunassa."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Nessie-keskustelujen seuraaminen",
     "items": [
-      "<strong>Ketjut</strong> näyttää seuraamasi vastausketjut. Se pysyy valikossa, vaikka lukematonta ei olisi.",
+      "<strong>Ketjut</strong> näyttää seuraamasi vastausketjut. Se pysyy valikossa, vaikka lukematonta ei olisi. Uudet ilmoitukset eivät keskeytä muokkausta. Jos luettelo ei lataudu, voit yrittää uudelleen. Kun lukemattomien viestiketjujen viimeinen sivu tyhjenee verkkoversiossa, palaat ensimmäiselle sivulle.",
       "Jokaiselle projektille, jossa on lukemattomia viestejä, sekä <strong>Yksityisille</strong> ja <strong>Jaetuille</strong> kanaville näkyy oma rivi. Rivi katoaa, kun kaikki on luettu.",
-      "Avaa rivi, niin näet lukemattomat keskustelut luettavan vierellä ensimmäisestä lukemattomasta viestistä alkaen. Vastaa siinä.",
+      "Valitse tietokoneella kanava, jolla on lukemattomia viestejä, niin näet uusimman viestin esikatselun. Esikatselu sulkeutuu, kun merkitset kanavan luetuksi tai piilotat sen suodattimella.",
       "Merkitse rivi luetuksi hiiren oikealla painikkeella tai pitkällä painalluksella."
     ]
   },
   "compose": {
     "title": "Kirjoittaminen ja lähettäminen",
     "steps": [
-      "Valitse <strong>Uusi sähköposti</strong> tai viestin kohdalla <strong>Vastaa</strong>, <strong>Vastaa kaikille</strong> tai <strong>Lähetä edelleen</strong>.",
+      "Valitse <strong>Uusi sähköposti</strong> tai viestin kohdalla <strong>Vastaa</strong>, <strong>Vastaa kaikille</strong> tai <strong>Lähetä edelleen</strong>. Voit muuttaa agentin valmistelemaa viestiä valitsemalla <strong>Muokkaa</strong>. Tyhjentämäsi vastaanottajakentät pysyvät tyhjinä. Jos alkuperäinen viesti ei lataudu, yritä uudelleen ennen kuin vastaat siihen tai lähetät sen edelleen.",
       "Tarkista <strong>Lähettäjä</strong>, lisää vastaanottajat ja kirjoita. Voit muotoilla tekstiä, lisätä kuvia ja allekirjoituksen tai sanella.",
       "Lisää tiedosto vetämällä, valitsemalla se laitteelta tai toiminnolla <strong>Liitä Nessie-dokumenteista</strong>. Voit liittää kopion tai linkin dokumenttiin.",
-      "Paina <strong>Lähetä</strong>. Sinulla on 15 sekuntia aikaa painaa <strong>Kumoa</strong>, jolloin luonnos palaa."
+      "Paina <strong>Lähetä</strong>. Sinulla on 15 sekuntia aikaa painaa <strong>Kumoa</strong>, jolloin luonnos palaa. Jos Gmail-luonnos ei avaudu, kokeile ladata se uudelleen. Viestiä ei lähetetä."
     ]
   },
   "files": {

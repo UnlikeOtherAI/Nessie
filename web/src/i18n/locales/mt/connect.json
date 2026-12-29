@@ -45,7 +45,7 @@
     "intro": "Fil-brawżer, agħżel it-tim tiegħek mill-isem tal-organizzazzjoni u mir-ritratt jew mill-inizjali tat-tim. Fuq <strong>Qabbad programm</strong>, iċċekkja l-kont, it-tim u l-indirizz tar-ritorn. Kompli biss jekk għadek kemm bdejt il-konnessjoni f’dik l-app.",
     "items": [
       "<strong>X’jista’ jagħmel.</strong> Jekk l-app ma titlobx permessi ta’ approvazzjoni, <strong>Il-permessi kollha mitluba</strong> tkun immarkata. Neħħi l-immarka biex tagħżel il-permessi wieħed wieħed, mill-lista vojta. Jekk l-app titlob ukoll permessi ta’ approvazzjoni, dik il-kaxxa ma tidhirx: kull permess jidher fil-lista, dawk ta’ approvazzjoni mhux immarkati u l-oħrajn immarkati. <strong>Immarka kollox</strong> u <strong>Neħħi kollox</strong> jibdlu kull permess ħlief dawk ta’ approvazzjoni. Il-pubblikazzjoni ta’ dokument mhijiex permess waħdu: l-app titlob, u t-talba teħtieġ approvazzjoni. Int tagħtiha, sakemm ma mmarkajtx <strong>Iddeċiedi l-approvazzjonijiet għalik</strong>, li tħalli l-app tapprova t-talbiet hi stess, inklużi tagħha.",
-      "<strong>Liema timijiet.</strong> Għal konnessjonijiet li joffru għażla, ibda bit-tim kurrenti tiegħek jew agħżel <strong>It-timijiet kollha tiegħi</strong>. Dan jinkludi timijiet li tingħaqad magħhom aktar tard. L-app taħdem f’tim wieħed kull darba u r-regoli ta’ kull tim japplikaw."
+      "<strong>Liema timijiet.</strong> Għal konnessjonijiet li joffru għażla, ibda bit-tim kurrenti tiegħek jew agħżel <strong>It-timijiet kollha tiegħi</strong>. Dan jinkludi timijiet li tingħaqad magħhom aktar tard. L-app taħdem f’tim wieħed kull darba u r-regoli ta’ kull tim japplikaw. Jekk il-kanċellazzjoni ma tiġix ikkonfermata waqt li tkun qed iżżid it-timijiet, <strong>erġa’ pprova kkanċella</strong>. Ma jiżdidux aktar timijiet jew kaxxi tal-posta."
     ],
     "lifetime": "Konnessjoni tibqa’ sakemm titwarrab, jew sakemm l-app tmur 90 ġurnata mingħajr ma tużah. Kull darba li l-app tuża l-konnessjoni, it-90 ġurnata jerġgħu jibdew."
   },
@@ -94,12 +94,12 @@
     "heading": "Mistoqsijiet dwar il-posta tiegħek",
     "intro": "App tista’ taħdem bil-kaxex postali li qabbadt ma’ Nessie, biex twieġeb mistoqsijiet bħal “F’liema kaxxa waslet il-kwotazzjoni riveduta?”. Issettjaha f’<strong>Is-settings tiegħek › Sigurtà › Nessie MCP</strong>. L-app ma taqra l-ebda posta qabel tippermetti:",
     "items": [
-      "<strong>Inti timmarka kull kaxxa.</strong> Fuq l-iskrin tal-approvazzjoni, immarka <strong>Aqra l-kaxxi tal-posta magħżula</strong>, imbagħad kull kaxxa li l-app tista’ taqra. Tara l-indirizz ta’ kull waħda u jekk hijiex tiegħek jew maqsuma mat-tim. Fil-bidu xejn mhu mmarkat, u kull tim addizzjonali jieħu l-għażla tiegħu.",
+      "<strong>Inti timmarka kull kaxxa.</strong> Fuq l-iskrin tal-approvazzjoni, immarka <strong>Aqra l-kaxxi tal-posta magħżula</strong>, imbagħad kull kaxxa li l-app tista’ taqra. Tara l-indirizz ta’ kull waħda u jekk hijiex tiegħek jew maqsuma mat-tim. Fil-bidu xejn mhu mmarkat, u kull tim addizzjonali jieħu l-għażla tiegħu. Erġa’ agħżel il-kaxxi tal-posta jekk tibdel il-kodiċi tat-tqabbil, terġa’ tiftaħ it-tieqa jew tiskadi l-għażla tiegħek.",
       "<strong>Ibdel il-lista tal-kaxxi tal-posta.</strong> Iftaħ <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>, irrevoka l-programm u kkonnettjah mill-ġdid bl-għażla l-ġdida. Il-kaxxi tal-posta konnessi ġodda jitħallew mhux immarkati.",
       "<strong>Tibdil u bgħit huma permessi separati.</strong> Il-qari jħalli l-app tfittex fil-kaxex magħżula mingħajr ma tistaqsi kull darba. Tista’ torganizza, tħejji abbozzi jew tibgħat biss jekk tippermetti dak ukoll. Bgħit jista’ jitħassar għal 15-il sekonda.",
       "<strong>Il-kanali tal-email ta’ Clients huma separati.</strong> L-app taqra l-konversazzjonijiet ta’ kanal bil-permess <strong>Aqra Clients</strong>, u biss dak li rċieva Clients."
     ],
-    "retention": "Il-posta li l-app diġà qrat tibqa’ għand dik l-app skont ir-regoli tagħha stess dwar il-privatezza u ż-żamma. L-irtirar iwaqqaf aktar qari iżda ma jħassarx dak li żammet l-app."
+    "retention": "Jekk il-konnessjoni diġà ntemmet, m’għandekx għalfejn tirrevokaha. Il-posta li l-app diġà qrat tibqa’ għand dik l-app skont ir-regoli tagħha stess dwar il-privatezza u ż-żamma. L-irtirar iwaqqaf aktar qari iżda ma jħassarx dak li żammet l-app."
   },
   "manage": {
     "heading": "Ara u iskonnettja dak li konnettjajt",

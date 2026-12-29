@@ -59,7 +59,7 @@
         "<strong>Amministrazzjoni</strong> → <strong>People</strong> → <strong>Ħarsa ġenerali</strong> taħt <strong>Persuni u organizzazzjoni</strong>: meta jkunu qed jistennew stedinet, ir-ringiela tagħhom tiftaħ People fuq <strong>Stedinet pendenti</strong>."
       ],
       "after": [
-        "Il-paġna dejjem turi t-tim li qiegħed taħdem fih. Biex tara n-nies ta’ tim ieħor, aqleb għal dak it-tim bl-għażla tat-timijiet u erġa’ fetaħ Persuni."
+        "Il-paġna dejjem turi t-tim li qiegħed taħdem fih. Biex tara n-nies ta’ tim ieħor, aqleb għal dak it-tim bl-għażla tat-timijiet u erġa’ fetaħ Persuni. Jekk Nessie ma tkunx tista’ ttella’ d-dettalji tal-aċċess tiegħek għall-organizzazzjoni jew il-lista tat-timijiet, agħżel Erġa’ pprova."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Jekk <strong>Aċċess awtomatiku għat-tim wara d-dħul</strong> tidher taħt <strong>Amministrazzjoni</strong> → <strong>Nies</strong>, tista’ tuża dominju tal-email tal-kumpanija verifikat biex iżżid nies mat-timijiet meta jidħlu."
       ],
       "steps": [
-        "Bħala amministratur tal-organizzazzjoni, agħfas <strong>Żid dominju</strong> u daħħal dominju li tikkontrolla l-organizzazzjoni tiegħek.",
+        "Bħala amministratur tal-organizzazzjoni, daħħal dominju tal-email li tikkontrolla l-organizzazzjoni tiegħek, bħal example.com. Agħżel <strong>Żid dominju</strong>.",
         "Żid ir-rekord TXT li tagħtik Nessie mad-DNS tiegħek. Agħfas <strong>Iċċekkja d-DNS issa</strong>, imbagħad erġa’ ċċekkja mill-inqas għaxar minuti wara.",
-        "Agħżel <strong>Timijiet fejn iżżid in-nies</strong>. Ixgħel <strong>Żid in-nies minn [domain] awtomatikament</strong> u kkonferma b’<strong>Ixgħel u żid in-nies</strong>."
+        "Agħżel <strong>Timijiet fejn iżżid in-nies</strong>. Ixgħel <strong>Żid in-nies minn [domain] awtomatikament</strong> u kkonferma b’<strong>Ixgħel u żid in-nies</strong>. Jekk l-għażla tat-timijiet tinbidel u tingħalaq it-tieqa tal-konferma, iċċekkja t-timijiet qabel terġa’ tipprova."
       ],
       "after": [
         "In-nies jingħaqdu bħala membri tat-timijiet magħżula. Membri eżistenti li jaqblu jiżdiedu fl-isfond meta tixgħelha. Il-pawża tar-regola twaqqaf iż-żieda ta’ nies ġodda. Nies li diġà ngħaqdu jżommu l-aċċess tagħhom."
@@ -111,7 +111,7 @@
       "steps": [
         "Iftaħ il-proġett, imbagħad <strong>Issettjar</strong> → <strong>Persuni</strong>, u agħfas <strong>Stieden mistieden</strong>. Jew, f’<strong>Amministrazzjoni</strong> → <strong>Persuni</strong>, agħfas <strong>Stieden persuni</strong> u agħżel <strong>Stieden mistieden</strong>.",
         "Daħħal l-indirizz tal-email tiegħu u, jekk trid, ismu.",
-        "Immarka l-proġetti fejn se jaħdem u agħfas <strong>Ibgħat stedina</strong>."
+        "Jekk il-lista ma titgħabbiex, erġa’ pprova u ċċekkja liema proġetti għadhom magħżula qabel ma tibgħat l-istedina. Immarka l-proġetti fejn se jaħdem u agħfas <strong>Ibgħat stedina</strong>."
       ],
       "after": [
         "Mistieden jara l-kanali miftuħa tal-proġett u dawk privati li jiżdied fihom. Biex iżżomm xi ħaġa minnu, agħmel il-kanal jew l-ispazju tad-dokumenti privat u tiżdidux.",
@@ -137,7 +137,7 @@
       "title": "Agħżel il-livell it-tajjeb ta’ aċċess",
       "text": [
         "F’Amministrazzjoni → Nies, agħżel it-taqsimiet disponibbli għat-tim b’mod awtomatiku. Iftaħ il-profil ta’ membru biex tippermettilu jew tiċħadlu l-aċċess għal taqsima. Is-settings awtomatiċi japplikaw ukoll għal membri ġodda. Id-dokumenti u l-kanali huma dejjem disponibbli. Il-finanzi għandhom permessi separati.",
-        "Uża <strong>Rwol</strong> fuq <strong>Membri</strong> biex tibdel l-aċċess f’dan it-tim. Uża <strong>Rwol fl-organizzazzjoni</strong> fuq <strong>Kulħadd fl-organizzazzjoni</strong> għar-responsabbiltajiet mal-organizzazzjoni kollha. Ir-rwoli u l-azzjonijiet disponibbli jiddependu mill-permessi tiegħek."
+        "Uża <strong>Rwol</strong> fuq <strong>Membri</strong> biex tibdel l-aċċess f’dan it-tim. Uża <strong>Rwol fl-organizzazzjoni</strong> fuq <strong>Kulħadd fl-organizzazzjoni</strong> għar-responsabbiltajiet mal-organizzazzjoni kollha. Ir-rwoli u l-azzjonijiet disponibbli jiddependu mill-permessi tiegħek. Jekk il-bidla ma tirnexxix, tara l-aħħar rwol li ġie ssejvjat u tista’ terġa’ tipprova."
       ],
       "items": [
         "<strong>Sid</strong> u <strong>Amministratur</strong> huma rwoli ta’ mmaniġġjar. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jamministraw l-organizzazzjoni u, għall-kontijiet ospitati, jimmaniġġjaw il-ħlasijiet tagħha. Rwol ta’ mmaniġġjar tat-tim japplika għal dak it-tim.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Fuq <strong>Kalendarju</strong>, agħfas <strong>Issettja</strong> u żid il-<strong>Gruppi tax-xogħol</strong>, <strong>Postijiet</strong> u <strong>Vetturi u kmamar</strong> tiegħek. Jiswa l-isforz għal dak li tuża kull ġimgħa. Għall-bqija, ikteb il-post u agħżel in-nies hekk kif tmur.",
-        "Agħfas <strong>Xiftijiet</strong> u mbagħad <strong>Xift ġdid</strong>. Agħtih titlu u ħin, agħżel il-grupp jew in-nies, u għid fejn hu.",
-        "Żid dak li jeħtieġ ieħor. <strong>Vjaġġ</strong> jippjana kif tasal hemm u kif tiġi lura. <strong>Vetturi, kmamar u tagħmir</strong> iżomm vann għalih. <strong>Proġett, ticket jew klijent</strong> jorbot lix-xogħol. <strong>Irrepeti</strong> jagħmel li jerġa’ jiġi kull ġimgħa, jew f’jiem ta’ xogħol u jiem ta’ mistrieħ.",
-        "Agħfas <strong>Salva bħala abbozz</strong> waqt li għadek qed tippjana. Meta l-ġimgħa tkun tajba, agħfas <strong>Ippubblika</strong> hemmhekk fuqha, u kulħadd jiġi infurmat darba.",
-        "Ara l-istess ġimgħa skont <strong>Persuna</strong>, <strong>Grupp</strong>, <strong>Proġett</strong>, <strong>Post</strong>, jew <strong>Vettura jew kamra</strong>. Iġbed xift għal ġurnata oħra jew ringiela oħra biex timxih. <strong>Ikkopja din il-ġimgħa</strong> jippjana l-ġimgħat ta’ wara bl-istess mod."
+        "Agħfas <strong>Xiftijiet</strong> u mbagħad <strong>Xift ġdid</strong>. Agħtih titlu u ħin, agħżel il-grupp jew in-nies, u għid fejn hu. Fil-veduti tal-jum u tax-xahar tintuża d-data magħżula. Fil-veduti tal-ġimgħa u tal-lista jintuża l-jum tal-lum jekk jidher, inkella l-ewwel jum li jidher.",
+        "Żid dak li jeħtieġ ieħor. <strong>Vjaġġ</strong> jippjana kif tasal hemm u kif tiġi lura. <strong>Vetturi, kmamar u tagħmir</strong> iżomm vann għalih. <strong>Proġett, ticket jew klijent</strong> jorbot lix-xogħol. <strong>Irrepeti</strong> jagħmel li jerġa’ jiġi kull ġimgħa, jew f’jiem ta’ xogħol u jiem ta’ mistrieħ. Jekk ir-riżultati tat-tfittxija għall-klijenti ma jkunux kompluti, erġa’ pprova jew agħżel wieħed mill-klijenti murija.",
+        "Agħfas <strong>Salva bħala abbozz</strong> waqt li għadek qed tippjana. Meta l-ġimgħa tkun tajba, agħfas <strong>Ippubblika</strong> hemmhekk fuqha, u kulħadd jiġi infurmat darba. Fuq il-web, Enter fil-kaxxa tat-titlu jsalva abbozz. Ippubblika l-vjaġġi mix-xift. Tista’ tibdel ix-xufier u d-distanza fiż-żewġ direzzjonijiet, il-ħin u l-post tat-tluq għall-vjaġġ ’il hemm u tal-wasla għall-vjaġġ lura.",
+        "Ara l-istess ġimgħa skont <strong>Persuna</strong>, <strong>Grupp</strong>, <strong>Proġett</strong>, <strong>Post</strong>, jew <strong>Vettura jew kamra</strong>. Iġbed xift għal ġurnata oħra jew ringiela oħra biex timxih. <strong>Ikkopja din il-ġimgħa</strong> jippjana l-ġimgħat ta’ wara bl-istess mod. Jekk l-ikkupjar jieqaf, jibqgħu magħżula biss il-ġimgħat li Nessie għadha ma ppruvatx tikkopja fihom. Iċċekkja jekk hemmx abbozzi fil-ġimgħa msemmija fit-twissija qabel tagħżilha mill-ġdid."
       ],
       "after": [
         "Nessie jimmarka dak li jiswa ħarsa: xi ħadd fuq żewġ xiftijiet fl-istess ħin, assenti jew barra mis-sigħat tax-xogħol tiegħu, vjaġġ qasir wisq, ftit mistrieħ, vann meħud darbtejn, jew ftit nies wisq. Jagħtik twissija u qatt ma jwaqqafek.",
         "Min ippjana xift jiġi infurmat meta xi ħadd fuqu ma jistax jagħmel dak. Jekk xift għadu jeħtieġ nies, kull min hu fit-tim jista’ jagħfas <strong>Ieħu dan ix-xift</strong>.",
-        "Dak li hu ppjanat għal proġett, ticket jew klijent jidher ukoll fuq il-paġna tiegħu stess, taħt <strong>Ippjanat</strong>."
+        "Dak li hu ppjanat għal proġett, ticket jew klijent jidher ukoll fuq il-paġna tiegħu stess, taħt <strong>Ippjanat</strong>.",
+        "Meta tneħħi avveniment jew xift rikorrenti fuq il-web, kull darba tintgħażel dik id-data biss. Jekk trid tneħħi dati oħra wkoll, erġa’ agħżilhom.",
+        "Fil-veduta ta’ jum, il-vleġeġ imexxu d-data jum wieħed kull darba. Jiġu ppubblikati biss l-abbozzi ta’ dak il-jum. Jekk il-post ikun ġie ssejvjat iżda x-xift le, ħalli l-post issejvjat magħżul u erġa’ pprova."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Kull persuna tagħżel x’jara t-tim mill-kalendarju tagħha: <strong>Titoli, postijiet u mistiedna</strong>, <strong>Titoli u postijiet</strong>, <strong>Biss okkupat</strong> jew <strong>Xejn</strong>. Ħadd ma jista’ jibdel din l-għażla għal persuna oħra, anki sid jew amministratur. Il-ħinijiet tax-xogħol u l-assenzi dejjem jidhru."
       ],
       "steps": [
-        "Iftaħ <strong>Clients</strong> u agħfas <strong>It-tim</strong> taħt <strong>Kalendarji</strong>. Biex jidher ukoll il-ħin tiegħek, agħfas <strong>Issettja</strong> u mbagħad <strong>Ikkonnettja Google Calendar</strong> jew <strong>Ikkonnettja Outlook</strong>. Il-kont tiegħek jinsab imbagħad taħt <strong>Kalendarji</strong>: agħfas fuqu biex tiftaħ il-ġimgħa tiegħek.",
+        "Iftaħ <strong>Clients</strong> u agħfas <strong>It-tim</strong> taħt <strong>Kalendarji</strong>. Biex jidher ukoll il-ħin tiegħek, agħfas <strong>Issettja</strong> u mbagħad <strong>Ikkonnettja Google Calendar</strong> jew <strong>Ikkonnettja Outlook</strong>. Il-kont tiegħek jinsab imbagħad taħt <strong>Kalendarji</strong>: agħfas fuqu biex tiftaħ il-ġimgħa tiegħek. Tista’ tqabbad kont anki jekk diġà żżomm kalendarju f’Nessie. Jekk l-għażliet ma jitgħabbewx, erġa’ pprova hawn. Hawn jidhru biss il-fornituri li għalihom ġie approvat l-aċċess għall-kalendarju.",
         "Agħżel <strong>Jum</strong>, <strong>Ġimgħa</strong> jew <strong>Xahar</strong>. Il-vista tax-xahar turi kemm hu mimli kull jum u min hu assenti. Agħfas fuq jum biex tara s-sigħat tiegħu. Agħfas <strong>Kulħadd</strong> biex tagħżel in-nies li jridu jidhru, jew agħfas isem biex tara l-ġimgħa ta’ dik il-persuna.",
-        "Taħt <strong>Issettja</strong>, iċċekkja <strong>Il-ħinijiet tax-xogħol tiegħek</strong>. Jibdew mit-Tnejn sal-Ġimgħa, 09:00 sal-17:00: ibdel il-ħinijiet, jew neħħi l-marka minn ġurnata li ma taħdimx. Żid il-btajjel taħt <strong>Assenzi</strong>. Il-ħinijiet tax-xogħol huma fiż-żona taż-żmien tiegħek.",
-        "Agħżel kemm idum il-laqgħa, <strong>30 min</strong>, <strong>1 h</strong> jew <strong>2 h</strong>, imbagħad agħfas blokk aħdar f’<strong>Kulħadd liberu</strong> jew agħfas <strong>Ipprogramma laqgħa</strong>.",
-        "Agħti isem lil-laqgħa, iċċekkja l-mistiedna u agħfas <strong>Oħloq u stieden</strong>. Il-laqgħa tmur fuq il-kalendarju tiegħek, u l-kalendarju tiegħek jibgħat l-istedini."
+        "Taħt <strong>Issettja</strong>, iċċekkja <strong>Il-ħinijiet tax-xogħol tiegħek</strong>. Jibdew mit-Tnejn sal-Ġimgħa, 09:00 sal-17:00: ibdel il-ħinijiet, jew neħħi l-marka minn ġurnata li ma taħdimx. Żid il-btajjel taħt <strong>Assenzi</strong>. Il-ħinijiet tax-xogħol huma fiż-żona taż-żmien tiegħek. Jekk il-bidla ma tiġix salvata, erġa’ pprova ssalva l-issettjar imsemmi fit-twissija.",
+        "Agħżel kemm idum il-laqgħa, <strong>30 min</strong>, <strong>1 h</strong> jew <strong>2 h</strong>, imbagħad agħfas blokk aħdar f’<strong>Kulħadd liberu</strong> jew agħfas <strong>Ipprogramma laqgħa</strong>. Jekk ma jkun hemm l-ebda fornitur tal-kalendarju disponibbli, Nessie javżak qabel tibda. Kalendarju għall-qari biss jista’ juri meta tkun liberu, iżda ma tistax toħloq laqgħat fih.",
+        "Biex tiskeda laqgħa, ippermetti bidliet f’kalendarju wieħed biss ta’ Google jew Outlook f’dan it-tim. Jekk hemm xi ħaġa x’tikkonfigura, Nessie jurik x’għandek tagħmel qabel ma ddaħħal id-dettalji. Agħti isem lil-laqgħa, iċċekkja l-mistiedna u agħfas <strong>Oħloq u stieden</strong>. Il-laqgħa tmur fuq il-kalendarju tiegħek, u l-kalendarju tiegħek jibgħat l-istedini."
       ],
       "after": [
         "Ringiela li tgħid <strong>L-ebda kalendarju konness</strong>, <strong>Il-kalendarju ma jistax jinqara issa</strong> jew <strong>Ma juri lit-tim xejn mill-kalendarju tiegħu</strong> qatt ma titqies bħala ħielsa. Tista’ xorta tistieden lil dik il-persuna.",
@@ -217,13 +219,13 @@
         "Avveniment jieħu l-ħin biss mingħand in-nies li jsemmi. Iċċekkja <strong>Kulħadd fit-tim</strong> għal vaganza tal-kumpanija, jew ma tiċċekkja lil ħadd għal data li hija biss tfakkir. Xejn ma jintbagħat lil ħadd."
       ],
       "steps": [
-        "Fuq <strong>Kalendarju</strong>, agħfas <strong>Issettja</strong> u mbagħad <strong>Kalendarji</strong>. Ikteb isem taħt <strong>Kalendarju ġdid</strong>, agħżel <strong>It-tim kollu</strong> jew proġett, u agħfas <strong>Oħloq kalendarju</strong>.",
+        "Fuq <strong>Kalendarju</strong>, agħfas <strong>Issettja</strong> u mbagħad <strong>Kalendarji</strong>. Ikteb isem taħt <strong>Kalendarju ġdid</strong>, agħżel <strong>It-tim kollu</strong> jew proġett, u agħfas <strong>Oħloq kalendarju</strong>. Jekk il-proġetti ma jitgħabbewx, erġa’ pprova. Jekk il-proġett tiegħek ma għadux disponibbli, agħżel proġett ieħor jew it-tim kollu.",
         "Fuq <strong>It-tim</strong>, il-kalendarju jidher bħala ringiela fuq in-nies. Agħfas is-sinjal + ħdejn ismu biex iżżid avveniment. Jidher ukoll taħt <strong>Kalendarji</strong> fil-menu: agħfas fuqu hemm biex tara dak il-kalendarju waħdu.",
         "Agħti l-avveniment titlu u ħin, iżid in-nies li jieħu minnhom il-ħin, u agħfas <strong>Ippubblika</strong>. Iċċekkja <strong>Dawn in-nies huma barra</strong> għal vaganza, biex jidhru bħala barra. Agħfas <strong>Irrepeti</strong> għal xi ħaġa li terġa’ tiġi kull ġimgħa jew kull xahar.",
         "Agħfas avveniment biex tiftaħ, u mbagħad <strong>Ibdel</strong> jew <strong>Neħħi</strong>. Taħt <strong>Issettja</strong>, <strong>Ibdel l-isem</strong> jagħti kalendarju isem ġdid, <strong>Neħħi</strong> jneħħih mal-avvenimenti tiegħu, u <strong>Min jista’ jbiddilhom</strong> iżomm kalendarju tat-tim għal ftit nies."
       ],
       "after": [
-        "Ma għandekx kalendarju ta’ Google jew Outlook? Agħfas <strong>Żomm il-kalendarju tiegħek f’Nessie</strong>. It-tim tiegħek imbagħad jara meta int okkupat, sal-punt li tagħżel, u int tgħodd f’<strong>Kulħadd liberu</strong>."
+        "Ma għandekx kalendarju ta’ Google jew Outlook? Agħfas <strong>Żomm il-kalendarju tiegħek f’Nessie</strong>. It-tim tiegħek imbagħad jara meta int okkupat, sal-punt li tagħżel, u int tgħodd f’<strong>Kulħadd liberu</strong>. Jekk Nessie ma jistax jiċċekkja l-kontijiet tal-kalendarju tiegħek, erġa’ pprova hawn."
       ]
     },
     "supervised": {

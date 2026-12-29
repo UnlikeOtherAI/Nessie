@@ -134,6 +134,7 @@
     "jobOnlyHint": "Otevřete úlohu z původní konverzace a prohlédněte si tento pracovní tým."
   },
   "goal": {
+    "loadFailed": "Tento cíl se nepodařilo načíst.",
     "pause": "Pozastavit",
     "resume": "Pokračovat",
     "stop": "Zastavit",

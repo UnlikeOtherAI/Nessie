@@ -235,6 +235,7 @@
   },
   "custom": {
     "enterAddress": "Zadejte adresu aplikace.",
+    "invalidAddress": "Vložte celou adresu HTTPS od poskytovatele aplikace.",
     "addError": "Aplikaci se nepodařilo přidat.",
     "description": "Vložte zabezpečenou adresu aplikace. Nessie ověří připojení a před vytvořením účtu zobrazí podrobnosti přihlášení.",
     "address": "Adresa aplikace",
@@ -693,7 +694,7 @@
     "sort": "Řadit podle",
     "name": "Název",
     "saveError": "Požadavek se nepodařilo uložit. Zkuste to znovu.",
-    "loadError": "Aplikaci se nepodařilo otevřít. Zkuste znovu zvolit Připojit."
+    "loadError": "Aplikaci se nepodařilo otevřít."
   },
   "nativeTools": {
     "account": "Označení účtu (nepovinné)",

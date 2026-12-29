@@ -9,6 +9,7 @@ struct AdminAgentModelAttention: View {
 
   static func isMissing(_ form: AdminAgentForm) -> Bool {
     !form.loadingModels && form.selected == nil && !form.draft.model.isEmpty
+      && (form.draft.model.tier == nil ? !form.modelListUnread : form.tiers != nil)
   }
 
   /// The model is there, but the agent's runs fail because it cannot answer.
@@ -100,7 +101,25 @@ struct AdminAgentModelFields: View {
   }
 
   @ViewBuilder private var notices: some View {
-    if let refusal = form.modelRefusal, !form.personalPlan { AdminAgentNote(refusal, tone: .danger) }
+    if form.retryingLevels {
+      NessieSpinner(adminText("agentSetup.capability.loading"))
+    } else if form.tiers == nil {
+      NessieErrorState(adminText("agentPage.errors.levelsLoadFailed"), layout: .inline) {
+        Task { await form.retryLevels() }
+      }
+    }
+    if form.privateModelsFailed {
+      NessieErrorState(adminText("agentPage.errors.privateModelsLoadFailed"), layout: .inline) {
+        form.privateModelRetry += 1
+      }
+    } else if let problem = form.catalogueFailure, !form.retryingCatalogue {
+      NessieErrorState(problem, layout: .inline) {
+        Task { await form.retryCatalogue() }
+      }
+    } else if form.modelListUnread {
+      NessieSpinner(adminText("agentSetup.capability.loading"))
+    }
+    if let refusal = form.fundingRefusal, !form.personalPlan { AdminAgentNote(refusal, tone: .danger) }
     if !form.modelOnly {
       if let kept = form.tiers?.keptNotice(selected: form.selected?.tier, stored: form.storedTier) {
         AdminAgentNote(kept)

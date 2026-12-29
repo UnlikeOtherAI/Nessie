@@ -1,7 +1,8 @@
-import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { TicketCommentPublicationPreview } from '@nessie/schemas'
+import { Button } from '../../primitives/Button'
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useAuthedImage } from '../../shared/AuthedAttachmentImage'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
@@ -10,19 +11,36 @@ import { PROVIDER_LABEL } from '../../../facades/board-sources/hooks'
 const renderPlainText = (text: string) => text
 
 type FileState = (id: string, ready: boolean) => void
-const Screenshot = ({ id, path, name, onFileState }: {
+type ScreenshotProps = {
   id: string; path: string; name: string; onFileState?: FileState
-}) => {
+}
+
+const Screenshot = (props: ScreenshotProps) => {
+  const [attempt, setAttempt] = useState(0)
+  return <ScreenshotAttempt {...props} key={`${props.path}:${attempt}`} retry={() => setAttempt((n) => n + 1)} />
+}
+
+const ScreenshotAttempt = ({ id, path, name, onFileState, retry }: ScreenshotProps & { retry: () => void }) => {
   const token = useOptionalAuthSession()?.token ?? null
-  const { status, url } = useAuthedImage(path, token)
+  // Each preview needs a fresh access check, including retries after an unreadable response.
+  const { status, url } = useAuthedImage(path, token, 'no-store')
+  const [unreadable, setUnreadable] = useState(false)
   const { t } = useTranslation('channels')
-  useEffect(() => { if (status !== 'ready') onFileState?.(id, false) }, [id, status, onFileState])
-  return status === 'ready' && url
-    ? <img alt={name} className="max-h-80 max-w-full rounded border border-[color:var(--sep)] object-contain"
-      onError={() => onFileState?.(id, false)} onLoad={() => onFileState?.(id, true)} src={url} />
-    : status === 'loading' ? <span aria-label={t('child.approvalGate.screenshotLoading')} role="status">
-      <SkeletonBlock as="span" className="inline-block h-32 w-48 max-w-full" />
-    </span> : <span className="text-xs text-[color:var(--tx3)]">{t('child.approvalGate.screenshotUnavailable')}</span>
+  const { t: common } = useTranslation('common')
+  useEffect(() => () => onFileState?.(id, false), [id, onFileState])
+  useEffect(() => { if (status !== 'ready' || unreadable) onFileState?.(id, false) },
+    [id, status, unreadable, onFileState])
+  if (status === 'ready' && url && !unreadable) {
+    return <img alt={name} className="max-h-80 max-w-full rounded border border-[color:var(--sep)] object-contain"
+      onError={() => setUnreadable(true)} onLoad={() => onFileState?.(id, true)} src={url} />
+  }
+  if (status === 'loading') return <span aria-label={t('child.approvalGate.screenshotLoading')} role="status">
+    <SkeletonBlock as="span" className="inline-block h-32 w-48 max-w-full" />
+  </span>
+  return <span className="text-xs text-[color:var(--tx3)]">
+    {t('child.approvalGate.screenshotUnavailable')}{' '}
+    <Button compact onClick={retry}>{common('retry')}</Button>
+  </span>
 }
 
 /** Only this draft's copied screenshot inventory can load bytes in the frozen Markdown. */
@@ -57,9 +75,6 @@ export const TicketPublicationApprovalPreview = ({ draft, onFileState }: {
         ))}
       </div>
       {draft.awaitsAnswer ? <p className="mt-2 text-[color:var(--tx3)]">{t('child.approvalGate.ticketAwaitsAnswer')}</p> : null}
-      {draft.state === 'unknown' ? <p className="mt-2 text-[color:var(--danger-text)]" role="status">
-        {t('child.approvalGate.publicationUnknown')}
-      </p> : null}
     </section>
   )
 }

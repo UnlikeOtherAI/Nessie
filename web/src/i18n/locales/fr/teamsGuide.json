@@ -86,7 +86,8 @@
   "calls": {
     "title": "Choisir où s’ouvrent les appels d’une équipe",
     "text": [
-      "Sous <strong>Appels</strong>, dans l’onglet <strong>Général</strong> de l’équipe, choisissez <strong>Google Meet</strong>, <strong>Jitsi</strong> ou <strong>Microsoft Teams</strong>. Un fournisseur qui n’est pas configuré pour votre Nessie ne peut pas être choisi. Voir <calls>Appels</calls>."
+      "Sous <strong>Appels</strong>, dans l’onglet <strong>Général</strong> de l’équipe, choisissez <strong>Google Meet</strong>, <strong>Jitsi</strong> ou <strong>Microsoft Teams</strong>. Un fournisseur qui n’est pas configuré pour votre Nessie ne peut pas être choisi. Voir <calls>Appels</calls>.",
+      "Si le service enregistré est indisponible, choisissez un service disponible avant le prochain appel."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Secrets</strong> : <strong>Clés disponibles</strong>."
     ],
     "after": [
-      "Une ligne grisée indique qui peut ouvrir ce réglage."
+      "Une ligne grisée indique qui peut ouvrir ce réglage. Fuseau horaire ouvre le profil de l’organisation, où figurent les fuseaux horaires par défaut de l’organisation et de l’équipe actuelle."
     ]
   },
   "profile": {

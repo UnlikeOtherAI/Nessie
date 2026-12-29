@@ -48,6 +48,24 @@ export const messagePatch = (message: MessageValue, email: boolean): Patch => (m
   ? { templateId: message.templateId }
   : { body: message.body, subject: email && message.subject.trim() ? message.subject.trim() : null, templateId: null })
 
+type Edits = Partial<BatchDraft>
+
+/** Convert the merged fields once, so the latest choice of template or own words wins as a whole. */
+export const batchPatch = ({ listId, message, ...fields }: Edits, email: boolean): Patch => ({
+  ...fields,
+  ...(listId ? { audience: { kind: 'list' as const, listId } } : {}),
+  ...(message ? messagePatch(message, email) : {}),
+})
+
+/** A response only settles the values it carried. Keep anything typed while it was in flight. */
+export const remainingEdits = (current: Edits, settled: Edits): Edits => {
+  const remaining = { ...current }
+  for (const key of Object.keys(settled) as (keyof BatchDraft)[]) {
+    if (current[key] === settled[key]) delete remaining[key]
+  }
+  return remaining
+}
+
 /**
  * A draft batch that saves by itself as it is edited (docs/standards/design-system.md
  * → "Settings save as they change"). One write is in flight at a time, each
@@ -56,17 +74,27 @@ export const messagePatch = (message: MessageValue, email: boolean): Patch => (m
  */
 export const useBatchDraft = (batch: OutreachBatch) => {
   const update = useUpdateOutreachBatch()
-  const [draft, setDraft] = useState(() => draftOf(batch))
+  // Retry resends the refused fields without another input event. Read confirmed values from
+  // the query so a successful retry or a colleague's edit is reflected in the form and Review.
+  const [edits, setEdits] = useState<Edits>({})
+  const draft = { ...draftOf(batch), ...edits }
+  // Switching to a template hides the person's own wording. Keep it if they switch back.
+  const [ownWords, setOwnWords] = useState<MessageValue | null>(null)
+  if (draft.message.templateId && ownWords) draft.message = { ...ownWords, templateId: draft.message.templateId }
   const revision = useRef(batch.revision)
   if (batch.revision > revision.current) revision.current = batch.revision
-  const autosave = useAutosave<Patch>(async (patch) => {
+  const settle = (changes: Edits) => setEdits((current) => remainingEdits(current, changes))
+  const autosave = useAutosave<Edits>(async (changes) => {
+    const patch = batchPatch(changes, batch.channel === 'email')
     const saved = await update.mutateAsync({ id: batch.id, patch: { ...patch, expectedRevision: revision.current } })
     revision.current = saved.revision
-  }, () => setDraft(draftOf(batch)))
-  const change = (next: Partial<BatchDraft>, patch: Patch, rest = false) => {
-    setDraft((previous) => ({ ...previous, ...next }))
-    if (rest) autosave.saveAfterRest(patch)
-    else autosave.save(patch)
+    settle(changes)
+  }, settle)
+  const change = (next: Edits, rest = false) => {
+    if (next.message?.templateId && !draft.message.templateId) setOwnWords(draft.message)
+    setEdits((previous) => ({ ...previous, ...next }))
+    if (rest) autosave.saveAfterRest(next)
+    else autosave.save(next)
   }
   return { autosave, change, draft, dirty: !draftMatches(draft, batch) }
 }

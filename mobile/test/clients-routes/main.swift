@@ -38,3 +38,76 @@ let identifier = "11111111-1111-4111-8111-111111111111"
 precondition(ClientsLink.segment(identifier) == identifier)
 precondition(ClientsLink.segment("a/b+c&d=e") == "a%2Fb%2Bc%26d%3De")
 precondition(ClientsLink.path(["comms", "conversations", identifier]) == "/comms/conversations/" + identifier)
+
+precondition(!RecordsAddress.pickerReady([]))
+precondition(!RecordsAddress.pickerReady(["CRM_MAPPING_INVALID"]))
+precondition(!RecordsAddress.pickerReady(["ready", "CRM_UNAVAILABLE"]))
+precondition(RecordsAddress.pickerReady(["ready"]))
+
+// A submitted search is narrower than the Deleted list, and a failed read proves neither is empty.
+let deleted = RecordsAddress("/comms/locations?state=deleted&q=Harbour")
+for code in ["CRM_MODEL_UNCONFIGURED", "CRM_MAPPING_INVALID", "CRM_MODEL_CONFLICT"] {
+  for admin in [true, false] {
+    let key = (admin ? "fields.errors." : "fields.memberErrors.") + code
+    precondition(deleted.directoryMessages(statuses: [code], canConfigure: admin, hasRecords: false,
+      emptyKey: "profiles.noLocations") == [key])
+  }
+}
+precondition(deleted.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
+  emptyKey: "profiles.noLocations") == ["profiles.noMatch"])
+let cleared = RecordsAddress(deleted.updating(["q": ""]))
+precondition(cleared.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
+  emptyKey: "profiles.noLocations") == ["recordLifecycle.empty"])
+precondition(cleared.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: true,
+  emptyKey: "profiles.noLocations").isEmpty)
+let locations = RecordsAddress(cleared.updating(["state": "active"]))
+precondition(locations.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
+  emptyKey: "profiles.noLocations") == ["profiles.noLocations"])
+
+// Opening History must never make the second contact the first when a read is incomplete.
+func addressLink(_ id: String, _ contact: String) -> ChatValue {
+  .object(["id": .string(id), "contactId": .string(contact)])
+}
+func linkedResponse(_ id: String, _ links: [String], team: String = "t1") -> ChatValue {
+  .object(["status": .string("ready"), "contact": .object([
+    "id": .string(id), "teamId": .string(team),
+    "identities": .array(links.map { .object(["id": .string($0)]) })
+  ])])
+}
+let assignments: ChatValue = .object(["identities": .array([
+  addressLink("email", "a"), addressLink("phone", "b"), addressLink("other", "a")
+])])
+let secondContact = linkedResponse("b", ["phone"])
+func linked(_ first: ChatValue?) -> RecordsContacts? {
+  var responses = ["b": secondContact]
+  responses["a"] = first
+  return RecordsContacts(team: "t1", assignments: assignments, responses: responses)
+}
+precondition(linked(nil) == nil)
+precondition(linked(.object(["status": .string("merged")])) == nil)
+precondition(linked(linkedResponse("a", ["email"])) == nil)
+precondition(linked(linkedResponse("a", ["email", "other"], team: "t2")) == nil)
+precondition(linked(linkedResponse("b", ["email", "other"])) == nil)
+let recovered = linked(linkedResponse("a", ["email", "other"]))
+precondition(recovered?.contacts.map(\.id) == ["a", "b"])
+precondition(recovered?.linked == Set(["email", "phone", "other"]))
+precondition(RecordsContacts(team: "t1", assignments: .object(["identities": .array([])]),
+  responses: [:])?.contacts.isEmpty == true)
+
+var lookup = ContactSearch()
+func directory(_ status: String) -> ChatValue {
+  .object(["scopes": .array([.object(["status": .string(status)])]), "records": .array([])])
+}
+precondition(ContactSearch.directoryReady(directory("ready")))
+precondition(!ContactSearch.directoryReady(directory("UNAVAILABLE")))
+lookup.text = "Harbour"
+lookup.append([.string("first")], next: "more", for: "Harbour", kind: "person")
+lookup.text = " Harbour "
+precondition(lookup.rows.count == 1 && lookup.cursor == "more")
+lookup.text = "New"
+lookup.append([.string("late")], next: "old", for: "Harbour", kind: "person")
+precondition(lookup.rows.isEmpty && lookup.cursor.isEmpty && !lookup.searched)
+lookup.append([.string("second")], next: "more", for: "New", kind: "person")
+lookup.kind = "business"
+lookup.append([.string("late person")], next: "old", for: "New", kind: "person")
+precondition(lookup.rows.isEmpty && lookup.cursor.isEmpty && !lookup.searched)

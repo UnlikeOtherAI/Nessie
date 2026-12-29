@@ -192,7 +192,8 @@ private fun TicketWorkGoal(store: TicketStore, record: JSONObject, canEdit: Bool
     val enabled = record.optBoolean("goalEnabled")
     var goal by remember(record.id) { mutableStateOf<JSONObject?>(null) }
     var failed by remember(record.id) { mutableStateOf(false) }
-    LaunchedEffect(record.id, enabled) {
+    var retries by remember(record.id) { mutableIntStateOf(0) }
+    LaunchedEffect(record.id, enabled, retries) {
         if (!enabled || goal != null) return@LaunchedEffect
         failed = false
         try {
@@ -214,20 +215,22 @@ private fun TicketWorkGoal(store: TicketStore, record: JSONObject, canEdit: Bool
                 isLoading = store.writing, enabled = !store.writing,
             )
         }
-        held != null -> TicketGoalControls(session, held, canEdit) { action ->
-            store.controlGoal(record.id, held.optInt("revision"), action) { goal = it }
+        held != null -> TicketGoalControls(session, held, canEdit, store.writing) { action ->
+            store.controlGoal(record.id, held.optInt("revision"), action) { updated ->
+                goal = updated
+                if (updated == null) retries++
+            }
         }
-        failed -> NessieText(
-            session.ticket("specialistTeams.goal.failed"), role = NessieTextRole.Footnote,
-            color = NessieColorRole.DangerText,
-        )
+        failed -> TicketFailure(session.ticket("specialistTeams.goal.loadFailed")) { retries++ }
         else -> NessieSpinner()
     }
 }
 
 /** A goal on a ticket's work: what it is after, how it stands, and the ways to steer it. */
 @Composable
-private fun TicketGoalControls(session: PageSession, goal: JSONObject, canEdit: Boolean, press: (String) -> Unit) {
+private fun TicketGoalControls(
+    session: PageSession, goal: JSONObject, canEdit: Boolean, writing: Boolean, press: (String) -> Unit,
+) {
     val criteria = goal.rows("criteria")
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
         if (goal.text("objective").isNotEmpty()) NessieText(goal.text("objective"))
@@ -242,13 +245,10 @@ private fun TicketGoalControls(session: PageSession, goal: JSONObject, canEdit: 
                     if (goal.optBoolean(flag)) {
                         NessieButton(
                             session.ticket("specialistTeams.goal.$action"), onClick = { press(action) },
-                            size = NessieButtonSize.Compact,
+                            size = NessieButtonSize.Compact, enabled = !writing,
                         )
                     }
                 }
-            }
-            if (goal.optBoolean("canStop") && criteria.isNotEmpty()) {
-                WorkNote(session.ticket("specialistTeams.goal.amendHint"))
             }
         }
     }

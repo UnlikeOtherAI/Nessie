@@ -87,7 +87,7 @@
       "heading": "Povezivanje dokazuje mašinu, a osoba potvrđuje",
       "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer traži od sistema Nessie osmocifreni kod za uparivanje, koji važi deset minuta i može da se iskoristi jednom. Nessie čuva samo ono što mu je potrebno da pronađe taj pokušaj. Isticanje koda ne prekida vezu već uparenog računara.",
       "machine": "Na mašini, Nessie Computer generiše Ed25519 par ključeva, čuva ga u skladištu zaštićenom OS-om samo za vlasnika i upisuje tačan potpisan zahtev na disk <em>pre</em> bilo kakvog mrežnog poziva — tako se izgubljeni odgovor može ponoviti sa istim pripremljenim ključem, umesto da se tiho poveže dvaput. Nessie čuva javni ključ i njegov otisak. Nikada ne čuva privatni ključ.",
-      "confirm": "Otvorite <strong>Dodaj računar</strong> u odeljku <strong>Računala</strong> ili slijedite <strong>Otvori Nessie za dovršetak</strong> iz aplikacije. Unesite kod i prije povezivanja proverite prikazano računar i tim.",
+      "confirm": "U odeljku <strong>Računari</strong> izaberite <strong>Dodaj računar</strong> ili u aplikaciji izaberite <strong>Otvori Nessie za završetak</strong>. Unesite kôd i pre povezivanja proverite prikazani računar i tim. Ako deljenje ne uspe, možete pokušati ponovo bez ponovnog biranja osoba. При поновном повезивању постојеће дозволе остају на снази. Промените их на картици Људи на страници рачунара.",
       "lostKey": "Mašina koja izgubi ključ ne može da povrati svoj zapis. Prekine se veza i ponovo se povezuje kao novi računar. Rotacija ključa je, nasuprot tome, jedna transakcija potpisana i starim i novim ključem."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Pronađite svoja računari",
     "text": [
-      "Izaberite svoj tim, zatim otvorite <strong>Admin</strong> › <strong>Računala</strong> ili otvorite izbornik avatara i izaberite <strong>Vaše postavke</strong> › <strong>Vaša računari</strong>. Ako niste povezali računar, otvorit će se kartica za instalaciju. Izaberite <strong>Računala</strong> da biste videli strojeve koji su već podeljeni s vama.",
-      "Popis prikazuje status svakog računari, kada je posljednji put viđeno, kako ga možete koristiti i koliko sesija možete otvoriti. <strong>Vaši</strong> označava stroj koji ste povezali. Zajedničko računar navodi vlasnika, tim ili projekt kojem imate pristup."
+      "Izaberite tim i otvorite <strong>Admin</strong> › <strong>Računari</strong> ili otvorite meni avatara i izaberite <strong>Vaša podešavanja</strong> › <strong>Vaši računari</strong>. Računari koje su drugi podelili sa vama prikazuju se iznad uputstava za podešavanje. Ako se lista ne učita, izaberite <strong>Pokušaj ponovo</strong>.",
+      "Popis prikazuje status svakog računari, kada je posljednji put viđeno, kako ga možete koristiti i koliko sesija možete otvoriti. <strong>Vaši</strong> označava stroj koji ste povezali. Zajedničko računar navodi vlasnika, tim ili projekt kojem imate pristup. Мени за дељење видите само ако можете да управљате рачунаром."
     ],
     "items": [
-      "Otvorite redak za <strong>Pregled</strong>, status veze računari i ono šta može raditi. Koristite <strong>Sesije</strong> u zaglavlju da biste pronašli sesije na svojim računarima.",
+      "Otvorite red da biste videli stanje veze i mogućnosti računara u odeljku <strong>Pregled</strong>. Za sve sesije izaberite <strong>Sesije na računarima</strong> na stranici sa listom. Ako se dodatne sesije ne učitaju, izaberite <strong>Pokušaj ponovo</strong> da učitate stranicu koja nedostaje. Када нема нове странице за учитавање, дугме нестаје, а учитане сесије остају видљиве.",
       "Za računari projekta otvorite njegove <strong>Postavke</strong> › <strong>Računala</strong>. Ako promjena lokalne mape treba vaše odobrenje, koristite <strong>Pregledaj izmjene</strong> iznad spiska.",
-      "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računari proverite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računar na mrežu</recovery>."
+      "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računari proverite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računar na mrežu</recovery>.",
+      "Ako je lista sesija prazna, zamolite agenta koji ima pristup računaru da pokrene sesiju. Ako Nessie čeka T3 Code, ostavite T3 Code i Nessie Computer da rade. Ако изаберете извор, порука да нема сесија односи се само на тај извор."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Otvorite računar iz <strong>Računari</strong>.",
       "Da biste ga preimenovali, pritisnite ime na vrhu stranice, unesite novo ime i potvrdite. Samo administratori računara mogu da ga preimenuju.",
       "Pročitajte <strong>Upravo sada</strong> na kartici <strong>Pregled</strong>: status računara i koliko sesija radi. <strong>Pogledaj sesije</strong> ih otvara.",
-      "Pročitajte <strong>Podešeno u Nessie</strong> da vidite ime, <strong>Agenti koji ga smeju koristiti</strong> i <strong>Ko ga može koristiti</strong>. Administratori ih menjaju pomoću <strong>Izaberi agente</strong> i <strong>Promeni</strong>.",
+      "Pročitajte <strong>Podešeno u Nessie</strong> da vidite ime, <strong>Agenti koji ga smeju koristiti</strong> i <strong>Ko ga može koristiti</strong>. Administratori ih menjaju pomoću <strong>Izaberi agente</strong> i <strong>Promeni</strong>. Ako se podešavanja pristupa ne učitaju, izaberite <strong>Pokušaj ponovo</strong> da vidite koje su izmene sačuvane.",
       "Pročitajte deo pod naslovom <strong>Podešeno na</strong>, a zatim ime računara, da vidite šta je dozvoljeno na samoj mašini: <strong>Fascikle koje agenti smeju da čitaju</strong>, <strong>Programi koje agenti smeju da pokreću (alati za komandnu liniju)</strong>, <strong>Aplikacije koje agenti smeju da koriste</strong> i <strong>AI koji radi na ovom računaru</strong>. Ovo menjate u Nessie Computer na toj mašini, a ne u Nessie-ju, i samo administratori računara vide spiskove."
     ],
     "after": [
-      "U Nessie Desktop, računar koji koristite nudi i <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>."
+      "U Nessie Desktop, računar koji koristite nudi i <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>. Ако се статус не учита, изаберите „<strong>Покушај поново</strong>“ да бисте га проверили без понављања радње."
     ]
   },
   "activity": {

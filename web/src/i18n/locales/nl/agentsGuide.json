@@ -53,7 +53,7 @@
       "Zet onder <strong>Toegang</strong> <strong>Gedeeld met het team</strong> aan voor een agent die je team in kanalen kan gebruiken, of laat het uit zodat alleen jij hem kunt gebruiken.",
       "Schakel onder <strong>Tools en apps</strong> alles uit wat hij niet mag gebruiken en klik daarna op <strong>Agent maken</strong>. Je gesprek met de nieuwe agent opent."
     ],
-    "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit."
+    "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit. Als de tools niet laden wanneer je een concept opnieuw opent, probeer het dan nog eens om je keuzes te behouden."
   },
   "hire": {
     "advertising": "De <strong>Advertising Agent</strong> beheert de campagnes van de klanten die je in AdGoes.live hebt. Hij leest je gegevens met je UnlikeOtherAI-inlog, dus je geeft hem geen token of wachtwoord van een leverancier. Vóór elke wijziging vraagt hij om jouw goedkeuring.",
@@ -81,7 +81,9 @@
       "Inhuren geeft niets meer dan wat de kaart vermeldt. Onderzoek, klantgegevens en de rest van <strong>Aan de slag</strong> worden gegeven door de mensen die ze altijd geven.",
       "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd.",
       "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent.",
-      "Een agent kan met startnotities komen. Dan opent je gesprek met hem zodra je hem inhuurt, en loopt hij ze met je door: wat je moet koppelen en welke planningen je moet instellen. Hij zet pas een planning op als je hebt ingestemd. Beide notities blijven in zijn documenten als <strong>INSTALL.md</strong> en <strong>IMPORT.md</strong>."
+      "Een agent kan met startnotities komen. Dan opent je gesprek met hem zodra je hem inhuurt, en loopt hij ze met je door: wat je moet koppelen en welke planningen je moet instellen. Hij zet pas een planning op als je hebt ingestemd. Beide notities blijven in zijn documenten als <strong>INSTALL.md</strong> en <strong>IMPORT.md</strong>.",
+      "Een sjabloon kan de ingebouwde hulpmiddelen per categorie beperken. Die beperkingen gelden ook als het sjabloon hulpmiddelen uit apps vermeldt.",
+      "Sla bij het bewerken van een agentsjabloon je wijzigingen op voordat je van tabblad wisselt. Alleen opgeslagen wijzigingen worden gepubliceerd. Wacht tot je de bevestiging hebt dat beide notities zijn opgeslagen voordat je ze opnieuw bewerkt. Als een sjabloon niet laadt, kun je het op dezelfde pagina opnieuw proberen."
     ],
     "access": {
       "title": "Waar een ingehuurde agent om vraagt",
@@ -125,6 +127,7 @@
       "title": "Een agent toevoegen die iemand heeft gepubliceerd",
       "figureAlt": "Een vermelding in de Agent Store met het tabblad Controles geopend en de knop Aan mijn team toevoegen zichtbaar.",
       "figureCaption": "Open Controles om te zien wanneer de vermelding is gecontroleerd en of Nessie-medewerkers haar hebben beoordeeld.",
+      "recovery": "Als de agentenlijst, de vermelding of de opties niet laden, kies dan <strong>Opnieuw proberen</strong>. Ook met een directe link heb je toestemming nodig om agenten aan het geselecteerde team toe te voegen.",
       "steps": [
         "Schakel over naar het team dat de agent nodig heeft. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Bladeren</strong>. Zoek op naam of beperk de resultaten met <strong>Voor wie</strong> en <strong>Categorie</strong>.",
         "Open de vermelding en lees <strong>Wat zit erin</strong> voor de exacte instructies. Kijk bij <strong>Controles</strong> wat is gecontroleerd en of Nessie-medewerkers haar hebben beoordeeld.",
@@ -141,26 +144,26 @@
         "Kies bij <strong>Wat gaat mee</strong> het materiaal dat je wilt delen en kies daarna <strong>Voor publicatie voorbereiden</strong>. Beide instructiedocumenten worden opgenomen. Kies alleen documenten en aangeleerd materiaal dat je publiek mag lezen.",
         "Lees de voorbereide tekst. Bewerk of sluit alles uit wat volgens de controles moet worden aangepast. Waar je een beslissing moet nemen, controleer je de passage voordat je haar goedkeurt. Publiceer wanneer de controles klaar zijn, of stuur een openbare versie ter beoordeling."
       ],
-      "after": "Ga terug naar <strong>Agent Store</strong> → <strong>Van jou</strong> om een concept voort te zetten of een inzending te controleren. Open bij een vermelde agent <strong>Beheren</strong> om een nieuwe versie te publiceren of kies <strong>Uit de store terugtrekken</strong>. Terugtrekken stopt nieuwe installaties. Al toegevoegde kopieën blijven werken. Ingebouwde agents, tijdelijke helpers, agents van externe producten en agents die een model op je eigen computer gebruiken, kunnen niet worden gepubliceerd."
+      "after": "Ga terug naar <strong>Agent Store</strong> → <strong>Van jou</strong> om een concept voort te zetten of een inzending te controleren. Open bij een vermelde agent <strong>Beheren</strong> om een nieuwe versie te publiceren of kies <strong>Uit de store terugtrekken</strong>. Terugtrekken stopt nieuwe installaties. Al toegevoegde kopieën blijven werken. Ingebouwde agents, tijdelijke helpers, agents van externe producten en agents die een model op je eigen computer gebruiken, kunnen niet worden gepubliceerd. Medewerkers van Nessie kunnen een inzending in de beoordelingswachtrij openen om de beslissing te bekijken. De beoordelingsdatum verschijnt pas na goedkeuring. Beoordelaars kunnen de wachtrij, een inzending of een document opnieuw laden. Beide instructiedocumenten moeten geladen zijn voordat goedkeuring mogelijk is. Het model is al vóór publicatie zichtbaar. De afzender ziet je opmerking ook als de naam ontbreekt."
     }
   },
   "page": {
     "portrait": "Selecteer het potlood op het portret van een agent om een afbeelding te uploaden of een nieuwe te tekenen in de portretstijl van je team, of in een andere stijl voor dat ene portret. Bekijk het voorbeeld voordat je opslaat. Een nieuwe tekening wordt aan het team in rekening gebracht.",
     "title": "De pagina van de agent",
-    "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen.",
+    "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen. De naam en de korte beschrijving worden opgeslagen zodra je even stopt met typen. Suggesties van de agentontwerper worden opgeslagen zodra je ze toepast. Als je je eigen wijzigingen opnieuw probeert op te slaan, blijven de suggesties klaarstaan ter beoordeling.",
     "items": [
       "<strong>Info</strong> — wat aandacht nodig heeft, zijn naam en korte beschrijving, zijn instructies, zijn model en waar hij werkt. Een agent die is ingehuurd uit <strong>Aangeboden door Nessie</strong> toont hier ook <strong>Aan de slag</strong>.",
       "<strong>Vaardigheden</strong> — de vaardigheden die bepalen hoe hij werkt.",
       "<strong>To-do’s</strong> — herbruikbare checklists die hij afwerkt, wanneer to-do’s aanstaan.",
       "<strong>Subagents</strong> — de agents aan wie hij werk kan doorgeven.",
       "<strong>Triggers</strong> — alles wat hem wekt: planningen, gebeurtenissen, webhooks en handmatige starts. Zie <automations>triggers en automatiseringen</automations>.",
-      "<strong>Geavanceerd</strong>: wat je zelden opent, zijn <strong>Documenten</strong>, zijn <strong>Herinneringen</strong>, zijn <strong>Toegang</strong> (wat hij mag gebruiken en wie hem mag gebruiken) en zijn <strong>Activiteit</strong> (<strong>Gesprekken</strong>, <strong>Mislukte taken</strong> en <strong>Helpers die hij startte</strong>), daarna de schakelaar voor taken en het verwijderen van de agent."
+      "<strong>Geavanceerd</strong>: wat je zelden opent, zijn <strong>Documenten</strong>, zijn <strong>Herinneringen</strong>, zijn <strong>Toegang</strong> (wat hij mag gebruiken en wie hem mag gebruiken) en zijn <strong>Activiteit</strong> (<strong>Gesprekken</strong>, <strong>Mislukte taken</strong> en <strong>Helpers die hij startte</strong>), daarna de schakelaar voor taken en het verwijderen van de agent. In de berichtdetails kun je ook oudere berichten vinden als er op de huidige pagina geen berichten zichtbaar zijn."
     ],
     "header": "Bovenaan de pagina is <strong>Gesprek openen</strong> beschikbaar voor agents met wie je rechtstreeks kunt praten. Kun je een gedeelde agent wel bekijken maar niet bewerken, gebruik dan <strong>Een kopie maken die van jou is</strong>. Onder de naam zie je op elk tabblad wat de agent doet en wie hem beheert. <strong>Stoppen</strong> verschijnt terwijl hij werkt.",
     "figureAlt": "De pagina van een agent op het tabblad Info, met de rij tabbladen van Info tot Geavanceerd",
     "figureCaption": "De pagina van een agent. Elk tabblad is één onderdeel van de instellingen.",
     "assistantTitle": "Hulp krijgen bij het wijzigen van een agent",
-    "assistant": "Bij een agent die je beheert, open je <strong>Assistent</strong> helemaal rechts in de titelbalk, of via <strong>Meer paginacties</strong> op een klein scherm. Kies <strong>Design Assistant</strong>. Vraag hem de instructies, naam, rol, model of tools van de agent te wijzigen. Je kunt overschakelen naar <strong>Help</strong> voor geschreven uitleg of naar <strong>Assistent</strong> voor algemene hulp bij de pagina. Op dit apparaat onthoudt het paneel op alle pagina’s of het open of gesloten is en je keuze voor Help of Assistent. Als je de ontwerper verlaat, verschijnt de algemene Assistent. Je gesprek en onvoltooide bericht blijven bewaard. Design Assistant is beschikbaar zodra de instructies zijn geladen, behalve op Vaardigheden en Herinneringen."
+    "assistant": "Bij een agent die je beheert, open je <strong>Assistent</strong> helemaal rechts in de titelbalk, of via <strong>Meer paginacties</strong> op een klein scherm. Kies <strong>Design Assistant</strong>. Vraag hem de instructies, naam, rol, model of tools van de agent te wijzigen. Je kunt overschakelen naar <strong>Help</strong> voor geschreven uitleg of naar <strong>Assistent</strong> voor algemene hulp bij de pagina. Op dit apparaat onthoudt het paneel op alle pagina’s of het open of gesloten is en je keuze voor Help of Assistent. Als je de ontwerper verlaat, verschijnt de algemene Assistent. Je gesprek en onvoltooide bericht blijven bewaard. Design Assistant is beschikbaar zodra de instructies zijn geladen, behalve op Vaardigheden en Herinneringen. Je kunt in hetzelfde veld blijven typen terwijl de assistent wordt geladen of een antwoord afrondt. Bekijk onder Toegang de voorgestelde wijzigingen aan de tools en kies of je ze wilt toepassen of negeren."
   },
   "portraits": {
     "title": "Kies hoe je agents eruitzien",
@@ -182,7 +185,8 @@
     "notes": [
       "Eigenaren en beheerders kiezen de stijl van het team en kunnen voor elk team in de organisatie één stijl instellen. Iedereen anders ziet de stijl die in gebruik is en wie ze erom moet vragen.",
       "Agents uit de Agent Store en de Verkoopdirecteur komen met een portret dat al in elke stijl is getekend, behalve Volledig op maat, dus hun portret kost niets. Elke andere tekening wordt aan je team in rekening gebracht.",
-      "Opnieuw tekenen behoudt foto’s die mensen hebben geüpload en portretten die al in de stijl staan."
+      "Opnieuw tekenen behoudt foto’s die mensen hebben geüpload en portretten die al in de stijl staan.",
+      "Als de stijl niet wordt geladen, probeer het dan opnieuw. Controleer hoeveel portretten je team moet betalen voordat je ze opnieuw laat tekenen."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Geef hem skills",
-    "intro": "Een skill is een gepubliceerde set instructies voor één soort werk, zoals de verkoopmethode van Nessie. Het tabblad <strong>Skills</strong> van de agent toont de skills die hij mag gebruiken, elk met twee schakelaars.",
+    "intro": "Een skill is een gepubliceerde set instructies voor één soort werk, zoals de verkoopmethode van Nessie. Het tabblad <strong>Skills</strong> van de agent toont de skills die hij mag gebruiken, elk met twee schakelaars. Wis de zoekopdracht en het categoriefilter om alle beschikbare skills te zien. Als de categorieën niet laden, kun je het opnieuw proberen. Je zoekopdracht en de gekozen categorie blijven behouden.",
     "items": [
       "<strong>… mag dit gebruiken</strong>, met de naam van de agent — de agent weet dat de skill bestaat en opent hem wanneer een taak dat nodig heeft.",
       "<strong>Lees het aan het begin van elke taak</strong> — de agent krijgt de hoofdpagina van de skill aan het begin van elke taak. Een skill kan meer pagina’s hebben. De agent kent hun namen en leest een pagina alleen als de taak dat nodig heeft."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Kies wat hij mag gebruiken",
-    "intro": "Open het tabblad <strong>Geavanceerd</strong> van de agent en kies <strong>Toegang</strong>. Elke schakelaar wordt opgeslagen zodra je erop drukt, en de eigen schakelaar van een onderdeel zet het hele onderdeel aan of uit.",
+    "intro": "Open het tabblad <strong>Geavanceerd</strong> van de agent en kies <strong>Toegang</strong>. Wijzigingen worden meteen opgeslagen. Met de schakelaar van een onderdeel zet je alleen de tools aan of uit die je mag wijzigen. Op het web geldt het aantal naast de schakelaar ook tijdens het zoeken voor de hele groep. Wis de zoekopdracht om terug te keren naar de secties die je open had.",
     "items": [
       "<strong>Wie hem mag gebruiken</strong> — of de agent privé is of met het team gedeeld, en wie hem bezit.",
       "<strong>Tools en apps</strong> — de eigen tools van Nessie, zoals webzoeken, documenten en tickets, en de apps die je team heeft verbonden.",
@@ -220,7 +224,7 @@
       "<strong>Clients-kanalen</strong> — elk Clients-kanaal waarop de agent in dit team zit: het soort, de rol van de agent daar, of de agent instructies ervoor heeft, en bij een websitechat de mappen waaruit hij antwoordt en de automatische antwoorden van vandaag. Elke rij opent de pagina van het kanaal, waar de rol en de instructies worden gewijzigd. Het onderdeel zegt ook: “Bij het beantwoorden van websitebezoekers kan deze agent alleen de gekozen antwoordmappen en de tools voor klantantwoorden gebruiken.”"
     ],
     "check": "Heb je systeembeheerderstoegang voor UnlikeOtherAI, dan biedt <strong>Tools en apps</strong> <strong>Toegang controleren</strong> om te zien waar de agent bij kan en waarom.",
-    "protected": "Cloudbrowser, project- en andere beschermde tools kan alleen een eigenaar of beheerder van de organisatie toekennen.",
+    "protected": "Cloudbrowser, project- en andere beschermde tools kan alleen een eigenaar of beheerder van de organisatie toekennen. Als een DeepCRM-tool opnieuw toestemming nodig heeft, blijft de schakelaar uit tot die toestemming is verleend. Als DeepCRM tijdens het opslaan een tool verwijdert, verdwijnt die uit de lijst. Op het web wordt de schakelaar ook bijgewerkt als je de pagina open laat.",
     "figureAlt": "Toegang van de agent, geopend vanuit Geavanceerd, met schakelaars voor zijn tools en verbonden apps",
     "figureCaption": "Toegang: elke schakelaar wordt opgeslagen zodra je erop drukt."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Zijn stem aan de telefoon",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent spreekt tijdens een telefoongesprek. Dat staat los van <strong>Stem</strong>, ook onder <strong>Meer opties</strong>, de stem voor gesprekken die je vanuit de app voert. De telefoonnummers van het team stel je in bij Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij gesprekken van gasten begroet de agent de beller zonder zijn privé-instructies te gebruiken."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent spreekt tijdens een telefoongesprek. Dat staat los van <strong>Stem</strong>, ook onder <strong>Meer opties</strong>, de stem voor gesprekken die je vanuit de app voert. De telefoonnummers van het team stel je in bij Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij gesprekken van gasten begroet de agent de beller zonder zijn privé-instructies te gebruiken.",
+    "recovery": "Als de steminstellingen voor telefoongesprekken niet worden geladen, kies je <strong>Opnieuw proberen</strong>. Als de wijziging wordt geweigerd, verschijnt de vorige stem weer en kun je de gewenste stem opnieuw kiezen."
   },
   "model": {
     "title": "Kies zijn model",
     "steps": [
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
-      "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>.",
+      "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>. Als de modelniveaus niet worden geladen, kies je <strong>Opnieuw proberen</strong>. Je opgeslagen keuze blijft behouden.",
       "Laat onder <strong>Nadenken</strong> <strong>Standaard</strong> staan, of kies <strong>Snel</strong> voor snellere antwoorden of <strong>Grondig</strong> voor zorgvuldigere; zie <thinking>Nadenken</thinking>.",
       "Open <strong>Meer opties</strong> om <strong>Werkcontext</strong> en de <strong>Stem</strong> voor gesprekken in te stellen. Bij een van je eigen modellen staat er ook <strong>Redeneerinspanning</strong>; die bepaalt hoe hard dat model nadenkt."
     ],
@@ -253,7 +258,7 @@
       "Je kiest een niveau, nooit een model op naam. De mensen die Nessie beheren kiezen welk model achter elk niveau zit en hoe hard het denkt. Wanneer ze dat wijzigen, gebruikt je agent het nieuwe model vanaf zijn volgende uitvoering.",
       "Bij je eigen model zet <strong>Uit</strong> het nadenken alleen uit waar het model dat toestaat. Sommige modellen denken dan nog een beetje, op hun laagste stand.",
       "Welk model achter een niveau zit, hangt ook af van waar de modellen van je team draaien; zie <residency>Waar modellen draaien</residency>. Draait je team in één regio, dan staat onder het niveau wat daarvoor geldt, bijvoorbeeld „Verwerkt in de Europese Unie.“",
-      "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je hem onder <strong>Gekoppelde accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <localModels>AI-modellen op je eigen computers</localModels>.",
+      "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je hem onder <strong>Gekoppelde accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <localModels>AI-modellen op je eigen computers</localModels>. Als je persoonlijke modellen niet laden, kies dan <strong>Opnieuw proberen</strong>. De agent behoudt het opgeslagen model.",
       "Is er geen model ingesteld voor waar de modellen van je team mogen draaien, dan zegt het modelveld dat en noemt het de plaats. Kies een van je eigen modellen, of vraag een eigenaar of beheerder om een andere plaats te kiezen.",
       "Als het model niet meer antwoordt, krijgt de eigenaar van de agent één melding en staat het op het tabblad <strong>Info</strong> van de agent. De agent gaat vanzelf verder zodra het model weer werkt; kies een ander model als je niet wilt wachten.",
       "Om hem te laten draaien op een model dat je hostt, met Ollama of een andere modelserver op je eigen computer of lokale netwerk, zie <localModels>AI-modellen op je eigen computers</localModels>. Lokale modellen vallen nooit terug op een cloudprovider."
@@ -421,8 +426,8 @@
       "De Researcher begint met webzoeken en pagina’s lezen. Om hem een browser of diepgaand onderzoek te laten gebruiken, geef je ze op zijn pagina onder <strong>Geavanceerd</strong> → <strong>Toegang</strong>.",
       "Een agent geeft nooit zijn eigen toegang door. Elke subagent werkt met zijn eigen instelling en met de toegang van de persoon die erom vroeg.",
       "Het diagram laat zien wie werk aan wie doorgeeft. Eronder staan de eigen subagents van de agent eerst, elk met wat hij doet en zijn niveau.",
-      "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers verschijnen onder <strong>Geavanceerd</strong> → <strong>Activiteit</strong> → <strong>Helpers die hij startte</strong> en worden nooit in het team opgeslagen.",
-      "Wanneer een klus loopt, kies hem onder <strong>Tonen</strong> om zijn vertakkingen te zien; <strong>Klus stoppen</strong> stopt hem."
+      "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers verschijnen onder <strong>Geavanceerd</strong> → <strong>Activiteit</strong> → <strong>Helpers die hij startte</strong> en worden nooit in het team opgeslagen. Als de lijst met helpers niet wordt geladen, kies je <strong>Opnieuw proberen</strong>.",
+      "Wanneer een klus loopt, kies hem onder <strong>Tonen</strong> om zijn vertakkingen te zien; <strong>Klus stoppen</strong> stopt hem. Wacht tot de actie klaar is voordat je een andere actie voor dezelfde opdracht kiest. Als de actie mislukt, zie je de fout op de kaart."
     ],
     "figureAlt": "Het tabblad Subagents van een agent: een diagram met de agent bovenaan en de subagents waaraan hij werk doorgeeft eronder",
     "figureCaption": "Subagents: het diagram laat zien wie werk aan wie doorgeeft."
@@ -576,7 +581,7 @@
     "title": "Een to-do van een agent afwerken",
     "text": [
       "Een to-do is een checklist die een agent stap voor stap afwerkt. Een sjabloon is een checklist die je bewaart en steeds opnieuw start.",
-      "Open het tabblad <strong>To-do’s</strong> van de agent. Staan to-do’s uit, dan toont het tabblad de schakelaar <strong>To-do’s voor deze agent inschakelen</strong>. Die staat ook op het tabblad <strong>Geavanceerd</strong>. Alleen een eigenaar of beheerder van de organisatie kan die aan of uit zetten."
+      "Open het tabblad <strong>To-do’s</strong> van de agent. Staan to-do’s uit, dan toont het tabblad de schakelaar <strong>To-do’s voor deze agent inschakelen</strong>. Die staat ook op het tabblad <strong>Geavanceerd</strong>. Alleen een eigenaar of beheerder van de organisatie kan die aan of uit zetten. Je kunt de schakelaar weer gebruiken zodra Nessie je keuze heeft opgeslagen."
     ],
     "steps": [
       "Druk op <strong>Nieuwe to-do</strong>. Zet <strong>Opslaan als sjabloon</strong> aan om in plaats daarvan een sjabloon te maken.",
@@ -593,7 +598,7 @@
     "title": "Een to-do uitvoeren en volgen",
     "steps": [
       "Druk op een to-do in de lijst om hem te openen.",
-      "Kies het <strong>Kanaal om in uit te voeren</strong> en druk op <strong>Nu uitvoeren</strong>. De agent moet in dat kanaal zitten; een privé-to-do draait alleen in je eigen gesprek met hem.",
+      "Kies het <strong>Kanaal om in uit te voeren</strong> en druk op <strong>Nu uitvoeren</strong>. De agent moet in dat kanaal zitten; een privé-to-do draait alleen in je eigen gesprek met hem. Om direct te starten kun je alleen kanalen kiezen waarvan je lid bent.",
       "Volg de stappen. Elke stap is <strong>In behandeling</strong>, <strong>Bezig</strong>, <strong>Voltooid</strong>, <strong>Mislukt</strong> of <strong>Overgeslagen</strong>. Je kunt de status van een stap zelf instellen als je de to-do hebt aangemaakt, de agent bezit of eigenaar of beheerder van de organisatie bent.",
       "Druk op <strong>Draad openen</strong> om het gesprek te lezen, of op <strong>To-do annuleren</strong> om hem te stoppen."
     ],
@@ -605,10 +610,10 @@
     "title": "Een sjabloon gebruiken en herhalen",
     "items": [
       "<strong>To-do maken van sjabloon</strong> start een nieuwe to-do vanuit een <strong>Actief</strong> sjabloon. Een sjabloon kan ook <strong>Concept</strong> of <strong>Gearchiveerd</strong> zijn.",
-      "<strong>Bewerken</strong> wijzigt het sjabloon. Het wordt opgeslagen terwijl je typt. <strong>Archief</strong> haalt het uit gebruik.",
-      "<strong>Herhalen volgens planning</strong> voert het om de zoveel uur uit. Kies het <strong>Kanaal</strong> en <strong>Elke (uren)</strong>, en druk daarna op <strong>Planning aanmaken</strong>. Eigenaren en beheerders van de organisatie kunnen dit doen.",
+      "<strong>Bewerken</strong> wijzigt het sjabloon. Het wordt opgeslagen terwijl je typt. <strong>Archief</strong> haalt het uit gebruik. Als er een nieuwere versie verschijnt, controleer die dan voordat je verdergaat met bewerken. Je kunt een stap herhalen en elke herhaling apart afvinken.",
+      "<strong>Herhalen volgens planning</strong> voert het om de zoveel uur uit. Kies het <strong>Kanaal</strong> en <strong>Elke (uren)</strong>, en druk daarna op <strong>Planning aanmaken</strong>. Eigenaren en beheerders van de organisatie kunnen dit doen. Controleer het geselecteerde kanaal. Vul voor een interval van 90 minuten 1,5 uur in.",
       "Alleen eigenaren en beheerders van de organisatie kunnen gedeelde sjablonen beheren. Je eigen privésjablonen kun je zelf wijzigen.",
-      "Een agent kan een gedeeld sjabloon voorstellen. Er staat dan <strong>voorgesteld door de agent</strong> en <strong>wacht op goedkeuring</strong> totdat een beheerder de kaart in het gesprek beantwoordt. Een sjabloon dat hij voorstelt voor jouw privéwerk is meteen bruikbaar."
+      "Een agent kan een gedeeld sjabloon voorstellen. Er staat dan <strong>voorgesteld door de agent</strong> en <strong>wacht op goedkeuring</strong> totdat een beheerder de kaart in het gesprek beantwoordt. Een sjabloon dat hij voorstelt voor jouw privéwerk is meteen bruikbaar. Kies op de kaart ‘Taken openen’ om het concept te bekijken voordat je antwoordt. Als je het concept bewerkt of archiveert, verdwijnt de status van de vorige beoordeling."
     ]
   },
   "phoneApps": {

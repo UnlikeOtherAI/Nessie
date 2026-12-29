@@ -25,6 +25,7 @@ import { verifyEvaluationFeedback } from './evaluation-feedback.mjs'
 import { verifySmsRealtime } from './realtime.mjs'
 import { verifyFirstMessages } from './first-messages.mjs'
 import { verifyVoiceDestination } from './voice-destination.mjs'
+import { verifyNumberEditRecovery } from './number-edit-recovery.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -313,6 +314,8 @@ try {
   pass('A purchased voice-capable number starts with texts only until a call destination is chosen')
   await page.getByRole('button', { name: 'Pause sending', exact: true }).click()
   await page.getByRole('button', { name: 'Resume sending', exact: true }).waitFor()
+  await verifyNumberEditRecovery(page)
+  pass('J14: reopened number details discard stale edits and keep a retryable draft visible')
   await page.getByRole('button', { name: 'Edit number', exact: true }).click()
   const edit = page.getByRole('dialog', { name: 'Edit number', exact: true })
   // The name saves as the person leaves the field; the dialog has nothing to submit or cancel, only Close.

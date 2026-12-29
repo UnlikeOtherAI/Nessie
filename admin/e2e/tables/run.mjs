@@ -6,6 +6,11 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { queryRuns } from './run-query.mjs'
+import { checkNewTableRows, checkPagedInsert } from './run-new-rows.mjs'
+import { checkGridDeletion, checkPhoneDeletion } from './run-row-removal.mjs'
+import { checkColumnRename } from './run-grid-typing.mjs'
+import { checkLiveEdits, checkPhoneEdit } from './run-live-edits.mjs'
+import { checkListRecovery } from './run-list-recovery.mjs'
 import { TRANSFER_SCREENS, transferJourneys } from './run-transfer.mjs'
 
 /**
@@ -141,11 +146,45 @@ const gridJourneys = async (page) => {
   await page.keyboard.press('ArrowRight')
   await page.keyboard.type('E')
   await page.getByTestId('cell-editor').waitFor()
+  await cell(page, 1, 2).getByTestId('cell-editor').getByRole('listbox', { name: 'Category', exact: true }).waitFor()
   await page.keyboard.press('Escape')
   // A value that does not fit keeps the editor open with the reason under it.
-  await editCell(page, 0, 4, 'lots')
-  await see(page, "That isn't a whole number.")
-  await page.keyboard.press('Escape')
+  await cell(page, 0, 4).dblclick()
+  const input = page.getByTestId('cell-editor').locator('input')
+  const fieldHeight = await input.evaluate((field) => field.clientHeight)
+  assert.ok(fieldHeight > 0)
+  await input.fill('lots')
+  await input.press('Enter')
+  const reason = page.getByTestId('cell-editor').getByRole('alert')
+  await reason.waitFor()
+  assert.equal(await reason.innerText(), "That isn't a whole number.")
+  assert.equal(await input.inputValue(), 'lots')
+  assert.equal(await input.evaluate((field) => field.clientHeight), fieldHeight)
+  await input.click()
+  await input.fill('still not a number')
+  await input.press('Enter')
+  assert.equal(await input.inputValue(), 'still not a number')
+  assert.equal(await input.evaluate((field) => field.clientHeight), fieldHeight)
+  await input.fill('47')
+  await cell(page, 1, 1).click()
+  await page.getByTestId('cell-editor').waitFor({ state: 'detached' })
+  await cell(page, 0, 4).getByText('47').waitFor()
+  // Moving the caret or confirming an IME candidate must not end the edit.
+  await cell(page, 0, 1).dblclick()
+  await input.fill('Southport')
+  await input.click()
+  assert.equal(await input.inputValue(), 'Southport')
+  await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await input.press('Escape')
+  await cell(page, 0, 1).getByText('Saltwick').waitFor()
+  // The first press inside a list of choices selects the option. The second commits it once.
+  await cell(page, 0, 2).dblclick()
+  await page.getByTestId('cell-editor').getByRole('option', { name: 'Drink' }).dblclick()
+  await page.getByTestId('cell-editor').waitFor({ state: 'detached' })
+  await cell(page, 0, 2).getByText('Drink').waitFor()
+  await page.waitForFunction((id) => window.tablesFixture.writes(id).length >= 3, VENUES)
+  assert.deepEqual(await page.evaluate((id) => window.tablesFixture.writes(id).map((write) => write.rows[0].values),
+    VENUES), [{ town: 'Saltwick' }, { capacity: 47 }, { category: 'drink' }])
   await page.goto(`${FIXTURE}?page=table&write=duplicate`)
   await editCell(page, 0, 0, 'Ropewalk Hall')
   await see(page, 'Another row already has this value.')
@@ -162,9 +201,12 @@ const gridJourneys = async (page) => {
   await editCell(page, 2, 1, 'Lowmoor Quay')
   await cell(page, 2, 1).getByText('Lowmoor Quay').waitFor({ timeout: 1_000 })
   await page.getByTestId('cell-editor').waitFor({ state: 'detached', timeout: 1_000 })
-  await cell(page, 2, 5).click()
-  await page.keyboard.press('Space')
-  await cell(page, 2, 5).locator('[data-testid="yes-no-box"][title="Yes"]').waitFor({ timeout: 1_000 })
+  // A click on the centred checkbox already toggles it. Space would undo the click.
+  const researched = cell(page, 2, 5).getByRole('checkbox')
+  assert.equal(await researched.isChecked(), false)
+  await researched.click()
+  await cell(page, 2, 5).getByRole('checkbox', { checked: true }).waitFor({ timeout: 1_000 })
+  assert.equal(await researched.getAttribute('title'), 'Yes')
   await page.waitForFunction(([id, count]) => window.tablesFixture.writes(id).length >= count, [VENUES, sent + 2],
     { timeout: 15_000 })
   const [town, ticked] = await page.evaluate((id) => window.tablesFixture.writes(id).slice(-2), VENUES)
@@ -188,6 +230,7 @@ const gridJourneys = async (page) => {
   const added = await page.getByTestId('cell-editor').evaluate((editor) =>
     editor.closest('[role="row"]')?.querySelector('[role="gridcell"]')?.getAttribute('data-row'))
   await cell(page, Number(added), 5).locator('[data-testid="yes-no-box"]').waitFor({ timeout: 5_000 })
+  await checkPagedInsert(page, FIXTURE, VENUES)
   // The footer's total is the server's, over the rows showing.
   await page.goto(`${FIXTURE}?page=table`)
   await page.getByTestId('footer-capacity').click()
@@ -204,6 +247,9 @@ const gridJourneys = async (page) => {
   await page.getByRole('button', { name: /^Delete 4,339 rows$/ }).click()
   await see(page, 'Delete 4,339 rows?')
   await see(page, 'They are kept for 30 days and can be restored from History.')
+  await checkGridDeletion(page, FIXTURE, VENUES)
+  await checkColumnRename(page, FIXTURE, VENUES)
+  await checkLiveEdits(page, FIXTURE, VENUES)
   // A type change that would empty values says how many, names the cost, and shows those rows.
   await page.goto(`${FIXTURE}?page=table&column=convert&open=${TOWN_MENU}&then=Edit column`)
   await page.getByText('Whole number', { exact: true }).click()
@@ -237,6 +283,35 @@ const phoneJourneys = async (browser) => {
   await capacity.fill('lots')
   await capacity.blur()
   await see(page, "That isn't a whole number.")
+  assert.equal(await capacity.inputValue(), 'lots')
+  await capacity.fill('47')
+  await capacity.blur()
+  await page.getByTestId('row-field-capacity').getByText('Saved').waitFor()
+  assert.equal(await capacity.inputValue(), '47')
+  assert.equal(await capacity.getAttribute('aria-invalid'), null)
+  assert.deepEqual((await lastWrite(page)).rows[0].values, { capacity: 47 })
+
+  await page.goto(`${FIXTURE}?page=row&write=duplicate`)
+  await town.fill('Southport')
+  await town.blur()
+  await see(page, 'Another row already has this value.')
+  assert.equal(await town.inputValue(), 'Southport')
+  await town.fill('Hollowmere')
+  await town.blur()
+  assert.equal(await town.getAttribute('aria-invalid'), null)
+
+  await page.goto(`${FIXTURE}?page=row&latency=1200`)
+  await town.fill('Southport')
+  await town.blur()
+  assert.equal(await town.inputValue(), 'Southport')
+  await town.fill('Lowmoor')
+  await page.waitForFunction((id) => window.tablesFixture.writes(id).length === 1, VENUES)
+  assert.equal(await town.inputValue(), 'Lowmoor')
+  await town.blur()
+  await page.getByTestId('row-field-town').getByText('Saved').waitFor()
+  assert.deepEqual((await lastWrite(page)).rows[0].values, { town: 'Lowmoor' })
+  await checkPhoneDeletion(page, FIXTURE, VENUES)
+  await checkPhoneEdit(page, FIXTURE, VENUES)
   await context.close()
 }
 
@@ -288,6 +363,7 @@ const listJourneys = async (page) => {
   await create('list=first&create=ok')
   await page.locator('main[data-fixture-path="/knowledge-base/tables/7b000000-0000-4000-8000-000000000007"]').waitFor()
   await see(page, 'Harbour stalls')
+  await checkNewTableRows(page)
   // While the database is being made the list waits in words and tries again by itself.
   await create('list=first&create=preparing')
   await see(page, 'Getting Tables ready for your team…')
@@ -302,13 +378,40 @@ const listJourneys = async (page) => {
   await see(page, 'Your team has as many tables as it can hold.')
   // A project's table is offered only with a project chosen.
   await page.goto(`${FIXTURE}?list=returning&open=New table`)
-  await page.getByText('Only one project', { exact: true }).click()
+  // ChoiceGroup lays a real radio over the whole card, including its label.
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('Only one project', { exact: true }).waitFor()
+  const onlyProject = dialog.getByRole('radio', {
+    exact: true, name: 'Only one project Only people in that project, and their agents.',
+  })
+  await onlyProject.check()
   // The field's name carries the required mark after it.
-  await page.getByRole('combobox', { name: /^Project\b/ }).waitFor()
+  const project = dialog.getByRole('combobox', { name: /^Project\b/ })
+  await project.waitFor()
+  assert.equal(await project.inputValue(), '')
+  await dialog.getByLabel('Name').fill('Quayside')
+  await dialog.getByRole('button', { name: 'Create table' }).click()
+  await dialog.getByText('Required', { exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => window.tablesFixture.creates()), 0)
+  // Opening the same picker in settings must not silently save the first project.
+  await page.goto(`${FIXTURE}?page=table&open=More`)
+  await page.getByRole('menuitem', { name: 'Table settings' }).click()
+  await onlyProject.check()
+  await project.getByRole('option', { name: 'Riverside events' }).waitFor({ state: 'attached' })
+  assert.equal(await project.inputValue(), '')
+  assert.deepEqual(await page.evaluate(() => window.tablesFixture.updates()), [])
+  await project.selectOption({ label: 'Riverside events' })
+  await page.waitForFunction(() => window.tablesFixture.updates().length > 0)
+  assert.deepEqual(await page.evaluate(() => window.tablesFixture.updates()), [
+    { projectId: '7a000000-0000-4000-8000-0000000000e1' },
+  ])
   // Widening a project's table to the whole team is said first.
   await page.goto(`${FIXTURE}?page=table&tableId=plain&open=More`)
   await page.getByRole('menuitem', { name: 'Table settings' }).click()
-  await page.getByText('Whole team', { exact: true }).first().click()
+  await dialog.getByText('Whole team', { exact: true }).waitFor()
+  await dialog.getByRole('radio', {
+    exact: true, name: 'Whole team Everyone in your team, and their agents, can see and change it.',
+  }).click()
   await see(page, 'Everyone in Harbour Lane Sales will be able to see and change this table.')
   // A view is kept in the address, and All rows clears it.
   await page.goto(`${FIXTURE}?page=table`)
@@ -355,7 +458,8 @@ const attempt = async (name, page, run) => {
     // The first line, and what it was waiting for, which is where a timeout says what it missed.
     const lines = String(error?.message ?? error).split('\n')
     const waiting = lines.find((line) => line.includes('waiting for'))?.trim() ?? ''
-    failures.push(`${name}: ${lines[0]} ${waiting}`)
+    const sites = [...String(error?.stack ?? '').matchAll(/\brun[\w-]*\.mjs:\d+:\d+/g)].map(([site]) => site)
+    failures.push(`${name} [${sites.join(' ← ')}]: ${lines[0]} ${waiting}`)
     await page?.screenshot({ fullPage: true, path: resolve(output, `${name}-failed.png`) }).catch(() => undefined)
   }
 }
@@ -371,6 +475,7 @@ try {
       if (screen.desktopOnly && width === 390) continue
       await attempt(`${screen.name}-${width}`, page, () => checkScreen(page, screen, width))
     }
+    await attempt(`list-recovery-${width}`, page, () => checkListRecovery(page, FIXTURE))
     if (errors.length > 0) failures.push(`page errors at ${width}px: ${errors.join(' | ')}`)
     await context.close()
   }

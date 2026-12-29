@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Svar</strong> visar varje person som <strong>Väntar på svar</strong>, <strong>Accepterad</strong>, <strong>Avböjd</strong>, <strong>Missad</strong> eller <strong>Avbrutet</strong>.",
-      "<strong>Avbryt samtal</strong> stoppar ringningen innan någon har gått med. <strong>Avsluta samtal</strong> avslutar ett samtal som pågår.",
-      "En kanal har bara ett samtal åt gången. Om ett redan pågår erbjuder <strong>Samtal pågår redan</strong> <strong>Gå med i det pågående samtalet</strong>."
+      "<strong>Avbryt samtal</strong> stoppar ringningen innan någon har gått med. <strong>Avsluta samtal</strong> avslutar ett samtal som pågår. Om du bara stänger fönstret fortsätter samtalet. Om du startade eller besvarade samtalet kan du öppna kontrollerna igen med samtalsknappen högst upp i chatten. Samtalsknapparna finns kvar om anslutningen bryts en kort stund.",
+      "En kanal har bara ett samtal åt gången. Om ett redan pågår erbjuder <strong>Samtal pågår redan</strong> <strong>Gå med i det pågående samtalet</strong>. Om en begäran om att avsluta ett samtal kommer fram för sent avbryts inte nästa samtal."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Tryck på <strong>Acceptera</strong> för att öppna mötet, eller <strong>Neka</strong> för att säga att du inte deltar."
     ],
     "after": [
-      "Ringsignalen är tyst under Fokusläge och tysta timmar. Om samtalet redan är öppet säger fönstret det, och du kan fortfarande gå med via länken."
+      "Om ett samtal avslutas medan Nessie sparar ditt svar kan du svara på nästa samtal direkt. Länken för att delta försvinner när mötet är slut.",
+      "Ringsignalen är tyst under Fokusläge och tysta timmar. Om samtalet redan är öppet säger fönstret det, och du kan fortfarande gå med via länken. Om ditt svar inte registrerades trycker du på samma knapp igen innan inbjudan går ut."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Om Nessie frågar, tryck på <strong>Anslut Google</strong> och tillåt att den skapar Google Meet-länkar. Se <accounts>anslutna konton</accounts>.",
       "<strong>Microsoft Teams.</strong> Tryck på <strong>Anslut Microsoft</strong>. Teams-möten kräver ett arbets- eller skolkonto. Varje möte bokas för en timme och kan gås med i efter det.",
-      "Om du har anslutit fler än ett Microsoft-konto, koppla från det du inte vill ska användas."
+      "Om du har anslutit flera konton för samma tjänst öppnar du <strong>Anslutna konton</strong> för Google eller <strong>Hantera Microsoft 365</strong> för Microsoft. Koppla från det konto du inte vill använda."
     ]
   },
   "meetings": {

@@ -53,7 +53,7 @@
       "Te <strong>Qasja</strong>, aktivizoni <strong>Ndarë me ekipin</strong> për një agjent që ekipi juaj mund ta përdorë në kanale, ose lëreni të çaktivizuar që vetëm ju ta përdorni.",
       "Te <strong>Mjetet dhe aplikacionet</strong>, çaktivizoni çdo gjë që nuk duhet ta përdorë, pastaj shtypni <strong>Krijo agjentin</strong>. Hapet biseda juaj me agjentin e ri."
     ],
-    "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara."
+    "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara. Nëse mjetet nuk ngarkohen kur rihap draftin, provo përsëri për të ruajtur zgjedhjet e tua."
   },
   "hire": {
     "advertising": "<strong>Agjenti i reklamave</strong> menaxhon fushatat e klientëve që keni në AdGoes.live. Ai lexon të dhënat tuaja me hyrjen tuaj UnlikeOtherAI, kështu që nuk i jepni asnjë shenjë ose fjalëkalim të shitësit, dhe kërkon miratimin tuaj para çdo ndryshimi.",
@@ -81,7 +81,9 @@
       "Punësimi nuk jep asgjë përtej asaj që liston karta. Kërkimin, të dhënat e klientëve dhe pjesën tjetër të <strong>Për të filluar</strong> i japin personat që i japin gjithmonë.",
       "E lexon metodën e shitjeve në fillim të çdo detyre. Nëse metoda tërhiqet, nuk mund të nisë detyrë derisa të publikohet përsëri.",
       "Një agjent që ofron Nessie mund të vijë me nën-agjentë të vetët. Karta e tij tregon sa janë, dhe punësimi i tij i krijon të gjithë, të lidhur tashmë me të. I gjeni te skeda <strong>Nën-agjentët</strong> e agjentit.",
-      "Një agjent mund të vijë me shënime për fillimin. Kur i ka, biseda juaj me të hapet sapo ta punësoni dhe ai kalon me ju nëpër to: çfarë të lidhni dhe cilët orare të vendosni. Ai vendos një orar vetëm pasi të pajtoheni. Të dyja shënimet mbeten në dokumentet e tij si <strong>INSTALL.md</strong> dhe <strong>IMPORT.md</strong>."
+      "Një agjent mund të vijë me shënime për fillimin. Kur i ka, biseda juaj me të hapet sapo ta punësoni dhe ai kalon me ju nëpër to: çfarë të lidhni dhe cilët orare të vendosni. Ai vendos një orar vetëm pasi të pajtoheni. Të dyja shënimet mbeten në dokumentet e tij si <strong>INSTALL.md</strong> dhe <strong>IMPORT.md</strong>.",
+      "Një shabllon mund t’i kufizojë mjetet e integruara sipas kategorisë. Kufizimet vlejnë edhe kur shablloni përfshin mjete nga aplikacionet.",
+      "Kur redakton një shabllon agjenti, ruaji ndryshimet para se të kalosh në një skedë tjetër. Publikohen vetëm ndryshimet e ruajtura. Para se të vazhdoni redaktimin, prisni konfirmimin se të dyja shënimet janë ruajtur. Nëse një shabllon nuk ngarkohet, mund të provosh përsëri në të njëjtën faqe."
     ],
     "access": {
       "title": "Çfarë kërkon një agjent i punësuar",
@@ -125,6 +127,7 @@
       "title": "Shtoni një agjent të publikuar nga dikush",
       "figureAlt": "Një listim në Dyqanin e agjentëve me skedën Kontrollet të hapur dhe butonin Shto në ekipin tim të dukshëm.",
       "figureCaption": "Hapni Kontrollet për të parë kur u kontrollua listimi dhe nëse stafi i Nessie e rishikoi.",
+      "recovery": "Nëse lista e agjentëve, faqja e agjentit ose opsionet e saj nuk ngarkohen, zgjidh <strong>Provo sërish</strong>. Edhe kur ke një lidhje të drejtpërdrejtë, të duhet leje për të shtuar agjentë në ekipin e zgjedhur.",
       "steps": [
         "Kaloni te ekipi që ka nevojë për agjentin. Hapni <strong>Administrimi</strong> → <strong>Agjentët</strong> → <strong>Dyqani i agjentëve</strong> → <strong>Shfleto</strong>. Kërkoni sipas emrit ose ngushtoni rezultatet me <strong>Për kë është</strong> dhe <strong>Kategoria</strong>.",
         "Hapni listimin dhe lexoni <strong>Çfarë përmban</strong> për udhëzimet e sakta. Shikoni <strong>Kontrollet</strong> për të parë çfarë u kontrollua dhe nëse stafi i Nessie e rishikoi.",
@@ -141,26 +144,26 @@
         "Te <strong>Çfarë ndahet</strong>, zgjidhni materialin që dëshironi të ndani, pastaj zgjidhni <strong>Përgatit për publikim</strong>. Të dy dokumentet e udhëzimeve përfshihen. Zgjidhni vetëm dokumente dhe materiale të mësuara që audienca juaj mund t’i lexojë.",
         "Lexoni tekstin e përgatitur. Redaktoni ose përjashtoni çdo gjë që kontrollet kërkojnë të rregulloni. Kur ju kërkohet të vendosni, rishikoni pjesën para se ta miratoni. Publikojeni kur kontrollet të përfundojnë ose dërgojeni një version publik për rishikim."
       ],
-      "after": "Kthehuni te <strong>Dyqani i agjentëve</strong> → <strong>Të tutë</strong> për të vazhduar një draft ose për të kontrolluar një dërgim. Në një agjent të listuar, hapni <strong>Menaxho</strong> për të publikuar një version të ri ose zgjidhni <strong>Hiq nga dyqani</strong>. Tërheqja ndalon instalimet e reja. Kopjet e shtuara tashmë vazhdojnë të punojnë. Agjentët e integruar, ndihmësit e përkohshëm, agjentët e produkteve të jashtme dhe agjentët që përdorin një model në kompjuterin tuaj nuk mund të publikohen."
+      "after": "Kthehuni te <strong>Dyqani i agjentëve</strong> → <strong>Të tutë</strong> për të vazhduar një draft ose për të kontrolluar një dërgim. Në një agjent të listuar, hapni <strong>Menaxho</strong> për të publikuar një version të ri ose zgjidhni <strong>Hiq nga dyqani</strong>. Tërheqja ndalon instalimet e reja. Kopjet e shtuara tashmë vazhdojnë të punojnë. Agjentët e integruar, ndihmësit e përkohshëm, agjentët e produkteve të jashtme dhe agjentët që përdorin një model në kompjuterin tuaj nuk mund të publikohen. Stafi i Nessie mund të hapë një kërkesë në radhën e shqyrtimit për të parë vendimin. Data e shqyrtimit shfaqet vetëm pas miratimit. Shqyrtuesit mund të ngarkojnë përsëri radhën, një kërkesë ose një dokument. Të dy dokumentet me udhëzime duhet të ngarkohen para miratimit. Modeli shfaqet para publikimit. Dërguesi e sheh shënimin tuaj edhe nëse emri i tij nuk shfaqet."
     }
   },
   "page": {
     "portrait": "Zgjidhni lapsin te portreti i një agjenti për të ngarkuar një figurë ose për të vizatuar një të re në stilin e portreteve të ekipit tuaj, ose në një stil tjetër vetëm për atë portret. Shikojeni para se ta ruani. Vizatimi i ri i faturohet ekipit.",
     "title": "Faqja e agjentit",
-    "intro": "Çdo gjë për një agjent është në faqen e tij, në gjashtë skeda. Një person që e menaxhon agjentin redakton drejtpërdrejt, dhe çdo ndryshim ruhet sapo bëhet; çdokush tjetër i sheh të njëjtat skeda vetëm për lexim.",
+    "intro": "Çdo gjë për një agjent është në faqen e tij, në gjashtë skeda. Një person që e menaxhon agjentin redakton drejtpërdrejt, dhe çdo ndryshim ruhet sapo bëhet; çdokush tjetër i sheh të njëjtat skeda vetëm për lexim. Emri dhe përshkrimi i shkurtër ruhen kur ndalon së shkruari për një çast. Sugjerimet e projektuesit të agjentëve ruhen kur i zbaton. Nëse provon sërish të ruash ndryshimet e tua, sugjerimet mbeten në pritje të shqyrtimit tënd.",
     "items": [
       "<strong>Rreth</strong> — çdo gjë që kërkon vëmendje, emri dhe përshkrimi i shkurtër i tij, udhëzimet, modeli dhe ku punon. Një agjent i punësuar nga <strong>Ofruar nga Nessie</strong> shfaq këtu edhe <strong>Për të filluar</strong>.",
       "<strong>Aftësitë</strong> — aftësitë që udhëheqin mënyrën si punon.",
       "<strong>Detyrat</strong> — lista të ripërdorshme kontrolli që ai i kalon, kur detyrat janë të aktivizuara.",
       "<strong>Nën-agjentët</strong> — agjentët te të cilët mund t’i japë punë.",
       "<strong>Aktivizuesit</strong> — gjithçka që e zgjon: orare, ngjarje, webhook-e dhe nisje manuale. Shihni <automations>aktivizuesit dhe automatizimet</automations>.",
-      "<strong>Të avancuara</strong>: ato që hapni rrallë, <strong>Dokumentet</strong> e tij, <strong>Kujtesën</strong> e tij, <strong>Qasjen</strong> e tij (çfarë mund të përdorë dhe kush mund ta përdorë) dhe <strong>Aktivitetin</strong> e tij (<strong>Bisedat</strong>, <strong>Detyrat që dështuan</strong> dhe <strong>Ndihmësit që nisi</strong>), pastaj çelësin e detyrave dhe fshirjen e tij."
+      "<strong>Të avancuara</strong>: ato që hapni rrallë, <strong>Dokumentet</strong> e tij, <strong>Kujtesën</strong> e tij, <strong>Qasjen</strong> e tij (çfarë mund të përdorë dhe kush mund ta përdorë) dhe <strong>Aktivitetin</strong> e tij (<strong>Bisedat</strong>, <strong>Detyrat që dështuan</strong> dhe <strong>Ndihmësit që nisi</strong>), pastaj çelësin e detyrave dhe fshirjen e tij. Te hollësitë e mesazheve mund të gjeni mesazhe më të vjetra edhe kur në faqen aktuale nuk shfaqet asnjë."
     ],
     "header": "Në krye të faqes, <strong>Hap bisedën</strong> është i disponueshëm për agjentët me të cilët mund të flisni drejtpërdrejt. Nëse mund të shihni një agjent të përbashkët por nuk mund ta redaktoni, përdorni <strong>Krijo një kopje që e zotëron</strong> për të bërë kopjen tuaj. Nën emër, në çdo skedë, mund të shihni çfarë po bën agjenti dhe kush e menaxhon. <strong>Ndalo</strong> shfaqet ndërsa punon.",
     "figureAlt": "Faqja e një agjenti te skeda Rreth, me rreshtin e skedave nga Rreth deri te Të avancuara",
     "figureCaption": "Faqja e një agjenti. Çdo skedë është një pjesë e konfigurimit të tij.",
     "assistantTitle": "Merrni ndihmë për të ndryshuar një agjent",
-    "assistant": "Te një agjent që menaxhoni, hapni <strong>Asistentin</strong> në skajin e djathtë të shiritit të titullit, ose nga <strong>Veprimet e tjera të faqes</strong> në një ekran të vogël. Zgjidhni <strong>Asistenti i dizajnit</strong>. Kërkojini të ndryshojë udhëzimet, emrin, rolin, modelin ose mjetet e agjentit. Mund të kaloni te <strong>Ndihma</strong> për udhëzime me shkrim ose te <strong>Asistenti</strong> për ndihmë të përgjithshme me faqen. Në këtë pajisje, paneli kujton në të gjitha faqet nëse është i hapur apo i mbyllur dhe zgjedhjen Ndihma ose Asistenti. Kur dilni nga dizajnuesi, shfaqet Asistenti i përgjithshëm. Biseda dhe mesazhi i papërfunduar ruhen. Asistenti i dizajnit është i disponueshëm pasi të jenë ngarkuar udhëzimet, përveç te Aftësitë dhe Kujtesa."
+    "assistant": "Te një agjent që menaxhoni, hapni <strong>Asistentin</strong> në skajin e djathtë të shiritit të titullit, ose nga <strong>Veprimet e tjera të faqes</strong> në një ekran të vogël. Zgjidhni <strong>Asistenti i dizajnit</strong>. Kërkojini të ndryshojë udhëzimet, emrin, rolin, modelin ose mjetet e agjentit. Mund të kaloni te <strong>Ndihma</strong> për udhëzime me shkrim ose te <strong>Asistenti</strong> për ndihmë të përgjithshme me faqen. Në këtë pajisje, paneli kujton në të gjitha faqet nëse është i hapur apo i mbyllur dhe zgjedhjen Ndihma ose Asistenti. Kur dilni nga dizajnuesi, shfaqet Asistenti i përgjithshëm. Biseda dhe mesazhi i papërfunduar ruhen. Asistenti i dizajnit është i disponueshëm pasi të jenë ngarkuar udhëzimet, përveç te Aftësitë dhe Kujtesa. Mund të vazhdosh të shkruash në të njëjtën fushë ndërsa asistenti ngarkohet ose përfundon përgjigjen. Te Qasja, shqyrtoni ndryshimet e sugjeruara për mjetet dhe zgjidhni nëse do t’i zbatoni apo do t’i hidhni poshtë."
   },
   "portraits": {
     "title": "Zgjidhni si duken agjentët tuaj",
@@ -182,7 +185,8 @@
     "notes": [
       "Pronarët dhe administratorët zgjedhin stilin e ekipit, dhe mund të caktojnë një stil për çdo ekip të organizatës. Të tjerët e shohin stilin në përdorim dhe dinë kë të pyesin.",
       "Agjentët nga Agent Store dhe Drejtori i shitjeve vijnë me një portret tashmë të vizatuar në çdo stil përveç Plotësisht të personalizuarit, kështu që portreti i tyre nuk kushton asgjë. Çdo vizatim tjetër i faturohet ekipit tuaj.",
-      "Ri-vizatimi ruan fotografitë që kanë ngarkuar njerëzit dhe portretet që janë tashmë në stilin e duhur."
+      "Ri-vizatimi ruan fotografitë që kanë ngarkuar njerëzit dhe portretet që janë tashmë në stilin e duhur.",
+      "Nëse stili nuk ngarkohet, provo sërish. Para se të kërkosh rivizatimin, kontrollo për sa portrete do të paguajë ekipi yt."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Jepini aftësi",
-    "intro": "Një aftësi është një set udhëzimesh i publikuar për një lloj pune, si metoda e shitjeve e Nessie. Skeda <strong>Aftësitë</strong> e agjentit liston aftësitë që mund të përdorë, secila me dy çelësa.",
+    "intro": "Një aftësi është një set udhëzimesh i publikuar për një lloj pune, si metoda e shitjeve e Nessie. Skeda <strong>Aftësitë</strong> e agjentit liston aftësitë që mund të përdorë, secila me dy çelësa. Pastro kërkimin dhe filtrin e kategorisë për të parë të gjitha aftësitë e disponueshme. Nëse kategoritë nuk ngarkohen, mund të provosh përsëri pa humbur kërkimin ose kategorinë e zgjedhur.",
     "items": [
       "<strong>… can use this</strong>, me emrin e agjentit — agjenti e di që aftësia ekziston dhe e hap kur e kërkon një detyrë.",
       "<strong>Read it at the start of every task</strong> — agjenti merr faqen kryesore të aftësisë në fillim të çdo detyre. Një aftësi mund të ketë më shumë faqe. Agjentit i thuhen emrat e tyre dhe lexon një faqe vetëm kur e kërkon detyra."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Zgjidhni çfarë mund të përdorë",
-    "intro": "Hapni skedën <strong>Të avancuara</strong> të agjentit dhe zgjidhni <strong>Qasja</strong>. Çdo ndërrues ruhet sapo e shtypni, dhe ndërruesi i një seksioni e ndez ose e fik të gjithë seksionin.",
+    "intro": "Hapni skedën <strong>Të avancuara</strong> të agjentit dhe zgjidhni <strong>Qasja</strong>. Ndryshimet ruhen menjëherë. Çelësi i seksionit aktivizon ose çaktivizon vetëm veglat që mund të ndryshoni. Në ueb, numri pranë çelësit përfshin të gjithë grupin edhe gjatë kërkimit. Pastroni kërkimin për t’u kthyer te seksionet që kishit hapur.",
     "items": [
       "<strong>Kush mund ta përdorë</strong> — nëse agjenti është privat apo i ndarë me ekipin, dhe kush e zotëron.",
       "<strong>Mjetet dhe aplikacionet</strong> — mjetet e vetë Nessie, si kërkimi në internet, dokumentet dhe biletat, dhe aplikacionet që ekipi juaj ka lidhur.",
@@ -220,7 +224,7 @@
       "<strong>Kanalet Clients</strong> — çdo kanal Clients ku është agjenti në këtë ekip: lloji i tij, roli i agjentit aty, nëse agjenti ka udhëzime për të, dhe për një bisedë në faqe interneti dosjet nga të cilat përgjigjet dhe përgjigjet automatike të sotme. Çdo rresht hap faqen e kanalit, ku ndryshohen roli dhe udhëzimet. Seksioni thotë edhe: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "Nëse keni qasje administratori sistemi në UnlikeOtherAI, <strong>Mjetet dhe aplikacionet</strong> ofron <strong>Kontrollo qasjen</strong> për të parë çfarë mund të arrijë agjenti dhe pse.",
-    "protected": "Shfletuesi në cloud, projektet dhe mjetet e tjera të mbrojtura i jepen nga një pronar ose administrator i organizatës.",
+    "protected": "Shfletuesi në cloud, projektet dhe mjetet e tjera të mbrojtura i jepen nga një pronar ose administrator i organizatës. Nëse një mjet i DeepCRM ka nevojë për leje të re, ai mbetet i çaktivizuar derisa ta marrë atë. Nëse DeepCRM heq një mjet gjatë ruajtjes, ai zhduket nga lista. Në ueb, gjendja e çelësit përditësohet edhe kur faqja është e hapur.",
     "figureAlt": "Qasja e agjentit, e hapur nga Të avancuara, me ndërrues për mjetet dhe aplikacionet e lidhura",
     "figureCaption": "Qasja: çdo ndërrues ruhet sapo e shtypni."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Zëri i tij në telefon",
-    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri i telefonit</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një thirrje telefonike. Është i ndarë nga <strong>Zëri</strong>, gjithashtu nën <strong>Opsione të tjera</strong>, që është zëri për thirrjet që bëni nga aplikacioni. Numrat e telefonit të ekipit vendosen vetë në Clients; shihni <crm>numrat e telefonit dhe kanalet e klientëve</crm>. Në thirrjet e mysafirëve, agjenti i përshëndet thirrësit pa përdorur udhëzimet e tij private."
+    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri i telefonit</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një thirrje telefonike. Është i ndarë nga <strong>Zëri</strong>, gjithashtu nën <strong>Opsione të tjera</strong>, që është zëri për thirrjet që bëni nga aplikacioni. Numrat e telefonit të ekipit vendosen vetë në Clients; shihni <crm>numrat e telefonit dhe kanalet e klientëve</crm>. Në thirrjet e mysafirëve, agjenti i përshëndet thirrësit pa përdorur udhëzimet e tij private.",
+    "recovery": "Nëse cilësimet e zërit për telefonatat nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong>. Nëse ndryshimi refuzohet, rikthehet zëri i mëparshëm dhe mund të zgjidhni sërish zërin që dëshironi."
   },
   "model": {
     "title": "Zgjidhni modelin e tij",
     "steps": [
       "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
-      "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin punon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë kushton më shumë për të njëjtën punë. Një nivel që nuk mund ta zgjidhni është gri dhe thotë arsyen; shihni <levelAccess>Kush mund të zgjedhë një nivel</levelAccess>.",
+      "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin punon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë kushton më shumë për të njëjtën punë. Një nivel që nuk mund ta zgjidhni është gri dhe thotë arsyen; shihni <levelAccess>Kush mund të zgjedhë një nivel</levelAccess>. Nëse nivelet e modeleve nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong>. Zgjedhja e ruajtur nuk ndryshon.",
       "Te <strong>Të menduarit</strong>, mbajeni <strong>Standard</strong>, ose zgjidhni <strong>E shpejtë</strong> për përgjigje më të shpejta ose <strong>E thellë</strong> për ato më të kujdesshme; shihni <thinking>Të menduarit</thinking>.",
       "Hapni <strong>Opsione të tjera</strong> për të caktuar <strong>Konteksti i punës</strong> dhe <strong>Zërin</strong> e telefonatës. Te një nga modelet tuaja, shfaqet edhe <strong>Përpjekja e arsyetimit</strong>, që tregon sa fort mendon ai model."
     ],
@@ -253,7 +258,7 @@
       "Zgjidhni një nivel, kurrë një model me emër. Njerëzit që e drejtojnë Nessie zgjedhin modelin pas çdo niveli dhe sa fort mendon ai. Kur e ndryshojnë, agjenti juaj përdor modelin e ri që nga ekzekutimi i tij i ardhshëm.",
       "Te modeli juaj, <strong>Joaktiv</strong> e fik të menduarit vetëm aty ku modeli e lejon. Disa modele mendojnë ende pak, në nivelin e tyre më të ulët.",
       "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj lejon që modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet</residency>. Kur ekipi juaj ekzekutohet në një rajon, rreshti nën nivel e thotë këtë, për shembull “Përpunohet në Bashkimin Evropian.”",
-      "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
+      "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>. Nëse modelet tuaja personale nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong>. Agjenti ruan modelin e zgjedhur më parë.",
       "Nëse nuk është konfiguruar asnjë model për vendin ku ekzekutohen modelet e ekipit tuaj, fusha e modelit e thotë këtë dhe e emëron vendin. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të zgjedhë një vend tjetër.",
       "Nëse modeli nuk përgjigjet më, zotëruesi i agjentit merr një njoftim dhe skeda <strong>Rreth</strong> e agjentit e tregon këtë. Agjenti vazhdon vetë sapo modeli të funksionojë përsëri; zgjidhni një model tjetër nëse nuk doni të prisni.",
       "Për ta ekzekutuar me një model që e strehoni ju, me Ollama ose një server tjetër modelesh në kompjuterin tuaj ose në rrjetin lokal, shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>. Modelet lokale nuk kalojnë kurrë te një ofrues në cloud."
@@ -421,8 +426,8 @@
       "Researcher nis me kërkimin në internet dhe leximin e faqeve. Për ta lejuar të përdorë një shfletues ose kërkim të thelluar, jepni këto leje te <strong>Të avancuara</strong> → <strong>Qasja</strong> e tij.",
       "Agjenti nuk e jep kurrë qasjen e vet. Çdo nën-agjent punon me konfigurimin e vet dhe me qasjen e personit që kërkoi.",
       "Diagrami tregon kush i jep punë kujt. Poshtë tij, nën-agjentët e vetë agjentit vijnë të parët, secili me atë që bën dhe nivelin e vet.",
-      "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Ndihmësit që nisi</strong> dhe nuk ruhen kurrë në ekip.",
-      "Kur një punë po ekzekutohet, zgjidheni te <strong>Shfaq</strong> për të parë degët e saj; <strong>Ndalo punën</strong> e ndalon."
+      "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Ndihmësit që nisi</strong> dhe nuk ruhen kurrë në ekip. Nëse lista e ndihmësve nuk ngarkohet, zgjidhni <strong>Provo përsëri</strong>.",
+      "Kur një punë po ekzekutohet, zgjidheni te <strong>Shfaq</strong> për të parë degët e saj; <strong>Ndalo punën</strong> e ndalon. Prisni që veprimi të përfundojë përpara se të zgjidhni një tjetër për të njëjtën punë. Nëse dështon, gabimi shfaqet në kartë."
     ],
     "figureAlt": "Skeda Nën-agjentët e një agjenti: një diagram me agjentin lart dhe nën-agjentët të cilëve u jep punë më poshtë",
     "figureCaption": "Nën-agjentët: diagrami tregon kush i jep punë kujt."
@@ -576,7 +581,7 @@
     "title": "Punoni me detyrat e një agjenti",
     "text": [
       "Një detyrë është një listë kontrolli që një agjent e përshkon, një hap në çdo herë. Një shabllon është një listë kontrolli që e mbani dhe e nisni përsëri e përsëri.",
-      "Hapni skedën <strong>Detyrat</strong> të agjentit. Nëse detyrat janë çaktivizuar, skeda shfaq çelësin <strong>Aktivizo detyrat për këtë agjent</strong>. Ai gjendet edhe te skeda <strong>Të avancuara</strong>. Vetëm një pronar ose administrator i organizatës mund ta aktivizojë ose çaktivizojë."
+      "Hapni skedën <strong>Detyrat</strong> të agjentit. Nëse detyrat janë çaktivizuar, skeda shfaq çelësin <strong>Aktivizo detyrat për këtë agjent</strong>. Ai gjendet edhe te skeda <strong>Të avancuara</strong>. Vetëm një pronar ose administrator i organizatës mund ta aktivizojë ose çaktivizojë. Mund ta përdorësh përsëri çelësin sapo Nessie të ruajë zgjedhjen tënde."
     ],
     "steps": [
       "Shtypni <strong>Detyrë e re</strong>. Aktivizoni <strong>Ruaje si shabllon</strong> për të bërë një shabllon në vend të kësaj.",
@@ -593,7 +598,7 @@
     "title": "Ekzekutoni një detyrë dhe ndiqeni",
     "steps": [
       "Shtypni një detyrë në listë për ta hapur.",
-      "Zgjidhni <strong>Kanalin ku ekzekutohet</strong> dhe shtypni <strong>Ekzekuto tani</strong>. Agjenti duhet të jetë në atë kanal; një detyrë private ekzekutohet vetëm në bisedën tuaj me të.",
+      "Zgjidhni <strong>Kanalin ku ekzekutohet</strong> dhe shtypni <strong>Ekzekuto tani</strong>. Agjenti duhet të jetë në atë kanal; një detyrë private ekzekutohet vetëm në bisedën tuaj me të. Për ekzekutim të menjëhershëm mund të zgjedhësh vetëm kanalet ku je anëtar.",
       "Shikoni hapat. Çdo hap është <strong>Në pritje</strong>, <strong>Në punë</strong>, <strong>Përfunduar</strong>, <strong>Dështoi</strong> ose <strong>Anashkaluar</strong>. Mund ta vendosni vetë gjendjen e një hapi nëse e keni krijuar detyrën, zotëroni agjentin ose jeni pronar ose administrator i organizatës.",
       "Shtypni <strong>Hap fijen</strong> për të lexuar bisedën, ose <strong>Anulo detyrën</strong> për ta ndaluar."
     ],
@@ -605,10 +610,10 @@
     "title": "Përdorni dhe përsëritni një shabllon",
     "items": [
       "<strong>Krijo detyrë nga shablloni</strong> nis një detyrë të re nga një shabllon <strong>Aktiv</strong>. Një shabllon mund të jetë edhe <strong>Draft</strong> ose <strong>E arkivuar</strong>.",
-      "<strong>Redakto</strong> ndryshon shabllonin. Ruhet ndërsa shkruani. <strong>Arkivo</strong> e tërheq nga përdorimi.",
-      "<strong>Përsërit sipas orarit</strong> e ekzekuton atë çdo sa orë. Zgjidhni <strong>Kanalin</strong> dhe <strong>Çdo (orë)</strong>, pastaj shtypni <strong>Krijo orarin</strong>. Pronarët dhe administratorët e organizatës mund ta bëjnë këtë.",
+      "<strong>Redakto</strong> ndryshon shabllonin. Ruhet ndërsa shkruani. <strong>Arkivo</strong> e tërheq nga përdorimi. Nëse shfaqet një version më i ri, shqyrtoje para se të vazhdosh redaktimin. Mund ta përsëritni një hap dhe të shënoni veçmas si të përfunduar çdo përsëritje.",
+      "<strong>Përsërit sipas orarit</strong> e ekzekuton atë çdo sa orë. Zgjidhni <strong>Kanalin</strong> dhe <strong>Çdo (orë)</strong>, pastaj shtypni <strong>Krijo orarin</strong>. Pronarët dhe administratorët e organizatës mund ta bëjnë këtë. Kontrollo kanalin e zgjedhur. Për një interval prej 90 minutash, vendos 1,5 orë.",
       "Vetëm pronarët dhe administratorët e organizatës mund të menaxhojnë shabllonet e përbashkëta. Shabllonet tuaja private janë tuajat për ta ndryshuar.",
-      "Një agjent mund të propozojë një shabllon të përbashkët. Ai shfaq <strong>propozuar nga agjenti</strong> dhe <strong>në pritje të miratimit</strong> derisa një administrator t’i përgjigjet kartës në bisedë. Një shabllon që ai propozon për punën tuaj private përdoret menjëherë."
+      "Një agjent mund të propozojë një shabllon të përbashkët. Ai shfaq <strong>propozuar nga agjenti</strong> dhe <strong>në pritje të miratimit</strong> derisa një administrator t’i përgjigjet kartës në bisedë. Një shabllon që ai propozon për punën tuaj private përdoret menjëherë. Zgjidhni “Hap detyrat” në kartë për të shqyrtuar draftin përpara se të përgjigjeni. Kur redaktoni ose arkivoni draftin, gjendja e shqyrtimit të mëparshëm nuk shfaqet më."
     ]
   },
   "phoneApps": {

@@ -5,7 +5,8 @@
       "text": [
         "Saat membuka alamat Nessie tim Anda, Anda mulai di <strong>Kanal</strong>. Gunakan navigasi di kiri pada komputer, atau tab di bawah pada ponsel, untuk berpindah antar area. Di browser ponsel, periksa <strong>Lainnya</strong> jika tab tidak terlihat.",
         "Kembali ke <strong>Kanal</strong> untuk <conversations>melanjutkan percakapan</conversations>, buka <strong>Proyek</strong> untuk <projects>menemukan proyek</projects>, atau buka <strong>Dokumen</strong> untuk <documents>menemukan file</documents>.",
-        "Gunakan <strong>Kanal terbaru</strong> untuk kembali ke percakapan yang pernah Anda kunjungi. Di komputer, gunakan <strong>Kembali</strong> dan <strong>Maju</strong> di bilah atas untuk menelusuri kembali tempat yang pernah Anda buka."
+        "Gunakan <strong>Kanal terbaru</strong> untuk kembali ke percakapan yang pernah Anda kunjungi. Di komputer, gunakan <strong>Kembali</strong> dan <strong>Maju</strong> di bilah atas untuk menelusuri kembali tempat yang pernah Anda buka.",
+        "Saat Anda berpindah halaman di web, Nessie membatalkan pengumuman judul halaman sebelumnya yang masih tertunda untuk pembaca layar. Jika halaman baru masih dimuat, Nessie menunggu hingga judulnya muncul sebelum membacakannya."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "Lonceng <strong>Peringatan</strong> menampilkan hal yang memerlukan perhatian Anda, seperti penyebutan, undangan, dan permintaan persetujuan. Di komputer, pilih di bilah atas untuk melihat peringatan terbaru, lalu pilih <strong>Tampilkan semua</strong> untuk daftar lengkap. Di ponsel, buka <strong>Kanal</strong> lalu ketuk lonceng di tajuk untuk membuka daftar."
       ],
       "items": [
-        "Buka peringatan untuk menandainya sebagai telah dibaca dan pergi ke item yang dirujuknya.",
-        "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus."
+        "Buka peringatan untuk menandainya sebagai telah dibaca dan pergi ke item yang dirujuknya. Di aplikasi iOS, jika peringatan tidak dapat ditandai sebagai sudah dibaca, coba lagi dengan tombol di bawahnya. Di Android, jika peringatan tetap belum dibaca setelah terjadi kesalahan, coba lagi di samping peringatan tanpa membuka kembali tautannya.",
+        "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus. Saat Anda mengganti filter, peringatan terbaru ditampilkan lebih dulu. Jika Anda menandai semua pemberitahuan sebagai sudah dibaca, daftar pemberitahuan yang belum dibaca kembali ke halaman pertama. Jika ada pemberitahuan yang belum dibaca, Anda dapat menandai semuanya sebagai sudah dibaca meskipun jumlahnya tidak terlihat. Jika gagal, coba lagi dari daftar yang sama."
       ],
       "after": [
+        "Jika Anda membaca semua peringatan di halaman sebelumnya pada perangkat lain, Nessie di web menampilkan peringatan terbaru yang belum dibaca. Di aplikasi seluler, peringatan terbaru yang Anda baca di perangkat lain akan hilang dari daftar peringatan yang belum dibaca saat daftar diperbarui. Di Android, jika peringatan, utas, atau pemicu yang sudah selesai gagal dimuat lebih lanjut, coba lagi di akhir daftar tanpa kehilangan posisi Anda.",
         "Untuk percakapan dan balasan belum dibaca, buka <inbox>Kotak Masuk</inbox> di atas <strong>Kanal</strong>. Lihat <conversations>membaca dan mengelola percakapan</conversations> untuk kontrolnya, atau <settings>Pengaturan Anda</settings> untuk notifikasi."
       ]
     },

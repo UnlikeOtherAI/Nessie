@@ -11,6 +11,35 @@ const LISTING = '/admin/agent-store/refund-desk'
  */
 export const listingSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
+  for (const failRead of ['items', 'text']) {
+    const retry = await openAt(context, LISTING + '?tab=inside', { failRead })
+    const first = retry.getByTestId('listing-group-instructions').locator('li').first()
+    if (failRead === 'text') await first.getByTestId('listing-item-toggle').click()
+    await retry.getByRole('alert').getByRole('button', { name: 'Retry' }).click()
+    if (failRead === 'items') await first.getByTestId('listing-item-toggle').click()
+    assert.match(await first.getByTestId('listing-item-text').innerText(), /^# Refund Desk/)
+    const reads = await retry.evaluate(() => window.__agentStore.storeReads)
+    assert.equal(reads.length, 3)
+    assert.equal(reads[1], failRead === 'items' ? reads[0] : reads[2])
+    assert.notEqual(reads[0], reads[2])
+    assert.deepEqual(await calls(retry), [])
+    await retry.close()
+  }
+  // Open a second listing from Browse. Its contents must belong to that slug.
+  const teamStore = await openAt(context, '/admin/agent-store?audience=team')
+  await teamStore.getByRole('tab', { name: 'Browse', exact: true }).waitFor()
+  await teamStore.getByTestId('agent-listing-card-release-notes-writer').getByRole('link', {
+    name: 'Release Notes Writer',
+  }).click()
+  const writer = teamStore.getByTestId('agent-listing-hero')
+  await writer.getByRole('heading', { name: 'Release Notes Writer' }).waitFor()
+  await writer.getByTestId('listing-trust-team').waitFor()
+  await teamStore.getByTestId('listing-comes-instructions').click()
+  await teamStore.getByTestId('listing-item-toggle').first().click()
+  assert.match(await teamStore.getByTestId('listing-item-text').innerText(), /^# Release Notes Writer/)
+  assert.deepEqual(await calls(teamStore), [])
+  await teamStore.close()
+
   const page = await openAt(context, LISTING)
   const hero = page.getByTestId('agent-listing-hero')
   await hero.getByRole('heading', { name: 'Refund Desk' }).waitFor()
@@ -191,7 +220,15 @@ export const listingSteps = async (context, viewport) => {
   const missing = await openAt(context, '/admin/agent-store/not-here')
   await missing.getByTestId('agent-listing-missing')
     .getByText('This agent is not in the store, or is not shared with you.').waitFor()
+  assert.equal(await missing.getByRole('button', { name: 'Retry' }).count(), 0)
   await missing.close()
+
+  const interrupted = await openAt(context, LISTING, { failRead: 'listing' })
+  await interrupted.getByRole('button', { name: 'Retry', exact: true }).click()
+  await interrupted.getByTestId('agent-listing-add').waitFor()
+  assert.deepEqual(await interrupted.evaluate(() => window.__agentStore.reads),
+    { listing: 2, plan: 0, models: 0, tiers: 0 }, 'reading a listing does not prepare an install')
+  await interrupted.close()
 
   // The hero's link out to an added agent leaves for that agent's page.
   const out = await openAt(context, LISTING, { viewer: 'installed' })

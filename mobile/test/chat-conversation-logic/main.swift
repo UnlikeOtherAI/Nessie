@@ -6,6 +6,12 @@ enum ChatConversationLogicTests {
     testChunkIDComparison()
     testThoughtMergingAndBlocks()
     testScrollMath()
+    testTranscriptRead()
+    let request = JumpRequest(id: "earlier", serial: 1)
+    precondition(request.isCurrent(request))
+    precondition(!request.isCurrent(nil))
+    precondition(!request.isCurrent(JumpRequest(id: "later", serial: 2)))
+    precondition(!request.isCurrent(JumpRequest(id: "earlier", serial: 3)))
     let steer = ChatValue.object(["role": .string("user"), "createdAt": .string("03")])
     let reply = ChatValue.object([
       "role": .string("assistant"), "createdAt": .string("04"), "metadata": .object(["replyStartedAt": .string("02")])
@@ -13,6 +19,31 @@ enum ChatConversationLogicTests {
     precondition(reply.transcriptTime < steer.transcriptTime)
     precondition(reply["createdAt"].text > steer["createdAt"].text)
     print("ChatConversationLogic tests passed")
+  }
+
+  private static func testTranscriptRead() {
+    let parent = ChatValue.object(["id": .string("root"), "deletedAt": .string("yesterday")])
+    let reply = ChatValue.object(["id": .string("seen")])
+    let hidden = ChatValue.object(["id": .string("hidden"), "restricted": .flag(true)])
+    let deleted = ChatValue.object(["id": .string("gone"), "deletedAt": .string("today")])
+    let rows = [reply, hidden, deleted]
+    precondition(ChatMessageChange.allowed("seen", in: rows, readOnly: false))
+    precondition(!ChatMessageChange.allowed("seen", in: rows, readOnly: true))
+    for id in ["hidden", "gone", "other"] {
+      precondition(!ChatMessageChange.allowed(id, in: rows, readOnly: false))
+    }
+    precondition(ChatTranscriptRead.latest([reply, hidden, deleted], parent: parent, root: "root") == "seen")
+    precondition(ChatTranscriptRead.latest([deleted], parent: parent, root: "root") == nil)
+    precondition(ChatTranscriptRead.latest([reply], parent: hidden, root: "hidden") == nil)
+    let nested = ChatValue.object(["id": .string("child"), "rootMessageId": .string("root")])
+    precondition(ChatTranscriptRead.isRoot("root", parent: parent))
+    precondition(!ChatTranscriptRead.isRoot("child", parent: nested))
+    precondition(ChatTranscriptRead.latest([reply], parent: nested, root: "child") == nil)
+    precondition(ChatTranscriptRead.body(root: nil, latest: "first", continuing: false).isEmpty)
+    let read = ChatTranscriptRead.body(root: "root", latest: "second", continuing: true)
+    precondition(read["rootMessageId"] as? String == "root")
+    precondition(read["lastReadMessageId"] as? String == "second")
+    precondition(read["preserveUnreadMarks"] as? Bool == true)
   }
 
   private static func testChunkIDComparison() {

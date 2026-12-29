@@ -78,9 +78,9 @@
   "fields": {
     "title": "Bepaal welke gegevens mensen invullen",
     "text": [
-      "Voeg onder <strong>Handtekeningvelden</strong> op hetzelfde tabblad een veld toe, zoals een mobiel nummer, met <strong>Veld toevoegen</strong>. <strong>Functie</strong> en <strong>Telefoon</strong> staan er al bij. Geef het veld de naam van de vraag die mensen beantwoorden.",
+      "Voeg onder <strong>Handtekeningvelden</strong> op hetzelfde tabblad een veld toe, zoals een mobiel nummer, met <strong>Veld toevoegen</strong>. <strong>Functie</strong> en <strong>Telefoon</strong> staan er al bij. Geef het veld de naam van de vraag die mensen beantwoorden. Kies een andere naam als de code al in gebruik is. Als je een veld een andere naam geeft, blijven de code en alle antwoorden behouden.",
       "Nessie vult <code>{EMAIL}</code> in met het adres waarvandaan de e-mail wordt verstuurd. Elke persoon vult de andere velden in onder <strong>Jouw instellingen</strong> › <strong>Profiel</strong>. Een regel waarvan alle velden leeg zijn, wordt weggelaten.",
-      "Op dit moment blijft <code>{FULL_NAME}</code> leeg wanneer iemand zijn eigen e-mail ondertekent in een organisatie die inlogt via single sign-on. Voeg daarom een eigen veld toe voor de naam."
+      "<code>{FULL_NAME}</code> toont de huidige naam uit het profiel van de afzender. Als Nessie de naam niet kan lezen, blijft het veld leeg."
     ],
     "after": [
       "Een veld verwijderen wist ook de antwoorden van iedereen erop. Dit kan niet ongedaan worden gemaakt."

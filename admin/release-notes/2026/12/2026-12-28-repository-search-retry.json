@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a repository search in Failing CI",
+  "changes": [
+    "If GitHub returns incomplete results, you can repeat the search without retyping it or losing your selections. An incomplete search with no results no longer says that no repositories matched."
+  ]
+}

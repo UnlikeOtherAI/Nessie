@@ -1,5 +1,8 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { ChannelFileRecordSchema, type ChannelFileRecord } from '@nessie/schemas'
+import {
+  ChannelFileRecordSchema, KnowledgeDirectoryPageSchema, KnowledgePageSummarySchema, KnowledgeRootSchema,
+  SaveChatAttachmentToDocsBodySchema, SavedChatAttachmentDocumentSchema, type ChannelFileRecord,
+} from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -21,6 +24,8 @@ import '../../src/styles.css'
  *
  *   ?scenario=files      a direct conversation with an agent: images, a PDF, other files
  *   ?scenario=paged      230 files, so the grid has three pages
+ *   ?scenario=page-error the first two reads of page two fail
+ *   ?scenario=filtered   no visible files on the first page, more on the next
  *   ?scenario=empty      the same agent, nothing sent yet
  *   ?scenario=assistant  the Personal Assistant, which has no documents to link to
  *   ?scenario=channel    an ordinary channel with no single agent
@@ -90,7 +95,25 @@ const MANY = Array.from({ length: 230 }, (_, index) => {
   const dot = filename.lastIndexOf('.')
   return file(index, dot > 0 ? `${filename.slice(0, dot)}-${index + 1}${filename.slice(dot)}` : `${filename}-${index + 1}`, mime)
 })
-const files = scenario === 'empty' ? [] : scenario === 'paged' ? MANY : FEW
+const files = scenario === 'empty' ? [] : ['paged', 'page-error', 'filtered'].includes(scenario) ? MANY : FEW
+
+// The viewer saves a copy to the reader's own Docs, independent of the agent's documents link.
+const docs = KnowledgeRootSchema.parse({
+  myDocuments: {
+    spaceId: uuid(20), name: 'My Documents', canWrite: true, canManageAccess: true, visibility: 'private',
+    writeRestricted: false, ownerAgentId: null, projectId: uuid(21), projectName: null, updatedAt: FEW[0]!.createdAt,
+  },
+  projects: [], agentHomes: [], shared: [], sharedWithMeCount: 0, sharedTruncated: false, agentHomesTruncated: false,
+})
+const { spaceId, projectId, updatedAt } = docs.myDocuments
+const folder = KnowledgePageSummarySchema.parse({
+  id: uuid(22), spaceId, projectId, organizationId: uuid(9), title: 'Conversation notes', kind: 'folder',
+  parentPageId: null, position: 0, status: 'published', labels: [], childPageIds: [], revision: 0,
+  summary: null, metadata: null, latestVersion: null, publishedVersion: null, publishedVersionId: null,
+  visibility: 'private', sensitivityTier: 'normal', taskId: null, createdBy: uuid(23), deletedAt: null,
+  createdAt: updatedAt, updatedAt, sourceRef: 'fixture', visibilityReason: 'private', policyChainTrace: [],
+})
+const copies = new Map<string, typeof folder>()
 
 /** A picture for an image tile: a sky, a sun and two hills, in colours taken from its position. */
 const drawPicture = (seed: number, size: number): Promise<Blob> => {
@@ -146,6 +169,17 @@ const client = {
   delete: async () => ({ ok: true }),
   get: async (path: string) => {
     fixture.reads.push(path)
+    if (path === '/api/v1/knowledge/root') return docs
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return [folder, ...copies.values()]
+    if (path.startsWith('/api/v1/knowledge/directory/pages/')) {
+      const page = copies.get(path.split('/').at(-1) ?? '')
+      return KnowledgeDirectoryPageSchema.parse({
+        page, listInSpace: true, shared: null,
+        home: { spaceId, projectId, spaceName: docs.myDocuments.name, rootKind: 'personal',
+          ownerAgentId: null, projectName: null,
+          parentPath: page?.parentPageId ? [{ id: folder.id, title: folder.title }] : [] },
+      })
+    }
     if (path === `/api/v1/agents/${AGENT_ID}/docs`) {
       return { space: scenario === 'no-access' ? { canRead: false } : { canRead: true, id: uuid(7), name: 'Scout' } }
     }
@@ -162,14 +196,33 @@ const client = {
     }
     const limit = Number(url.searchParams.get('limit') ?? 25)
     const start = Number(url.searchParams.get('cursor')?.split(':').at(-1) ?? 0)
+    if (scenario === 'page-error' && start === limit && fixture.failures < 2) {
+      fixture.failures += 1
+      throw new Error('Page two could not load')
+    }
     const hasMore = start + limit < files.length
     return {
-      data: files.slice(start, start + limit),
+      data: scenario === 'filtered' && start === 0 ? [] : files.slice(start, start + limit),
       meta: { hasMore, nextCursor: hasMore ? `fixture:${start + limit}` : null, prevCursor: null },
     }
   },
   patch: async () => ({ ok: true }),
-  post: async () => ({ ok: true }),
+  post: async (path: string, body: unknown) => {
+    const source = files.find((entry) => path === `/api/attachments/${entry.id}/save-to-docs`)
+    if (!source) throw new Error('Unknown fixture attachment')
+    const target = SaveChatAttachmentToDocsBodySchema.parse(body)
+    if (target.spaceId !== spaceId || (target.parentPageId && target.parentPageId !== folder.id)) {
+      throw new Error('Unknown fixture folder')
+    }
+    const pageId = target.key
+    copies.set(pageId, KnowledgePageSummarySchema.parse({
+      ...folder, id: pageId, kind: 'file', parentPageId: target.parentPageId,
+      title: source.filename, mime: source.mime, sizeBytes: source.sizeBytes,
+    }))
+    return SavedChatAttachmentDocumentSchema.parse({
+      pageId, spaceId, path: `/knowledge-base/spaces/${spaceId}?pageId=${pageId}`,
+    })
+  },
   put: async () => ({ ok: true }),
 } as unknown as ApiClient
 

@@ -10,8 +10,9 @@
     "items": [
       "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza a <strong>Táblák</strong> menüpontot. Minden tábla alatta sorakozik; a projekt alapértelmezett táblája nyílik meg először.",
       "Telefonon nyissa meg a projektet; a táblák a tábla tetején lévő sávban vannak. Lásd: <phone>Táblák és projektek telefonon</phone>.",
-      "A <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpont bármely projekthez és táblához jegyet ad az alkalmazás bármely pontjáról.",
-      "A jegy címére keresve az a táblájánál nyílik meg."
+      "A <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpont akkor jelenik meg, ha hozzáadhat jegyeket egy aktív projekthez. A projektet és a táblát bárhol kiválaszthatja az alkalmazásban. Ha valamelyik lista nem töltődik be, próbálja újra a piszkozat bezárása nélkül.",
+      "A jegy címére keresve az a táblájánál nyílik meg.",
+      "A weben az <strong>Új feladat</strong> lehetőség akkor jelenik meg, ha betöltődött egy tábla, amelyhez feladatokat adhat hozzá. A tábláról megnyitott kártyákon először a <strong>Részletek</strong> lap látható."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "A Projektek listában válassza a <strong>Boards</strong> melletti <strong>+</strong> jelet. Bármelyik táblán használhatja a <strong>Konfigurálás</strong> → <strong>Új tábla…</strong> menüpontot is, vagy a projekt <strong>Beállítások</strong> → <strong>Táblák</strong> részében az <strong>Új tábla</strong> lehetőséget.",
       "Adjon neki <strong>Nevet</strong>, és ha szeretné, ikont. Az ikon határozza meg, hogyan jelenik meg a tábla a Projektek listában.",
-      "Az <strong>Oszlopok</strong> alatt kezdje az alapértelmezett oszlopokkal, vagy másoljon egy másik tábla oszlopait.",
-      "Válassza a <strong>Tábla létrehozása</strong> lehetőséget. Az új tábla megnyílik."
+      "Az <strong>Oszlopok</strong> alatt kezdje az alapértelmezett oszlopokkal, vagy másolja át a projekt egy másik aktív táblájának oszlopait.",
+      "Válassza a <strong>Tábla létrehozása</strong> lehetőséget. Az új tábla megnyílik. Mentés közben a mezők zárolva vannak. Ha a mentés sikertelen, módosíthatja a megadott adatokat, és újra próbálkozhat."
     ]
   },
   "boardSettings": {
     "title": "Tábla beállításai",
     "text": [
-      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> lehetőséget. Fülei: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong>, <strong>Csatlakoztatott források</strong> és <strong>Megosztás</strong>. Az <strong>Általános</strong> fülön átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> beállítással azt a táblát jelölheti ki, amelyet a projekt megnyit.",
+      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> lehetőséget. Fülei: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong>, <strong>Csatlakoztatott források</strong> és <strong>Megosztás</strong>. Az <strong>Általános</strong> fülön átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> beállítással azt a táblát jelölheti ki, amelyet a projekt megnyit. Ha a beállítások nem töltődnek be, próbálja meg újra megnyitni ugyanazt a táblát.",
+      "A tábla neve legfeljebb 120, az oszlopé legfeljebb 80 karakterből állhat. A weben az új név mentéséhez tartson rövid szünetet gépelés közben, vagy nyomja meg az Enter billentyűt. Ha a mentés sikertelen, válassza az <strong>Újrapróbálkozás</strong> lehetőséget. iOS-en és Androidon koppintson a <strong>Mentés</strong> gombra.",
       "Egy vendég nem látja a <strong>Megosztás</strong> fület. Lásd: <share>Tábla megosztása másik csapattal</share>, hogy mit csinál ez a fül."
     ]
   },
@@ -61,7 +63,7 @@
       "A <strong>Tábla beállításai…</strong> → <strong>Általános</strong> menüpontban válassza a <strong>Tábla törlése</strong> lehetőséget, és döntse el, mi legyen a jegyekkel:"
     ],
     "items": [
-      "Az <strong>Archiválás</strong> a táblát és a jegyeit csak olvasható archívumként megtartja a <strong>Beállítások</strong> → <strong>Táblák</strong> → <strong>Archivált táblák</strong> alatt, és leállítja a szinkronizálását és ütemezett munkáit.",
+      "Az <strong>Archiválás</strong> a táblát és a jegyeit csak olvasható archívumként megtartja a <strong>Beállítások</strong> → <strong>Táblák</strong> → <strong>Archivált táblák</strong> alatt, és leállítja a szinkronizálását és ütemezett munkáit. A keresési találatok és a mentett hivatkozások csak olvasható módban nyitják meg a tábla jegyeit.",
       "Az <strong>Áthelyezés másik táblára</strong> minden jegyet és csatlakoztatott forrást a kiválasztott táblára visz, megtartva az állapotukat, majd törli ezt a táblát.",
       "Az <strong>Összes jegy törlése</strong> a táblát és az összes jegyét törli, a hozzászólásokkal együtt, egy második megerősítés után. A GitHubon, a Jirán, a Linearen vagy a Trellón lévő ügyeket nem érinti."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurálás</strong> → <strong>Kártyák</strong>, <strong>Sorok</strong> vagy <strong>Lista</strong>. A Kártyák a jegyeket az oszlopaikban mutatja. A Sorok kártyánként egy sort mutat. A Lista egy listában mutat minden jegyet, minden epic jegyeivel az epic alatt; az <strong>Összes összecsukása</strong> és <strong>Összes kibontása</strong> gombok az epiceket csukják össze vagy nyitják ki.",
       "A típusszűrő (<strong>Minden típus</strong>) egy jegytípust mutat, vagy a <strong>Nincs típus</strong> jegyeit.",
-      "A felelős szűrő (<strong>Minden felelős</strong>) a <strong>Saját ügyeim</strong>, a <strong>Nincs hozzárendelve</strong>, vagy egy személy vagy ügynök jegyeit mutatja.",
+      "A felelős szűrő (<strong>Minden felelős</strong>) a <strong>Saját ügyeim</strong>, a <strong>Nincs hozzárendelve</strong>, vagy egy személy vagy ügynök jegyeit mutatja. Ha egyetlen kártya sem felel meg mindkét szűrőnek, az egyiket törölheted, a másikat pedig megtarthatod.",
       "A <strong>Konfigurálás</strong> → <strong>Archivált megjelenítése</strong> egy utolsó oszlopot ad hozzá a megszakított, sikertelen és archivált munkával."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Jegy létrehozása",
     "steps": [
-      "A táblán válassza az <strong>Új feladat</strong> lehetőséget. Máshonnan az <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpontot használja, és válassza ki a projektet és a táblát.",
-      "Írjon <strong>Címet</strong>. Minden más opcionális: egy <strong>Kivonat</strong>, egy <strong>Leírás</strong> (képeket illeszthet vagy húzhat bele), a <strong>Típus</strong>, az <strong>Epic</strong>, a <strong>Prioritás</strong>, a <strong>Felelős</strong>, a <strong>Határidő</strong>, a <strong>Címkék</strong> és az egyéni mezők.",
-      "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg."
+      "A táblán válassza az <strong>Új feladat</strong> lehetőséget. Máshonnan az <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpontot használja, és válassza ki a projektet és a táblát. A Nessie ezen az eszközön minden csapatnál külön megjegyzi a választásodat.",
+      "Írjon <strong>Címet</strong>. Minden más opcionális: egy <strong>Kivonat</strong>, egy <strong>Leírás</strong> (képeket illeszthet vagy húzhat bele), a <strong>Típus</strong>, az <strong>Epic</strong>, a <strong>Prioritás</strong>, a <strong>Felelős</strong>, a <strong>Határidő</strong> és a <strong>Címkék</strong>.",
+      "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg. Nyissa meg a jegyet, ha ki szeretné tölteni az egyéni mezőket, vagy át szeretné helyezni a jegyet egy másik oszlopba."
     ],
     "after": [
-      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra."
+      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra. Amíg a Nessie létrehozza a jegyet, a piszkozat nem szerkeszthető és nem zárható be. Ha a Nessie nem tudja megerősíteni a jegy létrehozását, újabb próbálkozás előtt ellenőrizd a táblát, nehogy kétszer hozd létre a jegyet. Ha megváltozik a tábla, válassza ki újra a címkéket, a típust és az epicet.",
+      "A weben a jegy módosításai automatikusan mentődnek. Ha egy módosítás mentése nem sikerül, a jegy bezárása előtt válassza az <strong>Újra</strong> lehetőséget, akkor is, ha egy másik mezőt sikerült menteni."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",
       "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető. Válasszon ki egy fájlt az előnézetéhez; a hang és a videó az előnézetben játszható le.",
       "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik. Válasszon csatolt dokumentumot, hogy megnyissa a Dokumentumokban, ahol a fájl letölthető. Minden kapcsolt dokumentum ezután a <strong>Kapcsolt jegyek</strong> alatt listázza a jegyet.",
-      "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait.",
+      "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait. Írásvédett forrásból származó jegyen csak a Nessie saját címkéit módosíthatja.",
       "<strong>Tevékenység</strong>: a jegy harmadik lapja felsorolja, mi változott rajta és ki változtatta, legújabbal kezdve, amíg a jegy létezik. Ha egy módosítás olyasmit nevez meg, amit már nem nyithat meg, a lista ott véget ér, és ezt kimondja."
     ]
   },
   "checklist": {
     "title": "Ellenőrzőlisták",
     "text": [
-      "Az ellenőrzőlista a jegyet lépésekre bontja, mindegyik lépéshez van hely annak, amit találtak. A jegyen dolgozó emberek és ügynökök haladás közben pipálják ki a lépéseket."
+      "Az ellenőrzőlista a jegyet lépésekre bontja, mindegyik lépéshez van hely annak, amit találtak. A jegyen dolgozó emberek és ügynökök haladás közben pipálják ki a lépéseket.",
+      "Ha a jegy csak olvasható, az ellenőrzőlistát sem módosíthatja. Ha a lista nem töltődik be, itt újra próbálkozhat. Ha nem sikerül létrehozni a listát, a cím a mezőben marad.",
+      "Ha a webes felületen nem sikerül menteni egy ellenőrzőlista vagy ellenőrzés szövegét, a jelölőnégyzet bejelölése után is újrapróbálkozhat. Az új lépés címét a következő próbálkozás előtt javíthatja."
     ],
     "steps": [
       "Nyissa meg a jegyet, és válassza az <strong>Ellenőrzőlista</strong> lapot.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Az ellenőrzések soha nem mozgatnak jegyet: a jegy áthelyezhető a Kész oszlopba úgy is, hogy az ellenőrzések még nincsenek kipipálva. A dokumentumlinkre kattintva a dokumentum a Dokumentumokban nyílik meg, ahol a fájl letölthető; a link nem ad hozzáférést olyan dokumentumhoz, amelyet korábban sem nyithatott meg.",
-      "A munkafolyamat szigorúbb. Nem mozgathat jegyet a Kész oszlopba, amíg valamelyik Értékelés nincs bejelölve, kivéve ha ezt a munkafolyamatban indokkal engedélyezték, és az indok a jegyen megjelenik. Az élő oldalt ellenőrző értékelések mindenki számára kizárják a jegyet a Kész oszlopból, amíg meg nem felelnek. Az <live>Élő ellenőrzés</live> leírja, hogyan állítsa be őket."
+      "A munkafolyamat szigorúbb. Nem mozgathat jegyet a Kész oszlopba, amíg valamelyik Értékelés nincs bejelölve, kivéve ha ezt a munkafolyamatban indokkal engedélyezték, és az indok a jegyen megjelenik. Az élő oldalt ellenőrző értékelések mindenki számára kizárják a jegyet a Kész oszlopból, amíg meg nem felelnek. Az <live>Élő ellenőrzés</live> leírja, hogyan állítsa be őket.",
+      "Ha az ellenőrzések nem töltődnek be, válassza az Újra lehetőséget. Ha a webes felületen nem sikerül hozzáadni egy ellenőrzést, újrapróbálkozás előtt módosíthatja a címét vagy a módszerét. Ha a webes felületen nem sikerül menteni egy hivatkozást, nyissa meg újra a szerkesztőt, javítsa a hivatkozást, majd próbálkozzon ismét."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Egy jegy akkor készül el, amikor a <strong>Kész</strong> oszlopba kerül.",
       "A <strong>Konfigurálás</strong> → <strong>Összes kész archiválása</strong> vagy <strong>Egy hétnél régebbiek archiválása</strong> kiveszi a kész jegyeket a Készből. Készként maradnak, és az <strong>Archivált megjelenítése</strong> alatt jelennek meg újra, ahol az <strong>Archiválás visszavonása</strong> egyet visszahoz.",
-      "A <strong>Feladat megszakítása</strong>, a jegy alján, eltávolítja a táblától. Egy megszakított vagy sikertelen jegy a <strong>Visszaállítás</strong> gombbal visszatehető."
+      "A <strong>Feladat megszakítása</strong>, a jegy alján, eltávolítja a táblától. Egy megszakított vagy sikertelen jegy a <strong>Visszaállítás</strong> gombbal visszatehető. A sikertelen jegyek visszakerülnek a Folyamatban állapotba. Egy kész jegy visszavonásához először helyezd át egy aktív oszlopba."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Az epic olyan jegy, amely ugyanazon a táblán más jegyeket tartalmaz, így egy nagyobb munka egyben követhető. Egy típus vagy szabványos jegy, vagy epic; ezt a típus létrehozásakor kell kiválasztani."
     ],
     "items": [
-      "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára.",
-      "Egy epic megmutatja a <strong>Jegyek ebben az epicben</strong> részt és azt, hány van kész. A <strong>Jegy hozzáadása</strong> új jegyet hoz létre benne; a <strong>Meglévő hozzáadása…</strong> a táblán már meglévő jegyet vesz be.",
-      "Egy epic nem lehet másik epicen belül."
+      "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára. Adjon meg legalább két karaktert vagy egy jegyszámot, majd válasszon az új találatok közül.",
+      "Egy epic megmutatja a <strong>Jegyek ebben az epicben</strong> részt és azt, hány van kész. A <strong>Jegy hozzáadása</strong> új jegyet hoz létre benne; a <strong>Meglévő hozzáadása…</strong> a táblán már meglévő jegyet vesz be. A jegyek 25-ösével töltődnek be. Ha a következő oldal nem töltődik be, próbálja újra a lista végén. A jegyet a mellette lévő nyilakkal mozgathatod fel vagy le, telefonon pedig a jegy menüjéből.",
+      "Egy epic nem lehet másik epicen belül. Sikertelen, megszakított vagy archivált epichez nem adhat hozzá jegyeket."
     ]
   },
   "dependencies": {
     "title": "Függőségek",
     "text": [
-      "A függőség azt jelzi, hogy egy jegy egy másikra vár. Egy jegy több másiktól függhet, és több jegy függhet tőle, a csapat projektjei között is."
+      "A függőség azt jelzi, hogy egy jegy egy másikra vár. Egy jegy több másiktól függhet, és több jegy függhet tőle, a csapat projektjei között is.",
+      "A keresési találatoknál látható, hogy a jegy a tábla melyik oszlopában van. Ha egyikben sincs, a jegy állapota jelenik meg. Ha nem sikerül hozzáadni egy függőséget, a kereső nyitva marad, és megjelenik a hiba oka."
     ],
     "steps": [
       "Nyissa meg a jegyet, és keresse meg a <strong>Függ ettől</strong> részt.",
-      "Válassza a <strong>Függőség hozzáadása</strong> lehetőséget, keressen cím vagy szám alapján, és válasszon egy jegyet. Ismételje meg mindegyiknél.",
+      "Válassza a <strong>Függőség hozzáadása</strong> lehetőséget, keressen cím vagy szám alapján, és válasszon egy jegyet. Ismételje meg mindegyiknél. Ha a keresés sikertelen, a szöveg újbóli beírása nélkül próbálkozhat újra.",
       "Eltávolításhoz válassza mellette az <strong>Eltávolítás</strong> lehetőséget (telefonon egy kereszt)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Címkék",
     "text": [
-      "A címkék a jegyek rendezésére szolgáló cimkék: egy üzlet, egy ügyfél, egy csapat. A táblához tartoznak. Jegyről adhatók hozzá, vagy a <strong>Tábla beállításai…</strong> → <strong>Címkék</strong> részben az <strong>Új címke</strong> gombbal, ahol mindegyik átnevezhető, újraszínezhető vagy törölhető."
+      "A címkék a jegyek rendezésére szolgáló cimkék: egy üzlet, egy ügyfél, egy csapat. A táblához tartoznak. Jegyről adhatók hozzá, vagy a <strong>Tábla beállításai…</strong> → <strong>Címkék</strong> részben az <strong>Új címke</strong> gombbal, ahol mindegyik átnevezhető, újraszínezhető vagy törölhető. A webes felületen a jegyben írja be a név egy részét, hogy új címke létrehozása előtt kereshessen a tábla címkéi között. Ha egy címke már nem érhető el a piszkozatban, a jegy létrehozása előtt távolítsa el. Mobilon nyissa meg a jegy címkéit, és írja be az első címke nevét. A weben válassz címkét, vagy az Enter billentyűvel hozz létre egyet, majd írd be a következő nevet. A lista bezárul, amikor másik mezőre lépsz."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Választásnál adja meg a lehetőségeket. A <strong>Megjelenítés a kártyán</strong> kapcsolót bekapcsolva az értéket a táblán is látja."
     ],
     "after": [
-      "A mező típusa létrehozása után nem változtatható; helyette új mezőt adjon hozzá. Egy mező törlése eltávolítja az értékét a projekt minden jegyéről."
+      "A mező típusa létrehozása után nem változtatható; helyette új mezőt adjon hozzá. Egy mező törlése eltávolítja az értékét a projekt minden jegyéről. A megszüntetett lehetőség mindaddig látható marad azokon a jegyeken, amelyekre mentették, amíg nem törlöd vagy cseréled le."
     ]
   },
   "agents": {

@@ -100,6 +100,30 @@ internal fun conversationRoomLabel(copy: PageCopy, channel: JSONObject): String 
 
 internal enum class ConversationResults { Pending, Empty, Items }
 
+/** The first page is polled separately. After a refusal, even that snapshot
+ * must stay hidden until the server supplies a new one. */
+internal data class ConversationTail(
+    val extra: List<JSONObject> = emptyList(),
+    val next: String? = null,
+    val failedCursor: String? = null,
+    val refused: JSONObject? = null,
+) {
+    fun denies(first: JSONObject?) = refused != null && refused === first
+    fun afterFailure(error: Exception, first: JSONObject?, cursor: String) =
+        if (error.accessLost) ConversationTail(refused = first) else copy(failedCursor = cursor, refused = null)
+
+    fun append(page: JSONObject) = ConversationTail(extra + page.rows("data"), conversationNext(page))
+}
+
+/** An exchange page may have no visible rows and still lead to an older page. */
+internal fun conversationResults(
+    hasRows: Boolean, waiting: Boolean, cursor: String, olderExchanges: Boolean,
+): ConversationResults = when {
+    hasRows -> ConversationResults.Items
+    waiting || cursor.isNotEmpty() || olderExchanges -> ConversationResults.Pending
+    else -> ConversationResults.Empty
+}
+
 @Composable
 internal fun ConversationSummaryList(
     session: PageSession,
@@ -125,8 +149,6 @@ internal fun ConversationSummaryList(
     val args = filters + listOf("limit" to "15", "q" to search)
     val path = conversationQuery(base, *args.toTypedArray())
     var shown by remember(path) { mutableIntStateOf(display) }
-    var extra by remember(path, revision, LocalGrantRevision.current) { mutableStateOf(emptyList<JSONObject>()) }
-    var next by remember(path, revision, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
     // An open list asks again: closely only while a listed row is running.
     var tick by remember(path) { mutableIntStateOf(0) }
     var running by remember(path) { mutableStateOf(false) }
@@ -137,21 +159,29 @@ internal fun ConversationSummaryList(
             tick++
         }
     }
-    val read = readPage(path, revision + actions.version + tick) { session.page(path) }
-    val rows = (read.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
+    val read = readPageWithPolicy(path, revision + actions.version + tick, clearOnAccessLoss = true) {
+        session.page(path)
+    }
+    val first by rememberUpdatedState(read.value)
+    val paging = key(path, revision, LocalGrantRevision.current, read.accessLost) { rememberActions() }
+    var tail by remember(path, revision, LocalGrantRevision.current, read.accessLost) {
+        mutableStateOf(ConversationTail())
+    }
+    val refused = tail.denies(first)
+    val rows = if (refused) emptyList() else (first?.rows("data").orEmpty() + tail.extra).distinctBy { it.id }
     val mixed = exchanges?.rows.orEmpty()
     SideEffect { running = rows.any { it.optJSONObject("activeRun") != null } }
     var opened by remember(path) { mutableStateOf<Boolean?>(null) }
     // A search opens every fold: a match nobody can see is not a match.
     val open = !fold || (opened ?: (search.isNotEmpty() || rows.any { it.id == route.thread }))
-    val state = when {
-        rows.isNotEmpty() || mixed.isNotEmpty() -> ConversationResults.Items
-        read.failed || read.initialLoading || read.value?.optJSONArray("data") == null ||
-            exchanges?.loading == true || exchanges?.failed == true -> ConversationResults.Pending
-        else -> ConversationResults.Empty
-    }
+    val cursor = if (refused) "" else tail.next ?: conversationNext(first)
+    val state = conversationResults(
+        hasRows = rows.isNotEmpty() || mixed.isNotEmpty(),
+        waiting = refused || read.failed || read.initialLoading || read.value?.optJSONArray("data") == null ||
+            exchanges?.loading == true || exchanges?.failed == true,
+        cursor = cursor, olderExchanges = exchanges?.hasMore == true,
+    )
     if (emptyKey == null && state == ConversationResults.Empty) return state
-    val cursor = next ?: conversationNext(read.value)
     NessieSection(title = if (fold) null else copy(title)) {
         // Counted over the rows loaded so far: more may sit behind "Show more".
         if (fold) NessieSectionHeader(copy(title), isExpanded = open, onToggle = { opened = it }) {
@@ -162,8 +192,10 @@ internal fun ConversationSummaryList(
         }
         if (!open) return@NessieSection
         ConversationReadStatus(session, read, actions)
+        if (refused && !read.failed) NessieErrorState(copy("Couldn’t load these conversations."),
+            layout = NessieStateLayout.Inline, onRetry = actions::refresh)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        if (rows.isEmpty() && mixed.isEmpty() && read.value != null && emptyKey != null) {
+        if (state == ConversationResults.Empty && emptyKey != null) {
             NessieEmptyState(copy(emptyKey))
         }
         val listed = (rows.take(shown).map { it to false } + mixed.map { it to true }).sortedWith(
@@ -211,15 +243,23 @@ internal fun ConversationSummaryList(
         }
         if (exchanges?.failed == true) NessieErrorState(copy("Couldn’t load these conversations."),
             layout = NessieStateLayout.Inline, onRetry = exchanges::again)
-        if (shown < rows.size || cursor.isNotEmpty() || exchanges?.hasMore == true) {
-            NessieLoadMore(if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More, {
-                if (exchanges?.hasMore == true) exchanges.more()
-                if (shown < rows.size) shown += display
-                else if (cursor.isEmpty()) return@NessieLoadMore
-                else actions.submit("more", copy("Try again")) {
+        val nextExchanges = exchanges?.takeIf { it.hasMore && !it.failed }
+        if (shown < rows.size || cursor.isNotEmpty() || nextExchanges != null) {
+            val retryOlder = tail.failedCursor == cursor
+            val status = when {
+                paging.busy != null || nextExchanges?.loading == true -> NessiePagingState.Loading
+                retryOlder -> NessiePagingState.Failed(copy("Couldn’t load these conversations."))
+                else -> NessiePagingState.More
+            }
+            NessieLoadMore(status, {
+                if (!retryOlder) nextExchanges?.more()
+                if (!retryOlder && shown < rows.size) shown += display
+                else if (cursor.isNotEmpty()) paging.submitRecovering("more", { error ->
+                    tail = tail.afterFailure(error, first, cursor)
+                    copy("Couldn’t load these conversations.")
+                }) {
                     val page = session.page(conversationQuery(base, *(args + ("cursor" to cursor)).toTypedArray()))
-                    extra = extra + page.rows("data")
-                    next = conversationNext(page)
+                    tail = tail.append(page)
                     shown += display
                 }
             }, title = copy("conversation.showMore"))

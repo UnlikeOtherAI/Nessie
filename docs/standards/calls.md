@@ -15,6 +15,19 @@ Realtime incoming rings are content-free call/channel/revision hints. They never
 store a caller profile or provider URL; cold and resumed streams both hydrate
 through the same authorized call read before displaying or ringing. Browser Accept is a real anchor (or
 a synchronous user gesture in a shell), never an asynchronous `window.open`.
+While the response is pending the opposing action is disabled. If the response
+fails, the recipient can retry that same action. Retrying Accept only records
+the answer. Join call remains a separate way to open the meeting. An unanswered
+notification or a retry closes when the invitation expires or a newer terminal
+event arrives, even if the notification opened before the event stream did.
+An answered invitation can still offer Join while the meeting is active.
+A terminal meeting event removes that link and releases the next invitation,
+even when the answer arrives late. Track the meeting revision separately
+from the invitee’s response so an acceptance alone never closes a live meeting.
+Keep every verified stream invitation eligible to ring until it expires or ends.
+Only the invitation on screen can make a sound. Opening a push alone stays silent.
+An answer silences its own ringtone immediately. If a different invitation takes
+its place, a late response cannot disable or replace that invitation's controls.
 `meeting_link_create` and `call_start` are PA-only builtins: they re-read the
 acting member and call the same `@nessie/team-admin` functions as the
 routes; `call_start` preserves the run’s original organisation and selected team
@@ -43,7 +56,33 @@ missing or blocked permission, a dead grant or two accounts are the typed
 `MICROSOFT_NOT_CONNECTED`, `TEAMS_SCOPE_MISSING`, `MICROSOFT_REAUTH_REQUIRED`
 and `MICROSOFT_ACCOUNT_AMBIGUOUS`; a Graph refusal (a personal account
 included) is `TEAMS_LINK_FAILED`. The call dialog's button for each opens the
-Microsoft 365 page.
+Microsoft 365 page. When Google cannot select one of several connected
+accounts (`GOOGLE_ACCOUNT_AMBIGUOUS`), the dialog links to Connected accounts.
+When several accounts are connected, web, iOS and Android label the action
+**Connected accounts** for Google and **Manage Microsoft 365** for Microsoft.
+Keep **Connect Google** and **Connect Microsoft** for missing accounts.
+The calls fixture covers `?scenario=start-google`, `start-microsoft` and each
+provider's `-missing` variant. Verify the link without starting a sign-in.
+An uncoded transport failure uses the generic start failure message.
+
+Closing the caller window leaves the live call available. The conversation
+header reopens the controls for the caller and for anyone who accepted an
+active call. Only the caller can cancel ringing. The caller or an accepted
+invitee can end an active call. The banner opens the meeting directly.
+The web, iOS and Android send `POST /api/v1/messaging/calls/:callId/end`
+for the meeting in the open controls. A delayed request or retry for an ended
+meeting returns `409 CALL_NOT_ACTIVE` and leaves a replacement untouched.
+The channel-level DELETE remains for older clients. Updated clients never
+fall back to it because it targets whichever meeting is live on arrival.
+On the web, a successful cancellation, end or terminal event removes the matching Join
+target immediately, before a fresh channel read. A late result for another
+call or an earlier revision cannot retire a newer meeting.
+
+A failed refresh alone leaves the last confirmed meeting and its controls
+available. A successful empty read or loss of channel access removes them.
+If End confirms the call is no longer active, remove that meeting immediately
+even if the next read fails. Cancel can also race with someone answering.
+Read the room again before deciding whether to offer End in that case.
 
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —

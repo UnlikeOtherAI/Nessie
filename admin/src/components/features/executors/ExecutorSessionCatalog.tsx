@@ -21,7 +21,7 @@ import {
 } from '../dev/T3SessionRow'
 import { T3PartitionedSessionList, UnifiedChronologicalSessionList } from '../dev/T3SessionList'
 import { SessionCatalogSidebar, toUnifiedNativeRow, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
-import { LocalT3Sessions } from './LocalT3Sessions'
+import { LocalT3Sessions, SessionReadError } from './LocalT3Sessions'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../facades/executors/useRetainedImportSiteAgent'
 
@@ -50,15 +50,15 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const toolsRoot = useRef<HTMLDivElement>(null)
   useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
   const isDevWork = home === 'dev' && !executorId
+  const includesT3 = source === 'all' || source === 't3'
   // T3's rows have their own read; the catalog adds other programs' and a computer's imported history.
   const list = useDevTasks(sidebar ? 'all' : source, executorId, otherSessions || (!sidebar && !isDevWork))
-  const { query: localT3 } = useLocalT3Sessions(executorId)
+  const { query: localT3 } = useLocalT3Sessions(executorId, !isDevWork || includesT3 || Boolean(sidebar))
   const untitled = t('localT3.untitled')
   const emptyT3 = t3EmptyReason(localT3.data ?? [])
   const incompleteT3 = t3IncompleteHosts(localT3.data ?? [])
-  const showT3Notice = (source === 't3' || source === 'all') &&
-    (localT3.isError || Boolean(localT3.data && emptyT3 !== 'empty'))
-  const t3Status = localT3.isError ? t('sessions.error') : emptyT3 === 'off'
+  const showT3Notice = includesT3 && !localT3.isError && Boolean(localT3.data && emptyT3 !== 'empty')
+  const t3Notice = localT3.isError ? t('sessions.error') : emptyT3 === 'off'
     ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)
 
   const t3All = useMemo(
@@ -117,6 +117,14 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
     />
   )
 
+  // Refetch only replays the pages that succeeded. An interrupted continuation
+  // needs the next cursor again, with all earlier pages still on screen.
+  const pageFailed = list.query.isFetchNextPageError
+  const retryCatalog = () => {
+    if (pageFailed) {
+      if (!list.loadingMore) list.loadMore()
+    } else void list.query.refetch()
+  }
   if (sidebar) {
     return (
       <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
@@ -125,7 +133,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
           otherSessions={otherSessions}
           sections={list.sections}
           tasks={list.tasks}
-          query={list.query}
+          query={{ isPending: list.query.isPending, isError: list.query.isError, onRetry: retryCatalog }}
           now={now}
           more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined}
         />
@@ -136,22 +144,49 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const sections = list.sections.filter(section => section.source === 't3'
     ? section.availability === 'directory' && section.environments.length > 0
     : !isDevWork)
+  const t3Status = (
+    <p role="status" className="text-sm text-[color:var(--tx2)]">
+      {!localT3.data ? t('sessions.loading')
+        : !isDevWork && !localT3.data.length ? t('sessions.empty')
+          : emptyT3 === 'off' ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)}
+    </p>
+  )
+  // A shared computer may have no private feed for this reader. A returned
+  // feed owns its own switch and status, even when it has no snapshot yet.
+  const missingStatus = includesT3 && !sections.length && !hasT3 && !localT3.isError && !pageFailed
+  const noComputerFeed = executorId && localT3.isSuccess && !localT3.data.length
+
+  // Work combines two independent reads. Keep the rows that did load and
+  // retry only the missing source (or the interrupted page of that source).
+  const failedT3 = includesT3 && localT3.isError
+  const failedReported = source !== 't3' && list.query.isError
+  const retryFailed = () => {
+    if (failedT3) void localT3.refetch()
+    if (failedReported) retryCatalog()
+  }
+  const loadMore = list.hasMore && !pageFailed ? (
+    <button className="admin-button admin-button-secondary justify-self-start"
+      disabled={list.loadingMore} onClick={list.loadMore} type="button">
+      {t('catalog.more')}
+    </button>
+  ) : null
 
   return (
     <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
       {otherSessions ? filter : null}
-      {!isDevWork && (source === 'all' || source === 't3')
+      {!isDevWork && includesT3
         ? <LocalT3Sessions executorId={executorId} key={executorId} /> : null}
-      {executorId && (source === 'all' || source === 't3') ? (
+      {executorId && includesT3 ? (
         <Suspense fallback={<p>{t('sessions.loading')}</p>}>
           <ExecutionIssuerDoorway executorId={executorId} windows={windows} />
         </Suspense>
       ) : null}
-      {source === 'all' || source === 't3'
+      {includesT3
         ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
 
       {isDevWork ? (
         <div className="grid min-w-0 gap-4">
+          {failedT3 || failedReported ? <SessionReadError onRetry={retryFailed} /> : null}
           {source === 't3' || (source === 'all' && hasT3 && !hasNative) ? (
             t3Partition && t3Partition.all.length > 0 ? (
               <T3PartitionedSessionList
@@ -160,7 +195,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                 untitled={untitled}
                 onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
               />
-            ) : showT3Notice ? null : (
+            ) : failedT3 || showT3Notice ? null : (
               <p role="status" className="text-sm text-[color:var(--tx2)]">
                 {!localT3.data ? t('sessions.loading') : t('localT3.empty')}
               </p>
@@ -170,13 +205,13 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
               onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))} />
           ) : unifiedRows.length > 0 ? (
             <UnifiedChronologicalSessionList rows={unifiedRows} now={now} />
-          ) : list.query.isPending || localT3.isPending ? (
+          ) : failedT3 || failedReported ? null : list.query.isPending || (includesT3 && localT3.isPending) ? (
             <p role="status" className="text-sm text-[color:var(--tx2)]">{t('sessions.loading')}</p>
           ) : (
             showT3Notice ? null : <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
           )}
           {showT3Notice ? <div role="status" className="grid justify-items-start gap-2 text-sm">
-            <p>{t3Status}</p>
+            <p>{t3Notice}</p>
             {incompleteT3.length ? <p>{incompleteT3.map(host => host.label).join(', ')}</p> : null}
             <div className="flex flex-wrap gap-2">
               <button type="button" className="admin-button admin-button-secondary" disabled={localT3.isFetching}
@@ -185,21 +220,19 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                 onClick={() => void navigate('/dev/machines')}>{dev('machines.title')}</button>
             </div>
           </div> : null}
-          {list.hasMore && source !== 't3' ? (
-            <button
-              className="admin-button admin-button-secondary justify-self-start"
-              disabled={list.loadingMore}
-              onClick={list.loadMore}
-              type="button"
-            >
-              {t('catalog.more')}
-            </button>
-          ) : null}
+          {source !== 't3' && !failedReported ? loadMore : null}
         </div>
       ) : (
-        <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
+        <QueryState query={{ ...list.query, isError: list.query.isError && !pageFailed }}
+          loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
           {() => (
             <>
+              {missingStatus && !executorId ? t3Status : null}
+              {missingStatus && noComputerFeed ? (
+                <p role="status" className="text-sm text-[color:var(--tx2)]">
+                  {t(source === 't3' ? 'catalog.emptyReported' : 'sessions.computerEmpty')}
+                </p>
+              ) : null}
               {sections.map(section => (
                 <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
                   {section.availability === 'unavailable' ? (
@@ -252,16 +285,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                   )}
                 </Section>
               ))}
-              {list.hasMore ? (
-                <button
-                  className="admin-button admin-button-secondary justify-self-start"
-                  disabled={list.loadingMore}
-                  onClick={list.loadMore}
-                  type="button"
-                >
-                  {t('catalog.more')}
-                </button>
-              ) : null}
+              {pageFailed ? <SessionReadError onRetry={retryCatalog} /> : loadMore}
             </>
           )}
         </QueryState>

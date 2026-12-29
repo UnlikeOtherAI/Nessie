@@ -27,21 +27,23 @@
     "title": "Piirrä työnkulku",
     "steps": [
       "Avaa <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Työnkulut</strong> ja valitse <strong>Uusi työnkulku</strong>.",
-      "Anna sille nimi kentässä yläreunassa.",
-      "Lisää ensimmäinen vaihe piirtoalueen vasemman reunan ruuduista tai napsauta piirtoaluetta hiiren oikealla painikkeella. Kosketusnäytöllä paina ja pidä painettuna. Työnkulku alkaa yleensä liipaisinvaiheella.",
+      "Anna sille nimi kentässä yläreunassa. Jos poistut ennen työnkulun luomista, saat luonnoksen takaisin avaamalla uuden työnkulun uudelleen samassa tiimissä ja selaimessa.",
+      "Lisää ensimmäinen vaihe piirtoalueen vasemman reunan ruuduista tai napsauta piirtoaluetta hiiren oikealla painikkeella. Kosketusnäytöllä paina ja pidä painettuna. Aloita työnkulku liipaisimella valitsemalla ensin <strong>Triggerit</strong> ja sitten liipaisimen tyyppi.",
       "Lisää seuraava vaihe edellisen vaiheen ulostulon <strong>+</strong>-merkillä. Uusi vaihe sijoitetaan sen jälkeen ja yhdistetään.",
-      "Valitse vaihe avataksesi <strong>Vaiheen asetukset</strong>. Anna sille <strong>Nimi</strong> ja täytä sen lajin kentät.",
-      "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä."
+      "Valitse vaihe avataksesi <strong>Vaiheen asetukset</strong>. Anna sille <strong>Nimi</strong> ja täytä sen lajin kentät. Kun muokkaat porttia, tunnistat ehdon numerosta sen tuloksen ja poistopainikkeen. Siirry verkossa sarkaimella vaiheen nimen kohdalle ja avaa vaiheen asetukset painamalla Enteriä tai välilyöntiä.",
+      "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä. Kun poistut editorista, Nessie lähettää odottavat muutokset. Jos yhteys katkeaa tallennuksen aikana, voit yrittää tallentaa uudelleen käynnistämättä työnkulkua."
     ],
     "items": [
-      "<strong>Yhteydet:</strong> vedä vaiheen ulostulosta seuraavaan vaiheeseen. Jokaisen vaiheen on kuuluttava yhteen ketjuun. Vaiheesta lähtee yksi yhteys, paitsi luokittelijasta, jolla on yksi yhteys jokaista tulosta kohden. Haarat eivät voi yhtyä uudelleen, eikä ketju voi kiertää.",
+      "<strong>Yhteydet:</strong> vedä vaiheen ulostulosta seuraavaan vaiheeseen. Verkossa voit valita ensin lähdön ja sitten seuraavan vaiheen tulon myös napsauttamalla, napauttamalla tai painamalla Enteriä tai välilyöntiä. Peru painamalla Esc. Jokaisen vaiheen on kuuluttava yhteen ketjuun. Vaiheesta lähtee yksi yhteys, paitsi luokittelijasta, jolla on yksi yhteys jokaista tulosta kohden. Haarat eivät voi yhtyä uudelleen, eikä ketju voi kiertää. Pisteytyksessä ensimmäinen väli alkaa aina nollasta. Kun lisäät välin, viimeinen väli, johon mahtuu uusi alkuarvo, jaetaan kahtia.",
       "<strong>Liikkuminen:</strong> <strong>Valitse (V)</strong> vetää vaiheita ja <strong>Liiku (H)</strong> vetää piirtoaluetta. <strong>Näytä kaikki vaiheet</strong> sovittaa koko työnkulun näytölle.",
       "<strong>Vaiheen poistaminen:</strong> valitse se ja valitse <strong>Poista vaihe</strong> tai paina Delete. Nessie kysyy ensin, koska kumoamista ei ole.",
       "<strong>Puhelinsovelluksissa:</strong> vedä vaihe siirtääksesi sitä. Yhdistääksesi kaksi vaihetta napauta ensimmäisen ulostuloa ja valitse seuraava luettelosta."
     ],
     "after": [
-      "Jos joku muu tallentaa saman työnkulun, kun muokkaat sitä, otsikossa lukee <strong>Joku muu tallensi tämän työnkulun — piirtoalueesi säilyy</strong>. Valitse <strong>Säilytä omani</strong> tallentaaksesi oman, tai <strong>Ota heidän</strong> ladataksesi heidän.",
-      "Voit myös pyytää Henkilökohtaista avustajaasi laatimaan työnkulun ja avata sen täällä."
+      "Jos joku muu tallentaa saman työnkulun, kun muokkaat sitä, otsikossa lukee <strong>Joku muu tallensi tämän työnkulun — piirtoalueesi säilyy</strong>. Valitse <strong>Säilytä omani</strong> tallentaaksesi oman, tai <strong>Ota heidän</strong> ladataksesi heidän. Varoituksessa näkyvät molemmat vaihtoehdot. Jos säilytät omat muutoksesi, ne korvaavat uudemman version. Jos tallennettu työnkulku ei lataudu, yritä uudelleen nähdäksesi sen vaiheet. Kun lataat toisen käyttäjän version, hänen tallentamansa työnkulun nimi ja vaiheet korvaavat muutoksesi.",
+      "Voit myös pyytää Henkilökohtaista avustajaasi laatimaan työnkulun ja avata sen täällä.",
+      "Jos kumoat verkkoversiossa muutoksen, jonka tallennus epäonnistui, ja palautat sen, Yritä uudelleen tulee taas näkyviin.",
+      "Jos palaat verkkoversiossa edelliselle sivulle, kun Nessie luo työnkulkua, editori pysyy kiinni. Myöhemmät muutokset säilyvät luonnoksessa."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Välittääksesi tuloksen yhdeltä vaiheelta seuraavalle käytä <strong>Käytä aiemman vaiheen tulosta</strong> -toimintoa tai liitä kenttään merkkijono kuten <code>steps.STEP.output.result</code> kaksinkertaisissa aaltosulkeissa. Nessie täyttää sen, kun ajo suoritetaan.",
-      "Tuodut työnkulut voivat sisältää myös vaiheen <strong>Käynnistysympäristö</strong>."
+      "Tuodut työnkulut voivat sisältää myös vaiheen <strong>Käynnistysympäristö</strong>.",
+      "Valitse muunnosvaiheessa kenttä esimerkkitiedoista, niin näet sen arvon. Jätä lähde tyhjäksi, jos haluat lisätä koko polun. Jos valitset lähteeksi aiemman vaiheen tuloksen, polku alkaa siitä."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Kohdassa <strong>Valitse yksi vaihtoehto</strong> nimeä kaksi–16 tulosta ja kerro, milloin kukin valitaan. Aseta <strong>Vähimmäisvarmuus (%)</strong>, jotta epävarmat vastaukset menevät kohtaan <strong>Ei varma</strong>. Arvolla 0 paras arvaus otetaan aina.",
       "Kohdassa <strong>Kyllä tai ei</strong> aseta <strong>Kyllä alkaen (%)</strong> ja kuvaa halutessasi, mikä lasketaan kyllä- ja mikä ei-vastaukseksi.",
       "Kohdassa <strong>Pistemäärä</strong> kuvaa <strong>Asteikko</strong> kahdesta kymmeneen tasosta, alin ensin, ja jaa 0–100 enintään kahdeksaan <strong>Välit</strong>-väliin.",
-      "Valitse jokaiselle tulokselle <strong>Jatka omaa polkuaan</strong> tai <strong>Pysähdy tähän</strong>. Ainakin yhden on jatkuttava.",
+      "Valitse jokaiselle tulokselle <strong>Jatka omaa polkuaan</strong> tai <strong>Pysähdy tähän</strong>. Ainakin yhden on jatkuttava. Uudet vaihtoehdot ja pistevälit ohittavat jo käytössä olevat nimet.",
       "Lisää vaiheet jokaisen tuloksen jälkeen omalla <strong>+</strong>-merkilläsi."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Korjaa epäonnistunut tai estynyt ajo",
     "steps": [
-      "Valitse työnkulkuluettelosta <strong>Mikä epäonnistui?</strong>, tai avaa ajo sen asennuksesta.",
+      "Valitse työnkulkuluettelosta <strong>Mikä epäonnistui?</strong>, tai avaa ajo sen asennuksesta. Jos suorituksen tai tiketin suunnitelman linkki ei avaudu, yritä uudelleen. Kun suljet suorituksen selaimessa, sen tunnus poistuu osoitteesta.",
       "Lue virhe ajosta ja epäonnistuneesta vaiheesta. <strong>Syöte</strong> ja <strong>Tulos</strong> näyttävät, mitä vaihe sai ja palautti.",
       "Korjaa syy ja valitse <strong>Yritä uudelleen</strong>. Nessie aloittaa uuden ajon ja näyttää, minkä ajon yritys se on."
     ],
@@ -146,7 +149,8 @@
       "<strong>Ohita</strong> ohittaa odottavan tai estetyn vaiheen."
     ],
     "after": [
-      "Nämä säätimet ovat organisaation omistajille ja ylläpitäjille. Ajo, joka epäonnistuu viestillä <strong>Tämä työnkulku toimii palveluna. Henkilön on käynnistettävä työnkulku, jotta tämä agenttivaihe voi ajaa.</strong>, käynnistyi automaattisesti: valitse <strong>Aloita ajo</strong> ajaaksesi sen omilla oikeuksillasi."
+      "Nämä säätimet ovat organisaation omistajille ja ylläpitäjille. Ajo, joka epäonnistuu viestillä <strong>Tämä työnkulku toimii palveluna. Henkilön on käynnistettävä työnkulku, jotta tämä agenttivaihe voi ajaa.</strong>, käynnistyi automaattisesti: valitse <strong>Aloita ajo</strong> ajaaksesi sen omilla oikeuksillasi.",
+      "Kun keskeytät tai peruutat suorituksen, hyväksymispainikkeet katoavat. Tarkista tila valitsemalla <strong>Päivitä suoritus</strong>."
     ]
   },
   "transfer": {

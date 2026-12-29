@@ -4,7 +4,7 @@
     "find": {
       "title": "Kur tai rasti",
       "items": [
-        "Atidarykite <strong>Docs</strong> ir pirmame stulpelyje pasirinkite <strong>Lentelės</strong>. Projekto lentelės yra tame projekte: atidarykite jo <strong>Docs</strong> ir viršuje pasirinkite <strong>Lentelės</strong>.",
+        "Atidarykite <strong>Docs</strong> ir pirmame stulpelyje pasirinkite <strong>Lentelės</strong>. Projekto lentelės yra tame projekte: atidarykite jo <strong>Docs</strong> ir viršuje pasirinkite <strong>Lentelės</strong>. Jei nepavyksta įkelti esamų ar neseniai pašalintų lentelių sąrašo, bandykite dar kartą tame pačiame puslapyje.",
         "Docs atidarytoje spreadsheet, CSV ar Excel faile yra veiksmas <strong>Sukurti lentelę iš šio failo</strong>. Jis atveria importavimą su pasirinktu failu.",
         "Kai agentas pokalbyje sukuria ar pakeičia lentelę, jis paskelbia kortelę su <strong>Atidaryti lentelę</strong>."
       ]
@@ -24,7 +24,7 @@
         "Paspauskite <strong>Sukurti lentelę</strong>. Lentelė atsidaro su trimis stulpeliais, kuriuos galite pervadinti ar pašalinti: Pavadinimas, Pastabos ir Atlikta."
       ],
       "after": [
-        "Pirmoji jūsų komandos sukurta lentelė užtrunka kelias sekundes ilgiau, nes Nessie rodo <strong>Lentelės ruošiamos jūsų komandai…</strong>. Nieko spausti nereikia."
+        "Pirmoji jūsų komandos sukurta lentelė užtrunka kelias sekundes ilgiau, nes Nessie rodo <strong>Lentelės ruošiamos jūsų komandai…</strong>. Nieko spausti nereikia. Jei grįžtate po nesėkmingos sąrankos, pasirinkite „Bandyti dar kartą“, kad atidarytumėte naują formą."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Atidarykite <strong>Lentelės</strong> Docs skiltyje ir paspauskite <strong>Importuoti</strong>, arba naudokite <strong>Sukurti lentelę iš šio failo</strong> faile Docs.",
         "Skiltyje <strong>Kur sąrašas?</strong> pasirinkite <strong>Įkelti failą</strong> CSV ar Excel failui arba <strong>Pasirinkti iš Dokumentų</strong>. Excel faile su keliais lapais pasirinkite vieną skiltyje <strong>Kuris lapas?</strong>.",
-        "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite.",
+        "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite. Antraščių eilutės nuostatą galite keisti, kol nepradėjote importuoti.",
         "Nurodykite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas gali ją matyti ir keisti, ir paspauskite <strong>Importuoti</strong> mygtuką, kuriame rodomas eilučių skaičius. Prieš importuodami iš riboto dokumento patikrinkite lentelės auditoriją.",
         "Kol vyksta importavimas, galite išeiti iš puslapio. Jei neteksite prieigos prie komandos, importavimas sustos. Jau importuotos eilutės liks lentelėje."
       ],
       "after": [
-        "Kai importavimas baigtas, patikrinkite, kiek eilučių importuota arba praleista, tada pasirinkite <strong>Atidaryti lentelę</strong>."
+        "Jei dokumentų erdvės ar jose esantys failai neįkeliami, bandykite dar kartą tame pačiame pasirinkimo lange. Kai importavimas baigtas, patikrinkite, kiek eilučių importuota arba praleista, tada pasirinkite <strong>Atidaryti lentelę</strong>. Jei nepavyksta įkelti peržiūros, paskirties lentelės arba importavimo eigos, bandykite dar kartą. Taip nepradėsite naujo importavimo. Jei mobiliojoje programėlėje uždarote peržiūrą ir vėl atidarote importavimo langą, pasirinkite failą iš naujo."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Redaguokite eilutes ir stulpelius",
       "items": [
-        "<strong>Langeliai.</strong> Spustelėkite langelį, kad jį pažymėtumėte. Rašykite, paspauskite Enter arba du kartus spustelėkite, kad redaguotumėte. Enter išsaugo ir pereina žemyn, Tab išsaugo ir pereina dešinėn, Escape palieka viską, kaip buvo. Kopijavimas ir įklijavimas veikia vienam langeliui ir langelių blokui.",
-        "<strong>Eilutės.</strong> <strong>Pridėti eilutę</strong> prideda eilutę ir perkelia žymeklį į jos pirmą langelį. Pažymėkite eilutes kairiajame krašte, kad jas kartu ištrintumėte ar eksportuotumėte.",
-        "<strong>Stulpeliai.</strong> <strong>+</strong> antraštės gale prideda stulpelį. Kiekvieno stulpelio meniu rikiuoja, filtruoja, slepia, įterpia stulpelį šalia, redaguoja jį ar pašalina. Tempkite antraštę, kad perkeltumėte stulpelį, arba jo kraštą, kad padidintumėte plotį.",
+        "<strong>Langeliai.</strong> Spustelėkite langelį, kad jį pažymėtumėte. Rašykite, paspauskite Enter arba du kartus spustelėkite, kad redaguotumėte. Enter išsaugo ir pereina žemyn, Tab išsaugo ir pereina dešinėn, Escape palieka viską, kaip buvo. Kopijavimas ir įklijavimas veikia vienam langeliui ir langelių blokui. Jei rašant eilutė perkeliama, pakeitimas perkeliamas kartu su ja. Jei atnaujinus lentelę pažymėtas langelių blokas padalijamas, žymėjimas panaikinamas. Žiniatinklio versijoje atidarius filtrą langelio pakeitimas išsaugomas, jei reikšmė tinkama.",
+        "<strong>Eilutės.</strong> <strong>Pridėti eilutę</strong> prideda eilutę ir perkelia žymeklį į jos pirmą langelį. Pažymėkite eilutes kairiajame krašte, kad jas kartu ištrintumėte ar eksportuotumėte. Jei pirmame langelyje yra žymimasis langelis, jis lieka tuščias, kol jį pažymėsite. Naują eilutę galite užpildyti net jei paieška nieko neranda. Kol įkeliamos kitos eilutės, nauja eilutė lieka matoma.",
+        "Jei žiniatinklyje įrašant naują eilutę pradedate redaguoti kitą, žymeklis lieka redaguojamame lauke.",
+        "„iOS“ ir „Android“ įrenginiuose pakeitus paiešką, rodinį ar pasirinktas eilutes užsidaro šalinimo patvirtinimo langas.",
+        "<strong>Stulpeliai.</strong> <strong>+</strong> antraštės gale prideda stulpelį. Kiekvieno stulpelio meniu rikiuoja, filtruoja, slepia, įterpia stulpelį šalia, redaguoja jį ar pašalina. Tempkite antraštę, kad perkeltumėte stulpelį, arba jo kraštą, kad padidintumėte plotį. Spustelėkite stulpelio pavadinimą, kad jį pakeistumėte. Čia įvestas ar įklijuotas tekstas nekeičia pažymėtų langelių.",
         "<strong>Tipai.</strong> Stulpelis gali būti Tekstas, Ilgas tekstas, Skaičius, Sveikasis skaičius, Taip/Ne, Data, Data ir laikas, Pasirinkimas, El. paštas, Nuoroda ar Telefonas. <strong>Negali būti tuščias</strong> ir <strong>Be dublikatų</strong> yra du jungikliai stulpelio nustatymuose.",
-        "<strong>Reikšmė, kuri netinka,</strong> palieka langelį atvirą, o po juo rodoma priežastis, pavyzdžiui: „Tai nėra skaičius.“",
+        "<strong>Reikšmė, kuri netinka,</strong> palieka langelį atvirą, o po juo rodoma priežastis, pavyzdžiui: „Tai nėra skaičius.“ Telefone pataisykite reikšmę tame pačiame lauke ir palieskite kitą lauką, kad ją išsaugotumėte. Žiniatinklio versijoje prieš keisdami filtrą ar rodinį pataisykite reikšmę arba paspauskite Escape.",
         "<strong>Stulpelio tipo keitimas</strong> pirmiausia parodo, ar visos reikšmės konvertuojamos, ar kiek jų bus ištuštinta, su <strong>Rodyti šias eilutes</strong>, kad jas pamatytumėte.",
         "<strong>Kitas asmuo pirmiau pakeitė eilutę.</strong> Langelyje rodoma naujausia reikšmė, o pranešime nurodoma, kas ją pakeitė. <strong>Naudoti mano</strong> grąžina jūsų reikšmę."
       ]
@@ -89,7 +91,7 @@
         "<strong>Rikiuoti</strong> surikiuoja eilutes pagal iki trijų stulpelių.",
         "<strong>Stulpeliai</strong> rodo ir slepia stulpelius.",
         "<strong>Apibendrinti</strong> sugrupuoja eilutes pagal vieną–tris stulpelius ir kiekvienai grupei rodo <strong>Eilučių skaičių</strong> ir, jei norite, sumas, vidurkius, mažiausią ar didžiausią reikšmę arba kiek skirtingų reikšmių turi stulpelis. Spustelėkite grupę, kad pamatytumėte jos eilutes.",
-        "<strong>Ieškoti šioje lentelėje</strong> randa eilutes, kuriose bet kuris tekstinis stulpelis turi jūsų įvestą tekstą.",
+        "<strong>Ieškoti šioje lentelėje</strong> randa eilutes, kuriose bet kuris tekstinis stulpelis turi jūsų įvestą tekstą. Pakeitus paiešką ar filtrą, eilučių žymėjimas panaikinamas.",
         "Eilutė po tinkleliu gali rodyti kiekvieno stulpelio sumą: <strong>Pridėti sumą</strong>, tada pasirinkite Užpildyta, Tuščia, Skirtingos reikšmės, Suma, Vidurkis, Mažiausia ar Didžiausia. Ji skaičiuoja eilutes, kurias rodo filtras ir paieška.",
         "<strong>Datos filtre.</strong> Datos stulpelis taip pat gali būti <strong>ši savaitė</strong>, <strong>šis mėnuo</strong>, <strong>praėjęs mėnuo</strong> ar <strong>per paskutines… dienas</strong>.",
         "<strong>Datos santraukoje.</strong> Kai grupuojate pagal datos stulpelį, pasirinkite <strong>pagal dieną</strong>, <strong>pagal savaitę</strong>, <strong>pagal mėnesį</strong> arba <strong>pagal metus</strong>. Pradžioje rodoma pagal mėnesį."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Išsaugokite rodinį",
       "text": [
-        "Kai įjungtas filtras, rikiavimas ar apibendrinimas, juostoje atsiranda <strong>Išsaugoti kaip rodinį</strong>. Suteikite rodiniui pavadinimą, pavyzdžiui „Tyrinėti“. Jis atsiranda kaip skirtukas virš tinklelio šalia <strong>Visos eilutės</strong>, visiems, kurie gali matyti lentelę. Rodinio meniu jį pervadina, atnaujina pagal tai, kas rodoma, arba ištrina. Rodinio ištrynimas niekada neištrina eilučių."
+        "Kai įjungtas filtras, rikiavimas ar apibendrinimas, juostoje atsiranda <strong>Išsaugoti kaip rodinį</strong>. Suteikite rodiniui pavadinimą, pavyzdžiui „Tyrinėti“. Jis atsiranda kaip skirtukas virš tinklelio šalia <strong>Visos eilutės</strong>, visiems, kurie gali matyti lentelę. Rodinio meniu jį pervadina, atnaujina pagal tai, kas rodoma, arba ištrina. Rodinio ištrynimas niekada neištrina eilučių. Perjunkite kitą skirtuką ir grįžkite, kad atkurtumėte rodinyje išsaugotus filtrus ir paiešką.",
+        "Paieška, filtrai ir rikiavimas išlieka, kai pervadinate rodinį, pakeičiate stulpelio plotį ar pridedate sumą. Įrašius ar atnaujinus rodinį, įrašytą paiešką gali matyti visi, kurie gali atidaryti lentelę."
       ]
     },
     "export": {
       "title": "Eksportas",
       "steps": [
-        "Atidarykite lentelės meniu <strong>Daugiau</strong> ir pasirinkite <strong>Eksportuoti</strong>, arba po klausimo paspauskite <strong>Eksportuoti šias eilutes</strong>.",
-        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV.",
+        "Atidarykite lentelės meniu <strong>Daugiau</strong> ir pasirinkite <strong>Eksportuoti</strong>, arba po klausimo paspauskite <strong>Eksportuoti šias eilutes</strong>. Eksportuodama rodomas eilutes „Nessie“ naudoja paiešką ir filtrus, kurie galiojo atidarant eksportavimo langą.",
+        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV. Pasirinkite rodomas eilutes, kad išlaikytumėte rikiavimo tvarką ir praleistumėte paslėptus stulpelius. Jei pasirinkimas per didelis, pasirinkite mažiau eilučių arba filtruokite lentelę ir eksportuokite rodomas eilutes.",
         "Paspauskite <strong>Eksportuoti</strong>. Failas atsisiunčiamas; didelis failas pirmiausia rodo <strong>Ruošiame jūsų failą…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Lentelė priklauso visai komandai, nebent ją apribojote projektu. Tada ją mato tie, kas gali matyti projektą: visi komandos nariai viešam projektui, o apsaugotam – projekto nariai ir organizacijos savininkai bei administratoriai.",
         "Kas gali matyti lentelę, gali keisti jos eilutes ir stulpelius. Istorija ir grįžimas atgal – tai saugos tinklas.",
-        "Norėdami pakeisti, kas gali matyti lentelę, atidarykite jos meniu <strong>Daugiau</strong>, pasirinkite <strong>Lentelės nustatymai</strong> ir pakeiskite <strong>Kas gali matyti ir keisti</strong>. Projekto lentelę visai komandai atverti siūloma tik tam, kas gali keisti tą projektą, ir tik asmeniui, niekada agentui.",
+        "Norėdami pakeisti, kas gali matyti lentelę, atidarykite jos meniu <strong>Daugiau</strong>, pasirinkite <strong>Lentelės nustatymai</strong> ir pakeiskite <strong>Kas gali matyti ir keisti</strong>. Projekto lentelę visai komandai atverti siūloma tik tam, kas gali keisti tą projektą, ir tik asmeniui, niekada agentui. Norėdami apriboti prieigą iki vieno projekto, sąraše pasirinkite jo pavadinimą. Vien atvėrus sąrašą prieiga nesikeičia.",
         "Lentelė, kurios kas nors negali matyti, jo sąraše nerodoma. Komandos niekada nemato kitų komandų lentelių."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Skiltyje <strong>Docs</strong> atidarykite <strong>Lentelės</strong>, įveskite į <strong>Rasti lentelę pagal pavadinimą</strong> ir atidarykite lentelę.",
         "Norėdami ją pervadinti, paspauskite jos pavadinimą viršuje, įveskite naują ir paspauskite Enter. Pavadinimą taip pat galima pakeisti skiltyje <strong>Daugiau</strong> → <strong>Lentelės nustatymai</strong>.",
-        "Norėdami nusiųsti kam nors nuorodą į ją, pasirinkite <strong>Daugiau</strong> → <strong>Kopijuoti nuorodą</strong>. Vis tiek reikia prieigos prie lentelės, kad ją atidarytų.",
+        "Norėdami nusiųsti kam nors nuorodą į ją, pasirinkite <strong>Daugiau</strong> → <strong>Kopijuoti nuorodą</strong>. Vis tiek reikia prieigos prie lentelės, kad ją atidarytų. Nuoroda atveria pasirinktą išsaugotą rodinį komandos lentelėse. Neišsaugotos paieškos ir filtrų pakeitimai neįtraukiami.",
         "Norėdami ją ištrinti, pasirinkite <strong>Daugiau</strong> → <strong>Ištrinti lentelę</strong> ir patvirtinkite."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Atšaukimas ir istorija",
       "items": [
-        "Ištrintos eilutės, pašalinti stulpeliai ir ištrintos lentelės saugomos 30 dienų ir gali būti atkurti, nepriklausomai nuo to, ar ištrynė asmuo, ar agentas.",
-        "<strong>Istorija</strong> lentelės meniu <strong>Daugiau</strong> išvardija kiekvieną pakeitimą, naujausią pirmiau: kas ką pakeitė ir kada. Įrašas apie ištrintas eilutes ar pašalintą stulpelį turi <strong>Atkurti</strong>. Jei norite pamatyti senesnius pakeitimus, naudokite istorijos apačioje esantį mygtuką.",
+        "Ištrintos eilutės, pašalinti stulpeliai ir ištrintos lentelės saugomos 30 dienų ir gali būti atkurti, nepriklausomai nuo to, ar ištrynė asmuo, ar agentas. Jei pavyksta atkurti tik dalį eilučių, „Nessie“ parodo atkurtų eilučių skaičių ir klaidos priežastį.",
+        "<strong>Istorija</strong> lentelės meniu <strong>Daugiau</strong> išvardija kiekvieną pakeitimą, naujausią pirmiau: kas ką pakeitė ir kada. Įrašas apie ištrintas eilutes ar pašalintą stulpelį turi <strong>Atkurti</strong>. Jei norite pamatyti senesnius pakeitimus, naudokite istorijos apačioje esantį mygtuką. Jei nepavyksta įkelti eilutės ar ankstesnių pakeitimų, bandykite dar kartą toje pačioje vietoje. Jau rodomi įrašai lieka matomi.",
         "<strong>Neseniai ištrinta</strong>, po lentelių sąrašu, kai ten kas nors yra, išvardija ištrintas lenteles su <strong>Atkurti</strong>. Organizacijos savininkai ir administratoriai gali taip pat <strong>Ištrinti visam laikui</strong>, o tai neatšaukiama."
       ]
     },

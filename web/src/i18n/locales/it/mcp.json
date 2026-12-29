@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Connetti un servizio in Apps",
     "steps": [
-      "Cerca in alto nella pagina delle app. Apri <strong>Apps › Store pubblico</strong> e cerca il servizio. Se un fornitore di cui ti fidi ha fornito un indirizzo MCP remoto, scegli <strong>Aggiungi un'app personalizzata</strong>, incolla l'URL HTTPS in <strong>Indirizzo dell'app</strong> e seleziona <strong>Aggiungi app</strong>.",
-      "Nella lista delle app, scegli <strong>Connetti per te</strong> per usarlo nelle tue conversazioni. Se l'app offre <strong>Connetti per un progetto o un canale</strong>, scegli questa opzione per impostare una connessione per quel progetto o canale.",
+      "Cerca in alto nella pagina delle app. Apri <strong>Apps › Store pubblico</strong> e cerca il servizio. Se un fornitore di cui ti fidi ha fornito un indirizzo MCP remoto, scegli <strong>Aggiungi un'app personalizzata</strong>, incolla l'URL HTTPS in <strong>Indirizzo dell'app</strong> e seleziona <strong>Aggiungi app</strong>. Se l’app non si apre, scegli <strong>Riprova</strong> per ricaricare i dettagli senza collegare un account.",
+      "Nella lista delle app, scegli <strong>Connetti per te</strong> per usarlo nelle tue conversazioni. Se l'app offre <strong>Connetti per un progetto o un canale</strong>, scegli questa opzione per impostare una connessione per quel progetto o canale. Per usare l’app come fonte per una bacheca di progetto, seleziona la bacheca. Se l’elenco non si carica, scegli <strong>Riprova</strong>.",
       "Rivedi la connessione e completa l'accesso del fornitore. Se l'app richiede una chiave, scegli <strong>Aggiungi la chiave</strong> e inserisla in <strong>Chiave API o token</strong>. Nessie la memorizza in modo crittografato e non la visualizza di nuovo.",
       "Per una connessione a un progetto o un canale, usa <strong>Agenti con accesso</strong> per scegliere quali agenti possono usarla."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Ripari o disconnetti un servizio",
     "items": [
+      "Nella tua app personalizzata, apri <strong>Gestisci → Metodo di connessione</strong>. Nessie salva la tua ultima scelta. Se il caricamento o il salvataggio non riesce, seleziona <strong>Riprova</strong>.",
       "Se la finestra del fornitore è stata bloccata, seleziona <strong>Apri l'accesso ↗</strong> nella finestra di connessione. Accedi con l'account che intendevi connettere.",
       "Se la connessione indica <strong>Richiede riconnessione</strong>, aprila nella pagina dell'app e seleziona <strong>Riconnetti</strong>. Completa l'accesso del fornitore o fornisci una nuova chiave se richiesto.",
-      "Per interrompere l'uso futuro dell'account tramite l'app, apri la connessione e scegli <strong>Disconnetti</strong>."
+      "Se la scheda di connessione nella chat non si aggiorna, scegli <strong>Riprova</strong> per verificarne lo stato. La chiave non verrà inviata di nuovo e le routine non riprenderanno una seconda volta.",
+      "Per interrompere l'uso futuro dell'account tramite l'app, apri la connessione e scegli <strong>Disconnetti</strong>.",
+      "Controlla l’elenco prima di confermare <strong>Rimuovi tutti gli account</strong>. Se l’elenco cambia, la finestra di conferma si chiude. Se alcuni account restano collegati, controllali prima di riprovare."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Tutte le app supportate da Nessie",
       "body": "Apri <strong>Apps</strong> e scegli <strong>Verificata da Nessie</strong>. In <strong>Tutte le app supportate da Nessie</strong> puoi cercare ogni servizio che Nessie collega; <strong>Carica altro</strong> mostra il resto dell’elenco. <strong>Creata da Nessie</strong> indica un’app che Nessie esegue da sé, <strong>Integrata in Nessie</strong> uno dei connettori di Nessie e <strong>Verificata da Nessie</strong> il connettore di un fornitore: Nessie ha verificato che il fornitore lo pubblica e come si accede, ma non l’ha provato con un account reale.",
-      "audience": "Quando colleghi un’app, scegli chi può usare l’account. Con la selezione personalizzata puoi aggiungere persone, progetti o tutti i progetti. Puoi modificare l’accesso in seguito nella scheda Account dell’app.",
+      "audience": "Quando colleghi un’app, scegli chi può usare l’account. Con la selezione personalizzata puoi aggiungere persone, progetti o tutti i progetti. Puoi modificare l’accesso in seguito nella scheda Account dell’app. Per scegliere un altro progetto o canale, usa l’elenco sotto le opzioni di accesso.",
       "accounts": "Qualsiasi app può contenere tutti gli account collegati di cui hai bisogno, anche all’interno dello stesso pubblico. Inserisci un’etichetta account facoltativa al momento del collegamento — ad esempio Sandbox o Produzione — oppure modificala in seguito tramite Modifica pubblico. Per Odoo, Google Analytics, Stripe e Fermentea, ogni account ha inoltre un selettore <strong>Strumenti di base</strong> e <strong>Tutti gli strumenti</strong> in <strong>Account</strong>: il primo dà agli agenti gli strumenti di uso quotidiano, il secondo aggiunge ogni operazione documentata dal servizio.",
-      "required": "Ogni membro collega un account personale per ogni app richiesta. Gli amministratori del team possono richiedere un’app per il team. Gli amministratori dell’organizzazione possono richiederla anche per l’organizzazione o per un progetto. Al momento dell’accesso o dopo un aggiornamento, scegli Collega accanto a ogni app richiesta. I numeri di priorità più bassi compaiono per primi. Vedi <connections>Connessioni</connections> per ciò che ogni persona collega e dove."
+      "required": "Ogni membro collega un account personale per ogni app richiesta. Gli amministratori del team possono richiedere un’app per il team. Gli amministratori dell’organizzazione possono richiederla anche per l’organizzazione o per un progetto. Al momento dell’accesso o dopo un aggiornamento, scegli Collega accanto a ogni app richiesta. I numeri di priorità più bassi compaiono per primi. Vedi <connections>Connessioni</connections> per ciò che ogni persona collega e dove. Se l’app non si apre, scegli Riprova per ricaricare i dettagli senza collegare un account."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Apri <strong>App</strong> e scegli <strong>Aggiungi app personalizzata</strong>.",
-      "Incolla l’indirizzo sicuro in <strong>Indirizzo app</strong>, dai un <strong>Nome</strong> se vuoi, e scegli <strong>Aggiungi app</strong>.",
+      "Incolla l’indirizzo sicuro in <strong>Indirizzo app</strong>, dai un <strong>Nome</strong> se vuoi, e scegli <strong>Aggiungi app</strong>. Se Nessie rifiuta l’indirizzo, incolla l’indirizzo HTTPS completo fornito dal provider dell’app. Il nome inserito rimane nel modulo.",
       "Nessie verifica come l’app si collega e ti mostra i dati di accesso prima di creare un account.",
       "Scegli <strong>Connetti per te</strong>, oppure <strong>Connetti per un progetto o canale</strong> per configurarla per un pubblico condiviso, e completa l’accesso."
     ],

@@ -20,8 +20,16 @@ struct TableImportSteps: View {
         NessieSpinner(tablesText("transfer.import.progress.gettingReady"))
       }
       switch model.stage {
-      case .closed: EmptyView()
+      case .readFailed(let link, let sentence):
+        NessieErrorState(sentence, layout: .inline, retry: { Task { await model.resume(client, link: link) } })
+          .nessiePageMargin()
       case .source: source
+      case .previewFailed(let sentence):
+        if model.problem == nil {
+          NessieErrorState(sentence, layout: .inline, retry: { Task { await model.retryPreview(client) } })
+            .nessiePageMargin()
+        }
+        source
       case .documents: documents
       case .reading: NessieSpinner(tablesText("transfer.import.source.reading"))
       case .sheets(let sheets): sheetChoice(sheets)
@@ -51,26 +59,38 @@ struct TableImportSteps: View {
       NessieButton(tablesText("transfer.import.source.documents"), icon: .fileText, fullWidth: true) {
         Task { await model.browse(client) }
       }
+      .disabled(model.busy)
     }
     .nessiePageMargin()
   }
 
   @ViewBuilder private var documents: some View {
-    NessieFormField(tablesText("transfer.import.source.space")) {
-      NessieSelect(
-        tablesText("transfer.import.source.space"),
-        selection: Binding<String?>(
-          get: { model.spaceID.isEmpty ? nil : model.spaceID },
-          set: { id in
-            model.spaceID = id ?? ""
-            Task { await model.readDocuments(client) }
-          }),
-        options: model.spaces.map { NessieOption($0.id, $0.name) })
+    let directory = model.directory
+    if !directory.spaces.isEmpty {
+      NessieFormField(tablesText("transfer.import.source.space")) {
+        NessieSelect(
+          tablesText("transfer.import.source.space"),
+          selection: Binding<String?>(
+            get: { directory.spaceID },
+            set: { id in
+              if let id { Task { await model.browse(client, spaceID: id) } }
+            }),
+          options: directory.spaces.map { NessieOption($0.id, $0.title) })
+      }
+      .nessiePageMargin()
     }
-    .nessiePageMargin()
-    if !model.documents.isEmpty {
+    if directory.pending != nil {
+      NessieSpinner()
+    } else if let failure = directory.failure {
+      NessieErrorState(failure, layout: .inline, retry: {
+        Task { await model.browse(client, spaceID: directory.spaceID) }
+      })
+      .nessiePageMargin()
+    } else if directory.documents.isEmpty {
+      NessieEmptyState(tablesText("importPicker.empty"), icon: .fileText)
+    } else {
       NessieSection(tablesText("transfer.import.source.document")) {
-        ForEach(model.documents) { document in
+        ForEach(directory.documents) { document in
           NessieListRow(document.title, leading: .icon(.fileText, tone: .neutral), accessory: .chevron) {
             Task { await model.pick(client, document: document) }
           }

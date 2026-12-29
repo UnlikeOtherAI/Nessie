@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check an app connection after a failed refresh",
+  "changes": [
+    "If a connection card in chat can’t load the latest status, you can try again without resending your key or resuming paused routines twice."
+  ]
+}

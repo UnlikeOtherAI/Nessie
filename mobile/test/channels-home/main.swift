@@ -270,4 +270,32 @@ let decodedFast = ChatValue.decodeJSON(sampleJSON)
 precondition(decodedFast == decodedSlow, "ChatValue.decodeJSON must match JSONDecoder exactly")
 precondition(decodedFast?["flagTrue"] == .flag(true) && decodedFast?["zero"] == .number(0))
 
+// A page can contain no visible rows and still point at earlier conversations.
+let host = ChannelsTreeHost(agentID: localAgent, channelID: localRoom, name: "Local")
+var branch = ChannelsTreeBranch(host: host)
+branch.chats = ChannelsTreeHalf(depth: 1)
+branch.ongoing = ChannelsTreeHalf(cursor: "earlier", depth: 1)
+let anchor = "agent:" + localAgent
+func treeMenu(_ branch: ChannelsTreeBranch) -> ChannelsHomeMenu {
+  var menu = home().menu(collapsed: [], now: now)
+  let state = ChannelsTreeState(opened: [localAgent: true], branches: [localAgent: branch])
+  ChannelsHomeTree.grow(&menu, hosts: [anchor: host], state: state, selectedPath: nil)
+  return menu
+}
+precondition(titles(treeMenu(branch)).contains("Show more"))
+branch.ongoing.rows = [json(#"{"id":"new","title":"October","source":{"kind":"schedule"}}"#)]
+branch.ongoing = branch.ongoing.afterFailure(ChatFailure(message: "offline", status: 503), appending: true)
+let olderFailed = treeMenu(branch)
+precondition(branch.ongoing.cursor == "earlier" && !titles(olderFailed).contains("Show more"))
+precondition(entry(olderFailed, anchor + "#tree:conversation:new") != nil)
+guard case .tree(.showMore(let agent))? = olderFailed.actions[anchor + "#tree:ongoing:failed#do"],
+  agent == localAgent else { fatalError("Retry must request the older page") }
+branch.standing = json(#"{"id":"pinned","source":{"kind":"schedule"}}"#)
+for status in [401, 403, 404] {
+  var denied = branch
+  denied.ongoing = branch.ongoing.afterFailure(ChatFailure(message: "denied", status: status), appending: true)
+  precondition(denied.ongoingRows.isEmpty && denied.ongoing.cursor == nil && !denied.nothingYet)
+  guard case .tree(.retry)? = treeMenu(denied).actions[anchor + "#tree:ongoing:failed#do"]
+  else { fatalError("Retry must reopen the list") }
+}
 print("channels home checks passed")

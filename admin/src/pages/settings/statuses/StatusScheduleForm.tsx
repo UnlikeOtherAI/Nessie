@@ -16,7 +16,7 @@ import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { FieldLabel } from '../../../components/primitives/FieldLabel'
 import { FormField } from '../../../components/shared/FormField'
-import { Input } from '../../../components/shared/FormControls'
+import { Input, Select } from '../../../components/shared/FormControls'
 import { renderFieldError } from '../../../components/shared/FormFieldError'
 import {
   dayLabels,
@@ -48,6 +48,8 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const [scheduleError, setScheduleError] = useState<string>()
   const [dateErrors, setDateErrors] = useState<{ endsAt?: string; startsAt?: string }>({})
   const [daysError, setDaysError] = useState<string>()
+  const [adding, setAdding] = useState(false)
+  const saving = adding || createSchedule.isPending
   const [deletingGroupKey, setDeletingGroupKey] = useState<string>()
   const [deleteError, setDeleteError] = useState<string>()
   const labels = dayLabels(i18n.resolvedLanguage)
@@ -75,6 +77,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (saving) return
     setScheduleError(undefined)
     setDaysError(undefined)
     if (scheduleKind === 'date_range') {
@@ -109,6 +112,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
         }))
 
     let created = 0
+    setAdding(true)
     try {
       for (const input of inputs) {
         await createSchedule.mutateAsync(input)
@@ -116,10 +120,15 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
       }
       closeEditor()
     } catch (error) {
+      // Each successful day is already its own schedule. Retry only the
+      // refused day and the ones we have yet to send.
+      if (scheduleKind === 'weekly' && created > 0) setDays(days.slice(created))
       const message = toFormErrors(error).formError ?? t('statuses.addScheduleFailed')
       setScheduleError(created > 0
         ? t('statuses.partialScheduleFailure', { created, total: inputs.length, error: message })
         : message)
+    } finally {
+      setAdding(false)
     }
   }
 
@@ -172,7 +181,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
                 trailing={<button
                   aria-label={t('statuses.removePlan')}
                   className="admin-button admin-button-secondary admin-button-compact"
-                  disabled={deleteSchedule.isPending}
+                  disabled={deletingGroupKey !== undefined || deleteSchedule.isPending}
                   onClick={() => void removeGroup(group)}
                   type="button"
                 >
@@ -197,20 +206,23 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
           <div className="grid gap-3 md:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)]">
             <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-type">
               {t('statuses.type')}
-              <select
-                className="admin-input"
+              <Select
+                disabled={saving}
                 id="status-schedule-type"
-                onChange={(event) => setScheduleKind(event.target.value as UserStatusScheduleKind)}
+                onChange={(event) => {
+                  setScheduleKind(event.target.value as UserStatusScheduleKind)
+                  setScheduleError(undefined)
+                }}
                 value={scheduleKind}
               >
                 <option value="weekly">{t('statuses.weekly')}</option>
                 <option value="date_range">{t('statuses.dateRangeType')}</option>
-              </select>
+              </Select>
             </FieldLabel>
             <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-label">
               {t('statuses.optionalLabel')}
-              <input
-                className="admin-input"
+              <Input
+                disabled={saving}
                 id="status-schedule-label"
                 onChange={(event) => setScheduleLabel(event.target.value)}
                 placeholder={t('statuses.scheduleLabelPlaceholder')}
@@ -233,6 +245,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
                   <button
                     aria-pressed={days.includes(day)}
                     className={`settings-choice-button ${days.includes(day) ? 'is-selected' : ''}`}
+                    disabled={saving}
                     key={day}
                     onClick={() => {
                       setDaysError(undefined)
@@ -250,17 +263,19 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_1.1fr] lg:items-end">
                 <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-start-time">
                   {t('statuses.startTime')}
-                  <input className="admin-input" id="status-schedule-start-time" onChange={(event) => setStartTime(event.target.value)} type="time" value={startTime} />
+                  <Input disabled={saving} id="status-schedule-start-time"
+                    onChange={(event) => setStartTime(event.target.value)} type="time" value={startTime} />
                 </FieldLabel>
                 <span className="hidden pb-3 text-[color:var(--tx3)] lg:block">—</span>
                 <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-end-time">
                   {t('statuses.endTime')}
-                  <input className="admin-input" id="status-schedule-end-time" onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
+                  <Input disabled={saving} id="status-schedule-end-time"
+                    onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
                 </FieldLabel>
                 <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-timezone">
                   {t('statuses.timezone')}
-                  <input
-                    className="admin-input"
+                  <Input
+                    disabled={saving}
                     id="status-schedule-timezone"
                     list="status-time-zone-options"
                     onChange={(event) => setTimezone(event.target.value)}
@@ -275,13 +290,13 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField error={dateErrors.startsAt} label={t('statuses.starts')} required>
-                <Input onChange={(event) => {
+                <Input disabled={saving} onChange={(event) => {
                   setStartsAt(event.target.value)
                   setDateErrors((current) => ({ ...current, startsAt: undefined }))
                 }} type="datetime-local" value={startsAt} />
               </FormField>
               <FormField error={dateErrors.endsAt} label={t('statuses.ends')} required>
-                <Input onChange={(event) => {
+                <Input disabled={saving} onChange={(event) => {
                   setEndsAt(event.target.value)
                   setDateErrors((current) => ({ ...current, endsAt: undefined }))
                 }} type="datetime-local" value={endsAt} />
@@ -291,11 +306,11 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
 
           <FormError>{scheduleError}</FormError>
           <div className="flex justify-end gap-2">
-            <button className="admin-button admin-button-secondary" onClick={closeEditor} type="button">
+            <button className="admin-button admin-button-secondary" disabled={saving} onClick={closeEditor} type="button">
               {t('common.cancel')}
             </button>
-            <button className="admin-button admin-button-primary" disabled={createSchedule.isPending} type="submit">
-              {t('statuses.addSchedule')}
+            <button className="admin-button admin-button-primary" disabled={saving} type="submit">
+              {saving ? t('common.saving') : t('statuses.addSchedule')}
             </button>
           </div>
         </form>

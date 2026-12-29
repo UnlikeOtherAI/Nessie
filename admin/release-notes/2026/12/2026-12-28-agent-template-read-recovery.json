@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading agent templates",
+  "changes": [
+    "If the template list, a template or one of its agents fails to load, Retry keeps you on the same page and tab."
+  ]
+}

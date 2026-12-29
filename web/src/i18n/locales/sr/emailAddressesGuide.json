@@ -78,9 +78,9 @@
   "fields": {
     "title": "Odredite koje podatke ljudi popunjavaju",
     "text": [
-      "Pod <strong>Polja potpisa</strong> na istoj kartici dodajte polje, na primer broj mobilnog telefona, pomoću <strong>Dodaj polje</strong>. <strong>Položaj</strong> i <strong>Telefon</strong> su tu za početak. Nazovite polje pitanjem na koje će ljudi odgovarati.",
+      "Pod <strong>Polja potpisa</strong> na istoj kartici dodajte polje, na primer broj mobilnog telefona, pomoću <strong>Dodaj polje</strong>. <strong>Položaj</strong> i <strong>Telefon</strong> su tu za početak. Nazovite polje pitanjem na koje će ljudi odgovarati. Ako se kôd već koristi, izaberite drugi naziv. Kada promenite naziv polja, njegov kôd i svi odgovori ostaju sačuvani.",
       "Nessie u <code>{EMAIL}</code> upisuje adresu sa koje je poruka poslata. Svaka osoba upisuje ostala polja pod <strong>Vaša podešavanja</strong> › <strong>Profil</strong>. Red čija su sva polja prazna se izostavlja.",
-      "Trenutno se <code>{FULL_NAME}</code> ostavlja prazno kada osoba potpisuje sopstvenu poruku u organizaciji koja se prijavljuje preko jedinstvene prijave, zato dodajte sopstveno polje za ime."
+      "<code>{FULL_NAME}</code> prikazuje trenutno ime sa profila pošiljaoca. Ako Nessie ne može da pročita ime, polje ostaje prazno."
     ],
     "after": [
       "Brisanje polja briše i odgovore svih na njega. Ovo se ne može poništiti."

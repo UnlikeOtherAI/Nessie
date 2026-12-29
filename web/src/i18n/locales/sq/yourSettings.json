@@ -5,7 +5,8 @@
       "title": "Lajmet dhe shënimet e versioneve të Nessie",
       "text": [
         "Hap menunë e llogarisë dhe zgjidh <strong>Lajmet</strong>. Nëse ke lajme të palexuara, ato shfaqen të parat. Përndryshe, hapen <strong>Shënimet e versioneve</strong>. Zgjero një version për të parë çfarë ka ndryshuar. Zgjidh <strong>Ngarko më shumë</strong> për të parë versionet më të vjetra.",
-        "Në iPhone, iPad dhe Android, ndryshimet për pajisjen tuaj shfaqen një herë pas përditësimit të aplikacionit. Përdorni çelësin për të çaktivizuar shfaqjen automatike. Hapni <strong>Lajmet</strong> → <strong>Shënimet e versioneve</strong> për të lexuar shënimet ose për të riaktivizuar shfaqjen."
+        "Në iPhone, iPad dhe Android, ndryshimet për pajisjen tuaj shfaqen një herë pas përditësimit të aplikacionit. Përdorni çelësin për të çaktivizuar shfaqjen automatike. Hapni <strong>Lajmet</strong> → <strong>Shënimet e versioneve</strong> për të lexuar shënimet ose për të riaktivizuar shfaqjen.",
+        "Superpërdoruesit publikojnë lajme për të gjithë te <strong>Superpërdoruesit → Njoftimet</strong>. Nëse ngarkimi i figurës dështon, provoni përsëri në të njëjtin redaktues që të mos krijoni një draft të dytë. Kur mbyllni redaktuesin, ktheheni te faqja e listës ku ndodhet artikulli. Nëse lidhja e një artikulli nuk ngarkohet, provo përsëri për ta hapur artikullin në redaktues."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Ngjyrat</strong> për të zgjedhur një <strong>Temë</strong> për llogarinë tuaj. Shihni <themes>Zgjidh një temë</themes>.",
         "Te <strong>Stilet</strong>, zgjidhni <strong>Madhësia e tekstit</strong> ose <strong>Stili i navigimit</strong>. <strong>Klasik</strong> i liston bisedat e agjentit pranë bisedës. <strong>Pema</strong> i liston nën agjentin në menynë e majtë dhe i hap dokumentet si pemë.",
         "Kur aplikacioni e mbështet, ndryshoni <strong>Ikonën e aplikacionit</strong> te <strong>Stilet</strong>.",
-        "Për të ndryshuar gjuhën e Nessie, hapni menynë e llogarisë dhe zgjidhni <strong>Gjuha</strong>."
+        "Për të ndryshuar gjuhën e Nessie, hapni menynë e llogarisë dhe zgjidhni <strong>Gjuha</strong>.",
+        "Në faqet e internetit që ofrojnë vetëm ndihmë me shkrim, përdorni të njëjtin buton në shiritin e titullit për të hapur dhe mbyllur panelin e ndihmës."
       ],
       "after": [
         "<strong>Portretet e agjentëve</strong> cakton si vizatohen agjentët e ekipit tuaj. Shihni <portraits>portretet e agjentëve</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Zgjidhni cilat njoftime t’ju arrijnë",
       "text": [
-        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni."
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni. Në versionin ueb, nëse kaloni nga njëra faqe te tjetra ndërsa ruhet një ndryshim, do ta shihni në faqen e re sapo të ruhet."
       ],
       "items": [
         "Te <strong>Push</strong>, përdorni <strong>Push i aktivizuar</strong> për të kontrolluar dorëzimin, dhe zgjidhni llojet te <strong>Më njofto për</strong>. Shihni <kinds>çfarë dërgon çdo lloj</kinds>.",
         "Fikni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin e mesazheve jashtë njoftimeve push. Njoftimet për mesazhet direkte e shfaqin emrin e bisedës vetëm kur ai ndryshon nga emri i dërguesit.",
         "Kur shfaqet teksti i mesazhit, njoftimet për përgjigjet me më shumë se 20 fjalë mund të shfaqin një përmbledhje me një rresht të shkruar nga agjenti. Për përgjigjet më të shkurtra shfaqet teksti i mesazhit.",
-        "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari.",
+        "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari. Në versionin në ueb, nëse dilni nga fusha pa e plotësuar orën, rikthehet ora e mëparshme.",
         "Për një pauzë në të gjitha pajisjet tuaja Nessie, përdorni <strong>Modaliteti i fokusit</strong> → <strong>Ndalo shpërqendrimet</strong>. Ai pezullon njoftimet push, shenjat e aplikacionit dhe theksimin e të palexuarave derisa ta çaktivizoni.",
         "Në një shfletues të mbështetur, aktivizoni <strong>Njoftimet e shfletuesit</strong> dhe lejoni njoftimet kur shfletuesi pyet. Nëse i bllokuat më parë, ndryshoni lejen në cilësimet e shfletuesit."
       ]
@@ -70,7 +72,7 @@
       "title": "Heshtni ose aktivizoni përsëri një bisedë",
       "steps": [
         "Hapni bisedën dhe shkoni te <strong>Detajet</strong> → <strong>Njoftimet</strong>.",
-        "Aktivizoni <strong>Hesht këtë bisedë</strong>.",
+        "Aktivizoni <strong>Hesht këtë bisedë</strong>. Çelësi tregon zgjedhjen e ruajtur. Nuk ke pse të presësh që të rifreskohet lista e bisedave.",
         "Për ta zhbërë, kthehuni te cilësimet e bisedës ose hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong> → <strong>Bisedat e heshtura</strong> dhe shtypni <strong>Aktivizo zërin</strong> pranë saj."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Hapni menynë e llogarisë suaj dhe zgjidhni <strong>Cakto një status</strong>, ose <strong>Redakto statuset</strong> kur të keni një. Mund të hapni edhe <strong>Cilësimet tuaja</strong> → <strong>Statusi</strong>.",
-        "Për një status të zakonshëm, shtypni <strong>Në takim</strong>, <strong>I sëmurë</strong> ose <strong>Pushim</strong> pranë <strong>Shtim i shpejtë</strong>. Krijohet dhe ndizet.",
+        "Për një status të zakonshëm, shtypni <strong>Në takim</strong>, <strong>I sëmurë</strong> ose <strong>Pushim</strong> pranë <strong>Shtim i shpejtë</strong>. Nëse e keni ruajtur më parë këtë status, Nessie e aktivizon. Nëse lista nuk ngarkohet ose nuk rifreskohet, zgjidhni fillimisht <strong>Provo përsëri</strong>.",
         "Për një status tuajin, shtypni <strong>Status i ri</strong>, zgjidhni një <strong>Ikonë</strong>, shkruani një <strong>Etiketë</strong> dhe shtypni <strong>Shto statusin</strong>.",
-        "Te faqja e statusit, zgjidhni <strong>Pastro automatikisht</strong>: <strong>Kurrë</strong>, ose një kohë nga 15 minuta deri në 24 orë. Një status i ri caktohet të pastrohet pas 1 ore.",
-        "Ndizni <strong>Aktiv</strong> për ta shfaqur."
+        "Te faqja e statusit, zgjidhni <strong>Pastro automatikisht</strong>: <strong>Kurrë</strong>, ose një kohë nga 15 minuta deri në 24 orë. Një status i ri caktohet të pastrohet pas 1 ore. Nëse një ndryshim nuk ruhet në ueb, zgjidh <strong>Provo përsëri</strong>.",
+        "Në ueb aktivizoni <strong>Aktivizimin manual</strong>. Zgjedhja juaj ka përparësi ndaj orarit derisa ta hiqni ose të skadojë."
       ],
       "after": [
         "Vetëm një status mund të jetë i ndezur në çdo kohë. Statuset tuaja listohen edhe në menynë e llogarisë: zgjidhni një për ta shfaqur, ose përdorni <strong>Pastro statusin</strong> për ta hequr."
@@ -243,7 +245,8 @@
         "Shtypni <strong>Shto orar</strong>."
       ],
       "after": [
-        "Statusi ndizet vetë në orën e planifikuar. Fikja me dorë nuk e ndalon një orar që po ekzekutohet."
+        "Statusi ndizet vetë në orën e planifikuar. Fikja me dorë nuk e ndalon një orar që po ekzekutohet.",
+        "Nëse ruhen vetëm disa ditë, provoni përsëri. Nessie do t’i anashkalojë ditët e ruajtura tashmë. Nëse u hoqën vetëm disa ditë, provo përsëri për të hequr ditët e mbetura."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Ngarkoni temën tuaj",
       "text": [
-        "Administratorët e ekipit mund të shtojnë tema për ekipin e tyre. Administratorët e organizatës mund t’i shtojnë për një ekip ose për gjithë organizatën."
+        "Administratorët e ekipit mund të shtojnë tema për ekipin e tyre. Administratorët e organizatës mund t’i shtojnë për një ekip ose për gjithë organizatën. Në versionin në ueb, pamja paraprake mbyllet nëse humbet lejen për të ngarkuar tema për ekipin ose organizatën e zgjedhur."
       ],
       "steps": [
         "Te <strong>Ngjyrat</strong>, shtypni <strong>Ngarko temën time</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Llogaritë tuaja të lidhura",
       "text": [
-        "<strong>Llogaritë e lidhura</strong> liston hyrjet që keni te shërbime të tjera, me një skedë për çdo qëllim. Google ka faqen e vet, <strong>Google</strong>; shihni <googleGuide>Lidh Google Workspace</googleGuide>."
+        "<strong>Llogaritë e lidhura</strong> liston hyrjet që keni te shërbime të tjera, me një skedë për çdo qëllim. Google ka faqen e vet, <strong>Google</strong>; shihni <googleGuide>Lidh Google Workspace</googleGuide>.",
+        "Nëse një shërbim kërkon çelës ose token, vendoseni kur të lidhni burimin te cilësimet e tabelës. Llogaria do të shfaqet këtu. Nëse një listë nuk ngarkohet, zgjidhni opsionin për të provuar përsëri pranë mesazhit të gabimit. Mund t’i hapni ende llogaritë që janë ngarkuar."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Në fund të <strong>Profilit</strong>, ku Nessie juaj mbledh numra produkti, <strong>Ndihmo në përmirësimin e Nessie</strong> ka një çelës të vetëm: <strong>Ndaj numrat e produktit</strong>. Është i ndezur si parazgjedhje dhe vlen për shfletuesin ose aplikacionin që po përdorni."
       ],
       "items": [
-        "Numërohet: zonat e hapura, koha aktive, dërgimet e mesazheve të përfunduara ose të dështuara, krijimi i detyrave dhe dokumenteve, platforma dhe vendi afërsisht.",
+        "Nessie numëron sa herë hapen seksionet dhe mat kohën aktive sipas platformës dhe shtetit të përafërt. Në ueb dhe në aplikacionin për kompjuter numëron edhe përpjekjet e suksesshme dhe të pasuksesshme për të dërguar mesazhe e për të krijuar detyra dhe dokumente.",
         "Nuk përfshihet: emrat, identifikuesit e llogarisë ose të pajisjes, teksti i mesazheve, titujt e dokumenteve, adresat e faqeve ose vendndodhja e saktë.",
-        "Fikja e tij fshin numrat që nuk janë dërguar ende. Totalet ditore që janë bashkuar tashmë nuk mund të hiqen për një person të vetëm."
+        "Fikja e tij fshin numrat që nuk janë dërguar ende. Totalet ditore që janë bashkuar tashmë nuk mund të hiqen për një person të vetëm.",
+        "Nëse zgjedhja nuk ruhet, ndarja e të dhënave mbetet e çaktivizuar edhe kur ndërroni ekipin. Provoni ta ruani përsëri çaktivizimin para se të mbyllni aplikacionin ose skedën."
       ]
     }
   }

@@ -114,6 +114,7 @@
     "steps": [
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
       "Open het modelveld. Kies onder <strong>Jouw computers</strong> het model; een model van een server die je hebt toegevoegd, heet naar die server, zoals „Studio GPU · qwen3:8b”. Typen in het veld zoekt op beide namen.",
+      "Als Nessie om de grootte van het contextvenster vraagt, vul je het aantal tokens in dat voor dit model op deze computer is ingesteld en kies je <strong>Context opslaan</strong>.",
       "De keuze wordt vanzelf opgeslagen."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Als de browser niet opent, lees dan de rode melding in het dialoogvenster. Met <strong>Opnieuw controleren</strong> blijft de naam die je typte behouden en wordt de controle opnieuw uitgevoerd. Een computerupdate, een serververbinding en een accountprobleem hebben elk een andere melding.",
       "De verbinding werkt ook met gehoste Nessie: gehoste Nessie meldt zich niet aan bij OpenAI en ontvangt je ChatGPT-gegevens niet. Je computer moet aan blijven en verbonden zijn.",
       "Elke verbinding heeft haar eigen aanmelding. Afmelden verwijdert de gegevens van die verbinding van deze computer. Achtergrondwerk blijft uit totdat je dat uitdrukkelijk toestaat.",
-      "De modelkeuze geldt voor je privéagents die al deze verbinding gebruiken, inclusief je eigen keuzes voor Personal Assistant en Designer. Als een taak de verbinding gebruikt, wacht dan tot die klaar is en kies opnieuw. Een verbinding zonder modelkeuze behoudt de bestaande keuzes per agent.",
+      "De modelkeuze geldt voor je privéagents die al deze verbinding gebruiken, inclusief je eigen keuzes voor Personal Assistant en Designer. Als een taak de verbinding gebruikt, wacht dan tot die klaar is en kies opnieuw. Een verbinding zonder modelkeuze behoudt de bestaande keuzes per agent. Als de keuze of de lijst met modellen verandert, wacht dan tot Nessie de lijst heeft vernieuwd en kies opnieuw.",
       "Dezelfde modelbediening vind je via <strong>Admin</strong> › <strong>Computers</strong>: open de computer en zijn ChatGPT-abonnementen. Je accountgegevens en de verzoeken aan OpenAI blijven bij Nessie Computer wanneer je het model in Nessie wijzigt."
     ]
   },

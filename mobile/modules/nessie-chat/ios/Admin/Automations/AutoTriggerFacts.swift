@@ -133,6 +133,8 @@ import Foundation
       words = adminText("triggers.visibility.sentryFact")
     } else if trigger["visibility"].text == "private" {
       words = adminText("triggers.visibility.privateFact")
+    } else if trigger["type"].text == "manual" {
+      words = adminText("triggers.visibility.teamManualFact")
     } else if !readOnly, AutoTriggerState.canRun(trigger) {
       words = adminText("triggers.visibility.teamRunNowFact")
     } else {

@@ -4,10 +4,13 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
-import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext, type EntitySearchResponse } from '@nessie/schemas'
+import {
+  EMBEDDING_DIMENSIONS, privateAgentHomeKey, sharedAgentDmKey, type AuthorizedActionContext, type EntitySearchResponse,
+} from '@nessie/schemas'
 
 import { registerSearchRoutes } from '../src/routes/search.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { searchChannelsForViewer } from '../src/services/channel-directory.js'
 
 /**
  * Messages and rooms in `GET /api/v1/messaging/search` (ontology step 2, tranche T2; evals
@@ -137,7 +140,7 @@ const seed = async (prisma: PrismaClient) => {
   return {
     suffix, tag, org, ada, ben, cy, fern, dev, owen, teamA: a.team, teamB: b.team, ops, board, secret, dm, assistant,
     weekly, sibling, readable, twins, bait, czech, czechTwin, german, meaning, meaningTwin, root, reply, restricted,
-    paCanary, weeklyPost, actor, cleanup,
+    paCanary, weeklyPost, actor, cleanup, room, a,
   }
 }
 
@@ -329,6 +332,62 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
       [w.dm.channel.id])
     const misspelt = await search(ben(), { query: 'incidnet notes', kinds: 'channel' })
     assert.ok(ids(misspelt).includes(w.ops.channel.id))
+  })
+
+  await t.test('an agent rename changes the matched words and title of the same direct chat', async () => {
+    const organizationId = w.org.id
+    const teamId = w.teamA.id
+    const userId = w.ben.id
+    const agent = await prisma.agent.create({ data: {
+      organizationId, teamId, name: 'Antiquequartz', ownerUserId: userId, visibility: 'private',
+    } })
+    const { channel } = await w.room(w.a, agent.name, {
+      type: 'dm', visibility: 'private',
+      dmKey: privateAgentHomeKey({ agentId: agent.id, organizationId, ownerUserId: userId }),
+      agentBindings: { create: { agentId: agent.id } },
+    }, [userId])
+    const name = 'Nebulakite'
+    await prisma.agent.update({ where: { id: agent.id }, data: { name } })
+    const params = { query: name, kinds: 'channel', mode: 'lexical' }
+    const result = await search(ben(), params)
+    assert.deepEqual(ids(result), [channel.id])
+    assert.equal(result.hits[0]?.card.title, name)
+    assert.equal(result.hits[0]?.card.destination, `/channels/${channel.id}`)
+    assert.deepEqual(result.hits[0]?.passage, { text: name, field: 'name', label: null })
+    assert.deepEqual(ids(await search(ben(), { ...params, query: 'Nebulakiet' })), [channel.id])
+    assert.deepEqual(ids(await search(ben(), { ...params, query: agent.name })), [])
+    assert.deepEqual(ids(await search(w.actor(w.owen.id, teamId, true), params)), [])
+    const [entry] = await searchChannelsForViewer(prisma, {
+      organizationId, teamId, userId, isOrganizationAdmin: false, actorContext: ben(),
+    }, { query: name })
+    assert.ok(entry?.access === 'full')
+    assert.equal(entry.channel.label, name)
+
+    await prisma.channel.update({ where: { id: channel.id }, data: { label: 'Wintergarden', slug: 'wintergarden' } })
+    assert.deepEqual(ids(await search(ben(), params)), [])
+    assert.deepEqual(ids(await search(ben(), { ...params, query: 'Wintergarden' })), [channel.id])
+  })
+
+  await t.test('a shared home needs both a visible agent and a one-to-one room to use the agent name', async () => {
+    const organizationId = w.org.id
+    const teamId = w.teamA.id
+    const userId = w.ben.id
+    const agent = await prisma.agent.create({ data: {
+      organizationId, teamId, name: 'Cobaltfinch', visibility: 'team', ownerUserId: w.ada.id,
+    } })
+    const { channel } = await w.room(w.a, 'Honeysuckle', {
+      type: 'dm', visibility: 'private',
+      dmKey: sharedAgentDmKey({ agentId: agent.id, organizationId, teamId, userId }),
+      agentBindings: { create: { agentId: agent.id } },
+    }, [userId])
+    const params = { query: agent.name, kinds: 'channel', mode: 'lexical' }
+    assert.deepEqual(ids(await search(ben(), params)), [channel.id])
+    await prisma.channelMember.create({ data: { channelId: channel.id, userId: w.cy.id } })
+    assert.deepEqual(ids(await search(ben(), params)), [])
+    await prisma.channelMember.deleteMany({ where: { channelId: channel.id, userId: w.cy.id } })
+    await prisma.agent.update({ where: { id: agent.id }, data: { visibility: 'private' } })
+    assert.deepEqual(ids(await search(ben(), params)), [])
+    assert.deepEqual(ids(await search(ben(), { ...params, query: channel.label })), [channel.id])
   })
 
   await t.test('hidden rooms that match better never push a readable room off the page', async () => {

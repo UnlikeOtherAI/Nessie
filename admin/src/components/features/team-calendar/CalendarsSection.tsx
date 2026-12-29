@@ -3,8 +3,10 @@ import { NESSIE_CALENDAR_NAME_MAX, type NessieCalendar } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useProjects } from '../../../facades/projects/hooks'
-import { useNessieCalendarActions } from '../../../facades/team-calendar/nessie-calendars'
+import { useCalendarDirectory, useNessieCalendarActions } from '../../../facades/team-calendar/nessie-calendars'
 import { Input, Select } from '../../shared/FormControls'
+import { FormField } from '../../shared/FormField'
+import { QueryState } from '../../shared/QueryState'
 
 /**
  * Calendars kept in Nessie, below the grid (docs/standards/nessie-calendars.md):
@@ -12,10 +14,9 @@ import { Input, Select } from '../../shared/FormControls'
  * and removal (which asks first), and the reader's own for somebody with no
  * Google or Outlook calendar. Their events are in the grid above.
  */
-export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName, onAddEvent }: {
+export const CalendarsSection = ({ calendars, teamId, calendarName, onAddEvent }: {
   calendars: readonly NessieCalendar[]
-  /** The reader has a Google or Microsoft calendar connected, so needs none of their own here. */
-  hasProviderCalendar: boolean
+  teamId: string | null
   calendarName: (calendar: NessieCalendar) => string
   onAddEvent: (calendar: NessieCalendar) => void
 }) => {
@@ -29,8 +30,15 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
   const [failed, setFailed] = useState(false)
   const shared = calendars.filter((calendar) => calendar.kind !== 'person')
   const own = calendars.find((calendar) => calendar.mine)
+  // Only a confirmed empty account list is a reason to offer a personal calendar.
+  const directory = useCalendarDirectory(own ? null : teamId)
   const busy = createCalendar.isPending || renameCalendar.isPending || removeCalendar.isPending
-  const openProjects = (projects.data ?? []).filter((project) => !project.archivedAt)
+  const openProjects = projects.isError ? [] : (projects.data ?? [])
+    .filter(project => !project.archivedAt && project.viewerCanWrite !== false)
+  // A select without its selected option would show the whole team while still sending a project ID.
+  const unavailable = Boolean(projectId) && !openProjects.some(project => project.id === projectId)
+  const canCreate = !busy && !projects.isPending && !unavailable && !(projectId && projects.isFetching)
+    && Boolean(name.trim())
 
   /** Run one change; a refusal is said once, under the section, and the next change that works clears it. */
   const run = async (change: () => Promise<unknown>, after?: () => void) => {
@@ -45,7 +53,7 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
   const create = (event: FormEvent) => {
     event.preventDefault()
     const trimmed = name.trim()
-    if (!trimmed) return
+    if (!canCreate) return
     void run(() => createCalendar.mutateAsync(projectId
       ? { kind: 'project', name: trimmed, projectId } : { kind: 'team', name: trimmed }), () => setName(''))
   }
@@ -60,14 +68,21 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
             <p className="tcal-yours-line">{t('nessie.ownKept')}</p>
             <button className="admin-button" onClick={() => onAddEvent(own)} type="button">{t('nessie.addEvent')}</button>
           </div>
-        ) : hasProviderCalendar ? null : (
-          <div className="tcal-yours-step">
-            <p className="tcal-yours-line">{t('nessie.keepOwnHelp')}</p>
-            <button className="admin-button admin-button-primary" disabled={busy}
-              onClick={() => void run(() => createCalendar.mutateAsync({ kind: 'person' }))} type="button">
-              {t('nessie.keepOwn')}
-            </button>
-          </div>
+        ) : (
+          <QueryState className="py-1" errorLabel={t('nessie.accountsFailed')} loadingLabel={t('nessie.accountsLoading')}
+            query={{ isLoading: directory.isPending || directory.isFetching,
+              isError: directory.isError || !Array.isArray(directory.data?.accounts), refetch: directory.refetch }}
+            retryLabel={t('nessie.retryAccounts')}>
+            {() => directory.data?.accounts.length === 0 ? (
+              <div className="tcal-yours-step">
+                <p className="tcal-yours-line">{t('nessie.keepOwnHelp')}</p>
+                <button className="admin-button admin-button-primary" disabled={busy}
+                  onClick={() => void run(() => createCalendar.mutateAsync({ kind: 'person' }))} type="button">
+                  {t('nessie.keepOwn')}
+                </button>
+              </div>
+            ) : null}
+          </QueryState>
         )}
       </div>
       <div className="tcal-calendars-manage">
@@ -123,20 +138,24 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
         <form className="tcal-calendars-new" onSubmit={create}>
           <label className="tcal-timeoff-field">
             <span>{t('nessie.new')}</span>
-            <Input autoComplete="off" maxLength={NESSIE_CALENDAR_NAME_MAX} onChange={(event) => setName(event.target.value)}
+            <Input autoComplete="off" disabled={busy} maxLength={NESSIE_CALENDAR_NAME_MAX}
+              onChange={(event) => setName(event.target.value)}
               placeholder={t('nessie.name')} value={name} />
           </label>
-          <label className="tcal-timeoff-field">
-            <span>{t('nessie.for')}</span>
-            <Select onChange={(event) => setProjectId(event.target.value)} value={projectId}>
+          <FormField label={t('nessie.for')} error={unavailable ? t('nessie.projectMissing') : undefined}>
+            <Select disabled={busy || projects.isPending} onChange={(event) => setProjectId(event.target.value)}
+              value={projectId}>
+              {unavailable ? <option disabled value={projectId}>{t('nessie.kind.project')}</option> : null}
               <option value="">{t('nessie.forTeam')}</option>
               {openProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
             </Select>
-          </label>
-          <button className="admin-button admin-button-primary" disabled={busy || !name.trim()} type="submit">
+          </FormField>
+          <button className="admin-button admin-button-primary" disabled={!canCreate} type="submit">
             {t('nessie.create')}
           </button>
         </form>
+        <QueryState className="py-1" errorLabel={t('nessie.projectsFailed')} loadingLabel={t('nessie.projectsLoading')}
+          query={projects} retryLabel={t('tryAgain')}>{() => null}</QueryState>
         {failed ? <p className="tcal-yours-line tcal-error" role="alert">{t('nessie.failed')}</p> : null}
       </div>
     </section>

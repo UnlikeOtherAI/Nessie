@@ -70,13 +70,13 @@
     "steps": [
       "Nyissa meg a <strong>Dev → Gépek</strong> oldalt, és válassza ki a klónt tartalmazó gépet.",
       "Nyomja meg az <strong>Új munkamenet</strong> gombot az oldal tetején.",
-      "Ha a számítógép modelleket jelenít meg, az új munkamenet ablakában válaszd ki a modellt és a következtetés szintjét. A lehetőségek a bejelentkezett fióktól és a hozzáférési beállításoktól függenek.",
-      "Válasszon egy <strong>Mappát</strong> — a Nessie Computer <strong>Hozzáférés</strong> részében hozzáadott mappák közül —, és ha a munka mélyebben van benne, egy <strong>Almappát</strong>, például <code>apps/web</code>.",
+      "Ha a számítógép modelleket jelenít meg, az új munkamenet ablakában válaszd ki a modellt és a következtetés szintjét. A lehetőségek a bejelentkezett fióktól és a hozzáférési beállításoktól függenek. Ha a kiválasztott programozóügynök már nem érhető el, a munkamenet indítása előtt válassz másikat.",
+      "Válasszon egy <strong>Mappát</strong> — a Nessie Computer <strong>Hozzáférés</strong> részében hozzáadott mappák közül —, és ha a munka mélyebben van benne, egy <strong>Almappát</strong>, például <code>apps/web</code>. Ha a mappák nem töltődnek be, próbálja újra. Ha a kiválasztott mappa már nem érhető el, a munkamenet indítása előtt válasszon másikat.",
       "Írja le a feladatot a <strong>Mit tegyen a Codex?</strong> alatt, és nyomja meg az <strong>Indítás</strong> gombot.",
       "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."
     ],
     "assistant": "Válassza ki a Személyi asszisztens modelljét a <strong>About → Model</strong> alatt. Ha a modell helyi gépen fut, ellenőrizze, hogy a gép online van-e. Ha a kódolási munkamenethez jóváhagyás kell, vagy a Nessie nem tudja megállapítani, elindult-e, válassza az <strong>Open the conversation</strong> lehetőséget, és nézze meg az asszisztens válaszát, mielőtt újra indítana.",
-    "before": "Engedélyezd a Személyi asszisztensedet a számítógépen az <strong>Ügynökök</strong> alatt. Ha az <strong>Új munkamenet</strong> nem érhető el, kövesd a számítógép oldalán megjelenő üzenetet. Hozz vissza online állapotba egy offline számítógépet, folytass egy szüneteltetett számítógépet a Nessie Computerben, vagy adj hozzá hiányzó engedélyezett mappát. Ha az indítási kérés nem érte el a Nessie-t, és a párbeszédpanel a <strong>Újrapróbálás</strong> lehetőséget kínálja, használd ugyanannak a kérésnek az újrapróbálására. Ha a számítógép nem tudja megnyitni a mappát, javítsd az almappát, vagy válassz másik mappát, majd indítsd újra a munkamenetet."
+    "before": "Engedélyezd a Személyi asszisztensedet a számítógépen az <strong>Ügynökök</strong> alatt. Ha az <strong>Új munkamenet</strong> nem érhető el, kövesd a számítógép oldalán megjelenő üzenetet. Hozz vissza online állapotba egy offline számítógépet, folytass egy szüneteltetett számítógépet a Nessie Computerben, vagy adj hozzá hiányzó engedélyezett mappát. Ha a Nessie nem igazolja vissza az indítást, a mezők csak olvashatók. Ugyanazt a kérést az <strong>Újrapróbálás</strong> lehetőséggel küldheted el újra. Ha a számítógép nem tudja megnyitni a mappát, javítsd az almappát, vagy válassz másik mappát, majd indítsd újra a munkamenetet."
   },
   "answer": {
     "title": "Válaszoljon arra, amit a munkamenet kér",
@@ -218,7 +218,7 @@
       "<strong>A szabályok a számítógépen élnek.</strong> A mappákat, programokat, weboldalakat és helyi alkalmazásokat csak a Nessie Computerben állítják be, máshol nem. A Nessie dönti el, mely személyek és ügynökök használhatják a számítógépet a csapaton belül.",
       "<strong>A terminálokat nézni lehet, írni nem.</strong> Egy sima parancsablak élő képernyőjét a Nessie mutatja; a Nessie-ből senki sem írhat bele.",
       "<strong>Minden csapat önálló.</strong> Egy számítógép, amely az egyik csapathoz tartozik, soha nem jelenik meg egy másikban, még ugyanannak a személynek sem.",
-      "<strong>A figyelés nem indít el semmit.</strong> Nyisd meg a munkamenetet az állapotának ellenőrzéséhez. Ha a számítógép nem válaszol, várd meg, amíg újracsatlakozik, mielőtt bemenetet küldenél. Ha a munkamenet felajánlja, használd a <strong>Bezárás</strong> lehetőséget a munkamenet befejezéséhez."
+      "<strong>A figyelés nem indít el semmit.</strong> Nyisd meg a munkamenetet az állapotának ellenőrzéséhez. Ha a számítógép nem válaszol, várd meg, amíg újracsatlakozik, mielőtt bemenetet küldenél. Ha a munkamenet felajánlja, használd a <strong>Bezárás</strong> lehetőséget a munkamenet befejezéséhez. A Nessie-ben csak az zárhat le munkamenetet, aki csatlakoztatta a számítógépet, és csak akkor, ha a munkamenetet a Nessie indította."
     ],
     "more": "A jegyek, gépek és a T3 Code követéséhez lásd: <dev>Dev</dev>. Hogy a Nessie Computer hogyan őrzi a gép biztonságát: <computers>Nessie Computer</computers>. A telepítéshez lásd: <setup>Nessie Computer beállítása</setup>."
   },

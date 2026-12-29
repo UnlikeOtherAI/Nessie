@@ -5,7 +5,8 @@
       "text": [
         "Když otevřete adresu Nessie svého týmu, začnete v <strong>Kanálech</strong>. Na počítači se mezi oblastmi pohybujete pomocí navigace vlevo, na telefonu pomocí karet dole. V prohlížeči telefonu zkontrolujte <strong>Další</strong>, pokud některou kartu nevidíte.",
         "Vraťte se do <strong>Kanálů</strong>, abyste <conversations>pokračovali v konverzaci</conversations>, otevřete <strong>Projekty</strong>, abyste <projects>našli projekt</projects>, nebo otevřete <strong>Dokumenty</strong>, abyste <documents>našli soubor</documents>.",
-        "Pomocí <strong>Posledních kanálů</strong> se vrátíte ke konverzaci, kterou jste navštívili. Na počítači použijte v horní liště <strong>Zpět</strong> a <strong>Vpřed</strong>, abyste prošli svou cestu zpátky."
+        "Pomocí <strong>Posledních kanálů</strong> se vrátíte ke konverzaci, kterou jste navštívili. Na počítači použijte v horní liště <strong>Zpět</strong> a <strong>Vpřed</strong>, abyste prošli svou cestu zpátky.",
+        "Když na webu přejdete na jinou stránku, Nessie zruší čekající oznámení názvu předchozí stránky pro čtečku obrazovky. Pokud se nová stránka ještě načítá, Nessie počká, až se zobrazí její nadpis, a pak ho oznámí."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "Zvonek <strong>Upozornění</strong> ukazuje, co vyžaduje vaši pozornost, například zmínky, pozvánky a žádosti o schválení. Na počítači jej vyberte v horní liště a zobrazte si poslední upozornění, potom zvolte <strong>Zobrazit vše</strong> pro celý seznam. Na telefonu přejděte do <strong>Kanálů</strong> a klepnutím na zvonek v záhlaví seznam otevřete."
       ],
       "items": [
-        "Otevřením upozornění jej označíte jako přečtené a přejdete na položku, které se týká.",
-        "Na stránce <strong>Upozornění</strong> zvolte <strong>Jen nepřečtená</strong>, abyste viděli, co zbývá. Volbou <strong>Označit vše jako přečtené</strong> vymažete všechna nepřečtená upozornění najednou."
+        "Otevřením upozornění jej označíte jako přečtené a přejdete na položku, které se týká. Pokud se v aplikaci pro iOS nepodaří upozornění označit jako přečtené, zkuste to znovu tlačítkem pod ním. Pokud po chybě v systému Android zůstane upozornění nepřečtené, zkuste to znovu přímo u něj. Odkaz se znovu neotevře.",
+        "Na stránce <strong>Upozornění</strong> zvolte <strong>Jen nepřečtená</strong>, abyste viděli, co zbývá. Volbou <strong>Označit vše jako přečtené</strong> vymažete všechna nepřečtená upozornění najednou. Po změně filtru se jako první zobrazí nejnovější upozornění. Když všechna upozornění označíte jako přečtená, seznam nepřečtených upozornění se vrátí na první stránku. Pokud vidíte nepřečtená upozornění, můžete je všechna označit jako přečtená, i když se nezobrazuje jejich počet. Když se to nepodaří, zkuste to znovu ve stejném seznamu."
       ],
       "after": [
+        "Pokud si na jiném zařízení přečtete všechna upozornění z předchozí stránky, Nessie na webu zobrazí nejnovější nepřečtená upozornění. V mobilní aplikaci po obnovení seznamu nepřečtených upozornění zmizí nedávná upozornění, která jste si přečetli na jiném zařízení. Pokud se v systému Android nepodaří načíst další upozornění, vlákna nebo dokončené spouštěče, zkuste to znovu na konci seznamu. O své místo nepřijdete.",
         "Nepřečtené konverzace a odpovědi najdete v části <inbox>Doručená pošta</inbox> nahoře v <strong>Kanálech</strong>. Ovládání popisuje stránka <conversations>čtení a správa konverzací</conversations>, upozornění nastavíte ve <settings>Vašem nastavení</settings>."
       ]
     },

@@ -27,7 +27,7 @@
       "Valitse <strong>Projektit</strong>-kohdasta <strong>Uusi projekti</strong>.",
       "Anna sille <strong>Nimi</strong>.",
       "Valitse sen <strong>Näkyvyys</strong>: <strong>Julkinen</strong> tai <strong>Suojattu</strong>. Voit muuttaa tätä myöhemmin.",
-      "Valitse <strong>Luo projekti</strong>."
+      "Valitse <strong>Luo projekti</strong>. Kentät ovat lukittuina tallennuksen ajan. Jos tallennus epäonnistuu, voit muokata syöttämiäsi tietoja ja yrittää uudelleen."
     ],
     "after": [
       "Uudessa projektissa on yksi taulu, <strong>Päätaulu</strong>, sarakkeineen Tehtävänä, Työn alla, Tarkistus ja Valmis sekä tikettityypeineen Bug, Feature ja Epic. Nimeä minkä tahansa uudelleen tai muuta niitä; katso <boards>Taulut ja tiketit</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nimi, kuvaus ja kuva",
     "text": [
-      "Muuta projektin <strong>Nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong> kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Projektin rivin valikko kohdassa <strong>Projektit</strong> avaa saman sivun kohdalla <strong>Projektin asetukset</strong>. Muutokset tallentuvat, kun teet ne."
+      "Muuta projektin <strong>Nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong> kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Projektin rivin valikko kohdassa <strong>Projektit</strong> avaa saman sivun kohdalla <strong>Projektin asetukset</strong>. Muutokset tallentuvat, kun teet ne.",
+      "Verkkoversiossa <strong>Yritä uudelleen</strong> lähettää uudelleen vain projektin tallentamattomat muutokset."
     ],
     "steps": [
       "Avaa projektin <strong>Asetukset</strong> → <strong>Yleiset</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arkistoi projekti",
     "steps": [
-      "Avaa <strong>Projektit</strong>-kohdassa projektin rivin valikko.",
+      "Avaa <strong>Projektit</strong>-kohdassa projektin rivin valikko. Vain projektin jäsenet ja organisaation ylläpitäjät voivat arkistoida tai palauttaa projektin.",
       "Valitse <strong>Arkistoi projekti</strong> ja vahvista painamalla <strong>Arkistoi projekti</strong>."
     ],
     "after": [
-      "Arkistoitu projekti siirtyy <strong>Arkistoidut projektit</strong> -kohtaan luettelon alareunaan. Kaikki siinä voi yhä lukea, mutta kukaan ei voi muokata sitä tai lisätä dokumentteja, tauluja tai kojelautoja, ja sen kojelaudat säilyttävät datansa. Palauttaaksesi sen avaa rivin valikko siellä ja valitse <strong>Palauta</strong>."
+      "Arkistoitu projekti siirtyy <strong>Arkistoidut projektit</strong> -kohtaan luettelon alareunaan. Kaikki siinä voi yhä lukea, mutta kukaan ei voi muokata sitä tai lisätä dokumentteja, tauluja tai kojelautoja, ja sen kojelaudat säilyttävät datansa. Palauttaaksesi sen avaa rivin valikko siellä ja valitse <strong>Palauta</strong>. Kun Nessie on vahvistanut muutoksen, sitä ei tarvitse tehdä uudelleen, vaikka projektiluettelon päivitys epäonnistuisi."
     ]
   },
   "delete": {

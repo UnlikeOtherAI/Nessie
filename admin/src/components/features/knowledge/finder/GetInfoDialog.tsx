@@ -43,11 +43,11 @@ export type GetInfoTarget =
 type GetInfoDialogProps = {
   onClose: () => void
   /** Opens the sharing surface for this item; absent where there is none. */
-  onSharing?: () => void
+  onSharing?: (info: KnowledgeItemInfo) => void
   onRetryIndexing?: () => void
   /** Browse to one of the segments of the "Where" line. */
   onBrowseHome?: (input: { spaceId: string; folderId: string | null }) => void
-  onOpenTicket?: (taskId: string) => void
+  onOpenTicket?: (taskId: string, projectId: string) => void
   open: boolean
   target: GetInfoTarget
 }
@@ -135,6 +135,38 @@ const sharingLine = (info: KnowledgeItemInfo): string => {
   }
 }
 
+type LinkRead = ReturnType<typeof useDocumentPublicLink>
+
+const SharingInfo = ({ info, query }: { info: KnowledgeItemInfo; query?: LinkRead }) => {
+  const { t: content } = useTranslation('knowledgeContent')
+  if (!query) return <div>{sharingLine(info)}</div>
+
+  const read = query.data
+  const link = read?.link
+  const opens = publicLinkOpens(read)
+  const team = info.access.mode === 'space' && info.access.visibility === 'organization'
+  const personal = info.access.mode === 'personal' && info.access.shareCount === 0
+  const unavailable = read?.blockedBy || link?.download?.available === false
+  // A link restricted to one email address is neither public nor owner-only.
+  const audience = opens && team ? content('publicLinks.teamAndLink')
+    : opens && personal ? content('publicLinks.youAndLink')
+      : personal && link ? null : sharingLine(info)
+  return (
+    <QueryState className="py-1" errorLabel={content('publicLinks.loadFailed')}
+      loadingLabel={content('publicLinks.loadingSharing')}
+      query={{ isError: query.isError, isLoading: query.isPending || query.isFetching, refetch: query.refetch }}
+      retryLabel={content('publicLinks.retryLink')}>
+      {() => <>
+        {audience ? <div>{audience}</div> : null}
+        {opens && !team && !personal ? <div>{content('publicLinks.alsoPublic')}</div> : null}
+        {link ? <div>{content('publicLinks.shared')}</div> : null}
+        {link && unavailable ? <div>{content('publicLinks.unavailable')}</div>
+          : link?.download?.mode === 'email' ? <div>{content('downloads.email')}</div> : null}
+      </>}
+    </QueryState>
+  )
+}
+
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <>
     <dt className="text-[color:var(--tx3)]">{label}</dt>
@@ -147,23 +179,20 @@ const InfoBody = ({
   onBrowseHome,
   onOpenTicket,
   onRetryIndexing,
-  sharedByLink,
-  linkOpens,
+  link,
 }: {
   info: KnowledgeItemInfo
   onBrowseHome?: GetInfoDialogProps['onBrowseHome']
   onOpenTicket?: GetInfoDialogProps['onOpenTicket']
   onRetryIndexing?: () => void
-  sharedByLink?: boolean
-  linkOpens: boolean
+  link?: LinkRead
 }) => {
   const { t } = useTranslation('knowledgeFinder')
-  const { t: documentsT } = useTranslation('knowledgeContent')
   const family = familyOf(info)
   const containsLine = contains(info)
   const search = searchLine(info)
-  const teamAndLink = linkOpens && info.access.mode === 'space' && info.access.visibility === 'organization'
-  const youAndLink = linkOpens && info.access.mode === 'personal' && info.access.shareCount === 0
+  const { taskId } = info
+  const { projectId } = info.home
   const resolveActor = useActorNames()
   const sizeSuffix = info.kind === 'folder' || info.kind === 'space'
     ? finderText((info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets) === 1 ? 'infoItems_one' : 'infoItems_other', ' for {{count}} items', { count: info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets })
@@ -208,11 +237,11 @@ const InfoBody = ({
             </button>
           </Row>
         ) : null}
-        {info.taskId ? (
+        {taskId && projectId && onOpenTicket ? (
           <Row label={t('infoTicket')}>
             <button
               className="text-left text-[color:var(--accent)] hover:underline"
-              onClick={() => onOpenTicket?.(info.taskId as string)}
+              onClick={() => onOpenTicket(taskId, projectId)}
               type="button"
             >
               {t('openFolderTicket')}
@@ -244,10 +273,7 @@ const InfoBody = ({
           </Row>
         ) : null}
         <Row label={t('infoSharing')}>
-          <div>{teamAndLink ? documentsT('publicLinks.teamAndLink')
-            : youAndLink ? documentsT('publicLinks.youAndLink') : sharingLine(info)}</div>
-          {linkOpens && !teamAndLink && !youAndLink ? <div>{documentsT('publicLinks.alsoPublic')}</div> : null}
-          {sharedByLink ? <div>{documentsT('publicLinks.shared')}</div> : null}
+          <SharingInfo info={info} query={link} />
         </Row>
       </dl>
     </div>
@@ -268,7 +294,7 @@ export const GetInfoDialog = ({
   const spaceQuery = useSpaceInfo(target.kind === 'space' && open ? target.spaceId : undefined)
   const link = useDocumentPublicLink(target.kind === 'page' && open && target.sharedByLink ? target.pageId : undefined)
   const query = target.kind === 'page' ? pageQuery : spaceQuery
-  const info = query.data
+  const info = query.isPlaceholderData || query.isError ? undefined : query.data
   const unavailable = query.isFetched && !query.isFetching && info === null
 
   return (
@@ -277,13 +303,13 @@ export const GetInfoDialog = ({
         className="py-6"
         errorLabel={t('getInfoLoadError')}
         loadingLabel={t('getInfoLoading')}
-        query={{ isError: query.isError || unavailable, isLoading: query.isLoading, refetch: query.refetch }}
+        query={{ isError: query.isError || unavailable, isLoading: query.isLoading || query.isPlaceholderData,
+          refetch: query.refetch }}
       >
         {() => (info ? (
           <InfoBody
             info={info}
-            linkOpens={publicLinkOpens(link.data)}
-            sharedByLink={target.kind === 'page' && target.sharedByLink}
+            link={target.kind === 'page' && target.sharedByLink ? link : undefined}
             onBrowseHome={onBrowseHome}
             onOpenTicket={onOpenTicket}
             // Offered only where retrying is a real answer: a pipeline that
@@ -297,10 +323,10 @@ export const GetInfoDialog = ({
       </QueryState>
 
       <div className="flex justify-end gap-2 pt-5">
-        {onSharing ? (
+        {onSharing && info ? (
           <button
             className="admin-button admin-button-secondary"
-            onClick={onSharing}
+            onClick={() => onSharing(info)}
             type="button"
           >
             {t('sharingMenu')}

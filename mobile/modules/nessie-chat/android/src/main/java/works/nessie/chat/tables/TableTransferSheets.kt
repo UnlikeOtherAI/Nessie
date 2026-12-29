@@ -6,8 +6,9 @@ import kotlinx.coroutines.launch
 import works.nessie.ui.*
 
 /** What a table's page holds for Import rows and Export. */
-internal class TableTransfersState(session: PageSession) {
-    val importer = TableImportModel(session)
+internal class TableTransfersState(private val session: PageSession) {
+    var importer by mutableStateOf(TableImportModel(session))
+        private set
     val export = TableExportModel(session)
     val history = TableHistoryModel(session)
     var showHistory by mutableStateOf(false)
@@ -15,12 +16,13 @@ internal class TableTransfersState(session: PageSession) {
     var showExport by mutableStateOf(false)
 
     fun openImport(detail: TableDetail, projectId: String?) {
-        importer.start(detail, projectId, detail.limits.maxRows)
+        importer = TableImportModel(session, detail, projectId)
         showImport = true
     }
 
-    fun openExport(model: TablePageModel, target: TableExportTarget? = null) {
-        export.prepare(model.parts.isNarrowed || model.parts.summary != null, target)
+    fun openExport(model: TablePageModel, search: String, target: TableExportTarget? = null) {
+        val detail = model.detail ?: return
+        export.prepare(TableExportView(detail.table.key, model.parts, search, model.liveKeys), target)
         showExport = true
     }
 }
@@ -29,17 +31,17 @@ internal class TableTransfersState(session: PageSession) {
  * `showAsTable` is the item of a page too narrow to show the grid by itself. */
 internal fun transferMenu(
     session: PageSession, model: TablePageModel, transfers: TableTransfersState, projectId: String?,
-    showAsTable: NessieMenuItem?, selectAll: () -> Unit,
+    showAsTable: NessieMenuItem?, search: String, selectAll: () -> Unit,
 ): List<List<NessieMenuItem>> {
     val detail = model.detail ?: return emptyList()
     if (detail.table.deletedAt != null) return emptyList()
     val export = NessieMenuItem(session.tables("page.export"), icon = NessieIconName.Download) {
-        transfers.openExport(model)
+        transfers.openExport(model, search)
     }
     val history = NessieMenuItem(session.tables("page.history"), icon = NessieIconName.History) {
         transfers.showHistory = true
     }
-    val picking = if (model.parts.summary != null || model.rows.isEmpty()) emptyList() else listOf(
+    val picking = if (!model.canSelectRows(search)) emptyList() else listOf(
         NessieMenuItem(session.tables("selection.all"), icon = NessieIconName.Check, onClick = selectAll),
     )
     val showing = listOfNotNull(showAsTable)
@@ -92,21 +94,22 @@ internal fun TableTransferSheets(
         confirm = NessieSheetAction(
             title = if (export.busy) session.tables("transfer.export.preparing")
             else session.tables("transfer.export.export"),
-            enabled = !export.busy,
+            enabled = !export.busy && !export.selectionTooLarge,
             isLoading = export.busy,
         ) {
             scope.launch {
-                val file = export.run(detail, model.query(), context.cacheDir) ?: return@launch
+                val file = export.run(detail, context.cacheDir) ?: return@launch
                 transfers.showExport = false
                 if (session.active()) context.shareTableFile(file, tableExportMime(export.format))
             }
         },
     ) {
+        val view = export.view ?: return@NessieSheet
         TableExportForm(
             session, export, detail,
-            narrowed = model.parts.isNarrowed || model.parts.summary != null,
-            total = model.total,
-            summarised = model.parts.summary != null,
+            offersViewExport = view.parts.offersViewExport,
+            total = model.exportTotal(view),
+            summarised = view.parts.summary != null,
         )
     }
 }

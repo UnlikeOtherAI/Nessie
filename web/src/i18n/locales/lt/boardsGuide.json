@@ -10,8 +10,9 @@
     "items": [
       "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Lentos</strong>. Kiekviena lenta išvardijama po juo; projekto numatytoji lenta atsidaro pirmoji.",
       "Telefone atidarykite projektą; lentos rodomos juostoje viršuje. Žr. <phone>Lentos ir projektai telefone</phone>.",
-      "<strong>Kurti naują</strong> → <strong>Užduotis</strong> prideda užduotį bet kuriam projektui ir lentai iš bet kurios programos vietos.",
-      "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje."
+      "<strong>Kurti naują</strong> → <strong>Užduotis</strong> rodoma, jei galite pridėti užduočių prie aktyvaus projekto. Pasirinkite projektą ir lentą bet kurioje programos vietoje. Jei kurio nors sąrašo nepavyksta įkelti, bandykite dar kartą neužverdami juodraščio.",
+      "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje.",
+      "Žiniatinklyje <strong>Nauja užduotis</strong> rodoma įkėlus lentą, į kurią galite įtraukti užduočių. Atvėrus kortelę lentoje, pirmiausia rodomas skirtukas <strong>Išsami informacija</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Projektų sąraše šalia <strong>Lentos</strong> pasirinkite <strong>+</strong>. Taip pat galite naudoti <strong>Konfigūruoti</strong> → <strong>Nauja lenta…</strong> bet kurioje lentoje arba <strong>Nauja lenta</strong> projekto <strong>Nustatymai</strong> → <strong>Lentos</strong> skiltyje.",
       "Suteikite <strong>Pavadinimą</strong> ir, jei norite, piktogramą. Piktograma rodo, kaip lenta atrodo projektų sąraše.",
-      "Skiltyje <strong>Stulpeliai</strong> pradėkite nuo numatytųjų stulpelių arba nukopijuokite kitos lentos stulpelius.",
-      "Pasirinkite <strong>Sukurti lentą</strong>. Atsidaro nauja lenta."
+      "Skiltyje <strong>Stulpeliai</strong> pradėkite nuo numatytųjų stulpelių arba nukopijuokite kitos aktyvios šio projekto lentos stulpelius.",
+      "Pasirinkite <strong>Sukurti lentą</strong>. Atsidaro nauja lenta. Įrašant duomenis laukai užrakinami. Jei įrašyti nepavyksta, galite pakeisti įvestus duomenis ir bandyti dar kartą."
     ]
   },
   "boardSettings": {
     "title": "Lentos nustatymai",
     "text": [
-      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai yra <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong>, <strong>Prijungti šaltiniai</strong> ir <strong>Bendrinimas</strong>. Skiltyje <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad projektas atsidarytų šioje lentoje.",
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai yra <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong>, <strong>Prijungti šaltiniai</strong> ir <strong>Bendrinimas</strong>. Skiltyje <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad projektas atsidarytų šioje lentoje. Jei nepavyksta įkelti nustatymų, pabandykite dar kartą atidaryti tą pačią lentą.",
+      "Lentos pavadinimą gali sudaryti iki 120 ženklų, o stulpelio – iki 80. Naršyklėje trumpam nustokite rašyti arba paspauskite įvesties klavišą, kad išsaugotumėte naują pavadinimą. Jei išsaugoti nepavyksta, pasirinkite <strong>Bandyti dar kartą</strong>. „iOS“ ir „Android“ bakstelėkite <strong>Išsaugoti</strong>.",
       "Svečias nemato skirtuko <strong>Bendrinimas</strong>. Žr. <share>Bendrinti lentą su kita komanda</share>, ką tas skirtukas daro."
     ]
   },
@@ -61,7 +63,7 @@
       "<strong>Lentos nustatymai…</strong> → <strong>Bendra</strong> pasirinkite <strong>Ištrinti lentą</strong> ir nuspręskite, kas nutinka užduotims:"
     ],
     "items": [
-      "<strong>Archyvuoti lentą</strong> palieka lentą ir jos užduotis kaip tik skaitomą archyvą skiltyje <strong>Nustatymai</strong> → <strong>Lentos</strong> → <strong>Archyvuotos lentos</strong> ir sustabdo jos sinchronizavimą bei planuotą darbą.",
+      "<strong>Archyvuoti lentą</strong> palieka lentą ir jos užduotis kaip tik skaitomą archyvą skiltyje <strong>Nustatymai</strong> → <strong>Lentos</strong> → <strong>Archyvuotos lentos</strong> ir sustabdo jos sinchronizavimą bei planuotą darbą. Paieškos rezultatuose ir išsaugotose nuorodose šios lentos užduotys atveriamos tik skaityti.",
       "<strong>Perkelti į kitą lentą</strong> perkelia kiekvieną užduotį ir prijungtą šaltinį į pasirinktą lentą, išsaugodamas jų būsenas, tada ištrina šią lentą.",
       "<strong>Ištrinti visas užduotis</strong> ištrina lentą ir visas jos užduotis, įskaitant komentarus, po antro patvirtinimo. Problemos GitHub, Jira, Linear ar Trello nepaliečiamos."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigūruoti</strong> → <strong>Kortelės</strong>, <strong>Eilutės</strong> ar <strong>Sąrašas</strong>. Kortelės rodo užduotis jų stulpeliuose. Eilutės rodo po vieną eilutę kiekvienai kortelei. Sąrašas rodo visas užduotis viename sąraše, o po kiekvienu epu — jo užduotis; <strong>Suskleisti visus</strong> ir <strong>Išskleisti visus</strong> suskleidžia ir išskleidžia epus.",
       "Tipo filtras (<strong>Visi tipai</strong>) rodo vieną užduoties tipą arba užduotis be tipo — <strong>Be tipo</strong>.",
-      "Vykdytojo filtras (<strong>Visi vykdytojai</strong>) rodo <strong>Mano problemas</strong>, <strong>Nepriskirta</strong> arba vieno žmogaus ar agento užduotis.",
+      "Vykdytojo filtras (<strong>Visi vykdytojai</strong>) rodo <strong>Mano problemas</strong>, <strong>Nepriskirta</strong> arba vieno žmogaus ar agento užduotis. Jei nė viena kortelė neatitinka abiejų filtrų, galite vieną pašalinti, o kitą palikti.",
       "<strong>Konfigūruoti</strong> → <strong>Rodyti archyvuotus</strong> prideda paskutinį stulpelį su atšauktu, nepavykusiu ir archyvuotu darbu."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Sukurkite užduotį",
     "steps": [
-      "Lentoje pasirinkite <strong>Nauja užduotis</strong>. Iš kitur naudokite <strong>Kurti naują</strong> → <strong>Užduotis</strong> ir pasirinkite projektą bei lentą.",
-      "Parašykite <strong>Pavadinimą</strong>. Viskas kita neprivaloma: <strong>Santrauka</strong>, <strong>Aprašymas</strong> (į jį įklijuokite ar įmeskite paveikslėlius), <strong>Tipas</strong>, <strong>Epas</strong>, <strong>Prioritetas</strong>, <strong>Vykdytojas</strong>, <strong>Terminas</strong>, <strong>Žymos</strong> ir visi pasirinktiniai laukai.",
-      "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
+      "Lentoje pasirinkite <strong>Nauja užduotis</strong>. Iš kitur naudokite <strong>Kurti naują</strong> → <strong>Užduotis</strong> ir pasirinkite projektą bei lentą. Šiame įrenginyje „Nessie“ įsimena jūsų pasirinkimą kiekvienai komandai atskirai.",
+      "Parašykite <strong>Pavadinimą</strong>. Viskas kita neprivaloma: <strong>Santrauka</strong>, <strong>Aprašymas</strong> (į jį įklijuokite ar įmeskite paveikslėlius), <strong>Tipas</strong>, <strong>Epas</strong>, <strong>Prioritetas</strong>, <strong>Vykdytojas</strong>, <strong>Terminas</strong> ir <strong>Žymos</strong>.",
+      "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje. Atidarykite užduotį, kad užpildytumėte pasirinktinius laukus arba perkeltumėte ją į kitą stulpelį."
     ],
     "after": [
-      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui."
+      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui. Kol „Nessie“ kuria užduotį, negalite redaguoti ar uždaryti juodraščio. Jei „Nessie“ negali patvirtinti, ar užduotis sukurta, prieš bandydami dar kartą patikrinkite lentą, kad nesukurtumėte dublikato. Jei lenta pasikeičia, iš naujo pasirinkite žymas, tipą ir epą.",
+      "Žiniatinklyje užduoties pakeitimai išsaugomi automatiškai. Jei pakeitimo išsaugoti nepavyko, prieš užverdami užduotį pasirinkite <strong>Bandyti dar kartą</strong>, net jei kitas laukas buvo išsaugotas."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentarai</strong>: rašykite apatinėje dėžutėje ir pasirinkite <strong>Skelbti</strong>. <strong>Pridėti</strong> įdeda failą — kaip dokumentą ar kaip priedą. Savo komentarus galite redaguoti ar ištrinti iš jų meniu.",
       "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti. Pasirinkite failą, kad jį peržiūrėtumėte; garsas ir vaizdo įrašai leidžiami peržiūroje.",
       "<strong>Dokumentai</strong>: susiekite dokumentą ar aplanką iš projekto dokumentų, įkelkite failą arba pradėkite <strong>Nauja pastaba</strong> ar <strong>Nauja spreadsheet</strong>, priklausančią užduočiai. Pasirinkus susietą dokumentą, jis atidaromas Dokumentuose, kur failą galima atsisiųsti. Kiekvienas susietas dokumentas po to išvardija užduotį skiltyje <strong>Susietos užduotys</strong>.",
-      "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus.",
+      "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus. Iš tik skaityti skirto šaltinio gautoje užduotyje galite keisti tik „Nessie“ žymas.",
       "<strong>Veikla</strong>: trečiasis užklausos skirtukas pateikia, kas pasikeitė ir kas tai pakeitė, nuo naujausio, kol užklausa egzistuoja. Jei pakeitime minima kas nors, ko nebegalite atidaryti, sąrašas ten sustoja ir tai pasako."
     ]
   },
   "checklist": {
     "title": "Kontroliniai sąrašai",
     "text": [
-      "Kontrolinis sąrašas suskaido užduotį į žingsnius, kiekvienas su vieta tam, ką rasta. Žmonės ir agentai, dirbantys su užduotimi, žymi žingsnius atlikus."
+      "Kontrolinis sąrašas suskaido užduotį į žingsnius, kiekvienas su vieta tam, ką rasta. Žmonės ir agentai, dirbantys su užduotimi, žymi žingsnius atlikus.",
+      "Jei užduotį galite tik skaityti, kontrolinio sąrašo keisti negalite. Jei sąrašo nepavyksta įkelti, bandykite dar kartą čia. Jei sąrašo sukurti nepavyksta, pavadinimas lieka lauke.",
+      "Jei žiniatinklyje nepavyko išsaugoti kontrolinio sąrašo ar patikros teksto, galite bandyti dar kartą net pažymėję langelį. Prieš kitą bandymą galite pataisyti naujo veiksmo pavadinimą."
     ],
     "steps": [
       "Atidarykite užduotį ir pasirinkite skirtuką <strong>Kontrolinis sąrašas</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Patikros niekada nepersikelia užduoties: galite perkelti ją į Atlikta, kol patikros dar nepažymėtos. Pasirinkus dokumento nuorodą, dokumentas atsidaro Dokumentuose, kur failą galima atsisiųsti; nuoroda niekam nesuteikia prieigos prie dokumento, kurio anksčiau negalėjo atverti.",
-      "Darbo eiga griežtesnė. Ji negali perkelti užduoties į Atlikta, kol Eval nepažymėtas, nebent darbo eigoje tai leista su priežastimi, kuri įrašoma prie užduoties. Eval, tikrinantys tiesioginę svetainę, laiko užduotį ne Atlikta visiems, kol jie neišlaikomi. <live>Tiesioginis patikrinimas</live> paaiškina, kaip juos nustatyti."
+      "Darbo eiga griežtesnė. Ji negali perkelti užduoties į Atlikta, kol Eval nepažymėtas, nebent darbo eigoje tai leista su priežastimi, kuri įrašoma prie užduoties. Eval, tikrinantys tiesioginę svetainę, laiko užduotį ne Atlikta visiems, kol jie neišlaikomi. <live>Tiesioginis patikrinimas</live> paaiškina, kaip juos nustatyti.",
+      "Jei patikros neįkeliamos, pasirinkite „Bandyti dar kartą“. Jei žiniatinklyje nepavyksta pridėti patikros, prieš bandydami dar kartą galite pakeisti pavadinimą arba metodą. Jei žiniatinklio versijoje nepavyksta įrašyti nuorodos, iš naujo atidarykite rengyklę, pataisykite nuorodą ir bandykite dar kartą."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Užduotis baigta, kai ji pasiekia stulpelį <strong>Atlikta</strong>.",
       "<strong>Konfigūruoti</strong> → <strong>Archyvuoti visas atliktas</strong> arba <strong>Archyvuoti senesnes nei savaitė</strong> išvalo baigtas užduotis iš skilties Atlikta. Jos lieka atliktos ir grįžta su <strong>Rodyti archyvuotus</strong>, kur <strong>Išarchyvuoti</strong> grąžina vieną.",
-      "<strong>Atšaukti užduotį</strong>, užduoties apačioje, pašalina ją iš lentos. Atšauktą ar nepavykusią užduotį galima grąžinti su <strong>Atkurti</strong>."
+      "<strong>Atšaukti užduotį</strong>, užduoties apačioje, pašalina ją iš lentos. Atšauktą ar nepavykusią užduotį galima grąžinti su <strong>Atkurti</strong>. Nepavykusios užduotys grįžta į būseną „Vykdoma“. Norėdami atšaukti užbaigtą užduotį, pirmiausia perkelkite ją į aktyvų stulpelį."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epas — tai užduotis, kurioje yra kitos tos pačios lentos užduotys, todėl didesnį darbo gabalą galima sekti kaip vieną. Tipas yra arba įprasta užduotis, arba epas, pasirenkamas kuriant tipą."
     ],
     "items": [
-      "Norėdami įdėti užduotį į epą, užduotyje pasirinkite <strong>Epas</strong> arba vilkite jos kortelę ant epo kortelės.",
-      "Epe rodomos <strong>Šiame epe esančios užduotys</strong> ir kiek jų atlikta. <strong>Pridėti užduotį</strong> sukuria naują jame; <strong>Pridėti esamą…</strong> įtraukia užduotį, jau esančią lentoje.",
-      "Epas negali būti kito epo viduje."
+      "Norėdami įdėti užduotį į epą, užduotyje pasirinkite <strong>Epas</strong> arba vilkite jos kortelę ant epo kortelės. Įveskite bent du simbolius arba bilieto numerį ir pasirinkite iš naujų rezultatų.",
+      "Epe rodomos <strong>Šiame epe esančios užduotys</strong> ir kiek jų atlikta. <strong>Pridėti užduotį</strong> sukuria naują jame; <strong>Pridėti esamą…</strong> įtraukia užduotį, jau esančią lentoje. Užduotys įkeliamos po 25. Jei kito puslapio nepavyksta įkelti, sąrašo apačioje bandykite dar kartą. Norėdami perkelti užduotį aukštyn arba žemyn, naudokite rodykles šalia jos arba telefone atverkite užduoties meniu.",
+      "Epas negali būti kito epo viduje. Į nepavykusį, atšauktą ar archyvuotą epą negalima įtraukti užduočių."
     ]
   },
   "dependencies": {
     "title": "Priklausomybės",
     "text": [
-      "Priklausomybė reiškia, kad užduotis laukia kitos užduoties. Užduotis gali priklausyti nuo kelių kitų, ir kelios gali priklausyti nuo jos, taip pat tarp jūsų komandos projektų."
+      "Priklausomybė reiškia, kad užduotis laukia kitos užduoties. Užduotis gali priklausyti nuo kelių kitų, ir kelios gali priklausyti nuo jos, taip pat tarp jūsų komandos projektų.",
+      "Paieškos rezultatuose matysite, kuriame lentos stulpelyje yra kiekviena užduotis. Jei ji nėra jokiame stulpelyje, rodoma jos būsena. Jei nepavyksta pridėti priklausomybės, paieškos langas lieka atvertas ir rodoma priežastis."
     ],
     "steps": [
       "Atidarykite užduotį ir raskite <strong>Priklauso nuo</strong>.",
-      "Pasirinkite <strong>Pridėti priklausomybę</strong>, ieškokite pagal pavadinimą arba numerį ir pasirinkite užduotį. Pakartokite kiekvienai.",
+      "Pasirinkite <strong>Pridėti priklausomybę</strong>, ieškokite pagal pavadinimą arba numerį ir pasirinkite užduotį. Pakartokite kiekvienai. Jei paieška nepavyksta, bandykite dar kartą. Teksto iš naujo įvesti nereikia.",
       "Norėdami pašalinti priklausomybę, šalia jos pasirinkite <strong>Pašalinti</strong> (telefone – kryželis)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Žymos",
     "text": [
-      "Žymos — tai užduočių rūšiavimo žymos: parduotuvė, klientas, komanda. Jos priklauso lentai. Pridėkite jas iš užduoties arba <strong>Lentos nustatymai…</strong> → <strong>Žymos</strong> su <strong>Nauja žyma</strong>, kur kiekvieną galima pervadinti, perspalvinti ar ištrinti."
+      "Žymos — tai užduočių rūšiavimo žymos: parduotuvė, klientas, komanda. Jos priklauso lentai. Pridėkite jas iš užduoties arba <strong>Lentos nustatymai…</strong> → <strong>Žymos</strong> su <strong>Nauja žyma</strong>, kur kiekvieną galima pervadinti, perspalvinti ar ištrinti. Prieš kurdami naują žymą, interneto programoje atvertame biliete įveskite dalį pavadinimo ir ieškokite tarp lentos žymų. Jei juodraštyje esančios žymos nebėra, pašalinkite ją prieš kurdami užduotį. Telefone atverkite užduoties žymas ir įveskite pirmosios žymos pavadinimą. Žiniatinklyje pasirinkite žymą arba sukurkite ją paspaudę Enter, tada įrašykite kitą pavadinimą. Perėjus į kitą lauką, sąrašas užsidaro."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Pasirinkimo laukui pridėkite variantus. Įjunkite <strong>Rodyti kortelėje</strong>, kad reikšmė matytųsi lentoje."
     ],
     "after": [
-      "Lauko tipo pakeisti, kai jis jau sukurtas, negalima; vietoj to pridėkite naują lauką. Ištrynus lauką, jo reikšmė pašalinama iš kiekvienos projekto užduoties."
+      "Lauko tipo pakeisti, kai jis jau sukurtas, negalima; vietoj to pridėkite naują lauką. Ištrynus lauką, jo reikšmė pašalinama iš kiekvienos projekto užduoties. Nebenaudojama parinktis lieka matoma bilietuose, kuriuose ji buvo išsaugota, kol ją pašalinsite ar pakeisite."
     ]
   },
   "agents": {

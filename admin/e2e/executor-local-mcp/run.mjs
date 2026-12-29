@@ -88,7 +88,7 @@ const cases = [
   },
   {
     scenario: 'unsupported-platform',
-    must: ['unsupported platform', 'Kelpie cannot run on this computer’s platform.'],
+    must: ['unsupported platform', 'Kelpie cannot run on this computer.'],
     mustNot: ['not installed on this computer'],
   },
   {
@@ -112,7 +112,7 @@ const cases = [
   {
     scenario: 'stale',
     must: ['observed', 'last seen'],
-    mustMatch: [/observed \d+ d ago/, /last seen \d+ d ago/],
+    mustMatch: [/observed 3 days ago/, /last seen 3 days ago/],
     mustNot: ['just now'],
   },
   {
@@ -177,6 +177,7 @@ const cases = [
       'Edit draft copies',
       'Run permitted programs',
       'Review draft changes',
+      'Applying draft changes to the computer still requires a person’s approval.',
     ],
     mustNot: ['workspace.promote', 'agent_executor_grant'],
   },
@@ -197,6 +198,9 @@ try {
     // render the thing being asserted.
     const reviewing = testCase.scenario.startsWith('policy-') || testCase.scenario === 'whole-suite-grant'
     await waitForHeading(page, reviewing ? 'Review prepared executor change' : 'Local apps', testCase.scenario)
+    if (testCase.scenario === 'whole-suite-grant') {
+      await page.getByText('Browse files', { exact: true }).waitFor()
+    }
     const text = await page.locator('body').innerText()
     for (const expected of testCase.must) {
       assert.ok(text.includes(expected), `${testCase.scenario}: missing "${expected}"`)

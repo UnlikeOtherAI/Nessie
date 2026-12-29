@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a row or earlier changes in Tables",
+  "changes": [
+    "If a row fails to open, you can try again from the same page. If History stops while loading earlier changes, Retry keeps the entries you already have."
+  ]
+}

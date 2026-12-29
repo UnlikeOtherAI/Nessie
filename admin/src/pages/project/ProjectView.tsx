@@ -15,9 +15,11 @@ import type {
 import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardSwitcher } from '../../components/features/projects/kanban/BoardSwitcher'
 import { BoardAssigneeFilter } from '../../components/features/projects/kanban/BoardAssigneeFilter'
+import { useTicketLink } from '../../components/features/projects/kanban/useTicketLink'
 import { useProjectBoardSourceMenu } from './useProjectBoardSourceMenu'
 import { boardTypeFilterAction } from './board-type-filter-action'
 import { useBoardChrome } from './useBoardChrome'
+import { useArchivedTicketBoard } from './useArchivedTicketBoard'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useRedirect } from '../../navigation/redirect'
@@ -96,6 +98,12 @@ export const ProjectView = () => {
   const taskBoard = taskPlacement
     ? boards.find((item) => item.id === taskPlacement.boardId) ?? null
     : null
+  const archive = useArchivedTicketBoard(
+    projectId,
+    !taskBoard && hasCurrentBoards && boardsQuery.isSuccess && !boardsQuery.isFetching && !taskQuery.isFetching
+      ? taskPlacement?.boardId : undefined,
+    requestedTask?.id,
+  )
   const taskColumnId = requestedTask?.boardPlacement?.columnId
   const taskReadDenied = taskQuery.error instanceof ApiClientError
     && (taskQuery.error.status === 403 || taskQuery.error.status === 404)
@@ -108,13 +116,17 @@ export const ProjectView = () => {
     requestedTaskId
     && taskIsInProject
     && requestedTask
+    && !taskQuery.isFetching && !boardsQuery.isFetching && !archive.opening
     && (!requestedTask.boardPlacement || (!taskBoard && hasCurrentBoards && !boardsQuery.isLoading)),
   )
 
   const project = projects.find((p) => p.id === projectId)
-  const [taskDialogOpen, setTaskDialogOpen] = useState(false)
-  // The List view's `+` on an epic: the create dialog with that epic preset.
-  const [addToEpicId, setAddToEpicId] = useState<string | null>(null)
+  const ticketLink = useTicketLink(projectId)
+  // Losing a board must never turn an open draft into a default-board create.
+  const [creating, setCreating] = useState<{ boardId: string; epicId?: string } | null>(null)
+  const writableBoard = canAdminister && board && !board.archivedAt && !board.managedSourceId ? board : null
+  const startTicket = writableBoard
+    ? (epicId?: string) => setCreating({ boardId: writableBoard.id, epicId }) : undefined
   // Which section of the project is on screen, computed above the hooks that
   // depend on it. A project's sections are chosen in the Projects sidebar,
   // which draws them as the project's subpages (`navigation/project-sections.ts`).
@@ -153,17 +165,14 @@ export const ProjectView = () => {
   if (!projectId) return null
 
   const openTask = (task: { id: string }) => {
-    const params = new URLSearchParams(location.search)
-    params.set('task', task.id)
-    void navigate(
-      { pathname: location.pathname, search: `?${params.toString()}` },
-      { state: location.state },
-    )
+    const { to, state } = ticketLink(task.id)
+    void navigate(to, { state })
   }
 
   const closeTaskDetail = () => {
     const params = new URLSearchParams(location.search)
     params.delete('task')
+    params.delete('taskTab')
     void navigate(
       { pathname: location.pathname, search: params.size > 0 ? `?${params.toString()}` : '' },
       // Synchronous, not the router's default transition: a doorway inside
@@ -177,6 +186,7 @@ export const ProjectView = () => {
   }
 
   const retryTaskDetail = () => {
+    archive.retry()
     void boardsQuery.refetch()
     void taskQuery.refetch()
   }
@@ -348,10 +358,9 @@ export const ProjectView = () => {
       title: t('boardView.configureHelp'),
     },
     {
-      disabled: Boolean(project?.archivedAt),
       id: 'new-task',
       label: t('boardView.newTask'),
-      onSelect: () => setTaskDialogOpen(true),
+      onSelect: () => startTicket?.(),
       primary: true,
       priority: 100,
     },
@@ -381,7 +390,7 @@ export const ProjectView = () => {
     >
       <ProjectPageHeader
         actions={onBoard ? openMembers => boardActions(openMembers)
-          .filter(action => action.id !== 'new-task' || (canAdminister && !board?.managedSourceId)) : []}
+          .filter(action => action.id !== 'new-task' || writableBoard !== null) : []}
         membersAction={!onBoard}
         project={project}
         tabs={
@@ -438,9 +447,7 @@ export const ProjectView = () => {
                 <ProjectBoardTab
                   canModifyProject={canAdminister}
                   board={board}
-                  onAddToEpic={canAdminister && !project?.archivedAt
-                    && board && !board.archivedAt && !board.managedSourceId
-                    ? setAddToEpicId : undefined}
+                  onAddToEpic={startTicket}
                   onOpenTask={openTask}
                   projectId={projectId}
                 />
@@ -478,16 +485,13 @@ export const ProjectView = () => {
           </button>
         </Notice>
       ) : null}
-      {taskDialogOpen || addToEpicId !== null || Boolean(taskIsInProject && taskBoard) ? (
+      {(taskIsInProject ? taskBoard : onBoard && creating && creating.boardId === writableBoard?.id) ? (
         <Suspense fallback={null}>
           <TaskDialog
-            boardId={taskIsInProject ? taskBoard?.id : board?.id}
-            onClose={taskIsInProject ? closeTaskDetail : () => {
-              setTaskDialogOpen(false)
-              setAddToEpicId(null)
-            }}
+            boardId={taskIsInProject ? taskBoard?.id : creating?.boardId}
+            onClose={taskIsInProject ? closeTaskDetail : () => setCreating(null)}
             open
-            parentTaskId={taskIsInProject ? undefined : addToEpicId ?? undefined}
+            parentTaskId={taskIsInProject ? undefined : creating?.epicId}
             projectId={projectId}
             readOnly={taskIsInProject && requestedTask?.viewerCanEdit === false}
             task={taskIsInProject ? requestedTask : null}

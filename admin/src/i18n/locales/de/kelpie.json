@@ -17,6 +17,7 @@
   "stopping": "Wird gestoppt…",
   "stopNamed": "{{name}} stoppen",
   "stop": "Stoppen",
+  "activityLoadFailed": "Ihre Browseraktivität konnte nicht geladen werden. Versuchen Sie es erneut.",
   "loadFailed": "Ihre Browser konnten nicht geladen werden. Versuchen Sie es erneut.",
   "actionFailed": "Die Aktion ist fehlgeschlagen. Versuchen Sie es erneut.",
   "disconnectBody": "Dieser Browser nimmt keine Arbeit mehr von Nessie an. Laufende Arbeit wird gestoppt.",

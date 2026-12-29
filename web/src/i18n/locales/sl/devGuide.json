@@ -10,7 +10,8 @@
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
       "Dev-jev meni ima sedem strani, <strong>Delo</strong>, <strong>Naprave</strong>, <strong>Seje</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato <strong>Potrebuje vas</strong> in <strong>Naloge v teku</strong> z eno vrstico za vsako nalogo. Vaše seje T3 Code so pod <strong>T3 Sessions</strong> za njimi; pritisnite jo, da seznam odprete ali zaprete.",
       "V sistemih iOS in Android odprite Dev in se dotaknite <strong>Seje</strong> pod <strong>Naprave</strong>. Seznam in vsaka seja sta videti kot v T3 Code. Iščite ali filtrirajte po računalniku ali projektu, vrstico pa podrsajte ali pridržite, da jo uredite. V seji se končano delo zloži v eno vrstico, klici orodij pa ostanejo skriti, dokler se jih ne dotaknete. Dotaknite se modela pod sporočilom, da ga zamenjate, označite priljubljene ali nastavite njegove možnosti. Za priljubljene in možnosti potrebujete najnovejši Nessie Computer. Medtem ko agent dela, ga Pošlji usmerja. Pridržite Pošlji, da sporočilo počaka na naslednji korak.",
-      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek."
+      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek.",
+      "Če povezava do računalnika ne deluje, se vrnite na seznam naprav in tam izberite računalnik."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Vidna je v aplikacijah T3 Code ob drugih razvijalčevih nitih in se imenuje po projektu in delu, na primer <strong>Spletno mesto: Popravi obrazec za prijavo</strong>. Ena nit opravi celotno nalogo: kodo, teste in pregled spremembe. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej. V razdelku Dev lahko pogovore o zahtevkih samo berete."
     ],
-    "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel.",
+    "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel. Če se seja v spletni različici ne osveži, pred odgovorom izberi <strong>Poskusi znova</strong>.",
     "personal": "Odprite osebno sejo v Dev → Delo → Seje T3. Med izvajanjem postavite sporočilo v čakalno vrsto za naslednji korak ali usmerite trenutnega. Če se zagon prekine, ponovite prvotno zahtevo. Brez povezave lahko berete shranjeno zgodovino. Po ponovni povezavi osvežite seznam."
   },
   "work": {
     "title": "Poglejte, katere naloge se razvijajo",
     "intro": "<strong>Delo</strong> našteje naloge, ki jih razvijajo agenti, najprej tiste, ki potrebujejo vas.",
     "steps": [
-      "Odprite <strong>Dev → Delo</strong>. Izbrano je <strong>V teku</strong>. Izberite <strong>Končano</strong>, da vidite naloge, katerih razvoj je zaključen.",
+      "Odprite <strong>Dev → Delo</strong>. Izbrano je <strong>V teku</strong>. Izberite <strong>Končano</strong>, da vidite naloge, katerih razvoj je zaključen. Te naloge lahko odprete tudi, ko ni povezan noben računalnik.",
       "Preberite vsako vrstico: oznako, projekt in naslov naloge; njeno <strong>Fazo</strong> in pod njo, zakaj je tam; kdo <strong>Dela na njej</strong>, s številom sej in napravo; ter njen <strong>Pull request</strong> s stanjem preverjanj.",
       "Poglejte <strong>Potrebujejo vas</strong> v meniju ali fazo <strong>Potrebujejo vas</strong> na seznamu. Te naloge čakajo na odgovor, ki ga lahko daste samo vi.",
       "Odprite vrstico, da vidite razvoj te naloge."
     ],
-    "allSessions": "Pod seznamom nalog <strong>T3 Sessions</strong> prikaže vaše seje T3 Code z vseh računalnikov, ki jih prikazujejo, z računalnikom, oznako projekta, barvo statusa, številom PR-jev in ikono modela pri vsaki vrstici. Medtem ko je računalnik offline, ostane tukaj njegov zadnji seznam.",
+    "allSessions": "Pod seznamom nalog <strong>T3 Sessions</strong> prikaže vaše seje T3 Code z vseh računalnikov, ki jih prikazujejo, z računalnikom, oznako projekta, barvo statusa, številom PR-jev in ikono modela pri vsaki vrstici. Medtem ko je računalnik offline, ostane tukaj njegov zadnji seznam. Če se seznam sej v spletni aplikaciji ne naloži, izberite »Poskusi znova«. Že naložene seje ostanejo vidne. Shranjeni seznami sej T3 so do uspešne osvežitve na voljo samo za branje.",
     "figure": {
       "alt": "Stran Delo v razdelku Dev: seznam nalog z njihovo fazo, agentom in sejami, ki delajo na njih, ter njihovim pull requestom. Dve nalogi na vrhu sta označeni s Potrebujejo vas.",
       "caption": "Stran Delo našteje naloge v razvoju. Naloge, ki potrebujejo vas, so prve."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Nastavite, kdaj naprava dela in koliko",
-    "intro": "Odprite napravo s strani <strong>Naprave</strong> in izberite zavihek <strong>Razpoložljivost</strong>. Spremembe se shranijo sproti.",
+    "intro": "Odprite napravo s strani <strong>Naprave</strong> in izberite zavihek <strong>Razpoložljivost</strong>. Spremembe se shranijo sproti. Če se nastavitve v spletni različici ne naložijo, na istem zavihku izberi <strong>Poskusi znova</strong>. Druge nastavitve lahko shranite, tudi če še niste vnesli vseh ur. Če takrat izklopite seje ali gradnje, se ohrani zadnji shranjeni urnik. V načinu samo za branje vidite shranjene nastavitve.",
     "steps": [
       "Pod <strong>Kaj je ta naprava</strong> izberite <strong>Osebni računalnik</strong> (lastnikovo delo ima prednost) ali <strong>Naprava ekipe</strong> (namenjena delu ekipe; naloge gredo najprej sem).",
       "Pod <strong>Programerske seje</strong> možnost <strong>Agenti smejo tukaj delati naloge</strong> vklopi ali izklopi delo na nalogah.",
       "Pod <strong>Kdaj</strong> izberite <strong>Kadar koli</strong>, <strong>Samo v teh urah</strong> ali <strong>Zunaj teh ur</strong>, nato označite dneve ter nastavite čase za vsak dan in <strong>Časovni pas</strong>. Če želite službeni računalnik uporabljati ponoči in ob koncih tedna, izberite <strong>Zunaj teh ur</strong> in vnesite svoj delovni čas. V Androidu poiščite časovni pas po mestu.",
-      "Pod <strong>Koliko hkrati</strong> nastavite <strong>Seje hkrati</strong>: največje število programerskih sej, ki smejo na napravi teči skupaj, vključno s pomožnimi.",
+      "Pod <strong>Koliko hkrati</strong> nastavite <strong>Seje hkrati</strong>: največje število programerskih sej, ki smejo na napravi teči skupaj, vključno s pomožnimi. Vnesite celo število od 1 do 64. V spletni različici se druge nastavitve shranijo tudi med popravljanjem tega števila.",
       "Na osebnem računalniku vklopite <strong>Posodi ekipi</strong>, da se naloge ekipe lahko izvajajo na njem v zgornjih urah.",
       "Pod <strong>Gradnje</strong> možnost <strong>Gradnje smejo teči na tej napravi</strong> in njene lastne ure določajo, ali smejo tam teči gradnje in testi ekipe."
     ],
@@ -128,7 +129,7 @@
     "intro": "To uporabite, ko se mora naprava takoj ustaviti: potrebujete jo nazaj, nekaj gre narobe ali jo boste prestavili.",
     "steps": [
       "Odprite napravo s strani <strong>Naprave</strong>.",
-      "Na vrhu pritisnite <strong>Začasno ustavi vse delo</strong> in izberite <strong>Za 1 uro</strong>, <strong>Do jutri ob 08:00</strong> ali <strong>Dokler ne nadaljujem</strong>.",
+      "Na vrhu pritisnite <strong>Začasno ustavi vse delo</strong> in izberite <strong>Za 1 uro</strong>, <strong>Do jutri ob 08:00</strong> ali <strong>Dokler ne nadaljujem</strong>. Enourni premor traja 60 minut tudi ob premiku ure. Jutri ob 8.00 pomeni po lokalnem času vaše naprave.",
       "Koraki, ki tečejo, se ustavijo. Seje in njihove mape ostanejo. Stran pove, kdo je ustavil napravo in do kdaj, na primer »Marta je začasno ustavila vse delo na tej napravi do 7. 12. 2026 ob 11:00.«, naprava na strani Naprave kaže <strong>Začasno ustavljeno</strong>, njene naloge pa na strani Delo kažejo <strong>Začasno ustavljeno</strong>.",
       "Za ponovni začetek pritisnite <strong>Nadaljuj delo</strong>. Časovno omejena zaustavitev se konča tudi sama."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Izberite prednostne modele in ravni truda za agente",
-    "intro": "Odprite <strong>Dev → Nastavitve modelov</strong> — ali pritisnite <strong>Nastavitve modelov</strong> na vrhu strani <strong>Delo</strong> ali <strong>Stroji</strong> — da določite, kateri model in raven truda izberejo razvojni agenti vaše ekipe. Spremembe se shranjujejo samodejno. Tabelo obravnavajte kot izhodiščno smernico: agenti lahko od nje odstopijo, kadar to zahtevajo tveganje naloge, zmogljivosti ali novejši razpoložljiv model.",
+    "intro": "Odprite <strong>Dev → Nastavitve modelov</strong> — ali pritisnite <strong>Nastavitve modelov</strong> na vrhu strani <strong>Delo</strong> ali <strong>Stroji</strong> — da določite, kateri model in raven truda izberejo razvojni agenti vaše ekipe. Spremembe se shranjujejo samodejno. Tabelo obravnavajte kot izhodiščno smernico: agenti lahko od nje odstopijo, kadar to zahtevajo tveganje naloge, zmogljivosti ali novejši razpoložljiv model. Če se nastavitve ne naložijo, izberite »Poskusi znova«, da jih ponovno pridobite. V spletni različici lahko brisanje vrstice razveljavite že med shranjevanjem. Če shranjevanje ne uspe, z možnostjo »Poskusi znova« pošljete najnovejše spremembe.",
     "steps": [
       "Zgoraj pod <strong>Razpoložljivi modeli</strong> preverite modele in natančne ravni truda, ki jih poročajo povezani računalniki in lokalni gostitelji.",
       "Razvrstite tabelo <strong>Prioriteta</strong> z vlečenjem vrstic ali gumboma gor/dol. Pri enakem ujemanju zmaga višja vrstica.",
@@ -407,17 +408,17 @@
       "Izberite <strong>Osveži</strong>, da preverjanja znova preberete."
     ],
     "after": [
-      "Izbira repozitorijev, omejitev in vrstni red razvrščanja se shranijo v napravi, ki jo uporabljate. Če nekaterih rezultatov ni bilo mogoče prebrati, stran pove, da je seznam morda nepopoln, in jih ne prikaže kot uspešne."
+      "Izbira repozitorijev, omejitev in vrstni red razvrščanja se shranijo v napravi, ki jo uporabljate. Če nekaterih rezultatov ni bilo mogoče prebrati, stran pove, da je seznam morda nepopoln, in jih ne prikaže kot uspešne. Če iskanje repozitorijev ne uspe ali vrne nepopolne rezultate, poskusite znova. Izbira se bo ohranila."
     ]
   },
   "t3Permissions": {
     "title": "Odobrite T3, da teče na računalniku, in uvozite zgodovino T3",
     "text": [
-      "Ti koraki veljajo za računalnike z Windows, z zavihka <strong>Seje</strong> računalnika. Zahteve prihajajo od Nessie Computer na tistem stroju, zato ni ničesar na seznamu, dokler ta ne ponudi zahteve."
+      "Ti koraki veljajo za računalnike z Windows, z zavihka <strong>Seje</strong> računalnika. Zahteve prihajajo od Nessie Computer na tistem stroju, zato ni ničesar na seznamu, dokler ta ne ponudi zahteve. Za potrditev in odobritev zahteve imate pet minut. Dovoljenje preneha veljati takoj, ko ga prekličete, tudi če se prvotni rok izteče pozneje."
     ],
     "steps": [
       "Odprite računalnik, izberite <strong>Seje</strong> in izberite <strong>Dovoljenje za izvajanje T3</strong>.",
-      "Pod <strong>Dovoli T3, da teče na tem računalniku</strong> izberite <strong>Preglej zahtevo</strong> pri razpoložljivi zahtevi.",
+      "Odprite dovoljenje, da preverite, ali je bilo odobreno, je poteklo ali je bilo preklicano. Za izhod iz prikaza stanja izberite <strong>Zapri</strong>. Za novo zahtevo izberite <strong>Preglej zahtevo</strong>.",
       "Potrdite zahtevo v zaščitenem pogovornem oknu Nessie Computer na računalniku in nato osvežite stran.",
       "Vnesite kodo za prijavo in izberite <strong>Odobri za to ekipo</strong>. Dovoljenje velja do 24 ur. <strong>Prekliči dovoljenje</strong> ga konča, vendar ne razveljavi dela, ki je že bilo opravljeno.",
       "Če želite prenesti prejšnje seje T3, lastnik računalnika izbere <strong>Uvozi zgodovino T3</strong>, nato <strong>Zahtevaj dovoljenje</strong> za vir, ki ga računalnik ponudi, nato <strong>Preglej dovoljenje</strong> in odobri s kodo za prijavo. Nato pošljite zahtevo <strong>Uvozi shranjeno zgodovino T3</strong> in jo potrdite v Nessie Computer."

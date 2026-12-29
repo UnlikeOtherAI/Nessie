@@ -114,8 +114,8 @@
     "title": "Uložte účtenku a zaúčtujte výdaj",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong> a zvolte <strong>Přidat účtenku</strong>.",
-      "Připojte <strong>Původní soubor</strong> tlačítkem <strong>Vybrat soubor</strong>: XML, PDF, JPEG nebo PNG, až 10 MiB. V telefonu můžete použít <strong>Vyfotit účtenku</strong>. Zkontrolujte, že datum a celková částka jsou čitelné.",
-      "Chcete-li, zvolte <strong>Načíst údaje z účtenky</strong>, a doplní se obchodník, datum, měna, celková částka a vytištěná DPH. Používá model vašeho týmu, může být zpoplatněn a pro XML nefunguje. Zkontrolujte každou hodnotu.",
+      "Připojte <strong>Původní soubor</strong> tlačítkem <strong>Vybrat soubor</strong>: XML, PDF, JPEG nebo PNG, až 10 MiB. V telefonu můžete použít <strong>Vyfotit účtenku</strong>. Zkontrolujte, že datum a celková částka jsou čitelné. Jakmile vyberete soubor nebo pořídíte fotku, webová aplikace se před zahozením změn zeptá na potvrzení, i když jste ještě nic nenapsali.",
+      "Chcete-li, zvolte <strong>Načíst údaje z účtenky</strong>, a doplní se obchodník, datum, měna, celková částka a vytištěná DPH. Používá model vašeho týmu, může být zpoplatněn a pro XML nefunguje. Zkontrolujte každou hodnotu. Pokud se načtená měna liší od té, kterou jste vybrali, zadejte celkovou částku a DPH ručně.",
       "Zadejte <strong>Popis</strong>, <strong>Datum</strong>, <strong>Měnu</strong> a <strong>Částku</strong> uvedené na účtence, plus případného <strong>Uloženého dodavatele</strong> a další údaje, a uložte. Pokud je soubor už uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>.",
       "Otevřete uloženou účtenku a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte <strong>Účet</strong> v měně účtenky a <strong>Datum platby</strong>. Výdaj se zaúčtuje a účtenka přejde do stavu <strong>Zaúčtováno</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Moje výplaty a výdaje</strong> a na kartě <strong>Účtenky</strong> zvolte <strong>Přidat účtenku</strong>.",
-      "Připojte soubor a vyplňte údaje. Pod <strong>Kdo platil?</strong> zvolte <strong>Z vlastních peněz</strong> nebo <strong>Firma (kartou nebo z účtu)</strong>.",
+      "Připojte soubor a vyplňte údaje. Pod <strong>Kdo platil?</strong> zvolte <strong>Z vlastních peněz</strong> nebo <strong>Firma (kartou nebo z účtu)</strong>. Pokud se načtená měna liší od té, kterou jste vybrali, zadejte celkovou částku a DPH ručně.",
       "Zvolte <strong>Odeslat do účtárny</strong>. Účtenka ukáže <strong>Odesláno do účtárny</strong>, pak <strong>Přijato</strong> nebo <strong>Vráceno k opravě</strong>.",
       "Pokud se vrátí, opravte ji a znovu zvolte <strong>Odeslat do účtárny</strong>. <strong>Předchozí podání</strong> ukazuje dřívější údaje a důvod. Původní soubor zůstane připojen."
     ],
@@ -176,7 +176,7 @@
     "title": "Zjistěte, zda neověřené uložení proběhlo",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Měsíční uzávěrka</strong> a zvolte <strong>Vyhledat finanční operaci</strong>.",
-      "Zadejte <strong>Klíč operace</strong>, nebo zvolte jeden z uvedených klíčů neověřených uložení.",
+      "Zadejte <strong>Klíč operace</strong>, nebo zvolte jeden z uvedených klíčů neověřených uložení. Když otevřete odkaz na jinou operaci, její výsledek nahradí ten předchozí.",
       "Zvolte <strong>Hledat záznamy</strong>. Finance ukáže, kdy byla operace zaznamenána, s tlačítkem <strong>Otevřít záznam</strong>, nebo uvede, že operace není dostupná."
     ],
     "after": [

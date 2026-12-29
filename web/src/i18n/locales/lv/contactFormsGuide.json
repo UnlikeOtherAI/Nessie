@@ -24,7 +24,7 @@
   "build": {
     "title": "Izveidot veidlapu",
     "steps": [
-      "Nospiediet <strong>Jauna kontaktveidlapa</strong>.",
+      "Nospiediet <strong>Jauna kontaktveidlapa</strong>. Ja kontaktpersonu saraksti netiek ielādēti, mēģiniet vēlreiz, neaizverot logu. Ievadītais nosaukums paliks laukā.",
       "Dodiet tai <strong>Nosaukumu</strong> savai komandai, izvēlieties <strong>Cilvēki pievienojas</strong> (savs jauns saraksts vai cita kontaktveidlapas saraksts) un <strong>Valoda</strong>, pēc tam nospiediet <strong>Izveidot veidlapu</strong>.",
       "Cilnē <strong>Veidlapa</strong> uzrakstiet, ko veidlapa saka: virsrakstu, rindu zem virsraksta, pogu un vārdus, kas parādās pēc nosūtīšanas. Tukšs iestatījums izmanto vārdus, kas rādīti pelēkā krāsā.",
       "Iestatiet <strong>Lauki</strong>. Izvēlieties <strong>Pievienot lauku…</strong>, katram laukam dodiet <strong>Etiķeti</strong> un <strong>Veidu</strong>, atzīmējiet <strong>Obligāts</strong>, ja uz to jāatbild, un pārvietojiet laukus augšup vai lejup.",
@@ -54,7 +54,7 @@
     "title": "Pieprasīt piekrišanu mārketingam",
     "text": [
       "Mārketinga atzīmes lodziņš nekad nav obligāts. Rakstīt jums nenozīmē piekrišanu mārketingam, tāpēc veidlapa aizpilda tikai sarakstus, kam vajag piekrišanu.",
-      "Tas, kas atzīmē lodziņu, saņem apstiprinājuma e-pastu. Kampaņas uz sarakstu sasniedz viņus tikai pēc tam, kad viņi nospiež tā saiti. Ja viņi to nenospiež 30 dienu laikā, ziņojumā parādās <strong>Never confirmed</strong>."
+      "Tas, kas atzīmē lodziņu, saņem apstiprinājuma e-pastu. Kampaņas uz sarakstu sasniedz viņus tikai pēc tam, kad viņi nospiež tā saiti. Ja viņi to nenospiež 30 dienu laikā, ziņojumā parādās <strong>Never confirmed</strong>. Ja apstiprinājuma saites derīguma termiņš beidzas, apmeklētāji var vēlreiz atvērt veidlapu, atlasot tās nosaukumu, kamēr tā vēl pieņem atbildes."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Lasīt ziņojumus",
     "steps": [
       "Atveriet veidlapu un izvēlieties <strong>Ziņojumi</strong>.",
-      "Meklējiet vai izmantojiet <strong>Rādīt</strong>, lai uzskaitītu <strong>Visi</strong>, <strong>Nelasītie</strong> vai <strong>Pieprasīja mārketingu</strong>.",
+      "Meklējiet vai izmantojiet <strong>Rādīt</strong>, lai uzskaitītu <strong>Visi</strong>, <strong>Nelasītie</strong> vai <strong>Pieprasīja mārketingu</strong>. Tīmekļa versijā iepriekšējie rezultāti pazūd, tiklīdz sākat jaunu meklēšanu vai maināt filtru.",
       "Nospiediet ziņojumu. No tā varat <strong>Atbildēt pa e-pastu</strong>, <strong>Atvērt ierakstu</strong> CRM vai <strong>Dzēst ziņojumu</strong>."
     ],
     "after": [
-      "Ziņojuma dzēšana to noņem visiem. CRM ieraksts un tā vieta sarakstā paliek.",
+      "Ja aizvērsiet ziņojumu pirms apstiprināšanas, tas netiks dzēsts. Ziņojuma dzēšana to noņem visiem. CRM ieraksts un tā vieta sarakstā paliek.",
       "E-pasts komandas pastkastei uzskaita katru atbildi, un atbildēšana uz to raksta personai."
     ]
   },

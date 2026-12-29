@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formulės ir formatavimas.</strong> Veikia formulės, skaičių formatai, šriftai, spalvos, rėmeliai, užšaldytos eilutės ir stulpeliai bei keli lapai vienoje spreadsheet. <strong>Formatas</strong> rodo ar slepia formatavimo įrankių juostą.",
         "<strong>Rikiavimas.</strong> Pažymėkite intervalą ir paspauskite <strong>Rikiuoti…</strong>. Rikiuokite pagal vieną ar kelis stulpelius ir pažymėkite <strong>Duomenys turi antraštės eilutę</strong>, kad antraštės liktų viršuje.",
-        "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal reikšmes, kurias pažymite, arba pagal sąlygą, pavyzdžiui <strong>Daugiau nei</strong> ar <strong>Tekstas turi</strong>. Juosta virš tinklelio rodo naudojamus filtrus; <strong>Išvalyti visus</strong> juos pašalina. Pakeitus reikšmes, <strong>Taikyti iš naujo</strong> dar kartą patikrina eilutes pagal filtrus.",
-        "<strong>Ieškoti ir pakeisti.</strong> Ieškokite šiame lape, visuose lapuose ar intervale, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas langelių reikšmes, ieškoti formulių viduje ar naudoti reguliariuosius reiškinius.",
-        "<strong>Visas ekranas.</strong> Užpildo langą tinkleliu.",
+        "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal reikšmes, kurias pažymite, arba pagal sąlygą, pavyzdžiui <strong>Daugiau nei</strong> ar <strong>Tekstas turi</strong>. Juosta virš tinklelio rodo naudojamus filtrus; <strong>Išvalyti visus</strong> juos pašalina. Pakeitus reikšmes, <strong>Taikyti iš naujo</strong> dar kartą patikrina eilutes pagal filtrus. Pirmajam filtrui pasirinkite diapazoną su antraščių eilute arba vieną langelį, jei norite filtruoti visą lapą.",
+        "<strong>Ieškoti ir pakeisti.</strong> Ieškokite šiame lape, visuose lapuose ar intervale, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas langelių reikšmes, ieškoti formulių viduje ar naudoti reguliariuosius reiškinius. Matysite pakeistų langelių skaičių ir iki trijų langelių, kurių nepavyko pakeisti, adresus. Prieš atverdami paiešką pasirinkite diapazoną. Judant tarp rezultatų jis nesikeičia. Funkcija „Pakeisti viską“ vienu metu apdoroja iki 200 atitinkančių langelių. Jei jų lieka, pasirinkite mažesnį diapazoną. Paieška apima ir eilutes, kuriose A stulpelio langelis tuščias. Pakeitę paiešką, prieš keisdami tekstą palaukite naujų rezultatų.",
+        "<strong>Visas ekranas.</strong> Užpildo langą tinkleliu. Norėdami grįžti, paspauskite tą patį mygtuką arba klavišą „Esc“.",
         "<strong>Telefone ar planšetėje.</strong> Programėlėse bakstelėkite langelį, kad jį pažymėtumėte, ir bakstelėkite dar kartą, kad redaguotumėte. Vilkite apvalias rankenėles intervalui pažymėti arba bakstelėkite antraštę visai eilutei ar stulpeliui. Rašant formulę, bakstelėjus langelį įterpiamas jo adresas. Norėdami pakeisti stulpelio plotį, pažymėkite stulpelį ir vilkite jo antraštės rankenėlę.",
         "Kai mobiliojoje programėlėje įklijuojate diapazoną, tušti langeliai išvalo atitinkamų paskirties langelių turinį. Jei ieškote tik viename lape, paieška tęsiama kitame jūsų atidarytame lape."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheet neturi juodraščio ir Skelbti nėra: tai, ką įrašote, išsaugoma iš karto. Versijos yra jūsų saugos tinklas."
       ],
       "items": [
-        "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti.",
-        "„Nessie“ taip pat pati išsaugo versiją prieš bet ką griaunamą, pavyzdžiui eilučių trynimą, po kelių ramių minučių ir kas 200 redagavimų. Juosta nurodo, kas įvyko ir kas tai padarė, o šalia — <strong>Atkurti</strong>.",
-        "<strong>Istorija</strong> išvardija versijas. Bet kurią iš jų atsisiųskite kaip .xlsx arba atkurkite; dabartinė būsena pirmiausia išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda."
+        "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti. Jei išsaugoti nepavyksta, įvestas pavadinimas lieka. Jei atkurti nepavyksta, bandykite dar kartą pranešime arba patvirtinimo lange. Kaskart atidarius pavadinimo laukas yra tuščias. Jei jo neužpildysite, „Nessie“ naudos numatytąjį pavadinimą jūsų kalba.",
+        "„Nessie“ taip pat pati išsaugo versiją prieš bet ką griaunamą, pavyzdžiui eilučių trynimą, po kelių ramių minučių ir kas 200 redagavimų. Pranešime rodoma, kas ir ką pakeitė. Mygtuką <strong>Atkurti</strong> matysite tik jei galėsite redaguoti skaičiuoklę.",
+        "<strong>Istorija</strong> išvardija versijas. Bet kurią iš jų atsisiųskite kaip .xlsx arba atkurkite; dabartinė būsena pirmiausia išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda. Jei istorija neįkeliama, bandykite dar kartą tame pačiame skydelyje."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Paspauskite <strong>Eksportuoti</strong>.",
         "Pasirinkite <strong>„Excel“ darbaknygė (.xlsx) — visi lapai</strong> arba <strong>CSV (.csv) — vienas lapas, reikšmės kaip rodomos</strong> ir lapą.",
-        "Paspauskite <strong>Atsisiųsti</strong>."
+        "Paspauskite <strong>Atsisiųsti</strong>. Jei eksportuoti nepavyksta, formatas ir lapas lieka pasirinkti."
       ],
       "after": [
         "Excel darbaknygėje filtru paslėptos eilutės lieka paslėptos. Darbaknygėje filtro taisyklės neišsaugomos.",

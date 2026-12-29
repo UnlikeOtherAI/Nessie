@@ -131,6 +131,7 @@ extension ChannelsHomeStore {
 
   /// Read a half again as deep as it has been paged.
   private func reread(_ half: ChannelsTreeHalf, _ host: ChannelsTreeHost, ongoing: Bool) async -> ChannelsTreeHalf {
+    guard !half.loading else { return half }
     var next = ChannelsTreeHalf()
     do {
       var cursor: String?
@@ -142,12 +143,11 @@ extension ChannelsHomeStore {
         cursor = following
       } while cursor != nil && next.depth < half.depth
       next.cursor = cursor
+      next.retryMore = half.retryMore && cursor != nil && cursor == half.cursor
+      next.failed = next.retryMore
       return next
     } catch {
-      var kept = half
-      kept.loading = false
-      kept.failed = true
-      return kept
+      return half.afterFailure(error, appending: false)
     }
   }
 
@@ -157,18 +157,19 @@ extension ChannelsHomeStore {
     async let ongoing = reread(branch.ongoing, branch.host, ongoing: true)
     let answers = await (chats, ongoing)
     guard tree.branches[agent]?.host == branch.host else { return }
-    tree.branches[agent]?.chats = answers.0
-    tree.branches[agent]?.ongoing = answers.1
+    // An older-page read may already have replaced or revoked this half.
+    if tree.branches[agent]?.chats == branch.chats { tree.branches[agent]?.chats = answers.0 }
+    if tree.branches[agent]?.ongoing == branch.ongoing { tree.branches[agent]?.ongoing = answers.1 }
     await readStanding(agent)
     compose()
-    if answers.0.failed || answers.1.failed { retryBranch(agent) }
+    if answers.0.retryRefresh || answers.1.retryRefresh { retryBranch(agent) }
   }
 
   /// A failed list stays open and is asked for again without a press.
   private func retryBranch(_ agent: String) {
     Task { [weak self] in
       try? await Task.sleep(for: .seconds(30))
-      guard let self, let branch = self.tree.branches[agent], branch.chats.failed || branch.ongoing.failed
+      guard let self, let branch = self.tree.branches[agent], branch.chats.retryRefresh || branch.ongoing.retryRefresh
       else { return }
       await self.readBranch(agent)
     }
@@ -178,10 +179,13 @@ extension ChannelsHomeStore {
     let path: WritableKeyPath<ChannelsTreeBranch, ChannelsTreeHalf> = ongoing ? \.ongoing : \.chats
     guard let branch = tree.branches[agent], let cursor = branch[keyPath: path].cursor else { return }
     tree.branches[agent]?[keyPath: path].loading = true
+    tree.branches[agent]?[keyPath: path].failed = false
+    tree.branches[agent]?[keyPath: path].retryMore = false
     compose()
     do {
       let (rows, next) = try await summaries(branch.host, ongoing: ongoing, cursor: cursor)
-      guard var half = tree.branches[agent]?[keyPath: path] else { return }
+      guard tree.branches[agent]?.host == branch.host, var half = tree.branches[agent]?[keyPath: path],
+        half.loading, half.cursor == cursor else { return }
       let seen = Set(half.rows.map(\.id))
       half.rows += rows.filter { !seen.contains($0.id) }
       half.cursor = next
@@ -190,8 +194,9 @@ extension ChannelsHomeStore {
       half.failed = false
       tree.branches[agent]?[keyPath: path] = half
     } catch {
-      tree.branches[agent]?[keyPath: path].loading = false
-      tree.branches[agent]?[keyPath: path].failed = true
+      guard tree.branches[agent]?.host == branch.host, let half = tree.branches[agent]?[keyPath: path],
+        half.loading, half.cursor == cursor else { return }
+      tree.branches[agent]?[keyPath: path] = half.afterFailure(error, appending: true)
     }
     compose()
   }

@@ -15,12 +15,27 @@ internal data class ClientsRecordScope(val kind: String, val provider: String, v
     val identity get() = segment(provider) + "/" + segment(team)
     val base get() = "$CLIENTS_API/crm-records/$kind/$identity" +
         if (objectId.isEmpty()) "" else "/objects/" + segment(objectId)
+    fun recordPath(id: String) = base + "/records/" + segment(id)
     fun detail(objectId: String, id: String) = "/comms/records/$identity/" + segment(objectId) + "/" + segment(id)
     fun accepts(schema: JSONObject) = schema.text("provider") == provider && schema.text("teamId") == team &&
         segment(schema.text("objectId")).isNotEmpty() && (objectId.isEmpty() || schema.text("objectId") == objectId)
 }
 
 private data class RecordCatalogue(val authority: JSONObject?, val catalog: JSONObject, val canConfigure: Boolean)
+
+private val recordSetupErrors = setOf("CRM_MODEL_UNCONFIGURED", "CRM_MAPPING_INVALID", "CRM_MODEL_CONFLICT")
+
+/** A directory can return HTTP 200 with a failed CRM scope and no rows. */
+internal fun recordDirectoryMessages(
+    statuses: List<String>, canConfigure: Boolean, hasRecords: Boolean, query: String, state: String, emptyKey: String,
+): List<String> {
+    val errors = statuses.filter { it != "ready" }.distinct().map { code ->
+        if (!canConfigure && code in recordSetupErrors) "fields.memberErrors.$code" else "fields.errors.$code"
+    }
+    if (errors.isNotEmpty() || hasRecords) return errors
+    if (query.isNotBlank()) return listOf("profiles.noMatch")
+    return listOf(if (state == "deleted") "recordLifecycle.empty" else emptyKey)
+}
 
 @Composable
 internal fun RecordsPage(session: PageSession) {
@@ -108,7 +123,8 @@ internal fun RecordsPage(session: PageSession) {
                                 session.open("/comms/objects/" + scope.identity + "/" + segment(item.id))
                             }
                         }
-                    } else RecordDirectory(session, actions, scope, family == "locations", objects.text("location"))
+                    } else RecordDirectory(session, actions, scope, family == "locations",
+                        objects.text("location"), data.canConfigure)
                 }
             }
         }
@@ -118,6 +134,7 @@ internal fun RecordsPage(session: PageSession) {
 @Composable
 private fun RecordDirectory(
     session: PageSession, actions: PageActions, scope: ClientsRecordScope, location: Boolean, locationObject: String,
+    canConfigure: Boolean,
 ) {
     val query = session.clientsParam("q")
     var draft by remember(query) { mutableStateOf(query) }
@@ -171,21 +188,20 @@ private fun RecordDirectory(
         session.open(clientsQuery("/comms/fields/" + scope.kind, "object" to scope.objectId))
     }
     ClientsRead(session, read, actions, session.records("fields.loadFailed")) { (data, schemas) ->
-        data.rows("scopes").map { it.text("status") }.filter { it != "ready" }.distinct().forEach { status ->
-            val message = session.records("fields.errors.$status")
-            PageNote(if (message.endsWith("fields.errors.$status")) session.records("fields.loadFailed") else message)
-        }
         val records = data.rows("records").filter {
             it.text("teamId") == scope.team && it.text("provider") == scope.provider &&
                 segment(it.id).isNotEmpty() && segment(it.text("objectId")).isNotEmpty()
         }
-        if (records.isEmpty()) PageNote(session.records(when {
-            state == "deleted" -> "recordLifecycle.empty"
-            query.isNotEmpty() -> "profiles.noMatch"
+        val emptyKey = when {
             location -> "profiles.noLocations"
             scope.kind == "businesses" -> "businesses.noneYet"
             else -> "profiles.noRecords"
-        }))
+        }
+        recordDirectoryMessages(data.rows("scopes").map { it.text("status") }, canConfigure,
+            records.isNotEmpty(), query, state, emptyKey).forEach { key ->
+            val message = session.records(key)
+            PageNote(if (message.endsWith(key)) session.records("fields.loadFailed") else message)
+        }
         records.forEach { row ->
             val schema = schemas[row.text("objectId")] ?: JSONObject()
             NessieListRow(row.clientsLabel(), subtitle = session.recordSummary(row, schema, scope.kind, location)
@@ -212,7 +228,7 @@ private fun RecordDirectory(
 
 @Composable
 private fun RecordDetails(session: PageSession, actions: PageActions, scope: ClientsRecordScope, id: String, catalog: JSONObject) {
-    val path = scope.base + "/records/" + segment(id)
+    val path = scope.recordPath(id)
     val read = readPage(session.route.owner to path, actions.version) {
         session.get("$path?includeDeleted=true").also {
             require(it.obj("record").id == id && scope.accepts(it.obj("schema")))

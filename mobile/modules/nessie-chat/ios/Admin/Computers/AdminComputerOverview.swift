@@ -79,7 +79,18 @@ struct AdminComputerOverview: View {
   private var inNessie: some View {
     NessieSection {
       if data.canManage {
-        AdminComputerAllowedAgents(session: session, computerID: data.id) { show("agents") }
+        AdminComputerLoad(
+          id: "agents:\(data.id):\(actions.revision)",
+          failure: adminText("computerPage.agentsLoadFailed"), retainOnFailure: false,
+          load: { try await AdminComputerGrants.read(session, data.id) }
+        ) { grants in
+          let names = grants["agents"].items.filter { $0["allowed"].yes }.map { $0["name"].text }
+          NessieListRow(
+            adminText("computerPage.overview.chooseAgents"),
+            subtitle: names.isEmpty ? adminText("computerPage.overview.agentsNone") : names.joined(separator: ", "),
+            accessory: .chevron, subtitleLines: 6
+          ) { show("agents") }
+        }
       }
       if let sharing = data.sharing {
         NessieListRow(
@@ -220,27 +231,6 @@ struct AdminComputerOverview: View {
       return adminText("computerPage.localApps.\(reason)", ["name": name])
     default:
       return adminText("computerPage.localApps.unavailable", ["name": name])
-    }
-  }
-}
-
-/// The agents already allowed, and the way to choose them.
-private struct AdminComputerAllowedAgents: View {
-  let session: AdminSession
-  let computerID: String
-  let open: () -> Void
-  @State private var names: [String] = []
-
-  var body: some View {
-    NessieListRow(
-      adminText("computerPage.overview.chooseAgents"),
-      subtitle: names.isEmpty
-        ? adminText("computerPage.overview.agentsNone") : names.joined(separator: ", "),
-      accessory: .chevron, subtitleLines: 6, action: open
-    )
-    .task(id: computerID) {
-      guard let grants = try? await AdminComputerGrants.read(session, computerID) else { return }
-      names = grants["agents"].items.filter { $0["allowed"].yes }.map { $0["name"].text }
     }
   }
 }

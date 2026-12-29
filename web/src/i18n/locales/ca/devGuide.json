@@ -10,7 +10,8 @@
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
       "El menú de Dev té set pàgines, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després <strong>Et necessita</strong> i <strong>Tickets en curs</strong>, amb una fila per ticket. Les teves sessions de T3 Code són sota <strong>T3 Sessions</strong>; prem-la per obrir o tancar la llista.",
       "A iOS i Android, obre Dev i toca <strong>Sessions</strong>, sota <strong>Machines</strong>. La llista i cada sessió es veuen com a T3 Code. Cerca o filtra per ordinador o projecte, i llisca una fila o mantén-la premuda per organitzar-la. Dins d’una sessió, la feina acabada es plega en una línia i les crides a eines queden amagades fins que les toques. Toca el model sota el missatge per canviar-lo, marcar preferits o ajustar-ne les opcions. Els preferits i les opcions necessiten l’última versió de Nessie Computer. Mentre l’agent treballa, Envia el reorienta. Mantén premut Envia per posar el missatge a la cua del torn següent.",
-      "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt. <strong>Monitor</strong> mostra en un gràfic l’ús del processador i de la gràfica durant els últims 60 segons; a les aplicacions per a telèfon i tauleta, toca el gràfic per llegir un moment concret."
+      "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt. <strong>Monitor</strong> mostra en un gràfic l’ús del processador i de la gràfica durant els últims 60 segons; a les aplicacions per a telèfon i tauleta, toca el gràfic per llegir un moment concret.",
+      "Si no funciona l’enllaç a un ordinador, torneu a la llista de màquines i seleccioneu-lo des d’allà."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "A Dev, obre la sessió local de T3 Code per llegir missatges anteriors, enviar instruccions o aturar una execució. No cal tornar a iniciar la sessió. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador, amb el nom del projecte i de la feina, per exemple <strong>Lloc web: Corregeix el formulari d’inici de sessió</strong>. Un sol fil fa tot el tiquet: el codi, les proves i la revisió del canvi. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
     ],
-    "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada.",
+    "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada. Si la sessió no s’actualitza al web, tria <strong>Torna-ho a provar</strong> abans de respondre.",
     "personal": "Obriu la sessió personal a Dev → Feina → Sessions de T3. Mentre s’executa, poseu el missatge a la cua per al torn següent o guieu el torn actual. Si l’inici s’interromp, torneu a provar la mateixa sol·licitud. Sense connexió podeu llegir l’historial desat. Actualitzeu la llista en reconnectar-vos."
   },
   "work": {
     "title": "Veure quins tiquets s’estan desenvolupant",
     "intro": "<strong>Work</strong> llista els tiquets que desenvolupen els agents, primer els que t’esperen.",
     "steps": [
-      "Obre <strong>Dev → Work</strong>. Està seleccionat <strong>In progress</strong> (En curs). Tria <strong>Done</strong> (Fets) per veure els tiquets amb el desenvolupament acabat.",
+      "Obre <strong>Dev → Work</strong>. Està seleccionat <strong>In progress</strong> (En curs). Tria <strong>Done</strong> (Fets) per veure els tiquets amb el desenvolupament acabat. Pots obrir aquests tiquets encara que no hi hagi cap ordinador connectat.",
       "Llegeix cada fila: la clau, el projecte i el títol del tiquet; el seu <strong>Stage</strong> (Fase) i, a sota, per què hi és; qui hi està <strong>Working on it</strong> (Treballant-hi), amb el nombre de sessions i la màquina; i la <strong>Pull request</strong> amb l’estat de les comprovacions.",
       "Mira <strong>Needs you</strong> al menú, o la fase <strong>Needs you</strong> a la llista. Aquests tiquets esperen una resposta que només tu pots donar.",
       "Obre una fila per veure el desenvolupament d’aquell tiquet."
     ],
-    "allSessions": "Sota la llista de tiquets, <strong>T3 Sessions</strong> mostra les teves sessions de T3 Code de cada ordinador que les mostra, amb l’ordinador, l’etiqueta del projecte, el color d’estat, el nombre de PR i la icona del model a cada fila. Mentre un ordinador està fora de línia, la seva última llista es manté aquí.",
+    "allSessions": "Sota la llista de tiquets, <strong>T3 Sessions</strong> mostra les teves sessions de T3 Code de cada ordinador que les mostra, amb l’ordinador, l’etiqueta del projecte, el color d’estat, el nombre de PR i la icona del model a cada fila. Mentre un ordinador està fora de línia, la seva última llista es manté aquí. Si una llista de sessions no es carrega al web, trieu «Torna-ho a provar». Les sessions ja carregades continuen visibles. Les llistes de sessions de T3 desades són de només lectura fins que s’actualitzen correctament.",
     "figure": {
       "alt": "La pàgina Work de Dev: una llista de tiquets amb la fase, l’agent i les sessions que hi treballen i la pull request. Dos tiquets de dalt estan marcats com a Needs you.",
       "caption": "Work llista els tiquets en desenvolupament. Els que t’esperen van primer."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Fixar quan i quant treballa una màquina",
-    "intro": "Obre la màquina des de <strong>Machines</strong> i tria la pestanya <strong>Availability</strong>. Els canvis es desen a mesura que els fas.",
+    "intro": "Obre la màquina des de <strong>Machines</strong> i tria la pestanya <strong>Availability</strong>. Els canvis es desen a mesura que els fas. Si no es carrega la configuració al web, tria <strong>Torna-ho a provar</strong> a la mateixa pestanya. Pots desar altres opcions mentre acabes d’introduir les hores. Si llavors desactives les sessions o les compilacions, es conserva l’últim horari desat. En mode de només lectura veus la configuració desada.",
     "steps": [
       "A <strong>What this machine is</strong> (Què és aquesta màquina), tria <strong>A personal computer</strong> (Un ordinador personal; la feina del propietari va primer) o <strong>A team machine</strong> (Una màquina d’equip; reservada per a la feina de l’equip, els tiquets hi van primer).",
       "A <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Els agents poden treballar tiquets aquí) activa o desactiva la feina amb tiquets.",
       "A <strong>When</strong> (Quan), tria <strong>Any time</strong> (A qualsevol hora), <strong>Only during these hours</strong> (Només en aquest horari) o <strong>Not during these hours</strong> (Fora d’aquest horari); després marca els dies i fixa les hores de cadascun i el <strong>Time zone</strong> (Fus horari). Per fer servir un ordinador de feina a la nit i els caps de setmana, tria <strong>Not during these hours</strong> i introdueix el teu horari laboral. A Android, cerqueu el fus horari per ciutat.",
-      "A <strong>How many at once</strong> (Quantes alhora), fixa <strong>Sessions at once</strong> (Sessions simultànies): el màxim de sessions de programació que es poden executar juntes a la màquina, auxiliars incloses.",
+      "A <strong>How many at once</strong> (Quantes alhora), fixa <strong>Sessions at once</strong> (Sessions simultànies): el màxim de sessions de programació que es poden executar juntes a la màquina, auxiliars incloses. Introduïu un nombre enter de l’1 al 64. Al web, la resta de la configuració es desa mentre corregiu aquest nombre.",
       "En un ordinador personal, activa <strong>Lend to the team</strong> (Presta a l’equip) perquè els tiquets de l’equip s’hi puguin executar durant l’horari anterior.",
       "A <strong>Builds</strong>, <strong>Builds may run on this machine</strong> (S’hi poden executar compilacions) i el seu propi horari decideixen si les compilacions i proves de l’equip s’hi poden executar."
     ],
@@ -128,7 +129,7 @@
     "intro": "Fes-ho servir quan una màquina s’hagi d’aturar ara: la necessites, alguna cosa va malament o l’estàs a punt de moure.",
     "steps": [
       "Obre la màquina des de <strong>Machines</strong>.",
-      "Prem <strong>Pause all work</strong> a dalt i tria <strong>For 1 hour</strong> (Durant 1 hora), <strong>Until tomorrow at 08:00</strong> (Fins demà a les 08:00) o <strong>Until I resume it</strong> (Fins que la reprengui).",
+      "Prem <strong>Pause all work</strong> a dalt i tria <strong>For 1 hour</strong> (Durant 1 hora), <strong>Until tomorrow at 08:00</strong> (Fins demà a les 08:00) o <strong>Until I resume it</strong> (Fins que la reprengui). Una pausa d’una hora dura 60 minuts fins i tot quan canvia l’hora. Les 08:00 de demà es calculen segons l’hora local del dispositiu.",
       "Els passos en curs s’aturen. Les sessions i les seves carpetes es conserven. La pàgina diu qui ha posat la màquina en pausa i fins quan, per exemple «Marta paused all work on this machine until 7 Dec 2026, 11:00.» (Marta ha posat en pausa tota la feina d’aquesta màquina fins al 7 de desembre de 2026, 11:00), la màquina apareix com a <strong>Paused</strong> (En pausa) a Machines i els seus tiquets apareixen com a <strong>Paused</strong> a Work.",
       "Per tornar a començar, prem <strong>Resume work</strong> (Reprèn la feina). Una pausa amb hora de fi també s’acaba sola."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Trieu els models i nivells d’esforç preferits pels agents",
-    "intro": "Obriu <strong>Dev → Preferències de models</strong> — o premeu <strong>Preferències de models</strong> a la part superior de <strong>Feina</strong> o <strong>Màquines</strong> — per definir quin model i esforç fan servir els agents de codi del vostre equip. Els canvis es desen automàticament. Considereu la taula com una guia inicial: els agents se’n poden apartar quan el risc de la tasca, la capacitat o un model nou disponible ho requereixin.",
+    "intro": "Obriu <strong>Dev → Preferències de models</strong> — o premeu <strong>Preferències de models</strong> a la part superior de <strong>Feina</strong> o <strong>Màquines</strong> — per definir quin model i esforç fan servir els agents de codi del vostre equip. Els canvis es desen automàticament. Considereu la taula com una guia inicial: els agents se’n poden apartar quan el risc de la tasca, la capacitat o un model nou disponible ho requereixin. Si les preferències no es carreguen, tria «Torna-ho a provar» per tornar a demanar-les. Al web, pots desfer la supressió d’una fila mentre es desa el canvi. Si no es pot desar, «Torna-ho a provar» envia els canvis més recents.",
     "steps": [
       "Consulteu <strong>Models disponibles</strong> a dalt per veure els models i nivells d’esforç exactes que informen els ordinadors connectats i els servidors locals.",
       "Ordeneu la taula <strong>Prioritat</strong> arrossegant files o amb els botons amunt i avall. En cas d’empat, guanya la fila superior.",
@@ -407,17 +408,17 @@
       "Tria <strong>Actualitza</strong> per tornar a llegir les comprovacions."
     ],
     "after": [
-      "L’elecció de repositoris, el límit i l’ordre es desen al dispositiu que fas servir. Si no s’han pogut llegir alguns resultats, la pàgina diu que la llista pot estar incompleta i no els marca com a correctes."
+      "L’elecció de repositoris, el límit i l’ordre es desen al dispositiu que fas servir. Si no s’han pogut llegir alguns resultats, la pàgina diu que la llista pot estar incompleta i no els marca com a correctes. Si la cerca de repositoris falla o retorna resultats incomplets, torneu-ho a provar sense canviar la selecció."
     ]
   },
   "t3Permissions": {
     "title": "Aprova T3 per executar-se en un ordinador i importa l’historial de T3",
     "text": [
-      "Aquests passos són per a ordinadors amb Windows, des de la pestanya <strong>Sessions</strong> d’un ordinador. Les sol·licituds arriben de Nessie Computer en aquella màquina, així que no es mostra res fins que n’ofereixi una."
+      "Aquests passos són per a ordinadors amb Windows, des de la pestanya <strong>Sessions</strong> d’un ordinador. Les sol·licituds arriben de Nessie Computer en aquella màquina, així que no es mostra res fins que n’ofereixi una. Teniu cinc minuts per confirmar i aprovar la sol·licitud. El permís deixa de ser vàlid quan el revoqueu, encara que la data de caducitat original sigui posterior."
     ],
     "steps": [
       "Obre l’ordinador, tria <strong>Sessions</strong> i tria <strong>Permís d’execució de T3</strong>.",
-      "Sota <strong>Permet que T3 s’executi en aquest ordinador</strong>, tria <strong>Revisa la sol·licitud</strong> en una sol·licitud disponible.",
+      "Si el permís s’ha aprovat, ha caducat o s’ha revocat, en veureu l’estat. Trieu <strong>Tanca</strong> per sortir. Per a una sol·licitud nova, trieu <strong>Revisa la sol·licitud</strong>.",
       "Confirma la sol·licitud al diàleg protegit de Nessie Computer a l’ordinador, i després actualitza la pàgina.",
       "Introdueix el codi d’inici de sessió i tria <strong>Aprova per a aquest equip</strong>. El permís dura fins a 24 hores. <strong>Revoca el permís</strong> l’acaba i no desfà el treball ja executat.",
       "Per portar sessions de T3 anteriors, el propietari de l’ordinador tria <strong>Importa l’historial de T3</strong>, després <strong>Sol·licita el permís</strong> per a una font que ofereixi l’ordinador, després <strong>Revisa el permís</strong> i aprova amb el codi d’inici de sessió. Després, envia la sol·licitud <strong>Importa l’historial de T3 conservat</strong> i confirma-la a Nessie Computer."

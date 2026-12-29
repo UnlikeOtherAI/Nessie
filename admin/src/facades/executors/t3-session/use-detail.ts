@@ -3,6 +3,7 @@ import type { ExecutorSessionDetailResolution, ExecutorSessionDetailSource } fro
 import { useQueryClient } from '@tanstack/react-query'
 import { forgetDevSnapshot } from '../../../lib/dev-snapshots'
 import { executorKeys } from '../keys'
+import { isTemporarySessionReadFailure } from '../session-transport'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { createBrowserSessionDetailProducer } from './producer'
@@ -45,8 +46,7 @@ export const useSessionDetail = (executorId: string, sessionId: string, source: 
       setRead({ opening, result })
     }, (error: unknown) => {
       if (signal.aborted) return
-      const status = (error as { status?: number })?.status
-      const temporary = status == null || status === 0 || status === 408 || status === 429 || status >= 500
+      const temporary = isTemporarySessionReadFailure(error)
       if (!temporary) withdraw()
       setRead({ opening, failed: true, temporary })
     })

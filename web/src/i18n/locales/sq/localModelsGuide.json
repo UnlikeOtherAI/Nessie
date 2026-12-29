@@ -114,6 +114,7 @@
     "steps": [
       "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
       "Hapni fushën e modelit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni modelin; një model nga një server që keni shtuar emërtohet sipas serverit, si “Studio GPU · qwen3:8b”. Shkrimi në fushë kërkon sipas njërit prej emrave.",
+      "Nëse Nessie kërkon madhësinë e dritares së kontekstit, shkruani numrin e tokenëve të caktuar për këtë model në këtë kompjuter dhe zgjidhni <strong>Ruaj kontekstin</strong>.",
       "Zgjedhja ruhet vetë."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Nëse shfletuesi nuk hapet, lexoni mesazhin e kuq në dialog. <strong>Kontrollo sërish</strong> e mban emrin që keni shkruar dhe e ribën kontrollin. Një përditësim i kompjuterit, një lidhje serveri dhe një problem llogarie kanë mesazhe të ndryshme.",
       "Lidhja funksionon edhe me Nessie të strehuar: Nessie i strehuar nuk hyn në OpenAI dhe nuk merr kredencialet tuaja të ChatGPT. Kompjuteri juaj duhet të mbetet i ndezur dhe i lidhur.",
       "Çdo lidhje ka hyrjen e vet. Daljen nga llogaria e heq kredencialet e asaj lidhjeje nga ky kompjuter. Puna në sfond mbetet e fikur derisa ta lejoni shprehimisht.",
-      "Zgjedhja e modelit zbatohet për agjentët tuaj privatë që tashmë e përdorin këtë lidhje, përfshirë zgjedhjet tuaja për Personal Assistant dhe Designer. Nëse një detyrë po e përdor lidhjen, prisni të përfundojë dhe zgjidhni përsëri. Një lidhje pa zgjedhje modeli e mban zgjedhjen ekzistuese të çdo agjenti.",
+      "Zgjedhja e modelit zbatohet për agjentët tuaj privatë që tashmë e përdorin këtë lidhje, përfshirë zgjedhjet tuaja për Personal Assistant dhe Designer. Nëse një detyrë po e përdor lidhjen, prisni të përfundojë dhe zgjidhni përsëri. Një lidhje pa zgjedhje modeli e mban zgjedhjen ekzistuese të çdo agjenti. Nëse ndryshon zgjedhja ose lista e modeleve, pritni që Nessie të rifreskojë listën dhe zgjidhni përsëri.",
       "Të njëjtin kontroll të modelit e gjeni te <strong>Admin</strong> › <strong>Kompjuterët</strong>: hapni kompjuterin dhe planet e tij ChatGPT. Llogaria juaj dhe kërkesat te OpenAI qëndrojnë te Nessie Computer kur e ndryshoni modelin në Nessie."
     ]
   },

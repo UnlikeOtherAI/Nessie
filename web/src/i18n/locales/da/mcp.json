@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Forbind en tjeneste i Apps",
     "steps": [
-      "Søg øverst på siden med apps. Åbn <strong>Apps › Offentlig butik</strong>, og søg efter tjenesten. Hvis en udbyder, du stoler på, har leveret en ekstern MCP-adresse, skal du vælge <strong>Tilføj en brugerdefineret app</strong>, indsætte HTTPS-URL'en i <strong>Appadresse</strong> og vælge <strong>Tilføj app</strong>.",
-      "På appens opslag skal du vælge <strong>Forbind til dig</strong> for at bruge den i dine egne samtaler. Hvis appen tilbyder <strong>Forbind til et projekt eller en kanal</strong>, skal du vælge det for at opsætte en forbindelse til det pågældende projekt eller den kanal.",
+      "Søg øverst på siden med apps. Åbn <strong>Apps › Offentlig butik</strong>, og søg efter tjenesten. Hvis en udbyder, du stoler på, har leveret en ekstern MCP-adresse, skal du vælge <strong>Tilføj en brugerdefineret app</strong>, indsætte HTTPS-URL'en i <strong>Appadresse</strong> og vælge <strong>Tilføj app</strong>. Hvis appen ikke åbner, kan du vælge <strong>Prøv igen</strong> for at hente oplysningerne igen uden at tilknytte en konto.",
+      "På appens opslag skal du vælge <strong>Forbind til dig</strong> for at bruge den i dine egne samtaler. Hvis appen tilbyder <strong>Forbind til et projekt eller en kanal</strong>, skal du vælge det for at opsætte en forbindelse til det pågældende projekt eller den kanal. Vælg den projekttavle, du vil bruge appen som kilde til. Hvis listen ikke kan indlæses, skal du vælge <strong>Prøv igen</strong>.",
       "Gennemgå forbindelsen, og gennemfør udbyderens login. Hvis appen beder om en nøgle, skal du vælge <strong>Tilføj nøglen</strong> og indtaste den i <strong>API-nøgle eller token</strong>. Nessie gemmer den krypteret og viser den ikke igen.",
       "For en projekt- eller kanalforbindelse skal du bruge <strong>Agenter med adgang</strong> til at vælge, hvilke agenter der må bruge den."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Reparer eller afbryd en tjeneste",
     "items": [
+      "Åbn <strong>Administrer → Forbindelsesmetode</strong> i den brugerdefinerede app. Nessie gemmer dit seneste valg. Hvis indlæsning eller lagring mislykkes, skal du vælge <strong>Prøv igen</strong>.",
       "Hvis udbyderens vindue blev blokeret, skal du vælge <strong>Åbn login ↗</strong> i forbindelsesdialogen. Log ind med den konto, du ville forbinde.",
       "Hvis forbindelsen siger <strong>Skal forbindes igen</strong>, skal du åbne den på appsiden og vælge <strong>Forbind igen</strong>. Gennemfør udbyderens login, eller angiv en ny nøgle, hvis du bliver bedt om det.",
-      "Hvis du vil stoppe fremtidig brug af kontoen gennem appen, skal du åbne forbindelsen og vælge <strong>Afbryd</strong>."
+      "Hvis forbindelseskortet i chatten ikke opdateres, skal du vælge <strong>Prøv igen</strong> for at se status. Det sender ikke nøglen eller genoptager rutinerne igen.",
+      "Hvis du vil stoppe fremtidig brug af kontoen gennem appen, skal du åbne forbindelsen og vælge <strong>Afbryd</strong>.",
+      "Gennemgå listen, før du bekræfter <strong>Fjern alle konti</strong>. Hvis listen ændres, lukker bekræftelsesvinduet. Hvis nogle konti stadig er tilsluttet, så tjek dem, før du prøver igen."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Alle apps, Nessie understøtter",
       "body": "Åbn <strong>Apps</strong>, og vælg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søge i alle tjenester, Nessie forbinder til; <strong>Load more</strong> viser resten af listen. <strong>Made by Nessie</strong> markerer en app, Nessie selv kører, <strong>Built into Nessie</strong> en af Nessies egne connectorer, og <strong>Reviewed by Nessie</strong> en leverandørs egen connector: Nessie har kontrolleret, at leverandøren udgiver den, og hvordan du logger ind, men har ikke prøvet den med en rigtig konto.",
-      "audience": "Når du forbinder en app, vælger du, hvem der kan bruge kontoen. Vælg en brugerdefineret målgruppe for at tilføje personer, projekter eller alle projekter. Du kan ændre adgangen senere under appens konti.",
+      "audience": "Når du forbinder en app, vælger du, hvem der kan bruge kontoen. Vælg en brugerdefineret målgruppe for at tilføje personer, projekter eller alle projekter. Du kan ændre adgangen senere under appens konti. Vælg et andet projekt eller en anden kanal på listen under adgangsindstillingerne.",
       "accounts": "Enhver app kan have så mange forbundne konti, du har brug for, også inden for den samme målgruppe. Angiv en valgfri kontoetiket, når du forbinder — fx Sandkasse eller Live — eller rediger den senere via Rediger målgruppe. For Odoo, Google Analytics, Stripe og Fermentea har hver konto desuden en kontakt mellem <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic giver agenterne de daglige værktøjer, og Full tilføjer alle handlinger, som tjenesten dokumenterer.",
-      "required": "Hvert medlem forbinder en personlig konto til hver påkrævet app. Teamadministratorer kan kræve en app for teamet. Organisationsadministratorer kan også kræve den for organisationen eller et projekt. Ved login eller efter en opdatering vælger du Forbind ved siden af hver påkrævet app. Lavere prioritetsnumre vises først. Se <connections>Forbindelser</connections> for, hvad hver person forbinder, og hvor."
+      "required": "Hvert medlem forbinder en personlig konto til hver påkrævet app. Teamadministratorer kan kræve en app for teamet. Organisationsadministratorer kan også kræve den for organisationen eller et projekt. Ved login eller efter en opdatering vælger du Forbind ved siden af hver påkrævet app. Lavere prioritetsnumre vises først. Se <connections>Forbindelser</connections> for, hvad hver person forbinder, og hvor. Hvis appen ikke åbner, skal du vælge Prøv igen for at indlæse oplysningerne uden at forbinde en konto."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Åbn <strong>Apps</strong> og vælg <strong>Tilføj en egen app</strong>.",
-      "Indsæt den sikre adresse i <strong>App-adresse</strong>, giv den et <strong>Navn</strong>, hvis du vil, og vælg <strong>Tilføj app</strong>.",
+      "Indsæt den sikre adresse i <strong>App-adresse</strong>, giv den et <strong>Navn</strong>, hvis du vil, og vælg <strong>Tilføj app</strong>. Hvis Nessie afviser adressen, skal du indsætte hele HTTPS-adressen fra appens udbyder. Det navn, du har skrevet, bliver stående i formularen.",
       "Nessie kontrollerer, hvordan appen forbinder, og viser dig loginoplysningerne, før den opretter en konto.",
       "Vælg <strong>Forbind for dig</strong> eller <strong>Forbind for et projekt eller en kanal</strong> for at sætte den op til et fælles publikum, og fuldfør loginet."
     ],

@@ -27,7 +27,7 @@
       "Under <strong>Prosjekter</strong> velger du <strong>Nytt prosjekt</strong>.",
       "Gi det et <strong>Navn</strong>.",
       "Velg <strong>Synlighet</strong>: <strong>Offentlig</strong> eller <strong>Beskyttet</strong>. Du kan endre dette senere.",
-      "Velg <strong>Opprett prosjekt</strong>."
+      "Velg <strong>Opprett prosjekt</strong>. Feltene er låst mens Nessie lagrer. Hvis lagringen mislykkes, kan du endre det du har skrevet inn, og prøve igjen."
     ],
     "after": [
       "Det nye prosjektet har én tavle, <strong>Hovedtavle</strong>, med kolonnene Å gjøre, Pågår, Gjennomgang og Ferdig, og sakstypene Feil, Funksjon og Epic. Gi nytt navn til eller endre hvilken som helst av dem; se <boards>Tavler og saker</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Navn, beskrivelse og bilde",
     "text": [
-      "Endre prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong> under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Menyen på prosjektets rad i <strong>Prosjekter</strong> åpner den samme siden med <strong>Prosjektinnstillinger</strong>. Endringer lagres etter hvert som du gjør dem."
+      "Endre prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong> under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Menyen på prosjektets rad i <strong>Prosjekter</strong> åpner den samme siden med <strong>Prosjektinnstillinger</strong>. Endringer lagres etter hvert som du gjør dem.",
+      "På nettet sender <strong>Prøv igjen</strong> bare prosjektendringene som ennå ikke er lagret, på nytt."
     ],
     "steps": [
       "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Generelt</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arkiver et prosjekt",
     "steps": [
-      "Under <strong>Prosjekter</strong> åpner du menyen på prosjektets rad.",
+      "Under <strong>Prosjekter</strong> åpner du menyen på prosjektets rad. Bare prosjektmedlemmer og organisasjonens administratorer kan arkivere eller gjenopprette prosjektet.",
       "Velg <strong>Arkiver prosjekt</strong>, og bekreft med <strong>Arkiver prosjekt</strong>."
     ],
     "after": [
-      "Et arkivert prosjekt flyttes til <strong>Arkiverte prosjekter</strong> nederst i listen. Alt i det kan fortsatt leses, men ingen kan redigere det eller legge til dokumenter, tavler eller dashbord, og dashbordene beholder dataene de hadde. For å hente det tilbake, åpne menyen på raden der og velg <strong>Gjenopprett</strong>."
+      "Et arkivert prosjekt flyttes til <strong>Arkiverte prosjekter</strong> nederst i listen. Alt i det kan fortsatt leses, men ingen kan redigere det eller legge til dokumenter, tavler eller dashbord, og dashbordene beholder dataene de hadde. For å hente det tilbake, åpne menyen på raden der og velg <strong>Gjenopprett</strong>. Når Nessie har bekreftet endringen, trenger du ikke gjenta den hvis prosjektlisten ikke oppdateres."
     ]
   },
   "delete": {

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Kliendid</strong> › <strong>Uudiskiri</strong> on neli rida: <strong>Kampaaniad</strong>, <strong>Tulemused</strong>, <strong>Registreerimisvormid</strong> ja <strong>Seaded</strong>.",
       "Valmis kujundused avanevad <strong>Uus kampaania</strong> › <strong>Alusta</strong> › <strong>Kujundused</strong> kaudu ja <strong>Kirjuta e-kiri</strong> nupust mustandil, millel ei ole veel e-kirja.",
-      "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> sisaldab vorme, mille kaudu inimesed sulle kirjutavad.",
-      "Ava kontaktiloend ja vajuta <strong>Saada sellele loendile uudiskiri</strong> või <strong>Registreerimisvorm sellele loendile</strong>, ning loend on juba valitud."
+      "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> sisaldab vorme, mille kaudu inimesed sulle kirjutavad. Kui avasid vormi või kampaania loendist, naase loendisse lehe ülaosas oleva tagasinupuga.",
+      "Ava kontaktiloend ja vajuta <strong>Saada sellele loendile uudiskiri</strong> või <strong>Registreerimisvorm sellele loendile</strong>, ning loend on juba valitud. Kui kontaktiloendeid ei laadita, proovi uuesti ilma akent sulgemata. Sisestatud nimi jääb alles."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Vajuta <strong>Kasuta seda kujundust</strong>. Kampaaniasse tagasi jõudes vajuta <strong>Loo kampaania</strong> või <strong>Ava koostaja</strong>."
     ],
     "after": [
-      "Kujundusest saab kampaania e-kiri valitud värvide, fontide ja piltidega. See toob kaasa ka teema ja eelvaatetekstid, mida muudad kampaania lehel; mustandil täidab ainult need, mida sa pole kirjutanud. Enne kampaania loomist uuesti valimiseks vajuta <strong>Vali teine kujundus</strong>."
+      "Kujundusest saab kampaania e-kiri valitud värvide, fontide ja piltidega. See toob kaasa ka teema ja eelvaatetekstid, mida muudad kampaania lehel; mustandil täidab ainult need, mida sa pole kirjutanud. Enne kampaania loomist uuesti valimiseks vajuta <strong>Vali teine kujundus</strong>.",
+      "E-kirja uuesti kasutamiseks vali mõni varasem kampaania. Kui alustad kujundusest, oota enne muutmist, kuni Nessie on teema ja eelvaate teksti salvestanud."
     ],
     "figure": {
       "alt": "Kujunduste aken, kus valdkondade reas on valitud Toit ja jook ning neli uudiskirja kujundust kohviku piltidega.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Sinu valdkond</strong>: kujundusi näidatakse selle valdkonna piltidega, kuni kasutad omi.",
-      "<strong>Sinu lehed</strong>: sinu veebileht, e-posti aadress ja sotsiaalmeedia lehed. Iga kujunduse sotsiaalmeedia ikoonid viivad siia. Vajuta <strong>Lisa leht</strong> iga lehe jaoks.",
+      "<strong>Sinu lehed</strong>: sinu veebileht, e-posti aadress ja sotsiaalmeedia lehed. Iga kujunduse sotsiaalmeedia ikoonid viivad siia. Vajuta <strong>Lisa leht</strong> iga lehe jaoks. Veebis jääb salvestatud link puuduliku aadressi korral alles. Lingi kustutamiseks kasuta eemaldamisnuppu.",
       "<strong>Sinu pildid</strong>: sinu enda pilt iga kohta, mis kujundusel on, näiteks peamine stseen, bänner või inimene. Tühi koht näitab pilti sinu valdkonnast. Sinu pildid tulevad pildikaustast, nii et vali see kaust esmalt jaotises <strong>Seaded</strong> › <strong>Pildid</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Anna sellele meeskonnale <strong>Nimi</strong>, vali, kellele <strong>Saada</strong>, ja vali jaotises <strong>Alusta</strong> kujundus, paigutus, üks oma mallidest või varasem kampaania. Vajuta <strong>Loo kampaania</strong>.",
       "Kampaanialeht loetleb jaotises <strong>Kontrolli enne saatmist</strong>, mis on veel vaja. Vali aadress <strong>From</strong>, täida selle kõrval saatja <strong>Nimi</strong> ning kirjuta <strong>Teema</strong> ja <strong>Eelvaate tekst</strong>. <strong>Saada…</strong> jääb kättesaamatuks, kuni nimi on täidetud.",
       "Vajuta <strong>Kirjuta e-kiri</strong>. Koostaja avaneb.",
-      "Lisa plokke vasakpoolsest loendist ja määra fondid ning värvid jaotises <strong>E-kirja stiil</strong>. See salvestub töö käigus. Tagasi minemiseks vajuta <strong>Valmis</strong>.",
-      "Vajuta <strong>Saada katsetuskiri minu postkasti</strong> ja loe seda nii, nagu adressaat seda loeb.",
+      "Lisa plokke vasakpoolsest loendist ja määra fondid ning värvid jaotises <strong>E-kirja stiil</strong>. See salvestub töö käigus. Tagasi minemiseks vajuta <strong>Valmis</strong>. Kui salvestamine ebaõnnestub, jääb redaktor avatuks ja saad uuesti proovida.",
+      "Enne proovikirja saatmist, uudiskirja saatmist või saatmise ajastamist oota, kuni muudatused on salvestatud. Kui salvestamine ebaõnnestub, proovi uuesti või võta muudatus tagasi. Vajuta <strong>Saada katsetuskiri minu postkasti</strong> ja loe seda nii, nagu adressaat seda loeb.",
       "Vajuta <strong>Saada…</strong>. Nessie loeb loendi ja ütleb, kes on välja jäetud ja miks. Vajuta <strong>Saada … inimesele</strong> või kasuta <strong>Ajasta…</strong>, et valida aeg."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Vaata, kuidas kampaania läks",
     "text": [
       "Ava saadetud kampaania. <strong>Ülevaade</strong> näitab, mitu avasid, klõpsas, loobus ja põrkas tagasi, iga näitaja võrdluses sinu keskmisega, esimesed 24 tundi, millistel linkidel klõpsati ja miks inimesed lahkusid. <strong>Saajad</strong> loetleb iga inimese ja tema tegevuse, ning <strong>Näita</strong> piirab selle näiteks kõigile, kes ei avanud.",
-      "<strong>Saada uuesti…</strong> saadab kampaania uuesti inimestele, kes liitusid loendiga pärast seda, või inimestele, kes seda ei avanud. <strong>Uudiskiri</strong> › <strong>Tulemused</strong> võrdleb kõiki sinu kampaaniaid valitud ajavahemiku jooksul.",
-      "Laienda saaja rida, et vaadata kohaletoimetamise üksikasju või avada kontaktikaart.",
+      "<strong>Saada uuesti…</strong> saadab kampaania uuesti inimestele, kes liitusid loendiga pärast seda, või inimestele, kes seda ei avanud. <strong>Uudiskiri</strong> › <strong>Tulemused</strong> võrdleb kõiki sinu kampaaniaid valitud ajavahemiku jooksul. Esmalt kuvatakse kampaaniad, mille kohale jõudnud kirjadest avati suurim osa. Keskmiste määrade arvutamisel on kõigil vähemalt ühe kohale jõudnud kirjaga kampaaniatel võrdne kaal.",
+      "Laienda saaja rida, et vaadata kohaletoimetamise üksikasju või avada kontaktikaart. Veebis kaovad eelmised tulemused kohe, kui alustad uut otsingut või muudad filtrit.",
       "Ava ajastatud kampaania, et kontrollida adressaate ja saata endale testkiri. Ava algses aruandes kordussaatmine, et näha, kes vastutab järeltegevuse eest."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Jaotises <strong>Lisa oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi see oma veebilehele või jaga linki <strong>Vormi link</strong>, mida Nessie majutab."
     ],
     "after": [
-      "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata.",
+      "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata. Kui kinnituslink aegub, saavad külastajad vormi pealkirja kaudu uuesti avada, kuni vorm veel vastuseid vastu võtab.",
       "Laienda blokeeritud liitumist, et näha blokeerimise põhjust."
     ]
   },
@@ -193,7 +194,7 @@
       "Kasuta valikut <strong>How often</strong>, et valida üksikhoiatused või kokkuvõte. Nessie sõnumi puhul kasuta <strong>Message from</strong>, et valida oma Personal Assistant või muu agent, kellega saad selles meeskonnas vestelda."
     ],
     "after": [
-      "Kui valitud agent muutub kättesaamatuks, vali sõnumite jätkamiseks saadaolev agent. E-postihoiatused ootavad ühendatud meeskonna postkasti ja jätkuvad automaatselt, kui see on saadaval."
+      "Kui valitud agent pole enam saadaval, vali sõnumite saamiseks teine agent. Võid ka lülituda e-postile või teavitused välja lülitada, ilma et peaksid uut agenti valima. Meiliteavitused jätkuvad automaatselt, kui tiimi ühendatud postkast on saadaval."
     ]
   },
   "contact": {

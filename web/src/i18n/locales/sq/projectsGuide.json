@@ -27,7 +27,7 @@
       "Te <strong>Projektet</strong>, zgjidhni <strong>Projekt i ri</strong>.",
       "Jepini një <strong>Emër</strong>.",
       "Zgjidhni <strong>Dukshmërinë</strong>: <strong>Publik</strong> ose <strong>E mbrojtur</strong>. Këtë mund ta ndryshoni më vonë.",
-      "Zgjidhni <strong>Krijo projektin</strong>."
+      "Zgjidhni <strong>Krijo projektin</strong>. Fushat janë të kyçura gjatë ruajtjes. Nëse ruajtja dështon, mund t’i ndryshoni të dhënat që futët dhe të provoni përsëri."
     ],
     "after": [
       "Projekti i ri ka një tabelë, <strong>Tabela kryesore</strong>, me kolonat Për t’u bërë, Në punë, Shqyrtim dhe E kryer, dhe llojet e biletave Gabim, Veçori dhe Epikë. Riemërtojini ose ndryshoni çdo njërën; shihni <boards>Tabelat dhe biletat</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Emri, përshkrimi dhe fotografia",
     "text": [
-      "Ndrysho <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Foton e projektit</strong> nën <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Menyja te rreshti i projektit në <strong>Projektet</strong> hap të njëjtën faqe me <strong>Cilësimet e projektit</strong>. Ndryshimet ruhen ndërsa i bën."
+      "Ndrysho <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Foton e projektit</strong> nën <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Menyja te rreshti i projektit në <strong>Projektet</strong> hap të njëjtën faqe me <strong>Cilësimet e projektit</strong>. Ndryshimet ruhen ndërsa i bën.",
+      "Në ueb, opsioni <strong>Provo përsëri</strong> ridërgon vetëm ndryshimet e projektit që ende nuk janë ruajtur."
     ],
     "steps": [
       "Hapni <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong> të projektit.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arkivoni një projekt",
     "steps": [
-      "Te <strong>Projektet</strong>, hapni menunë te rreshti i projektit.",
+      "Te <strong>Projektet</strong>, hapni menunë te rreshti i projektit. Vetëm anëtarët e projektit dhe administratorët e organizatës mund ta arkivojnë ose ta rikthejnë projektin.",
       "Zgjidhni <strong>Arkivo projektin</strong>, pastaj konfirmoni me <strong>Arkivo projektin</strong>."
     ],
     "after": [
-      "Një projekt i arkivuar zhvendoset te <strong>Projektet e arkivuara</strong> në fund të listës. Çdo gjë brenda tij mund të lexohet akoma, por askush nuk mund ta redaktojë ose të shtojë dokumente, tabela ose panele, dhe panelet e tij mbajnë të dhënat që kishin. Për ta kthyer, hapni menunë te rreshti i tij atje dhe zgjidhni <strong>Rikthe</strong>."
+      "Një projekt i arkivuar zhvendoset te <strong>Projektet e arkivuara</strong> në fund të listës. Çdo gjë brenda tij mund të lexohet akoma, por askush nuk mund ta redaktojë ose të shtojë dokumente, tabela ose panele, dhe panelet e tij mbajnë të dhënat që kishin. Për ta kthyer, hapni menunë te rreshti i tij atje dhe zgjidhni <strong>Rikthe</strong>. Pasi Nessie ta konfirmojë ndryshimin, nuk ka nevojë ta përsëritni nëse lista e projekteve nuk rifreskohet."
     ]
   },
   "delete": {

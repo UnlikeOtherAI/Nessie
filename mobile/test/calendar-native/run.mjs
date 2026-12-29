@@ -12,9 +12,10 @@ const dir = mkdtempSync(join(tmpdir(), 'calendar-native-'))
 try {
   const executable = join(dir, 'calendar')
   execFileSync('swiftc', ['-swift-version', '5', ...[
-    'ChatWire', 'ChatPath', 'ChatAlertRoute', 'Clients/ClientsRoute', 'ClientsCalendarAddress',
-    'Calendar/CalendarPlanModel', 'Calendar/CalendarShiftRows', 'Calendar/CalendarPlanForm',
-    'Calendar/CalendarPlanAround', 'Calendar/CalendarPlanDays', 'Calendar/CalendarTeamMonth',
+    'ChatWire', 'ChatPath', 'ChatAlertRoute', 'Clients/ClientsRoute', 'ClientsRecordsScope', 'ClientsCalendarAddress',
+    'Calendar/CalendarPlanModel', 'Calendar/CalendarShiftRows', 'Calendar/CalendarPlanForm', 'Calendar/CalendarSaveFailures',
+    'Calendar/CalendarPlanAround', 'Calendar/CalendarPlanDays', 'Calendar/CalendarTeamMonth', 'Calendar/CalendarProjects',
+    'Calendar/CalendarWeekCopy', 'ClientsConnections',
   ].map(source), here('main.swift'), '-o', executable], { stdio: 'inherit' })
   execFileSync(executable, [], { stdio: 'inherit' })
 } finally {

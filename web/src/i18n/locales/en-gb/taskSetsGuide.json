@@ -26,13 +26,14 @@
     "title": "Create a batch job",
     "steps": [
       "Choose <strong>New batch job</strong>.",
-      "Give it a <strong>Name</strong> and an <strong>Objective</strong>.",
+      "Give it a <strong>Name</strong> and an <strong>Objective</strong>. Both are required. You’ll also need to choose a processor model.",
       "Under <strong>Shared instructions</strong>, say what to do with every item, what the result should look like and how to record that nothing was found.",
       "Choose the processor, the input, the output and, if you want, an agent to take over afterwards.",
       "Choose <strong>Create batch job</strong>. It is saved as a <strong>Draft</strong>; nothing runs until you start it."
     ],
     "after": [
-      "While a batch job is unfinished, open <strong>Edit batch job</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the job has items."
+      "While a batch job is unfinished, open <strong>Edit batch job</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the job has items. If a required field is empty or the JSON is invalid, pending changes save once you fix the error.",
+      "You can’t edit the fields while Nessie saves the job. If you leave the page, you’ll find the draft in the list once the save succeeds."
     ]
   },
   "processor": {
@@ -64,7 +65,7 @@
       "On its page, choose <strong>Add item</strong> while it is still a draft.",
       "Write the <strong>Item instructions</strong>. Set <strong>Input type</strong> to Text or JSON and fill in <strong>Input data</strong> if the item needs it.",
       "If the item builds on earlier ones, choose them under <strong>Add a prerequisite</strong>. Their results are passed to this item.",
-      "Choose <strong>Add item</strong>. Items run in the order shown."
+      "Choose <strong>Add item</strong>. Items run in the order shown. While Nessie saves the item, the form stays open and you can’t edit it. If the save fails, you can correct the details and try again."
     ]
   },
   "output": {
@@ -105,7 +106,7 @@
   "items": {
     "title": "Retry or skip an item",
     "steps": [
-      "Open the item in the <strong>Items</strong> table. It shows the status, the reason, the number of attempts, the input and any result.",
+      "Open the item in the <strong>Items</strong> table. It shows the status, the reason, the number of attempts, the input and any result. Open a prerequisite to check its result, then close it to return to the same page of the table.",
       "If it failed or is waiting for a prerequisite, choose <strong>Retry item</strong> or <strong>Skip item</strong>. Only the next unfinished item can be retried or skipped.",
       "After a skip the job is paused. Choose <strong>Resume batch job</strong>."
     ],

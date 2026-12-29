@@ -53,6 +53,19 @@ internal fun ConversationKindLine(
     }
 }
 
+/** Capture exactly what the editor submitted before the asynchronous write begins. */
+internal fun roomEdits(opened: JSONObject, name: String, topic: String, description: String): JSONObject {
+    val changes = JSONObject()
+    val slug = channelSlug(name)
+    if (name != opened.conversationLabel() && slug != opened.conversationLabel()) changes.put("label", slug)
+    for ((key, text) in listOf("topic" to topic, "description" to description)) {
+        if (text != opened.text(key) && text.trim() != opened.text(key)) {
+            changes.put(key, text.trim().ifEmpty { JSONObject.NULL })
+        }
+    }
+    return changes
+}
+
 /** The room's name, topic and description, with the name's rules and its refusals. */
 @Composable
 internal fun ConversationRoomSheet(
@@ -72,8 +85,10 @@ internal fun ConversationRoomSheet(
     var nameTaken by remember(route, shown) { mutableStateOf(false) }
     var failure by remember(route, shown) { mutableStateOf<String?>(null) }
     val slug = channelSlug(name)
+    val saving = actions.busy != null
     NessieSheet(copy("conversation.editChannel"), shown, dismiss,
-        confirm = NessieSheetAction(copy("Save"), enabled = slug.isNotEmpty(), isLoading = actions.busy != null) {
+        confirm = NessieSheetAction(copy("Save"), enabled = slug.isNotEmpty(), isLoading = saving) {
+            val changes = roomEdits(opened, name, topic, description)
             nameTaken = false
             failure = null
             actions.submitRecovering("details", { error ->
@@ -84,15 +99,6 @@ internal fun ConversationRoomSheet(
                 failure = message.takeUnless { nameTaken }
                 message
             }) {
-                // Only what changed, so another person's edit of the rest is not overwritten.
-                val changes = JSONObject()
-                if (slug != opened.conversationLabel()) changes.put("label", slug)
-                if (topic.trim() != opened.text("topic")) {
-                    changes.put("topic", topic.trim().ifEmpty { JSONObject.NULL })
-                }
-                if (description.trim() != opened.text("description")) {
-                    changes.put("description", description.trim().ifEmpty { JSONObject.NULL })
-                }
                 if (changes.length() > 0) session.exchange(route.channelApi, "PATCH", changes)
                 dismiss()
                 actions.refresh()
@@ -109,13 +115,13 @@ internal fun ConversationRoomSheet(
                 else -> null
             },
         ) {
-            NessieTextField(name, { name = channelNameInput(it); nameTaken = false }, copy("Name"))
+            NessieTextField(name, { name = channelNameInput(it); nameTaken = false }, copy("Name"), enabled = !saving)
         }
         NessieFormField(copy("Topic")) {
-            NessieTextField(topic, { topic = it }, copy("details.channelAbout"), maxLength = 500)
+            NessieTextField(topic, { topic = it }, copy("details.channelAbout"), enabled = !saving, maxLength = 500)
         }
         NessieFormField(copy("Description")) {
-            NessieTextArea(description, { description = it.take(2000) }, copy("details.longDescription"))
+            NessieTextArea(description, { description = it.take(2000) }, copy("details.longDescription"), enabled = !saving)
         }
     }
 }

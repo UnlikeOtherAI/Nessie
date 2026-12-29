@@ -16,8 +16,9 @@
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
-      "Sinu enda agendiga peetud vestluste loendis on <strong>Käimasolevad</strong> jaotise <strong>Tšatid</strong> kohal. Seal on vestlused, kuhu rutiinid ja piletitöö postitavad. Agendi põhivestlus on see, mis kannab agendi nime.",
+      "Sinu enda agendiga peetud vestluste loendis on <strong>Käimasolevad</strong> jaotise <strong>Tšatid</strong> kohal. Seal on vestlused, kuhu rutiinid ja piletitöö postitavad. Agendi põhivestlus on see, mis kannab agendi nime. Kui agendi nimi muutub, näitab põhivestlus uut nime. Sinu valitud nimed jäävad samaks. Otsi kuvatavat nime, et leida vestlus kanalite alt.",
       "Agendi lehel <strong>Ava vestlus</strong>.",
+      "Agentide varasemate vestluste vaatamiseks ava agendi lehel <strong>Täpsemad sätted</strong> → <strong>Tegevus</strong> ja vali <strong>Näita rohkem</strong>. Kui vestlusi ei laadita, proovi loendis uuesti.",
       "Kanalis kirjuta <strong>@</strong> ja agendi nimi.",
       "Agendile helistamiseks ava valitud meeskonnas temaga vestlus ja vajuta helistamisnuppu. Kõne transkriptsiooni salvestamiseks peab sul olema õigus sellesse vestlusse kirjutada.",
       "<strong>Tähistatud</strong> näitab inimesi, agente ja ruume, millele sul on ligipääs valitud meeskonnas.",
@@ -31,7 +32,7 @@
       "Ava agent menüüst või vajuta agendi lehel <strong>Ava vestlus</strong>.",
       "Agendi avalehel on sõnumikast. Kirjuta sinna, mida vajad, nagu kolleegile, ja lisa failid, kui need aitavad. Arvutis võid kirjutada kohe, kui leht avaneb; telefonis on kast ekraani allosas. iPhone’i Safaris puuduta klaviatuuri avamiseks sõnumivälja. Lehe suum jääb samaks.",
       "Saatke see, et alustada vestlust. Alustage uut, kui muudate teemasid. Et jätkata sama konteksti, taasavage varem vestlus ja mainige sõnumit või faili, mida agent peaks kasutama.",
-      "Või vajuta küsimust jaotises <strong>Proovi küsida</strong>, et saata see esimese sõnumina. Enne kui oled agendiga rääkinud, pakub ta ühte küsimust; pärast seda kolme, mis on valitud sinu hiljutistest vestlustest temaga.",
+      "Või vajuta küsimust jaotises <strong>Proovi küsida</strong>, et saata see esimese sõnumina. Enne kui oled agendiga rääkinud, pakub ta ühte küsimust; pärast seda kolme, mis on valitud sinu hiljutistest vestlustest temaga. Kui avad veebiversioonis küsimuse saatmise ajal teise vestluse, jääd valitud vestlusse.",
       "Varasema teemaga jätkamiseks vali selle vestlus loendist. <strong>Uus vestlus</strong> selles loendis avab tühja vestluse.",
       "Agent vastab vestluses. Tema olek kuvatakse iga vestluse kõrval loendis.",
       "Võid lahkuda, kuni agent sinu küsimust uurib. Vastus jääb siia ka siis, kui vaigistad teavitused. Jätka vestluses või helista agendile, kui helistamisnupp on saadaval."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Tööriist saadab POST-päringu lihtteksti või JSON-iga, näiteks <code>{\"text\": \"Deploy finished\"}</code>. Sisu, millel pole välja <code>text</code> ega <code>content</code>, kuvatakse saadetud JSON-ina.",
-      "<strong>New address</strong> peatab vana aadressi kohe. <strong>Delete</strong> eemaldab webhooki ja jätab alles sõnumid, mille see postitas.",
+      "<strong>New address</strong> peatab vana aadressi kohe. <strong>Delete</strong> eemaldab webhooki ja jätab alles sõnumid, mille see postitas. Nime muutmisel jääb aadress samaks. Kustutamisel kaovad nii aadress kui ka testkäsk.",
       "Igaüks, kes saab kanalit muuta, saab lisada kuni kümme webhooki. Kanalis, kuhu postitavad ainult administraatorid, saavad seda teha ainult nemad.",
       "Webhooki sõnumitel on silt <strong>webhook</strong>, need ei maini kedagi ega käivita ühtegi agenti. Agent, kellelt sellise sõnumi kohta küsitakse, loeb seda tööriista teabena, mitte kunagi juhisena."
     ]
@@ -82,7 +83,7 @@
       "Et muuta, millised agentid võivad vastata, avab organisatsiooni omanik või admin <strong>Details</strong> → <strong>Agents</strong>. Erisõnumi inimesed jäävad samaks. Alustage kanal, kui peate viima rohkem inimesi arutelusse.",
       "Kui oled kanali liige, ava oma isikliku assistendi lisamiseks <strong>Details</strong> → <strong>Agents</strong> → <strong>Lisa minu assistent</strong>. Teised liikmed saavad assistendilt ühise vestluse kohta küsida. Sinu privaatsed dokumendid jäävad privaatseks. Assistendi kanalist eemaldamiseks vali tema kõrval <strong>Remove from channel</strong>. Kui ta vajab uut luba, eemalda ta ja lisa uuesti.",
       "Et vaikida kiiret vestlust, avage <strong>Details</strong> → <strong>Notifications</strong> ja lülitage sisse <strong>Mute this conversation</strong>. Mainimised sinu kohta ilmuvad endiselt hoiatustes.",
-      "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>."
+      "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>. Veebis vajuta pealkirja salvestamiseks sisestusklahvi või aktiveeri mõni muu juhtelement. Kui salvestamine ebaõnnestub, mine tagasi pealkirja juurde ja proovi uuesti. Esc tühistab salvestamata muudatused. Sisesta telefonis uus, kuni 80 märgi pikkune pealkiri ja puuduta nuppu <strong>Salvesta</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Koosoleku aja muutmine kalendris ei mõjuta ajastatud kontrolle.",
       "Mõned rutiinid töötavad nagu varem: veebihaak, mis on seatud valikule <strong>Ebausaldusväärne sisend</strong>, sündmus, mis avab iga postituse, pileti või muu teema jaoks eraldi lõime, ja ajakava, mis postitab ainult siis, kui tema vestluses on midagi uut.",
       "Vestlus ilmub jaotisesse <strong>Käimasolevad</strong> kohe, kui rutiin esimest korda midagi ütleb. Käivitus, mis midagi ei postita, ei lisa seda ega tõsta seda ülespoole.",
-      "<strong>Käimasolevad</strong> näitab viit viimati aktiivset vestlust, igaüks märgiga selle kohta, mis sinna postitab, ning hoiab nähtaval selle, mille oled avanud. <strong>Näita rohkem</strong> näitab vanemaid.",
+      "<strong>Käimasolevad</strong> näitab viit viimati aktiivset vestlust, igaüks märgiga selle kohta, mis sinna postitab, ning hoiab nähtaval selle, mille oled avanud. <strong>Näita rohkem</strong> näitab vanemaid. Kui vanemaid uuendusi ei laadita, proovi selles jaotises uuesti.",
       "Kui seadistad rutiini ise, kannab vestlus selle nime. Muidu on see nimetatud uuenduste liigi järgi, näiteks <strong>Ajastatud uuendused</strong>; samamoodi on e-posti päästikuga mis tahes agendil peale sinu isikliku assistendi ja postkasti e-posti seadetes määratud reegliga. Saad selle ümber nimetada.",
       "Ütle „postita see siia“, et rutiin jääks tšatti, kus seda palud; siis on see tšatt loendis <strong>Käimasolevad</strong>. Kui ütled seda agendi põhivestluses, jääb rutiin sinna ja põhivestlust loendis <strong>Käimasolevad</strong> ei ole. Ühekordne meeldetuletus tuleb tagasi tšatti, kus seda palud.",
       "Töövood, jälgitavad CRM-kirjed ja uudiskirja tellijate teated toimivad samamoodi: üks vestlus iga töövoo kohta, üks kõigi jälgitavate kirjete jaoks ja üks uudiskirja tellijate jaoks.",
-      "Ava agendiga mis tahes vestlus peale tema põhivestluse ja vali <strong>Päästikud</strong>, et näha, mis sinna postitab. Ise seadistatud päästikuid saad lugeda; sellel vahekaardil saab neid muuta ainult organisatsiooni omanik või administraator. Agendilt palutud ajakava muutmiseks või peatamiseks palu seda agendilt. Kõik muu, mis sinna postitab, on loendis <strong>Siia postitab ka</strong>, ainult liigi järgi, kui sul pole õigust seda lugeda."
+      "Ava agendiga mis tahes vestlus peale tema põhivestluse ja vali <strong>Päästikud</strong>, et näha, mis sinna postitab. Ise seadistatud päästikuid saad lugeda; sellel vahekaardil saab neid muuta ainult organisatsiooni omanik või administraator. Agendilt palutud ajakava muutmiseks või peatamiseks palu seda agendilt. Kõik muu, mis sinna postitab, on loendis <strong>Siia postitab ka</strong>, ainult liigi järgi, kui sul pole õigust seda lugeda. Mobiilirakenduses jaotises <strong>Lõpetatud</strong> näed iga päästiku viimase käivituse tulemust. Varasemate kirjete vaatamiseks vali <strong>Laadi veel</strong>."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Jälgi, kuidas ta töötab",
-    "text": "Kui agent töötab, näitab vestluse lõpus mull tema nime ja viimast mõtet. Vali see, et avada mõtteprotsess: kõik sammud, tööriistad ja tulemused seni. Agendi leht näitab sama jaotises <strong>Tegevus</strong> → <strong>Praegu</strong>. Telefonis või tahvelarvutis sulge mõttekäigu vaade, et naasta vestluses samasse kohta.",
+    "text": "Kui agent töötab, näitab vestluse lõpus mull tema nime ja viimast mõtet. Vali see, et avada mõtteprotsess: kõik sammud, tööriistad ja tulemused seni. Viimaste tööriistakutsete vaatamiseks ava agendi lehel <strong>Täpsemad sätted</strong> → <strong>Tegevus</strong> → <strong>Tööriistade logi (tehniline)</strong>. Kui logi ei laadita, proovi uuesti. Telefonis või tahvelarvutis sulge mõttekäigu vaade, et naasta vestluses samasse kohta.",
     "figureAlt": "Kaks agenti töötavad: iga mull näitab agendi nime, tema viimast mõtet ning peatamis- ja seiskamisnuppe",
     "figureCaption": "Töötava agendi mull koos peatamis- ja seiskamisnupuga."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Vestluses agendiga kirjuta, mida tahad ja mis loeks valmisena.",
       "Vajuta sõnumikastis saatmise asemel <strong>Sea eesmärk</strong>. See saadab sinu sõnumi eesmärgina.",
-      "Jälgi eesmärgi kaarti. See näitab olekut, takistust ja seda, mis peab olema tõsi, et eesmärk loeks valmisena.",
-      "Vajuta <strong>Peata</strong>, et see kinni hoida, <strong>Jätka</strong>, et jätkata, või <strong>Lõpeta</strong>, et see lõpetada. Kaart pakub ainult neid valikuid, mis kehtivad.",
+      "Jälgi eesmärgi kaarti. See näitab olekut, takistust ja seda, mis peab olema tõsi, et eesmärk loeks valmisena. Kui toiming nurjub, kuvatakse viga kaardil.",
+      "Vajuta <strong>Peata</strong>, et see kinni hoida, <strong>Jätka</strong>, et jätkata, või <strong>Lõpeta</strong>, et see lõpetada. Kaart pakub ainult neid valikuid, mis kehtivad. Kui toiming nurjub, kontrollib Nessie eesmärki uuesti. Enne uuesti proovimist vaata üle värskeimad andmed. Eesmärgiga seotud toimingu ajal ei saa kasutada selle töö teisi juhtnuppe.",
       "Eesmärgi muutmiseks küsi samas vestluses."
     ],
-    "ticket": "Piletitöö puhul ava pilet ja vajuta agendi töö juures <strong>Käivita eesmärgina</strong>. Vajad luba selle pileti tahvli muutmiseks.",
+    "ticket": "Piletitöö puhul ava pilet ja vajuta agendi töö juures <strong>Käivita eesmärgina</strong>. Vajad luba selle pileti tahvli muutmiseks. Eesmärgi olek on agendi nime all. Kui eesmärki ei laadita, proovi seda uuesti laadida. See ei käivita eesmärki uuesti.",
     "states": [
       "<strong>Aktiivne</strong>: agent töötab selle nimel.",
       "<strong>Ootel</strong>: ta ootab midagi, näiteks vastust või kinnitust.",
@@ -219,8 +220,8 @@
     "title": "Peata käitus",
     "steps": [
       "Vajuta agendi mulli stopp-nuppu vestluses või vastuselõimes või agendi lehel tema oleku juures. Mullil on ka peatamisnupp.",
-      "Kuni agent lõpetab sammu, millel ta on, kuvatakse <strong>Peatamine…</strong>. Ta peatub turvalises kohas, mitte toimingu keskel.",
-      "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausitud käitusest teatav märguanne pakub <strong>Jätka</strong>, võtab agent töö sealt, kus ta peatus."
+      "Kuni agent lõpetab sammu, millel ta on, kuvatakse <strong>Peatamine…</strong>. Ta peatub turvalises kohas, mitte toimingu keskel. Kui peatamine nurjub, kontrolli enne uuesti proovimist, milline käitus on aktiivne. Nupp peatab ainult praeguse käituse.",
+      "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausitud käitusest teatav märguanne pakub <strong>Jätka</strong>, võtab agent töö sealt, kus ta peatus. Kui käitus on jätkunud, näed pärast nupule vajutamist selle asemel kinnitust."
     ],
     "busy": "Kui tehisintellekti teenus on vastamiseks liiga hõivatud, agent ootab ja jätkab siis sealt, kus pooleli jäi: esmalt minuti pärast, siis üha pikemate pausidega kuni viieteistkümne minutini. Seni näitab ta endiselt, et töötab. Peatamisnupuga saate ta kohe lõpetada. Kui ootamine kestab kaks tundi, ütleb agent seda teile vestluses ühe korra ja ootab edasi.",
     "stalled": "Agent peatub ka ise, kui pikk ülesanne ei liigu enam edasi: kolm korda järjest täitus tema töökontekst ja see tihendati, ilma et ta oleks midagi uut salvestanud. Teade ütleb seda ning <strong>Jätka</strong> või vastus paneb ülesande uuesti käima.",
@@ -230,15 +231,15 @@
     "title": "Vasta sellele, mida ta küsib",
     "intro": "Enne toimingut, mis vajab inimest, peatub agent ja postitab kaardi vestlusse, kus ta töötab. Kaart ütleb, mida ta tahab teha ja miks.",
     "steps": [
-      "Leia kaart. Kasuta <strong>Näita detailid</strong>, kui see on saadaval, et kontrollida, mida agent soovib teha. Kui see küsib ticket-kommentaari postitamist screenshots-iga, kontrolli kommentaari ja pildid enne heakskiitu.",
-      "Vajuta <strong>Kinnita</strong>, et lasta sellel edasi minna. E-kirja puhul on nupp <strong>Saada</strong> või <strong>Saada e-kiri</strong>, kui agent kirjutas selle oma aadressilt. Agent jätkab sealt, kus ta peatus.",
+      "Leia kaart. Kasuta <strong>Näita detailid</strong>, kui see on saadaval, et kontrollida, mida agent soovib teha. Kui see küsib ticket-kommentaari postitamist screenshots-iga, kontrolli kommentaari ja pildid enne heakskiitu. Kui kuvatõmmis ei laadi, proovi uuesti. Kommentaari saad heaks kiita siis, kui kõik kuvatõmmised on nähtavad. Kui eelvaadet ei laadita, proovi kaardil uuesti. Kui mustand aegub, palu agendil koostada uus.",
+      "Vajuta <strong>Kinnita</strong>, et lasta sellel edasi minna. E-kirja puhul on nupp <strong>Saada</strong> või <strong>Saada e-kiri</strong>, kui agent kirjutas selle oma aadressilt. Agent jätkab sealt, kus ta peatus. Kui kaart ei kinnita kommentaari avaldamist, kontrolli enne uut katset Linearist, kas kommentaar on seal.",
       "Vajuta <strong>Tühista</strong>, et tagasi lükata tehtava ettepanek. Kui soovid teistsugust muutust, selgita seda vestluses, et agent saaks uue ettepaneku valmistada."
     ],
     "notes": [
       "Igale kaardile vastatakse üks kord. Kaart, millele keegi ei vasta, aegub ja midagi ei juhtu.",
       "Mõned kaardid pakuvad mitut vastust. Näiteks Agendi kujundaja ettepanekul on <strong>Nõustu</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
-      "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
+      "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta. Reegli salvestamise ajal ei saa seda e-kirja eraldi saata ega saatmist tühistada.",
       "Nessiel ei ole eraldi kinnituste nimekirja. Need on vestluses, kust nad tulid. Kui vastad, kaart jääb alles ja ütleb, mis otsustati. Veebis ütleb e-kirja kaart ka, kes ja millal otsustas. Auditilogi hoiab otsuse samuti. Ühendatud programm saab loetleda ja otsustada sinu ootel olevad kinnitused, kui oled selle lubanud; vaata <connect>Ühenda rakendus</connect>.",
       "Kinnitus- või loakaardile vastake kaardil endal olevate nuppudega. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt.",
       "Lehe või ülesannete loendi saad avaldamiskaardilt avada ka pärast otsuse tegemist."
@@ -294,7 +295,7 @@
       "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>.",
       "Failid kuvatakse kaartidena, uusimad esimesena. Pilt näitab ennast; iga muu fail näitab oma tüübi ikooni. Faili nimi on iga kaardi all ja täisnimi ilmub, kui osutad sellele.",
       "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>.",
-      "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel."
+      "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel. Kui leht ei avane, proovi uuesti või mine tagasi eelmisele lehele."
     ],
     "notes": [
       "Agendi puhul hõlmab vahekaart kõiki sinu vestlusi temaga ja nende vastuselõimi, mitte ainult avatud vestlust.",

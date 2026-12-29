@@ -26,9 +26,13 @@ that owner already has (`packages/team-admin/src/nessie-calendars.ts`):
 | The team | Every member of the team | Any member of the team, or only its planners when it names them |
 | A project | People who can open the project | People who can change it (`canModifyProject`, the rule its boards use) |
 
-- **`canChange` says whether the reader may add to it.** Opening a project and
-  changing it are the same question, a person's is their own, and a team
-  calendar is every member's until **Only planners change it** is on
+- **New calendar** offers active projects the reader can change. A failed
+  project read can be retried with the name intact. A selected project that
+  drops out of the list blocks creation until it returns or the reader
+  explicitly chooses another project or the whole team. The server checks
+  `canModifyProject` again on creation.
+- **`canChange` says whether the reader may add to it.** A person's calendar
+  is their own, and a team calendar is every member's until **Only planners change it** is on
   (`PATCH … { planners: { only, userIds } }`). Whoever turns that on is one of
   the planners, and organisation owners and admins may always change it. Every
   write asks again, live (`changeableCalendar`).
@@ -56,6 +60,10 @@ saying this is where their time is kept:
   week unknown. A calendar kept here never papers over that.
 - It is never created for anybody. A person who keeps their calendar somewhere
   Nessie cannot see would otherwise be shown as free.
+- Under **Set up** → **Calendars**, offer **Keep your calendar in Nessie**
+  only after the selected team's calendar directory confirms an empty account
+  list and the reader has no personal calendar. Retry a failed account check
+  in place. Shared calendars and the new calendar form stay available.
 - Its events name nobody: they are that person's time alone. It cannot hold a
   shift.
 - **Setting aside time does not connect anybody.** A person's own calendar made
@@ -108,10 +116,17 @@ sharing works with all four unchanged.
 - **A draft takes nobody's time.** It is seen only by people who may change the
   calendar, and only on Shifts, marked as a draft. It is on nobody's row, in
   nobody's Free for all and in nobody's bell until it is published. A published
-  event never goes back to being a draft.
+  event never goes back to being a draft. When the web editor offers both
+  **Save as draft** and **Publish**, Enter in the title saves a draft.
+  Publication needs an explicit choice on each platform.
 - **A shift's journeys follow it** (`shiftId`, `leg` `there` or `back`). Move the
   shift, change its people or remove it, and they go with it. Changing the
-  journey itself changes the shift's travel. Both are named after the shift, so
+  journey itself changes the shift's travel. Edit the departure time and place
+  on the way there, the arrival time and place on the way back, and the driver
+  or distance on either leg. The shift sets the other end, title and people.
+  Its link on the journey opens the shift for publishing together with both
+  journeys. An independent journey keeps its own title, times, people, notes
+  and publishing action. Both linked journeys are named after the shift, so
   wherever only a name is told it says which way it goes (`titleOf` on the web,
   `planTitle` in the apps, `planBlockTitle` on a block, which cuts a long name off
   at its end); the team's week carries `leg` for that. A month folds them into
@@ -122,6 +137,13 @@ sharing works with all four unchanged.
 - **A ticket brings its project.**
 - **Links never widen access.** A project, ticket or customer is named only to a
   reader who can open it; anybody else is not told there is one.
+- **Customer search** keeps matches from a working CRM directory when the other
+  fails, including a failed scope inside a successful HTTP response. Retry
+  keeps the search text. A new query clears the previous matches immediately.
+  If both successful reads return no scopes, show the team's CRM setup message.
+  A search with a ready scope but no matching records shows the no-match message.
+  A linked customer's name comes from the CRM detail route for the exact
+  provider, team, object and record.
 - **Removing keeps the plan.** A shift whose crew or vehicle is removed stays. A
   removed place leaves its name and address on the event as text.
 
@@ -133,6 +155,9 @@ stays a plain range read. `calendarOccurrences` (`@nessie/schemas`
 across clock changes, for at most 366 days and 370 events. A change or a removal says
 how far it reaches: `scope` is `one`, `following` or `all`. Moving `following`
 or `all` moves each by the same number of days and to the same clock time.
+Each web removal confirmation starts at `one`. Dismissing it discards the choice,
+and the scope stays fixed while a removal is pending. The native apps ask for
+an explicit scope on each removal.
 **A series lives on one calendar** (`leaveSeries`), so a change that reaches all
 of it never reaches a calendar its writer cannot change: what moves to another
 calendar without the rest leaves the series, one alone as a single event and
@@ -156,7 +181,9 @@ and are never read from another. Whoever may change the Schedule calendar
 changes them; every member of the team reads them. A team keeps at most 500 of each.
 
 - **A place** keeps what somebody needs to get in: the address, and notes such
-  as a gate code or where to park.
+  as a gate code or where to park. **Keep this place for next time** saves the
+  place before the event. If the event fails to save, the editor keeps the
+  saved place selected and retries the event with its ID.
 - **A bookable** may carry seats, so a full van is noticed.
 - **Travel times are learnt.** The last journey between two places says how long
   it takes and how far it is, both ways, and fills in the next one
@@ -274,6 +301,13 @@ cannot write them yet.
 before the tabs, one that names `people`, `calendar`, `account`, `length`,
 `schedule` or `guest` and no tab, opens Team.
 
+On Mine and Shifts, the header starts a new item on the chosen date in Day
+and Month. In Week and List it uses today if visible, otherwise the first day
+shown. **New shift** on an empty plan uses the same date as the header. Adding
+from a row uses the date of the chosen cell. A shift starts at 08:00 and ends at
+16:00. An event starts at the next full hour today or at 09:00 on another date.
+These are local times.
+
 - **Mine**: the reader's own time. Day is one column of hours with **To plan** beside
   it: their open tickets, placed by dragging or by one press into the next free
   time. A line above says how much is planned and how much is free. Week, month and list
@@ -285,8 +319,14 @@ before the tabs, one that names `people`, `calendar`, `account`, `length`,
   first row for shifts that still need people. Work with nobody on it has a row under
   that, so no way of looking at the week leaves a shift out. A card says when, what, where, who
   confirmed and what does not work. Planned hours stand beside each person.
+  On narrow web screens a weekly Shifts link opens the named day. The arrows
+  step one day and the schedule, warnings and draft count cover that day.
   Dragging moves a card to another day or row. **Publish** is there only while
-  there are drafts; **Copy** puts the week on another as drafts.
+  there are drafts. **Copy** makes drafts in each chosen week in order. Each
+  week commits independently. Web, iOS and Android show the confirmed count
+  beside each completed week and lock it for the rest of the dialog. On
+  failure, check the named week for drafts before selecting it again. Only
+  weeks the app has yet to try stay selected.
 - **Set up** (`part`): the reader's own calendar and sharing, the calendars, and
   the lists of crews, places, and vehicles and equipment.
 

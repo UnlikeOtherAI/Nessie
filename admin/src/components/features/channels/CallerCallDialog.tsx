@@ -217,20 +217,12 @@ export const StartCallFailureDialog = ({
   onClose,
   open,
 }: StartCallFailureDialogProps) => {
-  const { t } = useTranslation('channels')
+  const { t } = useTranslation(['channels', 'settingsConnections'])
   const failure = presentStartCallFailure(code)
   const isExistingCall = code === 'ACTIVE_CALL_EXISTS'
-  const connectLabel = t(failure.connection === 'microsoft' ? 'child.call.connectMicrosoft' : 'child.call.connectGoogle')
-  const failureKey = code === 'GOOGLE_NOT_CONNECTED' ? 'googleNotConnected'
-    : code === 'MEET_SCOPE_MISSING' ? 'meetScopeMissing'
-      : code === 'GOOGLE_REAUTH_REQUIRED' ? 'googleReauthRequired'
-        : code === 'MICROSOFT_NOT_CONNECTED' ? 'microsoftNotConnected'
-          : code === 'TEAMS_SCOPE_MISSING' ? 'teamsScopeMissing'
-            : code === 'MICROSOFT_REAUTH_REQUIRED' ? 'microsoftReauthRequired'
-              : code === 'MICROSOFT_ACCOUNT_AMBIGUOUS' ? 'microsoftAccountAmbiguous'
-                : code === 'TEAMS_LINK_FAILED' ? 'teamsLinkFailed'
-                  : code === 'ACTIVE_CALL_EXISTS' ? 'alreadyRunning'
-                    : 'startFailed'
+  const accountLabel = failure.settingsLabel
+    ? t(failure.settingsLabel, { ns: 'settingsConnections' })
+    : t(failure.connection === 'microsoft' ? 'child.call.connectMicrosoft' : 'child.call.connectGoogle')
 
   return (
     <Dialog
@@ -242,7 +234,7 @@ export const StartCallFailureDialog = ({
         <p className="text-sm text-[color:var(--tx2)]">
           {isExistingCall && existingCall?.meetingUri
             ? t('child.call.alreadyRunning')
-            : t(`child.call.failure.${failureKey}`)}
+            : t(`child.call.failure.${failure.message}`)}
         </p>
         {isExistingCall && existingCall?.meetingUri ? (
           <ExternalMeetingAnchor
@@ -254,7 +246,7 @@ export const StartCallFailureDialog = ({
         ) : failure.connection ? (
           <Link className="admin-button admin-button-primary justify-self-start"
             to={failure.connection === 'microsoft' ? integrationPath('microsoft-365') : '/settings/accounts'}>
-            {connectLabel}
+            {accountLabel}
           </Link>
         ) : null}
         <div className="flex justify-end">

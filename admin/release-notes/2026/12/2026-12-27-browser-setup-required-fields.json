@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find missing cloud browser settings",
+  "changes": [
+    "The cloud browser setup form marks each missing field and moves focus to the first one. Editing one field leaves the other field’s message in place."
+  ]
+}

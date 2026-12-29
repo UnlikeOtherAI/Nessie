@@ -8,9 +8,14 @@ struct AdminComputerRow: View {
   let running: Int
   let syncing: Bool
   @ObservedObject var actions: AdminComputerActions
-  @State private var sharing: ChatValue?
-  @State private var refused = false
-  @State private var failed = false
+  private enum Access {
+    case loading
+    case readOnly
+    case failed
+    case editable(ChatValue)
+  }
+
+  @State private var access = Access.loading
   @State private var attempt = 0
 
   private var presence: String { AdminComputerWords.presence(record) }
@@ -32,10 +37,12 @@ struct AdminComputerRow: View {
   }
 
   private var summary: String {
-    if refused { return AdminComputerSharing.accessWords(session, record["viewerAccess"]) }
-    if failed { return adminText("computersHome.sharing.loadFailed") }
-    guard let sharing else { return adminText("computersHome.sharing.loading") }
-    return AdminComputerSharing.summary(session, record["viewerAccess"], sharing)
+    switch access {
+    case .loading: adminText("computersHome.sharing.loading")
+    case .readOnly: AdminComputerSharing.accessWords(session, record["viewerAccess"])
+    case .failed: adminText("computersHome.sharing.loadFailed")
+    case .editable(let sharing): AdminComputerSharing.summary(session, record["viewerAccess"], sharing)
+    }
   }
 
   var body: some View {
@@ -44,17 +51,16 @@ struct AdminComputerRow: View {
         record["label"].text, subtitle: detail, meta: summary,
         leading: .dot(AdminComputerWords.presenceTone(presence)), accessory: .chevron, subtitleLines: 3
       ) { session.open("/admin/computers/" + adminSegment(record.id)) }
-      if failed {
+      if case .failed = access {
         NessieButton(adminText("computersHome.sharing.retry"), variant: .plain, size: .compact) { attempt += 1 }
-      } else if sharing != nil {
-        NessieMoreButton(items: choices)
+      } else if case .editable(let sharing) = access, actions.busy == nil {
+        NessieMoreButton(items: choices(sharing))
       }
     }
     .task(id: "\(attempt):\(actions.revision)") { await read() }
   }
 
-  private var choices: [NessieMenuItem] {
-    guard let sharing else { return [] }
+  private func choices(_ sharing: ChatValue) -> [NessieMenuItem] {
     var items: [NessieMenuItem] = []
     let everyone = sharing["everyone"].yes
     let others = sharing["people"].items.filter { $0["userId"].text != sharing["ownerUserId"].text }
@@ -99,15 +105,17 @@ struct AdminComputerRow: View {
 
   private func read() async {
     guard !session.viewer.teamID.isEmpty else {
-      refused = true
+      access = .readOnly
       return
     }
+    access = .loading
     do {
-      sharing = try await AdminComputerSharing.read(session, record.id)
-      failed = false
+      let sharing = try await AdminComputerSharing.read(session, record.id)
+      guard !Task.isCancelled, session.active else { return }
+      access = .editable(sharing)
     } catch {
-      if Task.isCancelled { return }
-      if (error as? ChatFailure)?.status == 403 { refused = true } else { failed = true }
+      guard !Task.isCancelled, session.active else { return }
+      access = (error as? ChatFailure)?.status == 403 ? .readOnly : .failed
     }
   }
 }
@@ -115,7 +123,11 @@ struct AdminComputerRow: View {
 /// The sharing read and its one write, and the words for who can use a computer.
 enum AdminComputerSharing {
   static func read(_ session: AdminSession, _ id: String) async throws -> ChatValue {
-    try await session.get(adminComputerPath(id, "/sharing?teamId=" + adminQuery(session.viewer.teamID)))
+    let sharing = try await session.get(adminComputerPath(id, "/sharing?teamId=" + adminQuery(session.viewer.teamID)))
+    guard sharing["executorId"].text == id, sharing["teamId"].text == session.viewer.teamID else {
+      throw URLError(.cannotParseResponse)
+    }
+    return sharing
   }
 
   static func change(_ session: AdminSession, _ id: String, _ change: [String: Any]) async throws {

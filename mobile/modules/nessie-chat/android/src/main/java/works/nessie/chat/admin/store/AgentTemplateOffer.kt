@@ -83,12 +83,13 @@ internal fun AgentTemplateOfferForm(
         return found
     }
 
+    val unchangedNotes = tab == "after" && form.install.trim() == draft.text("install") &&
+        form.afterImport.trim() == draft.text("afterImport")
+
     fun submit() {
         problem = null
         errors = invalid()
-        val now = AgentTemplateOfferDraft.of(draft)
-        val unchanged = form.install.trim() == now.install && form.afterImport.trim() == now.afterImport
-        if (errors.isNotEmpty() || busy || (tab == "after" && unchanged)) return
+        if (errors.isNotEmpty() || busy || unchangedNotes) return
         busy = true
         val next = if (tab == "after") form.notes(draft) else form.listing(draft)
         scope.launch {
@@ -113,7 +114,7 @@ internal fun AgentTemplateOfferForm(
     fun note(id: String, value: String, change: (String) -> Unit) {
         val label = session.adminText("agentStore.templates.notes." + id)
         NessieFormField(label, help = session.adminText("agentStore.templates.notes." + id + "Help")) {
-            NessieTextArea(value, change, label, minLines = 4, maxLines = 14)
+            NessieTextArea(value, change, label, minLines = 4, maxLines = 14, enabled = !busy)
         }
     }
 
@@ -167,13 +168,15 @@ internal fun AgentTemplateOfferForm(
         }
     }
     StoreBlock {
-        if (saved) NessieNotice(session.adminText("agentStore.templates.saved"), tone = NessieTone.Success)
+        if (saved && !busy && problem == null && form == AgentTemplateOfferDraft.of(draft)) {
+            NessieNotice(session.adminText("agentStore.templates.saved"), tone = NessieTone.Success)
+        }
         problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
         val label = if (busy) session.adminText("agentStore.templates.saving")
         else session.adminText("agentStore.templates.save")
         NessieButton(
             label, { submit() }, variant = NessieButtonVariant.Primary, fullWidth = true, isLoading = busy,
-            enabled = !busy,
+            enabled = !busy && !unchangedNotes,
         )
     }
 }

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Nuachlitir</strong> le ceithre shraith: <strong>Feachtais</strong>, <strong>Feidhmíocht</strong>, <strong>Foirmeacha clárúcháin</strong> agus <strong>Socruithe</strong>.",
       "Osclaítear dearaí críochnaithe ó <strong>Feachtas nua</strong> › <strong>Tosaigh ó</strong> › <strong>Dearaí</strong>, agus ó <strong>Scríobh an ríomhphost</strong> ar dhréacht nach bhfuil ríomhphost aici fós.",
-      "<strong>Clients</strong> › <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> coinníonn na foirmeacha a scríobhann daoine chugat tríd.",
-      "Oscail liosta teagmhálaithe agus brúigh <strong>Seol nuachlitir chuig an liosta seo</strong> nó <strong>Foirm clárúcháin don liosta seo</strong>, agus tá an liosta roghnaithe cheana."
+      "<strong>Clients</strong> › <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> coinníonn na foirmeacha a scríobhann daoine chugat tríd. Má d’oscail tú foirm nó feachtas ó liosta, úsáid an cnaipe siar ag barr an leathanaigh chun filleadh ar an liosta sin.",
+      "Oscail liosta teagmhálaithe agus brúigh <strong>Seol nuachlitir chuig an liosta seo</strong> nó <strong>Foirm clárúcháin don liosta seo</strong>, agus tá an liosta roghnaithe cheana. Mura lódálann na liostaí teagmhálaithe, bain triail eile as gan an fhuinneog a dhúnadh. Fanfaidh an t-ainm a chuir tú isteach sa réimse."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Brúigh <strong>Úsáid an dearadh seo</strong>. Ar ais sa fheachtas, brúigh <strong>Cruthaigh feachtas</strong> nó <strong>Oscail an dearthóir</strong>."
     ],
     "after": [
-      "Éiríonn an dearadh ina ríomhphost feachtais, leis na dathanna, na cló agus na pictiúir a roghnaigh tú. Tugann sé ábhar agus téacs réamhamhairc leis freisin, a athraíonn tú ar leathanach an fheachtais; ar dhréacht, líonann sé ceann ar bith nach bhfuil scríofa agat fós. Chun roghnú arís sula gcruthaíonn tú an feachtas, brúigh <strong>Roghnaigh dearadh eile</strong>."
+      "Éiríonn an dearadh ina ríomhphost feachtais, leis na dathanna, na cló agus na pictiúir a roghnaigh tú. Tugann sé ábhar agus téacs réamhamhairc leis freisin, a athraíonn tú ar leathanach an fheachtais; ar dhréacht, líonann sé ceann ar bith nach bhfuil scríofa agat fós. Chun roghnú arís sula gcruthaíonn tú an feachtas, brúigh <strong>Roghnaigh dearadh eile</strong>.",
+      "Chun ríomhphost a úsáid arís, roghnaigh feachtas roimhe seo. Má thosaíonn tú le dearadh, fan go sábhálfaidh Nessie an t-ábhar agus an téacs réamhamhairc sula dtosaíonn tú ar an eagarthóireacht."
     ],
     "figure": {
       "alt": "An fhuinneog Dearaí le Bia agus deoch roghnaithe sa sraith ceirdeanna, agus ceithre dhearadh nuachlitreach le pictiúir caifé.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Do cheird</strong>: taispeántar na dearaí le pictiúir na ceirde seo go dtí go n-úsáideann tú do chuid féin.",
-      "<strong>Do leathanaigh</strong>: do shuíomh gréasáin, do sheoladh ríomhphoist agus do leathanaigh shóisialta. Treoraíonn deilbhíní sóisialta gach dearadh anseo. Brúigh <strong>Cuir leathanach leis</strong> do gach ceann.",
+      "<strong>Do leathanaigh</strong>: do shuíomh gréasáin, do sheoladh ríomhphoist agus do leathanaigh shóisialta. Treoraíonn deilbhíní sóisialta gach dearadh anseo. Brúigh <strong>Cuir leathanach leis</strong> do gach ceann. Ar an ngréasán, fanann an nasc sábháilte mar atá má chuireann tú seoladh neamhiomlán isteach. Úsáid an cnaipe bainte chun é a scriosadh.",
       "<strong>Do phictiúir</strong>: do phictiúr féin do gach áit a bhfuil pictiúr sa dearadh, mar phríomhradharc, bratach nó duine. Taispeánann áit fholamh pictiúr dá do cheird. Tagann do phictiúir ó fhillteán na bpictiúr, mar sin roghnaigh an fillteán sin ar dtús faoi <strong>Socruithe</strong> › <strong>Pictiúir</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh cé a <strong>Seolfar chuig</strong>, agus faoi <strong>Tosaigh ó</strong> roghnaigh dearadh, leagan amach, ceann de do theimpléid nó feachtas roimhe seo. Brúigh <strong>Cruthaigh feachtas</strong>.",
       "Liostálann leathanach an fheachtais cad atá fós ag teastáil faoi <strong>Check before sending</strong>. Roghnaigh an seoladh <strong>Ó</strong>, líon isteach an <strong>Ainm</strong> an t-seoltóra in aice leis, agus scríobh an <strong>Subject</strong> agus an <strong>Preview text</strong>. Fanann <strong>Send…</strong> ar fáil go dtí go líonfar isteach an t-ainm.",
       "Brúigh <strong>Scríobh an ríomhphost</strong>. Osclaítear an dearthóir.",
-      "Cuir bloic leis ón liosta ar thaobh na láimhe clé agus socraigh cló agus dathanna faoi <strong>Stíl ríomhphoist</strong>. Sábháiltear é de réir mar a oibríonn tú. Brúigh <strong>Déanta</strong> chun dul ar ais.",
-      "Brúigh <strong>Seol tástáil chuig mo bhosca isteach</strong> agus léigh é mar a léifidh faighteoir é.",
+      "Cuir bloic leis ón liosta ar thaobh na láimhe clé agus socraigh cló agus dathanna faoi <strong>Stíl ríomhphoist</strong>. Sábháiltear é de réir mar a oibríonn tú. Brúigh <strong>Déanta</strong> chun dul ar ais. Má theipeann ar an sábháil, fanann an t-eagarthóir ar oscailt ionas gur féidir leat triail eile a bhaint as.",
+      "Fan go sábhálfar na hathruithe sula seolfaidh tú teachtaireacht tástála, sula seolfaidh tú an nuachtlitir nó sula socróidh tú am lena seoladh. Má theipeann ar an sábháil, bain triail eile as nó cealaigh an t-athrú. Brúigh <strong>Seol tástáil chuig mo bhosca isteach</strong> agus léigh é mar a léifidh faighteoir é.",
       "Brúigh <strong>Seol…</strong>. Léann Nessie an liosta agus insíonn sé duit cé a fágadh amach agus cén fáth. Brúigh <strong>Seol chuig … daoine</strong>, nó úsáid <strong>Sceidealaigh…</strong> chun am a roghnú."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Féach ar an mbealach a d’éirigh le feachtas",
     "text": [
       "Oscail feachtas seolta. Taispeánann <strong>Forbhreathnú</strong> cé mhéad a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, gach ceann acu i gcomparáid le do mheán, na chéad 24 uair an chloig, na naisc a cliceáladh agus cén fáth ar imigh daoine. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a rinne siad, agus cúngaíonn <strong>Taispeáin</strong> é go, mar shampla, gach duine nár oscail é.",
-      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú.",
-      "Leathnaigh ró an fhaighteora chun sonraí an tseachadta a sheiceáil nó taifead an teagmhálaí a oscailt.",
+      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú. Taispeántar ar dtús na feachtais ina n-osclaíodh an céatadán is airde de na ríomhphoist a seachadadh. Tá an tábhacht chéanna ag gach feachtas inar seachadadh ríomhphoist agus na meánrátaí á ríomh.",
+      "Leathnaigh ró an fhaighteora chun sonraí an tseachadta a sheiceáil nó taifead an teagmhálaí a oscailt. Ar an ngréasán, imíonn na torthaí roimhe seo a luaithe a thosaíonn tú cuardach nua nó a athraíonn tú scagaire.",
       "Oscail feachtas sceidealaithe chun na faighteoirí a sheiceáil agus ríomhphost tástála a sheoladh chugat féin. Oscail athsheoladh ón mbuntuairisc chun a fheiceáil cé a dhéanfaidh an obair leantach."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Ar <strong>Cuir le do shuíomh</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh isteach i do shuíomh gréasáin é, nó roinn an <strong>Nasc chuig an bhfoirm</strong> a óstálann Nessie."
     ],
     "after": [
-      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís.",
+      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís. Má théann an nasc deimhnithe in éag, is féidir le cuairteoirí teideal na foirme a roghnú chun í a oscailt arís fad a ghlacann sí le freagraí.",
       "Leathnaigh clárúchán a cuireadh faoi bhac chun an chúis a fheiceáil."
     ]
   },
@@ -193,7 +194,7 @@
       "Úsáid <strong>How often</strong> chun foláirimh aonair nó achoimre a roghnú. Maidir le teachtaireacht in Nessie, úsáid <strong>Message from</strong> chun do Chúntóir Pearsanta nó gníomhaire eile ar féidir leat comhrá a dhéanamh leis san fhoireann seo a roghnú."
     ],
     "after": [
-      "Má éiríonn do ghníomhaire roghnaithe neamh-infhaighte, roghnaigh gníomhaire atá ar fáil chun teachtaireachtaí a atosú. Fanann foláirimh ríomhphoist le bosca poist foirne nasctha agus atosaíonn siad go huathoibríoch nuair atá ceann ar fáil."
+      "Mura bhfuil an gníomhaire a roghnaigh tú ar fáil a thuilleadh, roghnaigh ceann eile chun teachtaireachtaí a fháil arís. Is féidir leat aistriú go ríomhphost nó na foláirimh a mhúchadh gan gníomhaire eile a roghnú. Tosóidh na foláirimh ríomhphoist arís go huathoibríoch nuair a bheidh bosca poist nasctha de chuid na foirne ar fáil."
     ]
   },
   "contact": {

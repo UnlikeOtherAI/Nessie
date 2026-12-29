@@ -53,7 +53,7 @@
       "Pod <strong>Dostop</strong> vklopite <strong>Deljeno z ekipo</strong> za agenta, ki ga ekipa lahko uporablja v kanalih, ali ga pustite izklopljenega, da ga lahko uporabljate samo vi.",
       "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom."
     ],
-    "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni."
+    "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni. Če se orodja ob ponovnem odprtju osnutka ne naložijo, poskusite znova, da ohranite svoje nastavitve."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> upravlja kampanje strank, ki jih imate v AdGoes.live. Podatke bere z vašo prijavo UnlikeOtherAI, zato mu ne dajete žetona ali gesla ponudnika, pred vsako spremembo pa vpraša za vašo odobritev.",
@@ -81,7 +81,9 @@
       "Najem ne dodeli ničesar več od tega, kar navaja kartica. Raziskave, zapise o strankah in preostanek razdelka <strong>Prvi koraki</strong> dodeljujejo osebe, ki jih vedno dodeljujejo.",
       "Prodajno metodo prebere na začetku vsake naloge. Če je metoda umaknjena, ne more začeti nobene naloge, dokler ni spet objavljena.",
       "Agent, ki ga zagotavlja Nessie, ima lahko svoje podagente. Njegova kartica pove, koliko jih je, z najemom pa se ustvarijo vsi, že povezani z njim. Najdete jih na zavihku <strong>Podagenti</strong> agenta.",
-      "Agent lahko pride z opombami za začetek. Če jih ima, se vaš pogovor z njim odpre takoj, ko ga najamete, in gre z vami skozi njih: kaj povezati in kateri urniki naj se nastavijo. Urnik nastavi šele, ko se strinjate. Obe opombi ostaneta v njegovih dokumentih kot <strong>INSTALL.md</strong> in <strong>IMPORT.md</strong>."
+      "Agent lahko pride z opombami za začetek. Če jih ima, se vaš pogovor z njim odpre takoj, ko ga najamete, in gre z vami skozi njih: kaj povezati in kateri urniki naj se nastavijo. Urnik nastavi šele, ko se strinjate. Obe opombi ostaneta v njegovih dokumentih kot <strong>INSTALL.md</strong> in <strong>IMPORT.md</strong>.",
+      "Predloga lahko omeji vgrajena orodja po kategorijah. Omejitve veljajo tudi, če predloga vsebuje še orodja iz aplikacij.",
+      "Ko urejate predlogo agenta, shranite spremembe, preden preklopite na drug zavihek. Objavijo se samo shranjene spremembe. Pred nadaljnjim urejanjem počakajte na potrditev, da sta obe opombi shranjeni. Če se predloga ne naloži, poskusite znova na isti strani."
     ],
     "access": {
       "title": "Kaj zahteva najeti agent",
@@ -125,6 +127,7 @@
       "title": "Dodajte agenta, ki ga je objavil nekdo drug",
       "figureAlt": "Seznam v Agent Store z odprtim zavihkom Preverjanja in vidnim gumbom Dodaj v mojo ekipo.",
       "figureCaption": "Odprite Preverjanja, da vidite, kdaj je bil seznam preverjen in ali ga je pregledalo osebje Nessie.",
+      "recovery": "Če se seznam agentov, stran agenta ali njene možnosti ne naložijo, izberite <strong>Poskusi znova</strong>. Tudi z neposredno povezavo potrebujete dovoljenje za dodajanje agentov v izbrano ekipo.",
       "steps": [
         "Preklopite na ekipo, ki potrebuje agenta. Odprite <strong>Skrbništvo</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> → <strong>Brskaj</strong>. Iščite po imenu ali zožite rezultate z možnostma <strong>Komu je namenjen</strong> in <strong>Kategorija</strong>.",
         "Odprite seznam in v razdelku <strong>Kaj je v njem</strong> preberite natančna navodila. Oglejte si <strong>Preverjanja</strong>, da vidite, kaj je bilo preverjeno in ali ga je pregledalo osebje Nessie.",
@@ -141,26 +144,26 @@
         "Pod <strong>Kaj se prenese</strong> izberite gradivo, ki ga želite deliti, nato izberite <strong>Pripravi za objavo</strong>. Oba dokumenta z navodili sta vključena. Izberite le dokumente in naučeno gradivo, ki ga vaše občinstvo sme brati.",
         "Preberite pripravljeno besedilo. Uredite ali izključite vse, kar morate po preverjanjih popraviti. Kjer morate sprejeti odločitev, pred odobritvijo preglejte odlomek. Objavite, ko so preverjanja končana, ali pošljite javno različico v pregled."
       ],
-      "after": "Vrnite se v <strong>Agent Store</strong> → <strong>Vaši</strong>, da nadaljujete osnutek ali preverite oddajo. Pri agentu na seznamu odprite <strong>Upravljaj</strong>, da objavite novo različico, ali izberite <strong>Umik iz trgovine</strong>. Umik ustavi nove namestitve. Že dodane kopije še naprej delujejo. Vgrajenih agentov, začasnih pomočnikov, agentov zunanjih izdelkov in agentov, ki uporabljajo model v vašem računalniku, ni mogoče objaviti."
+      "after": "Vrnite se v <strong>Agent Store</strong> → <strong>Vaši</strong>, da nadaljujete osnutek ali preverite oddajo. Pri agentu na seznamu odprite <strong>Upravljaj</strong>, da objavite novo različico, ali izberite <strong>Umik iz trgovine</strong>. Umik ustavi nove namestitve. Že dodane kopije še naprej delujejo. Vgrajenih agentov, začasnih pomočnikov, agentov zunanjih izdelkov in agentov, ki uporabljajo model v vašem računalniku, ni mogoče objaviti. Osebje Nessie lahko v čakalni vrsti za pregled odpre oddajo in si ogleda odločitev. Datum pregleda se prikaže šele po odobritvi. Pregledovalci lahko znova naložijo čakalno vrsto, vlogo ali dokument. Pred odobritvijo se morata naložiti oba dokumenta z navodili. Model je viden že pred objavo. Pošiljatelj vidi vašo opombo, tudi če njegovo ime ni prikazano."
     }
   },
   "page": {
     "portrait": "Izberite svinčnik na portretu agenta in naložite sliko ali narišite novo v slogu portretov vaše ekipe ali v drugem slogu, samo za ta portret. Pred shranjevanjem si ga oglejte. Nova risba se zaračuna ekipi.",
     "title": "Stran agenta",
-    "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje.",
+    "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje. Ime in kratek opis se shranita, ko za trenutek prenehate tipkati. Predlogi oblikovalca agentov se shranijo, ko jih uporabite. Če znova poskusite shraniti svoje spremembe, predlogi še naprej čakajo na vaš pregled.",
     "items": [
       "<strong>O agentu</strong> — vse, kar potrebuje pozornost, njegovo ime in kratek opis, njegova navodila, njegov model in kje dela. Pri agentu, najetem s police <strong>Zagotavlja Nessie</strong>, je tu tudi <strong>Prvi koraki</strong>.",
       "<strong>Veščine</strong> — veščine, ki vodijo, kako dela.",
       "<strong>Opravila</strong> — ponovno uporabni kontrolni seznami, ki jih obdeluje, kadar so opravila vklopljena.",
       "<strong>Podagenti</strong> — agenti, ki jim lahko preda delo.",
       "<strong>Sprožilci</strong> — vse, kar ga prebudi: urniki, dogodki, webhooki in ročni zagoni. Glejte <automations>sprožilce in avtomatizacije</automations>.",
-      "<strong>Napredno</strong>: kar redko odprete, njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) in njegova <strong>Dejavnost</strong> (<strong>Pogovori</strong>, <strong>Neuspela opravila</strong> in <strong>Pomočniki, ki jih je zagnal</strong>), nato stikalo za opravila in brisanje."
+      "<strong>Napredno</strong>: kar redko odprete, njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) in njegova <strong>Dejavnost</strong> (<strong>Pogovori</strong>, <strong>Neuspela opravila</strong> in <strong>Pomočniki, ki jih je zagnal</strong>), nato stikalo za opravila in brisanje. V podrobnostih sporočil lahko najdete starejša sporočila, tudi če na trenutni strani ni vidno nobeno."
     ],
     "header": "Na vrhu strani je za agente, s katerimi se lahko pogovarjate neposredno, na voljo <strong>Odpri pogovor</strong>. Če lahko vidite skupnega agenta, vendar ga ne morete urejati, uporabite <strong>Ustvari kopijo, ki jo imate</strong>, da naredite svojo kopijo. Pod imenom na vsakem zavihku vidite, kaj agent počne in kdo ga upravlja. Med delom se prikaže <strong>Ustavi</strong>.",
     "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",
     "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
     "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
-    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Izberite <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini."
+    "assistant": "Pri agentu, ki ga upravljate, odprite <strong>Pomočnik</strong> na skrajni desni naslovne vrstice ali pod <strong>Več dejanj na strani</strong> na majhnem zaslonu. Izberite <strong>Oblikovalec pomočnika</strong>. Prosite ga, naj spremeni navodila, ime, vlogo, model ali orodja agenta. Lahko preklopite na <strong>Pomoč</strong> za pisna navodila ali <strong>Pomočnik</strong> za splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita. Oblikovalec pomočnika je na voljo, ko so se navodila naložila, razen na zavihkih Veščine in Spomini. Medtem ko se pomočnik nalaga ali dokončuje odgovor, lahko nadaljujete pisanje v istem polju. V razdelku Dostop preglejte predlagane spremembe orodij in se odločite, ali jih boste uporabili ali zavrgli."
   },
   "portraits": {
     "title": "Izberite, kako so videti vaši agenti",
@@ -182,7 +185,8 @@
     "notes": [
       "Lastniki in skrbniki izberejo slog ekipe in lahko nastavijo en slog za vse ekipe v organizaciji. Vsi drugi vidijo uporabljeni slog in vedo, koga vprašati.",
       "Agenti iz Agent Store in Direktor prodaje pridejo s portretom, ki je že narisan v vsakem slogu razen v slogu Popolnoma po meri, zato njihov portret ne stane nič. Vsako drugo risbo zaračuna vaša ekipa.",
-      "Preris ohrani slike, ki so jih naložili ljudje, in portrete, ki so že v tem slogu."
+      "Preris ohrani slike, ki so jih naložili ljudje, in portrete, ki so že v tem slogu.",
+      "Če se slog ne naloži, poskusite znova. Pred ponovnim risanjem preverite, koliko portretov bo plačala vaša ekipa."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Dajte mu veščine",
-    "intro": "Veščina je objavljen niz navodil za eno vrsto dela, na primer Nessiejeva prodajna metoda. Zavihek agenta <strong>Veščine</strong> našteje veščine, ki jih sme uporabljati, vsako z dvema stikaloma.",
+    "intro": "Veščina je objavljen niz navodil za eno vrsto dela, na primer Nessiejeva prodajna metoda. Zavihek agenta <strong>Veščine</strong> našteje veščine, ki jih sme uporabljati, vsako z dvema stikaloma. Počistite iskalno polje in odstranite filter kategorije, da prikažete vse razpoložljive spretnosti. Če se kategorije ne naložijo, poskusite znova. Iskalni niz in izbrana kategorija se bosta ohranila.",
     "items": [
       "<strong>… lahko to uporablja</strong>, z agentovim imenom — agent ve, da veščina obstaja, in jo odpre, ko jo naloga potrebuje.",
       "<strong>Preberi jo na začetku vsake naloge</strong> — agent na začetku vsake naloge dobi glavno stran veščine. Veščina ima lahko več strani. Agent pozna njihova imena in prebere stran samo, ko jo naloga potrebuje."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Izberite, kaj sme uporabljati",
-    "intro": "Odprite zavihek <strong>Napredno</strong> agenta in izberite <strong>Dostop</strong>. Vsako stikalo se shrani, ko ga pritisnete, stikalo posameznega razdelka pa vklopi ali izklopi celoten razdelek.",
+    "intro": "Odprite zavihek <strong>Napredno</strong> agenta in izberite <strong>Dostop</strong>. Spremembe se shranijo takoj. Stikalo razdelka vklopi ali izklopi le orodja, ki jih lahko spreminjate. V spletni različici številka ob stikalu tudi med iskanjem velja za celotno skupino. Počistite iskanje, da se vrnete na prej odprte razdelke.",
     "items": [
       "<strong>Kdo ga lahko uporablja</strong> — ali je agent zaseben ali deljen z ekipo ter kdo je njegov lastnik.",
       "<strong>Orodja in aplikacije</strong> — Nessiejeva lastna orodja, na primer spletno iskanje, dokumenti in naloge, ter aplikacije, ki jih je ekipa povezala.",
@@ -220,7 +224,7 @@
       "<strong>Kanali v Clients</strong> — vsak kanal v Clients, na katerem je agent v tej ekipi: njegova vrsta, agentova vloga tam, ali ima agent zanj navodila, in pri klepetu na spletnem mestu mape, iz katerih odgovarja, ter današnji samodejni odgovori. Vsaka vrstica odpre stran kanala, kjer se spremenita vloga in navodila. Razdelek pove tudi: „Ko odgovarja obiskovalcem spletnega mesta, lahko ta agent uporablja samo izbrane mape z odgovori in orodja za odgovarjanje strankam.“"
     ],
     "check": "Če imate sistemski skrbniški dostop UnlikeOtherAI, <strong>Orodja in aplikacije</strong> ponujajo <strong>Preveri dostop</strong>, da vidite, do česa agent lahko dostopa in zakaj.",
-    "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije.",
+    "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije. Če orodje DeepCRM potrebuje novo dovoljenje, ostane izklopljeno, dokler ga ne dobi. Če DeepCRM med shranjevanjem odstrani orodje, to izgine s seznama. V spletni različici se stanje stikala posodobi tudi, ko je stran odprta.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno, s stikali za njegova orodja in povezane aplikacije",
     "figureCaption": "Dostop: vsako stikalo se shrani, ko ga pritisnete."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Njegov glas pri telefonu",
-    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Več možnosti</strong> → <strong>Glas za telefon</strong> izbere model in glas, s katerim agent govori pri telefonskem klicu. Ločen je od <strong>Glas</strong>, prav tako pod <strong>Več možnosti</strong>, ki je glas za klice, ki jih opravite iz aplikacije. Telefonske številke ekipe nastavite v Clients; glejte <crm>telefonske številke in kanali strank</crm>. Pri klicih gostov agent pozdravi klicatelja, ne da bi uporabil svoja zasebna navodila."
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Več možnosti</strong> → <strong>Glas za telefon</strong> izbere model in glas, s katerim agent govori pri telefonskem klicu. Ločen je od <strong>Glas</strong>, prav tako pod <strong>Več možnosti</strong>, ki je glas za klice, ki jih opravite iz aplikacije. Telefonske številke ekipe nastavite v Clients; glejte <crm>telefonske številke in kanali strank</crm>. Pri klicih gostov agent pozdravi klicatelja, ne da bi uporabil svoja zasebna navodila.",
+    "recovery": "Če se nastavitve glasu za telefonske klice ne naložijo, izberite <strong>Poskusi znova</strong>. Če je sprememba zavrnjena, se obnovi prejšnji glas in znova lahko izberete želenega."
   },
   "model": {
     "title": "Izberite njegov model",
     "steps": [
       "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
-      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka prikazuje model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven pri enakem delu stane več. Raven, ki je ne smete izbrati, je zatemnjena in pove, zakaj; glejte <levelAccess>Kdo lahko izbere raven</levelAccess>.",
+      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka prikazuje model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven pri enakem delu stane več. Raven, ki je ne smete izbrati, je zatemnjena in pove, zakaj; glejte <levelAccess>Kdo lahko izbere raven</levelAccess>. Če se ravni modelov ne naložijo, izberite <strong>Poskusi znova</strong>. Shranjena izbira ostane nespremenjena.",
       "Pod <strong>Razmišljanje</strong> pustite <strong>Standardno</strong> ali izberite <strong>Hitro</strong> za hitrejše odgovore oziroma <strong>Globoko</strong> za temeljitejše; glejte <thinking>Razmišljanje</thinking>.",
       "Odprite <strong>Več možnosti</strong>, da nastavite <strong>Delovni kontekst</strong> in <strong>Glas</strong> za klice. Pri enem od vaših lastnih modelov se prikaže tudi <strong>Napor razmišljanja</strong>, ki določa, kako zelo model razmišlja."
     ],
@@ -253,7 +258,7 @@
       "Izberete raven, nikoli model po imenu. Ljudje, ki vodijo Nessie, izberejo model za vsako raven in koliko močno razmišlja. Ko ga zamenjajo, vaš agent uporablja novi model od naslednjega zagona.",
       "Pri vašem lastnem modelu <strong>Izklopljeno</strong> izklopi razmišljanje samo tam, kjer model to dopušča. Nekateri modeli še vedno malo razmišljajo na svoji najnižji stopnji.",
       "Model za ravnjo je odvisen tudi od tega, kje vaša organizacija dovoli izvajanje svojih modelov; glejte <residency>Kje se izvajajo modeli</residency>. Ko ekipa deluje v eni regiji, vrstica pod ravnjo to pove, na primer „Obdelano v Evropski uniji.“",
-      "Da agenta zaženete na načrtu UI, ki ga že plačujete, ga povežite pod <strong>Povezani računi</strong>. Agent lahko teče tudi na modelu na vašem lastnem računalniku; glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
+      "Da agenta zaženete na načrtu UI, ki ga že plačujete, ga povežite pod <strong>Povezani računi</strong>. Agent lahko teče tudi na modelu na vašem lastnem računalniku; glejte <localModels>modele UI na lastnih računalnikih</localModels>. Če se vaši osebni modeli ne naložijo, izberite <strong>Poskusi znova</strong>. Shranjeni model agenta se ne spremeni.",
       "Če za kraj, kjer lahko delujejo modeli vaše ekipe, ni nastavljen noben model, to polje pove in navede kraj. Izberite enega od svojih modelov ali prosite lastnika ali skrbnika, naj izbere drug kraj.",
       "Če se model neha odzivati, lastnik agenta prejme eno obvestilo, zavihek <strong>O agentu</strong> agenta pa to pokaže. Ko model spet deluje, agent nadaljuje sam; če ne želite čakati, izberite drug model.",
       "Da ga zaženete na modelu, ki ga gostite sami, z Ollamo ali drugim strežnikom modelov na vašem računalniku ali lokalnem omrežju, glejte <localModels>modele UI na lastnih računalnikih</localModels>. Lokalni modeli nikoli ne preidejo na ponudnika v oblaku."
@@ -421,8 +426,8 @@
       "Researcher začne z iskanjem na spletu in branjem strani. Če mu želite dovoliti brskalnik ali poglobljeno raziskovanje, mu ju odobrite na strani <strong>Napredno</strong> → <strong>Dostop</strong>.",
       "Agent nikoli ne posoja svojega dostopa. Vsak podagent dela z lastno nastavitvijo in z dostopom osebe, ki je prosila.",
       "Diagram prikazuje, kdo komu preda delo. Pod njim so najprej podagenti tega agenta, vsak z opisom dela in svojo ravnjo.",
-      "Za eno nalogo lahko agent zažene tudi začasnega pomočnika. Pomočniki se prikažejo pod <strong>Napredno</strong> → <strong>Dejavnost</strong> → <strong>Pomočniki, ki jih je zagnal</strong> in se nikoli ne shranijo v ekipo.",
-      "Ko naloga teče, jo izberite pod <strong>Prikaži</strong>, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi."
+      "Za eno nalogo lahko agent zažene tudi začasnega pomočnika. Pomočniki se prikažejo pod <strong>Napredno</strong> → <strong>Dejavnost</strong> → <strong>Pomočniki, ki jih je zagnal</strong> in se nikoli ne shranijo v ekipo. Če se seznam pomočnikov ne naloži, izberite <strong>Poskusi znova</strong>.",
+      "Ko naloga teče, jo izberite pod <strong>Prikaži</strong>, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi. Preden za isto delo izberete drugo dejanje, počakajte, da se prvo konča. Če dejanje ne uspe, se na kartici prikaže napaka."
     ],
     "figureAlt": "Zavihek Podagenti agenta: diagram z agentom zgoraj in podagenti, ki jim preda delo, spodaj",
     "figureCaption": "Podagenti: diagram prikazuje, kdo komu preda delo."
@@ -576,7 +581,7 @@
     "title": "Delajte skozi agentova opravila",
     "text": [
       "Opravilo je seznam korakov, ki jih agent opravlja enega za drugim. Predloga je seznam, ki ga shranite in znova ter znova zaženete.",
-      "Odprite agentov zavihek <strong>Opravila</strong>. Če so opravila izklopljena, zavihek prikaže stikalo <strong>Omogoči opravila za tega agenta</strong>. Je tudi na zavihku <strong>Napredno</strong>. Vklopiti ali izklopiti ga lahko samo lastnik ali skrbnik organizacije."
+      "Odprite agentov zavihek <strong>Opravila</strong>. Če so opravila izklopljena, zavihek prikaže stikalo <strong>Omogoči opravila za tega agenta</strong>. Je tudi na zavihku <strong>Napredno</strong>. Vklopiti ali izklopiti ga lahko samo lastnik ali skrbnik organizacije. Stikalo lahko znova uporabite, ko Nessie shrani vašo izbiro."
     ],
     "steps": [
       "Pritisnite <strong>Novo opravilo</strong>. Vklopite <strong>Shrani kot predlogo</strong>, če želite namesto tega predlogo.",
@@ -593,7 +598,7 @@
     "title": "Zaženite opravilo in mu sledite",
     "steps": [
       "Pritisnite opravilo na seznamu, da ga odprete.",
-      "Izberite <strong>Kanal za zagon</strong> in pritisnite <strong>Zaženi zdaj</strong>. Agent mora biti v tem kanalu; zasebno opravilo teče samo v vašem pogovoru z njim.",
+      "Izberite <strong>Kanal za zagon</strong> in pritisnite <strong>Zaženi zdaj</strong>. Agent mora biti v tem kanalu; zasebno opravilo teče samo v vašem pogovoru z njim. Za takojšnji zagon lahko izberete le kanale, ki ste se jim pridružili.",
       "Spremljajte korake. Vsak je <strong>Čaka</strong>, <strong>V teku</strong>, <strong>Dokončano</strong>, <strong>Neuspešno</strong> ali <strong>Preskočeno</strong>. Stanje koraka lahko nastavite sami, če ste opravilo ustvarili, je agent vaš ali ste lastnik ali skrbnik organizacije.",
       "Pritisnite <strong>Odpri nit</strong>, da preberete pogovor, ali <strong>Prekliči opravilo</strong>, da ga ustavite."
     ],
@@ -605,10 +610,10 @@
     "title": "Uporabite predlogo in jo ponovite",
     "items": [
       "<strong>Ustvari opravilo iz predloge</strong> začne novo opravilo iz <strong>Aktivne</strong> predloge. Predloga je lahko tudi <strong>Osnutek</strong> ali <strong>Arhivirana</strong>.",
-      "<strong>Uredi</strong> spremeni predlogo. Shranjuje se sproti, ko pišete. <strong>Arhiviraj</strong> jo umakne.",
-      "<strong>Ponovi po urniku</strong> jo zažene na vsakih nekaj ur. Izberite <strong>Kanal</strong> in <strong>Vsakih (ure)</strong>, nato pritisnite <strong>Ustvari urnik</strong>. To lahko naredijo lastniki in skrbniki organizacije.",
+      "<strong>Uredi</strong> spremeni predlogo. Shranjuje se sproti, ko pišete. <strong>Arhiviraj</strong> jo umakne. Če se prikaže novejša različica, jo preglejte, preden nadaljujete urejanje. Korak lahko ponovite in vsako ponovitev posebej označite kot dokončano.",
+      "<strong>Ponovi po urniku</strong> jo zažene na vsakih nekaj ur. Izberite <strong>Kanal</strong> in <strong>Vsakih (ure)</strong>, nato pritisnite <strong>Ustvari urnik</strong>. To lahko naredijo lastniki in skrbniki organizacije. Preverite izbrani kanal. Za 90-minutni interval vnesite 1,5 ure.",
       "Deljene predloge lahko upravljajo samo lastniki in skrbniki organizacije. Vaše zasebne predloge lahko spreminjate vi.",
-      "Agent lahko predlaga deljeno predlogo. Pokaže <strong>predlaga agent</strong> in <strong>čaka na odobritev</strong>, dokler skrbnik ne odgovori na kartico v pogovoru. Predloga, ki jo predlaga za vaše zasebno delo, je takoj uporabna."
+      "Agent lahko predlaga deljeno predlogo. Pokaže <strong>predlaga agent</strong> in <strong>čaka na odobritev</strong>, dokler skrbnik ne odgovori na kartico v pogovoru. Predloga, ki jo predlaga za vaše zasebno delo, je takoj uporabna. Preden odgovorite, na kartici izberite »Odpri opravila« in preglejte osnutek. Ko uredite ali arhivirate osnutek, stanje prejšnjega pregleda ni več prikazano."
     ]
   },
   "phoneApps": {

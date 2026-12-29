@@ -9,6 +9,21 @@ const catalogue = read<{
 }>('../../modules/nessie-chat/ios/NativeChat.xcstrings')
 const languages = ['cs', 'de', 'en', 'en-GB', 'en-US', 'es', 'fr', 'it']
 
+test('each channel announcement conflict has the same recovery advice on the web and both phones', () => {
+  const messages = (language: string) => read<{ overhaul: Record<string, string> }>(
+    '../../../admin/src/i18n/locales/' + language + '/channels.json',
+  ).overhaul
+  const english = messages('en-GB')
+  for (const language of languages) {
+    const copy = messages(language === 'en' ? 'en-GB' : language)
+    for (const reason of ['announcementsNeedPublic', 'turnOffMandatory', 'confirmationsNeedPublic', 'removeAutomations']) {
+      const unit = catalogue.strings[english[reason]!]?.localizations[language]?.stringUnit
+      assert.equal(unit?.state, 'translated')
+      assert.equal(unit?.value, copy[reason])
+    }
+  }
+})
+
 function conversationCopy(language: string): Record<string, string> {
   const base = '../../../admin/src/i18n/locales/' + (language === 'en' ? 'en-GB' : language) + '/'
   const conversations = read<{
@@ -41,7 +56,7 @@ test('the catalogue of both phones uses the Admin conversation, ticket, move and
       const expected = translated[name]!
       assert.equal(unit?.value, expected.replace('{{value}}', '%lld'), language + ' ' + key)
     }
-    for (const key of ['Running', 'Failed', '%lld unread', 'Set up email triggers',
+    for (const key of ['Running', 'Failed', '%lld unread', 'Set up email triggers', 'Use 80 characters or fewer.',
       'We couldn’t confirm whether the updates moved.', 'The updates were not moved.']) {
       const unit = catalogue.strings[key]?.localizations[language]?.stringUnit
       assert.equal(unit?.state, 'translated', language + ' ' + key)

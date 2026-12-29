@@ -5,7 +5,8 @@
       "title": "Nessie uudised ja väljalaskemärkmed",
       "text": [
         "Ava oma konto menüü ja vali <strong>Uudised</strong>. Lugemata uudised kuvatakse esimesena. Muidu avanevad <strong>Väljalaskemärkmed</strong>. Muudatuste nägemiseks ava versioon. Vanemate versioonide vaatamiseks vali <strong>Laadi rohkem</strong>.",
-        "iPhone’is, iPadis ja Androidis kuvatakse pärast rakenduse värskendamist üks kord sinu seadme muudatused. Lülitiga saad automaatse kuvamise välja lülitada. Märkmete lugemiseks või automaatse kuvamise taastamiseks ava <strong>Uudised</strong> → <strong>Väljalaskemärkmed</strong>."
+        "iPhone’is, iPadis ja Androidis kuvatakse pärast rakenduse värskendamist üks kord sinu seadme muudatused. Lülitiga saad automaatse kuvamise välja lülitada. Märkmete lugemiseks või automaatse kuvamise taastamiseks ava <strong>Uudised</strong> → <strong>Väljalaskemärkmed</strong>.",
+        "Ülemkasutajad avaldavad kõigile uudiseid menüüs <strong>Ülemkasutajad → Teadaanded</strong>. Kui pildi üleslaadimine nurjub, proovi samas redaktoris uuesti, et ei tekiks teist mustandit. Redaktori sulgemisel jõuad tagasi loendi lehele, kus asub artikkel. Kui artikli link ei avane, proovi uuesti, et artikkel redaktoris avada."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Et valida oma kontole <strong>Teema</strong>, ava <strong>Sinu seaded</strong> → <strong>Välimus</strong> → <strong>Värvid</strong>. Vaata <themes>Teema valimine</themes>.",
         "Valikus <strong>Styles</strong> vali <strong>Text size</strong> või <strong>Navigation style</strong>. <strong>Classic</strong> loetleb agendi vestlused vestluse kõrval. <strong>Tree</strong> loetleb need vasakpoolses menüüs agendi all ja avab dokumendid puuna.",
         "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i.",
-        "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>."
+        "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>.",
+        "Kui veebilehel on ainult kirjalik abi, saad abipaneeli avada ja sulgeda sama nupuga tiitliribal."
       ],
       "after": [
         "<strong>Agendi portreed</strong> määrab, kuidas sinu meeskonna agendeid joonistatakse. Vaata <portraits>agendi portreed</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Vali, millised teavitused sinuni jõuavad",
       "text": [
-        "Ava <strong>Your settings</strong> → <strong>Notifications</strong>. Samad juhtnupud on ka jaotises <strong>Profile</strong>. Muudatused salvestuvad tegemise ajal."
+        "Ava <strong>Your settings</strong> → <strong>Notifications</strong>. Samad juhtnupud on ka jaotises <strong>Profile</strong>. Muudatused salvestuvad tegemise ajal. Kui liigud veebis muudatuse salvestamise ajal ühelt lehelt teisele, näed muudatust uuel lehel kohe pärast salvestamist."
       ],
       "items": [
         "Jaotises <strong>Tõuketeated</strong> kasuta <strong>Tõuketeated lubatud</strong>, et juhtida kättetoimetamist, ja vali liigid jaotises <strong>Teavita mind</strong>. Vaata <kinds>mida iga liik saadab</kinds>.",
         "Lülita välja <strong>Näita sõnumi teksti</strong>, et hoida sõnumi tekst tõuketeadetest eemal. Otsesõnumite teatistes näidatakse vestluse nime ainult siis, kui see erineb saatja nimest.",
         "Kui sõnumi teksti kuvamine on sisse lülitatud, võib üle 20 sõna pikkuse vastuse teavitus näidata agendi kirjutatud üherealist kokkuvõtet. Lühemate vastuste puhul kuvatakse sõnumi tekst.",
-        "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>.",
+        "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>. Kui lahkud veebis kellaaja väljalt enne kellaaja lõpuni sisestamist, taastub eelmine kellaaeg.",
         "Nessie kõigis seadmetes pausi tegemiseks kasuta <strong>Focus mode</strong> → <strong>Pause distractions</strong>. See peatab tõuketeavitused, rakenduse märgid ja lugemata rõhutuse, kuni selle välja lülitad.",
         "Toetatud brauseris lülita sisse <strong>Browser notifications</strong> ja luba teavitused, kui brauser küsib. Kui blokeerisid need varem, muuda õigust brauseri seadetes."
       ]
@@ -70,7 +72,7 @@
       "title": "Vaigista vestlus või tühista vaigistus",
       "steps": [
         "Ava vestlus ja mine <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Lülita sisse <strong>Mute this conversation</strong>.",
+        "Lülita sisse <strong>Vaigista see vestlus</strong>. Lüliti näitab sinu salvestatud valikut. Vestluste loendi värskendamist ei pea ootama.",
         "Selle tühistamiseks naase vestluse seadete juurde või ava <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> ja vajuta selle kõrval <strong>Unmute</strong>."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Ava oma konto menüü ja vali <strong>Seadista olek</strong>, või <strong>Muuda olekuid</strong>, kui sul juba on üks. Võid avada ka <strong>Sinu seaded</strong> → <strong>Olek</strong>.",
-        "Tavalise oleku jaoks vajuta <strong>Kiirlisa</strong> kõrval <strong>Koosolekul</strong>, <strong>Haige</strong> või <strong>Puhkus</strong>. See luuakse ja lülitatakse sisse.",
+        "Tavalise oleku jaoks vajuta <strong>Kiirlisa</strong> kõrval <strong>Koosolekul</strong>, <strong>Haige</strong> või <strong>Puhkus</strong>. Kui oled selle oleku juba salvestanud, lülitab Nessie selle sisse. Kui loendit ei laadita või ei värskendata, vali esmalt <strong>Proovi uuesti</strong>.",
         "Oma oleku jaoks vajuta <strong>Uus olek</strong>, vali <strong>Ikoon</strong>, kirjuta <strong>Silt</strong> ja vajuta <strong>Lisa olek</strong>.",
-        "Oleku lehel vali <strong>Tühjenda automaatselt</strong>: <strong>Mitte kunagi</strong> või aeg 15 minutist 24 tunnini. Uus olek tühjeneb pärast 1 tundi.",
-        "Et see näha oleks, lülita sisse <strong>Aktiivne</strong>."
+        "Oleku lehel vali <strong>Tühjenda automaatselt</strong>: <strong>Mitte kunagi</strong> või aeg 15 minutist 24 tunnini. Uus olek tühjeneb pärast 1 tundi. Kui muudatuse salvestamine veebis nurjub, vali <strong>Proovi uuesti</strong>.",
+        "Lülita veebis sisse <strong>Käsitsi aktiveerimine</strong>. Sinu valik on ajakavast tähtsam, kuni selle tühistad või see aegub."
       ],
       "after": [
         "Korraga saab sisse lülitada ainult ühe oleku. Sinu olekud on loetletud ka konto menüüs: vali üks, et see näidata, või kasuta <strong>Tühjenda olek</strong>, et see eemaldada."
@@ -243,7 +245,8 @@
         "Vajuta <strong>Lisa ajastus</strong>."
       ],
       "after": [
-        "Olek lülitub ajastatud ajal ise sisse. Kui lülitad selle käsitsi välja, ei peata see käivitunud ajakava."
+        "Olek lülitub ajastatud ajal ise sisse. Kui lülitad selle käsitsi välja, ei peata see käivitunud ajakava.",
+        "Kui salvestatakse ainult osa päevadest, proovi uuesti. Nessie jätab juba salvestatud päevad vahele. Kui eemaldati ainult osa päevi, proovi ülejäänud päevade eemaldamiseks uuesti."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Laadi üles oma teema",
       "text": [
-        "Meeskonna administraatorid saavad lisada teemasid oma meeskonnale. Organisatsiooni administraatorid saavad lisada neid meeskonnale või kogu organisatsioonile."
+        "Meeskonna administraatorid saavad lisada teemasid oma meeskonnale. Organisatsiooni administraatorid saavad lisada neid meeskonnale või kogu organisatsioonile. Veebis sulgub eelvaade, kui kaotad õiguse valitud meeskonna või organisatsiooni jaoks kujundusi üles laadida."
       ],
       "steps": [
         "Jaotises <strong>Värvid</strong> vajuta <strong>Laadi üles kohandatud teema</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Sinu ühendatud kontod",
       "text": [
-        "<strong>Ühendatud kontod</strong> loetleb sisselogimised, mis sul on teistes teenustes, iga eesmärgi kohta üks vahekaart. Google'il on oma leht <strong>Google</strong>; vaata <googleGuide>Ühenda Google Workspace</googleGuide>."
+        "<strong>Ühendatud kontod</strong> loetleb sisselogimised, mis sul on teistes teenustes, iga eesmärgi kohta üks vahekaart. Google'il on oma leht <strong>Google</strong>; vaata <googleGuide>Ühenda Google Workspace</googleGuide>.",
+        "Kui teenus küsib võtit või pääsutõendit, sisesta see allika ühendamisel tahvli seadetes. Seejärel kuvatakse konto siin. Kui loendit ei õnnestu laadida, vali veateate kõrval uuesti proovimise võimalus. Juba laaditud kontosid saad endiselt avada."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Jaotise <strong>Profiil</strong> all, kus sinu Nessie kogub toote loendureid, on <strong>Aita Nessiet paremaks muuta</strong> ühe lülitiga: <strong>Jaga toote loendureid</strong>. See on vaikimisi sisse lülitatud ja kehtib brauseri või rakenduse kohta, mida kasutad."
       ],
       "items": [
-        "Loendatakse: avatud alad, aktiivne aeg, õnnestunud või ebaõnnestunud sõnumisaatmised, ülesannete ja dokumentide loomine, platvorm ja ligikaudne riik.",
+        "Nessie arvestab jaotiste avamisi ja aktiivset aega platvormi ja hinnangulise riigi järgi. Veebis ja töölauarakenduses loendab Nessie ka õnnestunud ja ebaõnnestunud katseid saata sõnumeid ning luua ülesandeid ja dokumente.",
         "Ei kuulu: nimed, konto- või seadmetuvastajad, sõnumite tekst, dokumentide pealkirjad, lehtede aadressid ega täpne asukoht.",
-        "Väljalülitamine kustutab veel saatmata loendurid. Juba kokkuvõetud päevasummasid ühe inimese kohta ei saa eemaldada."
+        "Väljalülitamine kustutab veel saatmata loendurid. Juba kokkuvõetud päevasummasid ühe inimese kohta ei saa eemaldada.",
+        "Kui valikut ei õnnestu salvestada, jääb jagamine välja lülitatuks ka meeskonna vahetamisel. Enne rakenduse või vahekaardi sulgemist proovige väljalülitatud olek uuesti salvestada."
       ]
     }
   }

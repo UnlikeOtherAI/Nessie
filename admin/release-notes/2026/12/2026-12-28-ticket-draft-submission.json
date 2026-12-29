@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the submitted ticket draft in view",
+  "changes": [
+    "While Nessie creates a ticket, the draft stays open and its fields lock. If confirmation is missing, you can check the board and return to the same draft."
+  ]
+}

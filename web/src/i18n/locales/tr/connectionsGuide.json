@@ -88,7 +88,9 @@
   "registry": {
     "title": "Araç kaydına göz atın",
     "text": [
-      "Kayıt, bir ajana verilebilecek her aracı listeler: Nessie’nin sunduklarını, bağlı uygulamalardan gelenleri ve eşleştirilmiş bir oturumdan gelenleri."
+      "Kayıt, bir ajana verilebilecek her aracı listeler: Nessie’nin sunduklarını, bağlı uygulamalardan gelenleri ve eşleştirilmiş bir oturumdan gelenleri.",
+      "<strong>Süper kullanıcılar → Sistem araçlarıyla ilgili geri bildirimler</strong> bölümünü yalnızca kurulumun süper kullanıcıları açabilir. Raporlarda bir ifade arayın veya raporları aracın tam adına göre filtreleyin. İfadeyi değiştirdiğinizde seçtiğiniz tarih sıralaması korunur.",
+      "Anlama göre arama kullanılamadığında da rapor metninde arama yapabilirsiniz. Bir rapor veya liste yüklenmezse filtrelerinizi korumak için <strong>Yeniden dene</strong> seçeneğini belirleyin."
     ],
     "steps": [
       "<strong>Yönetici</strong> → <strong>Gelişmiş</strong> → <strong>Araç kaydı</strong> bölümünü açın.",

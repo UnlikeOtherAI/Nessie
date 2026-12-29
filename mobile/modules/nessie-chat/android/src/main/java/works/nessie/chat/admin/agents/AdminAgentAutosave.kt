@@ -18,6 +18,8 @@ internal class AdminAgentAutosave(
     private val session = form.session
     private var touched: Set<AdminAgentSetting> = emptySet()
     private var failed: Set<AdminAgentSetting> = emptySet()
+    private var beforeProposal = AdminAgentDraft()
+    private val personalDraft get() = form.draft.withoutProposals(form.proposed, beforeProposal)
     private var refused = AdminAgentDraft()
     private var rest: Job? = null
     private var sending = false
@@ -53,13 +55,6 @@ internal class AdminAgentAutosave(
         }
     }
 
-    /** Somebody entered how much a local model can hold, so the lists say it and the model can be used. */
-    suspend fun entered(option: AdminAgentOption) {
-        form.loadModels()
-        form.needsReselect = form.agent != null
-        choose(option)
-    }
-
     fun flush() {
         rest?.cancel()
         rest = null
@@ -85,7 +80,7 @@ internal class AdminAgentAutosave(
 
     fun retry() {
         if (!form.canRetry) return
-        for (setting in failed) form.draft = setting.copied(refused, form.draft)
+        for (setting in failed - touched) restorePersonal(setting, refused)
         touched = touched + failed
         failed = emptySet()
         form.problem = null
@@ -96,10 +91,15 @@ internal class AdminAgentAutosave(
     /** Sends what differs. True when something went out, so there may be more by now. */
     private suspend fun step(): Boolean {
         val agent = form.agent ?: return false
-        val draft = form.draft
+        val draft = personalDraft
         var ready = touched
         if (draft.name.isBlank()) ready = ready - AdminAgentSetting.Name
-        if (form.personalPlan && draft.effort == AdminAgentEffort.Off.wire) {
+        // Save context will choose this model again. A premature refusal hides its field.
+        if (AdminAgentSetting.Model in ready && form.option(draft.model)?.requiresContextEntry == true) {
+            ready -= AdminAgentSetting.Model
+            touched -= AdminAgentSetting.Model
+        }
+        if (draft.model.provider == "executor/chatgpt" && draft.effort == AdminAgentEffort.Off.wire) {
             ready = ready - setOf(AdminAgentSetting.Model, AdminAgentSetting.Effort)
         }
         val next = draft.copy(
@@ -214,10 +214,10 @@ internal class AdminAgentAutosave(
 
     private suspend fun refuse(error: Exception, changed: Set<AdminAgentSetting>) {
         failed = changed + touched
-        refused = form.draft
+        refused = personalDraft
         touched = emptySet()
         sealing = false
-        for (setting in failed) if (!setting.isLongText) form.draft = setting.copied(form.stored, form.draft)
+        for (setting in failed) if (!setting.isLongText) restorePersonal(setting, form.stored)
         val conflict = error.agentStatus == 409 && error.agentCode in setOf(PENDING, STALE)
         form.canRetry = !conflict
         form.problem = when {
@@ -291,8 +291,13 @@ internal class AdminAgentAutosave(
 
     // What the assistant may do to the form. On an existing agent it only proposes.
 
+    private fun restorePersonal(setting: AdminAgentSetting, source: AdminAgentDraft) {
+        if (setting in form.proposed) beforeProposal = setting.copied(source, beforeProposal)
+        else form.draft = setting.copied(source, form.draft)
+    }
+
     val proposal: List<AdminAgentSetting>
-        get() = AdminAgentSetting.entries.filter { it in form.proposed && it.differs(form.draft, form.stored) }
+        get() = AdminAgentSetting.entries.filter { it in form.proposed && it.differs(form.draft, beforeProposal) }
 
     fun apply() {
         touched = touched + proposal
@@ -301,11 +306,14 @@ internal class AdminAgentAutosave(
     }
 
     fun discard() {
-        for (setting in proposal) form.draft = setting.copied(form.stored, form.draft)
+        form.draft = personalDraft
         form.proposed = emptySet()
     }
 
     private fun propose(setting: AdminAgentSetting, draft: AdminAgentDraft) {
+        if (form.agent != null && setting !in form.proposed) {
+            beforeProposal = setting.copied(form.draft, beforeProposal)
+        }
         form.draft = draft
         if (form.agent != null) form.proposed += setting
     }
@@ -337,8 +345,13 @@ internal class AdminAgentAutosave(
 
     /** Exactly these tools. A list with a tool nobody knows is not followed at all. */
     private fun selectTools(keys: List<String>) {
+        if (form.agent != null) {
+            form.proposedTools = emptyMap()
+            form.pendingToolSelection = keys.toSet()
+            return
+        }
         val known = form.toolCatalog?.tools.orEmpty().map { it.key }
-        if (form.agent != null || !known.containsAll(keys)) return
+        if (!known.containsAll(keys)) return
         form.draft = form.draft.copy(tools = form.draft.tools + known.associateWith { it in keys })
     }
 

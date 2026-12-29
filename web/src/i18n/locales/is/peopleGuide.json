@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Fólk</strong> → <strong>Overview</strong> undir <strong>Fólk og stofnun</strong>: þegar boð bíða opnast röðin þeirra í Fólk á <strong>Pending invitations</strong>."
       ],
       "after": [
-        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur."
+        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur. Ef Nessie getur ekki hlaðið upplýsingum um aðgang þinn að fyrirtækinu eða lista yfir teymi skaltu velja Reyna aftur."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Ef <strong>Automatic team access after sign-in</strong> birtist undir <strong>Admin</strong> → <strong>People</strong> geturðu notað staðfest lén fyrirtækisnetfangs til að bæta fólki við teymi þegar það skráir sig inn."
       ],
       "steps": [
-        "Sem stjórnandi fyrirtækis skaltu ýta á <strong>Add a domain</strong> og slá inn lén sem fyrirtækið þitt stjórnar.",
+        "Sem stjórnandi skaltu slá inn tölvupóstlén sem stofnunin þín stjórnar, til dæmis example.com. Veldu <strong>Bæta við léni</strong>.",
         "Bættu TXT-færslunni sem Nessie gefur þér við DNS-ið þitt. Ýttu á <strong>Check DNS now</strong> og athugaðu síðan aftur að minnsta kosti tíu mínútum síðar.",
-        "Veldu <strong>Teams to add people to</strong>. Kveiktu á <strong>Add people from [domain] automatically</strong> og staðfestu með <strong>Turn on and add people</strong>."
+        "Veldu <strong>Teams to add people to</strong>. Kveiktu á <strong>Add people from [domain] automatically</strong> og staðfestu með <strong>Turn on and add people</strong>. Ef val á teymum breytist og staðfestingarglugginn lokast skaltu fara yfir teymin áður en þú reynir aftur."
       ],
       "after": [
         "Fólk gengur í valin teymi sem meðlimir. Núverandi meðlimir sem passa bætast við í bakgrunni þegar þú kveikir á þessu. Ef reglan er sett í bið hættir nýju fólki að vera bætt við. Fólk sem þegar hefur gengið í heldur aðgangi sínum."
@@ -111,7 +111,7 @@
       "steps": [
         "Opnaðu verkefnið, síðan <strong>Stillingar</strong> → <strong>Fólk</strong>, og ýttu á <strong>Bjóða gesti</strong>. Eða ýttu á <strong>Bjóða fólki</strong> í <strong>Stjórnun</strong> → <strong>Fólk</strong> og veldu <strong>Bjóða gesti</strong>.",
         "Sláðu inn netfang hans og, ef þú vilt, nafn.",
-        "Hakaðu við verkefnin sem hann vinnur í og ýttu á <strong>Senda boð</strong>."
+        "Ef listinn hleðst ekki skaltu reyna aftur og athuga hvaða verkefni eru enn valin áður en þú sendir boðið. Hakaðu við verkefnin sem hann vinnur í og ýttu á <strong>Senda boð</strong>."
       ],
       "after": [
         "Gestur sér opnar rásir verkefnisins og þær einkarásir sem honum er bætt í. Til að halda einhverju frá honum skaltu gera rásina eða skjalarýmið að einkarými og ekki bæta honum við.",
@@ -137,7 +137,7 @@
       "title": "Veldu rétt aðgangsstig",
       "text": [
         "Veldu sjálfgefna hluta teymisins undir Stjórnun → Fólk. Opnaðu upplýsingar um meðlim til að leyfa eða synja honum um aðgang að hluta. Sjálfgefnu stillingarnar gilda einnig um nýja meðlimi. Skjöl og rásir eru alltaf aðgengileg. Fjármál hafa sérstakar aðgangsheimildir.",
-        "Notaðu <strong>Role</strong> á <strong>Members</strong> til að breyta aðgangi í þessu teymi. Notaðu <strong>Organisation role</strong> á <strong>Everyone in the organisation</strong> fyrir ábyrgð sem nær yfir fyrirtækið. Tiltæk hlutverk og aðgerðir fara eftir heimildum þínum."
+        "Notaðu <strong>Role</strong> á <strong>Members</strong> til að breyta aðgangi í þessu teymi. Notaðu <strong>Organisation role</strong> á <strong>Everyone in the organisation</strong> fyrir ábyrgð sem nær yfir fyrirtækið. Tiltæk hlutverk og aðgerðir fara eftir heimildum þínum. Ef breytingin mistekst sérðu síðasta vistaða hlutverkið og getur reynt aftur."
       ],
       "items": [
         "<strong>Owner</strong> og <strong>Admin</strong> eru stjórnunarhlutverk. Eigendur og stjórnendur fyrirtækis geta stjórnað fyrirtækinu og, fyrir hýsta innheimtu, séð um greiðslur þess. Stjórnunarhlutverk teymis gildir fyrir það teymi.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Á <strong>Dagatal</strong> ýtir þú á <strong>Uppsetning</strong> og bætir við <strong>Vinnuhópar</strong>, <strong>Staðir</strong> og <strong>Ökutæki og rými</strong>. Það er þess virði fyrir það sem þú notar í hverri viku. Fyrir hitt skrifar þú staðinn og velur fólkið eftir því sem þú ferð.",
-        "Ýttu á <strong>Vaktir</strong> og svo á <strong>Ný vakt</strong>. Gefðu henni titil og tíma, veldu vinnuhópinn eða fólkið og skrifaðu hvar hún er.",
-        "Bættu við því sem hún þarf annars. <strong>Akstur</strong> skipuleggur ferðina þangað og til baka. <strong>Ökutæki, rými og búnaður</strong> geymir sendibíl fyrir hana. <strong>Verkefni, miði eða viðskiptavinur</strong> tengir hana við verkið. <strong>Endurtaka</strong> lætur hana koma aftur í hverri viku, eða á vinnudögum og frídögum.",
-        "Ýttu á <strong>Vista sem drög</strong> á meðan þú ert enn að skipuleggja. Þegar vikan er rétt ýtir þú á <strong>Birta</strong> fyrir ofan hana og allir fá tilkynningu einu sinni.",
-        "Sjáðu sömu viku eftir <strong>Manneskju</strong>, <strong>Vinnuhópar</strong>, <strong>Verkefni</strong>, <strong>Staður</strong> eða <strong>Ökutæki eða rými</strong>. Dragðu vakt yfir á annan dag eða aðra röð til að færa hana. <strong>Afrita þessa viku</strong> skipuleggur næstu vikur eins."
+        "Ýttu á <strong>Vaktir</strong> og svo á <strong>Ný vakt</strong>. Gefðu henni titil og tíma, veldu vinnuhópinn eða fólkið og skrifaðu hvar hún er. Í dags- og mánaðaryfirliti er valin dagsetning notuð. Í vikuyfirliti og lista er dagurinn í dag notaður ef hann sést, annars fyrsti dagurinn sem birtist.",
+        "Bættu við því sem hún þarf annars. <strong>Akstur</strong> skipuleggur ferðina þangað og til baka. <strong>Ökutæki, rými og búnaður</strong> geymir sendibíl fyrir hana. <strong>Verkefni, miði eða viðskiptavinur</strong> tengir hana við verkið. <strong>Endurtaka</strong> lætur hana koma aftur í hverri viku, eða á vinnudögum og frídögum. Ef leitin að viðskiptavinum skilar ófullnægjandi niðurstöðum skaltu reyna aftur eða velja einn af þeim sem birtast.",
+        "Ýttu á <strong>Vista sem drög</strong> á meðan þú ert enn að skipuleggja. Þegar vikan er rétt ýtir þú á <strong>Birta</strong> fyrir ofan hana og allir fá tilkynningu einu sinni. Á vefnum vistar Enter í titilreitnum drög. Birtu ferðirnar úr vaktinni. Þú getur breytt ökumanni og vegalengd í báðar áttir, brottfarartíma og stað á leiðinni þangað og komutíma og stað á heimleiðinni.",
+        "Sjáðu sömu viku eftir <strong>Manneskju</strong>, <strong>Vinnuhópar</strong>, <strong>Verkefni</strong>, <strong>Staður</strong> eða <strong>Ökutæki eða rými</strong>. Dragðu vakt yfir á annan dag eða aðra röð til að færa hana. <strong>Afrita þessa viku</strong> skipuleggur næstu vikur eins. Ef afritun stöðvast eru aðeins þær vikur valdar sem Nessie hefur enn ekki reynt að afrita í. Athugaðu hvort drög séu komin í vikuna sem er nefnd í viðvöruninni áður en þú velur hana aftur."
       ],
       "after": [
         "Nessie merkir það sem er þess virði að skoða: einhver á tveimur vöktum í einu, í burtu eða utan vinnutíma, akstur sem er of stuttur, of lítil hvíld, sendibíll tekinn tvisvar eða of fáir. Það varar þig við og stöðvar þig aldrei.",
         "Sá sem skipulagði vakt fær tilkynningu þegar einhver á henni getur ekki mætt. Ef vakt vantar enn fólk getur hver sem er í teyminu ýtt á <strong>Taka þessa vakt</strong>.",
-        "Það sem er skipulagt fyrir verkefni, miða eða viðskiptavin birtist líka á eigin síðu þess, undir <strong>Skipulagt</strong>."
+        "Það sem er skipulagt fyrir verkefni, miða eða viðskiptavin birtist líka á eigin síðu þess, undir <strong>Skipulagt</strong>.",
+        "Þegar þú fjarlægir endurtekinn viðburð eða vakt á vefnum er aðeins sú dagsetning valin í hvert sinn. Veldu aðrar dagsetningar aftur ef þú vilt líka fjarlægja þær.",
+        "Í dagssýn færa örvarnar dagsetninguna um einn dag í senn. Aðeins drög fyrir þann dag eru birt. Ef staðurinn vistast en vaktin ekki skaltu hafa vistaða staðinn áfram valinn og reyna aftur."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Hver manneskja velur hvað teymið sér af dagatalinu sínu: <strong>Titlar, staðir og gestir</strong>, <strong>Titlar og staðir</strong>, <strong>Aðeins upptekinn</strong> eða <strong>Ekkert</strong>. Enginn getur breytt þessu vali fyrir aðra, ekki heldur eigandi eða stjórnandi. Vinnutími og frí birtast alltaf."
       ],
       "steps": [
-        "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Teymi</strong> undir <strong>Dagatöl</strong>. Til að sýna þinn eigin tíma líka ýtirðu á <strong>Uppsetning</strong> og síðan á <strong>Tengja Google Calendar</strong> eða <strong>Tengja Outlook</strong>. Reikningurinn þinn er þá skráður undir <strong>Dagatöl</strong>: ýttu á hann til að opna þína eigin viku.",
+        "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Teymi</strong> undir <strong>Dagatöl</strong>. Til að sýna þinn eigin tíma líka ýtirðu á <strong>Uppsetning</strong> og síðan á <strong>Tengja Google Calendar</strong> eða <strong>Tengja Outlook</strong>. Reikningurinn þinn er þá skráður undir <strong>Dagatöl</strong>: ýttu á hann til að opna þína eigin viku. Þú getur tengt reikning þótt þú haldir dagatal í Nessie. Ef valkostirnir hlaðast ekki skaltu reyna aftur hér. Hér birtast aðeins þjónustuaðilar sem aðgangur að dagatali hefur verið samþykktur fyrir.",
         "Veldu <strong>Dagur</strong>, <strong>Vika</strong> eða <strong>Mánuður</strong>. Mánuðurinn sýnir hversu fullur hver dagur er og hverjir eru fjarverandi: ýttu á dag til að sjá tímana hans. Ýttu á <strong>Allir</strong> til að velja hverjir eiga að sjást, eða ýttu á nafn til að sjá vikuna hjá þeirri manneskju.",
-        "Undir <strong>Uppsetning</strong> athugarðu <strong>Vinnutíminn þinn</strong>. Hann byrjar sem mánudagur til föstudags, 09:00 til 17:00: breyttu tímunum, eða taktu hakið af degi sem þú vinnur ekki. Bættu við frídögum undir <strong>Frí</strong>. Vinnutíminn er í tímabeltinu þínu.",
-        "Veldu hversu löng fundurinn er, <strong>30 mín</strong>, <strong>1 klst</strong> eða <strong>2 klst</strong>, og ýttu síðan á grænan reit í <strong>Laus fyrir alla</strong> eða ýttu á <strong>Skipuleggja fund</strong>.",
-        "Gefðu fundinum titil, athugaðu gestina og ýttu á <strong>Búa til og bjóða</strong>. Fundurinn fer í þitt eigið dagatal og dagatalið þitt sendir boðin."
+        "Undir <strong>Uppsetning</strong> athugarðu <strong>Vinnutíminn þinn</strong>. Hann byrjar sem mánudagur til föstudags, 09:00 til 17:00: breyttu tímunum, eða taktu hakið af degi sem þú vinnur ekki. Bættu við frídögum undir <strong>Frí</strong>. Vinnutíminn er í tímabeltinu þínu. Ef ekki tekst að vista skaltu reyna aftur að vista stillinguna sem nefnd er í viðvöruninni.",
+        "Veldu hversu löng fundurinn er, <strong>30 mín</strong>, <strong>1 klst</strong> eða <strong>2 klst</strong>, og ýttu síðan á grænan reit í <strong>Laus fyrir alla</strong> eða ýttu á <strong>Skipuleggja fund</strong>. Ef engin dagatalsþjónusta er í boði lætur Nessie þig vita áður en þú byrjar. Í skrifvörðu dagatali geturðu séð lausa tíma en ekki stofnað fundi.",
+        "Til að bóka fund skaltu leyfa breytingar á nákvæmlega einu Google- eða Outlook-dagatali í þessu teymi. Ef eitthvað þarf að stilla sýnir Nessie þér hvað á að gera áður en þú skráir upplýsingar um fundinn. Gefðu fundinum titil, athugaðu gestina og ýttu á <strong>Búa til og bjóða</strong>. Fundurinn fer í þitt eigið dagatal og dagatalið þitt sendir boðin."
       ],
       "after": [
         "Röð sem segir <strong>Ekkert dagatal tengt</strong>, <strong>Ekki hægt að lesa dagatalið núna</strong> eða <strong>Sýnir teyminu ekkert af dagatalinu sínu</strong> er aldrei talin laus. Þú getur samt boðið þeirri manneskju.",
@@ -217,13 +219,13 @@
         "Viðburður tekur tíma aðeins af þeim sem hann nefnir. Athugaðu <strong>Allir í teyminu</strong> fyrir frídag fyrirtækisins, eða nefndu engan fyrir dagsetningu sem er bara áminning. Ekkert er sent til neins."
       ],
       "steps": [
-        "Á <strong>Dagatal</strong> ýtir þú á <strong>Uppsetning</strong> og síðan á <strong>Dagatöl</strong>. Skrifaðu nafn undir <strong>Nýtt dagatal</strong>, veldu <strong>Allt teymið</strong> eða verkefni og ýttu á <strong>Búa til dagatal</strong>.",
+        "Á <strong>Dagatal</strong> ýtir þú á <strong>Uppsetning</strong> og síðan á <strong>Dagatöl</strong>. Skrifaðu nafn undir <strong>Nýtt dagatal</strong>, veldu <strong>Allt teymið</strong> eða verkefni og ýttu á <strong>Búa til dagatal</strong>. Ef verkefnin hlaðast ekki inn skaltu reyna aftur. Ef verkefnið þitt er ekki lengur í boði skaltu velja annað verkefni eða allt teymið.",
         "Á <strong>Teymi</strong> birtist dagatalið sem röð fyrir ofan fólkið. Ýttu á plústáknið við nafnið til að bæta við viðburði. Það er líka skráð undir <strong>Dagatöl</strong> í valmyndinni: ýttu á það þar til að sjá aðeins það dagatal.",
         "Gefðu viðburðinum titil og tíma, bættu við fólkinu sem hann tekur tíma af, og ýttu á <strong>Birta</strong>. Athugaðu <strong>Þau eru í burtu</strong> fyrir frí til að sýna þau sem fjarverandi. Ýttu á <strong>Endurtaka</strong> fyrir eitthvað sem kemur aftur í hverri viku eða mánuði.",
         "Ýttu á viðburð til að opna hann og ýttu svo á <strong>Breyta</strong> eða <strong>Fjarlægja</strong>. Undir <strong>Uppsetning</strong> gefur <strong>Endurnefna</strong> dagatali nýtt nafn, <strong>Fjarlægja</strong> fjarlægir það ásamt viðburðum þess, og <strong>Hver getur breytt þeim</strong> heldur teymisdagatali í höndum fárra."
       ],
       "after": [
-        "Ekkert Google- eða Outlook-dagatal? Ýttu á <strong>Halda dagatalinu þínu í Nessie</strong>. Teymið þitt sér þá hvenær tími þinn er upptekinn, að því marki sem þú velur, og þú telst með í <strong>Laus fyrir alla</strong>."
+        "Ekkert Google- eða Outlook-dagatal? Ýttu á <strong>Halda dagatalinu þínu í Nessie</strong>. Teymið þitt sér þá hvenær tími þinn er upptekinn, að því marki sem þú velur, og þú telst með í <strong>Laus fyrir alla</strong>. Ef Nessie getur ekki athugað dagatalsreikningana þína skaltu reyna aftur hér."
       ]
     },
     "supervised": {

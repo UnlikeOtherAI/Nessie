@@ -15,16 +15,23 @@ export async function runPickupProofs({ browser, calls, open, routeBytes }) {
     })
     try {
       await routeBytes(context)
-      for (const retry of [false, true]) {
-        const query = 'scenario=details&work=skipped-assignable'
-        const page = await open(context, retry ? query + '&assignFailOnce=1' : query)
+      for (const scenario of ['success', 'retry', 'both-fail']) {
+        const retry = scenario !== 'success'
+        const query = new URLSearchParams({ scenario: 'details', work: 'skipped-assignable' })
+        if (retry) query.set('assignFailOnce', '1')
+        if (scenario === 'both-fail') query.set('fail', assignment.path.replace('/assign', '/dependencies'))
+        const page = await open(context, query.toString())
+        const dependencies = page.getByRole('region', { name: 'Depends on', exact: true })
+        const dependencyRetry = dependencies.getByRole('button', { name: 'Retry', exact: true })
+        if (scenario === 'both-fail') await dependencyRetry.waitFor()
+        else await dependencies.getByText('This ticket depends on no other tickets.', { exact: true }).waitFor()
         const assign = assignButton(page)
         await assign.waitFor()
         assert.deepEqual(await writes(page), [], 'opening the ticket must not assign it')
         await assign.focus()
         await assign.press('Enter')
         if (retry) {
-          const retryButton = page.getByRole('button', { name: 'Retry', exact: true })
+          const retryButton = page.getByRole('alert').getByRole('button', { name: 'Retry', exact: true })
           await retryButton.waitFor()
           assert.deepEqual(await writes(page), [assignment])
           await retryButton.click()

@@ -34,11 +34,11 @@
     "steps": [
       "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong>. Si el equipo tiene más de una empresa, elige en <strong>Entidad empresarial</strong> la que estás configurando.",
       "Si todavía no hay nada guardado, puedes elegir <strong>Rellenar desde la entidad empresarial</strong> para partir de la ficha de la entidad.",
-      "En <strong>Datos de la empresa</strong>, introduce el nombre legal, la forma jurídica, la dirección, los registros y los datos de contacto y de registro que deben aparecer en tus documentos.",
+      "En <strong>Datos de la empresa</strong>, introduce el nombre legal, la forma jurídica, la dirección, los números de registro mercantil y fiscal y los datos de contacto y de registro que deben aparecer en tus documentos.",
       "En <strong>Impuestos y reglas</strong>, comprueba el país, elige la moneda y registra el registro de IVA con las fechas en que es válido. Introduce solo fechas que puedas demostrar. Una fecha de fin desconocida y la falta de fecha de fin son respuestas distintas.",
-      "En <strong>Apariencia y logotipo</strong>, sube un logotipo en PNG o JPEG de hasta 2 MiB, de entre 16 y 4.096 píxeles por lado. Elige su posición y tamaño, la <strong>Plantilla de factura</strong> (<strong>Clásico</strong>, <strong>Moderna</strong>, <strong>Mínimo</strong> o <strong>Ejecutivo</strong>), el tamaño del papel, el color de acento, el idioma de la factura y las columnas que se muestran.",
+      "En <strong>Apariencia y logotipo</strong>, sube un logotipo en PNG o JPEG de hasta 2 MiB, de entre 16 y 4.096 píxeles por lado. Elige su posición y tamaño, la <strong>Plantilla de factura</strong> (<strong>Clásico</strong>, <strong>Moderna</strong>, <strong>Mínimo</strong> o <strong>Ejecutivo</strong>), el tamaño del papel, el color de acento, el idioma de la factura y las columnas que se muestran. Si no se carga la vista previa del logotipo, vuelve a intentarlo sin subir de nuevo el archivo ni modificar la factura.",
       "En <strong>Datos bancarios y de pago</strong>, introduce la cuenta, las instrucciones de pago, los días de vencimiento predeterminados y las condiciones de pago predeterminadas.",
-      "Elige <strong>Descargar PDF de muestra</strong> para revisar el diseño y después <strong>Guardar datos del emisor</strong>.",
+      "Elige <strong>Descargar PDF de muestra</strong> para revisar el diseño y después <strong>Guardar datos del emisor</strong>. Las solicitudes recientes en este dispositivo muestran el resultado aunque hayas dejado en blanco la razón social.",
       "En <strong>Numeración</strong>, elige el tipo de documento, un prefijo formado por las letras de la A a la Z, los números del 0 al 9, / o -, y el primer número sin usar. Elige <strong>Crear serie de numeración</strong>. Las facturas y las notas de abono necesitan series separadas."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Escribe un borrador de factura",
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Facturas</strong> y elige <strong>Nueva factura</strong>. El mismo botón está en el resumen de Finanzas. Los valores predeterminados del emisor pueden rellenar la moneda, la fecha de emisión, la fecha de vencimiento y las condiciones de pago.",
-      "En <strong>Partes</strong>, elige <strong>Elegir a quién facturar</strong>. Añade un pagador si otra persona paga, y un contacto de entrega si vas a enviar el PDF por correo. El contacto de entrega necesita una dirección de correo.",
+      "En <strong>Partes</strong>, elige <strong>Elegir a quién facturar</strong>. Añade un pagador si otra persona paga, y un contacto de entrega si vas a enviar el PDF por correo. El contacto de entrega necesita una dirección de correo. Si caduca la página de resultados, elige <strong>Reintentar</strong> para volver a la primera página. Si un cliente no está disponible, elige otro en la misma ventana.",
       "Para el nombre que aparece en el documento, escríbelo o elige <strong>Copiar el nombre actual a este borrador</strong>.",
       "En <strong>Documento</strong>, comprueba la moneda, las fechas previstas de emisión y vencimiento, las condiciones de pago y los datos del emisor.",
       "En <strong>Líneas</strong>, elige <strong>Añadir línea</strong>. Indica en cada línea una descripción, la cantidad, el precio unitario, el descuento (0 si no hay) y el cálculo del impuesto: <strong>Sin cálculo de impuestos</strong>, <strong>Impuesto añadido al neto</strong> o <strong>Impuesto incluido en el precio</strong>.",

@@ -11,7 +11,7 @@
     "steps": [
       "Som organisationsejer eller administrator skal du åbne <strong>Kreditter og fakturering</strong>. Hvis du bliver bedt om det, skal du angive <strong>Faktureringsregion</strong>. Det fastsætter valutaen og kan ikke ændres senere.",
       "Kontrollér <strong>Din plan</strong> for pris, hvad der opkræves separat, og hvilke handlinger du kan udføre. Hvis der spørges efter <strong>Pladser, der skal købes</strong>, skal du indtaste antallet af pladser, før du fortsætter.",
-      "Følg den tilgængelige betalingshandling for at tilføje et kort eller godkende betalingen. Når du vender tilbage, skal du vente på, at Nessie kontrollerer betalingen. Brug <strong>Kontrollér igen</strong>, hvis den har brug for endnu en kontrol."
+      "Følg den tilgængelige betalingshandling for at tilføje et kort eller godkende betalingen. Når du vender tilbage, skal du vente på, at Nessie kontrollerer betalingen. Brug <strong>Kontrollér igen</strong>, hvis den har brug for endnu en kontrol. Hvis kontrollen mislykkes, forsvinder de tidligere betalingsanvisninger. Hvis kun opdateringen af saldoen mislykkes, kan du stadig se betalingsbekræftelsen."
     ],
     "after": [
       "Hvis du bruger en App Store-version af Nessie, skal du åbne dit team i en webbrowser for at foretage betalinger."
@@ -41,6 +41,7 @@
     "title": "Forudbetalt forbrug",
     "text": [
       "Kreditter betaler for målt arbejde som AI og cloudbrowsere. Kontrollér <strong>Kreditsaldo</strong>, før du starter betalingspligtigt arbejde. Telefonnumre har et separat abonnement. Dine egne leverandørkonti og lokale modeller har deres egen finansiering.",
+      "Når der ikke er flere tokens, kan en faktureringsansvarlig tilføje kreditter. I versioner fra App Store kan den faktureringsansvarlige kontakte support via beskeden i chatten.",
       "Når kreditterne slipper op, sættes arbejde, der kræver kreditter, på pause. Brug <strong>Bed om kreditter</strong>, når det tilbydes, for at underrette en faktureringsansvarlig, eller kontakt din teamadministrator. Når kreditterne er tilgængelige, skal du selv prøve handlingen igen."
     ]
   },

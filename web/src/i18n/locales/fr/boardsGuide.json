@@ -10,8 +10,9 @@
     "items": [
       "Dans <strong>Projets</strong>, développez un projet et choisissez <strong>Tableaux</strong>. Chaque tableau est listé en dessous ; le tableau par défaut du projet s’ouvre en premier.",
       "Sur un téléphone, ouvrez le projet ; les tableaux forment une bande en haut du tableau. Voir <phone>Tableaux et projets sur un téléphone</phone>.",
-      "<strong>Créer</strong> → <strong>Ticket</strong> ajoute un ticket à n’importe quel projet et tableau, depuis n’importe quel endroit de l’application.",
-      "La recherche d’un ticket par son titre l’ouvre sur son tableau."
+      "<strong>Créer</strong> → <strong>Ticket</strong> apparaît si vous pouvez ajouter des tickets à un projet actif. Choisissez le projet et le tableau depuis n’importe où dans l’application. Si l’une des listes ne se charge pas, réessayez sans fermer votre brouillon.",
+      "La recherche d’un ticket par son titre l’ouvre sur son tableau.",
+      "Sur le Web, <strong>Nouvelle tâche</strong> apparaît dès qu’un tableau auquel vous pouvez ajouter des tâches est chargé. Les cartes ouvertes depuis le tableau affichent d’abord l’onglet <strong>Détails</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Dans la liste des Projets, choisissez <strong>+</strong> à côté de <strong>Tableaux</strong>. Vous pouvez aussi utiliser <strong>Configurer</strong> → <strong>Nouveau tableau…</strong> sur n’importe quel tableau, ou <strong>Nouveau tableau</strong> dans <strong>Réglages</strong> → <strong>Tableaux</strong> du projet.",
       "Donnez-lui un <strong>Nom</strong> et, si vous le souhaitez, une icône. L’icône est la manière dont le tableau apparaît dans la liste des Projets.",
-      "Sous <strong>Colonnes</strong>, partez des colonnes par défaut ou copiez les colonnes d’un autre tableau.",
-      "Choisissez <strong>Créer le tableau</strong>. Le nouveau tableau s’ouvre."
+      "Sous <strong>Colonnes</strong>, partez des colonnes par défaut ou copiez les colonnes d’un autre tableau actif de ce projet.",
+      "Choisissez <strong>Créer le tableau</strong>. Le nouveau tableau s’ouvre. Les champs sont verrouillés pendant l’enregistrement. En cas d’échec, vous pouvez modifier vos saisies et réessayer."
     ]
   },
   "boardSettings": {
     "title": "Réglages du tableau",
     "text": [
-      "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong>, <strong>Sources connectées</strong> et <strong>Partage</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau qui s’ouvre avec le projet.",
+      "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong>, <strong>Sources connectées</strong> et <strong>Partage</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau qui s’ouvre avec le projet. Si les paramètres ne se chargent pas, réessayez d’ouvrir le même tableau.",
+      "Le nom d’un tableau peut contenir jusqu’à 120 caractères et celui d’une colonne jusqu’à 80. Sur le Web, faites une pause dans la saisie ou appuyez sur Entrée pour enregistrer le nouveau nom. En cas d’échec, choisissez <strong>Réessayer</strong>. Sur iOS et Android, touchez <strong>Enregistrer</strong>.",
       "Un invité ne voit pas l’onglet <strong>Partage</strong>. Voir <share>Partager un tableau avec une autre équipe</share> pour savoir ce que fait cet onglet."
     ]
   },
@@ -61,7 +63,7 @@
       "Dans <strong>Réglages du tableau…</strong> → <strong>Général</strong>, choisissez <strong>Supprimer le tableau</strong> et décidez de ce qu’il advient des tickets :"
     ],
     "items": [
-      "<strong>Archiver le tableau</strong> conserve le tableau et ses tickets en archive en lecture seule, sous <strong>Réglages</strong> → <strong>Tableaux</strong> → <strong>Tableaux archivés</strong>, et arrête sa synchronisation et ses travaux planifiés.",
+      "<strong>Archiver le tableau</strong> conserve le tableau et ses tickets en archive en lecture seule, sous <strong>Réglages</strong> → <strong>Tableaux</strong> → <strong>Tableaux archivés</strong>, et arrête sa synchronisation et ses travaux planifiés. Les résultats de recherche et les liens enregistrés ouvrent les tickets de ce tableau en lecture seule.",
       "<strong>Déplacer vers un autre tableau</strong> transfère chaque ticket et chaque source connectée vers le tableau de votre choix, en conservant leurs statuts, puis supprime ce tableau.",
       "<strong>Supprimer tous les tickets</strong> supprime le tableau et tous ses tickets, commentaires compris, après une seconde confirmation. Les tickets GitHub, Jira, Linear ou Trello ne sont pas touchés."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configurer</strong> → <strong>Cartes</strong>, <strong>Lignes</strong> ou <strong>Liste</strong>. Cartes affiche les tickets dans leurs colonnes. Lignes affiche une ligne par carte. Liste affiche tous les tickets dans une seule liste, avec les tickets de chaque epic sous lui ; <strong>Tout réduire</strong> et <strong>Tout développer</strong> replient ou déploient les epics.",
       "Le filtre de type (<strong>Tous les types</strong>) n’affiche qu’un type de ticket, ou les tickets <strong>Sans type</strong>.",
-      "Le filtre d’assigné (<strong>Tous les assignés</strong>) affiche <strong>Mes tickets</strong>, <strong>Non assignés</strong> ou les tickets d’une personne ou d’un agent.",
+      "Le filtre d’assigné (<strong>Tous les assignés</strong>) affiche <strong>Mes tickets</strong>, <strong>Non assignés</strong> ou les tickets d’une personne ou d’un agent. Si aucune carte ne correspond aux deux filtres, vous pouvez en retirer un et conserver l’autre.",
       "<strong>Configurer</strong> → <strong>Afficher les archives</strong> ajoute une dernière colonne avec les travaux annulés, en échec et archivés."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Créer un ticket",
     "steps": [
-      "Sur le tableau, choisissez <strong>Nouvelle tâche</strong>. Depuis un autre endroit, utilisez <strong>Créer</strong> → <strong>Ticket</strong>, puis choisissez le projet et le tableau.",
-      "Saisissez un <strong>Titre</strong>. Tout le reste est facultatif : un <strong>Extrait</strong>, une <strong>Description</strong> (collez ou déposez-y des images), le <strong>Type</strong>, l’<strong>Epic</strong>, la <strong>Priorité</strong>, l’<strong>Assigné</strong>, l’<strong>Échéance</strong>, les <strong>Libellés</strong> et les champs personnalisés éventuels.",
-      "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau."
+      "Sur le tableau, choisissez <strong>Nouvelle tâche</strong>. Depuis un autre endroit, utilisez <strong>Créer</strong> → <strong>Ticket</strong>, puis choisissez le projet et le tableau. Sur cet appareil, Nessie mémorise votre choix séparément pour chaque équipe.",
+      "Saisissez un <strong>Titre</strong>. Tout le reste est facultatif : un <strong>Extrait</strong>, une <strong>Description</strong> (collez ou déposez-y des images), le <strong>Type</strong>, l’<strong>Epic</strong>, la <strong>Priorité</strong>, l’<strong>Assigné</strong>, l’<strong>Échéance</strong> et les <strong>Libellés</strong>.",
+      "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau. Ouvrez le ticket pour remplir les champs personnalisés ou le déplacer vers une autre colonne."
     ],
     "after": [
-      "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois."
+      "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois. Pendant que Nessie crée le ticket, vous ne pouvez ni modifier ni fermer le brouillon. Si Nessie ne peut pas confirmer la création du ticket, vérifiez le tableau avant de réessayer pour éviter un doublon. Si le tableau change, choisissez à nouveau les libellés, le type et l’epic.",
+      "Sur le Web, les modifications du ticket s’enregistrent automatiquement. Si l’une d’elles échoue, choisissez <strong>Réessayer</strong> avant de fermer le ticket, même si un autre champ a été enregistré."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Commentaires</strong> : écrivez dans la zone en bas et choisissez <strong>Publier</strong>. <strong>Joindre</strong> ajoute un fichier, soit comme document, soit comme pièce jointe. Vos propres commentaires peuvent être modifiés ou supprimés depuis leur menu.",
       "<strong>Pièces jointes</strong> : <strong>Téléverser un fichier</strong>, ou déposez des fichiers sur la liste. Retirer un fichier le marque comme retiré, avec votre nom et un motif facultatif ; il reste téléchargeable. Sélectionnez un fichier pour en voir l’aperçu ; le son et la vidéo y sont lus directement.",
       "<strong>Documents</strong> : liez un document ou un dossier depuis les Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau spreadsheet</strong> rattaché au ticket. Choisissez un document lié pour l’ouvrir dans Documents, où un fichier peut être téléchargé. Chaque document lié affiche ensuite le ticket sous <strong>Tickets liés</strong>.",
-      "<strong>Libellés</strong> : choisissez des libellés existants, ou saisissez un nouveau nom et créez-le. <strong>Gérer les libellés…</strong> ouvre les réglages de libellés du tableau.",
+      "<strong>Libellés</strong> : choisissez des libellés existants, ou saisissez un nouveau nom et créez-le. <strong>Gérer les libellés…</strong> ouvre les réglages de libellés du tableau. Sur un ticket provenant d’une source en lecture seule, vous pouvez uniquement modifier les étiquettes de Nessie.",
       "<strong>Activité</strong> : le troisième onglet du ticket liste ce qui a changé et qui l'a changé, du plus récent au plus ancien, tant que le ticket existe. Si un changement nomme quelque chose que vous ne pouvez plus ouvrir, la liste s'arrête là et le dit."
     ]
   },
   "checklist": {
     "title": "Listes de contrôle",
     "text": [
-      "Une liste de contrôle découpe un ticket en étapes, chacune avec un espace pour ce qui a été constaté. Les personnes et les agents qui travaillent sur le ticket cochent les étapes au fur et à mesure."
+      "Une liste de contrôle découpe un ticket en étapes, chacune avec un espace pour ce qui a été constaté. Les personnes et les agents qui travaillent sur le ticket cochent les étapes au fur et à mesure.",
+      "Si le ticket est en lecture seule, vous ne pouvez pas modifier la liste de contrôle. Si la liste ne se charge pas, réessayez ici. Si sa création échoue, le titre reste dans le champ.",
+      "Sur le web, si le texte d’une liste de contrôle ou d’une vérification ne s’enregistre pas, vous pouvez réessayer même après avoir coché une case. Vous pouvez corriger le titre d’une nouvelle étape avant de réessayer."
     ],
     "steps": [
       "Ouvrez le ticket et choisissez l’onglet <strong>Liste de contrôle</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Les vérifications ne déplacent jamais un ticket : vous pouvez le passer en Terminé avec des vérifications encore décochées. Un lien vers un document l’ouvre dans Documents, où un fichier peut être téléchargé ; un lien ne donne à personne l’accès à un document qu’il ne pouvait pas ouvrir avant.",
-      "Un workflow est plus strict. Il ne peut pas déplacer un ticket vers Terminé tant qu’une évaluation n’est pas cochée, sauf si le workflow l’autorise avec une raison, publiée sur le ticket. Les évaluations qui vérifient le site en ligne empêchent le ticket d’atteindre Terminé pour tout le monde tant qu’elles ne réussissent pas. <live>La vérification en conditions réelles</live> explique comment les configurer."
+      "Un workflow est plus strict. Il ne peut pas déplacer un ticket vers Terminé tant qu’une évaluation n’est pas cochée, sauf si le workflow l’autorise avec une raison, publiée sur le ticket. Les évaluations qui vérifient le site en ligne empêchent le ticket d’atteindre Terminé pour tout le monde tant qu’elles ne réussissent pas. <live>La vérification en conditions réelles</live> explique comment les configurer.",
+      "Si les vérifications ne se chargent pas, choisissez Réessayer. Sur le web, si l’ajout d’une vérification échoue, vous pouvez modifier son titre ou sa méthode avant de réessayer. Sur le web, si un lien ne s’enregistre pas, rouvrez l’éditeur pour le corriger et réessayez."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Un ticket est terminé lorsqu’il atteint une colonne <strong>Terminé</strong>.",
       "<strong>Configurer</strong> → <strong>Archiver tout ce qui est terminé</strong> ou <strong>Archiver ce qui date de plus d’une semaine</strong> retire les tickets terminés de la colonne Terminé. Ils restent terminés et réapparaissent avec <strong>Afficher les archives</strong>, où <strong>Désarchiver</strong> en remet un en place.",
-      "<strong>Annuler la tâche</strong>, en bas d’un ticket, le retire du tableau. Un ticket annulé ou en échec peut être remis en place avec <strong>Restaurer</strong>."
+      "<strong>Annuler la tâche</strong>, en bas d’un ticket, le retire du tableau. Un ticket annulé ou en échec peut être remis en place avec <strong>Restaurer</strong>. Les tickets en échec repassent au statut « En cours ». Pour annuler un ticket terminé, déplacez-le d’abord dans une colonne active."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Un epic est un ticket qui regroupe d’autres tickets du même tableau, afin qu’un travail plus important puisse être suivi comme un seul élément. Un type est soit un ticket standard, soit un epic, choisi au moment de la création du type."
     ],
     "items": [
-      "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur la carte de l’epic.",
-      "Un epic affiche <strong>Tickets de cet epic</strong> et le nombre de ceux qui sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un existant…</strong> importe un ticket déjà présent sur le tableau.",
-      "Un epic ne peut pas se trouver à l’intérieur d’un autre epic."
+      "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur la carte de l’epic. Saisissez au moins deux caractères ou un numéro de ticket, puis choisissez parmi les nouveaux résultats.",
+      "Un epic affiche <strong>Tickets de cet epic</strong> et le nombre de ceux qui sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un existant…</strong> importe un ticket déjà présent sur le tableau. Les tickets se chargent par groupes de 25. Si la page suivante ne se charge pas, réessayez en bas de la liste. Pour déplacer un ticket vers le haut ou le bas, utilisez les flèches à côté du ticket ou ouvrez son menu sur votre téléphone.",
+      "Un epic ne peut pas se trouver à l’intérieur d’un autre epic. Vous ne pouvez pas ajouter de tickets à un epic en échec, annulé ou archivé."
     ]
   },
   "dependencies": {
     "title": "Dépendances",
     "text": [
-      "Une dépendance indique qu’un ticket en attend un autre. Un ticket peut dépendre de plusieurs autres et plusieurs peuvent dépendre de lui, y compris entre projets de votre équipe."
+      "Une dépendance indique qu’un ticket en attend un autre. Un ticket peut dépendre de plusieurs autres et plusieurs peuvent dépendre de lui, y compris entre projets de votre équipe.",
+      "Les résultats de recherche indiquent la colonne du tableau où se trouve chaque ticket ou, à défaut, son statut. Si l’ajout d’une dépendance échoue, la recherche reste ouverte et indique pourquoi."
     ],
     "steps": [
       "Ouvrez le ticket et repérez <strong>Dépend de</strong>.",
-      "Choisissez <strong>Ajouter une dépendance</strong>, cherchez par titre ou numéro et sélectionnez un ticket. Recommencez pour chacun.",
+      "Choisissez <strong>Ajouter une dépendance</strong>, cherchez par titre ou numéro et sélectionnez un ticket. Recommencez pour chacun. Si la recherche échoue, vous pouvez réessayer sans ressaisir le texte.",
       "Pour en supprimer une, choisissez <strong>Retirer</strong> à côté (une croix sur téléphone)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Libellés",
     "text": [
-      "Les libellés sont des étiquettes pour trier les tickets : un magasin, un client, une équipe. Ils appartiennent au tableau. Ajoutez-les depuis un ticket, ou dans <strong>Réglages du tableau…</strong> → <strong>Libellés</strong> avec <strong>Nouveau libellé</strong>, où chacun peut être renommé, recoloré ou supprimé."
+      "Les libellés sont des étiquettes pour trier les tickets : un magasin, un client, une équipe. Ils appartiennent au tableau. Ajoutez-les depuis un ticket, ou dans <strong>Réglages du tableau…</strong> → <strong>Libellés</strong> avec <strong>Nouveau libellé</strong>, où chacun peut être renommé, recoloré ou supprimé. Dans un ticket sur le Web, saisissez une partie du nom pour chercher parmi les libellés du tableau avant d’en créer un. Si un libellé de votre brouillon n’est plus disponible, retirez-le avant de créer le ticket. Sur mobile, ouvrez les étiquettes du ticket et saisissez un nom pour créer la première étiquette du tableau. Sur le web, choisissez une étiquette ou appuyez sur Entrée pour en créer une, puis saisissez le nom suivant. La liste se ferme quand vous passez à un autre champ."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Pour un champ à choix, ajoutez les options. Activez <strong>Afficher sur la carte</strong> pour voir la valeur sur le tableau."
     ],
     "after": [
-      "Le type d’un champ ne peut pas être modifié une fois créé ; ajoutez plutôt un nouveau champ. La suppression d’un champ retire sa valeur de chaque ticket du projet."
+      "Le type d’un champ ne peut pas être modifié une fois créé ; ajoutez plutôt un nouveau champ. La suppression d’un champ retire sa valeur de chaque ticket du projet. Une option retirée reste visible sur les tickets où elle a été enregistrée jusqu’à ce que vous l’effaciez ou la remplaciez."
     ]
   },
   "agents": {

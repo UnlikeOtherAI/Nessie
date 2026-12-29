@@ -52,15 +52,17 @@ try {
   )
 
   // The lock is drawn from `visibility` alone, and only for protected.
-  const protectedGlyph = page.getByTestId('case-admin-outside').getByLabel('Protected channel')
+  const protectedGlyph = page.getByTestId('case-admin-outside').getByRole('img', { name: 'Protected channel', exact: true })
   assert.equal(await protectedGlyph.count(), 1, 'a protected room replaces its # with a lock')
+  assert.equal(await protectedGlyph.getAttribute('title'),
+    'Protected. People outside it see only its name and can request access.')
   assert.equal(
     await page.getByTestId('case-member').getByLabel('Protected channel').count(),
     0,
     'a public room keeps its #',
   )
   assert.equal(
-    await page.getByTestId('project-protected').getByLabel('Protected project').count(),
+    await page.getByTestId('project-protected').getByRole('img', { name: 'Protected project', exact: true }).count(),
     1,
     'a protected project is marked',
   )

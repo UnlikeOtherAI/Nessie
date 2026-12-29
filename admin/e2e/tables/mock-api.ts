@@ -1,5 +1,5 @@
 import {
-  TABLE_DEFAULT_LIMITS, type TableColumn, type TableColumnDefinition, type TableColumnUpdate, type TableCreateRequest,
+  TABLE_DEFAULT_LIMITS, TableColumnSchema, type TableColumn, type TableColumnDefinition, type TableColumnUpdate, type TableCreateRequest,
   type TableDetailResponse, type TableListItem, type TableListResponse, type TableQuery, type TableUpdateRequest,
   type TableViewUpdateRequest, type TableWriteRowsRequest,
 } from '@nessie/schemas'
@@ -8,7 +8,7 @@ import {
 } from './mock-data'
 import { installQueryApi, type QueryFixtureSwitches } from './mock-query'
 import { fixtureRows, installGridApi, servedColumn, type GridFixtureSwitches } from './mock-rows'
-import { installTransferApi, type TransferFixtureSwitches } from './mock-transfer'
+import { DELETED_VENUE_IDS, installTransferApi, type TransferFixtureSwitches } from './mock-transfer'
 
 /**
  * `/api/v1/tables` in its own wire shapes, over a stubbed `fetch`, so the real
@@ -22,6 +22,7 @@ export type TablesFixtureSwitches = {
   create: 'ok' | 'preparing' | 'unavailable' | 'refused'
   table: 'ok' | 'deleted' | 'missing' | 'error'
   bin: 'some' | 'empty'
+  recover: 'none' | 'list' | 'bin' | 'both' | 'table' | 'row' | 'view'
   /** The Venues table holds as many rows as a table may. */
   full: boolean
   /** Every answer waits this long, as a distant server does; 0 answers at once. */
@@ -43,6 +44,13 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   const tables = new Map<string, TableListItem>()
   const listed = switches.list === 'many' ? MANY
     : switches.list === 'returning' ? RETURNING : []
+  // Direct detail fixtures share the store but don't belong to the list.
+  // Created, imported and restored tables do, including the first one back.
+  const listIds = new Set(listed.map(table => table.id))
+  const putOnList = (table: TableListItem) => {
+    tables.set(table.id, table)
+    listIds.add(table.id)
+  }
   for (const table of [RETURNING[0]!, ...listed, DELETED, PLAIN]) tables.set(table.id, table)
   // A deleted table is read where it stands: the same id, now in the bin.
   if (switches.table === 'deleted') {
@@ -55,8 +63,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     if (venues) tables.set(venues.id, { ...venues, rowCount: TABLE_DEFAULT_LIMITS.maxRows })
   }
   const details = new Map<string, TableDetailResponse>()
+  const deleted = switches.transfer.history !== 'off'
+    ? DELETED_VENUE_IDS.map((id) => ({ id, version: 2, values: { name: `Former venue ${id}` } })) : []
   const grids = new Map([
-    [TABLE_ID.venues, installGridApi(switches.grid, fixtureRows(4_340))],
+    [TABLE_ID.venues, installGridApi(switches.grid, fixtureRows(4_340), deleted)],
     [TABLE_ID.plain, installGridApi(switches.grid, [])],
   ])
   const detail = (id: string): TableDetailResponse | null => {
@@ -68,8 +78,14 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     return current
   }
   let creates = 0
+  const reads = { list: 0, bin: 0 }
+  const mutations: string[] = []
+  let detailsRead = 0
+  const rowQueries: unknown[] = []
+  const updates: TableUpdateRequest[] = []
+  const viewUpdates: { viewId: string; update: TableViewUpdateRequest }[] = []
   const query = installQueryApi(switches.query)
-  const transfer = installTransferApi(switches.transfer, (table) => tables.set(table.id, table))
+  const transfer = installTransferApi(switches.transfer, putOnList)
   // Scout, at work: each announced change ticks Researched on one Venues row first.
   query.installSocket(TABLE_ID.venues, () => {
     const row = grids.get(TABLE_ID.venues)?.rows.find((candidate) => candidate.id === 'r-2')
@@ -79,15 +95,33 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
 
   const listResponse = (): TableListResponse => ({
     database: switches.list === 'creating' ? 'creating' : switches.list === 'failed' ? 'failed'
-      : switches.list === 'first' || switches.list === 'firstDeleted' ? 'none' : 'ready',
+      : switches.list === 'first' && listIds.size === 0 ? 'none' : 'ready',
     ...(switches.list === 'failed' && switches.failureCode ? { failureCode: 'permission' as const } : {}),
-    tables: [...tables.values()].filter((table) => !table.deletedAt && listed.some((entry) => entry.id === table.id)
-      || (!table.deletedAt && table.id === TABLE_ID.created)),
+    tables: [...tables.values()].filter(table => !table.deletedAt && listIds.has(table.id)),
     limits: TABLE_DEFAULT_LIMITS,
   })
 
-  const answer = (method: string, path: string, body: unknown): Response => {
-    const moved = transfer.answer(method, path, body, detail)
+  const answer = (method: string, path: string, body: unknown, search: string): Response => {
+    if (method === 'GET' && path === `/api/v1/tables/${TABLE_ID.venues}`) {
+      detailsRead += 1
+      if (switches.recover === 'table' && detailsRead === 1) return refuse(500, 'internal_error')
+    }
+    if (method !== 'GET' && (path.startsWith('/api/v1/tables') || path === '/api/v1/knowledge/uploads')) {
+      mutations.push(`${method} ${path}`)
+    }
+    if (method === 'POST' && path === `/api/v1/tables/${TABLE_ID.venues}/query`) {
+      rowQueries.push(body)
+      if (switches.recover === 'row' && rowQueries.length === 1) return refuse(500, 'internal_error')
+    }
+    if (method === 'POST' && path === `/api/v1/tables/${TABLE_ID.deleted}/query`) rowQueries.push(body)
+    if (method === 'GET' && (path === '/api/v1/tables' || path === '/api/v1/tables/bin')) {
+      const key = path === '/api/v1/tables' ? 'list' : 'bin'
+      reads[key] += 1
+      if (reads[key] === 1 && (switches.recover === key || switches.recover === 'both')) {
+        return refuse(500, 'internal_error')
+      }
+    }
+    const moved = transfer.answer(method, path, body, detail, search)
     if (moved) {
       return 'ok' in moved ? ok(moved.ok) : refuse(moved.refuse.status, moved.refuse.code, moved.refuse.details)
     }
@@ -105,7 +139,11 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       const created = item({ id: TABLE_ID.created, key: 'new_table', name: request.name,
         description: request.description ?? '', rows: 0, columns: request.columns?.length ?? 0, by: ASHA, minutes: 0,
         project: request.projectId ? PROJECTS.find((project) => project.id === request.projectId) ?? null : null })
-      tables.set(created.id, created)
+      putOnList(created)
+      const columns = (request.columns ?? []).map((definition, index) =>
+        TableColumnSchema.parse(servedColumn(definition, index + 1)))
+      details.set(created.id, detailOf(created, { columns }))
+      grids.set(created.id, installGridApi(switches.grid, []))
       return ok(detail(created.id))
     }
     if (path === '/api/v1/tables/bin' && method === 'GET') {
@@ -129,6 +167,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       if (rest === '' && method === 'GET') return ok(current)
       if (rest === '' && method === 'PATCH') {
         const update = body as TableUpdateRequest
+        updates.push(update)
         const project = update.projectId === undefined ? table.project
           : PROJECTS.find((candidate) => candidate.id === update.projectId) ?? null
         tables.set(table.id, { ...table, ...(update.name ? { name: update.name } : {}),
@@ -142,12 +181,18 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
         return ok(detail(table.id))
       }
       if (rest === '/restore' && method === 'POST') {
-        tables.set(table.id, { ...table, deletedAt: null, deletedBy: null, deletedByDisplay: null })
+        if (!table.deletedAt) return refuse(404, 'not_available')
+        putOnList({ ...table, deletedAt: null, deletedBy: null, deletedByDisplay: null })
+        if (table.id === DELETED.id && !grids.has(table.id)) {
+          grids.set(table.id, installGridApi(switches.grid, fixtureRows(table.rowCount)))
+        }
         return ok(detail(table.id))
       }
       const viewMatch = /^\/views\/([^/]+)$/.exec(rest)
       if (viewMatch && method === 'PATCH') {
         const update = body as TableViewUpdateRequest
+        viewUpdates.push({ viewId: viewMatch[1]!, update })
+        if (switches.recover === 'view' && viewUpdates.length === 1) return refuse(503, 'database_unavailable')
         const views = current.views.map((view) => view.id === viewMatch[1] ? { ...view, ...update,
           updatedAt: new Date().toISOString() } : view)
         details.set(table.id, { ...current, views })
@@ -211,18 +256,52 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     return null
   }
 
+  let writeGate: Promise<void> | undefined
+  let heldWrites = 0
+  let resumeWrites: (() => void) | undefined
   const original = window.fetch.bind(window)
   window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const url = new URL(raw, window.location.origin)
     if (!url.pathname.startsWith('/api/')) return original(input, init)
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
+    if (writeGate && init?.method === 'POST' &&
+      (url.pathname.endsWith('/rows') || url.pathname === '/api/v1/tables/imports')) {
+      heldWrites += 1
+      try { await writeGate } finally { heldWrites -= 1 }
+    }
     if (switches.latency > 0) await new Promise((resolve) => window.setTimeout(resolve, switches.latency))
-    return answer(init?.method ?? 'GET', url.pathname, body)
+    return answer(init?.method ?? 'GET', url.pathname, body, url.search)
   }) as typeof window.fetch
   return {
     creates: () => creates,
+    readActivity: () => ({ ...reads, mutations }),
+    rowActivity: () => ({ detailsRead, rowQueries, mutations }),
+    updates: () => updates,
+    viewUpdates: () => viewUpdates,
+    remoteRemoveView: (viewId: string) => {
+      const current = detail(TABLE_ID.venues)
+      if (!current?.views.some(view => view.id === viewId)) throw new Error(`Missing fixture view ${viewId}`)
+      details.set(TABLE_ID.venues, { ...current, views: current.views.filter(view => view.id !== viewId) })
+    },
     transfer,
+    heldWrites: () => heldWrites,
+    holdWrites: () => { writeGate = new Promise<void>(resolve => { resumeWrites = resolve }) },
+    releaseWrites: () => { resumeWrites?.(); writeGate = undefined },
+    /** Another editor acts before this tab's next read or queued write. */
+    remoteEdit: (rowId: string, name: string | null) => {
+      const rows = grids.get(TABLE_ID.venues)?.rows
+      const table = tables.get(TABLE_ID.venues)
+      const row = rows?.find(item => item.id === rowId)
+      if (!table || !rows || !row) throw new Error(`Missing fixture venue ${rowId}`)
+      if (name === null) {
+        rows.splice(rows.indexOf(row), 1)
+        tables.set(table.id, { ...table, rowCount: rows.length })
+      } else {
+        row.values = { ...row.values, name }
+        row.version += 1
+      }
+    },
     /** The row writes the grid sent to a table, oldest first, for a journey to check. */
     writes: (tableId: string) => grids.get(tableId)?.writes ?? [],
     row: (tableId: string, rowId: string) => grids.get(tableId)?.rows.find((row) => row.id === rowId) ?? null,

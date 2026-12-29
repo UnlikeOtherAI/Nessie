@@ -5,7 +5,8 @@
       "title": "Actualités et notes de version de Nessie",
       "text": [
         "Ouvrez le menu de votre compte et choisissez <strong>Actualités</strong>. Les actualités non lues s’affichent en premier. Sinon, l’onglet <strong>Notes de version</strong> s’ouvre. Dépliez une version pour voir les changements. Choisissez <strong>Charger la suite</strong> pour voir les versions précédentes.",
-        "Sur iPhone, iPad et Android, les changements pour votre appareil s’affichent une fois après la mise à jour de l’application. Utilisez l’interrupteur pour désactiver l’affichage automatique. Ouvrez <strong>Actualités</strong> → <strong>Notes de version</strong> pour lire les notes ou réactiver cet affichage."
+        "Sur iPhone, iPad et Android, les changements pour votre appareil s’affichent une fois après la mise à jour de l’application. Utilisez l’interrupteur pour désactiver l’affichage automatique. Ouvrez <strong>Actualités</strong> → <strong>Notes de version</strong> pour lire les notes ou réactiver cet affichage.",
+        "Les super-utilisateurs publient des actualités pour tout le monde dans <strong>Super-utilisateurs → Annonces</strong>. Si l’envoi d’une image échoue, réessayez dans le même éditeur pour éviter de créer un deuxième brouillon. En fermant l’éditeur, vous revenez à la page de la liste qui contient l’article. Si le lien vers un article ne se charge pas, réessayez pour ouvrir l’article dans l’éditeur."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Ouvrez <strong>Vos paramètres</strong> → <strong>Apparence</strong> → <strong>Couleurs</strong> pour choisir un <strong>Thème</strong> pour votre compte. Voir <themes>Choisir un thème</themes>.",
         "Sous <strong>Styles</strong>, choisissez votre <strong>Taille du texte</strong> ou <strong>Style de navigation</strong>. <strong>Classique</strong> liste les conversations d’un agent à côté du chat. <strong>Arbre</strong> les liste sous l’agent dans le menu de gauche et ouvre les documents comme un arbre.",
         "Là où l’application le prend en charge, changez l’<strong>Icône de l’application</strong> sous <strong>Styles</strong>.",
-        "Pour changer la langue de Nessie, ouvrez le menu de votre compte et choisissez <strong>Langue</strong>."
+        "Pour changer la langue de Nessie, ouvrez le menu de votre compte et choisissez <strong>Langue</strong>.",
+        "Sur les pages web qui proposent uniquement une aide écrite, le bouton de la barre de titre passe d’«Afficher l’aide» à «Masquer l’aide» quand vous ouvrez le panneau."
       ],
       "after": [
         "<strong>Portraits des agents</strong> définit la façon dont les agents de votre équipe sont dessinés. Voir <portraits>portraits des agents</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Choisir quelles notifications vous parviennent",
       "text": [
-        "Ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong>. Les mêmes contrôles sont sur <strong>Profil</strong>. Les changements sont enregistrés au fur et à mesure."
+        "Ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong>. Les mêmes contrôles sont sur <strong>Profil</strong>. Les changements sont enregistrés au fur et à mesure. Sur le web, si vous passez d’une page à l’autre pendant l’enregistrement d’une modification, celle-ci apparaît sur la nouvelle page dès qu’elle est enregistrée."
       ],
       "items": [
         "Sous <strong>Push</strong>, utilisez <strong>Notifications push activées</strong> pour contrôler l’envoi, et choisissez les types sous <strong>Me prévenir pour</strong>. Voir <kinds>ce qu’envoie chaque type</kinds>.",
         "Désactivez <strong>Afficher le texte des messages</strong> pour que le texte des messages n’apparaisse pas dans les notifications push. Les notifications de messages directs n’affichent le nom de la conversation que lorsqu’il diffère du nom de l’expéditeur.",
         "Lorsque le texte des messages est affiché, les notifications de réponses de plus de 20 mots peuvent afficher un résumé d’une ligne rédigé par l’agent. Pour les réponses plus courtes, le texte du message s’affiche.",
-        "Activez <strong>Heures calmes</strong> et choisissez <strong>Début</strong>, <strong>Fin</strong> et <strong>Fuseau horaire</strong> pour calmer la délivrance selon un calendrier.",
+        "Activez <strong>Heures calmes</strong> et choisissez <strong>Début</strong>, <strong>Fin</strong> et <strong>Fuseau horaire</strong> pour calmer la délivrance selon un calendrier. Sur le Web, si vous quittez le champ sans avoir saisi l’heure en entier, l’heure précédente est rétablie.",
         "Pour une pause sur vos appareils Nessie, utilisez <strong>Mode Focus</strong> → <strong>Pause des distractions</strong>. Il met en pause les notifications push, les badges de l’application et l’accent des non lus jusqu’à ce que vous le désactivez.",
         "Sur un navigateur pris en charge, activez les <strong>notifications du navigateur</strong> et autorisez les notifications lorsque le navigateur le demande. Si vous les avez bloqué auparavant, changez la permission dans les paramètres de votre navigateur."
       ]
@@ -70,7 +72,7 @@
       "title": "Masquer ou démasquer une conversation",
       "steps": [
         "Ouvrez la conversation et allez dans <strong>Détails</strong> → <strong>Notifications</strong>.",
-        "Activez <strong>Masquer cette conversation</strong>.",
+        "Activez <strong>Mettre cette conversation en sourdine</strong>. L’interrupteur indique votre choix enregistré. Inutile d’attendre que la liste des conversations s’actualise.",
         "Pour annuler, retournez aux paramètres de la conversation ou ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong> → <strong>Conversations masquées</strong> et appuyez sur <strong>Démasquer</strong> à côté."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Ouvrez le menu de votre compte et choisissez <strong>Configurer un statut</strong>, ou <strong>Modifier les statuts</strong> une fois que vous en avez un. Vous pouvez aussi ouvrir <strong>Vos paramètres</strong> → <strong>Statut</strong>.",
-        "Pour un statut courant, appuyez sur <strong>En réunion</strong>, <strong>Malade</strong> ou <strong>En congé</strong> à côté de <strong>Ajout rapide</strong>. Il est créé et activé.",
+        "Pour un statut courant, appuyez sur <strong>En réunion</strong>, <strong>Malade</strong> ou <strong>En congé</strong> à côté de <strong>Ajout rapide</strong>. Si vous avez déjà enregistré ce statut, Nessie l’active. Si la liste ne se charge pas ou ne s’actualise pas, choisissez d’abord <strong>Réessayer</strong>.",
         "Pour un statut à vous, appuyez sur <strong>Nouveau statut</strong>, choisissez une <strong>Icône</strong>, saisissez un <strong>Libellé</strong> et appuyez sur <strong>Ajouter un statut</strong>.",
-        "Sur la page du statut, choisissez <strong>Désactiver automatiquement</strong> : <strong>Jamais</strong>, ou une durée de 15 minutes à 24 heures. Un nouveau statut est réglé pour se désactiver au bout d’une heure.",
-        "Activez <strong>Active</strong> pour l’afficher."
+        "Sur la page du statut, choisissez <strong>Désactiver automatiquement</strong> : <strong>Jamais</strong>, ou une durée de 15 minutes à 24 heures. Un nouveau statut est réglé pour se désactiver au bout d’une heure. Si une modification ne s’enregistre pas sur le Web, choisissez <strong>Réessayer</strong>.",
+        "Sur le Web, activez <strong>Activation manuelle</strong>. Votre choix prime sur la programmation jusqu’à ce que vous l’annuliez ou qu’il expire."
       ],
       "after": [
         "Un seul statut peut être activé à la fois. Vos statuts figurent aussi dans le menu de votre compte : sélectionnez-en un pour l’afficher, ou utilisez <strong>Effacer le statut</strong> pour le retirer."
@@ -243,7 +245,8 @@
         "Appuyez sur <strong>Ajouter le planning</strong>."
       ],
       "after": [
-        "Le statut s’active automatiquement à l’heure prévue. Le désactiver à la main n’arrête pas un planning en cours."
+        "Le statut s’active automatiquement à l’heure prévue. Le désactiver à la main n’arrête pas un planning en cours.",
+        "Si seuls certains jours sont enregistrés, réessayez. Nessie ignore les jours déjà enregistrés. Si seuls certains jours ont été supprimés, réessayez pour supprimer les jours restants."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Importer votre propre thème",
       "text": [
-        "Les administrateurs d’équipe peuvent ajouter des thèmes pour leur équipe. Les administrateurs de l’organisation peuvent en ajouter pour une équipe ou pour toute l’organisation."
+        "Les administrateurs d’équipe peuvent ajouter des thèmes pour leur équipe. Les administrateurs de l’organisation peuvent en ajouter pour une équipe ou pour toute l’organisation. Sur le web, l’aperçu se ferme si vous perdez le droit d’importer des thèmes pour l’équipe ou l’organisation choisie."
       ],
       "steps": [
         "Sous <strong>Couleurs</strong>, appuyez sur <strong>Importer un thème personnalisé</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Vos comptes connectés",
       "text": [
-        "<strong>Comptes connectés</strong> liste les identifiants que vous détenez auprès d’autres services, avec un onglet par usage. Google a sa propre page, <strong>Google</strong> ; voir <googleGuide>Connecter Google Workspace</googleGuide>."
+        "<strong>Comptes connectés</strong> liste les identifiants que vous détenez auprès d’autres services, avec un onglet par usage. Google a sa propre page, <strong>Google</strong> ; voir <googleGuide>Connecter Google Workspace</googleGuide>.",
+        "Si un service demande une clé ou un jeton, saisissez-le lors de la connexion de la source dans les paramètres du tableau. Le compte apparaîtra ici. Si une liste ne se charge pas, choisissez Réessayer à côté de l’erreur. Vous pouvez toujours ouvrir les comptes déjà chargés."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "En bas de <strong>Profil</strong>, là où votre Nessie recueille des comptages d’utilisation, <strong>Aidez à améliorer Nessie</strong> comporte un seul commutateur : <strong>Partager les comptages d’utilisation</strong>. Il est activé par défaut et s’applique au navigateur ou à l’application que vous utilisez."
       ],
       "items": [
-        "Comptés : les espaces ouverts, le temps d’activité, les envois de messages réussis ou échoués, la création de tâches et de documents, la plateforme et le pays approximatif.",
+        "Nessie comptabilise les ouvertures de rubriques et le temps d’activité par plateforme et par pays estimé. Sur le Web et dans l’application de bureau, Nessie compte aussi les tentatives réussies ou non d’envoi de messages et de création de tâches et de documents.",
         "Non inclus : les noms, les identifiants de compte ou d’appareil, le texte des messages, les titres des documents, les adresses des pages ou la localisation précise.",
-        "Le désactiver efface les comptages non encore envoyés. Les totaux quotidiens déjà regroupés ne peuvent pas être supprimés pour une seule personne."
+        "Le désactiver efface les comptages non encore envoyés. Les totaux quotidiens déjà regroupés ne peuvent pas être supprimés pour une seule personne.",
+        "Si votre choix ne peut pas être enregistré, le partage reste désactivé même si vous changez d’équipe. Réessayez d’enregistrer la désactivation avant de fermer l’application ou l’onglet."
       ]
     }
   }

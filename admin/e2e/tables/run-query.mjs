@@ -56,6 +56,127 @@ const saveViewJourney = async (page) => {
   await removeOnOperatorLine(page)
 }
 
+// The URL selects the view. Its search input stays mounted across route
+// transitions, so an actionable input alone cannot tell us which view owns it.
+const selectView = async (page, name) => {
+  await page.getByRole('tab', { name, exact: true }).click()
+  await page.getByRole('tab', { name, exact: true, selected: true }).waitFor()
+}
+
+/** A temporary change belongs to one visit to a tab, even if the next tab is left untouched. */
+const reopenView = async (page) => {
+  const count = text => page.getByTestId('table-bar').getByText(text, { exact: true }).waitFor()
+  const save = page.getByRole('button', { name: 'Save as a view', exact: true })
+  const search = page.getByPlaceholder('Search this table')
+  await page.goto(`${FIXTURE}?page=table&view=${VIEW}`)
+  await count('3,255 of 4,340 rows')
+  await search.fill('missing venue')
+  await page.getByRole('button', { name: 'Clear the filter', exact: true }).click()
+  await save.waitFor()
+  await count('4,340 rows')
+  await selectView(page, 'To research')
+  await save.waitFor()
+  await selectView(page, 'Hollowmere only')
+  await count('1,085 of 4,340 rows')
+  await selectView(page, 'To research')
+  await count('3,255 of 4,340 rows')
+  assert.equal(await save.count(), 0)
+  await page.getByRole('button', { name: 'Filter · 1', exact: true }).waitFor()
+
+  await selectView(page, 'All rows')
+  await count('4,340 rows')
+  await search.fill('another missing venue')
+  await count('0 of 4,340 rows')
+  await selectView(page, 'Hollowmere only')
+  await count('1,085 of 4,340 rows')
+  await selectView(page, 'All rows')
+  await count('4,340 rows')
+  assert.equal(await search.inputValue(), '')
+  const { rowQueries, mutations } = await page.evaluate(() => window.tablesFixture.rowActivity())
+  assert.ok(rowQueries.some(query => query.search === 'another missing venue' && !query.where),
+    'All rows sent the new search without the previous view’s filter')
+  const townQueries = rowQueries.filter(query => query.where?.field === 'town')
+  assert.ok(townQueries.length > 0 && townQueries.every(query => !query.search), 'no previous search on the new tab')
+  assert.ok(mutations.every(path => path.endsWith('/query')), 'switching tabs never writes a view')
+}
+
+/** A rename or footer setting must neither save nor discard a temporary search. */
+const editView = async page => {
+  const action = async (name, view = 'To research') => {
+    await page.getByRole('button', { name: `Options for the view ${view}`, exact: true }).click()
+    await page.getByRole('menuitem', { name, exact: true }).click()
+  }
+  const search = page.getByPlaceholder('Search this table')
+  const dialog = page.getByRole('dialog', { name: 'Rename this view' })
+  const name = dialog.getByRole('textbox')
+  const writes = () => page.evaluate(() => window.tablesFixture.viewUpdates())
+  const unavailable = "Tables can't be reached just now. Try again in a minute."
+  await page.goto(`${FIXTURE}?page=table&view=${VIEW}&recover=view`)
+  await page.getByRole('button', { name: 'Sort', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a sort' }).click()
+  await page.keyboard.press('Escape')
+  const save = page.getByRole('button', { name: 'Save as a view', exact: true })
+  await save.waitFor()
+  await search.fill('Gull')
+  await action('Update with what is showing')
+  await see(page, unavailable)
+  await action('Rename')
+  await name.waitFor()
+  assert.equal(await dialog.getByText(unavailable).count(), 0)
+  await name.fill('Discard me')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await action('Rename')
+  assert.equal(await name.inputValue(), 'To research')
+  assert.equal((await writes()).length, 1)
+  await name.fill('Scout list')
+  await dialog.getByRole('button', { name: 'Rename' }).click()
+  const renamed = page.getByRole('tab', { name: 'Scout list', exact: true })
+  await renamed.waitFor()
+  assert.equal(await search.inputValue(), 'Gull')
+  assert.deepEqual((await writes())[1], { viewId: VIEW, update: { name: 'Scout list' } })
+
+  await page.getByTestId('footer-capacity').click()
+  await page.getByRole('menuitemradio', { name: 'Total' }).click()
+  await page.getByTestId('footer-capacity').getByText('Total', { exact: true }).waitFor()
+  assert.equal(await search.inputValue(), 'Gull')
+  await save.waitFor()
+  await action('Update with what is showing', 'Scout list')
+  await save.waitFor({ state: 'detached' })
+  const updates = await writes()
+  assert.deepEqual(updates.map(item => item.viewId), [VIEW, VIEW, VIEW, VIEW])
+  assert.deepEqual(Object.keys(updates[2].update), ['layout'])
+  assert.equal(updates[0].update.query.search, 'Gull')
+  assert.deepEqual(updates[3].update.query, updates[0].update.query)
+  assert.deepEqual(updates[3].update.layout, updates[2].update.layout)
+
+  await page.getByRole('button', { name: 'Filter · 1', exact: true }).click()
+  await page.getByTestId('filter-editor').waitFor()
+  await page.getByRole('tab', { name: 'Hollowmere only', exact: true }).dispatchEvent('click')
+  await page.getByRole('tab', { name: 'Hollowmere only', exact: true, selected: true }).waitFor()
+  await page.getByTestId('filter-editor').waitFor({ state: 'detached' })
+  assert.equal(await search.inputValue(), '')
+  await selectView(page, 'Scout list')
+  await page.getByTestId('table-bar').getByText('543 of 4,340 rows', { exact: true }).waitFor()
+  assert.equal(await search.inputValue(), 'Gull')
+  assert.equal((await writes()).length, 4)
+
+  // Another person removes the tab under a confirmation. It must never
+  // reappear for the next saved view.
+  await action('Delete', 'Scout list')
+  const confirm = page.getByTestId('confirm-dialog-confirm')
+  await confirm.waitFor()
+  await page.evaluate(async id => {
+    window.tablesFixture.remoteRemoveView(id)
+    await window.tablesFixture.refreshVenues()
+  }, VIEW)
+  await renamed.waitFor({ state: 'detached' })
+  await confirm.waitFor({ state: 'detached' })
+  await selectView(page, 'Hollowmere only')
+  assert.equal(await confirm.count(), 0)
+  const { mutations } = await page.evaluate(() => window.tablesFixture.readActivity())
+  assert.equal(mutations.filter(path => !path.endsWith('/query')).length, 4)
+}
+
 /** A full table: Add row, the grid's add line and Import rows are off; the line above the grid says why. */
 const fullJourney = async (page) => {
   await page.goto(`${FIXTURE}?page=table&full=1`)
@@ -167,10 +288,39 @@ const queryJourneys = async (page) => {
   await page.getByRole('button', { name: 'See what changed' }).click()
 }
 
+/** A project visit can copy the saved view's team address. Never use the system clipboard here. */
+const copyView = async page => {
+  const table = '7b000000-0000-4000-8000-000000000001'
+  for (const refused of [true, false]) {
+    await page.goto(`${FIXTURE}?page=table&project=events&view=${VIEW}&open=More`)
+    const item = page.getByRole('menuitem', { name: 'Copy link', exact: true })
+    await item.waitFor()
+    await page.evaluate(refuse => {
+      window.copiedLinks = []
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: async link => {
+          window.copiedLinks.push(link)
+          if (refuse) throw new DOMException('Clipboard unavailable', 'NotAllowedError')
+        },
+      } })
+    }, refused)
+    await item.click()
+    await see(page, refused ? 'Couldn’t copy the link.' : 'Link copied')
+    if (refused) assert.equal(await page.getByText('Link copied', { exact: true }).count(), 0)
+    assert.deepEqual(await page.evaluate(() => window.copiedLinks), [
+      `${new URL(FIXTURE).origin}/knowledge-base/tables/${table}?view=${VIEW}`,
+    ])
+    assert.match(await page.locator('main').getAttribute('data-fixture-path'), /^\/projects\/[^/]+\/docs\/tables\//)
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.viewUpdates()), [])
+  }
+}
+
 /** Ask a question in its full-height sheet, and a filter in the bar, at 390 px. */
 const phoneQueryJourneys = async (browser) => {
   const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
   const page = await context.newPage()
+  await reopenView(page)
+  await copyView(page)
   await ask(page, 'count')
   await see(page, 'This will count the rows where Category is Food and Email is filled in.')
   await page.getByTestId('ask-run').click()
@@ -202,6 +352,9 @@ export const queryRuns = async (browser, page, options) => {
   const { attempt } = options
   await attempt('journey-query', page, () => queryJourneys(page))
   await attempt('journey-save-view', page, () => saveViewJourney(page))
+  await attempt('journey-reopen-view', page, () => reopenView(page))
+  await attempt('journey-edit-view', page, () => editView(page))
+  await attempt('journey-copy-view', page, () => copyView(page))
   await attempt('journey-full', page, () => fullJourney(page))
   await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
 }

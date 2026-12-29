@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "See which DeepCRM tools need permission again",
+  "changes": [
+    "On Android, Tools and apps now shows a DeepCRM tool as off when its old permission no longer applies. An owner can grant it again with one tap."
+  ]
+}

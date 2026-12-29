@@ -25,6 +25,10 @@ Authoritative standard for how agent portraits are drawn, paid for and reused.
 - Custom words are data. They travel only in the prompt writer's user
   message; the system prompt carries the preset's fixed description and, for
   the Designer, only the preset's name.
+- In Appearance, a failed style read offers Retry. It reloads the style without
+  writing settings or redrawing anything. The team redraw offer waits for the
+  style. Readers and teams under an organisation lock see the current choice
+  with its controls disabled.
 
 ## The prompt
 
@@ -136,6 +140,9 @@ so a picture set meanwhile wins.
   edit (`canEditAgent`); uploaded pictures and portraits already in the style
   are kept; a shop agent with stock in the style takes a free copy; the rest
   are drawn and billed to the team.
+  The summary returns integer counts. Only `free + billed` go on the redraw
+  button. Without a selected team the client reads just the organisation
+  style and skips the redraw request.
 - `GET|POST /api/v1/agents/super/agent-portraits/redraw` — a platform super-admin, freshly
   read. Every ordinary agent in its own team's style, including untracked
   portraits, plus every listed listing's missing stock.

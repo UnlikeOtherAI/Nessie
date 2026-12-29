@@ -88,7 +88,9 @@
   "registry": {
     "title": "Ħares fir-Reġistru tal-għodod",
     "text": [
-      "Ir-reġistru jelenka kull għodda li aġent jista' jingħata: dawk li Nessie jibgħat, dawk li ġejjin minn apps konnessi, u dawk minn sessjoni mqabbla."
+      "Ir-reġistru jelenka kull għodda li aġent jista' jingħata: dawk li Nessie jibgħat, dawk li ġejjin minn apps konnessi, u dawk minn sessjoni mqabbla.",
+      "Is-superutenti tal-installazzjoni biss jistgħu jiftħu <strong>Superutenti → Kummenti dwar l-għodod tas-sistema</strong>. Fittex fir-rapporti bi frażi jew iffiltrahom bl-isem eżatt tal-għodda. Meta tibdel il-frażi, jibqa’ l-ordni skont id-data li għażilt.",
+      "Jekk it-tfittxija skont it-tifsira ma tkunx disponibbli, xorta tista’ tfittex fit-test tar-rapporti. Jekk rapport jew lista ma jitgħabbewx, agħżel <strong>Erġa’ pprova</strong> biex iżżomm il-filtri tiegħek."
     ],
     "steps": [
       "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Avvanzat</strong> → <strong>Reġistru tal-għodod</strong>.",

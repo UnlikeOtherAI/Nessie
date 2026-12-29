@@ -24,13 +24,13 @@
     "title": "Què pot despertar un agent",
     "items": [
       "<strong>Programació</strong> — una vegada a una hora fixada, o en un horari repetitiu com <strong>Dies laborables 9:00</strong>, amb la zona horària que triïs.",
-      "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>.",
+      "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>. Introdueix un nombre enter de minuts, com a mínim 1. Quan canvies l’interval, Nessie torna a calcular l’hora de la pròxima execució. Editar la descripció no canvia aquesta hora.",
       "<strong>Esdeveniment</strong> — quan passa alguna cosa a Nessie, com ara un canvi d'estat d'una tasca, la finalització d'un flux de treball, un comentari nou a la pàgina de Facebook o al compte d'Instagram de l'equip, o quan els destinataris obren un butlletí.",
       "<strong>Webhook</strong>: quan un altre servei crida Nessie amb la clau pròpia d’aquest disparador. Per a dades de persones o serveis que no són de confiança, consulta <untrusted>Ordena l’entrada no fiable</untrusted>.",
       "<strong>Canvi de tiquet</strong> — quan una persona assigna un tiquet a l’agent o el mou a una columna d’inici de feina. Cada tiquet té el seu propi fil de feina. La targeta <strong>Tiquet</strong> i les novetats van a una conversa del projecte: la del propietari, si l’agent és privat, o la de la persona que va iniciar la feina, si és compartit.",
       "<strong>Canvi de document</strong> — després que una persona desi un document del projecte que l'agent vigila. Revisa el canvi en un fil.",
       "<strong>Correu rebut</strong> — quan arriba correu a una bústia: <strong>Revisa el correu</strong>, <strong>Prepara una resposta</strong> o <strong>Respon automàticament</strong>.",
-      "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."
+      "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>. Un activador per a tot l’equip fa servir els permisos de l’agent dins de l’equip. Un activador privat fa servir els vostres."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Obre el compte de correu connectat. A <strong>Accions de carpeta</strong>, tria un o més agents a <strong>Lectors de la safata d’entrada</strong>.",
       "Si la safata hereta l’acció, cada agent seleccionat llegeix els missatges nous als quals té accés. Una acció específica de la safata té prioritat. Buida la llista per restaurar l’acció predeterminada de la bústia.",
       "El propietari de la bústia privada en tria els lectors. Els administradors de l’equip gestionen els lectors de la bústia compartida.",
-      "Les respostes automàtiques requereixen un permís propi. Per canviar l’agent que respon al correu privat, atura les respostes automàtiques del disparador actual i autoritza el seu substitut. A Clients, pren el control de la conversa per respondre i reprèn les respostes per tornar-la a l’agent."
+      "Les respostes automàtiques requereixen un permís propi. Per canviar l’agent que respon al correu privat, atura les respostes automàtiques del disparador actual i autoritza el seu substitut. A Clients, pren el control de la conversa per respondre i reprèn les respostes per tornar-la a l’agent. Si no es pot comprovar el permís, pots tornar-ho a provar sense modificar-lo."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Posa-li un <strong>Nom del disparador</strong>, per exemple «Revisió de lliuraments del matí», i a <strong>Tipus de disparador</strong> tria <strong>Programació</strong>.",
       "Comprova el nom de l'agent a la part superior del formulari i tria el <strong>Canal</strong> on publica.",
       "A <strong>Mode de programació</strong>, tria <strong>Una sola vegada</strong> i una hora a <strong>Executa a</strong>, o bé <strong>Cron</strong> per a una programació repetitiva.",
-      "Per a una programació repetitiva, tria una opció a <strong>Es repeteix</strong> —<strong>Cada hora</strong>, <strong>Cada dia 9:00</strong>, <strong>Dies laborables 9:00</strong>, <strong>Setmanal dl 9:00</strong> o <strong>Mensual el dia 1 a les 9:00</strong>— i comprova la <strong>Zona horària</strong>. <strong>Avançat</strong> permet qualsevol altra temporització. La línia sota les opcions indica quan s'executa.",
+      "Per a una programació repetitiva, tria una opció a <strong>Es repeteix</strong> —<strong>Cada hora</strong>, <strong>Cada dia 9:00</strong>, <strong>Dies laborables 9:00</strong>, <strong>Setmanal dl 9:00</strong> o <strong>Mensual el dia 1 a les 9:00</strong>— i comprova la <strong>Zona horària</strong>. <strong>Avançat</strong> permet qualsevol altra temporització. La línia sota les opcions indica quan s'executa. Si trieu una opció predefinida, substituireu l’horari personalitzat que hàgiu introduït.",
       "Per a una comprovació que normalment no troba res, activa <strong>Agrupa les execucions sense novetats en un sol missatge d'estat</strong>: una execució sense res de nou edita el darrer missatge en lloc d'afegir-ne un altre.",
       "Si la programació es repeteix i has triat que publiqui on només hi sou tu i l’agent, hi rep una conversa pròpia, i el formulari diu <strong>Les actualitzacions programades apareixeran en una conversa a part.</strong> Obert des de la pestanya <strong>Disparadors</strong> d’una conversa que no és la principal de l’agent, el formulari també ofereix <strong>Publica en aquesta conversa en lloc d’això</strong>.",
       "Prem <strong>Crea el disparador</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Executa, pausa o corregeix un disparador",
     "items": [
-      "<strong>Executa ara</strong> l’inicia a l’instant. Prem el nom del disparador per obrir la seva pàgina, on l’execució apareix a <strong>Lliuraments recents</strong>.",
-      "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme.",
+      "<strong>Executa ara</strong> l’inicia a l’instant. Prem el nom del disparador per obrir la seva pàgina, on l’execució apareix a <strong>Lliuraments recents</strong>. Mentre es processa la sol·licitud, no pots tornar a prémer el botó. La pàgina del disparador mostra el resultat de l’última acció.",
+      "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme. Si el canal desat no està disponible, es manté seleccionat fins que en triïs un altre.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> mostra els disparadors acabats als quals tens accés.",
       "Eliminar un activador de tiquets conserva l’historial de feina. <strong>Posa en pausa</strong> els altres disparadors amb historial de lliuraments. Després de reprendre’l, obre el tiquet ja assignat i selecciona «<strong>Executa ara</strong>» al costat de l’activador. Les assignacions fetes durant la pausa no inicien la feina automàticament.",

@@ -50,8 +50,9 @@ internal fun CalendarEventPage(session: PageSession, id: String) {
             }
         }
         if (event.optBoolean("draft")) NessiePageMargin {
-            NessieNotice(session.plan("draftNote")) {
-                if (canChange) NessieButton(session.planCount("publish.publish", 1), {
+            val ofShift = event.text("shiftId").isNotEmpty()
+            NessieNotice(session.plan(if (ofShift) "draftJourneyNote" else "draftNote")) {
+                if (canChange && !ofShift) NessieButton(session.planCount("publish.publish", 1), {
                     actions.submit("publish", session.plan("problem.failed")) {
                         session.exchange(path, "PATCH", JSONObject().put("draft", false))
                         said(NessieToast(session.planCount("publish.done", 1)))
@@ -198,9 +199,12 @@ internal fun DirectionsRow(session: PageSession, address: String) {
 @Composable
 internal fun rememberCustomerName(session: PageSession, customer: PlanCustomer?): String? {
     if (customer == null) return null
-    val path = "/api/v1/comms/crm-records/objects/${segment(customer.provider)}/${segment(customer.teamId)}" +
-        "/objects/${segment(customer.objectId)}/${segment(customer.recordId)}"
-    val read = readPage(path, 0) { session.get(path) }
+    val path = customer.recordPath
+    val read = readPage(path, 0) {
+        session.get(path).also {
+            require(it.obj("record").id == customer.recordId && customer.scope.accepts(it.obj("schema")))
+        }
+    }
     return read.value?.obj("record")?.text("displayName")?.ifBlank { null }
         ?: session.plan(if (read.accessLost) "customer.gone" else "customer.one")
 }

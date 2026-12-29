@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { financeClientPath, financeRouteReference, referenceFromCrm, financeLeaseValid,
-  sameFinanceBinding, sameFinanceReference, currentFinanceClient } from '../src/facades/finance-clients/model'
-import type { FinanceClientCapabilities, FinanceClientResolution } from '@nessie/schemas'
+  sameFinanceBinding, sameFinanceReference, currentFinanceClient, currentFinanceClientPage,
+} from '../src/facades/finance-clients/model'
+import type { FinanceClientCapabilities, FinanceClientPage, FinanceClientResolution } from '@nessie/schemas'
 import { crmRecordPath } from '../src/facades/comms-crm/paths'
 
 const ref = { organizationId: '11111111-1111-4111-8111-111111111111',
@@ -82,4 +83,22 @@ test('current identity cannot relabel a saved filter with another homonym, retir
     provenance: { ...provenance, authorityVersion: 'authority-2' } }), false)
   assert.equal(currentFinanceClient(ref, source, { ...resolved, client: { ...resolved.client, role: 'business' } }), false)
   assert.equal(currentFinanceClient(ref, source, { ...resolved, client: { ...resolved.client, schemaVersion: '4' } }), false)
+})
+
+test('a Finance search rejects changed directories and mixed rows before presenting a page or its cursor', () => {
+  const provenance = { source: 'deepcrm' as const, authorityVersion: '1', catalogSchemaVersion: '2',
+    observedAt: '2026-11-08T00:00:00Z', visibility: 'current_viewer' as const, financialRecords: 'unavailable' as const }
+  const source: Extract<FinanceClientCapabilities, { state: 'ready' }> = { state: 'ready', binding, provenance, roles: [{
+    state: 'ready', role: 'person', nativeObjectId: ref.nativeObjectId,
+    objectType: 'person', label: 'People', schemaVersion: '3' }] }
+  const row = { reference: ref, role: 'person' as const, displayName: 'Name', schemaVersion: '3',
+    recordVersion: '5', contactFields: [], redactedKeys: [] }
+  const page: FinanceClientPage = { binding, provenance, records: [row], nextCursor: 'next', coverage: 'page' }
+  assert.equal(currentFinanceClientPage('person', source, page), true)
+  assert.equal(currentFinanceClientPage('business', source, page), false)
+  assert.equal(currentFinanceClientPage('person', source, { ...page, records: [],
+    provenance: { ...provenance, catalogSchemaVersion: '3' } }), false)
+  for (const changed of [{ ...row, schemaVersion: '4' }, { ...row, role: 'business' as const },
+    { ...row, reference: { ...ref, teamId: binding.namespaceId } }])
+    assert.equal(currentFinanceClientPage('person', source, { ...page, records: [row, changed] }), false)
 })

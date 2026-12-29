@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Nieuwsbrief</strong> heeft vier rijen: <strong>Campagnes</strong>, <strong>Resultaten</strong>, <strong>Aanmeldformulieren</strong> en <strong>Instellingen</strong>.",
       "Afgewerkte ontwerpen open je via <strong>Nieuwe campagne</strong> › <strong>Beginnen met</strong> › <strong>Ontwerpen</strong>, en via <strong>De e-mail schrijven</strong> op een concept dat nog geen e-mail heeft.",
-      "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Contactformulieren</strong> bevat de formulieren waarmee mensen je schrijven.",
-      "Open een contactlijst en druk op <strong>Nieuwsbrief naar deze lijst sturen</strong> of <strong>Aanmeldformulier voor deze lijst</strong>, dan is de lijst al gekozen."
+      "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Contactformulieren</strong> bevat de formulieren waarmee mensen je schrijven. Als je een formulier of campagne vanuit een lijst hebt geopend, ga je met de terugknop bovenaan terug naar die lijst.",
+      "Open een contactlijst en druk op <strong>Nieuwsbrief naar deze lijst sturen</strong> of <strong>Aanmeldformulier voor deze lijst</strong>, dan is de lijst al gekozen. Als de contactlijsten niet laden, probeer je het opnieuw zonder het venster te sluiten. De ingevulde naam blijft staan."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Druk op <strong>Dit ontwerp gebruiken</strong>. Terug in de campagne druk je op <strong>Campagne aanmaken</strong> of <strong>De bouwer openen</strong>."
     ],
     "after": [
-      "Het ontwerp wordt de e-mail van de campagne, met de kleuren, lettertypen en afbeeldingen die je hebt gekozen. Het brengt ook een onderwerp en voorvertoningstekst mee, die je op de campagnepagina aanpast; op een concept vult het alleen de velden in die je nog niet hebt geschreven. Wil je opnieuw kiezen voordat je de campagne aanmaakt, druk dan op <strong>Ander ontwerp kiezen</strong>."
+      "Het ontwerp wordt de e-mail van de campagne, met de kleuren, lettertypen en afbeeldingen die je hebt gekozen. Het brengt ook een onderwerp en voorvertoningstekst mee, die je op de campagnepagina aanpast; op een concept vult het alleen de velden in die je nog niet hebt geschreven. Wil je opnieuw kiezen voordat je de campagne aanmaakt, druk dan op <strong>Ander ontwerp kiezen</strong>.",
+      "Kies een eerdere campagne om een e-mail opnieuw te gebruiken. Begin je met een ontwerp, wacht dan met bewerken tot Nessie het onderwerp en de voorbeeldtekst heeft opgeslagen."
     ],
     "figure": {
       "alt": "Het venster Ontwerpen met Eten en drinken gekozen in de rij met branches, en vier nieuwsbriefontwerpen met café-afbeeldingen.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Je branche</strong>: de ontwerpen worden getoond met de afbeeldingen van deze branche totdat je je eigen gebruikt.",
-      "<strong>Je pagina’s</strong>: je website, e-mailadres en sociale pagina’s. De sociale pictogrammen in elk ontwerp verwijzen hiernaartoe. Druk voor elke pagina op <strong>Pagina toevoegen</strong>.",
+      "<strong>Je pagina’s</strong>: je website, e-mailadres en sociale pagina’s. De sociale pictogrammen in elk ontwerp verwijzen hiernaartoe. Druk voor elke pagina op <strong>Pagina toevoegen</strong>. Op het web blijft de opgeslagen link bij een onvolledig adres ongewijzigd. Gebruik de verwijderknop om de link te wissen.",
       "<strong>Je afbeeldingen</strong>: je eigen afbeelding voor elke plek in een ontwerp, zoals een hoofdbeeld, een banner of een persoon. Een lege plek toont een afbeelding uit je branche. Je afbeeldingen komen uit de afbeeldingenmap, dus kies die map eerst onder <strong>Instellingen</strong> › <strong>Afbeeldingen</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Geef hem een <strong>Naam</strong> voor je team, kies wie je <strong>Verstuurt aan</strong>, en kies onder <strong>Beginnen met</strong> een ontwerp, een opmaak, een van je sjablonen of een eerdere campagne. Druk op <strong>Campagne aanmaken</strong>.",
       "De campagnepagina toont onder <strong>Controleren voor verzending</strong> wat er nog ontbreekt. Kies het <strong>Van</strong>-adres, vul ernaast de <strong>Naam</strong> van de afzender in en schrijf het <strong>Onderwerp</strong> en de <strong>Voorbeeldtekst</strong>. <strong>Verzenden…</strong> blijft niet beschikbaar tot de naam is ingevuld.",
       "Druk op <strong>De e-mail schrijven</strong>. De editor opent.",
-      "Voeg blokken toe uit de lijst links en stel lettertypen en kleuren in onder <strong>E-mailstijl</strong>. Het slaat tijdens het werken op. Druk op <strong>Gereed</strong> om terug te gaan.",
-      "Druk op <strong>Een testmail naar mijn inbox sturen</strong> en lees hem zoals een ontvanger dat doet.",
+      "Voeg blokken toe uit de lijst links en stel lettertypen en kleuren in onder <strong>E-mailstijl</strong>. Het slaat tijdens het werken op. Druk op <strong>Gereed</strong> om terug te gaan. Als het opslaan mislukt, blijft de editor open zodat je het opnieuw kunt proberen.",
+      "Wacht tot je wijzigingen zijn opgeslagen voordat je een testmail verstuurt, de nieuwsbrief verstuurt of de verzending plant. Lukt het opslaan niet, probeer het dan opnieuw of maak de wijziging ongedaan. Druk op <strong>Een testmail naar mijn inbox sturen</strong> en lees hem zoals een ontvanger dat doet.",
       "Druk op <strong>Verzenden…</strong>. Nessie leest de lijst en vertelt je wie er is weggelaten en waarom. Druk op <strong>Verzenden naar … personen</strong>, of gebruik <strong>Inplannen…</strong> om een tijdstip te kiezen."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Zie hoe een campagne het deed",
     "text": [
       "Open een verzonden campagne. <strong>Overzicht</strong> toont hoeveel mensen hebben geopend, geklikt, zich hebben afgemeld en zijn teruggekaatst, elk afgezet tegen je gemiddelde, de eerste 24 uur, op welke links is geklikt en waarom mensen zijn vertrokken. <strong>Ontvangers</strong> toont elke persoon en wat hij heeft gedaan, en <strong>Tonen</strong> beperkt de lijst tot bijvoorbeeld iedereen die niet heeft geopend.",
-      "<strong>Opnieuw versturen…</strong> stuurt de campagne opnieuw naar mensen die sindsdien op de lijst zijn gekomen, of naar mensen die haar niet hebben geopend. <strong>Nieuwsbrief</strong> › <strong>Resultaten</strong> vergelijkt al je campagnes over een periode die je kiest.",
-      "Klap een ontvanger uit om de bezorggegevens te bekijken of de contactkaart te openen.",
+      "<strong>Opnieuw versturen…</strong> stuurt de campagne opnieuw naar mensen die sindsdien op de lijst zijn gekomen, of naar mensen die haar niet hebben geopend. <strong>Nieuwsbrief</strong> › <strong>Resultaten</strong> vergelijkt al je campagnes over een periode die je kiest. Campagnes met het hoogste percentage geopende e-mails van alle afgeleverde e-mails staan bovenaan. Elke campagne met minstens één afgeleverde e-mail telt even zwaar mee voor de gemiddelde percentages.",
+      "Klap een ontvanger uit om de bezorggegevens te bekijken of de contactkaart te openen. Op het web verdwijnen de vorige resultaten zodra je een nieuwe zoekopdracht start of een filter wijzigt.",
       "Open een geplande campagne om de ontvangers te controleren en jezelf een testmail te sturen. Open vanuit het oorspronkelijke rapport een herverzending om te zien wie de opvolging doet."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Druk bij <strong>Aan je site toevoegen</strong> op <strong>Code kopiëren</strong> en plak die in je website, of deel de <strong>Link naar het formulier</strong> die Nessie host."
     ],
     "after": [
-      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen.",
+      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen. Als de bevestigingslink verloopt, kunnen bezoekers het formulier via de titel opnieuw openen zolang het nog reacties accepteert.",
       "Klap een geblokkeerde aanmelding uit om de reden te zien."
     ]
   },
@@ -193,7 +194,7 @@
       "Gebruik <strong>Hoe vaak</strong> om afzonderlijke meldingen of een samenvatting te kiezen. Gebruik voor een bericht in Nessie <strong>Bericht van</strong> om je Personal Assistant of een andere agent met wie je in dit team kunt chatten te kiezen."
     ],
     "after": [
-      "Wordt je gekozen agent niet beschikbaar, selecteer dan een beschikbare agent om de berichten te hervatten. E-mailmeldingen wachten op een verbonden teammailbox en worden automatisch hervat zodra er een beschikbaar is."
+      "Als je agent niet meer beschikbaar is, kies je een andere om weer berichten te ontvangen. Je kunt ook overstappen op e-mail of meldingen uitzetten zonder een andere agent te kiezen. De e-mailmeldingen worden automatisch hervat zodra een gekoppelde teampostbus beschikbaar is."
     ]
   },
   "contact": {

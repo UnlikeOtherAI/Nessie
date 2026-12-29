@@ -3,7 +3,7 @@ import type { AgentStoreReviewStatus, AgentStoreSubmissionRow } from '@nessie/sc
 import { useTranslation } from 'react-i18next'
 
 import { useAgentStoreReviewQueue } from '../../../../facades/agent-store/review-hooks'
-import { Notice } from '../../../primitives/Notice'
+import { CatalogueReadError } from '../../apps/CatalogueChrome'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
@@ -26,7 +26,7 @@ export const ReviewQueue = ({ status }: { status: AgentStoreReviewStatus }) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
   const navigate = useOpenRoute()
-  const { data, isError, isPending } = useAgentStoreReviewQueue(status, true)
+  const { data, isError, isPending, refetch } = useAgentStoreReviewQueue(status, true)
   const decisionLabel: Record<NonNullable<AgentStoreSubmissionRow['decision']>, string> = {
     approve: t('review.decisionApprove'),
     reject: t('review.decisionReject'),
@@ -47,7 +47,7 @@ export const ReviewQueue = ({ status }: { status: AgentStoreReviewStatus }) => {
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-[color:var(--tx)]">{row.name}</span>
             <span className="truncate text-xs text-[color:var(--tx3)]">
-              {[row.role, `${row.organizationName} · ${row.publisherName}`].filter(Boolean).join(' — ')}
+              {[row.role, [row.organizationName, row.publisherName].filter(Boolean).join(' · ')].filter(Boolean).join(' — ')}
             </span>
           </span>
         </span>
@@ -82,7 +82,7 @@ export const ReviewQueue = ({ status }: { status: AgentStoreReviewStatus }) => {
   ]
 
   if (isError) {
-    return <Notice data-testid="review-queue-error" role="alert" tone="danger">{t('review.loadError')}</Notice>
+    return <CatalogueReadError label={t('review.loadError')} onRetry={() => void refetch()} testId="review-queue-error" />
   }
 
   return (

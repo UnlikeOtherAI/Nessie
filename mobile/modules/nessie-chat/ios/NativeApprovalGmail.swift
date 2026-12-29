@@ -6,8 +6,8 @@ struct NativeGmailStopAsking: View {
   @EnvironmentObject private var palette: ChatPalette
   let env: NativeApprovalEnv
   let canApprove: Bool
+  @Binding var saving: Bool
   @State private var duration = "30d"
-  @State private var saving = false
   @State private var failed = false
 
   var body: some View {
@@ -25,7 +25,7 @@ struct NativeGmailStopAsking: View {
   }
 
   private func grant() {
-    guard !saving else { return }
+    guard canApprove, !saving else { return }
     saving = true
     failed = false
     Task {

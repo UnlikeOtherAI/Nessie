@@ -78,9 +78,9 @@
   "fields": {
     "title": "Otsusta, milliseid andmeid inimesed täidavad",
     "text": [
-      "Samal vahekaardil jaotises <strong>Allkirja väljad</strong> lisa väli, näiteks mobiilinumber, nupuga <strong>Lisa väli</strong>. <strong>Ametikoht</strong> ja <strong>Telefon</strong> on alguses olemas. Nimeta väli nii, nagu küsid seda inimeselt.",
+      "Samal vahekaardil jaotises <strong>Allkirja väljad</strong> lisa väli, näiteks mobiilinumber, nupuga <strong>Lisa väli</strong>. <strong>Ametikoht</strong> ja <strong>Telefon</strong> on alguses olemas. Nimeta väli nii, nagu küsid seda inimeselt. Kui kood on juba kasutusel, vali teine nimi. Välja ümbernimetamisel säilivad selle kood ja kõigi vastused.",
       "Nessie täidab <code>{EMAIL}</code> aadressiga, millelt kiri saadetakse. Iga inimene täidab teised väljad jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>. Rida, mille väljad on kõik tühjad, jäetakse välja.",
-      "Praegu jääb <code>{FULL_NAME}</code> tühjaks, kui inimene allkirjastab oma kirja organisatsioonis, mis logib sisse ühekordse sisselogimisega. Lisa nime jaoks oma väli."
+      "Väljal <code>{FULL_NAME}</code> kuvatakse saatja profiilil olev praegune nimi. Kui Nessie ei saa nime lugeda, jääb väli tühjaks."
     ],
     "after": [
       "Välja eemaldamine kustutab ka kõigi vastused sellele. Seda ei saa tagasi võtta."

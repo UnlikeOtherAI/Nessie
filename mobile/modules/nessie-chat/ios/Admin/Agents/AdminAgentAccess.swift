@@ -7,7 +7,7 @@ struct AdminAgentAccess: View {
 
   let session: AdminSession
   let agent: AdminAgentRecord
-  @Binding var proposed: [String: Bool]
+  let form: AdminAgentForm
   /// Reads the agent again after a change to its own record.
   let reload: () -> Void
   @StateObject private var actions = AdminAgentActions()
@@ -51,7 +51,8 @@ struct AdminAgentAccess: View {
       NessieSectionHeader(adminText("agentPage.access.toolsAndApps"))
       AdminAgentLine(
         editable ? adminText("agentPage.access.editDescription") : adminText("agentPage.access.readDescription"))
-      AdminAgentTools(session: session, agent: agent, editable: editable, proposed: $proposed)
+      AdminAgentTools(session: session, agent: agent, editable: editable, form: form)
+        .id(agent.id)
     }
     .nessieSheet(panel.map(title) ?? "", isPresented: $panel.adminAgentShown(), size: .large) { sheet }
     .nessieConfirm(

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open sharing and tickets from Get Info",
+  "changes": [
+    "Share in Get Info now opens the controls for the document you inspected, even after its menu closes.",
+    "In a ticket folder, the ticket button opens the linked ticket on its project board."
+  ]
+}

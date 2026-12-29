@@ -1,5 +1,6 @@
 import {
   AgentMentionSchema,
+  CHAT_MESSAGE_MAX_CHARS,
   RunCreditBudgetIntentSchema,
   WireframeAuthoringContextSchema,
   detectSecrets,
@@ -12,6 +13,8 @@ import { z } from 'zod'
 import { draftKey } from '../../../hooks/useDraft'
 import type { SendMessageThreadExtras } from '../../../facades/messages/hooks'
 import { MessageNotSentError } from './composer-delivery'
+import { reviveDraftMentions } from './composer-mention-draft'
+import type { MentionRange } from '../../../lib/markdown-editor'
 import type { StagedAttachment } from './useComposerAttachments'
 
 /**
@@ -21,13 +24,18 @@ import type { StagedAttachment } from './useComposerAttachments'
  * restored draft needs to attach it to the eventual send.
  */
 export type ComposerDraft = {
+  mentionRanges?: MentionRange[]
   attachments: StagedAttachment[]
+  /** Opt in for this reply only. A retry always uses its original destination. */
+  alsoSendToChannel?: boolean
   /** Exact non-text options for an unresolved message send. Text and upload
    * metadata remain in their existing draft fields. */
   sendAttempt?: {
     agentMentions: AgentMention[]
     clientMessageId: string
     content?: string
+    /** The file contains a separate paste, so the editor's text is still unsent. */
+    preserveDraftText?: true
     creditBudgetIntent?: RunCreditBudgetIntent
     creditBudgetIntentInvalid?: true
     explicitGoalIntent?: true
@@ -49,9 +57,29 @@ export type ComposerDraft = {
 
 export const emptyComposerDraft: ComposerDraft = { attachments: [], text: '' }
 
+export const replyBroadcastChecked = (draft: ComposerDraft): boolean =>
+  draft.sendAttempt ? draft.sendAttempt.extras.alsoSendToChannel === true : draft.alsoSendToChannel === true
+
 /** `draft:composer:<channelId>` — one draft per channel, never per screen. */
 export const channelComposerDraftKey = (channelId: string | null | undefined) =>
   draftKey('composer', channelId)
+
+/** The agent panel addresses one recipient in one conversation. A room draft
+ * (or a pending send to another agent) must never populate that editor. */
+export const agentPanelDraftKey = (threadId: string | null, agentId: string | undefined) =>
+  draftKey('agent-panel', threadId && agentId ? `${threadId}:${agentId}` : null)
+
+/** A panel names a recipient even when the message consists solely of a file. */
+export const addressedMentions = (mentions: AgentMention[], agentId?: AgentMention['agentId']): AgentMention[] =>
+  !agentId || mentions.some(item => item.agentId === agentId && !item.principalUserId)
+    ? mentions : [{ type: 'agent', agentId }, ...mentions]
+
+/** The name is for display. Never move existing @ tags or take space from the writer. */
+export const agentPanelContent = (text: string, name?: string): string => {
+  if (!name || !text || text.includes('@')) return text
+  const labelled = `@${name} ${text}`
+  return labelled.length <= CHAT_MESSAGE_MAX_CHARS ? labelled : text
+}
 
 /**
  * `draft:agent-home:<channelId>` — the first message of a conversation with an
@@ -172,6 +200,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       ...(directCopies.success && rawAttempt.sourcePosted === true ? { sourcePosted: true as const } : {}),
       ...(directCopies.success ? { directCopies: directCopies.data } : {}),
       ...(typeof rawAttempt.content === 'string' ? { content: rawAttempt.content } : {}),
+      ...(rawAttempt.preserveDraftText === true ? { preserveDraftText: true as const } : {}),
       ...(creditBudgetIntent?.success ? { creditBudgetIntent: creditBudgetIntent.data } : {}),
       ...(rawAttempt.creditBudgetIntentInvalid === true
         || (rawAttempt.creditBudgetIntent !== undefined && !creditBudgetIntent?.success)
@@ -204,5 +233,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     : []
   return text.length === 0 && attachments.length === 0 && !sendAttempt
     ? null
-    : { attachments, text, ...(sendAttempt ? { sendAttempt } : {}) }
+    : { attachments, text, ...reviveDraftMentions(text, stored.mentionRanges),
+      ...(stored.alsoSendToChannel === true ? { alsoSendToChannel: true } : {}),
+      ...(sendAttempt ? { sendAttempt } : {}) }
 }

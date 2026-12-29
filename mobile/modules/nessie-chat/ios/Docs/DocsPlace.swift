@@ -51,6 +51,17 @@ enum DocsPlace: Equatable {
   case page(String, DocsOwner?)
   case view(String)
 
+  /// The team address can already include a path. Preserve it and the item's encoded segments.
+  static func teamLink(home: URL, path: String) -> String? {
+    guard var parts = URLComponents(url: home, resolvingAgainstBaseURL: false),
+      let route = URLComponents(string: path) else { return nil }
+    let base = parts.percentEncodedPath
+    parts.percentEncodedPath = (base.hasSuffix("/") ? String(base.dropLast()) : base) + route.percentEncodedPath
+    parts.percentEncodedQuery = route.percentEncodedQuery
+    parts.fragment = nil
+    return parts.string
+  }
+
   static func segment(_ value: String) -> String {
     value.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(.init(charactersIn: "-_.~")))
       ?? value

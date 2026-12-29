@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a ticket draft when its board changes",
+  "changes": [
+    "If the original board is no longer available, Create → Ticket on the web keeps your text and images. Choose labels, a type and an epic on the new board."
+  ]
+}

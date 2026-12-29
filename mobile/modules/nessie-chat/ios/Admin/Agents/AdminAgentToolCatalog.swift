@@ -41,6 +41,13 @@ struct AdminAgentToolGroup: Hashable {
   var tools: [AdminAgentTool]
   var parts: [AdminAgentToolGroup]?
 
+  func removing(_ key: String) -> AdminAgentToolGroup? {
+    var kept = self
+    kept.tools.removeAll { $0.key == key }
+    kept.parts = parts?.compactMap { $0.removing(key) }
+    return kept.tools.isEmpty ? nil : kept
+  }
+
   func narrowed(to search: String) -> AdminAgentToolGroup? {
     var kept = self
     if let parts {
@@ -99,6 +106,12 @@ enum AdminAgentToolPolicy {
 
   static func canMove(_ tool: AdminAgentTool, _ policy: [String: Bool]) -> Bool {
     !tool.locked && !isIncluded(tool, policy)
+  }
+
+  /// A restored choice cannot be encoded until its tool is known.
+  static func forCreation(_ catalog: AdminAgentToolCatalog?, _ state: [String: Bool]) -> [String: Bool]? {
+    guard let catalog else { return state.isEmpty ? [:] : nil }
+    return build(catalog.tools, state)
   }
 
   /// Only what differs from how a tool comes: grants, and refusals.
@@ -234,6 +247,32 @@ struct AdminAgentToolCatalog {
 
   var ordinary: [AdminAgentTool] {
     tools.filter { !$0.protected } + crmTools.filter { $0.crm?.explicit == false }
+  }
+
+  /// A saved policy bit can outlive the grant. DeepCRM rows start at their live defaultEnabled verdict.
+  func openingPolicy(_ policy: [String: Bool]) -> [String: Bool] {
+    var result = policy
+    for tool in crmTools { result[tool.key] = nil }
+    return result
+  }
+
+  mutating func retireCrmTool(_ key: String) {
+    crmTools.removeAll { $0.key == key }
+    groups = groups.compactMap { $0.removing(key) }
+  }
+
+  /// Resolve a complete selection only after the visible catalogue arrives. Never offer a protected grant.
+  func review(
+    selection: Set<String>?, toggles: [String: Bool], current: [String: Bool]
+  ) -> [String: Bool] {
+    let offered = ordinary.filter { !AdminAgentAdvertising.names.contains($0.key) }
+    if let selection, !selection.isSubset(of: Set(offered.map(\.key))) { return [:] }
+    var changes: [String: Bool] = [:]
+    for tool in offered where AdminAgentToolPolicy.canMove(tool, current) {
+      guard let on = toggles[tool.key] ?? selection?.contains(tool.key) else { continue }
+      if on != AdminAgentToolPolicy.isOn(tool, current) { changes[tool.key] = on }
+    }
+    return changes
   }
 }
 

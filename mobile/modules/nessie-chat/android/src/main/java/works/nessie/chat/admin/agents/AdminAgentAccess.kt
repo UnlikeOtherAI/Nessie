@@ -9,8 +9,7 @@ private enum class AdminAgentAccessPanel { Check, Browser, Email, Clients }
 /** Who may use and change an agent, and what the agent itself may use. */
 @Composable
 internal fun AdminAgentAccess(
-    session: AdminSession, agent: AdminAgentRecord, proposed: Map<String, Boolean>,
-    onProposed: (Map<String, Boolean>) -> Unit,
+    session: AdminSession, agent: AdminAgentRecord, form: AdminAgentForm,
     /** Reads the agent again after a change to its own record. */
     reload: () -> Unit,
 ) {
@@ -51,7 +50,7 @@ internal fun AdminAgentAccess(
         if (editable) session.adminText("agentPage.access.editDescription")
         else session.adminText("agentPage.access.readDescription"),
     )
-    AdminAgentTools(session, agent, editable, proposed, onProposed)
+    AdminAgentTools(session, agent, editable, form)
 
     val shown = panel
     NessieSheet(

@@ -154,7 +154,7 @@
       "Per deixar el número, prem <strong>Allibera el número</strong>. Les trucades i els missatges futurs s’aturen, i potser no podràs recuperar el mateix número."
     ],
     "after": [
-      "<strong>Edita el número</strong> sota <strong>Detalls del número</strong> canvia el seu nom i la descripció. Els canvis es desen sols."
+      "<strong>Edita el número</strong> sota <strong>Detalls del número</strong> canvia el seu nom i la descripció. Els canvis es desen sols. Si algú altre desa els canvis abans, revisa les dades més recents abans de tornar-les a editar."
     ]
   },
   "good": {

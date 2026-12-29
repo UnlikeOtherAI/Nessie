@@ -1,19 +1,21 @@
 import { ApiClientProvider } from '@nessie/client-core'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
+import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
+import { GmailApprovalFixture } from './gmail-approval'
 
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { AgentAdvancedTab } from '../../src/components/features/agents/page/AgentAdvancedTab'
 import { agentAdvancedSurfaces } from '../../src/components/features/agents/page/agent-page-tabs'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
-import { agentKeys } from '../../src/facades/agents/keys'
+import { useAgentDetail } from '../../src/facades/agents/queries'
 import { useAgentModelFunding } from '../../src/facades/agents/model-funding'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
@@ -32,7 +34,7 @@ import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import { withMemoryAnswers } from './memory-client'
-import { withAgentPageAnswers } from './page-client'
+import { MAIL_GATE, TEMPLATE_GATE, withAgentPageAnswers } from './page-client'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { KnowledgeBasePage } from '../../src/pages/KnowledgeBasePage'
 import '../../src/styles.css'
@@ -48,7 +50,8 @@ import '../../src/providers/notifications.css'
  * its owner's own plan, `&current=mixed` leaves one web tool off,
  * `&refuse=web` refuses the agent's writes, `&readonly=1` is a reader,
  * `&builtin=1` a built-in agent). `&levels=` picks the levels the team is offered
- * (`fixture-data.ts`); `&designer=no-credits` refuses the Design Assistant and
+ * (`fixture-data.ts`); `&designer=no-credits` refuses the Design Assistant
+ * (add `&billing=member` for someone who cannot manage billing), and
  * `&designer=slow` keeps it running until it is stopped.
  */
 
@@ -57,7 +60,7 @@ const scenario = params.get('scenario') ?? 'new'
 
 const navigationJourney = params.get('navigation') === '1'
 const basename = params.get('basename') ?? '/'
-installSession({ preserveStorage: navigationJourney })
+installSession({ preserveStorage: navigationJourney || params.get('tools-error') === 'once' })
 
 const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   funding?: ReturnType<typeof useAgentModelFunding>['data'] }) => {
@@ -88,11 +91,7 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
 
 /** The Settings tab over the stored agent, so a write that lands redraws it as the page would. */
 const SettingsScenario = () => {
-  const agent = useQuery({
-    queryFn: () => client.get<AgentRecord>(`/api/v1/agents/${AGENT_ID}`),
-    // Under the agents' family root, so the update's own invalidation reaches it.
-    queryKey: [...agentKeys.all, 'agent-setup-fixture', AGENT_ID],
-  })
+  const agent = useAgentDetail(AGENT_ID)
   const modelOnly = params.get('builtin') === '1' || params.get('readonly') === '1'
   const funding = useAgentModelFunding(AGENT_ID, agent.data?.teamId ?? undefined, Boolean(agent.data) && modelOnly)
   return agent.data && (!modelOnly || !funding.isPending)
@@ -118,6 +117,10 @@ const entry = (() => {
 })()
 
 const routeDefinitions = [
+  { element: framed(<GmailApprovalFixture />), path: '/gmail-approval' },
+  { element: framed(<ApprovalGate metadata={{ approvalGate: TEMPLATE_GATE }} />), path: '/template-approval' },
+  { element: framed(<ApprovalGate metadata={{ approvalGate: MAIL_GATE }} messageContent="Private mail preamble" />),
+    path: '/mail-approval' },
   { element: framed(<RetiredReferencesFixture />), path: '/retired-references' },
   { element: framed(<div className="h-screen"><KnowledgeProvider><KnowledgeBasePage /></KnowledgeProvider></div>),
     path: '/knowledge-base/agents/:agentId' },

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agent templates keep tool limits alongside connected apps",
+  "changes": [
+    "Editing a template that lists app tools now keeps the selected categories of built-in tools. New agents created from that template follow both choices."
+  ]
+}

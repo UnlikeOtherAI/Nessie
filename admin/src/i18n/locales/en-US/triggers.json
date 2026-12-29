@@ -608,6 +608,7 @@
         "research_effect_uncertain": "a CRM action is uncertain; this company stays held"
       },
       "headline": "{{agent}} · {{status}} · started {{time}}",
+      "goalHeadline": "{{agent}} · started {{time}}",
       "limitRemedy": "Move the ticket out of and back into a start-work column to continue.",
       "queuePositionReason": "Queued: position {{position}} — {{reason}}.",
       "queuePosition": "Queued: position {{position}}.",
@@ -1033,6 +1034,8 @@
     "privateTitle": "Only you see this trigger, and it runs with your access",
     "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
     "teamFact": "Team-wide. Automatic runs use the agent’s access in this team.",
+    "teamManualFact": "Team-wide. Run now uses the agent’s access in this team.",
+    "teamManualHelp": "Organization owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team.",
     "teamRunNowFact": "Team-wide. Automatic runs and Run now use the agent’s access in this team.",
     "sentryFact": "Team-wide. Nessie checks the authorizer’s access to the destination project before filing Sentry issues.",
     "webhookReconnect": "This webhook is now private. Create a secret on its page. The previous key no longer works.",

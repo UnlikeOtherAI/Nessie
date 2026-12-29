@@ -1,12 +1,18 @@
 import { ApiClientProvider, ApiClientError, type ApiClient } from '@nessie/client-core'
+import {
+  AgentRunFailuresResponseSchema, AgentStorePublicationSchema, AgentTodoTemplateStepInputSchema,
+  assignStepKeys, NessieRecruitSetupSchema,
+} from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AgentsPage } from '../../src/pages/AgentsPage'
 import { createReadQueryCache } from '../../src/lib/read-query-cache'
+import { proposalReview } from './template-review-fixture'
 import { deniedReadFamilies } from '../../src/providers/read-cache-policy'
 import { AgentDetailPage } from '../../src/pages/AgentDetailPage'
 import { AgentTodoDetailPage } from '../../src/pages/AgentTodoDetailPage'
+import { agentTodoKeys } from '../../src/facades/agent-todos/keys'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -31,7 +37,15 @@ const appRelease = persona === 'app-release-agent'
 const detailMissing = new URLSearchParams(location.search).get('detail') === 'missing'
 const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
 let detailReadFailures = 0
-const storageKey = `todo-table-evaluation:${persona}`
+const proposal = persona === 'admin' ? new URLSearchParams(location.search).get('proposal') : null
+const storageKey = `todo-table-evaluation:v2:${persona}${proposal ? ':' + proposal : ''}`
+const visibility = persona === 'admin' ? 'team' : 'private'
+const scheduleRetry = new URLSearchParams(location.search).get('schedule') === 'retry'
+let scheduleFailed = false
+const schedules: Record<string, unknown>[] = []
+const runScenario = new URLSearchParams(location.search).get('run')
+const runTargets: unknown[] = []
+let channelReadFailed = false
 
 type TodoStep = {
   id: string
@@ -48,6 +62,7 @@ type TodoStep = {
 }
 type Todo = {
   id: string
+  visibility: 'private' | 'team'
   agentId: string
   organizationId: string
   templateId: string | null
@@ -65,6 +80,7 @@ type Todo = {
 }
 type Template = {
   id: string
+  visibility: 'private' | 'team'
   organizationId: string
   agentId: string
   name: string
@@ -96,7 +112,7 @@ const makeStep = (
 })
 
 const makeTemplate = (serial: number, name: string, ownerId: string): Template => ({
-  id: makeUuid(serial), organizationId, agentId, name, description: `Fixture template ${serial}`,
+  id: makeUuid(serial), organizationId, agentId, name, visibility, description: `Fixture template ${serial}`,
   steps: [{ key: `template-step-${serial}`, title: `Step ${serial}`, instructions: `Do fixture work ${serial}.` }],
   version: 1, status: 'active', authorType: 'user', createdByUserId: ownerId,
   proposedByRunId: null, createdAt: time, updatedAt: time,
@@ -105,7 +121,7 @@ const makeTemplate = (serial: number, name: string, ownerId: string): Template =
 const makeTodo = (serial: number, title: string, createdByUserId: string | null = userId): Todo => {
   const id = makeUuid(serial)
   return {
-    id, organizationId, agentId, templateId: null, templateVersion: null, title,
+    id, organizationId, agentId, visibility, templateId: null, templateVersion: null, title,
     status: 'open', createdByUserId, triggerId: null, threadId: null, activeRunId: null,
     completedAt: null, createdAt: time, updatedAt: time,
     steps: [makeStep(id, serial, `Step ${serial}`, `Complete fixture work ${serial}.`)],
@@ -118,10 +134,14 @@ const seedStore = (): Store => {
   // Enough rows to exercise all four shared page sizes and multiple cursor hops.
   for (let index = 1; index <= 64; index += 1) todos.push(makeTodo(index, `Fixture to-do ${String(index).padStart(3, '0')}`))
   for (let index = 101; index <= 148; index += 1) templates.push(makeTemplate(index, `Fixture template ${String(index - 100).padStart(3, '0')}`, userId))
+  if (proposal) Object.assign(templates[0]!, {
+    name: 'A draft for review', status: 'draft', authorType: 'agent', createdByUserId: null,
+    proposedByRunId: activeRunId, version: 1,
+  })
 
   const snapshotTodoId = '88888888-8888-4888-8888-888888888888'
   todos.unshift({
-    id: snapshotTodoId, organizationId, agentId, templateId: null, templateVersion: null,
+    id: snapshotTodoId, organizationId, agentId, visibility, templateId: null, templateVersion: null,
     title: 'Agent completed rehearsal with a deliberately long title that must remain actionable',
     status: 'completed', createdByUserId: null, triggerId, threadId, activeRunId,
     completedAt: time, createdAt: time, updatedAt: time,
@@ -202,6 +222,7 @@ const newTodo = (body: Record<string, unknown>): Todo => {
   }))
   return {
     id, organizationId, agentId, title: String(body.title ?? template?.name ?? ''),
+    visibility: body.visibility === 'private' ? 'private' : 'team',
     templateId: template?.id ?? null, templateVersion: template?.version ?? null,
     status: 'open', createdByUserId: userId, triggerId: null, threadId: null, activeRunId: null,
     completedAt: null, createdAt: time, updatedAt: time, steps,
@@ -214,6 +235,9 @@ const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', prov
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
+    if (path.startsWith('/api/v1/workflows/approvals?')) {
+      return proposalReview(path, proposal, { agentId, organizationId, teamId: makeUuid(951), templateId: makeUuid(101) })
+    }
     if (path === '/api/v1/agents?scope=all' || path === '/api/v1/agents') return [agent]
     if (path === `/api/v1/agents/${agentId}`) {
       if (detailMissing) throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
@@ -225,13 +249,44 @@ const client = {
       await new Promise(resolve => setTimeout(resolve, 1_500))
       throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
     }
+    // A shared agent opens on About before the user chooses To-dos. These
+    // reads are skipped on built-ins and have object responses, even when empty.
+    if (path === `/api/v1/agents/${agentId}/run-failures`) return AgentRunFailuresResponseSchema.parse({ failures: [] })
+    if (path === `/api/v1/agents/recruits/agents/${agentId}/setup`) {
+      return NessieRecruitSetupSchema.parse({ items: [], recruitKey: null })
+    }
+    if (path === `/api/v1/agents/${agentId}/store`) return AgentStorePublicationSchema.parse({
+      publishable: true, notPublishableReason: null, audiences: ['team'], listing: null, openVersion: null, origin: null,
+    })
+    if (path === `/api/v1/comms/agents/${agentId}/mailbox` || path === `/api/v1/agents/${agentId}/availability`) return null
     if (path === '/api/v1/agents/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
     if (path === `/api/v1/agents/${agentId}/telephone-voice`) return {
       enabled: false, provider: null, model: null, voice: null,
     }
     if (path.startsWith('/api/v1/workflows/settings/scoped?')) return { settings: [] }
-    if (path === '/api/v1/messaging/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
-    if (path === `/api/v1/workflows/agents/${agentId}/triggers`) return []
+    if (path === '/api/v1/messaging/channels') {
+      if (runScenario === 'retry' && !channelReadFailed) {
+        channelReadFailed = true
+        throw new ApiClientError('Channel read failed', 'UNAVAILABLE', 503)
+      }
+      const joined = {
+        id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone',
+        type: persona === 'admin' ? 'standard' : 'dm', visibility: 'private', isGroupDm: false, dmUserId: null,
+        systemChannelType: persona === 'admin' ? null
+          : persona === 'personal-assistant' ? 'personal_assistant' : 'system_agent',
+        viewerIsMember: true,
+      }
+      const publicRoom = { ...joined, id: makeUuid(962), label: 'Unjoined room', visibility: 'public', viewerIsMember: false }
+      return persona !== 'admin' || !runScenario ? [joined]
+        : runScenario === 'unjoined' ? [publicRoom] : [publicRoom, joined]
+    }
+    if (path === `/api/v1/workflows/agents/${agentId}/triggers?state=live`) {
+      if (scheduleRetry && !scheduleFailed && location.pathname.includes('/todo-templates/')) {
+        scheduleFailed = true
+        throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+      }
+      return [...schedules]
+    }
     if (path.includes('/model-funding')) return {
       current: hostedModel, version: makeUuid(960), canRevoke: true, options: [hostedModel],
     }
@@ -239,15 +294,15 @@ const client = {
     if (path.includes('/inference/tiers?')) return {
       residency: 'global', residencySource: 'organisation_default', surchargePercent: 0, referenceCredits: null, tiers: [],
     }
-    if (path.includes('/docs')) return { coreDocuments: [] }
+    if (path === `/api/v1/agents/${agentId}/docs`) return { documents: [], coreDocuments: [] }
     if (path.includes('/todo-templates')) {
       const id = path.split('/').at(-1)?.split('?')[0]
-      if (id && id !== 'todo-templates') return store.templates.find((template) => template.id === id)
+      if (id && id !== 'todo-templates') return structuredClone(store.templates.find((template) => template.id === id))
       return store.templates.filter((template) => path.includes('includeArchived=true') || template.status !== 'archived')
     }
     if (path.includes('/todos/')) {
       const id = path.split('/').at(-1)
-      return store.todos.find((todo) => todo.id === id)
+      return structuredClone(store.todos.find((todo) => todo.id === id))
     }
     if (/\/api\/v1\/agents\/todos\//.test(path)) {
       const id = path.split('/').at(-1)
@@ -262,13 +317,17 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown> = {}) => {
     requests.push(`POST ${path}`)
+    if (path === `/api/v1/workflows/agents/${agentId}/triggers`) {
+      const schedule = { ...body, id: triggerId, agentId, status: 'active' }
+      schedules.push(schedule)
+      return schedule
+    }
     if (path.endsWith('/todo-templates')) {
       const template = {
         id: crypto.randomUUID(), organizationId, agentId, name: String(body.name),
+        visibility: body.visibility === 'private' ? 'private' : 'team',
         description: typeof body.description === 'string' ? body.description : null,
-        steps: (body.steps as Array<{ key?: string; title: string; instructions: string }>).map((step, index) => ({
-          key: step.key ?? `new-template-step-${index + 1}`, title: step.title, instructions: step.instructions,
-        })),
+        steps: assignStepKeys(AgentTodoTemplateStepInputSchema.array().parse(body.steps)),
         version: 1, status: 'active', authorType: 'user', createdByUserId: userId,
         proposedByRunId: null, createdAt: time, updatedAt: time,
       } satisfies Template
@@ -296,7 +355,7 @@ const client = {
     }
     if (path.endsWith('/cancel')) {
       const todo = store.todos.find((entry) => entry.id === path.split('/').at(-2))
-      if (todo) todo.status = 'cancelled'
+      if (todo) { todo.status = 'cancelled'; todo.activeRunId = null }
       saveStore()
       return todo
     }
@@ -307,6 +366,11 @@ const client = {
       return template
     }
     if (path.endsWith('/run')) {
+      runTargets.push(body.channelId)
+      if (runScenario === 'hold') {
+        await new Promise<void>(resolve => { Object.assign(window, { releaseTodoRun: () => resolve() }) })
+      }
+      if (body.channelId !== channelId) throw new ApiClientError('Not joined', 'CHANNEL_NOT_FOUND', 404)
       const todo = store.todos.find((entry) => entry.id === path.split('/').at(-2))
       if (todo) { todo.status = 'running'; todo.activeRunId = activeRunId }
       saveStore()
@@ -318,9 +382,12 @@ const client = {
     requests.push(`PUT ${path}`)
     const template = store.templates.find((entry) => entry.id === path.split('/').at(-1))
     if (!template) throw new Error(`Fixture template not found: ${path}`)
-    Object.assign(template, body, { updatedAt: time, version: template.version + 1 })
+    if (body.version !== template.version) throw new ApiClientError('Template changed', 'CONFLICT', 409)
+    const steps = body.steps === undefined ? template.steps
+      : assignStepKeys(AgentTodoTemplateStepInputSchema.array().parse(body.steps))
+    Object.assign(template, body, { steps, updatedAt: time, version: template.version + 1 })
     saveStore()
-    return template
+    return structuredClone(template)
   },
 } as unknown as ApiClient
 
@@ -340,7 +407,8 @@ const agent = {
   ownerUserId: persona === 'admin' ? userId : null,
   surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'channel_and_dm',
   todosEnabled: true,
-  channelIds: [channelId],
+  // The first binding can be absent from the current reader's channel list.
+  channelIds: persona === 'admin' ? [makeUuid(962), channelId] : [channelId],
 } as unknown as AgentRecord
 
 declare global {
@@ -349,6 +417,9 @@ declare global {
       storageKey: string
       snapshot: () => Store
       requests: string[]
+      schedules: Record<string, unknown>[]
+      runTargets: unknown[]
+      reviseTemplate: (id: string) => Promise<void>
       reset: () => void
     }
   }
@@ -358,6 +429,16 @@ window.__todoFixture = {
   storageKey,
   snapshot: () => JSON.parse(localStorage.getItem(storageKey) ?? '{"todos":[],"templates":[]}') as Store,
   requests,
+  schedules,
+  runTargets,
+  reviseTemplate: async (id) => {
+    const template = store.templates.find((entry) => entry.id === id)
+    if (!template) throw new Error('Expected an existing template')
+    template.name = 'Revised in another window'
+    template.version++
+    saveStore()
+    await queryClient.invalidateQueries({ queryKey: agentTodoKeys.template(agentId, id) })
+  },
   reset: () => { localStorage.removeItem(storageKey); store = seedStore(); saveStore() },
 }
 saveStore()
@@ -365,7 +446,7 @@ saveStore()
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const cache = createReadQueryCache({ queryClient, storage: () => localStorage,
   project: () => undefined, deniedFamilies: deniedReadFamilies })
-cache.activate('agent-detail-fixture')
+cache.activate(`agent-detail-fixture:${persona}`)
 cache.start()
 
 const session = { me: {

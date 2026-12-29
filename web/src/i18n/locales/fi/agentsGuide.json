@@ -53,7 +53,7 @@
       "Kohdassa <strong>Käyttöoikeudet</strong> kytke <strong>Jaettu tiimin kanssa</strong> päälle agentille, jota tiimisi voi käyttää kanavilla, tai jätä se pois, jolloin vain sinä voit käyttää sitä.",
       "Kohdassa <strong>Työkalut ja sovellukset</strong> kytke pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu."
     ],
-    "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
+    "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä. Jos työkalut eivät lataudu, kun avaat luonnoksen uudelleen, yritä uudelleen, jotta valintasi säilyvät."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> hallinnoi niiden asiakkaiden kampanjoita, jotka sinulla on AdGoes.livessä. Se lukee tietosi UnlikeOtherAI-kirjautumisellasi, joten sinun ei tarvitse antaa sille tunnusta tai toimittajan salasanaa. Se pyytää hyväksyntääsi ennen jokaista muutosta.",
@@ -81,7 +81,9 @@
       "Palkkaaminen ei anna mitään muuta kuin sen, mitä kortti luettelee. Tutkimuksen, asiakastiedot ja muun kohdasta <strong>Aloittaminen</strong> antavat ne henkilöt, jotka ne aina antavat.",
       "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu.",
       "Nessien tarjoamalla agentilla voi olla omia aliagentteja. Sen kortti kertoo, kuinka monta niitä on, ja palkkaaminen luo ne kaikki valmiiksi agenttiin yhdistettyinä. Löydät ne agentin <strong>Aliagentit</strong>-välilehdeltä.",
-      "Agentti voi tulla mukana aloitusohjeilla. Kun niin on, keskustelusi agentin kanssa avautuu heti, kun palkkaat sen, ja agentti käy ohjeet läpi kanssasi: mitä yhdistetään ja mitkä aikataulut otetaan käyttöön. Se ottaa aikataulun käyttöön vasta, kun sovit siitä. Molemmat ohjeet pysyvät sen dokumenteissa nimillä <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>."
+      "Agentti voi tulla mukana aloitusohjeilla. Kun niin on, keskustelusi agentin kanssa avautuu heti, kun palkkaat sen, ja agentti käy ohjeet läpi kanssasi: mitä yhdistetään ja mitkä aikataulut otetaan käyttöön. Se ottaa aikataulun käyttöön vasta, kun sovit siitä. Molemmat ohjeet pysyvät sen dokumenteissa nimillä <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>.",
+      "Malli voi rajata sisäänrakennettuja työkaluja luokan mukaan. Rajaukset ovat voimassa, vaikka mallissa luetellaan myös sovellusten työkaluja.",
+      "Kun muokkaat agentin mallia, tallenna muutokset ennen välilehden vaihtamista. Vain tallennetut muutokset julkaistaan. Odota vahvistusta molempien muistiinpanojen tallentamisesta ennen kuin jatkat muokkaamista. Jos mallipohja ei lataudu, voit yrittää uudelleen samalla sivulla."
     ],
     "access": {
       "title": "Mitä palkattu agentti pyytää",
@@ -125,6 +127,7 @@
       "title": "Lisää jonkun julkaisema agentti",
       "figureAlt": "Agenttikaupan listaus, jossa Tarkistukset-välilehti on avoinna ja Lisää tiimiini -painike näkyvissä.",
       "figureCaption": "Avaa Checks nähdäksesi, milloin tiedot on tarkistettu ja onko Nessien henkilökunta tarkistanut ne.",
+      "recovery": "Jos agenttiluettelo, agentin tiedot tai vaihtoehdot eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Suorastakin linkistä avatessasi tarvitset oikeuden lisätä agentteja valittuun tiimiin.",
       "steps": [
         "Vaihda agenttia tarvitsevaan tiimiin. Avaa <strong>Järjestelmänvalvoja</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong> → <strong>Selaa</strong>. Hae nimellä tai rajaa tuloksia kohdilla <strong>Kenelle se on tarkoitettu</strong> ja <strong>Luokka</strong>.",
         "Avaa tiedot ja lue tarkat ohjeet kohdasta <strong>Mitä sisällä on</strong>. Katso <strong>Tarkistukset</strong> nähdäksesi, mitä tarkastettiin ja onko Nessien henkilökunta tarkistanut ne.",
@@ -141,26 +144,26 @@
         "Valitse <strong>Mitä matkustaa</strong> -kohdassa materiaali, jonka haluat jakaa, ja valitse sitten <strong>Valmistaudu julkaisuun</strong>. Molemmat ohjeasiakirjat ovat mukana. Valitse vain asiakirjoja ja oppimateriaalia, joita yleisösi voi lukea.",
         "Lue valmis teksti. Muokkaa tai sulje pois mitä tahansa tarkistusten korjaamista. Jos sinua pyydetään tekemään päätös, tarkista kohta ennen sen hyväksymistä. Julkaise, kun tarkistukset on suoritettu, tai lähetä julkinen versio tarkistettavaksi."
       ],
-      "after": "Palaa <strong>Agent Storeen</strong> → <strong>Omaan</strong> jatkaaksesi luonnosta tai tarkistaaksesi lähetyksen. Julkaise uusi versio avaamalla luettelossa olevan agentin <strong>Hallinnoi</strong> tai valitsemalla <strong>Nosta kaupasta</strong>. Peruutus pysäyttää uudet asennukset. Jo lisätyt kopiot jatkavat toimintaansa. Sisäisiä agentteja, väliaikaisia ​​avustajia, ulkoisia tuoteagentteja ja agentteja, jotka käyttävät mallia omalla tietokoneellasi, ei voida julkaista."
+      "after": "Palaa <strong>Agent Storeen</strong> → <strong>Omaan</strong> jatkaaksesi luonnosta tai tarkistaaksesi lähetyksen. Julkaise uusi versio avaamalla luettelossa olevan agentin <strong>Hallinnoi</strong> tai valitsemalla <strong>Nosta kaupasta</strong>. Peruutus pysäyttää uudet asennukset. Jo lisätyt kopiot jatkavat toimintaansa. Sisäisiä agentteja, väliaikaisia ​​avustajia, ulkoisia tuoteagentteja ja agentteja, jotka käyttävät mallia omalla tietokoneellasi, ei voida julkaista. Nessien työntekijät näkevät päätöksen avaamalla lähetyksen tarkistusjonosta. Tarkistuspäivä näkyy vasta hyväksynnän jälkeen. Tarkistajat voivat ladata jonon, hakemuksen tai asiakirjan uudelleen. Molempien ohjeasiakirjojen on latauduttava ennen hyväksymistä. Malli näkyy jo ennen julkaisua. Lähettäjä näkee huomautuksesi, vaikka hänen nimeään ei näytettäisi."
     }
   },
   "page": {
     "portrait": "Valitse agentin muotokuvan kynä, jos haluat ladata kuvan tai piirtää uuden tiimisi muotokuvatyylissä tai toisessa tyylissä vain tälle yhdelle muotokuvalle. Esikatsele se ennen tallentamista. Uusi piirros laskutetaan tiimille.",
     "title": "Agentin sivu",
-    "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina.",
+    "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina. Nimi ja lyhyt kuvaus tallentuvat, kun pidät pienen tauon kirjoittamisessa. Agenttisuunnittelijan ehdotukset tallentuvat vasta, kun otat ne käyttöön. Kun yrität tallentaa omat muutoksesi uudelleen, ehdotukset jäävät odottamaan tarkistustasi.",
     "items": [
       "<strong>Tietoja</strong> — kaikki, mikä vaatii huomiota, sen nimi ja lyhyt kuvaus, sen ohjeet, malli ja missä se työskentelee. Agentti, joka on palkattu hyllystä <strong>Nessien tarjoama</strong>, näyttää täällä myös kohdan <strong>Aloittaminen</strong>.",
       "<strong>Taidot</strong> — taidot, jotka ohjaavat sen työskentelyä.",
       "<strong>Tehtävät</strong> — uudelleenkäytettävät tarkistuslistat, joita se käy läpi, kun tehtävät ovat päällä.",
       "<strong>Aliagentit</strong> — agentit, joille se voi siirtää työtä.",
       "<strong>Triggerit</strong> — kaikki, mikä herättää sen: aikataulut, tapahtumat, webhookit ja käsin käynnistykset. Katso <automations>triggerit ja automaatiot</automations>.",
-      "<strong>Tarkemmat</strong>: asiat, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (<strong>Keskustelut</strong>, <strong>Epäonnistuneet tehtävät</strong> ja <strong>Käynnistämänsä apurit</strong>), sitten tehtävien kytkin ja agentin poistaminen."
+      "<strong>Tarkemmat</strong>: asiat, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (<strong>Keskustelut</strong>, <strong>Epäonnistuneet tehtävät</strong> ja <strong>Käynnistämänsä apurit</strong>), sitten tehtävien kytkin ja agentin poistaminen. Viestien tiedoista voi löytyä vanhempia viestejä, vaikka nykyisellä sivulla ei näy yhtään viestiä."
     ],
     "header": "Sivun yläosassa oleva <strong>Avoin keskustelu</strong> on käytettävissä agenteille, joille voit keskustella suoraan. Jos voit tarkastella jaettua agenttia, mutta et voi muokata sitä, tee oma kopio valitsemalla <strong>Luo oma kopio</strong>. Jokaisen välilehden nimen alla näet, mitä agentti tekee ja kuka sitä hallinnoi. <strong>Pysäytä</strong> tulee näkyviin, kun se toimii.",
     "figureAlt": "Agentin sivu Tietoja-välilehdellä, ja välilehtirivi Tietoja-välilehdestä Tarkemmat-välilehteen",
     "figureCaption": "Agentin sivu. Jokainen välilehti on yksi osa sen asetuksia.",
     "assistantTitle": "Hanki apua agentin muuttamiseen",
-    "assistant": "Agentissa, jota hallinnoit, avaa <strong>Avustaja</strong> otsikkopalkin oikeasta reunasta tai pienellä näytöllä kohdasta <strong>Lisätoiminnot</strong>. Valitse <strong>Suunnitteluavustaja</strong>. Pyydä sitä muuttamaan agentin ohjeita, nimeä, roolia, mallia tai työkaluja. Voit vaihtaa <strong>Ohje</strong>-välilehteen kirjallista opastusta varten tai <strong>Avustaja</strong>-välilehteen yleistä apua sivusta. Tällä laitteella paneeli muistaa kaikilla sivuilla, onko se auki vai kiinni ja valitsitko Ohjeen vai Avustajan. Kun poistut suunnittelijasta, näkyviin tulee yleinen Avustaja. Keskustelu ja keskeneräinen viesti säilyvät. Suunnitteluavustaja on käytettävissä, kun ohjeet on ladattu, paitsi Taidot- ja Muistot-välilehdillä."
+    "assistant": "Agentissa, jota hallinnoit, avaa <strong>Avustaja</strong> otsikkopalkin oikeasta reunasta tai pienellä näytöllä kohdasta <strong>Lisätoiminnot</strong>. Valitse <strong>Suunnitteluavustaja</strong>. Pyydä sitä muuttamaan agentin ohjeita, nimeä, roolia, mallia tai työkaluja. Voit vaihtaa <strong>Ohje</strong>-välilehteen kirjallista opastusta varten tai <strong>Avustaja</strong>-välilehteen yleistä apua sivusta. Tällä laitteella paneeli muistaa kaikilla sivuilla, onko se auki vai kiinni ja valitsitko Ohjeen vai Avustajan. Kun poistut suunnittelijasta, näkyviin tulee yleinen Avustaja. Keskustelu ja keskeneräinen viesti säilyvät. Suunnitteluavustaja on käytettävissä, kun ohjeet on ladattu, paitsi Taidot- ja Muistot-välilehdillä. Voit jatkaa kirjoittamista samassa kentässä, kun avustaja latautuu tai viimeistelee vastaustaan. Tarkista ehdotetut työkalumuutokset Käyttöoikeudet-kohdassa ja hyväksy tai hylkää ne."
   },
   "portraits": {
     "title": "Valitse, miltä agenttisi näyttävät",
@@ -182,7 +185,8 @@
     "notes": [
       "Omistajat ja ylläpitäjät valitsevat tiimin tyylin ja voivat asettaa yhden tyylin kaikille organisaation tiimeille. Muut näkevät käytössä olevan tyylin ja tietävät, keneltä kysyä.",
       "Agent Storen agenteilla ja Myyntijohtajalla on valmis muotokuva jokaisessa tyylissä paitsi Täysin mukautettu, joten niiden muotokuva ei maksa mitään. Jokainen muu piirros laskutetaan tiimillesi.",
-      "Uudelleen piirtäminen säilyttää käyttäjien lataamat kuvat ja muotokuvat, jotka ovat jo tässä tyylissä."
+      "Uudelleen piirtäminen säilyttää käyttäjien lataamat kuvat ja muotokuvat, jotka ovat jo tässä tyylissä.",
+      "Jos tyyli ei lataudu, yritä uudelleen. Tarkista ennen uudelleenpiirtämistä, kuinka monesta muotokuvasta tiimisi maksaa."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Anna sille taitoja",
-    "intro": "Taito on julkaistu joukko ohjeita yhdenlaiseen työhön, esimerkiksi Nessien myyntimenetelmä. Agentin <strong>Taidot</strong>-välilehti listaa taidot, joita se saa käyttää, kullakin kaksi kytkintä.",
+    "intro": "Taito on julkaistu joukko ohjeita yhdenlaiseen työhön, esimerkiksi Nessien myyntimenetelmä. Agentin <strong>Taidot</strong>-välilehti listaa taidot, joita se saa käyttää, kullakin kaksi kytkintä. Näet kaikki saatavilla olevat taidot tyhjentämällä haun ja poistamalla luokkavalinnan. Jos luokkien lataaminen epäonnistuu, voit yrittää uudelleen. Haku ja valittu luokka säilyvät.",
     "items": [
       "<strong>… saa käyttää tätä</strong>, agentin nimellä — agentti tietää, että taito on olemassa, ja avaa sen, kun tehtävä tarvitsee sitä.",
       "<strong>Lue se jokaisen tehtävän alussa</strong> — agentti saa taidon pääsivun jokaisen tehtävän alussa. Taidolla voi olla muitakin sivuja. Agentille kerrotaan niiden nimet, ja se lukee sivun vain, kun tehtävä tarvitsee sitä."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Valitse, mitä se saa käyttää",
-    "intro": "Avaa agentin <strong>Tarkemmat</strong>-välilehti ja valitse <strong>Käyttöoikeudet</strong>. Jokainen kytkin tallentuu, kun painat sitä, ja osion oma kytkin kytkee koko osion päälle tai pois.",
+    "intro": "Avaa agentin <strong>Tarkemmat</strong>-välilehti ja valitse <strong>Käyttöoikeudet</strong>. Muutokset tallentuvat heti. Osion kytkin ottaa käyttöön tai poistaa käytöstä vain ne työkalut, joita voit muuttaa. Verkossa kytkimen vieressä oleva luku koskee koko ryhmää myös haun aikana. Tyhjennä haku, niin palaat aiemmin avoinna olleisiin osioihin.",
     "items": [
       "<strong>Kuka voi käyttää sitä</strong> — onko agentti yksityinen vai jaettu tiimin kanssa ja kuka on sen omistaja.",
       "<strong>Työkalut ja sovellukset</strong> — Nessien omat työkalut, kuten verkkohaku, dokumentit ja tiketit, sekä sovellukset, jotka tiimisi on yhdistänyt.",
@@ -220,7 +224,7 @@
       "<strong>Clients-kanavat</strong> — jokainen Clients-kanava, jolla agentti on tässä tiimissä: sen laji, agentin rooli siellä, onko agentilla ohjeita sitä varten, ja verkkosivuchatissa kansiot, joista se vastaa, sekä päivän automaattiset vastaukset. Jokainen rivi avaa kanavan sivun, jolla roolia ja ohjeita muutetaan. Osio sanoo myös: “Kun tämä agentti vastaa verkkosivun kävijöille, se voi käyttää vain valittuja vastauskansioita ja asiakasvastausten työkaluja.”"
     ],
     "check": "Jos sinulla on UnlikeOtherAI-järjestelmänvalvojan käyttöoikeudet, <strong>Työkalut ja sovellukset</strong> tarjoaa <strong>Tarkista käyttöoikeudet</strong> nähdäksesi, mitä agentti voi tavoittaa ja miksi.",
-    "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä.",
+    "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä. Jos DeepCRM-työkalu tarvitsee uuden luvan, se pysyy poissa käytöstä, kunnes lupa myönnetään. Jos DeepCRM poistaa työkalun tallennuksen aikana, se katoaa luettelosta. Verkossa kytkimen tila päivittyy myös sivun ollessa auki.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä, kytkimineen sen työkaluille ja yhdistetyille sovelluksille",
     "figureCaption": "Käyttöoikeudet: jokainen kytkin tallentuu, kun painat sitä."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Sen ääni puhelimessa",
-    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puhelimen ääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Se on erillinen kohdasta <strong>Ääni</strong>, joka on myös kohdassa <strong>Lisää asetuksia</strong> ja on ääni puheluille, jotka soitat sovelluksesta. Tiimin puhelinnumerot määritetään Clientsissä; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vierailijoiden puheluissa agentti tervehtii soittajaa käyttämättä omia yksityisiä ohjeitaan."
+    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puhelimen ääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Se on erillinen kohdasta <strong>Ääni</strong>, joka on myös kohdassa <strong>Lisää asetuksia</strong> ja on ääni puheluille, jotka soitat sovelluksesta. Tiimin puhelinnumerot määritetään Clientsissä; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vierailijoiden puheluissa agentti tervehtii soittajaa käyttämättä omia yksityisiä ohjeitaan.",
+    "recovery": "Jos puheluiden ääniasetukset eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Jos muutos hylätään, aiempi ääni palautuu ja voit valita haluamasi äänen uudelleen."
   },
   "model": {
     "title": "Valitse sen malli",
     "steps": [
       "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
-      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>.",
+      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>. Jos mallitasot eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Tallennettu valintasi ei muutu.",
       "Kohdassa <strong>Ajattelu</strong> pidä <strong>Vakio</strong>, tai valitse <strong>Nopea</strong> nopeampiin vastauksiin tai <strong>Perusteellinen</strong> huolellisempiin; katso <thinking>Ajattelu</thinking>.",
       "Avaa <strong>Lisää asetuksia</strong>, jos haluat asettaa <strong>Työskentelykonteksti</strong> ja puhelun <strong>Ääni</strong>. Omalla mallillasi näkyy myös <strong>Päättelyn taso</strong>, joka asettaa, kuinka paljon malli miettii."
     ],
@@ -253,7 +258,7 @@
       "Valitset tason, et koskaan mallia nimeltä. Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
       "Omassa mallissasi <strong>Pois</strong> kytkee ajattelun pois vain siinä, missä malli sen sallii. Jotkin mallit ajattelevat silti vähän, alimmalla asetuksellaan.",
       "Tasojen takana oleva malli riippuu myös siitä, missä tiimisi mallit saavat toimia; katso <residency>Missä mallit toimivat</residency>. Jos tiimisi toimii vain yhdellä alueella, tason alla oleva rivi kertoo sen, esimerkiksi ”Käsitelty Euroopan unionissa.”",
-      "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
+      "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>. Jos henkilökohtaiset mallisi eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Agentille tallennettu malli ei muutu.",
       "Jos mallia ei ole asetettu paikalle, jossa tiimin mallit saavat toimia, mallikenttä kertoo sen ja nimeää paikan. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää valitsemaan toinen paikka.",
       "Jos malli lakkaa vastaamasta, agentin omistaja saa yhden ilmoituksen ja agentin <strong>Tietoja</strong>-välilehti kertoo siitä. Agentti jatkaa itse, kun malli toimii taas; valitse toinen malli, jos et halua odottaa.",
       "Ajaaksesi sen mallilla, jota itse ylläpidät Ollaman tai toisen mallipalvelimen kautta omalla tietokoneellasi tai lähiverkossa, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>. Paikalliset mallit eivät koskaan siirry pilvipalveluntarjoajalle."
@@ -421,8 +426,8 @@
       "Researcher aloittaa verkkohaulla ja sivujen lukemisella. Jos haluat antaa sille selaimen tai syvähaun käytön, myönnä ne sen sivulla kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>.",
       "Agentti ei koskaan lainaa omia käyttöoikeuksiaan. Jokainen aliagentti toimii omilla asetuksillaan ja sen henkilön käyttöoikeuksilla, joka pyysi työtä.",
       "Kaavio näyttää, kuka antaa työtä kenelle. Sen alla agentin omat aliagentit ovat ensimmäisinä, kukin tehtävänsä ja tasonsa kanssa.",
-      "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin.",
-      "Kun työ on käynnissä, valitse se kohdasta <strong>Näytä</strong> nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen."
+      "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin. Jos avustajien luettelo ei lataudu, valitse <strong>Yritä uudelleen</strong>.",
+      "Kun työ on käynnissä, valitse se kohdasta <strong>Näytä</strong> nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen. Odota, että toiminto päättyy, ennen kuin valitset samalle työlle toisen toiminnon. Jos toiminto epäonnistuu, virhe näkyy kortissa."
     ],
     "figureAlt": "Agentin Aliagentit-välilehti: kaavio, jossa agentti on ylhäällä ja sen alla aliagentit, joille se antaa työtä",
     "figureCaption": "Aliagentit: kaavio näyttää, kuka antaa työtä kenelle."
@@ -576,7 +581,7 @@
     "title": "Käy agentin tehtävät läpi",
     "text": [
       "Tehtävä on tarkistuslista, jonka agentti käy läpi askel kerrallaan. Malli on tarkistuslista, jonka säilytät ja käynnistät uudelleen ja uudelleen.",
-      "Avaa agentin välilehti <strong>Tehtävät</strong>. Jos tehtävät ovat pois käytöstä, välilehdellä näkyy kytkin <strong>Ota tehtävät käyttöön tälle agentille</strong>. Se on myös välilehdellä <strong>Tarkemmat</strong>. Vain organisaation omistaja tai ylläpitäjä voi kytkeä sen päälle tai pois."
+      "Avaa agentin välilehti <strong>Tehtävät</strong>. Jos tehtävät ovat pois käytöstä, välilehdellä näkyy kytkin <strong>Ota tehtävät käyttöön tälle agentille</strong>. Se on myös välilehdellä <strong>Tarkemmat</strong>. Vain organisaation omistaja tai ylläpitäjä voi kytkeä sen päälle tai pois. Voit käyttää kytkintä uudelleen, kun Nessie on tallentanut valintasi."
     ],
     "steps": [
       "Valitse <strong>Uusi tehtävä</strong>. Kytke päälle <strong>Tallenna mallina</strong>, jos haluat luoda mallin.",
@@ -593,7 +598,7 @@
     "title": "Suorita tehtävä ja seuraa sitä",
     "steps": [
       "Valitse tehtävä listasta avataksesi sen.",
-      "Valitse <strong>Suoritettava kanava</strong> ja paina <strong>Suorita nyt</strong>. Agentin on oltava siinä kanavassa; yksityinen tehtävä suoritetaan vain sinun omassa keskustelussasi sen kanssa.",
+      "Valitse <strong>Suoritettava kanava</strong> ja paina <strong>Suorita nyt</strong>. Agentin on oltava siinä kanavassa; yksityinen tehtävä suoritetaan vain sinun omassa keskustelussasi sen kanssa. Voit käynnistää tehtävän heti vain kanavalla, johon olet liittynyt.",
       "Seuraa vaiheita. Jokainen on tilassa <strong>Odottaa</strong>, <strong>Työn alla</strong>, <strong>Valmis</strong>, <strong>Epäonnistui</strong> tai <strong>Ohitettu</strong>. Voit asettaa vaiheen tilan itse, jos loit tehtävän, omistat agentin tai olet organisaation omistaja tai ylläpitäjä.",
       "Valitse <strong>Avaa ketju</strong> lukeaksesi keskustelun tai <strong>Peruuta tehtävä</strong> pysäyttääksesi sen."
     ],
@@ -605,10 +610,10 @@
     "title": "Käytä mallia ja toista sitä",
     "items": [
       "<strong>Luo tehtävä mallista</strong> aloittaa uuden tehtävän <strong>Aktiivisesta</strong> mallista. Malli voi olla myös <strong>Luonnos</strong> tai <strong>Arkistoitu</strong>.",
-      "<strong>Muokkaa</strong> muuttaa mallia. Se tallentuu kirjoittaessasi. <strong>Arkistoi</strong> poistaa mallin käytöstä.",
-      "<strong>Toista aikataulun mukaan</strong> suorittaa mallin joka tietyn tuntimäärän välein. Valitse <strong>Kanava</strong> ja <strong>Joka (tuntia)</strong> ja valitse sitten <strong>Luo aikataulu</strong>. Organisaation omistajat ja ylläpitäjät voivat tehdä tämän.",
+      "<strong>Muokkaa</strong> muuttaa mallia. Se tallentuu kirjoittaessasi. <strong>Arkistoi</strong> poistaa mallin käytöstä. Jos näkyviin tulee uudempi versio, tarkista se ennen kuin jatkat muokkaamista. Voit toistaa vaiheen ja merkitä jokaisen toiston erikseen tehdyksi.",
+      "<strong>Toista aikataulun mukaan</strong> suorittaa mallin joka tietyn tuntimäärän välein. Valitse <strong>Kanava</strong> ja <strong>Joka (tuntia)</strong> ja valitse sitten <strong>Luo aikataulu</strong>. Organisaation omistajat ja ylläpitäjät voivat tehdä tämän. Tarkista valittu kanava. Jos haluat 90 minuutin välin, kirjoita tuntimääräksi 1,5.",
       "Vain organisaation omistajat ja ylläpitäjät voivat hallita jaettuja malleja. Omia yksityisiä malleja voit muuttaa itse.",
-      "Agentti voi ehdottaa jaettua mallia. Siinä lukee <strong>agentin ehdottama</strong> ja <strong>odottaa hyväksyntää</strong>, kunnes ylläpitäjä vastaa keskustelun kortille. Agentin ehdottama malli omaan yksityiseen työhösi on heti käytettävissä."
+      "Agentti voi ehdottaa jaettua mallia. Siinä lukee <strong>agentin ehdottama</strong> ja <strong>odottaa hyväksyntää</strong>, kunnes ylläpitäjä vastaa keskustelun kortille. Agentin ehdottama malli omaan yksityiseen työhösi on heti käytettävissä. Valitse kortista ”Avaa tehtävät” ja tarkista luonnos ennen vastaamista. Kun muokkaat luonnosta tai arkistoit sen, aiempi tarkistuksen tila poistuu näkyvistä."
     ]
   },
   "phoneApps": {

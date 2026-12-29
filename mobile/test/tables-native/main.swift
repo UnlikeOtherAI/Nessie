@@ -127,6 +127,7 @@ guard case .records(let viewQuery) = view.query else {
 }
 check(viewQuery.order == [TableOrder(field: "name", direction: "asc")], "the view's sort")
 check(view.layout.hiddenColumns == ["done"] && view.layout.footer["spend"] == "sum", "the view's layout")
+checkSavedTableView(view)
 
 let name = TableQueryField(key: "name", name: "Name", style: detail.columns[0].style, reserved: false)
 let email = TableQueryField(key: "email", name: "Email", style: detail.columns[1].style, reserved: false)
@@ -142,7 +143,12 @@ let fields: [String: TableQueryField] = [
 
 let parts = tablePartsFromView(view)
 check(parts.conditionCount == 8, "one for each condition, however grouped")
-check(parts.isNarrowed && parts.isRefined && !tableOffersSaveView(parts, view: view), "a view as it was opened offers nothing to save")
+check(parts.isNarrowed && parts.offersViewExport && !tableOffersSaveView(parts, view: view),
+      "a view as it was opened offers nothing to save")
+check(!TableQueryParts.empty.offersViewExport, "the default view exports the whole table")
+let sortedExport = TableQueryParts(order: [TableOrder(field: "name", direction: "asc")])
+check(sortedExport.offersViewExport && !sortedExport.isNarrowed, "export keeps a sort on all rows")
+check(TableQueryParts(hidden: ["email"]).offersViewExport, "export can omit hidden columns")
 var moved = parts
 moved.order = [TableOrder(field: "email", direction: "desc")]
 check(tableOffersSaveView(moved, view: view), "a changed sort offers Save as a view")
@@ -411,6 +417,7 @@ check(
   "a removed column that can be restored")
 check(history.entries[5].kind == .importRows && history.entries[5].rowCount == 120, "an import")
 check(history.entries[6].kind == .tableCreate && history.entries[6].actor.kind == "system", "who made the table")
+checkImportDirectory()
 let proposal = try decoder.decode(TableImportProposal.self, from: fixture("import-proposal"))
 check(proposal.sheets == ["Venues", "Notes"] && proposal.sheet == "Venues", "a workbook's sheets and the one read")
 check(proposal.columns.map(\.key) == ["seats", "kind", "price"] && proposal.columns.map(\.source) == [0, 1, 2], "the columns a file holds")

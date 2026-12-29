@@ -5,8 +5,10 @@ import { chromium } from 'playwright-core'
 import { createMailFixtures, startMailReaderSession } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
+import { replySourceJourneys } from './reply-source.mjs'
 import { replyAllJourneys } from './reply-all.mjs'
 import { replyEditJourneys } from './reply-edit.mjs'
+import { moveMailJourneys } from './move-mail.mjs'
 
 const artifacts = resolve(process.env.NESSIE_MAIL_READER_ARTIFACTS_DIR || 'e2e/screenshots/mail-reader')
 const picture = pngOf(480, 320, [46, 94, 140])
@@ -195,6 +197,8 @@ try {
       console.log(`PASS ${source} ${width}: HTML, plain links, image/PDF/text previews and exact download bytes`)
     } finally { await context.close() }
   }
+  if (!process.argv.includes('--reply-all-only')) await moveMailJourneys(browser, adminUrl)
+  await replySourceJourneys(browser, adminUrl)
   await replyAllJourneys(browser, adminUrl, artifacts)
   await replyEditJourneys(browser, adminUrl, artifacts)
   console.log(`Evidence: ${artifacts}`)

@@ -21,9 +21,11 @@ import { AgentTemplatePage } from '../../src/pages/admin/AgentTemplatePage'
 import { AgentTemplatesPage } from '../../src/pages/admin/AgentTemplatesPage'
 import { AgentPackageDownload } from '../../src/components/features/agents/page/AgentPackageDownload'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
+import { agentTemplateKeys } from '../../src/facades/agent-templates/keys'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
-import { requestUrl } from '../support/request-url'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -35,13 +37,17 @@ import '../../src/providers/notifications.css'
  * teams get, a check is bound to the content it read, and only clean content
  * publishes. `?at=` is the address to open, `?superAdmin=0` the refused
  * reader, `?check=` what the next safety check says, `?upload=invalid` a
- * package that is refused. Every write lands on `window.__agentTemplates.calls`.
+ * package that is refused. `?read=once` fails the first list or detail read.
+ * Every write lands on `window.__agentTemplates.calls`.
  */
 
 const params = new URLSearchParams(location.search)
 const superAdmin = params.get('superAdmin') !== '0'
 const checkVerdict = params.get('check') ?? 'clean'
 const uploadMood = params.get('upload') ?? 'ok'
+const holdSaves = params.get('save') === 'held'
+let failRead = params.get('read') === 'once'
+let settleSave: ((accepted: boolean) => void) | undefined
 
 const agent = (id: string, name: string, role: string, extra: Record<string, unknown> = {}) => ({
   id, instructions: `You are the ${name}.\n\nYour job: ${role}. Report back to the agent that handed you the work `
@@ -221,6 +227,10 @@ const startCheck = (row: Row) => {
 const route = (method: string, path: string, body?: unknown): unknown => {
   if (method !== 'GET') calls.push({ body, method, path })
   if (!superAdmin) throw new ApiClientError('Platform superuser access required', 'SUPERUSER_REQUIRED', 403)
+  if (failRead && method === 'GET' && path.startsWith('/api/v1/agents/agent-templates')) {
+    failRead = false
+    throw new ApiClientError('Agent templates unavailable', 'UNAVAILABLE', 503)
+  }
   if (path === '/api/v1/agents/agent-templates') {
     const added = [...rows.keys()].filter((key) => !builtInOf(key))
     return { templates: [...BUILT_INS.map((pkg) => pkg.key), ...added].map(summaryOf) }
@@ -255,8 +265,16 @@ const route = (method: string, path: string, body?: unknown): unknown => {
   }
   if (method === 'PUT') {
     const input = body as { package: AgentPackage; revision: number }
-    writeDraft(key, AgentPackageSchema.parse(input.package), input.revision)
-    return detailOf(key)
+    const commit = () => {
+      writeDraft(key, AgentPackageSchema.parse(input.package), input.revision)
+      return detailOf(key)
+    }
+    if (!holdSaves) return commit()
+    return new Promise<boolean>((resolve) => { settleSave = resolve }).then((accepted) => {
+      settleSave = undefined
+      if (!accepted) throw new ApiClientError('The notes could not be saved.', 'FIXTURE', 400)
+      return commit()
+    })
   }
   if (method === 'DELETE') {
     rows.delete(key)
@@ -286,14 +304,16 @@ const fixtureClient = {
 if (params.get('seed') !== 'none') {
   const edited = structuredClone(BUILT_INS[1]!)
   edited.agents[0]!.instructions += '\n\nAlways name the page each fact came from.'
+  if (params.get('tools') === 'apps') {
+    edited.agents[0]!.apps = [{ catalogueKey: 'helpdesk', name: 'Help desk', toolIds: ['read_ticket'] }]
+  }
   writeDraft('researcher', edited, 0)
 }
 
 window.localStorage.setItem('nessie.admin.token', 'agent-templates-e2e')
 window.localStorage.setItem('nessie.admin.token-mode',
   JSON.stringify({ token: 'agent-templates-e2e', mode: 'imported' }))
-window.fetch = async (input, init) => {
-  const url = new URL(requestUrl(input), window.location.origin)
+installAgentFixtureFetch(async (url, init) => {
   if (url.pathname === '/api/auth/me') {
     return Response.json({ data: {
       auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
@@ -337,7 +357,7 @@ window.fetch = async (input, init) => {
     return new Response(new Blob(['PK']), { headers: { 'content-type': 'application/zip' } })
   }
   return Response.json({ data: [] })
-}
+})
 
 /** A doorway followed out of the screens under test lands here, and says where it went. */
 const LeftTo = () => {
@@ -367,7 +387,11 @@ Object.assign(window, { __agentTemplatesRouter: router })
 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent templates fixture root is missing.')
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const queryClient = holdSaves ? createAdminQueryClient() : new QueryClient()
+queryClient.setDefaultOptions({ queries: { retry: false } })
+if (params.get('cached') === '1') {
+  queryClient.setQueryData(agentTemplateKeys.detail('researcher'), detailOf('researcher'))
+}
 
 await initializeLocalization()
 document.documentElement.lang = i18n.language
@@ -377,6 +401,12 @@ createRoot(root).render(
       <ApiClientProvider client={fixtureClient}>
         <WhenSignedIn>
           <ToastProvider>
+            {holdSaves && (
+              <div className="flex gap-3">
+                <button onClick={() => settleSave?.(false)} type="button">Refuse save</button>
+                <button onClick={() => settleSave?.(true)} type="button">Complete save</button>
+              </div>
+            )}
             <RouterProvider router={router} />
           </ToastProvider>
         </WhenSignedIn>

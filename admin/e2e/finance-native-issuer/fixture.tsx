@@ -1,4 +1,5 @@
 import { OrganizationIdSchema, TeamIdSchema } from '@nessie/schemas'
+import { DEFAULT_FINANCE_INVOICE_APPEARANCE, type FinanceInvoiceLogo } from '@nessie/schemas/finance-invoice-appearance'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -23,6 +24,9 @@ localStorage.setItem('nessie.language', language)
 document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'
 const multiEntityMode = params.get('entities') === 'uk-cz'
 const fixture = createIssuerFixture(params.get('state') === 'first')
+// Only the runner with an intercepted logo endpoint supplies an attachment.
+const logo = (window as Window & { __issuerPreviewLogo?: FinanceInvoiceLogo }).__issuerPreviewLogo
+if (fixture.state && logo) fixture.state.appearance = { ...DEFAULT_FINANCE_INVOICE_APPEARANCE, logo }
 const ukFixture = createIssuerFixture(true)
 const czFixture = createIssuerFixture(true)
 if (params.get('state') === 'viewOnly') fixture.actions({ configure: false, createSeries: false })

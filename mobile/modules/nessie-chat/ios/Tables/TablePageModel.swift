@@ -28,8 +28,7 @@ final class TablePageModel: ObservableObject {
 
   /// Which read of the rows is the current one; an answer to an older one is dropped.
   private var read = 0
-  /// The open view and when it last changed; a view changed since is opened again from itself.
-  private var viewStamp = ""
+  private var openedView: TableViewSource?
   /// The parts the rows on screen answer.
   private var shownParts: TableQueryParts?
 
@@ -56,10 +55,11 @@ final class TablePageModel: ObservableObject {
     if detail == nil {
       if let kept = client.keptDetail(tableID) { show(kept, view: view) } else { phase = .loading }
     }
+    let selected = viewID
     do {
       let detail = try await client.detail(tableID)
       guard !Task.isCancelled, client.api.isActive else { return }
-      show(detail, view: view)
+      show(detail, view: selected == viewID ? view : viewID)
     } catch {
       guard !Task.isCancelled, client.api.isActive else { return }
       let sentence = tablesRefusalMessage(tablesRefusalRead(of: error))
@@ -88,35 +88,22 @@ final class TablePageModel: ObservableObject {
     total = nil
     paging = .finished
     rowsLoading = false
-    viewStamp = ""
+    openedView = nil
     phase = .failed(sentence)
   }
 
   private func adopt(_ detail: TableDetail, view routeView: String?) {
-    let wanted = detail.views.first { $0.id == routeView }
-    let next = stamp(of: wanted)
-    guard next != viewStamp else { return }
-    viewStamp = next
-    viewID = wanted?.id
-    parts = tablePartsFromView(wanted)
-  }
-
-  private func stamp(of view: TableView?) -> String {
-    view.map { $0.id + ":" + $0.updatedAt } ?? "all"
+    let next = TableViewSource(detail.views.first { $0.id == routeView })
+    guard next != openedView else { return }
+    openedView = next
+    viewID = next.id
+    parts = next.parts
   }
 
   /// Opens a view, or All rows for nil: its query is what shows.
   func select(view id: String?) {
     guard let detail, id != viewID else { return }
-    viewID = id
-    let wanted = detail.views.first { $0.id == id }
-    viewStamp = stamp(of: wanted)
-    parts = tablePartsFromView(wanted)
-  }
-
-  /// A view whose layout alone changed here: the bar keeps what it has set.
-  func keptLayout(_ view: TableView) {
-    viewStamp = stamp(of: view)
+    adopt(detail, view: id)
   }
 
   /// The query document the parts describe on this table.
@@ -129,13 +116,14 @@ final class TablePageModel: ObservableObject {
   /// takes no rows off the screen. An answer to an older read is dropped.
   func run(_ client: TablesClient, tableID: String) async {
     guard let document else { return }
+    let requested = parts
     read += 1
     let current = read
     let depth = shownParts == parts ? rows.count : 0
     rowsLoading = true
     rowsFailure = nil
     if rows.isEmpty && groups.isEmpty, let kept = client.keptQuery(tableID, document) {
-      show(kept, appended: false)
+      show(kept, appended: false, cached: true)
     }
     do {
       var answer = try await client.query(tableID, document)
@@ -144,7 +132,7 @@ final class TablePageModel: ObservableObject {
         else { break }
         answer = .records(rows: first + page, total: count, cursor: after, columns: columns)
       }
-      guard current == read, !Task.isCancelled, client.api.isActive else { return }
+      guard current == read, requested == parts, !Task.isCancelled, client.api.isActive else { return }
       show(answer, appended: false)
     } catch {
       guard current == read, !Task.isCancelled, client.api.isActive else { return }
@@ -159,6 +147,7 @@ final class TablePageModel: ObservableObject {
         if shownParts != parts {
           rows = []
           groups = []
+          total = nil
           cursor = nil
           paging = .finished
         }
@@ -169,13 +158,13 @@ final class TablePageModel: ObservableObject {
 
   /// Reads the page after the one shown, while more remain.
   func more(_ client: TablesClient, tableID: String) async {
-    guard let document, let cursor, paging == .more else { return }
+    guard let document, let cursor, paging == .more, !rowsLoading, shownParts == parts else { return }
     read += 1
     let current = read
     paging = .loading
     do {
       let answer = try await client.query(tableID, document.next(cursor: cursor))
-      guard current == read, !Task.isCancelled, client.api.isActive else { return }
+      guard current == read, shownParts == parts, !Task.isCancelled, client.api.isActive else { return }
       show(answer, appended: true)
     } catch {
       guard current == read, !Task.isCancelled, client.api.isActive else { return }
@@ -190,8 +179,8 @@ final class TablePageModel: ObservableObject {
     }
   }
 
-  private func show(_ answer: TableQueryResult, appended: Bool) {
-    rowsLoading = false
+  private func show(_ answer: TableQueryResult, appended: Bool, cached: Bool = false) {
+    rowsLoading = cached
     shownParts = parts
     total = answer.total
     switch answer {
@@ -214,23 +203,33 @@ final class TablePageModel: ObservableObject {
     parts.order = tableKeptOrder(parts.order, available: liveKeys)
   }
 
-  /// How many rows "Delete N rows" would take: a narrowed list of records, for someone who may edit.
-  var deletable: Int? {
-    guard detail?.access.canEdit == true, detail?.table.deletedAt == nil, parts.summary == nil,
-      parts.isNarrowed, !rowsLoading, let total, total > 0
+  func exportTotal(_ view: TableExportView) -> Int? {
+    shownParts == view.parts && !rowsLoading && rowsFailure == nil ? total : nil
+  }
+
+  func canSelectRows(search: String) -> Bool {
+    parts.summary == nil && search == parts.search && shownParts == parts
+      && !rowsLoading && rowsFailure == nil && !rows.isEmpty
+  }
+
+  /// A previous result or a saved read cannot supply a delete target.
+  func deletion(search: String, selection: TableRowSelection?) -> TableRowDeletion? {
+    guard detail?.access.canEdit == true, detail?.table.deletedAt == nil,
+      canSelectRows(search: search)
     else { return nil }
-    return total
+    return TableRowDeletion(
+      viewID: viewID, parts: parts, shown: shownParts, search: search, selection: selection, total: total)
   }
 
   /// Deletes every row the filter and the search select, if they still number what was confirmed.
   /// Answers the sentence to show.
-  func deleteMatching(_ client: TablesClient, tableID: String, expected: Int) async -> String {
+  func deleteMatching(_ client: TablesClient, tableID: String, target: TableRowDeletion) async -> String {
     guard let key = detail?.table.key else { return tablesText("save.noAnswer") }
-    let filter = parts.filter ?? .field(TableFieldPredicate(field: "id", comparison: .isNotNull))
+    let filter = target.parts.filter ?? .field(TableFieldPredicate(field: "id", comparison: .isNotNull))
     var body: [String: Any] = [
-      "table": key, "mode": "deleteWhere", "where": filter.wire, "expectedCount": expected
+      "table": key, "mode": "deleteWhere", "where": filter.wire, "expectedCount": target.count
     ]
-    if !parts.trimmedSearch.isEmpty { body["search"] = parts.trimmedSearch }
+    if !target.parts.trimmedSearch.isEmpty { body["search"] = target.parts.trimmedSearch }
     do {
       let answer = try await client.write(tableID, body)
       await load(client, tableID: tableID, view: viewID)

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Stay on Availability when a computer cannot be loaded",
+  "changes": [
+    "On the web, a link to Availability keeps that tab selected. If loading fails, choose Retry to check your access and reload the settings.",
+    "If the computer is no longer available, the tab tells you so."
+  ]
+}

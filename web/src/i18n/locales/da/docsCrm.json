@@ -8,7 +8,7 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> lister alle. Åbn rækken for at vise hvert livscyklustrin for sig.",
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> viser alle personer. Brug pilen ved siden af navnet for at se livscyklustrinnene. Hvis der ikke er nogen, forklarer menuen hvorfor.",
       "Under <strong>Kontakter</strong> finder du også <strong>Ikke i dit CRM endnu</strong>, <strong>Kontaktformularer</strong>, dine <strong>Lister</strong> og, når der er nogen, <strong>Forslag til sammenlægning</strong>.",
       "<strong>Clients</strong> › <strong>Virksomheder</strong> har <strong>Alle</strong> for firmaer og <strong>Lokationer</strong> for deres butikker, kontorer og adresser.",
       "I en samtale har kundens oplysninger ved siden af <strong>Åbn person</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Før du begynder",
     "items": [
-      "Dit teams CRM er DeepCRM, automatisk forbundet til dit team. Hvis en side siger, at kundeposter ikke er sat op, trykker en teamejer eller administrator på <strong>Tjek CRM-forbindelse</strong>, som åbner DeepCRM-appens side."
+      "Dit teams CRM er DeepCRM, automatisk forbundet til dit team. Hvis en side siger, at kundeposter ikke er sat op, trykker en teamejer eller administrator på <strong>Tjek CRM-forbindelse</strong>, som åbner DeepCRM-appens side. Kalenderen viser også denne besked, hvis du søger efter en kunde, før teamets kundekartotek er sat op."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Saml personer i lister",
     "text": [
-      "En liste er en navngiven gruppe kontakter til ét formål, fx workshop-gæster eller en ringeliste. En kontakt kan være på flere lister, og alle i dit team ser dem. Tryk på <strong>+</strong> ved siden af <strong>Kontakter</strong> › <strong>Ny liste</strong>, giv den et <strong>Navn</strong>, og tryk på <strong>Opret liste</strong>. Tilføj personer med <strong>Tilføj til liste</strong> på deres rækker.",
+      "En liste er en navngiven gruppe kontakter til ét formål, fx workshop-gæster eller en ringeliste. En kontakt kan være på flere lister, og alle i dit team ser dem. Tryk på <strong>+</strong> ved siden af <strong>Kontakter</strong> › <strong>Ny liste</strong>, giv den et <strong>Navn</strong>, og tryk på <strong>Opret liste</strong>. Tilføj personer med <strong>Tilføj til liste</strong> på deres rækker. På nettet kan du vælge listens navn for at ændre det. Tryk på Enter for at gemme eller Esc for at annullere.",
       "En listes side er, hvor du starter et <newsletters>nyhedsbrev</newsletters> eller en <outreach>outreach-batch</outreach> til den. Sletter du en liste, bliver alle i den som kontakter."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Åbn en person fra <strong>Personer</strong>. <strong>Oversigt</strong> viser, hvem de er, deres opfølgninger, den seneste note og deres relationer. <strong>Tidslinje</strong> er historikken: tryk på <strong>Tilføj note</strong>, eller <strong>Registrér interaktion</strong> for et opkald, et møde eller en mail. <strong>Samtaler</strong> lister hver samtale med dem på tværs af kanaler, og <strong>Detaljer</strong> rummer deres felter.",
       "Tryk på <strong>Tilføj opfølgning</strong> for noget, der skal gøres senere. Det vises under <strong>Kunder</strong> › <strong>Opgaver</strong>.",
-      "Når du knytter en adresse til en post, kan du se flere resultater eller oprette en post direkte i søgningen."
+      "Når du knytter en adresse til en post, kan du se flere resultater eller oprette en post direkte i søgningen. Når du tilknytter eller fletter kontakter, forsvinder de tidligere resultater, så snart du ændrer søgningen. Hvis søgningen mislykkes, kan du prøve igen.",
+      "Hvis de tilknyttede mailadresser eller telefonnumre ikke indlæses, kan du prøve igen på personens profil. De øvrige felter er stadig synlige."
     ],
     "figure": {
       "alt": "En persons post i CRM’et, med deres oplysninger, livscyklustrin, opfølgninger og seneste note.",
@@ -61,19 +62,19 @@
     "text": [
       "Gå til <strong>Virksomheder</strong> › <strong>Alle</strong>, og tryk på <strong>Tilføj virksomhed</strong>. En virksomhedspost har <strong>Detaljer</strong>, <strong>Næste skridt</strong> og <strong>Relationer</strong>. Når dit CRM har de tilsvarende posttyper sat op, viser <strong>Personer</strong> og <strong>Lokationer</strong> dens medarbejdere og adresser. Under <strong>Lokationer</strong> optager <strong>Tilføj lokation</strong> en butik, et kontor eller en adresse.",
       "Hvis <strong>Lokationer</strong> viser, at dit teams CRM endnu ikke er sat op til dem, så bed en ejer eller administrator af teamet om at åbne <strong>Clients</strong>. Derefter bliver opsætningen færdig automatisk.",
-      "Brug knapperne under listen til at se flere virksomheder og lokationer i dit team.",
-      "Åbn <strong>Relationer</strong> for at se eller forbinde eksisterende poster. Hver <strong>Relation</strong> læses som én sætning, der viser, hvem der hører til hvem: <strong>Kontakter → arbejder hos → Harbour Bakery</strong>. Tryk på <strong>Vælg fra Kontakter</strong>, vælg personen, og kontrollér <strong>Dette vil forbinde</strong>, før du trykker på <strong>Forbind post</strong>. <strong>Skift</strong> åbner søgningen igen; <strong>Annullér</strong> lukker den uden at tilføje en forbindelse. Nogle relationer lader dig vælge en posttype først. <strong>Fjern forbindelse</strong> fjerner kun forbindelsen og beholder posten. Relationsnavne og posttyper kommer fra dit CRM. Definitioner med identiske navne holder adskilte forbindelser; kontrollér posterne forbundet nedenfor, og spørg en CRM-administrator, hvis du er i tvivl om, hvilken definition du skal bruge. For at gennemse alle poster af den aktuelle type, åbn <strong>Detaljer</strong> → <strong>Åbn postregister</strong>."
+      "Brug knapperne under listen til at se flere virksomheder og lokationer i dit team. Hvis listen ikke indlæses, kan du prøve igen uden at miste din søgning.",
+      "Åbn <strong>Relationer</strong> for at se eller forbinde eksisterende poster. Hver <strong>Relation</strong> læses som én sætning, der viser, hvem der hører til hvem: <strong>Kontakter → arbejder hos → Harbour Bakery</strong>. Tryk på <strong>Vælg fra Kontakter</strong>, vælg personen, og kontrollér <strong>Dette vil forbinde</strong>, før du trykker på <strong>Forbind post</strong>. <strong>Skift</strong> åbner søgningen igen; <strong>Annullér</strong> lukker den uden at tilføje en forbindelse. Nogle relationer lader dig vælge en posttype først. <strong>Fjern forbindelse</strong> fjerner kun forbindelsen og beholder posten. Relationsnavne og posttyper kommer fra dit CRM. Definitioner med identiske navne holder adskilte forbindelser; kontrollér posterne forbundet nedenfor, og spørg en CRM-administrator, hvis du er i tvivl om, hvilken definition du skal bruge. For at gennemse alle poster af den aktuelle type, åbn <strong>Detaljer</strong> → <strong>Åbn postregister</strong>. Hvis søgningen i CRM mislykkes, kan du prøve igen med samme tekst og posttype. Forbindelsen ændres ikke."
     ]
   },
   "tidy": {
     "title": "Hold posterne ryddelige",
     "items": [
-      "<strong>Ikke i dit CRM endnu</strong> lister personer, der skrev til dig, men ikke har en post. Tryk på <strong>Forbind</strong> for at knytte dem til den rigtige person, eller <strong>Opret person</strong>.",
-      "Åbn <strong>Foreslåede fletninger</strong> under <strong>Kontakter</strong>, eller brug kortet på <strong>Dashboard</strong>. Kontrollér, hvorfor posterne blev matchet, f.eks. et fælles telefonnummer, en mailadresse eller et navn. <strong>Flet</strong> åbner en gennemgang, hvor du vælger, hvilken kontakt der skal beholdes. <strong>Fortryd fletning</strong> ophæver en fletning. <strong>Link</strong> åbner kontakten, så du kan vælge dens CRM-post. Afvis et forslag for at fjerne det fra den åbne liste.",
+      "<strong>Ikke i dit CRM endnu</strong> lister personer, der skrev til dig, men ikke har en post. Tryk på <strong>Forbind</strong> for at knytte dem til den rigtige person, eller <strong>Opret person</strong>. På nettet forsvinder de tidligere resultater, så snart du starter en ny søgning eller ændrer et filter.",
+      "Åbn <strong>Foreslåede fletninger</strong> under <strong>Kontakter</strong>, eller brug kortet på <strong>Dashboard</strong>. Kontrollér, hvorfor posterne blev matchet, f.eks. et fælles telefonnummer, en mailadresse eller et navn. <strong>Flet</strong> åbner en gennemgang, hvor du vælger, hvilken kontakt der skal beholdes. <strong>Fortryd fletning</strong> ophæver en fletning. <strong>Link</strong> åbner kontakten, så du kan vælge dens CRM-post. Afvis et forslag for at fjerne det fra den åbne liste. Find forslaget blandt de afviste forslag for at åbne det igen.",
       "Når en kunde nævner en ny oplysning i en besked — en ny kollega, et telefonnummer — tilbyder en blok <strong>Fundet i denne besked</strong> at tilføje den. Tryk på <strong>Tilføj</strong>, eller afvis den.",
       "<strong>Felter</strong>, øverst under Personer og Virksomheder, lader en teamejer eller administrator tilføje brugerdefinerede felter som et medlemsnummer eller en kontraktdato.",
       "Åbn en person eller virksomhed, og vælg <strong>Slet</strong> fra sidehandlingerne (under <strong>Mere</strong> på smalle skærme). Bekræft for at fjerne den fra aktive visninger uden at slette den. Relationsregler kan blokere sletning eller også fjerne beslægtede poster og forbindelser. Noter er uafhængige poster: brug <strong>Åbn post</strong> på en tidslinjepost for at slette den særskilt.",
-      "For at gendanne en person, åbn <strong>Personer</strong> → <strong>Slettede</strong>. Virksomheds- og andre postregistre har <strong>Vis poster</strong> → <strong>Slettede</strong>. Åbn posten, og vælg <strong>Gendan</strong>. Genindlæsning beholder den valgte visning. DeepCRM tjekker din aktuelle tilladelse og kan afvise en gendannelse, der konflikter med aktuelle poster eller forbindelser.",
+      "For at gendanne en person, åbn <strong>Personer</strong> → <strong>Slettede</strong>. Virksomheds- og andre postregistre har <strong>Vis poster</strong> → <strong>Slettede</strong>. Åbn posten, og vælg <strong>Gendan</strong>. Genindlæsning beholder den valgte visning. DeepCRM tjekker din aktuelle tilladelse og kan afvise en gendannelse, der konflikter med aktuelle poster eller forbindelser. Hvis der ikke er nogen resultater, kan du rydde søgefeltet for at se alle slettede poster. Hvis der er et problem med CRM-opsætningen, fortæller beskeden, hvem der kan løse det.",
       "Beder CRM’et om bekræftelse, så gennemgå den, før du trykker på <strong>Bekræft</strong>. Lukning holder den ventende handling tilgængelig i denne browserfane efter genindlæsning. Går et svar tabt, så brug <strong>Tjek post</strong>; Nessie læser den oprindelige post uden at gentage ændringen. Et ukendt resultat forbliver ukendt, indtil det kan kontrolleres.",
       "En CRM-anmodning, der kræver en anden administrators godkendelse, bliver her blokeret, også efter genindlæsning. Denne side kan ikke genoptage den godkendelse, fordi dens fortsættelse ikke blev gemt. Bed en berettiget CRM-administrator om at gennemgå posten separat. <strong>Tjek post</strong> læser kun postens aktuelle tilstand; den godkender ikke anmodningen."
     ]

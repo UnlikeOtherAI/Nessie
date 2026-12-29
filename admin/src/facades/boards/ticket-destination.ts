@@ -16,8 +16,10 @@ export type TicketDestination = {
   boardId: string | null
 }
 
-export const ticketDestinationStorageKey = (organizationId: string, userId: string): string =>
-  `nessie.ticketDestination.${organizationId}.${userId}`
+// A board shared with two teams may be selected independently in each one.
+// An older, organisation-wide preference cannot tell us which team chose it.
+export const ticketDestinationStorageKey = (organizationId: string, teamId: string, userId: string): string =>
+  `nessie.ticketDestination.${organizationId}.${teamId}.${userId}`
 
 export const parseStoredTicketDestination = (value: unknown): TicketDestination | null => {
   if (!value || typeof value !== 'object') return null
@@ -31,9 +33,12 @@ export const parseStoredTicketDestination = (value: unknown): TicketDestination 
  * `viewerCanWrite` is not explicitly false (an older API build that omits the
  * field falls back to active projects).
  */
-export const writableTicketProjects = <T extends { archivedAt?: string | null; viewerCanWrite?: boolean }>(
-  projects: readonly T[],
-): T[] => projects.filter((project) => project.viewerCanWrite !== false && !project.archivedAt)
+type TicketProject = { archivedAt?: string | null; viewerCanWrite?: boolean }
+export const canCreateTicketIn = (project: TicketProject): boolean =>
+  project.viewerCanWrite !== false && !project.archivedAt
+
+export const writableTicketProjects = <T extends TicketProject>(projects: readonly T[]): T[] =>
+  projects.filter(canCreateTicketIn)
 
 /**
  * The project the dialog starts on: the remembered one while the person can

@@ -4,7 +4,7 @@
     "find": {
       "title": "Hol találja",
       "items": [
-        "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az első oszlopában az <strong>Adattáblák</strong> lehetőséget. Egy projekt saját adattáblái abban a projektben vannak: nyissa meg annak a <strong>Dokumentumok</strong> részét, és a tetején válassza az <strong>Adattáblák</strong> lehetőséget.",
+        "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az első oszlopában az <strong>Adattáblák</strong> lehetőséget. Egy projekt saját adattáblái abban a projektben vannak: nyissa meg annak a <strong>Dokumentumok</strong> részét, és a tetején válassza az <strong>Adattáblák</strong> lehetőséget. Ha a meglévő vagy a nemrég törölt táblázatok listája nem töltődik be, próbálja meg újra ugyanazon az oldalon.",
         "A Dokumentumokban egy megnyitott spreadsheet, CSV- vagy Excel-fájl műveletei között ott van a <strong>Tábla készítése ebből</strong>. Ez az importálást megnyitja, a fájllal már kiválasztva.",
         "Amikor egy ügynök beszélgetésben tábla létrehoz vagy módosít, <strong>Tábla megnyitása</strong> gombbal ellátott kártyát küld."
       ]
@@ -24,7 +24,7 @@
         "Nyomja meg a <strong>Tábla létrehozása</strong> gombot. A tábla három oszloppal nyílik meg, amelyeket átnevezhet vagy eltávolíthat: Név, Jegyzetek és Kész."
       ],
       "after": [
-        "A csapata első táblájának elkészítése néhány másodperccel tovább tart, amíg a Nessie a <strong>Adattáblák előkészítése a csapata számára…</strong> üzenetet mutatja. Senkinek nem kell semmit megnyomnia."
+        "A csapata első táblájának elkészítése néhány másodperccel tovább tart, amíg a Nessie a <strong>Adattáblák előkészítése a csapata számára…</strong> üzenetet mutatja. Senkinek nem kell semmit megnyomnia. Ha sikertelen beállítás után tér vissza, az „Újrapróbálkozás” gombbal új űrlapot nyithat meg."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Nyissa meg az <strong>Adattáblák</strong> részt a Dokumentumokban, és nyomja meg az <strong>Importálás</strong> gombot, vagy használja a <strong>Tábla készítése ebből</strong> lehetőséget egy fájlon a Dokumentumokban.",
         "A <strong>Hol van a lista?</strong> alatt válassza a <strong>Fájl feltöltése</strong> lehetőséget CSV- vagy Excel-fájlhoz, vagy a <strong>Választás a Dokumentumokból</strong> lehetőséget. Több munkalapos Excel-fájlnál a <strong>Melyik munkalap?</strong> alatt válasszon egyet.",
-        "A <strong>Oszlopok ellenőrzése</strong> alatt nézze át az egyes oszlopokat: belevegye-e, a nevét és a típusát, három mintaértékkel. A Nessie az értékekből típust javasol, és megmondja, miért, például „Minden érték dátum, így dátum szerint rendezhető.” Módosítson mindent, ami nem helyes. A széles fájloknál a <strong>Mind belevétele</strong>, az <strong>Egyik sem</strong> és az <strong>Oszlop keresése</strong> segít. Ha a fájlban nincs fejlécsor, kapcsolja ki az <strong>Az első sor a fejléc</strong> kapcsolót. Ekkor az első sor is sorként kerül be, az oszlopok neve pedig Oszlop 1, Oszlop 2 és így tovább, amíg át nem nevezi őket.",
+        "A <strong>Oszlopok ellenőrzése</strong> alatt nézze át az egyes oszlopokat: belevegye-e, a nevét és a típusát, három mintaértékkel. A Nessie az értékekből típust javasol, és megmondja, miért, például „Minden érték dátum, így dátum szerint rendezhető.” Módosítson mindent, ami nem helyes. A széles fájloknál a <strong>Mind belevétele</strong>, az <strong>Egyik sem</strong> és az <strong>Oszlop keresése</strong> segít. Ha a fájlban nincs fejlécsor, kapcsolja ki az <strong>Az első sor a fejléc</strong> kapcsolót. Ekkor az első sor is sorként kerül be, az oszlopok neve pedig Oszlop 1, Oszlop 2 és így tovább, amíg át nem nevezi őket. A fejlécsor beállítását az importálás indításáig módosíthatja.",
         "Add meg a <strong>Táblázat nevét</strong>, válaszd ki, ki láthatja és módosíthatja, majd nyomd meg a sorszámot mutató <strong>Importálás</strong> gombot. Korlátozott dokumentumból való importálás előtt ellenőrizd a táblázat közönségét.",
         "Az importálás közben elhagyhatja az oldalt. Ha elveszíti a csapathoz való hozzáférését, az importálás leáll. A már importált sorok a táblázatban maradnak."
       ],
       "after": [
-        "Amikor az importálás befejeződik, ellenőrizd, hány sort importált vagy hagyott ki, majd válaszd a <strong>Táblázat megnyitása</strong> lehetőséget."
+        "Ha a dokumentumterek vagy a bennük lévő fájlok nem töltődnek be, próbáld újra ugyanabban a választóablakban. Amikor az importálás befejeződik, ellenőrizd, hány sort importált vagy hagyott ki, majd válaszd a <strong>Táblázat megnyitása</strong> lehetőséget. Ha nem töltődik be az előnézet, a céltáblázat vagy az importálás állapota, próbáld újra. Ezzel nem indítasz újabb importálást. Ha a mobilalkalmazásban bezárja az előnézetet, majd újra megnyitja az importálást, válassza ki ismét a fájlt."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Sorok és oszlopok szerkesztése",
       "items": [
-        "<strong>Cellák.</strong> Kattintson egy cellára a kijelöléséhez. Gépeljen, nyomjon Entert, vagy kattintson duplán a szerkesztéshez. Az Enter mentés után lefelé lép, a Tab mentés után jobbra, az Escape pedig az eredeti értéken hagyja. A másolás és beillesztés egy cellára és cellatartományra egyaránt működik.",
-        "<strong>Sorok.</strong> Az <strong>Sor hozzáadása</strong> új sort ad, és a kurzort annak első cellájába helyezi. Jelöljön be sorokat a bal oldali oszlopban, ha együtt szeretné törölni vagy exportálni őket.",
-        "<strong>Oszlopok.</strong> A fejléc végén lévő <strong>+</strong> új oszlopot ad. Minden oszlop menüjéből rendezhet, szűrhet, elrejthet, mellé szúrhat oszlopot, szerkeszthet vagy eltávolíthat. Egy oszlop áthelyezéséhez húzza a fejlécét, szélesítéséhez pedig a szélét.",
+        "<strong>Cellák.</strong> Kattintson egy cellára a kijelöléséhez. Gépeljen, nyomjon Entert, vagy kattintson duplán a szerkesztéshez. Az Enter mentés után lefelé lép, a Tab mentés után jobbra, az Escape pedig az eredeti értéken hagyja. A másolás és beillesztés egy cellára és cellatartományra egyaránt működik. Ha gépelés közben a sor máshová kerül, a módosítás is vele együtt mozog. Ha frissítéskor a kijelölt cellatartomány részekre bomlik, a kijelölés megszűnik. A webes alkalmazásban a szűrő megnyitásakor a rendszer menti a cella módosítását, ha az érték érvényes.",
+        "<strong>Sorok.</strong> Az <strong>Sor hozzáadása</strong> új sort ad, és a kurzort annak első cellájába helyezi. Jelöljön be sorokat a bal oldali oszlopban, ha együtt szeretné törölni vagy exportálni őket. Az első cellában lévő jelölőnégyzet üres marad, amíg be nem jelöli. Akkor is kitölthet új sort, ha a keresés nem ad találatot. Az új sor a további sorok betöltése közben is látható marad.",
+        "Ha a weben az új sor mentése közben egy másik sort kezdesz szerkeszteni, a kurzor a szerkesztett mezőben marad.",
+        "iOS-en és Androidon a törlés megerősítését kérő ablak bezárul, ha megváltozik a keresés, a nézet vagy a kijelölt sorok köre.",
+        "<strong>Oszlopok.</strong> A fejléc végén lévő <strong>+</strong> új oszlopot ad. Minden oszlop menüjéből rendezhet, szűrhet, elrejthet, mellé szúrhat oszlopot, szerkeszthet vagy eltávolíthat. Egy oszlop áthelyezéséhez húzza a fejlécét, szélesítéséhez pedig a szélét. Az oszlop átnevezéséhez kattintson a nevére. Az itt beírt vagy beillesztett szöveg nem módosítja a kijelölt cellákat.",
         "<strong>Típusok.</strong> Egy oszlop lehet Szöveg, Hosszú szöveg, Szám, Egész szám, Igen/Nem, Dátum, Dátum és idő, Választás, E-mail, Hivatkozás vagy Telefon. A <strong>Nem lehet üres</strong> és a <strong>Nincs duplikáció</strong> két kapcsoló az oszlop beállításaiban.",
-        "<strong>Az nem illő érték</strong> a cellát nyitva tartja, alatta az okkal, például „Ez nem szám.”",
+        "<strong>Az nem illő érték</strong> a cellát nyitva tartja, alatta az okkal, például „Ez nem szám.” Telefonon javítsa ki az értéket ugyanabban a mezőben, majd a mentéshez koppintson egy másik mezőre. A webes felületen a szűrő vagy a nézet módosítása előtt javítsd ki az értéket, vagy nyomd meg az Escape billentyűt.",
         "<strong>Az oszlop típusának módosítása</strong> először megmondja, hogy minden érték átalakítható-e, vagy hányan üresek lesznek, a <strong>Ezek a sorok megjelenítése</strong> lehetőséggel, hogy megnézhesse őket.",
         "<strong>Valaki más előbb módosította a sort.</strong> A cella a legutóbbi értéket mutatja, és egy üzenet megnevezi, ki módosította. A <strong>Saját használata</strong> visszaállítja az Ön értékét."
       ]
@@ -89,7 +91,7 @@
         "A <strong>Rendezés</strong> a sorokat legfeljebb három oszlop szerint rendezi.",
         "Az <strong>Oszlopok</strong> megjeleníti és elrejti az oszlopokat.",
         "Az <strong>Összegzés</strong> a sorokat egy-három oszlop szerint csoportosítja, és minden csoporthoz megmutatja a <strong>Sorok száma</strong> értéket, valamint, ha kéri, az összegeket, átlagokat, a legkisebb vagy legnagyobb értéket, vagy azt, hány különböző érték van egy oszlopban. Kattintson egy csoportra a sorai megtekintéséhez.",
-        "A <strong>Keresés ebben a táblában</strong> azokat a sorokat találja meg, amelyekben valamely szöveges oszlop tartalmazza, amit beír.",
+        "A <strong>Keresés ebben a táblában</strong> azokat a sorokat találja meg, amelyekben valamely szöveges oszlop tartalmazza, amit beír. A keresés vagy a szűrő módosításakor megszűnik a sorok kijelölése.",
         "A rács alatti sor minden oszlophoz megjelenítheti az összeget: <strong>Összesítő hozzáadása</strong>, majd válassza a Kitöltött, Üres, Különböző értékek, Összeg, Átlag, Legkisebb vagy Legnagyobb lehetőséget. A szűrő és a keresés által megjelenített sorokat számolja.",
         "<strong>Dátumok szűrőben.</strong> Egy dátumoszlop lehet még <strong>ezen a héten</strong>, <strong>ebben a hónapban</strong>, <strong>az elmúlt hónapban</strong> vagy <strong>az elmúlt… napban</strong> is.",
         "<strong>Dátumok összesítésben.</strong> Ha dátumoszlop szerint csoportosít, válassza a <strong>naponként</strong>, <strong>hetenként</strong>, <strong>havonként</strong> vagy <strong>évenként</strong> lehetőséget. Alapértelmezésben havonként indul."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Nézet mentése",
       "text": [
-        "Amikor szűrés, rendezés vagy összegzés van beállítva, a sávban megjelenik a <strong>Mentés nézetként</strong>. Adjon a nézetnek nevet, például „Kutatandó”. Fülként jelenik meg a rács felett, az <strong>Összes sor</strong> mellett, mindenki számára, aki láthatja a táblát. A nézet menüjével átnevezheti, frissítheti a jelenleg látható beállításokkal, vagy törölheti. A nézet törlése soha nem töröl sorokat."
+        "Amikor szűrés, rendezés vagy összegzés van beállítva, a sávban megjelenik a <strong>Mentés nézetként</strong>. Adjon a nézetnek nevet, például „Kutatandó”. Fülként jelenik meg a rács felett, az <strong>Összes sor</strong> mellett, mindenki számára, aki láthatja a táblát. A nézet menüjével átnevezheti, frissítheti a jelenleg látható beállításokkal, vagy törölheti. A nézet törlése soha nem töröl sorokat. Válts másik lapra, majd térj vissza a nézet mentett szűrőinek és keresésének visszaállításához.",
+        "A keresés, a szűrők és a rendezés megmaradnak, ha átnevezed a nézetet, módosítod egy oszlop szélességét vagy összeget adsz hozzá. A nézet mentése vagy frissítése után a mentett keresést mindenki láthatja, aki megnyithatja a táblázatot."
       ]
     },
     "export": {
       "title": "Exportálás",
       "steps": [
-        "Nyissa meg a tábla <strong>Továbbiak</strong> menüjét, és válassza az <strong>Exportálás</strong> lehetőséget, vagy kérdés után nyomja meg az <strong>Ezek a sorok exportálása</strong> gombot.",
-        "Válassza a megjelenő sorokat vagy az egész táblát, valamint az Excelt vagy a CSV-t.",
+        "Nyissa meg a tábla <strong>Továbbiak</strong> menüjét, és válassza az <strong>Exportálás</strong> lehetőséget, vagy kérdés után nyomja meg az <strong>Ezek a sorok exportálása</strong> gombot. A megjelenített sorok exportálásakor a Nessie az exportálási ablak megnyitásakor érvényes keresést és szűrőket használja.",
+        "Válassza a megjelenő sorokat vagy az egész táblát, valamint az Excelt vagy a CSV-t. Válassza a megjelenített sorokat a rendezési sorrend megtartásához és a rejtett oszlopok kihagyásához. Ha a kijelölés túl nagy, jelölj ki kevesebb sort, vagy szűrd a táblázatot, és exportáld a megjelenő sorokat.",
         "Nyomja meg az <strong>Exportálás</strong> gombot. A fájl letöltődik; nagy fájlnál előbb a <strong>A fájl előkészítése…</strong> üzenet látszik."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "A tábla az egész csapaté, hacsak nem korlátozta egy projektre. Ekkor azt láthatja mindenki, aki az adott projektet láthatja: nyilvános projektnél a csapat minden tagja, védettnél a projekt tagjai és a szervezet tulajdonosai és adminisztrátorai.",
         "Aki láthatja a táblát, az sorait és oszlopait is módosíthatja. Az előzmények és a visszavonás a biztonsági háló.",
-        "Annak módosításához, hogy ki láthatja a táblát, nyissa meg a tábla <strong>Továbbiak</strong> menüjét, válassza a <strong>Tábla beállításai</strong> lehetőséget, és módosítsa a <strong>Ki láthatja és módosíthatja</strong> beállítást. Egy projekt tábláját az egész csapatnak csak az a személy nyithatja meg, aki az adott projektet módosíthatja, és ezt csak személy teheti meg, soha nem ügynök.",
+        "Annak módosításához, hogy ki láthatja a táblát, nyissa meg a tábla <strong>Továbbiak</strong> menüjét, válassza a <strong>Tábla beállításai</strong> lehetőséget, és módosítsa a <strong>Ki láthatja és módosíthatja</strong> beállítást. Egy projekt tábláját az egész csapatnak csak az a személy nyithatja meg, aki az adott projektet módosíthatja, és ezt csak személy teheti meg, soha nem ügynök. Ha egy projektre szeretné korlátozni a hozzáférést, válassza ki a nevét a listából. A lista megnyitása nem változtat a hozzáférésen.",
         "Az a tábla, amelyet valaki nem láthat, nem jelenik meg a listájában. A csapatok soha nem látják egymás tábláit."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "A <strong>Dokumentumok</strong> részben nyissa meg az <strong>Adattáblák</strong> részt, írja be a <strong>Adattábla keresése név szerint</strong> mezőbe a nevet, majd nyissa meg a táblát.",
         "Az átnevezéshez nyomja meg a nevét a tetején, írja be az újat, és nyomja meg az Enter billentyűt. A név a <strong>Továbbiak</strong> → <strong>Tábla beállításai</strong> menüpontban is módosítható.",
-        "Ha valakit a táblához szeretne irányítani, válassza a <strong>Továbbiak</strong> → <strong>Hivatkozás másolása</strong> lehetőséget. A megnyitáshoz továbbra is szüksége van a tábla eléréséhez.",
+        "Ha valakit a táblához szeretne irányítani, válassza a <strong>Továbbiak</strong> → <strong>Hivatkozás másolása</strong> lehetőséget. A megnyitáshoz továbbra is szüksége van a tábla eléréséhez. A hivatkozás a kiválasztott mentett nézetet nyitja meg a csapat táblázataiban. A nem mentett kereséseket és szűrőmódosításokat nem tartalmazza.",
         "A törléshez válassza a <strong>Továbbiak</strong> → <strong>Tábla törlése</strong> lehetőséget, és erősítse meg."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Visszavonás és előzmények",
       "items": [
-        "A törölt sorok, az eltávolított oszlopok és a törölt táblák 30 napig megmaradnak, és visszaállíthatók, függetlenül attól, hogy személy vagy ügynök törölte őket.",
-        "Az <strong>Előzmények</strong> a tábla <strong>Továbbiak</strong> menüjében minden változást felsorol, a legújabbal kezdve: ki mit és mikor módosított. A törölt sorokhoz vagy eltávolított oszlophoz tartozó bejegyzésnél van <strong>Visszaállítás</strong>. A korábbi módosításokat az előzmények alján található gombbal töltheti be.",
+        "A törölt sorok, az eltávolított oszlopok és a törölt táblák 30 napig megmaradnak, és visszaállíthatók, függetlenül attól, hogy személy vagy ügynök törölte őket. Ha csak néhány sort lehet visszaállítani, a Nessie megjeleníti a visszaállított sorok számát és a hiba okát.",
+        "Az <strong>Előzmények</strong> a tábla <strong>Továbbiak</strong> menüjében minden változást felsorol, a legújabbal kezdve: ki mit és mikor módosított. A törölt sorokhoz vagy eltávolított oszlophoz tartozó bejegyzésnél van <strong>Visszaállítás</strong>. A korábbi módosításokat az előzmények alján található gombbal töltheti be. Ha egy sor vagy a korábbi módosítások nem töltődnek be, próbálja meg újra ugyanott. A már megjelenített bejegyzések láthatók maradnak.",
         "A <strong>Nemrég törölt</strong> az Adattáblák listája alatt jelenik meg, ha van benne valami, és a törölt táblákat listázza <strong>Visszaállítás</strong> gombbal. A szervezet tulajdonosai és adminisztrátorai a <strong>Végleges törlés mindenhonnan</strong> lehetőséget is használhatják, amelyet nem lehet visszavonni."
       ]
     },

@@ -1,7 +1,7 @@
 import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import { useState, type FormEvent } from 'react'
-import { CHANNEL_WEBHOOK_LIMIT, CHANNEL_WEBHOOK_NAME_MAX } from '@nessie/schemas'
+import { CHANNEL_WEBHOOK_LIMIT, CHANNEL_WEBHOOK_NAME_MAX, type ChannelWebhookWithUrl } from '@nessie/schemas'
 
 import { useChannelWebhooks, useCreateChannelWebhook } from '../../../../facades/channels/webhooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -11,7 +11,7 @@ import { FormError } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
-import { DetailsWebhookRow, type RevealedWebhookAddress } from './DetailsWebhookRow'
+import { DetailsWebhookRow } from './DetailsWebhookRow'
 
 /**
  * Details › Webhooks: addresses other tools post alerts to, each request one
@@ -27,7 +27,7 @@ export const DetailsWebhooks = ({ channel }: { channel: ChannelRecord }) => {
   const webhooks = useChannelWebhooks(channel.id, canManage)
   const create = useCreateChannelWebhook(channel.id)
   const [name, setName] = useState('')
-  const [revealed, setRevealed] = useState<RevealedWebhookAddress | null>(null)
+  const [revealed, setRevealed] = useState<ChannelWebhookWithUrl | null>(null)
 
   const list = webhooks.data ?? []
   const full = list.length >= CHANNEL_WEBHOOK_LIMIT
@@ -39,7 +39,7 @@ export const DetailsWebhooks = ({ channel }: { channel: ChannelRecord }) => {
     const made = await create.mutateAsync({ name: trimmed }).catch(() => null)
     if (!made) return
     setName('')
-    setRevealed({ name: made.webhook.name, url: made.url, webhookId: made.webhook.id })
+    setRevealed(made)
   }
 
   if (!canManage) {
@@ -57,10 +57,11 @@ export const DetailsWebhooks = ({ channel }: { channel: ChannelRecord }) => {
           <div
             className="grid gap-3 rounded-lg border border-[color:var(--sep)] p-4"
             data-testid="channel-webhook-address"
+            key={revealed.webhook.id}
             role="status"
           >
             <p className="text-sm font-semibold text-[color:var(--tx)]">
-              {t('overhaul.webhooks.addressReady', { name: revealed.name })}
+              {t('overhaul.webhooks.addressReady', { name: revealed.webhook.name })}
             </p>
             <p className="text-sm text-[color:var(--tx2)]">{t('overhaul.webhooks.addressOnce')}</p>
             <CopyField label={t('overhaul.webhooks.address')} value={revealed.url} />
@@ -89,7 +90,7 @@ export const DetailsWebhooks = ({ channel }: { channel: ChannelRecord }) => {
                 archived={archived}
                 channelId={channel.id}
                 key={webhook.id}
-                onRevealed={setRevealed}
+                setRevealed={setRevealed}
                 webhook={webhook}
               />
             ))}

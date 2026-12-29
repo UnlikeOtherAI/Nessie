@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> has four rows: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> and <strong>Settings</strong>.",
       "Finished designs open from <strong>New campaign</strong> › <strong>Start from</strong> › <strong>Designs</strong>, and from <strong>Write the email</strong> on a draft that has no email yet.",
-      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> holds the forms people write to you through.",
-      "Open a contact list and press <strong>Send a newsletter to this list</strong> or <strong>Signup form for this list</strong>, and the list is already chosen."
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> holds the forms people write to you through. If you opened a form or campaign from a list, use the Back button at the top to return to that list.",
+      "Open a contact list and press <strong>Send a newsletter to this list</strong> or <strong>Signup form for this list</strong>, and the list is already chosen. If the contact lists don’t load, choose Retry without closing the dialog. The name you entered stays in place."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Press <strong>Use this design</strong>. Back in the campaign, press <strong>Create campaign</strong> or <strong>Open the builder</strong>."
     ],
     "after": [
-      "The design becomes the campaign's email, with the colours, fonts and pictures you chose. It also brings a subject and preview text, which you change on the campaign page; on a draft, it fills only the ones you have not written. To pick again before you create the campaign, press <strong>Choose another design</strong>."
+      "The design becomes the campaign's email, with the colours, fonts and pictures you chose. It also brings a subject and preview text, which you change on the campaign page; on a draft, it fills only the ones you have not written. To pick again before you create the campaign, press <strong>Choose another design</strong>.",
+      "To reuse an email, choose a past campaign. If you start from a design, wait for Nessie to save the subject and preview text before editing."
     ],
     "figure": {
       "alt": "The Designs window with Food and drink picked in the row of trades, and four newsletter designs shown with café pictures.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Your trade</strong>: the designs are shown with this trade's pictures until you use your own.",
-      "<strong>Your pages</strong>: your website, email address and social pages. The social icons in every design lead here. Press <strong>Add a page</strong> for each one.",
+      "<strong>Your pages</strong>: your website, email address and social pages. The social icons in every design lead here. Press <strong>Add a page</strong> for each one. On the web, an incomplete address leaves the saved link unchanged. Use the remove button to delete it.",
       "<strong>Your pictures</strong>: your own picture for each place a design has, such as a main scene, a banner or a person. A place left empty shows a picture from your trade. Your pictures come from the pictures folder, so choose that folder first under <strong>Settings</strong> › <strong>Pictures</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Give it a <strong>Name</strong> for your team, choose who to <strong>Send to</strong>, and under <strong>Start from</strong> pick a design, a layout, one of your templates or a past campaign. Press <strong>Create campaign</strong>.",
       "The campaign page lists what is still needed under <strong>Check before sending</strong>. Choose the <strong>From</strong> address, fill in the sender <strong>Name</strong> beside it, and write the <strong>Subject</strong> and <strong>Preview text</strong>. <strong>Send…</strong> stays unavailable until the name is filled in.",
       "Press <strong>Write the email</strong>. The builder opens.",
-      "Add blocks from the list on the left and set fonts and colours under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back.",
-      "Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
+      "Add blocks from the list on the left and set fonts and colours under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back. If the save fails, the editor stays open so you can try again.",
+      "Wait for changes to save before you send a test, send the newsletter or schedule it. If saving fails, try again or undo the edit. Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
       "Press <strong>Send…</strong>. Nessie reads the list and tells you who is left out and why. Press <strong>Send to … people</strong>, or use <strong>Schedule…</strong> to pick a time."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "See how a campaign did",
     "text": [
       "Open a sent campaign. <strong>Overview</strong> shows how many opened, clicked, unsubscribed and bounced, each against your average, the first 24 hours, which links were clicked and why people left. <strong>Recipients</strong> lists each person and what they did, and <strong>Show</strong> narrows it to, say, everyone who did not open.",
-      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose.",
-      "Expand a recipient to check delivery details or open their contact record.",
+      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose. Campaigns with the highest percentage of delivered emails opened appear first. Each campaign with deliveries counts equally towards the average rates.",
+      "Expand a recipient to check delivery details or open their contact record. On the web, the previous results disappear as soon as you start a new search or change a filter.",
       "Open a scheduled campaign to check the audience and send yourself a test. From the original report, open any resend to see who follows up."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts."
     ],
     "after": [
-      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again.",
+      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again. If the confirmation link expires, visitors can select the form title to reopen the form while it’s still accepting submissions.",
       "Expand a blocked signup to see why it was blocked."
     ]
   },
@@ -193,7 +194,7 @@
       "Use <strong>How often</strong> to choose individual alerts or a digest. For a message in Nessie, use <strong>Message from</strong> to choose your Personal Assistant or another agent you can chat with in this team."
     ],
     "after": [
-      "If your chosen agent becomes unavailable, select an available agent to resume messages. Email alerts wait for a connected team mailbox and resume automatically when one is available."
+      "If your agent becomes unavailable, choose another agent to resume messages. You can switch to email or turn alerts off without choosing a replacement. Email alerts resume automatically when a connected team mailbox is available."
     ]
   },
   "contact": {

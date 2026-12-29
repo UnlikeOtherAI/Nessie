@@ -24,7 +24,7 @@
   "build": {
     "title": "Membuat formulir",
     "steps": [
-      "Tekan <strong>Formulir kontak baru</strong>.",
+      "Tekan <strong>Formulir kontak baru</strong>. Jika daftar kontak tidak dimuat, coba lagi tanpa menutup jendela. Nama yang Anda masukkan tetap ada.",
       "Beri <strong>Nama</strong> untuk tim Anda, pilih <strong>Orang bergabung</strong> (daftar baru miliknya sendiri, atau daftar formulir kontak lain) dan <strong>Bahasa</strong>, lalu tekan <strong>Buat formulir</strong>.",
       "Pada tab <strong>Formulir</strong>, tulis apa yang dikatakan formulir: judul, baris di bawah judul, tombol, dan kata-kata yang ditampilkan setelah pengiriman. Pengaturan yang dibiarkan kosong memakai kata-kata yang ditampilkan dengan warna abu-abu.",
       "Atur <strong>Bidang</strong>. Pilih <strong>Tambahkan bidang…</strong>, beri setiap bidang <strong>Label</strong> dan <strong>Jenis</strong>, tandai <strong>Wajib diisi</strong> jika harus dijawab, dan pindahkan bidang ke atas atau ke bawah.",
@@ -54,7 +54,7 @@
     "title": "Meminta persetujuan pemasaran",
     "text": [
       "Kotak centang pemasaran tidak pernah wajib diisi. Menulis kepada Anda bukan berarti setuju menerima pemasaran, jadi formulir hanya mengisi daftar yang memerlukan persetujuan.",
-      "Orang yang mencentang kotak itu mendapat email konfirmasi. Kampanye ke daftar hanya sampai kepada mereka setelah mereka menekan tautannya. Jika mereka tidak menekannya dalam 30 hari, pesan menampilkan <strong>Tidak pernah dikonfirmasi</strong>."
+      "Orang yang mencentang kotak itu mendapat email konfirmasi. Kampanye ke daftar hanya sampai kepada mereka setelah mereka menekan tautannya. Jika mereka tidak menekannya dalam 30 hari, pesan menampilkan <strong>Tidak pernah dikonfirmasi</strong>. Jika tautan konfirmasi kedaluwarsa, pengunjung dapat memilih judul formulir untuk membukanya kembali selama formulir masih menerima tanggapan."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Membaca pesan",
     "steps": [
       "Buka formulir dan pilih <strong>Pesan</strong>.",
-      "Cari, atau gunakan <strong>Tampilkan</strong> untuk mencantumkan <strong>Semua</strong>, <strong>Belum dibaca</strong> atau <strong>Meminta pemasaran</strong>.",
+      "Cari, atau gunakan <strong>Tampilkan</strong> untuk mencantumkan <strong>Semua</strong>, <strong>Belum dibaca</strong> atau <strong>Meminta pemasaran</strong>. Di web, hasil sebelumnya langsung hilang saat Anda memulai pencarian baru atau mengubah filter.",
       "Tekan sebuah pesan. Dari situ Anda dapat <strong>Balas lewat email</strong>, <strong>Buka catatan</strong> di CRM, atau <strong>Hapus pesan</strong>."
     ],
     "after": [
-      "Menghapus pesan menghapusnya untuk semua orang. Catatan CRM dan tempatnya dalam daftar tetap ada.",
+      "Jika Anda menutup pesan sebelum mengonfirmasi, pesan tidak akan dihapus. Menghapus pesan menghapusnya untuk semua orang. Catatan CRM dan tempatnya dalam daftar tetap ada.",
       "Email ke kotak surat tim mencantumkan setiap jawaban, dan membalasnya menulis kepada orang tersebut."
     ]
   },

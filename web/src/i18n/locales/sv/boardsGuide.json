@@ -10,8 +10,9 @@
     "items": [
       "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Tavlor</strong>. Varje tavla visas under; projektets standardtavla öppnas först.",
       "På en telefon öppnar du projektet. Tavlorna är en rad högst upp på tavlan. Se <phone>Tavlor och projekt på en telefon</phone>.",
-      "<strong>Skapa ny</strong> → <strong>Ärende</strong> lägger till ett ärende i valfritt projekt och tavla från var som helst i appen.",
-      "Om du söker efter ett ärende på dess titel öppnas det på sin tavla."
+      "<strong>Skapa ny</strong> → <strong>Ärende</strong> visas om du kan lägga till ärenden i ett aktivt projekt. Välj projekt och tavla var som helst i appen. Om någon av listorna inte läses in kan du försöka igen utan att stänga utkastet.",
+      "Om du söker efter ett ärende på dess titel öppnas det på sin tavla.",
+      "På webben visas <strong>Ny uppgift</strong> när en tavla där du kan lägga till uppgifter har lästs in. Kort som du öppnar från tavlan visar fliken <strong>Detaljer</strong> först."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "I listan Projekt väljer du <strong>+</strong> bredvid <strong>Tavlor</strong>. Du kan också använda <strong>Konfigurera</strong> → <strong>Ny tavla…</strong> på vilken tavla som helst, eller <strong>Ny tavla</strong> under projektets <strong>Inställningar</strong> → <strong>Tavlor</strong>.",
       "Ge den ett <strong>Namn</strong> och, om du vill, en ikon. Ikonen är hur tavlan visas i listan Projekt.",
-      "Under <strong>Kolumner</strong> börjar du med standardkolumnerna eller kopierar kolumnerna från en annan tavla.",
-      "Välj <strong>Skapa tavla</strong>. Den nya tavlan öppnas."
+      "Under <strong>Kolumner</strong> börjar du med standardkolumnerna eller kopierar kolumnerna från en annan aktiv tavla i det här projektet.",
+      "Välj <strong>Skapa tavla</strong>. Den nya tavlan öppnas. Fälten är låsta medan Nessie sparar. Om det inte går att spara kan du ändra det du har angett och försöka igen."
     ]
   },
   "boardSettings": {
     "title": "Tavlans inställningar",
     "text": [
-      "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Dess flikar är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Anslutna källor</strong> och <strong>Delning</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på.",
+      "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Dess flikar är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Anslutna källor</strong> och <strong>Delning</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på. Om inställningarna inte läses in kan du försöka öppna samma tavla igen.",
+      "Ett tavelnamn får innehålla högst 120 tecken och ett kolumnnamn högst 80. På webben sparas det nya namnet när du gör en kort paus i skrivandet eller trycker på Enter. Om det inte går att spara väljer du <strong>Försök igen</strong>. På iOS och Android trycker du på <strong>Spara</strong>.",
       "En gäst ser inte fliken <strong>Delning</strong>. Se <share>Dela en tavla med ett annat team</share> för vad den fliken gör."
     ]
   },
@@ -61,7 +63,7 @@
       "Under <strong>Tavlans inställningar…</strong> → <strong>Allmänt</strong> väljer du <strong>Ta bort tavla</strong> och bestämmer vad som händer med ärendena:"
     ],
     "items": [
-      "<strong>Arkivera tavla</strong> behåller tavlan och dess ärenden som ett arkiv som bara kan läsas, under <strong>Inställningar</strong> → <strong>Tavlor</strong> → <strong>Arkiverade tavlor</strong>, och stoppar dess synkronisering och schemalagda arbete.",
+      "<strong>Arkivera tavla</strong> behåller tavlan och dess ärenden som ett arkiv som bara kan läsas, under <strong>Inställningar</strong> → <strong>Tavlor</strong> → <strong>Arkiverade tavlor</strong>, och stoppar dess synkronisering och schemalagda arbete. Sökresultat och sparade länkar öppnar ärenden från den här tavlan i skrivskyddat läge.",
       "<strong>Flytta till en annan tavla</strong> flyttar varje ärende och varje ansluten källa till den tavla du väljer, med deras statusar kvar, och tar sedan bort den här tavlan.",
       "<strong>Ta bort alla ärenden</strong> tar bort tavlan och alla dess ärenden, med kommentarer, efter en andra bekräftelse. Ärenden i GitHub, Jira, Linear eller Trello påverkas inte."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurera</strong> → <strong>Kort</strong>, <strong>Rader</strong> eller <strong>Lista</strong>. Kort visar ärenden i deras kolumner. Rader visar en rad per kort. Lista visar varje ärende i en lista, med varje epics ärenden under sig; <strong>Fäll ihop alla</strong> och <strong>Expandera alla</strong> viker epics.",
       "Typfiltret (<strong>Alla typer</strong>) visar en ärendetyp, eller ärenden utan <strong>Ingen typ</strong>.",
-      "Filtret för tilldelad person (<strong>Alla tilldelade</strong>) visar <strong>Mina ärenden</strong>, <strong>Ej tilldelade</strong> eller en persons eller agents ärenden.",
+      "Filtret för tilldelad person (<strong>Alla tilldelade</strong>) visar <strong>Mina ärenden</strong>, <strong>Ej tilldelade</strong> eller en persons eller agents ärenden. Om inget kort matchar båda filtren kan du ta bort det ena och behålla det andra.",
       "<strong>Konfigurera</strong> → <strong>Visa arkiverade</strong> lägger till en sista kolumn med avbrutet, misslyckat och arkiverat arbete."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Skapa ett ärende",
     "steps": [
-      "På tavlan väljer du <strong>Ny uppgift</strong>. Från någon annan plats använder du <strong>Skapa ny</strong> → <strong>Ärende</strong> och väljer projekt och tavla.",
-      "Skriv en <strong>Titel</strong>. Allt annat är valfritt: ett <strong>Utdrag</strong>, en <strong>Beskrivning</strong> (klistra in eller släpp bilder i den), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Tilldelad</strong>, <strong>Deadline</strong>, <strong>Etiketter</strong> och eventuella egna fält.",
-      "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn."
+      "På tavlan väljer du <strong>Ny uppgift</strong>. Från någon annan plats använder du <strong>Skapa ny</strong> → <strong>Ärende</strong> och väljer projekt och tavla. Nessie kommer ihåg ditt val för varje team separat på den här enheten.",
+      "Skriv en <strong>Titel</strong>. Allt annat är valfritt: ett <strong>Utdrag</strong>, en <strong>Beskrivning</strong> (klistra in eller släpp bilder i den), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Tilldelad</strong>, <strong>Deadline</strong> och <strong>Etiketter</strong>.",
+      "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn. Öppna ärendet för att fylla i egna fält eller flytta det till en annan kolumn."
     ],
     "after": [
-      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång."
+      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång. Medan Nessie skapar ärendet kan du inte redigera eller stänga utkastet. Om Nessie inte kan bekräfta att ärendet har skapats kontrollerar du tavlan innan du försöker igen för att undvika dubbletter. Om tavlan ändras väljer du etiketter, typ och epic på nytt.",
+      "På webben sparas ändringar i ärendet automatiskt. Om en ändring inte sparas väljer du <strong>Försök igen</strong> innan du stänger ärendet, även om ett annat fält har sparats."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Kommentarer</strong>: skriv i rutan längst ner och välj <strong>Publicera</strong>. <strong>Bifoga</strong> lägger till en fil, antingen som ett dokument eller som en bilaga. Dina egna kommentarer kan redigeras eller tas bort från deras meny.",
       "<strong>Bilagor</strong>: <strong>Ladda upp fil</strong>, eller släpp filer på listan. Att ta bort en fil markerar den som borttagen, med ditt namn och en valfri anledning; den kan fortfarande laddas ner. Välj en fil för att förhandsvisa den; ljud och video spelas upp i förhandsvisningen.",
       "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt spreadsheet</strong> som hör till ärendet. Välj ett länkat dokument för att öppna det i Dokument, där en fil kan laddas ner. Varje länkat dokument visar sedan ärendet under <strong>Länkade ärenden</strong>.",
-      "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter.",
+      "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter. På ärenden från en skrivskyddad källa kan du bara ändra Nessies egna etiketter.",
       "<strong>Aktivitet</strong>: ärendets tredje flik visar vad som ändrats och vem som ändrade det, nyast först, så länge ärendet finns. Om en ändring nämner något du inte längre kan öppna slutar listan där och säger det."
     ]
   },
   "checklist": {
     "title": "Checklistor",
     "text": [
-      "En checklista delar upp ett ärende i steg, där varje steg har utrymme för det som hittades. Personer och agenter som arbetar med ärendet bockar av steg allteftersom."
+      "En checklista delar upp ett ärende i steg, där varje steg har utrymme för det som hittades. Personer och agenter som arbetar med ärendet bockar av steg allteftersom.",
+      "Om du bara har läsbehörighet till ärendet kan du inte ändra checklistan. Om listan inte laddas kan du försöka igen här. Om det inte går att skapa listan står rubriken kvar i fältet.",
+      "Om text i en checklista eller kontroll inte sparas på webben kan du försöka igen även efter att du har kryssat i en ruta. Du kan rätta titeln på ett nytt steg innan du försöker igen."
     ],
     "steps": [
       "Öppna ärendet och välj fliken <strong>Checklista</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Kontroller flyttar aldrig ett ärende: du kan flytta det till Klar med oavbockade kontroller. När du väljer en dokumentlänk öppnas dokumentet i Dokument, där en fil kan laddas ner. En länk ger ingen åtkomst till ett dokument som man inte kunde öppna tidigare.",
-      "Ett arbetsflöde är strängare. Det kan inte flytta ett ärende till Klar medan en Eval är avbockad, om inte det tillåtits i arbetsflödet med en motivering, som publiceras på ärendet. Evals som kontrollerar den publicerade webbplatsen håller ärendet borta från Klar för alla tills de godkänns. <live>Livekontroll</live> förklarar hur du ställer in dem."
+      "Ett arbetsflöde är strängare. Det kan inte flytta ett ärende till Klar medan en Eval är avbockad, om inte det tillåtits i arbetsflödet med en motivering, som publiceras på ärendet. Evals som kontrollerar den publicerade webbplatsen håller ärendet borta från Klar för alla tills de godkänns. <live>Livekontroll</live> förklarar hur du ställer in dem.",
+      "Om kontrollerna inte läses in väljer du Försök igen. Om du inte kan lägga till en kontroll på webben kan du ändra titeln eller metoden innan du försöker igen. Om en länk inte går att spara i webbversionen öppnar du redigeraren igen, rättar länken och försöker på nytt."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Ett ärende är klart när det når kolumnen <strong>Klar</strong>.",
       "<strong>Konfigurera</strong> → <strong>Arkivera alla klara</strong> eller <strong>Arkivera äldre än en vecka</strong> rensar klara ärenden från Klar. De förblir klara och visas igen med <strong>Visa arkiverade</strong>, där <strong>Avarkivera</strong> återför ett.",
-      "<strong>Avbryt uppgift</strong>, längst ner på ett ärende, tar bort det från tavlan. Ett avbrutet eller misslyckat ärende kan återställas med <strong>Återställ</strong>."
+      "<strong>Avbryt uppgift</strong>, längst ner på ett ärende, tar bort det från tavlan. Ett avbrutet eller misslyckat ärende kan återställas med <strong>Återställ</strong>. Misslyckade ärenden återgår till Pågår. Flytta först ett slutfört ärende till en aktiv kolumn om du vill avbryta det."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "En epic är ett ärende som innehåller andra ärenden på samma tavla, så att ett större arbete kan följas som ett. En typ är antingen ett vanligt ärende eller en epic, och väljs när typen skapas."
     ],
     "items": [
-      "För att lägga ett ärende i en epic väljer du <strong>Epic</strong> i ärendet, eller drar dess kort till epicens kort.",
-      "En epic visar <strong>Ärenden i den här epicen</strong> och hur många som är klara. <strong>Lägg till ärende</strong> skapar ett nytt i den; <strong>Lägg till befintligt…</strong> hämtar ett ärende som redan finns på tavlan.",
-      "En epic kan inte ligga inuti en annan epic."
+      "För att lägga ett ärende i en epic väljer du <strong>Epic</strong> i ärendet, eller drar dess kort till epicens kort. Skriv minst två tecken eller ett ärendenummer och välj bland de nya träffarna.",
+      "En epic visar <strong>Ärenden i den här epicen</strong> och hur många som är klara. <strong>Lägg till ärende</strong> skapar ett nytt i den; <strong>Lägg till befintligt…</strong> hämtar ett ärende som redan finns på tavlan. Ärendena läses in 25 åt gången. Om nästa sida inte läses in kan du försöka igen längst ned i listan. Flytta ett ärende uppåt eller nedåt med pilarna bredvid det, eller öppna ärendets meny på telefonen.",
+      "En epic kan inte ligga inuti en annan epic. Du kan inte lägga till ärenden i en misslyckad, avbruten eller arkiverad epic."
     ]
   },
   "dependencies": {
     "title": "Beroenden",
     "text": [
-      "Ett beroende säger att ett ärende väntar på ett annat. Ett ärende kan bero på flera andra och flera kan bero på det, även mellan projekt i ditt team."
+      "Ett beroende säger att ett ärende väntar på ett annat. Ett ärende kan bero på flera andra och flera kan bero på det, även mellan projekt i ditt team.",
+      "Sökresultaten visar vilken kolumn på tavlan varje ärende ligger i. Om ärendet inte ligger i någon kolumn visas dess status. Om det inte går att lägga till ett beroende förblir sökfönstret öppet och visar orsaken."
     ],
     "steps": [
       "Öppna ärendet och hitta <strong>Beror på</strong>.",
-      "Välj <strong>Lägg till beroende</strong>, sök på titel eller nummer och välj ett ärende. Upprepa för varje ärende.",
+      "Välj <strong>Lägg till beroende</strong>, sök på titel eller nummer och välj ett ärende. Upprepa för varje ärende. Om sökningen misslyckas kan du försöka igen utan att skriva in texten på nytt.",
       "Välj <strong>Ta bort</strong> bredvid för att ta bort ett (ett kryss på telefonen)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiketter",
     "text": [
-      "Etiketter är taggar för att sortera ärenden: en butik, en kund, ett team. De hör till tavlan. Lägg till dem från ett ärende, eller under <strong>Tavlans inställningar…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, där var och en kan byta namn, färg eller tas bort."
+      "Etiketter är taggar för att sortera ärenden: en butik, en kund, ett team. De hör till tavlan. Lägg till dem från ett ärende, eller under <strong>Tavlans inställningar…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, där var och en kan byta namn, färg eller tas bort. I ett ärende på webben kan du skriva en del av namnet för att söka bland tavlans etiketter innan du skapar en ny. Om en etikett i utkastet inte längre är tillgänglig tar du bort den innan du skapar ärendet. Öppna ärendets etiketter på mobilen och skriv ett namn för att skapa den första etiketten. På webben kan du välja en etikett eller trycka på Retur för att skapa en och sedan skriva nästa namn. Listan stängs när du går till ett annat fält."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "För ett val lägger du till alternativen. Slå på <strong>Visa på kortet</strong> för att se värdet på tavlan."
     ],
     "after": [
-      "Ett fälts typ kan inte ändras när det finns; lägg till ett nytt fält i stället. Att ta bort ett fält tar bort dess värde från varje ärende i projektet."
+      "Ett fälts typ kan inte ändras när det finns; lägg till ett nytt fält i stället. Att ta bort ett fält tar bort dess värde från varje ärende i projektet. Ett utgånget alternativ visas fortfarande på de ärenden där det sparats tills du tar bort eller ersätter det."
     ]
   },
   "agents": {

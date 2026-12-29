@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 
 const designId = '10000000-0000-4000-8000-000000000017'
 const salesId = '10000000-0000-4000-8000-000000000019'
@@ -21,6 +22,7 @@ try {
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
     await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
+    await markFixtureStorage(page)
     page.setDefaultNavigationTimeout(180_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -32,6 +34,7 @@ try {
       ]) {
         await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=${scope}`)
         await page.getByRole('button', { name: 'Invite people', exact: true }).click()
+        await checkFixtureStorage(page)
         const dialog = page.getByRole('dialog')
         if (scope.startsWith('organization')) {
           if (expectMissingTeam && fileScope === 'organization-uoa') {

@@ -77,6 +77,7 @@ export const DesignStoreDialog = ({ design, onClose, onLeave, onUse }: {
 
 export type StartingPointsProps = {
   chosen: string
+  disabled?: boolean
   /** The design somebody chose in the store, if any. */
   design: ChosenDesign | null
   layouts: readonly NewsletterLayout[]
@@ -100,7 +101,7 @@ export type StartingPointsProps = {
  * template can be deleted here, after it asks.
  */
 export const StartingPoints = ({
-  chosen, design, layouts, onBrowse, onChoose, onPastId, past, pastCampaigns, pastId, templates,
+  chosen, design, disabled, layouts, onBrowse, onChoose, onPastId, past, pastCampaigns, pastId, templates,
 }: StartingPointsProps) => {
   const { t } = useTranslation('commsNewsletter')
   const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
@@ -121,12 +122,13 @@ export const StartingPoints = ({
   ]
   const shown = tabs.some((entry) => entry.value === tab) ? tab : 'layouts'
   const card = (value: string, name: string, picture: ReactNode, action?: ReactNode) => (
-    <StartCard action={action} key={value} name={name} onSelect={() => onChoose(value)} picture={picture}
+    <StartCard action={action} key={value} name={name}
+      onSelect={() => value === PAST ? onPastId(pastId) : onChoose(value)} picture={picture}
       selected={chosen === value} value={value} />
   )
 
   return (
-    <fieldset className="grid min-w-0 gap-3">
+    <fieldset className="grid min-w-0 gap-3" disabled={disabled}>
       <legend className="form-field-label">{t('new.startFrom')}</legend>
       <TabBar ariaLabel={t('new.startFrom')} idPrefix="newsletter-start" items={tabs} onChange={setTab} value={shown} />
       <div className="grid gap-3" id={`newsletter-start-tabpanel-${shown}`} role="tabpanel">
@@ -182,7 +184,7 @@ export const StartingPoints = ({
               ))}
             </Grid>
             <FormField label={t('new.pastCampaignPick')}>
-              <Select onChange={(event) => { onPastId(event.target.value); onChoose(PAST) }} value={pastId}>
+              <Select onChange={(event) => onPastId(event.target.value)} value={pastId}>
                 {pastCampaigns.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
               </Select>
             </FormField>

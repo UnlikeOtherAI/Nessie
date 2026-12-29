@@ -13,6 +13,12 @@ internal fun JSONObject.transcriptTime(): String {
     return start.ifEmpty { text("createdAt") }
 }
 
+/** Repeated selections of the same message each own a fresh highlight. */
+internal data class TranscriptJump(val id: String, val serial: Int = 0) {
+    fun select(next: String) = TranscriptJump(next, serial + 1)
+    fun indexIn(rows: List<JSONObject>) = rows.indexOfFirst { it.id == id && it.text("deletedAt").isEmpty() }
+}
+
 internal fun JSONObject.sameExchange(other: JSONObject): Boolean =
     text("steeringRequesterUserId").isNotEmpty() && text("steeringRequesterUserId") == other.text("steeringRequesterUserId") &&
         text("agentId") == other.text("agentId") && text("rootMessageId") == other.text("rootMessageId")
@@ -90,6 +96,7 @@ internal class ConversationTranscriptState {
         documents = emptyMap()
         chunks.clear()
         acknowledged = ""
+        preserveUnreadMarks = false
         deltaSyncAt = ""
         ready = false
         failed = true
@@ -105,7 +112,25 @@ internal class ConversationTranscriptState {
     var fullResync = false
     var deltaSyncAt = ""
     var acknowledged = ""
-    var acknowledgedEnabled = true
+    var preserveUnreadMarks = false
+
+    fun latestReadable(root: String): JSONObject? {
+        val owner = parent
+        if (root.isNotEmpty() && (!conversationReplyRoot(root, owner) || owner?.optBoolean("restricted") == true)) {
+            return null
+        }
+        fun readable(row: JSONObject) = !row.optBoolean("requiresConfirmation") && !row.optBoolean("restricted") &&
+            row.text("deletedAt").isEmpty() && row.text("role") != "system"
+        return rows.lastOrNull(::readable) ?: owner?.takeIf { root.isNotEmpty() && readable(it) }
+    }
+
+    fun beginRead(root: String, newest: String): JSONObject {
+        val body = JSONObject()
+        if (root.isNotEmpty()) body.put("rootMessageId", root).put("lastReadMessageId", newest)
+        if (preserveUnreadMarks) body.put("preserveUnreadMarks", true)
+        preserveUnreadMarks = true
+        return body
+    }
 
     fun isEpochCurrent(admitted: Int): Boolean = accessEpoch == admitted
     var confirmed by mutableStateOf(false)

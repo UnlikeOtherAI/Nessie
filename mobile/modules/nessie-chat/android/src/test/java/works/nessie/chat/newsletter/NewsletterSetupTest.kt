@@ -16,4 +16,14 @@ class NewsletterSetupTest {
         assertEquals(listOf("sender", "subject", "content"), newsletterMissingSteps(true, false, "  ", false))
         assertTrue(newsletterMissingSteps(true, true, "Subject", true).isEmpty())
     }
+
+    @Test fun evenACompleteCampaignWaitsForTheVisibleEmailToBeSaved() {
+        val ready = newsletterMissingSteps(true, true, "Stored subject", true)
+        assertFalse(newsletterCanTest(ready, busy = false, unsaved = true))
+        assertFalse(newsletterCanTest(ready, busy = true, unsaved = false))
+        assertTrue(newsletterCanTest(ready, busy = false, unsaved = false))
+        assertFalse(newsletterCanTest(listOf("recipients"), busy = false, unsaved = true))
+        assertTrue(newsletterCanTest(listOf("recipients"), busy = false, unsaved = false))
+        assertFalse(newsletterCanTest(listOf("subject"), busy = false, unsaved = false))
+    }
 }

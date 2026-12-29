@@ -21,6 +21,10 @@ import {
 // further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
   {
+    depth: 0, pattern: /^\/admin\/organization$/,
+    root: adminRoot, section: 'admin', type: 'redirect',
+  },
+  {
     fillsViewport: true, depth: 1, parentOf: toAdmin,
     pattern: /^\/admin\/enterprise$/, root: adminRoot, section: 'admin', type: 'detail',
   },

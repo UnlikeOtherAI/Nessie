@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personat</strong> → <strong>Përmbledhja</strong> nën <strong>Personat dhe organizata</strong>: kur ka ftesa në pritje, rreshti i tyre hap Personat te <strong>Ftesat në pritje</strong>."
       ],
       "after": [
-        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit."
+        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit. Nëse Nessie nuk mund të ngarkojë të drejtat tuaja të qasjes në organizatë ose listën e ekipeve, zgjidhni Provo përsëri."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Nëse <strong>Qasje automatike në ekip pas hyrjes</strong> shfaqet nën <strong>Administrimi</strong> → <strong>Personat</strong>, mund të përdorni një domen të verifikuar emaili të kompanisë për t’i shtuar personat në ekipe kur identifikohen."
       ],
       "steps": [
-        "Si administrator i organizatës, shtypni <strong>Shto një domen</strong> dhe vendosni një domen që kontrollon organizata juaj.",
+        "Si administrator i organizatës, vendosni një domen emaili që kontrollohet nga organizata juaj, si example.com. Zgjidhni <strong>Shto një domen</strong>.",
         "Shtoni regjistrimin TXT që ju jep Nessie në DNS-në tuaj. Shtypni <strong>Kontrollo DNS tani</strong>, pastaj kontrollojeni përsëri të paktën dhjetë minuta më vonë.",
-        "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>."
+        "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>. Nëse ndryshon përzgjedhja e ekipeve dhe dritarja e konfirmimit mbyllet, kontrolloni ekipet para se të provoni përsëri."
       ],
       "after": [
         "Personat bashkohen si anëtarë të ekipeve të zgjedhura. Anëtarët ekzistues që përputhen shtohen në sfond kur e aktivizoni. Pezullimi i rregullit ndalon shtimin e personave të rinj. Personat që u bashkuan tashmë e ruajnë qasjen."
@@ -111,7 +111,7 @@
       "steps": [
         "Hapni projektin, pastaj <strong>Cilësimet</strong> → <strong>Njerëzit</strong>, dhe shtypni <strong>Fto një mysafir</strong>. Ose, te <strong>Admin</strong> → <strong>Njerëzit</strong>, shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto një mysafir</strong>.",
         "Futni adresën e tij të email-it dhe, nëse doni, emrin.",
-        "Shënoni projektet ku do të punojë dhe shtypni <strong>Dërgo ftesën</strong>."
+        "Nëse lista nuk ngarkohet, provoni përsëri dhe kontrolloni cilat projekte janë ende të zgjedhura para se të dërgoni ftesën. Shënoni projektet ku do të punojë dhe shtypni <strong>Dërgo ftesën</strong>."
       ],
       "after": [
         "Mysafiri sheh kanalet e hapura të projektit dhe ato private ku shtohet. Për t’i fshehur diçka, bëjeni kanalin ose hapësirën e dokumenteve private dhe mos e shtoni.",
@@ -137,7 +137,7 @@
       "title": "Zgjidhni nivelin e duhur të qasjes",
       "text": [
         "Te Administrimi → Personat, zgjidhni seksionet që ekipi mund të përdorë si parazgjedhje. Hapni profilin e një anëtari për t’i lejuar ose mohuar hyrjen në një seksion. Parazgjedhjet vlejnë edhe për anëtarët e rinj. Dokumentet dhe kanalet janë gjithmonë të disponueshme. Financat kanë leje të veçanta.",
-        "Përdorni <strong>Roli</strong> te <strong>Anëtarët</strong> për të ndryshuar qasjen në këtë ekip. Përdorni <strong>Roli i organizatës</strong> te <strong>Të gjithë në organizatë</strong> për përgjegjësi në të gjithë organizatën. Rolet dhe veprimet e disponueshme varen nga lejet tuaja."
+        "Përdorni <strong>Roli</strong> te <strong>Anëtarët</strong> për të ndryshuar qasjen në këtë ekip. Përdorni <strong>Roli i organizatës</strong> te <strong>Të gjithë në organizatë</strong> për përgjegjësi në të gjithë organizatën. Rolet dhe veprimet e disponueshme varen nga lejet tuaja. Nëse ndryshimi dështon, do të shihni rolin e fundit të ruajtur dhe mund të provoni përsëri."
       ],
       "items": [
         "<strong>Pronari</strong> dhe <strong>Administratori</strong> janë role menaxhimi. Pronarët dhe administratorët e organizatës mund ta administrojnë organizatën dhe, për faturimin e hostuar, të menaxhojnë pagesat e saj. Një rol menaxhimi ekipi zbatohet për atë ekip.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Te <strong>Kalendari</strong>, shtypni <strong>Konfigurimi</strong> dhe shtoni <strong>Grupet</strong>, <strong>Vendet</strong> dhe <strong>Mjetet dhe dhomat</strong> tuaja. Ia vlen për ato që përdorni çdo javë. Për pjesën tjetër, shkruani vendin dhe zgjidhni personat ndërsa punoni.",
-        "Shtypni <strong>Turnet</strong> dhe pastaj <strong>Turn i ri</strong>. Jepini një titull dhe një kohë, zgjidhni grupin ose personat dhe thoni ku është.",
-        "Shtoni çfarë tjetër i duhet. <strong>Udhëtimi</strong> planifikon rrugën për të shkuar dhe për t’u kthyer. <strong>Mjetet, dhomat dhe pajisjet</strong> rezervojnë një furgon për të. <strong>Projekt, biletë ose klient</strong> e lidh me punën. <strong>Përsërit</strong> e bën të kthehet çdo javë, ose në ditët e punës dhe të pushimit.",
-        "Ndërsa ende planifikoni, shtypni <strong>Ruaj si skicë</strong>. Kur java të jetë e saktë, shtypni <strong>Publiko</strong> sipër saj, dhe të gjithë njoftohen një herë.",
-        "Shihni të njëjtën javë sipas <strong>Personi</strong>, <strong>Grupi</strong>, <strong>Projekti</strong>, <strong>Vendi</strong> ose <strong>Mjeti ose dhoma</strong>. Tërhiqeni një turn në ditë tjetër ose në rresht tjetër për ta lëvizur. <strong>Kopjo këtë javë</strong> planifikon javët e ardhshme në të njëjtën mënyrë."
+        "Shtypni <strong>Turnet</strong> dhe pastaj <strong>Turn i ri</strong>. Jepini një titull dhe një kohë, zgjidhni grupin ose personat dhe thoni ku është. Në pamjen ditore dhe mujore përdoret data e zgjedhur. Në pamjen javore dhe në listë përdoret dita e sotme nëse duket, përndryshe dita e parë e shfaqur.",
+        "Shtoni çfarë tjetër i duhet. <strong>Udhëtimi</strong> planifikon rrugën për të shkuar dhe për t’u kthyer. <strong>Mjetet, dhomat dhe pajisjet</strong> rezervojnë një furgon për të. <strong>Projekt, biletë ose klient</strong> e lidh me punën. <strong>Përsërit</strong> e bën të kthehet çdo javë, ose në ditët e punës dhe të pushimit. Nëse rezultatet e kërkimit të klientëve nuk janë të plota, provoni përsëri ose zgjidhni një nga klientët e shfaqur.",
+        "Ndërsa ende planifikoni, shtypni <strong>Ruaj si skicë</strong>. Kur java të jetë e saktë, shtypni <strong>Publiko</strong> sipër saj, dhe të gjithë njoftohen një herë. Në ueb, shtypja e Enter te titulli ruan një draft. Publikoji udhëtimet nga turni. Mund të ndryshosh shoferin dhe distancën në të dy drejtimet, orën dhe vendin e nisjes në vajtje dhe të mbërritjes në kthim.",
+        "Shihni të njëjtën javë sipas <strong>Personi</strong>, <strong>Grupi</strong>, <strong>Projekti</strong>, <strong>Vendi</strong> ose <strong>Mjeti ose dhoma</strong>. Tërhiqeni një turn në ditë tjetër ose në rresht tjetër për ta lëvizur. <strong>Kopjo këtë javë</strong> planifikon javët e ardhshme në të njëjtën mënyrë. Nëse kopjimi ndalet, mbeten të zgjedhura vetëm javët ku Nessie nuk ka provuar ende të kopjojë turnet. Para se ta zgjidhni sërish javën e përmendur në paralajmërim, kontrolloni nëse ka drafte."
       ],
       "after": [
         "Nessie shënon ato që meritojnë vëmendje: dikush në dy turne njëherësh, larg ose jashtë orarit të punës, një udhëtim shumë i shkurtër, pak pushim, një furgon i marrë dy herë ose shumë pak njerëz. Ju paralajmëron, por kurrë nuk ju ndalon.",
         "Ai që planifikoi një turn njoftohet kur dikush në të nuk mund të marrë pjesë. Nëse një turn ende ka nevojë për njerëz, çdo anëtar i ekipit mund të shtypë <strong>Merr këtë turn</strong>.",
-        "Ajo që është planifikuar për një projekt, biletë ose klient listohet gjithashtu në faqen e vet, nën <strong>Planifikuar</strong>."
+        "Ajo që është planifikuar për një projekt, biletë ose klient listohet gjithashtu në faqen e vet, nën <strong>Planifikuar</strong>.",
+        "Kur hiqni një ngjarje ose turn që përsëritet në ueb, çdo herë zgjidhet vetëm ajo datë. Për të hequr edhe data të tjera, zgjidhini përsëri.",
+        "Në pamjen ditore, shigjetat e ndryshojnë datën me nga një ditë. Publikohen vetëm draftet e asaj dite. Nëse vendi u ruajt por turni jo, lëreni vendin e ruajtur të zgjedhur dhe provoni sërish."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Çdo person zgjedh çfarë sheh ekipi nga kalendari i tij: <strong>Titujt, vendet dhe të ftuarit</strong>, <strong>Titujt dhe vendet</strong>, <strong>Vetëm të zënë</strong> ose <strong>Asgjë</strong>. Askush nuk mund ta ndryshojë këtë zgjedhje për dikë tjetër, as një pronar apo administrator. Orari i punës dhe mungesat shfaqen gjithmonë."
       ],
       "steps": [
-        "Hapni <strong>Klientët</strong> dhe shtypni <strong>Ekipi</strong> nën <strong>Kalendarë</strong>. Për të shfaqur edhe kohën tuaj, shtypni <strong>Konfigurimi</strong> dhe pastaj <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>. Llogaria juaj listohet më pas nën <strong>Kalendarë</strong>: shtypeni për të hapur javën tuaj.",
+        "Hapni <strong>Klientët</strong> dhe shtypni <strong>Ekipi</strong> nën <strong>Kalendarë</strong>. Për të shfaqur edhe kohën tuaj, shtypni <strong>Konfigurimi</strong> dhe pastaj <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>. Llogaria juaj listohet më pas nën <strong>Kalendarë</strong>: shtypeni për të hapur javën tuaj. Mund të lidhni një llogari edhe nëse mbani një kalendar në Nessie. Nëse opsionet nuk ngarkohen, provoni përsëri këtu. Këtu shfaqen vetëm ofruesit për të cilët është miratuar qasja në kalendar.",
         "Zgjidhni <strong>Dita</strong>, <strong>Java</strong> ose <strong>Muaji</strong>. Pamja mujore tregon sa është e zënë çdo ditë dhe kush mungon. Shtypni një ditë për të parë orët e saj. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
-        "Nën <strong>Konfigurimi</strong>, kontrolloni <strong>Orari juaj i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>. Orari i punës është në zonën tuaj kohore.",
-        "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>.",
-        "Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
+        "Nën <strong>Konfigurimi</strong>, kontrolloni <strong>Orari juaj i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>. Orari i punës është në zonën tuaj kohore. Nëse ruajtja dështon, provo të ruash sërish cilësimin e përmendur në paralajmërim.",
+        "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>. Nëse nuk ka asnjë ofrues të disponueshëm kalendari, Nessie ju njofton para se të filloni. Një kalendar vetëm për lexim mund t’ju tregojë kur jeni të lirë, por nuk mund të krijoni takime në të.",
+        "Për të caktuar një takim, lejo ndryshime vetëm në një kalendar të Google ose Outlook në këtë ekip. Nëse duhet të konfigurosh diçka, Nessie të tregon çfarë të bësh para se të plotësosh hollësitë. Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
       ],
       "after": [
         "Një rresht që thotë <strong>Nuk ka kalendar të lidhur</strong>, <strong>Kalendari nuk mund të lexohet tani</strong> ose <strong>Nuk i shfaq ekipit asgjë nga kalendari i vet</strong> nuk llogaritet kurrë si i lirë. Mund ta ftoni edhe atë person.",
@@ -217,13 +219,13 @@
         "Një ngjarje zë kohë vetëm nga personat që emëron. Vendosni shenjën te <strong>Gjithë ekipi</strong> për një pushim të kompanisë, ose mos emëroni askënd për një datë që është vetëm kujtesë. Asgjë nuk i dërgohet askujt."
       ],
       "steps": [
-        "Te <strong>Kalendari</strong>, shtypni <strong>Konfigurimi</strong> dhe pastaj <strong>Kalendarë</strong>. Shkruani një emër nën <strong>Kalendar i ri</strong>, zgjidhni <strong>I gjithë ekipi</strong> ose një projekt, dhe shtypni <strong>Krijo kalendarin</strong>.",
+        "Te <strong>Kalendari</strong>, shtypni <strong>Konfigurimi</strong> dhe pastaj <strong>Kalendarë</strong>. Shkruani një emër nën <strong>Kalendar i ri</strong>, zgjidhni <strong>I gjithë ekipi</strong> ose një projekt, dhe shtypni <strong>Krijo kalendarin</strong>. Nëse projektet nuk ngarkohen, provoni përsëri. Nëse projekti juaj nuk është më i disponueshëm, zgjidhni një projekt tjetër ose të gjithë ekipin.",
         "Te <strong>Ekipi</strong>, kalendari shfaqet si një rresht mbi personat. Shtypni shenjën + pranë emrit të tij për të shtuar një ngjarje. Ai listohet gjithashtu nën <strong>Kalendarë</strong> në menu: shtypeni atje për të parë vetëm atë kalendar.",
         "Jepini ngjarjes një titull dhe një kohë, shtoni personat që zë kohë, dhe shtypni <strong>Publiko</strong>. Vendosni shenjën te <strong>Janë larg</strong> për një pushim, që ata të shfaqen si larg. Shtypni <strong>Përsërit</strong> për diçka që kthehet çdo javë ose muaj.",
         "Shtypni një ngjarje për ta hapur, pastaj <strong>Ndrysho</strong> ose <strong>Hiq</strong>. Nën <strong>Konfigurimi</strong>, <strong>Riemëro</strong> i jep kalendarit një emër të ri, <strong>Hiq</strong> e heq me ngjarjet e tij, dhe <strong>Kush mund t’i ndryshojë</strong> mban një kalendar ekipi vetëm për disa persona."
       ],
       "after": [
-        "Nuk ke kalendar Google ose Outlook? Shtyp <strong>Mbaje kalendarin tënd në Nessie</strong>. Ekipi yt atëherë sheh kur je i zënë, aq sa zgjedh ti, dhe ti llogaritesh te <strong>I lirë për të gjithë</strong>."
+        "Nuk ke kalendar Google ose Outlook? Shtyp <strong>Mbaje kalendarin tënd në Nessie</strong>. Ekipi yt atëherë sheh kur je i zënë, aq sa zgjedh ti, dhe ti llogaritesh te <strong>I lirë për të gjithë</strong>. Nëse Nessie nuk mund të kontrollojë llogaritë tuaja të kalendarit, provoni përsëri këtu."
       ]
     },
     "supervised": {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See whether Linear received a ticket comment",
+  "changes": [
+    "The approval card now shows the delivery result even when you can still read the draft. If the comment reached Linear but Nessie couldn’t save a copy, the card tells you where to find it."
+  ]
+}

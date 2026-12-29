@@ -87,7 +87,7 @@
       "heading": "Ühendamine tõendab masinat ja inimene kinnitab selle",
       "twoSided": "Ühendamine on kahepoolne tõend. Nessie Computer küsib Nessielt kaheksanumbrilist sidumiskoodi, mis kehtib kümme minutit ja töötab ainult üks kord; Nessie hoiab alles ainult selle, mis on vajalik selle katse leidmiseks. Koodi aegumine ei katkesta juba seotud arvuti ühendust.",
       "machine": "Masinas genereerib Nessie Computer Ed25519 võtmepaari, hoiab selle ainult omanikule ligipääsetavas OS-i kaitstud salvestuses ja kirjutab täpse allkirjastatud päringu kettale <em>enne</em>, kui teeb ühtegi võrgukõnet — nii et kadunud vastust saab uuesti proovida sama ettevalmistatud võtmega, selle asemel et vaikselt kaks korda ühenduda. Nessie salvestab avaliku võtme ja selle sõrmejälje. Privaatset võtit see ei salvesta kunagi.",
-      "confirm": "Ava jaotises <strong>Computers</strong> <strong>Add a computer</strong> või järgi rakendusest <strong>Open Nessie to finish</strong>. Sisesta kood ning kontrolli enne ühendamist näidatud arvutit ja meeskonda.",
+      "confirm": "Ava jaotises <strong>Computers</strong> <strong>Add a computer</strong> või järgi rakendusest <strong>Open Nessie to finish</strong>. Sisesta kood ning kontrolli enne ühendamist näidatud arvutit ja meeskonda. Kui jagamine ebaõnnestub, saad uuesti proovida ilma inimesi uuesti valimata. Uuesti ühendamisel jäävad senised õigused alles. Neid saab muuta arvuti lehe vahekaardil Inimesed.",
       "lostKey": "Masin, mis kaotab oma võtme, ei saa oma kirjet tagasi. See katkestatakse ja ühendatakse uuesti uue arvutina. Võtme rotatsioon seevastu on üks tehing, mille allkirjastavad nii vana kui uus võti."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Leia oma arvutid",
     "text": [
-      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Kui sa pole arvutit ühendanud, jõuad paigaldusvahekaardile. Juba sinuga jagatud masinate nägemiseks vali <strong>Computers</strong>.",
-      "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus."
+      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Sinuga jagatud arvutid kuvatakse seadistusjuhiste kohal. Kui loendit ei laadita, vali <strong>Proovi uuesti</strong>.",
+      "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus. Jagamismenüü kuvatakse ainult siis, kui teil on õigus arvutit hallata."
     ],
     "items": [
-      "Ava rida, et näha <strong>Overview</strong>-d, arvuti ühenduse olekut ja võimalusi. Seansside leidmiseks kõigi arvutite seast kasuta päises valikut <strong>Sessions</strong>.",
+      "Ava rida, et näha vaates <strong>Overview</strong> arvuti ühenduse olekut ja võimalusi. Kõigi arvutite seansside vaatamiseks vali loendi lehel <strong>Computer sessions</strong>. Kui järgmisi seansse ei õnnestu laadida, vali <strong>Proovi uuesti</strong>, et laadida puuduv leht. Kui uut lehte pole, kaob lisaseansside laadimise nupp ja laaditud seansid jäävad nähtavale.",
       "Projekti arvutite puhul ava projekti <strong>Settings</strong> › <strong>Computers</strong>. Kui kohaliku kausta muudatus vajab heakskiitu, kasuta loendi kohal valikut <strong>Review edits</strong>.",
-      "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>."
+      "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>.",
+      "Kui seansside loend on tühi, palu arvutile juurdepääsu omaval agendil seanss alustada. Kui Nessie ootab T3 Code’i, hoia T3 Code ja Nessie Computer töös. Kui valite allika, kehtib seansside puudumise teade ainult selle allika kohta."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Ava arvuti jaotisest <strong>Arvutid</strong>.",
       "Ümbernimetamiseks vajuta lehe ülaosas nime, kirjuta uus nimi ja kinnita. Arvuti nime saavad muuta ainult selle arvuti administraatorid.",
       "Loe vahekaardil <strong>Ülevaade</strong> jaotist <strong>Just praegu</strong>: arvuti olekut ja seda, mitu sessiooni töötab. <strong>Vaata sessioone</strong> avab need.",
-      "Loe jaotist <strong>Nessies seatud</strong>, et näha nime, <strong>Agendid, kes seda tohivad kasutada</strong> ja <strong>Kes seda kasutada saab</strong>. Administraatorid saavad neid muuta nuppudega <strong>Vali agendid</strong> ja <strong>Change</strong>.",
+      "Loe jaotist <strong>Nessies seatud</strong>, et näha nime, <strong>Agendid, kes seda tohivad kasutada</strong> ja <strong>Kes seda kasutada saab</strong>. Administraatorid saavad neid muuta nuppudega <strong>Vali agendid</strong> ja <strong>Change</strong>. Kui juurdepääsuseadeid ei õnnestu laadida, vali <strong>Proovi uuesti</strong>, et näha, millised muudatused salvestati.",
       "Loe jaotist <strong>Arvutis seatud</strong> koos arvuti nimega, et näha, mis masinal endal on lubatud: <strong>Kaustad, mida agendid võivad lugeda</strong>, <strong>Programmid, mida agendid võivad käivitada (käsurea tööriistad)</strong>, <strong>Rakendused, mida agendid võivad kasutada</strong> ja <strong>Selles arvutis töötav tehisintellekt</strong>. Neid muudad Nessie Computeris sellel masinal, mitte Nessies, ja loendeid näevad ainult arvuti administraatorid."
     ],
     "after": [
-      "Nessie Desktopis pakub arvuti, mida kasutad, ka valikut <strong>Käivita või peata Nessie Computer sellel seadmel</strong>."
+      "Nessie Desktopis pakub arvuti, mida kasutad, ka valikut <strong>Käivita või peata Nessie Computer sellel seadmel</strong>. Kui olekut ei laadita, valige „<strong>Proovi uuesti</strong>“, et olekut toimingut kordamata kontrollida."
     ]
   },
   "activity": {

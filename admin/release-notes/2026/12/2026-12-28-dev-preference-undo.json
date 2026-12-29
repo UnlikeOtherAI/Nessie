@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Undo a change in Model preferences before it finishes saving",
+  "changes": [
+    "On the web, moving a row back or choosing Undo while a change saves now restores the original priority and settings.",
+    "If a save fails, Retry includes notes you edited while waiting."
+  ]
+}

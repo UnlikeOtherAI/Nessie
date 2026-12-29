@@ -96,7 +96,11 @@ internal fun AdminComputerSessionsTab(
     }
     if (data.canManage) {
         AdminComputerInUse(session, data.id, actions)
-        AdminComputerOpenSessions(session, data.id, data.name, actions)
+        if (data.access.codingSessionsUnchecked()) {
+            NessieSection { NessieListRow(session.adminText("computerPage.sessions.unchecked"), titleLines = 6) }
+        } else if (data.access.text("executorId") == data.id) {
+            AdminComputerOpenSessions(session, data.id, data.name, actions)
+        }
     }
     DevCatalog(session.page, actions, data.id)
 }
@@ -174,8 +178,7 @@ private fun AdminComputerOpenSessions(
             NessieSection {
                 NessieListRow(session.adminText("computerPage.sessions.unchecked"), titleLines = 6)
             }
-        }
-        if (rows.isNotEmpty()) {
+        } else if (rows.isNotEmpty()) {
             NessieSection {
                 NessieListRow(session.adminText("computerPage.sessions.running"))
                 if (!canClose) {
@@ -231,7 +234,7 @@ private fun AdminComputerOpenSession(
             onClick = { session.open("/admin/computers/${segment(computerId)}/sessions/${segment(id)}") },
         )
     }
-    if (!canClose) return
+    if (!canClose || !row.canCloseCodingSession()) return
     AdminComputerButton(
         if (closing) session.adminText("computerPage.sessions.closing")
         else session.adminText("computerPage.sessions.closeLabel", "title" to title),

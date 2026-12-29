@@ -124,6 +124,8 @@ struct AdminAgentSkills: View {
   let agent: AdminAgentRecord
   @StateObject private var policy: AdminAgentSkillPolicy
   @State private var categories: [ChatValue] = []
+  @State private var categoriesFailed = false
+  @State private var categoryAttempt = 0
   @State private var words = ""
   @State private var search = ""
   @State private var category = ""
@@ -153,7 +155,6 @@ struct AdminAgentSkills: View {
       }
     }
     .task { await policy.load() }
-    .task { await readCategories() }
     .task(id: words) {
       try? await Task.sleep(for: .milliseconds(300))
       if !Task.isCancelled { search = words.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -198,14 +199,22 @@ struct AdminAgentSkills: View {
     }
   }
 
+  private var categoryOptions: [NessieOption<String>] {
+    var options = [NessieOption("", adminText("platformSkills.allCategories"))]
+    if !category.isEmpty && !categories.contains(where: { $0.id == category }) {
+      options.append(NessieOption(category, adminText("platformSkills.categoryUnavailable")))
+    }
+    return options + categories.map { NessieOption($0.id, $0["name"].text) }
+  }
+
   @ViewBuilder private var catalogue: some View {
     NessieSearchField(text: $words, placeholder: adminText("platformSkills.search")).nessiePageMargin()
-    if !categories.isEmpty {
+      .task(id: categoryAttempt) { await readCategories() }
+    if !categories.isEmpty || !category.isEmpty {
       AdminAgentField(adminText("platformSkills.category")) {
         NessieSelect(
           adminText("platformSkills.allCategories"), selection: $category.adminAgentChoice(),
-          options: [NessieOption("", adminText("platformSkills.allCategories"))]
-            + categories.map { NessieOption($0.id, $0["name"].text) })
+          options: categoryOptions)
       }
     }
     if let failure = policy.failure {
@@ -219,9 +228,14 @@ struct AdminAgentSkills: View {
         base + "/catalogue", [("limit", "20"), ("query", search), ("categoryId", category)]),
       failure: adminText("platformSkills.loadError")
     ) { rows in
+      if categoriesFailed {
+        NessieErrorState(adminText("platformSkills.categoriesLoadFailed"), layout: .inline) { categoryAttempt += 1 }
+      }
       if rows.isEmpty {
-        NessieEmptyState(adminText("platformSkills.noMatches"), icon: .book) {
-          if !search.isEmpty || !category.isEmpty {
+        let filtered = !search.isEmpty || !category.isEmpty
+        let title = filtered ? adminText("platformSkills.noMatches") : adminText("platformSkills.noneAvailable")
+        NessieEmptyState(title, icon: .book) {
+          if filtered {
             NessieButton(adminText("platformSkills.clearSearch")) {
               words = ""
               category = ""
@@ -273,16 +287,23 @@ struct AdminAgentSkills: View {
     }
   }
 
-  /// A choice of category is a convenience: without the names the list is still complete.
+  /// Keep the choices already read if a later page fails.
   private func readCategories() async {
+    categoriesFailed = false
     var rows: [ChatValue] = []
     var cursor = ""
     repeat {
       let path = AdminAgentPath.query(base + "/categories", [("limit", "50"), ("cursor", cursor)])
-      guard let page = try? await session.page(path) else { break }
-      let slice = AdminAgentSlice(page)
-      rows += slice.rows
-      cursor = slice.next
+      do {
+        let page = try await session.page(path)
+        let slice = AdminAgentSlice(page)
+        rows += slice.rows
+        cursor = slice.next
+      } catch {
+        if Task.isCancelled { return }
+        categoriesFailed = true
+        break
+      }
     } while !cursor.isEmpty && !Task.isCancelled
     if Task.isCancelled { return }
     categories = rows.sorted { left, right in

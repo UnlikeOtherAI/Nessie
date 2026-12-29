@@ -19,7 +19,7 @@ test('the Calendar help says what the People guide\'s calendar sections say', ()
       steps: [mine.step1, mine.step2, mine.step3, mine.step4], after: [mine.after] }, sections.calendarMine, app)
     assert.deepEqual({ title: shifts.title, text: [shifts.body1, shifts.body2],
       steps: [shifts.step1, shifts.step2, shifts.step3, shifts.step4, shifts.step5],
-      after: [shifts.after1, shifts.after2, shifts.after3] },
+      after: [shifts.after1, shifts.after2, shifts.after3, shifts.after4, shifts.after5] },
     sections.calendarShifts, app)
     const guide = sections.calendar
     assert.equal(help.steps.title, guide.title, app)

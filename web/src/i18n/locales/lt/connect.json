@@ -45,7 +45,7 @@
     "intro": "Naršyklėje pasirinkite komandą pagal organizacijos pavadinimą ir komandos paveikslėlį arba inicialus. Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
     "items": [
       "<strong>Ką ji gali daryti.</strong> Jei programa nereikalauja patvirtinimo leidimų, pažymėtas <strong>Visi prašomi leidimai</strong>. Atžymėkite jį, kad pasirinktumėte leidimus po vieną, pradėdami nuo tuščio sąrašo. Jei programa taip pat prašo patvirtinimo leidimų, šis langelis nerodomas: kiekvienas leidimas išvardijamas, patvirtinimo leidimai neparinkti, o kiti pažymėti. <strong>Pažymėti visus</strong> ir <strong>Išvalyti visus</strong> keičia visus leidimus, išskyrus patvirtinimo leidimus. Dokumento publikavimas nėra atskiras leidimas: programa paprašo, o prašymui reikia patvirtinimo. Jį suteikiate jūs, nebent pažymėjote <strong>Priimti patvirtinimus jūsų vietoje</strong>, kuris leidžia programai pačiai patvirtinti prašymus, įskaitant savo.",
-      "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės."
+      "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės. Jei pridedant komandas atšaukimas nepatvirtinamas, <strong>bandykite atšaukti dar kartą</strong>. Daugiau komandų ar pašto dėžučių nebus pridėta."
     ],
     "lifetime": "Jungtis galioja, kol ją panaikinsite arba kol programa 90 dienų jos nenaudos. Kiekvieną kartą programai ją panaudojus, 90 dienų skaičiavimas prasideda iš naujo."
   },
@@ -94,12 +94,12 @@
     "heading": "Klausimai apie jūsų paštą",
     "intro": "Programėlė gali dirbti su prie Nessie prijungtomis dėžutėmis ir atsakyti į klausimus, pvz., „Į kurią dėžutę atėjo pataisytas pasiūlymas?“. Nustatykite skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>. Programėlė neskaito pašto, kol neleidžiate:",
     "items": [
-      "<strong>Kiekvieną dėžutę pažymite patys.</strong> Patvirtinimo ekrane pažymėkite <strong>Skaityti pasirinktas pašto dėžutes</strong>, tada kiekvieną dėžutę, kurią programa gali skaityti. Matote kiekvienos adresą ir ar ji jūsų, ar bendrinama su komanda. Iš pradžių nieko nepažymėta, o kiekviena papildoma komanda turi savo pasirinkimą.",
+      "<strong>Kiekvieną dėžutę pažymite patys.</strong> Patvirtinimo ekrane pažymėkite <strong>Skaityti pasirinktas pašto dėžutes</strong>, tada kiekvieną dėžutę, kurią programa gali skaityti. Matote kiekvienos adresą ir ar ji jūsų, ar bendrinama su komanda. Iš pradžių nieko nepažymėta, o kiekviena papildoma komanda turi savo pasirinkimą. Jei pakeisite susiejimo kodą, vėl atidarysite langą arba baigsis pasirinkimo galiojimo laikas, iš naujo pasirinkite pašto dėžutes.",
       "<strong>Pakeisti pašto dėžučių sąrašą.</strong> Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, atšaukite programos prieigą ir prijunkite ją dar kartą su nauju pasirinkimu. Naujai prijungtos pašto dėžutės paliekamos nepažymėtos.",
       "<strong>Keitimas ir siuntimas yra atskiri leidimai.</strong> Skaitymas leidžia programėlei ieškoti pasirinktose dėžutėse neklausiant kaskart. Tvarkyti, rengti juodraščius ar siųsti ji gali tik jei leidžiate ir tai. Siuntimą galima anuliuoti 15 sekundžių.",
       "<strong>Klientų el. pašto kanalai atskiri.</strong> Programa skaito kanalo pokalbius su leidimu <strong>Skaityti Klientus</strong>, ir tik tai, ką Klientai gavo."
     ],
-    "retention": "Laiškai, kuriuos programa jau perskaitė, lieka toje programoje pagal jos pačios privatumo ir saugojimo taisykles. Atšaukus prieigą tolesnis skaitymas sustoja, bet tai, ką programa išsaugojo, neištrinama."
+    "retention": "Jei ryšys jau nutrūko, jo atšaukti nereikia. Laiškai, kuriuos programa jau perskaitė, lieka toje programoje pagal jos pačios privatumo ir saugojimo taisykles. Atšaukus prieigą tolesnis skaitymas sustoja, bet tai, ką programa išsaugojo, neištrinama."
   },
   "manage": {
     "heading": "Ką prijungėte — matyti ir atjungti",

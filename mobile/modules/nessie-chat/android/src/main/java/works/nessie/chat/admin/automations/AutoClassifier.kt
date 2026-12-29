@@ -62,7 +62,26 @@ internal object AutoClassifier {
         if (kind == "band") session.adminText("workflows.classify.presetBand", "index" to index)
         else session.adminText("workflows.classify.presetOption", "index" to index)
 
+    fun nextName(rows: List<AutoValue>, numbered: (Int) -> String): String {
+        val names = rows.map { it["label"].text.trim() }.toSet()
+        var index = rows.size + 1
+        var name = numbered(index)
+        while (index <= rows.size + names.size && name.trim() in names) name = numbered(++index)
+        return name
+    }
+
     fun band(from: Int, id: String, name: String): AutoValue = autoObject("from" to from, "id" to id, "label" to name)
+
+    /** Insertion index and start of a new range, splitting the last one with room for an integer start. */
+    fun bandInsertion(starts: List<Int>): Pair<Int, Int> {
+        var end = 100
+        for (index in starts.indices.reversed()) {
+            val start = starts[index]
+            if (end - start > 1) return index + 1 to (start + end + 1) / 2
+            end = start
+        }
+        return 0 to 0
+    }
 
     fun preset(session: AdminSession, kind: String): AutoValue = when (kind) {
         "yes_no" -> autoObject("kind" to kind, "stopOutcomes" to listOf("no"))
@@ -186,7 +205,7 @@ private fun AutoLines.choiceFields(config: AutoValue, patch: (AutoPatch) -> Unit
     button("add-choice", adminText("workflows.classify.addOutcome"), disabled = options.size >= 16) {
         patch(mapOf("options" to options + autoObject(
             "description" to "", "id" to AutoClassifier.next(options.map { it.id }, "option"),
-            "label" to AutoClassifier.numbered(session, "option", options.size + 1))))
+            "label" to AutoClassifier.nextName(options) { AutoClassifier.numbered(session, "option", it) })))
     }
     val sure = AutoClassifier.whole(config["minimumConfidence"], 0)
     percent("confidence", adminText("workflows.classify.minimumConfidence"), sure, 0..100) { value ->
@@ -257,9 +276,9 @@ private fun AutoLines.bandFields(config: AutoValue, patch: (AutoPatch) -> Unit) 
         }
     }
     button("add-band", adminText("workflows.classify.addBand"), disabled = bands.size >= 8) {
-        val last = bands.lastOrNull()
-            ?.let { minOf(99, ((AutoClassifier.whole(it["from"], 0) + 100) / 2.0).roundToInt()) } ?: 0
-        patch(mapOf("bands" to bands + AutoClassifier.band(last, AutoClassifier.next(bands.map { it.id }, "band"),
-            AutoClassifier.numbered(session, "band", bands.size + 1))))
+        val (index, from) = AutoClassifier.bandInsertion(bands.map { AutoClassifier.whole(it["from"], 0) })
+        val fresh = AutoClassifier.band(from, AutoClassifier.next(bands.map { it.id }, "band"),
+            AutoClassifier.nextName(bands) { AutoClassifier.numbered(session, "band", it) })
+        patch(mapOf("bands" to bands.toMutableList().apply { add(index, fresh) }))
     }
 }

@@ -27,7 +27,7 @@
       "在<strong>项目</strong>中，选择<strong>新建项目</strong>。",
       "为其填写<strong>名称</strong>。",
       "选择其<strong>可见性</strong>：<strong>公开</strong>或<strong>受保护</strong>。之后仍可更改。",
-      "选择<strong>创建项目</strong>。"
+      "选择<strong>创建项目</strong>。保存时无法修改表单中的内容。如果保存失败，你可以修改已填写的内容，然后重试。"
     ],
     "after": [
       "新项目包含一块看板，<strong>主看板</strong>，其列为待办、进行中、审阅和完成，工单类型为缺陷、功能和史诗。你可以重命名或更改其中任何一项；参阅<boards>看板与工单</boards>。"
@@ -127,7 +127,8 @@
   "general": {
     "title": "名称、描述与图片",
     "text": [
-      "在 <strong>设置</strong> → <strong>常规</strong> 下,可更改项目的 <strong>名称</strong>、<strong>描述</strong> 或 <strong>项目图片</strong>。<strong>项目</strong> 中该项目所在行的菜单会通过 <strong>项目设置</strong> 打开同一页面。更改会在你操作时即时保存。"
+      "在 <strong>设置</strong> → <strong>常规</strong> 下,可更改项目的 <strong>名称</strong>、<strong>描述</strong> 或 <strong>项目图片</strong>。<strong>项目</strong> 中该项目所在行的菜单会通过 <strong>项目设置</strong> 打开同一页面。更改会在你操作时即时保存。",
+      "在网页版中，选择<strong>重试</strong>只会重新提交尚未保存的项目更改。"
     ],
     "steps": [
       "打开项目的<strong>设置</strong> → <strong>常规</strong>。",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "归档项目",
     "steps": [
-      "在<strong>项目</strong>中，打开该项目所在行的菜单。",
+      "在<strong>项目</strong>中，打开该项目所在行的菜单。只有项目成员和组织管理员可以归档或恢复项目。",
       "选择<strong>归档项目</strong>，然后按<strong>归档项目</strong>确认。"
     ],
     "after": [
-      "已归档的项目会移至列表底部的<strong>已归档的项目</strong>。其中的一切仍可阅读，但没有人能够编辑它，或添加文档、看板和仪表盘，并且其仪表盘会保留原有数据。若要恢复，请在该处打开其所在行的菜单，然后选择<strong>恢复</strong>。"
+      "已归档的项目会移至列表底部的<strong>已归档的项目</strong>。其中的一切仍可阅读，但没有人能够编辑它，或添加文档、看板和仪表盘，并且其仪表盘会保留原有数据。若要恢复，请在该处打开其所在行的菜单，然后选择<strong>恢复</strong>。Nessie 确认更改后，即使项目列表刷新失败，也无需重复操作。"
     ]
   },
   "delete": {

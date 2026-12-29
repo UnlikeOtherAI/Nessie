@@ -114,7 +114,7 @@
       "Otvorite <strong>Dev</strong> → <strong>Rad</strong> → <strong>Tokovi rada</strong> i izaberite šablon. <strong>CTO Software Factory</strong> ima sve provjere. <strong>Quick Bugfix</strong> je kraći. Možete početi i od <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ili <strong>Blank</strong>.",
       "Izaberite prvi korak i pod <strong>Agent</strong> izaberite svog CTO-a.",
       "Izaberite svaki korak programerske sesije i provjerite njegov <strong>Model</strong>, <strong>Rezervni model</strong> i <strong>Napor</strong>. Za korak pregleda ostavite <strong>Koristi drugu porodicu modela od</strong> postavljeno na pisca.",
-      "Dajte toku rada <strong>Naziv toka rada</strong> i izaberite <strong>Sačuvaj</strong>, pa <strong>Objavi</strong>. Objavljivanje fiksira ovu verziju; kasnije izmjene postaju nova verzija.",
+      "Dajte toku rada <strong>Naziv toka rada</strong> i izaberite <strong>Sačuvaj</strong>, pa <strong>Objavi</strong>. Objavljivanje fiksira ovu verziju; kasnije izmjene postaju nova verzija. Prije objavljivanja sačuvajte ili poništite izmjene. Svaku verziju možete objaviti samo jednom.",
       "Izaberite <strong>Instaliraj</strong>.",
       "Izaberite <strong>Odobri izvršavanja bez nadzora u moje ime</strong> ako izvršavanja treba da počinju sama. Tada rade s vašim pristupom. <strong>Opozovi odobrenje</strong> to zaustavlja.",
       "Izaberite projekat, tablu i tip tiketa za koje je tok rada, pa <strong>Poveži tok rada</strong>."

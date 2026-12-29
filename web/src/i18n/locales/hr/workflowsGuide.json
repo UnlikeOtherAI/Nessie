@@ -27,21 +27,23 @@
     "title": "Nacrtajte tijek rada",
     "steps": [
       "Otvorite <strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Tijekovi rada</strong> i odaberite <strong>Novi tijek rada</strong>.",
-      "Dajte mu naziv u polju na vrhu.",
-      "Dodajte prvi korak iz pločica lijevo na platnu ili desnom tipkom miša kliknite platno. Na ekranu osjetljivom na dodir pritisnite i zadržite. Tijek rada obično počinje korakom okidača.",
+      "Dajte mu naziv u polju na vrhu. Ako odete prije izrade tijeka rada, ponovno otvorite novi tijek rada u istom timu i pregledniku da biste vratili skicu.",
+      "Dodajte prvi korak iz pločica lijevo na platnu ili desnom tipkom miša kliknite platno. Na ekranu osjetljivom na dodir pritisnite i zadržite. Da biste započeli okidačem, odaberite <strong>Okidači</strong>, a zatim vrstu okidača.",
       "Dodajte sljedeći korak pomoću <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja iza njega i povezuje se.",
-      "Odaberite korak da otvorite <strong>Postavke koraka</strong>. Dajte mu <strong>Naziv</strong> i ispunite polja za njegovu vrstu.",
-      "Odaberite <strong>Stvori tijek rada</strong>. Od tada se tijek rada sam sprema dok ga mijenjate."
+      "Odaberite korak da otvorite <strong>Postavke koraka</strong>. Dajte mu <strong>Naziv</strong> i ispunite polja za njegovu vrstu. Pri uređivanju koraka grananja broj uvjeta označava njegov ishod i gumb za uklanjanje. Na webu tipkom Tab dođite do naziva koraka i pritisnite Enter ili razmaknicu da biste otvorili njegove postavke.",
+      "Odaberite <strong>Stvori tijek rada</strong>. Od tada se tijek rada sam sprema dok ga mijenjate. Kad izađete iz uređivača, Nessie šalje sve izmjene na čekanju. Ako se veza prekine tijekom spremanja, pokušajte ponovno spremiti promjene bez pokretanja tijeka rada."
     ],
     "items": [
-      "<strong>Veze:</strong> povucite od izlaza koraka do sljedećeg koraka. Svaki korak mora biti dio jednog lanca. Korak ima jednu vezu prema van, osim klasifikatora, koji ima po jednu za svaki ishod. Grane se ne mogu ponovno spojiti, a lanac se ne može vrtjeti u krug.",
+      "<strong>Veze:</strong> povucite od izlaza koraka do sljedećeg koraka. Na webu možete i odabrati izlaz pa ulaz sljedećeg koraka klikom, dodirom, tipkom Enter ili razmaknicom. Za odustajanje pritisnite Esc. Svaki korak mora biti dio jednog lanca. Korak ima jednu vezu prema van, osim klasifikatora, koji ima po jednu za svaki ishod. Grane se ne mogu ponovno spojiti, a lanac se ne može vrtjeti u krug. Pri bodovanju prvi raspon uvijek počinje od 0. Dodavanjem raspona dijeli se posljednji raspon u kojem ima mjesta za novu početnu vrijednost.",
       "<strong>Kretanje:</strong> <strong>Odaberi (V)</strong> povlači korake, a <strong>Pomicanje (H)</strong> povlači platno. <strong>Prikaži sve korake</strong> stavlja cijeli tijek rada na zaslon.",
       "<strong>Uklanjanje koraka:</strong> odaberite ga i odaberite <strong>Ukloni korak</strong>, ili pritisnite Delete. Nessie prvo pita, jer nema poništavanja.",
       "<strong>U aplikacijama za telefon:</strong> povucite korak da ga pomaknete. Da povežete dva koraka, dodirnite izlaz prvog i odaberite sljedeći s popisa."
     ],
     "after": [
-      "Ako netko drugi spremi isti tijek rada dok ga uređujete, zaglavlje kaže <strong>Netko drugi je spremio ovaj tijek rada — vaše platno je sačuvano</strong>. Odaberite <strong>Zadrži moje</strong> da spremite svoje ili <strong>Uzmi njihov</strong> da učitate njihov.",
-      "Također možete zamoliti svog osobnog asistenta da nacrta tijek rada, a zatim ga otvorite ovdje."
+      "Ako netko drugi spremi isti tijek rada dok ga uređujete, zaglavlje kaže <strong>Netko drugi je spremio ovaj tijek rada — vaše platno je sačuvano</strong>. Odaberite <strong>Zadrži moje</strong> da spremite svoje ili <strong>Uzmi njihov</strong> da učitate njihov. Upozorenje prikazuje obje mogućnosti. Ako zadržite svoje izmjene, one će zamijeniti noviju verziju. Ako se spremljeni tijek rada ne učita, pokušajte ponovno da biste vidjeli njegove korake. Kad učitate tuđu verziju, naziv tijeka rada i koraci iz te verzije zamjenjuju vaše izmjene.",
+      "Također možete zamoliti svog osobnog asistenta da nacrta tijek rada, a zatim ga otvorite ovdje.",
+      "Ako na webu poništite izmjenu koju nije bilo moguće spremiti pa je vratite, ponovno se prikazuje mogućnost ponovnog spremanja.",
+      "Ako se na webu vratite natrag dok Nessie stvara tijek rada, uređivač ostaje zatvoren. Naknadne izmjene ostaju u skici."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Da rezultat prenesete s jednog koraka na sljedeći, koristite <strong>Upotrijebi izlaz ranijeg koraka</strong> ili u polje zalijepite oznaku kao što je <code>steps.STEP.output.result</code> u dvostrukim vitičastim zagradama. Nessie je popunjava kada se pokretanje izvrši.",
-      "Uvezeni tijekovi rada mogu sadržavati i korak <strong>Pokreni okruženje</strong>."
+      "Uvezeni tijekovi rada mogu sadržavati i korak <strong>Pokreni okruženje</strong>.",
+      "U koraku pretvorbe odaberite polje iz uzorka kako biste vidjeli njegovu vrijednost. Ako izvor ostavite praznim, umeće se puna putanja. Ako kao izvor odaberete izlaz prethodnog koraka, putanja počinje od njega."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Za <strong>Odaberi jednu opciju</strong> navedite dva do 16 ishoda i recite kada birati svaki. Postavite <strong>Najmanja pouzdanost (%)</strong> da sumnjive odgovore pošalje na <strong>Nisam siguran</strong>. Pri 0 uvijek se uzima najbolja pretpostavka.",
       "Za <strong>Da ili ne</strong> postavite <strong>Da od (%)</strong> i, ako pomaže, opišite što se smatra da, a što ne.",
       "Za <strong>Ocjena</strong> opišite <strong>Ljestvicu</strong> s dvije do deset razina, od najniže, zatim podijelite raspon od 0 do 100 na najviše osam <strong>Rasponi</strong>.",
-      "Za svaki ishod odaberite <strong>Nastavi vlastitim putem</strong> ili <strong>Zaustavi ovdje</strong>. Barem jedan mora nastaviti.",
+      "Za svaki ishod odaberite <strong>Nastavi vlastitim putem</strong> ili <strong>Zaustavi ovdje</strong>. Barem jedan mora nastaviti. Nove opcije i rasponi bodova preskaču nazive koji su već u upotrebi.",
       "Dodajte korake iza svakog ishoda pomoću njegova vlastitog <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Popravite neuspjelo ili blokirano pokretanje",
     "steps": [
-      "Odaberite <strong>Što nije uspjelo?</strong> na popisu tijekova rada ili otvorite pokretanje iz njegove instalacije.",
+      "Odaberite <strong>Što nije uspjelo?</strong> na popisu tijekova rada ili otvorite pokretanje iz njegove instalacije. Ako se poveznica na pokretanje ili plan tiketa ne otvori, pokušajte ponovno. Kad zatvorite pokretanje, njegov se ID uklanja iz adrese u pregledniku.",
       "Pročitajte grešku na pokretanju i na koraku koji nije uspio. <strong>Ulaz</strong> i <strong>Izlaz</strong> pokazuju što je korak primio i vratio.",
       "Ispravite uzrok, zatim odaberite <strong>Pokušaj ponovo</strong>. Nessie pokreće novo pokretanje i pokazuje koje je pokretanje ponavlja."
     ],
@@ -146,7 +149,8 @@
       "<strong>Preskoči</strong> prelazi preko koraka koji čeka ili je blokiran."
     ],
     "after": [
-      "Ove kontrole su za vlasnike i administratore organizacije. Pokretanje koje ne uspije s porukom <strong>Ovaj tijek rada radi kao usluga. Osoba mora pokrenuti tijek rada da bi izvršila ovaj korak agenta.</strong> pokrenuto je automatski: odaberite <strong>Pokreni rad</strong> da ga izvršite s vlastitim dopuštenjima."
+      "Ove kontrole su za vlasnike i administratore organizacije. Pokretanje koje ne uspije s porukom <strong>Ovaj tijek rada radi kao usluga. Osoba mora pokrenuti tijek rada da bi izvršila ovaj korak agenta.</strong> pokrenuto je automatski: odaberite <strong>Pokreni rad</strong> da ga izvršite s vlastitim dopuštenjima.",
+      "Kad pauzirate ili otkažete izvođenje, gumbi za odobrenje nestaju. Odaberite <strong>Osvježi izvođenje</strong> da biste provjerili stanje."
     ]
   },
   "transfer": {

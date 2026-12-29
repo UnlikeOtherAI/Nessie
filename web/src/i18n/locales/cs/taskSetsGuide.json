@@ -26,13 +26,14 @@
     "title": "Vytvoření dávkové úlohy",
     "steps": [
       "Zvolte <strong>Nová dávková úloha</strong>.",
-      "Zadejte <strong>Název</strong> a <strong>Cíl</strong>.",
+      "Zadejte <strong>Název</strong> a <strong>Cíl</strong>. Obě pole jsou povinná. Vyberte také model, který úlohu zpracuje.",
       "V části <strong>Sdílené pokyny</strong> napište, co se má udělat s každou položkou, jak má výsledek vypadat a jak zapsat, že nic nebylo nalezeno.",
       "Zvolte zpracovatele, vstup, výstup a případně agenta, který to převezme potom.",
       "Zvolte <strong>Vytvořit dávkovou úlohu</strong>. Uloží se jako <strong>Návrh</strong>; nic neběží, dokud ji nespustíte."
     ],
     "after": [
-      "Dokud je dávková úloha nedokončená, otevřete na její stránce <strong>Upravit dávkovou úlohu</strong> a změňte ji. Změny se ukládají hned, jak je děláte. Upravovat nelze, dokud běží nějaká položka, a vstupní soubor je pevný, jakmile úloha obsahuje položky."
+      "Dokud je dávková úloha nedokončená, otevřete na její stránce <strong>Upravit dávkovou úlohu</strong> a změňte ji. Změny se ukládají hned, jak je děláte. Upravovat nelze, dokud běží nějaká položka, a vstupní soubor je pevný, jakmile úloha obsahuje položky. Pokud chybí povinný údaj nebo je JSON neplatný, rozpracované změny se uloží až po opravě.",
+      "Během ukládání nelze upravovat jednotlivá pole. Pokud stránku opustíte, po úspěšném uložení najdete koncept v seznamu úloh."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Na její stránce zvolte <strong>Přidat položku</strong>, dokud je ještě návrh.",
       "Napište <strong>Pokyny k položce</strong>. Nastavte <strong>Typ vstupu</strong> na Text nebo JSON a pokud položka potřebuje, vyplňte <strong>Vstupní data</strong>.",
       "Pokud položka navazuje na dřívější, zvolte je v části <strong>Přidejte předpoklad</strong>. Jejich výsledky se předají této položce.",
-      "Zvolte <strong>Přidat položku</strong>. Položky běží v zobrazeném pořadí."
+      "Zvolte <strong>Přidat položku</strong>. Položky běží v zobrazeném pořadí. Během ukládání položky zůstane formulář otevřený a nelze ho upravovat. Pokud se uložení nezdaří, můžete údaje opravit a zkusit to znovu."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Zkuste položku znovu nebo ji přeskočte",
     "steps": [
-      "Otevřete položku v tabulce <strong>Položky</strong>. Ukáže stav, důvod, počet pokusů, vstup a případný výsledek.",
+      "Otevřete položku v tabulce <strong>Položky</strong>. Ukáže stav, důvod, počet pokusů, vstup a případný výsledek. Otevřete předpoklad a zkontrolujte jeho výsledek. Po zavření se vrátíte na stejnou stránku tabulky.",
       "Pokud selhala nebo čeká na předpoklad, zvolte <strong>Zkuste položku znovu</strong> nebo <strong>Přeskočit položku</strong>. Opakovat nebo přeskočit lze jen další nedokončenou položku.",
       "Po přeskočení je úloha pozastavena. Zvolte <strong>Obnovit dávkovou úlohu</strong>."
     ],

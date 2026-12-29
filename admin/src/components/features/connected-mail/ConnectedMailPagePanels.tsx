@@ -1,22 +1,23 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   ConnectedMailAccountRecord,
   ConnectedMailConversation,
-  ConnectedMailFolder,
   ConnectedMailMessage,
   ConnectedMailOrganiseAction,
   MailComposeCardRecord,
   MailReplyMode,
 } from '@nessie/schemas'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import type { MailAddress } from '../../../facades/mail/hooks'
+import { type MailAddress, useConnectedMailFolders, useOrganiseConnectedMailThreads } from '../../../facades/mail/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Button } from '../../primitives/Button'
-import { Skeleton } from '../../primitives/Skeleton'
 import { FormError } from '../../shared/FormActions'
 import { FormDialog } from '../../shared/FormDialog'
+import { QueryState } from '../../shared/QueryState'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { ConnectedMailCompose, type MailComposeDraft } from './ConnectedMailCompose'
+import type { MailComposeDraft } from './ConnectedMailCompose'
+import { MailComposeOpening, type MailComposeOriginal } from './MailComposeOpening'
 import { ConnectedMailComposeDialog } from './ConnectedMailComposeDialog'
 import { ConnectedMailConversationView } from './ConnectedMailConversation'
 import { type FinanceBridgeTarget } from './MailBridgeDialogs'
@@ -158,46 +159,62 @@ export const MailBatchSelectionPanel = ({
 }
 
 export const MoveMailToFolderDialog = ({
-  error,
-  folders,
-  isError,
-  isPending,
-  moveFolderId,
+  address,
   onClose,
-  onConfirm,
-  onSelectFolder,
-  open,
+  onMoved,
+  threadIds,
 }: {
-  error: unknown
-  folders: ConnectedMailFolder[]
-  isError: boolean
-  isPending: boolean
-  moveFolderId: string
+  address: MailAddress
   onClose: () => void
-  onConfirm: () => void
-  onSelectFolder: (folderId: string) => void
-  open: boolean
+  onMoved: () => void
+  threadIds: string[]
 }) => {
   const { t } = useTranslation('mailConnections')
+  const { t: commonT } = useTranslation('common')
+  const [choice, setChoice] = useState('')
+  const query = useConnectedMailFolders(address)
+  const organise = useOrganiseConnectedMailThreads()
+  const folders = query.data?.filter((entry) => entry.selectable) ?? []
+  const loading = query.isPending || query.isFetching
+  const targetFolder = !loading && !query.isError ? folders.find((entry) => entry.id === choice)?.id : undefined
   return (
     <FormDialog
       cancelLabel={t('compose.cancel')}
-      error={isError ? formErrorMessage(error, t('mail.actions.organiseFailed')) : null}
+      error={organise.isError ? formErrorMessage(organise.error, t('mail.actions.organiseFailed')) : null}
       largeClose={false}
       onClose={onClose}
-      onSubmit={(event) => { event.preventDefault(); onConfirm() }}
-      open={open}
-      pending={isPending}
-      submitDisabled={!moveFolderId}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!targetFolder || organise.isPending) return
+        organise.mutate({
+          address, input: { action: 'move', folder: address.folder, targetFolder, threadIds },
+        }, { onSuccess: onMoved })
+      }}
+      open
+      pending={organise.isPending}
+      submitDisabled={!targetFolder}
       submitLabel={t('mail.actions.move')}
       title={t('mail.actions.moveToFolder')}
     >
-      <label className="grid gap-1 text-sm">
-        <span className="font-medium text-[color:var(--tx)]">{t('mail.actions.destinationFolder')}</span>
-        <select className="admin-input" onChange={(event) => onSelectFolder(event.target.value)} value={moveFolderId}>
-          {folders.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-        </select>
-      </label>
+      <QueryState
+        className="py-2"
+        emptyLabel={t('mail.actions.noDestination')}
+        errorLabel={t('inbox.foldersLoadFailed')}
+        isEmpty={!folders.length}
+        loadingLabel={commonT('loading')}
+        query={{ isError: query.isError, isLoading: loading, refetch: query.refetch }}
+      >
+        {() => (
+          <label className="grid gap-1 text-sm">
+            <span className="font-medium text-[color:var(--tx)]">{t('mail.actions.destinationFolder')}</span>
+            <select className="admin-input" disabled={organise.isPending}
+              onChange={(event) => setChoice(event.target.value)} value={targetFolder ?? ''}>
+              <option disabled value="">{commonT('identitySelect.choose')}</option>
+              {folders.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+            </select>
+          </label>
+        )}
+      </QueryState>
     </FormDialog>
   )
 }
@@ -213,19 +230,17 @@ export const ConnectedMailComposeView = ({
   closeCompose,
   completeNewCompose,
   composeId,
-  forwardMessageId,
   gmailDraftId,
   newCompose,
   onOpenSettings,
   onStartNewEmail,
   onSwitchAccount,
-  replyMessageId,
   replyMode,
-  replyTo,
+  original,
   resolvedCardDraft,
-  routedCardDraft,
+  onRetryCard,
 }: {
-  account?: ConnectedMailAccountRecord
+  account: ConnectedMailAccountRecord
   accounts?: ConnectedMailAccountRecord[]
   address: MailAddress
   agentCardError: boolean
@@ -235,30 +250,35 @@ export const ConnectedMailComposeView = ({
   closeCompose: () => void
   completeNewCompose: () => void
   composeId?: string
-  forwardMessageId?: string
   gmailDraftId?: string
   newCompose: boolean
   onOpenSettings: (acc: ConnectedMailAccountRecord) => void
   onStartNewEmail: (id: string) => void
   onSwitchAccount: (next: MailAddress) => void
-  replyMessageId?: string
   replyMode: MailReplyMode
-  replyTo?: ConnectedMailMessage
+  original?: MailComposeOriginal
   resolvedCardDraft?: MailComposeDraft
-  routedCardDraft?: MailComposeDraft
+  onRetryCard: () => void
 }) => {
   const { t } = useTranslation('mailConnections')
-  if (agentCardId && agentCardFetching && !resolvedCardDraft) {
-    return <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.draftLoading')} variant="detail" />
+  const { t: channelsT } = useTranslation('channels')
+  if (agentCardId && (agentCardError || (agentCardFetching && !resolvedCardDraft))) {
+    return (
+      <QueryState className="px-[var(--page-gutter)] py-6" loadingVariant="detail"
+        errorLabel={channelsT('child.agentCard.loadFailed')} loadingLabel={t('mail.draftLoading')}
+        query={{ isError: agentCardError, isLoading: agentCardFetching, refetch: onRetryCard }}>
+        {() => null}
+      </QueryState>
+    )
   }
-  if (agentCardId && (!resolvedCardDraft || agentCardError)) {
+  if (agentCardId && !resolvedCardDraft) {
     return (
       <section className="px-[var(--page-gutter)] py-6">
         <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('mail.draftGone')}</p>
       </section>
     )
   }
-  if (account && !account.canCompose) {
+  if (!account.canCompose) {
     return (
       <div className="flex h-full flex-col">
         <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
@@ -269,40 +289,34 @@ export const ConnectedMailComposeView = ({
       </div>
     )
   }
-  if (account && agentCardId) {
+  if (agentCardId) {
     return (
       <ConnectedMailComposeDialog
         account={account}
         address={address}
         composeId={composeId}
-        forwardMessage={forwardMessageId ? replyTo : undefined}
-        gmailDraftId={gmailDraftId}
-        initialDraft={resolvedCardDraft ?? routedCardDraft}
+        initialDraft={resolvedCardDraft}
+        key={agentCardId}
         onClose={closeCompose}
         onNewComposeReady={completeNewCompose}
         onOpenSettings={() => onOpenSettings(account)}
         onSent={closeCompose}
         onStartNewEmail={onStartNewEmail}
         open
-        replyMode={replyMode}
         replyReference={cardReplyReference}
-        replyTo={replyTo}
       />
     )
   }
-  if (!account) return null
   return (
     <div className="flex h-full flex-col">
       <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
-      <ConnectedMailCompose
+      <MailComposeOpening
         account={account}
         accounts={accounts}
         address={address}
         composeId={composeId}
-        forwardMessage={forwardMessageId ? replyTo : undefined}
         gmailDraftId={gmailDraftId}
-        initialDraft={resolvedCardDraft ?? routedCardDraft}
-        key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? forwardMessageId ?? 'new'}:${replyMode}`}
+        onClose={closeCompose}
         newCompose={newCompose}
         onNewComposeReady={completeNewCompose}
         onOpenSettings={() => onOpenSettings(account)}
@@ -310,8 +324,7 @@ export const ConnectedMailComposeView = ({
         onStartNewEmail={onStartNewEmail}
         onSwitchAccount={onSwitchAccount}
         replyMode={replyMode}
-        replyReference={cardReplyReference}
-        replyTo={forwardMessageId ? undefined : replyTo}
+        original={original}
       />
     </div>
   )

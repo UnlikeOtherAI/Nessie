@@ -1,13 +1,12 @@
 import { WaitingOnYou } from '../WaitingOnYou'
 import { Skeleton } from '../../../primitives/Skeleton'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
 import type { useReplyThread } from '../useReplyThread'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
-import { Button } from '../../../primitives/Button'
 import { SidePanelShell } from '../../../shared/SidePanelShell'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import type { MentionEntity } from '../../../shared/MentionInput'
@@ -33,6 +32,8 @@ import { useChannelMessageActions } from '../useChannelMessageActions'
 import { useFeedSteering } from '../useFeedSteering'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
 import { useArrivalComposerFocus } from './useArrivalComposerFocus'
+import { ThreadLoadError, threadLoadState } from './ThreadLoadError'
+import { useThreadReplyAccess } from './useThreadReplyAccess'
 
 export interface ThreadReplyPanelProps {
   activeChannel: ChannelRecord
@@ -87,28 +88,25 @@ export const ThreadReplyPanel = ({
     viewportWidth,
   } = thread
   const root = rootQuery.data?.message ?? null
+  const load = threadLoadState(rootQuery, repliesQuery)
+  const access = useThreadReplyAccess(activeChannel, root, postingNotice)
+  const replyCanPost = access.canReply && !load.loading && !load.failed
+  const posting = replyCanPost && !isClosing
   const replies = useMemo(() => repliesQuery.data ?? [], [repliesQuery.data])
-  const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
-
-  const getSendExtras = useCallback(
-    () => ({ alsoSendToChannel, rootMessageId: openRootMessageId ?? undefined }),
-    [alsoSendToChannel, openRootMessageId],
-  )
   const composer = useChannelComposer({
-    activeChannel,
+    activeChannel: posting ? activeChannel : null,
     activeThreadId,
     currentUserId: meUserId,
     draftKey: replyComposerDraftKey(openRootMessageId),
-    getSendExtras,
+    getSendExtras: alsoSendToChannel => ({ alsoSendToChannel, rootMessageId: openRootMessageId ?? undefined }),
     loadedMessages: repliesQuery.isPlaceholderData ? undefined : replies,
   })
   const { attachments, hasUnresolvedAttempt, isSendPending, mentionInvite, mentionRef, message } = composer
   const replyDrop = useFileDrop(
     attachments.addFiles,
-    !root || Boolean(root.deletedAt) || root.requiresConfirmation === true
-      || Boolean(postingNotice) || activeChannel.viewerCanPost === false || isSendPending || hasUnresolvedAttempt,
+    !posting || isSendPending || hasUnresolvedAttempt,
   )
-  const messageActions = useChannelMessageActions(activeThreadId)
+  const messageActions = useChannelMessageActions(posting ? activeThreadId : undefined)
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -159,8 +157,6 @@ export const ThreadReplyPanel = ({
     },
   })
   const rootDeleted = Boolean(root?.deletedAt)
-  const replyCanPost = Boolean(root) && !rootDeleted && !root?.requiresConfirmation
-    && !postingNotice && activeChannel.viewerCanPost !== false
   const focusReplyComposer = useCallback(() => mentionRef.current?.focus(), [mentionRef])
   useArrivalComposerFocus(focusReplyComposer, replyCanPost)
   const roomAgents = useMemo(
@@ -209,15 +205,10 @@ export const ThreadReplyPanel = ({
           title={commonT(root?.requiresConfirmation ? 'threadPanel.announcement' : 'threadPanel.thread')}
         />
 
-        {rootQuery.isLoading ? (
+        {load.loading ? (
           <Skeleton className="p-5" label={t('thread.loading')} variant="feed" />
-        ) : rootQuery.isError || !root ? (
-          <div className="flex flex-col items-start gap-3 p-5">
-            <p className="text-sm text-[color:var(--tx2)]">{t('thread.loadError')}</p>
-            <Button className="h-8 px-3 text-xs" onClick={closeThread} variant="secondary">
-              {t('thread.backToChannel')}
-            </Button>
-          </div>
+        ) : load.failed || !root ? (
+          <ThreadLoadError onBack={closeThread} onRetry={load.retry} />
         ) : (
           <>
             <ConversationScrollPane
@@ -266,19 +257,7 @@ export const ThreadReplyPanel = ({
               />
             </ConversationScrollPane>
 
-            {rootDeleted ? (
-              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                {t('thread.deletedReply')}
-              </div>
-            ) : root.requiresConfirmation ? (
-              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                {t('overhaul.confirmAnnouncement')}
-              </div>
-            ) : activeChannel.scope === 'clients' ? null : postingNotice ? postingNotice : activeChannel.viewerCanPost === false ? (
-              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                {activeChannel.adminOnlyPosting ? t('overhaul.adminsReplyOnly') : t('overhaul.joinToReply')}
-              </div>
-            ) : (
+            {!replyCanPost ? access.notice : (
               <>
                 {activeThreadId && openRootMessageId ? (
                   <WaitingOnYou
@@ -289,11 +268,11 @@ export const ThreadReplyPanel = ({
                   />
                 ) : null}
                 <AlsoSendToChannel
-                  checked={alsoSendToChannel}
+                  checked={composer.alsoSendToChannel}
                   className="flex-shrink-0"
                   disabled={isSendPending || hasUnresolvedAttempt}
                   label={t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
-                  onChange={setAlsoSendToChannel}
+                  onChange={composer.setAlsoSendToChannel}
                 />
                 <ChannelComposer
                   {...composerCoreProps(composer)}

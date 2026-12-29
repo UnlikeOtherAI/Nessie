@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
 import { claimError } from '../../../../lib/claimed-errors'
@@ -19,19 +19,22 @@ type TableExportDialogProps = {
 }
 
 /**
- * Export: what (the rows showing with their count, the rows a selection or
- * an answer named, or the whole table; with nothing narrowed, just the whole
- * table and its count) and as what (Excel or CSV). The
- * browser downloads the file; the button says "Preparing your file…" until
- * it is ready. docs/plans/2026-11-17-team-databases/interface.md → "7. Export"
+ * Export the visible view, a selection, a question's answer or the whole
+ * table. For an unchanged table only the format needs choosing.
+ * docs/plans/2026-11-17-team-databases/interface.md → "7. Export"
  */
 export const TableExportDialog = ({ detail, onClose, state, target }: TableExportDialogProps) => {
   const { t } = useTranslation('tablesTransfer')
   const { t: common } = useTranslation('common')
   const run = useExportTable(detail.table.id)
-  const shown = state.result
-  const narrowed = state.narrowed || state.parts.summary !== null
-  const [what, setWhat] = useState<ExportWhat>(target ? 'chosen' : narrowed ? 'showing' : 'whole')
+  // Capture what was typed, even during the grid's debounce. Refreshing or
+  // removing a saved view under this dialog must not widen the export.
+  const [{ offersViewExport, showing }] = useState(() => ({
+    offersViewExport: state.offersViewExport,
+    showing: state.requestedQuery,
+  }))
+  const shown = JSON.stringify(showing) === JSON.stringify(state.query) ? state.result : null
+  const [what, setWhat] = useState<ExportWhat>(target ? 'chosen' : offersViewExport ? 'showing' : 'whole')
   const [format, setFormat] = useState<ExportFormat>('xlsx')
   const chosen = target ? targetCount(target) : null
 
@@ -47,12 +50,14 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
   }
   const labels: Record<ExportWhat, () => string> = { chosen: chosenLabel, showing: showingLabel,
     whole: () => t('export.whole') }
-  const choices = exportChoices({ target: target !== null, narrowed })
+  const choices = exportChoices({ target: target !== null, offersViewExport })
   const options = choices.map((value) => ({ label: labels[value](), value }))
   const rows = detail.table.rowCount
+  const request = useMemo(() => exportRequest({
+    format, showing, target, tableKey: detail.table.key, what,
+  }), [detail.table.key, format, showing, target, what])
   const submit = () => {
-    run.mutate({ name: detail.table.name, request: exportRequest({ format, showing: state.query, target,
-      tableKey: detail.table.key, what }) }, { onError: claimError, onSuccess: onClose })
+    if (request) run.mutate({ name: detail.table.name, request }, { onError: claimError, onSuccess: onClose })
   }
 
   return (
@@ -68,16 +73,18 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
         <ChoiceGroup label={t('export.as')} onChange={setFormat} options={[
           { label: t('export.excel'), value: 'xlsx' as const }, { label: t('export.csv'), value: 'csv' as const },
         ]} value={format} />
-        {run.isError ? (
-          <p className="text-xs text-[color:var(--danger-text)]" role="alert">{tableRefusalMessage(run.error)}</p>
+        {!request || run.isError ? (
+          <p className="text-xs text-[color:var(--danger-text)]" role="alert">
+            {!request ? t('export.selectionTooLarge') : tableRefusalMessage(run.error)}
+          </p>
         ) : null}
         <div className="flex justify-end gap-2 pt-1">
           <button className="admin-button admin-button-secondary" disabled={run.isPending} onClick={onClose}
             type="button">
             {common('cancel')}
           </button>
-          <button aria-busy={run.isPending} className="admin-button admin-button-primary" disabled={run.isPending}
-            onClick={submit} type="button">
+          <button aria-busy={run.isPending} className="admin-button admin-button-primary"
+            disabled={!request || run.isPending} onClick={submit} type="button">
             {run.isPending ? t('export.preparing') : t('export.export')}
           </button>
         </div>

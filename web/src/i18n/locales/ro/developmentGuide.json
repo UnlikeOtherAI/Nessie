@@ -70,13 +70,13 @@
     "steps": [
       "Deschideți <strong>Dev → Machines</strong> și alegeți mașina care are checkoutul.",
       "Apăsați <strong>Sesiune nouă</strong> din partea de sus a paginii.",
-      "Dacă pe computer apar modele, alege modelul și nivelul de raționament în fereastra sesiunii noi. Opțiunile depind de contul conectat și de setările de acces.",
-      "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>.",
+      "Dacă pe computer apar modele, alege modelul și nivelul de raționament în fereastra sesiunii noi. Opțiunile depind de contul conectat și de setările de acces. Dacă agentul de programare ales nu mai este disponibil, alege altul înainte de a începe sesiunea.",
+      "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>. Dacă dosarele nu se încarcă, încercați din nou. Dacă dosarul ales nu mai este disponibil, alegeți altul înainte de a începe sesiunea.",
       "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
     "assistant": "Alegeți modelul Asistentului personal din <strong>Despre → Model</strong>. Dacă acel model rulează pe o gazdă locală, verificați că gazda este online. Dacă sesiunea de codare are nevoie de aprobare sau Nessie nu poate spune dacă a pornit, selectați <strong>Deschideți conversația</strong> și verificați răspunsul asistentului înainte să porniți din nou.",
-    "before": "Permiteți Asistentului dvs. personal pe computer sub <strong>Agents</strong>. Dacă <strong>New session</strong> nu este disponibilă, urmați mesajul de pe pagina computerului. Readuceți un computer offline online, reluați un computer întrerupt în Nessie Computer sau adăugați un dosar permis dacă lipsește. Dacă solicitarea de pornire nu a reușit să ajungă la Nessie și dialogul oferă <strong>Încercați din nou</strong>, utilizați-o pentru a reîncerca aceeași solicitare. Dacă dispozitivul nu poate deschide dosarul, corectează subdosarul sau alege alt dosar și pornește din nou sesiunea."
+    "before": "Permiteți Asistentului dvs. personal pe computer sub <strong>Agents</strong>. Dacă <strong>New session</strong> nu este disponibilă, urmați mesajul de pe pagina computerului. Readuceți un computer offline online, reluați un computer întrerupt în Nessie Computer sau adăugați un dosar permis dacă lipsește. Dacă Nessie nu confirmă pornirea, câmpurile nu pot fi modificate. Selectați <strong>Încercați din nou</strong> pentru a retrimite aceeași solicitare. Dacă dispozitivul nu poate deschide dosarul, corectează subdosarul sau alege alt dosar și pornește din nou sesiunea."
   },
   "answer": {
     "title": "Răspundeți la ce cere o sesiune",
@@ -218,7 +218,7 @@
       "<strong>Regulile trăiesc pe computer.</strong> Dosarele, programele, site-urile web și aplicațiile locale se setează în Nessie Computer și nicăieri altundeva. Nessie decide ce persoane și ce agenți din echipă pot folosi computerul.",
       "<strong>Terminalele sunt urmărite, nu se scrie în ele.</strong> O fereastră simplă de comandă își arată ecranul live în Nessie; nimeni nu poate scrie în ea din Nessie.",
       "<strong>Fiecare echipă este separată.</strong> Un computer conectat la o echipă nu apare niciodată în alta, nici măcar pentru aceeași persoană.",
-      "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea."
+      "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea. Doar persoana care a conectat computerul poate închide o sesiune în Nessie și numai dacă Nessie a pornit-o."
     ],
     "more": "Pentru urmărirea tichetelor, mașini și T3 Code, vedeți <dev>Dev</dev>. Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>."
   },

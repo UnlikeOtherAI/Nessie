@@ -12,7 +12,7 @@
       "<strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Dávky</strong> vypisuje každou dávku, nahoře je <strong>Nová dávka</strong>.",
       "<strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Šablony</strong> obsahuje znění, které váš tým opakovaně používá.",
       "Otevřete seznam kontaktů pod <strong>Kontakty</strong> a stiskněte <strong>Napsat tomuto seznamu…</strong>, abyste pro něj spustili dávku. Na úzké obrazovce je to pod <strong>Více</strong>.",
-      "<strong>Klienti</strong> › <strong>K odeslání</strong> je nad Schránkou: <strong>K posouzení</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odeslané</strong> a <strong>Nebudou odeslány</strong>.",
+      "<strong>Klienti</strong> › <strong>K odeslání</strong> je nad Schránkou: <strong>K posouzení</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odeslané</strong> a <strong>Nebudou odeslány</strong>. U každého prázdného seznamu se dozvíte, které zprávy se v něm zobrazí.",
       "Když agent připravil zprávy, jeho karta ve vaší konverzaci má <strong>Zkontrolovat v K odeslání</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Přejděte na <strong>Klienti</strong> › <strong>Oslovování</strong> a stiskněte <strong>Nová dávka</strong>.",
       "Dejte jí <strong>Název</strong>. Vidí ho jen váš tým.",
-      "V části <strong>Odeslat z</strong> zvolte kanál a v části <strong>Komu</strong> seznam kontaktů.",
+      "V části <strong>Odeslat z</strong> zvolte kanál a v části <strong>Komu</strong> seznam kontaktů. Pokud se kanály, seznamy nebo šablony nenačtou, zkuste je ve formuláři načíst znovu. Zadané údaje zůstanou zachované.",
       "Zvolte <strong>Účel</strong>. <strong>Marketing</strong> osloví jen lidi, jejichž marketingový souhlas je potvrzen. <strong>Služba</strong> slouží k tomu, co lidé potřebují vědět, například k zavření provozu, a nikdy nedojde někomu, kdo odpověděl STOP.",
       "Vyberte šablonu nebo zvolte <strong>Napsat vlastní zprávu</strong>. E-mail potřebuje také <strong>Předmět</strong>. Přidejte pole, například křestní jméno, a zprávu personalizujte. Osoba s chybějícím povinným polem se vynechá.",
       "Stiskněte <strong>Vytvořit koncept</strong>. Otevře se stránka dávky a každou změnu ukládá, jakmile ji uděláte.",
@@ -39,7 +39,8 @@
       "Stiskněte <strong>Odeslat … lidem</strong>, nebo <strong>Naplánovat … lidem</strong>, pokud jste zvolili čas."
     ],
     "after": [
-      "Zprávy odcházejí několik za minutu a stránku můžete opustit. Každá zpráva je běžná konverzace, takže odpověď přistane ve Schránce Klientů a je označena dávkou, ze které pochází."
+      "Zprávy odcházejí několik za minutu a stránku můžete opustit. Každá zpráva je běžná konverzace, takže odpověď přistane ve Schránce Klientů a je označena dávkou, ze které pochází.",
+      "Pokud koncept na webu upraví někdo jiný, zkontrolujte nejnovější verzi, než se změnu pokusíte znovu uložit."
     ],
     "figure": {
       "alt": "Dialog Zkontrolovat a odeslat pro dávku s kanálem, příjemci, lidmi, kteří byli vynecháni, a ukázkovou zprávou v každém jazyce.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Sledujte dávku během odesílání",
     "text": [
-      "Otevřete dávku z <strong>Dávek</strong>. Stránka počítá, co bylo odesláno, zodpovězeno, neúspěšné, neodesláno a nepotvrzeno, a <strong>Příjemci</strong> vypisují každou osobu s tím, co se stalo. <strong>Zobrazit příjemce</strong> seznam zúží a řádek otevře konverzaci dané osoby.",
+      "Otevřete dávku z <strong>Dávek</strong>. Stránka počítá, co bylo odesláno, zodpovězeno, neúspěšné, neodesláno a nepotvrzeno, a <strong>Příjemci</strong> vypisují každou osobu s tím, co se stalo. <strong>Zobrazit příjemce</strong> seznam zúží a řádek otevře konverzaci dané osoby. Ve webové verzi předchozí výsledky zmizí, jakmile začnete znovu hledat nebo změníte filtr.",
       "Pokud dojde SMS kredit, použijte <strong>Dobít</strong> a stiskněte <strong>Pokračovat</strong>. Pokud původní odesílatel ztratí přístup, může <strong>Pokračovat</strong> stisknout někdo, kdo smí z kanálu odesílat. Stránka zobrazí čas opakování, když poskytovatel požádá Nessie o zpomalení nebo je kanál dočasně nedostupný.",
       "Chcete-li zastavit dávku, která se právě odesílá, zvolte <strong>Další</strong> › <strong>Zastavit odesílání</strong>. Zprávy, které už byly předány poskytovateli, se mohou dokončit. Naplánovanou dávku před spuštěním zastavíte volbou <strong>Další</strong> › <strong>Zrušit dávku</strong>. Chcete-li odeslat jiné znění, vytvořte novou dávku."
     ]
@@ -83,10 +84,12 @@
       "Otevřete zprávu. Nejdřív je samotná zpráva, s tím, komu je určena a od koho. Pod ní <strong>Proč tato zpráva</strong> ukazuje, proč ji agent vybral, co zjistil a jaké má důkazy.",
       "Máte hotovo s částí úvah? Stiskněte její nadpis a sbalte ji. Zůstane sbalená u každé zprávy, kterou na tomto zařízení otevřete; stisknutím ji znovu rozbalíte.",
       "U e-mailu vyberte v poli <strong>Od</strong> připojenou schránku, ze které můžete za tým odesílat. V poli <strong>Komu</strong> upravte nebo přidejte adresy a tlačítkem <strong>Kopie</strong> přidejte příjemce kopie. Adresy oddělujte čárkami. Můžete vybrat i svou soukromou schránku. Odesílat z ní můžete jen vy. Při zadávání návrhů můžete jako odesílatele uvést svou soukromou e-mailovou adresu. Když návrh vrátíte agentovi k přepracování, zvolená adresa odesílatele se zachová.",
-      "Upravte předmět nebo text, pokud chcete. <strong>Vrátit mé úpravy</strong> obnoví verzi agenta.",
+      "Upravte předmět nebo text, pokud chcete. <strong>Vrátit mé úpravy</strong> obnoví verzi agenta. „Odeslat vše“ přeskočí koncepty s neuloženými změnami. Jakmile všechna pole odpovídají uložené verzi, upozornění zmizí.",
       "Stiskněte <strong>Odeslat e-mail</strong> nebo <strong>Odeslat text</strong>, nebo <strong>Naplánovat…</strong>, abyste ji odeslali později. Otevře se další zpráva."
     ],
     "after": [
+      "Stisknutím × vedle „Ještě neodesláno“ znovu zobrazíte všechny karty v nabídce K odeslání.",
+      "Než zvolíte „Odeslat vše“, načtěte další zprávy, které chcete zahrnout. Najednou můžete potvrdit až 500 zpráv. Nessie přeskočí ty, které se po otevření potvrzovacího okna změní.",
       "Na telefonu zpráva vyplní celou obrazovku, pod textem je její podpis a to, co píšete, se ukládá samo. Klepněte na adresu, aby se zobrazila <strong>Kopie</strong>. Klepnutím na text se nad klávesnicí objeví formátování a přílohy. Papírové letadlo nahoře zprávu odešle; pokud z její adresy odeslat nelze, nabídne nejdřív vaše vlastní adresy. <strong>Více</strong> obsahuje <strong>Naplánovat…</strong>, <strong>Vrátit agentovi…</strong>, <strong>Sledovat otevření</strong>, <strong>Historie verzí</strong>, <strong>Proč tato zpráva</strong> a <strong>Neodesílat</strong>.",
       "V nabídce Pošta k odeslání → Odeslané filtrujte e-maily podle stavu. Konverzace kontaktu zobrazují nedoručené e-maily a důvod.",
       "Sledování otevření je zapnuté. Pro jeden e-mail ho vypnete vedle nadpisu Zpráva, pro celý tým v nastavení klientů. U odeslané zprávy uvidíte čas načtení obrázku. Poštovní aplikace ho může načíst automaticky.",

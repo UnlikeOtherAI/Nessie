@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Povežite uslugu u odeljku Aplikacije",
     "steps": [
-      "Pretražujte na vrhu stranice sa aplikacijama. Otvorite <strong>Aplikacije › Javna trgovina</strong> i potražite uslugu. Ako vam je pouzdani pružatelj dao udaljenu MCP adresu, izaberite <strong>Dodaj prilagođenu aplikaciju</strong>, zalijepite HTTPS URL u polje <strong>Adresa aplikacije</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
-      "Na spisaku aplikacija izaberite <strong>Poveži za sebe</strong> da biste je koristili u vlastitim razgovorima. Ako aplikacija nudi <strong>Poveži za projekt ili kanal</strong>, izaberite to da biste postavili vezu za taj projekt ili kanal.",
+      "Pretražujte na vrhu stranice sa aplikacijama. Otvorite <strong>Aplikacije › Javna trgovina</strong> i potražite uslugu. Ako vam je pouzdani pružatelj dao udaljenu MCP adresu, izaberite <strong>Dodaj prilagođenu aplikaciju</strong>, zalijepite HTTPS URL u polje <strong>Adresa aplikacije</strong> i izaberite <strong>Dodaj aplikaciju</strong>. Ako se aplikacija ne otvori, izaberite <strong>Pokušaj ponovo</strong> da ponovo učitate detalje bez povezivanja naloga.",
+      "Na spisaku aplikacija izaberite <strong>Poveži za sebe</strong> da biste je koristili u vlastitim razgovorima. Ako aplikacija nudi <strong>Poveži za projekt ili kanal</strong>, izaberite to da biste postavili vezu za taj projekt ili kanal. Da biste koristili aplikaciju kao izvor za projektnu tablu, izaberite tablu. Ako se spisak ne učita, izaberite <strong>Pokušaj ponovo</strong>.",
       "Pregledajte vezu i dovršite prijavu kod pružatelja. Ako aplikacija zatraži ključ, izaberite <strong>Dodaj ključ</strong> i unesite ga u polje <strong>API ključ ili token</strong>. Nessie ga pohranjuje šifrirano i više ga ne prikazuje.",
       "Za vezu projekta ili kanala u odeljku <strong>Agenti s pristupom</strong> izaberite agente koji je mogu koristiti."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Popravite ili prekinite vezu s uslugom",
     "items": [
+      "U prilagođenoj aplikaciji otvorite <strong>Upravljanje → Način povezivanja</strong>. Nessie čuva vaš poslednji izbor. Ako učitavanje ili čuvanje ne uspe, izaberite <strong>Pokušaj ponovo</strong>.",
       "Ako je prozor pružatelja blokiran, u dijalogu veze izaberite <strong>Otvori prijavu ↗</strong>. Prijavite se računom koji ste namjeravali povezati.",
       "Ako za vezu piše <strong>Potrebno je ponovo povezivanje</strong>, otvorite je na stranici aplikacije i izaberite <strong>Ponovno poveži</strong>. Dovršite prijavu kod pružatelja ili unesite novi ključ ako se to zatraži.",
-      "Da biste zaustavili buduće korištenje računa putem aplikacije, otvorite vezu i izaberite <strong>Prekini vezu</strong>."
+      "Ако се картица везе у разговору не освежи, изаберите <strong>Покушај поново</strong> да бисте проверили стање. Кључ се неће поново послати нити ће се рутине наставити други пут.",
+      "Da biste zaustavili buduće korištenje računa putem aplikacije, otvorite vezu i izaberite <strong>Prekini vezu</strong>.",
+      "Proverite listu pre nego što potvrdite <strong>Ukloni sve naloge</strong>. Ako se lista promeni, prozor za potvrdu se zatvara. Pre sledećeg pokušaja proverite koji su nalozi i dalje povezani."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Svaka aplikacija koju Nessie podržava",
       "body": "Otvorite <strong>Apps</strong> i izaberite <strong>Verified by Nessie</strong>. U odeljku <strong>Every app Nessie supports</strong> možete da pretražite svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih sopstvenih konektora, a <strong>Reviewed by Nessie</strong> sopstveni konektor dobavljača: Nessie je proverio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa pravim nalogom.",
-      "audience": "Kada povezujete aplikaciju, izaberite ko može da koristi nalog. Izaberite Prilagođeno da dodate ljude, projekte ili sve projekte. Kasnije ovo možete promeniti pod karticom Nalozi te aplikacije.",
+      "audience": "Kada povezujete aplikaciju, izaberite ko može da koristi nalog. Izaberite Prilagođeno da dodate ljude, projekte ili sve projekte. Kasnije ovo možete promeniti pod karticom Nalozi te aplikacije. Drugi projekat ili kanal izaberite sa liste ispod opcija pristupa.",
       "accounts": "Svaka aplikacija može da drži onoliko povezanih naloga koliko vam je potrebno, čak i u okviru iste publike. Prilikom povezivanja unesite neobaveznu oznaku naloga — na primer Test ili Produkcija — ili je kasnije izmenite putem opcije Uredi publiku. Za Odoo, Google Analytics, Stripe i Fermentea, svaki nalog takođe ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> pod <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju usluga dokumentuje.",
-      "required": "Svaki član povezuje lični nalog za svaku obaveznu aplikaciju. Administratori tima mogu zahtevati aplikaciju za tim. Administratori organizacije mogu je zahtevati i za organizaciju ili projekat. Pri prijavi ili posle osvežavanja izaberite Poveži pored svake obavezne aplikacije. Manji brojevi prioriteta prikazuju se prvi. Pogledajte <connections>Veze</connections> za to šta svaka osoba povezuje i gde."
+      "required": "Svaki član povezuje lični nalog za svaku obaveznu aplikaciju. Administratori tima mogu zahtevati aplikaciju za tim. Administratori organizacije mogu je zahtevati i za organizaciju ili projekat. Pri prijavi ili posle osvežavanja izaberite Poveži pored svake obavezne aplikacije. Manji brojevi prioriteta prikazuju se prvi. Pogledajte <connections>Veze</connections> za to šta svaka osoba povezuje i gde. Ako se aplikacija ne otvori, izaberite Pokušaj ponovo da biste učitali detalje bez povezivanja naloga."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Otvorite <strong>Apps</strong> i izaberite <strong>Dodaj prilagođenu aplikaciju</strong>.",
-      "Nalepite sigurnu adresu u <strong>Adresa aplikacije</strong>, dajte joj <strong>Naziv</strong> ako želite i izaberite <strong>Dodaj aplikaciju</strong>.",
+      "Nalepite sigurnu adresu u <strong>Adresa aplikacije</strong>, dajte joj <strong>Naziv</strong> ako želite i izaberite <strong>Dodaj aplikaciju</strong>. Ako Nessie odbije adresu, nalepite celu HTTPS adresu koju ste dobili od dobavljača aplikacije. Uneti naziv ostaje u obrascu.",
       "Nessie proverava kako se aplikacija povezuje i prikazuje vam podatke za prijavu pre nego što napravi nalog.",
       "Izaberite <strong>Connect for you</strong> ili <strong>Poveži za projekat ili kanal</strong> da biste je podesili za zajedničku publiku, i završite prijavu."
     ],

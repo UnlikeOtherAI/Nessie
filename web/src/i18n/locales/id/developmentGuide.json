@@ -70,13 +70,13 @@
     "steps": [
       "Buka <strong>Dev → Mesin</strong> lalu pilih mesin yang memiliki checkout.",
       "Tekan <strong>Sesi baru</strong> di bagian atas halaman.",
-      "Jika komputer menampilkan pilihan model, pilih model dan tingkat penalaran di dialog sesi baru. Pilihan bergantung pada akun yang masuk dan pengaturan akses.",
-      "Pilih <strong>Folder</strong> — folder yang Anda tambahkan di <strong>Akses</strong> Nessie Computer — dan, jika pekerjaannya ada lebih dalam di dalamnya, sebuah <strong>Subfolder</strong> seperti <code>apps/web</code>.",
+      "Jika komputer menampilkan pilihan model, pilih model dan tingkat penalaran di dialog sesi baru. Pilihan bergantung pada akun yang masuk dan pengaturan akses. Jika agen pemrograman yang dipilih tidak lagi tersedia, pilih agen lain sebelum memulai sesi.",
+      "Pilih <strong>Folder</strong> — folder yang Anda tambahkan di <strong>Akses</strong> Nessie Computer — dan, jika pekerjaannya ada lebih dalam di dalamnya, sebuah <strong>Subfolder</strong> seperti <code>apps/web</code>. Jika folder gagal dimuat, coba lagi. Jika folder pilihan Anda sudah tidak tersedia, pilih folder lain sebelum memulai sesi.",
       "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
     "assistant": "Pilih model Asisten Pribadi di bawah <strong>Tentang → Model</strong>. Jika model itu berjalan di host lokal, periksa bahwa host sedang daring. Jika sesi pengodean memerlukan persetujuan atau Nessie tidak dapat memastikan apakah sesi sudah dimulai, pilih <strong>Buka percakapan</strong> dan periksa balasan asisten sebelum memulai lagi.",
-    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama. Jika komputer tidak dapat membuka folder, perbaiki subfolder atau pilih folder lain, lalu mulai sesi lagi."
+    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika Nessie belum mengonfirmasi dimulainya sesi, kolom tidak dapat diedit. Pilih <strong>Coba lagi</strong> untuk mengirim ulang permintaan yang sama. Jika komputer tidak dapat membuka folder, perbaiki subfolder atau pilih folder lain, lalu mulai sesi lagi."
   },
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",
@@ -218,7 +218,7 @@
       "<strong>Aturan tinggal di komputer.</strong> Folder, program, situs web, dan aplikasi lokal diatur di Nessie Computer dan tidak di tempat lain. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakan komputer.",
       "<strong>Terminal diamati, bukan diketik.</strong> Jendela perintah biasa menampilkan layarnya secara langsung di Nessie; tidak ada yang dapat mengetik ke dalamnya dari Nessie.",
       "<strong>Setiap tim berdiri sendiri.</strong> Komputer yang terhubung ke satu tim tidak pernah muncul di tim lain, bahkan untuk orang yang sama.",
-      "<strong>Melihat tidak memulai apa pun.</strong> Buka sesi untuk memeriksa statusnya. Jika komputer tidak menjawab, tunggu sampai tersambung kembali sebelum mengirim input. Gunakan <strong>Tutup</strong> jika tersedia dan Anda ingin mengakhiri sesi."
+      "<strong>Melihat tidak memulai apa pun.</strong> Buka sesi untuk memeriksa statusnya. Jika komputer tidak menjawab, tunggu sampai tersambung kembali sebelum mengirim input. Gunakan <strong>Tutup</strong> jika tersedia dan Anda ingin mengakhiri sesi. Hanya orang yang menghubungkan komputer yang dapat menutup sesi di Nessie, dan hanya jika Nessie yang memulai sesi tersebut."
     ],
     "more": "Untuk mengikuti tiket, mesin, dan T3 Code, lihat <dev>Dev</dev>. Untuk cara Nessie Computer menjaga mesin tetap aman, lihat <computers>Nessie Computer</computers>. Untuk memasangnya, lihat <setup>Siapkan Nessie Computer</setup>."
   },

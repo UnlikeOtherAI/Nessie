@@ -134,7 +134,7 @@
     "firstBody": "Když agenta požádáte, aby zprávy připravil, ale neodesílal – třeba představení pro každou hospodu, kterou najde –, každá na vás počká tady i s důvody a podklady agenta. Nic neodejde, dokud nestisknete Odeslat nebo ji nenaplánujete.",
     "to_review": "Všechny zprávy jsou vyřízené. Nové se tu objeví, jakmile je agenti připraví.",
     "with_agent": "U agenta teď není žádná zpráva. Zpráva, kterou vrátíte s poznámkou, tu počká, dokud ji agent nepřepíše.",
-    "sent": "Odsud se zatím nic neodeslalo.",
+    "sent": "V tomto seznamu nejsou žádné odeslané zprávy.",
     "skipped": "Tady nejsou žádné zprávy. Zpráva, kterou se rozhodnete neodeslat, tu zůstane, abyste si to mohli rozmyslet.",
     "scheduled": "Nic není naplánováno. Naplánovaná zpráva tu čeká, dokud neodejde.",
     "mine": "V tomto seznamu pro vás nejsou žádné zprávy."
@@ -306,7 +306,7 @@
     "confirmTitle_one": "Odeslat {{count}} zprávu?",
     "confirmTitle_few": "Odeslat {{count}} zprávy?",
     "confirmTitle_other": "Odeslat {{count}} zpráv?",
-    "confirmBody": "Zprávy se odesílají v rozložených dávkách, aby byla chráněna reputace vaší schránky.",
+    "confirmBody": "Počítají se jen uložené zprávy v načteném seznamu. Nessie je odešle po dávkách a přeskočí ty, které se po otevření tohoto okna změní.",
     "started_one": "Odesílá se {{count}} zpráva.",
     "started_few": "Odesílají se {{count}} zprávy v rozložených dávkách.",
     "started_other": "Odesílá se {{count}} zpráv v rozložených dávkách.",

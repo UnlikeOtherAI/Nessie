@@ -26,13 +26,14 @@
     "title": "Stapelauftrag anlegen",
     "steps": [
       "Wählen Sie <strong>Neuer Stapelauftrag</strong>.",
-      "Geben Sie ihm einen <strong>Namen</strong> und ein <strong>Ziel</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong> und ein <strong>Ziel</strong>. Beide Felder sind Pflichtfelder. Wählen Sie auch ein Prozessormodell aus.",
       "Beschreiben Sie unter <strong>Gemeinsame Anweisungen</strong>, was mit jedem Artikel geschehen soll, wie das Ergebnis aussehen soll und wie festgehalten wird, dass nichts gefunden wurde.",
       "Wählen Sie den Prozessor, die Eingabe, die Ausgabe und, falls gewünscht, einen Agenten, der danach übernimmt.",
       "Wählen Sie <strong>Stapelauftrag erstellen</strong>. Er wird als <strong>Entwurf</strong> gespeichert; nichts läuft, bis Sie ihn starten."
     ],
     "after": [
-      "Solange ein Stapelauftrag nicht fertig ist, öffnen Sie auf seiner Seite <strong>Stapelauftrag bearbeiten</strong>, um ihn zu ändern. Änderungen werden beim Machen gespeichert. Bearbeiten ist nicht möglich, während ein Punkt läuft, und die Eingabedatei ist festgelegt, sobald der Auftrag Punkte hat."
+      "Solange ein Stapelauftrag nicht fertig ist, öffnen Sie auf seiner Seite <strong>Stapelauftrag bearbeiten</strong>, um ihn zu ändern. Änderungen werden beim Machen gespeichert. Bearbeiten ist nicht möglich, während ein Punkt läuft, und die Eingabedatei ist festgelegt, sobald der Auftrag Punkte hat. Wenn ein Pflichtfeld leer oder das JSON ungültig ist, werden ausstehende Änderungen erst nach der Korrektur gespeichert.",
+      "Während des Speicherns können Sie die Felder nicht bearbeiten. Wenn Sie die Seite verlassen, finden Sie den Entwurf nach erfolgreichem Speichern in der Auftragsliste."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Wählen Sie auf seiner Seite <strong>Artikel hinzufügen</strong>, solange er noch ein Entwurf ist.",
       "Schreiben Sie die <strong>Artikelanleitung</strong>. Stellen Sie <strong>Eingabetyp</strong> auf Text oder JSON und füllen Sie <strong>Eingabedaten</strong> aus, wenn der Artikel sie braucht.",
       "Baut der Artikel auf früheren auf, wählen Sie diese unter <strong>Voraussetzung hinzufügen</strong>. Ihre Ergebnisse werden an diesen Artikel übergeben.",
-      "Wählen Sie <strong>Artikel hinzufügen</strong>. Die Artikel laufen in der angezeigten Reihenfolge."
+      "Wählen Sie <strong>Artikel hinzufügen</strong>. Die Artikel laufen in der angezeigten Reihenfolge. Während der Artikel gespeichert wird, bleibt das Formular geöffnet und lässt sich nicht bearbeiten. Schlägt das Speichern fehl, können Sie die Angaben korrigieren und es erneut versuchen."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Einen Artikel erneut versuchen oder überspringen",
     "steps": [
-      "Öffnen Sie den Artikel in der Tabelle <strong>Elemente</strong>. Sie zeigt den Status, den Grund, die Zahl der Versuche, die Eingabe und ein eventuelles Ergebnis.",
+      "Öffnen Sie den Artikel in der Tabelle <strong>Elemente</strong>. Sie zeigt den Status, den Grund, die Zahl der Versuche, die Eingabe und ein eventuelles Ergebnis. Öffnen Sie eine Voraussetzung, um das Ergebnis zu prüfen. Nach dem Schließen sind Sie wieder auf derselben Tabellenseite.",
       "Ist er fehlgeschlagen oder wartet er auf eine Voraussetzung, wählen Sie <strong>Element erneut versuchen</strong> oder <strong>Artikel überspringen</strong>. Nur der nächste nicht fertige Artikel kann erneut versucht oder übersprungen werden.",
       "Nach einem Überspringen ist der Auftrag pausiert. Wählen Sie <strong>Stapelauftrag fortsetzen</strong>."
     ],

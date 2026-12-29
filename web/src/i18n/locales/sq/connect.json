@@ -45,7 +45,7 @@
     "intro": "Në shfletues, zgjidhni ekipin tuaj sipas emrit të organizatës dhe fotos ose inicialeve të ekipit. Te <strong>Lidh një program</strong>, kontrolloni llogarinë, ekipin dhe adresën e kthimit. Vazhdoni vetëm nëse sapo e nisët lidhjen në atë aplikacion.",
     "items": [
       "<strong>Çfarë mund të bëjë.</strong> Nëse aplikacioni nuk kërkon leje miratimi, <strong>Të gjitha lejet e kërkuara</strong> është e shënuar. Hiqeni shenjën për të zgjedhur lejet një nga një, duke nisur nga një listë bosh. Nëse aplikacioni kërkon edhe leje miratimi, ai kutizë nuk shfaqet: çdo leje listohet, ato të miratimit pa shenjë dhe të tjerat me shenjë. <strong>Shëno të gjitha</strong> dhe <strong>Pastro të gjitha</strong> ndryshojnë çdo leje përveç atyre të miratimit. Botimi i një dokumenti nuk është leje e veçantë: aplikacioni pyet, dhe kërkesa ka nevojë për miratim. Ju e jepni, përveçse nëse keni shënuar <strong>Vendos miratimet për ju</strong>, që lejon aplikacionin të miratojë vetë kërkesat, përfshirë edhe të veten.",
-      "<strong>Cilët ekipe.</strong> Për lidhjet që ofrojnë zgjedhje, nisni me ekipin aktual ose zgjidhni <strong>Të gjithë ekipet e mi</strong>. Kjo përfshin ekipet ku bashkoheni më vonë. Aplikacioni punon me një ekip në një kohë dhe rregullat e secilit ekip zbatohen."
+      "<strong>Cilët ekipe.</strong> Për lidhjet që ofrojnë zgjedhje, nisni me ekipin aktual ose zgjidhni <strong>Të gjithë ekipet e mi</strong>. Kjo përfshin ekipet ku bashkoheni më vonë. Aplikacioni punon me një ekip në një kohë dhe rregullat e secilit ekip zbatohen. Nëse anulimi nuk konfirmohet gjatë shtimit të ekipeve, <strong>provo ta anulosh përsëri</strong>. Nuk do të shtohen ekipe apo kuti postare të tjera."
     ],
     "lifetime": "Një lidhje zgjat derisa ta shfuqizoni, ose derisa aplikacioni ta mos e përdorë për 90 ditë. Çdo përdorim i aplikacionit i fillon 90 ditët nga e para."
   },
@@ -94,12 +94,12 @@
     "heading": "Pyetje për postën tuaj",
     "intro": "Një aplikacion mund të punojë me kutitë që keni lidhur me Nessie, për pyetje si “Në cilën kuti mbërriti oferta e rishikuar?”. Vendoseni te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>. Aplikacioni nuk lexon postë derisa ta lejoni:",
     "items": [
-      "<strong>Ju shënoni çdo kuti.</strong> Në ekranin e miratimit, shënoni <strong>Lexo kutitë e zgjedhura</strong>, pastaj çdo kuti që aplikacioni mund të lexojë. Shihni adresën e secilës dhe nëse është e juaja apo e ndarë me ekipin. Në fillim nuk është shënuar asgjë, dhe çdo ekip shtesë ka zgjedhjen e vet.",
+      "<strong>Ju shënoni çdo kuti.</strong> Në ekranin e miratimit, shënoni <strong>Lexo kutitë e zgjedhura</strong>, pastaj çdo kuti që aplikacioni mund të lexojë. Shihni adresën e secilës dhe nëse është e juaja apo e ndarë me ekipin. Në fillim nuk është shënuar asgjë, dhe çdo ekip shtesë ka zgjedhjen e vet. Zgjidhni përsëri kutitë postare nëse ndryshoni kodin e çiftimit, rihapni dritaren ose skadon afati i zgjedhjes suaj.",
       "<strong>Ndryshoni listën e kutive postare.</strong> Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>, anuloni programin dhe lidheni përsëri me zgjedhjen e re. Kutitë postare të lidhura rishtazi mbeten të pazgjedhura.",
       "<strong>Ndryshimi dhe dërgimi janë leje më vete.</strong> Leximi i lejon aplikacionit të kërkojë në kutitë e zgjedhura pa pyetur çdo herë. Mund të rregullojë, të përgatisë drafte ose të dërgojë vetëm nëse e lejoni edhe këtë. Dërgimi mund të zhbëhet për 15 sekonda.",
       "<strong>Kanalet e email-it te Klientët janë të veçanta.</strong> Aplikacioni lexon bisedat e një kanali me lejen <strong>Lexo Klientët</strong>, dhe vetëm atë që kanë marrë Klientët."
     ],
-    "retention": "Posta që aplikacioni e ka lexuar tashmë mbetet tek ai sipas rregullave të veta të privatësisë dhe ruajtjes. Revokimi ndal leximet e mëtejshme, por nuk fshin atë që ka ruajtur aplikacioni."
+    "retention": "Nëse lidhja ka përfunduar tashmë, nuk keni nevojë ta revokoni. Posta që aplikacioni e ka lexuar tashmë mbetet tek ai sipas rregullave të veta të privatësisë dhe ruajtjes. Revokimi ndal leximet e mëtejshme, por nuk fshin atë që ka ruajtur aplikacioni."
   },
   "manage": {
     "heading": "Shikimi dhe shkëputja e asaj që lidhët",

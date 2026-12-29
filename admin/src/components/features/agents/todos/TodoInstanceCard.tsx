@@ -12,7 +12,7 @@ import {
   todoStatusTone,
 } from './todo-presentation'
 
-import { canChangeTodo, STEP_STATUSES } from './todo-detail'
+import { canChangeTodo, STEP_STATUSES, todoCanStart } from './todo-detail'
 
 export { canChangeTodo }
 
@@ -21,7 +21,8 @@ type TodoInstanceCardProps = {
   currentUserId: string | undefined
   isOrganizationAdmin: boolean
   onCancel: (todo: AgentTodoRecord) => void
-  onRun: (todo: AgentTodoRecord) => void
+  onRun?: (todo: AgentTodoRecord) => void
+  pending?: boolean
   onUpdateStep: (todo: AgentTodoRecord, stepKey: string, status: AgentTodoStepStatus) => void
   todo: AgentTodoRecord
 }
@@ -40,6 +41,7 @@ export const TodoInstanceCard = ({
   onCancel,
   onRun,
   onUpdateStep,
+  pending = false,
   todo,
 }: TodoInstanceCardProps) => {
   const { t } = useTranslation('agents')
@@ -61,13 +63,15 @@ export const TodoInstanceCard = ({
         <TodoThreadLink threadId={todo.threadId} />
         {isCancellable ? (
           <div className="ml-auto flex shrink-0 gap-2">
-            {!todo.activeRunId ? (
-              <ChannelActionButton className="admin-button admin-button-primary" onClick={() => onRun(todo)} type="button">
+            {onRun && todoCanStart(todo) ? (
+              <ChannelActionButton className="admin-button admin-button-primary" disabled={pending}
+                onClick={() => onRun(todo)} type="button">
                 {t('todos.instances.runNow')}
               </ChannelActionButton>
             ) : null}
             {canChange ? (
-              <ChannelActionButton className="admin-button admin-button-danger" onClick={() => onCancel(todo)} type="button">
+              <ChannelActionButton className="admin-button admin-button-danger" disabled={pending}
+                onClick={() => onCancel(todo)} type="button">
                 {t('todos.instances.cancelTodo')}
               </ChannelActionButton>
             ) : null}
@@ -105,6 +109,7 @@ export const TodoInstanceCard = ({
                 <select
                   aria-label={t('todos.instances.stepStatusLabel', { number: index + 1, title: step.title })}
                   className="admin-input admin-input-sm w-full max-w-full text-xs sm:w-auto"
+                  disabled={pending}
                   onChange={(event) =>
                     onUpdateStep(todo, step.key, event.target.value as AgentTodoStepStatus)}
                   value={step.status}

@@ -24,7 +24,7 @@
   "build": {
     "title": "Construiți un formular",
     "steps": [
-      "Apăsați <strong>Formular de contact nou</strong>.",
+      "Apăsați <strong>Formular de contact nou</strong>. Dacă listele de contacte nu se încarcă, încercați din nou fără să închideți fereastra. Numele introdus rămâne în câmp.",
       "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți <strong>Persoanele se alătură</strong> (propria listă nouă sau lista altui formular de contact) și <strong>Limba</strong>, apoi apăsați <strong>Creați formular</strong>.",
       "Pe fila <strong>Formular</strong>, scrieți ce spune formularul: titlul, rândul de sub titlu, butonul și cuvintele afișate după trimitere. O setare goală folosește cuvintele afișate cu gri.",
       "Setați <strong>Câmpurile</strong>. Alegeți <strong>Adăugați un câmp…</strong>, dați fiecărui câmp o <strong>Etichetă</strong> și un <strong>Tip</strong>, marcați-l <strong>Obligatoriu</strong> dacă trebuie completat și mutați câmpurile în sus sau în jos.",
@@ -54,7 +54,7 @@
     "title": "Cereți acordul pentru marketing",
     "text": [
       "Caseta de bifare pentru marketing nu este niciodată obligatorie. A scrie către dvs. nu înseamnă acord pentru marketing, deci un formular completează doar listele care cer acordul.",
-      "Cine bifează caseta primește un e-mail de confirmare. Campaniile către listă ajung la el doar după ce apasă linkul. Dacă nu îl apasă în 30 de zile, mesajul arată <strong>Niciodată confirmat</strong>."
+      "Cine bifează caseta primește un e-mail de confirmare. Campaniile către listă ajung la el doar după ce apasă linkul. Dacă nu îl apasă în 30 de zile, mesajul arată <strong>Niciodată confirmat</strong>. Dacă linkul de confirmare expiră, vizitatorii pot selecta titlul formularului pentru a-l redeschide cât timp acesta mai acceptă răspunsuri."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Citiți mesajele",
     "steps": [
       "Deschideți formularul și alegeți <strong>Mesaje</strong>.",
-      "Căutați sau folosiți <strong>Afișați</strong> ca să listați <strong>Toate</strong>, <strong>Necitite</strong> sau <strong>Cerute pentru marketing</strong>.",
+      "Căutați sau folosiți <strong>Afișați</strong> ca să listați <strong>Toate</strong>, <strong>Necitite</strong> sau <strong>Cerute pentru marketing</strong>. În versiunea web, rezultatele anterioare dispar imediat ce începeți o nouă căutare sau modificați un filtru.",
       "Apăsați un mesaj. Din el puteți <strong>Răspunde prin e-mail</strong>, <strong>Deschide fișa</strong> din CRM sau <strong>Ștergeți mesajul</strong>."
     ],
     "after": [
-      "Ștergerea unui mesaj îl elimină pentru toți. Fișa din CRM și locul ei în listă rămân.",
+      "Dacă închideți mesajul înainte de a confirma, acesta nu va fi șters. Ștergerea unui mesaj îl elimină pentru toți. Fișa din CRM și locul ei în listă rămân.",
       "E-mailul către cutia poștală a echipei listează fiecare răspuns, iar răspunsul la el scrie către persoană."
     ]
   },

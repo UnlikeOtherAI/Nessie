@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your task when a coding session folder changes",
+  "changes": [
+    "If your computer stops offering the folder you chose in New session, Nessie keeps your task and asks you to pick another folder before starting.",
+    "You can retry loading folders and models from the form. On phones and tablets, an unconfirmed start keeps the fields read-only while you retry the original request."
+  ]
+}

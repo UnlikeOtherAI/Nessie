@@ -37,6 +37,9 @@
       "Escreva a <strong>Entidade empresarial</strong>, o <strong>Título</strong>, a <strong>Autoridade</strong> e a <strong>Data de vencimento</strong>. Escolha a <strong>Categoria</strong>, o <strong>Formato de exportação</strong> e a <strong>Periodicidade</strong>, e acrescente notas se quiser.",
       "Em <strong>Dias de lembrete antes (separados por vírgulas)</strong>, mantenha 30, 14, 7, 3, 1 ou escreva até 12 números de 0 a 365.",
       "Escolha <strong>Guardar prazo</strong>."
+    ],
+    "after": [
+      "Se o Nessie não conseguir confirmar que os dados foram guardados, consulte a lista antes de tentar novamente. Ao cancelar, os dados introduzidos no formulário e o aviso desaparecem."
     ]
   },
   "adjust": {

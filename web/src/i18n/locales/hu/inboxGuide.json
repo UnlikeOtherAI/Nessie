@@ -43,7 +43,7 @@
       "Amikor megnyit egy e-mailt, a Nessie olvasottként jelöli meg. Ha ez nem sikerül, az üzenetet akkor is elolvashatja.",
       "A postafiók nyila mutatja a mappákat: <strong>Beérkezett</strong>, <strong>Megjelölt</strong>, <strong>Piszkozatok</strong>, <strong>Elküldött</strong>, <strong>Archívum</strong>, <strong>Levélszemét</strong>, <strong>Kuka</strong>, valamint a saját mappákat vagy címkéket. A válasz nélkül elküldött üzenetek az Elküldött mappában maradnak, amíg valaki nem válaszol.",
       "Mutassa az <strong>Összes</strong>, <strong>Olvasatlan</strong>, <strong>Megjelölt</strong> vagy <strong>Fájlok</strong> nézetet. Keresésben szűkíthet így: <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> vagy <code>since:2026-01-31</code>.",
-      "Jelöljön ki több beszélgetést, hogy egyszerre jelölje olvasottnak, megjelölje, archiválja, áthelyezze vagy törölje őket."
+      "Jelöljön ki több beszélgetést, hogy egyszerre jelölje olvasottnak, megjelölje, archiválja, áthelyezze vagy törölje őket. A levelek áthelyezésekor minden alkalommal válassz mappát. Ha a mappák nem töltődnek be, próbáld újra ugyanabban az ablakban."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Nessie-beszélgetések behozása",
     "items": [
-      "A <strong>Szálak</strong> a követett válaszszálakat sorolja fel. Akkor is a menüben marad, ha nincs olvasatlan.",
+      "A <strong>Szálak</strong> a követett válaszszálakat sorolja fel. Akkor is a menüben marad, ha nincs olvasatlan. Az új értesítések nem szakítják meg a szerkesztést. Ha a lista nem töltődik be, újra próbálkozhatsz. A weben az olvasatlan beszélgetésszálak utolsó oldalának kiürülésekor visszakerülsz az első oldalra.",
       "Minden olvasatlan üzenetet tartalmazó projekthez, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csatornákhoz megjelenik egy sor. Eltűnik, ha mindent elolvasott.",
-      "Nyisson meg egy sort: az olvasatlan beszélgetések az éppen olvasott mellett jelennek meg, az első olvasatlan üzenettől. Ott válaszolhat.",
+      "Számítógépen válassz egy olvasatlan üzeneteket tartalmazó csatornát a legújabb üzenet előnézetéhez. Az előnézet bezárul, ha olvasottnak jelölöd a csatornát, vagy szűrővel elrejted.",
       "Jobb kattintással vagy hosszú nyomással a sort olvasottnak jelölheti."
     ]
   },
   "compose": {
     "title": "Írás és küldés",
     "steps": [
-      "Válassza az <strong>Új e-mail</strong>, vagy egy üzenetnél a <strong>Válasz</strong>, <strong>Válasz mindenkinek</strong> vagy <strong>Továbbítás</strong> lehetőséget.",
+      "Válassza az <strong>Új e-mail</strong>, vagy egy üzenetnél a <strong>Válasz</strong>, <strong>Válasz mindenkinek</strong> vagy <strong>Továbbítás</strong> lehetőséget. Az ügynök által előkészített levél módosításához válaszd a <strong>Szerkesztés</strong> lehetőséget. A kiürített címzettmezők üresen maradnak. Ha az eredeti e-mail nem töltődik be, próbálja újra, mielőtt válaszol rá vagy továbbítja.",
       "Ellenőrizze a <strong>Feladó</strong> mezőt, adjon meg címzetteket, és írjon. Formázhat, képet és aláírást szúrhat be, vagy diktálhat.",
       "Fájlt húzással, az eszközről választva vagy a <strong>Csatolás a Nessie-dokumentumokból</strong> paranccsal adhat hozzá. Csatolhat másolatot, vagy beszúrhat a dokumentumra mutató linket.",
-      "Nyomja meg a <strong>Küldés</strong> gombot. 15 másodperce van a <strong>Visszavonás</strong> gombra, amely visszahozza a piszkozatot."
+      "Nyomja meg a <strong>Küldés</strong> gombot. 15 másodperce van a <strong>Visszavonás</strong> gombra, amely visszahozza a piszkozatot. Ha nem nyílik meg a Gmail-piszkozat, próbálja meg újra betölteni. Ezzel nem küldi el a levelet."
     ]
   },
   "files": {

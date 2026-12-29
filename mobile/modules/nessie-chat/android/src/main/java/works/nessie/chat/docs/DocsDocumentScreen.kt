@@ -265,15 +265,21 @@ private fun docsReaderActions(
 /** A new name for a page. The name alone is sent, so nothing else about the page can change. */
 @Composable
 internal fun DocsRenameSheet(
-    session: PageSession, name: String, change: (String) -> Unit, close: () -> Unit, confirm: () -> Unit,
+    session: PageSession, draft: DocsRenameDraft, close: () -> Unit, confirm: () -> Unit,
 ) {
     NessieSheet(
         title = session.docs("action.rename"), isPresented = true, onClose = close,
-        confirm = NessieSheetAction(session.docs("action.save"), enabled = name.isNotBlank(), onClick = confirm),
+        confirm = NessieSheetAction(
+            session.docs("action.save"), enabled = draft.name.isNotBlank() && !draft.saving,
+            isLoading = draft.saving, onClick = confirm,
+        ),
     ) {
         NessiePageMargin {
-            NessieFormField(session.docs("field.title"), isRequired = true) {
-                NessieTextField(name, change, session.docs("field.titlePlaceholder"))
+            NessieFormField(session.docs("field.title"), isRequired = true, error = draft.failure) {
+                NessieTextField(
+                    draft.name, draft::change, session.docs("field.titlePlaceholder"),
+                    hasError = draft.failure != null, enabled = !draft.saving, maxLength = 240,
+                )
             }
         }
     }

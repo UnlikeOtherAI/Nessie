@@ -24,7 +24,7 @@
     "steps": [
       "On Mac veya Windows, open Nessie Computer ve choose <strong>Ekleyin another ekip</strong>. kopya eight-digit code. İçiçinde bir kuruluş’s own server, choose <strong>Own Nessie server</strong> ve enter its address first. On Linux, run command below.",
       "In Nessie, go içiçinde <strong>yönetici</strong> › <strong>Computers</strong> ve choose <strong>Ekleyin bir computer</strong>, veya choose <strong>Açın Nessie içiçinde finish</strong> içinde pairing dialog.",
-      "Enter code ve choose <strong>Continue</strong>. Kontrol edin computer ad ve selected ekip, then choose <strong>Connect</strong>. The code works once ve expires after ten minutes. Eğer it expires, choose <strong>Get bir yeni code</strong> içinde Nessie Computer.",
+      "Kodu girin ve <strong>Continue</strong> seçeneğini belirleyin. Bilgisayarın adını ve seçili ekibi kontrol edip <strong>Connect</strong> seçeneğini belirleyin. Kod tek kullanımlıktır ve on dakika sonra süresi dolar. Süresi dolarsa Nessie Computer’da <strong>Get a new code</strong> seçeneğini belirleyin. Kodu değiştirmeden önce kontrolün tamamlanmasını bekleyin. Kodu düzenlediğinizde önceki hata mesajı kaybolur.",
       "Tutun Nessie Computer open ve machine awake while Nessie tests connection. Ne zaman siz gör <strong>Computer connected</strong>, review folders ve programs shown."
     ],
     "desktop": "Windows’taki Nessie Desktop’ta kurulum sekmesi <strong>Bu bilgisayarı bağla</strong> seçeneğini sunarsa, kullandığınız makineyi bağlamak için bunu seçin."

@@ -86,7 +86,8 @@
   "calls": {
     "title": "Zgjidhni ku hapen telefonatat e një ekipi",
     "text": [
-      "Nën <strong>Telefonatat</strong> te skeda <strong>Të përgjithshme</strong> e ekipit, zgjidhni <strong>Google Meet</strong>, <strong>Jitsi</strong> ose <strong>Microsoft Teams</strong>. Një ofrues që nuk është konfiguruar për Nessie-n tuaj nuk mund të zgjidhet. Shihni <calls>Telefonatat</calls>."
+      "Nën <strong>Telefonatat</strong> te skeda <strong>Të përgjithshme</strong> e ekipit, zgjidhni <strong>Google Meet</strong>, <strong>Jitsi</strong> ose <strong>Microsoft Teams</strong>. Një ofrues që nuk është konfiguruar për Nessie-n tuaj nuk mund të zgjidhet. Shihni <calls>Telefonatat</calls>.",
+      "Nëse shërbimi i ruajtur nuk është i disponueshëm, zgjidhni një shërbim të disponueshëm para telefonatës tjetër."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Sekretet</strong>: <strong>Çelësat e disponueshëm</strong>."
     ],
     "after": [
-      "Një rresht i hirtë thotë kush mund ta hapë atë cilësim."
+      "Një rresht i hirtë thotë kush mund ta hapë atë cilësim. Zona kohore hap profilin e organizatës, ku shihen zonat kohore të paracaktuara për organizatën dhe ekipin aktual."
     ]
   },
   "profile": {

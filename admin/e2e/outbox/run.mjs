@@ -120,8 +120,63 @@ try {
     await tab.getByRole('tab', { name: /^Scheduled/ }).click()
     await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
-    await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
+    // Removing one filter preserves the selected category and any other filters.
+    const queue = tab.locator('main')
+    const removeUnsent = queue.getByRole('button', { name: 'Remove Not sent yet', exact: true })
+    await removeUnsent.click()
+    await queue.getByText('Not sent yet', { exact: true }).waitFor({ state: 'detached' })
+    await queue.getByRole('tab', { name: /^Scheduled/, selected: true }).waitFor()
+    await queue.getByRole('tab', { name: /^Sent/ }).waitFor()
+    await queue.getByRole('tab', { name: /^Won’t send/ }).click()
+    await see(tab, 'The Railway')
+    await tab.goto(`${FIXTURE}?${page(`/comms/outbox?unsent=true&request=${ID['bottle-shops']}`, 'state=legacy')}`)
+    const removeRequest = queue.getByRole('button', { name: 'Remove Request: Bottle shops in town', exact: true })
+    await removeRequest.waitFor()
+    await removeUnsent.click()
+    await removeUnsent.waitFor({ state: 'detached' })
+    await queue.getByRole('tab', { name: /^To review/, selected: true }).waitFor()
+    await see(tab, 'Hop & Bottle')
+    assert.equal(await queue.getByText('The Crown & Anchor', { exact: true }).count(), 0)
+    await removeRequest.click()
+    await see(tab, 'The Crown & Anchor')
+
+    // Send all confirms only loaded drafts. Cancel, load another, then check the
+    // mocked server leaves the next page waiting for its own review.
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=paged')}`)
+    const sendAll = queue.getByRole('button', { name: 'Send all', exact: true })
+    const confirm = tab.getByRole('dialog')
+    await sendAll.click()
+    await confirm.getByText('Send 1 message?', { exact: true }).waitFor()
+    await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await queue.getByRole('button', { name: 'Load more messages' }).click()
+    await see(tab, 'The Old Forge')
+    await sendAll.click()
+    await confirm.getByText('Send 2 messages?', { exact: true }).waitFor()
+    await confirm.getByRole('button', { name: 'Send all', exact: true }).click()
+    await see(tab, 'Sending 2 messages in paced batches.')
+    await see(tab, 'The Red Lion')
+    await queue.getByRole('tab', { name: /^Scheduled/ }).click()
+    await see(tab, 'The Crown & Anchor')
+    await see(tab, 'The Old Forge')
+    assert.equal(await queue.getByText('The Red Lion', { exact: true }).count(), 0)
+
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=empty')}`)
     await see(tab, 'Nothing to review yet')
+    for (const [name, hint] of [
+      [/^Scheduled/, 'Nothing is scheduled.'],
+      [/^With the agent/, 'No messages are with an agent.'],
+      [/^Sent/, 'No sent messages in this list.'],
+      [/^Won’t send/, 'No messages here.'],
+    ]) {
+      await queue.getByRole('tab', { name }).click()
+      await see(tab, hint)
+      assert.equal(await queue.getByText('Nothing to review yet').count(), 0)
+    }
+    await queue.getByRole('tab', { name: /^To review/ }).click()
+    await see(tab, 'Nothing to review yet')
+
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
+    await see(tab, 'No sent messages in this list.')
     await tab.getByRole('button', { name: 'Filters' }).click()
     const outcome = tab.getByRole('dialog').getByRole('combobox', { name: 'Email outcome' })
     await outcome.selectOption('bounced')
@@ -299,6 +354,23 @@ try {
     // An edit the server cannot save stops the answer, and the edit stays.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
     await see(tab, 'Why Rush Sales chose them')
+    const checkBatch = async count => {
+      await sendAll.click()
+      await confirm.getByText(`Send ${count} messages?`, { exact: true }).waitFor()
+      await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await confirm.waitFor({ state: 'detached' })
+    }
+    const savedSubject = await subject.inputValue()
+    if (width >= 768) await checkBatch(5)
+    await subject.fill('Refused autosave')
+    const failedSave = queue.getByText('That did not work. Try again.', { exact: true })
+    await failedSave.waitFor()
+    if (width >= 768) await checkBatch(4)
+    await queue.getByRole('button', { name: 'Undo my edits', exact: true }).click()
+    await failedSave.waitFor({ state: 'detached' })
+    assert.equal(await subject.inputValue(), savedSubject)
+    if (width >= 768) await checkBatch(5)
+
     await subject.fill('Kept while the save fails')
     await tab.getByRole('button', { name: 'Don’t send', exact: true }).click()
     await see(tab, 'That did not work. Try again.')

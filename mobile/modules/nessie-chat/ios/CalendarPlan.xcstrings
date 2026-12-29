@@ -4447,6 +4447,59 @@
     }
    }
   },
+  "copy.unconfirmed": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie nemohla potvrdit zkopírování do týdne {{week}}. Než ho znovu vyberete, zkontrolujte, zda už v něm nejsou koncepty."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie konnte die Kopie für {{week}} nicht bestätigen. Prüfen Sie vor einem weiteren Versuch, ob in dieser Woche schon Entwürfe stehen."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again."
+     }
+    },
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie no ha podido confirmar la copia en la semana del {{week}}. Comprueba si ya hay borradores en esa semana antes de volver a copiar."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie n’a pas pu confirmer la copie pour la semaine du {{week}}. Vérifiez si elle contient déjà des brouillons avant de relancer la copie."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie non ha potuto confermare la copia per la settimana {{week}}. Controlla se ci sono già bozze in quella settimana prima di riprovare."
+     }
+    }
+   }
+  },
   "crew.bookables": {
    "extractionState": "manual",
    "localizations": {
@@ -4814,6 +4867,59 @@
      "stringUnit": {
       "state": "translated",
       "value": "Parte da"
+     }
+    }
+   }
+  },
+  "customer.failed": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Některé výsledky hledání zákazníků se nepodařilo načíst."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einige Ergebnisse der Kundensuche konnten nicht geladen werden."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Some customer results couldn’t be loaded."
+     }
+    },
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Some customer results couldn’t be loaded."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Some customer results couldn’t be loaded."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se han podido cargar algunos resultados de la búsqueda de clientes."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Certains résultats de la recherche de clients n’ont pas pu être chargés."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossibile caricare alcuni risultati della ricerca clienti."
      }
     }
    }
@@ -5258,6 +5364,59 @@
      "stringUnit": {
       "state": "translated",
       "value": "Bozza"
+     }
+    }
+   }
+  },
+  "draftJourneyNote": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tato cesta je koncept. Otevřete směnu a zveřejněte ji i s cestami."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Fahrt ist ein Entwurf. Öffne die Schicht, um sie zusammen mit den Fahrten zu veröffentlichen."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This journey is a draft. Open the shift to publish it with its journeys."
+     }
+    },
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This journey is a draft. Open the shift to publish it with its journeys."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This journey is a draft. Open the shift to publish it with its journeys."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este desplazamiento es un borrador. Abre el turno para publicarlo con sus desplazamientos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce trajet est un brouillon. Ouvrez le créneau pour le publier avec ses trajets."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo tragitto è una bozza. Apri il turno per pubblicarlo insieme ai suoi tragitti."
      }
     }
    }

@@ -7,6 +7,7 @@ import {
   OutboxItemScheduleSchema,
   OutboxItemSendBackSchema,
   OutboxRequestRefMessageMetadataSchema,
+  OutboxSendAllInputSchema,
   outboxEvidenceExternal,
   outboxRequestPath,
   outboxStatusesOfView,
@@ -19,6 +20,20 @@ import { outboxSendBackContent } from '../outbox-words.js'
 const REQUEST = '00000000-0000-4000-8000-0000000000e1'
 const ITEM = '00000000-0000-4000-8000-0000000000a1'
 const OTHER_ITEM = '00000000-0000-4000-8000-0000000000a2'
+
+test('Send all requires a nonempty, bounded list of distinct draft versions', () => {
+  const input = { view: 'to_review', request: REQUEST }
+  const first = { id: ITEM, expectedRevision: 0 }
+  const next = { id: OTHER_ITEM, expectedRevision: 9 }
+  assert.ok(OutboxSendAllInputSchema.safeParse({ ...input, confirmed: [first, next] }).success)
+  for (const confirmed of [undefined, [], [first, first], [{ id: ITEM }], [{ ...first, expectedRevision: -1 }]]) {
+    assert.equal(OutboxSendAllInputSchema.safeParse({ ...input, confirmed }).success, false)
+  }
+  const many = Array.from({ length: 501 }, (_, index) =>
+    ({ id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, expectedRevision: 0 }))
+  assert.ok(OutboxSendAllInputSchema.safeParse({ ...input, confirmed: many.slice(0, 500) }).success)
+  assert.equal(OutboxSendAllInputSchema.safeParse({ ...input, confirmed: many }).success, false)
+})
 
 const message = (overrides: Record<string, unknown> = {}) => ({
   to: { address: 'sarah@crown.example', name: 'Sarah Mills' },

@@ -1,12 +1,6 @@
 import NessieUI
 import SwiftUI
 
-/// A document an import can read: a spreadsheet, or a CSV or Excel file in Documents.
-struct TableImportDocument: Identifiable, Hashable {
-  let id: String
-  let title: String
-}
-
 /// The place in an import an address names (`…/tables/import?into=&document=&upload=&sheet=&headings=&import=`),
 /// read once on arrival.
 struct TableImportLink: Equatable {
@@ -37,13 +31,14 @@ struct TableImportLink: Equatable {
 final class TableImportModel: ObservableObject {
   enum Stage: Equatable {
     case source
+    case previewFailed(String)
     case documents
     case reading
     case sheets([String])
     case review(TableImportProposal)
     case progress(TableImport?)
-    /// The table the address names could not be read: the sentence stands alone.
-    case closed
+    /// Keep the original address so Retry reads the same destination or import.
+    case readFailed(TableImportLink, String)
   }
 
   @Published var stage: Stage = .source
@@ -58,40 +53,33 @@ final class TableImportModel: ObservableObject {
   @Published var choices = TableAudienceChoices()
   @Published var tried = false
 
-  @Published var spaces: [TableProjectChoice] = []
-  @Published var spaceID = ""
-  @Published var documents: [TableImportDocument] = []
+  @Published private(set) var directory = TableImportDirectory()
 
   /// The table the rows go into; nil makes a new one.
   private(set) var into: TableDetail?
   private var file: [String: Any] = [:]
   private var sheet: String?
   private var headings = true
-  private var projectID: String?
-  private(set) var maxRows = TableLimits.shipped.maxRows
+  private let projectID: String?
+  private(set) var maxRows: Int
 
-  func start(into detail: TableDetail?, projectID: String?, maxRows: Int) {
+  /// A dismissed sheet can still be awaiting its file or preview. Each opening owns a new model.
+  init(into detail: TableDetail? = nil, projectID: String? = nil, maxRows: Int = TableLimits.shipped.maxRows) {
     into = detail
     self.projectID = projectID
     self.maxRows = detail?.limits.maxRows ?? maxRows
-    stage = .source
-    problem = nil
-    file = [:]
-    sheet = nil
-    headings = true
-    tried = false
-    drafts = []
   }
 
   /// Takes the import up where an address says: its table, its file and sheet, or one already started.
   func resume(_ client: TablesClient, link: TableImportLink) async {
+    guard stage != .reading else { return }
+    problem = nil
     if let importID = link.importID {
       stage = .reading
       do {
         stage = .progress(try await client.importProgress(importID))
       } catch {
-        stage = .closed
-        problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+        stage = .readFailed(link, tablesRefusalMessage(tablesRefusalRead(of: error)))
       }
       return
     }
@@ -102,8 +90,7 @@ final class TableImportModel: ObservableObject {
         into = detail
         maxRows = detail.limits.maxRows
       } catch {
-        stage = .closed
-        problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+        stage = .readFailed(link, tablesRefusalMessage(tablesRefusalRead(of: error)))
         return
       }
       stage = .source
@@ -126,6 +113,7 @@ final class TableImportModel: ObservableObject {
   // MARK: Where is the list?
 
   func upload(_ client: TablesClient, url: URL) async {
+    stage = .source
     guard tableImportableName(url.lastPathComponent) else {
       problem = tablesText("transfer.import.failure.unsupported")
       return
@@ -139,6 +127,7 @@ final class TableImportModel: ObservableObject {
       let bytes = try Data(contentsOf: url)
       let uploaded = try await client.api.upload(bytes, name: url.lastPathComponent, mime: Self.mime(url))
       file = ["attachmentId": uploaded["id"].text]
+      sheet = nil
       await preview(client)
     } catch {
       problem = tablesRefusalMessage(tablesRefusalRead(of: error))
@@ -153,48 +142,56 @@ final class TableImportModel: ObservableObject {
     }
   }
 
-  func browse(_ client: TablesClient) async {
+  func browse(_ client: TablesClient, spaceID: String? = nil) async {
+    switch stage {
+    case .source, .previewFailed, .documents: break
+    default: return
+    }
+    guard !busy else { return }
+    guard let token = directory.begin(spaceID) else { return }
     stage = .documents
     problem = nil
     do {
-      spaces = try await client.api.get("/api/v1/knowledge/spaces?includePersonal=true").items
-        .map { TableProjectChoice(id: $0["id"].text, name: $0["name"].text) }
-      if spaceID.isEmpty { spaceID = spaces.first?.id ?? "" }
-      await readDocuments(client)
+      if let spaceID {
+        let path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(spaceID) + "/page-summaries"
+        let pages = try await client.api.get(path).items
+          .filter { TableImportDocument.accepts(kind: $0["kind"].text, title: $0["title"].text) }
+          .map { TableImportDocument(id: $0["id"].text, title: $0["title"].text) }
+        directory.finish(token, items: pages)
+      } else {
+        let spaces = try await DocsAPI.everyRow(client.api, "/api/v1/knowledge/spaces", ["includePersonal": "true"])
+          .map { TableImportDocument(id: $0["id"].text, title: $0["name"].text) }
+        guard directory.pending == token else { return }
+        directory.finish(token, items: spaces)
+        if let first = spaces.first { await browse(client, spaceID: first.id) }
+      }
     } catch {
-      problem = tablesRefusalMessage(tablesRefusalRead(of: error))
-    }
-  }
-
-  func readDocuments(_ client: TablesClient) async {
-    documents = []
-    guard !spaceID.isEmpty else { return }
-    let wanted = spaceID
-    do {
-      let path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(wanted) + "/page-summaries"
-      let pages = try await client.api.get(path).items
-      guard wanted == spaceID else { return }
-      documents = pages
-        .filter { $0["kind"].text == "spreadsheet" || tableImportableName($0["title"].text) }
-        .map { TableImportDocument(id: $0["id"].text, title: $0["title"].text) }
-    } catch {
-      problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+      directory.finish(token, failure: tablesRefusalMessage(tablesRefusalRead(of: error)))
     }
   }
 
   func pick(_ client: TablesClient, document: TableImportDocument) async {
+    guard stage == .documents, directory.documents.contains(document) else { return }
     file = ["pageId": document.id]
+    sheet = nil
     await preview(client)
   }
 
   // MARK: Reading
 
+  func retryPreview(_ client: TablesClient) async {
+    guard case .previewFailed = stage, !busy else { return }
+    await preview(client)
+  }
+
   func pick(_ client: TablesClient, sheet name: String) async {
+    guard case .sheets(let names) = stage, names.contains(name) else { return }
     sheet = name
     await preview(client)
   }
 
   func setHeadings(_ client: TablesClient, _ first: Bool) async {
+    guard case .review = stage, !busy, headings != first else { return }
     headings = first
     await preview(client)
   }
@@ -223,8 +220,13 @@ final class TableImportModel: ObservableObject {
       }
       stage = .review(proposal)
     } catch {
-      stage = .source
-      problem = sentence(tablesRefusalRead(of: error))
+      let refusal = tablesRefusalRead(of: error)
+      if refusal.code == nil {
+        stage = .previewFailed(sentence(refusal))
+      } else {
+        stage = .source
+        problem = sentence(refusal)
+      }
     }
   }
 
@@ -248,6 +250,7 @@ final class TableImportModel: ObservableObject {
   }
 
   func begin(_ client: TablesClient) async {
+    guard case .review = stage, !busy else { return }
     tried = true
     var body: [String: Any] = ["source": source, "mapping": mapping]
     if let into {
@@ -258,7 +261,7 @@ final class TableImportModel: ObservableObject {
       body["name"] = trimmed
       body["projectId"] = audience.projectID.map { $0 as Any } ?? NSNull()
     }
-    guard !mapping.isEmpty, !busy else { return }
+    guard !mapping.isEmpty else { return }
     busy = true
     problem = nil
     defer {

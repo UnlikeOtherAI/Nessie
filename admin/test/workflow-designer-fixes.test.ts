@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
@@ -11,9 +11,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { WorkflowDesignerHeader } from '../src/components/features/workflow-designer/WorkflowDesignerHeader.js'
 import { WorkflowNodeConfigFields } from '../src/components/features/workflow-designer/WorkflowNodeConfigFields.js'
 import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
-import { extractWorkflowSaveError } from '../src/facades/workflows/save-error.js'
+import { extractWorkflowSaveError, retryableWorkflowSave } from '../src/facades/workflows/save-error.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
-import { WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
+import { buildWorkflowGraph, WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
+import {
+  buildWorkflowSampleTree, previewWorkflowJmespath, workflowSampleContext,
+} from '../src/lib/workflow-designer/jmespath-preview.js'
 import {
   buildValidatedWorkflowPayload,
   validateWorkflowCanvasNodes,
@@ -102,11 +105,36 @@ test('WorkflowDesignerHeader renders saveError in a visible role="alert" notice 
   assert.match(errorHtml, /data-testid="workflow-designer-error"/)
   assert.match(errorHtml, /Transform step requires an expression\./)
   assert.match(errorHtml, /Create workflow/)
+  assert.doesNotMatch(errorHtml, />Retry</)
+
+  const retryHtml = renderHeader({
+    workflowTemplateId: 'wf-123', saveError: 'Connection lost', onRetrySave: () => undefined,
+  })
+  assert.match(retryHtml, />Retry</)
+  assert.doesNotMatch(retryHtml, /Saved workflow/)
+
+  const conflictHtml = renderHeader({ workflowTemplateId: 'wf-123', versionConflict: true })
+  assert.match(conflictHtml, /data-testid="workflow-designer-conflict"/)
+  assert.match(conflictHtml, /role="alert"/)
+  assert.match(conflictHtml, /Somebody else saved this workflow/)
+  assert.match(conflictHtml, />Take theirs</)
+  assert.match(conflictHtml, />Keep mine</)
+  assert.doesNotMatch(conflictHtml, /Saved workflow|page-header-eyebrow/)
 
   const savedHtml = renderHeader({ workflowTemplateId: 'wf-123' })
   assert.doesNotMatch(savedHtml, /data-testid="workflow-designer-error"/)
   assert.doesNotMatch(savedHtml, /Create workflow/)
   assert.match(savedHtml, /Saved workflow/)
+})
+
+test('workflow retry is for an uncertain transport result, not a rejected graph or stale version', () => {
+  for (const status of [0, 408, 429, 500, 503]) {
+    assert.equal(retryableWorkflowSave(new ApiClientError('Temporary', undefined, status)), true)
+  }
+  for (const status of [400, 401, 403, 404, 409, 422]) {
+    assert.equal(retryableWorkflowSave(new ApiClientError('Refused', undefined, status)), false)
+  }
+  assert.equal(retryableWorkflowSave(new TypeError('Failed to fetch')), true)
 })
 
 const sampleNode = (
@@ -122,6 +150,42 @@ const sampleNode = (
   x: 0,
   y: 0,
   ...extra,
+})
+
+test('a picked transform field resolves against recorded outputs in the same scope as a run', () => {
+  const outputs = { 'read-feed': { result: [{ title: 'Release' }] }, score: 12 }
+  const context = workflowSampleContext(outputs)
+  assert.ok(context)
+  const root = buildWorkflowSampleTree('read-feed', outputs['read-feed'], context.relative)
+  const title = root.children?.[0]?.children?.[0]?.children?.[0]
+  assert.ok(title)
+  assert.equal(title.expression, 'steps."read-feed".output.result[0].title')
+  assert.deepEqual(previewWorkflowJmespath(title.expression, context.document), { kind: 'value', value: 'Release' })
+  assert.deepEqual(previewWorkflowJmespath('steps.score.output', context.document), { kind: 'value', value: 12 })
+
+  const narrowed = workflowSampleContext(outputs, '{{ steps.read-feed.output.result.0 }}')
+  assert.ok(narrowed)
+  assert.deepEqual(Object.keys(narrowed.outputs), ['read-feed'])
+  const branch = buildWorkflowSampleTree('read-feed', narrowed.outputs['read-feed'], narrowed.relative)
+  assert.equal(branch.expression, '@')
+  assert.equal(branch.children?.[0]?.expression, 'title')
+  assert.deepEqual(previewWorkflowJmespath('title', narrowed.document), { kind: 'value', value: 'Release' })
+  for (const source of ['{{steps.unknown.output}}', '{{workflow.input}}', '{{steps.read-feed.output.missing}}']) {
+    assert.equal(workflowSampleContext(outputs, source), null)
+  }
+})
+
+test('clearing Source on a loaded transform keeps unrelated input and removes the old binding', () => {
+  const source = '{{steps.fetch.output}}'
+  const rawStepInput = { source, custom: true }
+  const transform = (config: Record<string, unknown>): Record<string, unknown> | undefined => buildWorkflowGraph([
+    sampleNode('pick', 'transform', { rawStepInput, config: { expression: 'result', ...config } }),
+  ], []).steps[0]!.input
+  assert.equal(transform({ source })?.source, source)
+  const cleared = transform({})
+  assert.equal(cleared?.custom, true)
+  assert.ok(cleared && !Object.hasOwn(cleared, 'source'))
+  assert.equal(rawStepInput.source, source)
 })
 
 test('workflow designer validation surfaces missing transform expression and disconnected steps with owning nodeId', async () => {

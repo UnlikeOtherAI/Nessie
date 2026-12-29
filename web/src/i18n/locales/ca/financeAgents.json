@@ -56,12 +56,13 @@
       "Una declaració de propietat reserva els registres de vendes d’una organització de Xero per a un sol equip de Nessie. No permet a ningú llegir ni canviar aquests registres, i els agents no la necessiten per usar les eines de Xero. Necessites el permís de Llibres de Finances Veure i Admin per a l’equip; si no el tens, la pàgina ofereix <strong>Regles d’accés</strong>."
     ],
     "steps": [
-      "Obre <strong>Apps</strong> › <strong>Xero</strong> › <strong>Visió general</strong> i, sota <strong>Propietat dels llibres</strong>, tria la <strong>Connexió</strong>.",
+      "Obre <strong>Apps</strong> › <strong>Xero</strong> › <strong>Visió general</strong> i, sota <strong>Propietat dels llibres</strong>, tria la <strong>Connexió</strong>. Si la connexió de l’enllaç no està disponible, tria’n una altra. Si falla la comprovació de l’equip, torna-ho a provar.",
       "Tria <strong>Revisa la propietat</strong> i comprova l’equip, els llibres de Xero i la connexió.",
       "Marca <strong>Confirmo que tots els registres de vendes pertinents d’aquests llibres de Xero pertanyen a aquest equip de Nessie.</strong> Tria <strong>Desa la declaració</strong> i després <strong>Confirma la propietat</strong>."
     ],
     "after": [
-      "Només un equip de Nessie en una instal·lació pot tenir els mateixos llibres de Xero. <strong>Retira la declaració</strong> hi posa fi; l’historial es conserva."
+      "Només un equip de Nessie en una instal·lació pot tenir els mateixos llibres de Xero. <strong>Retira la declaració</strong> hi posa fi; l’historial es conserva.",
+      "Si la declaració canvia, es tanca la finestra de confirmació. Reviseu la declaració actual abans de tornar-ho a provar."
     ]
   },
   "cfo": {

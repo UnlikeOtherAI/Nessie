@@ -23,6 +23,12 @@ Each agent has `name`, `role`, `instructions` (`AGENTS.md`), `personality` (`per
 - **Skills:** `skill` + `pageSkills`, OR `skillPolicy`. Hire waits until every always-read skill is published (`readPackageSkillPublication`).
 - **Documents / Checklists / Portrait:** published text `documents` (folders, title, role), shared active `checklists`, `portraitBackground`.
 
+Each agent can combine `apps` with either built-in selection. Only `tools`
+replaces the category editor. Saving a job or category change keeps the
+app list intact. Installation applies both selections, including empty
+lists. An empty category list switches off ordinary built-ins except the
+skill readers. Omitting the field leaves the normal defaults in place.
+
 `agentPackageProblems` + schema reject: unreachable agents, edges back to lead, cycles, duplicate names, depth > `AGENT_PACKAGE_MAX_DEPTH`, count > `AGENT_PACKAGE_MAX_AGENTS`, dual tool/skill styles, total text > 4 MiB.
 
 ### The two notes
@@ -65,6 +71,13 @@ No export editor yet.
 
 Rule in `agent-templates/catalogue.ts` (shelf, Sub-agents tab, hires, tools): **published `AgentTemplate.publishedRelease` if any, else code-shipped `builtInAgentPackages`.**
 - `AgentTemplate.draft` never reaches teams. Built-in `placement` cannot change (`saveAgentTemplate` refuses).
+- **How it is offered** and **After it is added** save independently. A save
+  confirmation applies only while the fields still match the saved revision.
+  Reopening either tab loads the working copy. Saving one tab must never
+  include unsubmitted edits from the other.
+- While a notes save is pending, both note fields wait for its result. Success
+  loads the saved revision and confirms it in the active notes tab. Failure
+  keeps both edits available for correction and retry on the same revision.
 - Unchanged built-in name/summary keep app translations; edited text uses written value (`listing` / `appCopy`).
 - Unreadable stored package treated as absent. Already-hired agents never auto-update (lead's setup list tracks current offered template).
 
@@ -123,6 +136,11 @@ Any failure invokes `removeUnfinishedAgentInstall` and returns error. Store hire
 - `…/:key/agents/:id`, `…/:key/add-agent`: edit name, job, links, 2 texts, level, simple tools/skill (exact tools, skills, settings, docs, checklists, portraits are read-only here).
 - Agent page: **Advanced → Download as a package**.
 
+When the list, a template or a member form cannot load, Retry repeats
+the read on that page. A missing template has its own message. A viewer
+without platform access sees the gate, including when an earlier visit
+left a template in the cache. Header titles and actions follow the gate.
+
 ## Not in this version
 
 Export editor; non-text document files (PDF, image, spreadsheet); inline editing of template docs/checklists/exact tools; direct team import without superuser publish; rewriting team table/board/channel ids referenced in text; family UI listing newly added non-builtin template keys (hardcoded 8 keys); updating already-hired agents on republish.
@@ -133,5 +151,12 @@ Export editor; non-text document files (PDF, image, spreadsheet); inline editing
 - `packages/team-admin/test/agent-templates-db.test.ts` (`DATABASE_URL`: auth, draft isolation, publish lock gate, atomic hire/rollback, withdraw/discard, full upload→publish→hire→re-export)
 - `api/test/agent-templates-api.test.ts` (ZIP round trip/refusals, MCP auth)
 - `admin/test/agent-template-view.test.ts` (UI state/edits)
+- The browser fixture accepts `read=once` for the first failed read. Repeat
+  on the list, a template with `?tab=listing`, an existing agent and Add an
+  agent. Retry must retain the selected route and send no writes. Check a
+  missing key separately and `superAdmin=0&cached=1` on Researcher.
 
 Command: `DATABASE_URL=… pnpm exec turbo run test:agent-templates --filter=@nessie/team-admin --filter=@nessie/api --concurrency=1`. E2E: local headless `test:e2e:agent-templates`.
+Set `NESSIE_AGENT_TEMPLATES_REUSE_SERVER=1` to use the shared admin serving
+the revision under test. The fixture loads local translations and handles all
+template reads, edits, checks, package transfers and publication in memory.

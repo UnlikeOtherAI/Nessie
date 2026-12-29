@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { Input, Select, type ControlSize } from './FormControls'
 import { FormField } from './FormField'
@@ -21,6 +21,7 @@ export const SavedTextField = ({
   help,
   label,
   maxLength,
+  onDirtyChange,
   onSave,
   placeholder,
   required,
@@ -31,6 +32,8 @@ export const SavedTextField = ({
   help?: ReactNode
   label: string
   maxLength: number
+  /** A dependent action must wait while the visible text differs from the stored value. */
+  onDirtyChange?: (dirty: boolean) => void
   onSave: (text: string) => Promise<unknown>
   placeholder?: string
   required?: boolean
@@ -52,6 +55,9 @@ export const SavedTextField = ({
     if (!edited.current && draft === base) setDraft(value)
   }
 
+  const dirty = draft.trim() !== value.trim()
+  useLayoutEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
+
   const write = (text: string) => {
     if (timer.current !== null) {
       window.clearTimeout(timer.current)
@@ -69,7 +75,7 @@ export const SavedTextField = ({
       edited.current = false
       if (mounted.current) setDraft(next)
     }).catch((failure: unknown) => {
-      if (mounted.current && revision === writes.current.revision) {
+      if (mounted.current && revision === writes.current.revision && next === latest.current.draft.trim()) {
         setError(latest.current.formatError(failure))
       }
     }).finally(() => { writes.current.count -= 1 })
@@ -96,9 +102,10 @@ export const SavedTextField = ({
         }}
         onChange={(event) => {
           const text = event.target.value
-          edited.current = true
+          edited.current = writes.current.count > 0 || text.trim() !== value.trim()
           editRevision.current += 1
           latest.current.draft = text
+          setError('')
           setDraft(text)
           if (timer.current !== null) window.clearTimeout(timer.current)
           timer.current = window.setTimeout(() => write(text), REST_MS)

@@ -6,6 +6,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
+/** Export keeps the search as typed and the columns and order at the time the sheet opened. */
+internal class TableExportView(val tableKey: String, current: TableQueryParts, search: String, liveKeys: List<String>) {
+    val parts = current.copy(search = search)
+    val query = tableQueryDocument(tableKey, parts, liveKeys)
+}
+
 /** The rows a selection or an answer names, for Export to send (`TableExportRowsTarget` on the web). */
 internal sealed class TableExportTarget {
     /** Ticked rows, by id. */
@@ -25,21 +31,27 @@ internal sealed class TableExportTarget {
             is Answer -> total
         }
 
-    /** The rows as a query on the table, keeping the columns that show (`targetQuery`). */
-    fun document(tableKey: String, showing: TableQueryDocument?): TableQueryDocument {
-        val select = (showing as? TableQueryDocument.Records)?.query?.select
-        fun records(filter: TablePredicate?, search: String?, columns: List<String>?) = TableQueryDocument.Records(
+    /** Preserve every ticked ID, the visible columns and their sort order. */
+    fun document(tableKey: String, showing: TableQueryDocument): TableQueryDocument? {
+        val projection = (showing as? TableQueryDocument.Records)?.query
+        fun records(filter: TablePredicate?, search: String?, selected: Boolean) = TableQueryDocument.Records(
             TableRecordsQuery(
-                from = tableKey, select = columns, filter = filter, search = search, order = emptyList(),
+                from = tableKey, select = if (selected) projection?.select else null, filter = filter, search = search,
+                order = if (selected) projection?.order.orEmpty() else emptyList(),
                 take = TableQueryLimit.PAGE_ROWS,
             ),
         )
         return when (this) {
-            is Ids -> records(tableRowIdSets(ids), null, select)
-            is Matching -> records(filter, search.ifEmpty { null }, select)
+            is Ids -> {
+                val filter = tableRowIdSets(ids) ?: return null
+                records(filter, null, selected = true).takeIf {
+                    it.wire().toString().toByteArray(Charsets.UTF_8).size <= TableQueryLimit.DOCUMENT_BYTES
+                }
+            }
+            is Matching -> records(filter, search.ifEmpty { null }, selected = true)
             // A counted answer exports the rows it counted, not the one-line count.
             is Answer -> if (query is TableQueryDocument.Records) query
-            else records(query.filter, query.search, null)
+            else records(query.filter, query.search, selected = false)
         }
     }
 }
@@ -48,14 +60,23 @@ private const val ID_SET_SIZE = 100
 private const val ID_SETS = 16
 private const val ROWS_PER_WRITE = 500
 
-/** Ticked rows as a filter: sets of 100, joined by "any of", as many as a group holds (`rowIdsWhere`). */
-internal fun tableRowIdSets(ids: List<String>): TablePredicate {
-    val sets = ids.chunked(ID_SET_SIZE).take(ID_SETS).map { set ->
+/** Nest just enough OR groups to fit the root. Never export a prefix of the selection. */
+internal fun tableRowIdSets(ids: List<String>): TablePredicate? {
+    if (ids.isEmpty() || ids.size > TableQueryLimit.PREDICATE_NODES * ID_SET_SIZE) return null
+    val sets = ids.chunked(ID_SET_SIZE).map { set ->
         TablePredicate.Field(
             TableFieldPredicate(field = "id", comparison = TableComparison.ANY_OF, values = set.map(TableCell::Text)),
         )
     }
-    return sets.singleOrNull() ?: TablePredicate.AnyOf(sets)
+    if (sets.size == 1) return sets.first()
+    val groups = mutableListOf<TablePredicate>()
+    var rest = sets
+    while (groups.size + rest.size > ID_SETS) {
+        groups.add(TablePredicate.AnyOf(rest.take(ID_SETS)))
+        rest = rest.drop(ID_SETS)
+    }
+    if (sets.size + groups.size + 1 > TableQueryLimit.PREDICATE_NODES) return null
+    return TablePredicate.AnyOf(groups + rest)
 }
 
 /** The rows picked on the page: some by id, or every row the bar's filter and search match. */
@@ -72,6 +93,26 @@ internal sealed class TableRowSelection {
     }
 
     fun count(matching: Int): Int = if (this is Ids) ids.size else matching
+}
+
+/** A count alone cannot distinguish two searches or two sets of ticked rows.
+ * A null selection means the menu action for every row matching a filter. */
+internal data class TableRowDeletion(
+    val viewId: String?,
+    val parts: TableQueryParts,
+    val selection: TableRowSelection?,
+    val count: Int,
+)
+
+internal fun tableRowDeletion(
+    viewId: String?, parts: TableQueryParts, shown: TableQueryParts?, search: String,
+    selection: TableRowSelection?, total: Int?,
+): TableRowDeletion? {
+    if (parts != shown || search != parts.search || parts.summary != null) return null
+    if (selection == null && !parts.isNarrowed) return null
+    if (total == null || total <= 0) return null
+    val count = selection?.count(total) ?: total
+    return if (count > 0) TableRowDeletion(viewId, parts, selection, count) else null
 }
 
 /** "3 rows selected" · Delete 3 rows · Export selected · Clear. */

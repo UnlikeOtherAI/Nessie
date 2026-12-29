@@ -7,11 +7,11 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
 
-export const useExecutorSharing = (executorId: string, teamId?: string) =>
+export const useExecutorSharing = (executorId: string, teamId?: string, accessVersion?: string) =>
   useApiQuery({
     // Never edit another machine's or team's sharing while this identity loads.
     placeholderData: undefined,
-    queryKey: executorKeys.sharing(executorId, teamId),
+    queryKey: executorKeys.sharing(executorId, teamId, accessVersion),
     enabled: Boolean(teamId),
     // A list row reads this to decide whether the viewer may edit sharing.
     retry: (count, error) => !(error instanceof ApiClientError && error.status === 403) && count < 2,

@@ -9,7 +9,7 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Admin</strong> → <strong>Modelos de IA</strong>. Todos podem abrir. Os proprietários e administradores da organização alteram ali as definições, os proprietários e administradores de uma equipa alteram a parte da equipa, e todos os outros leem o que se aplica e a quem pedir.",
-      "A página tem dois separadores: <strong>Modelos</strong> para os níveis e os locais, e <strong>Voz e áudio</strong> para o ditado no dispositivo que está a usar.",
+      "A página tem dois separadores: <strong>Modelos</strong> para os níveis e os locais, e <strong>Voz e áudio</strong> para o ditado no dispositivo que está a usar. Se os locais de processamento ou os níveis dos modelos não forem carregados, escolha <strong>Tentar novamente</strong>.",
       "Para escolher um nível para um agente, abra o agente e vá a <strong>Modelo</strong>. Veja <agentModel>Escolher o seu modelo</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "As pessoas que gerem o Nessie escolhem o modelo por trás de cada nível e quanto ele pensa. Quando o alteram, os agentes usam o novo modelo a partir da execução seguinte.",
+      "As pessoas que gerem o Nessie escolhem o modelo por trás de cada nível e quanto ele pensa. Quando o alteram, os agentes usam o novo modelo a partir da execução seguinte. Ao configurar os níveis, o leitor de ecrã anuncia o fornecedor de cada modelo da lista. Na Web, selecione o nome do modelo e escreva o que procura. Prima Esc para manter o modelo atual.",
       "Um agente pode ser configurado para pensar mais ou menos do que o seu nível. Veja <thinking>Raciocínio</thinking>.",
       "Um nível que mostra <strong>Não disponível aqui.</strong> não pode ser escolhido: não há nenhum modelo configurado para ele onde correm os modelos da sua equipa, ou um administrador o desligou."
+    ]
+  },
+  "profiles": {
+    "title": "Perfis de modelos",
+    "text": [
+      "Em <strong>Superutilizadores</strong> → <strong>Perfis de modelos</strong>, escolha <strong>Novo perfil</strong>. Dê um nome à tarefa, escolha um modelo e prima <strong>Criar perfil</strong>.",
+      "Se a lista de modelos não carregar, prima <strong>Recarregar modelos</strong>. O rascunho mantém-se. Os perfis existentes são guardados automaticamente. Depois de tentar guardar novamente, confirme que o interruptor de disponibilização do perfil reflete a sua escolha."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "O trabalho com os modelos da sua organização é pago com créditos. Um nível mais alto custa mais pelo mesmo trabalho.",
       "Compare os níveis pela estimativa de cada linha: quantas respostas ou tarefas mais longas um número definido de créditos compra. É calculada a partir dos preços atuais dos modelos, por isso é um guia e não um orçamento. Um nível sem preço publicado não mostra estimativa.",
-      "A página não indica os preços de cada modelo. Para comprar créditos, verificar o saldo ou ver o que foi cobrado, abra <strong>Admin</strong> → <strong>Créditos e faturamento</strong>; veja <billing>Créditos e faturamento</billing>."
+      "A página não indica os preços de cada modelo. Para comprar créditos, verificar o saldo ou ver o que foi cobrado, abra <strong>Admin</strong> → <strong>Créditos e faturamento</strong>; veja <billing>Créditos e faturamento</billing>.",
+      "Os superutilizadores podem consultar os preços de um modelo em <strong>Modelos e níveis</strong> → <strong>Todos os modelos</strong>. Abra a linha do fornecedor pretendido.",
+      "Se não conseguir remover um preço personalizado em <strong>Preços dos modelos</strong> na versão web, tente novamente na janela de confirmação ou cancele para manter a regra."
     ],
     "after": [
       "Executar numa região acrescenta ao preço, como explica a secção seguinte. Um plano de IA próprio, ou um modelo no seu próprio computador, não usa os créditos da sua organização."

@@ -8,6 +8,7 @@ import {
 import { agentSelectionLabel } from '../../../shared/AgentVisibilityPill'
 import { QueryState } from '../../../shared/QueryState'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
+import { subscriberAlertUpdate } from './newsletter-model'
 import { SavedSelect } from './SavedFields'
 
 /** One member's alerts for confirmed signups in the team they have selected. */
@@ -25,8 +26,7 @@ export const SubscriberAlertSettings = () => {
           if (!saved) return null
           const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || saved.timezone
           const save = (change: Partial<Pick<typeof saved, 'agentId' | 'cadence' | 'channel'>>) =>
-            update.mutateAsync({ agentId: saved.agentId, cadence: saved.cadence, channel: saved.channel,
-              timezone: browserTimezone(), ...change })
+            update.mutateAsync(subscriberAlertUpdate(saved, change, browserTimezone()))
           return (
             <>
               <SettingsRow title={t('settings.subscriberAlerts.delivery')}>

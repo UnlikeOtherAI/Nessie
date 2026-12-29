@@ -27,7 +27,7 @@
       "W <strong>Projektach</strong> wybierz <strong>Nowy projekt</strong>.",
       "Nadaj mu <strong>Nazwę</strong>.",
       "Wybierz jego <strong>Widoczność</strong>: <strong>Publiczny</strong> albo <strong>Chroniony</strong>. Możesz to zmienić później.",
-      "Wybierz <strong>Utwórz projekt</strong>."
+      "Wybierz <strong>Utwórz projekt</strong>. Podczas zapisywania pola są zablokowane. Jeśli zapis się nie powiedzie, możesz zmienić wprowadzone dane i spróbować ponownie."
     ],
     "after": [
       "Nowy projekt ma jedną tablicę, <strong>Główną tablicę</strong>, z kolumnami Do zrobienia, W toku, Przegląd i Gotowe oraz typami zgłoszeń Błąd, Funkcja i Epik. Zmień nazwę dowolnej z nich albo je zmień; zobacz <boards>Tablice i zgłoszenia</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nazwa, opis i zdjęcie",
     "text": [
-      "Zmień <strong>Nazwę</strong>, <strong>Opis</strong> albo <strong>Zdjęcie projektu</strong> w sekcji <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Menu w wierszu projektu w <strong>Projekty</strong> otwiera tę samą stronę, z pozycją <strong>Ustawienia projektu</strong>. Zmiany zapisują się od razu."
+      "Zmień <strong>Nazwę</strong>, <strong>Opis</strong> albo <strong>Zdjęcie projektu</strong> w sekcji <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Menu w wierszu projektu w <strong>Projekty</strong> otwiera tę samą stronę, z pozycją <strong>Ustawienia projektu</strong>. Zmiany zapisują się od razu.",
+      "W wersji internetowej opcja <strong>Spróbuj ponownie</strong> ponownie wysyła tylko niezapisane zmiany w projekcie."
     ],
     "steps": [
       "Otwórz <strong>Ustawienia</strong> → <strong>Ogólne</strong> projektu.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Zarchiwizuj projekt",
     "steps": [
-      "W <strong>Projektach</strong> otwórz menu w wierszu projektu.",
+      "W <strong>Projektach</strong> otwórz menu w wierszu projektu. Tylko członkowie projektu i administratorzy organizacji mogą zarchiwizować projekt lub przywrócić go z archiwum.",
       "Wybierz <strong>Archiwizuj projekt</strong>, a potem potwierdź przyciskiem <strong>Archiwizuj projekt</strong>."
     ],
     "after": [
-      "Zarchiwizowany projekt przechodzi do <strong>Zarchiwizowanych projektów</strong> na dole listy. Wszystko w nim nadal można czytać, ale nikt nie może go edytować ani dodawać dokumentów, tablic czy pulpitów, a jego pulpity zachowują dane, które miały. Aby go przywrócić, otwórz menu w jego wierszu na tej liście i wybierz <strong>Przywróć</strong>."
+      "Zarchiwizowany projekt przechodzi do <strong>Zarchiwizowanych projektów</strong> na dole listy. Wszystko w nim nadal można czytać, ale nikt nie może go edytować ani dodawać dokumentów, tablic czy pulpitów, a jego pulpity zachowują dane, które miały. Aby go przywrócić, otwórz menu w jego wierszu na tej liście i wybierz <strong>Przywróć</strong>. Gdy Nessie potwierdzi zmianę, nie trzeba jej powtarzać, nawet jeśli nie uda się odświeżyć listy projektów."
     ]
   },
   "delete": {

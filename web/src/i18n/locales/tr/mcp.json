@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Connect bir service içinde Apps",
     "steps": [
-      "Uygulamalar sayfasının üst kısmında arama yapın. Açın <strong>Apps › herkese açık store</strong> ve arama for service. Eğer bir provider siz trust supplied bir remote MCP address, choose <strong>Ekleyin bir custom app</strong>, paste HTTPS URL into <strong>App address</strong> ve select <strong>Ekleyin app</strong>.",
-      "On app listing, choose <strong>Connect for siz</strong> içiçinde use it içinde sizin own konuşmalar. Eğer app offers <strong>Connect for bir proje veya kanal</strong>, choose it içiçinde set up bir connection for that proje veya kanal.",
+      "Uygulamalar sayfasının üst kısmında arama yapın. Açın <strong>Apps › herkese açık store</strong> ve arama for service. Eğer bir provider siz trust supplied bir remote MCP address, choose <strong>Ekleyin bir custom app</strong>, paste HTTPS URL into <strong>App address</strong> ve select <strong>Ekleyin app</strong>. Uygulama açılmazsa hesap bağlamadan ayrıntıları yeniden yüklemek için <strong>Tekrar dene</strong> seçeneğini belirleyin.",
+      "On app listing, choose <strong>Connect for siz</strong> içiçinde use it içinde sizin own konuşmalar. Eğer app offers <strong>Connect for bir proje veya kanal</strong>, choose it içiçinde set up bir connection for that proje veya kanal. Uygulamayı bir proje panosu için kaynak olarak kullanmak istiyorsanız panoyu seçin. Liste yüklenmezse <strong>Tekrar dene</strong> seçeneğini seçin.",
       "Review connection ve complete provider’s sign-içinde. Eğer app asks for bir key, choose <strong>Ekleyin key</strong> ve enter it içinde <strong>API key veya token</strong>. Nessie stores it encrypted ve does not display it again.",
       "İçiçinde bir proje veya kanal connection, use <strong>ajanlar ile erişim</strong> içiçinde choose which ajanlar ebilir use it."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Repair veya disconnect bir service",
     "items": [
+      "Özel uygulamanızda <strong>Yönet → Bağlantı yöntemi</strong> bölümünü açın. Nessie son seçiminizi kaydeder. Yükleme veya kaydetme başarısız olursa <strong>Yeniden dene</strong> seçeneğini kullanın.",
       "Eğer provider window olur blocked, select <strong>Açın sign-içinde ↗</strong> içinde connection dialog. Sign içinde ile hesap siz meant içiçinde connect.",
       "Eğer connection says <strong>Needs reconnecting</strong>, open it üzerinde app sayfa ve select <strong>Reconnect</strong>. Finish provider’s sign-içinde veya supply bir yeni key if prompted.",
-      "To durdur future use of hesap through app, open connection ve choose <strong>Disconnect</strong>."
+      "Sohbetteki bağlantı kartı yenilenmezse durumu kontrol etmek için <strong>Tekrar dene</strong> seçeneğini belirleyin. Anahtarınız yeniden gönderilmez ve rutinleriniz ikinci kez devam ettirilmez.",
+      "To durdur future use of hesap through app, open connection ve choose <strong>Disconnect</strong>.",
+      "<strong>Tüm hesapları kaldır</strong> seçeneğini onaylamadan önce listeyi kontrol edin. Liste değişirse onay penceresi kapanır. Yeniden denemeden önce hangi hesapların hâlâ bağlı olduğunu kontrol edin."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Nessie’nin desteklediği her uygulama",
       "body": "<strong>Apps</strong> sayfasını açın ve <strong>Verified by Nessie</strong> seçeneğini belirleyin. <strong>Every app Nessie supports</strong> bölümünde Nessie’nin bağlandığı her hizmeti arayabilirsiniz; <strong>Load more</strong> listenin geri kalanını gösterir. <strong>Made by Nessie</strong>, Nessie’nin kendisinin çalıştırdığı bir uygulamayı, <strong>Built into Nessie</strong> Nessie’nin kendi bağlayıcılarından birini, <strong>Reviewed by Nessie</strong> ise bir sağlayıcının kendi bağlayıcısını belirtir: Nessie, sağlayıcının bunu yayımladığını ve nasıl oturum açacağınızı kontrol etti, ancak gerçek bir hesapla denemedi.",
-      "audience": "Bir uygulamayı bağlarken hesabı kimlerin kullanabileceğini seçin. Özel seçimle kişileri, projeleri veya tüm projeleri ekleyebilirsiniz. Erişimi daha sonra uygulamanın hesaplar sekmesinden değiştirebilirsiniz.",
+      "audience": "Bir uygulamayı bağlarken hesabı kimlerin kullanabileceğini seçin. Özel seçimle kişileri, projeleri veya tüm projeleri ekleyebilirsiniz. Erişimi daha sonra uygulamanın hesaplar sekmesinden değiştirebilirsiniz. Başka bir proje veya kanal seçmek için erişim seçeneklerinin altındaki listeyi kullanın.",
       "accounts": "Herhangi bir uygulama, aynı hedef kitle içinde bile ihtiyacınız olduğu kadar bağlı hesap tutabilir. Bağlarken isteğe bağlı bir hesap etiketi girin — örneğin Test veya Canlı — ya da bunu daha sonra Hedef kitleyi düzenle üzerinden düzenleyin. Odoo, Google Analytics, Stripe ve Fermentea için her hesabın <strong>Accounts</strong> altında ayrıca <strong>Basic tools</strong> ve <strong>Full toolset</strong> arasında geçiş yapan bir anahtarı vardır: Basic aracılara günlük araçları verir, Full ise hizmetin belgelediği her işlemi ekler.",
-      "required": "Her üye, gerekli her uygulama için kişisel bir hesap bağlar. Ekip yöneticileri bir uygulamayı ekip için zorunlu kılabilir. Kuruluş yöneticileri de bunu kuruluş ya da proje için zorunlu kılabilir. Oturum açarken ya da yenilemeden sonra, her gerekli uygulamanın yanındaki Bağlan seçeneğini seçin. Düşük öncelik numaraları önce görünür. Her kişinin neyi nerede bağladığı için <connections>Bağlantılar</connections> bölümüne bakın."
+      "required": "Her üye, gerekli her uygulama için kişisel bir hesap bağlar. Ekip yöneticileri bir uygulamayı ekip için zorunlu kılabilir. Kuruluş yöneticileri de bunu kuruluş ya da proje için zorunlu kılabilir. Oturum açarken ya da yenilemeden sonra, her gerekli uygulamanın yanındaki Bağlan seçeneğini seçin. Düşük öncelik numaraları önce görünür. Her kişinin neyi nerede bağladığı için <connections>Bağlantılar</connections> bölümüne bakın. Uygulama açılmazsa hesap bağlamadan ayrıntıları tekrar yüklemek için Yeniden dene’yi seçin."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "<strong>Apps</strong> bölümünü açın ve <strong>Özel bir uygulama ekle</strong> seçeneğini seçin.",
-      "Güvenli adresi <strong>Uygulama adresi</strong> alanına yapıştırın, isterseniz bir <strong>Ad</strong> verin ve <strong>Uygulama ekle</strong> seçeneğini seçin.",
+      "Güvenli adresi <strong>Uygulama adresi</strong> alanına yapıştırın, isterseniz bir <strong>Ad</strong> verin ve <strong>Uygulama ekle</strong> seçeneğini seçin. Nessie adresi reddederse uygulama sağlayıcısının verdiği HTTPS adresinin tamamını yapıştırın. Girdiğiniz ad formda kalır.",
       "Bir hesap oluşturmadan önce Nessie, uygulamanın nasıl bağlandığını denetler ve oturum açma ayrıntılarını size gösterir.",
       "<strong>Connect for you</strong> seçeneğini ya da paylaşılan bir kitle için kurmak üzere <strong>Proje veya kanal için bağla</strong> seçeneğini seçin ve oturum açmayı tamamlayın."
     ],

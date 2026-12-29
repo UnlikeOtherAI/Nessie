@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto'
+import {
+  FINANCE_TERMS_CANONICAL_PAYLOADS, FINANCE_TERMS_DOCUMENTS, FinanceTermsStatusSchema, resolveFinanceTermsLanguage,
+} from '@nessie/schemas/finance-terms'
 import { createWatchFixture } from '../crm-record-watch/fixtures.mjs'
 
 const json = (route, data) => route.fulfill({ status: 200, contentType: 'application/json',
@@ -88,6 +92,24 @@ export const createClientsFinanceFixture = () => {
         return json(route, { token: token(), me: currentMe })
       }
       calls.push({ pathname, query: Object.fromEntries(url.searchParams), method: request.method() })
+      // These journeys start after the synthetic viewer has accepted the current terms.
+      // The real gate and the business selector run before a cash or client read.
+      if (pathname === '/api/v1/finance/terms/status' && request.method() === 'GET') {
+        const language = resolveFinanceTermsLanguage(url.searchParams.get('locale'))
+        const contentSha256 = createHash('sha256').update(FINANCE_TERMS_CANONICAL_PAYLOADS[language]).digest('hex')
+        const document = { ...FINANCE_TERMS_DOCUMENTS[language], contentSha256 }
+        return json(route, FinanceTermsStatusSchema.parse({
+          accepted: true, currentVersion: document.version, acceptedVersion: document.version, document,
+          acceptedAt: '2026-12-27T08:00:00Z', acceptanceId: 'de5f48db-c77f-43ea-8004-cda45ce0c89e',
+          termsContentSha256: contentSha256, acceptanceDigestSha256: '2'.repeat(64),
+        }))
+      }
+      if (pathname === '/api/v1/finance/entities' && request.method() === 'GET')
+        return json(route, { organizationId: binding.organizationId, teamId: binding.teamId, entities: [], defaultEntityId: null })
+      if (pathname === '/api/v1/finance/access' && request.method() === 'GET')
+        return json(route, { teamId: binding.teamId, roles: [], members: [] })
+      if (request.method() === 'GET' && ['/api/v1/finance/access/payroll', '/api/v1/finance/payroll/setup'].includes(pathname))
+        return route.fulfill({ status: 403, json: { error: { code: 'FINANCE_PAYROLL_DENIED', message: 'No payroll grant' } } })
       if (pathname === '/api/v1/finance/drafts' && request.method() === 'GET')
         return json(route, { drafts: [], nextAfterId: null, coverage: 'exhausted', financialMeaning: 'draft_intent_only' })
       if (request.method() === 'GET' && ['/api/v1/finance/cash', '/api/v1/finance/cash/reports/overview',

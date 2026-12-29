@@ -5,7 +5,8 @@
       "title": "Nessie haberleri ve sürüm notları",
       "text": [
         "Hesap menünüzü açıp <strong>Haberler</strong>’i seçin. Okunmamış haberler önce gösterilir. Okunmamış haber yoksa <strong>Sürüm notları</strong> açılır. Nelerin değiştiğini görmek için bir sürümü genişletin. Eski sürümler için <strong>Daha fazla yükle</strong>’yi seçin.",
-        "iPhone, iPad ve Android’de uygulama güncellendikten sonra cihazınızla ilgili değişiklikler bir kez görünür. Otomatik gösterimi anahtarla kapatabilirsiniz. Notları okumak veya otomatik gösterimi yeniden açmak için <strong>Haberler</strong> → <strong>Sürüm notları</strong> yolunu izleyin."
+        "iPhone, iPad ve Android’de uygulama güncellendikten sonra cihazınızla ilgili değişiklikler bir kez görünür. Otomatik gösterimi anahtarla kapatabilirsiniz. Notları okumak veya otomatik gösterimi yeniden açmak için <strong>Haberler</strong> → <strong>Sürüm notları</strong> yolunu izleyin.",
+        "Süper kullanıcılar, <strong>Süper kullanıcılar → Duyurular</strong> bölümünde herkes için haber yayımlar. Görsel yüklenemezse ikinci bir taslak oluşturmamak için aynı düzenleyicide yeniden deneyin. Düzenleyiciyi kapattığınızda makalenin bulunduğu liste sayfasına dönersiniz. Makale bağlantısı yüklenmezse makaleyi düzenleyicide açmak için yeniden deneyin."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Hesabınız için bir <strong>Tema</strong> seçmek üzere <strong>Ayarlarınız</strong> → <strong>Görünüm</strong> → <strong>Renkler</strong> bölümünü açın. Bkz. <themes>Tema seçin</themes>.",
         "<strong>Stiller</strong> altında <strong>Metin boyutu</strong> veya <strong>Gezinme stili</strong> seçin. <strong>Klasik</strong>, bir ajanın konuşmalarını sohbetin yanında listeler. <strong>Ağaç</strong>, bunları sol menüde ajanın altında listeler ve belgeleri ağaç olarak açar.",
         "Uygulama destekliyorsa <strong>Uygulama simgesi</strong> ayarını <strong>Stiller</strong> altında değiştirin.",
-        "Nessie’nin dilini değiştirmek için hesap menünüzü açın ve <strong>Dil</strong> seçeneğini seçin."
+        "Nessie’nin dilini değiştirmek için hesap menünüzü açın ve <strong>Dil</strong> seçeneğini seçin.",
+        "Yalnızca yazılı yardım sunan web sayfalarında yardım panelini başlık çubuğundaki aynı düğmeyle açıp kapatabilirsiniz."
       ],
       "after": [
         "<strong>Ajan portreleri</strong>, ekibinizin ajanlarının nasıl çizileceğini belirler. Bkz. <portraits>ajan portreleri</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Seçiçinde which notifications reach siz",
       "text": [
-        "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them."
+        "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them. Web’de bir değişiklik kaydedilirken bu iki sayfa arasında geçiş yaparsanız değişiklik kaydedildiği anda yeni sayfada görünür."
       ],
       "items": [
         "<strong>Push</strong> altında iletimi kontrol etmek için <strong>Push etkin</strong> seçeneğini kullanın ve <strong>Bana şunları bildir</strong> altında türleri seçin. Bkz. <kinds>her türün ne gönderdiği</kinds>.",
         "Mesaj metnini push bildirimlerinin dışında tutmak için <strong>Mesaj metnini göster</strong> seçeneğini kapatın. Doğrudan mesaj bildirimleri, konuşma adını yalnızca gönderenin adından farklıysa gösterir.",
         "Mesaj metni gösterildiğinde, 20 kelimeyi aşan yanıtların bildirimlerinde ajanın yazdığı tek satırlık bir özet görünebilir. Daha kısa yanıtlarda mesaj metni gösterilir.",
-        "Açın <strong>Quiet hours</strong> ve choose <strong>başlat</strong>, <strong>End</strong> ve <strong>saat zone</strong> içiçinde quiet delivery üzerinde bir schedule.",
+        "Bildirimleri belirli saatlerde sessize almak için <strong>Sessiz saatler</strong> seçeneğini açın ve <strong>Başlangıç</strong>, <strong>Bitiş</strong> ve <strong>Saat dilimi</strong> değerlerini seçin. Web sürümünde saati tam olarak girmeden alandan çıkarsanız önceki saat geri gelir.",
         "İçiçinde bir pause across sizin Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges ve unread emphasis until siz turn it off.",
         "On bir supported browser, turn üzerinde <strong>Browser notifications</strong> ve allow notifications when browser asks. Eğer siz previously blocked them, change permission içinde sizin browser ayarlar."
       ]
@@ -70,7 +72,7 @@
       "title": "Mute veya unmute bir konuşma",
       "steps": [
         "Açın konuşma ve go içiçinde <strong>ayrıntılar</strong> → <strong>Notifications</strong>.",
-        "Açın <strong>Mute this konuşma</strong>.",
+        "Açın <strong>Mute this konuşma</strong>. Anahtar, kaydettiğiniz seçimi gösterir. Konuşma listesinin yenilenmesini beklemeniz gerekmez.",
         "To undo it, return içiçinde konuşma’s ayarlar veya open <strong>Sizin ayarlar</strong> → <strong>Notifications</strong> → <strong>Muted konuşmalar</strong> ve press <strong>Unmute</strong> beside it."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Hesap menünüzü açın ve <strong>Durum oluştur</strong> seçeneğini seçin ya da bir durumunuz olduktan sonra <strong>Durumları düzenle</strong>'yi seçin. <strong>Ayarlarınız</strong> → <strong>Durum</strong> bölümünü de açabilirsiniz.",
-        "Yaygın bir durum için <strong>Hızlı ekle</strong> altındaki <strong>Toplantıda</strong>, <strong>Hastayım</strong> veya <strong>Tatilde</strong> düğmesine basın. Durum oluşturulur ve açılır.",
+        "Yaygın bir durum için <strong>Hızlı ekle</strong> altındaki <strong>Toplantıda</strong>, <strong>Hastayım</strong> veya <strong>Tatilde</strong> düğmesine basın. Bu durumu daha önce kaydettiyseniz Nessie onu etkinleştirir. Liste yüklenmezse veya yenilenmezse önce <strong>Yeniden dene</strong> seçeneğini belirleyin.",
         "Kendi durumunuz için <strong>Yeni durum</strong> düğmesine basın, bir <strong>Simge</strong> seçin, bir <strong>Etiket</strong> yazın ve <strong>Durum ekle</strong> düğmesine basın.",
-        "Durumun sayfasında <strong>Otomatik olarak temizle</strong> seçeneğini seçin: <strong>Asla</strong> ya da 15 dakika ile 24 saat arasında bir süre. Yeni bir durum, 1 saat sonra temizlenecek şekilde ayarlanır.",
-        "Göstermek için <strong>Aktif</strong> seçeneğini açın."
+        "Durumun sayfasında <strong>Otomatik olarak temizle</strong> seçeneğini seçin: <strong>Asla</strong> ya da 15 dakika ile 24 saat arasında bir süre. Yeni bir durum, 1 saat sonra temizlenecek şekilde ayarlanır. Web’de bir değişiklik kaydedilmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
+        "Web’de <strong>Elle etkinleştirme</strong> seçeneğini açın. Seçiminiz, siz kaldırana veya süresi dolana kadar zamanlamadan önceliklidir."
       ],
       "after": [
         "Aynı anda yalnızca bir durum açık olabilir. Durumlarınız hesap menüsünde de listelenir: göstermek için birini seçin veya kaldırmak için <strong>Durumu temizle</strong> seçeneğini kullanın."
@@ -243,7 +245,8 @@
         "<strong>Plan ekle</strong> düğmesine basın."
       ],
       "after": [
-        "Durum, zamanlanmış saatte kendiliğinden açılır. Elle kapatmak, çalışmakta olan bir planı durdurmaz."
+        "Durum, zamanlanmış saatte kendiliğinden açılır. Elle kapatmak, çalışmakta olan bir planı durdurmaz.",
+        "Yalnızca bazı günler kaydedildiyse tekrar deneyin. Nessie daha önce kaydedilen günleri atlar. Yalnızca bazı günler kaldırıldıysa kalan günleri kaldırmak için yeniden deneyin."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Kendi temanızı yükleyin",
       "text": [
-        "Ekip yöneticileri kendi ekipleri için temalar ekleyebilir. Kuruluş yöneticileri bunları bir ekip için veya tüm kuruluş için ekleyebilir."
+        "Ekip yöneticileri kendi ekipleri için temalar ekleyebilir. Kuruluş yöneticileri bunları bir ekip için veya tüm kuruluş için ekleyebilir. Web sürümünde, seçtiğiniz ekip veya kuruluş için tema yükleme iznini kaybederseniz önizleme kapanır."
       ],
       "steps": [
         "<strong>Renkler</strong> altında <strong>Özel Tema Yükle</strong> düğmesine basın.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Bağlı hesaplarınız",
       "text": [
-        "<strong>Bağlı hesaplar</strong>, başka hizmetlerde sahip olduğunuz oturum açmaları listeler; her amaç için bir sekme vardır. Google'ın kendi sayfası vardır, <strong>Google</strong>; bkz. <googleGuide>Google Workspace'i bağlayın</googleGuide>."
+        "<strong>Bağlı hesaplar</strong>, başka hizmetlerde sahip olduğunuz oturum açmaları listeler; her amaç için bir sekme vardır. Google'ın kendi sayfası vardır, <strong>Google</strong>; bkz. <googleGuide>Google Workspace'i bağlayın</googleGuide>.",
+        "Bir hizmet anahtar veya belirteç isterse pano ayarlarında kaynağı bağlarken bu bilgiyi girin. Hesap daha sonra burada görünür. Bir liste yüklenemezse hata mesajının yanındaki Yeniden dene seçeneğini belirleyin. Yüklenmiş hesapları açmaya devam edebilirsiniz."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "<strong>Profil</strong>'in altında, Nessie'nizin ürün sayımlarını topladığı yerde, <strong>Nessie'yi geliştirmeye yardım edin</strong> bölümünde tek bir anahtar vardır: <strong>Ürün sayımlarını paylaş</strong>. Varsayılan olarak açıktır ve kullandığınız tarayıcıya veya uygulamaya uygulanır."
       ],
       "items": [
-        "Sayılanlar: açılan alanlar, etkin süre, tamamlanan veya başarısız olan ileti gönderimleri, görev ve belge oluşturma, platform ve yaklaşık ülke.",
+        "Nessie, bölümlerin kaç kez açıldığını ve etkin süreyi platforma ve tahmini ülkeye göre kaydeder. Web ve masaüstü uygulamalarında mesaj gönderme, görev ve belge oluşturma girişimlerinin kaçının başarılı, kaçının başarısız olduğunu da sayar.",
         "Dahil edilmeyenler: adlar, hesap veya cihaz tanımlayıcıları, ileti metni, belge başlıkları, sayfa adresleri veya kesin konum.",
-        "Kapatmak, henüz gönderilmemiş sayımları temizler. Zaten birleştirilmiş günlük toplamlar bir kişi için kaldırılamaz."
+        "Kapatmak, henüz gönderilmemiş sayımları temizler. Zaten birleştirilmiş günlük toplamlar bir kişi için kaldırılamaz.",
+        "Seçiminiz kaydedilemezse ekip değiştirseniz bile paylaşım kapalı kalır. Uygulamayı veya sekmeyi kapatmadan önce kapalı ayarını yeniden kaydetmeyi deneyin."
       ]
     }
   }

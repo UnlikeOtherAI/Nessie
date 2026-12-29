@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Return to your forms and campaigns",
+  "changes": [
+    "On the web, the Back button could stop working once a signup form, contact form, campaign or report loaded. It now keeps its return destination."
+  ]
+}

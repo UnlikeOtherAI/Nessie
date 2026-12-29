@@ -24,13 +24,13 @@
     "title": "What can wake an agent",
     "items": [
       "<strong>Schedule</strong> — once at a set time, or on a repeating schedule such as <strong>Weekdays 9:00</strong>, in the timezone you choose.",
-      "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
+      "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time. Enter a whole number of minutes, at least 1. When you change the interval, Nessie recalculates the next run time. Editing the description leaves that time unchanged.",
       "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
       "<strong>Webhook</strong>: when another service calls Nessie with this trigger’s own key. For data from people or services you do not trust, see <untrusted>Sort untrusted input</untrusted>.",
       "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Ticket</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",
       "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
       "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
-      "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
+      "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>. A team-wide trigger uses the agent’s access in the team. A private trigger uses your access."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Open the connected email account. Under <strong>Folder actions</strong>, choose one or more agents in <strong>Inbox readers</strong>.",
       "If the inbox inherits its action, each selected agent reads new mail it has access to. An explicit inbox action takes priority. Clear the list to restore the mailbox default.",
       "The owner of a private mailbox chooses its readers. Team admins choose the readers for a shared mailbox.",
-      "Automatic replies need separate permission. To change who replies to private mail, stop automatic replies on the current trigger and grant permission to its replacement. In a Clients conversation, use Take over to answer yourself. Resume replies when you want to hand it back."
+      "Automatic replies need separate permission. To change who replies to private mail, stop automatic replies on the current trigger and grant permission to its replacement. In a Clients conversation, use Take over to answer yourself. Resume replies when you want to hand it back. If the permission check fails, you can retry without changing the permission."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Give it a <strong>Trigger name</strong>, such as “Morning delivery check”, and under <strong>Trigger type</strong> choose <strong>Schedule</strong>.",
       "Check the agent’s name at the top of the form and choose the <strong>Channel</strong> it posts to.",
       "Under <strong>Schedule mode</strong>, choose <strong>One-off</strong> and a time under <strong>Run at</strong>, or <strong>Cron</strong> for a repeating schedule.",
-      "For a repeating schedule, pick one under <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> or <strong>Monthly 1st 9:00</strong> — and check the <strong>Timezone</strong>. <strong>Advanced</strong> takes any other timing. The line under the choices says when it runs.",
+      "For a repeating schedule, pick one under <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> or <strong>Monthly 1st 9:00</strong> — and check the <strong>Timezone</strong>. <strong>Advanced</strong> takes any other timing. The line under the choices says when it runs. Choosing a preset replaces any custom timing you entered.",
       "For a check that usually finds nothing, switch on <strong>Roll quiet runs into one status message</strong>: a run with nothing new edits its last message instead of adding one.",
       "If the schedule repeats and you chose your one-person conversation with the agent, it gets a conversation of its own there, and the form says <strong>Its updates will appear in a conversation of their own.</strong> Opened from the <strong>Triggers</strong> tab of a conversation other than the agent’s main conversation, the form also offers <strong>Post in this conversation instead</strong>.",
       "Press <strong>Create trigger</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Run, pause or fix a trigger",
     "items": [
-      "<strong>Run now</strong> starts it at once. Press the trigger’s name to open its page, where the run appears under <strong>Recent deliveries</strong>.",
-      "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead.",
+      "<strong>Run now</strong> starts it at once. Press the trigger’s name to open its page, where the run appears under <strong>Recent deliveries</strong>. You can’t press the button again while Nessie processes the request. The trigger page shows the result of your latest action.",
+      "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead. If the saved channel is unavailable, the trigger keeps that destination until you choose another channel.",
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab, live triggers appear above completed schedules. Change pages at the bottom of the completed list. In <strong>Automations</strong>, use <strong>Done</strong> to filter for completed schedules you can access.",
       "Deleting a ticket trigger stops the automation and keeps the ticket’s work history. Use <strong>Pause</strong> for other triggers with delivery history. After resuming a ticket trigger, open an already assigned ticket and select <strong>Run now</strong> next to that trigger to start work. Assignments made while it was paused do not start work on their own.",

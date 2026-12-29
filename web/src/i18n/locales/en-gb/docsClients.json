@@ -138,6 +138,7 @@
     ],
     "after": [
       "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
+      "If a file prevents you from sending the email, remove it from the draft. Nessie checks the remaining files again.",
       "An organisation owner or admin writes the company signature, and you fill in your own details: see <emailAddresses>Set up company email addresses and signatures</emailAddresses>.",
       "If delivery is unconfirmed, check Sent with your email provider before writing another message.",
       "If Nessie can’t safely edit a draft or confirm an update, check the draft in Gmail before starting a new email.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Calendars beside your conversations",
     "items": [
-      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong> for <strong>Your days</strong>, <strong>Team</strong> and <strong>Shifts</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees.",
-      "Below the calendar, a list explains what each colour means.",
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong> for <strong>Your days</strong>, <strong>Team</strong> and <strong>Shifts</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees. New events and shifts start on the selected day. Week and list views use today if it’s visible, otherwise the first day shown.",
+      "On the web, free times appear once Nessie has checked the people and dates you selected. Below the calendar, a list explains what each colour means. When scheduling a meeting, wait for your teammates’ addresses to load, then check the guests and add any missing addresses.",
       "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again."
     ]
   },

@@ -481,7 +481,13 @@ runIfDatabase('any-word coverage ranks X4-shaped queries while hidden rows never
   const partial = await seedEntry(prisma, orgId, {
     label: 'Harbor Lantern readiness', moderationState: 'approved',
   })
-  const odd = await seedEntry(prisma, orgId, { label: 'Quarterly invoice run', moderationState: 'approved' })
+  // First-party apps are visible in every organisation. Keep the common
+  // word as a control, and use a single fixture-specific word for an exact result.
+  const existingInvoices = await search('invoice')
+  const reference = 'invoice' + randomUUID().replaceAll('-', '')
+  const odd = await seedEntry(prisma, orgId, {
+    label: 'Quarterly invoice run', moderationState: 'approved', aliases: [reference],
+  })
   const czech = await seedEntry(prisma, orgId, {
     label: 'Přístav Lucerna připravenost obnova', moderationState: 'approved',
   })
@@ -500,7 +506,8 @@ runIfDatabase('any-word coverage ranks X4-shaped queries while hidden rows never
   })
 
   await t.test('a one-word query is unchanged', async () => {
-    assert.deepEqual((await search('invoice')).ids, [odd])
+    assert.deepEqual((await search(reference)).ids, [odd])
+    assert.deepEqual(new Set((await search('invoice')).ids), new Set([...existingInvoices.ids, odd]))
   })
 
   await t.test('Czech, misspelt and slang queries answer on the words they match', async () => {

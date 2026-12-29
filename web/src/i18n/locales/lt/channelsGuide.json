@@ -56,44 +56,48 @@
   "write": {
     "title": "Rašykite žinutes ir reaguokite į jas",
     "steps": [
-      "Atidarykite kanalą ir rašykite žinutės lauke.",
+      "Atidarykite kanalą ir rašykite žinutės lauke. Jei žinutė per ilga, galite palikti tik tą dalį, kuri telpa. Prieš siųsdami patikrinkite žinutę.",
       "Norėdami siųsti, paspauskite Enter arba <strong>Siųsti žinutę</strong>. Shift ir Enter kartu pradeda naują eilutę."
     ],
     "items": [
-      "<strong>Paminėkite kitą žmogų.</strong> Įveskite @ ir pasirinkite žmogų ar agentą. Sąraše judėkite rodyklėmis aukštyn ir žemyn, pasirinkite Enter arba Tab, o uždarykite Escape. Žr. <mention>kas nutinka, kai jų nėra kanale</mention>.",
+      "<strong>Paminėkite kitą žmogų.</strong> Įveskite @ ir pasirinkite žmogų ar agentą. Sąraše judėkite rodyklėmis aukštyn ir žemyn, pasirinkite Enter arba Tab, o uždarykite Escape. Žr. <mention>kas nutinka, kai jų nėra kanale</mention>. Iškart išsiuntę žinutę galite įvesti @ ir pasirinkti, ką paminėti kitoje žinutėje. Žiniatinklyje juodraštyje išlieka pasirinkti paminėjimai, net jei iš naujo įkeliate puslapį.",
       "<strong>Paminėkite kanalą.</strong> Įveskite # ir pasirinkite kanalą.",
-      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką.",
-      "<strong>Reaguokite.</strong> Ant žinutės paspauskite <strong>Pridėti emoji reakciją</strong>. Paspauskite reakciją po žinute, kad pridėtumėte savo arba ją atšauktumėte."
+      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką. Žiniatinklio programoje ilgą įklijuotą tekstą galite išsiųsti kaip failą. Tai, ką jau buvote parašę, liks žinutės laukelyje. Kol failas įkeliamas, galite atšaukti jo siuntimą. Jei įkeliant failą pokalbį bus galima tik skaityti, failas nebus išsiųstas.",
+      "<strong>Reaguokite.</strong> Ant žinutės paspauskite <strong>Pridėti emoji reakciją</strong>. Paspauskite reakciją po žinute, kad pridėtumėte savo arba ją atšauktumėte. Pokalbyje, kurį galite tik skaityti, matote reakcijų skaičių, bet negalite pridėti ar pašalinti savo reakcijos."
     ],
     "after": [
-      "Jei paminėtas agentas nėra kanale, jis neatsakys, kol nebus pridėtas. Nessie siūlo jį pridėti ir atsakyti."
+      "Jei paminėtas agentas nėra kanale, jis neatsakys, kol nebus pridėtas. Nessie siūlo jį pridėti ir atsakyti. Jei norite užbaigti juodraštį arba dar kartą bandyti išsiųsti žinutę, naršyklėje tame pačiame pokalbyje vėl atverkite to paties agento skydelį. Kai „Nessie“ prideda agento vardą, žmonės tokiu pačiu vardu pranešimo negauna. Jei paminėjote kelis agentus, pridėkite juos po vieną."
     ]
   },
   "change": {
     "title": "Redaguokite arba ištrinkite žinutę",
     "text": [
-      "Užveskite pelę ant žinutės, kad pamatytumėte jos veiksmus, arba jutiklinio ekrano atveju atidarykite jos meniu. Taip pat galite <strong>Kopijuoti žinutę</strong>, <strong>Kopijuoti nuorodą į žinutę</strong> ir, jei esate narys, <strong>Pažymėti kaip neperskaitytą</strong>."
+      "Užveskite pelę ant žinutės, kad pamatytumėte jos veiksmus, arba jutiklinio ekrano atveju atidarykite jos meniu. Taip pat galite <strong>Kopijuoti žinutę</strong>, <strong>Kopijuoti nuorodą į žinutę</strong> ir, jei esate narys, <strong>Pažymėti kaip neperskaitytą</strong>.",
+      "Jei pažymėsite žinutę kaip neskaitytą, ji liks neskaityta ir tada, kai į atvertą pokalbį ateis naujų žinučių.",
+      "Žinutės nuoroda atveria pokalbį ir paryškina žinutę. Jei įkeliant atversite kitą nuorodą, „Nessie“ parodys paskutinę jūsų pasirinktą žinutę."
     ],
     "steps": [
       "Savo žinutėje paspauskite <strong>Redaguoti žinutę</strong>.",
-      "Pakeiskite tekstą ir paspauskite <strong>Išsaugoti</strong>. Žinutė pažymima kaip redaguota."
+      "Pakeiskite tekstą ir paspauskite <strong>Išsaugoti</strong>. Žinutė pažymima kaip redaguota. Žiniatinklyje nepavykus išsaugoti pakeitimų, rengyklė lieka atvira. Kol išsaugomi pakeitimai, įvestas tekstas lieka juodraštyje."
     ],
     "after": [
       "Norėdami pašalinti savo žinutę, paspauskite <strong>Ištrinti žinutę</strong> ir patvirtinkite <strong>Ištrinti</strong>. Tai neatšaukiama, o pokalbyje matyti, kad žinutė ištrinta.",
-      "Pranešimų, kurie reikalauja patvirtinimo, atsakymų agentų kortelėse ir tyrimų kortelėse redaguoti negalima. Kanale, kuriame galima tik skaityti, redaguoti ar ištrinti pranešimus gali tik tie, kas gali skelbti pranešimus."
+      "Pranešimų, kurie reikalauja patvirtinimo, atsakymų agentų kortelėse ir tyrimų kortelėse redaguoti negalima. Kanale, kuriame galima tik skaityti, redaguoti ar ištrinti pranešimus gali tik tie, kas gali skelbti pranešimus.",
+      "Jei netenkate teisės siųsti žinutes, negalite įrašyti pakeitimų, o atidarytas trynimo patvirtinimo langas užsidaro."
     ]
   },
   "threads": {
     "title": "Atsakykite gijoje",
     "steps": [
       "Ant žinutės paspauskite <strong>Atsakyti gijoje</strong>. Atsidaro skydelis <strong>Gija</strong>.",
-      "Parašykite atsakymą. Jei norite, kad jis matytųsi ir kanale, pažymėkite <strong>Taip pat siųsti į</strong> ir kanalo pavadinimą.",
-      "Išsiųskite atsakymą. Juosta po pirmąja žinute rodo, kiek yra atsakymų ir kada atėjo paskutinis."
+      "Parašykite atsakymą. Jei norite, kad jis matytųsi ir kanale, pažymėkite <strong>Taip pat siųsti į</strong> ir kanalo pavadinimą. Pasirinkimas išsaugomas su juodraščiu ir panaikinamas išsiuntus atsakymą.",
+      "Išsiųskite atsakymą. Juosta po pirmąja žinute rodo, kiek yra atsakymų ir kada atėjo paskutinis. Jei pristatymas nepatvirtintas, bandykite dar kartą siųsti atsakymą tiems patiems žmonėms. Žiniatinklio versijoje pavėluotas pristatymo patvirtinimas neištrins kito jūsų juodraščio ir iš naujo neatvers uždaryto pokalbio."
     ],
     "items": [
       "Giją sekate, kai joje parašėte pirmą žinutę, atsakėte ar buvote paminėti.",
-      "Norėdami matyti savo gijas kartu, atidarykite <strong>Gautieji</strong>, tada <strong>Gijos</strong>. Galite rodyti tik <strong>Tik neperskaitytas</strong>, paspausti <strong>Pažymėti viską kaip perskaityta</strong> arba <strong>Pažymėti kaip perskaitytą</strong> ir paspausti <strong>Atidaryti giją</strong>.",
-      "Gijos turi tik vieną lygį. Jei pirmoji žinutė ištrinama, atsakymai lieka, bet niekas nebegali pridėti naujų.",
+      "Norėdami matyti savo gijas kartu, atidarykite <strong>Gautieji</strong>, tada <strong>Gijos</strong>. Galite rodyti tik <strong>Tik neperskaitytas</strong>, paspausti <strong>Pažymėti viską kaip perskaityta</strong> arba <strong>Pažymėti kaip perskaitytą</strong> ir paspausti <strong>Atidaryti giją</strong>. Jei gijos nepavyksta įkelti, galite bandyti dar kartą neišeidami iš puslapio. Paspauskite ankstesnių atsakymų skaičių, kad atidarytumėte visą giją. Jei visus atsakymus perskaitote kitame įrenginyje, „iOS“ ir „Android“ įrenginiuose neperskaitytų gijų sąrašas atnaujinus ištuštėja.",
+      "Jei matote gijas, bet kanalų įkelti nepavyko, virš sąrašo pasirinkite „Bandyti dar kartą“. Atsakymo laukai vėl bus rodomi ten, kur galite atsakyti.",
+      "Gijos turi tik vieną lygį. Jei pirmoji žinutė ištrinama, atsakymai lieka, bet niekas nebegali pridėti naujų. Norint atsakyti užduoties darbo gijoje, reikia teisės redaguoti lentą, kurioje yra užduotis.",
       "Viešame projekto kanale pradėkite naują giją, jei norite atnaujinti su pokalbiu nesusijusią užduotį. Atsakykite pradinėje gijoje, jei agentui reikia ankstesnių atsakymų, kuriems peržiūrėti būtina prieiga prie „Dev“."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Siųskite tiesioginę žinutę",
     "steps": [
       "Paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Žinutė</strong>. Atsidaro puslapis <strong>Nauja žinutė</strong>.",
-      "Lauke <strong>Kam</strong> ieškokite žmonių ar agentų ir pasirinkite juos.",
+      "Lauke <strong>Kam</strong> ieškokite žmonių ar agentų ir pasirinkite juos. Žiniatinklio versijoje pasirinkus gavėją dingsta įspėjimas, kad gavėjas nepasirinktas. Juodraštis išlieka. Jei atitikmenų nėra, pabandykite įvesti tik dalį vardo.",
       "Parašykite žinutę ir išsiųskite ją. Pokalbis atsiranda skiltyje <strong>Tiesioginės žinutės</strong>."
     ],
     "items": [
-      "Pasirinkite vieną žmogų pokalbiui dviese, kelis žmones grupei arba nieko pastabai sau.",
+      "Žiniatinklyje klavišu Tab pereikite prie pasiūlymo ir klavišu Enter jį pasirinkite. Norėdami tęsti paiešką, grįžkite į gavėjų lauką. Jei klaviatūra siūlo kelis rašmenis, pirmiausia patvirtinkite rašmenį. Norėdami pasirinkti gavėją, dar kartą paspauskite Enter.",
+      "Pasirinkę agentą iš @ meniu, nepažymėsite ir žmogaus tokiu pačiu vardu.",
+      "Jei prieš siunčiant nepavyksta atverti pokalbio, vis tiek galite redaguoti žinutę ir keisti gavėjus. Jei nepavyksta įkelti gavėjų sąrašo, galite bandyti dar kartą neprarasdami juodraščio.",
+      "Jei siuntimas nepatvirtintas, tame pačiame įrenginyje vėl atverkite „<strong>Nauja žinutė</strong>“ ir bandykite dar kartą. Gavėjai išliks tie patys.",
+      "Privačiam pokalbiui pasirinkite vieną žmogų, grupei – kelis, o užrašui sau – savo vardą. Naršyklėje ilgą juodraštį galite sutrumpinti prieš pasirinkdami gavėją.",
       "Tiesioginės žinutės dalyviai lieka tie patys. Norėdami įtraukti daugiau žmonių, pradėkite kanalą.",
-      "Organizacijos savininkas ar administratorius gali pradėti pokalbį, į kurį sujungiami agentai ir kiti žmonės. Bet kas gali rašyti dviese bendrinamam agentui, kurį gali naudoti, arba savo asistentui.",
+      "Organizacijos savininkas ar administratorius gali pradėti pokalbį, į kurį sujungiami agentai ir kiti žmonės. Bet kas gali rašyti dviese bendrinamam agentui, kurį gali naudoti, arba savo asistentui. Pasikeitus agento vardui, tiesioginiame pokalbyje ir jo informacijoje matysite naują vardą. Jūsų pasirinkti pavadinimai išliks.",
       "Tiesioginės žinutės <strong>Išsami informacija</strong> turi <strong>Bendra</strong>, <strong>Žmonės</strong> ir <strong>Pranešimai</strong>. Norėdami jai duoti kitą pavadinimą, žr. <agentChat>darbas su agentais</agentChat>."
     ]
   },
   "settings": {
     "title": "Pakeiskite kanalo nustatymus",
     "text": [
-      "Paspauskite <strong>Išsami informacija</strong> kanalo antraštėje. Bet kuris kanalo narys gali keisti jo nustatymus, taip pat organizacijos savininkas ar administratorius. Visi kiti gali juos peržiūrėti. Pakeitimai išsaugomi iš karto."
+      "Paspauskite <strong>Išsami informacija</strong> kanalo antraštėje. Bet kuris kanalo narys gali keisti jo nustatymus, taip pat organizacijos savininkas ar administratorius. Visi kiti gali juos peržiūrėti. Žiniatinklyje pakeitimai išsaugomi automatiškai. Jei nepavyksta išsaugoti teksto arba pasirinkimo, paspauskite „Bandyti dar kartą“. Mobiliojoje programoje pakeitę tekstą palieskite „Išsaugoti“."
     ],
     "steps": [
       "Atidarykite <strong>Išsami informacija</strong> ir likite skirtuke <strong>Bendra</strong>.",
-      "Pakeiskite <strong>Pavadinimą</strong>, <strong>Temą</strong> ar <strong>Aprašymą</strong>, arba skiltyje <strong>Kas gali matyti</strong> pasirinkite, kas gali matyti kanalą."
+      "Pakeiskite <strong>Pavadinimą</strong>, <strong>Temą</strong> ar <strong>Aprašymą</strong>, arba skiltyje <strong>Kas gali matyti</strong> pasirinkite, kas gali matyti kanalą. Žiniatinklio versijoje kitų žmonių pakeitimai rodomi laukuose, kurių neredagavote."
     ],
     "items": [
-      "<strong>Žmonės.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą.",
+      "<strong>Žmonės.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą. Jei sąrašas neįkeliamas, bandykite dar kartą. Paieškos žodžio iš naujo įvesti nereikės.",
       "<strong>Agentai.</strong> Agentus prideda ir pašalina organizacijos savininkas ar administratorius. Nariai gali naudoti <strong>Pridėti mano asistentą</strong>. Privatus agentas negali prisijungti prie bendro kanalo, o kanale, kuriame galima tik skaityti, agentų nėra.",
       "<strong>Pranešimai.</strong> Nariai gali paspausti <strong>Nutildyti šį pokalbį</strong>. Tada jūsų įrenginiai nebepraneša apie naujas žinutes, bet paminėjimai jūsų pranešimuose vis tiek pasirodo. Žr. <mute>nutildyti pokalbį</mute>.",
       "<strong>Webhook.</strong> Leidžia kitai sistemai rašyti į kanalą. Žr. <webhooks>kanalo webhook</webhooks>."
@@ -141,10 +149,10 @@
       "Parašykite pranešimą, pažymėkite <strong>Reikalauja patvirtinimo</strong> ir išsiųskite."
     ],
     "items": [
-      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos žmogui, išskyrus svečius ir autorių. Kanalo nutildymas šių pranešimų neišjungia, o kanalas turi likti viešas.",
-      "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti.",
+      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos žmogui, išskyrus svečius ir autorių. Kanalo nutildymas šių pranešimų neišjungia, o kanalas turi likti viešas. Norėdami apsaugoti kanalą, pirmiausia išjunkite privalomus skelbimus. Kanale taip pat neturi būti skelbimų, kuriuos reikia patvirtinti.",
+      "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti. Jei patvirtinimo būsenos įkelti nepavyksta, bandykite dar kartą pačiame pranešime.",
       "Autorius ir kiti pranešimų administratoriai paspaudžia <strong>Peržiūrėti patvirtinimus</strong>, kad pamatytų, kas patvirtino, kas peržiūrėjo nepatvirtindamas ir kas dar nėra peržiūrėjęs.",
-      "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>."
+      "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>. Laukiančiais laikomi tik siuntimo eilėje esantys priminimai."
     ],
     "after": [
       "Žmonių, kurių prašoma patvirtinti, sąrašas fiksuojamas, kai skelbiate pranešimą, ir jūsų į jį neįtraukiama. Bendram kanalui tai yra organizacija, o projekto kanalui — komanda. Jiems nereikia prisijungti prie kanalo."
@@ -161,7 +169,7 @@
       "Pasirinkite <strong>Kaip agentai reaguoja</strong>.",
       "Įjunkite <strong>Naudoti Jev šiame kanale</strong>. Jev padeda agentams nuspręsti, kada atsakyti, patvirtinti žinutę ar atlikti tolesnį darbą.",
       "Įrašykite, kas svarbu, į <strong>Kanalo nurodymus</strong>.",
-      "Nustatykite <strong>Mažiausias patikimumas (%)</strong>. Žemiau šios ribos Nessie automatiškai nieko nedaro, nors agentas, kuriam kreipiatės, vis tiek gali atsakyti."
+      "Nustatykite <strong>Mažiausias patikimumas (%)</strong>. Žemiau šios ribos Nessie automatiškai nieko nedaro, nors agentas, kuriam kreipiatės, vis tiek gali atsakyti. Žiniatinklio versijoje įvedus netinkamą reikšmę, „Nessie“ palieka išsaugotus nustatymus, kol reikšmę pataisysite."
     ],
     "items": [
       "<strong>Patvirtinimai.</strong> Pasirinkite <strong>Reakciją</strong> ir aprašykite <strong>Kada ją naudoti</strong>. <strong>Pridėti reakciją</strong> prideda dar vieną, iki 16.",
@@ -169,7 +177,7 @@
       "Kiekvienai baigčiai nustatykite <strong>Kitas veiksmas</strong> į <strong>Jokio tolesnio darbo</strong> arba paprašykite agento, ir aprašykite <strong>Darbą agentui</strong>. Bent viena kiekvieno sprendimo baigtis turi nieko nedaryti. Prieš prašydami agento, kanale jis turi būti."
     ],
     "after": [
-      "Nustatymai išsaugomi, kai juos keičiate. Išjungus Jev, jūsų pasirinkimai išsaugomi vėlesniam laikui. Tolesnis darbas vykdomas su prieiga žmogaus, kuris paskutinis išsaugojo nustatymus, patvirtinimai vis tiek galioja, o jam netekus prieigos darbas sustoja. Jūsų Asmeninis asistentas taip pat gali skaityti ir keisti šiuos nustatymus jūsų vardu."
+      "Žiniatinklio versijoje pakeitimai įrašomi automatiškai. Mobiliajame įrenginyje pirmiausia įveskite nurodymus, o baigę redaguoti bakstelėkite „Išsaugoti“. Išjungus Jev, jūsų pasirinkimai išsaugomi vėlesniam laikui. Tolesnis darbas vykdomas su prieiga žmogaus, kuris paskutinis išsaugojo nustatymus, patvirtinimai vis tiek galioja, o jam netekus prieigos darbas sustoja. Jūsų Asmeninis asistentas taip pat gali skaityti ir keisti šiuos nustatymus jūsų vardu."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Kanalo antraštėje paspauskite <strong>Ieškoti žinučių</strong>.",
       "Rašykite lauke <strong>Ieškoti žinučių šiame kanale</strong>. Kiekviename rezultate matote autorių, laiką ir žinutės dalį.",
-      "Paspauskite rezultatą, kad pereitumėte prie jo. Paspauskite Escape, kad uždarytumėte paiešką."
+      "Pasirinkite rezultatą, kad atvertumėte žinutę jos pokalbyje arba atsakymų gijoje. Jei paieška nepavyko, bandykite dar kartą. Paspauskite Esc, kad užvertumėte paiešką. Jei žiniatinklyje įkeliant rezultatą perjungsite skirtuką, rezultatas neatsidarys. Norėdami atidaryti, pasirinkite jį dar kartą."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Norėdami jį išimti, spauskite <strong>Pašalinti iš pažymėtų</strong>."
     ],
     "after": [
-      "Žvaigždutės priklauso jums ir komandai, kurioje esate."
+      "Žvaigždutės priklauso jums ir komandai, kurioje esate. Žvaigždutę galite pašalinti pokalbio antraštėje, net jei ją pridėjote meniu arba kitame įrenginyje. Grupės pokalbis turi atskirą žvaigždutę. Jei pakeitimo nepavyksta išsaugoti „iPhone“ arba „iPad“, uždarykite įspėjimą ir bandykite dar kartą tame pačiame pokalbyje. Žiniatinklyje galite atverti gautuosius, kol „Nessie“ šalina žvaigždutę nuo tiesioginio pokalbio."
     ]
   },
   "reminders": {

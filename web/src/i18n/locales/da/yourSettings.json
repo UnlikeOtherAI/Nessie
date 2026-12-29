@@ -5,7 +5,8 @@
       "title": "Nyheder og udgivelsesnoter for Nessie",
       "text": [
         "Åbn din kontomenu, og vælg <strong>Nyheder</strong>. Ulæste nyheder vises først. Ellers åbner <strong>Udgivelsesnoter</strong>. Åbn en version for at se ændringerne, og vælg <strong>Indlæs flere</strong> for at se ældre versioner.",
-        "På iPhone, iPad og Android vises ændringer for din enhed én gang efter en appopdatering. Slå automatisk visning fra med kontakten. Åbn <strong>Nyheder</strong> → <strong>Udgivelsesnoter</strong> for at læse noterne eller slå visningen til igen."
+        "På iPhone, iPad og Android vises ændringer for din enhed én gang efter en appopdatering. Slå automatisk visning fra med kontakten. Åbn <strong>Nyheder</strong> → <strong>Udgivelsesnoter</strong> for at læse noterne eller slå visningen til igen.",
+        "Superbrugere kan udgive nyheder til alle under <strong>Superbrugere → Meddelelser</strong>. Hvis du ikke kan uploade et billede, så prøv igen i samme redigeringsvindue for at undgå en ekstra kladde. Når du lukker redigeringsvinduet, kommer du tilbage til den side på listen, hvor artiklen står. Hvis et link til en artikel ikke indlæses, kan du prøve igen for at åbne artiklen i editoren."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Farver</strong> for at vælge et <strong>Tema</strong> til din konto. Se <themes>Vælg et tema</themes>.",
         "Under <strong>Typografier</strong> skal du vælge din <strong>Tekststørrelse</strong> eller <strong>Navigationsstil</strong>. <strong>Klassisk</strong> viser en agents samtaler ved siden af chatten. <strong>Træ</strong> viser dem under agenten i venstremenuen og åbner dokumenter som et træ.",
         "Hvis appen understøtter det, kan du ændre <strong>Appikon</strong> under <strong>Typografier</strong>.",
-        "Hvis du vil skifte sprog i Nessie, skal du åbne din kontomenu og vælge <strong>Sprog</strong>."
+        "Hvis du vil skifte sprog i Nessie, skal du åbne din kontomenu og vælge <strong>Sprog</strong>.",
+        "Hvis der kun er skriftlig hjælp på websiden, kan du åbne og lukke hjælpepanelet med den samme knap i titellinjen."
       ],
       "after": [
         "<strong>Agentportrætter</strong> angiver, hvordan dit teams agenter tegnes. Se <portraits>agentportrætter</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Vælg, hvilke underretninger der når dig",
       "text": [
-        "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem."
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem. Hvis du skifter mellem de to sider på nettet, mens en ændring gemmes, vises den på den nye side, så snart den er gemt."
       ],
       "items": [
         "Under <strong>Push</strong> bruger du <strong>Push aktiveret</strong> til at styre leveringen, og vælger typer under <strong>Underret mig om</strong>. Se <kinds>hvad hver type sender</kinds>.",
         "Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-notifikationer. Notifikationer for direkte beskeder viser kun samtalens navn, når det er anderledes end afsenderens navn.",
         "Når beskedtekst vises, kan notifikationer om svar på over 20 ord vise agentens resume på én linje. Ved kortere svar vises beskedteksten.",
-        "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan.",
+        "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan. På nettet gendannes det forrige tidspunkt, hvis du forlader feltet, før du har indtastet hele tidspunktet.",
         "Hvis du vil sætte alle dine Nessie-enheder på pause, skal du bruge <strong>Fokustilstand</strong> → <strong>Sæt distraktioner på pause</strong>. Den sætter push-underretninger, appbadges og markering af ulæste på pause, indtil du slår den fra.",
         "I en understøttet browser skal du slå <strong>Browserunderretninger</strong> til og tillade underretninger, når browseren spørger. Hvis du tidligere blokerede dem, skal du ændre tilladelsen i browserens indstillinger."
       ]
@@ -70,7 +72,7 @@
       "title": "Slå en samtale på lydløs eller til igen",
       "steps": [
         "Åbn samtalen, og gå til <strong>Detaljer</strong> → <strong>Notifikationer</strong>.",
-        "Slå <strong>Slå denne samtale på lydløs</strong> til.",
+        "Slå <strong>Slå denne samtale på lydløs</strong> til. Kontakten viser dit gemte valg. Du behøver ikke vente på, at listen over samtaler opdateres.",
         "Hvis du vil fortryde det, skal du gå tilbage til samtalens indstillinger eller åbne <strong>Dine indstillinger</strong> → <strong>Underretninger</strong> → <strong>Samtaler på lydløs</strong> og trykke på <strong>Slå lyd til</strong> ved siden af den."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Åbn din kontomenu, og vælg <strong>Opsæt en status</strong>, eller <strong>Redigér statuser</strong>, når du har en. Du kan også åbne <strong>Dine indstillinger</strong> → <strong>Status</strong>.",
-        "For en almindelig en, tryk på <strong>I møde</strong>, <strong>Syg</strong> eller <strong>Ferie</strong> ved siden af <strong>Hurtigtilføj</strong>. Den oprettes og slås til.",
+        "For en almindelig en, tryk på <strong>I møde</strong>, <strong>Syg</strong> eller <strong>Ferie</strong> ved siden af <strong>Hurtigtilføj</strong>. Hvis du allerede har gemt denne status, slår Nessie den til. Hvis listen ikke indlæses eller opdateres, skal du først vælge <strong>Prøv igen</strong>.",
         "For din egen, tryk på <strong>Ny status</strong>, vælg et <strong>Ikon</strong>, skriv en <strong>Etiket</strong> og tryk på <strong>Tilføj status</strong>.",
-        "På statusens side vælger du <strong>Ryd automatisk</strong>: <strong>Aldrig</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status er sat til at blive ryddet efter 1 time.",
-        "Slå <strong>Aktiv</strong> til for at vise den."
+        "På statusens side vælger du <strong>Ryd automatisk</strong>: <strong>Aldrig</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status er sat til at blive ryddet efter 1 time. Hvis en ændring på nettet ikke gemmes, skal du vælge <strong>Prøv igen</strong>.",
+        "Slå <strong>Manuel aktivering</strong> til på nettet. Dit valg går forud for tidsplanen, indtil du slår det fra, eller det udløber."
       ],
       "after": [
         "Kun én status kan være slået til ad gangen. Dine statusser står også i kontomenuen: vælg en for at vise den, eller brug <strong>Ryd status</strong> for at fjerne den."
@@ -243,7 +245,8 @@
         "Tryk på <strong>Tilføj plan</strong>."
       ],
       "after": [
-        "Statussen slår sig selv til på det planlagte tidspunkt. At slå den fra i hånden stopper ikke en plan, der kører."
+        "Statussen slår sig selv til på det planlagte tidspunkt. At slå den fra i hånden stopper ikke en plan, der kører.",
+        "Hvis kun nogle af dagene bliver gemt, så prøv igen. Nessie springer de dage over, der allerede er gemt. Hvis kun nogle af dagene blev fjernet, kan du prøve igen for at fjerne resten."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Upload dit eget tema",
       "text": [
-        "Teamadministratorer kan tilføje temaer til deres team. Organisationsadministratorer kan tilføje dem til et team eller til hele organisationen."
+        "Teamadministratorer kan tilføje temaer til deres team. Organisationsadministratorer kan tilføje dem til et team eller til hele organisationen. På nettet lukker forhåndsvisningen, hvis du mister retten til at uploade temaer til det valgte team eller den valgte organisation."
       ],
       "steps": [
         "Under <strong>Farver</strong> trykker du på <strong>Upload brugerdefineret tema</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Dine forbundne konti",
       "text": [
-        "<strong>Forbundne konti</strong> lister de logins, du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Forbind Google Workspace</googleGuide>."
+        "<strong>Forbundne konti</strong> lister de logins, du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Forbind Google Workspace</googleGuide>.",
+        "Hvis en tjeneste kræver en nøgle eller et token, skal du indtaste det, når du forbinder kilden i tavlens indstillinger. Kontoen vises derefter her. Hvis en liste ikke indlæses, skal du vælge Prøv igen ved fejlmeddelelsen. Du kan stadig åbne de konti, der er indlæst."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Nederst under <strong>Profil</strong>, hvor din Nessie indsamler produkttal, har <strong>Hjælp med at forbedre Nessie</strong> én kontakt: <strong>Del produkttal</strong>. Den er slået til som standard og gælder for den browser eller app, du bruger."
       ],
       "items": [
-        "Talt: åbnede områder, aktiv tid, fuldførte eller mislykkede beskedafsendelser, oprettelse af opgaver og dokumenter, platform og omtrentligt land.",
+        "Nessie registrerer, hvor ofte du åbner afsnit, din aktive tid, platformen og det anslåede land. På nettet og i computerappen tæller Nessie også vellykkede og mislykkede forsøg på at sende beskeder og oprette opgaver og dokumenter.",
         "Ikke medtaget: navne, konto- eller enhedsidentifikatorer, beskedtekst, dokumenttitler, sideadresser eller præcis placering.",
-        "Hvis du slår den fra, ryddes de tal, der endnu ikke er sendt. Dagstotaler, der allerede er samlet, kan ikke fjernes for én person."
+        "Hvis du slår den fra, ryddes de tal, der endnu ikke er sendt. Dagstotaler, der allerede er samlet, kan ikke fjernes for én person.",
+        "Hvis dit valg ikke kan gemmes, forbliver deling slået fra, selv om du skifter team. Prøv at gemme indstillingen Fra igen, før du lukker appen eller fanen."
       ]
     }
   }

@@ -24,7 +24,7 @@
   "build": {
     "title": "Tóg foirm",
     "steps": [
-      "Brúigh <strong>Foirm teagmhála nua</strong>.",
+      "Brúigh <strong>Foirm teagmhála nua</strong>. Mura lódálann na liostaí teagmhálaithe, bain triail eile as gan an fhuinneog a dhúnadh. Fanfaidh an t-ainm a chuir tú isteach sa réimse.",
       "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh <strong>Tagann daoine isteach</strong> (a liosta nua féin, nó liosta foirme teagmhála eile) agus an <strong>Teanga</strong>, agus brúigh <strong>Cruthaigh foirm</strong>.",
       "Ar chluaisín <strong>Foirme</strong>, scríobh cad a deir an fhoirm: an teideal, an líne faoin teideal, an cnaipe agus na focail a thaispeántar tar éis seoladh. Úsáidtear na focail a thaispeántar i liath má fhágtar an socrú folamh.",
       "Socraigh na <strong>Réimsí</strong>. Roghnaigh <strong>Cuir réimse leis…</strong>, tabhair <strong>Lipéad</strong> agus <strong>Cineál</strong> do gach réimse, marcáil <strong>Éigeantach</strong> má caithfear freagra a thabhairt air, agus bog na réimsí suas nó síos.",
@@ -54,7 +54,7 @@
     "title": "Iarr toiliú margaíochta",
     "text": [
       "Ní éilítear an bosca marcála margaíochta riamh. Ní chiallaíonn scríobh chugat aontú le margaíocht, mar sin líonann foirm liostaí a éilíonn toiliú amháin.",
-      "Faigheann duine a mharcálann an bosca ríomhphost deimhnithe. Ní shroicheann feachtais chuig an liosta iad ach tar éis dóibh a nasc a bhrú. Mura mbrúnn siad laistigh de 30 lá é, taispeánann an teachtaireacht <strong>Níor deimhníodh riamh</strong>."
+      "Faigheann duine a mharcálann an bosca ríomhphost deimhnithe. Ní shroicheann feachtais chuig an liosta iad ach tar éis dóibh a nasc a bhrú. Mura mbrúnn siad laistigh de 30 lá é, taispeánann an teachtaireacht <strong>Níor deimhníodh riamh</strong>. Má théann an nasc deimhnithe in éag, is féidir le cuairteoirí teideal na foirme a roghnú chun í a oscailt arís fad a ghlacann sí le freagraí."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Léigh na teachtaireachtaí",
     "steps": [
       "Oscail an fhoirm agus roghnaigh <strong>Teachtaireachtaí</strong>.",
-      "Cuardaigh, nó úsáid <strong>Taispeáin</strong> chun <strong>Uile</strong>, <strong>Neamhléite</strong> nó <strong>Iarradh margaíocht</strong> a liostú.",
+      "Cuardaigh, nó úsáid <strong>Taispeáin</strong> chun <strong>Uile</strong>, <strong>Neamhléite</strong> nó <strong>Iarradh margaíocht</strong> a liostú. Ar an ngréasán, imíonn na torthaí roimhe seo a luaithe a thosaíonn tú cuardach nua nó a athraíonn tú scagaire.",
       "Brúigh teachtaireacht. Uaidh sin is féidir leat <strong>Freagair le ríomhphost</strong>, <strong>Oscail taifead</strong> sa CRM, nó <strong>Scrios teachtaireacht</strong>."
     ],
     "after": [
-      "Nuair a scriosann tú teachtaireacht, baintear di do gach duine é. Fanann taifead an CRM agus a áit ar an liosta.",
+      "Má dhúnann tú an teachtaireacht sula ndeimhníonn tú é, ní scriosfar í. Nuair a scriosann tú teachtaireacht, baintear di do gach duine é. Fanann taifead an CRM agus a áit ar an liosta.",
       "Liostaíonn an ríomhphost chuig bosca poist na foirne gach freagra, agus scríobhann freagra air chuig an duine."
     ]
   },

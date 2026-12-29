@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Recipient } from '../../../../lib/channel-compose-recipients'
-import type { UserRecord } from '../../../../lib/api-client'
+import type { PairingSharing } from './usePairingSharing'
 import { Icon } from '../../../primitives/icons'
 import { Switch } from '../../../primitives/Switch'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { RecipientBar } from '../../../shared/RecipientBar'
+import { QueryState } from '../../../shared/QueryState'
 import { StepHeading } from '../../../shared/StepHeading'
 import { OsGlyph } from './computer-glyphs'
 import { useComputerWords } from './computer-presentation'
@@ -25,8 +26,6 @@ export type AddConnection = {
   /** What it lets agents use, from its own report; null until that report is read. */
   shares: { folders: string[]; programs: string[] } | null
 }
-
-export type ShareChoice = { everyone: boolean; userIds: string[] }
 
 /** The computer a code names, as the person confirms it before it is claimed. No fingerprint is shown. */
 export type FoundComputer = { machineName: string; os: ComputerOs }
@@ -181,51 +180,58 @@ export const ConnectedStep = ({ connection, onClose, onContinue }: {
 }
 
 /** Share it now, or leave it for later: the whole team, or named people. */
-export const ShareStep = ({ machineName, onFinished, onShare, teamName, users }: {
+export const ShareStep = ({ busy, machineName, onBusyChange, onFinished, sharing, teamName }: {
+  busy: boolean
   machineName: string
+  onBusyChange: (busy: boolean) => void
   onFinished: (destination: 'agents' | 'computer') => void
-  onShare: (choice: ShareChoice) => Promise<boolean>
+  sharing: PairingSharing
   teamName: string
-  users: UserRecord[]
 }) => {
   const { t } = useTranslation('computersHome')
   const [everyone, setEveryone] = useState(false)
   const [people, setPeople] = useState<Recipient[]>([])
-  const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const chosen = everyone || people.length > 0
+  const pending = people.filter(person => sharing.users.some(user => user.id === person.id))
+  const addTeam = everyone && !sharing.everyone
+  const chosen = addTeam || pending.length > 0
   const save = async () => {
-    setBusy(true)
+    // The dialog also owns Escape, the scrim and the close button. Sharing
+    // can take several writes and finishing it navigates to the computer.
+    onBusyChange(true)
     setFailed(false)
     try {
-      const saved = !chosen || await onShare({ everyone, userIds: people.map((person) => person.id) })
+      const saved = !chosen || await sharing.save({ everyone: addTeam, userIds: pending.map(person => person.id) })
       if (saved) onFinished('agents')
       else setFailed(true)
-    } finally { setBusy(false) }
+    } finally { onBusyChange(false) }
   }
-  return (
-    <div className="grid gap-4">
-      <Heading text={t('add.share.text')} title={t('add.share.title', { machine: machineName })} />
-      <div className="grid gap-4 rounded-lg border border-[color:var(--sep)] p-4">
-        <label className="flex items-center justify-between gap-3 text-sm text-[color:var(--tx)]">
-          <span>{t('add.share.everyone', { team: teamName })}</span>
-          <Switch checked={everyone} disabled={busy} label={t('add.share.everyone', { team: teamName })} onChange={setEveryone} />
-        </label>
-        <div className="border-t border-[color:var(--sep)] pt-4">
-          <RecipientBar agents={[]} disabled={busy} label={t('add.share.people')} onChange={setPeople}
-            placeholder={t('add.share.search')} recipients={people} token={null} users={users} />
+  return <QueryState query={sharing.query} loadingLabel={t('sharing.loading')} errorLabel={t('sharing.loadFailed')}>
+    {() => (
+      <div className="grid gap-4">
+        <Heading text={t('add.share.text')} title={t('add.share.title', { machine: machineName })} />
+        <div className="grid gap-4 rounded-lg border border-[color:var(--sep)] p-4">
+          <label className="flex items-center justify-between gap-3 text-sm text-[color:var(--tx)]">
+            <span>{t('add.share.everyone', { team: teamName })}</span>
+            <Switch checked={sharing.everyone || everyone} disabled={busy || sharing.everyone}
+              label={t('add.share.everyone', { team: teamName })} onChange={setEveryone} />
+          </label>
+          <div className="border-t border-[color:var(--sep)] pt-4">
+            <RecipientBar agents={[]} disabled={busy} label={t('add.share.people')} onChange={setPeople}
+              placeholder={t('add.share.search')} recipients={pending} token={null} users={sharing.users} />
+          </div>
         </div>
+        <FormError>{failed ? t('add.share.failed') : null}</FormError>
+        <p className="text-sm text-[color:var(--tx2)]">{t('add.share.next')}</p>
+        <FormActions wrap>
+          {chosen || busy || !sharing.onlyOwner ? null : (
+            <button className={secondary} onClick={() => onFinished('computer')} type="button">{t('add.share.onlyMe')}</button>
+          )}
+          <button className={primary} disabled={busy} onClick={() => void save()} type="button">
+            {busy ? t('add.share.saving') : t('add.share.save')}
+          </button>
+        </FormActions>
       </div>
-      <FormError>{failed ? t('add.share.failed') : null}</FormError>
-      <p className="text-sm text-[color:var(--tx2)]">{t('add.share.next')}</p>
-      <FormActions wrap>
-        {chosen ? null : (
-          <button className={secondary} onClick={() => onFinished('computer')} type="button">{t('add.share.onlyMe')}</button>
-        )}
-        <button className={primary} disabled={busy} onClick={() => void save()} type="button">
-          {busy ? t('add.share.saving') : t('add.share.save')}
-        </button>
-      </FormActions>
-    </div>
-  )
+    )}
+  </QueryState>
 }

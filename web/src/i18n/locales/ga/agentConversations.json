@@ -16,8 +16,9 @@
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é. Iarr ar do chúntóir duine a aimsiú ar liosta reatha bhaill na foirne.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
-      "I do liosta féin de chomhráite le gníomhaire, tá <strong>Ar siúl</strong> os cionn <strong>Comhráite</strong>. Tá na comhráite ann a bpostálann gnáthaimh agus obair ar thicéid iontu. Is é príomhchomhrá an ghníomhaire an ceann a bhfuil ainm an ghníomhaire air.",
+      "I do liosta féin de chomhráite le gníomhaire, tá <strong>Ar siúl</strong> os cionn <strong>Comhráite</strong>. Tá na comhráite ann a bpostálann gnáthaimh agus obair ar thicéid iontu. Is é príomhchomhrá an ghníomhaire an ceann a bhfuil ainm an ghníomhaire air. Má athraíonn ainm an ghníomhaire, taispeánann an príomhchomhrá an t-ainm nua. Fanann na hainmneacha a roghnaigh tú mar a bhí. Cuardaigh an t-ainm atá ar taispeáint chun an comhrá a aimsiú faoi Cainéil.",
       "Ar leathanach gníomhaire, <strong>Oscail comhrá</strong>.",
+      "Chun comhráite níos sine idir gníomhairí a fheiceáil, oscail <strong>Ardsocruithe</strong> → <strong>Gníomhaíocht</strong> ar leathanach an ghníomhaire agus roghnaigh <strong>Taispeáin tuilleadh</strong>. Mura lódálann siad, bain triail eile as sa liosta.",
       "I gcainéal, clóscríobh <strong>@</strong> agus ainm an ghníomhaire.",
       "Chun glaoch a chur ar ghníomhaire, oscail a chomhrá san fhoireann roghnaithe agus brúigh an cnaipe glao. Chun an tras-scríbhinn a shábháil, ní mór cead a bheith agat teachtaireachtaí a sheoladh sa chomhrá sin.",
       "<strong>Réaltaithe</strong> taispeánann na daoine, na gníomhairí agus na seomraí is féidir leat rochtain a fháil orthu sa fhoireann roghnaithe.",
@@ -31,7 +32,7 @@
       "Oscail an gníomhaire ón roghchlár, nó brúigh <strong>Oscail comhrá</strong> ar a leathanach.",
       "Tá bosca teachtaireachta ar leathanach tosaigh an ghníomhaire. Scríobh ann cad a theastaíonn uait, mar a scríobhfá chuig comhghleacaí, agus cuir comhaid ceangailte má chabhraíonn siad. Ar ríomhaire is féidir leat tosú ag clóscríobh a luaithe a osclaítear an leathanach; ar fhón tá an bosca ag bun an scáileáin. In Safari ar iPhone, tapáil bosca na teachtaireachta chun an méarchlár a oscailt. Fanann leibhéal súmála an leathanaigh mar atá.",
       "Seol é chun an comhrá a thosú. Cuir tús le comhrá nua nuair a athraíonn tú ábhar. Chun leanúint leis an gcomhthéacs céanna, athoscail an comhrá níos luaithe agus luaigh an teachtaireacht nó an comhad is mian leat an gníomhaire a úsáid.",
-      "Nó brúigh ceist faoi <strong>Bain triail as ag iarraidh</strong> chun í a sheoladh mar do chéad teachtaireacht. Go dtí go labhraíonn tú leis an ngníomhaire tairgeann sé ceist amháin; ina dhiaidh sin, trí cinn a tharraingítear ó do chomhráite le déanaí leis.",
+      "Nó brúigh ceist faoi <strong>Bain triail as ag iarraidh</strong> chun í a sheoladh mar do chéad teachtaireacht. Go dtí go labhraíonn tú leis an ngníomhaire tairgeann sé ceist amháin; ina dhiaidh sin, trí cinn a tharraingítear ó do chomhráite le déanaí leis. Ar an ngréasán, má athraíonn tú comhrá agus an cheist á seoladh, fanfaidh tú sa chomhrá a roghnaigh tú.",
       "Chun leanúint le hábhar roimhe seo, roghnaigh a chomhrá ón liosta ina ionad. Osclaíonn <strong>Comhrá nua</strong> sa liosta sin comhrá folamh.",
       "Freagraíonn an gníomhaire sa chomhrá. Taispeántar a stádas sa liosta in aice le gach comhrá.",
       "Is féidir leat imeacht agus an gníomhaire ag fiosrú do cheiste. Fanfaidh an freagra anseo fiú má chiúnaíonn tú fógraí. Lean ar aghaidh sa chomhrá nó cuir glao ar an ngníomhaire má tá an cnaipe glao ar fáil."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Seolann an uirlis iarratas POST le gnáth-théacs nó le JSON mar <code>{\"text\": \"Deploy finished\"}</code>. Taispeántar corp nach bhfuil réimse <code>text</code> ná <code>content</code> ann mar an JSON a seoladh.",
-      "Stopann <strong>New address</strong> an seanseoladh láithreach. Baineann <strong>Delete</strong> an webhook agus coinníonn sé na teachtaireachtaí a phostáil sé.",
+      "Stopann <strong>New address</strong> an seanseoladh láithreach. Baineann <strong>Delete</strong> an webhook agus coinníonn sé na teachtaireachtaí a phostáil sé. Fanann an seoladh mar atá nuair a athraíonn tú an t-ainm. Tar éis duit é a scriosadh, imíonn an seoladh agus an t-ordú tástála.",
       "Is féidir le duine ar bith atá in ann an cainéal a athrú suas le deich webhook a chur leis. I gcainéal nach bpostálann ach riarthóirí ann, is iadsan amháin atá in ann é sin a dhéanamh.",
       "Bíonn lipéad <strong>webhook</strong> ar theachtaireachtaí ó webhook, ní luann siad aon duine agus ní thosaíonn siad aon ghníomhaire. Léann gníomhaire a gcuirtear ceist air faoi cheann acu é mar fhaisnéis ó uirlis, riamh mar threoir."
     ]
@@ -82,7 +83,7 @@
       "Chun na gníomhairí atá in ann freagra a thabhairt a athrú, osclaíonn úinéir nó riarthóir na heagraíochta <strong>Details</strong> → <strong>Agents</strong>. Fanann na daoine i dteachtaireacht dhíreach mar atá. Tosaigh cainéal más gá duit níos mó daoine a thabhairt isteach sa phlé.",
       "Más ball den chainéal thú, oscail <strong>Details</strong> → <strong>Agents</strong> → <strong>Cuir mo chúntóir leis</strong> chun do chúntóir pearsanta a chur leis. Is féidir le baill eile ceisteanna a chur air faoin gcomhrá comhroinnte. Fanann do dhoiciméid phríobháideacha príobháideach. Roghnaigh <strong>Remove from channel</strong> in aice leis an gcúntóir chun é a bhaint den chainéal. Má bhíonn údarú nua ag teastáil uaidh, bain é agus cuir leis arís é.",
       "Chun comhrá gnóthach a chiúnú, oscail <strong>Details</strong> → <strong>Notifications</strong> agus cuir <strong>Mute this conversation</strong> ar siúl. Beidh tagairtí duit fós le feiceáil i d’fhógraí.",
-      "Chun ainm a thabhairt don chomhrá ar féidir leat a aimsiú níos déanaí, roghnaigh <strong>Rename</strong> ina cheanntásc. Tá sé seo ar fáil don duine a thosaigh é agus do dhaoine atá in ann a chainéal a bhainistiú. Chun an cainéal féin a athainmniú, oscail <strong>Details</strong> → <strong>General</strong>."
+      "Chun ainm a thabhairt don chomhrá ar féidir leat a aimsiú níos déanaí, roghnaigh <strong>Rename</strong> ina cheanntásc. Tá sé seo ar fáil don duine a thosaigh é agus do dhaoine atá in ann a chainéal a bhainistiú. Chun an cainéal féin a athainmniú, oscail <strong>Details</strong> → <strong>General</strong>. Ar an ngréasán, brúigh Enter nó gníomhachtaigh rialtán eile chun an teideal a shábháil. Mura sábháiltear é, fill ar an teideal agus bain triail eile as. Cealaíonn Esc athruithe nár sábháladh. Ar an bhfón, cuir isteach teideal eile nach faide ná 80 carachtar agus tapáil <strong>Sábháil</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Má athraíonn tú am cruinnithe i d’fhéilire, ní athróidh na seiceálacha sceidealaithe.",
       "Leanann roinnt gnáthaimh ag obair mar a d’oibrigh siad riamh: webhook atá socraithe ar <strong>Ionchur neamhiontaofa</strong>, imeacht a osclaíonn snáithe do gach postáil, ticéad nó ábhar eile, agus sceideal nach bpostálann ach nuair a bhíonn rud nua ina chomhrá.",
       "Feictear an comhrá faoi <strong>Ar siúl</strong> a luaithe a deir an gnáthamh rud éigin den chéad uair. Rith nach bpostálann faic, ní chuireann sé leis an liosta é agus ní bhogann sé suas é.",
-      "Taispeánann <strong>Ar siúl</strong> na cúig chomhrá is gníomhaí le déanaí, gach ceann le marc don rud a phostálann ann, agus coinníonn sé an comhrá atá oscailte agat le feiceáil. Taispeánann <strong>Taispeáin tuilleadh</strong> cinn níos sine.",
+      "Taispeánann <strong>Ar siúl</strong> na cúig chomhrá is gníomhaí le déanaí, gach ceann le marc don rud a phostálann ann, agus coinníonn sé an comhrá atá oscailte agat le feiceáil. Taispeánann <strong>Taispeáin tuilleadh</strong> cinn níos sine. Mura lódálann na nuashonruithe níos sine, bain triail eile as sa rannán seo.",
       "Má shocraigh tú féin an gnáthamh, tá a ainm ar an gcomhrá. Murar shocraigh, tá sé ainmnithe as cineál na nuashonruithe, mar shampla <strong>Nuashonruithe sceidealaithe</strong>; is amhlaidh freisin do spreagadh ríomhphoist ar aon ghníomhaire seachas do chúntóir pearsanta, agus do riail a socraíodh i socruithe ríomhphoist bosca poist. Is féidir leat é a athainmniú.",
       "Abair “postáil anseo é” chun gnáthamh a choinneáil sa chomhrá inar iarr tú é; bíonn an comhrá sin liostaithe faoi <strong>Ar siúl</strong> ansin. Má deir tú é i bpríomhchomhrá an ghníomhaire, fanann an gnáthamh ansin, agus ní bhíonn an príomhchomhrá liostaithe faoi <strong>Ar siúl</strong>. Tagann meabhrúchán aon uaire ar ais chuig an gcomhrá inar iarr tú é.",
       "Oibríonn sreafaí oibre, taifid CRM a leanann tú agus foláirimh faoi shíntiúsóirí nuachtlitreach ar an mbealach céanna: comhrá amháin do gach sreabhadh oibre, ceann amháin do na taifid go léir a leanann tú agus ceann amháin do shíntiúsóirí nuachtlitreach.",
-      "Oscail aon chomhrá leis an ngníomhaire seachas a phríomhchomhrá agus roghnaigh <strong>Spreagthaí</strong> chun a fheiceáil cad a phostálann ann. Is féidir leat na spreagthaí a shocraigh tú féin a léamh; ní féidir ach le húinéir eagraíochta nó le riarthóir iad a athrú ar an gcluaisín sin. Chun sceideal a d’iarr tú ar an ngníomhaire a athrú nó a stopadh, iarr ar an ngníomhaire é. Tá gach rud eile a phostálann ann liostaithe faoi <strong>Postálann siad anseo freisin</strong>, de réir a chineáil amháin mura bhfuil cead agat é a léamh."
+      "Oscail aon chomhrá leis an ngníomhaire seachas a phríomhchomhrá agus roghnaigh <strong>Spreagthaí</strong> chun a fheiceáil cad a phostálann ann. Is féidir leat na spreagthaí a shocraigh tú féin a léamh; ní féidir ach le húinéir eagraíochta nó le riarthóir iad a athrú ar an gcluaisín sin. Chun sceideal a d’iarr tú ar an ngníomhaire a athrú nó a stopadh, iarr ar an ngníomhaire é. Tá gach rud eile a phostálann ann liostaithe faoi <strong>Postálann siad anseo freisin</strong>, de réir a chineáil amháin mura bhfuil cead agat é a léamh. San aip mhóibíleach, faoi <strong>Críochnaithe</strong>, feicfidh tú toradh na rithe deireanaí do gach truicear. Roghnaigh <strong>Lódáil tuilleadh</strong> chun iontrálacha níos sine a fheiceáil."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Féach air ag obair",
-    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>. Ar fhón nó ar tháibléad, dún an próiseas smaointeoireachta chun filleadh ar an áit chéanna sa chomhrá.",
+    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Chun na glaonna uirlisí is déanaí a fheiceáil, oscail <strong>Ardsocruithe</strong> → <strong>Gníomhaíocht</strong> → <strong>Loga uirlisí (teicniúil)</strong> ar leathanach an ghníomhaire. Mura lódáiltear an loga, bain triail eile as. Ar fhón nó ar tháibléad, dún an próiseas smaointeoireachta chun filleadh ar an áit chéanna sa chomhrá.",
     "figureAlt": "Dhá ghníomhaire ag obair: taispeánann gach burbhoilg ainm an ghníomhaire, a smaoineamh is deireanaí, agus cnaipí sosa agus stadaimh",
     "figureCaption": "Burbhoilg gníomhaire atá ag obair, le sos agus stad."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "I gcomhrá le gníomhaire, scríobh cad is mian leat agus cad a chuirfeadh críoch air.",
       "Brúigh <strong>Socraigh sprioc</strong> sa bhosca teachtaireachta in ionad Seol. Seolann sé seo do theachtaireacht mar spriocchuspóir.",
-      "Féach ar an gcárta spriocha. Taispeánann sé an staid, aon bhac agus cad é a chaithfidh a bheith fíor le go gcuirfear an sprioc i gcrích.",
-      "Brúigh <strong>Pause</strong> chun é a stopadh, <strong>Resume</strong> chun leanúint ar aghaidh, nó <strong>Stop</strong> chun deireadh a chur leis. Ní thairgeann an cárta ach an rud a bhaineann leis.",
+      "Féach ar an gcárta spriocha. Taispeánann sé an staid, aon bhac agus cad é a chaithfidh a bheith fíor le go gcuirfear an sprioc i gcrích. Má theipeann ar ghníomh, taispeántar an earráid ar an gcárta.",
+      "Brúigh <strong>Pause</strong> chun é a stopadh, <strong>Resume</strong> chun leanúint ar aghaidh, nó <strong>Stop</strong> chun deireadh a chur leis. Ní thairgeann an cárta ach an rud a bhaineann leis. Má theipeann ar an ngníomh, seiceálann Nessie an sprioc arís. Léigh na sonraí is déanaí sula mbainfidh tú triail eile as. Le linn gnímh ar sprioc, níl na rialtáin eile don obair sin ar fáil.",
       "Chun an sprioc a athrú, iarr sa chomhrá céanna."
     ],
-    "ticket": "Maidir le hobair ar ticéad, oscail an ticéad agus brúigh <strong>Rith mar sprioc</strong> ar obair an ghníomhaire. Tá cead eagarthóireachta ar chlár an ticéid de dhíth ort.",
+    "ticket": "Maidir le hobair ar ticéad, oscail an ticéad agus brúigh <strong>Rith mar sprioc</strong> ar obair an ghníomhaire. Tá cead eagarthóireachta ar chlár an ticéid de dhíth ort. Tá stádas na sprice faoi ainm an ghníomhaire. Mura lódálann an sprioc, bain triail as í a lódáil arís. Ní thosóidh sí arís dá bharr.",
     "states": [
       "<strong>Gníomhach</strong>: tá an gníomhaire ag obair ar a son.",
       "<strong>Ag fanacht</strong>: tá sé ag fanacht le rud éigin, mar fhreagra nó ceadú.",
@@ -219,8 +220,8 @@
     "title": "Stad a chur le rith",
     "steps": [
       "Brúigh an cnaipe stadaimh ar burbhoilg an ghníomhaire sa chomhrá nó sa snáithe freagartha, nó ar a stádas ar leathanach an ghníomhaire. Tá cnaipe sosa ag an mburbhoilg freisin.",
-      "Taispeánann sé <strong>Ag stopadh…</strong> fad a chríochnaíonn an gníomhaire an chéim ina bhfuil sé. Stopann sé ag pointe sábháilte in ionad i lár gníomhaíochta.",
-      "Fanann an méid a rinne sé cheana sa chomhrá. Nuair a thairgeann fógra rith stoptha nó curtha ar sos <strong>Lean ar aghaidh</strong>, tosaíonn an gníomhaire ón áit ar stop sé."
+      "Taispeánann sé <strong>Ag stopadh…</strong> fad a chríochnaíonn an gníomhaire an chéim ina bhfuil sé. Stopann sé ag pointe sábháilte in ionad i lár gníomhaíochta. Má theipeann ar an iarracht stop a chur leis, seiceáil cén rith atá ar siúl sula mbainfidh tú triail eile as. Ní chuireann an cnaipe stop ach leis an rith reatha.",
+      "Fanann an méid a rinne sé cheana sa chomhrá. Nuair a thairgeann fógra rith stoptha nó curtha ar sos <strong>Lean ar aghaidh</strong>, tosaíonn an gníomhaire ón áit ar stop sé. Má tá an rith tosaithe arís, feicfidh tú deimhniú in áit an chnaipe tar éis duit é a bhrú."
     ],
     "busy": "Má tá an tseirbhís IS ró-ghnóthach le freagra a thabhairt, fanann an gníomhaire agus leanann sé ar aghaidh ón áit a raibh sé: ar dtús tar éis nóiméid, ansin tar éis fanachtaí níos faide suas le cúig nóiméad déag. Idir an dá linn, léiríonn sé go fóill go bhfuil sé ag obair. Brúigh an cnaipe stad chun deireadh a chur leis láithreach. Má mhaireann an fanacht dhá uair an chloig, insíonn an gníomhaire duit uair amháin sa chomhrá é agus leanann sé ag fanacht.",
     "stalled": "Cuireann gníomhaire é féin ar sos freisin nuair a stopann tasc fada ag dul chun cinn: trí huaire as a chéile líonadh a chomhthéacs oibre agus comhdhlúthaíodh é gan aon rud nua a shábháil. Deir an fógra amhlaidh, agus atosaíonn <strong>Lean ar aghaidh</strong> nó freagra an tasc.",
@@ -230,15 +231,15 @@
     "title": "Freagair an rud a iarrann sé",
     "intro": "Sula ndéanfaidh an gníomhaire gníomh a theastaíonn duine dó, stopann sé agus postálann sé cárta sa chomhrá ina bhfuil sé ag obair. Deir an cárta cad ba mhaith leis a dhéanamh agus cén fáth.",
     "steps": [
-      "Léigh an cárta. Úsáid <strong>Show the details</strong> nuair a thairgtear é chun iniúchadh a dhéanamh ar a bhfuil an gníomhaire ag iarraidh a dhéanamh. Má tá sé ag iarraidh trácht ticéid le scáileáin scáileáin a phostáil, seiceáil an trácht agus na híomhánna sula gceadaíonn tú é.",
-      "Brúigh <strong>Ceadaigh</strong> chun ligean dó dul ar aghaidh. Le haghaidh ríomhphoist is é <strong>Seol</strong> an cnaipe, nó <strong>Seol ríomhphost</strong> nuair a scríobh an gníomhaire é óna sheoladh féin. Leanann an gníomhaire ar aghaidh far ar stop sé.",
+      "Léigh an cárta. Úsáid <strong>Show the details</strong> nuair a thairgtear é chun iniúchadh a dhéanamh ar a bhfuil an gníomhaire ag iarraidh a dhéanamh. Má tá sé ag iarraidh trácht ticéid le scáileáin scáileáin a phostáil, seiceáil an trácht agus na híomhánna sula gceadaíonn tú é. Mura lódálann gabháil scáileáin, bain triail eile as. Is féidir leat an nóta tráchta a cheadú nuair a bheidh gach gabháil scáileáin le feiceáil. Mura lódálann an réamhamharc, bain triail eile as ar an gcárta. Má théann an dréacht in éag, iarr dréacht nua ar an ngníomhaire.",
+      "Brúigh <strong>Ceadaigh</strong> chun ligean dó dul ar aghaidh. Le haghaidh ríomhphoist is é <strong>Seol</strong> an cnaipe, nó <strong>Seol ríomhphost</strong> nuair a scríobh an gníomhaire é óna sheoladh féin. Leanann an gníomhaire ar aghaidh far ar stop sé. Mura ndeimhníonn an cárta gur foilsíodh an nóta tráchta, seiceáil Linear sula mbainfidh tú triail eile as.",
       "Brúigh <strong>Cancel</strong> chun an gníomh molta a dhiúltú. Más mian leat athrú eile, mínigh é sa chomhrá ionas gur féidir leis an ngníomhaire moladh nua a ullmhú."
     ],
     "notes": [
       "Freagraítear gach cárta uair amháin. Imíonn cárta nach bhfreagraíonn duine ar bith as feidhm, agus ní tharlaíonn aon rud.",
       "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Glac leis</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint Dearthóir na nGníomhairí, mar shampla.",
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
-      "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
+      "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú. Agus an riail á sábháil, ní féidir leat an ríomhphost seo a sheoladh ná a sheoladh a chur ar ceal ar leithligh.",
       "Sa Nessie níl liosta ar leith d'fhaomhadh. Tá siad sa chomhrá as ar tháinig siad. Nuair a fhreagraíonn tú, fanann an cárta agus deir sé cad a cinneadh. Ar an ngréasán, deir cárta ríomhphoist freisin cé a chinn agus cathain. Coimeádann an logchóras iniúchta an cinneadh freisin. Is féidir le clár ceangailte na cinn atá ag fanacht leat a liostú agus a chinneadh, más cheadaigh tú é; féach <connect>Ceangail aip</connect>.",
       "Freagair cárta ceadaithe nó ceada leis na rialtáin ar an gcárta féin. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta.",
       "Is féidir leat an leathanach nó an liosta tascanna a oscailt ón gcárta foilsithe fiú tar éis duit cinneadh a dhéanamh."
@@ -294,7 +295,7 @@
       "Oscail an comhrá agus roghnaigh <strong>Comhaid</strong> sa sraith cluaisíní os cionn na dteachtaireachtaí.",
       "Taispeántar na comhaid mar thíleanna, is nuaí ar dtús. Taispeánann pictiúr é féin; taispeánann comhad ar bith eile deilbhín dá chineál. Tá ainm an chomhaid faoi gach tíle, agus feictear an t-ainm iomlán nuair a dhíríonn tú air.",
       "Brúigh tíle chun an comhad a oscailt. As sin is féidir leat <strong>Íoslódáil</strong> é nó <strong>Sábháil go Docs</strong>.",
-      "Nuair a bhíonn níos mó comhad i gcomhrá ná mar a oireann ar leathanach amháin, bogann <strong>Ar aghaidh</strong> agus <strong>Ar ais</strong> faoi na tíleanna idir na leathanaigh."
+      "Nuair a bhíonn níos mó comhad i gcomhrá ná mar a oireann ar leathanach amháin, bogann <strong>Ar aghaidh</strong> agus <strong>Ar ais</strong> faoi na tíleanna idir na leathanaigh. Mura lódálann leathanach, bain triail eile as nó téigh ar ais go dtí an leathanach roimhe sin."
     ],
     "notes": [
       "Le gníomhaire, clúdaíonn an cluaisín gach comhrá a bhí agat leis agus a snáithe freagartha, ní hamháin an comhrá atá oscailte.",

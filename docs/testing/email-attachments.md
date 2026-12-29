@@ -25,6 +25,10 @@ pending-send locks and attachment IDs on Gmail and SMTP requests. Existing Gmail
 drafts also retain uploaded files and provider-file removal across reload without
 copying provider message content into local storage. Undo must restore each file
 once and respect its removal on the next send. Its provider requests are intercepted.
+The `--attachments-only` run includes Gmail Undo for a cached draft, new mail
+and a held draft whose first read failed. Verify the cancellation separately
+from the delayed 503 and wrong-mailbox reads. Retry must return only the revised
+message and file, without another write, even after reloading the new email.
 
 Clients proposal review is also covered by `test:clients-email`: the pinned
 human reads its frozen selection from the Inbox without activity-channel

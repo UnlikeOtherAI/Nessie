@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Antworten</strong> zeigt jede Person als <strong>Wartet auf Antwort</strong>, <strong>Angenommen</strong>, <strong>Abgelehnt</strong>, <strong>Verpasst</strong> oder <strong>Abgebrochen</strong>.",
-      "<strong>Anruf abbrechen</strong> stoppt das Klingeln, bevor jemand beigetreten ist. <strong>Anruf beenden</strong> beendet einen laufenden Anruf.",
-      "Ein Kanal hat jeweils nur einen Anruf. Läuft bereits einer, bietet <strong>Anruf läuft bereits</strong> <strong>Bestehendem Anruf beitreten</strong> an."
+      "<strong>Anruf abbrechen</strong> stoppt das Klingeln, bevor jemand beigetreten ist. <strong>Anruf beenden</strong> beendet einen laufenden Anruf. Wenn Sie nur das Fenster schließen, läuft der Anruf weiter. Wenn Sie den Anruf gestartet oder angenommen haben, öffnen Sie die Steuerelemente erneut über die Anruftaste oben im Chat. Bei einem kurzen Verbindungsabbruch bleiben die Anrufoptionen verfügbar.",
+      "Ein Kanal hat jeweils nur einen Anruf. Läuft bereits einer, bietet <strong>Anruf läuft bereits</strong> <strong>Bestehendem Anruf beitreten</strong> an. Kommt die Anfrage zum Beenden eines Anrufs verspätet an, läuft der nächste Anruf ungestört weiter."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Drücken Sie <strong>Annehmen</strong>, um das Meeting zu öffnen, oder <strong>Ablehnen</strong>, um zu sagen, dass Sie nicht teilnehmen."
     ],
     "after": [
-      "Während des Fokusmodus und der Ruhezeiten bleibt der Klingelton stumm. Ist der Anruf schon geöffnet, sagt das Fenster das, und Sie können trotzdem über den Link beitreten."
+      "Endet ein Anruf, während Nessie deine Antwort speichert, kannst du den nächsten sofort annehmen. Der Teilnahmelink verschwindet, sobald die Besprechung endet.",
+      "Während des Fokusmodus und der Ruhezeiten bleibt der Klingelton stumm. Ist der Anruf schon geöffnet, sagt das Fenster das, und Sie können trotzdem über den Link beitreten. Falls Ihre Antwort nicht gespeichert wird, drücken Sie dieselbe Taste erneut, bevor die Einladung abläuft."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Wenn Nessie fragt, drücken Sie <strong>Google verbinden</strong> und erlauben Sie, Google-Meet-Links zu erstellen. Siehe <accounts>verbundene Konten</accounts>.",
       "<strong>Microsoft Teams.</strong> Drücken Sie <strong>Microsoft verbinden</strong>. Teams-Meetings brauchen ein Geschäfts- oder Schulkonto. Jedes Meeting wird für eine Stunde gebucht und kann danach noch betreten werden.",
-      "Wenn Sie mehr als ein Microsoft-Konto verbunden haben, trennen Sie das, das nicht verwendet werden soll."
+      "Wenn Sie mehrere Konten für denselben Dienst verbunden haben, öffnen Sie für Google <strong>Verbundene Konten</strong> oder für Microsoft <strong>Microsoft 365 verwalten</strong>. Trennen Sie das Konto, das Sie nicht verwenden möchten."
     ]
   },
   "meetings": {

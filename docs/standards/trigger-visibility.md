@@ -31,6 +31,11 @@
 
 ## Firing and Run now
 
+For a team-wide manual trigger, the editor and detail page describe the
+agent’s team access when someone presses **Run now**. The same rule applies
+while paused, although the button is unavailable. Private triggers still
+describe the owner’s access. Web, iOS and Android share these strings.
+
 - `resolveTriggerExecutionOrigin`: private re-proves owner org/team/UOA authority + channel membership at dispatch & start (`assertTriggerRunAdmission`). Team-wide schedule checks payer standing at dispatch (lost → `needs_reauthorization`; owner/admin fixes via **Reauthorize** / **Take over and reauthorize**, updating payer only). Team-wide webhook/event check payer standing at dispatch + startup (`prepareConfiguredMachineAuthority`).
 - Cron: wholly missed occurrence skips when later occurrence due (admitted occurrence recovers once under current authority). Overdue interval schedules next from dispatch time. Open event keeps original acceptance time; visibility change disqualifies queued events; per-trigger receipt key isolates failures.
 - **Run now** (`POST /api/v1/workflows/triggers/:triggerId/fire`): checks live access to trigger/target/agent; idempotency key reuses occurrence. Team-wide ordinary rule writes server `manualAuthority` (`invokerOrigin.userId`, hosted `invokerOrigin.uoaIdentity.subject`, org/team, `agentId`, `configuredByUserId`, `authorizerOrigin`; client cannot supply; shared `triggerDeliveryId`). Worker checks agent project vs org/team, locks destination + binding; moving project, unbinding, or revoking invoke stops execution. Busy convo drains trigger deliveries individually (ordinary turns still batch FIFO).
@@ -38,6 +43,13 @@
 
 ## Surfaces and audit
 
+Only creation can default to the first eligible channel. On web, iOS and
+Android a missing saved destination shows **Unavailable channel**. Editing
+the name, schedule or notes must omit `targetChannelId`, including while
+the channel list is loading. Choosing another channel sends its ID once.
+The `visibility&destination=missing` fixture covers this in the editor.
+
+- A to-do template checks live triggers before offering a schedule. A failed read offers Retry. The channel shown and submitted must be the same eligible binding from the template's visibility scope. Fractional hours round to whole minutes, with a minimum of one minute and an input below 100,000 hours.
 - Editor (`TriggerVisibilityField`) asks "Who it is for" only where selectable; lists show `TriggerVisibilityPill`. `agentTriggerHolderWhere`, `isAgentTriggerAccessibleToActor`, `triggerIndexWhere` compose `visibleTriggerWhere` (missing viewer defaults to team-wide only).
 - Agent tools: shared convos manage team-wide; Agent Designer DM manages private or scope changes (live turn required; `schedule_task` still targets requester). MCP exposes `visibility` + link (change visibility in app). Agent packages/Store carry team-wide + caller's own only. Dashboard schedules keep dashboard visibility.
 - Admin › Security audit list/pages/totals/CSV exclude private trigger entries (incl. visibility toggles); integrity check still verifies all signed org entries.

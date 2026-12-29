@@ -6,17 +6,33 @@ struct OrgGuests: View {
   let session: AdminSession
   let team: OrgTeamRef
   let manages: Bool
+
+  var body: some View {
+    OrgLoaded(
+      session: session, path: "/api/v1/identity/team/guests?team=" + orgQuery(team.id),
+      failure: adminText("settings.members.guests.loadFailed"), discardOnFailure: true
+    ) { answer, reload in
+      OrgGuestList(session: session, team: team, manages: manages, data: answer["data"], reload: reload)
+        .id(team.id)
+    }
+  }
+}
+
+/// The sheet and confirmation belong to this successful read, so Retry never reopens either.
+private struct OrgGuestList: View {
+  let session: AdminSession
+  let team: OrgTeamRef
+  let manages: Bool
+  let data: ChatValue
+  let reload: () -> Void
   @StateObject private var action = OrgAction()
   @State private var changing: ChatValue?
   @State private var removing: ChatValue?
 
   var body: some View {
     let leaving = removing
-    OrgLoaded(
-      session: session, path: "/api/v1/identity/team/guests?team=" + orgQuery(team.id),
-      failure: adminText("settings.members.guests.loadFailed")
-    ) { answer, reload in
-      let guests = answer["data"]["items"].items
+    let guests = data["items"].items
+    VStack(alignment: .leading, spacing: NessieSpace.s16) {
       OrgProblem(action: action)
       if guests.isEmpty {
         NessieEmptyState(
@@ -33,10 +49,10 @@ struct OrgGuests: View {
           adminText("settings.members.guests.changeProjectsFor", ["name": changing.map { OrgPerson.name($0) } ?? ""]),
           isPresented: .orgPresent($changing), size: .large
         ) {
-          if let changing {
+          if let changing, manages, guests.contains(changing) {
             OrgGuestProjects(
               session: session, team: team, guest: changing,
-              shareable: answer["data"]["shareableProjects"].items,
+              shareable: data["shareableProjects"].items,
               done: {
                 self.changing = nil
                 reload()
@@ -47,7 +63,17 @@ struct OrgGuests: View {
           adminText("settings.members.guests.removeTitle", ["name": removing.map { OrgPerson.name($0) } ?? ""]),
           isPresented: .orgPresent($removing), message: adminText("settings.members.guests.removeBody"),
           confirmTitle: adminText("settings.members.guests.remove"), cancelTitle: adminText("common.cancel")
-        ) { if let leaving { remove(leaving, reload) } }
+        ) { if let leaving, manages, guests.contains(leaving) { remove(leaving) } }
+    }
+    .onChange(of: guests) { _, next in
+      if let changing, !next.contains(changing) { self.changing = nil }
+      if let removing, !next.contains(removing) { self.removing = nil }
+    }
+    .onChange(of: manages) { _, allowed in
+      if !allowed {
+        changing = nil
+        removing = nil
+      }
     }
   }
 
@@ -73,7 +99,7 @@ struct OrgGuests: View {
     }
   }
 
-  private func remove(_ guest: ChatValue, _ reload: @escaping () -> Void) {
+  private func remove(_ guest: ChatValue) {
     let path = "/api/v1/identity/team/guests/\(orgQuery(guest["uoaSub"].text))?team=" + orgQuery(team.id)
     let failure = adminText("settings.members.guests.removeFailed")
     action.run("remove", message: { session.errorMessage($0, fallback: failure) }) {
@@ -81,6 +107,11 @@ struct OrgGuests: View {
       reload()
     }
   }
+}
+
+private func selectedGuestProjects(_ projects: [ChatValue], _ chosen: [String]) -> [String] {
+  let available = Set(projects.map(\.id))
+  return chosen.filter { available.contains($0) }
 }
 
 /// The projects a guest works in.
@@ -129,18 +160,18 @@ private struct OrgGuestProjects: View {
   }
 
   var body: some View {
+    let current = selectedGuestProjects(projects, chosen)
     OrgProjectChoices(
       projects: projects, chosen: $chosen,
-      error: chosen.isEmpty ? adminText("settings.members.guests.projectsRequired") : nil)
+      error: current.isEmpty ? adminText("settings.members.guests.projectsRequired") : nil)
     OrgProblem(action: action)
     OrgButton(
       title: adminText("settings.members.guests.saveProjects"), primary: true, loading: action.busy,
-      disabled: chosen.isEmpty
+      disabled: current.isEmpty
     ) {
       let path = "/api/v1/identity/team/guests/\(orgQuery(guest["userId"].text))/projects?team=" + orgQuery(team.id)
-      let next = chosen
       action.run(message: { session.errorMessage($0) }) {
-        try await session.put(path, ["projectIds": next])
+        try await session.put(path, ["projectIds": current])
         done()
       }
     }
@@ -173,25 +204,29 @@ struct OrgInviteGuest: View {
       OrgField(label: adminText("settings.members.invite.nameOptional"), text: $name, limit: 120)
       OrgLoaded(
         session: session, path: "/api/v1/identity/team/guests" + teamQuery,
-        failure: adminText("settings.members.guests.loadFailed")
+        failure: adminText("settings.members.guests.loadFailed"), discardOnFailure: true
       ) { answer, _ in
+        let projects = answer["data"]["shareableProjects"].items
+        let current = selectedGuestProjects(projects, chosen)
         OrgProjectChoices(
-          projects: answer["data"]["shareableProjects"].items, chosen: $chosen,
-          error: unchosen && chosen.isEmpty ? adminText("settings.members.guests.projectsRequired") : nil)
+          projects: projects, chosen: $chosen,
+          error: unchosen && current.isEmpty ? adminText("settings.members.guests.projectsRequired") : nil)
         OrgSeatProblem(session: session, action: action)
         OrgButton(
-          title: adminText("settings.members.invite.send"), primary: true, loading: action.busy, run: send)
+          title: adminText("settings.members.invite.send"), primary: true, loading: action.busy,
+          disabled: projects.isEmpty
+        ) { send(current) }
       }
     }
     .onChange(of: email) { _, _ in invalid = nil }
   }
 
-  private func send() {
+  private func send(_ projectIDs: [String]) {
     let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
     invalid = OrgInviteForm.problem(address)
-    unchosen = chosen.isEmpty
+    unchosen = projectIDs.isEmpty
     guard invalid == nil, !unchosen else { return }
-    var body: [String: Any] = ["email": address, "projectIds": chosen]
+    var body: [String: Any] = ["email": address, "projectIds": projectIDs]
     let given = name.trimmingCharacters(in: .whitespacesAndNewlines)
     if !given.isEmpty { body["name"] = given }
     let sent = body

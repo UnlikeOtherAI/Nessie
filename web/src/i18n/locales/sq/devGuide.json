@@ -10,7 +10,8 @@
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menyja e Dev ka shtatë faqe: <strong>Puna</strong>, <strong>Makinat</strong>, <strong>Seancat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>. Më pas vijnë <strong>Ka nevojë për ju</strong> dhe <strong>Tiketa në punë</strong>, me një rresht për çdo tiketë. Seancat tuaja të T3 Code janë nën <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
       "Në iOS dhe Android, hap Dev dhe prek <strong>Seancat</strong>, poshtë <strong>Makinat</strong>. Lista dhe çdo seancë duken si në T3 Code. Kërko ose filtro sipas kompjuterit apo projektit, dhe rrëshqit një rresht ose mbaje shtypur për ta organizuar. Brenda një seance, puna e përfunduar paloset në një rresht dhe thirrjet e mjeteve mbeten të fshehura derisa t’i prekësh. Prek modelin poshtë mesazhit për ta ndryshuar, për të shënuar të preferuarat ose për të caktuar opsionet e tij. Të preferuarat dhe opsionet kërkojnë versionin më të ri të Nessie Computer. Ndërsa agjenti punon, Dërgo e drejton. Mbaj shtypur Dërgo për ta vënë mesazhin në radhë për turnin tjetër.",
-      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar."
+      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar.",
+      "Nëse lidhja për një kompjuter nuk funksionon, kthehuni te lista e makinerive dhe zgjidhni kompjuterin atje."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Ajo shfaqet në aplikacionet e T3 Code pranë fijeve të tjera të zhvilluesit dhe mban emrin e projektit dhe të punës, për shembull <strong>Uebsajti: Rregullo formularin e hyrjes</strong>. Një fije e vetme bën të gjithë biletën: kodin, testet dhe shqyrtimin e ndryshimit. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
     ],
-    "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi.",
+    "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi. Nëse seanca nuk rifreskohet në ueb, zgjidh <strong>Provo përsëri</strong> para se të përgjigjesh.",
     "personal": "Hapni seancën personale te Dev → Puna → Seancat T3. Gjatë ekzekutimit, vendoseni mesazhin në radhë për turnin tjetër ose drejtoni turnin aktual. Nëse nisja ndërpritet, riprovoni kërkesën fillestare. Pa lidhje mund të lexoni historikun e ruajtur. Rifreskojeni listën pasi të rilidheni."
   },
   "work": {
     "title": "Shihni cilat bileta po zhvillohen",
     "intro": "<strong>Puna</strong> rendit biletat që po zhvillojnë agjentët, me ato që kanë nevojë për ju në krye.",
     "steps": [
-      "Hapni <strong>Dev → Puna</strong>. Është zgjedhur <strong>Në proces</strong>. Zgjidhni <strong>Të përfunduara</strong> për të parë biletat që kanë mbaruar zhvillimin.",
+      "Hapni <strong>Dev → Puna</strong>. Është zgjedhur <strong>Në proces</strong>. Zgjidhni <strong>Të përfunduara</strong> për të parë biletat që kanë mbaruar zhvillimin. Këto bileta mund t’i hapni edhe kur nuk është lidhur asnjë kompjuter.",
       "Lexoni çdo rresht: çelësin, projektin dhe titullin e biletës; <strong>Fazën</strong> dhe poshtë saj pse ndodhet aty; kush <strong>Punon me të</strong>, me numrin e seancave dhe makinën; dhe <strong>Pull request</strong>-in me gjendjen e kontrolleve.",
       "Shikoni <strong>Kanë nevojë për ju</strong> në menu, ose fazën <strong>Kanë nevojë për ju</strong> në listë. Këto bileta presin një përgjigje që vetëm ju mund ta jepni.",
       "Hapni një rresht për të parë zhvillimin e asaj bilete."
     ],
-    "allSessions": "Poshtë listës së biletave, <strong>T3 Sessions</strong> liston seancat tuaja T3 Code nga çdo kompjuter që i shfaq, me kompjuterin, etiketën e projektit, ngjyrën e statusit, numrin e PR-ve dhe ikonën e modelit në çdo rresht. Ndërsa një kompjuter është jashtë linje, lista e fundit e tij mbetet këtu.",
+    "allSessions": "Poshtë listës së biletave, <strong>T3 Sessions</strong> liston seancat tuaja T3 Code nga çdo kompjuter që i shfaq, me kompjuterin, etiketën e projektit, ngjyrën e statusit, numrin e PR-ve dhe ikonën e modelit në çdo rresht. Ndërsa një kompjuter është jashtë linje, lista e fundit e tij mbetet këtu. Nëse një listë sesionesh nuk ngarkohet në ueb, zgjidhni Provo sërish. Sesionet e ngarkuara tashmë mbeten të dukshme. Listat e ruajtura të seancave T3 mbeten vetëm për lexim derisa të rifreskohen me sukses.",
     "figure": {
       "alt": "Faqja Puna e Dev: listë biletash me fazën e tyre, agjentin dhe seancat që punojnë me to, dhe pull request-in. Dy bileta në krye janë shënuar me Kanë nevojë për ju.",
       "caption": "Puna rendit biletat në zhvillim. Biletat që kanë nevojë për ju vijnë të parat."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Caktoni kur punon një makinë dhe sa",
-    "intro": "Hapni makinën nga <strong>Makinat</strong> dhe zgjidhni skedën <strong>Disponueshmëria</strong>. Ndryshimet ruhen ndërsa i bëni.",
+    "intro": "Hapni makinën nga <strong>Makinat</strong> dhe zgjidhni skedën <strong>Disponueshmëria</strong>. Ndryshimet ruhen ndërsa i bëni. Nëse cilësimet nuk ngarkohen në ueb, zgjidh <strong>Provo përsëri</strong> në të njëjtën skedë. Mund të ruash cilësimet e tjera edhe pa përfunduar orarin. Nëse në atë çast çaktivizon sesionet ose build-et, ruhet orari i fundit i regjistruar. Në modalitetin vetëm për lexim shfaqen cilësimet e ruajtura.",
     "steps": [
       "Te <strong>Çfarë është kjo makinë</strong>, zgjidhni <strong>Kompjuter personal</strong> (puna e pronarit vjen e para) ose <strong>Makinë ekipi</strong> (mbahet për punën e ekipit; biletat shkojnë së pari këtu).",
       "Te <strong>Seancat e kodimit</strong>, <strong>Agjentët mund të punojnë bileta këtu</strong> e ndez ose e fik punën me bileta.",
       "Te <strong>Kur</strong>, zgjidhni <strong>Në çdo kohë</strong>, <strong>Vetëm në këto orë</strong> ose <strong>Jashtë këtyre orëve</strong>, pastaj shënoni ditët dhe vendosni oraret e çdo dite dhe <strong>Zonën kohore</strong>. Për ta përdorur një kompjuter pune natën dhe në fundjavë, zgjidhni <strong>Jashtë këtyre orëve</strong> dhe shkruani orarin tuaj të punës. Në Android, kërkoni zonën kohore sipas qytetit.",
-      "Te <strong>Sa njëherësh</strong>, vendosni <strong>Seanca njëherësh</strong>: numrin më të madh të seancave të kodimit që mund të ekzekutohen bashkë në makinë, përfshirë ndihmëset.",
+      "Te <strong>Sa njëherësh</strong>, vendosni <strong>Seanca njëherësh</strong>: numrin më të madh të seancave të kodimit që mund të ekzekutohen bashkë në makinë, përfshirë ndihmëset. Vendosni një numër të plotë nga 1 deri në 64. Në versionin në ueb, cilësimet e tjera ruhen edhe kur korrigjoni këtë numër.",
       "Në një kompjuter personal, ndizni <strong>Huazo ekipit</strong> që biletat e ekipit të ekzekutohen në të gjatë orëve të mësipërme.",
       "Te <strong>Build-et</strong>, <strong>Build-et mund të ekzekutohen në këtë makinë</strong> dhe orët e veta vendosin nëse build-et dhe testet e ekipit mund të ekzekutohen aty."
     ],
@@ -128,7 +129,7 @@
     "intro": "Përdoreni kur një makinë duhet të ndalet tani: ju duhet përsëri, diçka po shkon keq ose do të zhvendoset.",
     "steps": [
       "Hapni makinën nga <strong>Makinat</strong>.",
-      "Shtypni <strong>Pauzo gjithë punën</strong> në krye dhe zgjidhni <strong>Për 1 orë</strong>, <strong>Deri nesër në 08:00</strong> ose <strong>Derisa ta vazhdoj</strong>.",
+      "Shtypni <strong>Pauzo gjithë punën</strong> në krye dhe zgjidhni <strong>Për 1 orë</strong>, <strong>Deri nesër në 08:00</strong> ose <strong>Derisa ta vazhdoj</strong>. Një pauzë njëorëshe zgjat 60 minuta edhe kur ndryshon ora. Ora 08:00 e së nesërmes përcaktohet sipas orës lokale të pajisjes suaj.",
       "Hapat në ekzekutim ndalen. Seancat dhe dosjet e tyre ruhen. Faqja tregon kush e vuri makinën në pauzë dhe deri kur, për shembull “Marta vuri në pauzë gjithë punën në këtë makinë deri më 7 dhj 2026, 11:00.”, makina shfaq <strong>Në pauzë</strong> te Makinat dhe biletat e saj shfaqin <strong>Në pauzë</strong> te Puna.",
       "Për të nisur përsëri, shtypni <strong>Vazhdo punën</strong>. Një pauzë me afat përfundon edhe vetë."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Zgjidhni modelet dhe nivelet e përpjekjes të preferuara për agjentët",
-    "intro": "Hapni <strong>Dev → Preferencat e modeleve</strong> — ose shtypni <strong>Preferencat e modeleve</strong> në krye të <strong>Puna</strong> ose <strong>Makina</strong> — për të vendosur cilin model dhe nivel përpjekjeje përdorin agjentët e kodimit të ekipit. Ndryshimet ruhen automatikisht. Trajtojeni tabelën si udhëzim fillestar: agjentët mund të largohen prej saj kur rreziku i detyrës, aftësitë ose një model më i ri i disponueshëm e kërkojnë këtë.",
+    "intro": "Hapni <strong>Dev → Preferencat e modeleve</strong> — ose shtypni <strong>Preferencat e modeleve</strong> në krye të <strong>Puna</strong> ose <strong>Makina</strong> — për të vendosur cilin model dhe nivel përpjekjeje përdorin agjentët e kodimit të ekipit. Ndryshimet ruhen automatikisht. Trajtojeni tabelën si udhëzim fillestar: agjentët mund të largohen prej saj kur rreziku i detyrës, aftësitë ose një model më i ri i disponueshëm e kërkojnë këtë. Nëse preferencat nuk ngarkohen, zgjidhni „Provo përsëri“ për t’i kërkuar sërish. Në versionin në ueb mund ta zhbëni fshirjen e një rreshti edhe gjatë ruajtjes. Nëse ruajtja dështon, opsioni „Provo përsëri“ dërgon ndryshimet tuaja më të fundit.",
     "steps": [
       "Shikoni <strong>Modelet e disponueshme</strong> lart për modelet dhe nivelet e sakta të përpjekjes të raportuara nga kompjuterët e lidhur dhe hostet lokale.",
       "Renditni tabelën <strong>Prioriteti</strong> duke zvarritur rreshtat ose me butonat lart/poshtë. Kur dy rreshta përshtaten njësoj, fiton rreshti më lart.",
@@ -407,17 +408,17 @@
       "Zgjidhni <strong>Rifresko</strong> për t’i lexuar kontrollet sërish."
     ],
     "after": [
-      "Zgjedhja e depove, limiti dhe renditja ruhen në pajisjen që përdorni. Nëse disa rezultate nuk u lexuan, faqja thotë se lista mund të jetë e paplotë dhe nuk i raporton si të kaluara."
+      "Zgjedhja e depove, limiti dhe renditja ruhen në pajisjen që përdorni. Nëse disa rezultate nuk u lexuan, faqja thotë se lista mund të jetë e paplotë dhe nuk i raporton si të kaluara. Nëse kërkimi i depove dështon ose jep rezultate të paplota, provo sërish pa ndryshuar përzgjedhjen."
     ]
   },
   "t3Permissions": {
     "title": "Miratoni që T3 të punojë në një kompjuter, dhe importoni historikun e T3",
     "text": [
-      "Këta hapa janë për kompjuterat Windows, nga skeda <strong>Sessions</strong> e kompjuterit. Kërkesat vijnë nga Nessie Computer në atë makinë, prandaj nuk shfaqet asgjë derisa ajo të ofrojë një."
+      "Këta hapa janë për kompjuterat Windows, nga skeda <strong>Sessions</strong> e kompjuterit. Kërkesat vijnë nga Nessie Computer në atë makinë, prandaj nuk shfaqet asgjë derisa ajo të ofrojë një. Keni pesë minuta për të konfirmuar dhe miratuar kërkesën. Leja bëhet e pavlefshme sapo ta revokoni, edhe nëse data fillestare e skadimit është më vonë."
     ],
     "steps": [
       "Hapni kompjuterin, zgjidhni <strong>Seancat</strong> dhe zgjidhni <strong>Leja e ekzekutimit të T3</strong>.",
-      "Te <strong>Lejo T3 të punojë në këtë kompjuter</strong>, zgjidhni <strong>Shqyrto kërkesën</strong> te një kërkesë e disponueshme.",
+      "Hapni një leje për të parë nëse është miratuar, ka skaduar apo është revokuar. Zgjidhni <strong>Mbyll</strong> për të dalë nga pamja e statusit. Për një kërkesë të re, zgjidhni <strong>Shqyrto kërkesën</strong>.",
       "Konfirmoni kërkesën në dialogun e mbrojtur të Nessie Computer në kompjuter, pastaj rifreskoni faqen.",
       "Shkruani kodin e hyrjes dhe zgjidhni <strong>Miratoje për këtë ekip</strong>. Leja zgjat deri në 24 orë. <strong>Hiq lejen</strong> e përfundon dhe nuk zhbën punën që është kryer tashmë.",
       "Për të sjellë seancat e mëparshme të T3, pronari i kompjuterit zgjedh <strong>Importo historikun e T3</strong>, pastaj <strong>Kërko leje</strong> për një burim që kompjuteri e ofron, pastaj <strong>Shqyrto lejen</strong> dhe miraton me kodin e hyrjes. Pas kësaj, dërgoni kërkesën <strong>Importo historikun e ruajtur të T3</strong> dhe konfirmojeni në Nessie Computer."

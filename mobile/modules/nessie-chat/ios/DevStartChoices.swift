@@ -5,6 +5,7 @@ import Foundation
 struct DevStartChoices {
   private static let names = ["codex": "Codex", "claude": "Claude Code"]
   let hasCatalog: Bool
+  let showChoices: Bool
   let providers: [String]
   let provider: String
   let listed: String
@@ -14,13 +15,17 @@ struct DevStartChoices {
   /// A model or effort the computer does not offer: Start waits for another.
   let invalid: Bool
 
+  var providerMissing: Bool { !providers.isEmpty && !providers.contains(provider) }
   var providerName: String { Self.name(provider) }
   static func name(_ provider: String) -> String { names[provider] ?? provider }
+  static func offered(_ catalog: ChatValue) -> [String] {
+    ["codex", "claude"].filter { catalog["providers"][$0] != .null }
+  }
 
   init(catalog: ChatValue, agent: String, model: String, effort: String) {
     hasCatalog = catalog != .null
-    providers = ["codex", "claude"].filter { catalog["providers"][$0] != .null }
-    provider = providers.contains(agent) ? agent : providers.first ?? "codex"
+    providers = Self.offered(catalog)
+    provider = agent
     let entry = catalog["providers"][provider]
     listed = entry["status"].text
     models = listed == "listed" ? entry["models"].items : []
@@ -29,8 +34,10 @@ struct DevStartChoices {
     }
     efforts = (selected?["efforts"].items ?? []).filter { $0["selectable"] != .flag(false) }
       .map { $0["level"].text }
-    let chosen = hasCatalog || !model.isEmpty || !effort.isEmpty || agent != "codex"
-    invalid = chosen && (selected == nil || (!effort.isEmpty && !efforts.contains(effort)))
+    showChoices = hasCatalog || !model.isEmpty || !effort.isEmpty || agent != "codex"
+    let hasModel = selected != nil
+    let hasEffort = efforts.contains(effort)
+    invalid = showChoices && (!hasModel || (!effort.isEmpty && !hasEffort))
   }
 
   var invalidKey: String {
@@ -53,7 +60,7 @@ enum DevStartRefusal {
     case "refused":
       let code = status["code"].text
       guard known.contains(code) else { return devText("newSession.refused.other") }
-      var folder = root
+      var folder = attempt?["root"] ?? root
       if code == "coding_session_folder_unreachable", let attempt, let base = attempt["root"] {
         folder = attempt["path"].map { base + "/" + $0 } ?? base
       }

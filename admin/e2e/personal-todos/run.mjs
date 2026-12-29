@@ -4,6 +4,9 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkRepeatedStep } from './repeated-steps.mjs'
+import { checkTodoRun } from './run-channels.mjs'
+import { checkProposalReview } from './proposal-review.mjs'
 
 const output = process.env.PERSONAL_TODOS_EVIDENCE
   ?? '/Volumes/External/Projects/nessie-evidence/todos-table'
@@ -112,6 +115,7 @@ try {
     const templateRow = page.getByRole('row').filter({ hasText: longTemplateName })
     await templateRow.waitFor()
     await templateRow.getByText(text(agents, 'todos.table.templatePill'), { exact: true }).waitFor()
+    await templateRow.getByText(text(agents, 'todos.visibility.private'), { exact: true }).waitFor()
     assert.ok((await templateRow.innerText()).toLowerCase().includes(text(agents, 'todos.templateStatus.active').toLowerCase()),
       `template status stays visible in the responsive row summary: ${await templateRow.innerText()}`)
     const disclosure = templateRow.getByRole('button')
@@ -120,6 +124,7 @@ try {
     assert.equal(await page.getByText('Other user private template must stay hidden', { exact: true }).count(), 0,
       'the fixture enforces the personal assistant owner filter')
     const completedRow = page.getByRole('row').filter({ hasText: snapshotTodoTitle })
+    await completedRow.getByText(text(agents, 'todos.visibility.private'), { exact: true }).waitFor()
     assert.ok((await completedRow.innerText()).toLowerCase().includes(text(agents, 'todos.status.completed').toLowerCase()),
       'completed status stays visible in the responsive row summary')
     assert.ok((await completedRow.innerText()).includes(text(agents, 'todos.table.progressValue', { done: 1, total: 1 })),
@@ -197,11 +202,8 @@ try {
     const detailCard = page.getByTestId('agent-todo-detail')
     assert.ok(await instruction.evaluate((element) => element.scrollWidth <= element.clientWidth),
       'to-do step instructions wrap without clipping inside the detail card')
-    const detailBounds = await detailCard.boundingBox()
-    const channelBounds = await page.getByLabel(text(agents, 'todos.instances.channelForRun')).boundingBox()
-    assert.ok(detailBounds && channelBounds
-      && channelBounds.x + channelBounds.width <= detailBounds.x + detailBounds.width,
-      'the channel picker stays inside the detail card on phones')
+    assert.equal(await detailCard.getByLabel(text(agents, 'todos.instances.channelForRun')).count(), 0)
+    assert.equal(await detailCard.getByRole('button', { name: text(agents, 'todos.instances.runNow') }).count(), 0)
     assert.ok(await page.getByRole('button', { name: text(agents, 'todos.detail.makeTemplate') }).isVisible(),
       'Make template is a visible detail action')
     await checkNoHorizontalOverflow(page)
@@ -249,6 +251,10 @@ try {
     await page.waitForURL((url) => url.pathname === `/admin/agents/${agentId}` && url.searchParams.get('tab') === 'todos')
     assert.equal(new URL(page.url()).searchParams.get('limit'), '100', 'template detail Back restores the page size')
     await waitForTable(page, agents)
+    await checkTodoRun(page, `${ADMIN_URL}/admin/agents/${agentId}`, key => text(agents, `todos.instances.${key}`),
+      text(common, 'retry'), checkNoHorizontalOverflow)
+    await checkProposalReview(page, ADMIN_URL, agentId, key => text(agents, `todos.templates.${key}`))
+    assert.deepEqual(errors, [], `to-do run page errors at ${viewport.name}`)
     await page.close()
   }
 
@@ -261,7 +267,15 @@ try {
   const adminPage = await browser.newPage({ viewport: { width: 320, height: 568 } })
   await installFixtureDocumentRoute(adminPage)
   await adminPage.addInitScript((language) => localStorage.setItem('nessie.language', language), 'en-US')
-  await adminPage.goto(listUrl('admin'))
+  const detailErrors = []
+  adminPage.on('pageerror', error => detailErrors.push(error.stack ?? String(error)))
+  await adminPage.goto(`${ADMIN_URL}/e2e/personal-todos/index.html?persona=admin`)
+  await adminPage.getByRole('row').filter({ hasText: 'Agent Designer' }).click()
+  await adminPage.getByTestId('agent-tab-about').waitFor()
+  await adminPage.waitForFunction(() => ['/run-failures', '/store', '/setup'].every(suffix =>
+    window.__todoFixture.requests.some(request => request.endsWith(suffix))))
+  const agentPage = await readLocale('en-US', 'agentPage')
+  await adminPage.getByRole('tab', { name: text(agentPage, 'tabs.todos'), exact: true }).click()
   await waitForTable(adminPage, scheduleAgents)
   await adminPage.getByRole('row').filter({ hasText: longTemplateName }).getByRole('button').click()
   await adminPage.getByTestId('agent-todo-template-detail').waitFor()
@@ -277,6 +291,36 @@ try {
     && channelBounds.x + channelBounds.width <= scheduleBounds.x + scheduleBounds.width,
     'the scheduling channel control stays inside the detail on a phone')
   await checkNoHorizontalOverflow(adminPage)
+  const hours = adminPage.getByLabel(text(scheduleAgents, 'todos.scheduleEveryHours'))
+  const submit = adminPage.getByRole('button', { name: text(scheduleAgents, 'todos.createSchedule') })
+  for (const invalid of ['', '0', '0.001', '100000']) {
+    await hours.fill(invalid)
+    await submit.click()
+    await scheduleSection.getByText(text(scheduleAgents, 'todos.scheduleHoursError')).waitFor()
+    assert.equal(await hours.getAttribute('aria-invalid'), 'true')
+  }
+  assert.equal(await adminPage.evaluate(() => window.__todoFixture.schedules.length), 0)
+  await hours.fill('1.5')
+  assert.equal(await hours.getAttribute('aria-invalid'), null)
+  const visibleChannel = await scheduleChannel.inputValue()
+  await submit.click()
+  await scheduleSection.locator('a[href*="/admin/automations/triggers/"]').waitFor()
+  const schedules = await adminPage.evaluate(() => window.__todoFixture.schedules)
+  assert.equal(schedules.length, 1)
+  assert.equal(schedules[0].targetChannelId, visibleChannel)
+  assert.equal(schedules[0].config.interval_minutes, 90)
+  // A failed lookup has its own recovery. It cannot be treated as an empty schedule list.
+  const retryUrl = new URL(adminPage.url())
+  retryUrl.searchParams.set('persona', 'admin')
+  retryUrl.searchParams.set('schedule', 'retry')
+  await adminPage.goto(retryUrl.href)
+  const retry = scheduleSection.getByRole('button', { name: text(await readLocale('en-US', 'common'), 'retry') })
+  await retry.waitFor()
+  const repeat = scheduleSection.getByRole('button', { name: text(scheduleAgents, 'todos.repeatSchedule') })
+  assert.equal(await repeat.count(), 0)
+  await retry.click()
+  await repeat.waitFor()
+  assert.deepEqual(detailErrors, [])
   await adminPage.close()
 
   // Complete the persistence and snapshot-copy flow in a browser context whose
@@ -284,6 +328,7 @@ try {
   const agents = await readLocale('en-US', 'agents')
   const common = await readLocale('en-US', 'common')
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  await page.clock.install()
   await installFixtureDocumentRoute(page)
   await page.addInitScript((language) => localStorage.setItem('nessie.language', language), 'en-US')
   await page.goto(listUrl())
@@ -326,13 +371,14 @@ try {
   assert.equal(await saveAsTemplate.getAttribute('aria-checked'), 'true')
   const templateFields = dialog.getByRole('textbox')
   await templateFields.nth(0).fill('Shared popup template')
-  await templateFields.nth(2).fill('Template step')
+  await templateFields.nth(2).fill('New 1')
   await templateFields.nth(3).fill('Reusable template instructions.')
   await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).click()
   await page.getByText('1–100 of 116', { exact: true }).waitFor()
   stored = await pageSnapshot(page)
   const sharedPopupTemplate = stored.templates.find((template) => template.name === 'Shared popup template')
   assert.ok(sharedPopupTemplate, `${privateFixtureEvidence}; template persisted in fixture storage`)
+  assert.equal(sharedPopupTemplate.visibility, 'private')
   assert.equal(stored.todos.filter((todo) => todo.title === 'Standalone fixture to-do').length, 1,
     'template creation did not create another todo')
   await page.getByRole('button', { name: text(common, 'pagination.nextPage') }).click()
@@ -352,6 +398,7 @@ try {
   stored = await pageSnapshot(page)
   const createdFromTemplate = stored.todos.find((todo) => todo.templateId === sharedPopupTemplate.id)
   assert.ok(createdFromTemplate, 'Create to-do from template persists the template relationship')
+  assert.equal(createdFromTemplate.visibility, 'private')
   assert.equal(createdFromTemplate.templateVersion, sourceTemplateBeforeCreate.version)
   assert.equal(createdFromTemplate.title, sourceTemplateBeforeCreate.name)
   assert.deepEqual(stored.templates.find((template) => template.id === sharedPopupTemplate.id),
@@ -368,13 +415,32 @@ try {
   await dialog.waitFor()
   // An existing template saves as it changes: leaving the name is the save, and the dialog only closes.
   assert.equal(await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).count(), 0)
+  const name = dialog.getByRole('textbox').nth(0)
+  const writes = () => page.evaluate(() => window.__todoFixture.requests.filter((call) => call.startsWith('PUT ')))
+  const initialWrites = await writes()
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)))
+  await name.fill('Incomplete rename')
+  await name.fill('')
+  await name.blur()
+  await page.clock.runFor(1000)
+  await dialog.getByText(text(agents, 'todos.editor.held')).waitFor()
+  assert.deepEqual(await writes(), initialWrites, 'clearing the field retires the earlier valid draft')
+  await name.fill('An edit about to be superseded')
+  await page.evaluate((id) => window.__todoFixture.reviseTemplate(id), sharedPopupTemplate.id)
+  await page.clock.runFor(1000)
+  await dialog.getByText(text(common, 'autosave.conflict')).waitFor()
+  assert.equal(await name.inputValue(), 'Revised in another window')
+  await name.blur()
+  assert.deepEqual(await writes(), initialWrites, 'a pending draft cannot overwrite the newer revision')
+  await page.clock.resume()
   await dialog.getByRole('textbox').nth(0).fill('Shared popup template edited')
   await dialog.getByRole('textbox').nth(0).blur()
   await page.getByTestId('agent-todo-template-detail').getByRole('heading', { name: 'Shared popup template edited' }).waitFor()
   await dialog.getByRole('button', { name: text(agents, 'todos.editor.close') }).click()
   stored = await pageSnapshot(page)
   const editedTemplate = stored.templates.find((template) => template.id === sharedPopupTemplate.id)
-  assert.equal(editedTemplate?.version, sourceTemplateBeforeCreate.version + 1, 'editing the template advances its version')
+  assert.equal(editedTemplate?.version, sourceTemplateBeforeCreate.version + 2, 'a new edit builds on the external revision')
+  await checkRepeatedStep(page, editedTemplate, (key, values) => text(agents, `todos.${key}`, values))
   await page.getByRole('button', { name: text(agents, 'todos.templates.archive') }).click()
   await page.getByTestId('agent-todo-template-detail').getByText(text(agents, 'todos.templateStatus.archived'), { exact: true }).waitFor()
   await page.getByRole('button', { name: text(agents, 'todos.detail.back') }).click()

@@ -24,6 +24,12 @@ existing browser harness verifies that Vite belongs to this worktree, verifies
 `@vite/client`, and stops the server it starts. `CHROMIUM_PATH` can point to an
 installed Chromium when Playwright's usual browser path is unavailable.
 
+For list renaming alone, add `--lists-only`. This opens two synthetic lists
+and exercises Escape, Tab, Enter, a failed save and two queued edits while
+moving between the lists. The fixture holds the first rename before updating
+the list, so the second edit must wait. It serves a single-list GET after each
+successful change and checks that the read leaves membership intact.
+
 For paired validation captures, add `--validation-only` and set
 `COMMS_IMPORT_VALIDATION_ONLY=1`; this runs worksheet/header validation at
 1280 and 390 pixels and the new-list empty state at 1280. The web phone tab bar

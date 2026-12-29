@@ -8,12 +8,21 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 - Ticket dependencies: Work units switches canvas to repo branches; Waits for sets predecessor+release state. Unit coords keyed by logical ID; run start remaps units, edges, coords together.
 - Staging waits check branches independently; changed deployment ID reopens dependent decisions even w/ unchanged head SHA. Pending run shows question/hold reason; responsible person alone approves hold; resume leaves it in place.
 - All widths draw graph. Touch starts in Move mode. Tap card/step picker→select; pick output+destination (or predecessor+state in Waits for); tap line→Remove connection. Phone: inspector below canvas; Fit measures space after sheet opens.
+- Web connector buttons support pointer, Enter, Space and assistive activation. The selected output (including a particular classifier outcome) is outlined and pressed. Choose a destination input, or cancel with Escape or the same output. Sequential workflows also allow starting at the input. A drag checks the release point. Pointer cancellation and window blur discard an unfinished drag without connecting. Both interaction paths use the same graph validation.
 - Monitor watches via dotted lines (never joins). Repair return = bounded loop w/ exhaustion path; ordinary edges forbid cycles. Review = 1 role w/ ordered scenarios. Ticket writer keeps original session through review+change requests (incl. post-publish); Done = settlement boundary (no shorter intermediate lane).
-- Private-conversation request opens pinned revision (even after newer publish); Close run returns to editable draft. Child workflow needs manual entry+published revision in same team; approvals route via parent run.
+- A private-conversation request opens its pinned revision even after a newer publish. Wait for capabilities and all linked plan, run and definition reads before mounting the editor. On failure Retry repeats the reads. Close run returns to the editable draft and clears the browser's `run` parameter with a history replacement. Child workflows need manual entry and a published revision in the same team. Approvals route via the parent run.
+- V2 approval and hold decisions require a waiting run and a waiting step. A pause or cancellation preserves the step cursor for history. Web, iOS and Android use the status and version returned by the control command before refreshing the run, so a failed refresh cannot bring back a decision for the previous version.
 - Security Audit starter: read-only question on projected ticket fields; hosted classifier lacks ticket/repo/session tools (use T3 role for repo review).
 - Signed alerts, repo events, UTC schedules share ticket-event bindings. Installation grant names responsible person (missing/revoked cannot authorize). Repeated errors share issue key unless regression check adds different release SHA. Schedule ticks coalesce after downtime.
 - V1 **Test run** (web+native) starts `…/workflow-installations/:id/run` with `useSavedGraph` (workflow admins only): the run takes the graph just saved; the installation keeps its pinned graph for triggers and ordinary starts. A retry repeats the retried run's graph snapshot.
 - V2: explicit Save+Publish. V1: no Save; autosaves after change (never mid-drag), status in header; new = local draft until **Create workflow**; stale save→Keep mine / Take theirs.
+- V2 Publish takes a saved definition ID and version. A name, diagram or Advanced JSON edit must be saved or undone before publishing. A publication receipt or the revision list prevents resubmitting that version. Publishing does not install or start a run.
+- Leaving a saved sequential workflow flushes a pending edit through the shared autosave queue. While a write is pending, compare further edits with the value being sent. Returning to the original value is itself a change. Send it with the new version after the first save succeeds. Reopen from the latest acknowledged version in the selected team.
+- After an uncertain update, Retry repeats the versioned save of the displayed graph without installing or running it. A conflicting version still requires Keep mine or Take theirs. Validation, creation and test run failures have their own controls. On iOS and Android, detach the completed debounce timer before settling so the writer cannot cancel itself.
+- On web, the failed graph and name keep their error until another save attempt. Returning to the saved version hides the error. Restoring the failed edit shows the same explanation and Retry again without sending another update.
+- On web, a new sequential workflow uses the shared draft buffer under its existing team and person key. Back and page hide flush the name, steps and connections. Opening the draft leaves it in storage until creation succeeds or the canvas returns to its empty default.
+- If Create finishes after Back, cache the accepted template without navigating. Clear the local draft only if it still matches the submitted name, steps and connections. Later edits remain available in New workflow.
+- A saved sequential workflow opens its canvas only after the requested template has loaded. A failed first read, a different template ID or loss of access shows Back and Retry. Retrying only reads that workflow. A transient refresh failure leaves a loaded canvas intact.
 
 ## Installed mobile apps
 
@@ -46,8 +55,11 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 
 ## Step settings
 
+- On the web, the name of an editable step is a button. Enter, Space and direct assistive activation open its settings. With a pointer, the name remains part of the card for dragging or panning. Read-only previews have no settings buttons.
+- In a version 2 gate, the condition, corresponding outcome and remove action use the same one-based number. Removing a condition preserves the order of the remaining pairs. Web keyboard focus returns to the add button so it cannot stay on another remove action.
 - 336 px flat column beside canvas (`split` layout only) when step selected (none selected on open; close clears).
 - No nested boxes ([design system](design-system.md)): kind/detail, **Name**, source, `WorkflowNodeConfigFields.tsx`, transform sample picker, last test run, earlier outputs, folded **Advanced JSON**, foot **Remove step**.
+- Transform samples store the redacted output itself per step ID. Web, iOS and Android rebuild `steps.<id>.output` from upstream steps on this path. An exact output binding in Source narrows both the preview and inserted paths to that value. Hide the picker for inputs the samples cannot resolve. Clearing Source restores the default context on save.
 - Light whiteboard tokens (`--surface-inverse`, `--ink`, `--muted`, `--line`), never dark app tokens (`--tx3`, `--panel`); matches `WorkflowSamplePicker`.
 
 ## Adding and removing a step
@@ -56,7 +68,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
   1. Left palette (`WorkflowStepPalette.tsx`): `V`/`H`, then Triggers/Tools/Transform/Classifier/Agents→flyout→insert centred selected.
   2. Bg right-click/long press→insert at pointer. (On step→Open step settings, Remove step.)
   3. Step open output `+` (`data-workflow-node-add`): omits Triggers; inserts 1 col right connected; constant screen size.
-- Tool rows show `ToolDescriptor.description`; agent rows show role; **New agent** links out w/ return address.
+- Each choice shows its name once. Tool rows show `ToolDescriptor.description` and agent rows show the role when it differs from the name. **New agent** keeps the return address.
 - **Remove** (hover bar, panel foot, Delete/Backspace when step selected & no field focused): `ConfirmDialog` (no undo; autosave persists). Strips incident edges; W11 header error flags disconnected shape.
 
 ## Browser coverage
@@ -71,6 +83,8 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 - Tracks turn position+last activity; after quiet interval checks 1 bounded forward page for in-place changes (configured pos = lower bound; no activity text to model). Unchanged turn = 1 alert until activity resumes; partial reads, questions, snoozes, waits, background tasks interrupt quiet interval. Coordinator checks legitimate long-running work first.
 
 ## Recovery and permissions
+
+The Admin frame hides the header eyebrow. A version conflict therefore belongs in an alert below the title, with **Take theirs** and **Keep mine** together at every width. Take theirs applies the name, graph and version from the same successful refetch before dismissing the alert. The next edit uses that version for `If-Match`. Only an explicit Keep mine sends an unconditional update.
 
 - Selected team+ticket entitlement gate plan/blockers/evidence reads; managers only edit plan; read-only keeps pan/zoom. Dashed = bounded returns, dotted = observers (neither is dependency).
 - Failed validation/read retains step error+Retry. Denied authority pauses until original person restores+resumes. Lost commit reply→reconcile same op+durable receipt on resume. Cancel stops without claiming undo of committed action. Missing notification destination fails step+marks install for repair.

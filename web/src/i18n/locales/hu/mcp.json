@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Szolgáltatás csatlakoztatása az Alkalmazásokban",
     "steps": [
-      "A keresőt az alkalmazások oldalának tetején találja. Nyisd meg az <strong>Alkalmazások › Nyilvános áruház</strong> menüt, és keress rá a szolgáltatásra. Ha egy megbízható szolgáltató távoli MCP-címet adott, válaszd az <strong>Egyéni alkalmazás hozzáadása</strong> lehetőséget, illeszd be a HTTPS-URL-t az <strong>Alkalmazás címe</strong> mezőbe, majd válaszd az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
-      "Az alkalmazás listáján válaszd a <strong>Csatlakoztatás magadnak</strong> lehetőséget a saját beszélgetéseidben való használathoz. Ha az alkalmazás felajánlja a <strong>Csatlakoztatás projekthez vagy csatornához</strong> lehetőséget, válaszd ezt az adott projekt vagy csatorna kapcsolatának beállításához.",
+      "A keresőt az alkalmazások oldalának tetején találja. Nyisd meg az <strong>Alkalmazások › Nyilvános áruház</strong> menüt, és keress rá a szolgáltatásra. Ha egy megbízható szolgáltató távoli MCP-címet adott, válaszd az <strong>Egyéni alkalmazás hozzáadása</strong> lehetőséget, illeszd be a HTTPS-URL-t az <strong>Alkalmazás címe</strong> mezőbe, majd válaszd az <strong>Alkalmazás hozzáadása</strong> lehetőséget. Ha az alkalmazás nem nyílik meg, az <strong>Újrapróbálkozás</strong> lehetőséggel fiók csatlakoztatása nélkül újra betöltheted az adatait.",
+      "Az alkalmazás listáján válaszd a <strong>Csatlakoztatás magadnak</strong> lehetőséget a saját beszélgetéseidben való használathoz. Ha az alkalmazás felajánlja a <strong>Csatlakoztatás projekthez vagy csatornához</strong> lehetőséget, válaszd ezt az adott projekt vagy csatorna kapcsolatának beállításához. Válassza ki azt a projekttáblát, amelyhez az alkalmazást forrásként szeretné használni. Ha a lista nem töltődik be, válassza az <strong>Újrapróbálkozás</strong> lehetőséget.",
       "Nézd át a kapcsolatot, és fejezd be a szolgáltató bejelentkezését. Ha az alkalmazás kulcsot kér, válaszd a <strong>Kulcs hozzáadása</strong> lehetőséget, és add meg az <strong>API-kulcs vagy jogkivonat</strong> mezőben. A Nessie titkosítva tárolja, és többé nem jeleníti meg.",
       "Projekt- vagy csatornakapcsolatnál a <strong>Hozzáféréssel rendelkező ügynökök</strong> segítségével válaszd ki, mely ügynökök használhatják."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Szolgáltatás javítása vagy leválasztása",
     "items": [
+      "Az egyéni alkalmazásban nyissa meg a <strong>Kezelés → Csatlakozási mód</strong> menüpontot. A Nessie a legutóbbi választást menti. Ha a betöltés vagy a mentés sikertelen, válassza az <strong>Újra</strong> lehetőséget.",
       "Ha a szolgáltató ablaka blokkolva volt, válaszd a <strong>Bejelentkezés megnyitása ↗</strong> lehetőséget a kapcsolat párbeszédpaneljén. Jelentkezz be azzal a fiókkal, amelyet csatlakoztatni szerettél volna.",
       "Ha a kapcsolat szerint <strong>Újracsatlakozás szükséges</strong>, nyisd meg az alkalmazás oldalán, és válaszd az <strong>Újracsatlakozás</strong> lehetőséget. Fejezd be a szolgáltató bejelentkezését, vagy kérésre adj meg új kulcsot.",
-      "A fiók jövőbeli használatának leállításához az alkalmazáson keresztül nyisd meg a kapcsolatot, és válaszd a <strong>Leválasztás</strong> lehetőséget."
+      "Ha a csevegésben nem frissül a kapcsolat kártyája, az állapot ellenőrzéséhez válaszd az <strong>Újrapróbálkozás</strong> lehetőséget. Ezzel nem küldöd el még egyszer a kulcsot, és a rutinokat sem indítod el újra.",
+      "A fiók jövőbeli használatának leállításához az alkalmazáson keresztül nyisd meg a kapcsolatot, és válaszd a <strong>Leválasztás</strong> lehetőséget.",
+      "Az <strong>Összes fiók eltávolítása</strong> megerősítése előtt ellenőrizd a listát. Ha a lista változik, a megerősítő ablak bezárul. Újabb próbálkozás előtt nézd meg, mely fiókok maradtak csatlakoztatva."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Minden alkalmazás, amelyet a Nessie támogat",
       "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki.",
-      "audience": "Az alkalmazás csatlakoztatásakor válaszd ki, ki használhatja a fiókot. Az egyéni beállítással személyeket, projekteket vagy az összes projektet hozzáadhatod. A hozzáférést később az alkalmazás Fiókok lapján módosíthatod.",
+      "audience": "Az alkalmazás csatlakoztatásakor válaszd ki, ki használhatja a fiókot. Az egyéni beállítással személyeket, projekteket vagy az összes projektet hozzáadhatod. A hozzáférést később az alkalmazás Fiókok lapján módosíthatod. Másik projektet vagy csatornát a hozzáférési beállítások alatti listából választhatsz.",
       "accounts": "Bármely alkalmazás annyi csatlakoztatott fiókot tarthat, amennyire szükséged van, akár ugyanazon közönségen belül is. Csatlakoztatáskor adj meg egy választható fiókcímkét — például Teszt vagy Éles —, vagy módosítsd később a Közönség szerkesztése lehetőséggel. Az Odoo, a Google Analytics, a Stripe és a Fermentea esetében minden fióknál az <strong>Accounts</strong> alatt egy kapcsoló is van a <strong>Basic tools</strong> és a <strong>Full toolset</strong> között: a Basic a mindennapi eszközöket adja az ügynököknek, a Full pedig hozzáadja a szolgáltatás minden dokumentált műveletét.",
-      "required": "Minden tag minden szükséges alkalmazáshoz saját személyes fiókot csatlakoztat. A csapat rendszergazdái megkövetelhetnek egy alkalmazást a csapatnak. A szervezet rendszergazdái ezt a szervezetnek vagy egy projektnek is előírhatják. Bejelentkezéskor vagy frissítés után válassza a Csatlakoztatás gombot minden szükséges alkalmazás mellett. A kisebb sorszámok jelennek meg előbb. Hogy ki mit csatlakoztat és hol, lásd: <connections>Kapcsolatok</connections>."
+      "required": "Minden tag minden szükséges alkalmazáshoz saját személyes fiókot csatlakoztat. A csapat rendszergazdái megkövetelhetnek egy alkalmazást a csapatnak. A szervezet rendszergazdái ezt a szervezetnek vagy egy projektnek is előírhatják. Bejelentkezéskor vagy frissítés után válassza a Csatlakoztatás gombot minden szükséges alkalmazás mellett. A kisebb sorszámok jelennek meg előbb. Hogy ki mit csatlakoztat és hol, lásd: <connections>Kapcsolatok</connections>. Ha az alkalmazás nem nyílik meg, válaszd az Újra lehetőséget. A részletek fiók csatlakoztatása nélkül töltődnek be."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Nyissa meg az <strong>Apps</strong> menüt, és válassza az <strong>Egyedi alkalmazás hozzáadása</strong> lehetőséget.",
-      "Illessze be a biztonságos címet az <strong>Alkalmazáscím</strong> mezőbe, ha szeretné, adjon neki <strong>Nevet</strong>, majd válassza az <strong>Alkalmazás hozzáadása</strong> lehetőséget.",
+      "Illessze be a biztonságos címet az <strong>Alkalmazáscím</strong> mezőbe, ha szeretné, adjon neki <strong>Nevet</strong>, majd válassza az <strong>Alkalmazás hozzáadása</strong> lehetőséget. Ha a Nessie elutasítja a címet, illeszd be az alkalmazás szolgáltatójától kapott teljes HTTPS-címet. A beírt név az űrlapon marad.",
       "A Nessie megvizsgálja, hogyan csatlakozik az alkalmazás, és a fiók létrehozása előtt megmutatja a bejelentkezési adatokat.",
       "Válassza a <strong>Connect for you</strong> lehetőséget, vagy a <strong>Csatlakozás projekthez vagy csatornához</strong> lehetőséget, ha megosztott közönségnek állítja be, majd fejezze be a bejelentkezést."
     ],

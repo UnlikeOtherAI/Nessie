@@ -86,6 +86,7 @@
   "more_many": "{{count}} in più",
   "more_other": "{{count}} in più",
   "draft": "Bozza",
+  "draftJourneyNote": "Questo tragitto è una bozza. Apri il turno per pubblicarlo insieme ai suoi tragitti.",
   "draftNote": "Una bozza. Non è stato avvisato nessuno, e non occupa il tempo di nessuno finché non viene pubblicata.",
   "leads": "Coordina",
   "drives": "Guida",
@@ -219,6 +220,7 @@
     "done_one": "{{count}} turno copiato",
     "done_many": "{{count}} turni copiati",
     "done_other": "{{count}} turni copiati",
+    "unconfirmed": "Nessie non ha potuto confermare la copia per la settimana {{week}}. Controlla se ci sono già bozze in quella settimana prima di riprovare.",
     "asDrafts": "Sono bozze. Non è stato ancora avvisato nessuno."
   },
   "check": {
@@ -317,6 +319,7 @@
     "one": "Cliente",
     "gone": "Un cliente che non c’è più",
     "find": "Trova un cliente",
+    "failed": "Impossibile caricare alcuni risultati della ricerca clienti.",
     "none": "Nessun cliente con questo nome."
   },
   "bookable": {

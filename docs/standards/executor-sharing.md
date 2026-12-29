@@ -15,6 +15,16 @@ An executor belongs to the person who paired it. Pairing uses the current team
 and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
+
+In **Add a computer**, code lookup locks the submitted digits and a desktop
+connection locks the other setup actions. Sharing uses the same dialog lock
+until all writes finish. A refusal restores the controls with the outstanding choices intact.
+The last step needs both the resolved computer's sharing view and the team
+directory. Retry a failed read before offering changes. A reused connection can
+already have team, project or named grants. Offer **Only me for now** only to
+the sole owner. Recheck access before saving and after an uncertain write.
+Skip existing grants, including administrators, and leave role changes to **People**.
+
 The Computers list's Access column says who can use each connection the
 reader administers, in words that are true — "Only you", "You and 2 people"
 (named people besides the reader, the owner counted for anyone else; projects
@@ -34,6 +44,9 @@ with (named only to a reader who may open that project) — from the
 `viewerAccess` every list read carries. The detail page's status line says
 whose a computer is and how the reader reaches it; the People tab names its
 exact audience.
+When the list reports a different access kind or authorisation revision,
+ask for sharing again. A refused read closes the menu, including any open
+choices. Restoring administration must leave the menu closed until opened again.
 
 The shared Computers table uses its available content width, including the
 space left by the sidebar and help rail. Below 48rem, access and active session

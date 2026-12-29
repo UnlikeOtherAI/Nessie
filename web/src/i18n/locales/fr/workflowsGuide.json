@@ -27,21 +27,23 @@
     "title": "Dessiner un workflow",
     "steps": [
       "Ouvrez <strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Flux de travail</strong> et choisissez <strong>Nouveau workflow</strong>.",
-      "Donnez-lui un nom dans le champ en haut.",
-      "Ajoutez la première étape à partir des vignettes à gauche du canevas, ou faites un clic droit sur le canevas. Sur un écran tactile, appuyez longuement. Un workflow commence en général par une étape de déclenchement.",
+      "Donnez-lui un nom dans le champ en haut. Si vous quittez la page avant de créer le flux de travail, ouvrez de nouveau un flux dans la même équipe et le même navigateur pour retrouver votre brouillon.",
+      "Ajoutez la première étape à partir des vignettes à gauche du canevas, ou faites un clic droit sur le canevas. Sur un écran tactile, appuyez longuement. Pour commencer par un déclencheur, choisissez <strong>Déclencheurs</strong>, puis le type de déclencheur.",
       "Ajoutez l’étape suivante avec le <strong>+</strong> de la sortie de l’étape précédente. La nouvelle étape est placée après elle et reliée.",
-      "Sélectionnez une étape pour ouvrir les <strong>Réglages de l’étape</strong>. Donnez-lui un <strong>Nom</strong> et remplissez les champs de son type.",
-      "Choisissez <strong>Créer le workflow</strong>. Ensuite, le workflow s’enregistre automatiquement à mesure que vous le modifiez."
+      "Sélectionnez une étape pour ouvrir les <strong>Réglages de l’étape</strong>. Donnez-lui un <strong>Nom</strong> et remplissez les champs de son type. Le numéro de chaque condition JMESPath indique le résultat et le bouton de suppression qui lui correspondent. Sur le Web, accédez au nom de l’étape avec la touche Tab, puis appuyez sur Entrée ou sur la barre d’espace pour ouvrir ses paramètres.",
+      "Choisissez <strong>Créer le workflow</strong>. Ensuite, le workflow s’enregistre automatiquement à mesure que vous le modifiez. Lorsque vous quittez l’éditeur, Nessie envoie les modifications en attente. Si la connexion est interrompue pendant l’enregistrement, choisissez Réessayer pour enregistrer sans lancer le workflow."
     ],
     "items": [
-      "<strong>Liaisons :</strong> faites glisser depuis la sortie d’une étape vers l’étape suivante. Chaque étape doit faire partie d’une seule chaîne. Une étape n’a qu’une liaison de sortie, sauf un classificateur, qui en a une pour chaque résultat. Les branches ne peuvent pas se rejoindre et la chaîne ne peut pas boucler.",
+      "<strong>Liaisons :</strong> faites glisser depuis la sortie d’une étape vers l’étape suivante. Sur le Web, vous pouvez aussi sélectionner la sortie, puis l’entrée de l’étape suivante, d’un clic, d’un toucher ou avec la touche Entrée ou Espace. Appuyez sur Échap pour annuler. Chaque étape doit faire partie d’une seule chaîne. Une étape n’a qu’une liaison de sortie, sauf un classificateur, qui en a une pour chaque résultat. Les branches ne peuvent pas se rejoindre et la chaîne ne peut pas boucler. Pour les scores, la première plage commence toujours à 0. L’ajout d’une plage divise la dernière qui peut accueillir une nouvelle valeur de départ.",
       "<strong>Se déplacer :</strong> <strong>Sélectionner (V)</strong> déplace les étapes et <strong>Déplacer (H)</strong> fait glisser le canevas. <strong>Afficher toutes les étapes</strong> ajuste tout le workflow à l’écran.",
       "<strong>Retirer une étape :</strong> sélectionnez-la et choisissez <strong>Retirer l’étape</strong>, ou appuyez sur Supprimer. Nessie demande confirmation, car il n’y a pas d’annulation.",
       "<strong>Dans les applications pour téléphone :</strong> faites glisser une étape pour la déplacer. Pour relier deux étapes, touchez la sortie de la première et choisissez la suivante dans la liste."
     ],
     "after": [
-      "Si quelqu’un d’autre enregistre le même workflow pendant que vous le modifiez, l’en-tête affiche <strong>Une autre personne a enregistré ce workflow. Votre canevas est conservé.</strong> Choisissez <strong>Garder la mienne</strong> pour enregistrer le vôtre, ou <strong>Prendre leur version</strong> pour charger le leur.",
-      "Vous pouvez aussi demander à votre assistant personnel de rédiger un workflow, puis de l’ouvrir ici."
+      "Si quelqu’un d’autre enregistre le même workflow pendant que vous le modifiez, l’en-tête affiche <strong>Une autre personne a enregistré ce workflow. Votre canevas est conservé.</strong> Choisissez <strong>Garder la mienne</strong> pour enregistrer le vôtre, ou <strong>Prendre leur version</strong> pour charger le leur. Les deux choix figurent dans l’avertissement. Conserver vos modifications remplace la version plus récente. Si un flux de travail enregistré ne se charge pas, réessayez pour afficher ses étapes. Si vous chargez la version de l’autre personne, le nom et les étapes du flux de travail qu’elle a enregistrés remplacent vos modifications.",
+      "Vous pouvez aussi demander à votre assistant personnel de rédiger un workflow, puis de l’ouvrir ici.",
+      "Sur le Web, si vous annulez une modification qui n’a pas pu être enregistrée puis la rétablissez, Réessayer réapparaît.",
+      "Sur le web, si vous revenez en arrière pendant que Nessie crée le flux de travail, l’éditeur reste fermé. Les modifications ultérieures restent dans votre brouillon."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Pour transmettre un résultat d’une étape à la suivante, utilisez <strong>Utiliser la sortie d’une étape précédente</strong> ou collez dans un champ un jeton tel que <code>steps.STEP.output.result</code> entre doubles accolades. Nessie le remplit lorsque l’exécution démarre.",
-      "Les workflows importés peuvent aussi contenir une étape <strong>Lancement d’environnement</strong>."
+      "Les workflows importés peuvent aussi contenir une étape <strong>Lancement d’environnement</strong>.",
+      "Dans une étape de transformation, choisissez un champ de l’échantillon pour voir sa valeur. Laissez Source vide pour insérer le chemin complet. Si vous indiquez la sortie d’une étape précédente comme source, le chemin commence à cette sortie."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Pour <strong>Choisir une option</strong>, nommez de deux à seize résultats et indiquez quand choisir chacun. Réglez la <strong>Confiance minimale (%)</strong> pour envoyer les réponses douteuses vers <strong>Pas sûr</strong>. À 0, la meilleure supposition est toujours retenue.",
       "Pour <strong>Oui ou non</strong>, réglez <strong>Oui à partir de (%)</strong> et, si cela aide, décrivez ce qui compte comme oui et comme non.",
       "Pour <strong>Score</strong>, décrivez l’<strong>Échelle</strong> en deux à dix niveaux, du plus bas au plus haut, puis répartissez de 0 à 100 en jusqu’à huit <strong>Plages</strong>.",
-      "Pour chaque résultat, choisissez <strong>Continuer sur son propre chemin</strong> ou <strong>S’arrêter ici</strong>. Au moins un doit continuer.",
+      "Pour chaque résultat, choisissez <strong>Continuer sur son propre chemin</strong> ou <strong>S’arrêter ici</strong>. Au moins un doit continuer. Les nouvelles options et plages de scores ignorent les noms déjà utilisés.",
       "Ajoutez des étapes après chaque résultat avec son propre <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Corriger une exécution échouée ou bloquée",
     "steps": [
-      "Choisissez <strong>Que s’est-il passé ?</strong> dans la liste des workflows, ou ouvrez l’exécution depuis son installation.",
+      "Choisissez <strong>Que s’est-il passé ?</strong> dans la liste des workflows, ou ouvrez l’exécution depuis son installation. Si un lien vers une exécution ou le plan d’un ticket ne s’ouvre pas, réessayez. Lorsque vous fermez l’exécution, son identifiant disparaît de l’adresse du navigateur.",
       "Lisez l’erreur de l’exécution et celle de l’étape en échec. <strong>Entrée</strong> et <strong>Sortie</strong> montrent ce que l’étape a reçu et renvoyé.",
       "Corrigez la cause, puis choisissez <strong>Réessayer</strong>. Nessie lance une nouvelle exécution et indique de quelle exécution il s’agit d’une nouvelle tentative."
     ],
@@ -146,7 +149,8 @@
       "<strong>Ignorer</strong> passe au-dessus d’une étape en attente ou bloquée."
     ],
     "after": [
-      "Ces commandes sont réservées aux propriétaires et administrateurs de l’organisation. Une exécution qui échoue avec <strong>Ce processus s’exécute en tant que service. Une personne doit lancer le processus pour que cette étape de l’agent puisse s’exécuter.</strong> a été lancée automatiquement : choisissez <strong>Lancer</strong> pour l’exécuter avec vos propres droits."
+      "Ces commandes sont réservées aux propriétaires et administrateurs de l’organisation. Une exécution qui échoue avec <strong>Ce processus s’exécute en tant que service. Une personne doit lancer le processus pour que cette étape de l’agent puisse s’exécuter.</strong> a été lancée automatiquement : choisissez <strong>Lancer</strong> pour l’exécuter avec vos propres droits.",
+      "Quand vous suspendez ou annulez une exécution, les boutons d’approbation disparaissent. Choisissez <strong>Actualiser l’exécution</strong> pour vérifier son état."
     ]
   },
   "transfer": {

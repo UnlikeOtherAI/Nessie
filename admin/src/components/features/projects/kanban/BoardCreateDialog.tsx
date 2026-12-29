@@ -47,15 +47,17 @@ export const BoardCreateDialog = ({
     setIconEmoji(null)
     setColumnSource(DEFAULT_COLUMNS)
     setError(null)
+    setAttempted(false)
     onClose()
   }
 
   const submit = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
+    if (createBoard.isPending) return
     setAttempted(true)
+    setError(null)
     const trimmed = name.trim()
     if (!trimmed) return
-    setError(null)
     createBoard.mutate(
       {
         name: trimmed,
@@ -65,7 +67,7 @@ export const BoardCreateDialog = ({
           : { copyColumnsFromBoardId: columnSource }),
       },
       {
-          onError: () => setError(t('boards.create.error')),
+        onError: () => setError(t('boards.create.error')),
         onSuccess: (board) => {
           onCreated(board)
           close()
@@ -77,6 +79,7 @@ export const BoardCreateDialog = ({
   return (
     <Dialog
       description={t('boards.create.description')}
+      dismissDisabled={createBoard.isPending}
       onClose={close}
       open={open}
       title={t('boards.create.title')}
@@ -96,6 +99,7 @@ export const BoardCreateDialog = ({
             />
             <Input
               autoFocus
+              disabled={createBoard.isPending}
               onChange={(event) => setName(event.target.value)}
               placeholder={t('boards.create.placeholder')}
               value={name}
@@ -106,6 +110,7 @@ export const BoardCreateDialog = ({
         <FormField label={t('boards.columns.title')}>
           <Select
             aria-label={t('boards.create.startingColumns')}
+            disabled={createBoard.isPending}
             onChange={(event) => setColumnSource(event.target.value)}
             value={columnSource}
           >
@@ -121,7 +126,7 @@ export const BoardCreateDialog = ({
         <FormError>{error ?? undefined}</FormError>
 
         <div className="flex justify-end gap-2">
-          <button className="admin-button" onClick={close} type="button">
+          <button className="admin-button" disabled={createBoard.isPending} onClick={close} type="button">
             {t('common.cancel')}
           </button>
           <button

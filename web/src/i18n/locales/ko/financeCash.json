@@ -114,8 +114,8 @@
     "title": "영수증 보관하고 지출 기록하기",
     "steps": [
       "<strong>재무</strong> › <strong>영수증</strong>을 열고 <strong>영수증 추가</strong>를 고르세요.",
-      "<strong>파일 선택</strong>으로 <strong>원본 파일</strong>을 첨부하세요. XML, PDF, JPEG 또는 PNG이며 최대 10MiB입니다. 휴대폰에서는 <strong>영수증 사진 찍기</strong>를 쓸 수 있습니다. 날짜와 합계가 잘 보이는지 확인하세요.",
-      "원하면 <strong>영수증 정보 읽기</strong>를 골라 상호, 날짜, 통화, 합계, 인쇄된 부가세를 채울 수 있습니다. 팀의 모델을 사용하며, 비용이 들 수 있고 XML에서는 작동하지 않습니다. 각 값을 확인하세요.",
+      "<strong>파일 선택</strong>으로 <strong>원본 파일</strong>을 첨부하세요. XML, PDF, JPEG 또는 PNG이며 최대 10MiB입니다. 휴대폰에서는 <strong>영수증 사진 찍기</strong>를 쓸 수 있습니다. 날짜와 합계가 잘 보이는지 확인하세요. 파일을 선택하거나 사진을 찍으면 아직 아무것도 입력하지 않았어도 웹 앱에서 변경 사항을 버리기 전에 확인을 요청합니다.",
+      "원하면 <strong>영수증 정보 읽기</strong>를 골라 상호, 날짜, 통화, 합계, 인쇄된 부가세를 채울 수 있습니다. 팀의 모델을 사용하며, 비용이 들 수 있고 XML에서는 작동하지 않습니다. 각 값을 확인하세요. 스캔한 통화가 선택한 통화와 다르면 합계와 부가가치세를 직접 입력하세요.",
       "영수증에 적힌 <strong>설명</strong>, <strong>날짜</strong>, <strong>통화</strong>, <strong>금액</strong>과, 있다면 <strong>저장된 공급업체</strong>와 기타 정보를 입력하고 저장하세요. 파일이 이미 보관되어 있으면 <strong>보관된 영수증 열기</strong>를 고르세요.",
       "저장된 영수증을 열고 <strong>지출 기록</strong>을 고르세요. 영수증 통화와 같은 <strong>계정</strong>과 <strong>결제일</strong>을 고르세요. 지출이 기록되고 영수증은 <strong>기록됨</strong>으로 옮겨집니다."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "<strong>재무</strong> › <strong>내 급여 및 경비</strong>를 열고, <strong>영수증</strong>에서 <strong>영수증 추가</strong>를 고르세요.",
-      "파일을 첨부하고 세부 정보를 입력하세요. <strong>누가 결제했나요?</strong> 아래에서 <strong>제가 직접 결제했습니다</strong> 또는 <strong>회사(카드 또는 계정)</strong>를 고르세요.",
+      "파일을 첨부하고 세부 정보를 입력하세요. <strong>누가 결제했나요?</strong> 아래에서 <strong>제가 직접 결제했습니다</strong> 또는 <strong>회사(카드 또는 계정)</strong>를 고르세요. 스캔한 통화가 선택한 통화와 다르면 합계와 부가가치세를 직접 입력하세요.",
       "<strong>기장으로 보내기</strong>를 고르세요. 영수증에 <strong>기장으로 전송됨</strong>이 표시되고, 이어서 <strong>수락됨</strong> 또는 <strong>돌려보내짐</strong>이 표시됩니다.",
       "돌려보내졌다면 고친 다음 <strong>기장으로 보내기</strong>를 다시 고르세요. <strong>이전 제출 내역</strong>에는 이전 세부 정보와 사유가 나타납니다. 원본 파일은 계속 첨부되어 있습니다."
     ],
@@ -176,7 +176,7 @@
     "title": "확인되지 않은 저장이 완료되었는지 확인하기",
     "steps": [
       "<strong>재무</strong> › <strong>월말</strong>을 열고 <strong>재무 작업 찾기</strong>를 고르세요.",
-      "<strong>작업 키</strong>를 입력하거나, 확인되지 않은 저장 목록에서 키 하나를 고르세요.",
+      "<strong>작업 키</strong>를 입력하거나, 확인되지 않은 저장 목록에서 키 하나를 고르세요. 다른 작업의 링크를 열면 이전 결과 대신 해당 작업의 결과가 표시됩니다.",
       "<strong>기록 검색</strong>을 고르세요. 재무는 언제 기록되었는지 보여 주며, <strong>기록 열기</strong>가 함께 나타나거나 작업을 사용할 수 없다고 알려 줍니다."
     ],
     "after": [

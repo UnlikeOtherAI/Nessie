@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an HTML preview in Docs",
+  "changes": [
+    "If an HTML file fails to load on the web, press Retry to open it again in place. Full-size preview becomes available once the file loads."
+  ]
+}

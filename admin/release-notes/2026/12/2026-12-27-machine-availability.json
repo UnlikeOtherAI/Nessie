@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Save computer availability settings independently",
+  "changes": [
+    "In Dev on the web, you can change when a computer runs builds while you correct the session limit or working hours. If a save fails, you can retry it."
+  ]
+}

@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Ühenda teenus rakendustes Apps",
     "steps": [
-      "Otsi rakenduste lehe ülaosas. Ava <strong>Apps › Public store</strong> ja otsi teenust. Kui usaldusväärne teenusepakkuja andis kaug-MCP aadressi, vali <strong>Add a custom app</strong>, kleebi HTTPS-i URL väljale <strong>App address</strong> ja vali <strong>Add app</strong>.",
-      "Vali rakenduse kirjes <strong>Connect for you</strong>, et seda enda vestlustes kasutada. Kui rakendus pakub valikut <strong>Connect for a project or channel</strong>, vali see selle projekti või kanali ühenduse seadistamiseks.",
+      "Otsi rakenduste lehe ülaosas. Ava <strong>Apps › Public store</strong> ja otsi teenust. Kui usaldusväärne teenusepakkuja andis kaug-MCP aadressi, vali <strong>Add a custom app</strong>, kleebi HTTPS-i URL väljale <strong>App address</strong> ja vali <strong>Add app</strong>. Kui rakendus ei avane, vali <strong>Proovi uuesti</strong>, et laadida selle andmed uuesti ilma kontot ühendamata.",
+      "Vali rakenduse kirjes <strong>Connect for you</strong>, et seda enda vestlustes kasutada. Kui rakendus pakub valikut <strong>Connect for a project or channel</strong>, vali see selle projekti või kanali ühenduse seadistamiseks. Rakenduse kasutamiseks projektitahvli allikana vali tahvel. Kui loendit ei õnnestu laadida, vali <strong>Proovi uuesti</strong>.",
       "Vaata ühendus üle ja lõpeta teenusepakkuja sisselogimine. Kui rakendus küsib võtit, vali <strong>Add the key</strong> ja sisesta see väljale <strong>API key or token</strong>. Nessie salvestab võtme krüptitult ega kuva seda enam.",
       "Projekti- või kanaliühenduse puhul kasuta valikut <strong>Agents with access</strong>, et valida, millised agendid seda kasutada võivad."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Paranda teenusühendus või katkesta see",
     "items": [
+      "Ava kohandatud rakenduses <strong>Halda → Ühendusviis</strong>. Nessie salvestab sinu viimase valiku. Kui laadimine või salvestamine ebaõnnestub, vali <strong>Proovi uuesti</strong>.",
       "Kui teenusepakkuja aken blokeeriti, vali ühendusdialoogis <strong>Open sign-in ↗</strong>. Logi sisse kontoga, mida kavatsesid ühendada.",
       "Kui ühendus ütleb <strong>Needs reconnecting</strong>, ava see rakenduse lehel ja vali <strong>Reconnect</strong>. Lõpeta teenusepakkuja sisselogimine või anna küsimise korral uus võti.",
-      "Konto edasise kasutamise peatamiseks rakenduse kaudu ava ühendus ja vali <strong>Disconnect</strong>."
+      "Kui vestluse ühenduskaart ei värskene, vali oleku kontrollimiseks <strong>Proovi uuesti</strong>. Võtit ei saadeta ega rutiine jätkata teist korda.",
+      "Konto edasise kasutamise peatamiseks rakenduse kaudu ava ühendus ja vali <strong>Disconnect</strong>.",
+      "Enne valiku <strong>Eemalda kõik kontod</strong> kinnitamist kontrolli loendit. Kui loend muutub, sulgub kinnitusaken. Enne uuesti proovimist vaata üle kontod, mis on veel ühendatud."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Kõik rakendused, mida Nessie toetab",
       "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud.",
-      "audience": "Rakenduse ühendamisel vali, kes saab kontot kasutada. Kohandatud valikuga saad lisada inimesi, projekte või kõik projektid. Hiljem saad juurdepääsu muuta rakenduse kontode vahekaardil.",
+      "audience": "Rakenduse ühendamisel vali, kes saab kontot kasutada. Kohandatud valikuga saad lisada inimesi, projekte või kõik projektid. Hiljem saad juurdepääsu muuta rakenduse kontode vahekaardil. Teise projekti või kanali valimiseks kasuta juurdepääsuvalikute all olevat loendit.",
       "accounts": "Iga rakendus võib hoida nii palju ühendatud kontosid, kui vajad, isegi sama sihtrühma piires. Sisesta ühendamisel valikuline konto silt — näiteks Test või Toodang — või muuda seda hiljem valikuga Muuda sihtrühma. Teenuste Odoo, Google Analytics, Stripe ja Fermentea puhul on igal kontol jaotises <strong>Accounts</strong> ka lüliti <strong>Basic tools</strong> ja <strong>Full toolset</strong> vahel: Basic annab agentidele igapäevased tööriistad ja Full lisab kõik toimingud, mida teenus dokumenteerib.",
-      "required": "Iga liige ühendab iga nõutava rakenduse jaoks isikliku konto. Meeskonna administraatorid saavad nõuda rakendust meeskonnale. Organisatsiooni administraatorid saavad seda nõuda ka organisatsioonile või projektile. Sisselogimisel või pärast värskendamist vali iga nõutava rakenduse kõrval Ühenda. Madalama prioriteedinumbriga read tulevad esimesena. Vaata, mida iga inimene ühendab ja kuhu, jaotisest <connections>Ühendused</connections>."
+      "required": "Iga liige ühendab iga nõutava rakenduse jaoks isikliku konto. Meeskonna administraatorid saavad nõuda rakendust meeskonnale. Organisatsiooni administraatorid saavad seda nõuda ka organisatsioonile või projektile. Sisselogimisel või pärast värskendamist vali iga nõutava rakenduse kõrval Ühenda. Madalama prioriteedinumbriga read tulevad esimesena. Vaata, mida iga inimene ühendab ja kuhu, jaotisest <connections>Ühendused</connections>. Kui rakendus ei avane, vali Proovi uuesti, et laadida selle andmed kontot ühendamata."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Ava <strong>Apps</strong> ja vali <strong>Lisa kohandatud rakendus</strong>.",
-      "Kleebi turvaline aadress väljale <strong>Rakenduse aadress</strong>, anna sellele soovi korral <strong>Nimi</strong> ja vali <strong>Lisa rakendus</strong>.",
+      "Kleebi turvaline aadress väljale <strong>Rakenduse aadress</strong>, anna sellele soovi korral <strong>Nimi</strong> ja vali <strong>Lisa rakendus</strong>. Kui Nessie aadressi tagasi lükkab, kleebi rakenduse pakkujalt saadud täielik HTTPS-aadress. Sisestatud nimi jääb vormile alles.",
       "Nessie kontrollib, kuidas rakendus ühendub, ja näitab sulle sisselogimise üksikasju enne konto loomist.",
       "Vali <strong>Connect for you</strong> või <strong>Ühenda projekti või kanali jaoks</strong>, kui seadistad selle jagatud kasutajaskonnale, ning lõpeta sisselogimine."
     ],

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep editing a conversation title while it saves",
+  "changes": [
+    "On the web, saving a title twice in quick succession keeps the last name you submitted. A slow save leaves newer edits and other conversations alone.",
+    "When you use an input method, Enter and Esc act on the suggested text before they save or cancel a rename."
+  ]
+}

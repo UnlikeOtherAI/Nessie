@@ -34,7 +34,9 @@ struct AdminComputerAgents: View {
       }
       if data.canManage {
         AdminComputerLoad(
-          id: "agents:\(actions.revision)", load: { try await AdminComputerGrants.read(session, data.id) }
+          id: "agents:\(data.id):\(actions.revision)",
+          failure: adminText("computerPage.agentsLoadFailed"), retainOnFailure: false,
+          load: { try await AdminComputerGrants.read(session, data.id) }
         ) { grants in
           list(grants["agents"].items)
         }

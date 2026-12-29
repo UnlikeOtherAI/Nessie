@@ -25,7 +25,7 @@ import type { ConversationRenameDoorway } from '../rename-conversation'
 import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { agentPageHeaderActions } from '../agent-page-doorway'
-import { resolveUserDmLabel } from '../channel-header-presentation'
+import { channelComposerPlaceholder } from '../channel-header-presentation'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../../../facades/agents/conversations/conversation-presentation'
 import { ChannelOverlays } from './ChannelOverlays'
@@ -81,17 +81,15 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     activeChannel, channelId, dashboardId, isComposeRoute, location, navigate,
     phoneLayout, redirect, searchParams, threadId, toolId,
   } = route
-  // Not `useAgents()`: a global agent is placeable in an ordinary channel, and
-  // `GET /api/v1/agents` omits every system-managed row — so Details' Agents,
-  // the roster and the @mention typeahead would each have been blind to one
-  // that is standing right there. See `useChannelPlaceableAgents`.
+  // The roster and mentions need global agents too. The ordinary agent list omits them.
   const {
     data: agents = [],
     isPending: agentsPending,
     systemAgentsPending,
   } = useChannelPlaceableAgents()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const { data: allUsers = [] } = useUsers()
+  const usersQuery = useUsers()
+  const { data: allUsers = [] } = usersQuery
 
   const isPersonalAssistantActiveChannel = isPersonalAssistantChannel(activeChannel)
   const isExternalAgentActiveChannel = isExternalAgentChannel(activeChannel)
@@ -109,10 +107,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   const { data: personalAssistantState, isPending: personalAssistantPending } =
     usePersonalAssistant(isPersonalAssistantActiveChannel)
   const { conversationRecord, workThread } = posting
-  // The agent this conversation is *with*, resolved from the record's id. The
-  // placeable-agent list answers for every ordinary and global agent; the
-  // Personal Assistant is absent from it (it is system-managed), so its own
-  // facade answers for its DM — the same two sources `conversationAgent` uses.
+  // The Personal Assistant has its own directory and is absent from the placeable-agent list.
   const conversationThreadAgent = inConversation && conversationRecord
     ? agentMap.get(conversationRecord.agentId)
       ?? (personalAssistantState?.agent?.id === conversationRecord.agentId
@@ -190,6 +185,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     activeChannel,
     conversationAgent,
     holdsConversations: conversationsColumnShown || conversationsTabAvailable || conversationsInSidebar,
+    messagesVisible: visibleActiveTab === 'messages',
     threadRoute: Boolean(threadId),
   })
   const {
@@ -214,7 +210,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     selfConversation: isSelfConversation(activeChannel, me?.user.id ?? null),
     toolId,
   })
-  const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
+  const titleFavorite = useChannelTitleFavorite({ activeChannel, conversationAgent, personalAssistantAgent })
   const openRoute = (path: string) => { void navigate(path) }
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
@@ -286,17 +282,10 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     threadId,
     visibleActiveTab,
   })
-  // In a conversation the message reaches exactly one agent — that is what a
-  // conversation is — so the placeholder names it rather than the room. While a
-  // run works the surface says what a message does to it (`useFeedSteering`).
-  const dmDisplayName = resolveUserDmLabel(activeChannel, allUsers, me?.user)
-  const composePlaceholder = scope?.placeholder ?? (inConversation && conversationThreadAgent
-    ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
-    : isPersonalAssistantConversation
-      ? t('channels.messagePersonalAssistant')
-      : activeChannel?.type === 'dm'
-        ? t('channels.messageRecipient', { recipient: dmDisplayName ?? activeChannel.label })
-        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') }))
+  const composePlaceholder = scope?.placeholder ?? channelComposerPlaceholder({
+    channel: activeChannel, conversationAgent, threadAgent: conversationThreadAgent,
+    personalAssistant: isPersonalAssistantConversation, users: allUsers, viewer: me?.user, t,
+  })
 
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.
@@ -304,7 +293,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     onClose: onRouteBack,
     activeChannel,
     agents,
-    allUsers,
+    usersQuery,
     boundAgents,
     channelUsers,
     chatToolAgents,
@@ -380,13 +369,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
             externalAgentIdentity={externalAgentIdentity}
             feedItems={messageSurface.feedItems}
             feedScroll={messageSurface.feedScroll}
-            messageHistory={{
-              initialQuery: messageSurface.messagesQuery,
-              hasOlder: Boolean(messageSurface.hasOlderThreadMessages),
-              isLoadingOlder: messageSurface.isLoadingOlderThreadMessages,
-              olderLoadFailed: messageSurface.olderThreadMessagesFailed,
-              retryOlder: messageSurface.feedScroll.loadOlder,
-            }}
+            messageHistory={{ initialQuery: messageSurface.messagesQuery, ...messageSurface.history }}
             isConversationSurface={isConversationSurface}
             isExternalAgentConversation={isExternalAgentActiveChannel}
             ticketsProjectId={ticketsProjectId}
@@ -425,6 +408,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
         </div>
 
         <ChannelOverlays replyNotice={posting.replyNotice}
+          canPostToThread={messageSurface.canPostToThread}
           composerDialogs={<>{messageSurface.executorLauncher.dialog}{messageSurface.kelpieComposer.dialog}</>}
           detailsSheet={details.sheet}
           chatToolDock={selectedAgent || selfBrowser ? {
@@ -466,36 +450,26 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
           isPersonalAssistantConversation={isPersonalAssistantConversation}
           me={me}
           mentionEntities={messageSurface.mentionEntities}
-          oversizePaste={messageSurface.oversizePaste}
+          oversizeDialog={messageSurface.composer.oversizeDialog}
           pendingMessages={messageSurface.pendingMessages}
           renderContent={messageSurface.renderContent}
           replyThread={messageSurface.replyThread}
           selectedMessageAgent={selectedMessageAgent}
           selectedMessageUser={selectedMessageUser}
           threadMessages={messageSurface.threadMessages}
-          threadMessageHistory={{
-            hasOlder: Boolean(messageSurface.hasOlderThreadMessages),
-            isLoadingOlder: messageSurface.isLoadingOlderThreadMessages,
-            olderLoadFailed: messageSurface.olderThreadMessagesFailed,
-            retryOlder: messageSurface.feedScroll.loadOlder,
-          }}
+          threadMessageHistory={messageSurface.history}
           threadMessageLoader={{
-            failed: messageSurface.olderThreadMessagesFailed,
-            hasMore: Boolean(messageSurface.hasOlderThreadMessages),
-            isLoading: messageSurface.isLoadingOlderThreadMessages,
+            failed: messageSurface.history.olderLoadFailed,
+            hasMore: messageSurface.history.hasOlder,
+            isLoading: messageSurface.history.isLoadingOlder,
             itemCount: messageSurface.threadMessages.length,
             loadMore: () => messageSurface.fetchOlderThreadMessages({ cancelRefetch: false }),
             pageCount: messageSurface.threadMessagePageCount,
           }}
           threadPendingMessages={messageSurface.threadPendingMessages}
           token={token}
-          onCancelOversizePaste={() => messageSurface.setOversizePaste(null)}
           onCloseSelectedAgent={() => setSelectedMessageAgent(null)}
           onCloseSelectedUser={() => setSelectedMessageUser(null)}
-          onInsertTrimmed={(trimmed) => {
-            messageSurface.setOversizePaste(null)
-            messageSurface.composer.mentionRef.current?.insertText(trimmed)
-          }}
           onCloseCallerDialog={onCloseCallerDialog}
           onCloseStartCallFailure={onCloseStartCallFailure}
           onFinishCall={onFinishCall}

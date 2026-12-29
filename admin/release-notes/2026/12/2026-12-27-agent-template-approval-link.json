@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review proposed templates from the approval card",
+  "changes": [
+    "Open to-dos takes you to the proposing agent’s To-dos tab. You can check the draft before you answer the request in the conversation."
+  ]
+}

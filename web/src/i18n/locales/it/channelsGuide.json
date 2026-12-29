@@ -56,44 +56,48 @@
   "write": {
     "title": "Scrivi e reagisci ai messaggi",
     "steps": [
-      "Apri il canale e scrivi nella casella dei messaggi.",
+      "Apri il canale e scrivi nella casella dei messaggi. Se il messaggio è troppo lungo, puoi tenere solo la parte che rientra nel limite. Rileggilo prima di inviarlo.",
       "Premi Invio per inviare, oppure premi <strong>Invia messaggio</strong>. Maiusc e Invio insieme vanno a capo."
     ],
     "items": [
-      "<strong>Menziona qualcuno.</strong> Digita @ e scegli una persona o un agente. Usa le frecce su e giù per scorrere l’elenco, Invio o Tab per scegliere, ed Esc per chiuderlo. Vedi <mention>cosa succede quando non sono nel canale</mention>.",
+      "<strong>Menziona qualcuno.</strong> Digita @ e scegli una persona o un agente. Usa le frecce su e giù per scorrere l’elenco, Invio o Tab per scegliere, ed Esc per chiuderlo. Vedi <mention>cosa succede quando non sono nel canale</mention>. Subito dopo aver inviato un messaggio, puoi digitare @ per scegliere chi menzionare nel successivo. Sul web, la bozza conserva le menzioni che hai scelto anche se ricarichi la pagina.",
       "<strong>Menziona un canale.</strong> Digita # e scegli un canale.",
-      "<strong>Allega file.</strong> Premi <strong>Allega file</strong>, trascina i file nella conversazione o incolla uno screenshot.",
-      "<strong>Reagisci.</strong> Premi <strong>Aggiungi reazione emoji</strong> su un messaggio. Premi una reazione sotto il messaggio per aggiungere la tua o toglierla."
+      "<strong>Allega file.</strong> Premi <strong>Allega file</strong>, trascina i file nella conversazione o incolla uno screenshot. Sul web, se il testo che incolli è troppo lungo, scegli Invia come file. Ciò che avevi già scritto rimane nella casella del messaggio. Puoi annullare l’invio mentre il file viene caricato. Se durante il caricamento la conversazione diventa di sola lettura, il file non verrà inviato.",
+      "<strong>Reagisci.</strong> Premi <strong>Aggiungi reazione emoji</strong> su un messaggio. Premi una reazione sotto il messaggio per aggiungere la tua o toglierla. In una conversazione di sola lettura puoi vedere il numero di reazioni, ma non puoi aggiungere o rimuovere la tua."
     ],
     "after": [
-      "Se un agente che menzioni non è nel canale, non risponde finché non viene aggiunto. Nessie propone di aggiungerlo e di rispondere."
+      "Se un agente che menzioni non è nel canale, non risponde finché non viene aggiunto. Nessie propone di aggiungerlo e di rispondere. Sul web, riapri il pannello dello stesso agente nella stessa conversazione per completare una bozza o riprovare a inviare un messaggio. Quando Nessie aggiunge il nome dell’agente, le persone con lo stesso nome non ricevono notifiche. Se menzioni più agenti, aggiungili uno alla volta."
     ]
   },
   "change": {
     "title": "Modifica o elimina un messaggio",
     "text": [
-      "Passa sopra un messaggio per vederne le azioni, o apri il suo menu su uno schermo touch. Puoi anche <strong>Copia messaggio</strong>, <strong>Copia il link al messaggio</strong> e, se sei membro, <strong>Segna come non letto</strong>."
+      "Passa sopra un messaggio per vederne le azioni, o apri il suo menu su uno schermo touch. Puoi anche <strong>Copia messaggio</strong>, <strong>Copia il link al messaggio</strong> e, se sei membro, <strong>Segna come non letto</strong>.",
+      "Se contrassegni un messaggio come non letto, rimane tale quando arrivano nuovi messaggi mentre hai la conversazione aperta.",
+      "Il link a un messaggio apre la conversazione ed evidenzia il messaggio. Se apri un altro link durante il caricamento, Nessie ti porta all’ultimo messaggio che hai scelto."
     ],
     "steps": [
       "Sul tuo messaggio, premi <strong>Modifica messaggio</strong>.",
-      "Cambia il testo e premi <strong>Salva</strong>. Il messaggio viene segnato come modificato."
+      "Cambia il testo e premi <strong>Salva</strong>. Il messaggio viene segnato come modificato. Sul web, se il salvataggio non riesce, l’editor resta aperto. Il testo digitato durante il salvataggio rimane nella bozza."
     ],
     "after": [
       "Per rimuovere un tuo messaggio, premi <strong>Elimina messaggio</strong> e conferma con <strong>Elimina</strong>. Non si può annullare, e la conversazione mostra che il messaggio è stato eliminato.",
-      "Gli annunci che chiedono conferma, le risposte nelle schede degli agenti e le schede di ricerca non possono essere modificati. In un canale di sola lettura, solo le persone autorizzate a pubblicare annunci possono modificarli o eliminarli."
+      "Gli annunci che chiedono conferma, le risposte nelle schede degli agenti e le schede di ricerca non possono essere modificati. In un canale di sola lettura, solo le persone autorizzate a pubblicare annunci possono modificarli o eliminarli.",
+      "Se perdi il permesso di inviare messaggi, non puoi salvare le modifiche e l’eventuale finestra di conferma dell’eliminazione si chiude."
     ]
   },
   "threads": {
     "title": "Rispondi in un thread",
     "steps": [
       "Premi <strong>Rispondi nel thread</strong> su un messaggio. Si apre il pannello <strong>Thread</strong>.",
-      "Scrivi la tua risposta. Per mostrarla anche nel canale, spunta <strong>Invia anche a</strong> seguito dal nome del canale.",
-      "Invia la risposta. Una barra sotto il primo messaggio mostra quante risposte ci sono e quando è arrivata l’ultima."
+      "Scrivi la tua risposta. Per mostrarla anche nel canale, spunta <strong>Invia anche a</strong> seguito dal nome del canale. La scelta viene salvata con la bozza e la casella si deseleziona dopo l’invio della risposta.",
+      "Invia la risposta. Una barra sotto il primo messaggio mostra quante risposte ci sono e quando è arrivata l’ultima. Se la consegna non è confermata, riprova a inviare la risposta alle stesse persone. Sul web, una conferma di consegna in ritardo non cancella la bozza successiva e non riapre una chat che hai chiuso."
     ],
     "items": [
       "Segui un thread appena scrivi il primo messaggio, rispondi o vieni menzionato.",
-      "Per vedere insieme i tuoi thread, apri <strong>Posta in arrivo</strong> e poi <strong>Discussioni</strong>. Puoi mostrare solo <strong>Solo non letti</strong>, premere <strong>Segna tutto come letto</strong> o <strong>Segna come letto</strong>, e premere <strong>Apri thread</strong>.",
-      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre.",
+      "Per vedere insieme i tuoi thread, apri <strong>Posta in arrivo</strong> e poi <strong>Discussioni</strong>. Puoi mostrare solo <strong>Solo non letti</strong>, premere <strong>Segna tutto come letto</strong> o <strong>Segna come letto</strong>, e premere <strong>Apri thread</strong>. Se un thread non si carica, puoi riprovare senza uscire dalla pagina. Seleziona il numero di risposte precedenti per aprire l’intero thread. Su iOS e Android, se leggi tutte le risposte su un altro dispositivo, l’elenco delle discussioni non lette si svuota quando si aggiorna.",
+      "Se vedi le discussioni ma i canali non sono stati caricati, scegli «Riprova» sopra l’elenco. I campi di risposta ricompariranno dove puoi rispondere.",
+      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre. Per rispondere nella discussione di lavoro di un ticket, devi poter modificare la bacheca a cui appartiene.",
       "In un canale pubblico del progetto, avvia una nuova discussione per aggiornare un ticket non correlato. Rispondi nella discussione originale se all’agente servono risposte precedenti che richiedono l’accesso a Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Invia un messaggio diretto",
     "steps": [
       "Premi <strong>Crea</strong> e scegli <strong>Messaggio</strong>. Si apre la pagina <strong>Nuovo messaggio</strong>.",
-      "In <strong>A</strong>, cerca persone o agenti e scegli quelli giusti.",
+      "In <strong>A</strong>, cerca persone o agenti e scegli quelli giusti. Sul web, l’avviso che manca un destinatario scompare appena ne scegli uno. La bozza rimane intatta. Se non trovi risultati, prova a digitare solo una parte del nome.",
       "Scrivi il messaggio e invialo. La conversazione compare sotto <strong>Messaggi diretti</strong>."
     ],
     "items": [
-      "Scegli una persona per una conversazione one-to-one, più persone per un gruppo, oppure nessuno per una nota a te stesso.",
+      "Sul web, premi Tab per passare a un suggerimento e Invio per selezionarlo. Torna al campo dei destinatari per proseguire la ricerca. Se la tastiera propone più caratteri, conferma prima il carattere. Premi di nuovo Invio per scegliere il destinatario.",
+      "Se scegli un agente dal menu @, non tagghi anche una persona con lo stesso nome.",
+      "Se la chat non si apre prima dell’invio, puoi ancora modificare il messaggio e i destinatari. Se l’elenco dei destinatari non si carica, puoi riprovare senza perdere la bozza.",
+      "Se l’invio non è confermato, riapri <strong>Nuovo messaggio</strong> sullo stesso dispositivo e riprova. I destinatari rimangono gli stessi.",
+      "Scegli una persona per una conversazione privata, più persone per un gruppo o il tuo nome per scriverti una nota. Sul web puoi accorciare una bozza lunga prima di scegliere il destinatario.",
       "Le persone in un messaggio diretto restano le stesse. Per coinvolgerne altre, avvia un canale.",
-      "Un proprietario o amministratore dell’organizzazione può avviare una conversazione che mette insieme agenti e altre persone. Chiunque può scrivere in privato a un agente condiviso che può usare, o al proprio assistente.",
+      "Un proprietario o amministratore dell’organizzazione può avviare una conversazione che mette insieme agenti e altre persone. Chiunque può scrivere in privato a un agente condiviso che può usare, o al proprio assistente. Se il nome di un agente cambia, nella chat diretta e nei relativi dettagli vedrai il nuovo nome. I titoli che hai scelto restano invariati.",
       "Nei <strong>Dettagli</strong> di un messaggio diretto ci sono <strong>Generale</strong>, <strong>Persone</strong> e <strong>Notifiche</strong>. Per dargli un nome diverso, vedi <agentChat>lavorare con gli agenti</agentChat>."
     ]
   },
   "settings": {
     "title": "Cambia le impostazioni di un canale",
     "text": [
-      "Premi <strong>Dettagli</strong> nell’intestazione del canale. Ogni membro del canale può cambiarne le impostazioni, e così anche un proprietario o amministratore dell’organizzazione. Gli altri possono leggerle. Le modifiche si salvano man mano che le fai."
+      "Premi <strong>Dettagli</strong> nell’intestazione del canale. Ogni membro del canale può cambiarne le impostazioni, e così anche un proprietario o amministratore dell’organizzazione. Gli altri possono leggerle. Sul web le modifiche si salvano automaticamente. Se il testo o la tua scelta non si salva, premi Riprova. Sul cellulare, tocca Salva dopo aver modificato il testo."
     ],
     "steps": [
       "Apri <strong>Dettagli</strong> e resta su <strong>Generale</strong>.",
-      "Cambia il <strong>Nome</strong>, l’<strong>Argomento</strong> o la <strong>Descrizione</strong>, oppure scegli chi può vedere il canale in <strong>Chi può vederlo</strong>."
+      "Cambia il <strong>Nome</strong>, l’<strong>Argomento</strong> o la <strong>Descrizione</strong>, oppure scegli chi può vedere il canale in <strong>Chi può vederlo</strong>. Sul web, le modifiche degli altri compaiono nei campi che non hai modificato."
     ],
     "items": [
-      "<strong>Persone.</strong> Cerca tra i membri, premi <strong>Aggiungi persone</strong> o <strong>Rimuovi dal canale</strong>. Il numero dei membri nell’intestazione apre lo stesso elenco.",
+      "<strong>Persone.</strong> Cerca tra i membri, premi <strong>Aggiungi persone</strong> o <strong>Rimuovi dal canale</strong>. Il numero dei membri nell’intestazione apre lo stesso elenco. Se l’elenco non si carica, riprova senza digitare di nuovo i termini di ricerca.",
       "<strong>Agenti.</strong> Un proprietario o amministratore dell’organizzazione aggiunge e rimuove agenti. I membri possono usare <strong>Aggiungi il mio assistente</strong>. Un agente privato non può entrare in un canale condiviso, e un canale di sola lettura non accetta agenti.",
       "<strong>Notifiche.</strong> I membri possono premere <strong>Silenzia questa conversazione</strong>. I tuoi dispositivi restano silenziosi per i nuovi messaggi, e le menzioni di te arrivano comunque ai tuoi avvisi. Vedi <mute>silenziare una conversazione</mute>.",
       "<strong>Webhook.</strong> Permettono a un altro sistema di pubblicare nel canale. Vedi <webhooks>webhook dei canali</webhooks>."
@@ -141,10 +149,10 @@
       "Scrivi l’annuncio, spunta <strong>Richiede conferma</strong> e invialo."
     ],
     "items": [
-      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni post di un amministratore a ogni persona attiva nel team del canale, tranne gli ospiti e l’autore. Silenziare il canale non li disattiva, e il canale deve restare pubblico.",
-      "I lettori premono <strong>Conferma</strong>. Le risposte sono disattivate per un annuncio che richiede conferma.",
+      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni post di un amministratore a ogni persona attiva nel team del canale, tranne gli ospiti e l’autore. Silenziare il canale non li disattiva, e il canale deve restare pubblico. Per proteggere il canale, disattiva prima gli annunci obbligatori. Il canale non deve contenere annunci che richiedono conferma.",
+      "I lettori premono <strong>Conferma</strong>. Le risposte sono disattivate per un annuncio che richiede conferma. Se lo stato della conferma non viene caricato, premi Riprova nell’annuncio.",
       "L’autore e gli altri amministratori degli annunci premono <strong>Mostra conferme</strong> per vedere chi ha confermato, chi l’ha visto senza confermare e chi non l’ha ancora visto.",
-      "L’amministratore che lo ha pubblicato può premere <strong>Ricorda a chi non ha confermato</strong>."
+      "L’amministratore che lo ha pubblicato può premere <strong>Ricorda a chi non ha confermato</strong>. Solo i promemoria in coda per l’invio vengono conteggiati come in attesa."
     ],
     "after": [
       "L’elenco delle persone a cui viene chiesto di confermare è fisso al momento della pubblicazione, e non include te. Per un canale condiviso è l’organizzazione; per un canale di progetto è il team. Non devono entrare nel canale."
@@ -161,7 +169,7 @@
       "Scegli <strong>Risposte degli agenti</strong>.",
       "Attiva <strong>Usa Jev in questo canale</strong>. Jev aiuta gli agenti a scegliere quando rispondere, confermare un messaggio o svolgere attività di follow-up.",
       "Scrivi ciò che conta in <strong>Indicazioni del canale</strong>.",
-      "Imposta <strong>Confidenza minima (%)</strong>. Al di sotto, Nessie non intraprende alcuna azione automatica, anche se un agente a cui ti rivolgi può comunque rispondere."
+      "Imposta <strong>Confidenza minima (%)</strong>. Al di sotto, Nessie non intraprende alcuna azione automatica, anche se un agente a cui ti rivolgi può comunque rispondere. Sul web, se un campo non è valido, Nessie mantiene le impostazioni salvate finché non lo correggi."
     ],
     "items": [
       "<strong>Conferme.</strong> Scegli una <strong>Reazione</strong> e descrivi <strong>Quando usarlo</strong>. <strong>Aggiungi reazione</strong> ne aggiunge un’altra, fino a 16.",
@@ -169,7 +177,7 @@
       "Per ogni esito, imposta <strong>Azione successiva</strong> su <strong>Nessuna attività successiva</strong> oppure chiedi a un agente, e descrivi l’<strong>Attività per l’agente</strong>. Almeno un esito di ogni decisione non deve fare nulla. Il canale deve avere un agente prima che tu possa chiederne uno."
     ],
     "after": [
-      "Le impostazioni si salvano man mano che le cambi. Spegnere Jev conserva le tue scelte per dopo. Le attività di follow-up vengono eseguite con l’accesso della persona che ha salvato le impostazioni per ultima, le approvazioni restano valide, e si fermano se quella persona perde l’accesso. Anche il tuo Assistente personale può leggere e cambiare queste impostazioni per te."
+      "Sul web le modifiche si salvano automaticamente. Sul cellulare, inserisci prima le istruzioni e tocca Salva quando hai finito di modificare. Spegnere Jev conserva le tue scelte per dopo. Le attività di follow-up vengono eseguite con l’accesso della persona che ha salvato le impostazioni per ultima, le approvazioni restano valide, e si fermano se quella persona perde l’accesso. Anche il tuo Assistente personale può leggere e cambiare queste impostazioni per te."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Premi <strong>Cerca messaggi</strong> nell’intestazione del canale.",
       "Scrivi in <strong>Cerca messaggi in questo canale</strong>. Ogni risultato mostra l’autore, l’ora e un pezzo del messaggio.",
-      "Premi un risultato per andarci. Premi Esc per chiudere la ricerca."
+      "Seleziona un risultato per aprire il messaggio nella conversazione o nel thread di risposte corrispondente. Se la ricerca non riesce, riprova. Premi Esc per chiudere la ricerca. Sul web, se cambi scheda mentre si carica un risultato, questo non si apre. Selezionalo di nuovo per aprirlo."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Per toglierlo di nuovo, premi <strong>Rimuovi dai preferiti</strong>."
     ],
     "after": [
-      "I preferiti appartengono a te e al team in cui ti trovi."
+      "I preferiti appartengono a te e al team in cui ti trovi. Puoi togliere la stella dall’intestazione della conversazione anche se l’hai aggiunta dal menu o su un altro dispositivo. Le chat di gruppo hanno una stella propria. Se la modifica non viene salvata su iPhone o iPad, chiudi l’avviso e riprova nella stessa conversazione. Sul web puoi aprire la posta in arrivo mentre Nessie rimuove la stella da una chat diretta."
     ]
   },
   "reminders": {

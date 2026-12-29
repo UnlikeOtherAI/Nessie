@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useContactSearch } from '../../../../facades/comms-contacts/hooks'
@@ -9,8 +9,7 @@ import { Row, RowList } from '../../../shared/RowList'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { channelKey } from './contact-presentation'
 import { ProviderMarks } from './ProviderMarks'
-
-const SEARCH_DELAY_MS = 250
+import { useContactQuery } from './useContactQuery'
 
 /**
  * Merge into… (surfaces.md §5): the other contacts of this contact's team,
@@ -25,18 +24,12 @@ export const ContactPickerDialog = ({ contact, onClose, onPick, open }: {
 }) => {
   const { t } = useTranslation('commsCrm')
   const [draft, setDraft] = useState('')
-  const [query, setQuery] = useState('')
+  const { query, waiting } = useContactQuery(draft)
   const search = useContactSearch(open ? contact?.teamId ?? '' : '', query)
   const found = (search.data?.contacts ?? []).filter((row) => row.id !== contact?.id)
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(draft.trim()), SEARCH_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [draft])
-
   const close = () => {
     setDraft('')
-    setQuery('')
     onClose()
   }
 
@@ -53,14 +46,14 @@ export const ContactPickerDialog = ({ contact, onClose, onPick, open }: {
             value={draft}
           />
         </label>
-        {!query ? <p className="text-sm text-[color:var(--tx3)]">{t('merge.pick.hint')}</p> : (
+        {!query && !waiting ? <p className="text-sm text-[color:var(--tx3)]">{t('merge.pick.hint')}</p> : (
           <QueryState
             className="py-4"
             emptyLabel={t('merge.pick.empty')}
             errorLabel={t('merge.pick.failed')}
             isEmpty={found.length === 0}
             loadingLabel={t('merge.pick.loading')}
-            query={search}
+            query={waiting ? { isLoading: true, isError: false, refetch: search.refetch } : search}
           >
             {() => (
               <RowList label={t('merge.pick.results')}>
@@ -72,7 +65,6 @@ export const ContactPickerDialog = ({ contact, onClose, onPick, open }: {
                     )}
                     onClick={() => {
                       setDraft('')
-                      setQuery('')
                       onPick(row.id)
                     }}
                     subtitle={row.channels[0] ? channelKey(row.channels[0]) : undefined}

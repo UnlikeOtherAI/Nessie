@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Finish choosing a local model that needs a context window",
+  "changes": [
+    "The agent editor keeps your model selected while you enter the token count. Other edits still save, and switching computers clears the unfinished entry.",
+    "When you create a private agent, Nessie now asks for any missing context window before you can create it.",
+    "If the window cannot be saved, the error appears once beside the field."
+  ]
+}

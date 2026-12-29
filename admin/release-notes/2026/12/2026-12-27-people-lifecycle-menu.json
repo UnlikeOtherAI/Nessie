@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See why lifecycle stages are missing",
+  "changes": [
+    "The arrow next to People in Clients now explains when customer records are not set up, a team needs to be selected or no stages have been defined.",
+    "On phones and tablets, the arrow opens the stage list immediately. You can open a stage while its count is loading."
+  ]
+}

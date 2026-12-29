@@ -45,7 +45,7 @@
     "intro": "W przeglądarce wybierz zespół na podstawie nazwy organizacji oraz obrazu lub inicjałów zespołu. Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
     "items": [
       "<strong>Co może robić.</strong> Jeśli aplikacja nie prosi o uprawnienia do zatwierdzeń, zaznaczone jest <strong>Wszystkie żądane uprawnienia</strong>. Odznacz je, aby wybierać uprawnienia pojedynczo, zaczynając od pustej listy. Jeśli aplikacja prosi też o uprawnienia do zatwierdzeń, to pole się nie pokazuje: każde uprawnienie jest na liście, uprawnienia do zatwierdzeń są odznaczone, a pozostałe zaznaczone. <strong>Zaznacz wszystko</strong> i <strong>Wyczyść wszystko</strong> zmieniają wszystkie uprawnienia oprócz tych do zatwierdzeń. Publikowanie dokumentu nie jest osobnym uprawnieniem: aplikacja pyta, a żądanie wymaga zatwierdzenia. Zatwierdzasz je ty, chyba że zaznaczyłeś <strong>Zatwierdzanie za ciebie</strong>, co pozwala aplikacji zatwierdzać żądania samodzielnie, także własne.",
-      "<strong>Which teams.</strong> Dla połączeń oferujących wybór, zacznij od swojego aktualnego team lub wybierz <strong>All my teams</strong>. To obejmuje teams, do których dołączysz później. Aplikacja działa w jednym teamie na raz i każda reguła teama ma zastosowanie."
+      "<strong>Które zespoły?</strong> Jeśli połączenie daje taki wybór, zacznij od bieżącego zespołu lub wybierz <strong>Wszystkie moje zespoły</strong>. Obejmuje to także zespoły, do których dołączysz później. Aplikacja działa w jednym zespole naraz i stosuje się do jego zasad. Jeśli podczas dodawania zespołów nie otrzymasz potwierdzenia anulowania, <strong>spróbuj anulować ponownie</strong>. Nie doda to kolejnych zespołów ani skrzynek pocztowych."
     ],
     "lifetime": "Połączenie trwa, dopóki je cofniesz, albo dopóki aplikacja przez 90 dni go nie użyje. Każde użycie przez aplikację zaczyna 90 dni od nowa."
   },
@@ -94,12 +94,12 @@
     "heading": "Pytania o pocztę",
     "intro": "Aplikacja może pracować ze skrzynkami podłączonymi do Nessie i odpowiadać na pytania typu „Na którą skrzynkę przyszła poprawiona oferta?”. Skonfiguruj to w <strong>Twoje ustawienia › Bezpieczeństwo › Nessie MCP</strong>. Bez Twojej zgody aplikacja nie czyta poczty:",
     "items": [
-      "<strong>Każdą skrzynkę zaznaczasz sam.</strong> Na ekranie zatwierdzania zaznacz <strong>Czytanie wybranych skrzynek</strong>, a potem każdą skrzynkę, którą aplikacja może czytać. Widzisz adres każdej i to, czy jest Twoja, czy udostępniona zespołowi. Na początku nic nie jest zaznaczone, a każdy kolejny zespół ma własny wybór.",
+      "<strong>Każdą skrzynkę zaznaczasz sam.</strong> Na ekranie zatwierdzania zaznacz <strong>Czytanie wybranych skrzynek</strong>, a potem każdą skrzynkę, którą aplikacja może czytać. Widzisz adres każdej i to, czy jest Twoja, czy udostępniona zespołowi. Na początku nic nie jest zaznaczone, a każdy kolejny zespół ma własny wybór. Wybierz skrzynki ponownie, jeśli zmienisz kod parowania, ponownie otworzysz okno lub Twój wybór straci ważność.",
       "<strong>Change the mailbox list.</strong> Otwórz <strong>Your settings › Security › Nessie MCP</strong>, odwołaj program i połącz go ponownie z nowym wyborem. Nowo połączone skrzynki pocztowe pozostają niezaznaczone.",
       "<strong>Zmiany i wysyłanie to osobne uprawnienia.</strong> Odczyt pozwala aplikacji przeszukiwać wybrane skrzynki bez pytania za każdym razem. Porządkować, tworzyć szkice lub wysyłać może tylko, jeśli też na to pozwolisz. Wysłanie można cofnąć przez 15 sekund.",
       "<strong>Kanały e-mail w Clients są osobne.</strong> Aplikacja czyta rozmowy kanału z uprawnieniem <strong>Czytanie Clients</strong>, i tylko to, co Clients odebrał."
     ],
-    "retention": "Poczta, którą aplikacja już przeczytała, zostaje w tej aplikacji zgodnie z jej własnymi zasadami prywatności i przechowywania. Cofnięcie dostępu zatrzymuje dalsze czytanie, ale nie usuwa tego, co aplikacja zachowała."
+    "retention": "Jeśli połączenie już się zakończyło, nie musisz cofać dostępu. Poczta, którą aplikacja już przeczytała, zostaje w tej aplikacji zgodnie z jej własnymi zasadami prywatności i przechowywania. Cofnięcie dostępu zatrzymuje dalsze czytanie, ale nie usuwa tego, co aplikacja zachowała."
   },
   "manage": {
     "heading": "Podgląd i odłączanie tego, co połączyłeś",

@@ -26,13 +26,14 @@
     "title": "Luo eräajo",
     "steps": [
       "Valitse <strong>Uusi eräajo</strong>.",
-      "Anna sille <strong>Nimi</strong> ja <strong>Tavoite</strong>.",
+      "Anna sille <strong>Nimi</strong> ja <strong>Tavoite</strong>. Molemmat kentät ovat pakollisia. Valitse myös käsittelijämalli.",
       "Kohdassa <strong>Yhteiset ohjeet</strong> kerro, mitä jokaiselle kohteelle tehdään, miltä tulos näyttää ja miten kirjataan, ettei mitään löytynyt.",
       "Valitse käsittelijä, syöte, tuloste ja halutessasi agentti, joka jatkaa työtä sen jälkeen.",
       "Valitse <strong>Luo eräajo</strong>. Se tallennetaan <strong>Luonnoksena</strong>; mitään ei aja, ennen kuin käynnistät sen."
     ],
     "after": [
-      "Kun eräajo on kesken, avaa sen sivulta <strong>Muokkaa eräajoa</strong> ja muuta sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun eräajossa on kohteita."
+      "Kun eräajo on kesken, avaa sen sivulta <strong>Muokkaa eräajoa</strong> ja muuta sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun eräajossa on kohteita. Jos pakollinen kenttä on tyhjä tai JSON on virheellinen, odottavat muutokset tallentuvat vasta, kun korjaat virheen.",
+      "Kenttiä ei voi muokata tallennuksen aikana. Jos poistut sivulta, löydät luonnoksen luettelosta, kun tallennus on onnistunut."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Valitse sen sivulla <strong>Lisää kohde</strong>, kun se on vielä luonnos.",
       "Kirjoita <strong>Kohteen ohjeet</strong>. Aseta <strong>Syötetyypiksi</strong> Teksti tai JSON ja täytä <strong>Syötetiedot</strong>, jos kohde niitä tarvitsee.",
       "Jos kohde rakentuu aiempien kohteiden varaan, valitse ne kohdassa <strong>Lisää edeltävä kohde</strong>. Niiden tulokset annetaan tälle kohteelle.",
-      "Valitse <strong>Lisää kohde</strong>. Kohteet käsitellään näytetyssä järjestyksessä."
+      "Valitse <strong>Lisää kohde</strong>. Kohteet käsitellään näytetyssä järjestyksessä. Kun kohdetta tallennetaan, lomake pysyy auki eikä sitä voi muokata. Jos tallennus epäonnistuu, voit korjata tiedot ja yrittää uudelleen."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Yritä kohdetta uudelleen tai ohita se",
     "steps": [
-      "Avaa kohde taulukossa <strong>Kohteet</strong>. Siinä näkyvät tila, syy, yritysten määrä, syöte ja mahdollinen tulos.",
+      "Avaa kohde taulukossa <strong>Kohteet</strong>. Siinä näkyvät tila, syy, yritysten määrä, syöte ja mahdollinen tulos. Avaa edellytyksenä oleva kohde ja tarkista sen tulos. Kun suljet kohteen, palaat taulukon samalle sivulle.",
       "Jos kohde epäonnistui tai odottaa edeltävää kohdetta, valitse <strong>Yritä kohdetta uudelleen</strong> tai <strong>Ohita kohde</strong>. Vain seuraava keskeneräinen kohde voidaan yrittää uudelleen tai ohittaa.",
       "Ohituksen jälkeen eräajo on keskeytetty. Valitse <strong>Jatka eräajoa</strong>."
     ],

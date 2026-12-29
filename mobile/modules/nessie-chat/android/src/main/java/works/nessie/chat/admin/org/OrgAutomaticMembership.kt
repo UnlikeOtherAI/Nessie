@@ -16,6 +16,7 @@ private class Access(
     val permissions: JSONObject, val reload: () -> Unit,
 ) {
     val manages get() = permissions.optBoolean("manageDomains")
+    val domainRejected get() = action.failure?.orgCode == "AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED"
     val chooses get() = permissions.optBoolean("manageRules") && !action.busy
     val teamQuery get() = team?.query().orEmpty()
 
@@ -36,7 +37,7 @@ private class Access(
 internal fun OrgAutomaticMembership(session: AdminSession, team: OrgTeamRef?, highlighted: String?) {
     val action = rememberOrgAction()
     OrgLoaded(session, team?.let { TEAM_ACCESS + it.query() } ?: ORGANISATION_ACCESS,
-        session.adminText("settings.automaticMembership.loadFailed"), poll = { answer ->
+        session.adminText("settings.automaticMembership.loadFailed"), discardOnFailure = true, poll = { answer ->
             POLL_MS.takeIf {
                 answer.obj("data").rows("domains").any { moving(it.obj("reconciliation")) }
             }
@@ -49,7 +50,7 @@ internal fun OrgAutomaticMembership(session: AdminSession, team: OrgTeamRef?, hi
             highlighted != null && domain.rows("rules").any { it.id == highlighted }
         }
         OrgNote(session.adminText("settings.automaticMembership.lede"))
-        OrgProblem(session, action)
+        if (!access.manages || !access.domainRejected) OrgProblem(session, action)
         if (access.manages) {
             Provisioning(access, enabled)
             NewDomain(access)
@@ -68,7 +69,7 @@ private fun moving(run: JSONObject) = run.text("status") == "queued" || run.text
 @Composable
 private fun Provisioning(access: Access, enabled: Boolean) {
     val session = access.session
-    var pausing by remember { mutableStateOf(false) }
+    var pausing by remember(enabled) { mutableStateOf(false) }
     val set = { on: Boolean ->
         access.change { session.put("$ORGANISATION_ACCESS/enabled", orgBody("enabled" to on)) }
     }
@@ -90,18 +91,22 @@ private fun Provisioning(access: Access, enabled: Boolean) {
 private fun NewDomain(access: Access) {
     val session = access.session
     var domain by remember { mutableStateOf("") }
-    var missing by remember { mutableStateOf(false) }
+    var domainError by remember { mutableStateOf<String?>(null) }
     OrgField(session.adminText("settings.automaticMembership.emailDomain"), domain, {
         domain = it
-        missing = false
+        domainError = null
+        if (access.domainRejected) access.action.reset()
     }, required = true, help = session.adminText("settings.automaticMembership.domainHelp"),
-        error = if (missing) session.adminText("settings.automaticMembership.domainRequired") else null,
+        enabled = !access.action.busy,
+        error = if (access.domainRejected) session.adminText("settings.automaticMembership.domainInvalid") else domainError,
         placeholder = "example.com", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri))
     OrgButton(session.adminText("settings.automaticMembership.addDomainTitle"), primary = true,
         enabled = !access.action.busy) {
         val given = domain.trim()
-        missing = given.isEmpty()
-        if (!missing) access.change {
+        if (given.isEmpty() || given.length > 255) {
+            domainError = session.adminText(if (given.isEmpty()) "settings.automaticMembership.domainRequired"
+                else "settings.automaticMembership.domainInvalid")
+        } else access.change {
             session.post("$ORGANISATION_ACCESS/domains", orgBody("domain" to given))
             domain = ""
         }
@@ -115,8 +120,9 @@ private fun Domain(access: Access, domain: JSONObject, teams: List<JSONObject>) 
     val status = domain.text("status")
     val rules = domain.rows("rules")
     val path = ORGANISATION_ACCESS + "/domains/" + segment(domain.id)
-    var activating by remember { mutableStateOf(false) }
-    var removing by remember { mutableStateOf(false) }
+    val targets = rules.map { listOf(it.id, it.text("teamId"), it.text("teamName"), it.optBoolean("enabled")) }
+    var activating by remember(access.manages, name, status, targets) { mutableStateOf(false) }
+    var removing by remember(access.manages, name, status, targets) { mutableStateOf(false) }
     val set = { next: String -> access.change { session.patch(path, orgBody("status" to next)) } }
     Repairs(access, name, rules.filter { it.text("health") == "needs_reauthorization" })
     NessieSection(title = name, footer = if (status != "suspended") null

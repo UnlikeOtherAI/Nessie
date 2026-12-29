@@ -24,13 +24,13 @@
     "title": "Mikä voi herättää agentin",
     "items": [
       "<strong>Aikataulu</strong> — kerran asetettuna aikana tai toistuvasti, esimerkiksi <strong>Arkipäivät 9:00</strong>, valitsemassasi aikavyöhykkeessä.",
-      "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee.",
+      "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee. Anna minuutit kokonaislukuna, vähintään 1. Kun muutat aikaväliä, Nessie laskee seuraavan ajon ajan uudelleen. Kuvauksen muokkaaminen ei muuta tätä aikaa.",
       "<strong>Tapahtuma</strong> — kun Nessiessä tapahtuu jotakin, kuten tehtävän tilan muutos, työnkulun päättyminen, uusi kommentti tiimin Facebook-sivulla tai Instagram-tilillä tai uutiskirjeen avaaminen vastaanottajien toimesta.",
       "<strong>Webhook</strong>: kun toinen palvelu kutsuu Nessieä tämän triggerin omalla avaimella. Ulkopuolisille tai epäluotettaville tiedoille katso <untrusted>Lajittele epäluotettava syöte</untrusted>.",
       "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa. Sen <strong>Tiketti</strong> -kortti ja uutiset menevät yhteen keskusteluun projektia kohden: yksityisellä agentilla omistajan keskusteluun, jaetulla agentilla työn aloittaneen keskusteluun.",
       "<strong>Dokumentin muutos</strong> — kun henkilö tallentaa projektidokumentin, jota agentti seuraa. Agentti tarkastelee muutosta ketjussa.",
       "<strong>Saapunut sähköposti</strong> — kun postilaatikkoon saapuu viesti: <strong>Tarkista sähköposti</strong>, <strong>Valmistele vastaus</strong> tai <strong>Vastaa automaattisesti</strong>.",
-      "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta."
+      "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta. Koko tiimin käynnistin käyttää agentin oikeuksia tiimissä. Yksityinen käynnistin käyttää sinun oikeuksiasi."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Avaa yhdistetty sähköpostitili. Valitse kohdassa <strong>Kansiotoiminnot</strong> yksi tai useampi agentti luettelosta <strong>Saapuvan postin lukijat</strong>.",
       "Jos saapuvan postin kansio perii toiminnon, kukin valittu agentti lukee uudet viestit, joihin sillä on pääsy. Kansiolle erikseen asetettu toiminto on ensisijainen. Tyhjennä luettelo palauttaaksesi postilaatikon oletustoiminnon.",
       "Yksityisen postilaatikon omistaja valitsee sen lukijat. Tiimin ylläpitäjät valitsevat jaetun postilaatikon lukijat.",
-      "Automaattiset vastaukset tarvitsevat erillisen luvan. Vaihda yksityispostiin vastaavaa agenttia pysäyttämällä nykyisen käynnistimen automaattiset vastaukset ja antamalla lupa korvaavalle. Ota keskustelu Clientsissa haltuun vastataksesi itse. Palauta se agentille jatkamalla vastauksia."
+      "Automaattiset vastaukset tarvitsevat erillisen luvan. Vaihda yksityispostiin vastaavaa agenttia pysäyttämällä nykyisen käynnistimen automaattiset vastaukset ja antamalla lupa korvaavalle. Ota keskustelu Clientsissa haltuun vastataksesi itse. Palauta se agentille jatkamalla vastauksia. Jos luvan tarkistus epäonnistuu, voit yrittää uudelleen muuttamatta lupaa."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Anna sille <strong>Triggerin nimi</strong>, kuten ”Aamun toimitustarkistus”, ja valitse kohdasta <strong>Triggerin tyyppi</strong> <strong>Aikataulu</strong>.",
       "Tarkista agentin nimi lomakkeen yläosasta ja valitse <strong>Kanava</strong>, johon se kirjoittaa.",
       "Kohdassa <strong>Aikataulun tila</strong> valitse <strong>Kertaluonteinen</strong> ja aika kohdasta <strong>Suorita kello</strong>, tai <strong>Cron</strong> toistuvaa aikataulua varten.",
-      "Toistuvaa aikataulua varten valitse kohdasta <strong>Toistuu</strong> jokin vaihtoehto — <strong>Tunnin välein</strong>, <strong>Päivittäin 9:00</strong>, <strong>Arkisin 9:00</strong>, <strong>Viikoittain ma 9:00</strong> tai <strong>Kuukausittain 1. 9:00</strong> — ja tarkista <strong>Aikavyöhyke</strong>. <strong>Lisäasetukset</strong> ottaa vastaan muun ajoituksen. Vaihtoehtojen alla oleva rivi kertoo, milloin se ajetaan.",
+      "Toistuvaa aikataulua varten valitse kohdasta <strong>Toistuu</strong> jokin vaihtoehto — <strong>Tunnin välein</strong>, <strong>Päivittäin 9:00</strong>, <strong>Arkisin 9:00</strong>, <strong>Viikoittain ma 9:00</strong> tai <strong>Kuukausittain 1. 9:00</strong> — ja tarkista <strong>Aikavyöhyke</strong>. <strong>Lisäasetukset</strong> ottaa vastaan muun ajoituksen. Vaihtoehtojen alla oleva rivi kertoo, milloin se ajetaan. Valmis asetus korvaa itse määrittämäsi aikataulun.",
       "Tarkistusta varten, joka useimmiten ei löydä mitään, kytke päälle <strong>Kerää hiljaiset ajot yhteen tilaviestiin</strong>: ajo, jossa ei ole uutta, muokkaa viimeisintä viestiään sen sijaan, että lisäisi uuden.",
       "Jos aikataulu toistuu ja valitsit kirjoittamisen sinne, missä olette vain sinä ja agentti, se saa sinne oman keskustelunsa, ja lomake sanoo <strong>Aikataulun päivitykset näkyvät omassa keskustelussaan.</strong> Kun lomake avataan muun kuin agentin pääkeskustelun <strong>Triggerit</strong>-välilehdeltä, se tarjoaa myös vaihtoehdon <strong>Kirjoita sen sijaan tähän keskusteluun</strong>.",
       "Paina <strong>Luo triggeri</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Suorita, keskeytä tai korjaa trigger",
     "items": [
-      "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>.",
-      "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua.",
+      "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>. Painiketta ei voi painaa uudelleen pyynnön käsittelyn aikana. Triggerin sivulla näet viimeisimmän toimintosi tuloksen.",
+      "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua. Jos tallennettu kanava ei ole käytettävissä, se pysyy valittuna, kunnes valitset toisen kanavan.",
       "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
       "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää valmiit triggerit, joihin sinulla on pääsy.",
       "Tiketin käynnistimen poistaminen säilyttää työhistorian. <strong>Keskeytä</strong> muut käynnistimet, joilla on toimitushistoriaa. Kun käynnistin on otettu uudelleen käyttöön, avaa jo osoitettu tiketti ja valitse käynnistimen vierestä <strong>Suorita nyt</strong>. Tauon aikana osoitetut tiketit eivät käynnisty automaattisesti.",

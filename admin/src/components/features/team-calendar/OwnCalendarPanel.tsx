@@ -2,6 +2,7 @@ import type { TeamCalendarOwnConnection, TeamCalendarPerson } from '@nessie/sche
 import { useTranslation } from 'react-i18next'
 
 import type { FirstHours } from '../../../facades/team-calendar/availability-settings'
+import { QueryState } from '../../shared/QueryState'
 import { CalendarVisibilityChoice } from '../calendar-sharing/CalendarVisibilityChoice'
 import { TimeOffEditor } from './TimeOffEditor'
 import { useOwnCalendar } from './useOwnCalendar'
@@ -32,24 +33,33 @@ export const OwnCalendarPanel = ({ firstHours, now, self }: {
         {own.connected.map((connection) => (
           <p className="tcal-yours-line" key={connection.id}>{t('yours.connected', { account: connection.account })}</p>
         ))}
-        {own.notConnected ? (
-          <div className="tcal-yours-step">
-            <p className="tcal-yours-line">{own.noProvider ? t('yours.noProvider') : t('yours.notConnected')}</p>
-            <div className="tcal-yours-actions">
-              {own.canConnect.google ? (
-                <button className="admin-button admin-button-primary" disabled={own.isPending}
-                  onClick={() => own.connect({ provider: 'google' })} type="button">
-                  {t('yours.connectGoogle')}
-                </button>
-              ) : null}
-              {own.canConnect.microsoft ? (
-                <button className="admin-button" disabled={own.isPending}
-                  onClick={() => own.connect({ provider: 'microsoft' })} type="button">
-                  {t('yours.connectMicrosoft')}
-                </button>
-              ) : null}
-            </div>
-          </div>
+        {own.noAccounts ? (
+          <QueryState className="py-1" errorLabel={t('nessie.accountsFailed')} loadingLabel={t('nessie.accountsLoading')}
+            query={own.providers} retryLabel={t('nessie.retryAccounts')}>
+            {() => (
+              <div className="tcal-yours-step">
+                <p className="tcal-yours-line">
+                  {self?.calendar === 'connected' ? t('nessie.ownKept') : t(own.offered ? 'yours.notConnected' : 'yours.noProvider')}
+                </p>
+                {own.offered ? (
+                  <div className="tcal-yours-actions">
+                    {own.canConnect.google ? (
+                      <button className="admin-button admin-button-primary" disabled={own.isPending}
+                        onClick={() => own.connect({ provider: 'google' })} type="button">
+                        {t('yours.connectGoogle')}
+                      </button>
+                    ) : null}
+                    {own.canConnect.microsoft ? (
+                      <button className="admin-button" disabled={own.isPending}
+                        onClick={() => own.connect({ provider: 'microsoft' })} type="button">
+                        {t('yours.connectMicrosoft')}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </QueryState>
         ) : null}
         {own.attention.map((connection) => (
           <div className="tcal-yours-step" data-calendar-step={connection.state} key={connection.id}>

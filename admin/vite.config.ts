@@ -113,7 +113,10 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_LOCAL_OLLAMA_AGENTS_E2E_FIXTURE', inputs: { localOllamaAgents: 'e2e/local-ollama-agents/index.html' }, optimizeDeps: ['e2e/local-ollama-agents/index.html'] },
   { env: 'NESSIE_VISIBILITY_AFFORDANCES_E2E_FIXTURE', inputs: { visibilityAffordances: 'e2e/visibility-affordances/index.html' } },
   { env: 'NESSIE_TASK_SETS_E2E_FIXTURE', inputs: { taskSets: 'e2e/task-sets/index.html' } },
-  { env: 'NESSIE_TASK_DIALOG_E2E_FIXTURE', inputs: { taskDialog: 'e2e/task-dialog/index.html', taskDialogEpics: 'e2e/task-dialog/epics.html' } },
+  { env: 'NESSIE_TASK_DIALOG_E2E_FIXTURE', inputs: {
+    taskDialog: 'e2e/task-dialog/index.html', taskDialogEpics: 'e2e/task-dialog/epics.html',
+    createMenuPreview: 'e2e/create-menu-preview/index.html',
+  } },
   { env: 'NESSIE_BOARD_LIST_E2E_FIXTURE', inputs: { boardList: 'e2e/board-list/index.html' } },
   { env: 'NESSIE_OVERLAY_LAYER_E2E_FIXTURE', inputs: { overlayLayer: 'e2e/overlay-layer/index.html' } },
   { env: 'NESSIE_POPOVER_DISMISS_E2E_FIXTURE', optimizeDeps: ['e2e/overlay-layer/outside-press.html'], sourceAlias: true },

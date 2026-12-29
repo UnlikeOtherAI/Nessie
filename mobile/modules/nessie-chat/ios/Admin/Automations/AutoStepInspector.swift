@@ -195,17 +195,20 @@ struct AutoStepInspector: View {
         warning: adminText("workflows.expressionRequired")),
       field("source", adminText("workflows.sourceContext"))
     ]
-    let known = Auto.fields(samples)
-    let available = upstream.filter { known[$0.id] != nil }
-    guard let from = available.first(where: { $0.id == sample }) ?? available.first else {
+    let ids = Set(upstream.map(\.id))
+    let known = Auto.fields(samples).filter { ids.contains($0.key) }
+    if known.isEmpty {
       return items + [.notice("samples", adminText("workflows.noSamples"))]
     }
-    let value = known[from.id] ?? .null
+    guard let context = AutoJMESPath.samples(known, source: Auto.fields(step.config)["source"]) else { return items }
+    let available = upstream.filter { context.outputs[$0.id] != nil }
+    guard let from = available.first(where: { $0.id == sample }) ?? available.first,
+          let value = context.outputs[from.id] else { return items }
     items.append(.select(
       "samples", adminText("workflows.sampleData"), from.id, available.map { ($0.id, $0.label) }
     ) { sample = $0 })
-    items += rows(AutoJMESPath.tree(from.id, value))
-    switch AutoJMESPath.preview(step.config["expression"].text, value) {
+    items += rows(AutoJMESPath.tree(from.id, value, relative: context.relative))
+    switch AutoJMESPath.preview(step.config["expression"].text, context.document) {
     case .empty: break
     case .value(let found): items.append(.code("preview", adminText("workflows.preview"), Auto.pretty(found)))
     case .refused(let message): items.append(.notice("preview", message, .danger))

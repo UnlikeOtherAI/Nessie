@@ -52,7 +52,7 @@ test('Status hides the response agent and contact rules, and a save leaves them 
   assert.doesNotMatch(detail, /agentEnabled|agentInstructions|Enable response agent|StatusRuleForm/)
   assert.match(detail,
     /type StatusPatch = \{ clearAfterMinutes\?: number \| null; emoji\?: string \| null; label\?: string \}/)
-  assert.match(detail, /updateStatus\.mutateAsync\(\{ \.\.\.patch, statusId: statusId \?\? '' \}\)/)
+  assert.match(detail, /updateStatus\.mutateAsync\(\{ \.\.\.patch, statusId: status\.id \}\)/)
   assert.doesNotMatch(detail, /statuses\.saveStatus/)
   const table = readSource('../src/pages/settings/statuses/StatusesTable.tsx')
   assert.doesNotMatch(table, />Contact rules<|Response agent answers/)

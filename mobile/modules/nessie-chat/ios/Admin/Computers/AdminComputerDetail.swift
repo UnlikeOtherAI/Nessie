@@ -110,7 +110,7 @@ struct AdminComputerDetail: View {
         if change["action"].text == "remove" { session.open("/admin/computers") }
       }
     }
-    .nessieSheet(adminText("executors.executionIssuer.title"), isPresented: $executionSheet, size: .large) {
+    .nessieSheet(adminText("executors.executionIssuer.doorway"), isPresented: $executionSheet, size: .large) {
       AdminComputerExecutionKeys(
         session: session, computerID: computerID,
         enrollmentID: session.query["executionEnrollment"] ?? "")
@@ -131,6 +131,10 @@ struct AdminComputerDetail: View {
       }
       if let data {
         header(data)
+        if data.canManage, !session.viewer.teamID.isEmpty, data.sharing == nil,
+           tab == "people" || tab == "overview" {
+          NessieErrorState(adminText("computerPage.sharingLoadFailed"), layout: .inline) { actions.refresh() }
+        }
         content(data)
       } else if failure.isEmpty {
         NessieSpinner(adminText("computerPage.loading"))
@@ -257,9 +261,10 @@ struct AdminComputerDetail: View {
       return
     } catch let error {
       if Task.isCancelled { return }
+      // Neither a failed record read nor a failed access check confirms old management controls.
+      data = nil
       let status = (error as? ChatFailure)?.status ?? 0
       if status == 404 || status == 403 {
-        data = nil
         failure = adminText("computerPage.missing")
       } else {
         failure = adminText("computerPage.loadFailed")

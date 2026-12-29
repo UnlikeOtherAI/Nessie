@@ -44,7 +44,9 @@ The answer type decides the rest:
 
 - **Pick one option (`choice`)** — an enum. Two to sixteen `options`, each with
   a stable `id`, the `label` a person named it and a `description` of when to
-  choose it. The model is asked by label, so labels are unique.
+  choose it. The model is asked by label, so labels are unique. When adding
+  an option or score range, the editor skips numbered names already taken
+  by another row. Reusing a removed path ID never renames a surviving path.
   `minimumConfidence` (0–100) adds a fixed **Not sure** outcome (`unsure`) that
   the answer falls to when the best option is below it; at 0, the default, the
   best option is always taken.
@@ -55,7 +57,10 @@ The answer type decides the rest:
   rubric entries ordered lowest first, and the result is put on a 0–100 scale.
   `bands` split that scale into named ranges — each has an `id`, a `label` and
   the value it starts `from`; the first starts at 0 and each later one starts
-  above the one before.
+  above the one before. Removing the first range moves its successor's start
+  to 0. Adding a range splits the last interval that has room for another
+  whole-number start. For example, adding to 0 and 99 gives 0, 50 and 99.
+  Existing outcomes keep their ids and connections.
 
 Every outcome either continues or stops. An outcome listed in `stopOutcomes`
 has no connector and nothing may be placed on it: it is the "do nothing"

@@ -138,6 +138,7 @@
     ],
     "after": [
       "Če osnutek pravi, da bo pošiljanje delilo dokument ali video iz <strong>Dokumenti</strong>, pošiljanje ali načrtovanje ustvari povezavo, ki jo lahko odpre kdorkoli. Če želite povezavo ukiniti, odprite <publicDocument>nastavitve deljenja dokumenta</publicDocument> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
+      "Če datoteka preprečuje pošiljanje e-pošte, jo odstranite iz osnutka. Nessie bo znova preveril preostale datoteke.",
       "Lastnik ali skrbnik organizacije napiše podpis podjetja, vi pa vnesete svoje podatke: glejte <emailAddresses>Nastavitev podjetniških e-poštnih naslovov in podpisov</emailAddresses>.",
       "Če dostava ni potrjena, pred pisanjem novega sporočila preverite poslano pošto pri svojem ponudniku.",
       "Če osnutka ni mogoče varno urediti ali sprememba ni potrjena, ga preverite v Gmailu, preden začnete pisati novo sporočilo.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Koledarji ob vaših pogovorih",
     "items": [
-      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong> za <strong>Vaši dnevi</strong>, <strong>Ekipa</strong> in <strong>Izmene</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence.",
-      "Pod koledarjem seznam pojasnjuje, kaj pomeni vsaka barva.",
+      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong> za <strong>Vaši dnevi</strong>, <strong>Ekipa</strong> in <strong>Izmene</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence. Novi dogodki in izmene se začnejo na izbrani dan. V tedenskem pogledu in na seznamu se uporabi današnji dan, če je viden, sicer prvi prikazani dan.",
+      "V spletni različici se prosti termini prikažejo, ko Nessie preveri razpoložljivost izbranih oseb na izbrane datume. Pod koledarjem seznam pojasnjuje, kaj pomeni vsaka barva. Pri načrtovanju sestanka počakajte, da se naložijo naslovi članov ekipe. Nato preverite seznam gostov in dodajte manjkajoče naslove.",
       "Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar."
     ]
   },

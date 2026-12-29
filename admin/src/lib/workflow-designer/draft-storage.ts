@@ -1,4 +1,5 @@
 import { readTeamContentContext, scopedContentStorageKey } from '../team-content-context'
+import { readStored, removeStored, writeStored } from '../draft-storage'
 import i18n from '../../i18n/i18n'
 import {
   DEFAULT_WORKFLOW_NAME,
@@ -27,13 +28,12 @@ export const loadWorkflowDraft = (
   workflowTemplateId?: string,
   context = readTeamContentContext(),
 ): WorkflowDesignerDraft | null => {
-  try {
-    const storageKey = workflowDraftStorageKey(workflowTemplateId, context)
-    if (!storageKey) return null
-    const rawDraft = window.localStorage.getItem(storageKey)
-    if (!rawDraft) return null
+  const key = workflowDraftStorageKey(workflowTemplateId, context)
+  return key ? reviveWorkflowDraft(readStored(key)) : null
+}
 
-    const parsedDraft = JSON.parse(rawDraft) as unknown
+export const reviveWorkflowDraft = (parsedDraft: unknown): WorkflowDesignerDraft | null => {
+  try {
     if (!isRecord(parsedDraft)) {
       return null
     }
@@ -118,14 +118,10 @@ export const storeWorkflowDraft = (
   context = readTeamContentContext(),
 ) => {
   const key = workflowDraftStorageKey(workflowTemplateId, context)
-  if (!key) return
-  window.localStorage.setItem(
-    key,
-    JSON.stringify(draft),
-  )
+  if (key) writeStored(key, draft)
 }
 
 export const clearWorkflowDraft = (workflowTemplateId?: string, context = readTeamContentContext()) => {
   const key = workflowDraftStorageKey(workflowTemplateId, context)
-  if (key) window.localStorage.removeItem(key)
+  if (key) removeStored(key)
 }

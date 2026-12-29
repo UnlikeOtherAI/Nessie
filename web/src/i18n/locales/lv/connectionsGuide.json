@@ -88,7 +88,9 @@
   "registry": {
     "title": "Pārlūkot rīku reģistru",
     "text": [
-      "Reģistrā ir uzskaitīts katrs rīks, ko aģentam var dot: tie, ko piegādā Nessie, tie, kas nāk no savienotām lietotnēm, un tie, kas nāk no savienotas sesijas."
+      "Reģistrā ir uzskaitīts katrs rīks, ko aģentam var dot: tie, ko piegādā Nessie, tie, kas nāk no savienotām lietotnēm, un tie, kas nāk no savienotas sesijas.",
+      "Tikai šīs instalācijas superlietotāji var atvērt sadaļu <strong>Superlietotāji → Atsauksmes par sistēmas rīkiem</strong>. Meklējiet ziņojumus pēc frāzes vai filtrējiet tos pēc precīza rīka nosaukuma. Mainot frāzi, saglabājas izvēlētā kārtošanas secība pēc datuma.",
+      "Ja meklēšana pēc nozīmes nav pieejama, joprojām varat meklēt pārskatu tekstā. Ja pārskats vai saraksts netiek ielādēts, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai saglabātu filtrus."
     ],
     "steps": [
       "Atveriet <strong>Admin</strong> → <strong>Papildu</strong> → <strong>Rīku reģistrs</strong>.",

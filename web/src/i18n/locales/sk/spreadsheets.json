@@ -49,9 +49,9 @@
       "items": [
         "<strong>Vzorce a formátovanie.</strong> Vzorce, číselné formáty, písma, farby, okraje, ukotvené riadky a stĺpce a viac hárkov v jednom spreadsheete fungujú. <strong>Formát</strong> zobrazí alebo skryje panel formátovania.",
         "<strong>Triedenie.</strong> Vyberte rozsah a stlačte <strong>Zoradiť…</strong>. Zoraďte podľa jedného alebo viacerých stĺpcov a zaškrtnite <strong>Dáta majú riadok hlavičky</strong>, aby zostali nadpisy hore.",
-        "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré označíte, alebo podľa podmienky, napríklad <strong>Väčšie ako</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou uvádza používané filtre; <strong>Zrušiť všetko</strong> ich odstráni. Po zmene hodnôt <strong>Použiť znova</strong> skontroluje riadky podľa filtrov znova.",
-        "<strong>Hľadať &amp; nahradiť.</strong> Hľadajte v tomto hárku, vo všetkých hárkoch alebo v rozsahu, s možnosťami rozlišovať veľkosť písmen, zhodu celých buniek, hľadanie vo vzorcoch alebo regulárne výrazy.",
-        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou.",
+        "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré označíte, alebo podľa podmienky, napríklad <strong>Väčšie ako</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou uvádza používané filtre; <strong>Zrušiť všetko</strong> ich odstráni. Po zmene hodnôt <strong>Použiť znova</strong> skontroluje riadky podľa filtrov znova. Pre prvý filter vyberte oblasť vrátane hlavičky. Ak chcete filtrovať celý hárok, vyberte jednu bunku.",
+        "<strong>Hľadať &amp; nahradiť.</strong> Hľadajte v tomto hárku, vo všetkých hárkoch alebo v rozsahu, s možnosťami rozlišovať veľkosť písmen, zhodu celých buniek, hľadanie vo vzorcoch alebo regulárne výrazy. Uvidíte počet zmenených buniek a adresy najviac troch buniek, ktoré sa nepodarilo zmeniť. Pred otvorením vyhľadávania vyberte rozsah. Pri prechádzaní výsledkami zostane rovnaký. Funkcia Nahradiť všetko spracuje naraz najviac 200 zodpovedajúcich buniek. Ak zostávajú ďalšie, vyberte menší rozsah. Vyhľadávanie zahŕňa aj riadky s prázdnou bunkou v stĺpci A. Po zmene vyhľadávania počkajte s nahrádzaním na nové výsledky.",
+        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou. Ak sa chcete vrátiť, stlačte rovnaké tlačidlo alebo kláves Esc.",
         "<strong>Na telefóne alebo tablete.</strong> V aplikáciách bunku ťuknutím vyberiete a ďalším ťuknutím ju začnete upravovať. Ťahaním za okrúhle úchytky vyberiete rozsah, ťuknutím na hlavičku celý riadok alebo stĺpec. Keď píšete vzorec, ťuknutie na bunku doň vloží jej adresu. Šírku stĺpca zmeníte tak, že stĺpec vyberiete a potiahnete za úchytku na jeho hlavičke.",
         "Keď v mobilnej aplikácii prilepíte rozsah, prázdne bunky vymažú obsah zodpovedajúcich cieľových buniek. Ak hľadáte iba v jednom hárku, vyhľadávanie pokračuje v hárku, ktorý otvoríte ako ďalší."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheet nemá koncept ani Zverejniť: to, čo napíšete, sa uloží okamžite. Verzie sú vaša bezpečnostná sieť."
       ],
       "items": [
-        "<strong>Uložiť verziu</strong> uloží pomenovanú verziu, ku ktorej sa môžete vrátiť.",
-        "Nessie si verziu uloží aj sama pred čímkoľvek deštruktívnym, napríklad pred mazaním riadkov, po niekoľkých tichých minútach a po každých 200 úpravách. Pás pomenuje, čo sa stalo a kto to urobil, a vedľa neho je <strong>Obnoviť</strong>.",
-        "<strong>História</strong> vypisuje verzie. Stiahnite ktorúkoľvek z nich ako .xlsx alebo obnovte jednu; aktuálny stav sa najprv uloží ako verzia, takže obnovenie nikdy nič nestratí."
+        "<strong>Uložiť verziu</strong> uloží pomenovanú verziu, ku ktorej sa môžete vrátiť. Ak sa uloženie nepodarí, zadaný názov zostane vyplnený. Ak sa obnovenie nepodarí, skúste to znova z oznámenia alebo z potvrdzovacieho okna. Pole pre názov je zakaždým prázdne. Ak ho nevyplníte, Nessie použije predvolený názov vo vašom jazyku.",
+        "Nessie si verziu uloží aj sama pred čímkoľvek deštruktívnym, napríklad pred mazaním riadkov, po niekoľkých tichých minútach a po každých 200 úpravách. Oznámenie ukazuje, čo sa zmenilo a kto zmenu vykonal. Tlačidlo <strong>Obnoviť</strong> sa zobrazí len vtedy, keď môžete tabuľku upravovať.",
+        "<strong>História</strong> vypisuje verzie. Stiahnite ktorúkoľvek z nich ako .xlsx alebo obnovte jednu; aktuálny stav sa najprv uloží ako verzia, takže obnovenie nikdy nič nestratí. Ak sa história nenačíta, skúste to znova na tom istom paneli."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Stlačte <strong>Export</strong>.",
         "Vyberte <strong>Excel zošit (.xlsx) — každý hárok</strong>, alebo <strong>CSV (.csv) — jeden hárok, hodnoty tak, ako sú zobrazené</strong> a hárok.",
-        "Stlačte <strong>Stiahnuť</strong>."
+        "Stlačte <strong>Stiahnuť</strong>. Ak sa export nepodarí, formát a hárok zostanú vybraté."
       ],
       "after": [
         "V excelovom zošite zostanú riadky skryté filtrom skryté. Zošit si pravidlá filtra neponechá.",

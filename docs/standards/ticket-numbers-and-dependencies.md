@@ -116,6 +116,12 @@ to read the other one.
 - `readTaskDependencies` returns `dependencies` (what the ticket waits for) and
   `blocking` (what waits for it). Each entry has the id, key, title, ticket type,
   status, project and column.
+- The dependency picker adds `includeColumn=true` to `GET /api/v1/tasks/search`.
+  This display option alone cannot start a search. After visibility checks and
+  paging, `withTaskBoardColumns` resolves the same home column and pin as a saved
+  link in one batch. Translate `columnSystemNameKey` for seeded columns and show
+  `columnName` for custom ones. Archived or unplaced tickets and older responses
+  fall back to status. A reason the ticket cannot be picked takes precedence.
 - **A ticket the reader may not read is left out, with no count.** Each end is
   asked for on its own: ticket visibility in the query, then the rule for tickets
   a run derived in a room.
@@ -131,7 +137,9 @@ to read the other one.
   Android. Every row and every result shows the ticket type's icon (a plain
   ticket icon for "No type"), the title, and the key with its column, type and
   epic. A refusal stays beside the search with its reason, and the search stays
-  open.
+  open with the query and matching tickets intact. On the web, wait for the
+  write before accepting another selection. Return focus to the search on
+  refusal and to **Add dependency** on success.
 - **Board card:** the key, and how many tickets it still waits for.
 - **Project settings:** Abbreviation.
 - **Search, backlog, epics and dependency rows** show the key.

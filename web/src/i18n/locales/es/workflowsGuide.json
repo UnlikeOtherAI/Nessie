@@ -27,21 +27,23 @@
     "title": "Dibuja un flujo de trabajo",
     "steps": [
       "Abre <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Flujos de trabajo</strong> y elige <strong>Nuevo workflow</strong>.",
-      "Ponle un nombre en el campo de arriba.",
-      "Añade el primer paso desde las fichas de la izquierda del lienzo, o haz clic derecho en el lienzo. En una pantalla táctil, mantén pulsado. Un flujo de trabajo normalmente empieza con un paso de disparador.",
+      "Ponle un nombre en el campo de arriba. Si sales antes de crear el flujo de trabajo, vuelve a abrir un flujo nuevo en el mismo equipo y navegador para recuperar el borrador.",
+      "Añade el primer paso desde las fichas de la izquierda del lienzo, o haz clic derecho en el lienzo. En una pantalla táctil, mantén pulsado. Para empezar con un activador, elige <strong>Activadores</strong> y luego el tipo de activador.",
       "Añade el siguiente paso con el <strong>+</strong> de la salida del paso anterior. El nuevo paso se coloca después y queda conectado.",
-      "Selecciona un paso para abrir <strong>Ajustes del paso</strong>. Ponle un <strong>Nombre</strong> y rellena los campos de su tipo.",
-      "Elige <strong>Crear workflow</strong>. A partir de entonces, el flujo de trabajo se guarda solo a medida que lo cambias."
+      "Selecciona un paso para abrir <strong>Ajustes del paso</strong>. Ponle un <strong>Nombre</strong> y rellena los campos de su tipo. El número de cada condición JMESPath identifica su resultado y el botón para quitarla. En la web, ve al nombre del paso con el tabulador y pulsa Intro o la barra espaciadora para abrir sus ajustes.",
+      "Elige <strong>Crear workflow</strong>. A partir de entonces, el flujo de trabajo se guarda solo a medida que lo cambias. Al salir del editor, Nessie envía los cambios pendientes. Si se corta la conexión al guardar, vuelve a intentarlo para guardar los cambios sin ejecutar el flujo de trabajo."
     ],
     "items": [
-      "<strong>Conexiones:</strong> arrastra desde la salida de un paso hasta el siguiente. Cada paso debe formar parte de una sola cadena. Un paso tiene una conexión de salida, salvo un clasificador, que tiene una por cada resultado. Las ramas no pueden volver a unirse y la cadena no puede hacer bucles.",
+      "<strong>Conexiones:</strong> arrastra desde la salida de un paso hasta el siguiente. En la web también puedes seleccionar la salida y después la entrada del siguiente paso con un clic, un toque, Intro o la barra espaciadora. Pulsa Esc para cancelar. Cada paso debe formar parte de una sola cadena. Un paso tiene una conexión de salida, salvo un clasificador, que tiene una por cada resultado. Las ramas no pueden volver a unirse y la cadena no puede hacer bucles. En las puntuaciones, el primer intervalo siempre empieza en 0. Al añadir un intervalo, se divide el último que admite otro valor inicial.",
       "<strong>Moverse por el lienzo:</strong> <strong>Seleccionar (V)</strong> arrastra los pasos y <strong>Mover (H)</strong> arrastra el lienzo. <strong>Mostrar todos los pasos</strong> ajusta todo el flujo de trabajo a la pantalla.",
       "<strong>Quitar un paso:</strong> selecciónalo y elige <strong>Quitar paso</strong>, o pulsa Supr. Nessie pregunta antes, porque no hay forma de deshacerlo.",
       "<strong>En las aplicaciones de teléfono:</strong> arrastra un paso para moverlo. Para conectar dos pasos, toca la salida del primero y elige el siguiente de la lista."
     ],
     "after": [
-      "Si otra persona guarda el mismo flujo de trabajo mientras editas, el encabezado dice <strong>Otra persona guardó este workflow. Se conserva tu lienzo.</strong> Elige <strong>Quedarme con la mía</strong> para guardar la tuya, o <strong>Usar su versión</strong> para cargar la suya.",
-      "También puedes pedir a tu Asistente personal que redacte un flujo de trabajo y luego abrirlo aquí."
+      "Si otra persona guarda el mismo flujo de trabajo mientras editas, el encabezado dice <strong>Otra persona guardó este workflow. Se conserva tu lienzo.</strong> Elige <strong>Quedarme con la mía</strong> para guardar la tuya, o <strong>Usar su versión</strong> para cargar la suya. El aviso muestra ambas opciones. Si conservas tus cambios, sustituirán a la versión más reciente. Si un flujo de trabajo guardado no se carga, vuelve a intentarlo para ver sus pasos. Al cargar la versión de la otra persona, el nombre y los pasos del flujo de trabajo que guardó sustituyen tus cambios.",
+      "También puedes pedir a tu Asistente personal que redacte un flujo de trabajo y luego abrirlo aquí.",
+      "En la web, si deshaces un cambio que no se guardó y luego lo recuperas, vuelve a aparecer Reintentar.",
+      "En la web, si vuelves atrás mientras Nessie crea el flujo de trabajo, el editor permanece cerrado. Los cambios posteriores se guardan en el borrador."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Para pasar un resultado de un paso al siguiente, usa <strong>Usar la salida de un paso anterior</strong> o pega en un campo un token como <code>steps.STEP.output.result</code> entre dobles llaves. Nessie lo rellena cuando se ejecuta la ejecución.",
-      "Los flujos de trabajo importados también pueden contener un paso <strong>Iniciar entorno</strong>."
+      "Los flujos de trabajo importados también pueden contener un paso <strong>Iniciar entorno</strong>.",
+      "En un paso de transformación, elige un campo de la muestra para ver su valor. Deja Origen vacío para insertar la ruta completa. Si eliges como origen la salida de un paso anterior, la ruta empieza en esa salida."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "En <strong>Elegir una opción</strong>, indica de dos a 16 resultados y di cuándo elegir cada uno. Define la <strong>Confianza mínima (%)</strong> para enviar las respuestas dudosas a <strong>No está claro</strong>. Con 0, siempre se toma la mejor suposición.",
       "En <strong>Sí o no</strong>, define <strong>Sí a partir de (%)</strong> y, si ayuda, describe qué cuenta como sí y qué como no.",
       "En <strong>Puntuación</strong>, describe la <strong>Escala</strong> en de dos a diez niveles, del más bajo al más alto, y luego divide de 0 a 100 en hasta ocho <strong>Rangos</strong>.",
-      "Para cada resultado, elige <strong>Continuar por su propio camino</strong> o <strong>Detenerse aquí</strong>. Al menos uno debe continuar.",
+      "Para cada resultado, elige <strong>Continuar por su propio camino</strong> o <strong>Detenerse aquí</strong>. Al menos uno debe continuar. Las opciones y los intervalos de puntuación nuevos omiten los nombres que ya están en uso.",
       "Añade pasos después de cada resultado con su propio <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Corrige una ejecución fallida o bloqueada",
     "steps": [
-      "Elige <strong>¿Qué ha fallado?</strong> en la lista de flujos de trabajo, o abre la ejecución desde su instalación.",
+      "Elige <strong>¿Qué ha fallado?</strong> en la lista de flujos de trabajo, o abre la ejecución desde su instalación. Si no se abre el enlace a una ejecución o al plan de un ticket, vuelve a intentarlo. Al cerrar la ejecución, su ID desaparece de la dirección del navegador.",
       "Lee el error de la ejecución y del paso que falló. <strong>Entrada</strong> y <strong>Salida</strong> muestran lo que recibió y devolvió el paso.",
       "Corrige la causa y elige <strong>Reintentar</strong>. Nessie inicia una ejecución nueva y muestra de cuál es un reintento."
     ],
@@ -146,7 +149,8 @@
       "<strong>Omitir</strong> salta un paso pendiente o bloqueado."
     ],
     "after": [
-      "Estos controles son para propietarios y administradores de la organización. Una ejecución que falla con <strong>Este flujo de trabajo se ejecuta como servicio. Para ejecutar este paso del agente, una persona debe iniciar el flujo de trabajo.</strong> se inició automáticamente: elige <strong>Iniciar ejecución</strong> para ejecutarla con tus propios permisos."
+      "Estos controles son para propietarios y administradores de la organización. Una ejecución que falla con <strong>Este flujo de trabajo se ejecuta como servicio. Para ejecutar este paso del agente, una persona debe iniciar el flujo de trabajo.</strong> se inició automáticamente: elige <strong>Iniciar ejecución</strong> para ejecutarla con tus propios permisos.",
+      "Cuando pausas o cancelas una ejecución, desaparecen los botones de aprobación. Elige <strong>Actualizar ejecución</strong> para comprobar su estado."
     ]
   },
   "transfer": {

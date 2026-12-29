@@ -27,7 +27,7 @@
       "Í <strong>Verkefni</strong> velurðu <strong>Nýtt verkefni</strong>.",
       "Gefðu því <strong>Heiti</strong>.",
       "Veldu <strong>Sýnileika</strong>: <strong>Opið</strong> eða <strong>Varið</strong>. Þú getur breytt þessu síðar.",
-      "Veldu <strong>Búa til verkefni</strong>."
+      "Veldu <strong>Búa til verkefni</strong>. Reitirnir eru læstir á meðan Nessie vistar. Ef vistun mistekst geturðu breytt upplýsingunum sem þú slóst inn og reynt aftur."
     ],
     "after": [
       "Nýja verkefnið hefur eitt borð, <strong>Aðalborð</strong>, með dálkunum Á að gera, Í vinnslu, Yfirferð og Lokið, og verkmiðagerðunum Villa, Eiginleiki og Yfirflokkur. Endurnefndu eða breyttu hverju sem er; sjá <boards>Borð og verkmiðar</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Heiti, lýsing og mynd",
     "text": [
-      "Breyttu <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins undir <strong>Stillingar</strong> → <strong>General</strong>. Valmyndin á línu verkefnisins undir <strong>Verkefni</strong> opnar sömu síðu með <strong>Project settings</strong>. Breytingar vistast jafnóðum og þú gerir þær."
+      "Breyttu <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins undir <strong>Stillingar</strong> → <strong>General</strong>. Valmyndin á línu verkefnisins undir <strong>Verkefni</strong> opnar sömu síðu með <strong>Project settings</strong>. Breytingar vistast jafnóðum og þú gerir þær.",
+      "Á vefnum sendir <strong>Reyna aftur</strong> aðeins aftur þær breytingar á verkefninu sem enn á eftir að vista."
     ],
     "steps": [
       "Opnaðu <strong>Stillingar</strong> → <strong>Almennt</strong> verkefnisins.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Geymdu verkefni",
     "steps": [
-      "Í <strong>Verkefni</strong> opnarðu valmyndina á línu verkefnisins.",
+      "Í <strong>Verkefni</strong> opnarðu valmyndina á línu verkefnisins. Aðeins meðlimir verkefnisins og stjórnendur stofnunarinnar geta sett verkefnið í geymslu eða endurheimt það.",
       "Veldu <strong>Geyma verkefni</strong>, og staðfestu síðan með <strong>Geyma verkefni</strong>."
     ],
     "after": [
-      "Geymt verkefni færist í <strong>Geymd verkefni</strong> neðst á listanum. Allt í því er enn hægt að lesa, en enginn getur breytt því eða bætt við skjölum, borðum eða mælaborðum, og mælaborð þess halda þeim gögnum sem þau höfðu. Til að endurheimta það opnarðu valmyndina á línunni þar og velur <strong>Endurheimta</strong>."
+      "Geymt verkefni færist í <strong>Geymd verkefni</strong> neðst á listanum. Allt í því er enn hægt að lesa, en enginn getur breytt því eða bætt við skjölum, borðum eða mælaborðum, og mælaborð þess halda þeim gögnum sem þau höfðu. Til að endurheimta það opnarðu valmyndina á línunni þar og velur <strong>Endurheimta</strong>. Þegar Nessie hefur staðfest breytinguna þarftu ekki að endurtaka hana þótt ekki takist að uppfæra verkefnalistann."
     ]
   },
   "delete": {

@@ -8,7 +8,7 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Persuni</strong> telenka lil kulħadd. Iftaħ ir-ringiela biex turi kull stadju taċ-ċiklu tal-ħajja waħdu.",
+      "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Persuni</strong> turi lil kulħadd. Uża l-vleġġa ħdejn l-isem biex tara l-istadji taċ-ċiklu tal-ħajja. Jekk ma jidher l-ebda stadju, il-menu jispjega għaliex.",
       "Taħt <strong>Kuntatti</strong> issib ukoll <strong>Għadu mhux fis-CRM tiegħek</strong>, <strong>Formoli tal-kuntatt</strong>, il-<strong>Listi</strong> tiegħek u, meta jkunu hemm, <strong>Suġġerimenti għall-għaqda</strong>.",
       "<strong>Clients</strong> › <strong>Negozji</strong> għandu <strong>Kollha</strong> għall-kumpaniji u <strong>Postijiet</strong> għall-ħwienet, l-uffiċċji u s-siti tagħhom.",
       "F’konversazzjoni, id-dettalji tal-klijent ħdejha għandhom <strong>Iftaħ persuna</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Is-CRM tat-tim tiegħek huwa DeepCRM, konness mat-tim tiegħek awtomatikament. Jekk paġna tgħid li rekords tal-klijenti mhumiex issettjati, sid tat-tim jew amministratur jagħfas <strong>Iċċekkja l-konnessjoni tas-CRM</strong>, li jiftaħ il-paġna tal-app DeepCRM."
+      "Is-CRM tat-tim tiegħek huwa DeepCRM, konness mat-tim tiegħek awtomatikament. Jekk paġna tgħid li rekords tal-klijenti mhumiex issettjati, sid tat-tim jew amministratur jagħfas <strong>Iċċekkja l-konnessjoni tas-CRM</strong>, li jiftaħ il-paġna tal-app DeepCRM. Il-kalendarju juri wkoll dan il-messaġġ jekk tfittex klijent qabel ma jkunu ġew issettjati r-rekords tal-klijenti tat-tim."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Aqsam in-nies f’listi",
     "text": [
-      "Lista hija grupp imsemmi ta’ kuntatti għal skop wieħed, bħal mistiedna għal workshop jew folja tas-sejħiet. Kuntatt jista’ jkun f’diversi listi, u kulmin fit-tim tiegħek jarahom. Agħfas <strong>+</strong> ħdejn <strong>Kuntatti</strong> › <strong>Lista ġdida</strong>, agħtiha <strong>Isem</strong> u agħfas <strong>Oħloq lista</strong>. Żid nies b’<strong>Żid f’lista</strong> fuq ir-ringieli tagħhom.",
+      "Lista hija grupp imsemmi ta’ kuntatti għal skop wieħed, bħal mistiedna għal workshop jew folja tas-sejħiet. Kuntatt jista’ jkun f’diversi listi, u kulmin fit-tim tiegħek jarahom. Agħfas <strong>+</strong> ħdejn <strong>Kuntatti</strong> › <strong>Lista ġdida</strong>, agħtiha <strong>Isem</strong> u agħfas <strong>Oħloq lista</strong>. Żid nies b’<strong>Żid f’lista</strong> fuq ir-ringieli tagħhom. Fuq il-web, agħżel l-isem tal-lista biex tibdlu. Agħfas Enter biex tissejvja jew Esc biex tikkanċella.",
       "Il-paġna ta’ lista hija fejn tibda <newsletters>newsletter</newsletters> jew <outreach>batch ta’ outreach</outreach> għaliha. Tħassir ta’ lista jżomm lil kulħadd fiha bħala kuntatt."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Iftaħ xi ħadd minn <strong>Persuni</strong>. <strong>Ħarsa ġenerali</strong> juri min huwa, il-follow-ups tiegħu, l-aħħar nota u r-relazzjonijiet tiegħu. <strong>Kronoloġija</strong> hija l-istorja: agħfas <strong>Żid nota</strong>, jew <strong>Irreġistra interazzjoni</strong> għal sejħa, laqgħa jew email. <strong>Konversazzjonijiet</strong> telenka kull konversazzjoni magħhom fuq il-kanali kollha, u <strong>Dettalji</strong> jżomm il-kampi tagħhom.",
       "Agħfas <strong>Żid segwitu</strong> għal xi ħaġa x’tagħmel aktar tard. Tidher f’<strong>Klijenti</strong> › <strong>Kompiti</strong>.",
-      "Meta torbot indirizz ma’ rekord, tista’ tara aktar riżultati jew toħloq rekord mingħajr ma toħroġ mit-tfittxija."
+      "Meta torbot indirizz ma’ rekord, tista’ tara aktar riżultati jew toħloq rekord mingħajr ma toħroġ mit-tfittxija. Meta torbot jew tgħaqqad il-kuntatti, ir-riżultati ta’ qabel jisparixxu malli tibdel it-test tat-tfittxija. Jekk it-tfittxija ma tirnexxix, tista’ terġa’ tipprova.",
+      "Jekk l-indirizzi tal-email jew in-numri tat-telefon marbuta ma jitgħabbewx, erġa’ pprova mir-rekord tal-persuna. L-oqsma l-oħra jibqgħu jidhru."
     ],
     "figure": {
       "alt": "Ir-rekord ta’ persuna fis-CRM, bid-dettalji tagħha, l-istadju taċ-ċiklu tal-ħajja, il-follow-ups u l-aħħar nota.",
@@ -61,19 +62,19 @@
     "text": [
       "Mur għal <strong>Negozji</strong> › <strong>Kollha</strong> u agħfas <strong>Żid negozju</strong>. Rekord ta’ negozju għandu <strong>Dettalji</strong>, <strong>Passi li jmiss</strong> u <strong>Relazzjonijiet</strong>. Meta s-CRM tiegħek ikollu t-tipi korrispondenti tar-rekords issettjati, <strong>Persuni</strong> u <strong>Postijiet</strong> juru l-persunal u s-siti tiegħu. Taħt <strong>Postijiet</strong>, <strong>Żid post</strong> jirreġistra ħanut, uffiċċju jew sit.",
       "Jekk <strong>Postijiet</strong> juri li s-CRM tat-tim tiegħek għadu mhux issettjat għalihom, itlob lil sid jew amministratur tat-tim biex jiftaħ <strong>Clients</strong>. Imbagħad is-setup jitlesta awtomatikament.",
-      "Uża l-buttuni taħt il-lista biex tara aktar negozji u postijiet fit-tim tiegħek.",
-      "Iftaħ <strong>Relazzjonijiet</strong> biex tara jew tgħaqqad rekords eżistenti. Kull <strong>Relazzjoni</strong> taqra bħala sentenza waħda li turi min jirrelata ma’ min: <strong>Kuntatti → works at → Harbour Bakery</strong>. Agħfas <strong>Agħżel minn Kuntatti</strong>, agħżel il-persuna, imbagħad iċċekkja <strong>Dan se jgħaqqad</strong> qabel ma tagħfas <strong>Għaqqad ir-rekord</strong>. <strong>Ibdel</strong> jerġa’ jiftaħ it-tfittxija; <strong>Ikkanċella</strong> jagħlqha mingħajr ma jżid link. Xi relazzjonijiet jippermettulek tagħżel it-tip tar-rekord l-ewwel. <strong>Neħħi l-link</strong> jneħħi biss il-link u jżomm ir-rekord. L-ismijiet tar-relazzjonijiet u t-tipi tar-rekords ġejjin mis-CRM tiegħek. Definizzjonijiet bl-istess isem iżommu links separati; iċċekkja r-rekords imgħaqqda hawn taħt, u staqsi lil amministratur tas-CRM jekk ma tkunx ċert liema definizzjoni tuża. Biex tfittex ir-rekords kollha tat-tip attwali, iftaħ <strong>Dettalji</strong> → <strong>Iftaħ id-direttorju tar-rekords</strong>."
+      "Uża l-buttuni taħt il-lista biex tara aktar negozji u postijiet fit-tim tiegħek. Jekk il-lista ma titgħabbiex, tista’ terġa’ tipprova mingħajr ma titlef it-tfittxija tiegħek.",
+      "Iftaħ <strong>Relazzjonijiet</strong> biex tara jew tgħaqqad rekords eżistenti. Kull <strong>Relazzjoni</strong> taqra bħala sentenza waħda li turi min jirrelata ma’ min: <strong>Kuntatti → works at → Harbour Bakery</strong>. Agħfas <strong>Agħżel minn Kuntatti</strong>, agħżel il-persuna, imbagħad iċċekkja <strong>Dan se jgħaqqad</strong> qabel ma tagħfas <strong>Għaqqad ir-rekord</strong>. <strong>Ibdel</strong> jerġa’ jiftaħ it-tfittxija; <strong>Ikkanċella</strong> jagħlqha mingħajr ma jżid link. Xi relazzjonijiet jippermettulek tagħżel it-tip tar-rekord l-ewwel. <strong>Neħħi l-link</strong> jneħħi biss il-link u jżomm ir-rekord. L-ismijiet tar-relazzjonijiet u t-tipi tar-rekords ġejjin mis-CRM tiegħek. Definizzjonijiet bl-istess isem iżommu links separati; iċċekkja r-rekords imgħaqqda hawn taħt, u staqsi lil amministratur tas-CRM jekk ma tkunx ċert liema definizzjoni tuża. Biex tfittex ir-rekords kollha tat-tip attwali, iftaħ <strong>Dettalji</strong> → <strong>Iftaħ id-direttorju tar-rekords</strong>. Jekk it-tfittxija fis-CRM ma tirnexxix, erġa’ pprova bl-istess test u tip ta’ rekord. Ir-rabta ma tinbidilx."
     ]
   },
   "tidy": {
     "title": "Żomm ir-rekords nodfa",
     "items": [
-      "<strong>Għadu mhux fis-CRM tiegħek</strong> telenka n-nies li kitbu lilek iżda m’għandhomx rekord. Agħfas <strong>Għaqqad</strong> biex tgħaqqadhom mal-persuna t-tajba, jew <strong>Oħloq persuna</strong>.",
-      "Iftaħ <strong>Suġġerimenti ta’ amalgamazzjoni</strong> taħt <strong>Kuntatti</strong>, jew uża l-karta fuq id-<strong>Dashboard</strong>. Iċċekkja għaliex ir-rekords tqabblu, bħal numru tat-telefon, indirizz tal-email jew isem komuni. <strong>Amalgama</strong> tiftaħ reviżjoni fejn tagħżel liema kuntatt iżżomm. <strong>Neħħi l-amalgamazzjoni</strong> tneħħi amalgamazzjoni. <strong>Orbot</strong> tiftaħ il-kuntatt biex tkun tista’ tagħżel ir-rekord CRM tiegħu. Neħħi suġġeriment biex tneħħih mil-lista miftuħa.",
+      "<strong>Għadu mhux fis-CRM tiegħek</strong> telenka n-nies li kitbu lilek iżda m’għandhomx rekord. Agħfas <strong>Għaqqad</strong> biex tgħaqqadhom mal-persuna t-tajba, jew <strong>Oħloq persuna</strong>. Fuq il-web, ir-riżultati ta’ qabel jisparixxu malli tibda tfittxija ġdida jew tibdel filtru.",
+      "Iftaħ <strong>Suġġerimenti ta’ amalgamazzjoni</strong> taħt <strong>Kuntatti</strong>, jew uża l-karta fuq id-<strong>Dashboard</strong>. Iċċekkja għaliex ir-rekords tqabblu, bħal numru tat-telefon, indirizz tal-email jew isem komuni. <strong>Amalgama</strong> tiftaħ reviżjoni fejn tagħżel liema kuntatt iżżomm. <strong>Neħħi l-amalgamazzjoni</strong> tneħħi amalgamazzjoni. <strong>Orbot</strong> tiftaħ il-kuntatt biex tkun tista’ tagħżel ir-rekord CRM tiegħu. Neħħi suġġeriment biex tneħħih mil-lista miftuħa. Biex terġa’ tiftaħ suġġeriment, fittex fost is-suġġerimenti miċħuda.",
       "Meta klijent isemmi dettall ġdid f’messaġġ — kollega ġdid, numru tat-telefon — blokka <strong>Sibt f’dan il-messaġġ</strong> toffri li tiżdu. Agħfas <strong>Żid</strong>, jew ikkanċellaha.",
       "<strong>Kampi</strong>, fuq nett ta’ Persuni u Negozji, iħalli sid tat-tim jew amministratur iżid oqsma personalizzati bħal numru ta’ membership jew data ta’ kuntratt.",
       "Iftaħ persuna jew negozju u agħżel <strong>Ħassar</strong> mill-azzjonijiet tal-paġna (taħt <strong>Aktar</strong> fuq skrins dojoq). Ikkonferma biex titneħħa mill-viżti attivi mingħajr ma titħassar. Ir-regoli tar-relazzjonijiet jistgħu jimblukkaw it-tħassir jew iħassru wkoll rekords u links relatati. In-noti huma rekords indipendenti: uża <strong>Iftaħ ir-rekord</strong> fuq dħul tal-Kronoloġija biex titħassru separatament.",
-      "Biex terġa’ tieħu persuna lura, iftaħ <strong>Persuni</strong> → <strong>Imħassar</strong>. Id-directories tan-negozji u ta’ rekords oħra għandhom <strong>Uri r-rekords</strong> → <strong>Imħassar</strong>. Iftaħ ir-rekord u agħżel <strong>Erġa’ ġġib</strong>. Erġa’ tgħabba iżomm il-vista magħżula. DeepCRM jiċċekkja l-permess attwali tiegħek u jista’ jirrifjuta restore li jikkonfliġi ma’ rekords jew links attwali.",
+      "Biex terġa’ tieħu persuna lura, iftaħ <strong>Persuni</strong> → <strong>Imħassar</strong>. Id-directories tan-negozji u ta’ rekords oħra għandhom <strong>Uri r-rekords</strong> → <strong>Imħassar</strong>. Iftaħ ir-rekord u agħżel <strong>Erġa’ ġġib</strong>. Erġa’ tgħabba iżomm il-vista magħżula. DeepCRM jiċċekkja l-permess attwali tiegħek u jista’ jirrifjuta restore li jikkonfliġi ma’ rekords jew links attwali. Jekk ma jinstab xejn, ħassar it-terminu tat-tiftix biex tara r-rekords kollha mħassra. Jekk ikun hemm problema fis-setup tas-CRM, il-messaġġ jgħidlek min jista’ jsolviha.",
       "Jekk is-CRM jitlob konferma, iċċekkjaha qabel ma tagħfas <strong>Ikkonferma</strong>. Jekk tagħlaq, l-azzjoni pendenti tibqa’ disponibbli f’dan it-tab tal-browser wara reload. Jekk tintilef tweġiba, uża <strong>Iċċekkja r-rekord</strong>; Nessie jaqra r-rekord oriġinali mingħajr ma jerġa’ jagħmel il-bidla. Riżultat mhux magħruf jibqa’ mhux magħruf sakemm jista’ jiġi ċċekkjat.",
       "Talba tas-CRM li teħtieġ approvazzjoni ta’ amministratur differenti tibqa’ mblukkata hawn, anke wara reload. Din il-paġna ma tistax tkompli dik l-approvazzjoni għax il-kontinwazzjoni tagħha ma nżammitx. Staqsi lil amministratur tas-CRM eliġibbli jirrevedi r-rekord separatament. <strong>Iċċekkja r-rekord</strong> jaqra biss l-istat attwali tar-rekord; ma tapprovax it-talba."
     ]

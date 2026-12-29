@@ -45,7 +45,7 @@
     "intro": "V prehliadači vyberte tím podľa názvu organizácie a obrázka alebo iniciál tímu. Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
     "items": [
       "<strong>Čo smie robiť.</strong> Ak aplikácia nežiada žiadne oprávnenia na schvaľovanie, je označené <strong>Všetky požadované oprávnenia</strong>. Zrušte označenie, ak chcete vybrať oprávnenia jedno po druhom, počnúc prázdnym zoznamom. Ak aplikácia žiada aj oprávnenia na schvaľovanie, toto políčko sa nezobrazí: každé oprávnenie je uvedené, schvaľovacie sú neoznačené a ostatné označené. <strong>Označiť všetko</strong> a <strong>Zrušiť všetko</strong> menia každé oprávnenie okrem schvaľovacích. Zverejnenie dokumentu nie je samostatné oprávnenie: aplikácia sa spýta a žiadosť vyžaduje schválenie. Schválite ju vy, pokiaľ ste neoznačili <strong>Rozhodovať schválenia za vás</strong>, čo umožňuje aplikácii schvaľovať žiadosti samostatne, vrátane vlastných.",
-      "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu."
+      "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu. Ak sa pri pridávaní tímov nepotvrdí zrušenie žiadosti, <strong>skúste ju zrušiť znova</strong>. Nepridajú sa žiadne ďalšie tímy ani poštové schránky."
     ],
     "lifetime": "Pripojenie trvá, kým ho zrušíte, alebo kým aplikácia pripojenie 90 dní nepoužíva. Každé použitie aplikáciou začne 90 dní odznova."
   },
@@ -94,12 +94,12 @@
     "heading": "Otázky o vašej pošte",
     "intro": "Aplikácia môže pracovať so schránkami, ktoré ste pripojili k Nessie, a odpovedať napríklad na otázku „Do ktorej schránky prišla upravená ponuka?“. Nastavíte to v <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>. Kým to nepovolíte, aplikácia nečíta žiadnu poštu:",
     "items": [
-      "<strong>Každú schránku označujete sami.</strong> Na obrazovke schválenia označte <strong>Čítať vybrané schránky</strong> a potom každú schránku, ktorú aplikácia smie čítať. Pri každej vidíte adresu a či je vaša, alebo zdieľaná s tímom. Na začiatku nie je označená žiadna a každý ďalší tím má vlastnú voľbu.",
+      "<strong>Každú schránku označujete sami.</strong> Na obrazovke schválenia označte <strong>Čítať vybrané schránky</strong> a potom každú schránku, ktorú aplikácia smie čítať. Pri každej vidíte adresu a či je vaša, alebo zdieľaná s tímom. Na začiatku nie je označená žiadna a každý ďalší tím má vlastnú voľbu. Ak zmeníte párovací kód, znovu otvoríte okno alebo uplynie platnosť výberu, vyberte poštové schránky znova.",
       "<strong>Zmeniť zoznam schránok.</strong> Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>, zrušte program a znova ho pripojte s novým výberom. Novo pripojené schránky zostanú nezaškrtnuté.",
       "<strong>Zmeny a odosielanie sú samostatné oprávnenia.</strong> Čítanie umožní aplikácii prehľadávať vybrané schránky bez ďalšieho pýtania. Triediť poštu, pripravovať koncepty alebo odosielať môže len vtedy, keď to tiež povolíte. Odoslanie sa dá 15 sekúnd vrátiť.",
       "<strong>E-mailové kanály v Clients sú osobitne.</strong> Konverzácie kanála aplikácia číta s oprávnením <strong>Čítať Clients</strong>, a len to, čo Clients prijal."
     ],
-    "retention": "Pošta, ktorú aplikácia už prečítala, u nej zostáva podľa jej vlastných pravidiel ochrany súkromia a uchovávania. Odvolanie zastaví ďalšie čítanie, ale neodstráni, čo si aplikácia ponechala."
+    "retention": "Ak sa už pripojenie skončilo, nemusíte ho rušiť. Pošta, ktorú aplikácia už prečítala, u nej zostáva podľa jej vlastných pravidiel ochrany súkromia a uchovávania. Odvolanie zastaví ďalšie čítanie, ale neodstráni, čo si aplikácia ponechala."
   },
   "manage": {
     "heading": "Pozrite si a odpojte to, čo ste pripojili",

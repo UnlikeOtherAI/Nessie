@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an answer to a call",
+  "changes": [
+    "If Nessie cannot record your answer, you can press Accept or Decline again. Retrying Accept keeps the meeting you already opened.",
+    "An unanswered call opened from a notification closes when the invitation expires."
+  ]
+}

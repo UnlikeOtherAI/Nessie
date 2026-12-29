@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Połącz usługę w Aplikacjach",
     "steps": [
-      "Wyszukiwarka znajduje się u góry strony aplikacji. Otwórz <strong>Aplikacje › Publiczny sklep</strong> i wyszukaj usługę. Jeśli dostawca, któremu ufasz, podał zdalny adres MCP, wybierz <strong>Dodaj własną aplikację</strong>, wklej adres HTTPS do <strong>Adres aplikacji</strong> i wybierz <strong>Dodaj aplikację</strong>.",
-      "Na liście aplikacji wybierz <strong>Połącz dla siebie</strong>, aby używać jej w swoich rozmowach. Jeśli aplikacja oferuje <strong>Połącz dla projektu lub kanału</strong>, wybierz to, aby skonfigurować połączenie dla tego projektu lub kanału.",
+      "Wyszukiwarka znajduje się u góry strony aplikacji. Otwórz <strong>Aplikacje › Publiczny sklep</strong> i wyszukaj usługę. Jeśli dostawca, któremu ufasz, podał zdalny adres MCP, wybierz <strong>Dodaj własną aplikację</strong>, wklej adres HTTPS do <strong>Adres aplikacji</strong> i wybierz <strong>Dodaj aplikację</strong>. Jeśli aplikacja się nie otwiera, wybierz <strong>Spróbuj ponownie</strong>, aby ponownie wczytać jej szczegóły bez łączenia konta.",
+      "Na liście aplikacji wybierz <strong>Połącz dla siebie</strong>, aby używać jej w swoich rozmowach. Jeśli aplikacja oferuje <strong>Połącz dla projektu lub kanału</strong>, wybierz to, aby skonfigurować połączenie dla tego projektu lub kanału. Aby użyć aplikacji jako źródła danych dla tablicy projektu, wybierz tę tablicę. Jeśli lista się nie załaduje, wybierz <strong>Spróbuj ponownie</strong>.",
       "Przejrzyj połączenie i ukończ logowanie dostawcy. Jeśli aplikacja prosi o klucz, wybierz <strong>Dodaj klucz</strong> i wprowadź go w <strong>Klucz API lub token</strong>. Nessie przechowuje go zaszyfrowany i nie wyświetla go ponownie.",
       "Dla połączenia projektu lub kanału użyj <strong>Agents z dostępem</strong>, aby wybrać, które agenty mogą go używać."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Napraw lub odłącz usługę",
     "items": [
+      "W aplikacji niestandardowej otwórz <strong>Zarządzaj → Metoda połączenia</strong>. Nessie zapisuje ostatni wybór. Jeśli wczytywanie lub zapisywanie się nie powiedzie, wybierz <strong>Spróbuj ponownie</strong>.",
       "Jeśli okno dostawcy zostało zablokowane, wybierz <strong>Otwórz logowanie ↗</strong> w dialogu połączenia. Zaloguj się kontem, które chciałeś połączyć.",
       "Jeśli połączenie wskazuje <strong>Wymaga ponownego połączenia</strong>, otwórz je na stronie aplikacji i wybierz <strong>Połącz ponownie</strong>. Ukończ logowanie dostawcy lub podaj nowy klucz, jeśli zostanie to wymagane.",
-      "Aby zaprzestać przyszłego używania konta przez aplikację, otwórz połączenie i wybierz <strong>Odłącz</strong>."
+      "Jeśli karta połączenia na czacie się nie odświeży, wybierz <strong>Spróbuj ponownie</strong>, aby sprawdzić stan. Klucz nie zostanie wysłany ponownie, a procedury nie zostaną wznowione po raz drugi.",
+      "Aby zaprzestać przyszłego używania konta przez aplikację, otwórz połączenie i wybierz <strong>Odłącz</strong>.",
+      "Sprawdź listę, zanim potwierdzisz opcję <strong>Usuń wszystkie konta</strong>. Jeśli lista się zmieni, okno potwierdzenia się zamknie. Przed kolejną próbą sprawdź, które konta są nadal połączone."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Każda aplikacja obsługiwana przez Nessie",
       "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie.",
-      "audience": "Podczas łączenia aplikacji wybierz, kto może korzystać z konta. Wybór niestandardowy pozwala dodać osoby, projekty lub wszystkie projekty. Dostęp można później zmienić na karcie kont aplikacji.",
+      "audience": "Podczas łączenia aplikacji wybierz, kto może korzystać z konta. Wybór niestandardowy pozwala dodać osoby, projekty lub wszystkie projekty. Dostęp można później zmienić na karcie kont aplikacji. Aby wybrać inny projekt lub kanał, użyj listy pod opcjami dostępu.",
       "accounts": "Każda aplikacja może mieć tyle połączonych kont, ile potrzebujesz, nawet w tej samej grupie odbiorców. Podczas łączenia wpisz opcjonalną etykietę konta — na przykład Sandbox lub Produkcja — lub edytuj ją później przez Edytuj odbiorców. Dla Odoo, Google Analytics, Stripe i Fermentea każde konto ma dodatkowo w sekcji <strong>Accounts</strong> przełącznik <strong>Basic tools</strong> i <strong>Full toolset</strong>: Basic daje agentom codzienne narzędzia, a Full dodaje każdą operację opisaną w dokumentacji usługi.",
-      "required": "Każdy członek łączy osobiste konto dla każdej wymaganej aplikacji. Administratorzy zespołu mogą wymagać aplikacji dla zespołu. Administratorzy organizacji mogą ją też wymagać dla organizacji albo projektu. Przy logowaniu albo po odświeżeniu wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu pojawiają się pierwsze. Zobacz <connections>Połączenia</connections>, żeby sprawdzić, co każda osoba łączy i gdzie."
+      "required": "Każdy członek łączy osobiste konto dla każdej wymaganej aplikacji. Administratorzy zespołu mogą wymagać aplikacji dla zespołu. Administratorzy organizacji mogą ją też wymagać dla organizacji albo projektu. Przy logowaniu albo po odświeżeniu wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu pojawiają się pierwsze. Zobacz <connections>Połączenia</connections>, żeby sprawdzić, co każda osoba łączy i gdzie. Jeśli aplikacja się nie otwiera, wybierz Spróbuj ponownie, aby wczytać jej szczegóły bez łączenia konta."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Otwórz <strong>Apps</strong> i wybierz <strong>Dodaj własną aplikację</strong>.",
-      "Wklej bezpieczny adres w polu <strong>Adres aplikacji</strong>, nadaj <strong>Nazwę</strong>, jeśli chcesz, i wybierz <strong>Dodaj aplikację</strong>.",
+      "Wklej bezpieczny adres w polu <strong>Adres aplikacji</strong>, nadaj <strong>Nazwę</strong>, jeśli chcesz, i wybierz <strong>Dodaj aplikację</strong>. Jeśli Nessie odrzuci adres, wklej pełny adres HTTPS otrzymany od dostawcy aplikacji. Wpisana nazwa pozostanie w formularzu.",
       "Nessie sprawdza, jak aplikacja się łączy, i pokazuje dane logowania, zanim utworzy konto.",
       "Wybierz <strong>Connect for you</strong> albo <strong>Połącz dla projektu lub kanału</strong>, aby ustawić ją dla wspólnej grupy, i dokończ logowanie."
     ],

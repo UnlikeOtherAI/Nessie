@@ -5,6 +5,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OutreachTest {
+    @Test fun sendAllKeepsTheVersionsShownBeforeARefresh() {
+        fun draft(name: String) = JSONObject().put("id", name).put("revision", 3).put("status", "to_review")
+            .put("canSend", true).put("canChange", true).put("channel", "sms")
+            .put("message", JSONObject().put("body", "Hello"))
+        val first = draft("ready")
+        val rows = mutableListOf(first, draft("waiting").put("status", "with_agent"),
+            draft("readonly").put("canSend", false))
+        val confirmed = outboxSendAllVersions(rows)
+        first.put("revision", 4)
+        rows.add(draft("new"))
+        assertEquals(listOf("ready" to 3), confirmed)
+        assertEquals(listOf("ready" to 4, "new" to 3), outboxSendAllVersions(rows))
+        val edit = OutboxEdit()
+        edit.accept(first)
+        edit.draft += "body" to "Unsaved"
+        fun eligible() = outboxSendAllVersions(rows) { it == first.id && edit.blocksQueue }
+        assertEquals(listOf("new" to 3), eligible())
+        edit.draft += "body" to "Hello"
+        assertEquals(listOf("ready" to 4, "new" to 3), eligible())
+        assertEquals(listOf("first" to 0), outboxSendAllVersions(listOf(draft("first").put("revision", 0))))
+        assertEquals(500, outboxSendAllVersions(List(501) { draft(it.toString()) }).size)
+    }
+
     @Test fun aNewBatchGoesByEmailOrTextAndAWordingOnlyThroughAWhatsAppSender() {
         fun channel(name: String, provider: String, status: String = "active", manages: Boolean = true) =
             JSONObject().put("name", name).put("provider", provider).put("status", status).put("canManage", manages)

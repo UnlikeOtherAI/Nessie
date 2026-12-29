@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-enum ConversationSheet: String, Identifiable {
-  case people, reminders, agent, call
-  var id: String { rawValue }
+enum ConversationSheet: Identifiable, Hashable {
+  case people, reminders, agent, call(String)
+  var id: Self { self }
 }
 
 enum ConversationPrompt: Identifiable {
@@ -28,6 +28,7 @@ final class ConversationController: ObservableObject {
   @Published var sheet: ConversationSheet?
   @Published var prompt: ConversationPrompt?
   @Published var renameDraft = ""
+  private(set) var renameError: String?
   /// Where a sheet that closes sends the person, once UIKit has finished dismissing it.
   var afterSheet: String?
   private(set) var api: ChatAPI
@@ -52,6 +53,7 @@ final class ConversationController: ObservableObject {
   @Published private(set) var recordResolved = false
   private var recordSerial = 0
   private var loadSerial = 0
+  private var callSerial = 0
   private var initialTitle = ""
   var identity: () -> ChatPageIdentity = { ChatPageIdentity(path: "", directory: nil) }
   var navigate: (String) -> Void = { _ in }
@@ -78,11 +80,7 @@ final class ConversationController: ObservableObject {
   func callChanged(in channel: String?) {
     guard !disposed, api.isActive, current(api, address),
           channel?.isEmpty != false || channel == identity().conversationContext?.channel.id else { return }
-    Task { [weak self] in
-      guard let self, self.current(self.api, self.address),
-            let context = self.identity().conversationContext else { return }
-      self.extras.call = await self.readCall(context)
-    }
+    Task { [weak self] in await self?.refreshCall() }
   }
 
   func bind(_ next: ChatAPI, path: String) {
@@ -99,6 +97,9 @@ final class ConversationController: ObservableObject {
     address = path
     loadSerial += 1
     recordSerial += 1
+    callSerial += 1
+    extras.callStarting = false
+    extras.renaming = false
     pendingRefresh?.cancel()
     pendingRefresh = nil
     pendingDirectory = false
@@ -166,14 +167,13 @@ final class ConversationController: ObservableObject {
     async let people = readMemberCount(context)
     async let reminders = readReminders(context)
     async let voice = readVoice(context)
-    async let call = readCall(context)
-    let (_, nextPeople, nextReminders, nextVoice, nextCall) = await (record, people, reminders, voice, call)
+    async let call: Void = refreshCall()
+    let (_, nextPeople, nextReminders, nextVoice, _) = await (record, people, reminders, voice, call)
     guard !Task.isCancelled, serial == loadSerial, current(origin, path) else { return }
     var next = extras
     next.memberCount = nextPeople
     next.hasReminders = nextReminders
     next.voiceAvailable = nextVoice
-    next.call = nextCall
     extras = next
   }
 
@@ -229,9 +229,14 @@ final class ConversationController: ObservableObject {
   }
 
   private func readCall(_ context: ConversationContext) async -> ConversationCall? {
-    guard !context.isAssistant, let value = await read("/api/v1/messaging/channels/" + context.channel.id + "/call")
-    else { return nil }
-    return ConversationCall(value)
+    guard !context.isAssistant else { return nil }
+    do {
+      let path = "/api/v1/messaging/channels/" + context.channel.id + "/call"
+      return ConversationCall(try await api.get(path, forceNetwork: true))
+    } catch {
+      if let status = (error as? ChatFailure)?.status, [401, 403, 404, 410].contains(status) { return nil }
+      return extras.call
+    }
   }
 
   func setHasReminders(_ value: Bool) { extras.hasReminders = value }
@@ -241,22 +246,38 @@ final class ConversationController: ObservableObject {
     guard let context = identity().conversationContext, current(api, address) else { return }
     let origin = api
     let path = address
+    callSerial += 1
+    let serial = callSerial
     let call = await readCall(context)
-    guard current(origin, path) else { return }
+    guard !Task.isCancelled, serial == callSerial, current(origin, path) else { return }
     extras.call = call
   }
 
   /// Cancels the ringing call or ends the running one.
-  func finishCall() async throws {
-    guard let context = identity().conversationContext, let call = extras.call else { return }
-    if call.status == "ringing" {
-      try await api.get("/api/v1/messaging/calls/" + call.id + "/cancel", "POST", [:])
-    } else {
-      try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "DELETE")
+  func finishCall(_ call: ConversationCall) async throws {
+    let origin = api
+    let path = address
+    guard current(origin, path), extras.call?.id == call.id, call.canFinish(viewerID: api.userID) else { return }
+    let action = call.status == "ringing" ? "cancel" : "end"
+    do {
+      try await origin.get("/api/v1/messaging/calls/" + call.id + "/" + action, "POST", [:])
+    } catch {
+      if let refusal = error as? ChatFailure, refusal.status == 404 || refusal.status == 409,
+         current(origin, path), extras.call?.id == call.id {
+        if ["CALL_NOT_ACTIVE", "CALL_NOT_FOUND", "CHANNEL_NOT_FOUND"].contains(refusal.code) {
+          extras.call = nil
+        }
+        await refreshCall()
+      }
+      throw error
     }
-    extras.call = await readCall(context)
+    guard current(origin, path), extras.call?.id == call.id else { return }
+    extras.call = nil
+    await refreshCall()
   }
+}
 
+extension ConversationController {
   func perform(_ command: ConversationCommand) {
     let page = identity()
     switch command {
@@ -268,8 +289,9 @@ final class ConversationController: ObservableObject {
     case .agent: sheet = .agent
     case .moveUpdates: moveUpdates()
     case .rename:
-      guard let record = extras.conversation else { return }
+      guard let record = extras.conversation, !extras.renaming else { return }
       initialTitle = ConversationRules.title(record)
+      renameError = nil
       renameDraft = initialTitle
       prompt = .rename
     case .leave: prompt = .leave
@@ -298,9 +320,29 @@ final class ConversationController: ObservableObject {
     attempt { try await self.archive(context, archived: true) }
   }
 
+  var renameTitle: String? {
+    guard let record = extras.conversation, !extras.renaming else { return nil }
+    return ConversationRules.rename(renameDraft, opened: initialTitle, current: ConversationRules.title(record))
+  }
+
   func saveRename() {
-    guard let context = identity().conversationContext else { return }
-    attempt { try await self.rename(context) }
+    guard let context = identity().conversationContext, context.canRename(extras),
+      let title = renameTitle, current(api, address) else { return }
+    let origin = api
+    let path = address
+    extras.renaming = true
+    Task {
+      defer { if current(origin, path) { extras.renaming = false } }
+      guard current(origin, path) else { return }
+      do {
+        try await origin.get("/api/v1/agents/threads/" + context.thread, "PATCH", ["title": title])
+        if current(origin, path) { await refreshRecord() }
+      } catch {
+        guard current(origin, path), prompt == nil, sheet == nil else { return }
+        renameError = error.localizedDescription
+        prompt = .rename
+      }
+    }
   }
 
   func openCall(_ url: URL) { UIApplication.shared.open(url) }
@@ -339,40 +381,40 @@ final class ConversationController: ObservableObject {
     navigate("/channels")
   }
 
-  private func rename(_ context: ConversationContext) async throws {
-    let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !title.isEmpty, title.count <= 80, title != initialTitle.trimmingCharacters(in: .whitespacesAndNewlines),
-      let existing = extras.conversation, title != ConversationRules.title(existing), context.canRename(extras)
-    else { return }
-    let origin = api
-    let path = address
-    try await api.get("/api/v1/agents/threads/" + context.thread, "PATCH", ["title": title])
-    if current(origin, path) { await refreshRecord() }
-  }
-
   private func call(_ context: ConversationContext) async throws {
     if context.voiceCallSupported(extras) {
       try await ChatVoiceProvisioner.startCall(api: api, context: context, agent: context.voiceAgent())
       return
     }
-    if extras.call != nil {
-      sheet = .call
+    if let call = extras.call {
+      sheet = .call(call.id)
       return
     }
     guard (extras.memberCount ?? 0) >= 2, extras.call == nil, !extras.callStarting else { return }
     extras.callStarting = true
-    defer { extras.callStarting = false }
+    let origin = api
+    let path = address
+    defer { if current(origin, path) { extras.callStarting = false } }
     let record: ChatValue
     do {
-      record = try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
+      record = try await origin.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
     } catch {
+      guard current(origin, path) else { return }
       let code = (error as? ChatFailure)?.code ?? ""
-      if code == "ACTIVE_CALL_EXISTS" { extras.call = await readCall(context) }
+      if code == "ACTIVE_CALL_EXISTS" { await refreshCall() }
+      guard current(origin, path) else { return }
       prompt = .callRefused(CallStartFailure(code: code, running: extras.call?.url))
       return
     }
-    extras.call = ConversationCall(record)
-    if extras.call != nil { sheet = .call }
+    guard current(origin, path), let started = ConversationCall(record) else { return }
+    if let live = extras.call {
+      guard live.id == started.id else { return }
+      sheet = .call(live.id)
+      return
+    }
+    callSerial += 1
+    extras.call = started
+    sheet = .call(started.id)
   }
 
   /// The channel's record as the server holds it after a change, so the bar shows what is true.

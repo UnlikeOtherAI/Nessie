@@ -27,21 +27,23 @@
     "title": "Desenhar um fluxo de trabalho",
     "steps": [
       "Abra <strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Fluxos de trabalho</strong> e escolha <strong>Novo fluxo de trabalho</strong>.",
-      "Dê-lhe um nome no campo do topo.",
-      "Acrescente o primeiro passo a partir dos blocos à esquerda da área de desenho, ou clique com o botão direito na área. Num ecrã tátil, carregue e mantenha. Um fluxo de trabalho costuma começar com um passo de gatilho.",
+      "Dê-lhe um nome no campo do topo. Se sair antes de criar o fluxo de trabalho, volte a abrir um novo fluxo na mesma equipa e no mesmo navegador para recuperar o rascunho.",
+      "Acrescente o primeiro passo a partir dos blocos à esquerda da área de desenho, ou clique com o botão direito na área. Num ecrã tátil, carregue e mantenha. Para começar com um gatilho, escolha <strong>Gatilhos</strong> e depois o tipo de gatilho.",
       "Acrescente o passo seguinte com o <strong>+</strong> na saída do passo anterior. O novo passo fica colocado a seguir e ligado.",
-      "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo.",
-      "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera."
+      "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo. Ao editar uma etapa de decisão, use o número da condição para identificar o resultado e o botão para a remover. Na Web, use Tab para ir até ao nome do passo e prima Enter ou a barra de espaços para abrir as respetivas definições.",
+      "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera. Ao sair do editor, a Nessie envia as alterações pendentes. Se a ligação for interrompida ao guardar, tente novamente para guardar sem executar o fluxo de trabalho."
     ],
     "items": [
-      "<strong>Ligações:</strong> arraste da saída de um passo até ao passo seguinte. Cada passo tem de fazer parte de uma única cadeia. Um passo tem uma ligação de saída, exceto um classificador, que tem uma para cada resultado. Os ramos não se podem voltar a juntar e a cadeia não pode fazer ciclos.",
+      "<strong>Ligações:</strong> arraste da saída de um passo até ao passo seguinte. Na Web, também pode selecionar a saída e depois a entrada do passo seguinte com um clique, um toque, a tecla Enter ou a barra de espaços. Prima Esc para cancelar. Cada passo tem de fazer parte de uma única cadeia. Um passo tem uma ligação de saída, exceto um classificador, que tem uma para cada resultado. Os ramos não se podem voltar a juntar e a cadeia não pode fazer ciclos. Nas pontuações, o primeiro intervalo começa sempre em 0. Ao adicionar um intervalo, divide-se o último que admite outro valor inicial.",
       "<strong>Deslocar-se:</strong> <strong>Selecionar (V)</strong> arrasta os passos e <strong>Mover a vista (H)</strong> arrasta a área de desenho. <strong>Mostrar todos os passos</strong> ajusta o fluxo de trabalho inteiro ao ecrã.",
       "<strong>Remover um passo:</strong> selecione-o e escolha <strong>Remover passo</strong>, ou carregue em Delete. O Nessie pergunta primeiro, porque não há como anular.",
       "<strong>Nas aplicações para telemóvel:</strong> arraste um passo para o mover. Para ligar dois passos, toque na saída do primeiro e escolha o seguinte na lista."
     ],
     "after": [
-      "Se outra pessoa guardar o mesmo fluxo de trabalho enquanto o edita, o cabeçalho diz <strong>Outra pessoa guardou este fluxo de trabalho — a sua área de desenho é mantida</strong>. Escolha <strong>Manter o meu</strong> para guardar o seu, ou <strong>Usar o deles</strong> para carregar o dela.",
-      "Também pode pedir ao seu Assistente pessoal que escreva um fluxo de trabalho e depois abri-lo aqui."
+      "Se outra pessoa guardar o mesmo fluxo de trabalho enquanto o edita, o cabeçalho diz <strong>Outra pessoa guardou este fluxo de trabalho — a sua área de desenho é mantida</strong>. Escolha <strong>Manter o meu</strong> para guardar o seu, ou <strong>Usar o deles</strong> para carregar o dela. O aviso apresenta as duas opções. Se mantiver as suas alterações, estas substituirão a versão mais recente. Se um fluxo de trabalho guardado não carregar, tente novamente para ver os respetivos passos. Ao carregar a versão da outra pessoa, o nome e os passos do fluxo de trabalho que ela guardou substituem as suas alterações.",
+      "Também pode pedir ao seu Assistente pessoal que escreva um fluxo de trabalho e depois abri-lo aqui.",
+      "Na Web, se anular uma alteração que não foi possível guardar e depois a repuser, a opção Tentar novamente volta a aparecer.",
+      "Na Web, se voltar atrás enquanto a Nessie cria um fluxo de trabalho, o editor permanece fechado. As alterações posteriores ficam guardadas no rascunho."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Para passar um resultado de um passo para o seguinte, use <strong>Usar resultado de passo anterior</strong> ou cole num campo um marcador como <code>steps.STEP.output.result</code> entre chavetas duplas. O Nessie preenche-o quando a execução corre.",
-      "Os fluxos de trabalho importados também podem conter um passo <strong>Iniciar ambiente</strong>."
+      "Os fluxos de trabalho importados também podem conter um passo <strong>Iniciar ambiente</strong>.",
+      "Num passo de transformação, escolha um campo da amostra para ver o valor. Deixe a origem em branco para inserir o caminho completo. Se definir a saída de um passo anterior como origem, o caminho começa nessa saída."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Para <strong>Escolher uma opção</strong>, indique de duas a 16 respostas e diga quando escolher cada uma. Defina a <strong>Confiança mínima (%)</strong> para enviar as respostas duvidosas para <strong>Não tenho certeza</strong>. Com 0, a melhor estimativa é sempre aceite.",
       "Para <strong>Sim ou não</strong>, defina <strong>Sim a partir de (%)</strong> e, se ajudar, descreva o que conta como sim e como não.",
       "Para <strong>Pontuação</strong>, descreva a <strong>Escala</strong> em dois a dez níveis, do mais baixo para o mais alto, e depois divida o 0 a 100 em até oito <strong>Intervalos</strong>.",
-      "Para cada resposta, escolha <strong>Continuar no seu próprio caminho</strong> ou <strong>Parar aqui</strong>. Pelo menos um tem de continuar.",
+      "Para cada resposta, escolha <strong>Continuar no seu próprio caminho</strong> ou <strong>Parar aqui</strong>. Pelo menos um tem de continuar. As novas opções e os novos intervalos de pontuação ignoram os nomes já utilizados.",
       "Acrescente passos depois de cada resposta com o seu próprio <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Corrigir uma execução falhada ou bloqueada",
     "steps": [
-      "Escolha <strong>O que falhou?</strong> na lista de fluxos de trabalho, ou abra a execução a partir da sua instalação.",
+      "Escolha <strong>O que falhou?</strong> na lista de fluxos de trabalho, ou abra a execução a partir da sua instalação. Se a ligação para uma execução ou para o plano de um pedido não abrir, tente novamente. Ao fechar a execução, o ID é removido do endereço no navegador.",
       "Leia o erro na execução e no passo que falhou. <strong>Entrada</strong> e <strong>Saída</strong> mostram o que o passo recebeu e devolveu.",
       "Corrija a causa e depois escolha <strong>Tentar novamente</strong>. O Nessie inicia uma nova execução e mostra de que execução é uma nova tentativa."
     ],
@@ -146,7 +149,8 @@
       "<strong>Saltar</strong> ignora um passo pendente ou bloqueado."
     ],
     "after": [
-      "Estes controlos são para os proprietários e administradores da organização. Uma execução que falha com <strong>Este fluxo de trabalho corre como serviço. Uma pessoa tem de iniciar o fluxo de trabalho para executar este passo de agente.</strong> foi iniciada automaticamente: escolha <strong>Iniciar execução</strong> para a executar com as suas próprias permissões."
+      "Estes controlos são para os proprietários e administradores da organização. Uma execução que falha com <strong>Este fluxo de trabalho corre como serviço. Uma pessoa tem de iniciar o fluxo de trabalho para executar este passo de agente.</strong> foi iniciada automaticamente: escolha <strong>Iniciar execução</strong> para a executar com as suas próprias permissões.",
+      "Quando coloca uma execução em pausa ou a cancela, os botões de aprovação desaparecem. Escolha <strong>Atualizar execução</strong> para verificar o estado."
     ]
   },
   "transfer": {

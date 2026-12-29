@@ -311,7 +311,7 @@
     }
   },
   "recovery": {
-    "creditsExhausted": "Uns sind die Tokens ausgegangen, deshalb können wir gerade keine KI-Anfragen bearbeiten. Bitte lade Guthaben auf, um weiterzumachen.",
+    "creditsExhausted": "Uns sind die Tokens ausgegangen. Sobald die für die Abrechnung zuständige Person Guthaben auflädt, können wir wieder KI-Anfragen bearbeiten.",
     "manage": "Zur Abrechnung",
     "member": "Bitte wende dich an die Administration deines Teams, um das Problem zu lösen.",
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",

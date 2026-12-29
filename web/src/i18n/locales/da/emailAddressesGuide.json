@@ -78,9 +78,9 @@
   "fields": {
     "title": "Vælg, hvilke oplysninger folk udfylder",
     "text": [
-      "Under <strong>Signaturfelter</strong> på samme fane tilføjer du et felt, fx et mobilnummer, med <strong>Tilføj felt</strong>. <strong>Stilling</strong> og <strong>Telefon</strong> er der fra start. Giv feltet et navn, der svarer til det spørgsmål, folk skal besvare.",
+      "Under <strong>Signaturfelter</strong> på samme fane tilføjer du et felt, fx et mobilnummer, med <strong>Tilføj felt</strong>. <strong>Stilling</strong> og <strong>Telefon</strong> er der fra start. Giv feltet et navn, der svarer til det spørgsmål, folk skal besvare. Hvis koden allerede er i brug, skal du vælge et andet navn. Når du omdøber et felt, bevares koden og alles svar.",
       "Nessie udfylder <code>{EMAIL}</code> med den adresse, mailen sendes fra. Hver person skriver de andre felter under <strong>Dine indstillinger</strong> › <strong>Profil</strong>. En linje, hvor alle felter er tomme, udelades.",
-      "Lige nu er <code>{FULL_NAME}</code> tom, når en person underskriver sin egen mail i en virksomhed, der logger ind med single sign-on. Tilføj derfor et felt til navnet selv."
+      "<code>{FULL_NAME}</code> viser det aktuelle navn fra afsenderens profil. Hvis Nessie ikke kan læse navnet, står feltet tomt."
     ],
     "after": [
       "Når du fjerner et felt, slettes også alles svar på det. Det kan ikke fortrydes."

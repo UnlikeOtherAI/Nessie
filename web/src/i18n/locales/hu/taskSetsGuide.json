@@ -26,13 +26,14 @@
     "title": "Kötegelt feladat létrehozása",
     "steps": [
       "Válassza az <strong>Új kötegelt feladat</strong> lehetőséget.",
-      "Adjon neki <strong>Nevet</strong> és <strong>Célt</strong>.",
+      "Adjon neki <strong>Nevet</strong> és <strong>Célt</strong>. Mindkét mező kötelező. Feldolgozó modellt is választania kell.",
       "A <strong>Közös utasítások</strong> alatt írja le, mit kell tenni minden tétellel, milyen legyen az eredmény, és hogyan rögzítse, ha nincs találat.",
       "Válassza ki a feldolgozót, a bemenetet, a kimenetet, és ha szeretné, azt az ügynököt, amely utána átveszi a munkát.",
       "Válassza a <strong>Kötegelt feladat létrehozása</strong> lehetőséget. A <strong>Piszkozat</strong> állapotban mentődik; addig nem fut semmi, amíg el nem indítja."
     ],
     "after": [
-      "Amíg egy kötegelt feladat befejezetlen, az oldalán nyissa meg a <strong>Kötegelt feladat szerkesztése</strong> részt a módosításhoz. A változások a szerkesztéssel együtt mentődnek. Elem futása közben nem szerkeszthet, a bemeneti fájl pedig rögzített, amint a feladatnak vannak elemei."
+      "Amíg egy kötegelt feladat befejezetlen, az oldalán nyissa meg a <strong>Kötegelt feladat szerkesztése</strong> részt a módosításhoz. A változások a szerkesztéssel együtt mentődnek. Elem futása közben nem szerkeszthet, a bemeneti fájl pedig rögzített, amint a feladatnak vannak elemei. Ha egy kötelező mező üres vagy a JSON érvénytelen, a függőben lévő módosítások csak a hiba javítása után mentődnek.",
+      "Mentés közben a mezők nem szerkeszthetők. Ha elhagyja az oldalt, a sikeres mentés után a listában találja a piszkozatot."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Az oldalán, amíg még piszkozat, válassza a <strong>Tétel hozzáadása</strong> lehetőséget.",
       "Írja meg a <strong>Tételutasításokat</strong>. Állítsa a <strong>Bemenet típusát</strong> Szöveg vagy JSON értékre, és töltse ki a <strong>Bemeneti adatokat</strong>, ha a tételnek szüksége van rájuk.",
       "Ha a tétel korábbi tételekre épül, válassza ki őket az <strong>Előfeltétel hozzáadása</strong> alatt. Az eredményeik ebbe a tételbe kerülnek.",
-      "Válassza a <strong>Tétel hozzáadása</strong> lehetőséget. A tételek a megjelenített sorrendben futnak."
+      "Válassza a <strong>Tétel hozzáadása</strong> lehetőséget. A tételek a megjelenített sorrendben futnak. A tétel mentése közben az űrlap nyitva marad, és nem szerkeszthető. Ha a mentés sikertelen, javíthatja az adatokat, és újra próbálkozhat."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Tétel újrapróbálása vagy kihagyása",
     "steps": [
-      "Nyissa meg a tételt a <strong>Tételek</strong> táblázatában. Itt látszik az állapot, az ok, a próbálkozások száma, a bemenet és az eredmény.",
+      "Nyissa meg a tételt a <strong>Tételek</strong> táblázatában. Itt látszik az állapot, az ok, a próbálkozások száma, a bemenet és az eredmény. Az eredmény ellenőrzéséhez nyisson meg egy előfeltételt. Amikor bezárja, a táblázat ugyanazon oldalára tér vissza.",
       "Ha hibázott vagy előfeltételre vár, válassza a <strong>Tétel újrapróbálása</strong> vagy a <strong>Tétel kihagyása</strong> lehetőséget. Csak a következő, be nem fejezett tétel próbálható újra vagy hagyható ki.",
       "Átugrás után a feladat szünetel. Válassza a <strong>Kötegelt feladat folytatása</strong> lehetőséget."
     ],

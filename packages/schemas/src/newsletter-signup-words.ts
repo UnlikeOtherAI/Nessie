@@ -51,7 +51,7 @@ export type NewsletterSignupWords = {
   /** The hosted page for a form that takes no signups right now. */
   notAcceptingPage: { lead: string }
   /** The hosted page after a plain submit. */
-  sentPage: { lead: string; title: string }
+  sentPage: { lead: string; title: string; withoutAddress: string }
   /** The default title of a new form, which a form may change. */
   title: string
 }
@@ -62,7 +62,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'Tato adresa už je přihlášená.',
     button: 'Přihlásit se',
     confirmedPage: {
-      lead: 'Adresa {{email}} je potvrzená a přihlášená k odběru od {{team}}. V každém e-mailu najdete odkaz pro odhlášení.',
+      lead: 'Odběr pro adresu {{email}} je potvrzený. V každém e-mailu najdete odkaz pro odhlášení.',
       title: 'Přihlášení potvrzeno',
     },
     email: {
@@ -91,6 +91,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'Poslali jsme e-mail na {{email}}. Potvrďte prosím svou adresu kliknutím na odkaz v něm; teprve pak budete přihlášeni.',
       title: 'Skoro hotovo',
+      withoutAddress: 'Odběr potvrďte kliknutím na odkaz v potvrzovacím e-mailu.',
     },
     title: 'Odebírejte naše novinky',
   },
@@ -99,7 +100,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'Diese Adresse ist bereits angemeldet.',
     button: 'Anmelden',
     confirmedPage: {
-      lead: '{{email}} ist bestätigt und für Neuigkeiten von {{team}} angemeldet. Jede E-Mail enthält einen Abmeldelink.',
+      lead: 'Sie haben den Newsletter für {{email}} abonniert. Jede E-Mail enthält einen Abmeldelink.',
       title: 'Anmeldung bestätigt',
     },
     email: {
@@ -128,6 +129,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'Wir haben eine E-Mail an {{email}} geschickt. Bitte bestätigen Sie Ihre Adresse über den Link darin; erst dann sind Sie angemeldet.',
       title: 'Fast fertig',
+      withoutAddress: 'Bestätigen Sie Ihr Abonnement über den Link in der Bestätigungs-E-Mail.',
     },
     title: 'Neuigkeiten abonnieren',
   },
@@ -136,7 +138,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'This address is already subscribed.',
     button: 'Subscribe',
     confirmedPage: {
-      lead: '{{email}} is confirmed and subscribed to news from {{team}}. Every email carries a link to unsubscribe.',
+      lead: 'You’re subscribed with {{email}}. Every email includes an unsubscribe link.',
       title: 'Subscription confirmed',
     },
     email: {
@@ -165,6 +167,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'We have sent an email to {{email}}. Please confirm your address by pressing the link in it; you are subscribed only then.',
       title: 'Almost finished',
+      withoutAddress: 'Follow the link in your confirmation email to subscribe.',
     },
     title: 'Subscribe to our news',
   },
@@ -173,7 +176,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'This address is already subscribed.',
     button: 'Subscribe',
     confirmedPage: {
-      lead: '{{email}} is confirmed and subscribed to news from {{team}}. Every email carries a link to unsubscribe.',
+      lead: 'You’re subscribed with {{email}}. Every email includes an unsubscribe link.',
       title: 'Subscription confirmed',
     },
     email: {
@@ -202,6 +205,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'We have sent an email to {{email}}. Please confirm your address by clicking the link in it; you are subscribed only then.',
       title: 'Almost finished',
+      withoutAddress: 'Follow the link in your confirmation email to subscribe.',
     },
     title: 'Subscribe to our news',
   },
@@ -210,7 +214,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'Esta dirección ya está suscrita.',
     button: 'Suscribirse',
     confirmedPage: {
-      lead: '{{email}} está confirmada y suscrita a las novedades de {{team}}. Cada correo incluye un enlace para darse de baja.',
+      lead: 'Te has suscrito con la dirección {{email}}. Cada correo incluye un enlace para darte de baja.',
       title: 'Suscripción confirmada',
     },
     email: {
@@ -239,6 +243,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'Hemos enviado un correo a {{email}}. Confirma tu dirección pulsando el enlace que contiene; solo entonces quedarás suscrito.',
       title: 'Casi listo',
+      withoutAddress: 'Para suscribirte, abre el enlace del correo de confirmación.',
     },
     title: 'Suscríbete a nuestras novedades',
   },
@@ -247,7 +252,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'Cette adresse est déjà inscrite.',
     button: 'S’inscrire',
     confirmedPage: {
-      lead: '{{email}} est confirmée et inscrite aux actualités de {{team}}. Chaque e-mail contient un lien de désinscription.',
+      lead: 'Votre inscription avec l’adresse {{email}} est confirmée. Chaque e-mail contient un lien de désinscription.',
       title: 'Inscription confirmée',
     },
     email: {
@@ -276,6 +281,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'Nous avons envoyé un e-mail à {{email}}. Confirmez votre adresse en cliquant sur le lien qu’il contient ; vous ne serez inscrit qu’à ce moment-là.',
       title: 'Presque terminé',
+      withoutAddress: 'Pour vous inscrire, cliquez sur le lien dans l’e-mail de confirmation.',
     },
     title: 'Recevez nos actualités',
   },
@@ -284,7 +290,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     alreadySubscribed: 'Questo indirizzo è già iscritto.',
     button: 'Iscriviti',
     confirmedPage: {
-      lead: '{{email}} è confermato e iscritto alle novità di {{team}}. Ogni e-mail contiene un link per annullare l’iscrizione.',
+      lead: 'La tua iscrizione con l’indirizzo {{email}} è confermata. Ogni e-mail contiene un link per annullare l’iscrizione.',
       title: 'Iscrizione confermata',
     },
     email: {
@@ -313,6 +319,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     sentPage: {
       lead: 'Abbiamo inviato un’e-mail a {{email}}. Conferma il tuo indirizzo premendo il link che contiene; solo allora sarai iscritto.',
       title: 'Quasi fatto',
+      withoutAddress: 'Per iscriverti, apri il link nell’e-mail di conferma.',
     },
     title: 'Iscriviti alle nostre novità',
   },

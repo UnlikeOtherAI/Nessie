@@ -10,7 +10,8 @@
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
       "Menu Dev ma siedem stron: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem <strong>Wymaga ciebie</strong> i <strong>Zgłoszenia w toku</strong>, z jednym wierszem na zgłoszenie. Twoje sesje T3 Code są pod <strong>T3 Sessions</strong> za nimi; naciśnij, aby otworzyć lub zwinąć listę.",
       "W iOS i Androidzie otwórz Dev i stuknij <strong>Sessions</strong> pod <strong>Machines</strong>. Lista i każda sesja wyglądają tak jak w T3 Code. Szukaj lub filtruj według komputera albo projektu, a wiersz przesuń lub przytrzymaj, aby go uporządkować. W sesji zakończona praca zwija się do jednego wiersza, a wywołania narzędzi są ukryte, dopóki ich nie stukniesz. Stuknij model pod wiadomością, aby go zmienić, oznaczyć ulubione lub ustawić jego opcje. Ulubione i opcje wymagają najnowszego Nessie Computer. Gdy agent pracuje, Wyślij nadaje mu kierunek. Przytrzymaj Wyślij, aby dodać wiadomość do kolejki na następną turę.",
-      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment."
+      "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment.",
+      "Jeśli link do komputera nie działa, wróć do listy maszyn i wybierz z niej komputer."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Widać go w aplikacjach T3 Code obok innych wątków programisty, a jego nazwa pochodzi od projektu i zadania, na przykład <strong>Strona internetowa: Naprawa formularza logowania</strong>. Jeden wątek wykonuje całe zgłoszenie: kod, testy i ocenę zmiany. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
-    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła.",
+    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła. Jeśli sesja w wersji internetowej nie odświeży się, przed odpowiedzią wybierz <strong>Spróbuj ponownie</strong>.",
     "personal": "Otwórz sesję osobistą w Dev → Praca → Sesje T3. W trakcie działania dodaj wiadomość do kolejki na następną turę lub pokieruj trwającą turą. Jeśli uruchomienie zostanie przerwane, ponów pierwotne żądanie. Bez połączenia możesz czytać zapisaną historię. Odśwież listę po ponownym połączeniu."
   },
   "work": {
     "title": "Zobacz, które zgłoszenia są rozwijane",
     "intro": "<strong>Work</strong> wymienia zgłoszenia, które rozwijają agenci, a na początku te, które czekają na ciebie.",
     "steps": [
-      "Otwórz <strong>Dev → Work</strong>. Wybrane jest <strong>In progress</strong> (W toku). Wybierz <strong>Done</strong> (Gotowe), aby zobaczyć zgłoszenia, których rozwój się zakończył.",
+      "Otwórz <strong>Dev → Work</strong>. Wybrane jest <strong>In progress</strong> (W toku). Wybierz <strong>Done</strong> (Gotowe), aby zobaczyć zgłoszenia, których rozwój się zakończył. Możesz otworzyć te zgłoszenia, nawet gdy żaden komputer nie jest podłączony.",
       "Przeczytaj każdy wiersz: klucz, projekt i tytuł zgłoszenia; jego <strong>Stage</strong> (Etap), a pod nim powód; kto jest <strong>Working on it</strong> (Pracuje nad tym), z liczbą sesji i maszyną; oraz <strong>Pull request</strong> ze stanem kontroli.",
       "Zajrzyj do <strong>Needs you</strong> w menu albo poszukaj etapu <strong>Needs you</strong> na liście. Te zgłoszenia czekają na odpowiedź, którą możesz dać tylko ty.",
       "Otwórz wiersz, aby zobaczyć rozwój tego zgłoszenia."
     ],
-    "allSessions": "Pod listą zgłoszeń <strong>T3 Sessions</strong> pokazuje twoje sesje T3 Code ze wszystkich komputerów, które je udostępniają; w każdym wierszu komputer, etykieta projektu, kolor statusu, liczba PR i ikona modelu. Gdy komputer jest offline, jego ostatnia lista pozostaje tutaj.",
+    "allSessions": "Pod listą zgłoszeń <strong>T3 Sessions</strong> pokazuje twoje sesje T3 Code ze wszystkich komputerów, które je udostępniają; w każdym wierszu komputer, etykieta projektu, kolor statusu, liczba PR i ikona modelu. Gdy komputer jest offline, jego ostatnia lista pozostaje tutaj. Jeśli lista sesji nie wczyta się w aplikacji internetowej, wybierz Spróbuj ponownie. Już wczytane sesje pozostaną widoczne. Zapisane listy sesji T3 są dostępne tylko do odczytu, dopóki nie uda się ich odświeżyć.",
     "figure": {
       "alt": "Strona Work w Dev: lista zgłoszeń z etapem, agentem i sesjami, które nad nimi pracują, oraz pull requestem. Dwa zgłoszenia na górze są oznaczone jako Needs you.",
       "caption": "Work wymienia rozwijane zgłoszenia. Te, które czekają na ciebie, są pierwsze."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Ustaw, kiedy i ile pracuje maszyna",
-    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco.",
+    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco. Jeśli ustawienia w wersji internetowej się nie wczytają, wybierz <strong>Spróbuj ponownie</strong> na tej samej karcie. Możesz zapisać inne ustawienia nawet wtedy, gdy godziny są niekompletne. Jeśli wyłączysz wówczas sesje lub kompilacje, ostatni zapisany harmonogram zostanie zachowany. W trybie tylko do odczytu widzisz zapisane ustawienia.",
     "steps": [
       "W <strong>What this machine is</strong> (Czym jest ta maszyna) wybierz <strong>A personal computer</strong> (Komputer osobisty; praca właściciela ma pierwszeństwo) albo <strong>A team machine</strong> (Maszyna zespołu; do pracy zespołu, zgłoszenia trafiają tu najpierw).",
       "W <strong>Coding sessions</strong> opcja <strong>Agents may work on tickets here</strong> (Agenci mogą tu pracować nad zgłoszeniami) włącza i wyłącza pracę nad zgłoszeniami.",
       "W <strong>When</strong> (Kiedy) wybierz <strong>Any time</strong> (O każdej porze), <strong>Only during these hours</strong> (Tylko w tych godzinach) lub <strong>Not during these hours</strong> (Poza tymi godzinami), potem zaznacz dni oraz ustaw godziny każdego z nich i <strong>Time zone</strong> (Strefa czasowa). Aby korzystać ze służbowego komputera w nocy i w weekendy, wybierz <strong>Not during these hours</strong> i wpisz swoje godziny pracy. Na Androidzie wyszukaj strefę czasową według miasta.",
-      "W <strong>How many at once</strong> (Ile naraz) ustaw <strong>Sessions at once</strong> (Sesje jednocześnie): największą liczbę sesji programistycznych, które mogą razem działać na maszynie, łącznie z pomocniczymi.",
+      "W <strong>How many at once</strong> (Ile naraz) ustaw <strong>Sessions at once</strong> (Sesje jednocześnie): największą liczbę sesji programistycznych, które mogą razem działać na maszynie, łącznie z pomocniczymi. Wpisz liczbę całkowitą od 1 do 64. W wersji internetowej pozostałe ustawienia zapisują się także podczas poprawiania tej liczby.",
       "Na komputerze osobistym włącz <strong>Lend to the team</strong> (Użycz zespołowi), aby w powyższych godzinach mogły na nim działać zgłoszenia zespołu.",
       "W <strong>Builds</strong> opcja <strong>Builds may run on this machine</strong> (Na tej maszynie mogą działać kompilacje) i osobne godziny decydują, czy mogą tam działać kompilacje i testy zespołu."
     ],
@@ -128,7 +129,7 @@
     "intro": "Użyj tego, gdy maszyna musi się zatrzymać od razu: potrzebujesz jej z powrotem, coś idzie nie tak albo zaraz będzie przenoszona.",
     "steps": [
       "Otwórz maszynę z <strong>Machines</strong>.",
-      "Naciśnij u góry <strong>Pause all work</strong> i wybierz <strong>For 1 hour</strong> (Na 1 godzinę), <strong>Until tomorrow at 08:00</strong> (Do jutra do 08:00) lub <strong>Until I resume it</strong> (Dopóki nie wznowię).",
+      "Naciśnij u góry <strong>Pause all work</strong> i wybierz <strong>For 1 hour</strong> (Na 1 godzinę), <strong>Until tomorrow at 08:00</strong> (Do jutra do 08:00) lub <strong>Until I resume it</strong> (Dopóki nie wznowię). Godzinna przerwa trwa 60 minut nawet przy zmianie czasu. Jutrzejsza godzina 08:00 jest wyznaczana według czasu lokalnego urządzenia.",
       "Trwające kroki się zatrzymują. Sesje i ich foldery zostają. Strona mówi, kto wstrzymał maszynę i do kiedy, na przykład „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta wstrzymała całą pracę na tej maszynie do 7 grudnia 2026, 11:00), maszyna ma w Machines stan <strong>Paused</strong> (Wstrzymana), a jej zgłoszenia mają w Work stan <strong>Paused</strong>.",
       "Aby ruszyć ponownie, naciśnij <strong>Resume work</strong> (Wznów pracę). Wstrzymanie na czas kończy się też samo."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Wybierz preferowane modele i poziomy wysiłku dla agentów",
-    "intro": "Otwórz <strong>Dev → Preferencje modeli</strong> — lub kliknij <strong>Preferencje modeli</strong> u góry widoku <strong>Praca</strong> albo <strong>Maszyny</strong> — aby określić, jaki model i poziom wysiłku wybierają agenci programistyczni zespołu. Zmiany zapisują się automatycznie. Traktuj tabelę jako wstępną wskazówkę: agenci mogą od niej odstąpić, gdy wymaga tego ryzyko zadania, możliwości lub nowszy dostępny model.",
+    "intro": "Otwórz <strong>Dev → Preferencje modeli</strong> — lub kliknij <strong>Preferencje modeli</strong> u góry widoku <strong>Praca</strong> albo <strong>Maszyny</strong> — aby określić, jaki model i poziom wysiłku wybierają agenci programistyczni zespołu. Zmiany zapisują się automatycznie. Traktuj tabelę jako wstępną wskazówkę: agenci mogą od niej odstąpić, gdy wymaga tego ryzyko zadania, możliwości lub nowszy dostępny model. Jeśli nie uda się wczytać preferencji, wybierz „Spróbuj ponownie”, aby jeszcze raz je pobrać. W wersji internetowej możesz cofnąć usunięcie wiersza jeszcze w trakcie zapisywania. Jeśli zapis się nie powiedzie, opcja „Spróbuj ponownie” wyśle najnowsze zmiany.",
     "steps": [
       "Sprawdź sekcję <strong>Dostępne modele</strong> u góry, aby zobaczyć modele i dokładne poziomy wysiłku zgłaszane przez podłączone komputery i lokalne hosty.",
       "Ustal kolejność w tabeli <strong>Priorytet</strong>, przeciągając wiersze lub używając przycisków w górę i w dół. Przy równym dopasowaniu wygrywa wyższy wiersz.",
@@ -407,17 +408,17 @@
       "Wybierz <strong>Odśwież</strong>, aby odczytać sprawdzenia jeszcze raz."
     ],
     "after": [
-      "Wybór repozytoriów, limit i kolejność sortowania są zapisywane na urządzeniu, którego używasz. Jeśli nie udało się odczytać niektórych wyników, strona mówi, że lista może być niepełna, i nie oznacza ich jako zaliczonych."
+      "Wybór repozytoriów, limit i kolejność sortowania są zapisywane na urządzeniu, którego używasz. Jeśli nie udało się odczytać niektórych wyników, strona mówi, że lista może być niepełna, i nie oznacza ich jako zaliczonych. Jeśli wyszukiwanie repozytoriów nie powiedzie się lub wyniki będą niepełne, spróbuj ponownie. Zaznaczenie zostanie zachowane."
     ]
   },
   "t3Permissions": {
     "title": "Zatwierdź działanie T3 na komputerze i zaimportuj historię T3",
     "text": [
-      "Te kroki dotyczą komputerów z Windows i wykonuje się je z karty <strong>Sessions</strong> komputera. Prośby pochodzą z Nessie Computer na tej maszynie, więc nic nie jest wymienione, dopóki nie zaproponuje ona prośby."
+      "Te kroki dotyczą komputerów z Windows i wykonuje się je z karty <strong>Sessions</strong> komputera. Prośby pochodzą z Nessie Computer na tej maszynie, więc nic nie jest wymienione, dopóki nie zaproponuje ona prośby. Na potwierdzenie i zatwierdzenie prośby masz pięć minut. Cofnięcie uprawnienia kończy jego ważność natychmiast, nawet jeśli pierwotny termin wygaśnięcia przypada później."
     ],
     "steps": [
       "Otwórz komputer, wybierz <strong>Sessions</strong> i wybierz <strong>Zgoda na wykonanie T3</strong>.",
-      "W sekcji <strong>Zezwól T3 na działanie na tym komputerze</strong> wybierz <strong>Przejrzyj prośbę</strong> przy dostępnej prośbie.",
+      "Otwórz uprawnienie, aby sprawdzić, czy zostało zatwierdzone, wygasło lub zostało cofnięte. Wybierz <strong>Zamknij</strong>, aby wyjść z widoku stanu. W przypadku nowej prośby wybierz <strong>Przejrzyj prośbę</strong>.",
       "Potwierdź prośbę w chronionym oknie Nessie Computer na komputerze, a potem odśwież stronę.",
       "Wpisz kod logowania i wybierz <strong>Zatwierdź dla tego zespołu</strong>. Zgoda obowiązuje do 24 godzin. <strong>Cofnij zgodę</strong> ją kończy i nie cofa pracy już wykonanej.",
       "Aby przenieść wcześniejsze sesje T3, właściciel komputera wybiera <strong>Zaimportuj historię T3</strong>, a potem <strong>Poproś o zgodę</strong> dla źródła, które komputer oferuje, następnie <strong>Przejrzyj zgodę</strong> i zatwierdza kodem logowania. Potem wyślij prośbę <strong>Zaimportuj zachowaną historię T3</strong> i potwierdź ją w Nessie Computer."

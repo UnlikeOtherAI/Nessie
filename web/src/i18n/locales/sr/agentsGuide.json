@@ -53,7 +53,7 @@
       "Pod <strong>Pristup</strong>, uključite <strong>Deljeno sa timom</strong> za agenta koga tim može da koristi u kanalima, ili ga ostavite isključenog da ga koristite samo vi.",
       "Pod <strong>Alati i aplikacije</strong>, isključite sve što ne sme da koristi, pa pritisnite <strong>Napravi agenta</strong>. Otvara se vaš razgovor sa novim agentom."
     ],
-    "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
+    "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni. Ako se alati ne učitaju kada ponovo otvorite nacrt, pokušajte ponovo da biste zadržali svoje postavke."
   },
   "hire": {
     "advertising": "<strong>Agent za oglašavanje</strong> upravlja kampanjama klijenata koje imate u AdGoes.live. Čita vaše podatke uz vašu UnlikeOtherAI prijavu, pa mu ne dajete nikakav token ni lozinku dobavljača, i traži vaše odobrenje pre svake promene.",
@@ -81,7 +81,9 @@
       "Angažovanje ne daje ništa osim onoga što kartica navodi. Istraživanje, zapise o klijentima i ostatak odeljka <strong>Prvi koraci</strong> daju osobe koje ih uvek daju.",
       "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može da započne nijedan zadatak dok se ponovo ne objavi.",
       "Agent koga obezbeđuje Nessie može doći sa sopstvenim podagentima. Njegova kartica kaže koliko ih je, a angažovanjem se svi kreiraju, već povezani s njim. Naći ćete ih na kartici <strong>Podagenti</strong> agenta.",
-      "Agent može doći sa beleškama za početak rada. Kada ih ima, vaš razgovor s njim se otvara čim ga angažujete, a on prolazi kroz njih s vama: šta da povežete i koje rasporede da postavite. Raspored postavlja tek kada se složite. Obe beleške ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>."
+      "Agent može doći sa beleškama za početak rada. Kada ih ima, vaš razgovor s njim se otvara čim ga angažujete, a on prolazi kroz njih s vama: šta da povežete i koje rasporede da postavite. Raspored postavlja tek kada se složite. Obe beleške ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>.",
+      "Šablon može da ograniči ugrađene alate po kategorijama. Ograničenja važe i kada su u šablonu navedeni alati iz aplikacija.",
+      "Када уређујете шаблон агента, сачувајте измене пре преласка на другу картицу. Објављују се само сачуване измене. Пре него што наставите са уређивањем, сачекајте потврду да су обе белешке сачуване. Ako se šablon ne učita, pokušajte ponovo na istoj stranici."
     ],
     "access": {
       "title": "Šta angažovani agent traži",
@@ -125,6 +127,7 @@
       "title": "Dodajte agenta kojeg je neko objavio",
       "figureAlt": "Popis u Trgovini agenata s otvorenom karticom Provere i vidljivim gumbom Dodaj u moj tim.",
       "figureCaption": "Otvorite Provere da biste videli kada je spisak proveren i jesu li ga pregledali radnici Nessie.",
+      "recovery": "Ako se lista agenata, stranica agenta ili njene opcije ne učitaju, izaberite <strong>Pokušaj ponovo</strong>. Čak i ako imate direktnu vezu, potrebna vam je dozvola za dodavanje agenata u izabrani tim.",
       "steps": [
         "Pređite na tim kojem agent treba. Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Prodavnica agenata</strong> → <strong>Pregledaj</strong>. Pretražujte prema nazivu ili suzite rezultate pomoću opcija <strong>Kome je namijenjeno</strong> i <strong>Kategorija</strong>.",
         "Otvorite spisak i pročitajte <strong>Šta je unutra</strong> za tačne uputstva. Pogledajte <strong>Provere</strong> da biste videli šta je provereno i jesu li ga pregledali radnici Nessie.",
@@ -141,26 +144,26 @@
         "U odeljku <strong>Šta se prenosi</strong> izaberite materijal koji želite dijeliti, a zatim izaberite <strong>Pripremi za objavu</strong>. Oba dokumenta s uputama su uključena. Izaberite samo dokumente i naučeni materijal koji vaša publika smije čitati.",
         "Pročitajte pripremljeni tekst. Uredite ili izuzmite sve šta provere zahtijevaju da popravite. Ondje gde se od vas traži odluka, pregledajte odlomak prije odobravanja. Objavite kada su provere dovršene ili pošaljite javnu verziju na pregled."
       ],
-      "after": "Vratite se na <strong>Prodavnica agenata</strong> → <strong>Vaši</strong> da biste nastavili skicu ili provjerili prijavu. Na navedenom agentu otvorite <strong>Upravljaj</strong> da biste objavili novu verziju ili odabrali <strong>Povuci iz trgovine</strong>. Povlačenje zaustavlja nove instalacije. Već dodane kopije nastavljaju raditi. Ugrađeni agenti, privremeni pomoćnici, agenti vanjskih proizvoda i agenti koji koriste model na vašem računaru ne mogu se objaviti."
+      "after": "Vratite se na <strong>Prodavnica agenata</strong> → <strong>Vaši</strong> da biste nastavili skicu ili provjerili prijavu. Na navedenom agentu otvorite <strong>Upravljaj</strong> da biste objavili novu verziju ili odabrali <strong>Povuci iz trgovine</strong>. Povlačenje zaustavlja nove instalacije. Već dodane kopije nastavljaju raditi. Ugrađeni agenti, privremeni pomoćnici, agenti vanjskih proizvoda i agenti koji koriste model na vašem računaru ne mogu se objaviti. Osoblje Nessieja može da otvori prijavu u redu za pregled i vidi odluku. Datum pregleda se prikazuje tek nakon odobrenja. Osobe koje pregledaju prijave mogu ponovo učitati red čekanja, prijavu ili dokument. Pre odobrenja moraju se učitati oba dokumenta sa uputstvima. Model je vidljiv i pre objavljivanja. Pošiljalac će videti vašu napomenu čak i ako njegovo ime nije prikazano."
     }
   },
   "page": {
     "portrait": "Izaberite olovku na portretu agenta da otpremite sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu, samo za taj jedan portret. Pregledajte ga pre čuvanja. Novi crtež se naplaćuje timu.",
     "title": "Stranica agenta",
-    "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom menja ga na licu mesta, a svaka izmena se čuva čim je napravite; svako drugi vidi iste kartice samo za čitanje.",
+    "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom menja ga na licu mesta, a svaka izmena se čuva čim je napravite; svako drugi vidi iste kartice samo za čitanje. Ime i kratak opis se čuvaju kada nakratko prestanete da kucate. Предлози дизајнера агената чувају се када их примените. Ако поново покушате да сачувате своје измене, предлози и даље чекају да их прегледате.",
     "items": [
       "<strong>O agentu</strong> — šta zahteva pažnju, njegovo ime i kratak opis, njegova uputstva, njegov model i gde radi. Agent angažovan sa police <strong>Obezbeđuje Nessie</strong> ovde prikazuje i <strong>Prvi koraci</strong>.",
       "<strong>Veštine</strong> — veštine koje usmeravaju kako radi.",
       "<strong>Liste obaveza</strong> — višekratne liste kroz koje radi redom, kada su liste obaveza uključene.",
       "<strong>Podagenti</strong> — agenti kojima može da predaje posao.",
       "<strong>Okidači</strong> — sve što ga budi: rasporedi, događaji, webhook-ovi i ručna pokretanja. Pogledajte <automations>okidače i automatizacije</automations>.",
-      "<strong>Napredno</strong>: ono što retko otvarate, njegovi <strong>Dokumenti</strong>, njegova <strong>Sećanja</strong>, njegov <strong>Pristup</strong> (šta sme da koristi i ko sme da ga koristi) i njegova <strong>Aktivnost</strong> (<strong>Razgovori</strong>, <strong>Zadaci koji nisu uspeli</strong> i <strong>Pomoćnici koje je pokrenuo</strong>), zatim prekidač za zadatke i brisanje."
+      "<strong>Napredno</strong>: ono što retko otvarate, njegovi <strong>Dokumenti</strong>, njegova <strong>Sećanja</strong>, njegov <strong>Pristup</strong> (šta sme da koristi i ko sme da ga koristi) i njegova <strong>Aktivnost</strong> (<strong>Razgovori</strong>, <strong>Zadaci koji nisu uspeli</strong> i <strong>Pomoćnici koje je pokrenuo</strong>), zatim prekidač za zadatke i brisanje. U detaljima poruka možete pronaći starije poruke čak i ako se na trenutnoj stranici ne vidi nijedna."
     ],
     "header": "Na vrhu stranice <strong>Otvori razgovor</strong> dostupno je za agente s kojima možete izravno razgovarati. Ako možete videti deljenog agenta, ali ga ne možete uređivati, koristite <strong>Izradi kopiju u svom vlasništvu</strong> da biste napravili vlastitu kopiju. Ispod naziva, na svakoj kartici, možete videti šta agent radi i ko njime upravlja. <strong>Zaustavi</strong> se prikazuje dok radi.",
     "figureAlt": "Stranica agenta na kartici O agentu, sa redom kartica od O agentu do Napredno",
     "figureCaption": "Stranica agenta. Svaka kartica je jedan deo njegovog podešavanja.",
     "assistantTitle": "Dobijte pomoć za izmenu agenta",
-    "assistant": "Kod agenta kojim upravljate, otvorite <strong>Asistent</strong> na krajnjoj desnoj strani naslovne trake, ili iz <strong>Više radnji na stranici</strong> na malom ekranu. Izaberite <strong>Asistent za dizajn</strong>. Zamolite ga da izmeni uputstva agenta, ime, ulogu, model ili alate. Možete preći na <strong>Pomoć</strong> za pisana uputstva ili na <strong>Asistent</strong> za opštu pomoć oko stranice. Na ovom uređaju panel na svim stranicama pamti da li je otvoren ili zatvoren i izbor Pomoći ili Asistenta. Kada napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani. Asistent za dizajn je dostupan kada se uputstva učitaju, osim na Veštinama i Sećanjima."
+    "assistant": "Kod agenta kojim upravljate, otvorite <strong>Asistent</strong> na krajnjoj desnoj strani naslovne trake, ili iz <strong>Više radnji na stranici</strong> na malom ekranu. Izaberite <strong>Asistent za dizajn</strong>. Zamolite ga da izmeni uputstva agenta, ime, ulogu, model ili alate. Možete preći na <strong>Pomoć</strong> za pisana uputstva ili na <strong>Asistent</strong> za opštu pomoć oko stranice. Na ovom uređaju panel na svim stranicama pamti da li je otvoren ili zatvoren i izbor Pomoći ili Asistenta. Kada napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani. Asistent za dizajn je dostupan kada se uputstva učitaju, osim na Veštinama i Sećanjima. Možete nastaviti da pišete u istom polju dok se asistent učitava ili završava odgovor. U odeljku Pristup pregledajte predložene promene alata pa ih primenite ili odbacite."
   },
   "portraits": {
     "title": "Izaberite kako izgledaju vaši agenti",
@@ -182,7 +185,8 @@
     "notes": [
       "Vlasnici i administratori biraju stil tima i mogu postaviti jedan stil za sve timove u organizaciji. Ostali vide stil koji se koristi i znaju koga da pitaju.",
       "Agenti iz Prodavnice agenata i Direktor prodaje dolaze sa portretom koji je već nacrtan u svakom stilu osim u stilu Potpuno prilagođeno, pa njihov portret ne košta ništa. Svaki drugi crtež se naplaćuje vašem timu.",
-      "Ponovno crtanje zadržava slike koje su korisnici otpremili i portrete koji su već u tom stilu."
+      "Ponovno crtanje zadržava slike koje su korisnici otpremili i portrete koji su već u tom stilu.",
+      "Ако се стил не учита, покушајте поново. Пре поновног цртања проверите колико ће портрета ваш тим платити."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Dajte mu veštine",
-    "intro": "Veština je objavljen skup uputstava za jednu vrstu posla, na primer Nessie-jeva prodajna metoda. Kartica agenta <strong>Veštine</strong> navodi veštine koje sme da koristi, svaku sa dva prekidača.",
+    "intro": "Veština je objavljen skup uputstava za jednu vrstu posla, na primer Nessie-jeva prodajna metoda. Kartica agenta <strong>Veštine</strong> navodi veštine koje sme da koristi, svaku sa dva prekidača. Obrišite pretragu i uklonite filter kategorije da biste videli sve dostupne veštine. Ako se kategorije ne učitaju, pokušajte ponovo. Pretraga i izabrana kategorija ostaće sačuvane.",
     "items": [
       "<strong>… može ovo da koristi</strong>, sa imenom agenta — agent zna da veština postoji i otvara je kada je zadatak treba.",
       "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobija glavnu stranicu veštine. Veština može imati još stranica. Agentu su poznati njihovi nazivi i čita stranicu samo kada je zadatak treba."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Izaberite šta sme da koristi",
-    "intro": "Otvorite karticu <strong>Napredno</strong> agenta i izaberite <strong>Pristup</strong>. Svaki prekidač se čuva čim ga pritisnete, a prekidač odeljka uključuje ili isključuje ceo odeljak.",
+    "intro": "Otvorite karticu <strong>Napredno</strong> agenta i izaberite <strong>Pristup</strong>. Promene se odmah čuvaju. Prekidač odeljka uključuje ili isključuje samo alate koje možete menjati. Na vebu broj pored prekidača obuhvata celu grupu i tokom pretrage. Obrišite pretragu da biste se vratili na odeljke koji su bili otvoreni.",
     "items": [
       "<strong>Ko sme da ga koristi</strong> — da li je agent privatan ili deljen sa timom, i ko ga poseduje.",
       "<strong>Alati i aplikacije</strong> — Nessie-jevi sopstveni alati, kao što su veb pretraga, dokumenti i zadaci, i aplikacije koje je vaš tim povezao.",
@@ -220,7 +224,7 @@
       "<strong>Kanali u Klijentima</strong> — svaki kanal u Klijentima na kome je agent u ovom timu: njegova vrsta, uloga agenta na njemu, ima li agent uputstva za njega, a kod razgovora na sajtu fascikle iz kojih odgovara i današnji automatski odgovori. Svaki red otvara stranicu kanala, gde se menjaju uloga i uputstva. Odeljak takođe kaže: „Kada odgovara posetiocima sajta, ovaj agent može da koristi samo izabrane fascikle sa odgovorima i alate za odgovaranje kupcima.“"
     ],
     "check": "Ako imate pristup administratora sustava UnlikeOtherAI, <strong>Alati i aplikacije</strong> nude <strong>Provjeri pristup</strong> da biste videli čemu agent može pristupiti i zašta.",
-    "protected": "Pregledač u oblaku, projekti i drugi zaštićeni alati dodeljuju se od strane vlasnika ili administratora organizacije.",
+    "protected": "Pregledač u oblaku, projekti i drugi zaštićeni alati dodeljuju se od strane vlasnika ili administratora organizacije. Ako je alatu iz DeepCRM-a potrebna nova dozvola, ostaje isključen dok je ne dobije. Ako DeepCRM ukloni alat tokom čuvanja, on nestaje sa liste. Na vebu se prekidač ažurira i dok je stranica otvorena.",
     "figureAlt": "Pristup agenta, otvoren iz Napredno, sa prekidačima za njegove alate i povezane aplikacije",
     "figureCaption": "Pristup: svaki prekidač se čuva čim ga pritisnete."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Njegov glas na telefonu",
-    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas za telefon</strong> bira model i glas kojim agent govori u telefonskom pozivu. Odvojen je od <strong>Glas</strong>, takođe pod <strong>Više opcija</strong>, koji je glas za pozive koje pravite iz aplikacije. Telefonske brojeve tima podešavate u Klijentima; pogledajte <crm>telefonske brojeve i kanale za klijente</crm>. U pozivima gostiju agent pozdravlja pozivaoca bez korišćenja svojih privatnih uputstava."
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas za telefon</strong> bira model i glas kojim agent govori u telefonskom pozivu. Odvojen je od <strong>Glas</strong>, takođe pod <strong>Više opcija</strong>, koji je glas za pozive koje pravite iz aplikacije. Telefonske brojeve tima podešavate u Klijentima; pogledajte <crm>telefonske brojeve i kanale za klijente</crm>. U pozivima gostiju agent pozdravlja pozivaoca bez korišćenja svojih privatnih uputstava.",
+    "recovery": "Ako se podešavanja glasa za telefonske pozive ne učitaju, izaberite <strong>Pokušaj ponovo</strong>. Ako promena bude odbijena, vraća se prethodni glas pa možete ponovo izabrati željeni glas."
   },
   "model": {
     "title": "Izaberite njegov model",
     "steps": [
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
-      "Pod <strong>Koliko treba da bude sposoban?</strong> izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo košta više za isti posao. Nivo koji ne smete da izaberete je zasivljen i kaže zašto; pogledajte <levelAccess>Ko može da bira nivo</levelAccess>.",
+      "Pod <strong>Koliko treba da bude sposoban?</strong> izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo košta više za isti posao. Nivo koji ne smete da izaberete je zasivljen i kaže zašto; pogledajte <levelAccess>Ko može da bira nivo</levelAccess>. Ako se nivoi modela ne učitaju, izaberite <strong>Pokušaj ponovo</strong>. Sačuvani izbor ostaje isti.",
       "Pod <strong>Razmišljanje</strong> zadržite <strong>Standardno</strong> ili izaberite <strong>Brzo</strong> za brže odgovore ili <strong>Duboko</strong> za pažljivije; pogledajte <thinking>Razmišljanje</thinking>.",
       "Otvorite <strong>Više opcija</strong> da podesite <strong>Radni kontekst</strong> i <strong>Glas</strong> za poziv. Na jednom od vaših modela prikazuje se i <strong>Napor razmišljanja</strong>, koji određuje koliko se taj model trudi."
     ],
@@ -253,7 +258,7 @@
       "Birate nivo, nikada model po imenu. Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko naporno razmišlja. Kada ga promene, vaš agent koristi novi model od sledećeg izvršavanja.",
       "Na sopstvenom modelu, <strong>Isključeno</strong> gasi razmišljanje samo tamo gde model to dozvoljava. Neki modeli i dalje malo razmišljaju, na najnižem podešavanju.",
       "Model iza nivoa može zavisiti i od toga gde rade modeli vašeg tima; pogledajte <residency>Gde rade modeli</residency>. Kada tim radi u jednom regionu, red ispod nivoa to kaže, na primer „Obrađuje se u Evropskoj uniji.“",
-      "Da agent radi na AI planu koji već plaćate, povežite ga pod <strong>Povezani nalozi</strong>. Agent može raditi i na modelu na vašem sopstvenom računaru; pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
+      "Da agent radi na AI planu koji već plaćate, povežite ga pod <strong>Povezani nalozi</strong>. Agent može raditi i na modelu na vašem sopstvenom računaru; pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>. Ako se vaši lični modeli ne učitaju, izaberite <strong>Pokušaj ponovo</strong>. Sačuvani model agenta ostaje isti.",
       "Ako nijedan model nije podešen za mesto gde modeli vašeg tima smeju da rade, polje modela to kaže i navodi mesto. Izaberite jedan od svojih modela ili zamolite vlasnika ili administratora da izabere drugo mesto.",
       "Ako model prestane da odgovara, vlasnik agenta dobija jedno obaveštenje, a kartica <strong>O agentu</strong> to pokazuje. Agent sam nastavlja kada model ponovo proradi; izaberite drugi model ako ne želite da čekate.",
       "Da ga pokrenete na modelu koji hostujete, sa Ollama-om ili drugim serverom modela na sopstvenom računaru ili u lokalnoj mreži, pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>. Lokalni modeli nikada ne prelaze na provajdera u oblaku."
@@ -421,8 +426,8 @@
       "Researcher počinje pretragom veba i čitanjem stranica. Da biste mu dozvolili pregledač ili duboko istraživanje, odobrite ih na stranici <strong>Napredno</strong> → <strong>Pristup</strong>.",
       "Agent nikada ne ustupa sopstveni pristup. Svaki podagent radi sa sopstvenim podešavanjem i pristupom osobe koja je tražila.",
       "Dijagram pokazuje ko kome predaje posao. Ispod njega su najpre podagenti samog agenta, svaki sa onim što radi i svojim nivoom.",
-      "Za jedan posao, agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong> i nikada se ne čuvaju u timu.",
-      "Kada posao radi, izaberite ga pod <strong>Prikaži</strong> da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja."
+      "Za jedan posao, agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong> i nikada se ne čuvaju u timu. Ako se lista pomoćnika ne učita, izaberite <strong>Pokušaj ponovo</strong>.",
+      "Kada posao radi, izaberite ga pod <strong>Prikaži</strong> da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja. Sačekajte da se radnja završi pre nego što izaberete drugu za isti posao. Ako ne uspe, greška se prikazuje na kartici."
     ],
     "figureAlt": "Kartica Podagenti agenta: dijagram sa agentom na vrhu i podagentima kojima predaje posao ispod",
     "figureCaption": "Podagenti: dijagram pokazuje ko kome predaje posao."
@@ -576,7 +581,7 @@
     "title": "Radite kroz listu obaveza agenta",
     "text": [
       "Lista obaveza je spisak koji agent obrađuje, korak po korak. Šablon je spisak koji čuvate i iznova pokrećete.",
-      "Otvorite karticu <strong>Liste obaveza</strong> agenta. Ako su liste isključene, kartica prikazuje prekidač <strong>Uključi liste obaveza za ovog agenta</strong>. Nalazi se i na kartici <strong>Napredno</strong>. Samo vlasnik ili administrator organizacije može da ga uključi ili isključi."
+      "Otvorite karticu <strong>Liste obaveza</strong> agenta. Ako su liste isključene, kartica prikazuje prekidač <strong>Uključi liste obaveza za ovog agenta</strong>. Nalazi se i na kartici <strong>Napredno</strong>. Samo vlasnik ili administrator organizacije može da ga uključi ili isključi. Prekidač možete ponovo da koristite kada Nessie sačuva vaš izbor."
     ],
     "steps": [
       "Pritisnite <strong>Nova lista obaveza</strong>. Uključite <strong>Sačuvaj kao šablon</strong> da napravite šablon umesto toga.",
@@ -593,7 +598,7 @@
     "title": "Pokrenite listu obaveza i pratite je",
     "steps": [
       "Pritisnite listu obaveza na spisku da je otvorite.",
-      "Izaberite <strong>Kanal u kome se pokreće</strong> i pritisnite <strong>Pokreni sada</strong>. Agent mora biti u tom kanalu; privatna lista obaveza pokreće se samo u vašem razgovoru sa njim.",
+      "Izaberite <strong>Kanal u kome se pokreće</strong> i pritisnite <strong>Pokreni sada</strong>. Agent mora biti u tom kanalu; privatna lista obaveza pokreće se samo u vašem razgovoru sa njim. Za trenutno pokretanje možete izabrati samo kanale kojima ste se pridružili.",
       "Pratite korake. Svaki je <strong>Na čekanju</strong>, <strong>U toku</strong>, <strong>Završeno</strong>, <strong>Nije uspelo</strong> ili <strong>Preskočeno</strong>. Status koraka možete sami da postavite ako ste napravili listu obaveza, posedujete agenta ili ste vlasnik ili administrator organizacije.",
       "Pritisnite <strong>Otvori nit</strong> da pročitate razgovor, ili <strong>Otkaži listu obaveza</strong> da je zaustavite."
     ],
@@ -605,10 +610,10 @@
     "title": "Koristite i ponavljajte šablon",
     "items": [
       "<strong>Napravi listu obaveza iz šablona</strong> pokreće novu listu obaveza iz <strong>Aktivnog</strong> šablona. Šablon može biti i <strong>Nacrt</strong> ili <strong>Arhiviran</strong>.",
-      "<strong>Izmeni</strong> menja šablon. Čuva se dok kucate. <strong>Arhiviraj</strong> ga povlači iz upotrebe.",
-      "<strong>Ponavljaj po rasporedu</strong> pokreće ga na svakih toliko sati. Izaberite <strong>Kanal</strong> i <strong>Svakih (sati)</strong>, zatim pritisnite <strong>Napravi raspored</strong>. Vlasnici i administratori organizacije to mogu da urade.",
+      "<strong>Izmeni</strong> menja šablon. Čuva se dok kucate. <strong>Arhiviraj</strong> ga povlači iz upotrebe. Ако се појави новија верзија, прегледајте је пре него што наставите уређивање. Исти корак можете поновити и сваки пут засебно означити да је завршен.",
+      "<strong>Ponavljaj po rasporedu</strong> pokreće ga na svakih toliko sati. Izaberite <strong>Kanal</strong> i <strong>Svakih (sati)</strong>, zatim pritisnite <strong>Napravi raspored</strong>. Vlasnici i administratori organizacije to mogu da urade. Проверите изабрани канал. За размак од 90 минута унесите 1,5 сати.",
       "Samo vlasnici i administratori organizacije mogu da upravljaju deljenim šablonima. Vaši privatni šabloni su vaši da ih menjate.",
-      "Agent može da predloži deljeni šablon. Piše <strong>predložio agent</strong> i <strong>čeka odobrenje</strong> dok administrator ne odgovori na karticu u razgovoru. Šablon koji predloži za vaš privatni rad može se odmah koristiti."
+      "Agent može da predloži deljeni šablon. Piše <strong>predložio agent</strong> i <strong>čeka odobrenje</strong> dok administrator ne odgovori na karticu u razgovoru. Šablon koji predloži za vaš privatni rad može se odmah koristiti. Na kartici izaberite „Otvori zadatke“ da pregledate nacrt pre nego što odgovorite. Када уредите или архивирате нацрт, претходни статус прегледа се више не приказује."
     ]
   },
   "phoneApps": {

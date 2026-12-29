@@ -11,9 +11,15 @@
 |Recipient|Delivery record per person per campaign (not a contact).|
 |Resend|New campaign (`resendOfId`) targeting missed recipients: joined since, unopened, or both.|
 |Follow-up agent|Effective agent: campaign → list → team default (`newsletterEffectiveAgent`).|
+|Open rate|Unique opens divided by deliveries (sent minus bounced). Performance ranks campaigns by this percentage, highest first.|
+
+Performance averages each campaign’s rate with equal weight. Campaigns with no
+deliveries do not contribute to the average. Delivery and unsubscribe counts are
+totals for the selected period.
 
 ## The people are the CRM's
 
+- **Results:** On the web, changing a recipient or signup search hides the old rows and their actions immediately. A different filter or campaign loads its own results. Paging within the current search keeps the rows already loaded.
 - List members are CRM references ([contact lists](comms-contact-lists.md)); nothing stores a person here.
 - **Audience read:** `POST …/campaigns/:id/audience` slices reads as caller until `ready`, creating `NewsletterRecipient` rows. Skips (`audienceProgress.skipped`): unreadable, no email, duplicate address, skipped address, `declined` marketing (any list), consent not `confirmed` (`notConfirmed`) on consent-required lists ([contact forms](contact-forms.md#a-list-that-requires-consent)). Workers never read CRM.
 - **Binding:** `audienceProgress.byUserId` + `audienceProgress.list` (count + newest joined). Different user, changed CRM, `{ restart: true }`, or list change resets/drops it; send refuses stale/other-reader audience (`NEWSLETTER_AUDIENCE_NOT_READY`). CRM outage returns `CRM_UNAVAILABLE` (keeps progress, skips nobody).
@@ -28,6 +34,7 @@
 - **Sanitization & renderer:** `sanitizeNewsletterDocument` (`@nessie/team-admin`) reduces Text `html` to `NEWSLETTER_RICH_TEXT` on every write (`http`/`https`/`mailto`/`tel` links only). `renderNewsletterHtml` / `renderNewsletterText` (`@nessie/schemas`) are sole renderers (sandboxed preview); canvas shares `NEWSLETTER_EMAIL_METRICS`.
 - **Fixed footer:** Why received, *Unsubscribe from this list*, *Unsubscribe from every newsletter from {team}*, postal address (`NEWSLETTER_FOOTER_WORDS`, sender lang; non-removable). List name never shown. New admissions use campaign `fromName` (not UOA team label); unsubscribe pages keep historical rendered footer name if present, else `fromName`.
 - **Concurrency:** `PUT …/campaigns/:id/content` checks `baseRevision`; mismatch returns `NEWSLETTER_CONTENT_CONFLICT`.
+- **Leaving the builder:** Done and the builder’s Back action wait for the pending content save. A failure keeps the canvas open for **Try again**. A successful retry stays in the editor until the next Done. A new conflict also keeps the canvas open. Once the warning is visible, Done leaves without overwriting the other edit.
 
 ### The email on a phone
 
@@ -179,9 +186,23 @@ See [newsletter signup forms](newsletter-signup-forms.md).
 
 ## The admin
 
+In **Settings → Your brand → Your pages**, the web editor saves each finished
+row on blur or a change of network. The API replaces the entire list, so writes
+run in order against the last accepted list, including when networks repeat.
+A blank or incomplete address stays in the editor with an inline error. Other
+rows can save without dropping the previous address. Remove deletes a row.
+The page tool waits for unfinished edits to be resolved before replacing the list.
+
+Loaded campaign setup, reports and both kinds of form pass the same Back action
+to `ScreenHeader` as their loading states. The shell resolves Back when present.
+The page fallback returns to campaigns, signup forms or contact forms respectively.
+
 - `admin/src/components/features/comms/newsletter/`, facade `admin/src/facades/comms-newsletter/hooks.ts` (1 query-key root; waits before showing empty).
 - `StartingPoints` / `StartEmailDialog` (`useStartingPoint`): Layouts (`email/layouts.ts`, `EmailWireframe`), Designs (`presets.ts`, `EmailThumbnail`), templates, past campaigns (Blank first).
+- When campaigns load after the dialog opens, the first visible past campaign supplies both the preview and the copy. Selecting it pins its ID across refreshes. If it disappears, require a new choice. Keep both starting dialogs locked through the design subject and preview update.
+- New campaign, signup form and contact form wait for a successful contact-list read before Create. On web, Retry reloads just the lists and preserves the draft name and list choice. The tables keep existing rows visible and leave unresolved list names blank. The `retry-lists` fixture refuses the first list read when the tester types a name.
 - Checklist ticks 4 required steps (`newsletterMissingSteps`: recipients, sender, subject, email); follow-up optional; missing postal address = note; test send needs all except list.
+- Test, Send and Schedule use the stored campaign. On web the buttons wait for setup writes and for the visible sender name, subject and preview text to match the saved values. After refusal, blur the edited field to retry or restore its original text. Android waits for the inline edits to be saved or undone. iOS edits in a sheet and locks the screen during writes. The `draft-ready` journey holds and refuses requests in the local fixture.
 - Autosave on choice/blur/debounce; inline `NEWSLETTER_*` errors; audience dialog restarts until `ready` (`NEWSLETTER_AUDIENCE_NOT_READY` restarts; `CRM_*` Retry; `NEWSLETTER_PICTURE_UNAVAILABLE` points to builder); UI language sent on send/schedule/test.
 - Rates divide by `newsletterDelivered` (hidden while sending). `resendAudience` feeds resend dialog. Cross-links: `/comms/customers/…` Newsletters section; contact list header opens `/comms/newsletter?new=1&list=<id>`. Unsubscribe page re-reads after mutations.
 

@@ -114,8 +114,8 @@
     "title": "Arsipkan kwitansi dan catat pengeluaran",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong> lalu pilih <strong>Tambah kwitansi</strong>.",
-      "Lampirkan <strong>File asli</strong> dengan <strong>Pilih file</strong>: XML, PDF, JPEG, atau PNG, hingga 10 MiB. Di ponsel, Anda dapat memakai <strong>Ambil foto kwitansi</strong>. Periksa bahwa tanggal dan totalnya terbaca jelas.",
-      "Jika perlu, pilih <strong>Baca detail kwitansi</strong> untuk mengisi nama pedagang, tanggal, mata uang, total, dan PPN yang tercetak. Fitur ini memakai model tim Anda, mungkin dikenai biaya, dan tidak berfungsi untuk XML. Periksa setiap nilai.",
+      "Lampirkan <strong>File asli</strong> dengan <strong>Pilih file</strong>: XML, PDF, JPEG, atau PNG, hingga 10 MiB. Di ponsel, Anda dapat memakai <strong>Ambil foto kwitansi</strong>. Periksa bahwa tanggal dan totalnya terbaca jelas. Setelah Anda memilih file atau mengambil foto, aplikasi web meminta konfirmasi sebelum membuang perubahan, meskipun Anda belum mengetik apa pun.",
+      "Jika perlu, pilih <strong>Baca detail kwitansi</strong> untuk mengisi nama pedagang, tanggal, mata uang, total, dan PPN yang tercetak. Fitur ini memakai model tim Anda, mungkin dikenai biaya, dan tidak berfungsi untuk XML. Periksa setiap nilai. Jika pemindaian mendeteksi mata uang yang berbeda dari pilihan Anda, masukkan total dan PPN secara manual.",
       "Isi <strong>Deskripsi</strong>, <strong>Tanggal</strong>, <strong>Mata uang</strong>, dan <strong>Jumlah</strong> yang tertera di kwitansi, ditambah <strong>Pemasok tersimpan</strong> dan detail lain jika ada, lalu simpan. Jika berkas sudah diarsipkan, pilih <strong>Buka kwitansi yang sudah disimpan</strong>.",
       "Buka kwitansi yang sudah disimpan lalu pilih <strong>Catat pengeluaran</strong>. Pilih <strong>Akun</strong> dengan mata uang kwitansi dan <strong>Tanggal pembayaran</strong>. Pengeluaran dicatat dan kwitansi berpindah ke <strong>Tercatat</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong> lalu, di <strong>Kwitansi</strong>, pilih <strong>Tambah kwitansi</strong>.",
-      "Lampirkan berkas dan isi detailnya. Di bawah <strong>Siapa yang membayar?</strong> pilih <strong>Saya membayar sendiri</strong> atau <strong>Perusahaan (kartu atau rekening)</strong>.",
+      "Lampirkan berkas dan isi detailnya. Di bawah <strong>Siapa yang membayar?</strong> pilih <strong>Saya membayar sendiri</strong> atau <strong>Perusahaan (kartu atau rekening)</strong>. Jika pemindaian mendeteksi mata uang yang berbeda dari pilihan Anda, masukkan total dan PPN secara manual.",
       "Pilih <strong>Kirim ke pembukuan</strong>. Kwitansi menampilkan <strong>Dikirim ke pembukuan</strong>, lalu <strong>Diterima</strong> atau <strong>Dikembalikan kepada Anda</strong>.",
       "Jika dikembalikan, perbaiki lalu pilih <strong>Kirim ke pembukuan</strong> lagi. <strong>Pengiriman sebelumnya</strong> menampilkan detail sebelumnya dan alasannya. Berkas asli tetap terlampir."
     ],
@@ -176,7 +176,7 @@
     "title": "Periksa apakah penyimpanan yang belum dikonfirmasi berhasil",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Akhir bulan</strong> lalu pilih <strong>Cari operasi Keuangan</strong>.",
-      "Masukkan <strong>Kunci operasi</strong>, atau pilih salah satu kunci penyimpanan yang belum dikonfirmasi dalam daftar.",
+      "Masukkan <strong>Kunci operasi</strong>, atau pilih salah satu kunci penyimpanan yang belum dikonfirmasi dalam daftar. Saat Anda membuka tautan ke operasi lain, hasilnya menggantikan hasil sebelumnya.",
       "Pilih <strong>Cari catatan</strong>. Keuangan menampilkan kapan operasi itu dicatat, dengan <strong>Buka catatan</strong>, atau memberi tahu bahwa operasinya tidak tersedia."
     ],
     "after": [

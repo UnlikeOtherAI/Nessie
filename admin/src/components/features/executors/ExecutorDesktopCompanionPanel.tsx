@@ -8,10 +8,11 @@ import {
   startExecutorWithCompanion,
   stopExecutorWithCompanion,
   type ExecutorCompanionAvailability,
-  type ExecutorCompanionStatus,
   type ExecutorCompanionStatusResponse,
   type ExecutorMenuBarCompanion,
 } from '../../../lib/executor-companion'
+import { FormError } from '../../shared/FormActions'
+import { QueryState } from '../../shared/QueryState'
 import { companionStatusWords } from '../../../lib/status-sentences'
 import { useShellEnvironment } from '../../../providers/ShellEnvironmentProvider'
 
@@ -93,74 +94,90 @@ const MenuBarSection = ({
   )
 }
 
-export const ExecutorDesktopCompanionPanel = ({
-  executorId,
-}: ExecutorDesktopCompanionPanelProps) => {
+type CompanionRead =
+  | { kind: 'pending' }
+  | { kind: 'ready'; data: ExecutorCompanionStatusResponse }
+  | { kind: 'failed'; message: string | null }
+
+export const ExecutorDesktopCompanionPanel = ({ executorId }: ExecutorDesktopCompanionPanelProps) => {
   const { desktopPlatform } = useShellEnvironment()
+  if (desktopPlatform === null) return null
+  return <DesktopCompanion key={desktopPlatform + ':' + executorId} executorId={executorId} />
+}
+
+const DesktopCompanion = ({ executorId }: ExecutorDesktopCompanionPanelProps) => {
   const { t } = useTranslation('computerPage')
-  const [companion, setCompanion] = useState<ExecutorCompanionStatusResponse | null>(null)
-  const [status, setStatus] = useState<ExecutorCompanionStatus | null>(null)
+  const [read, setRead] = useState<CompanionRead>({ kind: 'pending' })
+  const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<CompanionAction | null>(null)
-  const [failure, setFailure] = useState<{ message: string | null } | null>(null)
-  const error = failure ? failure.message ?? t('companion.actionFailed') : null
-  const activeExecutorId = executorId
+  const [failure, setFailure] = useState<{ action: CompanionAction; message: string | null } | null>(null)
 
+  const refresh = () => {
+    setRead({ kind: 'pending' })
+    setAttempt(previous => previous + 1)
+  }
+
+  // Stop can time out after the shell sent the signal. Only read status
+  // again while it is stopping. Never repeat a command or a confirmation.
   useEffect(() => {
-    if (desktopPlatform === null) return
     let current = true
-    setStatus(null)
-
-    setFailure(null)
-    void executorCompanionStatus()
-      .then((response) => {
+    let timer: number | undefined
+    const check = async () => {
+      try {
+        const data = await executorCompanionStatus()
         if (!current) return
-        setCompanion(response)
-        const nextStatus = activeExecutorId
-          ? response.executors.find((entry) => entry.executorId === activeExecutorId) ?? null
-          : null
-        setStatus(nextStatus)
-
-      })
-      .catch((cause: unknown) => {
-        if (current) {
-          setCompanion(null)
-          setFailure({ message: failureMessage(cause) })
-        }
-      })
+        const state = data.executors.find(entry => entry.executorId === executorId)?.daemonStatus
+        setRead({ kind: 'ready', data })
+        if (state === 'stopping') timer = window.setTimeout(() => void check(), 3_000)
+        if (state === 'stopped') setFailure(previous => previous?.action === 'stop' ? null : previous)
+      } catch (cause) {
+        if (current) setRead({ kind: 'failed', message: failureMessage(cause) })
+      }
+    }
+    void check()
     return () => {
       current = false
+      window.clearTimeout(timer)
     }
-  }, [activeExecutorId, desktopPlatform])
+  }, [attempt, executorId])
 
-  const openMenuBarApp = async () => {
-    setBusy('menuBar')
+  const run = async (action: CompanionAction, command: () => Promise<unknown>) => {
+    setBusy(action)
     setFailure(null)
     try {
-      await openExecutorMenuBarApp()
+      await command()
     } catch (cause) {
-      setFailure({ message: failureMessage(cause) })
+      setFailure({ action, message: failureMessage(cause) })
     } finally {
+      refresh()
       setBusy(null)
     }
   }
 
-  if (desktopPlatform === null) return null
-  if (!companion) {
-    return error ? (
+  if (read.kind !== 'ready') {
+    const errorLabel = read.kind === 'failed' ? read.message : null
+    return (
       <section className="grid gap-2">
         <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('companion.title')}</h2>
-        <p className="text-xs text-[color:var(--danger-text)]">{error}</p>
+        <QueryState className="py-2" loadingVariant="detail" loadingLabel={t('companion.title')}
+          errorLabel={errorLabel ?? t('companion.actionFailed')}
+          query={{ isLoading: read.kind === 'pending', isError: read.kind === 'failed', refetch: refresh }}>
+          {() => null}
+        </QueryState>
       </section>
-    ) : null
+    )
   }
 
+  const companion = read.data
+  const status = companion.executors.find(entry => entry.executorId === executorId)
+  const error = failure ? failure.message ?? t('companion.actionFailed') : null
   const controls = offersControls(companion.availability)
   if (!controls) return <AvailabilityCard status={companion} />
   const menuBar = companion.menuBar ?? NO_MENU_BAR_COMPANION
   const menuBarSection = menuBar.openable ? (
-    <MenuBarSection busy={busy} menuBar={menuBar} onOpen={() => void openMenuBarApp()} />
+    <MenuBarSection busy={busy} menuBar={menuBar} onOpen={() => void run('menuBar', openExecutorMenuBarApp)} />
   ) : null
-  if (!activeExecutorId) {
+  if (!executorId) {
     const availabilityCard = companion.availability === 'workspace_only'
       ? <AvailabilityCard status={companion} />
       : null
@@ -172,47 +189,12 @@ export const ExecutorDesktopCompanionPanel = ({
           <section className="grid gap-3">
             <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('companion.menuBar.title')}</h2>
             {menuBarSection}
+            <FormError>{error}</FormError>
           </section>
         ) : null}
       </>
     )
   }
-
-  const run = async (
-    actionName: CompanionAction,
-    action: () => Promise<ExecutorCompanionStatus>,
-  ) => {
-    setBusy(actionName)
-    setFailure(null)
-    try {
-      const nextStatus = await action()
-      setStatus(nextStatus)
-
-    } catch (cause) {
-      setFailure({ message: failureMessage(cause) })
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const forget = async () => {
-    setBusy('forget')
-    setFailure(null)
-    try {
-      await forgetExecutorWithCompanion(activeExecutorId)
-      setStatus(null)
-
-      setCompanion((current) => current ? {
-        ...current,
-        executors: current.executors.filter((entry) => entry.executorId !== activeExecutorId),
-      } : current)
-    } catch (cause) {
-      setFailure({ message: failureMessage(cause) })
-    } finally {
-      setBusy(null)
-    }
-  }
-
 
   return (
     <>
@@ -242,12 +224,12 @@ export const ExecutorDesktopCompanionPanel = ({
               {menuBar.supervising ? (
                 <span className="text-xs text-[color:var(--tx3)]">{t(MENU_BAR_SUPERVISING_KEY)}</span>
               ) : status.daemonStatus === 'running' ? (
-                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('stop', () => stopExecutorWithCompanion(activeExecutorId))} type="button">{busy === 'stop' ? t('companion.stopping') : t('companion.stop')}</button>
+                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('stop', () => stopExecutorWithCompanion(executorId))} type="button">{busy === 'stop' ? t('companion.stopping') : t('companion.stop')}</button>
               ) : status.daemonStatus === 'stopping' ? (
                 <span className="text-xs text-[color:var(--tx3)]">{t('companion.waitingToStop')}</span>
-              ) : (
-                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('start', () => startExecutorWithCompanion(activeExecutorId))} type="button">{busy === 'start' ? t('companion.starting') : t('companion.start')}</button>
-              )}
+              ) : status.daemonStatus === 'stopped' ? (
+                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('start', () => startExecutorWithCompanion(executorId))} type="button">{busy === 'start' ? t('companion.starting') : t('companion.start')}</button>
+              ) : null}
             </div>
             <p className="text-xs text-[color:var(--tx3)]">
               {t(menuBar.openable ? 'companion.settings.menuBarApp' : 'companion.settings.desktop')}
@@ -255,8 +237,8 @@ export const ExecutorDesktopCompanionPanel = ({
             <div className="grid gap-1 border-t border-[color:var(--sep)] pt-3">
               <button
                 className="admin-button admin-button-secondary w-fit"
-                disabled={busy !== null}
-                onClick={() => void forget()}
+                disabled={busy !== null || status.daemonStatus === 'stopping'}
+                onClick={() => void run('forget', () => forgetExecutorWithCompanion(executorId))}
                 type="button"
               >
                 {busy === 'forget' ? t('companion.forgetting') : t('companion.forget')}
@@ -270,7 +252,7 @@ export const ExecutorDesktopCompanionPanel = ({
           <p className="text-xs text-[color:var(--tx3)]">{t('companion.notPaired')}</p>
         )}
 
-        {error ? <p className="text-xs text-[color:var(--danger-text)]">{error}</p> : null}
+        <FormError>{error}</FormError>
       </section>
     </>
   )

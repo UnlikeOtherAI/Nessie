@@ -154,6 +154,7 @@ const Frame = () => {
 const router = createMemoryRouter([{ element: <Frame />, children: [
   { path: '/admin/agents/:agentId', element: <AgentPageHeader agent={agent} builtIn={false} canEdit={false} onBack={() => undefined} /> },
   { path: '/channels/:channelId/threads/:threadId/replies/:rootMessageId', element: <Reply /> },
+  { path: '/channels/:channelId/threads/:threadId', element: <p>Selected conversation</p> },
   { path: '/channels/:channelId', element: <p>Agent conversation home</p> },
 ] }], { initialEntries: [`/admin/agents/${agent.id}`] })
 export const mountConversationUi = () => createRoot(document.getElementById('root')!).render(

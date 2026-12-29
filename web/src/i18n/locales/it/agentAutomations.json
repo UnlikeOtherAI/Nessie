@@ -24,13 +24,13 @@
     "title": "Cosa può svegliare un agente",
     "items": [
       "<strong>Pianificazione</strong> — una volta, a un orario stabilito, oppure con una ripetizione come <strong>Nei giorni feriali alle 9:00</strong>, nel fuso orario che scegli.",
-      "<strong>Intervallo</strong> — ogni tot minuti, da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>.",
+      "<strong>Intervallo</strong> — ogni tot minuti, da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>. Inserisci un numero intero di minuti, almeno 1. Quando modifichi l’intervallo, Nessie ricalcola l’ora della prossima esecuzione. Modificare la descrizione non cambia quell’ora.",
       "<strong>Evento</strong> — quando succede qualcosa in Nessie, come il cambio di stato di un’attività, il completamento di un flusso di lavoro, un nuovo commento sulla pagina Facebook o sull’account Instagram del team, oppure l’apertura di una newsletter da parte dei destinatari.",
       "<strong>Webhook</strong>: quando un altro servizio chiama Nessie con la chiave propria di questo trigger. Per i dati di persone o servizi di cui non ti fidi, vedi <untrusted>Ordina gli input non affidabili</untrusted>.",
       "<strong>Modifica ticket</strong> — quando una persona assegna un ticket all’agente o lo sposta in una colonna di inizio lavoro. Ogni ticket ha il proprio thread di lavoro. La sua scheda <strong>Ticket</strong> e le sue novità vanno in una conversazione del progetto: quella del proprietario, per un agente privato, o quella della persona che ha avviato il lavoro, per un agente condiviso.",
       "<strong>Modifica documento</strong> — dopo che una persona salva un documento di progetto che l’agente osserva. L’agente esamina la modifica in una discussione.",
       "<strong>E-mail ricevuta</strong> — quando arriva posta in una casella: <strong>Esaminare l’e-mail</strong>, <strong>Preparare una risposta</strong> o <strong>Rispondere automaticamente</strong>.",
-      "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
+      "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>. Un trigger per tutto il team usa i permessi dell’agente nel team. Un trigger privato usa i tuoi permessi."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Apri l’account email collegato. In <strong>Azioni delle cartelle</strong>, scegli uno o più agenti in <strong>Agenti per la posta in arrivo</strong>.",
       "Se la cartella eredita l’azione, ogni agente selezionato legge le nuove email a cui ha accesso. Un’azione impostata appositamente per la cartella ha la precedenza. Svuota l’elenco per ripristinare l’azione predefinita della casella.",
       "Il proprietario di una casella privata ne sceglie i lettori. Gli amministratori del team scelgono i lettori di una casella condivisa.",
-      "Le risposte automatiche richiedono un’autorizzazione separata. Per cambiare l’agente che risponde alla posta privata, interrompi le risposte automatiche del trigger attuale e autorizza quello sostitutivo. In Clients, prendi in carico la conversazione per rispondere e riattiva le risposte per riaffidarla all’agente."
+      "Le risposte automatiche richiedono un’autorizzazione separata. Per cambiare l’agente che risponde alla posta privata, interrompi le risposte automatiche del trigger attuale e autorizza quello sostitutivo. In Clients, prendi in carico la conversazione per rispondere e riattiva le risposte per riaffidarla all’agente. Se la verifica dell’autorizzazione non riesce, puoi riprovare senza modificarla."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Programmazione</strong>.",
       "Verifica il nome dell’agente in cima al modulo e scegli il <strong>Canale</strong> su cui pubblica.",
       "In <strong>Modalità di pianificazione</strong>, scegli <strong>Una sola volta</strong> e un orario in <strong>Esegui alle</strong>, oppure <strong>Cron</strong> per una ripetizione.",
-      "Per una ripetizione, scegline una in <strong>Ripetizioni</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno alle 9:00</strong>, <strong>Nei giorni feriali alle 9:00</strong>, <strong>Ogni lunedì alle 9:00</strong> o <strong>Il 1° del mese alle 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra temporizzazione. La riga sotto le scelte indica quando viene eseguito.",
+      "Per una ripetizione, scegline una in <strong>Ripetizioni</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno alle 9:00</strong>, <strong>Nei giorni feriali alle 9:00</strong>, <strong>Ogni lunedì alle 9:00</strong> o <strong>Il 1° del mese alle 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra temporizzazione. La riga sotto le scelte indica quando viene eseguito. Se scegli un’opzione predefinita, questa sostituisce la pianificazione personalizzata che hai inserito.",
       "Per un controllo che di solito non trova nulla, attiva <strong>Raggruppa le esecuzioni silenziose in un messaggio di stato</strong>: un’esecuzione senza novità modifica l’ultimo messaggio invece di aggiungerne uno.",
       "Se la pianificazione si ripete e hai scelto il canale in cui ci siete solo tu e l’agente, lì riceve una conversazione dedicata, e il modulo dice <strong>I suoi aggiornamenti appariranno in una conversazione dedicata.</strong> Se apri il modulo dalla scheda <strong>Trigger</strong> di una conversazione diversa da quella principale dell’agente, offre anche <strong>Pubblica invece in questa conversazione</strong>.",
       "Premi <strong>Crea trigger</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Eseguire, mettere in pausa o correggere un trigger",
     "items": [
-      "<strong>Esegui ora</strong> lo avvia subito. Premi il nome del trigger per aprirne la pagina, dove l’esecuzione compare in <strong>Consegne recenti</strong>.",
-      "<strong>Pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> ne cambia i dati. Se metti in pausa un trigger dei documenti, le revisioni in coda non partono. Quando una pianificazione raggiunge la scadenza prevista, l’ultima esecuzione programmata può ancora avere luogo.",
+      "<strong>Esegui ora</strong> lo avvia subito. Premi il nome del trigger per aprirne la pagina, dove l’esecuzione compare in <strong>Consegne recenti</strong>. Mentre la richiesta è in elaborazione, non puoi premere di nuovo il pulsante. La pagina del trigger mostra il risultato della tua ultima azione.",
+      "<strong>Pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> ne cambia i dati. Se metti in pausa un trigger dei documenti, le revisioni in coda non partono. Quando una pianificazione raggiunge la scadenza prevista, l’ultima esecuzione programmata può ancora avere luogo. Se il canale salvato non è disponibile, rimane selezionato finché non ne scegli un altro.",
       "Una pianificazione impostata per una sola esecuzione passa in <strong>Completate</strong> quando il suo orario è trascorso: una riga con quando è stata eseguita e come si è conclusa. Premi la riga per aprirla. Per eseguirla di nuovo, premi <strong>Modifica</strong> nella sua pagina e assegnale un nuovo orario; tornerà tra le pianificazioni attive.",
       "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, usa <strong>Completati</strong> per filtrare le pianificazioni completate a cui hai accesso.",
       "Eliminare un trigger per i ticket interrompe l’automazione e conserva la cronologia del lavoro. <strong>Metti in pausa</strong> gli altri trigger con una cronologia delle consegne. Dopo aver riattivato il trigger, apri un ticket già assegnato e seleziona <strong>Esegui ora</strong> accanto al trigger. Le assegnazioni durante la pausa non avviano il lavoro automaticamente.",

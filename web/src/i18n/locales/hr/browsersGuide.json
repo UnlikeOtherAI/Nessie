@@ -17,7 +17,7 @@
       "Svaki Mac ili Windows računalo na kojem ste prijavljeni u Nessie i svaki Kelpie preglednik prijavljen vašim računom prikazani su na popisu. Popis vidite samo vi."
     ],
     "steps": [
-      "Otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Preglednici</strong>. Pod <strong>Odaberite preglednik</strong> možete pritisnuti i <strong>Upravljajte preglednicima</strong>.",
+      "Otvorite <strong>Vaše postavke</strong> › <strong>Povezani računi</strong> › <strong>Preglednici</strong>. Pod <strong>Odaberite preglednik</strong> možete pritisnuti i <strong>Upravljajte preglednicima</strong>. Ako se popis preglednika ili aktivnost ne učita, odaberite <strong>Pokušaj ponovno</strong>. Popis se osvježava bez ponavljanja radnji.",
       "Pod <strong>Vaši preglednici</strong> pritisnite <strong>Prekini vezu</strong> pored preglednika koji više ne želite da Nessie koristi, pa potvrdite. Taj preglednik više ne prima zadatke od Nessieja, a rad koji je već u tijeku na njemu se zaustavlja.",
       "Da ga ponovno omogućite, pritisnite <strong>Dopusti vezu</strong>. Preglednik se prikazuje kao izvan mreže dok se to računalo ponovno ne poveže.",
       "Pod <strong>Aktivnost vaših preglednika</strong> provjerite što su vaši preglednici radili u timu u kojem ste, i pritisnite <strong>Zaustavi</strong> pored rada koji je još u tijeku."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Prije upotrebe preglednika u oblaku",
     "steps": [
-      "Superkorisnik Nessie instance postavlja zajednički račun Browserbase pod <strong>Superkorisnici → Preglednici u oblaku</strong>. Nessie osigurava taj račun, pa ne povezujete vlastiti i ne trebate API ključ. Provjerite unaprijed plaćeno stanje pod <strong>Stanje i naplata</strong>. Vrijeme preglednika naplaćuje se po započetoj minuti, po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu.",
+      "Superkorisnik Nessie instance postavlja zajednički račun Browserbase pod <strong>Superkorisnici → Preglednici u oblaku</strong>. Nessie osigurava taj račun, pa ne povezujete vlastiti i ne trebate API ključ. Provjerite unaprijed plaćeno stanje pod <strong>Stanje i naplata</strong>. Vrijeme preglednika naplaćuje se po započetoj minuti, po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu. Obrazac za superkorisnika označava ako nedostaje API ključ ili ID projekta.",
       "Ako preglednik javi da naplata zahtijeva pozornost, odaberite <strong>Otvori naplatu</strong> ili se obratite administratoru svoje organizacije.",
       "Uključite <strong>Preglednik</strong> pod agentovim <strong>Napredno</strong> → <strong>Pristup</strong> da dopustite plaćeno pregledavanje u oblaku.",
       "Jednom se prijavite na račune koje agent treba koristiti, kako je opisano pod <signIn>Prijave i lozinke</signIn>."

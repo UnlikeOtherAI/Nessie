@@ -27,7 +27,7 @@
       "F’<strong>Proġetti</strong>, agħżel <strong>Proġett ġdid</strong>.",
       "Agħtih <strong>Isem</strong>.",
       "Agħżel il-<strong>Viżibilità</strong> tiegħu: <strong>Pubbliku</strong> jew <strong>Protett</strong>. Tista’ tbiddel dan aktar tard.",
-      "Agħżel <strong>Oħloq proġett</strong>."
+      "Agħżel <strong>Oħloq proġett</strong>. L-oqsma jkunu msakkra waqt li Nessie tissejvja d-data. Jekk dan ma jirnexxix, tista’ tibdel id-data li daħħalt u terġa’ tipprova."
     ],
     "after": [
       "Il-proġett il-ġdid għandu bord wieħed, <strong>Bord ewlieni</strong>, bil-kolonni Xi jrid isir, Qed isir, Reviżjoni u Lest, u t-tipi ta’ biljetti Bug, Feature u Epic. Ibdel l-isem jew ibdel xi wieħed minnhom; ara <boards>Bordijiet u biljetti</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Isem, deskrizzjoni u stampa",
     "text": [
-      "Ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> taħt <strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong>. Il-menu fuq ir-ringiela tal-proġett f’<strong>Proġetti</strong> jiftaħ l-istess paġna b’<strong>Impostazzjonijiet tal-proġett</strong>. Il-bidliet jinħażnu hekk kif tagħmilhom."
+      "Ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> taħt <strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong>. Il-menu fuq ir-ringiela tal-proġett f’<strong>Proġetti</strong> jiftaħ l-istess paġna b’<strong>Impostazzjonijiet tal-proġett</strong>. Il-bidliet jinħażnu hekk kif tagħmilhom.",
+      "Fuq il-web, <strong>Erġa’ pprova</strong> terġa’ tibgħat biss il-bidliet fil-proġett li għadhom ma ġewx issejvjati."
     ],
     "steps": [
       "Iftaħ l-<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong> tal-proġett.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arkivja proġett",
     "steps": [
-      "F’<strong>Proġetti</strong>, iftaħ il-menu fuq ir-ringiela tal-proġett.",
+      "F’<strong>Proġetti</strong>, iftaħ il-menu fuq ir-ringiela tal-proġett. Il-membri tal-proġett u l-amministraturi tal-organizzazzjoni biss jistgħu jarkivjaw il-proġett jew joħorġuh mill-arkivju.",
       "Agħżel <strong>Arkivja proġett</strong>, imbagħad ikkonferma b’<strong>Arkivja proġett</strong>."
     ],
     "after": [
-      "Proġett arkivjat jitqiegħed fil-lista <strong>Proġetti arkivjati</strong> fil-qiegħ tal-lista. Kollox fih għadu jinqara, imma ħadd ma jista’ jeditjah jew iżid dokumenti, bordijiet jew dashboards, u d-dashboards tiegħu jibqgħu jżommu d-dejta li kellhom. Biex terġa’ tirrestawrah, iftaħ il-menu fuq ir-ringiela tiegħu hemm u agħżel <strong>Erġa’ ġġib</strong>."
+      "Proġett arkivjat jitqiegħed fil-lista <strong>Proġetti arkivjati</strong> fil-qiegħ tal-lista. Kollox fih għadu jinqara, imma ħadd ma jista’ jeditjah jew iżid dokumenti, bordijiet jew dashboards, u d-dashboards tiegħu jibqgħu jżommu d-dejta li kellhom. Biex terġa’ tirrestawrah, iftaħ il-menu fuq ir-ringiela tiegħu hemm u agħżel <strong>Erġa’ ġġib</strong>. Ladarba Nessie tikkonferma l-bidla, m’għandekx għalfejn tirrepetiha jekk il-lista tal-proġetti ma tiġġeddidx."
     ]
   },
   "delete": {

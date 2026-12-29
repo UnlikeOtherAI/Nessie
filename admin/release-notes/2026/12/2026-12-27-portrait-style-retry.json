@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading your team’s portrait style",
+  "changes": [
+    "In Appearance, choose Retry if the portrait style fails to load. You can review the redraw count once the style is available. Read-only style choices stay disabled."
+  ]
+}

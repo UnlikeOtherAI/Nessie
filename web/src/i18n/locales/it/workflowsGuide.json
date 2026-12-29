@@ -27,21 +27,23 @@
     "title": "Disegna un flusso di lavoro",
     "steps": [
       "Apri <strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Flussi di lavoro</strong> e scegli <strong>Nuovo workflow</strong>.",
-      "Dagli un nome nel campo in alto.",
-      "Aggiungi il primo passaggio dalle tessere a sinistra dell’area di disegno, oppure fai clic con il pulsante destro sull’area. Su uno schermo touch, tieni premuto. Un flusso di lavoro di solito inizia con un passaggio trigger.",
+      "Dagli un nome nel campo in alto. Se esci prima di creare il flusso di lavoro, apri di nuovo un nuovo flusso nello stesso team e nello stesso browser per recuperare la bozza.",
+      "Aggiungi il primo passaggio dalle tessere a sinistra dell’area di disegno, oppure fai clic con il pulsante destro sull’area. Su uno schermo touch, tieni premuto. Per iniziare con un trigger, scegli <strong>Trigger</strong> e poi il tipo di trigger.",
       "Aggiungi il passaggio successivo con il <strong>+</strong> sull’uscita del passaggio precedente. Il nuovo passaggio viene posizionato dopo e collegato.",
-      "Seleziona un passaggio per aprire le <strong>Impostazioni del passaggio</strong>. Dagli un <strong>Nome</strong> e compila i campi del suo tipo.",
-      "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi."
+      "Seleziona un passaggio per aprire le <strong>Impostazioni del passaggio</strong>. Dagli un <strong>Nome</strong> e compila i campi del suo tipo. Il numero di ogni condizione JMESPath identifica il risultato e il pulsante per rimuoverla. Sul web, usa Tab per spostarti sul nome del passaggio e premi Invio o la barra spaziatrice per aprire le impostazioni.",
+      "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi. Quando esci dall’editor, Nessie invia le modifiche in sospeso. Se la connessione si interrompe durante il salvataggio, scegli Riprova per salvare senza avviare il flusso di lavoro."
     ],
     "items": [
-      "<strong>Collegamenti:</strong> trascina dall’uscita di un passaggio verso il passaggio successivo. Ogni passaggio deve far parte di un’unica catena. Un passaggio ha un collegamento in uscita, tranne un classificatore, che ne ha uno per ogni esito. I rami non possono ricongiungersi e la catena non può fare un ciclo.",
+      "<strong>Collegamenti:</strong> trascina dall’uscita di un passaggio verso il passaggio successivo. Sul web puoi anche selezionare l’uscita e poi l’ingresso del passaggio successivo con un clic, un tocco, Invio o la barra spaziatrice. Premi Esc per annullare. Ogni passaggio deve far parte di un’unica catena. Un passaggio ha un collegamento in uscita, tranne un classificatore, che ne ha uno per ogni esito. I rami non possono ricongiungersi e la catena non può fare un ciclo. Per i punteggi, il primo intervallo inizia sempre da 0. Quando aggiungi un intervallo, viene diviso l’ultimo che ammette un altro valore iniziale.",
       "<strong>Spostarsi:</strong> <strong>Seleziona (V)</strong> trascina i passaggi e <strong>Sposta (H)</strong> trascina l’area di disegno. <strong>Mostra tutti i passaggi</strong> adatta l’intero flusso di lavoro allo schermo.",
       "<strong>Rimuovere un passaggio:</strong> selezionalo e scegli <strong>Rimuovi passaggio</strong>, oppure premi Canc. Nessie chiede prima conferma, perché non c’è annulla.",
       "<strong>Nelle app per telefono:</strong> trascina un passaggio per spostarlo. Per collegare due passaggi, tocca l’uscita del primo e scegli il successivo dall’elenco."
     ],
     "after": [
-      "Se un’altra persona salva lo stesso flusso di lavoro mentre lo modifichi, l’intestazione dice <strong>Un’altra persona ha salvato questo workflow — la tua area di lavoro è stata mantenuta</strong>. Scegli <strong>Mantieni la mia versione</strong> per salvare la tua, oppure <strong>Usa la loro versione</strong> per caricare la sua.",
-      "Puoi anche chiedere al tuo Assistente personale di preparare una bozza di flusso di lavoro e poi aprirla qui."
+      "Se un’altra persona salva lo stesso flusso di lavoro mentre lo modifichi, l’intestazione dice <strong>Un’altra persona ha salvato questo workflow — la tua area di lavoro è stata mantenuta</strong>. Scegli <strong>Mantieni la mia versione</strong> per salvare la tua, oppure <strong>Usa la loro versione</strong> per caricare la sua. L’avviso mostra entrambe le opzioni. Se mantieni le tue modifiche, sovrascrivi la versione più recente. Se un flusso di lavoro salvato non si carica, riprova per vederne i passaggi. Se carichi la versione dell’altra persona, il nome e i passaggi del flusso di lavoro che ha salvato sostituiscono le tue modifiche.",
+      "Puoi anche chiedere al tuo Assistente personale di preparare una bozza di flusso di lavoro e poi aprirla qui.",
+      "Sul web, se annulli una modifica che non è stato possibile salvare e poi la ripristini, Riprova riappare.",
+      "Sul web, se torni indietro mentre Nessie crea un flusso di lavoro, l’editor resta chiuso. Le modifiche successive rimangono nella bozza."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Per passare un risultato da un passaggio al successivo, usa <strong>Usa l’output di un passaggio precedente</strong> oppure incolla in un campo un token come <code>steps.STEP.output.result</code> tra doppie parentesi graffe. Nessie lo compila quando l’esecuzione parte.",
-      "I flussi di lavoro importati possono contenere anche un passaggio <strong>Avvio ambiente</strong>."
+      "I flussi di lavoro importati possono contenere anche un passaggio <strong>Avvio ambiente</strong>.",
+      "In un passaggio di trasformazione, scegli un campo del campione per vederne il valore. Lascia vuoto il campo Origine per inserire il percorso completo. Se imposti come origine l’output di un passaggio precedente, il percorso inizia da lì."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Per <strong>Scegli un’opzione</strong>, indica da due a 16 esiti e spiega quando scegliere ciascuno. Imposta <strong>Affidabilità minima (%)</strong> per mandare le risposte dubbie a <strong>Non sicuro</strong>. Con 0 viene sempre presa la risposta più probabile.",
       "Per <strong>Sì o no</strong>, imposta <strong>Sì a partire da (%)</strong> e, se serve, descrivi cosa conta come sì e come no.",
       "Per <strong>Punteggio</strong>, descrivi la <strong>Scala</strong> in due-dieci livelli, dal più basso, poi dividi da 0 a 100 in al massimo otto <strong>Intervalli</strong>.",
-      "Per ogni esito, scegli <strong>Continua sul proprio percorso</strong> oppure <strong>Fermati qui</strong>. Almeno uno deve continuare.",
+      "Per ogni esito, scegli <strong>Continua sul proprio percorso</strong> oppure <strong>Fermati qui</strong>. Almeno uno deve continuare. Le nuove opzioni e i nuovi intervalli di punteggio saltano i nomi già in uso.",
       "Aggiungi passaggi dopo ogni esito con il suo <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Correggi un’esecuzione non riuscita o bloccata",
     "steps": [
-      "Scegli <strong>Che cosa non ha funzionato?</strong> nell’elenco dei flussi di lavoro, oppure apri l’esecuzione dalla sua installazione.",
+      "Scegli <strong>Che cosa non ha funzionato?</strong> nell’elenco dei flussi di lavoro, oppure apri l’esecuzione dalla sua installazione. Se il link a un’esecuzione o al piano di un ticket non si apre, riprova. Quando chiudi l’esecuzione, il suo ID scompare dall’indirizzo nel browser.",
       "Leggi l’errore sull’esecuzione e sul passaggio che non è riuscito. <strong>Input</strong> e <strong>Output</strong> mostrano cosa ha ricevuto e restituito il passaggio.",
       "Correggi la causa, poi scegli <strong>Riprova</strong>. Nessie avvia una nuova esecuzione e indica di quale esecuzione è un tentativo."
     ],
@@ -146,7 +149,8 @@
       "<strong>Salta</strong> scavalca un passaggio in attesa o bloccato."
     ],
     "after": [
-      "Questi comandi sono per i proprietari e gli amministratori dell’organizzazione. Un’esecuzione che fallisce con <strong>Questo flusso di lavoro viene eseguito come servizio. Per eseguire questo passaggio dell’agente, una persona deve avviare il flusso di lavoro.</strong> è stata avviata automaticamente: scegli <strong>Avvia esecuzione</strong> per eseguirla con i tuoi permessi."
+      "Questi comandi sono per i proprietari e gli amministratori dell’organizzazione. Un’esecuzione che fallisce con <strong>Questo flusso di lavoro viene eseguito come servizio. Per eseguire questo passaggio dell’agente, una persona deve avviare il flusso di lavoro.</strong> è stata avviata automaticamente: scegli <strong>Avvia esecuzione</strong> per eseguirla con i tuoi permessi.",
+      "Quando metti in pausa o annulli un’esecuzione, i pulsanti di approvazione scompaiono. Scegli <strong>Aggiorna esecuzione</strong> per verificarne lo stato."
     ]
   },
   "transfer": {

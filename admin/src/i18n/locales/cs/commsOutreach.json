@@ -156,7 +156,7 @@
       }
     },
     "what": {
-      "body": "Oslovení pošle jednu krátkou zprávu mnoha lidem přes jeden kanál Klientů, SMS nebo e-mail. Než cokoli odejde, uvidíte přesně, co bude v každém jazyce psát a kolik to bude stát.",
+      "body": "Oslovení pošle jednu krátkou zprávu mnoha lidem přes jeden kanál Klientů, SMS nebo e-mail. Než cokoli odejde, uvidíte přesně, co bude v každém jazyce psát a kolik to bude stát. Pokud se kanály, seznamy kontaktů nebo šablony nenačtou, zkuste je ve formuláři načíst znovu. Zadané údaje zůstanou zachované.",
       "title": "Co to je"
     },
     "who": {
@@ -187,6 +187,7 @@
     "subject": "Předmět",
     "template": "Šablona",
     "templateHelp": "Použijte některou ze šablon týmu, nebo zprávu napište sem.",
+    "unavailable": "Šablona není dostupná",
     "templateRequired": "Vyberte šablonu.",
     "whatsappHelp": "WhatsApp jako první zprávu povolí jen šablony, které schválila Meta."
   },
@@ -203,6 +204,9 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Název",
     "nameHelp": "Jen pro váš tým. Lidé ho neuvidí.",
+    "retryChannels": "Znovu načíst kanály",
+    "retryLists": "Znovu načíst seznamy kontaktů",
+    "retryTemplates": "Znovu načíst šablony",
     "noChannel": "Zatím nemáte kanál SMS ani e-mailu, na kterém můžete odesílat.",
     "noChannelLink": "Připojte ho v Kanálech",
     "title": "Nová rozesílka"

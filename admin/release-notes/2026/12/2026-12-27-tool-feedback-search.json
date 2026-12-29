@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "System tool feedback accepts multiword searches",
+  "changes": [
+    "Reviewers can type a phrase in the report list or a group of similar issues. Editing the phrase keeps the date order they chose."
+  ]
+}

@@ -16,8 +16,9 @@
       "Di aplikasi seluler, ketuk <strong>Lainnya</strong> di bilah navigasi bawah. Tombol plus disembunyikan selama menu terbuka.",
       "<strong>Asisten Pribadi</strong> di menu kiri adalah percakapan dengan asisten Anda sendiri. Minta asisten Anda mencari seseorang dalam daftar anggota tim saat ini.",
       "Setiap agen yang Anda ajak bicara memiliki percakapannya di bawah namanya di menu. <strong>Percakapan baru</strong> memulai percakapan lain.",
-      "Di daftar percakapan Anda dengan agen, <strong>Berlangsung</strong> ada di atas <strong>Chat</strong>. Di sana ada percakapan tempat rutinitas dan pekerjaan tiket memposting. Percakapan utama agen adalah percakapan yang memakai nama agen itu.",
+      "Di daftar percakapan Anda dengan agen, <strong>Berlangsung</strong> ada di atas <strong>Chat</strong>. Di sana ada percakapan tempat rutinitas dan pekerjaan tiket memposting. Percakapan utama agen adalah percakapan yang memakai nama agen itu. Jika nama agen berubah, percakapan utama menampilkan nama baru. Nama yang Anda pilih tetap sama. Cari nama yang ditampilkan untuk menemukan percakapan di bagian Saluran.",
       "Di halaman agen, <strong>Buka percakapan</strong>.",
+      "Untuk melihat percakapan lama antaragen, buka <strong>Lanjutan</strong> → <strong>Aktivitas</strong> di halaman agen dan pilih <strong>Tampilkan lebih banyak</strong>. Jika percakapan tidak dimuat, coba lagi dari daftar.",
       "Di sebuah saluran, ketik <strong>@</strong> lalu nama agen.",
       "Untuk menelepon agen, buka percakapan dengannya di tim yang dipilih, lalu tekan tombol panggilan. Untuk menyimpan transkrip, Anda memerlukan izin untuk mengirim pesan dalam percakapan tersebut.",
       "<strong>Berbintang</strong> menampilkan orang, agen dan ruang yang dapat Anda akses di tim yang dipilih.",
@@ -31,7 +32,7 @@
       "Buka agen dari menu, atau tekan <strong>Buka percakapan</strong> di halamannya.",
       "Halaman pembuka agen memiliki kotak pesan. Tuliskan apa yang Anda butuhkan di sana, seperti saat menulis kepada rekan kerja, dan lampirkan berkas jika membantu. Di komputer Anda bisa langsung mengetik begitu halaman terbuka; di ponsel, kotaknya ada di bagian bawah layar. Di Safari pada iPhone, ketuk kolom pesan untuk membuka papan ketik. Tingkat pembesaran halaman tetap sama.",
       "Kirim untuk memulai percakapan. Mulai percakapan baru ketika Anda berganti topik. Untuk melanjutkan dengan konteks yang sama, buka kembali percakapan sebelumnya dan sebutkan pesan atau file yang ingin Anda gunakan.",
-      "Atau tekan pertanyaan di bawah <strong>Coba tanyakan</strong> untuk mengirimkannya sebagai pesan pertama Anda. Sampai Anda berbicara dengan agen, pertanyaannya hanya satu; setelah itu, tiga yang diambil dari percakapan terbaru Anda dengannya.",
+      "Atau tekan pertanyaan di bawah <strong>Coba tanyakan</strong> untuk mengirimkannya sebagai pesan pertama Anda. Sampai Anda berbicara dengan agen, pertanyaannya hanya satu; setelah itu, tiga yang diambil dari percakapan terbaru Anda dengannya. Di versi web, jika Anda beralih ke percakapan lain saat pertanyaan dikirim, Anda akan tetap di percakapan yang dipilih.",
       "Untuk melanjutkan topik sebelumnya, pilih percakapannya dari daftar. <strong>Percakapan baru</strong> di daftar itu membuka percakapan kosong.",
       "Agen menjawab dalam percakapan. Statusnya ditampilkan di daftar di samping setiap percakapan.",
       "Anda bisa keluar selagi agen meneliti pertanyaan Anda. Jawabannya tetap ada di sini meski Anda membisukan notifikasi. Lanjutkan di obrolan atau hubungi agen jika tombol panggilan tersedia."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Alat itu mengirim permintaan POST berisi teks biasa atau JSON seperti <code>{\"text\": \"Deploy finished\"}</code>. Isi tanpa kolom <code>text</code> atau <code>content</code> ditampilkan sebagai JSON yang dikirimnya.",
-      "<strong>New address</strong> langsung menghentikan alamat lama. <strong>Delete</strong> menghapus webhook dan tetap menyimpan pesan yang telah dikirimnya.",
+      "<strong>New address</strong> langsung menghentikan alamat lama. <strong>Delete</strong> menghapus webhook dan tetap menyimpan pesan yang telah dikirimnya. Mengganti nama tidak mengubah alamat. Setelah webhook dihapus, alamat dan perintah uji tidak lagi ditampilkan.",
       "Siapa pun yang dapat mengubah saluran dapat menambahkan hingga sepuluh webhook. Di saluran yang hanya boleh diisi oleh admin, hanya admin yang dapat melakukannya.",
       "Pesan dari webhook diberi label <strong>webhook</strong>, tidak menyebut siapa pun, dan tidak menjalankan agen apa pun. Agen yang ditanya tentang pesan semacam itu membacanya sebagai informasi dari alat, bukan sebagai instruksi."
     ]
@@ -82,7 +83,7 @@
       "Untuk mengubah agen mana yang dapat membalas, pemilik atau admin organisasi membuka <strong>Detail</strong> → <strong>Agen</strong>. Orang-orang dalam pesan langsung tetap sama. Mulai kanal jika Anda perlu menambahkan lebih banyak orang ke diskusi.",
       "Jika Anda anggota kanal, buka <strong>Detail</strong> → <strong>Agen</strong> → <strong>Tambahkan asisten saya</strong> untuk menambahkan asisten pribadi Anda. Anggota lain dapat bertanya kepadanya tentang percakapan bersama. Dokumen pribadi Anda tetap privat. Pilih <strong>Hapus dari kanal</strong> di samping asisten untuk mengeluarkannya dari kanal. Jika asisten memerlukan izin baru, keluarkan lalu tambahkan kembali.",
       "Untuk menenangkan percakapan yang ramai, buka <strong>Detail</strong> → <strong>Pemberitahuan</strong> lalu aktifkan <strong>Bisukan percakapan ini</strong>. Penyebutan tentang Anda tetap muncul dalam peringatan.",
-      "Untuk memberi nama percakapan agar mudah ditemukan nanti, pilih <strong>Ganti nama</strong> di tajuknya. Ini tersedia bagi orang yang memulainya dan orang yang dapat mengelola kanalnya. Untuk mengganti nama kanal itu sendiri, buka <strong>Detail</strong> → <strong>Umum</strong>."
+      "Untuk memberi nama percakapan agar mudah ditemukan nanti, pilih <strong>Ganti nama</strong> di tajuknya. Ini tersedia bagi orang yang memulainya dan orang yang dapat mengelola kanalnya. Untuk mengganti nama kanal itu sendiri, buka <strong>Detail</strong> → <strong>Umum</strong>. Di web, tekan Enter atau aktifkan kontrol lain untuk menyimpan judul. Jika gagal, kembali ke judul dan coba lagi. Esc membatalkan perubahan yang belum disimpan. Di ponsel, masukkan judul lain dengan panjang maksimal 80 karakter, lalu ketuk <strong>Simpan</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Mengubah waktu rapat di kalender tidak memengaruhi pemeriksaan terjadwal.",
       "Sebagian rutinitas tetap bekerja seperti sebelumnya: webhook yang diatur ke <strong>Masukan tidak tepercaya</strong>, peristiwa yang membuka satu thread untuk tiap postingan, tiket, atau subjek lain, dan jadwal yang hanya memposting saat percakapannya punya sesuatu yang baru.",
       "Percakapan muncul di <strong>Berlangsung</strong> begitu rutinitas mengatakan sesuatu untuk pertama kali. Jalankan yang tidak memposting apa pun tidak menambahkannya dan tidak menaikkannya.",
-      "<strong>Berlangsung</strong> menampilkan lima percakapan dengan aktivitas terbaru, masing-masing dengan tanda apa yang memposting di sana, dan menjaga percakapan yang sedang Anda buka tetap terlihat. <strong>Tampilkan lebih banyak</strong> menampilkan yang lebih lama.",
+      "<strong>Berlangsung</strong> menampilkan lima percakapan dengan aktivitas terbaru, masing-masing dengan tanda apa yang memposting di sana, dan menjaga percakapan yang sedang Anda buka tetap terlihat. <strong>Tampilkan lebih banyak</strong> menampilkan yang lebih lama. Jika pembaruan lama tidak dimuat, coba lagi di bagian ini.",
       "Percakapan memakai nama rutinitas jika Anda sendiri yang menyiapkannya. Jika tidak, namanya sesuai jenis pembaruan, misalnya <strong>Pembaruan terjadwal</strong>; begitu pula pemicu email pada agen mana pun selain asisten pribadi Anda, dan aturan yang diatur di pengaturan email kotak surat. Anda bisa mengganti namanya.",
       "Katakan “posting di sini” agar rutinitas tetap di chat tempat Anda memintanya; chat itu lalu tercantum di <strong>Berlangsung</strong>. Jika Anda mengatakannya di percakapan utama agen, rutinitas itu tetap di sana, dan percakapan utama tidak tercantum di <strong>Berlangsung</strong>. Pengingat sekali kembali ke chat tempat Anda memintanya.",
       "Alur kerja, catatan CRM yang dipantau, dan peringatan pelanggan buletin bekerja dengan cara yang sama: satu percakapan per alur kerja, satu untuk semua catatan yang Anda pantau, dan satu untuk pelanggan buletin.",
-      "Buka percakapan mana pun dengan agen selain percakapan utamanya, lalu pilih <strong>Pemicu</strong> untuk melihat apa yang memposting di sana. Anda bisa membaca pemicu yang Anda siapkan sendiri; hanya pemilik atau admin organisasi yang bisa mengubahnya di tab itu. Untuk mengubah atau menghentikan jadwal yang Anda minta dari agen, mintalah kepada agen. Semua hal lain yang memposting di sana tercantum di <strong>Juga memposting di sini</strong>, hanya dengan jenisnya jika Anda tidak boleh membacanya."
+      "Buka percakapan mana pun dengan agen selain percakapan utamanya, lalu pilih <strong>Pemicu</strong> untuk melihat apa yang memposting di sana. Anda bisa membaca pemicu yang Anda siapkan sendiri; hanya pemilik atau admin organisasi yang bisa mengubahnya di tab itu. Untuk mengubah atau menghentikan jadwal yang Anda minta dari agen, mintalah kepada agen. Semua hal lain yang memposting di sana tercantum di <strong>Juga memposting di sini</strong>, hanya dengan jenisnya jika Anda tidak boleh membacanya. Di aplikasi seluler, di bagian <strong>Selesai</strong>, periksa hasil eksekusi terakhir setiap pemicu. Pilih <strong>Muat lainnya</strong> untuk melihat entri lama."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Amati saat bekerja",
-    "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di bawah <strong>Aktivitas</strong> → <strong>Sedang berlangsung</strong>. Di ponsel atau tablet, tutup tampilan proses berpikir untuk kembali ke posisi yang sama dalam percakapan.",
+    "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Untuk melihat panggilan alat terbaru, buka <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Log alat (teknis)</strong> di halaman agen. Jika log gagal dimuat, coba lagi. Di ponsel atau tablet, tutup tampilan proses berpikir untuk kembali ke posisi yang sama dalam percakapan.",
     "figureAlt": "Dua agen sedang bekerja: setiap gelembung menampilkan nama agen, pikiran terbarunya, serta tombol jeda dan berhenti",
     "figureCaption": "Gelembung agen yang sedang bekerja, dengan tombol jeda dan berhenti."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Dalam percakapan dengan agen, tulis apa yang Anda inginkan dan apa yang dianggap selesai.",
       "Tekan <strong>Atur tujuan</strong> di kotak pesan, bukan Kirim. Ini mengirim pesan Anda sebagai tujuan.",
-      "Pantau kartu tujuan. Kartu itu menampilkan statusnya, hambatan apa pun, dan apa yang harus benar agar tujuan dianggap selesai.",
-      "Tekan <strong>Jeda</strong> untuk menahannya, <strong>Lanjutkan</strong> untuk melanjutkan, atau <strong>Hentikan</strong> untuk mengakhirinya. Kartu hanya menawarkan yang berlaku.",
+      "Pantau kartu tujuan. Kartu itu menampilkan statusnya, hambatan apa pun, dan apa yang harus benar agar tujuan dianggap selesai. Jika tindakan gagal, pesan kesalahan muncul di kartu.",
+      "Tekan <strong>Jeda</strong> untuk menahannya, <strong>Lanjutkan</strong> untuk melanjutkan, atau <strong>Hentikan</strong> untuk mengakhirinya. Kartu hanya menawarkan yang berlaku. Jika tindakan gagal, Nessie memeriksa kembali tujuannya. Tinjau detail terbaru sebelum mencoba lagi. Selama tindakan pada tujuan sedang diproses, kontrol lain untuk pekerjaan tersebut tidak tersedia.",
       "Untuk mengubah tujuan, tanyakan dalam percakapan yang sama."
     ],
-    "ticket": "Untuk pekerjaan pada tiket, buka tiket dan tekan <strong>Jalankan sebagai tujuan</strong> pada pekerjaan agen. Anda memerlukan izin untuk mengedit papan tiket.",
+    "ticket": "Untuk pekerjaan pada tiket, buka tiket dan tekan <strong>Jalankan sebagai tujuan</strong> pada pekerjaan agen. Anda memerlukan izin untuk mengedit papan tiket. Status tujuan muncul di bawah nama agen. Jika tujuan tidak dimuat, coba muat lagi. Tindakan ini tidak memulai ulang tujuan.",
     "states": [
       "<strong>Aktif</strong>: agen sedang mengerjakannya.",
       "<strong>Menunggu</strong>: agen menunggu sesuatu, misalnya jawaban atau persetujuan.",
@@ -219,8 +220,8 @@
     "title": "Hentikan eksekusi",
     "steps": [
       "Tekan tombol berhenti pada gelembung agen di percakapan atau utas balasan, atau pada statusnya di halaman agen. Gelembung juga memiliki tombol jeda.",
-      "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan.",
-      "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti."
+      "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan. Jika gagal menghentikan eksekusi, periksa eksekusi mana yang aktif sebelum mencoba lagi. Tombol ini hanya menghentikan eksekusi yang sedang berjalan.",
+      "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti. Setelah Anda menekannya, konfirmasi muncul menggantikan tombol jika proses sudah dilanjutkan."
     ],
     "busy": "Jika layanan AI terlalu sibuk untuk menjawab, agen menunggu lalu melanjutkan dari tempat ia berhenti: pertama setelah satu menit, lalu setelah jeda yang makin panjang hingga lima belas menit. Sementara itu, ia tetap menunjukkan bahwa ia sedang bekerja. Tekan tombol berhenti untuk segera mengakhirinya. Jika penantian berlangsung dua jam, agen memberi tahu Anda sekali di percakapan dan terus menunggu.",
     "stalled": "Agen juga berhenti sejenak dengan sendirinya ketika tugas panjang tidak lagi bergerak: tiga kali berturut-turut konteks kerjanya penuh dan dipadatkan tanpa ada hal baru yang ia simpan. Pemberitahuannya menyebutkan hal itu, dan <strong>Lanjutkan</strong> atau balasan akan menjalankan tugas itu lagi.",
@@ -230,15 +231,15 @@
     "title": "Jawab apa yang ditanyakannya",
     "intro": "Sebelum tindakan yang memerlukan persetujuan orang, agen berhenti dan memposting kartu dalam percakapan tempat ia bekerja. Kartu itu menjelaskan apa yang ingin dilakukannya dan alasannya.",
     "steps": [
-      "Baca kartunya. Gunakan <strong>Tampilkan detail</strong> jika tersedia untuk memeriksa tindakan yang ingin dilakukan agen. Jika agen meminta memposting komentar tiket dengan tangkapan layar, periksa komentar dan gambarnya sebelum menyetujui.",
-      "Tekan <strong>Setujui</strong> untuk membiarkannya berjalan. Untuk email, tombolnya <strong>Kirim</strong>, atau <strong>Kirim email</strong> jika agen menulisnya dari alamatnya sendiri. Agen melanjutkan dari tempat ia berhenti.",
+      "Baca kartunya. Gunakan <strong>Tampilkan detail</strong> jika tersedia untuk memeriksa tindakan yang ingin dilakukan agen. Jika agen meminta memposting komentar tiket dengan tangkapan layar, periksa komentar dan gambarnya sebelum menyetujui. Jika tangkapan layar gagal dimuat, coba lagi. Anda bisa menyetujui komentar setelah semua tangkapan layar terlihat. Jika pratinjau gagal dimuat, coba lagi dari kartu. Jika draf sudah kedaluwarsa, minta agen membuat draf baru.",
+      "Tekan <strong>Setujui</strong> untuk membiarkannya berjalan. Untuk email, tombolnya <strong>Kirim</strong>, atau <strong>Kirim email</strong> jika agen menulisnya dari alamatnya sendiri. Agen melanjutkan dari tempat ia berhenti. Jika kartu tidak dapat mengonfirmasi bahwa komentar telah diposting, periksa Linear sebelum mencoba lagi.",
       "Tekan <strong>Batalkan</strong> untuk menolak tindakan yang diusulkan. Jika Anda menginginkan perubahan lain, jelaskan dalam percakapan agar agen dapat menyiapkan usulan baru."
     ],
     "notes": [
       "Setiap kartu hanya dijawab sekali. Kartu yang tidak dijawab kedaluwarsa, dan tidak ada yang terjadi.",
       "Beberapa kartu menawarkan lebih dari satu jawaban. Usulan dari Perancang Agen, misalnya, memiliki <strong>Terima</strong>, <strong>Edit</strong>, dan <strong>Tolak</strong>.",
       "Jika Anda adalah orang yang harus menyetujui tetapi tidak dapat melihat percakapan tersebut, kartunya juga masuk ke percakapan Asisten Pribadi Anda.",
-      "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi.",
+      "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi. Saat aturan disimpan, Anda tidak dapat mengirim atau membatalkan email ini secara terpisah.",
       "Di Nessie tidak ada daftar persetujuan terpisah. Persetujuan berada di percakapan asalnya. Setelah Anda menjawab, kartu tetap ada dan menyatakan apa yang diputuskan. Di web, kartu email juga menyatakan siapa yang memutuskan dan kapan. Log audit juga menyimpan keputusannya. Program yang Anda hubungkan dapat mendaftar dan memutuskan persetujuan yang menunggu Anda, jika Anda mengizinkannya; lihat <connect>Hubungkan aplikasi</connect>.",
       "Jawab kartu persetujuan atau izin dengan kontrol pada kartu itu sendiri. Jika kartu meminta Anda masuk ke penyedia, lakukan dari kartu tersebut.",
       "Anda tetap bisa membuka halaman atau daftar tugas dari kartu publikasi setelah mengambil keputusan."
@@ -294,7 +295,7 @@
       "Buka percakapan dan pilih <strong>Berkas</strong> di deretan tab di atas pesan.",
       "Berkas ditampilkan sebagai kotak, yang terbaru di depan. Gambar langsung menampilkan dirinya; berkas lain menampilkan ikon jenisnya. Nama berkas ada di bawah setiap kotak, dan nama lengkapnya muncul saat Anda mengarahkan kursor ke sana.",
       "Tekan sebuah kotak untuk membuka berkas. Dari sana Anda dapat <strong>Unduh</strong> atau <strong>Simpan ke Docs</strong>.",
-      "Saat sebuah percakapan memuat lebih banyak berkas daripada yang muat dalam satu halaman, <strong>Berikutnya</strong> dan <strong>Sebelumnya</strong> di bawah kotak berpindah antarhalaman."
+      "Saat sebuah percakapan memuat lebih banyak berkas daripada yang muat dalam satu halaman, <strong>Berikutnya</strong> dan <strong>Sebelumnya</strong> di bawah kotak berpindah antarhalaman. Jika halaman gagal dimuat, coba lagi atau kembali ke halaman sebelumnya."
     ],
     "notes": [
       "Dengan agen, tab ini mencakup setiap percakapan yang pernah Anda lakukan dengannya dan utas balasannya, bukan hanya percakapan yang sedang terbuka.",

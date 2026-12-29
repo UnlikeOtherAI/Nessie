@@ -1,8 +1,10 @@
+import { ApiClientError } from '@nessie/client-core'
 import { readRunStop } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useContinueRun } from '../../../facades/runs/hooks'
-import { useToasts } from '../../../providers/ToastProvider'
+import { claimError } from '../../../lib/claimed-errors'
+import { Notice } from '../../primitives/Notice'
 
 /**
  * Continue affordance under a run's stop notice.
@@ -19,47 +21,42 @@ export const RunStopContinue = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
-  const { t } = useTranslation('channels')
   const runStop = readRunStop(metadata)
+  return runStop ? <ContinueAction key={runStop.runId} runId={runStop.runId} /> : null
+}
+
+const ContinueAction = ({ runId }: { runId: string }) => {
+  const { t } = useTranslation('channels')
   const continueRun = useContinueRun()
-  const { pushToast } = useToasts()
-
-  if (!runStop) {
-    return null
-  }
-
-  // Every refusal is authored by the API (already continued, agent busy,
-  // handoff-managed); the toast repeats its message verbatim.
-  const onContinue = () => {
-    continueRun.mutate(runStop.runId, {
-      onError: (error) => {
-        pushToast({ body: formErrorMessage(error, t('run.continueError')), title: t('run.continueError') })
-      },
-      onSuccess: () => {
-        pushToast({ body: t('run.continuedBody'), title: t('run.continuedTitle') })
-      },
-    })
+  const { error } = continueRun
+  // A reply or another client can claim this checkpoint before the press.
+  if (continueRun.isSuccess || (error instanceof ApiClientError && error.code === 'RUN_CHECKPOINT_CONSUMED')) {
+    return (
+      <Notice className="mt-2" role="status" size="sm" tone="success">
+        <strong>{t('run.continuedTitle')}</strong> {t('run.continuedBody')}
+      </Notice>
+    )
   }
 
   return (
     <div className="mt-2">
       <button
-        className={[
-          'inline-flex h-8 items-center justify-center rounded-md px-3',
-          'text-xs font-semibold',
-          'bg-[var(--accent)] text-[var(--on-accent)]',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-        ].join(' ')}
+        className="admin-button admin-button-primary admin-button-compact"
         data-testid="run-stop-continue"
         disabled={continueRun.isPending}
         onClick={(event) => {
           event.stopPropagation()
-          onContinue()
+          continueRun.mutate(runId, { onError: claimError })
         }}
         type="button"
       >
         {continueRun.isPending ? t('run.continuing') : t('run.continue')}
       </button>
+      {error && (
+        <Notice className="mt-2" role="alert" size="sm" tone="danger">
+          {formErrorMessage(error, t('run.continueError'))}
+        </Notice>
+      )}
     </div>
   )
 }

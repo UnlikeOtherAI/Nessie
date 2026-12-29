@@ -75,6 +75,8 @@ final class TicketStore: ObservableObject {
   /// The ticket's home board, with the columns a move may name.
   @Published private(set) var board: ChatValue?
   @Published private(set) var labels: [ChatValue] = []
+  @Published private var labelsBoardID = ""
+  var labelsReady: Bool { !boardID.isEmpty && labelsBoardID == boardID }
   @Published private(set) var types: [ChatValue] = []
   @Published private(set) var fields: [ChatValue] = []
   @Published private(set) var iterations: [ChatValue] = []
@@ -161,10 +163,6 @@ final class TicketStore: ObservableObject {
     if isCreate {
       if draft == .null { draft = .object(["priority": .string("medium")]) }
       await readVocabulary()
-      // A new ticket starts in the board's first column; a kept draft may name one that is gone.
-      if !columns.contains(where: { $0.id == draft["columnId"].text }), let first = columns.first?.id {
-        setDraft("columnId", .string(first))
-      }
       if !inEpic.isEmpty, draft["parentTaskId"].text.isEmpty {
         setDraft("parentTaskId", .string(inEpic))
         // The epic's own title, so the field names it.
@@ -245,7 +243,7 @@ final class TicketStore: ObservableObject {
   func readVocabulary() async {
     failures.subtract(vocabularyParts)
     async let boards = read(projectPath + "/boards", as: "boards")
-    async let fields = read(projectPath + "/fields", as: "fields")
+    async let fields: ChatValue? = isCreate ? nil : read(projectPath + "/fields", as: "fields")
     async let iterations = read(projectPath + "/iterations", as: "iterations")
     async let directory: Void = readActivityNames()
     let allBoards = await boards
@@ -285,19 +283,29 @@ final class TicketStore: ObservableObject {
   /// What belongs to the ticket's home board: the labels and the types a ticket on it may wear.
   func readBoardVocabulary() async {
     failures.subtract(["labels", "types"])
+    labelsBoardID = ""
     guard !boardID.isEmpty else {
       labels = []
       types = []
       return
     }
-    let home = projectPath + "/boards/" + ClientsLink.segment(boardID)
+    let requestedBoard = boardID
+    let home = projectPath + "/boards/" + ClientsLink.segment(requestedBoard)
     async let labels = read(home + "/labels", as: "labels")
     async let types = read(home + "/types", as: "types")
     let readLabels = await labels
     let readTypes = await types
-    guard api.isActive, !Task.isCancelled else { return }
+    guard api.isActive, !Task.isCancelled, requestedBoard == boardID else { return }
     self.labels = readLabels?["labels"].items ?? []
+    if readLabels != nil { labelsBoardID = requestedBoard }
     self.types = readTypes?["types"].items ?? []
+  }
+
+  /// The POST returns the whole label. Keep it visible even if a later refresh fails.
+  func acceptLabel(_ label: ChatValue) -> String? {
+    guard labelsReady, label["boardId"].text == boardID, !label.id.isEmpty else { return nil }
+    labels = labels.filter { $0.id != label.id } + [label]
+    return label.id
   }
 
   /// The ticket's own activity: its checklist, its files, its evals and its comments.

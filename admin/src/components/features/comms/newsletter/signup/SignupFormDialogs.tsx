@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   NEWSLETTER_SIGNUP_LIMITS,
-  type CommsContactList,
   type NewsletterSignup,
   type NewsletterSignupForm,
 } from '@nessie/schemas'
@@ -12,12 +11,13 @@ import {
   useDeleteSignupForm,
 } from '../../../../../facades/comms-newsletter/signup-hooks'
 import { NewPublicFormDialog, PublicFormConfirmDialog } from '../../public-forms/PublicFormDialogs'
+import type { ContactListsRead } from '../../contacts/ContactListField'
 import { useNewsletterRefusal } from '../newsletter-errors'
 
 /** New signup form: name, list people join, and language. */
 export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }: {
   initialListId?: string | null
-  lists: readonly CommsContactList[]
+  lists: ContactListsRead
   onClose: () => void
   onCreated: (id: string) => void
 }) => {

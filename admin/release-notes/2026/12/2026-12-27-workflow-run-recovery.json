@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a workflow link that fails to open",
+  "changes": [
+    "If Nessie cannot load a linked run or ticket plan, Retry opens the same link again. The editor stays closed until the requested workflow loads.",
+    "Close run removes the run from the browser address so it stays closed when you return."
+  ]
+}

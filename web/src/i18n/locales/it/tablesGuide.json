@@ -4,7 +4,7 @@
     "find": {
       "title": "Dove trovarla",
       "items": [
-        "Apri <strong>Docs</strong> e scegli <strong>Tabelle</strong> nella prima colonna. Le tabelle di un progetto si trovano nel progetto: apri i suoi <strong>Docs</strong> e scegli <strong>Tabelle</strong> in alto.",
+        "Apri <strong>Docs</strong> e scegli <strong>Tabelle</strong> nella prima colonna. Le tabelle di un progetto si trovano nel progetto: apri i suoi <strong>Docs</strong> e scegli <strong>Tabelle</strong> in alto. Se l’elenco delle tabelle attuali o eliminate di recente non si carica, riprova sulla stessa pagina.",
         "In Docs, uno spreadsheet, un file CSV o Excel aperto ha <strong>Creane una tabella</strong> tra le sue azioni. Apre l’importazione con quel file già scelto.",
         "Quando un agente crea o modifica una tabella in una conversazione, pubblica una scheda con <strong>Apri la tabella</strong>."
       ]
@@ -24,7 +24,7 @@
         "Premi <strong>Crea tabella</strong>. La tabella si apre con tre colonne che puoi rinominare o rimuovere: Nome, Note e Fatto."
       ],
       "after": [
-        "La prima tabella del tuo team richiede qualche secondo in più mentre Nessie mostra <strong>Stiamo preparando le Tabelle per il tuo team…</strong>. Non serve premere nulla."
+        "La prima tabella del tuo team richiede qualche secondo in più mentre Nessie mostra <strong>Stiamo preparando le Tabelle per il tuo team…</strong>. Non serve premere nulla. Se torni dopo un errore di configurazione, scegli Riprova per aprire un nuovo modulo."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Apri <strong>Tabelle</strong> in Docs e premi <strong>Importa</strong>, oppure usa <strong>Creane una tabella</strong> su un file in Docs.",
         "Sotto <strong>Dov’è l’elenco?</strong>, scegli <strong>Carica un file</strong> per un CSV o un Excel, oppure <strong>Scegli da Documenti</strong>. Per un Excel con più fogli, sceglierne uno sotto <strong>Quale foglio?</strong>.",
-        "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini.",
+        "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini. Puoi cambiare l’impostazione della riga di intestazione fino all’avvio dell’importazione.",
         "Dai il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi il pulsante <strong>Import</strong> che mostra il numero di righe. Controlla il pubblico della tabella prima di importare da un documento riservato.",
         "Puoi lasciare la pagina durante l’importazione. Se perdi l’accesso al team, l’importazione si interrompe. Le righe già importate restano nella tabella."
       ],
       "after": [
-        "Quando l'importazione finisce, verifica quante righe sono state importate o saltate, poi scegli <strong>Apri tabella</strong>."
+        "Se gli spazi dei documenti o i relativi file non si caricano, riprova nella stessa finestra di selezione. Quando l'importazione finisce, verifica quante righe sono state importate o saltate, poi scegli <strong>Apri tabella</strong>. Se l’anteprima, la tabella di destinazione o lo stato di avanzamento dell’importazione non si carica, riprova. Non partirà una seconda importazione. Nell’app mobile, se chiudi l’anteprima e riapri l’importazione, scegli di nuovo il file."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Modifica righe e colonne",
       "items": [
-        "<strong>Celle.</strong> Clicca su una cella per selezionarla. Scrivi, premi Invio o fai doppio clic per modificarla. Invio salva e scende, Tab salva e va a destra, Esc la lascia com’era. Copia e incolla funzionano per una cella e per un blocco di celle.",
-        "<strong>Righe.</strong> <strong>Aggiungi riga</strong> aggiunge una riga e porta il cursore nella sua prima cella. Seleziona le righe nel margine a sinistra per eliminarle o esportarle insieme.",
-        "<strong>Colonne.</strong> Il <strong>+</strong> alla fine dell’intestazione aggiunge una colonna. Il menu di ogni colonna ordina, filtra, nasconde, inserisce una colonna accanto, la modifica o la rimuove. Trascina un’intestazione per spostare una colonna, o il suo bordo per allargarla.",
+        "<strong>Celle.</strong> Clicca su una cella per selezionarla. Scrivi, premi Invio o fai doppio clic per modificarla. Invio salva e scende, Tab salva e va a destra, Esc la lascia com’era. Copia e incolla funzionano per una cella e per un blocco di celle. Se una riga si sposta mentre scrivi, la modifica si sposta con la riga. Se un aggiornamento separa le celle selezionate, la selezione viene annullata. Sul web, quando apri il filtro, la modifica alla cella viene salvata se il valore è valido.",
+        "<strong>Righe.</strong> <strong>Aggiungi riga</strong> aggiunge una riga e porta il cursore nella sua prima cella. Seleziona le righe nel margine a sinistra per eliminarle o esportarle insieme. Una casella di controllo nella prima cella resta vuota finché non la selezioni. Puoi compilare una nuova riga anche se la ricerca non dà risultati. La nuova riga resta visibile mentre si caricano le righe successive.",
+        "Sul web, se inizi a modificare un’altra riga mentre viene salvata quella nuova, il cursore resta nel campo che stai modificando.",
+        "Su iOS e Android, la finestra di conferma dell’eliminazione si chiude se cambiano la ricerca, la vista o le righe selezionate.",
+        "<strong>Colonne.</strong> Il <strong>+</strong> alla fine dell’intestazione aggiunge una colonna. Il menu di ogni colonna ordina, filtra, nasconde, inserisce una colonna accanto, la modifica o la rimuove. Trascina un’intestazione per spostare una colonna, o il suo bordo per allargarla. Fai clic sul nome della colonna per cambiarlo. Il testo che digiti o incolli qui non modifica le celle selezionate.",
         "<strong>Tipi.</strong> Una colonna è Testo, Testo lungo, Numero, Numero intero, Sì/No, Data, Data e ora, Scelta, Email, Link o Telefono. <strong>Non può essere vuota</strong> e <strong>Nessun duplicato</strong> sono due interruttori nelle impostazioni della colonna.",
-        "<strong>Un valore che non entra</strong> lascia la cella aperta con il motivo sotto, per esempio “Non è un numero.”",
+        "<strong>Un valore che non entra</strong> lascia la cella aperta con il motivo sotto, per esempio “Non è un numero.” Sul telefono, correggi il valore nello stesso campo e tocca un altro campo per salvarlo. Sul web, correggi il valore o premi Esc prima di cambiare il filtro o la vista.",
         "<strong>Cambiare il tipo di una colonna</strong> ti dice prima se ogni valore si converte, o quanti verrebbero svuotati; con <strong>Mostra queste righe</strong> puoi vederli.",
         "<strong>Qualcun altro ha cambiato prima la riga.</strong> La cella mostra il valore più recente e un messaggio dice chi l’ha cambiato. <strong>Usa la mia</strong> rimette il tuo valore."
       ]
@@ -89,7 +91,7 @@
         "<strong>Ordina</strong> ordina le righe per un massimo di tre colonne.",
         "<strong>Colonne</strong> mostra e nasconde le colonne.",
         "<strong>Riepiloga</strong> raggruppa le righe per una a tre colonne e mostra, per ogni gruppo, il <strong>Numero di righe</strong> e, se vuoi, totali, medie, il valore più basso o più alto, o quanti valori diversi ha una colonna. Clicca su un gruppo per vederne le righe.",
-        "<strong>Cerca in questa tabella</strong> trova le righe in cui una colonna di testo contiene ciò che scrivi.",
+        "<strong>Cerca in questa tabella</strong> trova le righe in cui una colonna di testo contiene ciò che scrivi. Se cambi la ricerca o il filtro, le righe vengono deselezionate.",
         "La riga sotto la griglia può mostrare un totale per ogni colonna: <strong>Aggiungi un totale</strong>, poi scegli Compilate, Vuoto, Valori diversi, Totale, Media, Minimo o Massimo. Conta le righe che mostrano il filtro e la ricerca.",
         "<strong>Date in un filtro.</strong> Una colonna di date può anche essere <strong>questa settimana</strong>, <strong>questo mese</strong>, <strong>il mese scorso</strong> o <strong>negli ultimi… giorni</strong>.",
         "<strong>Date in un riepilogo.</strong> Quando raggruppi per una colonna di date, scegli <strong>per giorno</strong>, <strong>per settimana</strong>, <strong>per mese</strong> o <strong>per anno</strong>. Parte da mese."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Salva una vista",
       "text": [
-        "Quando un filtro, un ordinamento o un riepilogo è attivo, nella barra compare <strong>Salva come vista</strong>. Dai alla vista un nome, per esempio “Da ricercare”. Compare come scheda sopra la griglia, accanto a <strong>Tutte le righe</strong>, per chiunque possa vedere la tabella. Il menu di una vista la rinomina, la aggiorna con ciò che è visualizzato, o la elimina. Eliminare una vista non elimina mai righe."
+        "Quando un filtro, un ordinamento o un riepilogo è attivo, nella barra compare <strong>Salva come vista</strong>. Dai alla vista un nome, per esempio “Da ricercare”. Compare come scheda sopra la griglia, accanto a <strong>Tutte le righe</strong>, per chiunque possa vedere la tabella. Il menu di una vista la rinomina, la aggiorna con ciò che è visualizzato, o la elimina. Eliminare una vista non elimina mai righe. Passa a un’altra scheda e torna indietro per ripristinare i filtri e la ricerca salvati nella vista.",
+        "La ricerca, i filtri e l’ordinamento restano invariati quando rinomini la vista, modifichi la larghezza di una colonna o aggiungi un totale. Quando salvi o aggiorni una vista, chiunque possa aprire la tabella può vedere la ricerca salvata."
       ]
     },
     "export": {
       "title": "Esporta",
       "steps": [
-        "Apri il menu <strong>Altro</strong> della tabella e scegli <strong>Esporta</strong>, oppure premi <strong>Esporta queste righe</strong> dopo una domanda.",
-        "Scegli le righe visualizzate o l’intera tabella, e Excel o CSV.",
+        "Apri il menu <strong>Altro</strong> della tabella e scegli <strong>Esporta</strong>, oppure premi <strong>Esporta queste righe</strong> dopo una domanda. Per esportare le righe visualizzate, Nessie usa la ricerca e i filtri attivi all’apertura della finestra di esportazione.",
+        "Scegli le righe visualizzate o l’intera tabella, e Excel o CSV. Scegli le righe visualizzate per mantenere l’ordinamento ed escludere le colonne nascoste. Se la selezione è troppo grande, seleziona meno righe o filtra la tabella ed esporta le righe mostrate.",
         "Premi <strong>Esporta</strong>. Il file viene scaricato; se è grande, prima compare <strong>Preparazione del file…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Una tabella appartiene a tutto il team, a meno che tu non la limiti a un progetto. In quel caso la vede chi può vedere quel progetto: tutto il team per un progetto pubblico, i membri del progetto e i proprietari e gli amministratori dell’organizzazione per uno protetto.",
         "Chiunque possa vedere una tabella può anche modificarne righe e colonne. Cronologia e annulla sono la rete di sicurezza.",
-        "Per cambiare chi può vedere una tabella, apri il suo menu <strong>Altro</strong>, scegli <strong>Impostazioni della tabella</strong> e cambia <strong>Chi può vederla e modificarla</strong>. Aprire a tutto il team la tabella di un progetto viene proposto solo a chi può modificare quel progetto, e solo una persona può farlo, mai un agente.",
+        "Per cambiare chi può vedere una tabella, apri il suo menu <strong>Altro</strong>, scegli <strong>Impostazioni della tabella</strong> e cambia <strong>Chi può vederla e modificarla</strong>. Aprire a tutto il team la tabella di un progetto viene proposto solo a chi può modificare quel progetto, e solo una persona può farlo, mai un agente. Per limitare l’accesso a un progetto, scegli il suo nome dall’elenco. Aprire l’elenco non modifica l’accesso.",
         "Una tabella che qualcuno non può vedere non compare nel suo elenco. I team non vedono mai le tabelle degli altri team."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "In <strong>Docs</strong>, apri <strong>Tabelle</strong> e scrivi in <strong>Trova una tabella per nome</strong>, poi apri la tabella.",
         "Per rinominarla, premi il suo nome in alto, scrivi quello nuovo e premi Invio. Il nome si può cambiare anche in <strong>Altro</strong> → <strong>Impostazioni della tabella</strong>.",
-        "Per mandare qualcuno alla tabella, scegli <strong>Altro</strong> → <strong>Copia link</strong>. Per aprirla deve comunque avere accesso alla tabella.",
+        "Per mandare qualcuno alla tabella, scegli <strong>Altro</strong> → <strong>Copia link</strong>. Per aprirla deve comunque avere accesso alla tabella. Il link apre la vista salvata selezionata nelle tabelle del team. Non include le ricerche e le modifiche ai filtri non salvate.",
         "Per eliminarla, scegli <strong>Altro</strong> → <strong>Elimina tabella</strong> e conferma."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Annulla e cronologia",
       "items": [
-        "Le righe eliminate, le colonne rimosse e le tabelle cancellate vengono conservate per 30 giorni e possono essere ripristinate, che a eliminarle sia stata una persona o un agente.",
-        "<strong>Cronologia</strong>, nel menu <strong>Altro</strong> della tabella, elenca ogni modifica, la più recente per prima: chi ha cambiato cosa e quando. Una voce di righe eliminate o di colonna rimossa ha <strong>Ripristina</strong>. Per vedere le modifiche precedenti, usa il pulsante in fondo alla cronologia.",
+        "Le righe eliminate, le colonne rimosse e le tabelle cancellate vengono conservate per 30 giorni e possono essere ripristinate, che a eliminarle sia stata una persona o un agente. Se è possibile ripristinare solo alcune righe, Nessie indica quante ne ha ripristinate e il motivo dell’errore.",
+        "<strong>Cronologia</strong>, nel menu <strong>Altro</strong> della tabella, elenca ogni modifica, la più recente per prima: chi ha cambiato cosa e quando. Una voce di righe eliminate o di colonna rimossa ha <strong>Ripristina</strong>. Per vedere le modifiche precedenti, usa il pulsante in fondo alla cronologia. Se una riga o le modifiche precedenti non si caricano, riprova senza uscire dalla pagina. Le voci già mostrate restano visibili.",
         "<strong>Eliminate di recente</strong>, sotto l’elenco delle Tabelle quando contiene qualcosa, elenca le tabelle eliminate con <strong>Ripristina</strong>. I proprietari e gli amministratori dell’organizzazione possono anche scegliere <strong>Elimina tutto definitivamente</strong>, che non si può annullare."
       ]
     },

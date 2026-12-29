@@ -11,7 +11,8 @@ import type { z } from 'zod'
 import type { AgentModelFundingSchema, PendingCoreFile } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
-  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, type ChosenModelOption,
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, requiresLocalContext,
+  type ChosenModelOption,
 } from '../designer/model-options'
 import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
@@ -21,7 +22,7 @@ import {
 } from '../../model-tiers/tier-options'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
-import { createBlockedReason } from '../designer/save-readiness'
+import { createBlockedReason, draftNeedsToolCatalog } from '../designer/save-readiness'
 import { useAgentDesignerBindings, useAgentDesignerState } from '../designer/useAgentDesigner'
 import { useAgentAutosave } from './useAgentAutosave'
 
@@ -161,7 +162,8 @@ export const useAgentConfigForm = ({
   const { setModelSelection, setVisibility, dispatch } = actions
   const preset = presetTier(offers ?? [])
   const leadingModel = choosableModels.find((option) => preset && tierOfOption(option) === preset)
-  const tiersSettled = !offersQuery.isLoading
+  // Keep independent choices mounted while retrying a failed levels read.
+  const tiersSettled = offersQuery.isFetched || !offersQuery.isLoading
   useEffect(() => {
     if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
     setModelSelection(leadingModel)
@@ -201,23 +203,26 @@ export const useAgentConfigForm = ({
   const awaitsLending = !isEdit && teamAgent && selectedModel?.ownCodex === true
     && lentModel !== modelOptionKey(selectedModel)
   const localNeedsReselect = storedNeedsReselect || awaitsLending
+  const waitingForTools = !isEdit && draftNeedsToolCatalog(toolCatalog, state.tools)
   // What Create still needs, said on its button.
-  const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
-    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
-      hasModel: Boolean(selectedModel) && !awaitsLending,
-      hasName: Boolean(state.name.trim()),
-    }, (key) => i18n.t(key, { ns: 'agents' }))
+  const blocker = waitingForTools
+    ? i18n.t(toolCatalog.isError ? 'designer.tools.loadFailed' : 'designer.tools.loading', { ns: 'agents' })
+    : state.provider === 'executor/chatgpt' && state.effort === 'none'
+      ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' })
+      : requiresLocalContext(selectedModel) ? i18n.t('localInference.context.required', { ns: 'settingsConnections' })
+      : createBlockedReason({
+        hasModel: Boolean(selectedModel) && !awaitsLending,
+        hasName: Boolean(state.name.trim()),
+      }, (key) => i18n.t(key, { ns: 'agents' }))
   const autosave = useAgentAutosave({
     actions, agent, coreDocuments, pendingFiles, funding, localNeedsReselect, modelOnly, selectedModel,
     state, instructionsReadable,
   })
-  const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
-    : modelOptionsQuery.isError
-  const modelOptionsError = modelOnly && !funding
-    ? i18n.t('funding.failed', { ns: 'settingsConnections' })
-    : catalogueError && modelOptions.length === 0 ? modelCatalogErrorWords(
-      privateCreate ? privateModelsQuery.error : modelOptionsQuery.error,
-    ) : undefined
+  // The ordinary catalogue cannot supply a new private agent's ChatGPT choice.
+  // Its success says nothing about whether the owner's choices could be read.
+  const catalogue = privateCreate ? privateModelsQuery : modelOptionsQuery
+  const unreadCatalogue = catalogue.data === undefined
+  const modelOptionsError = modelOnly && !funding ? i18n.t('funding.failed', { ns: 'settingsConnections' }) : undefined
 
   // The level the selection runs on here, which decides what Thinking offers.
   const selectedTier = tierOfOption(selectedModel)
@@ -294,6 +299,7 @@ export const useAgentConfigForm = ({
     avatarAttachmentId,
     discardDraft,
     blocker,
+    waitingForTools,
     /** Simple setup's cards: the tiers this team is offered, cut to what may be chosen here. */
     capabilityChoices,
     create,
@@ -306,8 +312,15 @@ export const useAgentConfigForm = ({
     modelOptions,
     modelOnly,
     modelOptionsError,
-    modelsLoading: modelOptions.length === 0 && (privateCreate
-      ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
+    // Only the source of the saved selection can establish that it is gone.
+    unconfirmedModel: tierOfOption(state) !== null ? offers === undefined : unreadCatalogue,
+    unreadLevels: offers === undefined ? offersQuery : undefined,
+    unreadModels: unreadCatalogue && (modelOptions.length > 0 || catalogue.isError) ? {
+      query: catalogue,
+      errorLabel: privateCreate ? i18n.t('errors.privateModelsLoadFailed', { ns: 'agentPage' })
+        : modelCatalogErrorWords(catalogue.error),
+    } : undefined,
+    modelsLoading: modelOptions.length === 0 && catalogue.isLoading,
     /** This Nessie has no model for where the team's models run, so no tier can be chosen. */
     noTierOffered: tiersSettled && offers !== undefined && offers.length === 0,
     /** Where the team's models run, for the region line and the notices that name it; null until read. */

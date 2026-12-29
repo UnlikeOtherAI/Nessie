@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Newsletter delivery waits for your edits to save",
+  "changes": [
+    "On the web and Android, you can test, send or schedule a newsletter once the sender name, subject and preview text match the saved draft. If saving fails, retry or undo the edit first."
+  ]
+}

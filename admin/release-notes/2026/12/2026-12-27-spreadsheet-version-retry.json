@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry saving or restoring a spreadsheet version",
+  "changes": [
+    "If Save version fails, the dialog keeps the name you typed.",
+    "If Restore fails, you can try again from the same notice or confirmation."
+  ]
+}

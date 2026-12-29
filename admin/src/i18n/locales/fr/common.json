@@ -52,7 +52,7 @@
   },
   "oversize": {
     "title": "Texte trop long pour le chat",
-    "description": "Vous avez collé {{pastedCount}} caractères. La limite du chat est de {{limit}}. Les longs documents sont difficiles à lire ici et remplissent le contexte du modèle. Envoyez le texte en fichier ou insérez une version plus courte.",
+    "description": "Le message complet ferait {{messageLength}} caractères. La limite est de {{limit}} caractères.",
     "moreCharacters": "{{formattedCount}} caractères supplémentaires",
     "moreCharacters_one": "{{formattedCount}} caractère supplémentaire",
     "moreCharacters_few": "{{formattedCount}} caractères supplémentaires",

@@ -17,6 +17,7 @@ struct OrgAutomaticMembership: View {
   var body: some View {
     OrgLoaded(
       session: session, path: path, failure: adminText("settings.automaticMembership.loadFailed"),
+      discardOnFailure: true,
       poll: { answer in
         let moving = answer["data"]["domains"].items.contains {
           ["queued", "running"].contains($0["reconciliation"]["status"].text)
@@ -28,7 +29,7 @@ struct OrgAutomaticMembership: View {
       let manages = data["permissions"]["manageDomains"].yes
       let domains = data["domains"].items
       OrgNote(adminText("settings.automaticMembership.lede"))
-      OrgProblem(action: action)
+      if !manages || !action.domainRejected { OrgProblem(action: action) }
       if manages {
         OrgProvisioning(session: session, action: action, enabled: data["provisioningEnabled"].yes, reload: reload)
         OrgNewDomain(session: session, action: action, reload: reload)
@@ -60,6 +61,8 @@ struct OrgAutomaticMembership: View {
 }
 
 extension OrgAction {
+  fileprivate var domainRejected: Bool { failure?.code == "AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED" }
+
   /// One change to automatic access, read back afterwards.
   func membership(
     _ session: AdminSession, _ reload: @escaping () -> Void, _ work: @escaping @MainActor () async throws -> Void
@@ -96,6 +99,7 @@ private struct OrgProvisioning: View {
       message: adminText("settings.automaticMembership.pauseBody"),
       confirmTitle: adminText("settings.automaticMembership.pauseAdding"), cancelTitle: adminText("common.cancel")
     ) { set(false) }
+    .onChange(of: enabled) { _, _ in pausing = false }
   }
 
   private func set(_ on: Bool) {
@@ -110,22 +114,30 @@ private struct OrgNewDomain: View {
   @ObservedObject var action: OrgAction
   let reload: () -> Void
   @State private var domain = ""
-  @State private var missing = false
+  @State private var domainError: String?
 
   var body: some View {
     OrgField(
       label: adminText("settings.automaticMembership.emailDomain"), text: $domain, required: true,
       help: adminText("settings.automaticMembership.domainHelp"),
-      error: missing ? adminText("settings.automaticMembership.domainRequired") : nil, placeholder: "example.com"
+      error: action.domainRejected ? adminText("settings.automaticMembership.domainInvalid") : domainError,
+      placeholder: "example.com"
     )
     .keyboardType(.URL)
-    .onChange(of: domain) { _, _ in missing = false }
+    .disabled(action.busy)
+    .onChange(of: domain) { _, _ in
+      domainError = nil
+      if action.domainRejected { action.reset() }
+    }
     OrgButton(
       title: adminText("settings.automaticMembership.addDomainTitle"), primary: true, disabled: action.busy
     ) {
       let given = domain.trimmingCharacters(in: .whitespacesAndNewlines)
-      missing = given.isEmpty
-      guard !missing else { return }
+      guard !given.isEmpty, given.utf16.count <= 255 else {
+        domainError = adminText(given.isEmpty
+          ? "settings.automaticMembership.domainRequired" : "settings.automaticMembership.domainInvalid")
+        return
+      }
       action.membership(session, reload) {
         try await session.post(OrgAutomaticMembership.base + "/domains", ["domain": given])
         domain = ""
@@ -151,6 +163,14 @@ private struct OrgDomain: View {
   private var rules: [ChatValue] { domain["rules"].items }
   private var manages: Bool { permissions["manageDomains"].yes }
   private var path: String { OrgAutomaticMembership.base + "/domains/" + orgQuery(domain.id) }
+
+  // The server acts on the current selection. Progress counters can change
+  // while the alert is open, but its domain and teams must stay the same.
+  private var confirmationTarget: [[String]] {
+    [[domain.id, name, status, String(manages)]] + rules.map {
+      [$0.id, $0["teamId"].text, $0["teamName"].text, String($0["enabled"].yes)]
+    }
+  }
 
   var body: some View {
     let repairs = rules.filter { $0["health"].text == "needs_reauthorization" }
@@ -200,6 +220,10 @@ private struct OrgDomain: View {
       message: adminText("settings.automaticMembership.removeBody", ["domain": name]),
       confirmTitle: adminText("settings.automaticMembership.removeDomain"), cancelTitle: adminText("common.cancel")
     ) { action.membership(session, reload) { try await session.delete(path) } }
+    .onChange(of: confirmationTarget) { _, _ in
+      activating = false
+      removing = false
+    }
     if manages, status == "pending" || status == "suspended" {
       OrgDomainRecord(session: session, action: action, domain: domain, path: path, reload: reload)
     }

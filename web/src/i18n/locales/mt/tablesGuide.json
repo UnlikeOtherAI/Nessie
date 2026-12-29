@@ -4,7 +4,7 @@
     "find": {
       "title": "Fejn issibu",
       "items": [
-        "Iftaħ <strong>Dokumenti</strong> u agħżel <strong>Tabelli</strong> fl-ewwel kolonna. It-tabelli ta’ proġett stess jinsabu f’dak il-proġett: iftaħ id-<strong>Dokumenti</strong> tiegħu u agħżel <strong>Tabelli</strong> fil-quċċata.",
+        "Iftaħ <strong>Dokumenti</strong> u agħżel <strong>Tabelli</strong> fl-ewwel kolonna. It-tabelli ta’ proġett stess jinsabu f’dak il-proġett: iftaħ id-<strong>Dokumenti</strong> tiegħu u agħżel <strong>Tabelli</strong> fil-quċċata. Jekk il-lista tat-tabelli attwali jew ta’ dawk imħassra dan l-aħħar ma titgħabbiex, erġa’ pprova fl-istess paġna.",
         "F'Dokumenti, spreadsheet, CSV jew fajl Excel miftuħ għandu <strong>Oħloq tabella minn dan</strong> fl-azzjonijiet tiegħu. Jiftaħ l-importazzjoni bil-fajl magħżul.",
         "Meta aġent joħloq jew ibiddel tabella f'konverżazzjoni, jippubblika karta b'<strong>Iftaħ it-tabella</strong>."
       ]
@@ -24,7 +24,7 @@
         "Agħfas <strong>Oħloq tabella</strong>. It-tabella tinfetaħ b'tliet kolonni li tista' tbiddel l-isem jew tneħħi: Isem, Noti u Lest."
       ],
       "after": [
-        "L-ewwel tabella li t-tim tiegħek jagħmel tieħu ftit sekondi aktar, filwaqt li Nessie juri <strong>It-tabelli qed jiġu preparati għat-tim tiegħek…</strong>. Ħadd ma jrid jagħfas xejn."
+        "L-ewwel tabella li t-tim tiegħek jagħmel tieħu ftit sekondi aktar, filwaqt li Nessie juri <strong>It-tabelli qed jiġu preparati għat-tim tiegħek…</strong>. Ħadd ma jrid jagħfas xejn. Jekk terġa’ lura wara li l-konfigurazzjoni tkun falliet, agħżel Erġa’ pprova biex tiftaħ formola ġdida."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Iftaħ <strong>Tabelli</strong> fid-Dokumenti u agħfas <strong>Importa</strong>, jew uża <strong>Oħloq tabella minn dan</strong> fuq fajl fid-Dokumenti.",
         "Taħt <strong>Fejn hi l-lista?</strong>, agħżel <strong>Tella' fajl</strong> għal fajl CSV jew Excel, jew <strong>Agħżel minn Dokumenti</strong>. Għal fajl Excel b'diversi sheets, agħżel wieħed taħt <strong>Liema sheet?</strong>.",
-        "Taħt <strong>Iċċekkja l-kolonni</strong>, ara kull kolonna: jekk għandhiex tidħol, l-isem tagħha u t-tip tagħha, b'tliet valuri ta' kampjun. Nessie jissuġġerixxi tip mill-valuri u jgħid għaliex, pereżempju “Il-valuri kollha huma dati, għalhekk jistgħu jiġu ordnati skont id-data.” Ibdel dak li mhuwiex korrett. <strong>Inkludi kollha</strong>, <strong>Ma tinkludi xejn</strong> u <strong>Sib kolonna</strong> jgħinu f'fajls wiesgħa. Jekk il-fajl m'għandux ringiela tat-titli, itfi <strong>L-ewwel ringiela fiha t-titli</strong>. L-ewwel ringiela mbagħad tiġi importata bħala ringiela, u l-kolonni jissejħu Kolonna 1, Kolonna 2 u hekk 'il quddiem sakemm tibdlilhom isimhom.",
+        "Taħt <strong>Iċċekkja l-kolonni</strong>, ara kull kolonna: jekk għandhiex tidħol, l-isem tagħha u t-tip tagħha, b'tliet valuri ta' kampjun. Nessie jissuġġerixxi tip mill-valuri u jgħid għaliex, pereżempju “Il-valuri kollha huma dati, għalhekk jistgħu jiġu ordnati skont id-data.” Ibdel dak li mhuwiex korrett. <strong>Inkludi kollha</strong>, <strong>Ma tinkludi xejn</strong> u <strong>Sib kolonna</strong> jgħinu f'fajls wiesgħa. Jekk il-fajl m'għandux ringiela tat-titli, itfi <strong>L-ewwel ringiela fiha t-titli</strong>. L-ewwel ringiela mbagħad tiġi importata bħala ringiela, u l-kolonni jissejħu Kolonna 1, Kolonna 2 u hekk 'il quddiem sakemm tibdlilhom isimhom. Tista’ tibdel l-issettjar tar-ringiela tal-intestaturi sakemm tibda l-importazzjoni.",
         "Agħti l-<strong>Isem tat-tabella</strong>, agħżel min jista’ jaraha u jibdilha, u agħfas il-buttuna <strong>Importa</strong> li turi l-għadd tar-ringieli. Iċċekkja l-udjenza tat-tabella qabel timporta minn dokument ristrett.",
         "Tista’ titlaq mill-paġna waqt l-importazzjoni. Jekk titlef l-aċċess għat-tim, l-importazzjoni tieqaf. Ir-ringieli li diġà ġew importati jibqgħu fit-tabella."
       ],
       "after": [
-        "Meta tispiċċa l-importazzjoni, iċċekkja kemm ġew importati jew maqbuża ringieli, imbagħad agħżel <strong>Iftaħ it-tabella</strong>."
+        "Jekk l-ispazji tad-dokumenti jew il-fajls fihom ma jitgħabbewx, erġa’ pprova fl-istess tieqa tal-għażla. Meta tispiċċa l-importazzjoni, iċċekkja kemm ġew importati jew maqbuża ringieli, imbagħad agħżel <strong>Iftaħ it-tabella</strong>. Jekk il-previżjoni, it-tabella tad-destinazzjoni jew il-progress tal-importazzjoni ma jitgħabbewx, erġa’ pprova. Dan ma jibdiex importazzjoni oħra. Fl-app tal-mowbajl, jekk tagħlaq il-previżjoni u terġa’ tiftaħ l-importazzjoni, agħżel il-fajl mill-ġdid."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Editja ringieli u kolonni",
       "items": [
-        "<strong>Ċelloli.</strong> Ikklikkja ċellola biex tagħżilha. Ikteb, agħfas Enter jew ikklikkja darbtejn biex teditja. Enter jissejvja u jmur isfel, Tab jissejvja u jmur fuq il-lemin, Escape iħallih kif kien. Copy u paste jaħdmu għal ċellola waħda u għal blokk ta' ċelloli.",
-        "<strong>Ringieli.</strong> <strong>Żid ringiela</strong> iżid ringiela u jqiegħed il-cursor fl-ewwel ċellola tagħha. Immarka r-ringieli fil-gutter tax-xellug biex titħassarhom jew tesportahom flimkien.",
-        "<strong>Kolonni.</strong> Is-sinjal <strong>+</strong> fl-aħħar tal-header iżid kolonna. Il-menu ta' kull kolonna jordna, jiffiltra, jaħbi, jidħol kolonna ħdejha, jeditja jew jneħħi. Ġibed header biex tmexxi kolonna, jew it-tarf tagħha biex issirilha wiesgħa.",
+        "<strong>Ċelloli.</strong> Ikklikkja ċellola biex tagħżilha. Ikteb, agħfas Enter jew ikklikkja darbtejn biex teditja. Enter jissejvja u jmur isfel, Tab jissejvja u jmur fuq il-lemin, Escape iħallih kif kien. Copy u paste jaħdmu għal ċellola waħda u għal blokk ta' ċelloli. Jekk ringiela tiċċaqlaq waqt li tkun qed tittajpja, il-bidla tiegħek timxi magħha. Jekk l-aġġornament jifred iċ-ċelloli magħżula, l-għażla titneħħa. Fuq il-web, meta tiftaħ il-filtru, il-bidla fiċ-ċellola tiġi ssejvjata jekk il-valur ikun validu.",
+        "<strong>Ringieli.</strong> <strong>Żid ringiela</strong> iżid ringiela u jqiegħed il-cursor fl-ewwel ċellola tagħha. Immarka r-ringieli fil-gutter tax-xellug biex titħassarhom jew tesportahom flimkien. Jekk l-ewwel ċellola fiha kaxxa tal-għażla, tibqa’ vojta sakemm timmarkaha. Tista’ timla ringiela ġdida anki jekk it-tfittxija ma ssib xejn. Ir-ringiela l-ġdida tibqa’ tidher waqt li jitgħabbew aktar ringieli.",
+        "Fuq il-web, jekk tibda teditja ringiela oħra waqt li tkun qed tissejvja r-ringiela l-ġdida, il-kerser jibqa’ fil-kamp li qed teditja.",
+        "Fuq iOS u Android, it-tieqa tal-konferma tat-tħassir tingħalaq jekk jinbidlu t-tfittxija, il-veduta jew ir-ringieli magħżula.",
+        "<strong>Kolonni.</strong> Is-sinjal <strong>+</strong> fl-aħħar tal-header iżid kolonna. Il-menu ta' kull kolonna jordna, jiffiltra, jaħbi, jidħol kolonna ħdejha, jeditja jew jneħħi. Ġibed header biex tmexxi kolonna, jew it-tarf tagħha biex issirilha wiesgħa. Ikklikkja fuq l-isem tal-kolonna biex tibdlu. It-test li tittajpja jew tippejstja hawn ma jbiddilx iċ-ċelloli magħżula.",
         "<strong>Tipi.</strong> Kolonna tista' tkun Test, Test twil, Numru, Numru sħiħ, Iva/Le, Data, Data u ħin, Għażla, Email, Link jew Telefon. <strong>Ma tistax tkun vojta</strong> u <strong>Ebda duplikati</strong> huma żewġ swiċċijiet fis-settings tal-kolonna.",
-        "<strong>Valur li ma jaqbilx</strong> iżomm iċ-ċellola miftuħa bir-raġuni taħtha, pereżempju “Dan mhuwiex numru.”",
+        "<strong>Valur li ma jaqbilx</strong> iżomm iċ-ċellola miftuħa bir-raġuni taħtha, pereżempju “Dan mhuwiex numru.” Fuq it-telefown, ikkoreġi l-valur fl-istess kaxxa u mbagħad miss kaxxa oħra biex tissejvjah. Fuq il-web, ikkoreġi l-valur jew agħfas Escape qabel tibdel il-filtru jew il-view.",
         "<strong>Tibdil tat-tip ta' kolonna</strong> tgħidlek l-ewwel jekk kull valur jinbidilx, jew kemm jiġu vvotati, b'<strong>Uri dawn ir-ringieli</strong> biex tarahom.",
         "<strong>Xi ħadd ieħor bidel ir-ringiela qabel.</strong> Iċ-ċellola turi l-aħħar valur u messaġġ jgħid min bidlu. <strong>Uża tiegħi</strong> iqiegħed il-valur tiegħek lura."
       ]
@@ -89,7 +91,7 @@
         "<strong>Ordna</strong> jordna r-ringieli skont sa tliet kolonni.",
         "<strong>Kolonni</strong> juri u jaħbi kolonni.",
         "<strong>Sommarju</strong> jgħaqqad ir-ringieli skont kolonna waħda sa tlieta, u għal kull grupp juri l-<strong>Għadd tar-ringieli</strong> u, jekk trid, it-totali, il-medji, il-valur l-aktar baxx jew l-aktar għoli, jew kemm valuri differenti għandha kolonna. Ikklikkja grupp biex tara r-ringieli tiegħu.",
-        "<strong>Fittex f'din it-tabella</strong> isib ringieli fejn xi kolonna tat-test fiha dak li tikteb.",
+        "<strong>Fittex f'din it-tabella</strong> isib ringieli fejn xi kolonna tat-test fiha dak li tikteb. Meta tibdel it-tfittxija jew il-filtru, titneħħa l-għażla tar-ringieli.",
         "Il-linja taħt il-grilja tista' turi total għal kull kolonna: <strong>Żid total</strong>, imbagħad agħżel Mimli, Vojt, Valuri differenti, Total, Medja, Baxx jew Għoli. Tgħodd ir-ringieli li juri l-filtru u t-tfittxija.",
         "<strong>Dati f’filtru.</strong> Kolonna tad-data tista’ wkoll tkun <strong>din il-ġimgħa</strong>, <strong>dan ix-xahar</strong>, <strong>ix-xahar li għadda</strong> jew <strong>fl-aħħar… jiem</strong>.",
         "<strong>Dati f’sommarju.</strong> Meta tiggruppa b’kolonna tad-data, agħżel <strong>b’kull jum</strong>, <strong>b’kull ġimgħa</strong>, <strong>b’kull xahar</strong> jew <strong>b’kull sena</strong>. Jibda b’kull xahar."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Issejvja bħala view",
       "text": [
-        "Meta filtru, ordni jew sommarju jkun attiv, <strong>Issejvja bħala view</strong> jidher fil-barra. Agħti isem lill-view, pereżempju “Biex tiġi investigat”. Jidher bħala tab fuq il-grilja ħdejn <strong>Ir-ringieli kollha</strong>, għal kulmin jista' jara t-tabella. Il-menu ta' view jbiddel l-isem, jaġġornah b'dak li qed jidher, jew iħassru. Ħassar view qatt ma jħassar ringieli."
+        "Meta filtru, ordni jew sommarju jkun attiv, <strong>Issejvja bħala view</strong> jidher fil-barra. Agħti isem lill-view, pereżempju “Biex tiġi investigat”. Jidher bħala tab fuq il-grilja ħdejn <strong>Ir-ringieli kollha</strong>, għal kulmin jista' jara t-tabella. Il-menu ta' view jbiddel l-isem, jaġġornah b'dak li qed jidher, jew iħassru. Ħassar view qatt ma jħassar ringieli. Aqleb għal tab oħra u erġa’ lura biex tirrestawra l-filtri u t-tfittxija ssejvjati fil-veduta.",
+        "It-tfittxija, il-filtri u l-ordni jibqgħu kif inhuma meta tibdel l-isem tal-veduta jew il-wisa’ ta’ kolonna, jew iżżid total. Meta tissejvja jew taġġorna veduta, kull min jista’ jiftaħ it-tabella jkun jista’ jara t-tfittxija ssejvjata."
       ]
     },
     "export": {
       "title": "Esporta",
       "steps": [
-        "Iftaħ il-menu <strong>Aktar</strong> tat-tabella u agħżel <strong>Esporta</strong>, jew agħfas <strong>Esporta dawn ir-ringieli</strong> wara mistoqsija.",
-        "Agħżel ir-ringieli li qed jidhru jew it-tabella kollha, u Excel jew CSV.",
+        "Iftaħ il-menu <strong>Aktar</strong> tat-tabella u agħżel <strong>Esporta</strong>, jew agħfas <strong>Esporta dawn ir-ringieli</strong> wara mistoqsija. Meta tesporta r-ringieli li jidhru, Nessie tuża t-tfittxija u l-filtri li kienu attivi meta ftaħt it-tieqa tal-esportazzjoni.",
+        "Agħżel ir-ringieli li qed jidhru jew it-tabella kollha, u Excel jew CSV. Agħżel ir-ringieli li jidhru biex iżżomm l-ordni u tħalli barra l-kolonni moħbija. Jekk l-għażla tkun kbira wisq, agħżel inqas ringieli jew iffiltra t-tabella u esporta r-ringieli li jidhru.",
         "Agħfas <strong>Esporta</strong>. Il-fajl jitniżżel; fajl kbir juri l-ewwel <strong>Qed nħejji l-fajl tiegħek…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tabella tappartjeni lit-tim kollu sakemm ma tillimitahhiex għal proġett. Imbagħad jarah kull min jista' jara l-proġett: kulħadd fit-tim għal proġett pubbliku, u l-membri tal-proġett u s-sidien u l-amministraturi tal-organizzazzjoni għal wieħed protett.",
         "Kulmin jista' jara tabella jista' jbiddel ir-ringieli u l-kolonni tagħha. L-istorja u l-annullament huma r-rete tas-sigurtà.",
-        "Biex tbiddel min jista' jara tabella, iftaħ il-menu <strong>Aktar</strong> tagħha, agħżel <strong>Impostazzjonijiet tat-tabella</strong> u ibdel <strong>Min jista' jara u jibdel?</strong>. Il-ftuħ ta' tabella ta' proġett għat-tim kollu jiġi offrut biss lil min jista' jibdel dak il-proġett, u biss lil persuna, qatt lil aġent.",
+        "Biex tbiddel min jista' jara tabella, iftaħ il-menu <strong>Aktar</strong> tagħha, agħżel <strong>Impostazzjonijiet tat-tabella</strong> u ibdel <strong>Min jista' jara u jibdel?</strong>. Il-ftuħ ta' tabella ta' proġett għat-tim kollu jiġi offrut biss lil min jista' jibdel dak il-proġett, u biss lil persuna, qatt lil aġent. Biex tillimita l-aċċess għal proġett wieħed, agħżel ismu mil-lista. L-aċċess ma jinbidilx meta tiftaħ il-lista.",
         "Tabella li ħadd ma jistax jarha ma tidhirx fil-lista tiegħu. Timijiet qatt ma jaraw it-tabelli ta' timijiet oħra."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Fi <strong>Dokumenti</strong>, iftaħ <strong>Tabelli</strong> u ikteb fi <strong>Sib tabella bl-isem</strong>, imbagħad iftaħ it-tabella.",
         "Biex terġa’ tgħid ismha, ipprema l-isem fuq il-quċċata, ikteb dak il-ġdid u ipprema Enter. L-isem jista’ jinbidel ukoll f’<strong>Aktar</strong> → <strong>Settings tat-tabella</strong>.",
-        "Biex tibgħat lil xi ħadd għaliha, agħżel <strong>Aktar</strong> → <strong>Ikkopja l-link</strong>. Huma għadhom jeħtieġu aċċess għat-tabella biex jiftħuha.",
+        "Biex tibgħat lil xi ħadd għaliha, agħżel <strong>Aktar</strong> → <strong>Ikkopja l-link</strong>. Huma għadhom jeħtieġu aċċess għat-tabella biex jiftħuha. Il-link tiftaħ il-veduta ssejvjata li għażilt fit-tabelli tat-tim. It-tfittxijiet u l-bidliet fil-filtri li ma ssejvjajtx ma jiġux inklużi.",
         "Biex tħassarha, agħżel <strong>Aktar</strong> → <strong>Ħassar it-tabella</strong> u ikkonferma."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Annulla u storja",
       "items": [
-        "Ringieli mħassra, kolonni mneħħija u tabelli mħassra jinżammu għal 30 jum u jistgħu jerġgħu jiġu rrestawrati, kemm jekk persuna kif ukoll jekk aġent ħassarhom.",
-        "<strong>Storja</strong>, fil-menu <strong>Aktar</strong> tat-tabella, telenka kull bidla, l-aktar ġdida l-ewwel: min bidel x'u meta. Entry għal ringieli mħassra jew kolonna mneħħija għandu <strong>Erġa' tpoġġi</strong>. Biex tara bidliet eqdem, uża l-buttuna fil-qiegħ tal-istorja.",
+        "Ringieli mħassra, kolonni mneħħija u tabelli mħassra jinżammu għal 30 jum u jistgħu jerġgħu jiġu rrestawrati, kemm jekk persuna kif ukoll jekk aġent ħassarhom. Jekk xi ringieli biss jistgħu jiġu rrestawrati, Nessie turi kemm ġew irrestawrati u r-raġuni għall-iżball.",
+        "<strong>Storja</strong>, fil-menu <strong>Aktar</strong> tat-tabella, telenka kull bidla, l-aktar ġdida l-ewwel: min bidel x'u meta. Entry għal ringieli mħassra jew kolonna mneħħija għandu <strong>Erġa' tpoġġi</strong>. Biex tara bidliet eqdem, uża l-buttuna fil-qiegħ tal-istorja. Jekk ringiela jew bidliet preċedenti ma jitgħabbewx, erġa’ pprova fl-istess post. L-entrati li diġà jidhru jibqgħu viżibbli.",
         "<strong>Imħassra dan l-aħħar</strong>, taħt il-lista ta' Tabelli meta jkollha xi ħaġa, telenka tabelli mħassra b'<strong>Erġa' tpoġġi</strong>. Sidien u amministraturi tal-organizzazzjoni jistgħu wkoll <strong>Ħassar kollox għal dejjem</strong>, u dan ma jistax jitneħħa."
       ]
     },

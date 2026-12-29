@@ -1,5 +1,29 @@
 import Foundation
 
+/// A panel supplies the agent's ID. Its optional display label must never notify a person of the same name.
+struct ChatAgentPanelMessage {
+  let text: String
+  let agentID: String
+  let body: [String: Any]
+
+  init(text: String, agentID: String, name: String, limit: Int, retry: Self? = nil) {
+    if let retry, retry.text == text, retry.agentID == agentID {
+      self = retry
+      return
+    }
+    self.text = text
+    self.agentID = agentID
+    let labelled = "@" + name + " " + text
+    let addLabel = !name.isEmpty && !text.contains("@") && labelled.utf16.count <= limit
+    var request: [String: Any] = [
+      "content": addLabel ? labelled : text, "clientMessageId": UUID().uuidString,
+      "agentMentions": [["type": "agent", "agentId": agentID]],
+    ]
+    if addLabel { request["channelMentionUserIds"] = [String]() }
+    body = request
+  }
+}
+
 struct ChatMentions {
   static let scheme = "nessie-chat-mention"
   private struct Target: Hashable {
@@ -237,13 +261,14 @@ struct ChatMentions {
   /// The agents a draft addresses, from what was picked in the `@` list and is still written in the text. A
   /// name is never an address: an assistant is sent as the agent and the person it answers for, and a name
   /// that two picks share addresses nobody until the text says which of them stayed.
-  func addressedAgents(in text: String, picked: [String: String]) -> AddressedAgents {
+  func addressedAgents(in text: String, picked: [String: String], people: [String: String] = [:]) -> AddressedAgents {
     var result = AddressedAgents()
     var byWords: [String: [String]] = [:]
     for (key, words) in picked { byWords[words.lowercased(), default: []].append(key) }
     var remaining = text
     // Longest first, and each one used up, so a short name cannot be found inside a longer pick's words.
-    for words in byWords.keys.sorted(by: { ($0.count, $0) > ($1.count, $1) }) {
+    let labels = Set(byWords.keys).union(people.values.map { $0.lowercased() })
+    for words in labels.sorted(by: { ($0.count, $0) > ($1.count, $1) }) {
       let keys = (byWords[words] ?? []).sorted()
       let found = Self.claim("@" + words, in: &remaining)
       guard found > 0 else { continue }
@@ -294,26 +319,28 @@ struct ChatMentions {
   /// The people a draft addresses, as the web composer reads them. A picked person keeps their identity while
   /// their name is still in the text; the rest of the text is resolved by name, longest name first. A name two
   /// people share addresses nobody until one of them is picked.
-  func addressedPeople(in text: String, picked: [String: String]) -> (ids: [String], ambiguous: Bool) {
+  func addressedPeople(
+    in text: String, picked: [String: String], agents: [String: String] = [:]
+  ) -> (ids: [String], ambiguous: Bool) {
     var plain = text
     var selected: [String] = []
-    for (id, label) in picked.sorted(by: { $0.value.count > $1.value.count }) {
-      guard let found = plain.range(of: "@" + label) else { continue }
-      plain.replaceSubrange(found, with: String(repeating: " ", count: label.count + 1))
-      if !selected.contains(id) { selected.append(id) }
-    }
+    let people = Dictionary(grouping: picked.keys, by: { picked[$0]?.lowercased() ?? "" })
+    let agentPicks = Dictionary(grouping: agents.values, by: { $0.lowercased() })
     var byName: [String: [String]] = [:]
     for person in candidates where !person.isAgent { byName[person.label.lowercased(), default: []].append(person.id) }
-    let longestFirst = byName.keys.sorted { $0.count > $1.count }
-    var cursor = plain.startIndex
-    while let marker = plain[cursor...].firstIndex(of: "@") {
-      cursor = plain.index(after: marker)
-      let tail = plain[cursor...].lowercased()
-      guard let name = longestFirst.first(where: { name in
-        guard tail.hasPrefix(name) else { return false }
-        guard let next = tail.dropFirst(name.count).first else { return true }
-        return !(next.isASCII && (next.isLetter || next.isNumber || next == "_"))
-      }), let ids = byName[name] else { continue }
+    // Repeated picks of the same identity share a key. They never add a different namesake.
+    let written = text.lowercased()
+    let labels = Set(people.keys).union(agentPicks.keys)
+    let typedNames = byName.keys.filter { !labels.contains($0) && written.contains("@" + $0) }
+    let ordered = labels.sorted { $0.count > $1.count } + typedNames.sorted { $0.count > $1.count }
+    for name in ordered where !name.isEmpty {
+      let found = Self.claim("@" + name, in: &plain)
+      guard found > 0 else { continue }
+      let chosen = people[name] ?? []
+      let count = chosen.count + (agentPicks[name]?.count ?? 0)
+      if count > found { return ([], true) }
+      selected.append(contentsOf: chosen.sorted())
+      guard count == 0, let ids = byName[name] else { continue }
       if ids.count > 1 { return ([], true) }
       if let id = ids.first, !selected.contains(id) { selected.append(id) }
     }

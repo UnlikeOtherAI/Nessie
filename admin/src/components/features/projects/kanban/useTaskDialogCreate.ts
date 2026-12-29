@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { taskCreationUnconfirmed } from '../../../../facades/tasks/create'
 import { type CreateTaskInput, type TaskRecord, useCreateTask } from '../../../../facades/tasks/hooks'
 import { taskAssignmentError } from './task-assignment-errors'
 import type { PatchTaskDraft, TaskDraft } from './task-dialog-draft'
@@ -45,9 +46,11 @@ type CreateInput = {
 /** The ticket dialog's create: one body for every door, sent through the source's door when it has one. */
 export const useTaskDialogCreate = () => {
   const createTask = useCreateTask()
+  const submitting = useRef(false)
   // A source's own door is not the create mutation, so its wait is held here.
   const [sourcePending, setSourcePending] = useState(false)
   const submit = async (input: CreateInput) => {
+    if (submitting.current) return
     const { draft, destination, t } = input
     input.setAttempted(true)
     input.setError(null)
@@ -57,6 +60,8 @@ export const useTaskDialogCreate = () => {
     const purpose = draft.purpose.trim()
     const detail = draft.detail.trim()
     const pendingAttachmentIds = draft.pendingAttachmentIds ?? []
+    let created: TaskRecord
+    submitting.current = true
     try {
       const create: CreateTaskInput = {
         title,
@@ -79,19 +84,22 @@ export const useTaskDialogCreate = () => {
       // Created first, then announced: an optional call short-circuits its
       // arguments, so awaiting the create inside `onCreated?.(…)` never
       // created anything for a caller with no `onCreated`.
-      let created: TaskRecord
       if (input.source) {
         setSourcePending(true)
         try { created = await input.source.submit(create) } finally { setSourcePending(false) }
       } else created = await createTask.mutateAsync(create)
-      input.onCreated?.(created)
-      input.onDone()
     } catch (cause) {
       const refusal = taskHierarchyRefusal(cause, t)
       if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') input.setFieldRefusal(refusal)
+      else if (!input.source && taskCreationUnconfirmed(cause)) input.setError(t('taskDialog.createUnconfirmed'))
       else input.setError(refusal?.message ?? taskAssignmentError(cause, t)
         ?? formErrorMessage(cause, t('taskDialog.unknownError')))
+      return
+    } finally {
+      submitting.current = false
     }
+    // A failure in the caller's follow-up cannot undo a confirmed create.
+    try { input.onCreated?.(created) } finally { input.onDone() }
   }
   return { submit, isPending: createTask.isPending || sourcePending }
 }

@@ -10,6 +10,7 @@ import {
   useUpdateKnowledgeSpace,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
+  type NewSpaceDetails,
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
@@ -63,16 +64,12 @@ export const useKnowledgeMutations = ({
   const restoreVersionMutation = useRestoreKnowledgeVersion()
   const recoverCreationMutation = useRecoverKnowledgePageCreation(selectedSpaceId)
 
-  const createSpace = useCallback(async (
-    name: string,
-    memberAgentIds?: string[],
-    visibility?: KnowledgeSpaceRecord['visibility'],
-  ): Promise<KnowledgeSpaceRecord> => {
+  const createSpace = useCallback(async (input: NewSpaceDetails): Promise<KnowledgeSpaceRecord> => {
+    // Other visibility modes need a backing project for attribution. Project
+    // visibility makes that id the audience, so only an explicit choice fits.
     const created = await createSpaceMutation.mutateAsync({
-      name,
-      memberAgentIds,
-      projectId: projectId ?? sessionProjectId,
-      visibility,
+      ...input,
+      projectId: input.visibility === 'project' ? input.projectId : projectId ?? sessionProjectId,
     })
     selectSpace(created.id)
     closeOverlays()
@@ -85,13 +82,10 @@ export const useKnowledgeMutations = ({
     selectSpace,
   ])
 
-  const updateSpace = useCallback(async (
-    input: Omit<UpdateSpaceInput, 'spaceId'>,
-  ): Promise<void> => {
-    if (!selectedSpaceId) return
-    // Each setting saves on its own; the dialog stays open until it is closed.
-    await updateSpaceMutation.mutateAsync({ spaceId: selectedSpaceId, ...input })
-  }, [selectedSpaceId, updateSpaceMutation])
+  // A tree menu can edit a different space without leaving the open document.
+  const updateSpace = useCallback(async (input: UpdateSpaceInput): Promise<void> => {
+    await updateSpaceMutation.mutateAsync(input)
+  }, [updateSpaceMutation])
 
   const savePage = useCallback(async (
     input: SavePageInput, publish = false, attempt?: PageSaveAttempt,

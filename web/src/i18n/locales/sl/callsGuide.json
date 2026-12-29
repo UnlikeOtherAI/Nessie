@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Odzivi</strong> prikazujejo vsako osebo kot <strong>Čaka na odgovor</strong>, <strong>Sprejeto</strong>, <strong>Zavrnjeno</strong>, <strong>Zgrešeno</strong> ali <strong>Preklicana</strong>.",
-      "<strong>Prekliči klic</strong> ustavi zvonjenje, preden se kdo pridruži. <strong>Končaj klic</strong> konča klic, ki teče.",
-      "Kanal ima naenkrat en klic. Če že teče, <strong>Klic že poteka</strong> ponudi <strong>Pridruži se obstoječemu klicu</strong>."
+      "<strong>Prekliči klic</strong> ustavi zvonjenje, preden se kdo pridruži. <strong>Končaj klic</strong> konča klic, ki teče. Če zaprete samo okno, se klic nadaljuje. Če ste klic začeli ali sprejeli, znova odprite možnosti klica z gumbom za klic na vrhu pogovora. Če se povezava za kratek čas prekine, gumbi za upravljanje klica ostanejo na voljo.",
+      "Kanal ima naenkrat en klic. Če že teče, <strong>Klic že poteka</strong> ponudi <strong>Pridruži se obstoječemu klicu</strong>. Če zahteva za končanje klica prispe z zamudo, ne prekine naslednjega klica."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Pritisnite <strong>Sprejmi</strong>, da odprete srečanje, ali <strong>Zavrni</strong>, da poveste, da se ne boste pridružili."
     ],
     "after": [
-      "Zvonjenje ostane tiho med načinom Fokus in tihimi urami. Če je klic že odprt, okno to pove, pridružite pa se lahko še vedno prek povezave."
+      "Če se klic konča, medtem ko Nessie shranjuje vaš odgovor, se lahko takoj oglasite na naslednji klic. Ko se sestanek konča, povezava za pridružitev izgine.",
+      "Zvonjenje ostane tiho med načinom Fokus in tihimi urami. Če je klic že odprt, okno to pove, pridružite pa se lahko še vedno prek povezave. Če se odgovor ni shranil, znova pritisnite isti gumb, preden povabilo poteče."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Če Nessie vpraša, pritisnite <strong>Poveži Google</strong> in dovolite ustvarjanje povezav za Google Meet. Glejte <accounts>povezane račune</accounts>.",
       "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Srečanja v Teams potrebujejo službeni ali šolski račun. Vsako srečanje je rezervirano za eno uro, pridružiti pa se mu je mogoče tudi po tem.",
-      "Če ste povezali več računov Microsoft, prekinite povezavo tistega, ki ga ne želite uporabiti."
+      "Če ste povezali več računov iste storitve, za Google odprite <strong>Povezani računi</strong>, za Microsoft pa <strong>Upravljanje storitve Microsoft 365</strong>. Prekinite povezavo z računom, ki ga ne želite uporabljati."
     ]
   },
   "meetings": {

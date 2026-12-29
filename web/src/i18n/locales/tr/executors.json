@@ -87,7 +87,7 @@
       "heading": "Bağlanmak bir makineyi kanıtlar, bir kişi onaylar",
       "twoSided": "Bağlanmak iki taraflı bir kanıttır. Nessie Computer, Nessie’den on dakika geçerli ve bir kez çalışan sekiz haneli bir eşleştirme kodu ister; Nessie yalnızca o denemeyi bulmak için gereken şeyi saklar. Kodun süresinin dolması, önceden eşleştirilmiş bir bilgisayarın bağlantısını kesmez.",
       "machine": "Makinede Nessie Computer bir Ed25519 anahtar çifti üretir, bunu yalnızca sahibinin erişebildiği, işletim sistemince korunan depolamada tutar ve herhangi bir ağ çağrısı yapmadan <em>önce</em> tam imzalı isteği diske yazar — böylece kaybolan bir yanıt, sessizce iki kez bağlanmak yerine aynı hazırlanmış anahtarla yeniden denenebilir. Nessie, ortak anahtarı ve parmak izini saklar. Özel anahtarı asla saklamaz.",
-      "confirm": "Açın <strong>Ekleyin bir computer</strong> içinde <strong>Computers</strong>, veya follow <strong>Açın Nessie içiçinde finish</strong> şuradan app. Enter code ve check computer ve ekip shown before connecting.",
+      "confirm": "<strong>Bilgisayarlar</strong> bölümünde <strong>Bilgisayar ekle</strong> seçeneğini veya uygulamada <strong>Tamamlamak için Nessie’yi aç</strong> seçeneğini kullanın. Kodu girin ve bağlanmadan önce ekranda gösterilen bilgisayarı ve ekibi kontrol edin. Paylaşım başarısız olursa kişileri yeniden seçmeden tekrar deneyebilirsiniz. Yeniden bağlandığınızda mevcut izinler korunur. İzinleri değiştirmek için bilgisayarın sayfasındaki Kişiler sekmesini açın.",
       "lostKey": "Anahtarını kaybeden bir makine, kaydını geri alamaz. Bağlantısı kesilir ve yeni bir bilgisayar olarak yeniden bağlanır. Anahtar döndürme ise buna karşılık, hem eski hem yeni anahtarla imzalanmış tek bir işlemdir."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Bulun sizin computers",
     "text": [
-      "Seçiçinde sizin ekip, then open <strong>yönetici</strong> › <strong>Computers</strong> veya open sizin avatar menu ve choose <strong>Sizin ayarlar</strong> › <strong>Sizin computers</strong>. Eğer siz haven’t connected bir computer, siz’ll land üzerinde install tab. Seçiçinde <strong>Computers</strong> içiçinde gör machines already paylaşılan ile siz.",
-      "The list shows each computer’s durum, when it olur last seen, how siz ebilir use it ve how many sessions siz ebilir open. <strong>Yours</strong> identifies bir machine siz connected. A paylaşılan computer names its sahip, ekip veya proje where siz have erişim içiçinde that information."
+      "Ekibinizi seçin ve <strong>Yönetim</strong> › <strong>Bilgisayarlar</strong> bölümünü açın veya avatar menüsünden <strong>Ayarlarınız</strong> › <strong>Bilgisayarlarınız</strong> seçeneğini belirleyin. Sizinle paylaşılan bilgisayarlar kurulum adımlarının üstünde görünür. Liste yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
+      "The list shows each computer’s durum, when it olur last seen, how siz ebilir use it ve how many sessions siz ebilir open. <strong>Yours</strong> identifies bir machine siz connected. A paylaşılan computer names its sahip, ekip veya proje where siz have erişim içiçinde that information. Paylaşım menüsü yalnızca bilgisayarı yönetme izniniz varsa görünür."
     ],
     "items": [
-      "Açın bir row for <strong>Overview</strong>, computer’s connection durum ve what it ebilir do. Kullanın <strong>Sessions</strong> içinde header içiçinde find sessions across sizin computers.",
+      "Bir satırı açarak <strong>Genel bakış</strong> bölümünde bilgisayarın bağlantı durumunu ve özelliklerini görebilirsiniz. Tüm oturumları görmek için liste sayfasında <strong>Bilgisayar oturumları</strong> seçeneğini belirleyin. Diğer oturumlar yüklenmezse eksik sayfayı yüklemek için <strong>Yeniden dene</strong> seçeneğini belirleyin. Yüklenecek yeni bir sayfa kalmadığında düğme kaybolur ve yüklediğiniz oturumlar görünür kalır.",
       "İçiçinde bir proje’s computers, open that proje’s <strong>ayarlar</strong> › <strong>Computers</strong>. Eğer bir local folder change needs sizin approval, use <strong>Review edits</strong> above list.",
-      "<strong>Online</strong> means machine olur connected. Kontrol edin <strong>kişiler</strong> ve <strong>ajanlar</strong> üzerinde computer’s sayfa for erişim. Eğer machine olur <strong>Offline</strong> veya <strong>Turned off</strong>, follow <recovery>Get bir computer back online</recovery>."
+      "<strong>Online</strong> means machine olur connected. Kontrol edin <strong>kişiler</strong> ve <strong>ajanlar</strong> üzerinde computer’s sayfa for erişim. Eğer machine olur <strong>Offline</strong> veya <strong>Turned off</strong>, follow <recovery>Get bir computer back online</recovery>.",
+      "Oturum listesi boşsa bilgisayara erişimi olan bir ajandan oturum başlatmasını isteyin. Nessie, T3 Code’u bekliyorsa T3 Code ve Nessie Computer’ı çalışır durumda tutun. Bir kaynak seçerseniz oturum olmadığına ilişkin ileti yalnızca o kaynak için geçerlidir."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "<strong>Bilgisayarlar</strong> bölümünden bilgisayarı açın.",
       "Adını değiştirmek için sayfanın üstündeki ada basın, yeni adı yazın ve onaylayın. Bilgisayarı yalnızca yöneticileri yeniden adlandırabilir.",
       "<strong>Genel bakış</strong> sekmesinde <strong>Şu an</strong> bölümünü okuyun: bilgisayarın durumu ve çalışan oturum sayısı. <strong>Oturumları gör</strong> onları açar.",
-      "<strong>Nessie’de ayarlanan</strong> bölümünde adı, <strong>Kullanabilecek ajanlar</strong> ve <strong>Kimler kullanabilir</strong> alanlarını okuyun. Yöneticiler bunları <strong>Ajanları seç</strong> ve <strong>Değiştirin</strong> ile değiştirebilir.",
+      "<strong>Nessie’de ayarlanan</strong> bölümünde adı, <strong>Kullanabilecek ajanlar</strong> ve <strong>Kimler kullanabilir</strong> alanlarını okuyun. Yöneticiler bunları <strong>Ajanları seç</strong> ve <strong>Değiştirin</strong> ile değiştirebilir. Erişim ayarları yüklenmezse hangi değişikliklerin kaydedildiğini görmek için <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "<strong>Bilgisayarda ayarlanan</strong> bölümünü okuyun. Bu bölüm makinenin kendisinde neye izin verildiğini gösterir: <strong>Ajanların okuyabileceği klasörler</strong>, <strong>Ajanların çalıştırabileceği programlar (komut satırı araçları)</strong>, <strong>Ajanların kullanabileceği uygulamalar</strong> ve <strong>Bu bilgisayarda çalışan yapay zekâ</strong>. Bunları Nessie’de değil, o makinedeki Nessie Computer’da değiştirirsiniz. Listeleri yalnızca bilgisayarın yöneticileri görür."
     ],
     "after": [
-      "Nessie Desktop’ta, kullandığınız bilgisayar ayrıca <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong> seçeneğini sunar."
+      "Nessie Desktop’ta, kullandığınız bilgisayar ayrıca <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong> seçeneğini sunar. Durum yüklenmezse işlemi tekrarlamadan durumu kontrol etmek için <strong>Yeniden dene</strong>’yi seçin."
     ]
   },
   "activity": {

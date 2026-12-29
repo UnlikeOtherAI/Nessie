@@ -11,8 +11,8 @@
     "items": [
       "<strong>Viðskiptavinir</strong> › <strong>Fréttabréf</strong> hefur fjórar línur: <strong>Herferðir</strong>, <strong>Árangur</strong>, <strong>Skráningareyðublöð</strong> og <strong>Stillingar</strong>.",
       "Tilbúnar hönnunir opnast frá <strong>Ný herferð</strong> › <strong>Byrja frá</strong> › <strong>Hönnun</strong>, og frá <strong>Skrifa tölvupóstinn</strong> á drögum sem er ekki komið tölvupóstur á.",
-      "<strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> › <strong>Tengiliðaeyðublöð</strong> geymir þau eyðublöð sem fólk skrifar þér í gegnum.",
-      "Opnaðu tengiliðalista og ýttu á <strong>Senda fréttabréf á þennan lista</strong> eða <strong>Skráningareyðublað fyrir þennan lista</strong>, og listinn er þegar valinn."
+      "<strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> › <strong>Tengiliðaeyðublöð</strong> geymir þau eyðublöð sem fólk skrifar þér í gegnum. Ef þú opnaðir eyðublað eða herferð af lista skaltu nota til baka-hnappinn efst á síðunni til að fara aftur á listann.",
+      "Opnaðu tengiliðalista og ýttu á <strong>Senda fréttabréf á þennan lista</strong> eða <strong>Skráningareyðublað fyrir þennan lista</strong>, og listinn er þegar valinn. Ef tengiliðalistarnir hlaðast ekki skaltu reyna aftur án þess að loka glugganum. Nafnið sem þú slóst inn helst í reitnum."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Ýttu á <strong>Nota þessa hönnun</strong>. Þegar þú ert kominn aftur í herferðina ýtirðu á <strong>Búa til herferð</strong> eða <strong>Opna smíðaritilinn</strong>."
     ],
     "after": [
-      "Hönnunin verður tölvupóstur herferðarinnar, með litunum, leturgerðunum og myndunum sem þú valdir. Hún kemur líka með efnislínu og forskoðunartexta, sem þú breytir á síðu herferðarinnar; á drögum fyllir hún aðeins þá reiti sem þú hefur ekki skrifað. Til að velja aftur áður en þú býrð til herferðina, ýttu á <strong>Velja aðra hönnun</strong>."
+      "Hönnunin verður tölvupóstur herferðarinnar, með litunum, leturgerðunum og myndunum sem þú valdir. Hún kemur líka með efnislínu og forskoðunartexta, sem þú breytir á síðu herferðarinnar; á drögum fyllir hún aðeins þá reiti sem þú hefur ekki skrifað. Til að velja aftur áður en þú býrð til herferðina, ýttu á <strong>Velja aðra hönnun</strong>.",
+      "Til að nota tölvupóst aftur skaltu velja fyrri herferð. Ef þú byrjar á hönnun skaltu bíða með að breyta henni þar til Nessie hefur vistað efnislínuna og forskoðunartextann."
     ],
     "figure": {
       "alt": "Hönnunargluggi með Matur og drykkur valið í röð atvinnugreina, og fjórar fréttabréfshönnunir með kaffihúsamyndum.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Þín atvinnugrein</strong>: hönnunirnar birtast með myndum þessarar atvinnugreinar þangað til þú notar þínar eigin.",
-      "<strong>Þínar síður</strong>: vefsíðan þín, netfang og samfélagsmiðlasíður. Samfélagstáknin í hverri hönnun vísa hingað. Ýttu á <strong>Bæta við síðu</strong> fyrir hverja.",
+      "<strong>Þínar síður</strong>: vefsíðan þín, netfang og samfélagsmiðlasíður. Samfélagstáknin í hverri hönnun vísa hingað. Ýttu á <strong>Bæta við síðu</strong> fyrir hverja. Í vefútgáfunni helst vistaði tengillinn óbreyttur ef slóðin er ófullgerð. Notaðu hnappinn til að fjarlægja tengilinn ef þú vilt eyða honum.",
       "<strong>Þínar myndir</strong>: þín eigin mynd fyrir hvern stað þar sem hönnun er með mynd, eins og aðalsenu, borða eða manneskju. Autt svæði sýnir mynd úr þinni atvinnugrein. Myndirnar þínar koma úr myndamöppunni, svo veldu hana fyrst undir <strong>Stillingar</strong> › <strong>Myndir</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Gefðu henni <strong>Heiti</strong> fyrir teymið þitt, veldu hverjum á að <strong>Senda til</strong>, og undir <strong>Byrja frá</strong> veldu hönnun, útlit, eitt af þínum sniðmátum eða fyrri herferð. Ýttu á <strong>Búa til herferð</strong>.",
       "Herferðarsíðan sýnir það sem enn vantar undir <strong>Athuga áður en sent er</strong>. Veldu <strong>Frá</strong>-netfangið, fylltu inn <strong>Heiti</strong> sendandans við hliðina á því, og skrifaðu <strong>Efni</strong> og <strong>Forskoðunartexti</strong>. <strong>Senda…</strong> er óvirkt þar til nafnið er komið inn.",
       "Ýttu á <strong>Skrifa tölvupóstinn</strong>. Smíðaritillinn opnast.",
-      "Bættu við einingum úr listanum vinstra megin og stilltu leturgerðir og liti undir <strong>Stíll tölvupósts</strong>. Hann vistast jafnóðum. Ýttu á <strong>Lokið</strong> til að fara til baka.",
-      "Ýttu á <strong>Senda prófun í pósthólfið mitt</strong> og lestu hann eins og móttakandi myndi gera.",
+      "Bættu við einingum úr listanum vinstra megin og stilltu leturgerðir og liti undir <strong>Stíll tölvupósts</strong>. Hann vistast jafnóðum. Ýttu á <strong>Lokið</strong> til að fara til baka. Ef vistun mistekst helst ritillinn opinn svo þú getir reynt aftur.",
+      "Bíddu þar til breytingarnar hafa verið vistaðar áður en þú sendir prufupóst, sendir fréttabréfið eða tímasetur sendinguna. Ef vistun mistekst skaltu reyna aftur eða afturkalla breytinguna. Ýttu á <strong>Senda prófun í pósthólfið mitt</strong> og lestu hann eins og móttakandi myndi gera.",
       "Ýttu á <strong>Senda…</strong>. Nessie les listann og segir þér hverjir eru skildir eftir og hvers vegna. Ýttu á <strong>Senda til … manneskja</strong>, eða notaðu <strong>Tímasetja…</strong> til að velja tíma."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Sjáðu hvernig herferð gekk",
     "text": [
       "Opnaðu senda herferð. <strong>Yfirlit</strong> sýnir hversu margir opnuðu, smelltu, afskráðu sig og fengu hafnað, hvert þeirra borið saman við meðaltalið þitt, fyrstu 24 klukkustundirnar, hvaða tenglar voru smelltir og hvers vegna fólk hætti. <strong>Móttakendur</strong> listar hverja manneskju og hvað hún gerði, og <strong>Sýna</strong> þrengir það til dæmis að öllum sem opnuðu ekki.",
-      "<strong>Senda aftur…</strong> sendir herferðina aftur til fólks sem bættist á listann síðan, eða til fólks sem opnaði hana ekki. <strong>Fréttabréf</strong> › <strong>Árangur</strong> ber saman allar herferðir þínar á tímabili sem þú velur.",
-      "Opnaðu línu viðtakanda til að skoða upplýsingar um afhendingu eða opna tengiliðaspjaldið.",
+      "<strong>Senda aftur…</strong> sendir herferðina aftur til fólks sem bættist á listann síðan, eða til fólks sem opnaði hana ekki. <strong>Fréttabréf</strong> › <strong>Árangur</strong> ber saman allar herferðir þínar á tímabili sem þú velur. Efst eru herferðir þar sem hæst hlutfall afhentra tölvupósta var opnað. Allar herferðir með afhentum tölvupósti vega jafnt við útreikning á meðaltölum.",
+      "Opnaðu línu viðtakanda til að skoða upplýsingar um afhendingu eða opna tengiliðaspjaldið. Á vefnum hverfa fyrri niðurstöður um leið og þú byrjar nýja leit eða breytir síu.",
       "Opnaðu tímasetta herferð til að athuga viðtakendur og senda þér prufupóst. Opnaðu endursendingu í upphaflegu skýrslunni til að sjá hver sér um eftirfylgnina."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Undir <strong>Bæta á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir hann inn á vefsíðuna þína, eða deilir <strong>Tengli á eyðublaðið</strong> sem Nessie hýsir."
     ],
     "after": [
-      "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur.",
+      "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur. Ef staðfestingartengillinn rennur út geta gestir valið heiti eyðublaðsins til að opna það aftur á meðan það tekur enn við svörum.",
       "Opnaðu skráningu sem var stöðvuð til að sjá ástæðuna."
     ]
   },
@@ -193,7 +194,7 @@
       "Notaðu <strong>How often</strong> til að velja stakar tilkynningar eða samantekt. Fyrir skilaboð í Nessie skaltu nota <strong>Message from</strong> til að velja Persónulega aðstoðarmanninn þinn eða annan umboðsmann sem þú getur spjallað við í þessu teymi."
     ],
     "after": [
-      "Ef valinn umboðsmaður verður ótiltækur skaltu velja tiltækan umboðsmann til að halda áfram með skilaboð. Tölvupósttilkynningar bíða eftir tengdu pósthólfi teymisins og halda sjálfkrafa áfram þegar eitt er tiltækt."
+      "Ef valinn fulltrúi er ekki lengur tiltækur skaltu velja annan til að fá skilaboð aftur. Þú getur líka skipt yfir í tölvupóst eða slökkt á tilkynningum án þess að velja annan fulltrúa. Tilkynningar í tölvupósti hefjast sjálfkrafa aftur þegar tengt pósthólf teymisins er tiltækt."
     ]
   },
   "contact": {

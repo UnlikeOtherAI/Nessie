@@ -56,8 +56,18 @@ struct ChatSendAttempt: Codable, Equatable {
   var requested: Bool?
   /// The conversation created or reused for an opening home send, so a retry targets that same thread.
   var targetThreadId: String? = nil
+  /// New message has no room of its own. Keep the room that owns the resolved thread for navigation.
+  var targetChannelId: String? = nil
   /// The document the designer is asked to change.
   var designContext: DocsDesignContext? = nil
+}
+
+/// The To field is independent of the @ mentions in the text. Labels keep the audience visible on reload.
+struct ChatMessageAddress: Codable, Equatable {
+  var people: [String: String] = [:]
+  var agents: [String: String] = [:]
+  var count: Int { people.count + agents.count }
+  var body: [String: [String]] { ["userIds": people.keys.sorted(), "agentIds": agents.keys.sorted()] }
 }
 
 /// The run and model can change while a Dev message is awaiting confirmation.
@@ -82,6 +92,7 @@ struct ChatStoredDraft: Codable, Equatable {
   var people: [String: String] = [:]
   var attempt: ChatSendAttempt?
   var conversationKey: UUID?
+  var address: ChatMessageAddress?
   var devDispatch: DevMessageDispatch?
 
   /// Nothing worth keeping: no words, no files and no send waiting on an answer.

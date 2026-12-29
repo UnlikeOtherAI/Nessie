@@ -1,10 +1,7 @@
-import type {
-  AgentRecord,
-  AgentTriggerRecord,
-  ChannelRecord,
-  WorkflowInstallationRecord,
-} from '../../../lib/api-client'
-import { getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming } from './trigger-timing'
+import type { AgentRecord, AgentTriggerRecord, ChannelRecord, WorkflowInstallationRecord } from '../../../lib/api-client'
+import {
+  getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming, readIntervalMinutes,
+} from './trigger-timing'
 export { getLocalTimezone, toDatetimeLocalValue } from './trigger-timing'
 import {
   buildDocumentConfig,
@@ -48,12 +45,16 @@ export type TriggerFormState = {
   intervalMinutes: string
   name: string
   nextRunAt: string
+  /** Counts changes to First run so queued edits can distinguish a choice from a displayed time. */
+  firstRunEdit?: number
   /** When true, quiet recurring runs fold into one rolling status message. */
   rollingStatus: boolean
   scheduleMode: ScheduleMode
   /** Optional end of a recurring schedule; empty means "runs until paused". */
   until: string
   targetChannelId: string
+  /** Only an explicit channel choice can move a saved trigger's deliveries. */
+  channelEdit?: number
   targetKind: TriggerTargetKind
   triggerType: AgentTriggerRecord['type']
   workflowInstallationId: string
@@ -237,16 +238,12 @@ export const getDefaultCreateState = (
   }
 }
 
-export const getEditState = (
-  trigger: AgentTriggerRecord,
-  channels: ChannelRecord[],
-): TriggerFormState => {
+export const getEditState = (trigger: AgentTriggerRecord): TriggerFormState => {
   const config =
     trigger.config && typeof trigger.config === 'object' && !Array.isArray(trigger.config)
       ? trigger.config
       : {}
   const hasCron = typeof config.cron === 'string' && config.cron.trim().length > 0
-  const boundChannelIds = new Set<string>(channels.map((candidate) => candidate.id))
 
   return {
     name: trigger.name ?? '',
@@ -256,10 +253,7 @@ export const getEditState = (
     targetKind: trigger.agentId ? 'agent' : 'workflow',
     agentId: trigger.agentId ?? '',
     workflowInstallationId: trigger.workflowInstallationId ?? '',
-    targetChannelId:
-      trigger.targetChannelId && boundChannelIds.has(trigger.targetChannelId)
-        ? trigger.targetChannelId
-        : '',
+    targetChannelId: trigger.targetChannelId ?? '',
     triggerType: trigger.type,
     scheduleMode: hasCron ? 'cron' : 'once',
     nextRunAt: toDatetimeLocalValue(trigger.nextRunAt),
@@ -281,29 +275,9 @@ export const getEditState = (
   }
 }
 
-/**
- * Label for the form's current type selection (unlike the record-based
- * `getTriggerTypeLabel` in trigger-presentation, this reflects the not-yet-
- * saved schedule mode).
- */
-export const getFormTriggerTypeLabel = (input: {
-  scheduleMode?: ScheduleMode
-  type: AgentTriggerRecord['type']
-}): string => {
-  if (input.type === 'manual') return triggerText('typeLabels.manual')
-  if (input.type === 'scheduled') {
-    return input.scheduleMode === 'cron' ? 'Repeating schedule' : 'One-off schedule'
-  }
-  if (input.type === 'interval') return triggerText('typeLabels.interval')
-  if (input.type === 'webhook') return triggerText('typeLabels.webhook')
-  if (input.type === 'ticket_changed') return triggerText('typeLabels.ticketChanged')
-  if (input.type === 'document_changed') return triggerText('typeLabels.documentChanged')
-  return triggerText('typeLabels.event')
-}
-
 export type BuildSubmitResult =
   | { payload: SubmitPayload }
-  | { error: string; field?: 'name' | TicketFormField | DocumentFormField }
+  | { error: string; field?: 'name' | 'intervalMinutes' | 'nextRunAt' | 'cron' | TicketFormField | DocumentFormField }
 
 /**
  * Validate the form and produce the API submit payload. Returns either a
@@ -334,44 +308,9 @@ const buildBaseSubmitPayload = (
   }
 
   if (form.triggerType === 'scheduled') {
-    if (mode === 'edit' && trigger?.type === 'scheduled') {
-      if (form.scheduleMode === 'cron') {
-        if (!form.cron.trim()) {
-          return { error: 'Choose when it repeats, or set its timing under Advanced.' }
-        }
-
-        return {
-          payload: {
-            name,
-            description: description || undefined,
-            enabled: form.enabled,
-            config: {
-              cron: form.cron.trim(),
-              timezone: form.timezone.trim() || getLocalTimezone(),
-              rollingStatus: form.rollingStatus,
-            },
-          },
-        }
-      }
-
-      const editNextRunAt = toIsoString(form.nextRunAt)
-      if (!editNextRunAt && !(trigger.done && visibilityChanging && !form.nextRunAt)) {
-        return { error: triggerText('errors.oneOffTimeRequired') }
-      }
-
-      return {
-        payload: {
-          name,
-          description: description || undefined,
-          enabled: form.enabled,
-          nextRunAt: editNextRunAt,
-        },
-      }
-    }
-
     if (form.scheduleMode === 'cron') {
       if (!form.cron.trim()) {
-        return { error: 'Choose when it repeats, or set its timing under Advanced.' }
+        return { error: triggerText('fields.chooseRepeat'), field: 'cron' }
       }
 
       return {
@@ -389,8 +328,10 @@ const buildBaseSubmitPayload = (
     }
 
     const nextRunAt = toIsoString(form.nextRunAt)
-    if (!nextRunAt) {
-      return { error: triggerText('errors.oneOffTimeRequired') }
+    const sharingCompletedRun = mode === 'edit' && trigger?.type === 'scheduled'
+      && trigger.done && visibilityChanging && !form.nextRunAt
+    if (!nextRunAt && !sharingCompletedRun) {
+      return { error: triggerText('errors.oneOffTimeRequired'), field: 'nextRunAt' }
     }
 
     return {
@@ -404,9 +345,9 @@ const buildBaseSubmitPayload = (
   }
 
   if (form.triggerType === 'interval') {
-    const intervalMinutes = Number.parseInt(form.intervalMinutes, 10)
-    if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
-      return { error: triggerText('errors.intervalWholeMinutes') }
+    const intervalMinutes = readIntervalMinutes(form.intervalMinutes)
+    if (intervalMinutes === undefined) {
+      return { error: triggerText('errors.intervalWholeMinutes'), field: 'intervalMinutes' }
     }
 
     const nextRunAt = toIsoString(form.nextRunAt)

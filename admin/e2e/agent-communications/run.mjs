@@ -29,7 +29,9 @@ const detail = { ...summary, messages: [
 const browser = await launchBrowser()
 try {
   for (const [name, width] of [['desktop', 1280], ['phone', 390]]) {
-    const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: name === 'phone' })
+    const context = await browser.newContext({
+      locale: 'en-GB', viewport: { width, height: 844 }, hasTouch: name === 'phone',
+    })
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
     const page = await context.newPage()
     const errors = []
@@ -40,6 +42,8 @@ try {
     let denied = false
     let pageTwo = false
     let withheld = false
+    let olderFailure = 0
+    const cursors = []
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
       if (!url.pathname.startsWith('/api/')) return route.continue()
@@ -48,10 +52,12 @@ try {
       })
       if (url.pathname.endsWith('/conversations')) return send([], { hasMore: false, nextCursor: null })
       if (url.pathname.endsWith('/communications')) {
+        cursors.push(url.searchParams.get('cursor'))
         if (failed) return route.fulfill({ status: 503, json: { error: { message: 'Unavailable' } } })
         const searched = url.searchParams.get('q')
         if (searched) return send({ items: [] }, { hasMore: false, nextCursor: null })
         if (url.searchParams.has('cursor')) {
+          if (olderFailure) return route.fulfill({ status: olderFailure, json: { error: { message: 'Unavailable' } } })
           pageTwo = true
           return send({ items: [{ ...summary, id: 'mailbox:older', title: 'An older exchange' }] }, { hasMore: false, nextCursor: null })
         }
@@ -132,12 +138,105 @@ try {
     failed = false
     await page.getByRole('button', { name: 'Try again', exact: true }).click()
     await row.waitFor()
-    withheld = true
-    await page.reload()
-    await page.getByTestId('agent-conversation-list-more').waitFor()
-    assert.equal(await page.getByTestId('agent-communication-row').count(), 0)
-    await page.getByTestId('agent-conversation-list-more').click()
-    await page.getByTestId('agent-communication-row').filter({ hasText: 'An older exchange' }).waitFor()
+    const rows = page.getByTestId('agent-communication-row')
+    const more = page.getByTestId('agent-conversation-list-more')
+    const retry = page.getByRole('button', { name: 'Try again', exact: true })
+    for (const surface of ['', '?activity']) {
+      for (const hideFirstPage of [false, true]) {
+        withheld = hideFirstPage
+        cursors.length = 0
+        olderFailure = 503
+        await page.goto(`${origin}/e2e/agent-communications/index.html${surface}`)
+        await more.waitFor()
+        assert.equal(await rows.count(), withheld ? 0 : 2)
+        await more.click()
+        await retry.waitFor()
+        assert.equal(await more.count(), 0)
+        assert.equal(await rows.count(), withheld ? 0 : 2)
+        assert.equal(await page.getByText('No conversations yet', { exact: true }).count(), 0)
+        if (withheld && surface) await page.screenshot({ path: resolve(artifacts, `${name}-older-retry.png`) })
+        olderFailure = 0
+        await retry.click()
+        await rows.filter({ hasText: 'An older exchange' }).waitFor()
+        assert.deepEqual(cursors, [null, 'older', 'older'])
+        assert.equal(await rows.count(), withheld ? 1 : 3)
+        assert.equal(await retry.count(), 0)
+      }
+      withheld = false
+      olderFailure = 403
+      await page.reload()
+      await row.waitFor()
+      await more.click()
+      await retry.waitFor()
+      assert.equal(await rows.count(), 0, 'the list drops previously visible exchanges after access is refused')
+    }
+    // Check the self-contained manual fixture as well as the intercepted HTTP journey.
+    await page.clock.install()
+    for (const sample of ['retry', 'withheld', 'refused', 'refused-refresh']) {
+      await page.goto(`${origin}/e2e/agent-communications/index.html?sample=${sample}`)
+      const ongoing = page.getByTestId('agent-conversation-ongoing')
+      const october = page.getByText('October timetable', { exact: true })
+      const showMore = page.getByTestId('agent-conversation-ongoing-more')
+      const note = page.getByTestId('agent-conversation-ongoing-note')
+      await rows.filter({ hasText: 'Compare the timetables' }).waitFor()
+      await showMore.waitFor()
+      assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)
+      if (sample === 'refused-refresh') {
+        // A reader can stay on the list through a refresh before paging.
+        await page.clock.fastForward(21_000)
+        await page.waitForFunction(() => window.__communicationReads.first >= 2)
+        await page.clock.runFor(250)
+      }
+      await showMore.click()
+      await note.waitFor()
+      assert.equal(await october.count(), sample === 'retry' ? 1 : 0)
+      assert.equal(await showMore.count(), 0)
+      assert.equal(await rows.count(), 1)
+      if (sample !== 'refused') {
+        // A complete poll of the first page cannot fulfill the missing second one.
+        const before = await page.evaluate(() => window.__communicationReads.first)
+        await page.clock.fastForward(21_000)
+        await page.waitForFunction(previous => window.__communicationReads.first > previous, before)
+        await page.clock.runFor(250)
+        assert.equal(await page.evaluate(() => window.__communicationReads.older), 1)
+        assert.equal(await note.isVisible(), true)
+        assert.equal(await showMore.count(), 0)
+        assert.equal(await october.count(), sample === 'retry' ? 1 : 0)
+      }
+      await note.getByRole('button', { name: 'Try again' }).click()
+      if (sample === 'refused' || sample === 'refused-refresh') {
+        await october.waitFor()
+        await showMore.click()
+      }
+      await ongoing.getByText('September timetable', { exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => window.__communicationReads.older), 2)
+      assert.equal(await note.count(), 0)
+      assert.equal(await showMore.count(), 0)
+      assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)
+    }
+    // A first-page poll in flight cannot consume either Show more or Try again.
+    await page.goto(`${origin}/e2e/agent-communications/index.html?sample=withheld&holdPoll`)
+    const nextPage = page.getByTestId('agent-conversation-ongoing-more')
+    const tryAgain = page.getByTestId('agent-conversation-ongoing-note').getByRole('button', { name: 'Try again' })
+    const september = page.getByTestId('agent-conversation-ongoing').getByText('September timetable', { exact: true })
+    await nextPage.waitFor()
+    for (const [index, action] of [nextPage, tryAgain].entries()) {
+      await page.clock.fastForward(21_000)
+      await page.waitForFunction(() => typeof window.__communicationReads.resume === 'function')
+      await action.click()
+      await page.waitForFunction(expected => window.__communicationReads.older === expected, index + 1)
+      await (index === 0 ? tryAgain : september).waitFor()
+      await page.evaluate(() => window.__communicationReads.resume())
+      await page.clock.runFor(250)
+      assert.equal(await page.evaluate(() => window.__communicationReads.older), index + 1)
+      assert.equal(await nextPage.count(), 0)
+    }
+    assert.equal(await september.count(), 1)
+    assert.equal(await tryAgain.count(), 0)
+    await page.goto(`${origin}/e2e/agent-communications/index.html?activity&sample=detail`)
+    await rows.filter({ hasText: 'Compare the timetables' }).click()
+    await page.getByTestId('agent-communication-detail').getByRole('button', { name: 'Retry' }).click()
+    await page.locator('#msg-answer').getByText('The morning train arrives first.').waitFor()
     assert.deepEqual(errors, [])
     await context.close()
   }

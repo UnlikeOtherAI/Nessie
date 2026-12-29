@@ -34,11 +34,11 @@
     "steps": [
       "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Penerbit dan penomoran</strong>. Jika tim memiliki lebih dari satu usaha, pilih usaha yang sedang Anda atur di bawah <strong>Entitas bisnis</strong>.",
       "Jika belum ada yang disimpan, Anda dapat memilih <strong>Isi dari entitas bisnis</strong> untuk memulai dari catatan entitas.",
-      "Di <strong>Detail bisnis</strong>, isi nama resmi, bentuk badan hukum, alamat, registrasi, serta detail kontak dan register yang harus tampil di dokumen Anda.",
+      "Di <strong>Detail bisnis</strong>, isi nama resmi, bentuk badan hukum, alamat, nomor registrasi usaha dan pajak, serta detail kontak dan register yang harus tampil di dokumen Anda.",
       "Di <strong>Pajak dan aturan</strong>, periksa negaranya, pilih mata uangnya, dan catat registrasi PPN beserta tanggal berlakunya. Isi hanya tanggal yang dapat Anda tunjukkan. Tanggal akhir yang tidak diketahui dan tidak ada tanggal akhir adalah dua jawaban yang berbeda.",
-      "Di <strong>Tampilan & logo</strong>, unggah logo PNG atau JPEG hingga 2 MiB, dengan sisi antara 16 dan 4.096 piksel. Pilih posisi dan ukurannya, <strong>Templat faktur</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong>, atau <strong>Eksekutif</strong>), ukuran kertas, warna aksen, bahasa faktur, dan kolom yang ditampilkan.",
+      "Di <strong>Tampilan & logo</strong>, unggah logo PNG atau JPEG hingga 2 MiB, dengan sisi antara 16 dan 4.096 piksel. Pilih posisi dan ukurannya, <strong>Templat faktur</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong>, atau <strong>Eksekutif</strong>), ukuran kertas, warna aksen, bahasa faktur, dan kolom yang ditampilkan. Jika pratinjau logo gagal dimuat, coba lagi tanpa mengunggah ulang berkas atau mengubah faktur.",
       "Di bawah <strong>Detail bank dan pembayaran</strong>, isi rekening, instruksi pembayaran, jumlah hari jatuh tempo default, dan syarat pembayaran default.",
-      "Pilih <strong>Unduh PDF contoh</strong> untuk memeriksa tata letaknya, lalu pilih <strong>Simpan detail penerbit</strong>.",
+      "Pilih <strong>Unduh PDF contoh</strong> untuk memeriksa tata letaknya, lalu pilih <strong>Simpan detail penerbit</strong>. Permintaan terbaru di perangkat ini menampilkan hasilnya meskipun Anda mengosongkan nama resmi usaha.",
       "Di <strong>Penomoran</strong>, pilih jenis dokumen, awalan yang terdiri dari A sampai Z, 0 sampai 9, / atau -, dan nomor pertama yang belum dipakai. Pilih <strong>Buat rangkaian nomor</strong>. Faktur dan nota kredit memerlukan rangkaian terpisah."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Tulis draf faktur",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Faktur</strong> lalu pilih <strong>Faktur baru</strong>. Tombol yang sama ada di ikhtisar Keuangan. Default penerbit dapat mengisi mata uang, tanggal penerbitan, tanggal jatuh tempo, dan syarat pembayaran.",
-      "Di <strong>Pihak</strong>, pilih <strong>Pilih penerima tagihan</strong>. Tambahkan pembayar jika orang lain yang membayar, dan kontak pengiriman jika Anda akan mengirim PDF lewat email. Kontak pengiriman memerlukan alamat email.",
+      "Di <strong>Pihak</strong>, pilih <strong>Pilih penerima tagihan</strong>. Tambahkan pembayar jika orang lain yang membayar, dan kontak pengiriman jika Anda akan mengirim PDF lewat email. Kontak pengiriman memerlukan alamat email. Jika halaman hasil sudah kedaluwarsa, pilih <strong>Coba lagi</strong> untuk kembali ke halaman pertama. Jika klien tidak tersedia, pilih klien lain di jendela yang sama.",
       "Untuk nama pada dokumen, isi namanya atau pilih <strong>Salin nama saat ini ke draf ini</strong>.",
       "Di <strong>Dokumen</strong>, periksa mata uang, tanggal penerbitan dan jatuh tempo yang dimaksud, syarat pembayaran, serta detail penerbit.",
       "Di <strong>Lines</strong>, pilih <strong>Tambah baris</strong>. Beri setiap baris deskripsi, jumlah, harga satuan, diskon (0 jika tidak ada), dan perhitungan pajak: <strong>Tanpa perhitungan pajak</strong>, <strong>Pajak ditambahkan ke neto</strong>, atau <strong>Pajak termasuk dalam harga</strong>.",

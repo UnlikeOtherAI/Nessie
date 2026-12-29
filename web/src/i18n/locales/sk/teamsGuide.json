@@ -86,7 +86,8 @@
   "calls": {
     "title": "Vyberte, kde sa otvárajú hovory tímu",
     "text": [
-      "V časti <strong>Hovory</strong> na karte <strong>Všeobecné</strong> tímu vyberte <strong>Google Meet</strong>, <strong>Jitsi</strong> alebo <strong>Microsoft Teams</strong>. Poskytovateľa, ktorý nie je nastavený pre vašu Nessie, nemožno vybrať. Pozrite si <calls>Hovory</calls>."
+      "V časti <strong>Hovory</strong> na karte <strong>Všeobecné</strong> tímu vyberte <strong>Google Meet</strong>, <strong>Jitsi</strong> alebo <strong>Microsoft Teams</strong>. Poskytovateľa, ktorý nie je nastavený pre vašu Nessie, nemožno vybrať. Pozrite si <calls>Hovory</calls>.",
+      "Ak uložená služba nie je dostupná, pred ďalším hovorom vyberte niektorú z dostupných služieb."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Tajomstvá</strong>: <strong>Dostupné kľúče</strong>."
     ],
     "after": [
-      "Sivý riadok hovorí, kto môže otvoriť dané nastavenie."
+      "Sivý riadok hovorí, kto môže otvoriť dané nastavenie. Voľba Časové pásmo otvorí profil organizácie s predvolenými časovými pásmami organizácie a aktuálneho tímu."
     ]
   },
   "profile": {

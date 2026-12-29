@@ -27,7 +27,7 @@
       "Under <strong>Projekter</strong> vælger du <strong>Nyt projekt</strong>.",
       "Giv det et <strong>Navn</strong>.",
       "Vælg dets <strong>Synlighed</strong>: <strong>Offentlig</strong> eller <strong>Beskyttet</strong>. Du kan ændre det senere.",
-      "Vælg <strong>Opret projekt</strong>."
+      "Vælg <strong>Opret projekt</strong>. Felterne er låst, mens Nessie gemmer. Hvis det mislykkes, kan du rette det, du har indtastet, og prøve igen."
     ],
     "after": [
       "Det nye projekt har én tavle, <strong>Hovedtavlen</strong>, med kolonnerne At gøre, I gang, Review og Færdig og tickettyperne Bug, Feature og Epic. Omdøb eller ændr en af dem; se <boards>Tavler og tickets</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Navn, beskrivelse og billede",
     "text": [
-      "Ændr projektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Projektbillede</strong> under <strong>Indstillinger</strong> → <strong>Generelt</strong>. Menuen på projektets række under <strong>Projekter</strong> åbner samme side med <strong>Projektindstillinger</strong>. Ændringer gemmes, mens du laver dem."
+      "Ændr projektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Projektbillede</strong> under <strong>Indstillinger</strong> → <strong>Generelt</strong>. Menuen på projektets række under <strong>Projekter</strong> åbner samme side med <strong>Projektindstillinger</strong>. Ændringer gemmes, mens du laver dem.",
+      "På nettet sender <strong>Prøv igen</strong> kun de ændringer i projektet, der endnu ikke er gemt."
     ],
     "steps": [
       "Åbn projektets <strong>Indstillinger</strong> → <strong>Generelt</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arkivér et projekt",
     "steps": [
-      "Under <strong>Projekter</strong> åbner du menuen på projektets række.",
+      "Under <strong>Projekter</strong> åbner du menuen på projektets række. Kun projektmedlemmer og organisationens administratorer kan arkivere eller gendanne projektet.",
       "Vælg <strong>Arkivér projekt</strong>, og bekræft med <strong>Arkivér projekt</strong>."
     ],
     "after": [
-      "Et arkiveret projekt flytter til <strong>Arkiverede projekter</strong> nederst på listen. Alt i det kan stadig læses, men ingen kan redigere det eller tilføje dokumenter, tavler eller dashboards, og dets dashboards beholder de data, de havde. For at hente det tilbage, åbn menuen på dets række dér, og vælg <strong>Gendan</strong>."
+      "Et arkiveret projekt flytter til <strong>Arkiverede projekter</strong> nederst på listen. Alt i det kan stadig læses, men ingen kan redigere det eller tilføje dokumenter, tavler eller dashboards, og dets dashboards beholder de data, de havde. For at hente det tilbage, åbn menuen på dets række dér, og vælg <strong>Gendan</strong>. Når Nessie har bekræftet ændringen, behøver du ikke gentage den, hvis projektlisten ikke kan opdateres."
     ]
   },
   "delete": {

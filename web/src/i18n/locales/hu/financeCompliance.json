@@ -37,6 +37,9 @@
       "Adja meg a <strong>Vállalkozást</strong>, a <strong>Címet</strong>, a <strong>Hatóságot</strong> és a <strong>Lejárati dátumot</strong>. Válassza ki a <strong>Kategóriát</strong>, az <strong>Exportformátumot</strong> és a <strong>Gyakoriságot</strong>, és ha szeretné, adjon hozzá megjegyzéseket.",
       "A <strong>Emlékeztető napok a lejárat előtt (vesszővel elválasztva)</strong> mezőben hagyja a 30, 14, 7, 3, 1 értéket, vagy adjon meg legfeljebb 12 számot 0 és 365 között.",
       "Válassza a <strong>Határidő mentése</strong> lehetőséget."
+    ],
+    "after": [
+      "Ha a Nessie nem tudja megerősíteni a mentést, újabb próbálkozás előtt ellenőrizze a listát. Megszakításkor az űrlap tartalma és a figyelmeztetés is törlődik."
     ]
   },
   "adjust": {

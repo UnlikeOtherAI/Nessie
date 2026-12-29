@@ -86,7 +86,8 @@
   "calls": {
     "title": "팀의 통화가 열리는 곳 고르기",
     "text": [
-      "팀의 <strong>일반</strong> 탭에 있는 <strong>통화</strong>에서 <strong>Google Meet</strong>, <strong>Jitsi</strong> 또는 <strong>Microsoft Teams</strong>를 고르세요. 여러분의 Nessie에 설정되어 있지 않은 제공자는 고를 수 없습니다. <calls>통화</calls>를 참고하세요."
+      "팀의 <strong>일반</strong> 탭에 있는 <strong>통화</strong>에서 <strong>Google Meet</strong>, <strong>Jitsi</strong> 또는 <strong>Microsoft Teams</strong>를 고르세요. 여러분의 Nessie에 설정되어 있지 않은 제공자는 고를 수 없습니다. <calls>통화</calls>를 참고하세요.",
+      "저장된 서비스를 사용할 수 없으면 다음 통화 전에 사용 가능한 서비스를 선택하세요."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>시크릿</strong>: <strong>사용 가능한 키</strong>."
     ],
     "after": [
-      "회색으로 표시된 행에는 그 설정을 열 수 있는 사람이 나와 있습니다."
+      "회색으로 표시된 행에는 그 설정을 열 수 있는 사람이 나와 있습니다. 시간대를 선택하면 조직 프로필이 열리고 조직과 현재 팀의 기본 시간대를 확인할 수 있습니다."
     ]
   },
   "profile": {

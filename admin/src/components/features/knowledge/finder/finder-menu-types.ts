@@ -68,14 +68,15 @@ export type UseFinderMenusOptions = {
   selectedIds?: readonly string[]
   /** Opens a root folder's row — the menu's Open on My Documents, a project, an agent or a space. */
   onOpenRoot?: (row: FinderRootRow) => void
+  onBackToRoot?: () => void
   /** Starts the inline "new folder" row in a folder the browser owns. */
   onNewFolderIn?: (parentPageId: string | null) => void
   /** Opens the hidden file input for this folder; the input lives with the host. */
   onUploadFiles?: (parentPageId: string | null) => void
   /** The Knowledge root's "New space…" — a dialog, because visibility. */
   onCreateRootFolder?: () => void
-  /** Asks a virtual column's query again; it has no other way to be refreshed. */
-  onRefresh?: () => void
+  /** A root and a listing can be visible side by side. Refresh the one pressed. */
+  onRefresh?: (column: 'root' | 'virtual') => void
   /**
    * Opens "New spreadsheet" for a folder. Absent where the host has not
    * mounted the spreadsheet dialogs, and the registry then offers no
@@ -108,6 +109,8 @@ export type FinderMoveToRequest = {
 }
 
 export type FinderDialogState =
+  | { kind: 'delete-space'; spaceId: string; name: string }
+  | { kind: 'lookup-sharing'; pageId: string }
   | {
       kind: 'info'
       target: GetInfoTarget

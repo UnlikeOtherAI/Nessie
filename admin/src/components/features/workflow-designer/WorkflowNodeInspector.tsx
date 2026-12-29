@@ -177,6 +177,7 @@ export const WorkflowNodeInspector = ({
               expression={readString(config, 'expression')}
               onInsert={(inserted) => onConfigPatch({ expression: inserted })}
               samples={stepSamples}
+              source={config.source}
               upstreamStepIds={upstreamSteps.map((step) => ({ id: step.id, label: step.label }))}
             />
           ) : null}

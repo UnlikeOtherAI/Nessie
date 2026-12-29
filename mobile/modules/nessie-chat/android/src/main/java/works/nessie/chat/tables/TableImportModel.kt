@@ -7,9 +7,6 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** A document an import can read: a spreadsheet, or a CSV or Excel file in Documents. */
-internal data class TableImportDocument(val id: String, val title: String)
-
 /** The place in an import an address names (`…/tables/import?into=&document=&upload=&sheet=&headings=&import=`),
  * read once on arrival. */
 internal data class TableImportLink(
@@ -33,17 +30,24 @@ internal data class TableImportLink(
 /** The steps of an import: where the list is, check the columns, importing, done. */
 internal sealed class TableImportStage {
     object Source : TableImportStage()
+    data class PreviewFailed(val sentence: String) : TableImportStage()
     object Documents : TableImportStage()
     object Reading : TableImportStage()
     data class Sheets(val sheets: List<String>) : TableImportStage()
     data class Review(val proposal: TableImportProposal) : TableImportStage()
     data class Progress(val imported: TableImport) : TableImportStage()
 
-    /** The table the address names could not be read: the sentence stands alone. */
-    object Closed : TableImportStage()
+    /** Keep the original address so Retry reads the same destination or import. */
+    data class ReadFailed(val link: TableImportLink, val sentence: String) : TableImportStage()
 }
 
-internal class TableImportModel(private val session: PageSession) {
+/** A dismissed sheet can still be awaiting its file or preview. Each opening owns a new model. */
+internal class TableImportModel(
+    private val session: PageSession,
+    detail: TableDetail? = null,
+    private val projectId: String? = null,
+    maxRows: Long = TableLimits.SHIPPED.maxRows,
+) {
     var stage by mutableStateOf<TableImportStage>(TableImportStage.Source)
         private set
     var problem by mutableStateOf<String?>(null)
@@ -62,37 +66,20 @@ internal class TableImportModel(private val session: PageSession) {
     var tried by mutableStateOf(false)
         private set
 
-    var spaces by mutableStateOf<List<TableProjectChoice>>(emptyList())
-        private set
-    var spaceId by mutableStateOf("")
-        private set
-    var documents by mutableStateOf<List<TableImportDocument>>(emptyList())
-        private set
+    val directory = TableImportDirectory()
 
     /** The table the rows go into; null makes a new one. */
-    var into by mutableStateOf<TableDetail?>(null)
+    var into by mutableStateOf(detail)
         private set
     private var file: Pair<String, String>? = null
     private var sheet: String? = null
     private var headings = true
-    private var projectId: String? = null
-    private var maxRows = TableLimits.SHIPPED.maxRows
-
-    fun start(detail: TableDetail?, projectId: String?, maxRows: Long) {
-        into = detail
-        this.projectId = projectId
-        this.maxRows = detail?.limits?.maxRows ?: maxRows
-        stage = TableImportStage.Source
-        problem = null
-        file = null
-        sheet = null
-        headings = true
-        tried = false
-        drafts = emptyList()
-    }
+    private var maxRows = detail?.limits?.maxRows ?: maxRows
 
     /** Takes the import up where an address says: its table, its file and sheet, or one already started. */
     suspend fun resume(link: TableImportLink) {
+        if (stage == TableImportStage.Reading) return
+        problem = null
         try {
             link.importId?.let {
                 stage = TableImportStage.Reading
@@ -109,8 +96,7 @@ internal class TableImportModel(private val session: PageSession) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            stage = TableImportStage.Closed
-            problem = session.tablesFailure(error)
+            stage = TableImportStage.ReadFailed(link, session.tablesFailure(error))
             return
         }
         sheet = link.sheet
@@ -131,6 +117,7 @@ internal class TableImportModel(private val session: PageSession) {
     // Where is the list?
 
     suspend fun upload(uri: String, fileName: String) {
+        stage = TableImportStage.Source
         if (!tableImportableName(fileName)) {
             problem = session.tables("transfer.import.failure.unsupported")
             return
@@ -140,6 +127,7 @@ internal class TableImportModel(private val session: PageSession) {
         try {
             val uploaded = session.upload(uri, fileName, mime(fileName))
             file = "attachmentId" to uploaded.getString("id")
+            sheet = null
             preview()
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -157,56 +145,59 @@ internal class TableImportModel(private val session: PageSession) {
         else -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     }
 
-    suspend fun browse() {
+    suspend fun browse(spaceId: String? = null) {
+        if (busy) return
+        when (stage) {
+            TableImportStage.Source, is TableImportStage.PreviewFailed, TableImportStage.Documents -> Unit
+            else -> return
+        }
+        val token = directory.begin(spaceId) ?: return
         stage = TableImportStage.Documents
         problem = null
         try {
-            spaces = session.projRows("/api/v1/knowledge/spaces?includePersonal=true")
-                .map { TableProjectChoice(it.getString("id"), it.getString("name")) }
-            if (spaceId.isEmpty()) spaceId = spaces.firstOrNull()?.id.orEmpty()
-            readDocuments()
+            if (spaceId != null) {
+                val path = "/api/v1/knowledge/spaces/" + segment(spaceId) + "/page-summaries"
+                val pages = session.projRows(path)
+                    .filter { TableImportDocument.accepts(it.optString("kind"), it.optString("title")) }
+                    .map { TableImportDocument(it.getString("id"), it.optString("title")) }
+                directory.finish(token, pages)
+            } else {
+                val spaces = everyRow(session, "/api/v1/knowledge/spaces", "includePersonal=true")
+                    .map { TableImportDocument(it.getString("id"), it.getString("name")) }
+                if (token !== directory.pending) return
+                directory.finish(token, spaces)
+                spaces.firstOrNull()?.let { browse(it.id) }
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            problem = session.tablesFailure(error)
-        }
-    }
-
-    suspend fun chooseSpace(id: String) {
-        spaceId = id
-        readDocuments()
-    }
-
-    private suspend fun readDocuments() {
-        documents = emptyList()
-        val wanted = spaceId
-        if (wanted.isEmpty()) return
-        try {
-            val pages = session.projRows("/api/v1/knowledge/spaces/" + segment(wanted) + "/page-summaries")
-            if (wanted != spaceId) return
-            documents = pages
-                .filter { it.optString("kind") == "spreadsheet" || tableImportableName(it.optString("title")) }
-                .map { TableImportDocument(it.getString("id"), it.optString("title")) }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            problem = session.tablesFailure(error)
+            directory.finish(token, failure = session.tablesFailure(error))
         }
     }
 
     suspend fun pick(document: TableImportDocument) {
+        if (stage != TableImportStage.Documents || document !in directory.documents) return
         file = "pageId" to document.id
+        sheet = null
         preview()
     }
 
     // Reading
 
+    suspend fun retryPreview() {
+        if (stage !is TableImportStage.PreviewFailed || busy) return
+        preview()
+    }
+
     suspend fun pickSheet(name: String) {
+        val offered = stage as? TableImportStage.Sheets ?: return
+        if (name !in offered.sheets) return
         sheet = name
         preview()
     }
 
     suspend fun setFirstRowIsHeadings(first: Boolean) {
+        if (busy || stage !is TableImportStage.Review || first == headings) return
         headings = first
         preview()
     }
@@ -239,8 +230,13 @@ internal class TableImportModel(private val session: PageSession) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            stage = TableImportStage.Source
-            problem = sentence(TableRefusalRead.of(error))
+            val refusal = TableRefusalRead.of(error)
+            if (refusal.code == null) {
+                stage = TableImportStage.PreviewFailed(sentence(refusal))
+            } else {
+                stage = TableImportStage.Source
+                problem = sentence(refusal)
+            }
         }
     }
 
@@ -278,6 +274,7 @@ internal class TableImportModel(private val session: PageSession) {
         if (into == null) tableImportNewMapping(drafts) else tableImportIntoMapping(drafts, targets)
 
     suspend fun begin() {
+        if (busy || stage !is TableImportStage.Review) return
         tried = true
         val mapping = mapping()
         val body = JSONObject().put("source", source()).put("mapping", mapping)
@@ -292,7 +289,7 @@ internal class TableImportModel(private val session: PageSession) {
             body.put("name", trimmed)
             body.put("projectId", (audience as? TableAudience.Project)?.id ?: JSONObject.NULL)
         }
-        if (mapping.length() == 0 || busy) return
+        if (mapping.length() == 0) return
         busy = true
         problem = null
         try {

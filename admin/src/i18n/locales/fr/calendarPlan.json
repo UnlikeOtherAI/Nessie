@@ -86,6 +86,7 @@
   "more_many": "{{count}} de plus",
   "more_other": "{{count}} de plus",
   "draft": "Brouillon",
+  "draftJourneyNote": "Ce trajet est un brouillon. Ouvrez le créneau pour le publier avec ses trajets.",
   "draftNote": "Un brouillon. Personne n’a été prévenu, et il ne prend le temps de personne tant qu’il n’est pas publié.",
   "leads": "Responsable",
   "drives": "Conduite",
@@ -219,6 +220,7 @@
     "done_one": "{{count}} créneau copié",
     "done_many": "{{count}} créneaux copiés",
     "done_other": "{{count}} créneaux copiés",
+    "unconfirmed": "Nessie n’a pas pu confirmer la copie pour la semaine du {{week}}. Vérifiez si elle contient déjà des brouillons avant de relancer la copie.",
     "asDrafts": "Ce sont des brouillons. Personne n’a encore été prévenu."
   },
   "check": {
@@ -317,6 +319,7 @@
     "one": "Client",
     "gone": "Un client qui n’est plus là",
     "find": "Chercher un client",
+    "failed": "Certains résultats de la recherche de clients n’ont pas pu être chargés.",
     "none": "Aucun client de ce nom."
   },
   "bookable": {

@@ -235,6 +235,7 @@
   },
   "custom": {
     "enterAddress": "Inserisci l’indirizzo dell’app.",
+    "invalidAddress": "Incolla l’indirizzo HTTPS completo fornito dal provider dell’app.",
     "addError": "Impossibile aggiungere l’app.",
     "description": "Incolla l’indirizzo sicuro fornito dall’app. Nessie verificherà la connessione e mostrerà i dettagli di accesso prima di creare un account.",
     "address": "Indirizzo app",
@@ -690,7 +691,7 @@
     "sort": "Ordina per",
     "name": "Nome",
     "saveError": "Impossibile salvare il requisito. Riprova.",
-    "loadError": "Impossibile aprire l’app. Seleziona di nuovo Connetti."
+    "loadError": "Impossibile aprire l’app."
   },
   "nativeTools": {
     "account": "Etichetta account (facoltativa)",

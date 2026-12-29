@@ -92,9 +92,14 @@ extension DocsAPI {
     try await api.get(docsQuery("/api/v1/knowledge/storage-usage", ["scopeType": scope, "scopeId": id]))
   }
 
-  /// A link that opens the page for whoever already has access to it. The shared address names no team, so
-  /// where the team has its own address the link uses that one, as the web's does when copied there.
   static func internalLink(_ api: ChatAPI, page: DocsPage) async throws -> String? {
+    let key = page.kind == "folder" ? "folder" : "pageId"
+    let path = ClientsLink.path(["knowledge-base", "spaces", page.spaceID], query: [key: page.id])
+    return try await internalLink(api, path: path)
+  }
+
+  /// Preserve the active team's URL prefix when sharing a page or table.
+  static func internalLink(_ api: ChatAPI, path: String) async throws -> String? {
     var home = api.adminOrigin
     let me = try await api.get("/api/auth/me")
     if let team = me["uoaTeams"].items.first(where: { $0["active"].yes })?["teamId"].text, !team.isEmpty {
@@ -102,11 +107,6 @@ extension DocsAPI {
       let address = try await api.get(docsQuery("/api/hosts/address", query))["url"].text
       if !address.isEmpty { home = URL(string: address) ?? home }
     }
-    guard let home, var parts = URLComponents(url: home, resolvingAgainstBaseURL: false) else { return nil }
-    let path = "/knowledge-base/spaces/" + ClientsLink.segment(page.spaceID)
-    let base = parts.percentEncodedPath
-    parts.percentEncodedPath = (base.hasSuffix("/") ? String(base.dropLast()) : base) + path
-    parts.queryItems = [URLQueryItem(name: page.kind == "folder" ? "folder" : "pageId", value: page.id)]
-    return parts.string
+    return home.flatMap { DocsPlace.teamLink(home: $0, path: path) }
   }
 }

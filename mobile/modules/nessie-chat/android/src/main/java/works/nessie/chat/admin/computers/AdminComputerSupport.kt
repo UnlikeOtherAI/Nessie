@@ -113,6 +113,7 @@ internal fun <T : Any> AdminComputerLoad(
     key: Any,
     failure: String = session.adminText("common.forms.actionFailed"),
     every: Long? = null,
+    retainOnFailure: Boolean = true,
     load: suspend () -> T,
     content: @Composable (T) -> Unit,
 ) {
@@ -128,6 +129,7 @@ internal fun <T : Any> AdminComputerLoad(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            if (!retainOnFailure) value = null
             failed = true
         } finally {
             reading = false

@@ -10,7 +10,8 @@
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
       "Le menu de Dev compte sept pages, <strong>Travail</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Échecs CI</strong>, <strong>DeepTest</strong> et <strong>Préférences de modèles</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong>, avec une ligne par ticket. Vos sessions T3 Code se trouvent sous <strong>Sessions T3</strong>, après elles ; appuyez dessus pour ouvrir ou fermer la liste.",
       "Sur iOS et Android, ouvrez Dev et touchez <strong>Sessions</strong>, sous <strong>Machines</strong>. La liste et chaque session se présentent comme dans T3 Code. Cherchez ou filtrez par ordinateur ou par projet, et balayez une ligne ou maintenez-la pour l’organiser. Dans une session, le travail terminé se replie sur une ligne et les appels d’outils restent masqués jusqu’à ce que vous les touchiez. Touchez le modèle sous votre message pour en changer, marquer des favoris ou régler ses options. Les favoris et les options demandent la dernière version de Nessie Computer. Pendant que l’agent travaille, Envoyer le réoriente. Maintenez Envoyer pour mettre le message en file d’attente pour le tour suivant.",
-      "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis."
+      "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis.",
+      "Si un lien vers un ordinateur ne fonctionne pas, revenez à la liste des machines et sélectionnez-y l’ordinateur."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Dans Dev, ouvrez votre session T3 Code locale pour lire les messages précédents, envoyer des instructions ou arrêter une exécution. Vous n’avez pas besoin de vous reconnecter. Faites défiler la session T3 Code vers le haut pour charger automatiquement les messages précédents.",
       "<strong>Un fil que Nessie démarre pour un ticket est un fil T3 Code ordinaire.</strong> Il apparaît dans les applications de T3 Code à côté des autres fils du développeur et porte le nom du projet et du travail, par exemple <strong>Site web : Corriger le formulaire de connexion</strong>. Un seul fil fait tout le ticket : le code, les tests et la revue de la modification. Le ticket indique la branche de travail et le modèle utilisé lors de la dernière exécution. Après une déconnexion, reprenez la même session. Chaque envoi de modifications annule la validation précédente. Le propriétaire de l’ordinateur approuve chaque demande de configuration séparément. Dans Dev, les fils des tickets sont en lecture seule."
     ],
-    "native": "Dev affiche les sessions T3 Code. Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : ouvrez-en une depuis son ticket ou depuis la conversation qui l'a lancée.",
+    "native": "Dev affiche les sessions T3 Code. Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : ouvrez-en une depuis son ticket ou depuis la conversation qui l'a lancée. Si la session ne s’actualise pas sur le Web, choisissez <strong>Réessayer</strong> avant de répondre.",
     "personal": "Ouvrez votre session personnelle dans Dev → Travail → Sessions T3. Pendant son exécution, mettez un message en file d’attente pour le prochain tour ou orientez le tour en cours. Si le lancement est interrompu, réessayez la demande initiale. Hors connexion, vous pouvez lire l’historique enregistré. Actualisez la liste après la reconnexion."
   },
   "work": {
     "title": "Voir quels tickets sont en développement",
     "intro": "<strong>Travail</strong> liste les tickets que les agents développent, ceux qui vous attendent en premier.",
     "steps": [
-      "Ouvrez <strong>Dev → Travail</strong>. <strong>En cours</strong> est sélectionné. Choisissez <strong>Terminés</strong> pour voir les tickets dont le développement est fini.",
+      "Ouvrez <strong>Dev → Travail</strong>. <strong>En cours</strong> est sélectionné. Choisissez <strong>Terminés</strong> pour voir les tickets dont le développement est fini. Vous pouvez ouvrir ces tickets même si aucun ordinateur n’est connecté.",
       "Lisez chaque ligne : la clé, le projet et le titre du ticket ; son <strong>Étape</strong> et, en dessous, la raison ; <strong>Qui y travaille</strong>, avec le nombre de sessions et la machine ; et sa <strong>Demande de fusion</strong> avec l’état de ses vérifications.",
       "Regardez <strong>Vous attend</strong> dans le menu, ou l’étape <strong>Vous attend</strong> dans la liste. Ces tickets attendent une réponse que vous seul pouvez donner.",
       "Ouvrez une ligne pour voir le développement de ce ticket."
     ],
-    "allSessions": "Sous la liste, <strong>Sessions T3</strong> affiche vos sessions T3 Code de chaque ordinateur qui les partage, avec l'ordinateur, le badge de projet, la couleur d'état, le nombre de PR et l'icône du modèle pour chaque ligne. Tant qu'un ordinateur est hors ligne, sa dernière liste reste affichée ici.",
+    "allSessions": "Sous la liste, <strong>Sessions T3</strong> affiche vos sessions T3 Code de chaque ordinateur qui les partage, avec l'ordinateur, le badge de projet, la couleur d'état, le nombre de PR et l'icône du modèle pour chaque ligne. Tant qu'un ordinateur est hors ligne, sa dernière liste reste affichée ici. Si une liste de sessions ne se charge pas sur le Web, choisissez Réessayer. Les sessions déjà chargées restent visibles. Les listes de sessions T3 enregistrées restent en lecture seule jusqu’à la prochaine actualisation réussie.",
     "figure": {
       "alt": "La page Travail de Dev : une liste de tickets avec leur étape, l’agent et les sessions qui y travaillent, et leur demande de fusion. Deux tickets en haut sont marqués Vous attend.",
       "caption": "Travail liste les tickets en développement. Ceux qui vous attendent viennent en premier."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Régler quand et combien une machine travaille",
-    "intro": "Ouvrez la machine depuis <strong>Machines</strong> et choisissez l’onglet <strong>Disponibilité</strong>. Les changements s’enregistrent au fur et à mesure.",
+    "intro": "Ouvrez la machine depuis <strong>Machines</strong> et choisissez l’onglet <strong>Disponibilité</strong>. Les changements s’enregistrent au fur et à mesure. Si les paramètres ne se chargent pas sur le Web, choisissez <strong>Réessayer</strong> dans le même onglet. Vous pouvez enregistrer d’autres réglages même si les horaires sont incomplets. Si vous désactivez alors les sessions ou les builds, Nessie conserve les derniers horaires enregistrés. En lecture seule, vous voyez les réglages enregistrés.",
     "steps": [
       "Sous <strong>Type de machine</strong>, choisissez <strong>Un ordinateur personnel</strong> (le travail de son propriétaire passe avant) ou <strong>Une machine d’équipe</strong> (réservée au travail de l’équipe ; les tickets y vont d’abord).",
       "Sous <strong>Sessions de programmation</strong>, <strong>Les agents peuvent travailler sur des tickets ici</strong> active ou désactive le travail sur les tickets.",
       "Sous <strong>Horaires</strong>, choisissez <strong>À tout moment</strong>, <strong>Uniquement pendant ces horaires</strong> ou <strong>En dehors de ces horaires</strong>, puis cochez les jours et réglez les heures de chacun ainsi que le <strong>Fuseau horaire</strong>. Pour utiliser un ordinateur de travail la nuit et le week-end, choisissez <strong>En dehors de ces horaires</strong> et saisissez vos heures de travail. Sur Android, recherchez le fuseau horaire par ville.",
-      "Sous <strong>Exécutions simultanées</strong>, réglez <strong>Sessions simultanées</strong> : le nombre maximal de sessions de programmation qui peuvent tourner ensemble sur la machine, sessions d’assistance comprises.",
+      "Sous <strong>Exécutions simultanées</strong>, réglez <strong>Sessions simultanées</strong> : le nombre maximal de sessions de programmation qui peuvent tourner ensemble sur la machine, sessions d’assistance comprises. Saisissez un nombre entier de 1 à 64. Dans la version web, les autres réglages sont enregistrés pendant que vous corrigez ce nombre.",
       "Sur un ordinateur personnel, activez <strong>Prêter à l’équipe</strong> pour que les tickets de l’équipe puissent s’y exécuter pendant les horaires ci-dessus.",
       "Sous <strong>Builds</strong>, <strong>Les builds peuvent s’exécuter sur cette machine</strong> et leurs propres horaires déterminent si les builds et les tests de l’équipe peuvent y tourner."
     ],
@@ -128,7 +129,7 @@
     "intro": "Utilisez cette fonction quand une machine doit s’arrêter tout de suite : vous en avez besoin, quelque chose tourne mal ou elle va être déplacée.",
     "steps": [
       "Ouvrez la machine depuis <strong>Machines</strong>.",
-      "Appuyez sur <strong>Mettre tout le travail en pause</strong> en haut et choisissez <strong>Pendant 1 heure</strong>, <strong>Jusqu’à demain à 08:00</strong> ou <strong>Jusqu’à ce que je le reprenne</strong>.",
+      "Appuyez sur <strong>Mettre tout le travail en pause</strong> en haut et choisissez <strong>Pendant 1 heure</strong>, <strong>Jusqu’à demain à 08:00</strong> ou <strong>Jusqu’à ce que je le reprenne</strong>. Une pause d’une heure dure 60 minutes, même lors du changement d’heure. Demain à 8 h correspond à l’heure locale de votre appareil.",
       "Les étapes en cours s’arrêtent. Les sessions et leurs dossiers sont conservés. La page indique qui a mis la machine en pause et jusqu’à quand, par exemple « Marta a mis tout le travail en pause sur cette machine jusqu’au 7 déc. 2026, 11:00. », la machine affiche <strong>En pause</strong> dans Machines et ses tickets affichent <strong>En pause</strong> dans Travail.",
       "Pour repartir, appuyez sur <strong>Reprendre le travail</strong>. Une pause à durée limitée se termine aussi d’elle-même."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Choisir les modèles et niveaux d’effort préférés",
-    "intro": "Ouvrez <strong>Dev → Préférences de modèles</strong> — ou cliquez sur <strong>Préférences de modèles</strong> en haut de <strong>Travail</strong> ou <strong>Machines</strong> — pour définir le modèle et l’effort utilisés par les agents de code de votre équipe. Les modifications sont enregistrées automatiquement. Considérez ce tableau comme une orientation initiale : les agents peuvent s’en écarter lorsque le risque de la tâche, les capacités ou un modèle plus récent disponible le justifient.",
+    "intro": "Ouvrez <strong>Dev → Préférences de modèles</strong> — ou cliquez sur <strong>Préférences de modèles</strong> en haut de <strong>Travail</strong> ou <strong>Machines</strong> — pour définir le modèle et l’effort utilisés par les agents de code de votre équipe. Les modifications sont enregistrées automatiquement. Considérez ce tableau comme une orientation initiale : les agents peuvent s’en écarter lorsque le risque de la tâche, les capacités ou un modèle plus récent disponible le justifient. Si les préférences ne se chargent pas, choisissez Réessayer pour les redemander. Sur le web, vous pouvez annuler la suppression d’une ligne pendant l’enregistrement. En cas d’échec, Réessayer envoie vos dernières modifications.",
     "steps": [
       "Consultez <strong>Modèles disponibles</strong> en haut pour voir les modèles signalés par vos ordinateurs connectés et hôtes d’inférence locaux, avec leurs niveaux d’effort exacts.",
       "Ordonnez le tableau <strong>Priorité</strong> par glisser-déposer ou via les boutons monter/descendre. À pertinence égale, la ligne supérieure l’emporte.",
@@ -407,17 +408,17 @@
       "Choisissez <strong>Actualiser</strong> pour relire les contrôles."
     ],
     "after": [
-      "Le choix des dépôts, la limite et l’ordre de tri sont enregistrés sur l’appareil que vous utilisez. Si certains résultats n’ont pas pu être lus, la page indique que la liste est peut-être incomplète et ne les signale pas comme réussis."
+      "Le choix des dépôts, la limite et l’ordre de tri sont enregistrés sur l’appareil que vous utilisez. Si certains résultats n’ont pas pu être lus, la page indique que la liste est peut-être incomplète et ne les signale pas comme réussis. Si la recherche de dépôts échoue ou renvoie des résultats incomplets, réessayez sans modifier votre sélection."
     ]
   },
   "t3Permissions": {
     "title": "Autoriser T3 à tourner sur un ordinateur, et importer l’historique T3",
     "text": [
-      "Ces étapes concernent les ordinateurs Windows, depuis l’onglet <strong>Sessions</strong> d’un ordinateur. Les demandes viennent de Nessie Computer sur cette machine : rien n’apparaît tant qu’elle n’en propose pas."
+      "Ces étapes concernent les ordinateurs Windows, depuis l’onglet <strong>Sessions</strong> d’un ordinateur. Les demandes viennent de Nessie Computer sur cette machine : rien n’apparaît tant qu’elle n’en propose pas. Vous avez cinq minutes pour confirmer et approuver la demande. La révocation met fin à l’autorisation immédiatement, même si sa date d’expiration initiale est ultérieure."
     ],
     "steps": [
       "Ouvrez l’ordinateur, choisissez <strong>Sessions</strong> puis <strong>Autorisation d’exécution T3</strong>.",
-      "Sous <strong>Autoriser T3 sur cet ordinateur</strong>, choisissez <strong>Examiner la demande</strong> sur une demande disponible.",
+      "Ouvrez une autorisation pour voir si elle a été accordée, a expiré ou a été révoquée. Choisissez <strong>Fermer</strong> pour quitter cette vue. Pour une nouvelle demande, choisissez <strong>Examiner la demande</strong>.",
       "Confirmez la demande dans la boîte de dialogue protégée de Nessie Computer sur l’ordinateur, puis actualisez la page.",
       "Saisissez le code de connexion et choisissez <strong>Approuver pour cette équipe</strong>. L’autorisation dure jusqu’à 24 heures. <strong>Révoquer l’autorisation</strong> y met fin, sans annuler le travail déjà exécuté.",
       "Pour reprendre d’anciennes sessions T3, le propriétaire de l’ordinateur choisit <strong>Importer l’historique T3</strong>, puis <strong>Demander l’autorisation</strong> pour une source que l’ordinateur propose, puis <strong>Examiner l’autorisation</strong> et approuve avec le code de connexion. Ensuite, envoyez la demande <strong>Importer l’historique T3 conservé</strong> et confirmez-la dans Nessie Computer."

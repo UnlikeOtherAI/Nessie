@@ -26,13 +26,14 @@
     "title": "Krijo një punë në grup",
     "steps": [
       "Zgjidhni <strong>Punë e re në grup</strong>.",
-      "Jepini një <strong>Emër</strong> dhe një <strong>Qëllim</strong>.",
+      "Jepini një <strong>Emër</strong> dhe një <strong>Qëllim</strong>. Të dyja fushat janë të detyrueshme. Duhet të zgjidhni edhe një model përpunues.",
       "Te <strong>Udhëzimet e përbashkëta</strong>, thoni çfarë të bëhet me çdo artikull, si duhet të duket rezultati dhe si të regjistrohet që nuk u gjet asgjë.",
       "Zgjidhni përpunuesin, hyrjen, daljen dhe, nëse dëshironi, një agjent që ta marrë përsipër më pas.",
       "Zgjidhni <strong>Krijo punën në grup</strong>. Ruhet si <strong>Draft</strong>; asgjë nuk nis derisa ta filloni."
     ],
     "after": [
-      "Ndërsa një punë në grup nuk ka mbaruar, hapni <strong>Ndrysho punën në grup</strong> te faqja e saj për ta ndryshuar. Ndryshimet ruhen ndërsa i bëni. Nuk mund të ndryshoni ndërsa një artikull po punon, dhe skedari hyrës është i fiksuar pasi punës i janë shtuar artikuj."
+      "Ndërsa një punë në grup nuk ka mbaruar, hapni <strong>Ndrysho punën në grup</strong> te faqja e saj për ta ndryshuar. Ndryshimet ruhen ndërsa i bëni. Nuk mund të ndryshoni ndërsa një artikull po punon, dhe skedari hyrës është i fiksuar pasi punës i janë shtuar artikuj. Nëse një fushë e detyrueshme është bosh ose JSON është i pavlefshëm, ndryshimet në pritje ruhen pasi të korrigjoni gabimin.",
+      "Nuk mund t’i ndryshoni fushat gjatë ruajtjes. Nëse largoheni nga faqja, do ta gjeni draftin në listë pasi të ruhet."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Te faqja e tij, zgjidhni <strong>Shto artikull</strong> ndërsa është ende draft.",
       "Shkruani <strong>Udhëzimet e artikullit</strong>. Vendosni <strong>Lloji i hyrjes</strong> në Tekst ose JSON dhe plotësoni <strong>Të dhënat hyrëse</strong> nëse artikulli i duhet.",
       "Nëse artikulli mbështetet në të mëparshmit, zgjidhini te <strong>Shto një kusht paraprak</strong>. Rezultatet e tyre i kalohen këtij artikulli.",
-      "Zgjidhni <strong>Shto artikull</strong>. Artikujt ekzekutohen në renditjen e treguar."
+      "Zgjidhni <strong>Shto artikull</strong>. Artikujt ekzekutohen në renditjen e treguar. Gjatë ruajtjes së artikullit, formulari mbetet i hapur dhe nuk mund ta ndryshoni. Nëse ruajtja dështon, mund t’i korrigjoni të dhënat dhe të provoni përsëri."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Provo përsëri ose kalo një artikull",
     "steps": [
-      "Hapni artikullin te tabela <strong>Artikujt</strong>. Ai tregon statusin, arsyen, numrin e përpjekjeve, hyrjen dhe çdo rezultat.",
+      "Hapni artikullin te tabela <strong>Artikujt</strong>. Ai tregon statusin, arsyen, numrin e përpjekjeve, hyrjen dhe çdo rezultat. Hapni një parakusht për të kontrolluar rezultatin, pastaj mbylleni për t’u kthyer në të njëjtën faqe të tabelës.",
       "Nëse dështoi ose pret një kusht paraprak, zgjidhni <strong>Provo përsëri artikullin</strong> ose <strong>Kalo artikullin</strong>. Vetëm artikulli i radhës i pa përfunduar mund të provohet përsëri ose të kalohet.",
       "Pas një kapërcimi, puna vihet në pauzë. Zgjidhni <strong>Vazhdo punën në grup</strong>."
     ],

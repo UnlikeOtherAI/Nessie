@@ -5,7 +5,8 @@
       "title": "Novice in opombe ob izdajah Nessie",
       "text": [
         "Odprite meni računa in izberite <strong>Novice</strong>. Neprebrane novice se prikažejo najprej. Sicer se odprejo <strong>Opombe ob izdajah</strong>. Razširite različico, da vidite spremembe. Za starejše različice izberite <strong>Naloži več</strong>.",
-        "V napravah iPhone, iPad in Android se spremembe za vašo napravo prikažejo enkrat po posodobitvi aplikacije. S stikalom izklopite samodejni prikaz. Če želite prebrati opombe ali znova vklopiti prikaz, odprite <strong>Novice</strong> → <strong>Opombe ob izdajah</strong>."
+        "V napravah iPhone, iPad in Android se spremembe za vašo napravo prikažejo enkrat po posodobitvi aplikacije. S stikalom izklopite samodejni prikaz. Če želite prebrati opombe ali znova vklopiti prikaz, odprite <strong>Novice</strong> → <strong>Opombe ob izdajah</strong>.",
+        "Superuporabniki objavljajo novice za vse v razdelku <strong>Superuporabniki → Obvestila</strong>. Če nalaganje slike ne uspe, poskusite znova v istem urejevalniku, da ne ustvarite še enega osnutka. Ko zaprete urejevalnik, se vrnete na stran seznama, na kateri je članek. Če se povezava do članka ne naloži, poskusite znova odpreti članek v urejevalniku."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun. Glejte <themes>Izberite temo</themes>.",
         "Pod <strong>Slogi</strong> izberite <strong>Velikost besedila</strong> ali <strong>Slog navigacije</strong>. <strong>Klasično</strong> prikaže pogovore agenta ob klepetu. <strong>Drevo</strong> jih prikaže pod agentom v levem meniju in odpre dokumente kot drevo.",
         "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>.",
-        "Če želite spremeniti jezik Nessie, odprite meni računa in izberite <strong>Jezik</strong>."
+        "Če želite spremeniti jezik Nessie, odprite meni računa in izberite <strong>Jezik</strong>.",
+        "Na spletnih straneh, kjer je na voljo samo pisna pomoč, z istim gumbom v naslovni vrstici odprete in zaprete podokno s pomočjo."
       ],
       "after": [
         "<strong>Portreti agentov</strong> določa, kako se rišejo agenti vaše ekipe. Glejte <portraits>portreti agentov</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Izberite, katera obvestila dosežejo vas",
       "text": [
-        "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti."
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti. Če v spletni različici med shranjevanjem spremembe preklopite z ene strani na drugo, se sprememba na novi strani prikaže takoj po shranjevanju."
       ],
       "items": [
         "Pod <strong>Push</strong> z <strong>Potisna obvestila vklopljena</strong> upravljate dostavo, pod <strong>Obvesti me o</strong> pa izberete vrste. Glejte <kinds>kaj pošlje posamezna vrsta</kinds>.",
         "Izklopite <strong>Prikaži besedilo sporočila</strong>, če želite besedilo sporočil držati iz potisnih obvestil. Obvestila o neposrednih sporočilih prikažejo ime pogovora samo, kadar se razlikuje od imena pošiljatelja.",
         "Ko je prikaz besedila sporočil vklopljen, lahko obvestila o odgovorih z več kot 20 besedami prikažejo enovrstični povzetek, ki ga napiše agent. Pri krajših odgovorih se prikaže besedilo sporočila.",
-        "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo.",
+        "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo. V spletni različici se prejšnji čas povrne, če zapustite polje, preden vnesete celoten čas.",
         "Če želite premor v vseh napravah Nessie, uporabite <strong>Način osredotočenosti</strong> → <strong>Začasno ustavi motnje</strong>. Ta ustavi potisna obvestila, značke aplikacije in poudarjanje neprebranih elementov, dokler ga ne izklopite.",
         "V podprtem brskalniku vklopite <strong>Obvestila brskalnika</strong> in dovolite obvestila, ko jih brskalnik zahteva. Če ste jih prej blokirali, dovoljenje spremenite v nastavitvah brskalnika."
       ]
@@ -70,7 +72,7 @@
       "title": "Utišajte ali vklopite pogovor",
       "steps": [
         "Odprite pogovor in pojdite v <strong>Podrobnosti</strong> → <strong>Obvestila</strong>.",
-        "Vklopite <strong>Utišaj ta pogovor</strong>.",
+        "Vklopite <strong>Utišaj ta pogovor</strong>. Stikalo prikazuje shranjeno izbiro. Ni vam treba čakati, da se seznam pogovorov osveži.",
         "Če želite to razveljaviti, se vrnite v nastavitve pogovora ali odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong> → <strong>Utišani pogovori</strong> in ob njem pritisnite <strong>Vklopi zvok</strong>."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Odprite meni računa in izberite <strong>Nastavi stanje</strong> ali, ko ga imate, <strong>Uredi stanja</strong>. Lahko odprete tudi <strong>Vaše nastavitve</strong> → <strong>Stanje</strong>.",
-        "Za pogosto stanje pritisnite <strong>Na sestanku</strong>, <strong>Bolan</strong> ali <strong>Dopust</strong> ob <strong>Hitro dodajanje</strong>. Ustvari se in vklopi.",
+        "Za pogosto stanje pritisnite <strong>Na sestanku</strong>, <strong>Bolan</strong> ali <strong>Dopust</strong> ob <strong>Hitro dodajanje</strong>. Če ste to stanje že shranili, ga Nessie vklopi. Če se seznam ne naloži ali ne osveži, najprej izberite <strong>Poskusi znova</strong>.",
         "Za svoje stanje pritisnite <strong>Novo stanje</strong>, izberite <strong>Ikono</strong>, vpišite <strong>Oznako</strong> in pritisnite <strong>Dodaj stanje</strong>.",
-        "Na strani stanja izberite <strong>Samodejno počisti</strong>: <strong>Nikoli</strong> ali čas od 15 minut do 24 ur. Novo stanje je nastavljeno, da se počisti po eni uri.",
-        "Vklopite <strong>Aktivno</strong>, da ga prikažete."
+        "Na strani stanja izberite <strong>Samodejno počisti</strong>: <strong>Nikoli</strong> ali čas od 15 minut do 24 ur. Novo stanje je nastavljeno, da se počisti po eni uri. Če se sprememba v spletni različici ne shrani, izberi <strong>Poskusi znova</strong>.",
+        "V spletu vklopite <strong>Ročno aktiviranje</strong>. Vaša izbira ima prednost pred urnikom, dokler je ne prekličete ali ne poteče."
       ],
       "after": [
         "Hkrati je lahko vklopljeno samo eno stanje. Vaša stanja so navedena tudi v meniju računa: izberite enega, da ga prikažete, ali uporabite <strong>Počisti stanje</strong>, da ga odstranite."
@@ -243,7 +245,8 @@
         "Pritisnite <strong>Dodaj urnik</strong>."
       ],
       "after": [
-        "Stanje se ob načrtovanem času vklopi samo. Če ga ročno izklopite, to ne ustavi urnika, ki teče."
+        "Stanje se ob načrtovanem času vklopi samo. Če ga ročno izklopite, to ne ustavi urnika, ki teče.",
+        "Če se shranijo le nekateri dnevi, poskusite znova. Nessie bo preskočil že shranjene dni. Če so bili odstranjeni le nekateri dnevi, poskusite znova odstraniti preostale."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Naložite svojo temo",
       "text": [
-        "Skrbniki ekipe lahko dodajo teme za svojo ekipo. Skrbniki organizacije jih lahko dodajo za ekipo ali za vso organizacijo."
+        "Skrbniki ekipe lahko dodajo teme za svojo ekipo. Skrbniki organizacije jih lahko dodajo za ekipo ali za vso organizacijo. V spletni različici se predogled zapre, če izgubite dovoljenje za nalaganje tem za izbrano ekipo ali organizacijo."
       ],
       "steps": [
         "Pod <strong>Barve</strong> pritisnite <strong>Naloži lastno temo</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Vaši povezani računi",
       "text": [
-        "<strong>Povezani računi</strong> našteje prijave, ki jih imate pri drugih storitvah, po en zavihek za vsak namen. Google ima svojo stran, <strong>Google</strong>; glejte <googleGuide>Povežite Google Workspace</googleGuide>."
+        "<strong>Povezani računi</strong> našteje prijave, ki jih imate pri drugih storitvah, po en zavihek za vsak namen. Google ima svojo stran, <strong>Google</strong>; glejte <googleGuide>Povežite Google Workspace</googleGuide>.",
+        "Če storitev zahteva ključ ali žeton, ga vnesite ob povezovanju vira v nastavitvah table. Račun se nato prikaže tukaj. Če se seznam ne naloži, ob sporočilu o napaki izberite Poskusi znova. Že naložene račune lahko še vedno odprete."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Na dnu <strong>Profil</strong>, kjer vaš Nessie zbira števila izdelka, je <strong>Pomagajte izboljšati Nessie</strong> z enim stikalom: <strong>Deli števila izdelka</strong>. Privzeto je vklopljeno in velja za brskalnik ali aplikacijo, ki jo uporabljate."
       ],
       "items": [
-        "Šteje se: odprta področja, čas aktivnosti, uspešno ali neuspešno poslana sporočila, ustvarjanje nalog in dokumentov, platforma ter približna država.",
+        "Nessie beleži število odpiranj razdelkov in čas aktivnosti po platformi in ocenjeni državi. V spletu in namizni aplikaciji šteje tudi uspešne in neuspešne poskuse pošiljanja sporočil ter ustvarjanja opravil in dokumentov.",
         "Ni vključeno: imena, identifikatorji računa ali naprave, besedilo sporočil, naslovi dokumentov, naslovi strani ali natančna lokacija.",
-        "Izklop počisti števila, ki še niso poslana. Dnevni seštevki, ki so že združeni, se za eno osebo ne morejo odstraniti."
+        "Izklop počisti števila, ki še niso poslana. Dnevni seštevki, ki so že združeni, se za eno osebo ne morejo odstraniti.",
+        "Če izbire ni mogoče shraniti, ostane deljenje izklopljeno tudi ob zamenjavi ekipe. Preden zaprete aplikacijo ali zavihek, poskusite znova shraniti izklopljeno nastavitev."
       ]
     }
   }

@@ -10,7 +10,8 @@
       "Abre <strong>Dev</strong> en la barra lateral principal, debajo de <strong>Proyectos</strong>. Se abre en <strong>Trabajo</strong>.",
       "El menú de Dev tiene siete páginas: <strong>Trabajo</strong>, <strong>Máquinas</strong>, <strong>Sesiones</strong>, <strong>Builderella</strong>, <strong>Comprobaciones CI fallidas</strong>, <strong>DeepTest</strong> y <strong>Preferencias de modelos</strong>; después, <strong>Te necesita</strong> y <strong>Tickets en curso</strong>, con una fila por ticket. Tus sesiones de T3 Code están debajo, en <strong>Sesiones T3</strong>; pulsa para abrir o cerrar la lista.",
       "En iOS y Android, abre Dev y toca <strong>Sesiones</strong>, debajo de <strong>Máquinas</strong>. La lista y cada sesión se ven como en T3 Code. Busca o filtra por ordenador o proyecto, y desliza una fila o mantenla pulsada para organizarla. En una sesión, el trabajo terminado se pliega en una línea y las llamadas a herramientas quedan ocultas hasta que las tocas. Toca el modelo bajo tu mensaje para cambiarlo, marcar favoritos o ajustar sus opciones. Los favoritos y las opciones necesitan la última versión de Nessie Computer. Mientras el agente trabaja, Enviar lo reorienta. Mantén pulsado Enviar para poner el mensaje en cola para el siguiente turno.",
-      "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba. <strong>Supervisión</strong> muestra en una gráfica el uso del procesador y de los gráficos durante los últimos 60 segundos; en las apps para teléfono y tableta, toca la gráfica para leer un momento concreto."
+      "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba. <strong>Supervisión</strong> muestra en una gráfica el uso del procesador y de los gráficos durante los últimos 60 segundos; en las apps para teléfono y tableta, toca la gráfica para leer un momento concreto.",
+      "Si el enlace a un ordenador no funciona, vuelve a la lista de máquinas y selecciónalo allí."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "En Dev, abre tu sesión local de T3 Code para leer mensajes anteriores, enviar instrucciones o detener una ejecución. No hace falta volver a iniciar sesión. Al desplazarte hacia arriba en una sesión de T3 Code, los mensajes anteriores se cargan automáticamente.",
       "<strong>Un hilo que Nessie inicia para un ticket es un hilo normal de T3 Code.</strong> Aparece en las aplicaciones de T3 Code junto a los demás hilos del desarrollador, con el nombre del proyecto y del trabajo, por ejemplo <strong>Sitio web: Corregir el formulario de acceso</strong>. Un solo hilo hace todo el ticket: el código, las pruebas y la revisión del cambio. El ticket muestra la rama de trabajo y el modelo de la última ejecución. Si se pierde la conexión, reanuda la misma sesión. Cada envío de cambios invalida la revisión anterior. El propietario del equipo aprueba cada solicitud de configuración por separado. En Dev, los hilos de los tickets son de solo lectura."
     ],
-    "native": "Dev muestra las sesiones de T3 Code. Las sesiones de programación que ejecuta el propio Nessie Computer funcionan como antes: ábrelas desde su ticket o desde la conversación que las inició.",
+    "native": "Dev muestra las sesiones de T3 Code. Las sesiones de programación que ejecuta el propio Nessie Computer funcionan como antes: ábrelas desde su ticket o desde la conversación que las inició. Si la sesión no se actualiza en la web, elige <strong>Reintentar</strong> antes de responder.",
     "personal": "Abre tu sesión personal en Dev → Trabajo → Sesiones de T3. Mientras está en marcha, pon un mensaje en cola para el siguiente turno o dirige el turno actual. Si se interrumpe el inicio, vuelve a intentar la solicitud original. Sin conexión puedes leer el historial guardado. Actualiza la lista al recuperar la conexión."
   },
   "work": {
     "title": "Ver qué tickets se están desarrollando",
     "intro": "<strong>Trabajo</strong> lista los tickets que desarrollan los agentes, primero los que te esperan.",
     "steps": [
-      "Abre <strong>Dev → Trabajo</strong>. Está seleccionado <strong>En curso</strong>. Elige <strong>Terminados</strong> para ver los tickets cuyo desarrollo ha terminado.",
+      "Abre <strong>Dev → Trabajo</strong>. Está seleccionado <strong>En curso</strong>. Elige <strong>Terminados</strong> para ver los tickets cuyo desarrollo ha terminado. Puedes abrir estos tickets aunque no haya ningún ordenador conectado.",
       "Lee cada fila: la clave, el proyecto y el título del ticket; su <strong>Etapa</strong> y, debajo, por qué está ahí; <strong>Quién lo desarrolla</strong>, con el número de sesiones y la máquina; y su <strong>Pull request</strong> con el estado de sus comprobaciones.",
       "Mira <strong>Te espera</strong> en el menú, o la etapa <strong>Te espera</strong> en la lista. Esos tickets esperan una respuesta que solo tú puedes dar.",
       "Abre una fila para ver el desarrollo de ese ticket."
     ],
-    "allSessions": "Debajo de la lista de tickets, <strong>Sesiones T3</strong> muestra tus sesiones de T3 Code de todos los ordenadores que las comparten, con el ordenador, la etiqueta del proyecto, el color de estado, el número de PR y el icono del modelo de cada fila. Mientras un ordenador está desconectado, su última lista se mantiene aquí.",
+    "allSessions": "Debajo de la lista de tickets, <strong>Sesiones T3</strong> muestra tus sesiones de T3 Code de todos los ordenadores que las comparten, con el ordenador, la etiqueta del proyecto, el color de estado, el número de PR y el icono del modelo de cada fila. Mientras un ordenador está desconectado, su última lista se mantiene aquí. Si una lista de sesiones no se carga en la web, elige Reintentar. Las sesiones ya cargadas siguen visibles. Las listas guardadas de sesiones de T3 son de solo lectura hasta que se actualicen correctamente.",
     "figure": {
       "alt": "La página Trabajo de Dev: una lista de tickets con su etapa, el agente y las sesiones que trabajan en ellos y su pull request. Dos tickets de arriba están marcados como Te espera.",
       "caption": "Trabajo lista los tickets en desarrollo. Primero van los que te esperan."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Fijar cuándo y cuánto trabaja una máquina",
-    "intro": "Abre la máquina desde <strong>Máquinas</strong> y elige la pestaña <strong>Disponibilidad</strong>. Los cambios se guardan según los haces.",
+    "intro": "Abre la máquina desde <strong>Máquinas</strong> y elige la pestaña <strong>Disponibilidad</strong>. Los cambios se guardan según los haces. Si no se cargan los ajustes en la web, elige <strong>Reintentar</strong> en la misma pestaña. Puedes guardar otros ajustes aunque falte completar el horario. Si en ese momento desactivas las sesiones o las compilaciones, se conserva el último horario guardado. En modo de solo lectura ves los ajustes guardados.",
     "steps": [
       "En <strong>Qué es esta máquina</strong>, elige <strong>Un ordenador personal</strong> (el trabajo de su propietario va primero) o <strong>Una máquina de equipo</strong> (reservada para el trabajo del equipo; los tickets van primero aquí).",
       "En <strong>Sesiones de programación</strong>, <strong>Los agentes pueden trabajar en tickets aquí</strong> activa o desactiva el trabajo en tickets.",
       "En <strong>Cuándo</strong>, elige <strong>En cualquier momento</strong>, <strong>Solo en este horario</strong> o <strong>Fuera de este horario</strong>; después marca los días y fija las horas de cada uno y la <strong>Zona horaria</strong>. Para usar un ordenador de trabajo por la noche y los fines de semana, elige <strong>Fuera de este horario</strong> e introduce tu horario laboral. En Android, busca la zona horaria por ciudad.",
-      "En <strong>Cuántas a la vez</strong>, fija <strong>Sesiones a la vez</strong>: el máximo de sesiones de programación que pueden ejecutarse juntas en la máquina, auxiliares incluidas.",
+      "En <strong>Cuántas a la vez</strong>, fija <strong>Sesiones a la vez</strong>: el máximo de sesiones de programación que pueden ejecutarse juntas en la máquina, auxiliares incluidas. Introduce un número entero del 1 al 64. En la versión web, los demás ajustes se guardan mientras corriges este número.",
       "En un ordenador personal, activa <strong>Prestar al equipo</strong> para que los tickets del equipo puedan ejecutarse en él durante el horario anterior.",
       "En <strong>Compilaciones</strong>, <strong>Las compilaciones pueden ejecutarse en esta máquina</strong> y su propio horario deciden si las compilaciones y pruebas del equipo pueden ejecutarse allí."
     ],
@@ -128,7 +129,7 @@
     "intro": "Úsalo cuando una máquina deba parar ya: la necesitas de vuelta, algo va mal o la vas a mover.",
     "steps": [
       "Abre la máquina desde <strong>Máquinas</strong>.",
-      "Pulsa <strong>Pausar todo el trabajo</strong> arriba y elige <strong>Durante 1 hora</strong>, <strong>Hasta mañana a las 08:00</strong> o <strong>Hasta que lo reanude yo</strong>.",
+      "Pulsa <strong>Pausar todo el trabajo</strong> arriba y elige <strong>Durante 1 hora</strong>, <strong>Hasta mañana a las 08:00</strong> o <strong>Hasta que lo reanude yo</strong>. Una pausa de una hora dura 60 minutos incluso cuando cambia la hora. Las 08:00 de mañana se calculan según la hora local de tu dispositivo.",
       "Los pasos en curso se detienen. Las sesiones y sus carpetas se conservan. La página indica quién ha pausado la máquina y hasta cuándo, por ejemplo «Marta ha pausado todo el trabajo en esta máquina hasta 7 dic 2026, 11:00.», la máquina aparece como <strong>En pausa</strong> en Máquinas y sus tickets aparecen como <strong>En pausa</strong> en Trabajo.",
       "Para volver a empezar, pulsa <strong>Reanudar el trabajo</strong>. Una pausa con hora de fin también termina sola."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Elige los modelos y niveles de esfuerzo preferidos",
-    "intro": "Abre <strong>Dev → Preferencias de modelos</strong> — o pulsa <strong>Preferencias de modelos</strong> en la parte superior de <strong>Trabajo</strong> o <strong>Máquinas</strong> — para indicar qué modelo eligen los agentes de desarrollo de tu equipo para cada tarea y con qué esfuerzo. Los cambios se guardan automáticamente. Trata la tabla como una guía inicial: los agentes pueden apartarse de ella cuando el riesgo de la tarea, las capacidades o un modelo nuevo disponible lo requieran.",
+    "intro": "Abre <strong>Dev → Preferencias de modelos</strong> — o pulsa <strong>Preferencias de modelos</strong> en la parte superior de <strong>Trabajo</strong> o <strong>Máquinas</strong> — para indicar qué modelo eligen los agentes de desarrollo de tu equipo para cada tarea y con qué esfuerzo. Los cambios se guardan automáticamente. Trata la tabla como una guía inicial: los agentes pueden apartarse de ella cuando el riesgo de la tarea, las capacidades o un modelo nuevo disponible lo requieran. Si las preferencias no se cargan, elige Reintentar para volver a solicitarlas. En la web puedes deshacer la eliminación de una fila mientras se guarda el cambio. Si falla el guardado, Reintentar envía tus cambios más recientes.",
     "steps": [
       "Revisa <strong>Modelos disponibles</strong> arriba para ver los modelos que informan tus ordenadores conectados y servidores locales, junto con sus niveles exactos de esfuerzo.",
       "Ordena la tabla <strong>Prioridad</strong> arrastrando filas o usando los botones de subir y bajar. Si dos filas encajan igual de bien, gana la superior.",
@@ -407,17 +408,17 @@
       "Elige <strong>Actualizar</strong> para volver a leer las comprobaciones."
     ],
     "after": [
-      "La elección de repositorios, el límite y el orden se guardan en el dispositivo que usas. Si algunos resultados no se pudieron leer, la página indica que la lista puede estar incompleta y no los da por correctos."
+      "La elección de repositorios, el límite y el orden se guardan en el dispositivo que usas. Si algunos resultados no se pudieron leer, la página indica que la lista puede estar incompleta y no los da por correctos. Si la búsqueda de repositorios falla o devuelve resultados incompletos, puedes repetirla sin cambiar tu selección."
     ]
   },
   "t3Permissions": {
     "title": "Aprobar que T3 se ejecute en un ordenador e importar el historial de T3",
     "text": [
-      "Estos pasos son para ordenadores con Windows, desde la pestaña <strong>Sesiones</strong> de un ordenador. Las solicitudes llegan desde Nessie Computer en esa máquina, así que no aparece nada hasta que ofrezca una."
+      "Estos pasos son para ordenadores con Windows, desde la pestaña <strong>Sesiones</strong> de un ordenador. Las solicitudes llegan desde Nessie Computer en esa máquina, así que no aparece nada hasta que ofrezca una. Tienes cinco minutos para confirmar y aprobar la solicitud. El permiso deja de ser válido en cuanto lo revocas, aunque la fecha de vencimiento original sea posterior."
     ],
     "steps": [
       "Abre el ordenador, elige <strong>Sesiones</strong> y elige <strong>Permiso de ejecución de T3</strong>.",
-      "En <strong>Permitir T3 en este ordenador</strong>, elige <strong>Revisar solicitud</strong> en una solicitud disponible.",
+      "Abra un permiso para ver si se aprobó, caducó o se revocó. Elija <strong>Cerrar</strong> para salir de la vista de estado. Para una solicitud nueva, elija <strong>Revisar solicitud</strong>.",
       "Confirma la solicitud en el cuadro protegido de Nessie Computer en el ordenador y después actualiza la página.",
       "Introduce el código de inicio de sesión y elige <strong>Aprobar para este equipo</strong>. El permiso dura hasta 24 horas. <strong>Revocar permiso</strong> lo termina y no deshace el trabajo ya ejecutado.",
       "Para traer sesiones de T3 anteriores, el propietario del ordenador elige <strong>Importar historial T3</strong>, después <strong>Solicitar permiso</strong> para un origen que ofrezca el ordenador, después <strong>Revisar permiso</strong> y aprueba con el código de inicio de sesión. Después, envía la solicitud <strong>Importar el historial T3 conservado</strong> y confírmala en Nessie Computer."

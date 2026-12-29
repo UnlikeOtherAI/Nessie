@@ -114,6 +114,7 @@
     "steps": [
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
       "Otvorite polje modela. Pod <strong>Vaša računala</strong> odaberite model; model s poslužitelja koji ste dodali nosi ime poslužitelja, primjerice „Studio GPU · qwen3:8b”. Upisivanje u polje pretražuje po jednom od tih imena.",
+      "Ako Nessie zatraži veličinu kontekstnog prozora, unesite broj tokena postavljen za taj model na tom računalu i odaberite <strong>Spremi kontekst</strong>.",
       "Izbor se sprema sam."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Ako se preglednik ne otvori, pročitajte crvenu poruku u dijaloškom okviru. <strong>Provjeri ponovno</strong> zadržava naziv koji ste upisali i ponavlja provjeru. Ažuriranje računala, veza s poslužiteljem i problem s računom imaju različite poruke.",
       "Veza radi i s hostiranim Nessiejem: hostirani Nessie ne prijavljuje se u OpenAI i ne prima vaše ChatGPT vjerodajnice. Vaše računalo mora ostati uključeno i povezano.",
       "Svaka veza ima vlastitu prijavu. Odjava uklanja vjerodajnice te veze s ovog računala. Pozadinski rad ostaje isključen dok ga izričito ne dopustite.",
-      "Izbor modela primjenjuje se na vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, pričekajte da završi i odaberite ponovno. Veza bez izbora modela zadržava postojeće izbore za pojedinog agenta.",
+      "Izbor modela primjenjuje se na vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, pričekajte da završi i odaberite ponovno. Veza bez izbora modela zadržava postojeće izbore za pojedinog agenta. Ako se odabir ili popis modela promijeni, pričekajte da Nessie osvježi popis i odaberite ponovno.",
       "Istu kontrolu modela možete pronaći pod <strong>Administracija</strong> › <strong>Računala</strong>: otvorite računalo i njegove ChatGPT planove. Vaši podaci o računu i zahtjevi prema OpenAI ostaju na Nessie Computeru kad promijenite model u Nessieju."
     ]
   },

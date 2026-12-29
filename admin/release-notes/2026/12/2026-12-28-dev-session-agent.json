@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "New sessions keep your choice of coding agent",
+  "changes": [
+    "When your computer updates its list of coding agents, your draft stays with the agent you chose. If that agent disappears, Nessie asks you to choose another before starting the session."
+  ]
+}

@@ -1,81 +1,82 @@
-import NessieUI
-import SwiftUI
+import Combine
+import Foundation
 
 /// An agent's exchanges with other agents, which are conversations too. They are read on their own cursor and drawn
 /// among the chats by when each last spoke, so a failure here never hides the chats.
-@MainActor final class AgentExchangeList: ObservableObject {
+@MainActor
+final class AgentExchangeList: ObservableObject {
+  @Published private(set) var query: AgentConversationList.Query?
   @Published private(set) var rows: [ChatValue] = []
   @Published private(set) var hasMore = false
   @Published private(set) var loading = false
   @Published private(set) var failed = false
-  private var inFlight = false
-  private var depth = 0
-  private var key = ""
+  private var depth = 1
+  private var request: UUID?
+  var empty: Bool { query != nil && rows.isEmpty && !hasMore && !failed && !loading }
 
-  func load(api: ChatAPI, agent: String, search: String, deeper: Bool = false) async {
-    if key != agent + "\n" + search {
-      key = agent + "\n" + search
-      rows = []
-      depth = 0
-      hasMore = false
+  func load(
+    _ scope: AgentConversationList.Query, deeper: Bool = false, read: AgentConversationList.Read
+  ) async {
+    guard !Task.isCancelled else { return }
+    if query != scope {
+      guard !deeper else { return }
+      if query?.matches(scope) != true {
+        rows = []
+        depth = 1
+        hasMore = false
+      }
+      query = scope
+    } else if request != nil {
+      return
     }
-    guard !inFlight else { return }
-    inFlight = true
-    loading = depth == 0 || deeper
+    // A different search can start while this one is still awaiting its last page.
+    let current = UUID()
+    request = current
+    // A background refresh of visible exchanges keeps the list in place.
+    loading = rows.isEmpty || deeper || failed
     failed = false
     defer {
-      loading = false
-      inFlight = false
+      if request == current {
+        request = nil
+        loading = false
+      }
     }
-    let wanted = max(1, depth + (deeper ? 1 : 0))
+    // Keep the requested depth on failure so Retry reaches the same page.
+    if deeper { depth += 1 }
     do {
       var next = ""
-      var read: [ChatValue] = []
+      var items: [ChatValue] = []
       var more = false
-      for _ in 0..<wanted {
+      for index in 0..<depth {
         var target = URLComponents()
-        target.path = "/api/v1/agents/" + agent + "/communications"
+        target.path = "/api/v1/agents/" + scope.agent + "/communications"
         target.queryItems = [URLQueryItem(name: "limit", value: "30")]
-        if !search.isEmpty { target.queryItems?.append(.init(name: "q", value: search)) }
+        if !scope.search.isEmpty { target.queryItems?.append(.init(name: "q", value: scope.search)) }
         if !next.isEmpty { target.queryItems?.append(.init(name: "cursor", value: next)) }
         // The server parses '+' in a form query as a space.
-        let page = try await api.page(target.string?.replacingOccurrences(of: "+", with: "%2B") ?? "")
-        read += page["data"]["items"].items
+        let page = try await read(target.string?.replacingOccurrences(of: "+", with: "%2B") ?? "")
+        guard request == current, !Task.isCancelled else { return }
+        items += page["data"]["items"].items
         next = page["meta"]["nextCursor"].text
         more = page["meta"]["hasMore"].yes && !next.isEmpty
-        if !more { break }
+        if !more {
+          depth = index + 1
+          break
+        }
       }
-      guard api.isActive, !Task.isCancelled, key == agent + "\n" + search else { return }
       var seen = Set<String>()
-      rows = read.filter { !$0.id.isEmpty && seen.insert($0.id).inserted }
+      rows = items.filter { !$0.id.isEmpty && seen.insert($0.id).inserted }
       hasMore = more
-      depth = wanted
     } catch {
-      if Task.isCancelled { return }
+      guard request == current, !Task.isCancelled else { return }
       // Somebody who may not read the agent's exchanges has none here.
       if let status = (error as? ChatFailure)?.status, status == 403 || status == 404 {
         rows = []
         hasMore = false
+        depth = 1
       } else {
         failed = true
       }
     }
-  }
-}
-
-/// One exchange as a row of the conversation list: who it was with, what it was about and its last line.
-struct AgentExchangeRow: View {
-  let exchange: ChatValue
-  let agent: String
-  let navigate: (String) -> Void
-
-  var body: some View {
-    let others = exchange["participants"].items.filter { $0.id != agent }.map { $0["name"].text }
-    let title = exchange["title"].text
-    NessieConversationRow(
-      others.isEmpty ? title : ListFormatter.localizedString(byJoining: others) + " · " + title,
-      preview: exchange["lastMessagePreview"].text,
-      time: ChatTranscript.relative(exchange["lastActivityAt"].text)
-    ) { navigate("/admin/agents/" + agent + "/communications/" + exchange.id) }
   }
 }

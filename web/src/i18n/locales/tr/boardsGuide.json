@@ -10,8 +10,9 @@
     "items": [
       "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Panolar</strong>’ı seçin. Her pano altında listelenir; projenin varsayılan panosu ilk açılır.",
       "Telefonda projeyi açın; paneller, panonun üstündeki bir şeritte yer alır. Bkz. <phone>Telefonda panolar ve projeler</phone>.",
-      "<strong>Yeni oluştur</strong> → <strong>Görev</strong>, uygulamanın her yerinden herhangi bir projeye ve panoya bir görev ekler.",
-      "Bir görevi başlığıyla aramak, onu panosunda açar."
+      "Etkin bir projeye görev ekleyebiliyorsanız <strong>Yeni oluştur</strong> → <strong>Görev</strong> seçeneği görünür. Uygulamanın her yerinden proje ve pano seçebilirsiniz. Listelerden biri yüklenmezse taslağı kapatmadan yeniden deneyin.",
+      "Bir görevi başlığıyla aramak, onu panosunda açar.",
+      "Web’de <strong>Yeni görev</strong> seçeneği, görev ekleyebildiğiniz bir pano yüklendiğinde görünür. Panodan açtığınız kartlarda önce <strong>Ayrıntılar</strong> sekmesi görünür."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Projeler listesinde <strong>Panolar</strong>’ın yanındaki <strong>+</strong>’ı seçin. Herhangi bir panoda <strong>Yapılandır</strong> → <strong>Yeni pano…</strong> ya da projenin <strong>Ayarlar</strong> → <strong>Panolar</strong> bölümünde <strong>Yeni pano</strong> seçeneğini de kullanabilirsiniz.",
       "Bir <strong>Ad</strong> verin ve isterseniz bir simge seçin. Simge, panonun Projeler listesinde nasıl göründüğüdür.",
-      "<strong>Sütunlar</strong> altında varsayılan sütunlarla başlayın ya da başka bir panonun sütunlarını kopyalayın.",
-      "<strong>Pano oluştur</strong>’u seçin. Yeni pano açılır."
+      "<strong>Sütunlar</strong> altında varsayılan sütunlarla başlayın ya da bu projedeki başka bir etkin panonun sütunlarını kopyalayın.",
+      "<strong>Pano oluştur</strong>’u seçin. Yeni pano açılır. Kaydetme sırasında alanlar kilitlenir. Kaydetme başarısız olursa girdiğiniz bilgileri düzenleyip tekrar deneyebilirsiniz."
     ]
   },
   "boardSettings": {
     "title": "Pano ayarları",
     "text": [
-      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> seçeneğini seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong>, <strong>Bağlı kaynaklar</strong> ve <strong>Paylaşım</strong>’dır. <strong>Genel</strong> sekmesinde panonun adını değiştirir, simgesini değiştirir ve proje açıldığında gösterilecek pano olması için <strong>Varsayılan yap</strong> seçeneğini seçersiniz.",
+      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> seçeneğini seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong>, <strong>Bağlı kaynaklar</strong> ve <strong>Paylaşım</strong>’dır. <strong>Genel</strong> sekmesinde panonun adını değiştirir, simgesini değiştirir ve proje açıldığında gösterilecek pano olması için <strong>Varsayılan yap</strong> seçeneğini seçersiniz. Ayarlar yüklenmezse aynı panoyu yeniden açmayı deneyin.",
+      "Pano adı en fazla 120, sütun adı ise en fazla 80 karakter olabilir. Web’de yeni adı kaydetmek için yazmaya kısa bir ara verin veya Enter tuşuna basın. Kaydedilemezse <strong>Yeniden dene</strong> seçeneğini seçin. iOS ve Android’de <strong>Kaydet</strong>’e dokunun.",
       "Konuk, <strong>Paylaşım</strong> sekmesini görmez. Bu sekmenin ne yaptığı için bkz. <share>Bir panoyu başka bir takımla paylaşın</share>."
     ]
   },
@@ -61,7 +63,7 @@
       "<strong>Pano ayarları…</strong> → <strong>Genel</strong> bölümünde <strong>Panoyu sil</strong>’i seçin ve görevlerle ne olacağına karar verin:"
     ],
     "items": [
-      "<strong>Panoyu arşivle</strong>, panoyu ve görevlerini <strong>Ayarlar</strong> → <strong>Panolar</strong> → <strong>Arşivlenmiş panolar</strong> altında salt okunur bir arşiv olarak tutar ve eşitlemesini ve zamanlanmış işlerini durdurur.",
+      "<strong>Panoyu arşivle</strong>, panoyu ve görevlerini <strong>Ayarlar</strong> → <strong>Panolar</strong> → <strong>Arşivlenmiş panolar</strong> altında salt okunur bir arşiv olarak tutar ve eşitlemesini ve zamanlanmış işlerini durdurur. Arama sonuçları ve kaydedilen bağlantılar bu panodaki görevleri salt okunur modda açar.",
       "<strong>Başka bir panoya taşı</strong>, her görevi ve bağlı kaynağı seçtiğiniz panoya durumlarını koruyarak taşır, ardından bu panoyu siler.",
       "<strong>Tüm görevleri sil</strong>, ikinci bir onaydan sonra panoyu ve yorumlar dahil tüm görevlerini siler. GitHub, Jira, Linear ya da Trello’daki sorunlara dokunulmaz."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Yapılandır</strong> → <strong>Kartlar</strong>, <strong>Satırlar</strong> ya da <strong>Liste</strong>. Kartlar, görevleri sütunlarında gösterir. Satırlar, her kart için bir satır gösterir. Liste, tüm görevleri tek bir listede gösterir ve her epiğin görevlerini altına yerleştirir; <strong>Tümünü daralt</strong> ve <strong>Tümünü genişlet</strong>, epikleri katlar ya da açar.",
       "Tür filtresi (<strong>Tüm türler</strong>), tek bir görev türünü ya da <strong>Türü yok</strong> olan görevleri gösterir.",
-      "Atanan kişi filtresi (<strong>Tüm atananlar</strong>), <strong>Benim sorunlarım</strong>, <strong>Atanmamış</strong> ya da bir kişinin ya da ajanın görevlerini gösterir.",
+      "Atanan kişi filtresi (<strong>Tüm atananlar</strong>), <strong>Benim sorunlarım</strong>, <strong>Atanmamış</strong> ya da bir kişinin ya da ajanın görevlerini gösterir. Her iki filtreye de uyan kart yoksa birini kaldırıp diğerini koruyabilirsiniz.",
       "<strong>Yapılandır</strong> → <strong>Arşivlenmişleri göster</strong>, iptal edilmiş, başarısız olmuş ve arşivlenmiş işleri içeren son bir sütun ekler."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Bir görev oluşturun",
     "steps": [
-      "Panoda <strong>Yeni görev</strong>’i seçin. Başka bir yerden <strong>Yeni oluştur</strong> → <strong>Görev</strong>’i kullanın ve projeyi ile panoyu seçin.",
-      "Bir <strong>Başlık</strong> yazın. Gerisi isteğe bağlıdır: bir <strong>Özet</strong>, bir <strong>Açıklama</strong> (içine resim yapıştırabilir ya da sürükleyebilirsiniz), <strong>Tür</strong>, <strong>Epik</strong>, <strong>Öncelik</strong>, <strong>Atanan</strong>, <strong>Son tarih</strong>, <strong>Etiketler</strong> ve varsa özel alanlar.",
-      "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür."
+      "Panoda <strong>Yeni görev</strong>’i seçin. Başka bir yerden <strong>Yeni oluştur</strong> → <strong>Görev</strong>’i kullanın ve projeyi ile panoyu seçin. Nessie bu cihazdaki seçiminizi her ekip için ayrı ayrı hatırlar.",
+      "Bir <strong>Başlık</strong> yazın. Gerisi isteğe bağlıdır: bir <strong>Özet</strong>, bir <strong>Açıklama</strong> (içine resim yapıştırabilir ya da sürükleyebilirsiniz), <strong>Tür</strong>, <strong>Epik</strong>, <strong>Öncelik</strong>, <strong>Atanan</strong>, <strong>Son tarih</strong> ve <strong>Etiketler</strong>.",
+      "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür. Özel alanları doldurmak veya görevi başka bir sütuna taşımak için görevi açın."
     ],
     "after": [
-      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır."
+      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır. Nessie görevi oluştururken taslağı düzenleyemez veya kapatamazsınız. Nessie görevin oluşturulduğunu doğrulayamazsa aynı görevi iki kez oluşturmamak için yeniden denemeden önce panoyu kontrol edin. Pano değişirse etiketleri, türü ve epiği yeniden seçin.",
+      "Web’de görevde yaptığınız değişiklikler otomatik olarak kaydedilir. Bir değişiklik kaydedilmezse başka bir alan kaydedilmiş olsa bile görevi kapatmadan önce <strong>Yeniden dene</strong> seçeneğini seçin."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Yorumlar</strong>: alttaki kutuya yazın ve <strong>Gönder</strong>’i seçin. <strong>Ekle</strong>, bir belge ya da ek olarak bir dosya ekler. Kendi yorumlarınız, menülerinden düzenlenebilir ya da silinebilir.",
       "<strong>Ekler</strong>: <strong>Dosya yükle</strong> ya da dosyaları listeye sürükleyin. Bir dosyayı kaldırmak onu, adınız ve isteğe bağlı bir nedenle kaldırılmış olarak işaretler; yine de indirilebilir. Önizlemek için bir dosya seçin; ses ve video önizlemede oynatılır.",
       "<strong>Belgeler</strong>: projenin Belgeler bölümünden bir belge ya da klasör bağlayın, bir dosya yükleyin ya da göreve ait bir <strong>Yeni not</strong> ya da <strong>Yeni spreadsheet</strong> başlatın. Bağlı bir belgeyi seçerek Belgeler’de açın; burada dosya indirilebilir. Bağlanan her belge daha sonra bu görevi <strong>Bağlı görevler</strong> başlığı altında listeler.",
-      "<strong>Etiketler</strong>: mevcut olanları seçin ya da yeni bir ad yazıp oluşturun. <strong>Etiketleri yönet…</strong>, panonun etiket ayarlarını açar.",
+      "<strong>Etiketler</strong>: mevcut olanları seçin ya da yeni bir ad yazıp oluşturun. <strong>Etiketleri yönet…</strong>, panonun etiket ayarlarını açar. Salt okunur bir kaynaktan gelen kayıtta yalnızca Nessie etiketlerini değiştirebilirsiniz.",
       "<strong>Etkinlik</strong>: kaydın üçüncü sekmesi, kayıt var olduğu sürece neyin değiştiğini ve kimin değiştirdiğini en yeniden başlayarak listeler. Bir değişiklik artık açamayacağınız bir şeyi adlandırıyorsa liste orada durur ve bunu söyler."
     ]
   },
   "checklist": {
     "title": "Kontrol listeleri",
     "text": [
-      "Bir kontrol listesi, bir görevi adımlara böler; her adımda bulunanlar için yer vardır. Görev üzerinde çalışan kişiler ve ajanlar ilerledikçe adımları işaretler."
+      "Bir kontrol listesi, bir görevi adımlara böler; her adımda bulunanlar için yer vardır. Görev üzerinde çalışan kişiler ve ajanlar ilerledikçe adımları işaretler.",
+      "Salt okunur görevlerde kontrol listesini düzenleyemezsiniz. Liste yüklenmezse buradan yeniden deneyin. Liste oluşturulamazsa başlık alanda kalır.",
+      "Web’de kontrol listesi veya kontrol metni kaydedilemezse bir kutuyu işaretledikten sonra bile yeniden deneyebilirsiniz. Yeniden denemeden önce yeni adımın başlığını düzeltebilirsiniz."
     ],
     "steps": [
       "Görevi açın ve <strong>Kontrol listesi</strong> sekmesini seçin.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Kontroller bir görevi asla taşımaz: işaretlenmemiş kontrollerle de Tamamlandı’ya taşıyabilirsiniz. Bir belge bağlantısını seçtiğinizde belge Belgeler’de açılır ve burada dosya indirilebilir. Bir bağlantı, daha önce açamadığı bir belgeye kimseye erişim vermez.",
-      "Bir iş akışı daha katıdır. Bir Eval işaretsiz kalmışken bir görevi Done’a taşıyamaz; iş akışında bir nedenle izin verilmediyse. Bu neden göreve yazılır. Canlı siteyi denetleyen Eval’ler, geçene kadar görevi herkes için Done dışında tutar. <live>Live verification</live> bunların nasıl kurulacağını açıklar."
+      "Bir iş akışı daha katıdır. Bir Eval işaretsiz kalmışken bir görevi Done’a taşıyamaz; iş akışında bir nedenle izin verilmediyse. Bu neden göreve yazılır. Canlı siteyi denetleyen Eval’ler, geçene kadar görevi herkes için Done dışında tutar. <live>Live verification</live> bunların nasıl kurulacağını açıklar.",
+      "Kontroller yüklenmezse Yeniden dene’yi seçin. Web’de kontrol eklenemezse yeniden denemeden önce başlığı veya yöntemi değiştirebilirsiniz. Web sürümünde bir bağlantı kaydedilemezse düzenleyiciyi yeniden açın, bağlantıyı düzeltin ve tekrar deneyin."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Bir görev <strong>Tamamlandı</strong> sütununa ulaştığında bitmiş sayılır.",
       "<strong>Yapılandır</strong> → <strong>Tamamlananların hepsini arşivle</strong> ya da <strong>Bir haftadan eski olanları arşivle</strong>, bitmiş görevleri Tamamlandı’dan çıkarır. Bitmiş olarak kalırlar ve <strong>Arşivlenmişleri göster</strong> ile geri gelirler; oradaki <strong>Arşivden çıkar</strong> birini geri getirir.",
-      "Bir görevin altındaki <strong>Görevi iptal et</strong>, onu panodan kaldırır. İptal edilmiş ya da başarısız olmuş bir görev <strong>Geri yükle</strong> ile geri konabilir."
+      "Bir görevin altındaki <strong>Görevi iptal et</strong>, onu panodan kaldırır. İptal edilmiş ya da başarısız olmuş bir görev <strong>Geri yükle</strong> ile geri konabilir. Başarısız görevler yeniden Devam ediyor durumuna geçer. Tamamlanmış bir görevi iptal etmek için önce etkin bir sütuna taşıyın."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epik, aynı panodaki diğer görevleri tutan bir görevdir; böylece daha büyük bir iş tek parça olarak izlenebilir. Bir tür ya standart bir görev ya da bir epiktir; tür oluşturulurken seçilir."
     ],
     "items": [
-      "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin.",
-      "Bir epik, <strong>Bu epikteki görevler</strong> ve bunların kaçının tamamlandığını gösterir. <strong>Görev ekle</strong>, içinde yeni bir görev oluşturur; <strong>Mevcut olanı ekle…</strong>, panoda zaten bulunan bir görevi getirir.",
-      "Bir epik başka bir epiğin içinde olamaz."
+      "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin. En az iki karakter veya bir bilet numarası girin, ardından yeni sonuçlar arasından seçim yapın.",
+      "Bir epik, <strong>Bu epikteki görevler</strong> ve bunların kaçının tamamlandığını gösterir. <strong>Görev ekle</strong>, içinde yeni bir görev oluşturur; <strong>Mevcut olanı ekle…</strong>, panoda zaten bulunan bir görevi getirir. Görevler 25’er 25’er yüklenir. Sonraki sayfa yüklenmezse listenin sonunda yeniden deneyin. Bir görevi yukarı veya aşağı taşımak için yanındaki okları kullanın ya da telefonunuzda görevin menüsünü açın.",
+      "Bir epik başka bir epiğin içinde olamaz. Başarısız olan, iptal edilen veya arşivlenen bir epiğe görev ekleyemezsiniz."
     ]
   },
   "dependencies": {
     "title": "Bağımlılıklar",
     "text": [
-      "Bağımlılık, bir görevin başka bir görevi beklediğini belirtir. Bir görev birkaç göreve bağlı olabilir ve birkaç görev de ona bağlı olabilir; ekibinizin farklı projeleri arasında da."
+      "Bağımlılık, bir görevin başka bir görevi beklediğini belirtir. Bir görev birkaç göreve bağlı olabilir ve birkaç görev de ona bağlı olabilir; ekibinizin farklı projeleri arasında da.",
+      "Arama sonuçlarında her görevin panodaki sütunu gösterilir. Görev hiçbir sütunda değilse durumu görünür. Bağımlılık eklenemezse arama penceresi açık kalır ve nedeni gösterir."
     ],
     "steps": [
       "Görevi açın ve <strong>Şunlara bağlı</strong> bölümünü bulun.",
-      "<strong>Bağımlılık ekle</strong>’yi seçin, başlık veya numarayla arayın ve bir görev seçin. Her biri için yineleyin.",
+      "<strong>Bağımlılık ekle</strong>’yi seçin, başlık veya numarayla arayın ve bir görev seçin. Her biri için yineleyin. Arama başarısız olursa metni yeniden yazmadan tekrar deneyebilirsiniz.",
       "Birini kaldırmak için yanındaki <strong>Kaldır</strong>’ı seçin (telefonda çarpı işareti)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiketler",
     "text": [
-      "Etiketler, görevleri sıralamak için kullanılan işaretlerdir: bir mağaza, bir müşteri, bir ekip. Panoya aittirler. Bir görevden ekleyin ya da <strong>Pano ayarları…</strong> → <strong>Etiketler</strong> bölümünde <strong>Yeni etiket</strong> ile ekleyin; her biri orada yeniden adlandırılabilir, yeniden renklendirilebilir ya da silinebilir."
+      "Etiketler, görevleri sıralamak için kullanılan işaretlerdir: bir mağaza, bir müşteri, bir ekip. Panoya aittirler. Bir görevden ekleyin ya da <strong>Pano ayarları…</strong> → <strong>Etiketler</strong> bölümünde <strong>Yeni etiket</strong> ile ekleyin; her biri orada yeniden adlandırılabilir, yeniden renklendirilebilir ya da silinebilir. Web’de bir kayıtta yeni etiket oluşturmadan önce adın bir bölümünü yazarak panodaki etiketleri arayın. Taslağınızdaki bir etiket artık kullanılamıyorsa görevi oluşturmadan önce etiketi kaldırın. Telefonda kaydın etiketlerini açın ve ilk etiket için bir ad yazın. Web’de bir etiket seçin veya oluşturmak için Enter tuşuna basın, ardından sıradaki adı yazın. Başka bir alana geçtiğinizde liste kapanır."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Bir seçim için seçenekleri ekleyin. Değeri panoda görmek için <strong>Kartta göster</strong>’i açın."
     ],
     "after": [
-      "Bir alanın türü var olduktan sonra değiştirilemez; bunun yerine yeni bir alan ekleyin. Bir alanı silmek, değerini projedeki her görevden kaldırır."
+      "Bir alanın türü var olduktan sonra değiştirilemez; bunun yerine yeni bir alan ekleyin. Bir alanı silmek, değerini projedeki her görevden kaldırır. Kullanımdan kaldırılan bir seçenek, siz silene veya değiştirene kadar kaydedildiği iş kayıtlarında görünür."
     ]
   },
   "agents": {

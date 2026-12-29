@@ -1,3 +1,6 @@
+import { focusManager, type QueryClient } from '@tanstack/react-query'
+import { executorKeys } from '../../src/facades/executors/keys'
+
 /**
  * Dev's New session over the fixture (docs/standards/dev-section.md →
  * "Starting a session"): what the computer offers its pairing owner, the start
@@ -18,9 +21,22 @@ export const STARTED_SESSION = '55555555-0000-4000-8000-000000000001'
 
 /** What the journey reads back: every start body sent, the reads, and the Close. */
 export const sessionStarts = {
-  bodies: [] as Array<Record<string, unknown>>, closes: [] as Array<Record<string, unknown>>, reads: 0,
+  bodies: [] as Array<Record<string, unknown>>, closes: [] as Array<Record<string, unknown>>, reads: 0, optionReads: 0,
 }
 Object.assign(window, { sessionStarts })
+
+let options = params.get('options')
+export const installSessionChoices = (client: QueryClient, executorId: string) => {
+  if (!options) return
+  // Hold the poll so only the manual refresh or the visible Retry consumes a response.
+  focusManager.setFocused(false)
+  Object.assign(window, {
+    refreshSessionChoices: (next: string) => {
+      options = next
+      return client.refetchQueries({ queryKey: executorKeys.sessionStartOptions(executorId), exact: true })
+    },
+  })
+}
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   headers: { 'content-type': 'application/json' }, status,
@@ -31,12 +47,24 @@ export const answerSessionStart = (url: string, init?: RequestInit): unknown => 
     ? json(404, { error: { code: 'EXECUTOR_NOT_FOUND', message: 'Executor not found.' } }) : undefined
   const executorId = url.split('/')[4] ?? ''
   if (url.endsWith('/coding-sessions/start-options')) {
-    return { data: start === 'ready' ? { rootNames: ['nessie', 'web'], unavailable: null,
+    sessionStarts.optionReads += 1
+    if (options === 'retry') {
+      options = 'ready'
+      return json(503, { error: { code: 'UNAVAILABLE', message: 'Fixture choices unavailable.' } })
+    }
+    if (options === 'offline') return { data: { rootNames: [], unavailable: 'computer_offline' } }
+    if (options === 'gone') return json(404, { error: { code: 'EXECUTOR_NOT_FOUND', message: 'Not found.' } })
+    const rootNames = options === 'removed' ? ['nessie'] : ['nessie', 'web']
+    return { data: start === 'ready' ? { rootNames, unavailable: null,
       ...(hasCatalog ? { modelCatalog: {
         configDigest: `sha256:${'c'.repeat(64)}`, checkedAt: new Date().toISOString(), providers: {
-          codex: { status: 'listed', models: [{ id: 'codex-fast', displayName: 'Codex Fast', selectable: true, isDefault: true }] },
-          claude: { status: 'listed', models: [{ id: 'claude-review', displayName: 'Claude Review',
-            description: 'For multi-file review', selectable: true, efforts: [{ level: 'high' }] }] },
+          ...(options === 'claude-only' ? {} : { codex: { status: 'listed', models: [
+            { id: 'codex-fast', displayName: 'Codex Fast', selectable: true, isDefault: true },
+          ] } }),
+          ...(options === 'codex-only' ? {} : { claude: { status: 'listed', models: [
+            { id: 'claude-review', displayName: 'Claude Review', isDefault: true,
+              description: 'For multi-file review', selectable: true, efforts: [{ level: 'high' }] },
+          ] } }),
         },
       } } : {}) }
       : { rootNames: [], unavailable: start } }

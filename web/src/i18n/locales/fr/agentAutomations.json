@@ -24,13 +24,13 @@
     "title": "Ce qui peut réveiller un agent",
     "items": [
       "<strong>Planification</strong> — une fois, à une heure donnée, ou selon une répétition comme <strong>En semaine à 9 h</strong>, dans le fuseau horaire de votre choix.",
-      "<strong>Intervalle</strong> — toutes les n minutes, à partir d’une première exécution choisie, éventuellement jusqu’à une heure d’arrêt <strong>Arrêter après</strong>.",
+      "<strong>Intervalle</strong> — toutes les n minutes, à partir d’une première exécution choisie, éventuellement jusqu’à une heure d’arrêt <strong>Arrêter après</strong>. Saisissez un nombre entier de minutes supérieur ou égal à 1. Lorsque vous modifiez l’intervalle, Nessie recalcule l’heure de la prochaine exécution. Modifier la description ne change pas cette heure.",
       "<strong>Événement</strong> — lorsqu’il se passe quelque chose dans Nessie, par exemple un changement d’état de tâche, la fin d’un flux de travail, un nouveau commentaire sur la page Facebook ou le compte Instagram de l’équipe, ou l’ouverture d’une newsletter par ses destinataires.",
       "<strong>Webhook</strong> : lorsqu’un autre service appelle Nessie avec la clé propre à ce déclencheur. Pour les données de personnes ou de services auxquels vous ne faites pas confiance, voir <untrusted>Trier les entrées non fiables</untrusted>.",
       "<strong>Modification de ticket</strong> — quand une personne attribue un ticket à l’agent ou le place dans une colonne de début de travail. Chaque ticket reçoit son propre fil de travail. Sa carte <strong>Ticket</strong> et ses nouvelles vont dans une conversation consacrée au projet : celle du propriétaire pour un agent privé, ou celle de la personne qui a lancé le travail pour un agent partagé.",
       "<strong>Modification de document</strong> — après l’enregistrement, par une personne, d’un document du projet que l’agent surveille. Il examine le changement dans un fil.",
       "<strong>E-mail reçu</strong> — lorsqu’un message arrive dans une boîte : <strong>Examiner l’e-mail</strong>, <strong>Préparer une réponse</strong> ou <strong>Répondre automatiquement</strong>.",
-      "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Exécuter maintenant</strong>."
+      "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Exécuter maintenant</strong>. Un déclencheur pour toute l’équipe utilise les droits de l’agent dans l’équipe. Un déclencheur privé utilise vos droits."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Ouvrez le compte de messagerie connecté. Dans <strong>Actions des dossiers</strong>, sélectionnez un ou plusieurs agents sous <strong>Agents pour la boîte de réception</strong>.",
       "Si la boîte de réception hérite de l’action, chaque agent sélectionné lit les nouveaux messages auxquels il a accès. Une action propre à la boîte de réception est prioritaire. Videz la liste pour rétablir l’action par défaut de la boîte aux lettres.",
       "Le propriétaire d’une boîte privée choisit ses lecteurs. Les administrateurs de l’équipe choisissent ceux d’une boîte partagée.",
-      "Les réponses automatiques nécessitent une autorisation distincte. Pour changer l’agent qui répond aux messages privés, arrêtez les réponses automatiques du déclencheur actuel et autorisez son remplaçant. Dans Clients, prenez en charge la conversation pour répondre, puis reprenez les réponses pour la rendre à l’agent."
+      "Les réponses automatiques nécessitent une autorisation distincte. Pour changer l’agent qui répond aux messages privés, arrêtez les réponses automatiques du déclencheur actuel et autorisez son remplaçant. Dans Clients, prenez en charge la conversation pour répondre, puis reprenez les réponses pour la rendre à l’agent. Si la vérification de l’autorisation échoue, vous pouvez réessayer sans la modifier."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Donnez-lui un <strong>Nom du déclencheur</strong>, par exemple « Contrôle de livraison du matin », puis, sous <strong>Type de déclencheur</strong>, choisissez <strong>Planification</strong>.",
       "Vérifiez le nom de l’agent en haut du formulaire et choisissez le <strong>Canal</strong> dans lequel il publie.",
       "Sous <strong>Mode de planification</strong>, choisissez <strong>Une seule fois</strong> et une heure sous <strong>Exécuter le</strong>, ou <strong>Cron</strong> pour une répétition.",
-      "Pour une répétition, choisissez une option sous <strong>Répétitions</strong> — <strong>Toutes les heures</strong>, <strong>Chaque jour à 9 h</strong>, <strong>En semaine à 9 h</strong>, <strong>Chaque lundi à 9 h</strong> ou <strong>Le 1er du mois à 9 h</strong> — puis vérifiez le <strong>Fuseau horaire</strong>. <strong>Avancé</strong> permet de définir n’importe quel autre rythme. La ligne sous les choix indique à quel moment il s’exécute.",
+      "Pour une répétition, choisissez une option sous <strong>Répétitions</strong> — <strong>Toutes les heures</strong>, <strong>Chaque jour à 9 h</strong>, <strong>En semaine à 9 h</strong>, <strong>Chaque lundi à 9 h</strong> ou <strong>Le 1er du mois à 9 h</strong> — puis vérifiez le <strong>Fuseau horaire</strong>. <strong>Avancé</strong> permet de définir n’importe quel autre rythme. La ligne sous les choix indique à quel moment il s’exécute. Si vous choisissez un préréglage, il remplace l’horaire personnalisé que vous avez saisi.",
       "Pour une vérification qui ne trouve généralement rien, activez <strong>Regrouper les exécutions silencieuses dans un seul message d’état</strong> : une exécution sans nouveauté modifie son dernier message au lieu d’en ajouter un.",
       "Si la planification se répète et que vous avez choisi le canal où il n’y a que vous et l’agent, elle y reçoit sa propre conversation, et le formulaire indique <strong>Ses mises à jour apparaîtront dans une conversation à part.</strong> Ouvert depuis l’onglet <strong>Déclencheurs</strong> d’une conversation autre que la conversation principale de l’agent, le formulaire propose aussi <strong>Publier plutôt dans cette conversation</strong>.",
       "Appuyez sur <strong>Créer le déclencheur</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Lancer, suspendre ou corriger un déclencheur",
     "items": [
-      "<strong>Exécuter maintenant</strong> le démarre aussitôt ; appuyez sur le nom du déclencheur pour ouvrir sa page, où l’exécution apparaît sous <strong>Livraisons récentes</strong>.",
-      "<strong>Pause</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer. Si vous mettez en pause un déclencheur de document, les vérifications en attente ne démarrent pas. Lorsqu’une planification arrive à son terme, sa dernière exécution prévue peut encore avoir lieu.",
+      "<strong>Exécuter maintenant</strong> le démarre aussitôt ; appuyez sur le nom du déclencheur pour ouvrir sa page, où l’exécution apparaît sous <strong>Livraisons récentes</strong>. Vous ne pouvez pas appuyer de nouveau sur le bouton pendant le traitement de la demande. La page du déclencheur affiche le résultat de votre dernière action.",
+      "<strong>Pause</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer. Si vous mettez en pause un déclencheur de document, les vérifications en attente ne démarrent pas. Lorsqu’une planification arrive à son terme, sa dernière exécution prévue peut encore avoir lieu. Si le canal enregistré est indisponible, il reste sélectionné jusqu’à ce que vous en choisissiez un autre.",
       "Une planification à exécution unique passe sous <strong>Terminées</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, utilisez le filtre <strong>Terminés</strong> pour afficher les déclencheurs terminés auxquels vous avez accès.",
       "Supprimer un déclencheur de tickets arrête l’automatisation et conserve l’historique du travail. Utilisez <strong>Pause</strong> pour les autres déclencheurs qui ont un historique de livraisons. Après la reprise, ouvrez un ticket déjà attribué et choisissez <strong>Exécuter</strong> à côté du déclencheur. Les attributions faites pendant la pause ne lancent pas le travail automatiquement.",

@@ -1,5 +1,5 @@
 import type { FinanceClientBinding, FinanceClientRef, FinanceClientRoleCapability,
-  FinanceClientCapabilities, FinanceClientResolution } from '@nessie/schemas'
+  FinanceClientCapabilities, FinanceClientPage, FinanceClientResolution, FinanceClientRole } from '@nessie/schemas'
 import { FinanceClientRefSchema } from '@nessie/schemas'
 
 export const financeClientPath = (ref: FinanceClientRef): string =>
@@ -39,18 +39,28 @@ export const FINANCE_CLIENT_LEASE_MS = 30_000
 export const financeLeaseValid = (receivedAt: number, now: number, minimum: number): boolean =>
   receivedAt >= minimum && now >= receivedAt && now - receivedAt < FINANCE_CLIENT_LEASE_MS
 
-/** Shared admission check for current CRM presentation; saved document names never enter it. */
-export const currentFinanceClient = (reference: FinanceClientRef,
-  source: Extract<FinanceClientCapabilities, { state: 'ready' }>, resolved: FinanceClientResolution): boolean => {
-  const role = source.roles.find(item => item.state === 'ready'
-    && item.nativeObjectId === reference.nativeObjectId)
+type Ready = Extract<FinanceClientCapabilities, { state: 'ready' }>
+
+const currentDirectory = (source: Ready, result: FinanceClientPage | FinanceClientResolution) =>
+  sameFinanceBinding(result.binding, source.binding)
+  && result.provenance.authorityVersion === source.provenance.authorityVersion
+  && result.provenance.catalogSchemaVersion === source.provenance.catalogSchemaVersion
+
+const currentRecord = (source: Ready, client: FinanceClientResolution['client']) => {
+  const reference = client.reference
+  const role = source.roles.find(item => item.state === 'ready' && item.nativeObjectId === reference.nativeObjectId)
   return reference.organizationId === source.binding.organizationId && reference.teamId === source.binding.teamId
     && reference.provider === source.binding.provider
     && reference.authorityBindingId === source.binding.authorityBindingId
-    && sameFinanceBinding(resolved.binding, source.binding)
-    && sameFinanceReference(resolved.client.reference, reference)
-    && resolved.provenance.authorityVersion === source.provenance.authorityVersion
-    && resolved.provenance.catalogSchemaVersion === source.provenance.catalogSchemaVersion
-    && role?.state === 'ready' && role.role === resolved.client.role
-    && role.schemaVersion === resolved.client.schemaVersion
+    && role?.state === 'ready' && role.role === client.role && role.schemaVersion === client.schemaVersion
 }
+
+/** A changed directory is neither a pending read nor a successful empty search. */
+export const currentFinanceClientPage = (role: FinanceClientRole, source: Ready, page: FinanceClientPage): boolean =>
+  currentDirectory(source, page) && page.records.every(record => record.role === role && currentRecord(source, record))
+
+/** Shared admission check for current CRM presentation; saved document names never enter it. */
+export const currentFinanceClient = (reference: FinanceClientRef,
+  source: Ready, resolved: FinanceClientResolution): boolean =>
+  currentDirectory(source, resolved) && sameFinanceReference(resolved.client.reference, reference)
+    && currentRecord(source, resolved.client)

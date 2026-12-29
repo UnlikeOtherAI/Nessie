@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../shared/Dialog'
+import { FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 
@@ -14,6 +15,8 @@ import { Input } from '../../shared/FormControls'
  * reachable forever, and that is the whole of this feature's safety story.
  */
 export const VersionNameDialog = ({
+  error,
+  maxLength,
   onClose,
   onSubmit,
   open,
@@ -22,6 +25,8 @@ export const VersionNameDialog = ({
   testId,
   title,
 }: {
+  error?: string
+  maxLength?: number
   onClose: () => void
   onSubmit: (changeComment: string) => void
   open: boolean
@@ -48,7 +53,7 @@ export const VersionNameDialog = ({
         data-testid={testId}
         onSubmit={(event) => {
           event.preventDefault()
-          onSubmit(comment.trim() || 'named version')
+          if (!pending) onSubmit(comment.trim() || t('untitledVersion'))
         }}
       >
         <FormField
@@ -56,12 +61,15 @@ export const VersionNameDialog = ({
           label={t('comment')}
         >
           <Input
+            disabled={pending}
+            maxLength={maxLength}
             onChange={(event) => setComment(event.target.value)}
             placeholder={t('versionNameExample')}
             ref={inputRef}
             value={comment}
           />
         </FormField>
+        <FormError>{error}</FormError>
         <div className="flex justify-end gap-2">
           <button
             className="admin-button admin-button-secondary"

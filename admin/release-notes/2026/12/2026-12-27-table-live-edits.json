@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Table edits stay with the right row",
+  "changes": [
+    "If someone moves a row while you type, your edit follows it. If they change the row first, you can review their change before choosing Use mine.",
+    "A selected block moves with its cells. If a refresh splits the block or removes a cell, the selection clears so Delete and paste cannot change a different record."
+  ]
+}

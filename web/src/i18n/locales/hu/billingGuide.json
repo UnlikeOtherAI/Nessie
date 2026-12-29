@@ -11,7 +11,7 @@
     "steps": [
       "Szervezeti tulajdonosként vagy adminisztrátorként nyisd meg a <strong>Jóváírások és számlázás</strong> menüt. Ha a rendszer kéri, állítsd be a <strong>Számlázási régió</strong> értékét. Ez beállítja a pénznemet, és később nem módosítható.",
       "A <strong>Saját csomagod</strong> résznél ellenőrizd az árat, a külön felszámított tételeket és a végrehajtható műveleteket. Ha a rendszer <strong>Megvásárolandó helyek</strong> számát kéri, folytatás előtt add meg a helyek számát.",
-      "Kövesd az elérhető fizetési műveletet kártya hozzáadásához vagy a fizetés jóváhagyásához. Visszatéréskor várd meg, amíg a Nessie ellenőrzi a fizetést. Ha újabb ellenőrzésre van szükség, használd az <strong>Újraellenőrzés</strong> lehetőséget."
+      "Kövesd az elérhető fizetési műveletet kártya hozzáadásához vagy a fizetés jóváhagyásához. Visszatéréskor várd meg, amíg a Nessie ellenőrzi a fizetést. Ha újabb ellenőrzésre van szükség, használd az <strong>Újraellenőrzés</strong> lehetőséget. Ha az ellenőrzés sikertelen, a korábbi fizetési útmutató eltűnik. Ha csak az egyenleg frissítése sikertelen, a fizetési visszaigazolás továbbra is látható."
     ],
     "after": [
       "Ha a Nessie App Store-verzióját használod, a fizetéshez nyisd meg a csapatodat webböngészőben."
@@ -41,6 +41,7 @@
     "title": "Előre fizetett használat",
     "text": [
       "A jóváírások mérhető munkát, például MI-használatot és felhőböngészőket fizetnek. Fizetős munka megkezdése előtt ellenőrizd a <strong>Jóváírás-egyenleg</strong> értékét. A telefonszámok külön előfizetéshez tartoznak. A saját szolgáltatói fiókjaid és helyi modelljeid saját finanszírozást használnak.",
+      "Ha elfogynak a tokenek, a számlázásért felelős személy krediteket adhat hozzá. Az App Store-ból letöltött verziókban a csevegésben megjelenő értesítésből elérheti az ügyfélszolgálatot.",
       "Ha elfogynak a jóváírások, a jóváírást igénylő munka szünetel. Ahol felajánlja a rendszer, használd a <strong>Jóváírás kérése</strong> lehetőséget a számlázási kezelő értesítéséhez, vagy keresd meg a csapat adminisztrátorát. Amint újra van jóváírás, próbáld meg magad újra a műveletet."
     ]
   },

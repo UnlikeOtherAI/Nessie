@@ -1,5 +1,8 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
-import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import {
+  DeepTestProjectsResponseSchema, EntityRelatedResponseSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema,
+  PendingMandatoryActionSchema, TICKET_DOCUMENT_LINK, TIME_ZONE_SETTING_KEY, TimeZoneSettingSchema,
+} from '@nessie/schemas'
 
 const { ids } = createMailFixtures()
 
@@ -92,19 +95,24 @@ export const installDocumentFixtures = async (
     liveUpdates = false, projectDocuments = false } = {},
 ) => {
   const shell = createMailFixtures()
-  const sharedDoc = { ...page(sharedDocId, 'Shared handover', 'document', null), spaceId: sharedSpaceId }
+  const sharedByUserId = '00000000-0000-4000-8000-000000000107'
+  const sharedDoc = { ...page(sharedDocId, 'Shared handover', 'document', null),
+    createdBy: sharedByUserId, spaceId: sharedSpaceId }
+  sharedDoc.latestVersion.authorId = sharedByUserId
   const sharedHome = { spaceId: sharedSpaceId, spaceName: 'My Docs', rootKind: 'personal',
     projectId, projectName: null, ownerAgentId: null, parentPath: [] }
   const sharedRow = { id: sharedDoc.id, kind: 'document', title: sharedDoc.title, status: sharedDoc.status,
     createdBy: sharedDoc.createdBy, createdAt: stamp, updatedAt: stamp,
     home: sharedHome, indexing: { state: 'not_applicable' }, mime: null, sizeBytes: null,
-    sharedAt: stamp, sharedByUserId: '00000000-0000-4000-8000-000000000107', access: 'view' }
+    sharedAt: stamp, sharedByUserId, access: 'view' }
+  const received = { active: includeShared, page: sharedDoc, row: sharedRow }
   const archive = { ...page(archiveId, 'Photos.tar.gz', 'file', nestedId), latestVersion: {
     ...page(archiveId, '', 'file', nestedId).latestVersion, body: null, attachmentId: archiveId,
   } }
   const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
   const scopedSpaces = structuredClone(spaces)
-  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null }
+  const readerReads = { deepTestProjects: 0, mandatory: 0, timeZone: 0, ticketDocuments: new Set() }
+  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null, received, readerReads }
   const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
   if (projectDocuments) Object.assign(visibleSpace, {
     name: 'Hotel operations — Documents', metadata: { projectDocuments: true },
@@ -124,9 +132,50 @@ export const installDocumentFixtures = async (
     if (!live) window.WebSocket = QuietWebSocket
   }, liveUpdates)
   await context.route('**/api/**', async (route, request) => {
-    const path = new URL(request.url()).pathname
+    const { pathname: path, search, searchParams: params } = new URL(request.url())
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
+    const method = request.method()
+    if (method === 'GET' && path === '/api/v1/integrations/mandatory-actions' && !search) {
+      readerReads.mandatory++
+      return json(PendingMandatoryActionSchema.array().parse([]))
+    }
+    // A project permalink also mounts ProjectsSidebarNav for this member.
+    if (method === 'GET' && path === '/api/v1/integrations/deeptest/projects' && !search) {
+      readerReads.deepTestProjects++
+      return json(DeepTestProjectsResponseSchema.parse({
+        locked: false, projects: [], waiting: [], people: [],
+      }))
+    }
+    if (path === '/api/v1/workflows/settings/scoped'
+      && params.getAll('keys').some(keys => keys.split(',').includes(TIME_ZONE_SETTING_KEY))) {
+      // The shared mail fixture otherwise answers every scoped read with [].
+      // This reader has chosen a zone, so the shell has no device zone to PUT.
+      if (method !== 'GET' || params.size !== 3 || params.get('keys') !== TIME_ZONE_SETTING_KEY
+        || params.get('scope') !== 'user' || params.get('teamId') !== ids.team) {
+        shell.unhandled.push({ method, pathname: path, search })
+        return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST', message: 'Unexpected zone query' } } })
+      }
+      readerReads.timeZone++
+      return json({ settings: [{
+        key: TIME_ZONE_SETTING_KEY, value: TimeZoneSettingSchema.parse({ timeZone: 'UTC' }),
+        setAtScope: 'user', lockedAtScope: null, canEdit: true, lockedHere: false,
+      }] })
+    }
+    const tickets = TICKET_DOCUMENT_LINK.inverse
+    if (method === 'GET' && path === '/api/v1/messaging/related' && params.size === 3
+      && params.get('kind') === 'document' && params.get('links') === tickets.id) {
+      const id = params.get('id')
+      const source = [...listedPages, otherPage, agentPage, ...(received.active ? [sharedDoc] : [])]
+        .find(item => item.kind === 'document' && item.id === id)
+      if (source) {
+        readerReads.ticketDocuments.add(id)
+        return json(EntityRelatedResponseSchema.parse({
+          seed: { kind: 'document', id },
+          groups: [{ group: tickets.id, state: 'empty', labelKey: tickets.labelKey }],
+        }))
+      }
+    }
     if (includeArchive && path === `/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/archive`) {
       return json({ tooLarge: false, entries: [
         { name: 'Photos/', size: 0, compressedSize: 0, isDirectory: true, isText: false },
@@ -153,22 +202,28 @@ export const installDocumentFixtures = async (
       myDocuments: personalSpace, projects: projectDocuments ? [{
         projectId, projectName: 'Hotel operations', space: visibleSpace,
       }] : [],
-      shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])],
+      shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])]
+        .filter(entry => !entry.deletedAt),
       agentHomes: [agentSpace],
-      agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: includeShared ? 1 : 0,
+      agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: received.active ? 1 : 0,
     })
-    if (includeShared && path === '/api/v1/knowledge/shared-with-me') return json([sharedRow], { ...meta, total: 1 })
-    if (includeShared && path === `/api/v1/knowledge/directory/pages/${sharedDocId}`) {
+    if (includeShared && path === '/api/v1/knowledge/shared-with-me') {
+      return received.active ? json([sharedRow], { ...meta, total: 1 }) : json([], meta)
+    }
+    if (received.active && path === `/api/v1/knowledge/directory/pages/${sharedDocId}`) {
       return json({ page: documentListing([sharedDoc])[0], home: sharedHome, listInSpace: false, shared: sharedRow })
     }
-    if (includeShared && path === `/api/v1/knowledge/pages/${sharedDocId}`) return json(sharedDoc)
+    if (received.active && path === `/api/v1/knowledge/pages/${sharedDocId}`) return json(sharedDoc)
     if (path === '/api/v1/knowledge/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
-        ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
+        ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)].filter(entry => !entry.deletedAt)
       return json(listed, { ...meta, total: listed.length })
     }
     if (path === '/api/v1/knowledge/my-docs') return json({ spaceId: personalSpace.id })
     if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return json(visibleSpace)
+    if (scopedSpaces[1].deletedAt && path.startsWith(`/api/v1/knowledge/spaces/${otherSpaceId}`)) {
+      return route.fulfill({ status: 404, json: { error: { code: 'KNOWLEDGE_SPACE_NOT_FOUND' } } })
+    }
     const foundSpace = [visibleSpace, personalSpace, ...scopedSpaces.slice(1)]
       .find((entry) => path === `/api/v1/knowledge/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)

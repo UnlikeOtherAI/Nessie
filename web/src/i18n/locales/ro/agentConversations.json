@@ -16,8 +16,9 @@
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
-      "În propria ta listă de conversații cu un agent, <strong>În curs</strong> se află deasupra <strong>Chaturi</strong>. Acolo sunt conversațiile în care publică rutinele și lucrul la tichete. Conversația principală a agentului este cea care poartă numele agentului.",
+      "În propria ta listă de conversații cu un agent, <strong>În curs</strong> se află deasupra <strong>Chaturi</strong>. Acolo sunt conversațiile în care publică rutinele și lucrul la tichete. Conversația principală a agentului este cea care poartă numele agentului. Când se schimbă numele agentului, conversația principală afișează noul nume. Numele alese de tine rămân la fel. Caută numele afișat pentru a găsi conversația în secțiunea Canale.",
       "Pe pagina unui agent, <strong>Deschide conversația</strong>.",
+      "Pentru a vedea conversații mai vechi între agenți, deschide <strong>Avansat</strong> → <strong>Activitate</strong> pe pagina agentului și alege <strong>Arată mai multe</strong>. Dacă nu se încarcă, încearcă din nou din listă.",
       "Într-un canal, scrieți <strong>@</strong> și numele agentului.",
       "Pentru a apela un agent, deschideți conversația cu el în echipa selectată și apăsați butonul de apel. Pentru a salva transcrierea, aveți nevoie de permisiunea de a publica în conversația respectivă.",
       "<strong>Starred</strong> arată persoanele, agenții și camerele la care aveți acces în echipa selectată.",
@@ -31,7 +32,7 @@
       "Deschideți agentul din meniu sau apăsați <strong>Deschide conversația</strong> pe pagina lui.",
       "Pagina de deschidere a agentului are o casetă de mesaj. Scrieți în ea ce aveți nevoie, așa cum ați scrie unui coleg, și atașați fișiere dacă ajută. Pe calculator puteți începe să scrieți imediat ce se deschide pagina; pe telefon, caseta se află în partea de jos a ecranului. În Safari pe iPhone, atinge câmpul de mesaj pentru a deschide tastatura. Nivelul de mărire al paginii rămâne același.",
       "Trimiteți mesajul pentru a începe conversația. Începeți una nouă când schimbați subiectul. Pentru a continua cu același context, redeschideți conversația anterioară și menționați mesajul sau fișierul pe care doriți să îl folosească agentul.",
-      "Sau apăsați o întrebare de sub <strong>Încercați să întrebați</strong> ca să o trimiteți ca prim mesaj. Până vorbiți cu agentul, el oferă o singură întrebare; după aceea, trei, alese din conversațiile dvs. recente cu el.",
+      "Sau apăsați o întrebare de sub <strong>Încercați să întrebați</strong> ca să o trimiteți ca prim mesaj. Până vorbiți cu agentul, el oferă o singură întrebare; după aceea, trei, alese din conversațiile dvs. recente cu el. În versiunea web, dacă schimbați conversația în timpul trimiterii întrebării, veți rămâne în conversația aleasă.",
       "Ca să continuați un subiect mai vechi, alegeți conversația lui din listă. <strong>Conversație nouă</strong> din listă deschide una goală.",
       "Agentul răspunde în conversație. Starea lui apare în listă, lângă fiecare conversație.",
       "Poți ieși cât timp agentul îți cercetează întrebarea. Răspunsul rămâne aici chiar dacă dezactivezi notificările. Continuă în chat sau sună agentul dacă este disponibil butonul de apel."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Instrumentul trimite o cerere POST cu text simplu sau cu JSON, de exemplu <code>{\"text\": \"Deploy finished\"}</code>. Un conținut fără câmpul <code>text</code> sau <code>content</code> este afișat ca JSON-ul trimis.",
-      "<strong>New address</strong> oprește imediat adresa veche. <strong>Delete</strong> elimină webhookul și păstrează mesajele pe care le-a publicat.",
+      "<strong>New address</strong> oprește imediat adresa veche. <strong>Delete</strong> elimină webhookul și păstrează mesajele pe care le-a publicat. Redenumirea nu schimbă adresa. După ștergere, adresa și comanda de testare nu se mai afișează.",
       "Oricine poate modifica canalul poate adăuga până la zece webhookuri. Într-un canal în care publică doar administratorii, doar ei pot face asta.",
       "Mesajele de la un webhook poartă eticheta <strong>webhook</strong>, nu menționează pe nimeni și nu pornesc niciun agent. Un agent întrebat despre un astfel de mesaj îl citește ca pe o informație de la un instrument, niciodată ca pe o instrucțiune."
     ]
@@ -82,7 +83,7 @@
       "Pentru a schimba agenții care pot răspunde, un proprietar sau administrator al organizației deschide <strong>Detalii</strong> → <strong>Agenți</strong>. Persoanele dintr-un mesaj direct rămân aceleași. Începeți un canal dacă trebuie să aduceți mai multe persoane în discuție.",
       "Dacă ești membru al canalului, deschide <strong>Detalii</strong> → <strong>Agenți</strong> → <strong>Adaugă asistentul meu</strong> pentru a-ți adăuga asistentul personal. Ceilalți membri îi pot pune întrebări despre conversația comună. Documentele tale private rămân private. Selectează <strong>Eliminați din canal</strong> lângă asistent pentru a-l scoate din canal. Dacă are nevoie de o nouă autorizare, scoate-l și adaugă-l din nou.",
       "Pentru a reduce zgomotul unei conversații aglomerate, deschideți <strong>Detalii</strong> → <strong>Notificări</strong> și activați <strong>Dezactivați notificările pentru această conversație</strong>. Mențiunile dvs. apar în continuare în alerte.",
-      "Pentru a da conversației un nume pe care să îl găsiți mai târziu, alegeți <strong>Redenumiți</strong> din antet. Opțiunea este disponibilă persoanei care a început conversația și celor care îi pot gestiona canalul. Pentru a redenumi canalul în sine, deschideți <strong>Detalii</strong> → <strong>General</strong>."
+      "Pentru a da conversației un nume pe care să îl găsiți mai târziu, alegeți <strong>Redenumiți</strong> din antet. Opțiunea este disponibilă persoanei care a început conversația și celor care îi pot gestiona canalul. Pentru a redenumi canalul în sine, deschideți <strong>Detalii</strong> → <strong>General</strong>. Pe web, apasă Enter sau activează alt control pentru a salva titlul. Dacă salvarea nu reușește, revino la titlu și încearcă din nou. Esc anulează modificările nesalvate. Pe telefon, introdu un alt titlu de cel mult 80 de caractere și atinge <strong>Salvează</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Dacă muți o întâlnire în calendar, verificările programate rămân neschimbate.",
       "Unele rutine funcționează ca înainte: un webhook setat pe <strong>Date de intrare nesigure</strong>, un eveniment care deschide un fir pentru fiecare postare, tichet sau alt subiect și o programare care publică doar când conversația ei are ceva nou.",
       "Conversația apare sub <strong>În curs</strong> imediat ce rutina spune ceva prima dată. O rulare care nu publică nimic nu o adaugă și nu o mută mai sus.",
-      "<strong>În curs</strong> arată cele mai recent active cinci conversații, fiecare cu un semn pentru ce publică acolo, și o păstrează la vedere pe cea deschisă. <strong>Arată mai multe</strong> le arată pe cele mai vechi.",
+      "<strong>În curs</strong> arată cele mai recent active cinci conversații, fiecare cu un semn pentru ce publică acolo, și o păstrează la vedere pe cea deschisă. <strong>Arată mai multe</strong> le arată pe cele mai vechi. Dacă actualizările mai vechi nu se încarcă, încearcă din nou în această secțiune.",
       "Dacă tu configurezi rutina, conversația îi poartă numele. Altfel, poartă numele tipului de actualizări, de exemplu <strong>Actualizări programate</strong>; la fel se întâmplă cu un declanșator de e-mail pe orice agent în afară de asistentul tău personal și cu o regulă setată în setările de e-mail ale unei căsuțe poștale. O poți redenumi.",
       "Spune „postează aici” ca o rutină să rămână în chatul în care ai cerut-o; acel chat apare apoi sub <strong>În curs</strong>. Dacă spui asta în conversația principală a agentului, rutina rămâne acolo, iar conversația principală nu apare sub <strong>În curs</strong>. Un memento unic revine în chatul în care l-ai cerut.",
       "Fluxurile de lucru, înregistrările CRM urmărite și alertele despre abonații la newsletter funcționează la fel: o conversație pentru fiecare flux de lucru, una pentru toate înregistrările urmărite și una pentru abonații la newsletter.",
-      "Deschide orice conversație cu agentul în afară de conversația lui principală și alege <strong>Declanșatoare</strong> ca să vezi ce publică acolo. Poți citi declanșatoarele configurate de tine; doar un proprietar sau un administrator al organizației le poate schimba în acea filă. Ca să schimbi sau să oprești o programare pe care i-ai cerut-o agentului, cere-i agentului. Tot restul care publică acolo apare sub <strong>Publică aici și</strong>, doar după tip când nu ai voie să-l citești."
+      "Deschide orice conversație cu agentul în afară de conversația lui principală și alege <strong>Declanșatoare</strong> ca să vezi ce publică acolo. Poți citi declanșatoarele configurate de tine; doar un proprietar sau un administrator al organizației le poate schimba în acea filă. Ca să schimbi sau să oprești o programare pe care i-ai cerut-o agentului, cere-i agentului. Tot restul care publică acolo apare sub <strong>Publică aici și</strong>, doar după tip când nu ai voie să-l citești. În aplicația mobilă, în <strong>Finalizate</strong>, vedeți rezultatul ultimei rulări a fiecărui declanșator. Alegeți <strong>Încarcă mai multe</strong> pentru înregistrări mai vechi."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Urmăriți-l cum lucrează",
-    "text": "Cât timp lucrează un agent, un balon de la capătul conversației arată numele lui și ultimul său gând. Selectați-l ca să deschideți procesul de gândire: fiecare pas, instrument și rezultat de până acum. Pagina agentului arată același lucru sub <strong>Activitate</strong> → <strong>Chiar acum</strong>. Pe telefon sau tabletă, închideți fereastra de raționament pentru a reveni în același loc din conversație.",
+    "text": "Cât timp lucrează un agent, un balon de la capătul conversației arată numele lui și ultimul său gând. Selectați-l ca să deschideți procesul de gândire: fiecare pas, instrument și rezultat de până acum. Pentru a vedea apelurile recente către instrumente, deschide <strong>Avansat</strong> → <strong>Activitate</strong> → <strong>Jurnalul instrumentelor (tehnic)</strong> pe pagina agentului. Dacă jurnalul nu se încarcă, încearcă din nou. Pe telefon sau tabletă, închideți fereastra de raționament pentru a reveni în același loc din conversație.",
     "figureAlt": "Doi agenți la lucru: fiecare balon arată numele agentului, ultimul său gând și butoanele de pauză și de oprire",
     "figureCaption": "Balonul unui agent care lucrează, cu pauză și oprire."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Într-o conversație cu un agent, scrieți ce vreți și ce ar însemna că lucrul s-a terminat.",
       "Apăsați <strong>Stabilește obiectivul</strong> în caseta de mesaj, în loc de Trimite. Așa trimiteți mesajul ca obiectiv.",
-      "Urmăriți cardul obiectivului. Acesta arată starea, orice blocaj și ce trebuie să fie adevărat ca obiectivul să fie considerat încheiat.",
-      "Apăsați <strong>Pune pe pauză</strong> ca să-l țineți pe loc, <strong>Reia</strong> ca să continuați sau <strong>Oprește</strong> ca să-l încheiați. Cardul oferă doar ce se aplică.",
+      "Urmăriți cardul obiectivului. Acesta arată starea, orice blocaj și ce trebuie să fie adevărat ca obiectivul să fie considerat încheiat. Dacă o acțiune eșuează, eroarea apare pe card.",
+      "Apăsați <strong>Pune pe pauză</strong> ca să-l țineți pe loc, <strong>Reia</strong> ca să continuați sau <strong>Oprește</strong> ca să-l încheiați. Cardul oferă doar ce se aplică. Dacă acțiunea eșuează, Nessie verifică din nou obiectivul. Consultă cele mai recente detalii înainte de a încerca din nou. Cât timp se execută o acțiune asupra obiectivului, celelalte comenzi pentru acea sarcină nu sunt disponibile.",
       "Ca să schimbați obiectivul, cereți în aceeași conversație."
     ],
-    "ticket": "Pentru lucrul la un tichet, deschideți tichetul și apăsați <strong>Rulează ca obiectiv</strong> la lucrul agentului. Trebuie să aveți permisiunea de a edita tabla tichetului.",
+    "ticket": "Pentru lucrul la un tichet, deschideți tichetul și apăsați <strong>Rulează ca obiectiv</strong> la lucrul agentului. Trebuie să aveți permisiunea de a edita tabla tichetului. Starea obiectivului apare sub numele agentului. Dacă obiectivul nu se încarcă, încercați să îl încărcați din nou. Acest lucru nu îl repornește.",
     "states": [
       "<strong>Activă</strong>: agentul lucrează către el.",
       "<strong>În așteptare</strong>: așteaptă ceva, de exemplu un răspuns sau o aprobare.",
@@ -219,8 +220,8 @@
     "title": "Opriți o rulare",
     "steps": [
       "Apăsați butonul de oprire de pe balonul agentului din conversație sau din firul de răspunsuri ori de pe starea lui de pe pagina agentului. Balonul are și un buton de pauză.",
-      "Arată <strong>Se oprește…</strong> cât timp agentul termină pasul în care se află. Se oprește într-un punct sigur, nu în mijlocul unei acțiuni.",
-      "Ce a făcut deja rămâne în conversație. Când anunțul unei rulări oprite sau puse pe pauză oferă <strong>Continuă</strong>, agentul reia de unde s-a oprit."
+      "Arată <strong>Se oprește…</strong> cât timp agentul termină pasul în care se află. Se oprește într-un punct sigur, nu în mijlocul unei acțiuni. Dacă oprirea eșuează, verifică ce rulare este activă înainte de a încerca din nou. Butonul oprește doar rularea curentă.",
+      "Ce a făcut deja rămâne în conversație. Când anunțul unei rulări oprite sau puse pe pauză oferă <strong>Continuă</strong>, agentul reia de unde s-a oprit. Dacă execuția a fost reluată, după ce apeși butonul apare o confirmare în locul lui."
     ],
     "busy": "Dacă serviciul de IA este prea ocupat ca să răspundă, agentul așteaptă și apoi continuă de unde rămăsese: întâi după un minut, apoi după pauze tot mai lungi, de până la cincisprezece minute. Între timp arată în continuare că lucrează. Apăsați butonul de oprire ca să-l încheiați imediat. Dacă așteptarea durează două ore, agentul vă spune asta o dată în conversație și continuă să aștepte.",
     "stalled": "Un agent se pune și singur pe pauză atunci când o sarcină lungă nu mai avansează: de trei ori la rând contextul său de lucru s-a umplut și a fost condensat fără să salveze nimic nou. Notificarea spune asta, iar <strong>Continuă</strong> sau un răspuns reiau sarcina.",
@@ -230,15 +231,15 @@
     "title": "Răspundeți la ce vă cere",
     "intro": "Înainte de o acțiune care necesită o persoană, agentul se oprește și publică un card în conversația în care lucrează. Cardul spune ce vrea să facă și de ce.",
     "steps": [
-      "Citiți cardul. Folosiți <strong>Afișați detaliile</strong>, atunci când este disponibil, pentru a inspecta ce dorește să facă agentul. Dacă solicită publicarea unui comentariu pe tichet cu capturi de ecran, verificați comentariul și imaginile înainte de aprobare.",
-      "Apăsați <strong>Aprobă</strong> ca să-l lăsați să continue. Pentru un e-mail, butonul este <strong>Trimite</strong>, sau <strong>Trimite e-mail</strong> când agentul l-a scris de la propria adresă. Agentul continuă de unde s-a oprit.",
+      "Citiți cardul. Folosiți <strong>Afișați detaliile</strong>, atunci când este disponibil, pentru a inspecta ce dorește să facă agentul. Dacă solicită publicarea unui comentariu pe tichet cu capturi de ecran, verificați comentariul și imaginile înainte de aprobare. Dacă o captură de ecran nu se încarcă, încearcă din nou. Poți aproba comentariul doar după ce apar toate capturile de ecran. Dacă previzualizarea nu se încarcă, încearcă din nou din fișă. Dacă schița a expirat, cere-i agentului să pregătească alta.",
+      "Apăsați <strong>Aprobă</strong> ca să-l lăsați să continue. Pentru un e-mail, butonul este <strong>Trimite</strong>, sau <strong>Trimite e-mail</strong> când agentul l-a scris de la propria adresă. Agentul continuă de unde s-a oprit. Dacă fișa nu confirmă publicarea comentariului, verifică în Linear înainte de a încerca din nou.",
       "Apăsați <strong>Anulați</strong> pentru a refuza acțiunea propusă. Dacă doriți o altă modificare, explicați-o în conversație pentru ca agentul să poată pregăti o propunere nouă."
     ],
     "notes": [
       "Fiecare card primește un singur răspuns. Un card la care nu răspunde nimeni expiră, iar nimic nu se întâmplă.",
       "Unele carduri oferă mai multe răspunsuri. Propunerea Agent Designer, de exemplu, are <strong>Acceptă</strong>, <strong>Editați</strong> și <strong>Refuză</strong>.",
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
-      "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
+      "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări. În timp ce se salvează regula, nu puteți trimite separat acest e-mail sau anula trimiterea lui.",
       "În Nessie nu există o listă separată de aprobări. Ele se află în conversația din care au pornit. Odată ce răspundeți, cardul rămâne și spune ce s-a hotărât. Pe web, cardul unui e-mail spune și cine a decis și când. Jurnalul de audit păstrează și decizia. Un program conectat poate enumera și decide aprobările care vă așteaptă, dacă i-ați permis; vedeți <connect>Conectați o aplicație</connect>.",
       "Răspundeți la un card de aprobare sau permisiune cu controalele de pe card. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card.",
       "Poți deschide pagina sau lista de sarcini din cardul de publicare chiar și după ce ai luat o decizie."
@@ -294,7 +295,7 @@
       "Deschideți conversația și alegeți <strong>Fișiere</strong> din rândul de file de deasupra mesajelor.",
       "Fișierele sunt afișate ca plăci, cele mai noi primele. O imagine se arată singură; orice alt fișier are o pictogramă pentru tipul lui. Numele fișierului este sub fiecare placă, iar numele complet apare când treceți cu indicatorul peste el.",
       "Apăsați o placă ca să deschideți fișierul. De acolo îl puteți <strong>Descărca</strong> sau <strong>Salva în Docs</strong>.",
-      "Când o conversație are mai multe fișiere decât încap pe o pagină, <strong>Următorul</strong> și <strong>Anterior</strong> de sub plăci trec între pagini."
+      "Când o conversație are mai multe fișiere decât încap pe o pagină, <strong>Următorul</strong> și <strong>Anterior</strong> de sub plăci trec între pagini. Dacă o pagină nu se încarcă, încearcă din nou sau revino la pagina anterioară."
     ],
     "notes": [
       "Pentru un agent, fila cuprinde fiecare conversație pe care ați avut-o cu el și firele lor de răspuns, nu doar conversația deschisă.",

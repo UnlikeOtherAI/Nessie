@@ -86,6 +86,7 @@
   "more_many": "{{count}} más",
   "more_other": "{{count}} más",
   "draft": "Borrador",
+  "draftJourneyNote": "Este desplazamiento es un borrador. Abre el turno para publicarlo con sus desplazamientos.",
   "draftNote": "Es un borrador. Nadie ha sido avisado, y no ocupa el tiempo de nadie hasta que se publique.",
   "leads": "Dirige",
   "drives": "Conduce",
@@ -219,6 +220,7 @@
     "done_one": "{{count}} turno copiado",
     "done_many": "{{count}} turnos copiados",
     "done_other": "{{count}} turnos copiados",
+    "unconfirmed": "Nessie no ha podido confirmar la copia en la semana del {{week}}. Comprueba si ya hay borradores en esa semana antes de volver a copiar.",
     "asDrafts": "Son borradores. Nadie ha sido avisado todavía."
   },
   "check": {
@@ -317,6 +319,7 @@
     "one": "Cliente",
     "gone": "Un cliente que ya no está",
     "find": "Buscar un cliente",
+    "failed": "No se han podido cargar algunos resultados de la búsqueda de clientes.",
     "none": "No hay ningún cliente con ese nombre."
   },
   "bookable": {

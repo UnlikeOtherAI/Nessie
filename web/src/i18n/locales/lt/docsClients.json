@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jei juodraštyje nurodyta, kad siunčiant bus bendrinamas dokumentas ar vaizdo įrašas iš <strong>Dokumentai</strong>, siuntimas ar planavimas sukuria nuorodą, kurią gali atidaryti bet kas. Norėdami nutraukti tos nuorodos veikimą, atidarykite <publicDocument>dokumento bendrinimo valdymą</publicDocument> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
+      "Jei dėl failo negalite išsiųsti el. laiško, pašalinkite jį iš juodraščio. „Nessie“ dar kartą patikrins likusius failus.",
       "Organizacijos savininkas ar administratorius parašo įmonės parašą, o jūs užpildote savo duomenis: žr. <emailAddresses>Nustatykite įmonės el. pašto adresus ir parašus</emailAddresses>.",
       "Jei pristatymas nepatvirtintas, prieš rašydami kitą laišką patikrinkite išsiųstus laiškus savo pašto tarnyboje.",
       "Jei juodraščio negalima saugiai redaguoti arba pakeitimas nepatvirtintas, prieš rašydami naują laišką patikrinkite juodraštį sistemoje „Gmail“.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendoriai šalia jūsų pokalbių",
     "items": [
-      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>, skirtus <strong>Jūsų dienos</strong>, <strong>Komanda</strong> ir <strong>Pamainos</strong>. Skyrius pradžioje suskleistas, o jūsų pasirinkimą šis įrenginys įsimena. Bendrinamas kalendorius rodo dalyvius.",
-      "Po kalendoriumi sąraše paaiškinama, ką reiškia kiekviena spalva.",
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>, skirtus <strong>Jūsų dienos</strong>, <strong>Komanda</strong> ir <strong>Pamainos</strong>. Skyrius pradžioje suskleistas, o jūsų pasirinkimą šis įrenginys įsimena. Bendrinamas kalendorius rodo dalyvius. Nauji įvykiai ir pamainos prasideda pasirinktą dieną. Savaitės ir sąrašo rodiniuose parenkama šiandiena, jei ji matoma, kitu atveju – pirmoji rodoma diena.",
+      "Žiniatinklio versijoje laisvas laikas rodomas, kai „Nessie“ patikrina, kada pasirinkti žmonės yra laisvi nurodytomis dienomis. Po kalendoriumi sąraše paaiškinama, ką reiškia kiekviena spalva. Planuodami susitikimą palaukite, kol bus įkelti komandos narių adresai. Tada patikrinkite svečių sąrašą ir pridėkite trūkstamus adresus.",
       "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių."
     ]
   },

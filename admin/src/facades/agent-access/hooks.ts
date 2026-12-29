@@ -3,9 +3,16 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { agentAccessKeys } from './keys'
 
+export const isInvalidMailboxSelection = (error: unknown) =>
+  error instanceof ApiClientError && error.code === 'MAILBOX_SELECTION_INVALID'
+
+export const isAuthorizationEnded = (error: unknown) =>
+  error instanceof ApiClientError && (error.code === 'PAIRING_ALREADY_DECIDED' || error.code === 'AUTHORIZATION_REQUEST_INVALID')
+
 const refreshChangedMailboxes = (client: QueryClient, error: unknown) => {
-  if (error instanceof ApiClientError && error.code === 'MAILBOX_SELECTION_INVALID') {
-    void client.invalidateQueries({ queryKey: agentAccessKeys.mailboxChoicesAll })
+  if (isInvalidMailboxSelection(error)) {
+    // Keep an expired list out of reach while its replacement is loading or fails.
+    void client.resetQueries({ queryKey: agentAccessKeys.mailboxChoicesAll })
   }
 }
 
@@ -232,4 +239,5 @@ export const useExpandProgramTeams = () =>
       agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId),
     ],
     mutationFn: (api, { credentialId, ...body }) => api.post(`/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/teams`, body),
+    onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
   })

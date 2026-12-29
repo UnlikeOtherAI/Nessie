@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep unread alerts in order after a refresh",
+  "changes": [
+    "A recent alert read on another device no longer reappears among older unread alerts. Load more continues from the refreshed list."
+  ]
+}

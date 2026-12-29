@@ -1,19 +1,39 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { MEETING_MAX_GUESTS, MeetingCreateSchema, type MeetingRefusal, type TeamCalendarRosterPerson } from '@nessie/schemas'
+import {
+  MEETING_MAX_GUESTS, MeetingCreateSchema, type MeetingAccess, type MeetingRefusal, type TeamCalendarRosterPerson,
+} from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { meetingRefusalOf, useScheduleMeeting, useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
+import {
+  meetingRefusalOf, useMeetingAccess, useScheduleMeeting, useTeamGuestAddresses,
+} from '../../../facades/team-calendar/meetings'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Dialog } from '../../shared/Dialog'
 import { Input, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
+import { QueryState } from '../../shared/QueryState'
 import { guestAddressesOf } from './calendar-address'
 import { dayKey } from './days'
 
 /** A local date and time as `<input type="datetime-local">` writes it. */
 const localInputValue = (date: Date): string =>
   `${dayKey(date)}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+
+const MeetingSetup = ({ reason }: { reason: NonNullable<MeetingAccess['refusal']> }) => {
+  const { t } = useTranslation('teamCalendar')
+  const openRoute = useOpenRoute()
+  return (
+    <div className="tcal-schedule-refusal" data-meeting-refusal={reason} role="alert">
+      <p>{reason === 'no_provider' ? t('schedule.noProvider') : t(`schedule.refusal.${reason}`)}</p>
+      {reason !== 'no_provider' ? (
+        <button className="admin-button" onClick={() => void openRoute('/settings/accounts?tab=mail')} type="button">
+          {t('schedule.openAccounts')}
+        </button>
+      ) : null}
+    </div>
+  )
+}
 
 /**
  * Schedule a meeting from the Calendar: one event on the organiser's own
@@ -34,9 +54,14 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
   onCreated: (invited: number) => void
 }) => {
   const { t } = useTranslation('teamCalendar')
-  const openRoute = useOpenRoute()
+  const { t: common } = useTranslation('common')
+  const access = useMeetingAccess(teamId)
+  const checking = access.isLoading || !access.isFetchedAfterMount
+  const ready = !checking && !access.isError && access.data?.refusal === null
   const schedule = useScheduleMeeting()
-  const addresses = useTeamGuestAddresses(teamId, true)
+  const invitable = useMemo(() => people.filter((person) => !person.self), [people])
+  const { addresses, loading: loadingGuests } = useTeamGuestAddresses(teamId, ready && invitable.length > 0)
+  const waiting = loadingGuests || schedule.isPending
   const [title, setTitle] = useState('')
   const [start, setStart] = useState(() => localInputValue(slot.start))
   const [end, setEnd] = useState(() => localInputValue(slot.end))
@@ -46,7 +71,6 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
   const [error, setError] = useState<string | null>(null)
   const [refusal, setRefusal] = useState<MeetingRefusal | null>(null)
 
-  const invitable = useMemo(() => people.filter((person) => !person.self), [people])
   const filled = useMemo(() => [
     ...invitable.flatMap((person) => addresses.get(person.userId) ?? []),
     ...(guests ?? []),
@@ -57,6 +81,7 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
+    if (!ready || waiting) return
     setRefusal(null)
     const from = new Date(start)
     const until = new Date(end)
@@ -90,9 +115,12 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
       footer={(
         <div className="tcal-dialog-actions">
           <button className="admin-button" disabled={schedule.isPending} onClick={onClose} type="button">{t('schedule.cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={schedule.isPending} form="tcal-schedule-form" type="submit">
-            {t('schedule.create')}
-          </button>
+          {ready ? (
+            <button className="admin-button admin-button-primary" disabled={waiting}
+              form="tcal-schedule-form" type="submit">
+              {t('schedule.create')}
+            </button>
+          ) : null}
         </div>
       )}
       onClose={onClose}
@@ -100,42 +128,46 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
       size="lg"
       title={t('schedule.title')}
     >
-      <form className="tcal-schedule-form" id="tcal-schedule-form" noValidate onSubmit={(event) => void submit(event)}>
-        <FormField id="tcal-schedule-title" label={t('schedule.what')} required>
-          <Input autoComplete="off" onChange={(event) => setTitle(event.target.value)} value={title} />
-        </FormField>
-        <div className="tcal-schedule-when">
-          <FormField id="tcal-schedule-start" label={t('schedule.start')} required>
-            <Input onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
+      {!ready ? (
+        <QueryState errorLabel={t('schedule.accessFailed')} loadingLabel={t('schedule.title')}
+          query={{ isLoading: checking, isError: access.isError, refetch: access.refetch }}>
+          {() => access.data?.refusal ? <MeetingSetup reason={access.data.refusal} /> : null}
+        </QueryState>
+      ) : (
+        <form className="tcal-schedule-form" id="tcal-schedule-form" noValidate onSubmit={(event) => void submit(event)}>
+          <FormField id="tcal-schedule-title" label={t('schedule.what')} required>
+            <Input autoComplete="off" disabled={schedule.isPending} onChange={(event) => setTitle(event.target.value)} value={title} />
           </FormField>
-          <FormField id="tcal-schedule-end" label={t('schedule.end')} required>
-            <Input min={start} onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
-          </FormField>
-        </div>
-        <FormField help={t('schedule.guestsHelp')} id="tcal-schedule-guests" label={t('schedule.guests')}>
-          <Textarea onChange={(event) => setEdited(event.target.value)} rows={3} value={guestText} />
-        </FormField>
-        {unaddressed.length > 0 && edited === null ? (
-          <p className="tcal-schedule-note">
-            {t('schedule.noAddress', {
-              names: unaddressed.map((person) => userDisplayLabel(person.displayName)).join(', '),
-            })}
-          </p>
-        ) : null}
-        <FormField id="tcal-schedule-location" label={t('schedule.where')}>
-          <Input autoComplete="off" onChange={(event) => setLocation(event.target.value)} value={location} />
-        </FormField>
-        <p className="tcal-schedule-note">{t('schedule.howItWorks')}</p>
-        {error ? <p className="tcal-schedule-note tcal-error" role="alert">{error}</p> : null}
-        {refusal ? (
-          <div className="tcal-schedule-refusal" data-meeting-refusal={refusal} role="alert">
-            <p>{t(`schedule.refusal.${refusal}`)}</p>
-            <button className="admin-button" onClick={() => void openRoute('/settings/accounts?tab=mail')} type="button">
-              {t('schedule.openAccounts')}
-            </button>
+          <div className="tcal-schedule-when">
+            <FormField id="tcal-schedule-start" label={t('schedule.start')} required>
+              <Input disabled={schedule.isPending}
+                onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
+            </FormField>
+            <FormField id="tcal-schedule-end" label={t('schedule.end')} required>
+              <Input disabled={schedule.isPending} min={start}
+                onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
+            </FormField>
           </div>
-        ) : null}
-      </form>
+          <FormField help={t('schedule.guestsHelp')} id="tcal-schedule-guests" label={t('schedule.guests')}>
+            <Textarea disabled={waiting} onChange={(event) => setEdited(event.target.value)}
+              rows={3} value={guestText} />
+          </FormField>
+          {loadingGuests ? (
+            <p className="tcal-schedule-note" role="status">{common('loading')}</p>
+          ) : unaddressed.length > 0 && edited === null ? (
+            <p className="tcal-schedule-note">
+              {t('schedule.noAddress', {
+                names: unaddressed.map((person) => userDisplayLabel(person.displayName)).join(', '),
+              })}
+            </p>
+          ) : null}
+          <FormField id="tcal-schedule-location" label={t('schedule.where')}>
+            <Input autoComplete="off" disabled={schedule.isPending} onChange={(event) => setLocation(event.target.value)} value={location} />
+          </FormField>
+          {refusal ? <MeetingSetup reason={refusal} /> : <p className="tcal-schedule-note">{t('schedule.howItWorks')}</p>}
+          {error ? <p className="tcal-schedule-note tcal-error" role="alert">{error}</p> : null}
+        </form>
+      )}
     </Dialog>
   )
 }

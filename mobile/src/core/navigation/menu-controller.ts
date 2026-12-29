@@ -174,10 +174,17 @@ export class MenuController {
     else if (request.kind === 'open') this.config.open(request.address)
     else if (request.kind === 'retry') void this.read(root)
     else {
-      const entry = this.lists.get(root)?.model?.entries.find(({ id }) => id === request.id)
-      if (!entry) return true
-      this.config.folds.set(this.config.sources[root].id, request.id, entry.expanded !== true)
+      // A disclosure can have a saved key of its own, separate from the destination's row id.
+      const entry = list?.model?.entries.find(row => row.commands.some(item =>
+        item.role === 'disclosure' && item.id === command && !item.disabled))
+      if (!entry || !list || !this.scene) return true
+      const source = this.config.sources[root]
+      const opening = entry.expanded !== true
+      this.config.folds.set(source.id, request.id, opening)
       if (this.draw(root)) this.publish()
+      if (opening && source.readOnExpand?.(request.id, this.input(this.scene, source, list))) {
+        void this.read(root, true)
+      }
     }
     return true
   }
@@ -229,7 +236,7 @@ export class MenuController {
     }
   }
 
-  private async read(root: MenuSlot): Promise<void> {
+  private async read(root: MenuSlot, expanding = false): Promise<void> {
     const { scene } = this
     const source = this.config.sources[root]
     const list = this.lists.get(root)
@@ -241,7 +248,15 @@ export class MenuController {
     }
     list.reading = true
     try {
-      list.data = await source.read(this.config.read, this.input(scene, source, list), list.data)
+      list.data = await source.read(this.config.read, this.input(scene, source, list), list.data, {
+        expanding: expanding && list.data !== undefined,
+        publish: data => {
+          if (this.lists.get(root) !== list) return
+          list.data = data
+          list.read = true
+          if (this.draw(root)) this.publish()
+        },
+      })
       list.read = true
       list.failed = false
     } catch (error) {

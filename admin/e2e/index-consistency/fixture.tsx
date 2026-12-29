@@ -1,10 +1,12 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { FeedbackPage } from '../../src/pages/FeedbackPage'
 import { ModelPricingPage } from '../../src/pages/admin/ModelPricingPage'
 import { ThreadsPage } from '../../src/pages/ThreadsPage'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { SyncRun } from '../../src/components/features/hubspot-sync/SyncRun'
 import { TeamsPage } from '../../src/pages/admin/TeamsPage'
 import { StatusesPage } from '../../src/pages/settings/StatusesPage'
@@ -58,7 +60,7 @@ const computers = Array.from({ length: count }, (_, index) => ({
 }))
 const projects = Array.from({ length: count }, (_, index) => ({
   id: id(index), name: `Project ${index + 1}`, description: 'A project with members and a clear purpose.',
-  visibility: 'public', access: index === 0 ? 'full' : 'limited', members: [],
+  visibility: index === 1 ? 'protected' : 'public', access: index === 0 ? 'full' : 'limited', members: [],
   ...(index === 0 ? { viewerIsMember: true, project: {
     id: id(index), name: `Project ${index + 1}`, organizationId: id(999),
     avatarEmoji: null, avatarAttachmentId: null, memberCount: 0, createdAt: stamp,
@@ -66,7 +68,8 @@ const projects = Array.from({ length: count }, (_, index) => ({
 }))
 const activity = Array.from({ length: count }, (_, index) => ({
   rootMessageId: id(index), threadId: id(index + 100), threadTitle: `Conversation ${index + 1}`,
-  threadAgentId: null, channelId: id(500), channelLabel: 'Design', replyCount: 0, unread: false,
+  threadAgentId: null, channelId: id(500), channelLabel: 'Design', replyCount: 0,
+  unread: state === 'unread' && index < 11,
   root: { id: id(index), content: `Question ${index + 1}`, createdAt: stamp },
   latestReply: { id: id(index), content: `Question ${index + 1}`, createdAt: stamp },
 }))
@@ -80,6 +83,9 @@ const calls: Array<{ method: string; path: string; body?: unknown }> = []
 let failWrite = true
 let activation = 0
 let openCount = 0
+let failActivity = state === 'retry'
+let failDirectory = params.get('directory') === 'retry'
+let refuseMark = params.get('refuseMark') === '1'
 const page = (path: string) => {
   calls.push({ method: 'GET', path })
   if (state === 'error') throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
@@ -90,8 +96,18 @@ const page = (path: string) => {
   if (path.includes('/messages')) return { data: [], meta: { hasMore: false } }
   const hasMore = offset + limit < count
   const meta = { total: count, hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null }
-  if (path.startsWith('/api/v1/messaging/threads/activity')) return {
-    data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor, unreadTotal: 0 }, meta,
+  if (path.startsWith('/api/v1/messaging/threads/activity')) {
+    if (failActivity) {
+      failActivity = false
+      throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    }
+    const unread = activity.filter((row) => row.unread)
+    const rows = query.get('unread') === 'true' ? unread : activity
+    const more = offset + limit < rows.length
+    return {
+      data: { items: rows.slice(offset, offset + limit).map((row) => ({ ...row })), unreadTotal: unread.length },
+      meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
+    }
   }
   if (path.startsWith('/api/v1/comms/hubspot-sync')) return {
     data: { items: syncItems.slice(offset, offset + limit), nextCursor: meta.nextCursor }, meta,
@@ -108,6 +124,19 @@ const page = (path: string) => {
 const client = {
   getPage: async (path: string) => page(path),
   get: async (path: string) => {
+    if (surface === 'threads' && params.get('directory') === 'retry' && path === '/api/v1/messaging/channels') {
+      calls.push({ method: 'GET', path })
+      if (failDirectory) {
+        failDirectory = false
+        throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+      }
+      return [ChannelRecordSchema.parse({
+        id: id(500), defaultThreadId: id(100), label: 'Design', type: 'standard', visibility: 'public',
+        organizationId: id(999), teamId: id(998), projectId: id(700), projectName: 'Project', teamName: 'Team',
+        viewerCanPost: true, viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
+        createdAt: stamp, updatedAt: stamp,
+      })]
+    }
     if (path.startsWith('/api/v1/comms/hubspot-sync/') && path.includes('/schema?')) return {
       groups: [{ group: 'contacts', deepcrm: [], hubspot: [], errorCode: null }],
     }
@@ -124,7 +153,10 @@ const client = {
     if (path === '/api/v1/executors/folder-sync') return { computers: [] }
     if (path === '/api/v1/executors' || path.startsWith('/api/v1/executors?')) return computers
     if (path.startsWith('/api/v1/identity/teams')) return Array.from({ length: count }, (_, i) => ({ id: id(i), name: `Team ${i + 1}`, memberCount: i + 1 }))
-    if (path.startsWith('/api/v1/identity/statuses')) return [{ id: id(0), label: 'Working', emoji: '💼', activeNow: false, isActive: false, schedules: [] }]
+    if (path.startsWith('/api/v1/identity/statuses')) return Array.from({ length: count }, (_, index) => ({
+      id: id(index), label: index === 0 ? 'Working' : `Status ${index + 1}`,
+      emoji: '💼', activeNow: false, isActive: false, schedules: [],
+    }))
     return []
   },
   delete: async (path: string) => {
@@ -133,8 +165,21 @@ const client = {
     pricing = pricing.filter((profile) => !path.endsWith(profile.profileId))
     return {}
   },
-  post: async (path: string, body: { title: string; body: string }) => {
+  post: async (path: string, body: { title: string; body: string; rootMessageId?: string }) => {
     calls.push({ method: 'POST', path, body })
+    if (path.startsWith('/api/v1/messaging/threads/') && path.endsWith('/read')) {
+      if (refuseMark) {
+        refuseMark = false
+        throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+      }
+      for (const row of activity) {
+        if (path === '/api/v1/messaging/threads/activity/read'
+          || (path === `/api/v1/messaging/threads/${row.threadId}/read` && row.rootMessageId === body.rootMessageId)) {
+          row.unread = false
+        }
+      }
+      return { ok: true }
+    }
     if (path === '/api/v1/billing-platform/feedback') {
       if (failWrite) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
       const record = { ...feedback[0]!, id: id(100), title: body.title, body: body.body, createdAt: stamp,
@@ -148,14 +193,18 @@ const client = {
 } as unknown as ApiClient
 const session = { token: null, me: {
   auth: { providerType: 'local' }, context: { organizationId: id(999), teamId: id(998) }, memberships: [],
-  user: { id: id(900), displayName: 'Fixture reader', roleIds: ['owner'] },
+  user: {
+    id: id(900), displayName: 'Fixture reader', roleIds: ['owner'],
+    superAdmin: surface === 'pricing' && !params.has('ownerOnly'),
+  },
 } } as never
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 Object.assign(window, { indexFixture: {
   calls, saved: () => feedback.map((record) => record.title), allowWrite: () => { failWrite = false },
   counts: () => ({ activation, openCount }),
 } })
-const view = surface === 'threads' ? <ThreadsPage /> : surface === 'sync' ? <SyncRun
+const view = surface === 'threads' ? <PhoneNavigationProvider><ThreadsPage /></PhoneNavigationProvider>
+  : surface === 'sync' ? <SyncRun
   viewer={id(900)} team={id(998)} canConfigure config={{ groups: {} }}
   run={{ id: id(800), state: 'review', ownedByViewer: true, scanned: count, total: count, needsReview: count,
     done: 0, errorCode: null, createdAt: stamp, updatedAt: stamp }} /> : surface === 'agents' ? <AgentsList /> : surface === 'triggers' ? <TriggersPage />

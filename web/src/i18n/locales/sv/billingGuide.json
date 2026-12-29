@@ -11,7 +11,7 @@
     "steps": [
       "Som organisationsägare eller administratör öppnar du <strong>Poäng och fakturering</strong>. Ange <strong>Faktureringsregion</strong> om du blir ombedd. Detta ställer in valutan och kan inte ändras senare.",
       "Kontrollera <strong>Ditt abonnemang</strong> för priset, vad som debiteras separat och vilka åtgärder du kan utföra. Om <strong>Antal platser att köpa</strong> visas anger du antalet platser innan du fortsätter.",
-      "Följ den tillgängliga betalningsåtgärden för att lägga till ett kort eller godkänna betalningen. När du återkommer väntar du medan Nessie kontrollerar betalningen. Använd <strong>Kontrollera igen</strong> om den behöver kontrolleras en gång till."
+      "Följ den tillgängliga betalningsåtgärden för att lägga till ett kort eller godkänna betalningen. När du återkommer väntar du medan Nessie kontrollerar betalningen. Använd <strong>Kontrollera igen</strong> om den behöver kontrolleras en gång till. Om kontrollen misslyckas försvinner de tidigare betalningsanvisningarna. Om bara saldouppdateringen misslyckas visas betalningsbekräftelsen fortfarande."
     ],
     "after": [
       "Om du använder en App Store-version av Nessie öppnar du teamet i en webbläsare för att göra betalningar."
@@ -41,6 +41,7 @@
     "title": "Förbetald användning",
     "text": [
       "Poäng betalar för mätbart arbete som AI och molnwebbläsare. Kontrollera <strong>Poängsaldo</strong> innan du startar betalt arbete. Telefonnummer har en separat prenumeration. Dina egna leverantörskonton och lokala modeller har sin egen finansiering.",
+      "När alla token har använts kan en faktureringsansvarig fylla på med krediter. I versionerna från App Store kan den faktureringsansvariga kontakta supporten via meddelandet i chatten.",
       "När poängen tar slut pausas arbete som kräver poäng. Använd <strong>Be om poäng</strong> där det erbjuds för att meddela en faktureringsansvarig, eller kontakta teamadministratören. När poäng finns tillgängliga försöker du själv igen."
     ]
   },

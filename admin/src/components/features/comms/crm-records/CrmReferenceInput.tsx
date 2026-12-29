@@ -5,7 +5,7 @@ import { ClientRecordReferenceSchema } from '@nessie/schemas'
 import { useCrmCatalog } from '../../../../facades/comms-crm/profiles'
 import {
   crmRecordPath,
-  useCrmDirectory,
+  useCrmPickerDirectory,
   type CrmScope,
 } from '../../../../facades/comms-crm/records'
 import { Input, Select } from '../../../shared/FormControls'
@@ -68,11 +68,8 @@ export const CrmReferenceInput = ({
   const searchLabel = relationship ? t('profiles.searchRecordType', {
     object: options.find(object => object.id === objectId)?.label ?? t('profiles.unknownRecordType'),
   }) : t('profiles.searchRecords')
-  const list = useCrmDirectory('objects', scope.teamId, search, objectId, {
-    prefix: 'reference_',
-    enabled: open && Boolean(objectId),
-    scope: `${scope.teamId}:${pickerId}:${objectId}:${search}`,
-  })
+  const list = useCrmPickerDirectory(scope.teamId, objectId, search, open,
+    `${scope.teamId}:${pickerId}:${objectId}:${search}`)
   const records = list.items.filter(record => record.objectId === objectId
     && record.teamId === scope.teamId && record.provider === scope.provider
     && (!scope.authorityId || record.authorityId === scope.authorityId))
@@ -164,9 +161,9 @@ export const CrmReferenceInput = ({
                     placeholder={searchLabel}
                   />
                   <QueryState
-                    errorLabel={t('fields.loadFailed')}
+                    errorLabel={t('assignment.searchFailed')}
                     loadingLabel={t('loading')}
-                    query={list.query}
+                    query={list.status}
                   >
                     {() =>
                       records.length ? (
@@ -175,6 +172,7 @@ export const CrmReferenceInput = ({
                             <Row
                               key={record.id}
                               title={record.displayName}
+                              disabled={disabled}
                               onClick={() => {
                                 if (disabled) return
                                 onChange({
@@ -192,7 +190,7 @@ export const CrmReferenceInput = ({
                       )
                     }
                   </QueryState>
-                  <PaginationFooter
+                  {!list.status.isError && !list.status.isLoading ? <PaginationFooter
                     canNext={list.canNext}
                     canPrevious={list.canPrevious}
                     label={list.label}
@@ -201,7 +199,7 @@ export const CrmReferenceInput = ({
                     pageSize={list.pageSize}
                     onPageChange={list.onPageChange}
                     onPageSizeChange={list.onPageSizeChange}
-                  />
+                  /> : null}
                 </>
               ) : null}
             </div>

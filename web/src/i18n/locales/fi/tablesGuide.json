@@ -4,7 +4,7 @@
     "find": {
       "title": "Mistä sen löytää",
       "items": [
-        "Avaa <strong>Docs</strong> ja valitse sen ensimmäisestä sarakkeesta <strong>Tietotaulut</strong>. Projektin omat tietotaulut ovat siinä projektissa: avaa sen <strong>Docs</strong> ja valitse yläreunasta <strong>Tietotaulut</strong>.",
+        "Avaa <strong>Docs</strong> ja valitse sen ensimmäisestä sarakkeesta <strong>Tietotaulut</strong>. Projektin omat tietotaulut ovat siinä projektissa: avaa sen <strong>Docs</strong> ja valitse yläreunasta <strong>Tietotaulut</strong>. Jos nykyisten tai äskettäin poistettujen taulukoiden luettelo ei lataudu, voit yrittää uudelleen samalla sivulla.",
         "Docsissa avatulla spreadsheetillä, CSV- tai Excel-tiedostolla on toimintojen joukossa <strong>Tee tästä tietotaulu</strong>. Se avaa tuonnin valitulla tiedostolla.",
         "Kun agentti luo tai muuttaa tietotaulun keskustelussa, se julkaisee kortin, jossa on <strong>Avaa tietotaulu</strong>."
       ]
@@ -24,7 +24,7 @@
         "Paina <strong>Luo tietotaulu</strong>. Taulu aukeaa kolmella sarakkeella, joita voit nimetä uudelleen tai poistaa: Nimi, Muistiinpanot ja Valmis."
       ],
       "after": [
-        "Tiimisi ensimmäinen tietotaulu vie muutaman sekunnin kauemmin, kun Nessie näyttää <strong>Valmistellaan tietotauluja tiimillesi…</strong>. Kenenkään ei tarvitse painaa mitään."
+        "Tiimisi ensimmäinen tietotaulu vie muutaman sekunnin kauemmin, kun Nessie näyttää <strong>Valmistellaan tietotauluja tiimillesi…</strong>. Kenenkään ei tarvitse painaa mitään. Jos palaat epäonnistuneen käyttöönoton jälkeen, avaa uusi lomake valitsemalla Yritä uudelleen."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Avaa Docsissa <strong>Tietotaulut</strong> ja paina <strong>Tuo</strong>, tai käytä Docsin tiedostossa <strong>Tee tästä tietotaulu</strong> -toimintoa.",
         "Kohdassa <strong>Missä lista on?</strong> valitse CSV- tai Excel-tiedostolle <strong>Lataa tiedosto</strong>, tai <strong>Valitse Dokumenteista</strong>. Excel-tiedostolle, jossa on useita välilehtiä, valitse yksi kohdassa <strong>Mikä välilehti?</strong>.",
-        "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa. Jos tiedostossa ei ole otsikkoriviä, kytke pois <strong>Ensimmäinen rivi on otsikot</strong>. Ensimmäinen rivi tuodaan silloin rivinä, ja sarakkeiden nimet ovat Sarake 1, Sarake 2 ja niin edelleen, kunnes nimeät ne uudelleen.",
+        "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa. Jos tiedostossa ei ole otsikkoriviä, kytke pois <strong>Ensimmäinen rivi on otsikot</strong>. Ensimmäinen rivi tuodaan silloin rivinä, ja sarakkeiden nimet ovat Sarake 1, Sarake 2 ja niin edelleen, kunnes nimeät ne uudelleen. Voit muuttaa otsikkorivin asetusta, kunnes aloitat tuonnin.",
         "Anna <strong>taulukon nimi</strong>, valitse, kuka voi nähdä ja muuttaa sitä, ja paina <strong>Tuo</strong>-painiketta, joka näyttää rivien määrän. Tarkista taulukon yleisö ennen tuontia rajoitetusta asiakirjasta.",
         "Voit poistua sivulta tuonnin aikana. Jos menetät pääsyn tiimiin, tuonti pysähtyy. Jo tuodut rivit säilyvät taulukossa."
       ],
       "after": [
-        "Kun tuonti on valmis, tarkista, kuinka monta riviä tuotiin tai ohitettiin, ja valitse sitten <strong>Avaa taulukko</strong>."
+        "Jos asiakirjatilat tai niiden tiedostot eivät lataudu, yritä uudelleen samassa valintaikkunassa. Kun tuonti on valmis, tarkista, kuinka monta riviä tuotiin tai ohitettiin, ja valitse sitten <strong>Avaa taulukko</strong>. Jos esikatselu, kohdetaulukko tai tuonnin etenemistiedot eivät lataudu, yritä uudelleen. Tämä ei aloita uutta tuontia. Jos suljet esikatselun mobiilisovelluksessa ja avaat tuonnin uudelleen, valitse tiedosto uudelleen."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Rivien ja sarakkeiden muokkaus",
       "items": [
-        "<strong>Solut.</strong> Napsauta solua valitaksesi sen. Kirjoita, paina Enter tai kaksoisnapsauta muokataksesi. Enter tallentaa ja siirtyy alas, Tab tallentaa ja siirtyy oikealle, Escape jättää arvon ennalleen. Kopiointi ja liittäminen toimivat yhdelle solulle ja solualueelle.",
-        "<strong>Rivit.</strong> <strong>Lisää rivi</strong> lisää rivin ja vie kohdistimen sen ensimmäiseen soluun. Valitse rivit vasemmasta reunasta poistaaksesi tai viedäksesi ne yhdessä.",
-        "<strong>Sarakkeet.</strong> Otsikon lopussa oleva <strong>+</strong> lisää sarakkeen. Kunkin sarakkeen valikko lajittelee, suodattaa, piilottaa, lisää sarakkeen viereen, muokkaa tai poistaa sen. Vedä otsikkoa siirtääksesi saraketta tai sen reunaa leventääksesi sitä.",
+        "<strong>Solut.</strong> Napsauta solua valitaksesi sen. Kirjoita, paina Enter tai kaksoisnapsauta muokataksesi. Enter tallentaa ja siirtyy alas, Tab tallentaa ja siirtyy oikealle, Escape jättää arvon ennalleen. Kopiointi ja liittäminen toimivat yhdelle solulle ja solualueelle. Jos rivi siirtyy kirjoittaessasi, muokkauksesi siirtyy sen mukana. Jos päivitys jakaa valitun solualueen osiin, valinta poistuu. Verkkoversiossa suodattimen avaaminen tallentaa solun muutoksen, jos arvo on kelvollinen.",
+        "<strong>Rivit.</strong> <strong>Lisää rivi</strong> lisää rivin ja vie kohdistimen sen ensimmäiseen soluun. Valitse rivit vasemmasta reunasta poistaaksesi tai viedäksesi ne yhdessä. Jos ensimmäisessä solussa on valintaruutu, se pysyy tyhjänä, kunnes valitset sen. Voit täyttää uuden rivin, vaikka haku ei löydä mitään. Uusi rivi pysyy näkyvissä, kun lisää rivejä ladataan.",
+        "Jos alat verkossa muokata toista riviä uuden rivin tallennuksen aikana, kohdistin pysyy muokkaamassasi kentässä.",
+        "iOS- ja Android-laitteilla poistamisen vahvistusikkuna sulkeutuu, jos haku, näkymä tai valitut rivit muuttuvat.",
+        "<strong>Sarakkeet.</strong> Otsikon lopussa oleva <strong>+</strong> lisää sarakkeen. Kunkin sarakkeen valikko lajittelee, suodattaa, piilottaa, lisää sarakkeen viereen, muokkaa tai poistaa sen. Vedä otsikkoa siirtääksesi saraketta tai sen reunaa leventääksesi sitä. Voit nimetä sarakkeen uudelleen napsauttamalla sen nimeä. Tekstin kirjoittaminen tai liittäminen tähän ei muuta valittuja soluja.",
         "<strong>Tyypit.</strong> Sarake on Teksti, Pitkä teksti, Numero, Kokonaisluku, Kyllä/Ei, Päivämäärä, Päivämäärä ja aika, Valinta, Sähköposti, Linkki tai Puhelin. <strong>Ei saa olla tyhjä</strong> ja <strong>Ei kaksoiskappaleita</strong> ovat kaksi kytkintä sarakkeen asetuksissa.",
-        "<strong>Arvo, joka ei mahdu</strong>, pitää solun auki, ja syy näkyy sen alla, esimerkiksi ”Tämä ei ole numero.”",
+        "<strong>Arvo, joka ei mahdu</strong>, pitää solun auki, ja syy näkyy sen alla, esimerkiksi ”Tämä ei ole numero.” Korjaa arvo puhelimessa samassa kentässä ja tallenna se napauttamalla toista kenttää. Korjaa arvo verkkoversiossa tai paina Escape-näppäintä ennen suodattimen tai näkymän vaihtamista.",
         "<strong>Sarakkeen tyypin muuttaminen</strong> kertoo ensin, muuttuvatko kaikki arvot, tai montako tyhjenisi, ja <strong>Näytä nämä rivit</strong> näyttää ne.",
         "<strong>Joku muu muutti riviä ensin.</strong> Solu näyttää uusimman arvon ja viesti kertoo, kuka sen muutti. <strong>Käytä omaani</strong> palauttaa arvosi."
       ]
@@ -89,7 +91,7 @@
         "<strong>Lajittele</strong> järjestää rivit enintään kolmen sarakkeen mukaan.",
         "<strong>Sarakkeet</strong> näyttää ja piilottaa sarakkeita.",
         "<strong>Yhteenveto</strong> ryhmittelee rivit yhden–kolmen sarakkeen mukaan ja näyttää jokaiselle ryhmälle <strong>Rivien määrän</strong> sekä halutessasi summat, keskiarvot, pienimmän tai suurimman arvon tai sen, kuinka monta eri arvoa sarakkeessa on. Napsauta ryhmää nähdäksesi sen rivit.",
-        "<strong>Hae tästä tietotaulusta</strong> löytää rivit, joissa jokin tekstisarake sisältää kirjoittamasi.",
+        "<strong>Hae tästä tietotaulusta</strong> löytää rivit, joissa jokin tekstisarake sisältää kirjoittamasi. Kun muutat hakua tai suodatinta, rivien valinta poistuu.",
         "Ruudukon alla oleva rivi voi näyttää yhteissumman jokaiselle sarakkeelle: <strong>Lisää yhteissumma</strong>, ja valitse Täytetyt, Tyhjät, Eri arvot, Yhteensä, Keskiarvo, Pienin tai Suurin. Se laskee suodattimen ja haun näyttämät rivit.",
         "<strong>Päivämäärät suodattimessa.</strong> Päivämääräsarake voi olla myös <strong>tämä viikko</strong>, <strong>tämä kuukausi</strong>, <strong>viime kuukausi</strong> tai <strong>viimeiset… päivää</strong>.",
         "<strong>Päivämäärät yhteenvedossa.</strong> Kun ryhmittelet päivämääräsarakkeen mukaan, valitse <strong>päivittäin</strong>, <strong>viikoittain</strong>, <strong>kuukausittain</strong> tai <strong>vuosittain</strong>. Oletuksena on kuukausi."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Tallenna näkymä",
       "text": [
-        "Kun suodatin, lajittelu tai yhteenveto on päällä, palkkiin ilmestyy <strong>Tallenna näkymäksi</strong>. Anna näkymälle nimi, esimerkiksi ”Tutkittavat”. Se näkyy välilehtenä ruudukon yläpuolella <strong>Kaikki rivit</strong> -välilehden vieressä kaikille, jotka voivat nähdä tietotaulun. Näkymän valikko nimeää sen uudelleen, päivittää sen näkyvän sisällön mukaan tai poistaa sen. Näkymän poistaminen ei koskaan poista rivejä."
+        "Kun suodatin, lajittelu tai yhteenveto on päällä, palkkiin ilmestyy <strong>Tallenna näkymäksi</strong>. Anna näkymälle nimi, esimerkiksi ”Tutkittavat”. Se näkyy välilehtenä ruudukon yläpuolella <strong>Kaikki rivit</strong> -välilehden vieressä kaikille, jotka voivat nähdä tietotaulun. Näkymän valikko nimeää sen uudelleen, päivittää sen näkyvän sisällön mukaan tai poistaa sen. Näkymän poistaminen ei koskaan poista rivejä. Kun siirryt toiselle välilehdelle ja palaat, näkymässä ovat taas käytössä tallennetut suodattimet ja haku.",
+        "Haku, suodattimet ja lajittelu säilyvät, kun muutat näkymän nimeä tai sarakkeen leveyttä tai lisäät summan. Kun tallennat tai päivität näkymän, kaikki taulukkoon pääsevät näkevät tallennetun haun."
       ]
     },
     "export": {
       "title": "Vienti",
       "steps": [
-        "Avaa tietotaulun <strong>Lisää</strong>-valikko ja valitse <strong>Vie</strong>, tai paina kysymyksen jälkeen <strong>Vie nämä rivit</strong>.",
-        "Valitse näkyvät rivit tai koko tietotaulu, ja Excel tai CSV.",
+        "Avaa tietotaulun <strong>Lisää</strong>-valikko ja valitse <strong>Vie</strong>, tai paina kysymyksen jälkeen <strong>Vie nämä rivit</strong>. Kun viet näkyvät rivit, Nessie käyttää vienti-ikkunan avaamishetkellä voimassa olleita hakuehtoja ja suodattimia.",
+        "Valitse näkyvät rivit tai koko tietotaulu, ja Excel tai CSV. Valitse näkyvät rivit, jos haluat säilyttää lajittelujärjestyksen ja jättää piilotetut sarakkeet pois. Jos valinta on liian suuri, valitse vähemmän rivejä tai suodata taulukko ja vie näkyvät rivit.",
         "Paina <strong>Vie</strong>. Tiedosto latautuu; suuri tiedosto näyttää ensin <strong>Valmistellaan tiedostoasi…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tietotaulu kuuluu koko tiimille, ellet rajoita sitä projektiin. Silloin sen näkee kuka tahansa, joka näkee kyseisen projektin: kaikki tiimissä julkiselle projektille, projektin jäsenet ja organisaation omistajat ja ylläpitäjät suojatulle projektille.",
         "Kuka tahansa, joka näkee tietotaulun, voi muuttaa sen rivejä ja sarakkeita. Historia ja kumoaminen ovat turvaverkko.",
-        "Muuttaaksesi, kuka tietotaulun näkee, avaa sen <strong>Lisää</strong>-valikko, valitse <strong>Tietotaulun asetukset</strong> ja muuta kohtaa <strong>Kuka voi nähdä ja muuttaa sitä</strong>. Projektin tietotaulun avaamista koko tiimille tarjotaan vain henkilölle, joka voi muuttaa kyseistä projektia, ja vain ihminen voi tehdä sen, ei koskaan agentti.",
+        "Muuttaaksesi, kuka tietotaulun näkee, avaa sen <strong>Lisää</strong>-valikko, valitse <strong>Tietotaulun asetukset</strong> ja muuta kohtaa <strong>Kuka voi nähdä ja muuttaa sitä</strong>. Projektin tietotaulun avaamista koko tiimille tarjotaan vain henkilölle, joka voi muuttaa kyseistä projektia, ja vain ihminen voi tehdä sen, ei koskaan agentti. Rajaa käyttöoikeus yhteen projektiin valitsemalla sen nimi luettelosta. Pelkkä luettelon avaaminen ei muuta käyttöoikeuksia.",
         "Tietotaulu, jota joku ei voi nähdä, ei näy hänen listassaan. Tiimit eivät koskaan näe toistensa tietotauluja."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Avaa <strong>Dokumentit</strong>-kohdasta <strong>Tietotaulut</strong>, kirjoita kohtaan <strong>Etsi tietotaulu nimellä</strong> ja avaa taulu.",
         "Nimetäksesi taulun uudelleen paina sen nimeä yläreunassa, kirjoita uusi nimi ja paina Enter. Nimen voi vaihtaa myös kohdassa <strong>Lisää</strong> → <strong>Taulun asetukset</strong>.",
-        "Lähettääksesi jollekulle linkin tauluun valitse <strong>Lisää</strong> → <strong>Kopioi linkki</strong>. Hänellä on silti oltava pääsy tauluun, jotta hän voi avata sen.",
+        "Lähettääksesi jollekulle linkin tauluun valitse <strong>Lisää</strong> → <strong>Kopioi linkki</strong>. Hänellä on silti oltava pääsy tauluun, jotta hän voi avata sen. Linkki avaa valitun tallennetun näkymän tiimin taulukoissa. Tallentamattomat haut ja suodatinmuutokset eivät sisälly linkkiin.",
         "Poistaaksesi taulun valitse <strong>Lisää</strong> → <strong>Poista taulu</strong> ja vahvista."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Kumoaminen ja historia",
       "items": [
-        "Poistetut rivit, poistetut sarakkeet ja poistetut tietotaulut säilytetään 30 päivää, ja ne voi palauttaa riippumatta siitä, poisti ne henkilö vai agentti.",
-        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>. Näet aiemmat muutokset historian lopussa olevasta painikkeesta.",
+        "Poistetut rivit, poistetut sarakkeet ja poistetut tietotaulut säilytetään 30 päivää, ja ne voi palauttaa riippumatta siitä, poisti ne henkilö vai agentti. Jos vain osa riveistä voidaan palauttaa, Nessie näyttää palautettujen rivien määrän ja virheen syyn.",
+        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>. Näet aiemmat muutokset historian lopussa olevasta painikkeesta. Jos rivi tai aiemmat muutokset eivät lataudu, yritä uudelleen samassa näkymässä. Jo näkyvät merkinnät pysyvät näkyvissä.",
         "<strong>Äskettäin poistetut</strong> tietotaulujen luettelon alla, kun siellä on jotain, luettelee poistetut tietotaulut painikkeella <strong>Palauta</strong>. Organisaation omistajat ja ylläpitäjät voivat myös <strong>Poistaa kaiken lopullisesti</strong>, mitä ei voi perua."
       ]
     },

@@ -29,6 +29,7 @@ export const AnnouncementConfirmationControl = ({
     queryFn: () => api.get<OwnReceipt>(`/api/v1/messaging/messages/${messageId}/confirmation`),
     enabled: !isAuthor,
   })
+  const receipt = !isAuthor && own.isSuccess ? own.data : undefined
   const status = useQuery({
     queryKey: statusKey,
     queryFn: () => api.get<ConfirmationStatus>(`/api/v1/messaging/messages/${messageId}/confirmation-status`),
@@ -54,6 +55,7 @@ export const AnnouncementConfirmationControl = ({
   const outstanding = status.data ? [...status.data.seen, ...status.data.unseen] : []
   const remindedCount = outstanding.filter((person) => person.reminderSent).length
   const failedCount = outstanding.filter((person) => person.reminderError && !person.reminderSent).length
+  const pendingCount = outstanding.filter((person) => person.reminderPending).length
   const canRequestReminder = outstanding.some((person) =>
     !person.reminderSent && !person.reminderPending)
 
@@ -61,7 +63,7 @@ export const AnnouncementConfirmationControl = ({
     seenSent.current = false
   }, [messageId])
   useEffect(() => {
-    if (isAuthor || !own.data?.eligible || own.data.seen || seenSent.current) return
+    if (!receipt?.eligible || receipt.seen || seenSent.current) return
     const element = controlRef.current
     if (!element) return
     let intersecting = false
@@ -80,12 +82,15 @@ export const AnnouncementConfirmationControl = ({
       observer.disconnect()
       document.removeEventListener('visibilitychange', reportVisible)
     }
-  }, [isAuthor, markSeen, own.data?.eligible, own.data?.seen, messageId])
+  }, [markSeen, receipt?.eligible, receipt?.seen, messageId])
 
   return <div className="mt-2 grid gap-2 text-xs" ref={controlRef}>
     {canViewStatus ? <div>
       <button aria-expanded={open} className="admin-button admin-button-secondary"
-        onClick={() => setOpen((value) => !value)} type="button">
+        onClick={() => {
+          if (!open && !remind.isPending) remind.reset()
+          setOpen((value) => !value)
+        }} type="button">
         {open ? t('overhaul.hideConfirmations') : t('overhaul.viewConfirmations')}
       </button>
       {open ? (
@@ -111,7 +116,7 @@ export const AnnouncementConfirmationControl = ({
               ))}
               <p className="text-[color:var(--tx3)]">
                 {t('overhaul.reminders')} {remindedCount} {t('overhaul.reminderSent')} {failedCount} {t('overhaul.reminderFailed')}
-                {' '}{outstanding.length - remindedCount - failedCount} {t('overhaul.reminderPending')}
+                {' '}{pendingCount} {t('overhaul.reminderPending')}
               </p>
               {status.data.canRemind && canRequestReminder ? (
                 <button className="admin-button admin-button-primary justify-self-start"
@@ -128,14 +133,20 @@ export const AnnouncementConfirmationControl = ({
         </div>
       ) : null}
     </div> : null}
-    {!isAuthor && own.data?.eligible ? <div className="flex flex-wrap items-center gap-2">
+    {!isAuthor && own.isError ? (
+      <QueryState className="py-2" errorLabel={t('overhaul.confirmationUnavailable')}
+        loadingLabel={t('overhaul.loadingConfirmationStatus')} query={own}>
+        {() => null}
+      </QueryState>
+    ) : null}
+    {receipt?.eligible ? <div className="flex flex-wrap items-center gap-2">
     <button className="admin-button admin-button-primary" type="button"
-      disabled={own.data.acknowledged || acknowledge.isPending}
+      disabled={receipt.acknowledged || acknowledge.isPending}
       onClick={() => acknowledge.mutate()}>
-      {own.data.acknowledged ? t('overhaul.acknowledged') : t('overhaul.acknowledge')}
+      {receipt.acknowledged ? t('overhaul.acknowledged') : t('overhaul.acknowledge')}
     </button>
     <span className="text-[color:var(--tx3)]">{t('overhaul.acknowledgeHint')}</span>
-    {seen.isError && !own.data.seen
+    {seen.isError && !receipt.seen
       ? <span role="alert">{t('overhaul.acknowledgeReportFailed')}</span> : null}
     {acknowledge.isError ? <span role="alert">{t('overhaul.acknowledgeFailed')}</span> : null}
     </div> : null}

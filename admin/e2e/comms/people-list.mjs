@@ -75,21 +75,24 @@ const peopleFixture = (createCommsFixtures) => {
   const reads = []
   const creates = []
   const assignments = []
+  const preview = Promise.withResolvers()
+  const dismissed = Promise.withResolvers()
   const page = (rows, limit) => ({ rows: rows.slice(0, limit),
     meta: { hasMore: rows.length > limit, nextCursor: null, prevCursor: null, total: rows.length } })
   return {
-    ...base, assignments, creates, reads,
+    ...base, assignments, creates, reads, preview, dismissed,
     async respond(route, request) {
       const url = new URL(request.url())
       const { pathname, searchParams } = url
       const method = request.method()
-      if (pathname === '/api/v1/comms/contacts/counts') return json(route, { all: 10, unlinked: unlinked.length, suggestions: 0 })
+      if (pathname === '/api/v1/comms/contacts/counts') return json(route, { all: 10, unlinked: unlinked.length, suggestions: 1 })
       if (pathname === '/api/v1/comms/contacts' && method === 'GET') {
         const view = searchParams.get('view') ?? 'people'
         const q = (searchParams.get('q') ?? '').toLowerCase()
         const limit = Number(searchParams.get('limit') ?? 25)
         reads.push({ view, q, stage: searchParams.get('stage'), limit, sort: searchParams.get('sort') })
         if (view === 'unlinked') {
+          if (q === 'jordan') await preview.promise
           const rows = unlinked.filter((row) => row.label.toLowerCase().includes(q))
           if (searchParams.get('sort') === 'name') rows.sort((a, b) => a.label.localeCompare(b.label))
           return json(route, page(rows.map((row) => ({ ...row, kind: 'contact' })), limit))
@@ -100,6 +103,7 @@ const peopleFixture = (createCommsFixtures) => {
       }
       if (pathname === '/api/v1/comms/contact-suggestions') {
         const rows = searchParams.get('status') === 'dismissed' ? [] : [suggestion]
+        if (searchParams.get('status') === 'dismissed') await dismissed.promise
         return json(route, { rows, page: 1, pageCount: 1, total: rows.length })
       }
       // Create person: the new record, then each of the contact's addresses linked to it.
@@ -188,12 +192,23 @@ const walkAt = async ({ adminUrl, browser, createCommsFixtures, createPage, shot
     }
     assert(!(await overflows(page)), `People overflows at ${width}px`)
 
-    // Search goes to the CRM, and the section steps aside while it does.
-    await main.getByRole('searchbox', { name: crm.contacts.search, exact: true }).fill('jordan')
-    await page.waitForURL((url) => url.searchParams.get('q') === 'jordan')
+    // The table and the decision to Link or Create person must match the same search.
+    try {
+      await main.getByRole('searchbox', { name: crm.contacts.search, exact: true }).fill('jordan')
+      assert(await section.count() === 0, 'Previous unlinked actions survived the search edit')
+      assert(await table.getByRole('link', { name: 'Dana Whitfield', exact: true }).count() === 0,
+        'The old CRM record was still actionable')
+      await page.waitForURL((url) => url.searchParams.get('q') === 'jordan')
+      for (const view of ['people', 'unlinked']) {
+        await until(() => fixture.reads.some((call) => call.view === view && call.q === 'jordan'),
+          `Search missing from ${view}`)
+      }
+      await table.getByRole('link', { name: 'Jordan Lee', exact: true }).waitFor()
+      assert(await section.count() === 0, 'Previous Link or Create actions returned beside a new CRM result')
+    } finally {
+      fixture.preview.resolve()
+    }
     await section.waitFor({ state: 'detached' })
-    await until(() => fixture.reads.some((call) => call.view === 'people' && call.q === 'jordan'),
-      'People search was not the CRM\'s')
     await table.getByRole('link', { name: 'Dana Whitfield', exact: true }).waitFor({ state: 'detached' })
     await main.getByRole('searchbox', { name: crm.contacts.search, exact: true }).fill('')
     await section.waitFor()
@@ -264,6 +279,35 @@ const walkAt = async ({ adminUrl, browser, createCommsFixtures, createPage, shot
       await main.getByRole('list', { name: crm.unlinked.title, exact: true }).waitFor()
       if (desk) assert(await people.getAttribute('aria-current') === 'page', `view=${older} does not open People`)
     }
+    // Do not offer Link or Dismiss for an open suggestion under Dismissed.
+    await page.goto(`${adminUrl}/comms/customers?view=suggestions`, { waitUntil: 'domcontentloaded' })
+    const suggestion = main.getByRole('group', { name: fill(crm.suggestions.groupLink, {
+      a: 'Casey Morgan', b: 'Casey Morgan',
+    }), exact: true })
+    const selectStatus = async name => {
+      const radio = main.getByRole('radio', { name, exact: true })
+      if (await radio.isVisible()) return radio.click()
+      await main.getByRole('button', { name: crm.suggestions.tabs.label, exact: true }).click()
+      await page.getByRole('option', { name, exact: true }).click()
+    }
+    await suggestion.getByRole('button', { name: crm.suggestions.link, exact: true }).waitFor()
+    try {
+      await Promise.all([
+        page.waitForRequest(request => {
+          const url = new URL(request.url())
+          return url.pathname === '/api/v1/comms/contact-suggestions' && url.searchParams.get('status') === 'dismissed'
+        }),
+        selectStatus(crm.suggestions.tabs.dismissed),
+      ])
+      assert(await suggestion.count() === 0, 'An open suggestion was actionable while Dismissed loaded')
+      assert(await main.getByText(crm.suggestions.emptyDismissed, { exact: true }).count() === 0,
+        'Dismissed was shown as empty before it answered')
+    } finally {
+      fixture.dismissed.resolve()
+    }
+    await main.getByText(crm.suggestions.emptyDismissed, { exact: true }).waitFor()
+    await selectStatus(crm.suggestions.tabs.open)
+    await suggestion.waitFor()
     assert(errors.length === 0, `People browser errors at ${width}px: ${errors.join('\n')}`)
   } catch (error) {
     await shotAt(page, shots, 'failed', width)

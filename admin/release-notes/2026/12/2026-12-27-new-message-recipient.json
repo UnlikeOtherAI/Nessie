@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clear the recipient warning on selection",
+  "changes": [
+    "On the web, if you try to send a new message before choosing a recipient, the warning disappears as soon as you choose one. Your draft stays in place."
+  ]
+}

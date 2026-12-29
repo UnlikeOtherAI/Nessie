@@ -65,6 +65,7 @@
     "noMatches": "Ningún miembro coincide con la búsqueda."
   },
   "boardDirectory": {
+    "emptyArchived": "No hay tableros archivados.",
     "new": "Nuevo tablero",
     "back": "Volver al tablero",
     "title": "Tableros",
@@ -98,7 +99,9 @@
     "loadingTasks": "Cargando tareas…",
     "showAllAssignees": "Mostrar todas las personas asignadas",
     "noCardsForAssignee": "No hay tarjetas para esta persona asignada.",
-    "filteredEmptyDescription": "Este tablero tiene tarjetas, pero ninguna está asignada a la persona seleccionada en el filtro.",
+    "noCardsForFilters": "Ninguna tarjeta coincide con ambos filtros.",
+    "noUnassignedCards": "No hay tarjetas sin asignar.",
+    "noUntypedCards": "Todas las tarjetas tienen un tipo.",
     "addColumns": "Añadir columnas",
     "noColumns": "Este tablero todavía no tiene columnas.",
     "noColumnsDescription": "Añade una columna por cada etapa que deba mostrar este tablero.",
@@ -297,6 +300,7 @@
     "emptyAfter": "para crear el primer espacio de este proyecto."
   },
   "taskDialog": {
+    "createUnconfirmed": "No hemos podido confirmar si se creó la tarea. Comprueba el tablero antes de volver a intentarlo.",
     "unknownError": "Se produjo un error.",
     "updateStatusError": "No se pudo actualizar el estado.",
     "unarchiveError": "No se pudo restaurar la tarea del archivo.",
@@ -326,6 +330,7 @@
     "cancelThisTask": "¿Cancelar esta tarea?",
     "thisTask": "esta tarea",
     "unarchive": "Restaurar del archivo",
+    "restoreFailed": "Restaurar a «En curso»",
     "restoreStatus": "Restaurar ({{status}})",
     "close": "Cerrar",
     "createTask": "Crear tarea",
@@ -359,6 +364,8 @@
     "epicChildrenAddExisting": "Añadir existente…",
     "epicChildrenNoneFree": "Todas las tareas de este tablero ya están en una épica.",
     "epicChildrenRemove": "Quitar de la épica",
+    "epicChildrenMoveUp": "Subir {{title}}",
+    "epicChildrenMoveDown": "Bajar {{title}}",
     "epicChildrenRemoveNamed": "Quitar «{{title}}» de esta épica",
     "epicChildrenLoading": "Cargando tareas…",
     "epicChildrenLoadError": "No se pudieron cargar las tareas de esta épica.",
@@ -619,6 +626,7 @@
     "createError": "No se pudo crear la etiqueta",
     "loading": "Cargando etiquetas…",
     "add": "Añadir etiquetas",
+    "unavailable": "Etiqueta no disponible",
     "loadError": "No se pudieron cargar las etiquetas.",
     "retry": "Reintentar"
   },
@@ -654,6 +662,8 @@
     "changeCategoryError": "No se pudo cambiar la categoría de la columna",
     "bindingError": "No se pudo cambiar lo que muestra esta columna",
     "columnName": "Nombre de columna",
+    "columnNameRequired": "El nombre de la columna es obligatorio.",
+    "nameLimit": "Usa un máximo de {{limit}} caracteres.",
     "columnCategory": "Categoría de columna",
     "shows": "Muestra",
     "everythingInStage": "todo en esta etapa",

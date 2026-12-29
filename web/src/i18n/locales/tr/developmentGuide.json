@@ -70,13 +70,13 @@
     "steps": [
       "<strong>Dev → Machines</strong>’i açın ve çalışma kopyasının bulunduğu makineyi seçin.",
       "Sayfanın üstündeki <strong>Yeni oturum</strong>’a basın.",
-      "Bilgisayar model seçeneklerini gösteriyorsa yeni oturum penceresinde modeli ve akıl yürütme düzeyini seçin. Seçenekler, oturum açılan hesaba ve erişim ayarlarına bağlıdır.",
-      "Bir <strong>Klasör</strong> seçin — Nessie Computer’ın <strong>Erişim</strong> bölümünde eklediğiniz klasörler — ve iş onun daha derinindeyse <code>apps/web</code> gibi bir <strong>Alt klasör</strong>.",
+      "Bilgisayar model seçeneklerini gösteriyorsa yeni oturum penceresinde modeli ve akıl yürütme düzeyini seçin. Seçenekler, oturum açılan hesaba ve erişim ayarlarına bağlıdır. Seçtiğiniz kodlama aracısı artık kullanılamıyorsa oturumu başlatmadan önce başka bir aracı seçin.",
+      "Bir <strong>Klasör</strong> seçin — Nessie Computer’ın <strong>Erişim</strong> bölümünde eklediğiniz klasörler — ve iş onun daha derinindeyse <code>apps/web</code> gibi bir <strong>Alt klasör</strong>. Klasörler yüklenmezse yeniden deneyin. Seçtiğiniz klasör artık kullanılamıyorsa oturumu başlatmadan önce başka bir klasör seçin.",
       "Görevi <strong>Codex ne yapmalı?</strong> altında tarif edin ve <strong>Başlat</strong>’a basın.",
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
     "assistant": "Kişisel Asistanınızın modelini <strong>Hakkında → Model</strong> altından seçin. Model yerel bir sunucuda çalışıyorsa, sunucunun çevrimiçi olduğunu kontrol edin. Kodlama oturumu onay gerektiriyorsa ya da Nessie'nin başlayıp başlamadığını anlayamıyorsa, <strong>Sohbeti açın</strong> seçeneğini seçin ve yeniden başlatmadan önce asistanın yanıtını kontrol edin.",
-    "before": "Allow sizin Personal Assistant üzerinde computer under <strong>ajanlar</strong>. Eğer <strong>yeni session</strong> olur unavailable, follow mesaj üzerinde computer’s sayfa. Bring bir offline computer back online, resume bir paused computer içinde Nessie Computer, veya ekle bir allowed folder if it olur missing. Eğer başlat istek failed içiçinde reach Nessie ve dialog offers <strong>Deneyin again</strong>, use it içiçinde retry same istek. Bilgisayar klasörü açamıyorsa alt klasörü düzeltin veya başka bir klasör seçip oturumu yeniden başlatın."
+    "before": "Bilgisayarda <strong>Ajanlar</strong> sekmesinden Kişisel Asistanınıza izin verin. <strong>Yeni oturum</strong> kullanılamıyorsa bilgisayarın sayfasındaki yönergeleri izleyin. Çevrimdışı bilgisayarı bağlayın, duraklatılmış bilgisayarı Nessie Computer üzerinden sürdürün veya izin verilen bir klasör ekleyin. Nessie başlatmayı onaylamazsa alanlar salt okunur kalır. Aynı isteği tekrar göndermek için <strong>Tekrar dene</strong> seçeneğini kullanın. Bilgisayar klasörü açamıyorsa alt klasörü düzeltin veya başka bir klasör seçip oturumu yeniden başlatın."
   },
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",
@@ -218,7 +218,7 @@
       "<strong>Kurallar bilgisayarda yaşar.</strong> Klasörler, programlar, web siteleri ve yerel uygulamalar yalnızca Nessie Computer’da ayarlanır. Nessie, ekipteki hangi kişilerin ve ajanların bilgisayarı kullanabileceğine karar verir.",
       "<strong>Terminaller izlenir, içlerine yazılmaz.</strong> Düz bir komut penceresi Nessie’de canlı ekranını gösterir; Nessie’den kimse içine yazamaz.",
       "<strong>Her ekip bağımsızdır.</strong> Bir ekibe bağlı bir bilgisayar, aynı kişi için bile başka bir ekipte asla görünmez.",
-      "<strong>Watching does not başlat anything.</strong> Açın session içiçinde check its durum. Eğer computer olur not answering, wait for it içiçinde reconnect before sending input. Kullanın <strong>Close</strong> if session offers it ve siz want içiçinde end session."
+      "<strong>Watching does not başlat anything.</strong> Açın session içiçinde check its durum. Eğer computer olur not answering, wait for it içiçinde reconnect before sending input. Kullanın <strong>Close</strong> if session offers it ve siz want içiçinde end session. Nessie’de bir oturumu yalnızca bilgisayarı bağlayan kişi kapatabilir ve yalnızca Nessie’nin başlattığı oturumlar kapatılabilir."
     ],
     "more": "Görevleri, makineleri ve T3 Code’u izlemek için bkz. <dev>Dev</dev>. Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>."
   },

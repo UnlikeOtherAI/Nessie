@@ -56,44 +56,48 @@
   "write": {
     "title": "Kirjuta sõnumeid ja reageeri neile",
     "steps": [
-      "Ava kanal ja kirjuta sõnumikasti.",
+      "Ava kanal ja kirjuta sõnumikasti. Kui sõnum on liiga pikk, võid jätta alles vaid selle osa, mis mahub lubatud pikkuse piiresse. Kontrolli sõnumit enne saatmist.",
       "Saatmiseks vajuta Enter või vajuta <strong>Saada sõnum</strong>. Shift ja Enter koos alustavad uut rida."
     ],
     "items": [
-      "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>.",
+      "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>. Kohe pärast sõnumi saatmist saad sisestada @ ja valida, keda järgmises sõnumis mainida. Veebis säilivad valitud mainimised mustandis ka pärast lehe uuesti laadimist.",
       "<strong>Maini kanalit.</strong> Kirjuta # ja vali kanal.",
-      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt.",
-      "<strong>Reageeri.</strong> Vajuta sõnumil <strong>Lisa emotikoni reaktsioon</strong>. Sõnumi all oleval reaktsioonil vajuta, et lisada oma või see tagasi võtta."
+      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt. Veebis saad pika kleebitud teksti saata failina. Varem kirjutatu jääb sõnumiväljale. Faili üleslaadimise ajal saad selle saatmise tühistada. Kui vestlus muutub üleslaadimise ajal kirjutuskaitstuks, jääb fail saatmata.",
+      "<strong>Reageeri.</strong> Vajuta sõnumil <strong>Lisa emotikoni reaktsioon</strong>. Sõnumi all oleval reaktsioonil vajuta, et lisada oma või see tagasi võtta. Kui vestlust saab ainult lugeda, näed reaktsioonide arvu, kuid ei saa oma reaktsiooni lisada ega eemaldada."
     ],
     "after": [
-      "Kui sinu mainitud agent ei ole kanalis, ei vasta ta enne, kui see lisatakse. Nessie pakub selle lisamist ja vastamist."
+      "Kui sinu mainitud agent ei ole kanalis, ei vasta ta enne, kui see lisatakse. Nessie pakub selle lisamist ja vastamist. Veebis ava samas vestluses uuesti sama agendi paneel, et jätkata mustandi kirjutamist või proovida sõnumit uuesti saata. Kui Nessie lisab agendi nime, ei saa sama nimega inimesed teadet. Kui mainid mitut agenti, lisa nad ükshaaval."
     ]
   },
   "change": {
     "title": "Muuda või kustuta sõnum",
     "text": [
-      "Sõnumi tegevuste nägemiseks osuta sellele või puuteekraanil ava selle menüü. Samuti saad <strong>Kopeeri sõnum</strong>, <strong>Kopeeri sõnumi link</strong> ja, kui oled liige, <strong>Märgi lugemata</strong>."
+      "Sõnumi tegevuste nägemiseks osuta sellele või puuteekraanil ava selle menüü. Samuti saad <strong>Kopeeri sõnum</strong>, <strong>Kopeeri sõnumi link</strong> ja, kui oled liige, <strong>Märgi lugemata</strong>.",
+      "Kui märgid sõnumi lugemata sõnumiks, jääb see lugemata ka siis, kui avatud vestlusse saabub uusi sõnumeid.",
+      "Sõnumi link avab vestluse ja tõstab sõnumi esile. Kui avad laadimise ajal teise lingi, viib Nessie sind viimati valitud sõnumi juurde."
     ],
     "steps": [
       "Oma sõnumil vajuta <strong>Muuda sõnumit</strong>.",
-      "Muuda teksti ja vajuta <strong>Salvesta</strong>. Sõnum on märgitud muudetuks."
+      "Muuda teksti ja vajuta <strong>Salvesta</strong>. Sõnum on märgitud muudetuks. Veebis jääb redaktor salvestamise nurjumisel avatuks. Salvestamise ajal sisestatud tekst jääb mustandisse."
     ],
     "after": [
       "Oma sõnumi eemaldamiseks vajuta <strong>Kustuta sõnum</strong> ja kinnita nupuga <strong>Kustuta</strong>. Seda ei saa tagasi võtta ning vestlus näitab, et sõnum kustutati.",
-      "Kinnitamist nõudvaid teadaandeid, vastuseid agendi kaartidel ega uurimiskaarte ei saa muuta. Ainult lugemisrežiimis kanalis saavad teadaandeid muuta või kustutada ainult need, kellel on õigus neid postitada."
+      "Kinnitamist nõudvaid teadaandeid, vastuseid agendi kaartidel ega uurimiskaarte ei saa muuta. Ainult lugemisrežiimis kanalis saavad teadaandeid muuta või kustutada ainult need, kellel on õigus neid postitada.",
+      "Kui kaotad sõnumite saatmise õiguse, ei saa sa muudatusi salvestada ja avatud kustutamise kinnitusaken sulgub."
     ]
   },
   "threads": {
     "title": "Vasta lõimes",
     "steps": [
       "Vajuta sõnumil <strong>Vasta lõimes</strong>. Avaneb paneel <strong>Lõim</strong>.",
-      "Kirjuta oma vastus. Et see kuvataks ka kanalis, märgi <strong>Saada ka</strong> ja kanali nimi.",
-      "Saada vastus. Riba esimese sõnumi all näitab, mitu vastust on ja millal viimane saabus."
+      "Kirjuta oma vastus. Et see kuvataks ka kanalis, märgi <strong>Saada ka</strong> ja kanali nimi. Valik salvestatakse koos mustandiga ja tühistatakse pärast vastuse saatmist.",
+      "Saada vastus. Riba esimese sõnumi all näitab, mitu vastust on ja millal viimane saabus. Kui kohaletoimetamine pole kinnitatud, proovi vastus samadele inimestele uuesti saata. Veebiversioonis ei kustuta hilinenud kohaletoimetamiskinnitus sinu järgmist mustandit ega ava uuesti vestlust, mille sulgesid."
     ],
     "items": [
       "Lõime jälgid pärast seda, kui oled kirjutanud selle esimese sõnumi, vastanud või sind selles mainitud.",
-      "Oma lõimed koos nägemiseks ava <strong>Postkast</strong> ja seejärel <strong>Lõimed</strong>. Võid näidata ainult <strong>Ainult lugemata</strong>, vajutada <strong>Märgi kõik loetuks</strong> või <strong>Märgi loetuks</strong> ning vajutada <strong>Ava lõim</strong>.",
-      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi.",
+      "Oma lõimed koos nägemiseks ava <strong>Postkast</strong> ja seejärel <strong>Lõimed</strong>. Võid näidata ainult <strong>Ainult lugemata</strong>, vajutada <strong>Märgi kõik loetuks</strong> või <strong>Märgi loetuks</strong> ning vajutada <strong>Ava lõim</strong>. Kui lõime laadimine ebaõnnestub, saad lehelt lahkumata uuesti proovida. Kogu lõime avamiseks vajuta varasemate vastuste arvule. Kui loed kõik vastused teises seadmes läbi, tühjeneb iOS-is ja Androidis lugemata lõimede loend värskendamisel.",
+      "Kui näed lõimesid, kuid kanaleid ei õnnestunud laadida, vali loendi kohal „Proovi uuesti“. Vastuseväljad ilmuvad uuesti sinna, kus sul on õigus vastata.",
+      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi. Pöördumise töölõimes vastamiseks peab sul olema õigus selle tahvlit muuta.",
       "Alusta projekti avalikus kanalis uut lõime, kui soovid muuta teemaga mitteseotud ülesannet. Vasta algses lõimes, kui agent vajab varasemaid vastuseid, mille lugemiseks on vaja juurdepääsu jaotisele Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Saada otsesõnum",
     "steps": [
       "Vajuta <strong>Loo</strong> ja vali <strong>Sõnum</strong>. Avaneb leht <strong>Uus sõnum</strong>.",
-      "Väljal <strong>Kellele</strong> otsi inimesi või agente ja vali nad.",
+      "Väljal <strong>Kellele</strong> otsi inimesi või agente ja vali nad. Veebis kaob puuduva adressaadi hoiatus kohe, kui valid adressaadi. Mustand jääb alles. Kui vasteid pole, proovi sisestada ainult osa nimest.",
       "Kirjuta sõnum ja saada see. Vestlus ilmub jaotisse <strong>Otsesõnumid</strong>."
     ],
     "items": [
-      "Vali üks inimene üks-ühele vestluseks, mitu inimest grupi jaoks või ei kedagi, kui tahad märkmet endale.",
+      "Veebis liigu tabeldusklahviga soovitusele ja vali see sisestusklahviga. Otsingu jätkamiseks naase adressaadiväljale. Kui klaviatuur pakub märke, kinnita esmalt märk. Saaja valimiseks vajuta uuesti sisestusklahvi.",
+      "Kui valid @-menüüst agendi, ei märgita samanimelist inimest.",
+      "Kui vestlus enne saatmist ei avane, saad sõnumit ja saajaid endiselt muuta. Kui adressaatide loendit ei saa laadida, saad uuesti proovida ilma mustandit kaotamata.",
+      "Kui saatmine jääb kinnitamata, ava samas seadmes uuesti „<strong>Uus sõnum</strong>“ ja proovi uuesti. Saajad jäävad samaks.",
+      "Vali eravestluseks üks inimene, rühmavestluseks mitu või endale märkme tegemiseks oma nimi. Veebis saad pikka mustandit lühendada enne saaja valimist.",
       "Otsesõnumi inimesed jäävad samaks. Et lisada rohkem inimesi, alusta kanalit.",
-      "Organisatsiooni omanik või administraator võib alustada vestlust, kus on koos agendid ja teised inimesed. Igaüks võib kirjutada üks-ühele jagatud agendile, keda ta saab kasutada, või oma assistendile.",
+      "Organisatsiooni omanik või administraator võib alustada vestlust, kus on koos agendid ja teised inimesed. Igaüks võib kirjutada üks-ühele jagatud agendile, keda ta saab kasutada, või oma assistendile. Kui agendi nimi muutub, näed uut nime nii omavahelises vestluses kui ka selle üksikasjades. Sinu valitud pealkirjad jäävad samaks.",
       "Otsesõnumi <strong>Üksikasjad</strong> sisaldavad <strong>Üldine</strong>, <strong>Inimesed</strong> ja <strong>Teavitused</strong>. Selle teistsuguse nime andmiseks vaata <agentChat>agentidega töötamist</agentChat>."
     ]
   },
   "settings": {
     "title": "Muuda kanali seadeid",
     "text": [
-      "Vajuta kanali päises <strong>Üksikasjad</strong>. Iga kanali liige saab muuta selle seadeid, samuti organisatsiooni omanik või administraator. Kõik teised saavad neid lugeda. Muudatused salvestuvad kohe, kui neid teed."
+      "Vajuta kanali päises <strong>Üksikasjad</strong>. Iga kanali liige saab muuta selle seadeid, samuti organisatsiooni omanik või administraator. Kõik teised saavad neid lugeda. Veebis salvestatakse muudatused automaatselt. Kui teksti või valikut ei salvestata, vajuta „Proovi uuesti“. Mobiilirakenduses puuduta pärast teksti muutmist nuppu „Salvesta“."
     ],
     "steps": [
       "Ava <strong>Üksikasjad</strong> ja jää jaotisse <strong>Üldine</strong>.",
-      "Muuda <strong>Nime</strong>, <strong>Teemat</strong> või <strong>Kirjeldust</strong> või vali jaotises <strong>Kes seda näeb</strong>, kes kanalit näeb."
+      "Muuda <strong>Nime</strong>, <strong>Teemat</strong> või <strong>Kirjeldust</strong> või vali jaotises <strong>Kes seda näeb</strong>, kes kanalit näeb. Veebis kuvatakse teiste muudatused väljadel, mida sa pole muutnud."
     ],
     "items": [
-      "<strong>Inimesed.</strong> Otsi liikmeid, vajuta <strong>Lisa inimesi</strong> või <strong>Eemalda kanalist</strong>. Päises olev liikmete arv avab sama loendi.",
+      "<strong>Inimesed.</strong> Otsi liikmeid, vajuta <strong>Lisa inimesi</strong> või <strong>Eemalda kanalist</strong>. Päises olev liikmete arv avab sama loendi. Kui loendit ei laadita, proovige uuesti. Otsingusõna jääb alles.",
       "<strong>Agendid.</strong> Organisatsiooni omanik või administraator lisab ja eemaldab agente. Liikmed saavad kasutada <strong>Lisa minu assistent</strong>. Privaatne agent ei saa liituda jagatud kanaliga ja ainult lugemisrežiimis kanal agente ei võta.",
       "<strong>Teavitused.</strong> Liikmed saavad vajutada <strong>Vaigista see vestlus</strong>. Sinu seadmed jäävad siis uute sõnumite kohta vaikseks, aga sinu mainimised jõuavad ikka sinu teavitustesse. Vaata <mute>vestluse vaigistamist</mute>.",
       "<strong>Webhookid.</strong> Lase teisel süsteemil kanalisse postitada. Vaata <webhooks>kanali webhookide</webhooks> kohta."
@@ -141,10 +149,10 @@
       "Kirjuta teade, märgi <strong>Nõuab kinnitust</strong> ja saada."
     ],
     "items": [
-      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad igast administraatori postitusest teavituse igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised ja autor. Kanali vaigistamine neid ei lülita välja ning kanal peab jääma avalikuks.",
-      "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud.",
+      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad igast administraatori postitusest teavituse igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised ja autor. Kanali vaigistamine neid ei lülita välja ning kanal peab jääma avalikuks. Kanali kaitsmiseks lülita esmalt kohustuslikud teadaanded välja. Kanalis ei tohi olla kinnitust nõudvaid teadaandeid.",
+      "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud. Kui kinnituse olekut ei õnnestu laadida, proovi uuesti teate juures.",
       "Teate autor ja teised teadaannete administraatorid vajutavad <strong>Vaata kinnitusi</strong>, et näha, kes on kinnitanud, kes on seda näinud ilma kinnitamata ja kes ei ole seda näinud.",
-      "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>."
+      "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>. Ootel on ainult saatmisjärjekorras olevad meeldetuletused."
     ],
     "after": [
       "Nende inimeste nimekiri, keda palutakse kinnitada, fikseeritakse postituse hetkel ja sind sinna ei arvata. Jagatud kanali puhul on see organisatsioon; projekti kanali puhul meeskond. Nad ei pea kanaliga liituma."
@@ -161,7 +169,7 @@
       "Vali <strong>Kuidas agendid vastavad</strong>.",
       "Lülita sisse <strong>Kasuta sellel kanalil Jevi</strong>. Jev aitab agentidel valida, millal vastata, sõnumit kinnitada või järelkontakti tööd teha.",
       "Kirjuta, mis on oluline, jaotisse <strong>Kanali juhised</strong>.",
-      "Määra <strong>Miinimumkindlus (%)</strong>. Selle alla Nessie automaatset tegevust ei tee, kuigi agent, kellele pöördud, võib siiski vastata."
+      "Määra <strong>Miinimumkindlus (%)</strong>. Selle alla Nessie automaatset tegevust ei tee, kuigi agent, kellele pöördud, võib siiski vastata. Kui mõne välja väärtus on veebis vigane, jätab Nessie salvestatud seaded alles, kuni väärtuse parandad."
     ],
     "items": [
       "<strong>Kinnitused.</strong> Vali <strong>Reaktsioon</strong> ja kirjelda <strong>Millal seda kasutada</strong>. <strong>Lisa reaktsioon</strong> lisab veel ühe, kuni 16.",
@@ -169,7 +177,7 @@
       "Iga tulemuse jaoks määra <strong>Järgmine tegevus</strong> väärtuseks <strong>Rohkem tööd pole</strong> või palu agendil, ja kirjelda <strong>Agendi töö</strong>. Vähemalt üks iga otsuse tulemus peab midagi mitte tegema. Enne kui agendi paluda saad, peab kanalil olema agent."
     ],
     "after": [
-      "Seaded salvestuvad, kui neid muudad. Jevi väljalülitamine jätab sinu valikud alles. Järelkontakti töö töötab selle inimese õigustega, kes seadeid viimati salvestas, kinnitused kehtivad endiselt ning töö peatub, kui see inimene kaotab ligipääsu. Sinu isiklik assistent saab neid seadeid samuti lugeda ja sinu eest muuta."
+      "Veebis salvestuvad muudatused automaatselt. Mobiilirakenduses sisesta esmalt juhised ja puuduta pärast muutmist nuppu Salvesta. Jevi väljalülitamine jätab sinu valikud alles. Järelkontakti töö töötab selle inimese õigustega, kes seadeid viimati salvestas, kinnitused kehtivad endiselt ning töö peatub, kui see inimene kaotab ligipääsu. Sinu isiklik assistent saab neid seadeid samuti lugeda ja sinu eest muuta."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Vajuta kanali päises <strong>Otsi sõnumeid</strong>.",
       "Kirjuta väljale <strong>Otsi sõnumeid sellest kanalist</strong>. Iga tulemus näitab autorit, aega ja tükikest sõnumist.",
-      "Tulemust vajutades hüppad selle juurde. Otsingu sulgemiseks vajuta Escape."
+      "Vali tulemus, et avada sõnum vastavas vestluses või vastuste lõimes. Kui otsing ebaõnnestub, proovi uuesti. Otsingu sulgemiseks vajuta klahvi Esc. Kui vahetad veebis tulemuse laadimise ajal vahekaarti, siis tulemus ei avane. Avamiseks vali see uuesti."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Et see sealt uuesti eemaldada, vajuta <strong>Eemalda tähistatutest</strong>."
     ],
     "after": [
-      "Tähistused kuuluvad sulle ja meeskonnale, kus oled."
+      "Tähistused kuuluvad sulle ja meeskonnale, kus oled. Saad tähe vestluse päisest eemaldada ka siis, kui lisasid selle menüüst või teises seadmes. Rühmavestlusel on oma täht. Kui muudatust ei õnnestu iPhone’is või iPadis salvestada, sulge teade ja proovi samas vestluses uuesti. Veebis saad avada postkasti, kui Nessie eemaldab otsevestluselt tähe."
     ]
   },
   "reminders": {

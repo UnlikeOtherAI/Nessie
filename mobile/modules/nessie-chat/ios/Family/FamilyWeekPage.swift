@@ -283,7 +283,7 @@ struct FamilyWeekPage: View {
   @MainActor private func offers() async -> Bool {
     if let offersCalendar { return offersCalendar }
     guard !viewer.supervised, let list = try? await api.get("/api/v1/comms/providers") else { return false }
-    return list["providers"].items.contains { $0["available"].yes }
+    return !ClientsConnections.offeredCalendars(list).isEmpty
   }
 
   @MainActor private func load() async {

@@ -1,27 +1,28 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
 import { AgentIdentityBlock } from '../../src/components/features/agents/AgentIdentityBlock'
-import { ChannelLiveStreamTail } from '../../src/components/features/channels/ChannelLiveStreamTail'
-import { AgentLivenessHint } from '../../src/components/features/channels/AgentLivenessHint'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { useAgentLivenessHint } from '../../src/components/features/channels/useAgentLivenessHint'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
 import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
 import { steeringReach } from '../../src/components/features/channels/steering-reach'
 import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { RunStopContinue } from '../../src/components/features/channels/RunStopContinue'
-import { ThinkingBubble } from '../../src/components/features/channels/ThinkingBubble'
+import { LiveRunFeed } from './LiveRunFeed'
 import type { AgentIdentity } from '../../src/lib/agent-identity'
 import { agentKeys } from '../../src/facades/agents/keys'
 import type { PendingStreamMessage } from '../../src/facades/threads/thinking'
 import type { AgentRecord, ThreadMessageRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 import '../../src/styles.css'
 
 /**
@@ -40,6 +41,12 @@ const RUN_CHANNEL = '00000000-0000-4000-8000-0000000000a1'
 const RUN_THREAD = '00000000-0000-4000-8000-0000000000a2'
 const RUN_REPLY = '00000000-0000-4000-8000-0000000000a7'
 const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
+
+const prompt = (id: string, content: string): ThreadMessageRecord => ({
+  content, createdAt: '2026-09-23T09:00:00Z', id, role: 'user', threadId: 'run-stop', userId: 'fixture-person',
+})
+const channelRoot = prompt('00000000-0000-4000-8000-0000000000c1', 'Find the release notes for 0.1.12, please.')
+const replyRoot = prompt('00000000-0000-4000-8000-0000000000c2', 'Can you see the model now?')
 
 const cto: AgentIdentity = { id: '00000000-0000-4000-8000-0000000000b1', name: 'CTO', role: 'Chief technology officer' }
 const researcher: AgentIdentity = { id: '00000000-0000-4000-8000-0000000000b2', name: 'Researcher', role: 'Web researcher' }
@@ -61,14 +68,14 @@ const initialEntries: PendingStreamMessage[] = [
   {
     agentId: researcher.id,
     content: '',
-    rootMessageId: '00000000-0000-4000-8000-0000000000c1',
+    rootMessageId: channelRoot.id,
     runId: RUN_THREAD,
     thinking: [{ content: 'Searching for the release notes.', id: '3', kind: 'reasoning' }],
   },
   {
     agentId: designer.id,
     content: '',
-    rootMessageId: '00000000-0000-4000-8000-0000000000c2',
+    rootMessageId: replyRoot.id,
     runId: RUN_REPLY,
     thinking: [],
   },
@@ -76,10 +83,10 @@ const initialEntries: PendingStreamMessage[] = [
 
 type AgentStatus = AgentRecord['status']
 
-const agentRecord = (status: AgentStatus) => ({
-  id: AGENT_PAGE_ID,
+const agentRecord = (status: AgentStatus, id: string) => ({
+  id,
   lastActivityAt: '2026-09-23T09:00:00.000Z',
-  name: 'Release manager',
+  name: id === AGENT_PAGE_ID ? 'Release manager' : 'Reviewer',
   provider: 'openai',
   role: 'Ships the weekly release',
   status,
@@ -87,8 +94,35 @@ const agentRecord = (status: AgentStatus) => ({
   visibility: 'team',
 }) as unknown as AgentRecord
 
-const client = createApiClient({ baseUrl: '', token: 'run-stop-fixture' })
-const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const session = {
+  me: {
+    auth: { providerType: 'local' }, context: { teamInterface: 'work' },
+    user: { id: 'fixture-person', displayName: 'Ondrej', roleIds: ['member'] },
+  },
+  sessionState: 'authenticated', token: 'run-stop-fixture',
+} as unknown as AuthSessionContextValue
+// Only the runner has network interception. Opening this page directly must
+// never send a synthetic run control or a message lookup to a real API.
+if (!('__runStopIntercepted' in window)) {
+  installAgentFixtureFetch(async (url, init) => {
+    if ((init?.method ?? 'GET') === 'GET') {
+      if ([channelRoot, replyRoot].some(({ id }) => url.pathname === `/api/v1/knowledge/messages/${id}/attachments`)) {
+        return Response.json({ data: [] })
+      }
+      if (url.pathname === `/api/v1/agents/${AGENT_PAGE_ID}/status`) {
+        return Response.json({ data: {
+          agentId: AGENT_PAGE_ID, status: 'thinking', currentRunId: '00000000-0000-4000-8000-0000000000a3',
+          activeSubAgents: [], lastActivityAt: channelRoot.createdAt, since: channelRoot.createdAt,
+        } })
+      }
+    }
+    return Response.json({ error: { code: 'NOT_IN_FIXTURE', message: 'Read-only preview' } }, { status: 403 })
+  })
+}
+const client = createApiClient({ baseUrl: '', token: session.token })
+// Run the shell's default mutation toast alongside each control's own feedback.
+const queries = createAdminQueryClient()
+queries.setDefaultOptions({ queries: { retry: false } })
 
 const LivenessFixture = () => {
   const [messages, setMessages] = useState<ThreadMessageRecord[]>([])
@@ -106,12 +140,7 @@ const LivenessFixture = () => {
     <button onClick={() => react('👀')}>Agent starts working</button>
     <button onClick={() => react('👍')}>Agent acknowledges</button>
     <button onClick={() => setPending([initialEntries[0]!])}>Run starts</button>
-    {visible ? <AgentLivenessHint /> : null}
-    <ChannelLiveStreamTail
-      isDedicatedAgentConversation={false} onOpenThoughtProcess={() => undefined}
-      pendingMessages={pending} renderContent={(text) => text}
-      resolveAgentIdentity={() => ({ agent: cto, name: cto.name })} thinkingSurface="channel" token={null}
-    />
+    <LiveRunFeed agents={[cto]} pending={pending} showLivenessHint={visible} />
   </section>
 }
 
@@ -146,11 +175,12 @@ const WorkingComposerFixture = ({ pending }: { pending: PendingStreamMessage[] }
 
 const Fixture = () => {
   const [entries, setEntries] = useState(initialEntries)
+  const [agentId, setAgentId] = useState(AGENT_PAGE_ID)
   const [agentStatus, setAgentStatus] = useState<AgentStatus>('thinking')
-  const [opened, setOpened] = useState<string[]>([])
 
   useEffect(() => {
     ;(window as typeof window & { __runStopFixture: unknown }).__runStopFixture = {
+      selectAgent: setAgentId,
       streamText: (runId: string, delta: string) => {
         setEntries((current) => current.map((entry) => entry.runId === runId
           ? { ...entry, content: entry.content + delta } : entry))
@@ -167,57 +197,18 @@ const Fixture = () => {
     }
   }, [])
 
-  const open = (runId: string) => setOpened((current) => [...current, runId])
-  const threadEntry = entries.find((entry) => entry.runId === RUN_THREAD)
-
   return (
     <main className="grid min-h-screen content-start gap-6 bg-[color:var(--bg)] py-6 text-[color:var(--tx)]">
       <section aria-label="Channel" className="grid gap-1">
         <h1 className="px-5 text-lg font-semibold">Project channel</h1>
-        <article className="admin-msg-row relative py-1">
-          <div className="min-w-0 flex-1 text-sm">
-            <span className="font-bold">Ondrej</span>
-            <p>Find the release notes for 0.1.12, please.</p>
-          </div>
-        </article>
-        {threadEntry ? (
-          <ThinkingBubble
-            agent={researcher}
-            agentName={researcher.name}
-            entry={threadEntry}
-            onOpen={open}
-            token={null}
-            variant="compact"
-          />
-        ) : null}
-        <ChannelLiveStreamTail
-          isDedicatedAgentConversation={false}
-          onOpenThoughtProcess={open}
-          pendingMessages={entries.filter((entry) => entry.rootMessageId === null)}
-          renderContent={(text) => text}
-          resolveAgentIdentity={() => ({ agent: cto, name: cto.name })}
-          thinkingSurface="channel"
-          token={null}
-        />
+        <LiveRunFeed agents={[cto, researcher]} root={channelRoot}
+          pending={entries.filter((entry) => entry.runId !== RUN_REPLY)} />
       </section>
 
       <section aria-label="Reply thread" className="grid gap-1">
         <h2 className="px-5 text-lg font-semibold">Reply thread</h2>
-        <article className="admin-msg-row relative py-1">
-          <div className="min-w-0 flex-1 text-sm">
-            <span className="font-bold">Ondrej</span>
-            <p>Can you see the model now?</p>
-          </div>
-        </article>
-        <ChannelLiveStreamTail
-          isDedicatedAgentConversation={false}
-          onOpenThoughtProcess={open}
-          pendingMessages={entries.filter((entry) => entry.runId === RUN_REPLY)}
-          renderContent={(text) => text}
-          resolveAgentIdentity={() => ({ agent: designer, name: designer.name })}
-          thinkingSurface="thread"
-          token={null}
-        />
+        <LiveRunFeed agents={[designer]} root={replyRoot} surface="thread"
+          pending={entries.filter((entry) => entry.runId === RUN_REPLY)} />
       </section>
 
       <section aria-label="Paused run" className="px-5">
@@ -234,16 +225,13 @@ const Fixture = () => {
 
       <section aria-label="Agent page" className="flex items-start gap-3 px-5">
         <AgentIdentityBlock
-          agent={agentRecord(agentStatus)}
+          agent={agentRecord(agentStatus, agentId)}
           avatar={false}
           canEditAvatar={false}
           headingLevel="h2"
         />
       </section>
 
-      <p className="px-5 text-xs text-[color:var(--tx3)]" data-testid="opened">
-        {opened.length > 0 ? `Opened: ${opened.join(', ')}` : 'Nothing opened'}
-      </p>
     </main>
   )
 }
@@ -256,7 +244,9 @@ createRoot(root).render(
     <ApiClientProvider client={client}>
       <BrowserRouter>
         <LocalBackProvider>
-          <ToastProvider><Fixture /></ToastProvider>
+          <AuthSessionContext.Provider value={session}>
+            <ToastProvider><Fixture /></ToastProvider>
+          </AuthSessionContext.Provider>
         </LocalBackProvider>
       </BrowserRouter>
     </ApiClientProvider>

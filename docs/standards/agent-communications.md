@@ -6,11 +6,29 @@ Tree navigation lists only the conversations in that DM, with New conversation
 and Load more controls. The focused history screen remains available through
 direct links, with the agent name, search and conversations. One shared list
 serves the history surfaces.
+
+Chats and exchanges page independently under one Show more control. A page
+with no readable exchanges can still have a cursor. Keep Show more available
+until both lists end. On a temporary failure, keep the rows already loaded
+and retry the failed page without advancing the other list. Refreshing the
+loaded pages leaves Retry in place while the same older cursor is waiting.
+A request for older rows takes priority over a refresh already in flight.
+Repeated presses during the same page request do not start another one.
+An access refusal removes the affected rows until a successful read
+restores them. A new search or session supersedes outstanding
+reads for the earlier one.
+
 A row identifies the topic and, for an agent exchange, the other participants.
 Opening an exchange shows the actual attributed request and reply in the shared
 chat transcript. Copy is available; historical projections cannot be edited,
 reacted to, or answered as if they were ordinary message rows. Run ids, tool
 logs, budgets and queue fields do not belong in this reader.
+
+On the agent page, Advanced → Activity keeps the tool log in its own fold.
+Opening it reads recent calls, falling back to the current run's calls when
+there are no recent entries. The log and failed tasks each offer Retry when
+their own read fails. Only a successful read can show an empty list. Each
+call's outcome determines its status, even when its duration is zero or absent.
 
 ## Persistence and access
 
@@ -190,6 +208,13 @@ not a new memory store. Automatic recall and Remember integration keep their
 existing authorization and destination boundaries. The separate
 [agent-memories.md](agent-memories.md) owns future
 changes to recall, ranking and learning.
+
+In an agent's direct chat, **Ongoing** can page independently even when its
+first page has no visible rows. A temporary failure while loading older
+updates keeps admitted rows and retries the failed page. A refusal clears
+that part of the list until it can be read again. Exchanges stay separate.
+The Channels tree follows the same rule for both Ongoing and Chats. A
+retry for an older page continues from the same cursor in that section.
 
 See [browser verification](../testing/agent-communications-e2e.md) and
 `worker/test/db/agent-conversation-updates.test.ts` for the rendered reader and

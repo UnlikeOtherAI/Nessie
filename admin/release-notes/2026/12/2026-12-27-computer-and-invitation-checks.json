@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Exercise the current Computers and People controls",
+  "changes": [
+    "Check the ticket link and Close action in a reported computer session. Exercise email invitations through both the tabs and the compact picker."
+  ]
+}

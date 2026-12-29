@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Tag the right recipient in a direct message",
+  "changes": [
+    "Choosing an agent from the @ menu no longer tags a person with the same name. If you remove a recipient from To before sending your first message, their name stays in the text without tagging them."
+  ]
+}

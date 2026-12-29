@@ -184,6 +184,19 @@ test('a native command error remains visible verbatim', async () => {
   assert.match(html, /Nessie Desktop companion/)
   assert.match(html, new RegExp(message.replace(/[.]/g, '\\.')))
   assert.doesNotMatch(html, /Nessie Desktop could not complete/)
+  assert.match(html, />Retry</)
+  assert.doesNotMatch(html, /Start computer|Stop computer|Forget pairing/)
+})
+
+test('a local pairing awaiting confirmation cannot be started', async () => {
+  const status = response('available', 'Ready.')
+  const html = await renderPanel({
+    desktop: true, status: { ...status, executors: status.executors.map(entry => ({
+      ...entry, daemonStatus: 'awaiting_confirmation' as const,
+    })) },
+  })
+  assert.match(html, /Finish connecting this computer before starting it/)
+  assert.doesNotMatch(html, /Start computer|Stop computer/)
 })
 
 /**

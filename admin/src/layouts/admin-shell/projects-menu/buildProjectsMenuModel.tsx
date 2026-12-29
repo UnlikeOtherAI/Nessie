@@ -6,6 +6,7 @@ import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import { sharedProjectRow } from '../../../components/shared/shared-project-row'
 import {
   sidebarBranch,
+  type SidebarMenuAction,
   type SidebarMenuGroup,
   type SidebarMenuItem,
   type SidebarMenuModel,
@@ -75,6 +76,20 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     const expanded = input.expandedProjectIds.has(project.id)
     const starred = starredProjectIds.has(project.id)
     const to = input.projectPath(project.id)
+    const changeArchive = project.archivedAt ? input.onRestoreProject : input.onArchiveProject
+    const items: SidebarMenuAction[] = []
+    if (!project.archivedAt) items.push({
+      icon: 'settings',
+      id: 'settings',
+      label: t('overhaul.projectSettings'),
+      onPress: () => input.onOpenProjectSettings(project.id, active),
+    })
+    if (project.viewerCanManageArchive && changeArchive) items.push({
+      icon: 'archive',
+      id: project.archivedAt ? 'restore' : 'archive',
+      label: project.archivedAt ? t('projects.restore') : t('projects.archive'),
+      onPress: () => changeArchive(project.id),
+    })
     return {
       children: sidebarBranch(ProjectSectionsBranch, {
         activeBoardParam: input.activeBoardParam,
@@ -116,19 +131,8 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
         />
       ),
       // Archive preserves the project; restoration is the archived row's only mutation.
-      menu: {
-        items: project.archivedAt ? [{
-          icon: 'archive', id: 'restore', label: t('projects.restore'),
-          onPress: () => input.onRestoreProject?.(project.id),
-        }] : [{
-          icon: 'settings',
-          id: 'settings',
-          label: t('overhaul.projectSettings'),
-          onPress: () => input.onOpenProjectSettings(project.id, active),
-        }, {
-          icon: 'archive', id: 'archive', label: t('projects.archive'),
-          onPress: () => input.onArchiveProject?.(project.id),
-        }],
+      menu: items.length === 0 ? undefined : {
+        items,
         label: t('projects.actionsFor', { name: project.name }),
       },
       prewarm: to,

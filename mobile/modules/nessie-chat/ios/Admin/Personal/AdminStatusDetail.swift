@@ -24,7 +24,7 @@ struct AdminStatusDetail: View {
       onRefresh: { [runner] in await runner.refresh() }
     ) {
       AdminPersonalLoad(
-        key: "status-\(statusID)-\(runner.version)", failure: adminText("settings.statuses.loadFailed"),
+        key: "status-\(statusID)", failure: adminText("settings.statuses.loadFailed"),
         load: { try await session.get(adminStatusDetailPath) }
       ) { data in
         if let status = data.items.first(where: { $0.id == statusID }) {
@@ -33,6 +33,7 @@ struct AdminStatusDetail: View {
           NessieEmptyState(adminText("settings.statuses.notFound"))
         }
       }
+      .id("status-\(statusID)-\(runner.version)")
       AdminPersonalProblem(message: runner.error)
     }
     .nessieSheet(adminText("settings.statuses.addSchedule"), isPresented: $planning, size: .large) {
@@ -47,20 +48,20 @@ struct AdminStatusDetail: View {
 
   @ViewBuilder private func content(_ status: ChatValue) -> some View {
     let title = [status["emoji"].text, status["label"].text].filter { !$0.isEmpty }.joined(separator: " ")
-    let active = status["activeNow"].yes
+    let manual = status["isActive"].yes
     NessieSection {
       NessieListRow(
         title,
-        subtitle: active
+        subtitle: status["activeNow"].yes
           ? adminText("settings.statuses.currentlyVisible") : adminText("settings.statuses.notCurrentlyVisible"),
         accessory: .chevron
       ) { editing = true }
     }
     NessieButtonRow {
       NessieButton(
-        active ? adminText("settings.statuses.clearActive") : adminText("settings.statuses.activate"),
+        manual ? adminText("settings.statuses.clearActive") : adminText("settings.statuses.activate"),
         isLoading: runner.busy == "active"
-      ) { toggle(active) }
+      ) { toggle(manual) }
     }
     .nessiePageMargin()
     duration(status["clearAfterMinutes"].count)
@@ -153,7 +154,9 @@ struct AdminStatusDetail: View {
   }
 
   private func removePlans(_ ids: [String]) {
-    runner.run("plan", failure: adminText("settings.statuses.removeScheduleFailed")) {
+    runner.run("plan", failure: adminText("settings.statuses.removeScheduleFailed"), reload: false) {
+      // Even a failed group can have removed some days. Read the remaining IDs before retry.
+      defer { runner.refresh() }
       for id in ids {
         try await session.delete(path + "/schedules/" + adminSegment(id))
       }

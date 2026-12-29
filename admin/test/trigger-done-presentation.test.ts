@@ -57,7 +57,7 @@ test('a done one-off offers no Run now, and has no time left to state', () => {
 })
 
 test('editing a done one-off asks for a new time and saves it, which is what makes it live again', () => {
-  const form = getEditState(fromEditor, [])
+  const form = getEditState(fromEditor)
   assert.equal(form.scheduleMode, 'once')
   assert.equal(form.nextRunAt, '', 'no stale time is offered back')
   const untimed = buildSubmitPayload(form, 'edit', fromEditor)

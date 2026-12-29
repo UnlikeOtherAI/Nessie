@@ -27,21 +27,23 @@
     "title": "Vizatoni një rrjedhë pune",
     "steps": [
       "Hapni <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Rrjedhat e punës</strong> dhe zgjidhni <strong>Rrjedhë e re pune</strong>.",
-      "Jepini një emër në fushën e sipërme.",
-      "Shtoni hapin e parë nga pllakat në të majtë të fletës, ose klikoni me të djathtën mbi fletë. Në ekran me prekje, shtypni dhe mbani. Një rrjedhë pune zakonisht nis me një hap shkaktar.",
+      "Jepini një emër në fushën e sipërme. Nëse largohesh para se ta krijosh, hap sërish një rrjedhë të re pune në të njëjtin ekip dhe shfletues për të rikthyer draftin.",
+      "Shtoni hapin e parë nga pllakat në të majtë të fletës, ose klikoni me të djathtën mbi fletë. Në ekran me prekje, shtypni dhe mbani. Për të nisur me një aktivizues, zgjidhni <strong>Aktivizuesit</strong> dhe më pas llojin e aktivizuesit.",
       "Shtoni hapin tjetër me <strong>+</strong> te dalja e hapit të mëparshëm. Hapi i ri vendoset pas tij dhe lidhet.",
-      "Zgjidhni një hap për të hapur <strong>Cilësimet e hapit</strong>. Jepini një <strong>Emër</strong> dhe plotësoni fushat për llojin e tij.",
-      "Zgjidhni <strong>Krijo rrjedhën e punës</strong>. Nga ky moment rrjedha e punës ruhet vetë ndërsa e ndryshoni."
+      "Zgjidhni një hap për të hapur <strong>Cilësimet e hapit</strong>. Jepini një <strong>Emër</strong> dhe plotësoni fushat për llojin e tij. Kur redaktoni një hap vendimmarrjeje, përdorni numrin e kushtit për të dalluar rezultatin dhe butonin e heqjes. Në ueb, kaloni me tastin Tab te emri i hapit dhe shtypni Enter ose tastin e hapësirës për të hapur cilësimet e tij.",
+      "Zgjidhni <strong>Krijo rrjedhën e punës</strong>. Nga ky moment rrjedha e punës ruhet vetë ndërsa e ndryshoni. Kur dilni nga redaktori, Nessie dërgon ndryshimet në pritje. Nëse lidhja ndërpritet gjatë ruajtjes, provoni sërish të ruani pa ekzekutuar rrjedhën e punës."
     ],
     "items": [
-      "<strong>Lidhjet:</strong> tërhiqni nga dalja e një hapi te hapi tjetër. Çdo hap duhet të jetë pjesë e një zinxhiri. Një hap ka një lidhje dalëse, me përjashtim të një klasifikuesi, që ka një për çdo rezultat. Degët nuk mund të bashkohen sërish dhe zinxhiri nuk mund të bëjë unazë.",
+      "<strong>Lidhjet:</strong> tërhiqni nga dalja e një hapi te hapi tjetër. Në ueb mund të zgjidhni daljen dhe pastaj hyrjen e hapit tjetër edhe me një klikim, prekje, tastin Enter ose tastin e hapësirës. Shtypni Esc për ta anuluar. Çdo hap duhet të jetë pjesë e një zinxhiri. Një hap ka një lidhje dalëse, me përjashtim të një klasifikuesi, që ka një për çdo rezultat. Degët nuk mund të bashkohen sërish dhe zinxhiri nuk mund të bëjë unazë. Për pikët, intervali i parë fillon gjithmonë nga 0. Kur shton një interval, ndahet i fundit që ka vend për një vlerë të re fillestare.",
       "<strong>Lëvizja:</strong> <strong>Zgjidh (V)</strong> tërheq hapat dhe <strong>Lëviz rreth (H)</strong> tërheq fletën. <strong>Shfaq çdo hap</strong> e përshtat gjithë rrjedhën e punës në ekran.",
       "<strong>Heqja e një hapi:</strong> zgjidhni atë dhe zgjidhni <strong>Hiq hapin</strong>, ose shtypni Delete. Nessie pyet më parë, sepse nuk ka anulim.",
       "<strong>Në aplikacionet për telefon:</strong> tërhiqni një hap për ta lëvizur. Për të lidhur dy hapa, prekni daljen e të parit dhe zgjidhni tjetrin nga lista."
     ],
     "after": [
-      "Nëse dikush tjetër e ruan të njëjtën rrjedhë pune ndërsa po redaktoni, titulli thotë <strong>Dikush tjetër e ruajti këtë rrjedhë pune — fleta juaj ruhet</strong>. Zgjidhni <strong>Mbaj timin</strong> për të ruajtur tuajën, ose <strong>Merr të tyren</strong> për të ngarkuar atë të tyren.",
-      "Mund t’i kërkoni gjithashtu Asistentit tuaj personal të hartojë një rrjedhë pune dhe pastaj ta hapni këtu."
+      "Nëse dikush tjetër e ruan të njëjtën rrjedhë pune ndërsa po redaktoni, titulli thotë <strong>Dikush tjetër e ruajti këtë rrjedhë pune — fleta juaj ruhet</strong>. Zgjidhni <strong>Mbaj timin</strong> për të ruajtur tuajën, ose <strong>Merr të tyren</strong> për të ngarkuar atë të tyren. Paralajmërimi tregon të dyja mundësitë. Nëse i mban ndryshimet e tua, ato do të zëvendësojnë versionin më të ri. Nëse një rrjedhë pune e ruajtur nuk ngarkohet, provo sërish për të parë hapat e saj. Kur ngarkoni versionin e personit tjetër, emri dhe hapat e rrjedhës së punës që ai ka ruajtur zëvendësojnë ndryshimet tuaja.",
+      "Mund t’i kërkoni gjithashtu Asistentit tuaj personal të hartojë një rrjedhë pune dhe pastaj ta hapni këtu.",
+      "Në ueb, nëse zhbëni një ndryshim që nuk u ruajt dhe pastaj e riktheni, opsioni Provo përsëri shfaqet sërish.",
+      "Nëse ktheheni prapa në ueb ndërsa Nessie krijon rrjedhën e punës, redaktori mbetet i mbyllur. Ndryshimet e mëvonshme ruhen në draft."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Për të kaluar një rezultat nga një hap te tjetri, përdorni <strong>Përdor daljen e hapit të mëparshëm</strong> ose ngjisni një shenjë si <code>steps.STEP.output.result</code> me dy kllapa kaçurrelë te një fushë. Nessie e plotëson kur ekzekutohet rrjedha.",
-      "Rrjedhat e punës të importuara mund të përmbajnë gjithashtu një hap <strong>Nis mjedisin</strong>."
+      "Rrjedhat e punës të importuara mund të përmbajnë gjithashtu një hap <strong>Nis mjedisin</strong>.",
+      "Në hapin e transformimit, zgjidhni një fushë nga shembulli për të parë vlerën e saj. Lëreni burimin bosh për të futur shtegun e plotë. Nëse si burim caktoni rezultatin e një hapi të mëparshëm, shtegu fillon atje."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Për <strong>Zgjidh një opsion</strong>, emërtoni nga dy deri në 16 rezultate dhe thoni kur duhet zgjedhur secili. Vendosni <strong>Besueshmërinë minimale (%)</strong> për t’i dërguar përgjigjet e dyshimta te <strong>Nuk jam i sigurt</strong>. Në 0, merret gjithmonë supozimi më i mirë.",
       "Për <strong>Po ose jo</strong>, vendosni <strong>Po nga (%)</strong> dhe, nëse ndihmon, përshkruani çfarë konsiderohet po dhe çfarë jo.",
       "Për <strong>Pikët</strong>, përshkruani <strong>Shkallën</strong> në dy deri në dhjetë nivele, nga më i ulëti i pari, pastaj ndajeni intervalin 0 deri 100 në deri në tetë <strong>Intervale</strong>.",
-      "Për çdo rezultat, zgjidhni <strong>Vazhdo në rrugën e vet</strong> ose <strong>Ndalo këtu</strong>. Të paktën një duhet të vazhdojë.",
+      "Për çdo rezultat, zgjidhni <strong>Vazhdo në rrugën e vet</strong> ose <strong>Ndalo këtu</strong>. Të paktën një duhet të vazhdojë. Opsionet dhe intervalet e reja të pikëve anashkalojnë emrat që janë tashmë në përdorim.",
       "Shtoni hapa pas çdo rezultati me <strong>+</strong> të vet."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Rregulloni një ekzekutim të dështuar ose të bllokuar",
     "steps": [
-      "Zgjidhni <strong>Çfarë dështoi?</strong> te lista e rrjedhave të punës, ose hapni ekzekutimin nga instalimi i tij.",
+      "Zgjidhni <strong>Çfarë dështoi?</strong> te lista e rrjedhave të punës, ose hapni ekzekutimin nga instalimi i tij. Nëse lidhja për një ekzekutim ose planin e një bilete nuk hapet, provo sërish. Kur mbyll ekzekutimin, ID-ja e tij hiqet nga adresa në shfletues.",
       "Lexoni gabimin te ekzekutimi dhe te hapi që dështoi. <strong>Hyrja</strong> dhe <strong>Dalja</strong> tregojnë çfarë mori dhe ktheu hapi.",
       "Rregulloni shkakun, pastaj zgjidhni <strong>Provo përsëri</strong>. Nessie nis një ekzekutim të ri dhe tregon cilit ekzekutim i është provë përsëri."
     ],
@@ -146,7 +149,8 @@
       "<strong>Kalo</strong> anashkalon një hap në pritje ose të bllokuar."
     ],
     "after": [
-      "Këto kontrolle janë për pronarët dhe administratorët e organizatës. Një ekzekutim që dështon me <strong>Kjo rrjedhë pune ekzekutohet si shërbim. Një person duhet ta nisë rrjedhën e punës për të ekzekutuar këtë hap agjenti.</strong> u nis automatikisht: zgjidhni <strong>Fillo ekzekutimin</strong> për ta ekzekutuar me lejet tuaja."
+      "Këto kontrolle janë për pronarët dhe administratorët e organizatës. Një ekzekutim që dështon me <strong>Kjo rrjedhë pune ekzekutohet si shërbim. Një person duhet ta nisë rrjedhën e punës për të ekzekutuar këtë hap agjenti.</strong> u nis automatikisht: zgjidhni <strong>Fillo ekzekutimin</strong> për ta ekzekutuar me lejet tuaja.",
+      "Kur e pezulloni ose e anuloni një ekzekutim, butonat e miratimit zhduken. Zgjidhni <strong>Rifresko ekzekutimin</strong> për të kontrolluar gjendjen."
     ]
   },
   "transfer": {

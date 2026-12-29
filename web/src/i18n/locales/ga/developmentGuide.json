@@ -70,13 +70,13 @@
     "steps": [
       "Oscail <strong>Dev → Machines</strong> agus roghnaigh an meaisín a bhfuil an tseiceáil amach air.",
       "Brúigh <strong>Seisiún nua</strong> ag barr an leathanaigh.",
-      "Má thaispeánann an ríomhaire samhlacha, roghnaigh samhail agus leibhéal réasúnaíochta sa dialóg don seisiún nua. Braitheann na roghanna ar an gcuntas atá sínithe isteach agus ar na socruithe rochtana.",
-      "Roghnaigh <strong>Fillteán</strong> — na fillteáin a chuir tú leis faoi <strong>Rochtain</strong> in Nessie Computer — agus, má tá an obair níos doimhne ann, <strong>Fo-fhillteán</strong> mar <code>apps/web</code>.",
+      "Má thaispeánann an ríomhaire samhlacha, roghnaigh samhail agus leibhéal réasúnaíochta sa dialóg don seisiún nua. Braitheann na roghanna ar an gcuntas atá sínithe isteach agus ar na socruithe rochtana. Mura bhfuil an gníomhaire códaithe a roghnaigh tú ar fáil a thuilleadh, roghnaigh ceann eile sula dtosaíonn tú an seisiún.",
+      "Roghnaigh <strong>Fillteán</strong> — na fillteáin a chuir tú leis faoi <strong>Rochtain</strong> in Nessie Computer — agus, má tá an obair níos doimhne ann, <strong>Fo-fhillteán</strong> mar <code>apps/web</code>. Mura luchtaítear na fillteáin, bain triail eile as. Mura bhfuil an fillteán a roghnaigh tú ar fáil a thuilleadh, roghnaigh ceann eile sula dtosaíonn tú an seisiún.",
       "Déan cur síos ar an tasc faoi <strong>Cad ba chóir do Codex a dhéanamh?</strong> agus brúigh <strong>Tosaigh</strong>.",
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
     "assistant": "Roghnaigh samhail an Chúntóra Pearsanta faoi <strong>Faoi → Samhail</strong>. Mura rith an tsamhail sin ar óstach áitiúil, seiceáil go bhfuil an t-óstach ar líne. Mura dteastaíonn ceadú ón seisiún códaithe nó mura féidir le Nessie a rá an ndeachaigh sé i gcrích, roghnaigh <strong>Oscail an comhrá</strong> agus seiceáil freagra an chúntóra sula dtosaíonn tú arís.",
-    "before": "Ceadaigh do Chúntóir Pearsanta ar an ríomhaire faoi <strong>Agents</strong>. Mura bhfuil <strong>New session</strong> ar fáil, lean an teachtaireacht ar leathanach an ríomhaire. Cuir ríomhaire as líne ar ais ar líne, atosaigh ríomhaire ar sos in Nessie Computer, nó cuir fillteán ceadaithe leis má tá sé ar iarraidh. Má theip ar an iarratas tosaithe Nessie a bhaint amach agus má thairgeann an dialóg <strong>Try again</strong>, úsáid é chun an t-iarratas céanna a athiarracht. Mura féidir leis an ríomhaire an fillteán a oscailt, ceartaigh an fofhillteán nó roghnaigh fillteán eile agus cuir tús leis an seisiún arís."
+    "before": "Ceadaigh do Chúntóir Pearsanta ar an ríomhaire faoi <strong>Agents</strong>. Mura bhfuil <strong>New session</strong> ar fáil, lean an teachtaireacht ar leathanach an ríomhaire. Cuir ríomhaire as líne ar ais ar líne, atosaigh ríomhaire ar sos in Nessie Computer, nó cuir fillteán ceadaithe leis má tá sé ar iarraidh. Mura ndeimhníonn Nessie an tosú, ní féidir na réimsí a chur in eagar. Roghnaigh <strong>Bain triail eile as</strong> chun an t-iarratas céanna a sheoladh arís. Mura féidir leis an ríomhaire an fillteán a oscailt, ceartaigh an fofhillteán nó roghnaigh fillteán eile agus cuir tús leis an seisiún arís."
   },
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",
@@ -218,7 +218,7 @@
       "<strong>Tá na rialacha ar an ríomhaire.</strong> Socraítear fillteáin, cláir, suíomhanna gréasáin agus aipeanna áitiúla i Nessie Computer agus in aon áit eile. Cinneann Nessie cé na daoine agus na gníomhairí san fhoireann a fhéadfaidh an ríomhaire a úsáid.",
       "<strong>Déantar teirminéil a fhaire, ní chlóscríobhtar iontu.</strong> Taispeánann fuinneog orduithe shimplí a scáileán beo in Nessie; ní féidir le duine ar bith clóscríobh ann ó Nessie.",
       "<strong>Seasann gach foireann ina haonar.</strong> Ní thaispeántar ríomhaire atá nasctha le foireann amháin riamh i bhfoireann eile, fiú don duine céanna.",
-      "<strong>Ní thosaíonn faire aon rud.</strong> Oscail an seisiún chun a stádas a sheiceáil. Mura bhfuil an ríomhaire ag freagairt, fan go n-athcheanglaíonn sé sula seolann tú ionchur. Úsáid <strong>Close</strong> má thairgeann an seisiún é agus más mian leat deireadh a chur leis an seisiún."
+      "<strong>Ní thosaíonn faire aon rud.</strong> Oscail an seisiún chun a stádas a sheiceáil. Mura bhfuil an ríomhaire ag freagairt, fan go n-athcheanglaíonn sé sula seolann tú ionchur. Úsáid <strong>Close</strong> má thairgeann an seisiún é agus más mian leat deireadh a chur leis an seisiún. Ní féidir ach leis an duine a cheangail an ríomhaire seisiún a dhúnadh in Nessie, agus sin amháin más é Nessie a chuir tús leis."
     ],
     "more": "Maidir le ticéid, meaisíní agus T3 Code a leanúint, féach <dev>Dev</dev>. Maidir le conas a choinníonn Nessie Computer meaisín sábháilte, féach <computers>Nessie Computer</computers>. Chun é a shuiteáil, féach <setup>Socraigh Nessie Computer</setup>."
   },

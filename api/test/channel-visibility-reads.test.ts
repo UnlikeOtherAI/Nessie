@@ -297,6 +297,30 @@ dbTest('GET /api/v1/messaging/channels excludes a protected room from non-member
   })
 })
 
+dbTest('a live channel refresh and search retain only the caller’s saved conversation settings', async () => {
+  await withDb(async (prisma) => {
+    await prisma.channelMember.update({
+      where: { channelId_userId: { channelId: dmChannelId, userId: memberUserId } },
+      data: { muted: true, startWithLatestConversation: true },
+    })
+    for (const userId of [memberUserId, dmPartnerUserId]) {
+      const list = await listChannelsForUser(prisma, userId, orgId, { selectedTeamId: teamId }, false, {
+        isOrganizationAdmin: false,
+      })
+      const listed = list.find((channel) => channel.id === dmChannelId)
+      assert.ok(listed)
+      const direct = await readChannelForViewer(prisma, viewer(userId), dmChannelId)
+      const [match] = await searchChannelsForViewer(prisma, viewer(userId), { query: 'dm' })
+      assert.ok(direct?.access === 'full' && match?.access === 'full')
+      for (const row of [listed, direct.channel, match.channel]) {
+        assert.equal(row.id, dmChannelId)
+        assert.equal(row.muted, userId === memberUserId)
+        assert.equal(row.startWithLatestConversation, userId === memberUserId)
+      }
+    }
+  })
+})
+
 // ─── Explicit autocomplete ─────────────────────────────────────────────────
 
 dbTest('channel autocomplete discovers protected rooms but never private conversations', async () => {

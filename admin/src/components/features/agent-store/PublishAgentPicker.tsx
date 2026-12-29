@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next'
 
 import { usePublishableAgents } from '../../../facades/agent-store/publish-hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { Dialog } from '../../shared/Dialog'
 import { EmptyState } from '../../shared/EmptyState'
 import { Input } from '../../shared/FormControls'
 import { Row, RowList } from '../../shared/RowList'
+import { CatalogueReadError } from '../apps/CatalogueChrome'
 import { agentPublishHref } from './agent-store-view'
 
 type PublishAgentPickerProps = {
@@ -32,7 +32,7 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [query, setQuery] = useState('')
-  const { list: { isError, isPending }, own, agents, stateLine, needle } = usePublishChoices(open, query)
+  const { list, own, agents, stateLine, needle } = usePublishChoices(open, query)
   return (
     <Dialog onClose={onClose} open={open} size="md" title={t('picker.title')}>
       <div className="grid gap-3" data-testid="publish-agent-picker">
@@ -44,10 +44,10 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
             value={query}
           />
         ) : null}
-        {isPending ? (
+        {list.isPending ? (
           <Skeleton count={4} variant="list" />
-        ) : isError ? (
-          <Notice role="alert" tone="danger">{t('picker.loadError')}</Notice>
+        ) : list.isError ? (
+          <CatalogueReadError label={t('picker.loadError')} onRetry={() => void list.refetch()} />
         ) : agents.length === 0 ? (
           needle.length > 0 ? (
             <EmptyState>{t('picker.noMatch', { query: query.trim() })}</EmptyState>

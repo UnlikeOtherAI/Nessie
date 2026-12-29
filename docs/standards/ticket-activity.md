@@ -5,6 +5,18 @@
 
 Every write is **one function in `@nessie/team-admin`** (`task-access.ts`, `task-labels.ts`, `task-comments.ts`, `task-attachments.ts`, `task-activity-realtime.ts`). REST (`api/src/routes/task-activity-gate.ts` → `sendTaskActivityError`), MCP, and worker builtins build a `TaskActor` and call it; none decides refusals alone.
 
+## Editing a ticket on the web
+
+The save line covers every outstanding edit. Blurring an unchanged title sends
+nothing. Saving another field leaves Retry available for the failed edit. A
+successful update, assignment or move clears only the fields it accepted.
+Retry uses the current text and skips changes that already succeeded.
+The task dialog's `edit-recovery.mjs` checks this at desktop and phone widths.
+
+## Saved custom fields
+
+Retiring a choice leaves its label readable on tickets that already carry it. The single-choice field keeps the current value until it is cleared or replaced. A retired choice cannot be picked again. The web dialog covers both changes in `epics.html?scenario=retired-choice`.
+
 ## Internal document and folder links
 
 - Opening/listing ticket Documents never provisions spaces/folders ([folder audit](../testing/automatic-document-folders.md)). New notes/spreadsheets/uploads file in project Documents space w/ ticket link; existing ticket folders stay readable.
@@ -79,6 +91,9 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 ## Comment write-back
 
+- On a Linear publication card, review the frozen comment and each copied screenshot before approval. A failed request or unreadable image keeps approval disabled. Retry reads the protected preview again without resolving the card. Web object URLs belong to that preview only and are revoked on close. iOS reloads the draft and pictures. Android retries from the attachment viewer.
+- Show the delivery result on the card whether or not the person can still read the preview. A confirmed post takes precedence over an older uncertain preview. If the local copy failed, direct the reader to Linear. Approval alone never confirms delivery.
+- The preview's `expiresAt` is the earlier of the approval and the frozen publication deadlines. Hide the comment and screenshots at that point, even if the approval still awaits a decision. Check the deadline again when Approve is pressed. Retry a transient preview read without submitting a decision. After a denial, mismatched file or expired preview, keep Approve off.
 - Single builder: `createTaskCommentWriteBackFromSource` (`board-source-writeback.ts`), shared by `api/src/services/task-comments.ts` and `ticket-comments.ts`.
 - Calls provider **before** local tx; upserts echo w/ `externalId`. New comment on `read_only`/unmirrored/unsupported stays local (`propagated: false`). Edit/delete imported: `read_only` → `SOURCE_READ_ONLY`; unsupported → `COMMENT_NOT_WRITABLE`. No file write-back in v1.
 
@@ -103,11 +118,15 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 - `TaskChecklist`/`TaskChecklistStep` independent of private `AgentTodo`/`AgentTodoTemplate`. Legacy template columns nullable provenance only (never read/written; drop later).
 - `getTaskChecklist`/`writeTaskChecklist` (`@nessie/team-admin`): `findAccessibleTask`, lock task, mutate + `checklist_updated` in 1 tx (never starts work). Create refuses existing; reorder names every key once; edit preserves omitted fields; stable step keys/ids.
+- The checklist inherits the ticket's editable state at every doorway. A failed read offers Retry in the tab. A failed creation keeps the title and shows the reason beside the form. Blank titles stay local without a success message. The web queue acknowledges each accepted edit before sending the next one, so Retry only repeats outstanding changes.
+- Web checklists and evals share `useTicketItemWrites`. Keep refused text available across unrelated saves while the row exists and the text still matches. A new action retires earlier button commands. Retry for a new step uses the current title.
 - Doors: REST `GET/POST/PATCH /api/v1/tasks/:taskId/checklist` (`createTaskActivityGate`); MCP `nessie_task_checklist_read` (`boards_read`) / `_write` (`boards_write`); worker inherits via `ticketChecklistPolicyValue` ("Included with ticket access"; `resolveTicketMember`/`ticketActorFor` + `assertProjectWriteDestination`). All emit `task.activity`.
 - Gate: `pnpm exec turbo run test:checklists --filter=@nessie/team-admin --filter=@nessie/runtime --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --concurrency=1` + `checklist-run.mjs`.
 
 ## Ticket evals
 
+- On the web, Done closes the row editor. A link change stays in the ticket editor until the stored links match. A refused change keeps Retry after a successful tick. Reopening the editor restores the link fields. A blank new row alone sends no update.
+- A failed read offers Retry in the ticket. On the web, Add and Enter share a single pending submission. The title and verification method stay together across list changes and refusals. Retry uses the visible form. A separate page-tool addition leaves the form alone.
 - Max 100/ticket, ≤10 links each; informational only (never gate Done). `TaskEval` cascades w/ ticket, read-only on archived board/project.
 - `writeTaskEvals`: `findAccessibleTask`, lock + recheck, 1 action (`add`/`update`/`reorder`/`remove`), `evals_updated` (`by`, origin, action, `evalId`, tick; re-tick keeps first `checkedAt`; never starts work), emits `task.activity`.
 - `isTaskEvalLinkUrl`: single-`/` Nessie path or `http(s)` only (refuses `//host`, `/\host`, other schemes). Opens via `MessageLink`; *Link a document* (`KnowledgeDocumentPicker`) stores `knowledgeDocumentPath('/knowledge-base', spaceId, [pageId])` w/ empty label (`useKnowledgePage` or `"Document"`; grants no access).

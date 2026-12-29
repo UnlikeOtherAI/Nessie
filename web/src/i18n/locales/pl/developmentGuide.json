@@ -70,13 +70,13 @@
     "steps": [
       "Otwórz <strong>Dev → Machines</strong> i wybierz maszynę z checkoutem.",
       "Naciśnij <strong>Nowa sesja</strong> u góry strony.",
-      "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu.",
-      "Wybierz <strong>Folder</strong> — foldery, które dodałeś w <strong>Dostęp</strong> w Nessie Computer — a jeśli praca znajduje się głębiej w nim, <strong>Podfolder</strong>, na przykład <code>apps/web</code>.",
+      "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu. Jeśli wybrany agent programistyczny nie jest już dostępny, wybierz innego przed rozpoczęciem sesji.",
+      "Wybierz <strong>Folder</strong> — foldery, które dodałeś w <strong>Dostęp</strong> w Nessie Computer — a jeśli praca znajduje się głębiej w nim, <strong>Podfolder</strong>, na przykład <code>apps/web</code>. Jeśli nie uda się wczytać folderów, spróbuj ponownie. Jeśli wybrany folder nie jest już dostępny, wybierz inny przed rozpoczęciem sesji.",
       "Opisz zadanie w polu <strong>Co ma zrobić Codex?</strong> i naciśnij <strong>Start</strong>.",
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
     ],
     "assistant": "Wybierz model Asystenta osobistego w sekcji <strong>O agencie → Model</strong>. Jeśli ten model działa na lokalnym hoście, sprawdź, czy host jest online. Jeśli sesja kodowania wymaga zatwierdzenia albo Nessie nie może ustalić, czy się uruchomiła, wybierz <strong>Open the conversation</strong> i sprawdź odpowiedź asystenta, zanim zaczniesz ponownie.",
-    "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli żądanie uruchomienia nie dotarło do Nessie i dialog oferuje <strong>Try again</strong>, użyj go, aby ponowić to samo żądanie. Jeśli komputer nie może otworzyć folderu, popraw podfolder lub wybierz inny folder i uruchom sesję ponownie."
+    "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli Nessie nie potwierdzi uruchomienia, pola pozostaną tylko do odczytu. Wybierz <strong>Spróbuj ponownie</strong>, aby ponownie wysłać to samo żądanie. Jeśli komputer nie może otworzyć folderu, popraw podfolder lub wybierz inny folder i uruchom sesję ponownie."
   },
   "answer": {
     "title": "Odpowiadaj na to, o co pyta sesja",
@@ -218,7 +218,7 @@
       "<strong>Reguły są na komputerze.</strong> Foldery, programy, strony internetowe i lokalne aplikacje ustawia się w Nessie Computer i nigdzie indziej. Nessie decyduje, którzy ludzie i agenci w zespole mogą korzystać z komputera.",
       "<strong>Terminale się obserwuje, nie wpisuje się w nie.</strong> Zwykłe okno poleceń pokazuje swój ekran na żywo w Nessie; nikt nie może pisać w nim z poziomu Nessie.",
       "<strong>Każdy zespół jest niezależny.</strong> Komputer połączony z jednym zespołem nigdy nie pojawia się w innym, nawet dla tej samej osoby.",
-      "<strong>Obserwowanie nie uruchamia niczego.</strong> Otwórz sesję, aby sprawdzić jej status. Jeśli komputer nie odpowiada, poczekaj na jego ponowne połączenie przed wysłaniem input. Użyj <strong>Close</strong>, jeśli sesja go oferuje i chcesz zakończyć sesję."
+      "<strong>Obserwowanie nie uruchamia niczego.</strong> Otwórz sesję, aby sprawdzić jej status. Jeśli komputer nie odpowiada, poczekaj na jego ponowne połączenie przed wysłaniem input. Użyj <strong>Close</strong>, jeśli sesja go oferuje i chcesz zakończyć sesję. Sesję w Nessie może zamknąć tylko osoba, która podłączyła komputer, i tylko wtedy, gdy sesję uruchomiła Nessie."
     ],
     "more": "O śledzeniu zgłoszeń, maszynach i T3 Code zobacz <dev>Dev</dev>. O tym, jak Nessie Computer chroni maszynę, zobacz <computers>Nessie Computer</computers>. Instalację opisuje <setup>Konfiguracja Nessie Computer</setup>."
   },

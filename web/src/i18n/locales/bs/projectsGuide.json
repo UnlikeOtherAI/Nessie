@@ -27,7 +27,7 @@
       "U <strong>Projektima</strong> izaberite <strong>Novi projekat</strong>.",
       "Dajte mu <strong>Naziv</strong>.",
       "Izaberite njegovu <strong>Vidljivost</strong>: <strong>Javno</strong> ili <strong>Zaštićeno</strong>. Ovo možete kasnije promijeniti.",
-      "Izaberite <strong>Kreiraj projekat</strong>."
+      "Izaberite <strong>Kreiraj projekat</strong>. Polja su zaključana dok traje spremanje. Ako spremanje ne uspije, možete izmijeniti unesene podatke i pokušati ponovo."
     ],
     "after": [
       "Novi projekat ima jednu tablu, <strong>Glavna tabla</strong>, s kolonama Za uraditi, U toku, Pregled i Završeno, i tipovima tiketa Greška, Funkcija i Ep. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Table i tikete</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Naziv, opis i slika",
     "text": [
-      "Promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Slika projekta</strong> pod <strong>Postavke</strong> → <strong>Opšte</strong>. Meni u redu projekta u <strong>Projekti</strong> otvara istu stranicu pod <strong>Postavke projekta</strong>. Promjene se čuvaju čim ih napravite."
+      "Promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Slika projekta</strong> pod <strong>Postavke</strong> → <strong>Opšte</strong>. Meni u redu projekta u <strong>Projekti</strong> otvara istu stranicu pod <strong>Postavke projekta</strong>. Promjene se čuvaju čim ih napravite.",
+      "Na webu se odabirom opcije <strong>Pokušaj ponovo</strong> ponovo šalju samo izmjene projekta koje još nisu spremljene."
     ],
     "steps": [
       "Otvorite <strong>Postavke</strong> projekta → <strong>Opšte</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arhivirajte projekat",
     "steps": [
-      "U <strong>Projektima</strong>, otvorite meni na redu projekta.",
+      "U <strong>Projektima</strong>, otvorite meni na redu projekta. Samo članovi projekta i administratori organizacije mogu arhivirati ili vratiti projekt iz arhive.",
       "Izaberite <strong>Arhiviraj projekat</strong>, zatim potvrdite s <strong>Arhiviraj projekat</strong>."
     ],
     "after": [
-      "Arhivirani projekat prelazi u <strong>Arhivirane projekte</strong> na dnu spiska. Sve u njemu se i dalje može čitati, ali ga niko ne može uređivati niti dodavati dokumente, table ili kontrolne table, a njegove kontrolne table zadržavaju podatke koje su imale. Da ga vratite, otvorite meni na njegovom redu tamo i izaberite <strong>Vrati</strong>."
+      "Arhivirani projekat prelazi u <strong>Arhivirane projekte</strong> na dnu spiska. Sve u njemu se i dalje može čitati, ali ga niko ne može uređivati niti dodavati dokumente, table ili kontrolne table, a njegove kontrolne table zadržavaju podatke koje su imale. Da ga vratite, otvorite meni na njegovom redu tamo i izaberite <strong>Vrati</strong>. Kad Nessie potvrdi promjenu, ne morate je ponavljati ako se lista projekata ne osvježi."
     ]
   },
   "delete": {

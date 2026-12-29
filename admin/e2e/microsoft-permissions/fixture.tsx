@@ -10,7 +10,8 @@ import { PersonalAccountPage } from '../../src/pages/settings/AccountPage'
 import { IntegrationPage } from '../../src/pages/admin/integrations/IntegrationPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import '../../src/styles.css'
 
 /**
@@ -153,9 +154,14 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 
 const Fixture = () => {
   useTrackLocationKey()
+  // Match AdminShellEntry. The consent handler belongs to the team that
+  // mounted it and ignores a response once that team's context has retired.
+  const { me, sessionState } = useAuthSession()
+  const content = useTeamContentContext()
+  if (sessionState !== 'authenticated' || !me || !content.key) return null
   // The document grows with the page, so a full-page picture shows all of it.
   return <div className="min-h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
-    <main className="min-w-0"><Routes>
+    <main className="min-w-0"><Routes key={content.generation}>
       <Route path="/admin/apps" element={<AppsPage />} />
       <Route path="/admin/apps/integrations/:slug" element={<IntegrationPage />} />
       <Route path="/settings/accounts/:accountId" element={<PersonalAccountPage />} />

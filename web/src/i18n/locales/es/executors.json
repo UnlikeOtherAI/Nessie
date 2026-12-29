@@ -87,7 +87,7 @@
       "heading": "Conectar demuestra una máquina, y una persona lo confirma",
       "twoSided": "Conectar es una prueba de dos partes. Nessie Computer pide a Nessie un código de emparejamiento de ocho dígitos, que dura diez minutos y sirve una sola vez; Nessie guarda solo lo necesario para encontrar ese intento. La caducidad del código no desconecta un ordenador que ya está vinculado.",
       "machine": "En la máquina, Nessie Computer genera un par de claves Ed25519, lo guarda en un almacenamiento protegido por el sistema operativo accesible solo para el propietario, y escribe en disco la solicitud firmada exacta <em>antes</em> de hacer cualquier llamada de red; así, una respuesta perdida puede reintentarse con la misma clave preparada en lugar de conectarse dos veces en silencio. Nessie guarda la clave pública y su huella. Nunca guarda la clave privada.",
-      "confirm": "Abre <strong>Añadir un ordenador</strong> en <strong>Ordenadores</strong> o sigue <strong>Abrir Nessie para terminar</strong> desde la aplicación. Introduce el código y comprueba el ordenador y el equipo mostrados antes de conectarlos.",
+      "confirm": "Abre <strong>Añadir un ordenador</strong> en <strong>Ordenadores</strong> o sigue <strong>Abrir Nessie para terminar</strong> desde la aplicación. Introduce el código y comprueba el ordenador y el equipo mostrados antes de conectarlos. Si no se puede compartir, vuelve a intentarlo sin tener que seleccionar otra vez a las personas. Al volver a conectar el ordenador, se conservan los permisos actuales. Para cambiarlos, abre la pestaña Personas en la página del ordenador.",
       "lostKey": "Una máquina que pierde su clave no puede recuperar su registro. Se desconecta y se vuelve a conectar como un ordenador nuevo. La rotación de claves, en cambio, es una sola transacción firmada tanto por la clave antigua como por la nueva."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Encuentra tus ordenadores",
     "text": [
-      "Selecciona tu equipo y abre <strong>Administración</strong> › <strong>Ordenadores</strong>, o abre el menú de tu avatar y elige <strong>Tus ajustes</strong> › <strong>Tus ordenadores</strong>. Si no has conectado ningún ordenador, llegarás a la pestaña de instalación. Elige <strong>Ordenadores</strong> para ver las máquinas que ya se han compartido contigo.",
-      "La lista muestra el estado de cada ordenador, cuándo se vio por última vez, cómo puedes usarlo y cuántas sesiones puedes abrir. <strong>Tuyos</strong> identifica una máquina que conectaste. Un ordenador compartido muestra el propietario, el equipo o el proyecto al que tienes acceso, según corresponda."
+      "Selecciona tu equipo y abre <strong>Administración</strong> › <strong>Ordenadores</strong>, o abre el menú de tu avatar y elige <strong>Tus ajustes</strong> › <strong>Tus ordenadores</strong>. Los ordenadores que han compartido contigo aparecen encima de los pasos de configuración. Si la lista no se carga, elige <strong>Reintentar</strong>.",
+      "La lista muestra el estado de cada ordenador, cuándo se vio por última vez, cómo puedes usarlo y cuántas sesiones puedes abrir. <strong>Tuyos</strong> identifica una máquina que conectaste. Un ordenador compartido muestra el propietario, el equipo o el proyecto al que tienes acceso, según corresponda. El menú para compartir solo aparece si puedes administrar el ordenador."
     ],
     "items": [
-      "Abre una fila para ver <strong>Descripción general</strong>, el estado de conexión del ordenador y qué puede hacer. Usa <strong>Sesiones</strong> en el encabezado para encontrar sesiones en tus ordenadores.",
+      "Abre una fila para ver la conexión y las funciones del ordenador en <strong>Descripción general</strong>. Para ver todas las sesiones, elige <strong>Sesiones de ordenadores</strong> en la página de la lista. Si no se cargan más sesiones, elige <strong>Reintentar</strong> para cargar la página que falta. Cuando no hay otra página que cargar, el botón desaparece y las sesiones cargadas siguen visibles.",
       "Para los ordenadores de un proyecto, abre <strong>Configuración</strong> › <strong>Ordenadores</strong> de ese proyecto. Si un cambio de carpeta local necesita tu aprobación, usa <strong>Revisar cambios</strong> encima de la lista.",
-      "<strong>En línea</strong> significa que la máquina está conectada. Comprueba <strong>Personas</strong> y <strong>Agentes</strong> en la página del ordenador para consultar el acceso. Si la máquina está <strong>Sin conexión</strong> o <strong>Desactivada</strong>, sigue <recovery>Vuelve a conectar un ordenador</recovery>."
+      "<strong>En línea</strong> significa que la máquina está conectada. Comprueba <strong>Personas</strong> y <strong>Agentes</strong> en la página del ordenador para consultar el acceso. Si la máquina está <strong>Sin conexión</strong> o <strong>Desactivada</strong>, sigue <recovery>Vuelve a conectar un ordenador</recovery>.",
+      "Si la lista de sesiones está vacía, pide a un agente con acceso al ordenador que inicie una sesión. Si Nessie está esperando a T3 Code, deja abiertos T3 Code y Nessie Computer. Si filtras por origen, el aviso de que no hay sesiones solo se refiere a ese origen."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Abre el ordenador desde <strong>Ordenadores</strong>.",
       "Para renombrarlo, pulsa el nombre en la parte superior de la página, escribe el nombre nuevo y confirma. Solo los administradores del ordenador pueden renombrarlo.",
       "Lee <strong>Ahora mismo</strong> en la pestaña <strong>Resumen</strong>: el estado del ordenador y cuántas sesiones están en marcha. <strong>Ver sesiones</strong> las abre.",
-      "Lee <strong>Configurado en Nessie</strong> para ver el nombre, <strong>Agentes que pueden usarlo</strong> y <strong>Quién puede usarlo</strong>. Los administradores pueden cambiarlos con <strong>Elegir agentes</strong> y <strong>Cambiar</strong>.",
+      "Lee <strong>Configurado en Nessie</strong> para ver el nombre, <strong>Agentes que pueden usarlo</strong> y <strong>Quién puede usarlo</strong>. Los administradores pueden cambiarlos con <strong>Elegir agentes</strong> y <strong>Cambiar</strong>. Si no se carga la configuración de acceso, elige <strong>Reintentar</strong> para ver qué cambios se han guardado.",
       "Lee la parte titulada <strong>Configurado en</strong> seguido del nombre del ordenador para ver lo que se permitió en la propia máquina: <strong>Carpetas que los agentes pueden leer</strong>, <strong>Programas que los agentes pueden ejecutar (herramientas de línea de comandos)</strong>, <strong>Aplicaciones que los agentes pueden usar</strong> e <strong>IA que se ejecuta en este ordenador</strong>. Estos ajustes se cambian en Nessie Computer en esa máquina, no en Nessie, y solo los administradores del ordenador ven las listas."
     ],
     "after": [
-      "En Nessie Desktop, el ordenador que estás usando también ofrece <strong>Iniciar o detener Nessie Computer en este dispositivo</strong>."
+      "En Nessie Desktop, el ordenador que estás usando también ofrece <strong>Iniciar o detener Nessie Computer en este dispositivo</strong>. Si el estado no se carga, selecciona «<strong>Reintentar</strong>» para consultarlo sin repetir la acción."
     ]
   },
   "activity": {

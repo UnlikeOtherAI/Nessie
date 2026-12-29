@@ -26,13 +26,14 @@
     "title": "Bir toplu iş oluşturun",
     "steps": [
       "<strong>Yeni toplu iş</strong>’i seçin.",
-      "Ona bir <strong>Ad</strong> ve bir <strong>Hedef</strong> verin.",
+      "Ona bir <strong>Ad</strong> ve bir <strong>Hedef</strong> verin. Her iki alan da zorunludur. Ayrıca bir işlemci modeli seçmeniz gerekir.",
       "<strong>Ortak talimatlar</strong> altında her öğeyle ne yapılacağını, sonucun nasıl görünmesi gerektiğini ve hiçbir şey bulunamadığında bunun nasıl kaydedileceğini yazın.",
       "İşlemciyi, girdiyi, çıktıyı ve isterseniz sonradan devralacak bir ajanı seçin.",
       "<strong>Toplu iş oluştur</strong>’u seçin. <strong>Taslak</strong> olarak kaydedilir; siz başlatana kadar hiçbir şey çalışmaz."
     ],
     "after": [
-      "Tamamlanmamış bir toplu iş varken, değiştirmek için sayfasındaki <strong>Toplu işi düzenle</strong>’yi açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz ve toplu işin öğeleri olduktan sonra giriş dosyası sabitlenir."
+      "Tamamlanmamış bir toplu iş varken, değiştirmek için sayfasındaki <strong>Toplu işi düzenle</strong>’yi açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz ve toplu işin öğeleri olduktan sonra giriş dosyası sabitlenir. Zorunlu bir alan boşsa veya JSON geçersizse bekleyen değişiklikler hatayı düzelttiğinizde kaydedilir.",
+      "Kaydetme sırasında alanları düzenleyemezsiniz. Sayfadan ayrılırsanız kayıt tamamlandığında taslağı listede bulabilirsiniz."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Sayfasında, hâlâ taslak durumdayken <strong>Öğe ekle</strong> seçeneğini seçin.",
       "<strong>Öğe talimatları</strong> alanını yazın. <strong>Giriş türü</strong> değerini Metin veya JSON olarak ayarlayın ve öğenin ihtiyacı varsa <strong>Giriş verisi</strong> alanını doldurun.",
       "Öğe önceki öğelere dayanıyorsa bunları <strong>Ön koşul ekle</strong> altında seçin. Onların sonuçları bu öğeye aktarılır.",
-      "<strong>Öğe ekle</strong> seçeneğini seçin. Öğeler gösterilen sırayla çalışır."
+      "<strong>Öğe ekle</strong> seçeneğini seçin. Öğeler gösterilen sırayla çalışır. Öğe kaydedilirken form açık kalır ve düzenlenemez. Kayıt başarısız olursa bilgileri düzeltip yeniden deneyebilirsiniz."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Bir öğeyi yeniden deneyin veya atlayın",
     "steps": [
-      "<strong>Öğeler</strong> tablosunda öğeyi açın. Durumunu, nedenini, deneme sayısını, girdisini ve varsa sonucunu gösterir.",
+      "<strong>Öğeler</strong> tablosunda öğeyi açın. Durumunu, nedenini, deneme sayısını, girdisini ve varsa sonucunu gösterir. Sonucunu kontrol etmek için bir ön koşulu açın. Kapattığınızda tablonun aynı sayfasına dönersiniz.",
       "Başarısız olduysa veya bir ön koşulu bekliyorsa <strong>Öğeyi yeniden dene</strong> veya <strong>Öğeyi atla</strong> seçeneğini seçin. Yalnızca bir sonraki tamamlanmamış öğe yeniden denenebilir ya da atlanabilir.",
       "Atladıktan sonra iş duraklatılır. <strong>Toplu işi sürdür</strong>’ü seçin."
     ],

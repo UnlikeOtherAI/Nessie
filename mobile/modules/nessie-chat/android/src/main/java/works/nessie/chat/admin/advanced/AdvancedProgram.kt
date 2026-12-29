@@ -181,8 +181,11 @@ private fun ProgramAccess(session: AdminSession, actions: AdvancedActions, progr
         val body = JSONObject().put("mode", if (enableAll) "all" else "current").put("teamId", reach.teamId)
         if (chooseMail && mailboxes.isNotEmpty()) body.put("mailboxSelections", mailboxes.toList().advancedArray())
         actions.run("teams", session.adminText("settings.pairedAgents.decisionFailed"), recover = {
-            if (advancedCode(it) == "MAILBOX_SELECTION_INVALID") actions.refresh()
-            null
+            if (advancedCode(it) != "MAILBOX_SELECTION_INVALID") null else {
+                mailboxes = emptySet()
+                actions.refresh()
+                session.adminText("settings.pairedAgents.mail.chooseAgain")
+            }
         }) {
             session.post("$path/teams", body)
             mailboxes = emptySet()
@@ -249,9 +252,10 @@ private fun ReadableMailboxes(
             }
         }
     } else AdvancedText(session.adminText("settings.pairedAgents.mail.credentialEnded"))
+    val retention = session.adminText("settings.pairedAgents.mail.retention")
     AdvancedText(
-        session.adminText("settings.pairedAgents.mail.credentialChange") + " " +
-            session.adminText("settings.pairedAgents.mail.retention"),
+        if (active) session.adminText("settings.pairedAgents.mail.credentialChange") + " " + retention
+        else retention,
     )
 }
 

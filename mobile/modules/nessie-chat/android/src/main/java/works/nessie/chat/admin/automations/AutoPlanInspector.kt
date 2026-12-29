@@ -123,13 +123,15 @@ private class AutoPlanInspectorLines(
         val cases = node["cases"].items
         cases.forEachIndexed { index, entry ->
             for (key in listOf("match", "outcome")) {
-                field("$key-$index", model.starters.kindWord(key), entry[key].text, verbatim = true) { text ->
+                val name = if (key == "match") "workflows.editorV2.condition" else "workflows.editorV2.conditionOutcome"
+                field("$key-$index", adminText(name, "number" to index + 1), entry[key].text, verbatim = true) { text ->
                     patch("cases", cases.mapIndexed { at, held ->
                         if (at == index) held.setting(key, text) else held
                     })
                 }
             }
-            button("case-$index", adminText("workflows.v2.remove"), danger = true) {
+            val remove = adminText("workflows.editorV2.removeCondition", "number" to index + 1)
+            button("case-$index", remove, danger = true) {
                 patch("cases", cases.filterIndexed { at, _ -> at != index })
             }
         }

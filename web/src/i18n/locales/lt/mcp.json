@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Prijunkite paslaugą skiltyje Programos",
     "steps": [
-      "Ieškokite programėlių puslapio viršuje. Atidarykite <strong>Programos › Vieša parduotuvė</strong> ir ieškokite paslaugos. Jei patikimas teikėjas pateikė nuotolinį MCP adresą, pasirinkite <strong>Pridėti pasirinktinę programą</strong>, įklijuokite HTTPS URL į <strong>Programos adresas</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
-      "Programos įraše pasirinkite <strong>Prijungti jums</strong>, kad naudotumėte ją savo pokalbiuose. Jei programa siūlo <strong>Prijungti projektui arba kanalui</strong>, pasirinkite tai, kad nustatytumėte ryšį tam projektui arba kanalui.",
+      "Ieškokite programėlių puslapio viršuje. Atidarykite <strong>Programos › Vieša parduotuvė</strong> ir ieškokite paslaugos. Jei patikimas teikėjas pateikė nuotolinį MCP adresą, pasirinkite <strong>Pridėti pasirinktinę programą</strong>, įklijuokite HTTPS URL į <strong>Programos adresas</strong> ir pasirinkite <strong>Pridėti programą</strong>. Jei programėlė neatsidaro, pasirinkite <strong>Bandyti dar kartą</strong>, kad iš naujo įkeltumėte jos informaciją neprijungdami paskyros.",
+      "Programos įraše pasirinkite <strong>Prijungti jums</strong>, kad naudotumėte ją savo pokalbiuose. Jei programa siūlo <strong>Prijungti projektui arba kanalui</strong>, pasirinkite tai, kad nustatytumėte ryšį tam projektui arba kanalui. Jei norite naudoti programėlę kaip projekto lentos duomenų šaltinį, pasirinkite lentą. Jei sąrašo įkelti nepavyksta, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Peržiūrėkite ryšį ir užbaikite teikėjo prisijungimą. Jei programa prašo rakto, pasirinkite <strong>Pridėti raktą</strong> ir įveskite jį skiltyje <strong>API raktas arba žetonas</strong>. Nessie jį saugo užšifruotą ir daugiau nerodo.",
       "Projekto arba kanalo ryšiui naudokite <strong>Agentai, turintys prieigą</strong>, kad pasirinktumėte, kurie agentai gali jį naudoti."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Pataisykite arba atjunkite paslaugą",
     "items": [
+      "Pasirinktinėje programėlėje atverkite <strong>Valdyti → Prisijungimo būdas</strong>. „Nessie“ išsaugo paskutinį jūsų pasirinkimą. Jei nepavyksta įkelti arba išsaugoti, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Jei teikėjo langas buvo užblokuotas, ryšio dialoge pasirinkite <strong>Atidaryti prisijungimą ↗</strong>. Prisijunkite paskyra, kurią ketinote prijungti.",
       "Jei ryšys sako <strong>Reikia prijungti iš naujo</strong>, atidarykite jį programos puslapyje ir pasirinkite <strong>Prisijungti iš naujo</strong>. Užbaikite teikėjo prisijungimą arba, jei prašoma, pateikite naują raktą.",
-      "Norėdami sustabdyti būsimą paskyros naudojimą per programą, atidarykite ryšį ir pasirinkite <strong>Atjungti</strong>."
+      "Jei pokalbyje nepavyksta atnaujinti ryšio kortelės, pasirinkite <strong>Bandyti dar kartą</strong> ir patikrinkite būseną. Raktas nebus siunčiamas, o įprastos užduotys nebus tęsiamos antrą kartą.",
+      "Norėdami sustabdyti būsimą paskyros naudojimą per programą, atidarykite ryšį ir pasirinkite <strong>Atjungti</strong>.",
+      "Prieš patvirtindami veiksmą <strong>Pašalinti visas paskyras</strong>, patikrinkite sąrašą. Sąrašui pasikeitus, patvirtinimo langas užsidaro. Prieš bandydami dar kartą patikrinkite, kurios paskyros liko prijungtos."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Visos programos, kurias palaiko Nessie",
       "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra.",
-      "audience": "Prijungdami programėlę pasirinkite, kas galės naudoti paskyrą. Pasirinkę tinkintą prieigą galite pridėti žmonių, projektų arba visus projektus. Vėliau prieigą galite keisti programėlės paskyrų kortelėje.",
+      "audience": "Prijungdami programėlę pasirinkite, kas galės naudoti paskyrą. Pasirinkę tinkintą prieigą galite pridėti žmonių, projektų arba visus projektus. Vėliau prieigą galite keisti programėlės paskyrų kortelėje. Kitą projektą ar kanalą pasirinkite iš sąrašo po prieigos parinktimis.",
       "accounts": "Bet kuri programa gali turėti tiek prijungtų paskyrų, kiek reikia, net ir toje pačioje auditorijoje. Prijungdami įveskite pasirenkamą paskyros pavadinimą — pavyzdžiui, Bandomoji arba Veikianti — arba pakeiskite jį vėliau per Redaguoti auditoriją. „Odoo“, „Google Analytics“, „Stripe“ ir „Fermentea“ kiekviena paskyra skiltyje <strong>Accounts</strong> taip pat turi <strong>Basic tools</strong> ir <strong>Full toolset</strong> jungiklį: Basic suteikia agentams kasdienius įrankius, o Full prideda kiekvieną paslaugos dokumentuotą operaciją.",
-      "required": "Kiekvienas narys prijungia asmeninę paskyrą kiekvienai privalomai programai. Komandos administratoriai gali reikalauti programos komandai. Organizacijos administratoriai gali ją reikalauti ir visai organizacijai ar projektui. Prisijungiant arba atnaujinant pasirinkite Prijungti šalia kiekvienos privalomos programos. Mažesni prioriteto numeriai rodomi pirmi. Žr. <connections>Jungtys</connections>, ką kiekvienas asmuo prijungia ir kur."
+      "required": "Kiekvienas narys prijungia asmeninę paskyrą kiekvienai privalomai programai. Komandos administratoriai gali reikalauti programos komandai. Organizacijos administratoriai gali ją reikalauti ir visai organizacijai ar projektui. Prisijungiant arba atnaujinant pasirinkite Prijungti šalia kiekvienos privalomos programos. Mažesni prioriteto numeriai rodomi pirmi. Žr. <connections>Jungtys</connections>, ką kiekvienas asmuo prijungia ir kur. Jei programa neatsidaro, pasirinkite „Bandyti dar kartą“, kad iš naujo įkeltumėte jos informaciją neprijungdami paskyros."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Pridėti savo programą</strong>.",
-      "Įklijuokite saugų adresą į <strong>Programos adresas</strong>, jei norite, suteikite <strong>Pavadinimą</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
+      "Įklijuokite saugų adresą į <strong>Programos adresas</strong>, jei norite, suteikite <strong>Pavadinimą</strong> ir pasirinkite <strong>Pridėti programą</strong>. Jei „Nessie“ atmeta adresą, įklijuokite visą programos teikėjo pateiktą HTTPS adresą. Įvestas pavadinimas lieka formoje.",
       "Nessie patikrina, kaip programa jungiasi, ir prieš sukurdama paskyrą parodo prisijungimo duomenis.",
       "Pasirinkite <strong>Prijungti sau</strong> arba <strong>Prijungti projektui ar kanalui</strong>, kad nustatytumėte programą bendrai auditorijai, ir baikite prisijungimą."
     ],

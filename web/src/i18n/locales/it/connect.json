@@ -45,7 +45,7 @@
     "intro": "Nel browser, scegli il team in base al nome dell’organizzazione e all’immagine o alle iniziali del team. In <strong>Connect a program</strong>, controlla l'account, il team e l'indirizzo di ritorno. Continua solo se hai appena iniziato la connessione in quella app.",
     "items": [
       "<strong>Cosa può fare.</strong> Se l’app non chiede permessi di approvazione, è selezionato <strong>Tutti i permessi richiesti</strong>. Deselezionalo per scegliere i permessi uno per uno, partendo da un elenco vuoto. Se l’app chiede anche permessi di approvazione, quella casella non compare: ogni permesso è elencato, con quelli di approvazione deselezionati e gli altri selezionati. <strong>Seleziona tutti</strong> e <strong>Deseleziona tutti</strong> cambiano ogni permesso tranne quelli di approvazione. Pubblicare un documento non è un permesso a sé: l’app lo chiede, e la richiesta richiede un’approvazione. La dai tu, a meno che tu non abbia selezionato <strong>Decidere sulle richieste per te</strong>, che permette all’app di approvare le richieste da sola, comprese le proprie.",
-      "<strong>Quali team.</strong> Per le connessioni che offrono una scelta, inizia con il tuo team attuale o seleziona <strong>All my teams</strong>. Questo include i team a cui ti unisci in seguito. L'app funziona in un team alla volta e le regole di ogni team si applicano."
+      "<strong>Quali team.</strong> Per le connessioni che offrono una scelta, inizia con il tuo team attuale o seleziona <strong>All my teams</strong>. Questo include i team a cui ti unisci in seguito. L'app funziona in un team alla volta e le regole di ogni team si applicano. Se annulli mentre aggiungi i team e Nessie non riesce a confermarlo, scegli <strong>Riprova ad annullare</strong>. Non verranno aggiunti altri team o caselle di posta."
     ],
     "lifetime": "Un collegamento dura finché non lo revochi, o finché l’app non lo usa per 90 giorni. Ogni volta che l’app lo usa, i 90 giorni ricominciano da capo."
   },
@@ -94,12 +94,12 @@
     "heading": "Chiedere della tua posta",
     "intro": "Un’app può lavorare con le caselle che hai collegato a Nessie, per rispondere a domande come «In quale casella è arrivato il preventivo aggiornato?». Configurala in <strong>Le tue impostazioni › Sicurezza › Nessie MCP</strong>. L’app non legge posta finché non lo consenti:",
     "items": [
-      "<strong>Spunti tu ogni casella.</strong> Nella schermata di approvazione spunta <strong>Leggere le caselle scelte</strong>, poi ogni casella che l’app può leggere. Vedi l’indirizzo di ciascuna e se è tua o condivisa con il team. All’inizio non è spuntata nessuna, e ogni team aggiuntivo ha la propria scelta.",
+      "<strong>Spunti tu ogni casella.</strong> Nella schermata di approvazione spunta <strong>Leggere le caselle scelte</strong>, poi ogni casella che l’app può leggere. Vedi l’indirizzo di ciascuna e se è tua o condivisa con il team. All’inizio non è spuntata nessuna, e ogni team aggiuntivo ha la propria scelta. Scegli di nuovo le caselle di posta se modifichi il codice di abbinamento, riapri la finestra o la selezione scade.",
       "<strong>Cambia la lista delle caselle di posta.</strong> Apri <strong>Your settings › Security › Nessie MCP</strong>, revoca il programma e connettilo di nuovo con la nuova selezione. Le caselle di posta appena connesse restano non selezionate.",
       "<strong>Modificare e inviare sono permessi a parte.</strong> La lettura consente all’app di cercare nelle caselle scelte senza chiedere ogni volta. Può organizzare, preparare bozze o inviare solo se consenti anche questo. Un invio si può annullare per 15 secondi.",
       "<strong>I canali e-mail di Clienti sono separati.</strong> L’app legge le conversazioni di un canale con il permesso <strong>Leggere Clienti</strong>, e solo ciò che Clienti ha ricevuto."
     ],
-    "retention": "La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che l’app ha conservato."
+    "retention": "Se la connessione è già terminata, non occorre revocarla. La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che l’app ha conservato."
   },
   "manage": {
     "heading": "Vedere e disconnettere ciò che hai collegato",

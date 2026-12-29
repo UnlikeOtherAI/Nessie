@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Atbildes</strong> rāda katru personu kā <strong>Gaida atbildi</strong>, <strong>Pieņemts</strong>, <strong>Noraidīts</strong>, <strong>Neatbildēts</strong> vai <strong>Atcelts</strong>.",
-      "<strong>Atcelt zvanu</strong> aptur zvanīšanu, pirms kāds ir pievienojies. <strong>Beigt zvanu</strong> beidz zvanu, kas jau notiek.",
-      "Kanālā vienlaikus var būt tikai viens zvans. Ja tāds jau notiek, <strong>Zvans jau notiek</strong> piedāvā <strong>Pievienoties esošajam zvanam</strong>."
+      "<strong>Atcelt zvanu</strong> aptur zvanīšanu, pirms kāds ir pievienojies. <strong>Beigt zvanu</strong> beidz zvanu, kas jau notiek. Aizverot tikai logu, zvans turpinās. Ja sākāt zvanu vai uz to atbildējāt, nospiediet zvana pogu sarunas augšdaļā, lai atkal redzētu vadīklas. Ja savienojums īslaicīgi pārtrūkst, zvana vadīklas joprojām ir pieejamas.",
+      "Kanālā vienlaikus var būt tikai viens zvans. Ja tāds jau notiek, <strong>Zvans jau notiek</strong> piedāvā <strong>Pievienoties esošajam zvanam</strong>. Ja pieprasījums beigt zvanu pienāk ar aizkavi, tas nepārtrauc nākamo zvanu."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Nospiediet <strong>Pieņemt</strong>, lai atvērtu sapulci, vai <strong>Noraidīt</strong>, lai pateiktu, ka nepievienosieties."
     ],
     "after": [
-      "Zvana signāls klusē fokusa režīmā un klusajās stundās. Ja zvans jau ir atvērts, logs to norāda, un jūs joprojām varat pievienoties pa saiti."
+      "Ja zvans beidzas, kamēr Nessie saglabā jūsu atbildi, varat uzreiz atbildēt uz nākamo zvanu. Kad sapulce beidzas, pievienošanās saite pazūd.",
+      "Zvana signāls klusē fokusa režīmā un klusajās stundās. Ja zvans jau ir atvērts, logs to norāda, un jūs joprojām varat pievienoties pa saiti. Ja atbilde netika reģistrēta, vēlreiz nospiediet to pašu pogu, kamēr uzaicinājums ir spēkā."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Ja Nessie to prasa, nospiediet <strong>Savienot Google</strong> un atļaujiet izveidot Google Meet saites. Skatiet <accounts>savienotos kontus</accounts>.",
       "<strong>Microsoft Teams.</strong> Nospiediet <strong>Savienot Microsoft</strong>. Teams sapulcēm vajag darba vai skolas kontu. Katra sapulce tiek rezervēta uz vienu stundu, un pēc tam tai var pievienoties.",
-      "Ja esat savienojis vairāk nekā vienu Microsoft kontu, atvienojiet to, kuru nevēlaties izmantot."
+      "Ja esat pievienojis vairākus viena pakalpojuma kontus, Google gadījumā atveriet <strong>Pievienotie konti</strong>, bet Microsoft gadījumā – <strong>Pārvaldīt Microsoft 365</strong>. Atvienojiet kontu, kuru nevēlaties izmantot."
     ]
   },
   "meetings": {

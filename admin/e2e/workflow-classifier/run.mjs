@@ -73,9 +73,7 @@ const connect = async (page, from, to) => {
   await page.mouse.down()
   await page.mouse.move((start.x + end.x) / 2, (start.y + end.y) / 2, { steps: 4 })
   await page.mouse.move(end.x, end.y, { steps: 4 })
-  // The canvas reads the connector under the pointer from state its last
-  // move set; a person pauses there before letting go, and so does this.
-  await page.waitForTimeout(120)
+  // Release without waiting for a render of the last pointer move.
   await page.mouse.up()
   await page.waitForTimeout(60)
 }
@@ -173,6 +171,15 @@ try {
   await moveCardBy(page, 'Researcher', 300, 190)
   await addFromPalette(page, 'tools', /^Web Fetch/)
   await moveCardBy(page, 'Web Fetch', -420, -80)
+  // Losing the window before release must never turn a hover into a saved link.
+  const startDrag = await centre(card(page, 'Web Fetch').locator('[data-workflow-handle-kind="output"]'))
+  const endDrag = await centre(inputConnector(page, triage))
+  await page.mouse.move(startDrag.x, startDrag.y)
+  await page.mouse.down()
+  await page.mouse.move(endDrag.x, endDrag.y, { steps: 4 })
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.mouse.up()
+  assert.equal(await connectionCount(page), 1, 'an interrupted drag does not connect')
   await connect(page, card(page, 'Web Fetch').locator('[data-workflow-handle-kind="output"]'), inputConnector(page, triage))
   assert.equal(await connectionCount(page), 2)
   // The same outcome cannot take a second step, and a step cannot take a second path.
@@ -231,6 +238,17 @@ try {
   assert.equal(await connectionCount(page), 2, 'the connection goes with its outcome')
   await shot(page, '03-outcome-set-to-stop')
 
+  // The removed id can be reused, but the surviving fourth name still belongs to its original path.
+  const addOutcome = page.getByRole('button', { name: 'Add outcome', exact: true })
+  await addOutcome.click()
+  await page.getByRole('button', { name: 'Remove Needs research', exact: true }).click()
+  await addOutcome.click()
+  const choice = page.getByTestId('workflow-step-settings')
+  assert.equal(await choice.locator('[data-classifier-outcome="option-4"] input').inputValue(), 'Option 4')
+  assert.equal(await choice.locator('[data-classifier-outcome="option-2"] input').inputValue(), 'Option 5')
+  assert.equal(await page.getByLabel('What happens after Option 5').inputValue(), 'continue')
+  assert.equal(await connectionCount(page), 2, 'an unrelated connected path survives removal and re-addition')
+
   // --- Yes or no: a gate with a single path out ----------------------------
   await open(page)
   await addFromPalette(page, 'classifier', /^Yes or no/)
@@ -250,10 +268,21 @@ try {
   // Letting "no" continue gives it a connector of its own.
   await page.getByLabel('What happens after No').selectOption('continue')
   assert.equal(await outcomeCount(page, 'Gate'), 2)
+  await addFromPalette(page, 'agents', /Researcher/)
+  const negative = outcomeConnector(page, 'Gate', 'no')
+  const researcher = inputConnector(page, 'Researcher')
+  await negative.press('Enter')
+  assert.equal(await negative.getAttribute('aria-pressed'), 'true')
+  assert.equal(await outcomeConnector(page, 'Gate', 'yes').getAttribute('aria-pressed'), 'false')
+  await researcher.press('Space')
+  assert.equal(await negative.getAttribute('aria-pressed'), 'false')
+  assert.equal(await connectionCount(page), 2, 'keyboard activation joins the chosen outcome exactly once')
   // A new workflow keeps one button: it is created, and from then on saves itself.
   await page.getByRole('button', { name: 'Create workflow', exact: true }).first().click()
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/v1/workflows'))
-  const gate = (await fixtureWrites(page)).find((write) => write.path === '/api/v1/workflows').body.graph.steps[0]
+  const gateSteps = (await fixtureWrites(page)).find((write) => write.path === '/api/v1/workflows').body.graph.steps
+  const gate = gateSteps[0]
+  assert.deepEqual(gateSteps[2].branch, { outcome: 'no', step: gate.id })
   assert.deepEqual(
     { kind: gate.input.kind, stops: gate.input.stopOutcomes, threshold: gate.input.threshold },
     { kind: 'yes_no', stops: undefined, threshold: 80 },
@@ -263,7 +292,22 @@ try {
   await open(page)
   await addFromPalette(page, 'classifier', /^Score/)
   assert.equal(await outcomeCount(page, 'Score'), 2)
-  await page.getByLabel('Question', { exact: true }).fill('How urgent is this request?')
+  const scoreName = card(page, 'Score').getByRole('button', { name: 'Score', exact: true })
+  const question = page.getByLabel('Question', { exact: true })
+  const urgency = 'How urgent is this request?'
+  await question.fill(urgency)
+  await page.waitForFunction(text => Object.entries(localStorage).some(([key, value]) =>
+    key.endsWith(':nessie.admin.workflow-designer.draft.new')
+      && JSON.parse(value).nodes.some(node => node.config.instructions === text)), urgency)
+  assert.equal(await scoreName.getAttribute('aria-expanded'), 'true', 'writing a draft keeps step settings open')
+  assert.ok(await question.evaluate(field => field === document.activeElement))
+  for (const key of ['Enter', 'Space']) {
+    await page.getByRole('button', { name: 'Close step settings' }).click()
+    assert.equal(await scoreName.getAttribute('aria-expanded'), 'false')
+    await scoreName.press(key)
+    assert.equal(await question.inputValue(), urgency, `${key} reopens the edited step`)
+    assert.equal(await scoreName.getAttribute('aria-expanded'), 'true')
+  }
   await page.getByLabel('Level 1', { exact: true }).fill('Can wait')
   await page.getByLabel('Level 2', { exact: true }).fill('Needs an answer now')
   await page.getByLabel('Name of range 1').fill('Later')
@@ -274,6 +318,33 @@ try {
   await page.getByLabel('Where Urgent starts').fill('75')
   assert.equal(await outcomeCount(page, 'Score'), 3, 'each range is an outcome')
   await shot(page, '05-score-ranges')
+
+  // Removing the first range promotes its successor. Its locked start must
+  // still be zero, including when a later boundary already occupies 99.
+  await page.getByLabel('Where Urgent starts').fill('99')
+  await page.getByRole('button', { name: 'Remove Later', exact: true }).click()
+  await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) =>
+    key.endsWith(':nessie.admin.workflow-designer.draft.new')
+      && JSON.parse(value).nodes.some(node => node.config.bands?.[0]?.label === 'Today')))
+  assert.equal(await scoreName.getAttribute('aria-expanded'), 'true', 'the inspector stays open after removing a range')
+  const firstStart = page.getByLabel('Where Today starts')
+  assert.equal(await firstStart.inputValue(), '0')
+  assert.ok(await firstStart.isDisabled())
+  assert.equal(await outcomeCount(page, 'Score'), 2)
+  await page.getByLabel('Name of range 1').fill('Range 3')
+  const addRange = page.getByRole('button', { name: 'Add range', exact: true })
+  for (let count = 3; count <= 8; count += 1) {
+    await addRange.click()
+    assert.equal(await outcomeCount(page, 'Score'), count)
+    assert.equal(await page.getByLabel(`Name of range ${count - 1}`, { exact: true }).inputValue(), `Range ${count + 1}`)
+    assert.equal(await page.getByLabel('Where Urgent starts').inputValue(), '99')
+  }
+  assert.ok(await addRange.isDisabled())
+  const settings = page.getByTestId('workflow-step-settings')
+  const starts = settings.locator('[data-classifier-outcome] input[type="number"]')
+  assert.deepEqual(await starts.evaluateAll(inputs => inputs.map(input => input.valueAsNumber)),
+    [0, 50, 75, 87, 93, 96, 98, 99])
+  assert.equal(await settings.getByText(/Ranges must start at 0/).count(), 0)
 
   // --- A workflow an agent authored opens as the tree it runs -------------
   await open(page, '?template=tree')
@@ -310,6 +381,7 @@ try {
   assert.equal(await full.locator(CARDS).count(), 5)
   assert.equal(await full.locator('[data-workflow-connection]').count(), 4, 'the preview draws every path')
   assert.equal(await full.locator('[data-workflow-handle-kind]').count(), 0, 'a preview has no connectors to drag')
+  assert.equal(await full.locator('[data-workflow-step-name]').count(), 0, 'a preview has no step settings buttons')
   await shot(page, '07-read-only-preview')
 
   // --- A dark theme: the whiteboard stays light and the card legible -------

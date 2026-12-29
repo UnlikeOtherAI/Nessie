@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep typing after creating a ticket label",
+  "changes": [
+    "Press Enter to create a label and type the next name without clicking the field again. If you move to another field while the label saves, the cursor stays there."
+  ]
+}

@@ -379,6 +379,8 @@
       "noMatches": "Ninguna herramienta coincide con «{{query}}».",
       "enableSection": "Activar todas las herramientas de la sección {{section}}",
       "disableSection": "Desactivar todas las herramientas de la sección {{section}}",
+      "enableEditable": "Activar las herramientas de la sección {{section}} que puedes modificar",
+      "disableEditable": "Desactivar las herramientas de la sección {{section}} que puedes modificar",
       "sectionState": "{{enabled}} de {{total}} herramientas de la sección {{section}} activadas"
     },
     "model": "Modelo",
@@ -661,6 +663,7 @@
     "schedule": "su programación",
     "scheduleCreateFailed": "No se pudo crear la programación.",
     "scheduleChannel": "Canal",
+    "scheduleHoursError": "Introduce menos de 100.000 horas. El intervalo redondeado debe ser de al menos un minuto.",
     "scheduleEveryHours": "Cada (horas)",
     "scheduling": "Programando…",
     "scheduledTriggerDescription": "Ejecuta esta plantilla de tarea según su programación recurrente.",

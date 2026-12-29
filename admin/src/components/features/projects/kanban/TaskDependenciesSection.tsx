@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import type { TaskDependencyTicket } from '@nessie/schemas'
 
-import { projectBoardColumnName } from '../../../../facades/boards/board-name-presentation'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import {
   findTicketByKey,
@@ -13,6 +12,7 @@ import {
   useTaskDependencies,
 } from '../../../../facades/tasks/dependencies'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import { claimError } from '../../../../lib/claimed-errors'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { Icon } from '../../../primitives/icons'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -20,7 +20,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { TaskTypeMarkOrPlain } from '../../../shared/TaskTypeMark'
 import { taskTypeName } from '../../../shared/task-type-presentation'
 import { taskDependencyRefusal } from './task-dependency-errors'
-import { statusLabel } from './kanban-config'
+import { ticketColumnLabel } from './ticket-column-label'
 import { TicketSearchPicker } from './TicketSearchPicker'
 import { useTaskDependenciesSiteAgent } from './useTaskDependenciesSiteAgent'
 import { useTicketLink } from './useTicketLink'
@@ -55,15 +55,9 @@ export const TaskDependenciesSection = ({ boardId, canEdit, task }: TaskDependen
   const said = (cause: unknown) =>
     taskDependencyRefusal(cause, t) ?? formErrorMessage(cause, t('taskDependencies.saveError'))
 
-  const addTicket = async (ticketId: string): Promise<string | null> => {
+  const addTicket = async (ticketId: string) => {
     setRefusal(null)
-    try {
-      await add.mutateAsync({ taskId: task.id, projectId: task.projectId, dependsOnTaskIds: [ticketId] })
-      return null
-    } catch (cause) {
-      setRefusal({ ticketId: null, message: said(cause) })
-      return cause instanceof ApiClientError ? cause.code ?? 'ticket_dependency_failed' : 'ticket_dependency_failed'
-    }
+    await add.mutateAsync({ taskId: task.id, projectId: task.projectId, dependsOnTaskIds: [ticketId] })
   }
   const removeTicket = (ticketId: string) => {
     setRefusal(null)
@@ -78,7 +72,15 @@ export const TaskDependenciesSection = ({ boardId, canEdit, task }: TaskDependen
     blocking,
     addByKey: async (key) => {
       const ticket = await findTicketByKey(api, key)
-      return ticket ? addTicket(ticket.id) : 'ticket_not_found'
+      if (!ticket) return 'ticket_not_found'
+      try {
+        await addTicket(ticket.id)
+        return null
+      } catch (cause) {
+        claimError(cause)
+        setRefusal({ ticketId: null, message: said(cause) })
+        return cause instanceof ApiClientError ? cause.code ?? 'ticket_dependency_failed' : 'ticket_dependency_failed'
+      }
     },
     remove: removeTicket,
   })
@@ -102,8 +104,9 @@ export const TaskDependenciesSection = ({ boardId, canEdit, task }: TaskDependen
             emptyLabel={t('taskDependencies.noMatches')}
             exclude={[task.id, ...dependencies.map((ticket) => ticket.id)]}
             label={t('taskDependencies.add')}
-            onPick={(ticket) => { if (ticket) void addTicket(ticket.id) }}
-            search={{ restingBoardId: boardId ?? undefined }}
+            onPick={(ticket) => ticket ? addTicket(ticket.id) : undefined}
+            pickErrorMessage={said}
+            search={{ restingBoardId: boardId ?? undefined, includeColumn: true }}
             triggerClassName="admin-button admin-button-secondary admin-button-compact gap-1.5"
             // The other ticket already waits for this one: a circle, said before it is tried.
             unavailable={(ticket) => (waiting.has(ticket.id) ? t('taskDependencies.alreadyWaits') : null)}
@@ -181,9 +184,7 @@ const DependencyTicketLink = ({ projectId, ticket }: {
   const facts = [
     ticket.key,
     ticket.projectId !== projectId ? ticket.projectName : null,
-    ticket.columnName
-      ? projectBoardColumnName({ name: ticket.columnName, systemNameKey: ticket.columnSystemNameKey }, t)
-      : statusLabel(ticket.status, t),
+    ticketColumnLabel(ticket, t),
     ticket.type ? taskTypeName(ticket.type, t) : null,
   ].filter(Boolean)
   return (

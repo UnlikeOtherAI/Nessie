@@ -86,7 +86,8 @@
   "calls": {
     "title": "Pasirinkti, kur atsidaro komandos skambučiai",
     "text": [
-      "Komandos skirtuke <strong>Bendra</strong>, skiltyje <strong>Skambučiai</strong>, pasirinkite <strong>Google Meet</strong>, <strong>Jitsi</strong> arba <strong>Microsoft Teams</strong>. Teikėjo, kuris nėra nustatytas jūsų Nessie, pasirinkti negalima. Žr. <calls>Skambučiai</calls>."
+      "Komandos skirtuke <strong>Bendra</strong>, skiltyje <strong>Skambučiai</strong>, pasirinkite <strong>Google Meet</strong>, <strong>Jitsi</strong> arba <strong>Microsoft Teams</strong>. Teikėjo, kuris nėra nustatytas jūsų Nessie, pasirinkti negalima. Žr. <calls>Skambučiai</calls>.",
+      "Jei išsaugota paslauga nepasiekiama, prieš kitą skambutį pasirinkite pasiekiamą paslaugą."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Slapti duomenys</strong>: <strong>Turimi raktai</strong>."
     ],
     "after": [
-      "Pilkai pažymėta eilutė nurodo, kas gali atverti tą nustatymą."
+      "Pilkai pažymėta eilutė nurodo, kas gali atverti tą nustatymą. Pasirinkus „Laiko juosta“ atveriamas organizacijos profilis, kuriame matomos numatytosios organizacijos ir dabartinės komandos laiko juostos."
     ]
   },
   "profile": {

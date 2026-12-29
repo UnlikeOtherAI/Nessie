@@ -88,6 +88,7 @@ export const AgentsGuidePage = () => {
 
       <h3 id="install-agent">{copy.store.install.title}</h3>
       <RichSteps items={copy.store.install.steps} />
+      <p><Rich text={copy.store.install.recovery} /></p>
       <DocFigure
         alt={copy.store.install.figureAlt}
         caption={copy.store.install.figureCaption}
@@ -147,6 +148,7 @@ export const AgentsGuidePage = () => {
 
       <h3 id="phone">{copy.phone.title}</h3>
       <p><Rich tags={tags} text={copy.phone.text} /></p>
+      <p><Rich text={copy.phone.recovery} /></p>
 
       <h2 id="model">{copy.model.title}</h2>
       <RichSteps items={copy.model.steps} tags={tags} />

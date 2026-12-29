@@ -56,44 +56,48 @@
   "write": {
     "title": "Escribir y reaccionar a los mensajes",
     "steps": [
-      "Abre el canal y escribe en el cuadro de mensaje.",
+      "Abre el canal y escribe en el cuadro de mensaje. Si el mensaje es demasiado largo, puedes quedarte solo con la parte que cabe. Revísalo antes de enviarlo.",
       "Pulsa Intro para enviar, o pulsa <strong>Enviar mensaje</strong>. Mayús e Intro juntos inician una línea nueva."
     ],
     "items": [
-      "<strong>Mencionar a alguien.</strong> Escribe @ y elige una persona o un agente. Usa las flechas arriba y abajo para moverte por la lista, Intro o Tab para elegir, y Escape para cerrarla. Consulta <mention>qué pasa cuando no están en el canal</mention>.",
+      "<strong>Mencionar a alguien.</strong> Escribe @ y elige una persona o un agente. Usa las flechas arriba y abajo para moverte por la lista, Intro o Tab para elegir, y Escape para cerrarla. Consulta <mention>qué pasa cuando no están en el canal</mention>. Justo después de enviar un mensaje, puedes escribir @ para elegir a quién mencionar en el siguiente. En la web, el borrador conserva las menciones que elegiste aunque vuelvas a cargar la página.",
       "<strong>Mencionar un canal.</strong> Escribe # y elige un canal.",
-      "<strong>Añadir archivos.</strong> Pulsa <strong>Adjuntar archivos</strong>, arrastra archivos a la conversación o pega una captura de pantalla.",
-      "<strong>Reaccionar.</strong> Pulsa <strong>Añadir reacción con emoji</strong> en un mensaje. Pulsa una reacción debajo del mensaje para añadir la tuya o quitarla."
+      "<strong>Añadir archivos.</strong> Pulsa <strong>Adjuntar archivos</strong>, arrastra archivos a la conversación o pega una captura de pantalla. En la web, si el texto que pegas es demasiado largo, elige Enviar como archivo. Lo que ya habías escrito se queda en el cuadro del mensaje. Puedes cancelar el envío mientras se sube el archivo. Si la conversación pasa a ser de solo lectura durante la subida, el archivo no se enviará.",
+      "<strong>Reaccionar.</strong> Pulsa <strong>Añadir reacción con emoji</strong> en un mensaje. Pulsa una reacción debajo del mensaje para añadir la tuya o quitarla. En una conversación de solo lectura puedes ver el número de reacciones, pero no puedes añadir ni quitar la tuya."
     ],
     "after": [
-      "Si un agente que mencionas no está en el canal, no responde hasta que se añada. Nessie ofrece añadirlo y responder."
+      "Si un agente que mencionas no está en el canal, no responde hasta que se añada. Nessie ofrece añadirlo y responder. En la web, vuelve a abrir el panel del mismo agente en la misma conversación para terminar un borrador o volver a intentar enviar un mensaje. Cuando Nessie añade el nombre del agente, las personas con el mismo nombre no reciben ninguna notificación. Si mencionas a varios agentes, añádelos de uno en uno."
     ]
   },
   "change": {
     "title": "Editar o eliminar un mensaje",
     "text": [
-      "Pasa el puntero sobre un mensaje para ver sus acciones, o abre su menú en una pantalla táctil. También puedes <strong>Copiar mensaje</strong>, <strong>Copiar enlace al mensaje</strong> y, si eres miembro, <strong>Marcar como no leído</strong>."
+      "Pasa el puntero sobre un mensaje para ver sus acciones, o abre su menú en una pantalla táctil. También puedes <strong>Copiar mensaje</strong>, <strong>Copiar enlace al mensaje</strong> y, si eres miembro, <strong>Marcar como no leído</strong>.",
+      "Si marcas un mensaje como no leído, seguirá sin leerse cuando lleguen nuevos mensajes mientras tengas abierta la conversación.",
+      "El enlace a un mensaje abre la conversación y resalta el mensaje. Si abres otro enlace mientras se carga, Nessie te lleva al último mensaje que has elegido."
     ],
     "steps": [
       "En tu propio mensaje, pulsa <strong>Editar mensaje</strong>.",
-      "Cambia el texto y pulsa <strong>Guardar</strong>. El mensaje se marca como editado."
+      "Cambia el texto y pulsa <strong>Guardar</strong>. El mensaje se marca como editado. En la web, el editor sigue abierto si falla el guardado. Lo que escribas mientras se guarda queda en el borrador."
     ],
     "after": [
       "Para eliminar tu propio mensaje, pulsa <strong>Eliminar mensaje</strong> y confirma con <strong>Eliminar</strong>. Esto no se puede deshacer, y la conversación muestra que el mensaje fue eliminado.",
-      "Los anuncios que piden confirmación, las respuestas en tarjetas de agentes y las tarjetas de investigación no se pueden editar. En un canal de solo lectura, solo las personas que pueden publicar anuncios pueden editarlos o eliminarlos."
+      "Los anuncios que piden confirmación, las respuestas en tarjetas de agentes y las tarjetas de investigación no se pueden editar. En un canal de solo lectura, solo las personas que pueden publicar anuncios pueden editarlos o eliminarlos.",
+      "Si pierdes el permiso para publicar, no puedes guardar cambios y se cierra cualquier ventana de confirmación de borrado que esté abierta."
     ]
   },
   "threads": {
     "title": "Responder en un hilo",
     "steps": [
       "Pulsa <strong>Responder en el hilo</strong> en un mensaje. Se abre el panel <strong>Hilo</strong>.",
-      "Escribe tu respuesta. Para mostrarla también en el canal, marca <strong>También enviar a</strong> seguido del nombre del canal.",
-      "Envía la respuesta. Una barra debajo del primer mensaje muestra cuántas respuestas hay y cuándo llegó la última."
+      "Escribe tu respuesta. Para mostrarla también en el canal, marca <strong>También enviar a</strong> seguido del nombre del canal. Tu elección se guarda con el borrador y se desmarca al enviar la respuesta.",
+      "Envía la respuesta. Una barra debajo del primer mensaje muestra cuántas respuestas hay y cuándo llegó la última. Si no se confirma la entrega, vuelve a intentarlo para enviar la respuesta a las mismas personas. En la web, si la confirmación de entrega llega tarde, no se borrará tu siguiente borrador ni se volverá a abrir un chat que hayas cerrado."
     ],
     "items": [
       "Sigues un hilo en cuanto escribes su primer mensaje, respondes en él o te mencionan en él.",
-      "Para ver tus hilos juntos, abre <strong>Bandeja de entrada</strong> y luego <strong>Hilos</strong>. Puedes mostrar <strong>Solo no leídos</strong>, pulsar <strong>Marcar todo como leído</strong> o <strong>Marcar leído</strong>, y pulsar <strong>Abrir hilo</strong>.",
-      "Los hilos solo tienen un nivel de profundidad. Si se elimina el primer mensaje, las respuestas se mantienen, pero nadie puede añadir más.",
+      "Para ver tus hilos juntos, abre <strong>Bandeja de entrada</strong> y luego <strong>Hilos</strong>. Puedes mostrar <strong>Solo no leídos</strong>, pulsar <strong>Marcar todo como leído</strong> o <strong>Marcar leído</strong>, y pulsar <strong>Abrir hilo</strong>. Si un hilo no se carga, puedes volver a intentarlo sin salir de la página. Pulsa el número de respuestas anteriores para abrir el hilo completo. En iOS y Android, si lees todas las respuestas en otro dispositivo, la lista de hilos sin leer se vacía al actualizarse.",
+      "Si ves los hilos pero no se han cargado los canales, elige «Reintentar» encima de la lista. Volverás a ver los campos de respuesta donde puedas responder.",
+      "Los hilos solo tienen un nivel de profundidad. Si se elimina el primer mensaje, las respuestas se mantienen, pero nadie puede añadir más. Para responder en el hilo de trabajo de un ticket, necesitas permiso para editar el tablero al que pertenece.",
       "En un canal público del proyecto, abre un hilo nuevo para actualizar una tarea que no esté relacionada con la conversación. Responde en el hilo original si el agente necesita respuestas anteriores que requieran acceso a Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Enviar un mensaje directo",
     "steps": [
       "Pulsa <strong>Crear</strong> y elige <strong>Mensaje</strong>. Se abre la página <strong>Mensaje nuevo</strong>.",
-      "En <strong>Para</strong>, busca personas o agentes y elígelos.",
+      "En <strong>Para</strong>, busca personas o agentes y elígelos. En la web, el aviso de que falta un destinatario desaparece en cuanto eliges uno. El borrador se conserva. Si no hay resultados, prueba con una parte del nombre.",
       "Escribe tu mensaje y envíalo. La conversación aparece en <strong>Mensajes directos</strong>."
     ],
     "items": [
-      "Elige una persona para una conversación uno a uno, varias personas para un grupo, o nadie para una nota para ti mismo.",
+      "En la web, pulsa Tab para ir a una sugerencia y Entrar para seleccionarla. Vuelve al campo de destinatarios para seguir buscando. Si el teclado te ofrece varios caracteres, confirma primero el carácter. Vuelve a pulsar Intro para elegir al destinatario.",
+      "Si eliges un agente en el menú @, no mencionarás también a una persona con el mismo nombre.",
+      "Si el chat no se abre antes del envío, puedes seguir editando el mensaje y cambiar los destinatarios. Si la lista de destinatarios no se carga, puedes volver a intentarlo sin perder el borrador.",
+      "Si no se confirma el envío, vuelve a abrir «<strong>Mensaje nuevo</strong>» en el mismo dispositivo e inténtalo de nuevo. Los destinatarios serán los mismos.",
+      "Elige a una persona para una conversación privada, a varias para un grupo o tu propio nombre para escribirte una nota. En la web puedes acortar un borrador largo antes de elegir destinatario.",
       "Las personas de un mensaje directo no cambian. Para incorporar a más personas, crea un canal.",
-      "Un propietario o administrador de la organización puede iniciar una conversación que reúne a agentes con otras personas. Cualquiera puede escribir uno a uno a un agente compartido que pueda usar, o a su propio asistente.",
+      "Un propietario o administrador de la organización puede iniciar una conversación que reúne a agentes con otras personas. Cualquiera puede escribir uno a uno a un agente compartido que pueda usar, o a su propio asistente. Si cambia el nombre de un agente, verás el nuevo nombre en el chat directo y en sus detalles. Se conservan los títulos que elegiste.",
       "En <strong>Detalles</strong> de un mensaje directo hay <strong>General</strong>, <strong>Personas</strong> y <strong>Notificaciones</strong>. Para darle otro nombre, consulta <agentChat>trabajar con agentes</agentChat>."
     ]
   },
   "settings": {
     "title": "Cambiar los ajustes de un canal",
     "text": [
-      "Pulsa <strong>Detalles</strong> en la cabecera del canal. Cualquier miembro del canal puede cambiar sus ajustes, y también un propietario o administrador de la organización. Los demás solo pueden leerlos. Los cambios se guardan a medida que los haces."
+      "Pulsa <strong>Detalles</strong> en la cabecera del canal. Cualquier miembro del canal puede cambiar sus ajustes, y también un propietario o administrador de la organización. Los demás solo pueden leerlos. En la web, los cambios se guardan automáticamente. Si no se guarda el texto o tu selección, pulsa Reintentar. En el móvil, toca Guardar después de editar el texto."
     ],
     "steps": [
       "Abre <strong>Detalles</strong> y quédate en <strong>General</strong>.",
-      "Cambia el <strong>Nombre</strong>, el <strong>Tema</strong> o la <strong>Descripción</strong>, o elige quién puede ver el canal en <strong>Quién puede verlo</strong>."
+      "Cambia el <strong>Nombre</strong>, el <strong>Tema</strong> o la <strong>Descripción</strong>, o elige quién puede ver el canal en <strong>Quién puede verlo</strong>. En la web, los cambios de otras personas aparecen en los campos que no has editado."
     ],
     "items": [
-      "<strong>Personas.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista.",
+      "<strong>Personas.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista. Si la lista no se carga, vuelve a intentarlo sin volver a escribir la búsqueda.",
       "<strong>Agentes.</strong> Un propietario o administrador de la organización añade y quita agentes. Los miembros pueden usar <strong>Añadir mi asistente</strong>. Un agente privado no puede unirse a un canal compartido, y un canal de solo lectura no admite agentes.",
       "<strong>Notificaciones.</strong> Los miembros pueden pulsar <strong>Silenciar esta conversación</strong>. Tus dispositivos dejan entonces de sonar con los mensajes nuevos, y las menciones a ti siguen llegando a tus alertas. Consulta <mute>silenciar una conversación</mute>.",
       "<strong>Webhooks.</strong> Permite que otro sistema publique en el canal. Consulta <webhooks>webhooks de canal</webhooks>."
@@ -141,10 +149,10 @@
       "Escribe el anuncio, marca <strong>Requiere confirmación</strong> y envíalo."
     ],
     "items": [
-      "<strong>Anuncios obligatorios de administración</strong> envía una alerta por cada publicación de un administrador a cada persona activa del equipo del canal, excepto a los invitados y al autor. Silenciar el canal no desactiva estas alertas, y el canal debe seguir siendo público.",
-      "Los lectores pulsan <strong>Confirmar</strong>. Las respuestas están desactivadas en un anuncio que requiere confirmación.",
+      "<strong>Anuncios obligatorios de administración</strong> envía una alerta por cada publicación de un administrador a cada persona activa del equipo del canal, excepto a los invitados y al autor. Silenciar el canal no desactiva estas alertas, y el canal debe seguir siendo público. Para proteger el canal, desactiva primero los anuncios obligatorios. El canal no puede contener anuncios que requieran confirmación.",
+      "Los lectores pulsan <strong>Confirmar</strong>. Las respuestas están desactivadas en un anuncio que requiere confirmación. Si no se carga el estado de la confirmación, pulsa Reintentar en el anuncio.",
       "El autor y los demás administradores de anuncios pulsan <strong>Ver confirmaciones</strong> para ver quién ha confirmado, quién lo ha visto sin confirmar y quién no lo ha visto.",
-      "El administrador que lo publicó puede pulsar <strong>Recordar a quienes no han confirmado</strong>."
+      "El administrador que lo publicó puede pulsar <strong>Recordar a quienes no han confirmado</strong>. Solo cuentan como pendientes los recordatorios en la cola de envío."
     ],
     "after": [
       "La lista de personas a las que se pide confirmación se fija al publicar, y no te incluye a ti. En un canal compartido es la organización; en un canal de proyecto, es el equipo. No tienen que unirse al canal."
@@ -161,7 +169,7 @@
       "Elige <strong>Respuestas de los agentes</strong>.",
       "Activa <strong>Usar Jev en este canal</strong>. Jev ayuda a los agentes a decidir cuándo responder, confirmar un mensaje o hacer trabajo de seguimiento.",
       "Escribe lo que importa en <strong>Instrucciones del canal</strong>.",
-      "Define la <strong>Confianza mínima (%)</strong>. Por debajo de ese valor, Nessie no actúa automáticamente, aunque un agente al que te diriges sí puede responder."
+      "Define la <strong>Confianza mínima (%)</strong>. Por debajo de ese valor, Nessie no actúa automáticamente, aunque un agente al que te diriges sí puede responder. En la web, si un campo no es válido, Nessie conserva la configuración guardada hasta que lo corrijas."
     ],
     "items": [
       "<strong>Confirmaciones.</strong> Elige una <strong>Reacción</strong> y describe <strong>Cuándo usarla</strong>. <strong>Añadir reacción</strong> añade otra, hasta un máximo de 16.",
@@ -169,7 +177,7 @@
       "Para cada resultado, pon la <strong>Siguiente acción</strong> en <strong>No requiere más trabajo</strong> o en pedir a un agente, y describe la <strong>Tarea para el agente</strong>. Al menos un resultado de cada decisión debe no hacer nada. El canal necesita un agente antes de que puedas pedirle algo."
     ],
     "after": [
-      "Los ajustes se guardan a medida que los cambias. Si desactivas Jev, tus opciones se conservan para más adelante. El trabajo de seguimiento se ejecuta con el acceso de la persona que guardó los ajustes por última vez, las aprobaciones siguen aplicándose, y se detiene si esa persona pierde el acceso. Tu asistente personal también puede leer y cambiar estos ajustes por ti."
+      "En la web, los cambios se guardan automáticamente. En el móvil, escribe primero las instrucciones y toca Guardar al terminar de editar. Si desactivas Jev, tus opciones se conservan para más adelante. El trabajo de seguimiento se ejecuta con el acceso de la persona que guardó los ajustes por última vez, las aprobaciones siguen aplicándose, y se detiene si esa persona pierde el acceso. Tu asistente personal también puede leer y cambiar estos ajustes por ti."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Pulsa <strong>Buscar mensajes</strong> en la cabecera del canal.",
       "Escribe en <strong>Buscar mensajes en este canal</strong>. Cada resultado muestra el autor, la hora y un fragmento del mensaje.",
-      "Pulsa un resultado para ir a él. Pulsa Escape para cerrar la búsqueda."
+      "Selecciona un resultado para abrir el mensaje en la conversación o el hilo de respuestas correspondiente. Si la búsqueda falla, vuelve a intentarlo. Pulsa Esc para cerrar la búsqueda. En la web, si cambias de pestaña mientras se carga un resultado, no se abrirá. Vuelve a seleccionarlo para abrirlo."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Para quitarlo otra vez, pulsa <strong>Quitar de destacados</strong>."
     ],
     "after": [
-      "Los favoritos son tuyos y del equipo en el que estás."
+      "Los favoritos son tuyos y del equipo en el que estás. Puedes quitar la estrella desde el encabezado de la conversación aunque la hayas añadido desde el menú o en otro dispositivo. Cada chat de grupo tiene su propia estrella. Si el cambio no se guarda en el iPhone o el iPad, cierra el aviso y vuelve a intentarlo en la misma conversación. En la web, puedes abrir la bandeja de entrada mientras Nessie quita la estrella de un chat directo."
     ]
   },
   "reminders": {

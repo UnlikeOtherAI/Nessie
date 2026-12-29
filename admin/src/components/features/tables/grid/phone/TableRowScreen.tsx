@@ -1,17 +1,19 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TableDetailResponse, TableRecordsQuery } from '@nessie/schemas'
+import type { TableRecordsQuery } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../../navigation/useOpenRoute'
 import { useToasts } from '../../../../../providers/ToastProvider'
 import { Skeleton } from '../../../../primitives/Skeleton'
 import { ScreenHeader } from '../../../../shared/ScreenHeader'
-import {
-  tableRefusalMessage, useTable, useTableQuery, useWriteTableRows,
-} from '../../api'
+import { tableRefusalMessage, useTableQuery } from '../../api'
+import type { TableRowSlotProps } from '../../page/slot-props'
 import { TablesMark } from '../../TablesIcon'
+import { TablesReadFailed } from '../../TablesReadFailed'
 import { useTablesPaths } from '../../paths'
-import { formatCount } from '../../present'
+import { rowWriteProblem } from '../../refusals'
 import { liveColumns } from '../column-types'
+import { useDeletedRows } from '../useDeletedRows'
+import { useOptimisticCells } from '../useOptimisticCells'
 import { useRowWrites } from '../useRowWrites'
 import { rowSummary } from './TableRowList'
 import { RowField } from './RowField'
@@ -22,7 +24,7 @@ const rowQuery = (tableKey: string, rowId: string): TableRecordsQuery => ({
 })
 
 /** One row, on a phone: every column as a labelled field, one under another. */
-const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string }) => {
+export const TableRowScreen = ({ detail, rowId }: TableRowSlotProps) => {
   const { i18n, t } = useTranslation('tablesGrid')
   const openRoute = useOpenRoute()
   const paths = useTablesPaths()
@@ -33,17 +35,18 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
   const query = useMemo(() => rowQuery(detail.table.key, rowId), [detail.table.key, rowId])
   const read = useTableQuery(detail.table.id, query)
   const writes = useRowWrites(detail)
-  const remove = useWriteTableRows(detail.table.id)
-  const row = read.data?.mode === 'records' ? read.data.rows[0] : undefined
+  const { write, announceDeleted } = useDeletedRows(detail)
+  const cells = useOptimisticCells(read.data?.mode === 'records' ? read.data.rows : [], writes)
+  const row = cells.rows[0]
   const title = row ? rowSummary(row, columns, locale, yesNo).title || t('phone.untitled') : ''
 
   const deleteRow = () => {
-    if (!row) return
-    remove.mutate({ table: detail.table.key, mode: 'delete', ids: [row.id] }, {
-      onSuccess: () => {
-        pushToast({ title: t('bulk.deleted', { count: 1, formatted: formatCount(1) }), body: '',
-          actionLabel: t('bulk.undo'), onOpen: () => remove.mutate({ table: detail.table.key, mode: 'restore',
-            ids: [row.id] }, { onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) }) })
+    if (!row || write.isPending) return
+    write.mutate({ table: detail.table.key, mode: 'delete', ids: [row.id] }, {
+      onSuccess: (result) => {
+        const problem = rowWriteProblem(result, 1)
+        if (problem) { pushToast({ title: problem, body: '' }); return }
+        announceDeleted([row.id])
         void openRoute(paths.table(detail.table.id))
       },
       onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }),
@@ -55,42 +58,22 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
       <ScreenHeader
         actions={detail.access.canEdit && row ? [{ icon: 'ellipsis', id: 'more', kind: 'menu', label: t('phone.more'),
           priority: 60,
-          items: [{ icon: 'trash', id: 'delete-row', label: t('phone.deleteRow'), onSelect: deleteRow }] }] : []}
+          items: [{ disabled: write.isPending, icon: 'trash', id: 'delete-row', label: t('phone.deleteRow'),
+            onSelect: deleteRow }] }] : []}
         leading={<TablesMark />} onBack={() => void openRoute(paths.table(detail.table.id))}
         subtitle={detail.table.name} title={title} />
       <div className="min-h-0 flex-1 overflow-auto px-[var(--page-gutter)] py-4">
         {read.isPending ? <Skeleton variant="detail" /> : null}
-        {read.isError ? (
-          <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(read.error)}</p>
-        ) : null}
-        {read.data && !row ? <p className="text-sm text-[color:var(--tx2)]">{t('phone.rowGone')}</p> : null}
+        {read.isError ? <TablesReadFailed query={read} /> : null}
+        {read.isSuccess && !row ? <p className="text-sm text-[color:var(--tx2)]">{t('phone.rowGone')}</p> : null}
         {row ? (
           <div className="grid gap-5">
             {columns.map((column) => (
               <RowField canEdit={detail.access.canEdit} column={column} key={column.id} locale={locale} row={row}
-                save={writes.saveCell} yesNo={yesNo} />
+                save={cells.save} yesNo={yesNo} />
             ))}
           </div>
         ) : null}
-      </div>
-    </div>
-  )
-}
-
-/**
- * `…/tables/:tableId/rows/:rowId`: the phone's page for one row. A table that
- * is gone or not the reader's is the route's not-found page, decided there.
- */
-export const TableRowScreen = ({ rowId, tableId }: { rowId: string; tableId: string }) => {
-  const table = useTable(tableId)
-  if (table.data) return <RowBody detail={table.data} rowId={rowId} />
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader leading={<TablesMark />} title="" />
-      <div className="px-[var(--page-gutter)] py-5">
-        {table.isError ? (
-          <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(table.error)}</p>
-        ) : <Skeleton variant="detail" />}
       </div>
     </div>
   )

@@ -5,7 +5,8 @@
       "title": "Novedades y notas de la versión de Nessie",
       "text": [
         "Abre el menú de tu cuenta y elige <strong>Novedades</strong>. Si tienes novedades sin leer, se muestran primero. Si no, se abre <strong>Notas de la versión</strong>. Despliega una versión para ver los cambios y elige <strong>Cargar más</strong> para ver versiones anteriores.",
-        "En iPhone, iPad y Android, los cambios para tu dispositivo aparecen una vez después de actualizar la aplicación. Usa el interruptor para que dejen de mostrarse automáticamente. Abre <strong>Novedades</strong> → <strong>Notas de la versión</strong> para leer las notas o volver a activar la visualización automática."
+        "En iPhone, iPad y Android, los cambios para tu dispositivo aparecen una vez después de actualizar la aplicación. Usa el interruptor para que dejen de mostrarse automáticamente. Abre <strong>Novedades</strong> → <strong>Notas de la versión</strong> para leer las notas o volver a activar la visualización automática.",
+        "Los superusuarios publican noticias para todos en <strong>Superusuarios → Anuncios</strong>. Si falla la subida de una imagen, vuelve a intentarlo en el mismo editor para evitar que se cree otro borrador. Al cerrar el editor, volverás a la página de la lista que contiene el artículo. Si el enlace a un artículo no se carga, vuelve a intentarlo para abrirlo en el editor."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Abre <strong>Tus ajustes</strong> → <strong>Apariencia</strong> → <strong>Colores</strong> para elegir un <strong>Tema</strong> para tu cuenta. Consulta <themes>Elige un tema</themes>.",
         "En <strong>Estilos</strong>, elige el <strong>Tamaño del texto</strong> o el <strong>Estilo de navegación</strong>. <strong>Clásico</strong> muestra las conversaciones de un agente junto al chat. <strong>Árbol</strong> las muestra bajo el agente en el menú izquierdo y abre los documentos como un árbol.",
         "Cuando la aplicación lo admita, cambia el <strong>Icono de la aplicación</strong> en <strong>Estilos</strong>.",
-        "Para cambiar el idioma de Nessie, abre el menú de tu cuenta y elige <strong>Idioma</strong>."
+        "Para cambiar el idioma de Nessie, abre el menú de tu cuenta y elige <strong>Idioma</strong>.",
+        "En las páginas web que solo ofrecen ayuda escrita, el botón de la barra de título cambia de «Mostrar la ayuda» a «Ocultar la ayuda» al abrir el panel."
       ],
       "after": [
         "<strong>Retratos de agentes</strong> define cómo se dibujan los agentes de tu equipo. Consulta <portraits>retratos de agentes</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Elige qué avisos recibes",
       "text": [
-        "Abre <strong>Tus ajustes</strong> → <strong>Avisos</strong>. Los mismos controles están en <strong>Perfil</strong>. Los cambios se guardan al realizarlos."
+        "Abre <strong>Tus ajustes</strong> → <strong>Avisos</strong>. Los mismos controles están en <strong>Perfil</strong>. Los cambios se guardan al realizarlos. En la web, si pasas de una página a la otra mientras se guarda un cambio, lo verás en la nueva página en cuanto se guarde."
       ],
       "items": [
         "En <strong>Push</strong>, usa <strong>Notificaciones push activadas</strong> para controlar la entrega, y elige tipos en <strong>Avisarme sobre</strong>. Consulta <kinds>lo que envía cada tipo</kinds>.",
         "Desactiva <strong>Mostrar el texto de los mensajes</strong> para que el texto de los mensajes no aparezca en las notificaciones push. Las notificaciones de mensajes directos muestran el nombre de la conversación solo cuando es distinto del nombre del remitente.",
         "Si se muestra el texto de los mensajes, las notificaciones de respuestas de más de 20 palabras pueden incluir un resumen de una línea escrito por el agente. Las respuestas más cortas muestran el texto del mensaje.",
-        "Activa <strong>Horas de silencio</strong> y elige <strong>Inicio</strong>, <strong>Fin</strong> y <strong>Zona horaria</strong> para silenciar la entrega según un horario.",
+        "Activa <strong>Horas de silencio</strong> y elige <strong>Inicio</strong>, <strong>Fin</strong> y <strong>Zona horaria</strong> para silenciar la entrega según un horario. En la versión web, si sales de un campo de hora sin completarlo, se recupera la hora anterior.",
         "Para pausar las notificaciones en todos tus dispositivos de Nessie, usa <strong>Modo concentración</strong> → <strong>Pausar distracciones</strong>. Esto pausa las notificaciones push, las insignias de la aplicación y el énfasis en los elementos no leídos hasta que lo desactives.",
         "En un navegador compatible, activa <strong>Notificaciones del navegador</strong> y permite las notificaciones cuando el navegador lo solicite. Si las bloqueaste anteriormente, cambia el permiso en la configuración del navegador."
       ]
@@ -70,7 +72,7 @@
       "title": "Silencia o deja de silenciar una conversación",
       "steps": [
         "Abre la conversación y ve a <strong>Detalles</strong> → <strong>Notificaciones</strong>.",
-        "Activa <strong>Silenciar esta conversación</strong>.",
+        "Activa <strong>Silenciar esta conversación</strong>. El interruptor muestra la opción que has guardado. No hace falta esperar a que se actualice la lista de conversaciones.",
         "Para deshacerlo, vuelve a la configuración de la conversación o abre <strong>Tus ajustes</strong> → <strong>Avisos</strong> → <strong>Conversaciones silenciadas</strong> y pulsa <strong>Dejar de silenciar</strong> junto a ella."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Abre el menú de tu cuenta y elige <strong>Configurar un estado</strong>, o <strong>Editar estados</strong> cuando tengas uno. También puedes abrir <strong>Tus ajustes</strong> → <strong>Estado</strong>.",
-        "Para uno habitual, pulsa <strong>En una reunión</strong>, <strong>Enfermo</strong> o <strong>De vacaciones</strong> junto a <strong>Añadir rápidamente</strong>. Se crea y queda activado.",
+        "Para uno habitual, pulsa <strong>En una reunión</strong>, <strong>Enfermo</strong> o <strong>De vacaciones</strong> junto a <strong>Añadir rápidamente</strong>. Si ya tienes ese estado guardado, Nessie lo activa. Si la lista no se carga o no se actualiza, elige primero <strong>Reintentar</strong>.",
         "Para uno propio, pulsa <strong>Nuevo estado</strong>, elige un <strong>Icono</strong>, escribe una <strong>Etiqueta</strong> y pulsa <strong>Añadir estado</strong>.",
-        "En la página del estado, elige <strong>Desactivar automáticamente</strong>: <strong>Nunca</strong>, o un tiempo de entre 15 minutos y 24 horas. Un estado nuevo se desactiva automáticamente a la hora.",
-        "Activa <strong>Activa</strong> para mostrarlo."
+        "En la página del estado, elige <strong>Desactivar automáticamente</strong>: <strong>Nunca</strong>, o un tiempo de entre 15 minutos y 24 horas. Un estado nuevo se desactiva automáticamente a la hora. Si no se guarda un cambio en la web, elige <strong>Reintentar</strong>.",
+        "En la web, elige <strong>Activación manual</strong>. Tu elección tiene prioridad sobre el horario hasta que la quites o caduque."
       ],
       "after": [
         "Solo un estado puede estar activado a la vez. Tus estados también aparecen en el menú de la cuenta: selecciona uno para mostrarlo, o usa <strong>Borrar estado</strong> para quitarlo."
@@ -243,7 +245,8 @@
         "Pulsa <strong>Añadir horario</strong>."
       ],
       "after": [
-        "El estado se activa solo a la hora programada. Desactivarlo a mano no detiene un horario que está en curso."
+        "El estado se activa solo a la hora programada. Desactivarlo a mano no detiene un horario que está en curso.",
+        "Si solo se guardan algunos días, vuelve a intentarlo. Nessie omitirá los días que ya se hayan guardado. Si solo se han eliminado algunos días, vuelve a intentarlo para eliminar los restantes."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Sube tu propio tema",
       "text": [
-        "Los administradores de equipo pueden añadir temas para su equipo. Los administradores de la organización pueden añadirlos para un equipo o para toda la organización."
+        "Los administradores de equipo pueden añadir temas para su equipo. Los administradores de la organización pueden añadirlos para un equipo o para toda la organización. En la web, la vista previa se cierra si pierdes el permiso para subir temas para el equipo o la organización que elegiste."
       ],
       "steps": [
         "En <strong>Colores</strong>, pulsa <strong>Subir tema personalizado</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Tus cuentas conectadas",
       "text": [
-        "<strong>Cuentas conectadas</strong> enumera los inicios de sesión que tienes en otros servicios, con una pestaña para cada uso. Google tiene su propia página, <strong>Google</strong>; consulta <googleGuide>Conecta Google Workspace</googleGuide>."
+        "<strong>Cuentas conectadas</strong> enumera los inicios de sesión que tienes en otros servicios, con una pestaña para cada uso. Google tiene su propia página, <strong>Google</strong>; consulta <googleGuide>Conecta Google Workspace</googleGuide>.",
+        "Si un servicio te pide una clave o un token, introdúcelo al conectar la fuente en los ajustes del tablero. La cuenta aparecerá aquí. Si una lista no se carga, elige Reintentar junto al error. Puedes seguir abriendo las cuentas que se hayan cargado."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Al final de <strong>Perfil</strong>, donde tu Nessie recoge recuentos de uso del producto, <strong>Ayuda a mejorar Nessie</strong> tiene un solo interruptor: <strong>Compartir recuentos de uso</strong>. Está activado por defecto y se aplica al navegador o a la aplicación que estés usando."
       ],
       "items": [
-        "Se cuentan: las áreas abiertas, el tiempo activo, los envíos de mensajes completados o fallidos, la creación de tareas y documentos, la plataforma y el país aproximado.",
+        "Nessie cuenta cuántas veces abres cada sección y el tiempo de actividad, por plataforma y país aproximado. En la web y en la aplicación de escritorio, también cuenta los intentos de enviar mensajes y crear tareas y documentos, tanto si se completan como si fallan.",
         "No se incluyen: nombres, identificadores de cuenta o de dispositivo, texto de los mensajes, títulos de documentos, direcciones de páginas ni ubicación precisa.",
-        "Al desactivarlo se borran los recuentos que aún no se han enviado. Los totales diarios ya combinados no se pueden eliminar para una sola persona."
+        "Al desactivarlo se borran los recuentos que aún no se han enviado. Los totales diarios ya combinados no se pueden eliminar para una sola persona.",
+        "Si no se puede guardar tu elección, el uso compartido sigue desactivado aunque cambies de equipo. Selecciona «Guardar desactivación de nuevo» antes de cerrar la aplicación o la pestaña."
       ]
     }
   }

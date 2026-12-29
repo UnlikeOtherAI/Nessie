@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Conectați un serviciu în Aplicații",
     "steps": [
-      "Căutați în partea de sus a paginii de aplicații. Deschideți <strong>Apps › Magazin public</strong> și căutați serviciul. Dacă un furnizor în care aveți încredere a furnizat o adresă MCP la distanță, alegeți <strong>Adăugați o aplicație personalizată</strong>, inserați adresa URL HTTPS în <strong>Adresa aplicației</strong> și selectați <strong>Adăugați aplicație</strong>.",
-      "Pe lista aplicației, alegeți <strong>Connect pentru you</strong> pentru a o utiliza în propriile conversații. Dacă aplicația oferă <strong>Connect pentru un proiect sau canal</strong>, alegeți-o pentru a configura o conexiune pentru acel proiect sau canal.",
+      "Căutați în partea de sus a paginii de aplicații. Deschideți <strong>Apps › Magazin public</strong> și căutați serviciul. Dacă un furnizor în care aveți încredere a furnizat o adresă MCP la distanță, alegeți <strong>Adăugați o aplicație personalizată</strong>, inserați adresa URL HTTPS în <strong>Adresa aplicației</strong> și selectați <strong>Adăugați aplicație</strong>. Dacă aplicația nu se deschide, selectați <strong>Reîncercați</strong> pentru a reîncărca detaliile fără a conecta un cont.",
+      "Pe lista aplicației, alegeți <strong>Connect pentru you</strong> pentru a o utiliza în propriile conversații. Dacă aplicația oferă <strong>Connect pentru un proiect sau canal</strong>, alegeți-o pentru a configura o conexiune pentru acel proiect sau canal. Pentru a folosi aplicația ca sursă pentru un panou de proiect, selectați panoul. Dacă lista nu se încarcă, alegeți <strong>Reîncercați</strong>.",
       "Examinați conexiunea și finalizați autentificarea furnizorului. Dacă aplicația solicită o cheie, alegeți <strong>Adăugați cheia</strong> și introduceți-o în cheia <strong>API sau token</strong>. Nessie îl stochează criptat și nu îl afișează din nou.",
       "Pentru un proiect sau o conexiune la canal, utilizați <strong>Agents cu access</strong> pentru a alege ce agenți îl pot folosi."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Reparați sau deconectați un service",
     "items": [
+      "În aplicația personalizată, deschideți <strong>Gestionare → Metodă de conectare</strong>. Nessie salvează ultima opțiune aleasă. Dacă încărcarea sau salvarea eșuează, selectați <strong>Încercați din nou</strong>.",
       "Dacă fereastra furnizorului a fost blocată, selectați <strong>Open login ↗</strong> în dialogul de conectare. Conectați-vă cu contul la care ați vrut să vă conectați.",
       "Dacă conexiunea spune <strong>Necesită reconectare</strong>, deschideți-o pe pagina aplicației și selectați <strong>Reconnect</strong>. Finalizați conectarea furnizorului sau furnizați o cheie nouă dacă vi se solicită.",
-      "Pentru a opri utilizarea viitoare a contului prin intermediul aplicației, deschideți conexiunea și alegeți <strong>Disconnect</strong>."
+      "Dacă fișa conexiunii din chat nu se actualizează, alege <strong>Încearcă din nou</strong> pentru a verifica starea. Cheia nu va fi trimisă din nou și rutinele nu vor fi reluate a doua oară.",
+      "Pentru a opri utilizarea viitoare a contului prin intermediul aplicației, deschideți conexiunea și alegeți <strong>Disconnect</strong>.",
+      "Verifică lista înainte de a confirma <strong>Elimină toate conturile</strong>. Dacă lista se schimbă, fereastra de confirmare se închide. Înainte să încerci din nou, verifică ce conturi sunt încă conectate."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Fiecare aplicație acceptată de Nessie",
       "body": "Deschideți <strong>Apps</strong> și alegeți <strong>Verified by Nessie</strong>. În <strong>Every app Nessie supports</strong> puteți căuta orice serviciu pe care îl conectează Nessie; <strong>Load more</strong> afișează restul listei. <strong>Made by Nessie</strong> marchează o aplicație pe care Nessie o rulează singur, <strong>Built into Nessie</strong> unul dintre conectorii proprii Nessie, iar <strong>Reviewed by Nessie</strong> conectorul propriu al unui furnizor: Nessie a verificat că furnizorul îl publică și cum vă conectați, dar nu l-a încercat cu un cont real.",
-      "audience": "Când conectezi o aplicație, alege cine poate folosi contul. Selecția personalizată îți permite să adaugi persoane, proiecte sau toate proiectele. Poți modifica ulterior accesul în fila de conturi a aplicației.",
+      "audience": "Când conectezi o aplicație, alege cine poate folosi contul. Selecția personalizată îți permite să adaugi persoane, proiecte sau toate proiectele. Poți modifica ulterior accesul în fila de conturi a aplicației. Pentru a alege alt proiect sau canal, folosește lista de sub opțiunile de acces.",
       "accounts": "Orice aplicație poate avea câte conturi conectate ai nevoie, chiar și în cadrul aceluiași public. Când conectezi, introdu o etichetă opțională pentru cont — de exemplu Test sau Producție — sau modific-o ulterior prin Editează publicul. Pentru Odoo, Google Analytics, Stripe și Fermentea, fiecare cont are și un comutator <strong>Basic tools</strong> și <strong>Full toolset</strong> în <strong>Accounts</strong>: Basic oferă agenților instrumentele de zi cu zi, iar Full adaugă fiecare operațiune documentată de serviciu.",
-      "required": "Fiecare membru își conectează un cont personal pentru fiecare aplicație obligatorie. Administratorii echipei pot cere o aplicație pentru echipă. Administratorii organizației o pot cere și pentru organizație sau pentru un proiect. La autentificare sau după o reîmprospătare, alegeți Conectați lângă fiecare aplicație obligatorie. Numerele de prioritate mai mici apar primele. Vedeți <connections>Conexiuni</connections> pentru ce conectează fiecare persoană și unde."
+      "required": "Fiecare membru își conectează un cont personal pentru fiecare aplicație obligatorie. Administratorii echipei pot cere o aplicație pentru echipă. Administratorii organizației o pot cere și pentru organizație sau pentru un proiect. La autentificare sau după o reîmprospătare, alegeți Conectați lângă fiecare aplicație obligatorie. Numerele de prioritate mai mici apar primele. Vedeți <connections>Conexiuni</connections> pentru ce conectează fiecare persoană și unde. Dacă aplicația nu se deschide, alegeți Reîncercați pentru a reîncărca detaliile fără a conecta un cont."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Deschideți <strong>Apps</strong> și alegeți <strong>Add a custom app</strong>.",
-      "Lipiți adresa securizată în <strong>App address</strong>, dați-i un <strong>Nume</strong> dacă doriți, apoi alegeți <strong>Add app</strong>.",
+      "Lipiți adresa securizată în <strong>App address</strong>, dați-i un <strong>Nume</strong> dacă doriți, apoi alegeți <strong>Add app</strong>. Dacă Nessie respinge adresa, lipește adresa HTTPS completă primită de la furnizorul aplicației. Numele introdus rămâne în formular.",
       "Nessie verifică modul în care se conectează aplicația și vă arată datele de autentificare înainte de a crea un cont.",
       "Alegeți <strong>Connect for you</strong>, sau <strong>Conectare pentru un proiect sau canal</strong> ca s-o configurați pentru un public comun, și terminați autentificarea."
     ],

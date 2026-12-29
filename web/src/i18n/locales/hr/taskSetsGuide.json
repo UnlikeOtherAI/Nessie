@@ -26,13 +26,14 @@
     "title": "Stvorite serijski posao",
     "steps": [
       "Odaberite <strong>Novi serijski posao</strong>.",
-      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>.",
+      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>. Oba su polja obvezna. Morate odabrati i model za obradu.",
       "Pod <strong>Zajedničke upute</strong> opišite što treba učiniti sa svakom stavkom, kakav treba biti rezultat i kako zabilježiti da ništa nije pronađeno.",
       "Odaberite obradu, ulaz, izlaz i, ako želite, agenta koji će preuzeti nakon toga.",
       "Odaberite <strong>Stvori serijski posao</strong>. Sprema se kao <strong>Nacrt</strong>; ništa se ne pokreće dok ga ne pokrenete."
     ],
     "after": [
-      "Dok je serijski posao nedovršen, otvorite <strong>Uredi serijski posao</strong> na njegovoj stranici da ga promijenite. Promjene se spremaju čim ih napravite. Ne možete uređivati dok stavka radi, a ulazna datoteka je fiksna kad posao ima stavke."
+      "Dok je serijski posao nedovršen, otvorite <strong>Uredi serijski posao</strong> na njegovoj stranici da ga promijenite. Promjene se spremaju čim ih napravite. Ne možete uređivati dok stavka radi, a ulazna datoteka je fiksna kad posao ima stavke. Ako je obvezno polje prazno ili JSON nije valjan, promjene na čekanju spremaju se tek nakon ispravka pogreške.",
+      "Polja ne možete uređivati tijekom spremanja. Ako napustite stranicu, nakon uspješnog spremanja nacrt ćete pronaći na popisu poslova."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Na njegovoj stranici odaberite <strong>Dodaj stavku</strong> dok je još nacrt.",
       "Napišite <strong>Upute za stavku</strong>. Postavite <strong>Vrstu ulaza</strong> na Tekst ili JSON i ispunite <strong>Ulazne podatke</strong> ako ih stavka treba.",
       "Ako stavka ovisi o prethodnima, odaberite ih pod <strong>Dodaj preduvjet</strong>. Njihovi se rezultati predaju ovoj stavki.",
-      "Odaberite <strong>Dodaj stavku</strong>. Stavke se pokreću redom kojim su prikazane."
+      "Odaberite <strong>Dodaj stavku</strong>. Stavke se pokreću redom kojim su prikazane. Dok se stavka sprema, obrazac ostaje otvoren i ne možete ga uređivati. Ako spremanje ne uspije, možete ispraviti podatke i pokušati ponovno."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Ponovite ili preskočite stavku",
     "steps": [
-      "Otvorite stavku u tablici <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate.",
+      "Otvorite stavku u tablici <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate. Otvorite stavku koja je preduvjet da biste provjerili rezultat, zatim je zatvorite za povratak na istu stranicu tablice.",
       "Ako je neuspjela ili čeka preduvjet, odaberite <strong>Ponovi stavku</strong> ili <strong>Preskoči stavku</strong>. Ponoviti ili preskočiti može se samo sljedeću nedovršenu stavku.",
       "Nakon preskakanja posao je pauziran. Odaberite <strong>Nastavi serijski posao</strong>."
     ],

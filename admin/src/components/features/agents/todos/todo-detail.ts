@@ -7,16 +7,22 @@ import type { ApprovalRequest } from '../../../../facades/approvals/hooks'
 
 export const STEP_STATUSES = AgentTodoStepStatusSchema.options
 
+export const todoCanStart = (todo: Pick<AgentTodoRecord, 'status' | 'activeRunId'>): boolean =>
+  !todo.activeRunId && (todo.status === 'open' || todo.status === 'running')
+
 export function todoChannels(agent: AgentRecord, channels: ChannelRecord[], visibility?: 'private' | 'team') {
   const personal = hasPersonalAgentTodoScope(agent)
   const home = (channel: ChannelRecord) => channel.type === 'dm'
     && channel.visibility === 'private' && !channel.isGroupDm && !channel.dmUserId
   const bound = channels.filter(channel => agent.channelIds.includes(channel.id))
+  const scheduleChannels = bound.filter(channel => (visibility !== 'private' || home(channel))
+    && (!personal || channel.systemChannelType ===
+      (agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'system_agent')))
   return {
     privateHomeAvailable: personal || bound.some(home),
-    runnableChannels: bound.filter(channel => (visibility !== 'private' || home(channel))
-      && (!personal || channel.systemChannelType ===
-        (agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'system_agent'))),
+    scheduleChannels,
+    // Run now posts immediately and requires the reader's own channel membership.
+    runnableChannels: scheduleChannels.filter(channel => channel.viewerIsMember),
   }
 }
 
@@ -29,9 +35,14 @@ export const canChangeTodo = (
   isOrganizationAdmin || Boolean(currentUserId && (hasPersonalAgentTodoScope(agent)
     || todo.createdByUserId === currentUserId || agent.ownerUserId === currentUserId))
 
-export const proposalFor = (requests: ApprovalRequest[] | undefined, templateId: string): ApprovalRequest | undefined =>
-  requests?.find((approval) => approval.action === 'agent.todo_template.publish'
-    && approval.context?.templateId === templateId)
+export const proposalFor = (
+  requests: ApprovalRequest[] | undefined, template: AgentTodoTemplateRecord,
+): ApprovalRequest | undefined => {
+  if (template.status !== 'draft' || template.authorType !== 'agent') return undefined
+  return requests?.find(approval => approval.action === 'agent.todo_template.publish'
+    && approval.agentId === template.agentId && approval.context?.templateId === template.id
+    && approval.context.version === template.version)
+}
 
 export function todoFromTemplate(
   agentId: string, source: AgentTodoTemplateRecord | undefined,

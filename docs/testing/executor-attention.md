@@ -19,7 +19,11 @@ carries only in its own reply thread — puts no chip and no dot on the room's
 composer but a chip with a whole End in that reply panel's composer at desktop
 and phone width, and none in another reply thread's, and that the machine's
 *Apps in use* list names agent, conversation, person and until when — or
-says it may not — with End on screen at phone width. Screenshots go to
+says it may not — with End on screen at phone width. The machine scene also
+checks the owner confirmation read, the Dev feature flag and both session
+lists for Minis with only T3 enabled. Ending a lease may refresh those reads.
+Other machines, unexpected writes and unscoped session lists fail the run.
+Screenshots go to
 `e2e/screenshots/executor-lease/`. Who gets which answer is the API's job and
 is covered by `api/test/executor-lease-routes.test.ts`.
 

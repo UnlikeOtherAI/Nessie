@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Set the first filter on a spreadsheet",
+  "changes": [
+    "On the web, Filter now opens on a sheet with no saved filter. Select a range with a header or a single cell to use the whole sheet. Cancel returns you to the grid without changing any rows.",
+    "People with view access can see which filters are active. Only editors see the controls for changing them."
+  ]
+}

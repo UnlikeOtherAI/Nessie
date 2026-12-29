@@ -43,7 +43,7 @@
       "When you open an email, Nessie marks it as read. If that fails, you can still read the message.",
       "Open a mailbox’s arrow for its folders: <strong>Inbox</strong>, <strong>Flagged</strong>, <strong>Drafts</strong>, <strong>Sent</strong>, <strong>Archive</strong>, <strong>Junk</strong>, <strong>Trash</strong> and your own folders or labels. Messages you send without a reply stay in Sent until someone writes back.",
       "Show <strong>All</strong>, <strong>Unread</strong>, <strong>Flagged</strong> or <strong>Files</strong>. In search, narrow results with <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> or <code>since:2026-01-31</code>.",
-      "Select several conversations to mark them read, flag, archive, move or trash them together."
+      "Select several conversations to mark them read, flag, archive, move or trash them together. Choose a folder each time you move mail. If the folders don’t load, try again in the same window."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Catch up on Nessie conversations",
     "items": [
-      "<strong>Threads</strong> lists the reply threads you follow. It stays in the menu when nothing is unread.",
+      "<strong>Threads</strong> lists the reply threads you follow. It stays in the menu when nothing is unread. New alerts leave your edits in place. If the list fails to load, you can retry. On the web, when the last page of unread threads empties, you return to the first page.",
       "A row appears for each project with unread messages, and for <strong>Direct</strong> and <strong>Shared</strong> channels. A row disappears once you have read everything in it.",
-      "Open a row to see its unread conversations beside the one you are reading, starting at the first unread message. Reply there.",
+      "On a computer, select an unread channel to preview its latest message. The preview closes when you mark the channel as read or hide it with a filter.",
       "Right-click or long-press a row to mark it as read."
     ]
   },
   "compose": {
     "title": "Write and send",
     "steps": [
-      "Choose <strong>New email</strong>, or <strong>Reply</strong>, <strong>Reply all</strong> or <strong>Forward</strong> on a message.",
+      "Choose <strong>New email</strong>, or <strong>Reply</strong>, <strong>Reply all</strong> or <strong>Forward</strong> on a message. To change an email an agent prepared, choose <strong>Edit</strong>. Recipients you cleared stay blank. If the original email won’t load, try again before replying or forwarding it.",
       "Check <strong>From</strong>, add recipients and write. You can format text, add pictures and your signature, or dictate.",
       "To add a file, drop it in, pick one from your device, or choose <strong>Attach from Nessie Documents</strong>. You can attach a copy, or insert a link to the document.",
-      "Press <strong>Send</strong>. You have 15 seconds to press <strong>Undo</strong>, which brings the draft back."
+      "Press <strong>Send</strong>. You have 15 seconds to press <strong>Undo</strong>, which brings the draft back. If your Gmail draft won’t open, try loading it again. This won’t send the email."
     ]
   },
   "files": {

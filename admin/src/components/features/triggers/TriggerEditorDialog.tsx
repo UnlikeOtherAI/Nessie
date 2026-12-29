@@ -16,13 +16,14 @@ import type {
 } from '../../../lib/api-client'
 import {
   buildSubmitPayload,
-  getFormTriggerTypeLabel,
   triggerTargetChannels,
   type BuildSubmitResult,
   type DefaultTarget,
   type TriggerFormState,
 } from './trigger-config'
+import { getFormTriggerTypeLabel } from './trigger-presentation'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
+import { withCurrentFirstRun } from './trigger-timing'
 import { useTriggerEditorDraft } from './useTriggerEditorDraft'
 import { useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
@@ -77,18 +78,20 @@ export const useTriggerEditor = ({
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const lastSaved = useRef<AgentTriggerRecord | undefined>(undefined)
+  const [savedEdit, setSavedEdit] = useState<{
+    record: AgentTriggerRecord; firstRunEdit?: number; channelEdit?: number
+  }>()
+  const lastSaved = useRef<typeof savedEdit>(undefined)
   const [webhookReconnect, setWebhookReconnect] = useState<'signed' | 'bearer' | null>(null)
   const [replacementSecret, setReplacementSecret] = useState('')
   const [signingSecretRejected, setSigningSecretRejected] = useState(false)
-  const [savedEdit, setSavedEdit] = useState<AgentTriggerRecord>()
   const createAgentTrigger = useCreateAgentTrigger()
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
   const updateTrigger = useUpdateTrigger()
   const [formError, setFormError] = useState<string | null>(null)
   const [webhookSigningSecret, setWebhookSigningSecret] = useState('')
   const [joinChannelId, setJoinChannelId] = useState<string | null>(null)
-  // A ticket or document trigger's server refusals, on the field each names.
+  // Local validation and server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
 
   const mode: 'edit' | 'create' = trigger ? 'edit' : 'create'
@@ -121,10 +124,7 @@ export const useTriggerEditor = ({
   const conversation = triggerConversationChoice(placement, form.postHere === true)
 
   const selectedWorkflowInstallation = useMemo(
-    () =>
-      workflowInstallations.find(
-        (candidate) => candidate.id === form.workflowInstallationId,
-      ),
+    () => workflowInstallations.find(candidate => candidate.id === form.workflowInstallationId),
     [form.workflowInstallationId, workflowInstallations],
   )
 
@@ -138,7 +138,7 @@ export const useTriggerEditor = ({
     updateTrigger.isPending || emailSave.isPending
   const savedRecord = (recent: AgentTriggerRecord | undefined) => trigger && recent?.id === trigger.id
     && recent.updatedAt >= trigger.updatedAt ? recent : trigger
-  const savedTrigger = savedRecord(savedEdit)
+  const savedTrigger = savedRecord(savedEdit?.record)
   const signedConversion = savedTrigger?.hasWebhookSigningSecret === true
     && triggerVisibilityIsChosen(form, selectedAgent, savedTrigger)
     && isPrivateWebhookConversion(savedTrigger, form.visibility)
@@ -160,8 +160,8 @@ export const useTriggerEditor = ({
     setWebhookReconnect(null)
   }, [open, trigger?.id])
 
-  useTriggerTargetSelection({ agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
-    setForm, targetPin, workflowInstallations })
+  useTriggerTargetSelection({ agentChannels, creating: mode === 'create', eligibleAgents, form, selectedAgent,
+    selectedWorkflowInstallation, setForm, targetPin, workflowInstallations })
 
   // Existing email edits preserve their saved source and filter.
   const payloadFor = (current: TriggerFormState, saved = trigger, secret = webhookSigningSecret) =>
@@ -171,6 +171,12 @@ export const useTriggerEditor = ({
   const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
     if (result.field) setFieldErrors({ [result.field]: result.error })
     else setFormError(result.error)
+  }
+
+  const clearEditedError = ({ target }: FormEvent<HTMLFormElement>) => {
+    if (!(target instanceof HTMLInputElement)) return
+    if ((target === nameInputRef.current && fieldErrors.name)
+      || (target.id === 'trigger-interval-minutes' && fieldErrors.intervalMinutes)) setFieldErrors({})
   }
 
   const showRefusal = (error: unknown, current: TriggerFormState) => {
@@ -183,13 +189,13 @@ export const useTriggerEditor = ({
 
   // One committed change of a saved trigger: the whole trigger as it stands.
   const saveEdit = async (current: TriggerFormState, signingSecret: string | undefined) => {
-    const saved = savedRecord(lastSaved.current)
+    const saved = savedRecord(lastSaved.current?.record)
     if (!saved) return
     const convertingWebhook = triggerVisibilityIsChosen(current, selectedAgent, saved)
       && isPrivateWebhookConversion(saved, current.visibility)
     const replacingSignature = convertingWebhook && saved.hasWebhookSigningSecret === true
     if (replacingSignature && !signingSecret) return false
-    const result = payloadFor(current, saved)
+    const result = payloadFor(withCurrentFirstRun(current, saved, lastSaved.current?.firstRunEdit), saved)
     if ('error' in result) {
       showInvalid(result)
       throw new TriggerSaveHeld()
@@ -206,13 +212,13 @@ export const useTriggerEditor = ({
         ...(payload.visibility !== saved.visibility && payload.visibility ? { visibility: payload.visibility } : {}),
         ...(replacingSignature && signingSecret ? { webhookSigningSecret: signingSecret } : {}),
         ...(saved.agentId && current.targetChannelId && current.targetChannelId !== saved.targetChannelId
-          && eventChannel !== 'event_owned'
+          && (current.channelEdit ?? 0) > (lastSaved.current?.channelEdit ?? 0) && eventChannel !== 'event_owned'
           ? { targetChannelId: current.targetChannelId }
           : {}),
       })
       if (updated.id === saved.id) {
-        lastSaved.current = updated
-        setSavedEdit(updated)
+        lastSaved.current = { record: updated, firstRunEdit: current.firstRunEdit, channelEdit: current.channelEdit }
+        setSavedEdit(lastSaved.current)
         if (convertingWebhook && updated.visibility === 'private') {
           setReplacementSecret('')
           setWebhookReconnect(replacingSignature ? 'signed' : 'bearer')
@@ -284,8 +290,15 @@ export const useTriggerEditor = ({
     const result = payloadFor(form, trigger, secret)
     if ('error' in result) {
       showInvalid(result)
+      if (result.field === 'name') nameInputRef.current?.focus()
+      const selector = result.field === 'intervalMinutes' ? '#trigger-interval-minutes'
+        : result.field === 'nextRunAt' ? '#trigger-next-run'
+          : result.field === 'cron' ? '#trigger-repeats button' : null
+      if (selector) event?.currentTarget.querySelector<HTMLElement>(selector)?.focus()
       return
     }
+    // Show the translated field errors first, then check any remaining HTML constraints.
+    if (event && !event.currentTarget.reportValidity()) return
     const payload = result.payload
 
     try {
@@ -337,10 +350,10 @@ export const useTriggerEditor = ({
     }
   }
 
-  const currentTriggerLabel = isEmail ? t('emailReceived.label') : getFormTriggerTypeLabel({
-    type: form.triggerType,
-    scheduleMode: form.scheduleMode,
-  })
+  const currentTriggerLabel = isEmail
+    ? t('emailReceived.label')
+    : getFormTriggerTypeLabel(form.triggerType, form.scheduleMode)
+  const clearTimingError = () => { if (fieldErrors.cron || fieldErrors.nextRunAt) setFieldErrors({}) }
   // A doorway that opened the editor on one type (the Finder's) keeps it.
   const typeLocked = mode === 'create' && defaultTarget?.targetKind === 'agent' && Boolean(defaultTarget.prefill)
   // Said once, in the description, where no field names it.
@@ -350,9 +363,11 @@ export const useTriggerEditor = ({
       ? selectedAgent?.name
       : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
 
-  return { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
+  return { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect,
+    replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
-    setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
+    setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, selectedAgent, setForm,
+    form: withCurrentFirstRun(form, savedTrigger, savedEdit?.firstRunEdit),
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
     isEmail, catalogueEvent, eventChannel, worksInProject, agentChannels, targetChannel, placement,
     selectedWorkflowInstallation, emailSave, isSubmitting, savedTrigger, signedConversion, replacementValid,
@@ -361,7 +376,8 @@ export const useTriggerEditor = ({
 
 export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
   const { defaultTarget, open, workflowInstallations } = props
-  const { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
+  const { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect,
+    replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
@@ -386,6 +402,7 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
       title={mode === 'edit' ? t('editor.editTitle') : t('editor.createTitle')}
     >
       <form className="grid max-h-[80dvh] gap-4 overflow-y-auto pr-1" onSubmit={handleSubmit}
+        noValidate={mode === 'create' && !isEmail} onChange={clearEditedError}
         {...(mode === 'edit' ? edit.formProps : {})}>
           <TriggerMetaFields
             agentChannels={agentChannels}
@@ -419,14 +436,11 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
             workflowInstallations={workflowInstallations}
           />
           {form.triggerType === 'scheduled' ? (
-            <ScheduledTriggerFields
-              form={form}
-              isEditMode={mode === 'edit'}
-              setForm={setForm}
-            />
+            <ScheduledTriggerFields clearTimingError={clearTimingError} errors={fieldErrors}
+              form={form} isEditMode={mode === 'edit'} setForm={setForm} />
           ) : null}
           {form.triggerType === 'interval' ? (
-            <IntervalTriggerFields form={form} setForm={setForm} />
+            <IntervalTriggerFields error={fieldErrors.intervalMinutes} form={form} setForm={setForm} />
           ) : null}
           {form.triggerType === 'webhook' ? (
             <WebhookTriggerFields mode={mode} trigger={savedTrigger}

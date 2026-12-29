@@ -108,7 +108,7 @@ internal fun NewTicket(
     LaunchedEffect(title, summary, detail, chosen) {
         if (restored) kept?.keepTicket(title, detail, choices, purpose = summary)
     }
-    val allowed = !busy && title.isNotBlank() && store?.loaded == true
+    val allowed = !busy && title.isNotBlank() && store?.loaded == true && ticketDestinationReady(projects, boards)
 
     fun choose(projectId: String, boardId: String) {
         project = projectId
@@ -156,7 +156,7 @@ internal fun NewTicket(
     ) {
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
         when {
-            projects.failed && projects.value == null -> NessieErrorState(failure, onRetry = actions::refresh)
+            projects.failed -> NessieErrorState(session.proj("directory.error"), onRetry = actions::refresh)
             projects.value == null -> NessieSpinner(label = t("Loading…"))
             writable.isEmpty() -> NessiePageMargin {
                 NessieNotice(session.proj("taskDialog.noWritableDestination"), tone = NessieTone.Warning)
@@ -164,17 +164,16 @@ internal fun NewTicket(
             else -> {
                 val projectLabel = session.proj("taskDialog.project")
                 NessiePageMargin {
-                    NessieFormField(
-                        projectLabel, isRequired = true,
-                        error = session.proj("taskDialog.boardsLoadError").takeIf { boards.failed },
-                    ) {
+                    NessieFormField(projectLabel, isRequired = true) {
                         NessieSelect(
                             projectLabel, pid, { choose(it, "") },
                             writable.map { NessieOption(it.id, it.text("name")) }, enabled = !busy,
                         )
                     }
                 }
-                if (live.size > 1) {
+                if (boards.failed) {
+                    TicketFailure(session.proj("taskDialog.boardsLoadError"), actions::refresh)
+                } else if (live.size > 1) {
                     val boardLabel = session.proj("taskDialog.board")
                     NessiePageMargin {
                         NessieFormField(boardLabel, isRequired = true) {

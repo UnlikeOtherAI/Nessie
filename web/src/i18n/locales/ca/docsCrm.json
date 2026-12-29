@@ -8,7 +8,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Persones</strong> enumera tothom. Obre la fila per mostrar cada etapa del cicle de vida per separat.",
+      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Persones</strong> mostra totes les persones. Fes servir la fletxa al costat del nom per veure les etapes del cicle de vida. Si no n’hi ha cap, el menú n’explica el motiu.",
       "Sota <strong>Contactes</strong> també hi trobaràs <strong>Encara no al teu CRM</strong>, <strong>Formularis de contacte</strong>, les teves <strong>Llistes</strong> i, quan n'hi hagi, <strong>Suggeriments de fusió</strong>.",
       "<strong>Clients</strong> › <strong>Empreses</strong> té <strong>Totes</strong> per a les companyies i <strong>Ubicacions</strong> per a les seves botigues, oficines i seus.",
       "En una conversa, els detalls del client que hi ha al costat tenen <strong>Obre la persona</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Abans de començar",
     "items": [
-      "El CRM del teu equip és DeepCRM, vinculat automàticament al teu equip. Si una pàgina indica que els registres de clients no estan configurats, un propietari o administrador de l'equip prem <strong>Comprova la connexió del CRM</strong>, que obre la pàgina de l'aplicació DeepCRM."
+      "El CRM del teu equip és DeepCRM, vinculat automàticament al teu equip. Si una pàgina indica que els registres de clients no estan configurats, un propietari o administrador de l'equip prem <strong>Comprova la connexió del CRM</strong>, que obre la pàgina de l'aplicació DeepCRM. El calendari també mostra aquest missatge si cerques un client abans que es configurin els registres de clients de l’equip."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Agrupa les persones en llistes",
     "text": [
-      "Una llista és un grup amb nom de contactes per a un propòsit, com els convidats d'un taller o una llista de trucades. Un contacte pot estar en diverses llistes, i tothom de l'equip les veu. Prem <strong>+</strong> al costat de <strong>Contactes</strong> › <strong>Llista nova</strong>, posa-li un <strong>Nom</strong> i prem <strong>Crea la llista</strong>. Afegeix persones amb <strong>Afegeix a la llista</strong> a les seves files.",
+      "Una llista és un grup amb nom de contactes per a un propòsit, com els convidats d'un taller o una llista de trucades. Un contacte pot estar en diverses llistes, i tothom de l'equip les veu. Prem <strong>+</strong> al costat de <strong>Contactes</strong> › <strong>Llista nova</strong>, posa-li un <strong>Nom</strong> i prem <strong>Crea la llista</strong>. Afegeix persones amb <strong>Afegeix a la llista</strong> a les seves files. Al web, selecciona el nom de la llista per canviar-lo. Prem Retorn per desar-lo o Esc per cancel·lar.",
       "La pàgina d'una llista és on comences un <newsletters>butlletí</newsletters> o un <outreach>lot de contacte</outreach> per a ella. Suprimir una llista manté tothom que hi era com a contacte."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Obre algú des de <strong>Persones</strong>. <strong>Visió general</strong> mostra qui és, els seus seguiments, la darrera nota i les seves relacions. <strong>Cronologia</strong> és l'historial: prem <strong>Afegeix una nota</strong>, o <strong>Registra una interacció</strong> per a una trucada, una reunió o un correu. <strong>Converses</strong> enumera totes les converses amb ella a través dels canals, i <strong>Detalls</strong> conté els seus camps.",
       "Prem <strong>Afegeix un seguiment</strong> per a alguna cosa que calgui fer més endavant. Apareix a <strong>Clients</strong> › <strong>Tasques</strong>.",
-      "Quan vinculeu una adreça a un registre, podeu veure més resultats o crear un registre des de la mateixa cerca."
+      "Quan vinculeu una adreça a un registre, podeu veure més resultats o crear un registre des de la mateixa cerca. Quan enllaceu o fusioneu contactes, si canvieu el text de la cerca, desapareixen els resultats anteriors. Si la cerca falla, podeu tornar-ho a provar.",
+      "Si no es carreguen les adreces electròniques o els números de telèfon vinculats, torna-ho a provar des de la fitxa de la persona. Els altres camps continuen visibles."
     ],
     "figure": {
       "alt": "El registre d'una persona al CRM, amb les seves dades, l'etapa del cicle de vida, els seguiments i la darrera nota.",
@@ -61,19 +62,19 @@
     "text": [
       "Ves a <strong>Empreses</strong> › <strong>Totes</strong> i prem <strong>Afegeix una empresa</strong>. Un registre d'empresa té <strong>Detalls</strong>, <strong>Propers passos</strong> i <strong>Relacions</strong>. Quan el teu CRM té configurats els tipus de registre corresponents, <strong>Persones</strong> i <strong>Ubicacions</strong> mostren el seu personal i les seves ubicacions. Sota <strong>Ubicacions</strong>, <strong>Afegeix una ubicació</strong> registra una botiga, una oficina o un seu.",
       "Si <strong>Ubicacions</strong> indica que el CRM del vostre equip encara no hi està configurat, demaneu a un propietari o administrador de l'equip que obri <strong>Clients</strong>. Aleshores la configuració es completa automàticament.",
-      "Utilitzeu els controls sota la llista per veure més empreses i ubicacions del vostre equip.",
-      "Obre <strong>Relacions</strong> per veure o enllaçar registres existents. Cada <strong>Relació</strong> es llegeix com una frase que mostra qui es relaciona amb qui: <strong>Contactes → treballa a → Harbour Bakery</strong>. Prem <strong>Tria de Contactes</strong>, tria la persona i comprova <strong>Això enllaçarà</strong> abans de prémer <strong>Enllaça el registre</strong>. <strong>Canvia</strong> torna a obrir la cerca; <strong>Cancel·la</strong> la tanca sense afegir cap enllaç. Algunes relacions et deixen triar primer un tipus de registre. <strong>Desenllaça</strong> només elimina l'enllaç i conserva el registre. Els noms de les relacions i els tipus de registre vénen del teu CRM. Les definicions amb noms idèntics mantenen enllaços separats; revisa els registres enllaçats a sota, i demana a un administrador del CRM si no estàs segur de quina definició has d'utilitzar. Per navegar per tots els registres del tipus actual, obre <strong>Detalls</strong> → <strong>Obre el directori de registres</strong>."
+      "Utilitzeu els controls sota la llista per veure més empreses i ubicacions del vostre equip. Si la llista no es carrega, pots tornar-ho a provar sense perdre la cerca.",
+      "Obre <strong>Relacions</strong> per veure o enllaçar registres existents. Cada <strong>Relació</strong> es llegeix com una frase que mostra qui es relaciona amb qui: <strong>Contactes → treballa a → Harbour Bakery</strong>. Prem <strong>Tria de Contactes</strong>, tria la persona i comprova <strong>Això enllaçarà</strong> abans de prémer <strong>Enllaça el registre</strong>. <strong>Canvia</strong> torna a obrir la cerca; <strong>Cancel·la</strong> la tanca sense afegir cap enllaç. Algunes relacions et deixen triar primer un tipus de registre. <strong>Desenllaça</strong> només elimina l'enllaç i conserva el registre. Els noms de les relacions i els tipus de registre vénen del teu CRM. Les definicions amb noms idèntics mantenen enllaços separats; revisa els registres enllaçats a sota, i demana a un administrador del CRM si no estàs segur de quina definició has d'utilitzar. Per navegar per tots els registres del tipus actual, obre <strong>Detalls</strong> → <strong>Obre el directori de registres</strong>. Si falla la cerca al CRM, torna-ho a provar amb el mateix text i tipus de registre. L’enllaç no canviarà."
     ]
   },
   "tidy": {
     "title": "Mantén els registres ordenats",
     "items": [
-      "<strong>Encara no al teu CRM</strong> enumera les persones que t'han escrit però que no tenen registre. Prem <strong>Enllaça</strong> per vincular-les a la persona adequada, o <strong>Crea la persona</strong>.",
-      "Obre <strong>Suggeriments de combinació</strong> a <strong>Contactes</strong> o fes servir la targeta del <strong>Tauler</strong>. Comprova per què s'han associat els registres, com ara un número de telèfon, una adreça electrònica o un nom compartits. <strong>Combina</strong> obre una revisió on tries quin contacte vols conservar. <strong>Separa</strong> desfà una combinació. <strong>Enllaça</strong> obre el contacte perquè puguis triar el seu registre del CRM. Descarta un suggeriment per eliminar-lo de la llista oberta.",
+      "<strong>Encara no al teu CRM</strong> enumera les persones que t'han escrit però que no tenen registre. Prem <strong>Enllaça</strong> per vincular-les a la persona adequada, o <strong>Crea la persona</strong>. Al web, els resultats anteriors desapareixen tan bon punt fas una cerca nova o canvies un filtre.",
+      "Obre <strong>Suggeriments de combinació</strong> a <strong>Contactes</strong> o fes servir la targeta del <strong>Tauler</strong>. Comprova per què s'han associat els registres, com ara un número de telèfon, una adreça electrònica o un nom compartits. <strong>Combina</strong> obre una revisió on tries quin contacte vols conservar. <strong>Separa</strong> desfà una combinació. <strong>Enllaça</strong> obre el contacte perquè puguis triar el seu registre del CRM. Descarta un suggeriment per eliminar-lo de la llista oberta. Per tornar a obrir un suggeriment, busca’l entre els descartats.",
       "Quan un client esmenta un detall nou en un missatge —un company nou, un número de telèfon—, un bloc <strong>Trobat en aquest missatge</strong> ofereix afegir-lo. Prem <strong>Afegeix</strong>, o descarta'l.",
       "<strong>Camps</strong>, a la part superior de Persones i Empreses, permet que un propietari o administrador de l'equip afegeixi camps personalitzats, com un número de soci o una data de contracte.",
       "Obre una persona o una empresa i tria <strong>Suprimeix</strong> des de les accions de la pàgina (sota <strong>Més</strong> en pantalles estretes). Confirma per treure-la de les vistes actives sense esborrar-la. Les regles de relació poden bloquejar l'eliminació o també eliminar registres i enllaços relacionats. Les notes són registres independents: fes servir <strong>Obre el registre</strong> en una entrada de la Cronologia per suprimir-la per separat.",
-      "Per recuperar una persona, obre <strong>Persones</strong> → <strong>Suprimides</strong>. Els directoris d'empreses i d'altres tipus de registre tenen <strong>Mostra els registres</strong> → <strong>Suprimits</strong>. Obre el registre i tria <strong>Restaura</strong>. En recarregar, es manté la vista seleccionada. DeepCRM comprova el teu permís actual i pot refusar una restauració que entri en conflicte amb els registres o enllaços actuals.",
+      "Per recuperar una persona, obre <strong>Persones</strong> → <strong>Suprimides</strong>. Els directoris d'empreses i d'altres tipus de registre tenen <strong>Mostra els registres</strong> → <strong>Suprimits</strong>. Obre el registre i tria <strong>Restaura</strong>. En recarregar, es manté la vista seleccionada. DeepCRM comprova el teu permís actual i pot refusar una restauració que entri en conflicte amb els registres o enllaços actuals. Si no hi ha coincidències, esborra la cerca per veure tots els registres suprimits. Si hi ha un problema amb la configuració del CRM, el missatge indica qui el pot resoldre.",
       "Si el CRM demana confirmació, revisa-la abans de prémer <strong>Confirma</strong>. En tancar, l'acció pendent continua disponible en aquesta pestanya del navegador després de recarregar. Si es perd una resposta, utilitza <strong>Comprova el registre</strong>; Nessie llegeix el registre original sense repetir la modificació. Un resultat desconegut continua sent desconegut fins que es pugui comprovar.",
       "Una petició al CRM que necessita l'aprovació d'un altre administrador queda bloquejada aquí, fins i tot després de recarregar. Aquesta pàgina no pot reprendre aquella aprovació perquè no es va conservar la seva continuació. Demana a un administrador del CRM elegible que revisi el registre per separat. <strong>Comprova el registre</strong> només llegeix l'estat actual del registre; no aprova la petició."
     ]

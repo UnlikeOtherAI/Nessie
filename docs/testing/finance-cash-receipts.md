@@ -4,13 +4,20 @@ Open **Finance → Receipts** for the selected team. **Add receipt** accepts XML
 JPEG or PNG up to 10 MiB and requires the amount shown on the receipt. On a
 touch device, **Take a receipt photo** requests the rear camera through the
 system file picker. Camera availability depends on the device and browser.
+Selecting a file or taking a photo counts as an unsaved change before any
+typing. In the web editor, press **Cancel** and **Stay** to check the preview
+is still there. **Discard changes** returns to the receipt list without saving.
 Check the photo preview or choose another original before submitting. Enter the facts and choose a category manually for XML invoices. Nessie retains the original XML bytes for the monthly accountant package.
 
 **Read receipt details** sends the source to the team's configured reader only
 when requested. The form fills the printed merchant, date, currency, total and
 VAT when legible. The merchant also supplies an editable description. People
-review the fields and press **Add receipt** to save. An unreadable original, a
-missing model or a declined OCR charge leaves manual entry available. Switching
+review the fields and press **Add receipt** to save. On both the cash book
+and employee forms, select GBP and return a simulated EUR scan. The merchant
+and date can fill in, but the currency stays GBP and neither total nor VAT
+comes from the EUR scan. With EUR selected, unedited amounts can fill in.
+An unreadable original, a missing model or a declined OCR charge leaves
+manual entry available. Switching
 originals discards suggested values and keeps fields the person edited. The
 read endpoint stores no receipt. The saved original still uses FileService's
 image metadata policy. A source larger than 10 MiB must be retaken at lower

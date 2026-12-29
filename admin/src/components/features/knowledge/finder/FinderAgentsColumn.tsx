@@ -8,11 +8,13 @@ import { QueryState } from '../../../shared/QueryState'
 import { RowList } from '../../../shared/RowList'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { FinderRow } from './FinderRow'
+import type { FinderMenus } from './finder-menu-types'
 import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 
 type FinderAgentsColumnProps = {
   activeAgentId?: string
   columnActive: boolean
+  menus: Pick<FinderMenus, 'rowProps'>
   onOpen: (space: KnowledgeRootSpace) => void
   query: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   root?: KnowledgeRoot
@@ -26,6 +28,7 @@ type FinderAgentsColumnProps = {
 export const FinderAgentsColumn = ({
   activeAgentId,
   columnActive,
+  menus,
   onOpen,
   query,
   root,
@@ -55,6 +58,7 @@ export const FinderAgentsColumn = ({
               const destination = `/knowledge-base/agents/${encodeURIComponent(agentId)}`
               return (
                 <FinderRow
+                  {...menus.rowProps({ kind: 'root', row: { kind: 'space', id: space.spaceId, role: 'agent', space } })}
                   ariaLabel={t('agentDocumentsLabel', { name: agentDocumentsSpaceDisplayName(space.name) })}
                   chevron
                   columnActive={columnActive}

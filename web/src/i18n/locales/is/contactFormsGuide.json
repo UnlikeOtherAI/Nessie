@@ -24,7 +24,7 @@
   "build": {
     "title": "Byggðu eyðublað",
     "steps": [
-      "Ýttu á <strong>Nýtt tengiliðaeyðublað</strong>.",
+      "Ýttu á <strong>Nýtt tengiliðaeyðublað</strong>. Ef tengiliðalistarnir hlaðast ekki skaltu reyna aftur án þess að loka glugganum. Nafnið sem þú slóst inn helst í reitnum.",
       "Gefðu því <strong>Heiti</strong> fyrir teymið þitt, veldu <strong>Fólk bætist við</strong> (sinn eigin nýja lista, eða lista annars tengiliðaeyðublaðs) og <strong>Tungumál</strong>, og ýttu síðan á <strong>Búa til eyðublað</strong>.",
       "Á flipanum <strong>Eyðublað</strong> skaltu skrifa það sem eyðublaðið segir: titilinn, línuna undir titlinum, hnappinn og orðin sem birtast eftir sendingu. Auð stilling notar orðin sem sýnd eru með gráu.",
       "Stilltu <strong>Reiti</strong>. Veldu <strong>Bæta við reit…</strong>, gefðu hverjum reit <strong>Merkimiða</strong> og <strong>Gerð</strong>, merktu hann <strong>Skylda</strong> ef svara þarf honum, og færðu reiti upp eða niður.",
@@ -54,7 +54,7 @@
     "title": "Biddu um samþykki fyrir markaðsefni",
     "text": [
       "Markaðsgátreiturinn er aldrei skyldubundinn. Að skrifa til þín er ekki samþykki fyrir markaðsefni, þannig að eyðublað fyllir aðeins lista sem krefjast samþykkis.",
-      "Sá sem hakar við reitinn fær staðfestingarpóst. Herferðir á listann ná til hans aðeins eftir að hann ýtir á tengilinn. Ef hann ýtir ekki á hann innan 30 daga sýnir skilaboðið <strong>Aldrei staðfest</strong>."
+      "Sá sem hakar við reitinn fær staðfestingarpóst. Herferðir á listann ná til hans aðeins eftir að hann ýtir á tengilinn. Ef hann ýtir ekki á hann innan 30 daga sýnir skilaboðið <strong>Aldrei staðfest</strong>. Ef staðfestingartengillinn rennur út geta gestir valið heiti eyðublaðsins til að opna það aftur á meðan það tekur enn við svörum."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Lestu skilaboðin",
     "steps": [
       "Opnaðu eyðublaðið og veldu <strong>Skilaboð</strong>.",
-      "Leitaðu, eða notaðu <strong>Sýna</strong> til að sýna <strong>Allt</strong>, <strong>Ólesið</strong> eða <strong>Beðið um markaðsefni</strong>.",
+      "Leitaðu, eða notaðu <strong>Sýna</strong> til að sýna <strong>Allt</strong>, <strong>Ólesið</strong> eða <strong>Beðið um markaðsefni</strong>. Á vefnum hverfa fyrri niðurstöður um leið og þú byrjar nýja leit eða breytir síu.",
       "Ýttu á skilaboð. Þaðan getur þú <strong>Svarað með tölvupósti</strong>, <strong>Opnað skrá</strong> í CRM-kerfinu, eða <strong>Eytt skilaboðum</strong>."
     ],
     "after": [
-      "Ef þú eyðir skilaboðum er þeim eytt fyrir alla. CRM-skráin og staða hennar á listanum haldast.",
+      "Ef þú lokar skilaboðunum áður en þú staðfestir er þeim ekki eytt. Ef þú eyðir skilaboðum er þeim eytt fyrir alla. CRM-skráin og staða hennar á listanum haldast.",
       "Tölvupósturinn á pósthólf teymisins þíns sýnir hvert svar, og ef þú svarar honum er það skrifað til manneskjunnar."
     ]
   },

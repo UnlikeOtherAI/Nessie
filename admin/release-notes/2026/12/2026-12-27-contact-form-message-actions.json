@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Each contact form message needs its own delete confirmation",
+  "changes": [
+    "Closing a message on the web clears its delete confirmation. Opening another message or reopening the same one starts with the normal reply options.",
+    "Searches and filters hide old results while the new messages load, so you cannot open an old match and mark it read by mistake."
+  ]
+}

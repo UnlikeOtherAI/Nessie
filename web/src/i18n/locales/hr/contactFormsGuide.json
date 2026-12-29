@@ -24,7 +24,7 @@
   "build": {
     "title": "Izradite obrazac",
     "steps": [
-      "Pritisnite <strong>Novi obrazac za kontakt</strong>.",
+      "Pritisnite <strong>Novi obrazac za kontakt</strong>. Ako se popisi kontakata ne učitaju, pokušajte ponovno bez zatvaranja prozora. Uneseni naziv ostat će u polju.",
       "Dajte mu <strong>Naziv</strong> za vaš tim, odaberite <strong>Ljudi se pridružuju</strong> (vlastiti novi popis ili popis drugog obrasca za kontakt) i <strong>Jezik</strong>, zatim pritisnite <strong>Stvori obrazac</strong>.",
       "Na kartici <strong>Obrazac</strong> napišite što obrazac govori: naslov, redak ispod naslova, gumb i riječi prikazane nakon slanja. Prazna postavka koristi riječi prikazane sivo.",
       "Postavite <strong>Polja</strong>. Odaberite <strong>Dodaj polje…</strong>, dajte svakom polju <strong>Oznaku</strong> i <strong>Vrstu</strong>, označite ga kao <strong>Obavezno</strong> ako na njega mora biti odgovoreno, i premještajte polja gore ili dolje.",
@@ -54,7 +54,7 @@
     "title": "Zatražite pristanak za marketing",
     "text": [
       "Potvrdni okvir za marketing nikada nije obavezan. Pisanje vama nije pristanak na marketing, pa obrazac puni samo popise koji traže pristanak.",
-      "Osoba koja označi okvir dobiva e-poštu s potvrdom. Kampanje za popis dopiru do nje tek nakon što pritisne njezinu poveznicu. Ako je ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>."
+      "Osoba koja označi okvir dobiva e-poštu s potvrdom. Kampanje za popis dopiru do nje tek nakon što pritisne njezinu poveznicu. Ako je ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>. Ako poveznica za potvrdu istekne, posjetitelji mogu odabrati naslov obrasca kako bi ga ponovno otvorili dok još prima odgovore."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Čitajte poruke",
     "steps": [
       "Otvorite obrazac i odaberite <strong>Poruke</strong>.",
-      "Pretražite ili koristite <strong>Prikaži</strong> da popišete <strong>Sve</strong>, <strong>Nepročitano</strong> ili <strong>Zatražen marketing</strong>.",
+      "Pretražite ili koristite <strong>Prikaži</strong> da popišete <strong>Sve</strong>, <strong>Nepročitano</strong> ili <strong>Zatražen marketing</strong>. U web-verziji prethodni rezultati nestaju čim pokrenete novu pretragu ili promijenite filtar.",
       "Pritisnite poruku. Iz nje možete <strong>Odgovoriti e-poštom</strong>, <strong>Otvoriti zapis</strong> u CRM-u ili <strong>Obrisati poruku</strong>."
     ],
     "after": [
-      "Brisanje poruke uklanja je za sve. Zapis u CRM-u i njegovo mjesto na popisu ostaju.",
+      "Ako zatvorite poruku prije potvrde, ona se neće izbrisati. Brisanje poruke uklanja je za sve. Zapis u CRM-u i njegovo mjesto na popisu ostaju.",
       "E-pošta na zajednički sandučić tima navodi svaki odgovor, a odgovor na nju piše osobi."
     ]
   },

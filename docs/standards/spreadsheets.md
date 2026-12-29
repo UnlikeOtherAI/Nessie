@@ -10,6 +10,9 @@ Design measurements: `decisions.md` in `docs/plans/2026-09-15-spreadsheets-ironc
 - Every surface calls `accessPageSpace(read|write)` (routes + live lane connect) or `accessSpaceForPageCreate` (create/import).
 - **Both halves required:** space grant AND every retained version readable (disclosure basis applies to live lane too).
 - **Shares (`KnowledgePageShare`):** `view` grants bootstrap, catch-up, range, find, export, presence; `edit` adds write, filters, save version, restore. Publish/move/delete/reshare call `requirePageOwnerWrite` (ignores shares). Folder shares apply via ancestor walk.
+- The web version notice stays visible and dismissible for viewers. Restore appears there and in History only when the workbook is editable, including after an engine migration finishes.
+- A failed restore leaves its notice or History confirmation available for retry. Save version keeps the comment until cancellation or a successful write. Workbook Find must not replace an open dialog.
+- **First filter.** Editors select a block with a header and at least one data row. A single selected cell uses the sheet's used extent. The web picker reads `GET /layout` only when the sheet has no saved filter. Cancel discards the draft, OK saves it, and subsequent column changes keep that range. Viewers see the active criteria without editing controls.
 - **3 places must agree:** route auth, `bootstrapSpreadsheet` `viewer.canWrite`, delivery-time lane recheck `canReadSpaceForDocumentLane` (hard-delete revocation stops open lane within 1 window).
 - **Agents hold no shares:** `viewerHoldsPageShare` rejects non-person actors (`sheet_*` = space rules only). MCP `nessie_sheet_*` resolves as approving person (inherits shares).
 - Batch summary travels separately (never seen by access layer). Provenance uses `resolveKnowledgeSpaceTeamId` (nullable `teamId` is visibility, not missing team; rejects cross-team attribution). Each CSV upload creates its own spreadsheet keeping original attachment.
@@ -60,6 +63,7 @@ Browser submits diffs to `/spreadsheet/ops`. Apps send typed ops (`packages/sche
 - `person-rebase.ts` shifts stale ops across structural batches since `baseSeq` (skipping `ownOpIds`); unshiftable → `SPREADSHEET_STRUCTURAL_CONFLICT`. Row/col/sheet/sort travel 1/batch (`structuralKind`).
 - Per-person journal undo (`recording.ts` stores inverse in `undo_diffs`; undo batch carries `undo_kind`/`undo_of_seq`; blocked after structural moves → `SPREADSHEET_UNDO_BLOCKED`; reset on restore/import/upgrade; separate from browser undo).
 - Refusals emit `SPREADSHEET_EDIT_ERROR_CODES` (localized, never server English). `/find` takes `a1`, `regex`; `/replace` takes `scope`, `selection`, `all` (`all: false` replaces first cell match only).
+- For `/replace`, a single match (`all: false`) and an explicit range both require `sheet` and `selection`. An explicit sheet scope requires `sheet`. Incomplete targets return `400 VALIDATION_ERROR` before any write. Omitting the scope and sheet together still searches the workbook for a multi-cell request.
 
 ### How the apps hold a sheet
 

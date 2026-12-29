@@ -254,7 +254,7 @@ export const AgentPage = ({ agent, onBack, onDeleted }: {
   }
 
   return (
-    <DesignerAssistantPanelProvider>
+    <DesignerAssistantPanelProvider key={`${agent.id}:${canEdit}`}>
       <AgentPageReady
         agent={agent}
         builtIn={builtIn}

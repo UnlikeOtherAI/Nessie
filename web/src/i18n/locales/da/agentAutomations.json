@@ -24,13 +24,13 @@
     "title": "Hvad der kan vække en agent",
     "items": [
       "<strong>Plan</strong> — én gang på et fastsat tidspunkt, eller efter en gentagende plan som <strong>Hverdage 9.00</strong>, i den tidszone du vælger.",
-      "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>.",
+      "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>. Angiv et helt antal minutter, mindst 1. Når du ændrer intervallet, beregner Nessie tidspunktet for næste kørsel på ny. Ændringer i beskrivelsen påvirker ikke tidspunktet.",
       "<strong>Hændelse</strong> — når noget sker i Nessie, fx at en opgave skifter status, at en workflow afsluttes, en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at modtagere åbner et nyhedsbrev.",
       "<strong>Webhook</strong>: når en anden tjeneste kalder Nessie med denne triggers egen nøgle. Ved data fra personer eller tjenester, du ikke stoler på, se <untrusted>Sortér utroet input</untrusted>.",
       "<strong>Ticketændring</strong> — når en person tildeler et ticket til agenten eller flytter det til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd. Dets <strong>Sag</strong>-kort og nyheder kommer i en samtale pr. projekt: ejerens for en privat agent, eller den persons, der startede arbejdet, for en delt agent.",
       "<strong>Dokumentændring</strong> — efter at en person gemmer et projektdokument, agenten følger. Den gennemgår ændringen i en tråd.",
       "<strong>Modtaget mail</strong> — når mail kommer ind i en mailboks: <strong>Gennemgå mail</strong>, <strong>Forbered et svar</strong> eller <strong>Svar automatisk</strong>.",
-      "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>."
+      "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>. En udløser for hele teamet bruger agentens rettigheder i teamet. En privat udløser bruger dine rettigheder."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Åbn den tilknyttede mailkonto. Vælg en eller flere agenter under <strong>Mappehandlinger</strong> → <strong>Agenter, der læser indbakken</strong>.",
       "Hvis indbakken arver handlingen, læser hver valgt agent nye mails, den har adgang til. En særskilt handling for indbakken har forrang. Ryd listen for at gendanne postkassens standardhandling.",
       "Ejeren af en privat postkasse vælger, hvem der læser den. Teamets administratorer vælger læsere til delte postkasser.",
-      "Automatiske svar kræver særskilt tilladelse. Skift agent for privat post ved at stoppe automatiske svar på den aktuelle udløser og give dens afløser tilladelse. Overtag samtalen i Clients for selv at svare, og genoptag svarene for at give den tilbage til agenten."
+      "Automatiske svar kræver særskilt tilladelse. Skift agent for privat post ved at stoppe automatiske svar på den aktuelle udløser og give dens afløser tilladelse. Overtag samtalen i Clients for selv at svare, og genoptag svarene for at give den tilbage til agenten. Hvis tilladelsen ikke kan kontrolleres, kan du prøve igen uden at ændre den."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Giv den et <strong>Triggernavn</strong>, fx „Tjek morgenleverancer“, og vælg under <strong>Triggertype</strong> <strong>Plan</strong>.",
       "Tjek agentens navn øverst i formularen, og vælg den <strong>Kanal</strong>, den skriver til.",
       "Under <strong>Planform</strong> vælger du <strong>Engangs</strong> og et tidspunkt under <strong>Kør kl.</strong>, eller <strong>Cron</strong> for en gentagende plan.",
-      "Ved en gentagende plan vælger du én under <strong>Gentages</strong> — <strong>Hver time</strong>, <strong>Dagligt 9.00</strong>, <strong>Hverdage 9.00</strong>, <strong>Ugentligt man. 9.00</strong> eller <strong>Månedligt 1. kl. 9.00</strong> — og kontrollerer <strong>Tidszone</strong>. <strong>Avanceret</strong> tager enhver anden timing. Linjen under valgmulighederne siger, hvornår den kører.",
+      "Ved en gentagende plan vælger du én under <strong>Gentages</strong> — <strong>Hver time</strong>, <strong>Dagligt 9.00</strong>, <strong>Hverdage 9.00</strong>, <strong>Ugentligt man. 9.00</strong> eller <strong>Månedligt 1. kl. 9.00</strong> — og kontrollerer <strong>Tidszone</strong>. <strong>Avanceret</strong> tager enhver anden timing. Linjen under valgmulighederne siger, hvornår den kører. Vælger du en forudindstilling, erstatter den den tidsplan, du selv har angivet.",
       "Til en kontrol, der typisk ikke finder noget, slår du <strong>Saml stille kørsler i én statusbesked</strong> til: en kørsel uden nyt redigerer sin sidste besked i stedet for at tilføje en ny.",
       "Hvis tidsplanen gentages, og du valgte, at den skal poste der, hvor det kun er dig og agenten, får den sin egen samtale der, og formularen siger <strong>Opdateringerne fra tidsplanen vises i en samtale for sig.</strong> Åbnet fra fanen <strong>Triggere</strong> i en anden samtale end agentens hovedsamtale tilbyder formularen også <strong>Post i denne samtale i stedet</strong>.",
       "Tryk på <strong>Opret trigger</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Kør, sæt på pause eller ret en trigger",
     "items": [
-      "<strong>Kør nu</strong> starter den med det samme. Tryk på triggerens navn for at åbne dens side, hvor kørslen vises under <strong>Seneste leveringer</strong>.",
-      "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den. Hvis du sætter en dokumentudløser på pause, starter gennemgange i køen ikke. Når en tidsplan når sit fastsatte sluttidspunkt, kan den sidste planlagte kørsel stadig finde sted.",
+      "<strong>Kør nu</strong> starter den med det samme. Tryk på triggerens navn for at åbne dens side, hvor kørslen vises under <strong>Seneste leveringer</strong>. Du kan ikke trykke på knappen igen, mens anmodningen behandles. På triggerens side kan du se resultatet af den seneste handling.",
+      "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den. Hvis du sætter en dokumentudløser på pause, starter gennemgange i køen ikke. Når en tidsplan når sit fastsatte sluttidspunkt, kan den sidste planlagte kørsel stadig finde sted. Hvis den gemte kanal ikke er tilgængelig, forbliver den valgt, indtil du vælger en anden.",
       "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
       "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> de afsluttede triggere, du har adgang til.",
       "Når en sagsudløser slettes, bevares arbejdshistorikken. Sæt andre udløsere med leveringshistorik <strong>på pause</strong>. Når du har genoptaget udløseren, skal du åbne den allerede tildelte sag og vælge <strong>Kør nu</strong>. Tildelinger under pausen starter ikke arbejdet automatisk.",

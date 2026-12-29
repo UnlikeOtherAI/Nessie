@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Dienst unter Apps verbinden",
     "steps": [
-      "Die Suche befindet sich oben auf der Seite „Apps“. Öffnen Sie <strong>Apps › Öffentlicher Store</strong> und suchen Sie nach dem Dienst. Wenn ein vertrauenswürdiger Anbieter eine Remote-MCP-Adresse bereitgestellt hat, wählen Sie <strong>Benutzerdefinierte App hinzufügen</strong>, fügen Sie die HTTPS-URL unter <strong>App-Adresse</strong> ein und wählen Sie <strong>App hinzufügen</strong>.",
-      "Wählen Sie im App-Eintrag <strong>Für mich verbinden</strong>, um den Dienst in Ihren eigenen Unterhaltungen zu verwenden. Bietet die App <strong>Für ein Projekt oder einen Kanal verbinden</strong> an, wählen Sie es, um eine Verbindung für dieses Projekt oder diesen Kanal einzurichten.",
+      "Die Suche befindet sich oben auf der Seite „Apps“. Öffnen Sie <strong>Apps › Öffentlicher Store</strong> und suchen Sie nach dem Dienst. Wenn ein vertrauenswürdiger Anbieter eine Remote-MCP-Adresse bereitgestellt hat, wählen Sie <strong>Benutzerdefinierte App hinzufügen</strong>, fügen Sie die HTTPS-URL unter <strong>App-Adresse</strong> ein und wählen Sie <strong>App hinzufügen</strong>. Falls sich die App nicht öffnen lässt, wählen Sie <strong>Erneut versuchen</strong>, um ihre Details erneut zu laden, ohne ein Konto zu verbinden.",
+      "Wählen Sie im App-Eintrag <strong>Für mich verbinden</strong>, um den Dienst in Ihren eigenen Unterhaltungen zu verwenden. Bietet die App <strong>Für ein Projekt oder einen Kanal verbinden</strong> an, wählen Sie es, um eine Verbindung für dieses Projekt oder diesen Kanal einzurichten. Um die App als Quelle für ein Projektboard zu nutzen, wählen Sie das Board aus. Falls die Liste nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>.",
       "Prüfen Sie die Verbindung und schließen Sie die Anmeldung beim Anbieter ab. Wenn die App einen Schlüssel anfordert, wählen Sie <strong>Schlüssel hinzufügen</strong> und geben Sie ihn unter <strong>API-Schlüssel oder Token</strong> ein. Nessie speichert ihn verschlüsselt und zeigt ihn nicht erneut an.",
       "Verwenden Sie bei einer Projekt- oder Kanalverbindung die Option <strong>Agents mit Zugriff</strong>, um festzulegen, welche Agents die Verbindung verwenden dürfen."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Dienstverbindung reparieren oder trennen",
     "items": [
+      "Öffnen Sie in der benutzerdefinierten App <strong>Verwalten → Verbindungsmethode</strong>. Nessie speichert Ihre letzte Auswahl. Falls das Laden oder Speichern fehlschlägt, wählen Sie <strong>Erneut versuchen</strong>.",
       "Wenn das Fenster des Anbieters blockiert wurde, wählen Sie im Verbindungsdialog <strong>Anmeldung öffnen ↗</strong>. Melden Sie sich mit dem Konto an, das Sie verbinden wollten.",
       "Wenn bei der Verbindung <strong>Erneut verbinden erforderlich</strong> angezeigt wird, öffnen Sie sie auf der App-Seite und wählen Sie <strong>Erneut verbinden</strong>. Schließen Sie die Anmeldung beim Anbieter ab oder geben Sie bei Aufforderung einen neuen Schlüssel ein.",
-      "Um die künftige Verwendung des Kontos über die App zu beenden, öffnen Sie die Verbindung und wählen Sie <strong>Verbindung trennen</strong>."
+      "Wenn sich die Verbindungskarte im Chat nicht aktualisiert, wähle <strong>Erneut versuchen</strong>, um den Status zu prüfen. Dabei wird der Schlüssel nicht erneut gesendet und deine Routinen werden nicht noch einmal fortgesetzt.",
+      "Um die künftige Verwendung des Kontos über die App zu beenden, öffnen Sie die Verbindung und wählen Sie <strong>Verbindung trennen</strong>.",
+      "Prüfe die Liste, bevor du <strong>Alle Konten entfernen</strong> bestätigst. Ändert sich die Liste, schließt sich das Bestätigungsfenster. Prüfe vor einem neuen Versuch, welche Konten noch verbunden sind."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Alle Apps, die Nessie unterstützt",
       "body": "Öffnen Sie <strong>Apps</strong> und wählen Sie <strong>Von Nessie verifiziert</strong>. Unter <strong>Alle Apps, die Nessie unterstützt</strong> durchsuchen Sie jeden Dienst, den Nessie verbindet; <strong>Mehr laden</strong> zeigt den Rest der Liste. <strong>Von Nessie entwickelt</strong> kennzeichnet eine App, die Nessie selbst ausführt, <strong>In Nessie integriert</strong> einen von Nessies eigenen Konnektoren und <strong>Von Nessie geprüft</strong> den eigenen Konnektor eines Anbieters: Nessie hat geprüft, dass der Anbieter ihn veröffentlicht und wie Sie sich anmelden, ihn aber nicht mit einem echten Konto ausprobiert.",
-      "audience": "Wähle beim Verbinden einer App, wer das Konto verwenden darf. Mit der benutzerdefinierten Auswahl kannst du Personen, Projekte oder alle Projekte hinzufügen. Den Zugriff kannst du später im Tab „Konten“ der App ändern.",
+      "audience": "Wähle beim Verbinden einer App, wer das Konto verwenden darf. Mit der benutzerdefinierten Auswahl kannst du Personen, Projekte oder alle Projekte hinzufügen. Den Zugriff kannst du später im Tab „Konten“ der App ändern. Wähle ein anderes Projekt oder einen anderen Kanal aus der Liste unter den Zugriffsoptionen.",
       "accounts": "Jede App kann beliebig viele verbundene Konten halten, auch innerhalb derselben Zielgruppe. Gib beim Verbinden eine optionale Kontobezeichnung ein — zum Beispiel Sandbox oder Live — oder bearbeite sie später über Zielgruppe bearbeiten. Bei Odoo, Google Analytics, Stripe und Fermentea hat jedes Konto außerdem unter <strong>Konten</strong> einen Schalter für <strong>Basiswerkzeuge</strong> und <strong>Alle Werkzeuge</strong>: Basiswerkzeuge geben Agenten die alltäglichen Werkzeuge, Alle Werkzeuge ergänzt jede Operation, die der Dienst dokumentiert.",
-      "required": "Jedes Mitglied verbindet für jede erforderliche App ein persönliches Konto. Team-Admins können eine App für das Team vorschreiben. Organisations-Admins können sie zusätzlich für die Organisation oder ein Projekt vorschreiben. Bei der Anmeldung oder nach einer Aktualisierung wählen Sie neben jeder erforderlichen App Verbinden. Niedrigere Prioritätsnummern erscheinen zuerst. Siehe <connections>Verbindungen</connections>, was jede Person verbindet und wo."
+      "required": "Jedes Mitglied verbindet für jede erforderliche App ein persönliches Konto. Team-Admins können eine App für das Team vorschreiben. Organisations-Admins können sie zusätzlich für die Organisation oder ein Projekt vorschreiben. Bei der Anmeldung oder nach einer Aktualisierung wählen Sie neben jeder erforderlichen App Verbinden. Niedrigere Prioritätsnummern erscheinen zuerst. Siehe <connections>Verbindungen</connections>, was jede Person verbindet und wo. Wenn sich die App nicht öffnet, wählen Sie „Erneut versuchen“. So laden Sie die Details, ohne ein Konto zu verbinden."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Öffnen Sie <strong>Apps</strong> und wählen Sie <strong>Eigene App hinzufügen</strong>.",
-      "Fügen Sie die sichere Adresse in <strong>App-Adresse</strong> ein, geben Sie bei Bedarf einen <strong>Namen</strong> an und wählen Sie <strong>App hinzufügen</strong>.",
+      "Fügen Sie die sichere Adresse in <strong>App-Adresse</strong> ein, geben Sie bei Bedarf einen <strong>Namen</strong> an und wählen Sie <strong>App hinzufügen</strong>. Wenn Nessie die Adresse ablehnt, füge die vollständige HTTPS-Adresse des App-Anbieters ein. Der eingegebene Name bleibt im Formular stehen.",
       "Nessie prüft, wie sich die App verbindet, und zeigt Ihnen die Anmeldedaten, bevor ein Konto angelegt wird.",
       "Wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>, um sie für eine gemeinsame Gruppe einzurichten, und schließen Sie die Anmeldung ab."
     ],

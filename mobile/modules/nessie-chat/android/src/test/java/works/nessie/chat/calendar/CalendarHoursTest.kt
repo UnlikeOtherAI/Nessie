@@ -7,6 +7,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CalendarHoursTest {
+    @Test
+    fun savingOneSettingPreservesOtherWarnings() {
+        val failures = CalendarSaveFailures()
+        failures.record(WORKING_HOURS, saved = false)
+        failures.record(TIME_ZONE, saved = true)
+        assertTrue(WORKING_HOURS in failures)
+        failures.record(TIME_ZONE, saved = false)
+        failures.record(WORKING_HOURS, saved = true)
+        assertFalse(WORKING_HOURS in failures)
+        assertTrue(TIME_ZONE in failures)
+    }
+
     private fun setting(key: String, value: Any) = JSONObject().put("key", key).put("value", value)
     private fun reply(vararg settings: JSONObject) = JSONObject().put("settings", JSONArray(settings.toList()))
     private val week = workingWeek(mapOf("thu" to ("09:00" to "17:00")))

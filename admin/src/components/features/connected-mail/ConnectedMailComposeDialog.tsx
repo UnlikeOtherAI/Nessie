@@ -1,35 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ConnectedMailAccountRecord, ConnectedMailMessage, MailReplyMode, MailComposeCardRecord } from '@nessie/schemas'
 
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
-import {
-  ConnectedMailCompose,
-  type MailComposeDraft,
-} from './ConnectedMailCompose'
-import type { MailAddress } from '../../../facades/mail/hooks'
-
-type ConnectedMailComposeDialogProps = {
-  account: ConnectedMailAccountRecord
-  accounts?: ConnectedMailAccountRecord[]
-  address: MailAddress
-  composeId?: string
-  forwardMessage?: ConnectedMailMessage
-  gmailDraftId?: string
-  initialDraft?: MailComposeDraft
-  newCompose?: boolean
-  onClose: () => void
-  onNewComposeReady?: () => void
-  onOpenSettings: () => void
-  onSent: () => void
-  onStartNewEmail?: (composeId: string) => void
-  onSwitchAccount?: (next: MailAddress) => void
-  open: boolean
-  replyTo?: ConnectedMailMessage
-  replyMode?: MailReplyMode
-  replyReference?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>
-}
+import { MailComposeOpening, type MailComposeOpeningProps } from './MailComposeOpening'
 
 /**
  * The one compose dialog used by chat doorways and claimed chat-card drafts.
@@ -37,25 +11,8 @@ type ConnectedMailComposeDialogProps = {
  * dialog shell, so typed fields remain mounted through both transitions.
  */
 export const ConnectedMailComposeDialog = ({
-  account,
-  accounts,
-  address,
-  composeId,
-  forwardMessage,
-  gmailDraftId,
-  initialDraft,
-  newCompose,
-  onClose,
-  onNewComposeReady,
-  onOpenSettings,
-  onSent,
-  onStartNewEmail,
-  onSwitchAccount,
-  open,
-  replyTo,
-  replyMode,
-  replyReference,
-}: ConnectedMailComposeDialogProps) => {
+  open, ...compose
+}: MailComposeOpeningProps & { open: boolean }) => {
   const { t } = useTranslation('mailConnections')
   const layout = useNavigationLayout()
   const [maximized, setMaximized] = useState(false)
@@ -74,7 +31,7 @@ export const ConnectedMailComposeDialog = ({
           {maximized ? t('compose.restore') : t('compose.maximize')}
         </button>
       ) : undefined}
-      onClose={onClose}
+      onClose={compose.onClose}
       open={open}
       size={full ? 'full' : 'xl'}
       title={t('mail.compose')}
@@ -84,24 +41,7 @@ export const ConnectedMailComposeDialog = ({
         data-fullscreen={full ? 'true' : 'false'}
         data-testid="connected-mail-compose-dialog"
       >
-        <ConnectedMailCompose
-          account={account}
-          accounts={accounts}
-          address={address}
-          composeId={composeId}
-          forwardMessage={forwardMessage}
-          gmailDraftId={gmailDraftId}
-          initialDraft={initialDraft}
-          newCompose={newCompose}
-          onNewComposeReady={onNewComposeReady}
-          onOpenSettings={onOpenSettings}
-          onSent={onSent}
-          onStartNewEmail={onStartNewEmail}
-          onSwitchAccount={onSwitchAccount}
-          replyTo={replyTo}
-          replyMode={replyMode}
-          replyReference={replyReference}
-        />
+        <MailComposeOpening {...compose} />
       </div>
     </Dialog>
   )

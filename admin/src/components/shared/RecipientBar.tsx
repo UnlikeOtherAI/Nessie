@@ -1,6 +1,7 @@
 import { ChannelPanelHost } from '../primitives/ChannelPanelHost'
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -33,6 +34,8 @@ type RecipientBarProps = {
   placeholder: string
   /** Focused on mount. The compose screen wants it; a settings section does not. */
   autoFocus?: boolean
+  /** Only a complete directory can distinguish an empty search from a missing response. */
+  searchReady?: boolean
   /** A settings form needs its Save action reachable after choosing a recipient. */
   closeAfterSelection?: boolean
   /** A settings field with one recipient, its label above and no empty input after selection. */
@@ -81,6 +84,7 @@ export const RecipientBar = ({
   label,
   placeholder,
   autoFocus = false,
+  searchReady = false,
   closeAfterSelection = false,
   single = false,
   disabled = false,
@@ -96,6 +100,8 @@ export const RecipientBar = ({
   }
   const ownRef = useRef<HTMLInputElement>(null)
   const inputRef = callerRef ?? ownRef
+  const barRef = useRef<HTMLDivElement>(null)
+  const suggestionsRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
   const [highlightedIndex, setHighlightedIndex] = useState(0)
@@ -125,7 +131,7 @@ export const RecipientBar = ({
       if (closeAfterSelection) {
         setFocused(false)
       } else {
-        window.setTimeout(() => inputRef.current?.focus(), 0)
+        inputRef.current?.focus()
       }
     },
     [closeAfterSelection, inputRef, onChange, recipients, single],
@@ -138,9 +144,37 @@ export const RecipientBar = ({
     [onChange, recipients],
   )
 
-  const showOptions = focused && options.length > 0 && !disabled && !(single && recipients.length > 0)
+  const canSearch = focused && !disabled && !(single && recipients.length > 0)
+  const showOptions = canSearch && options.length > 0
+  const showNoMatches = canSearch && searchReady && query.trim() !== '' && options.length === 0
+
+  // A background web view can deliver an activation or edit without firing
+  // focus events. The next control still owns that click or keystroke.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!canSearch || !bar) return
+    const doc = bar.ownerDocument
+    const leave = (event: Event) => {
+      if (!event.composedPath().includes(bar)) setFocused(false)
+    }
+    doc.addEventListener('click', leave, true)
+    doc.addEventListener('input', leave, true)
+    return () => {
+      doc.removeEventListener('click', leave, true)
+      doc.removeEventListener('input', leave, true)
+    }
+  }, [canSearch])
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // The input method owns candidate navigation, confirmation and deletion.
+    if (!canSearch || event.nativeEvent.isComposing || event.keyCode === 229) return
+    // The last chip can still be removed when every option is selected.
+    if (event.key === 'Backspace' && query === '' && recipients.length > 0) {
+      event.preventDefault()
+      const last = recipients[recipients.length - 1]
+      if (last) remove(last)
+      return
+    }
     if (!showOptions) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -158,17 +192,18 @@ export const RecipientBar = ({
       if (option) add(option)
       return
     }
-    // Backspace on an empty field takes the last chip back, which is what every
-    // address bar a person has used does.
-    if (event.key === 'Backspace' && query === '' && recipients.length > 0) {
-      event.preventDefault()
-      const last = recipients[recipients.length - 1]
-      if (last) remove(last)
-    }
   }
 
   return (
-    <div className={single ? 'relative' : 'relative rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3'}>
+    <div
+      ref={barRef}
+      className={single ? 'relative' : 'relative rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3'}
+      onBlur={(event) => {
+        // Tabbing into a suggestion keeps it available until the reader picks or leaves it.
+        const next = event.relatedTarget
+        if (next !== inputRef.current && !suggestionsRef.current?.contains(next)) setFocused(false)
+      }}
+    >
       {single ? <div className="mb-2 text-sm font-semibold text-[color:var(--tx2)]">{label}</div> : null}
       <div className={single
         ? 'flex min-h-11 items-center gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-3'
@@ -180,8 +215,8 @@ export const RecipientBar = ({
           className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
           onClick={() => {
             if (disabled) return
-            setFocused(true)
             inputRef.current?.focus()
+            setFocused(true)
           }}
           role="presentation"
         >
@@ -221,9 +256,6 @@ export const RecipientBar = ({
             autoComplete="off"
             className="min-h-11 min-w-[160px] flex-1 bg-transparent text-sm text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
             disabled={disabled}
-            onBlur={() => window.setTimeout(() => {
-              if (document.activeElement !== inputRef.current) setFocused(false)
-            }, 120)}
             onChange={(event) => {
               setQuery(event.target.value)
               setHighlightedIndex(0)
@@ -237,12 +269,15 @@ export const RecipientBar = ({
         </div>
       </div>
 
-      {showOptions ? (
+      {showOptions || showNoMatches ? (
         <div
+          ref={suggestionsRef}
           className="absolute left-0 right-0 top-[calc(100%+6px)] max-h-72 overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] py-1 shadow-xl"
           style={{ zIndex: 'var(--layer-popover)' }}
         >
-          <ChannelPanelHost id="recipients" label={label} actions={options.map(option => ({
+          {showNoMatches ? (
+            <div className="px-3 py-1.5 text-xs text-[color:var(--tx3)]" role="status">{t('noMatches')}</div>
+          ) : <ChannelPanelHost id="recipients" label={label} actions={options.map(option => ({
             id: recipientKey(option), role: 'link', label: option.label,
             detail: [option.detail, categoryLabels[option.category]].filter(Boolean).join(' · '),
             activate: () => add(option),
@@ -257,6 +292,7 @@ export const RecipientBar = ({
                   : 'text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]',
               ].join(' ')}
               onClick={() => add(option)}
+              onFocus={() => setHighlightedIndex(index)}
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setHighlightedIndex(index)}
               type="button"
@@ -287,7 +323,7 @@ export const RecipientBar = ({
               </span>
             </button>
           ))}
-          </ChannelPanelHost>
+          </ChannelPanelHost>}
         </div>
       ) : null}
     </div>

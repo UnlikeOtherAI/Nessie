@@ -69,7 +69,7 @@ final class TableRowWrites {
         return .saved(version: version)
       }
       if outcome.error?.codeValue == .versionConflict, let current = outcome.current {
-        remember(row.id, current.version)
+        // Only "Use mine" may retry against this version. Queued edits keep theirs.
         return .theirs(current, outcome.currentBy)
       }
       guard let error = outcome.error else { return .refused(tablesText("save.noAnswer")) }

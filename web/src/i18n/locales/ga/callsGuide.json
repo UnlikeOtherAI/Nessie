@@ -28,8 +28,8 @@
     ],
     "items": [
       "Taispeánann <strong>Freagraí</strong> gach duine mar <strong>Ag fanacht le freagra</strong>, <strong>Glactha</strong>, <strong>Diúltaithe</strong>, <strong>Caillte</strong> nó <strong>Cealaithe</strong>.",
-      "<strong>Cealaigh glao</strong> stopann an glaoch sular tháinig duine ar bith isteach. <strong>Críochnaigh glao</strong> críochnaíonn glao atá ar siúl.",
-      "Níl ach glao amháin ag cainéal ag an am. Má tá ceann ar siúl cheana, tairgeann <strong>Glao ar siúl cheana</strong> <strong>Tar isteach sa ghlao atá ann</strong>."
+      "<strong>Cealaigh glao</strong> stopann an glaoch sular tháinig duine ar bith isteach. <strong>Críochnaigh glao</strong> críochnaíonn glao atá ar siúl. Má dhúnann tú an fhuinneog amháin, leanfaidh an glao ar aghaidh. Má thosaigh tú an glao nó má ghlac tú leis, brúigh an cnaipe glao ag barr an chomhrá chun na rialtáin a oscailt arís. Bíonn rialtáin an ghlao ar fáil fós má chailltear an nasc ar feadh tamaill bhig.",
+      "Níl ach glao amháin ag cainéal ag an am. Má tá ceann ar siúl cheana, tairgeann <strong>Glao ar siúl cheana</strong> <strong>Tar isteach sa ghlao atá ann</strong>. Má thagann iarratas chun deireadh a chur le glao go déanach, ní chuirfidh sé isteach ar an gcéad ghlao eile."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Brúigh <strong>Glac leis</strong> chun an cruinniú a oscailt, nó <strong>Diúltaigh</strong> chun a rá nach rachaidh tú isteach."
     ],
     "after": [
-      "Fanann an fhuaim ghlaoigh ciúin le linn Mhód Fócais agus sna tréimhsí ciúine. Má tá an glao oscailte cheana, deir an fhuinneog sin é, agus is féidir leat fós tar isteach ón nasc."
+      "Má thagann deireadh le glao agus Nessie ag sábháil do fhreagra, is féidir leat an chéad ghlao eile a fhreagairt láithreach. Imíonn an nasc chun páirt a ghlacadh nuair a thagann deireadh leis an gcruinniú.",
+      "Fanann an fhuaim ghlaoigh ciúin le linn Mhód Fócais agus sna tréimhsí ciúine. Má tá an glao oscailte cheana, deir an fhuinneog sin é, agus is féidir leat fós tar isteach ón nasc. Murar taifeadadh do fhreagra, brúigh an cnaipe céanna arís sula rachaidh an cuireadh in éag."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Mura n-iarrann Nessie air, brúigh <strong>Nasc Google</strong> agus ceadaigh dó naisc Google Meet a chruthú. Féach <accounts>cuntais nasctha</accounts>.",
       "<strong>Microsoft Teams.</strong> Brúigh <strong>Nasc Microsoft</strong>. Teastaíonn cuntas oibre nó scoile le haghaidh cruinnithe Teams. Coinnítear gach cruinniú ar feadh uair an chloig agus is féidir dul isteach ann tar éis sin.",
-      "Má tá níos mó ná cuntas Microsoft amháin nasctha agat, dínasc an ceann nach dteastaíonn uait a úsáid."
+      "Má tá níos mó ná cuntas amháin nasctha agat don tseirbhís chéanna, oscail <strong>Cuntais nasctha</strong> le haghaidh Google nó <strong>Bainistigh Microsoft 365</strong> le haghaidh Microsoft. Dícheangail an cuntas nach mian leat a úsáid."
     ]
   },
   "meetings": {

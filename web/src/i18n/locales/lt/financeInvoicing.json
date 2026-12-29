@@ -34,11 +34,11 @@
     "steps": [
       "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Išdavėjas ir numeravimas</strong>. Jei komandai priklauso daugiau nei vienas verslas, skyriuje <strong>Įmonės subjektas</strong> pasirinkite tą, kurį nustatote.",
       "Jei dar nieko neišsaugota, galite pasirinkti <strong>Užpildyti iš įmonės subjekto</strong>, kad pradėtumėte nuo subjekto įrašo.",
-      "Skyriuje <strong>Įmonės duomenys</strong> įveskite teisinį pavadinimą, teisinę formą, adresą, registracijas ir kontaktų bei registro duomenis, kurie turi būti jūsų dokumentuose.",
+      "Skyriuje <strong>Įmonės duomenys</strong> įveskite teisinį pavadinimą, teisinę formą, adresą, įmonės ir mokesčių mokėtojo registracijos numerius ir kontaktų bei registro duomenis, kurie turi būti jūsų dokumentuose.",
       "Skyriuje <strong>Mokesčiai ir taisyklės</strong> patikrinkite šalį, pasirinkite valiutą ir įrašykite PVM registraciją su datomis, kuriomis ji galioja. Įveskite tik datas, kurias galite parodyti. Nežinoma pabaigos data ir jokia pabaigos data yra skirtingi atsakymai.",
-      "Skyriuje <strong>Išvaizda ir logotipas</strong> įkelkite PNG ar JPEG logotipą iki 2 MiB, kurio kiekviena pusė nuo 16 iki 4 096 pikselių. Pasirinkite jo vietą ir dydį, <strong>Sąskaitos šablonas</strong> (<strong>Classic</strong>, <strong>Modernus</strong>, <strong>Minimalus</strong> arba <strong>Vadybinis</strong>), popieriaus dydį, akcento spalvą, sąskaitos kalbą ir stulpelius, kuriuos rodyti.",
+      "Skyriuje <strong>Išvaizda ir logotipas</strong> įkelkite PNG ar JPEG logotipą iki 2 MiB, kurio kiekviena pusė nuo 16 iki 4 096 pikselių. Pasirinkite jo vietą ir dydį, <strong>Sąskaitos šablonas</strong> (<strong>Classic</strong>, <strong>Modernus</strong>, <strong>Minimalus</strong> arba <strong>Vadybinis</strong>), popieriaus dydį, akcento spalvą, sąskaitos kalbą ir stulpelius, kuriuos rodyti. Jei logotipo peržiūra neįkeliama, bandykite dar kartą. Failo iš naujo įkelti nereikia, o sąskaita faktūra nepasikeis.",
       "Skyriuje <strong>Banko ir mokėjimo duomenys</strong> įveskite sąskaitą, mokėjimo nurodymus, numatytąsias apmokėjimo dienas ir numatytąsias mokėjimo sąlygas.",
-      "Pasirinkite <strong>Atsisiųsti pavyzdinį PDF</strong>, kad patikrintumėte maketą, tada <strong>Išsaugoti išdavėjo duomenis</strong>.",
+      "Pasirinkite <strong>Atsisiųsti pavyzdinį PDF</strong>, kad patikrintumėte maketą, tada <strong>Išsaugoti išdavėjo duomenis</strong>. Naujausiose šio įrenginio užklausose matysite rezultatą, net jei neįrašėte oficialaus pavadinimo.",
       "Skyriuje <strong>Numeravimas</strong> pasirinkite dokumento tipą, priešdėlį iš raidžių A–Z, skaitmenų 0–9, / arba -, ir pirmą nenaudotą numerį. Pasirinkite <strong>Sukurti numeravimo seriją</strong>. Sąskaitoms faktūroms ir kreditiniams dokumentams reikia atskirų serijų."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Parašykite sąskaitos faktūros juodraštį",
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos faktūros</strong> ir pasirinkite <strong>Nauja sąskaita faktūra</strong>. Tas pats mygtukas yra Finansų apžvalgoje. Išdavėjo numatytosios reikšmės gali užpildyti valiutą, išrašymo datą, apmokėjimo datą ir mokėjimo sąlygas.",
-      "Skyriuje <strong>Šalys</strong> pasirinkite <strong>Pasirinkti, kam išrašyti sąskaitą</strong>. Pridėkite mokėtoją, jei už kitą asmenį moka kas nors kitas, ir pristatymo kontaktą, jei PDF siųsite el. paštu. Pristatymo kontaktui reikalingas el. pašto adresas.",
+      "Skyriuje <strong>Šalys</strong> pasirinkite <strong>Pasirinkti, kam išrašyti sąskaitą</strong>. Pridėkite mokėtoją, jei už kitą asmenį moka kas nors kitas, ir pristatymo kontaktą, jei PDF siųsite el. paštu. Pristatymo kontaktui reikalingas el. pašto adresas. Jei rezultatų puslapio galiojimas baigėsi, pasirinkite <strong>Bandyti dar kartą</strong>, kad grįžtumėte į pirmą puslapį. Jei klientas nepasiekiamas, tame pačiame lange pasirinkite kitą.",
       "Dokumente rodomam vardui įveskite jį arba pasirinkite <strong>Kopijuoti dabartinį pavadinimą į šį juodraštį</strong>.",
       "Skyriuje <strong>Dokumentas</strong> patikrinkite valiutą, numatomas išrašymo ir apmokėjimo datas, mokėjimo sąlygas ir išdavėjo duomenis.",
       "Skyriuje <strong>Lines</strong> pasirinkite <strong>Pridėti eilutę</strong>. Kiekvienai eilutei nurodykite aprašymą, kiekį, vieneto kainą, nuolaidą (0, jei jos nėra) ir mokesčių skaičiavimą: <strong>Be mokesčių skaičiavimo</strong>, <strong>PVM pridedamas prie neto</strong> arba <strong>PVM įskaičiuotas į kainą</strong>.",

@@ -27,21 +27,23 @@
     "title": "Narišite delovni tok",
     "steps": [
       "Odprite <strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Delovni tokovi</strong> in izberite <strong>Nov delovni tok</strong>.",
-      "Dajte mu ime v polju na vrhu.",
-      "Prvi korak dodajte s ploščic na levi strani platna ali z desno tipko kliknite platno. Na zaslonu na dotik pritisnite in držite. Delovni tok se običajno začne s korakom sprožilca.",
+      "Dajte mu ime v polju na vrhu. Če odidete, preden ustvarite potek dela, v isti ekipi in brskalniku znova odprite nov potek dela, da obnovite osnutek.",
+      "Prvi korak dodajte s ploščic na levi strani platna ali z desno tipko kliknite platno. Na zaslonu na dotik pritisnite in držite. Če želite začeti s sprožilcem, izberite <strong>Sprožilci</strong> in nato vrsto sprožilca.",
       "Naslednji korak dodajte s <strong>+</strong> na izhodu prejšnjega koraka. Novi korak se postavi za njim in se nanj poveže.",
-      "Izberite korak, da odprete <strong>Nastavitve koraka</strong>. Dajte mu <strong>Ime</strong> in izpolnite polja za njegovo vrsto.",
-      "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate."
+      "Izberite korak, da odprete <strong>Nastavitve koraka</strong>. Dajte mu <strong>Ime</strong> in izpolnite polja za njegovo vrsto. Pri urejanju razvejitve po številki pogoja prepoznate njegov izid in gumb za odstranitev. V spletu se s tabulatorko pomaknite na ime koraka in pritisnite Enter ali preslednico, da odprete njegove nastavitve.",
+      "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate. Ko zapustite urejevalnik, Nessie pošlje vse čakajoče spremembe. Če se med shranjevanjem povezava prekine, lahko znova poskusite shraniti spremembe, ne da bi zagnali potek dela."
     ],
     "items": [
-      "<strong>Povezave:</strong> povlecite z izhoda koraka na naslednji korak. Vsak korak mora biti del ene verige. Korak ima eno povezavo navzven, razen razvrščevalnika, ki ima eno za vsak izid. Veje se ne morejo spet združiti in veriga se ne more zaključiti v zanko.",
+      "<strong>Povezave:</strong> povlecite z izhoda koraka na naslednji korak. V spletu lahko izhod in nato vhod naslednjega koraka izberete tudi s klikom, dotikom, tipko Enter ali preslednico. Za preklic pritisnite Esc. Vsak korak mora biti del ene verige. Korak ima eno povezavo navzven, razen razvrščevalnika, ki ima eno za vsak izid. Veje se ne morejo spet združiti in veriga se ne more zaključiti v zanko. Pri točkovanju se prvi razpon vedno začne pri 0. Ko dodate razpon, se razdeli zadnji razpon, v katerem je prostor za novo začetno vrednost.",
       "<strong>Premikanje:</strong> <strong>Izberi (V)</strong> povleče korake, <strong>Premikaj (H)</strong> pa povleče platno. <strong>Pokaži vse korake</strong> prilagodi celoten delovni tok na zaslon.",
       "<strong>Odstranjevanje koraka:</strong> izberite ga in izberite <strong>Odstrani korak</strong> ali pritisnite Delete. Nessie vpraša najprej, ker razveljavitve ni.",
       "<strong>V aplikacijah za telefon:</strong> povlecite korak, da ga premaknete. Za povezavo dveh korakov se dotaknite izhoda prvega in izberite naslednjega s seznama."
     ],
     "after": [
-      "Če nekdo drug shrani isti delovni tok, medtem ko urejate, glava pove <strong>Nekdo drug je shranil ta delovni tok — vaše platno je ohranjeno</strong>. Izberite <strong>Ohrani moje</strong>, da shranite svojega, ali <strong>Vzemi njegovega</strong>, da naložite njihovega.",
-      "Lahko tudi prosite svojega osebnega pomočnika, naj pripravi osnutek delovnega toka, nato ga odprete tukaj."
+      "Če nekdo drug shrani isti delovni tok, medtem ko urejate, glava pove <strong>Nekdo drug je shranil ta delovni tok — vaše platno je ohranjeno</strong>. Izberite <strong>Ohrani moje</strong>, da shranite svojega, ali <strong>Vzemi njegovega</strong>, da naložite njihovega. V opozorilu sta obe možnosti. Če obdržite svoje spremembe, boste prepisali novejšo različico. Če se shranjeni potek dela ne naloži, poskusite znova, da si ogledate njegove korake. Ko naložite različico drugega uporabnika, ime in koraki delovnega toka iz te različice nadomestijo vaše spremembe.",
+      "Lahko tudi prosite svojega osebnega pomočnika, naj pripravi osnutek delovnega toka, nato ga odprete tukaj.",
+      "Če v spletni različici razveljavite spremembo, ki je ni bilo mogoče shraniti, in jo nato obnovite, se znova prikaže možnost Poskusi znova.",
+      "Če se v spletni različici med ustvarjanjem poteka dela vrnete nazaj, urejevalnik ostane zaprt. Poznejše spremembe ostanejo v osnutku."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Za prenos rezultata iz enega koraka v naslednjega uporabite <strong>Uporabi izhod prejšnjega koraka</strong> ali v polje prilepite oznako, na primer <code>steps.STEP.output.result</code>, v dvojnih zavitih oklepajih. Nessie jo izpolni, ko se zagon izvede.",
-      "Uvoženi delovni tokovi lahko vsebujejo tudi korak <strong>Zaženi okolje</strong>."
+      "Uvoženi delovni tokovi lahko vsebujejo tudi korak <strong>Zaženi okolje</strong>.",
+      "V koraku pretvorbe izberite polje iz vzorca, da si ogledate njegovo vrednost. Če pustite vir prazen, se vstavi celotna pot. Če za vir določite izhod prejšnjega koraka, se pot začne pri njem."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Pri <strong>Izberi eno možnost</strong> poimenujte od dva do 16 izidov in povejte, kdaj izbrati vsakega. Nastavite <strong>Najmanjša zanesljivost (%)</strong>, da dvomljive odgovore pošljete na <strong>Ni prepričano</strong>. Pri 0 se vedno vzame najboljši predlog.",
       "Pri <strong>Da ali ne</strong> nastavite <strong>Da od (%)</strong> in, če pomaga, opišite, kaj šteje za da in kaj za ne.",
       "Pri <strong>Ocena</strong> opišite <strong>Lestvico</strong> v dveh do desetih stopnjah, najnižja najprej, nato razdelite 0 do 100 na največ osem <strong>Razponov</strong>.",
-      "Za vsak izid izberite <strong>Nadaljuj po svoji poti</strong> ali <strong>Ustavi tukaj</strong>. Vsaj eden mora nadaljevati.",
+      "Za vsak izid izberite <strong>Nadaljuj po svoji poti</strong> ali <strong>Ustavi tukaj</strong>. Vsaj eden mora nadaljevati. Nove možnosti in razponi točk preskočijo imena, ki so že v uporabi.",
       "Dodajte korake za vsakim izidom z lastnim <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Popravite neuspeli ali blokirani zagon",
     "steps": [
-      "Na seznamu delovnih tokov izberite <strong>Kaj je odpovedalo?</strong> ali odprite zagon iz njegove namestitve.",
+      "Na seznamu delovnih tokov izberite <strong>Kaj je odpovedalo?</strong> ali odprite zagon iz njegove namestitve. Če se povezava do zagona ali načrta zahtevka ne odpre, poskusite znova. Ko zaprete zagon, se njegov ID odstrani iz naslova v brskalniku.",
       "Preberite napako na zagonu in na neuspelem koraku. <strong>Vhod</strong> in <strong>Izhod</strong> prikazujeta, kaj je korak prejel in vrnil.",
       "Odpravite vzrok, nato izberite <strong>Poskusi znova</strong>. Nessie začne nov zagon in pokaže, za kateri zagon je ponovitev."
     ],
@@ -146,7 +149,8 @@
       "<strong>Preskoči</strong> preskoči korak, ki čaka ali je blokiran."
     ],
     "after": [
-      "Ti kontrolniki so za lastnike in skrbnike organizacije. Zagon, ki neuspe z <strong>Ta delovni tok teče kot storitev. Osebo mora zagnati, da izvede ta korak agenta.</strong>, je bil zagnan samodejno: izberite <strong>Zaženi zagon</strong>, da ga zaženete z lastnimi dovoljenji."
+      "Ti kontrolniki so za lastnike in skrbnike organizacije. Zagon, ki neuspe z <strong>Ta delovni tok teče kot storitev. Osebo mora zagnati, da izvede ta korak agenta.</strong>, je bil zagnan samodejno: izberite <strong>Zaženi zagon</strong>, da ga zaženete z lastnimi dovoljenji.",
+      "Ko izvajanje začasno ustavite ali prekličete, gumbi za odobritev izginejo. Stanje preverite tako, da izberete <strong>Osveži izvajanje</strong>."
     ]
   },
   "transfer": {

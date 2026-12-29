@@ -24,13 +24,13 @@
     "title": "Kas var pamodināt aģentu",
     "items": [
       "<strong>Grafiks</strong> — vienreiz noteiktā laikā vai atkārtotā grafikā, piemēram, <strong>Darbdienās 9:00</strong>, jūsu izvēlētajā laika joslā.",
-      "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>.",
+      "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>. Ievadiet minūšu skaitu kā veselu skaitli, kas nav mazāks par 1. Mainot intervālu, Nessie no jauna aprēķina nākamās palaišanas laiku. Apraksta rediģēšana šo laiku nemaina.",
       "<strong>Notikums</strong> — kad Nessie notiek kaut kas, piemēram, uzdevums maina statusu, darbplūsma beidzas, jaunas komentārs komandas Facebook lapā vai Instagram kontā vai saņēmēji atver jaunumu vēstuli.",
       "<strong>Webhook</strong>: kad cits pakalpojums izsauc Nessie ar šī trigera paša atslēgu. Datiem no cilvēkiem vai pakalpojumiem, kuriem neuzticaties, skatiet <untrusted>Kārtojiet neuzticamu ievadi</untrusted>.",
       "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir savs darba pavediens. Tā kartīte <strong>Uzdevums</strong> un jaunumi nonāk projekta sarunā: īpašnieka, ja aģents ir privāts, vai personas, kas darbu sāka, ja aģents ir koplietots.",
       "<strong>Dokumenta izmaiņa</strong> — pēc tam, kad persona saglabā projekta dokumentu, ko aģents vēro. Aģents pārskata izmaiņu pavedienā.",
       "<strong>Saņemts e-pasts</strong> — kad pastkastē ienāk pasts: <strong>Pārskatīt e-pastu</strong>, <strong>Sagatavot atbildi</strong> vai <strong>Atbildēt automātiski</strong>.",
-      "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
+      "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>. Visai komandai paredzēts aktivizētājs izmanto aģenta tiesības komandā. Privāts aktivizētājs izmanto jūsu tiesības."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Atveriet pievienoto e-pasta kontu. Sadaļā <strong>Mapju darbības</strong> izvēlieties vienu vai vairākus aģentus sadaļā <strong>Iesūtnes lasītāji</strong>.",
       "Ja iesūtne pārmanto darbību, katrs izvēlētais aģents lasa jaunos e-pastus, kam var piekļūt. Iesūtnei atsevišķi iestatītai darbībai ir prioritāte. Notīriet sarakstu, lai atjaunotu pastkastes noklusējuma darbību.",
       "Privātās pastkastes lasītājus izvēlas tās īpašnieks. Koplietotas pastkastes lasītājus izvēlas komandas administratori.",
-      "Automātiskām atbildēm nepieciešama atsevišķa atļauja. Lai mainītu aģentu, kas atbild uz privāto pastu, apturiet pašreizējā palaidēja automātiskās atbildes un piešķiriet atļauju tā aizstājējam. Clients pārņemiet sarunu, lai atbildētu pats. Atsāciet atbildes, lai atdotu sarunu aģentam."
+      "Automātiskām atbildēm nepieciešama atsevišķa atļauja. Lai mainītu aģentu, kas atbild uz privāto pastu, apturiet pašreizējā palaidēja automātiskās atbildes un piešķiriet atļauju tā aizstājējam. Clients pārņemiet sarunu, lai atbildētu pats. Atsāciet atbildes, lai atdotu sarunu aģentam. Ja neizdodas pārbaudīt atļauju, varat mēģināt vēlreiz, to nemainot."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Ievadiet <strong>Trigera nosaukumu</strong>, piemēram, “Rīta piegāžu pārbaude”, un sadaļā <strong>Trigera veids</strong> izvēlieties <strong>Grafiks</strong>.",
       "Pārbaudiet aģenta vārdu veidlapas augšdaļā un izvēlieties <strong>Kanālu</strong>, kurā tas ieraksta.",
       "Sadaļā <strong>Grafika režīms</strong> izvēlieties <strong>Vienreiz</strong> un laiku sadaļā <strong>Palaist</strong>, vai <strong>Cron</strong> atkārtotam grafikam.",
-      "Atkārtotam grafikam izvēlieties kādu no sadaļas <strong>Atkārtot</strong> variantiem — <strong>Ik stundu</strong>, <strong>Ik dienu 9:00</strong>, <strong>Darbdienās 9:00</strong>, <strong>Ik nedēļu pirmdienās 9:00</strong> vai <strong>Ik mēnesi 1. datumā 9:00</strong> — un pārbaudiet <strong>Laika joslu</strong>. <strong>Papildu</strong> ļauj ievadīt jebkuru citu laiku. Rindā zem izvēlēm redzams, kad tas tiks palaists.",
+      "Atkārtotam grafikam izvēlieties kādu no sadaļas <strong>Atkārtot</strong> variantiem — <strong>Ik stundu</strong>, <strong>Ik dienu 9:00</strong>, <strong>Darbdienās 9:00</strong>, <strong>Ik nedēļu pirmdienās 9:00</strong> vai <strong>Ik mēnesi 1. datumā 9:00</strong> — un pārbaudiet <strong>Laika joslu</strong>. <strong>Papildu</strong> ļauj ievadīt jebkuru citu laiku. Rindā zem izvēlēm redzams, kad tas tiks palaists. Izvēloties kādu no piedāvātajiem grafikiem, tas aizstāj manuāli ievadīto grafiku.",
       "Pārbaudei, kas parasti neko neatrod, ieslēdziet <strong>Apkopot klusās izpildes vienā statusa ziņojumā</strong>: izpilde bez jauna satura rediģē tā pēdējo ziņu, nevis pievieno jaunu.",
       "Ja grafiks atkārtojas un esat izvēlējies vietu, kur esat tikai jūs un aģents, tas tur saņem savu sarunu, un veidlapā rakstīts <strong>Grafika jaunumi parādīsies atsevišķā sarunā.</strong> Ja veidlapu atver no cilnes <strong>Trigeri</strong> sarunā, kas nav aģenta galvenā saruna, tā piedāvā arī <strong>Tā vietā publicēt šajā sarunā</strong>.",
       "Nospiediet <strong>Izveidot trigeri</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Palaidiet, pauzējiet vai labojiet trigeri",
     "items": [
-      "<strong>Palaist tagad</strong> sāk to uzreiz; izpilde parādās zem <strong>Pēdējās piegādes</strong>. Nospiediet trigera nosaukumu, lai atvērtu tā lapu, kur redzama izpilde.",
-      "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to. Apturot dokumentu izmaiņu trigeri, rindā gaidošās pārbaudes nesākas. Kad pienāk grafika beigu laiks, pēdējā plānotā izpilde joprojām var notikt.",
+      "<strong>Palaist tagad</strong> sāk to uzreiz; izpilde parādās zem <strong>Pēdējās piegādes</strong>. Nospiediet trigera nosaukumu, lai atvērtu tā lapu, kur redzama izpilde. Kamēr pieprasījums tiek apstrādāts, pogu nevar nospiest vēlreiz. Trigera lapā redzams pēdējās darbības rezultāts.",
+      "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to. Apturot dokumentu izmaiņu trigeri, rindā gaidošās pārbaudes nesākas. Kad pienāk grafika beigu laiks, pēdējā plānotā izpilde joprojām var notikt. Ja saglabātais kanāls nav pieejams, tas paliek atlasīts, līdz izvēlaties citu kanālu.",
       "Grafiks, kas iestatīts izpildīties vienreiz, pārvietojas uz <strong>Pabeigts</strong>, kad tā laiks ir pagājis: viena rindiņa ar to, kad tas tika izpildīts un kā beidzās. Nospiediet rindiņu, lai to atvērtu. Lai to palaistu vēlreiz, savā lapā nospiediet <strong>Rediģēt</strong> un iestatiet jaunu laiku; tad tas atgriežas starp aktīvajiem grafikiem.",
       "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda pabeigtos trigerus, kuriem varat piekļūt.",
       "Dzēšot uzdevuma aktivizētāju, darba vēsture tiek saglabāta. <strong>Pauzējiet</strong> citus trigerus, kuriem ir piegāžu vēsture. Pēc aktivizētāja darbības atsākšanas atveriet jau piešķirto uzdevumu un blakus tam izvēlieties „<strong>Palaist tagad</strong>“. Pauzes laikā piešķirtie uzdevumi netiek sākti automātiski.",

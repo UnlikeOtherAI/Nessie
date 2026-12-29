@@ -5,7 +5,8 @@
       "title": "Nessie 新闻和发行说明",
       "text": [
         "打开账户菜单，选择<strong>新闻</strong>。如果有未读新闻，将优先显示新闻。否则会打开<strong>发行说明</strong>。展开版本即可查看变更。选择<strong>加载更多</strong>可查看早期版本。",
-        "在 iPhone、iPad 和 Android 设备上，应用更新后会显示一次与设备相关的更改。使用开关可关闭自动显示。打开<strong>新闻</strong> → <strong>发行说明</strong>即可阅读说明或重新开启自动显示。"
+        "在 iPhone、iPad 和 Android 设备上，应用更新后会显示一次与设备相关的更改。使用开关可关闭自动显示。打开<strong>新闻</strong> → <strong>发行说明</strong>即可阅读说明或重新开启自动显示。",
+        "超级用户可在<strong>超级用户 → 公告</strong>中向所有人发布新闻。如果图片上传失败，请在同一编辑器中重试，以免重复创建草稿。关闭编辑器后，您会返回列表中该文章所在的页面。如果文章链接加载失败，请重试以在编辑器中打开文章。"
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "打开<strong>你的设置</strong> → <strong>Appearance</strong> → <strong>颜色</strong>，为你的账户选择<strong>主题</strong>。参见<themes>选择主题</themes>。",
         "在 <strong>Styles</strong> 下选择 <strong>Text size</strong> 或 <strong>Navigation style</strong>。<strong>Classic</strong> 将代理对话列在聊天旁边。<strong>Tree</strong> 将对话列在左侧菜单的代理下，并以树状打开文档。",
         "应用支持时，在 <strong>Styles</strong> 下更改 <strong>App icon</strong>。",
-        "要更改 Nessie 的语言，请打开账户菜单并选择 <strong>Language</strong>。"
+        "要更改 Nessie 的语言，请打开账户菜单并选择 <strong>Language</strong>。",
+        "在只提供文字帮助的网页上，您可以用标题栏中的同一个按钮打开和关闭帮助面板。"
       ],
       "after": [
         "<strong>Agent portraits</strong>用于设置你团队中智能体的绘制方式。参见<portraits>agent portraits</portraits>。"
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "选择哪些通知可以到达你",
       "text": [
-        "打开 <strong>Your settings</strong> → <strong>Notifications</strong>。<strong>Profile</strong> 中也有相同控件。更改会在操作时保存。"
+        "打开 <strong>Your settings</strong> → <strong>Notifications</strong>。<strong>Profile</strong> 中也有相同控件。更改会在操作时保存。在网页版中，如果在保存更改时切换这两个页面，保存完成后，新页面就会显示更改。"
       ],
       "items": [
         "在<strong>推送</strong>下，使用<strong>已启用推送</strong>控制送达，并在<strong>通知我以下内容</strong>下选择类型。参见<kinds>每种类型会发送什么</kinds>。",
         "关闭<strong>显示消息文本</strong>，可使消息内容不出现在推送通知中。私信通知仅在对话名称与发送者名称不同时才显示对话名称。",
         "开启消息正文预览后，超过 20 个词的回复可在通知中显示由智能体撰写的一行摘要。较短的回复会显示消息正文。",
-        "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。",
+        "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。在网页版中，如果时间还没填完整就离开输入框，系统会恢复之前的时间。",
         "要在所有 Nessie 设备上暂停通知，请使用 <strong>Focus mode</strong> → <strong>Pause distractions</strong>。它会暂停推送通知、应用徽章和未读强调，直到你关闭它。",
         "在支持的浏览器中开启 <strong>Browser notifications</strong>，并在浏览器询问时允许通知。如果以前阻止过，请在浏览器设置中更改权限。"
       ]
@@ -70,7 +72,7 @@
       "title": "静音或取消静音对话",
       "steps": [
         "打开对话，进入 <strong>Details</strong> → <strong>Notifications</strong>。",
-        "开启 <strong>Mute this conversation</strong>。",
+        "开启<strong>将此对话静音</strong>。开关会显示已保存的设置。无需等待对话列表刷新。",
         "要撤销静音，请返回对话设置，或打开 <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong>，然后在该对话旁按 <strong>Unmute</strong>。"
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "打开你的账户菜单，选择<strong>设置状态</strong>；有了状态后，则选择<strong>编辑状态</strong>。你也可以打开<strong>你的设置</strong> → <strong>状态</strong>。",
-        "如需常用状态，请在<strong>快速添加</strong>旁点按<strong>开会中</strong>、<strong>病假</strong>或<strong>休假</strong>。它会被创建并随即开启。",
+        "如需常用状态，请在<strong>快速添加</strong>旁点按<strong>开会中</strong>、<strong>病假</strong>或<strong>休假</strong>。如果之前已保存相同的状态，Nessie 会直接启用它。如果列表加载或刷新失败，请先选择<strong>重试</strong>。",
         "如需自定义状态，请点按<strong>新建状态</strong>，选择<strong>图标</strong>，输入<strong>标签</strong>，然后点按<strong>添加状态</strong>。",
-        "在该状态的页面上，选择<strong>自动清除</strong>：<strong>从不</strong>，或 15 分钟至 24 小时之间的某个时间。新状态默认设为 1 小时后自动清除。",
-        "开启<strong>生效中</strong>即可显示该状态。"
+        "在该状态的页面上，选择<strong>自动清除</strong>：<strong>从不</strong>，或 15 分钟至 24 小时之间的某个时间。新状态默认设为 1 小时后自动清除。如果网页版未能保存更改，请选择<strong>重试</strong>。",
+        "在网页版中开启<strong>手动启用</strong>。你手动选择的状态优先于定时状态，直到你将其清除或它自动到期。"
       ],
       "after": [
         "同一时间只能开启一个状态。你的状态也会列在账户菜单中：选择某个状态即可显示它，或使用<strong>清除状态</strong>将其移除。"
@@ -243,7 +245,8 @@
         "点按<strong>添加计划</strong>。"
       ],
       "after": [
-        "状态会在计划时间自动开启。手动关闭它并不会停止正在运行的计划。"
+        "状态会在计划时间自动开启。手动关闭它并不会停止正在运行的计划。",
+        "如果只保存了部分日期，请重试。Nessie 会跳过已保存的日期。如果只移除了部分日期，请重试以移除剩余的日期。"
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "上传你自己的主题",
       "text": [
-        "团队管理员可以为其团队添加主题。组织管理员可以为某个团队或整个组织添加主题。"
+        "团队管理员可以为其团队添加主题。组织管理员可以为某个团队或整个组织添加主题。在网页版中，如果你失去为所选团队或组织上传主题的权限，预览窗口就会关闭。"
       ],
       "steps": [
         "在<strong>颜色</strong>中，点按<strong>上传自定义主题</strong>。",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "你已连接的账户",
       "text": [
-        "<strong>已连接的账户</strong>列出你在其他服务中持有的登录信息，每种用途各一个标签页。Google 有自己的页面，即<strong>Google</strong>；参见<googleGuide>连接 Google Workspace</googleGuide>。"
+        "<strong>已连接的账户</strong>列出你在其他服务中持有的登录信息，每种用途各一个标签页。Google 有自己的页面，即<strong>Google</strong>；参见<googleGuide>连接 Google Workspace</googleGuide>。",
+        "如果服务要求提供密钥或令牌，请在看板设置中连接来源时输入。连接后，账号会显示在这里。如果列表加载失败，请选择错误消息旁的“重试”。已加载的账号仍可打开。"
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "在<strong>个人资料</strong>底部，即你的 Nessie 收集产品计数的地方，<strong>帮助改进 Nessie</strong>只有一个开关：<strong>分享产品计数</strong>。它默认开启，适用于你正在使用的浏览器或应用。"
       ],
       "items": [
-        "计入的内容：打开过的区域、活跃时间、已完成或失败的消息发送、任务和文档的创建，以及平台和大致国家/地区。",
+        "Nessie 按平台和估算的国家或地区统计各版块的打开次数和活跃时长。网页版和桌面版还会统计发送消息、创建任务和文档的成功和失败次数。",
         "不包括：姓名、账户或设备标识符、消息文本、文档标题、页面地址或精确位置。",
-        "关闭后会清除尚未发送的计数。已合并的每日总计无法为某个人单独删除。"
+        "关闭后会清除尚未发送的计数。已合并的每日总计无法为某个人单独删除。",
+        "如果设置保存失败，即使切换团队，共享也会保持关闭。关闭应用或标签页前，请再次尝试保存关闭设置。"
       ]
     }
   }

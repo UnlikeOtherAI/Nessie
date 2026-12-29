@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose which replies also go to the channel",
+  "changes": [
+    "On the web, Also send to stays with your reply draft. If you reload before retrying, the checkbox shows where that reply will go. After delivery, the next reply starts in the thread only."
+  ]
+}

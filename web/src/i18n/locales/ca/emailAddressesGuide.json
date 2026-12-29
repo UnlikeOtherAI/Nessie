@@ -78,9 +78,9 @@
   "fields": {
     "title": "Decideix quins detalls ha d’omplir cada persona",
     "text": [
-      "Sota <strong>Camps de la signatura</strong> de la mateixa pestanya, afegeix un camp, per exemple un número de mòbil, amb <strong>Afegeix un camp</strong>. <strong>Càrrec</strong> i <strong>Telèfon</strong> hi són per començar. Posa al camp el nom de la pregunta que contestaran les persones.",
+      "Sota <strong>Camps de la signatura</strong> de la mateixa pestanya, afegeix un camp, per exemple un número de mòbil, amb <strong>Afegeix un camp</strong>. <strong>Càrrec</strong> i <strong>Telèfon</strong> hi són per començar. Posa al camp el nom de la pregunta que contestaran les persones. Si el codi ja està en ús, trieu un altre nom. Canviar el nom d’un camp conserva el codi i les respostes de tothom.",
       "Nessie omple <code>{EMAIL}</code> amb l’adreça des de la qual s’envia el correu. Cada persona escriu els altres camps a <strong>La teva configuració</strong> › <strong>Perfil</strong>. Una línia amb tots els camps buits no es mostra.",
-      "De moment, <code>{FULL_NAME}</code> queda buit quan una persona signa el seu propi correu en una organització que inicia la sessió amb inici de sessió únic; per això afegeix un camp propi pel nom."
+      "<code>{FULL_NAME}</code> mostra el nom actual del perfil del remitent. Si Nessie no el pot llegir, el camp queda buit."
     ],
     "after": [
       "En eliminar un camp també s’esborren les respostes de tothom. Això no es pot desfer."

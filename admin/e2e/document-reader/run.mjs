@@ -24,6 +24,17 @@ try {
     const page = await context.newPage()
     const errors = []
     const consoleErrors = []
+    const folderReaderRequests = []
+    page.on('request', request => {
+      const { pathname, searchParams, search } = new URL(request.url())
+      if ([folderId, nestedId].some(id =>
+        pathname === `/api/v1/knowledge/pages/${id}`
+        || pathname === `/api/v1/knowledge/pages/${id}/presence`
+        || pathname === `/api/v1/knowledge/pages/${id}/live`
+        || (pathname === '/api/v1/messaging/related' && searchParams.get('id') === id))) {
+        folderReaderRequests.push(`${request.method()} ${pathname}${search}`)
+      }
+    })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.setDefaultTimeout(30_000)
@@ -46,16 +57,34 @@ try {
       await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
       await reader.getByRole('cell', { name: 'Equipment room' }).waitFor()
       assert.equal(await reader.getByRole('button', { name: 'Source 99' }).count(), 0)
-      const citation = reader.getByRole('button', { name: 'Source 12', exact: true }).first()
-      assert.ok((await citation.boundingBox())?.height > 0, 'Citation button has a real interaction box')
-      await citation.click()
-      const sources = width < 1024 ? page.getByRole('dialog', { name: 'Sources' }) : reader.getByRole('complementary', { name: 'Sources' })
-      const sourceLink = sources.getByRole('link', { name: 'https://example.com/laundry', exact: true })
+      const passage = reader.locator('[data-report-passage]').filter({ hasText: 'Outsourcing' })
+      const citation = passage.getByRole('button', { name: 'Source 12', exact: true })
+      const box = await citation.boundingBox()
+      assert.ok(box && box.width > 0 && box.height > 0, 'Citation button has a real interaction box')
+      if (width < 1024) {
+        assert.ok(box.width >= 44 && box.height >= 44, 'Phone citation is a touch target')
+        await citation.tap()
+      } else await citation.click()
+      const sources = width < 1024
+        ? page.getByRole('dialog', { name: 'Sources', exact: true })
+        : reader.getByRole('complementary', { name: 'Sources', exact: true })
+      await sources.waitFor()
+      const pinned = sources.getByTestId('report-sources')
+      await pinned.getByRole('button', { name: 'Unpin sources', exact: true }).waitFor()
+      await pinned.getByText('[12] Laundry operations guide', { exact: true }).waitFor()
+      assert.equal(await pinned.getByRole('link').count(), 1, 'Pinning 12 excludes the adjacent citation 18')
+      const url = 'https://example.com/laundry'
+      const sourceLink = pinned.getByRole('link', { name: url, exact: true })
+      assert.equal(await sourceLink.getAttribute('href'), url)
       await sourceLink.click({ trial: true })
       const sourceBox = await sourceLink.boundingBox()
-      assert.ok(sourceBox && sourceBox.y >= 0 && sourceBox.y + sourceBox.height <= 900, 'Source link is within the viewport')
+      assert.ok(sourceBox && sourceBox.y >= 0 && sourceBox.y + sourceBox.height <= 900
+        && sourceBox.x >= 0 && sourceBox.x + sourceBox.width <= width, 'Source link is within the viewport')
       await page.screenshot({ animations: 'disabled', path: resolve(artifacts, `report-sources-${width}.png`), fullPage: true })
-      if (width < 1024) await sources.getByRole('button', { name: 'Close', exact: true }).click()
+      if (width < 1024) {
+        await sources.getByRole('button', { name: 'Close', exact: true }).tap()
+        await sources.waitFor({ state: 'hidden' })
+      }
       const finalReference = reader.locator('.admin-message-markdown')
         .getByRole('link', { name: 'https://example.org/hotel', exact: true })
       await finalReference.scrollIntoViewIfNeeded()
@@ -71,6 +100,8 @@ try {
       if (width < 1024) await current.getByRole('button', { name: 'Back to folder', exact: true }).click()
       else await current.getByRole('navigation', { name: 'Page breadcrumbs' }).getByRole('button', { name: 'Laundry', exact: true }).click()
       await page.waitForURL(`**${path}?*`)
+      await current.locator(`[data-finder-row="${reportId}"]`).first().waitFor()
+      assert.deepEqual(folderReaderRequests, [], 'Returning to Laundry must never open a reader for a folder')
       await page.goBack()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)
       assert.ok(!page.url().includes(reportId), 'Back after closing must not reopen the document')
@@ -145,9 +176,26 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])
+      const reads = fixture.documentFixture.readerReads
+      if (width >= 1024) assert.ok(reads.deepTestProjects > 0, 'the project sidebar loaded DeepTest projects')
+      assert.ok(reads.mandatory > 0, 'the signed-in shell checked required apps')
+      assert.ok(reads.timeZone > 0, 'the reader loaded the user’s chosen zone for the selected team')
+      assert.ok(reads.ticketDocuments.has(plainId), 'the Markdown document checked its own linked tickets')
+      assert.equal(fixture.calls.some(call => call.pathname === '/api/v1/workflows/settings/scoped/clock.timeZone'),
+        false, 'opening a document cannot replace a chosen time zone')
       console.log(`Document reader ${width}px passed: hierarchy, reload, Back/Forward, Markdown, citations, saved links, and view-only sharing without private folder reads.`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
+      console.error('Reader sources', await page.getByTestId('report-sources').evaluateAll(panels => panels.map(panel => ({
+        container: panel.closest('[role="dialog"], aside')?.localName,
+        covered: Boolean(panel.closest('[hidden], [inert], [aria-hidden="true"]')),
+        labels: [...panel.querySelectorAll('p')].map(item => item.textContent),
+        links: [...panel.querySelectorAll('a')].map(link => {
+          const { x, y, width, height } = link.getBoundingClientRect()
+          const hit = document.elementFromPoint(x + width / 2, y + height / 2)
+          return { href: link.getAttribute('href'), x, y, width, height, hit: hit?.localName, reachable: link.contains(hit) }
+        }),
+      }))))
       console.error(await page.locator('button:visible').evaluateAll((buttons) => buttons.map((button) => ({
         name: button.getAttribute('aria-label') ?? button.textContent?.trim(),
         action: button.getAttribute('data-page-header-action'),

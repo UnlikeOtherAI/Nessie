@@ -17,7 +17,7 @@
       "Hver Mac eller Windows-pc, hvor du er logget ind i Nessie, og hver Kelpie-browser, der er logget ind med din konto, står på din liste. Kun du kan se listen."
     ],
     "steps": [
-      "Åbn <strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>Browsere</strong>. Under <strong>Vælg en browser</strong> kan du også trykke på <strong>Administrer dine browsere</strong>.",
+      "Åbn <strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>Browsere</strong>. Under <strong>Vælg en browser</strong> kan du også trykke på <strong>Administrer dine browsere</strong>. Hvis browserlisten eller aktiviteten ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Listen opdateres uden at gentage nogen handlinger.",
       "Under <strong>Dine browsere</strong> trykker du på <strong>Afbryd</strong> ved en browser, du ikke længere vil have Nessie til at bruge, og bekræfter. Den holder op med at modtage opgaver fra Nessie, og arbejde, der allerede kører der, bliver stoppet.",
       "For at lade den arbejde igen trykker du på <strong>Tillad forbindelse</strong>. Den vises som offline, indtil computeren forbinder igen.",
       "Under <strong>Din browseraktivitet</strong> kan du se, hvad dine browsere har gjort i det team, du er i, og trykke på <strong>Stop</strong> ved arbejde, der stadig kører."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Før du bruger cloudbrowseren",
     "steps": [
-      "En superbruger på Nessie-installationen opsætter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Nessie leverer den konto, så du forbinder ikke en selv, og du har ikke brug for en API-nøgle. Tjek din forudbetalte saldo under <strong>Kreditter og fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedlige abonnement.",
+      "En superbruger på Nessie-installationen opsætter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Nessie leverer den konto, så du forbinder ikke en selv, og du har ikke brug for en API-nøgle. Tjek din forudbetalte saldo under <strong>Kreditter og fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedlige abonnement. Formularen til superbrugere viser, hvis API-nøglen eller projekt-id’et mangler.",
       "Hvis browseren meddeler, at faktureringen kræver opmærksomhed, skal du vælge <strong>Åbn fakturering</strong> eller kontakte din organisations administrator.",
       "Slå <strong>Browser</strong> til under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> for at tillade betalt cloudbrowsing.",
       "Log ind én gang på de konti, agenten skal bruge, som beskrevet under <signIn>Logins og adgangskoder</signIn>."

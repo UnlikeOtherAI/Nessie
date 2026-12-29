@@ -134,6 +134,14 @@ The owning permission page's corresponding state checks use
 pending and invalidated requests show no grant duration, while actual approval
 shows its chosen expiry and ordinary stopped/refused states stay honest.
 
+On a failed permission read, hide the old terms and decision controls until a
+fresh read succeeds. Retry reads only the current permission. It cannot
+request, approve or revoke permission. In the `email-consent` fixture,
+`refuse=once` fails the first read and `refuse=1` keeps failing. With
+`permission=pending&refuse=refresh`, the read after a mocked decline fails.
+Retry must show Stopped with just one revoke. Repeat these cases with
+stubbed permission reads on iOS and Android.
+
 Additional project information requires the exact selected project in the owner
 review; other private conversations, projects and organisation sources remain
 refused at final send too.

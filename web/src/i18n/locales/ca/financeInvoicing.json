@@ -34,11 +34,11 @@
     "steps": [
       "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Emissor i numeració</strong>. Si l’equip té més d’una empresa, tria la que estàs configurant sota <strong>Entitat empresarial</strong>.",
       "Si encara no hi ha res desat, pots triar <strong>Omple des de l’entitat empresarial</strong> per començar des del registre de l’entitat.",
-      "A <strong>Dades de l’empresa</strong>, escriu el nom legal, la forma jurídica, l’adreça, els registres i les dades de contacte i de registre que han d’aparèixer als teus documents.",
+      "A <strong>Dades de l’empresa</strong>, escriu el nom legal, la forma jurídica, l’adreça, els números de registre mercantil i fiscal i les dades de contacte i de registre que han d’aparèixer als teus documents.",
       "A <strong>Impostos i normes</strong>, comprova el país, tria la divisa i registra el registre d’IVA amb les dates en què és vàlid. Escriu només dates que puguis demostrar. Una data de fi desconeguda i una data de fi inexistent són respostes diferents.",
-      "A <strong>Aparença i logotip</strong>, puja un logotip PNG o JPEG de fins a 2 MiB, entre 16 i 4.096 píxels per costat. Tria’n la ubicació i la mida, la <strong>Plantilla de factura</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> o <strong>Executiu</strong>), la mida del paper, el color d’accent, l’idioma de la factura i les columnes que es mostren.",
+      "A <strong>Aparença i logotip</strong>, puja un logotip PNG o JPEG de fins a 2 MiB, entre 16 i 4.096 píxels per costat. Tria’n la ubicació i la mida, la <strong>Plantilla de factura</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> o <strong>Executiu</strong>), la mida del paper, el color d’accent, l’idioma de la factura i les columnes que es mostren. Si falla la previsualització del logotip, torna-ho a provar sense tornar a pujar el fitxer ni modificar la factura.",
       "A <strong>Dades bancàries i de pagament</strong>, escriu el compte, les instruccions de pagament, els dies de venciment per defecte i les condicions de pagament per defecte.",
-      "Tria <strong>Descarrega un PDF de mostra</strong> per comprovar la disposició, i després <strong>Desa les dades de l’emissor</strong>.",
+      "Tria <strong>Descarrega un PDF de mostra</strong> per comprovar la disposició, i després <strong>Desa les dades de l’emissor</strong>. Les sol·licituds recents d’aquest dispositiu mostren el resultat encara que hagis deixat en blanc la raó social.",
       "A <strong>Numeració</strong>, tria el tipus de document, un prefix format per les lletres A a Z, els números 0 a 9, / o -, i el primer número no utilitzat. Tria <strong>Crea la sèrie de numeració</strong>. Les factures i les notes de crèdit necessiten sèries separades."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Escriu un esborrany de factura",
     "steps": [
       "Obre <strong>Finances</strong> › <strong>Factures</strong> i tria <strong>Nova factura</strong>. El mateix botó és a la visió general de Finances. Els valors per defecte de l’emissor poden omplir la divisa, la data d’emissió, la data de venciment i les condicions de pagament.",
-      "A <strong>Parts</strong>, tria <strong>Tria a qui facturar</strong>. Afegeix un pagador si una altra persona paga, i un contacte d’entrega si enviaràs el PDF per correu. El contacte d’entrega necessita una adreça de correu.",
+      "A <strong>Parts</strong>, tria <strong>Tria a qui facturar</strong>. Afegeix un pagador si una altra persona paga, i un contacte d’entrega si enviaràs el PDF per correu. El contacte d’entrega necessita una adreça de correu. Si la pàgina de resultats caduca, tria <strong>Torna-ho a provar</strong> per tornar a la primera pàgina. Si un client no està disponible, tria’n un altre a la mateixa finestra.",
       "Per al nom del document, escriu-lo o tria <strong>Copia el nom actual en aquest esborrany</strong>.",
       "A <strong>Document</strong>, comprova la divisa, les dates d’emissió i de venciment previstes, les condicions de pagament i les dades de l’emissor.",
       "A <strong>Línies</strong>, tria <strong>Afegeix línia</strong>. Dona a cada línia una descripció, una quantitat, un preu unitari, un descompte (0 si no n’hi ha) i un càlcul d’impostos: <strong>Sense càlcul d’impostos</strong>, <strong>Impost afegit al net</strong> o <strong>Impost inclòs en el preu</strong>.",

@@ -3,9 +3,17 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { KnowledgeItemInfoSchema } from '@nessie/schemas'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkSpaceSettings } from './space-settings.mjs'
+import { checkFolderSettings } from './folder-settings.mjs'
+import { checkSpaceProject } from './space-project.mjs'
+import { checkSpaceDeletion } from './space-deletion.mjs'
+import { checkRootMenus } from './root-menus.mjs'
+import { checkSiblingHistory } from './sibling-history.mjs'
+import { checkLatestMenu, checkReceivedMenu } from './virtual-menus.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
@@ -71,10 +79,24 @@ const installWorld = async (context, { projectDocuments = false } = {}) => {
     }
     walk(id)
     const page = pages.find(entry => entry.id === id)
-    await route.fulfill({ json: { data: { id, target: 'page', kind: page?.kind ?? 'folder', title: page?.title ?? 'Gone',
-      counts, truncated: false } } })
+    assert.ok(page, `Missing document ${id}`)
+    const data = KnowledgeItemInfoSchema.parse({
+      id, target: 'page', kind: page.kind, title: page.title, counts, truncated: false,
+      createdAt: page.createdAt, updatedAt: page.updatedAt, createdBy: page.createdBy,
+      sizeBytes: '68', storageBytes: '68', retainedVersions: 0, mime: null, taskId: null,
+      indexing: { indexed: 0, pending: 0, notIndexed: 0 }, ownIndexing: { state: 'not_applicable' },
+      canRetryIndexing: false, home: { spaceId, projectId, ownerAgentId: null, parentPath: [],
+        spaceName: projectDocuments ? 'Hotel operations — Documents' : 'My Documents',
+        rootKind: projectDocuments ? 'project' : 'personal', projectName: projectDocuments ? 'Hotel operations' : null },
+      access: projectDocuments ? { mode: 'project', projectId, projectName: 'Hotel operations', memberCount: 1 }
+        : { mode: 'personal', canShare: true, shareCount: 0 },
+    })
+    await route.fulfill({ json: { data } })
   })
-  return { deletes, moves }
+  await context.route(`**/api/v1/knowledge/pages/${plainId}/public-link`, route =>
+    route.fulfill({ json: { data: { link: null, canManage: true, blockedBy: null } } }))
+  await context.route(`**/api/v1/knowledge/pages/${plainId}/shares`, route => route.fulfill({ json: { data: [] } }))
+  return { deletes, moves, pages }
 }
 
 const rowMenu = async (page, scope, name) => {
@@ -85,12 +107,74 @@ const rowMenu = async (page, scope, name) => {
 
 const dialogNamed = (page, name) => page.getByRole('dialog', { name, exact: true })
 
+const checkCopyLink = async (page, surface) => {
+  // Keep the system clipboard untouched, even on success.
+  await page.evaluate(() => {
+    window.documentCopies = []
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => {
+        window.documentCopies.push(value)
+        if (window.documentCopies.length === 1) throw new DOMException('Denied', 'NotAllowedError')
+      },
+    } })
+  })
+  const copy = async () => {
+    const menu = await rowMenu(page, surface, 'Markdown notes')
+    await menu.getByRole('menuitem', { name: 'Copy link', exact: true }).click()
+  }
+  const copied = page.getByText('Link copied', { exact: true })
+  await copy()
+  await page.getByText('Couldn’t copy the link.', { exact: true }).waitFor()
+  assert.equal(await copied.count(), 0)
+  await copy()
+  await copied.waitFor()
+  const addresses = await page.evaluate(() => window.documentCopies)
+  assert.equal(addresses.length, 2)
+  assert.equal(addresses[0], addresses[1])
+  assert.equal(new URL(addresses[1]).searchParams.get('pageId'), plainId)
+  assert.ok(new URL(addresses[1]).pathname.endsWith(`/knowledge-base/spaces/${spaceId}`))
+}
+
+const shareFromInfo = async (page, menu, project) => {
+  await menu.getByRole('menuitem', { name: /^Get Info/ }).click()
+  const details = dialogNamed(page, 'Markdown notes')
+  let membersAvailable = false
+  if (project) {
+    await page.route(`**/api/v1/tasks/projects/${projectId}/members`, route => membersAvailable
+      ? route.fulfill({ json: { data: [{ userId: '00000000-0000-4000-8000-000000000321', displayName: 'Morgan Keane' }] } })
+      : route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } }))
+  }
+  await details.getByRole('button', { name: 'Share', exact: true }).click()
+  const sharing = dialogNamed(page, 'Share “Markdown notes”')
+  await sharing.waitFor()
+  const picker = sharing.getByRole('button', { name: 'Add a person…', exact: true })
+  if (project) {
+    await sharing.getByText('Everyone in the project Hotel operations can see this.', { exact: true }).waitFor()
+    assert.equal(await picker.count(), 0)
+    const retry = sharing.getByRole('button', { name: 'Retry access check', exact: true })
+    await retry.waitFor()
+    membersAvailable = true
+    await retry.click()
+    await sharing.getByText('Morgan Keane', { exact: true }).waitFor()
+    assert.equal(await retry.count(), 0)
+  } else {
+    await picker.waitFor()
+    await sharing.getByRole('radio', { name: 'Can edit', exact: true }).waitFor()
+  }
+  await sharing.getByRole('button', { name: 'Done', exact: true }).click()
+  await sharing.waitFor({ state: 'hidden' })
+}
+
 const server = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   const onlyWidth = process.env.DOCUMENTS_CONTEXT_MENU_WIDTH
   for (const width of (onlyWidth ? [Number(onlyWidth)] : [1280, 390])) {
+    await checkRootMenus(browser, ADMIN_URL, width, 'columns')
+    if (width === 1280) await checkRootMenus(browser, ADMIN_URL, width, 'list')
+    await checkReceivedMenu(browser, ADMIN_URL, width)
+    if (width === 1280) await checkLatestMenu(browser, ADMIN_URL, installWorld)
     const shot = (name) => resolve(output, `${width}-${name}.png`)
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const { deletes, moves } = await installWorld(context)
@@ -110,11 +194,14 @@ try {
     assert.ok(items.some(label => label.startsWith('Move to')), `document menu offers Move to: ${items}`)
     assert.ok(items.some(label => label.startsWith('Delete')), `document menu offers Delete: ${items}`)
     await page.screenshot({ path: shot('document-menu'), animations: 'disabled' })
+    await shareFromInfo(page, menu, false)
+    await checkCopyLink(page, surface)
+    menu = await rowMenu(page, surface, 'Markdown notes')
     if (width === 1280) {
       await page.keyboard.press('Escape')
       menu = await rowMenu(page, page.locator('[data-sidebar-menu="documents"]'), 'Researcher')
       assert.deepEqual((await menu.getByRole('menuitem').allInnerTexts()).map(label => label.split('\n')[0]),
-        ['Open', 'Open agent', 'Get Info', 'Sharing…'])
+        ['Open', 'Open agent', 'Get Info', 'Share'])
       await page.screenshot({ path: shot('agent-menu'), animations: 'disabled' })
       await page.keyboard.press('Escape')
       menu = await rowMenu(page, page.locator('[data-sidebar-menu="documents"]'), 'Markdown notes')
@@ -223,6 +310,15 @@ try {
     await context.close()
   }
 
+  if (!onlyWidth || Number(onlyWidth) === 1280) {
+    await checkSiblingHistory(browser, ADMIN_URL)
+    await checkSpaceSettings(browser, ADMIN_URL)
+    await checkFolderSettings(browser, ADMIN_URL)
+    await checkSpaceProject(browser, ADMIN_URL)
+    await checkSpaceDeletion(browser, ADMIN_URL, false)
+    await checkSpaceDeletion(browser, ADMIN_URL, true)
+  }
+
   // ── A project's Docs in the Projects menu: same menu, Projects in the tree ─
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const { moves } = await installWorld(context, { projectDocuments: true })
@@ -231,7 +327,9 @@ try {
   page.on('pageerror', error => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`)
   await page.getByText('Markdown notes', { exact: true }).first().waitFor({ state: 'visible', timeout: 90_000 })
-  const menu = await rowMenu(page, page.locator('[data-sidebar-menu="projects"]'), 'Markdown notes')
+  const sidebar = page.locator('[data-sidebar-menu="projects"]')
+  await shareFromInfo(page, await rowMenu(page, sidebar, 'Markdown notes'), true)
+  const menu = await rowMenu(page, sidebar, 'Markdown notes')
   await menu.getByRole('menuitem', { name: /^Move to/ }).click()
   const move = dialogNamed(page, 'Move “Markdown notes” to…')
   const tree = move.locator('[data-move-to-tree]')

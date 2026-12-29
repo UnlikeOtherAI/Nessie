@@ -5,7 +5,8 @@
       "title": "Nyheter och versionsinformation för Nessie",
       "text": [
         "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner.",
-        "På iPhone, iPad och Android visas ändringarna för din enhet en gång efter en appuppdatering. Stäng av automatisk visning med reglaget. Öppna <strong>Nyheter</strong> → <strong>Versionsinformation</strong> för att läsa informationen eller slå på automatisk visning igen."
+        "På iPhone, iPad och Android visas ändringarna för din enhet en gång efter en appuppdatering. Stäng av automatisk visning med reglaget. Öppna <strong>Nyheter</strong> → <strong>Versionsinformation</strong> för att läsa informationen eller slå på automatisk visning igen.",
+        "Superanvändare publicerar nyheter för alla under <strong>Superanvändare → Meddelanden</strong>. Om en bild inte går att ladda upp kan du försöka igen i samma redigeringsfönster för att undvika ett extra utkast. När du stänger redigeringsfönstret kommer du tillbaka till den sida i listan där artikeln finns. Om en länk till en artikel inte läses in kan du försöka igen för att öppna artikeln i redigeraren."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Öppna <strong>Dina inställningar</strong> → <strong>Utseende</strong> → <strong>Färger</strong> för att välja ett <strong>Tema</strong> för ditt konto. Se <themes>Välj ett tema</themes>.",
         "Under <strong>Stilar</strong> väljer du <strong>Textstorlek</strong> eller <strong>Navigationstil</strong>. <strong>Klassisk</strong> listar en agents konversationer bredvid chatten. <strong>Träd</strong> listar dem under agenten i vänstermenyn och öppnar dokument som ett träd.",
         "Där appen stöder det ändrar du <strong>Appikon</strong> under <strong>Stilar</strong>.",
-        "Om du vill byta språk i Nessie öppnar du kontomenyn och väljer <strong>Språk</strong>."
+        "Om du vill byta språk i Nessie öppnar du kontomenyn och väljer <strong>Språk</strong>.",
+        "På webbsidor med enbart skriftlig hjälp öppnar och stänger du hjälppanelen med samma knapp i namnlisten."
       ],
       "after": [
         "<strong>Agentporträtt</strong> avgör hur ditt teams agenter ritas. Se <portraits>agentporträtt</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Välj vilka aviseringar som når dig",
       "text": [
-        "Öppna <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>. Samma kontroller finns under <strong>Profil</strong>. Ändringar sparas medan du gör dem."
+        "Öppna <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>. Samma kontroller finns under <strong>Profil</strong>. Ändringar sparas medan du gör dem. Om du växlar mellan de här sidorna på webben medan en ändring sparas visas den på den nya sidan så snart den har sparats."
       ],
       "items": [
         "Under <strong>Push</strong>, använd <strong>Push aktiverad</strong> för att styra leveransen, och välj typer under <strong>Meddela mig om</strong>. Se <kinds>vad varje typ skickar</kinds>.",
         "Stäng av <strong>Visa meddelandetext</strong> för att hålla meddelandetexten utanför push-notiserna. Aviseringar för direktmeddelanden visar konversationens namn endast när det skiljer sig från avsändarens namn.",
         "När meddelandetext visas kan aviseringar för svar på över 20 ord visa en sammanfattning på en rad från agenten. För kortare svar visas meddelandetexten.",
-        "Slå på <strong>Vilotider</strong> och välj <strong>Start</strong>, <strong>Slut</strong> och <strong>Tidszon</strong> för att tysta leveransen enligt ett schema.",
+        "Slå på <strong>Vilotider</strong> och välj <strong>Start</strong>, <strong>Slut</strong> och <strong>Tidszon</strong> för att tysta leveransen enligt ett schema. På webben återställs den tidigare tiden om du lämnar fältet innan du har fyllt i hela klockslaget.",
         "Om du vill pausa på alla dina Nessie-enheter använder du <strong>Fokusläge</strong> → <strong>Pausa distraktioner</strong>. Det pausar pushaviseringar, appmärken och markeringar för olästa tills du stänger av det.",
         "I en webbläsare som stöds aktiverar du <strong>Webbläsaraviseringar</strong> och tillåter aviseringar när webbläsaren frågar. Om du tidigare blockerade dem ändrar du behörigheten i webbläsarens inställningar."
       ]
@@ -70,7 +72,7 @@
       "title": "Tysta eller slå på ljudet för en konversation",
       "steps": [
         "Öppna konversationen och gå till <strong>Detaljer</strong> → <strong>Aviseringar</strong>.",
-        "Slå på <strong>Tysta den här konversationen</strong>.",
+        "Slå på <strong>Tysta den här konversationen</strong>. Reglaget visar ditt sparade val. Du behöver inte vänta på att samtalslistan ska uppdateras.",
         "Om du vill ångra det återvänder du till konversationens inställningar eller öppnar <strong>Dina inställningar</strong> → <strong>Aviseringar</strong> → <strong>Tystade konversationer</strong> och trycker på <strong>Slå på ljud</strong> bredvid den."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Öppna din kontomeny och välj <strong>Skapa en status</strong>, eller <strong>Redigera statusar</strong> när du har en. Du kan också öppna <strong>Dina inställningar</strong> → <strong>Status</strong>.",
-        "För en vanlig status, tryck på <strong>I ett möte</strong>, <strong>Sjuk</strong> eller <strong>Semester</strong> bredvid <strong>Snabbtillägg</strong>. Den skapas och slås på.",
+        "För en vanlig status, tryck på <strong>I ett möte</strong>, <strong>Sjuk</strong> eller <strong>Semester</strong> bredvid <strong>Snabbtillägg</strong>. Om du redan har sparat statusen aktiverar Nessie den. Om listan inte läses in eller uppdateras väljer du först <strong>Försök igen</strong>.",
         "För en egen status, tryck på <strong>Ny status</strong>, välj en <strong>Ikon</strong>, skriv en <strong>Etikett</strong> och tryck på <strong>Lägg till status</strong>.",
-        "På statusens sida, välj <strong>Rensa automatiskt</strong>: <strong>Aldrig</strong>, eller en tid från 15 minuter till 24 timmar. En ny status är inställd på att rensas efter 1 timme.",
-        "Slå på <strong>Aktiv</strong> för att visa den."
+        "På statusens sida, välj <strong>Rensa automatiskt</strong>: <strong>Aldrig</strong>, eller en tid från 15 minuter till 24 timmar. En ny status är inställd på att rensas efter 1 timme. Välj <strong>Försök igen</strong> om en ändring på webben inte sparas.",
+        "Slå på <strong>Manuell aktivering</strong> på webben. Ditt val har företräde framför schemat tills du tar bort det eller det löper ut."
       ],
       "after": [
         "Endast en status kan vara påslagen åt gången. Dina statusar finns också listade i kontomenyn: markera en för att visa den, eller använd <strong>Rensa status</strong> för att ta bort den."
@@ -243,7 +245,8 @@
         "Tryck på <strong>Lägg till schema</strong>."
       ],
       "after": [
-        "Statusen slås på av sig själv vid den schemalagda tiden. Att stänga av den för hand stoppar inte ett schema som körs."
+        "Statusen slås på av sig själv vid den schemalagda tiden. Att stänga av den för hand stoppar inte ett schema som körs.",
+        "Om bara några av dagarna sparas kan du försöka igen. Nessie hoppar över de dagar som redan har sparats. Om bara några dagar togs bort kan du försöka igen för att ta bort resten."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Ladda upp ett eget tema",
       "text": [
-        "Teamadministratörer kan lägga till teman för sitt team. Organisationsadministratörer kan lägga till dem för ett team eller för hela organisationen."
+        "Teamadministratörer kan lägga till teman för sitt team. Organisationsadministratörer kan lägga till dem för ett team eller för hela organisationen. På webben stängs förhandsvisningen om du förlorar behörigheten att ladda upp teman för det valda teamet eller den valda organisationen."
       ],
       "steps": [
         "Under <strong>Färger</strong>, tryck på <strong>Ladda upp eget tema</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Dina anslutna konton",
       "text": [
-        "<strong>Anslutna konton</strong> listar de inloggningar du har hos andra tjänster, med en flik för varje ändamål. Google har en egen sida, <strong>Google</strong>; se <googleGuide>Anslut Google Workspace</googleGuide>."
+        "<strong>Anslutna konton</strong> listar de inloggningar du har hos andra tjänster, med en flik för varje ändamål. Google har en egen sida, <strong>Google</strong>; se <googleGuide>Anslut Google Workspace</googleGuide>.",
+        "Om en tjänst ber om en nyckel eller en token anger du den när du ansluter källan i tavlans inställningar. Kontot visas sedan här. Om en lista inte läses in väljer du Försök igen bredvid felmeddelandet. Du kan fortfarande öppna konton som redan har lästs in."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Längst ner under <strong>Profil</strong>, där din Nessie samlar produktstatistik, finns <strong>Hjälp till att förbättra Nessie</strong> med en omkopplare: <strong>Dela produktstatistik</strong>. Den är på som standard och gäller för webbläsaren eller appen du använder."
       ],
       "items": [
-        "Räknas: öppnade områden, aktiv tid, slutförda eller misslyckade meddelandeutskick, skapande av uppgifter och dokument, plattform och ungefärligt land.",
+        "Nessie räknar hur ofta du öppnar olika avsnitt och mäter aktiv tid per plattform och uppskattat land. På webben och i datorappen räknas även lyckade och misslyckade försök att skicka meddelanden och skapa uppgifter och dokument.",
         "Ingår inte: namn, konto- eller enhetsidentifierare, meddelandetext, dokumenttitlar, sidadresser eller exakt plats.",
-        "Att stänga av den rensar de räkningar som inte har skickats än. Dagliga summor som redan har slagits ihop kan inte tas bort för en enskild person."
+        "Att stänga av den rensar de räkningar som inte har skickats än. Dagliga summor som redan har slagits ihop kan inte tas bort för en enskild person.",
+        "Om det inte går att spara ditt val förblir delningen avstängd även om du byter team. Försök spara inställningen Av igen innan du stänger appen eller fliken."
       ]
     }
   }

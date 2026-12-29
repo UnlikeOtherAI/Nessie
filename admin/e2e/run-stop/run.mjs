@@ -30,8 +30,7 @@ import { verifyMessageActions } from './message-actions-proof.mjs'
  *   thought and Stop on one row — and only a phone gives the full bubble its
  *   second row.
  *
- * It refuses to adopt an admin already listening, so a run beside another
- * checkout's dev server cannot drive that checkout's components.
+ * Reuse a shared admin only when the caller explicitly selects it.
  */
 
 const RUN_CHANNEL = '00000000-0000-4000-8000-0000000000a1'
@@ -41,24 +40,38 @@ const RUN_AGENT_NEXT = '00000000-0000-4000-8000-0000000000a4'
 const RUN_AGENT_APPROVAL = '00000000-0000-4000-8000-0000000000a5'
 const RUN_AGENT_INPUT = '00000000-0000-4000-8000-0000000000a6'
 const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
+const REVIEWER_ID = '00000000-0000-4000-8000-0000000000b5'
+const RUN_REVIEWER = '00000000-0000-4000-8000-0000000000a8'
+const rootAttachments = new Set([
+  '/api/v1/knowledge/messages/00000000-0000-4000-8000-0000000000c1/attachments',
+  '/api/v1/knowledge/messages/00000000-0000-4000-8000-0000000000c2/attachments',
+])
 
-const screenshots = resolve(process.env.NESSIE_FINANCE_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'run-stop')
+const artifacts = process.env.NESSIE_RUN_STOP_ARTIFACTS_DIR ?? process.env.NESSIE_FINANCE_ARTIFACTS_DIR
+  ?? resolve(REPO_ROOT, 'e2e/screenshots')
+const screenshots = resolve(artifacts, 'run-stop')
 
 // Mutable per context: which run, in which agent status, the agent header's
 // status read reports.
 const openCase = async (browser, contextOptions) => {
-  const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [], continues: [] }
+  const state = {
+    agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [], continues: [], continueErrors: [],
+  }
   // The copy asserted below is en-US; pin it so a host browser in another
   // English locale (en-GB says "Could not stop…") runs the same suite.
   const context = await browser.newContext({ locale: 'en-US', ...contextOptions })
   await context.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
+    if (request.method() === 'GET' && (rootAttachments.has(path)
+      || path === `/api/v1/agents/runs/${RUN_THREAD}/started-by`)) {
+      return route.fulfill({ json: { data: [] } })
+    }
     const cancel = /^\/api\/v1\/agents\/runs\/([^/]+)\/cancel$/.exec(path)
     if (cancel && request.method() === 'POST') {
       const runId = cancel[1]
       state.cancels.push(runId)
-      if (runId === RUN_THREAD) {
+      if (runId === RUN_THREAD || runId === RUN_AGENT_NEXT) {
         return route.fulfill({
           json: { error: { code: 'RUN_ALREADY_FINISHED', message: 'Run already completed' } },
           status: 409,
@@ -78,7 +91,9 @@ const openCase = async (browser, contextOptions) => {
     const continuation = /^\/api\/v1\/agents\/runs\/([^/]+)\/continue$/.exec(path)
     if (continuation && request.method() === 'POST') {
       state.continues.push(continuation[1])
-      return route.fulfill({ json: { data: { runId: RUN_THREAD, status: 'queued' } }, status: 202 })
+      const code = state.continueErrors.shift()
+      if (code) return route.fulfill({ json: { error: { code, message: 'Conflict' } }, status: 409 })
+      return route.fulfill({ json: { data: { runId: '00000000-0000-4000-8000-0000000000a9' } } })
     }
     if (path === `/api/v1/agents/${AGENT_PAGE_ID}/status` && request.method() === 'GET') {
       return route.fulfill({
@@ -94,8 +109,10 @@ const openCase = async (browser, contextOptions) => {
         },
       })
     }
+    await route.abort()
     throw new Error(`Unexpected fixture request ${request.method()} ${path}`)
   })
+  await context.addInitScript(() => { window.__runStopIntercepted = true })
   const page = await context.newPage()
   // The source server compiles a cold route before the page loads; on a busy
   // machine that outlasts Playwright's 30 s default.
@@ -122,7 +139,7 @@ const bubbleParts = async (bubble, name) => ({
   ticker: await boxOf(bubble.locator('.thinking-ticker')),
 })
 
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: process.env.NESSIE_RUN_STOP_REUSE_SERVER === '1' })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
@@ -143,8 +160,8 @@ try {
     }
     console.log(`Working composer proofs passed; screenshots: ${screenshots}`)
   } else {
-  await verifyReactionFeedback(browser)
-  await verifyMessageActions(browser)
+  await verifyReactionFeedback(browser, screenshots)
+  await verifyMessageActions(browser, resolve(artifacts, 'message-actions'))
 
   const { context, errors, page, state } = await openCase(browser, {
     viewport: { height: 900, width: 1100 },
@@ -152,7 +169,7 @@ try {
   const stopCto = page.getByRole('region', { name: 'Channel', exact: true }).getByRole('button', { name: 'Stop CTO', exact: true })
   const stopResearcher = page.getByRole('button', { name: 'Stop Researcher', exact: true })
   const stopAgent = page.getByRole('button', { name: 'Stop Release manager', exact: true })
-  const opened = page.getByTestId('opened')
+  const log = page.getByTestId('thought-process-log')
   const ctoBubble = page.getByRole('region', { name: 'Channel', exact: true }).getByTestId('thinking-bubble').filter({ hasText: 'CTO' })
   const agentPage = page.getByRole('region', { name: 'Agent page' })
 
@@ -189,6 +206,9 @@ try {
   // target, shares the name's row — and the agent header, which also shows a
   // run that is only waiting, has none: only a working run can be paused.
   const researcherBubble = channel.getByTestId('thinking-bubble').filter({ hasText: 'Researcher' })
+  assert.equal(await researcherBubble.getAttribute('data-variant'), 'compact')
+  assert.equal(await ctoBubble.getAttribute('data-variant'), 'full')
+  assert.equal(await replyThread.getByTestId('thinking-bubble').getAttribute('data-variant'), 'full')
   const pauseResearcher = researcherBubble.getByRole('button', { name: 'Pause Researcher', exact: true })
   const pauseBox = await boxOf(pauseResearcher)
   assert.ok(Math.round(pauseBox.width) === 26 && Math.round(pauseBox.height) === 26,
@@ -211,15 +231,16 @@ try {
   assert.equal(await pausing.getAttribute('aria-disabled'), 'true', 'Pausing… holds after the API answered')
   await pausing.click({ force: true })
   assert.deepEqual(state.pauses, [RUN_THREAD], 'a pending Pause sends nothing more')
-  assert.equal(await page.getByTestId('opened').innerText(), 'Nothing opened', 'Pause never opens the thought process')
+  assert.equal(await log.count(), 0, 'Pause never opens the thought process')
   assert.equal(await stopResearcher.count(), 1, 'Stop stays beside a pending Pause')
   assert.deepEqual(state.cancels, [], 'Pause cancels nothing')
   await researcherBubble.screenshot({ path: resolve(screenshots, '01b-pausing.png') })
 
   const pausedNotice = page.getByRole('region', { name: 'Paused run' })
   await pausedNotice.getByTestId('run-stop-continue').click()
+  await pausedNotice.getByRole('status').getByText('Run continued', { exact: true }).waitFor()
+  assert.equal(await pausedNotice.getByTestId('run-stop-continue').count(), 0)
   assert.deepEqual(state.continues, [RUN_THREAD], 'Continue resumes the paused run on the wire')
-  await page.getByText('Run continued', { exact: true }).waitFor()
   await pausedNotice.screenshot({ path: resolve(screenshots, '01c-paused-continue.png') })
 
   // Preserve post -> think -> post, with the active bubble under every update.
@@ -267,7 +288,7 @@ try {
   // press still reaches it, and must send nothing.
   await pending.click({ force: true })
   assert.deepEqual(state.cancels, [RUN_CHANNEL], 'a pending Stop sends nothing more')
-  assert.equal(await opened.innerText(), 'Nothing opened', 'Stop never opens the thought process')
+  assert.equal(await log.count(), 0, 'Stop never opens the thought process')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '02-stopping.png') })
 
   // The worker ends the run and publishes `stream.done`: the bubble goes, and
@@ -279,15 +300,17 @@ try {
   // already finished: Stop comes back and says why.
   await stopResearcher.focus()
   await page.keyboard.press('Enter')
-  await page.getByRole('alert').getByText('Couldn’t stop this run. Try again.', { exact: true }).waitFor()
+  await researcherBubble.getByRole('alert').filter({ hasText: 'Couldn’t stop this run. Try again.' }).waitFor()
   assert.deepEqual(state.cancels, [RUN_CHANNEL, RUN_THREAD])
   assert.equal(await stopResearcher.count(), 1, 'a refused Stop is offered again')
-  assert.equal(await opened.innerText(), 'Nothing opened', 'Enter on Stop does not open the bubble')
+  assert.equal(await log.count(), 0, 'Enter on Stop does not open the bubble')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '03-refused.png') })
 
   // The rest of the bubble is still the way into the thought process.
   await page.getByRole('button', { name: 'View Researcher’s thought process', exact: true }).click()
-  assert.equal(await opened.innerText(), `Opened: ${RUN_THREAD}`)
+  await log.getByText('Searching for the release notes.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Close thought process', exact: true }).click()
+  await log.waitFor({ state: 'detached' })
 
   // The agent page's status pill.
   await stopAgent.click()
@@ -296,6 +319,8 @@ try {
   await page.waitForTimeout(900)
   assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 1)
   await agentPage.screenshot({ path: resolve(screenshots, '04-agent-stopping.png') })
+  assert.equal(await page.getByText('Something went wrong', { exact: true }).count(), 0,
+    'the refused Stop already explained the failure beside the control')
 
   // `run.updated`: the status read names no current run, so Stop leaves.
   state.agentRunId = null
@@ -309,6 +334,12 @@ try {
   await stopAgent.waitFor()
   assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 0)
   await agentPage.screenshot({ path: resolve(screenshots, '05-agent-next-run.png') })
+  // The agent may begin another run before the header ever reads Idle.
+  await stopAgent.click()
+  const refusal = agentPage.getByRole('alert').filter({ hasText: 'Couldn’t stop this run. Try again.' })
+  await refusal.waitFor()
+  assert.equal(state.cancels.at(-1), RUN_AGENT_NEXT)
+  await stopAgent.waitFor()
 
   // A run parked on a person's approval, then one waiting for their answer.
   // A suspension publishes `stream.done`, so the conversation's bubble is
@@ -323,6 +354,7 @@ try {
     state.agentStatus = agentStatus
     await page.evaluate((status) => { window.__runStopFixture.runUpdated(status) }, agentStatus)
     await agentPage.getByText(agentStatus === 'waiting_approval' ? 'Waiting for approval' : 'Waiting for your input', { exact: true }).waitFor()
+    await refusal.waitFor({ state: 'detached' })
     await stopAgent.waitFor()
     assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 0,
       `${agentStatus}: a new run never inherits the last Stopping…`)
@@ -334,7 +366,7 @@ try {
     await page.evaluate(() => { window.__runStopFixture.runUpdated('idle') })
     await agentPage.getByTestId('run-stop').waitFor({ state: 'detached' })
   }
-  assert.deepEqual(state.cancels, [RUN_CHANNEL, RUN_THREAD, RUN_AGENT, RUN_AGENT_APPROVAL, RUN_AGENT_INPUT])
+  assert.deepEqual(state.cancels, [RUN_CHANNEL, RUN_THREAD, RUN_AGENT, RUN_AGENT_NEXT, RUN_AGENT_APPROVAL, RUN_AGENT_INPUT])
   assert.deepEqual(errors, [])
   await context.close()
 
@@ -361,6 +393,48 @@ try {
   assert.ok(phoneParts.ticker.y >= phoneParts.name.y + phoneParts.name.height,
     'on a phone the ticker sits under the name')
   await phone.page.screenshot({ fullPage: true, path: resolve(screenshots, '08-phone.png') })
+  // Only the consumed checkpoint is final. A busy thread can be retried.
+  phone.state.continueErrors.push('RUN_BUSY', 'RUN_CHECKPOINT_CONSUMED')
+  const phoneNotice = phone.page.getByRole('region', { name: 'Paused run' })
+  const phoneContinue = phoneNotice.getByTestId('run-stop-continue')
+  const continueBox = await boxOf(phoneContinue)
+  assert.ok(continueBox.width >= 44 && continueBox.height >= 44, 'Continue has a 44px touch target')
+  await phoneContinue.click()
+  await phoneNotice.getByRole('alert').waitFor()
+  assert.equal(await phoneContinue.isEnabled(), true)
+  assert.deepEqual(phone.state.continues, [RUN_THREAD])
+  await phoneContinue.click()
+  await phoneNotice.getByRole('status').getByText('Run continued', { exact: true }).waitFor()
+  assert.equal(await phoneNotice.getByRole('alert').count(), 0)
+  assert.equal(await phoneContinue.count(), 0)
+  assert.deepEqual(phone.state.continues, [RUN_THREAD, RUN_THREAD])
+  // Keep the header mounted as the selected agent changes. The first
+  // agent's run must never appear under the second agent's name.
+  const header = phone.page.getByRole('region', { name: 'Agent page' })
+  const statusPath = `**/api/v1/agents/${REVIEWER_ID}/status`
+  let releaseStatus
+  const held = new Promise(done => { releaseStatus = done })
+  await phone.page.route(statusPath, async route => {
+    await held
+    await route.fulfill({ json: { data: {
+      agentId: REVIEWER_ID, status: 'thinking', currentRunId: RUN_REVIEWER, activeSubAgents: [],
+      lastActivityAt: '2026-09-23T09:00:00.000Z', since: '2026-09-23T09:00:00.000Z',
+    } } })
+  })
+  const reading = phone.page.waitForRequest(statusPath)
+  await phone.page.evaluate(id => window.__runStopFixture.selectAgent(id), REVIEWER_ID)
+  await reading
+  await header.getByRole('heading', { name: 'Reviewer' }).waitFor()
+  try {
+    assert.equal(await header.getByTestId('run-stop').count(), 0, 'no stale Stop while the second agent loads')
+  } finally { releaseStatus() }
+  const cancelled = phone.page.waitForResponse(`**/api/v1/agents/runs/${RUN_REVIEWER}/cancel`)
+  await header.getByRole('button', { name: 'Stop Reviewer', exact: true }).click()
+  await cancelled
+  await header.getByText('Stopping…', { exact: true }).waitFor()
+  assert.deepEqual(phone.state.cancels, [RUN_REVIEWER], 'only the newly selected agent receives Stop')
+  assert.equal(await phone.page.getByText('Something went wrong', { exact: true }).count(), 0,
+    'neither a busy thread nor an already continued run raises a second failure toast')
   assert.deepEqual(phone.errors, [])
   await phone.context.close()
 

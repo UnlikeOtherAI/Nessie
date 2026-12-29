@@ -114,8 +114,8 @@
     "title": "Een bon archiveren en de uitgave vastleggen",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Bonnen</strong> en kies <strong>Bon toevoegen</strong>.",
-      "Voeg het <strong>Origineel bestand</strong> toe met <strong>Bestand kiezen</strong>: XML, PDF, JPEG of PNG, tot 10 MiB. Op een telefoon kun je <strong>Een fotobon maken</strong> gebruiken. Controleer of de datum en het totaal leesbaar zijn.",
-      "Als je wilt, kies je <strong>Bongegevens lezen</strong> om de handelaar, datum, valuta, totaal en het afgedrukte btw-bedrag in te vullen. Dit gebruikt het model van je team, kan kosten met zich meebrengen en werkt niet voor XML. Controleer elke waarde.",
+      "Voeg het <strong>Origineel bestand</strong> toe met <strong>Bestand kiezen</strong>: XML, PDF, JPEG of PNG, tot 10 MiB. Op een telefoon kun je <strong>Een fotobon maken</strong> gebruiken. Controleer of de datum en het totaal leesbaar zijn. Zodra je een bestand kiest of een foto maakt, vraagt de webapp om bevestiging voordat je de wijzigingen weggooit, ook als je nog niets hebt getypt.",
+      "Als je wilt, kies je <strong>Bongegevens lezen</strong> om de handelaar, datum, valuta, totaal en het afgedrukte btw-bedrag in te vullen. Dit gebruikt het model van je team, kan kosten met zich meebrengen en werkt niet voor XML. Controleer elke waarde. Als de scan een andere valuta herkent dan je hebt gekozen, vul je het totaalbedrag en de btw zelf in.",
       "Vul de <strong>Beschrijving</strong>, <strong>Datum</strong>, <strong>Valuta</strong> en het <strong>Bedrag</strong> van de bon in, plus eventuele <strong>Opgeslagen leverancier</strong> en andere gegevens, en sla op. Is het bestand al gearchiveerd, kies dan <strong>Bewaarde bon openen</strong>.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Kies een <strong>Account</strong> in de valuta van de bon en de <strong>Betaaldatum</strong>. De uitgave wordt vastgelegd en de bon gaat naar <strong>Vastgelegd</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong> en kies op <strong>Bonnen</strong> <strong>Bon toevoegen</strong>.",
-      "Voeg het bestand toe en vul de gegevens in. Kies onder <strong>Wie heeft betaald?</strong> <strong>Ik heb zelf betaald</strong> of <strong>Het bedrijf (pas of rekening)</strong>.",
+      "Voeg het bestand toe en vul de gegevens in. Kies onder <strong>Wie heeft betaald?</strong> <strong>Ik heb zelf betaald</strong> of <strong>Het bedrijf (pas of rekening)</strong>. Als de scan een andere valuta herkent dan je hebt gekozen, vul je het totaalbedrag en de btw zelf in.",
       "Kies <strong>Naar boekhouding sturen</strong>. De bon toont <strong>Naar boekhouding gestuurd</strong>, en daarna <strong>Geaccepteerd</strong> of <strong>Teruggestuurd naar jou</strong>.",
       "Als hij wordt teruggestuurd, corrigeer je hem en kies je opnieuw <strong>Naar boekhouding sturen</strong>. <strong>Eerdere inzendingen</strong> toont de eerdere gegevens en de reden. Het origineel bestand blijft gekoppeld."
     ],
@@ -176,7 +176,7 @@
     "title": "Controleer of een niet-bevestigde opslag is gelukt",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Maandafsluiting</strong> en kies <strong>Een Finance-handeling opzoeken</strong>.",
-      "Vul de <strong>Handelingssleutel</strong> in, of kies een van de getoonde sleutels van niet-bevestigde opslagen.",
+      "Vul de <strong>Handelingssleutel</strong> in, of kies een van de getoonde sleutels van niet-bevestigde opslagen. Als je een link naar een andere bewerking opent, vervangt het resultaat daarvan het vorige.",
       "Kies <strong>Records zoeken</strong>. Finance toont wanneer het is vastgelegd, met <strong>Record openen</strong>, of meldt dat de handeling niet beschikbaar is."
     ],
     "after": [

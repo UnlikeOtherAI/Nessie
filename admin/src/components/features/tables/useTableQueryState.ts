@@ -4,7 +4,7 @@ import type {
 } from '@nessie/schemas'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import {
-  buildTableQuery, countConditions, hasRefinement, isNarrowed, offersSaveView, partsFromQuery, partsFromView,
+  buildTableQuery, countConditions, isNarrowed, offersSaveView, offersViewExport, partsFromQuery, partsFromView,
   sameTableQueryParts,
   type TableQueryParts, type TableSummaryParts,
 } from './query-state'
@@ -23,6 +23,8 @@ export type TableQueryState = {
   parts: TableQueryParts
   /** The query document the grid runs: the parts, with the search once typing pauses. */
   query: TableQuery
+  /** An action on the bar includes the text already entered, even before the next read. */
+  requestedQuery: TableQuery
   setWhere: (where: TablePredicate | null) => void
   setOrder: (order: TableOrder[]) => void
   setHidden: (hidden: string[]) => void
@@ -36,8 +38,8 @@ export type TableQueryState = {
   reset: () => void
   /** The Filter button's count. */
   conditionCount: number
-  /** A filter, a sort or a summary is on: Export these rows is offered. */
-  refined: boolean
+  /** The current query would produce a different file from a whole-table export. */
+  offersViewExport: boolean
   /** What is showing differs from the selected tab: Save as a view is offered. */
   savable: boolean
   /** Fewer rows than the table's are shown: the count reads "312 of 4,340 rows". */
@@ -51,6 +53,11 @@ export type TableQueryState = {
   setOpenPopover: (popover: TableBarPopover | null) => void
 }
 
+const openView = (view: TableView | null) => {
+  const parts = partsFromView(view)
+  return { opened: { id: view?.id, saved: parts }, parts }
+}
+
 /**
  * The one state the bar, the grid and the question panel share for a table.
  * Opening another view starts again from that view; nothing here is kept in
@@ -58,29 +65,45 @@ export type TableQueryState = {
  */
 export const useTableQueryState = (
   table: { key: string }, columns: readonly TableColumn[], view: TableView | null,
+  finishEdit: () => boolean,
 ): TableQueryState => {
-  const viewKey = view ? `${view.id}:${view.updatedAt}` : 'all'
-  const [held, setHeld] = useState<{ key: string; parts: TableQueryParts }>(() => ({
-    key: viewKey, parts: partsFromView(view),
-  }))
-  const parts = held.key === viewKey ? held.parts : partsFromView(view)
-  const update = useCallback((change: (current: TableQueryParts) => TableQueryParts) => {
-    setHeld((current) => ({
-      key: viewKey, parts: change(current.key === viewKey ? current.parts : partsFromView(view)),
-    }))
-  }, [view, viewKey])
-
-  const [result, setResult] = useState<TableResultSummary | null>(null)
+  const [{ opened, parts }, setHeld] = useState(() => openView(view))
   const [openPopover, setOpenPopover] = useState<TableBarPopover | null>(null)
-  const search = useDebouncedValue(parts.search, SEARCH_SETTLE_MS)
+  // A rename, column resize or footer change also updates updatedAt. Only a
+  // different tab or a changed saved query replaces the draft and its panel.
+  const saved = partsFromView(view)
+  if (opened.id !== view?.id || !sameTableQueryParts(opened.saved, saved)) {
+    setHeld(openView(view))
+    setOpenPopover(null)
+  }
+  const update = useCallback((change: (current: TableQueryParts) => TableQueryParts) => {
+    if (!finishEdit()) return
+    setHeld((current) => current.opened === opened ? { opened, parts: change(current.parts) } : current)
+  }, [finishEdit, opened])
+
+  const [reported, setReported] = useState<{ key: string; result: TableResultSummary } | null>(null)
+  // Debounce typing only. The first query for a newly opened tab always uses its saved search,
+  // even on a quick A → B → A while the previous A's search is still settled.
+  const input = useMemo(() => ({ opened, text: parts.search }), [opened, parts.search])
+  const settled = useDebouncedValue(input, SEARCH_SETTLE_MS)
+  const search = settled.opened === opened ? settled.text : opened.saved.search
   const liveKeys = useMemo(() => columns.filter((column) => !column.removedAt).map((column) => column.key), [columns])
   const query = useMemo(
     () => buildTableQuery(table.key, { ...parts, search }, liveKeys), [liveKeys, parts, search, table.key],
   )
+  const requestedQuery = search === parts.search ? query : buildTableQuery(table.key, parts, liveKeys)
+  // A previous page can stay on screen through the next read. Its count
+  // belongs only to the query that returned it, including its settled search.
+  const key = JSON.stringify(query)
+  const setResult = useCallback((value: TableResultSummary | null) => {
+    setReported(value ? { key, result: value } : null)
+  }, [key])
+  const result = reported?.key === key && query.search === requestedQuery.search ? reported.result : null
 
   return {
     parts,
     query,
+    requestedQuery,
     setWhere: (where) => update((current) => ({ ...current, where })),
     setOrder: (order) => update((current) => ({ ...current, order })),
     setHidden: (hidden) => update((current) => ({ ...current, hidden })),
@@ -88,15 +111,15 @@ export const useTableQueryState = (
     setSearch: (next) => update((current) => ({ ...current, search: next })),
     replaceQuery: (next) => update((current) => ({ ...partsFromQuery(next), hidden: current.hidden })),
     clearFilter: () => update((current) => ({ ...current, where: null })),
-    reset: () => setHeld({ key: viewKey, parts: partsFromView(view) }),
+    reset: () => { if (finishEdit()) setHeld(openView(view)) },
     conditionCount: countConditions(parts.where),
-    refined: hasRefinement(parts),
+    offersViewExport: offersViewExport(parts),
     savable: offersSaveView(parts, view),
     narrowed: isNarrowed(parts),
-    changedFromView: !sameTableQueryParts(parts, partsFromView(view)),
+    changedFromView: !sameTableQueryParts(parts, saved),
     result,
     setResult,
     openPopover,
-    setOpenPopover,
+    setOpenPopover: next => { if (!next || finishEdit()) setOpenPopover(next) },
   }
 }

@@ -1,11 +1,12 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { claimError } from '../../../../lib/claimed-errors'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useSetTelephoneVoice, useTelephoneVoice,
   type TelephoneVoiceChoice } from '../../../../facades/agents/telephone-voice'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
-import { Skeleton } from '../../../primitives/Skeleton'
+import { Notice } from '../../../primitives/Notice'
+import { QueryState } from '../../../shared/QueryState'
 
 type Props = { agentId: string; readOnly: boolean }
 
@@ -14,27 +15,33 @@ export function useAgentTelephoneSettings(agentId: string) {
   const { t } = useTranslation('agentPage')
   const { models, choice } = useTelephoneVoice(agentId)
   const save = useSetTelephoneVoice(agentId)
-  const [draft, setDraft] = useState<TelephoneVoiceChoice | null>(null)
-  const selected = draft ?? choice.data
+  // A refused choice must be selectable again. Only the pending write can
+  // temporarily stand in for the last confirmed choice.
+  const selected = save.isPending ? save.variables : choice.data
   const options = models.data?.models ?? []
   const current = options.find(option => option.provider === selected?.provider
     && option.model === selected?.model) ?? options[0]
   const voice = current?.voices.some(option => option.voice === selected?.voice)
     ? selected?.voice : current?.voices[0]?.voice
-  const put = (next: TelephoneVoiceChoice) => {
-    setDraft(next)
-    save.mutate(next, { onSuccess: () => setDraft(null) })
+  const put = (next: TelephoneVoiceChoice) => save.mutate(next, { onError: claimError })
+  const failed = [models, choice].filter(read => read.isError)
+  const reads = {
+    isError: failed.length > 0,
+    isLoading: !failed.length && (models.isPending || choice.isPending),
+    refetch: () => { for (const read of failed) void read.refetch() },
   }
 
-  return { t, models, choice, save, options, current, voice, put }
+  return { t, models, reads, save, options, current, voice, put }
 }
 
 export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
-  const { t, models, choice, save, options, current, voice, put } = useAgentTelephoneSettings(agentId)
-  if (models.isPending || choice.isPending) return <Skeleton label={t('settings.telephoneLoading')} variant="list" />
-  if (models.isError || choice.isError) return <p role="alert" className="text-sm text-[color:var(--danger-text)]">
-    {t('settings.telephoneUnavailable')}
-  </p>
+  const { t, models, reads, save, options, current, voice, put } = useAgentTelephoneSettings(agentId)
+  if (reads.isLoading || reads.isError) return (
+    <QueryState query={reads} loadingLabel={t('settings.telephoneLoading')}
+      errorLabel={t('settings.telephoneUnavailable')}>
+      {() => null}
+    </QueryState>
+  )
   return (
     <div className="grid gap-4">
       {current ? (
@@ -81,9 +88,9 @@ export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
           })}
         </p>
       ) : null}
-      {save.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
+      {save.isError ? <Notice role="alert" size="sm" tone="danger">
         {formErrorMessage(save.error, t('settings.telephoneSaveFailed'))}
-      </p> : null}
+      </Notice> : null}
     </div>
   )
 }

@@ -154,7 +154,7 @@
       "Për ta hequr numrin, shtyp <strong>Liro numrin</strong>. Telefonatat dhe mesazhet e ardhshme ndalojnë, dhe mund të mos mund ta marrësh të njëjtin numër përsëri."
     ],
     "after": [
-      "<strong>Ndrysho numrin</strong> nën <strong>Detajet e numrit</strong> ndryshon emrin dhe përshkrimin e tij. Ndryshimet ruhen vetvetiu."
+      "<strong>Ndrysho numrin</strong> nën <strong>Detajet e numrit</strong> ndryshon emrin dhe përshkrimin e tij. Ndryshimet ruhen vetvetiu. Nëse dikush tjetër i ruan ndryshimet i pari, kontrollo të dhënat më të fundit para se t’i redaktosh sërish."
     ]
   },
   "good": {

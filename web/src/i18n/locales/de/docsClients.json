@@ -138,6 +138,7 @@
     ],
     "after": [
       "Wenn der Entwurf angibt, dass das Senden ein Dokument oder Video aus <strong>Dokumente</strong> teilt, erstellt das Senden oder Planen einen Link, den jede Person öffnen kann. Damit dieser Link nicht mehr funktioniert, öffnen Sie <publicDocument>die Teilen-Einstellungen des Dokuments</publicDocument> und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus.",
+      "Wenn eine Datei den Versand verhindert, entfernen Sie sie aus dem Entwurf. Nessie prüft die übrigen Dateien erneut.",
       "Ein Besitzer oder Administrator der Organisation schreibt die Firmensignatur, und Sie tragen Ihre eigenen Angaben ein. Siehe <emailAddresses>Firmen-E-Mail-Adressen und Signaturen einrichten</emailAddresses>.",
       "Ist die Zustellung unklar, prüfe den Ordner für gesendete Nachrichten bei deinem Anbieter, bevor du eine weitere E-Mail schreibst.",
       "Lässt sich ein Entwurf nicht sicher bearbeiten oder ist die Änderung unbestätigt, prüfe ihn in Gmail, bevor du eine neue E-Mail beginnst.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalender neben Ihren Unterhaltungen",
     "items": [
-      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong> für <strong>Ihre Tage</strong>, <strong>Team</strong> und <strong>Schichten</strong>. Der Bereich ist zuerst eingeklappt und merkt sich Ihre Wahl auf diesem Gerät. Ein geteilter Kalender zeigt seine Teilnehmenden.",
-      "Unter dem Kalender erklärt eine Liste, was jede Farbe bedeutet.",
+      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong> für <strong>Ihre Tage</strong>, <strong>Team</strong> und <strong>Schichten</strong>. Der Bereich ist zuerst eingeklappt und merkt sich Ihre Wahl auf diesem Gerät. Ein geteilter Kalender zeigt seine Teilnehmenden. Neue Termine und Schichten beginnen am ausgewählten Tag. In der Wochen- und Listenansicht wird der heutige Tag verwendet, wenn er sichtbar ist, sonst der erste angezeigte Tag.",
+      "Im Web sehen Sie freie Zeiten, sobald Nessie die Verfügbarkeit der ausgewählten Personen an den gewählten Tagen geprüft hat. Unter dem Kalender erklärt eine Liste, was jede Farbe bedeutet. Warten Sie beim Planen einer Besprechung, bis die Adressen der Teammitglieder geladen sind. Prüfen Sie dann die Gästeliste und ergänzen Sie fehlende Adressen.",
       "Wenn die Erstellung eines Termins nicht bestätigt wurde, prüfe deinen Kalender, bevor du die Einladungen erneut sendest."
     ]
   },

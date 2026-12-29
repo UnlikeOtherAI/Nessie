@@ -9,6 +9,7 @@ import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
 import { ChannelMessageFeed } from '../../src/components/features/channels/ChannelMessageFeed'
+import { ComposerOversizePasteDialog } from '../../src/components/features/channels/ConversationPane'
 import { buildFeedItems } from '../../src/components/features/channels/channel-feed'
 import { useThreadMessages } from '../../src/facades/threads/hooks'
 import { threadKeys } from '../../src/facades/threads/keys'
@@ -17,12 +18,16 @@ import { channelComposerDraftKey } from '../../src/components/features/channels/
 import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import type { ChannelRecord, ThreadMessageRecord } from '../../src/lib/api-client'
-import { ChannelRecordSchema } from '@nessie/schemas'
+import { ChannelRecordSchema, CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const stateKey = 'nessie.e2e.composer-send-recovery'
+let directory = new URLSearchParams(window.location.search).get('directory')
+let releaseDirectory: () => void
+const directoryReady = new Promise<void>(resolve => { releaseDirectory = resolve })
+let failStart = new URLSearchParams(window.location.search).has('failStart')
 const currentUser = {
   id: 'fixture-viewer',
   displayName: 'Alex Example',
@@ -72,8 +77,11 @@ type StoredFixture = {
 declare global {
   interface Window {
     __composerRecoveryFixture: {
+      messageLimit: number
       readState: () => StoredFixture
+      discarded: string[]
       resolvePendingMessage: () => void
+      releaseDirectory: () => void
       holdHistory: () => void
       releaseHistory: () => void
       pendingHistoryCount: () => number
@@ -102,8 +110,11 @@ let pendingHistory: Array<() => void> = []
 
 Object.assign(window, {
   __composerRecoveryFixture: {
+    messageLimit: CHAT_MESSAGE_MAX_CHARS,
     readState,
+    discarded: [],
     resolvePendingMessage: () => pendingMessageResolve?.(),
+    releaseDirectory: () => releaseDirectory(),
     holdHistory: () => { historyHeld = true },
     releaseHistory: () => {
       historyHeld = false
@@ -119,14 +130,22 @@ Object.assign(window, {
 })
 
 const apiClient = {
-  delete: async () => undefined,
+  delete: async (path: string) => { window.__composerRecoveryFixture.discarded.push(path) },
   get: async (path: string) => {
     if (path === '/api/v1/billing-platform/billing/capability') return {
       canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
       scope: { userId: currentUser.id, organisationId: channel.organizationId,
         teamId: channel.teamId, tokenVersion: 7 },
     }
-    if (path === '/api/v1/identity/users') return [currentUser, recipient]
+    const source = path === '/api/v1/identity/users' ? 'people'
+      : path === '/api/v1/agents?scope=all' ? 'agents' : null
+    if (source && directory === `hold-${source}`) await directoryReady
+    if (source && directory === source) {
+      directory = null
+      throw new Error('Directory offline')
+    }
+    if (path === '/api/v1/identity/users') return [currentUser, directory === 'inactive'
+      ? { ...recipient, deactivatedAt: '2026-12-27T00:00:00Z' } : recipient]
     if (path === '/api/v1/agents?scope=all') return []
     return []
   },
@@ -148,6 +167,11 @@ const apiClient = {
       }
       const key = JSON.stringify(request)
       state.channelCreates.push(request)
+      if (failStart) {
+        failStart = false
+        writeState(state)
+        throw new TypeError('Conversation lookup unavailable')
+      }
       const created = state.channelsByRecipients[key] ?? channel
       state.channelsByRecipients[key] = created
       writeState(state)
@@ -191,6 +215,7 @@ const apiClient = {
 
 const session = {
   me: {
+    auth: { autoRedirectToSso: false, providerId: 'fixture', providerType: 'local-bootstrap' },
     user: { ...currentUser, roleIds: ['owner'], preferences: {} },
     context: { organizationId: channel.organizationId, teamId: channel.teamId },
     session: { sessionId: 'fixture-session' },
@@ -267,6 +292,7 @@ const ExistingComposer = ({ activeChannel = existingChannel, title = 'Existing c
         secretCapture={composer.secretCapture}
         sendError={composer.sendError}
       />
+      <ComposerOversizePasteDialog composer={composer} />
     </main>
   )
 }

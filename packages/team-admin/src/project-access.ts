@@ -51,7 +51,7 @@ export type ProjectWithCounts = {
 
 export const mapProjectRecord = (
   project: ProjectWithCounts,
-  options?: { viewerCanWrite?: boolean },
+  options?: { viewerCanManageArchive: boolean },
 ): ProjectRecord => ({
   archivedAt: project.archivedAt?.toISOString() ?? null,
   id: parseProjectId(project.id),
@@ -66,7 +66,11 @@ export const mapProjectRecord = (
   ...(project.teams !== undefined
     ? { membershipManagedBySso: project.teams.some((team) => Boolean(team.externalTeamId)) }
     : {}),
-  ...(options?.viewerCanWrite !== undefined ? { viewerCanWrite: options.viewerCanWrite } : {}),
+  // List, directory and single-project refreshes replace each other's rows.
+  ...(options ? {
+    viewerCanManageArchive: options.viewerCanManageArchive,
+    viewerCanWrite: options.viewerCanManageArchive && !project.archivedAt,
+  } : {}),
   memberCount: project._count?.members ?? project.members?.length ?? 0,
   teamCount: project.team ? 1 : (project._count?.teams ?? project.teams?.length ?? 0),
   channelCount: project._count?.channels ?? project.channels?.length ?? 0,
@@ -271,7 +275,6 @@ export const listProjectsForUser = async (
   })
   return projects.map((project) => {
     const viewerIsMember = (project.members?.length ?? 0) > 0 || isMirroredUoaTeamMember(project, viewer)
-    const viewerCanWrite = !project.archivedAt && (viewer.isOrganizationAdmin || viewerIsMember)
-    return mapProjectRecord(project, { viewerCanWrite })
+    return mapProjectRecord(project, { viewerCanManageArchive: viewer.isOrganizationAdmin || viewerIsMember })
   })
 }

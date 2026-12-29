@@ -59,7 +59,7 @@
         "<strong>Správa</strong> → <strong>Lidé</strong> → <strong>Přehled</strong> v části <strong>Lidé a organizace</strong>: pokud čekají pozvánky, jejich řádek otevře Lidé na <strong>Nevyřízená pozvání</strong>."
       ],
       "after": [
-        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu."
+        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu. Pokud Nessie nenačte údaje o vašem přístupu k organizaci nebo seznam týmů, zvolte Zkusit znovu."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Pokud se v části <strong>Administrace</strong> → <strong>Lidé</strong> zobrazí <strong>Automatický přístup k týmu po přihlášení</strong>, můžete pomocí ověřené firemní e-mailové domény přidávat lidi do týmů při jejich přihlášení."
       ],
       "steps": [
-        "Jako administrátor organizace stiskněte <strong>Přidat doménu</strong> a zadejte doménu, kterou vaše organizace ovládá.",
+        "Jako správce organizace zadejte e-mailovou doménu, kterou organizace spravuje, například example.com. Zvolte <strong>Přidat doménu</strong>.",
         "Přidejte záznam TXT, který vám Nessie poskytne, do DNS. Stiskněte <strong>Zkontrolovat DNS nyní</strong> a potom proveďte kontrolu znovu nejdříve za deset minut.",
-        "Zvolte <strong>Týmy, do kterých se lidé přidají</strong>. Zapněte <strong>Automaticky přidávat lidi z [doména]</strong> a potvrďte volbou <strong>Zapnout a přidat lidi</strong>."
+        "Zvolte <strong>Týmy, do kterých se lidé přidají</strong>. Zapněte <strong>Automaticky přidávat lidi z [doména]</strong> a potvrďte volbou <strong>Zapnout a přidat lidi</strong>. Pokud se výběr týmů změní a potvrzovací okno se zavře, zkontrolujte týmy a zkuste to znovu."
       ],
       "after": [
         "Lidé se připojí jako členové vybraných týmů. Stávající členové, kteří odpovídají, se po zapnutí přidají na pozadí. Pozastavení pravidla zastaví přidávání nových lidí. Lidé, kteří se připojili dříve, si přístup ponechají."
@@ -111,7 +111,7 @@
       "steps": [
         "Otevřete projekt, pak <strong>Nastavení</strong> → <strong>Lidé</strong> a stiskněte <strong>Pozvat hosta</strong>. Nebo v <strong>Admin</strong> → <strong>Lidé</strong> stiskněte <strong>Pozvat lidi</strong> a zvolte <strong>Pozvat hosta</strong>.",
         "Zadejte jeho e-mailovou adresu a případně jméno.",
-        "Zaškrtněte projekty, ve kterých bude pracovat, a stiskněte <strong>Odeslat pozvání</strong>."
+        "Pokud se seznam nenačte, zkuste to znovu a před odesláním pozvánky zkontrolujte vybrané projekty. Zaškrtněte projekty, ve kterých bude pracovat, a stiskněte <strong>Odeslat pozvání</strong>."
       ],
       "after": [
         "Host vidí otevřené kanály projektu a soukromé kanály, do kterých ho přidáte. Chcete-li před ním něco skrýt, nastavte kanál nebo prostor dokumentů jako soukromý a hosta do něj nepřidávejte.",
@@ -137,7 +137,7 @@
       "title": "Vyberte správnou úroveň přístupu",
       "text": [
         "Ve Správě otevřete Lidé a nastavte výchozí přístup týmu k sekcím. V detailu člena můžete sekci povolit nebo zakázat jen jemu. Výchozí nastavení platí i pro nové členy. Dokumenty a kanály jsou dostupné vždy. Finance mají vlastní oprávnění.",
-        "Pomocí <strong>Role</strong> v části <strong>Členové</strong> změňte přístup v tomto týmu. Pomocí <strong>Role v organizaci</strong> v části <strong>Všichni v organizaci</strong> nastavte odpovědnosti pro celou organizaci. Dostupné role a akce závisí na vašich oprávněních."
+        "Pomocí <strong>Role</strong> v části <strong>Členové</strong> změňte přístup v tomto týmu. Pomocí <strong>Role v organizaci</strong> v části <strong>Všichni v organizaci</strong> nastavte odpovědnosti pro celou organizaci. Dostupné role a akce závisí na vašich oprávněních. Pokud se změnu nepodaří uložit, zobrazí se poslední uložená role a můžete to zkusit znovu."
       ],
       "items": [
         "<strong>Vlastník</strong> a <strong>Administrátor</strong> jsou správní role. Vlastníci a administrátoři organizace mohou spravovat organizaci a u hostované fakturace i její platby. Role pro správu týmu platí pro daný tým.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a přidejte své <strong>Party</strong>, <strong>Místa</strong> a <strong>Vozidla a místnosti</strong>. Vyplatí se je nastavit kvůli věcem, které používáte každý týden. Ostatní napište místo a vyberte lidi, až je budete potřebovat.",
-        "Stiskněte <strong>Směny</strong> a pak <strong>Nová směna</strong>. Dejte jí název a čas, vyberte partu nebo lidi a napište, kde je.",
-        "Přidejte, co ještě potřebuje. <strong>Cesta</strong> naplánuje cestu tam a zpět. <strong>Vozidla, místnosti a vybavení</strong> pro ni rezervuje dodávku. <strong>Projekt, úkol nebo zákazník</strong> ji propojí s prací. <strong>Opakovat</strong> ji nechá vracet se každý týden, nebo podle dnů práce a dnů volna.",
-        "Dokud plánujete, stiskněte <strong>Uložit jako koncept</strong>. Až je týden v pořádku, stiskněte nad ním <strong>Zveřejnit</strong> a všichni se dozvědí jednou.",
-        "Stejný týden zobrazíte podle <strong>Osoba</strong>, <strong>Parta</strong>, <strong>Projekt</strong>, <strong>Místo</strong> nebo <strong>Vozidlo nebo místnost</strong>. Směnu přesunete přetažením na jiný den nebo do jiného řádku. <strong>Kopírovat tento týden</strong> naplánuje dalších pár týdnů stejně."
+        "Stiskněte <strong>Směny</strong> a pak <strong>Nová směna</strong>. Dejte jí název a čas, vyberte partu nebo lidi a napište, kde je. V denním a měsíčním zobrazení se použije vybrané datum. V týdnu a seznamu se použije dnešek, pokud je vidět, jinak první zobrazený den.",
+        "Přidejte, co ještě potřebuje. <strong>Cesta</strong> naplánuje cestu tam a zpět. <strong>Vozidla, místnosti a vybavení</strong> pro ni rezervuje dodávku. <strong>Projekt, úkol nebo zákazník</strong> ji propojí s prací. <strong>Opakovat</strong> ji nechá vracet se každý týden, nebo podle dnů práce a dnů volna. Pokud se nenačtou všechny výsledky hledání zákazníků, zkuste to znovu nebo vyberte některého ze zobrazených zákazníků.",
+        "Dokud plánujete, stiskněte <strong>Uložit jako koncept</strong>. Až je týden v pořádku, stiskněte nad ním <strong>Zveřejnit</strong> a všichni se dozvědí jednou. Na webu uložíte koncept stisknutím klávesy Enter v názvu. Cesty zveřejníte ze směny. V obou směrech můžete změnit řidiče a vzdálenost, cestou tam čas a místo odjezdu a cestou zpět čas a místo příjezdu.",
+        "Stejný týden zobrazíte podle <strong>Osoba</strong>, <strong>Parta</strong>, <strong>Projekt</strong>, <strong>Místo</strong> nebo <strong>Vozidlo nebo místnost</strong>. Směnu přesunete přetažením na jiný den nebo do jiného řádku. <strong>Kopírovat tento týden</strong> naplánuje dalších pár týdnů stejně. Pokud se kopírování zastaví, zůstanou vybrané jen týdny, na které ještě nepřišla řada. Než znovu vyberete týden uvedený v upozornění, zkontrolujte, zda už v něm nejsou koncepty."
       ],
       "after": [
         "Nessie označí, co stojí za pozornost: někdo na dvou směnách naráz, pryč nebo mimo pracovní dobu, cesta, která je moc krátká, málo odpočinku, dodávka rezervovaná dvakrát, nebo málo lidí. Upozorní vás a nikdy vás nezastaví.",
         "Ten, kdo směnu naplánoval, se dozví, když na ní někdo nemůže. Pokud směně ještě chybí lidé, může kdokoli v týmu stisknout <strong>Převzít tuto směnu</strong>.",
-        "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>."
+        "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>.",
+        "Při každém otevření potvrzení pro odstranění opakované události nebo směny na webu je vybraný jen tento termín. Chcete-li odstranit i další termíny, vyberte je znovu.",
+        "V denním zobrazení se šipkami posunete o jeden den. Zveřejní se jen koncepty na daný den. Pokud se místo uloží, ale směna ne, nechte uložené místo vybrané a zkuste to znovu."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Každý si sám volí, co tým z jeho kalendáře uvidí: <strong>Názvy, místa a hosté</strong>, <strong>Názvy a místa</strong>, <strong>Jen obsazené časy</strong> nebo <strong>Nic</strong>. Tuhle volbu za něj nikdo změnit nemůže, ani vlastník nebo správce. Pracovní doba a volno se zobrazují vždy."
       ],
       "steps": [
-        "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Tým</strong>. Chcete-li vidět i svůj čas, stiskněte <strong>Nastavení</strong> a pak <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
+        "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Tým</strong>. Chcete-li vidět i svůj čas, stiskněte <strong>Nastavení</strong> a pak <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden. Účet můžete připojit, i když už si vedete kalendář v Nessie. Pokud se možnosti nenačtou, zkuste to tady znovu. Zobrazí se jen poskytovatelé, u kterých je povolený přístup ke kalendáři.",
         "Zvolte <strong>Den</strong>, <strong>Týden</strong> nebo <strong>Měsíc</strong>. Měsíc ukazuje, jak je každý den zaplněný a kdo je pryč: stisknutím dne uvidíte jeho hodiny. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
-        "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu.",
-        "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
-        "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+        "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu. Pokud se změna neuloží, zkuste znovu uložit nastavení uvedené v upozornění.",
+        "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>. Pokud není k dispozici žádný poskytovatel kalendáře, Nessie vás na to upozorní předem. V kalendáři jen pro čtení vidíte volné termíny, ale nemůžete v něm vytvářet schůzky.",
+        "Pro plánování schůzek povolte v tomto týmu změny jen u jednoho kalendáře Google nebo Outlook. Ještě před zadáním údajů o schůzce vám Nessie ukáže, co je potřeba nastavit. Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
       ],
       "after": [
         "Řádek, u kterého stojí <strong>Žádný připojený kalendář</strong>, <strong>Kalendář teď nejde přečíst</strong> nebo <strong>Neukazuje týmu ze svého kalendáře nic</strong>, se nikdy nepočítá jako volno. Toho člověka ale pozvat můžete.",
@@ -217,13 +219,13 @@
         "Událost bere čas jen lidem, které jmenuje. Pro firemní svátek zaškrtněte <strong>Všichni v týmu</strong>, u data, které je jen připomínka, nikoho nejmenujte. Nikomu se nic neposílá."
       ],
       "steps": [
-        "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a pak <strong>Kalendáře</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+        "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a pak <strong>Kalendáře</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>. Pokud se projekty nenačtou, zkuste to znovu. Pokud už váš projekt není dostupný, vyberte jiný nebo celý tým.",
         "Na <strong>Tým</strong> se kalendář objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce pod <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
         "Dejte události název a čas, přidejte lidi, kterým bere čas, a stiskněte <strong>Zveřejnit</strong>. Pro svátek zaškrtněte <strong>Tito lidé jsou pryč</strong>, aby se ukázali jako nepřítomní. Pro něco, co se vrací každý týden nebo měsíc, stiskněte <strong>Opakovat</strong>.",
         "Stiskněte událost a otevřete ji, pak stiskněte <strong>Změnit</strong> nebo <strong>Odebrat</strong>. V části <strong>Nastavení</strong> dá <strong>Přejmenovat</strong> kalendáři nový název, <strong>Odebrat</strong> ho odebere i s událostmi a <strong>Kdo je může měnit</strong> omezí týmový kalendář na pár lidí."
       ],
       "after": [
-        "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+        "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>. Pokud se Nessie nepodaří ověřit vaše účty kalendáře, zkuste to zde znovu."
       ]
     },
     "supervised": {

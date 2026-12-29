@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../lib/api-client'
+import { claimError } from '../../../lib/claimed-errors'
 import { useEnterLocalModelContext } from '../../../facades/local-inference/hooks'
 import { Notice } from '../../primitives/Notice'
+import { Input } from '../../shared/FormControls'
+import { FormField } from '../../shared/FormField'
 
 /** The protocol's local bound; the server refuses more. */
 const MAX_CONTEXT_TOKENS = 1_000_000
@@ -18,15 +21,13 @@ export function useLocalModelContext(option: AgentModelOption, onEntered: (optio
   const enter = useEnterLocalModelContext()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
-  const [failed, setFailed] = useState(false)
   const entered = option.localContextSource === 'entered' ? option.contextWindowTokens : undefined
   const tokens = Number(value)
   const valid = Number.isInteger(tokens) && tokens > 0 && tokens <= MAX_CONTEXT_TOKENS
   const save = () => {
-    if (!valid || !option.localInferenceHostId) return
-    setFailed(false)
+    if (enter.isPending || !valid || !option.localInferenceHostId) return
     enter.mutate({ hostId: option.localInferenceHostId, modelName: option.model, contextTokens: tokens }, {
-      onError: () => setFailed(true),
+      onError: claimError,
       onSuccess: () => {
         setEditing(false)
         onEntered({ ...option, contextWindowTokens: tokens, localContextSource: 'entered' })
@@ -34,20 +35,20 @@ export function useLocalModelContext(option: AgentModelOption, onEntered: (optio
     })
   }
   const change = () => { setValue(String(entered)); setEditing(true) }
-  return { t, enter, entered, editing, change, value, setValue, valid, save, failed }
+  const edit = (next: string) => {
+    if (enter.isError) enter.reset()
+    setValue(next)
+  }
+  return { t, enter, entered, editing, change, value, edit, valid, save }
 }
-
-export const needsLocalContext = (option: AgentModelOption) =>
-  option.source === 'local' && option.localContextSource !== 'reported' && !option.localCliEngine
 
 export const LocalModelContextField = ({ option, onEntered }: {
   option: AgentModelOption
   /** The same choice, now with its context, so the waiting save goes through. */
   onEntered: (option: AgentModelOption) => void
 }) => {
-  const { t, enter, entered, editing, change, value, setValue, valid, save, failed } =
+  const { t, enter, entered, editing, change, value, edit, valid, save } =
     useLocalModelContext(option, onEntered)
-  if (!needsLocalContext(option)) return null
   if (entered !== undefined && !editing) {
     return <p className="text-xs leading-5 text-[color:var(--tx3)]" data-testid="local-model-context-entered">
       {t('localInference.context.entered', { tokens: entered.toLocaleString() })}{' '}
@@ -57,23 +58,27 @@ export const LocalModelContextField = ({ option, onEntered }: {
     </p>
   }
   return <Notice data-testid="local-model-context" tone="warning">
-    <span className="grid gap-2">
+    <div className="grid gap-2">
       <span>{entered === undefined ? t('localInference.context.missing') : t('localInference.context.edit')}</span>
-      <label className="grid gap-1 text-sm">
-        <span>{t('localInference.context.label')}</span>
-        <input className="admin-input min-h-11!" inputMode="numeric" max={MAX_CONTEXT_TOKENS} min={1}
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={(event) => { if (event.key === 'Enter') save() }}
+      <FormField label={t('localInference.context.label')}
+        error={enter.isError ? t('localInference.context.failed') : undefined}
+        help={value && !valid ? t('localInference.context.invalid') : undefined}>
+        <Input className="min-h-11!" disabled={enter.isPending} inputMode="numeric" max={MAX_CONTEXT_TOKENS} min={1}
+          onChange={(event) => edit(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return
+            event.preventDefault()
+            if (!event.repeat) save()
+          }}
           placeholder="32768" step={1} type="number" value={value} />
-      </label>
-      {value && !valid ? <span className="text-xs">{t('localInference.context.invalid')}</span> : null}
-      {failed ? <span className="text-xs" role="alert">{t('localInference.context.failed')}</span> : null}
+      </FormField>
       <span>
-        <button className="admin-button admin-button-secondary" disabled={!valid || enter.isPending}
+        <button className="admin-button admin-button-secondary"
+          disabled={!valid || !option.localInferenceHostId || enter.isPending}
           onClick={save} type="button">
           {t('localInference.context.save')}
         </button>
       </span>
-    </span>
+    </div>
   </Notice>
 }

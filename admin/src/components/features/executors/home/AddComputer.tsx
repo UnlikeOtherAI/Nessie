@@ -38,11 +38,10 @@ const AddComputerSession = ({
       onKeepWaiting={flow.keepWaiting}
       onLookUpCode={flow.lookUpCode}
       onOtherCode={flow.forgetFound}
-      onShare={flow.share}
       open
+      sharing={flow.sharing}
       shell={shell}
       teamName={teamName}
-      users={flow.users}
     />
   )
 }

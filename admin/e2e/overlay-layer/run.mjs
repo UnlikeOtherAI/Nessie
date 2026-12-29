@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 import { composeKeyboardCase } from './compose-keyboard.mjs'
 import { webKeyboardCase } from './web-keyboard.mjs'
 
@@ -39,12 +40,14 @@ const TYPED = 'Typed before the push'
 
 const open = async (context, query = '') => {
   const page = await context.newPage()
+  await markFixtureStorage(page)
   page.setDefaultTimeout(15_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/overlay-layer/index.html${query ? `?${query}` : ''}`)
   await page.bringToFront()
   await page.locator('[data-ready="true"]').waitFor()
+  await checkFixtureStorage(page)
   return { errors, page }
 }
 

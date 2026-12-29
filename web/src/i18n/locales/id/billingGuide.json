@@ -11,7 +11,7 @@
     "steps": [
       "Sebagai pemilik atau admin organisasi, buka <strong>Kredit dan penagihan</strong>. Jika diminta, tetapkan <strong>Wilayah penagihan</strong>. Ini menetapkan mata uang dan tidak dapat diubah nanti.",
       "Periksa <strong>Paket Anda</strong> untuk melihat harga, apa yang ditagihkan secara terpisah, dan tindakan yang dapat Anda lakukan. Jika diminta <strong>Kursi yang akan dibeli</strong>, masukkan jumlah kursi sebelum melanjutkan.",
-      "Ikuti tindakan pembayaran yang tersedia untuk menambahkan kartu atau menyetujui pembayaran. Saat kembali, tunggu Nessie memeriksa pembayaran. Gunakan <strong>Periksa lagi</strong> jika perlu pemeriksaan lain."
+      "Ikuti tindakan pembayaran yang tersedia untuk menambahkan kartu atau menyetujui pembayaran. Saat kembali, tunggu Nessie memeriksa pembayaran. Gunakan <strong>Periksa lagi</strong> jika perlu pemeriksaan lain. Jika pemeriksaan gagal, petunjuk pembayaran sebelumnya akan hilang. Jika hanya pembaruan saldo yang gagal, konfirmasi pembayaran tetap terlihat."
     ],
     "after": [
       "Jika Anda menggunakan versi Nessie dari App Store, buka tim Anda di browser web untuk melakukan pembayaran."
@@ -41,6 +41,7 @@
     "title": "Penggunaan prabayar",
     "text": [
       "Kredit membayar pekerjaan terukur seperti AI dan browser cloud. Periksa <strong>Saldo kredit</strong> sebelum memulai pekerjaan berbayar. Nomor telepon memiliki langganan terpisah. Akun penyedia Anda sendiri dan model lokal memiliki pendanaannya masing-masing.",
+      "Jika token habis, pengelola penagihan dapat menambahkan kredit. Di versi App Store, pengelola penagihan dapat menghubungi dukungan dari pemberitahuan di obrolan.",
       "Saat kredit habis, pekerjaan yang memerlukan kredit dijeda. Gunakan <strong>Minta kredit</strong> jika tersedia untuk memberi tahu manajer penagihan, atau hubungi admin tim Anda. Setelah kredit tersedia, coba kembali tindakan tersebut sendiri."
     ]
   },

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCrmFixture } from './fixtures.mjs'
+import { verifyDirectoryRecovery } from './directory-recovery.mjs'
 
 const path = '/comms/businesses'
 
@@ -99,6 +100,9 @@ try {
   const admin = await startAdmin({ workspaceSources: true })
   try {
     await warmAdmin(browser, path)
-    for (const width of [1280, 390]) await walk(browser, width)
+    for (const width of [1280, 390]) {
+      await walk(browser, width)
+      await verifyDirectoryRecovery(browser, width)
+    }
   } finally { await admin.stop() }
 } finally { await browser.close() }

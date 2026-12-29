@@ -27,7 +27,8 @@
         "<strong>Liste</strong> – jeweils ein Ordner, mit Datum der Änderung, Größe und Art jedes Eintrags."
       ],
       "after": [
-        "Klicken oder tippen Sie einmal auf ein Dokument, um es aus dem Dokumentenbaum oder dem Menü <strong>Docs</strong> eines Projekts zu öffnen.",
+        "Klicken oder tippen Sie einmal auf ein Dokument, um es aus dem Dokumentenbaum oder dem Menü <strong>Docs</strong> eines Projekts zu öffnen. Wählen Sie einen Ordner über dem Dokumenttitel aus, um seinen Inhalt zu sehen.",
+        "Klicken Sie mit der rechten Maustaste auf einen Ordner in der ersten Spalte oder halten Sie ihn gedrückt, um sein Menü zu öffnen. Zum Aktualisieren der Spalte klicken Sie mit der rechten Maustaste auf eine freie Stelle darin.",
         "<strong>Sortieren</strong> ordnet einen Ordner nach Name, Änderungsdatum, Erstelldatum, Größe oder Art. Die Leiste unten zählt, was im Ordner liegt, und zeigt, wie viel vom Speicher Ihrer Organisation belegt ist."
       ]
     },
@@ -49,7 +50,7 @@
         "Lesen Sie die Angaben. Drücken Sie den Pfad neben <strong>Speicherort</strong>, um in diesen Ordner zu gehen, oder drücken Sie <strong>Teilen</strong>, um zu ändern, wer Zugriff hat."
       ],
       "items": [
-        "<strong>Art</strong>, <strong>Größe</strong>, <strong>Erstellt</strong> und <strong>Geändert</strong> beschreiben das Element. Ein Ordner zeigt zusätzlich, was er <strong>Enthält</strong>.",
+        "<strong>Art</strong>, <strong>Größe</strong>, <strong>Erstellt</strong> und <strong>Geändert</strong> beschreiben das Element. Ein Ordner zeigt zusätzlich, was er <strong>Enthält</strong>. Wenn der Ordner zu einem Ticket gehört, können Sie es hier öffnen.",
         "<strong>Auf dem Datenträger</strong> erscheint, wenn das Element mehr Speicher belegt als seine Größe, etwa weil frühere Versionen aufbewahrt werden.",
         "<strong>Freigabe</strong> sagt in einfachen Worten, wer es sehen kann.",
         "<strong>Suche</strong> zeigt <strong>Durchsuchbar</strong>, <strong>Indexierung…</strong> oder <strong>Suche wird vorbereitet…</strong>. Bei einem Ordner wird gezählt, was durchsuchbar ist, was noch indexiert wird und was nicht indexiert ist.",
@@ -61,7 +62,7 @@
       "title": "Zuletzt, Mit mir geteilt, Meine Dokumente, Tabellen, Agenten und Bereiche",
       "items": [
         "<strong>Zuletzt</strong> – was Sie und Ihr Team zuletzt bearbeitet haben, das Neueste zuerst.",
-        "<strong>Mit mir geteilt</strong> – Dokumente, die andere direkt mit Ihnen geteilt haben. Die Zahl daneben zählt sie.",
+        "<strong>Mit mir geteilt</strong> – Dokumente, die andere direkt mit Ihnen geteilt haben. Die Zahl daneben zählt sie. Klicken Sie unter „Zuletzt“ und „Mit mir geteilt“ mit der rechten Maustaste auf einen Eintrag oder halten Sie ihn gedrückt. So sehen Sie die verfügbaren Aktionen und können den Versionsverlauf lesen, ohne die Liste zu verlassen.",
         "<strong>Meine Dokumente</strong> – Ihre eigenen Dokumente. Nur Sie sehen sie und jede Person, mit der Sie sie teilen.",
         "<strong>Tabellen</strong> – Listen Ihres Teams mit einer Spalte für jede Angabe, getrennt von den Ordnern. Siehe <tables>Tabellen</tables>.",
         "<strong>Projekte</strong> – ein Ordner für jedes Projekt, in dem Sie sind. Alle im Projekt sehen ihn. Inhaber und Administratoren der Organisation können Projektordner im ausgewählten Team auch lesen, ohne dem Projekt beizutreten.",
@@ -77,7 +78,7 @@
       "steps": [
         "Öffnen Sie Dokumente und wählen Sie <strong>Neu</strong> → <strong>Bereich…</strong>, oder drücken Sie im Baum neben <strong>Bereiche</strong> auf <strong>+</strong>.",
         "Geben Sie ihm einen <strong>Namen</strong>.",
-        "Wählen Sie die <strong>Sichtbarkeit</strong>. <strong>Organisation</strong> öffnet den Bereich für alle im Team, <strong>Projekt</strong> für alle in einem Projekt. Bereiche mit <strong>Privat</strong> und <strong>Kanal</strong> sind nur für Sie und die Personen und Agenten offen, die Sie hinzufügen. Ein <strong>Team</strong>-Bereich öffnet sich außerdem für Agenten, die in den Kanälen des Teams arbeiten.",
+        "Wählen Sie die <strong>Sichtbarkeit</strong>. <strong>Organisation</strong> öffnet den Bereich für alle im Team, <strong>Projekt</strong> für alle in einem Projekt. Bereiche mit <strong>Privat</strong> und <strong>Kanal</strong> sind nur für Sie und die Personen und Agenten offen, die Sie hinzufügen. Ein <strong>Team</strong>-Bereich öffnet sich außerdem für Agenten, die in den Kanälen des Teams arbeiten. Wählen Sie bei der Sichtbarkeit „Projekt“ das Projekt aus, dessen Mitglieder Zugriff erhalten sollen.",
         "Setzen Sie den Haken bei allen <strong>Agenten</strong>, die darin lesen und schreiben dürfen sollen.",
         "Drücken Sie <strong>Bereich erstellen</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Ändern, wer in einem Bereich ist",
       "text": [
-        "Öffnen Sie den Bereich und drücken Sie <strong>Teilen &amp; Einstellungen</strong> (die Schieberegler-Schaltfläche in der Werkzeugleiste) oder wählen Sie <strong>Teilen &amp; Einstellungen…</strong> aus seinem Menü. Dort ändern Sie Namen, Beschreibung und Sichtbarkeit, fügen <strong>Personen mit Zugriff</strong> und <strong>Agenten mit Zugriff</strong> hinzu oder entfernen sie und schalten <strong>Bearbeiten einschränken</strong> ein, damit nur die aufgelisteten Personen etwas ändern können; alle anderen können weiterhin lesen. Jede Änderung wird sofort gespeichert."
+        "Öffnen Sie den Bereich und drücken Sie <strong>Teilen &amp; Einstellungen</strong> (die Schieberegler-Schaltfläche in der Werkzeugleiste) oder wählen Sie <strong>Teilen &amp; Einstellungen…</strong> aus seinem Menü. Dort ändern Sie Namen, Beschreibung und Sichtbarkeit, fügen <strong>Personen mit Zugriff</strong> und <strong>Agenten mit Zugriff</strong> hinzu oder entfernen sie und schalten <strong>Bearbeiten einschränken</strong> ein, damit nur die aufgelisteten Personen etwas ändern können; alle anderen können weiterhin lesen. Jede Änderung wird sofort gespeichert. Im Baum gelten Änderungen für den Bereich, dessen Menü Sie geöffnet haben, auch wenn Sie gerade einen anderen Bereich ansehen.",
+        "Wenn eine Änderung der Zugriffsrechte fehlschlägt, wird die vorherige Einstellung wiederhergestellt. Sie können dieselbe Änderung erneut versuchen. Wenn die Liste der Personen oder Agenten nicht geladen wird, können Sie gezielt diese Liste neu laden.",
+        "Wenn Sie einen Bereich bearbeiten können, wählen Sie in seinem Menü <strong>Löschen</strong>. Prüfen Sie vor dem Bestätigen den Ordnernamen. Der Bereich und sein gesamter Inhalt verschwinden für alle, die Zugriff hatten, aus „Dokumente“."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; ein Spreadsheet öffnet sich einsatzbereit. Bei einer Website oder einem Wireframe beschreiben Sie stattdessen, wofür Sie sie brauchen."
       ],
       "after": [
-        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören.",
+        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören. Wenn der Ordner nicht erstellt werden kann, bleibt der Name im Feld. Sie können es erneut versuchen oder abbrechen.",
         "Eine Tabelle wird nicht im Ordner gespeichert: Sie öffnet sich unter <strong>Tabellen</strong>, und eine im Ordner eines Projekts angelegte Tabelle gehört zu diesem Projekt."
       ]
     },
     "write": {
       "title": "Ein Dokument schreiben und veröffentlichen",
       "steps": [
-        "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>.",
-        "Schreiben Sie. In einem vorhandenen Dokument werden Ihre Änderungen beim Tippen gespeichert.",
-        "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden."
+        "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>. Screenreader erkennen den gespeicherten Text als Dokument und beim Bearbeiten als Textfeld.",
+        "Schreiben Sie. In einem vorhandenen Dokument werden Ihre Änderungen beim Tippen gespeichert. Geben Sie vor dem Abschluss der Bearbeitung einen Titel mit 1 bis 240 Zeichen ein. Ein Versionskommentar darf bis zu 1.000 Zeichen enthalten. Speichert jemand anderes zuerst, warten Sie, bis die Änderungen geladen sind. Versuchen Sie es bei Bedarf erneut. Der Dokumenttitel wird auch im Ordner aktualisiert.",
+        "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden. Scheitert das abschließende Speichern, bleibt der Editor geöffnet und Sie können es erneut versuchen."
       ],
       "items": [
         "Du kannst gewöhnliche Dokumente im Bereich Dokumente eines eigenen Agenten veröffentlichen. Dabei gelten die Freigaberegeln deiner Organisation. Öffne im Gespräch die Freigabekarte, um zu sehen, ob die geprüfte Version veröffentlicht wurde. Wenn sich das Dokument geändert hat oder dein Zugriff geendet hat, erklärt die Karte, warum die Veröffentlichung gestoppt wurde. Prüfe das Dokument und deinen Zugriff, bevor du eine neue Prüfung anforderst.",
         "<strong>Entwürfe.</strong> Ein Dokument mit der Markierung <strong>Entwurf</strong> ist noch nicht veröffentlicht. Die Suche findet es erst, wenn es veröffentlicht ist. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert.",
         "<strong>Labels.</strong> Tippen Sie Labels unter den Text; ein Komma oder Leerzeichen macht jedes zu einem Schlagwort, über das Sie Dokumente finden.",
-        "<strong>Verknüpfungen zwischen Dokumenten.</strong> Tippen Sie <strong>[[</strong> und den Anfang eines Titels, um ein anderes Dokument zu verlinken. Gibt es es noch nicht, bietet Nessie an, es anzulegen. Ein Dokument listet unter <strong>Verlinkt von</strong> die Dokumente auf, die auf es verweisen.",
+        "<strong>Verknüpfungen zwischen Dokumenten.</strong> Tippen Sie <strong>[[</strong> und den Anfang eines Titels, um ein anderes Dokument zu verlinken. Gibt es das Dokument noch nicht, bietet Nessie an, es anzulegen. Ein Dokument listet unter <strong>Verlinkt von</strong> die Dokumente auf, die auf es verweisen. Mit Esc schließen Sie die Vorschläge und behalten den eingegebenen Text.",
         "<strong>Seitenassistent.</strong> Die Schaltfläche <strong>Seitenassistent</strong> oben rechts öffnet einen Agenten neben dem Dokument. Er liest das Dokument, auf dem Sie sich befinden, und kann es für Sie bearbeiten, über dasselbe Bearbeiten und Speichern, das Sie verwenden."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheet-Dateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einem Spreadsheet, das Sie bearbeiten können. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textdateien.</strong> Öffnen Sie eine Markdown-Datei und drücken Sie <strong>Bearbeiten</strong>, um sie zu ändern. Eine HTML-Datei öffnet sich mit ihrem Code und der Seite, beschrieben unter <websiteCode>dem Code der Seite</websiteCode>.",
         "<strong>Eine neue Dateiversion.</strong> Wenn Sie eine Datei in einer anderen App bearbeiten, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete Datei. Link und Versionsverlauf bleiben erhalten.",
-        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben. Sie können die ZIP-Datei für einen späteren Download aufbewahren. Das ursprüngliche Archiv bleibt auch nach dem Entpacken erhalten."
+        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben. Sie können die ZIP-Datei für einen späteren Download aufbewahren. Das ursprüngliche Archiv bleibt auch nach dem Entpacken erhalten. Wenn das Archiv nicht geladen wird, versuchen Sie es im selben Dialog erneut."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Eine Excel-Datei Zeile für Zeile durcharbeiten",
       "text": [
-        "Wenn Sie eine .xlsx-Datei mit <strong>Hochladen…</strong> hochladen, wird sie zu einem Spreadsheet. Eine Excel-Datei, die noch eine Datei ist, etwa eine aus einer Unterhaltung gespeicherte, öffnet sich als <strong>Arbeitsmappenvorschau</strong>. Wählen Sie ein <strong>Tabellenblatt</strong> oder geben Sie eine Zahl bei <strong>Gehe zu Zeile</strong> ein und drücken Sie <strong>Los</strong>. Die Originaldatei bleibt unverändert."
+        "Wenn Sie eine .xlsx-Datei mit <strong>Hochladen…</strong> hochladen, wird sie zu einem Spreadsheet. Eine Excel-Datei, die noch eine Datei ist, etwa eine aus einer Unterhaltung gespeicherte, öffnet sich als <strong>Arbeitsmappenvorschau</strong>. Wählen Sie ein <strong>Tabellenblatt</strong> oder geben Sie eine Zahl bei <strong>Gehe zu Zeile</strong> ein und drücken Sie <strong>Los</strong>. Die Originaldatei bleibt unverändert.",
+        "Ein neuer Versuch nach einem vorübergehenden Ladefehler öffnet dasselbe Arbeitsblatt in derselben Zeile. Auch aus einem leeren Bereich kannst du zu einer anderen Zeile springen. Zeigt ein Link über die letzte Zeile hinaus, führt dich Zurück zur letzten Seite."
       ],
       "steps": [
         "Drücken Sie <strong>Zeilen verarbeiten</strong>, um einen Stapelauftrag einzurichten, der die Datei abarbeitet. Siehe <taskSets>Stapelaufträge</taskSets>.",
-        "Drücken Sie <strong>Fortschritts-Spreadsheet verknüpfen</strong> und wählen Sie das Spreadsheet, in dem Ihre Agenten ihre Recherche festhalten. Das erste Tabellenblatt braucht die Spalten <strong>Quellzeile</strong> und <strong>Recherchestatus</strong>, und es braucht eine gespeicherte Version. Sie brauchen die Berechtigung, die Datei zu bearbeiten.",
-        "Drücken Sie <strong>Fortschritt aktualisieren</strong>, um die neueste gespeicherte Version zu lesen. Die Vorschau zeigt den Status neben jeder Zeile."
+        "Drücken Sie <strong>Fortschritts-Spreadsheet verknüpfen</strong> und wählen Sie das Spreadsheet, in dem Ihre Agenten ihre Recherche festhalten. Das erste Tabellenblatt braucht die Spalten <strong>Quellzeile</strong> und <strong>Recherchestatus</strong>, und es braucht eine gespeicherte Version. Sie brauchen die Berechtigung, die Datei zu bearbeiten. Wenn Sie in der Webanwendung den Bereich wechseln, wählen Sie vor dem Verknüpfen eine Tabelle aus dem neuen Bereich aus.",
+        "Drücken Sie <strong>Fortschritt aktualisieren</strong>, um die neueste gespeicherte Version zu lesen. Die Vorschau zeigt den Status neben jeder Zeile. Der Fortschritt wird nur auf dem verknüpften Arbeitsblatt angezeigt. Wählen Sie auf diesem Tabellenblatt <strong>Fortschritts-Spreadsheet verknüpfen</strong> und dann <strong>Verknüpfung aufheben</strong>. Das geht auch, wenn das Spreadsheet nicht verfügbar ist. Wenn sich die Datei geändert hat, öffne sie erneut und prüfe die Verknüpfung, bevor du es noch einmal versuchst. Wenn im Web ein Fehler auftritt, kehrst du mit Escape zum Arbeitsblatt zurück."
       ],
       "items": [
         "<strong>Quellzeile</strong> ist die Zeilennummer in der ursprünglichen Excel-Datei, wobei die Kopfzeile als Zeile 1 zählt.",
         "<strong>Recherchestatus</strong> akzeptiert Nicht begonnen, In Recherche, Abgeschlossen, Duplikat, Erneut versuchen, Blockiert oder Übersprungen.",
-        "<strong>Kommentierte Kopie herunterladen</strong> speichert die Werte des Tabellenblatts mit dem hinzugefügten Fortschritt. Formatierung, Formeln und andere Tabellenblätter bleiben im Original-Download.",
+        "<strong>Kommentierte Kopie herunterladen</strong> speichert die Werte des Tabellenblatts mit dem hinzugefügten Fortschritt. Formatierung, Formeln und andere Tabellenblätter bleiben im Original-Download. Falls der Download fehlschlägt, kehre zum verknüpften Arbeitsblatt zurück und versuche es erneut.",
         "Eine CSV-, TSV-, SQLite-, JSON- oder JSONL-Datei hat unter <strong>Weitere Dateiaktionen</strong> den Eintrag <strong>Mit Stapelauftrag verarbeiten</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Der Code der Seite und vorhandene Seiten",
       "text": [
         "Eine Website besteht hier aus einer einzigen HTML-Datei. <strong>Code</strong> zeigt ihr HTML in einem Editor, und <strong>Nebeneinander</strong> zeigt Code und Seite zusammen, wobei sich die Seite beim Tippen aktualisiert.",
-        "Laden Sie eine HTML-Datei hoch, um an einer vorhandenen Seite zu arbeiten. Um sie durch eine überarbeitete Fassung zu ersetzen, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong>. Link und Versionsverlauf bleiben erhalten.",
+        "Laden Sie eine HTML-Datei hoch, um an einer vorhandenen Seite zu arbeiten. Um sie durch eine überarbeitete Fassung zu ersetzen, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong>. Link und Versionsverlauf bleiben erhalten. Wenn die HTML-Datei im Browser nicht lädt, klicke auf <strong>Erneut versuchen</strong>. Du kannst dabei auf derselben Seite bleiben.",
         "Wenn andere die Datei geöffnet haben, erscheinen ihre Profilbilder in der Leiste darüber, zusammen mit dem Namen aller, die sie gerade ändern, auch des Agenten. Ihre Änderungen erscheinen, sobald sie gespeichert sind.",
         "Wenn zwei Personen dieselbe Stelle bearbeiten, pausiert das automatische Speichern. Prüfen Sie beide Änderungen in der Codeansicht und versuchen Sie erneut zu speichern."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Zu einer früheren Version zurückkehren",
       "steps": [
-        "Öffnen Sie das Menü des Dokuments und wählen Sie <strong>Versionsverlauf</strong>, oder drücken Sie die Uhr-Schaltfläche unten in einem geöffneten Dokument.",
+        "Öffnen Sie das Menü des Dokuments und wählen Sie <strong>Versionsverlauf</strong>, oder drücken Sie die Uhr-Schaltfläche unten in einem geöffneten Dokument. Falls der Verlauf nicht geladen wird, können Sie es im selben Bereich erneut versuchen. Im Dokumentenbaum können Sie den Versionsverlauf eines anderen Dokuments ansehen, ohne das aktuelle zu schließen.",
         "Wählen Sie eine Version. Die beiden Spalten zeigen, was sie enthielt und was das Dokument jetzt sagt, mit markierten Unterschieden.",
         "Drücken Sie <strong>Als neue Version wiederherstellen</strong>, um sie zurückzuholen. Der aktuelle Text bleibt ebenfalls im Verlauf, sodass nichts verloren geht."
       ],
       "after": [
-        "<strong>Diese Version benennen…</strong> im Bearbeitungsmenü eines Dokuments gibt der aktuellen Version einen Namen, damit die Liste auch einen Monat später noch Sinn ergibt. Der Verlauf einer Datei lässt Sie jede frühere Version herunterladen."
+        "<strong>Diese Version benennen…</strong> im Bearbeitungsmenü eines Dokuments gibt der aktuellen Version einen Namen, damit die Liste auch einen Monat später noch Sinn ergibt. Der Verlauf einer Datei lässt Sie jede frühere Version herunterladen. Falls der Download fehlschlägt, versuchen Sie es bei derselben Version erneut. Das Namensfeld ist anfangs immer leer. Wenn Sie es leer lassen, verwendet Nessie einen Standardnamen in Ihrer Sprache."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Ein Dokument aus Meine Dokumente teilen",
       "steps": [
         "Klicken Sie mit der rechten Maustaste auf das Dokument, die Datei oder den Ordner und wählen Sie <strong>Teilen</strong>.",
-        "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person.",
-        "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann.",
+        "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann. Bei einem Fehler wählen Sie „Zugriff erneut prüfen“ oder „Link erneut prüfen“. Die ausgewählte Person erhält sofort Zugriff.",
+        "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person. Suchen Sie nach Namen unter allen Personen im ausgewählten Team, die Sie hinzufügen können.",
         "Drücken Sie <strong>Fertig</strong>. Sie sieht es sofort unter <strong>Mit mir geteilt</strong>; niemand muss es genehmigen."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Einen Link senden",
       "text": [
-        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Die empfangende Person muss sich anmelden und bereits Zugriff haben."
+        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Die empfangende Person muss sich anmelden und bereits Zugriff haben. Warten Sie vor dem Einfügen auf die Bestätigung, dass der Link kopiert wurde."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Klicken Sie mit der rechten Maustaste auf ein beliebiges Dokument oder einen Ordner – oder drücken Sie dessen <strong>⋯</strong>-Schaltfläche, oder halten Sie auf einem Touchscreen gedrückt – für das Menü."
       ],
       "items": [
-        "<strong>Umbenennen</strong> (F2) ändert den Namen direkt an Ort und Stelle.",
+        "<strong>Umbenennen</strong> (F2) ändert den Namen direkt an Ort und Stelle. Wenn das Umbenennen fehlschlägt, bleibt der neue Name im Feld. Sie können es erneut versuchen oder abbrechen. Sie können einen Ordner auch in seinen Einstellungen umbenennen.",
         "<strong>Verschieben nach…</strong> öffnet eine Ordnerauswahl. Sie können Einträge auch auf einen Ordner ziehen. Würde das Verschieben ändern, wer es sehen kann, sagt Nessie Ihnen, wer es danach sieht, und fragt vorher nach.",
         "<strong>Löschen</strong> fragt bei einem einzelnen Dokument oder einem kleinen Ordner einmal nach. Beim Löschen eines Ordners mit mehr Inhalt oder mehrerer Einträge gleichzeitig wird ein zweites Mal gefragt, weil dabei alles darin für alle gelöscht wird. Löschen lässt sich nicht rückgängig machen."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Ein Dokument in einem eigenen Fenster öffnen",
       "text": [
-        "In der <desktop>Nessie-Desktop-App</desktop> bekommt ein geöffnetes Dokument oder eine Datei ein eigenes Fenster, das seinen Namen trägt. Es hat dieselben Anhänge, denselben Versionsverlauf, dieselben Kommentare und denselben Editor, aber ohne die Seitenleiste. Im Browser öffnen sich Dokumente neben Ihren Ordnern."
+        "In der <desktop>Nessie-Desktop-App</desktop> bekommt ein geöffnetes Dokument oder eine Datei ein eigenes Fenster, das seinen Namen trägt. Es hat dieselben Anhänge, denselben Versionsverlauf, dieselben Kommentare und denselben Editor, aber ohne die Seitenleiste. Im Browser öffnen sich Dokumente neben Ihren Ordnern. Öffnen Sie Ordner in der Desktop-App über das Hauptfenster."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "In den Telefon-Apps öffnet sich das Teilen-Menü, in dem du wählst, wohin die Datei gespeichert oder gesendet wird. Im Browser wird die Datei über dessen Downloadfunktion gespeichert."
       ],
       "after": [
+        "Wenn der Download im Browser fehlschlägt, klicke in der geöffneten Datei erneut auf <strong>Herunterladen</strong>.",
         "Die Telefon-Apps laden höchstens 60 MiB auf einmal herunter. Für mehr verwende einen Browser."
       ]
     },

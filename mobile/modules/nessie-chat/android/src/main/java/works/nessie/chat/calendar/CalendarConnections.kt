@@ -7,6 +7,12 @@ import org.json.JSONObject
 import java.util.UUID
 import works.nessie.ui.*
 
+internal fun offeredCalendarProviders(providers: JSONObject?): List<String> =
+    providers?.rows("providers").orEmpty().filter {
+        it.optBoolean("available") && it.text("provider") in setOf("google", "microsoft") &&
+            AppsConsent.approved(it, "calendar.read")
+    }.map { it.text("provider") }
+
 @Composable
 internal fun CalendarConnections(
     session: PageSession, accounts: List<JSONObject>, actions: PageActions, focus: (String) -> Unit,
@@ -14,9 +20,7 @@ internal fun CalendarConnections(
     fun t(key: String) = session.copy.text("ClientsCalendar", key)
     val authorization = LocalClientsAccountAuthorization.current
     val providers = readPage("calendar-providers", actions.version) { session.get("/api/v1/comms/providers") }
-    val offered = providers.value?.rows("providers").orEmpty().filter {
-        it.optBoolean("available") && it.text("provider") in setOf("google", "microsoft")
-    }
+    val offered = offeredCalendarProviders(providers.value)
 
     fun connect(provider: String, account: String?) {
         if (provider !in setOf("google", "microsoft")) return
@@ -60,8 +64,7 @@ internal fun CalendarConnections(
         }
         if (accounts.isEmpty() && providers.value != null) {
             PageNote(t(if (offered.isEmpty()) "yours.noProvider" else "yours.notConnected"))
-            offered.forEach { entry ->
-                val provider = entry.text("provider")
+            offered.forEach { provider ->
                 PageButton(t(if (provider == "google") "yours.connectGoogle" else "yours.connectMicrosoft"),
                     actions.busy == null) { connect(provider, null) }
             }

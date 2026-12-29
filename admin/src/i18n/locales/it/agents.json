@@ -379,6 +379,8 @@
       "noMatches": "Nessuno strumento corrisponde a “{{query}}”.",
       "enableSection": "Attiva tutti gli strumenti della sezione {{section}}",
       "disableSection": "Disattiva tutti gli strumenti della sezione {{section}}",
+      "enableEditable": "Attiva gli strumenti della sezione {{section}} che puoi modificare",
+      "disableEditable": "Disattiva gli strumenti della sezione {{section}} che puoi modificare",
       "sectionState": "{{enabled}} strumenti su {{total}} attivi nella sezione {{section}}"
     },
     "model": "Modello",
@@ -661,6 +663,7 @@
     "schedule": "la pianificazione",
     "scheduleCreateFailed": "Impossibile creare la pianificazione.",
     "scheduleChannel": "Canale",
+    "scheduleHoursError": "Inserisci meno di 100.000 ore. Dopo l’arrotondamento, l’intervallo deve essere di almeno un minuto.",
     "scheduleEveryHours": "Ogni (ore)",
     "scheduling": "Pianificazione…",
     "scheduledTriggerDescription": "Esegue questo modello di attività secondo la pianificazione ricorrente.",

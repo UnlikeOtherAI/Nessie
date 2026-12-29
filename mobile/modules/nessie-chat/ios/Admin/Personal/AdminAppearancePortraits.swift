@@ -34,8 +34,10 @@ struct AdminAppearancePortraits: View {
         failure: adminText("settings.portraits.loadFailed"), load: read
       ) { data in
         level(data["level"], organisationStyle: data["organisation"])
-        if canManage && teamScope == "team" { organisation(data["organisation"]) }
-        if canManage { redraw(data["redraw"]) }
+        if canManage && teamScope == "team" {
+          organisation(data["organisation"])
+          redraw(data["redraw"])
+        }
       }
       AdminPersonalProblem(message: runner.error)
     }
@@ -52,7 +54,7 @@ struct AdminAppearancePortraits: View {
     let level = adminSetting(try await session.get(path(teamScope)), adminPortraitKey)
     var organisation = ChatValue.null
     var redraw = ChatValue.null
-    if canManage {
+    if canManage && teamScope == "team" {
       organisation = adminSetting(try await session.get(path("organization")), adminPortraitKey)
       redraw = (try? await session.get(adminRedrawPath)) ?? .null
     }

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep the Threads inbox up to date",
+  "changes": [
+    "Threads now clears old cards when you read all replies on another device. When new replies change the order, Load more continues from the refreshed list."
+  ]
+}

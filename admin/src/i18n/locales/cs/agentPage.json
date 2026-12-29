@@ -76,14 +76,16 @@
   "activity": {
     "conversations": "Konverzace",
     "failedRuns": "Úkoly, které selhaly",
-    "helpersStarted": "Pomocníci to začalo",
+    "helpersStarted": "Pomocníci, které spustil",
+    "helpersUnavailable": "Pomocníky, které agent spustil, se nepodařilo načíst.",
+    "loadingHelpers": "Načítání pomocníků…",
     "loadingMessages": "Načítání zpráv…",
     "loadingMessagesLabel": "Načítání zpráv",
     "messageDetails": "Podrobnosti zprávy (technické)",
-    "messagePageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
+    "messagePageUnavailable": "Tuto stránku zpráv se nepodařilo načíst.",
     "noVisibleMessages": "Na této stránce nejsou žádné viditelné zprávy",
     "restartNewest": "Začít znovu od nejnovějších",
-    "toolLog": "Protokol nářadí (technický)",
+    "toolLog": "Protokol nástrojů (technický)",
     "visibleMessageOne": "Na této stránce je viditelná {{count}} zpráva",
     "visibleMessages": "Na této stránce je viditelných {{count}} zpráv"
   },
@@ -171,10 +173,12 @@
   },
   "errors": {
     "createFailed": "Agenta se nepodařilo vytvořit.",
+    "levelsLoadFailed": "Úrovně modelů se nepodařilo načíst.",
     "modelsLoadFailed": "Modely AI nelze načíst.",
     "modelsUnconfigured": "Na tomto Nessie ještě nejsou nastaveny modely umělé inteligence. Připojí je správce.",
     "modelsUnreachable": "Modely AI se nepodařilo získat. Zkuste to znovu za chvíli.",
     "modelsUnreadable": "Modely AI nebylo možné přečíst. Zkuste to znovu za chvíli.",
+    "privateModelsLoadFailed": "Vaše osobní modely se nepodařilo načíst.",
     "saveFailed": "Změny se nepodařilo uložit."
   },
   "header": {

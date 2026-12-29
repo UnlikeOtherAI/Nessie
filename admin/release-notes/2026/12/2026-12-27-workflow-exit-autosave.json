@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the last edit when leaving a workflow",
+  "changes": [
+    "When you leave a saved workflow in the web designer, Nessie sends any pending edit. If another save is still in progress, the last change follows it.",
+    "If a connection problem interrupts a save, Retry saves the workflow without starting a test run. Nessie still checks for changes from other editors.",
+    "On iOS, the timer that waits for a pause in typing no longer cancels the save it starts."
+  ]
+}

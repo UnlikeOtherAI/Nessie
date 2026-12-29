@@ -5,7 +5,8 @@
       "text": [
         "Þegar þú opnar Nessie-vistfang teymisins byrjarðu í <strong>Channels</strong>. Notaðu leiðsögnina vinstra megin í tölvu eða flipana neðst í síma til að fara milli svæða. Í símavafra skaltu athuga <strong>More</strong> ef flipi sést ekki.",
         "Farðu aftur í <strong>Channels</strong> til að <conversations>halda áfram með samtal</conversations>, opnaðu <strong>Projects</strong> til að <projects>finna verkefni</projects> eða opnaðu <strong>Docs</strong> til að <documents>finna skrá</documents>.",
-        "Notaðu <strong>Recent channels</strong> til að hoppa aftur í samtal sem þú heimsóttir. Í tölvu skaltu nota <strong>Back</strong> og <strong>Forward</strong> í efstu stikunni til að rekja aftur hvar þú hefur verið."
+        "Notaðu <strong>Recent channels</strong> til að hoppa aftur í samtal sem þú heimsóttir. Í tölvu skaltu nota <strong>Back</strong> og <strong>Forward</strong> í efstu stikunni til að rekja aftur hvar þú hefur verið.",
+        "Þegar þú skiptir um síðu í vefútgáfunni hættir Nessie við tilkynningu til skjálesarans um titil fyrri síðunnar ef hún er enn í bið. Ef nýja síðan er enn að hlaðast bíður Nessie þar til fyrirsögnin birtist áður en hún er lesin upp."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "<strong>Alerts</strong>-bjallan sýnir það sem þarfnast athygli þinnar, svo sem að þú sért nefnd(ur), boð og beiðnir um samþykki. Í tölvu skaltu velja hana í efstu stikunni til að sjá nýlegar tilkynningar og velja síðan <strong>Show all</strong> fyrir allan listann. Í síma skaltu fara í <strong>Channels</strong> og ýta á bjölluna í hausnum til að opna listann."
       ],
       "items": [
-        "Opnaðu tilkynningu til að merkja hana sem lesna og fara í atriðið sem hún vísar til.",
-        "Veldu <strong>Unread only</strong> á <strong>Alerts</strong>-síðunni til að sjá það sem eftir er. Veldu <strong>Mark all read</strong> til að hreinsa allar ólesnar tilkynningar saman."
+        "Opnaðu tilkynningu til að merkja hana sem lesna og fara í atriðið sem hún vísar til. Ef ekki er hægt að merkja tilkynningu sem lesna í iOS-forritinu skaltu reyna aftur með hnappinum fyrir neðan hana. Ef tilkynning er enn ólesin eftir villu á Android geturðu reynt aftur við hlið hennar án þess að opna tengilinn aftur.",
+        "Veldu <strong>Unread only</strong> á <strong>Alerts</strong>-síðunni til að sjá það sem eftir er. Veldu <strong>Mark all read</strong> til að hreinsa allar ólesnar tilkynningar saman. Þegar þú skiptir um síu birtast nýjustu tilkynningarnar fyrst. Þegar þú merkir allar tilkynningar sem lesnar fer listinn yfir ólesnar tilkynningar aftur á fyrstu síðu. Ef þú sérð ólesnar tilkynningar geturðu merkt þær allar sem lesnar þótt fjöldinn sjáist ekki. Ef það tekst ekki skaltu reyna aftur á sama lista."
       ],
       "after": [
+        "Ef þú lest allar tilkynningar á fyrri síðu í öðru tæki sýnir Nessie á vefnum nýjustu ólesnu tilkynningarnar. Í farsímaforritinu hverfa nýlegar tilkynningar sem þú last í öðru tæki af listanum yfir ólesnar tilkynningar þegar hann er uppfærður. Ef ekki tekst að hlaða fleiri tilkynningum, þráðum eða loknum kveikjum á Android skaltu reyna aftur neðst á listanum. Þú heldur þínum stað.",
         "Ólesin samtöl og svör finnurðu í <inbox>Innhólfi</inbox> efst í <strong>Rásum</strong>. Sjá <conversations>lesa og stjórna samtölum</conversations> um stýringarnar, eða <settings>Þínar stillingar</settings> um tilkynningar."
       ]
     },

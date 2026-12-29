@@ -22,11 +22,13 @@ const senders = [
   { id: 'studio', address: 'studio@example.invalid', label: 'Studio', privateMailbox: false, signatureAccountId: 'mailbox:studio' },
   { id: 'own', address: 'jamie@example.invalid', label: 'Jamie', privateMailbox: true, signatureAccountId: 'mailbox:own' },
 ]
-let items, versions, sent, keys
+let items, versions, sent, keys, confirmed, refuseEdits
 
 function reset() {
   versions = []
   sent = []
+  confirmed = []
+  refuseEdits = false
   keys = new Map()
   items = [[FIRST, 'Alex Morgan'], ['a0000000-0000-4000-8000-000000000002', 'Sam Lee']].map(([id, name]) => {
     const [first] = name.split(' ')
@@ -76,6 +78,7 @@ function answer(method, [id, action, number], body) {
   if (body.idempotencyKey && keys.get(body.idempotencyKey) === item.revision) return item
   if (body.expectedRevision !== item.revision) throw new Refusal(409, 'OUTBOX_REVISION_CONFLICT')
   if (method === 'PATCH') {
+    if (refuseEdits) throw new Refusal(503, 'UNAVAILABLE')
     save(item, body.message)
   } else {
     sent.push({ id, action, message: body.message, endpointId: item.endpointId })
@@ -92,7 +95,8 @@ function answer(method, [id, action, number], body) {
 
 function respond(method, path, body) {
   if (path === '/__reset') reset()
-  if (path.startsWith('/__')) return { items, versions, sent }
+  if (path === '/__refuse-edits') refuseEdits = true
+  if (path.startsWith('/__')) return { items, versions, sent, confirmed }
   if (path === '/api/auth/me') return { user: { displayName: 'Jamie Hart' }, auth: { providerType: 'password' } }
   if (/^\/api\/v1\/identity\/accounts\/.+\/signature$/u.test(path)) return { enabled: true, canManage: true }
   const route = path.replace('/api/v1/comms', '')
@@ -114,6 +118,10 @@ function respond(method, path, body) {
   }
   if (route === '/outbox/requests/proofs') return { counts: { to_review: waiting.length } }
   if (route === '/outbox/items') return { items: waiting }
+  if (route === '/outbox/send-all' && method === 'POST') {
+    confirmed = body.confirmed ?? []
+    return { queued: confirmed.length, skipped: 0, pacing: 'mailbox', estimatedSeconds: 60 }
+  }
   if (route.startsWith('/outbox/items/')) return answer(method, route.split('/').slice(3), body)
   throw new Refusal(404, 'NOT_FOUND')
 }

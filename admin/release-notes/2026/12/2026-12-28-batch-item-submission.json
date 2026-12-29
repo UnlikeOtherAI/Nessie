@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep batch item details when adding an item fails",
+  "changes": [
+    "The Add item form stays open and locks its fields while Nessie saves the item.",
+    "If the save fails, you can correct the instructions, input or prerequisites and try again."
+  ]
+}

@@ -87,7 +87,7 @@
       "heading": "La connexion prouve une machine, et une personne la confirme",
       "twoSided": "La connexion est une preuve à deux côtés. Nessie Computer demande à Nessie un code d’appairage à huit chiffres, valable dix minutes et utilisable une seule fois ; Nessie ne conserve que ce qu’il faut pour retrouver cette tentative. L’expiration du code ne déconnecte pas un ordinateur déjà associé.",
       "machine": "Sur la machine, Nessie Computer génère une paire de clés Ed25519, la stocke dans un espace protégé par le système d’exploitation, réservé au propriétaire, et écrit la requête signée exacte sur le disque <em>avant</em> de faire le moindre appel réseau — ainsi, une réponse perdue peut être réessayée avec la même clé préparée, au lieu de connecter silencieusement deux fois. Nessie conserve la clé publique et son empreinte. Il ne conserve jamais la clé privée.",
-      "confirm": "Ouvrez <strong>Ajouter un ordinateur</strong> dans <strong>Ordinateurs</strong>, ou suivez <strong>Ouvrir Nessie pour terminer</strong> depuis l’application. Saisissez le code et vérifiez l’ordinateur et l’équipe affichés avant de connecter.",
+      "confirm": "Ouvrez <strong>Ajouter un ordinateur</strong> dans <strong>Ordinateurs</strong>, ou suivez <strong>Ouvrir Nessie pour terminer</strong> depuis l’application. Saisissez le code et vérifiez l’ordinateur et l’équipe affichés avant de connecter. Si le partage échoue, vous pouvez réessayer sans avoir à sélectionner de nouveau les personnes. La reconnexion conserve les droits d’accès existants. Pour les modifier, ouvrez l’onglet Personnes sur la page de l’ordinateur.",
       "lostKey": "Une machine qui perd sa clé ne peut pas récupérer son enregistrement. Elle est déconnectée puis reconnectée en tant que nouvel ordinateur. La rotation de clé, en revanche, est une transaction unique signée à la fois par l’ancienne clé et par la nouvelle."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Trouvez vos ordinateurs",
     "text": [
-      "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> › <strong>Ordinateurs</strong> ou ouvrez votre menu d’avatar et choisissez <strong>Paramètres</strong> › <strong>Vos ordinateurs</strong>. Si vous n’avez pas connecté d’ordinateur, vous arrivez sur l’onglet d’installation. Choisissez <strong>Ordinateurs</strong> pour voir les machines déjà partagées avec vous.",
-      "La liste montre le statut de chaque ordinateur, sa dernière apparition, comment vous pouvez l’utiliser et combien de sessions vous pouvez ouvrir. <strong>Vos</strong> identifie une machine que vous avez connectée. Un ordinateur partagé nomme son propriétaire, son équipe ou son projet là où vous avez accès à cette information."
+      "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> › <strong>Ordinateurs</strong> ou ouvrez votre menu d’avatar et choisissez <strong>Paramètres</strong> › <strong>Vos ordinateurs</strong>. Les ordinateurs partagés avec vous apparaissent au-dessus des étapes de configuration. Si la liste ne se charge pas, choisissez <strong>Réessayer</strong>.",
+      "La liste montre le statut de chaque ordinateur, sa dernière apparition, comment vous pouvez l’utiliser et combien de sessions vous pouvez ouvrir. <strong>Vos</strong> identifie une machine que vous avez connectée. Un ordinateur partagé nomme son propriétaire, son équipe ou son projet là où vous avez accès à cette information. Le menu de partage apparaît uniquement si vous pouvez gérer l’ordinateur."
     ],
     "items": [
-      "Ouvrez une ligne pour <strong>Vue d’ensemble</strong>, le statut de connexion de l’ordinateur et ce qu’il peut faire. Utilisez <strong>Sessions</strong> dans l’en-tête pour trouver les sessions sur vos ordinateurs.",
+      "Ouvrez une ligne pour consulter l’état de la connexion et les fonctions de l’ordinateur dans <strong>Vue d’ensemble</strong>. Sur la page de la liste, choisissez <strong>Sessions des ordinateurs</strong> pour voir toutes les sessions. Si les sessions suivantes ne s’affichent pas, choisissez <strong>Réessayer</strong> pour charger la page manquante. Quand il n’y a plus de nouvelle page à charger, le bouton disparaît et les sessions chargées restent visibles.",
       "Pour les ordinateurs d’un projet, ouvrez <strong>Paramètres</strong> › <strong>Ordinateurs</strong> de ce projet. Si une modification de dossier local nécessite votre approbation, utilisez <strong>Examiner les modifications</strong> au-dessus de la liste.",
-      "<strong>En ligne</strong> signifie que la machine est connectée. Vérifiez <strong>Personnes</strong> et <strong>Agents</strong> sur la page de l’ordinateur pour l’accès. Si la machine est <strong>Hors ligne</strong> ou <strong>Éteinte</strong>, suivez <recovery>Ramener un ordinateur en ligne</recovery>."
+      "<strong>En ligne</strong> signifie que la machine est connectée. Vérifiez <strong>Personnes</strong> et <strong>Agents</strong> sur la page de l’ordinateur pour l’accès. Si la machine est <strong>Hors ligne</strong> ou <strong>Éteinte</strong>, suivez <recovery>Ramener un ordinateur en ligne</recovery>.",
+      "Si la liste des sessions est vide, demandez à un agent qui a accès à l’ordinateur de démarrer une session. Si Nessie attend T3 Code, laissez T3 Code et Nessie Computer en cours d’exécution. Si vous filtrez par source, le message indiquant qu’il n’y a aucune session ne concerne que cette source."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Ouvrez l’ordinateur depuis <strong>Ordinateurs</strong>.",
       "Pour le renommer, appuyez sur le nom en haut de la page, saisissez le nouveau nom et confirmez. Seuls les administrateurs de l’ordinateur peuvent le renommer.",
       "Lisez <strong>En ce moment</strong> dans l’onglet <strong>Vue d’ensemble</strong> : l’état de l’ordinateur et le nombre de sessions en cours. <strong>Voir les sessions</strong> les ouvre.",
-      "Lisez <strong>Réglé dans Nessie</strong> pour voir le nom, <strong>Agents autorisés à l’utiliser</strong> et <strong>Qui peut l’utiliser</strong>. Les administrateurs peuvent les modifier avec <strong>Choisir les agents</strong> et <strong>Modifier</strong>.",
+      "Lisez <strong>Réglé dans Nessie</strong> pour voir le nom, <strong>Agents autorisés à l’utiliser</strong> et <strong>Qui peut l’utiliser</strong>. Les administrateurs peuvent les modifier avec <strong>Choisir les agents</strong> et <strong>Modifier</strong>. Si les paramètres d’accès ne se chargent pas, choisissez <strong>Réessayer</strong> pour voir quelles modifications ont été enregistrées.",
       "Lisez la partie intitulée <strong>Réglé sur</strong>, suivie du nom de l’ordinateur, pour ce qui a été autorisé sur la machine elle-même : <strong>Dossiers que les agents peuvent lire</strong>, <strong>Programmes que les agents peuvent lancer (outils en ligne de commande)</strong>, <strong>Applications que les agents peuvent utiliser</strong> et <strong>IA qui tourne sur cet ordinateur</strong>. Vous les modifiez dans Nessie Computer sur cette machine, et non dans Nessie ; seuls les administrateurs de l’ordinateur voient ces listes."
     ],
     "after": [
-      "Dans Nessie Desktop, l’ordinateur que vous utilisez propose aussi <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>."
+      "Dans Nessie Desktop, l’ordinateur que vous utilisez propose aussi <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>. Si l’état ne se charge pas, sélectionnez « <strong>Réessayer</strong> » pour le vérifier sans répéter l’action."
     ]
   },
   "activity": {

@@ -40,8 +40,30 @@ internal object AutoJMESPath {
 
     class Branch(val expression: String, val preview: String, val children: List<Branch>)
 
+    class SampleContext(val document: AutoValue, val outputs: Map<String, AutoValue>, val relative: Boolean)
+
+    /** Only step outputs are recorded. Never substitute one for a different input or a computed source. */
+    fun samples(outputs: Map<String, AutoValue>, source: AutoValue?): SampleContext? {
+        if (source == null || source.raw == "") {
+            val steps = outputs.mapValues { autoObject("output" to it.value) }
+            return SampleContext(autoObject("steps" to steps), outputs, false)
+        }
+        val token = (source.raw as? String)?.trim() ?: return null
+        if (!token.startsWith("{{") || !token.endsWith("}}")) return null
+        val parts = token.drop(2).dropLast(2).trim().split('.')
+        if (parts.size < 3 || parts[0] != "steps" || parts[2] != "output") return null
+        var value = outputs[parts[1]] ?: return null
+        for (key in parts.drop(3)) {
+            value = if (value.raw is List<*>) {
+                value.items.getOrNull(key.toIntOrNull() ?: return null) ?: return null
+            } else value.fields[key] ?: return null
+        }
+        return SampleContext(value, mapOf(parts[1] to value), true)
+    }
+
     /** What one earlier step gave, as a tree whose every line is the expression for it. */
-    fun tree(root: String, sample: AutoValue): Branch = branch(sample, quoted(root), 0)
+    fun tree(root: String, sample: AutoValue, relative: Boolean): Branch =
+        branch(sample, if (relative) "" else "steps." + quoted(root) + ".output", 0)
 
     private fun quoted(key: String): String =
         if (PLAIN.matches(key)) key else "\"" + key.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -52,10 +74,10 @@ internal object AutoJMESPath {
             value.raw is List<*> ->
                 value.items.take(40).mapIndexed { index, held -> branch(held, "$path[$index]", depth + 1) }
             else -> value.fields.toSortedMap().entries.take(40).map { (key, held) ->
-                branch(held, path + "." + quoted(key), depth + 1)
+                branch(held, if (path.isEmpty()) quoted(key) else path + "." + quoted(key), depth + 1)
             }
         }
-        return Branch(path, preview(value), children)
+        return Branch(path.ifEmpty { "@" }, preview(value), children)
     }
 
     private fun preview(value: AutoValue): String = when (val raw = value.raw) {
@@ -151,7 +173,11 @@ private class AutoJMESReader(private val text: String) {
             return Literal(AutoValue.parse(raw) ?: AutoValue(raw))
         }
         if (mark == '"') {
-            val name = AutoValue.parse("\"" + quoted(mark).replace("\"", "\\\"") + "\"")?.raw as? String
+            // quoted() already decodes escaped quotes. Only remaining JSON escapes need the platform reader.
+            val key = quoted(mark)
+            if (key.any { it < ' ' }) throw AutoJMESRefusal()
+            if ('\\' !in key) return Name(key, quoted = true)
+            val name = AutoValue.parse("\"" + key.replace("\"", "\\\"") + "\"")?.raw as? String
             return Name(name ?: throw AutoJMESRefusal(), quoted = true)
         }
         val two = text.substring(index, minOf(index + 2, text.length))

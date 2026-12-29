@@ -5,7 +5,10 @@ extension TicketStore {
   /// The labels the ticket wears, as its board names them.
   var heldLabels: [ChatValue] {
     if !isCreate { return held["labels"].items }
-    return held["labelIds"].items.map { id in labels.first { $0.id == id.text } ?? .object(["id": id]) }
+    return held["labelIds"].items.map { id in
+      labels.first { $0.id == id.text }
+        ?? .object(["id": id, "name": .string(ticketsText("taskLabels.unavailable"))])
+    }
   }
 }
 
@@ -18,6 +21,19 @@ struct TicketLabelField: View {
 
   private var worn: [ChatValue] { store.heldLabels }
 
+  private func lockReason(_ label: ChatValue) -> String? {
+    let mirror = store.held["externalLink"]
+    guard !mirror["sourceId"].text.isEmpty, label["external"].yes else { return nil }
+    let source = label["source"]
+    let foreign = !source["sourceId"].text.isEmpty && source["sourceId"].text != mirror["sourceId"].text
+    if foreign {
+      // An old, incompatible assignment can be removed but not added again.
+      if worn.contains(where: { $0.id == label.id }) { return nil }
+    } else if mirror["writeMode"].text != "read_only" { return nil }
+    let provider = ticketsProvider((foreign ? source : mirror)["provider"].text)
+    return ticketsText("taskLabels.ownedBy", ["provider": provider])
+  }
+
   var body: some View {
     NessieSection {
       NessieListRow(
@@ -29,7 +45,7 @@ struct TicketLabelField: View {
         chosen = Set(worn.map(\.id))
         choosing = true
       }
-      .disabled(!store.editable || store.writing)
+      .disabled(!store.editable || store.writing || !store.labelsReady)
       if let manage = store.manageBoard("labels") {
         NessieListRow(ticketsText("taskLabels.manage"), leading: .icon(.settings), accessory: .chevron) {
           manage()
@@ -43,21 +59,24 @@ struct TicketLabelField: View {
       if !worn.isEmpty {
         NessieChipStrip {
           ForEach(worn, id: \.id) { label in
-            NessieChip(label["name"].text, onRemove: store.editable ? { remove(label.id) } : nil)
+            let record = store.labels.first { $0.id == label.id } ?? label
+            let removable = store.editable && !store.writing && lockReason(record) == nil
+            NessieChip(label["name"].text, onRemove: removable ? { remove(label.id) } : nil)
           }
         }
       }
     }
     .nessieSheet(
       ticketsText("taskLabels.title"), isPresented: $choosing, size: .large,
-      confirm: NessieSheetAction(ticketsText("taskDescription.done"), disabled: store.writing) {
+      confirm: NessieSheetAction(ticketsText("taskDescription.done"), disabled: store.writing || !store.editable) {
         choosing = false
         Task { await store.setLabels(Array(chosen)) }
       }
     ) {
       TicketOptionSheet(
         options: store.labels, chosen: $chosen, emptyTitle: projectsText("labelSettings.empty"),
-        create: store.editable ? makeLabel : nil, refusal: store.refusal
+        create: store.editable && store.labelsReady ? makeLabel : nil, refusal: store.refusal,
+        lockReason: lockReason
       ) { label in
         TicketColourDot(hex: label["color"].text)
       }
@@ -83,6 +102,7 @@ struct TicketOptionSheet<Mark: View>: View {
   var create: ((String) async -> String?)? = nil
   /// What was refused while making one.
   var refusal: String? = nil
+  var lockReason: ((ChatValue) -> String?)? = nil
   let mark: (ChatValue) -> Mark
 
   @State private var query = ""
@@ -104,18 +124,19 @@ struct TicketOptionSheet<Mark: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      if options.isEmpty && !searching {
+      if options.isEmpty && create == nil && !searching {
         NessieEmptyState(emptyTitle, icon: .bookmark)
       } else {
-        NessieSearchField(text: $query, placeholder: ticketsText("board.assigneeFilter.searchPlaceholder"))
+        NessieSearchField(text: $query, placeholder: create == nil ? nil : ticketsText("taskLabels.add"))
           .nessiePageMargin()
         if let refusal { NessieNotice(refusal, tone: .danger).nessiePageMargin() }
         NessieSection {
           if offersCreate, let create {
-            NessieListRow(ticketsText("taskLabels.create", ["name": needle]), leading: .icon(.plus, tone: .accent)) {
+            let name = needle
+            NessieListRow(ticketsText("taskLabels.create", ["name": name]), leading: .icon(.plus, tone: .accent)) {
               making = true
               Task {
-                if let id = await create(needle) { chosen.insert(id) }
+                if let id = await create(name) { chosen.insert(id) }
                 making = false
               }
             }
@@ -130,19 +151,24 @@ struct TicketOptionSheet<Mark: View>: View {
 
   private func row(_ option: ChatValue) -> some View {
     let on = chosen.contains(option.id)
+    let reason = lockReason?(option)
     return Button {
       if on { chosen.remove(option.id) } else { chosen.insert(option.id) }
     } label: {
       NessieRowLayout {
         mark(option)
       } content: {
-        Text(option.label).nessieText(.body, .ink)
+        VStack(alignment: .leading, spacing: NessieSpace.s4) {
+          Text(option.label).nessieText(.body, .ink)
+          if let reason { Text(reason).nessieText(.caption, .inkMuted) }
+        }
       } trailing: {
         NessieSelectionMark(.multiple, isOn: on)
       }
       .contentShape(Rectangle())
     }
     .buttonStyle(.nessiePressable)
+    .disabled(reason != nil)
     .accessibilityAddTraits(on ? .isSelected : [])
   }
 }

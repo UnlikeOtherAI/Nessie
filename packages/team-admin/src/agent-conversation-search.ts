@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
+import type { ConversationHome } from './agent-conversation-home-label.js'
 
 /**
  * Narrowing an agent's conversation list to the ones a person is looking for.
@@ -22,9 +23,8 @@ import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
  *   conversation by the name of a project this reader may open now
  *   (`boundProjectSearchWhere`).
  *
- * The list itself requires something visible to have been said (the
- * feed-visible rule, `readAdmittedInBatches`), so a title alone never finds a conversation nobody
- * has spoken in.
+ * The cross-room list includes quiet General rows. Search a generated DM
+ * label by the agent's current name, even before the first message.
  *
  * Callers AND this with the list's own access predicate. It is deliberately a
  * separate clause rather than spread into it: that predicate carries an `OR`
@@ -36,11 +36,20 @@ const contains = (value: string): Prisma.StringFilter => ({ contains: value, mod
 export const buildConversationSearchWhere = (
   search: string,
   extraArms: readonly Prisma.ThreadWhereInput[] = [],
+  homes: readonly ConversationHome[] = [],
 ): Prisma.ThreadWhereInput => ({
   OR: [
     ...extraArms,
     { agentId: { not: null }, title: contains(search) },
-    { agentId: null, channel: { label: contains(search) } },
+    {
+      agentId: null,
+      ...(homes.length ? { channelId: { notIn: homes.map((home) => home.channelId) } } : {}),
+      channel: { label: contains(search) },
+    },
+    ...homes.map(({ agentId, channelId }) => ({
+      agentId: null, channelId,
+      channel: { slug: null, agentBindings: { some: { agentId, agent: { name: contains(search) } } } },
+    })),
     {
       messages: {
         some: {

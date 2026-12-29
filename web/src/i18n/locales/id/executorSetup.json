@@ -24,7 +24,7 @@
     "steps": [
       "Di Mac atau Windows, buka Nessie Computer lalu pilih <strong>Tambah tim lain</strong>. Salin kode delapan digit. Untuk server milik organisasi, pilih <strong>Server Nessie milik sendiri</strong> dan masukkan alamatnya terlebih dahulu. Di Linux, jalankan perintah di bawah.",
       "Di Nessie, buka <strong>Admin</strong> › <strong>Komputer</strong> lalu pilih <strong>Tambah komputer</strong>, atau pilih <strong>Buka Nessie untuk menyelesaikan</strong> dalam dialog pemasangan.",
-      "Masukkan kode lalu pilih <strong>Lanjutkan</strong>. Periksa nama komputer dan tim yang dipilih, lalu pilih <strong>Hubungkan</strong>. Kode hanya berfungsi sekali dan kedaluwarsa setelah sepuluh menit. Jika kedaluwarsa, pilih <strong>Dapatkan kode baru</strong> di Nessie Computer.",
+      "Masukkan kode lalu pilih <strong>Lanjutkan</strong>. Periksa nama komputer dan tim yang dipilih, lalu pilih <strong>Hubungkan</strong>. Kode hanya berfungsi sekali dan kedaluwarsa setelah sepuluh menit. Jika kedaluwarsa, pilih <strong>Dapatkan kode baru</strong> di Nessie Computer. Tunggu hingga pemeriksaan selesai sebelum mengubah kode. Saat Anda mengedit kode, pesan kesalahan sebelumnya akan hilang.",
       "Biarkan Nessie Computer tetap terbuka dan mesin tetap aktif saat Nessie menguji koneksi. Saat melihat <strong>Komputer terhubung</strong>, tinjau folder dan program yang ditampilkan."
     ],
     "desktop": "Di Nessie Desktop pada Windows, jika tab pemasangan menawarkan <strong>Hubungkan komputer ini</strong>, pilih itu untuk menghubungkan mesin yang sedang Anda pakai."

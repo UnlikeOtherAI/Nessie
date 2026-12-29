@@ -16,8 +16,78 @@ func checkGrid(_ columns: [TableColumn], english: Locale, czech: Locale) {
   checkClipboard()
   checkPastedCells(columns, english: english, czech: czech)
   checkPaste(columns, english: english)
+  checkLiveEdit()
   checkOverlay()
   checkShape(columns)
+  checkRowDeletion()
+  checkExportView()
+  checkExportSelection()
+}
+
+private func checkExportSelection() {
+  let parts = TableQueryParts(order: [TableOrder(field: "name", direction: "desc")], hidden: ["email"])
+  let view = TableExportView(tableKey: "venues", parts: parts, search: "", liveKeys: ["name", "email"])
+  func document(_ ids: [String]) -> TableQueryDocument? {
+    TableExportTarget.ids(ids).document(tableKey: view.tableKey, showing: view.query)
+  }
+  let ids = (0..<1601).map { "r-\($0)" }
+  guard case .records(let rows)? = document(ids), case .any(let groups)? = rows.filter else {
+    check(false, "large selection lost its filter")
+    return
+  }
+  check(rows.order == parts.order && rows.select == ["name"], "selected rows retain visible columns and sort")
+  check(rows.filter?.conditionCount == 17 && groups.last == tableRowIdSets(["r-1600"]), "final ID is present")
+  check(tableRowIdSets([]) == nil && tableRowIdSets((0..<6001).map { String($0) }) == nil, "condition limit")
+  let prefix = String(repeating: "é", count: 16)
+  check(document((0..<1000).map { "\(prefix)-\($0)" }) == nil, "query size counts UTF-8 bytes")
+}
+
+private func checkExportView() {
+  let parts = TableQueryParts(search: "Earlier")
+  let view = TableExportView(tableKey: "venues", parts: parts, search: " Gull ", liveKeys: ["name", "email"])
+  check(view.parts.offersViewExport && view.query.search == "Gull", "export captures the text before debounce")
+  let cleared = TableExportView(tableKey: "venues", parts: view.parts, search: "", liveKeys: ["name", "email"])
+  check(!cleared.parts.offersViewExport && cleared.query.search == nil, "clearing the field retires the old search")
+}
+
+func checkSavedTableView(_ view: TableView) {
+  let opened = TableViewSource(view)
+  let layout = TableViewLayout(hiddenColumns: view.layout.hiddenColumns, widths: ["name": 180], footer: [:])
+  func revised(_ query: TableQueryDocument, _ layout: TableViewLayout) -> TableView {
+    TableView(
+      id: view.id, tableId: view.tableId, name: "Scout list", query: query, layout: layout,
+      position: view.position, createdAt: view.createdAt, createdBy: view.createdBy,
+      updatedAt: "later", updatedBy: view.updatedBy, dropped: view.dropped)
+  }
+  check(TableViewSource(revised(view.query, layout)) == opened, "rename, widths and footer preserve a draft")
+  check(TableViewSource(revised(view.query, .plain)) != opened, "a column visibility change opens the new layout")
+  let query = tableViewQuery(tableKey: "venues", parts: opened.parts, search: " Gull ")
+  check(query.search == "Gull" && query.filter == view.query.filter, "save keeps the search and filter")
+  check(TableViewSource(revised(query, layout)) != opened, "a changed saved search replaces a draft")
+  if case .records(let rows) = query { check(rows.select == nil, "visibility belongs to the layout only") }
+}
+
+private func checkRowDeletion() {
+  let first = TableQueryParts(search: "Gull")
+  let second = TableQueryParts(search: "Bay")
+  func target(
+    _ parts: TableQueryParts, _ selection: TableRowSelection?, view: String? = nil,
+    shown: TableQueryParts? = nil, search: String? = nil
+  ) -> TableRowDeletion? {
+    TableRowDeletion(
+      viewID: view, parts: parts, shown: shown ?? parts, search: search ?? parts.search,
+      selection: selection, total: 75)
+  }
+  let pending = target(first, .all)
+  check(pending?.count == 75, "confirm all results of the current query")
+  check(target(first, .all, search: "Bay") == nil, "a pending search blocks deletion")
+  check(target(second, nil, shown: first) == nil, "the last result cannot authorise a menu delete")
+  check(target(first, .all, view: "another") != pending, "a different view needs confirmation")
+  check(target(second, .all) != pending, "two searches with 75 matches need separate confirmations")
+  check(target(first, nil) != pending, "clearing the ticks cannot turn a confirmation into a menu delete")
+  check(target(first, .ids(["r1"])) != target(first, .ids(["r2"])), "the same count can name other rows")
+  check(target(.empty, nil) == nil, "All rows needs a selection")
+  check(target(.empty, .ids(["r1"]))?.count == 1, "a tick names a single row on All rows")
 }
 
 private func checkClipboard() {
@@ -97,6 +167,18 @@ private func checkPaste(_ columns: [TableColumn], english: Locale) {
     "clearing empties every selected cell")
 }
 
+private func checkLiveEdit() {
+  let old = row("r1", 3, ["name": .string("Old")])
+  let latest = row("r1", 4, ["name": .string("Theirs")])
+  func base(_ name: String, on current: TableRow) -> TableRow? {
+    tableEditBase(old, latest: current, key: "name", value: .string(name))
+  }
+  check(base("Mine", on: latest) == old, "a real edit still names the version it started on")
+  check(base("Old", on: latest) == nil, "leaving a field alone keeps a live update")
+  check(base("Theirs", on: latest) == nil, "no write when the latest read already has the new value")
+  check(base("Mine", on: row("r2", 1, [:])) == nil, "another row never inherits the edit")
+}
+
 private func checkOverlay() {
   let read = [row("r1", 3, ["name": .string("Old")]), row("r2", 1, ["name": .string("Other")])]
   var overlay = TableCellOverlay()
@@ -127,6 +209,14 @@ private func checkOverlay() {
 }
 
 private func checkShape(_ columns: [TableColumn]) {
+  let before = ["a", "b", "c", "d"]
+  func start(_ after: [String]) -> Int? {
+    TableGridShape.spanStart(2, 4, from: before, to: after, id: \.self)
+  }
+  check(start(["b", "c", "d"]) == 1, "an intact selection follows the rows that moved")
+  check(start(["a", "b", "other", "d"]) == nil, "a changed middle row clears the selection")
+  check(start(["a", "b", "c"]) == nil, "a missing row never hands a paste to its neighbour")
+  check(start(["a", "c", "b", "d"]) == nil, "a reordered block loses its selection")
   check(TableGridShape.firstWidth(.boolean, name: "Done") == 108, "a column is wide enough for its name")
   check(TableGridShape.firstWidth(.text, name: "Name") == 200, "and at least as wide as its type needs")
   check(TableGridShape.firstWidth(.text, name: String(repeating: "n", count: 90)) == 320, "a long name stops at 320")

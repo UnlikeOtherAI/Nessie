@@ -11,7 +11,7 @@
     "steps": [
       "Come proprietario o amministratore dell'organizzazione, apri <strong>Crediti e fatturazione</strong>. Se richiesto, imposta la <strong>Regione di fatturazione</strong>. Questo imposta la valuta e non può essere modificata in seguito.",
       "Controlla <strong>Il tuo piano</strong> per il prezzo, ciò che viene addebitato separatamente e le azioni che puoi eseguire. Se chiede <strong>Sedute da acquistare</strong>, inserisci il numero di sedute prima di continuare.",
-      "Segui l'azione di pagamento disponibile per aggiungere una carta o approvare il pagamento. Al ritorno, attendi che Nessie verifichi il pagamento. Usa <strong>Verifica di nuovo</strong> se richiede un'altra verifica."
+      "Segui l'azione di pagamento disponibile per aggiungere una carta o approvare il pagamento. Al ritorno, attendi che Nessie verifichi il pagamento. Usa <strong>Verifica di nuovo</strong> se richiede un'altra verifica. Se la verifica non riesce, le istruzioni di pagamento precedenti scompaiono. Se non riesce solo l’aggiornamento del saldo, la conferma del pagamento resta visibile."
     ],
     "after": [
       "Se usi una versione App Store di Nessie, apri il tuo team in un browser web per effettuare pagamenti."
@@ -41,6 +41,7 @@
     "title": "Utilizzo prepagato",
     "text": [
       "I crediti pagano per lavori misurati come AI e browser cloud. Controlla <strong>Saldo dei crediti</strong> prima di iniziare lavori a pagamento. I numeri telefonici hanno una sottoscrizione separata. I tuoi account di provider e i modelli locali mantengono il proprio finanziamento.",
+      "Quando i token si esauriscono, un responsabile della fatturazione può aggiungere crediti. Nelle versioni dell’App Store può contattare l’assistenza dall’avviso nella chat.",
       "Quando i crediti esauriscono, il lavoro che richiede crediti si interrompe. Usa <strong>Richiedi crediti</strong> dove disponibile per notificare un responsabile della fatturazione, o contatta il tuo amministratore del team. Quando i crediti sono disponibili, riesegui l'azione tu stesso."
     ]
   },

@@ -87,7 +87,7 @@
       "heading": "Das Verbinden beweist eine Maschine, und eine Person bestätigt sie",
       "twoSided": "Das Verbinden ist ein zweiseitiger Nachweis. Nessie Computer fordert bei Nessie einen achtstelligen Kopplungscode an, der zehn Minuten gilt und nur einmal funktioniert; Nessie behält nur, was nötig ist, um diesen Versuch wiederzufinden. Wenn der Code abläuft, bleibt ein bereits gekoppelter Computer verbunden.",
       "machine": "Auf der Maschine erzeugt Nessie Computer ein Ed25519-Schlüsselpaar, speichert es in einem nur dem Eigentümer zugänglichen, vom Betriebssystem geschützten Speicher und schreibt die exakt signierte Anfrage auf die Festplatte, <em>bevor</em> es einen Netzwerkaufruf macht – damit eine verlorene Antwort mit demselben vorbereiteten Schlüssel wiederholt werden kann, statt still zweimal zu verbinden. Nessie speichert den öffentlichen Schlüssel und seinen Fingerabdruck. Den privaten Schlüssel speichert es nie.",
-      "confirm": "Öffnen Sie unter <strong>Computer</strong> die Option <strong>Computer hinzufügen</strong> oder folgen Sie in der App <strong>Nessie öffnen, um fortzufahren</strong>. Geben Sie den Code ein und prüfen Sie vor dem Verbinden den angezeigten Computer und das Team.",
+      "confirm": "Öffnen Sie unter <strong>Computer</strong> die Option <strong>Computer hinzufügen</strong> oder folgen Sie in der App <strong>Nessie öffnen, um fortzufahren</strong>. Geben Sie den Code ein und prüfen Sie vor dem Verbinden den angezeigten Computer und das Team. Wenn die Freigabe fehlschlägt, können Sie es erneut versuchen, ohne die Personen noch einmal auszuwählen. Beim erneuten Verbinden bleiben bestehende Zugriffsrechte erhalten. Sie können sie auf der Seite des Computers unter „Personen“ ändern.",
       "lostKey": "Eine Maschine, die ihren Schlüssel verliert, kann ihren Eintrag nicht zurückholen. Sie wird getrennt und als neuer Computer erneut verbunden. Ein Schlüsselwechsel dagegen ist eine einzige Transaktion, die sowohl mit dem alten als auch mit dem neuen Schlüssel signiert wird."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Computer finden",
     "text": [
-      "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> › <strong>Computer</strong>, oder öffnen Sie das Avatar-Menü und wählen Sie <strong>Ihre Einstellungen</strong> › <strong>Ihre Computer</strong>. Wenn Sie noch keinen Computer verbunden haben, wird der Installations-Tab geöffnet. Wählen Sie <strong>Computer</strong>, um bereits mit Ihnen geteilte Rechner zu sehen.",
-      "Die Liste zeigt den Status jedes Computers, den Zeitpunkt des letzten Kontakts, mögliche Verwendungsarten und die Anzahl der Sitzungen, die Sie öffnen können. <strong>Ihr Computer</strong> kennzeichnet einen Rechner, den Sie verbunden haben. Bei einem geteilten Computer werden dessen Besitzer sowie das Team oder Projekt angezeigt, sofern Sie diese Angaben sehen dürfen."
+      "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> › <strong>Computer</strong>, oder öffnen Sie das Avatar-Menü und wählen Sie <strong>Ihre Einstellungen</strong> › <strong>Ihre Computer</strong>. Für Sie freigegebene Computer stehen über der Anleitung zur Einrichtung. Wenn die Liste nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>.",
+      "Die Liste zeigt den Status jedes Computers, den Zeitpunkt des letzten Kontakts, mögliche Verwendungsarten und die Anzahl der Sitzungen, die Sie öffnen können. <strong>Ihr Computer</strong> kennzeichnet einen Rechner, den Sie verbunden haben. Bei einem geteilten Computer werden dessen Besitzer sowie das Team oder Projekt angezeigt, sofern Sie diese Angaben sehen dürfen. Das Freigabemenü erscheint nur, wenn Sie den Computer verwalten dürfen."
     ],
     "items": [
-      "Öffnen Sie einen Eintrag, um die <strong>Übersicht</strong>, den Verbindungsstatus des Computers und seine Funktionen zu sehen. Wählen Sie in der Kopfzeile <strong>Sitzungen</strong>, um Sitzungen auf allen Ihren Computern zu finden.",
+      "Öffnen Sie eine Zeile. Die <strong>Übersicht</strong> zeigt die Verbindung und die Funktionen des Computers. Wählen Sie auf der Listenseite <strong>Computersitzungen</strong>, um die Sitzungen aller Computer zu sehen. Wenn weitere Sitzungen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>, um die fehlende Seite zu laden. Wenn es keine neue Seite gibt, verschwindet die Schaltfläche zum Laden weiterer Sitzungen. Bereits geladene Sitzungen bleiben sichtbar.",
       "Öffnen Sie für die Computer eines Projekts dessen <strong>Einstellungen</strong> › <strong>Computer</strong>. Wenn eine lokale Ordneränderung Ihre Genehmigung benötigt, wählen Sie oberhalb der Liste <strong>Änderungen prüfen</strong>.",
-      "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>."
+      "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>.",
+      "Wenn die Sitzungsliste leer ist, bitte einen Agenten mit Zugriff auf den Computer, eine Sitzung zu starten. Wenn Nessie auf T3 Code wartet, lass T3 Code und Nessie Computer laufen. Wenn Sie eine Quelle auswählen, gilt der Hinweis auf fehlende Sitzungen nur für diese Quelle."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Öffnen Sie den Computer unter <strong>Computer</strong>.",
       "Um ihn umzubenennen, tippen Sie oben auf der Seite auf den Namen, geben den neuen Namen ein und bestätigen. Nur die Administratoren des Computers können ihn umbenennen.",
       "Lesen Sie auf dem Tab <strong>Übersicht</strong> den Bereich <strong>Gerade jetzt</strong>: den Status des Computers und wie viele Sitzungen laufen. <strong>Sitzungen ansehen</strong> öffnet sie.",
-      "Lesen Sie <strong>In Nessie festgelegt</strong>, um den Namen, <strong>Agenten, die ihn nutzen dürfen</strong> und <strong>Wer darf es nutzen?</strong> zu sehen. Administratoren können sie mit <strong>Agenten auswählen</strong> und <strong>Ändern</strong> anpassen.",
+      "Lesen Sie <strong>In Nessie festgelegt</strong>, um den Namen, <strong>Agenten, die ihn nutzen dürfen</strong> und <strong>Wer darf es nutzen?</strong> zu sehen. Administratoren können sie mit <strong>Agenten auswählen</strong> und <strong>Ändern</strong> anpassen. Falls die Zugriffsrechte nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. So sehen Sie, welche Änderungen gespeichert wurden.",
       "Lesen Sie den Abschnitt unter der Überschrift <strong>Festgelegt auf</strong> und dem Namen des Computers. Dort steht, was auf dem Gerät selbst erlaubt ist: <strong>Ordner, die Agenten lesen dürfen</strong>, <strong>Programme, die Agenten ausführen dürfen (Befehlszeilenwerkzeuge)</strong>, <strong>Apps, die Agenten nutzen dürfen</strong> und <strong>KI, die auf diesem Computer läuft</strong>. Sie ändern diese in Nessie Computer auf diesem Gerät, nicht in Nessie, und nur die Administratoren des Computers sehen die Listen."
     ],
     "after": [
-      "In Nessie Desktop bietet der Computer, den Sie gerade benutzen, außerdem <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> an."
+      "In Nessie Desktop bietet der Computer, den Sie gerade benutzen, außerdem <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> an. Wenn der Status nicht geladen wird, wählen Sie „<strong>Erneut versuchen</strong>“. Damit prüfen Sie den Status, ohne die Aktion zu wiederholen."
     ]
   },
   "activity": {

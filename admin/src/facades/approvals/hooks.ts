@@ -9,11 +9,11 @@ import { clientsApprovalPresentation } from './presentation'
 export type ApprovalRequest = ApprovalRequestRecord
 export type PendingApprovalCount = { count: number }
 
-export const useApprovalRequests = (enabled = true) =>
+export const useTodoTemplateApprovals = (agentId: string, templateId?: string) =>
   useApiQuery<ApprovalRequest[]>({
-    enabled,
-    path: '/api/v1/workflows/approvals?limit=50',
-    queryKey: approvalKeys.all,
+    enabled: Boolean(templateId),
+    path: `/api/v1/workflows/approvals?agentId=${agentId}&todoTemplateId=${templateId}&limit=1`,
+    queryKey: approvalKeys.todoTemplate(agentId, templateId),
   })
 
 export const useApprovalRequest = (approvalId: string | undefined) =>

@@ -27,21 +27,23 @@
     "title": "Ħarbat workflow",
     "steps": [
       "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Workflows</strong> u agħżel <strong>Workflow ġdid</strong>.",
-      "Agħtih isem fil-qasam ta’ fuq.",
-      "Żid l-ewwel pass mill-kaxxi fuq ix-xellug tal-canvas, jew ikklikkja bil-lemin fuq il-canvas. Fuq skrin tal-mess, agħfas u żomm. Workflow normalment jibda b’pass ta’ trigger.",
+      "Agħtih isem fil-qasam ta’ fuq. Jekk titlaq qabel toħloq il-fluss tax-xogħol, erġa’ iftaħ fluss tax-xogħol ġdid fl-istess tim u bl-istess brawżer biex terġa’ ssib l-abbozz.",
+      "Żid l-ewwel pass mill-kaxxi fuq ix-xellug tal-canvas, jew ikklikkja bil-lemin fuq il-canvas. Fuq skrin tal-mess, agħfas u żomm. Biex tibda bi trigger, agħżel <strong>Triggers</strong> u mbagħad it-tip ta’ trigger.",
       "Żid il-pass li jmiss bil-<strong>+</strong> fuq l-output tal-pass ta’ qabel. Il-pass il-ġdid jitpoġġa wara dak u jitqabbad.",
-      "Agħżel pass biex tiftaħ <strong>Impostazzjonijiet tal-pass</strong>. Agħtih <strong>Isem</strong> u imla l-oqsma tat-tip tiegħu.",
-      "Agħżel <strong>Oħloq workflow</strong>. Minn dak il-ħin il-workflow jinħażen waħdu hekk kif tbiddlu."
+      "Agħżel pass biex tiftaħ <strong>Impostazzjonijiet tal-pass</strong>. Agħtih <strong>Isem</strong> u imla l-oqsma tat-tip tiegħu. Meta teditja pass ta’ deċiżjoni, uża n-numru tal-kundizzjoni biex tagħraf ir-riżultat tagħha u l-buttuna biex tneħħiha. Fuq il-web, uża Tab biex tmur fuq l-isem tal-pass u agħfas Enter jew il-buttuna tal-ispazju biex tiftaħ is-settings tiegħu.",
+      "Agħżel <strong>Oħloq workflow</strong>. Minn dak il-ħin il-workflow jinħażen waħdu hekk kif tbiddlu. Meta toħroġ mill-editur, Nessie tibgħat il-bidliet pendenti. Jekk tinqata’ l-konnessjoni waqt li tkun qed tissejvja, erġa’ pprova ssejvja mingħajr ma tħaddem il-fluss tax-xogħol."
     ],
     "items": [
-      "<strong>Konnessjonijiet:</strong> iġbed mill-output ta’ pass għall-pass li jmiss. Kull pass irid ikun parti minn katina waħda. Pass għandu konnessjoni waħda ’l barra, ħlief classifier, li għandu waħda għal kull riżultat. Fergħat ma jerġgħux jingħaqdu u l-katina ma tistax terġa’ lura għall-bidu.",
+      "<strong>Konnessjonijiet:</strong> iġbed mill-output ta’ pass għall-pass li jmiss. Fuq il-web tista’ wkoll tagħżel l-output u mbagħad l-input tal-pass li jmiss bi klikk, b’mess jew bit-tasti Enter jew Spazju. Agħfas Esc biex tikkanċella. Kull pass irid ikun parti minn katina waħda. Pass għandu konnessjoni waħda ’l barra, ħlief classifier, li għandu waħda għal kull riżultat. Fergħat ma jerġgħux jingħaqdu u l-katina ma tistax terġa’ lura għall-bidu. Għall-punteġġi, l-ewwel medda dejjem tibda minn 0. Meta żżid medda, tinqasam l-aħħar waħda li fiha post għal valur inizjali ieħor.",
       "<strong>It-tħarrik:</strong> <strong>Agħżel (V)</strong> iġġibed passi u <strong>Imxi (H)</strong> iġġibed il-canvas. <strong>Uri l-passi kollha</strong> jdaħħal il-workflow kollu fuq l-iskrin.",
       "<strong>It-tneħħija ta’ pass:</strong> agħżlu u agħżel <strong>Neħħi l-pass</strong>, jew ipprema Delete. Nessie titlob konferma l-ewwel, għax ma hemm l-ebda undo.",
       "<strong>F’apps tat-telefon:</strong> iġbed pass biex timxih. Biex tqabbad żewġ passi, ipprema l-output tal-ewwel u agħżel dak li jmiss mil-lista."
     ],
     "after": [
-      "Jekk xi ħadd ieħor isalva l-istess workflow waqt li int qed teditja, l-header jgħid <strong>Xi ħadd ieħor salva dan il-workflow — il-canvas tiegħek jinżamm</strong>. Agħżel <strong>Żomm tiegħi</strong> biex tisalva tiegħek, jew <strong>Ħu tagħhom</strong> biex tgħabbi tagħhom.",
-      "Tista’ wkoll titlob lill-Personal Assistant tiegħek biex ifassal workflow u mbagħad tiftħu hawn."
+      "Jekk xi ħadd ieħor isalva l-istess workflow waqt li int qed teditja, l-header jgħid <strong>Xi ħadd ieħor salva dan il-workflow — il-canvas tiegħek jinżamm</strong>. Agħżel <strong>Żomm tiegħi</strong> biex tisalva tiegħek, jew <strong>Ħu tagħhom</strong> biex tgħabbi tagħhom. It-twissija turi ż-żewġ għażliet. Jekk iżżomm il-bidliet tiegħek, dawn jieħdu post il-verżjoni l-aktar reċenti. Jekk fluss tax-xogħol issejvjat ma jitgħabbiex, erġa’ pprova biex tara l-passi tiegħu. Meta ttella’ l-verżjoni tal-persuna l-oħra, l-isem u l-passi tal-fluss tax-xogħol li ssejvjat jieħdu post il-bidliet tiegħek.",
+      "Tista’ wkoll titlob lill-Personal Assistant tiegħek biex ifassal workflow u mbagħad tiftħu hawn.",
+      "Fuq il-web, jekk tħassar bidla li ma ġietx issejvjata u mbagħad terġa’ tapplikaha, terġa’ tidher l-għażla Erġa’ pprova.",
+      "Jekk tmur lura fuq il-web waqt li Nessie tkun qed toħloq il-fluss tax-xogħol, l-editur jibqa’ magħluq. Il-bidliet li tagħmel wara jibqgħu fl-abbozz."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Biex tgħaddi riżultat minn pass għall-ieħor, uża <strong>Uża l-output tal-pass ta’ qabel</strong> jew ippejst token bħal <code>steps.STEP.output.result</code> bejn żewġ parentesi graffi doppji f’qasam. Nessie timlih meta jmur il-run.",
-      "Workflows importati jistgħu wkoll fihom pass ta’ <strong>Ibda l-ambjent</strong>."
+      "Workflows importati jistgħu wkoll fihom pass ta’ <strong>Ibda l-ambjent</strong>.",
+      "Fil-pass tat-trasformazzjoni, agħżel qasam mill-kampjun biex tara l-valur tiegħu. Ħalli s-sors vojt biex iddaħħal il-mogħdija sħiħa. Jekk tagħżel ir-riżultat ta’ pass preċedenti bħala sors, il-mogħdija tibda minn hemm."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "Għal <strong>Agħżel għażla waħda</strong>, semmi minn tnejn sa 16 riżultat u għid meta tagħżel kull wieħed. Issettja <strong>Kunfidenza minima (%)</strong> biex tibgħat it-tweġibiet dubjużi għal <strong>Mhux ċert</strong>. Fuq 0 dejjem jittieħed l-aħjar tahmin.",
       "Għal <strong>Iva jew le</strong>, issettja <strong>Iva minn (%)</strong> u, jekk jgħin, iddeskrivi x’jitqies bħala iva u bħala le.",
       "Għal <strong>Punteġġ</strong>, iddeskrivi l-<strong>Skala</strong> f’bejn tnejn u għaxar livelli, l-iktar baxx l-ewwel, imbagħad aqsam 0 sa 100 f’sa tmien <strong>Firxiet</strong>.",
-      "Għal kull riżultat, agħżel <strong>Kompli fit-triq tiegħu</strong> jew <strong>Waqqaf hawn</strong>. Irid ikun hemm mill-inqas wieħed li jkompli.",
+      "Għal kull riżultat, agħżel <strong>Kompli fit-triq tiegħu</strong> jew <strong>Waqqaf hawn</strong>. Irid ikun hemm mill-inqas wieħed li jkompli. L-għażliet u l-firxiet ta’ punteġġ ġodda jaqbżu l-ismijiet li diġà qed jintużaw.",
       "Żid passi wara kull riżultat bil-<strong>+</strong> tiegħu."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Issewwi run li falla jew inblokka",
     "steps": [
-      "Agħżel <strong>X’falla?</strong> fil-lista tal-workflows, jew iftaħ ir-run mill-installazzjoni tiegħu.",
+      "Agħżel <strong>X’falla?</strong> fil-lista tal-workflows, jew iftaħ ir-run mill-installazzjoni tiegħu. Jekk ħolqa għal eżekuzzjoni jew pjan ta’ biljett ma tinfetaħx, erġa’ pprova. Meta tagħlaq l-eżekuzzjoni, l-ID tagħha jitneħħa mill-indirizz fil-brawżer.",
       "Aqra l-iżball fuq ir-run u fuq il-pass li falla. <strong>Input</strong> u <strong>Output</strong> juru x’irċieva u x’ta l-pass.",
       "Issewwi l-kawża, imbagħad agħżel <strong>Erġa’ pprova</strong>. Nessie tibda run ġdid u turi liema run huwa tentattiv mill-ġdid tiegħu."
     ],
@@ -146,7 +149,8 @@
       "<strong>Aqbeż</strong> jgħaddi minn pass li qed jistenna jew imblukkat."
     ],
     "after": [
-      "Dawn il-kontrolli huma għas-sidien u l-amministraturi tal-organizzazzjoni. Run li jfalli b’<strong>Dan il-workflow jaħdem bħala servizz. Persuna trid tibda l-workflow biex tmexxi dan il-pass tal-aġent.</strong> ġie mibda awtomatikament: agħżel <strong>Ibda run</strong> biex tmexxih bil-permessi tiegħek stess."
+      "Dawn il-kontrolli huma għas-sidien u l-amministraturi tal-organizzazzjoni. Run li jfalli b’<strong>Dan il-workflow jaħdem bħala servizz. Persuna trid tibda l-workflow biex tmexxi dan il-pass tal-aġent.</strong> ġie mibda awtomatikament: agħżel <strong>Ibda run</strong> biex tmexxih bil-permessi tiegħek stess.",
+      "Meta twaqqaf eżekuzzjoni temporanjament jew tikkanċellaha, il-buttuni tal-approvazzjoni jisparixxu. Agħżel <strong>Aġġorna l-eżekuzzjoni</strong> biex tiċċekkja l-istat tagħha."
     ]
   },
   "transfer": {

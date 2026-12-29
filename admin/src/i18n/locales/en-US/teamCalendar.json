@@ -147,12 +147,14 @@
     "createdInvited_one": "The meeting is on your calendar and {{count}} guest was invited.",
     "createdInvited_other": "The meeting is on your calendar and {{count}} guests were invited.",
     "openAccounts": "Open Connected accounts",
+    "noProvider": "No calendar service is set up to create meetings here.",
     "refusal": {
-      "not_connected": "Connect a calendar to schedule a meeting from here.",
-      "needs_permission": "Your calendar is connected for reading only. Allow changes to it first.",
+      "not_connected": "Connect Google Calendar or Outlook and allow changes to schedule a meeting.",
+      "needs_permission": "To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar.",
       "needs_reauthorization": "Your calendar needs you to sign in again.",
-      "ambiguous": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
-    }
+      "ambiguous": "More than one calendar allows changes. Leave changes enabled on just one Google or Outlook calendar in this team."
+    },
+    "accessFailed": "Nessie couldn’t check whether you can schedule a meeting."
   },
   "help": {
     "shows": {
@@ -165,11 +167,11 @@
     },
     "steps": {
       "title": "See who is free and schedule a meeting",
-      "step1": "Open <strong>Clients</strong> and press <strong>Team</strong> under <strong>Calendars</strong>. To show your own time too, press <strong>Set up</strong> and then <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong>. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
+      "step1": "Open <strong>Clients</strong> and press <strong>Team</strong> under <strong>Calendars</strong>. To show your own time too, press <strong>Set up</strong> and then <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong>. Your account is then listed under <strong>Calendars</strong>: press it to open your own week. You can still connect an account if you keep a calendar in Nessie. If the choices don’t load, try again here. Only providers approved for calendar access appear here.",
       "step2": "Choose <strong>Day</strong>, <strong>Week</strong> or <strong>Month</strong>. A month shows how full each day is and who is away: press a day to see its hours. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
-      "step3": "Under <strong>Set up</strong>, check <strong>Your working hours</strong>. They start as Monday to Friday, 9:00 AM to 5:00 PM: change the times, or untick a day you do not work. Add vacations under <strong>Time off</strong>. Working hours are in your time zone.",
-      "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
-      "step5": "Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
+      "step3": "Under <strong>Set up</strong>, check <strong>Your working hours</strong>. They start as Monday to Friday, 9:00 AM to 5:00 PM: change the times, or untick a day you do not work. Add vacations under <strong>Time off</strong>. Working hours are in your time zone. If a save fails, try saving the setting named in the warning again.",
+      "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>. If no calendar provider is available, Nessie tells you before you start. A read-only calendar can show when you’re free, but you can’t create meetings in it.",
+      "step5": "To schedule a meeting, allow changes on exactly one Google or Outlook calendar in this team. If you need to set anything up, Nessie shows you what to do before you enter the details. Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
     },
     "unknown": {
       "title": "Never counted as free",
@@ -183,11 +185,11 @@
       "title": "Keep a calendar in Nessie",
       "body1": "Some things are on nobody’s Google or Outlook calendar: company holidays, an on-call schedule, a meeting room, a launch. Keep them on a calendar in Nessie. A <strong>Team calendar</strong> is for everyone in the team, and a <strong>Project calendar</strong> is for the people of one project.",
       "body2": "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or name nobody for a date that is only a reminder. Nothing is sent to anybody.",
-      "step1": "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+      "step1": "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>. If projects fail to load, try again. If your project is no longer available, choose another project or the whole team.",
       "step2": "On <strong>Team</strong>, the calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
       "step3": "Give the event a title and a time, add the people it takes time from, and press <strong>Publish</strong>. Tick <strong>These people are away</strong> for a holiday, so they show as away. Press <strong>Repeat</strong> for something that comes back every week or month.",
       "step4": "Press an event to open it, then <strong>Change</strong> or <strong>Remove</strong>. Under <strong>Set up</strong>, <strong>Rename</strong> gives a calendar a new name, <strong>Remove</strong> removes it with its events, and <strong>Who can change them</strong> keeps a team calendar to a few people.",
-      "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+      "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>. If Nessie can’t check your calendar accounts, try again here."
     },
     "mine": {
       "title": "Plan your day, week and month",
@@ -204,13 +206,15 @@
       "body1": "<strong>Shifts</strong> is for work that has to be somewhere at a set time: installers, drivers, carers, a shop schedule. A shift says who goes, where and when, for which project, ticket or customer, which vehicle they take and how they get there.",
       "body2": "A shift you save as a draft takes nobody's time, and nobody is told. <strong>Publish</strong> tells the people on it, and it then shows on their own days.",
       "step1": "On <strong>Calendar</strong>, press <strong>Set up</strong> and add your <strong>Crews</strong>, <strong>Places</strong>, and <strong>Vehicles and rooms</strong>. This is worth doing for what you use every week. For the rest, write the place and pick the people as you go.",
-      "step2": "Press <strong>Shifts</strong> and then <strong>New shift</strong>. Give it a title and a time, choose the crew or the people, and say where it is.",
-      "step3": "Add what else it needs. <strong>Travel</strong> plans the way there and back. <strong>Vehicles, rooms and equipment</strong> keeps a van for it. <strong>Project, ticket or customer</strong> links it to the work. <strong>Repeat</strong> makes it come back every week, or on days on and days off.",
-      "step4": "Press <strong>Save as draft</strong> while you are still planning. When the week is right, press <strong>Publish</strong> above it, and everyone is told once.",
-      "step5": "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way.",
+      "step2": "Press <strong>Shifts</strong> and then <strong>New shift</strong>. Give it a title and a time, choose the crew or the people, and say where it is. Day and Month use the selected date. Week and List use today if shown, otherwise the first day shown.",
+      "step3": "Add what else it needs. <strong>Travel</strong> plans the way there and back. <strong>Vehicles, rooms and equipment</strong> keeps a van for it. <strong>Project, ticket or customer</strong> links it to the work. <strong>Repeat</strong> makes it come back every week, or on days on and days off. If the customer search is incomplete, try again or choose a customer already shown.",
+      "step4": "Press <strong>Save as draft</strong> while you are still planning. When the week is right, press <strong>Publish</strong> above it, and everyone is told once. On the web, Enter in the title saves a draft. Publish journeys from the shift. You can change the driver and distance both ways, where and when you leave on the way there, and where and when you arrive on the way back.",
+      "step5": "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way. If copying stops, only weeks Nessie hasn’t tried yet stay selected. Check the week named in the warning for drafts before selecting it again.",
       "after1": "Nessie marks what is worth a look: somebody on two shifts at once, away, or outside their working hours, a journey that is too short, too little rest, a van taken twice, or too few people. It warns you and never stops you.",
       "after2": "Whoever planned a shift is told when somebody on it can't do it. If a shift still needs people, anybody in the team can press <strong>Take this shift</strong>.",
-      "after3": "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>."
+      "after3": "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>.",
+      "after4": "When you remove a repeating event or shift on the web, only that date is selected each time. To remove other dates too, select them again.",
+      "after5": "In Day view, the arrows move one day at a time. Publish covers that day’s drafts. If the place saves but the shift doesn’t, try again with the saved place still selected."
     }
   },
   "nessie": {
@@ -226,6 +230,9 @@
     "name": "Name",
     "for": "For",
     "forTeam": "The whole team",
+    "projectsLoading": "Loading projects…",
+    "projectsFailed": "Couldn’t load projects.",
+    "projectMissing": "This project is unavailable. Choose another project or the whole team.",
     "create": "Create calendar",
     "rename": "Rename",
     "save": "Save",
@@ -234,6 +241,9 @@
     "removeAsk": "Remove {{name}} and every event on it? This cannot be undone.",
     "removeConfirm": "Remove calendar",
     "keepOwn": "Keep your calendar in Nessie",
+    "accountsLoading": "Checking calendar accounts…",
+    "accountsFailed": "Couldn’t check your calendar accounts.",
+    "retryAccounts": "Retry accounts",
     "keepOwnHelp": "No Google or Outlook calendar? Keep your events here. Your team then sees when you are busy, as far as you choose, and you count in Free for all.",
     "ownKept": "You keep a calendar in Nessie. Events you add to it are your own time.",
     "addEvent": "Add an event",

@@ -254,6 +254,18 @@ struct NativeMailDraft: Equatable {
 
 // MARK: - A comment on its way to a ticket
 
+/// Delivery is separate from the human decision and can outlive the readable comment.
+enum TicketPublicationReceipt: Equatable {
+  case posted, notCopied, unknown
+
+  static func read(_ context: ChatValue, draftState: String?) -> Self? {
+    if context["publicationPosted"].yes {
+      return context["publicationNotCopied"].yes ? .notCopied : .posted
+    }
+    return context["publicationUnconfirmed"].yes || draftState == "unknown" ? .unknown : nil
+  }
+}
+
 /// The exact comment and its screenshots, read by the person the approval belongs to.
 struct NativeTicketDraft: Equatable {
   struct File: Equatable {
@@ -272,29 +284,39 @@ struct NativeTicketDraft: Equatable {
   let title: String
   let key: String
   let files: [File]
+  let expiresAt: Date
 
   init?(_ value: ChatValue, approvalID: String) {
     guard NativeApprovalModel.sameID(value["approvalId"].text, approvalID), case .string(let body) = value["body"],
-      ["pending", "approved", "rejected", "unknown", "completed"].contains(value["state"].text),
-      value["destination"]["provider"].text == "linear"
+      let deadline = NativeApprovalTime.parse(value["expiresAt"].text),
+      ["pending", "approved", "unknown", "completed"].contains(value["state"].text),
+      value["destination"]["provider"].text == "linear", case .array(let entries) = value["files"]
     else { return nil }
     var files: [File] = []
-    for entry in value["files"].items {
+    var ids: Set<String> = []
+    for entry in entries {
       let id = entry["id"].text
       let path = entry["previewPath"].text
-      guard UUID(uuidString: id) != nil, Self.mimeTypes.contains(entry["mime"].text),
+      guard UUID(uuidString: id) != nil, ids.insert(id.lowercased()).inserted, Self.mimeTypes.contains(entry["mime"].text),
         NativeApprovalModel.isTicketFilePath(path, approval: approvalID, file: id)
       else { return nil }
       files.append(File(id: id, name: entry["filename"].text, mime: entry["mime"].text, path: path,
         inline: entry["inline"].yes))
     }
     self.body = body
+    expiresAt = deadline
     awaitsAnswer = value["awaitsAnswer"].yes
     state = value["state"].text
     title = value["destination"]["ticketTitle"].text
     key = value["destination"]["externalKey"].text
     self.files = files
   }
+
+  func reviewed(pictures: Set<String>, missing: Set<String>) -> Bool {
+    missing.isEmpty && files.allSatisfy { pictures.contains($0.id) }
+  }
+
+  func isReadable(at instant: Date = Date()) -> Bool { instant < expiresAt }
 
   /// Markdown images are not drawn inside the text: a screenshot of this comment stands where it is named,
   /// and any other picture is named by its address so nothing the comment posts goes unseen.

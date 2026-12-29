@@ -9,7 +9,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>. Herkes açabilir. Kuruluş sahipleri ve yöneticileri oradaki ayarları değiştirir; bir takımın kendi sahipleri ve yöneticileri takımın kısmını değiştirir; herkes geçerli olanı okur ve kime soracağını öğrenir.",
-      "Sayfanın iki sekmesi vardır: düzeyler ve yerler için <strong>Modeller</strong>, kullandığınız cihazdaki sesle yazma için <strong>Voice ve audio</strong>.",
+      "Sayfanın iki sekmesi vardır: düzeyler ve yerler için <strong>Modeller</strong>, kullandığınız cihazdaki sesle yazma için <strong>Voice ve audio</strong>. İşleme konumları veya model seviyeleri yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "Tek bir ajan için düzey seçmek için ajanı açın ve <strong>Model</strong>’e gidin. Bkz. <agentModel>Modelini seçin</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Nessie’yi çalıştıran kişiler her düzeyin arkasındaki modeli ve ne kadar düşüneceğini seçer. Değiştirdiklerinde ajanlar bir sonraki çalışmalarından itibaren yeni modeli kullanır.",
+      "Nessie’yi çalıştıran kişiler her düzeyin arkasındaki modeli ve ne kadar düşüneceğini seçer. Değiştirdiklerinde ajanlar bir sonraki çalışmalarından itibaren yeni modeli kullanır. Seviyeleri ayarlarken ekran okuyucu listedeki her modelin sağlayıcısını seslendirir. Web’de model adını seçip arama teriminizi yazın. Mevcut modeli korumak için Esc tuşuna basın.",
       "Bir ajan, düzeyinin düşündüğünden daha çok ya da daha az düşünecek şekilde ayarlanabilir. Bkz. <thinking>Düşünme</thinking>.",
       "<strong>Burada sunulmuyor.</strong> gösteren bir düzey seçilemez: takımınızın modellerinin çalıştığı yerde bunun için bir model kurulu değildir ya da bir yönetici onu kapatmıştır."
+    ]
+  },
+  "profiles": {
+    "title": "Model profilleri",
+    "text": [
+      "<strong>Süper kullanıcılar</strong> → <strong>Model profilleri</strong> bölümünde <strong>Yeni profil</strong> seçeneğini seçin. Göreve bir ad verin, bir model seçin ve <strong>Profil oluştur</strong> düğmesine basın.",
+      "Model listesi yüklenmezse <strong>Modelleri yeniden yükle</strong> düğmesine basın. Taslağınız korunur. Mevcut profillerdeki değişiklikler otomatik olarak kaydedilir. Kaydetmeyi yeniden denedikten sonra profili kullanıma sunan anahtarın seçtiğiniz konumda olduğunu kontrol edin."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Kuruluşunuzun modellerindeki iş, kredilerle ödenir. Daha yüksek bir düzey, aynı iş için daha fazla maliyet getirir.",
       "Düzeyleri, her satırdaki tahmine göre karşılaştırın: belirli sayıda kredinin kaç yanıt ya da daha uzun görev satın aldığı. Bu, güncel model fiyatlarından hesaplanır; bu yüzden bir rehber niteliğindedir, teklif değildir. Yayımlanmış fiyatı olmayan bir düzey tahmin göstermez.",
-      "Sayfa her model için fiyat listelemez. Kredi satın almak, bakiyeyi denetlemek ya da neyin ücretlendirildiğini görmek için <strong>Yönetici</strong> → <strong>Credits ve billing</strong>’i açın; bkz. <billing>Credits ve billing</billing>."
+      "Sayfa her model için fiyat listelemez. Kredi satın almak, bakiyeyi denetlemek ya da neyin ücretlendirildiğini görmek için <strong>Yönetici</strong> → <strong>Credits ve billing</strong>’i açın; bkz. <billing>Credits ve billing</billing>.",
+      "Süper kullanıcılar bir modelin fiyatlarını <strong>Modeller ve düzeyler</strong> → <strong>Tüm modeller</strong> bölümünde görebilir. İstediğiniz sağlayıcının satırını açın.",
+      "Web’de <strong>Model fiyatları</strong> bölümünde özel bir fiyatı kaldıramazsanız onay penceresinde yeniden deneyin veya kuralı korumak için işlemi iptal edin."
     ],
     "after": [
       "Tek bir bölgede çalıştırmak fiyata ekler; bunu sonraki bölüm açıklar. Kendi yapay zekâ planınız ya da kendi bilgisayarınızdaki bir model, kuruluşunuzun kredilerini kullanmaz."

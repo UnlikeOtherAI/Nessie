@@ -43,7 +43,7 @@
       "Ko odprete e-poštno sporočilo, ga Nessie označi kot prebrano. Če označevanje ne uspe, lahko sporočilo vseeno preberete.",
       "Puščica ob predalu pokaže mape: <strong>Prejeto</strong>, <strong>Označeno</strong>, <strong>Osnutki</strong>, <strong>Poslano</strong>, <strong>Arhiv</strong>, <strong>Neželeno</strong>, <strong>Koš</strong> in vaše mape ali oznake. Poslana sporočila brez odgovora ostanejo v mapi Poslano, dokler nekdo ne odgovori.",
       "Prikažite <strong>Vse</strong>, <strong>Neprebrano</strong>, <strong>Označeno</strong> ali <strong>Datoteke</strong>. Iskanje zožite z <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ali <code>since:2026-01-31</code>.",
-      "Izberite več pogovorov, da jih hkrati označite kot prebrane, z zastavico, arhivirate, premaknete ali zavržete."
+      "Izberite več pogovorov, da jih hkrati označite kot prebrane, z zastavico, arhivirate, premaknete ali zavržete. Ob vsakem premiku pošte izberite mapo. Če se mape ne naložijo, poskusite znova v istem oknu."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Pogovori v Nessie",
     "items": [
-      "<strong>Niti</strong> prikazujejo niti odgovorov, ki jim sledite. Ostanejo v meniju, tudi ko ni nič neprebranega.",
+      "<strong>Niti</strong> prikazujejo niti odgovorov, ki jim sledite. Ostanejo v meniju, tudi ko ni nič neprebranega. Nova obvestila ne prekinejo urejanja. Če se seznam ne naloži, lahko poskusite znova. V spletni različici se vrnete na prvo stran, ko se zadnja stran neprebranih niti izprazni.",
       "Vrstica se pojavi za vsak projekt z neprebranimi sporočili ter za <strong>Neposredne</strong> in <strong>Skupne</strong> kanale. Izgine, ko vse preberete.",
-      "Odprite vrstico, da vidite neprebrane pogovore ob tistem, ki ga berete, od prvega neprebranega sporočila. Odgovorite kar tam.",
+      "V računalniku izberite kanal z neprebranimi sporočili za predogled zadnjega sporočila. Predogled se zapre, ko kanal označite kot prebran ali ga skrijete s filtrom.",
       "Z desnim klikom ali dolgim pritiskom vrstico označite kot prebrano."
     ]
   },
   "compose": {
     "title": "Pisanje in pošiljanje",
     "steps": [
-      "Izberite <strong>Novo sporočilo</strong> ali pri sporočilu <strong>Odgovori</strong>, <strong>Odgovori vsem</strong> ali <strong>Posreduj</strong>.",
+      "Izberite <strong>Novo sporočilo</strong> ali pri sporočilu <strong>Odgovori</strong>, <strong>Odgovori vsem</strong> ali <strong>Posreduj</strong>. Če želite spremeniti e-poštno sporočilo, ki ga je pripravil agent, izberite <strong>Uredi</strong>. Polja prejemnikov, ki ste jih izpraznili, ostanejo prazna. Če se izvirno sporočilo ne naloži, poskusite znova, preden nanj odgovorite ali ga posredujete.",
       "Preverite <strong>Od</strong>, dodajte prejemnike in pišite. Besedilo lahko oblikujete, dodate slike in podpis ali narekujete.",
       "Datoteko dodate z vlečenjem, izbiro iz naprave ali z <strong>Priloži iz dokumentov Nessie</strong>. Priložite kopijo ali vstavite povezavo do dokumenta.",
-      "Pritisnite <strong>Pošlji</strong>. Imate 15 sekund za <strong>Razveljavi</strong>, kar vrne osnutek."
+      "Pritisnite <strong>Pošlji</strong>. Imate 15 sekund za <strong>Razveljavi</strong>, kar vrne osnutek. Če se osnutek v Gmailu ne odpre, ga poskusite znova naložiti. S tem sporočila ne boste poslali."
     ]
   },
   "files": {

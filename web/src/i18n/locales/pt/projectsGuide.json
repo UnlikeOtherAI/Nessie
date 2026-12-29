@@ -27,7 +27,7 @@
       "Em <strong>Projetos</strong>, escolha <strong>Novo projeto</strong>.",
       "Dê-lhe um <strong>Nome</strong>.",
       "Escolha a sua <strong>Visibilidade</strong>: <strong>Público</strong> ou <strong>Protegido</strong>. Pode alterá-la mais tarde.",
-      "Escolha <strong>Criar projeto</strong>."
+      "Escolha <strong>Criar projeto</strong>. Os campos ficam bloqueados durante a gravação. Se a gravação falhar, pode alterar os dados introduzidos e tentar novamente."
     ],
     "after": [
       "O novo projeto tem um quadro, o <strong>Quadro principal</strong>, com as colunas A fazer, Em curso, Revisão e Concluído, e os tipos de ticket Erro, Funcionalidade e Épico. Renomeie ou altere qualquer um deles; veja <boards>Quadros e tickets</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nome, descrição e imagem",
     "text": [
-      "Altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong> em <strong>Definições</strong> → <strong>Geral</strong>. O menu na linha do projeto em <strong>Projetos</strong> abre a mesma página com <strong>Definições do projeto</strong>. As alterações são guardadas à medida que as faz."
+      "Altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong> em <strong>Definições</strong> → <strong>Geral</strong>. O menu na linha do projeto em <strong>Projetos</strong> abre a mesma página com <strong>Definições do projeto</strong>. As alterações são guardadas à medida que as faz.",
+      "Na Web, <strong>Tentar novamente</strong> reenvia apenas as alterações ao projeto que ainda não foram guardadas."
     ],
     "steps": [
       "Abra as <strong>Definições</strong> do projeto → <strong>Geral</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arquivar um projeto",
     "steps": [
-      "Em <strong>Projetos</strong>, abra o menu na linha do projeto.",
+      "Em <strong>Projetos</strong>, abra o menu na linha do projeto. Só os membros do projeto e os administradores da organização podem arquivar ou restaurar o projeto.",
       "Escolha <strong>Arquivar projeto</strong> e confirme com <strong>Arquivar projeto</strong>."
     ],
     "after": [
-      "Um projeto arquivado passa para <strong>Projetos arquivados</strong>, no fim da lista. Tudo o que contém continua legível, mas ninguém o pode editar nem acrescentar documentos, quadros ou dashboards, e os seus dashboards mantêm os dados que tinham. Para o repor, abra o menu da sua linha aí e escolha <strong>Restaurar</strong>."
+      "Um projeto arquivado passa para <strong>Projetos arquivados</strong>, no fim da lista. Tudo o que contém continua legível, mas ninguém o pode editar nem acrescentar documentos, quadros ou dashboards, e os seus dashboards mantêm os dados que tinham. Para o repor, abra o menu da sua linha aí e escolha <strong>Restaurar</strong>. Depois de a Nessie confirmar a alteração, não precisa de a repetir se a atualização da lista de projetos falhar."
     ]
   },
   "delete": {

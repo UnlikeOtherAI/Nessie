@@ -10,8 +10,9 @@
     "items": [
       "Under <strong>Prosjekter</strong> utvider du et prosjekt og velger <strong>Tavler</strong>. Hver tavle listes under; prosjektets standardtavle åpnes først.",
       "På en telefon åpner du prosjektet; tavlene er en stripe øverst på tavlen. Se <phone>Tavler og prosjekter på en telefon</phone>.",
-      "<strong>Opprett ny</strong> → <strong>Sak</strong> legger en sak til i et hvilket som helst prosjekt og en hvilken som helst tavle, fra hvor som helst i appen.",
-      "Når du søker etter en sak med tittelen, åpnes den på sin tavle."
+      "<strong>Opprett ny</strong> → <strong>Sak</strong> vises hvis du kan legge til saker i et aktivt prosjekt. Velg prosjekt og tavle hvor som helst i appen. Hvis en av listene ikke lastes inn, kan du prøve på nytt uten å lukke utkastet.",
+      "Når du søker etter en sak med tittelen, åpnes den på sin tavle.",
+      "På nettet vises <strong>Ny oppgave</strong> når en tavle du kan legge til oppgaver på, er lastet inn. Kort du åpner fra tavlen, viser fanen <strong>Detaljer</strong> først."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "I listen over prosjekter velger du <strong>+</strong> ved siden av <strong>Tavler</strong>. Du kan også bruke <strong>Konfigurer</strong> → <strong>Ny tavle…</strong> på en hvilken som helst tavle, eller <strong>Ny tavle</strong> under prosjektets <strong>Innstillinger</strong> → <strong>Tavler</strong>.",
       "Gi den et <strong>Navn</strong> og, hvis du vil, et ikon. Ikonet er slik tavlen vises i listen over prosjekter.",
-      "Under <strong>Kolonner</strong> starter du med standardkolonnene, eller kopierer kolonnene fra en annen tavle.",
-      "Velg <strong>Opprett tavle</strong>. Den nye tavlen åpnes."
+      "Under <strong>Kolonner</strong> starter du med standardkolonnene, eller kopierer kolonnene fra en annen aktiv tavle i dette prosjektet.",
+      "Velg <strong>Opprett tavle</strong>. Den nye tavlen åpnes. Feltene er låst mens Nessie lagrer. Hvis lagringen mislykkes, kan du endre det du har skrevet inn, og prøve igjen."
     ]
   },
   "boardSettings": {
     "title": "Tavleinnstillinger",
     "text": [
-      "Åpne en tavle og velg <strong>Konfigurer</strong> → <strong>Tavleinnstillinger…</strong>. Fanene er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Følgere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Tilkoblede kilder</strong> og <strong>Deling</strong>. På <strong>Generelt</strong> gir du tavlen nytt navn, endrer ikonet og velger <strong>Gjør til standard</strong> for å gjøre den til tavlen prosjektet åpnes på.",
+      "Åpne en tavle og velg <strong>Konfigurer</strong> → <strong>Tavleinnstillinger…</strong>. Fanene er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Følgere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Tilkoblede kilder</strong> og <strong>Deling</strong>. På <strong>Generelt</strong> gir du tavlen nytt navn, endrer ikonet og velger <strong>Gjør til standard</strong> for å gjøre den til tavlen prosjektet åpnes på. Hvis innstillingene ikke lastes inn, kan du prøve å åpne den samme tavlen igjen.",
+      "Tavlenavn kan ha opptil 120 tegn og kolonnenavn opptil 80. På nettet lagres det nye navnet når du tar en kort skrivepause eller trykker på Enter. Hvis lagringen mislykkes, velger du <strong>Prøv igjen</strong>. På iOS og Android trykker du på <strong>Lagre</strong>.",
       "En gjest ser ikke fanen <strong>Deling</strong>. Se <share>Del en tavle med et annet team</share> for hva den fanen gjør."
     ]
   },
@@ -61,7 +63,7 @@
       "Under <strong>Tavleinnstillinger…</strong> → <strong>Generelt</strong> velger du <strong>Slett tavle</strong> og bestemmer hva som skjer med sakene:"
     ],
     "items": [
-      "<strong>Arkiver tavle</strong> beholder tavlen og sakene som et skrivebeskyttet arkiv under <strong>Innstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverte tavler</strong>, og stopper synkroniseringen og det planlagte arbeidet.",
+      "<strong>Arkiver tavle</strong> beholder tavlen og sakene som et skrivebeskyttet arkiv under <strong>Innstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverte tavler</strong>, og stopper synkroniseringen og det planlagte arbeidet. Søkeresultater og lagrede lenker åpner saker på denne tavlen i skrivebeskyttet modus.",
       "<strong>Flytt til en annen tavle</strong> flytter hver sak og tilkoblet kilde til tavlen du velger, med statusene beholdt, og sletter deretter denne tavlen.",
       "<strong>Slett alle saker</strong> sletter tavlen og alle sakene, kommentarer inkludert, etter en ny bekreftelse. Saker i GitHub, Jira, Linear eller Trello røres ikke."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurer</strong> → <strong>Kort</strong>, <strong>Linjer</strong> eller <strong>Liste</strong>. Kort viser sakene i kolonnene sine. Linjer viser én linje per kort. Liste viser alle saker i én liste, med hver epics saker under seg; <strong>Lukk alle</strong> og <strong>Åpne alle</strong> skjuler eller viser epicene.",
       "Typefilteret (<strong>Alle typer</strong>) viser én sakstype, eller saker med <strong>Ingen type</strong>.",
-      "Filteret for ansvarlig (<strong>Alle ansvarlige</strong>) viser <strong>Mine saker</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents saker.",
+      "Filteret for ansvarlig (<strong>Alle ansvarlige</strong>) viser <strong>Mine saker</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents saker. Hvis ingen kort samsvarer med begge filtrene, kan du fjerne det ene og beholde det andre.",
       "<strong>Konfigurer</strong> → <strong>Vis arkiverte</strong> legger til en siste kolonne med avbrutt, mislykket og arkivert arbeid."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Opprett en sak",
     "steps": [
-      "På tavlen velger du <strong>Ny oppgave</strong>. Fra et annet sted bruker du <strong>Opprett ny</strong> → <strong>Sak</strong> og velger prosjektet og tavlen.",
-      "Skriv en <strong>Tittel</strong>. Alt annet er valgfritt: en <strong>Ingress</strong>, en <strong>Beskrivelse</strong> (lim inn eller dra bilder inn i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong>, <strong>Etiketter</strong> og eventuelle egendefinerte felt.",
-      "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne."
+      "På tavlen velger du <strong>Ny oppgave</strong>. Fra et annet sted bruker du <strong>Opprett ny</strong> → <strong>Sak</strong> og velger prosjektet og tavlen. Nessie husker valget ditt for hvert team på denne enheten.",
+      "Skriv en <strong>Tittel</strong>. Alt annet er valgfritt: en <strong>Ingress</strong>, en <strong>Beskrivelse</strong> (lim inn eller dra bilder inn i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong> og <strong>Etiketter</strong>.",
+      "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne. Åpne saken for å fylle ut egendefinerte felt eller flytte saken til en annen kolonne."
     ],
     "after": [
-      "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang."
+      "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang. Mens Nessie oppretter saken, kan du ikke redigere eller lukke utkastet. Hvis Nessie ikke kan bekrefte at saken ble opprettet, bør du sjekke tavlen før du prøver igjen, slik at du unngår duplikater. Hvis tavlen endres, velger du etiketter, type og epic på nytt.",
+      "På nettet lagres endringer i saken automatisk. Hvis en endring ikke lagres, velger du <strong>Prøv igjen</strong> før du lukker saken, selv om et annet felt ble lagret."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Kommentarer</strong>: skriv i boksen nederst og velg <strong>Publiser</strong>. <strong>Legg ved</strong> legger til en fil, enten som et dokument eller som et vedlegg. Dine egne kommentarer kan redigeres eller slettes fra menyen deres.",
       "<strong>Vedlegg</strong>: <strong>Last opp fil</strong>, eller slipp filer på listen. Når du fjerner en fil, merkes den som fjernet, med ditt navn og en valgfri grunn; den kan fortsatt lastes ned. Velg en fil for å forhåndsvise den; lyd og video spilles av i forhåndsvisningen.",
       "<strong>Dokumenter</strong>: lenk et dokument eller en mappe fra prosjektets Dokumenter, last opp en fil, eller start et <strong>Nytt notat</strong> eller <strong>Nytt spreadsheet</strong> som hører til saken. Velg et lenket dokument for å åpne det i Dokumenter, der en fil kan lastes ned. Hvert koblede dokument viser deretter saken under <strong>Koblede saker</strong>.",
-      "<strong>Etiketter</strong>: velg eksisterende, eller skriv et nytt navn og opprett det. <strong>Administrer etiketter…</strong> åpner tavlens innstillinger for etiketter.",
+      "<strong>Etiketter</strong>: velg eksisterende, eller skriv et nytt navn og opprett det. <strong>Administrer etiketter…</strong> åpner tavlens innstillinger for etiketter. På saker fra en skrivebeskyttet kilde kan du bare endre Nessies egne etiketter.",
       "<strong>Aktivitet</strong>: sakens tredje fane viser hva som er endret og hvem som endret det, nyeste først, så lenge saken finnes. Nevner en endring noe du ikke lenger kan åpne, stopper listen der og sier det."
     ]
   },
   "checklist": {
     "title": "Sjekklister",
     "text": [
-      "En sjekkliste deler en sak opp i steg, med plass til det som ble funnet i hvert. Personer og agenter som jobber med saken, krysser av steg etter hvert som de gjør dem."
+      "En sjekkliste deler en sak opp i steg, med plass til det som ble funnet i hvert. Personer og agenter som jobber med saken, krysser av steg etter hvert som de gjør dem.",
+      "Hvis du bare har lesetilgang til saken, kan du ikke endre sjekklisten. Hvis listen ikke lastes inn, kan du prøve på nytt her. Hvis du ikke får opprettet listen, blir tittelen stående i feltet.",
+      "Hvis tekst i en sjekkliste eller kontroll ikke blir lagret på nettet, kan du prøve igjen selv etter at du har krysset av i en boks. Du kan rette tittelen på et nytt trinn før du prøver igjen."
     ],
     "steps": [
       "Åpne saken og velg fanen <strong>Sjekkliste</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Kontroller flytter aldri en sak: du kan flytte den til Ferdig med kontroller som fortsatt ikke er avkrysset. Når du velger en dokumentlenke, åpnes dokumentet i Dokumenter, der en fil kan lastes ned; en lenke gir ingen tilgang til et dokument som ingen kunne åpne fra før.",
-      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig mens en Eval ikke er avkrysset, med mindre det var tillatt i arbeidsflyten med en begrunnelse, som legges ut på saken. Evals som sjekker det levende nettstedet, holder saken utenfor Ferdig for alle til de består. <live>Verifisering i drift</live> forklarer hvordan du setter dem opp."
+      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig mens en Eval ikke er avkrysset, med mindre det var tillatt i arbeidsflyten med en begrunnelse, som legges ut på saken. Evals som sjekker det levende nettstedet, holder saken utenfor Ferdig for alle til de består. <live>Verifisering i drift</live> forklarer hvordan du setter dem opp.",
+      "Hvis kontrollene ikke lastes inn, velger du Prøv på nytt. Hvis du ikke får lagt til en kontroll på nettet, kan du endre tittelen eller metoden før du prøver igjen. Hvis en lenke ikke kan lagres i nettversjonen, åpner du redigeringsvinduet igjen, retter lenken og prøver på nytt."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "En sak er fullført når den når en kolonne <strong>Ferdig</strong>.",
       "<strong>Konfigurer</strong> → <strong>Arkiver alle ferdige</strong> eller <strong>Arkiver eldre enn en uke</strong> tømmer fullførte saker ut av Ferdig. De forblir ferdige, og kommer tilbake med <strong>Vis arkiverte</strong>, der <strong>Fjern fra arkiv</strong> henter tilbake én.",
-      "<strong>Avbryt oppgave</strong>, nederst på en sak, tar den av tavlen. En avbrutt eller mislykket sak kan settes tilbake med <strong>Gjenopprett</strong>."
+      "<strong>Avbryt oppgave</strong>, nederst på en sak, tar den av tavlen. En avbrutt eller mislykket sak kan settes tilbake med <strong>Gjenopprett</strong>. Mislykkede saker går tilbake til Pågår. Flytt en ferdig sak til en aktiv kolonne før du avbryter den."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "En epic er en sak som holder andre saker på samme tavle, slik at et større arbeid kan følges som én enhet. En type er enten en vanlig sak eller en epic, og det velges når typen opprettes."
     ],
     "items": [
-      "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort.",
-      "En epic viser <strong>Saker i denne epicen</strong> og hvor mange som er ferdige. <strong>Legg til sak</strong> oppretter en ny inni den; <strong>Legg til eksisterende…</strong> henter inn en sak som allerede er på tavlen.",
-      "En epic kan ikke ligge inni en annen epic."
+      "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort. Skriv inn minst to tegn eller et saksnummer, og velg blant de nye treffene.",
+      "En epic viser <strong>Saker i denne epicen</strong> og hvor mange som er ferdige. <strong>Legg til sak</strong> oppretter en ny inni den; <strong>Legg til eksisterende…</strong> henter inn en sak som allerede er på tavlen. Sakene lastes inn 25 om gangen. Hvis neste side ikke lastes inn, kan du prøve på nytt nederst i listen. Bruk pilene ved siden av en sak for å flytte den opp eller ned, eller åpne menyen for saken på telefonen.",
+      "En epic kan ikke ligge inni en annen epic. Du kan ikke legge til saker i en mislykket, avbrutt eller arkivert epic."
     ]
   },
   "dependencies": {
     "title": "Avhengigheter",
     "text": [
-      "En avhengighet sier at en sak venter på en annen. En sak kan avhenge av flere andre, og flere kan avhenge av den, også på tvers av prosjekter i teamet ditt."
+      "En avhengighet sier at en sak venter på en annen. En sak kan avhenge av flere andre, og flere kan avhenge av den, også på tvers av prosjekter i teamet ditt.",
+      "Søkeresultatene viser hvilken kolonne på tavlen hver sak ligger i, eller statusen hvis saken ikke ligger i noen kolonne. Hvis en avhengighet ikke kan legges til, forblir søkevinduet åpent og viser årsaken."
     ],
     "steps": [
       "Åpne saken og finn <strong>Avhenger av</strong>.",
-      "Velg <strong>Legg til avhengighet</strong>, søk på tittel eller nummer og velg en sak. Gjenta for hver av dem.",
+      "Velg <strong>Legg til avhengighet</strong>, søk på tittel eller nummer og velg en sak. Gjenta for hver av dem. Hvis søket mislykkes, kan du prøve igjen uten å skrive inn teksten på nytt.",
       "Velg <strong>Fjern</strong> ved siden av for å ta bort en (et kryss på telefonen)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiketter",
     "text": [
-      "Etiketter er merkelapper for å sortere saker: en butikk, en kunde, et team. De hører til tavlen. Legg dem til fra en sak, eller under <strong>Tavleinnstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, der hver kan få nytt navn, ny farge eller slettes."
+      "Etiketter er merkelapper for å sortere saker: en butikk, en kunde, et team. De hører til tavlen. Legg dem til fra en sak, eller under <strong>Tavleinnstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, der hver kan få nytt navn, ny farge eller slettes. I en sak på nettet kan du skrive inn en del av navnet for å søke i tavlens etiketter før du oppretter en ny. Hvis en etikett i utkastet ikke lenger er tilgjengelig, fjerner du den før du oppretter saken. Åpne etikettene på saken på mobilen og skriv inn et navn på den første etiketten. På nettet kan du velge en etikett eller trykke på Enter for å opprette en, og deretter skrive inn neste navn. Listen lukkes når du går til et annet felt."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "For et valgfelt legger du til alternativene. Slå på <strong>Vis på kortet</strong> for å se verdien på tavlen."
     ],
     "after": [
-      "Et felts type kan ikke endres når det finnes; legg til et nytt felt i stedet. Når du sletter et felt, fjernes verdien fra hver sak i prosjektet."
+      "Et felts type kan ikke endres når det finnes; legg til et nytt felt i stedet. Når du sletter et felt, fjernes verdien fra hver sak i prosjektet. Et utgått alternativ vises fortsatt på sakene der det ble lagret, til du fjerner eller erstatter det."
     ]
   },
   "agents": {

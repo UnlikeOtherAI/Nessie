@@ -53,7 +53,7 @@
       "Under <strong>Adgang</strong> slår du <strong>Delt med teamet</strong> til for en agent, dit team kan bruge i kanaler, eller lader den være fra, så kun du kan bruge den.",
       "Under <strong>Værktøjer og apps</strong> slår du fra, det den ikke må bruge, og trykker derefter på <strong>Opret agent</strong>. Din samtale med den nye agent åbner."
     ],
-    "note": "Indbyggede værktøjer er slået til, medmindre du slår dem fra; forbundne apps og beskyttede værktøjer er slået fra fra start."
+    "note": "Indbyggede værktøjer er slået til, medmindre du slår dem fra; forbundne apps og beskyttede værktøjer er slået fra fra start. Hvis værktøjerne ikke indlæses, når du åbner kladden igen, så prøv igen for at beholde dine valg."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> administrerer kampagnerne for de kunder, du har i AdGoes.live. Den læser dine data med dit UnlikeOtherAI-login, så du giver den ingen token eller leverandøradgangskode, og den beder om din godkendelse før hver ændring.",
@@ -81,7 +81,9 @@
       "At ansætte giver intet ud over det, kortet viser. Research, kundedata og resten af <strong>Kom i gang</strong> gives af de personer, der altid giver dem.",
       "Den læser sin salgsmetode i starten af hver opgave. Trækkes metoden tilbage, kan den ikke starte en opgave, før den er udgivet igen.",
       "En agent, som Nessie leverer, kan komme med egne underagenter. Dens kort viser, hvor mange der er, og når du ansætter den, oprettes de alle, allerede forbundet til den. Du finder dem under agentens fane <strong>Underagenter</strong>.",
-      "En agent kan følge med noter om, hvordan man kommer i gang. Når den gør det, åbnes din samtale med den, så snart du ansætter den, og den gennemgår dem sammen med dig: hvad der skal forbindes, og hvilke planer der skal oprettes. Den opretter kun en plan, når du har sagt ja. Begge noter bliver i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
+      "En agent kan følge med noter om, hvordan man kommer i gang. Når den gør det, åbnes din samtale med den, så snart du ansætter den, og den gennemgår dem sammen med dig: hvad der skal forbindes, og hvilke planer der skal oprettes. Den opretter kun en plan, når du har sagt ja. Begge noter bliver i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>.",
+      "En skabelon kan begrænse de indbyggede værktøjer efter kategori. Begrænsningerne gælder også, når skabelonen indeholder værktøjer fra apps.",
+      "Når du redigerer en agentskabelon, skal du gemme ændringerne, før du skifter fane. Kun gemte ændringer udgives. Vent på bekræftelsen af, at begge noter er gemt, før du redigerer videre. Hvis en skabelon ikke indlæses, kan du prøve igen på samme side."
     ],
     "access": {
       "title": "Hvad en ansat agent beder om",
@@ -125,6 +127,7 @@
       "title": "Tilføj en agent, som nogen har publiceret",
       "figureAlt": "En Agent Store-liste med fanen Tjek åben og knappen Føj til mit team synlig.",
       "figureCaption": "Åbn Tjek for at se, hvornår opslaget blev kontrolleret, og om Nessies medarbejdere har gennemgået det.",
+      "recovery": "Hvis agentlisten, opslaget eller valgmulighederne ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Selv med et direkte link skal du have tilladelse til at føje agenter til det valgte team.",
       "steps": [
         "Skift til det team, der har brug for agenten. Åbn <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agent Store</strong> → <strong>Gennemse</strong>. Søg efter navn, eller indsnævr resultaterne med <strong>Hvem er den til</strong> og <strong>Kategori</strong>.",
         "Åbn opslaget, og læs <strong>Hvad er med</strong> for at se de nøjagtige instruktioner. Se under <strong>Tjek</strong> for at se, hvad der blev kontrolleret, og om Nessies medarbejdere har gennemgået det.",
@@ -141,26 +144,26 @@
         "Under <strong>Hvad følger med</strong> skal du vælge det materiale, du vil dele, og derefter vælge <strong>Klargør til publicering</strong>. Begge instruktionsdokumenter er med. Vælg kun dokumenter og indlært materiale, som din målgruppe må læse.",
         "Læs den klargjorte tekst. Rediger eller udeluk alt, som tjekkene kræver, at du retter. Når du bliver bedt om at træffe en beslutning, skal du gennemgå afsnittet, før du godkender det. Publicér, når tjekkene er færdige, eller send en offentlig version til gennemgang."
       ],
-      "after": "Gå tilbage til <strong>Agent Store</strong> → <strong>Dine</strong> for at fortsætte en kladde eller kontrollere en indsendelse. På en agent i kataloget skal du åbne <strong>Administrer</strong> for at publicere en ny version eller vælge <strong>Træk tilbage fra butikken</strong>. Tilbagetrækning stopper nye installationer. Kopier, der allerede er tilføjet, fortsætter med at virke. Indbyggede agenter, midlertidige hjælpere, agenter fra eksterne produkter og agenter, der bruger en model på din egen computer, kan ikke publiceres."
+      "after": "Gå tilbage til <strong>Agent Store</strong> → <strong>Dine</strong> for at fortsætte en kladde eller kontrollere en indsendelse. På en agent i kataloget skal du åbne <strong>Administrer</strong> for at publicere en ny version eller vælge <strong>Træk tilbage fra butikken</strong>. Tilbagetrækning stopper nye installationer. Kopier, der allerede er tilføjet, fortsætter med at virke. Indbyggede agenter, midlertidige hjælpere, agenter fra eksterne produkter og agenter, der bruger en model på din egen computer, kan ikke publiceres. Medarbejdere hos Nessie kan se afgørelsen, når de åbner indsendelsen i køen til gennemgang. Datoen for gennemgangen vises først efter godkendelse. Den, der gennemgår en indsendelse, kan prøve at indlæse køen, indsendelsen eller et dokument igen. Begge dokumenter med instruktioner skal være indlæst før godkendelse. Modellen vises allerede inden udgivelsen. Afsenderen ser din kommentar, selv om navnet ikke vises."
     }
   },
   "page": {
     "portrait": "Vælg blyanten på en agents portræt for at uploade et billede eller tegne et nyt i dit teams portrætstil, eller i en anden stil for netop det ene portræt. Se det, før du gemmer. En ny tegning belastes dit team.",
     "title": "Agentens side",
-    "intro": "Alt om én agent står på dens side, i seks faner. En person, der administrerer agenten, redigerer direkte på siden, og hver ændring gemmes, så snart den er lavet; andre ser de samme faner skrivebeskyttet.",
+    "intro": "Alt om én agent står på dens side, i seks faner. En person, der administrerer agenten, redigerer direkte på siden, og hver ændring gemmes, så snart den er lavet; andre ser de samme faner skrivebeskyttet. Navnet og den korte beskrivelse gemmes, når du holder en pause i skrivningen. Agentdesignerens forslag gemmes først, når du anvender dem. Et nyt forsøg på at gemme dine egne ændringer accepterer ikke ventende forslag.",
     "items": [
       "<strong>Om</strong> — alt, der kræver opmærksomhed, dens navn og korte beskrivelse, dens instruktioner, dens model og hvor den arbejder. En agent, der er ansat fra <strong>Leveret af Nessie</strong>, viser også <strong>Kom i gang</strong> her.",
       "<strong>Færdigheder</strong> — de færdigheder, der styrer, hvordan den arbejder.",
       "<strong>Opgavelister</strong> — genbrugelige tjeklister, den arbejder igennem, når opgavelister er slået til.",
       "<strong>Underagenter</strong> — de agenter, den kan give arbejde til.",
       "<strong>Triggere</strong> — alt, der vækker den: planer, begivenheder, webhooks og manuelle starter. Se <automations>triggere og automatiseringer</automations>.",
-      "<strong>Avanceret</strong>: det du sjældent åbner, dens <strong>Dokumenter</strong>, dens <strong>Erindringer</strong>, dens <strong>Adgang</strong> (hvad den må bruge, og hvem der må bruge den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Opgaver, der mislykkedes</strong> og <strong>Hjælpere, den startede</strong>), og til sidst kontakten for opgaver og sletning af agenten."
+      "<strong>Avanceret</strong>: det du sjældent åbner, dens <strong>Dokumenter</strong>, dens <strong>Erindringer</strong>, dens <strong>Adgang</strong> (hvad den må bruge, og hvem der må bruge den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Opgaver, der mislykkedes</strong> og <strong>Hjælpere, den startede</strong>), og til sidst kontakten for opgaver og sletning af agenten. I beskeddetaljerne kan der være ældre beskeder, selv om du ikke kan se nogen på den aktuelle side."
     ],
     "header": "Øverst på siden er <strong>Åbn samtale</strong> tilgængelig for agenter, du kan tale direkte med. Hvis du kan se en delt agent, men ikke redigere den, skal du bruge <strong>Opret en kopi, du ejer</strong> for at lave din egen kopi. Under navnet på hver fane kan du se, hvad agenten laver, og hvem der administrerer den. <strong>Stop</strong> vises, mens den arbejder.",
     "figureAlt": "En agents side på fanen Om, med rækken af faner fra Om til Avanceret",
     "figureCaption": "En agents side. Hver fane er én del af opsætningen.",
     "assistantTitle": "Få hjælp til at ændre en agent",
-    "assistant": "På en agent, du administrerer, åbner du <strong>Assistent</strong> yderst til højre i titellinjen, eller fra <strong>Flere sidehandlinger</strong> på en lille skærm. Vælg <strong>Designassistent</strong>. Bed den ændre agentens instruktioner, navn, rolle, model eller værktøjer. Du kan skifte til <strong>Hjælp</strong> for skriftlig vejledning eller <strong>Assistent</strong> for generel hjælp til siden. På denne enhed husker panelet, om det er åbent eller lukket, og valget af Hjælp eller Assistent på alle sider. Når du forlader designeren, vises den almindelige Assistent. Samtalen og den ufærdige besked bevares. Designassistenten er tilgængelig, når instruktionerne er indlæst, undtagen på Færdigheder og Erindringer."
+    "assistant": "På en agent, du administrerer, åbner du <strong>Assistent</strong> yderst til højre i titellinjen, eller fra <strong>Flere sidehandlinger</strong> på en lille skærm. Vælg <strong>Designassistent</strong>. Bed den ændre agentens instruktioner, navn, rolle, model eller værktøjer. Du kan skifte til <strong>Hjælp</strong> for skriftlig vejledning eller <strong>Assistent</strong> for generel hjælp til siden. På denne enhed husker panelet, om det er åbent eller lukket, og valget af Hjælp eller Assistent på alle sider. Når du forlader designeren, vises den almindelige Assistent. Samtalen og den ufærdige besked bevares. Designassistenten er tilgængelig, når instruktionerne er indlæst, undtagen på Færdigheder og Erindringer. Du kan skrive videre i det samme felt, mens assistenten indlæses eller gør sit svar færdigt. Gennemgå de foreslåede ændringer af værktøjerne under Adgang, og anvend eller forkast dem."
   },
   "portraits": {
     "title": "Vælg, hvordan dine agenter ser ud",
@@ -182,7 +185,8 @@
     "notes": [
       "Ejere og administratorer vælger teamets stil og kan sætte én stil for alle teams i organisationen. Alle andre ser den stil, der bruges, og hvem de skal spørge.",
       "Agenter fra Agent Store og Salgsdirektøren kommer med et portræt, der allerede er tegnet i hver stil undtagen Helt tilpasset, så deres portræt koster intet. Hver anden tegning belastes dit team.",
-      "En omtegning beholder billeder, folk har uploadet, og portrætter, der allerede er i stilen."
+      "En omtegning beholder billeder, folk har uploadet, og portrætter, der allerede er i stilen.",
+      "Hvis stilen ikke indlæses, så prøv igen. Tjek, hvor mange portrætter dit team skal betale for, inden du får dem tegnet om."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Giv den skills",
-    "intro": "En skill er et udgivet sæt instruktioner til én slags arbejde, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister de skills, den må bruge, hver med to kontakter.",
+    "intro": "En skill er et udgivet sæt instruktioner til én slags arbejde, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister de skills, den må bruge, hver med to kontakter. Ryd søgningen og den valgte kategori for at se alle tilgængelige skills. Hvis kategorierne ikke indlæses, kan du prøve igen uden at miste din søgning eller den valgte kategori.",
     "items": [
       "<strong>… må bruge denne</strong>, med agentens navn — agenten ved, at skillen findes, og åbner den, når en opgave kræver det.",
       "<strong>Læs den i starten af hver opgave</strong> — agenten får skillens hovedside i starten af hver opgave. En skill kan have flere sider. Agenten får at vide, hvad de hedder, og læser en side kun, når opgaven kræver det."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Vælg hvad den må bruge",
-    "intro": "Åbn agentens fane <strong>Avanceret</strong>, og vælg <strong>Adgang</strong>. Hver kontakt gemmes, når du trykker på den, og en sektions egen kontakt slår hele sektionen til eller fra.",
+    "intro": "Åbn agentens fane <strong>Avanceret</strong>, og vælg <strong>Adgang</strong>. Ændringer gemmes straks. Kontakten for en sektion slår kun de værktøjer til eller fra, som du kan ændre. På nettet gælder tallet ved kontakten hele gruppen, også når du søger. Ryd søgningen for at vende tilbage til de sektioner, du havde åbne.",
     "items": [
       "<strong>Hvem der må bruge den</strong> — om agenten er privat eller delt med teamet, og hvem der ejer den.",
       "<strong>Værktøjer og apps</strong> — Nessies egne værktøjer, fx webøgning, dokumenter og tickets, og de apps, dit team har forbundet.",
@@ -220,7 +224,7 @@
       "<strong>Clients-kanaler</strong> — hver Clients-kanal, agenten er på i dette team: dens type, agentens rolle dér, om agenten har instruktioner til den, og for et website-chat de mapper, den svarer ud fra, og dagens automatiske svar. Hver række åbner kanalens side, hvor rolle og instruktioner ændres. Afsnittet siger også: “Når denne agent svarer websitebesøgende, kan den kun bruge de valgte svarmapper og værktøjerne til kundesvar.”"
     ],
     "check": "Hvis du har systemadministratoradgang hos UnlikeOtherAI, giver <strong>Værktøjer og apps</strong> mulighed for <strong>Tjek adgang</strong>, så du kan se, hvad agenten kan få adgang til, og hvorfor.",
-    "protected": "Cloudbrowser, projekt- og andre beskyttede værktøjer er til en organisationsejer eller administrator at give.",
+    "protected": "Cloudbrowser, projekt- og andre beskyttede værktøjer er til en organisationsejer eller administrator at give. Hvis et DeepCRM-værktøj kræver ny tilladelse, er det slået fra, indtil tilladelsen er givet igen. Hvis DeepCRM fjerner et værktøj, mens du gemmer, forsvinder det fra listen. På nettet opdateres kontakten også, mens siden er åben.",
     "figureAlt": "En agents Adgang, åbnet fra Avanceret, med kontakter til dens værktøjer og tilsluttede apps",
     "figureCaption": "Adgang: hver kontakt gemmes, når du trykker på den."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Dens stemme på telefonen",
-    "text": "<strong>Om</strong> → <strong>Model</strong> → <strong>Flere muligheder</strong> → <strong>Telefonstemme</strong> vælger den model og stemme, agenten taler med i et telefonopkald. Den er adskilt fra <strong>Stemme</strong>, også under <strong>Flere muligheder</strong>, som er stemmen til opkald, du foretager fra appen. Teamets telefonnumre sættes op i Clients; se <crm>telefonnumre og kundekanaler</crm>. Ved gæsteopkald hilser agenten på den, der ringer, uden at bruge sine private instruktioner."
+    "text": "<strong>Om</strong> → <strong>Model</strong> → <strong>Flere muligheder</strong> → <strong>Telefonstemme</strong> vælger den model og stemme, agenten taler med i et telefonopkald. Den er adskilt fra <strong>Stemme</strong>, også under <strong>Flere muligheder</strong>, som er stemmen til opkald, du foretager fra appen. Teamets telefonnumre sættes op i Clients; se <crm>telefonnumre og kundekanaler</crm>. Ved gæsteopkald hilser agenten på den, der ringer, uden at bruge sine private instruktioner.",
+    "recovery": "Hvis indstillingerne for telefonstemmen ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Hvis ændringen afvises, gendannes den tidligere stemme, så du kan vælge den ønskede stemme igen."
   },
   "model": {
     "title": "Vælg dens model",
     "steps": [
       "Åbn agentens fane <strong>Om</strong>, og gå til <strong>Model</strong>.",
-      "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser den model, det kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau koster mere for det samme arbejde. Et niveau, du ikke må vælge, er gråt og siger hvorfor; se <levelAccess>Hvem kan vælge et niveau</levelAccess>.",
+      "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser den model, det kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau koster mere for det samme arbejde. Et niveau, du ikke må vælge, er gråt og siger hvorfor; se <levelAccess>Hvem kan vælge et niveau</levelAccess>. Hvis modelniveauerne ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Dit gemte valg ændres ikke.",
       "Under <strong>Tænkning</strong> beholder du <strong>Standard</strong>, eller du vælger <strong>Hurtig</strong> for hurtigere svar eller <strong>Grundig</strong> for mere omhyggelige; se <thinking>Tænkning</thinking>.",
       "Åbn <strong>Flere muligheder</strong> for at indstille <strong>Arbejdskontekst</strong> og opkaldets <strong>Stemme</strong>. På en af dine egne modeller vises også <strong>Tænkeindsats</strong>, som angiver, hvor hårdt modellen tænker."
     ],
@@ -253,7 +258,7 @@
       "Du vælger et niveau, aldrig en model ved navn. De personer, der driver Nessie, vælger modellen bag hvert niveau og hvor hårdt den tænker. Når de ændrer det, bruger din agent den nye model fra sin næste kørsel.",
       "På din egen model slår <strong>Fra</strong> kun tænkning fra, hvor modellen tillader det. Nogle modeller tænker stadig lidt på deres laveste indstilling.",
       "Modellen bag et niveau afhænger også af, hvor dit teams modeller må køre; se <residency>Hvor modeller kører</residency>. Kører dit team kun i én region, siger linjen under niveauet det, for eksempel „Behandlet i Den Europæiske Union.“",
-      "For at køre en agent på en AI-plan, du allerede betaler for, forbinder du den under <strong>Forbundne konti</strong>. En agent kan også køre på en model på din egen computer; se <localModels>AI-modeller på dine computere</localModels>.",
+      "For at køre en agent på en AI-plan, du allerede betaler for, forbinder du den under <strong>Forbundne konti</strong>. En agent kan også køre på en model på din egen computer; se <localModels>AI-modeller på dine computere</localModels>. Hvis dine personlige modeller ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Agentens gemte model ændres ikke.",
       "Hvis der ikke er sat en model op for det sted, hvor dit teams modeller må køre, siger modelfeltet det og nævner stedet. Vælg en af dine egne modeller, eller bed en ejer eller administrator om at vælge et andet sted.",
       "Hvis modellen holder op med at svare, får agentens ejer én notifikation, og agentens fane <strong>Om</strong> viser det. Agenten fortsætter selv, når modellen virker igen; vælg en anden model, hvis du ikke vil vente.",
       "For at køre den på en model, du selv hoster, med Ollama eller en anden modelserver på din egen computer eller dit lokale netværk, se <localModels>AI-modeller på dine computere</localModels>. Lokale modeller falder aldrig tilbage til en cloududbyder."
@@ -421,8 +426,8 @@
       "Researcheren starter med websøgning og sidelæsning. For at lade den bruge en browser eller dyb research skal du give den adgang på dens side <strong>Avanceret</strong> → <strong>Adgang</strong>.",
       "En agent udlåner aldrig sin egen adgang. Hver underagent arbejder med sin egen opsætning og adgangen for den person, der bad om det.",
       "Diagrammet viser, hvem der giver arbejde til hvem. Under det kommer agentens egne underagenter først, hver med hvad den gør og sit niveau.",
-      "Til et enkelt job kan en agent også starte en midlertidig hjælper. Hjælpere vises under <strong>Avanceret</strong> → <strong>Aktivitet</strong> → <strong>Hjælpere den startede</strong> og gemmes aldrig i teamet.",
-      "Når et job kører, vælg det under <strong>Vis</strong> for at se dets grene; <strong>Stop job</strong> stopper det."
+      "Til et enkelt job kan en agent også starte en midlertidig hjælper. Hjælpere vises under <strong>Avanceret</strong> → <strong>Aktivitet</strong> → <strong>Hjælpere den startede</strong> og gemmes aldrig i teamet. Hvis listen over hjælpere ikke indlæses, skal du vælge <strong>Prøv igen</strong>.",
+      "Når et job kører, vælg det under <strong>Vis</strong> for at se dets grene; <strong>Stop job</strong> stopper det. Vent, til handlingen er færdig, før du vælger en anden for det samme job. Hvis den mislykkes, vises fejlen på kortet."
     ],
     "figureAlt": "En agents fane Underagenter: et diagram med agenten øverst og de underagenter, den giver arbejde til, nedenunder",
     "figureCaption": "Underagenter: diagrammet viser, hvem der giver arbejde til hvem."
@@ -576,7 +581,7 @@
     "title": "Arbejd med en agents opgavelister",
     "text": [
       "En opgaveliste er en tjekliste, en agent arbejder sig igennem, ét trin ad gangen. En skabelon er en tjekliste, du gemmer og starter igen og igen.",
-      "Åbn agentens fane <strong>Opgavelister</strong>. Hvis opgavelister er slået fra, viser fanen kontakten <strong>Slå opgavelister til for denne agent</strong>. Den findes også på fanen <strong>Avanceret</strong>. Kun en organisationsejer eller administrator kan slå den til eller fra."
+      "Åbn agentens fane <strong>Opgavelister</strong>. Hvis opgavelister er slået fra, viser fanen kontakten <strong>Slå opgavelister til for denne agent</strong>. Den findes også på fanen <strong>Avanceret</strong>. Kun en organisationsejer eller administrator kan slå den til eller fra. Du kan ikke bruge kontakten, mens dit valg gemmes."
     ],
     "steps": [
       "Tryk på <strong>Ny opgaveliste</strong>. Slå <strong>Gem som skabelon</strong> til for at lave en skabelon i stedet.",
@@ -593,7 +598,7 @@
     "title": "Kør en opgaveliste og følg den",
     "steps": [
       "Tryk på en opgaveliste på listen for at åbne den.",
-      "Vælg <strong>Kanal at køre i</strong>, og tryk på <strong>Kør nu</strong>. Agenten skal være i den kanal; en privat opgaveliste kører kun i din egen samtale med agenten.",
+      "Vælg <strong>Kanal at køre i</strong>, og tryk på <strong>Kør nu</strong>. Agenten skal være i den kanal; en privat opgaveliste kører kun i din egen samtale med agenten. Ved start med det samme vises kun kanaler, du er medlem af.",
       "Følg trinene. Hvert er <strong>Afventer</strong>, <strong>I gang</strong>, <strong>Fuldført</strong>, <strong>Mislykkedes</strong> eller <strong>Sprunget over</strong>. Du kan selv sætte et trins status, hvis du oprettede opgavelisten, ejer agenten eller er organisationsejer eller administrator.",
       "Tryk på <strong>Åbn tråd</strong> for at læse samtalen, eller <strong>Annuller opgavelisten</strong> for at stoppe den."
     ],
@@ -605,10 +610,10 @@
     "title": "Brug og gentag en skabelon",
     "items": [
       "<strong>Opret opgaveliste fra skabelon</strong> starter en ny opgaveliste fra en <strong>Aktiv</strong> skabelon. En skabelon kan også være <strong>Kladde</strong> eller <strong>Arkiveret</strong>.",
-      "<strong>Rediger</strong> ændrer skabelonen. Den gemmes, mens du skriver. <strong>Arkivér</strong> trækker den tilbage.",
-      "<strong>Gentag efter en plan</strong> kører den med et fast antal timer. Vælg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og tryk derefter på <strong>Opret plan</strong>. Organisationsejere og administratorer kan gøre dette.",
+      "<strong>Rediger</strong> ændrer skabelonen. Den gemmes, mens du skriver. <strong>Arkivér</strong> trækker den tilbage. Hvis der vises en nyere version, skal du gennemgå den, før du redigerer videre. Du kan gentage et trin og markere hver gentagelse som udført for sig.",
+      "<strong>Gentag efter en plan</strong> kører den med et fast antal timer. Vælg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og tryk derefter på <strong>Opret plan</strong>. Organisationsejere og administratorer kan gøre dette. Kontrollér den valgte kanal. Angiv 1,5 timer for et interval på 90 minutter.",
       "Kun organisationsejere og administratorer kan administrere delte skabeloner. Dine private skabeloner kan du selv ændre.",
-      "En agent kan foreslå en delt skabelon. Den viser <strong>foreslået af agenten</strong> og <strong>venter på godkendelse</strong>, indtil en administrator svarer på kortet i samtalen. En skabelon, den foreslår til dit private arbejde, kan bruges med det samme."
+      "En agent kan foreslå en delt skabelon. Den viser <strong>foreslået af agenten</strong> og <strong>venter på godkendelse</strong>, indtil en administrator svarer på kortet i samtalen. En skabelon, den foreslår til dit private arbejde, kan bruges med det samme. Vælg „Åbn opgaver“ på kortet for at gennemgå kladden, før du svarer. Når du redigerer eller arkiverer kladden, forsvinder den tidligere status for gennemgangen."
     ]
   },
   "phoneApps": {

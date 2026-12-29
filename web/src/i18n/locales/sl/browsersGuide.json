@@ -17,7 +17,7 @@
       "Vsak Mac ali računalnik z Windows, na katerem ste prijavljeni v Nessie, in vsak brskalnik Kelpie, prijavljen z vašim računom, je tukaj naveden. Seznam lahko vidite samo vi."
     ],
     "steps": [
-      "Odprite <strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Brskalniki</strong>. V razdelku <strong>Izberite brskalnik</strong> lahko pritisnete tudi <strong>Upravljaj svoje brskalnike</strong>.",
+      "Odprite <strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Brskalniki</strong>. V razdelku <strong>Izberite brskalnik</strong> lahko pritisnete tudi <strong>Upravljaj svoje brskalnike</strong>. Če se seznam brskalnikov ali dejavnost ne naloži, izberite <strong>Poskusi znova</strong>. Seznam se osveži brez ponavljanja dejanj.",
       "Pod <strong>Vaši brskalniki</strong> pritisnite <strong>Prekini povezavo</strong> ob brskalniku, ki ga ne želite več uporabljati za Nessie, in potrdite. Brskalnik ne sprejema več dela od Nessie, delo, ki že teče tam, pa se ustavi.",
       "Če želite, da spet deluje, pritisnite <strong>Dovoli povezavo</strong>. Prikazan bo kot nepovezan, dokler se ta računalnik znova ne poveže.",
       "Pod <strong>Vaša dejavnost brskalnikov</strong> preverite, kaj so vaši brskalniki počeli v ekipi, v kateri ste, in pritisnite <strong>Ustavi</strong> ob delu, ki še teče."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Pred uporabo brskalnika v oblaku",
     "steps": [
-      "Skrbnik Nessie (superuser) nastavi skupni račun Browserbase pod <strong>Super uporabniki → Brskalniki v oblaku</strong>. Nessie zagotovi ta račun, zato ga ne povezujete sami in ne potrebujete API ključa. Preverite svoje vnaprej plačano stanje pod <strong>Krediti in obračunavanje</strong>. Čas v brskalniku se obračunava po začeti minuti po ceni, prikazani v nastavitvah brskalnika. Nessie plača fiksno mesečno naročnino.",
+      "Skrbnik Nessie (superuser) nastavi skupni račun Browserbase pod <strong>Super uporabniki → Brskalniki v oblaku</strong>. Nessie zagotovi ta račun, zato ga ne povezujete sami in ne potrebujete API ključa. Preverite svoje vnaprej plačano stanje pod <strong>Krediti in obračunavanje</strong>. Čas v brskalniku se obračunava po začeti minuti po ceni, prikazani v nastavitvah brskalnika. Nessie plača fiksno mesečno naročnino. Obrazec za nastavitev za skrbnika sistema označi, če manjka ključ API ali ID projekta.",
       "Če brskalnik sporoči, da obračunavanje zahteva pozornost, izberite <strong>Odpri obračunavanje</strong> ali se obrnite na skrbnika svoje organizacije.",
       "Vklopite <strong>Brskalnik</strong> pod agentovim <strong>Napredno</strong> → <strong>Dostop</strong>, da dovolite plačano brskanje v oblaku.",
       "Enkrat se prijavite v račune, ki naj jih agent uporablja, kot je opisano pod <signIn>Prijave in gesla</signIn>."

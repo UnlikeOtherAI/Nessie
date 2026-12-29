@@ -86,7 +86,8 @@
   "calls": {
     "title": "Pilih tempat panggilan tim dibuka",
     "text": [
-      "Di bawah <strong>Panggilan</strong> pada tab <strong>Umum</strong> tim, pilih <strong>Google Meet</strong>, <strong>Jitsi</strong>, atau <strong>Microsoft Teams</strong>. Penyedia yang belum disiapkan untuk Nessie Anda tidak dapat dipilih. Lihat <calls>Panggilan</calls>."
+      "Di bawah <strong>Panggilan</strong> pada tab <strong>Umum</strong> tim, pilih <strong>Google Meet</strong>, <strong>Jitsi</strong>, atau <strong>Microsoft Teams</strong>. Penyedia yang belum disiapkan untuk Nessie Anda tidak dapat dipilih. Lihat <calls>Panggilan</calls>.",
+      "Jika layanan yang tersimpan tidak tersedia, pilih layanan yang tersedia sebelum panggilan berikutnya."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Rahasia</strong>: <strong>Kunci yang tersedia</strong>."
     ],
     "after": [
-      "Baris yang abu-abu menyebutkan siapa yang dapat membuka pengaturan itu."
+      "Baris yang abu-abu menyebutkan siapa yang dapat membuka pengaturan itu. Zona waktu membuka profil organisasi yang menampilkan zona waktu bawaan untuk organisasi dan tim saat ini."
     ]
   },
   "profile": {

@@ -45,8 +45,8 @@ export const DevGuidePage = () => {
       <h2 id="what-t3-code-is">{t3.title}</h2>
       <p>{t3.intro}</p>
       <Items items={t3.items} />
-      <p>{t3.native}</p>
-      <p>{t3.personal}</p>
+      <Para text={t3.native} />
+      <Para text={t3.personal} />
 
       <h2 id="work">{work.title}</h2>
       <Para text={work.intro} />

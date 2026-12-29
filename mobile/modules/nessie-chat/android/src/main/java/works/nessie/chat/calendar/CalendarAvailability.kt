@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormatSymbols
@@ -20,6 +21,7 @@ private val clockPattern = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 internal fun CalendarAvailability(session: PageSession, actions: PageActions, hoursSetForYou: Boolean) {
     fun t(key: String) = session.copy.text("ClientsCalendar", key)
     val path = calendarSettingsPath(WORKING_HOURS, TIME_ZONE, OFF, VISIBILITY)
+    val failures = remember(session) { CalendarSaveFailures() }
     val settings = readPage(path, actions.version) { session.get(path) }
     if (settings.failed) {
         NessieErrorState(t("saveFailed"), onRetry = actions::refresh)
@@ -29,8 +31,21 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions, ho
     fun setting(key: String) = calendarSetting(reply, key)
     fun save(key: String, value: Any) {
         actions.submit(key, t("saveFailed")) {
-            session.saveCalendarSetting(key, value)
-            actions.refresh()
+            try {
+                session.saveCalendarSetting(key, value)
+                failures.record(key, saved = true)
+                actions.refresh()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                failures.record(key, saved = false)
+            }
+        }
+    }
+    @Composable
+    fun warning(key: String, title: String) {
+        if (key in failures) {
+            NessieErrorState(t(title) + " — " + t("saveFailed"), layout = NessieStateLayout.Inline)
         }
     }
     val visibility = setting(VISIBILITY) as? String ?: "busy"
@@ -41,6 +56,7 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions, ho
             })
         }
         PageNote(t("calendarSharing.${visibility}Help"))
+        warning(VISIBILITY, "calendarSharing.title")
     }
     if (hoursSetForYou) PageNote(t("hours.setForYou"))
     var showHours by remember { mutableStateOf(false) }
@@ -97,6 +113,8 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions, ho
             save(WORKING_HOURS, workingWeek(edits))
         }
     }
+    warning(WORKING_HOURS, "hours.title")
+    warning(TIME_ZONE, "hours.zone")
     var showOff by remember { mutableStateOf(false) }
     PageButton(t("timeOff.title")) { showOff = !showOff }
     if (showOff) {
@@ -128,4 +146,5 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions, ho
             saveEntries(next.sortedBy { it.text("start") })
         }
     }
+    warning(OFF, "timeOff.title")
 }

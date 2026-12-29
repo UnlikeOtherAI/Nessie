@@ -54,7 +54,10 @@ internal object TicketWorkWords {
 
     /** "CTO · working · started 14:05" */
     fun headline(session: PageSession, record: JSONObject): String = ui(
-        session, "headline", "agent" to record.obj("agent").text("name"),
+        session, if (record.optBoolean("goalEnabled") && record.text("status") == "active") {
+            "goalHeadline"
+        } else "headline",
+        "agent" to record.obj("agent").text("name"),
         "status" to status(session, record.text("status")),
         "time" to ticketClock(session, record.text("startedAt")),
     )

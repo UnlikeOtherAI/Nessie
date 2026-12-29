@@ -43,7 +43,7 @@
       "Þegar þú opnar tölvupóst merkir Nessie hann sem lesinn. Ef það tekst ekki geturðu samt lesið skeytið.",
       "Örin við pósthólf sýnir möppurnar: <strong>Innhólf</strong>, <strong>Merkt</strong>, <strong>Drög</strong>, <strong>Sent</strong>, <strong>Safn</strong>, <strong>Ruslpóstur</strong>, <strong>Rusl</strong> og þínar eigin möppur eða merki. Skeyti sem þú sendir án svars haldast í Sent þar til einhver svarar.",
       "Sýndu <strong>Allt</strong>, <strong>Ólesið</strong>, <strong>Merkt</strong> eða <strong>Skrár</strong>. Þrengdu leit með <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eða <code>since:2026-01-31</code>.",
-      "Veldu mörg samtöl til að merkja þau lesin, flagga, setja í safn, færa eða henda þeim saman."
+      "Veldu mörg samtöl til að merkja þau lesin, flagga, setja í safn, færa eða henda þeim saman. Veldu möppu í hvert sinn sem þú færir tölvupóst. Ef möppurnar hlaðast ekki skaltu reyna aftur í sama glugga."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Ná upp Nessie-samtölum",
     "items": [
-      "<strong>Þræðir</strong> sýnir svarþræðina sem þú fylgist með. Liðurinn helst í valmyndinni þótt ekkert sé ólesið.",
+      "<strong>Þræðir</strong> sýnir svarþræðina sem þú fylgist með. Liðurinn helst í valmyndinni þótt ekkert sé ólesið. Nýjar tilkynningar trufla ekki breytingar sem þú ert að gera. Ef listinn hleðst ekki geturðu reynt aftur. Á vefnum ferðu aftur á fyrstu síðuna þegar síðasta síða ólesinna þráða tæmist.",
       "Lína birtist fyrir hvert verkefni með ólesnum skilaboðum og fyrir <strong>Beinar</strong> og <strong>Sameiginlegar</strong> rásir. Hún hverfur þegar allt er lesið.",
-      "Opnaðu línu til að sjá ólesnu samtölin við hlið þess sem þú ert að lesa, frá fyrstu ólesnu skilaboðum. Svaraðu þar.",
+      "Veldu rás með ólesnum skilaboðum í tölvunni til að forskoða nýjustu skilaboðin. Forskoðunin lokast þegar þú merkir rásina sem lesna eða felur hana með síu.",
       "Hægrismelltu eða haltu inni línu til að merkja hana lesna."
     ]
   },
   "compose": {
     "title": "Skrifa og senda",
     "steps": [
-      "Veldu <strong>Nýr póstur</strong>, eða <strong>Svara</strong>, <strong>Svara öllum</strong> eða <strong>Áframsenda</strong> á skilaboðum.",
+      "Veldu <strong>Nýr póstur</strong>, eða <strong>Svara</strong>, <strong>Svara öllum</strong> eða <strong>Áframsenda</strong> á skilaboðum. Veldu <strong>Breyta</strong> til að breyta tölvupósti sem aðstoðarmaður útbjó. Viðtakandareitir sem þú tæmdir haldast auðir. Ef upprunalegi tölvupósturinn hleðst ekki skaltu reyna aftur áður en þú svarar honum eða áframsendir hann.",
       "Athugaðu <strong>Frá</strong>, bættu við viðtakendum og skrifaðu. Þú getur sniðið texta, bætt við myndum og undirskrift eða lesið fyrir.",
       "Bættu skrá við með því að draga hana inn, velja af tækinu eða nota <strong>Hengja við úr Nessie-skjölum</strong>. Hengdu við afrit eða settu inn tengil á skjalið.",
-      "Ýttu á <strong>Senda</strong>. Þú hefur 15 sekúndur til að ýta á <strong>Afturkalla</strong>, sem sækir drögin aftur."
+      "Ýttu á <strong>Senda</strong>. Þú hefur 15 sekúndur til að ýta á <strong>Afturkalla</strong>, sem sækir drögin aftur. Ef drögin í Gmail opnast ekki skaltu reyna að hlaða þeim aftur. Pósturinn verður ekki sendur."
     ]
   },
   "files": {

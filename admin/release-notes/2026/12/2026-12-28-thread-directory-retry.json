@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading channels from Threads",
+  "changes": [
+    "If your threads appear without reply boxes because the channels failed to load, choose Retry above the list. Your place stays the same and you can reply where you have permission."
+  ]
+}

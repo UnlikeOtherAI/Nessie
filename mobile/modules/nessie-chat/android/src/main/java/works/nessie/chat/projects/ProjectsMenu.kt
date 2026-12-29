@@ -147,15 +147,19 @@ internal fun ProjectsMenuPage(session: PageSession) {
     fun rowActions(project: JSONObject): List<NessieMenuItem> {
         val isStarred = project.id in starred
         val word = if (isStarred) "shell.sidebar.unstar" else "shell.sidebar.star"
-        return listOf(
-            NessieMenuItem(session.proj(word, "name" to project.text("name")), NessieIconName.Star) {
+        return buildList {
+            add(NessieMenuItem(session.proj(word, "name" to project.text("name")), NessieIconName.Star) {
                 setStar(project, !isStarred)
-            },
-            NessieMenuItem(session.proj("shell.overhaul.projectSettings"), NessieIconName.Settings) {
+            })
+            add(NessieMenuItem(session.proj("shell.overhaul.projectSettings"), NessieIconName.Settings) {
                 session.open(projPath(project.id, "settings"))
-            },
-            NessieMenuItem(session.proj("shell.projects.archive"), NessieIconName.Archive) { archiving = project },
-        )
+            })
+            if (project.optBoolean("viewerCanManageArchive")) {
+                add(NessieMenuItem(session.proj("shell.projects.archive"), NessieIconName.Archive) {
+                    archiving = project
+                })
+            }
+        }
     }
 
     @Composable
@@ -249,11 +253,13 @@ internal fun ProjectsMenuPage(session: PageSession) {
                                             onClick = { session.open(target) },
                                         )
                                     }
-                                    NessieMoreButton(listOf(listOf(
-                                        NessieMenuItem(
-                                            session.proj("shell.projects.restore"), NessieIconName.Archive,
-                                        ) { setArchived(project.id, "restore") },
-                                    )))
+                                    if (project.optBoolean("viewerCanManageArchive")) {
+                                        NessieMoreButton(listOf(listOf(
+                                            NessieMenuItem(
+                                                session.proj("shell.projects.restore"), NessieIconName.Archive,
+                                            ) { setArchived(project.id, "restore") },
+                                        )))
+                                    }
                                 }
                             }
                         }
@@ -275,14 +281,15 @@ internal fun ProjectsMenuPage(session: PageSession) {
         message = session.proj("shell.projects.archiveBody"),
     )
 
+    val creatingProject = actions.busy == "create-project"
     NessieSheet(
         title = session.proj("createDialog.title"),
         isPresented = showCreate,
-        onClose = { showCreate = false },
+        onClose = { if (!creatingProject) showCreate = false },
         confirm = NessieSheetAction(
             title = session.proj("createDialog.create"),
             enabled = newName.trim().isNotEmpty() && actions.busy == null,
-            isLoading = actions.busy == "create-project",
+            isLoading = creatingProject,
         ) {
             val trimmed = newName.trim()
             if (trimmed.isEmpty()) {
@@ -312,6 +319,7 @@ internal fun ProjectsMenuPage(session: PageSession) {
                     newName,
                     { newName = it; createError = null },
                     session.proj("createDialog.namePlaceholder"),
+                    enabled = !creatingProject,
                 )
             }
         }
@@ -320,7 +328,7 @@ internal fun ProjectsMenuPage(session: PageSession) {
                 NessieSegmentedControl(
                     session.proj("createDialog.visibility"),
                     newVisibility,
-                    { newVisibility = it },
+                    { if (!creatingProject) newVisibility = it },
                     listOf(
                         NessieOption("public", session.proj("createDialog.public")),
                         NessieOption("protected", session.proj("createDialog.protected")),

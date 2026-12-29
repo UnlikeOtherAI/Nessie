@@ -347,9 +347,33 @@ test('each party chooser names its role and keeps labelled controls and exact re
       const labels = [...dialog.querySelectorAll('label')]
       assert.deepEqual(labels.map(label => label.textContent), ['Record type', 'Search clients'])
       for (const label of labels) assert.ok(ui.dom.window.document.getElementById(label.htmlFor))
-      if (party === 'deliveryContact') assert.equal(dialog.querySelector('select')!.value, 'person')
+      const roles = dialog.querySelector('select')!
+      assert.deepEqual([...roles.options].map(option => option.value),
+        party === 'deliveryContact' ? ['person'] : ['business', 'person'])
+      if (party === 'deliveryContact') assert.equal(roles.value, 'person')
       assert.equal(dialog.querySelectorAll('[data-icon="chevronRight"]').length, 0)
       assert.equal(ui.text().includes('Create client'), false)
     } finally { await ui.close() }
   }
+})
+
+test('a missing delivery contact reopens the same draft picker without navigating', async () => {
+  const ui = await mount({ party: 'deliveryContact' })
+  const document = ui.dom.window.document
+  const button = (text: string) => [...document.querySelectorAll('[role="dialog"] button')]
+    .find(element => element.textContent?.includes(text)) as HTMLButtonElement | undefined
+  try {
+    await ui.render()
+    await ui.waitFor(() => Boolean(button('Permitted exact person')))
+    const before = document.querySelector('[data-location]')!.textContent
+    ui.setFailure(true)
+    await act(async () => button('Permitted exact person')!.click())
+    await ui.waitFor(() => Boolean(button('Choose client')))
+    ui.setFailure(false)
+    await act(async () => button('Choose client')!.click())
+    await ui.waitFor(() => Boolean(button('Permitted exact person')))
+    assert.equal(document.querySelector('[data-location]')!.textContent, before)
+    assert.equal(document.querySelector('select')!.value, 'person')
+    assert.equal(ui.calls.filter(path => path.includes('/resolve?')).length, 1)
+  } finally { await ui.close() }
 })

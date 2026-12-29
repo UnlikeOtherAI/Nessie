@@ -3,7 +3,7 @@ import Foundation
 /// The version 2 designer: a team's workflows with their versions, installations and runs, and one ticket's own
 /// plan (`useWorkflowV2`). Everything is one command at a time.
 @MainActor final class AutoPlanModel: ObservableObject {
-  struct Draft {
+  struct Draft: Equatable {
     var name: String
     var id = ""
     var version = 0
@@ -28,7 +28,11 @@ import Foundation
   @Published private(set) var mode: String
   @Published private(set) var workflows: [ChatValue] = []
   @Published private(set) var starter = AutoPlanStarters.all[0]
-  @Published var draft: Draft
+  @Published var draft: Draft {
+    didSet { if !busy { message = "" } }
+  }
+  private var savedDraft: Draft?
+  private var lastPublication: (id: String, version: Int)?
   @Published private(set) var installation = ""
   @Published private(set) var runID = ""
   @Published private(set) var execution: ChatValue?
@@ -37,7 +41,9 @@ import Foundation
   @Published private(set) var preview = ChatValue.null
   @Published var showsUnits = false
   /// The graph or plan somebody is writing as JSON.
-  @Published var advanced: String?
+  @Published var advanced: String? {
+    didSet { if !busy { message = "" } }
+  }
   @Published var binding = "{}"
   private var planVersion = 0
   private var begun = false
@@ -58,6 +64,21 @@ import Foundation
   var isTicket: Bool { canManage == false || mode == "ticket" }
   var workflow: ChatValue? { draft.id.isEmpty ? nil : workflows.first { $0.id == draft.id } }
   private var latest: ChatValue? { workflow?["revisions"].items.first }
+
+  // Publish carries a saved version, never the name or graph on the screen.
+  var needsSaveForPublication: Bool {
+    guard !isTicket, pinned == nil, !draft.id.isEmpty else { return false }
+    if draft != savedDraft { return true }
+    return advanced.map { $0 != Auto.pretty(draft.graph) } ?? false
+  }
+
+  var canPublish: Bool {
+    guard canManage == true, !isTicket, pinned == nil, !draft.id.isEmpty, !needsSaveForPublication else {
+      return false
+    }
+    if lastPublication?.id == draft.id, lastPublication?.version == draft.version { return false }
+    return workflow?["revisions"].items.contains { $0["version"].count == draft.version } != true
+  }
 
   var published: ChatValue? {
     let running = execution?["revisionId"].text ?? ""
@@ -128,8 +149,9 @@ import Foundation
     workflows = try await call("workflow_list", ["version": 2]).items
   }
 
-  private static func draft(_ row: ChatValue) -> Draft {
-    Draft(name: row["name"].text, id: row.id, version: row["version"].count, graph: row["graph"])
+  private func loadDefinition(_ row: ChatValue) {
+    draft = Draft(name: row["name"].text, id: row.id, version: row["version"].count, graph: row["graph"])
+    savedDraft = draft
   }
 
   func begin() {
@@ -141,16 +163,18 @@ import Foundation
   func initialise() {
     perform { [self] in
       let manage = try await call("workflow_capabilities_list")["canManage"].yes
-      canManage = manage
       if manage { try await refresh() }
       if !ticket.isEmpty { try await readPlan(manage) }
-      guard manage, let requested = Auto.filled(session.query["run"]) else { return }
-      let run = try await call("workflow_run_get", ["runId": requested])
-      let revision = try await call("workflow_revision_get", ["revisionId": run["revisionId"].text])
-      draft = Self.draft(try await call("workflow_get", ["definitionId": revision["definitionId"].text]))
-      installation = run["installationId"].text
-      runID = run.id
-      execution = run
+      if manage, let requested = Auto.filled(session.query["run"]) {
+        let run = try await call("workflow_run_get", ["runId": requested])
+        let revision = try await call("workflow_revision_get", ["revisionId": run["revisionId"].text])
+        loadDefinition(try await call("workflow_get", ["definitionId": revision["definitionId"].text]))
+        installation = run["installationId"].text
+        runID = run.id
+        execution = run
+      }
+      // Until every requested read succeeds, keep Retry in place of the starter.
+      canManage = manage
     }
   }
 
@@ -167,9 +191,10 @@ import Foundation
     perform { [self] in
       if AutoPlanStarters.all.contains(value) {
         starter = value
+        savedDraft = nil
         draft = Self.fresh(value)
       } else {
-        draft = Self.draft(try await call("workflow_get", ["definitionId": value]))
+        loadDefinition(try await call("workflow_get", ["definitionId": value]))
       }
       installation = latest?["installations"].items.first?.id ?? ""
       binding = "{}"
@@ -216,16 +241,17 @@ import Foundation
       args["definitionId"] = draft.id
       args["expectedVersion"] = draft.version
     }
-    draft = Self.draft(try await call(draft.id.isEmpty ? "workflow_create" : "workflow_update", args))
+    loadDefinition(try await call(draft.id.isEmpty ? "workflow_create" : "workflow_update", args))
     try await refresh()
   }
 
   func publish() {
     perform { [self] in
-      guard canManage == true, !draft.id.isEmpty, pinned == nil else { return }
+      guard canPublish else { return }
       _ = try await call("workflow_publish", [
         "definitionId": draft.id, "expectedVersion": draft.version, "idempotencyKey": Self.once
       ])
+      lastPublication = (draft.id, draft.version)
       installation = ""
       try await refresh()
     }
@@ -291,16 +317,17 @@ import Foundation
   func control(_ command: String) {
     perform { [self] in
       guard canManage == true, let pinned else { return }
-      _ = try await call(command, [
+      let receipt = try await call(command, [
         "runId": pinned.id, "expectedVersion": pinned["version"].count, "idempotencyKey": Self.once
       ])
+      execution = AutoPlanGraph.patched(pinned, ["status": receipt["status"], "version": receipt["version"]])
       execution = try await call("workflow_run_get", ["runId": pinned.id])
     }
   }
 
   func decide(_ node: String, _ outcome: String) {
     perform { [self] in
-      guard canManage == true, let pinned else { return }
+      guard canManage == true, let pinned, pinned["status"].text == "waiting" else { return }
       _ = try await call("approvals/decision", [
         "runId": pinned.id, "nodeId": node, "outcome": outcome, "expectedVersion": pinned["version"].count
       ])

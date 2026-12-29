@@ -9,7 +9,7 @@
     "title": "Sådan finder du den",
     "items": [
       "<strong>Admin</strong> → <strong>AI-modeller</strong>. Alle kan åbne den. Organisationsejere og administratorer ændrer indstillingerne der, et teams egne ejere og administratorer ændrer teamets del, og alle andre læser, hvad der gælder, og hvem de skal spørge.",
-      "Siden har to faner: <strong>Modeller</strong> for niveauer og steder, og <strong>Stemme og lyd</strong> for diktering på den enhed, du bruger.",
+      "Siden har to faner: <strong>Modeller</strong> for niveauer og steder, og <strong>Stemme og lyd</strong> for diktering på den enhed, du bruger. Hvis behandlingssteder eller modelniveauer ikke indlæses, skal du vælge <strong>Prøv igen</strong>.",
       "For at vælge et niveau for én agent åbner du agenten og går til <strong>Model</strong>. Se <agentModel>Vælg dens model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "De personer, der driver Nessie, vælger modellen bag hvert niveau, og hvor meget den tænker. Når de ændrer den, bruger agenterne den nye model fra deres næste kørsel.",
+      "De personer, der driver Nessie, vælger modellen bag hvert niveau, og hvor meget den tænker. Når de ændrer den, bruger agenterne den nye model fra deres næste kørsel. Når du indstiller niveauerne, læser skærmlæseren udbyderens navn op for hver model på listen. På nettet kan du markere modellens navn og skrive din søgning. Tryk på Esc for at beholde den nuværende model.",
       "Én agent kan indstilles til at tænke mere eller mindre, end dens niveau gør. Se <thinking>Tænkning</thinking>.",
       "Et niveau, der viser <strong>Tilbydes ikke her.</strong>, kan ikke vælges: der er ingen model sat op til det, hvor dit teams modeller kører, eller en administrator har slået det fra."
+    ]
+  },
+  "profiles": {
+    "title": "Modelprofiler",
+    "text": [
+      "Vælg <strong>Ny profil</strong> under <strong>Superbrugere</strong> → <strong>Modelprofiler</strong>. Giv opgaven et navn, vælg en model, og tryk på <strong>Opret profil</strong>.",
+      "Hvis listen med modeller ikke indlæses, kan du trykke på <strong>Genindlæs modeller</strong> uden at miste din kladde. Eksisterende profiler gemmes automatisk. Når du har prøvet at gemme igen, skal du kontrollere, at kontakten til at tilbyde profilen står, som du har valgt."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Arbejde på din organisations modeller betales med kreditter. Et højere niveau koster mere for det samme arbejde.",
       "Sammenlign niveauer med estimatet på hver række: hvor mange svar eller længere opgaver et fast antal kreditter køber. Det beregnes ud fra de aktuelle modelpriser, så det er en vejledning og ikke et tilbud. Et niveau uden offentliggjort pris viser intet estimat.",
-      "Siden viser ikke priser for hver model. For at købe kreditter, kontrollere saldoen eller se, hvad der blev opkrævet, åbner du <strong>Admin</strong> → <strong>Kreditter og fakturering</strong>; se <billing>Kreditter og fakturering</billing>."
+      "Siden viser ikke priser for hver model. For at købe kreditter, kontrollere saldoen eller se, hvad der blev opkrævet, åbner du <strong>Admin</strong> → <strong>Kreditter og fakturering</strong>; se <billing>Kreditter og fakturering</billing>.",
+      "Superbrugere kan se priserne på en model under <strong>Modeller og niveauer</strong> → <strong>Alle modeller</strong>. Åbn rækken for den ønskede udbyder.",
+      "Hvis du ikke kan fjerne en tilpasset pris under <strong>Modelpriser</strong> på nettet, kan du prøve igen i bekræftelsesvinduet eller annullere for at beholde reglen."
     ],
     "after": [
       "Kørsel i én region øger prisen, som næste afsnit forklarer. En AI-plan, du selv har, eller en model på din egen computer, bruger ikke din organisations kreditter."

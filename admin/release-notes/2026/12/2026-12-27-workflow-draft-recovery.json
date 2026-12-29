@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your workflow draft when you leave the designer",
+  "changes": [
+    "On the web, opening New workflow again in the same team and browser restores your latest name, steps and connections, even if you left right after an edit."
+  ]
+}

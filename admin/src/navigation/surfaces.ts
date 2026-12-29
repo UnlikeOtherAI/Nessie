@@ -404,7 +404,7 @@ export const SURFACES: Surface[] = [
     // Settings (a parent cannot name a section, so it lands on General).
     depth: 2,
     identityOf: (match) => `project-board-settings:${match[1]}:${match[2]}`,
-    intent: { consume: ['connect'], state: ['tab', 'source'] },
+    intent: { consume: ['connect'], state: ['tab', 'source', 'task'] },
     keyScope: () => 'project-board-settings',
     parent: 'origin',
     parentOf: (match) => ({

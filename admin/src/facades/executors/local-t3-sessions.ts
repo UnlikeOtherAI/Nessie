@@ -1,6 +1,6 @@
-import { resumeT3Lists } from '../../lib/resume-t3-lists'
+import { displayT3Lists, resumeT3Lists } from '../../lib/resume-t3-lists'
 import { devSnapshot } from '../../lib/dev-snapshots'
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { T3SessionListsSchema, type T3SessionList } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -20,11 +20,7 @@ export const useLocalT3Sessions = (executorId?: string, enabled = true) => {
   const query = useQuery({
     enabled,
     queryKey,
-    ...devSnapshot(queryKey, T3SessionListsSchema, lists => lists.map(list => ({
-      ...list, snapshot: list.snapshot && {
-        ...list.snapshot, rows: list.snapshot.rows.map(row => ({ ...row, canOrganize: false })),
-      },
-    })), { keep: true }),
+    ...devSnapshot(queryKey, T3SessionListsSchema, displayT3Lists, { keep: true }),
     queryFn: async () => {
       const incoming = await api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema)
       waiting.current = incoming.some(list => list.enabled && list.available && !list.serviceOnly && !list.snapshot)
@@ -43,5 +39,10 @@ export const useLocalT3Sessions = (executorId?: string, enabled = true) => {
       await client.invalidateQueries({ queryKey: prefix })
     },
   })
-  return { query, update }
+  // A refetch error retains the last successful value in memory. Project it
+  // for display without mutating the live query or its sequence information.
+  const readOnly = query.isError || query.isPaused || query.dataUpdatedAt === 0
+  const saved = useMemo(() => readOnly && query.data ? displayT3Lists(query.data) : null,
+    [query.data, readOnly])
+  return { query: saved ? { ...query, data: saved } : query, readOnly, update }
 }

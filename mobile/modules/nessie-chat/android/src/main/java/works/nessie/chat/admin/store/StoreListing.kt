@@ -121,9 +121,10 @@ internal fun StoreListingScreen(session: AdminSession, slug: String) {
 private fun StoreListingByline(session: AdminSession, listing: JSONObject) {
     val publisher = listing.text("publisherName")
     val published = listing.text("publishedAt")
+    if (published.isEmpty()) return
     val by = if (publisher.isEmpty()) ""
     else session.adminText("agentStore.listing.publishedBy", "name" to publisher)
-    val line = if (listing.isNull("version") || published.isEmpty()) ""
+    val line = if (listing.isNull("version")) ""
     else session.adminText(
         "agentStore.listing.versionLine",
         "date" to session.storeDate(published), "number" to listing.optInt("version"),

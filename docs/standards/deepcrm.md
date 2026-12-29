@@ -24,6 +24,18 @@
 
 ## Grants, model UX & disclosure
 
+- In Agent Access, a failed group change leaves successful grants in place.
+  A later press sends only outstanding changes. Reopening the editor reads
+  current tool verdicts, including stale grants, without resubmitting changes.
+
+Web, iOS and Android open the agent’s tool switches and group counts from the current DeepCRM `enabled` verdict. A saved `true` cannot turn on a stale grant. The owner can grant it again directly. A refused grant returns to the last confirmed state, and explicit grants stay out of the ordinary agent update.
+
+On the web, the local switch value lasts until the agent-tools read confirms it. A later catalogue update can turn the same switch off while Access stays open. Keep any newer press queued and never submit a grant in response to an update alone.
+
+Filtering the tool list leaves the scope of each group switch unchanged. The web picker shows the full group count beside the switch. Collapsing a search result leaves the original list alone. Clearing the search restores each section and subgroup the reader had open.
+
+When the writer identifies a retired DeepCRM entry, the open editor removes that registry ID from the group and future saves, even if a catalogue refresh still lists it. Retry only the remaining entries of that atomic batch. A missing builtin registry link or any other failure stops the save.
+
 - **Group = UI fan-out, never a policy key:** `standard` = deny-mode (default on unless `toolPolicy[id] === false`, edited via agent PUT). `explicit` = allow-mode (requires `toolPolicy[id] === true` + fingerprinted `ToolGrant`, org-owner only via `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId`, 1–100 rows atomic; `400 TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` for standard row, `404 TOOL_REGISTRY_ENTRY_NOT_FOUND` for removed row; audit `agent.tool_policy.batch_set`).
 - **Reads & surfaces:** `GET /api/v1/integrations/products/deep-crm/agent-tools?agentId=` (member-safe, `isMcpRegistryRowExposed` + `stale` flag), `GET /api/v1/integrations/products/deep-crm/tool-groups`, `GET /api/v1/comms/crm-authorities` + `PUT /api/v1/comms/crm-authorities/:teamId` (admin + CSRF, active team `me.context.teamId` only, refuses if record/list links exist). Designer uses `agent_tool_access_set` (`toolRegistryEntryId` or `toolRegistryEntryIds` 1–100).
 - **Model catalog & tasks:** Exposed as `tool_catalog` capability `deep-crm` (never in `connected-apps`) + 3 built-in task tools (`mcp_crm_task_get`, `mcp_crm_task_result`, `mcp_crm_task_cancel`, absent from picker). Routing block (`execute/deepcrm-routing.ts`) shortcuts directly to held core IDs (`crm_schema_get`, `crm_records_query`, `crm_search`, `crm_record_get`, `crm_record_create`, `crm_record_update`, `crm_record_assert`). Unmetered (`connector_usage_events` cost 0).

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Change how agents respond without losing your edits",
+  "changes": [
+    "Enter channel guidance before turning on Jev for the first time. In an existing setup, switching Jev on or off leaves your other edits for Save.",
+    "Editing an outcome keeps the same Personal Assistant assigned to follow-up work."
+  ]
+}

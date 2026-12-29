@@ -71,6 +71,66 @@ func identityAndTitles() {
   precondition(ConversationRules.title(future) == "New conversation")
 }
 
+func renameTitles() {
+  let displayed = ConversationRules.title(record.setting("titleIsDefault", .flag(true)))
+  func submit(_ value: String) -> String? {
+    ConversationRules.rename(value, opened: displayed, current: "Current")
+  }
+  precondition(submit("  " + displayed + " ") == nil)
+  precondition(submit("Current ") == nil)
+  precondition(submit("  \n") == nil)
+  precondition(submit("  Plán  ") == "Plán")
+  let limit = String(repeating: "📝", count: 40)
+  precondition(submit(" " + limit + " ") == limit)
+  precondition(submit(limit + "x") == nil)
+  precondition(submit(String(repeating: "x", count: 81)) == nil)
+}
+
+func conversationStars() {
+  let person = ConversationStar(channel: room.setting("dmUserId", .string("reader")), agent: nil)
+  precondition(person.path == "/api/v1/messaging/favorites/user/reader")
+  precondition(ConversationStar(channel: room, agent: agent).id == agentID)
+  precondition(ConversationStar(channel: group, agent: agent).type == "channel")
+  let project: ChatValue = .object(["type": .string("project"), "id": .string(channel)])
+  let legacy: ChatValue = .object(["type": .string("channel"), "id": .string(channel)])
+  let preferences: ChatValue = .object(["starred": .array([project, legacy])])
+  let me: ChatValue = .object(["user": .object(["preferences": preferences])])
+  precondition(person.isStarred(me: me, favorites: []))
+  precondition(person.removingPreference(from: me) == [["type": "project", "id": channel]])
+  let other: ChatValue = .object(["targetType": .string("agent"), "targetId": .string(agentID)])
+  let added = person.applying(true, to: [other])
+  precondition(person.isStarred(me: .null, favorites: added))
+  precondition(person.applying(true, to: added) == added)
+  precondition(person.applying(false, to: added) == [other])
+  let web: ChatValue = .object(["targetType": .string("channel"), "targetId": .string(channel)])
+  let roomPath = "/api/v1/messaging/favorites/channel/" + channel
+  precondition(person.isStarred(me: .null, favorites: [web]))
+  precondition(person.paths(adding: false, favorites: [web]) == [roomPath])
+  precondition(person.paths(adding: false, favorites: [web] + added) == [roomPath, person.path])
+  precondition(person.applying(false, to: [web] + added) == [other])
+  let agentChat = ConversationStar(channel: room, agent: agent)
+  precondition(agentChat.isStarred(me: .null, favorites: [web]))
+  precondition(agentChat.paths(adding: false, favorites: [web, other]) == [roomPath, agentChat.path])
+  let managed = agent.setting("systemManaged", .flag(true))
+  precondition(ConversationStar(channel: room, agent: managed).path == roomPath)
+  let builtin = room.setting("systemChannelType", .string("system_agent"))
+  precondition(ConversationStar(channel: builtin, agent: agent).path == roomPath)
+  let pa = room.setting("systemChannelType", .string("personal_assistant"))
+  precondition(ConversationStar(channel: pa, agent: managed).type == "agent")
+  let different = agent.setting("homeChannelId", .string("different"))
+  precondition(!ConversationStar(channel: room, agent: different).isStarred(me: .null, favorites: [other]))
+
+  var write = ConversationStarWrite()
+  let previous = write.revision
+  precondition(write.begin())
+  precondition(!write.begin())
+  precondition(!write.acceptsRead(previous))
+  write.finish()
+  precondition(!write.acceptsRead(previous))
+  precondition(write.acceptsRead(write.revision))
+  precondition(write.begin())
+}
+
 func eligibility() {
   precondition(origin.offersTickets && origin.offersMove)
   precondition(direct(record.setting("source", .null))?.offersMove == false)
@@ -250,6 +310,8 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   let bound = (0..<15).map { record.setting("id", .string(String($0))) }
   let plain = record.setting("source", .null)
   var pages = ConversationPages()
+  try pages.append(page([], next: "earlier"), part: .ongoing, agent: agentID)
+  precondition(pages.rows.isEmpty && pages.fetchOnExpand(expanded: false, shown: 0))
   try pages.append(page([plain], next: "ignored"), part: .ongoing, agent: agentID)
   precondition(pages.settled && pages.rows.isEmpty && pages.cursor == nil)
   try pages.append(page(bound + [plain, bound[1]], next: "a"), part: .ongoing, agent: agentID)
@@ -292,8 +354,12 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   await list.load(.chats, read: read)
   precondition(list.chatRows == [plain] && !list.chats.failed)
   list.expanded = true
+  await list.load(.ongoing, append: true) { _ in throw URLError(.notConnectedToInternet) }
+  precondition(list.ongoing.retryAppend && list.ongoing.rows == bound)
+  await list.load(.ongoing, read: read)
+  precondition(list.ongoing.failed && list.ongoing.retryAppend && list.ongoing.cursor == cursor)
   await list.load(.ongoing, append: true, read: read)
-  precondition(list.ongoing.rows.count == 16 && list.ongoing.depth == 2)
+  precondition(!list.ongoing.failed && list.ongoing.rows.count == 16 && list.ongoing.depth == 2)
   cursor = "refreshed"
   paths.removeAll()
   await list.start(query(nextOwner)) { path in
@@ -325,6 +391,10 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   precondition(!list.empty && list.ongoing.failed && list.chats.settled)
   await list.load(.ongoing) { _ in page([]) }
   precondition(list.empty)
+  await list.start(query(firstOwner, search: "")) { path in
+    page([], next: ChatPath.query(path, "bound") == "exclude" ? "older" : nil)
+  }
+  precondition(!list.empty)
   list.stop()
   await list.load(.ongoing) { _ in fatalError("read after the home disappeared") }
 }
@@ -348,7 +418,59 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   precondition(list.empty && list.query?.generation == "new")
 }
 
+@MainActor func exchangePages() async {
+  let list = AgentExchangeList()
+  let owner = NSObject()
+  func query(_ generation: String, _ search: String = "a+b") -> AgentConversationList.Query {
+    .init(
+      owner: ObjectIdentifier(owner), generation: generation, channel: "", agent: agentID, search: search, split: true)
+  }
+  func answer(_ items: [ChatValue], next: String? = nil) -> ChatValue {
+    page([], next: next).setting("data", .object(["items": .array(items)]))
+  }
+  let current = query("one")
+  var attempts = 0
+  let read: AgentConversationList.Read = { path in
+    precondition(ChatPath.query(path, "q") == "a+b")
+    guard let cursor = ChatPath.query(path, "cursor") else { return answer([], next: "older") }
+    precondition(cursor == "older")
+    attempts += 1
+    if attempts == 1 { throw URLError(.timedOut) }
+    return answer([record])
+  }
+  await list.load(current, read: read)
+  precondition(list.rows.isEmpty && list.hasMore && !list.empty)
+  await list.load(current, deeper: true, read: read)
+  precondition(list.failed && !list.empty && attempts == 1)
+  await list.load(current, read: read)
+  precondition(list.rows == [record] && !list.hasMore && !list.failed && attempts == 2)
+  await list.load(current) { _ in
+    precondition(list.rows == [record] && !list.loading)
+    await list.load(current) { _ in preconditionFailure("Duplicate refresh") }
+    return answer([record])
+  }
+  await list.load(current) { _ in throw ChatFailure(message: "refused", status: 403) }
+  precondition(list.empty)
+
+  // A slow request cannot block the next search or finish in a different session.
+  for next in [query("one", "new"), query("two")] {
+    var held: CheckedContinuation<ChatValue, Never>?
+    let old = Task { @MainActor in
+      await list.load(current) { _ in await withCheckedContinuation { held = $0 } }
+    }
+    while held == nil { await Task.yield() }
+    precondition(list.loading && !list.empty)
+    await list.load(next) { _ in answer([record]) }
+    precondition(list.rows == [record] && !list.loading)
+    held?.resume(returning: answer([]))
+    await old.value
+    precondition(list.query == next && list.rows == [record] && !list.failed)
+  }
+}
+
 identityAndTitles()
+renameTitles()
+conversationStars()
 eligibility()
 ticketCard()
 moving()
@@ -356,6 +478,7 @@ realtime()
 Task { @MainActor in
   do { try await lists() } catch { fatalError(error.localizedDescription) }
   await latePages()
+  await exchangePages()
   print("Agent conversations passed")
   exit(0)
 }

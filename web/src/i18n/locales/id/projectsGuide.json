@@ -27,7 +27,7 @@
       "Di <strong>Proyek</strong>, pilih <strong>Proyek baru</strong>.",
       "Beri <strong>Nama</strong>.",
       "Pilih <strong>Visibilitas</strong>-nya: <strong>Publik</strong> atau <strong>Dilindungi</strong>. Anda dapat mengubahnya nanti.",
-      "Pilih <strong>Buat proyek</strong>."
+      "Pilih <strong>Buat proyek</strong>. Kolom terkunci selama proses penyimpanan. Jika penyimpanan gagal, Anda dapat mengubah data yang telah dimasukkan dan mencoba lagi."
     ],
     "after": [
       "Proyek baru memiliki satu papan, <strong>Papan utama</strong>, dengan kolom Akan dikerjakan, Sedang dikerjakan, Tinjauan, dan Selesai, serta jenis tiket Bug, Feature, dan Epic. Ganti nama atau ubah salah satunya; lihat <boards>Papan dan tiket</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nama, deskripsi, dan gambar",
     "text": [
-      "Ubah <strong>Nama</strong>, <strong>Deskripsi</strong> atau <strong>Gambar proyek</strong> di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>. Menu di baris proyek pada <strong>Proyek</strong> membuka halaman yang sama dengan <strong>Pengaturan proyek</strong>. Perubahan disimpan saat Anda membuatnya."
+      "Ubah <strong>Nama</strong>, <strong>Deskripsi</strong> atau <strong>Gambar proyek</strong> di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>. Menu di baris proyek pada <strong>Proyek</strong> membuka halaman yang sama dengan <strong>Pengaturan proyek</strong>. Perubahan disimpan saat Anda membuatnya.",
+      "Di web, <strong>Coba lagi</strong> hanya mengirim ulang perubahan proyek yang belum tersimpan."
     ],
     "steps": [
       "Buka <strong>Pengaturan</strong> → <strong>Umum</strong> proyek.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arsipkan proyek",
     "steps": [
-      "Di <strong>Proyek</strong>, buka menu pada baris proyek.",
+      "Di <strong>Proyek</strong>, buka menu pada baris proyek. Hanya anggota proyek dan administrator organisasi yang dapat mengarsipkan atau memulihkan proyek.",
       "Pilih <strong>Arsipkan proyek</strong>, lalu konfirmasi dengan <strong>Arsipkan proyek</strong>."
     ],
     "after": [
-      "Proyek yang diarsipkan pindah ke <strong>Proyek yang diarsipkan</strong> di bagian bawah daftar. Semua isinya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya atau menambahkan dokumen, papan, atau dasbor, dan dasbornya tetap menyimpan data yang dimilikinya. Untuk mengembalikannya, buka menu pada barisnya di sana dan pilih <strong>Pulihkan</strong>."
+      "Proyek yang diarsipkan pindah ke <strong>Proyek yang diarsipkan</strong> di bagian bawah daftar. Semua isinya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya atau menambahkan dokumen, papan, atau dasbor, dan dasbornya tetap menyimpan data yang dimilikinya. Untuk mengembalikannya, buka menu pada barisnya di sana dan pilih <strong>Pulihkan</strong>. Setelah Nessie mengonfirmasi perubahan, Anda tidak perlu mengulanginya jika daftar proyek gagal dimuat ulang."
     ]
   },
   "delete": {

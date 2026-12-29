@@ -9,7 +9,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Admin</strong> → <strong>Samhlacha AI</strong>. Is féidir le gach duine é a oscailt. Athraíonn úinéirí agus riarthóirí eagraíochta na socruithe ann, athraíonn úinéirí agus riarthóirí na foirne cuid na foirne, agus léann gach duine eile cad a bhaineann leo agus cé le labhairt.",
-      "Tá dhá chluaisín ar an leathanach: <strong>Samhlacha</strong> le haghaidh leibhéal agus áiteanna, agus <strong>Voice and audio</strong> le haghaidh díctéiste ar an bhfeiste atá á úsáid agat.",
+      "Tá dhá chluaisín ar an leathanach: <strong>Samhlacha</strong> le haghaidh leibhéal agus áiteanna, agus <strong>Voice and audio</strong> le haghaidh díctéiste ar an bhfeiste atá á úsáid agat. Mura lódálann na háiteanna próiseála nó leibhéil na samhlacha, roghnaigh <strong>Bain triail eile as</strong>.",
       "Chun leibhéal a roghnú do ghníomhaire amháin, oscail an gníomhaire agus téigh go <strong>Samhail</strong>. Féach <agentModel>Roghnaigh a shamhail</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Roghnaíonn daoine a reáchtálann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh mór is a smaoiníonn sí. Nuair a athraíonn siad í, úsáideann gníomhairí an tsamhail nua ón gcéad rith eile.",
+      "Roghnaíonn daoine a reáchtálann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh mór is a smaoiníonn sí. Nuair a athraíonn siad í, úsáideann gníomhairí an tsamhail nua ón gcéad rith eile. Agus na leibhéil á socrú agat, léann an léitheoir scáileáin ainm an tsoláthraí do gach samhail ar an liosta. Ar an ngréasán, roghnaigh ainm na samhla agus clóscríobh d’fhocal cuardaigh. Brúigh Esc chun an tsamhail reatha a choinneáil.",
       "Is féidir gníomhaire amháin a shocrú chun smaoineamh níos mó nó níos lú ná mar a dhéanann a leibhéal. Féach <thinking>Smaoineamh</thinking>.",
       "Ní féidir leibhéal a thaispeánann <strong>Ní thairgtear anseo.</strong> a roghnú: níl samhail socraithe dó san áit a ritheann samhlacha do fhoirne, nó tá riarthóir tar éis é a chasadh as."
+    ]
+  },
+  "profiles": {
+    "title": "Próifílí samhlacha",
+    "text": [
+      "Faoi <strong>Ollúsáideoirí</strong> → <strong>Próifílí samhlacha</strong>, roghnaigh <strong>Próifíl nua</strong>. Cuir ainm ar an tasc, roghnaigh samhail agus brúigh <strong>Cruthaigh próifíl</strong>.",
+      "Mura lódáiltear liosta na samhlacha, brúigh <strong>Athlódáil na samhlacha</strong>. Coinneofar do dhréacht. Sábháiltear próifílí atá ann cheana go huathoibríoch. Tar éis duit triail eile a bhaint as sábháil, seiceáil go bhfuil an lasc chun an phróifíl a thairiscint sa suíomh a roghnaigh tú."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Íoctar le creidmheasa as obair ar shamhlacha d'eagraíochta. Costaíonn leibhéal níos airde níos mó as an obair chéanna.",
       "Déan leibhéil a chur i gcomparáid leis an meastachán ar gach líne: cé mhéad freagra nó tasc níos faide a cheannaíonn líon socraithe creidmheas. Ríomhtar é ó phraghsanna reatha na samhlacha, mar sin is treoir é agus ní luachan. Ní thaispeánann leibhéal gan praghas foilsithe meastachán ar bith.",
-      "Ní liostaíonn an leathanach praghsanna do gach samhail. Chun creidmheasa a cheannach, seiceáil an iarmhéid nó féach cad a gearradh, oscail <strong>Admin</strong> → <strong>Credits and billing</strong>; féach <billing>Credits and billing</billing>."
+      "Ní liostaíonn an leathanach praghsanna do gach samhail. Chun creidmheasa a cheannach, seiceáil an iarmhéid nó féach cad a gearradh, oscail <strong>Admin</strong> → <strong>Credits and billing</strong>; féach <billing>Credits and billing</billing>.",
+      "Is féidir le sárúsáideoirí praghsanna samhla a sheiceáil faoi <strong>Samhlacha agus leibhéil</strong> → <strong>Gach samhail</strong>. Oscail ró an tsoláthraí atá uait.",
+      "Má theipeann ort praghas saincheaptha a bhaint faoi <strong>Praghsanna na samhlacha</strong> ar an ngréasán, bain triail eile as san fhuinneog deimhnithe nó cealaigh chun an riail a choinneáil."
     ],
     "after": [
       "Cuireann rith i réigiún amháin leis an bpraghas, mar a mhíníonn an chéad chuid eile. Ní úsáideann plean AI de do chuid féin, ná samhail ar do ríomhaire féin, creidmheasa d'eagraíochta."

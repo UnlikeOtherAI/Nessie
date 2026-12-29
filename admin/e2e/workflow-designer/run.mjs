@@ -1,4 +1,9 @@
+import { checkConnectorButtons } from './connector-buttons.mjs'
+import { checkSamplePicker } from './sample-picker.mjs'
+import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
+import { checkNewWorkflowDraft, checkNewWorkflowExit, checkSavedWorkflowExit } from './draft-recovery.mjs'
+import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -105,6 +110,7 @@ try {
   desktop.setDefaultNavigationTimeout(300_000)
   const open = async (context, scenario, expectedNodes) => {
     const page = await context.newPage()
+    const checkIsolation = await watchFixtureIsolation(page, 'workflow-designer')
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=${scenario}`)
@@ -120,6 +126,7 @@ try {
         return world && world.style.transform !== 'translate(0px, 0px) scale(1)'
       })
     }
+    await checkIsolation()
     return { errors, page }
   }
 
@@ -247,6 +254,16 @@ try {
     await page.mouse.up()
     assert.deepEqual(await nodePositions(page), beforeHandDrag, 'the hand grabs no step')
     near((await readViewport(page)).x, start.x + 110, 'it pans from a step')
+    const name = pickCard.getByRole('button', { name: 'Pick latest version', exact: true })
+    const title = await name.boundingBox()
+    assert.ok(title)
+    await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(title.x + title.width / 2 - 50, title.y + title.height / 2, { steps: 4 })
+    await page.mouse.up()
+    near((await readViewport(page)).x, start.x + 60, 'the hand pans from the step name too')
+    assert.deepEqual(await nodePositions(page), beforeHandDrag)
+    assert.equal(await name.getAttribute('aria-expanded'), 'false', 'a drag does not select the step')
     await shoot(page, 'desktop-hand-tool')
     await page.keyboard.press('v')
     assert.equal(await pressedTool('select'), 1, 'V is the arrow')
@@ -443,6 +460,7 @@ try {
     assert.equal(positions.hourly.y, positions.tell.y)
     assert.equal(await page.locator('[data-workflow-connection]').count(), 3, 'the saved sequence is drawn')
     await shoot(page, 'desktop-legacy')
+    await checkConnectorButtons(page)
     assert.deepEqual(errors, [])
     await page.close()
   }
@@ -455,13 +473,22 @@ try {
     await page.locator('[data-workflow-palette="trigger"]').click()
     await page.getByRole('menu').waitFor()
     await shoot(page, 'desktop-empty-palette')
-    await page.getByRole('menuitem', { name: 'Scheduled trigger' }).click()
+    for (const name of ['Event trigger', 'Interval trigger', 'Manual trigger', 'Scheduled trigger', 'Webhook trigger']) {
+      assert.equal(await page.getByRole('menuitem', { name, exact: true }).count(), 1, `one label for ${name}`)
+    }
+    await page.getByRole('menuitem', { name: 'Scheduled trigger', exact: true }).click()
     await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 1)
     assert.equal(await page.getByText('No steps yet').count(), 0)
     await page.getByTestId('workflow-step-settings').waitFor()
+    await checkNewWorkflowDraft(page)
     assert.deepEqual(errors, [])
     await page.close()
   }
+  await checkWorkflowLoad(desktop)
+  await checkSamplePicker(desktop, open)
+  await checkWorkflowSaveRetry(desktop)
+  await checkNewWorkflowExit(desktop, open)
+  await checkSavedWorkflowExit(desktop, open)
   await desktop.close()
 
   await exerciseTouchAndV2(browser, open, shoot)

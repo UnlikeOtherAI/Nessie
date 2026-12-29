@@ -12,7 +12,7 @@
       "<strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Lotes</strong> lista todos os lotes, com <strong>Novo lote</strong> no topo.",
       "<strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Modelos</strong> guarda os textos que a sua equipa reutiliza.",
       "Abra uma lista de contactos em <strong>Contactos</strong> e carregue em <strong>Enviar mensagem a esta lista…</strong> para iniciar um lote para ela. Num ecrã estreito, está em <strong>Mais</strong>.",
-      "<strong>Clientes</strong> › <strong>Caixa de saída</strong> fica por cima da Caixa de entrada: <strong>Para rever</strong>, <strong>Agendadas</strong>, <strong>Com o agente</strong>, <strong>Enviadas</strong> e <strong>Não serão enviadas</strong>.",
+      "<strong>Clientes</strong> › <strong>Caixa de saída</strong> fica por cima da Caixa de entrada: <strong>Para rever</strong>, <strong>Agendadas</strong>, <strong>Com o agente</strong>, <strong>Enviadas</strong> e <strong>Não serão enviadas</strong>. Cada lista vazia indica que mensagens vão aparecer nela.",
       "Quando um agente preparou mensagens, o seu cartão na conversa tem <strong>Rever na Caixa de saída</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Vá a <strong>Clientes</strong> › <strong>Prospeção</strong> e carregue em <strong>Novo lote</strong>.",
       "Dê-lhe um <strong>Nome</strong>. Só a sua equipa o vê.",
-      "Em <strong>Enviar a partir de</strong>, escolha o canal, e em <strong>Para</strong>, a lista de contactos.",
+      "Em <strong>Enviar a partir de</strong>, escolha o canal, e em <strong>Para</strong>, a lista de contactos. Se os canais, as listas ou os modelos não forem carregados, tente novamente no formulário. Os dados introduzidos mantêm-se.",
       "Escolha a <strong>Finalidade</strong>. <strong>Marketing</strong> chega apenas às pessoas cujo consentimento de marketing está confirmado. <strong>Serviço</strong> é para algo que as pessoas precisam de saber, como um encerramento, e nunca chega a quem respondeu STOP.",
       "Escolha um modelo ou escolha <strong>Escrever minha própria mensagem</strong>. Um e-mail também precisa de um <strong>Assunto</strong>. Adicione um campo, como o nome, para personalizar a mensagem. Uma pessoa sem um campo obrigatório fica de fora.",
       "Carregue em <strong>Criar rascunho</strong>. Abre-se a página do lote, que guarda cada alteração à medida que a faz.",
@@ -39,7 +39,8 @@
       "Carregue em <strong>Enviar para … pessoas</strong>, ou em <strong>Agendar para … pessoas</strong> se escolheu uma hora."
     ],
     "after": [
-      "As mensagens saem a um ritmo de algumas por minuto, e pode sair da página. Cada uma é uma conversa comum, por isso uma resposta chega à Caixa de entrada de Clientes, marcada com o lote de onde veio."
+      "As mensagens saem a um ritmo de algumas por minuto, e pode sair da página. Cada uma é uma conversa comum, por isso uma resposta chega à Caixa de entrada de Clientes, marcada com o lote de onde veio.",
+      "Na versão Web, se outra pessoa alterar o rascunho, verifique a versão mais recente antes de voltar a tentar guardar a sua alteração."
     ],
     "figure": {
       "alt": "A janela Rever e enviar de um lote, com o seu canal, os destinatários, as pessoas excluídas e uma mensagem de exemplo em cada língua.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Acompanhe um lote enquanto envia",
     "text": [
-      "Abra o lote a partir de <strong>Lotes</strong>. A página contabiliza o que foi enviado, respondido, falhado, não enviado e não confirmado, e os <strong>Destinatários</strong> listam cada pessoa com o que aconteceu. <strong>Mostrar destinatários</strong> restringe a lista, e uma linha abre a conversa dessa pessoa.",
+      "Abra o lote a partir de <strong>Lotes</strong>. A página contabiliza o que foi enviado, respondido, falhado, não enviado e não confirmado, e os <strong>Destinatários</strong> listam cada pessoa com o que aconteceu. <strong>Mostrar destinatários</strong> restringe a lista, e uma linha abre a conversa dessa pessoa. Na versão web, os resultados anteriores desaparecem assim que inicia uma nova pesquisa ou altera um filtro.",
       "Se o crédito de SMS acabar, use <strong>Recarregar</strong> e pressione <strong>Retomar</strong>. Se o remetente original perder o acesso, alguém que possa enviar pelo canal poderá pressionar <strong>Retomar</strong>. A página mostra o horário para tentar novamente quando o provedor pede que o Nessie reduza a velocidade ou quando o canal está temporariamente indisponível.",
       "Para interromper um lote que já está sendo enviado, escolha <strong>Mais</strong> › <strong>Parar envio</strong>. Mensagens já entregues ao provedor ainda podem terminar. Para interromper um lote agendado antes de começar, escolha <strong>Mais</strong> › <strong>Cancelar lote</strong>. Crie um novo lote se quiser enviar um texto diferente."
     ]
@@ -83,10 +84,12 @@
       "Abra uma mensagem. A mensagem aparece primeiro, com o destinatário e o remetente. Por baixo, <strong>Porque esta mensagem</strong> mostra porque é que o agente escolheu essas pessoas, o que encontrou e as provas.",
       "Terminou com uma parte do raciocínio? Carregue no seu título para a dobrar. Fica dobrada em todas as mensagens que abrir neste dispositivo; carregue de novo para a abrir.",
       "Num e-mail, escolha em <strong>De</strong> uma caixa de correio ligada a partir da qual pode enviar mensagens. Edite ou adicione endereços em <strong>Para</strong> e prima <strong>Cc</strong> para enviar uma cópia a outras pessoas. Separe os endereços com vírgulas. Aqui pode escolher a sua caixa de correio privada. Só pode enviar mensagens a partir dela quem é seu titular. Ao pedir rascunhos, pode indicar o seu endereço de e-mail privado como remetente. Se devolver um rascunho ao agente para revisão, o endereço escolhido é mantido.",
-      "Edite o assunto ou o texto, se quiser. <strong>Desfazer as minhas edições</strong> repõe a versão do agente.",
+      "Edite o assunto ou o texto, se quiser. <strong>Desfazer as minhas edições</strong> repõe a versão do agente. «Enviar tudo» ignora os rascunhos com alterações por guardar. O aviso desaparece quando todos os campos coincidem com a versão guardada.",
       "Carregue em <strong>Enviar email</strong> ou <strong>Enviar texto</strong>, ou em <strong>Agendar…</strong> para enviar mais tarde. Abre-se a mensagem seguinte."
     ],
     "after": [
+      "Pressione × ao lado de “Ainda não enviados” para voltar a ver todas as abas da Caixa de saída.",
+      "Antes de escolher “Enviar tudo”, carregue as outras mensagens que deseja incluir. Você pode confirmar até 500 de cada vez. A Nessie ignora as que forem alteradas após a abertura da janela de confirmação.",
       "No telemóvel a mensagem ocupa o ecrã inteiro, com a assinatura por baixo do texto, e o que escreve guarda-se sozinho. Toque num endereço para mostrar <strong>Cc</strong>. Toque no texto para ver a formatação e os anexos por cima do teclado. O avião de papel no topo envia a mensagem; se não puder enviar a partir desse endereço, oferece-lhe primeiro o seu. Em <strong>Mais</strong> estão <strong>Agendar…</strong>, <strong>Devolver ao agente…</strong>, <strong>Acompanhamento de aberturas</strong>, <strong>Histórico de revisões</strong>, <strong>Porque esta mensagem</strong> e <strong>Não enviar</strong>.",
       "Em Caixa de saída → Enviados, filtre os e-mails por resultado. As conversas do contacto mostram os e-mails devolvidos e o motivo.",
       "O acompanhamento de aberturas está ativo por predefinição. Desative-o junto ao título da mensagem para um email ou nas definições de clientes para toda a equipa. Nas mensagens enviadas vê quando a imagem foi carregada. A aplicação de email pode carregá-la automaticamente.",

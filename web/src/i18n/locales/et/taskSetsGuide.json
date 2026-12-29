@@ -26,13 +26,14 @@
     "title": "Loo partiitöö",
     "steps": [
       "Vali <strong>Uus partiitöö</strong>.",
-      "Anna sellele <strong>Nimi</strong> ja <strong>Eesmärk</strong>.",
+      "Anna sellele <strong>Nimi</strong> ja <strong>Eesmärk</strong>. Mõlemad väljad on kohustuslikud. Vali ka töötlejamudel.",
       "Jaotises <strong>Ühised juhised</strong> kirjelda, mida iga kirjega teha, milline tulemus peab välja nägema ja kuidas märkida, et midagi ei leitud.",
       "Vali töötleja, sisend, väljund ja soovi korral agent, kes võtab tööd hiljem üle.",
       "Vali <strong>Loo partiitöö</strong>. See salvestatakse <strong>Mustandina</strong>; midagi ei käivitu enne, kui sa selle alustad."
     ],
     "after": [
-      "Kuni partiitöö on lõpetamata, muuda seda, avades selle lehel <strong>Muuda partiitööd</strong>. Muudatused salvestuvad kohe, kui neid teed. Muuta ei saa, kui kirje töötab, ja sisendfail on fikseeritud, kui töös on kirjed."
+      "Kuni partiitöö on lõpetamata, muuda seda, avades selle lehel <strong>Muuda partiitööd</strong>. Muudatused salvestuvad kohe, kui neid teed. Muuta ei saa, kui kirje töötab, ja sisendfail on fikseeritud, kui töös on kirjed. Kui kohustuslik väli on tühi või JSON on vigane, salvestatakse ootel muudatused alles pärast vea parandamist.",
+      "Salvestamise ajal ei saa välju muuta. Kui lahkud lehelt, leiad mustandi pärast edukat salvestamist tööde loendist."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Vali selle lehel <strong>Lisa kirje</strong>, kuni see on veel mustand.",
       "Kirjuta <strong>Kirje juhised</strong>. Määra <strong>Sisendi tüüp</strong> väärtuseks Tekst või JSON ja täida <strong>Sisendandmed</strong>, kui kirje seda vajab.",
       "Kui kirje tugineb varasematele, vali need jaotises <strong>Lisa eeltingimus</strong>. Nende tulemused antakse sellele kirjele edasi.",
-      "Vali <strong>Lisa kirje</strong>. Kirjed töötavad näidatud järjekorras."
+      "Vali <strong>Lisa kirje</strong>. Kirjed töötavad näidatud järjekorras. Kirje salvestamise ajal jääb vorm avatuks ja seda ei saa muuta. Kui salvestamine nurjub, saad andmeid parandada ja uuesti proovida."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Proovi kirjet uuesti või jäta vahele",
     "steps": [
-      "Ava kirje tabelis <strong>Kirjed</strong>. Seal on näha olek, põhjus, katsete arv, sisend ja tulemus.",
+      "Ava kirje tabelis <strong>Kirjed</strong>. Seal on näha olek, põhjus, katsete arv, sisend ja tulemus. Avage eeltingimus, et kontrollida selle tulemust. Sulgemisel naasete tabeli samale lehele.",
       "Kui kirje ebaõnnestus või ootab eeltingimust, vali <strong>Proovi kirjet uuesti</strong> või <strong>Jäta kirje vahele</strong>. Uuesti proovida või vahele jätta saab ainult järgmist lõpetamata kirjet.",
       "Pärast vahelejätmist töö peatub. Vali <strong>Jätka partiitööd</strong>."
     ],

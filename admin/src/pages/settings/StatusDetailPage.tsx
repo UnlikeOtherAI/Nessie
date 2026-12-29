@@ -1,10 +1,14 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
-import { useEffect, useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useParams } from 'react-router-dom'
-import { useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
+import type { UserStatusRecord } from '../../lib/api-client'
+import {
+  canChangeActiveStatus, useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus,
+  useDeleteStatusSchedule, useStatuses, useUpdateStatus,
+} from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
 import { Button } from '../../components/primitives/Button'
 import { Icon } from '../../components/primitives/icons'
@@ -41,53 +45,7 @@ export const StatusDetailPage = () => {
   const settingsPath = usePersonalSettingsPath()
   const { statusId } = useParams<{ statusId?: string }>()
   const statuses = useStatuses()
-  const statusRows = useMemo(() => statuses.data ?? [], [statuses.data])
-  const status = statusRows.find((candidate) => candidate.id === statusId)
-
-  const updateStatus = useUpdateStatus()
-  const deleteStatus = useDeleteStatus()
-  const activateStatus = useActivateStatus()
-  const clearActiveStatus = useClearActiveStatus()
-  const createSchedule = useCreateStatusSchedule()
-  const deleteSchedule = useDeleteStatusSchedule()
-
-  const [label, setLabel] = useState('')
-  const [emoji, setEmoji] = useState('')
-  const [clearAfterMinutes, setClearAfterMinutes] = useState<number | null>(null)
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-
-  // Each part saves as it changes: the words when they are left, the picture
-  // when it is picked, the automatic end when it is chosen. The route takes
-  // what it is sent and leaves the rest alone; a refusal puts back what it held.
-  const autosave = useAutosave<StatusPatch>(
-    (patch) => updateStatus.mutateAsync({ ...patch, statusId: statusId ?? '' }),
-    (patch, error) => {
-      const { fieldErrors, formError } = toFormErrors(error)
-      setSaveError(fieldErrors.label ?? formError ?? t('statuses.saveFailed'))
-      if (patch.label !== undefined) setLabel(status?.label ?? '')
-      if (patch.emoji !== undefined) setEmoji(status?.emoji ?? '')
-      if (patch.clearAfterMinutes !== undefined) setClearAfterMinutes(status?.clearAfterMinutes ?? null)
-    },
-  )
-  const change = (patch: StatusPatch) => {
-    setSaveError(null)
-    autosave.save(patch)
-  }
-
-  // Seed the editor once per status (key on id only). Keying on every field
-  // would let a background ['statuses'] refetch — e.g. after toggling active —
-  // overwrite the reader's in-progress edits.
-  useEffect(() => {
-    setLabel(status?.label ?? '')
-    setEmoji(status?.emoji ?? '')
-    setClearAfterMinutes(status?.clearAfterMinutes ?? null)
-    setSaveError(null)
-    setConfirmingDelete(false)
-    // The fields are read at this render, never depended on — see above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status?.id])
-
+  const status = statuses.data?.find((candidate) => candidate.id === statusId)
   const backToList = () => void navigate(settingsPath('/settings/status'))
 
   if (!status) {
@@ -110,21 +68,80 @@ export const StatusDetailPage = () => {
     )
   }
 
+  // The draft and its write queue belong to one status, even during navigation.
+  return (
+    <StatusEditor
+      key={status.id}
+      onBack={backToList}
+      onDeleted={() => void navigate(settingsPath('/settings/status'), { replace: true })}
+      statuses={statuses}
+      status={status}
+    />
+  )
+}
+
+const StatusEditor = ({ status, statuses, onBack, onDeleted }: {
+  status: UserStatusRecord
+  statuses: ReturnType<typeof useStatuses>
+  onBack: () => void
+  onDeleted: () => void
+}) => {
+  const { t } = useTranslation('settings')
+  const updateStatus = useUpdateStatus()
+  const deleteStatus = useDeleteStatus()
+  const activateStatus = useActivateStatus()
+  const clearActiveStatus = useClearActiveStatus()
+  const createSchedule = useCreateStatusSchedule()
+  const deleteSchedule = useDeleteStatusSchedule()
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [label, setLabel] = useState(status.label)
+  const [emoji, setEmoji] = useState(status.emoji ?? '')
+  const [clearAfterMinutes, setClearAfterMinutes] = useState(status.clearAfterMinutes)
+  const [refused, setRefused] = useState<{ patch: StatusPatch; message: string } | null>(null)
+  // A refetch can lag a successful write. Roll back only the refused fields
+  // and leave words typed since that request alone.
+  const stored = useRef(status)
+  const requestedLabel = useRef(status.label)
+  const autosave = useAutosave<StatusPatch>(
+    async (patch) => {
+      stored.current = await updateStatus.mutateAsync({ ...patch, statusId: status.id })
+    },
+    (patch, error) => {
+      const { fieldErrors, formError } = toFormErrors(error)
+      setRefused({ patch, message: fieldErrors.label ?? formError ?? t('statuses.saveFailed') })
+      const previous = stored.current
+      if (patch.label !== undefined) {
+        requestedLabel.current = previous.label
+        setLabel((current) => current.trim() === patch.label ? previous.label : current)
+      }
+      if (patch.emoji !== undefined) setEmoji(previous.emoji ?? '')
+      if (patch.clearAfterMinutes !== undefined) setClearAfterMinutes(previous.clearAfterMinutes)
+    },
+  )
+  // Retrying needs to restore the controls as well as repeat the request.
+  const change = (patch: StatusPatch) => {
+    if (patch.label !== undefined) {
+      requestedLabel.current = patch.label
+      setLabel(patch.label)
+    }
+    if (patch.emoji !== undefined) setEmoji(patch.emoji ?? '')
+    if (patch.clearAfterMinutes !== undefined) setClearAfterMinutes(patch.clearAfterMinutes)
+    setRefused(null)
+    autosave.save(patch)
+  }
+
   // A status always has words: an emptied field goes back to the ones it has.
   const commitLabel = () => {
     const next = label.trim()
-    if (!next) {
-      setLabel(status.label)
-      return
-    }
-    if (next !== status.label) change({ label: next })
+    if (next && next !== requestedLabel.current) change({ label: next })
+    else setLabel(requestedLabel.current)
   }
 
   return (
     <SettingsPanel
       backLabel={t('statuses.back')}
       eyebrow={t('statuses.title')}
-      onBack={backToList}
+      onBack={onBack}
       subtitle={t('statuses.scheduleCount', { count: groupStatusSchedules(status.schedules).length })}
       title={status.label}
     >
@@ -138,10 +155,7 @@ export const StatusDetailPage = () => {
               <StatusEmojiPicker
                 className="h-9 w-11 justify-center [&>span:first-child]:text-xl [&>svg]:hidden"
                 label={t('statuses.statusIcon')}
-                onChange={(next) => {
-                  setEmoji(next)
-                  change({ emoji: next.trim() || null })
-                }}
+                onChange={(next) => change({ emoji: next.trim() || null })}
                 value={emoji}
               />
               <Input
@@ -159,30 +173,37 @@ export const StatusDetailPage = () => {
               <Select
                 className="max-w-44"
                 id="status-clear-after"
-                onChange={(event) => {
-                  const next = event.target.value === '' ? null : Number(event.target.value)
-                  setClearAfterMinutes(next)
-                  change({ clearAfterMinutes: next })
-                }}
+                onChange={(event) => change({
+                  clearAfterMinutes: event.target.value === '' ? null : Number(event.target.value),
+                })}
                 value={clearAfterMinutes ?? ''}
               >
                 <option value="">{t('statuses.clearNever')}</option>
                 {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
               </Select>
             </div>
-            <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
-          </div>
-          <SettingsRow
-            layout="compact-action"
-            title={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
-          >
-            <Switch
-              checked={status.activeNow}
-              disabled={activateStatus.isPending || clearActiveStatus.isPending}
-              label={t('statuses.setActive')}
-              onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
+            <SaveStatus
+              error={refused?.message}
+              onRetry={refused ? () => change(refused.patch) : undefined}
+              state={autosave.state}
             />
-          </SettingsRow>
+          </div>
+          <QueryState query={statuses} errorLabel={t('statuses.loadFailed')} loadingLabel={t('statuses.loading')}>
+            {() => (
+              <SettingsRow
+                layout="compact-action"
+                title={t('statuses.activeManual')}
+                description={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
+              >
+                <Switch
+                  checked={status.isActive}
+                  disabled={!canChangeActiveStatus(statuses) || activateStatus.isPending || clearActiveStatus.isPending}
+                  label={t('statuses.activeManual')}
+                  onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
+                />
+              </SettingsRow>
+            )}
+          </QueryState>
         </SettingsGroup>
 
         <StatusScheduleForm
@@ -207,7 +228,7 @@ export const StatusDetailPage = () => {
         errorFallback={t('statuses.saveFailed')}
         mutation={deleteStatus}
         onClose={() => setConfirmingDelete(false)}
-        onSuccess={() => void navigate(settingsPath('/settings/status'), { replace: true })}
+        onSuccess={onDeleted}
         open={confirmingDelete}
         title={t('statuses.deleteConfirmationTitle', { label: status.label })}
         variables={status.id}

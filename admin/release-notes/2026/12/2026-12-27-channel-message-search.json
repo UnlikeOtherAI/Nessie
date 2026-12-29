@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open a reply from channel search",
+  "changes": [
+    "Search results on web and desktop now take you to the conversation or reply thread that contains the message. You can retry a failed search without retyping it.",
+    "Changing your search on web, iOS or Android stops a previous selection from opening after you move on."
+  ]
+}

@@ -5,6 +5,23 @@ import org.junit.Test
 
 class ApprovalTicketTest {
     @Test
+    fun previewClosesEvenIfApprovalIsStillPending() {
+        assertTrue(ticketPreviewOpen(1000L, 999L))
+        assertFalse(ticketPreviewOpen(1000L, 1000L))
+        assertFalse(ticketPreviewOpen(1000L, 1001L))
+        assertFalse(ticketPreviewOpen(null, 999L))
+    }
+
+    @Test
+    fun deliveryRemainsVisibleWithAReadableDraft() {
+        assertEquals(TicketPublicationReceipt.NotCopied, ticketPublicationReceipt(true, true, false, "completed"))
+        assertEquals(TicketPublicationReceipt.Posted, ticketPublicationReceipt(true, false, false, "unknown"))
+        assertEquals(TicketPublicationReceipt.Unknown, ticketPublicationReceipt(false, false, true, null))
+        assertEquals(TicketPublicationReceipt.Unknown, ticketPublicationReceipt(false, false, false, "unknown"))
+        assertNull(ticketPublicationReceipt(false, false, false, "approved"))
+    }
+
+    @Test
     fun malformedOrIncompletePreviewNeverEnablesApproval() {
         assertFalse(ticketPreviewReviewed(null, setOf("first", "second")))
         assertFalse(ticketPreviewReviewed(listOf("first", "second"), setOf("first", "other")))

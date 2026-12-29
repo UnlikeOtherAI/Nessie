@@ -16,8 +16,9 @@
       "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
       "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent. Demana al teu assistent que busqui algú a la llista actual de membres de l’equip.",
       "Cada agent amb què parles té les seves converses sota el seu nom al menú. <strong>Conversa nova</strong> n'inicia una altra.",
-      "A la teva llista de converses amb un agent, <strong>En curs</strong> és a sobre de <strong>Xats</strong>. Hi ha les converses on publiquen les rutines i la feina en tiquets. La conversa principal de l’agent és la que porta el seu nom.",
+      "A la teva llista de converses amb un agent, <strong>En curs</strong> és a sobre de <strong>Xats</strong>. Hi ha les converses on publiquen les rutines i la feina en tiquets. La conversa principal de l’agent és la que porta el seu nom. Si canvia el nom de l’agent, la conversa principal mostra el nom nou i es conserven els noms que has triat. Cerca el nom que es mostra per trobar la conversa a Canals.",
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
+      "Per veure converses anteriors entre agents, obre <strong>Avançat</strong> → <strong>Activitat</strong> a la pàgina de l’agent i tria <strong>Mostra’n més</strong>. Si no es carreguen, torna-ho a provar des de la llista.",
       "En un canal, escriu <strong>@</strong> i el nom de l'agent.",
       "Per trucar a un agent, obre la conversa amb ell a l’equip seleccionat i prem el botó de trucada. Per desar la transcripció, cal que tinguis permís per publicar en aquella conversa.",
       "<strong>Marcat</strong> mostra les persones, els agents i les sales a què pots accedir a l'equip seleccionat.",
@@ -31,7 +32,7 @@
       "Obre l'agent des del menú o prem <strong>Obre la conversa</strong> a la seva pàgina.",
       "La pàgina d’inici de l’agent té un quadre de missatges. Escriu-hi el que necessites, com ho faries amb un company, i adjunta fitxers si t’ajuden. En un ordinador pots començar a escriure tan bon punt s’obre la pàgina; en un telèfon el quadre és a la part inferior de la pantalla. Al Safari de l’iPhone, toca el camp del missatge per obrir el teclat. La pàgina manté el nivell de zoom actual.",
       "Envia-ho per iniciar la conversa. Comença’n una de nova quan canviïs de tema. Per continuar amb el mateix context, torna a obrir la conversa anterior i esmenta el missatge o el fitxer que vols que faci servir l’agent.",
-      "O prem una pregunta sota <strong>Prova de preguntar</strong> per enviar-la com a primer missatge. Fins que hagis parlat amb l’agent, ofereix una sola pregunta; després, tres extretes de les teves converses recents amb ell.",
+      "O prem una pregunta sota <strong>Prova de preguntar</strong> per enviar-la com a primer missatge. Fins que hagis parlat amb l’agent, ofereix una sola pregunta; després, tres extretes de les teves converses recents amb ell. Al web, si canvies de xat mentre s’envia la pregunta, et quedaràs al xat que has triat.",
       "Per continuar un tema anterior, tria la seva conversa de la llista. <strong>Conversa nova</strong> en aquesta llista n’obre una de buida.",
       "L’agent respon a la conversa. El seu estat es mostra a la llista al costat de cada conversa.",
       "Pots sortir mentre l’agent investiga la teva pregunta. La resposta queda aquí encara que silenciïs les notificacions. Continua al xat o truca a l’agent si hi ha el botó de trucada."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "L'eina envia una sol·licitud POST amb text pla o amb JSON com ara <code>{\"text\": \"Deploy finished\"}</code>. Un cos sense el camp <code>text</code> ni <code>content</code> es mostra com el JSON que ha enviat.",
-      "<strong>New address</strong> desactiva l'adreça antiga a l'instant. <strong>Delete</strong> elimina el webhook i conserva els missatges que ha publicat.",
+      "<strong>New address</strong> desactiva l'adreça antiga a l'instant. <strong>Delete</strong> elimina el webhook i conserva els missatges que ha publicat. Canviar el nom no canvia l’adreça. Quan suprimeixes el webhook, desapareixen l’adreça i l’ordre de prova.",
       "Qualsevol persona que pugui modificar el canal pot afegir fins a deu webhooks. En un canal on només publiquen els administradors, només ells ho poden fer.",
       "Els missatges d'un webhook porten l'etiqueta <strong>webhook</strong>, no mencionen ningú i no posen en marxa cap agent. Un agent a qui es pregunta per un d'aquests missatges el llegeix com a informació d'una eina, mai com una instrucció."
     ]
@@ -82,7 +83,7 @@
       "Per canviar quins agents poden respondre, un propietari o administrador de l’organització obre <strong>Detalls</strong> → <strong>Agents</strong>. Les persones d’un missatge directe no canvien. Inicia un canal si necessites afegir més persones a la conversa.",
       "Si ets membre del canal, obre <strong>Detalls</strong> → <strong>Agents</strong> → <strong>Afegeix el meu assistent</strong> per afegir el teu assistent personal. Els altres membres li poden fer preguntes sobre la conversa compartida. Els teus documents privats continuen sent privats. Tria <strong>Elimina del canal</strong> al costat de l’assistent per retirar-lo del canal. Si necessita una autorització nova, retira’l i torna’l a afegir.",
       "Per silenciar una conversa activa, obre <strong>Detalls</strong> → <strong>Notificacions</strong> i activa <strong>Silencia aquesta conversa</strong>. Les mencions a tu continuen apareixent als avisos.",
-      "Per donar un nom a una conversa que puguis trobar més endavant, tria <strong>Canvia el nom</strong> a la capçalera. Està disponible per a la persona que l’ha iniciada i per a qui pugui gestionar-ne el canal. Per canviar el nom del canal, obre <strong>Detalls</strong> → <strong>General</strong>."
+      "Per donar un nom a una conversa que puguis trobar més endavant, tria <strong>Canvia el nom</strong> a la capçalera. Està disponible per a la persona que l’ha iniciada i per a qui pugui gestionar-ne el canal. Per canviar el nom del canal, obre <strong>Detalls</strong> → <strong>General</strong>. Al web, premeu Retorn o activeu un altre control per desar el títol. Si no es desa, torneu al títol i proveu-ho de nou. Esc cancel·la els canvis sense desar. Al mòbil, introduïu un altre títol de fins a 80 caràcters i toqueu <strong>Desa</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Si canvies l’hora d’una reunió al calendari, les comprovacions programades no canvien.",
       "Algunes rutines continuen funcionant com abans: un webhook amb <strong>Entrada no fiable</strong>, un esdeveniment que obre un fil per a cada publicació, tiquet o altre tema, i una programació que només publica quan la seva conversa té alguna cosa nova.",
       "La conversa apareix a <strong>En curs</strong> tan bon punt la rutina diu alguna cosa per primera vegada. Una execució que no publica res no l’afegeix ni la fa pujar.",
-      "<strong>En curs</strong> mostra les cinc converses amb activitat més recent, cadascuna amb una marca del que hi publica, i hi manté a la vista la que tens oberta. <strong>Mostra’n més</strong> mostra les més antigues.",
+      "<strong>En curs</strong> mostra les cinc converses amb activitat més recent, cadascuna amb una marca del que hi publica, i hi manté a la vista la que tens oberta. <strong>Mostra’n més</strong> mostra les més antigues. Si no es carreguen les actualitzacions anteriors, torna-ho a provar en aquest apartat.",
       "La conversa porta el nom de la rutina si l’has configurada tu. Si no, porta el nom del tipus d’actualitzacions, com ara <strong>Actualitzacions programades</strong>; també és així amb un disparador de correu en qualsevol agent que no sigui el teu assistent personal, i amb una regla definida a la configuració de correu d’una bústia. Li pots canviar el nom.",
       "Digues «publica-ho aquí» perquè una rutina es quedi al xat on la vas demanar; aquest xat apareix aleshores a <strong>En curs</strong>. Si ho dius a la conversa principal de l’agent, la rutina s’hi queda, i la conversa principal no apareix a <strong>En curs</strong>. Un recordatori únic torna al xat on el vas demanar.",
       "Els fluxos de treball, els registres de CRM seguits i els avisos de subscriptors del butlletí funcionen igual: una conversa per flux de treball, una per a tots els registres que segueixes i una per als subscriptors del butlletí.",
-      "Obre qualsevol conversa amb l’agent que no sigui la seva conversa principal i tria <strong>Disparadors</strong> per veure què hi publica. Pots llegir els disparadors que has configurat tu; només un propietari o administrador de l’organització els pot canviar en aquesta pestanya. Per canviar o aturar una programació que has demanat a l’agent, demana-ho a l’agent. Tota la resta que hi publica apareix a <strong>També publica aquí</strong>, només pel tipus quan no el pots llegir."
+      "Obre qualsevol conversa amb l’agent que no sigui la seva conversa principal i tria <strong>Disparadors</strong> per veure què hi publica. Pots llegir els disparadors que has configurat tu; només un propietari o administrador de l’organització els pot canviar en aquesta pestanya. Per canviar o aturar una programació que has demanat a l’agent, demana-ho a l’agent. Tota la resta que hi publica apareix a <strong>També publica aquí</strong>, només pel tipus quan no el pots llegir. A l’aplicació mòbil, a <strong>Completats</strong>, consulteu el resultat de l’última execució de cada activador. Trieu <strong>Carrega’n més</strong> per veure entrades anteriors."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Mira'l treballar",
-    "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l'agent mostra el mateix sota <strong>Activitat</strong> → <strong>Ara mateix</strong>. Al telèfon o a la tauleta, tanqueu la vista del raonament per tornar al mateix punt de la conversa.",
+    "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. Per veure les últimes crides a eines, obre <strong>Avançat</strong> → <strong>Activitat</strong> → <strong>Registre d’eines (tècnic)</strong> a la pàgina de l’agent. Si el registre no es carrega, torna-ho a provar. Al telèfon o a la tauleta, tanqueu la vista del raonament per tornar al mateix punt de la conversa.",
     "figureAlt": "Dos agents treballant: cada bombolla mostra el nom de l'agent, el seu darrer pensament i els botons de pausa i aturada",
     "figureCaption": "La bombolla d'un agent que treballa, amb els botons de pausa i aturada."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "En una conversa amb un agent, escriu què vols i què compta com a acabat.",
       "Prem <strong>Defineix l’objectiu</strong> a la caixa del missatge en lloc d’Envia. Això envia el missatge com a objectiu.",
-      "Mira la targeta de l’objectiu. Mostra l’estat, qualsevol bloqueig i què ha de ser cert perquè l’objectiu compti com a acabat.",
-      "Prem <strong>Pausa</strong> per aturar-lo, <strong>Reprèn</strong> per continuar o <strong>Atura</strong> per acabar-lo. La targeta només ofereix el que és aplicable.",
+      "Mira la targeta de l’objectiu. Mostra l’estat, qualsevol bloqueig i què ha de ser cert perquè l’objectiu compti com a acabat. Si falla una acció, la targeta mostra l’error.",
+      "Prem <strong>Pausa</strong> per aturar-lo, <strong>Reprèn</strong> per continuar o <strong>Atura</strong> per acabar-lo. La targeta només ofereix el que és aplicable. Si l’acció falla, Nessie torna a comprovar l’objectiu. Revisa’n els detalls actuals abans de tornar-ho a provar. Mentre es processa una acció sobre l’objectiu, els altres controls de la feina queden desactivats.",
       "Per canviar l’objectiu, demana-ho a la mateixa conversa."
     ],
-    "ticket": "Per a una feina d’un tiquet, obre el tiquet i prem <strong>Executa com a objectiu</strong> a la feina de l’agent. Necessites permís per editar el tauler del tiquet.",
+    "ticket": "Per a una feina d’un tiquet, obre el tiquet i prem <strong>Executa com a objectiu</strong> a la feina de l’agent. Necessites permís per editar el tauler del tiquet. L’estat de l’objectiu apareix sota el nom de l’agent. Si l’objectiu no es carrega, torna a provar de carregar-lo. Això no el tornarà a iniciar.",
     "states": [
       "<strong>Activa</strong>: l’agent hi treballa.",
       "<strong>Esperant</strong>: espera alguna cosa, com una resposta o una aprovació.",
@@ -219,8 +220,8 @@
     "title": "Atura una execució",
     "steps": [
       "Prem el botó d'aturada de la bombolla de l'agent a la conversa o al fil de respostes, o el seu estat a la pàgina de l'agent. La bombolla també té un botó de pausa.",
-      "Mostra <strong>S'està aturant…</strong> mentre l'agent acaba el pas en què és. S'atura en un punt segur, i no a mig acció.",
-      "El que ja ha fet es conserva a la conversa. Quan l'avís d'una execució aturada o pausada ofereix <strong>Continua</strong>, l'agent reprèn on s'havia aturat."
+      "Mostra <strong>S'està aturant…</strong> mentre l'agent acaba el pas en què és. S'atura en un punt segur, i no a mig acció. Si no es pot aturar, comprova quina execució està activa abans de tornar-ho a provar. El botó només atura l’execució actual.",
+      "El que ja ha fet es conserva a la conversa. Quan l'avís d'una execució aturada o pausada ofereix <strong>Continua</strong>, l'agent reprèn on s'havia aturat. Quan el prems, si l’execució s’ha reprès, apareix una confirmació en lloc del botó."
     ],
     "busy": "Si el servei d'IA està massa ocupat per respondre, l'agent espera i després continua des d'on era: primer al cap d'un minut i després amb esperes més llargues, de fins a quinze minuts. Mentrestant continua mostrant que treballa. Premeu el botó d'aturar per acabar-lo de seguida. Si l'espera dura dues hores, l'agent us ho diu una vegada a la conversa i continua esperant.",
     "stalled": "Un agent també es posa en pausa pel seu compte quan una tasca llarga deixa d'avançar: tres vegades seguides el seu context de treball s'ha omplert i s'ha condensat sense que desés res de nou. L'avís ho indica, i <strong>Continua</strong> o una resposta reprenen la tasca.",
@@ -230,15 +231,15 @@
     "title": "Respon el que demana",
     "intro": "Abans d'una acció que necessita una persona, l'agent s'atura i publica una targeta a la conversa en què treballa. La targeta diu què vol fer i per què.",
     "steps": [
-      "Llegeix la targeta. Fes servir <strong>Mostra els detalls</strong> quan s’ofereixi per inspeccionar què vol fer l’agent. Si demana publicar un comentari d’un tiquet amb captures, comprova el comentari i les imatges abans d’aprovar-ho.",
-      "Prem <strong>Aprova</strong> per deixar-ho continuar. Per a un correu el botó és <strong>Envia</strong>, o <strong>Envia el correu</strong> quan l’agent l’ha escrit des de la seva pròpia adreça. L’agent continua on s’havia aturat.",
+      "Llegeix la targeta. Fes servir <strong>Mostra els detalls</strong> quan s’ofereixi per inspeccionar què vol fer l’agent. Si demana publicar un comentari d’un tiquet amb captures, comprova el comentari i les imatges abans d’aprovar-ho. Si una captura de pantalla no es carrega, torna-ho a provar. Només podràs aprovar el comentari quan es mostrin totes les captures. Si la previsualització no es carrega, torna-ho a provar des de la targeta. Si l’esborrany ha caducat, demana a l’agent que en prepari un de nou.",
+      "Prem <strong>Aprova</strong> per deixar-ho continuar. Per a un correu el botó és <strong>Envia</strong>, o <strong>Envia el correu</strong> quan l’agent l’ha escrit des de la seva pròpia adreça. L’agent continua on s’havia aturat. Si no es confirma que s’ha publicat el comentari, comprova-ho a Linear abans de tornar-ho a provar.",
       "Prem <strong>Cancel·la</strong> per rebutjar l’acció proposada. Si vols un canvi diferent, explica’l a la conversa perquè l’agent pugui preparar una proposta nova."
     ],
     "notes": [
       "Cada targeta es respon una sola vegada. Una targeta que ningú no respon caduca i no passa res.",
       "Algunes targetes ofereixen més d'una resposta. La proposta de l'Agent Dissenyador, per exemple, té <strong>Accepta</strong>, <strong>Edita</strong> i <strong>Refusa</strong>.",
       "Si ets la persona que ha d'aprovar però no pot veure aquella conversa, la targeta també arriba a la conversa del teu Assistent personal.",
-      "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització.",
+      "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització. Mentre es desa la regla, no podeu enviar aquest correu ni cancel·lar-ne l’enviament per separat.",
       "A Nessie no hi ha una llista separada d'aprovacions. Són a la conversa d'on venen. Quan respons, la targeta es queda i diu què s'ha decidit. A la web, la targeta d'un correu també diu qui ho ha decidit i quan. El registre d'auditoria guarda la decisió. Un programa que hi hagis connectat pot llistar les que t'esperen i decidir-les, si li ho has permès; consulta <connect>Connecta una aplicació</connect>.",
       "Responeu una targeta d’aprovació o de permís amb els controls de la mateixa targeta. Si una targeta us demana iniciar la sessió amb un proveïdor, feu-ho des de la targeta.",
       "Pots obrir la pàgina o la llista de tasques des de la targeta de publicació fins i tot després de decidir."
@@ -294,7 +295,7 @@
       "Obre la conversa i tria <strong>Fitxers</strong> a la fila de pestanyes sobre els missatges.",
       "Els fitxers es mostren com a mosaics, del més recent al més antic. Una imatge es mostra per si sola; qualsevol altre fitxer mostra una icona del seu tipus. El nom del fitxer és sota cada mosaic, i el nom complet apareix quan hi apuntes.",
       "Prem un mosaic per obrir el fitxer. Des d’allà pots <strong>Descarregar</strong> o <strong>Desar a Docs</strong>.",
-      "Quan una conversa té més fitxers dels que caben en una pàgina, <strong>Següent</strong> i <strong>Anterior</strong> sota els mosaics canvien de pàgina."
+      "Quan una conversa té més fitxers dels que caben en una pàgina, <strong>Següent</strong> i <strong>Anterior</strong> sota els mosaics canvien de pàgina. Si una pàgina no es carrega, torneu-ho a provar o torneu a la pàgina anterior."
     ],
     "notes": [
       "Amb un agent, la pestanya inclou totes les converses que has tingut amb ell i els seus fils de resposta, no només la que està oberta.",

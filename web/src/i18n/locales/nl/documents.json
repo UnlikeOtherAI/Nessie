@@ -27,7 +27,8 @@
         "<strong>Lijst</strong> — één map tegelijk, met de datum van wijziging, de grootte en het soort van elk item."
       ],
       "after": [
-        "Klik of tik één keer op een document om het te openen vanuit de documentenboom of het <strong>Docs</strong>-menu van een project.",
+        "Klik of tik één keer op een document om het te openen vanuit de documentenboom of het <strong>Docs</strong>-menu van een project. Kies een map boven de titel van het document om de inhoud te bekijken.",
+        "Klik met de rechtermuisknop op een map in de eerste kolom of houd de map ingedrukt om het menu te openen. Klik met de rechtermuisknop op een lege plek in de kolom om deze te vernieuwen.",
         "<strong>Sorteren</strong> ordent een map op naam, datum van wijziging, datum van aanmaak, grootte of soort. De balk onderaan telt wat er in de map staat en toont hoeveel van de opslagruimte van je organisatie wordt gebruikt."
       ]
     },
@@ -49,7 +50,7 @@
         "Lees de details. Druk op het pad naast <strong>Waar</strong> om naar die map te gaan, of druk op <strong>Delen</strong> om te wijzigen wie toegang heeft."
       ],
       "items": [
-        "<strong>Soort</strong>, <strong>Grootte</strong>, <strong>Aangemaakt</strong> en <strong>Gewijzigd</strong> beschrijven het item. Een map toont ook wat hij <strong>Bevat</strong>.",
+        "<strong>Soort</strong>, <strong>Grootte</strong>, <strong>Aangemaakt</strong> en <strong>Gewijzigd</strong> beschrijven het item. Een map toont ook wat hij <strong>Bevat</strong>. Als de map bij een ticket hoort, kun je het ticket hier openen.",
         "<strong>Op schijf</strong> verschijnt wanneer het item meer opslagruimte gebruikt dan zijn grootte, bijvoorbeeld omdat eerdere versies worden bewaard.",
         "<strong>Delen</strong> zegt in gewone woorden wie het kan zien.",
         "<strong>Zoeken</strong> zegt <strong>Doorzoekbaar</strong>, <strong>Indexeren…</strong> of <strong>Zoekindex voorbereiden…</strong>. Voor een map telt het wat doorzoekbaar is, wat nog wordt geïndexeerd en wat niet is geïndexeerd.",
@@ -61,7 +62,7 @@
       "title": "Laatste, Gedeeld met mij, Mijn documenten, Tabellen, Agents en ruimten",
       "items": [
         "<strong>Laatste</strong> — wat jij en je team het meest recent hebben bewerkt, het nieuwste eerst.",
-        "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze.",
+        "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze. Klik in Laatste en Gedeeld met mij met de rechtermuisknop op een item of houd het ingedrukt. Zo zie je de beschikbare acties en kun je de versiegeschiedenis bekijken zonder de lijst te verlaten.",
         "<strong>Mijn documenten</strong> — je eigen documenten. Alleen jij ziet ze, en iedereen met wie je ze deelt.",
         "<strong>Tabellen</strong> — de lijsten van je team met een kolom voor elk gegeven, apart van de mappen bewaard. Zie <tables>tabellen</tables>.",
         "<strong>Projecten</strong> — één map voor elk project waarin je zit. Iedereen in het project ziet hem. Eigenaren en beheerders van de organisatie kunnen ook projectmappen in het geselecteerde team lezen zonder lid te worden van het project.",
@@ -77,7 +78,7 @@
       "steps": [
         "Open Documenten en kies <strong>Nieuw</strong> → <strong>Ruimte…</strong>, of druk op <strong>+</strong> naast <strong>Ruimten</strong> in de boom.",
         "Geef haar een <strong>Naam</strong>.",
-        "Kies de <strong>Zichtbaarheid</strong>. <strong>Organisatie</strong> maakt de ruimte open voor iedereen in het team, en <strong>Project</strong> voor iedereen in één project. <strong>Privé</strong>- en <strong>Kanaal</strong>-ruimtes staan alleen open voor jou en de personen en agents die je toevoegt. Een <strong>Team</strong>-ruimte staat ook open voor agents die in de kanalen van het team werken.",
+        "Kies de <strong>Zichtbaarheid</strong>. <strong>Organisatie</strong> maakt de ruimte open voor iedereen in het team, en <strong>Project</strong> voor iedereen in één project. <strong>Privé</strong>- en <strong>Kanaal</strong>-ruimtes staan alleen open voor jou en de personen en agents die je toevoegt. Een <strong>Team</strong>-ruimte staat ook open voor agents die in de kanalen van het team werken. Kies bij de zichtbaarheid Project het project waarvan de leden toegang moeten krijgen.",
         "Vink de <strong>Agents</strong> aan die erin mogen lezen en schrijven.",
         "Druk op <strong>Ruimte aanmaken</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Wijzig wie in een ruimte zit",
       "text": [
-        "Open de ruimte en druk op <strong>Delen &amp; instellingen</strong> (de schuifknop in de werkbalk), of kies <strong>Delen &amp; instellingen…</strong> in het menu. Daar wijzig je de naam, beschrijving en zichtbaarheid, voeg je <strong>Personen met toegang</strong> en <strong>Agents met toegang</strong> toe of verwijder je ze, en zet je <strong>Bewerken beperken</strong> aan zodat alleen de personen die je noemt iets kunnen wijzigen; iedereen anders kan nog steeds lezen. Elke wijziging wordt meteen opgeslagen."
+        "Open de ruimte en druk op <strong>Delen &amp; instellingen</strong> (de schuifknop in de werkbalk), of kies <strong>Delen &amp; instellingen…</strong> in het menu. Daar wijzig je de naam, beschrijving en zichtbaarheid, voeg je <strong>Personen met toegang</strong> en <strong>Agents met toegang</strong> toe of verwijder je ze, en zet je <strong>Bewerken beperken</strong> aan zodat alleen de personen die je noemt iets kunnen wijzigen; iedereen anders kan nog steeds lezen. Elke wijziging wordt meteen opgeslagen. In de boomstructuur gelden wijzigingen voor de ruimte waarvan je het menu hebt geopend, ook als je door een andere ruimte bladert.",
+        "Als het wijzigen van de toegang mislukt, wordt de vorige instelling hersteld. Je kunt dezelfde wijziging opnieuw proberen. Als de lijst met personen of agenten niet wordt geladen, kun je alleen die lijst opnieuw laden.",
+        "Als je een ruimte kunt bewerken, kies je <strong>Verwijderen</strong> in het menu van de ruimte. Controleer de mapnaam voordat je bevestigt. De ruimte en de volledige inhoud verdwijnen uit Documenten voor iedereen die toegang had."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Typ een titel. Een nieuw document opent in de editor; een spreadsheet opent klaar om te gebruiken. Bij een website of wireframe zeg je in plaats daarvan waar het voor is."
       ],
       "after": [
-        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor de keuzes die erin horen.",
+        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor de keuzes die erin horen. Als je de map niet kunt maken, blijft de naam in het veld staan. Je kunt het opnieuw proberen of annuleren.",
         "Een tabel wordt niet in de map bewaard: hij opent in <strong>Tabellen</strong>, en een tabel die in de map van een project is gemaakt, hoort bij dat project."
       ]
     },
     "write": {
       "title": "Een document schrijven en publiceren",
       "steps": [
-        "Open het document en druk op <strong>Bewerken</strong>.",
-        "Schrijf. In een bestaand document worden je wijzigingen opgeslagen terwijl je typt.",
-        "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken."
+        "Open het document en druk op <strong>Bewerken</strong>. Schermlezers herkennen de opgeslagen tekst als document en de editor als tekstvak.",
+        "Schrijf. In een bestaand document worden je wijzigingen opgeslagen terwijl je typt. Voer een titel van 1 tot 240 tekens in voordat je klaar bent met bewerken. Een versieopmerking mag maximaal 1.000 tekens bevatten. Als iemand anders eerder opslaat, wacht dan tot de wijzigingen zijn geladen. Probeer het zo nodig opnieuw. De titel van het document wordt ook in de map bijgewerkt.",
+        "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken. Als het opslaan aan het einde mislukt, blijft de editor open zodat je het opnieuw kunt proberen."
       ],
       "items": [
         "Je kunt gewone documenten publiceren vanuit Documenten van een agent die je bezit. De goedkeuringsregels van je organisatie zijn van toepassing. Open in het gesprek de goedkeuringskaart om te zien of de beoordeelde versie is gepubliceerd. Als het document is veranderd of je toegang is beëindigd, legt de kaart uit waarom het publiceren is gestopt. Controleer het document en je toegang voordat je om een nieuwe beoordeling vraagt.",
         "<strong>Concepten.</strong> Een document met de markering <strong>Concept</strong> is nog niet gepubliceerd. Zoeken vindt het pas als het is gepubliceerd. Wijzigingen worden in hetzelfde concept opgeslagen totdat je het publiceert.",
         "<strong>Labels.</strong> Typ labels onder de tekst; een komma of spatie maakt elk een tag waarop je documenten kunt vinden.",
-        "<strong>Links tussen documenten.</strong> Typ <strong>[[</strong> en het begin van een titel om naar een ander document te linken. Bestaat het nog niet, dan biedt Nessie aan het te maken. Een document toont de documenten die ernaar linken onder <strong>Gelinkt vanaf</strong>.",
+        "<strong>Links tussen documenten.</strong> Typ <strong>[[</strong> en het begin van een titel om naar een ander document te linken. Bestaat het nog niet, dan biedt Nessie aan het te maken. Een document toont de documenten die ernaar linken onder <strong>Gelinkt vanaf</strong>. Druk op Esc om de suggesties te sluiten en de getypte tekst te behouden.",
         "<strong>Pagina-assistent.</strong> De knop <strong>Pagina-assistent</strong> rechtsboven opent een agent naast het document. Die leest het document waar je op staat en kan het voor je bewerken, via dezelfde Bewerken en opslaan die jij gebruikt."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheetbestanden.</strong> Een geüpload .xlsx-, .csv- of .tsv-bestand wordt hier een spreadsheet die je kunt bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstbestanden.</strong> Open een Markdown-bestand en druk op <strong>Bewerken</strong> om het te wijzigen. Een HTML-bestand opent met zijn code en de pagina, beschreven onder <websiteCode>de code van de pagina</websiteCode>.",
         "<strong>Een nieuwe versie van een bestand.</strong> Bewerk je een bestand in een andere app, kies dan in het bestandsmenu <strong>Nieuwe versie uploaden…</strong> en selecteer het herziene bestand. De link en versiegeschiedenis blijven eraan gekoppeld.",
-        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>View archive contents</strong>. <strong>Unarchive</strong> zet die in een nieuwe map ernaast. Je kunt het ZIP-bestand bewaren om het later te downloaden. Het oorspronkelijke archief blijft na het uitpakken op zijn plaats."
+        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>View archive contents</strong>. <strong>Unarchive</strong> zet die in een nieuwe map ernaast. Je kunt het ZIP-bestand bewaren om het later te downloaden. Het oorspronkelijke archief blijft na het uitpakken op zijn plaats. Als het archief niet wordt geladen, probeer het dan opnieuw in hetzelfde dialoogvenster."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Onderzoek op een Excel-bestand rij voor rij bijhouden",
       "text": [
-        "Uploaden van een .xlsx-bestand met <strong>Uploaden…</strong> maakt er een spreadsheet van. Een Excel-bestand dat nog een bestand is, zoals een bestand dat in een gesprek is opgeslagen, opent als een <strong>Werkmapvoorbeeld</strong>. Kies een <strong>Werkblad</strong>, of typ een getal bij <strong>Ga naar rij</strong> en druk op <strong>Ga</strong>. Het oorspronkelijke bestand blijft ongewijzigd."
+        "Uploaden van een .xlsx-bestand met <strong>Uploaden…</strong> maakt er een spreadsheet van. Een Excel-bestand dat nog een bestand is, zoals een bestand dat in een gesprek is opgeslagen, opent als een <strong>Werkmapvoorbeeld</strong>. Kies een <strong>Werkblad</strong>, of typ een getal bij <strong>Ga naar rij</strong> en druk op <strong>Ga</strong>. Het oorspronkelijke bestand blijft ongewijzigd.",
+        "Als je het na een tijdelijke laadfout opnieuw probeert, opent hetzelfde werkblad bij dezelfde rij. Je kunt ook naar een andere rij springen als het huidige bereik leeg is. Wijst een link voorbij de laatste rij, klik dan op Vorige om de laatste pagina te openen."
       ],
       "steps": [
         "Druk op <strong>Rijen verwerken</strong> om een batchtaak in te stellen die het bestand doorloopt. Zie <taskSets>batchtaken</taskSets>.",
-        "Druk op <strong>Voortgangsspreadsheet koppelen</strong> en kies de spreadsheet waarin je agents hun onderzoek bijhouden. Het eerste werkblad heeft de kolommen <strong>Brongegevensrij</strong> en <strong>Onderzoeksstatus</strong> nodig, en er moet een opgeslagen versie zijn. Je hebt het recht nodig om het bestand te bewerken.",
-        "Druk op <strong>Voortgang vernieuwen</strong> om de laatste opgeslagen versie te lezen. Het voorbeeld toont de status naast elke rij."
+        "Druk op <strong>Voortgangsspreadsheet koppelen</strong> en kies de spreadsheet waarin je agents hun onderzoek bijhouden. Het eerste werkblad heeft de kolommen <strong>Brongegevensrij</strong> en <strong>Onderzoeksstatus</strong> nodig, en er moet een opgeslagen versie zijn. Je hebt het recht nodig om het bestand te bewerken. Als je op het web van ruimte wisselt, kies dan een spreadsheet in de nieuwe ruimte voordat je die koppelt.",
+        "Druk op <strong>Voortgang vernieuwen</strong> om de laatste opgeslagen versie te lezen. Het voorbeeld toont de status naast elke rij. De voortgang staat alleen op het werkblad dat je hebt gekoppeld. Kies op dat werkblad <strong>Voortgangsspreadsheet koppelen</strong> en vervolgens <strong>Voortgang loskoppelen</strong>. U kunt de koppeling ook verwijderen als de spreadsheet niet beschikbaar is. Als het bestand is gewijzigd, open je het opnieuw en controleer je de koppeling voordat je het opnieuw probeert. Als er op het web een fout optreedt, druk je op Escape om terug te gaan naar het werkblad."
       ],
       "items": [
         "<strong>Brongegevensrij</strong> is het rijnummer in het oorspronkelijke Excel-bestand, waarbij de kopregel als rij 1 telt.",
         "<strong>Onderzoeksstatus</strong> accepteert Niet gestart, Onderzoeken, Voltooid, Duplicaat, Opnieuw proberen, Geblokkeerd of Overgeslagen.",
-        "<strong>Gemarkeerde kopie downloaden</strong> slaat de waarden van het werkblad op, met de voortgang erbij. Opmaak, formules en andere werkbladen blijven in de oorspronkelijke download.",
+        "<strong>Gemarkeerde kopie downloaden</strong> slaat de waarden van het werkblad op, met de voortgang erbij. Opmaak, formules en andere werkbladen blijven in de oorspronkelijke download. Als de download mislukt, ga je terug naar het gekoppelde werkblad en probeer je het opnieuw.",
         "Een CSV-, TSV-, SQLite-, JSON- of JSONL-bestand heeft <strong>Verwerken met batchtaak</strong> onder <strong>Meer bestandsacties</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "De code van de pagina, en pagina’s die je al hebt",
       "text": [
         "Een website bestaat hier uit één HTML-bestand. <strong>Code</strong> toont de HTML in een editor, en <strong>Side by side</strong> toont de code en de pagina samen, waarbij de pagina meeverandert terwijl je typt.",
-        "Upload een HTML-bestand om te werken aan een pagina die je al hebt. Om het te vervangen door een aangepaste versie kies je in het bestandsmenu <strong>Upload new version…</strong>. De link en versiegeschiedenis blijven behouden.",
+        "Upload een HTML-bestand om te werken aan een pagina die je al hebt. Om het te vervangen door een aangepaste versie kies je in het bestandsmenu <strong>Upload new version…</strong>. De link en versiegeschiedenis blijven behouden. Als het HTML-bestand niet in je browser wordt geladen, klik je op <strong>Opnieuw proberen</strong> om het op dezelfde pagina te openen.",
         "Wanneer anderen het bestand open hebben, verschijnen hun profielfoto’s in de balk erboven, samen met de naam van wie het wijzigt, ook de agent. Hun wijzigingen zijn zichtbaar zodra ze worden opgeslagen.",
         "Als twee mensen dezelfde passage bewerken, pauzeert automatisch opslaan. Bekijk beide wijzigingen in de codeweergave en probeer opnieuw op te slaan."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Ga terug naar een eerdere versie",
       "steps": [
-        "Open het menu van het document en kies <strong>Versiegeschiedenis</strong>, of druk op de klokknop onderaan een geopend document.",
+        "Open het menu van het document en kies <strong>Versiegeschiedenis</strong>, of druk op de klokknop onderaan een geopend document. Als de geschiedenis niet wordt geladen, probeer het dan opnieuw in hetzelfde paneel. In de boomstructuur kunt u de geschiedenis van een ander document bekijken zonder het huidige document te sluiten.",
         "Kies een versie. De twee kolommen tonen wat er toen stond en wat het document nu zegt, met de verschillen gemarkeerd.",
         "Druk op <strong>Herstellen als nieuwe versie</strong> om die terug te zetten. De huidige tekst blijft ook in de geschiedenis staan, dus er gaat niets verloren."
       ],
       "after": [
-        "<strong>Deze versie een naam geven…</strong> in het bewerkmenu van een document geeft de huidige versie een naam, zodat de lijst een maand later nog steeds klopt. De geschiedenis van een bestand laat je elke eerdere versie downloaden."
+        "<strong>Deze versie een naam geven…</strong> in het bewerkmenu van een document geeft de huidige versie een naam, zodat de lijst een maand later nog steeds klopt. De geschiedenis van een bestand laat je elke eerdere versie downloaden. Als de download mislukt, probeer het dan opnieuw bij dezelfde versie. Het naamveld begint steeds leeg. Als je het leeg laat, gebruikt Nessie een standaardnaam in je taal."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Een document uit Mijn documenten delen",
       "steps": [
         "Klik met de rechtermuisknop op het document, bestand of de map en kies <strong>Delen</strong>.",
-        "Kies een persoon onder <strong>Een persoon toevoegen…</strong>.",
-        "Kies <strong>Kan bekijken</strong> om hen het te laten lezen en downloaden, of <strong>Kan bewerken</strong> om hen het ook te laten wijzigen.",
+        "Kies <strong>Kan bekijken</strong> om hen het te laten lezen en downloaden, of <strong>Kan bewerken</strong> om hen het ook te laten wijzigen. Als de controle van de toegang of de link mislukt, probeer je het opnieuw naast de foutmelding. De gekozen persoon krijgt meteen toegang.",
+        "Kies een persoon onder <strong>Een persoon toevoegen…</strong>. Zoek op naam tussen alle mensen uit het geselecteerde team die je kunt toevoegen.",
         "Druk op <strong>Gereed</strong>. Ze zien het meteen onder <strong>Gedeeld met mij</strong>; niemand hoeft het goed te keuren."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Een link versturen",
       "text": [
-        "<strong>Link kopiëren</strong> in het menu van een document kopieert het adres. <strong>Link delen</strong> bovenaan een geopend document doet hetzelfde, en op een telefoon opent het het deelvenster van de telefoon. De ontvanger moet inloggen en al toegang hebben."
+        "<strong>Link kopiëren</strong> in het menu van een document kopieert het adres. <strong>Link delen</strong> bovenaan een geopend document doet hetzelfde, en op een telefoon opent het het deelvenster van de telefoon. De ontvanger moet inloggen en al toegang hebben. Wacht met plakken tot je ziet dat de link is gekopieerd."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Klik met de rechtermuisknop op elk document of elke map — of druk op de knop <strong>⋯</strong>, of houd vast op een touchscreen — voor het menu."
       ],
       "items": [
-        "<strong>Hernoemen</strong> (F2) wijzigt de naam op dezelfde plek.",
+        "<strong>Hernoemen</strong> (F2) wijzigt de naam op dezelfde plek. Als het hernoemen mislukt, blijft de nieuwe naam in het veld staan. Je kunt het opnieuw proberen of annuleren. Je kunt een map ook een andere naam geven in de mapinstellingen.",
         "<strong>Verplaatsen naar…</strong> opent een mapkiezer. Je kunt items ook naar een map slepen. Zou de verplaatsing wijzigen wie het kan zien, dan zegt Nessie wie het daarna ziet en vraagt het eerst.",
         "<strong>Verwijderen</strong> vraagt één keer bij een enkel document of een kleine map. Een map met meer erin, of meerdere items tegelijk, vraagt een tweede keer, omdat alles erin voor iedereen wordt verwijderd. Verwijderen kan niet ongedaan worden gemaakt."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Een document in een eigen venster openen",
       "text": [
-        "In de <desktop>Nessie-desktopapp</desktop> krijgt een document of bestand dat je opent een eigen venster, met zijn naam als titel. Het heeft dezelfde bijlagen, versiegeschiedenis, opmerkingen en editor, zonder de zijbalk. In een browser openen documenten naast je mappen."
+        "In de <desktop>Nessie-desktopapp</desktop> krijgt een document of bestand dat je opent een eigen venster, met zijn naam als titel. Het heeft dezelfde bijlagen, versiegeschiedenis, opmerkingen en editor, zonder de zijbalk. In een browser openen documenten naast je mappen. Open mappen in de desktopapp vanuit het hoofdvenster."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "In de telefoonapps opent het deelmenu, waar je kiest waar je het bestand opslaat of naartoe stuurt. In een browser gaat het bestand via de downloads van je browser."
       ],
       "after": [
+        "Als het downloaden in je browser mislukt, laat het bestand dan open en klik opnieuw op <strong>Downloaden</strong>.",
         "De telefoonapps downloaden maximaal 60 MiB per keer. Gebruik voor meer een browser."
       ]
     },

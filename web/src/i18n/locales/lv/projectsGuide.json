@@ -27,7 +27,7 @@
       "Sadaļā <strong>Projekti</strong> izvēlieties <strong>Jauns projekts</strong>.",
       "Dodiet tam <strong>Nosaukumu</strong>.",
       "Izvēlieties tā <strong>Redzamību</strong>: <strong>Publisks</strong> vai <strong>Aizsargāts</strong>. To var mainīt vēlāk.",
-      "Izvēlieties <strong>Izveidot projektu</strong>."
+      "Izvēlieties <strong>Izveidot projektu</strong>. Saglabāšanas laikā lauki ir bloķēti. Ja saglabāšana neizdodas, varat mainīt ievadītos datus un mēģināt vēlreiz."
     ],
     "after": [
       "Jaunajam projektam ir viens dēlis, <strong>Galvenais dēlis</strong>, ar kolonnām Jādara, Procesā, Pārskatīšana un Pabeigts, un uzdevumu veidiem Kļūda, Funkcija un Epiks. Pārdēvējiet vai mainiet jebkuru no tiem; skatiet <boards>Dēļi un uzdevumi</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nosaukums, apraksts un attēls",
     "text": [
-      "Mainiet projekta <strong>Nosaukumu</strong>, <strong>Aprakstu</strong> vai <strong>Projekta attēlu</strong> sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Izvēlne projekta rindā sadaļā <strong>Projekti</strong> atver to pašu lapu ar <strong>Projekta iestatījumi</strong>. Izmaiņas saglabājas, kamēr tās veicat."
+      "Mainiet projekta <strong>Nosaukumu</strong>, <strong>Aprakstu</strong> vai <strong>Projekta attēlu</strong> sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Izvēlne projekta rindā sadaļā <strong>Projekti</strong> atver to pašu lapu ar <strong>Projekta iestatījumi</strong>. Izmaiņas saglabājas, kamēr tās veicat.",
+      "Tīmekļa versijā, izvēloties <strong>Mēģināt vēlreiz</strong>, atkārtoti tiek nosūtītas tikai vēl nesaglabātās projekta izmaiņas."
     ],
     "steps": [
       "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arhivējiet projektu",
     "steps": [
-      "Sadaļā <strong>Projekti</strong> atveriet izvēlni projekta rindā.",
+      "Sadaļā <strong>Projekti</strong> atveriet izvēlni projekta rindā. Tikai projekta dalībnieki un organizācijas administratori var arhivēt vai atjaunot projektu.",
       "Izvēlieties <strong>Arhivēt projektu</strong> un apstipriniet ar <strong>Arhivēt projektu</strong>."
     ],
     "after": [
-      "Arhivēts projekts pāriet uz <strong>Arhivētie projekti</strong> saraksta apakšā. Viss tajā joprojām ir lasāms, bet neviens to nevar rediģēt vai pievienot dokumentus, dēļus vai informācijas paneļus, un tā informācijas paneļi saglabā datus, kādi tiem bija. Lai to atgrieztu, atveriet izvēlni tā rindā tur un izvēlieties <strong>Atjaunot</strong>."
+      "Arhivēts projekts pāriet uz <strong>Arhivētie projekti</strong> saraksta apakšā. Viss tajā joprojām ir lasāms, bet neviens to nevar rediģēt vai pievienot dokumentus, dēļus vai informācijas paneļus, un tā informācijas paneļi saglabā datus, kādi tiem bija. Lai to atgrieztu, atveriet izvēlni tā rindā tur un izvēlieties <strong>Atjaunot</strong>. Kad Nessie apstiprina izmaiņas, tās nav jāveic vēlreiz, pat ja projektu sarakstu neizdodas atsvaidzināt."
     ]
   },
   "delete": {

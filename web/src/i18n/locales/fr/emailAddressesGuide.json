@@ -78,9 +78,9 @@
   "fields": {
     "title": "Décider quelles informations les gens remplissent",
     "text": [
-      "Sous <strong>Champs de la signature</strong>, sur le même onglet, ajoutez un champ, par exemple un numéro de portable, avec <strong>Ajouter un champ</strong>. <strong>Ordre</strong> et <strong>Téléphone</strong> sont là pour commencer. Nommez le champ comme la question à laquelle les gens répondront.",
+      "Sous <strong>Champs de la signature</strong>, sur le même onglet, ajoutez un champ, par exemple un numéro de portable, avec <strong>Ajouter un champ</strong>. <strong>Ordre</strong> et <strong>Téléphone</strong> sont là pour commencer. Nommez le champ comme la question à laquelle les gens répondront. Si le code est déjà utilisé, choisissez un autre nom. Renommer un champ conserve son code et les réponses de chacun.",
       "Nessie remplit <code>{EMAIL}</code> avec l’adresse depuis laquelle l’e-mail est envoyé. Chaque personne saisit les autres champs sous <strong>Vos paramètres</strong> › <strong>Profil</strong>. Une ligne dont les champs sont tous vides est omise.",
-      "Pour l’instant, <code>{FULL_NAME}</code> reste vide lorsqu’une personne signe son propre e-mail dans une organisation qui se connecte par authentification unique ; ajoutez donc un champ à vous pour le nom."
+      "<code>{FULL_NAME}</code> reprend le nom actuel du profil de l’expéditeur. Si Nessie ne peut pas le lire, le champ reste vide."
     ],
     "after": [
       "Supprimer un champ efface aussi les réponses de tout le monde à ce champ. Cette action est irréversible."

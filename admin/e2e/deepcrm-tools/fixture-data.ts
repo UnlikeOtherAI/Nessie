@@ -1,4 +1,4 @@
-import type { ApprovalRequestRecord, DeepCrmApprovalContext, DeepCrmReadiness } from '@nessie/schemas'
+import type { ApprovalRequestRecord, DeepCrmApprovalContext, DeepCrmReadiness, TeamDirectoryRecord } from '@nessie/schemas'
 
 import { DEEP_CRM_GROUPS } from './fixture-tools'
 
@@ -43,6 +43,15 @@ export const VIEWERS: Record<Viewer, { person: Person; orgRole: 'owner' | 'admin
 
 export const NOW = Date.now()
 export const ago = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
+
+/** The session's team directory is independent of how many teams have DeepCRM set up. */
+export const TEAM_DIRECTORY: TeamDirectoryRecord[] = [
+  { id: SALES, name: 'Sales', projectId: PROJECT },
+  { id: SUPPORT, name: 'Support', projectId: '70000000-0000-4000-8000-000000000005' },
+].map(team => ({
+  ...team, createdAt: ago(1440), externallyManaged: true, memberCount: null, callProvider: 'jitsi' as const,
+  callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false },
+}))
 
 /** A fixture uuid with a readable tail: `rowId(1, 7)` is Sales' seventh tool. */
 export const rowId = (team: number, index: number): string =>

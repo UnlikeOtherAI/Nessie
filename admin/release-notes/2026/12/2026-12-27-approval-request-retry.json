@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an approval that didn’t load",
+  "changes": [
+    "If a conversation can’t load an approval request, you can retry from the card. Retry checks whether the request is still open without approving or cancelling it."
+  ]
+}

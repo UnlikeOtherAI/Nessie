@@ -34,6 +34,7 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { usePagedList } from '../pagination/usePagedList'
 import { useAdmittedQuery, useApiQuery } from '../shared/api-hooks'
 import { sameConversationList } from './conversations/conversation-list-state'
+import { useConversationPageFailure } from './conversations/useConversationPageFailure'
 import { agentKeys } from './keys'
 
 export type AgentListScope = 'all' | 'visible'
@@ -131,7 +132,8 @@ export const fetchAgentStatus = (apiClient: ApiClient, agentId: string): Promise
 export const useAgentStatus = (agentId?: string) =>
   useApiQuery<AgentStatusResponse>({
     enabled: Boolean(agentId),
-    keepPrevious: true,
+    // This response targets Stop. Never offer the previous agent's run
+    // under another agent's name while their status is loading.
     queryFn: (apiClient) => fetchAgentStatus(apiClient, agentId ?? ''),
     queryKey: agentKeys.status(agentId),
   })
@@ -276,7 +278,10 @@ export const useAgentConversations = (
         }),
   })
   const conversations = useMemo(() => flattenAgentConversationPages(query.data), [query.data])
-  return { ...query, data: conversations }
+  const pageFailure = useConversationPageFailure(
+    queryOptions.queryKey, query, query.data?.pages.at(-1)?.meta?.nextCursor,
+  )
+  return { ...query, data: conversations, pageFailure }
 }
 
 const LATEST_CONVERSATION_PAGE_SIZE = 15

@@ -26,6 +26,8 @@ struct AdminInferenceHosts: View {
       ) { data in
         list(data)
       }
+      // A selection made with the previous model revision cannot be retried.
+      .id(personal ? runner.version : 0)
     }
   }
 
@@ -297,6 +299,9 @@ struct AdminChatgptModel: View {
             "manifestDigest": model["manifestDigest"].text
           ])
       } catch let failure as ChatFailure {
+        if failure.code == "CHOICE_CONFLICT" || failure.code == "MODEL_CHANGED" {
+          parent.refresh()
+        }
         throw ChatFailure(message: modelFailure(failure.code))
       }
     }

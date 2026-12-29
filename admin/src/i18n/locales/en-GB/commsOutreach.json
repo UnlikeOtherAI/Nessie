@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach sends one short message to many people on one Clients channel, SMS or email. You see exactly what each language will say and what it costs before anything goes.",
+      "body": "Outreach sends one short message to many people on one Clients channel, SMS or email. You see exactly what each language will say and what it costs before anything goes. If channels, contact lists or templates fail to load, retry in the form. Your entries stay in place.",
       "title": "What this is"
     },
     "who": {
@@ -181,6 +181,7 @@
     "subject": "Subject",
     "template": "Template",
     "templateHelp": "Use one of the team's templates, or write the message here.",
+    "unavailable": "Template unavailable",
     "templateRequired": "Choose a template.",
     "whatsappHelp": "WhatsApp only allows templates Meta has approved for a first message."
   },
@@ -197,6 +198,9 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Name",
     "nameHelp": "For your team only. People never see it.",
+    "retryChannels": "Retry channels",
+    "retryLists": "Retry contact lists",
+    "retryTemplates": "Retry templates",
     "noChannel": "There is no SMS or email channel you can send on yet.",
     "noChannelLink": "Connect one in Channels",
     "title": "New batch"

@@ -9,7 +9,7 @@ import { useFormSubmit } from '../../../facades/forms/form-errors'
 import { useInviteGuest, useTeamGuests } from '../../../facades/users/project-guests'
 import { useToasts } from '../../../providers/ToastProvider'
 import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
-import { GuestProjectPicker } from './GuestProjectPicker'
+import { GuestProjectPicker, selectedGuestProjects } from './GuestProjectPicker'
 
 /**
  * The invite dialog's Guest tab (docs/standards/project-guests.md): an
@@ -25,12 +25,16 @@ export function useGuestInvitation(teamId: string | undefined, onSent: () => voi
   const emailRef = useRef<HTMLInputElement | null>(null)
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
-  const [projectIds, setProjectIds] = useState<string[]>(projectId ? [projectId] : [])
+  const [chosen, setProjectIds] = useState<string[]>(projectId ? [projectId] : [])
+  const projects = guests.isSuccess ? guests.data.data.shareableProjects : []
+  const projectIds = selectedGuestProjects(projects, chosen)
+  const canSubmit = !form.isPending && projects.length > 0
   const [emailError, setEmailError] = useState<string | undefined>()
   const [projectsError, setProjectsError] = useState<string | undefined>()
 
   const submit = async (event?: FormEvent<HTMLFormElement>, invalidEmail = false) => {
     event?.preventDefault()
+    if (!canSubmit) return
     const address = email.trim()
     const badEmail = !address ? t('members.invite.emailRequired')
       : invalidEmail || emailRef.current?.validity.typeMismatch ? t('members.invite.emailInvalid') : undefined
@@ -43,8 +47,8 @@ export function useGuestInvitation(teamId: string | undefined, onSent: () => voi
     onSent()
   }
 
-  return { t, guests, invite, form, emailRef, email, setEmail, name, setName, projectIds, setProjectIds, emailError,
-    setEmailError, projectsError, setProjectsError, submit }
+  return { t, guests, invite, form, emailRef, email, setEmail, name, setName, projects, projectIds, setProjectIds,
+    canSubmit, emailError, setEmailError, projectsError, setProjectsError, submit }
 }
 
 export const GuestInvitationForm = ({
@@ -58,8 +62,9 @@ export const GuestInvitationForm = ({
   projectId?: string | undefined
   teamId: string | undefined
 }) => {
-  const { t, guests, invite, form, emailRef, email, setEmail, name, setName, projectIds, setProjectIds, emailError,
-    setEmailError, projectsError, setProjectsError, submit } = useGuestInvitation(teamId, onSent, projectId)
+  const { t, guests, invite, form, emailRef, email, setEmail, name, setName, projects, projectIds, setProjectIds,
+    canSubmit, emailError, setEmailError, projectsError, setProjectsError, submit,
+  } = useGuestInvitation(teamId, onSent, projectId)
   return (
     <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
       <p className="text-sm text-[color:var(--tx2)]">{t('members.guests.inviteHelp')}</p>
@@ -86,12 +91,13 @@ export const GuestInvitationForm = ({
       <QueryState errorLabel={t('members.guests.loadFailed')} loadingLabel={t('members.guests.loading')} query={guests}>
         {() => (
           <GuestProjectPicker
-            error={projectsError}
+            error={projectsError ?? form.fieldErrors.projectIds}
             onChange={(next) => {
               setProjectIds(next)
               setProjectsError(undefined)
+              form.reset()
             }}
-            projects={guests.data?.data.shareableProjects ?? []}
+            projects={projects}
             selected={projectIds}
           />
         )}
@@ -104,7 +110,7 @@ export const GuestInvitationForm = ({
         <button className="admin-button admin-button-secondary" disabled={form.isPending} onClick={onCancel} type="button">
           {t('common.cancel')}
         </button>
-        <button className="admin-button admin-button-primary" disabled={form.isPending} type="submit">
+        <button className="admin-button admin-button-primary" disabled={!canSubmit} type="submit">
           {form.isPending ? t('members.invite.sending') : t('members.invite.send')}
         </button>
       </FormActions>

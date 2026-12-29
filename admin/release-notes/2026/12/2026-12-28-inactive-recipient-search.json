@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep recipient search working in a background tab",
+  "changes": [
+    "Opening the recipient field or typing a name shows suggestions or “No matches” even when another tab has focus. Editing the message dismisses the results."
+  ]
+}

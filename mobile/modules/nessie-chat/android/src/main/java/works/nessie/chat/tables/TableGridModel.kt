@@ -44,6 +44,7 @@ internal class TableGridModel(
         private set
 
     private var loaded: List<TableRow> = emptyList()
+    private var previousColumns: List<TableColumn> = emptyList()
 
     /** Rows made here that no read has brought yet. */
     private var added: List<TableRow> = emptyList()
@@ -98,22 +99,18 @@ internal class TableGridModel(
         follow(before)
     }
 
-    /** The selection stays on the rows it was made on when others come and go around them. */
+    /** Follow an intact block. A missing row or column must never hand Delete or Paste to a neighbour. */
     private fun follow(before: List<TableRow>) {
+        val oldColumns = previousColumns
+        previousColumns = columns
         val range = selection ?: return
-        if (rows.isEmpty() || columns.isEmpty()) {
+        val top = TableGridShape.spanStart(range.top, range.bottom, before, rows) { it.id }
+        val left = TableGridShape.spanStart(range.left, range.right, oldColumns, previousColumns) { it.id }
+        if (top == null || left == null) {
             selection = null
             return
         }
-        fun place(row: Int): Int {
-            val id = before.getOrNull(row - 1)?.id ?: return minOf(row, rows.size)
-            if (rows.getOrNull(row - 1)?.id == id) return row
-            val index = rows.indexOfFirst { it.id == id }
-            return if (index < 0) minOf(row, rows.size) else index + 1
-        }
-        val next = NessieSheetRange(
-            place(range.top), minOf(range.left, columns.size), place(range.bottom), minOf(range.right, columns.size),
-        )
+        val next = NessieSheetRange(top, left, top + range.bottom - range.top, left + range.right - range.left)
         if (next != range) selection = next
     }
 
@@ -162,7 +159,7 @@ internal class TableGridModel(
         val index = rows.indexOfFirst { it.id == row.id }
         val place = columns.indexOfFirst { it.id == column.id }
         if (index < 0 || place < 0) return
-        editing = Editing(rows[index], index, column, text, error)
+        editing = Editing(row, index, column, text, error)
         selection = NessieSheetRange(NessieSheetCell(index + 1, place + 1))
     }
 
@@ -198,8 +195,8 @@ internal class TableGridModel(
         }
         val row = rows.firstOrNull { it.id == open.row.id } ?: open.row
         editing = null
-        if (value == (row.values[open.column.key] ?: TableCell.Empty)) compose()
-        else save(row, open.column, value, typed = open.text)
+        val base = tableEditBase(open.row, row, open.column.key, value)
+        if (base == null) compose() else save(base, open.column, value, typed = open.text)
         if (moving && cell != null && cell.row < rows.size) {
             selection = NessieSheetRange(NessieSheetCell(cell.row + 1, cell.column))
         }
@@ -296,16 +293,19 @@ internal class TableGridModel(
     fun paste(text: String) {
         val block = tableClipboardBlock(text)
         val range = selection ?: return
-        val first = at(range.first)?.first ?: return
+        val (row, column) = at(range.first) ?: return
         if (!canEdit || editing != null || block.isEmpty()) return
         scope.launch {
-            if (!readTo(first.id, block.size)) return@launch
-            val top = rows.indexOfFirst { it.id == first.id } + 1
-            val detail = page.detail
-            if (top == 0 || detail == null || editing != null) return@launch
-            val bottom = minOf(top + range.bottom - range.top, rows.size)
+            if (!readTo(row.id, block.size)) return@launch
+            val detail = page.detail ?: return@launch
+            val active = selection ?: return@launch
+            val (currentRow, currentColumn) = at(active.first) ?: return@launch
+            if (!canEdit || editing != null || currentRow.id != row.id || currentColumn.id != column.id ||
+                active.bottom - active.top != range.bottom - range.top ||
+                active.right - active.left != range.right - range.left
+            ) return@launch
             val room = (detail.limits.maxRows - detail.table.rowCount).coerceIn(0L, Int.MAX_VALUE.toLong())
-            lay(block, NessieSheetRange(top, range.left, bottom, range.right), room.toInt())
+            lay(block, active, room.toInt())
         }
     }
 

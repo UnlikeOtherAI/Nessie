@@ -35,6 +35,12 @@ try {
     const panel = page.getByTestId('help-rail')
     const rail = panel.filter({ visible: true })
     const selected = label => rail.getByRole('tab', { name: label, exact: true, selected: true }).waitFor()
+    const expectComputersHelp = async () => {
+      await selected('Help')
+      assert.equal(new URL(page.url()).pathname, '/admin/computers')
+      await rail.getByText('Computers guidance', { exact: true }).waitFor()
+      assert.equal(await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).count(), 0)
+    }
     const go = async name => {
       // A phone's modal drawer covers navigation; Escape closes it through the
       // real overlay before choosing a page, then the header reopens it.
@@ -62,7 +68,7 @@ try {
     await rail.getByRole('tab', { name: 'Help', exact: true }).click()
     await go('Computers')
     if (width === 390) await open()
-    await selected('Help')
+    await expectComputersHelp()
     await go('Agent designer')
     if (width === 390) await open()
     await selected('Help')
@@ -71,9 +77,9 @@ try {
     await go('Computers')
     assert.equal(await rail.count(), 0)
     await open()
-    await selected('Help')
+    await expectComputersHelp()
     await page.reload()
-    await selected('Help')
+    await expectComputersHelp()
     await rail.getByRole('tab', { name: 'Assistant', exact: true }).click()
     await go('Agent designer')
     if (width === 390) await open()

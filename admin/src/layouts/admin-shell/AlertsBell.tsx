@@ -10,17 +10,16 @@ import { QueryState } from '../../components/shared/QueryState'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useFocusMode } from '../../providers/FocusModeProvider'
-import { notifyMutationError } from '../../providers/ToastProvider'
 import { useShellState } from '../../providers/ShellStateContext'
 import { alertsBadgeCount, billingReminderCovers } from '../../facades/billing/access-view'
 import {
   navigateToAlert,
   useAlertEvents,
   useBellAlerts,
-  useAttentionSummary,
-  useMarkAlertsRead,
   type UserAlertRecord,
 } from '../../facades/alerts/hooks'
+import { useAlertReadActions } from '../../facades/alerts/read-actions'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 
 const DROPDOWN_ALERT_COUNT = 8
@@ -55,8 +54,9 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { rows, warm } = useBellAlerts(DROPDOWN_ALERT_COUNT, open)
-  const summary = useAttentionSummary()
-  const markRead = useMarkAlertsRead()
+  const { canMarkAll, markAllRead, markRead, unreadCount } = useAlertReadActions(
+    open && rows.isSuccess ? rows.data : [],
+  )
   const acceptInvitation = useAcceptTeamInvitation()
   const billingReminder = useShellState()?.billingReminder
   useAlertEvents()
@@ -64,14 +64,10 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const alerts = (rows.data ?? []).filter((alert) => !billingReminderCovers(billingReminder, alert))
   // The badge counts unread alerts, which is the attention summary's fact —
   // the list route answers the paged-list contract and carries only its page.
-  const unreadCount = summary.data?.unreadCount ?? 0
   const badgeCount = alertsBadgeCount(unreadCount, billingReminder)
 
-  const markAllRead = () => markRead.mutate({ all: true }, {
-    onError: () => notifyMutationError(t('alerts.markReadFailed')),
-  })
   const context = useContextAction(t('alerts.title'), {
-    disabled: unreadCount === 0 || markRead.isPending,
+    disabled: !canMarkAll,
     icon: 'check',
     id: 'mark-all-read',
     label: t('markAllRead'),
@@ -80,11 +76,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
 
   const openAlert = (alert: UserAlertRecord) => {
     setOpen(false)
-    if (!alert.readAt) {
-      markRead.mutate({ ids: [alert.id] }, {
-        onError: () => notifyMutationError(t('alerts.markReadFailed')),
-      })
-    }
+    markRead(alert)
     navigateToAlert(navigate, alert)
   }
 
@@ -128,7 +120,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
           <SectionLabel as="span">{t('alerts.title')}</SectionLabel>
           <button
             className="text-xs text-[color:var(--accent)] disabled:cursor-default disabled:text-[color:var(--tx3)]"
-            disabled={unreadCount === 0 || markRead.isPending}
+            disabled={!canMarkAll}
             onClick={markAllRead}
             type="button"
           >
@@ -152,7 +144,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
               && acceptInvitation.variables?.inviteId === invite?.inviteId
             const acceptError = acceptInvitation.isError
               && acceptInvitation.variables?.inviteId === invite?.inviteId
-              ? acceptInvitation.error.message
+              ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
               : null
             return (
               <AlertRow

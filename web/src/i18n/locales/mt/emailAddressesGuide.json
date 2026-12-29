@@ -78,9 +78,9 @@
   "fields": {
     "title": "Iddeċiedi liema dettalji jimlew in-nies",
     "text": [
-      "Taħt <strong>Kampi tal-firma</strong> fl-istess tab, żid kamp bħal numru tal-mobile b’<strong>Żid kamp</strong>. <strong>Pożizzjoni</strong> u <strong>Telefon</strong> hemm biex tibda. Semmi l-kamp bl-mistoqsija li n-nies iwieġbu.",
+      "Taħt <strong>Kampi tal-firma</strong> fl-istess tab, żid kamp bħal numru tal-mobile b’<strong>Żid kamp</strong>. <strong>Pożizzjoni</strong> u <strong>Telefon</strong> hemm biex tibda. Semmi l-kamp bl-mistoqsija li n-nies iwieġbu. Jekk il-kodiċi diġà qed jintuża, agħżel isem ieħor. Meta tibdel isem ta’ qasam, il-kodiċi tiegħu u t-tweġibiet ta’ kulħadd jibqgħu l-istess.",
       "Nessie timla <code>{EMAIL}</code> bl-indirizz li minnu tintbagħat l-email. Kull persuna tiktieb il-kampi l-oħra taħt <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong>. Linja li l-kampi kollha tagħha vojta titħalla barra.",
-      "Bħalissa, <code>{FULL_NAME}</code> jibqa’ vojt meta persuna tiffirma l-email tagħha stess f’organizzazzjoni li tidħol bis-single sign-on, għalhekk żid kamp tiegħek għall-isem."
+      "<code>{FULL_NAME}</code> juri l-isem attwali mill-profil tal-mittent. Jekk Nessie ma jkunx jista’ jaqra l-isem, il-qasam jibqa’ vojt."
     ],
     "after": [
       "It-tneħħija ta’ kamp tneħħi wkoll it-tweġibiet ta’ kulħadd għalih. Din l-azzjoni ma tistax tiġi rivokata."

@@ -16,6 +16,8 @@ internal object TableQueryLimit {
     const val SORTS = 3
     const val GROUPS = 3
     const val SEARCH_LENGTH = 200
+    const val PREDICATE_NODES = 64
+    const val DOCUMENT_BYTES = 32 * 1024
     /** The most rows one write by filter may change (`maxRowsPerFilterWrite`). */
     const val FILTER_WRITE = 50_000
 }
@@ -168,8 +170,8 @@ internal data class TableQueryParts(
     /** Fewer rows than the table's are shown: a filter or a search narrows them. */
     val isNarrowed: Boolean get() = conditionCount > 0 || trimmedSearch.isNotEmpty()
 
-    /** A filter, a sort or a summary is on: Export these rows is offered. */
-    val isRefined: Boolean get() = conditionCount > 0 || order.isNotEmpty() || summary != null
+    /** A sort or hidden column changes the file even when every row matches. */
+    val offersViewExport: Boolean get() = isNarrowed || order.isNotEmpty() || summary != null || hidden.isNotEmpty()
 
     companion object {
         val EMPTY = TableQueryParts()
@@ -212,6 +214,15 @@ internal fun tableQueryDocument(tableKey: String, parts: TableQueryParts, liveKe
         ),
     )
 }
+
+/** Only a different tab or a change to what it shows replaces a draft. */
+internal data class TableViewSource(val id: String?, val parts: TableQueryParts) {
+    constructor(view: TableView?) : this(view?.id, tablePartsFromView(view))
+}
+
+/** Save the current search with the query. Column visibility belongs to the layout. */
+internal fun tableViewQuery(tableKey: String, parts: TableQueryParts, search: String): TableQueryDocument =
+    tableQueryDocument(tableKey, parts.copy(search = search, hidden = emptyList()), emptyList())
 
 /** Whether two sets of parts show the same thing (`sameTableQueryParts`). */
 internal fun tablePartsMatch(left: TableQueryParts, right: TableQueryParts): Boolean =

@@ -24,7 +24,7 @@
   "build": {
     "title": "Sestavite obrazec",
     "steps": [
-      "Pritisnite <strong>Nov stični obrazec</strong>.",
+      "Pritisnite <strong>Nov stični obrazec</strong>. Če se seznami stikov ne naložijo, poskusite znova, ne da bi zaprli okno. Vneseno ime ostane v polju.",
       "Dajte mu <strong>Ime</strong> za svojo ekipo, izberite <strong>Ljudje se pridružijo</strong> (svoj novi seznam ali seznam drugega stičnega obrazca) in <strong>Jezik</strong>, nato pritisnite <strong>Ustvari obrazec</strong>.",
       "Na zavihku <strong>Obrazec</strong> napišite, kaj obrazec pove: naslov, vrstico pod naslovom, gumb in besede, prikazane po pošiljanju. Prazna nastavitev uporabi besede, prikazane sivo.",
       "Nastavite <strong>Polja</strong>. Izberite <strong>Dodaj polje…</strong>, vsakemu polju dajte <strong>Oznako</strong> in <strong>Vrsto</strong>, označite <strong>Obvezno</strong>, če mora biti odgovorjeno, in polja premikajte gor ali dol.",
@@ -54,7 +54,7 @@
     "title": "Zahtevajte soglasje za trženje",
     "text": [
       "Potrditveno polje za trženje nikoli ni obvezno. Pisanje vam ni soglasje za trženje, zato obrazec napolni samo sezname, ki zahtevajo soglasje.",
-      "Kdor označi polje, dobi potrditveno e-pošto. Kampanje na seznam dosežejo nanj šele, ko pritisne njegovo povezavo. Če je ne pritisne v 30 dneh, sporočilo pokaže <strong>Nikoli potrjeno</strong>."
+      "Kdor označi polje, dobi potrditveno e-pošto. Kampanje na seznam dosežejo nanj šele, ko pritisne njegovo povezavo. Če je ne pritisne v 30 dneh, sporočilo pokaže <strong>Nikoli potrjeno</strong>. Če povezava za potrditev poteče, lahko obiskovalci s klikom na naslov znova odprejo obrazec, dokler ta še sprejema odgovore."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Preberite sporočila",
     "steps": [
       "Odprite obrazec in izberite <strong>Sporočila</strong>.",
-      "Iščite ali uporabite <strong>Prikaži</strong>, da navedete <strong>Vse</strong>, <strong>Neprebrano</strong> ali <strong>Vprašani za trženje</strong>.",
+      "Iščite ali uporabite <strong>Prikaži</strong>, da navedete <strong>Vse</strong>, <strong>Neprebrano</strong> ali <strong>Vprašani za trženje</strong>. V spletni različici prejšnji rezultati izginejo takoj, ko začnete novo iskanje ali spremenite filter.",
       "Pritisnite sporočilo. Iz njega lahko <strong>Odgovorite po e-pošti</strong>, <strong>Odprete zapis</strong> v CRM ali <strong>Izbrišete sporočilo</strong>."
     ],
     "after": [
-      "Brisanje sporočila ga odstrani za vse. Zapis v CRM in njegovo mesto na seznamu ostaneta.",
+      "Če sporočilo zaprete pred potrditvijo, se ne izbriše. Brisanje sporočila ga odstrani za vse. Zapis v CRM in njegovo mesto na seznamu ostaneta.",
       "E-pošta na ekipni poštni predal navaja vsak odgovor, odgovor nanjo pa piše osebi."
     ]
   },

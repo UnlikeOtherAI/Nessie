@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Réponses</strong> indique l’état de chaque personne : <strong>En attente de réponse</strong>, <strong>Acceptée</strong>, <strong>Refusée</strong>, <strong>Manqué</strong> ou <strong>Annulé</strong>.",
-      "<strong>Annuler l’appel</strong> arrête la sonnerie avant que quelqu’un ait rejoint. <strong>Terminer l’appel</strong> met fin à un appel en cours.",
-      "Un canal n’a qu’un appel à la fois. Si un appel est déjà en cours, <strong>Appel déjà en cours</strong> propose <strong>Rejoindre l’appel existant</strong>."
+      "<strong>Annuler l’appel</strong> arrête la sonnerie avant que quelqu’un ait rejoint. <strong>Terminer l’appel</strong> met fin à un appel en cours. Si vous fermez simplement la fenêtre, l’appel continue. Si vous avez lancé ou accepté l’appel, appuyez sur le bouton d’appel en haut de la discussion pour retrouver les commandes. Les commandes de l’appel restent accessibles en cas de brève coupure de connexion.",
+      "Un canal n’a qu’un appel à la fois. Si un appel est déjà en cours, <strong>Appel déjà en cours</strong> propose <strong>Rejoindre l’appel existant</strong>. Si la demande de fin d’appel arrive en retard, elle n’interrompt pas l’appel suivant."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Appuyez sur <strong>Accepter</strong> pour ouvrir la réunion, ou sur <strong>Refuser</strong> pour indiquer que vous ne rejoindrez pas."
     ],
     "after": [
-      "La sonnerie reste silencieuse en mode Concentration et pendant les heures calmes. Si l’appel est déjà ouvert, la fenêtre l’indique et vous pouvez tout de même le rejoindre par le lien."
+      "Si un appel se termine pendant que Nessie enregistre votre réponse, vous pouvez répondre au suivant sans attendre. Le lien pour rejoindre la réunion disparaît quand elle se termine.",
+      "La sonnerie reste silencieuse en mode Concentration et pendant les heures calmes. Si l’appel est déjà ouvert, la fenêtre l’indique et vous pouvez tout de même le rejoindre par le lien. Si votre réponse n’a pas été enregistrée, appuyez de nouveau sur le même bouton avant l’expiration de l’invitation."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Si Nessie le demande, appuyez sur <strong>Connecter Google</strong> et autorisez-le à créer des liens Google Meet. Voir <accounts>comptes connectés</accounts>.",
       "<strong>Microsoft Teams.</strong> Appuyez sur <strong>Connecter Microsoft</strong>. Les réunions Teams exigent un compte professionnel ou scolaire. Chaque réunion est réservée pour une heure et peut être rejointe après cela.",
-      "Si vous avez connecté plusieurs comptes Microsoft, déconnectez celui que vous ne voulez pas utiliser."
+      "Si vous avez connecté plusieurs comptes du même service, ouvrez <strong>Comptes connectés</strong> pour Google ou <strong>Gérer Microsoft 365</strong> pour Microsoft. Déconnectez le compte que vous ne souhaitez pas utiliser."
     ]
   },
   "meetings": {

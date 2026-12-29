@@ -11,7 +11,7 @@
     "steps": [
       "Como propietario o administrador de la organización, abre <strong>Créditos y facturación</strong>. Si se te solicita, define la <strong>Región de facturación</strong>. Esto establece la moneda y no se puede cambiar más adelante.",
       "Comprueba <strong>Tu plan</strong> para ver el precio, qué se cobra por separado y qué acciones puedes realizar. Si solicita <strong>Número de puestos que comprar</strong>, introduce el número de puestos antes de continuar.",
-      "Sigue la acción de pago disponible para añadir una tarjeta o aprobar el pago. Al volver, espera a que Nessie compruebe el pago. Usa <strong>Comprobar de nuevo</strong> si necesita otra comprobación."
+      "Sigue la acción de pago disponible para añadir una tarjeta o aprobar el pago. Al volver, espera a que Nessie compruebe el pago. Usa <strong>Comprobar de nuevo</strong> si necesita otra comprobación. Si falla la comprobación, desaparecen las instrucciones de pago anteriores. Si solo falla la actualización del saldo, la confirmación del pago sigue visible."
     ],
     "after": [
       "Si usas una versión de Nessie de una tienda de aplicaciones, abre tu equipo en un navegador web para efectuar pagos."
@@ -41,6 +41,7 @@
     "title": "Uso prepagado",
     "text": [
       "Los créditos pagan el trabajo medido, como la IA y los navegadores en la nube. Comprueba el <strong>Saldo de créditos</strong> antes de iniciar un trabajo de pago. Los números de teléfono tienen una suscripción independiente. Tus propias cuentas de proveedores y modelos locales conservan su propia financiación.",
+      "Cuando se agotan los tokens, un responsable de facturación puede añadir saldo. En las versiones del App Store, puede contactar con el equipo de soporte desde el aviso del chat.",
       "Cuando se agotan los créditos, se pausa el trabajo que los necesita. Usa <strong>Solicitar créditos</strong>, si aparece, para avisar a un responsable de facturación o contacta con el administrador de tu equipo. Cuando haya créditos disponibles, vuelve a intentar la acción."
     ]
   },

@@ -50,7 +50,7 @@ internal fun TablesListPage(
     var choices by remember { mutableStateOf(TableAudienceChoices()) }
     var preparing by remember { mutableStateOf(false) }
     var createUnavailable by remember { mutableStateOf(false) }
-    val importer = remember { TableImportModel(session) }
+    var importer by remember { mutableStateOf(TableImportModel(session)) }
     var showImport by remember { mutableStateOf(false) }
     /** The address asked for the import; it opens once, when the list has been read. */
     var importAsked by remember { mutableStateOf(importLink != null) }
@@ -91,7 +91,8 @@ internal fun TablesListPage(
     }
 
     fun openImport() {
-        importer.start(null, projectId, shown?.state?.limits?.maxRows ?: TableLimits.SHIPPED.maxRows)
+        val limit = shown?.state?.limits?.maxRows ?: TableLimits.SHIPPED.maxRows
+        importer = TableImportModel(session, projectId = projectId, maxRows = limit)
         showImport = true
     }
 

@@ -2,6 +2,22 @@ import NessieUI
 import OSLog
 import SwiftUI
 
+/// The API counts UTF-16 units after trimming, including both halves of a surrogate pair.
+enum BoardNameRule {
+  case board, column
+
+  func error(_ trimmed: String, required: Bool = true) -> String? {
+    if required && trimmed.isEmpty {
+      return projectsText(self == .board ? "boardSettings.nameRequired" : "boardSettings.columnNameRequired")
+    }
+    let limit = self == .board ? 120 : 80
+    guard trimmed.utf16.count <= limit else {
+      return projectsText("boardSettings.nameLimit", ["limit": String(limit)])
+    }
+    return nil
+  }
+}
+
 /// The board's name, its icon and whether it opens first; below them, what removes it.
 struct BoardGeneralTab: View {
   @ObservedObject var store: BoardSettingsStore
@@ -27,13 +43,13 @@ struct BoardGeneralTab: View {
   }
 
   private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+  private var nameError: String? { BoardNameRule.board.error(trimmedName) }
 
   @ViewBuilder private var editor: some View {
     NessieFormField(
-      projectsText("boardSettings.boardName"), isRequired: true,
-      error: trimmedName.isEmpty ? projectsText("boardSettings.nameRequired") : nil
+      projectsText("boardSettings.boardName"), isRequired: true, error: nameError
     ) {
-      NessieTextField(projectsText("boardSettings.boardName"), text: $name, hasError: trimmedName.isEmpty)
+      NessieTextField(projectsText("boardSettings.boardName"), text: $name, hasError: nameError != nil)
     }
     .nessiePageMargin()
     .task(id: loaded.board["name"].text + loaded.board["iconEmoji"].text) {
@@ -47,7 +63,7 @@ struct BoardGeneralTab: View {
     NessieButton(projectsText("common.save"), variant: .primary, fullWidth: true, isLoading: store.busy) {
       Task { await save() }
     }
-    .disabled(trimmedName.isEmpty)
+    .disabled(nameError != nil)
     .nessiePageMargin()
     if loaded.board["isDefault"].yes {
       NessieNotice(projectsText("boardSettings.isDefault"), tone: .info).nessiePageMargin()
@@ -61,6 +77,7 @@ struct BoardGeneralTab: View {
   }
 
   private func save() async {
+    guard nameError == nil else { return }
     let emoji = icon.trimmingCharacters(in: .whitespacesAndNewlines)
     await update(["name": trimmedName, "iconEmoji": emoji.isEmpty ? NSNull() : emoji])
   }

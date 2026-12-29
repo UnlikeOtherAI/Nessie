@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Connect another calendar after keeping time in Nessie",
+  "changes": [
+    "On the web, Calendar still offers Google Calendar and Outlook in Set up when you keep a calendar in Nessie. If the choices fail to load, you can retry there."
+  ]
+}

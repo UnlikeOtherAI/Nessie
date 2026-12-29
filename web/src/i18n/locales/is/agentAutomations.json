@@ -24,13 +24,13 @@
     "title": "Hvað getur vakið umboðsmann",
     "items": [
       "<strong>Tímaáætlun</strong> — einu sinni á ákveðnum tíma, eða endurtekin áætlun eins og <strong>Virka daga 9:00</strong>, í því tímabelti sem þú velur.",
-      "<strong>Bil</strong> — á x mínútna fresti, frá fyrstu keyrslu sem þú velur, og má hafa <strong>Hætta eftir</strong> tímamark.",
+      "<strong>Bil</strong> — á x mínútna fresti, frá fyrstu keyrslu sem þú velur, og má hafa <strong>Hætta eftir</strong> tímamark. Sláðu inn heilan fjölda mínútna, að minnsta kosti 1. Þegar þú breytir bilinu reiknar Nessie aftur út hvenær næsta keyrsla hefst. Breytingar á lýsingunni hafa ekki áhrif á þann tíma.",
       "<strong>Atburður</strong> — þegar eitthvað gerist í Nessie, til dæmis þegar verkmiði breytir stöðu, vinnuflæði lýkur, ný athugasemd berst á Facebook-síðu eða Instagram-reikningi teymisins, eða móttakendur opna fréttabréf.",
       "<strong>Vefkrókur</strong>: þegar önnur þjónusta kallar á Nessie með eigin lykli þessarar kveikju. Fyrir gögn frá fólki eða þjónustum sem þú treystir ekki, sjá <untrusted>Flokkaðu óörugg gögn</untrusted>.",
       "<strong>Breyting á verkmiða</strong> — þegar einhver úthlutar verkmiða til umboðsmannsins eða færir hann í dálk þar sem vinna hefst. Hver verkmiði fær sinn eigin vinnuþráð. Spjaldið <strong>Verkbeiðni</strong> og fréttir af honum fara í samtal á hvert verkefni: samtal eigandans hjá einkaumboðsmanni, eða samtal þess sem hóf vinnuna hjá sameiginlegum umboðsmanni.",
       "<strong>Breyting á skjali</strong> — eftir að einhver vistar verkefnaskjal sem umboðsmaðurinn fylgist með. Hann yfirfer breytinguna í þræði.",
       "<strong>Tölvupóstur móttekinn</strong> — þegar póstur berst í pósthólf: <strong>Yfirfara tölvupóst</strong>, <strong>Undirbúa svar</strong> eða <strong>Svara sjálfkrafa</strong>.",
-      "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>."
+      "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>. Kveikja fyrir allt teymið notar aðgangsheimildir fulltrúans í teyminu. Einkakveikja notar þínar aðgangsheimildir."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Opnaðu tengda tölvupóstreikninginn. Undir <strong>Möppuaðgerðir</strong> skaltu velja einn eða fleiri aðstoðarmenn í <strong>Lesendur innhólfs</strong>.",
       "Ef innhólfið erfir aðgerðina les hver valinn aðstoðarmaður nýjan póst sem hann hefur aðgang að. Sérstök aðgerð fyrir innhólfið hefur forgang. Tæmdu listann til að endurheimta sjálfgefna aðgerð pósthólfsins.",
       "Eigandi einkapósthólfs velur lesendur þess. Stjórnendur teymisins velja lesendur sameiginlegs pósthólfs.",
-      "Sjálfvirk svör þurfa sérstakt leyfi. Til að skipta um aðstoðarmann sem svarar einkapósti skaltu stöðva sjálfvirk svör núverandi kveikju og veita nýju kveikjunni leyfi. Taktu yfir samtalið í Clients til að svara sjálf. Haltu svörunum áfram til að afhenda aðstoðarmanninum samtalið aftur."
+      "Sjálfvirk svör þurfa sérstakt leyfi. Til að skipta um aðstoðarmann sem svarar einkapósti skaltu stöðva sjálfvirk svör núverandi kveikju og veita nýju kveikjunni leyfi. Taktu yfir samtalið í Clients til að svara sjálf. Haltu svörunum áfram til að afhenda aðstoðarmanninum samtalið aftur. Ef ekki tekst að staðfesta heimildina geturðu reynt aftur án þess að breyta henni."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Gefðu henni <strong>Heiti kveikju</strong>, til dæmis „Morgunathugun á afhendingu“, og veldu <strong>Tegund kveikju</strong> <strong>Tímaáætlun</strong>.",
       "Athugaðu nafn umboðsmannsins efst á eyðublaðinu og veldu <strong>Rás</strong> sem hann birtir í.",
       "Undir <strong>Háttur tímaáætlunar</strong> velurðu <strong>Einu sinni</strong> og tíma undir <strong>Keyra klukkan</strong>, eða <strong>Cron</strong> fyrir endurtekna áætlun.",
-      "Fyrir endurtekna áætlun velurðu eitt undir <strong>Endurtekning</strong> — <strong>Á klukkustund</strong>, <strong>Daglega 9:00</strong>, <strong>Virka daga 9:00</strong>, <strong>Vikulega mánudag 9:00</strong> eða <strong>Mánaðarlega 1. 9:00</strong> — og athugar <strong>Tímabelti</strong>. <strong>Ítarlegt</strong> tekur hvaða aðra tímasetningu sem er. Línan undir valkostunum segir til um hvenær keyrt er.",
+      "Fyrir endurtekna áætlun velurðu eitt undir <strong>Endurtekning</strong> — <strong>Á klukkustund</strong>, <strong>Daglega 9:00</strong>, <strong>Virka daga 9:00</strong>, <strong>Vikulega mánudag 9:00</strong> eða <strong>Mánaðarlega 1. 9:00</strong> — og athugar <strong>Tímabelti</strong>. <strong>Ítarlegt</strong> tekur hvaða aðra tímasetningu sem er. Línan undir valkostunum segir til um hvenær keyrt er. Ef þú velur forstillingu kemur hún í stað áætlunar sem þú slóst inn.",
       "Fyrir athugun sem finnur yfirleitt ekkert skaltu kveikja á <strong>Sameina rólegar keyrslur í eina stöðuskilaboð</strong>: keyrsla án nýrra upplýsinga breytir síðustu skilaboðunum í stað þess að bæta við nýjum.",
       "Ef tímaáætlunin endurtekur sig og þú valdir staðinn þar sem aðeins þú og umboðsmaðurinn eigið í hlut, fær hún eigið samtal þar og eyðublaðið segir <strong>Uppfærslur samkvæmt tímaáætlun birtast í sérstöku samtali.</strong> Ef eyðublaðið er opnað af flipanum <strong>Kveikjur</strong> í öðru samtali en aðalsamtali umboðsmannsins býður það líka <strong>Birta frekar í þessu samtali</strong>.",
       "Ýttu á <strong>Búa til kveikju</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Keyra, gera hlé á eða laga kveikju",
     "items": [
-      "<strong>Keyra núna</strong> ræsir hana strax; keyrslan birtist undir <strong>Nýlegar afhendingar</strong>.",
-      "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni. Ef þú gerir skjalakveikju óvirka tímabundið hefst engin yfirferð sem bíður í röð. Þegar áætlun lýkur á tilsettum tíma getur síðasta áætlaða keyrslan samt farið fram.",
+      "<strong>Keyra núna</strong> ræsir hana strax; keyrslan birtist undir <strong>Nýlegar afhendingar</strong>. Ekki er hægt að ýta aftur á hnappinn á meðan beiðnin er í vinnslu. Á síðu kveikjunnar sérðu niðurstöðu síðustu aðgerðar.",
+      "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni. Ef þú gerir skjalakveikju óvirka tímabundið hefst engin yfirferð sem bíður í röð. Þegar áætlun lýkur á tilsettum tíma getur síðasta áætlaða keyrslan samt farið fram. Ef vistaða rásin er ekki tiltæk er hún áfram valin þar til þú velur aðra rás.",
       "Áætlun sem er stillt á að keyra einu sinni færist undir <strong>Lokið</strong> þegar tíminn hennar er liðinn: ein lína með því hvenær hún keyrði og hvernig henni lauk. Ýttu á línuna til að opna hana. Til að keyra hana aftur skaltu ýta á <strong>Breyta</strong> á síðunni hennar og gefa henni nýjan tíma; hún fer þá aftur í hóp virkra áætlana.",
       "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> loknar kveikjur sem þú hefur aðgang að.",
       "Þegar verkbeiðnikveikju er eytt varðveitist vinnusagan. Settu aðrar kveikjur með afhendingarsögu <strong>í hlé</strong>. Þegar kveikjan er virk aftur skaltu opna verkbeiðnina sem þegar hefur verið úthlutað og velja <strong>Keyra núna</strong>. Úthlutanir í hléi hefja ekki vinnu sjálfkrafa.",

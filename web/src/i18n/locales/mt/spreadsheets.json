@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formulas u formattar.</strong> Formulas, formats tan-numri, fonts, kuluri, borders, ringieli u kolonni mdaqqsa, u diversi sheets f’spreadsheet wieħed kollha jaħdmu. <strong>Formatta</strong> juri jew jaħbi l-barra tal-formattar.",
         "<strong>Ordna.</strong> Agħżel firxa u agħfas <strong>Ordna…</strong>. Ordna skont kolonna waħda jew aktar, u agħmel tikka f’<strong>Id-dejta għandha ringiela tal-intestatura</strong> biex l-intestaturi jibqgħu fuq nett.",
-        "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru għal kull kolonna. Iffiltra bil-valuri li timmarka, jew b’kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-banda ta’ fuq il-griglja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> iħassarhom. Wara li l-valuri jinbdlu, <strong>Erġa’ applika</strong> jiċċekkja l-ringieli mill-ġdid mal-filtri.",
-        "<strong>Fittex u ibdel.</strong> Ifittex f’dan is-sheet, fis-sheets kollha jew f’firxa, b’għażliet biex taqbel l-ittri kbar u ż-zgħar, taqbel iċ-ċelluli sħaħ, tfittex ġewwa formulas jew tuża regular expressions.",
-        "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja.",
+        "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru għal kull kolonna. Iffiltra bil-valuri li timmarka, jew b’kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-banda ta’ fuq il-griglja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> iħassarhom. Wara li l-valuri jinbdlu, <strong>Erġa’ applika</strong> jiċċekkja l-ringieli mill-ġdid mal-filtri. Għall-ewwel filtru, agħżel firxa li tinkludi r-ringiela tal-intestaturi, jew agħżel ċellola waħda biex tuża l-folja kollha.",
+        "<strong>Fittex u ibdel.</strong> Ifittex f’dan is-sheet, fis-sheets kollha jew f’firxa, b’għażliet biex taqbel l-ittri kbar u ż-zgħar, taqbel iċ-ċelluli sħaħ, tfittex ġewwa formulas jew tuża regular expressions. Se tara kemm inbidlu ċelloli u l-indirizzi ta’ sa tliet ċelloli li ma setgħux jinbidlu. Agħżel firxa qabel tiftaħ it-tiftix. Il-firxa tibqa’ l-istess meta tgħaddi minn riżultat għal ieħor. Ibdel kollox jipproċessa sa 200 ċellola li jaqblu f’daqqa. Jekk ikun għad fadal oħrajn, agħżel firxa iżgħar. It-tfittxija tinkludi wkoll ir-ringieli fejn iċ-ċellola fil-kolonna A hija vojta. Wara li tibdel it-tfittxija, stenna r-riżultati l-ġodda qabel tissostitwixxi t-test.",
+        "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja. Biex tmur lura, agħfas l-istess buttuna jew it-tast Esc.",
         "<strong>Fuq mowbajl jew tablet.</strong> Fl-apps, tektek fuq ċellula biex tagħżilha u erġa’ tektek fuqha biex teditjaha. Iġbed il-mankijiet tondi biex tagħżel firxa, jew tektek fuq intestatura għal ringiela jew kolonna sħiħa. Waqt li tkun qed tikteb formula, jekk tektek fuq ċellula jiddaħħal l-indirizz tagħha. Biex tbiddel il-wisa’ ta’ kolonna, agħżel il-kolonna u iġbed il-manku fuq l-intestatura tagħha.",
         "Meta twaħħal firxa fl-app tal-mowbajl, iċ-ċelloli vojta jħassru l-kontenut taċ-ċelloli korrispondenti fid-destinazzjoni. Jekk tfittex f’folja waħda biss, it-tfittxija tkompli fil-folja li tiftaħ wara."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheet m’għandux abbozz u m’għandux Publish: dak li tikteb jissejvja minnufih. Il-verżjonijiet huma r-rete tas-sigurtà tiegħek."
       ],
       "items": [
-        "<strong>Issejvja verżjoni</strong> jissejvja verżjoni b’isem li tista’ terġa’ lejha.",
-        "Nessie jieħu wkoll verżjoni waħdu qabel kull ħaġa li tħassar, bħal tħassir ta’ ringieli, wara ftit minuti kwieti, u kull 200 editjar. Banner jgħid x’ġara u min għamlu, b’<strong>Erġa’ tpoġġi</strong> ħdejh.",
-        "<strong>Storja</strong> telenka l-verżjonijiet. Niżżel kwalunkwe waħda minnhom bħala .xlsx, jew erġa’ tpoġġi waħda; l-istat attwali jissejvja bħala verżjoni l-ewwel, għalhekk ir-restore qatt ma jitlef xejn."
+        "<strong>Issejvja verżjoni</strong> jissejvja verżjoni b’isem li tista’ terġa’ lejha. Jekk l-issejvjar ifalli, l-isem li daħħalt jibqa’ hemm. Jekk ir-restawr ifalli, erġa’ pprova mill-avviż jew mit-tieqa tal-konferma. Il-kaxxa tal-isem tkun vojta kull darba. Jekk tħalliha vojta, Nessie tuża isem prestabbilit bil-lingwa tiegħek.",
+        "Nessie jieħu wkoll verżjoni waħdu qabel kull ħaġa li tħassar, bħal tħassir ta’ ringieli, wara ftit minuti kwieti, u kull 200 editjar. L-avviż juri x’inbidel u min għamel il-bidla. Il-buttuna <strong>Erġa’ tpoġġi</strong> tidher biss jekk tista’ teditja l-ispreadsheet.",
+        "<strong>Storja</strong> telenka l-verżjonijiet. Niżżel kwalunkwe waħda minnhom bħala .xlsx, jew erġa’ tpoġġi waħda; l-istat attwali jissejvja bħala verżjoni l-ewwel, għalhekk ir-restore qatt ma jitlef xejn. Jekk l-istorja ma titgħabbiex, erġa’ pprova mill-istess pannell."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Agħfas <strong>Esporta</strong>.",
         "Agħżel <strong>Excel workbook (.xlsx) — kull sheet</strong>, jew <strong>CSV (.csv) — sheet wieħed, il-valuri kif jidhru</strong> u s-sheet.",
-        "Agħfas <strong>Niżżel</strong>."
+        "Agħfas <strong>Niżżel</strong>. Jekk l-esportazzjoni tfalli, il-format u l-folja jibqgħu magħżula."
       ],
       "after": [
         "Fil-workbook Excel, ringieli moħbija minn filtru jibqgħu moħbija. Il-workbook ma jżommx ir-regoli tal-filtru.",

@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Erät</strong> listaa kaikki erät, ja <strong>Uusi erä</strong> on yläreunassa.",
       "<strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Mallit</strong> sisältää sanamuotoja, joita tiimisi käyttää uudelleen.",
       "Avaa kontaktilista kohdassa <strong>Kontaktit</strong> ja paina <strong>Viestitä tälle listalle…</strong> aloittaaksesi siihen erän. Kapealla näytöllä se on kohdassa <strong>Lisää</strong>.",
-      "<strong>Clients</strong> › <strong>Lähtevät</strong> on postilaatikon yläpuolella: <strong>Tarkistettavana</strong>, <strong>Ajastettu</strong>, <strong>Agentilla</strong>, <strong>Lähetetty</strong> ja <strong>Ei lähetetä</strong>.",
+      "<strong>Clients</strong> › <strong>Lähtevät</strong> on postilaatikon yläpuolella: <strong>Tarkistettavana</strong>, <strong>Ajastettu</strong>, <strong>Agentilla</strong>, <strong>Lähetetty</strong> ja <strong>Ei lähetetä</strong>. Jokaisessa tyhjässä luettelossa kerrotaan, mitkä viestit siinä näkyvät.",
       "Kun agentti on valmistellut viestejä, sen kortissa keskustelussasi on <strong>Tarkista Lähtevissä</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Mene kohtaan <strong>Clients</strong> › <strong>Tavoittelu</strong> ja paina <strong>Uusi erä</strong>.",
       "Anna sille <strong>Nimi</strong>. Vain tiimisi näkee sen.",
-      "Kohdassa <strong>Lähetä kanavalta</strong> valitse kanava ja kohdassa <strong>Vastaanottajat</strong> kontaktilista.",
+      "Kohdassa <strong>Lähetä kanavalta</strong> valitse kanava ja kohdassa <strong>Vastaanottajat</strong> kontaktilista. Jos kanavat, luettelot tai mallipohjat eivät lataudu, yritä uudelleen lomakkeessa. Syöttämäsi tiedot säilyvät.",
       "Valitse <strong>Tarkoitus</strong>. <strong>Markkinointi</strong> tavoittaa vain ihmiset, joilta markkinointisuostumus on vahvistettu. <strong>Palvelu</strong> on tarkoitettu tiedoksi, kuten sulkemisilmoitus, eikä koskaan tavoita ketään, joka vastasi STOP.",
       "Valitse malli tai valitse <strong>Kirjoita oma viestini</strong>. Sähköposti vaatii myös <strong>aiheen</strong>. Mukauta viestiä lisäämällä kenttä, kuten etunimi. Henkilö, joka puuttuu pakollisesta kentästä, jätetään pois.",
       "Paina <strong>Luo luonnos</strong>. Erän sivu avautuu ja tallentaa jokaisen muutoksen heti.",
@@ -39,7 +39,8 @@
       "Paina <strong>Lähetä … ihmiselle</strong> tai <strong>Ajasta … ihmiselle</strong>, jos valitsit ajan."
     ],
     "after": [
-      "Viestejä lähtee muutama minuutissa, ja voit poistua sivulta. Jokainen on tavallinen keskustelu, joten vastaus saapuu Clients-postilaatikkoon merkittynä erästä, josta se tuli."
+      "Viestejä lähtee muutama minuutissa, ja voit poistua sivulta. Jokainen on tavallinen keskustelu, joten vastaus saapuu Clients-postilaatikkoon merkittynä erästä, josta se tuli.",
+      "Jos joku muu muokkaa luonnosta, tarkista uusin versio verkkosovelluksessa ennen kuin yrität tallentaa muutoksesi uudelleen."
     ],
     "figure": {
       "alt": "Erän Tarkista ja lähetä -ikkuna kanavineen, vastaanottajineen, pois jätettyine ihmisineen ja näytesanoman jokaisella kielellä.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Seuraa erää sen lähettämisen aikana",
     "text": [
-      "Avaa erä kohdasta <strong>Erät</strong>. Sivu laskee, kuinka monta lähetettiin, sai vastauksen, epäonnistui, jäi lähettämättä ja on vahvistamaton, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. <strong>Näytä vastaanottajat</strong> kaventaa listaa, ja rivi avaa kyseisen henkilön keskustelun.",
+      "Avaa erä kohdasta <strong>Erät</strong>. Sivu laskee, kuinka monta lähetettiin, sai vastauksen, epäonnistui, jäi lähettämättä ja on vahvistamaton, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. <strong>Näytä vastaanottajat</strong> kaventaa listaa, ja rivi avaa kyseisen henkilön keskustelun. Verkossa aiemmat tulokset katoavat heti, kun aloitat uuden haun tai muutat suodatinta.",
       "Jos tekstiviestisaldo loppuu, valitse <strong>Täytä</strong> ja paina <strong>Jatka</strong>. Jos alkuperäinen lähettäjä menetti käyttöoikeuden, joku, joka voi lähettää kanavalta, voi painaa <strong>Jatka</strong>. Sivu näyttää uudelleenyritysajan, kun palveluntarjoaja pyytää Nessieä hidastamaan tai kanava on tilapäisesti poissa käytöstä.",
       "Jos haluat estää erän jo menemisen, valitse <strong>Lisää</strong> › <strong>Lopeta lähetys</strong>. Palveluntarjoajalle jo luovutetut viestit voivat silti päättyä. Jos haluat pysäyttää ajoitetun erän ennen sen alkamista, valitse <strong>Lisää</strong> › <strong>Peruuta erä</strong>. Luo uusi erä, jos haluat lähettää toisenlaisen sanamuodon."
     ]
@@ -83,10 +84,12 @@
       "Avaa viesti. Viesti tulee ensin, ja siinä kerrotaan, kenelle se on menossa ja keneltä. Sen alla <strong>Miksi tämä viesti</strong> näyttää, miksi agentti valitsi heidät, mitä se löysi ja todisteet.",
       "Oletko valmis jonkin perustelun osan kanssa? Paina sen otsikkoa taittaaksesi sen. Se pysyy taitettuna jokaisessa tällä laitteella avaamassasi viestissä; paina uudelleen avataksesi sen.",
       "Valitse sähköpostin <strong>Lähettäjä</strong>-kentässä yhdistetty postilaatikko, josta saat lähettää viestejä tiimin puolesta. Muokkaa tai lisää osoitteita <strong>Vastaanottaja</strong>-kentässä ja lähetä kopio muille valitsemalla <strong>Kopio</strong>. Erota osoitteet pilkuilla. Voit valita tässä oman yksityisen postilaatikkosi. Vain sinä voit lähettää siitä viestejä. Kun pyydät luonnoksia, voit antaa lähettäjän osoitteeksi oman yksityisen sähköpostiosoitteesi. Valitsemasi osoite säilyy, kun palautat luonnoksen agentille muokattavaksi.",
-      "Muokkaa aihetta tai tekstiä halutessasi. <strong>Peru muokkaukseni</strong> palauttaa agentin version.",
+      "Muokkaa aihetta tai tekstiä halutessasi. <strong>Peru muokkaukseni</strong> palauttaa agentin version. Lähetä kaikki ohittaa luonnokset, joissa on tallentamattomia muutoksia. Varoitus poistuu, kun kaikki kentät vastaavat tallennettua versiota.",
       "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
     ],
     "after": [
+      "Näet kaikki Lähtevät-kansion välilehdet uudelleen, kun painat ×-merkkiä kohdan ”Ei vielä lähetetty” vieressä.",
+      "Lataa muut mukaan haluamasi viestit ennen kuin valitset ”Lähetä kaikki”. Voit vahvistaa enintään 500 viestiä kerralla. Nessie ohittaa viestit, joita muutetaan vahvistusikkunan avautumisen jälkeen.",
       "Puhelimessa viesti täyttää koko näytön, allekirjoitus on tekstin alla, ja kirjoittamasi tallentuu itsestään. Napauta osoitetta, niin näet <strong>Kopio</strong>-kentän. Napauta tekstiä, niin muotoilu ja liitteet ilmestyvät näppäimistön yläpuolelle. Yläreunan paperilentokone lähettää viestin; jos et voi lähettää sen osoitteesta, se tarjoaa ensin omasi. <strong>Lisää</strong>-valikossa ovat <strong>Ajasta…</strong>, <strong>Lähetä takaisin agentille…</strong>, <strong>Avausten seuranta</strong>, <strong>Muutoshistoria</strong>, <strong>Miksi tämä viesti</strong> ja <strong>Älä lähetä</strong>.",
       "Suodata viestejä tuloksen mukaan kohdassa Lähtevät → Lähetetyt. Yhteystiedon keskusteluissa näkyvät palautuneet viestit ja syy.",
       "Avausten seuranta on oletuksena käytössä. Poista se käytöstä yhden viestin otsikon vierestä tai koko tiimiltä asiakasasetuksissa. Lähetetyissä näkyy kuvan latausaika. Sähköpostiohjelma voi ladata kuvan automaattisesti.",

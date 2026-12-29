@@ -27,7 +27,8 @@
         "<strong>Zoznam</strong> — jeden priečinok naraz, s dátumom úpravy, veľkosťou a typom každej položky."
       ],
       "after": [
-        "Dokument v strome dokumentov alebo v ponuke <strong>Dokumenty</strong> projektu otvoríte jedným kliknutím alebo ťuknutím.",
+        "Dokument v strome dokumentov alebo v ponuke <strong>Dokumenty</strong> projektu otvoríte jedným kliknutím alebo ťuknutím. Obsah priečinka zobrazíte výberom jeho názvu nad názvom dokumentu.",
+        "Ponuku priečinka v prvom stĺpci otvoríte kliknutím pravým tlačidlom myši alebo dlhým stlačením priečinka. Ak chcete stĺpec obnoviť, kliknite pravým tlačidlom na prázdne miesto v ňom.",
         "<strong>Zoradiť</strong> radí priečinok podľa názvu, dátumu úpravy, dátumu vytvorenia, veľkosti alebo typu. Pás dole počíta, čo je v priečinku, a ukazuje, koľko z úložiska vašej organizácie je použité."
       ]
     },
@@ -49,7 +50,7 @@
         "Prečítajte si podrobnosti. Stlačením cesty vedľa <strong>Kde</strong> prejdete do toho priečinka, alebo stlačte <strong>Zdieľanie</strong> a zmeňte, kto má prístup."
       ],
       "items": [
-        "<strong>Druh</strong>, <strong>Veľkosť</strong>, <strong>Vytvorené</strong> a <strong>Upravené</strong> popisujú položku. Priečinok navyše ukazuje, čo <strong>Obsahuje</strong>.",
+        "<strong>Druh</strong>, <strong>Veľkosť</strong>, <strong>Vytvorené</strong> a <strong>Upravené</strong> popisujú položku. Priečinok navyše ukazuje, čo <strong>Obsahuje</strong>. Ak priečinok patrí k tiketu, môžete ho odtiaľto otvoriť.",
         "<strong>Na disku</strong> sa zobrazí, keď položka zaberá viac miesta, než je jej veľkosť, napríklad preto, že sa uchovávajú staršie verzie.",
         "<strong>Zdieľanie</strong> jednoducho uvádza, kto to môže vidieť.",
         "<strong>Hľadať</strong> ukazuje <strong>Dá sa prehľadávať</strong>, <strong>Indexuje sa…</strong> alebo <strong>Pripravuje sa hľadanie…</strong>. Pri priečinku počíta, čo sa dá prehľadávať, čo sa ešte indexuje a čo nie je indexované.",
@@ -61,7 +62,7 @@
       "title": "Najnovšie, Zdieľané so mnou, Moje dokumenty, Tabuľky, Agenti a priestory",
       "items": [
         "<strong>Najnovšie</strong> — čo ste vy a váš tím upravovali naposledy, najnovšie ako prvé.",
-        "<strong>Zdieľané so mnou</strong> — dokumenty, ktoré vám ľudia zdieľali priamo. Číslo vedľa nich ich počíta.",
+        "<strong>Zdieľané so mnou</strong> — dokumenty, ktoré vám ľudia zdieľali priamo. Číslo vedľa nich ich počíta. V zoznamoch Najnovšie a Zdieľané so mnou kliknite na položku pravým tlačidlom alebo ju dlho stlačte. Dostupné akcie a históriu verzií si môžete pozrieť priamo v zozname.",
         "<strong>Moje dokumenty</strong> — vaše vlastné dokumenty. Vidíte ich iba vy a ľudia, s ktorými ich zdieľate.",
         "<strong>Tabuľky</strong> — zoznamy vášho tímu so stĺpcom pre každý údaj, uložené oddelene od priečinkov. Pozrite si <tables>tabuľky</tables>.",
         "<strong>Projekty</strong> — jeden priečinok pre každý projekt, v ktorom ste. Vidí ho každý v projekte. Vlastníci a správcovia organizácie môžu čítať aj priečinky projektov vo vybranom tíme bez toho, aby sa k projektu pripojili.",
@@ -77,7 +78,7 @@
       "steps": [
         "Otvorte Dokumenty a vyberte <strong>Nové</strong> → <strong>Priestor…</strong>, alebo stlačte <strong>+</strong> vedľa <strong>Priestorov</strong> v strome.",
         "Dajte mu <strong>Názov</strong>.",
-        "Vyberte jeho <strong>Viditeľnosť</strong>. <strong>Organizácia</strong> ho sprístupní všetkým v tíme a <strong>Projekt</strong> všetkým v jednom projekte. Priestory <strong>Súkromný</strong> a <strong>Kanál</strong> sú otvorené iba vám a ľuďom a agentom, ktorých pridáte. Priestor <strong>Tímový</strong> sa sprístupní aj agentom, ktorí pracujú v kanáloch tímu.",
+        "Vyberte jeho <strong>Viditeľnosť</strong>. <strong>Organizácia</strong> ho sprístupní všetkým v tíme a <strong>Projekt</strong> všetkým v jednom projekte. Priestory <strong>Súkromný</strong> a <strong>Kanál</strong> sú otvorené iba vám a ľuďom a agentom, ktorých pridáte. Priestor <strong>Tímový</strong> sa sprístupní aj agentom, ktorí pracujú v kanáloch tímu. Pri viditeľnosti „Projekt“ vyberte projekt, ktorého členovia majú mať prístup.",
         "Označte ľubovoľných <strong>Agentov</strong>, ktorí v ňom môžu čítať a zapisovať.",
         "Stlačte <strong>Vytvoriť priestor</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Zmeňte, kto je v priestore",
       "text": [
-        "Otvorte priestor a stlačte <strong>Zdieľanie &amp; nastavenia</strong> (tlačidlo s posuvníkmi na paneli nástrojov), alebo vyberte <strong>Zdieľanie &amp; nastavenia…</strong> z jeho ponuky. Tam zmeníte jeho názov, popis a viditeľnosť, pridáte alebo odstránite <strong>Ľudí s prístupom</strong> a <strong>Agentov s prístupom</strong> a zapnete <strong>Obmedziť úpravy</strong>, takže môže čokoľvek meniť iba ľudia, ktorých uvediete; všetci ostatní to stále môžu čítať. Každá zmena sa uloží hneď, ako ju urobíte."
+        "Otvorte priestor a stlačte <strong>Zdieľanie &amp; nastavenia</strong> (tlačidlo s posuvníkmi na paneli nástrojov), alebo vyberte <strong>Zdieľanie &amp; nastavenia…</strong> z jeho ponuky. Tam zmeníte jeho názov, popis a viditeľnosť, pridáte alebo odstránite <strong>Ľudí s prístupom</strong> a <strong>Agentov s prístupom</strong> a zapnete <strong>Obmedziť úpravy</strong>, takže môže čokoľvek meniť iba ľudia, ktorých uvediete; všetci ostatní to stále môžu čítať. Každá zmena sa uloží hneď, ako ju urobíte. V strome sa zmeny týkajú priestoru, ktorého ponuku ste otvorili, aj keď si práve prezeráte iný priestor.",
+        "Ak sa prístup nepodarí zmeniť, obnoví sa predchádzajúce nastavenie. Rovnakú zmenu môžete skúsiť znova. Ak sa zoznam ľudí alebo agentov nenačíta, môžete znova načítať iba tento zoznam.",
+        "Ak môžete priestor upravovať, v jeho ponuke vyberte <strong>Odstrániť</strong>. Pred potvrdením skontrolujte názov priečinka. Priestor aj celý jeho obsah zmiznú z Dokumentov všetkým, ktorí k nemu mali prístup."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Napíšte názov. Nový dokument sa otvorí v editore; spreadsheet sa otvorí pripravený na použitie. Pri webe alebo wireframe namiesto toho napíšte, na čo má slúžiť."
       ],
       "after": [
-        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria.",
+        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria. Ak sa priečinok nepodarí vytvoriť, jeho názov zostane v poli. Môžete to skúsiť znova alebo akciu zrušiť.",
         "Tabuľka sa neukladá do priečinka: otvorí sa v časti <strong>Tabuľky</strong> a tá, ktorá vznikne v priečinku projektu, patrí tomuto projektu."
       ]
     },
     "write": {
       "title": "Napíšte a zverejnite dokument",
       "steps": [
-        "Otvorte dokument a stlačte <strong>Upraviť</strong>.",
-        "Píšte. V existujúcom dokumente sa vaše zmeny ukladajú počas písania.",
-        "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať."
+        "Otvorte dokument a stlačte <strong>Upraviť</strong>. Čítačky obrazovky rozpoznajú uložený text ako dokument a editor ako textové pole.",
+        "Píšte. V existujúcom dokumente sa vaše zmeny ukladajú počas písania. Pred dokončením úprav zadajte názov s dĺžkou 1 až 240 znakov. Komentár k verzii môže mať až 1 000 znakov. Ak dokument uloží skôr niekto iný, počkajte, kým sa načítajú jeho zmeny. V prípade potreby načítanie zopakujte. Názov dokumentu sa aktualizuje aj v priečinku.",
+        "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať. Ak sa dokument na záver nepodarí uložiť, editor zostane otvorený a môžete to skúsiť znova."
       ],
       "items": [
         "Bežné dokumenty v časti Dokumenty agenta, ktorého vlastníte, môžete publikovať podľa pravidiel schvaľovania vašej organizácie. V konverzácii otvorte kartu schválenia a zistite, či bola posúdená verzia publikovaná. Ak sa dokument zmenil alebo váš prístup skončil, karta vysvetlí, prečo sa publikovanie zastavilo. Pred žiadosťou o nové posúdenie skontrolujte dokument a svoj prístup.",
         "<strong>Koncepty.</strong> Dokument označený <strong>Koncept</strong> ešte nie je zverejnený. Vyhľadávanie ho nájde až po zverejnení. Zmeny sa až do zverejnenia ukladajú do rovnakého konceptu.",
         "<strong>Štítky.</strong> Napíšte štítky pod text; čiarka alebo medzera z každého urobí značku, podľa ktorej možno hľadať dokumenty.",
-        "<strong>Odkazy medzi dokumentmi.</strong> Napíšte <strong>[[</strong> a začiatok názvu, aby ste prepojili ďalší dokument. Ak ešte neexistuje, Nessie ponúkne jeho vytvorenie. Dokument vypisuje dokumenty, ktoré naň odkazujú, pod <strong>Odkazované z</strong>.",
+        "<strong>Odkazy medzi dokumentmi.</strong> Napíšte <strong>[[</strong> a začiatok názvu, aby ste prepojili ďalší dokument. Ak ešte neexistuje, Nessie ponúkne jeho vytvorenie. Dokument vypisuje dokumenty, ktoré naň odkazujú, pod <strong>Odkazované z</strong>. Klávesom Esc zatvoríte návrhy a ponecháte zadaný text.",
         "<strong>Asistent stránky.</strong> Tlačidlo <strong>Asistent stránky</strong> vpravo hore otvorí agenta vedľa dokumentu. Číta dokument, na ktorom ste, a môže ho za vás upraviť cez tie isté Upraviť a uložiť, ktoré používate vy."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Súbory spreadsheetov.</strong> Nahraný súbor .xlsx, .csv alebo .tsv sa stane spreadsheetom, ktorý tu môžete upravovať. Pozri <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Textové súbory.</strong> Otvorte súbor Markdown a stlačte <strong>Upraviť</strong>, aby ste ho zmenili. Súbor HTML sa otvorí s kódom a stránkou, opísanými v <websiteCode>kóde stránky</websiteCode>.",
         "<strong>Nová verzia súboru.</strong> Ak súbor upravíte v inej aplikácii, z ponuky súboru vyberte <strong>Pridať novú verziu…</strong> a vyberte upravený súbor. Odkaz a história verzií zostanú pri ňom.",
-        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>View archive contents</strong>. <strong>Unarchive</strong> ho vloží do nového priečinka vedľa. ZIP môžete ponechať na neskoršie stiahnutie. Pôvodný archív zostane na mieste aj po rozbalení."
+        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>View archive contents</strong>. <strong>Unarchive</strong> ho vloží do nového priečinka vedľa. ZIP môžete ponechať na neskoršie stiahnutie. Pôvodný archív zostane na mieste aj po rozbalení. Ak sa archív nenačíta, skúste to znova v tom istom dialógovom okne."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Sledovanie výskumu v súbore Excel riadok po riadku",
       "text": [
-        "Nahratím súboru .xlsx cez <strong>Nahrať…</strong> sa stane tabuľkou. Súbor Excel, ktorý je stále súborom, napríklad uložený z konverzácie, sa otvorí ako <strong>Náhľad zošita</strong>. Zvoľte <strong>Hárok</strong> alebo zadajte číslo do <strong>Prejsť na riadok</strong> a stlačte <strong>Prejsť</strong>. Pôvodný súbor zostane nezmenený."
+        "Nahratím súboru .xlsx cez <strong>Nahrať…</strong> sa stane tabuľkou. Súbor Excel, ktorý je stále súborom, napríklad uložený z konverzácie, sa otvorí ako <strong>Náhľad zošita</strong>. Zvoľte <strong>Hárok</strong> alebo zadajte číslo do <strong>Prejsť na riadok</strong> a stlačte <strong>Prejsť</strong>. Pôvodný súbor zostane nezmenený.",
+        "Po dočasnej chybe načítania sa pri ďalšom pokuse otvorí ten istý hárok na tom istom riadku. Na iný riadok môžete prejsť aj z prázdneho rozsahu. Ak odkaz smeruje za posledný riadok, tlačidlom Predchádzajúca otvoríte poslednú stranu."
       ],
       "steps": [
         "Stlačte <strong>Spracovať riadky</strong>, aby sa spustila dávková úloha, ktorá prejde súbor. Pozrite si <taskSets>dávkové úlohy</taskSets>.",
-        "Stlačte <strong>Prepojiť tabuľku priebehu</strong> a vyberte tabuľku, do ktorej vaši agenti zapisujú svoj výskum. Jej prvý hárok potrebuje stĺpce <strong>Riadok zdroja</strong> a <strong>Stav výskumu</strong> a musí mať uloženú verziu. Na úpravu súboru potrebujete oprávnenie.",
-        "Stlačte <strong>Obnoviť priebeh</strong>, aby sa načítala najnovšia uložená verzia. Náhľad ukazuje stav pri každom riadku."
+        "Stlačte <strong>Prepojiť tabuľku priebehu</strong> a vyberte tabuľku, do ktorej vaši agenti zapisujú svoj výskum. Jej prvý hárok potrebuje stĺpce <strong>Riadok zdroja</strong> a <strong>Stav výskumu</strong> a musí mať uloženú verziu. Na úpravu súboru potrebujete oprávnenie. Ak vo webovej aplikácii zmeníte priestor, pred prepojením vyberte tabuľku v novom priestore.",
+        "Stlačte <strong>Obnoviť priebeh</strong>, aby sa načítala najnovšia uložená verzia. Náhľad ukazuje stav pri každom riadku. Priebeh sa zobrazí iba na hárku, ktorý ste prepojili. Na tomto hárku vyberte <strong>Prepojiť tabuľku priebehu</strong> a potom <strong>Zrušiť prepojenie s priebehom</strong>. Prepojenie môžete zrušiť, aj keď tabuľka nie je dostupná. Ak sa súbor zmenil, pred ďalším pokusom ho znova otvorte a skontrolujte prepojenie. Ak sa na webe zobrazí chyba, stlačením klávesu Escape sa vrátite na hárok."
       ],
       "items": [
         "<strong>Riadok zdroja</strong> je číslo riadku v pôvodnom súbore Excel, pričom hlavička je riadok 1.",
         "<strong>Stav výskumu</strong> prijíma hodnoty Nezačaté, Prebieha výskum, Dokončené, Duplicita, Skúsiť znova, Blokované a Preskočené.",
-        "<strong>Stiahnuť anotovanú kópiu</strong> uloží hodnoty hárka s pridaným priebehom. Formátovanie, vzorce a ďalšie hárky zostanú v pôvodnom stiahnutí.",
+        "<strong>Stiahnuť anotovanú kópiu</strong> uloží hodnoty hárka s pridaným priebehom. Formátovanie, vzorce a ďalšie hárky zostanú v pôvodnom stiahnutí. Ak sťahovanie zlyhá, vráťte sa na prepojený hárok a skúste to znova.",
         "Súbor CSV, TSV, SQLite, JSON alebo JSONL má pod <strong>Ďalšie akcie so súborom</strong> položku <strong>Spracovať dávkovou úlohou</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Kód stránky a stránky, ktoré už máte",
       "text": [
         "Web je tu jeden súbor HTML. <strong>Code</strong> zobrazí jeho HTML v editore a <strong>Side by side</strong> zobrazí kód a stránku spolu, pričom sa stránka aktualizuje, keď píšete.",
-        "Nahrajte súbor HTML a pracujte na stránke, ktorú už máte. Ak ho chcete nahradiť upraveným, v ponuke súboru vyberte <strong>Upload new version…</strong>. Odkaz aj história verzií sa zachovajú.",
+        "Nahrajte súbor HTML a pracujte na stránke, ktorú už máte. Ak ho chcete nahradiť upraveným, v ponuke súboru vyberte <strong>Upload new version…</strong>. Odkaz aj história verzií sa zachovajú. Ak sa súbor HTML v prehliadači nenačíta, stlačte <strong>Skúsiť znova</strong>. Môžete zostať na tej istej stránke.",
         "Keď majú ostatní súbor otvorený, ich profilové fotky sa zobrazia v lište nad ním, spolu s menom každého, kto ho mení, vrátane agenta. Ich zmeny sa zobrazia podľa toho, ako sa ukladajú.",
         "Keď dvaja ľudia upravia ten istý úsek, automatické ukladanie sa pozastaví. Skontrolujte obe úpravy v zobrazení kódu a skúste ich znova uložiť."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Vráťte sa k staršej verzii",
       "steps": [
-        "Otvorte ponuku dokumentu a vyberte <strong>História verzií</strong>, alebo stlačte tlačidlo hodín dole v otvorenom dokumente.",
+        "Otvorte ponuku dokumentu a vyberte <strong>História verzií</strong>, alebo stlačte tlačidlo hodín dole v otvorenom dokumente. Ak sa história nenačíta, skúste to znova na tom istom paneli. V strome môžete zobraziť históriu iného dokumentu bez zatvorenia toho, ktorý práve čítate.",
         "Vyberte verziu. Dva stĺpce ukazujú, čo hovorila a čo dokument hovorí teraz, s vyznačenými rozdielmi.",
         "Stlačte <strong>Obnoviť ako novú verziu</strong>, aby sa vrátila. Aktuálny text zostane aj v histórii, takže nič nezanikne."
       ],
       "after": [
-        "<strong>Pomenovať túto verziu…</strong> v ponuke úprav dokumentu dá aktuálnej verzii názov, aby zoznam dával zmysel aj o mesiac neskôr. História súboru vám umožní stiahnuť ľubovoľnú staršiu verziu."
+        "<strong>Pomenovať túto verziu…</strong> v ponuke úprav dokumentu dá aktuálnej verzii názov, aby zoznam dával zmysel aj o mesiac neskôr. História súboru vám umožní stiahnuť ľubovoľnú staršiu verziu. Ak sa sťahovanie nepodarí, skúste to znova pri tej istej verzii. Pole pre názov je zakaždým prázdne. Ak ho nevyplníte, Nessie použije predvolený názov vo vašom jazyku."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Zdieľajte dokument z Mojich dokumentov",
       "steps": [
         "Kliknite pravým tlačidlom na dokument, súbor alebo priečinok a zvoľte <strong>Zdieľanie</strong>.",
-        "Vyberte osobu v <strong>Pridať osobu…</strong>.",
-        "Vyberte <strong>Môže zobraziť</strong>, aby ho mohla čítať a stiahnuť, alebo <strong>Môže upraviť</strong>, aby ho mohla meniť tiež.",
+        "Vyberte <strong>Môže zobraziť</strong>, aby ho mohla čítať a stiahnuť, alebo <strong>Môže upraviť</strong>, aby ho mohla meniť tiež. Ak kontrola prístupu alebo odkazu zlyhá, skúste to znova tlačidlom vedľa chybového hlásenia. Vybraná osoba získa prístup okamžite.",
+        "Vyberte osobu v <strong>Pridať osobu…</strong>. Podľa mena môžete vyhľadať všetkých členov vybraného tímu, ktorých možno pridať.",
         "Stlačte <strong>Hotovo</strong>. Hneď ho uvidí v <strong>Zdieľané so mnou</strong>; nikto ho nemusí schváliť."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Pošlite odkaz",
       "text": [
-        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Príjemca sa musí prihlásiť a už mať prístup."
+        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Príjemca sa musí prihlásiť a už mať prístup. Pred vložením odkazu počkajte na potvrdenie, že sa skopíroval."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Kliknite pravým tlačidlom na ľubovoľný dokument alebo priečinok — alebo stlačte jeho tlačidlo <strong>⋯</strong>, alebo ho podržte na dotykovej obrazovke — pre jeho ponuku."
       ],
       "items": [
-        "<strong>Premenovať</strong> (F2) zmení jeho názov na mieste.",
+        "<strong>Premenovať</strong> (F2) zmení jeho názov na mieste. Ak sa premenovanie nepodarí, nový názov zostane v poli. Môžete to skúsiť znova alebo zmenu zrušiť. Priečinok môžete premenovať aj v jeho nastaveniach.",
         "<strong>Presunúť do…</strong> otvorí výber priečinka. Položky môžete tiež pretiahnuť na priečinok. Ak by presun zmenil, kto ju môže vidieť, Nessie vám povie, kto ju uvidí potom, a najprv sa opýta.",
         "<strong>Odstrániť</strong> sa opýta raz pri jednom dokumente alebo malom priečinku. Odstránenie priečinka s ďalším obsahom alebo viacerých položiek naraz sa opýta druhýkrát, lebo odstráni všetko v ňom pre všetkých. Odstránenie sa nedá vrátiť späť."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Otvorenie dokumentu vo vlastnom okne",
       "text": [
-        "V <desktop>desktopovej aplikácii Nessie</desktop> dostane dokument alebo súbor po otvorení vlastné okno s názvom. Má tie isté prílohy, históriu verzií, komentáre a editor, bez bočného panela. V prehliadači sa dokumenty otvárajú vedľa vašich priečinkov."
+        "V <desktop>desktopovej aplikácii Nessie</desktop> dostane dokument alebo súbor po otvorení vlastné okno s názvom. Má tie isté prílohy, históriu verzií, komentáre a editor, bez bočného panela. V prehliadači sa dokumenty otvárajú vedľa vašich priečinkov. V počítačovej aplikácii otvárajte priečinky z hlavného okna."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "V aplikáciách pre telefóny sa otvorí ponuka zdieľania, kde vyberiete, kam súbor uložiť alebo poslať. V prehliadači súbor prejde cez sťahovanie prehliadača."
       ],
       "after": [
+        "Ak sťahovanie v prehliadači zlyhá, nechajte súbor otvorený a znova stlačte <strong>Stiahnuť</strong>.",
         "Aplikácie pre telefóny stiahnu naraz najviac 60 MiB. Na viac použite prehliadač."
       ]
     },

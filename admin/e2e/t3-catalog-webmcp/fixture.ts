@@ -16,7 +16,10 @@ window.fetch = async (input, init) => {
     calls.push(url.pathname + url.search)
     if (loseNext) { loseNext = false; throw new Error('Synthetic catalog response loss') }
     const query = T3CatalogQuerySchema.parse(Object.fromEntries(url.searchParams))
-    return Response.json({ data: unavailable ? { state: unavailable } : catalogToolPage(query, title) })
+    if (unavailable) return Response.json({ data: { state: unavailable } })
+    const page = catalogToolPage(query, title)
+    title = undefined
+    return Response.json({ data: page })
   }
   if (url.pathname !== '/api/v1/executors/executor-sessions/catalog') return previous(input, init)
   const response = await previous(input, init)

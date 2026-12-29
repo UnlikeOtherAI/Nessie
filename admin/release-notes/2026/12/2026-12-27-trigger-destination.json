@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Editing a trigger keeps its delivery channel",
+  "changes": [
+    "If the saved channel is unavailable, changing a trigger’s name or schedule no longer moves its updates to the first channel in the list. Choose another channel in the editor to move them."
+  ]
+}

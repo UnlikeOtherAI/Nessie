@@ -24,7 +24,7 @@
   "build": {
     "title": "Vytvoření formuláře",
     "steps": [
-      "Stiskněte <strong>Nový kontaktní formulář</strong>.",
+      "Stiskněte <strong>Nový kontaktní formulář</strong>. Pokud se seznamy kontaktů nenačtou, zkuste to znovu bez zavírání okna. Zadaný název zůstane v poli.",
       "Dejte mu <strong>Název</strong> pro váš tým, zvolte <strong>Lidé se přidají do</strong> (vlastní nový seznam, nebo seznam jiného kontaktního formuláře) a <strong>Jazyk</strong>, poté stiskněte <strong>Vytvořit formulář</strong>.",
       "Na záložce <strong>Formulář</strong> napište, co formulář říká: nadpis, řádek pod nadpisem, tlačítko a slova zobrazená po odeslání. Prázdné nastavení použije slova zobrazená šedě.",
       "Nastavte <strong>Pole</strong>. Zvolte <strong>Přidat pole…</strong>, každému poli dejte <strong>Popisek</strong> a <strong>Druh</strong>, označte jej jako <strong>Povinné</strong>, pokud musí být vyplněno, a pole posouvejte nahoru nebo dolů.",
@@ -54,7 +54,7 @@
     "title": "Žádost o souhlas s marketingem",
     "text": [
       "Políčko pro marketing není nikdy povinné. Napsání vám není souhlas s marketingem, takže formulář plní jen seznamy, které vyžadují souhlas.",
-      "Kdo zaškrtne políčko, dostane potvrzovací e-mail. Kampaně pro seznam se k němu dostanou, až stiskne jeho odkaz. Pokud jej nestiskne do 30 dnů, zpráva ukáže <strong>Nikdy nepotvrzeno</strong>."
+      "Kdo zaškrtne políčko, dostane potvrzovací e-mail. Kampaně pro seznam se k němu dostanou, až stiskne jeho odkaz. Pokud jej nestiskne do 30 dnů, zpráva ukáže <strong>Nikdy nepotvrzeno</strong>. Pokud platnost potvrzovacího odkazu vyprší, návštěvníci mohou formulář znovu otevřít kliknutím na jeho název, dokud přijímá odpovědi."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Čtení zpráv",
     "steps": [
       "Otevřete formulář a zvolte <strong>Zprávy</strong>.",
-      "Hledejte, nebo použijte <strong>Zobrazit</strong> pro výpis <strong>Vše</strong>, <strong>Nepřečtené</strong> nebo <strong>Chtějí marketing</strong>.",
+      "Hledejte, nebo použijte <strong>Zobrazit</strong> pro výpis <strong>Vše</strong>, <strong>Nepřečtené</strong> nebo <strong>Chtějí marketing</strong>. Ve webové verzi předchozí výsledky zmizí, jakmile začnete znovu hledat nebo změníte filtr.",
       "Stiskněte zprávu. Z ní můžete <strong>Odpovědět e-mailem</strong>, <strong>Otevřít záznam</strong> v CRM nebo <strong>Odstranit zprávu</strong>."
     ],
     "after": [
-      "Smazání zprávy ji odstraní pro všechny. Záznam v CRM a jeho místo v seznamu zůstanou.",
+      "Když zprávu zavřete před potvrzením, nesmaže se. Smazání zprávy ji odstraní pro všechny. Záznam v CRM a jeho místo v seznamu zůstanou.",
       "E-mail do schránky týmu uvádí každou odpověď a odpověď na něj zapíše osobě."
     ]
   },

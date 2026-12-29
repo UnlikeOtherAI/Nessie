@@ -56,44 +56,48 @@
   "write": {
     "title": "Písanie správ a reakcie na ne",
     "steps": [
-      "Otvorte kanál a píšte do poľa správy.",
+      "Otvorte kanál a píšte do poľa správy. Ak je správa príliš dlhá, môžete ponechať len časť, ktorá sa zmestí do limitu. Pred odoslaním správu skontrolujte.",
       "Stlačením Enter správu odošlete alebo stlačte <strong>Odoslať správu</strong>. Klávesy Shift a Enter spolu začnú nový riadok."
     ],
     "items": [
-      "<strong>Označenie osoby.</strong> Napíšte @ a vyberte osobu alebo agenta. Šípkami nahor a nadol sa pohybujete v zozname, Enter alebo Tab vyberie položku a Escape zoznam zatvorí. Pozri <mention>čo sa stane, keď nie sú v kanáli</mention>.",
+      "<strong>Označenie osoby.</strong> Napíšte @ a vyberte osobu alebo agenta. Šípkami nahor a nadol sa pohybujete v zozname, Enter alebo Tab vyberie položku a Escape zoznam zatvorí. Pozri <mention>čo sa stane, keď nie sú v kanáli</mention>. Hneď po odoslaní správy môžete napísať @ a vybrať, koho spomeniete v ďalšej správe. Na webe zostanú vybrané zmienky v rozpísanej správe aj po obnovení stránky.",
       "<strong>Označenie kanála.</strong> Napíšte # a vyberte kanál.",
-      "<strong>Pridanie súborov.</strong> Stlačte <strong>Priložiť súbory</strong>, pretiahnite súbory do konverzácie alebo vložte snímku obrazovky.",
-      "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete."
+      "<strong>Pridanie súborov.</strong> Stlačte <strong>Priložiť súbory</strong>, pretiahnite súbory do konverzácie alebo vložte snímku obrazovky. Ak na webe vložíte príliš dlhý text, môžete ho odoslať ako súbor. Rozpísaná správa zostane v poli. Počas nahrávania môžete odoslanie súboru zrušiť. Ak sa počas nahrávania konverzácia prepne do režimu iba na čítanie, súbor sa neodošle.",
+      "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete. V konverzácii iba na čítanie vidíte počet reakcií, ale vlastnú reakciu nemôžete pridať ani odstrániť."
     ],
     "after": [
-      "Ak agent, ktorého označíte, nie je v kanáli, neodpovie, kým ho nepridáte. Nessie ponúkne, že ho pridá a odpovie."
+      "Ak agent, ktorého označíte, nie je v kanáli, neodpovie, kým ho nepridáte. Nessie ponúkne, že ho pridá a odpovie. Na webe znova otvorte panel toho istého agenta v tej istej konverzácii, aby ste dokončili koncept alebo skúsili správu odoslať znova. Keď Nessie doplní meno agenta, ľudia s rovnakým menom nedostanú upozornenie. Ak spomeniete viacerých agentov, pridávajte ich po jednom."
     ]
   },
   "change": {
     "title": "Úprava alebo odstránenie správy",
     "text": [
-      "Ukážte na správu, aby sa zobrazili jej akcie, alebo na dotykovej obrazovke otvorte jej ponuku. Môžete tiež <strong>Kopírovať správu</strong>, <strong>Kopírovať odkaz na správu</strong> a ak ste členom, <strong>Označiť ako neprečítané</strong>."
+      "Ukážte na správu, aby sa zobrazili jej akcie, alebo na dotykovej obrazovke otvorte jej ponuku. Môžete tiež <strong>Kopírovať správu</strong>, <strong>Kopírovať odkaz na správu</strong> a ak ste členom, <strong>Označiť ako neprečítané</strong>.",
+      "Ak správu označíte ako neprečítanú, zostane tak označená, aj keď do otvorenej konverzácie prídu nové správy.",
+      "Odkaz na správu otvorí konverzáciu a zvýrazní správu. Ak počas načítavania otvoríte iný odkaz, Nessie vás presunie na správu, ktorú ste vybrali naposledy."
     ],
     "steps": [
       "Pri vlastnej správe stlačte <strong>Upraviť správu</strong>.",
-      "Zmeňte text a stlačte <strong>Uložiť</strong>. Správa sa označí ako upravená."
+      "Zmeňte text a stlačte <strong>Uložiť</strong>. Správa sa označí ako upravená. Na webe zostane editor pri neúspešnom uložení otvorený. Text napísaný počas ukladania zostane v koncepte."
     ],
     "after": [
       "Ak chcete odstrániť vlastnú správu, stlačte <strong>Odstrániť správu</strong> a potvrďte to tlačidlom <strong>Odstrániť</strong>. Toto sa nedá vrátiť späť a konverzácia ukáže, že správa bola odstránená.",
-      "Oznámenia, ktoré vyžadujú potvrdenie, odpovede na kartách agentov a karty výskumu sa nedajú upraviť. V kanáli len na čítanie môžu oznámenia upravovať alebo odstraňovať len ľudia, ktorí smú zverejňovať oznámenia."
+      "Oznámenia, ktoré vyžadujú potvrdenie, odpovede na kartách agentov a karty výskumu sa nedajú upraviť. V kanáli len na čítanie môžu oznámenia upravovať alebo odstraňovať len ľudia, ktorí smú zverejňovať oznámenia.",
+      "Ak stratíte oprávnenie posielať správy, nemôžete uložiť úpravy a otvorené okno na potvrdenie odstránenia sa zatvorí."
     ]
   },
   "threads": {
     "title": "Odpoveď vo vlákne",
     "steps": [
       "Pri správe stlačte <strong>Odpovedať vo vlákne</strong>. Otvorí sa panel <strong>Vlákno</strong>.",
-      "Napíšte odpoveď. Ak sa má zobraziť aj v kanáli, zaškrtnite <strong>Odoslať aj do</strong> a potom názov kanála.",
-      "Odošlite odpoveď. Lišta pod prvou správou ukazuje, koľko je odpovedí a kedy prišla posledná."
+      "Napíšte odpoveď. Ak sa má zobraziť aj v kanáli, zaškrtnite <strong>Odoslať aj do</strong> a potom názov kanála. Voľba sa uloží s rozpísanou odpoveďou a po odoslaní sa zruší.",
+      "Odošlite odpoveď. Lišta pod prvou správou ukazuje, koľko je odpovedí a kedy prišla posledná. Ak doručenie nie je potvrdené, skúste odpoveď odoslať znova tým istým príjemcom. Vo webovej verzii oneskorené potvrdenie o doručení nevymaže váš ďalší koncept ani znova neotvorí čet, ktorý ste zatvorili."
     ],
     "items": [
       "Vlákno sledujete, keď v ňom napíšete prvú správu, odpoviete alebo ste v ňom označený.",
-      "Ak chcete vidieť svoje vlákna spolu, otvorte <strong>Doručená pošta</strong> a potom <strong>Vlákna</strong>. Môžete zobraziť len <strong>Neprečítané</strong>, stlačiť <strong>Označiť všetko ako prečítané</strong> alebo <strong>Označiť ako prečítané</strong> a stlačiť <strong>Otvoriť vlákno</strong>.",
-      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie.",
+      "Ak chcete vidieť svoje vlákna spolu, otvorte <strong>Doručená pošta</strong> a potom <strong>Vlákna</strong>. Môžete zobraziť len <strong>Neprečítané</strong>, stlačiť <strong>Označiť všetko ako prečítané</strong> alebo <strong>Označiť ako prečítané</strong> a stlačiť <strong>Otvoriť vlákno</strong>. Ak sa vlákno nenačíta, môžete to skúsiť znova bez toho, aby ste opustili stránku. Kliknutím na počet starších odpovedí otvoríte celé vlákno. Ak si všetky odpovede prečítate na inom zariadení, zoznam neprečítaných vlákien sa v systémoch iOS a Android po obnovení vyprázdni.",
+      "Ak vidíte vlákna, ale kanály sa nenačítali, nad zoznamom vyberte „Skúsiť znova“. Polia na odpoveď sa znova zobrazia tam, kde môžete odpovedať.",
+      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie. Vo vlákne práce na tikete môžete odpovedať, iba ak máte povolenie upravovať nástenku, na ktorej je tiket.",
       "Vo verejnom kanáli projektu začnite nové vlákno, ak chcete upraviť nesúvisiacu úlohu. Ak agent potrebuje staršie odpovede, na ktorých zobrazenie je potrebný prístup do sekcie Vývoj, odpovedzte v pôvodnom vlákne."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Odoslanie priamej správy",
     "steps": [
       "Stlačte <strong>Vytvoriť</strong> a vyberte <strong>Správa</strong>. Otvorí sa stránka <strong>Nová správa</strong>.",
-      "V poli <strong>Komu</strong> vyhľadajte ľudí alebo agentov a vyberte ich.",
+      "V poli <strong>Komu</strong> vyhľadajte ľudí alebo agentov a vyberte ich. Na webe upozornenie na chýbajúceho príjemcu zmizne, keď si ho vyberiete. Koncept zostane zachovaný. Ak sa nič nenašlo, skúste zadať iba časť mena.",
       "Napíšte správu a odošlite ju. Konverzácia sa zobrazí v časti <strong>Priame správy</strong>."
     ],
     "items": [
-      "Pre rozhovor jeden na jedného vyberte jednu osobu, pre skupinu viacero ľudí alebo nikoho, ak ide o poznámku pre seba.",
+      "Na webe prejdite klávesom Tab na návrh a vyberte ho klávesom Enter. Ak chcete pokračovať vo vyhľadávaní, vráťte sa do poľa pre príjemcov. Ak klávesnica ponúka znaky, najskôr potvrďte znak. Opätovným stlačením klávesu Enter vyberte príjemcu.",
+      "Keď v ponuke @ vyberiete agenta, neoznačíte tým aj človeka s rovnakým menom.",
+      "Ak sa čet pred odoslaním neotvorí, stále môžete upraviť správu aj príjemcov. Ak sa zoznam príjemcov nenačíta, môžete to skúsiť znova bez straty konceptu.",
+      "Ak sa odoslanie nepotvrdí, na tom istom zariadení znova otvorte stránku <strong>Nová správa</strong> a skúste to ešte raz. Príjemcovia zostanú rovnakí.",
+      "Pre súkromnú konverzáciu vyberte jedného človeka, pre skupinu viacerých a pre poznámku pre seba vlastné meno. Na webe môžete dlhý koncept skrátiť ešte pred výberom príjemcu.",
       "Ľudia v priamej správe zostávajú rovnakí. Ak chcete pridať ďalších, začnite kanál.",
-      "Vlastník alebo správca organizácie môže začať konverzáciu, v ktorej sú agenti spolu s inými ľuďmi. Ktokoľvek môže napísať jeden na jedného zdieľanému agentovi, ktorého môže používať, alebo svojmu vlastnému asistentovi.",
+      "Vlastník alebo správca organizácie môže začať konverzáciu, v ktorej sú agenti spolu s inými ľuďmi. Ktokoľvek môže napísať jeden na jedného zdieľanému agentovi, ktorého môže používať, alebo svojmu vlastnému asistentovi. Keď sa zmení meno agenta, v priamom chate aj v jeho podrobnostiach uvidíte nové meno. Názvy, ktoré ste si zvolili, zostanú rovnaké.",
       "Časť <strong>Podrobnosti</strong> priamej správy obsahuje <strong>Všeobecné</strong>, <strong>Ľudia</strong> a <strong>Upozornenia</strong>. Ak jej chcete dať iný názov, pozri <agentChat>prácu s agentmi</agentChat>."
     ]
   },
   "settings": {
     "title": "Zmena nastavení kanála",
     "text": [
-      "Stlačte <strong>Podrobnosti</strong> v hlavičke kanála. Nastavenia môže zmeniť ktorýkoľvek člen kanála a rovnako vlastník alebo správca organizácie. Ostatní ich môžu čítať. Zmeny sa ukladajú hneď, ako ich urobíte."
+      "Stlačte <strong>Podrobnosti</strong> v hlavičke kanála. Nastavenia môže zmeniť ktorýkoľvek člen kanála a rovnako vlastník alebo správca organizácie. Ostatní ich môžu čítať. Na webe sa zmeny ukladajú automaticky. Ak sa text alebo vašu voľbu nepodarí uložiť, stlačte Skúsiť znova. V mobilnej aplikácii po úprave textu ťuknite na Uložiť."
     ],
     "steps": [
       "Otvorte <strong>Podrobnosti</strong> a zostaňte na <strong>Všeobecné</strong>.",
-      "Zmeňte <strong>Názov</strong>, <strong>Tému</strong> alebo <strong>Popis</strong>, alebo v časti <strong>Kto ho môže vidieť</strong> vyberte, kto kanál uvidí."
+      "Zmeňte <strong>Názov</strong>, <strong>Tému</strong> alebo <strong>Popis</strong>, alebo v časti <strong>Kto ho môže vidieť</strong> vyberte, kto kanál uvidí. Na webe sa zmeny ostatných zobrazia v poliach, ktoré ste neupravili."
     ],
     "items": [
-      "<strong>Ľudia.</strong> Vyhľadajte členov, stlačte <strong>Pridať ľudí</strong> alebo <strong>Odstrániť z kanála</strong>. Počet členov v hlavičke otvorí rovnaký zoznam.",
+      "<strong>Ľudia.</strong> Vyhľadajte členov, stlačte <strong>Pridať ľudí</strong> alebo <strong>Odstrániť z kanála</strong>. Počet členov v hlavičke otvorí rovnaký zoznam. Ak sa zoznam nenačíta, skúste to znova. Hľadaný výraz zostane v poli.",
       "<strong>Agenti.</strong> Vlastník alebo správca organizácie pridáva a odstraňuje agentov. Členovia môžu použiť <strong>Pridať môjho asistenta</strong>. Súkromný agent sa nemôže pripojiť k zdieľanému kanálu a kanál len na čítanie nepríjma agentov.",
       "<strong>Upozornenia.</strong> Členovia môžu stlačiť <strong>Stlmiť túto konverzáciu</strong>. Vaše zariadenia potom zostanú pri nových správach ticho, ale spomenutia vás stále dosiahnu k vašim upozorneniam. Pozri <mute>stlmenie konverzácie</mute>.",
       "<strong>Webhooky.</strong> Nechajte iný systém písať do kanála. Pozri <webhooks>webhooky kanála</webhooks>."
@@ -141,10 +149,10 @@
       "Napíšte oznámenie, zaškrtnite <strong>Vyžaduje potvrdenie</strong> a odošlite ho."
     ],
     "items": [
-      "<strong>Povinné oznámenia správcov</strong> posiela upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí a autora. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
-      "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie.",
+      "<strong>Povinné oznámenia správcov</strong> posiela upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí a autora. Stlmenie kanála ich nevypne a kanál musí zostať verejný. Ak chcete kanál nastaviť ako chránený, najprv vypnite povinné oznámenia. Kanál nesmie obsahovať oznámenia, ktoré vyžadujú potvrdenie.",
+      "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie. Ak sa stav potvrdenia nenačíta, skúste to znova priamo v oznámení.",
       "Autor a ďalší správcovia oznámení stlačia <strong>Zobraziť potvrdenia</strong>, aby videli, kto oznámenie potvrdil, kto ho videl bez potvrdenia a kto ho ešte nevidel.",
-      "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>."
+      "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>. Medzi čakajúce sa počítajú len pripomienky v rade na odoslanie."
     ],
     "after": [
       "Zoznam ľudí, ktorí majú potvrdiť oznámenie, sa pri zverejnení uzamkne a vy v ňom nie ste. Pri zdieľanom kanáli je to organizácia; pri kanáli projektu je to tím. Títo ľudia sa nemusia pripájať ku kanálu."
@@ -161,7 +169,7 @@
       "Vyberte <strong>Ako agenti reagujú</strong>.",
       "Zapnite <strong>Použiť Jev pre tento kanál</strong>. Jev pomáha agentom vybrať, kedy odpovedať, potvrdiť správu alebo vykonať nadväzujúcu prácu.",
       "Do <strong>Pokynov pre kanál</strong> napíšte, na čom záleží.",
-      "Nastavte <strong>Minimálna istota (%)</strong>. Pod touto hodnotou Nessie nekoná automaticky, hoci agent, ktorému ste napísali, môže aj tak odpovedať."
+      "Nastavte <strong>Minimálna istota (%)</strong>. Pod touto hodnotou Nessie nekoná automaticky, hoci agent, ktorému ste napísali, môže aj tak odpovedať. Ak na webe zadáte neplatnú hodnotu, Nessie ponechá uložené nastavenia, kým hodnotu neopravíte."
     ],
     "items": [
       "<strong>Potvrdenia.</strong> Vyberte <strong>Reakciu</strong> a opíšte, <strong>Kedy ju použiť</strong>. <strong>Pridať reakciu</strong> pridá ďalšiu, najviac šestnásť.",
@@ -169,7 +177,7 @@
       "Pri každom výsledku nastavte <strong>Ďalší krok</strong> na <strong>Žiadna ďalšia práca</strong> alebo na požiadanie agenta a opíšte <strong>Prácu pre agenta</strong>. Aspoň jeden výsledok každého rozhodnutia musí nerobiť nič. Kanál potrebuje agenta, kým ho o niečo požiadate."
     ],
     "after": [
-      "Nastavenia sa ukladajú pri každej zmene. Vypnutie Jevu zachová vaše voľby na neskôr. Nadväzujúca práca beží s prístupom osoby, ktorá nastavenia naposledy uložila; schválenia platia ďalej a práca sa zastaví, ak tej osobe prístup zanikne. Váš osobný asistent môže tieto nastavenia čítať a meniť aj za vás."
+      "Na webe sa zmeny ukladajú automaticky. V mobilnej aplikácii najprv zadajte pokyny a po úpravách klepnite na Uložiť. Vypnutie Jevu zachová vaše voľby na neskôr. Nadväzujúca práca beží s prístupom osoby, ktorá nastavenia naposledy uložila; schválenia platia ďalej a práca sa zastaví, ak tej osobe prístup zanikne. Váš osobný asistent môže tieto nastavenia čítať a meniť aj za vás."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "V hlavičke kanála stlačte <strong>Hľadať správy</strong>.",
       "Píšte do poľa <strong>Hľadať správy v tomto kanáli</strong>. Každý výsledok ukazuje autora, čas a časť správy.",
-      "Stlačte výsledok, ak sa naň chcete presunúť. Hľadanie zatvoríte klávesom Escape."
+      "Vyberte výsledok a správa sa otvorí v príslušnej konverzácii alebo vlákne odpovedí. Ak vyhľadávanie zlyhá, skúste to znova. Vyhľadávanie zatvoríte klávesom Esc. Ak na webe počas načítavania výsledku prepnete kartu, výsledok sa neotvorí. Otvorte ho opätovným výberom."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Ak ho chcete odstrániť, stlačte <strong>Odstrániť zo S hviezdičky</strong>."
     ],
     "after": [
-      "Hviezdičky patria vám a tímu, v ktorom ste."
+      "Hviezdičky patria vám a tímu, v ktorom ste. Hviezdičku môžete odstrániť v záhlaví konverzácie, aj keď ste ju pridali v ponuke alebo na inom zariadení. Skupinový čet má vlastnú hviezdičku. Ak sa zmena na iPhone alebo iPade neuloží, zatvorte upozornenie a skúste to znova v rovnakej konverzácii. Na webe môžete otvoriť doručenú poštu, kým Nessie odstraňuje hviezdičku z priamej konverzácie."
     ]
   },
   "reminders": {

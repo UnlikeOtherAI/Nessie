@@ -10,7 +10,7 @@ struct AppManageTab: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      if app["canEditTransport"].yes { AppTransport(session: session, appID: app.id) }
+      if app["canEditTransport"].yes { AppTransport(session: session, appID: app.id).id(app.id) }
       if session.viewer.isOwnerOrAdmin {
         if !deepCRM { AppReviewCapabilities(session: session, app: app, onChanged: onChanged) }
         AppLockSection(session: session, app: app, onChanged: onChanged)
@@ -24,7 +24,8 @@ struct AppTransport: View {
   let session: AdminSession
   let appID: String
   @State private var chosen = ""
-  @State private var save = NessieSaveState.idle
+  @State private var confirmed: String?
+  @StateObject private var autosave = AdvancedAutosave()
 
   private var path: String { "/api/v1/integrations/mcp/catalog/\(adminSegment(appID))" }
 
@@ -36,7 +37,7 @@ struct AppTransport: View {
         try await session.get(path)
       } content: { answer, _ in
         let config = answer["defaultTransportConfig"]
-        let current = chosen.isEmpty ? config["transport"].text : chosen
+        let current = autosave.state == .saving ? chosen : (confirmed ?? config["transport"].text)
         VStack(alignment: .leading, spacing: NessieSpace.s8) {
           NessieSection {
             NessieValueRow(adminText("apps.manage.transportAddress"), value: config["url"].text)
@@ -44,14 +45,14 @@ struct AppTransport: View {
           NessieFormField(adminText("apps.manage.transportLabel")) {
             NessieSegmentedControl(
               adminText("apps.manage.transportLabel"),
-              selection: Binding(get: { current }, set: { change($0) }),
+              selection: Binding(get: { current }, set: { if $0 != current { change($0) } }),
               options: [
                 NessieOption("http", adminText("apps.manage.transportHttp")),
                 NessieOption("sse", adminText("apps.manage.transportSse")),
               ])
           }
           .nessiePageMargin()
-          NessieSaveStatus(save) { change(current) }.nessiePageMargin()
+          NessieSaveStatus(autosave.state) { autosave.retry() }.nessiePageMargin()
         }
       }
     }
@@ -59,14 +60,10 @@ struct AppTransport: View {
 
   private func change(_ value: String) {
     chosen = value
-    save = .saving
-    Task {
-      do {
-        try await session.patch("\(path)/transport", ["transport": value])
-        if chosen == value { save = .saved }
-      } catch {
-        if chosen == value { save = .failed }
-      }
+    let accepted = $confirmed
+    autosave.save(now: true) { [session, path] in
+      try await session.patch("\(path)/transport", ["transport": value])
+      accepted.wrappedValue = value
     }
   }
 }

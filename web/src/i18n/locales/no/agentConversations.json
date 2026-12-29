@@ -16,8 +16,9 @@
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
-      "I din egen liste over samtaler med en agent står <strong>Pågående</strong> over <strong>Chatter</strong>. Der ligger samtalene som rutiner og arbeid med saker poster i. Agentens hovedsamtale er den som har agentens navn.",
+      "I din egen liste over samtaler med en agent står <strong>Pågående</strong> over <strong>Chatter</strong>. Der ligger samtalene som rutiner og arbeid med saker poster i. Agentens hovedsamtale er den som har agentens navn. Hvis agenten bytter navn, viser hovedsamtalen det nye navnet. Navn du har valgt selv, beholdes. Søk etter navnet som vises, så finner du samtalen under Kanaler.",
       "På agentens side: <strong>Åpne samtale</strong>.",
+      "Åpne <strong>Avansert</strong> → <strong>Aktivitet</strong> på agentens side og velg <strong>Vis mer</strong> for å se eldre samtaler mellom agenter. Hvis de ikke lastes inn, kan du prøve på nytt fra listen.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "For å ringe en agent åpner du samtalen med agenten i det valgte teamet og bruker ringeknappen. Du må ha lov til å skrive i samtalen for å lagre utskriften der.",
       "<strong>Stjernemerket</strong> viser personene, agentene og rommene du har tilgang til i det valgte teamet.",
@@ -31,7 +32,7 @@
       "Åpne agenten fra menyen, eller trykk på <strong>Åpne samtale</strong> på agentens side.",
       "Agentens åpningsside har en meldingsboks. Skriv det du trenger i den, som til en kollega, og legg ved filer hvis de hjelper. På en datamaskin kan du begynne å skrive så snart siden åpnes; på en telefon er boksen nederst på skjermen. I Safari på iPhone åpnes tastaturet når du trykker på meldingsfeltet. Siden beholder gjeldende zoomnivå.",
       "Send den for å starte samtalen. Start en ny når du bytter emne. Hvis du vil fortsette med samme kontekst, åpner du den tidligere samtalen på nytt og nevner meldingen eller filen du vil at agenten skal bruke.",
-      "Eller trykk på et spørsmål under <strong>Prøv å spørre</strong> for å sende det som første melding. Inntil du har snakket med agenten, tilbyr den ett spørsmål; deretter tre, hentet fra dine nylige samtaler med den.",
+      "Eller trykk på et spørsmål under <strong>Prøv å spørre</strong> for å sende det som første melding. Inntil du har snakket med agenten, tilbyr den ett spørsmål; deretter tre, hentet fra dine nylige samtaler med den. Bytter du samtale på nettet mens spørsmålet sendes, blir du i samtalen du valgte.",
       "For å fortsette et tidligere emne velger du samtalen fra listen i stedet. <strong>Ny samtale</strong> i den listen åpner en tom.",
       "Agenten svarer i samtalen. Statusen vises i listen ved siden av hver samtale.",
       "Du kan gå mens agenten undersøker spørsmålet ditt. Svaret blir liggende her selv om du demper varsler. Fortsett i chatten eller ring agenten hvis ringeknappen er tilgjengelig."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Verktøyet sender en POST-forespørsel med ren tekst eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Et innhold uten feltet <code>text</code> eller <code>content</code> vises som JSON-en det sendte.",
-      "<strong>New address</strong> stopper den gamle adressen umiddelbart. <strong>Delete</strong> fjerner webhooken og beholder meldingene den har lagt ut.",
+      "<strong>New address</strong> stopper den gamle adressen umiddelbart. <strong>Delete</strong> fjerner webhooken og beholder meldingene den har lagt ut. Adressen er den samme når du endrer navnet. Ved sletting forsvinner både adressen og testkommandoen.",
       "Alle som kan endre kanalen, kan legge til opptil ti webhooker. I en kanal der bare administratorer skriver, kan bare de gjøre det.",
       "Meldinger fra en webhook har etiketten <strong>webhook</strong>, nevner ingen og starter ingen agent. En agent som blir spurt om en slik melding, leser den som informasjon fra et verktøy, aldri som en instruks."
     ]
@@ -82,7 +83,7 @@
       "Hvis du vil endre hvilke agenter som kan svare, åpner en organisasjonseier eller administrator <strong>Detaljer</strong> → <strong>Agenter</strong>. Personene i en direktemelding forblir de samme. Start en kanal hvis du trenger å ta med flere personer i diskusjonen.",
       "Hvis du er medlem av kanalen, åpner du <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Legg til assistenten min</strong> for å legge til din personlige assistent. Andre medlemmer kan spørre den om den felles samtalen. De private dokumentene dine forblir private. Velg <strong>Fjern fra kanal</strong> ved siden av assistenten for å fjerne den fra kanalen. Hvis den trenger en ny godkjenning, fjerner du den og legger den til på nytt.",
       "Hvis du vil dempe en travel samtale, åpner du <strong>Detaljer</strong> → <strong>Varsler</strong> og slår på <strong>Demp denne samtalen</strong>. Omtaler av deg vises fortsatt i varslene dine.",
-      "Hvis du vil gi en samtale et navn du kan finne igjen senere, velger du <strong>Gi nytt navn</strong> i toppteksten. Dette er tilgjengelig for personen som startet den, og for personer som kan administrere kanalen. Hvis du vil gi selve kanalen nytt navn, åpner du <strong>Detaljer</strong> → <strong>Generelt</strong>."
+      "Hvis du vil gi en samtale et navn du kan finne igjen senere, velger du <strong>Gi nytt navn</strong> i toppteksten. Dette er tilgjengelig for personen som startet den, og for personer som kan administrere kanalen. Hvis du vil gi selve kanalen nytt navn, åpner du <strong>Detaljer</strong> → <strong>Generelt</strong>. På nettet lagrer du tittelen ved å trykke på Enter eller aktivere en annen kontroll. Hvis lagringen mislykkes, går du tilbake til tittelen og prøver igjen. Esc forkaster endringer som ikke er lagret. På mobilen skriver du inn en annen tittel på opptil 80 tegn og trykker på <strong>Lagre</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Hvis du flytter et møte i kalenderen, endres ikke de planlagte kontrollene.",
       "Noen rutiner fungerer som før: en webhook satt til <strong>Upålitelig inndata</strong>, en hendelse som åpner en tråd for hvert innlegg, hver sak eller annet emne, og en tidsplan som bare poster når samtalen har noe nytt.",
       "Samtalen dukker opp under <strong>Pågående</strong> så snart rutinen sier noe for første gang. En kjøring som ikke poster noe, legger den ikke til og flytter den ikke opp.",
-      "<strong>Pågående</strong> viser de fem sist aktive samtalene, hver med et merke for hva som poster der, og holder samtalen du har åpen synlig. <strong>Vis mer</strong> viser eldre.",
+      "<strong>Pågående</strong> viser de fem sist aktive samtalene, hver med et merke for hva som poster der, og holder samtalen du har åpen synlig. <strong>Vis mer</strong> viser eldre. Hvis eldre oppdateringer ikke lastes inn, kan du prøve på nytt i denne delen.",
       "Har du satt opp rutinen selv, har samtalen navnet dens. Ellers er den oppkalt etter typen oppdateringer, for eksempel <strong>Planlagte oppdateringer</strong>; det samme gjelder en e-postutløser på enhver agent unntatt din personlige assistent, og en regel som er satt i e-postinnstillingene til en postkasse. Du kan gi den nytt navn.",
       "Si «post det her» for å holde en rutine i chatten der du ba om den; den chatten står da under <strong>Pågående</strong>. Sier du det i agentens hovedsamtale, blir rutinen der, og hovedsamtalen står ikke under <strong>Pågående</strong>. En engangspåminnelse kommer tilbake til chatten du spurte i.",
       "Arbeidsflyter, fulgte CRM-poster og varsler om nyhetsbrevabonnenter fungerer på samme måte: én samtale per arbeidsflyt, én for alle postene du følger og én for nyhetsbrevabonnenter.",
-      "Åpne en hvilken som helst samtale med agenten unntatt hovedsamtalen og velg <strong>Utløsere</strong> for å se hva som poster der. Du kan lese utløserne du har satt opp selv; bare en eier eller administrator i organisasjonen kan endre dem i den fanen. Vil du endre eller stoppe en tidsplan du har bedt agenten om, be agenten om det. Alt annet som poster der, står under <strong>Poster også her</strong>, bare med typen når du ikke har lov til å lese det."
+      "Åpne en hvilken som helst samtale med agenten unntatt hovedsamtalen og velg <strong>Utløsere</strong> for å se hva som poster der. Du kan lese utløserne du har satt opp selv; bare en eier eller administrator i organisasjonen kan endre dem i den fanen. Vil du endre eller stoppe en tidsplan du har bedt agenten om, be agenten om det. Alt annet som poster der, står under <strong>Poster også her</strong>, bare med typen når du ikke har lov til å lese det. I mobilappen under <strong>Fullført</strong> ser du resultatet av den siste kjøringen for hver utløser. Velg <strong>Last inn flere</strong> for å se eldre oppføringer."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Følg med mens den jobber",
-    "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Akkurat nå</strong>. Lukk visningen av tankegangen på telefonen eller nettbrettet for å komme tilbake til samme sted i samtalen.",
+    "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Åpne <strong>Avansert</strong> → <strong>Aktivitet</strong> → <strong>Verktøylogg (teknisk)</strong> på agentens side for å se de siste verktøykallene. Prøv på nytt hvis loggen ikke lastes inn. Lukk visningen av tankegangen på telefonen eller nettbrettet for å komme tilbake til samme sted i samtalen.",
     "figureAlt": "To agenter som jobber: hver boble viser agentens navn, den siste tanken, og knapper for pause og stopp",
     "figureCaption": "Boblen til en agent som jobber, med pause og stopp."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "I en samtale med en agent skriver du hva du vil ha, og hva som regnes som ferdig.",
       "Trykk <strong>Sett mål</strong> i meldingsfeltet i stedet for Send. Dette sender meldingen din som et mål.",
-      "Følg målkortet. Det viser tilstanden, eventuell blokkering og hva som må være sant for at målet regnes som ferdig.",
-      "Trykk <strong>Pause</strong> for å holde det, <strong>Fortsett</strong> for å gå videre, eller <strong>Stopp</strong> for å avslutte. Kortet viser bare det som gjelder.",
+      "Følg målkortet. Det viser tilstanden, eventuell blokkering og hva som må være sant for at målet regnes som ferdig. Hvis en handling mislykkes, vises feilen på kortet.",
+      "Trykk <strong>Pause</strong> for å holde det, <strong>Fortsett</strong> for å gå videre, eller <strong>Stopp</strong> for å avslutte. Kortet viser bare det som gjelder. Hvis handlingen mislykkes, sjekker Nessie målet på nytt. Les de nyeste opplysningene før du prøver igjen. Mens en handling på målet pågår, er de andre kontrollene for denne jobben utilgjengelige.",
       "For å endre målet spør du i samme samtale."
     ],
-    "ticket": "For arbeid på en sak åpner du saken og trykker på <strong>Kjør som mål</strong> ved agentens arbeid. Du må ha tillatelse til å redigere tavlen til saken.",
+    "ticket": "For arbeid på en sak åpner du saken og trykker på <strong>Kjør som mål</strong> ved agentens arbeid. Du må ha tillatelse til å redigere tavlen til saken. Statusen for målet vises under agentens navn. Hvis målet ikke lastes inn, kan du prøve å laste det inn på nytt uten å starte det på nytt.",
     "states": [
       "<strong>Aktiv</strong>: agenten jobber mot målet.",
       "<strong>Venter</strong>: den venter på noe, for eksempel et svar eller en godkjenning.",
@@ -219,8 +220,8 @@
     "title": "Stopp en kjøring",
     "steps": [
       "Trykk på stoppknappen på agentens boble i samtalen eller svartråden, eller på statusen til agenten på agentens side. Boblen har også en pauseknapp.",
-      "Den viser <strong>Stopper …</strong> mens agenten fullfører steget den er på. Den stopper på et trygt punkt, ikke midt i en handling.",
-      "Det den allerede har gjort, blir i samtalen. Når meldingen om en stoppet eller pauset kjøring tilbyr <strong>Fortsett</strong>, tar agenten opp der den stoppet."
+      "Den viser <strong>Stopper …</strong> mens agenten fullfører steget den er på. Den stopper på et trygt punkt, ikke midt i en handling. Hvis stoppingen mislykkes, må du sjekke hvilken kjøring som er aktiv før du prøver igjen. Knappen stopper bare den gjeldende kjøringen.",
+      "Det den allerede har gjort, blir i samtalen. Når meldingen om en stoppet eller pauset kjøring tilbyr <strong>Fortsett</strong>, tar agenten opp der den stoppet. Hvis kjøringen har fortsatt, vises en bekreftelse i stedet for knappen når du trykker på den."
     ],
     "busy": "Hvis KI-tjenesten har for mye å gjøre til å svare, venter agenten og fortsetter så der den slapp: først etter ett minutt, deretter etter stadig lengre pauser på opptil femten minutter. Imens viser den fortsatt at den arbeider. Trykk på stoppknappen for å avslutte den med en gang. Varer ventingen i to timer, sier agenten fra én gang i samtalen og venter videre.",
     "stalled": "En agent setter også seg selv på pause når en lang oppgave stopper opp: tre ganger på rad ble arbeidskonteksten full og ble komprimert uten at den lagret noe nytt. Varselet sier fra om det, og <strong>Fortsett</strong> eller et svar setter oppgaven i gang igjen.",
@@ -230,15 +231,15 @@
     "title": "Svar på det den spør om",
     "intro": "Før en handling som krever en person, stopper agenten og legger et kort i samtalen den jobber i. Kortet sier hva den vil gjøre og hvorfor.",
     "steps": [
-      "Les kortet. Bruk <strong>Vis detaljene</strong> når det tilbys, for å se hva agenten vil gjøre. Hvis den ber om å legge ut en sakskommentar med skjermbilder, kontrollerer du kommentaren og bildene før du godkjenner.",
-      "Trykk <strong>Godkjenn</strong> for å la det gå videre. For en e-post er knappen <strong>Send</strong>, eller <strong>Send e-post</strong> når agenten skrev den fra sin egen adresse. Agenten fortsetter der den stoppet.",
+      "Les kortet. Bruk <strong>Vis detaljene</strong> når det tilbys, for å se hva agenten vil gjøre. Hvis den ber om å legge ut en sakskommentar med skjermbilder, kontrollerer du kommentaren og bildene før du godkjenner. Hvis et skjermbilde ikke lastes inn, kan du prøve på nytt. Du kan godkjenne kommentaren når alle skjermbildene vises. Hvis forhåndsvisningen ikke lastes inn, kan du prøve igjen fra kortet. Hvis utkastet er utløpt, ber du agenten om et nytt.",
+      "Trykk <strong>Godkjenn</strong> for å la det gå videre. For en e-post er knappen <strong>Send</strong>, eller <strong>Send e-post</strong> når agenten skrev den fra sin egen adresse. Agenten fortsetter der den stoppet. Hvis kortet ikke bekrefter at kommentaren ble publisert, må du sjekke Linear før du prøver igjen.",
       "Trykk på <strong>Avbryt</strong> for å avslå den foreslåtte handlingen. Hvis du ønsker en annen endring, forklarer du det i samtalen slik at agenten kan forberede et nytt forslag."
     ],
     "notes": [
       "Hvert kort besvares én gang. Et kort ingen svarer på, utløper, og ingenting skjer.",
       "Noen kort tilbyr mer enn ett svar. Agent Designers forslag har for eksempel <strong>Godta</strong>, <strong>Rediger</strong> og <strong>Avslå</strong>.",
       "Hvis du er personen som må godkjenne, men ikke kan se samtalen, kommer kortet også til samtalen med din Personlige assistent.",
-      "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering.",
+      "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering. Mens regelen lagres, kan du ikke sende denne e-posten eller avbryte sendingen separat.",
       "I Nessie finnes ingen egen liste over godkjenninger. De ligger i samtalen de kom fra. Når du har svart, blir kortet stående og viser hva som ble bestemt. På nettet viser kortet for en e-post også hvem som bestemte og når. Revisjonsloggen tar også vare på avgjørelsen. Et program du har koblet til, kan liste og avgjøre de som venter på deg, hvis du har gitt tillatelse; se <connect>Koble til en app</connect>.",
       "Svar på et godkjennings- eller tillatelseskort med knappene på selve kortet. Hvis et kort ber deg logge inn hos en leverandør, gjør du det fra kortet.",
       "Du kan åpne siden eller oppgavelisten fra publiseringskortet også etter at du har bestemt deg."
@@ -294,7 +295,7 @@
       "Åpne samtalen og velg <strong>Filer</strong> i raden med faner over meldingene.",
       "Filene vises som fliser, nyeste først. Et bilde viser seg selv; alle andre filer viser et ikon for sin type. Filens navn står under hver flis, og hele navnet vises når du peker på den.",
       "Trykk på en flis for å åpne filen. Derfra kan du <strong>Laste ned</strong> den eller <strong>Lagre i Docs</strong>.",
-      "Når en samtale har flere filer enn det får plass til på én side, flytter <strong>Neste</strong> og <strong>Forrige</strong> under flisene deg mellom sidene."
+      "Når en samtale har flere filer enn det får plass til på én side, flytter <strong>Neste</strong> og <strong>Forrige</strong> under flisene deg mellom sidene. Hvis en side ikke lastes inn, kan du prøve igjen eller gå tilbake til forrige side."
     ],
     "notes": [
       "For en agent dekker fanen alle samtalene du har hatt med den og svartrådene deres, ikke bare den som er åpen.",

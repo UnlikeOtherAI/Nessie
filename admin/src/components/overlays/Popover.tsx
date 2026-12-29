@@ -53,6 +53,8 @@ type PopoverProps = {
   anchorOrigin?: boolean
   children: ReactNode
   className?: string
+  /** Close on a keyboard or assistive click elsewhere, without swallowing the activation. */
+  closeOnOutsideActivation?: boolean
   focusOnOpen?: boolean
   id?: string
   /** The accessible name; also what the Back control announces on `single`. */
@@ -94,6 +96,7 @@ export const Popover = ({
   anchorOrigin = false,
   children,
   className,
+  closeOnOutsideActivation = false,
   focusOnOpen = false,
   id,
   label,
@@ -232,6 +235,7 @@ export const Popover = ({
   usePopoverOutsidePress({
     active: open && !overlay.covered,
     anchorRef,
+    closeOnOutsideActivation,
     layer: overlay.layer,
     onClose: requestClose,
     panelRef,

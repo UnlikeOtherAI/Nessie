@@ -87,7 +87,7 @@
       "heading": "Tilkobling beviser en maskin, og en person bekrefter den",
       "twoSided": "Å koble til er et bevis på to sider. Nessie Computer ber Nessie om en paringskode på åtte siffer, som varer i ti minutter og virker én gang; Nessie beholder bare det den trenger for å finne det forsøket. Når koden utløper, brytes ikke forbindelsen til en datamaskin som allerede er paret.",
       "machine": "På maskinen genererer Nessie Computer et Ed25519-nøkkelpar, lagrer det i eierbeskyttet lagring beskyttet av operativsystemet, og skriver den nøyaktige signerte forespørselen til disk <em>før</em> den gjør noe nettverkskall – slik at et tapt svar kan prøves på nytt med den samme forberedte nøkkelen, i stedet for å koble seg til to ganger i stillhet. Nessie lagrer den offentlige nøkkelen og fingeravtrykket. Den lagrer aldri den private nøkkelen.",
-      "confirm": "Åpne <strong>Legg til en datamaskin</strong> i <strong>Maskiner</strong>, eller følg <strong>Åpne Nessie for å fullføre</strong> fra appen. Skriv inn koden, og kontroller datamaskinen og teamet som vises, før du kobler til.",
+      "confirm": "Åpne <strong>Legg til en datamaskin</strong> i <strong>Maskiner</strong>, eller følg <strong>Åpne Nessie for å fullføre</strong> fra appen. Skriv inn koden, og kontroller datamaskinen og teamet som vises, før du kobler til. Hvis delingen mislykkes, kan du prøve igjen uten å velge personene på nytt. Når du kobler til datamaskinen på nytt, beholdes eksisterende tillatelser. Du kan endre dem på fanen Personer på datamaskinens side.",
       "lostKey": "En maskin som mister nøkkelen sin, kan ikke gjenopprette sin post. Den kobles fra og kobles til igjen som en ny maskin. Nøkkelrotasjon er derimot én transaksjon signert av både den gamle og den nye nøkkelen."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Finn datamaskinene dine",
     "text": [
-      "Velg teamet ditt, og åpne deretter <strong>Admin</strong> › <strong>Maskiner</strong>, eller åpne avatar-menyen og velg <strong>Dine innstillinger</strong> › <strong>Dine datamaskiner</strong>. Hvis du ikke har koblet til en datamaskin, kommer du til installasjonsfanen. Velg <strong>Maskiner</strong> for å se datamaskiner som allerede er delt med deg.",
-      "Listen viser statusen til hver datamaskin, når den sist ble sett, hvordan du kan bruke den, og hvor mange økter du kan åpne. <strong>Dine</strong> identifiserer en maskin du koblet til. En delt datamaskin oppgir eieren, teamet eller prosjektet når du har tilgang til den informasjonen."
+      "Velg teamet ditt, og åpne deretter <strong>Admin</strong> › <strong>Maskiner</strong>, eller åpne avatar-menyen og velg <strong>Dine innstillinger</strong> › <strong>Dine datamaskiner</strong>. Datamaskiner som andre har delt med deg, vises over trinnene for oppsett. Velg <strong>Prøv igjen</strong> hvis listen ikke lastes inn.",
+      "Listen viser statusen til hver datamaskin, når den sist ble sett, hvordan du kan bruke den, og hvor mange økter du kan åpne. <strong>Dine</strong> identifiserer en maskin du koblet til. En delt datamaskin oppgir eieren, teamet eller prosjektet når du har tilgang til den informasjonen. Delingsmenyen vises bare hvis du kan administrere datamaskinen."
     ],
     "items": [
-      "Åpne en rad for <strong>Oversikt</strong>, datamaskinens tilkoblingsstatus og hva den kan gjøre. Bruk <strong>Økter</strong> i toppteksten for å finne økter på tvers av datamaskinene dine.",
+      "Åpne en rad for å se tilkoblingsstatus og funksjoner under <strong>Oversikt</strong>. Velg <strong>Datamaskinøkter</strong> på listesiden for å se økter på alle datamaskinene. Hvis flere økter ikke lastes inn, velger du <strong>Prøv igjen</strong> for å laste inn siden som mangler. Når det ikke er noen ny side å laste inn, forsvinner knappen og øktene du har lastet inn, forblir synlige.",
       "For et prosjekts datamaskiner åpner du prosjektets <strong>Innstillinger</strong> › <strong>Datamaskiner</strong>. Hvis en lokal mappeendring trenger godkjenning fra deg, bruker du <strong>Se gjennom endringer</strong> over listen.",
-      "<strong>På nett</strong> betyr at maskinen er tilkoblet. Kontroller <strong>Personer</strong> og <strong>Agenter</strong> på datamaskinens side for tilgang. Hvis maskinen er <strong>Frakoblet</strong> eller <strong>Slått av</strong>, følger du <recovery>Få en datamaskin på nett</recovery>."
+      "<strong>På nett</strong> betyr at maskinen er tilkoblet. Kontroller <strong>Personer</strong> og <strong>Agenter</strong> på datamaskinens side for tilgang. Hvis maskinen er <strong>Frakoblet</strong> eller <strong>Slått av</strong>, følger du <recovery>Få en datamaskin på nett</recovery>.",
+      "Hvis øktlisten er tom, kan du be en agent med tilgang til datamaskinen om å starte en økt. Hvis Nessie venter på T3 Code, lar du T3 Code og Nessie Computer kjøre. Hvis du velger en kilde, gjelder meldingen om at det ikke finnes økter bare den kilden."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Åpne maskinen fra <strong>Maskiner</strong>.",
       "For å gi den nytt navn, trykk på navnet øverst på siden, skriv det nye navnet og bekreft. Bare maskinens administratorer kan gi den nytt navn.",
       "Les <strong>Akkurat nå</strong> på fanen <strong>Oversikt</strong>: maskinens status og hvor mange økter som kjører. <strong>Se økter</strong> åpner dem.",
-      "Les <strong>Satt i Nessie</strong> for å se navnet, <strong>Agenter som kan bruke den</strong> og <strong>Hvem som kan bruke den</strong>. Administratorer kan endre dem med <strong>Velg agenter</strong> og <strong>Endre</strong>.",
+      "Les <strong>Satt i Nessie</strong> for å se navnet, <strong>Agenter som kan bruke den</strong> og <strong>Hvem som kan bruke den</strong>. Administratorer kan endre dem med <strong>Velg agenter</strong> og <strong>Endre</strong>. Hvis tilgangsinnstillingene ikke lastes inn, velger du <strong>Prøv igjen</strong> for å se hvilke endringer som ble lagret.",
       "Les delen med overskriften <strong>Satt på</strong> og maskinens navn for det som ble tillatt på selve maskinen: <strong>Mapper agenter kan lese</strong>, <strong>Programmer agenter kan kjøre (kommandolinjeverktøy)</strong>, <strong>Apper agenter kan bruke</strong> og <strong>KI som kjører på denne maskinen</strong>. Du endrer disse i Nessie Computer på den maskinen, ikke i Nessie, og bare maskinens administratorer ser listene."
     ],
     "after": [
-      "I Nessie Desktop tilbyr maskinen du bruker også <strong>Start eller stopp Nessie Computer på denne enheten</strong>."
+      "I Nessie Desktop tilbyr maskinen du bruker også <strong>Start eller stopp Nessie Computer på denne enheten</strong>. Hvis statusen ikke lastes inn, velger du <strong>Prøv igjen</strong> for å sjekke den uten å gjenta handlingen."
     ]
   },
   "activity": {

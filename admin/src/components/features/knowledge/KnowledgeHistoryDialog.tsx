@@ -1,13 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
+import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { actorKindWord, useActorNames } from '../../shared/ActorName'
 import { Dialog } from '../../shared/Dialog'
+import { QueryState } from '../../shared/QueryState'
 import { Icon } from '../../primitives/icons/Icon'
 import { useSiteAgentDrawer } from '../../../providers/site-agent-context'
 import { useKnowledge } from './KnowledgeProvider'
+import { KnowledgeVersions } from './KnowledgeVersions'
 import { formatVersionAuthor, VersionHistory } from './VersionHistory'
 
 /** One history consumer, mounted in the owning document's overlay layer. */
@@ -18,14 +20,24 @@ export const KnowledgeHistoryDialog = () => {
   const siteAgent = useSiteAgentDrawer()
   const { token } = useAuthSession()
   const {
-    closeHistory, editor, historyPageId, pageById, restorePending, restoreVersion, selectedSpace,
+    closeHistory, editor, historyPageId, restorePending, restoreVersion, selectedSpace,
   } = useKnowledge()
-  const versions = useKnowledgeVersions(historyPageId)
   const fullPage = useKnowledgePage(historyPageId)
-  const page = historyPageId ? pageById(historyPageId) : undefined
-  if (!page || (editor && selectedSpace?.canWrite)) return null
-  const displayedPage = fullPage.data?.id === page.id ? fullPage.data : page
-  const revision = displayedPage.revision
+  if (!historyPageId || (editor && selectedSpace?.canWrite)) return null
+  // A directory summary omits the body. Comparing against it shows every
+  // word as removed and can offer Restore before the current version loads.
+  const page = fullPage.data
+  if (fullPage.isError || !page || page.id !== historyPageId) return (
+    <Dialog onClose={closeHistory} open title={tKnowledge('versionHistory')}>
+      <QueryState errorLabel={tKnowledge('versionHistoryFailed')} loadingLabel={tCommon('loading')}
+        query={{ isLoading: fullPage.isPending, isError: !fullPage.isPending, refetch: fullPage.refetch }}>
+        {() => null}
+      </QueryState>
+    </Dialog>
+  )
+  const revision = page.revision
+  const canRestore = selectedSpace?.id === page.spaceId && selectedSpace.canWrite === true
+    && !page.publishedReadOnly && revision !== undefined
   return (
     <Dialog
       description={page.title}
@@ -40,18 +52,20 @@ export const KnowledgeHistoryDialog = () => {
         </button>
       ) : undefined}
     >
-      <VersionHistory
-        authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
-        canRestore={selectedSpace?.canWrite === true && revision !== undefined}
-        onDownload={(version) => void downloadAuthedPath(
-          versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
-        onRestore={(versionId) => {
-          if (revision !== undefined) restoreVersion({ pageId: page.id, versionId, revision })
-        }}
-        page={displayedPage}
-        pending={restorePending}
-        versions={versions.data ?? []}
-      />
+      <KnowledgeVersions pageId={page.id}>
+        {(versions) => <VersionHistory
+          authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
+          canRestore={canRestore}
+          onDownload={(version) => downloadAuthedPath(
+            versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
+          onRestore={(versionId) => {
+            if (canRestore) restoreVersion({ pageId: page.id, versionId, revision })
+          }}
+          page={page}
+          pending={restorePending}
+          versions={versions}
+        />}
+      </KnowledgeVersions>
     </Dialog>
   )
 }

@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Qabbad servizz fl-Apps",
     "steps": [
-      "Fittex fin-naħa ta’ fuq tal-paġna tal-apps. Iftaħ <strong>Apps › Ħanut pubbliku</strong> u fittex is-servizz. Jekk fornitur li tafda pprovda indirizz MCP remot, agħżel <strong>Żid app personalizzata</strong>, waħħal l-URL HTTPS f’<strong>Indirizz tal-app</strong> u agħżel <strong>Żid app</strong>.",
-      "Fil-lista tal-app, agħżel <strong>Qabbad għalik</strong> biex tużaha fil-konverżazzjonijiet tiegħek. Jekk l-app toffri <strong>Qabbad għal proġett jew kanal</strong>, agħżelha biex twaqqaf konnessjoni għal dak il-proġett jew kanal.",
+      "Fittex fin-naħa ta’ fuq tal-paġna tal-apps. Iftaħ <strong>Apps › Ħanut pubbliku</strong> u fittex is-servizz. Jekk fornitur li tafda pprovda indirizz MCP remot, agħżel <strong>Żid app personalizzata</strong>, waħħal l-URL HTTPS f’<strong>Indirizz tal-app</strong> u agħżel <strong>Żid app</strong>. Jekk l-app ma tinfetaħx, agħżel <strong>Erġa’ pprova</strong> biex terġa’ ttella’ d-dettalji tagħha mingħajr ma tqabbad kont.",
+      "Fil-lista tal-app, agħżel <strong>Qabbad għalik</strong> biex tużaha fil-konverżazzjonijiet tiegħek. Jekk l-app toffri <strong>Qabbad għal proġett jew kanal</strong>, agħżelha biex twaqqaf konnessjoni għal dak il-proġett jew kanal. Biex tuża l-app bħala sors għal bord ta’ proġett, agħżel il-bord. Jekk il-lista ma titlax, agħżel <strong>Erġa’ pprova</strong>.",
       "Irrevedi l-konnessjoni u lesti d-dħul tal-fornitur. Jekk l-app titlob ċavetta, agħżel <strong>Żid iċ-ċavetta</strong> u daħħalha f’<strong>Ċavetta jew token tal-API</strong>. Nessie taħżinha kriptata u ma turihiex mill-ġdid.",
       "Għal konnessjoni ta’ proġett jew kanal, uża <strong>Aġenti b’aċċess</strong> biex tagħżel liema aġenti jistgħu jużawha."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Sewwi jew skonnettja servizz",
     "items": [
+      "Fl-app personalizzata tiegħek, iftaħ <strong>Immaniġġja → Metodu ta’ konnessjoni</strong>. Nessie jsalva l-aħħar għażla tiegħek. Jekk it-tagħbija jew l-issejvjar ma jirnexxix, agħżel <strong>Erġa’ pprova</strong>.",
       "Jekk it-tieqa tal-fornitur ġiet imblukkata, agħżel <strong>Iftaħ id-dħul ↗</strong> fid-djalogu tal-konnessjoni. Idħol bil-kont li kellek f’moħħok tikkonnettja.",
       "Jekk il-konnessjoni tgħid <strong>Jeħtieġ konnessjoni mill-ġdid</strong>, iftaħha fil-paġna tal-app u agħżel <strong>Erġa’ kkonnettja</strong>. Lesti d-dħul tal-fornitur jew ipprovdi ċavetta ġdida jekk tintalab.",
-      "Biex twaqqaf l-użu futur tal-kont permezz tal-app, iftaħ il-konnessjoni u agħżel <strong>Skonnettja</strong>."
+      "Jekk il-kard tal-konnessjoni fiċ-chat ma tiġġeddidx, agħżel <strong>Erġa’ pprova</strong> biex tiċċekkja l-istat. Iċ-ċavetta ma terġax tintbagħat u r-rutini tiegħek ma jerġgħux jitkomplew għat-tieni darba.",
+      "Biex twaqqaf l-użu futur tal-kont permezz tal-app, iftaħ il-konnessjoni u agħżel <strong>Skonnettja</strong>.",
+      "Iċċekkja l-lista qabel tikkonferma <strong>Neħħi l-kontijiet kollha</strong>. Jekk il-lista tinbidel, it-tieqa tal-konferma tingħalaq. Qabel terġa’ tipprova, ara liema kontijiet għadhom konnessi."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Kull app li Nessie jappoġġja",
       "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali.",
-      "audience": "Meta tqabbad app, agħżel min jista’ juża l-kont. B’għażla personalizzata tista’ żżid nies, proġetti jew il-proġetti kollha. Tista’ tibdel l-aċċess aktar tard mit-tab tal-kontijiet tal-app.",
+      "audience": "Meta tqabbad app, agħżel min jista’ juża l-kont. B’għażla personalizzata tista’ żżid nies, proġetti jew il-proġetti kollha. Tista’ tibdel l-aċċess aktar tard mit-tab tal-kontijiet tal-app. Biex tagħżel proġett jew kanal ieħor, uża l-lista taħt l-għażliet tal-aċċess.",
       "accounts": "Kwalunkwe app tista’ żżomm kemm għandek bżonn kontijiet konnessi, anke fl-istess udjenza. Daħħal tikketta fakultattiva tal-kont meta tqabbad — bħal Test jew Live — jew editjaha aktar tard permezz ta’ Editja l-udjenza. Għal Odoo, Google Analytics, Stripe u Fermentea, kull kont għandu wkoll swiċċ <strong>Basic tools</strong> u <strong>Full toolset</strong> taħt <strong>Accounts</strong>: Basic jagħti lill-aġenti l-għodod ta’ kuljum, u Full iżid kull operazzjoni li s-servizz jiddokumenta.",
-      "required": "Kull membru jgħaqqad kont personali għal kull app meħtieġa. L-amministraturi tat-tim jistgħu jeħtieġu app għat-tim. L-amministraturi tal-organizzazzjoni jistgħu wkoll jeħtieġuha għall-organizzazzjoni jew għal proġett. Meta tidħol jew wara tiġdid, agħżel Konnettji wieħed kull app meħtieġa. Numri ta’ prijorità iżgħar jidhru l-ewwel. Ara <connections>Konnessjonijiet</connections> għal dak li kull persuna tgħaqqad u fejn."
+      "required": "Kull membru jgħaqqad kont personali għal kull app meħtieġa. L-amministraturi tat-tim jistgħu jeħtieġu app għat-tim. L-amministraturi tal-organizzazzjoni jistgħu wkoll jeħtieġuha għall-organizzazzjoni jew għal proġett. Meta tidħol jew wara tiġdid, agħżel Konnettji wieħed kull app meħtieġa. Numri ta’ prijorità iżgħar jidhru l-ewwel. Ara <connections>Konnessjonijiet</connections> għal dak li kull persuna tgħaqqad u fejn. Jekk l-app ma tinfetaħx, agħżel Erġa’ pprova biex terġa’ ttella’ d-dettalji mingħajr ma tqabbad kont."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Iftaħ <strong>Apps</strong> u agħżel <strong>Żid app personalizzata</strong>.",
-      "Ħa l-indirizz sigur u poġġih f’<strong>Indirizz tal-app</strong>, agħtih <strong>Isem</strong> jekk tixtieq, u agħżel <strong>Żid app</strong>.",
+      "Ħa l-indirizz sigur u poġġih f’<strong>Indirizz tal-app</strong>, agħtih <strong>Isem</strong> jekk tixtieq, u agħżel <strong>Żid app</strong>. Jekk Nessie tirrifjuta l-indirizz, waħħal l-indirizz HTTPS sħiħ li tak il-fornitur tal-app. L-isem li daħħalt jibqa’ fil-formola.",
       "Nessie tiċċekkja kif l-app tikkonnetja u turikk id-dettalji tad-dħul qabel ma toħloq kont.",
       "Agħżel <strong>Connect for you</strong>, jew <strong>Connect għal proġett jew kanal</strong> biex tistabbilixxih għal udjenza kondiviża, u lesti d-dħul."
     ],

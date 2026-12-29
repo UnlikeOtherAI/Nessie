@@ -111,10 +111,13 @@ export const knowledgeKeys = {
   spreadsheet: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'spreadsheet'] as const,
   spreadsheetFilter: (pageId?: string, sheet?: number) =>
     ['knowledge-page', pageId ?? 'none', 'spreadsheet', 'filter', sheet ?? 'all'] as const,
+  spreadsheetFilterLayout: (pageId: string, sheet: number) =>
+    ['knowledge-page', pageId, 'spreadsheet', 'filter-layout', sheet] as const,
   workbookPreview: (pageId: string | undefined, versionId: string | undefined, draftRevision: number | undefined,
     sheet: string | undefined, firstRow: number, limit: number) =>
     ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', draftRevision ?? 0,
-      sheet ?? 'first', firstRow, limit] as const,
+      // An omitted worksheet means the first by position. "first" is also a valid worksheet name.
+      sheet ?? null, firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions,

@@ -34,9 +34,10 @@ type Tab = (typeof TABS)[number]
  * got; once it has all gone, the report. Recipients is the same send person
  * by person. Resend is offered when the send left somebody to reach.
  */
-export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, onOpenRecord }: {
+export const CampaignReport = ({ campaign, now, onBackToList, onDuplicated, onOpenCampaign, onOpenRecord }: {
   campaign: NewsletterCampaign
   now: number
+  onBackToList: () => void
   onDuplicated: (id: string) => void
   onOpenCampaign: (id: string) => void
   onOpenRecord: (record: NewsletterRecordRef) => void
@@ -76,7 +77,7 @@ export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, on
 
   return (
     <>
-      <ScreenHeader actions={actions} onBack={() => undefined} title={campaign.name} />
+      <ScreenHeader actions={actions} onBack={onBackToList} title={campaign.name} />
       <PageBody className="gap-5">
         <div className="grid gap-1 text-sm text-[color:var(--tx2)]">
           <div className="flex flex-wrap items-center gap-2">

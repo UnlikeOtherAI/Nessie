@@ -11,8 +11,8 @@
     "items": [
       "<strong>Klijenti</strong> › <strong>Newsletter</strong> ima četiri reda: <strong>Kampanje</strong>, <strong>Učinak</strong>, <strong>Formulari za prijavu</strong> i <strong>Postavke</strong>.",
       "Gotovi dizajni otvaraju se iz <strong>Nova kampanja</strong> › <strong>Počni od</strong> › <strong>Dizajni</strong>, i iz <strong>Napiši e-mail</strong> na nacrtu koji još nema e-mail.",
-      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Kontakt formulari</strong> sadrži formulare kroz koje vam ljudi pišu.",
-      "Otvorite spisak kontakata i pritisnite <strong>Pošalji newsletter na ovaj spisak</strong> ili <strong>Formular za prijavu za ovaj spisak</strong>, a spisak je već izabran."
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Kontakt formulari</strong> sadrži formulare kroz koje vam ljudi pišu. Ako ste otvorili obrazac ili kampanju s liste, vratite se na listu dugmetom za povratak na vrhu stranice.",
+      "Otvorite spisak kontakata i pritisnite <strong>Pošalji newsletter na ovaj spisak</strong> ili <strong>Formular za prijavu za ovaj spisak</strong>, a spisak je već izabran. Ako se liste kontakata ne učitaju, pokušajte ponovo bez zatvaranja prozora. Uneseni naziv će ostati u polju."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Pritisnite <strong>Koristi ovaj dizajn</strong>. Vratite se u kampanju i pritisnite <strong>Kreiraj kampanju</strong> ili <strong>Otvori alat za sastavljanje</strong>."
     ],
     "after": [
-      "Dizajn postaje e-mail kampanje, sa bojama, fontovima i slikama koje ste izabrali. Donosi i predmet i tekst pregleda, koje mijenjate na stranici kampanje; na nacrtu popunjava samo one koje niste napisali. Da biste ponovo izabrali prije kreiranja kampanje, pritisnite <strong>Izaberi drugi dizajn</strong>."
+      "Dizajn postaje e-mail kampanje, sa bojama, fontovima i slikama koje ste izabrali. Donosi i predmet i tekst pregleda, koje mijenjate na stranici kampanje; na nacrtu popunjava samo one koje niste napisali. Da biste ponovo izabrali prije kreiranja kampanje, pritisnite <strong>Izaberi drugi dizajn</strong>.",
+      "Da biste ponovo upotrijebili e-poruku, odaberite raniju kampanju. Ako počinjete od dizajna, prije uređivanja pričekajte da Nessie sačuva predmet i tekst pregleda."
     ],
     "figure": {
       "alt": "Prozor s dizajnima, s izabranom granom Hrana i piće u redu grana, i četiri dizajna newslettera prikazana sa slikama kafića.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaša grana</strong>: dizajni se prikazuju sa slikama te grane dok ne počnete koristiti svoje.",
-      "<strong>Vaše stranice</strong>: vaša web stranica, adresa e-pošte i društvene mreže. Ikone društvenih mreža u svakom dizajnu vode ovdje. Pritisnite <strong>Dodaj stranicu</strong> za svaku.",
+      "<strong>Vaše stranice</strong>: vaša web stranica, adresa e-pošte i društvene mreže. Ikone društvenih mreža u svakom dizajnu vode ovdje. Pritisnite <strong>Dodaj stranicu</strong> za svaku. U web verziji nepotpuna adresa ne mijenja sačuvani link. Za brisanje koristite dugme za uklanjanje.",
       "<strong>Vaše slike</strong>: vaša slika za svako mjesto u dizajnu, kao što su glavna scena, baner ili osoba. Prazno mjesto prikazuje sliku iz vaše grane. Vaše slike dolaze iz fascikle sa slikama, pa prvo izaberite tu fasciklu pod <strong>Postavke</strong> › <strong>Slike</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Dajte joj <strong>Naziv</strong> za vaš tim, izaberite kome da <strong>Pošalje</strong>, izaberite raspored ili dizajn pod <strong>Počni od</strong>, i pritisnite <strong>Kreiraj kampanju</strong>.",
       "Stranica kampanje navodi šta još treba pod <strong>Provjerite prije slanja</strong>. Izaberite adresu <strong>Od</strong>, pored nje upišite <strong>Naziv</strong> pošiljaoca, pa napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>. <strong>Pošalji…</strong> ostaje nedostupno dok se naziv ne upiše.",
       "Pritisnite <strong>Napiši e-mail</strong>. Otvara se alat za sastavljanje.",
-      "Dodajte blokove s liste lijevo i podesite fontove i boje pod <strong>Stil e-maila</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite.",
-      "Pritisnite <strong>Pošalji probu u moje sanduče</strong> i pročitajte je kao što će je primalac pročitati.",
+      "Dodajte blokove s liste lijevo i podesite fontove i boje pod <strong>Stil e-maila</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite. Ako spremanje ne uspije, uređivač ostaje otvoren pa možete pokušati ponovo.",
+      "Prije slanja probne poruke, slanja biltena ili zakazivanja slanja pričekajte da se izmjene sačuvaju. Ako čuvanje ne uspije, pokušajte ponovo ili poništite izmjenu. Pritisnite <strong>Pošalji probu u moje sanduče</strong> i pročitajte je kao što će je primalac pročitati.",
       "Pritisnite <strong>Pošalji…</strong>. Nessie čita spisak i kaže vam ko je izostavljen i zašto. Pritisnite <strong>Pošalji … osobama</strong>, ili koristite <strong>Zakaži…</strong> da izaberete vrijeme."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
       "Otvorite poslatu kampanju. <strong>Pregled</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i odbijeno, svako u poređenju s vašim prosjekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navodi svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
-      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo osobama koje su se od tada pridružile spisku, ili osobama koje je nisu otvorile. <strong>Newsletter</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete.",
-      "Proširite red primaoca da provjerite detalje dostave ili otvorite zapis kontakta.",
+      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo osobama koje su se od tada pridružile spisku, ili osobama koje je nisu otvorile. <strong>Newsletter</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete. Prvo se prikazuju kampanje s najvećim postotkom otvorenih poruka među isporučenim porukama. Svaka kampanja s isporučenim porukama ima jednaku težinu pri izračunu prosječnih stopa.",
+      "Proširite red primaoca da provjerite detalje dostave ili otvorite zapis kontakta. U web verziji prethodni rezultati nestaju čim započnete novu pretragu ili promijenite filter.",
       "Otvorite zakazanu kampanju da provjerite primaoce i pošaljete sebi probnu poruku. Iz izvornog izvještaja otvorite ponovno slanje da vidite ko nastavlja komunikaciju."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje."
     ],
     "after": [
-      "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu.",
+      "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu. Ako link za potvrdu istekne, posjetioci mogu odabrati naslov obrasca da ga ponovo otvore dok još prima odgovore.",
       "Proširite blokiranu prijavu da vidite razlog blokiranja."
     ]
   },
@@ -193,7 +194,7 @@
       "Upotrijebite <strong>Koliko često</strong> da izaberete pojedinačna upozorenja ili sažetak. Za poruku u Nessieju upotrijebite <strong>Poruka od</strong> da izaberete Personalnog asistenta ili drugog agenta s kojim možete razgovarati u ovom timu."
     ],
     "after": [
-      "Ako odabrani agent postane nedostupan, izaberite dostupnog agenta da nastavite poruke. Upozorenja e-poštom čekaju povezani timski sandučić i automatski se nastavljaju kada jedan bude dostupan."
+      "Ako odabrani agent više nije dostupan, izaberite drugog da ponovo primate poruke. Možete preći na e-poštu ili isključiti obavijesti bez odabira drugog agenta. Obavijesti e-poštom automatski se nastavljaju čim povezani timski sandučić bude dostupan."
     ]
   },
   "contact": {

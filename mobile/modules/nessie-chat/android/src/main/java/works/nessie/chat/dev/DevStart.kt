@@ -14,7 +14,7 @@ import java.util.UUID
 /** What the person has typed and chosen, kept while the computer's offer is read again. */
 private class DevStartForm {
     var folder by mutableStateOf("")
-    var agent by mutableStateOf("codex")
+    var agent by mutableStateOf("")
     var path by mutableStateOf("")
     var prompt by mutableStateOf("")
     var model by mutableStateOf("")
@@ -80,13 +80,19 @@ internal fun DevStart(session: PageSession, machine: String) {
     val read = devRead(session, "$base/start-options", actions) { 20_000L }
     // Anyone but the owner is told the computer does not exist: no doorway, no error.
     if (read.accessLost) return
-    DevReadResult(session, read, actions, "machines.loadError") { data ->
+    DevReadResult(session, read, actions, "newSession.optionsFailed") { data ->
         val unavailable = data.text("unavailable")
         if (unavailable.isNotEmpty() && !expanded) {
             NessieNotice(session.devWord("newSession.unavailable", unavailable))
             return@DevReadResult
         }
-        NessieButton(session.dev("newSession.action"), onClick = { expanded = !expanded })
+        NessieButton(session.dev("newSession.action"), onClick = {
+            if (form.folder.isEmpty()) form.folder = data.cardStrings("rootNames").firstOrNull().orEmpty()
+            if (form.agent.isEmpty()) {
+                form.agent = DevStartChoices.offered(data.optJSONObject("modelCatalog")).firstOrNull() ?: "codex"
+            }
+            expanded = !expanded
+        })
         if (expanded) DevStartFields(session, machine, computer, data, form, actions.busy != null,
             read.failed, ::send)
     }
@@ -98,15 +104,25 @@ private fun DevStartFields(
     sending: Boolean, stale: Boolean, send: (JSONObject) -> Unit,
 ) {
     val roots = data.cardStrings("rootNames")
-    val root = form.attempt?.takeUnless { form.editable }?.text("root")
-        ?: form.folder.takeIf { it in roots } ?: roots.firstOrNull().orEmpty()
+    val root = form.attempt?.takeUnless { form.editable }?.text("root") ?: form.folder
+    val missing = root !in roots
+    val unavailable = data.text("unavailable")
     val choices = DevStartChoices(data.optJSONObject("modelCatalog"), form.agent, form.model, form.effort)
     val busy = sending || form.state == "starting"
     val editable = form.editable
     NessieCard {
         NessieNotice(session.dev("newSession.description", "computer" to computer))
-        if (choices.hasCatalog) DevStartModels(session, choices, form)
-        DevChoice(session.dev("newSession.folder"), root, roots.map { it to it }, editable) { form.folder = it }
+        if (choices.showChoices) DevStartModels(session, choices, form)
+        if (editable && unavailable.isNotEmpty()) {
+            NessieNotice(session.devWord("newSession.unavailable", unavailable))
+        } else if (editable && missing) {
+            NessieNotice(session.dev("newSession.refused.coding_session_root_unknown", "folder" to root),
+                tone = NessieTone.Warning)
+        }
+        val folders = if (missing && !editable) listOf(root) else roots
+        DevChoice(session.dev("newSession.folder"), root, folders.map { it to it }, editable && roots.isNotEmpty()) {
+            form.folder = it
+        }
         val pathLabel = session.dev("newSession.path")
         val promptLabel = session.dev("newSession.prompt")
         NessieSectionHeader(pathLabel)
@@ -122,8 +138,9 @@ private fun DevStartFields(
         if (form.sendError == "newSession.sendFailed" && attempt != null) {
             NessieButton(session.dev("newSession.retry"), enabled = !busy, onClick = { send(attempt) })
         } else if (editable) {
-            NessieButton(session.dev("newSession.start"), enabled = !busy && !stale && !data.optBoolean("restored") &&
-                root.isNotEmpty() && computer.isNotEmpty() && !choices.invalid && form.prompt.isNotBlank(),
+            val ready = !busy && !stale && !data.optBoolean("restored") && !missing && unavailable.isEmpty()
+            NessieButton(session.dev("newSession.start"),
+                enabled = ready && computer.isNotEmpty() && !choices.invalid && form.prompt.isNotBlank(),
                 onClick = { send(devStartBody(session, computer, root, choices, form)) })
         }
     }
@@ -149,11 +166,18 @@ private fun devStartBody(
 private fun DevStartModels(session: PageSession, choices: DevStartChoices, form: DevStartForm) {
     val editable = form.editable
     val default = "" to session.dev("newSession.providerDefault")
-    if (choices.providers.size > 1) DevChoice(session.dev("newSession.codingAgent"), choices.provider,
-        choices.providers.map { it to DevStartChoices.name(it) }, editable) {
-        form.agent = it
-        form.model = ""
-        form.effort = ""
+    if (choices.providers.size > 1 || choices.providerMissing) {
+        val providers = if (editable) choices.providers else listOf(choices.provider)
+        DevChoice(session.dev("newSession.codingAgent"), choices.provider,
+            providers.map { it to DevStartChoices.name(it) }, editable) {
+            form.agent = it
+            form.model = ""
+            form.effort = ""
+        }
+        if (choices.providerMissing && editable) {
+            NessieNotice(session.dev("newSession.agentMissing", "agent" to DevStartChoices.name(choices.provider)),
+                tone = NessieTone.Warning)
+        }
     }
     val rows = choices.models.filter { it.id != "default" && (it.optBoolean("selectable") || it.id != form.model) }
     val chosen = if (form.model.isNotEmpty() && choices.selected == null) listOf(form.model to form.model)
@@ -170,7 +194,9 @@ private fun DevStartModels(session: PageSession, choices: DevStartChoices, form:
     }
     val about = choices.selected?.text("description").orEmpty()
     if (about.isNotEmpty()) NessieListRow(title = about, subtitleLines = 4)
-    if (choices.invalid) NessieNotice(session.dev(choices.invalidKey), tone = NessieTone.Warning)
+    if (choices.invalid && !choices.providerMissing && editable) {
+        NessieNotice(session.dev(choices.invalidKey), tone = NessieTone.Warning)
+    }
     if (choices.efforts.isNotEmpty() || form.effort.isNotEmpty()) {
         val levels = (choices.efforts + form.effort).filter { it.isNotEmpty() }.distinct()
         DevChoice(session.dev("newSession.effort"), form.effort,

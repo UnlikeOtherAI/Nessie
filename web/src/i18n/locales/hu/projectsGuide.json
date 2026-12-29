@@ -27,7 +27,7 @@
       "A <strong>Projektek</strong> részben válassza az <strong>Új projekt</strong> lehetőséget.",
       "Adjon neki <strong>Nevet</strong>.",
       "Válassza ki a <strong>Láthatóságát</strong>: <strong>Nyilvános</strong> vagy <strong>Védett</strong>. Ezt később is megváltoztathatja.",
-      "Válassza a <strong>Projekt létrehozása</strong> lehetőséget."
+      "Válassza a <strong>Projekt létrehozása</strong> lehetőséget. Mentés közben a mezők zárolva vannak. Ha a mentés sikertelen, módosíthatja a megadott adatokat, és újra próbálkozhat."
     ],
     "after": [
       "Az új projektnek egy táblája van, a <strong>Fő tábla</strong>, a Teendő, Folyamatban, Ellenőrzés és Kész oszlopokkal, valamint a Hiba, Funkció és Epic jegytípusokkal. Ezek bármelyikét átnevezheti vagy megváltoztathatja; lásd: <boards>Táblák és jegyek</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Név, leírás és kép",
     "text": [
-      "A projekt <strong>Nevét</strong>, <strong>Leírását</strong> vagy <strong>Projektképét</strong> a <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatja. A <strong>Projektek</strong> listában a projekt sorának menüje ugyanezt az oldalt nyitja meg, <strong>Projektbeállítások</strong> néven. A változások a módosítás közben mentődnek."
+      "A projekt <strong>Nevét</strong>, <strong>Leírását</strong> vagy <strong>Projektképét</strong> a <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatja. A <strong>Projektek</strong> listában a projekt sorának menüje ugyanezt az oldalt nyitja meg, <strong>Projektbeállítások</strong> néven. A változások a módosítás közben mentődnek.",
+      "A webes felületen az <strong>Újra</strong> gomb csak a projekt még nem mentett módosításait küldi el újra."
     ],
     "steps": [
       "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> részét.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Projekt archiválása",
     "steps": [
-      "A <strong>Projektek</strong> részben nyissa meg a projekt sorának menüjét.",
+      "A <strong>Projektek</strong> részben nyissa meg a projekt sorának menüjét. A projektet csak a projekt tagjai és a szervezet rendszergazdái archiválhatják vagy állíthatják vissza.",
       "Válassza a <strong>Projekt archiválása</strong> lehetőséget, majd erősítse meg a <strong>Projekt archiválása</strong> gombbal."
     ],
     "after": [
-      "Egy archivált projekt a lista alján lévő <strong>Archivált projektek</strong> közé kerül. Minden benne lévő még olvasható, de senki sem szerkesztheti, és nem adhat hozzá dokumentumot, táblát vagy irányítópultot; az irányítópultjai megtartják az adataikat. Visszaállításhoz nyissa meg a sorának menüjét ott, és válassza a <strong>Visszaállítás</strong> lehetőséget."
+      "Egy archivált projekt a lista alján lévő <strong>Archivált projektek</strong> közé kerül. Minden benne lévő még olvasható, de senki sem szerkesztheti, és nem adhat hozzá dokumentumot, táblát vagy irányítópultot; az irányítópultjai megtartják az adataikat. Visszaállításhoz nyissa meg a sorának menüjét ott, és válassza a <strong>Visszaállítás</strong> lehetőséget. Miután a Nessie megerősítette a módosítást, akkor sem kell megismételnie, ha a projektlista frissítése sikertelen."
     ]
   },
   "delete": {

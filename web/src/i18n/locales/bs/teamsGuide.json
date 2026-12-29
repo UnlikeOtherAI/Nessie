@@ -86,7 +86,8 @@
   "calls": {
     "title": "Izaberite gdje se pozivi tima otvaraju",
     "text": [
-      "Pod <strong>Pozivi</strong> na kartici <strong>Opšte</strong> tima izaberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ili <strong>Microsoft Teams</strong>. Pružalac koji nije podešen za vaš Nessie ne može se izabrati. Pogledajte <calls>Pozivi</calls>."
+      "Pod <strong>Pozivi</strong> na kartici <strong>Opšte</strong> tima izaberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ili <strong>Microsoft Teams</strong>. Pružalac koji nije podešen za vaš Nessie ne može se izabrati. Pogledajte <calls>Pozivi</calls>.",
+      "Ako sačuvana usluga više nije dostupna, odaberite dostupnu uslugu prije sljedećeg poziva."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Tajne</strong>: <strong>Dostupni ključevi</strong>."
     ],
     "after": [
-      "Siva linija kaže ko može otvoriti to podešavanje."
+      "Siva linija kaže ko može otvoriti to podešavanje. Vremenska zona otvara profil organizacije s podrazumijevanim vremenskim zonama za organizaciju i trenutni tim."
     ]
   },
   "profile": {

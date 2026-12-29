@@ -33,11 +33,14 @@ struct NativeRunActionCard: View {
       defer { busy = false }
       do {
         try await api.get("/api/v1/agents/runs/" + run + (kind == .continueRun ? "/continue" : "/restart"), "POST", [:])
-        done = true
-        changed()
       } catch {
-        problem = error.localizedDescription
+        guard kind == .continueRun, (error as? ChatFailure)?.code == "RUN_CHECKPOINT_CONSUMED" else {
+          problem = error.localizedDescription
+          return
+        }
       }
+      done = true
+      changed()
     }
   }
 

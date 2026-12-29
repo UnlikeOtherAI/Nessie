@@ -78,9 +78,9 @@
   "fields": {
     "title": "Decide qué datos rellena cada persona",
     "text": [
-      "Debajo de <strong>Campos de la firma</strong> en la misma pestaña, añade un campo, como un número de móvil, con <strong>Añadir campo</strong>. <strong>Orden</strong> y <strong>Teléfono</strong> ya están para empezar. Pon al campo el nombre de la pregunta que contestará cada persona.",
+      "Debajo de <strong>Campos de la firma</strong> en la misma pestaña, añade un campo, como un número de móvil, con <strong>Añadir campo</strong>. <strong>Orden</strong> y <strong>Teléfono</strong> ya están para empezar. Pon al campo el nombre de la pregunta que contestará cada persona. Si el código ya está en uso, elige otro nombre. Al cambiar el nombre de un campo, se conservan su código y todas las respuestas.",
       "Nessie rellena <code>{EMAIL}</code> con la dirección desde la que se envía el correo. Cada persona escribe los demás campos en <strong>Tus ajustes</strong> › <strong>Perfil</strong>. Una línea cuyos campos están vacíos se omite.",
-      "Por ahora, <code>{FULL_NAME}</code> queda vacío cuando una persona firma su propio correo en una organización que inicia sesión con inicio de sesión único, así que añade un campo propio para el nombre."
+      "<code>{FULL_NAME}</code> muestra el nombre actual del perfil del remitente. Si Nessie no puede leerlo, el campo queda en blanco."
     ],
     "after": [
       "Eliminar un campo también borra las respuestas de todos a ese campo. No se puede deshacer."

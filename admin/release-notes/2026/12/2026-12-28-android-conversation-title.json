@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Rename the conversation you see",
+  "changes": [
+    "Rename starts with the title shown in the conversation, including translated names. Save becomes available when you enter a different name within the 80-character limit.",
+    "If saving fails, you can correct the name or try again in the same sheet."
+  ]
+}

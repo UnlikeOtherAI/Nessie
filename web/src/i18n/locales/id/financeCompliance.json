@@ -37,6 +37,9 @@
       "Isi <strong>Entitas bisnis</strong>, <strong>Judul</strong>, <strong>Otoritas</strong>, dan <strong>Tanggal jatuh tempo</strong>. Pilih <strong>Kategori</strong>, <strong>Format ekspor</strong>, dan <strong>Siklus</strong>, lalu tambahkan catatan jika perlu.",
       "Di <strong>Hari pengingat sebelumnya (dipisah koma)</strong>, biarkan 30, 14, 7, 3, 1, atau masukkan hingga 12 angka dari 0 sampai 365.",
       "Pilih <strong>Simpan tenggat</strong>."
+    ],
+    "after": [
+      "Jika Nessie tidak dapat memastikan bahwa data sudah tersimpan, periksa daftar sebelum mencoba lagi. Membatalkan akan menghapus isian formulir dan peringatan."
     ]
   },
   "adjust": {

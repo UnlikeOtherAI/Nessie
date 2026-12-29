@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jeśli szkic mówi, że wysłanie udostępni dokument lub wideo z <strong>Dokumentów</strong>, wysłanie lub zaplanowanie utworzy link, który może otworzyć każdy. Aby go wyłączyć, otwórz <publicDocument>ustawienia udostępniania dokumentu</publicDocument> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>.",
+      "Jeśli plik uniemożliwia wysłanie wiadomości, usuń go z wersji roboczej. Nessie ponownie sprawdzi pozostałe pliki.",
       "Właściciel lub administrator organizacji tworzy podpis firmowy, a ty uzupełniasz swoje dane: zobacz <emailAddresses>Ustaw firmowe adresy e-mail i podpisy</emailAddresses>.",
       "Jeśli brakuje potwierdzenia dostarczenia, przed napisaniem kolejnej wiadomości sprawdź folder wysłanych u dostawcy poczty.",
       "Jeśli nie można bezpiecznie edytować wersji roboczej lub zmiana nie została potwierdzona, sprawdź ją w Gmailu przed napisaniem nowej wiadomości.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendarze obok rozmów",
     "items": [
-      "Otwórz <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Są tam <strong>Twoje dni</strong>, <strong>Zespół</strong> i <strong>Zmiany</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników.",
-      "Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor.",
+      "Otwórz <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Są tam <strong>Twoje dni</strong>, <strong>Zespół</strong> i <strong>Zmiany</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników. Nowe wydarzenia i zmiany zaczynają się w wybranym dniu. W widoku tygodnia i na liście używana jest dzisiejsza data, jeśli ją widać, a w przeciwnym razie pierwszy widoczny dzień.",
+      "W wersji internetowej wolne terminy pojawiają się, gdy Nessie sprawdzi dostępność wybranych osób w podanych dniach. Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor. Planując spotkanie, poczekaj na wczytanie adresów członków zespołu. Następnie sprawdź listę gości i dodaj brakujące adresy.",
       "Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń."
     ]
   },

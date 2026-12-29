@@ -10,6 +10,7 @@ import { canModifyProject, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 import { registerProjectArchiveRoutes } from '../src/routes/project-archive.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { projectUpdateRecorder } from './support/project-update-recorder.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -38,7 +39,8 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
     actionContext: { requestId: randomUUID() } })
   const viewer = { organizationId: organization.id, teamId: team.id, userId: owner.id, isOrganizationAdmin: false }
   const app = Fastify()
-  registerProjectArchiveRoutes(app, { prisma, requireActorContext: actor } as unknown as RouteDeps)
+  const updates = projectUpdateRecorder(organization.id, team.id)
+  registerProjectArchiveRoutes(app, { prisma, realtimeHub: updates.realtimeHub, requireActorContext: actor } as unknown as RouteDeps)
   const call = (action: string) => app.inject({ method: 'POST', url: `/api/v1/tasks/projects/${project.id}/${action}` })
   try {
     const source = await prisma.dashboardDataSource.create({ data: { organizationId: organization.id, teamId: team.id,
@@ -75,6 +77,7 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
         rows: [{ value: id === attachment.id ? 10 : 20 }], fetchedAt: new Date().toISOString() }),
     }, { now })
     assert.equal((await call('archive')).statusCode, 404, 'an outsider cannot archive the project')
+    updates.assertProjects()
     userId = owner.id
     let releaseWrite!: () => void
     let announceWrite!: () => void
@@ -102,7 +105,10 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
     await writer
     const archived = await archiving
     assert.equal(archived.statusCode, 200, archived.body)
+    updates.assertProjects(project.id)
     assert.ok(archived.json().data.archivedAt)
+    assert.equal(archived.json().data.viewerCanManageArchive, true)
+    assert.equal(archived.json().data.viewerCanWrite, false)
     const documents = await ensureProjectDocumentsSpace(prisma, { organizationId: organization.id,
       projectId: project.id, actorId: owner.id })
     assert.equal(documents.created, false, 'a first visit to archived Docs reads its existing folder')
@@ -126,8 +132,13 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
     assert.equal((await call('archive')).json().data.archivedAt, archived.json().data.archivedAt, 'archive is idempotent')
     userId = outsider.id
     assert.equal((await call('restore')).statusCode, 404)
+    updates.assertProjects(project.id, project.id)
     userId = owner.id
-    assert.equal((await call('restore')).statusCode, 200)
+    const restored = await call('restore')
+    assert.equal(restored.statusCode, 200, restored.body)
+    updates.assertProjects(project.id, project.id, project.id)
+    assert.equal(restored.json().data.viewerCanManageArchive, true)
+    assert.equal(restored.json().data.viewerCanWrite, true)
     assert.equal(await canModifyProject(prisma, viewer, project.id), true)
     assert.equal((await prisma.dashboardWidget.findUniqueOrThrow({ where: { id: widget.id } }))
       .archivedProjectDatasetId, null)

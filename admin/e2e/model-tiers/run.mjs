@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkProfileRecovery } from './profiles.mjs'
 
 /**
  * Model levels, places, who can choose a level and Thinking, in the real
@@ -26,7 +27,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * At 1280 and 390 px. Pure fixture: no API, no database.
  */
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/model-tiers')
+const screenshots = resolve(process.env.NESSIE_MODEL_TIERS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'model-tiers')
 const shots = []
 const shoot = async (target, name) => {
   // A selection pill or a popover is still sliding in for a moment after it is drawn.
@@ -100,7 +101,60 @@ try {
     const global = anywhere.getByTestId('tier-plan-global')
     await modelField(global.getByTestId('tier-plan-global-tier-ultra')).click()
     await anywhere.getByRole('listbox').getByText('Phi-5', { exact: false }).first().waitFor()
+    await anywhere.keyboard.press('Escape')
+
+    // Each provider offers the same display name and model id. The option
+    // itself must be unambiguous when moving past the provider headings.
+    const low = global.getByRole('combobox', { name: 'Choose a model · Low', exact: true })
+    await low.click()
+    await low.fill('Terra')
+    assert.equal(await low.inputValue(), 'Terra', 'a shorter replacement searches immediately')
+    const choicesByProvider = anywhere.getByRole('listbox')
+    await choicesByProvider.getByRole('option', { name: /GPT-6.1 Terra/ }).first().waitFor()
+    assert.equal(await choicesByProvider.getByRole('option', { name: /Claude Haiku/ }).count(), 0)
+    await low.press('Escape')
+    assert.equal(await low.inputValue(), 'Claude Haiku 5.5', 'closing the search keeps the selected model')
+    assert.deepEqual(await writesOf(anywhere), [])
+    await low.fill('Claude')
+    assert.equal(await low.inputValue(), 'Claude', 'replacing the name with its prefix is a search too')
+    const haiku = (provider) => choicesByProvider.getByRole('option', {
+      name: `Claude Haiku 5.5 · ${provider} · claude-haiku-5-5`, exact: true,
+    })
+    for (const provider of ['Anthropic', 'Anthropic (United States)', 'Amazon Bedrock']) {
+      await haiku(provider).waitFor()
+    }
+    await haiku('Amazon Bedrock').click()
+    await countWrites(anywhere, 1)
+    const chosen = (await writesOf(anywhere))[0].body.value.ladders.global.find((entry) => entry.tier === 'low')
+    assert.equal(chosen.model, 'claude-haiku-5-5')
+    assert.equal(chosen.provider, 'bedrock-eu')
+    const description = await low.getAttribute('aria-describedby')
+    assert.ok(description)
+    assert.match(await anywhere.locator(`#${description}`).innerText(), /Amazon Bedrock/)
     await anywhere.close()
+
+    // The model id is not unique. Both disclosure states and the separate
+    // Test action identify the provider even when its column folds on a phone.
+    const catalogue = await open('scenario=plan&tab=models')
+    const models = catalogue.getByRole('table', { name: 'Models', exact: true })
+    const action = (name) => models.getByRole('button', { name, exact: true })
+    const providers = [['Anthropic', 'anthropic'], ['Anthropic (United States)', 'anthropic-us'],
+      ['Amazon Bedrock', 'bedrock-eu']]
+    for (const [provider, id] of providers) {
+      const target = `claude-haiku-5-5 · ${provider}`
+      await action(`Test · ${target}`).waitFor()
+      await action(`Show prices and details for ${target}`).click()
+      const hide = action(`Hide prices and details for ${target}`)
+      assert.equal(await hide.getAttribute('aria-expanded'), 'true')
+      const details = await hide.getAttribute('aria-controls')
+      assert.ok(details)
+      await catalogue.locator(`[id="${details}"]`).getByText(id, { exact: true }).waitFor()
+    }
+    for (const [provider] of providers) {
+      await action(`Hide prices and details for claude-haiku-5-5 · ${provider}`).click()
+    }
+    assert.deepEqual(await writesOf(catalogue), [])
+    await catalogue.close()
 
     // Admin › AI models, wired: a place for the organisation, asked first, then sent.
     const org = await open('scenario=residency')
@@ -110,19 +164,25 @@ try {
       ['global', 'us', 'eu'])
     await org.getByTestId('models-residency-not-chosen').waitFor()
     await shoot(org, `${viewport.name}-residency-organisation`)
-    await choices.getByText('United States only', { exact: true }).click()
+    // The radio covers its whole card, including the text and price tag.
+    const us = choices.getByRole('radio', { name: /^United States only\b/ })
+    assert.equal(await us.isEnabled(), true)
+    await us.click()
     await org.getByRole('dialog').getByRole('button', { exact: true, name: 'Cancel' }).click()
     assert.deepEqual(await writesOf(org), [], 'Cancel sends nothing')
-    await choices.getByText('United States only', { exact: true }).click()
+    assert.equal(await choices.getByRole('radio', { name: /^Anywhere\b/ }).isChecked(), true)
+    await us.click()
     await org.getByRole('dialog').getByRole('button', { exact: true, name: 'Use United States only' }).click()
     await org.getByText('United States only now applies. Each agent changes on its next run.').waitFor()
+    assert.equal(await us.isChecked(), true)
     // The switch, and one level's access, each through their own route.
     await org.getByRole('switch', { name: 'Require these settings for every team' }).click()
-    await countWrites(org, 2)
+    await org.getByTestId('models-team-residency-required').waitFor()
+    assert.equal(await org.getByTestId('models-team-residency').count(), 0)
     await org.getByRole('switch', { name: 'Require these settings for every team' }).click()
-    await countWrites(org, 3)
+    await org.getByTestId('models-team-residency').waitFor()
     await org.getByLabel('Who can choose Max in the organisation').selectOption('admins')
-    await countWrites(org, 4)
+    await org.getByText('Max: Admins only.', { exact: true }).waitFor()
     await org.getByLabel('Who can choose Low in Studio').selectOption('admins')
     await countWrites(org, 5)
     assert.deepEqual(await writesOf(org), [
@@ -137,20 +197,32 @@ try {
     await org.close()
 
     // The team's own place, and back to following the organisation.
-    const team = await open('scenario=residency&org=us')
+    const team = await open('scenario=residency&org=us&viewer=teamAdmin&without=global')
     const teamChoices = team.getByTestId('models-team-residency')
     await teamChoices.waitFor({ timeout: 60_000 })
-    await teamChoices.getByText('European Union only', { exact: true }).click()
+    assert.equal(await team.getByTestId('models-residency').count(), 0)
+    assert.equal(await team.getByLabel(/Who can choose .* in the organisation/).count(), 0)
+    assert.equal(await team.getByRole('switch').count(), 0)
+    assert.equal(await teamChoices.getByRole('radio', { name: /^Anywhere\b/ }).isDisabled(), true)
+    await teamChoices.getByRole('radio', { name: /^European Union only\b/ }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Use European Union only' }).click()
-    await countWrites(team, 1)
-    await teamChoices.getByText('Follow the organisation (United States only)', { exact: true }).click()
+    await teamChoices.getByRole('radio', { checked: true, name: /^European Union only\b/ }).waitFor()
+    await teamChoices.getByRole('radio', { name: /^Follow the organisation \(United States only\)/ }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Follow the organisation' }).click()
-    await countWrites(team, 2)
+    await teamChoices.getByRole('radio', { checked: true, name: /^Follow the organisation\b/ }).waitFor()
     assert.deepEqual((await writesOf(team)).map((write) => write.body), [
       { scope: 'team', teamId: TEAM_ID, value: 'eu' },
       { scope: 'team', teamId: TEAM_ID, value: null },
     ])
     await team.close()
+
+    const locked = await open('scenario=residency&org=us&viewer=teamAdmin&required=1')
+    await locked.getByTestId('models-team-residency-required').waitFor({ timeout: 60_000 })
+    assert.equal(await locked.getByRole('radio').count(), 0)
+    assert.equal(await locked.getByRole('switch').count(), 0)
+    assert.equal(await locked.getByLabel(/Who can choose/).count(), 0)
+    assert.deepEqual(await writesOf(locked), [])
+    await locked.close()
 
     // A member's read is refused: they are shown what their team is offered, and whom to ask.
     const member = await open('scenario=residency&org=eu&viewer=reader&access=ultra:admins')
@@ -161,8 +233,58 @@ try {
     await member.getByTestId('models-level-ultra').getByText('Only admins can choose this level.').waitFor()
     assert.equal(await member.getByRole('radio').count(), 0)
     assert.equal(await member.getByRole('switch').count(), 0)
+    assert.equal(await member.getByLabel(/Who can choose/).count(), 0)
+    assert.deepEqual(await writesOf(member), [])
     await shoot(member, `${viewport.name}-residency-reader`)
     await member.close()
+
+    // Only the failed query is retried. A member still has read-only access after the 403.
+    for (const [viewer, readError] of [['teamAdmin', 'residency'], ['reader', 'levels']]) {
+      const page = await open(`scenario=residency&org=eu&viewer=${viewer}&readError=${readError}&holdRetry=1`)
+      const retry = page.getByRole('alert').getByRole('button', { name: 'Retry' })
+      await retry.waitFor({ timeout: 60_000 })
+      assert.equal(await page.getByRole('radio').count(), 0)
+      await retry.click()
+      await page.waitForFunction(() => window.__modelTiersFixture.releaseRetry !== null)
+      await retry.waitFor({ state: 'detached' })
+      assert.equal(await page.getByTestId('models-level-ultra').count(), 0)
+      await page.evaluate(() => window.__modelTiersFixture.releaseRetry())
+      await page.getByTestId('models-level-ultra').waitFor()
+      assert.equal(await retry.count(), 0)
+      const reads = await page.evaluate(() => window.__modelTiersFixture.modelReads)
+      if (viewer === 'reader') {
+        assert.deepEqual(reads, { residency: 1, levels: 2 })
+        await page.getByTestId('models-residency-in-force').getByText(/Studio runs in European Union only/).waitFor()
+        assert.equal(await page.getByRole('radio').count(), 0)
+        assert.equal(await page.getByLabel(/Who can choose/).count(), 0)
+      } else {
+        assert.deepEqual(reads, { residency: 2, levels: 0 })
+        await page.getByTestId('models-team-residency').waitFor()
+        assert.equal(await page.getByTestId('models-residency').count(), 0)
+      }
+      assert.deepEqual(await writesOf(page), [])
+      await page.close()
+    }
+
+    // A successful save followed by a failed refresh cannot leave the old region selected.
+    const refresh = await open('scenario=residency&readError=refresh')
+    const region = refresh.getByTestId('models-residency')
+    await region.waitFor({ timeout: 60_000 })
+    const unitedStates = region.getByRole('radio', { name: /^United States only\b/ })
+    await unitedStates.click()
+    await refresh.getByRole('dialog').getByRole('button', { name: 'Use United States only', exact: true }).click()
+    const recover = refresh.getByRole('alert').getByRole('button', { name: 'Retry' })
+    await recover.waitFor()
+    assert.equal(await region.count(), 0)
+    await recover.click()
+    await unitedStates.waitFor()
+    assert.equal(await unitedStates.isChecked(), true)
+    assert.deepEqual(await writesOf(refresh), [
+      { body: { scope: 'organization', value: 'us' }, path: '/api/v1/inference/residency' },
+    ])
+    await refresh.close()
+
+    await checkProfileRecovery(open, viewport.name, writesOf)
 
     // The agent's model field: an admin-only level is listed, disabled, with the reason.
     const picker = await open('scenario=picker&org=eu&access=ultra:admins')

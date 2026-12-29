@@ -138,6 +138,7 @@
     ],
     "after": [
       "Dacă ciorna spune că trimiterea va partaja un document sau un videoclip din <strong>Documente</strong>, trimiterea sau programarea creează un link pe care îl poate deschide oricine. Ca să dezactivați acest link, deschideți <publicDocument>setările de partajare ale documentului</publicDocument> și dezactivați <strong>Oricine are linkul poate vedea</strong>.",
+      "Dacă un fișier împiedică trimiterea e-mailului, eliminați-l din schiță. Nessie va verifica din nou celelalte fișiere.",
       "Un proprietar sau administrator al organizației scrie semnătura companiei, iar dvs. completați propriile date: vedeți <emailAddresses>Configurarea adreselor de e-mail ale companiei și a semnăturilor</emailAddresses>.",
       "Dacă livrarea nu este confirmată, verifică mesajele trimise în serviciul tău de e-mail înainte de a scrie alt mesaj.",
       "Dacă nu poți edita schița în siguranță sau modificarea nu este confirmată, verifică schița în Gmail înainte de a începe un e-mail nou.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Calendare lângă conversațiile dvs.",
     "items": [
-      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>, unde găsiți <strong>Zilele dvs.</strong>, <strong>Echipa</strong> și <strong>Ture</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții.",
-      "Sub calendar, o listă explică ce înseamnă fiecare culoare.",
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>, unde găsiți <strong>Zilele dvs.</strong>, <strong>Echipa</strong> și <strong>Ture</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții. Evenimentele și turele noi încep în ziua selectată. În vizualizarea săptămânală și în listă se folosește ziua de azi dacă este vizibilă, altfel prima zi afișată.",
+      "În versiunea web, intervalele libere apar după ce Nessie verifică disponibilitatea persoanelor alese pentru datele selectate. Sub calendar, o listă explică ce înseamnă fiecare culoare. Când programați o întâlnire, așteptați să se încarce adresele colegilor de echipă. Apoi verificați invitații și adăugați adresele care lipsesc.",
       "Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile."
     ]
   },

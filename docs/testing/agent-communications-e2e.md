@@ -18,7 +18,57 @@ The evaluation checks desktop and 390px phone layouts, full brief and result
 text with separate sender attribution, Copy without mutation controls,
 server search, two recipients for one topic, Show more, Back, denied detail without message content,
 recoverable list failure and an empty withheld page whose next page remains
-reachable. View the captured exchange and denial screenshots before delivery.
+reachable. In both the conversation browser and the Activity list
+(`?activity`), the next exchange page fails once. Confirm Try again reuses the
+same cursor, the earlier rows stay visible, and a 403 removes them. View the
+captured exchange, retry and denial screenshots before delivery.
+
+## Ongoing and communication retries
+
+The following URLs answer API reads entirely inside the fixture and reject
+writes. Use `/e2e/agent-communications/index.html` on the central UI.
+
+- With `?sample=retry`, choose Show more below October timetable. Expect
+  one Try again, October still visible and the exchange still readable.
+  Leave it through a 20-second refresh. Try again stays available and
+  loads September once.
+- With `?sample=withheld`, the first page has a cursor but no visible row.
+  Show more and Try again must still reach September.
+  The browser journey adds `&holdPoll` to pause a first-page refresh before
+  each press. Each press must request the older cursor immediately. Releasing
+  the refresh must leave exactly one September row after the retry.
+- With `?sample=refused`, the older read returns 403. Hide October, keep
+  the exchange, then recheck the first page before requesting older rows.
+  With `?sample=refused-refresh` the first refresh after the refusal fails
+  too, even if the page already refreshed before Show more. October must
+  stay hidden through that failure until a successful first-page read.
+- With `?activity&sample=detail`, open Compare the timetables. Retry the
+  failed detail or let the 15-second refresh load the two messages.
+  No send control appears.
+
+## Helpers in Activity
+
+The agent page journey (`test:e2e:agent-page`) checks the independent helper
+list alongside conversations, failures and the tool log. In the Agent Setup
+fixture, open Activity with `page=1&navigation=1&state=helpers-retry&docs=loading`.
+Leave the tool log open and select **Retry** by the helper error. Expect
+Delivery researcher and Carrier reviewer, each with a single description or
+fallback label. The tool log stays open. A successful empty list hides the
+whole helper section. The `activity-loading` scene holds the request open.
+
+On iOS and Android, use a synthetic agent with the same two helpers. Refuse
+its first `GET /api/v1/agents/:agentId/children`, then retry in Activity.
+Check that the other sections remain available and each helper opens its own
+agent page. Repeat with a successful empty response and expect no helper heading.
+
+## Conversation history
+
+On iOS and Android, use synthetic conversations with an empty first exchange
+page and an older page. Open Advanced → Activity, then Show more. Refuse the
+older page once with a 503, retry and open the older exchange. Repeat in
+conversation history. Change the search before the previous read completes
+and confirm only the new results appear. The iOS `agent-conversations` model
+checks also exercise a session change while an exchange read is outstanding.
 
 Integrated verification also needs persisted specialist and peer assignments,
 visible updates and ordinary conversations in distinct authorized rooms. Check

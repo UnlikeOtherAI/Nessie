@@ -70,6 +70,7 @@ export const SpreadsheetActionBar = ({
       pressed: filterOpen,
       ref: filterButtonRef,
       title: t('filterRowsByColumn'),
+      writeOnly: true,
     },
     {
       icon: 'search',
@@ -90,7 +91,7 @@ export const SpreadsheetActionBar = ({
       icon: 'history',
       id: 'history',
       label: t('history'),
-      title: t('versionsAndRestore'),
+      title: canWrite ? t('versionsAndRestore') : t('versionHistory'),
     },
     { icon: 'download', id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
     ...(showFormatToggle
@@ -107,7 +108,7 @@ export const SpreadsheetActionBar = ({
       id: 'fullscreen',
       label: fullscreen ? t('exitFullscreen') : t('fullscreen'),
       pressed: fullscreen,
-      title: t('fillWindowWithGrid'),
+      title: fullscreen ? t('exitFullscreen') : t('fillWindowWithGrid'),
     },
   ]
 

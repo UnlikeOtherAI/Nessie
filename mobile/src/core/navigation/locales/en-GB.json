@@ -63,6 +63,16 @@
     "people": "People",
     "expandPeople": "Show lifecycle stages",
     "collapsePeople": "Hide lifecycle stages",
+    "stageStatus": {
+      "notConfigured": "Customer records are not set up for this team yet.",
+      "empty": "No lifecycle stages are set up yet.",
+      "needsTeam": "Choose a team to see its lifecycle stages",
+      "loading": "Loading lifecycle stages…",
+      "error": "Lifecycle stages could not be loaded.",
+      "refreshFailed": "Couldn’t refresh stages.",
+      "denied": "You don’t have access to these stages.",
+      "retry": "Retry"
+    },
     "reorderMailbox": "Move {{label}}",
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
     "moveUp": "Move up",

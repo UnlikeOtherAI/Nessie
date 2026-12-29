@@ -1,4 +1,8 @@
 {
+  "contactLists": {
+    "loading": "Cargando las listas de contactos…",
+    "loadFailed": "No se han podido cargar las listas de contactos."
+  },
   "phoneShare": {
     "sms": "Todos en {{team}} podrán leer los nuevos SMS de {{number}} y responder. También verán los mensajes anteriores de remitentes externos verificados y las respuestas del asistente, incluidos los horarios disponibles que haya compartido. El equipo pagará las respuestas.",
     "funding": "Configura los créditos de prepago y autoriza el gasto del agente que responde por el equipo en Administración › Números de teléfono. Después, vuelve a intentarlo.",
@@ -481,6 +485,8 @@
     "reorderCancelled": "Movimiento de {{label}} cancelado.",
     "expandPeople": "Mostrar etapas del ciclo de vida",
     "collapsePeople": "Ocultar etapas del ciclo de vida",
+    "noCustomerRecords": "Las fichas de clientes todavía no están configuradas para este equipo.",
+    "noRecordStages": "Aún no hay etapas del ciclo de vida configuradas.",
     "addContacts": "Añadir contactos",
     "newList": "Lista nueva",
     "contactsMenu": "Añadir a Contactos",

@@ -27,7 +27,8 @@
         "<strong>Lista</strong> — jeden folder naraz, z datą modyfikacji, rozmiarem i rodzajem każdej pozycji."
       ],
       "after": [
-        "Aby otworzyć dokument z drzewa dokumentów lub z menu <strong>Dokumenty</strong> projektu, kliknij lub dotknij go raz.",
+        "Aby otworzyć dokument z drzewa dokumentów lub z menu <strong>Dokumenty</strong> projektu, kliknij lub dotknij go raz. Wybierz folder nad tytułem dokumentu, aby zobaczyć jego zawartość.",
+        "Kliknij prawym przyciskiem myszy folder w pierwszej kolumnie lub naciśnij go i przytrzymaj, aby otworzyć jego menu. Aby odświeżyć kolumnę, kliknij prawym przyciskiem myszy puste miejsce w tej kolumnie.",
         "<strong>Sortuj</strong> porządkuje folder według nazwy, daty modyfikacji, daty utworzenia, rozmiaru albo rodzaju. Pasek na dole liczy, co jest w folderze, i pokazuje, ile miejsca na dane zajmuje twoja organizacja."
       ]
     },
@@ -49,7 +50,7 @@
         "Przeczytaj szczegóły. Naciśnij ścieżkę obok <strong>Gdzie</strong>, aby przejść do tego folderu, albo naciśnij <strong>Share</strong>, aby zmienić, kto ma dostęp."
       ],
       "items": [
-        "<strong>Rodzaj</strong>, <strong>Rozmiar</strong>, <strong>Utworzono</strong> i <strong>Zmodyfikowano</strong> opisują pozycję. Folder pokazuje też, co <strong>Zawiera</strong>.",
+        "<strong>Rodzaj</strong>, <strong>Rozmiar</strong>, <strong>Utworzono</strong> i <strong>Zmodyfikowano</strong> opisują pozycję. Folder pokazuje też, co <strong>Zawiera</strong>. Jeśli folder jest powiązany ze zgłoszeniem, możesz je tutaj otworzyć.",
         "<strong>Na dysku</strong> pojawia się, gdy pozycja zajmuje więcej miejsca niż jej rozmiar, na przykład dlatego, że zachowano wcześniejsze wersje.",
         "<strong>Udostępnianie</strong> mówi prostym językiem, kto to widzi.",
         "<strong>Szukaj</strong> pokazuje <strong>Searchable</strong>, <strong>Indeksowanie…</strong> albo <strong>Przygotowywanie wyszukiwania…</strong>. Dla folderu liczy, ile elementów jest przeszukiwalnych, ile jest jeszcze indeksowanych, a ile nie jest zindeksowanych.",
@@ -61,7 +62,7 @@
       "title": "Ostatnie, Udostępnione mi, Moje dokumenty, Tabele, Agenci i przestrzenie",
       "items": [
         "<strong>Ostatnie</strong> — to, co ty i twój zespół edytowaliście najnowszego, od najnowszego.",
-        "<strong>Udostępnione mi</strong> — dokumenty, które inne osoby udostępniły ci bezpośrednio. Obok liczba je zlicza.",
+        "<strong>Udostępnione mi</strong> — dokumenty, które inne osoby udostępniły ci bezpośrednio. Obok liczba je zlicza. W sekcjach Ostatnie i Udostępnione mi kliknij element prawym przyciskiem myszy lub naciśnij go i przytrzymaj, aby zobaczyć dostępne działania i historię wersji bez opuszczania listy.",
         "<strong>Moje dokumenty</strong> — twoje własne dokumenty. Widzisz je tylko ty i osoby, którym je udostępnisz.",
         "<strong>Tabele</strong> — listy twojego zespołu z kolumną na każdą informację, trzymane osobno od folderów. Zobacz <tables>tabele</tables>.",
         "<strong>Projekty</strong> — jeden folder dla każdego projektu, w którym jesteś. Widzi go każdy członek projektu. Właściciele i administratorzy organizacji mogą też czytać foldery projektów w wybranym zespole bez dołączania do projektu.",
@@ -77,7 +78,7 @@
       "steps": [
         "Otwórz Dokumenty i wybierz <strong>Nowy</strong> → <strong>Przestrzeń…</strong> albo naciśnij <strong>+</strong> obok <strong>Przestrzenie</strong> w drzewie.",
         "Nadaj jej <strong>Nazwę</strong>.",
-        "Wybierz jego <strong>Widoczność</strong>. <strong>Organizacja</strong> udostępnia go wszystkim w zespole, a <strong>Projekt</strong> wszystkim w jednym projekcie. Przestrzenie <strong>Prywatne</strong> i <strong>Kanał</strong> są otwarte tylko dla ciebie oraz dla osób i agentów, których dodasz. Przestrzeń <strong>Zespół</strong> otwiera się też agentom, które pracują w kanałach zespołu.",
+        "Wybierz jego <strong>Widoczność</strong>. <strong>Organizacja</strong> udostępnia go wszystkim w zespole, a <strong>Projekt</strong> wszystkim w jednym projekcie. Przestrzenie <strong>Prywatne</strong> i <strong>Kanał</strong> są otwarte tylko dla ciebie oraz dla osób i agentów, których dodasz. Przestrzeń <strong>Zespół</strong> otwiera się też agentom, które pracują w kanałach zespołu. Jeśli wybierzesz widoczność Projekt, wskaż projekt, którego członkowie mają uzyskać dostęp.",
         "Zaznacz te <strong>Agenty</strong>, które mogą w niej czytać i zapisywać.",
         "Naciśnij <strong>Utwórz przestrzeń</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Zmień, kto jest w przestrzeni",
       "text": [
-        "Otwórz przestrzeń i naciśnij <strong>Udostępnianie i ustawienia</strong> (przycisk z suwakami na pasku narzędzi) albo wybierz <strong>Udostępnianie i ustawienia…</strong> z jej menu. Tam zmienisz jej nazwę, opis i widoczność, dodasz lub usuniesz <strong>Osoby z dostępem</strong> i <strong>Agentów z dostępem</strong> oraz włączysz <strong>Ogranicz edycję</strong>, tak aby tylko wymienione osoby mogły cokolwiek zmieniać; wszyscy inni nadal mogą czytać. Każda zmiana zapisuje się w trakcie."
+        "Otwórz przestrzeń i naciśnij <strong>Udostępnianie i ustawienia</strong> (przycisk z suwakami na pasku narzędzi) albo wybierz <strong>Udostępnianie i ustawienia…</strong> z jej menu. Tam zmienisz jej nazwę, opis i widoczność, dodasz lub usuniesz <strong>Osoby z dostępem</strong> i <strong>Agentów z dostępem</strong> oraz włączysz <strong>Ogranicz edycję</strong>, tak aby tylko wymienione osoby mogły cokolwiek zmieniać; wszyscy inni nadal mogą czytać. Każda zmiana zapisuje się w trakcie. W drzewie zmiany dotyczą przestrzeni, której menu zostało otwarte, nawet jeśli przeglądasz inną przestrzeń.",
+        "Jeśli zmiana dostępu się nie powiedzie, wróci poprzednie ustawienie. Możesz ponowić tę samą zmianę. Jeśli lista osób lub agentów się nie wczyta, możesz ponownie wczytać tylko tę listę.",
+        "Jeśli możesz edytować przestrzeń, wybierz <strong>Usuń</strong> w jej menu. Przed potwierdzeniem sprawdź nazwę folderu. Przestrzeń wraz z całą zawartością zniknie z Dokumentów u wszystkich osób, które miały do niej dostęp."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Wpisz tytuł. Nowy dokument otwiera się w edytorze; spreadsheet otwiera się gotowy do użycia. W przypadku strony internetowej lub makiety napisz zamiast tego, do czego ma służyć."
       ],
       "after": [
-        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują.",
+        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują. Jeśli nie uda się utworzyć folderu, jego nazwa pozostanie w polu. Możesz spróbować ponownie lub anulować.",
         "Tabela nie jest przechowywana w folderze: otwiera się w <strong>Tabelach</strong>, a tabela utworzona w folderze projektu należy do tego projektu."
       ]
     },
     "write": {
       "title": "Napisz i opublikuj dokument",
       "steps": [
-        "Otwórz dokument i naciśnij <strong>Edytuj</strong>.",
-        "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania.",
-        "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
+        "Otwórz dokument i naciśnij <strong>Edytuj</strong>. Czytniki ekranu rozpoznają zapisany tekst jako dokument, a edytor jako pole tekstowe.",
+        "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania. Przed zakończeniem edycji wpisz tytuł o długości od 1 do 240 znaków. Komentarz do wersji może mieć do 1000 znaków. Jeśli ktoś inny zapisze dokument wcześniej, poczekaj na wczytanie jego zmian. W razie potrzeby spróbuj ponownie. Tytuł dokumentu zmienia się również w folderze.",
+        "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować. Jeśli ostatni zapis się nie powiedzie, edytor pozostanie otwarty i możesz spróbować ponownie."
       ],
       "items": [
         "Możesz publikować zwykłe dokumenty z sekcji Dokumenty należącego do Ciebie agenta zgodnie z zasadami zatwierdzania w Twojej organizacji. W rozmowie otwórz kartę zatwierdzenia, aby sprawdzić, czy przejrzana wersja została opublikowana. Jeśli dokument się zmienił albo twój dostęp wygasł, karta wyjaśnia, dlaczego publikacja została wstrzymana. Zanim poprosisz o nowy przegląd, sprawdź dokument i swój dostęp.",
         "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
         "<strong>Etykiety.</strong> Wpisz etykiety pod tekstem; przecinek lub spacja zamienia każdą w znacznik, po którym znajdziesz dokumenty.",
-        "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>.",
+        "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>. Naciśnij Esc, aby zamknąć sugestie i zachować wpisany tekst.",
         "<strong>Asystent strony.</strong> Przycisk <strong>Asystent strony</strong> w prawym górnym rogu otwiera agenta obok dokumentu. Czyta dokument, na którym jesteś, i może go za ciebie edytować, tą samą drogą Edytuj i zapisz, której ty używasz."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Pliki spreadsheetów.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się spreadsheetem, który możesz tutaj edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Pliki tekstowe.</strong> Otwórz plik Markdown i naciśnij <strong>Edytuj</strong>, aby go zmienić. Plik HTML otwiera się z kodem i stroną, opisanymi w <websiteCode>kodzie strony</websiteCode>.",
         "<strong>Nowa wersja pliku.</strong> Jeśli edytujesz plik w innej aplikacji, wybierz <strong>Upload new version…</strong> z menu pliku i wybierz poprawiony plik. Jego link i historia wersji pozostają z nim.",
-        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>View archive contents</strong>. <strong>Unarchive</strong> umieszcza jej zawartość w nowym folderze obok. Możesz zachować plik ZIP, aby pobrać go później. Po rozpakowaniu oryginalne archiwum pozostaje na swoim miejscu."
+        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>View archive contents</strong>. <strong>Unarchive</strong> umieszcza jej zawartość w nowym folderze obok. Możesz zachować plik ZIP, aby pobrać go później. Po rozpakowaniu oryginalne archiwum pozostaje na swoim miejscu. Jeśli archiwum się nie wczyta, spróbuj ponownie w tym samym oknie dialogowym."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Śledź badania w pliku Excel wiersz po wierszu",
       "text": [
-        "Wgranie pliku .xlsx przyciskiem <strong>Wgraj…</strong> zamienia go w spreadsheet. Plik Excel, który nadal jest zwykłym plikiem, na przykład zapisany z rozmowy, otwiera się jako <strong>Podgląd skoroszytu</strong>. Wybierz <strong>Arkusz</strong>, albo wpisz numer w <strong>Przejdź do wiersza</strong> i naciśnij <strong>Przejdź</strong>. Oryginalny plik pozostaje bez zmian."
+        "Wgranie pliku .xlsx przyciskiem <strong>Wgraj…</strong> zamienia go w spreadsheet. Plik Excel, który nadal jest zwykłym plikiem, na przykład zapisany z rozmowy, otwiera się jako <strong>Podgląd skoroszytu</strong>. Wybierz <strong>Arkusz</strong>, albo wpisz numer w <strong>Przejdź do wiersza</strong> i naciśnij <strong>Przejdź</strong>. Oryginalny plik pozostaje bez zmian.",
+        "Ponowna próba po przejściowym błędzie ładowania otwiera ten sam arkusz w tym samym wierszu. Możesz przejść do innego wiersza, nawet gdy bieżący zakres jest pusty. Jeśli link prowadzi za ostatni wiersz, naciśnij Poprzednia, aby otworzyć ostatnią stronę."
       ],
       "steps": [
         "Naciśnij <strong>Przetwórz wiersze</strong>, aby utworzyć zadanie wsadowe, które przechodzi przez plik. Zobacz <taskSets>zadania wsadowe</taskSets>.",
-        "Naciśnij <strong>Połącz arkusz postępu</strong> i wybierz spreadsheet, w którym agenci zapisują badania. Jego pierwszy arkusz potrzebuje kolumn <strong>Wiersz źródłowy</strong> i <strong>Status badania</strong> oraz zapisanej wersji. Potrzebujesz uprawnienia do edycji pliku.",
-        "Naciśnij <strong>Odśwież postęp</strong>, aby odczytać najnowszą zapisaną wersję. Podgląd pokazuje status przy każdym wierszu."
+        "Naciśnij <strong>Połącz arkusz postępu</strong> i wybierz spreadsheet, w którym agenci zapisują badania. Jego pierwszy arkusz potrzebuje kolumn <strong>Wiersz źródłowy</strong> i <strong>Status badania</strong> oraz zapisanej wersji. Potrzebujesz uprawnienia do edycji pliku. Jeśli zmienisz przestrzeń w aplikacji internetowej, przed połączeniem wybierz arkusz z nowej przestrzeni.",
+        "Naciśnij <strong>Odśwież postęp</strong>, aby odczytać najnowszą zapisaną wersję. Podgląd pokazuje status przy każdym wierszu. Postęp widać tylko w połączonym arkuszu. W tym arkuszu wybierz <strong>Połącz arkusz postępu</strong>, a następnie <strong>Odłącz postęp</strong>. Połączenie można usunąć nawet wtedy, gdy arkusz kalkulacyjny jest niedostępny. Jeśli plik się zmienił, otwórz go ponownie i sprawdź powiązanie przed kolejną próbą. Jeśli w wersji internetowej pojawi się błąd, naciśnij Escape, aby wrócić do arkusza."
       ],
       "items": [
         "<strong>Wiersz źródłowy</strong> to numer wiersza w oryginalnym pliku Excel, przy czym nagłówek liczy się jako wiersz 1.",
         "<strong>Status badania</strong> przyjmuje wartości: Nierozpoczęte, W trakcie, Ukończone, Duplikat, Ponów, Zablokowane lub Pominięte.",
-        "<strong>Pobierz kopię z adnotacjami</strong> zapisuje wartości arkusza z dodanym postępem. Formatowanie, formuły i inne arkusze zostają w oryginalnym pliku do pobrania.",
+        "<strong>Pobierz kopię z adnotacjami</strong> zapisuje wartości arkusza z dodanym postępem. Formatowanie, formuły i inne arkusze zostają w oryginalnym pliku do pobrania. Jeśli pobieranie się nie powiedzie, wróć do połączonego arkusza i spróbuj ponownie.",
         "Plik CSV, TSV, SQLite, JSON lub JSONL ma w sekcji <strong>Więcej działań pliku</strong> pozycję <strong>Przetwórz zadaniem wsadowym</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Kod strony i strony, które już masz",
       "text": [
         "Strona internetowa to tu jeden plik HTML. <strong>Code</strong> pokazuje jego HTML w edytorze, a <strong>Side by side</strong> pokazuje kod i stronę razem, przy czym strona aktualizuje się, gdy piszesz.",
-        "Wgraj plik HTML, aby pracować nad stroną, którą już masz. Aby zastąpić go poprawionym, wybierz <strong>Upload new version…</strong> z menu pliku. Link i historia wersji pozostaną dostępne.",
+        "Wgraj plik HTML, aby pracować nad stroną, którą już masz. Aby zastąpić go poprawionym, wybierz <strong>Upload new version…</strong> z menu pliku. Link i historia wersji pozostaną dostępne. Jeśli plik HTML nie wczyta się w przeglądarce, naciśnij <strong>Spróbuj ponownie</strong>, aby go otworzyć bez opuszczania strony.",
         "Kiedy inni mają plik otwarty, ich zdjęcia profilowe pojawiają się na pasku nad nim, wraz z imieniem osoby, która go zmienia, także agenta. Ich zmiany pojawiają się w miarę zapisywania.",
         "Jeśli dwie osoby edytują ten sam fragment, automatyczne zapisywanie zostaje wstrzymane. Sprawdź obie zmiany w widoku kodu i spróbuj zapisać ponownie."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Wróć do wcześniejszej wersji",
       "steps": [
-        "Otwórz menu dokumentu i wybierz <strong>Historia wersji</strong> albo naciśnij przycisk zegara na dole otwartego dokumentu.",
+        "Otwórz menu dokumentu i wybierz <strong>Historia wersji</strong> albo naciśnij przycisk zegara na dole otwartego dokumentu. Jeśli historia się nie wczyta, spróbuj ponownie w tym samym panelu. W drzewie możesz sprawdzić historię innego dokumentu bez zamykania tego, który czytasz.",
         "Wybierz wersję. Dwie kolumny pokazują, co tam było i co dokument zawiera teraz, z zaznaczonymi różnicami.",
         "Naciśnij <strong>Przywróć jako nową wersję</strong>, aby ją przywrócić. Bieżący tekst także zostaje w historii, więc nic nie przepada."
       ],
       "after": [
-        "<strong>Nazwij tę wersję…</strong> w menu edycji dokumentu nadaje bieżącej wersji nazwę, dzięki czemu lista ma sens także miesiąc później. Historia pliku pozwala pobrać dowolną wcześniejszą wersję."
+        "<strong>Nazwij tę wersję…</strong> w menu edycji dokumentu nadaje bieżącej wersji nazwę, dzięki czemu lista ma sens także miesiąc później. Historia pliku pozwala pobrać dowolną wcześniejszą wersję. Jeśli pobieranie się nie powiedzie, spróbuj ponownie przy tej samej wersji. Pole nazwy jest początkowo puste. Jeśli go nie wypełnisz, Nessie użyje domyślnej nazwy w Twoim języku."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Udostępnij dokument z Moich dokumentów",
       "steps": [
         "Kliknij prawym przyciskiem dokument, plik albo folder i wybierz <strong>Share</strong>.",
-        "Wybierz osobę w <strong>Dodaj osobę…</strong>.",
-        "Wybierz <strong>Może wyświetlać</strong>, aby pozwolić jej czytać i pobierać, albo <strong>Może edytować</strong>, aby mogła także zmieniać.",
+        "Wybierz <strong>Może wyświetlać</strong>, aby pozwolić jej czytać i pobierać, albo <strong>Może edytować</strong>, aby mogła także zmieniać. Jeśli nie uda się sprawdzić dostępu lub linku, użyj przycisku obok komunikatu o błędzie, aby spróbować ponownie. Wybrana osoba od razu uzyska dostęp.",
+        "Wybierz osobę w <strong>Dodaj osobę…</strong>. Wyszukaj po imieniu lub nazwisku dowolną osobę z wybranego zespołu, którą możesz dodać.",
         "Naciśnij <strong>Gotowe</strong>. Od razu zobaczy go w sekcji <strong>Udostępnione mi</strong>; nikt nie musi tego zatwierdzać."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Wyślij link",
       "text": [
-        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania. Odbiorca musi się zalogować i mieć już dostęp."
+        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania. Odbiorca musi się zalogować i mieć już dostęp. Przed wklejeniem linku poczekaj na potwierdzenie, że został skopiowany."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Kliknij dowolny dokument lub folder prawym przyciskiem — albo naciśnij jego przycisk <strong>⋯</strong>, albo przytrzymaj go na ekranie dotykowym — by otworzyć jego menu."
       ],
       "items": [
-        "<strong>Zmień nazwę</strong> (F2) zmienia nazwę w miejscu.",
+        "<strong>Zmień nazwę</strong> (F2) zmienia nazwę w miejscu. Jeśli zmiana nazwy się nie powiedzie, nowa nazwa pozostanie w polu. Możesz spróbować ponownie lub anulować zmianę. Nazwę folderu możesz też zmienić w jego ustawieniach.",
         "<strong>Przenieś do…</strong> otwiera wybór folderu. Możesz też przeciągać pozycje na folder. Jeśli przeniesienie zmieniłoby, kto to widzi, Nessie informuje, kto zobaczy to potem, i najpierw pyta.",
         "<strong>Usuń</strong> pyta raz w przypadku pojedynczego dokumentu lub małego folderu. Usunięcie folderu z większą zawartością albo kilku pozycji naraz pyta drugi raz, ponieważ kasuje wszystko w środku dla wszystkich. Usunięcia nie można cofnąć."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Otwórz dokument w osobnym oknie",
       "text": [
-        "W aplikacji <desktop>Nessie desktop</desktop> otwarcie dokumentu lub pliku daje mu osobne okno, z nazwą jako tytułem. Ma te same załączniki, historię wersji, komentarze i edytor, bez paska bocznego. W przeglądarce dokumenty otwierają się obok twoich folderów."
+        "W aplikacji <desktop>Nessie desktop</desktop> otwarcie dokumentu lub pliku daje mu osobne okno, z nazwą jako tytułem. Ma te same załączniki, historię wersji, komentarze i edytor, bez paska bocznego. W przeglądarce dokumenty otwierają się obok twoich folderów. W aplikacji komputerowej otwieraj foldery z okna głównego."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "W aplikacjach na telefon otwiera się menu udostępniania, w którym wybierasz, gdzie zapisać lub wysłać plik. W przeglądarce plik trafia do pobierania w przeglądarce."
       ],
       "after": [
+        "Jeśli pobieranie w przeglądarce się nie powiedzie, pozostaw plik otwarty i ponownie naciśnij <strong>Download</strong>.",
         "Aplikacje na telefon pobierają jednorazowo do 60 MiB. Aby pobrać więcej, użyj przeglądarki."
       ]
     },

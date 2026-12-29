@@ -103,8 +103,11 @@ struct NewsletterSettings: View {
     }
   }
   private func alertChange(_ key: String, _ value: Any) {
-    var input: [String:Any] = ["agentId":alerts["agentId"].json, "cadence":alerts["cadence"].text,
-                               "channel":alerts["channel"].text,"timezone":TimeZone.current.identifier]
+    let dropUnavailable = alerts["agentUnavailable"].yes && (key == "channel" || alerts["channel"].text != "notification")
+    var input: [String: Any] = [
+      "agentId": dropUnavailable ? NSNull() : alerts["agentId"].json, "cadence": alerts["cadence"].text,
+      "channel": alerts["channel"].text, "timezone": TimeZone.current.identifier
+    ]
     input[key] = value
     store.perform { try await store.api.get(newsletterAPI + "/subscriber-alerts","PATCH",input); await store.refresh() }
   }

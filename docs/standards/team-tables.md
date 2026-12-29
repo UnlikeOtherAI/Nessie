@@ -23,9 +23,13 @@
 ## Editing in the grid
 
 - `admin/src/components/features/tables/grid/`: `useOptimisticCells` overlays edits (`cell-overlay.ts`) until row version matches or save fails (conflict shows server value + **Use mine**).
+- A grid edit follows the row and column IDs through a refresh. The web and native row editors retain the version each changed field started on. A refresh that already contains the typed value needs no write. Leaving an unchanged field alone never reverts somebody else's update.
+- Only accepted writes advance the version used by queued changes. A conflict offers **Use mine** against the returned version. It gives no other pending write permission to overwrite that version.
+- On refresh, follow a selected block only if every row and column ID stays together in the original order. Clear the selection if the block splits or loses cells. Native paste checks the selection again after fetching rows.
 - `useRowWrites` serializes writes tracking accepted versions; `useWriteTableRows(tableId, { refresh: false })` triggers single `refreshAfterRowWrites` on drain. Mutation key `tableKeys.write(tableId)` defers inbound `table.changed` in-flight & ignores own `seq`.
-- Refusal reopens cell w/ typed value + reason (toast if editing elsewhere). Yes/No cells always render centered checkbox (empty = No/unset).
-- Tests: `admin/test/tables-grid-overlay.test.ts`, `admin/test/tables-grid-cells.test.ts`.
+- Refusal reopens the cell with the typed value (toast if editing elsewhere). The reason flows below the full-height field so the user can click and correct it, even after repeated errors. Yes/No cells always render a centered checkbox (empty = No/unset).
+- In the web row editor, pending saves use the same overlay as the grid. A rejected text entry stays in its field for correction. A later edit takes precedence over an earlier save's response. Presses inside the grid editor leave focus with its control.
+- Tests include `admin/test/tables-grid-overlay.test.ts`, `admin/test/tables-grid-cells.test.ts`, `admin/e2e/tables/run-live-edits.mjs`, `mobile/test/tables-native/grid.swift` and `TableGridLogicTest.kt`.
 
 ### In the iPad, iPhone and Android apps
 
@@ -80,6 +84,8 @@ Sole gate: `tableAccess` (`packages/team-data/src/access.ts`). Read = write. Unr
 |Empty bin (`POST /api/v1/tables/bin/empty`)|`requireOrgAdmin` (sole irreversible act)|
 |Agent (`worker/src/run/pa-tools/table-viewer.ts`)|Live person = person's access in run team; unattended = team + room's project. Recorded as agent + run. Category `tables` (withheld from customer/visitor/untrusted wakes)|
 
+In the web picker, **Only one project** asks for a project. Opening that choice sends no update. New tables and imports need a project selection before submission. Table settings saves the selected project immediately. A project supplied by the route remains selected when the form opens.
+
 Tests: `packages/team-data/test/history-access-db.test.ts`, `api/test/tables-routes-db.test.ts`, `worker/src/run/pa-tools/table-tools.test.ts`.
 
 ## A read stamps the table's audience; a write is a publication to it
@@ -118,6 +124,7 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 ## Undo and history
 
 - 30d soft deletes (collision suffix `seats_2`): rows `_deleted_at`, columns `removed_at` (physical kept), tables `deleted_at`.
+- Delete and Restore by ID can refuse individual rows in a successful response. Undo targets only IDs this delete accepted. On partial recovery, show the restored count and the reason a row was refused. Reserve the History success message for full recovery.
 - `updateWhere`/`deleteWhere` require `expectedCount` (mismatch returns real count). `update` `ifVersion` conflict returns current row + editor. `idempotencyKey` dedupes 24h per actor.
 - Data writes append `td.changes` in same tx (`user:<id>`/`agent:<id>`/`system` + run); view edits log nothing.
 - Hourly `team-data.purge` (`worker/src/control/team-data-purge-sweep.ts`, sweep lock): ≤1/20h/team DB, purges >30d deleted + >24h idempotency.
@@ -135,6 +142,9 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 - `firstRowIsHeadings` (default `true`, beside `sheet` in source, saved in `td.imports.source`; `false` treats row 1 as data, proposes `Column 1…`).
 - Start re-reads headings (rejects unknown mapping), creates DB if needed, writes `td.imports`, queues `team-data.import` (500 rows/tx, `rows_done` resume, ≤1,000 skipped row errors). Hardened CSV/Excel parsing stays in caller (`@nessie/knowledge`); Docs spreadsheets use last saved version.
 - `exportTable`: streamed cursor → CSV/Excel via `FileService` (decimals as numbers, dates as dates). `table_import`/`table_export` reuse same functions w/ actor on job.
+- Offer **The rows showing** for a sort or hidden column even when every row matches. Send the view's order and visible columns. **The whole table** sends no query. A selected set or an answer still takes priority when opening Export from that action.
+- Capture the query when Export opens, including the latest text in the search field. A delayed row read or a change to the saved view must never substitute a different query. Show a count only from a matching result.
+- **Export selected** keeps the visible columns and sort order. Include every ticked ID in groups of up to 100, nesting groups within the query limits. If the selection exceeds the 64-node or 32 KiB limit, disable that choice's download and explain how to narrow the selection. Never send a partial set or substitute a whole-table request.
 - Tests: `packages/team-data/test/transfer-preview.test.ts`, `packages/team-data/test/transfer-import-db.test.ts`, `packages/team-data/test/transfer-export-db.test.ts`, `api/test/tables-transfer-routes-db.test.ts`.
 
 ## Deleting and moving a team database
@@ -147,6 +157,11 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 
 ## The sheet
 
+- **Add row** inserts one empty row, even if the current search has no matches. Focus the first visible cell without toggling a Yes/No value. Space or a click sets the checkbox. Keep the local row in the same position as more pages load. When the query supplies that row, use its saved position and keep the active editor in view. After deletion, only a restore can bring it back.
+- Changing the filter or search clears both ticked rows and **Select every row showing**. Disable the gutter while the grid still shows the previous results. A matching row count alone cannot identify a selection for Delete or Export.
+- On iOS and Android a pending deletion belongs to the view, query, selection and count shown when it opened. Dismiss the confirmation if that target changes. A pending search, cached preview or failed read cannot supply a delete target. Never switch from selected IDs to a filter when ticks clear.
+- A view's ID, saved query and hidden columns determine when to replace a local draft. Renaming the view, resizing columns and updating the footer leave the draft alone. A search by itself does not offer **Save as a view**. An explicit save or **Update with what is showing** includes the search and stores column visibility in the layout.
+- The focused grid owns cell shortcuts and clipboard operations. Its nested controls handle their own keys, including editing or pasting a column name while a cell stays selected.
 - Grid + summary use `data-theme="daylight"` (white across themes; page keeps theme) + `--sheet-*` on `.table-sheet` (`admin/src/styles.css`). Portals keep app theme; phone row list/page & native mobile grid follow app theme.
 
 ## Verification

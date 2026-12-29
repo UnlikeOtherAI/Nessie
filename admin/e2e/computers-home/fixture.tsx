@@ -1,3 +1,4 @@
+import { requestUrl } from '../support/request-url'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -21,6 +22,8 @@ import type {
 import type { UserRecord } from '../../src/lib/api-client'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
+import { ComputersPage, YourComputersPage } from '../../src/pages/ComputersPage'
+import { createListAnswer } from './list-answers'
 import '../../src/styles.css'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 
@@ -28,6 +31,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
  * The Computers screens over mock data, the same components the routed page
  * fills from the API. Switches, all in the query string:
  *   state=first|some      first: nothing of the reader's own (team machines stay)
+ *   list=retry|empty      routed list, first request fails, then one row or none; personal=1 for Your computers
  *   help=0|1              help rail closed or open; absent, open on a wide screen only
  *   os=mac|windows|linux|none   the browser's own platform
  *   desktop=1             read inside Nessie Desktop on a Windows PC
@@ -36,7 +40,8 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
  *                         absent, every channel as it will read once published
  *   add=1&step=installed|code|enter|testing|connected|share
  *        &connect=waiting|slow|online|cancelled&how=1&code=bad
- *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
+ *        &hold=desktop|lookup|share   pause until resume-computer-setup (first sharing save fails)
+ *   screen=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *        &owner=unconfirmed   the owner is asked to confirm a computer with no live owner proof
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
  *   sharing=1             read/write the per-computer access controls through mocked API routes
@@ -60,7 +65,7 @@ const USERS: UserRecord[] = PEOPLE.map((name, index) => ({
 }))
 
 const yours: ComputerSummary[] = [
-  { access: { kind: 'yours' }, id: 'studio-mac', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
+  { access: { kind: 'yours' }, id: '11111111-0000-4000-8000-000000000001', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
     os: 'macos', presence: 'online', running: 1 },
   { access: { kind: 'yours' }, id: 'thinkpad', lastSeenAt: minutesAgo(60 * 24 * 3), name: 'Ondrej’s ThinkPad',
     os: 'linux', presence: 'offline', running: 0 },
@@ -82,6 +87,7 @@ const allowedOnStudioMac: ComputerAllowed = {
   programs: ['git', 'pnpm', 'node', 'make'],
 }
 
+const CHECKOUT_SESSION = 'cccc0001-0000-4000-8000-000000000001'
 const studioMac: ComputerDetail = {
   ...yours[0]!,
   os: 'macos',
@@ -110,7 +116,7 @@ const studioMac: ComputerDetail = {
   models: ['llama3.2', 'nomic-embed-text'],
   sessionsUnchecked: false,
   sessions: [
-    { agent: 'CTO', canClose: true, canOpen: true, closing: false, existing: false, id: 's1', program: 'Claude Code', reason: null,
+    { agent: 'CTO', canClose: true, canOpen: true, closing: false, existing: false, id: CHECKOUT_SESSION, program: 'Claude Code', reason: null,
       status: 'working', ticket: { author: 'Ondrej Rafaj', href: '/projects/website/board?task=t1', title: 'Checkout form validation' },
       title: 'Fix the checkout form validation', updatedAt: minutesAgo(1) },
     { agent: 'Scout', canClose: false, canOpen: true, closing: false, existing: false, id: 's2', program: 'Terminal', reason: null,
@@ -144,7 +150,7 @@ const teamMachine: ComputerDetail = {
   lifecycle: [],
   models: null,
   running: 0,
-  sessions: studioMac.sessions.filter((session) => session.id !== 's1')
+  sessions: studioMac.sessions.filter((session) => session.id !== CHECKOUT_SESSION)
     .map((session) => ({ ...session, agent: null, canClose: false })),
   sharing: null,
 }
@@ -182,6 +188,13 @@ const OS_PARAM: Record<string, ComputerOs> = { linux: 'linux', mac: 'macos', win
 const Fixture = () => {
   const location = useLocation()
   const params = new URLSearchParams(location.search)
+  const hold = async (action: 'desktop' | 'lookup' | 'share') => {
+    if (params.get('hold') !== action) return
+    await new Promise<void>((resolve) => {
+      window.addEventListener('resume-computer-setup', () => resolve(), { once: true })
+    })
+  }
+  const [refusedShare, setRefusedShare] = useState(false)
   const accessWords = useComputerAccessWords()
   const unavailable = params.get('identity') === 'unavailable'
   const first = params.get('state') === 'first'
@@ -210,7 +223,8 @@ const Fixture = () => {
     shares: { folders: ['nessie', 'shared'], programs: ['git *', 'pnpm *', 'node *'] },
     state: (['slow', 'online', 'cancelled'] as const).find((value) => value === params.get('connect')) ?? 'waiting',
   }
-  const page = params.get('page')
+  // The session filter owns and clears "page" for pagination. Accept old fixture links on entry.
+  const [detail] = useState(() => params.get('screen') === 'computer' || params.get('page') === 'computer')
   const baseComputer = params.get('access') === 'team' ? teamMachine : studioMac
   const computer = unavailable ? { ...baseComputer, sessions: baseComputer.sessions.map(session => ({ ...session,
     ticket: session.ticket ? { ...session.ticket, author: null } : null })) } : baseComputer
@@ -222,7 +236,7 @@ const Fixture = () => {
           pathname="/admin/computers" />
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
-        {page === 'computer' ? (
+        {detail ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
             slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id} /> }}
             teamName={TEAM} users={USERS} />
@@ -256,24 +270,68 @@ const Fixture = () => {
           nessieAddress={params.get('server') ?? 'https://api.nessie.works'}
           onClose={() => setAdding(false)}
           onConnect={async () => ({ ok: true })}
-          onConnectThisComputer={async () => ({ ok: true })}
+          onConnectThisComputer={async () => {
+            await hold('desktop')
+            return { ok: true }
+          }}
           onFinished={() => setAdding(false)}
           onKeepWaiting={() => undefined}
           onLookUpCode={async (code) => {
+            await hold('lookup')
             if (code !== '01234567') return { ok: false, refusal: 'invalid' }
             setFound({ machineName: machine, os: shell.kind === 'desktop' ? 'windows' : 'macos' })
             return { ok: true }
           }}
           onOtherCode={() => setFound(null)}
-          onShare={async () => true}
+          sharing={{
+            scope: TEAM_ID, users: USERS, everyone: false, onlyOwner: true,
+            query: { isLoading: false, isError: false, refetch: () => undefined },
+            save: async () => {
+              if (params.get('hold') !== 'share' || refusedShare) return true
+              await hold('share')
+              setRefusedShare(true)
+              return false
+            },
+          }}
           open={adding}
           shell={shell}
           teamName={TEAM}
-          users={USERS}
         />
       </main>
     </div>
   )
+}
+
+const options = new URLSearchParams(window.location.search)
+const listAnswer = createListAnswer(options.get('list'), TEAM_ID, USERS[0]!.id)
+const ListPage = options.get('personal') === '1' ? YourComputersPage : ComputersPage
+const Screen = listAnswer ? ListPage : Fixture
+
+// The Sessions tab reads the shared catalogue. The computer detail supplies
+// its ticket and Close action by matching the reported session id.
+const nativeFetch = window.fetch.bind(window)
+window.fetch = async (input, init) => {
+  const { pathname, searchParams } = new URL(requestUrl(input), window.location.origin)
+  if (listAnswer && pathname.startsWith('/api/')) return listAnswer(pathname, searchParams)
+  if (pathname === '/api/v1/executors/dev/features') return Response.json({ data: { otherSessions: true } })
+  if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return Response.json({ data: [] })
+  if (pathname === '/api/v1/executors/executor-sessions/catalog') {
+    const source = searchParams.get('source')
+    if (source === 'codex') return Response.json({ data: { sections: [
+      { source, availability: 'reported', nextCursor: null, rows: [] },
+    ] } })
+    const checkout = studioMac.sessions.find(row => row.id === CHECKOUT_SESSION)!
+    const show = new URLSearchParams(window.location.search).get('access') !== 'team'
+      && searchParams.get('executorId') === studioMac.id && (source === 'all' || source === 'claude')
+    return Response.json({ data: { sections: show ? [{
+      source: 'claude', availability: 'reported', nextCursor: null, rows: [{
+        executorId: studioMac.id, executorLabel: studioMac.name,
+        sessionId: checkout.id, source: 'claude', agent: 'claude', root: 'website', shared: false,
+        title: checkout.title, status: checkout.status, updatedAt: checkout.updatedAt,
+      }],
+    }] : [] } })
+  }
+  return nativeFetch(input, init)
 }
 
 const client = createApiClient({ baseUrl: '', token: 'computers-home-fixture' })
@@ -286,7 +344,7 @@ const session = { me: { auth: { providerType: 'uoa' }, context: { organizationId
   token: 'computers-home-fixture', startupSettled: true, sessionState: 'authenticated',
   readCurrentToken: () => 'computers-home-fixture', readCurrentUserId: () => USERS[0]!.id,
   reconcileSession: async () => null, setUoaLocale: async () => undefined } as unknown as AuthSessionContextValue
-const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: !listAnswer } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Computers home fixture root is missing.')
 document.documentElement.dataset.theme = new URLSearchParams(window.location.search).get('theme') ?? 'nessie'
@@ -295,7 +353,7 @@ void initializeLocalization().then(() => {
     <QueryClientProvider client={queries}>
       <AuthSessionContext.Provider value={session}>
         <ApiClientProvider client={client}>
-          <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
+          <BrowserRouter><AssistantFixtureProvider><Screen /></AssistantFixtureProvider></BrowserRouter>
         </ApiClientProvider>
       </AuthSessionContext.Provider>
     </QueryClientProvider>,

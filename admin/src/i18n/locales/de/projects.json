@@ -65,6 +65,7 @@
     "noMatches": "Keine Mitglieder entsprechen der Suche."
   },
   "boardDirectory": {
+    "emptyArchived": "Keine archivierten Boards.",
     "new": "Neues Board",
     "back": "Zurück zum Board",
     "title": "Boards",
@@ -98,7 +99,9 @@
     "loadingTasks": "Aufgaben werden geladen …",
     "showAllAssignees": "Alle Zuständigen anzeigen",
     "noCardsForAssignee": "Keine Karten für diese zuständige Person.",
-    "filteredEmptyDescription": "Auf diesem Board gibt es Karten, aber keine davon ist der im Filter ausgewählten Person zugewiesen.",
+    "noCardsForFilters": "Keine Karte entspricht beiden Filtern.",
+    "noUnassignedCards": "Alle Karten sind zugewiesen.",
+    "noUntypedCards": "Jede Karte hat einen Typ.",
     "addColumns": "Spalten hinzufügen",
     "noColumns": "Dieses Board hat noch keine Spalten.",
     "noColumnsDescription": "Füge für jede Phase, die dieses Board anzeigen soll, eine Spalte hinzu.",
@@ -297,6 +300,7 @@
     "emptyAfter": "und den ersten Bereich für dieses Projekt erstellen."
   },
   "taskDialog": {
+    "createUnconfirmed": "Wir konnten nicht bestätigen, ob das Ticket erstellt wurde. Prüfe das Board, bevor du es erneut versuchst.",
     "unknownError": "Ein Fehler ist aufgetreten.",
     "updateStatusError": "Der Status konnte nicht aktualisiert werden.",
     "unarchiveError": "Die Aufgabe konnte nicht aus dem Archiv geholt werden.",
@@ -326,6 +330,7 @@
     "cancelThisTask": "Diese Aufgabe abbrechen?",
     "thisTask": "diese Aufgabe",
     "unarchive": "Aus dem Archiv holen",
+    "restoreFailed": "Auf „In Bearbeitung“ zurücksetzen",
     "restoreStatus": "Wiederherstellen ({{status}})",
     "close": "Schließen",
     "createTask": "Aufgabe erstellen",
@@ -359,6 +364,8 @@
     "epicChildrenAddExisting": "Vorhandenes hinzufügen…",
     "epicChildrenNoneFree": "Jedes Ticket auf diesem Board ist bereits in einem Epic.",
     "epicChildrenRemove": "Aus dem Epic entfernen",
+    "epicChildrenMoveUp": "{{title}} nach oben verschieben",
+    "epicChildrenMoveDown": "{{title}} nach unten verschieben",
     "epicChildrenRemoveNamed": "„{{title}}“ aus diesem Epic entfernen",
     "epicChildrenLoading": "Tickets werden geladen…",
     "epicChildrenLoadError": "Die Tickets dieses Epics konnten nicht geladen werden.",
@@ -619,6 +626,7 @@
     "createError": "Label konnte nicht erstellt werden",
     "loading": "Labels werden geladen…",
     "add": "Labels hinzufügen",
+    "unavailable": "Nicht verfügbares Label",
     "loadError": "Labels konnten nicht geladen werden.",
     "retry": "Erneut versuchen"
   },
@@ -654,6 +662,8 @@
     "changeCategoryError": "Spaltenkategorie konnte nicht geändert werden",
     "bindingError": "Anzeige dieser Spalte konnte nicht geändert werden",
     "columnName": "Spaltenname",
+    "columnNameRequired": "Ein Spaltenname ist erforderlich.",
+    "nameLimit": "Verwenden Sie höchstens {{limit}} Zeichen.",
     "columnCategory": "Spaltenkategorie",
     "shows": "Zeigt",
     "everythingInStage": "alles in dieser Phase",

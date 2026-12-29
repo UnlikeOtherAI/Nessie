@@ -24,7 +24,7 @@
   "build": {
     "title": "Crea un modulo",
     "steps": [
-      "Premi <strong>Nuovo modulo di contatto</strong>.",
+      "Premi <strong>Nuovo modulo di contatto</strong>. Se gli elenchi di contatti non si caricano, riprova senza chiudere la finestra. Il nome che hai inserito rimane nel campo.",
       "Dagli un <strong>Nome</strong> per il tuo team, scegli <strong>Le persone si iscrivono a</strong> (una propria nuova lista, oppure la lista di un altro modulo di contatto) e la <strong>Lingua</strong>, poi premi <strong>Crea il modulo</strong>.",
       "Nella scheda <strong>Modulo</strong>, scrivi ciò che il modulo dice: il titolo, la riga sotto il titolo, il pulsante e le parole mostrate dopo l’invio. Un’impostazione vuota usa le parole mostrate in grigio.",
       "Imposta i <strong>Campi</strong>. Scegli <strong>Aggiungi un campo…</strong>, dai a ciascun campo un’<strong>Etichetta</strong> e un <strong>Tipo</strong>, contrassegnalo come <strong>Obbligatorio</strong> se deve essere compilato, e sposta i campi su o giù.",
@@ -54,7 +54,7 @@
     "title": "Chiedi il consenso al marketing",
     "text": [
       "La casella per il marketing non è mai obbligatoria. Scriverti non equivale a un consenso al marketing, quindi un modulo riempie solo le liste che richiedono il consenso.",
-      "Chi spunta la casella riceve un’email di conferma. Le campagne alla lista lo raggiungono solo dopo che ha premuto il suo link. Se non lo preme entro 30 giorni, il messaggio mostra <strong>Mai confermato</strong>."
+      "Chi spunta la casella riceve un’email di conferma. Le campagne alla lista lo raggiungono solo dopo che ha premuto il suo link. Se non lo preme entro 30 giorni, il messaggio mostra <strong>Mai confermato</strong>. Se il link di conferma scade, i visitatori possono selezionare il titolo del modulo per riaprirlo finché accetta ancora risposte."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Leggi i messaggi",
     "steps": [
       "Apri il modulo e scegli <strong>Messaggi</strong>.",
-      "Cerca, oppure usa <strong>Mostra</strong> per elencare <strong>Tutte</strong>, <strong>Non letti</strong> o <strong>Marketing richiesto</strong>.",
+      "Cerca, oppure usa <strong>Mostra</strong> per elencare <strong>Tutte</strong>, <strong>Non letti</strong> o <strong>Marketing richiesto</strong>. Sul web, i risultati precedenti scompaiono appena avvii una nuova ricerca o modifichi un filtro.",
       "Premi un messaggio. Da lì puoi <strong>Rispondi via email</strong>, <strong>Apri scheda</strong> nel CRM, oppure <strong>Elimina messaggio</strong>."
     ],
     "after": [
-      "Eliminare un messaggio lo rimuove per tutti. La scheda nel CRM e il suo posto nella lista restano.",
+      "Se chiudi il messaggio prima di confermare, l’eliminazione viene annullata. Eliminare un messaggio lo rimuove per tutti. La scheda nel CRM e il suo posto nella lista restano.",
       "L’email alla casella del team elenca ogni risposta, e rispondere a quella email scrive alla persona."
     ]
   },

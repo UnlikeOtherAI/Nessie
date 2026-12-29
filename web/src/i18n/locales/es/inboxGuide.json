@@ -43,7 +43,7 @@
       "Cuando abres un correo, Nessie lo marca como leído. Si no puede marcarlo, puedes leer el mensaje igualmente.",
       "La flecha de un buzón muestra sus carpetas: <strong>Bandeja de entrada</strong>, <strong>Marcados</strong>, <strong>Borradores</strong>, <strong>Enviados</strong>, <strong>Archivo</strong>, <strong>Spam</strong>, <strong>Papelera</strong> y tus carpetas o etiquetas. Los mensajes que envías sin respuesta permanecen en Enviados hasta que alguien conteste.",
       "Muestra <strong>Todos</strong>, <strong>No leídos</strong>, <strong>Marcados</strong> o <strong>Archivos</strong>. En la búsqueda, acota con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
-      "Selecciona varias conversaciones para marcarlas como leídas, señalarlas, archivarlas, moverlas o enviarlas a la papelera a la vez."
+      "Selecciona varias conversaciones para marcarlas como leídas, señalarlas, archivarlas, moverlas o enviarlas a la papelera a la vez. Elige una carpeta cada vez que muevas correos. Si las carpetas no se cargan, vuelve a intentarlo en la misma ventana."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Ponerte al día en Nessie",
     "items": [
-      "<strong>Hilos</strong> muestra los hilos de respuestas que sigues. Permanece en el menú aunque no haya nada sin leer.",
+      "<strong>Hilos</strong> muestra los hilos de respuestas que sigues. Permanece en el menú aunque no haya nada sin leer. Las nuevas alertas no interrumpen la edición. Si la lista no se carga, puedes volver a intentarlo. En la web, cuando se vacía la última página de hilos sin leer, vuelves a la primera.",
       "Aparece una fila por cada proyecto con mensajes sin leer, y para los canales <strong>Directos</strong> y <strong>Compartidos</strong>. Desaparece cuando lo has leído todo.",
-      "Abre una fila para ver sus conversaciones sin leer junto a la que estás leyendo, desde el primer mensaje sin leer. Responde allí mismo.",
+      "En el ordenador, selecciona un canal con mensajes sin leer para ver una vista previa del último mensaje. La vista previa se cierra cuando marcas el canal como leído o lo ocultas con un filtro.",
       "Haz clic derecho o mantén pulsada una fila para marcarla como leída."
     ]
   },
   "compose": {
     "title": "Escribir y enviar",
     "steps": [
-      "Elige <strong>Nuevo correo</strong>, o <strong>Responder</strong>, <strong>Responder a todos</strong> o <strong>Reenviar</strong> en un mensaje.",
+      "Elige <strong>Nuevo correo</strong>, o <strong>Responder</strong>, <strong>Responder a todos</strong> o <strong>Reenviar</strong> en un mensaje. Para cambiar un correo preparado por un agente, elige <strong>Editar</strong>. Los campos de destinatarios que hayas vaciado seguirán en blanco. Si no se carga el mensaje original, vuelve a intentarlo antes de responder o reenviarlo.",
       "Revisa <strong>De</strong>, añade destinatarios y escribe. Puedes dar formato, añadir imágenes y tu firma, o dictar.",
       "Para adjuntar un archivo, arrástralo, elígelo en tu dispositivo o usa <strong>Adjuntar desde Documentos de Nessie</strong>. Puedes adjuntar una copia o insertar un enlace al documento.",
-      "Pulsa <strong>Enviar</strong>. Tienes 15 segundos para pulsar <strong>Deshacer</strong>, que recupera el borrador."
+      "Pulsa <strong>Enviar</strong>. Tienes 15 segundos para pulsar <strong>Deshacer</strong>, que recupera el borrador. Si el borrador de Gmail no se abre, vuelve a intentar cargarlo. El correo no se enviará."
     ]
   },
   "files": {

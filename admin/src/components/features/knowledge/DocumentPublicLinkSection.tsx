@@ -134,7 +134,8 @@ export const DocumentPublicLinkSection = ({ first = false, pageId, kind, read }:
     else revoke.mutate(pageId, { onError })
   }
   return <div className={`border-[color:var(--sep)] ${first ? 'border-b pb-4' : 'border-t pt-3'}`}>
-    <QueryState errorLabel={t('publicLinks.loadFailed')} loadingLabel={t('publicLinks.loadingSharing')} query={read}>
+    <QueryState errorLabel={t('publicLinks.loadFailed')} loadingLabel={t('publicLinks.loadingSharing')}
+      query={read} retryLabel={t('publicLinks.retryLink')}>
       {() => read.data ? <DocumentPublicLinkControls contacts={contacts} error={error} kind={kind} onChange={onChange}
         onCreate={policy => { setError(false); create.mutate({ pageId, policy }, { onError }) }}
         organization={organization.data?.name} pending={create.isPending || revoke.isPending} read={read.data}

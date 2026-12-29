@@ -24,13 +24,13 @@
     "title": "Kas gali pažadinti agentą",
     "items": [
       "<strong>Tvarkaraštis</strong> — vieną kartą nustatytu laiku arba kartojamai, pavyzdžiui <strong>Darbo dienomis 9:00</strong>, pasirinktoje laiko juostoje.",
-      "<strong>Intervalas</strong> — kas tam tikras minučių skaičius, nuo pasirinkto pirmo paleidimo, neprivaloma iki laiko <strong>Sustabdyti po</strong>.",
+      "<strong>Intervalas</strong> — kas tam tikras minučių skaičius, nuo pasirinkto pirmo paleidimo, neprivaloma iki laiko <strong>Sustabdyti po</strong>. Įveskite minučių skaičių sveikuoju skaičiumi, ne mažesniu kaip 1. Pakeitus intervalą, „Nessie“ iš naujo apskaičiuoja kito paleidimo laiką. Redaguojant aprašą šis laikas nesikeičia.",
       "<strong>Įvykis</strong> — kai Nessie įvyksta kas nors, pavyzdžiui pasikeičia užduoties būsena, baigiama darbo eiga, komandos Facebook puslapyje ar Instagram paskyroje atsiranda naujas komentaras ar gavėjai atidaro naujienlaiškį.",
       "<strong>Webhook</strong>: kai kita paslauga kreipiasi į Nessie naudodama šio paleidiklio savo raktą. Duomenims iš žmonių ar paslaugų, kurių nepatikite, žr. <untrusted>Rūšiuokite nepatikimus įvesties duomenis</untrusted>.",
       "<strong>Užduoties pokytis</strong> — kai asmuo priskiria užduotį agentui arba perkelia ją į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją. Jos kortelė <strong>Užduotis</strong> ir naujienos keliauja į projekto pokalbį: savininko, jei agentas privatus, arba asmens, kuris pradėjo darbą, jei agentas bendrinamas.",
       "<strong>Dokumento pokytis</strong> — po to, kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Agentas peržiūri pakeitimą gijoje.",
       "<strong>Gautas el. laiškas</strong> — kai į pašto dėžutę ateina laiškas: <strong>Peržiūrėti laišką</strong>, <strong>Parengti atsakymą</strong> arba <strong>Atsakyti automatiškai</strong>.",
-      "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
+      "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>. Visai komandai skirtas paleidiklis naudoja agento teises komandoje. Privatus paleidiklis naudoja jūsų teises."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Atidarykite prijungtą el. pašto paskyrą. Skiltyje <strong>Aplankų veiksmai</strong> pasirinkite vieną ar kelis agentus dalyje <strong>Gautųjų laiškų skaitytojai</strong>.",
       "Jei gautųjų aplankas perima veiksmą, kiekvienas pasirinktas agentas skaito naujus laiškus, kuriuos gali pasiekti. Pirmenybė teikiama aplankui tiesiogiai nustatytam veiksmui. Išvalykite sąrašą, kad atkurtumėte numatytąjį pašto dėžutės veiksmą.",
       "Privačios pašto dėžutės skaitytojus parenka jos savininkas. Bendrinamos pašto dėžutės skaitytojus parenka komandos administratoriai.",
-      "Automatiniams atsakymams reikia atskiro leidimo. Norėdami pakeisti į privačius laiškus atsakantį agentą, sustabdykite dabartinio paleidiklio automatinius atsakymus ir suteikite leidimą jo pakaitalui. Clients perimkite pokalbį, kad atsakytumėte patys. Tęskite atsakymus, kad grąžintumėte pokalbį agentui."
+      "Automatiniams atsakymams reikia atskiro leidimo. Norėdami pakeisti į privačius laiškus atsakantį agentą, sustabdykite dabartinio paleidiklio automatinius atsakymus ir suteikite leidimą jo pakaitalui. Clients perimkite pokalbį, kad atsakytumėte patys. Tęskite atsakymus, kad grąžintumėte pokalbį agentui. Jei nepavyksta patikrinti leidimo, galite bandyti dar kartą jo nekeisdami."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Suteikite jam <strong>Paleidiklio pavadinimą</strong>, pavyzdžiui „Rytinio pristatymo patikra“, ir <strong>Paleidiklio tipe</strong> pasirinkite <strong>Tvarkaraštis</strong>.",
       "Patikrinkite agento vardą formos viršuje ir pasirinkite <strong>Kanalą</strong>, į kurį jis skelbia.",
       "<strong>Tvarkaraščio režime</strong> pasirinkite <strong>Vienkartinis</strong> ir laiką lauke <strong>Paleisti</strong>, arba <strong>Cron</strong> kartojamam tvarkaraščiui.",
-      "Kartojamam tvarkaraščiui pasirinkite vieną iš <strong>Kartojimo</strong> variantų — <strong>Kas valandą</strong>, <strong>Kasdien 9:00</strong>, <strong>Darbo dienomis 9:00</strong>, <strong>Kas savaitę pirmadienį 9:00</strong> arba <strong>Kas mėnesį 1 d. 9:00</strong> — ir patikrinkite <strong>Laiko juostą</strong>. <strong>Išplėstinė</strong> leidžia nustatyti bet kokį kitą laiką. Eilutė po pasirinkimais parodo, kada jis paleidžiamas.",
+      "Kartojamam tvarkaraščiui pasirinkite vieną iš <strong>Kartojimo</strong> variantų — <strong>Kas valandą</strong>, <strong>Kasdien 9:00</strong>, <strong>Darbo dienomis 9:00</strong>, <strong>Kas savaitę pirmadienį 9:00</strong> arba <strong>Kas mėnesį 1 d. 9:00</strong> — ir patikrinkite <strong>Laiko juostą</strong>. <strong>Išplėstinė</strong> leidžia nustatyti bet kokį kitą laiką. Eilutė po pasirinkimais parodo, kada jis paleidžiamas. Pasirinkus iš anksto nustatytą parinktį, ji pakeičia jūsų įvestą tvarkaraštį.",
       "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Tyliuosius paleidimus sujungti į vieną būsenos pranešimą</strong>: paleidimas be naujienų redaguoja paskutinį jo pranešimą vietoj naujo.",
       "Jei tvarkaraštis kartojasi ir pasirinkote vietą, kurioje esate tik jūs ir agentas, jis ten gauna savo pokalbį, o formoje parašyta <strong>Naujienos pagal tvarkaraštį bus rodomos atskirame pokalbyje.</strong> Atidaryta iš kito nei pagrindinis agento pokalbio skirtuko <strong>Paleidikliai</strong>, forma dar siūlo <strong>Vietoj to skelbti šiame pokalbyje</strong>.",
       "Paspauskite <strong>Sukurti paleidiklį</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Paleiskite, sustabdykite ar ištaisykite paleidiklį",
     "items": [
-      "<strong>Paleisti dabar</strong> paleidžia iš karto. Paspauskite paleidiklio pavadinimą, kad atidarytumėte jo puslapį; ten paleidimas rodomas skiltyje <strong>Naujausi pristatymai</strong>.",
-      "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį. Pristabdžius dokumento pakeitimų paleidiklį, eilėje laukiančios peržiūros nepradedamos. Pasibaigus nustatytam tvarkaraščio laikui, paskutinė suplanuota užduotis dar gali būti įvykdyta.",
+      "<strong>Paleisti dabar</strong> paleidžia iš karto. Paspauskite paleidiklio pavadinimą, kad atidarytumėte jo puslapį; ten paleidimas rodomas skiltyje <strong>Naujausi pristatymai</strong>. Kol užklausa apdorojama, mygtuko dar kartą paspausti negalite. Paleidiklio puslapyje matysite paskutinio veiksmo rezultatą.",
+      "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį. Pristabdžius dokumento pakeitimų paleidiklį, eilėje laukiančios peržiūros nepradedamos. Pasibaigus nustatytam tvarkaraščio laikui, paskutinė suplanuota užduotis dar gali būti įvykdyta. Jei išsaugotas kanalas nepasiekiamas, jis lieka pasirinktas, kol pasirinksite kitą kanalą.",
       "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
       "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> rodo baigtus paleidiklius, prie kurių turite prieigą.",
       "Ištrynus užduoties paleidiklį, darbo istorija išsaugoma. Kitus paleidiklius su pristatymų istorija <strong>pristabdykite</strong>. Atnaujinę paleidiklį atverkite jau priskirtą užduotį ir šalia jo pasirinkite „<strong>Vykdyti dabar</strong>“. Per pauzę atlikti priskyrimai darbo automatiškai nepradeda.",

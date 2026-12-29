@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clear old screen reader announcements",
+  "changes": [
+    "When you switch pages on the web, Nessie clears the previous page title and cancels any announcement still waiting to be read."
+  ]
+}

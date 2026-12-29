@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your sort and visible columns when exporting a table",
+  "changes": [
+    "Choose The rows showing to keep the sort and leave out hidden columns, even when every row matches. You can still export the whole table."
+  ]
+}

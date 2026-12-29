@@ -18,6 +18,7 @@ struct AutoTriggerForm: Equatable {
   /// A schedule that repeats, or one that runs once.
   var repeats = false
   var nextRun: Date?
+  var firstRunEdit = 0
   var until: Date?
   var rolling = false
   var cron = ""
@@ -37,7 +38,7 @@ struct AutoTriggerForm: Equatable {
 
   init() {}
 
-  init(_ trigger: ChatValue, channels: [ChatValue]) {
+  init(_ trigger: ChatValue) {
     let config = trigger["config"]
     name = trigger["name"].text
     description = trigger["description"].text
@@ -46,8 +47,7 @@ struct AutoTriggerForm: Equatable {
     agentID = trigger["agentId"].text
     workflow = agentID.isEmpty
     installationID = trigger["workflowInstallationId"].text
-    let room = trigger["targetChannelId"].text
-    channelID = channels.contains { $0.id == room } ? room : ""
+    channelID = trigger["targetChannelId"].text
     type = trigger["type"].text
     cron = config["cron"].text
     repeats = !cron.trimmingCharacters(in: .whitespaces).isEmpty
@@ -73,6 +73,14 @@ struct AutoTriggerForm: Equatable {
   }
 
   static func date(_ raw: String) -> Date? { raw.isEmpty ? nil : chatDate(raw) }
+
+  /// A cadence change may move the clock while another edit is queued.
+  func withCurrentFirstRun(_ saved: ChatValue, acceptedEdit: Int) -> Self {
+    guard type == "interval", firstRunEdit <= acceptedEdit else { return self }
+    var current = self
+    current.nextRun = Self.date(saved["nextRunAt"].text)
+    return current
+  }
 
   // MARK: What is sent
 

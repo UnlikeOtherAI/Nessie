@@ -6,6 +6,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { SidebarMenu } from '../../../shared/sidebar-menu'
 import { buildDocumentsTreeModel } from './buildDocumentsTreeModel'
 import type { FinderRowMenus } from './finder-menu-types'
+import type { SubmitFolderIn } from './NewFolderRow'
 import type { FinderRootRow } from './FinderRootColumn'
 import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'
 import { useTablesEnabled } from '../../tables/useTablesEnabled'
@@ -20,7 +21,7 @@ type FinderTreeSidebarProps = {
   menus?: FinderRowMenus
   onCancelFolder: () => void
   onCreateSpace?: () => void
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolderIn
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onOpenRoot: (row: FinderRootRow) => void
   onOpenAgent: (space: KnowledgeRootSpace) => void

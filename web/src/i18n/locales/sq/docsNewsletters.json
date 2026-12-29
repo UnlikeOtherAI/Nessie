@@ -11,8 +11,8 @@
     "items": [
       "<strong>Klientët</strong> › <strong>Buletini</strong> ka katër rreshta: <strong>Fushatat</strong>, <strong>Performanca</strong>, <strong>Formularët e regjistrimit</strong> dhe <strong>Cilësimet</strong>.",
       "Dizajnet e gatshme hapen nga <strong>Fushatë e re</strong> › <strong>Nis nga</strong> › <strong>Dizajnet</strong>, dhe nga <strong>Shkruaj emailin</strong> te një draft që ende nuk ka email.",
-      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Formularët e kontaktit</strong> mban formularët nëpërmjet të cilëve ju shkruajnë njerëzit.",
-      "Hapni një listë kontaktesh dhe shtypni <strong>Dërgo një buletin te kjo listë</strong> ose <strong>Formulari i regjistrimit për këtë listë</strong>, dhe lista është zgjedhur tashmë."
+      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Formularët e kontaktit</strong> mban formularët nëpërmjet të cilëve ju shkruajnë njerëzit. Nëse hapët një formular ose fushatë nga një listë, përdorni butonin e kthimit në krye të faqes për t’u kthyer te ajo listë.",
+      "Hapni një listë kontaktesh dhe shtypni <strong>Dërgo një buletin te kjo listë</strong> ose <strong>Formulari i regjistrimit për këtë listë</strong>, dhe lista është zgjedhur tashmë. Nëse listat e kontakteve nuk ngarkohen, provoni përsëri pa e mbyllur dritaren. Emri që keni shkruar do të mbetet në fushë."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Shtypni <strong>Përdor këtë dizajn</strong>. Kthehuni te fushata dhe shtypni <strong>Krijo fushatën</strong> ose <strong>Hap ndërtuesin</strong>."
     ],
     "after": [
-      "Dizajni bëhet email i fushatës, me ngjyrat, fontet dhe fotot që keni zgjedhur. Sjell edhe një temë dhe tekst paraparjeje, që i ndryshoni te faqja e fushatës; te një draft, plotëson vetëm ato që nuk i keni shkruar. Për të zgjedhur sërish përpara se të krijoni fushatën, shtypni <strong>Zgjidhni një dizajn tjetër</strong>."
+      "Dizajni bëhet email i fushatës, me ngjyrat, fontet dhe fotot që keni zgjedhur. Sjell edhe një temë dhe tekst paraparjeje, që i ndryshoni te faqja e fushatës; te një draft, plotëson vetëm ato që nuk i keni shkruar. Për të zgjedhur sërish përpara se të krijoni fushatën, shtypni <strong>Zgjidhni një dizajn tjetër</strong>.",
+      "Për të ripërdorur një email, zgjidhni një fushatë të mëparshme. Nëse nisni me një dizajn, prisni që Nessie të ruajë temën dhe tekstin e pamjes paraprake para se të bëni ndryshime."
     ],
     "figure": {
       "alt": "Dritarja e Dizajneve me Ushqim dhe pije të zgjedhur në rreshtin e degëve, dhe katër dizajne buletinesh me foto kafeneje.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Dega juaj</strong>: dizajnet shfaqen me fotot e kësaj dege derisa të përdorni tuajat.",
-      "<strong>Faqet tuaja</strong>: faqja juaj e internetit, adresa e emailit dhe faqet në rrjetet sociale. Ikonat sociale në çdo dizajn çojnë këtu. Shtypni <strong>Shto një faqe</strong> për secilën.",
+      "<strong>Faqet tuaja</strong>: faqja juaj e internetit, adresa e emailit dhe faqet në rrjetet sociale. Ikonat sociale në çdo dizajn çojnë këtu. Shtypni <strong>Shto një faqe</strong> për secilën. Në ueb, një adresë e paplotë nuk e ndryshon lidhjen e ruajtur. Për ta fshirë, përdorni butonin e heqjes.",
       "<strong>Fotot tuaja</strong>: fotoja juaj për çdo vend ku ka një dizajn, si një skenë kryesore, një banner ose një person. Një vend i lënë bosh shfaq një foto nga dega juaj. Fotot tuaja vijnë nga dosja e fotove, ndaj zgjidhni atë dosje së pari te <strong>Cilësimet</strong> › <strong>Fotot</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Jepini një <strong>Emër</strong> për ekipin tuaj, zgjidhni kujt t’i <strong>Dërgohet</strong>, dhe te <strong>Nis nga</strong> zgjidhni një dizajn, një paraqitje, një nga shabllonet tuaja ose një fushatë të kaluar. Shtypni <strong>Krijo fushatën</strong>.",
       "Faqja e fushatës liston çfarë mungon nën <strong>Kontrollo para dërgimit</strong>. Zgjidhni adresën <strong>Nga</strong>, plotësoni <strong>Emrin</strong> e dërguesit pranë saj, dhe shkruani <strong>Subjektin</strong> dhe <strong>Tekstin e paraparjes</strong>. <strong>Dërgo…</strong> mbetet i padisponueshëm deri sa të plotësohet emri.",
       "Shtypni <strong>Shkruaj emailin</strong>. Hapet ndërtuesi.",
-      "Shtoni blloqe nga lista në të majtë dhe caktoni fontet dhe ngjyrat te <strong>Stili i emailit</strong>. Ruhet ndërsa punoni. Shtypni <strong>Gati</strong> për t’u kthyer.",
-      "Shtypni <strong>Dërgo një provë te kutia ime</strong> dhe lexojeni ashtu si do ta lexojë një marrës.",
+      "Shtoni blloqe nga lista në të majtë dhe caktoni fontet dhe ngjyrat te <strong>Stili i emailit</strong>. Ruhet ndërsa punoni. Shtypni <strong>Gati</strong> për t’u kthyer. Nëse ruajtja dështon, redaktori qëndron hapur që të mund të provoni përsëri.",
+      "Prisni që ndryshimet të ruhen para se të dërgoni një mesazh provë, të dërgoni buletinin ose të planifikoni dërgimin e tij. Nëse ruajtja dështon, provoni përsëri ose zhbëni ndryshimin. Shtypni <strong>Dërgo një provë te kutia ime</strong> dhe lexojeni ashtu si do ta lexojë një marrës.",
       "Shtypni <strong>Dërgo…</strong>. Nessie lexon listën dhe ju thotë kush është lënë jashtë dhe pse. Shtypni <strong>Dërgo te … persona</strong>, ose përdorni <strong>Programo…</strong> për të zgjedhur një kohë."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Shihni si shkoi një fushatë",
     "text": [
       "Hapni një fushatë të dërguar. <strong>Përmbledhja</strong> shfaq sa hapën, klikuan, çregjistruan dhe u kthyen (bounce), secila krahasuar me mesatoren tuaj, 24 orët e para, cilat lidhje u klikuan dhe pse u larguan njerëzit. <strong>Marrësit</strong> liston çdo person dhe çfarë bëri, dhe <strong>Shfaq</strong> e ngushton, për shembull, te gjithë ata që nuk e hapën.",
-      "<strong>Ridërgo…</strong> e dërgon sërish fushatën te personat që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Buletini</strong> › <strong>Performanca</strong> krahason të gjitha fushatat tuaja gjatë një periudhe që zgjidhni.",
-      "Zgjeroni rreshtin e marrësit për të parë hollësitë e dorëzimit ose për të hapur kartelën e kontaktit.",
+      "<strong>Ridërgo…</strong> e dërgon sërish fushatën te personat që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Buletini</strong> › <strong>Performanca</strong> krahason të gjitha fushatat tuaja gjatë një periudhe që zgjidhni. Të parat shfaqen fushatat me përqindjen më të lartë të emaileve të hapura ndër ato të dorëzuara. Çdo fushatë me të paktën një email të dorëzuar ka të njëjtën peshë në llogaritjen e normave mesatare.",
+      "Zgjeroni rreshtin e marrësit për të parë hollësitë e dorëzimit ose për të hapur kartelën e kontaktit. Në versionin në ueb, rezultatet e mëparshme zhduken sapo nisni një kërkim të ri ose ndryshoni një filtër.",
       "Hapni një fushatë të planifikuar për të kontrolluar marrësit dhe për t’i dërguar vetes një email prove. Nga raporti fillestar, hapni një ridërgim për të parë se kush do të vazhdojë komunikimin."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Te <strong>Shto në faqen tënde</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni në faqen tuaj të internetit, ose ndani <strong>Lidhjen e formularit</strong> që pret Nessie."
     ],
     "after": [
-      "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin.",
+      "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin. Nëse lidhja e konfirmimit skadon, vizitorët mund të zgjedhin titullin e formularit për ta hapur sërish për sa kohë që ai pranon përgjigje.",
       "Zgjeroni një regjistrim të bllokuar për të parë arsyen."
     ]
   },
@@ -193,7 +194,7 @@
       "Përdorni <strong>Sa shpesh</strong> për të zgjedhur sinjalizime individuale ose një përmbledhje. Për një mesazh në Nessie, përdorni <strong>Mesazh nga</strong> për të zgjedhur Asistentin tuaj personal ose një agjent tjetër me të cilin mund të bisedoni në këtë ekip."
     ],
     "after": [
-      "Nëse agjenti i zgjedhur bëhet i padisponueshëm, zgjidhni një agjent të disponueshëm për të rifilluar mesazhet. Sinjalizimet me email presin një kuti postare të lidhur të ekipit dhe rifillojnë automatikisht kur njëra të jetë e disponueshme."
+      "Nëse agjenti i zgjedhur nuk është më i disponueshëm, zgjidhni një tjetër për të marrë sërish mesazhe. Mund të kaloni te emaili ose t’i çaktivizoni njoftimet pa zgjedhur një agjent tjetër. Njoftimet me email rifillojnë automatikisht kur një kuti postare e lidhur e ekipit është e disponueshme."
     ]
   },
   "contact": {

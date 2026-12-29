@@ -9,7 +9,7 @@
     "title": "Kje ga najdete",
     "items": [
       "<strong>Admin</strong> → <strong>Modeli UI</strong>. Vsak jo lahko odpre. Lastniki in skrbniki organizacije tam spreminjajo nastavitve, lastniki in skrbniki ekipe spreminjajo del za ekipo, vsi drugi pa preberejo, kaj velja, in koga vprašati.",
-      "Stran ima dva zavihka: <strong>Modeli</strong> za ravni in mesta ter <strong>Glas in zvok</strong> za diktiranje na napravi, ki jo uporabljate.",
+      "Stran ima dva zavihka: <strong>Modeli</strong> za ravni in mesta ter <strong>Glas in zvok</strong> za diktiranje na napravi, ki jo uporabljate. Če se mesta obdelave zahtev ali ravni modelov ne naložijo, izberite <strong>Poskusi znova</strong>.",
       "Če želite izbrati raven za enega agenta, odprite agenta in pojdite na <strong>Model</strong>. Glejte <agentModel>izberite njegov model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Ljudje, ki upravljajo Nessie, izberejo model za vsako raven in to, koliko razmišlja. Ko ga spremenijo, agenti uporabijo novi model od svojega naslednjega zagona.",
+      "Ljudje, ki upravljajo Nessie, izberejo model za vsako raven in to, koliko razmišlja. Ko ga spremenijo, agenti uporabijo novi model od svojega naslednjega zagona. Pri nastavljanju ravni bralnik zaslona prebere ime ponudnika vsakega modela na seznamu. V spletni različici označite ime modela in vnesite iskani izraz. Pritisnite Esc, da obdržite trenutni model.",
       "Enega agenta lahko nastavite, da razmišlja bolj ali manj, kot določa njegova raven. Glejte <thinking>Razmišljanje</thinking>.",
       "Raven, ki kaže <strong>Tukaj ni na voljo.</strong>, ni mogoče izbrati: za njo na mestih, kjer tečejo modeli vaše ekipe, ni nastavljen noben model, ali pa jo je skrbnik izklopil."
+    ]
+  },
+  "profiles": {
+    "title": "Profili modelov",
+    "text": [
+      "V razdelku <strong>Superuporabniki</strong> → <strong>Profili modelov</strong> izberite <strong>Nov profil</strong>. Poimenujte opravilo, izberite model in pritisnite <strong>Ustvari profil</strong>.",
+      "Če se seznam modelov ne naloži, pritisnite <strong>Znova naloži modele</strong>. Osnutek se ohrani. Spremembe obstoječih profilov se shranjujejo samodejno. Po ponovnem poskusu shranjevanja preverite, ali je stikalo za ponujanje profila nastavljeno po vaši izbiri."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Delo na modelih vaše organizacije plačujete s krediti. Višja raven za isto delo stane več.",
       "Ravni primerjajte po oceni v vsaki vrstici: koliko odgovorov ali daljših nalog kupi določeno število kreditov. Izračunana je iz trenutnih cen modelov, zato je vodilo in ne ponudba. Raven brez objavljene cene nima ocene.",
-      "Stran ne našteva cen za vsak model posebej. Za nakup kreditov, preverjanje stanja ali pregled zaračunanega odprite <strong>Admin</strong> → <strong>Krediti in obračunavanje</strong>; glejte <billing>Krediti in obračunavanje</billing>."
+      "Stran ne našteva cen za vsak model posebej. Za nakup kreditov, preverjanje stanja ali pregled zaračunanega odprite <strong>Admin</strong> → <strong>Krediti in obračunavanje</strong>; glejte <billing>Krediti in obračunavanje</billing>.",
+      "Superuporabniki lahko cene modela preverijo v razdelku <strong>Modeli in ravni</strong> → <strong>Vsi modeli</strong>. Odprite vrstico želenega ponudnika.",
+      "Če v razdelku <strong>Cene modelov</strong> v spletni različici ne morete odstraniti cene po meri, poskusite znova v potrditvenem oknu ali prekličite, da ohranite pravilo."
     ],
     "after": [
       "Delovanje v eni regiji poveča ceno, kot pojasnjuje naslednji razdelek. Lasten AI paket ali model na vašem računalniku ne porabi kreditov vaše organizacije."

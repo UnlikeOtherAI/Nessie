@@ -2,11 +2,24 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  applyMove, editingKeyAction, inRange, moveCell, rangeBox, selectedKeyAction, type GridRange,
+  applyMove, editingKeyAction, followGridRange, inRange, moveCell, rangeBox, selectedKeyAction, type GridRange,
 } from '../src/components/features/tables/grid/grid-keys'
 
 const bounds = { rows: 10, cols: 4 }
 const at = (row: number, col: number): GridRange => ({ anchor: { row, col }, focus: { row, col } })
+
+test('a refreshed selection follows only the original contiguous rows and columns, even when drawn backwards', () => {
+  const entries = (...ids: string[]) => ids.map(id => ({ id }))
+  const rows = entries('r1', 'r2', 'r3', 'r4')
+  const columns = entries('a', 'b', 'c')
+  const selected = { rows, columns, range: { anchor: { row: 3, col: 2 }, focus: { row: 1, col: 1 } } }
+  assert.deepEqual(followGridRange(selected, rows.slice(1), columns.slice(1)),
+    { anchor: { row: 2, col: 1 }, focus: { row: 0, col: 0 } })
+  assert.equal(followGridRange(selected, entries('r1', 'r2', 'new', 'r4'), columns), null)
+  assert.equal(followGridRange(selected, rows, entries('a', 'c', 'b')), null)
+  assert.equal(followGridRange(selected, rows.slice(0, 3), columns), null)
+  assert.equal(followGridRange({ ...selected, range: at(0, 0) }, rows.slice(1), columns), null)
+})
 
 test('arrow keys move the cursor one cell and stop at the edges', () => {
   assert.deepEqual(applyMove(at(0, 0), selectedKeyAction({ key: 'ArrowDown' }, { toggles: false }), bounds), at(1, 0))

@@ -5,7 +5,8 @@
       "title": "Nessie novosti i bilješke o izdanjima",
       "text": [
         "Otvorite meni računa i odaberite <strong>Novosti</strong>. Ako imate nepročitanih novosti, one se prikazuju prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite izdanje da vidite šta se promijenilo. Odaberite <strong>Učitaj još</strong> za starija izdanja.",
-        "Na iPhoneu, iPadu i Androidu promjene za vaš uređaj prikazuju se jednom nakon ažuriranja aplikacije. Prekidačem isključite automatski prikaz. Da biste pročitali bilješke ili ponovo uključili prikaz, otvorite <strong>Novosti</strong> → <strong>Bilješke o izdanjima</strong>."
+        "Na iPhoneu, iPadu i Androidu promjene za vaš uređaj prikazuju se jednom nakon ažuriranja aplikacije. Prekidačem isključite automatski prikaz. Da biste pročitali bilješke ili ponovo uključili prikaz, otvorite <strong>Novosti</strong> → <strong>Bilješke o izdanjima</strong>.",
+        "Superkorisnici objavljuju novosti za sve putem izbornika <strong>Superkorisnici → Obavijesti</strong>. Ako prijenos slike ne uspije, pokušajte ponovo u istom uređivaču da ne biste napravili drugi nacrt. Kada zatvorite uređivač, vratit ćete se na stranicu popisa na kojoj je članak. Ako se poveznica na članak ne učita, pokušajte ponovo da ga otvorite u uređivaču."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da izaberete <strong>Temu</strong> za svoj nalog. Pogledajte <themes>Izaberite temu</themes>.",
         "Pod <strong>Stilovi</strong> izaberite <strong>Veličina teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasično</strong> navodi razgovore agenta pored chata. <strong>Stablo</strong> ih navodi pod agentom u lijevom meniju i otvara dokumente kao stablo.",
         "Tamo gdje aplikacija to podržava, promijenite <strong>Ikonu aplikacije</strong> pod <strong>Stilovi</strong>.",
-        "Da promijenite jezik Nessie, otvorite meni naloga i izaberite <strong>Jezik</strong>."
+        "Da promijenite jezik Nessie, otvorite meni naloga i izaberite <strong>Jezik</strong>.",
+        "Ako je u naslovnoj traci web stranice dostupna samo pomoć bez razgovora, istim dugmetom otvarate i zatvarate panel pomoći."
       ],
       "after": [
         "<strong>Portreti agenata</strong> određuju kako se crtaju agenti vašeg tima. Pogledajte <portraits>portrete agenata</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Izaberite koja obavještenja stižu do vas",
       "text": [
-        "Otvorite <strong>Vaše postavke</strong> → <strong>Obavještenja</strong>. Iste kontrole su i u odjeljku <strong>Profil</strong>. Promjene se čuvaju čim ih napravite."
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Obavještenja</strong>. Iste kontrole su i u odjeljku <strong>Profil</strong>. Promjene se čuvaju čim ih napravite. Ako na webu pređete s jedne stranice na drugu dok se promjena sprema, vidjet ćete je na novoj stranici čim se spremi."
       ],
       "items": [
         "Pod <strong>Push</strong>, koristite <strong>Push omogućen</strong> da kontrolišete isporuku, a vrste izaberite pod <strong>Obavijesti me o</strong>. Pogledajte <kinds>šta svaka vrsta šalje</kinds>.",
         "Isključite <strong>Prikaži tekst poruke</strong> da tekst poruka ostane van push obavještenja. Obavještenja o direktnim porukama prikazuju naziv razgovora samo kada se razlikuje od imena pošiljaoca.",
         "Kad je prikaz teksta poruka uključen, obavijesti o odgovorima dužim od 20 riječi mogu prikazati sažetak agenta u jednom redu. Kraći odgovori prikazuju tekst poruke.",
-        "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Kraj</strong> i <strong>Vremenska zona</strong> da utišate dostavu prema rasporedu.",
+        "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Kraj</strong> i <strong>Vremenska zona</strong> da utišate dostavu prema rasporedu. Na webu se prethodno vrijeme vraća ako napustite polje prije nego što unesete cijelo vrijeme.",
         "Za pauzu na svim svojim Nessie uređajima koristite <strong>Režim fokusa</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obavještenja, oznake aplikacije i isticanje nepročitanog dok ga ne isključite.",
         "U podržanom pregledniku uključite <strong>Obavještenja preglednika</strong> i dozvolite obavještenja kada ih preglednik zatraži. Ako ste ih ranije blokirali, promijenite dozvolu u postavkama preglednika."
       ]
@@ -70,7 +72,7 @@
       "title": "Utišajte ili uključite razgovor",
       "steps": [
         "Otvorite razgovor i idite na <strong>Detalji</strong> → <strong>Obavještenja</strong>.",
-        "Uključite <strong>Utišaj ovaj razgovor</strong>.",
+        "Uključite <strong>Utišaj ovaj razgovor</strong>. Prekidač prikazuje vaš sačuvani izbor. Ne morate čekati da se lista razgovora osvježi.",
         "Da to poništite, vratite se u postavke razgovora ili otvorite <strong>Vaše postavke</strong> → <strong>Obavještenja</strong> → <strong>Utišani razgovori</strong> i pritisnite <strong>Uključi zvuk</strong> pored njega."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Otvorite meni svog naloga i izaberite <strong>Postavi status</strong>, ili <strong>Uredi statuse</strong> kada ga imate. Možete otvoriti i <strong>Vaše postavke</strong> → <strong>Status</strong>.",
-        "Za uobičajen status pritisnite <strong>Na sastanku</strong>, <strong>Bolovanje</strong> ili <strong>Odmor</strong> pored <strong>Brzo dodavanje</strong>. Kreira se i uključuje se.",
+        "Za uobičajen status pritisnite <strong>Na sastanku</strong>, <strong>Bolovanje</strong> ili <strong>Odmor</strong> pored <strong>Brzo dodavanje</strong>. Ako ste već sačuvali taj status, Nessie ga uključuje. Ako se lista ne učita ili ne osvježi, prvo izaberite <strong>Pokušaj ponovo</strong>.",
         "Za svoj status pritisnite <strong>Novi status</strong>, izaberite <strong>Ikonu</strong>, upišite <strong>Oznaku</strong> i pritisnite <strong>Dodaj status</strong>.",
-        "Na stranici statusa izaberite <strong>Automatski poništi</strong>: <strong>Nikad</strong>, ili vrijeme od 15 minuta do 24 sata. Novi status je podešen da se poništi poslije 1 sata.",
-        "Uključite <strong>Aktivno</strong> da ga prikažete."
+        "Na stranici statusa izaberite <strong>Automatski poništi</strong>: <strong>Nikad</strong>, ili vrijeme od 15 minuta do 24 sata. Novi status je podešen da se poništi poslije 1 sata. Ako se izmjena u web aplikaciji ne sačuva, odaberite <strong>Pokušaj ponovo</strong>.",
+        "Na webu uključite <strong>Ručno aktiviranje</strong>. Vaš izbor ima prednost nad rasporedom dok ga ne uklonite ili dok ne istekne."
       ],
       "after": [
         "Istovremeno može biti uključen samo jedan status. Vaši statusi su takođe navedeni u meniju naloga: izaberite jedan da ga prikažete, ili koristite <strong>Poništi status</strong> da ga uklonite."
@@ -243,7 +245,8 @@
         "Pritisnite <strong>Dodaj raspored</strong>."
       ],
       "after": [
-        "Status se sam uključuje u zakazano vrijeme. Ručno isključivanje ne zaustavlja raspored koji je u toku."
+        "Status se sam uključuje u zakazano vrijeme. Ručno isključivanje ne zaustavlja raspored koji je u toku.",
+        "Ako se sačuvaju samo neki dani, pokušajte ponovo. Nessie će preskočiti već sačuvane dane. Ako su uklonjeni samo neki dani, pokušajte ponovo ukloniti preostale dane."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Otpremite svoju temu",
       "text": [
-        "Administratori tima mogu dodavati teme za svoj tim. Administratori organizacije mogu ih dodavati za tim ili za cijelu organizaciju."
+        "Administratori tima mogu dodavati teme za svoj tim. Administratori organizacije mogu ih dodavati za tim ili za cijelu organizaciju. Na webu se pregled zatvara ako izgubite dozvolu za otpremanje teme za odabrani tim ili organizaciju."
       ],
       "steps": [
         "Na <strong>Boje</strong>, pritisnite <strong>Otpremi prilagođenu temu</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Vaši povezani nalozi",
       "text": [
-        "<strong>Povezani nalozi</strong> navodi prijave koje imate kod drugih servisa, po jedna kartica za svaku namjenu. Google ima sopstvenu stranicu, <strong>Google</strong>; pogledajte <googleGuide>Povežite Google Workspace</googleGuide>."
+        "<strong>Povezani nalozi</strong> navodi prijave koje imate kod drugih servisa, po jedna kartica za svaku namjenu. Google ima sopstvenu stranicu, <strong>Google</strong>; pogledajte <googleGuide>Povežite Google Workspace</googleGuide>.",
+        "Ako usluga traži ključ ili token, unesite ga prilikom povezivanja izvora u postavkama table. Račun se zatim prikazuje ovdje. Ako se neka lista ne učita, odaberite opciju za ponovni pokušaj pored greške. I dalje možete otvoriti učitane račune."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Na dnu <strong>Profila</strong>, gdje vaš Nessie prikuplja brojače proizvoda, <strong>Pomozite da Nessie bude bolji</strong> ima jedan prekidač: <strong>Dijeli brojače proizvoda</strong>. Uključen je podrazumijevano i važi za pregledač ili aplikaciju koju koristite."
       ],
       "items": [
-        "Broje se: otvorene oblasti, vrijeme aktivnosti, uspjelo ili neuspjelo slanje poruka, kreiranje zadataka i dokumenata, platforma i približna država.",
+        "Nessie bilježi koliko puta otvorite odjeljke, vrijeme aktivnosti, platformu i procjenu zemlje. Na webu i u aplikaciji za računar bilježi i pokušaje slanja poruka i kreiranja zadataka i dokumenata te njihov ishod.",
         "Nisu uključeni: imena, identifikatori naloga ili uređaja, tekst poruka, naslovi dokumenata, adrese stranica ili tačna lokacija.",
-        "Isključivanje briše brojače koji još nisu poslani. Dnevni zbirovi koji su već spojeni ne mogu se ukloniti za jednu osobu."
+        "Isključivanje briše brojače koji još nisu poslani. Dnevni zbirovi koji su već spojeni ne mogu se ukloniti za jednu osobu.",
+        "Ako se izbor ne sačuva, dijeljenje ostaje isključeno i kad promijenite tim. Prije nego što zatvorite aplikaciju ili karticu, ponovo pokušajte sačuvati isključenu postavku."
       ]
     }
   }

@@ -37,6 +37,9 @@
       "Vnesite <strong>Poslovni subjekt</strong>, <strong>Naslov</strong>, <strong>Organ</strong> in <strong>Datum zapadlosti</strong>. Izberite <strong>Kategorijo</strong>, <strong>Format izvoza</strong> in <strong>Ponovitev</strong> ter po želji dodajte opombe.",
       "V polju <strong>Opomni dni prej (ločeno z vejicami)</strong> pustite 30, 14, 7, 3, 1 ali vnesite do 12 številk od 0 do 365.",
       "Izberite <strong>Shrani rok</strong>."
+    ],
+    "after": [
+      "Če Nessie ne more potrditi shranjevanja, pred ponovnim poskusom preverite seznam. Ko prekličete vnos, se obrazec izprazni in opozorilo izgine."
     ]
   },
   "adjust": {

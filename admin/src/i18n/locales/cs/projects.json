@@ -65,6 +65,7 @@
     "noMatches": "Vašemu hledání neodpovídá žádný člen."
   },
   "boardDirectory": {
+    "emptyArchived": "Žádné archivované nástěnky.",
     "empty": "Zatím tu nejsou žádné nástěnky.",
     "notDefault": "Není výchozí",
     "actions": "Akce",
@@ -101,7 +102,9 @@
     "noActiveSprint": "Žádný aktivní sprint.",
     "noCardsForAssignee": "Pro tuto přiřazenou osobu tu nejsou žádné karty.",
     "loadingSprints": "Načítání sprintů…",
-    "filteredEmptyDescription": "Na této nástěnce jsou karty, ale žádná není přiřazena osobě vybrané ve filtru.",
+    "noCardsForFilters": "Oběma filtrům nevyhovuje žádná karta.",
+    "noUnassignedCards": "Žádné nepřiřazené karty.",
+    "noUntypedCards": "Každá karta má typ.",
     "assigneeFilter": {
       "allAssignees": "Všichni přiřazení",
       "unassigned": "Nepřiřazeno",
@@ -297,6 +300,7 @@
     "emptyAfter": "a vytvořte první prostor projektu."
   },
   "taskDialog": {
+    "createUnconfirmed": "Nepodařilo se ověřit, zda se úkol vytvořil. Než to zkusíte znovu, zkontrolujte nástěnku.",
     "unknownError": "Došlo k neočekávané chybě.",
     "updateStatusError": "Stav se nepodařilo změnit.",
     "unarchiveError": "Úkol se nepodařilo obnovit z archivu.",
@@ -326,6 +330,7 @@
     "cancelThisTask": "Zrušit tento úkol?",
     "thisTask": "tento úkol",
     "unarchive": "Obnovit z archivu",
+    "restoreFailed": "Obnovit do stavu Probíhá",
     "restoreStatus": "Obnovit ({{status}})",
     "close": "Zavřít",
     "createTask": "Vytvořit úkol",
@@ -360,6 +365,8 @@
     "epicChildrenAddExisting": "Přidat existující…",
     "epicChildrenNoneFree": "Každý úkol na této tabuli už je v nějakém epicu.",
     "epicChildrenRemove": "Odebrat z epicu",
+    "epicChildrenMoveUp": "Posunout {{title}} nahoru",
+    "epicChildrenMoveDown": "Posunout {{title}} dolů",
     "epicChildrenRemoveNamed": "Odebrat „{{title}}“ z tohoto epicu",
     "epicChildrenLoading": "Načítání úkolů…",
     "epicChildrenLoadError": "Úkoly tohoto epicu se nepodařilo načíst.",
@@ -621,6 +628,7 @@
     "createError": "Štítek se nepodařilo vytvořit",
     "loading": "Načítání štítků…",
     "add": "Přidat štítky",
+    "unavailable": "Nedostupný štítek",
     "loadError": "Štítky se nepodařilo načíst.",
     "retry": "Zkusit znovu"
   },
@@ -656,6 +664,8 @@
     "changeCategoryError": "Kategorie sloupce se nepodařila změnit",
     "bindingError": "Zobrazení sloupce se nepodařilo změnit",
     "columnName": "Název sloupce",
+    "columnNameRequired": "Název sloupce je povinný.",
+    "nameLimit": "Použijte nejvýše {{limit}} znaků.",
     "columnCategory": "Kategorie sloupce",
     "shows": "Zobrazuje",
     "everythingInStage": "vše v této fázi",

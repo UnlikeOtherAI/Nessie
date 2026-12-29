@@ -4,7 +4,7 @@
     "find": {
       "title": "Gdje je pronaći",
       "items": [
-        "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Tabele podataka</strong> u njihovoj prvoj koloni. Tabele projekta su u tom projektu: otvorite njegove <strong>Dokumente</strong> i izaberite <strong>Tabele podataka</strong> na vrhu.",
+        "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Tabele podataka</strong> u njihovoj prvoj koloni. Tabele projekta su u tom projektu: otvorite njegove <strong>Dokumente</strong> i izaberite <strong>Tabele podataka</strong> na vrhu. Ako se popis trenutnih ili nedavno izbrisanih tabela ne učita, pokušajte ponovo na istoj stranici.",
         "U Dokumentima, otvoren spreadsheet, CSV ili Excel datoteka ima <strong>Napravi tabelu od ovoga</strong> među svojim radnjama. Otvara uvoz s izabranom tom datotekom.",
         "Kada agent napravi ili promijeni tabelu u razgovoru, objavljuje karticu sa <strong>Otvori tabelu</strong>."
       ]
@@ -24,7 +24,7 @@
         "Pritisnite <strong>Napravi tabelu</strong>. Tabela se otvara s tri kolone koje možete preimenovati ili ukloniti: Naziv, Bilješke i Završeno."
       ],
       "after": [
-        "Prva tabela koju napravi vaš tim traje nekoliko sekundi duže, dok Nessie prikazuje <strong>Pripremamo Tabele podataka za vaš tim…</strong>. Niko ne mora ništa da pritisne."
+        "Prva tabela koju napravi vaš tim traje nekoliko sekundi duže, dok Nessie prikazuje <strong>Pripremamo Tabele podataka za vaš tim…</strong>. Niko ne mora ništa da pritisne. Ako se vratite nakon neuspjelog postavljanja, odaberite „Pokušaj ponovo“ da otvorite novi obrazac."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Otvorite <strong>Tabele podataka</strong> u Dokumentima i pritisnite <strong>Uvezi</strong>, ili upotrijebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gdje je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel datoteku, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku s više listova izaberite jedan pod <strong>Koji list?</strong>.",
-        "Pod <strong>Provjerite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primjera vrijednosti. Nessie predlaže tip prema vrijednostima i objašnjava zašto, na primjer „Sve vrijednosti su datumi, pa se mogu sortirati po datumu.“ Ispravite ono što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključuj nijednu</strong> i <strong>Pronađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete.",
+        "Pod <strong>Provjerite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primjera vrijednosti. Nessie predlaže tip prema vrijednostima i objašnjava zašto, na primjer „Sve vrijednosti su datumi, pa se mogu sortirati po datumu.“ Ispravite ono što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključuj nijednu</strong> i <strong>Pronađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete. Postavku reda sa zaglavljima možete promijeniti do početka uvoza.",
         "Unesite <strong>Naziv tabele</strong>, izaberite ko je može vidjeti i mijenjati, pa pritisnite dugme <strong>Uvezi</strong> koje prikazuje broj redova. Prije uvoza iz ograničenog dokumenta provjerite publiku tabele.",
         "Možete napustiti stranicu dok je uvoz u toku. Ako izgubite pristup timu, uvoz se zaustavlja. Već uvezeni redovi ostaju u tabeli."
       ],
       "after": [
-        "Kada se uvoz završi, provjerite koliko je redova uvezeno ili preskočeno, pa izaberite <strong>Otvori tabelu</strong>."
+        "Ako se prostori za dokumente ili njihove datoteke ne učitaju, pokušajte ponovo u istom prozoru za odabir. Kada se uvoz završi, provjerite koliko je redova uvezeno ili preskočeno, pa izaberite <strong>Otvori tabelu</strong>. Ako se pregled, odredišna tabela ili napredak uvoza ne učita, pokušajte ponovo. Time nećete pokrenuti drugi uvoz. Ako u mobilnoj aplikaciji zatvorite pregled i ponovo otvorite uvoz, ponovo odaberite datoteku."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Uređivanje redova i kolona",
       "items": [
-        "<strong>Ćelije.</strong> Kliknite ćeliju da je izaberete. Kucajte, pritisnite Enter ili dvaput kliknite da uredite. Enter čuva i ide dolje, Tab čuva i ide desno, Escape ostavlja vrijednost kakva je bila. Kopiranje i lijepljenje rade za jednu ćeliju i za blok ćelija.",
-        "<strong>Redovi.</strong> <strong>Dodaj red</strong> dodaje red i stavlja kursor u njegovu prvu ćeliju. Označite redove u lijevoj margini da ih zajedno obrišete ili izvezete.",
-        "<strong>Kolone.</strong> <strong>+</strong> na kraju zaglavlja dodaje kolonu. Meni svake kolone sortira, filtrira, skriva, umeće kolonu pored nje, uređuje je ili je uklanja. Prevucite zaglavlje da pomjerite kolonu, ili njegovu ivicu da je proširite.",
+        "<strong>Ćelije.</strong> Kliknite ćeliju da je izaberete. Kucajte, pritisnite Enter ili dvaput kliknite da uredite. Enter čuva i ide dolje, Tab čuva i ide desno, Escape ostavlja vrijednost kakva je bila. Kopiranje i lijepljenje rade za jednu ćeliju i za blok ćelija. Ako se red premjesti dok pišete, izmjena ostaje u istom redu. Ako se označene ćelije razdvoje nakon osvježavanja, odabir se poništava. U web aplikaciji otvaranjem filtera čuvate izmjenu ćelije ako je vrijednost ispravna.",
+        "<strong>Redovi.</strong> <strong>Dodaj red</strong> dodaje red i stavlja kursor u njegovu prvu ćeliju. Označite redove u lijevoj margini da ih zajedno obrišete ili izvezete. Ako je u prvoj ćeliji polje za potvrdu, ono ostaje prazno dok ga ne označite. Novi red možete popuniti i kada pretraga ne pronađe ništa. Novi red ostaje vidljiv dok se učitavaju drugi redovi.",
+        "Na webu, ako počnete uređivati drugi red dok se novi sprema, kursor ostaje u polju koje uređujete.",
+        "Na iOS-u i Androidu potvrda brisanja se zatvara ako se promijene pretraga, prikaz ili odabrani redovi.",
+        "<strong>Kolone.</strong> <strong>+</strong> na kraju zaglavlja dodaje kolonu. Meni svake kolone sortira, filtrira, skriva, umeće kolonu pored nje, uređuje je ili je uklanja. Prevucite zaglavlje da pomjerite kolonu, ili njegovu ivicu da je proširite. Kliknite na naziv kolone da ga promijenite. Unos ili lijepljenje teksta ovdje ne mijenja odabrane ćelije.",
         "<strong>Tipovi.</strong> Kolona je Tekst, Dugi tekst, Broj, Cijeli broj, Da/Ne, Datum, Datum i vrijeme, Izbor, Email, Link ili Telefon. <strong>Ne može biti prazno</strong> i <strong>Bez duplikata</strong> su dva prekidača u postavkama kolone.",
-        "<strong>Vrijednost koja ne odgovara</strong> ostavlja ćeliju otvorenom, s razlogom ispod, na primjer „To nije broj.“",
+        "<strong>Vrijednost koja ne odgovara</strong> ostavlja ćeliju otvorenom, s razlogom ispod, na primjer „To nije broj.“ Na telefonu ispravite vrijednost u istom polju, a zatim dodirnite drugo polje da je sačuvate. Na webu ispravite vrijednost ili pritisnite Escape prije promjene filtera ili prikaza.",
         "<strong>Promjena tipa kolone</strong> prvo kaže da li se sve vrijednosti mogu pretvoriti ili koliko bi ih bilo ispražnjeno, uz <strong>Prikaži ove redove</strong> da ih pogledate.",
         "<strong>Neko drugi je prvi promijenio red.</strong> Ćelija prikazuje posljednju vrijednost, a poruka kaže ko ju je promijenio. <strong>Koristi moju</strong> vraća vašu vrijednost."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sortiraj</strong> poređa redove po do tri kolone.",
         "<strong>Kolone</strong> prikazuje i skriva kolone.",
         "<strong>Sažmi</strong> grupiše redove po jednoj do tri kolone i za svaku grupu prikazuje <strong>Broj redova</strong> i, ako želite, zbirove, prosjeke, najmanju ili najveću vrijednost, ili koliko različitih vrijednosti kolona ima. Kliknite grupu da vidite njene redove.",
-        "<strong>Pretraži ovu tabelu</strong> pronalazi redove u kojima bilo koja tekstualna kolona sadrži ono što ukucate.",
+        "<strong>Pretraži ovu tabelu</strong> pronalazi redove u kojima bilo koja tekstualna kolona sadrži ono što ukucate. Promjenom pretrage ili filtera poništava se odabir redova.",
         "Red ispod mreže može prikazati zbir za svaku kolonu: <strong>Dodaj ukupno</strong>, pa izaberite Popunjeno, Prazno, Različite vrijednosti, Zbir, Prosjek, Najniža ili Najviša. Računa redove koje prikazuju filter i pretraga.",
         "<strong>Datumi u filteru.</strong> Kolona s datumom može biti i <strong>ova sedmica</strong>, <strong>ovaj mjesec</strong>, <strong>prošli mjesec</strong> ili <strong>u posljednjih... dana</strong>.",
         "<strong>Datumi u sažetku.</strong> Kada grupišete po koloni s datumom, izaberite <strong>po danu</strong>, <strong>po sedmici</strong>, <strong>po mjesecu</strong> ili <strong>po godini</strong>. Počinje s mjesecom."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Sačuvajte prikaz",
       "text": [
-        "Kada je filter, sortiranje ili sažetak uključen, u traci se pojavljuje <strong>Sačuvaj kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje“. Pojavljuje se kao kartica iznad mreže, pored <strong>Svi redovi</strong>, za svakoga ko može da vidi tabelu. Meni prikaza ga preimenuje, ažurira onim što se prikazuje, ili briše. Brisanje prikaza nikad ne briše redove."
+        "Kada je filter, sortiranje ili sažetak uključen, u traci se pojavljuje <strong>Sačuvaj kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje“. Pojavljuje se kao kartica iznad mreže, pored <strong>Svi redovi</strong>, za svakoga ko može da vidi tabelu. Meni prikaza ga preimenuje, ažurira onim što se prikazuje, ili briše. Brisanje prikaza nikad ne briše redove. Kad pređete na drugu karticu pa se vratite, prikaz ponovo koristi sačuvane filtere i pretragu.",
+        "Na webu i u aplikacijama pretraga, filteri i redoslijed ostaju isti kada preimenujete prikaz, promijenite širinu kolone ili dodate zbir. Kada sačuvate ili ažurirate prikaz, svi koji mogu otvoriti tabelu vide sačuvanu pretragu."
       ]
     },
     "export": {
       "title": "Izvoz",
       "steps": [
-        "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvezi</strong>, ili pritisnite <strong>Izvezi ove redove</strong> nakon pitanja.",
-        "Izaberite redove koji se prikazuju ili cijelu tabelu, i Excel ili CSV.",
+        "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvezi</strong>, ili pritisnite <strong>Izvezi ove redove</strong> nakon pitanja. Za izvoz prikazanih redova koriste se pretraga i filteri koji su bili aktivni kada ste otvorili prozor za izvoz.",
+        "Izaberite redove koji se prikazuju ili cijelu tabelu, i Excel ili CSV. Odaberite prikazane redove da zadržite redoslijed sortiranja i izostavite skrivene kolone. Ako je odabir prevelik, odaberite manje redova ili filtrirajte tabelu i izvezite prikazane redove.",
         "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika prvo prikazuje <strong>Pripremamo vašu datoteku…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Tabela pripada cijelom timu, osim ako je ne ograničite na projekat. Tada je vidi ko god može da vidi taj projekat: svi u timu za javni projekat, članovi projekta i vlasnici i administratori organizacije za zaštićeni.",
         "Ko god može da vidi tabelu, može mijenjati njene redove i kolone. Istorija i poništavanje su mreža sigurnosti.",
-        "Da promijenite ko može da vidi tabelu, otvorite njen meni <strong>Više</strong>, izaberite <strong>Postavke tabele</strong> i promijenite <strong>Ko može da vidi i mijenja</strong>. Otvaranje tabele projekta cijelom timu nudi se samo nekome ko može da mijenja taj projekat, i to samo osoba, nikad agent.",
+        "Da promijenite ko može da vidi tabelu, otvorite njen meni <strong>Više</strong>, izaberite <strong>Postavke tabele</strong> i promijenite <strong>Ko može da vidi i mijenja</strong>. Otvaranje tabele projekta cijelom timu nudi se samo nekome ko može da mijenja taj projekat, i to samo osoba, nikad agent. Da ograničite pristup na jedan projekat, odaberite njegov naziv s liste. Samo otvaranje liste ne mijenja pristup.",
         "Tabela koju neko ne može da vidi ne pojavljuje se na njegovom spisku. Timovi nikad ne vide tabele jedni drugih."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "U <strong>Dokumenti</strong>, otvorite <strong>Tabele podataka</strong> i upišite u <strong>Pronađi tabelu po nazivu</strong>, zatim otvorite tabelu.",
         "Da je preimenujete, pritisnite njen naziv na vrhu, upišite novi i pritisnite Enter. Naziv se može promijeniti i u <strong>Više</strong> → <strong>Postavke tabele</strong>.",
-        "Da nekoga pošaljete do nje, izaberite <strong>Više</strong> → <strong>Kopiraj link</strong>. I dalje im treba pristup tabeli da je otvore.",
+        "Da nekoga pošaljete do nje, izaberite <strong>Više</strong> → <strong>Kopiraj link</strong>. I dalje im treba pristup tabeli da je otvore. Link otvara odabrani spremljeni prikaz u tabelama tima. Ne uključuje nespremljene pretrage ni izmjene filtera.",
         "Da je obrišete, izaberite <strong>Više</strong> → <strong>Obriši tabelu</strong> i potvrdite."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Poništavanje i istorija",
       "items": [
-        "Obrisani redovi, uklonjene kolone i obrisane tabele čuvaju se 30 dana i mogu se vratiti, bez obzira na to da li ih je obrisala osoba ili agent.",
-        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promjenu, najnovije prve: ko je šta promijenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>. Za starije promjene koristite dugme na dnu historije.",
+        "Obrisani redovi, uklonjene kolone i obrisane tabele čuvaju se 30 dana i mogu se vratiti, bez obzira na to da li ih je obrisala osoba ili agent. Ako se neki redovi ne mogu vratiti, Nessie prikazuje koliko ih je vraćeno i zašto ostali nisu vraćeni.",
+        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promjenu, najnovije prve: ko je šta promijenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>. Za starije promjene koristite dugme na dnu historije. Ako se red ili ranije promjene ne učitaju, pokušajte ponovo na istom mjestu. Već prikazani unosi ostaju vidljivi.",
         "<strong>Nedavno obrisano</strong>, ispod spiska tabela kada sadrži nešto, navodi obrisane tabele s <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i <strong>Obriši sve zauvijek</strong>, što se ne može poništiti."
       ]
     },

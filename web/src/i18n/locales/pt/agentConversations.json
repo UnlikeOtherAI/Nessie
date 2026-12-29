@@ -16,8 +16,9 @@
       "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",
       "<strong>Assistente Pessoal</strong> no menu da esquerda é a conversa com o seu próprio assistente. Peça ao seu assistente para procurar uma pessoa na lista atual de membros da equipa.",
       "Cada agente com quem fala tem as suas conversas sob o seu nome no menu. <strong>Nova conversa</strong> inicia outra.",
-      "Na sua lista de conversas com um agente, <strong>Em curso</strong> fica acima de <strong>Chats</strong>. Aí estão as conversas onde publicam as rotinas e o trabalho em tickets. A conversa principal do agente é a que tem o nome dele.",
+      "Na sua lista de conversas com um agente, <strong>Em curso</strong> fica acima de <strong>Chats</strong>. Aí estão as conversas onde publicam as rotinas e o trabalho em tickets. A conversa principal do agente é a que tem o nome dele. Se o nome do agente mudar, a conversa principal mostra o novo nome. Os nomes que escolheu mantêm-se. Pesquise pelo nome apresentado para encontrar a conversa em Canais.",
       "Na página de um agente, <strong>Abrir conversa</strong>.",
+      "Para ver conversas anteriores entre agentes, abra <strong>Avançado</strong> → <strong>Atividade</strong> na página do agente e escolha <strong>Mostrar mais</strong>. Se as conversas não carregarem, tente novamente a partir da lista.",
       "Num canal, escreva <strong>@</strong> e o nome do agente.",
       "Para ligar a um agente, abra a conversa com ele na equipa selecionada e use o botão de chamada. Para guardar a transcrição, precisa de permissão para publicar nessa conversa.",
       "<strong>Com estrela</strong> mostra as pessoas, os agentes e as salas a que pode aceder na equipa selecionada.",
@@ -31,7 +32,7 @@
       "Abra o agente a partir do menu ou carregue em <strong>Abrir conversa</strong> na sua página.",
       "A página de abertura do agente tem uma caixa de mensagens. Escreva nela o que precisa, como o faria a um colega, e anexe ficheiros se ajudarem. Num computador pode começar a escrever assim que a página abre; num telemóvel, a caixa está na parte inferior do ecrã. No Safari do iPhone, toque no campo da mensagem para abrir o teclado. A página mantém o nível de zoom.",
       "Envie a mensagem para iniciar a conversa. Comece uma nova quando mudar de assunto. Para continuar com o mesmo contexto, reabra a conversa anterior e mencione a mensagem ou o arquivo que você quer que o agente use.",
-      "Ou carregue numa pergunta em <strong>Experimente perguntar</strong> para a enviar como primeira mensagem. Até ter falado com o agente, ele oferece uma pergunta; depois disso, três, tiradas das suas conversas recentes com ele.",
+      "Ou carregue numa pergunta em <strong>Experimente perguntar</strong> para a enviar como primeira mensagem. Até ter falado com o agente, ele oferece uma pergunta; depois disso, três, tiradas das suas conversas recentes com ele. Na versão Web, se mudar de conversa durante o envio da pergunta, ficará na conversa que escolheu.",
       "Para continuar um assunto anterior, escolha a sua conversa na lista. <strong>Nova conversa</strong> nessa lista abre uma vazia.",
       "O agente responde na conversa. O seu estado aparece na lista, junto de cada conversa.",
       "Pode sair enquanto o agente pesquisa a sua questão. A resposta fica aqui mesmo que silencie as notificações. Continue no chat ou ligue ao agente se o botão de chamada estiver disponível."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "A ferramenta envia um pedido POST com texto simples ou com JSON como <code>{\"text\": \"Deploy finished\"}</code>. Um corpo sem o campo <code>text</code> nem <code>content</code> é mostrado como o JSON que foi enviado.",
-      "<strong>New address</strong> desativa imediatamente o endereço antigo. <strong>Delete</strong> remove o webhook e mantém as mensagens que publicou.",
+      "<strong>New address</strong> desativa imediatamente o endereço antigo. <strong>Delete</strong> remove o webhook e mantém as mensagens que publicou. Mudar o nome não altera o endereço. Ao eliminar o webhook, o endereço e o comando de teste deixam de aparecer.",
       "Qualquer pessoa que possa alterar o canal pode adicionar até dez webhooks. Num canal onde só os administradores publicam, só eles o podem fazer.",
       "As mensagens de um webhook têm a etiqueta <strong>webhook</strong>, não mencionam ninguém e não iniciam nenhum agente. Um agente a quem se pergunte por uma delas lê-a como informação de uma ferramenta, nunca como uma instrução."
     ]
@@ -82,7 +83,7 @@
       "Para alterar quais agentes podem responder, o proprietário ou administrador da organização abre <strong>Detalhes</strong> → <strong>Agentes</strong>. As pessoas em uma mensagem direta permanecem as mesmas. Comece um canal se precisar trazer mais pessoas para a discussão.",
       "Se fores membro do canal, abre <strong>Detalhes</strong> → <strong>Agentes</strong> → <strong>Adicionar o meu assistente</strong> para adicionares o teu assistente pessoal. Os outros membros podem fazer-lhe perguntas sobre a conversa partilhada. Os teus documentos privados continuam privados. Seleciona <strong>Remover do canal</strong> junto ao assistente para o retirar do canal. Se precisar de uma nova autorização, retira-o e volta a adicioná-lo.",
       "Para silenciar uma conversa movimentada, abra <strong>Detalhes</strong> → <strong>Notificações</strong> e ative <strong>Silenciar esta conversa</strong>. As menções a você continuam aparecendo nos seus alertas.",
-      "Para dar à conversa um nome que você possa encontrar depois, escolha <strong>Renomear</strong> no cabeçalho. Isso está disponível para quem iniciou a conversa e para as pessoas que podem gerenciar o canal. Para renomear o próprio canal, abra <strong>Detalhes</strong> → <strong>Geral</strong>."
+      "Para dar à conversa um nome que você possa encontrar depois, escolha <strong>Renomear</strong> no cabeçalho. Isso está disponível para quem iniciou a conversa e para as pessoas que podem gerenciar o canal. Para renomear o próprio canal, abra <strong>Detalhes</strong> → <strong>Geral</strong>. Na web, pressione Enter ou ative outro controle para salvar o título. Se não conseguir salvar, volte ao título e tente novamente. Esc descarta as alterações não salvas. No celular, digite outro título de até 80 caracteres e toque em <strong>Salvar</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Se alterar a hora de uma reunião no calendário, as verificações agendadas mantêm-se.",
       "Algumas rotinas continuam a funcionar como antes: um webhook definido como <strong>Entrada não fiável</strong>, um evento que abre um fio para cada publicação, ticket ou outro assunto, e um agendamento que só publica quando a sua conversa tem algo novo.",
       "A conversa aparece em <strong>Em curso</strong> assim que a rotina diz algo pela primeira vez. Uma execução que não publica nada não a acrescenta nem a faz subir.",
-      "<strong>Em curso</strong> mostra as cinco conversas com atividade mais recente, cada uma com uma marca do que publica nela, e mantém à vista a que tem aberta. <strong>Mostrar mais</strong> mostra as mais antigas.",
+      "<strong>Em curso</strong> mostra as cinco conversas com atividade mais recente, cada uma com uma marca do que publica nela, e mantém à vista a que tem aberta. <strong>Mostrar mais</strong> mostra as mais antigas. Se as atualizações anteriores não carregarem, tente novamente nesta secção.",
       "A conversa tem o nome da rotina quando foi você a configurá-la. Caso contrário, tem o nome do tipo de atualizações, como <strong>Atualizações agendadas</strong>; o mesmo acontece com um gatilho de e-mail em qualquer agente que não seja o seu assistente pessoal e com uma regra definida nas definições de e-mail de uma caixa de correio. Pode mudar-lhe o nome.",
       "Diga «publica aqui» para manter uma rotina no chat onde a pediu; esse chat passa então a aparecer em <strong>Em curso</strong>. Se o disser na conversa principal do agente, a rotina fica aí e a conversa principal não aparece em <strong>Em curso</strong>. Um lembrete único volta ao chat onde o pediu.",
       "Os fluxos de trabalho, os registos de CRM seguidos e os alertas de subscritores da newsletter funcionam da mesma forma: uma conversa por fluxo de trabalho, uma para todos os registos que segue e uma para os subscritores da newsletter.",
-      "Abra qualquer conversa com o agente que não seja a conversa principal dele e escolha <strong>Gatilhos</strong> para ver o que publica nela. Pode ler os gatilhos que configurou; só um proprietário ou administrador da organização os pode alterar nesse separador. Para alterar ou parar um agendamento que pediu ao agente, peça ao agente. Tudo o resto que publica aí aparece em <strong>Também publica aqui</strong>, apenas pelo tipo quando não o pode ler."
+      "Abra qualquer conversa com o agente que não seja a conversa principal dele e escolha <strong>Gatilhos</strong> para ver o que publica nela. Pode ler os gatilhos que configurou; só um proprietário ou administrador da organização os pode alterar nesse separador. Para alterar ou parar um agendamento que pediu ao agente, peça ao agente. Tudo o resto que publica aí aparece em <strong>Também publica aqui</strong>, apenas pelo tipo quando não o pode ler. No aplicativo móvel, em <strong>Concluídos</strong>, confira o resultado da última execução de cada gatilho. Escolha <strong>Carregar mais</strong> para ver registros anteriores."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Acompanhe o trabalho",
-    "text": "Enquanto um agente trabalha, uma bolha no fim da conversa mostra o seu nome e o seu último pensamento. Selecione-a para abrir o processo de pensamento: cada passo, ferramenta e resultado até ao momento. A página do agente mostra o mesmo em <strong>Atividade</strong> → <strong>Neste momento</strong>. No telemóvel ou tablet, feche a vista do raciocínio para voltar ao mesmo ponto da conversa.",
+    "text": "Enquanto um agente trabalha, uma bolha no fim da conversa mostra o seu nome e o seu último pensamento. Selecione-a para abrir o processo de pensamento: cada passo, ferramenta e resultado até ao momento. Para ver as últimas chamadas de ferramentas, abra <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Registo de ferramentas (técnico)</strong> na página do agente. Se o registo não carregar, tente novamente. No telemóvel ou tablet, feche a vista do raciocínio para voltar ao mesmo ponto da conversa.",
     "figureAlt": "Dois agentes a trabalhar: cada bolha mostra o nome do agente, o seu último pensamento e os botões de pausa e de paragem",
     "figureCaption": "A bolha de um agente em trabalho, com pausa e paragem."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Numa conversa com um agente, escreva o que quer e o que contaria como concluído.",
       "Carregue em <strong>Definir objetivo</strong> na caixa de mensagem, em vez de Enviar. Isto envia a sua mensagem como objetivo.",
-      "Acompanhe o cartão do objetivo. Mostra o estado, qualquer bloqueio e o que tem de ser verdade para o objetivo contar como concluído.",
-      "Carregue em <strong>Pausar</strong> para o suspender, em <strong>Retomar</strong> para continuar, ou em <strong>Parar</strong> para o terminar. O cartão oferece só o que se aplica.",
+      "Acompanhe o cartão do objetivo. Mostra o estado, qualquer bloqueio e o que tem de ser verdade para o objetivo contar como concluído. Se uma ação falhar, o cartão mostra o erro.",
+      "Carregue em <strong>Pausar</strong> para o suspender, em <strong>Retomar</strong> para continuar, ou em <strong>Parar</strong> para o terminar. O cartão oferece só o que se aplica. Se a ação falhar, a Nessie volta a verificar o objetivo. Reveja os dados atuais antes de tentar novamente. Enquanto decorre uma ação sobre o objetivo, os outros controlos desse trabalho ficam indisponíveis.",
       "Para alterar o objetivo, peça na mesma conversa."
     ],
-    "ticket": "Para um trabalho num ticket, abra o ticket e carregue em <strong>Executar como objetivo</strong> no trabalho do agente. Precisa de permissão para editar o quadro do ticket.",
+    "ticket": "Para um trabalho num ticket, abra o ticket e carregue em <strong>Executar como objetivo</strong> no trabalho do agente. Precisa de permissão para editar o quadro do ticket. O estado do objetivo aparece por baixo do nome do agente. Se o objetivo não carregar, tente carregá-lo novamente. Isso não o volta a iniciar.",
     "states": [
       "<strong>Ativa</strong>: o agente está a trabalhar para ele.",
       "<strong>A aguardar</strong>: está à espera de algo, como uma resposta ou uma aprovação.",
@@ -219,8 +220,8 @@
     "title": "Parar uma execução",
     "steps": [
       "Carregue no botão de paragem na bolha do agente, na conversa ou no fio de respostas, ou no estado do agente na sua página. A bolha tem também um botão de pausa.",
-      "Mostra <strong>A parar…</strong> enquanto o agente termina o passo em que está. Para num ponto seguro, em vez de a meio de uma ação.",
-      "O que já fez continua na conversa. Quando o aviso de uma execução parada ou pausada oferecer <strong>Continuar</strong>, o agente retoma de onde parou."
+      "Mostra <strong>A parar…</strong> enquanto o agente termina o passo em que está. Para num ponto seguro, em vez de a meio de uma ação. Se a paragem falhar, verifique qual é a execução ativa antes de tentar novamente. O botão para apenas a execução em curso.",
+      "O que já fez continua na conversa. Quando o aviso de uma execução parada ou pausada oferecer <strong>Continuar</strong>, o agente retoma de onde parou. Se a execução tiver sido retomada, ao premir o botão verá uma confirmação no lugar dele."
     ],
     "busy": "Se o serviço de IA estiver demasiado ocupado para responder, o agente espera e depois continua de onde estava: primeiro ao fim de um minuto, depois após esperas mais longas, até quinze minutos. Entretanto, continua a mostrar que está a trabalhar. Prima o botão de parar para o terminar de imediato. Se a espera durar duas horas, o agente avisa-o uma vez na conversa e continua à espera.",
     "stalled": "Um agente também se põe em pausa sozinho quando uma tarefa longa deixa de avançar: três vezes seguidas o seu contexto de trabalho encheu e foi condensado sem que guardasse nada de novo. O aviso indica-o, e <strong>Continuar</strong> ou uma resposta retomam a tarefa.",
@@ -230,15 +231,15 @@
     "title": "Responda ao que ele pede",
     "intro": "Antes de uma ação que precisa de uma pessoa, o agente para e publica um cartão na conversa em que está a trabalhar. O cartão diz o que quer fazer e porquê.",
     "steps": [
-      "Leia o cartão. Use <strong>Mostrar detalhes</strong>, quando disponível, para conferir o que o agente quer fazer. Se ele estiver pedindo para publicar um comentário de ticket com capturas de tela, verifique o comentário e as imagens antes de aprovar.",
-      "Carregue em <strong>Aprovar</strong> para o deixar avançar. Num email, o botão é <strong>Enviar</strong>, ou <strong>Enviar email</strong> quando o agente o escreveu a partir do seu próprio endereço. O agente continua de onde parou.",
+      "Leia o cartão. Use <strong>Mostrar detalhes</strong>, quando disponível, para conferir o que o agente quer fazer. Se ele estiver pedindo para publicar um comentário de ticket com capturas de tela, verifique o comentário e as imagens antes de aprovar. Se uma captura de ecrã não carregar, tente novamente. Só pode aprovar o comentário quando todas as capturas estiverem visíveis. Se a pré-visualização não carregar, tente novamente no cartão. Se o rascunho tiver expirado, peça ao agente que prepare outro.",
+      "Carregue em <strong>Aprovar</strong> para o deixar avançar. Num email, o botão é <strong>Enviar</strong>, ou <strong>Enviar email</strong> quando o agente o escreveu a partir do seu próprio endereço. O agente continua de onde parou. Se o cartão não confirmar a publicação do comentário, verifique no Linear antes de tentar novamente.",
       "Pressione <strong>Cancelar</strong> para recusar a ação proposta. Se quiser uma alteração diferente, explique-a na conversa para que o agente possa preparar uma nova proposta."
     ],
     "notes": [
       "Cada cartão é respondido uma única vez. Um cartão sem resposta expira, e nada acontece.",
       "Alguns cartões oferecem mais de uma resposta. A proposta do Designer de Agentes, por exemplo, tem <strong>Aceitar</strong>, <strong>Editar</strong> e <strong>Recusar</strong>.",
       "Se é a pessoa que deve aprovar mas não consegue ver essa conversa, o cartão chega também à sua conversa com o Assistente Pessoal.",
-      "Para email do seu próprio Gmail, <strong>Aprovar e não perguntar novamente</strong> ou <strong>Parar de perguntar antes de enviar email</strong> (<strong>por hoje</strong>, <strong>durante 30 dias</strong> ou <strong>até eu desativar</strong>) guarda uma regra. Pode revogá-la em <strong>Contas ligadas</strong>. Nunca se aplica a um agendamento ou a uma automatização.",
+      "Para email do seu próprio Gmail, <strong>Aprovar e não perguntar novamente</strong> ou <strong>Parar de perguntar antes de enviar email</strong> (<strong>por hoje</strong>, <strong>durante 30 dias</strong> ou <strong>até eu desativar</strong>) guarda uma regra. Pode revogá-la em <strong>Contas ligadas</strong>. Nunca se aplica a um agendamento ou a uma automatização. Enquanto a regra é guardada, não pode enviar este email nem cancelar o envio em separado.",
       "No Nessie não há uma lista separada de aprovações. Ficam na conversa de onde vieram. Depois de responder, o cartão mantém-se e indica o que foi decidido. Na web, o cartão de um email indica também quem decidiu e quando. O registo de auditoria guarda a decisão. Um programa que tenha ligado pode listar e decidir as que esperam por si, se o tiver permitido; veja <connect>Ligar uma aplicação</connect>.",
       "Responda a um cartão de aprovação ou de permissão com os controlos do próprio cartão. Se um cartão lhe pedir para iniciar sessão num fornecedor, faça-o a partir do cartão.",
       "Pode abrir a página ou a lista de tarefas no cartão de publicação mesmo depois de decidir."
@@ -294,7 +295,7 @@
       "Abra a conversa e escolha <strong>Ficheiros</strong> na linha de separadores acima das mensagens.",
       "Os ficheiros são mostrados como miniaturas, do mais recente para o mais antigo. Uma imagem mostra-se a si própria; qualquer outro ficheiro mostra um ícone do seu tipo. O nome do ficheiro está sob cada miniatura, e o nome completo aparece quando aponta para ele.",
       "Carregue numa miniatura para abrir o ficheiro. A partir daí pode <strong>Transferir</strong> ou <strong>Guardar em Docs</strong>.",
-      "Quando uma conversa tem mais ficheiros do que cabem numa página, <strong>Seguinte</strong> e <strong>Anterior</strong> por baixo das miniaturas mudam de página."
+      "Quando uma conversa tem mais ficheiros do que cabem numa página, <strong>Seguinte</strong> e <strong>Anterior</strong> por baixo das miniaturas mudam de página. Se uma página não carregar, tente novamente ou volte à página anterior."
     ],
     "notes": [
       "Com um agente, o separador abrange todas as conversas que teve com ele e os respetivos fios de resposta, e não apenas a que está aberta.",

@@ -2,6 +2,7 @@ import type { AgentState, FixtureCall, Row, TeamState } from './fixture-state'
 export type { FixtureCall } from './fixture-state'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
+  AgentClientsChannelsSchema,
   AppDetailRecordSchema,
   DeepCrmAgentToolsResponseSchema,
   DeepCrmToolGroupsResponseSchema,
@@ -11,7 +12,7 @@ import {
 
 import {
   AGENT, APPROVAL_CASES, OUTREACH_AGENT, ONDREJ, ORG, PA, PEOPLE, PROJECT, SALES, SALES_INSTANCE, SUPPORT,
-  SUPPORT_INSTANCE, VIEWERS, ago, approvalRecord, everythingHoldings, readinessFor, rowId, salesHoldings,
+  SUPPORT_INSTANCE, TEAM_DIRECTORY, VIEWERS, ago, approvalRecord, everythingHoldings, readinessFor, rowId, salesHoldings,
   supportHoldings, type Holdings, type Viewer,
 } from './fixture-data'
 import { THOUGHT_LOG_PATH, thoughtLog } from './fixture-thought'
@@ -201,7 +202,8 @@ const agentTools = (agentId: string): DeepCrmAgentToolsResponse => {
 /** One explicit grant, as `setAgentToolPolicyForRegistryEntry` writes it. */
 const grant = (agentId: string, entry: { enabled: boolean; toolRegistryEntryId: string }) => {
   const row = rowById(entry.toolRegistryEntryId)
-  if (!row) {
+  // Keep serving the older catalogue while the grant writer already knows the tool has gone.
+  if (!row || row.name === params.get('retired')) {
     throw new ApiClientError('DeepCRM no longer offers this tool.', 'TOOL_REGISTRY_ENTRY_NOT_FOUND', 404,
       { toolRegistryEntryId: entry.toolRegistryEntryId })
   }
@@ -265,11 +267,7 @@ const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((
   version: '1',
 }))
 
-/**
- * The About tab's groups for the session team (Sales): DeepCRM's groups with
- * their counts, no agent. Null until the team's tools have been read — not
- * this team's CRM, or chosen but never synced.
- */
+/** Sales' About tab has no groups until the team's tools have been read. */
 const toolGroups = () => {
   if (['not_selected', 'not_synced'].includes(store.readiness)) return { team: null }
   const sales = teams[0]!
@@ -325,6 +323,9 @@ const hooks = {
   changeTools: () => {
     const records = teams[0]!.groups.find((group) => group.id === 'records')!
     const retired = records.rows.find((row) => row.name === 'crm_record_at')
+    const revised = records.rows.find((row) => row.name === 'crm_record_delete')
+    const grants = agentState(AGENT).grants
+    if (revised && grants.get(revised.id) === 'current') grants.set(revised.id, 'stale')
     records.rows = records.rows.filter((row) => row !== retired)
     records.rows.push({
       access: 'standard', description: 'Compare two visible records attribute by attribute before a merge.',
@@ -379,12 +380,21 @@ const read = (rawPath: string): unknown => {
   }
   if (path === '/api/v1/integrations/mcp/tools') return registryRows()
   if (path === '/api/v1/integrations/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
-  if (path === '/api/v1/identity/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
+  if (path === '/api/v1/identity/teams') return TEAM_DIRECTORY
   if (path === '/api/v1/identity/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
   if (path === '/api/v1/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
   if (path.startsWith('/api/v1/agents/')) return agentRecordFor(path.split('/')[4] ?? '')
   if (path === '/api/v1/messaging/personal-assistant') return agentRecordFor(PA)
-  if (path === '/api/v1/comms/agent-email/config') return { available: false, reason: 'Not set up here.' }
+  if (rawPath === '/api/v1/comms/agent-email/config') return { available: false }
+  // Access reads mail even when the server has no email configured. No
+  // fixture agent has an existing mailbox, so the API allocates nothing.
+  for (const [id, agent] of agents) {
+    const base = `/api/v1/comms/agents/${id}`
+    if (rawPath === `${base}/mailbox`) throw new ApiClientError('Mailbox not found.', 'NOT_FOUND', 404)
+    if (!agent.record.systemManaged && rawPath === `${base}/clients-channels`) {
+      return AgentClientsChannelsSchema.parse({ channels: [] })
+    }
+  }
   if (path === '/api/v1/integrations/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
   if (path.startsWith('/api/v1/workflows/approvals/')) {

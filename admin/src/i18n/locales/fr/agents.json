@@ -379,6 +379,8 @@
       "noMatches": "Aucun outil ne correspond à « {{query}} ».",
       "enableSection": "Activer tous les outils de la section {{section}}",
       "disableSection": "Désactiver tous les outils de la section {{section}}",
+      "enableEditable": "Activer les outils de la section {{section}} que vous pouvez modifier",
+      "disableEditable": "Désactiver les outils de la section {{section}} que vous pouvez modifier",
       "sectionState": "{{enabled}} outils sur {{total}} activés dans la section {{section}}"
     },
     "model": "Modèle",
@@ -661,6 +663,7 @@
     "schedule": "son calendrier",
     "scheduleCreateFailed": "Impossible de créer le calendrier.",
     "scheduleChannel": "Canal",
+    "scheduleHoursError": "Saisissez moins de 100 000 heures. Une fois arrondi, l’intervalle doit être d’au moins une minute.",
     "scheduleEveryHours": "Toutes les (heures)",
     "scheduling": "Programmation…",
     "scheduledTriggerDescription": "Exécute ce modèle de tâche selon son calendrier récurrent.",

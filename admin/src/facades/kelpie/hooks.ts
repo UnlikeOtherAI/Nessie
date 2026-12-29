@@ -1,8 +1,16 @@
+import { ApiClientError } from '@nessie/client-core'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
+import type { QueryStatus } from '@tanstack/react-query'
 import { withQueryParams } from '../../lib/url'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { kelpieKeys } from './keys'
+
+// Polling an errored list with no prior rows replaces Retry with the loading
+// table on every tick. Pause just that list until a successful read.
+const browserListInterval = (status: QueryStatus) => status === 'error' ? false : 5_000
+const retryBrowserRead = (count: number, error: Error) =>
+  count < 1 && !(error instanceof ApiClientError && [401, 403].includes(error.status))
 
 export const useKelpieDevices = (enabled = true) => {
   const { me } = useAuthSession()
@@ -11,7 +19,8 @@ export const useKelpieDevices = (enabled = true) => {
     path: '/api/v1/integrations/kelpie/devices',
     placeholderData: undefined,
     queryKey: kelpieKeys.devices(me?.context.organizationId, me?.user.id, me?.context.teamId),
-    refetchInterval: 5_000,
+    refetchInterval: query => browserListInterval(query.state.status),
+    retry: retryBrowserRead,
   })
 }
 
@@ -22,7 +31,8 @@ export const useKelpieJobs = (threadId?: string, enabled = true) => {
     path: withQueryParams('/api/v1/integrations/kelpie/jobs', { threadId }),
     placeholderData: undefined,
     queryKey: kelpieKeys.jobs(me?.context.organizationId, me?.user.id, me?.context.teamId, threadId),
-    refetchInterval: 5_000,
+    refetchInterval: query => browserListInterval(query.state.status),
+    retry: retryBrowserRead,
   })
 }
 

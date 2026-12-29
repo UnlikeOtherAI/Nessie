@@ -16,8 +16,9 @@
       "Fl-app tal-mowbajl, tektek <strong>Aktar</strong> fil-bar tan-navigazzjoni ta’ isfel. Il-buttuna tal-plus tibqa’ moħbija waqt li l-menu jkun miftuħ.",
       "<strong>Assistent Personali</strong> fil-menu tax-xellug hija l-konversazzjoni ta’ l-assistent tiegħek stess. Itlob lill-assistent ifittex lil xi ħadd fil-lista attwali tal-membri tat-tim.",
       "Kull aġent li titkellem miegħu għandu l-konversazzjonijiet tiegħu taħt ismu fil-menu. <strong>Konversazzjoni ġdida</strong> tibda waħda oħra.",
-      "Fil-lista tiegħek stess ta’ konverżazzjonijiet ma’ aġent, <strong>Għaddej</strong> tinsab fuq <strong>Chats</strong>. Hemm issib il-konverżazzjonijiet fejn jippostjaw ir-rutini u x-xogħol fuq il-biljetti. Il-konverżazzjoni prinċipali tal-aġent hija dik li ġġib l-isem tal-aġent.",
+      "Fil-lista tiegħek stess ta’ konverżazzjonijiet ma’ aġent, <strong>Għaddej</strong> tinsab fuq <strong>Chats</strong>. Hemm issib il-konverżazzjonijiet fejn jippostjaw ir-rutini u x-xogħol fuq il-biljetti. Il-konverżazzjoni prinċipali tal-aġent hija dik li ġġib l-isem tal-aġent. Meta jinbidel l-isem tal-aġent, il-konverżazzjoni ewlenija turi l-isem il-ġdid. L-ismijiet li għażilt jibqgħu l-istess. Fittex l-isem li jidher biex issib il-konverżazzjoni taħt Kanali.",
       "Fil-paġna ta’ aġent, <strong>Iftaħ konversazzjoni</strong>.",
+      "Biex tara konverżazzjonijiet eqdem bejn l-aġenti, iftaħ <strong>Avvanzat</strong> → <strong>Attività</strong> fil-paġna tal-aġent u agħżel <strong>Uri aktar</strong>. Jekk ma jitgħabbewx, erġa’ pprova mil-lista.",
       "F’kanal, ikteb <strong>@</strong> u l-isem tal-aġent.",
       "Biex iċċempel aġent, iftaħ il-konversazzjoni miegħu fit-tim magħżul u agħfas il-buttuna tas-sejħa. Biex issalva t-traskrizzjoni jrid ikollok permess tibgħat messaġġi f’dik il-konversazzjoni.",
       "<strong>Immarkat b’stilla</strong> juri n-nies, l-aġenti u l-kmamar li tista’ taċċessa fit-tim magħżul.",
@@ -31,7 +32,7 @@
       "Iftaħ l-aġent mill-menu, jew agħfas <strong>Iftaħ konversazzjoni</strong> fuq il-paġna tiegħu.",
       "Il-paġna tal-ftuħ tal-aġent għandha kaxxa tal-messaġġi. Ikteb hemm dak li teħtieġ, bħallikieku qed tikteb lil kollega, u eħmeż fajls jekk jgħinu. Fuq kompjuter tista’ tibda tikteb hekk kif tinfetaħ il-paġna; fuq it-telefon il-kaxxa tinsab fil-qiegħ tal-iskrin. F’Safari fuq l-iPhone, tektek il-kaxxa tal-messaġġ biex tiftaħ it-tastiera. Il-livell taż-żum tal-paġna jibqa’ l-istess.",
       "Ibgħatu biex tibda l-konverżazzjoni. Ibda waħda ġdida meta tibdel is-suġġett. Biex tkompli bl-istess kuntest, iftaħ mill-ġdid il-konverżazzjoni ta’ qabel u semmi l-messaġġ jew il-fajl li trid li juża l-aġent.",
-      "Jew agħfas mistoqsija taħt <strong>Ipprova tistaqsi</strong> biex tibgħatha bħala l-ewwel messaġġ tiegħek. Sakemm ma titkellimx mal-aġent, joffri mistoqsija waħda; wara dan, tlieta miġbuda mill-konverżazzjonijiet reċenti tiegħek magħha.",
+      "Jew agħfas mistoqsija taħt <strong>Ipprova tistaqsi</strong> biex tibgħatha bħala l-ewwel messaġġ tiegħek. Sakemm ma titkellimx mal-aġent, joffri mistoqsija waħda; wara dan, tlieta miġbuda mill-konverżazzjonijiet reċenti tiegħek magħha. Fuq il-web, jekk taqleb għal konverżazzjoni oħra waqt li tkun qed tintbagħat il-mistoqsija, tibqa’ fil-konverżazzjoni li għażilt.",
       "Biex tkompli suġġett preċedenti, agħżel il-konverżazzjoni tiegħu mil-lista. <strong>Konversazzjoni ġdida</strong> f’dik il-lista tiftaħ waħda vojta.",
       "L-aġent iwieġeb fil-konversazzjoni. L-istatus tiegħu jidher fil-lista ta’ kull konversazzjoni.",
       "Tista’ titlaq waqt li l-aġent ifittex tweġiba għall-mistoqsija tiegħek. It-tweġiba tibqa’ hawn anki jekk issikket in-notifiki. Kompli fiċ-chat jew ċempel lill-aġent jekk il-buttuna għas-sejħiet tkun disponibbli."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "L-għodda tibgħat talba POST b’test sempliċi jew b’JSON bħal <code>{\"text\": \"Deploy finished\"}</code>. Korp mingħajr qasam <code>text</code> jew <code>content</code> jintwera bħala l-JSON li bagħtet.",
-      "<strong>New address</strong> iwaqqaf l-indirizz il-qadim minnufih. <strong>Delete</strong> ineħħi l-webhook u jżomm il-messaġġi li bagħat.",
+      "<strong>New address</strong> iwaqqaf l-indirizz il-qadim minnufih. <strong>Delete</strong> ineħħi l-webhook u jżomm il-messaġġi li bagħat. Jekk tibdel l-isem, l-indirizz jibqa’ l-istess. Wara li tħassar il-webhook, l-indirizz u l-kmand tat-test ma jibqgħux jidhru.",
       "Kull min jista’ jibdel il-kanal jista’ jżid sa għaxar webhooks. F’kanal fejn jiktbu l-amministraturi biss, huma biss jistgħu.",
       "Il-messaġġi minn webhook iġibu t-tikketta <strong>webhook</strong>, ma jsemmu lil ħadd u ma jibdew l-ebda aġent. Aġent li jiġi mistoqsi dwar wieħed minnhom jaqrah bħala informazzjoni minn għodda, qatt bħala istruzzjoni."
     ]
@@ -82,7 +83,7 @@
       "Biex tibdel liema aġenti jistgħu jwieġbu, sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong>. In-nies f’messaġġ dirett jibqgħu l-istess. Ibda kanal jekk għandek bżonn iddaħħal aktar nies fid-diskussjoni.",
       "Jekk int membru tal-kanal, iftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong> → <strong>Żid l-assistent tiegħi</strong> biex iżżid l-assistent personali tiegħek. Membri oħra jistgħu jistaqsuh dwar il-konverżazzjoni kondiviża. Id-dokumenti privati tiegħek jibqgħu privati. Agħżel <strong>Neħħi mill-kanal</strong> ħdejn l-assistent biex tneħħih mill-kanal. Jekk ikollu bżonn awtorizzazzjoni ġdida, neħħih u żidu mill-ġdid.",
       "Biex tikkalma konverżazzjoni impenjattiva, iftaħ <strong>Dettalji</strong> → <strong>Notifiki</strong> u ixgħel <strong>Sieket din il-konverżazzjoni</strong>. Semmi tiegħek xorta jidher fit-twissijiet tiegħek.",
-      "Biex tagħti isem lill-konverżazzjoni li tista’ ssib aktar tard, agħżel <strong>Semmi mill-ġdid</strong> fl-intestatura tagħha. Dan ikun disponibbli għall-persuna li bdiet il-konverżazzjoni u għal min jista’ jimmaniġġja l-kanal tagħha. Biex tibdel isem il-kanal innifsu, iftaħ <strong>Dettalji</strong> → <strong>Ġenerali</strong>."
+      "Biex tagħti isem lill-konverżazzjoni li tista’ ssib aktar tard, agħżel <strong>Semmi mill-ġdid</strong> fl-intestatura tagħha. Dan ikun disponibbli għall-persuna li bdiet il-konverżazzjoni u għal min jista’ jimmaniġġja l-kanal tagħha. Biex tibdel isem il-kanal innifsu, iftaħ <strong>Dettalji</strong> → <strong>Ġenerali</strong>. Fuq il-web, agħfas Enter jew attiva kontroll ieħor biex issalva t-titlu. Jekk ma jiġix salvat, erġa’ lura għat-titlu u pprova mill-ġdid. Esc iħassar il-bidliet li għadek ma ssejvjajtx. Fuq il-mowbajl, daħħal titlu differenti ta’ mhux aktar minn 80 karattru u tektek <strong>Issejvja</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Jekk tibdel il-ħin ta’ laqgħa fil-kalendarju, il-verifiki skedati jibqgħu l-istess.",
       "Xi rutini jibqgħu jaħdmu kif kienu: webhook issettjat fuq <strong>Input mhux affidabbli</strong>, avveniment li jiftaħ thread għal kull pubblikazzjoni, biljett jew suġġett ieħor, u skeda li tippostja biss meta l-konverżazzjoni tagħha jkollha xi ħaġa ġdida.",
       "Il-konverżazzjoni tidher taħt <strong>Għaddej</strong> malli r-rutina tgħid xi ħaġa għall-ewwel darba. Run li ma jippostja xejn la jżidha u lanqas jgħollieha.",
-      "<strong>Għaddej</strong> juri l-ħames konverżazzjonijiet l-aktar attivi dan l-aħħar, kull waħda b’marka ta’ x’jippostja fiha, u jżomm quddiemek il-konverżazzjoni li jkollok miftuħa. <strong>Uri aktar</strong> juri dawk eqdem.",
+      "<strong>Għaddej</strong> juri l-ħames konverżazzjonijiet l-aktar attivi dan l-aħħar, kull waħda b’marka ta’ x’jippostja fiha, u jżomm quddiemek il-konverżazzjoni li jkollok miftuħa. <strong>Uri aktar</strong> juri dawk eqdem. Jekk l-aġġornamenti l-antiki ma jitgħabbewx, erġa’ pprova f’din it-taqsima.",
       "Jekk issettjajt ir-rutina int stess, il-konverżazzjoni ġġib isimha. Inkella tissejjaħ għat-tip ta’ aġġornamenti, bħal <strong>Aġġornamenti skedati</strong>; l-istess jgħodd għal trigger tal-email fuq kwalunkwe aġent ħlief l-assistent personali tiegħek, u għal regola stabbilita fis-settings tal-email ta’ mailbox. Tista’ tibdilha isimha.",
       "Għid “ippostjaha hawn” biex rutina tibqa’ fiċ-chat fejn tlabtha; dak iċ-chat jidher imbagħad taħt <strong>Għaddej</strong>. Jekk tgħidha fil-konverżazzjoni prinċipali tal-aġent, ir-rutina tibqa’ hemm, u l-konverżazzjoni prinċipali ma tidhirx taħt <strong>Għaddej</strong>. Tfakkira ta’ darba terġa’ lura fiċ-chat fejn tlabtha.",
       "Il-workflows, ir-rekords tas-CRM segwiti u l-avviżi dwar l-abbonati tan-newsletter jaħdmu bl-istess mod: konverżazzjoni waħda għal kull workflow, waħda għar-rekords kollha li ssegwi u waħda għall-abbonati tan-newsletter.",
-      "Iftaħ kwalunkwe konverżazzjoni mal-aġent minbarra l-konverżazzjoni prinċipali tiegħu u agħżel <strong>Triggers</strong> biex tara x’jippostja fiha. Tista’ taqra t-triggers li ssettjajt int; f’dik it-tab, sid jew amministratur tal-organizzazzjoni biss jista’ jibdilhom. Biex tibdel jew twaqqaf skeda li tlabt lill-aġent, staqsi lill-aġent. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Jippostjaw ukoll hawn</strong>, bit-tip tagħha biss meta ma tistax taqraha."
+      "Iftaħ kwalunkwe konverżazzjoni mal-aġent minbarra l-konverżazzjoni prinċipali tiegħu u agħżel <strong>Triggers</strong> biex tara x’jippostja fiha. Tista’ taqra t-triggers li ssettjajt int; f’dik it-tab, sid jew amministratur tal-organizzazzjoni biss jista’ jibdilhom. Biex tibdel jew twaqqaf skeda li tlabt lill-aġent, staqsi lill-aġent. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Jippostjaw ukoll hawn</strong>, bit-tip tagħha biss meta ma tistax taqraha. Fl-app tal-mowbajl, taħt <strong>Lesti</strong>, ara kif spiċċat l-aħħar eżekuzzjoni ta’ kull skattatur. Agħżel <strong>Tella’ aktar</strong> biex tara entrati eqdem."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Araw jaħdem",
-    "text": "Waqt li aġent jaħdem, bużżula fl-aħħar tal-konversazzjoni turi ismu u l-aħħar ħsieb tiegħu. Agħfas fuqha biex tiftaħ il-proċess tal-ħsieb: kull pass, kull għodda u kull riżultat s’issa. Il-paġna tal-aġent turi l-istess taħt <strong>Attività</strong> → <strong>Issa stess</strong>. Fuq telefon jew tablet, agħlaq il-proċess tal-ħsieb biex terġa’ lura fl-istess post fil-konverżazzjoni.",
+    "text": "Waqt li aġent jaħdem, bużżula fl-aħħar tal-konversazzjoni turi ismu u l-aħħar ħsieb tiegħu. Agħfas fuqha biex tiftaħ il-proċess tal-ħsieb: kull pass, kull għodda u kull riżultat s’issa. Biex tara l-aħħar sejħiet lill-għodod, iftaħ <strong>Avvanzat</strong> → <strong>Attività</strong> → <strong>Reġistru tal-għodod (tekniku)</strong> fil-paġna tal-aġent. Jekk ir-reġistru ma jitgħabbiex, erġa’ pprova. Fuq telefon jew tablet, agħlaq il-proċess tal-ħsieb biex terġa’ lura fl-istess post fil-konverżazzjoni.",
     "figureAlt": "Żewġ aġenti jaħdmu: kull bużżula turi l-isem tal-aġent, l-aħħar ħsieb tiegħu, u buttuni ta’ pawża u twaqqif",
     "figureCaption": "Il-bużżula ta’ aġent li qed jaħdem, b’pawża u twaqqif."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "F’konversazzjoni ma’ aġent, ikteb x’tixtieq u x’jgħodd bħala lest.",
       "Agħfas <strong>Issettja għan</strong> fil-kaxxa tal-messaġġ minflok Ibgħat. Dan jibgħat il-messaġġ tiegħek bħala għan.",
-      "Ara l-karta tal-għan. Turi l-istat, kwalunkwe ostaklu u dak li jrid ikun veru biex l-għan jitqies lest.",
-      "Agħfas <strong>Ipawża</strong> biex iżżommu, <strong>Kompli</strong> biex ikompli, jew <strong>Waqqaf</strong> biex tittemmu. Il-karta toffri biss dak li japplika.",
+      "Ara l-karta tal-għan. Turi l-istat, kwalunkwe ostaklu u dak li jrid ikun veru biex l-għan jitqies lest. Jekk azzjoni ma tirnexxix, l-iżball jidher fuq il-karta.",
+      "Agħfas <strong>Ipawża</strong> biex iżżommu, <strong>Kompli</strong> biex ikompli, jew <strong>Waqqaf</strong> biex tittemmu. Il-karta toffri biss dak li japplika. Jekk l-azzjoni tfalli, Nessie terġa’ tiċċekkja l-għan. Aqra l-aħħar dettalji qabel ma terġa’ tipprova. Waqt li tkun għaddejja azzjoni fuq l-għan, il-kontrolli l-oħra għal dak ix-xogħol ma jkunux disponibbli.",
       "Biex tibdel l-għan, staqsi fl-istess konversazzjoni."
     ],
-    "ticket": "Għal xogħol fuq biljett, iftaħ il-biljett u agħfas <strong>Ħaddem bħala għan</strong> fuq ix-xogħol tal-aġent. Trid permess biex tibdel il-bord tal-biljett.",
+    "ticket": "Għal xogħol fuq biljett, iftaħ il-biljett u agħfas <strong>Ħaddem bħala għan</strong> fuq ix-xogħol tal-aġent. Trid permess biex tibdel il-bord tal-biljett. L-istatus tal-għan jidher taħt isem l-aġent. Jekk l-għan ma jidhirx, erġa’ pprova iftaħ l-għan. B’hekk ma terġax tibda l-għan mill-ġdid.",
     "states": [
       "<strong>Attiva</strong>: l-aġent qed jaħdem għalih.",
       "<strong>Qed jistenna</strong>: qed jistenna xi ħaġa, bħal tweġiba jew approvazzjoni.",
@@ -219,8 +220,8 @@
     "title": "Waqqaf tmexxija",
     "steps": [
       "Agħfas il-buttuna tal-waqfien fuq il-bużżula tal-aġent fil-konversazzjoni jew fil-thread tar-replies, jew fuq l-istatus tiegħu fuq il-paġna tal-aġent. Il-bużżula għandha wkoll buttuna ta’ pawża.",
-      "Turi <strong>Qed jieqaf…</strong> waqt li l-aġent jispiċċa l-pass li qed jagħmel. Jieqaf f’punt sigur, mhux f’nofs azzjoni.",
-      "Dak li diġà għamel jibqa’ fil-konversazzjoni. Meta n-notifika ta’ tmexxija mwaqqfa jew f’pawża toffri <strong>Kompli</strong>, l-aġent jerġa’ jibda minn fejn waqaf."
+      "Turi <strong>Qed jieqaf…</strong> waqt li l-aġent jispiċċa l-pass li qed jagħmel. Jieqaf f’punt sigur, mhux f’nofs azzjoni. Jekk ma jirnexxilekx twaqqaf it-tmexxija, iċċekkja liema tmexxija hi attiva qabel terġa’ tipprova. Il-buttuna twaqqaf biss it-tmexxija attwali.",
+      "Dak li diġà għamel jibqa’ fil-konversazzjoni. Meta n-notifika ta’ tmexxija mwaqqfa jew f’pawża toffri <strong>Kompli</strong>, l-aġent jerġa’ jibda minn fejn waqaf. Jekk l-eżekuzzjoni tkun kompliet, wara li tagħfas il-buttuna tidher konferma minflokha."
     ],
     "busy": "Jekk is-servizz tal-IA jkun okkupat wisq biex iwieġeb, l-aġent jistenna u mbagħad ikompli minn fejn kien: l-ewwel wara minuta, imbagħad wara stennijiet itwal sa ħmistax-il minuta. Sadanittant jibqa’ juri li qed jaħdem. Agħfas il-buttuna tal-waqfien biex itemmu minnufih. Jekk l-istennija ddum sagħtejn, l-aġent jgħidlek darba waħda fil-konverżazzjoni u jibqa’ jistenna.",
     "stalled": "Aġent jieqaf ukoll waħdu meta kompitu twil ma jibqax miexi: tliet darbiet wara xulxin il-kuntest tax-xogħol tiegħu mtela u ġie kkondensat mingħajr ma ssejvja xejn ġdid. L-avviż jgħid hekk, u <strong>Kompli</strong> jew tweġiba jerġgħu jibdew il-kompitu.",
@@ -230,15 +231,15 @@
     "title": "Wieġeb dak li jistaqsi",
     "intro": "Qabel azzjoni li teħtieġ persuna, l-aġent jieqaf u jippubblika kartuna fil-konversazzjoni li fiha jkun qed jaħdem. Il-kartuna tgħid x’jixtieq jagħmel u għaliex.",
     "steps": [
-      "Aqra l-karta. Uża <strong>Uri d-dettalji</strong> fejn ikun offrut biex tispezzjona x’jixtieq jagħmel l-aġent. Jekk ikun qed jitlob jippubblika kumment fuq biljett bi screenshots, iċċekkja l-kumment u l-immaġnijiet qabel tapprova.",
-      "Agħfas <strong>Approva</strong> biex tħallih imur ’il quddiem. Għal email il-buttuna hija <strong>Ibgħat</strong>, jew <strong>Ibgħat email</strong> meta l-aġent ikun ikkiteb mill-indirizz tiegħu stess. L-aġent ikompli minn fejn waqaf.",
+      "Aqra l-karta. Uża <strong>Uri d-dettalji</strong> fejn ikun offrut biex tispezzjona x’jixtieq jagħmel l-aġent. Jekk ikun qed jitlob jippubblika kumment fuq biljett bi screenshots, iċċekkja l-kumment u l-immaġnijiet qabel tapprova. Jekk xi ritratt tal-iskrin ma jitgħabbiex, erġa’ pprova. Tista’ tapprova l-kumment meta jidhru r-ritratti kollha tal-iskrin. Jekk il-previżjoni ma titgħabbiex, erġa’ pprova mill-karta. Jekk l-abbozz ikun skada, itlob lill-aġent iħejji wieħed ġdid.",
+      "Agħfas <strong>Approva</strong> biex tħallih imur ’il quddiem. Għal email il-buttuna hija <strong>Ibgħat</strong>, jew <strong>Ibgħat email</strong> meta l-aġent ikun ikkiteb mill-indirizz tiegħu stess. L-aġent ikompli minn fejn waqaf. Jekk il-karta ma tikkonfermax li l-kumment ġie ppubblikat, iċċekkja Linear qabel terġa’ tipprova.",
       "Agħfas <strong>Ikkanċella</strong> biex tirrifjuta l-azzjoni proposta. Jekk trid bidla differenti, spjegaha fil-konverżazzjoni biex l-aġent ikun jista’ jħejji proposta ġdida."
     ],
     "notes": [
       "Kull kartuna twieġeb darba. Kartuna li ħadd ma jwieġeb tiskadi, u ma jiġri xejn.",
       "Xi kartuni joffru aktar minn tweġiba waħda. Pereżempju, il-proposta tal-Disinjatur tal-Aġenti għandha <strong>Aċċetta</strong>, <strong>Editja</strong> u <strong>Ċaħad</strong>.",
       "Jekk int il-persuna li trid tapprova iżda ma tistax tara dik il-konversazzjoni, il-kartuna tasal ukoll fil-konversazzjoni tal-Assistent Personali tiegħek.",
-      "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
+      "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni. Waqt li r-regola tkun qed tiġi ssejvjata, ma tistax tibgħat jew tikkanċella din l-email separatament.",
       "F’Nessie m’hemmx lista separata ta’ approvazzjonijiet. Jinsabu fil-konversazzjoni minn fejn ġew. Wara li twieġeb, il-kartuna tibqa’ u tgħid x’ġie deċiż. Fuq il-web, il-kartuna ta’ email tgħid ukoll min iddeċieda u meta. Il-log tal-verifika jżomm id-deċiżjoni wkoll. Programm konness li għamilt jista’ jlesti u jiddeċiedi dawk li qed jistennew lilek, jekk tajtu permess; ara <connect>Konnetti app</connect>.",
       "Wieġeb kard ta’ approvazzjoni jew permess bil-kontrolli fuq il-kard stess. Jekk kard titolbok tidħol ma’ fornitur, agħmel dan mill-kard.",
       "Tista’ tiftaħ il-paġna jew il-lista tal-kompiti mill-karta tal-pubblikazzjoni anki wara li tkun iddeċidejt."
@@ -294,7 +295,7 @@
       "Iftaħ il-konversazzjoni u agħżel <strong>Fajls</strong> fil-ringiela tat-tabs ta’ fuq il-messaġġi.",
       "Il-fajls jidhru f’bloċċi, l-iktar ġodda l-ewwel. Stampa turi ruħha; kull fajl ieħor juri ikona tat-tip tiegħu. L-isem tal-fajl jinsab taħt kull blokk, u l-isem sħiħ jidher meta tqiegħed il-puntatur fuqu.",
       "Agħfas blokk biex tiftaħ il-fajl. Minn hemm tista’ <strong>Tniżżlu</strong> jew <strong>Issejvjah f’Docs</strong>.",
-      "Meta konversazzjoni jkollha aktar fajls milli jidhru f’paġna waħda, <strong>Li jmiss</strong> u <strong>Ta’ qabel</strong> taħt il-bloċċi jmorru bejn il-paġni."
+      "Meta konversazzjoni jkollha aktar fajls milli jidhru f’paġna waħda, <strong>Li jmiss</strong> u <strong>Ta’ qabel</strong> taħt il-bloċċi jmorru bejn il-paġni. Jekk paġna ma titgħabbiex, erġa’ pprova jew mur lura għall-paġna ta’ qabel."
     ],
     "notes": [
       "Ma’ aġent, it-tab jkopri kull konversazzjoni li kellek miegħu u t-threads tat-tweġibiet tagħhom, mhux biss dik miftuħa.",

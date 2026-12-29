@@ -1,22 +1,24 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import type { PropsWithChildren } from 'react'
 import { SectionFeatureGate } from '../../src/layouts/admin-shell/SectionFeatureGate'
 import { useMainNavigation } from '../../src/navigation/useMainNavigation'
 import { BrowserRouter, Link, useLocation } from 'react-router-dom'
-import { configurableTeamSections, type TeamSectionPolicy } from '@nessie/schemas'
+import { configurableTeamSections, MeResponseSchema, type TeamSectionPolicy } from '@nessie/schemas'
 import type {
   AutomaticMembershipResponse,
+  TeamGuestsResponse,
   TeamMemberRecord,
   TeamInvitationRecord,
   UserAlertRecord,
 } from '@nessie/schemas'
 
 import { MembersRosterPanel } from '../../src/components/features/settings/MembersRosterPanel'
+import { PeoplePage } from '../../src/pages/admin/PeoplePage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
-import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { installFixtureSession } from '../support/fixture-session'
 import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
@@ -24,10 +26,6 @@ import '../../src/providers/notifications.css'
 
 const params = new URLSearchParams(location.search)
 
-const SessionReady = ({ children }: PropsWithChildren) => {
-  const { sessionState } = useAuthSession()
-  return sessionState === 'loading' ? null : children
-}
 const MemberNavigation = () => {
   const entries = useMainNavigation()
   const { pathname } = useLocation()
@@ -50,49 +48,39 @@ const SALES_RULE_ID = '10000000-0000-4000-8000-000000000020'
 // it is handed no team, so its invitation form sends to the working team the
 // session names — Design, from the sign-in provider's directory (`?uoaActive`)
 // or from the person's own memberships.
-const TOKEN_KEY = 'nessie.admin.token'
 const automaticAccess = params.has('signedIn') || params.has('uoaActive')
-if (automaticAccess || scope === 'organization') {
-  const me = {
-    auth: { autoRedirectToSso: false, providerId: 'uoa',
-      providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
-    context: {
-      ...(params.has('memberView') ? { allowedSections: ['dev', 'comms'] } : {}),
-      bootstrapMode: false,
-      organizationId: '10000000-0000-4000-8000-000000000021',
-      projectId: '10000000-0000-4000-8000-000000000022',
-      teamId: DESIGN_ID,
-    },
-    features: { automaticMembership: automaticAccess },
-    ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
-      label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
-      teamId: 'uoa-design-team' }] } : {}),
-    ...(scope === 'organization' && !params.has('uoaActive') ? { memberships: [{
-      organizationId: '10000000-0000-4000-8000-000000000021', organizationName: 'Parity',
-      projects: [{ projectId: '10000000-0000-4000-8000-000000000022', projectName: 'General',
-        teams: [{ teamId: DESIGN_ID, teamName: 'Design' }] }],
-    }] } : {}),
-    session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
-    user: {
-      displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
-      roleIds: ['member'], superAdmin: false,
-    },
-  }
-  const networkFetch = window.fetch.bind(window)
-  window.localStorage.setItem(TOKEN_KEY, 'member-management-e2e')
-  window.fetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), location.origin)
-    if (url.pathname === '/api/auth/me') return Response.json({ data: me })
-    return networkFetch(input, init)
-  }
-} else {
-  window.localStorage.removeItem(TOKEN_KEY)
-}
+const me = automaticAccess || scope === 'organization' ? MeResponseSchema.parse({
+  auth: { autoRedirectToSso: false, providerId: 'uoa',
+    providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
+  context: {
+    ...(params.has('memberView') ? { allowedSections: ['dev', 'comms'] } : {}),
+    bootstrapMode: false,
+    organizationId: '10000000-0000-4000-8000-000000000021',
+    projectId: '10000000-0000-4000-8000-000000000022',
+    teamId: DESIGN_ID,
+  },
+  features: { automaticMembership: automaticAccess },
+  ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
+    label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
+    teamId: 'uoa-design-team' }] } : {}),
+  ...(scope === 'organization' && !params.has('uoaActive') ? { memberships: [{
+    organizationId: '10000000-0000-4000-8000-000000000021', organizationName: 'Parity', role: 'member',
+    projects: [{ projectId: '10000000-0000-4000-8000-000000000022', projectName: 'General',
+      teams: [{ teamId: DESIGN_ID, teamName: 'Design' }] }],
+  }] } : {}),
+  session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
+  user: {
+    displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
+    roleIds: ['member'], superAdmin: false,
+  },
+}) : null
+const session = installFixtureSession(me)
 const team = params.has('otherTeam')
   ? { id: SALES_ID, name: 'Sales', workingTeam: false }
   : { id: DESIGN_ID, name: 'Design', workingTeam: true }
 const readOnly = params.has('readOnly')
 const fail = params.get('fail')
+const peoplePage = fail === 'organization-read' || fail === 'teams-read'
 const noPermissions = params.has('noPermissions')
 const pendingApproval = params.has('pendingApproval')
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -100,7 +88,7 @@ const permissions = {
   addMember: !readOnly && !noPermissions, changeMemberRole: !readOnly && !noPermissions,
   removeMember: !readOnly && !noPermissions, deactivateMember: !readOnly && !noPermissions,
   reactivateMember: !readOnly && !noPermissions, viewMemberEmail: true,
-  teamRoleOptions: ['admin', 'member'], orgRoleOptions: ['admin', 'member'],
+  teamRoleOptions: ['admin', 'member'], orgRoleOptions: noPermissions ? [] : ['admin', 'member'],
 }
 let members: TeamMemberRecord[] = [
   { uoaSub: 'subject-jakub', displayName: 'Jakub Rafaj', email: 'jakub@example.test',
@@ -183,16 +171,47 @@ const people = (url: URL) => {
     meta: { hasMore: false, limit: 25, total: rows.length },
   }
 }
+const proof = { id: '10000000-0000-4000-8000-000000000081', name: 'First proof' }
+const launch = { id: '10000000-0000-4000-8000-000000000082', name: 'Launch' }
+const guest = { uoaSub: 'subject-robin', userId: '10000000-0000-4000-8000-000000000083',
+  displayName: 'Robin King', email: 'robin@example.test', projects: [launch] }
+let guestReads = 0
+let guestLeft = false
+const readGuests = () => {
+  guestReads += 1
+  if ((fail === 'guests' && guestReads === 1) || (fail === 'guest-refresh' && guestReads === 2)) {
+    throw new ApiClientError('Guest list unavailable', 'FORBIDDEN', 403)
+  }
+  if (fail === 'guest-left' && guestReads > 1) guestLeft = true
+  const data: TeamGuestsResponse = {
+    items: guestLeft ? [] : [structuredClone(guest)],
+    shareableProjects: fail === 'guest-empty' || (fail === 'guest-projects' && guestReads > 1) ? []
+      : fail === 'guest-refresh' && guestReads > 2 ? [launch] : [proof, launch],
+  }
+  return { data, meta: { hasMore: false, total: data.items.length } }
+}
+
 const sectionDefaults = new Set(configurableTeamSections)
 const memberOverrides = new Map<string, TeamSectionPolicy['overrides']>()
 const sectionPolicy = (url: URL) => ({ defaults: [...sectionDefaults],
   overrides: memberOverrides.get(url.searchParams.get('subject') ?? '') ?? {} })
 
 const getPage = async (path: string) => {
+  if (path === '/api/auth/me') return me
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
+  if (peoplePage && (path === '/api/v1/identity/organizations/current' || path === '/api/v1/identity/teams')) {
+    const organization = path.endsWith('/current')
+    if (organization === (fail === 'organization-read') && calls.filter(call => call.path === path).length === 1) {
+      throw new Error('People directory unavailable')
+    }
+    return organization
+      ? { name: 'Parity', nameManagedExternally: true, administration: { status: 'allowed' } }
+      : [{ ...team, organizationWide: false }]
+  }
   if (url.pathname === '/api/v1/identity/team/section-access') return sectionPolicy(url)
   if (url.pathname === '/api/v1/identity/people') return people(url)
+  if (url.pathname === '/api/v1/identity/team/guests') return readGuests()
   if (url.pathname === '/api/v1/billing-platform/billing/capability') return { canManageBilling: !params.has('billingReadOnly') }
   if (url.pathname === '/api/v1/messaging/alerts') return alerts
   if (url.pathname === '/api/v1/messaging/alerts/summary') {
@@ -223,6 +242,15 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   const url = new URL(target, location.origin)
   const path = url.pathname
   calls.push({ method, path, body, team: url.searchParams.get('team') })
+  if (path === `/api/v1/identity/team/guests/${guest.uoaSub}` && method === 'DELETE') {
+    guestLeft = true
+    return { ok: true }
+  }
+  if (path === `/api/v1/identity/team/guests/${guest.userId}/projects` && method === 'PUT') {
+    const ids = body?.projectIds
+    guest.projects = [proof, launch].filter(project => Array.isArray(ids) && ids.includes(project.id))
+    return { ok: true }
+  }
   if (path === '/api/v1/identity/team/section-access' && method === 'PATCH') {
     const section = configurableTeamSections.find(id => id === body?.section)
     if (!section || url.searchParams.get('teamId') !== team.id || readOnly) throw new Error('Access denied')
@@ -237,7 +265,8 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
     return sectionPolicy(url)
   }
   if (params.has('slow')) await new Promise((done) => window.setTimeout(done, 150))
-  if (fail === 'role' && path.endsWith('/role')) {
+  if (path.endsWith('/role') && (fail === 'role'
+    || (fail === 'second-role' && calls.filter((call) => call.path === path).length === 2))) {
     throw new ApiClientError('Your permission to change this role has changed. Reload members and try again.', 'FORBIDDEN', 403)
   }
   if (fail === 'invite' && (path.endsWith('/invitations') || path.endsWith('/member-invitations'))) {
@@ -303,15 +332,17 @@ document.documentElement.dataset.theme = 'sandstone'
 await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>
+    <AuthSessionContext.Provider value={session}><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>
       {/* The shell's toast surface, which the roster's confirmations go through. */}
-      <SessionReady><ToastProvider>
+      <ToastProvider>
         {params.has('memberView') ? <MemberNavigation /> : <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
-          <div className="flex justify-end p-3"><AlertsBell /></div>
-          {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
-          <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
+          {peoplePage ? <PeoplePage /> : <>
+            <div className="flex justify-end p-3"><AlertsBell /></div>
+            {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
+            <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
+          </>}
         </main>}
-      </ToastProvider></SessionReady>
-    </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>
+      </ToastProvider>
+    </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

@@ -8,11 +8,12 @@ export const BOOKS_CONNECTION_ALT = '20000000-0000-4000-8000-000000000002'
 export const BOOKS_ID_ALT = '30000000-0000-4000-8000-000000000002'
 export const BOOKS_ID = '30000000-0000-4000-8000-000000000001'
 export const BOOKS_GENERATION = '40000000-0000-4000-8000-000000000001'
-export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') => {
+export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member', superAdmin = false) => {
   const me = makeMe(organizationRole)
-  me.user.superAdmin = false
+  me.user.superAdmin = superAdmin
   let readBarrier: Promise<void> | null = null; let releaseRead = () => {}
   let prepareBarrier: Promise<void> | null = null; let releasePrepare = () => {}
+  let refuseTeam = mode === 'teamRefused' || mode === 'teamMissing'
   const state = { mode, calls: [] as Array<{ method: string; path: string; body?: unknown }> }
   const setup: FinanceBooksSetup = { organizationId: me.context.organizationId, teamId: me.context.teamId,
     connection: { id: BOOKS_CONNECTION, label: 'Xero', version: BOOKS_CONNECTION },
@@ -39,7 +40,7 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
       status: 'connected', canDisconnect: false, canReconnect: true, canRefreshCapabilities: false,
       lastConnectedAt: null, errorMessage: null }],
   })
-  if (mode === 'configured' || mode === 'retired') setup.binding = {
+  if (mode === 'configured' || mode === 'retired' || mode === 'retireRefused') setup.binding = {
     generationId: BOOKS_GENERATION, connectionId: BOOKS_CONNECTION, nativeBooksId: BOOKS_ID,
     acceptedAt: '2026-11-08T00:00:00Z', retiredAt: mode === 'retired' ? '2026-11-08T01:00:00Z' : null }
   if (mode === 'homonyms') {
@@ -70,6 +71,11 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
     },
     get: async (path: string) => {
       state.calls.push({ method: 'GET', path })
+      if (path === '/api/v1/identity/teams' && refuseTeam) {
+        refuseTeam = false
+        if (mode === 'teamRefused') throw new ApiClientError('Team lookup failed', 'INTERNAL_ERROR', 503)
+        return [{ id: BOOKS_CONNECTION_ALT, name: 'Another team' }]
+      }
       if (path === '/api/v1/identity/teams') return [{ id: me.context.teamId, name: 'Synthetic team' },
         ...(mode === 'teamHomonyms' ? [{ id: BOOKS_CONNECTION_ALT, name: 'Synthetic team' }] : [])]
       if (path === '/api/v1/integrations/apps/xero') return app
@@ -94,6 +100,8 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
         return value }
       const retireId = source(path, '/retire')
       if (retireId) {
+        if (state.mode === 'retireRefused')
+          throw new ApiClientError('Synthetic retirement conflict', 'FINANCE_BOOKS_GENERATION_CONFLICT', 409)
         const current = setups.get(retireId)!
         current.binding!.retiredAt = new Date().toISOString()
         return { binding: structuredClone(current.binding), replayed: false, financialReadEnabled: false }

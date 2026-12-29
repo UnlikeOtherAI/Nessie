@@ -153,11 +153,12 @@ struct AgentTemplateScreen: View {
     tabs
     switch tab {
     case "listing", "after":
+      let editingTab = tab
       TemplateOfferForm(
         session: session, detail: detail, tab: tab, saved: savedRevision == detail["revision"].count
       ) { saved in
         self.detail = saved
-        savedRevision = saved["revision"].count
+        savedRevision = tab == editingTab ? saved["revision"].count : nil
       }
       .id(tab + "-" + String(detail["revision"].count))
     case "check": AgentTemplateCheck(session: session, detail: detail, openNotes: { tab = "after" })

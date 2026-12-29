@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { NewTemplateDialog, UploadPackageDialog } from '../../components/features/agent-templates/TemplateDialogs'
+import { TemplateReadState } from '../../components/features/agent-templates/TemplateReadState'
 import { TemplatesHelp } from '../../components/features/agent-templates/TemplatesHelp'
 import { agentTemplatePath, agentTemplateState } from '../../components/features/agent-templates/agent-template-view'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
-import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -100,7 +100,7 @@ export const AgentTemplatesPage = () => {
             {t('templates.notSuperUser')}
           </p>
         ) : templates.isError ? (
-          <Notice role="alert" tone="danger">{t('templates.loadError')}</Notice>
+          <TemplateReadState list query={templates} />
         ) : (
           <div className="grid gap-4" data-testid="agent-templates-page">
             <p className="text-sm text-[color:var(--tx2)]">{t('templates.description')}</p>

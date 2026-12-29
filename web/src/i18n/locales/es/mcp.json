@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Conecta un servicio en Aplicaciones",
     "steps": [
-      "Busca en la parte superior de la página de aplicaciones. Abre <strong>Aplicaciones › Tienda pública</strong> y busca el servicio. Si un proveedor de confianza te ha dado una dirección MCP remota, elige <strong>Añadir aplicación personalizada</strong>, pega la URL HTTPS en <strong>Dirección de la aplicación</strong> y selecciona <strong>Añadir aplicación</strong>.",
-      "En la ficha de la aplicación, elige <strong>Conectar para ti</strong> para usarla en tus propias conversaciones. Si la aplicación ofrece <strong>Conectar para un proyecto o canal</strong>, elígela para configurar una conexión para ese proyecto o canal.",
+      "Busca en la parte superior de la página de aplicaciones. Abre <strong>Aplicaciones › Tienda pública</strong> y busca el servicio. Si un proveedor de confianza te ha dado una dirección MCP remota, elige <strong>Añadir aplicación personalizada</strong>, pega la URL HTTPS en <strong>Dirección de la aplicación</strong> y selecciona <strong>Añadir aplicación</strong>. Si la aplicación no se abre, elija <strong>Reintentar</strong> para volver a cargar sus datos sin conectar ninguna cuenta.",
+      "En la ficha de la aplicación, elige <strong>Conectar para ti</strong> para usarla en tus propias conversaciones. Si la aplicación ofrece <strong>Conectar para un proyecto o canal</strong>, elígela para configurar una conexión para ese proyecto o canal. Para usar la aplicación como fuente de un tablero de proyecto, selecciona el tablero. Si la lista no se carga, elige <strong>Reintentar</strong>.",
       "Revisa la conexión y completa el inicio de sesión del proveedor. Si la aplicación solicita una clave, elige <strong>Añadir la clave</strong> e introdúcela en <strong>Clave de API o token</strong>. Nessie la almacena cifrada y no vuelve a mostrarla.",
       "Para una conexión de proyecto o canal, usa <strong>Agentes con acceso</strong> para elegir qué agentes pueden usarla."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Repara o desconecta un servicio",
     "items": [
+      "En tu aplicación personalizada, abre <strong>Gestionar → Método de conexión</strong>. Nessie guarda tu última selección. Si falla la carga o el guardado, selecciona <strong>Reintentar</strong>.",
       "Si se bloqueó la ventana del proveedor, selecciona <strong>Abrir inicio de sesión ↗</strong> en el cuadro de diálogo de conexión. Inicia sesión con la cuenta que querías conectar.",
       "Si la conexión indica <strong>Necesita reconexión</strong>, ábrela en la página de la aplicación y selecciona <strong>Volver a conectar</strong>. Completa el inicio de sesión del proveedor o proporciona una clave nueva si se te solicita.",
-      "Para detener el uso futuro de la cuenta a través de la aplicación, abre la conexión y elige <strong>Desconectar</strong>."
+      "Si la tarjeta de conexión del chat no se actualiza, elige <strong>Reintentar</strong> para comprobar el estado. No se volverá a enviar la clave ni se reanudarán las rutinas por segunda vez.",
+      "Para detener el uso futuro de la cuenta a través de la aplicación, abre la conexión y elige <strong>Desconectar</strong>.",
+      "Revisa la lista antes de confirmar <strong>Quitar todas las cuentas</strong>. Si la lista cambia, se cierra la ventana de confirmación. Si algunas cuentas siguen conectadas, revísalas antes de volver a intentarlo."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Todas las aplicaciones que admite Nessie",
       "body": "Abre <strong>Apps</strong> y elige <strong>Verificada por Nessie</strong>. En <strong>Todas las aplicaciones que admite Nessie</strong> puedes buscar cualquier servicio que conecta Nessie; <strong>Cargar más</strong> muestra el resto de la lista. <strong>Creada por Nessie</strong> indica una aplicación que Nessie ejecuta por sí mismo, <strong>Integrada en Nessie</strong> uno de los conectores propios de Nessie y <strong>Revisada por Nessie</strong> el conector propio de un proveedor: Nessie comprobó que el proveedor lo publica y cómo se inicia sesión, pero no lo ha probado con una cuenta real.",
-      "audience": "Al conectar una aplicación, elige quién puede usar la cuenta. La opción personalizada permite añadir personas, proyectos o todos los proyectos. Puedes cambiar el acceso más adelante en la pestaña de cuentas de la aplicación.",
+      "audience": "Al conectar una aplicación, elige quién puede usar la cuenta. La opción personalizada permite añadir personas, proyectos o todos los proyectos. Puedes cambiar el acceso más adelante en la pestaña de cuentas de la aplicación. Para elegir otro proyecto o canal, usa la lista que aparece debajo de las opciones de acceso.",
       "accounts": "Cualquier aplicación puede tener tantas cuentas conectadas como necesites, incluso dentro del mismo público. Introduce una etiqueta de cuenta opcional al conectar — como Pruebas o Producción — o edítala más tarde mediante Editar público. En Odoo, Google Analytics, Stripe y Fermentea, cada cuenta tiene además un interruptor <strong>Herramientas básicas</strong> y <strong>Todas las herramientas</strong> en <strong>Cuentas</strong>: la primera da a los agentes las herramientas del día a día y la segunda añade todas las operaciones que documenta el servicio.",
-      "required": "Cada miembro conecta una cuenta personal para cada aplicación obligatoria. Los administradores del equipo pueden exigir una aplicación para el equipo. Los administradores de la organización también pueden exigirla para la organización o para un proyecto. Al iniciar sesión o tras una actualización, elige Conectar junto a cada aplicación obligatoria. Los números de prioridad más bajos aparecen primero. Consulta <connections>Conexiones</connections> para ver qué conecta cada persona y dónde."
+      "required": "Cada miembro conecta una cuenta personal para cada aplicación obligatoria. Los administradores del equipo pueden exigir una aplicación para el equipo. Los administradores de la organización también pueden exigirla para la organización o para un proyecto. Al iniciar sesión o tras una actualización, elige Conectar junto a cada aplicación obligatoria. Los números de prioridad más bajos aparecen primero. Consulta <connections>Conexiones</connections> para ver qué conecta cada persona y dónde. Si la aplicación no se abre, elige Reintentar para volver a cargar sus datos sin conectar una cuenta."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Abre <strong>Aplicaciones</strong> y elige <strong>Añadir aplicación personalizada</strong>.",
-      "Pega la dirección segura en <strong>Dirección de la aplicación</strong>, ponle un <strong>Nombre</strong> si quieres y elige <strong>Añadir aplicación</strong>.",
+      "Pega la dirección segura en <strong>Dirección de la aplicación</strong>, ponle un <strong>Nombre</strong> si quieres y elige <strong>Añadir aplicación</strong>. Si Nessie rechaza la dirección, pega la dirección HTTPS completa que te proporcionó el proveedor de la aplicación. El nombre que escribiste se conserva en el formulario.",
       "Nessie comprueba cómo se conecta la aplicación y te muestra los datos de inicio de sesión antes de crear una cuenta.",
       "Elige <strong>Conectar para ti</strong>, o <strong>Conectar para un proyecto o canal</strong> para configurarla para un público compartido, y termina el inicio de sesión."
     ],

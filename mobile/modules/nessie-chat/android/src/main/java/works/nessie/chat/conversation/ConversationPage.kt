@@ -227,6 +227,9 @@ internal fun ConversationPage(session: PageSession) {
     val call = rememberConversationCall(
         session, route, channel, agent != null, actions, organisationRevision + controller.calls, admin)
     val header = conversationHeaderActions(session, route, channel, agent, current, viewer.value, actions) + call.items
+    val recipient = dmAgent?.text("name")?.takeIf {
+        it.isNotBlank() && channel?.text("systemChannelType").isNullOrEmpty()
+    }
     val title = when {
         info -> copy("Details")
         search -> copy("Search messages")
@@ -236,8 +239,10 @@ internal fun ConversationPage(session: PageSession) {
         address.root.isNotEmpty() ->
             copy(if (controller.parent?.optBoolean("requiresConfirmation") == true) "Announcement" else "Thread")
         restricted -> detail.value?.conversationLabel().orEmpty()
-        else -> current?.let { conversationTitle(copy, it) }?.ifEmpty { null } ?: agent?.conversationLabel()?.ifEmpty { null } ?: channel?.conversationLabel()?.ifEmpty { null }
-            ?: copy("Messages")
+        else -> conversationHeading(
+            current?.let { conversationTitle(copy, it) }, channel?.conversationLabel(),
+            channel?.text("slug"), recipient ?: dmAgent?.conversationLabel(),
+        ) ?: copy("Messages")
     }
     // An external agent's room is proxied to its own product and never steered.
     val soleAgent = agent?.id.takeIf {
@@ -254,6 +259,7 @@ internal fun ConversationPage(session: PageSession) {
     val composing = !info && !search && !files && !tools && tab == "messages" &&
         (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !controller.withdrawn
     val refusal = channel?.takeIf { composing }?.let { conversationPostRefusal(it, route.root, controller.parent) }
+    val canCompose = canWrite && refusal == null && (route.root.isEmpty() || controller.parent != null)
     val reminders = rememberReminderDoorway(session, route, route.thread.isNotEmpty() && !agentHome &&
         channel != null && channel.text("systemChannelType").isEmpty() &&
         (channel.text("type") == "dm" || channel.optBoolean("viewerIsMember")))
@@ -298,7 +304,7 @@ internal fun ConversationPage(session: PageSession) {
         },
         bottomBar = if (refusal != null) {
             { NessieBottomBar { ConversationPostRefusalNotice(session, refusal) } }
-        } else if (channel != null && composing && canWrite) {
+        } else if (channel != null && composing && canCompose) {
             { NessieBottomBar {
                 if (!agentHome && route.thread.isNotEmpty() && channel.optBoolean("viewerIsMember", true)) {
                     ConversationWaiting(session, route, controller)
@@ -306,7 +312,7 @@ internal fun ConversationPage(session: PageSession) {
                 if (!agentHome) SteeringThreadRow(session, route, agents,
                     steeringReach(controller.runs.values, route.root, controller.soleAgent, session.route.user))
                 ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller,
-                    family = family, workTools = workTools)
+                    family = family, workTools = workTools, placeholder = recipient?.let { copy("Message %@", it) })
             } }
         } else null,
     ) {
@@ -325,7 +331,7 @@ internal fun ConversationPage(session: PageSession) {
             detail.failed && channel == null -> NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
             restricted -> ConversationLocked(session, route, detail.value ?: JSONObject(), actions)
             channel == null || waitingForAgent -> NessieSpinner(label = copy("Loading…"))
-            info -> ConversationInfo(session, route, channel, agents, actions)
+            info -> ConversationInfo(session, route, channel, agents, actions, recipient)
             search || files -> ConversationMedia(session, route, search,
                 agent?.takeIf { channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") })
             browserTool -> ConversationBrowserTool(session, route.thread, browserDoorway)
@@ -334,22 +340,7 @@ internal fun ConversationPage(session: PageSession) {
             else -> {
                 ConversationMoveStatus(session, route, move)
                 if (ticket.failed) NessieErrorState(copy("Conversation unavailable"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
-                if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
-                        ticketWork.text("messageOutcome") in setOf("work_ended", "not_followed", "trigger_disabled", "config_invalid"))) {
-                    val outcome = ticketWork.text("messageOutcome").takeIf { ticketWork.optBoolean("viewerCanPost") }
-                    val message = when (outcome) {
-                        "work_ended" -> "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
-                        "not_followed" -> "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
-                        "trigger_disabled" -> "This ticket’s trigger is off, so a message here wakes nobody."
-                        "config_invalid" -> "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
-                        else -> "conversation.ticketReadOnly"
-                    }
-                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), titleLines = Int.MAX_VALUE,
-                        onClick = if (!ticketWork.optBoolean("viewerCanPost")) null else ({
-                        val board = "/projects/${segment(ticketWork.text("projectId"))}/board"
-                        session.open(conversationQuery(board, "task" to ticketWork.text("taskId")))
-                    }))
-                }
+                if (ticketWork != null) ConversationTicketNotice(session, ticketWork)
                 when {
                     tab == "tickets" && project.isNotEmpty() && agent != null ->
                         ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
@@ -367,7 +358,7 @@ internal fun ConversationPage(session: PageSession) {
                                     LocalAgentAvailability provides availability,
                                 ) {
                                     ConversationTranscript(
-                                        session, route, if (canWrite) channel else
+                                        session, route, if (canCompose) channel else
                                             JSONObject(channel.toString()).put("viewerCanPost", false),
                                         agents, controller, list, draft,
                                         empty = if (channel.text("systemChannelType") == "external_agent" && canWrite) ({

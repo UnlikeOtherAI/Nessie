@@ -1,5 +1,6 @@
 import '../../components/features/comms/comms.css'
 import { ApiClientError } from '@nessie/client-core'
+import type { OutboxSendAllInput } from '@nessie/schemas'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
@@ -97,11 +98,13 @@ export const CommsOutboxPage = () => {
   const refuse = (id: string, error: unknown) => {
     setProblem({ id, error })
   }
-  const drafts = useOutboxDrafts(itemId, refuse)
+  const drafts = useOutboxDrafts(itemId)
+  const readerError = itemId
+    ? drafts.saveProblem(itemId) ?? (problem?.id === itemId ? problem.error : undefined) : undefined
   const detailDenied = commsReadAccessDenied(opened) || commsReadAccessDenied(list)
   const exact = !detailDenied && !opened.isError && opened.data?.id === itemId ? opened.data : undefined
   const items = listed.filter(item => !detailDenied || item.id !== itemId)
-    .map(item => drafts.withDraft(exact && item.id === exact.id && exact.revision >= item.revision ? exact : item))
+    .map(item => drafts.forQueue(exact && item.id === exact.id && exact.revision >= item.revision ? exact : item))
   const selected = exact && drafts.withDraft(exact)
   const local = exact && drafts.conflict(exact)
   const senders = useOutboxEmailSenders(selected?.channel === 'email').data?.senders
@@ -145,7 +148,8 @@ export const CommsOutboxPage = () => {
       after()
       return true
     } catch (error) {
-      refuse(item.id, error)
+      // The session owns save failures, including their removal after an undo or successful retry.
+      if (drafts.saveProblem(item.id) !== error) refuse(item.id, error)
       return false
     } finally {
       setBusy(null)
@@ -172,17 +176,10 @@ export const CommsOutboxPage = () => {
     }).finally(() => setBusy(null))
   }
 
-  const handleSendAll = async () => {
-    if (criteria.view !== 'to_review' && criteria.view !== 'scheduled') return
+  const handleSendAll = async (input: OutboxSendAllInput) => {
     setQueueNotice(null)
     try {
-      const result = await sendAll.mutateAsync({
-        view: criteria.view,
-        ...(criteria.mine ? { mine: true } : {}),
-        ...(criteria.request ? { request: criteria.request } : {}),
-        ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
-        ...(criteria.unsent ? { unsent: true } : {}),
-      })
+      const result = await sendAll.mutateAsync(input)
       if (result.queued > 0) {
         setQueueNotice({
           tone: 'success',
@@ -268,14 +265,14 @@ export const CommsOutboxPage = () => {
         ...(criteria.unsent ? { unsent: true, allStatuses: criteria.allStatuses } : {}),
       }))}
       onClearLifecycle={() => void navigate(outboxPath({ ...criteria, lifecycle: undefined, allStatuses: false }))}
+      onClearUnsent={() => void navigate(outboxPath({ ...criteria, unsent: false, allStatuses: false }))}
       onListRetry={list.isError ? () => { void list.refetch() } : undefined}
       onQuickSend={handleQuickSend}
       onQuickSkip={handleQuickSkip}
       onSelectView={handleSelectView}
       onSendAll={handleSendAll}
       onToggleMine={() => void navigate(outboxPath({ ...criteria, mine: !criteria.mine }))}
-      problem={problem && problem.id === itemId && !emailMediaProblems(problem.error).length
-        ? t(problemKey(problem.error)) : undefined}
+      problem={readerError && !emailMediaProblems(readerError).length ? t(problemKey(readerError)) : undefined}
       queueNotice={queueNotice}
       readerStatus={itemId && !selected ? (opened.isError ? <div>
         <p role="alert">{t('history.itemFailed')}</p>
@@ -287,7 +284,7 @@ export const CommsOutboxPage = () => {
       selectedId={itemId}
       selectedItem={selected}
       sendAllBusy={sendAll.isPending}
-      sendError={problem?.id === itemId ? problem?.error : undefined}
+      sendError={readerError}
       senders={senders}
       signatureFor={(item) => item.channel === 'email' ? <ComposerSignature
         address={outboxSelectedSender(item, senders)?.address ?? item.from}

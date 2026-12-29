@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifyCampaignBack } from './detail-back.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { walkEveryBlock } from './builder-blocks.mjs'
+import { verifyBuilderRecovery } from './builder-recovery.mjs'
 import { walkInContext } from './in-context.mjs'
+import { verifyListRecovery } from './list-recovery.mjs'
+import { verifyPeopleResults } from '../comms/people-results.mjs'
+import { verifySetupRecovery } from './setup-recovery.mjs'
+import { verifySocialPages } from './social-pages.mjs'
+import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
+import { verifyAlertDelivery, verifyUnavailableSender } from './subscriber-alerts.mjs'
 
 /**
  * Pictures of Clients › Newsletter over a mocked API at 1280 and 390 px —
@@ -188,6 +196,7 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, {
         fullPage: !screen.open && !screen.name.startsWith('builder'), settled: !screen.status,
       })
+      if (screen.name === 'home-settings') await verifySocialPages(tab)
       if (screen.name === 'dialog-new-campaign') {
         const dialog = tab.getByRole('dialog', { name: 'New campaign', exact: true })
         const create = dialog.getByRole('button', { name: 'Create campaign', exact: true })
@@ -225,11 +234,16 @@ try {
         await shoot(tab, `dialog-save-template-empty-submit-${width}.png`)
       }
       if (screen.name === 'subscriber-agent-unavailable') {
-        const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
-        assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')
-        await unavailableAgent.selectOption('')
-        assert.equal(await unavailableAgent.inputValue(), '')
+        await verifyUnavailableSender({ tab, reopen: () => tab.goto(`${FIXTURE}?${screen.query}`) })
       }
+    }
+
+    if (screens.some(screen => screen.name === 'report-recipients')) {
+      await verifyPeopleResults({ tab, width, open: () => open(tab, `${OCTOBER}?tab=recipients`, 'state=late-people') })
+    }
+
+    if (screens.some(screen => screen.name === 'draft-ready')) {
+      await verifySetupRecovery({ tab, open: (state) => open(tab, DRAFT, `state=${state}`) })
     }
 
     if (screens.some(screen => screen.name === 'permission-required')) {
@@ -263,20 +277,7 @@ try {
 
     if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {
       if (screens.at(-1)?.name !== 'subscriber-alerts-off') await open(tab, `${HOME}?tab=settings`)
-      await see(tab, 'New subscriber alerts')
-      const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
-      await delivery.selectOption('notification')
-      await see(tab, 'On weekdays, messages arrive when you are online after midnight, or by 7 a.m. in Europe/London')
-      const agent = tab.getByRole('combobox', { name: 'Message from' })
-      assert.equal(await agent.inputValue(), '')
-      await agent.selectOption('60000000-0000-4000-8000-000000000003')
-      assert.equal(await agent.inputValue(), '60000000-0000-4000-8000-000000000003')
-      await shoot(tab, `subscriber-alerts-agent-${width}.png`, { fullPage: true })
-      await tab.getByRole('combobox', { name: 'How often' }).selectOption('daily')
-      await delivery.selectOption('email')
-      await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
-      assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
-      await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
+      await verifyAlertDelivery({ tab, width, see, shoot })
     }
 
     if (everyBlock) {
@@ -287,9 +288,18 @@ try {
     }
 
     if (flow) {
+      if (width >= 768) await verifyCampaignBack(tab, open, see, DRAFT, OCTOBER)
+      await verifyListRecovery(tab, open, 'campaign')
+      for (const conflict of [false, true]) {
+        await open(tab, `${BLANK}/content`, 'designer=0&state=saving-content' + (conflict ? ',conflict' : ''))
+        await verifyBuilderRecovery({ tab, width, press, see, conflict })
+      }
+      await open(tab, `${HOME}?new=1`, 'state=late-campaigns')
+      await copyFirstCampaign(tab)
+
       // A first send: new campaign from a design of the store, a subject, the sender, a block added in the
       // builder, then Send through the audience step to the campaign going out.
-      await open(tab, HOME)
+      await open(tab, HOME, 'state=saving-design')
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
       const dialog = tab.getByRole('dialog')
@@ -301,7 +311,7 @@ try {
       await dialog.getByRole('button', { exact: true, name: 'Use this design' }).click()
       await dialog.getByRole('button', { exact: true, name: 'Choose another design' }).waitFor({ timeout: 30_000 })
       assert.equal(await dialog.getByRole('textbox', { name: 'Name' }).inputValue(), 'Flow test')
-      await dialog.getByRole('button', { name: 'Create campaign' }).click()
+      await createWithDesign(tab)
       await see(tab, 'Check before sending')
       await tab.getByRole('textbox', { name: 'Subject line' }).fill('Flow test subject')
       await tab.getByRole('combobox', { name: 'Address' }).selectOption({ label: 'Events ‹events@acmecoffee.cz›' })
@@ -401,6 +411,11 @@ try {
       await firstDay.getByRole('rowheader', { exact: true, name: '1 hour after sending' }).waitFor({ state: 'attached' })
       await open(tab, `${HOME}?tab=performance`)
       await see(tab, 'Opened on average')
+      await see(tab, 'Open rate is the percentage of delivered emails that recipients opened.')
+      await see(tab, 'on average per campaign')
+      const ranked = tab.getByRole('table', { name: 'Campaigns by open rate' })
+      // The small alumni list outranks Cold brew cans despite far fewer opens.
+      assert.match(await ranked.getByRole('row').nth(1).innerText(), /Alumni: advanced latte art/)
       const trend = tab.getByRole('table', { name: 'Over time' })
       assert.ok(await trend.getByRole('row').count() > 1)
       assert.equal(await trend.getByRole('columnheader').allTextContents().then((names) => names.join('|')),

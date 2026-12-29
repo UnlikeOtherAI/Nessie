@@ -5,6 +5,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
 
 const evidence = resolve(process.env.SESSION_WEBMCP_EVIDENCE_DIR ?? '')
 const relation = relative(REPO_ROOT, evidence)
@@ -34,12 +35,16 @@ const open = async (page, query) => {
   await page.getByText('The focused checks pass.', { exact: false }).waitFor()
   await page.waitForFunction(() => window.sessionWebMcpFixture)
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true)
+  // The mounted composer registers its capabilities after the transcript appears.
+  // Wait for a stable first observation here. Never repeat a dispatched operation.
+  const snapshot = await inspectWithTransientRetry(() => page.evaluate(() => window.sessionWebMcpFixture.inspect()))
+  assert.equal(snapshot.status, 'observed', snapshot.error)
 }
 try {
   browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
     args: native ? ['--enable-features=WebMCP,WebMCPTesting'] : [] })
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ locale: 'en-GB', viewport: { width, height: 900 } })
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     for (const mode of ['managed', 'queue', 'push']) {
@@ -79,12 +84,14 @@ try {
     const denied = await invoke(page, 'send', { ...lostInput, observation: state.observation })
     assert.ok(['refused', 'not_registered', 'failed'].includes(denied.status), JSON.stringify(denied))
     assert.equal((await sent(page)).length, 0)
+    assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.actionPosts()), 0)
 
     await open(page, 'conversation=managed&requests=secret')
     state = await invoke(page, 'inspect')
     assert.equal(state.requests[0].sensitive, true)
     assert.equal((await invoke(page, 'answer')).status, 'not_registered')
     assert.equal((await invoke(page, 'send')).status, 'not_registered')
+    assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.actionPosts()), 0)
 
     await open(page, 'conversation=managed&requests=command')
     state = await invoke(page, 'inspect')
@@ -98,8 +105,13 @@ try {
 
     await open(page, 'conversation=queue')
     state = await invoke(page, 'inspect')
-    await page.evaluate(() => window.sessionWebMcpFixture.retireTeam())
-    assert.equal((await invoke(page, 'send', { ...lostInput, observation: state.observation })).status, 'refused')
+    assert.equal(state.canInteract, true)
+    const retiredInput = { ...lostInput, observation: state.observation }
+    const retired = await page.evaluate(input => window.sessionWebMcpFixture.retireWithObservedSend(input), retiredInput)
+    assert.deepEqual(retired, { status: 'refused', reason: 'page_retired' })
+    await page.locator('main [data-session-composer]').waitFor({ state: 'detached' })
+    assert.equal((await invoke(page, 'send', retiredInput)).status, 'not_registered')
+    assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.actionPosts()), 0)
     assert.equal((await sent(page)).length, 0)
     assert.deepEqual(errors, [])
     receipts.push({ width, outcome: 'denied_secret_revoked_lost_response_paths_checked' })

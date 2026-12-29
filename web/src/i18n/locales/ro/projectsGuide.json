@@ -27,7 +27,7 @@
       "În <strong>Proiecte</strong>, alegeți <strong>Proiect nou</strong>.",
       "Dați-i un <strong>Nume</strong>.",
       "Alegeți <strong>Vizibilitate</strong>: <strong>Public</strong> sau <strong>Protejat</strong>. Puteți schimba asta mai târziu.",
-      "Alegeți <strong>Creați project</strong>."
+      "Alegeți <strong>Creați proiect</strong>. Câmpurile sunt blocate în timpul salvării. Dacă salvarea eșuează, puteți modifica datele introduse și încerca din nou."
     ],
     "after": [
       "Proiectul nou are un singur panou, <strong>Tablou principal</strong>, cu coloanele De făcut, În lucru, Revizuire și Gata, și tipurile de tichete Eroare, Funcționalitate și Epic. Redenumiți sau modificați oricare dintre ele; vedeți <boards>Panouri și tichete</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nume, descriere și imagine",
     "text": [
-      "Schimbați <strong>Nume</strong>, <strong>Descriere</strong> sau <strong>Imaginea proiectului</strong> la <strong>Setări</strong> → <strong>General</strong>. Meniul de pe rândul proiectului din <strong>Proiecte</strong> deschide aceeași pagină, cu <strong>Project settings</strong>. Modificările se salvează pe măsură ce le faceți."
+      "Schimbați <strong>Nume</strong>, <strong>Descriere</strong> sau <strong>Imaginea proiectului</strong> la <strong>Setări</strong> → <strong>General</strong>. Meniul de pe rândul proiectului din <strong>Proiecte</strong> deschide aceeași pagină, cu <strong>Project settings</strong>. Modificările se salvează pe măsură ce le faceți.",
+      "În versiunea web, opțiunea <strong>Încearcă din nou</strong> retrimite doar modificările proiectului care nu au fost încă salvate."
     ],
     "steps": [
       "Deschideți <strong>Setări</strong> → <strong>General</strong> al proiectului.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arhivați un proiect",
     "steps": [
-      "În <strong>Proiecte</strong>, deschideți meniul rândului proiectului.",
+      "În <strong>Proiecte</strong>, deschideți meniul rândului proiectului. Numai membrii proiectului și administratorii organizației pot arhiva sau restaura proiectul.",
       "Alegeți <strong>Arhivați proiectul</strong>, apoi confirmați cu <strong>Arhivați proiectul</strong>."
     ],
     "after": [
-      "Un proiect arhivat se mută în <strong>Arhivat projects</strong>, la baza listei. Tot ce se află în el poate fi citit în continuare, dar nimeni nu îl poate edita sau adăuga documente, panouri ori tablouri de bord, iar tablourile sale păstrează datele pe care le aveau. Ca să-l readuceți, deschideți acolo meniul rândului său și alegeți <strong>Restaurează</strong>."
+      "Un proiect arhivat se mută în <strong>Arhivat projects</strong>, la baza listei. Tot ce se află în el poate fi citit în continuare, dar nimeni nu îl poate edita sau adăuga documente, panouri ori tablouri de bord, iar tablourile sale păstrează datele pe care le aveau. Ca să-l readuceți, deschideți acolo meniul rândului său și alegeți <strong>Restaurează</strong>. După ce Nessie confirmă modificarea, nu trebuie să o repeți dacă lista proiectelor nu se reîmprospătează."
     ]
   },
   "delete": {

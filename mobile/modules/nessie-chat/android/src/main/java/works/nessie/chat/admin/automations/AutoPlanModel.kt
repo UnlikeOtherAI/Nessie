@@ -5,12 +5,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
 
+/** A paused or cancelled run can still have a waiting step in its saved cursor. */
+internal val AutoValue.acceptsWorkflowDecisions: Boolean get() = this["status"].text == "waiting"
+
+internal fun AutoValue.withWorkflowControlReceipt(receipt: AutoValue): AutoValue =
+    patched(mapOf("status" to receipt["status"], "version" to receipt["version"]))
+
 /**
  * The version 2 designer: a team's workflows with their versions, installations and runs, and one ticket's own plan
  * (`useWorkflowV2`). Everything is one command at a time.
  */
 internal class AutoPlanModel(val session: AdminSession) {
-    data class Draft(val name: String, val graph: AutoValue, val id: String = "", val version: Int = 0)
+    data class Draft(val name: String, val graph: AutoValue, val id: String = "", val version: Int = 0) {
+        fun needsSave(saved: Draft?, advanced: String?) =
+            this != saved || advanced != null && advanced != graph.pretty()
+
+        fun alreadyPublished(receipt: Pair<String, Int>?, revisions: List<AutoValue>) =
+            receipt == (id to version) || revisions.any { it["version"].count == version }
+    }
 
     /** JSON that does not read. */
     private class Unreadable : Exception()
@@ -33,6 +45,8 @@ internal class AutoPlanModel(val session: AdminSession) {
         private set
     var draft by mutableStateOf(fresh(AutoPlanStarters.ALL.first()))
         private set
+    private var savedDraft by mutableStateOf<Draft?>(null)
+    private var lastPublication by mutableStateOf<Pair<String, Int>?>(null)
     var installation by mutableStateOf("")
         private set
     var runId by mutableStateOf("")
@@ -48,6 +62,7 @@ internal class AutoPlanModel(val session: AdminSession) {
 
     /** The graph or plan somebody is writing as JSON. */
     var advanced by mutableStateOf<String?>(null)
+        private set
     var binding by mutableStateOf("{}")
     private var planVersion = 0
     private var begun = false
@@ -59,6 +74,14 @@ internal class AutoPlanModel(val session: AdminSession) {
     val isTicket: Boolean get() = canManage == false || mode == "ticket"
     val workflow: AutoValue? get() = if (draft.id.isEmpty()) null else workflows.firstOrNull { it.id == draft.id }
     private val latest: AutoValue? get() = workflow?.get("revisions")?.items?.firstOrNull()
+
+    // Publish carries a saved version, never the name or graph on the screen.
+    val needsSaveForPublication: Boolean get() = !isTicket && pinned == null && draft.id.isNotEmpty() &&
+        draft.needsSave(savedDraft, advanced)
+
+    val canPublish: Boolean get() = canManage == true && !isTicket && pinned == null && draft.id.isNotEmpty() &&
+        !needsSaveForPublication &&
+        !draft.alreadyPublished(lastPublication, workflow?.get("revisions")?.items.orEmpty())
 
     val published: AutoValue? get() {
         val running = execution?.get("revisionId")?.text.orEmpty()
@@ -90,12 +113,21 @@ internal class AutoPlanModel(val session: AdminSession) {
         when {
             units != null -> this.plan = AutoPlanGraph.plan(units, next)
             isTicket && plan != null -> this.plan = plan.setting("graph", next)
-            else -> draft = draft.copy(graph = next)
+            else -> {
+                message = ""
+                draft = draft.copy(graph = next)
+            }
         }
     }
 
     fun rename(next: String) {
+        message = ""
         draft = draft.copy(name = next)
+    }
+
+    fun editAdvanced(next: String?) {
+        message = ""
+        advanced = next
     }
 
     // MARK: Commands
@@ -130,7 +162,10 @@ internal class AutoPlanModel(val session: AdminSession) {
         workflows = call("workflow_list", "version" to 2).items
     }
 
-    private fun drafted(row: AutoValue) = Draft(row["name"].text, row["graph"], row.id, row["version"].count)
+    private fun loadDefinition(row: AutoValue) {
+        draft = Draft(row["name"].text, row["graph"], row.id, row["version"].count)
+        savedDraft = draft
+    }
 
     fun begin() {
         if (begun) return
@@ -140,17 +175,19 @@ internal class AutoPlanModel(val session: AdminSession) {
 
     fun initialise() = perform {
         val manage = call("workflow_capabilities_list")["canManage"].yes
-        canManage = manage
         if (manage) refresh()
         if (ticket.isNotEmpty()) readPlan(manage)
         val requested = Auto.filled(session.query["run"])
-        if (!manage || requested == null) return@perform
-        val run = call("workflow_run_get", "runId" to requested)
-        val revision = call("workflow_revision_get", "revisionId" to run["revisionId"].text)
-        draft = drafted(call("workflow_get", "definitionId" to revision["definitionId"].text))
-        installation = run["installationId"].text
-        runId = run.id
-        execution = run
+        if (manage && requested != null) {
+            val run = call("workflow_run_get", "runId" to requested)
+            val revision = call("workflow_revision_get", "revisionId" to run["revisionId"].text)
+            loadDefinition(call("workflow_get", "definitionId" to revision["definitionId"].text))
+            installation = run["installationId"].text
+            runId = run.id
+            execution = run
+        }
+        // Until every requested read succeeds, keep Retry in place of the starter.
+        canManage = manage
     }
 
     // MARK: The team's workflows
@@ -165,9 +202,10 @@ internal class AutoPlanModel(val session: AdminSession) {
     fun chooseWorkflow(value: String) = perform {
         if (value in AutoPlanStarters.ALL) {
             starter = value
+            savedDraft = null
             draft = fresh(value)
         } else {
-            draft = drafted(call("workflow_get", "definitionId" to value))
+            loadDefinition(call("workflow_get", "definitionId" to value))
         }
         installation = first()
         binding = "{}"
@@ -207,16 +245,17 @@ internal class AutoPlanModel(val session: AdminSession) {
     private suspend fun saveGraph() {
         val now = draft
         val body = arrayOf("name" to now.name, "graph" to written(graph), "idempotencyKey" to Auto.uuid())
-        draft = drafted(if (now.id.isEmpty()) call("workflow_create", *body) else {
+        loadDefinition(if (now.id.isEmpty()) call("workflow_create", *body) else {
             call("workflow_update", *body, "definitionId" to now.id, "expectedVersion" to now.version)
         })
         refresh()
     }
 
     fun publish() = perform {
-        if (canManage != true || draft.id.isEmpty() || pinned != null) return@perform
+        if (!canPublish) return@perform
         call("workflow_publish", "definitionId" to draft.id, "expectedVersion" to draft.version,
             "idempotencyKey" to Auto.uuid())
+        lastPublication = draft.id to draft.version
         installation = ""
         refresh()
     }
@@ -273,13 +312,15 @@ internal class AutoPlanModel(val session: AdminSession) {
     fun control(command: String) = perform {
         val run = pinned
         if (canManage != true || run == null) return@perform
-        call(command, "runId" to run.id, "expectedVersion" to run["version"].count, "idempotencyKey" to Auto.uuid())
+        val receipt = call(command, "runId" to run.id, "expectedVersion" to run["version"].count,
+            "idempotencyKey" to Auto.uuid())
+        execution = run.withWorkflowControlReceipt(receipt)
         execution = call("workflow_run_get", "runId" to run.id)
     }
 
     fun decide(node: String, outcome: String) = perform {
         val run = pinned
-        if (canManage != true || run == null) return@perform
+        if (canManage != true || run == null || !run.acceptsWorkflowDecisions) return@perform
         call("approvals/decision", "runId" to run.id, "nodeId" to node, "outcome" to outcome,
             "expectedVersion" to run["version"].count)
         execution = call("workflow_run_get", "runId" to run.id)

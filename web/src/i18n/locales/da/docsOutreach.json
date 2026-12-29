@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lister hver batch, med <strong>Ny batch</strong> øverst.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Skabeloner</strong> rummer formuleringer, dit team genbruger.",
       "Åbn en kontaktliste under <strong>Kontakter</strong>, og tryk på <strong>Besked til denne liste…</strong> for at starte en batch til den. På en smal skærm står den under <strong>Mere</strong>.",
-      "<strong>Clients</strong> › <strong>Udbakke</strong> sidder over indbakken: <strong>Til gennemgang</strong>, <strong>Planlagt</strong>, <strong>Hos agenten</strong>, <strong>Sendt</strong> og <strong>Sendes ikke</strong>.",
+      "<strong>Clients</strong> › <strong>Udbakke</strong> sidder over indbakken: <strong>Til gennemgang</strong>, <strong>Planlagt</strong>, <strong>Hos agenten</strong>, <strong>Sendt</strong> og <strong>Sendes ikke</strong>. Hver tom liste fortæller, hvilke beskeder der vil blive vist der.",
       "Når en agent har forberedt beskeder, har dens kort i din samtale <strong>Gennemgå i udbakken</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Gå til <strong>Clients</strong> › <strong>Outreach</strong>, og tryk på <strong>Ny batch</strong>.",
       "Giv den et <strong>Navn</strong>. Kun dit team ser det.",
-      "Under <strong>Send fra</strong> vælger du kanalen, og under <strong>Til</strong> kontaktlisten.",
+      "Under <strong>Send fra</strong> vælger du kanalen, og under <strong>Til</strong> kontaktlisten. Hvis kanaler, lister eller skabeloner ikke indlæses, kan du prøve igen i formularen. Det, du har indtastet, bliver stående.",
       "Vælg <strong>Formål</strong>. <strong>Markedsføring</strong> når kun personer, hvis samtykke til markedsføring er bekræftet. <strong>Service</strong> er til noget, folk skal vide, fx en lukning, og når aldrig nogen, der svarede STOP.",
       "Vælg en skabelon, eller vælg <strong>Skriv min egen besked</strong>. En mail kræver også et <strong>Emne</strong>. Tilføj et felt som fornavn for at tilpasse beskeden. En person, der mangler et obligatorisk felt, udelades.",
       "Tryk på <strong>Opret kladde</strong>. Batch-siden åbner og gemmer hver ændring, du laver.",
@@ -39,7 +39,8 @@
       "Tryk på <strong>Send til … personer</strong>, eller <strong>Planlæg til … personer</strong>, hvis du valgte et tidspunkt."
     ],
     "after": [
-      "Beskeder går ud et par stykker i minuttet, og du kan forlade siden. Hver er en almindelig samtale, så et svar havner i Clients-indbakken, markeret med den batch, det kom fra."
+      "Beskeder går ud et par stykker i minuttet, og du kan forlade siden. Hver er en almindelig samtale, så et svar havner i Clients-indbakken, markeret med den batch, det kom fra.",
+      "Hvis en anden redigerer kladden i webversionen, så tjek den nyeste version, før du prøver at gemme din ændring igen."
     ],
     "figure": {
       "alt": "Dialogen Gennemgå og send for en batch med dens kanal, modtagere, de personer, der er udeladt, og en prøvebesked på hvert sprog.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Følg en batch, mens den sendes",
     "text": [
-      "Åbn batchen fra <strong>Batches</strong>. Siden tæller, hvad der blev sendt, besvaret, mislykkedes, ikke sendt og ubekræftet, og <strong>Modtagere</strong> lister hver person med, hvad der skete. <strong>Vis modtagere</strong> indsnævrer listen, og en række åbner den persons samtale.",
+      "Åbn batchen fra <strong>Batches</strong>. Siden tæller, hvad der blev sendt, besvaret, mislykkedes, ikke sendt og ubekræftet, og <strong>Modtagere</strong> lister hver person med, hvad der skete. <strong>Vis modtagere</strong> indsnævrer listen, og en række åbner den persons samtale. På nettet forsvinder de tidligere resultater, så snart du starter en ny søgning eller ændrer et filter.",
       "Hvis SMS-kreditten slipper op, skal du bruge <strong>Fyld op</strong> og trykke på <strong>Genoptag</strong>. Hvis den oprindelige afsender mistede adgangen, kan en person, der kan sende fra kanalen, trykke på <strong>Genoptag</strong>. Siden viser tidspunktet for at prøve igen, når udbyderen beder Nessie om at sænke tempoet, eller kanalen midlertidigt er utilgængelig.",
       "Hvis du vil stoppe et batch, der allerede sendes, skal du vælge <strong>Mere</strong> › <strong>Stop afsendelse</strong>. Beskeder, der allerede er afleveret til udbyderen, kan stadig blive færdige. Hvis du vil stoppe et planlagt batch, før det starter, skal du vælge <strong>Mere</strong> › <strong>Annuller batch</strong>. Opret et nyt batch, hvis du vil sende en anden ordlyd."
     ]
@@ -83,10 +84,12 @@
       "Åbn en besked. Beskeden kommer først, med hvem den er til, og hvem den er fra. Under den viser <strong>Hvorfor denne besked</strong>, hvorfor agenten valgte dem, hvad den fandt, og beviset.",
       "Færdig med en del af begrundelsen? Tryk på dens overskrift for at folde den sammen. Den forbliver foldet for hver besked, du åbner på denne enhed; tryk igen for at åbne den.",
       "Vælg en tilsluttet postkasse, du må sende fra for teamet, under <strong>Fra</strong> i en mail. Rediger eller tilføj adresser under <strong>Til</strong>, og tryk på <strong>Cc</strong> for at sende en kopi til andre. Adskil adresser med kommaer. Her kan du vælge din private postkasse. Kun du kan sende fra den. Når du beder om udkast, kan du angive din private mailadresse som afsender. Agenten beholder den valgte afsender, når du sender et udkast tilbage til rettelse.",
-      "Redigér emnet eller teksten, hvis du vil. <strong>Fortryd mine rettelser</strong> sætter agentens version tilbage.",
+      "Redigér emnet eller teksten, hvis du vil. <strong>Fortryd mine rettelser</strong> sætter agentens version tilbage. “Send alle” springer kladder med ændringer, der ikke er gemt, over. Advarslen forsvinder, når alle felter svarer til den gemte version.",
       "Tryk på <strong>Send mail</strong> eller <strong>Send sms</strong>, eller <strong>Planlæg…</strong> for at sende den senere. Den næste besked åbner."
     ],
     "after": [
+      "Tryk på × ud for »Ikke sendt endnu« for at se alle faner i Udbakke igen.",
+      "Indlæs de øvrige beskeder, du vil have med, før du vælger »Send alle«. Du kan bekræfte op til 500 ad gangen. Nessie springer beskeder over, hvis de ændres, efter at bekræftelsesvinduet er åbnet.",
       "På telefonen fylder beskeden skærmen, med sin signatur under teksten, og det, du skriver, gemmes automatisk. Tryk på en adresse for at vise <strong>Cc</strong>. Tryk på teksten for formatering og vedhæftninger over tastaturet. Papirflyveren øverst sender beskeden; kan du ikke sende fra dens adresse, tilbyder den først din egen. Under <strong>Mere</strong> finder du <strong>Planlæg…</strong>, <strong>Send tilbage til agent…</strong>, <strong>Spor åbninger</strong>, <strong>Revisionshistorik</strong>, <strong>Hvorfor denne besked</strong> og <strong>Send ikke</strong>.",
       "I Udbakke → Sendt kan du filtrere mails efter resultat. Kontaktens samtaler viser returnerede mails og årsagen.",
       "Sporing af åbninger er slået til. Slå den fra ved beskedens overskrift for én mail eller i kundeindstillingerne for hele teamet. Under Sendt vises tidspunktet for billedets indlæsning. Mailprogrammet kan hente det automatisk.",

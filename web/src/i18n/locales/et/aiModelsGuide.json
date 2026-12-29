@@ -9,7 +9,7 @@
     "title": "Kust seda leida",
     "items": [
       "<strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>. Seda võivad avada kõik. Organisatsiooni omanikud ja administraatorid muudavad seal seadeid, meeskonna enda omanikud ja administraatorid muudavad meeskonna osa ning kõik teised loevad, mis kehtib, ja näevad, keda küsida.",
-      "Lehel on kaks sakki: <strong>Mudelid</strong> tasemete ja asukohtade jaoks ning <strong>Voice and audio</strong> diktaadiks seadmes, mida kasutad.",
+      "Lehel on kaks sakki: <strong>Mudelid</strong> tasemete ja asukohtade jaoks ning <strong>Voice and audio</strong> diktaadiks seadmes, mida kasutad. Kui töötlemiskohad või mudelitasemed ei laadi, vali <strong>Proovi uuesti</strong>.",
       "Ühe agendi taseme valimiseks ava agent ja mine jaotisse <strong>Mudel</strong>. Vaata <agentModel>Selle mudeli valimine</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Nessie inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutavad agendid uut mudelit alates järgmisest jooksust.",
+      "Nessie inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutavad agendid uut mudelit alates järgmisest jooksust. Tasemete seadistamisel loeb ekraanilugeja iga loendis oleva mudeli juures ette ka pakkuja nime. Veebis märgi mudeli nimi ja sisesta otsingusõna. Praeguse mudeli säilitamiseks vajuta Esc.",
       "Ühe agendi mõtlemist saab seada rohkem või vähem, kui tema tase teeb. Vaata <thinking>Mõtlemist</thinking>.",
       "Taset, mis näitab <strong>Siin ei ole pakutud.</strong>, ei saa valida: selle jaoks pole seadistatud mudelit seal, kus sinu meeskonna mudelid töötavad, või administraator on selle välja lülitanud."
+    ]
+  },
+  "profiles": {
+    "title": "Mudeliprofiilid",
+    "text": [
+      "Valige jaotises <strong>Superkasutajad</strong> → <strong>Mudeliprofiilid</strong> suvand <strong>Uus profiil</strong>. Andke ülesandele nimi, valige mudel ja vajutage <strong>Loo profiil</strong>.",
+      "Kui mudelite loendit ei laadita, vajutage <strong>Laadi mudelid uuesti</strong>. Mustand jääb alles. Olemasolevad profiilid salvestatakse automaatselt. Pärast uut salvestuskatset kontrollige, kas profiili pakkumise lüliti asend vastab teie valikule."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Töö organisatsiooni mudelitega makstakse krediitidega. Kõrgem tase maksab sama töö eest rohkem.",
       "Võrdle tasemeid iga rea hinnangu järgi: mitu vastust või pikemat ülesannet antud arvu krediitidega ostab. See arvutatakse praeguste mudelihindade järgi, seega on see suunis, mitte pakkumine. Tase, millel pole avaldatud hinda, ei näita hinnangut.",
-      "Lehel ei ole loetletud iga mudeli hindu. Krediitide ostmiseks, jäägi kontrollimiseks või selleks, mida on maksustatud, ava <strong>Admin</strong> → <strong>Credits and billing</strong>; vaata <billing>Credits and billing</billing>."
+      "Lehel ei ole loetletud iga mudeli hindu. Krediitide ostmiseks, jäägi kontrollimiseks või selleks, mida on maksustatud, ava <strong>Admin</strong> → <strong>Credits and billing</strong>; vaata <billing>Credits and billing</billing>.",
+      "Superkasutajad näevad mudeli hindu jaotises <strong>Mudelid ja tasemed</strong> → <strong>Kõik mudelid</strong>. Ava soovitud teenusepakkuja rida.",
+      "Kui kohandatud hinna eemaldamine veebis jaotises <strong>Mudelite hinnad</strong> ebaõnnestub, proovi kinnitusaknas uuesti või tühista toiming, et reegel säiliks."
     ],
     "after": [
       "Töötamine ühes piirkonnas lisab hinnale, nagu järgmine jaotis selgitab. Sinu enda tehisintellekti tellimus või sinu enda arvutis olev mudel ei kasuta sinu organisatsiooni krediite."

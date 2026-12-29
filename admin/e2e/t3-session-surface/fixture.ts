@@ -14,13 +14,13 @@ window.fetch = async (input, init) => {
     const counts = JSON.parse(sessionStorage.getItem('detail-read-calls') ?? '[]') as string[]
     counts.push(url.pathname + url.search)
     sessionStorage.setItem('detail-read-calls', JSON.stringify(counts))
-    if (query.has('t3') && /\/detail(?:\/connect)?$/u.test(url.pathname)) {
+    const detail = /^\/api\/v1\/executors\/([^/]+)\/coding-sessions\/([^/]+)\/detail(?:\/connect)?$/u.exec(url.pathname)
+    if (query.has('t3') && detail?.[1] && detail[2]) {
       const mode = query.get('t3')
       if (mode === 'denied' || (mode === 'connectDenied' && url.pathname.endsWith('/connect'))) {
         return Response.json({ error: { code: 'T3_ENVIRONMENT_NOT_FOUND', message: 'Not found' } }, { status: 404 })
       }
-      const segments = url.pathname.split('/')
-      const identity = { executorId: segments[3], sessionId: segments[5], source: 't3',
+      const identity = { executorId: decodeURIComponent(detail[1]), sessionId: decodeURIComponent(detail[2]), source: 't3',
         environmentId: 'environment:一/%2F', threadId: 'mcp:vlákno/一%2F',
         physicalRootKey: 'synthetic-root', captureGeneration: 'synthetic-capture' }
       if (mode === 'mismatch') identity.sessionId = 'a53da143-a17d-42d1-82bc-93421dc861b4'

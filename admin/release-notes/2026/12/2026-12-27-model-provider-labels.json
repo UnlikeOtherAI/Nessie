@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Hear which provider offers each model",
+  "changes": [
+    "When you set up model levels on the web, screen readers now announce the level and the provider for each model choice."
+  ]
+}

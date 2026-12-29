@@ -12,7 +12,7 @@ const trigger = { id: randomUUID(), agentId: randomUUID(), enabled: true, status
   name: 'Sentry', config: { sentry: settings } } as AgentTriggerRecord
 
 test('Sentry defaults survive editing, require a create secret and keep the secret out of draft state', () => {
-  const form = getEditState(trigger, [])
+  const form = getEditState(trigger)
   assert.deepEqual(form.webhook?.settings, settings)
   assert.ok('error' in buildWebhookSubmitPayload(form, 'create'))
   const secret = 'fixture-client-secret'

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check a T3 permission on a computer",
+  "changes": [
+    "Approved, expired and revoked permissions now show their status, the computer and team they cover, and a Close button. Pending requests still show how to approve them."
+  ]
+}

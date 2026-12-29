@@ -11,6 +11,7 @@ internal fun ConversationInfo(
     channel: JSONObject,
     agents: List<JSONObject>,
     actions: PageActions,
+    recipient: String?,
 ) {
     val copy = session.copy
     val room = channel.text("type") == "standard" && channel.text("systemChannelType").isEmpty()
@@ -33,13 +34,25 @@ internal fun ConversationInfo(
     var leave by remember(route) { mutableStateOf(false) }
     val patch = { field: String, value: Any ->
         actions.submitRecovering(field, { failure ->
-            val announcementPolicy = (failure as? PageFailure)?.detail?.text("code") == "CHANNEL_ANNOUNCEMENT_POLICY"
-            val message = if (announcementPolicy) when (field) {
-                "adminOnlyPosting" -> "Remove agents, triggers and workflows from this channel before making it read-only."
-                "mandatoryAnnouncements" -> "Mandatory announcements require a public channel."
-                "visibility" -> "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+            val policy = (failure as? PageFailure)?.takeIf { it.detail?.text("code") == "CHANNEL_ANNOUNCEMENT_POLICY" }
+            val message = when (policy?.details?.text("reason")) {
+                "automation_attached" ->
+                    "Remove agents, triggers and workflows from this channel before making it read-only."
+                "public_required" -> "Mandatory announcements require a public channel."
+                "mandatory_enabled" -> "Turn off mandatory announcements before making this channel protected."
+                "confirmation_required" ->
+                    "This channel must stay public while it contains announcements that require confirmation."
+                // Earlier servers returned just the policy code. Preserve the field-specific guidance there.
+                null, "" -> when (field.takeIf { policy != null }) {
+                    "adminOnlyPosting" ->
+                        "Remove agents, triggers and workflows from this channel before making it read-only."
+                    "mandatoryAnnouncements" -> "Mandatory announcements require a public channel."
+                    "visibility" ->
+                        "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+                    else -> null
+                }
                 else -> null
-            } else null
+            }
             message?.let { copy(it) } ?: copy.formRefusal(failure, "details.saveFailed")
         }) {
             session.exchange(route.channelApi, "PATCH", JSONObject().put(field, value))
@@ -57,6 +70,9 @@ internal fun ConversationInfo(
             else -> true
         }
     }
+    // Keep the confirmed choice through section changes and a failed refresh of this room.
+    val storedMute = channel.optBoolean("muted")
+    var muted by remember(route.channel, storedMute) { mutableStateOf(storedMute) }
     val activeSection = section.takeIf { it in sections } ?: "General"
     NessieChipStrip {
         sections.forEach { tab -> NessieChip(copy(tab), isSelected = activeSection == tab, onClick = { section = tab }) }
@@ -70,7 +86,7 @@ internal fun ConversationInfo(
         }
         "Automations" -> ConversationAutomations(session, route, actions)
         "Agents" -> ConversationAgents(session, route, channel, agents, actions)
-        "Notifications" -> ConversationNotifications(session, route, channel, actions)
+        "Notifications" -> ConversationNotifications(session, route, channel, actions, muted) { muted = it }
         "conversation.reminders" -> ConversationReminders(session, route)
         "Webhooks" -> if (canManage) ConversationWebhooks(session, route, archived)
         "conversation.decisionPolicy" -> ConversationPolicy(session, channel, agents.filter { it.conversationServes(route.channel) }, canManage, actions, patch)
@@ -78,7 +94,8 @@ internal fun ConversationInfo(
             val agentCount = agents.count { it.conversationServes(route.channel) }
             ConversationKindLine(session, route, channel, agentCount, actions)
             NessieSection {
-                NessieListRow(copy("Name"), subtitle = channel.conversationLabel(),
+                val label = conversationHeading(null, channel.conversationLabel(), channel.text("slug"), recipient)
+                NessieListRow(copy("Name"), subtitle = label,
                     onClick = if (!canManage) null else ({ editing = true }))
                 if (channel.text("topic").isNotEmpty()) NessieListRow(copy("Topic"), subtitle = channel.text("topic"))
                 if (channel.text("description").isNotEmpty()) {

@@ -1,5 +1,21 @@
 import Foundation
 
+func L(_ key: String) -> String { key }
+
+let meeting = URL(string: "https://meet.example/call")
+for (code, title, path) in [
+  ("GOOGLE_ACCOUNT_AMBIGUOUS", "Connected accounts", "/settings/accounts"),
+  ("MICROSOFT_ACCOUNT_AMBIGUOUS", "Manage Microsoft 365", "/admin/apps/integrations/microsoft-365"),
+  ("GOOGLE_NOT_CONNECTED", "Connect Google", "/settings/accounts"),
+  ("MICROSOFT_NOT_CONNECTED", "Connect Microsoft", "/admin/apps/integrations/microsoft-365")
+] {
+  let refusal = CallStartFailure(code: code, running: meeting)
+  precondition(refusal.running == nil)
+  precondition(refusal.connection?.title == title && refusal.connection?.path == path)
+}
+precondition(CallStartFailure(code: "ACTIVE_CALL_EXISTS", running: meeting).running == meeting)
+precondition(CallStartFailure(code: "CALL_START_FAILED").connection == nil)
+
 // The decisions behind a ringing phone, without UIKit: what the event stream may say, when a call record
 // is still ringing for this person, and which ring survives which frame.
 
@@ -93,6 +109,7 @@ precondition(CallRingPresentation.answer("HTTP_503") == .retry)
 
 // Rings apply in order. One that ended, at a revision, cannot be revived at that revision or below.
 var log = CallRingLog()
+precondition(!log.canRing(ring(record()), at: now), "A notification alone stays silent")
 log.arrive(ring(record()), now: now)
 precondition(log.live(at: now).map(\.callID) == [call])
 // A frame already applied, or older, says nothing new. A ring is not held to the frames' order, and
@@ -103,13 +120,13 @@ precondition(!log.admits(eventID: "9", scope: "a"))
 precondition(!log.admits(eventID: "x", scope: "a"))
 precondition(log.admits(eventID: "2", scope: "b"))
 log.end(call, revision: 3)
-precondition(log.live(at: now).isEmpty && log.tombstones[call] == 3)
+precondition(log.live(at: now).isEmpty && log.tombstones[call]?.revision == 3)
 // A replayed ring at the revision the call ended at stays ended, however late its read finished.
 log.arrive(ring(record(revision: 3), revision: 3), now: now)
 precondition(log.live(at: now).isEmpty)
 // Ending again at an older revision does not move the tombstone back.
 log.end(call, revision: 1)
-precondition(log.tombstones[call] == 3)
+precondition(log.tombstones[call]?.revision == 3)
 log.arrive(ring(record(revision: 4), revision: 1), now: now)
 precondition(log.live(at: now).map(\.revision) == [4])
 // An older ring never replaces a newer one, and one that has expired is not live.
@@ -122,9 +139,23 @@ let expired = IncomingCall(
 precondition(expired == nil)
 log.arrive(ring(record(id: later, revision: 1, expires: at(10)), revision: 1, source: "b"), now: now)
 precondition(log.live(at: now).map(\.callID) == [later, call])
+let firstRing = ring(record(revision: 4))
+var answered = log
+answered.end(call, revision: 5)
+precondition(!answered.isLive(firstRing, at: now) && !answered.meetingHasEnded(firstRing))
+answered.end(call, revision: 6, meetingEnded: true)
+answered.end(call, revision: 6)
+precondition(answered.meetingHasEnded(firstRing))
+precondition(!answered.meetingHasEnded(ring(record(revision: 7))))
+precondition(!answered.meetingHasEnded(ring(record(id: later, revision: 1), revision: 1)))
+log.end(call, revision: 3)
+precondition(log.canRing(firstRing, at: now), "Another ring or an older cancellation cannot silence this call")
+precondition(!log.canRing(ring(record(revision: 4), source: "b"), at: now))
 log.forget(source: "b")
+precondition(log.canRing(firstRing, at: now))
+precondition(!log.canRing(firstRing, at: at(31)))
 precondition(log.live(at: now).map(\.callID) == [call])
-precondition(log.live(at: at(31)).isEmpty && log.tombstones[call] == 3)
+precondition(log.live(at: at(31)).isEmpty && log.tombstones[call]?.revision == 3)
 
 // Quiet hours are read in their own time zone. A window that cannot be read mutes nothing.
 func hours(_ start: String, _ end: String, _ zone: String) -> ChatValue {

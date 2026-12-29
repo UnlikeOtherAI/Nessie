@@ -1,8 +1,16 @@
+import { ApiClientError } from '@nessie/client-core'
 import { taskEvalProgress, type TaskEvalRecord, type TaskEvalsRecord } from '@nessie/schemas'
 
 /** Task-dialog rendering fixture for Evals; durable writes and reach are proven separately against Postgres. */
-export const createEvalsFixture = (taskId: string) => {
-  let evals: TaskEvalRecord[] = []
+export const createEvalsFixture = (taskId: string, params: URLSearchParams) => {
+  let refuseRead = params.get('evals') === 'recovery'
+  let refuseAdd = refuseRead
+  let refuseDescription = params.get('evals') === 'edits'
+  let refuseLinks = params.get('evals') === 'links'
+  let evals: TaskEvalRecord[] = refuseRead || refuseDescription || refuseLinks ? [{
+    id: '81000000-0000-4000-8000-000000000000', title: 'Earlier check', description: '',
+    links: [], checked: false, checkedAt: null,
+  }] : []
   let count = 0
   const path = `/api/v1/tasks/${taskId}/evals`
   const read = (): TaskEvalsRecord => ({
@@ -12,19 +20,41 @@ export const createEvalsFixture = (taskId: string) => {
   })
   return {
     handles: (route: string) => route === path,
-    get: read,
-    mutate: (method: string, route: string, body?: Record<string, unknown>) => {
+    get: () => {
+      if (refuseRead) {
+        refuseRead = false
+        throw new ApiClientError('Evals unavailable', 'UNAVAILABLE', 503)
+      }
+      return read()
+    },
+    mutate: async (method: string, route: string, body?: Record<string, unknown>) => {
       if (route !== path || method !== 'PATCH' || !body) throw new Error('Unexpected evals fixture call')
       const target = evals.find((entry) => entry.id === body.evalId)
       switch (body.action) {
         case 'add':
+          if (refuseAdd) {
+            refuseAdd = false
+            if (params.has('holdEval')) {
+              await new Promise<void>(resolve => { Object.assign(window, { releaseEval: resolve }) })
+            }
+            throw new ApiClientError('Evals unavailable', 'UNAVAILABLE', 503)
+          }
           count += 1
           evals.push({ id: `81000000-0000-4000-8000-${String(count).padStart(12, '0')}`, title: String(body.title),
             description: String(body.description ?? ''), links: (body.links as TaskEvalRecord['links']) ?? [],
+            liveVerification: body.liveVerification as TaskEvalRecord['liveVerification'],
             checked: body.checked === true, checkedAt: body.checked === true ? new Date().toISOString() : null })
           break
         case 'update':
           if (!target) throw new Error('No eval')
+          if (refuseLinks && Array.isArray(body.links) && body.links.length) {
+            refuseLinks = false
+            throw new ApiClientError('Links unavailable', 'UNAVAILABLE', 503)
+          }
+          if (refuseDescription && typeof body.description === 'string') {
+            refuseDescription = false
+            throw new ApiClientError('Description unavailable', 'UNAVAILABLE', 503)
+          }
           if (typeof body.title === 'string') target.title = body.title
           if (typeof body.description === 'string') target.description = body.description
           if (Array.isArray(body.links)) target.links = body.links as TaskEvalRecord['links']

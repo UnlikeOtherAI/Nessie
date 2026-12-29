@@ -27,7 +27,8 @@
         "<strong>Daftar</strong> — satu folder pada satu waktu, dengan tanggal diubah, ukuran, dan jenis setiap item."
       ],
       "after": [
-        "Untuk membuka dokumen dari pohon dokumen atau menu <strong>Dokumen</strong> proyek, klik atau ketuk dokumen itu sekali.",
+        "Untuk membuka dokumen dari pohon dokumen atau menu <strong>Dokumen</strong> proyek, klik atau ketuk dokumen itu sekali. Pilih folder di atas judul dokumen untuk melihat isinya.",
+        "Klik kanan atau tekan lama folder di kolom pertama untuk membuka menunya. Untuk memuat ulang kolom, klik kanan area kosong di kolom itu.",
         "<strong>Urutkan</strong> mengurutkan folder menurut nama, tanggal diubah, tanggal dibuat, ukuran, atau jenis. Bilah di bagian bawah menghitung isi folder dan menampilkan berapa banyak penyimpanan organisasi Anda yang terpakai."
       ]
     },
@@ -49,7 +50,7 @@
         "Baca rinciannya. Tekan jalur di sebelah <strong>Di mana</strong> untuk pergi ke folder itu, atau tekan <strong>Berbagi</strong> untuk mengubah siapa yang memiliki akses."
       ],
       "items": [
-        "<strong>Jenis</strong>, <strong>Ukuran</strong>, <strong>Dibuat</strong> dan <strong>Diubah</strong> menjelaskan item itu. Folder juga menampilkan apa yang <strong>Berisi</strong>.",
+        "<strong>Jenis</strong>, <strong>Ukuran</strong>, <strong>Dibuat</strong> dan <strong>Diubah</strong> menjelaskan item itu. Folder juga menampilkan apa yang <strong>Berisi</strong>. Jika folder terkait dengan tiket, Anda dapat membuka tiket tersebut di sini.",
         "<strong>Di disk</strong> muncul ketika item memakai penyimpanan lebih banyak daripada ukurannya, misalnya karena versi sebelumnya disimpan.",
         "<strong>Berbagi</strong> menyatakan dengan kata-kata sederhana siapa yang dapat melihatnya.",
         "<strong>Pencarian</strong> menampilkan <strong>Dapat dicari</strong>, <strong>Mengindeks…</strong> atau <strong>Menyiapkan pencarian…</strong>. Untuk folder, ini menghitung yang dapat dicari, yang masih diindeks, dan yang belum diindeks.",
@@ -61,7 +62,7 @@
       "title": "Terbaru, Dibagikan kepada saya, Dokumen Saya, Tabel, Agen, dan ruang",
       "items": [
         "<strong>Terbaru</strong> — yang paling baru Anda dan tim Anda sunting, yang terbaru di atas.",
-        "<strong>Dibagikan kepada saya</strong> — dokumen yang dibagikan orang lain langsung kepada Anda. Angka di sampingnya menghitungnya.",
+        "<strong>Dibagikan kepada saya</strong> — dokumen yang dibagikan orang lain langsung kepada Anda. Angka di sampingnya menghitungnya. Di Terbaru dan Dibagikan kepada saya, klik kanan atau tekan lama item untuk melihat tindakan yang tersedia dan riwayat versi tanpa meninggalkan daftar.",
         "<strong>Dokumen Saya</strong> — dokumen Anda sendiri. Hanya Anda dan orang yang Anda bagikan kepadanya yang melihatnya.",
         "<strong>Tabel</strong> — daftar tim Anda dengan kolom untuk setiap fakta, terpisah dari folder. Lihat <tables>tabel</tables>.",
         "<strong>Proyek</strong> — satu folder untuk setiap proyek yang Anda ikuti. Setiap orang di proyek melihatnya. Pemilik dan admin organisasi juga dapat membaca folder proyek di tim yang dipilih tanpa bergabung dengan proyek.",
@@ -77,7 +78,7 @@
       "steps": [
         "Buka Dokumen dan pilih <strong>Baru</strong> → <strong>Ruang…</strong>, atau tekan <strong>+</strong> di samping <strong>Ruang</strong> pada pohon.",
         "Beri <strong>Nama</strong>.",
-        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong> dan <strong>Kanal</strong> hanya terbuka untuk Anda dan orang serta agen yang Anda tambahkan. Ruang <strong>Tim</strong> juga terbuka bagi agen yang bekerja di kanal tim.",
+        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong> dan <strong>Kanal</strong> hanya terbuka untuk Anda dan orang serta agen yang Anda tambahkan. Ruang <strong>Tim</strong> juga terbuka bagi agen yang bekerja di kanal tim. Untuk visibilitas Proyek, pilih proyek yang anggotanya akan mendapatkan akses.",
         "Centang <strong>Agen</strong> mana pun yang boleh membaca dan menulis di dalamnya.",
         "Tekan <strong>Buat ruang</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Ubah siapa yang ada di ruang",
       "text": [
-        "Buka ruang dan tekan <strong>Berbagi &amp; pengaturan</strong> (tombol sakelar di bilah alat), atau pilih <strong>Berbagi &amp; pengaturan…</strong> dari menunya. Di sana Anda mengubah nama, deskripsi, dan visibilitasnya, menambahkan atau menghapus <strong>Orang dengan akses</strong> dan <strong>Agen dengan akses</strong>, serta mengaktifkan <strong>Batasi pengeditan</strong> agar hanya orang yang Anda cantumkan yang dapat mengubah apa pun; semua orang lain tetap dapat membaca. Setiap perubahan tersimpan saat Anda membuatnya."
+        "Buka ruang dan tekan <strong>Berbagi &amp; pengaturan</strong> (tombol sakelar di bilah alat), atau pilih <strong>Berbagi &amp; pengaturan…</strong> dari menunya. Di sana Anda mengubah nama, deskripsi, dan visibilitasnya, menambahkan atau menghapus <strong>Orang dengan akses</strong> dan <strong>Agen dengan akses</strong>, serta mengaktifkan <strong>Batasi pengeditan</strong> agar hanya orang yang Anda cantumkan yang dapat mengubah apa pun; semua orang lain tetap dapat membaca. Setiap perubahan tersimpan saat Anda membuatnya. Di tampilan pohon, perubahan berlaku untuk ruang yang menunya Anda buka, meskipun Anda sedang menjelajahi ruang lain.",
+        "Jika perubahan akses gagal, pengaturan sebelumnya dipulihkan. Anda dapat mencoba lagi perubahan yang sama. Jika daftar orang atau agen gagal dimuat, Anda dapat memuat ulang daftar itu saja.",
+        "Jika Anda dapat mengedit ruang, pilih <strong>Hapus</strong> dari menunya. Periksa nama folder sebelum mengonfirmasi. Ruang dan seluruh isinya akan hilang dari Dokumen bagi semua orang yang sebelumnya memiliki akses."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Ketik judul. Dokumen baru terbuka di editor; spreadsheet terbuka dan siap digunakan. Untuk situs web atau wireframe, sebutkan saja untuk apa itu dibuat."
       ],
       "after": [
-        "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya.",
+        "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya. Jika folder gagal dibuat, namanya tetap ada di kolom. Anda bisa mencoba lagi atau membatalkan.",
         "Tabel tidak disimpan di folder: tabel dibuka di <strong>Tabel</strong>, dan tabel yang dibuat di folder proyek menjadi milik proyek itu."
       ]
     },
     "write": {
       "title": "Tulis dan terbitkan dokumen",
       "steps": [
-        "Buka dokumen dan tekan <strong>Sunting</strong>.",
-        "Tulis. Pada dokumen yang sudah ada, perubahan Anda disimpan saat Anda mengetik.",
-        "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting."
+        "Buka dokumen dan tekan <strong>Sunting</strong>. Pembaca layar mengenali teks yang disimpan sebagai dokumen dan editor sebagai kotak teks.",
+        "Tulis. Pada dokumen yang sudah ada, perubahan Anda disimpan saat Anda mengetik. Sebelum selesai mengedit, masukkan judul sepanjang 1 hingga 240 karakter. Komentar versi dapat berisi hingga 1.000 karakter. Jika orang lain menyimpan lebih dulu, tunggu hingga perubahannya dimuat. Coba lagi jika perlu. Judul dokumen juga diperbarui di folder.",
+        "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting. Jika penyimpanan terakhir gagal, editor tetap terbuka agar Anda dapat mencoba lagi."
       ],
       "items": [
         "Anda dapat menerbitkan dokumen biasa dari bagian Dokumen milik agen Anda, sesuai aturan persetujuan organisasi. Dalam percakapan, buka kartu persetujuan untuk melihat apakah versi yang ditinjau sudah diterbitkan. Jika dokumen berubah atau akses Anda berakhir, kartu menjelaskan mengapa penerbitan dihentikan. Periksa dokumen dan akses Anda sebelum meminta tinjauan baru.",
         "<strong>Draf.</strong> Dokumen yang ditandai <strong>Draf</strong> belum diterbitkan. Pencarian hanya menemukannya setelah diterbitkan. Perubahan disimpan dalam draf yang sama hingga diterbitkan.",
         "<strong>Label.</strong> Ketik label di bawah teks; koma atau spasi mengubah setiap label menjadi tag yang dapat digunakan untuk mencari dokumen.",
-        "<strong>Tautan antardokumen.</strong> Ketik <strong>[[</strong> dan awal judul untuk menautkan dokumen lain. Jika belum ada, Nessie menawarkan untuk membuatnya. Sebuah dokumen mencantumkan dokumen yang menautkannya di bawah <strong>Ditautkan dari</strong>.",
+        "<strong>Tautan antardokumen.</strong> Ketik <strong>[[</strong> dan awal judul untuk menautkan dokumen lain. Jika belum ada, Nessie menawarkan untuk membuatnya. Sebuah dokumen mencantumkan dokumen yang menautkannya di bawah <strong>Ditautkan dari</strong>. Tekan Esc untuk menutup saran tanpa menghapus teks yang Anda ketik.",
         "<strong>Asisten halaman.</strong> Tombol <strong>Asisten halaman</strong> di pojok kanan atas membuka agen di samping dokumen. Agen membaca dokumen yang sedang Anda buka dan dapat mengeditnya untuk Anda, melalui Edit dan simpan yang sama seperti Anda."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Berkas spreadsheet.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi spreadsheet yang dapat Anda edit di sini. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Berkas teks.</strong> Buka berkas Markdown dan tekan <strong>Edit</strong> untuk mengubahnya. Berkas HTML dibuka dengan kodenya dan halamannya, yang dijelaskan di <websiteCode>kode halaman</websiteCode>.",
         "<strong>Versi baru file.</strong> Jika Anda mengedit file di aplikasi lain, pilih <strong>Unggah versi baru…</strong> dari menu file lalu pilih file yang telah direvisi. Tautan dan riwayat versinya tetap bersamanya.",
-        "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>View archive contents</strong>. <strong>Unarchive</strong> memasukkannya ke folder baru di sampingnya. Anda dapat menyimpan ZIP untuk diunduh nanti. Arsip asli tetap berada di tempatnya setelah diekstrak."
+        "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>View archive contents</strong>. <strong>Unarchive</strong> memasukkannya ke folder baru di sampingnya. Anda dapat menyimpan ZIP untuk diunduh nanti. Arsip asli tetap berada di tempatnya setelah diekstrak. Jika arsip gagal dimuat, coba lagi di kotak dialog yang sama."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Lacak riset pada berkas Excel baris demi baris",
       "text": [
-        "Mengunggah berkas .xlsx dengan <strong>Unggah…</strong> menjadikannya spreadsheet. Berkas Excel yang masih berupa berkas, misalnya yang disimpan dari percakapan, dibuka sebagai <strong>Pratinjau buku kerja</strong>. Pilih <strong>Lembar kerja</strong>, atau masukkan angka di <strong>Buka baris</strong> dan tekan <strong>Buka</strong>. Berkas asli tidak berubah."
+        "Mengunggah berkas .xlsx dengan <strong>Unggah…</strong> menjadikannya spreadsheet. Berkas Excel yang masih berupa berkas, misalnya yang disimpan dari percakapan, dibuka sebagai <strong>Pratinjau buku kerja</strong>. Pilih <strong>Lembar kerja</strong>, atau masukkan angka di <strong>Buka baris</strong> dan tekan <strong>Buka</strong>. Berkas asli tidak berubah.",
+        "Mencoba lagi setelah gangguan pemuatan sementara akan membuka lembar kerja dan baris yang sama. Anda dapat beralih ke baris lain meskipun rentang saat ini kosong. Jika tautan mengarah melewati baris terakhir, tekan Sebelumnya untuk membuka halaman terakhir."
       ],
       "steps": [
         "Tekan <strong>Proses baris</strong> untuk menyiapkan tugas batch yang memproses berkas. Lihat <taskSets>tugas batch</taskSets>.",
-        "Tekan <strong>Tautkan spreadsheet progres</strong> dan pilih spreadsheet tempat agen Anda mencatat risetnya. Lembar kerja pertamanya memerlukan kolom <strong>Baris sumber</strong> dan <strong>Status riset</strong>, dan memerlukan versi tersimpan. Anda memerlukan izin untuk mengedit berkas.",
-        "Tekan <strong>Muat ulang progres</strong> untuk membaca versi tersimpan terbaru. Pratinjau menampilkan status di sebelah setiap baris."
+        "Tekan <strong>Tautkan spreadsheet progres</strong> dan pilih spreadsheet tempat agen Anda mencatat risetnya. Lembar kerja pertamanya memerlukan kolom <strong>Baris sumber</strong> dan <strong>Status riset</strong>, dan memerlukan versi tersimpan. Anda memerlukan izin untuk mengedit berkas. Jika Anda berpindah ruang di web, pilih lembar kerja di ruang baru sebelum menautkannya.",
+        "Tekan <strong>Muat ulang progres</strong> untuk membaca versi tersimpan terbaru. Pratinjau menampilkan status di sebelah setiap baris. Progres hanya muncul di lembar yang Anda tautkan. Di lembar kerja itu, pilih <strong>Tautkan spreadsheet progres</strong> lalu <strong>Putuskan tautan progres</strong>. Anda dapat menghapus tautan meskipun spreadsheet tidak tersedia. Jika file berubah, buka kembali dan periksa tautan sebelum mencoba lagi. Di web, jika terjadi kesalahan, tekan Escape untuk kembali ke lembar kerja."
       ],
       "items": [
         "<strong>Baris sumber</strong> adalah nomor baris di berkas Excel asli, dengan judul dihitung sebagai baris 1.",
         "<strong>Status riset</strong> menerima Belum dimulai, Sedang diriset, Selesai, Duplikat, Coba lagi, Diblokir, atau Dilewati.",
-        "<strong>Unduh salinan beranotasi</strong> menyimpan nilai lembar kerja dengan progres yang ditambahkan. Format, rumus, dan lembar kerja lain tetap ada di unduhan asli.",
+        "<strong>Unduh salinan beranotasi</strong> menyimpan nilai lembar kerja dengan progres yang ditambahkan. Format, rumus, dan lembar kerja lain tetap ada di unduhan asli. Jika unduhan gagal, kembali ke lembar kerja yang ditautkan dan coba lagi.",
         "Berkas CSV, TSV, SQLite, JSON, atau JSONL memiliki <strong>Proses dengan Batch Job</strong> di bawah <strong>Tindakan file lainnya</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Kode halaman, dan halaman yang sudah Anda miliki",
       "text": [
         "Di sini, satu situs web adalah satu file HTML. <strong>Code</strong> menampilkan HTML-nya di editor, dan <strong>Side by side</strong> menampilkan kode dan halaman bersamaan, dengan halaman diperbarui saat Anda mengetik.",
-        "Unggah file HTML untuk mengerjakan halaman yang sudah Anda miliki. Untuk menggantinya dengan versi yang direvisi, pilih <strong>Upload new version…</strong> dari menu file. Tautan dan riwayat versi tetap tersimpan.",
+        "Unggah file HTML untuk mengerjakan halaman yang sudah Anda miliki. Untuk menggantinya dengan versi yang direvisi, pilih <strong>Upload new version…</strong> dari menu file. Tautan dan riwayat versi tetap tersimpan. Jika berkas HTML gagal dimuat di browser, tekan <strong>Coba lagi</strong> untuk membukanya tanpa meninggalkan halaman.",
         "Saat orang lain membuka file, foto profil mereka muncul di bilah di atasnya, beserta nama siapa pun yang sedang mengubahnya, termasuk agen. Perubahan mereka muncul begitu disimpan.",
         "Jika dua orang mengedit bagian yang sama, penyimpanan otomatis dijeda. Tinjau kedua perubahan di tampilan kode, lalu coba simpan lagi."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Kembali ke versi sebelumnya",
       "steps": [
-        "Buka menu dokumen dan pilih <strong>Riwayat versi</strong>, atau tekan tombol jam di bagian bawah dokumen yang terbuka.",
+        "Buka menu dokumen dan pilih <strong>Riwayat versi</strong>, atau tekan tombol jam di bagian bawah dokumen yang terbuka. Jika riwayat gagal dimuat, coba lagi di panel yang sama. Di tampilan pohon, Anda dapat melihat riwayat dokumen lain tanpa menutup dokumen yang sedang dibaca.",
         "Pilih sebuah versi. Dua kolom menampilkan apa isinya dan apa isi dokumen sekarang, dengan perbedaannya ditandai.",
         "Tekan <strong>Pulihkan sebagai versi baru</strong> untuk mengembalikannya. Teks saat ini tetap ada di riwayat juga, sehingga tidak ada yang hilang."
       ],
       "after": [
-        "<strong>Beri nama versi ini…</strong> di menu penyuntingan dokumen memberi nama pada versi saat ini, sehingga daftar tetap masuk akal sebulan kemudian. Riwayat sebuah berkas memungkinkan Anda mengunduh versi sebelumnya mana pun."
+        "<strong>Beri nama versi ini…</strong> di menu penyuntingan dokumen memberi nama pada versi saat ini, sehingga daftar tetap masuk akal sebulan kemudian. Riwayat sebuah berkas memungkinkan Anda mengunduh versi sebelumnya mana pun. Jika unduhan gagal, coba lagi dari versi yang sama. Kolom nama selalu kosong saat dibuka. Jika Anda membiarkannya kosong, Nessie menggunakan nama bawaan dalam bahasa Anda."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Bagikan dokumen dari Dokumen Saya",
       "steps": [
         "Klik kanan dokumen, berkas, atau folder dan pilih <strong>Bagikan</strong>.",
-        "Pilih seseorang di <strong>Tambahkan seseorang…</strong>.",
-        "Pilih <strong>Dapat melihat</strong> agar mereka dapat membaca dan mengunduhnya, atau <strong>Dapat menyunting</strong> agar mereka juga dapat mengubahnya.",
+        "Pilih <strong>Dapat melihat</strong> agar mereka dapat membaca dan mengunduhnya, atau <strong>Dapat menyunting</strong> agar mereka juga dapat mengubahnya. Jika pemeriksaan akses atau tautan gagal, coba lagi di samping pesan kesalahan. Orang yang dipilih langsung mendapat akses.",
+        "Pilih seseorang di <strong>Tambahkan seseorang…</strong>. Cari berdasarkan nama di antara semua anggota tim terpilih yang dapat Anda tambahkan.",
         "Tekan <strong>Selesai</strong>. Mereka langsung melihatnya di <strong>Dibagikan kepada saya</strong>; tidak ada yang perlu menyetujuinya."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Kirim tautan",
       "text": [
-        "<strong>Salin tautan</strong> di menu dokumen menyalin alamatnya. <strong>Bagikan tautan</strong> di bagian atas dokumen yang terbuka melakukan hal yang sama, dan di ponsel membuka lembar berbagi milik ponsel. Penerima perlu masuk dan sudah memiliki akses."
+        "<strong>Salin tautan</strong> di menu dokumen menyalin alamatnya. <strong>Bagikan tautan</strong> di bagian atas dokumen yang terbuka melakukan hal yang sama, dan di ponsel membuka lembar berbagi milik ponsel. Penerima perlu masuk dan sudah memiliki akses. Tunggu konfirmasi bahwa tautan telah disalin sebelum menempelkannya."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Klik kanan dokumen atau folder mana pun — atau tekan tombol <strong>⋯</strong>-nya, atau tahan pada layar sentuh — untuk menunya."
       ],
       "items": [
-        "<strong>Ganti nama</strong> (F2) mengubah namanya di tempat.",
+        "<strong>Ganti nama</strong> (F2) mengubah namanya di tempat. Jika penggantian nama gagal, nama baru tetap ada di kolom. Anda bisa mencoba lagi atau membatalkannya. Anda juga dapat mengganti nama folder di pengaturannya.",
         "<strong>Pindahkan ke…</strong> membuka pemilih folder. Anda juga dapat menyeret item ke sebuah folder. Jika pemindahan akan mengubah siapa yang dapat melihatnya, Nessie memberi tahu siapa yang akan melihatnya setelahnya dan bertanya terlebih dahulu.",
         "<strong>Hapus</strong> bertanya sekali untuk satu dokumen atau folder kecil. Menghapus folder yang berisi lebih banyak, atau beberapa item sekaligus, bertanya untuk kedua kalinya, karena itu menghapus semua yang ada di dalamnya untuk semua orang. Penghapusan tidak dapat dibatalkan."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Buka dokumen di jendelanya sendiri",
       "text": [
-        "Di <desktop>aplikasi desktop Nessie</desktop>, membuka dokumen atau berkas memberinya jendela sendiri, dengan judul sesuai namanya. Jendela ini memiliki lampiran, riwayat versi, komentar, dan editor yang sama, tanpa bilah sisi. Di browser, dokumen terbuka di samping folder Anda."
+        "Di <desktop>aplikasi desktop Nessie</desktop>, membuka dokumen atau berkas memberinya jendela sendiri, dengan judul sesuai namanya. Jendela ini memiliki lampiran, riwayat versi, komentar, dan editor yang sama, tanpa bilah sisi. Di browser, dokumen terbuka di samping folder Anda. Di aplikasi desktop, buka folder dari jendela utama."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Di aplikasi ponsel, menu berbagi terbuka, tempat Anda memilih ke mana berkas disimpan atau dikirim. Di browser, file masuk melalui unduhan browser Anda."
       ],
       "after": [
+        "Jika unduhan di peramban gagal, biarkan file tetap terbuka dan tekan <strong>Unduh</strong> lagi.",
         "Aplikasi ponsel mengunduh hingga 60 MiB sekaligus. Untuk lebih besar, gunakan peramban."
       ]
     },

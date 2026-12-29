@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkPendingPreferences } from './pending.mjs'
 
 const output = process.env.NESSIE_DEV_MODEL_PREFS_ARTIFACTS_DIR
   ? resolve(process.env.NESSIE_DEV_MODEL_PREFS_ARTIFACTS_DIR)
@@ -41,6 +42,30 @@ try {
     const errors = []
     page.on('pageerror', (err) => errors.push(String(err)))
 
+    await page.goto(urlFor('state=retry'), { timeout: 120_000 })
+    const failure = page.getByRole('alert').filter({ hasText: 'Model preferences could not be loaded.' })
+    await failure.waitFor({ timeout: 90_000 })
+    for (const id of ['empty-computers', 'table-section', 'preview']) {
+      assert.equal(await page.getByTestId('dev-model-prefs-' + id).count(), 0)
+    }
+    const readOnly = page.getByText('Only people who manage this team can change the table', { exact: false })
+    assert.equal(await readOnly.count(), 0)
+    const retry = failure.getByRole('button', { name: 'Retry' })
+    await retry.click()
+    const row = page.getByTestId('model-pref-row-1')
+    await row.waitFor()
+    await readOnly.waitFor()
+    await page.getByTestId('dev-model-prefs-available').waitFor()
+    assert.equal(await failure.count(), 0)
+    assert.equal(await page.evaluate(() => window.preferenceReads.count), 2)
+    await page.evaluate(() => window.preferenceReads.failRefresh())
+    await failure.waitFor()
+    assert.ok(await row.isVisible(), 'keep the last loaded table during a failed refresh')
+    await retry.click()
+    await failure.waitFor({ state: 'detached' })
+    assert.equal(await page.evaluate(() => window.preferenceReads.count), 4)
+    await checkPendingPreferences(page, ADMIN_URL)
+
     for (const item of STATES) {
       if (item.widths && !item.widths.includes(width)) continue
       await page.goto(urlFor(item.query), { timeout: 120_000 })
@@ -53,9 +78,13 @@ try {
         assert.match(row1Text, /NOT REPORTED/i)
         assert.equal(/check the spelling/i.test(row1Text), false)
         // R16: Singular computer count uses "1 connected computer", never "1 connected computers".
-        const availText = await page.getByTestId('dev-model-prefs-available').innerText()
+        const available = page.getByTestId('dev-model-prefs-available')
+        const availText = await available.innerText()
         assert.match(availText, /found on 1 connected computer\b/)
         assert.equal(/1 connected computers/.test(availText), false)
+        const cards = await available.getByRole('listitem').allInnerTexts()
+        assert.equal(cards.length, 3)
+        for (const card of cards) assert.match(card, /\b1 computer\b/)
       }
       const shotPath = resolve(output, `${item.name}-${width}.png`)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: shotPath })

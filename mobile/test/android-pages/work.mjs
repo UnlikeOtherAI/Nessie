@@ -71,6 +71,7 @@ export function androidWork(form) {
   const accounts = [{ id: randomUUID(), provider: 'google', account: 'alex@studio.invalid', state: 'connected' }]
   const meetings = []
   const statusId = randomUUID()
+  const scheduled = process.env.ANDROID_WORK_SCHEDULED_STATUS === '1'
   let manualState = null
   let active = false
   let attempts = 0
@@ -84,8 +85,8 @@ export function androidWork(form) {
     }
     const identity = '/api/v1/identity/'
     const presence = () => ({ userId: ids.user, state: manualState === 'away' ? 'away' : 'online',
-      manualState, since: null, statusId: active ? statusId : null, statusEmoji: active ? '🎨' : null,
-      statusLabel: active ? 'In the studio' : null })
+      manualState, since: null, statusId: active || scheduled ? statusId : null,
+      statusEmoji: active || scheduled ? '🎨' : null, statusLabel: active || scheduled ? 'In the studio' : null })
     if (pathname === identity + 'presence' && request.method() === 'GET') return reply({ users: [presence()] })
     if (pathname === identity + 'presence/me' && request.method() === 'PUT') {
       const { state } = request.postDataJSON()
@@ -94,7 +95,7 @@ export function androidWork(form) {
       return reply(presence())
     }
     if (pathname === identity + 'statuses' && request.method() === 'GET') {
-      return reply([{ id: statusId, emoji: '🎨', label: 'In the studio', activeNow: active }])
+      return reply([{ id: statusId, emoji: '🎨', label: 'In the studio', activeNow: active || scheduled, isActive: active }])
     }
     if (pathname === identity + 'statuses/' + statusId + '/activate' && post) {
       active = true

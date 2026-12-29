@@ -1,6 +1,49 @@
 import CoreGraphics
 import Foundation
 
+enum ChatMessageChange {
+  static func allowed(_ id: String, in rows: [ChatValue], readOnly: Bool) -> Bool {
+    !readOnly && rows.contains { $0.id == id && !$0["restricted"].yes && $0["deletedAt"] == .null }
+  }
+}
+
+struct JumpRequest: Equatable {
+  let id: String
+  let serial: Int
+
+  func isCurrent(_ selection: JumpRequest?) -> Bool {
+    !Task.isCancelled && self == selection
+  }
+}
+
+enum ChatTranscriptRead {
+  static func isRoot(_ id: String, parent: ChatValue?) -> Bool {
+    guard let parent else { return false }
+    return parent.id == id && parent["rootMessageId"].text.isEmpty
+  }
+
+  static func latest(_ rows: [ChatValue], parent: ChatValue?, root: String?) -> String? {
+    if let root, !isRoot(root, parent: parent) || parent?["restricted"].yes == true { return nil }
+    func readable(_ row: ChatValue) -> Bool {
+      !row["requiresConfirmation"].yes && !row["restricted"].yes
+        && row["deletedAt"].text.isEmpty && row["role"].text != "system"
+    }
+    if let row = rows.last(where: readable) { return row.id }
+    if let parent, readable(parent) { return root }
+    return nil
+  }
+
+  static func body(root: String?, latest: String, continuing: Bool) -> [String: Any] {
+    var body: [String: Any] = [:]
+    if let root {
+      body["rootMessageId"] = root
+      body["lastReadMessageId"] = latest
+    }
+    if continuing { body["preserveUnreadMarks"] = true }
+    return body
+  }
+}
+
 /// Normalized thought-log chunk across `/thinking` snapshots and live SSE deltas.
 struct ChatThoughtLogEntry: Equatable, Hashable, Identifiable {
   let id: String

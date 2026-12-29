@@ -43,7 +43,7 @@
       "Quando abre um email, o Nessie marca-o como lido. Se isso falhar, pode ler a mensagem na mesma.",
       "A seta de uma caixa mostra as pastas: <strong>Caixa de entrada</strong>, <strong>Sinalizadas</strong>, <strong>Rascunhos</strong>, <strong>Enviadas</strong>, <strong>Arquivo</strong>, <strong>Lixo eletrónico</strong>, <strong>Reciclagem</strong> e as suas pastas ou etiquetas. As mensagens enviadas sem resposta permanecem em Enviadas até alguém responder.",
       "Mostre <strong>Todas</strong>, <strong>Não lidas</strong>, <strong>Sinalizadas</strong> ou <strong>Ficheiros</strong>. Na pesquisa, restrinja com <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
-      "Selecione várias conversas para as marcar como lidas, sinalizar, arquivar, mover ou eliminar em conjunto."
+      "Selecione várias conversas para as marcar como lidas, sinalizar, arquivar, mover ou eliminar em conjunto. Escolha uma pasta sempre que mover mensagens. Se as pastas não forem carregadas, tente novamente na mesma janela."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Pôr as conversas do Nessie em dia",
     "items": [
-      "<strong>Tópicos</strong> lista os tópicos de respostas que segue. Fica no menu mesmo sem nada por ler.",
+      "<strong>Tópicos</strong> lista os tópicos de respostas que segue. Fica no menu mesmo sem nada por ler. Os novos alertas não interrompem a edição. Se a lista não carregar, pode tentar novamente. Na versão web, quando a última página de conversas não lidas fica vazia, você volta à primeira página.",
       "Surge uma linha por cada projeto com mensagens por ler e para os canais <strong>Diretos</strong> e <strong>Partilhados</strong>. Desaparece quando lê tudo.",
-      "Abra uma linha para ver as conversas por ler ao lado da que está a ler, a partir da primeira mensagem não lida. Responda ali.",
+      "No computador, selecione um canal com mensagens por ler para pré-visualizar a última mensagem. A pré-visualização fecha quando marca o canal como lido ou o oculta com um filtro.",
       "Clique com o botão direito ou mantenha premido para marcar uma linha como lida."
     ]
   },
   "compose": {
     "title": "Escrever e enviar",
     "steps": [
-      "Escolha <strong>Novo e-mail</strong>, ou <strong>Responder</strong>, <strong>Responder a todos</strong> ou <strong>Reencaminhar</strong> numa mensagem.",
+      "Escolha <strong>Novo e-mail</strong>, ou <strong>Responder</strong>, <strong>Responder a todos</strong> ou <strong>Reencaminhar</strong> numa mensagem. Para alterar uma mensagem preparada por um agente, escolha <strong>Editar</strong>. Os campos de destinatários que limpou permanecem vazios. Se a mensagem original não carregar, tente novamente antes de responder ou de a reencaminhar.",
       "Verifique <strong>De</strong>, adicione destinatários e escreva. Pode formatar, juntar imagens e assinatura ou ditar.",
       "Para anexar um ficheiro, arraste-o, escolha-o no dispositivo ou use <strong>Anexar dos Documentos Nessie</strong>. Pode anexar uma cópia ou inserir uma ligação para o documento.",
-      "Prima <strong>Enviar</strong>. Tem 15 segundos para premir <strong>Anular</strong>, que devolve o rascunho."
+      "Prima <strong>Enviar</strong>. Tem 15 segundos para premir <strong>Anular</strong>, que devolve o rascunho. Se o rascunho do Gmail não abrir, tente carregá-lo de novo. O email não será enviado."
     ]
   },
   "files": {

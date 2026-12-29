@@ -22,6 +22,13 @@ private fun JSONObject.meetingAddress(): String? = text("meetingUri").takeIf {
     url.scheme == "https" && !url.host.isNullOrBlank() && url.userInfo == null && it.none(Char::isISOControl)
 }
 
+internal fun canFinishConversationCall(status: String, caller: String, viewer: String, answer: String?): Boolean =
+    viewer.isNotBlank() && when (status) {
+        "ringing" -> viewer == caller
+        "active" -> viewer == caller || answer == "accepted"
+        else -> false
+    }
+
 @Composable
 internal fun rememberConversationCall(
     session: PageSession, route: ConversationRoute, channel: JSONObject?, agentCall: Boolean, actions: PageActions,
@@ -34,9 +41,8 @@ internal fun rememberConversationCall(
     }
     val t = session.copy
     val links = LocalUriHandler.current
-    val context = LocalContext.current
     val path = "${route.channelApi}/call"
-    val read = readPage(path, actions.version + callRevision) {
+    val read = readPageWithPolicy(path, actions.version + callRevision, clearOnAccessLoss = true) {
         coroutineScope {
             val members = async { session.page("${route.channelApi}/members").rows("data").size }
             val call = session.page(path).optJSONObject("data")?.takeIf {
@@ -45,21 +51,24 @@ internal fun rememberConversationCall(
             call to members.await()
         }
     }
-    val current = read.value?.first
+    var finished by remember(path) { mutableStateOf<String?>(null) }
+    val current = read.value?.first?.takeUnless { it.id == finished }
     val link = current?.meetingAddress()
     // The caller's controls, raised by starting a call and by asking for the one running.
     var shown by rememberSaveable(path) { mutableStateOf<String?>(null) }
     var refused by remember(path) { mutableStateOf<String?>(null) }
-    fun join(url: String) = actions.submit("join-call", t("Try again")) {
+    fun openMeeting(url: String) {
         if (session.active()) links.openUri(url)
     }
+    fun join(url: String) = actions.submit("join-call", t("Try again")) { openMeeting(url) }
     refused?.let { code -> ConversationCallRefusal(session, code, link, ::join) { refused = null } }
-    val available = !read.loading && !read.failed && actions.busy == null
+    val available = !read.loading && (!read.failed || current != null) && actions.busy == null
     current?.takeIf { it.id == shown }?.let { call ->
-        ConversationCallerSheet(
-            session, channel.conversationLabel(), call, link, path, actions, managesCalls, ::join,
-        ) {
-            shown = null
+        key(call.id) {
+            ConversationCallerSheet(
+                session, channel.conversationLabel(), call, link, managesCalls, ::openMeeting, actions::refresh,
+                onFinished = { finished = call.id }, close = { shown = null },
+            )
         }
     }
     val banner = link?.let { url -> current?.let { ConversationRunningCall(it.text("startedByDisplayName"), url) } }
@@ -109,13 +118,17 @@ internal fun ConversationCallBanner(session: PageSession, call: ConversationRunn
 /** The caller's controls: the link, who accepted, declined or missed the call, and ending it. */
 @Composable
 private fun ConversationCallerSheet(
-    session: PageSession, channel: String, call: JSONObject, link: String?, path: String, actions: PageActions,
-    managesCalls: Boolean, join: (String) -> Unit, close: () -> Unit,
+    session: PageSession, channel: String, call: JSONObject, link: String?, managesCalls: Boolean,
+    openMeeting: (String) -> Unit, refresh: () -> Unit, onFinished: () -> Unit, close: () -> Unit,
 ) {
+    val actions = rememberActions()
     val copy = session.copy
     val context = LocalContext.current
     var copied by remember(call.id) { mutableStateOf(false) }
     val ringing = call.text("status") == "ringing"
+    val invites = call.rows("invites")
+    val answer = invites.firstOrNull { it.text("userId") == session.route.user }?.text("state")
+    val canFinish = canFinishConversationCall(call.text("status"), call.text("startedById"), session.route.user, answer)
     val provider = when (call.text("provider")) {
         "google_meet" -> "Google Meet"
         "microsoft_teams" -> "Microsoft Teams"
@@ -136,7 +149,9 @@ private fun ConversationCallerSheet(
         }
         NessieText(copy(if (ringing) "call.waitingForResponses" else "call.linkReady"))
         if (link != null) NessieButtonRow {
-            NessieButton(copy("Join call"), { join(link) }, variant = NessieButtonVariant.Primary)
+            NessieButton(copy("Join call"), {
+                actions.submit("join-call", copy("Try again")) { openMeeting(link) }
+            }, variant = NessieButtonVariant.Primary, enabled = actions.busy == null)
             NessieButton(copy("Copy link"), {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText(copy("Call link"), link))
@@ -145,7 +160,6 @@ private fun ConversationCallerSheet(
         }
         if (copied) NessieText(copy("call.linkCopied"), role = NessieTextRole.Caption)
         NessieSection(title = copy("call.responses")) {
-            val invites = call.rows("invites")
             if (invites.isEmpty()) NessieText(copy("call.noResponses"), color = NessieColorRole.InkSubtle)
             invites.forEach { invite ->
                 val state = invite.text("state").let { if (it == "ringing") "waiting" else it }
@@ -156,14 +170,22 @@ private fun ConversationCallerSheet(
             }
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        NessieButton(
+        if (canFinish) NessieButton(
             copy(if (actions.busy == "end-call") if (ringing) "call.cancelling" else "call.ending"
                 else if (ringing) "call.cancel" else "call.end"),
             {
-                actions.submit("end-call", copy("call.actionError")) {
-                    if (ringing) session.post("/api/v1/messaging/calls/${segment(call.id)}/cancel", JSONObject())
-                    else session.exchange(path, "DELETE")
-                    actions.refresh()
+                actions.submitRecovering("end-call", { failure ->
+                    if (failure is PageFailure && failure.code in setOf("HTTP_404", "HTTP_409")) {
+                        val code = failure.detail?.text("code").orEmpty()
+                        if (code in setOf("CALL_NOT_ACTIVE", "CALL_NOT_FOUND", "CHANNEL_NOT_FOUND")) onFinished()
+                        refresh()
+                    }
+                    copy("call.actionError")
+                }) {
+                    val action = if (ringing) "cancel" else "end"
+                    session.post("/api/v1/messaging/calls/${segment(call.id)}/$action", JSONObject())
+                    onFinished()
+                    refresh()
                     close()
                 }
             },

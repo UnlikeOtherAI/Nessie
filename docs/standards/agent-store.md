@@ -8,6 +8,40 @@ Public submissions are managed in **Admin → Agent Store review**. The agents
 Nessie itself offers on the store's shelf are [agent templates](agent-templates.md),
 which a platform superuser edits and publishes on their own page.
 
+The review queue is the parent of a submission. Header Back pops the
+previous queue entry, keeping **Decided** or **Waiting**, even when a
+submission has disappeared. A direct submission link with no previous
+queue or status returns to **Waiting**. Posting a decision also returns
+to **Waiting**. Exercise the shell ledger at both widths with
+`AGENT_STORE_STEPS=review` and `test:e2e:agent-store`.
+
+In the review detail, only `in_review` is waiting. A rejection or request
+for changes has no approval date. Show the version's outcome in the notice
+and **Checks**. Reserve the public review mark and date for an approval.
+On web, iOS and Android compare Refund Desk while waiting, Price Watcher
+after rejection, Contract Reader after approval and Refund Desk returned
+for changes (`review=decided` in the fixture). Only the first offers actions.
+
+Count an instruction towards approval when the reviewer opens it and its text
+loads. Opening from **Checks** counts too. In the review fixture set
+`review=retry` and start on **Decided**. Retry the queue, switch to **Waiting**,
+retry Refund Desk and open the kept finding under **Checks**. Open the other
+instruction. Approval stays disabled until Retry loads the failed text.
+No read or retry sends a decision. A missing submission still offers Back.
+
+The sender and organisation names are independently nullable. Show only
+the supplied names and keep the submission date and version when neither
+is available (`review=unnamed`). The person who submitted the version will
+see a review note even if their name is absent. Use the version's own
+`publishedAt` for publication claims. Until publication, show its model
+and level without saying it is published, even if a prior version is live.
+
+If Browse fails, Retry requests the same audience, category and search.
+Keep the chosen category selectable even when the response has no counts.
+Do not present a previous filter's results as the answer to a failed read.
+Yours, the publisher's agent picker and What's inside retry their own reads
+in place. Retrying a read never submits an install or a publication.
+
 The agent detail publication read and the publishable-agent picker prepare the
 original actor's agent entitlement scope before applying the shared visibility
 predicate. This is the same admission used by the Agents list: a newly created
@@ -125,6 +159,14 @@ under the listing lock.
 
 ## Installing and learning
 
+An Add link opens the same dialog as the listing. Check the published
+status and the viewer's right to add agents before preparing the form.
+On a shelf card the install plan supplies that decision. Only then load
+the personal model options and team levels. A failed read offers Retry
+in place. A successful empty list still means no choices from that source.
+The form starts once all three reads succeed. A missing or unshared listing
+keeps the same explanation for both cases.
+
 An install creates an independent agent owned by the installer in the selected
 team. Instruction and other document versions are `origin: import`,
 `trust: unverified_import`, attributed to the installer with an empty disclosure
@@ -164,7 +206,12 @@ and digest, never published or source text. A failed audit write rolls back the
 mutation. Review submissions and decisions use idempotent `agent_store` alerts;
 their reads enforce current reviewer or publishing-team management authority.
 
-The fixture browser suite is `test:e2e:agent-store`; the Apps comparison is
+The fixture browser suite is `test:e2e:agent-store`. Its listing checks open
+Release Notes Writer from the Team filter and Refund Desk from its direct
+address. Each listing has its own instructions and install plan. The install
+journey checks that a direct `?add=true` link opens the form once, replaces
+the instruction with `?install=<slug>`, and returns to the listing on Cancel
+without submitting. The Apps comparison is
 `test:e2e:agent-store:apps`. The [real-stack suite](../testing/agent-store-real.md)
 is `test:e2e:agent-store-real`: it drives the real API and embedded worker with
 deterministic model responses and checks persisted documents, schedules,

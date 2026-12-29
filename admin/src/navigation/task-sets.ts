@@ -4,6 +4,14 @@ import type { TaskSetSource } from '@nessie/schemas'
 export const taskSetPath = (id: string): string =>
   `/admin/automations/batch-jobs/${encodeURIComponent(id)}`
 
+/** The item dialog shares its job's address, including the Items table's page and cursor. */
+export const taskSetItemParams = (current: URLSearchParams, itemId?: string) => {
+  const next = new URLSearchParams(current)
+  if (itemId) next.set('item', itemId)
+  else next.delete('item')
+  return next
+}
+
 /** Automations with its Batch jobs tab open: where a batch job's Back returns. */
 export const BATCH_JOBS_PATH = '/admin/automations?tab=batch-jobs'
 

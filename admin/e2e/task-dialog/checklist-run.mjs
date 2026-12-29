@@ -1,10 +1,93 @@
 import assert from 'node:assert/strict'
 
+const openChecklist = async (page, url) => {
+  await page.goto(url)
+  await page.getByRole('tab', { name: 'Checklist', exact: true }).click()
+}
+
+const assertChecklistEditRecovery = async (page, base) => {
+  await openChecklist(page, `${base}?scenario=details&checklist=edits`)
+  const panel = page.getByTestId('task-checklist')
+  const title = panel.getByLabel('Checklist title', { exact: true })
+  const retry = panel.getByRole('button', { name: 'Retry', exact: true })
+  await title.fill('Review the release')
+  await title.press('Enter')
+  await retry.waitFor()
+  const completed = panel.getByRole('checkbox', { name: 'Complete Read the draft' })
+  await completed.uncheck()
+  await retry.waitFor()
+  assert.equal(await title.inputValue(), 'Review the release')
+  await retry.click()
+  await panel.getByText('Saved', { exact: true }).waitFor()
+  assert.equal(await completed.isChecked(), false)
+  const next = panel.getByLabel('New step', { exact: true })
+  await next.fill('Check the notes')
+  await panel.getByRole('button', { name: 'Add step', exact: true }).click()
+  await retry.waitFor()
+  await next.fill('')
+  assert.equal(await retry.count(), 0, 'a blank draft cannot submit the old step')
+  await next.fill('Check the release notes')
+  await retry.click()
+  await panel.getByText('Check the release notes', { exact: true }).waitFor()
+  assert.equal(await next.inputValue(), '')
+  const actions = await page.evaluate(() => window.taskDialogCalls
+    .filter(call => call.path.endsWith('/checklist') && call.method === 'PATCH')
+    .map(({ body }) => [body.action, body.title ?? body.completed]))
+  assert.deepEqual(actions, [['rename', 'Review the release'], ['update', false], ['rename', 'Review the release'],
+    ['add', 'Check the notes'], ['add', 'Check the release notes']])
+}
+
+const assertChecklistRecovery = async (page, base) => {
+  await openChecklist(page, `${base}?scenario=details&checklist=recovery`)
+  const failure = page.getByRole('alert').filter({ hasText: 'The checklist could not be loaded.' })
+  await failure.getByRole('button', { name: 'Retry', exact: true }).click()
+  const panel = page.getByTestId('task-checklist')
+  const title = panel.getByLabel('Checklist title', { exact: true })
+  await title.fill('Keep the draft')
+  const create = panel.getByRole('button', { name: 'Create checklist', exact: true })
+  await create.click()
+  await panel.getByRole('alert').filter({ hasText: 'The service is temporarily unavailable.' }).waitFor()
+  assert.equal(await title.inputValue(), 'Keep the draft')
+  await create.click()
+  await panel.getByLabel('New step', { exact: true }).waitFor()
+  assert.equal(await panel.getByRole('alert').count(), 0)
+  assert.equal(await title.inputValue(), 'Keep the draft')
+  await title.fill('   ')
+  await title.press('Enter')
+  await panel.getByRole('alert').filter({ hasText: 'A checklist needs a title.' }).waitFor()
+  assert.equal(await panel.getByRole('status').textContent(), '', 'a held title must not report a save')
+  assert.equal(await title.getAttribute('aria-invalid'), 'true')
+  const calls = await page.evaluate(() => window.taskDialogCalls.filter((entry) => entry.path.endsWith('/checklist')))
+  assert.deepEqual(calls.filter((call) => call.method !== 'GET').map((call) => [call.method, call.body.title]),
+    [['POST', 'Keep the draft'], ['POST', 'Keep the draft']])
+  await title.fill('Corrected title')
+  await title.press('Enter')
+  await panel.getByText('Saved', { exact: true }).waitFor()
+}
+
+const assertChecklistViewer = async (page, base) => {
+  await openChecklist(page, `${base}?scenario=viewer`)
+  await page.getByText('This task has no checklist yet.').waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Create checklist', exact: true }).count(), 0)
+  await openChecklist(page, `${base}?scenario=viewer&checklist=filled`)
+  const panel = page.getByTestId('task-checklist')
+  await panel.getByRole('heading', { name: 'Review notes' }).waitFor()
+  const completed = panel.getByRole('checkbox', { name: 'Complete Read the draft' })
+  assert.equal(await completed.isChecked(), true)
+  assert.equal(await completed.isDisabled(), true)
+  const result = panel.getByLabel('Result for Read the draft')
+  assert.equal(await result.inputValue(), 'Minor edits')
+  assert.equal(await result.isEditable(), false)
+  assert.equal(await panel.getByRole('button').count(), 0)
+}
+
 export const runChecklistProofs = async ({ page, base, shot }) => {
   for (const [name, viewport] of [['desktop', { width: 1440, height: 980 }], ['phone', { width: 390, height: 844 }]]) {
     await page.setViewportSize(viewport)
-    await page.goto(`${base}?scenario=details`)
-    await page.getByRole('tab', { name: 'Checklist', exact: true }).click()
+    await assertChecklistViewer(page, base)
+    await assertChecklistRecovery(page, base)
+    await assertChecklistEditRecovery(page, base)
+    await openChecklist(page, `${base}?scenario=details`)
     await page.getByText('This task has no checklist yet.').waitFor()
     await page.getByLabel('Checklist title', { exact: true }).fill('Launch checks')
     await page.getByRole('button', { name: 'Create checklist', exact: true }).click()

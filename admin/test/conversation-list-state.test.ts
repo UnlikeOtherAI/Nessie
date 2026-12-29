@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
+import { ApiClientError } from '@nessie/client-core'
 
 import {
-  conversationListLayout, conversationListState, sameConversationList, splitHalfSlot, splitListState, type ListSource,
+  conversationListLayout, conversationListState, conversationPageFailure, conversationPageSource,
+  fetchOlderConversations, sameConversationList, splitHalfSlot, splitListState, type ListSource,
 } from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
 
@@ -11,6 +13,85 @@ import { agentKeys } from '../src/facades/agents/keys'
 
 const loaded = (rowCount: number, more = false): ListSource =>
   ({ isPending: false, isError: false, hasNextPage: more, rowCount })
+
+describe('an older page in Activity and agent history', () => {
+  it('requests the next page during a refresh and leaves an existing append alone', () => {
+    const calls: unknown[][] = []
+    const fetchNextPage = (...options: unknown[]) => calls.push(options)
+    fetchOlderConversations({ fetchNextPage, isFetchingNextPage: false })
+    fetchOlderConversations({ fetchNextPage, isFetchingNextPage: true })
+    assert.deepEqual(calls, [[]], 'use the normal cancelling fetch once')
+  })
+
+  it('a poll cannot finish an older page that still has the same cursor', () => {
+    const poll = { error: null, isFetchNextPageError: false, isSuccess: true }
+    const failed = conversationPageFailure(null, 'only', 'older', {
+      error: new Error('offline'), isFetchNextPageError: true, isSuccess: false,
+    })
+    assert.ok(failed)
+    assert.equal(conversationPageFailure(failed, 'only', 'older', poll), failed)
+    assert.equal(conversationPageFailure(failed, 'only', 'different', poll), null)
+    assert.equal(conversationPageFailure(failed, 'only', null, poll), null)
+    assert.equal(conversationPageFailure(failed, 'search', 'older', poll), null)
+    assert.equal(conversationPageSource({
+      ...poll, pageFailure: failed, hasNextPage: true, isPending: false, isError: false, isLoadingError: false,
+    }, 1, true).nextFailed, true)
+  })
+
+  it('a failed refresh cannot restore rows hidden by a refusal', () => {
+    const denied = conversationPageFailure(null, 'only', 'older', {
+      error: new ApiClientError('denied', undefined, 403), isFetchNextPageError: true, isSuccess: false,
+    })
+    const offline = { error: new Error('offline'), isFetchNextPageError: false, isSuccess: false }
+    const held = conversationPageFailure(denied, 'only', 'older', offline)
+    assert.equal(conversationPageSource({
+      ...offline, pageFailure: held, hasNextPage: true, isPending: false, isError: true, isLoadingError: false,
+    }, 1, true).isError, true)
+    assert.equal(conversationPageFailure(held, 'only', 'older', { ...offline, error: null, isSuccess: true }), null)
+  })
+
+  it('keeps chats usable while Ongoing recovers, hiding previous updates after a refusal', () => {
+    for (const status of [503, 401, 403, 404]) {
+      const ongoing = conversationPageSource({
+        error: new ApiClientError('read failed', undefined, status), isError: true, isFetchNextPageError: true,
+        hasNextPage: true, isPending: false, isLoadingError: false,
+      }, 2, true)
+      const layout = conversationListLayout({ ongoing, chats: loaded(1), folds: [], exchanges: null })
+      assert.equal(layout.state, 'ready')
+      assert.equal(layout.chats, 'rows')
+      assert.equal(layout.note, null)
+      assert.equal(layout.ongoing, status === 503 ? 'rows' : 'failed')
+      assert.equal(ongoing.nextFailed, status === 503)
+    }
+  })
+
+  for (const split of [false, true]) {
+    const layout = (status: number, count: number) => conversationListLayout({
+      ongoing: split ? loaded(0) : null, chats: loaded(0), folds: split ? [] : [loaded(0)],
+      exchanges: conversationPageSource({
+        error: new ApiClientError('read failed', undefined, status), isError: true, isFetchNextPageError: true,
+        hasNextPage: true, isPending: false, isLoadingError: false,
+      }, count, split),
+    })
+
+    it(`keeps the list and offers retry even if the first page had no visible rows (split=${split})`, () => {
+      for (const count of [0, 2]) {
+        const result = layout(503, count)
+        assert.equal(result.state, 'ready')
+        assert.equal(result.exchanges, 'rows')
+        assert.equal(result.note, 'failed')
+      }
+    })
+
+    it(`hides earlier exchanges when access is lost (split=${split})`, () => {
+      for (const status of [401, 403, 404]) {
+        const result = layout(status, 2)
+        if (split) assert.equal(result.exchanges, 'failed')
+        else assert.equal(result.state, 'error')
+      }
+    })
+  }
+})
 
 describe('the Activity page state over chats, tickets, documents and events', () => {
   it('is not empty while only a fold holds rows', () => {

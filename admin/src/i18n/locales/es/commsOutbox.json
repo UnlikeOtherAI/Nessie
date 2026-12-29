@@ -132,7 +132,7 @@
     "firstBody": "Cuando pides a un agente que prepare mensajes en lugar de enviarlos —por ejemplo, una presentación para cada pub que encuentre—, cada uno espera aquí con los motivos y las pruebas del agente. No sale nada hasta que pulsas Enviar o lo programas.",
     "to_review": "Todos los mensajes tienen respuesta. Los nuevos aparecen aquí a medida que los agentes los preparan.",
     "with_agent": "Ningún mensaje está con un agente. Un mensaje que devuelves con una nota espera aquí hasta que el agente lo reescribe.",
-    "sent": "Todavía no se ha enviado nada desde la bandeja de salida.",
+    "sent": "No hay mensajes enviados en esta lista.",
     "skipped": "Aquí no hay mensajes. Un mensaje que decidas no enviar espera aquí, por si cambias de idea.",
     "scheduled": "No hay nada programado. Un mensaje que programes espera aquí hasta que sale.",
     "mine": "No hay mensajes para ti en esta lista."
@@ -295,7 +295,7 @@
     "confirm": "Enviar todo",
     "confirmTitle_one": "¿Enviar {{count}} mensaje?",
     "confirmTitle_other": "¿Enviar {{count}} mensajes?",
-    "confirmBody": "Los mensajes se envían en lotes espaciados para proteger la reputación de tu buzón.",
+    "confirmBody": "Solo se cuentan los mensajes guardados de la lista cargada. Nessie los envía por lotes y omite los que cambien después de abrir esta ventana.",
     "started_one": "Enviando {{count}} mensaje.",
     "started_other": "Enviando {{count}} mensajes en lotes espaciados.",
     "startedWithSkipped": "Enviando {{queued}} mensajes en lotes espaciados ({{skipped}} omitidos).",

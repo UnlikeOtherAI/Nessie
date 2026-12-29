@@ -27,21 +27,23 @@
     "title": "Rita ett arbetsflöde",
     "steps": [
       "Öppna <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Arbetsflöden</strong> och välj <strong>Nytt arbetsflöde</strong>.",
-      "Ge det ett namn i fältet överst.",
-      "Lägg till det första steget från brickorna till vänster på arbetsytan, eller högerklicka på arbetsytan. På en pekskärm, tryck och håll kvar. Ett arbetsflöde börjar oftast med ett utlösarsteg.",
+      "Ge det ett namn i fältet överst. Om du lämnar sidan innan du har skapat arbetsflödet kan du återställa utkastet genom att öppna ett nytt arbetsflöde igen i samma team och webbläsare.",
+      "Lägg till det första steget från brickorna till vänster på arbetsytan, eller högerklicka på arbetsytan. På en pekskärm, tryck och håll kvar. Om du vill börja med en utlösare väljer du <strong>Utlösare</strong> och sedan typ av utlösare.",
       "Lägg till nästa steg med <strong>+</strong> på föregående steg utgång. Det nya steget placeras efter det och kopplas ihop med det.",
-      "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ.",
-      "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det."
+      "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ. När du redigerar en förgrening ser du på villkorets nummer vilket utfall och vilken borttagningsknapp som hör till det. På webben går du till stegets namn med Tab och trycker på Retur eller mellanslag för att öppna inställningarna.",
+      "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det. När du lämnar redigeraren skickar Nessie eventuella väntande ändringar. Om anslutningen bryts när du sparar kan du försöka spara igen utan att starta arbetsflödet."
     ],
     "items": [
-      "<strong>Kopplingar:</strong> dra från ett steg utgång till nästa steg. Varje steg måste vara en del av en kedja. Ett steg har en koppling ut, utom en klassificerare, som har en för varje utfall. Grenar kan inte förenas igen och kedjan kan inte gå i loop.",
+      "<strong>Kopplingar:</strong> dra från ett steg utgång till nästa steg. På webben kan du också välja utgången och sedan nästa stegs ingång med ett klick, en tryckning, Enter eller mellanslag. Tryck på Esc för att avbryta. Varje steg måste vara en del av en kedja. Ett steg har en koppling ut, utom en klassificerare, som har en för varje utfall. Grenar kan inte förenas igen och kedjan kan inte gå i loop. Vid poängsättning börjar det första intervallet alltid på 0. När du lägger till ett intervall delas det sista som har plats för ett nytt startvärde.",
       "<strong>Flytta runt:</strong> <strong>Markera (V)</strong> drar steg och <strong>Flytta runt (H)</strong> drar arbetsytan. <strong>Visa alla steg</strong> anpassar hela arbetsflödet till skärmen.",
       "<strong>Ta bort ett steg:</strong> markera det och välj <strong>Ta bort steg</strong>, eller tryck på Delete. Nessie frågar först, eftersom det inte finns någon ångra.",
       "<strong>I telefonens appar:</strong> dra ett steg för att flytta det. För att koppla ihop två steg, tryck på det första stegets utgång och välj nästa i listan."
     ],
     "after": [
-      "Om någon annan sparar samma arbetsflöde medan du redigerar, står det i sidhuvudet <strong>Någon annan sparade det här arbetsflödet — din arbetsyta behålls</strong>. Välj <strong>Behåll mitt</strong> för att spara ditt, eller <strong>Ta deras</strong> för att läsa in deras.",
-      "Du kan också be din personliga assistent skriva ett utkast till ett arbetsflöde och sedan öppna det här."
+      "Om någon annan sparar samma arbetsflöde medan du redigerar, står det i sidhuvudet <strong>Någon annan sparade det här arbetsflödet — din arbetsyta behålls</strong>. Välj <strong>Behåll mitt</strong> för att spara ditt, eller <strong>Ta deras</strong> för att läsa in deras. Båda alternativen visas i varningen. Om du behåller dina ändringar skriver du över den nyare versionen. Om ett sparat arbetsflöde inte läses in kan du försöka igen för att se stegen. När du läser in den andras version ersätts dina ändringar av arbetsflödets namn och steg som den andra personen sparade.",
+      "Du kan också be din personliga assistent skriva ett utkast till ett arbetsflöde och sedan öppna det här.",
+      "Om du på webben ångrar en ändring som inte kunde sparas och sedan gör om den visas Försök igen på nytt.",
+      "Om du går tillbaka på webben medan Nessie skapar arbetsflödet förblir redigeraren stängd. Senare ändringar sparas i utkastet."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "För att skicka ett resultat från ett steg till nästa, använd <strong>Använd utdata från tidigare steg</strong> eller klistra in en token som <code>steps.STEP.output.result</code> inom dubbla klammerparenteser i ett fält. Nessie fyller i den när körningen går.",
-      "Importerade arbetsflöden kan också innehålla ett steg <strong>Starta miljö</strong>."
+      "Importerade arbetsflöden kan också innehålla ett steg <strong>Starta miljö</strong>.",
+      "Välj ett fält i exemplet i omvandlingssteget för att se värdet. Lämna källan tom för att infoga hela sökvägen. Om du anger utdata från ett tidigare steg som källa börjar sökvägen där."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "För <strong>Välj ett alternativ</strong>, ange två till 16 utfall och beskriv när var och en ska väljas. Ställ in <strong>Lägsta säkerhet (%)</strong> för att skicka tveksamma svar till <strong>Osäker</strong>. Vid 0 används alltid den bästa gissningen.",
       "För <strong>Ja eller nej</strong>, ställ in <strong>Ja från (%)</strong> och, om det hjälper, beskriv vad som räknas som ja och som nej.",
       "För <strong>Poäng</strong>, beskriv <strong>Skalan</strong> i två till tio nivåer, lägst först, och dela sedan upp 0 till 100 i upp till åtta <strong>Intervall</strong>.",
-      "För varje utfall, välj <strong>Fortsätt på sin egen väg</strong> eller <strong>Stoppa här</strong>. Minst ett måste fortsätta.",
+      "För varje utfall, välj <strong>Fortsätt på sin egen väg</strong> eller <strong>Stoppa här</strong>. Minst ett måste fortsätta. Nya alternativ och poängintervall hoppar över namn som redan används.",
       "Lägg till steg efter varje utfall med dess egna <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Åtgärda en misslyckad eller blockerad körning",
     "steps": [
-      "Välj <strong>Vad misslyckades?</strong> i arbetsflödeslistan, eller öppna körningen från dess installation.",
+      "Välj <strong>Vad misslyckades?</strong> i arbetsflödeslistan, eller öppna körningen från dess installation. Om en länk till en körning eller ärendeplan inte öppnas kan du försöka igen. När du stänger körningen försvinner dess id från webbadressen.",
       "Läs felet på körningen och på steget som misslyckades. <strong>Indata</strong> och <strong>Utdata</strong> visar vad steget tog emot och returnerade.",
       "Åtgärda orsaken och välj sedan <strong>Försök igen</strong>. Nessie startar en ny körning och visar vilken körning den är ett nytt försök av."
     ],
@@ -146,7 +149,8 @@
       "<strong>Hoppa över</strong> passerar ett väntande eller blockerat steg."
     ],
     "after": [
-      "Dessa kontroller är till för organisationens ägare och administratörer. En körning som misslyckas med <strong>Det här arbetsflödet körs som en tjänst. En person måste starta arbetsflödet för att köra det här agentsteget.</strong> startades automatiskt: välj <strong>Starta körning</strong> för att köra den med dina egna behörigheter."
+      "Dessa kontroller är till för organisationens ägare och administratörer. En körning som misslyckas med <strong>Det här arbetsflödet körs som en tjänst. En person måste starta arbetsflödet för att köra det här agentsteget.</strong> startades automatiskt: välj <strong>Starta körning</strong> för att köra den med dina egna behörigheter.",
+      "När du pausar eller avbryter en körning försvinner knapparna för godkännande. Välj <strong>Uppdatera körning</strong> för att kontrollera statusen."
     ]
   },
   "transfer": {

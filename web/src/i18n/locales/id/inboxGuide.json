@@ -43,7 +43,7 @@
       "Saat Anda membuka email, Nessie menandainya sebagai sudah dibaca. Jika tanda itu gagal diterapkan, Anda tetap bisa membaca pesannya.",
       "Panah pada kotak surat menampilkan folder: <strong>Kotak Masuk</strong>, <strong>Ditandai</strong>, <strong>Draf</strong>, <strong>Terkirim</strong>, <strong>Arsip</strong>, <strong>Spam</strong>, <strong>Sampah</strong>, serta folder atau label Anda. Pesan yang Anda kirim tanpa balasan tetap berada di Terkirim hingga ada yang membalas.",
       "Tampilkan <strong>Semua</strong>, <strong>Belum dibaca</strong>, <strong>Ditandai</strong>, atau <strong>File</strong>. Dalam pencarian, persempit dengan <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code>, atau <code>since:2026-01-31</code>.",
-      "Pilih beberapa percakapan untuk menandai dibaca, memberi bendera, mengarsipkan, memindahkan, atau membuangnya sekaligus."
+      "Pilih beberapa percakapan untuk menandai dibaca, memberi bendera, mengarsipkan, memindahkan, atau membuangnya sekaligus. Pilih folder setiap kali Anda memindahkan email. Jika folder gagal dimuat, coba lagi di jendela yang sama."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Mengikuti percakapan Nessie",
     "items": [
-      "<strong>Utas</strong> memuat utas balasan yang Anda ikuti. Tetap ada di menu walau tidak ada yang belum dibaca.",
+      "<strong>Utas</strong> memuat utas balasan yang Anda ikuti. Tetap ada di menu walau tidak ada yang belum dibaca. Pemberitahuan baru tidak mengganggu proses penyuntingan. Jika daftar gagal dimuat, Anda dapat mencoba lagi. Di web, saat halaman terakhir utas yang belum dibaca kosong, Anda kembali ke halaman pertama.",
       "Satu baris muncul untuk tiap proyek dengan pesan belum dibaca, serta untuk kanal <strong>Langsung</strong> dan <strong>Bersama</strong>. Baris hilang setelah semuanya dibaca.",
-      "Buka sebuah baris untuk melihat percakapan belum dibaca di samping yang sedang Anda baca, mulai dari pesan pertama yang belum dibaca. Balas di sana.",
+      "Di komputer, pilih saluran yang berisi pesan belum dibaca untuk melihat pratinjau pesan terbaru. Pratinjau tertutup saat Anda menandai saluran sebagai sudah dibaca atau menyembunyikannya dengan filter.",
       "Klik kanan atau tekan lama pada baris untuk menandainya dibaca."
     ]
   },
   "compose": {
     "title": "Menulis dan mengirim",
     "steps": [
-      "Pilih <strong>Email baru</strong>, atau <strong>Balas</strong>, <strong>Balas semua</strong>, atau <strong>Teruskan</strong> pada pesan.",
+      "Pilih <strong>Email baru</strong>, atau <strong>Balas</strong>, <strong>Balas semua</strong>, atau <strong>Teruskan</strong> pada pesan. Untuk mengubah email yang disiapkan agen, pilih <strong>Edit</strong>. Kolom penerima yang Anda kosongkan tetap kosong. Jika email asli gagal dimuat, coba lagi sebelum membalas atau meneruskannya.",
       "Periksa <strong>Dari</strong>, tambahkan penerima, lalu tulis. Anda bisa memformat teks, menambah gambar dan tanda tangan, atau mendikte.",
       "Untuk menambah file, seret, pilih dari perangkat, atau gunakan <strong>Lampirkan dari Dokumen Nessie</strong>. Lampirkan salinan atau sisipkan tautan ke dokumen.",
-      "Tekan <strong>Kirim</strong>. Anda punya 15 detik untuk menekan <strong>Urungkan</strong>, yang mengembalikan draf."
+      "Tekan <strong>Kirim</strong>. Anda punya 15 detik untuk menekan <strong>Urungkan</strong>, yang mengembalikan draf. Jika draf Gmail tidak terbuka, coba muat lagi. Email tidak akan terkirim."
     ]
   },
   "files": {

@@ -1,3 +1,6 @@
+import { createComposeCard } from './compose-card.mjs'
+import { shellRead } from '../read-cache/shell-reads.mjs'
+
 // Deterministic boundary fixtures for the connected-mail browser suite. They
 // are HTTP responses, not a component fixture: the production router, shell,
 // React Query facade and email components all run unchanged in Chromium.
@@ -137,36 +140,7 @@ export const createMailFixtures = ({
     content: 'I found an email that needs your review.', createdAt: now,
     id: '88888888-8888-4888-8888-888888888888', role: 'assistant', threadId: ids.thread,
   }
-  const mailboxComposeCard = {
-    action: 'respond',
-    actions: [
-      { key: 'send', label: 'Send', style: 'primary', submits: true },
-      {
-        collectsValues: true,
-        href: `/mail/mailbox/${operations}/compose`,
-        key: 'edit', label: 'Edit', style: 'secondary', submits: false,
-      },
-      { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false },
-    ],
-    agentId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-    agentName: 'Mail assistant',
-    blocks: [
-      { default: 'casey@acme.example', input: 'text', key: 'to', label: 'To', required: true, type: 'input' },
-      { default: 'team@acme.example', input: 'text', key: 'cc', label: 'Cc', type: 'input' },
-      { default: 'audit@acme.example', input: 'text', key: 'bcc', label: 'Bcc', type: 'input' },
-      { default: 'Launch plan', input: 'text', key: 'subject', label: 'Subject', required: true, type: 'input' },
-      { default: 'Please review the attached launch plan.', input: 'textarea', key: 'body', label: 'Message', required: true, type: 'input' },
-    ],
-    cardId: mailboxComposeCardId,
-    expiresAt: null,
-    messageId: doorwayMessage.id,
-    resolution: null,
-    service: { key: 'mail', label: 'Email', domain: 'nessie.local' },
-    status: 'open',
-    threadId: ids.thread,
-    title: 'Compose email',
-    waitingFor: [],
-  }
+  const mailboxComposeCard = createComposeCard(operations, mailboxComposeCardId, doorwayMessage.id, ids.thread)
 
   const shellResponse = (pathname) => {
     if (pathname === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
@@ -178,8 +152,6 @@ export const createMailFixtures = ({
     if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/workflow-runs') return []
-    // The shell reads the person's scoped settings (time zone) on every page; none are saved.
-    if (pathname === '/api/v1/workflows/settings/scoped') return { settings: [] }
     if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (pathname === '/api/v1/messaging/personal-assistant') return null
     if (pathname === '/api/v1/messaging/alerts') return []
@@ -230,6 +202,17 @@ export const createMailFixtures = ({
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/site-agent/pilot' && method === 'GET') return json({ enabled: false, canTeach: false })
+    if (method === 'GET' && pathname === '/api/v1/workflows/settings/scoped') {
+      const zone = url.searchParams.get('scope') === 'user' && url.searchParams.get('keys') === 'clock.timeZone'
+      return json(zone ? shellRead(pathname) : { settings: [] })
+    }
+    if (method === 'GET' && ['/api/v1/integrations/mandatory-actions', '/api/v1/messaging/channels/inbox/unread',
+      '/api/v1/messaging/channels/locked', '/api/v1/comms/mail/accounts/summary'].includes(pathname)) return json(shellRead(pathname))
+    if (method === 'GET' && accounts().some(({ source, id }) =>
+      pathname === `/api/v1/comms/mail/accounts/${source}/${encodeURIComponent(id)}/folders`)) return json({ folders: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/email-signature/catalog') return json({
+      canManageOrganization: false, canManageTeam: false, canChoose: true, templates: [], signatureId: null, images: [],
+    })
     // A company signature the composer draws under the body: on for the team mailbox, off for the rest.
     if (pathname === '/api/v1/comms/email-signature' && method === 'GET') return json({
       template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\n{EMAIL}', design: null, applyToAll: false, updatedAt: null },
@@ -353,7 +336,7 @@ export const createMailFixtures = ({
         values: body.actionKey === 'send' ? { ...body.values,
           cc: String(body.values?.cc ?? '').split(',').map(value => value.trim()).filter(Boolean),
           bcc: String(body.values?.bcc ?? '').split(',').map(value => value.trim()).filter(Boolean),
-        } : body.values ?? {},
+        } : Object.fromEntries(Object.entries(body.values ?? {}).filter(([, value]) => value !== '')),
       }
       if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
       if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })
@@ -448,8 +431,8 @@ export const createMailFixtures = ({
     ids: { ...ids, gmailDraft: gmailDraftId, mailboxComposeCard: mailboxComposeCardId },
     unhandled,
     respond,
-    showDoorway: () => {
-      doorway = threadDoorway
+    showDoorway: ({ reply = false } = {}) => {
+      doorway = reply ? { ...threadDoorway, mode: 'compose' } : threadDoorway
       doorwayVisible = true
       gmailApprovalCardVisible = false
       mailboxComposeCardVisible = false

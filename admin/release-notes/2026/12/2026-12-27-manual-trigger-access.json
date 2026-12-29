@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Manual triggers explain whose access they use",
+  "changes": [
+    "For a team-wide manual trigger, the editor and detail page now explain that Run now uses the agent’s access in the team. The explanation stays accurate when the trigger is paused."
+  ]
+}

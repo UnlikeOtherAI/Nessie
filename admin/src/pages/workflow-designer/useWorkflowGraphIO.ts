@@ -2,18 +2,20 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { claimError } from '../../lib/claimed-errors'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation, useParams } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import {
   useCreateWorkflowTemplate,
   useUpdateWorkflowTemplate,
-  useWorkflowTemplate,
+  type useWorkflowTemplate,
 } from '../../facades/workflows/hooks'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
-import { useWorkflowDesignerBack } from '../../components/features/workflow-designer/useWorkflowDesignerBack'
+import { useAutosave } from '../../hooks/useAutosave'
+import { useDraft } from '../../hooks/useDraft'
+import type { WorkflowTemplateRecord } from '../../lib/api-client'
+import { readStoredString } from '../../lib/draft-storage'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -21,19 +23,25 @@ import {
 } from '../../lib/workflow-designer/constants'
 import {
   clearWorkflowDraft,
-  loadWorkflowDraft,
-  storeWorkflowDraft,
+  reviveWorkflowDraft,
+  workflowDraftStorageKey,
 } from '../../lib/workflow-designer/draft-storage'
 import { WorkflowCanvasStructureError, type WorkflowPreservedStep } from '../../lib/workflow-designer/graph-serialization'
-import { extractWorkflowSaveError } from '../../facades/workflows/save-error'
+import { extractWorkflowSaveError, retryableWorkflowSave } from '../../facades/workflows/save-error'
 import { buildValidatedWorkflowPayload } from '../../lib/workflow-designer/validate-nodes'
 import { parseWorkflowTemplate } from '../../lib/workflow-designer/template-parsing'
 import type {
   WorkflowCanvasNode,
   WorkflowConnection,
+  WorkflowDesignerDraft,
 } from '../../lib/workflow-designer/types'
 
+const emptyWorkflow: WorkflowDesignerDraft = { connections: [], nodes: [], workflowName: DEFAULT_WORKFLOW_NAME }
+const isEmptyWorkflow = (draft: WorkflowDesignerDraft) =>
+  draft.nodes.length === 0 && draft.workflowName.trim() === DEFAULT_WORKFLOW_NAME
+
 type UseWorkflowGraphIoInput = {
+  template: ReturnType<typeof useWorkflowTemplate>
   templateId?: string
   onCreated?: (id: string) => void
   nextInsertOffsetRef: MutableRefObject<number>
@@ -50,6 +58,7 @@ type UseWorkflowGraphIoInput = {
 }
 
 export const useWorkflowGraphIo = ({
+  template,
   templateId,
   onCreated,
   nextInsertOffsetRef,
@@ -65,28 +74,28 @@ export const useWorkflowGraphIo = ({
   setWorkflowName,
 }: UseWorkflowGraphIoInput) => {
   const contentContext = useRef(readTeamContentContext()).current
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
   const navigate = useOpenRoute()
   const queryClient = useQueryClient()
   const location = useLocation()
-  const params = useParams<{ workflowTemplateId?: string }>()
-  const routeWorkflowTemplateId = templateId ?? params.workflowTemplateId
   const [createdWorkflowId, setCreatedWorkflowId] = useState<string | undefined>(undefined)
-  const workflowTemplateId = routeWorkflowTemplateId ?? createdWorkflowId
+  const workflowTemplateId = templateId ?? createdWorkflowId
 
   useEffect(() => {
-    if (routeWorkflowTemplateId && createdWorkflowId) {
+    if (templateId && createdWorkflowId) {
       setCreatedWorkflowId(undefined)
     }
-  }, [createdWorkflowId, routeWorkflowTemplateId])
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const template = useWorkflowTemplate(workflowTemplateId, isOrganizationAdmin)
+  }, [createdWorkflowId, templateId])
   const workflowTemplate = template.data?.id === workflowTemplateId && !template.isPlaceholderData
     ? template.data : undefined
   const isWorkflowTemplateLoading = template.isLoading
   const [restoredId, restored] = useState<string>()
-  const [reload, setReload] = useState(0)
   const [reloading, setReloading] = useState(false)
-  const saving = useRef(false)
+  const saving = useRef<{ signature: string; request: Promise<unknown> } | null>(null)
   const createWorkflowTemplate = useCreateWorkflowTemplate()
   const updateWorkflowTemplate = useUpdateWorkflowTemplate()
 
@@ -107,15 +116,18 @@ export const useWorkflowGraphIo = ({
   // Set when the server refused a save as stale: the header offers the choice
   // in place — keep mine (save unconditionally) or take theirs (rehydrate).
   const [versionConflict, setVersionConflict] = useState(false)
-  const lastStoredDraftSignatureRef = useRef<string | null>(null)
+  const draftKey = workflowTemplateId ? null : workflowDraftStorageKey(undefined, contentContext)
+  const { readDraft, setDraft, clear: clearNewDraft } = useDraft(draftKey, {
+    initial: emptyWorkflow, revive: reviveWorkflowDraft, isEmpty: isEmptyWorkflow,
+  })
   // Signature of the last graph the server rejected — autosave skips it so a
   // validation error doesn't turn into a request loop; manual save always retries.
   const lastFailedSignatureRef = useRef<string | null>(null)
 
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
-  const [saveError, setSaveError] = useState<string | null>(null)
-
-  const handleBack = useWorkflowDesignerBack()
+  const [failure, setFailure] = useState<{
+    message: string; signature?: string; retryable?: boolean
+  } | null>(null)
 
   const workflowSignature = useMemo(
     () =>
@@ -130,10 +142,6 @@ export const useWorkflowGraphIo = ({
   const hasWorkflowToSave = nodes.length > 0 && workflowName.trim().length > 0
   const isSavingWorkflow =
     createWorkflowTemplate.isPending || updateWorkflowTemplate.isPending
-  const hasUnsavedChanges =
-    hasWorkflowToSave &&
-    workflowSignature !== lastSavedWorkflowSignatureRef.current
-
   useEffect(() => {
     if (workflowTemplateId) {
       return
@@ -144,19 +152,15 @@ export const useWorkflowGraphIo = ({
     }
 
     hydratedWorkflowIdRef.current = 'draft'
-
-    const draft = loadWorkflowDraft(undefined, contentContext)
-    if (!draft) {
-      lastSavedWorkflowSignatureRef.current = null
-      lastStoredDraftSignatureRef.current = JSON.stringify({
-        connections: [],
-        nodes: [],
-        workflowName: DEFAULT_WORKFLOW_NAME,
-      })
-      setSelectedNodeId(null)
-      return
-    }
-
+    const draft = readDraft()
+    restored('draft')
+    preservedStepsRef.current = []
+    loadedStepOrderRef.current = []
+    expectedVersionRef.current = null
+    lastFailedSignatureRef.current = null
+    setVersionConflict(false)
+    setSaveMessage(null)
+    setFailure(null)
     setConnections(draft.connections)
     setNodes(draft.nodes)
     setWorkflowName(draft.workflowName)
@@ -164,11 +168,47 @@ export const useWorkflowGraphIo = ({
     nextInsertOffsetRef.current =
       (draft.nodes.length % CANVAS_NODE_INSERT_STEPS) * CANVAS_NODE_INSERT_OFFSET
     lastSavedWorkflowSignatureRef.current = null
-    lastStoredDraftSignatureRef.current = JSON.stringify({
-      connections: draft.connections,
-      nodes: draft.nodes,
-      workflowName: draft.workflowName.trim(),
+  }, [
+    nextInsertOffsetRef,
+    readDraft,
+    setConnections,
+    setNodes,
+    setSelectedNodeId,
+    setWorkflowName,
+    workflowTemplateId,
+  ])
+
+  // Adopt the name, graph and next If-Match from one read. A refetch can
+  // resolve before the query observer renders its new data.
+  const adoptTemplate = useCallback((record: WorkflowTemplateRecord) => {
+    if (record.id !== workflowTemplateId || !isCurrentTeamContent(contentContext)) return
+    const parsedWorkflow = parseWorkflowTemplate(
+      record.graph,
+      record.triggers,
+    )
+    preservedStepsRef.current = parsedWorkflow.preservedSteps
+    loadedStepOrderRef.current = parsedWorkflow.loadedStepOrder
+    hydratedWorkflowIdRef.current = record.id
+    restored(record.id)
+    setReloading(false)
+    expectedVersionRef.current = record.version
+    lastFailedSignatureRef.current = null
+    setFailure(null)
+    setSaveMessage(null)
+    setVersionConflict(false)
+    setConnections(parsedWorkflow.connections)
+    setNodes(parsedWorkflow.nodes)
+    setWorkflowName(record.name)
+    setSelectedNodeId(null)
+    nextInsertOffsetRef.current =
+      (parsedWorkflow.nodes.length % CANVAS_NODE_INSERT_STEPS) *
+      CANVAS_NODE_INSERT_OFFSET
+    lastSavedWorkflowSignatureRef.current = JSON.stringify({
+      connections: parsedWorkflow.connections,
+      nodes: parsedWorkflow.nodes,
+      workflowName: record.name.trim(),
     })
+    clearWorkflowDraft(record.id, contentContext)
   }, [
     contentContext,
     nextInsertOffsetRef,
@@ -180,66 +220,26 @@ export const useWorkflowGraphIo = ({
   ])
 
   useEffect(() => {
-    if (!workflowTemplateId || !workflowTemplate || !isCurrentTeamContent(contentContext)) {
-      return
+    if (workflowTemplate && hydratedWorkflowIdRef.current !== workflowTemplate.id) {
+      adoptTemplate(workflowTemplate)
     }
-
-    if (hydratedWorkflowIdRef.current === workflowTemplateId) {
-      return
-    }
-
-    const parsedWorkflow = parseWorkflowTemplate(
-      workflowTemplate.graph,
-      workflowTemplate.triggers,
-    )
-    preservedStepsRef.current = parsedWorkflow.preservedSteps
-    loadedStepOrderRef.current = parsedWorkflow.loadedStepOrder
-    hydratedWorkflowIdRef.current = workflowTemplateId
-    restored(workflowTemplateId)
-    setReloading(false)
-    expectedVersionRef.current = workflowTemplate.version
-    setVersionConflict(false)
-    setConnections(parsedWorkflow.connections)
-    setNodes(parsedWorkflow.nodes)
-    setWorkflowName(workflowTemplate.name)
-    setSelectedNodeId(null)
-    nextInsertOffsetRef.current =
-      (parsedWorkflow.nodes.length % CANVAS_NODE_INSERT_STEPS) *
-      CANVAS_NODE_INSERT_OFFSET
-    lastSavedWorkflowSignatureRef.current = JSON.stringify({
-      connections: parsedWorkflow.connections,
-      nodes: parsedWorkflow.nodes,
-      workflowName: workflowTemplate.name.trim(),
-    })
-    lastStoredDraftSignatureRef.current = null
-    clearWorkflowDraft(workflowTemplateId, contentContext)
-  }, [
-    contentContext,
-    nextInsertOffsetRef,
-    setConnections,
-    setNodes,
-    setSelectedNodeId,
-    setWorkflowName,
-    workflowTemplate,
-    reload,
-    workflowTemplateId,
-  ])
+  }, [adoptTemplate, workflowTemplate])
 
   const persistWorkflow = useCallback(
     async (mode: 'auto' | 'manual' | 'overwrite') => {
       if (reloading || (versionConflict && mode !== 'overwrite')
-        || isSavingWorkflow || saving.current || !isCurrentTeamContent(contentContext)
+        || saving.current || !isCurrentTeamContent(contentContext)
         || (workflowTemplateId && hydratedWorkflowIdRef.current !== workflowTemplateId)) {
         return null
       }
       if (!hasWorkflowToSave) {
         if (mode !== 'auto') {
-          setSaveError(i18n.t('testRunNeedsStep', { ns: 'workflows' }))
+          setFailure({ message: i18n.t('testRunNeedsStep', { ns: 'workflows' }), signature: workflowSignature })
         }
         return null
       }
 
-      setSaveError(null)
+      setFailure(null)
 
       // Validate step config + W11 canvas structure locally before any request.
       let payload
@@ -256,18 +256,17 @@ export const useWorkflowGraphIo = ({
       } catch (error) {
         lastFailedSignatureRef.current = workflowSignature
         const message = extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' }))
-        setSaveError(message)
+        setFailure({ message, signature: workflowSignature })
         if (mode !== 'auto' && error instanceof WorkflowCanvasStructureError && error.nodeId) {
           setSelectedNodeId(error.nodeId)
         }
         throw error
       }
 
-      let savedWorkflow
-      saving.current = true
+      let savedWorkflow: WorkflowTemplateRecord
       try {
-        savedWorkflow = workflowTemplateId
-          ? await updateWorkflowTemplate.mutateAsync({
+        const request = workflowTemplateId
+          ? updateWorkflowTemplate.mutateAsync({
               ...payload,
               workflowTemplateId,
               // "Keep mine" is a person's explicit overwrite, so it drops the
@@ -276,7 +275,9 @@ export const useWorkflowGraphIo = ({
                 ? { expectedVersion: expectedVersionRef.current }
                 : {}),
             })
-          : await createWorkflowTemplate.mutateAsync(payload)
+          : createWorkflowTemplate.mutateAsync(payload)
+        saving.current = { signature: workflowSignature, request }
+        savedWorkflow = await request
       } catch (error) {
         const code = (error as { code?: string }).code
         if (code === 'WORKFLOW_TEMPLATE_VERSION_CONFLICT') {
@@ -289,26 +290,45 @@ export const useWorkflowGraphIo = ({
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
         // in the designer's alert banner instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        setSaveError(extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })))
+        setFailure({
+          message: extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })),
+          signature: workflowSignature,
+          retryable: !!workflowTemplateId && mode !== 'overwrite' && expectedVersionRef.current !== null
+            && retryableWorkflowSave(error),
+        })
         // The banner owns this failure; the app-wide toast would repeat it.
         claimError(error)
         throw error
       } finally {
-        saving.current = false
+        saving.current = null
       }
       if (!isCurrentTeamContent(contentContext)) return null
+
+      // Reopening before a fresh GET completes must hydrate the accepted version.
+      queryClient.setQueryData<WorkflowTemplateRecord>(
+        workflowKeys.template(savedWorkflow.id, contentContext.generation),
+        (current) => current && current.version > savedWorkflow.version ? current : savedWorkflow,
+      )
+      if (!workflowTemplateId && !mounted.current) {
+        // Back flushed the last edit. A late Create owns only the submitted
+        // draft, never a newer one or the route the person has since opened.
+        if (draftKey && readStoredString(draftKey) === JSON.stringify({ connections, nodes, workflowName })) {
+          clearWorkflowDraft(undefined, contentContext)
+        }
+        return savedWorkflow
+      }
 
       expectedVersionRef.current = savedWorkflow.version
       lastFailedSignatureRef.current = null
       setVersionConflict(false)
-      setSaveError(null)
+      setFailure(null)
       lastSavedWorkflowSignatureRef.current = JSON.stringify({
         connections,
         nodes,
         workflowName: workflowName.trim(),
       })
-      lastStoredDraftSignatureRef.current = workflowSignature
-      clearWorkflowDraft(workflowTemplateId, contentContext)
+      if (workflowTemplateId) clearWorkflowDraft(workflowTemplateId, contentContext)
+      else clearNewDraft()
       setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
@@ -316,7 +336,6 @@ export const useWorkflowGraphIo = ({
         onCreated?.(savedWorkflow.id)
         setCreatedWorkflowId(savedWorkflow.id)
         restored(savedWorkflow.id)
-        queryClient.setQueryData(workflowKeys.template(savedWorkflow.id, contentContext.generation), savedWorkflow)
         void navigate(`/admin/automations/workflows/designer/${savedWorkflow.id}`, {
           replace: true,
           state: location.state ?? undefined,
@@ -328,9 +347,10 @@ export const useWorkflowGraphIo = ({
     [
       contentContext,
       connections,
+      clearNewDraft,
       createWorkflowTemplate,
+      draftKey,
       hasWorkflowToSave,
-      isSavingWorkflow,
       reloading,
       versionConflict,
       navigate,
@@ -348,15 +368,9 @@ export const useWorkflowGraphIo = ({
     ],
   )
 
-  useEffect(() => {
-    if (
-      saveError
-      && lastFailedSignatureRef.current
-      && workflowSignature !== lastFailedSignatureRef.current
-    ) {
-      setSaveError(null)
-    }
-  }, [saveError, workflowSignature])
+  // Autosave skips the rejected graph until it is explicitly retried. Keep
+  // its explanation available if an undo restores that exact edit.
+  const visibleFailure = failure?.signature && failure.signature !== workflowSignature ? null : failure
 
   useEffect(() => {
     if (!saveMessage) {
@@ -373,92 +387,59 @@ export const useWorkflowGraphIo = ({
   }, [saveMessage])
 
   useEffect(() => {
-    // A workflow always saves as it changes (a new one into its local draft
-    // until Create); only a drag in progress waits for the drop.
-    if (isDraggingNode) {
-      return
-    }
-
-    if (!workflowTemplateId) {
-      const isMeaningfulDraft =
-        nodes.length > 0 || workflowName.trim() !== DEFAULT_WORKFLOW_NAME
-
-      if (!isMeaningfulDraft) {
-        clearWorkflowDraft(workflowTemplateId, contentContext)
-        lastStoredDraftSignatureRef.current = workflowSignature
-        return
-      }
-
-      if (workflowSignature === lastStoredDraftSignatureRef.current) {
-        return
-      }
-
-      const timeoutId = window.setTimeout(() => {
-        storeWorkflowDraft(
-          {
-            connections,
-            nodes,
-            workflowName,
-          },
-          workflowTemplateId,
-          contentContext,
-        )
-        lastStoredDraftSignatureRef.current = workflowSignature
+    // Wait for the restored canvas, so the first empty render cannot clear it.
+    // Hand edits to the shared buffer immediately. It flushes on Back and pagehide.
+    if (!draftKey || restoredId !== 'draft' || isDraggingNode) return
+    const draft = { connections, nodes, workflowName }
+    if (JSON.stringify(readDraft()) === JSON.stringify(draft)) return
+    setDraft(draft)
+    if (isEmptyWorkflow(draft)) return
+    const timer = window.setTimeout(() => {
+      if (readStoredString(draftKey) === JSON.stringify(draft)) {
         setSaveMessage(i18n.t('draftCached', { ns: 'workflows' }))
-      }, 450)
-
-      return () => {
-        window.clearTimeout(timeoutId)
       }
-    }
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [connections, draftKey, isDraggingNode, nodes, readDraft, restoredId, setDraft, workflowName])
 
-    if (!hasUnsavedChanges) {
+  // Only saved templates go through the autosave queue. It flushes on exit
+  // and serialises later edits behind the version returned by the first save.
+  const ready = Boolean(workflowTemplateId && restoredId === workflowTemplateId
+    && hasWorkflowToSave && !isDraggingNode && !versionConflict && !reloading)
+  const pendingSignature = useRef<string | null>(null)
+  const { saveAfterRest, clearPending } = useAutosave<{ signature: string }>(async ({ signature }) => {
+    // A manual save before a test run also owns the current If-Match version.
+    if (saving.current) await saving.current.request
+    if (signature !== pendingSignature.current || signature === lastSavedWorkflowSignatureRef.current
+      || signature === lastFailedSignatureRef.current) return false
+    return Boolean(await persistWorkflow('auto'))
+  })
+  useEffect(() => {
+    const baseline = saving.current?.signature ?? lastSavedWorkflowSignatureRef.current
+    if (!ready || workflowSignature === baseline || workflowSignature === lastFailedSignatureRef.current) {
+      pendingSignature.current = null
+      clearPending()
       return
     }
-
-    if (workflowSignature === lastFailedSignatureRef.current) {
-      return
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      void persistWorkflow('auto').catch(() => undefined)
-    }, 700)
-
-    return () => {
-      window.clearTimeout(timeoutId)
-    }
-  }, [
-    contentContext,
-    connections,
-    hasUnsavedChanges,
-    isDraggingNode,
-    nodes,
-    persistWorkflow,
-    workflowName,
-    workflowSignature,
-    workflowTemplateId,
-  ])
+    pendingSignature.current = workflowSignature
+    saveAfterRest({ signature: workflowSignature }, 700)
+  }, [clearPending, isSavingWorkflow, ready, saveAfterRest, workflowSignature])
 
   // The two answers to a refused save. "Take theirs" drops this designer's
   // graph and rehydrates from the server; "keep mine" saves unconditionally.
   const refetch = template.refetch
   const takeTheirWorkflow = useCallback(async () => {
-    if (reloading || !isCurrentTeamContent(contentContext)) return
+    if (reloading || saving.current || !isCurrentTeamContent(contentContext)) return
     setReloading(true)
     const result = await refetch()
     if (!isCurrentTeamContent(contentContext)) return
     if (result.isError || !result.data || result.data.id !== workflowTemplateId) {
       setReloading(false)
-      setSaveError(i18n.t('loadWorkflowsError', { ns: 'workflows' }))
+      setFailure({ message: i18n.t('loadWorkflowsError', { ns: 'workflows' }) })
       return
     }
-    // Clear the guard only after a successful read. The version number and graph
-    // must move together, even if the refetch hit an identical cached response.
-    hydratedWorkflowIdRef.current = null
-    lastFailedSignatureRef.current = null
-    setSaveError(null)
-    setReload(current => current + 1)
-  }, [contentContext, refetch, reloading, workflowTemplateId])
+    adoptTemplate(result.data)
+  }, [adoptTemplate, contentContext, refetch, reloading, workflowTemplateId])
 
   const keepMyWorkflow = useCallback(
     () => persistWorkflow('overwrite').catch(() => undefined),
@@ -467,20 +448,20 @@ export const useWorkflowGraphIo = ({
 
   return {
     template,
-    reload,
+    retrySave: ready && visibleFailure?.retryable
+      ? () => { void persistWorkflow('manual').catch(() => undefined) } : undefined,
     reloading,
     restored: !workflowTemplateId || restoredId === workflowTemplateId,
     keepMyWorkflow,
     takeTheirWorkflow,
     versionConflict,
-    saveError,
+    saveError: visibleFailure?.message ?? null,
     saveMessage,
     workflowSignature,
     workflowTemplateId,
     isWorkflowTemplateLoading,
     hasWorkflowToSave,
     isSavingWorkflow,
-    handleBack,
     persistWorkflow,
   }
 }

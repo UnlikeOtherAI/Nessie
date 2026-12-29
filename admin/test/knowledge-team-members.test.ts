@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
+import type { MeResponse, MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
@@ -10,12 +10,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { teamKeys } from '../src/facades/team/keys.js'
 import { useTeamMembers } from '../src/facades/users/team-members.js'
+import { useKnowledgePeople } from '../src/components/features/knowledge/useKnowledgePeople.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 /**
- * On a sign-in-provider session the Knowledge Share and Space settings dialogs
- * list the team from `useTeamMembers`. `GET /api/v1/identity/team/members` answers one
+ * `GET /api/v1/identity/team/members` answers one
  * page of the provider's roster as `{ items, permissions }` (the roster
  * route's `relayPage`); read as `{ members }`, both dialogs listed nobody —
  * "No people available.", and "No matches" in the Share picker. This hands the
@@ -54,7 +54,7 @@ const Roster = () => {
   )
 }
 
-test('the sharing dialogs read the people out of the roster route’s answer', () => {
+test('the one-page team facade reads the people out of the roster route’s answer', () => {
   // `gcTime: Infinity` keeps a cache entry from arming a timer that would hold
   // the shared test process open.
   const queries = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
@@ -70,4 +70,21 @@ test('the sharing dialogs read the people out of the roster route’s answer', (
     markup,
     `<ul><li>Ada Owner:${ADA}</li><li>Maya Member:${MAYA}</li><li>Noor Newcomer:none</li></ul>`,
   )
+})
+
+test('document sharing and space access use the full selected team and only people with a grant id', () => {
+  const teamId = '00000000-0000-4000-8000-0000000000a3'
+  const queries = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
+  const me = { auth: { providerType: 'uoa' }, context: { teamId } } as MeResponse
+  queries.setQueryData(teamKeys.members, { ...routeAnswer, items: routeAnswer.items.slice(0, 1) })
+  queries.setQueryData(teamKeys.fullRoster('another-team', 'ACTIVE'), [{ displayName: 'Other team', userId: MAYA }])
+  queries.setQueryData(teamKeys.fullRoster(teamId, 'ACTIVE'), routeAnswer.items)
+  const People = () => {
+    const { people } = useKnowledgePeople(me, true)
+    return createElement('ul', null, people.map(person =>
+      createElement('li', { key: person.id }, `${person.name}:${person.id}`)))
+  }
+  const markup = renderToStaticMarkup(createElement(QueryClientProvider, { client: queries },
+    createElement(ApiClientProvider, { client }, createElement(People))))
+  assert.equal(markup, `<ul><li>Ada Owner:${ADA}</li><li>Maya Member:${MAYA}</li></ul>`)
 })

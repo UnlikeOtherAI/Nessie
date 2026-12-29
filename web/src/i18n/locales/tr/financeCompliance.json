@@ -37,6 +37,9 @@
       "<strong>İşletme birimi</strong>, <strong>Başlık</strong>, <strong>Yetkili kurum</strong> ve <strong>Vade tarihi</strong>’ni girin. <strong>Kategori</strong>, <strong>Dışa aktarma biçimi</strong> ve <strong>Periyot</strong>’u seçin; isterseniz notlar ekleyin.",
       "<strong>Hatırlatma günleri (virgülle ayrılmış)</strong> alanında 30, 14, 7, 3, 1 değerlerini bırakın ya da 0 ile 365 arasında en fazla 12 sayı girin.",
       "<strong>Son tarihi kaydet</strong>’i seçin."
+    ],
+    "after": [
+      "Nessie kaydı doğrulayamıyorsa yeniden denemeden önce listeyi kontrol edin. İptal ettiğinizde formdaki bilgiler ve uyarı silinir."
     ]
   },
   "adjust": {

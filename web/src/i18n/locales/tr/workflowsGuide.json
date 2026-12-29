@@ -27,21 +27,23 @@
     "title": "Bir iş akışı çizin",
     "steps": [
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>İş akışları</strong> bölümünü açın ve <strong>Yeni iş akışı</strong> seçeneğini seçin.",
-      "Üstteki alana bir ad verin.",
-      "Tuvalin solundaki kutucuklardan ilk adımı ekleyin ya da tuvale sağ tıklayın. Dokunmatik ekranda basılı tutun. Bir iş akışı genellikle bir tetikleyici adımıyla başlar.",
+      "Üstteki alana bir ad verin. İş akışını oluşturmadan çıkarsanız taslağınızı geri yüklemek için aynı ekipte ve aynı tarayıcıda yeni bir iş akışını tekrar açın.",
+      "Tuvalin solundaki kutucuklardan ilk adımı ekleyin ya da tuvale sağ tıklayın. Dokunmatik ekranda basılı tutun. Bir tetikleyiciyle başlamak için önce <strong>Tetikleyiciler</strong> seçeneğini, ardından tetikleyici türünü seçin.",
       "Önceki adımın çıktısındaki <strong>+</strong> ile sonraki adımı ekleyin. Yeni adım bundan sonra yerleşir ve bağlanır.",
-      "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun.",
-      "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder."
+      "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun. Bir geçidi düzenlerken koşulun numarasından ilgili sonucu ve kaldırma düğmesini belirleyebilirsiniz. Web’de Tab tuşuyla adımın adına gidin ve ayarlarını açmak için Enter veya Boşluk tuşuna basın.",
+      "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder. Düzenleyiciden çıktığınızda Nessie bekleyen değişiklikleri gönderir. Kaydederken bağlantı kesilirse iş akışını çalıştırmadan yeniden kaydetmeyi deneyebilirsiniz."
     ],
     "items": [
-      "<strong>Bağlantılar:</strong> bir adımın çıktısından bir sonraki adıma sürükleyin. Her adım tek bir zincirin parçası olmalıdır. Bir adımın bir çıkış bağlantısı vardır; yalnızca bir sınıflandırıcı her sonuç için bir tane taşır. Dallar yeniden birleşemez ve zincir döngüye giremez.",
+      "<strong>Bağlantılar:</strong> bir adımın çıktısından bir sonraki adıma sürükleyin. Web’de tıklayarak, dokunarak ya da Enter veya Boşluk tuşuna basarak önce çıkışı, ardından sonraki adımın girişini de seçebilirsiniz. İptal etmek için Esc tuşuna basın. Her adım tek bir zincirin parçası olmalıdır. Bir adımın bir çıkış bağlantısı vardır; yalnızca bir sınıflandırıcı her sonuç için bir tane taşır. Dallar yeniden birleşemez ve zincir döngüye giremez. Puanlamada ilk aralık her zaman 0’dan başlar. Bir aralık eklediğinizde yeni bir başlangıç değerine yer olan son aralık bölünür.",
       "<strong>Gezinme:</strong> <strong>Seç (V)</strong> adımları sürükler, <strong>Gezin (H)</strong> tuvali sürükler. <strong>Tüm adımları göster</strong> bütün iş akışını ekrana sığdırır.",
       "<strong>Adım kaldırma:</strong> adımı seçin ve <strong>Adımı kaldır</strong> seçeneğini seçin ya da Delete tuşuna basın. Geri alma olmadığı için Nessie önce sorar.",
       "<strong>Telefon uygulamalarında:</strong> bir adımı taşımak için sürükleyin. İki adımı bağlamak için ilk adımın çıkışına dokunun ve listeden sonrakini seçin."
     ],
     "after": [
-      "Siz düzenlerken başka biri aynı iş akışını kaydederse üst bilgide <strong>Bir başkası bu iş akışını kaydetti — tuvaliniz korunuyor</strong> yazısı çıkar. Kendi sürümünüzü kaydetmek için <strong>Benimkini koru</strong>, onlarınkini yüklemek için <strong>Onlarınkini al</strong> seçeneğini seçin.",
-      "Kişisel Asistanınızdan bir iş akışı taslağı hazırlamasını isteyip, ardından onu burada açabilirsiniz."
+      "Siz düzenlerken başka biri aynı iş akışını kaydederse üst bilgide <strong>Bir başkası bu iş akışını kaydetti — tuvaliniz korunuyor</strong> yazısı çıkar. Kendi sürümünüzü kaydetmek için <strong>Benimkini koru</strong>, onlarınkini yüklemek için <strong>Onlarınkini al</strong> seçeneğini seçin. Uyarıda iki seçenek de görünür. Değişikliklerinizi korursanız daha yeni sürümün üzerine yazılır. Kayıtlı bir iş akışı yüklenmezse adımlarını görmek için tekrar deneyin. Diğer kişinin sürümünü yüklediğinizde, kaydettiği iş akışı adı ve adımlar sizin değişikliklerinizin yerini alır.",
+      "Kişisel Asistanınızdan bir iş akışı taslağı hazırlamasını isteyip, ardından onu burada açabilirsiniz.",
+      "Web’de kaydedilemeyen bir değişikliği geri alıp yeniden uygularsanız Yeniden dene seçeneği tekrar görünür.",
+      "Web’de Nessie iş akışını oluştururken geri dönerseniz düzenleyici kapalı kalır. Sonraki değişiklikler taslağınızda saklanır."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "Bir sonucu bir adımdan diğerine aktarmak için <strong>Önceki adımın çıktısını kullan</strong> seçeneğini kullanın ya da bir alana <code>steps.STEP.output.result</code> gibi bir belirteci çift süslü parantez içinde yapıştırın. Çalıştırma yürütüldüğünde Nessie bunu doldurur.",
-      "İçe aktarılan iş akışları ayrıca bir <strong>Ortam başlat</strong> adımı da içerebilir."
+      "İçe aktarılan iş akışları ayrıca bir <strong>Ortam başlat</strong> adımı da içerebilir.",
+      "Dönüştürme adımında bir alanın değerini görmek için örnekten o alanı seçin. Tam yolu eklemek için kaynak alanını boş bırakın. Önceki bir adımın çıktısını kaynak olarak belirtirseniz yol o çıktıdan başlar."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "<strong>Bir seçenek seç</strong> için iki ila 16 sonuç adlandırın ve her birinin ne zaman seçileceğini yazın. Şüpheli yanıtları <strong>Emin değilim</strong> seçeneğine göndermek için <strong>En düşük güven (%)</strong> ayarlayın. 0 olduğunda en iyi tahmin her zaman alınır.",
       "<strong>Evet veya hayır</strong> için <strong>Evet olma oranı (%)</strong> ayarlayın ve yardımcı olacaksa neyin evet, neyin hayır sayılacağını yazın.",
       "<strong>Puan</strong> için en düşük seviyeden başlayarak iki ila on seviyeden oluşan bir <strong>Ölçek</strong> tanımlayın, ardından 0 ila 100 aralığını en fazla sekiz <strong>Aralık</strong>a bölün.",
-      "Her sonuç için <strong>Kendi yolunda devam et</strong> veya <strong>Burada dur</strong> seçin. En az biri devam etmelidir.",
+      "Her sonuç için <strong>Kendi yolunda devam et</strong> veya <strong>Burada dur</strong> seçin. En az biri devam etmelidir. Yeni seçenekler ve puan aralıkları için kullanımda olan adlar atlanır.",
       "Her sonucun kendi <strong>+</strong> düğmesiyle, her sonuçtan sonra adımlar ekleyin."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Başarısız veya engellenmiş bir çalıştırmayı düzeltin",
     "steps": [
-      "İş akışı listesinde <strong>Ne başarısız oldu?</strong> seçeneğini seçin ya da çalıştırmayı kurulumundan açın.",
+      "İş akışı listesinde <strong>Ne başarısız oldu?</strong> seçeneğini seçin ya da çalıştırmayı kurulumundan açın. Bir çalıştırma veya bilet planı bağlantısı açılmazsa yeniden deneyin. Çalıştırmayı kapattığınızda kimliği tarayıcı adresinden kaldırılır.",
       "Çalıştırmadaki ve başarısız olan adımdaki hatayı okuyun. <strong>Girdi</strong> ve <strong>Çıktı</strong>, adımın neyi aldığını ve neyi döndürdüğünü gösterir.",
       "Nedeni düzeltin, ardından <strong>Yeniden dene</strong> seçeneğini seçin. Nessie yeni bir çalıştırma başlatır ve bunun hangi çalıştırmanın yeniden denemesi olduğunu gösterir."
     ],
@@ -146,7 +149,8 @@
       "<strong>Atla</strong> bekleyen veya engellenmiş bir adımı geçer."
     ],
     "after": [
-      "Bu denetimler kuruluş sahipleri ve yöneticileri içindir. <strong>Bu iş akışı bir hizmet olarak çalışır. Bu ajan adımını çalıştırmak için bir kişinin iş akışını başlatması gerekir.</strong> yazısıyla başarısız olan bir çalıştırma otomatik başlatılmıştır: onu kendi izinlerinizle çalıştırmak için <strong>Çalıştırmayı başlat</strong> seçeneğini seçin."
+      "Bu denetimler kuruluş sahipleri ve yöneticileri içindir. <strong>Bu iş akışı bir hizmet olarak çalışır. Bu ajan adımını çalıştırmak için bir kişinin iş akışını başlatması gerekir.</strong> yazısıyla başarısız olan bir çalıştırma otomatik başlatılmıştır: onu kendi izinlerinizle çalıştırmak için <strong>Çalıştırmayı başlat</strong> seçeneğini seçin.",
+      "Çalıştırmayı duraklattığınızda veya iptal ettiğinizde onay düğmeleri kaybolur. Durumu kontrol etmek için <strong>Çalıştırmayı yenile</strong> seçeneğini seçin."
     ]
   },
   "transfer": {

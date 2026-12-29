@@ -63,15 +63,17 @@ internal fun AdvancedModelProfilesScreen(session: AdminSession) {
 
 private suspend fun readProfiles(session: AdminSession): AdvancedProfilesRead {
     val profiles = session.envelope("/api/v1/inference/routing-profiles").rows("data")
-    val models = try {
-        session.get("/api/v1/inference/tier-plan").rows("choices")
+    return AdvancedProfilesRead(profiles, readProfileModels(session))
+}
+
+private suspend fun readProfileModels(session: AdminSession): List<JSONObject>? =
+    try {
+        session.get("/api/v1/inference/tier-plan").takeUnless { it.isNull("choices") }?.rows("choices")
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {
         null
     }
-    return AdvancedProfilesRead(profiles, models)
-}
 
 @Composable
 private fun ProfileList(session: AdminSession, read: AdvancedProfilesRead, changed: () -> Unit) {
@@ -158,17 +160,23 @@ private fun ProfileEditor(
     val autosave = rememberAdvancedAutosave()
     var draft by remember { mutableStateOf(target.draft) }
     var stored by remember { mutableStateOf(target.draft) }
+    var revision by remember { mutableIntStateOf(0) }
     val saveFailed = session.adminText("aiModels.profiles.saveFailed")
 
     fun change(next: AdvancedProfileDraft, now: Boolean = false) {
         if (actions.busy != null) return
         draft = next
         val profile = target.profile ?: return
+        val editRevision = ++revision
         if (!next.complete) return autosave.forget()
         autosave.save(now, refused = {
+            // A newer incomplete draft must not offer Retry for the old values.
+            if (revision != editRevision) return@save autosave.forget()
             draft = stored
             autosave.refusal = advancedFailure(session, it, saveFailed)
         }) {
+            // Retry starts from the reverted form. Reapply only this edit.
+            if (revision == editRevision) draft = next
             session.patch("/api/v1/inference/routing-profiles/" + segment(profile.id), next.body(profile))
             stored = next
         }
@@ -238,12 +246,32 @@ private fun ProfileModel(
     change: (AdvancedProfileDraft) -> Unit,
 ) {
     var picking by remember { mutableStateOf(false) }
-    val name = modelName(models.orEmpty(), draft)
+    var recoveredModels by remember { mutableStateOf<List<JSONObject>?>(null) }
+    var retrying by remember { mutableStateOf(false) }
+    val choices = models ?: recoveredModels
+    val name = modelName(choices.orEmpty(), draft)
     if (target.profile != null && runsSeveral(target.profile)) {
         return AdvancedNotice(session.adminText("aiModels.profiles.editor.multiStage"), title = name)
     }
-    if (models == null) {
-        return AdvancedNotice(session.adminText("aiModels.plan.catalogueUnavailable"), tone = NessieTone.Warning)
+    if (choices == null) {
+        if (retrying) {
+            NessieSpinner()
+            LaunchedEffect(Unit) {
+                recoveredModels = readProfileModels(session)
+                retrying = false
+            }
+        } else {
+            val strings = LocalNessieStrings.current.copy(
+                retry = session.adminText("aiModels.profiles.editor.reloadModels"),
+            )
+            CompositionLocalProvider(LocalNessieStrings provides strings) {
+                NessieErrorState(
+                    session.adminText("aiModels.plan.catalogueUnavailable"),
+                    layout = NessieStateLayout.Inline, onRetry = { retrying = true },
+                )
+            }
+        }
+        return
     }
     NessieSection(
         title = session.adminText("aiModels.profiles.editor.model"),
@@ -256,7 +284,7 @@ private fun ProfileModel(
     }
     NessieSelectSheet(
         session.adminText("aiModels.profiles.editor.chooseModel"), picking, { picking = false },
-        models.map { NessieOption(AdvancedHosting.pair(it), AdvancedHosting.name(it)) },
+        choices.map { NessieOption(AdvancedHosting.pair(it), AdvancedHosting.name(it)) },
         session.adminText("aiModels.profiles.editor.noModelMatches"), draft.provider + "\n" + draft.model,
         { change(draft.copy(provider = it.substringBefore('\n'), model = it.substringAfter('\n'))) },
     )

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a channel’s people list",
+  "changes": [
+    "If the list fails to load in People or Add people, you can retry without losing your search. Add people also checks project membership before offering guests."
+  ]
+}

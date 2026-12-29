@@ -27,7 +27,7 @@
       "Under <strong>Projekt</strong> väljer du <strong>Nytt projekt</strong>.",
       "Ge det ett <strong>Namn</strong>.",
       "Välj dess <strong>Synlighet</strong>: <strong>Offentligt</strong> eller <strong>Skyddat</strong>. Du kan ändra det senare.",
-      "Välj <strong>Skapa projekt</strong>."
+      "Välj <strong>Skapa projekt</strong>. Fälten är låsta medan Nessie sparar. Om det inte går att spara kan du ändra det du har angett och försöka igen."
     ],
     "after": [
       "Det nya projektet har en tavla, <strong>Huvudtavla</strong>, med kolumnerna Att göra, Pågår, Granskning och Klar, och ärendetyperna Bugg, Funktion och Epic. Byt namn på eller ändra någon av dem; se <boards>Tavlor och ärenden</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Namn, beskrivning och bild",
     "text": [
-      "Ändra projektets <strong>Namn</strong>, <strong>Beskrivning</strong> eller <strong>Projektbild</strong> under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Menyn på projektets rad i <strong>Projekt</strong> öppnar samma sida med <strong>Projektinställningar</strong>. Ändringar sparas när du gör dem."
+      "Ändra projektets <strong>Namn</strong>, <strong>Beskrivning</strong> eller <strong>Projektbild</strong> under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Menyn på projektets rad i <strong>Projekt</strong> öppnar samma sida med <strong>Projektinställningar</strong>. Ändringar sparas när du gör dem.",
+      "På webben skickar <strong>Försök igen</strong> bara de projektändringar som ännu inte har sparats."
     ],
     "steps": [
       "Öppna projektets <strong>Inställningar</strong> → <strong>Allmänt</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arkivera ett projekt",
     "steps": [
-      "I <strong>Projekt</strong> öppnar du menyn på projektets rad.",
+      "I <strong>Projekt</strong> öppnar du menyn på projektets rad. Endast projektmedlemmar och organisationens administratörer kan arkivera eller återställa projektet.",
       "Välj <strong>Arkivera projekt</strong>, och bekräfta sedan med <strong>Arkivera projekt</strong>."
     ],
     "after": [
-      "Ett arkiverat projekt flyttas till <strong>Arkiverade projekt</strong> längst ner i listan. Allt i det kan fortfarande läsas, men ingen kan redigera det eller lägga till dokument, tavlor eller instrumentpaneler, och dess instrumentpaneler behåller den data de hade. För att återställa det, öppna menyn på dess rad där och välj <strong>Återställ</strong>."
+      "Ett arkiverat projekt flyttas till <strong>Arkiverade projekt</strong> längst ner i listan. Allt i det kan fortfarande läsas, men ingen kan redigera det eller lägga till dokument, tavlor eller instrumentpaneler, och dess instrumentpaneler behåller den data de hade. För att återställa det, öppna menyn på dess rad där och välj <strong>Återställ</strong>. När Nessie har bekräftat ändringen behöver du inte göra om den om projektlistan inte uppdateras."
     ]
   },
   "delete": {

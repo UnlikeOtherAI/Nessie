@@ -13,6 +13,9 @@ live are the same machinery, called by both kinds. The contract is
 
 ## A list that requires consent
 
+The [shared list picker](newsletter.md) waits for the contact lists before
+allowing creation. A failed read offers Retry and keeps the entered name.
+
 Writing in is not agreeing to marketing. A contact form fills only a list
 whose `consentRequired` is true (`comms_contact_lists.consent_required`): its
 own, made with the form, or another contact form's. Any other list is refused
@@ -102,6 +105,10 @@ again it lands there and changes nothing; a lapsed one, or a box never
 ticked, lands on `invalidPage`; a token that names nobody is `404`. A link
 checker's `HEAD` is told where it leads and confirms nothing. Nothing a
 contact form does ever records `declined`.
+
+The hosted receipt and confirmation name the email address, never the form title as a sender.
+An invalid confirmation links back to the same form by its title only while it accepts messages.
+The link carries no address or token and submitting a message remains a separate action.
 
 ## After a submit
 
@@ -205,6 +212,11 @@ read by the person, once, with no way back; `DELETE` it (the CRM is not
 touched). Forms are audited when created, changed and deleted, a submission
 when taken out (`comms.contact_form.*`) — by setting name, never by what
 anybody wrote.
+
+The web list hides previous matches when a search or filter changes, including
+the delay before a search is sent. Opening a message marks it read for the team.
+Delete confirmation belongs to that open message and ends when it closes.
+While deletion is pending the dialog stays open until the request resolves.
 
 Public (`CONTACT_FORM_PUBLIC_PATHS`): `GET /api/contact/forms/:id/public` and
 `/challenge`, `POST /api/contact/post`, `POST` and `GET

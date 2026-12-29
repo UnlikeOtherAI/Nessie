@@ -87,7 +87,7 @@
       "heading": "Collegare dimostra una macchina, e una persona la conferma",
       "twoSided": "Collegarsi è una prova a due lati. Nessie Computer chiede a Nessie un codice di abbinamento a otto cifre, valido dieci minuti e utilizzabile una sola volta; Nessie conserva solo ciò che serve a ritrovare quel tentativo. La scadenza del codice non disconnette un computer già associato.",
       "machine": "Sulla macchina, Nessie Computer genera una coppia di chiavi Ed25519, la conserva in un archivio protetto dal sistema operativo accessibile solo al proprietario, e scrive su disco la richiesta firmata esatta <em>prima</em> di fare qualsiasi chiamata di rete — così una risposta persa può essere ritentata con la stessa chiave preparata invece di collegarsi due volte in silenzio. Nessie conserva la chiave pubblica e la sua impronta. Non conserva mai la chiave privata.",
-      "confirm": "Apri <strong>Aggiungi un computer</strong> in <strong>Computers</strong>, o segui <strong>Apri Nessie per finire</strong> dall'app. Inserisci il codice e verifica il computer e il team mostrati prima di connettere.",
+      "confirm": "Apri <strong>Aggiungi un computer</strong> in <strong>Computers</strong>, o segui <strong>Apri Nessie per finire</strong> dall'app. Inserisci il codice e verifica il computer e il team mostrati prima di connettere. Se la condivisione non riesce, puoi riprovare senza selezionare di nuovo le persone. Quando ricolleghi il computer, i permessi esistenti restano invariati. Per modificarli, apri la scheda Persone nella pagina del computer.",
       "lostKey": "Una macchina che perde la propria chiave non può recuperare il proprio record. Viene disconnessa e ricollegata come nuovo computer. La rotazione della chiave, invece, è un’unica transazione firmata sia dalla vecchia chiave sia da quella nuova."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Trova i tuoi computer",
     "text": [
-      "Seleziona il tuo team, poi apri <strong>Admin</strong> › <strong>Computers</strong> o apri il menu del tuo avatar e scegli <strong>Your settings</strong> › <strong>Your computers</strong>. Se non hai connesso un computer, ti troverai nella scheda di installazione. Scegli <strong>Computers</strong> per vedere le macchine già condivise con te.",
-      "L'elenco mostra lo stato di ogni computer, quando è stato visto per l'ultima volta, come puoi usarlo e quante sessioni puoi aprire. <strong>Yours</strong> identifica una macchina che hai connesso. Un computer condiviso indica il suo proprietario, team o progetto dove hai accesso a quella informazione."
+      "Seleziona il tuo team, poi apri <strong>Admin</strong> › <strong>Computer</strong> oppure apri il menu del tuo avatar e scegli <strong>Le tue impostazioni</strong> › <strong>I tuoi computer</strong>. I computer condivisi con te compaiono sopra le istruzioni di configurazione. Se l’elenco non si carica, scegli <strong>Riprova</strong>.",
+      "L'elenco mostra lo stato di ogni computer, quando è stato visto per l'ultima volta, come puoi usarlo e quante sessioni puoi aprire. <strong>Yours</strong> identifica una macchina che hai connesso. Un computer condiviso indica il suo proprietario, team o progetto dove hai accesso a quella informazione. Il menu di condivisione appare solo se puoi gestire il computer."
     ],
     "items": [
-      "Apri una riga per <strong>Overview</strong>, lo stato di connessione del computer e ciò che può fare. Usa <strong>Sessions</strong> nell'intestazione per trovare le sessioni sui tuoi computer.",
+      "Apri una riga per vedere lo stato della connessione e le funzioni del computer in <strong>Panoramica</strong>. Nella pagina dell’elenco scegli <strong>Sessioni dei computer</strong> per vedere tutte le sessioni. Se le sessioni successive non vengono caricate, scegli <strong>Riprova</strong> per caricare la pagina mancante. Quando non ci sono altre pagine da caricare, il pulsante scompare e le sessioni caricate restano visibili.",
       "Per i computer di un progetto, apri <strong>Settings</strong> › <strong>Computers</strong> di quel progetto. Se una modifica locale di una cartella richiede la tua approvazione, usa <strong>Review edits</strong> sopra l'elenco.",
-      "<strong>Online</strong> significa che la macchina è connessa. Controlla <strong>People</strong> e <strong>Agents</strong> nella pagina del computer per l'accesso. Se la macchina è <strong>Offline</strong> o <strong>Turned off</strong>, segui <recovery>Get a computer back online</recovery>."
+      "<strong>Online</strong> significa che la macchina è connessa. Controlla <strong>People</strong> e <strong>Agents</strong> nella pagina del computer per l'accesso. Se la macchina è <strong>Offline</strong> o <strong>Turned off</strong>, segui <recovery>Get a computer back online</recovery>.",
+      "Se l’elenco delle sessioni è vuoto, chiedi a un agente con accesso al computer di avviare una sessione. Se Nessie è in attesa di T3 Code, lascia in esecuzione T3 Code e Nessie Computer. Se filtri per origine, il messaggio che indica l’assenza di sessioni riguarda solo quell’origine."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Apri il computer da <strong>Computer</strong>.",
       "Per rinominarlo, premi il nome in alto nella pagina, scrivi il nuovo nome e conferma. Solo gli amministratori del computer possono rinominarlo.",
       "Leggi <strong>In questo momento</strong> nella scheda <strong>Panoramica</strong>: lo stato del computer e quante sessioni sono in esecuzione. <strong>Vedi le sessioni</strong> le apre.",
-      "Leggi <strong>Impostato in Nessie</strong> per vedere il nome, <strong>Agenti che possono usarlo</strong> e <strong>Chi può usarlo</strong>. Gli amministratori possono cambiarli con <strong>Scegli gli agenti</strong> e <strong>Cambia</strong>.",
+      "Leggi <strong>Impostato in Nessie</strong> per vedere il nome, <strong>Agenti che possono usarlo</strong> e <strong>Chi può usarlo</strong>. Gli amministratori possono cambiarli con <strong>Scegli gli agenti</strong> e <strong>Cambia</strong>. Se le impostazioni di accesso non si caricano, scegli <strong>Riprova</strong> per vedere quali modifiche sono state salvate.",
       "Leggi la parte intitolata <strong>Impostato su</strong> seguita dal nome del computer, per ciò che è consentito sulla macchina stessa: <strong>Cartelle che gli agenti possono leggere</strong>, <strong>Programmi che gli agenti possono eseguire (strumenti da riga di comando)</strong>, <strong>App che gli agenti possono usare</strong> e <strong>IA in esecuzione su questo computer</strong>. Queste voci le modifichi in Nessie Computer su quella macchina, non in Nessie, e solo gli amministratori del computer vedono gli elenchi."
     ],
     "after": [
-      "In Nessie Desktop, il computer che stai usando offre anche <strong>Avvia o arresta Nessie Computer su questo dispositivo</strong>."
+      "In Nessie Desktop, il computer che stai usando offre anche <strong>Avvia o arresta Nessie Computer su questo dispositivo</strong>. Se lo stato non si carica, scegli <strong>Riprova</strong> per controllarlo senza ripetere l’azione."
     ]
   },
   "activity": {

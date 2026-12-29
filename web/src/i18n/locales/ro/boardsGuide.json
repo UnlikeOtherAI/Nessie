@@ -10,8 +10,9 @@
     "items": [
       "În <strong>Proiecte</strong>, extindeți un proiect și alegeți <strong>Tablouri</strong>. Fiecare panou este listat dedesubt; panoul implicit al proiectului se deschide primul.",
       "Pe telefon, deschideți proiectul; tablourile sunt o bandă în partea de sus a tabloului. Vedeți <phone>Tablouri și proiecte pe telefon</phone>.",
-      "<strong>Creați nou</strong> → <strong>Tichet</strong> adaugă un tichet la orice proiect și panou, de oriunde din aplicație.",
-      "Căutarea unui tichet după titlu îl deschide pe panoul său."
+      "<strong>Creați nou</strong> → <strong>Tichet</strong> apare dacă puteți adăuga tichete într-un proiect activ. Alegeți proiectul și panoul de oriunde din aplicație. Dacă una dintre liste nu se încarcă, încercați din nou fără a închide ciorna.",
+      "Căutarea unui tichet după titlu îl deschide pe panoul său.",
+      "Pe web, opțiunea <strong>Sarcină nouă</strong> apare după încărcarea unui panou în care puteți adăuga sarcini. Cardurile deschise din panou afișează mai întâi fila <strong>Detalii</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "În lista Proiecte, alegeți <strong>+</strong> lângă <strong>Tablouri</strong>. Puteți folosi și <strong>Configurați</strong> → <strong>Tablou nou…</strong> pe orice panou sau <strong>Tablou nou</strong> din <strong>Setări</strong> → <strong>Tablouri</strong> al proiectului.",
       "Dați-i un <strong>Nume</strong> și, dacă doriți, o pictogramă. Pictograma este modul în care apare panoul în lista Proiecte.",
-      "La <strong>Coloane</strong>, porniți cu coloanele implicite sau copiați coloanele altui panou.",
-      "Alegeți <strong>Creați tablou</strong>. Panoul nou se deschide."
+      "La <strong>Coloane</strong>, porniți cu coloanele implicite sau copiați coloanele altui panou activ din acest proiect.",
+      "Alegeți <strong>Creați tablou</strong>. Panoul nou se deschide. Câmpurile sunt blocate în timpul salvării. Dacă salvarea eșuează, puteți modifica datele introduse și încerca din nou."
     ]
   },
   "boardSettings": {
     "title": "Setările panoului",
     "text": [
-      "Deschideți un tablou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong>, <strong>Surse conectate</strong> și <strong>Partajare</strong>. Pe <strong>General</strong> redenumiți tabloul, schimbați pictograma și alegeți <strong>Setează ca implicit</strong> ca să fie tabloul la care se deschide proiectul.",
+      "Deschideți un tablou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong>, <strong>Surse conectate</strong> și <strong>Partajare</strong>. Pe <strong>General</strong> redenumiți tabloul, schimbați pictograma și alegeți <strong>Setează ca implicit</strong> ca să fie tabloul la care se deschide proiectul. Dacă setările nu se încarcă, încearcă să deschizi din nou același panou.",
+      "Numele unui tablou poate avea cel mult 120 de caractere, iar cel al unei coloane cel mult 80. Pe web, opriți-vă puțin din scris sau apăsați Enter pentru a salva noul nume. Dacă salvarea eșuează, alegeți <strong>Reîncercați</strong>. Pe iOS și Android, atingeți <strong>Salvați</strong>.",
       "Un invitat nu vede fila <strong>Partajare</strong>. Vedeți <share>Partajați un tablou cu altă echipă</share> pentru ce face acea filă."
     ]
   },
@@ -61,7 +63,7 @@
       "În <strong>Setările tabloului…</strong> → <strong>General</strong>, alegeți <strong>Ștergeți tabloul</strong> și decideți ce se întâmplă cu tichetele:"
     ],
     "items": [
-      "<strong>Arhivează tabloul</strong> păstrează panoul și tichetele lui ca arhivă doar pentru citire, sub <strong>Setări</strong> → <strong>Tablouri</strong> → <strong>Tablouri arhivate</strong>, și oprește sincronizarea și lucrul programat al acestuia.",
+      "<strong>Arhivează tabloul</strong> păstrează panoul și tichetele lui ca arhivă doar pentru citire, sub <strong>Setări</strong> → <strong>Tablouri</strong> → <strong>Tablouri arhivate</strong>, și oprește sincronizarea și lucrul programat al acestuia. Rezultatele căutării și linkurile salvate deschid tichetele de pe acest panou doar pentru citire.",
       "<strong>Mutați pe alt tablou</strong> mută fiecare tichet și fiecare sursă conectată pe panoul ales, păstrându-le stările, apoi șterge acest panou.",
       "<strong>Șterge toate tichetele</strong> șterge panoul și toate tichetele lui, cu comentarii cu tot, după o a doua confirmare. Problemele din GitHub, Jira, Linear sau Trello nu sunt atinse."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configurați</strong> → <strong>Carduri</strong>, <strong>Rânduri</strong> sau <strong>Listă</strong>. Carduri arată tichetele în coloanele lor. Rânduri arată câte o linie pentru fiecare card. Listă arată fiecare tichet într-o singură listă, cu tichetele fiecărui epic sub el; <strong>Restrânge tot</strong> și <strong>Extinde tot</strong> strâng sau desfac epicele.",
       "Filtrul de tip (<strong>Toate tipurile</strong>) arată un singur tip de tichet sau tichetele fără tip (<strong>Fără tip</strong>).",
-      "Filtrul de persoană desemnată (<strong>Toți responsabilii</strong>) arată <strong>Problemele mele</strong>, <strong>Neatribuit</strong> sau tichetele unei persoane ori ale unui agent.",
+      "Filtrul de persoană desemnată (<strong>Toți responsabilii</strong>) arată <strong>Problemele mele</strong>, <strong>Neatribuit</strong> sau tichetele unei persoane ori ale unui agent. Dacă niciun card nu corespunde ambelor filtre, poți elimina unul și îl poți păstra pe celălalt.",
       "<strong>Configurați</strong> → <strong>Afișați arhivate</strong> adaugă o ultimă coloană cu lucrul anulat, eșuat și arhivat."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Creați un tichet",
     "steps": [
-      "Pe panou, alegeți <strong>Sarcină nouă</strong>. De oriunde altundeva, folosiți <strong>Creați nou</strong> → <strong>Tichet</strong> și alegeți proiectul și panoul.",
-      "Scrieți un <strong>Titlu</strong>. Restul este opțional: un <strong>Fragment</strong>, o <strong>Descriere</strong> (lipiți sau trageți imagini în ea), <strong>Tip</strong>, <strong>Epic</strong>, <strong>Prioritate</strong>, <strong>Responsabil</strong>, <strong>Termen</strong>, <strong>Etichete</strong> și orice câmpuri personalizate.",
-      "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului."
+      "Pe panou, alegeți <strong>Sarcină nouă</strong>. De oriunde altundeva, folosiți <strong>Creați nou</strong> → <strong>Tichet</strong> și alegeți proiectul și panoul. Pe acest dispozitiv, Nessie reține alegerea dvs. separat pentru fiecare echipă.",
+      "Scrieți un <strong>Titlu</strong>. Restul este opțional: un <strong>Fragment</strong>, o <strong>Descriere</strong> (lipiți sau trageți imagini în ea), <strong>Tip</strong>, <strong>Epic</strong>, <strong>Prioritate</strong>, <strong>Responsabil</strong>, <strong>Termen</strong> și <strong>Etichete</strong>.",
+      "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului. Deschideți tichetul pentru a completa câmpurile personalizate sau pentru a-l muta în altă coloană."
     ],
     "after": [
-      "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare."
+      "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare. Cât timp Nessie creează tichetul, nu puteți modifica sau închide ciorna. Dacă Nessie nu poate confirma crearea tichetului, verificați panoul înainte de a încerca din nou pentru a evita un duplicat. Dacă se schimbă panoul, alegeți din nou etichetele, tipul și epicul.",
+      "Pe web, modificările tichetului se salvează automat. Dacă o modificare nu se salvează, alegeți <strong>Încearcă din nou</strong> înainte de a închide tichetul, chiar dacă alt câmp a fost salvat."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Comentarii</strong>: scrieți în caseta de jos și alegeți <strong>Publică</strong>. <strong>Atașează</strong> adaugă un fișier, fie ca document, fie ca atașament. Comentariile proprii pot fi editate sau șterse din meniul lor.",
       "<strong>Atașamente</strong>: <strong>Încărcați fișierul</strong>, sau trageți fișierele pe listă. Eliminarea unui fișier îl marchează ca eliminat, cu numele dvs. și un motiv opțional; el poate fi descărcat în continuare. Selectați un fișier ca să-l previzualizați; sunetul și clipurile video se redau în previzualizare.",
       "<strong>Documente</strong>: legați un document sau un dosar din Documente-ul proiectului, încărcați un fișier sau începeți o <strong>Notă nouă</strong> ori un <strong>Spreadsheet nou</strong> care aparține tichetului. Alegeți un document legat pentru a-l deschide în Documente, unde poate fi descărcat un fișier. Fiecare document legat listează apoi tichetul la <strong>Tichete asociate</strong>.",
-      "<strong>Etichete</strong>: alegeți etichete existente sau scrieți un nume nou și creați-l. <strong>Gestionați etichetele…</strong> deschide setările de etichete ale panoului.",
+      "<strong>Etichete</strong>: alegeți etichete existente sau scrieți un nume nou și creați-l. <strong>Gestionați etichetele…</strong> deschide setările de etichete ale panoului. La un tichet dintr-o sursă doar în citire, poți modifica numai etichetele Nessie.",
       "<strong>Activitate</strong>: a treia filă a tichetului listează ce s-a schimbat și cine a schimbat, de la cel mai recent, cât există tichetul. Dacă o schimbare numește ceva ce nu mai puteți deschide, lista se oprește acolo și spune asta."
     ]
   },
   "checklist": {
     "title": "Liste de verificare",
     "text": [
-      "O listă de verificare împarte un tichet în pași, fiecare cu loc pentru ceea ce s-a găsit. Persoanele și agenții care lucrează la tichet bifează pașii pe măsură ce îi parcurg."
+      "O listă de verificare împarte un tichet în pași, fiecare cu loc pentru ceea ce s-a găsit. Persoanele și agenții care lucrează la tichet bifează pașii pe măsură ce îi parcurg.",
+      "Dacă tichetul poate fi doar citit, nu puteți modifica lista de verificare. Dacă lista nu se încarcă, încercați din nou aici. Dacă nu reușiți să o creați, titlul rămâne în câmp.",
+      "Pe web, dacă textul unei liste de verificare sau al unei verificări nu se salvează, poți încerca din nou chiar și după ce bifezi o casetă. Poți corecta titlul unui pas nou înainte de a încerca din nou."
     ],
     "steps": [
       "Deschideți tichetul și alegeți fila <strong>Listă de verificare</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Verificările nu mută niciodată un tichet: îl puteți muta în Gata cu verificări nebifate. Alegerea unui link către un document deschide documentul în Documente, unde un fișier poate fi descărcat; un link nu oferă nimănui acces la un document pe care nu-l putea deschide până atunci.",
-      "Un flux de lucru este mai strict. Nu poate muta un tichet în Finalizat cât timp o evaluare nu este bifată, decât dacă acest lucru a fost permis în flux, cu un motiv, care se postează pe tichet. Evaluările care verifică site-ul live țin tichetul departe de Finalizat pentru toată lumea, până trec. <live>Verificarea live</live> explică cum se configurează acestea."
+      "Un flux de lucru este mai strict. Nu poate muta un tichet în Finalizat cât timp o evaluare nu este bifată, decât dacă acest lucru a fost permis în flux, cu un motiv, care se postează pe tichet. Evaluările care verifică site-ul live țin tichetul departe de Finalizat pentru toată lumea, până trec. <live>Verificarea live</live> explică cum se configurează acestea.",
+      "Dacă verificările nu se încarcă, alege Reîncearcă. Pe web, dacă nu poți adăuga o verificare, îi poți schimba titlul sau metoda înainte de a încerca din nou. Dacă nu poți salva un link pe web, redeschide editorul, corectează linkul și încearcă din nou."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Un tichet este finalizat când ajunge într-o coloană <strong>Gata</strong>.",
       "<strong>Configurați</strong> → <strong>Arhivează tot ce este gata</strong> sau <strong>Arhivează ce are peste o săptămână</strong> scoate tichetele finalizate din Gata. Ele rămân finalizate și reapar cu <strong>Afișați arhivate</strong>, unde <strong>Dezarhivează</strong> readuce unul.",
-      "<strong>Anulează sarcina</strong>, în partea de jos a unui tichet, îl scoate de pe panou. Un tichet anulat sau eșuat poate fi readus cu <strong>Restaurează</strong>."
+      "<strong>Anulează sarcina</strong>, în partea de jos a unui tichet, îl scoate de pe panou. Un tichet anulat sau eșuat poate fi readus cu <strong>Restaurează</strong>. Tichetele eșuate revin la starea „În curs”. Pentru a anula un tichet finalizat, mută-l mai întâi într-o coloană activă."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Un epic este un tichet care ține alte tichete de pe același panou, astfel încât o bucată mai mare de muncă poate fi urmărită ca una singură. Un tip este fie un tichet standard, fie un epic, ales la crearea tipului."
     ],
     "items": [
-      "Ca să puneți un tichet într-un epic, alegeți <strong>Epic</strong> din tichet sau trageți cardul lui peste cardul epicului.",
-      "Un epic arată <strong>Tichetele din acest epic</strong> și câte dintre ele sunt finalizate. <strong>Adăugați tichet</strong> creează unul nou în interiorul lui; <strong>Adăugați existent…</strong> aduce un tichet deja existent pe panou.",
-      "Un epic nu poate fi în interiorul altui epic."
+      "Ca să puneți un tichet într-un epic, alegeți <strong>Epic</strong> din tichet sau trageți cardul lui peste cardul epicului. Introdu cel puțin două caractere sau un număr de tichet, apoi alege din rezultatele noi.",
+      "Un epic arată <strong>Tichetele din acest epic</strong> și câte dintre ele sunt finalizate. <strong>Adăugați tichet</strong> creează unul nou în interiorul lui; <strong>Adăugați existent…</strong> aduce un tichet deja existent pe panou. Tichetele se încarcă în grupuri de câte 25. Dacă pagina următoare nu se încarcă, încercați din nou la sfârșitul listei. Pentru a muta un tichet în sus sau în jos, folosește săgețile de lângă el sau deschide meniul tichetului pe telefon.",
+      "Un epic nu poate fi în interiorul altui epic. Nu poți adăuga tichete la un epic eșuat, anulat sau arhivat."
     ]
   },
   "dependencies": {
     "title": "Dependențe",
     "text": [
-      "O dependență spune că un tichet așteaptă alt tichet. Un tichet poate depinde de mai multe altele și mai multe pot depinde de el, inclusiv între proiectele echipei dumneavoastră."
+      "O dependență spune că un tichet așteaptă alt tichet. Un tichet poate depinde de mai multe altele și mai multe pot depinde de el, inclusiv între proiectele echipei dumneavoastră.",
+      "Rezultatele căutării arată coloana de pe panou în care se află fiecare tichet sau starea acestuia dacă nu se află în nicio coloană. Dacă nu se poate adăuga o dependență, fereastra de căutare rămâne deschisă și afișează motivul."
     ],
     "steps": [
       "Deschideți tichetul și găsiți <strong>Depends on</strong>.",
-      "Alegeți <strong>Add dependency</strong>, căutați după titlu sau număr și selectați un tichet. Repetați pentru fiecare.",
+      "Alegeți <strong>Add dependency</strong>, căutați după titlu sau număr și selectați un tichet. Repetați pentru fiecare. Dacă nu reușește căutarea, încearcă din nou fără să rescrii textul.",
       "Pentru a elimina o dependență, alegeți <strong>Remove</strong> lângă ea (o cruce pe telefon)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etichete",
     "text": [
-      "Etichetele sunt marcaje pentru sortarea tichetelor: un magazin, un client, o echipă. Ele aparțin panoului. Le adăugați dintr-un tichet sau din <strong>Setările tabloului…</strong> → <strong>Etichete</strong> cu <strong>Etichetă nouă</strong>, unde fiecare poate fi redenumită, recolorată sau ștearsă."
+      "Etichetele sunt marcaje pentru sortarea tichetelor: un magazin, un client, o echipă. Ele aparțin panoului. Le adăugați dintr-un tichet sau din <strong>Setările tabloului…</strong> → <strong>Etichete</strong> cu <strong>Etichetă nouă</strong>, unde fiecare poate fi redenumită, recolorată sau ștearsă. Într-un tichet pe web, introduceți o parte din nume pentru a căuta printre etichetele panoului înainte de a crea una nouă. Dacă o etichetă din ciornă nu mai este disponibilă, eliminați-o înainte de a crea tichetul. Pe telefon, deschide etichetele tichetului și scrie numele primei etichete. Pe web, alege o etichetă sau apasă Enter pentru a crea una, apoi scrie numele următor. Lista se închide când treci la alt câmp."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Pentru o alegere, adăugați opțiunile. Activați <strong>Afișează pe card</strong> ca să vedeți valoarea pe panou."
     ],
     "after": [
-      "Tipul unui câmp nu se poate schimba după ce există; adăugați în schimb un câmp nou. Ștergerea unui câmp îi elimină valoarea din fiecare tichet al proiectului."
+      "Tipul unui câmp nu se poate schimba după ce există; adăugați în schimb un câmp nou. Ștergerea unui câmp îi elimină valoarea din fiecare tichet al proiectului. O opțiune retrasă rămâne vizibilă pe tichetele în care a fost salvată până când o ștergi sau o înlocuiești."
     ]
   },
   "agents": {

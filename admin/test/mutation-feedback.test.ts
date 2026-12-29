@@ -138,9 +138,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'facades/executors/useT3OrganizeSiteAgent.ts':
     'The page tool returns the typed refusal from mutateT3Session to its caller. The facade maps transport failures '
     + 'to not_sent or unknown, and the tool reports page_retired if the target went away.',
-  'components/features/comms/newsletter/SetupRows.tsx':
-    'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
-    + 'says the refusal under the control that made it.',
   'components/features/comms/newsletter/SubscriberAlertSettings.tsx':
     'Each preference write goes through SavedSelect (SavedFields.tsx), which catches a rejected save and shows '
     + 'the failure beside the select that made it.',
@@ -172,7 +169,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'pages/channels/ThreadInboxCard.tsx': REASON,
   'components/features/channels/workspace/ChannelConversationSurface.tsx':
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
-  'components/features/channels/workspace/useChannelTitleFavorite.ts': REASON,
   'components/features/channels/useDocumentStreamDialog.tsx':
     'Stop in the leave confirmation cancels every document being written and lets the navigation go, so a refused '
     + 'cancel has no screen left to say so on and relies on the app-wide MutationCache.onError toast, as it always '

@@ -45,6 +45,13 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
   const untitled = t('localT3.untitled')
   const sessions = query.data ? partitionT3Sessions(query.data, now) : null
   const known = knownT3ThreadGroups(sessions?.all ?? [], i18n.language)
+  // The menu lives outside the row. Retire it as soon as its row disappears
+  // or becomes read-only, even when a later Retry restores the same thread.
+  const target = subject?.target
+  if (target && 'executorId' in target && !sessions?.all.some(row =>
+    row.executorId === target.executorId && row.id === target.threadId && row.canOrganize)) {
+    setSubject(null)
+  }
 
   const count = (value: number): SidebarMenuCount =>
     ({ text: String(value), label: dev('t3Organize.count', { count: value }) })
@@ -152,9 +159,9 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
       unreadWhenCollapsed: needsYou(open),
     },
     id: DEV_T3_GROUP,
-    items: query.data ? { items: items(), status: 'ready' }
-      : query.isError ? { message: t('sessions.error'), onRetry: () => { void query.refetch() },
-          retryLabel: common('retry'), status: 'error' }
+    items: query.isError ? { items: hasRows ? items() : [], message: t('sessions.error'),
+      onRetry: () => { void query.refetch() }, retryLabel: common('retry'), status: 'error' }
+      : query.data ? { items: items(), status: 'ready' }
         : { label: t('sessions.loading'), status: 'loading' },
     privateContent: true,
   } : null

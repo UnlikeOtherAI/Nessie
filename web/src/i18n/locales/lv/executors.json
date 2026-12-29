@@ -87,7 +87,7 @@
       "heading": "Savienošana pierāda mašīnu, un persona to apstiprina",
       "twoSided": "Savienošana ir divpusējs pierādījums. Nessie Computer pieprasa no Nessie astoņu ciparu savienošanas kodu, kas darbojas desmit minūtes un strādā vienreiz; Nessie glabā tikai to, kas nepieciešams, lai atrastu šo mēģinājumu. Koda derīguma termiņa beigšanās nepārtrauc jau pārī savienota datora savienojumu.",
       "machine": "Mašīnā Nessie Computer ģenerē Ed25519 atslēgu pāri, glabā to aizsargātā, tikai īpašniekam pieejamā OS krātuvē un ieraksta precīzo parakstīto pieprasījumu diskā <em>pirms</em> jebkura tīkla izsaukuma — tātad pazudis atbildes ziņojums var tikt atkārtots ar to pašu sagatavoto atslēgu, nevis klusi savienojoties divreiz. Nessie glabā publisko atslēgu un tās pirkstu nospiedumu. Tā nekad neglabā privāto atslēgu.",
-      "confirm": "Atveriet <strong>Add a computer</strong> sadaļā <strong>Computers</strong> vai lietotnē izpildiet <strong>Open Nessie to finish</strong>. Ievadiet kodu un pirms savienošanas pārbaudiet parādīto datoru un komandu.",
+      "confirm": "Atveriet <strong>Add a computer</strong> sadaļā <strong>Computers</strong> vai lietotnē izpildiet <strong>Open Nessie to finish</strong>. Ievadiet kodu un pirms savienošanas pārbaudiet parādīto datoru un komandu. Ja kopīgošana neizdodas, varat mēģināt vēlreiz, neatlasot cilvēkus no jauna. Atkārtoti izveidojot savienojumu, esošās atļaujas tiek saglabātas. Lai tās mainītu, datora lapā atveriet cilni Personas.",
       "lostKey": "Mašīna, kas zaudē savu atslēgu, nevar atgūt savu ierakstu. Tā tiek atvienota un savienota atkal kā jauns dators. Atslēgas rotācija savukārt ir viena transakcija, ko paraksta gan vecā, gan jaunā atslēga."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Atrodiet savus datorus",
     "text": [
-      "Atlasiet komandu un pēc tam atveriet <strong>Admin</strong> › <strong>Computers</strong> vai atveriet avatāra izvēlni un izvēlieties <strong>Your settings</strong> › <strong>Your computers</strong>. Ja datoru vēl neesat pievienojis, nonāksiet instalēšanas cilnē. Izvēlieties <strong>Computers</strong>, lai redzētu ar jums kopīgotās mašīnas.",
-      "Sarakstā redzams katra datora statuss, pēdējās redzēšanas laiks, kā to varat izmantot un cik sesiju varat atvērt. <strong>Yours</strong> norāda jūsu pievienotu mašīnu. Koplietotā datorā redzams tā īpašnieks, komanda vai projekts, ja jums ir piekļuve šai informācijai."
+      "Atlasiet komandu un pēc tam atveriet <strong>Admin</strong> › <strong>Computers</strong> vai atveriet avatāra izvēlni un izvēlieties <strong>Your settings</strong> › <strong>Your computers</strong>. Datori, kurus citi ar jums kopīgojuši, redzami virs iestatīšanas norādījumiem. Ja saraksts netiek ielādēts, izvēlieties <strong>Mēģināt vēlreiz</strong>.",
+      "Sarakstā redzams katra datora statuss, pēdējās redzēšanas laiks, kā to varat izmantot un cik sesiju varat atvērt. <strong>Yours</strong> norāda jūsu pievienotu mašīnu. Koplietotā datorā redzams tā īpašnieks, komanda vai projekts, ja jums ir piekļuve šai informācijai. Koplietošanas izvēlne ir redzama tikai tad, ja jums ir tiesības pārvaldīt datoru."
     ],
     "items": [
-      "Atveriet rindu, lai redzētu <strong>Overview</strong>, datora savienojuma statusu un tā iespējas. Izmantojiet galvenes <strong>Sessions</strong>, lai atrastu sesijas visos savos datoros.",
+      "Atveriet rindu, lai sadaļā <strong>Overview</strong> skatītu savienojuma statusu un datora iespējas. Lai redzētu sesijas visos datoros, saraksta lapā izvēlieties <strong>Computer sessions</strong>. Ja neizdodas ielādēt papildu sesijas, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai ielādētu trūkstošo lapu. Ja nav jaunas ielādējamas lapas, poga pazūd, bet ielādētās sesijas joprojām ir redzamas.",
       "Projekta datoriem atveriet šī projekta <strong>Settings</strong> › <strong>Computers</strong>. Ja lokālās mapes maiņai nepieciešams jūsu apstiprinājums, virs saraksta izmantojiet <strong>Review edits</strong>.",
-      "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>."
+      "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>.",
+      "Ja sesiju saraksts ir tukšs, lūdziet aģentam, kuram ir piekļuve datoram, sākt sesiju. Ja Nessie gaida T3 Code, atstājiet T3 Code un Nessie Computer ieslēgtus. Ja izvēlaties avotu, paziņojums par sesiju neesamību attiecas tikai uz šo avotu."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Atveriet datoru no <strong>Computers</strong>.",
       "Lai to pārdēvētu, nospiediet nosaukumu lapas augšdaļā, ierakstiet jauno nosaukumu un apstipriniet. Pārdēvēt to var tikai datora administratori.",
       "Izlasiet <strong>Tieši tagad</strong> cilnē <strong>Pārskats</strong>: datora statusu un to, cik sesiju darbojas. <strong>Skatīt sesijas</strong> tās atver.",
-      "Izlasiet <strong>Iestatīts Nessie</strong>, lai redzētu nosaukumu, <strong>Aģenti, kas to var izmantot</strong> un <strong>Kas to var izmantot</strong>. Administratori tos var mainīt ar <strong>Izvēlēties aģentus</strong> un <strong>Change</strong>.",
+      "Izlasiet <strong>Iestatīts Nessie</strong>, lai redzētu nosaukumu, <strong>Aģenti, kas to var izmantot</strong> un <strong>Kas to var izmantot</strong>. Administratori tos var mainīt ar <strong>Izvēlēties aģentus</strong> un <strong>Change</strong>. Ja piekļuves iestatījumi netiek ielādēti, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai redzētu, kuras izmaiņas ir saglabātas.",
       "Izlasiet daļu ar virsrakstu <strong>Iestatīts uz</strong> un datora nosaukumu, lai redzētu, kas pašā mašīnā ir atļauts: <strong>Mapes, ko aģenti var lasīt</strong>, <strong>Programmas, ko aģenti var palaist (komandrindas rīki)</strong>, <strong>Lietotnes, ko aģenti var izmantot</strong> un <strong>MI, kas darbojas šajā datorā</strong>. Šos iestatījumus mainiet Nessie Computer tajā mašīnā, nevis Nessie, un sarakstus redz tikai datora administratori."
     ],
     "after": [
-      "Nessie Desktop datorā, ko izmantojat, ir arī <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>."
+      "Nessie Desktop datorā, ko izmantojat, ir arī <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>. Ja statusu neizdodas ielādēt, izvēlieties „<strong>Mēģināt vēlreiz</strong>“, lai to pārbaudītu, neatkārtojot darbību."
     ]
   },
   "activity": {

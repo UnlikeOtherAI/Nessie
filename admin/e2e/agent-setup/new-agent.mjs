@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 import {
   PREFERENCES,
@@ -250,15 +251,38 @@ const designer = async (harness) => {
   assert.notEqual(await slow.locator('#agent-role').inputValue(), 'Customer support', 'nothing more arrives after Stop')
   await harness.close(slow)
 
-  const refused = await harness.open('scenario=new&designer=no-credits')
-  await tellDesigner(refused)
-  const notice = refused.locator('#agent-creation-mode-tabpanel-create').getByTestId('billing-recovery')
-  await notice.waitFor({ timeout: SETTLE_MS })
-  await notice.getByText('There aren’t enough credits for the next reply.').waitFor()
-  await harness.shoot(refused, 'new-create-no-credits')
-  await refused.getByRole('button', { exact: true, name: 'Configure manually' }).click()
-  await expectEventually(() => creationMode(refused), 'configure', 'a refusal leaves the fields as the way on')
-  await harness.close(refused)
+  await designerCreditCases(harness)
+}
+
+/** Real Designer and shared recovery notice, with a synthetic 402 and capability read. */
+export const designerCreditCases = async (harness) => {
+  const copy = new URL('../../src/i18n/locales/en-GB/billing.json', import.meta.url)
+  const { recovery } = JSON.parse(await readFile(copy, 'utf8'))
+  for (const member of [false, true]) {
+    const page = await harness.open(`scenario=new&designer=no-credits&super=0${member ? '&billing=member' : ''}`)
+    await tellDesigner(page)
+    const create = page.locator('#agent-creation-mode-tabpanel-create')
+    const notice = create.getByTestId('billing-recovery')
+    await notice.getByText(recovery.creditsExhausted, { exact: true }).waitFor({ timeout: SETTLE_MS })
+    assert.equal(await notice.count(), 1)
+    const askAdmin = notice.getByText(recovery.member, { exact: true })
+    if (member) {
+      await askAdmin.waitFor()
+      assert.equal(await notice.getByRole('link').count(), 0)
+    } else {
+      const manage = notice.getByRole('link', { name: recovery.manage, exact: true })
+      await manage.waitFor()
+      assert.equal(await manage.getAttribute('href'), '/admin/billing')
+      assert.equal(await askAdmin.count(), 0)
+    }
+    await harness.shoot(page, member ? 'new-create-no-credits-member' : 'new-create-no-credits')
+    await create.getByRole('button', { exact: true, name: 'Configure manually' }).click()
+    await expectEventually(() => creationMode(page), 'configure', 'a refusal leaves the fields as the way on')
+    await page.locator('#agent-name').waitFor()
+    assert.equal((await fixtureState(page)).designerRequests.length, 1)
+    assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [])
+    await harness.close(page)
+  }
 }
 
 /** Case 5: this Nessie has no model for where the team's models may run. */
@@ -292,10 +316,61 @@ const withoutLevels = async (harness) => {
   await harness.close(admin)
 }
 
+export const restoredToolChoices = async (harness) => {
+  const page = await harness.open('scenario=new&mode=configure')
+  await page.locator('#agent-name').fill('Timetable reader')
+  await page.getByTestId('agent-capability-level-high').click()
+  await webSwitch(page).click()
+  await page.waitForFunction(() => Object.keys(localStorage).some((key) => {
+    if (!key.endsWith(':draft:agent-designer:new')) return false
+    const draft = JSON.parse(localStorage.getItem(key))
+    return draft.name === 'Timetable reader' && draft.tools.web_search === false
+  }))
+
+  const restored = new URL(page.url())
+  restored.searchParams.set('tools-error', 'once')
+  await page.goto(restored.href)
+  // ScreenHeader uses the blocking reason as the disabled action's accessible name.
+  const blocked = page.getByRole('button', { name: 'Tools could not be loaded.', exact: true })
+  const createButton = page.getByRole('button', { name: 'Create agent', exact: true })
+  const assertBlocked = async () => {
+    await blocked.waitFor()
+    assert.equal(await blocked.getAttribute('data-page-header-action'), 'create-agent')
+    assert.equal(await blocked.isDisabled(), true)
+    assert.equal(await createButton.count(), 0)
+    assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [])
+  }
+  await assertBlocked()
+  assert.equal(await page.locator('#agent-name').inputValue(), 'Timetable reader')
+  await chooseCreationMode(page, 'create')
+  await assertBlocked()
+  const retry = page.getByRole('button', { name: 'Retry', exact: true })
+  await retry.click()
+  await createButton.waitFor()
+  assert.equal(await createButton.isEnabled(), true)
+  assert.equal(await retry.count(), 0)
+  await chooseCreationMode(page, 'configure')
+  await webSwitch(page).waitFor()
+  assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
+  assert.deepEqual((await fixtureState(page)).toolReads, { builtins: 2, registry: 1 })
+  assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [], 'Retry only reads the missing tools')
+  await pressHeaderAction(page, 'Create agent')
+  assert.deepEqual(await waitForWrites(page, '/api/v1/agents', 1), [{
+    method: 'POST', path: '/api/v1/agents',
+    body: {
+      contextStrategy: 'standard', effort: 'medium', modelTier: 'high', name: 'Timetable reader',
+      role: 'assistant', speakingStyle: null, thinking: null, todosEnabled: false,
+      toolPolicy: WEB_TOOLS_OFF, visibility: 'team', voiceName: null,
+    },
+  }])
+  await harness.close(page)
+}
+
 export const newAgentCases = async (harness) => {
   await landing(harness)
   await cards(harness)
   await create(harness)
+  await restoredToolChoices(harness)
   await designer(harness)
   await withoutLevels(harness)
 }

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Bülten</strong>’in dört satırı vardır: <strong>Kampanyalar</strong>, <strong>Performans</strong>, <strong>Kayıt formları</strong> ve <strong>Ayarlar</strong>.",
       "Hazır tasarımlar <strong>Yeni kampanya</strong> › <strong>Başlangıç noktası</strong> › <strong>Tasarımlar</strong> yolundan, henüz e-postası olmayan bir taslakta ise <strong>E-postayı yaz</strong>’dan açılır.",
-      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İletişim formları</strong>, insanların size yazdığı formları tutar.",
-      "Bir kişi listesini açın ve <strong>Bu listeye bülten gönder</strong> ya da <strong>Bu liste için kayıt formu</strong>’na basın; liste zaten seçilmiş olur."
+      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İletişim formları</strong>, insanların size yazdığı formları tutar. Bir formu veya kampanyayı listeden açtıysanız o listeye dönmek için üstteki geri düğmesini kullanın.",
+      "Bir kişi listesini açın ve <strong>Bu listeye bülten gönder</strong> ya da <strong>Bu liste için kayıt formu</strong>’na basın; liste zaten seçilmiş olur. Kişi listeleri yüklenmezse pencereyi kapatmadan yeniden deneyin. Girdiğiniz ad alanda kalır."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "<strong>Bu tasarımı kullan</strong>’a basın. Kampanyaya döndüğünüzde <strong>Kampanya oluştur</strong> ya da <strong>Düzenleyiciyi aç</strong>’a basın."
     ],
     "after": [
-      "Tasarım, seçtiğiniz renkler, yazı tipleri ve resimlerle kampanyanın e-postası olur. Ayrıca bir konu ve önizleme metni de getirir; bunları kampanya sayfasında değiştirirsiniz. Taslakta yalnızca henüz yazmadıklarınızı doldurur. Kampanyayı oluşturmadan önce yeniden seçmek için <strong>Başka bir tasarım seç</strong>’e basın."
+      "Tasarım, seçtiğiniz renkler, yazı tipleri ve resimlerle kampanyanın e-postası olur. Ayrıca bir konu ve önizleme metni de getirir; bunları kampanya sayfasında değiştirirsiniz. Taslakta yalnızca henüz yazmadıklarınızı doldurur. Kampanyayı oluşturmadan önce yeniden seçmek için <strong>Başka bir tasarım seç</strong>’e basın.",
+      "Bir e-postayı yeniden kullanmak için önceki bir kampanyayı seçin. Bir tasarımla başlıyorsanız düzenleme yapmadan önce Nessie’nin konuyu ve önizleme metnini kaydetmesini bekleyin."
     ],
     "figure": {
       "alt": "Tasarımlar penceresi; sektör satırında Yiyecek ve içecek seçili, kafe resimleriyle dört bülten tasarımı gösteriliyor.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Sektörünüz</strong>: kendi resimlerinizi kullanana kadar tasarımlar bu sektörün resimleriyle gösterilir.",
-      "<strong>Sayfalarınız</strong>: web siteniz, e-posta adresiniz ve sosyal medya sayfalarınız. Her tasarımdaki sosyal simgeler buraya gider. Her biri için <strong>Sayfa ekle</strong>’ye basın.",
+      "<strong>Sayfalarınız</strong>: web siteniz, e-posta adresiniz ve sosyal medya sayfalarınız. Her tasarımdaki sosyal simgeler buraya gider. Her biri için <strong>Sayfa ekle</strong>’ye basın. Web sürümünde eksik bir adres kayıtlı bağlantıyı değiştirmez. Bağlantıyı silmek için kaldırma düğmesini kullanın.",
       "<strong>Resimleriniz</strong>: bir tasarımın sahip olduğu her yer için kendi resminiz; örneğin ana sahne, afiş ya da bir kişi. Boş bırakılan yerde sektörünüzden bir resim gösterilir. Resimleriniz resim klasöründen gelir, bu yüzden önce <strong>Ayarlar</strong> › <strong>Resimler</strong> altından o klasörü seçin."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Ekibiniz için bir <strong>Ad</strong> verin, <strong>Gönderilecek</strong> kişileri seçin ve <strong>Başlangıç noktası</strong> altında bir tasarım, bir düzen, şablonlarınızdan biri ya da geçmiş bir kampanya seçin. <strong>Kampanya oluştur</strong>’a basın.",
       "Kampanya sayfası, <strong>Göndermeden önce kontrol et</strong> altında hâlâ gerekenleri listeler. <strong>Kimden</strong> adresini seçin, yanındaki gönderen <strong>Ad</strong>ını doldurun ve <strong>Konu</strong> ile <strong>Önizleme metni</strong> alanlarını yazın. <strong>Gönder…</strong> ad doldurulana kadar kullanılamaz kalır.",
       "<strong>E-postayı yaz</strong>’a basın. Düzenleyici açılır.",
-      "Soldaki listeden blokları ekleyin ve yazı tiplerini ve renkleri <strong>E-posta stili</strong> altında ayarlayın. Çalıştıkça kaydeder. Geri dönmek için <strong>Bitti</strong>’ye basın.",
-      "<strong>Gelen kutuma test gönder</strong>’e basın ve e-postayı bir alıcının göreceği gibi okuyun.",
+      "Soldaki listeden blokları ekleyin ve yazı tiplerini ve renkleri <strong>E-posta stili</strong> altında ayarlayın. Çalıştıkça kaydeder. Geri dönmek için <strong>Bitti</strong>’ye basın. Kaydetme işlemi başarısız olursa tekrar deneyebilmeniz için düzenleyici açık kalır.",
+      "Deneme e-postası göndermeden, bülteni göndermeden veya gönderimi planlamadan önce değişikliklerin kaydedilmesini bekleyin. Kaydetme başarısız olursa tekrar deneyin veya değişikliği geri alın. <strong>Gelen kutuma test gönder</strong>’e basın ve e-postayı bir alıcının göreceği gibi okuyun.",
       "<strong>Gönder…</strong>’e basın. Nessie listeyi okur ve kimin dışarıda bırakıldığını ve nedenini söyler. <strong>… kişiye gönder</strong>’e basın ya da bir saat seçmek için <strong>Zamanla…</strong>’yı kullanın."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Bir kampanyanın nasıl gittiğini görün",
     "text": [
       "Gönderilmiş bir kampanyayı açın. <strong>Genel bakış</strong>, kaç kişinin açtığını, tıkladığını, aboneliğini iptal ettiğini ve geri döndüğünü; her birini ortalamanıza karşı, ilk 24 saati, hangi bağlantıların tıklandığını ve insanların neden ayrıldığını gösterir. <strong>Alıcılar</strong>, her kişiyi ve ne yaptığını listeler; <strong>Göster</strong> ise örneğin açmayan herkesi görecek şekilde daraltır.",
-      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır.",
-      "Teslimat ayrıntılarını incelemek veya kişi kaydını açmak için alıcının satırını genişletin.",
+      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır. Teslim edilen e-postalar içinde açılma oranı en yüksek olan kampanyalar önce gösterilir. Ortalama oranlar hesaplanırken en az bir e-postası teslim edilen her kampanya eşit ağırlığa sahiptir.",
+      "Teslimat ayrıntılarını incelemek veya kişi kaydını açmak için alıcının satırını genişletin. Web sürümünde yeni bir arama başlattığınızda veya bir filtreyi değiştirdiğinizde önceki sonuçlar hemen kaybolur.",
       "Planlanmış bir kampanyayı açıp alıcıları kontrol edin ve kendinize bir deneme e-postası gönderin. Takibi kimin yapacağını görmek için ilk rapordan yeniden gönderilen bir kampanyayı açın."
     ],
     "figure": {
@@ -181,19 +182,19 @@
       "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın."
     ],
     "after": [
-      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir.",
+      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir. Onay bağlantısının süresi dolarsa ziyaretçiler, form hâlâ yanıt kabul ediyorsa başlığını seçerek formu yeniden açabilir.",
       "Neden engellendiğini görmek için engellenen kaydı genişletin."
     ]
   },
   "subscriberAlerts": {
-    "title": "Get alerts for yeni subscribers",
+    "title": "Yeni aboneler için bildirim alın",
     "steps": [
-      "Açın <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>ayarlar</strong> ve find <strong>yeni subscriber alerts</strong>.",
-      "Under <strong>Tell me by</strong>, choose <strong>mesaj içinde Nessie</strong>, <strong>e-posta</strong> veya <strong>Do not alert me</strong>. Bu olur sizin preference for selected ekip. Alerts count kişiler after they confirm their address.",
-      "Kullanın <strong>Nasıl often</strong> içiçinde choose individual alerts veya bir digest. İçiçinde bir mesaj içinde Nessie, use <strong>mesaj şuradan</strong> içiçinde choose sizin Personal Assistant veya another ajan siz ebilir chat ile içinde this ekip."
+      "<strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> bölümünü açın ve <strong>New subscriber alerts</strong> ayarını bulun.",
+      "<strong>Tell me by</strong> altında <strong>Message in Nessie</strong>, <strong>Email</strong> veya <strong>Do not alert me</strong> seçeneğini belirleyin. Bu tercih yalnızca seçili ekip için geçerlidir. Yeni aboneler adreslerini doğruladıktan sonra bildirimlere dahil edilir.",
+      "<strong>How often</strong> altında ayrı ayrı bildirim almayı veya özet almayı seçin. Nessie içinde mesaj almak için <strong>Message from</strong> altında kişisel asistanınızı veya bu ekipte sohbet edebildiğiniz başka bir ajanı seçin."
     ],
     "after": [
-      "Eğer sizin chosen ajan becomes unavailable, select bir kullanılabilir ajan içiçinde resume mesajlar. e-posta alerts wait for bir connected ekip mailbox ve resume automatically when one olur kullanılabilir."
+      "Seçtiğiniz ajan artık kullanılamıyorsa yeniden mesaj almak için başka bir ajan seçin. Başka bir ajan seçmeden de e-postaya geçebilir veya bildirimleri kapatabilirsiniz. Ekibin bağlı bir posta kutusu kullanılabilir olduğunda e-posta bildirimleri otomatik olarak devam eder."
     ]
   },
   "contact": {

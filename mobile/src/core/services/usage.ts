@@ -1,5 +1,5 @@
 import {
-  attachProductUsage, ProductUsage, USAGE_AREAS, USAGE_ENDPOINTS, type UsageArea, type UsageBatch,
+  attachProductUsage, ProductUsage, UsagePreference, USAGE_AREAS, USAGE_ENDPOINTS, type UsageArea, type UsageBatch,
 } from '../../../../admin/src/lib/product-usage'
 import type { CoreService, CoreServiceContext } from '../contract'
 import { pathnameOf } from '../navigation/address'
@@ -46,14 +46,23 @@ const dateOf = (time: number): string => {
  * saved Off has to be respected.
  */
 export class UsageCounter {
-  private core: Pick<AppCore, 'navigation'> | null = null
-  private saved: string | null = null
+  private core: Pick<AppCore, 'navigation' | 'chrome'> | null = null
+  private saved: string | undefined
+  private readonly choice: UsagePreference
   private loading: Promise<void> | undefined
 
-  constructor(private readonly parts: Parts) {}
+  constructor(private readonly parts: Parts) {
+    this.choice = new UsagePreference(() => {
+      if (this.saved === undefined) throw new Error('The sharing choice was not read.')
+      return this.saved
+    }, async value => {
+      await parts.storage.setItem(keyFor(parts.endpoint), value)
+      this.saved = value
+    })
+  }
 
   /** Called before anybody can sign in, while the storage still says whether an earlier version ran here. */
-  attach(core: Pick<AppCore, 'navigation'>): void {
+  attach(core: Pick<AppCore, 'navigation' | 'chrome'>): void {
     this.core = core
     if (USAGE_ENDPOINTS.some(endpoint => endpoint === this.parts.endpoint)) this.loading = this.load()
   }
@@ -67,30 +76,29 @@ export class UsageCounter {
     const { endpoint, olderKey, report, storage } = this.parts
     try {
       const [saved, older] = await Promise.all([storage.getItem(keyFor(endpoint)), storage.getItem(olderKey)])
-      if (this.saved !== null) return
-      if (saved === null) this.write(JSON.stringify({ version: 1, enabled: older === null, day: '' }))
+      if (saved === null) await this.choice.save(JSON.stringify({ version: 1, enabled: older === null, day: '' }))
       else this.saved = saved
     } catch (error) {
       report(error)
-      // Without a readable choice nothing is counted. The next start of the app reads it again.
-      this.saved ??= ''
     }
   }
 
-  private write(value: string): void {
-    this.saved = value
-    this.parts.storage.setItem(keyFor(this.parts.endpoint), value).catch(this.parts.report)
-  }
-
-  private count(core: Pick<AppCore, 'navigation'>, context: CoreServiceContext, loading: Promise<void>): () => void {
+  private count(
+    core: Pick<AppCore, 'navigation' | 'chrome'>, context: CoreServiceContext, loading: Promise<void>,
+  ): () => void {
     const { clock, inFront } = this.parts.front
     const owner = new ProductUsage({
       endpoint: this.parts.endpoint, platform: this.parts.platform, send: this.parts.send,
       now: () => clock.now(), today: () => dateOf(clock.now()),
-      storage: { read: () => this.saved, write: value => this.write(value) },
+      storage: this.choice,
     })
     // Shared modules find the counter here, and Your settings holds its switch.
     attachProductUsage(owner)
+    const unsubscribeChoice = owner.subscribe(() => {
+      const { enabled, saveError, saving } = owner.getSnapshot()
+      if (saving !== null) core.chrome.showProductCounts(saving ? 'saving-on' : 'saving-off')
+      else core.chrome.showProductCounts(saveError ? 'failed' : enabled ? 'on' : 'off')
+    })
     let ended = false
     void loading.then(() => { if (!ended) owner.restore() })
 
@@ -119,6 +127,8 @@ export class UsageCounter {
     return () => {
       ended = true
       for (const stop of stops) stop()
+      unsubscribeChoice()
+      core.chrome.showProductCounts('')
       attachProductUsage(null)
       owner.dispose()
     }

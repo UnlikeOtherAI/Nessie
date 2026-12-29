@@ -17,7 +17,7 @@
       "Liostaítear duit gach Mac nó ríomhaire Windows ar a bhfuil tú sínithe isteach in Nessie, agus gach brabhsálaí Kelpie atá sínithe isteach lena chuntas. Ní fheiceann ach tusa an liosta."
     ],
     "steps": [
-      "Oscail <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Brabhsálaithe</strong>. Ó <strong>Roghnaigh brabhsálaí</strong>, is féidir leat brú ar <strong>Bainistigh do bhrabhsálaithe</strong> freisin.",
+      "Oscail <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Brabhsálaithe</strong>. Ó <strong>Roghnaigh brabhsálaí</strong>, is féidir leat brú ar <strong>Bainistigh do bhrabhsálaithe</strong> freisin. Mura lódálann liosta na mbrabhsálaithe nó an ghníomhaíocht, roghnaigh <strong>Bain triail eile as</strong>. Déantar an liosta a athnuachan gan aon ghníomh a dhéanamh arís.",
       "Faoi <strong>Do bhrabhsálaithe</strong>, brúigh <strong>Dícheangail</strong> ar thaobh brabhsálaí nach dteastaíonn uait a thuilleadh go n-úsáidfeadh Nessie é, agus deimhnigh. Stopann sé ag glacadh le hobair ó Nessie, agus stopfar an obair atá ar siúl cheana féin ann.",
       "Chun go n-oibreoidh sé arís, brúigh <strong>Ceadaigh nasc</strong>. Taispeántar as líne é go dtí go ndéanann an ríomhaire sin nasc arís.",
       "Faoi <strong>Do ghníomhaíocht brabhsálaí</strong>, seiceáil cad a rinne do bhrabhsálaithe sa fhoireann ina bhfuil tú, agus brúigh <strong>Stop</strong> ar thaobh na hoibre atá fós ar siúl."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Sula n-úsáideann tú an brabhsálaí sa néal",
     "steps": [
-      "Socraíonn superuser Nessie an cuntas comhroinnte Browserbase faoi <strong>Super users → Cloud browsers</strong>. Soláthraíonn Nessie an cuntas sin, mar sin ní nascann tú ceann ar bith agus ní theastaíonn eochair API uait. Seiceáil do chothromas réamhíoctha faoi <strong>Credits and billing</strong>. Cuirtear am brabhsálaí i rith ar gach nóiméad tosaithe, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an fo-scríbhinn mhíosúil shocraithe.",
+      "Socraíonn superuser Nessie an cuntas comhroinnte Browserbase faoi <strong>Super users → Cloud browsers</strong>. Soláthraíonn Nessie an cuntas sin, mar sin ní nascann tú ceann ar bith agus ní theastaíonn eochair API uait. Seiceáil do chothromas réamhíoctha faoi <strong>Credits and billing</strong>. Cuirtear am brabhsálaí i rith ar gach nóiméad tosaithe, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an fo-scríbhinn mhíosúil shocraithe. Léiríonn foirm shocraithe an tsárúsáideora má tá eochair API nó aitheantas tionscadail ar iarraidh.",
       "Má deir an brabhsálaí gur gá aird a thabhairt ar an mbilleáil, roghnaigh <strong>Oscail Billeáil</strong> nó déan teagmháil le riarthóir d’eagraíochta.",
       "Cas air <strong>Brabhsálaí</strong> faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire chun brabhsáil íoctha sa scamall a cheadú.",
       "Logáil isteach uair amháin sna cuntais ba chóir don ghníomhaire a úsáid, mar a dhéantar cur síos air faoi <signIn>Logálacha isteach agus pasfhocail</signIn>."

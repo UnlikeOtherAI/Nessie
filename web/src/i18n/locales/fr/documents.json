@@ -27,7 +27,8 @@
         "<strong>Liste</strong> — un dossier à la fois, avec la date de modification, la taille et le type de chaque élément."
       ],
       "after": [
-        "Dans l’arborescence des documents ou le menu <strong>Docs</strong> d’un projet, cliquez une fois sur un document ou touchez-le une fois pour l’ouvrir.",
+        "Dans l’arborescence des documents ou le menu <strong>Docs</strong> d’un projet, cliquez une fois sur un document ou touchez-le une fois pour l’ouvrir. Sélectionnez un dossier au-dessus du titre du document pour voir son contenu.",
+        "Faites un clic droit ou un appui prolongé sur un dossier de la première colonne pour ouvrir son menu. Pour actualiser la colonne, faites un clic droit dans une zone vide de celle-ci.",
         "<strong>Trier</strong> ordonne un dossier par nom, date de modification, date de création, taille ou type. La bande en bas compte les éléments du dossier et indique la part de l’espace de stockage de votre organisation qui est utilisée."
       ]
     },
@@ -49,7 +50,7 @@
         "Lisez les détails. Appuyez sur le chemin à côté de <strong>Où</strong> pour aller à ce dossier, ou appuyez sur <strong>Partager</strong> pour modifier qui y a accès."
       ],
       "items": [
-        "<strong>Type</strong>, <strong>Taille</strong>, <strong>Créée</strong> et <strong>Modifié</strong> décrivent l’élément. Un dossier affiche aussi ce qu’il <strong>Contient</strong>.",
+        "<strong>Type</strong>, <strong>Taille</strong>, <strong>Créée</strong> et <strong>Modifié</strong> décrivent l’élément. Un dossier affiche aussi ce qu’il <strong>Contient</strong>. Si le dossier est lié à un ticket, vous pouvez ouvrir le ticket ici.",
         "<strong>Sur le disque</strong> apparaît lorsque l’élément occupe plus d’espace que sa taille, par exemple parce que des versions antérieures sont conservées.",
         "<strong>Partage</strong> indique en clair qui peut le voir.",
         "<strong>Recherche</strong> affiche <strong>Consultable</strong>, <strong>Indexation…</strong> ou <strong>Préparation de la recherche…</strong>. Pour un dossier, il compte ce qui est consultable, ce qui est encore en cours d’indexation et ce qui n’est pas indexé.",
@@ -61,7 +62,7 @@
       "title": "Récents, Partagés avec moi, Mes Documents, Tableaux, Agents et espaces",
       "items": [
         "<strong>Récents</strong> — ce que vous et votre équipe avez modifié le plus récemment, du plus nouveau au plus ancien.",
-        "<strong>Partagés avec moi</strong> — les documents que d’autres personnes ont partagés directement avec vous. Le nombre à côté les compte.",
+        "<strong>Partagés avec moi</strong> — les documents que d’autres personnes ont partagés directement avec vous. Le nombre à côté les compte. Dans Récents et Partagés avec moi, faites un clic droit ou un appui prolongé sur un élément pour voir les actions disponibles et consulter l’historique des versions sans quitter la liste.",
         "<strong>Mes Documents</strong> — vos propres documents. Vous seul les voyez, ainsi que les personnes avec lesquelles vous les partagez.",
         "<strong>Tableaux</strong> — les listes de votre équipe, avec une colonne pour chaque information, séparées des dossiers. Voir <tables>tableaux</tables>.",
         "<strong>Projets</strong> — un dossier pour chaque projet auquel vous appartenez. Tous les membres du projet le voient. Les propriétaires et administrateurs de l’organisation peuvent aussi lire les dossiers des projets de l’équipe sélectionnée sans rejoindre le projet.",
@@ -77,7 +78,7 @@
       "steps": [
         "Ouvrez Documents et choisissez <strong>Nouveau</strong> → <strong>Espace…</strong>, ou appuyez sur <strong>+</strong> à côté de <strong>Espaces</strong> dans l’arborescence.",
         "Donnez-lui un <strong>Nom</strong>.",
-        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à toute l’équipe, et <strong>Projet</strong> à toutes les personnes d’un projet. Les espaces <strong>Privé</strong> et <strong>Canal</strong> ne sont ouverts qu’à vous et aux personnes et agents que vous ajoutez. Un espace <strong>Équipe</strong> s’ouvre aussi aux agents qui travaillent dans les canaux de l’équipe.",
+        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à toute l’équipe, et <strong>Projet</strong> à toutes les personnes d’un projet. Les espaces <strong>Privé</strong> et <strong>Canal</strong> ne sont ouverts qu’à vous et aux personnes et agents que vous ajoutez. Un espace <strong>Équipe</strong> s’ouvre aussi aux agents qui travaillent dans les canaux de l’équipe. Pour la visibilité Projet, choisissez le projet dont les membres auront accès à l’espace.",
         "Cochez les <strong>Agents</strong> qui doivent pouvoir lire et écrire dedans.",
         "Appuyez sur <strong>Créer l’espace</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Modifier les personnes d’un espace",
       "text": [
-        "Ouvrez l’espace et appuyez sur <strong>Partage &amp; réglages</strong> (le bouton en forme de curseurs dans la barre d’outils), ou choisissez <strong>Partage &amp; réglages…</strong> dans son menu. Vous y modifiez son nom, sa description et sa visibilité, ajoutez ou retirez des <strong>Personnes ayant accès</strong> et des <strong>Agents ayant accès</strong>, et activez <strong>Restreindre la modification</strong> pour que seules les personnes que vous listez puissent rien changer ; tous les autres peuvent toujours lire. Chaque modification s’enregistre au fur et à mesure."
+        "Ouvrez l’espace et appuyez sur <strong>Partage &amp; réglages</strong> (le bouton en forme de curseurs dans la barre d’outils), ou choisissez <strong>Partage &amp; réglages…</strong> dans son menu. Vous y modifiez son nom, sa description et sa visibilité, ajoutez ou retirez des <strong>Personnes ayant accès</strong> et des <strong>Agents ayant accès</strong>, et activez <strong>Restreindre la modification</strong> pour que seules les personnes que vous listez puissent rien changer ; tous les autres peuvent toujours lire. Chaque modification s’enregistre au fur et à mesure. Dans l’arborescence, les modifications s’appliquent à l’espace dont vous avez ouvert le menu, même si vous consultez un autre espace.",
+        "Si la modification des accès échoue, le réglage précédent est rétabli. Vous pouvez réessayer la même modification. Si la liste des personnes ou des agents ne se charge pas, vous pouvez recharger uniquement cette liste.",
+        "Si vous pouvez modifier un espace, choisissez <strong>Supprimer</strong> dans son menu. Vérifiez le nom du dossier avant de confirmer. L’espace et tout son contenu disparaîtront de Documents pour toutes les personnes qui y avaient accès."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un spreadsheet s’ouvre prêt à l’emploi. Pour un site web ou un wireframe, dites plutôt à quoi il sert."
       ],
       "after": [
-        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent.",
+        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent. Si la création du dossier échoue, son nom reste dans le champ. Vous pouvez réessayer ou annuler.",
         "Un tableau n’est pas conservé dans le dossier : il s’ouvre dans <strong>Tableaux</strong>, et celui créé dans le dossier d’un projet appartient à ce projet."
       ]
     },
     "write": {
       "title": "Rédiger et publier un document",
       "steps": [
-        "Ouvrez le document et appuyez sur <strong>Modifier</strong>.",
-        "Rédigez. Dans un document déjà existant, vos modifications sont enregistrées au fur et à mesure de la frappe.",
-        "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification."
+        "Ouvrez le document et appuyez sur <strong>Modifier</strong>. Les lecteurs d’écran identifient le texte enregistré comme un document et l’éditeur comme une zone de texte.",
+        "Rédigez. Dans un document déjà existant, vos modifications sont enregistrées au fur et à mesure de la frappe. Avant de terminer la modification, saisissez un titre de 1 à 240 caractères. Un commentaire de version peut contenir jusqu’à 1 000 caractères. Si quelqu’un enregistre le document avant vous, attendez que ses modifications se chargent. Réessayez si nécessaire. Le titre du document se met aussi à jour dans le dossier.",
+        "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification. Si le dernier enregistrement échoue, l’éditeur reste ouvert pour que vous puissiez réessayer."
       ],
       "items": [
         "Tu peux publier des documents ordinaires depuis la section Documents d’un agent qui t’appartient, selon les règles d’approbation de ton organisation. Dans la conversation, ouvre la carte d’approbation pour voir si la version relue a été publiée. Si le document a changé ou si ton accès a pris fin, la carte explique pourquoi la publication s’est arrêtée. Vérifie le document et ton accès avant de demander une nouvelle relecture.",
         "<strong>Brouillons.</strong> Un document marqué <strong>Brouillon</strong> n’est pas encore publié. La recherche ne le trouve qu’une fois publié. Les modifications sont enregistrées dans le même brouillon jusqu’à sa publication.",
         "<strong>Libellés.</strong> Saisissez des libellés sous le texte ; une virgule ou un espace transforme chacun en étiquette grâce à laquelle vous pouvez retrouver les documents.",
-        "<strong>Liens entre documents.</strong> Tapez <strong>[[</strong> suivi du début d’un titre pour lier un autre document. S’il n’existe pas encore, Nessie propose de le créer. Un document liste les documents qui y renvoient sous <strong>Liens depuis</strong>.",
+        "<strong>Liens entre documents.</strong> Tapez <strong>[[</strong> suivi du début d’un titre pour lier un autre document. S’il n’existe pas encore, Nessie propose de le créer. Un document liste les documents qui y renvoient sous <strong>Liens depuis</strong>. Appuyez sur Échap pour fermer les suggestions et conserver le texte saisi.",
         "<strong>Assistant de la page.</strong> Le bouton <strong>Assistant de la page</strong>, en haut à droite, ouvre un agent à côté du document. Il lit le document où vous vous trouvez et peut le modifier à votre place, par le même Modifier et enregistrer que vous utilisez."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Fichiers de spreadsheet.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un spreadsheet modifiable ici. Voir <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fichiers texte.</strong> Ouvrez un fichier Markdown et appuyez sur <strong>Modifier</strong> pour le changer. Un fichier HTML s’ouvre avec son code et la page, décrits sous <websiteCode>le code de la page</websiteCode>.",
         "<strong>Une nouvelle version d’un fichier.</strong> Si vous modifiez un fichier dans une autre application, choisissez <strong>Envoyer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier révisé. Son lien et son historique de versions lui restent associés.",
-        "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Voir le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté. Vous pouvez conserver le ZIP pour le télécharger plus tard. L’archive d’origine reste en place après l’extraction."
+        "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Voir le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté. Vous pouvez conserver le ZIP pour le télécharger plus tard. L’archive d’origine reste en place après l’extraction. Si l’archive ne se charge pas, réessayez dans la même boîte de dialogue."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Suivre une recherche sur un fichier Excel ligne par ligne",
       "text": [
-        "Importer un fichier .xlsx avec <strong>Importer…</strong> en fait un spreadsheet. Un fichier Excel qui reste un simple fichier, comme celui enregistré depuis une conversation, s’ouvre en <strong>Aperçu du classeur</strong>. Choisissez une <strong>Feuille</strong>, ou saisissez un numéro dans <strong>Aller à la ligne</strong> et appuyez sur <strong>Aller</strong>. Le fichier d’origine reste inchangé."
+        "Importer un fichier .xlsx avec <strong>Importer…</strong> en fait un spreadsheet. Un fichier Excel qui reste un simple fichier, comme celui enregistré depuis une conversation, s’ouvre en <strong>Aperçu du classeur</strong>. Choisissez une <strong>Feuille</strong>, ou saisissez un numéro dans <strong>Aller à la ligne</strong> et appuyez sur <strong>Aller</strong>. Le fichier d’origine reste inchangé.",
+        "Si vous réessayez après une erreur de chargement temporaire, la même feuille s’ouvre à la même ligne. Vous pouvez accéder à une autre ligne même si la plage actuelle est vide. Si un lien pointe au-delà de la dernière ligne, cliquez sur Précédent pour ouvrir la dernière page."
       ],
       "steps": [
         "Appuyez sur <strong>Traiter les lignes</strong> pour lancer un traitement par lots qui parcourt le fichier. Voir <taskSets>les traitements par lots</taskSets>.",
-        "Appuyez sur <strong>Lier le spreadsheet de suivi</strong> et choisissez le spreadsheet où vos agents notent leurs recherches. Sa première feuille doit contenir les colonnes <strong>Ligne source</strong> et <strong>Statut de recherche</strong>, et il lui faut une version enregistrée. Vous devez avoir l’autorisation de modifier le fichier.",
-        "Appuyez sur <strong>Actualiser le suivi</strong> pour lire la dernière version enregistrée. L’aperçu affiche le statut à côté de chaque ligne."
+        "Appuyez sur <strong>Lier le spreadsheet de suivi</strong> et choisissez le spreadsheet où vos agents notent leurs recherches. Sa première feuille doit contenir les colonnes <strong>Ligne source</strong> et <strong>Statut de recherche</strong>, et il lui faut une version enregistrée. Vous devez avoir l’autorisation de modifier le fichier. Sur le Web, si vous changez d’espace, choisissez une feuille de calcul du nouvel espace avant de la lier.",
+        "Appuyez sur <strong>Actualiser le suivi</strong> pour lire la dernière version enregistrée. L’aperçu affiche le statut à côté de chaque ligne. La progression s’affiche uniquement sur l’onglet que vous avez lié. Sur cette feuille, choisissez <strong>Lier le spreadsheet de suivi</strong> puis <strong>Délier le suivi</strong>. Vous pouvez supprimer le lien même si le spreadsheet est indisponible. Si le fichier a changé, rouvrez-le et vérifiez le lien avant de réessayer. Sur le web, en cas d’erreur, appuyez sur Échap pour revenir à la feuille."
       ],
       "items": [
         "<strong>Ligne source</strong> est le numéro de ligne dans le fichier Excel d’origine, l’en-tête comptant comme la ligne 1.",
         "<strong>Statut de recherche</strong> accepte Non commencé, Recherche en cours, Terminé, Doublon, Réessayer, Bloqué ou Ignoré.",
-        "<strong>Télécharger la copie annotée</strong> enregistre les valeurs de la feuille avec le suivi ajouté. La mise en forme, les formules et les autres feuilles restent dans le téléchargement d’origine.",
+        "<strong>Télécharger la copie annotée</strong> enregistre les valeurs de la feuille avec le suivi ajouté. La mise en forme, les formules et les autres feuilles restent dans le téléchargement d’origine. Si le téléchargement échoue, revenez à la feuille liée et réessayez.",
         "Un fichier CSV, TSV, SQLite, JSON ou JSONL a <strong>Traiter avec Batch Job</strong> sous <strong>Plus d’actions sur le fichier</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Le code de la page et les pages que vous avez déjà",
       "text": [
         "Ici, un site web est un seul fichier HTML. <strong>Code</strong> montre son HTML dans un éditeur et <strong>Côte à côte</strong> montre le code et la page ensemble, la page se mettant à jour pendant que vous tapez.",
-        "Importez un fichier HTML pour travailler sur une page que vous avez déjà. Pour la remplacer par une version révisée, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier. Le lien et l’historique des versions sont conservés.",
+        "Importez un fichier HTML pour travailler sur une page que vous avez déjà. Pour la remplacer par une version révisée, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier. Le lien et l’historique des versions sont conservés. Si le fichier HTML ne se charge pas dans votre navigateur, appuyez sur <strong>Réessayer</strong> pour l’ouvrir sans quitter la page.",
         "Quand d’autres personnes ont le fichier ouvert, leurs photos apparaissent dans la barre au-dessus, avec le nom de la personne qui le modifie, y compris l’agent. Leurs modifications apparaissent au fur et à mesure qu’elles sont enregistrées.",
         "Si deux personnes modifient le même passage, l’enregistrement automatique se met en pause. Vérifiez les deux modifications dans la vue du code, puis relancez l’enregistrement."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Revenir à une version antérieure",
       "steps": [
-        "Ouvrez le menu du document et choisissez <strong>Historique des versions</strong>, ou appuyez sur le bouton en forme d’horloge en bas d’un document ouvert.",
+        "Ouvrez le menu du document et choisissez <strong>Historique des versions</strong>, ou appuyez sur le bouton en forme d’horloge en bas d’un document ouvert. Si l’historique ne se charge pas, réessayez dans le même panneau. Dans l’arborescence, vous pouvez consulter l’historique d’un autre document sans fermer celui que vous lisez.",
         "Choisissez une version. Les deux colonnes montrent ce qu’elle contenait et ce que dit le document aujourd’hui, avec les différences signalées.",
         "Appuyez sur <strong>Restaurer comme nouvelle version</strong> pour la remettre en place. Le texte actuel reste aussi dans l’historique : rien n’est perdu."
       ],
       "after": [
-        "<strong>Nommer cette version…</strong>, dans le menu de modification d’un document, donne un nom à la version actuelle, afin que la liste ait encore un sens un mois plus tard. L’historique d’un fichier permet de télécharger n’importe quelle version antérieure."
+        "<strong>Nommer cette version…</strong>, dans le menu de modification d’un document, donne un nom à la version actuelle, afin que la liste ait encore un sens un mois plus tard. L’historique d’un fichier permet de télécharger n’importe quelle version antérieure. Si le téléchargement échoue, réessayez depuis la même version. Le champ du nom est vide à chaque ouverture. Si vous le laissez vide, Nessie utilise un nom par défaut dans votre langue."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Partager un document depuis Mes Documents",
       "steps": [
         "Faites un clic droit sur le document, le fichier ou le dossier et choisissez <strong>Partager</strong>.",
-        "Choisissez une personne dans <strong>Ajouter une personne…</strong>.",
-        "Choisissez <strong>Peut voir</strong> pour lui permettre de le lire et de le télécharger, ou <strong>Peut modifier</strong> pour lui permettre aussi de le changer.",
+        "Choisissez <strong>Peut voir</strong> pour lui permettre de le lire et de le télécharger, ou <strong>Peut modifier</strong> pour lui permettre aussi de le changer. En cas d’erreur, cliquez sur Revérifier les accès ou Revérifier le lien. La personne obtient l’accès dès que vous la sélectionnez.",
+        "Choisissez une personne dans <strong>Ajouter une personne…</strong>. Recherchez par nom parmi tous les membres de l’équipe sélectionnée que vous pouvez ajouter.",
         "Appuyez sur <strong>Terminé</strong>. La personne le voit aussitôt sous <strong>Partagés avec moi</strong> ; personne n’a besoin de l’approuver."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Envoyer un lien",
       "text": [
-        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Le destinataire doit se connecter et déjà avoir accès."
+        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Le destinataire doit se connecter et déjà avoir accès. Attendez le message « Lien copié » avant de coller l’adresse."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Faites un clic droit sur n’importe quel document ou dossier — ou appuyez sur son bouton <strong>⋯</strong>, ou maintenez-le appuyé sur un écran tactile — pour accéder à son menu."
       ],
       "items": [
-        "<strong>Renommer</strong> (F2) modifie son nom sur place.",
+        "<strong>Renommer</strong> (F2) modifie son nom sur place. Si le changement de nom échoue, le nouveau nom reste dans le champ. Vous pouvez réessayer ou annuler. Vous pouvez aussi renommer un dossier dans ses paramètres.",
         "<strong>Déplacer vers…</strong> ouvre un sélecteur de dossier. Vous pouvez aussi faire glisser des éléments sur un dossier. Si le déplacement modifiait qui peut le voir, Nessie vous indique qui le verra ensuite et vous demande d’abord confirmation.",
         "<strong>Supprimer</strong> demande une seule fois confirmation pour un document isolé ou un petit dossier. Supprimer un dossier contenant d’autres éléments, ou plusieurs éléments à la fois, demande une seconde confirmation, car cela supprime pour tout le monde tout ce qu’ils contiennent. La suppression est irréversible."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Ouvrir un document dans sa propre fenêtre",
       "text": [
-        "Dans l’<desktop>application de bureau Nessie</desktop>, l’ouverture d’un document ou d’un fichier lui donne une fenêtre propre, intitulée de son nom. Elle propose les mêmes pièces jointes, le même historique des versions, les mêmes commentaires et le même éditeur, sans la barre latérale. Dans un navigateur, les documents s’ouvrent à côté de vos dossiers."
+        "Dans l’<desktop>application de bureau Nessie</desktop>, l’ouverture d’un document ou d’un fichier lui donne une fenêtre propre, intitulée de son nom. Elle propose les mêmes pièces jointes, le même historique des versions, les mêmes commentaires et le même éditeur, sans la barre latérale. Dans un navigateur, les documents s’ouvrent à côté de vos dossiers. Dans l’application de bureau, ouvrez les dossiers depuis la fenêtre principale."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Dans les applications mobiles, le menu de partage s’ouvre : choisissez où enregistrer ou envoyer le fichier. Dans un navigateur, le fichier passe par les téléchargements de votre navigateur."
       ],
       "after": [
+        "Si le téléchargement échoue dans votre navigateur, laissez le fichier ouvert et cliquez à nouveau sur <strong>Télécharger</strong>.",
         "Les applications mobiles téléchargent jusqu’à 60 Mio à la fois. Au-delà, utilisez un navigateur."
       ]
     },

@@ -114,8 +114,8 @@
     "title": "Arquive um recibo e registe a despesa",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Recibos</strong> e escolha <strong>Adicionar recibo</strong>.",
-      "Anexe o <strong>Ficheiro original</strong> com <strong>Escolher ficheiro</strong>: XML, PDF, JPEG ou PNG, até 10 MiB. Num telemóvel pode usar <strong>Tirar foto do recibo</strong>. Verifique se a data e o total estão legíveis.",
-      "Se quiser, escolha <strong>Ler dados do recibo</strong> para preencher o estabelecimento, a data, a moeda, o total e o IVA impresso. Usa o modelo da sua equipa, pode ter custos e não funciona com XML. Verifique cada valor.",
+      "Anexe o <strong>Ficheiro original</strong> com <strong>Escolher ficheiro</strong>: XML, PDF, JPEG ou PNG, até 10 MiB. Num telemóvel pode usar <strong>Tirar foto do recibo</strong>. Verifique se a data e o total estão legíveis. Depois de escolher um ficheiro ou tirar uma fotografia, a aplicação web pede confirmação antes de descartar as alterações, mesmo que ainda não tenha escrito nada.",
+      "Se quiser, escolha <strong>Ler dados do recibo</strong> para preencher o estabelecimento, a data, a moeda, o total e o IVA impresso. Usa o modelo da sua equipa, pode ter custos e não funciona com XML. Verifique cada valor. Se a leitura detetar uma moeda diferente da que escolheu, introduza manualmente o total e o IVA.",
       "Escreva a <strong>Descrição</strong>, a <strong>Data</strong>, a <strong>Moeda</strong> e o <strong>Montante</strong> que aparecem no recibo, mais qualquer <strong>Fornecedor guardado</strong> e outros dados, e guarde. Se o ficheiro já estiver arquivado, escolha <strong>Abrir recibo guardado</strong>.",
       "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma <strong>Conta</strong> na moeda do recibo e a <strong>Data de pagamento</strong>. A despesa fica registada e o recibo passa para <strong>Registado</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>O meu salário e despesas</strong> e, em <strong>Recibos</strong>, escolha <strong>Adicionar recibo</strong>.",
-      "Anexe o ficheiro e preencha os dados. Em <strong>Quem pagou?</strong>, escolha <strong>Paguei eu</strong> ou <strong>A empresa (cartão ou conta)</strong>.",
+      "Anexe o ficheiro e preencha os dados. Em <strong>Quem pagou?</strong>, escolha <strong>Paguei eu</strong> ou <strong>A empresa (cartão ou conta)</strong>. Se a leitura detetar uma moeda diferente da que escolheu, introduza manualmente o total e o IVA.",
       "Escolha <strong>Enviar para contabilidade</strong>. O recibo mostra <strong>Enviado para a contabilidade</strong> e depois <strong>Aceite</strong> ou <strong>Devolvido a você</strong>.",
       "Se for devolvido, corrija-o e escolha <strong>Enviar para contabilidade</strong> outra vez. Os <strong>Envios anteriores</strong> mostram os dados antigos e o motivo. O ficheiro original continua anexado."
     ],
@@ -176,7 +176,7 @@
     "title": "Verifique se um guardar não confirmado foi concluído",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Fecho do mês</strong> e escolha <strong>Procurar uma operação das Finanças</strong>.",
-      "Escreva a <strong>Chave da operação</strong>, ou escolha uma das chaves listadas de guardares não confirmados.",
+      "Escreva a <strong>Chave da operação</strong>, ou escolha uma das chaves listadas de guardares não confirmados. Ao abrir uma ligação para outra operação, o resultado dessa operação substitui o anterior.",
       "Escolha <strong>Pesquisar registos</strong>. As Finanças mostram quando foi registado, com <strong>Abrir registo</strong>, ou dizem que a operação não está disponível."
     ],
     "after": [

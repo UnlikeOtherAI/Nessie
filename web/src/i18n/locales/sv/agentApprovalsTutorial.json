@@ -23,7 +23,7 @@
     "title": "2. Be om ett e-postmeddelande och godkänn det",
     "steps": [
       "Högst upp på agentens sida trycker du på <strong>Öppna konversation</strong>. Skicka detta och skriv din egen adress där det står [your address]: ”Skicka ett e-postmeddelande till [your address] med ämnet Din cateringbeställning. Skriv att vi levererar 20 luncher på fredag kl. 12:00, och signera det från kaféet.”",
-      "Vänta på kortet med rubriken <strong>E-post att skicka</strong>. Läs vem det går till, ämnet och meddelandet. Ingenting har skickats än.",
+      "Vänta på kortet med rubriken <strong>E-post att skicka</strong>. Läs vem det går till, ämnet och meddelandet. Ingenting har skickats än. Om begäran om godkännande inte laddas kan du försöka igen på kortet. Det skickar inte mejlet.",
       "Tryck på <strong>Skicka e-post</strong>. Kortet ändras till <strong>Åtgärd godkänd</strong>, Menu writer fortsätter och e-postmeddelandet skickas till din adress."
     ],
     "after": [

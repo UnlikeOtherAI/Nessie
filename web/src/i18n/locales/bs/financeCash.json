@@ -114,8 +114,8 @@
     "title": "Arhivirajte priznanicu i evidentirajte trošak",
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong> i izaberite <strong>Dodaj priznanicu</strong>.",
-      "Priložite <strong>Originalnu datoteku</strong> sa <strong>Izaberi datoteku</strong>: XML, PDF, JPEG ili PNG, do 10 MiB. Na telefonu možete koristiti <strong>Fotografiši priznanicu</strong>. Provjerite da su datum i ukupan iznos čitljivi.",
-      "Ako želite, izaberite <strong>Pročitaj podatke priznanice</strong> da popunite trgovca, datum, valutu, ukupan iznos i odštampani PDV. Koristi model vašeg tima, može donijeti troškove i ne radi za XML. Provjerite svaku vrijednost.",
+      "Priložite <strong>Originalnu datoteku</strong> sa <strong>Izaberi datoteku</strong>: XML, PDF, JPEG ili PNG, do 10 MiB. Na telefonu možete koristiti <strong>Fotografiši priznanicu</strong>. Provjerite da su datum i ukupan iznos čitljivi. Čim odaberete datoteku ili snimite fotografiju, web aplikacija traži potvrdu prije odbacivanja izmjena, čak i ako još ništa niste upisali.",
+      "Ako želite, izaberite <strong>Pročitaj podatke priznanice</strong> da popunite trgovca, datum, valutu, ukupan iznos i odštampani PDV. Koristi model vašeg tima, može donijeti troškove i ne radi za XML. Provjerite svaku vrijednost. Ako se skeniranjem prepozna valuta različita od one koju ste odabrali, ručno unesite ukupan iznos i PDV.",
       "Unesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valutu</strong> i <strong>Iznos</strong> sa priznanice, plus <strong>Sačuvanog dobavljača</strong> i ostale podatke, zatim sačuvajte. Ako je datoteka već arhivirana, izaberite <strong>Otvori sačuvanu priznanicu</strong>.",
       "Otvorite sačuvanu priznanicu i izaberite <strong>Evidentiraj trošak</strong>. Izaberite <strong>Račun</strong> u valuti priznanice i <strong>Datum plaćanja</strong>. Trošak se evidentira, a priznanica prelazi na <strong>Evidentirano</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong> i na <strong>Priznanice</strong> izaberite <strong>Dodaj priznanicu</strong>.",
-      "Priložite datoteku i popunite podatke. Pod <strong>Ko je platio?</strong> izaberite <strong>Platio sam ja</strong> ili <strong>Firma (kartica ili račun)</strong>.",
+      "Priložite datoteku i popunite podatke. Pod <strong>Ko je platio?</strong> izaberite <strong>Platio sam ja</strong> ili <strong>Firma (kartica ili račun)</strong>. Ako se skeniranjem prepozna valuta različita od one koju ste odabrali, ručno unesite ukupan iznos i PDV.",
       "Izaberite <strong>Pošalji knjigovođi</strong>. Priznanica prikazuje <strong>Poslato knjigovođi</strong>, zatim <strong>Prihvaćeno</strong> ili <strong>Vraćeno vama</strong>.",
       "Ako je vraćena, ispravite je i ponovo izaberite <strong>Pošalji knjigovođi</strong>. <strong>Prethodna slanja</strong> prikazuju ranije podatke i razlog. Originalna datoteka ostaje priložena."
     ],
@@ -176,7 +176,7 @@
     "title": "Provjerite da li je sačuvavanje bez potvrde prošlo",
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Kraj mjeseca</strong> i izaberite <strong>Potraži operaciju u Finansijama</strong>.",
-      "Unesite <strong>Ključ operacije</strong>, ili izaberite jedan od navedenih ključeva sačuvanja bez potvrde.",
+      "Unesite <strong>Ključ operacije</strong>, ili izaberite jedan od navedenih ključeva sačuvanja bez potvrde. Kada otvorite vezu za drugu operaciju, njen rezultat zamjenjuje prethodni.",
       "Izaberite <strong>Pretraži zapise</strong>. Finansije pokazuju kada je zapis evidentiran, uz <strong>Otvori zapis</strong>, ili kažu da operacija nije dostupna."
     ],
     "after": [

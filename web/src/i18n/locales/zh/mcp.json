@@ -14,8 +14,8 @@
   "connectService": {
     "title": "在 Apps 中连接服务",
     "steps": [
-      "在应用页面顶部搜索。 打开 <strong>Apps › Public store</strong> 并搜索服务。如果你信任的提供商提供远程 MCP 地址，请选择 <strong>Add a custom app</strong>，将 HTTPS URL 粘贴到 <strong>App address</strong>，然后选择 <strong>Add app</strong>。",
-      "在应用列表中选择 <strong>Connect for you</strong>，在自己的对话中使用它。如果应用提供 <strong>Connect for a project or channel</strong>，选择它为项目或频道设置连接。",
+      "在应用页面顶部搜索。 打开 <strong>Apps › Public store</strong> 并搜索服务。如果你信任的提供商提供远程 MCP 地址，请选择 <strong>Add a custom app</strong>，将 HTTPS URL 粘贴到 <strong>App address</strong>，然后选择 <strong>Add app</strong>。如果应用无法打开，请选择<strong>重试</strong>重新加载应用详情。此操作不会关联账号。",
+      "在应用列表中选择 <strong>Connect for you</strong>，在自己的对话中使用它。如果应用提供 <strong>Connect for a project or channel</strong>，选择它为项目或频道设置连接。要将应用用作项目看板的数据源，请选择相应的看板。如果列表加载失败，请选择<strong>重试</strong>。",
       "检查连接并完成提供商的登录。如果应用要求密钥，请选择 <strong>Add the key</strong>，并在 <strong>API key or token</strong> 中输入。Nessie 会加密存储密钥，之后不会再次显示。",
       "对于项目或频道连接，使用 <strong>Agents with access</strong> 选择可以使用它的代理。"
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "修复或断开服务",
     "items": [
+      "在自定义应用中打开<strong>管理 → 连接方式</strong>。Nessie 会保存你最后选择的方式。如果加载或保存失败，请选择<strong>重试</strong>。",
       "如果提供商窗口被阻止，请在连接对话框中选择 <strong>Open sign-in ↗</strong>。使用想要连接的账户登录。",
       "如果连接显示 <strong>Needs reconnecting</strong>，请在应用页面打开它并选择 <strong>Reconnect</strong>。按提示完成提供商登录或提供新密钥。",
-      "要停止今后通过应用使用该账户，请打开连接并选择 <strong>Disconnect</strong>。"
+      "如果聊天中的连接卡片刷新失败，请选择<strong>重试</strong>以查看当前状态。此操作不会重新发送密钥，也不会重复恢复例行任务。",
+      "要停止今后通过应用使用该账户，请打开连接并选择 <strong>Disconnect</strong>。",
+      "确认<strong>移除所有账号</strong>前，请先核对列表。如果列表发生变化，确认窗口会关闭。重试前，请检查仍处于连接状态的账号。"
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Nessie 支持的所有应用",
       "body": "打开 <strong>Apps</strong>，选择 <strong>Verified by Nessie</strong>。在 <strong>Every app Nessie supports</strong> 中可以搜索 Nessie 连接的每一项服务；<strong>Load more</strong> 会显示列表的其余部分。<strong>Made by Nessie</strong> 表示由 Nessie 自己运行的应用，<strong>Built into Nessie</strong> 表示 Nessie 自带的连接器，<strong>Reviewed by Nessie</strong> 表示供应商自己的连接器：Nessie 已核实供应商公开发布了它以及登录方式，但尚未用真实账户试用。",
-      "audience": "连接应用时，选择谁可以使用该账号。选择“自定义”可添加人员、项目或所有项目。之后可以在应用的“账号”选项卡中修改访问权限。",
+      "audience": "连接应用时，选择谁可以使用该账号。选择“自定义”可添加人员、项目或所有项目。之后可以在应用的“账号”选项卡中修改访问权限。如需改选其他项目或频道，请使用访问选项下方的列表。",
       "accounts": "任意应用都可以保存所需数量的已连接账号，即使在同一受众范围内也是如此。连接时可输入可选的账号标签（例如“沙盒”或“正式”），或稍后通过“编辑受众”修改。对于 Odoo、Google Analytics、Stripe 和 Fermentea，每个账号在 <strong>Accounts</strong> 下还提供 <strong>Basic tools</strong> 和 <strong>Full toolset</strong> 开关：Basic 为代理提供日常工具，Full 则加入服务文档中列出的所有操作。",
-      "required": "每位成员为每个必需的应用连接一个个人账户。团队管理员可以为团队要求某个应用。组织管理员还可以为整个组织或某个项目要求它。登录时或刷新后,点击每个必需应用旁的连接。优先级数字越小,显示越靠前。各成员需要连接什么、在哪里连接,见 <connections>连接</connections>。"
+      "required": "每位成员为每个必需的应用连接一个个人账户。团队管理员可以为团队要求某个应用。组织管理员还可以为整个组织或某个项目要求它。登录时或刷新后,点击每个必需应用旁的连接。优先级数字越小,显示越靠前。各成员需要连接什么、在哪里连接,见 <connections>连接</connections>。如果应用无法打开，请选择“重试”。这只会重新加载应用详情，不会关联账号。"
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "打开 <strong>Apps</strong>,选择 <strong>添加自定义应用</strong>。",
-      "把安全地址粘贴到 <strong>应用地址</strong> 中,如果愿意可以在 <strong>名称</strong> 中填写名字,然后选择 <strong>添加应用</strong>。",
+      "把安全地址粘贴到 <strong>应用地址</strong> 中,如果愿意可以在 <strong>名称</strong> 中填写名字,然后选择 <strong>添加应用</strong>。 如果 Nessie 拒绝该地址，请粘贴应用提供商给出的完整 HTTPS 地址。你输入的名称会保留在表单中。",
       "Nessie 会检查应用的连接方式,并在创建账户前显示登录详情。",
       "选择 <strong>Connect for you</strong>,或选择 <strong>为项目或频道连接</strong> 以便为共享受众进行设置,然后完成登录。"
     ],

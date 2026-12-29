@@ -86,7 +86,8 @@
   "calls": {
     "title": "Kies waar de oproepen van een team openen",
     "text": [
-      "Kies onder <strong>Oproepen</strong> op het tabblad <strong>Algemeen</strong> van het team <strong>Google Meet</strong>, <strong>Jitsi</strong> of <strong>Microsoft Teams</strong>. Een aanbieder die niet voor jouw Nessie is ingesteld, kan niet worden gekozen. Zie <calls>Oproepen</calls>."
+      "Kies onder <strong>Oproepen</strong> op het tabblad <strong>Algemeen</strong> van het team <strong>Google Meet</strong>, <strong>Jitsi</strong> of <strong>Microsoft Teams</strong>. Een aanbieder die niet voor jouw Nessie is ingesteld, kan niet worden gekozen. Zie <calls>Oproepen</calls>.",
+      "Als de opgeslagen dienst niet beschikbaar is, kies dan vóór het volgende gesprek een beschikbare dienst."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Geheimen</strong>: <strong>Beschikbare sleutels</strong>."
     ],
     "after": [
-      "Een grijze rij zegt wie die instelling kan openen."
+      "Een grijze rij zegt wie die instelling kan openen. Via Tijdzone open je het organisatieprofiel met de standaardtijdzones van de organisatie en je huidige team."
     ]
   },
   "profile": {

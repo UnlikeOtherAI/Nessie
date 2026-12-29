@@ -10,8 +10,9 @@
     "items": [
       "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Bacheche</strong>. Ogni bacheca è elencata sotto; quella predefinita del progetto si apre per prima.",
       "Su un telefono, apri il progetto: le bacheche compaiono in una striscia in alto nella bacheca. Vedi <phone>Bacheche e progetti su un telefono</phone>.",
-      "<strong>Crea nuovo</strong> → <strong>Ticket</strong> aggiunge un ticket a qualsiasi progetto e bacheca da qualunque punto dell’app.",
-      "Cercare un ticket per titolo lo apre sulla sua bacheca."
+      "<strong>Crea nuovo</strong> → <strong>Ticket</strong> appare se puoi aggiungere ticket a un progetto attivo. Scegli il progetto e la bacheca da qualsiasi punto dell’app. Se uno degli elenchi non si carica, riprova senza chiudere la bozza.",
+      "Cercare un ticket per titolo lo apre sulla sua bacheca.",
+      "Sul web <strong>Nuova attività</strong> appare dopo il caricamento di una bacheca a cui puoi aggiungere attività. Le schede che apri dalla bacheca mostrano prima i <strong>Dettagli</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Nell’elenco Progetti, scegli <strong>+</strong> accanto a <strong>Bacheche</strong>. Puoi anche usare <strong>Configura</strong> → <strong>Nuova bacheca…</strong> su qualsiasi bacheca, oppure <strong>Nuova bacheca</strong> in <strong>Impostazioni</strong> → <strong>Bacheche</strong> del progetto.",
       "Dalle un <strong>Nome</strong> e, se vuoi, un’icona. L’icona è il modo in cui la bacheca compare nell’elenco Progetti.",
-      "In <strong>Colonne</strong>, parti dalle colonne predefinite oppure copia le colonne di un’altra bacheca.",
-      "Scegli <strong>Crea bacheca</strong>. Si apre la nuova bacheca."
+      "In <strong>Colonne</strong>, parti dalle colonne predefinite oppure copia le colonne di un’altra bacheca attiva dello stesso progetto.",
+      "Scegli <strong>Crea bacheca</strong>. Si apre la nuova bacheca. I campi sono bloccati durante il salvataggio. Se il salvataggio non riesce, puoi modificare i dati inseriti e riprovare."
     ]
   },
   "boardSettings": {
     "title": "Impostazioni bacheca",
     "text": [
-      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong>, <strong>Fonti collegate</strong> e <strong>Condivisione</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca che il progetto apre per prima.",
+      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong>, <strong>Fonti collegate</strong> e <strong>Condivisione</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca che il progetto apre per prima. Se le impostazioni non si caricano, riprova ad aprire la stessa bacheca.",
+      "Il nome di una bacheca può contenere fino a 120 caratteri e quello di una colonna fino a 80. Sul web, smetti di digitare per un attimo o premi Invio per salvare il nuovo nome. Se il salvataggio non riesce, scegli <strong>Riprova</strong>. Su iOS e Android, tocca <strong>Salva</strong>.",
       "Un ospite non vede la scheda <strong>Condivisione</strong>. Vedi <share>Condividi una bacheca con un altro team</share> per sapere cosa fa quella scheda."
     ]
   },
@@ -61,7 +63,7 @@
       "In <strong>Impostazioni bacheca…</strong> → <strong>Generale</strong>, scegli <strong>Elimina bacheca</strong> e decidi cosa succede ai ticket:"
     ],
     "items": [
-      "<strong>Archivia bacheca</strong> mantiene la bacheca e i suoi ticket come archivio in sola lettura in <strong>Impostazioni</strong> → <strong>Bacheche</strong> → <strong>Bacheche archiviate</strong>, e ferma la sincronizzazione e il lavoro pianificato.",
+      "<strong>Archivia bacheca</strong> mantiene la bacheca e i suoi ticket come archivio in sola lettura in <strong>Impostazioni</strong> → <strong>Bacheche</strong> → <strong>Bacheche archiviate</strong>, e ferma la sincronizzazione e il lavoro pianificato. I risultati di ricerca e i link salvati aprono i ticket di questa bacheca in sola lettura.",
       "<strong>Sposta su un’altra bacheca</strong> trasferisce ogni ticket e ogni fonte collegata nella bacheca che scegli, mantenendone gli stati, poi elimina questa bacheca.",
       "<strong>Elimina tutti i ticket</strong> elimina la bacheca e tutti i suoi ticket, commenti compresi, dopo una seconda conferma. Le issue su GitHub, Jira, Linear o Trello non vengono toccate."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configura</strong> → <strong>Schede</strong>, <strong>Righe</strong> o <strong>Elenco</strong>. Schede mostra i ticket nelle loro colonne. Righe mostra una riga per scheda. Elenco mostra tutti i ticket in un’unica lista, con sotto ciascuno i ticket del suo epic; <strong>Comprimi tutto</strong> ed <strong>Espandi tutto</strong> ripiegano gli epic.",
       "Il filtro per tipo (<strong>Tutti i tipi</strong>) mostra un solo tipo di ticket, oppure i ticket <strong>Senza tipo</strong>.",
-      "Il filtro per assegnatario (<strong>Tutti gli assegnatari</strong>) mostra <strong>Le mie issue</strong>, <strong>Non assegnati</strong> oppure i ticket di una persona o di un agente.",
+      "Il filtro per assegnatario (<strong>Tutti gli assegnatari</strong>) mostra <strong>Le mie issue</strong>, <strong>Non assegnati</strong> oppure i ticket di una persona o di un agente. Se nessuna scheda corrisponde a entrambi i filtri, puoi rimuoverne uno e mantenere l’altro.",
       "<strong>Configura</strong> → <strong>Mostra archiviati</strong> aggiunge un’ultima colonna con il lavoro annullato, fallito e archiviato."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Creare un ticket",
     "steps": [
-      "Sulla bacheca, scegli <strong>Nuova attività</strong>. Da un altro punto, usa <strong>Crea nuovo</strong> → <strong>Ticket</strong> e scegli progetto e bacheca.",
-      "Scrivi un <strong>Titolo</strong>. Tutto il resto è facoltativo: un <strong>Estratto</strong>, una <strong>Descrizione</strong> (incolla o trascina immagini al suo interno), il <strong>Tipo</strong>, l’<strong>Epic</strong>, la <strong>Priorità</strong>, l’<strong>Assegnatario</strong>, la <strong>Scadenza</strong>, le <strong>Etichette</strong> e gli eventuali campi personalizzati.",
-      "Scegli <strong>Crea attività</strong>. Il ticket compare nella prima colonna della bacheca."
+      "Sulla bacheca, scegli <strong>Nuova attività</strong>. Da un altro punto, usa <strong>Crea nuovo</strong> → <strong>Ticket</strong> e scegli progetto e bacheca. Su questo dispositivo Nessie memorizza la tua scelta separatamente per ogni team.",
+      "Scrivi un <strong>Titolo</strong>. Tutto il resto è facoltativo: un <strong>Estratto</strong>, una <strong>Descrizione</strong> (incolla o trascina immagini al suo interno), il <strong>Tipo</strong>, l’<strong>Epic</strong>, la <strong>Priorità</strong>, l’<strong>Assegnatario</strong>, la <strong>Scadenza</strong> e le <strong>Etichette</strong>.",
+      "Scegli <strong>Crea attività</strong>. Il ticket compare nella prima colonna della bacheca. Apri il ticket per compilare i campi personalizzati o spostarlo in un’altra colonna."
     ],
     "after": [
-      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta."
+      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta. Mentre Nessie crea il ticket, non puoi modificare né chiudere la bozza. Se Nessie non può confermare la creazione del ticket, controlla la bacheca prima di riprovare per evitare duplicati. Se la bacheca cambia, scegli di nuovo le etichette, il tipo e l’epic.",
+      "Sul web le modifiche al ticket si salvano automaticamente. Se una modifica non viene salvata, scegli <strong>Riprova</strong> prima di chiudere il ticket, anche se un altro campo è stato salvato."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Commenti</strong>: scrivi nella casella in basso e scegli <strong>Pubblica</strong>. <strong>Allega</strong> aggiunge un file, come documento o come allegato. I tuoi commenti possono essere modificati o eliminati dal loro menu.",
       "<strong>Allegati</strong>: <strong>Carica file</strong>, oppure trascina i file nell’elenco. Rimuovere un file lo contrassegna come rimosso, con il tuo nome e un motivo facoltativo; può comunque essere scaricato. Seleziona un file per vederne l’anteprima; audio e video si riproducono lì.",
       "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo spreadsheet</strong> che appartiene al ticket. Scegli un documento collegato per aprirlo in Documenti, dove si può scaricare un file. Ogni documento collegato elenca poi il ticket sotto <strong>Ticket collegati</strong>.",
-      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca.",
+      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca. Nei ticket provenienti da una fonte di sola lettura puoi modificare solo le etichette di Nessie.",
       "<strong>Attività</strong>: la terza scheda del ticket elenca cosa è cambiato e chi l'ha cambiato, dal più recente, finché il ticket esiste. Se una modifica nomina qualcosa che non può più aprire, l'elenco si ferma lì e lo dice."
     ]
   },
   "checklist": {
     "title": "Liste di controllo",
     "text": [
-      "Una lista di controllo scompone un ticket in passaggi, ciascuno con spazio per ciò che è stato trovato. Le persone e gli agenti che lavorano sul ticket spuntano i passaggi man mano che li completano."
+      "Una lista di controllo scompone un ticket in passaggi, ciascuno con spazio per ciò che è stato trovato. Le persone e gli agenti che lavorano sul ticket spuntano i passaggi man mano che li completano.",
+      "Se il ticket è in sola lettura, non puoi modificare la lista di controllo. Se la lista non si carica, riprova qui. Se non riesci a crearla, il titolo resta nel campo.",
+      "Sul web, se il testo di una lista di controllo o di una verifica non viene salvato, puoi riprovare anche dopo aver spuntato una casella. Prima di riprovare puoi correggere il titolo di un nuovo passaggio."
     ],
     "steps": [
       "Apri il ticket e scegli la scheda <strong>Lista di controllo</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Le verifiche non spostano mai un ticket: puoi spostarlo in Fatto anche con verifiche non spuntate. Un link a un documento lo apre in Documenti, dove si può scaricare un file; un link non dà a nessuno l’accesso a un documento che prima non poteva aprire.",
-      "Un flusso di lavoro è più rigido. Non può spostare un ticket in Fatto finché una Eval è non spuntata, a meno che nel flusso non sia stato permesso con una motivazione, che viene pubblicata sul ticket. Le Eval che verificano il sito in produzione tengono il ticket fuori da Fatto per tutti finché non passano. <live>La verifica dal vivo</live> spiega come configurarle."
+      "Un flusso di lavoro è più rigido. Non può spostare un ticket in Fatto finché una Eval è non spuntata, a meno che nel flusso non sia stato permesso con una motivazione, che viene pubblicata sul ticket. Le Eval che verificano il sito in produzione tengono il ticket fuori da Fatto per tutti finché non passano. <live>La verifica dal vivo</live> spiega come configurarle.",
+      "Se le verifiche non si caricano, scegli Riprova. Sul web, se non riesci ad aggiungere una verifica, puoi modificarne il titolo o il metodo prima di riprovare. Se un link non viene salvato sul web, riapri l’editor per correggerlo e riprova."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Un ticket è completato quando arriva in una colonna <strong>Completato</strong>.",
       "<strong>Configura</strong> → <strong>Archivia tutti i completati</strong> o <strong>Archivia quelli più vecchi di una settimana</strong> toglie i ticket completati da Completato. Restano completati e tornano con <strong>Mostra archiviati</strong>, dove <strong>Ripristina archivio</strong> ne riporta uno.",
-      "<strong>Annulla attività</strong>, in fondo a un ticket, lo toglie dalla bacheca. Un ticket annullato o fallito può essere riportato con <strong>Ripristina</strong>."
+      "<strong>Annulla attività</strong>, in fondo a un ticket, lo toglie dalla bacheca. Un ticket annullato o fallito può essere riportato con <strong>Ripristina</strong>. I ticket non riusciti tornano allo stato “In corso”. Per annullare un ticket completato, spostalo prima in una colonna attiva."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Un epic è un ticket che contiene altri ticket della stessa bacheca, così un lavoro più grande può essere seguito come un unico elemento. Un tipo è o un ticket standard o un epic, da scegliere al momento della creazione del tipo."
     ],
     "items": [
-      "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic.",
-      "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca.",
-      "Un epic non può stare dentro un altro epic."
+      "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic. Inserisci almeno due caratteri o il numero del ticket, poi scegli tra i nuovi risultati.",
+      "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca. I ticket si caricano 25 alla volta. Se la pagina successiva non si carica, riprova in fondo all’elenco. Per spostare un ticket in alto o in basso, usa le frecce accanto al ticket o apri il suo menu sul telefono.",
+      "Un epic non può stare dentro un altro epic. Non puoi aggiungere ticket a un epic non riuscito, annullato o archiviato."
     ]
   },
   "dependencies": {
     "title": "Dipendenze",
     "text": [
-      "Una dipendenza dice che un ticket ne attende un altro. Un ticket può dipendere da più ticket e più ticket possono dipendere da esso, anche tra progetti diversi del tuo team."
+      "Una dipendenza dice che un ticket ne attende un altro. Un ticket può dipendere da più ticket e più ticket possono dipendere da esso, anche tra progetti diversi del tuo team.",
+      "I risultati di ricerca mostrano la colonna della bacheca in cui si trova ogni ticket o, se non è in nessuna colonna, il suo stato. Se non riesci ad aggiungere una dipendenza, la ricerca rimane aperta e ne indica il motivo."
     ],
     "steps": [
       "Apri il ticket e trova <strong>Dipende da</strong>.",
-      "Scegli <strong>Aggiungi dipendenza</strong>, cerca per titolo o numero e seleziona un ticket. Ripeti per ciascuno.",
+      "Scegli <strong>Aggiungi dipendenza</strong>, cerca per titolo o numero e seleziona un ticket. Ripeti per ciascuno. Se la ricerca non riesce, puoi riprovare senza riscrivere il testo.",
       "Per toglierne una, scegli <strong>Rimuovi</strong> accanto (una croce sul telefono)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etichette",
     "text": [
-      "Le etichette sono tag per ordinare i ticket: un negozio, un cliente, un team. Appartengono alla bacheca. Aggiungile da un ticket, oppure in <strong>Impostazioni bacheca…</strong> → <strong>Etichette</strong> con <strong>Nuova etichetta</strong>, dove ciascuna può essere rinominata, ricolorata o eliminata."
+      "Le etichette sono tag per ordinare i ticket: un negozio, un cliente, un team. Appartengono alla bacheca. Aggiungile da un ticket, oppure in <strong>Impostazioni bacheca…</strong> → <strong>Etichette</strong> con <strong>Nuova etichetta</strong>, dove ciascuna può essere rinominata, ricolorata o eliminata. In un ticket sul web, digita parte del nome per cercare tra le etichette della bacheca prima di crearne una nuova. Se un’etichetta della bozza non è più disponibile, rimuovila prima di creare il ticket. Sul telefono, apri le etichette del ticket e digita un nome per creare la prima etichetta della bacheca. Sul web, scegli un’etichetta o premi Invio per crearne una, poi digita il nome successivo. L’elenco si chiude quando passi a un altro campo."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Per una scelta, aggiungi le opzioni. Attiva <strong>Mostra sulla scheda</strong> per vedere il valore sulla bacheca."
     ],
     "after": [
-      "Il tipo di un campo non può cambiare una volta esistente; aggiungine uno nuovo. Eliminare un campo rimuove il suo valore da ogni ticket del progetto."
+      "Il tipo di un campo non può cambiare una volta esistente; aggiungine uno nuovo. Eliminare un campo rimuove il suo valore da ogni ticket del progetto. Un’opzione ritirata resta visibile nei ticket in cui è stata salvata finché non la cancelli o la sostituisci."
     ]
   },
   "agents": {

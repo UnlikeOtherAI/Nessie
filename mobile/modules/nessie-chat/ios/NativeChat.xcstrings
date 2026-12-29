@@ -54078,6 +54078,59 @@
       },
       "extractionState": "manual"
     },
+    "More than one Google account is connected. Disconnect the one you do not want used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je připojeno více účtů Google. Odpojte ten, který se používat nemá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist mehr als ein Google-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one Google account is connected. Disconnect the one you do not want used."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one Google account is connected. Disconnect the one you do not want used."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one Google account is connected. Disconnect the one you do not want used."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay más de una cuenta de Google conectada. Desconecta la que no quieras usar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs comptes Google sont connectés. Déconnectez celui que vous ne voulez pas utiliser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È collegato più di un account Google. Scollega quello che non vuoi usare."
+          }
+        }
+      }
+    },
     "More than one Microsoft account is connected. Disconnect the one you do not want used.": {
       "extractionState": "manual",
       "localizations": {
@@ -99483,6 +99536,59 @@
       },
       "extractionState": "manual"
     },
+    "This channel must stay public while it contains announcements that require confirmation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokud kanál obsahuje oznámení vyžadující potvrzení, musí zůstat veřejný."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kanal muss öffentlich bleiben, solange er Ankündigungen enthält, die eine Bestätigung erfordern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel must stay public while it contains announcements that require confirmation."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel must stay public while it contains announcements that require confirmation."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel must stay public while it contains announcements that require confirmation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El canal debe seguir siendo público mientras contenga anuncios que requieran confirmación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce canal doit rester public tant qu’il contient des annonces qui nécessitent une confirmation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo canale deve restare pubblico finché contiene annunci che richiedono conferma."
+          }
+        }
+      }
+    },
     "This channel will be hidden from the channel list. You can unarchive it later.": {
       "localizations": {
         "cs": {
@@ -104569,6 +104675,59 @@
         }
       }
     },
+    "Turn off mandatory announcements before making this channel protected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Než kanál nastavíte jako chráněný, vypněte povinná oznámení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviere die verpflichtenden Ankündigungen, bevor du diesen Kanal schützt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off mandatory announcements before making this channel protected."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off mandatory announcements before making this channel protected."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off mandatory announcements before making this channel protected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva los anuncios obligatorios antes de proteger este canal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez les annonces obligatoires avant de protéger ce canal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva gli annunci obbligatori prima di proteggere questo canale."
+          }
+        }
+      }
+    },
     "Turns: %lld": {
       "localizations": {
         "cs": {
@@ -106525,6 +106684,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa al massimo 50.000 caratteri."
+          }
+        }
+      }
+    },
+    "Use 80 characters or fewer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte nejvýše 80 znaků."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwende höchstens 80 Zeichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use 80 characters or fewer."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use 80 characters or fewer."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use 80 characters or fewer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa 80 caracteres como máximo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez 80 caractères au maximum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa al massimo 80 caratteri."
           }
         }
       }
@@ -109863,55 +110075,55 @@
         }
       }
     },
-    "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.": {
+    "We’ve run out of tokens. AI requests can resume once a billing manager adds credits.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Došly nám tokeny, takže teď nemůžeme zpracovat požadavky na AI. Pro pokračování prosím doplňte kredity."
+            "value": "Došly nám tokeny. Požadavky na AI můžeme znovu zpracovat, jakmile správce fakturace doplní kredity."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uns sind die Tokens ausgegangen, deshalb können wir gerade keine KI-Anfragen bearbeiten. Bitte lade Guthaben auf, um weiterzumachen."
+            "value": "Uns sind die Tokens ausgegangen. Sobald die für die Abrechnung zuständige Person Guthaben auflädt, können wir wieder KI-Anfragen bearbeiten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nos hemos quedado sin tokens, así que ahora no podemos procesar solicitudes de IA. Recarga saldo para continuar."
+            "value": "Nos hemos quedado sin tokens. Podremos volver a procesar solicitudes de IA cuando un responsable de facturación añada saldo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nous n’avons plus de tokens, nous ne pouvons donc pas traiter les demandes d’IA pour le moment. Veuillez recharger pour continuer."
+            "value": "Nous n’avons plus de tokens. Nous pourrons à nouveau traiter les demandes d’IA dès qu’un responsable de la facturation aura ajouté des crédits."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbiamo esaurito i token, quindi al momento non possiamo elaborare richieste di IA. Ricarica il credito per continuare."
+            "value": "Abbiamo esaurito i token. Potremo riprendere a elaborare le richieste di IA quando un responsabile della fatturazione aggiungerà crediti."
           }
         }
       }
@@ -130037,6 +130249,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Consenti all’operatore di eseguire questa configurazione una sola volta."
+          }
+        }
+      }
+    },
+    "kelpie.activityLoadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivitu prohlížeče se nepodařilo načíst. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Browseraktivität konnte nicht geladen werden. Versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load your browser activity. Try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load your browser activity. Try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load your browser activity. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la actividad de tus navegadores. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger l’activité de vos navigateurs. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare l’attività dei browser. Riprova."
           }
         }
       }

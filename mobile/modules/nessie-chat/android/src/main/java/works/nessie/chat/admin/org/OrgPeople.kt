@@ -17,11 +17,12 @@ internal data class OrgTeamRef(val id: String, val name: String) {
  */
 @Composable
 internal fun OrgPeople(session: AdminSession) = OrgScreen(session, session.adminText("operations.adminPages.people")) {
-    val failure = session.adminText("settings.organization.teamsLoadFailed")
-    OrgLoaded(session, "/api/v1/identity/organizations/current", failure) { answer, _ ->
+    val accessFailure = session.adminText("settings.organization.accessLoadFailed")
+    val teamsFailure = session.adminText("settings.organization.teamsLoadFailed")
+    OrgLoaded(session, "/api/v1/identity/organizations/current", accessFailure) { answer, _ ->
         val organization = answer.obj("data")
         if (session.viewer.teamId.isEmpty()) Roster(session, organization, null)
-        else OrgLoaded(session, "/api/v1/identity/teams", failure) { teams, _ ->
+        else OrgLoaded(session, "/api/v1/identity/teams", teamsFailure) { teams, _ ->
             Roster(session, organization, teams.rows("data").firstOrNull { it.text("id") == session.viewer.teamId })
         }
     }

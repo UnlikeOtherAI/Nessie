@@ -137,19 +137,19 @@ private fun Registrations(read: IssuerRead, journal: IssuerJournal, name: String
         rows.forEachIndexed { index, row ->
             val number = "number" to index + 1
             for (part in listOf("scheme", "value")) {
-                val label = session.issuer("registration.$part", number)
+                val label = session.issuer("$name.$part", number)
                 NessieFormField(label) {
                     NessieTextField(row.text(part), { value ->
                         edit { if (index in it.indices) it[index] = it[index].draftSet(part, value) }
                     }, label, enabled = editable)
                 }
             }
-            if (read.admin) NessieButton(session.issuer("registration.remove", number), {
+            if (read.admin) NessieButton(session.issuer("$name.remove", number), {
                 edit { if (index in it.indices) it.removeAt(index) }
             }, enabled = editable)
         }
         if (invalid) NessieNotice(session.issuer("invalidField"))
-        if (read.admin && rows.size < 20) NessieButton(session.issuer("registration.add"), {
+        if (read.admin && rows.size < 20) NessieButton(session.issuer("$name.add"), {
             edit { it.add(JSONObject().put("scheme", "").put("value", "")) }
         }, enabled = editable)
     }

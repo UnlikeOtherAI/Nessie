@@ -60,11 +60,12 @@ const day = (value: string): string => {
 }
 
 /** "CTO · working · started 14:05" */
-export const ticketWorkHeadline = (record: TicketWorkChipRecord): string => ui('headline', {
-  agent: record.agent.name,
-  status: ticketWorkStatusLabel(record.status),
-  time: day(record.startedAt),
-})
+export const ticketWorkHeadline = (record: TicketWorkChipRecord): string => {
+  const started = { agent: record.agent.name, time: day(record.startedAt) }
+  // The ticket stays active even when the goal directly below is paused.
+  if (record.goalEnabled && record.status === 'active') return ui('goalHeadline', started)
+  return ui('headline', { ...started, status: ticketWorkStatusLabel(record.status) })
+}
 
 /**
  * A refused move back that left this record parked, if the ticket's newest

@@ -47,7 +47,7 @@ struct AdminAccountsTickets: View {
       NessieSectionHeader(adminText("settingsConnections.projectTools.title"))
       AdminPersonalHint(text: adminText("settingsConnections.projectTools.description"))
       AdminPersonalLoad(
-        key: "board-providers", failure: adminText("settingsConnections.projectTools.connectError"),
+        key: "board-providers", failure: adminText("settingsConnections.projectTools.loadError"),
         load: { try await session.get(adminBoardPath + "/providers") }
       ) { data in
         providers(data.items)

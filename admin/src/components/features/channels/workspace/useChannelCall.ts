@@ -54,12 +54,16 @@ export const useChannelCall = ({
     callerDialogCallId && activeCall?.id === callerDialogCallId ? activeCall : null
 
   const onCallButton = () => {
-    if (!callEligible || !activeChannel || startCall.isPending) return
+    if (!activeChannel || startCall.isPending) return
 
+    // A refused end or cancel belongs to the previous dialog only.
+    endCall.reset()
+    cancelCall.reset()
     if (activeCall) {
       setCallerDialogCallId(activeCall.id)
       return
     }
+    if (!callEligible) return
 
     const channelId = activeChannel.id
     startCall.mutate(channelId, {
@@ -79,20 +83,17 @@ export const useChannelCall = ({
 
   const onFinishCall = () => {
     if (!activeChannel || !callerDialogCall) return
-
-    if (callerDialogCall.status === 'ringing') {
-      cancelCall.mutate(callerDialogCall.id, { onSuccess: onCloseCallerDialog })
-      return
-    }
-
-    if (callerDialogCall.status === 'active') {
-      endCall.mutate(activeChannel.id, { onSuccess: onCloseCallerDialog })
-    }
+    const { id, channelId, revision, status } = callerDialogCall
+    if (status !== 'ringing' && status !== 'active') return
+    const finish = status === 'ringing' ? cancelCall : endCall
+    finish.mutate({ id, channelId, revision }, {
+      onSuccess: () => setCallerDialogCallId((open) => open === id ? null : open),
+    })
   }
 
   return {
     activeCall,
-    callActionError: cancelCall.error ?? endCall.error,
+    callActionError: callerDialogCall?.status === 'ringing' ? cancelCall.error : endCall.error,
     callActionPending: cancelCall.isPending || endCall.isPending,
     callStarting: startCall.isPending,
     callerDialogCall,
@@ -100,6 +101,6 @@ export const useChannelCall = ({
     onCloseCallerDialog,
     onCloseStartCallFailure,
     onFinishCall,
-    startCallFailureCode: getStartCallFailureCode(startCall.error),
+    startCallFailureCode: startCall.isError ? getStartCallFailureCode(startCall.error) : undefined,
   }
 }

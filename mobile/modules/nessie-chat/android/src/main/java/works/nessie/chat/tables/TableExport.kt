@@ -40,17 +40,23 @@ internal class TableExportModel(private val session: PageSession) {
     /** The rows a selection or an answer named; null from the menu. */
     var target by mutableStateOf<TableExportTarget?>(null)
         private set
+    var view by mutableStateOf<TableExportView?>(null)
+        private set
+    private var chosen by mutableStateOf<TableQueryDocument?>(null)
+    val selectionTooLarge get() = what == TableExportWhat.CHOSEN && chosen == null
     var format by mutableStateOf("xlsx")
     var busy by mutableStateOf(false)
         private set
     var problem by mutableStateOf<String?>(null)
         private set
 
-    fun prepare(narrowed: Boolean, target: TableExportTarget? = null) {
+    fun prepare(view: TableExportView, target: TableExportTarget?) {
+        this.view = view
         this.target = target
+        chosen = target?.document(view.tableKey, view.query)
         what = when {
             target != null -> TableExportWhat.CHOSEN
-            narrowed -> TableExportWhat.SHOWING
+            view.parts.offersViewExport -> TableExportWhat.SHOWING
             else -> TableExportWhat.WHOLE
         }
         format = "xlsx"
@@ -58,15 +64,16 @@ internal class TableExportModel(private val session: PageSession) {
     }
 
     /** Fetches the file; null when it could not be, with the reason in `problem`. */
-    suspend fun run(detail: TableDetail, showing: TableQueryDocument?, cache: File): File? {
+    suspend fun run(detail: TableDetail, cache: File): File? {
         if (busy) return null
-        busy = true
-        problem = null
+        val showing = view?.query ?: return null
         val query = when (what) {
             TableExportWhat.WHOLE -> null
             TableExportWhat.SHOWING -> showing
-            TableExportWhat.CHOSEN -> target?.document(detail.table.key, showing)
+            TableExportWhat.CHOSEN -> chosen ?: return null
         }
+        busy = true
+        problem = null
         return try {
             session.exportTable(
                 detail.table.id, format, query, cache,
@@ -88,8 +95,8 @@ internal fun TableExportForm(
     session: PageSession,
     export: TableExportModel,
     detail: TableDetail,
-    /** A filter, a search or a summary narrows what shows. */
-    narrowed: Boolean,
+    /** Whether the current view changes the file. */
+    offersViewExport: Boolean,
     /** How many rows, or groups while a summary shows. */
     total: Int?,
     summarised: Boolean,
@@ -102,9 +109,13 @@ internal fun TableExportForm(
         )
     }
     TableStack {
-        export.problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
+        if (export.selectionTooLarge) {
+            NessieNotice(session.tables("transfer.export.selectionTooLarge"), tone = NessieTone.Danger)
+        } else {
+            export.problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
+        }
         val target = export.target
-        if (narrowed || target != null) {
+        if (offersViewExport || target != null) {
             NessieFormField(session.tables("transfer.export.what")) {
                 if (target != null) {
                     NessieChoiceRow(
@@ -112,7 +123,7 @@ internal fun TableExportForm(
                         { export.what = TableExportWhat.CHOSEN },
                     )
                 }
-                if (narrowed) {
+                if (offersViewExport) {
                     NessieChoiceRow(
                         showingLabel, export.what == TableExportWhat.SHOWING,
                         { export.what = TableExportWhat.SHOWING },

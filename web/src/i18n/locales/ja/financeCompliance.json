@@ -37,6 +37,9 @@
       "<strong>企業</strong>、<strong>タイトル</strong>、<strong>当局</strong>、<strong>支払期日</strong>を入力します。<strong>カテゴリ</strong>、<strong>エクスポート形式</strong>、<strong>周期</strong>を選び、必要ならメモを追加します。",
       "<strong>期限の何日前に通知（カンマ区切り）</strong>には、30、14、7、3、1のままにするか、0から365までの数字を最大12個入力します。",
       "<strong>期限を保存</strong>を選びます。"
+    ],
+    "after": [
+      "Nessie が保存を確認できない場合は、再試行する前に一覧を確認してください。キャンセルすると、フォームの入力内容と警告が消えます。"
     ]
   },
   "adjust": {

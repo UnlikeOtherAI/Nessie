@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Személyek</strong> → <strong>Áttekintés</strong> a <strong>Személyek és szervezet</strong> alatt: ha meghívók várnak, a sorukra kattintva a Személyek nyílik meg a <strong>Függőben lévő meghívók</strong> résznél."
       ],
       "after": [
-        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt."
+        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt. Ha a Nessie nem tudja betölteni a szervezeti hozzáférési jogaidat vagy a csapatok listáját, válaszd az Újra lehetőséget."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Ha a <strong>Automatikus csapathozzáférés bejelentkezés után</strong> megjelenik az <strong>Admin</strong> → <strong>Személyek</strong> alatt, igazolt vállalati e-mail-tartomány használatával hozzáadhatsz személyeket a csapatokhoz, amikor bejelentkeznek."
       ],
       "steps": [
-        "Szervezeti adminisztrátorként nyomd meg a <strong>Tartomány hozzáadása</strong> gombot, és adj meg egy, a szervezeted által kezelt tartományt.",
+        "Szervezeti rendszergazdaként adjon meg egy, a szervezete által kezelt e-mail-tartományt, például example.com. Válassza a <strong>Tartomány hozzáadása</strong> lehetőséget.",
         "Add hozzá a Nessie által megadott TXT-rekordot a DNS-edhez. Nyomd meg a <strong>DNS ellenőrzése most</strong> gombot, majd legalább tíz perccel később ellenőrizd újra.",
-        "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal."
+        "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal. Ha a kijelölt csapatok megváltoznak, és a megerősítő ablak bezárul, ellenőrizd a csapatokat, mielőtt újra próbálkozol."
       ],
       "after": [
         "A személyek a kiválasztott csapatok tagjaiként csatlakoznak. A bekapcsoláskor egyező meglévő tagokat a háttérben adja hozzá a rendszer. A szabály szüneteltetése megakadályozza új személyek hozzáadását. A már csatlakozott személyek megtartják hozzáférésüket."
@@ -111,7 +111,7 @@
       "steps": [
         "Nyissa meg a projektet, majd <strong>Beállítások</strong> → <strong>Személyek</strong>, és nyomja meg: <strong>Vendég meghívása</strong>. Vagy a(z) <strong>Admin</strong> → <strong>Személyek</strong> oldalon nyomja meg: <strong>Személyek meghívása</strong>, és válassza: <strong>Vendég meghívása</strong>.",
         "Adja meg az e-mail-címét és, ha szeretné, a nevét.",
-        "Jelölje be a projekteket, amelyekben dolgozni fog, és nyomja meg: <strong>Meghívó küldése</strong>."
+        "Ha a lista nem töltődik be, próbálja újra, majd a meghívó elküldése előtt ellenőrizze a kijelölt projekteket. Jelölje be a projekteket, amelyekben dolgozni fog, és nyomja meg: <strong>Meghívó küldése</strong>."
       ],
       "after": [
         "A vendég látja a projekt nyitott csatornáit és azokat a privát csatornákat, amelyekhez hozzáadják. Ha valamit el szeretne rejteni előle, tegye privátra a csatornát vagy a dokumentumteret, és ne adja hozzá.",
@@ -137,7 +137,7 @@
       "title": "Megfelelő hozzáférési szint kiválasztása",
       "text": [
         "Az Adminisztráció → Személyek lapon válassza ki a csapat számára alapértelmezetten elérhető részlegeket. Egy tag adatlapján külön engedélyezheti vagy letilthatja a hozzáférést. Az alapbeállítások az új tagokra is érvényesek. A dokumentumok és a csatornák mindig elérhetők. A pénzügyi jogosultságok külön kezelhetők.",
-        "A csapaton belüli hozzáférés módosításához használd a <strong>Szerep</strong> mezőt a <strong>Tagok</strong> alatt. A szervezetszintű feladatokhoz a <strong>Szervezeti szerep</strong> mezőt használd a <strong>Szervezet minden tagja</strong> alatt. Az elérhető szerepek és műveletek az engedélyeidtől függenek."
+        "A csapaton belüli hozzáférés módosításához használd a <strong>Szerep</strong> mezőt a <strong>Tagok</strong> alatt. A szervezetszintű feladatokhoz a <strong>Szervezeti szerep</strong> mezőt használd a <strong>Szervezet minden tagja</strong> alatt. Az elérhető szerepek és műveletek az engedélyeidtől függenek. Ha a módosítás nem sikerül, az utoljára mentett szerepkör jelenik meg, és újra próbálkozhatsz."
       ],
       "items": [
         "A <strong>Tulajdonos</strong> és az <strong>Adminisztrátor</strong> kezelői szerepek. A szervezet tulajdonosai és adminisztrátorai kezelhetik a szervezetet, és hosztolt számlázásnál a fizetéseit is. A csapatkezelői szerep az adott csapatra vonatkozik.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "A <strong>Naptár</strong> oldalon nyomja meg a <strong>Beállítások</strong> gombot, és adja hozzá a <strong>Brigádokat</strong>, a <strong>Helyszíneket</strong> és a <strong>Járműveket és termeket</strong>. Ezt érdemes megtenni azokra, amelyeket hetente használ. A többinél írja be a helyszínt, és a személyeket válassza ki menet közben.",
-        "Nyomja meg a <strong>Műszakok</strong> pontot, majd az <strong>Új műszak</strong> gombot. Adjon címet és időpontot, válassza ki a brigádot vagy a személyeket, és írja le, hol van.",
-        "Adja hozzá, amire még szüksége van. Az <strong>Utazás</strong> megtervezi az oda- és visszautat. A <strong>Járművek, termek és felszerelés</strong> részen furgont foglalhat hozzá. A <strong>Projekt, feladat vagy ügyfél</strong> a munkához kapcsolja. Az <strong>Ismétlés</strong> beállítással hetente, vagy munkanapokhoz és szabadnapokhoz igazodva ismétlődik.",
-        "Amíg tervez, nyomja meg a <strong>Mentés piszkozatként</strong> gombot. Amikor a hét rendben van, nyomja meg felette a <strong>Közzététel</strong> gombot, és mindenki egyszer kap értesítést.",
-        "Ugyanazt a hetet nézheti <strong>Személy</strong>, <strong>Brigád</strong>, <strong>Projekt</strong>, <strong>Helyszín</strong> vagy <strong>Jármű vagy terem</strong> szerint. Húzza a műszakot másik napra vagy másik sorba, ha át akarja helyezni. Az <strong>Ez a hét másolása</strong> gombbal a következő heteket ugyanígy tervezheti meg."
+        "Nyomja meg a <strong>Műszakok</strong> pontot, majd az <strong>Új műszak</strong> gombot. Adjon címet és időpontot, válassza ki a brigádot vagy a személyeket, és írja le, hol van. A napi és havi nézet a kiválasztott dátumot használja. A heti és listanézet a mai napot használja, ha az látható, egyébként az első megjelenített napot.",
+        "Adja hozzá, amire még szüksége van. Az <strong>Utazás</strong> megtervezi az oda- és visszautat. A <strong>Járművek, termek és felszerelés</strong> részen furgont foglalhat hozzá. A <strong>Projekt, feladat vagy ügyfél</strong> a munkához kapcsolja. Az <strong>Ismétlés</strong> beállítással hetente, vagy munkanapokhoz és szabadnapokhoz igazodva ismétlődik. Ha az ügyfélkeresés eredménye hiányos, próbálja újra, vagy válasszon a megjelenített ügyfelek közül.",
+        "Amíg tervez, nyomja meg a <strong>Mentés piszkozatként</strong> gombot. Amikor a hét rendben van, nyomja meg felette a <strong>Közzététel</strong> gombot, és mindenki egyszer kap értesítést. A weben a címmezőben lenyomott Enter piszkozatot ment. Az utakat a műszakból tedd közzé. Mindkét irányban módosíthatod a sofőrt és a távolságot, odaúton az indulás, visszaúton az érkezés helyét és idejét.",
+        "Ugyanazt a hetet nézheti <strong>Személy</strong>, <strong>Brigád</strong>, <strong>Projekt</strong>, <strong>Helyszín</strong> vagy <strong>Jármű vagy terem</strong> szerint. Húzza a műszakot másik napra vagy másik sorba, ha át akarja helyezni. Az <strong>Ez a hét másolása</strong> gombbal a következő heteket ugyanígy tervezheti meg. Ha a másolás megszakad, csak azok a hetek maradnak kijelölve, amelyekre a Nessie még nem próbált másolni. Mielőtt újra kijelöli a jelzett hetet, nézze meg, vannak-e már rajta piszkozatok."
       ],
       "after": [
         "A Nessie jelzi, ami figyelmet érdemel: valaki két műszakban van egyszerre, távol van, vagy munkaidején kívül esik, az út túl rövid, túl kevés a pihenő, a furgont kétszer foglalták le, vagy túl kevés az ember. Figyelmeztet, de sosem állítja meg.",
         "Aki a műszakot tervezte, értesítést kap, ha valaki nem tud részt venni rajta. Ha egy műszakhoz még kellenek emberek, a csapat bármely tagja megnyomhatja a <strong>Vállalom ezt a műszakot</strong> gombot.",
-        "Ami egy projekthez, feladathoz vagy ügyfélhez van tervezve, az annak saját oldalán is megjelenik, a <strong>Tervezve</strong> rész alatt."
+        "Ami egy projekthez, feladathoz vagy ügyfélhez van tervezve, az annak saját oldalán is megjelenik, a <strong>Tervezve</strong> rész alatt.",
+        "Amikor a weben ismétlődő eseményt vagy műszakot töröl, mindig csak az adott dátum van kijelölve. Ha más dátumokat is törölni szeretne, jelölje ki őket újra.",
+        "A napi nézetben a nyilakkal egy napot léphet előre vagy hátra. Csak az adott nap piszkozatai kerülnek közzétételre. Ha a helyszínt sikerült menteni, de a műszakot nem, hagyja kijelölve a mentett helyszínt, és próbálja újra."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Mindenki maga választja ki, mit lát a csapat a saját naptárából: <strong>Címek, helyek és vendégek</strong>, <strong>Címek és helyek</strong>, <strong>Csak foglalt</strong> vagy <strong>Semmi</strong>. Ezt a választást senki nem módosíthatja más helyett, még a tulajdonos vagy az adminisztrátor sem. A munkaidő és a szabadság mindig látszik."
       ],
       "steps": [
-        "Nyissa meg a <strong>Clients</strong> menüt, és a <strong>Naptárak</strong> alatt nyomja meg a <strong>Csapat</strong> pontot. Ha a saját idejét is látni szeretné, nyomja meg a <strong>Beállítások</strong> gombot, majd a <strong>Google Calendar csatlakoztatása</strong> vagy az <strong>Outlook csatlakoztatása</strong> gombot. A fiókja ezután a <strong>Naptárak</strong> alatt szerepel: nyomja meg, hogy megnyissa a saját heti nézetét.",
+        "Nyissa meg a <strong>Clients</strong> menüt, és a <strong>Naptárak</strong> alatt nyomja meg a <strong>Csapat</strong> pontot. Ha a saját idejét is látni szeretné, nyomja meg a <strong>Beállítások</strong> gombot, majd a <strong>Google Calendar csatlakoztatása</strong> vagy az <strong>Outlook csatlakoztatása</strong> gombot. A fiókja ezután a <strong>Naptárak</strong> alatt szerepel: nyomja meg, hogy megnyissa a saját heti nézetét. Akkor is csatlakoztathat fiókot, ha már vezet naptárt a Nessie-ben. Ha a lehetőségek nem töltődnek be, itt próbálkozhat újra. Itt csak azok a szolgáltatók jelennek meg, amelyeknél engedélyezett a naptárhoz való hozzáférés.",
         "Válassza a <strong>Nap</strong>, a <strong>Hét</strong> vagy a <strong>Hónap</strong> nézetet. A hónapnézet megmutatja, hogy az egyes napok mennyire teltek és ki van távol: nyomjon egy napra, hogy lássa az órákat. Nyomja meg a <strong>Mindenki</strong> gombot a megjelenítendő személyek kiválasztásához, vagy nyomjon egy nevet, ha csak annak a személynek a heti beosztását szeretné látni.",
-        "A <strong>Beállítások</strong> alatt ellenőrizze az <strong>Az Ön munkaideje</strong> részt. Alapértelmezés szerint hétfőtől péntekig, 09:00-tól 17:00-ig tart: módosíthatja az időpontokat, vagy kiveheti a pipát azokról a napokról, amikor nem dolgozik. Szabadságot a <strong>Szabadság</strong> alatt adhat hozzá. A munkaidő az Ön időzónájában értendő.",
-        "Válassza ki, mennyi ideig tartson a megbeszélés: <strong>30 perc</strong>, <strong>1 óra</strong> vagy <strong>2 óra</strong>, majd nyomjon egy zöld blokkra a <strong>Mindenki szabad</strong> sorban, vagy nyomja meg a <strong>Megbeszélés ütemezése</strong> gombot.",
-        "Adjon címet a megbeszélésnek, ellenőrizze a vendégeket, majd nyomja meg a <strong>Létrehozás és meghívás</strong> gombot. A megbeszélés a saját naptárába kerül, a naptárja pedig elküldi a meghívókat."
+        "A <strong>Beállítások</strong> alatt ellenőrizze az <strong>Az Ön munkaideje</strong> részt. Alapértelmezés szerint hétfőtől péntekig, 09:00-tól 17:00-ig tart: módosíthatja az időpontokat, vagy kiveheti a pipát azokról a napokról, amikor nem dolgozik. Szabadságot a <strong>Szabadság</strong> alatt adhat hozzá. A munkaidő az Ön időzónájában értendő. Ha a mentés sikertelen, próbáld újra menteni a figyelmeztetésben megnevezett beállítást.",
+        "Válassza ki, mennyi ideig tartson a megbeszélés: <strong>30 perc</strong>, <strong>1 óra</strong> vagy <strong>2 óra</strong>, majd nyomjon egy zöld blokkra a <strong>Mindenki szabad</strong> sorban, vagy nyomja meg a <strong>Megbeszélés ütemezése</strong> gombot. Ha egyetlen naptárszolgáltató sem érhető el, a Nessie ezt előre jelzi. A csak olvasható naptár megmutathatja a szabad időpontokat, de értekezletet nem hozhat létre benne.",
+        "Értekezlet ütemezéséhez pontosan egy Google- vagy Outlook-naptár módosítását engedélyezze ebben a csapatban. Ha még be kell állítania valamit, a Nessie a részletek megadása előtt megmutatja a teendőket. Adjon címet a megbeszélésnek, ellenőrizze a vendégeket, majd nyomja meg a <strong>Létrehozás és meghívás</strong> gombot. A megbeszélés a saját naptárába kerül, a naptárja pedig elküldi a meghívókat."
       ],
       "after": [
         "Az a sor, amelyen a <strong>Nincs naptár csatlakoztatva</strong>, a <strong>A naptár most nem olvasható</strong> vagy a <strong>A csapat semmit nem lát a naptárából</strong> szöveg áll, soha nem számít szabadnak. Ezt a személyt így is meghívhatja.",
@@ -217,13 +219,13 @@
         "Az esemény csak azoknak a személyeknek veszi el az idejét, akiket megnevez. Egy céges szabadnapnál pipálja be a <strong>Mindenki a csapatból</strong> opciót, egy csak emlékeztetőül szolgáló dátumnál pedig ne nevezzen meg senkit. Senkinek nem megy ki értesítés."
       ],
       "steps": [
-        "A <strong>Naptár</strong> oldalon nyomja meg a <strong>Beállítások</strong> gombot, majd a <strong>Naptárak</strong> pontot. Írjon be nevet az <strong>Új naptár</strong> alá, válassza az <strong>Az egész csapat</strong> lehetőséget vagy egy projektet, majd nyomja meg a <strong>Naptár létrehozása</strong> gombot.",
+        "A <strong>Naptár</strong> oldalon nyomja meg a <strong>Beállítások</strong> gombot, majd a <strong>Naptárak</strong> pontot. Írjon be nevet az <strong>Új naptár</strong> alá, válassza az <strong>Az egész csapat</strong> lehetőséget vagy egy projektet, majd nyomja meg a <strong>Naptár létrehozása</strong> gombot. Ha a projektek nem töltődnek be, próbálja újra. Ha a projektje már nem érhető el, válasszon másik projektet vagy a teljes csapatot.",
         "A <strong>Csapat</strong> fülön a naptár sorként jelenik meg az emberek fölött. A neve melletti plusz jelre nyomva adhat hozzá eseményt. A menüben a <strong>Naptárak</strong> alatt is szerepel: nyomja meg ott, hogy csak ezt a naptárat lássa.",
         "Adjon eseménynek címet és időpontot, pipálja be azokat a személyeket, akiknek az idejét elveszi, majd nyomja meg a <strong>Közzététel</strong> gombot. Szabadsághoz pipálja be az <strong>Ezek a személyek távol vannak</strong> opciót, hogy távollévőként jelenjenek meg. Egy hetente vagy havonta visszatérő eseménynél nyomja meg az <strong>Ismétlés</strong> gombot.",
         "Nyomjon egy eseményre a megnyitáshoz, majd a <strong>Módosítás</strong> vagy a <strong>Törlés</strong> gombra. A <strong>Beállítások</strong> alatt az <strong>Átnevezés</strong> új nevet ad a naptárnak, a <strong>Törlés</strong> pedig eltávolítja az eseményeivel együtt, a <strong>Ki módosíthatja őket</strong> pedig a csapatnaptárat néhány személyre korlátozza."
       ],
       "after": [
-        "Nincs Google- vagy Outlook-naptárja? Nyomja meg a <strong>Naptár vezetése a Nessie-ben</strong> gombot. Csapata ekkor látja, mikor van elfoglalva, a saját választása szerinti mértékben, és Ön beleszámít a <strong>Mindenki szabad</strong> részbe."
+        "Nincs Google- vagy Outlook-naptárja? Nyomja meg a <strong>Naptár vezetése a Nessie-ben</strong> gombot. Csapata ekkor látja, mikor van elfoglalva, a saját választása szerinti mértékben, és Ön beleszámít a <strong>Mindenki szabad</strong> részbe. Ha a Nessie nem tudja ellenőrizni a naptárfiókjait, próbálja újra itt."
       ]
     },
     "supervised": {

@@ -75,3 +75,29 @@ test('the legacy global draft remains held and is never imported into an admitte
   assert.equal(store.has('nessie.admin.workflow-designer.draft'), true)
   assert.equal(store.has(workflowDraftStorageKey(undefined)!), false)
 }))
+
+test('the same person can resume a different new workflow in each team', withStub(() => {
+  store.clear()
+  const identity = { apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org' }
+  storeWorkflowDraft(draft('Review orders'))
+  activateTeamContent({ ...identity, teamId: 'B' })
+  assert.equal(loadWorkflowDraft(), null)
+  storeWorkflowDraft(draft('Prepare report'))
+  activateTeamContent({ ...identity, teamId: 'A' })
+  assert.equal(loadWorkflowDraft()?.workflowName, 'Review orders')
+  clearWorkflowDraft()
+  activateTeamContent({ ...identity, teamId: 'B' })
+  assert.equal(loadWorkflowDraft()?.workflowName, 'Prepare report')
+}))
+
+test('blocked browser storage does not throw while opening or clearing a draft', withStub(() => {
+  const previous = Object.getOwnPropertyDescriptor(stubWindow, 'localStorage')!
+  Object.defineProperty(stubWindow, 'localStorage', { configurable: true, get() { throw new Error('Blocked') } })
+  try {
+    storeWorkflowDraft(draft('Offline'))
+    assert.equal(loadWorkflowDraft(), null)
+    clearWorkflowDraft()
+  } finally {
+    Object.defineProperty(stubWindow, 'localStorage', previous)
+  }
+}))

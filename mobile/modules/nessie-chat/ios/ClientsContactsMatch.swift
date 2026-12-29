@@ -9,17 +9,14 @@ struct ContactsMatch: View {
   let identity: ChatValue
   let action: String
   let close: (String?) -> Void
-  @State private var query = ""
-  @State private var results: [ChatValue] = []
+  @State private var lookup = ContactSearch()
   @State private var otherID = ""
-  @State private var targetKind = "person"
+  private var targetKind: String { lookup.kind }
   @State private var catalog: ChatValue = .null
   @State private var current: ChatValue = .null
   @State private var busy = false
   @State private var error = ""
-  @State private var cursor = ""
   @State private var creating = false
-  @State private var searched = false
   var merging: Bool { action == "merge" || action.hasPrefix("review:") }
   var team: String { contact["teamId"].text }
   var base: String { "/api/v1/comms/contacts/" + contactsID(contact.id) }
@@ -76,13 +73,13 @@ struct ContactsMatch: View {
 
   @ViewBuilder private var search: some View {
     if action == "assign" {
-      Picker(contactsText("assignment.chooseTitle"), selection: $targetKind) {
+      Picker(contactsText("assignment.chooseTitle"), selection: $lookup.kind) {
         Text(contactsText("assignment.person")).tag("person")
         Text(contactsText("assignment.business")).tag("business")
         if catalog["mapping"]["objects"]["location"] != .null {
           Text(contactsText("assignment.location")).tag("location")
         }
-      }.onChange(of: targetKind) { _ in results = []; searched = false; cursor = "" }
+      }
       if heldIdentity["assignment"] != .null {
         Button(contactsText("assignment.unlink"), role: .destructive) {
           perform(fallback: "assignment.unlinkFailed") { try await assign(nil) }
@@ -90,18 +87,18 @@ struct ContactsMatch: View {
       }
     }
     if merging { Text(contactsText("merge.pick.description")).font(.caption) }
-    TextField(contactsText(merging ? "merge.pick.search" : "assignment.search"), text: $query)
+    TextField(contactsText(merging ? "merge.pick.search" : "assignment.search"), text: $lookup.text)
       .autocorrectionDisabled().submitLabel(.search).onSubmit { runSearch() }
     Button(contactsText("contacts.search")) { runSearch() }
-      .disabled(query.trimmingCharacters(in: .whitespaces).isEmpty)
-    if merging && !searched { Text(contactsText("merge.pick.hint")).font(.caption) }
-    if query.isEmpty && (action == "link" || action == "assign" && targetKind == "person") {
+      .disabled(lookup.term.isEmpty)
+    if merging && !lookup.searched { Text(contactsText("merge.pick.hint")).font(.caption) }
+    if lookup.term.isEmpty && (action == "link" || action == "assign" && targetKind == "person") {
       ForEach(suggested, id: \.id) { row in
         Button(contactsText("assignment.suggested") + " · " + row["record"].label) { choose(suggestion: row) }
           .disabled(!held["canAct"].yes)
       }
     }
-    ForEach(results, id: \.self) { row in
+    ForEach(lookup.rows, id: \.self) { row in
       Button {
         perform(fallback: merging ? "merge.pick.failed" : "assignment.saveFailed") { try await select(row) }
       } label: {
@@ -117,19 +114,19 @@ struct ContactsMatch: View {
         }
       }
     }
-    if searched && results.isEmpty && !busy && error.isEmpty {
+    if lookup.searched && lookup.rows.isEmpty && !busy && error.isEmpty {
       Text(contactsText(merging ? "merge.pick.empty" : "assignment.noResults"))
     }
-    if !cursor.isEmpty {
+    if !lookup.cursor.isEmpty {
       Button(contactsText(action != "assign" ? "profiles.showMore"
         : targetKind == "person" ? "assignment.morePeople"
         : targetKind == "business" ? "assignment.moreBusinesses" : "assignment.moreLocations")) {
         perform(fallback: "assignment.searchFailed") { try await search(more: true) }
       }
     }
-    if action == "assign" && !objectID.isEmpty && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+    if action == "assign" && !objectID.isEmpty && !lookup.term.isEmpty {
       Button(contactsFill(targetKind == "person" ? "assignment.newPerson"
-        : targetKind == "business" ? "assignment.newBusiness" : "assignment.newLocation", ["name": query])) {
+        : targetKind == "business" ? "assignment.newBusiness" : "assignment.newLocation", ["name": lookup.term])) {
         creating = true
       }
     }
@@ -151,6 +148,7 @@ struct ContactsMatch: View {
     }
   }
   private func runSearch() {
+    guard !lookup.term.isEmpty else { return }
     perform(fallback: merging ? "merge.pick.failed" : "assignment.searchFailed") { try await search() }
   }
   private func choose(suggestion: ChatValue) {
@@ -192,22 +190,25 @@ struct ContactsMatch: View {
     }
   }
   private func search(more: Bool = false) async throws {
-    let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    if !more { results = []; cursor = "" }
+    let term = lookup.term
+    let target = targetKind
+    if !more { lookup.reset() }
     if merging {
       let found = try await api.get(contactsURL("/api/v1/comms/contacts/search", ["teamId": team, "q": term]))
-      results = found["contacts"].items.filter { $0.id != contact.id }
-    } else if action == "link" {
-      let page = try await api.get(contactsURL("/api/v1/comms/customers",
-        ["teamId": team, "query": term, "cursor": cursor]))
-      results += page["records"].items; cursor = page["nextCursor"].text
-    } else {
-      let kind = targetKind == "person" ? "contacts" : targetKind == "business" ? "businesses" : "objects"
-      let page = try await api.get(contactsURL("/api/v1/comms/crm-records/" + kind, ["query": term, "teamId": team,
-        "objectId": targetKind == "location" ? objectID : "", "limit": "10", "cursor": cursor]))
-      results += page["records"].items; cursor = page["nextCursor"].text
+      lookup.append(found["contacts"].items.filter { $0.id != contact.id }, next: "", for: term, kind: target)
+      return
     }
-    searched = true
+    let page: ChatValue
+    if action == "link" {
+      page = try await api.get(contactsURL("/api/v1/comms/customers",
+        ["teamId": team, "query": term, "cursor": lookup.cursor]))
+    } else {
+      let kind = target == "person" ? "contacts" : target == "business" ? "businesses" : "objects"
+      page = try await api.get(contactsURL("/api/v1/comms/crm-records/" + kind, ["query": term, "teamId": team,
+        "objectId": target == "location" ? objectID : "", "limit": "10", "cursor": lookup.cursor]))
+    }
+    guard ContactSearch.directoryReady(page) else { throw ChatFailure(message: contactsText("assignment.searchFailed")) }
+    lookup.append(page["records"].items, next: page["nextCursor"].text, for: term, kind: target)
   }
   private func select(_ row: ChatValue) async throws {
     if merging {

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> ma cztery wiersze: <strong>Kampanie</strong>, <strong>Skuteczność</strong>, <strong>Formularze zapisu</strong> i <strong>Ustawienia</strong>.",
       "Gotowe projekty otwierasz przez <strong>Nowa kampania</strong> › <strong>Zacznij od</strong> › <strong>Projekty</strong>, a także przez <strong>Napisz e-mail</strong> w szkicu, który nie ma jeszcze e-maila.",
-      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> zawiera formularze, przez które ludzie piszą do ciebie.",
-      "Otwórz listę kontaktów i naciśnij <strong>Wyślij newsletter do tej listy</strong> albo <strong>Formularz zapisu na tę listę</strong>; lista jest już wybrana."
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> zawiera formularze, przez które ludzie piszą do ciebie. Jeśli otwarto formularz lub kampanię z listy, użyj przycisku Wstecz u góry, aby wrócić do tej listy.",
+      "Otwórz listę kontaktów i naciśnij <strong>Wyślij newsletter do tej listy</strong> albo <strong>Formularz zapisu na tę listę</strong>; lista jest już wybrana. Jeśli listy kontaktów się nie wczytają, spróbuj ponownie bez zamykania okna. Wpisana nazwa pozostanie w polu."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Naciśnij <strong>Użyj tego projektu</strong>. Wracając do kampanii, naciśnij <strong>Utwórz kampanię</strong> albo <strong>Otwórz kreator</strong>."
     ],
     "after": [
-      "Projekt staje się e-mailem kampanii, z wybranymi kolorami, czcionkami i obrazami. Dodaje też temat i tekst podglądu, które zmienisz na stronie kampanii; w szkicu uzupełnia tylko te, których jeszcze nie napisałeś. Aby wybrać ponownie przed utworzeniem kampanii, naciśnij <strong>Wybierz inny projekt</strong>."
+      "Projekt staje się e-mailem kampanii, z wybranymi kolorami, czcionkami i obrazami. Dodaje też temat i tekst podglądu, które zmienisz na stronie kampanii; w szkicu uzupełnia tylko te, których jeszcze nie napisałeś. Aby wybrać ponownie przed utworzeniem kampanii, naciśnij <strong>Wybierz inny projekt</strong>.",
+      "Aby ponownie użyć wiadomości, wybierz wcześniejszą kampanię. Jeśli zaczynasz od projektu, przed edycją poczekaj, aż Nessie zapisze temat i tekst podglądu."
     ],
     "figure": {
       "alt": "Okno projektów z wybraną w rzędzie branż opcją Jedzenie i napoje oraz czterema projektami newslettera z obrazami kawiarni.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Twoja branża</strong>: projekty pokazują obrazy tej branży, dopóki nie użyjesz własnych.",
-      "<strong>Twoje strony</strong>: twoja strona internetowa, adres e-mail i strony w mediach społecznościowych. Ikony mediów społecznościowych w każdym projekcie prowadzą tutaj. Naciśnij <strong>Dodaj stronę</strong> dla każdej z nich.",
+      "<strong>Twoje strony</strong>: twoja strona internetowa, adres e-mail i strony w mediach społecznościowych. Ikony mediów społecznościowych w każdym projekcie prowadzą tutaj. Naciśnij <strong>Dodaj stronę</strong> dla każdej z nich. W wersji internetowej niepełny adres nie zmienia zapisanego linku. Aby go skasować, użyj przycisku usuwania.",
       "<strong>Twoje obrazy</strong>: twój obraz dla każdego miejsca, jakie ma projekt, na przykład główna scena, baner lub osoba. Puste miejsce pokazuje obraz z twojej branży. Twoje obrazy pochodzą z folderu obrazów, więc najpierw wybierz ten folder w <strong>Ustawienia</strong> › <strong>Obrazy</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Nadaj jej <strong>Nazwę</strong> dla twojego zespołu, wybierz, do kogo ją <strong>Wysłać</strong>, a w sekcji <strong>Zacznij od</strong> wybierz projekt, układ, jeden z twoich szablonów albo wcześniejszą kampanię. Naciśnij <strong>Utwórz kampanię</strong>.",
       "Strona kampanii wymienia, czego jeszcze brakuje, w sekcji <strong>Sprawdź przed wysłaniem</strong>. Wybierz adres <strong>Od</strong>, obok uzupełnij <strong>Nazwę</strong> nadawcy, a potem napisz <strong>Temat</strong> i <strong>Tekst podglądu</strong>. <strong>Wyślij…</strong> pozostaje niedostępne, dopóki nie uzupełnisz nazwy.",
       "Naciśnij <strong>Napisz e-mail</strong>. Otworzy się kreator.",
-      "Dodawaj bloki z listy po lewej i ustaw czcionki oraz kolory w sekcji <strong>Styl e-maila</strong>. Zapisuje się w trakcie pracy. Naciśnij <strong>Gotowe</strong>, by wrócić.",
-      "Naciśnij <strong>Wyślij test do mojej skrzynki</strong> i przeczytaj go tak, jak zrobi to odbiorca.",
+      "Dodawaj bloki z listy po lewej i ustaw czcionki oraz kolory w sekcji <strong>Styl e-maila</strong>. Zapisuje się w trakcie pracy. Naciśnij <strong>Gotowe</strong>, by wrócić. Jeśli zapis się nie powiedzie, edytor pozostanie otwarty i możesz spróbować ponownie.",
+      "Zanim wyślesz wiadomość testową, wyślesz newsletter lub zaplanujesz wysyłkę, poczekaj na zapisanie zmian. Jeśli zapis się nie powiedzie, spróbuj ponownie lub cofnij zmianę. Naciśnij <strong>Wyślij test do mojej skrzynki</strong> i przeczytaj go tak, jak zrobi to odbiorca.",
       "Naciśnij <strong>Wyślij…</strong>. Nessie odczytuje listę i informuje, kto został pominięty i dlaczego. Naciśnij <strong>Wyślij do … osób</strong> albo użyj <strong>Zaplanuj…</strong>, by wybrać godzinę."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Zobacz, jak poszła kampania",
     "text": [
       "Otwórz wysłaną kampanię. <strong>Przegląd</strong> pokazuje, ile osób otworzyło, kliknęło, wypisało się i ile wiadomości się odbiło, każdą wartość w porównaniu z twoją średnią, pierwsze 24 godziny, które linki kliknięto i powody, dla których ludzie odeszli. <strong>Odbiorcy</strong> wymienia każdą osobę i to, co zrobiła, a <strong>Pokaż</strong> zawęża listę, na przykład do wszystkich, którzy nie otworzyli.",
-      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie.",
-      "Rozwiń wiersz odbiorcy, aby sprawdzić szczegóły dostarczenia lub otworzyć kartę kontaktu.",
+      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie. Najpierw pojawiają się kampanie, w których otwarto największy odsetek dostarczonych wiadomości. Przy obliczaniu średnich wskaźników każda kampania z co najmniej jedną dostarczoną wiadomością ma taką samą wagę.",
+      "Rozwiń wiersz odbiorcy, aby sprawdzić szczegóły dostarczenia lub otworzyć kartę kontaktu. W wersji internetowej poprzednie wyniki znikają, gdy tylko rozpoczniesz nowe wyszukiwanie lub zmienisz filtr.",
       "Otwórz zaplanowaną kampanię, aby sprawdzić odbiorców i wysłać sobie wiadomość testową. W pierwotnym raporcie otwórz ponowną wysyłkę, aby zobaczyć, kto odpowiada za dalszy kontakt."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie."
     ],
     "after": [
-      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie.",
+      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie. Jeśli link potwierdzający wygaśnie, odwiedzający mogą ponownie otworzyć formularz, wybierając jego tytuł, o ile nadal przyjmuje odpowiedzi.",
       "Rozwiń zablokowane zgłoszenie, aby poznać przyczynę blokady."
     ]
   },
@@ -193,7 +194,7 @@
       "Użyj <strong>How often</strong>, aby wybrać indywidualne alerty lub digest. Dla wiadomości w Nessie, użyj <strong>Message from</strong>, aby wybrać swojego Personal Assistant lub innego agenta, z którym możesz rozmawiać w tym zespole."
     ],
     "after": [
-      "Jeśli wybrany agent stanie się niedostępny, wybierz dostępny agent, aby wznowić wiadomości. Alerty e-mail czekają na połączoną skrzynkę pocztową zespołu i wznawiają się automatycznie, gdy jedna jest dostępna."
+      "Jeśli wybrany agent przestanie być dostępny, wybierz innego, aby znów otrzymywać wiadomości. Możesz też przejść na e-mail lub wyłączyć powiadomienia bez wybierania innego agenta. Powiadomienia e-mail zostaną automatycznie wznowione, gdy podłączona skrzynka zespołu będzie dostępna."
     ]
   },
   "contact": {

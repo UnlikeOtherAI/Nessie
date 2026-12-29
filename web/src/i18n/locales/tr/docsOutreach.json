@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Gruplar</strong>, her grubu listeler; en üstte <strong>Yeni grup</strong> bulunur.",
       "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Şablonlar</strong>, ekibinizin yeniden kullandığı metinleri tutar.",
       "<strong>Kişiler</strong> altında bir kişi listesini açın ve onun için bir grup başlatmak üzere <strong>Bu listeye mesaj gönder…</strong>’a basın. Dar bir ekranda <strong>Diğer</strong> altındadır.",
-      "<strong>Clients</strong> › <strong>Outbox</strong>, Gelen kutusunun üstündedir: <strong>İncelenecek</strong>, <strong>Zamanlandı</strong>, <strong>Ajanda</strong>, <strong>Gönderildi</strong> ve <strong>Gönderilmeyecek</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong>, Gelen kutusunun üstündedir: <strong>İncelenecek</strong>, <strong>Zamanlandı</strong>, <strong>Ajanda</strong>, <strong>Gönderildi</strong> ve <strong>Gönderilmeyecek</strong>. Her boş listede hangi mesajların görüneceği açıklanır.",
       "Bir ajan mesajları hazırladığında, konuşmanızdaki kartında <strong>Outbox’ta incele</strong> bulunur."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "<strong>Clients</strong> › <strong>Toplu iletişim</strong>’e gidin ve <strong>Yeni grup</strong>’a basın.",
       "Bir <strong>Ad</strong> verin. Yalnızca ekibiniz görür.",
-      "<strong>Gönderen</strong> altında kanalı, <strong>Kime</strong> altında ise kişi listesini seçin.",
+      "<strong>Gönderen</strong> altında kanalı, <strong>Kime</strong> altında ise kişi listesini seçin. Kanallar, listeler veya şablonlar yüklenmezse formda yeniden deneyin. Girdiğiniz bilgiler korunur.",
       "<strong>Amaç</strong>’ı seçin. <strong>Pazarlama</strong> yalnızca pazarlama onayı doğrulanmış kişilere ulaşır. <strong>Hizmet</strong>, bir kapanış gibi insanların bilmesi gereken şeyler içindir ve DUR diye yanıt vermiş kimseye asla ulaşmaz.",
       "Pick bir template, veya choose <strong>Write my own mesaj</strong>. An e-posta also needs bir <strong>Subject</strong>. Ekleyin bir field such as first ad içiçinde personalise mesaj. A person missing bir gerekli field olur left out.",
       "<strong>Taslak oluştur</strong>’a basın. Grup sayfası açılır ve yaptığınız her değişikliği kaydeder.",
@@ -39,7 +39,8 @@
       "<strong>… kişiye gönder</strong>’e basın ya da bir zaman seçtiyseniz <strong>… kişi için zamanla</strong>’ya basın."
     ],
     "after": [
-      "Mesajlar dakikada birkaç tane gider ve sayfadan ayrılabilirsiniz. Her biri sıradan bir konuşmadır; bu nedenle bir yanıt Clients gelen kutusuna, geldiği grupla işaretlenmiş olarak düşer."
+      "Mesajlar dakikada birkaç tane gider ve sayfadan ayrılabilirsiniz. Her biri sıradan bir konuşmadır; bu nedenle bir yanıt Clients gelen kutusuna, geldiği grupla işaretlenmiş olarak düşer.",
+      "Web sürümünde taslağı başka biri düzenlediyse değişikliğinizi yeniden kaydetmeyi denemeden önce son sürümü kontrol edin."
     ],
     "figure": {
       "alt": "Bir grup için İncele ve gönder iletişim kutusu; kanalı, alıcıları, dışarıda bırakılan kişileri ve her dilde örnek bir mesajla.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Bir grup gönderilirken izleyin",
     "text": [
-      "Grubu <strong>Gruplar</strong>’dan açın. Sayfa gönderilenleri, yanıtlananları, başarısız olanları, gönderilmeyenleri ve onaylanmayanları sayar; <strong>Alıcılar</strong> her kişiyi ve başına ne olduğunu listeler. <strong>Alıcıları göster</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar.",
+      "Grubu <strong>Gruplar</strong>’dan açın. Sayfa gönderilenleri, yanıtlananları, başarısız olanları, gönderilmeyenleri ve onaylanmayanları sayar; <strong>Alıcılar</strong> her kişiyi ve başına ne olduğunu listeler. <strong>Alıcıları göster</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar. Web sürümünde yeni bir arama başlattığınızda veya bir filtreyi değiştirdiğinizde önceki sonuçlar hemen kaybolur.",
       "Eğer SMS credit runs out, use <strong>Top up</strong> ve press <strong>Resume</strong>. Eğer original sender lost erişim, someone who ebilir send şuradan kanal ebilir press <strong>Resume</strong>. The sayfa shows retry saat when provider asks Nessie içiçinde slow down veya kanal olur temporarily unavailable.",
       "To durdur bir batch already going out, choose <strong>More</strong> › <strong>durdur sending</strong>. mesajlar already handed içiçinde provider ebilir still finish. To durdur bir scheduled batch before it starts, choose <strong>More</strong> › <strong>Cancel batch</strong>. Create bir yeni batch if siz want içiçinde send different wording."
     ]
@@ -83,10 +84,12 @@
       "Bir mesaj açın. Mesaj önce gelir; kime gittiği ve kimden geldiği ile birlikte. Altında <strong>Bu mesaj neden</strong>, ajanın bunları neden seçtiğini, neyi bulduğunu ve kanıtı gösterir.",
       "Akıl yürütmenin bir bölümünü bitirdiniz mi? Başlığına basarak katlayın. Bu cihazda açtığınız her mesaj için katlı kalır; yeniden açmak için tekrar basın.",
       "Bir e-postada <strong>Kimden</strong> alanından gönderim yetkinizin olduğu bağlı bir posta kutusu seçin. <strong>Kime</strong> alanındaki adresleri düzenleyin veya yeni adresler ekleyin. Başkalarına kopya göndermek için <strong>Cc</strong> düğmesine basın. Adresleri virgülle ayırın. Burada özel posta kutunuzu seçebilirsiniz. Bu posta kutusundan yalnızca siz e-posta gönderebilirsiniz. Taslak isterken kendi özel e-posta adresinizi gönderen adresi olarak belirtebilirsiniz. Bir taslağı düzenlemesi için aracıya geri gönderdiğinizde seçtiğiniz gönderen adresi korunur.",
-      "İsterseniz konuyu ya da metni düzenleyin. <strong>Düzenlemelerimi geri al</strong>, ajanın sürümünü geri koyar.",
+      "İsterseniz konuyu ya da metni düzenleyin. <strong>Düzenlemelerimi geri al</strong>, ajanın sürümünü geri koyar. “Tümünü gönder”, kaydedilmemiş değişiklikler içeren taslakları atlar. Tüm alanlar kayıtlı sürümle eşleştiğinde uyarı kaybolur.",
       "<strong>E-posta gönder</strong> ya da <strong>Kısa mesaj gönder</strong>’e ya da daha sonra göndermek için <strong>Zamanla…</strong>’ya basın. Sonraki ileti açılır."
     ],
     "after": [
+      "Giden Kutusu’ndaki tüm sekmeleri yeniden görmek için “Henüz gönderilmedi” yanındaki × işaretine basın.",
+      "“Tümünü gönder” seçeneğini belirlemeden önce dahil etmek istediğiniz diğer mesajları yükleyin. Tek seferde en fazla 500 mesajı onaylayabilirsiniz. Nessie, onay penceresi açıldıktan sonra değişen mesajları atlar.",
       "Telefonda ileti ekranı kaplar, imzası metnin altındadır ve yazdıklarınız kendiliğinden kaydedilir. Bir adrese dokunarak <strong>Cc</strong> alanını gösterin. Biçimlendirme ve ekler için metne dokunun; klavyenin üstünde görünürler. Üstteki kağıt uçak iletiyi gönderir; o adresten gönderemiyorsanız önce sizin adresinizi önerir. <strong>Daha fazla</strong> bölümünde <strong>Zamanla…</strong>, <strong>Ajana geri gönder…</strong>, <strong>Açılma takibi</strong>, <strong>Değişiklik geçmişi</strong>, <strong>Bu mesaj neden</strong> ve <strong>Gönderme</strong> bulunur.",
       "Giden Kutusu → Gönderilenler bölümünde e-postaları sonuca göre filtreleyin. Kişinin konuşmalarında geri dönen e-postalar ve nedenleri görünür.",
       "Açılma takibi varsayılan olarak açıktır. Tek bir e-posta için mesaj başlığının yanından, tüm ekip için müşteri ayarlarından kapatabilirsiniz. Gönderilen iletilerde görselin yüklenme zamanı gösterilir. Posta uygulaması görseli otomatik yükleyebilir.",

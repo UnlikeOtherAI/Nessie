@@ -5,7 +5,8 @@
       "title": "Neuigkeiten und Versionshinweise zu Nessie",
       "text": [
         "Öffnen Sie das Kontomenü und wählen Sie <strong>Neuigkeiten</strong>. Ungelesene Neuigkeiten werden zuerst angezeigt. Ansonsten öffnen sich die <strong>Versionshinweise</strong>. Klappen Sie eine Version auf, um die Änderungen zu sehen. Mit <strong>Mehr laden</strong> sehen Sie ältere Versionen.",
-        "Auf iPhone, iPad und Android sehen Sie nach einem App-Update einmalig die Änderungen für Ihr Gerät. Mit dem Schalter können Sie die automatische Anzeige ausschalten. Öffnen Sie <strong>Neuigkeiten</strong> → <strong>Versionshinweise</strong>, um die Hinweise zu lesen oder die Anzeige wieder einzuschalten."
+        "Auf iPhone, iPad und Android sehen Sie nach einem App-Update einmalig die Änderungen für Ihr Gerät. Mit dem Schalter können Sie die automatische Anzeige ausschalten. Öffnen Sie <strong>Neuigkeiten</strong> → <strong>Versionshinweise</strong>, um die Hinweise zu lesen oder die Anzeige wieder einzuschalten.",
+        "Superuser veröffentlichen unter <strong>Superuser → Ankündigungen</strong> Neuigkeiten für alle. Schlägt ein Bild-Upload fehl, versuchen Sie es im selben Editor erneut. So entsteht kein zweiter Entwurf. Wenn Sie den Editor schließen, gelangen Sie zur Listenseite mit dem Artikel. Wenn sich ein Artikellink nicht laden lässt, versuche es erneut, um den Artikel im Editor zu öffnen."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Farben</strong>, um ein <strong>Design</strong> für Ihr Konto zu wählen. Siehe <themes>Ein Design wählen</themes>.",
         "Wählen Sie unter <strong>Stile</strong> die <strong>Textgröße</strong> oder den <strong>Navigationsstil</strong>. Bei <strong>Klassisch</strong> werden Unterhaltungen eines Agents neben dem Chat aufgelistet. Bei <strong>Baum</strong> erscheinen sie unter dem Agent im linken Menü, und Dokumente werden als Baum geöffnet.",
         "Ändern Sie, sofern von der App unterstützt, unter <strong>Stile</strong> das <strong>App-Symbol</strong>.",
-        "Um die Sprache von Nessie zu ändern, öffnen Sie das Kontomenü und wählen Sie <strong>Sprache</strong>."
+        "Um die Sprache von Nessie zu ändern, öffnen Sie das Kontomenü und wählen Sie <strong>Sprache</strong>.",
+        "Gibt es auf einer Webseite nur schriftliche Hilfe, wechselt die Schaltfläche in der Titelleiste beim Öffnen von „Hilfe anzeigen“ zu „Hilfe ausblenden“."
       ],
       "after": [
         "<strong>Agentenporträts</strong> legt fest, wie die Agenten Ihres Teams gezeichnet werden. Siehe <portraits>Agentenporträts</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Auswählen, welche Benachrichtigungen Sie erhalten",
       "text": [
-        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong>. Dieselben Steuerelemente finden Sie unter <strong>Profil</strong>. Änderungen werden sofort gespeichert."
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong>. Dieselben Steuerelemente finden Sie unter <strong>Profil</strong>. Änderungen werden sofort gespeichert. Wenn du im Web während des Speicherns zwischen den beiden Seiten wechselst, erscheint die Änderung nach dem Speichern auf der neuen Seite."
       ],
       "items": [
         "Unter <strong>Push</strong> steuern Sie mit <strong>Push aktiviert</strong> die Zustellung, und wählen Sie die Arten unter <strong>Benachrichtigungen zu</strong>. Siehe <kinds>was jede Art sendet</kinds>.",
         "Schalten Sie <strong>Nachrichtentext anzeigen</strong> aus, damit der Text von Nachrichten nicht in Push-Benachrichtigungen erscheint. Benachrichtigungen für Direktnachrichten zeigen den Namen der Unterhaltung nur, wenn er vom Namen des Absenders abweicht.",
         "Wenn Nachrichtentext angezeigt wird, können Benachrichtigungen zu Antworten mit mehr als 20 Wörtern eine einzeilige Zusammenfassung des Agenten anzeigen. Bei kürzeren Antworten erscheint der Nachrichtentext.",
-        "Aktivieren Sie <strong>Ruhezeiten</strong> und wählen Sie <strong>Beginn</strong>, <strong>Ende</strong> und <strong>Zeitzone</strong>, um Benachrichtigungen nach einem Zeitplan zu unterdrücken.",
+        "Aktivieren Sie <strong>Ruhezeiten</strong> und wählen Sie <strong>Beginn</strong>, <strong>Ende</strong> und <strong>Zeitzone</strong>, um Benachrichtigungen nach einem Zeitplan zu unterdrücken. Wenn Sie im Web das Feld verlassen, bevor Sie die Uhrzeit vollständig eingegeben haben, wird die vorherige Uhrzeit wiederhergestellt.",
         "Um Benachrichtigungen auf allen Ihren Nessie-Geräten zu pausieren, wählen Sie <strong>Fokusmodus</strong> → <strong>Ablenkungen pausieren</strong>. Push-Benachrichtigungen, App-Badges und Hervorhebungen ungelesener Inhalte bleiben pausiert, bis Sie den Modus ausschalten.",
         "Aktivieren Sie in einem unterstützten Browser <strong>Browserbenachrichtigungen</strong> und erlauben Sie Benachrichtigungen, wenn der Browser danach fragt. Haben Sie sie zuvor blockiert, ändern Sie die Berechtigung in den Browsereinstellungen."
       ]
@@ -70,7 +72,7 @@
       "title": "Unterhaltung stummschalten oder Stummschaltung aufheben",
       "steps": [
         "Öffnen Sie die Unterhaltung und gehen Sie zu <strong>Details</strong> → <strong>Benachrichtigungen</strong>.",
-        "Aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>.",
+        "Aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>. Der Schalter zeigt Ihre gespeicherte Auswahl an. Sie müssen nicht warten, bis die Gesprächsliste aktualisiert ist.",
         "Um die Stummschaltung aufzuheben, öffnen Sie erneut die Einstellungen der Unterhaltung oder gehen Sie zu <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong> → <strong>Stummgeschaltete Unterhaltungen</strong> und wählen Sie daneben <strong>Stummschaltung aufheben</strong>."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Öffnen Sie Ihr Kontomenü und wählen Sie <strong>Status einrichten</strong>, oder <strong>Status bearbeiten</strong>, sobald Sie einen haben. Sie können auch <strong>Ihre Einstellungen</strong> → <strong>Status</strong> öffnen.",
-        "Für einen häufigen Status wählen Sie neben <strong>Schnell hinzufügen</strong> <strong>In einer Besprechung</strong>, <strong>Krank</strong> oder <strong>Urlaub</strong>. Er wird angelegt und eingeschaltet.",
+        "Für einen häufigen Status wählen Sie neben <strong>Schnell hinzufügen</strong> <strong>In einer Besprechung</strong>, <strong>Krank</strong> oder <strong>Urlaub</strong>. Wenn Sie diesen Status bereits gespeichert haben, aktiviert Nessie ihn. Falls die Liste nicht geladen oder aktualisiert wird, wählen Sie zuerst <strong>Erneut versuchen</strong>.",
         "Für einen eigenen Status wählen Sie <strong>Neuer Status</strong>, wählen ein <strong>Symbol</strong>, tippen eine <strong>Bezeichnung</strong> ein und wählen <strong>Status hinzufügen</strong>.",
-        "Wählen Sie auf der Seite des Status unter <strong>Automatisch beenden</strong>: <strong>Nie</strong> oder eine Zeit von 15 Minuten bis 24 Stunden. Ein neuer Status wird so eingestellt, dass er nach 1 Stunde endet.",
-        "Schalten Sie <strong>Aktiv</strong> ein, um ihn anzuzeigen."
+        "Wählen Sie auf der Seite des Status unter <strong>Automatisch beenden</strong>: <strong>Nie</strong> oder eine Zeit von 15 Minuten bis 24 Stunden. Ein neuer Status wird so eingestellt, dass er nach 1 Stunde endet. Wenn sich eine Änderung im Web nicht speichern lässt, wählen Sie <strong>Erneut versuchen</strong>.",
+        "Schalten Sie in der Web-App <strong>Manuelle Aktivierung</strong> ein. Ihre Auswahl hat Vorrang vor dem Zeitplan, bis Sie sie aufheben oder sie abläuft."
       ],
       "after": [
         "Es kann immer nur ein Status eingeschaltet sein. Ihre Status sind auch im Kontomenü aufgelistet: Wählen Sie einen aus, um ihn anzuzeigen, oder verwenden Sie <strong>Status löschen</strong>, um ihn zu entfernen."
@@ -243,7 +245,8 @@
         "Wählen Sie <strong>Zeitplan hinzufügen</strong>."
       ],
       "after": [
-        "Der Status schaltet sich zur geplanten Zeit selbst ein. Ihn von Hand auszuschalten, beendet einen laufenden Zeitplan nicht."
+        "Der Status schaltet sich zur geplanten Zeit selbst ein. Ihn von Hand auszuschalten, beendet einen laufenden Zeitplan nicht.",
+        "Wenn nur ein Teil der Tage gespeichert wurde, versuchen Sie es erneut. Nessie überspringt die bereits gespeicherten Tage. Wenn nur einige Tage entfernt wurden, versuche es erneut, um die übrigen Tage zu entfernen."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Ein eigenes Design hochladen",
       "text": [
-        "Teamadministratoren können Designs für ihr Team hinzufügen. Administratoren der Organisation können sie für ein Team oder für die ganze Organisation hinzufügen."
+        "Teamadministratoren können Designs für ihr Team hinzufügen. Administratoren der Organisation können sie für ein Team oder für die ganze Organisation hinzufügen. In der Webversion schließt sich die Vorschau, wenn du für das gewählte Team oder die gewählte Organisation keine Designs mehr hochladen darfst."
       ],
       "steps": [
         "Wählen Sie unter <strong>Farben</strong> die Option <strong>Eigenes Design hochladen</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Ihre verbundenen Konten",
       "text": [
-        "<strong>Verbundene Konten</strong> listet die Anmeldungen auf, die Sie bei anderen Diensten haben, mit einem Reiter für jeden Zweck. Google hat eine eigene Seite, <strong>Google</strong>; siehe <googleGuide>Google Workspace verbinden</googleGuide>."
+        "<strong>Verbundene Konten</strong> listet die Anmeldungen auf, die Sie bei anderen Diensten haben, mit einem Reiter für jeden Zweck. Google hat eine eigene Seite, <strong>Google</strong>; siehe <googleGuide>Google Workspace verbinden</googleGuide>.",
+        "Wenn ein Dienst einen Schlüssel oder ein Token verlangt, gib ihn bzw. es beim Verbinden der Quelle in den Board-Einstellungen ein. Das Konto erscheint danach hier. Wenn eine Liste nicht geladen wird, wählen Sie neben der Fehlermeldung „Erneut versuchen“. Bereits geladene Konten können Sie weiterhin öffnen."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Unten unter <strong>Profil</strong>, wo Ihr Nessie Produktzahlen erfasst, hat <strong>Nessie verbessern helfen</strong> einen Schalter: <strong>Nutzungszahlen teilen</strong>. Er ist standardmäßig eingeschaltet und gilt für den Browser oder die App, die Sie gerade verwenden."
       ],
       "items": [
-        "Gezählt werden: geöffnete Bereiche, aktive Zeit, abgeschlossene oder fehlgeschlagene Nachrichtenversände, Erstellung von Aufgaben und Dokumenten, Plattform und ungefähres Land.",
+        "Nessie erfasst, wie oft Sie Bereiche öffnen, die aktive Zeit, die Plattform und das geschätzte Land. Im Web und in der Desktop-App zählt Nessie auch erfolgreiche und fehlgeschlagene Versuche, Nachrichten zu senden und Aufgaben und Dokumente zu erstellen.",
         "Nicht enthalten: Namen, Konto- oder Gerätekennungen, Nachrichtentext, Dokumenttitel, Seitenadressen oder genaue Standortdaten.",
-        "Wenn Sie es ausschalten, werden die noch nicht gesendeten Zählungen gelöscht. Tagessummen, die bereits zusammengefasst sind, lassen sich für eine Person nicht entfernen."
+        "Wenn Sie es ausschalten, werden die noch nicht gesendeten Zählungen gelöscht. Tagessummen, die bereits zusammengefasst sind, lassen sich für eine Person nicht entfernen.",
+        "Wenn sich Ihre Auswahl nicht speichern lässt, bleibt die Freigabe auch beim Teamwechsel ausgeschaltet. Versuchen Sie vor dem Schließen der App oder des Tabs erneut, die Einstellung „Aus“ zu speichern."
       ]
     }
   }

@@ -16,6 +16,7 @@ import type {
 import type { WorkflowStepRunRecord } from '../../../lib/api-client'
 import { Icon } from '../../primitives/icons'
 import { WorkflowClassifierPorts } from './WorkflowClassifierPorts'
+import { connectorButton, type ConnectorSelection } from './connector-button'
 
 // Live run-state colours as semantic tokens, so they theme along with the
 // rest of the app (see constants.ts for the node-type palette).
@@ -52,6 +53,7 @@ type WorkflowCanvasNodeProps = {
   stepRun?: WorkflowStepRunRecord
   isDragging: boolean
   onNodeActivate?: (nodeId: string) => void
+  connectorSelection?: ConnectorSelection
   onNodePointerDown: (
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
@@ -81,6 +83,7 @@ export const WorkflowCanvasNode = ({
   stepRun,
   isDragging,
   onNodeActivate,
+  connectorSelection,
   onNodePointerDown,
   onConnectionStart,
   onAddAfter,
@@ -188,7 +191,8 @@ export const WorkflowCanvasNode = ({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-semibold leading-4 text-[var(--tx)]">
             {onNodeActivate && !readOnly
-              ? <button type="button" className="block w-full truncate text-left"
+              ? <button type="button" className="block w-full truncate text-left" data-workflow-step-name
+                aria-expanded={isSelected} aria-label={node.label.trim() ? undefined : t(node.type)}
                 onClick={event => { if (event.detail === 0) onNodeActivate(node.id) }}>{node.label}</button>
               : node.label}
           </span>
@@ -224,6 +228,7 @@ export const WorkflowCanvasNode = ({
           invalidDraftTarget={invalidDraftTarget}
           node={node}
           onAddAfter={onAddAfter}
+          connectorSelection={connectorSelection}
           onConnectionStart={onConnectionStart}
           readOnly={readOnly}
           stepRun={stepRun}
@@ -235,8 +240,7 @@ export const WorkflowCanvasNode = ({
         <button
           aria-label={t('connectInto', { node: node.label })}
           className={`${handleClass(isHoveredInput)} -left-3`}
-          data-workflow-handle-kind="input"
-          data-workflow-node-id={node.id}
+          {...connectorButton(connectorSelection, { nodeId: node.id, kind: 'input' })}
           onPointerDown={(event) => onConnectionStart(event, node.id, 'input')}
           style={{ top: CANVAS_NODE_HANDLE_Y }}
           title={t('connectInto', { node: node.label })}
@@ -259,8 +263,7 @@ export const WorkflowCanvasNode = ({
         <button
           aria-label={t('connectFrom', { node: node.label })}
           className={`${handleClass(isHoveredOutput)} -right-3`}
-          data-workflow-handle-kind="output"
-          data-workflow-node-id={node.id}
+          {...connectorButton(connectorSelection, { nodeId: node.id, kind: 'output' })}
           onPointerDown={(event) => onConnectionStart(event, node.id, 'output')}
           title={t('connectFrom', { node: node.label })}
           type="button"

@@ -9,7 +9,7 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Admin</strong> → <strong>AI-modellen</strong>. Iedereen kan hem openen. Eigenaren en beheerders van de organisatie wijzigen daar de instellingen, de eigenaren en beheerders van een team wijzigen het deel van het team, en alle anderen lezen wat van toepassing is en bij wie ze terechtkunnen.",
-      "De pagina heeft twee tabbladen: <strong>Modellen</strong> voor niveaus en plaatsen, en <strong>Spraak en audio</strong> voor dicteren op het apparaat dat je gebruikt.",
+      "De pagina heeft twee tabbladen: <strong>Modellen</strong> voor niveaus en plaatsen, en <strong>Spraak en audio</strong> voor dicteren op het apparaat dat je gebruikt. Als de verwerkingslocaties of modelniveaus niet laden, kies je <strong>Opnieuw proberen</strong>.",
       "Om een niveau voor één agent te kiezen, open je de agent en ga je naar <strong>Model</strong>. Zie <agentModel>Kies zijn model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "De mensen die Nessie beheren kiezen het model achter elk niveau en hoeveel het nadenkt. Wanneer zij dat wijzigen, gebruiken agents het nieuwe model vanaf hun volgende run.",
+      "De mensen die Nessie beheren kiezen het model achter elk niveau en hoeveel het nadenkt. Wanneer zij dat wijzigen, gebruiken agents het nieuwe model vanaf hun volgende run. Bij het instellen van de niveaus leest de schermlezer voor elk model in de lijst de naam van de aanbieder voor. Selecteer op het web de modelnaam en typ je zoekopdracht. Druk op Esc om het huidige model te behouden.",
       "Eén agent kan zo worden ingesteld dat hij meer of minder nadenkt dan zijn niveau. Zie <thinking>Nadenken</thinking>.",
       "Een niveau dat <strong>Hier niet aangeboden.</strong> toont, kun je niet kiezen: er is geen model voor ingesteld op de plek waar de modellen van je team draaien, of een beheerder heeft het uitgeschakeld."
+    ]
+  },
+  "profiles": {
+    "title": "Modelprofielen",
+    "text": [
+      "Kies onder <strong>Supergebruikers</strong> → <strong>Modelprofielen</strong> voor <strong>Nieuw profiel</strong>. Geef de taak een naam, kies een model en druk op <strong>Profiel maken</strong>.",
+      "Als de lijst met modellen niet wordt geladen, druk je op <strong>Modellen opnieuw laden</strong>. Je concept blijft behouden. Bestaande profielen worden automatisch opgeslagen. Controleer na een nieuwe opslagpoging of de schakelaar voor het aanbieden van het profiel staat zoals je hebt gekozen."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Werk met de modellen van je organisatie wordt betaald met credits. Een hoger niveau kost meer voor hetzelfde werk.",
       "Vergelijk niveaus aan de hand van de schatting op elke rij: hoeveel antwoorden of langere taken een vast aantal credits koopt. Die is berekend op de huidige modelprijzen, dus het is een richtlijn en geen offerte. Een niveau zonder gepubliceerde prijs toont geen schatting.",
-      "De pagina toont niet de prijs van elk model. Om credits te kopen, het saldo te controleren of te zien wat er is afgeschreven, open je <strong>Admin</strong> → <strong>Credits en facturering</strong>; zie <billing>Credits en facturering</billing>."
+      "De pagina toont niet de prijs van elk model. Om credits te kopen, het saldo te controleren of te zien wat er is afgeschreven, open je <strong>Admin</strong> → <strong>Credits en facturering</strong>; zie <billing>Credits en facturering</billing>.",
+      "Supergebruikers kunnen de prijzen van een model bekijken onder <strong>Modellen en niveaus</strong> → <strong>Alle modellen</strong>. Open de rij van de gewenste aanbieder.",
+      "Lukt het niet om op het web onder <strong>Modelprijzen</strong> een eigen prijs te verwijderen? Probeer het opnieuw in het bevestigingsvenster of annuleer om de regel te behouden."
     ],
     "after": [
       "Werken in één regio verhoogt de prijs, zoals de volgende sectie uitlegt. Een eigen AI-abonnement, of een model op je eigen computer, gebruikt geen credits van je organisatie."

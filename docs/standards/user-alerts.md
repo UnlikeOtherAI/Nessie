@@ -12,6 +12,23 @@ Authoritative standard for durable `UserAlert` rows, bell reads, mentions, invit
 
 Bell doorway: desktop top bar, phone home header, account menu Alerts row ([native-shell.md](../navigation/native-shell.md) §10). API: `GET /api/v1/messaging/alerts`, `POST /api/v1/messaging/alerts/read`, realtime `alert.created` / `alert.read`.
 
+On the web, `/alerts?unread=true` keeps the unread filter with the current page on reload and Back. Changing between all and unread alerts clears the previous list's pagination parameters in the same navigation and keeps the chosen page size.
+When a successful unread list refresh confirms that the page no longer exists, replace its cursor with the first page and keep the filter and size. This includes an empty backward page when another device has read every newer alert but older ones remain. Check Next then Previous in the Alerts fixture with `?limit=10&unread=true&readElsewhere=newer`. Caller 21 should become the first unread row. A pending or rejected mark does not move the reader. The full list keeps its page when alerts are read.
+
+The summary supplies the badge count. An unread row on the current list also enables Mark all read when the summary fails. Never use the number of rows on a partial page as the badge. The web bell and full list report a refused mark once. On iOS, retrying a mark repeats the write and retrying Load more reuses the failed cursor.
+
+On both native apps a complete live first page replaces earlier pages, including when another device clears the unread list. A partial first page replaces all rows through its last alert. Keep the loaded tail and cursor only when that alert appears in the previous list with older rows after it. If there is no overlap, Load more uses the fresh cursor to avoid skipping alerts. On Android every later page appends to the refreshed list.
+
+On iOS, a failed individual read shows Retry under that alert. Retry sends only its ID and leaves navigation alone. The unread dot clears as soon as the server confirms the write. A pending list refresh cannot restore that dot or an earlier count. Replacing the list retires its row requests.
+
+Android Alerts, Threads and completed conversation triggers retry a failed continuation in the footer. Preserve the visible rows and request the same cursor again, unless a refresh supplied a new one. Cache the response for that cursor alone. Combining it with the current list at display time prevents a previous visit's rows from returning.
+
+On Android, opening an alert starts its read before navigation. Keep that request within the original team until it finishes or the sign-in or team ends. Deduplicate only pending or confirmed reads of the same alert. If a read fails, Retry beside the row only marks it read and never navigates or accepts an invitation.
+
+Regression coverage lives in `admin/e2e/alerts/run.mjs` (including `?limit=10&summary=offline&mark=retry`), the native chat `chat-alerts` checks and Android `AlertRefreshTest` and `FeedPagingTest`.
+
+Channel lists, full channel reads and search results carry the viewer's own membership settings. A directory refresh replaces the listed row, so it must preserve both `muted` and `startWithLatestConversation`. A successful notification save updates the matching room from the returned `muted` value on web, iOS and Android. A second GET is unnecessary for confirmation. On web, settle older channel list and detail reads before applying the change to each cache. An initial read in another view must not hold up the switch. The Settings list only overrides mute during an unmute request, so later directory updates remain visible.
+
 |Kind|Scope / rules|
 |---|---|
 |`mention`|Direct `@mention` written in message-create tx (self skipped, broadcast none, agent same; mute suppresses push only). Mention-framed push: `<author> mentioned you in <channel>`|
@@ -64,7 +81,9 @@ Live progress is no alert: it writes no `UserAlert` row and has its own delivery
 
 - Public standard channel with `mandatoryAnnouncements` (org/exact-team admin) or confirmation-required read-only post: freezes the channel's team audience in `AnnouncementDelivery` (author and guests excluded; `announcement-audience.ts`). UOA keyed by subject; bell row (`announcement:<message>`) materialises on first read post-login (queries only missing rows). No channel join required.
 - `UserAlert.isAnnouncement` marks row (wire kind stays `mention`). 1 row/message/recipient covers direct mention too. Membership rechecked on read + push. Mute & mention/message prefs do not suppress push (global off, focus, quiet hours, dead endpoint still do).
-- `AnnouncementDelivery.seenAt` = foreground viewport; `acknowledgedAt` = button press (also sets `seenAt`). Author + current admins view status and send manual DM reminder to unacknowledged eligible people (idempotent via `reminderMessageId`).
+- A channel settings conflict returns HTTP 409 with code `CHANNEL_ANNOUNCEMENT_POLICY` and `details.reason`. The clients explain which choice needs to change. `public_required` blocks mandatory announcements in a non-public room, `mandatory_enabled` and `confirmation_required` block protection, and `automation_attached` blocks read-only posting. Acknowledging a post does not remove its confirmation requirement.
+- `AnnouncementDelivery.seenAt` = foreground viewport. Pressing Acknowledge sets both `acknowledgedAt` and `seenAt`. If the recipient's receipt cannot load, Retry fetches it again before either action is available.
+- The author and current admins can view status. Only the posting admin, while still a channel member, can request a DM reminder for unconfirmed recipients. Count only `reminderPending` rows among those recipients as pending. Someone who has never been sent or queued a reminder contributes to none of the reminder totals.
 
 ## Agent Store review alerts
 

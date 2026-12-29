@@ -24,13 +24,13 @@
     "title": "Šta može probuditi agenta",
     "items": [
       "<strong>Raspored</strong> — jednom u zadano vrijeme ili po ponavljajućem rasporedu, kao što je <strong>Radnim danima 9:00</strong>, u vremenskoj zoni koju izaberete.",
-      "<strong>Interval</strong> — svakih određeni broj minuta, počevši od prvog pokretanja koje izaberete, po želji do vremena <strong>Zaustavi nakon</strong>.",
+      "<strong>Interval</strong> — svakih određeni broj minuta, počevši od prvog pokretanja koje izaberete, po želji do vremena <strong>Zaustavi nakon</strong>. Unesite broj minuta kao cijeli broj od 1 naviše. Kada promijenite interval, Nessie ponovo izračunava vrijeme sljedećeg pokretanja. Izmjene opisa ne utiču na to vrijeme.",
       "<strong>Događaj</strong> — kad se nešto dogodi u Nessieju, kao što je promjena stanja zadatka, završetak toka posla, novi komentar na Facebook stranici ili Instagram nalogu tima ili kad primaoci otvore newsletter.",
       "<strong>Webhook</strong>: kad drugi servis pozove Nessie s vlastitim ključem ovog okidača. Za podatke od ljudi ili servisa kojima ne vjerujete, pogledajte <untrusted>Sortirajte nepouzdan ulaz</untrusted>.",
       "<strong>Promjena tiketa</strong> — kad osoba dodijeli tiket agentu ili ga pomjeri u kolonu za početak rada. Svaki tiket dobija vlastitu nit rada. Njegova kartica <strong>Tiket</strong> i novosti idu u razgovor projekta: vlasniku kod privatnog agenta ili osobi koja je pokrenula rad kod dijeljenog agenta.",
       "<strong>Promjena dokumenta</strong> — nakon što osoba sačuva projektni dokument koji agent prati. Agent pregleda promjenu u niti.",
       "<strong>Primljena e-pošta</strong> — kad pošta stigne u sanduče: <strong>Pregledaj e-poštu</strong>, <strong>Pripremi odgovor</strong> ili <strong>Automatski odgovori</strong>.",
-      "<strong>Ručno</strong> — samo kad neko pritisne <strong>Pokreni sada</strong>."
+      "<strong>Ručno</strong> — samo kad neko pritisne <strong>Pokreni sada</strong>. Okidač za cijeli tim koristi ovlaštenja agenta u timu. Privatni okidač koristi vaša ovlaštenja."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Otvorite povezani račun e-pošte. Pod <strong>Radnje za mape</strong> odaberite jednog ili više agenata u odjeljku <strong>Čitači pristigle pošte</strong>.",
       "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Izričita radnja za ulaznu mapu ima prednost. Ispraznite listu za povratak na zadanu radnju sandučića.",
       "Vlasnik privatnog sandučića bira ko ga čita. Administratori tima upravljaju čitačima zajedničkog sandučića.",
-      "Za automatske odgovore potrebna je posebna dozvola. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutnog okidača i odobrite zamjenski. U Clients preuzmite razgovor da odgovorite sami, a zatim nastavite odgovore da ga vratite agentu."
+      "Za automatske odgovore potrebna je posebna dozvola. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutnog okidača i odobrite zamjenski. U Clients preuzmite razgovor da odgovorite sami, a zatim nastavite odgovore da ga vratite agentu. Ako provjera dozvole ne uspije, možete pokušati ponovo bez promjene dozvole."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Unesite <strong>Naziv okidača</strong>, na primjer „Provjera jutarnje isporuke“, i pod <strong>Vrsta okidača</strong> izaberite <strong>Raspored</strong>.",
       "Provjerite ime agenta na vrhu obrasca i izaberite <strong>Kanal</strong> u koji objavljuje.",
       "Pod <strong>Način rasporeda</strong> izaberite <strong>Jednokratno</strong> i vrijeme pod <strong>Pokreni u</strong>, ili <strong>Cron</strong> za ponavljajući raspored.",
-      "Za ponavljajući raspored izaberite jedan pod <strong>Ponavlja se</strong> — <strong>Svakog sata</strong>, <strong>Dnevno 9:00</strong>, <strong>Radnim danima 9:00</strong>, <strong>Svake sedmice pon 9:00</strong> ili <strong>Mjesečno 1. u 9:00</strong> — i provjerite <strong>Vremensku zonu</strong>. <strong>Napredno</strong> prihvata bilo koje drugo vrijeme. Red ispod izbora kaže kada se pokreće.",
+      "Za ponavljajući raspored izaberite jedan pod <strong>Ponavlja se</strong> — <strong>Svakog sata</strong>, <strong>Dnevno 9:00</strong>, <strong>Radnim danima 9:00</strong>, <strong>Svake sedmice pon 9:00</strong> ili <strong>Mjesečno 1. u 9:00</strong> — i provjerite <strong>Vremensku zonu</strong>. <strong>Napredno</strong> prihvata bilo koje drugo vrijeme. Red ispod izbora kaže kada se pokreće. Odabirom unaprijed ponuđenog rasporeda zamjenjujete raspored koji ste ručno unijeli.",
       "Za provjeru koja obično ništa ne pronađe uključite <strong>Objedini tihe pokretanja u jednu statusnu poruku</strong>: pokretanje bez ičega novog mijenja njegovu posljednju poruku umjesto da dodaje novu.",
       "Ako se raspored ponavlja i odabrali ste da piše tamo gdje ste samo vi i agent, raspored tu dobija vlastiti razgovor, a obrazac kaže <strong>Novosti po rasporedu pojavit će se u zasebnom razgovoru.</strong> Kad je otvoren s kartice <strong>Okidači</strong> razgovora koji nije glavni razgovor agenta, obrazac nudi i <strong>Umjesto toga objavljuj u ovom razgovoru</strong>.",
       "Pritisnite <strong>Kreiraj okidač</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Pokrenite, pauzirajte ili popravite okidač",
     "items": [
-      "<strong>Pokreni sada</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gdje se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>.",
-      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> mijenja okidač. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dođe do zadanog vremena završetka, posljednji zakazani zadatak još se može izvršiti.",
+      "<strong>Pokreni sada</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gdje se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>. Dok se zahtjev obrađuje, dugme ne možete ponovo pritisnuti. Stranica okidača prikazuje rezultat posljednje radnje.",
+      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> mijenja okidač. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dođe do zadanog vremena završetka, posljednji zakazani zadatak još se može izvršiti. Ako sačuvani kanal nije dostupan, ostaje odabran dok ne izaberete drugi.",
       "Raspored postavljen za jednokratno izvršavanje prelazi pod <strong>Završeno</strong> kada prođe njegovo vrijeme: jedan red sa tim kada je izvršen i kako je završio. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Uredi</strong> na njegovoj stranici i zadajte novo vrijeme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta aktivni okidači uvijek se prikazuju svi, iznad završenih. Lista završenih je podijeljena na stranice; mijenjajte stranice pri dnu. U <strong>Automatizacijama</strong>, filter <strong>Završeno</strong> prikazuje završene okidače kojima imate pristup.",
       "Brisanje okidača za zadatke čuva historiju rada. <strong>Pauzirajte</strong> ostale okidače koji imaju historiju isporuka. Nakon nastavka otvorite već dodijeljeni zadatak i izaberite „<strong>Pokreni sada</strong>“ uz okidač. Dodjele tokom pauze ne pokreću rad automatski.",

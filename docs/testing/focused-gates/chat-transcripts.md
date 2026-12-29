@@ -1,5 +1,13 @@
 # Chat transcript verification
 
+Channel search uses `@nessie/admin test:e2e:channel-interface` against intercepted
+HTTP reads. On iOS and Android, use a disposable channel with a root message and
+a reply in a second conversation. Search for the root, select it and delay its
+message read. Replace the query with a word from the reply. Release the first
+read and check that the search stays open. Fail the second search once, retry
+it and open the reply. Confirm the right conversation, parent and highlighted
+reply. Repeat the delayed selection with Back and check that it stays closed.
+
 Channel first-history rendering uses admin `test:chat-virtualization` (unit),
 `test:ui:channel-history` (local rendering), and local headless
 `test:e2e:channel-history-loading`. Run the first two through Turbo with

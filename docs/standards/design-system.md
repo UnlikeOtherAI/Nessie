@@ -112,6 +112,7 @@ Via `steering-reach.ts` + `useFeedSteering` ([tech-and-run-budgets.md](tech-and-
 
 - `components/shared/HelpRail.tsx` (`HelpRail`, `HelpRailLayout`, `useHelpRail`): `lg+` wraps whole shell, independent scroll (standalone opens first time; assistant starts closed); `<lg` overlays w/ scrim.
 - Shared state/mode in `localStorage` `nessie.help.rail` across retained pages; old keys/route params cannot override newer choice; initial URL seeds unsaved mode.
+- The standalone header action says **Show help** when closed and **Hide help** when open, including in More. The shared assistant keeps its **Assistant** label.
 - `HelpRailLayout.onOpen` adds 1 right-hand Help/chat action in `ScreenHeader` (overflows to More; toggle preserves draft; never add body/tab Help buttons). Chat always offered (even connecting/retry). Help/Chat switch only if page has guidance (else Chat directly). Single DOM heading. `ComputersHelpRail` supplies passages only.
 - `HelpRail.assistant` = 3rd choice (`TabBar` primary tone; leaving specialist resets to Assistant; portal keeps page ownership; permission/readiness gated; unavailable URL falls back). Content in `admin/src/facades/page-help/` (shared w/ [native apps](help-and-navigation.md), `skills/ui-design/SKILL.md` §3).
 

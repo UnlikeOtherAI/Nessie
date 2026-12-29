@@ -24,7 +24,7 @@
   "build": {
     "title": "Rakenna lomake",
     "steps": [
-      "Paina <strong>Uusi yhteydenottolomake</strong>.",
+      "Paina <strong>Uusi yhteydenottolomake</strong>. Jos yhteystietoluettelot eivät lataudu, yritä uudelleen sulkematta ikkunaa. Kirjoittamasi nimi säilyy.",
       "Anna sille tiimillesi <strong>Nimi</strong>, valitse <strong>Liittyvät ihmiset</strong> (oma uusi lista tai toisen yhteydenottolomakkeen lista) ja <strong>Kieli</strong>, ja paina sitten <strong>Luo lomake</strong>.",
       "Kirjoita <strong>Lomake</strong>-välilehdelle, mitä lomake sanoo: otsikko, otsikon alla oleva rivi, painike ja sanat, jotka näkyvät lähetyksen jälkeen. Tyhjä asetus käyttää harmaalla näkyviä sanoja.",
       "Aseta <strong>Kentät</strong>. Valitse <strong>Lisää kenttä…</strong>, anna jokaiselle kentälle <strong>Otsikko</strong> ja <strong>Tyyppi</strong>, merkitse se <strong>Pakolliseksi</strong>, jos siihen on vastattava, ja siirrä kenttiä ylös tai alas.",
@@ -54,7 +54,7 @@
     "title": "Pyydä markkinointisuostumus",
     "text": [
       "Markkinointivalintaruutu ei ole koskaan pakollinen. Viestin kirjoittaminen ei ole suostumus markkinointiin, joten lomake täyttää vain listoja, jotka vaativat suostumuksen.",
-      "Ruudun valinnut saa vahvistussähköpostin. Listalle suunnatut kampanjat tavoittavat hänet vasta, kun hän painaa sen linkkiä. Jos hän ei paina sitä 30 päivän kuluessa, viestin kohdalla näkyy <strong>Ei koskaan vahvistettu</strong>."
+      "Ruudun valinnut saa vahvistussähköpostin. Listalle suunnatut kampanjat tavoittavat hänet vasta, kun hän painaa sen linkkiä. Jos hän ei paina sitä 30 päivän kuluessa, viestin kohdalla näkyy <strong>Ei koskaan vahvistettu</strong>. Jos vahvistuslinkki vanhenee, kävijät voivat avata lomakkeen uudelleen valitsemalla sen otsikon niin kauan kuin lomake ottaa vastaan vastauksia."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Lue viestit",
     "steps": [
       "Avaa lomake ja valitse <strong>Viestit</strong>.",
-      "Hae tai käytä <strong>Näytä</strong>-valintaa listataksesi <strong>Kaikki</strong>, <strong>Lukemattomat</strong> tai <strong>Pyytänyt markkinointia</strong>.",
+      "Hae tai käytä <strong>Näytä</strong>-valintaa listataksesi <strong>Kaikki</strong>, <strong>Lukemattomat</strong> tai <strong>Pyytänyt markkinointia</strong>. Verkossa aiemmat tulokset katoavat heti, kun aloitat uuden haun tai muutat suodatinta.",
       "Paina viestiä. Siitä voit painaa <strong>Vastaa sähköpostilla</strong>, <strong>Avaa tietue</strong> CRM:ssä tai <strong>Poista viesti</strong>."
     ],
     "after": [
-      "Viestin poistaminen poistaa sen kaikilta. CRM-tietue ja sen paikka listalla jäävät.",
+      "Jos suljet viestin ennen vahvistamista, sitä ei poisteta. Viestin poistaminen poistaa sen kaikilta. CRM-tietue ja sen paikka listalla jäävät.",
       "Tiimisi postilaatikkoon lähetettävä sähköposti luettelee jokaisen vastauksen, ja siihen vastaaminen kirjoittaa henkilölle."
     ]
   },

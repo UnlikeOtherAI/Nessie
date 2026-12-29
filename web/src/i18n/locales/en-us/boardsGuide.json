@@ -10,8 +10,9 @@
     "items": [
       "In <strong>Projects</strong>, expand a project and choose <strong>Boards</strong>. Each board is listed underneath; the project's default board opens first.",
       "On a phone, open the project; the boards are a strip at the top of the board. See <phone>Boards and projects on a phone</phone>.",
-      "<strong>Create new</strong> → <strong>Ticket</strong> adds a ticket to any project and board from anywhere in the app.",
-      "Searching for a ticket by its title opens it on its board."
+      "<strong>Create new</strong> → <strong>Ticket</strong> appears if you can add tickets to an active project. Choose the project and board from anywhere in the app. If either list fails to load, retry without closing your draft.",
+      "Searching for a ticket by its title opens it on its board.",
+      "On the web, <strong>New task</strong> appears once a board you can add tasks to has loaded. Cards you open from the board start on <strong>Details</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "In the Projects list, choose <strong>+</strong> beside <strong>Boards</strong>. You can also use <strong>Configure</strong> → <strong>New board…</strong> on any board, or <strong>New board</strong> in the project's <strong>Settings</strong> → <strong>Boards</strong>.",
       "Give it a <strong>Name</strong> and, if you like, an icon. The icon is how the board appears in the Projects list.",
-      "Under <strong>Columns</strong>, start with the default columns or copy the columns of another board.",
-      "Choose <strong>Create board</strong>. The new board opens."
+      "Under <strong>Columns</strong>, start with the default columns or copy the columns of another active board in this project.",
+      "Choose <strong>Create board</strong>. The new board opens. The fields are locked while Nessie saves. If saving fails, you can edit your entries and try again."
     ]
   },
   "boardSettings": {
     "title": "Board settings",
     "text": [
-      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong>, <strong>Connected sources</strong>, and <strong>Sharing</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on.",
+      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong>, <strong>Connected sources</strong>, and <strong>Sharing</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on. If settings fail to load, choose Retry to open the same board.",
+      "Board names can have up to 120 characters and column names up to 80. On the web, pause typing or press Enter to save the new name. If it fails to save, choose <strong>Retry</strong>. On iOS and Android, tap <strong>Save</strong>.",
       "A guest does not see the <strong>Sharing</strong> tab. See <share>Share a board with another team</share> for what that tab does."
     ]
   },
@@ -61,7 +63,7 @@
       "In <strong>Board settings…</strong> → <strong>General</strong>, choose <strong>Delete board</strong> and decide what happens to the tickets:"
     ],
     "items": [
-      "<strong>Archive board</strong> keeps the board and its tickets as a read-only archive under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, and stops its syncing and scheduled work.",
+      "<strong>Archive board</strong> keeps the board and its tickets as a read-only archive under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, and stops its syncing and scheduled work. Search results and saved links open tickets from this board in read-only mode.",
       "<strong>Move to another board</strong> moves every ticket and connected source to the board you choose, keeping their statuses, then deletes this board.",
       "<strong>Delete all tickets</strong> deletes the board and all its tickets, comments included, after a second confirmation. Issues in GitHub, Jira, Linear or Trello are not touched."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> or <strong>List</strong>. Cards shows tickets in their columns. Lines shows one line per card. List shows every ticket in one list, with each epic's tickets under it; <strong>Collapse all</strong> and <strong>Expand all</strong> fold the epics.",
       "The type filter (<strong>All types</strong>) shows one ticket type, or tickets with <strong>No type</strong>.",
-      "The assignee filter (<strong>All assignees</strong>) shows <strong>My issues</strong>, <strong>Unassigned</strong> or one person's or agent's tickets.",
+      "The assignee filter (<strong>All assignees</strong>) shows <strong>My issues</strong>, <strong>Unassigned</strong> or one person's or agent's tickets. If no cards match both filters, you can clear either one and keep the other.",
       "<strong>Configure</strong> → <strong>Show archived</strong> adds a last column with canceled, failed and archived work."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Create a ticket",
     "steps": [
-      "On the board, choose <strong>New task</strong>. From elsewhere, use <strong>Create new</strong> → <strong>Ticket</strong> and pick the project and board.",
-      "Write a <strong>Title</strong>. Everything else is optional: an <strong>Excerpt</strong>, a <strong>Description</strong> (paste or drop images into it), the <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> and any custom fields.",
-      "Choose <strong>Create task</strong>. The ticket appears in the board's first column."
+      "On the board, choose <strong>New task</strong>. From elsewhere, use <strong>Create new</strong> → <strong>Ticket</strong> and pick the project and board. Nessie remembers your choice separately for each team on this device.",
+      "Write a <strong>Title</strong>. You can also add an <strong>Excerpt</strong>, a <strong>Description</strong> (paste or drop images into it), the <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong> and <strong>Labels</strong>.",
+      "Choose <strong>Create task</strong>. The ticket appears in the board's first column. Open the ticket to fill in custom fields or move it to another column."
     ],
     "after": [
-      "If you close the dialog before creating the ticket, your draft is kept for next time."
+      "If you close the dialog before creating the ticket, your draft is kept for next time. While Nessie creates the ticket, you can’t edit or close the draft. If Nessie can’t confirm whether the ticket was created, check the board before trying again to avoid a duplicate. If the board changes, choose the labels, type, and epic again.",
+      "On the web, edits to an existing ticket save automatically. If an edit fails, choose <strong>Retry</strong> before closing the ticket, even if another field saved successfully."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Comments</strong>: write in the box at the bottom and choose <strong>Post</strong>. <strong>Attach</strong> adds a file, either as a document or as an attachment. Your own comments can be edited or deleted from their menu.",
       "<strong>Attachments</strong>: <strong>Upload file</strong>, or drop files onto the list. Removing a file marks it removed, with your name and an optional reason; it can still be downloaded. Select a file to preview it; sound and video play in the preview.",
       "<strong>Documents</strong>: link a document or folder from the project's Docs, upload a file, or start a <strong>New note</strong> or <strong>New spreadsheet</strong> that belongs to the ticket. Choose a linked document to open it in Documents, where a file can be downloaded. Each linked document then lists the ticket under <strong>Linked tickets</strong>.",
-      "<strong>Labels</strong>: pick existing ones, or type a new name and create it. <strong>Manage labels…</strong> opens the board's label settings.",
+      "<strong>Labels</strong>: pick existing ones, or type a new name and create it. <strong>Manage labels…</strong> opens the board's label settings. On a ticket from a read-only source, you can change only Nessie labels.",
       "<strong>Activity</strong>: the third tab of the ticket lists what changed on it, newest first, and who changed it, for as long as the ticket exists. If a change names something you can no longer open, the list stops there and says so."
     ]
   },
   "checklist": {
     "title": "Checklists",
     "text": [
-      "A checklist breaks a ticket into steps, each with room for what was found. People and agents working on the ticket tick steps off as they go."
+      "A checklist breaks a ticket into steps, each with room for what was found. People and agents working on the ticket tick steps off as they go.",
+      "You can’t edit the checklist on a read-only ticket. If the list fails to load, retry here. If you can’t create it, the title stays in the field.",
+      "On the web, if checklist or eval text fails to save, you can retry even after ticking a box. You can correct a new step’s title before trying again."
     ],
     "steps": [
       "Open the ticket and choose the <strong>Checklist</strong> tab.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Evals never move a ticket: you can move it to Done with evals still unticked. Choosing a document link opens the document in Documents, where a file can be downloaded; a link does not give anyone access to a document they could not open before.",
-      "A workflow is stricter. It cannot move a ticket to Done while an Eval is unchecked, unless that was allowed in the workflow with a reason, which is posted on the ticket. Evals that check the live site keep the ticket out of Done for everyone until they pass. <live>Live verification</live> explains how to set them up."
+      "A workflow is stricter. It cannot move a ticket to Done while an Eval is unchecked, unless that was allowed in the workflow with a reason, which is posted on the ticket. Evals that check the live site keep the ticket out of Done for everyone until they pass. <live>Live verification</live> explains how to set them up.",
+      "If Evals won’t load, choose Retry. On the web, if adding an eval fails, you can change its title or method before trying again. If a link fails to save on the web, reopen the editor to correct it and try again."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "A ticket is finished when it reaches a <strong>Done</strong> column.",
       "<strong>Configure</strong> → <strong>Archive all done</strong> or <strong>Archive older than a week</strong> clears finished tickets out of Done. They stay done and come back with <strong>Show archived</strong>, where <strong>Unarchive</strong> returns one.",
-      "<strong>Cancel task</strong>, at the bottom of a ticket, takes it off the board. A canceled or failed ticket can be put back with <strong>Restore</strong>."
+      "<strong>Cancel task</strong>, at the bottom of a ticket, takes it off the board. A canceled or failed ticket can be put back with <strong>Restore</strong>. Failed tickets return to In progress. To cancel a finished ticket, first move it to an active column."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "An epic is a ticket that holds other tickets on the same board, so a larger piece of work can be followed as one. A type is either a standard ticket or an epic, chosen when the type is created."
     ],
     "items": [
-      "To put a ticket in an epic, choose the <strong>Epic</strong> in the ticket, or drag its card onto the epic's card.",
-      "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board.",
-      "An epic cannot be inside another epic."
+      "To put a ticket in an epic, choose the <strong>Epic</strong> in the ticket, or drag its card onto the epic's card. Enter at least two characters or a ticket number, then choose from the new results.",
+      "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board. Tickets load 25 at a time. If the next page fails to load, choose Retry at the end of the list. To move a ticket up or down, use the arrows beside it or open its menu on your phone.",
+      "An epic cannot be inside another epic. You cannot add tickets to a failed, canceled, or archived epic."
     ]
   },
   "dependencies": {
     "title": "Dependencies",
     "text": [
-      "A dependency says that a ticket waits for another one. A ticket can depend on several others and several can depend on it, also across projects in your team."
+      "A dependency says that a ticket waits for another one. A ticket can depend on several others and several can depend on it, also across projects in your team.",
+      "Search results show each ticket’s board column, or its status if it has no column. If adding a dependency fails, the search stays open and shows why."
     ],
     "steps": [
       "Open the ticket and find <strong>Depends on</strong>.",
-      "Choose <strong>Add dependency</strong>, search by title or number and pick a ticket. Repeat for each one.",
+      "Choose <strong>Add dependency</strong>, search by title or number and pick a ticket. Repeat for each one. If the search fails, you can retry without retyping it.",
       "To take one away, choose <strong>Remove</strong> beside it (a cross on a phone)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Labels",
     "text": [
-      "Labels are tags for sorting tickets: a shop, a customer, a team. They belong to the board. Add them from a ticket, or in <strong>Board settings…</strong> → <strong>Labels</strong> with <strong>New label</strong>, where each one can be renamed, recolored or deleted."
+      "Labels are tags for sorting tickets: a shop, a customer, a team. They belong to the board. Add them from a ticket, or in <strong>Board settings…</strong> → <strong>Labels</strong> with <strong>New label</strong>, where each one can be renamed, recolored or deleted. In a ticket on the web, type part of a name to search the board’s labels before creating a new one. If a label in your draft is no longer available, remove it before creating the ticket. On mobile, open the ticket’s labels and type a name to create the board’s first label. On the web, choose a label or press Enter to create one, then type the next name. The list closes when you move to another field."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "For a choice, add the options. Turn on <strong>Show on card</strong> to see the value on the board."
     ],
     "after": [
-      "A field's type cannot change once it exists; add a new field instead. Deleting a field removes its value from every ticket in the project."
+      "A field's type cannot change once it exists; add a new field instead. Deleting a field removes its value from every ticket in the project. A retired option stays visible on tickets where it was saved until you clear or replace it."
     ]
   },
   "agents": {

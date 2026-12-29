@@ -49,7 +49,8 @@ import '../../src/styles.css'
  *                       stays at its first slice), crm-down (the CRM does not answer the audience step),
  *                       list-moved (the first send finds the list moved since it was read), picture-gone
  *                       (send, schedule and test refuse a picture that left the folder), loading (reads
- *                       never answer), failing (reads fail), conflict (the builder's save answers a conflict)
+ *                       never answer), failing (reads fail), retry-lists (first list read fails on name input),
+ *                       conflict (the builder's save answers a conflict)
  *   help=0|1            the help rail closed or open to start
  *   designer=0|1        the builder's designer dock closed or open to start
  *   theme=<id>          a built-in theme; the product default, nessie, when absent

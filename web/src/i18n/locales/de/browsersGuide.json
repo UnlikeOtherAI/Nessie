@@ -17,7 +17,7 @@
       "Jeder Mac oder Windows-PC, auf dem Sie bei Nessie angemeldet sind, und jeder Kelpie-Browser, der mit Ihrem Konto angemeldet ist, wird für Sie aufgelistet. Nur Sie können die Liste sehen."
     ],
     "steps": [
-      "Öffnen Sie <strong>Ihre Einstellungen</strong> › <strong>Verbundene Konten</strong> › <strong>Browser</strong>. Unter <strong>Browser auswählen</strong> können Sie auch <strong>Ihre Browser verwalten</strong> drücken.",
+      "Öffnen Sie <strong>Ihre Einstellungen</strong> › <strong>Verbundene Konten</strong> › <strong>Browser</strong>. Unter <strong>Browser auswählen</strong> können Sie auch <strong>Ihre Browser verwalten</strong> drücken. Wenn die Browserliste oder die Aktivität nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>. Die Liste wird aktualisiert, ohne Aktionen zu wiederholen.",
       "Drücken Sie unter <strong>Deine Browser</strong> auf <strong>Trennen</strong> neben einem Browser, den Nessie nicht mehr verwenden soll, und bestätigen Sie. Er nimmt keine Aufträge von Nessie mehr an, und laufende Arbeit dort wird gestoppt.",
       "Damit er wieder arbeiten kann, drücken Sie <strong>Verbindung erlauben</strong>. Er wird als offline angezeigt, bis dieser Computer sich wieder verbindet.",
       "Prüfen Sie unter <strong>Ihre Browseraktivität</strong>, was Ihre Browser im Team getan haben, in dem Sie sich befinden, und drücken Sie neben laufender Arbeit auf <strong>Stoppen</strong>."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Vor der Nutzung des Cloud-Browsers",
     "steps": [
-      "Ein Superuser der Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Nessie stellt dieses Konto bereit, Sie müssen also keines verbinden und brauchen keinen API-Schlüssel. Prüfen Sie Ihr Prepaid-Guthaben unter <strong>Guthaben und Abrechnung</strong>. Browserzeit wird pro begonnener Minute zum Preis berechnet, der in den Browsereinstellungen angezeigt wird. Die feste monatliche Gebühr zahlt Nessie.",
+      "Ein Superuser der Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Nessie stellt dieses Konto bereit, Sie müssen also keines verbinden und brauchen keinen API-Schlüssel. Prüfen Sie Ihr Prepaid-Guthaben unter <strong>Guthaben und Abrechnung</strong>. Browserzeit wird pro begonnener Minute zum Preis berechnet, der in den Browsereinstellungen angezeigt wird. Die feste monatliche Gebühr zahlt Nessie. Das Formular für Superuser zeigt an, wenn der API-Schlüssel oder die Projekt-ID fehlt.",
       "Wenn der Browser meldet, dass die Abrechnung geklärt werden muss, wählen Sie <strong>Abrechnung öffnen</strong> oder wenden Sie sich an die Administration Ihrer Organisation.",
       "Schalten Sie <strong>Browser</strong> unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten ein, um kostenpflichtiges Cloud-Browsing zu erlauben.",
       "Melden Sie sich einmal bei den Konten an, die der Agent verwenden soll, wie unter <signIn>Anmeldungen und Passwörter</signIn> beschrieben."

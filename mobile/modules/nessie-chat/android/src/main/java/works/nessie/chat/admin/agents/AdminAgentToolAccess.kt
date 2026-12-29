@@ -29,14 +29,10 @@ internal class AdminAgentToolAccess(
         private set
 
     /** What the switches say, and what the server last confirmed. */
-    private var want by mutableStateOf(AdminAgentToolPolicy.of(agent.value.obj("toolPolicy")))
+    private var want by mutableStateOf(emptyMap<String, Boolean>())
     private var have = want
 
-    /** DeepCRM keeps its own state, so an untouched switch shows what it said. */
-    val state: Map<String, Boolean> get() = drawn(want)
-
-    private fun drawn(state: Map<String, Boolean>): Map<String, Boolean> =
-        catalog?.crmTools.orEmpty().associate { it.key to it.defaultEnabled } + state
+    val state: Map<String, Boolean> get() = want
 
     suspend fun load(editable: Boolean) {
         problem = null
@@ -44,7 +40,7 @@ internal class AdminAgentToolAccess(
         val advertising = agent.value.text("recruitKey") == "advertising-agent"
         val skipsCrm = advertising || agent.builtIn && !agent.isAssistant
         try {
-            catalog = coroutineScope {
+            val next = coroutineScope {
                 val builtIns = async { session.envelope("/api/v1/integrations/tools").rows("data") }
                 val registry = async {
                     if (admin) session.envelope("/api/v1/integrations/mcp/tools").rows("data") else emptyList()
@@ -63,6 +59,10 @@ internal class AdminAgentToolAccess(
                 }
                 (if (advertising) own.forAdvertising(session) else own).withCrm(session, crm.await())
             }
+            val policy = if (agent.isAssistant) emptyMap() else AdminAgentToolPolicy.of(agent.value.obj("toolPolicy"))
+            want = next.openingPolicy(policy)
+            have = want
+            catalog = next
         } catch (gone: CancellationException) {
             throw gone
         } catch (error: Exception) {
@@ -70,8 +70,8 @@ internal class AdminAgentToolAccess(
         }
     }
 
-    fun set(key: String, on: Boolean) {
-        want = want + (key to on)
+    fun set(changes: Map<String, Boolean>) {
+        want = want + changes
         if (saving) return
         saving = true
         scope.launch {
@@ -87,15 +87,13 @@ internal class AdminAgentToolAccess(
     private suspend fun flush(): Boolean {
         val catalog = catalog ?: return false
         val sent = want
-        val before = drawn(have)
-        val after = drawn(sent)
         fun moved(tool: AdminAgentTool) =
-            (before[tool.key] ?: tool.defaultEnabled) != (after[tool.key] ?: tool.defaultEnabled)
-        fun change(tool: AdminAgentTool) = Change(tool, after[tool.key] ?: tool.defaultEnabled)
+            (have[tool.key] ?: tool.defaultEnabled) != (sent[tool.key] ?: tool.defaultEnabled)
+        fun change(tool: AdminAgentTool) = Change(tool, sent[tool.key] ?: tool.defaultEnabled)
         val granted = catalog.tools.filter { it.guarded && moved(it) }.map { listOf(change(it)) }
         val crm = catalog.crmTools.filter { it.crm?.explicit == true && !it.locked && moved(it) }.map { change(it) }
         val batches = granted + crm.groupBy { it.tool.crm?.instance }.values.flatMap { it.chunked(100) }
-        val body = policy(catalog, before, after)
+        val body = policy(catalog, have, sent)
         if (batches.isEmpty() && body.length() == 0) return false
         notice = null
         val removed = mutableListOf<String>()
@@ -121,7 +119,7 @@ internal class AdminAgentToolAccess(
             )
             want = have
         }
-        if (removed.isNotEmpty()) {
+        if (removed.isNotEmpty() && refusal == null) {
             notice = session.adminText("agents.deepCrm.removedTools", "tools" to words.list(removed))
         }
         return want != sent && refusal == null
@@ -164,6 +162,8 @@ internal class AdminAgentToolAccess(
                 val named = error.agentDetails.text("toolRegistryEntryId")
                 val gone = rest.firstOrNull { it.tool.grant == named }
                     ?: rest.singleOrNull()?.takeIf { named.isEmpty() } ?: throw error
+                if (gone.tool.crm == null) throw error
+                catalog = catalog?.retireCrmTool(gone.tool.key)
                 removed += gone.tool.label
                 rest = rest - gone
             }
@@ -235,8 +235,12 @@ private fun ToolSections(
         NessieSection(title = part.title, footer = ownerOnly) {
             if (!readOnly && movable.size > 1) {
                 val all = movable.all { AdminAgentToolPolicy.isOn(it, state) }
-                val title = if (all) session.adminText("agents.designer.tools.disableSection", "section" to whole.title)
-                else session.adminText("agents.designer.tools.enableSection", "section" to whole.title)
+                val label = if (movable.size < whole.tools.size) {
+                    if (all) "agents.designer.tools.disableEditable" else "agents.designer.tools.enableEditable"
+                } else {
+                    if (all) "agents.designer.tools.disableSection" else "agents.designer.tools.enableSection"
+                }
+                val title = session.adminText(label, "section" to whole.title)
                 NessieListRow(title, leading = NessieRowLeading.Icon(NessieIconName.Sliders), onClick = {
                     for (tool in movable) {
                         if (AdminAgentToolPolicy.isOn(tool, state) == all) onToggle(tool.key, !all)
@@ -247,10 +251,12 @@ private fun ToolSections(
                 val on = AdminAgentToolPolicy.isOn(tool, state)
                 val movableHere = !readOnly && AdminAgentToolPolicy.canMove(tool, state)
                 val project = if (tool.projectOnly) session.adminText("agents.overhaul.projectDelegatedOnly") else null
+                val stale = movableHere && tool.crm?.stale == true && !on && tool.key !in state
+                val renewal = if (stale) session.adminText("agents.deepCrm.staleGrant") else null
                 NessieSwitchRow(
                     tool.label, on, { onToggle(tool.key, it) },
                     detail = agentJoined(
-                        agentJoined(tool.detail, project, separator = " "), tool.code, separator = "\n",
+                        agentJoined(tool.detail, project, renewal, separator = " "), tool.code, separator = "\n",
                     ),
                     lockedReason = if (movableHere) null else lockReason(session, tool, on, state),
                 )
@@ -275,16 +281,27 @@ private fun lockReason(
 /** An agent's tools on its own page: switches for who may change them, the same list to read for everybody else. */
 @Composable
 internal fun AdminAgentTools(
-    session: AdminSession, agent: AdminAgentRecord, editable: Boolean,
-    /** Switches the assistant moved, waiting for somebody to agree. */
-    proposed: Map<String, Boolean>, onProposed: (Map<String, Boolean>) -> Unit,
+    session: AdminSession, agent: AdminAgentRecord, editable: Boolean, form: AdminAgentForm,
 ) {
     val scope = rememberCoroutineScope()
     val access = remember(session, agent.id, scope) { AdminAgentToolAccess(session, agent, scope) }
     var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(access, attempt) { access.load(editable) }
     val catalog = access.catalog
-    if (editable) ToolStatus(session, access, proposed, onProposed)
+    fun changes() = if (editable && catalog != null) {
+        catalog.review(form.pendingToolSelection, form.proposedTools, access.state)
+    } else emptyMap()
+    val proposed = changes()
+    LaunchedEffect(catalog, form.pendingToolSelection) {
+        if (catalog != null && form.pendingToolSelection != null) {
+            form.proposedTools = changes()
+            form.pendingToolSelection = null
+        }
+    }
+    if (editable) ToolStatus(session, access, proposed) {
+        form.pendingToolSelection = null
+        form.proposedTools = emptyMap()
+    }
     if (agent.isAssistant) {
         val base = if (agent.todosEnabled) session.adminText("agents.tools.personalAssistantAllTools")
         else session.adminText("agents.tools.personalAssistantAllToolsExceptTodos")
@@ -297,8 +314,9 @@ internal fun AdminAgentTools(
         catalog != null -> AdminAgentToolPicker(
             session, catalog.groups, access.state + proposed, readOnly = !editable,
         ) { key, on ->
-            onProposed(proposed - key)
-            access.set(key, on)
+            form.proposedTools = changes() - key
+            form.pendingToolSelection = null
+            access.set(mapOf(key to on))
         }
         problem != null ->
             NessieErrorState(problem, layout = NessieStateLayout.Inline, onRetry = { attempt++ })
@@ -309,21 +327,21 @@ internal fun AdminAgentTools(
 @Composable
 private fun ToolStatus(
     session: AdminSession, access: AdminAgentToolAccess, proposed: Map<String, Boolean>,
-    onProposed: (Map<String, Boolean>) -> Unit,
+    clear: () -> Unit,
 ) {
     if (!session.viewer.isOwnerOrAdmin) AdminAgentNote(session.adminText("agents.tools.protectedAccessOwnerOnly"))
     if (proposed.isNotEmpty()) {
         AdminAgentNote(session.agentWords.adminCount("agents.tools.assistantProposed", proposed.size)) {
             Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
                 NessieButton(
-                    session.adminText("agents.tools.discardProposed"), { onProposed(emptyMap()) },
+                    session.adminText("agents.tools.discardProposed"), clear,
                     size = NessieButtonSize.Compact,
                 )
                 NessieButton(
                     session.adminText("agents.tools.applyProposed"),
                     {
-                        for ((key, on) in proposed) access.set(key, on)
-                        onProposed(emptyMap())
+                        access.set(proposed)
+                        clear()
                     },
                     variant = NessieButtonVariant.Primary, size = NessieButtonSize.Compact,
                 )

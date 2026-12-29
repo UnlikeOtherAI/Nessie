@@ -114,6 +114,7 @@
     "steps": [
       "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
       "Åpne modellfeltet. Under <strong>Dine maskiner</strong> velger du modellen; en modell fra en server du har lagt til, er oppkalt etter serveren, for eksempel «Studio GPU · qwen3:8b». Å skrive i feltet søker etter begge navnene.",
+      "Hvis Nessie ber om størrelsen på kontekstvinduet, skriver du inn antallet tokener som er angitt for denne modellen på denne datamaskinen, og velger <strong>Lagre kontekst</strong>.",
       "Valget lagres av seg selv."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Hvis nettleseren ikke åpnes, les den røde meldingen i dialogen. <strong>Sjekk igjen</strong> beholder navnet du skrev og prøver kontrollen på nytt. En oppdatering av maskinen, serverforbindelse og kontoproblem har hver sin melding.",
       "Tilkoblingen fungerer også med hostet Nessie: hostet Nessie logger ikke inn hos OpenAI og mottar ikke ChatGPT-legitimasjonen din. Maskinen din må være på og tilkoblet.",
       "Hver tilkobling har sin egen innlogging. Å logge ut fjerner denne tilkoblingens legitimasjon fra denne maskinen. Bakgrunnsarbeid er av til du eksplisitt tillater det.",
-      "Modellvalget gjelder for dine private agenter som allerede bruker denne tilkoblingen, inkludert dine egne valg for Personal Assistant og Designer. Hvis en oppgave bruker tilkoblingen, venter du til den er ferdig og velger på nytt. En tilkobling uten modellvalg beholder de eksisterende valgene per agent.",
+      "Modellvalget gjelder for dine private agenter som allerede bruker denne tilkoblingen, inkludert dine egne valg for Personal Assistant og Designer. Hvis en oppgave bruker tilkoblingen, venter du til den er ferdig og velger på nytt. En tilkobling uten modellvalg beholder de eksisterende valgene per agent. Hvis valget eller modellisten endres, venter du til Nessie har oppdatert listen og velger på nytt.",
       "Du finner den samme modellinnstillingen under <strong>Admin</strong> › <strong>Maskiner</strong>: åpne maskinen og dens ChatGPT-planer. Kontolegitimasjonen din og OpenAI-forespørsler blir på Nessie Computer når du endrer modellen i Nessie."
     ]
   },

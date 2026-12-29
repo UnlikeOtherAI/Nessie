@@ -102,8 +102,7 @@ private fun AgentPage(session: AdminSession, agent: AdminAgentRecord, files: Adm
         AdminAgentSection.Advanced -> AdminAgentAdvanced(session, agent, select, reload)
         AdminAgentSection.Documents -> AdminAgentKnowledge(files)
         AdminAgentSection.Activity -> AdminAgentActivity(session, agent.id)
-        AdminAgentSection.Access ->
-            AdminAgentAccess(session, agent, form.proposedTools, { form.proposedTools = it }, reload)
+        AdminAgentSection.Access -> AdminAgentAccess(session, agent, form, reload)
         AdminAgentSection.Memories -> AdminAgentMemories(session, agent)
         AdminAgentSection.Skills -> AdminAgentSkills(session, agent)
         AdminAgentSection.Todos -> AdminAgentTodos(session, agent, reload)

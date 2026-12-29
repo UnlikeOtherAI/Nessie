@@ -3,12 +3,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from 'i18next'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
+import { createMemoryRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 
 import { AgentStoreSection } from '../../src/components/features/agent-store/AgentStoreSection'
+import { AGENT_STORE_REVIEW_PATH } from '../../src/components/features/agent-store/agent-store-view'
 import { AppsPage } from '../../src/pages/AppsPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AgentStoreReviewPage } from '../../src/pages/admin/AgentStoreReviewPage'
 import { AgentStoreSubmissionPage } from '../../src/pages/admin/AgentStoreSubmissionPage'
 import { AgentListingPage } from '../../src/pages/AgentListingPage'
@@ -19,7 +21,7 @@ import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
-import { requestUrl } from '../support/request-url'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 import { AGENT_NEW } from './fixture-data'
 import { fixtureClient } from './fixture-server'
 import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
@@ -44,15 +46,17 @@ import '../../src/providers/notifications.css'
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'store'
+const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture?tier=all' : '/admin/agent-store')
 const navigationJourney = params.get('navigation') === '1'
+// The authenticated shell restores a review queue entry, including its status, on Back.
+const shellNavigation = navigationJourney || entry.startsWith(AGENT_STORE_REVIEW_PATH)
 const basename = params.get('basename') ?? '/'
 const superAdmin = params.get('superAdmin') === '1'
 const role = params.get('role') ?? 'member'
 
 window.localStorage.setItem('nessie.admin.token', 'agent-store-e2e')
 window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: 'agent-store-e2e', mode: 'imported' }))
-window.fetch = async (input) => {
-  const url = new URL(requestUrl(input), window.location.origin)
+installAgentFixtureFetch(async (url) => {
   if (url.pathname === '/api/auth/me') {
     return Response.json({ data: {
       auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
@@ -73,7 +77,7 @@ window.fetch = async (input) => {
     } })
   }
   return Response.json({ data: [] })
-}
+})
 
 /** A doorway followed out of the screens under test lands here, and says where it went. */
 const LeftTo = () => {
@@ -83,7 +87,7 @@ const LeftTo = () => {
 
 const framed = (body: ReactNode) => {
   const content = <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
-  return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
+  return shellNavigation ? content : <LocalBackProvider>{content}</LocalBackProvider>
 }
 
 /**
@@ -94,8 +98,6 @@ const framed = (body: ReactNode) => {
  */
 const WhenSignedIn = ({ children }: { children: ReactNode }) =>
   (useTeamContentContext().key === null ? null : <>{children}</>)
-
-const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture?tier=all' : '/admin/agent-store')
 
 const routeDefinitions = [
   ...(navigationJourney ? [{ element: framed(<NavigationAgentDestination />), path: '/admin/agents/:agentId' }] : []),
@@ -127,8 +129,15 @@ const routeDefinitions = [
   },
   { element: framed(<LeftTo />), path: '*' },
 ]
-const router = createMemoryRouter(navigationJourney
-  ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
+// PhoneNavigationProvider tracks each replacement in the shell. The standalone
+// fixture needs that same key for the redirect after a link's intent is consumed.
+const StoreOutlet = () => {
+  useTrackLocationKey()
+  return <Outlet />
+}
+const router = createMemoryRouter([
+  { element: shellNavigation ? <NavigationFixtureFrame /> : <StoreOutlet />, children: routeDefinitions },
+],
 { basename, initialEntries: [`${basename === '/' ? '' : basename}${entry}`] })
 Object.assign(window, { __agentStoreRouter: router })
 

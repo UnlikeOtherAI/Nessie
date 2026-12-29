@@ -17,7 +17,7 @@
       "Fiecare Mac sau PC Windows pe care sunteți conectat la Nessie și fiecare browser Kelpie conectat cu contul dvs. apare în listă pentru dvs. Doar dvs. vedeți lista."
     ],
     "steps": [
-      "Deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Browsere</strong>. Din <strong>Alegeți un browser</strong>, puteți apăsa și pe <strong>Gestionați browserele</strong>.",
+      "Deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Browsere</strong>. Din <strong>Alegeți un browser</strong>, puteți apăsa și pe <strong>Gestionați browserele</strong>. Dacă nu se încarcă lista de browsere sau activitatea, selectează <strong>Reîncearcă</strong>. Lista se actualizează fără a repeta acțiunile.",
       "Sub <strong>Browserele dvs.</strong>, apăsați <strong>Disconnect</strong> lângă un browser pe care nu mai doriți să-l folosească Nessie, apoi confirmați. Acesta nu mai primește sarcini de la Nessie, iar lucrul deja pornit acolo se oprește.",
       "Ca să-l reactivați, apăsați <strong>Permiteți conexiunea</strong>. Apare ca offline până când calculatorul respectiv se conectează din nou.",
       "Sub <strong>Activitatea browserelor dvs.</strong>, verificați ce au făcut browserele dvs. în echipa în care sunteți și apăsați <strong>Stop</strong> lângă lucrul care încă rulează."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Înainte de a folosi browserul din cloud",
     "steps": [
-      "Un superutilizator al instanței Nessie configurează contul comun Browserbase la <strong>Superutilizatori → Browsere în cloud</strong>. Nessie furnizează acest cont, deci nu conectați unul și nu aveți nevoie de o cheie API. Verificați soldul prepaid la <strong>Credite și facturare</strong>. Timpul de browser se facturează pe minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
+      "Un superutilizator al instanței Nessie configurează contul comun Browserbase la <strong>Superutilizatori → Browsere în cloud</strong>. Nessie furnizează acest cont, deci nu conectați unul și nu aveți nevoie de o cheie API. Verificați soldul prepaid la <strong>Credite și facturare</strong>. Timpul de browser se facturează pe minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix. Formularul de configurare al superutilizatorului indică dacă lipsește cheia API sau ID-ul proiectului.",
       "Dacă browserul indică faptul că facturarea necesită atenție, alegeți <strong>Deschide facturarea</strong> sau contactați administratorul organizației.",
       "Activați <strong>Browser</strong> din <strong>Avansat</strong> → <strong>Acces</strong> al agentului, ca să permiteți navigarea cloud cu plată.",
       "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."

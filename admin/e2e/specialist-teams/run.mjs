@@ -7,9 +7,11 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkOperatingProposal } from './operating-checks.mjs'
 import { checkFirstTimeSubAgents, checkReadyMadeInDialog } from './ready-made-checks.mjs'
+import { checkGoalActions, checkJobActions } from './job-actions.mjs'
 
-await assertFreshServersAvailable()
-const admin = await startAdmin()
+const reuseExisting = process.env.NESSIE_SPECIALIST_TEAM_REUSE_SERVER === '1'
+if (!reuseExisting) await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting })
 const browser = await launchBrowser()
 const screenshots = resolve(process.env.NESSIE_SPECIALIST_TEAM_SCREENSHOTS
   ?? resolve(REPO_ROOT, 'e2e/screenshots/specialist-teams'))
@@ -179,6 +181,16 @@ try {
     .match(/Documentation researcher|architecture and implementation evidence/))
   await saved.locator('.node').nth(2).waitFor()
   assert.doesNotMatch(await saved.innerHTML(), /Documentation researcher|architecture and implementation evidence/)
+  await page.goto(`${ADMIN_URL}/e2e/specialist-teams/index.html?goal=paused`)
+  await outcome.getByRole('link', { name: 'Open team and work' }).click()
+  await tab.getByTestId('goal-controls').getByText('Paused', { exact: true }).waitFor()
+  assert.match(await tab.locator('select option:checked').first().innerText(), /Paused$/)
+  assert.equal(await tab.getByText('Working', { exact: true }).count(), 0)
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await checkJobActions(page, ADMIN_URL)
+    await checkGoalActions(page, ADMIN_URL)
+  }
   assert.deepEqual(errors, [])
   await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
     revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),

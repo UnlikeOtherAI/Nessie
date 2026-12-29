@@ -86,7 +86,8 @@
   "calls": {
     "title": "Izberite, kje se odprejo klici ekipe",
     "text": [
-      "Pod <strong>Klici</strong> na zavihku <strong>Splošno</strong> ekipe izberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ali <strong>Microsoft Teams</strong>. Ponudnika, ki ni nastavljen za vaš Nessie, ni mogoče izbrati. Glejte <calls>Klici</calls>."
+      "Pod <strong>Klici</strong> na zavihku <strong>Splošno</strong> ekipe izberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ali <strong>Microsoft Teams</strong>. Ponudnika, ki ni nastavljen za vaš Nessie, ni mogoče izbrati. Glejte <calls>Klici</calls>.",
+      "Če shranjena storitev ni na voljo, pred naslednjim klicem izberite eno od razpoložljivih storitev."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Skrivnosti</strong>: <strong>Razpoložljivi ključi</strong>."
     ],
     "after": [
-      "Zasivljena vrstica pove, kdo lahko odpre to nastavitev."
+      "Zasivljena vrstica pove, kdo lahko odpre to nastavitev. Časovni pas odpre profil organizacije, kjer sta prikazana privzeta časovna pasova organizacije in trenutne ekipe."
     ]
   },
   "profile": {

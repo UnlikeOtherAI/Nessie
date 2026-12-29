@@ -17,7 +17,7 @@
       "Ogni Mac o PC Windows su cui hai effettuato l’accesso a Nessie, e ogni browser Kelpie con accesso con il tuo account, è elencato per te. Solo tu puoi vedere l’elenco."
     ],
     "steps": [
-      "Apri <strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Browser</strong>. Da <strong>Scegli un browser</strong> puoi anche premere <strong>Gestisci i tuoi browser</strong>.",
+      "Apri <strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Browser</strong>. Da <strong>Scegli un browser</strong> puoi anche premere <strong>Gestisci i tuoi browser</strong>. Se l’elenco dei browser o l’attività non si carica, seleziona <strong>Riprova</strong>. L’elenco si aggiorna senza ripetere alcuna azione.",
       "In <strong>I tuoi browser</strong>, premi <strong>Disconnetti</strong> accanto a un browser che non vuoi più far usare a Nessie, e conferma. Smette di accettare lavoro da Nessie, e il lavoro già in corso lì viene interrotto.",
       "Per farlo tornare a lavorare, premi <strong>Consenti connessione</strong>. Risulta offline finché quel computer non si ricollega.",
       "In <strong>La tua attività del browser</strong>, controlla che cosa hanno fatto i tuoi browser nel team in cui ti trovi, e premi <strong>Interrompi</strong> accanto al lavoro ancora in corso."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Prima di usare il browser cloud",
     "steps": [
-      "Un superutente dell’istanza di Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Nessie fornisce quell’account, quindi non ne colleghi uno e non ti serve una chiave API. Controlla il saldo prepagato in <strong>Crediti e fatturazione</strong>. Il tempo del browser è addebitato per ogni minuto iniziato, al prezzo indicato nelle impostazioni del browser. Nessie paga l’abbonamento mensile fisso.",
+      "Un superutente dell’istanza di Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Nessie fornisce quell’account, quindi non ne colleghi uno e non ti serve una chiave API. Controlla il saldo prepagato in <strong>Crediti e fatturazione</strong>. Il tempo del browser è addebitato per ogni minuto iniziato, al prezzo indicato nelle impostazioni del browser. Nessie paga l’abbonamento mensile fisso. Il modulo di configurazione del superutente segnala se manca la chiave API o l’ID del progetto.",
       "Se il browser indica che occorre verificare la fatturazione, scegli <strong>Apri Fatturazione</strong> o contatta l’amministratore della tua organizzazione.",
       "Attiva <strong>Browser</strong> in <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente per permettere la navigazione a pagamento nel cloud.",
       "Accedi una volta agli account che l’agente deve usare, come descritto in <signIn>Accessi e password</signIn>."

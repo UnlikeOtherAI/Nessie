@@ -32,6 +32,7 @@ Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `
 
 1. **Selected team only:** none → `409 TEAM_REQUIRED`. Roster = UOA `prepareTeamMembershipSnapshot` (bound org, read as reader; upstream fail → `503`) or active local `TeamMember` rows; non-member → `403`. Reads only `CommsConnection.teamId` in selected team.
 2. **`people` narrows only:** CSV user ids, max 100 (invalid → `400`). Outsiders select nobody. `roster` still lists all (id, name, colour; reader first).
+   On the web, only a filter change within the same team and exact range can reuse the roster. The grid can immediately narrow to people already read. A new range or a wider selection waits for its answer before showing free time, enabling scheduling, handling a meeting link or publishing a page-tool snapshot.
 3. **Owner's choice (`shownEvents`, `team-calendar-events.ts`):**
    - reader's own row: full week + guests + own `connections` (`needs_permission` / `needs_reauthorization`).
    - `guests`: title, time, place, ≤20 guest addresses (owner omitted) + overflow count, `guestReplies`.
@@ -42,6 +43,8 @@ Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `
 4. **Free time is never a block:** omitted when reduced to busy/private; shown events carry `free: true`.
 5. **Unknown ≠ empty:** any failing account (auth, error, range too large) marks whole person `unavailable` with no events (only error name logged). Events kept in Nessie for that person stay on the row ([in the team's week](nessie-calendars.md#in-the-teams-week)); the row stays unknown beside them.
 6. **Missing calendar visibility:** MS mail-only = `needs_permission` to owner, `not_connected` to others; teammates never see another person's accounts.
+   In Set up, use the owner's `connections` list to offer an account. An empty list can accompany `calendar: 'connected'` when they keep time in Nessie. A failed provider read has its own retry. Only a confirmed provider list can prompt a connection on Mine.
+   For new accounts, Set up, Mine and the family calendar offer Google or Microsoft only when available and approved for `calendar.read`. An omitted approval list means there is no provider restriction. Mail approval alone never enables calendar sign-in.
 7. **No provider storage:** live read via `loadCommsSyncCredential`; header `cache-control: private, no-store`.
 8. **Dated tickets:** `dueDate` in range, non-archived/cancelled, via `projectTaskVisibilityWhere`. Family "Add to the family calendar" calls `POST /api/v1/tasks`.
 
@@ -75,6 +78,27 @@ See [calendars kept in Nessie](nessie-calendars.md). Team-week returns readable 
 Titled events carry: `online` (Meet/Teams/URL place; non-link place = in person); `guestReplies` (`accepted | declined | tentative | pending`, paired with `guests` only); `people` or `everyone` (Nessie calendars, no replies). Busy blocks carry none. Rendered by `EventCard` (`.tcal-hover` non-interactive preview; click opens full card + Edit if permitted).
 
 ## A meeting for a group
+
+Opening **Schedule a meeting**, a free block or a meeting link checks
+`GET /api/v1/comms/calendar/meetings/access` before showing the form. The
+private response contains only the organiser's `refusal`, or `null` for one
+eligible account. It uses the same selected-team `calendar.write` selector as
+creation and checks that a credential row exists for that connection. A missing
+row requires signing in again. It never reads token values, calls providers or uses
+the rows on screen, sharing choices, calendar read status or calendars kept
+in Nessie. An extra read-only account is fine. A failed check offers Retry
+with the original time and guests. The access check returns `no_provider`
+when no connection can be used or repaired and neither provider can offer
+meeting creation. If Google lacks approval for `calendar.write`, an existing
+Microsoft account keeps its own remedy. Otherwise, only available Outlook
+sign-in can help. With no such option, the dialog explains why setup is unavailable
+and omits the link to Connected accounts. Creating still checks access again.
+
+The organiser can enter the title and times while teammate addresses load.
+Guests and Create and invite wait for the directory, including any local
+lookup. A successful team roster is the only source for that read. Missing
+addresses are named once the lookup finishes and can be entered by hand.
+Guests supplied by the link stay in the form throughout.
 
 - Finder: `findCommonFreeTime` (`@nessie/schemas` `free-time.ts`) — shared by UI "Free for all" and agent tool. Returns stretches where checkable people are inside working hours and free, plus checked, `unknown` (never counted free), and unset-hours lists. Fallback hours: reader's (UI) / asker's (agent) / any hour (neither).
 - Creator: `createCalendarEvent` (`@nessie/team-admin` `calendar-meeting.ts`) → `POST /api/v1/comms/calendar/meetings` (`team-calendar-meetings.ts`) and agent `calendar_event_create`. Writes **organiser's own calendar only** (Google/MS sends invites). Guests via `useTeamGuestAddresses` (deduped, organiser excluded).

@@ -154,7 +154,7 @@
       "Če želite številko opustiti, pritisnite <strong>Sprosti številko</strong>. Prihodnji klici in sporočila se ustavijo, morda pa ne boste mogli dobiti iste številke nazaj."
     ],
     "after": [
-      "<strong>Uredi številko</strong> pod <strong>Podrobnosti številke</strong> spremeni njeno ime in opis. Spremembe se shranijo same od sebe."
+      "<strong>Uredi številko</strong> pod <strong>Podrobnosti številke</strong> spremeni njeno ime in opis. Spremembe se shranijo same od sebe. Če kdo drug prvi shrani spremembe, pred ponovnim urejanjem preverite najnovejše podatke."
     ]
   },
   "good": {

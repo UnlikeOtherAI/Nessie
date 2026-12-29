@@ -195,6 +195,7 @@ private fun NewsletterCreate(session: PageSession, campaigns: List<JSONObject>, 
     }
 }
 
+/** Returns whether the visible text still differs from the saved field, including a refused save. */
 @Composable
 internal fun NewsletterSavedField(
     session: PageSession,
@@ -204,11 +205,12 @@ internal fun NewsletterSavedField(
     actions: PageActions,
     group: String? = null,
     save: (String) -> Unit,
-) {
+): Boolean {
     var value by remember(initial) { mutableStateOf(initial) }
     val title = listOfNotNull(group, label).joinToString(" · ") { newsletterCopy(session, it) }
     ClientMarketingField(title, value, { value = it.take(limit) })
     if (value != initial) PageButton(newsletterCopy(session, "native.save"), actions.busy == null) { save(value.trim()) }
+    return value.trim() != initial.trim()
 }
 
 @Composable
@@ -239,9 +241,12 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
         onRetry = actions::refresh)
     if (alert != null) {
         fun update(field: String, value: String?) {
+            val dropUnavailable = alert.optBoolean("agentUnavailable") &&
+                (field == "channel" || alert.text("channel") != "notification")
             actions.newsletter(session, field) {
                 session.exchange("$newsletterApi/subscriber-alerts", "PATCH", clientMarketingBody(
-                    "agentId" to alert.opt("agentId"), "channel" to alert.text("channel"),
+                    "agentId" to if (dropUnavailable) JSONObject.NULL else alert.opt("agentId"),
+                    "channel" to alert.text("channel"),
                     "cadence" to alert.text("cadence"), "timezone" to java.util.TimeZone.getDefault().id,
                 ).put(field, value ?: JSONObject.NULL))
                 actions.refresh()

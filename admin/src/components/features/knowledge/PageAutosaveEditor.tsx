@@ -8,6 +8,7 @@ import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { PresenceStrip } from '../../shared/presence/PresenceStrip'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { PageEditorChrome } from './PageEditorChrome'
+import { DOCUMENT_COMMENT_LIMIT } from './PageEditorForm'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { usePageAutosave } from './usePageAutosave'
 import { VersionNameDialog } from './VersionNameDialog'
@@ -43,27 +44,30 @@ export const PageAutosaveEditor = ({
   spaceName: string
 }) => {
   const { t } = useTranslation('knowledgeContent')
-  const { t: common } = useTranslation('common')
   const formId = useId()
   // A refused publication toasts through the app-wide default, as the reader's Publish does.
   const publishPage = usePublishKnowledgePage()
   const [naming, setNaming] = useState(false)
-  const { change, conflict, flush, presence, retry, seal, setBody, state, titleError, values, body } =
-    usePageAutosave({ labelsEditable, page })
+  const {
+    body, change, conflict, failure, finish, flush, isCurrent, presence, reloading, retry, seal, sealing,
+    setBody, state, titleError, values,
+  } = usePageAutosave({ labelsEditable, page })
 
   const publish = () => seal({
     then: (saved) => {
       if (!saved.latestVersion) return
       publishPage.mutate(
         { expectedVersionId: saved.latestVersion.id, pageId: saved.id, revision: saved.revision },
-        { onSuccess: onDone },
+        { onSuccess: () => { if (isCurrent(values)) onDone() } },
       )
     },
   })
   const canPublish = page.kind === 'document' && page.status !== 'published' && !page.publishedReadOnly
+  const invalidTitle = Boolean(titleError)
+  const busy = invalidTitle || sealing || reloading || publishPage.isPending
   const actions: PageHeaderAction[] = [
     ...(canPublish ? [{
-      disabled: publishPage.isPending,
+      disabled: busy,
       id: 'publish-page',
       label: t('publish'),
       onSelect: publish,
@@ -71,9 +75,10 @@ export const PageAutosaveEditor = ({
       priority: 100,
     } satisfies PageHeaderAction] : []),
     {
+      disabled: busy,
       id: 'page-editor-done',
       label: t('done'),
-      onSelect: onDone,
+      onSelect: () => finish(onDone),
       primary: !canPublish,
       priority: 90,
     },
@@ -81,7 +86,7 @@ export const PageAutosaveEditor = ({
       compact: true,
       icon: 'ellipsis',
       id: 'page-editor-more',
-      items: [{ id: 'name-version', label: t('nameVersion'), onSelect: () => setNaming(true) }],
+      items: [{ disabled: busy, id: 'name-version', label: t('nameVersion'), onSelect: () => setNaming(true) }],
       kind: 'menu',
       label: t('moreDocumentActions'),
       priority: 10,
@@ -96,9 +101,9 @@ export const PageAutosaveEditor = ({
           <>
             <SaveStatus
               className="shrink-0"
-              error={conflict ? common('autosave.conflict') : null}
-              onRetry={conflict ? undefined : retry}
-              state={conflict ? 'failed' : state}
+              error={failure}
+              onRetry={retry}
+              state={conflict ? 'failed' : invalidTitle && state === 'saved' ? 'idle' : state}
             />
             <PresenceStrip presence={presence} />
           </>
@@ -121,6 +126,7 @@ export const PageAutosaveEditor = ({
         )}
         page={page}
         pages={pages}
+        reloading={reloading}
         screen={screen}
         showChangeComment={false}
         showLocation
@@ -129,17 +135,18 @@ export const PageAutosaveEditor = ({
         titleError={titleError}
         values={values}
       />
-      <VersionNameDialog
+      {naming ? <VersionNameDialog
+        maxLength={DOCUMENT_COMMENT_LIMIT}
         onClose={() => setNaming(false)}
         onSubmit={(changeComment) => {
           seal({ changeComment })
           setNaming(false)
         }}
-        open={naming}
+        open
         submitLabel={t('nameVersionSubmit')}
         testId="page-name-version-dialog"
         title={t('nameVersionTitle')}
-      />
+      /> : null}
     </div>
   )
 }

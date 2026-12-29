@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personen</strong> → <strong>Übersicht</strong> unter <strong>Personen und Organisation</strong>: Wenn Einladungen warten, öffnet ihre Zeile Personen auf <strong>Ausstehende Einladungen</strong>."
       ],
       "after": [
-        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut."
+        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut. Wenn Nessie Ihre Zugriffsrechte für die Organisation oder die Teamliste nicht laden kann, wählen Sie „Erneut versuchen“."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Wenn unter <strong>Admin</strong> → <strong>Personen</strong> die Option <strong>Automatischer Teamzugriff nach Anmeldung</strong> erscheint, können Sie über eine bestätigte Firmen-E-Mail-Domain Personen bei der Anmeldung automatisch zu Teams hinzufügen."
       ],
       "steps": [
-        "Wählen Sie als Organisationsadministrator <strong>Domain hinzufügen</strong> und geben Sie eine Domain ein, die Ihrer Organisation gehört.",
+        "Geben Sie als Administrator Ihrer Organisation eine E-Mail-Domain ein, die Ihre Organisation verwaltet, etwa example.com. Wählen Sie <strong>Domain hinzufügen</strong>.",
         "Fügen Sie den von Nessie bereitgestellten TXT-Eintrag zu Ihrem DNS hinzu. Wählen Sie <strong>DNS jetzt prüfen</strong> und prüfen Sie es frühestens zehn Minuten später erneut.",
-        "Wählen Sie <strong>Teams, zu denen Personen hinzugefügt werden sollen</strong>. Aktivieren Sie <strong>Personen von [domain] automatisch hinzufügen</strong> und bestätigen Sie mit <strong>Aktivieren und Personen hinzufügen</strong>."
+        "Wählen Sie <strong>Teams, zu denen Personen hinzugefügt werden sollen</strong>. Aktivieren Sie <strong>Personen von [domain] automatisch hinzufügen</strong> und bestätigen Sie mit <strong>Aktivieren und Personen hinzufügen</strong>. Wenn sich die Teamauswahl ändert und das Bestätigungsfenster schließt, prüfe die Teams und versuche es erneut."
       ],
       "after": [
         "Personen treten den ausgewählten Teams als Mitglieder bei. Bereits vorhandene Mitglieder, die die Kriterien erfüllen, werden beim Aktivieren im Hintergrund hinzugefügt. Wenn Sie die Regel pausieren, werden keine neuen Personen hinzugefügt. Bereits beigetretene Personen behalten ihren Zugriff."
@@ -111,7 +111,7 @@
       "steps": [
         "Öffnen Sie das Projekt, dann <strong>Einstellungen</strong> → <strong>Personen</strong>, und drücken Sie <strong>Gast einladen</strong>. Oder drücken Sie unter <strong>Admin</strong> → <strong>Personen</strong> auf <strong>Personen einladen</strong> und wählen Sie <strong>Gast einladen</strong>.",
         "Geben Sie die E-Mail-Adresse ein und, wenn Sie möchten, den Namen.",
-        "Haken Sie die Projekte an, in denen der Gast arbeiten soll, und drücken Sie <strong>Einladung senden</strong>."
+        "Wenn die Liste nicht geladen wird, versuchen Sie es erneut und prüfen Sie vor dem Senden die ausgewählten Projekte. Haken Sie die Projekte an, in denen der Gast arbeiten soll, und drücken Sie <strong>Einladung senden</strong>."
       ],
       "after": [
         "Ein Gast sieht die offenen Kanäle des Projekts und die privaten, zu denen er hinzugefügt wurde. Um etwas vor ihm zu verbergen, machen Sie den Kanal oder Dokumentbereich privat und fügen Sie ihn nicht hinzu.",
@@ -137,7 +137,7 @@
       "title": "Passende Zugriffsstufe auswählen",
       "text": [
         "Unter Admin → Personen legen Sie fest, welche Bereiche dem Team offenstehen. Bei einer Person können Sie einen Bereich ausdrücklich erlauben oder verweigern. Änderungen am Teamstandard gelten auch für neue Mitglieder. Dokumente und Kanäle bleiben zugänglich. Für Finanzen gelten zusätzliche Berechtigungen.",
-        "Verwenden Sie unter <strong>Mitglieder</strong> die Option <strong>Rolle</strong>, um den Zugriff in diesem Team zu ändern. Organisationsweite Aufgaben legen Sie unter <strong>Organisationsrolle</strong> in <strong>Alle Personen der Organisation</strong> fest. Die verfügbaren Rollen und Aktionen hängen von Ihren Berechtigungen ab."
+        "Verwenden Sie unter <strong>Mitglieder</strong> die Option <strong>Rolle</strong>, um den Zugriff in diesem Team zu ändern. Organisationsweite Aufgaben legen Sie unter <strong>Organisationsrolle</strong> in <strong>Alle Personen der Organisation</strong> fest. Die verfügbaren Rollen und Aktionen hängen von Ihren Berechtigungen ab. Falls die Änderung fehlschlägt, sehen Sie die zuletzt gespeicherte Rolle und können es erneut versuchen."
       ],
       "items": [
         "<strong>Inhaber</strong> und <strong>Administrator</strong> sind Verwaltungsrollen. Organisationsinhaber und Administratoren können die Organisation verwalten und bei gehosteter Abrechnung deren Zahlungen. Eine Teamverwaltungsrolle gilt für das jeweilige Team.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Tippen Sie im <strong>Kalender</strong> auf <strong>Einrichten</strong> und legen Sie Ihre <strong>Trupps</strong>, <strong>Orte</strong> und <strong>Fahrzeuge und Räume</strong> an. Das lohnt sich für alles, was Sie jede Woche brauchen. Den Rest schreiben Sie einfach den Ort hin und wählen Sie die Personen, wenn es so weit ist.",
-        "Tippen Sie auf <strong>Schichten</strong> und dann auf <strong>Neue Schicht</strong>. Geben Sie ihr einen Titel und eine Zeit, wählen Sie den Trupp oder die Personen und sagen Sie, wo sie stattfindet.",
-        "Fügen Sie hinzu, was sonst noch gebraucht wird. <strong>Anfahrt und Rückfahrt</strong> plant den Weg hin und zurück. <strong>Fahrzeuge, Räume und Geräte</strong> hält ein Fahrzeug dafür frei. <strong>Projekt, Ticket oder Kunde</strong> verknüpft die Schicht mit der Arbeit. <strong>Wiederholung</strong> lässt sie jede Woche wiederkommen oder im Rhythmus Arbeitstage und freie Tage.",
-        "Tippen Sie auf <strong>Als Entwurf speichern</strong>, solange Sie noch planen. Wenn die Woche stimmt, tippen Sie darüber auf <strong>Veröffentlichen</strong>, dann werden alle genau einmal informiert.",
-        "Sortieren Sie dieselbe Woche nach <strong>Person</strong>, <strong>Trupp</strong>, <strong>Projekt</strong>, <strong>Ort</strong> oder <strong>Fahrzeug oder Raum</strong>. Ziehen Sie eine Schicht auf einen anderen Tag oder in eine andere Zeile, um sie zu verschieben. <strong>Diese Woche kopieren</strong> plant die nächsten Wochen genauso."
+        "Tippen Sie auf <strong>Schichten</strong> und dann auf <strong>Neue Schicht</strong>. Geben Sie ihr einen Titel und eine Zeit, wählen Sie den Trupp oder die Personen und sagen Sie, wo sie stattfindet. In der Tages- und Monatsansicht gilt das gewählte Datum. In der Wochen- und Listenansicht gilt der heutige Tag, wenn er sichtbar ist, sonst der erste angezeigte Tag.",
+        "Fügen Sie hinzu, was sonst noch gebraucht wird. <strong>Anfahrt und Rückfahrt</strong> plant den Weg hin und zurück. <strong>Fahrzeuge, Räume und Geräte</strong> hält ein Fahrzeug dafür frei. <strong>Projekt, Ticket oder Kunde</strong> verknüpft die Schicht mit der Arbeit. <strong>Wiederholung</strong> lässt sie jede Woche wiederkommen oder im Rhythmus Arbeitstage und freie Tage. Wenn bei der Kundensuche Ergebnisse fehlen, versuchen Sie es erneut oder wählen Sie einen der angezeigten Kunden.",
+        "Tippen Sie auf <strong>Als Entwurf speichern</strong>, solange Sie noch planen. Wenn die Woche stimmt, tippen Sie darüber auf <strong>Veröffentlichen</strong>, dann werden alle genau einmal informiert. Im Web speichert die Eingabetaste im Titelfeld einen Entwurf. Veröffentliche die Fahrten über die Schicht. Du kannst für beide Fahrten Fahrer und Strecke ändern, für die Hinfahrt Abfahrtszeit und -ort und für die Rückfahrt Ankunftszeit und -ort.",
+        "Sortieren Sie dieselbe Woche nach <strong>Person</strong>, <strong>Trupp</strong>, <strong>Projekt</strong>, <strong>Ort</strong> oder <strong>Fahrzeug oder Raum</strong>. Ziehen Sie eine Schicht auf einen anderen Tag oder in eine andere Zeile, um sie zu verschieben. <strong>Diese Woche kopieren</strong> plant die nächsten Wochen genauso. Bricht das Kopieren ab, bleiben nur die Wochen ausgewählt, die noch nicht an der Reihe waren. Prüfen Sie die genannte Woche auf Entwürfe, bevor Sie sie erneut auswählen."
       ],
       "after": [
         "Nessie markiert, was einen Blick lohnt: jemand auf zwei Schichten zugleich, abwesend oder außerhalb der Arbeitszeit, eine zu kurze Fahrt, zu wenig Ruhe, ein Fahrzeug doppelt belegt oder zu wenige Leute. Es warnt nur und hält Sie nie auf.",
         "Wer eine Schicht geplant hat, wird informiert, wenn jemand darin nicht kann. Braucht eine Schicht noch Leute, kann jede Person im Team auf <strong>Diese Schicht übernehmen</strong> tippen.",
-        "Was für ein Projekt, ein Ticket oder einen Kunden geplant ist, steht auch auf der jeweiligen Seite, unter <strong>Geplant</strong>."
+        "Was für ein Projekt, ein Ticket oder einen Kunden geplant ist, steht auch auf der jeweiligen Seite, unter <strong>Geplant</strong>.",
+        "Wenn Sie im Web einen wiederkehrenden Termin oder eine wiederkehrende Schicht entfernen, ist jedes Mal nur dieses Datum ausgewählt. Wählen Sie weitere Termine erneut aus, wenn Sie auch diese entfernen möchten.",
+        "In der Tagesansicht wechseln Sie mit den Pfeilen jeweils um einen Tag. Veröffentlicht werden nur die Entwürfe für diesen Tag. Wurde der Ort gespeichert, die Schicht aber nicht, lassen Sie den gespeicherten Ort ausgewählt und versuchen Sie es erneut."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Jede Person entscheidet selbst, was das Team von ihrem Kalender sieht: <strong>Titel, Orte und Gäste</strong>, <strong>Titel und Orte</strong>, <strong>Nur beschäftigt</strong> oder <strong>Nichts</strong>. Niemand kann diese Wahl für jemand anderen ändern, auch kein Inhaber oder Admin. Arbeitszeiten und Abwesenheiten werden immer angezeigt."
       ],
       "steps": [
-        "Öffnen Sie <strong>Klienten</strong> und tippen Sie unter <strong>Kalender</strong> auf <strong>Team</strong>. Damit auch Ihre eigene Zeit erscheint, tippen Sie auf <strong>Einrichten</strong> und dann auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>. Ihr Konto steht danach unter <strong>Kalender</strong>: Tippen Sie darauf, um Ihre eigene Woche zu öffnen.",
+        "Öffnen Sie <strong>Klienten</strong> und tippen Sie unter <strong>Kalender</strong> auf <strong>Team</strong>. Damit auch Ihre eigene Zeit erscheint, tippen Sie auf <strong>Einrichten</strong> und dann auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>. Ihr Konto steht danach unter <strong>Kalender</strong>: Tippen Sie darauf, um Ihre eigene Woche zu öffnen. Sie können auch dann ein Konto verbinden, wenn Sie einen Kalender in Nessie führen. Falls die Auswahl nicht geladen wird, versuchen Sie es hier erneut. Sie sehen nur Anbieter, für die der Kalenderzugriff freigegeben ist.",
         "Wählen Sie <strong>Tag</strong>, <strong>Woche</strong> oder <strong>Monat</strong>. Der Monat zeigt, wie voll jeder Tag ist und wer abwesend ist: ein Klick auf einen Tag zeigt seine Stunden. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
-        "Tippen Sie unter <strong>Einrichten</strong> und sehen Sie bei <strong>Ihre Arbeitszeiten</strong> nach. Standardmäßig ist Montag bis Freitag, 09:00 bis 17:00 Uhr eingestellt: Ändern Sie die Zeiten oder entfernen Sie den Haken bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein. Die Arbeitszeiten gelten in Ihrer Zeitzone.",
-        "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>.",
-        "Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
+        "Tippen Sie unter <strong>Einrichten</strong> und sehen Sie bei <strong>Ihre Arbeitszeiten</strong> nach. Standardmäßig ist Montag bis Freitag, 09:00 bis 17:00 Uhr eingestellt: Ändern Sie die Zeiten oder entfernen Sie den Haken bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein. Die Arbeitszeiten gelten in Ihrer Zeitzone. Falls das Speichern fehlschlägt, speichern Sie die in der Warnung genannte Einstellung erneut.",
+        "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>. Ist kein Kalenderanbieter verfügbar, weist Nessie dich vorab darauf hin. Ein schreibgeschützter Kalender kann freie Zeiten anzeigen. Besprechungen können Sie darin nicht erstellen.",
+        "Erlauben Sie für die Planung von Besprechungen Änderungen an genau einem Google- oder Outlook-Kalender in diesem Team. Falls Sie noch etwas einrichten müssen, zeigt Nessie Ihnen das vor der Eingabe der Besprechungsdetails. Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
       ],
       "after": [
         "Eine Zeile mit <strong>Kein Kalender verbunden</strong>, <strong>Der Kalender kann gerade nicht gelesen werden</strong> oder <strong>Zeigt dem Team nichts aus dem Kalender</strong> zählt nie als frei. Einladen können Sie die Person trotzdem.",
@@ -217,13 +219,13 @@
         "Ein Termin nimmt nur den Personen Zeit, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder wählen Sie niemanden aus, wenn das Datum nur eine Erinnerung ist. Es wird niemandem etwas verschickt."
       ],
       "steps": [
-        "Öffnen Sie <strong>Kalender</strong>, tippen Sie auf <strong>Einrichten</strong> und dann auf <strong>Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und tippen Sie auf <strong>Kalender erstellen</strong>.",
+        "Öffnen Sie <strong>Kalender</strong>, tippen Sie auf <strong>Einrichten</strong> und dann auf <strong>Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und tippen Sie auf <strong>Kalender erstellen</strong>. Falls die Projekte nicht geladen werden, versuchen Sie es erneut. Ist Ihr Projekt nicht mehr verfügbar, wählen Sie ein anderes oder das ganze Team.",
         "Auf <strong>Team</strong> erscheint der Kalender als Zeile über den Personen. Tippen Sie auf das Plus neben seinem Namen, um einen Termin hinzuzufügen. Er steht auch im Menü unter <strong>Kalender</strong>: Tippen Sie dort darauf, um nur diesen Kalender zu sehen.",
         "Geben Sie dem Termin einen Titel und eine Zeit, nehmen Sie die Personen hinzu, deren Zeit er beansprucht, und tippen Sie auf <strong>Veröffentlichen</strong>. Haken Sie für einen Urlaub <strong>Diese Personen sind abwesend</strong> an, dann werden sie als abwesend angezeigt. Tippen Sie auf <strong>Wiederholung</strong> bei etwas, das jede Woche oder jeden Monat wiederkommt.",
         "Tippen Sie auf einen Termin, um ihn zu öffnen, und dann auf <strong>Ändern</strong> oder <strong>Entfernen</strong>. Unter <strong>Einrichten</strong> gibt <strong>Umbenennen</strong> einem Kalender einen neuen Namen, <strong>Entfernen</strong> nimmt ihn samt seinen Terminen weg, und mit <strong>Wer darf sie ändern</strong> bleibt ein Teamkalender wenigen Personen vorbehalten."
       ],
       "after": [
-        "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."
+        "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit. Wenn Nessie Ihre Kalenderkonten nicht prüfen kann, versuchen Sie es hier erneut."
       ]
     },
     "supervised": {

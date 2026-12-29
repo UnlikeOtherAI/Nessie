@@ -77,10 +77,12 @@
     "conversations": "Unterhaltungen",
     "failedRuns": "Fehlgeschlagene Aufgaben",
     "helpersStarted": "Von ihm gestartete Helfer",
+    "helpersUnavailable": "Die von diesem Agenten gestarteten Helfer konnten nicht geladen werden.",
+    "loadingHelpers": "Helfer werden geladen…",
     "loadingMessages": "Nachrichten werden geladen…",
     "loadingMessagesLabel": "Nachrichten werden geladen",
     "messageDetails": "Nachrichtendetails (technisch)",
-    "messagePageUnavailable": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal.",
+    "messagePageUnavailable": "Diese Nachrichtenseite konnte nicht geladen werden.",
     "noVisibleMessages": "Auf dieser Seite sind keine Nachrichten sichtbar",
     "restartNewest": "Mit den neuesten Nachrichten neu beginnen",
     "toolLog": "Werkzeugprotokoll (technisch)",
@@ -171,10 +173,12 @@
   },
   "errors": {
     "createFailed": "Der Agent konnte nicht erstellt werden.",
+    "levelsLoadFailed": "Die Modellstufen konnten nicht geladen werden.",
     "modelsLoadFailed": "KI-Modelle konnten nicht geladen werden.",
     "modelsUnconfigured": "Auf diesem Nessie sind noch keine KI-Modelle eingerichtet. Ein Administrator verbindet sie.",
     "modelsUnreachable": "Die KI-Modelle konnten nicht erreicht werden. Versuchen Sie es gleich noch einmal.",
     "modelsUnreadable": "Die KI-Modelle konnten nicht gelesen werden. Versuchen Sie es gleich noch einmal.",
+    "privateModelsLoadFailed": "Ihre persönlichen Modelle konnten nicht geladen werden.",
     "saveFailed": "Die Änderungen konnten nicht gespeichert werden."
   },
   "header": {

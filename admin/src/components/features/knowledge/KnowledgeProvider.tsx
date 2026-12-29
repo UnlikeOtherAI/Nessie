@@ -19,6 +19,7 @@ import {
   useKnowledgeSpaces,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
+  type NewSpaceDetails,
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
@@ -31,6 +32,7 @@ import {
   type KnowledgeEditorState,
   type KnowledgeSelectedRoot,
   type KnowledgeVirtualKind,
+  type SpaceSettingsTarget,
 } from './useKnowledgeNavigation'
 
 export type { KnowledgeEditorState } from './useKnowledgeNavigation'
@@ -88,16 +90,12 @@ type KnowledgeContextValue = {
   // instead of a space's pages; selecting any space clears it.
   activeProductView?: string
   selectProductView: (view: string) => void
-  createSpace: (
-    name: string,
-    memberAgentIds?: string[],
-    visibility?: KnowledgeSpaceRecord['visibility'],
-  ) => Promise<KnowledgeSpaceRecord>
+  createSpace: (input: NewSpaceDetails) => Promise<KnowledgeSpaceRecord>
   createSpacePending: boolean
-  spaceSettingsOpen: boolean
-  openSpaceSettings: () => void
+  spaceSettings: SpaceSettingsTarget | null
+  openSpaceSettings: (target: SpaceSettingsTarget) => void
   closeSpaceSettings: () => void
-  updateSpace: (input: Omit<UpdateSpaceInput, 'spaceId'>) => Promise<void>
+  updateSpace: (input: UpdateSpaceInput) => Promise<void>
   pages: KnowledgePageRecord[]
   // The selected space's page list fetch — surfaced so the filesystem browser
   // can show a real loading/error+Retry state instead of treating a failed
@@ -217,7 +215,7 @@ export const KnowledgeProvider = ({
     pagePath,
     selectedSpaceId,
     setSelectedSpaceId,
-    spaceSettingsOpen,
+    spaceSettings,
   } = navigation
   // A retained directory can still hold the previous selection during Back or an item jump.
   const inDirectory = !spaceId && !projectId
@@ -328,7 +326,10 @@ export const KnowledgeProvider = ({
   }, [pagePath, pagesById])
 
   const rootPages = useMemo(() => pagesByParent.get(null) ?? [], [pagesByParent])
-  const validOpenPageId = openPageId && validPath.at(-1) === openPageId ? openPageId : undefined
+  // A breadcrumb or menu can select a folder before the route effect restores
+  // its path. Keep it selected in Finder without ever mounting a reader for it.
+  const validOpenPageId = openPageId && validPath.at(-1) === openPageId && pagesById.get(openPageId)?.kind !== 'folder'
+    ? openPageId : undefined
 
   const mutations = useKnowledgeMutations({
     navigation: { ...navigation, ...documentRoute },
@@ -410,7 +411,7 @@ export const KnowledgeProvider = ({
     selectProductView: navigation.selectProductView,
     createSpace: mutations.createSpace,
     createSpacePending: mutations.createSpacePending,
-    spaceSettingsOpen,
+    spaceSettings,
     openSpaceSettings: navigation.openSpaceSettings,
     closeSpaceSettings: navigation.closeSpaceSettings,
     updateSpace: mutations.updateSpace,
@@ -478,7 +479,7 @@ export const KnowledgeProvider = ({
     spacePagination,
     spaceQuery.isError,
     spaceQuery.isSuccess,
-    spaceSettingsOpen,
+    spaceSettings,
     spaces,
     spaceReadPending,
     spacesQuery.query.isError,

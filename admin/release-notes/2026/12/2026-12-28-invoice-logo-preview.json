@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an invoice logo preview",
+  "changes": [
+    "If the logo preview fails in Appearance & logo, choose Retry to reload the saved image. Even with view-only access, you can check the logo without uploading a file or changing the invoice."
+  ]
+}

@@ -171,6 +171,28 @@ export type AutosaveQueueEntry<Patch extends object> = {
   baseRows: DevModelPreferenceRow[]
 }
 
+/** A later table edit already includes our own optimistic changes. Advancing
+ * its base on that exact acknowledgement keeps a reversal (including Undo)
+ * distinct from an unchanged field. Other writers still need a rebase. */
+export const acceptLocalAutosave = <Patch extends object>(
+  entry: AutosaveQueueEntry<Patch> | null,
+  sentRevision: number,
+  saved: Pick<DevModelPreferencesResponse, 'revision' | 'rows'>,
+) => {
+  if (entry?.baseRevision !== sentRevision) return
+  entry.baseRevision = saved.revision
+  entry.baseRows = saved.rows
+}
+
+/** A reset replaces the table. The API gives reset priority over rows, so a
+ * later full table (for example an Undo) must replace a pending reset too. */
+export const mergeAutosavePatches = <Patch extends object>(before: Patch, after: Patch): Patch => {
+  const combined: Patch & { rows?: unknown; resetToDefaults?: unknown } = { ...before, ...after }
+  if ('rows' in after) delete combined.resetToDefaults
+  if ('resetToDefaults' in after) delete combined.rows
+  return combined
+}
+
 /**
  * Prepares a queued autosave entry right before send. If the revision has not moved,
  * returns the patch as-is. If the revision advanced (e.g. a WebMCP save landed while
@@ -199,24 +221,24 @@ export type SerializedWriteQueue<Patch extends object, Result> = {
   enqueueImmediate: (buildPatch: () => Patch) => Promise<Result>
   clearQueuedAutosave: () => void
   hasQueuedAutosave: () => boolean
+  acceptLocalSave: (sentRevision: number, saved: Pick<DevModelPreferencesResponse, 'revision' | 'rows'>) => void
   isRunning: () => boolean
 }
 
 /**
  * Single sequential write queue shared by autosave and WebMCP/immediate mutations.
  * - Only one HTTP PUT is ever in flight at a time.
- * - Every queued autosave carries the `baseRevision` and `baseRows` it was built on;
- *   `prepareAutosave` rebases or drops it if the revision advanced before send time,
- *   so a stale pre-change snapshot is NEVER stamped with a newer revision.
+ * - Queued edits follow acknowledgements of this editor's autosaves. Other
+ *   revisions must go through prepareAutosave to preserve concurrent changes.
  * - On ANY error (autosave OR immediate), queued autosaves built on stale state are
  *   dropped so they never overwrite a teammate's newer revision.
  */
 export const createSerializedWriteQueue = <Patch extends object, Result>(callbacks: {
-  send: (patch: Patch) => Promise<Result>
+  send: (patch: Patch, source: 'autosave' | 'immediate') => Promise<Result>
   prepareAutosave?: (entry: AutosaveQueueEntry<Patch>) => Patch | null
   onAutosaveStart?: () => void
   onAutosaveDone?: (result: Result) => void
-  onAutosaveError?: (patch: Patch, error: unknown) => void
+  onAutosaveError?: (patch: Patch, error: unknown, queued?: AutosaveQueueEntry<Patch>) => void
   onImmediateStart?: () => void
   onImmediateDone?: (result: Result) => void
   onImmediateError?: (patch: Patch, error: unknown) => void
@@ -234,9 +256,15 @@ export const createSerializedWriteQueue = <Patch extends object, Result>(callbac
   let running = false
 
   const dropQueuedAutosaves = () => {
+    let latest: AutosaveQueueEntry<Patch> | undefined
     for (let i = items.length - 1; i >= 0; i -= 1) {
-      if (items[i]?.kind === 'autosave') items.splice(i, 1)
+      const item = items[i]
+      if (item?.kind === 'autosave') {
+        latest ??= item.entry
+        items.splice(i, 1)
+      }
     }
+    return latest
   }
 
   const drain = async () => {
@@ -252,18 +280,18 @@ export const createSerializedWriteQueue = <Patch extends object, Result>(callbac
           if (!prepared) continue
           callbacks.onAutosaveStart?.()
           try {
-            const result = await callbacks.send(prepared)
+            const result = await callbacks.send(prepared, 'autosave')
             callbacks.onAutosaveDone?.(result)
           } catch (error) {
-            dropQueuedAutosaves()
-            callbacks.onAutosaveError?.(prepared, error)
+            const queued = dropQueuedAutosaves()
+            callbacks.onAutosaveError?.(prepared, error, queued)
           }
         } else {
           callbacks.onImmediateStart?.()
           let patch: Patch | null = null
           try {
             patch = next.buildPatch()
-            const result = await callbacks.send(patch)
+            const result = await callbacks.send(patch, 'immediate')
             callbacks.onImmediateDone?.(result)
             next.resolve(result)
           } catch (error) {
@@ -286,7 +314,7 @@ export const createSerializedWriteQueue = <Patch extends object, Result>(callbac
         tail.entry = {
           baseRevision: tail.entry.baseRevision,
           baseRows: tail.entry.baseRows,
-          patch: { ...tail.entry.patch, ...entry.patch },
+          patch: mergeAutosavePatches(tail.entry.patch, entry.patch),
         }
       } else {
         items.push({ kind: 'autosave', entry })
@@ -299,6 +327,11 @@ export const createSerializedWriteQueue = <Patch extends object, Result>(callbac
         void drain()
       }),
     clearQueuedAutosave: dropQueuedAutosaves,
+    acceptLocalSave: (sentRevision, saved) => {
+      for (const item of items) {
+        if (item.kind === 'autosave') acceptLocalAutosave(item.entry, sentRevision, saved)
+      }
+    },
     hasQueuedAutosave: () => items.some((item) => item.kind === 'autosave'),
     isRunning: () => running,
   }

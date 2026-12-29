@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pageLink } from '../src/lib/document-link'
+import { copyDocumentLink, pageLink } from '../src/lib/document-link'
 import { configureTeamPath } from '../src/lib/team-path'
 import { DocumentLinkShareError, shareDocumentLink } from '../src/lib/share-document-link'
 
@@ -9,6 +9,31 @@ test('document links retain the selected team and contain no session credentials
   assert.equal(pageLink('space', 'page', false), '/hotel/knowledge-base/spaces/space?pageId=page')
   assert.equal(pageLink('space', 'folder', true), '/hotel/knowledge-base/spaces/space?folder=folder')
   configureTeamPath('')
+})
+
+test('Copy link waits for the browser and handles denied or unavailable clipboard access', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  const browser: { clipboard?: { writeText: (value: string) => Promise<void> } } = {}
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: browser })
+  configureTeamPath('/hotel')
+  try {
+    assert.equal(await copyDocumentLink('space', 'doc', false), false)
+    browser.clipboard = { writeText: async () => { throw new Error('Permission denied') } }
+    assert.equal(await copyDocumentLink('space', 'doc', false), false)
+    let complete!: () => void
+    let address = ''
+    const pending = new Promise<void>(resolve => { complete = resolve })
+    browser.clipboard = { writeText: value => { address = value; return pending } }
+    const result = copyDocumentLink('space', 'folder', true)
+    assert.equal(address, '/hotel/knowledge-base/spaces/space?folder=folder')
+    assert.equal(await Promise.race([result, Promise.resolve('pending')]), 'pending')
+    complete()
+    assert.equal(await result, true)
+  } finally {
+    configureTeamPath('')
+    if (previous) Object.defineProperty(globalThis, 'navigator', previous)
+    else Reflect.deleteProperty(globalThis, 'navigator')
+  }
 })
 
 test('native sharing requires capability and matching successful acknowledgement', async () => {

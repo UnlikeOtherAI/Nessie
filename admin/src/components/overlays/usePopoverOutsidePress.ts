@@ -3,6 +3,7 @@ import { useEffect, type RefObject } from 'react'
 type OutsidePress = {
   active: boolean
   anchorRef: RefObject<HTMLElement | null>
+  closeOnOutsideActivation?: boolean
   layer: number
   onClose: () => void
   panelRef: RefObject<HTMLElement | null>
@@ -54,12 +55,12 @@ const isHigherOverlay = (target: Node, panel: HTMLElement, layer: number): boole
 
 /** The first outside press dismisses only the top menu, without activating the page. */
 export const usePopoverOutsidePress = (options: OutsidePress): void => {
-  const { active, anchorRef, layer, onClose, panelRef } = options
+  const { active, anchorRef, closeOnOutsideActivation = false, layer, onClose, panelRef } = options
   useEffect(() => {
     const panel = panelRef.current
     if (!active || !panel) return undefined
     const doc = panel.ownerDocument
-    const registration = { active, anchorRef, layer, onClose, panelRef, document: doc }
+    const registration = { active, anchorRef, closeOnOutsideActivation, layer, onClose, panelRef, document: doc }
     // Sibling popovers on the same layer are mutually exclusive; keep parent/child
     // submenus open when the new popover's anchor lives inside an existing panel.
     const anchor = anchorRef.current
@@ -72,7 +73,10 @@ export const usePopoverOutsidePress = (options: OutsidePress): void => {
       entry.onClose()
     }
     popovers.add(registration)
-    const onPress = (event: PointerEvent) => {
+    const onPress = (event: MouseEvent) => {
+      // A direct activation can arrive without pointerdown or a focus change.
+      // A pointer click belongs to the gesture already handled at pointerdown.
+      if (event.type === 'click' && event.detail !== 0) return
       const top = [...popovers].filter((entry) => entry.document === doc)
         .reduce((highest, entry) => entry.layer >= highest.layer ? entry : highest, registration)
       if (top !== registration) return
@@ -82,14 +86,18 @@ export const usePopoverOutsidePress = (options: OutsidePress): void => {
       if (panel.contains(target) || anchorRef.current?.contains(target)) return
       // A dialog opened from the menu owns its controls until it closes.
       if (isHigherOverlay(target, panel, layer)) return
-      consume(event)
-      consumeRelease(doc)
+      if (event.type === 'pointerdown') {
+        consume(event)
+        consumeRelease(doc)
+      }
       onClose()
     }
     doc.addEventListener('pointerdown', onPress, true)
+    if (closeOnOutsideActivation) doc.addEventListener('click', onPress, true)
     return () => {
       popovers.delete(registration)
       doc.removeEventListener('pointerdown', onPress, true)
+      if (closeOnOutsideActivation) doc.removeEventListener('click', onPress, true)
     }
-  }, [active, anchorRef, layer, onClose, panelRef])
+  }, [active, anchorRef, closeOnOutsideActivation, layer, onClose, panelRef])
 }

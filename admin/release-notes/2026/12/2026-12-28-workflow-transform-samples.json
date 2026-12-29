@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Preview the field a workflow will use",
+  "changes": [
+    "Choosing a sample field in a Transform step inserts the full path to the earlier step’s output. If you set Source to that output, the path starts there instead.",
+    "Clearing Source in the web designer now removes the old binding when you save."
+  ]
+}

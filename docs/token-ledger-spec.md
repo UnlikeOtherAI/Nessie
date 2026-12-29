@@ -299,7 +299,9 @@ Usage and limits (`/admin/usage`) has usage by team, agent and person, and the
 budgets. Advanced › Telemetry (`/admin/advanced/telemetry`) has the token,
 run-outcome, file and connection breakdowns and the monthly projection.
 Advanced › Model pricing (`/admin/advanced/pricing`) has the published and
-owner prices. The customer `/admin/billing` route is labelled Credits and
+owner prices. On the web, a failed deletion keeps the rule in place and
+shows a single alert in the confirmation dialog. Retry there or cancel
+to dismiss the alert. The customer `/admin/billing` route is labelled Credits and
 billing and contains only UOA-authored credit, add-on, statement, and action
 view models. Local operational calculations are never rendered beside the
 customer balance or statement.

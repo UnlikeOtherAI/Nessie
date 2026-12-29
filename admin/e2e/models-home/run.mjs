@@ -18,7 +18,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  * only make a level stricter; the last open level cannot be closed; and a
  * member or a team's own admin is shown only what they may change.
  */
-const output = resolve(REPO_ROOT, 'e2e/screenshots/models-home')
+const output = resolve(process.env.NESSIE_MODELS_HOME_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'models-home')
 const SCREENS = [
   // Admin › AI models: the organisation's place, the switch, the working team's place and the levels.
   { headline: 'Nobody has chosen yet, so Anywhere applies.', name: 'home-first', query: '' },
@@ -36,6 +36,7 @@ const SCREENS = [
   { headline: 'Where models run', name: 'home-help-open', query: 'org=us&help=1', viewport: true },
   { headline: 'Only an organisation administrator', name: 'home-policy-forbidden', query: 'standing=forbidden' },
   { headline: 'could not be loaded', name: 'home-failed', query: 'residency=failed' },
+  { headline: 'Could not load model levels', name: 'home-levels-failed', query: 'viewer=reader&levels=failed' },
   { headline: 'Where models run', name: 'home-no-team', query: 'org=us&noteam=1' },
   // Anybody else reads what applies to their team, and whom to ask.
   { headline: 'Ask Olivia Owner or Adam Admin.', name: 'home-reader', query: 'viewer=reader&org=eu&access=ultra:admins,max:no_one' },
@@ -53,8 +54,9 @@ const SCREENS = [
 const THEMES = ['nessie', 'midnight']
 const page = (query, theme) => `${ADMIN_URL}/e2e/models-home/index.html?${query}${query ? '&' : ''}theme=${theme}`
 
-await assertFreshServersAvailable()
-const admin = await startAdmin({ reuseExisting: false })
+const reuseExisting = process.env.NESSIE_MODELS_HOME_REUSE_SERVER === '1'
+if (!reuseExisting) await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting })
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
@@ -85,10 +87,10 @@ try {
       // Each confirm, photographed from the real dialog.
       const confirms = [
         { name: 'confirm-organisation', query: 'org=global', open: async () => {
-          await tab.getByTestId('models-residency').getByText('European Union only', { exact: true }).click()
+          await tab.getByTestId('models-residency').getByRole('radio', { name: /^European Union only\b/ }).click()
         } },
         { name: 'confirm-team', query: 'org=us', open: async () => {
-          await tab.getByTestId('models-team-residency').getByText('Anywhere', { exact: true }).click()
+          await tab.getByTestId('models-team-residency').getByRole('radio', { name: /^Anywhere\b/ }).click()
         } },
         { name: 'confirm-require', query: 'org=us&elsewhere=2&stricter=1', open: async () => {
           await tab.getByRole('switch', { name: 'Require these settings for every team' }).click()
@@ -125,20 +127,38 @@ try {
       .evaluateAll((items) => items.map((item) => item.value))
     const checked = (testId) => tab.getByTestId(testId).getByRole('radio', { checked: true }).getAttribute('value')
 
-    // The rail's button is drawn exactly while the rail is closed, and brings it back.
+    for (const query of ['residency=failed', 'viewer=reader&levels=failed']) {
+      await tab.goto(page(`${query}&org=eu&help=0`, 'nessie'), { timeout: 120_000 })
+      const alert = tab.locator('main').getByRole('alert')
+      await alert.getByRole('button', { name: 'Retry' }).click()
+      await tab.getByTestId('models-level-ultra').waitFor()
+      assert.equal(await alert.count(), 0)
+      if (query.includes('reader')) assert.equal(await tab.getByRole('radio').count(), 0)
+      else assert.equal(await checked('models-residency'), 'eu')
+    }
+
+    // Both the page header and the help panel can close the panel.
     await open('org=us')
-    const showHelp = tab.getByRole('button', { name: 'Show help' })
+    const showHelp = tab.getByRole('button', { name: 'Show help', exact: true })
+    const hideHelp = tab.getByRole('button', { name: 'Hide help', exact: true })
+    const headerAction = hideHelp.and(tab.locator('[data-page-header-action="site-agent-help"]'))
+    const closePanel = tab.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true })
     const railsShown = () => tab.evaluate(() =>
       Array.from(document.querySelectorAll('[data-testid="help-rail"]'))
         .filter((rail) => rail.closest('[aria-hidden="true"]') === null).length)
     assert.equal(await showHelp.count(), 1)
     assert.equal(await railsShown(), 0)
-    await showHelp.click()
-    await tab.waitForTimeout(400)
-    assert.equal(await railsShown(), 1)
-    await tab.getByRole('button', { name: 'Hide help' }).click()
-    await tab.waitForTimeout(400)
-    assert.equal(await railsShown(), 0)
+    // On phones the drawer covers the page header.
+    for (const dismiss of width === 390 ? [closePanel] : [closePanel, headerAction]) {
+      await showHelp.click()
+      await closePanel.waitFor()
+      if (width !== 390) await headerAction.waitFor()
+      assert.equal(await railsShown(), 1)
+      await dismiss.click()
+      await showHelp.waitFor()
+      await closePanel.waitFor({ state: 'hidden' })
+      assert.equal(await railsShown(), 0)
+    }
 
     // Three places, in one order, with their price tags; the team adds Follow the organisation.
     assert.deepEqual(await radios('models-residency'), ['global', 'us', 'eu'])
@@ -149,24 +169,26 @@ try {
     await tab.getByTestId('models-surcharge-note').getByText('It goes to them, not to Nessie.', { exact: false }).waitFor()
 
     // A place change asks first, Cancel changes nothing, and the dialog's lines come from the ladders.
-    await tab.getByTestId('models-residency').getByText('European Union only', { exact: true }).click()
+    const eu = tab.getByTestId('models-residency').getByRole('radio', { name: /^European Union only\b/ })
+    await eu.click()
     const dialog = tab.getByRole('dialog')
     await dialog.getByText('Use European Union only?', { exact: true }).waitFor()
     await dialog.getByText('In European Union only, Ultra runs on Claude Opus 5.5 instead of Claude Fable 5.2.').waitFor()
     await dialog.getByText('The price stays the same: 10% more than Anywhere.').waitFor()
     await dialog.getByRole('button', { exact: true, name: 'Cancel' }).click()
     assert.equal(await checked('models-residency'), 'us', 'Cancel changes nothing')
-    await tab.getByTestId('models-residency').getByText('European Union only', { exact: true }).click()
+    await eu.click()
     await tab.getByRole('dialog').getByRole('button', { exact: true, name: 'Use European Union only' }).click()
     assert.equal(await checked('models-residency'), 'eu')
     await tab.getByTestId('models-team-residency').getByText('Follow the organisation (European Union only)').waitFor()
 
     // A team follows or chooses any place, and going back to following is its own answer.
-    await tab.getByTestId('models-team-residency').getByText('Anywhere', { exact: true }).click()
+    const teamPlaces = tab.getByTestId('models-team-residency')
+    await teamPlaces.getByRole('radio', { name: /^Anywhere\b/ }).click()
     await tab.getByRole('dialog').getByText('Requests from Studio may be processed in any region.').waitFor()
     await tab.getByRole('dialog').getByRole('button', { exact: true, name: 'Use Anywhere' }).click()
     assert.equal(await checked('models-team-residency'), 'global')
-    await tab.getByTestId('models-team-residency').getByText('Follow the organisation (European Union only)').click()
+    await teamPlaces.getByRole('radio', { name: /^Follow the organisation \(European Union only\)/ }).click()
     await tab.getByRole('dialog').getByText('Follow the organisation in Studio?', { exact: true }).waitFor()
     await tab.getByRole('dialog').getByRole('button', { exact: true, name: 'Follow the organisation' }).click()
     assert.equal(await checked('models-team-residency'), 'follow')

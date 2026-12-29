@@ -65,6 +65,7 @@
     "noMatches": "Aucun membre ne correspond à la recherche."
   },
   "boardDirectory": {
+    "emptyArchived": "Aucun tableau archivé.",
     "new": "Nouveau tableau",
     "back": "Retour au tableau",
     "title": "Tableaux",
@@ -98,7 +99,9 @@
     "loadingTasks": "Chargement des tâches…",
     "showAllAssignees": "Afficher toutes les personnes assignées",
     "noCardsForAssignee": "Aucune carte pour cette personne assignée.",
-    "filteredEmptyDescription": "Ce tableau contient des cartes, mais aucune n’est attribuée à la personne sélectionnée dans le filtre.",
+    "noCardsForFilters": "Aucune carte ne correspond aux deux filtres.",
+    "noUnassignedCards": "Toutes les cartes sont attribuées.",
+    "noUntypedCards": "Toutes les cartes ont un type.",
     "addColumns": "Ajouter des colonnes",
     "noColumns": "Ce tableau ne contient encore aucune colonne.",
     "noColumnsDescription": "Ajoutez une colonne pour chaque étape que ce tableau doit afficher.",
@@ -297,6 +300,7 @@
     "emptyAfter": "pour créer le premier espace de ce projet."
   },
   "taskDialog": {
+    "createUnconfirmed": "Impossible de confirmer la création du ticket. Vérifiez le tableau avant de réessayer.",
     "unknownError": "Une erreur est survenue.",
     "updateStatusError": "Impossible de modifier le statut.",
     "unarchiveError": "Impossible de restaurer la tâche de l’archive.",
@@ -326,6 +330,7 @@
     "cancelThisTask": "Annuler cette tâche ?",
     "thisTask": "cette tâche",
     "unarchive": "Restaurer",
+    "restoreFailed": "Rétablir le statut « En cours »",
     "restoreStatus": "Restaurer ({{status}})",
     "close": "Fermer",
     "createTask": "Créer la tâche",
@@ -359,6 +364,8 @@
     "epicChildrenAddExisting": "Ajouter un ticket existant…",
     "epicChildrenNoneFree": "Chaque ticket de ce tableau est déjà dans un epic.",
     "epicChildrenRemove": "Retirer de l’epic",
+    "epicChildrenMoveUp": "Déplacer {{title}} vers le haut",
+    "epicChildrenMoveDown": "Déplacer {{title}} vers le bas",
     "epicChildrenRemoveNamed": "Retirer « {{title}} » de cet epic",
     "epicChildrenLoading": "Chargement des tickets…",
     "epicChildrenLoadError": "Impossible de charger les tickets de cet epic.",
@@ -619,6 +626,7 @@
     "createError": "Impossible de créer le libellé",
     "loading": "Chargement des libellés…",
     "add": "Ajouter des libellés",
+    "unavailable": "Libellé indisponible",
     "loadError": "Impossible de charger les libellés.",
     "retry": "Réessayer"
   },
@@ -654,6 +662,8 @@
     "changeCategoryError": "Impossible de changer la catégorie de la colonne",
     "bindingError": "Impossible de modifier le contenu de cette colonne",
     "columnName": "Nom de la colonne",
+    "columnNameRequired": "Le nom de la colonne est obligatoire.",
+    "nameLimit": "Utilisez au maximum {{limit}} caractères.",
     "columnCategory": "Catégorie de la colonne",
     "shows": "Affiche",
     "everythingInStage": "tout dans cette étape",

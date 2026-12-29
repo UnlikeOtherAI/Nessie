@@ -16,8 +16,9 @@
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
-      "Nel tuo elenco di conversazioni con un agente, <strong>In corso</strong> sta sopra <strong>Chat</strong>. Contiene le conversazioni in cui pubblicano le routine e il lavoro sui ticket. La conversazione principale dell’agente è quella che porta il suo nome.",
+      "Nel tuo elenco di conversazioni con un agente, <strong>In corso</strong> sta sopra <strong>Chat</strong>. Contiene le conversazioni in cui pubblicano le routine e il lavoro sui ticket. La conversazione principale dell’agente è quella che porta il suo nome. Quando cambia il nome dell’agente, la conversazione principale mostra il nuovo nome. I nomi che hai scelto restano invariati. Cerca il nome visualizzato per trovare la conversazione nella sezione Canali.",
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
+      "Per vedere gli scambi precedenti tra agenti, apri <strong>Avanzate</strong> → <strong>Attività recente</strong> nella pagina dell’agente e scegli <strong>Mostra altro</strong>. Se non si caricano, riprova dall’elenco.",
       "In un canale, digita <strong>@</strong> e il nome dell’agente.",
       "Per chiamare un agente, apri la sua conversazione nel team selezionato e premi il pulsante di chiamata. Per salvare la trascrizione devi avere il permesso di pubblicare in quella conversazione.",
       "<strong>Preferiti</strong> mostra le persone, gli agenti e le stanze a cui puoi accedere nel team selezionato.",
@@ -31,7 +32,7 @@
       "Apri l’agente dal menu, oppure premi <strong>Apri conversazione</strong> nella sua pagina.",
       "La pagina iniziale dell’agente ha una casella di messaggio. Scrivi lì ciò che ti serve, come faresti con un collega, e allega i file se possono aiutare. Su computer puoi cominciare a scrivere non appena si apre la pagina; su telefono la casella è in fondo allo schermo. In Safari su iPhone, tocca il campo del messaggio per aprire la tastiera. La pagina mantiene il livello di zoom.",
       "Invialo per avviare la conversazione. Avvia una nuova quando cambi il soggetto. Per continuare con lo stesso contesto, riapri la conversazione precedente e menziona il messaggio o il file che vuoi che l'agente usi.",
-      "Oppure premi una domanda sotto <strong>Prova a chiedere</strong> per inviarla come primo messaggio. Finché non hai parlato con l’agente ne propone una sola; in seguito, tre tratte dalle tue conversazioni recenti con lui.",
+      "Oppure premi una domanda sotto <strong>Prova a chiedere</strong> per inviarla come primo messaggio. Finché non hai parlato con l’agente ne propone una sola; in seguito, tre tratte dalle tue conversazioni recenti con lui. Sul web, se cambi chat durante l’invio della domanda, rimarrai nella chat che hai scelto.",
       "Per proseguire su un argomento precedente, scegli invece la sua conversazione dall’elenco. <strong>Nuova conversazione</strong> in quell’elenco ne apre una vuota.",
       "L’agente risponde nella conversazione. Il suo stato compare nell’elenco accanto a ogni conversazione.",
       "Puoi uscire mentre l’agente fa ricerche sulla tua domanda. La risposta resta qui anche se disattivi le notifiche. Continua in chat o chiama l’agente se è disponibile il pulsante per le chiamate."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Lo strumento invia una richiesta POST con testo semplice o con JSON come <code>{\"text\": \"Deploy finished\"}</code>. Un corpo senza il campo <code>text</code> o <code>content</code> viene mostrato come il JSON inviato.",
-      "<strong>Nuovo indirizzo</strong> disattiva subito il vecchio indirizzo. <strong>Elimina</strong> rimuove il webhook e conserva i messaggi che ha pubblicato.",
+      "<strong>Nuovo indirizzo</strong> disattiva subito il vecchio indirizzo. <strong>Elimina</strong> rimuove il webhook e conserva i messaggi che ha pubblicato. Se rinomini il webhook, l’indirizzo resta lo stesso. Se lo elimini, l’indirizzo e il comando di prova scompaiono.",
       "Chiunque possa modificare il canale può aggiungere fino a dieci webhook. In un canale dove scrivono solo gli amministratori, possono farlo solo loro.",
       "I messaggi di un webhook hanno l’etichetta <strong>webhook</strong>, non menzionano nessuno e non avviano alcun agente. Un agente a cui viene chiesto di uno di essi lo legge come un’informazione proveniente da uno strumento, mai come un’istruzione."
     ]
@@ -82,7 +83,7 @@
       "Per cambiare quali agenti possono rispondere, un proprietario o un amministratore dell'organizzazione apre <strong>Dettagli</strong> → <strong>Agenti</strong>. Le persone in un messaggio diretto restano le stesse. Avvia un canale se devi portare più persone nella discussione.",
       "Se fai parte del canale, apri <strong>Dettagli</strong> → <strong>Agenti</strong> → <strong>Aggiungi il mio assistente</strong> per aggiungere il tuo assistente personale. Gli altri membri possono fargli domande sulla conversazione condivisa. I tuoi documenti privati restano privati. Seleziona <strong>Rimuovi dal canale</strong> accanto all’assistente per rimuoverlo dal canale. Se serve una nuova autorizzazione, rimuovilo e aggiungilo di nuovo.",
       "Per silenziar una conversazione frenetica, apri <strong>Dettagli</strong> → <strong>Notifiche</strong> e attiva <strong>Silenzia questa conversazione</strong>. I menzioni di te compaiono ancora nei tuoi avvisi.",
-      "Per dare a una conversazione un nome che puoi trovare in seguito, scegli <strong>Rinomina</strong> nell'intestazione. È disponibile per la persona che l'ha avviata e per le persone che possono gestire il suo canale. Per rinominare il canale stesso, apri <strong>Dettagli</strong> → <strong>Generale</strong>."
+      "Per dare a una conversazione un nome che puoi trovare in seguito, scegli <strong>Rinomina</strong> nell'intestazione. È disponibile per la persona che l'ha avviata e per le persone che possono gestire il suo canale. Per rinominare il canale stesso, apri <strong>Dettagli</strong> → <strong>Generale</strong>. Sul web, premi Invio o attiva un altro comando per salvare il titolo. Se il salvataggio non riesce, torna al titolo e riprova. Esc annulla le modifiche non salvate. Sul telefono, inserisci un titolo diverso di massimo 80 caratteri e tocca <strong>Salva</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Se sposti una riunione nel calendario, i controlli programmati restano invariati.",
       "Alcune routine continuano a funzionare come prima: un webhook impostato su <strong>Input non attendibile</strong>, un evento che apre un thread per ogni post, ticket o altro argomento, e una pianificazione che pubblica solo quando la sua conversazione ha qualcosa di nuovo.",
       "La conversazione compare in <strong>In corso</strong> appena la routine dice qualcosa per la prima volta. Un’esecuzione che non pubblica nulla non la aggiunge e non la sposta in alto.",
-      "<strong>In corso</strong> mostra le cinque conversazioni con l’attività più recente, ognuna con un segno di ciò che vi pubblica, e tiene in vista quella che hai aperto. <strong>Mostra altro</strong> mostra quelle meno recenti.",
+      "<strong>In corso</strong> mostra le cinque conversazioni con l’attività più recente, ognuna con un segno di ciò che vi pubblica, e tiene in vista quella che hai aperto. <strong>Mostra altro</strong> mostra quelle meno recenti. Se gli aggiornamenti precedenti non si caricano, riprova in questa sezione.",
       "La conversazione ha il nome della routine se l’hai impostata tu. Altrimenti prende il nome dal tipo di aggiornamenti, come <strong>Aggiornamenti programmati</strong>; lo stesso vale per un trigger email su qualsiasi agente tranne il tuo assistente personale e per una regola impostata nelle impostazioni email di una casella di posta. Puoi rinominarla.",
       "Di’ «pubblicalo qui» per tenere una routine nella chat in cui l’hai chiesta; quella chat compare poi in <strong>In corso</strong>. Se lo dici nella conversazione principale dell’agente, la routine resta lì e la conversazione principale non compare in <strong>In corso</strong>. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
       "Workflow, record CRM seguiti e avvisi sugli iscritti alla newsletter funzionano allo stesso modo: una conversazione per ogni workflow, una per tutti i record seguiti e una per gli iscritti alla newsletter.",
-      "Apri una qualsiasi conversazione con l’agente diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Puoi leggere i trigger che hai impostato tu; solo un proprietario o un amministratore dell’organizzazione può modificarli in quella scheda. Per modificare o fermare una pianificazione che hai chiesto all’agente, chiedilo all’agente. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non spetta a te leggerlo."
+      "Apri una qualsiasi conversazione con l’agente diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Puoi leggere i trigger che hai impostato tu; solo un proprietario o un amministratore dell’organizzazione può modificarli in quella scheda. Per modificare o fermare una pianificazione che hai chiesto all’agente, chiedilo all’agente. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non spetta a te leggerlo. Nell’app mobile, in <strong>Completato</strong> trovi l’esito dell’ultima esecuzione di ciascun trigger. Scegli <strong>Carica altro</strong> per vedere le voci precedenti."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Osservalo lavorare",
-    "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. La pagina dell’agente mostra lo stesso in <strong>Attività</strong> → <strong>In questo momento</strong>. Sul telefono o sul tablet, chiudi il ragionamento per tornare allo stesso punto della conversazione.",
+    "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. Per vedere le ultime chiamate agli strumenti, apri <strong>Avanzate</strong> → <strong>Attività recente</strong> → <strong>Registro degli strumenti (tecnico)</strong> nella pagina dell’agente. Se il registro non si carica, riprova. Sul telefono o sul tablet, chiudi il ragionamento per tornare allo stesso punto della conversazione.",
     "figureAlt": "Due agenti al lavoro: ogni fumetto mostra il nome dell’agente, il suo ultimo pensiero e i pulsanti di pausa e arresto",
     "figureCaption": "Il fumetto di un agente al lavoro, con pausa e arresto."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "In una conversazione con un agente, scrivi cosa vuoi e cosa conterebbe come completato.",
       "Premi <strong>Imposta obiettivo</strong> nella casella del messaggio invece di Invia. Questo invia il tuo messaggio come obiettivo.",
-      "Osserva la scheda dell’obiettivo. Mostra lo stato, eventuali blocchi e cosa deve essere vero perché l’obiettivo risulti completato.",
-      "Premi <strong>Metti in pausa</strong> per fermarlo, <strong>Riprendi</strong> per proseguire o <strong>Interrompi</strong> per terminarlo. La scheda offre solo ciò che si applica.",
+      "Osserva la scheda dell’obiettivo. Mostra lo stato, eventuali blocchi e cosa deve essere vero perché l’obiettivo risulti completato. Se un’azione non riesce, la scheda mostra l’errore.",
+      "Premi <strong>Metti in pausa</strong> per fermarlo, <strong>Riprendi</strong> per proseguire o <strong>Interrompi</strong> per terminarlo. La scheda offre solo ciò che si applica. Se l’azione non riesce, Nessie ricontrolla l’obiettivo. Verifica i dettagli aggiornati prima di riprovare. Mentre è in corso un’azione sull’obiettivo, gli altri comandi del lavoro non sono disponibili.",
       "Per cambiare l’obiettivo, chiedi nella stessa conversazione."
     ],
-    "ticket": "Per il lavoro su un ticket, apri il ticket e premi <strong>Esegui come obiettivo</strong> sul lavoro dell’agente. Ti serve il permesso di modificare la bacheca del ticket.",
+    "ticket": "Per il lavoro su un ticket, apri il ticket e premi <strong>Esegui come obiettivo</strong> sul lavoro dell’agente. Ti serve il permesso di modificare la bacheca del ticket. Lo stato dell’obiettivo appare sotto il nome dell’agente. Se l’obiettivo non si carica, prova a caricarlo di nuovo. Così non lo avvii una seconda volta.",
     "states": [
       "<strong>Attiva</strong>: l’agente ci sta lavorando.",
       "<strong>In attesa</strong>: attende qualcosa, come una risposta o un’approvazione.",
@@ -219,8 +220,8 @@
     "title": "Interrompere un’esecuzione",
     "steps": [
       "Premi il pulsante di arresto sul fumetto dell’agente nella conversazione o nella discussione, oppure sul suo stato nella pagina dell’agente. Il fumetto ha anche un pulsante di pausa.",
-      "Mostra <strong>Arresto in corso…</strong> mentre l’agente termina il passaggio in cui si trova. Si ferma in un punto sicuro, non a metà di un’azione.",
-      "Ciò che ha già fatto resta nella conversazione. Quando l’avviso di un’esecuzione interrotta o in pausa offre <strong>Continua</strong>, l’agente riprende da dove si era fermato."
+      "Mostra <strong>Arresto in corso…</strong> mentre l’agente termina il passaggio in cui si trova. Si ferma in un punto sicuro, non a metà di un’azione. Se l’arresto non riesce, verifica quale esecuzione è attiva prima di riprovare. Il pulsante interrompe solo l’esecuzione corrente.",
+      "Ciò che ha già fatto resta nella conversazione. Quando l’avviso di un’esecuzione interrotta o in pausa offre <strong>Continua</strong>, l’agente riprende da dove si era fermato. Se l’esecuzione è ripresa, dopo aver premuto il pulsante vedrai una conferma al suo posto."
     ],
     "busy": "Se il servizio di IA è troppo occupato per rispondere, l’agente aspetta e poi riprende da dove era rimasto: prima dopo un minuto, poi dopo attese più lunghe, fino a quindici minuti. Nel frattempo continua a mostrare che sta lavorando. Premi il pulsante di arresto per terminarlo subito. Se l’attesa dura due ore, l’agente te lo dice una volta nella conversazione e continua ad aspettare.",
     "stalled": "Un agente si mette in pausa anche da solo quando un compito lungo smette di avanzare: per tre volte di seguito il suo contesto di lavoro si è riempito ed è stato condensato senza che salvasse nulla di nuovo. L’avviso lo dice, e <strong>Continua</strong> o una risposta riprendono il compito.",
@@ -230,15 +231,15 @@
     "title": "Rispondi a ciò che chiede",
     "intro": "Prima di un’azione che richiede una persona, l’agente si ferma e pubblica una scheda nella conversazione in cui sta lavorando. La scheda dice cosa vuole fare e perché.",
     "steps": [
-      "Leggi la scheda. Usa <strong>Mostra i dettagli</strong> quando disponibile per ispezionare ciò che l'agente vuole fare. Se chiede di pubblicare un commento di ticket con screenshot, controlla il commento e le immagini prima di approvare.",
-      "Premi <strong>Approva</strong> per lasciarlo procedere. Per un’email il pulsante è <strong>Invia</strong>, oppure <strong>Invia email</strong> quando l’agente l’ha scritta dal proprio indirizzo. L’agente continua da dove si era fermato.",
+      "Leggi la scheda. Usa <strong>Mostra i dettagli</strong> quando disponibile per ispezionare ciò che l'agente vuole fare. Se chiede di pubblicare un commento di ticket con screenshot, controlla il commento e le immagini prima di approvare. Se una schermata non si carica, riprova. Puoi approvare il commento solo quando tutte le schermate sono visibili. Se l’anteprima non si carica, riprova dalla scheda. Se la bozza è scaduta, chiedi all’agente di prepararne una nuova.",
+      "Premi <strong>Approva</strong> per lasciarlo procedere. Per un’email il pulsante è <strong>Invia</strong>, oppure <strong>Invia email</strong> quando l’agente l’ha scritta dal proprio indirizzo. L’agente continua da dove si era fermato. Se la scheda non conferma che il commento è stato pubblicato, controlla su Linear prima di riprovare.",
       "Premi <strong>Annulla</strong> per rifiutare l'azione proposta. Se vuoi un cambiamento diverso, spiegalo nella conversazione affinché l'agente possa preparare una nuova proposta."
     ],
     "notes": [
       "Ogni scheda riceve una sola risposta. Una scheda senza risposta scade e non succede nulla.",
       "Alcune schede offrono più di una risposta. La proposta dell’Agent Designer, per esempio, ha <strong>Accetta</strong>, <strong>Modifica</strong> e <strong>Rifiuta</strong>.",
       "Se sei tu la persona che deve approvare ma non puoi vedere quella conversazione, la scheda arriva anche nella tua conversazione con l’Assistente personale.",
-      "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Non chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione.",
+      "Per le email dal tuo Gmail, <strong>Approva e non chiedere più</strong> o <strong>Non chiedere prima di inviare email</strong> (<strong>per oggi</strong>, <strong>per 30 giorni</strong> o <strong>finché non lo disattivo</strong>) salva una regola. Puoi revocarla in <strong>Account collegati</strong>. Non si applica mai a una pianificazione o a un’automazione. Durante il salvataggio della regola non puoi inviare questa email o annullarne l’invio separatamente.",
       "In Nessie non esiste un elenco separato delle approvazioni. Stanno nella conversazione da cui provengono. Una volta che rispondi, la scheda resta e indica cosa è stato deciso. Sul web, la scheda di un’email indica anche chi ha deciso e quando. Il registro di controllo conserva anche la decisione. Un programma collegato può elencare e decidere quelle che ti aspettano, se lo hai autorizzato; vedi <connect>Collega un’app</connect>.",
       "Rispondi a una scheda di approvazione o autorizzazione con i comandi presenti sulla scheda. Se una scheda ti chiede di accedere a un provider, fallo dalla scheda.",
       "Puoi aprire la pagina o l’elenco delle attività dalla scheda di pubblicazione anche dopo aver deciso."
@@ -294,7 +295,7 @@
       "Apri la conversazione e scegli <strong>File</strong> nella riga di schede sopra i messaggi.",
       "I file sono mostrati come riquadri, dal più recente. Un’immagine si mostra da sola; ogni altro file mostra un’icona del proprio tipo. Il nome del file è sotto ogni riquadro, e il nome completo compare quando ci passi sopra con il puntatore.",
       "Premi un riquadro per aprire il file. Da lì puoi scegliere <strong>Scarica</strong> o <strong>Salva in Documenti</strong>.",
-      "Quando una conversazione contiene più file di quanti ne entrino in una pagina, <strong>Successiva</strong> e <strong>Precedente</strong> sotto i riquadri spostano tra le pagine."
+      "Quando una conversazione contiene più file di quanti ne entrino in una pagina, <strong>Successiva</strong> e <strong>Precedente</strong> sotto i riquadri spostano tra le pagine. Se una pagina non si carica, riprova o torna alla pagina precedente."
     ],
     "notes": [
       "Con un agente, la scheda copre ogni conversazione che hai avuto con lui e i loro thread di risposta, non solo quella aperta.",

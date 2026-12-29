@@ -17,6 +17,7 @@
     "title": "Esporta",
     "what": "Cosa",
     "as": "Come",
+    "selectionTooLarge": "Seleziona meno righe o filtra la tabella ed esporta le righe mostrate.",
     "showing": "Le righe mostrate",
     "showingCount_one": "La riga mostrata ({{formatted}})",
     "showingCount_many": "Le righe mostrate ({{formatted}})",

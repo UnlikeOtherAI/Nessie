@@ -86,7 +86,8 @@
   "calls": {
     "title": "चुनें कि टीम की कॉल कहाँ खुलें",
     "text": [
-      "टीम के <strong>सामान्य</strong> टैब पर <strong>कॉल</strong> के नीचे <strong>Google Meet</strong>, <strong>Jitsi</strong> या <strong>Microsoft Teams</strong> चुनें। जो प्रदाता आपके Nessie के लिए सेट नहीं है, उसे नहीं चुना जा सकता। देखें <calls>कॉल</calls>।"
+      "टीम के <strong>सामान्य</strong> टैब पर <strong>कॉल</strong> के नीचे <strong>Google Meet</strong>, <strong>Jitsi</strong> या <strong>Microsoft Teams</strong> चुनें। जो प्रदाता आपके Nessie के लिए सेट नहीं है, उसे नहीं चुना जा सकता। देखें <calls>कॉल</calls>।",
+      "अगर सेव की गई सेवा उपलब्ध नहीं है, तो अगली कॉल से पहले कोई उपलब्ध सेवा चुनें।"
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>सीक्रेट</strong>: <strong>उपलब्ध कुंजियाँ</strong>।"
     ],
     "after": [
-      "धूसर पंक्ति बताती है कि वह सेटिंग कौन खोल सकता है।"
+      "धूसर पंक्ति बताती है कि वह सेटिंग कौन खोल सकता है। समय क्षेत्र से संगठन की प्रोफ़ाइल खुलती है, जहाँ आप संगठन और अपनी मौजूदा टीम के डिफ़ॉल्ट समय क्षेत्र देख सकते हैं।"
     ]
   },
   "profile": {

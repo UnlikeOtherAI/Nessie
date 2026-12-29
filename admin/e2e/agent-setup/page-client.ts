@@ -1,12 +1,14 @@
 import type { ApiClient } from '@nessie/client-core'
-import { AGENT_ID, PROJECT } from './fixture-data'
+import { AGENT_ID, ORG, PROJECT } from './fixture-data'
 
 /**
  * The whole agent page over synthetic data (`&page=1`), for drawing and
  * checking its tabs. `&state=` picks who is looking and what is wrong:
  * `working` (a run is live), `attention` (its model is gone, its mailbox is
  * suspended and runs have failed), `helper` (an agent another agent made),
- * `todos-off`, and `docs=loading|error` for the read behind its instructions.
+ * `todos-off`, `activity-loading`, `activity-retry`, `helpers-retry` (the first reads fail) or
+ * `message-retry` (an empty visible page with an older page, each read refused once).
+ * `docs=loading|error` sets the read behind its instructions.
  * `&readonly=1` and `&builtin=1` are the fixture's own reader and built-in.
  * `&recruit=` makes it a hired Sales Director whose "Getting started" list is
  * `manager` (mixed rows a manager can do), `member` (mixed rows, most of them
@@ -30,6 +32,13 @@ const FACEBOOK = '73000000-0000-4000-8000-000000000022'
 const INSTAGRAM = '73000000-0000-4000-8000-000000000023'
 const SMS = '73000000-0000-4000-8000-000000000024'
 const SALES_SKILL = '73000000-0000-4000-8000-000000000025'
+const TEMPLATE = '73000000-0000-4000-8000-000000000026'
+export const TEMPLATE_GATE = {
+  action: 'agent.todo_template.publish', approvalId: '73000000-0000-4000-8000-000000000027', status: 'pending',
+}
+export const MAIL_GATE = {
+  action: 'tool.invoke', approvalId: '73000000-0000-4000-8000-000000000030', status: 'pending', toolName: 'email_send',
+}
 
 /** A hired Sales Director's setup, as `GET /api/v1/agents/recruits/agents/:id/setup` reads it live. */
 const recruitSetup = () => {
@@ -78,6 +87,12 @@ const channel = (id: string, label: string) => ({
 
 export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
+  let activityUnavailable = state === 'activity-retry'
+  let failuresUnavailable = state === 'activity-retry'
+  let helpersUnavailable = state === 'helpers-retry'
+  let categoriesUnavailable = state === 'skill-categories-retry'
+  let approvalUnavailable = state === 'approval-retry'
+  const refusedMessages = new Set(['', 'older', 'newer'])
   const get = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
     const agentPath = `/api/v1/agents/${AGENT_ID}`
@@ -87,7 +102,6 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         return {
           ...stored,
           channelIds: builtIn ? [] : [CHANNEL, SUPPORT],
-          todosEnabled: state !== 'todos-off' && !builtIn,
           ...(state === 'working' ? { status: 'executing' } : {}),
           ...(state === 'helper' ? { parentAgentId: PARENT } : {}),
           ...(state === 'attention' ? { model: 'retired-model', provider: 'openai' } : {}),
@@ -116,14 +130,21 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           statusReason: state === 'attention' ? 'too many bounced messages' : null,
         }
       case `${agentPath}/run-failures`:
-        return { failures: state === 'attention' ? [
+        if (state === 'activity-loading') return new Promise(() => undefined)
+        if (failuresUnavailable) {
+          failuresUnavailable = false
+          throw new Error('Could not read failures.')
+        }
+        return { failures: state === 'attention' || state === 'activity-retry' ? [
           { failedAt: '2026-11-09T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000a' },
           { failedAt: '2026-11-08T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000b' },
         ] : [] }
       case `${agentPath}/skills`:
         return { canEdit: params.get('readonly') !== '1' && !builtIn, effective: [], mode: 'all_published', revision: 1,
           selections: [], supported: true, unavailableSelections: [] }
-      case `${agentPath}/skills/catalogue`:
+      case `${agentPath}/skills/catalogue`: {
+        const search = url.searchParams.get('query')?.trim().toLowerCase() ?? ''
+        const category = url.searchParams.get('categoryId')
         return [
           { category: 'Writing', categoryId: SKILL_CATEGORY, classification: 'nessie_made', defaultLoadMode: 'available',
             description: 'Plain, direct writing for messages and documents.', id: '73000000-0000-4000-8000-000000000011',
@@ -132,19 +153,72 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
             description: 'How to answer a customer who is waiting for a delivery.',
             id: '73000000-0000-4000-8000-000000000013', name: 'Delivery replies',
             releaseId: '73000000-0000-4000-8000-000000000014', slug: 'delivery-replies', source: null },
-        ]
+        ].filter(row => (!category || category === row.categoryId)
+          && `${row.name} ${row.description}`.toLowerCase().includes(search))
+      }
       case `${agentPath}/skills/categories`:
+        if (categoriesUnavailable) {
+          categoriesUnavailable = false
+          throw new Error('Could not read skill categories.')
+        }
         return [{ archivedAt: null, id: SKILL_CATEGORY, name: 'Writing', position: 0, revision: 1, slug: 'writing' }]
       case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return recruitSetup()
       case `${agentPath}/clients-channels`:
         if (clientsChannels === 'loading') return new Promise(() => undefined)
         if (clientsChannels === 'error') throw new Error('The Clients channels read is unavailable.')
         return { channels: clientsChannels === 'mixed' ? channelRows() : [] }
-      case `${agentPath}/activity`: return { currentRun: null, recentToolCalls: [] }
-      case `${agentPath}/children`: return []
+      case `${agentPath}/activity`: {
+        if (state === 'activity-loading') return new Promise(() => undefined)
+        if (activityUnavailable) {
+          activityUnavailable = false
+          throw new Error('Could not read activity.')
+        }
+        const call = { runId: '73000000-0000-4000-8000-00000000000a', startedAt: now, attachments: [] }
+        return { agentId: AGENT_ID, status: 'idle', subAgents: [], recentToolCalls: state === 'activity-retry' ? [
+          { ...call, toolName: 'kb_search', success: true, inputSummary: 'Delivery times', endedAt: now, durationMs: 0 },
+          { ...call, toolName: 'web_search', success: false, inputSummary: 'Carrier lookup', endedAt: now },
+          { ...call, toolName: 'list_docs', success: true, inputSummary: 'Carriers',
+            endedAt: '2026-11-09T09:30:00.042Z', durationMs: 42 },
+        ] : [] }
+      }
+      case `${agentPath}/children`:
+        if (state === 'activity-loading') return new Promise(() => undefined)
+        if (helpersUnavailable) {
+          helpersUnavailable = false
+          throw new Error('Could not read helpers.')
+        }
+        return state === 'helpers-retry' ? [
+          { agentId: '73000000-0000-4000-8000-000000000031', createdAt: now, name: 'Delivery researcher',
+            parentAgentId: AGENT_ID, purpose: 'Check the delivery time', status: 'idle' },
+          { agentId: '73000000-0000-4000-8000-000000000032', createdAt: now, name: 'Carrier reviewer',
+            parentAgentId: AGENT_ID, status: 'idle' },
+        ] : []
       case `${agentPath}/conversations`: return []
       case `${agentPath}/communications`: return { items: [] }
-      case `${agentPath}/todo-items`: return []
+      case `/api/v1/workflows/approvals/${TEMPLATE_GATE.approvalId}`:
+      case `/api/v1/workflows/approvals/${MAIL_GATE.approvalId}`:
+        if (approvalUnavailable) {
+          approvalUnavailable = false
+          throw new Error('Approval read unavailable.')
+        }
+        if (url.pathname.endsWith(MAIL_GATE.approvalId)) {
+          return { action: MAIL_GATE.action, agentId: AGENT_ID, id: MAIL_GATE.approvalId, status: 'expired',
+            toolName: MAIL_GATE.toolName }
+        }
+        return {
+          action: TEMPLATE_GATE.action, agentId: state === 'missing-agent' ? null : AGENT_ID,
+          context: { templateId: TEMPLATE, version: 1 }, id: TEMPLATE_GATE.approvalId, status: 'pending',
+        }
+      case `${agentPath}/todo-items`: return params.get('at') === '/template-approval' ? [{
+        kind: 'template',
+        template: {
+          agentId: AGENT_ID, authorType: 'agent', createdAt: now, createdByUserId: null, description: null,
+          id: TEMPLATE, name: 'Review delayed deliveries', organizationId: ORG,
+          proposedByRunId: '73000000-0000-4000-8000-000000000028', status: 'draft',
+          steps: [{ instructions: 'Check the latest updates.', key: 'check', title: 'Check delivery status' }],
+          updatedAt: now, version: 1, visibility: 'team',
+        },
+      }] : []
       case `${agentPath}/triggers/activity`: return []
       case `${agentPath}/specialists`:
       case `${agentPath}/specialist-team`:
@@ -161,6 +235,23 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   return {
     ...base,
     get,
-    getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+    getPage: async (path: string) => {
+      const url = new URL(path, location.origin)
+      if (state === 'message-retry' && url.pathname === `/api/v1/agents/${AGENT_ID}/messages`) {
+        const cursor = url.searchParams.get('cursor') ?? ''
+        if (refusedMessages.delete(cursor)) throw new Error('Message read unavailable.')
+        if (cursor !== 'older') return {
+          data: { items: [] }, meta: { hasMore: true, nextCursor: 'older', prevCursor: null },
+        }
+        return {
+          data: { items: [{
+            contentPreview: 'Older delivery update', fullContent: 'Older delivery update',
+            messageId: '73000000-0000-4000-8000-000000000029', role: 'assistant', threadId: null, timestamp: now,
+          }] },
+          meta: { hasMore: false, nextCursor: null, prevCursor: 'newer' },
+        }
+      }
+      return { data: await get(path), meta: { hasMore: false } }
+    },
   } as unknown as ApiClient
 }

@@ -9,7 +9,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Administracja</strong> → <strong>Modele AI</strong>. Każdy może ją otworzyć. Właściciele i administratorzy organizacji zmieniają tam ustawienia, właściciele i administratorzy zespołu zmieniają część dla zespołu, a wszyscy inni czytają, co obowiązuje, i kogo zapytać.",
-      "Strona ma dwie zakładki: <strong>Modele</strong> dla poziomów i miejsc oraz <strong>Głos i dźwięk</strong> do dyktowania na urządzeniu, którego używasz.",
+      "Strona ma dwie zakładki: <strong>Modele</strong> dla poziomów i miejsc oraz <strong>Głos i dźwięk</strong> do dyktowania na urządzeniu, którego używasz. Jeśli miejsca przetwarzania żądań lub poziomy modeli się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>.",
       "Aby wybrać poziom dla jednego agenta, otwórz agenta i przejdź do <strong>Model</strong>. Zobacz <agentModel>Wybierz jego model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Osoby, które prowadzą Nessie, wybierają model stojący za każdym poziomem i to, ile on myśli. Gdy to zmienią, agenci używają nowego modelu od swojego następnego uruchomienia.",
+      "Osoby, które prowadzą Nessie, wybierają model stojący za każdym poziomem i to, ile on myśli. Gdy to zmienią, agenci używają nowego modelu od swojego następnego uruchomienia. Podczas konfigurowania poziomów czytnik ekranu podaje dostawcę każdego modelu na liście. W wersji internetowej zaznacz nazwę modelu i wpisz szukany tekst. Naciśnij Esc, aby zachować obecny model.",
       "Jeden agent może być ustawiony tak, by myślał więcej lub mniej niż wynosi jego poziom. Zobacz <thinking>Myślenie</thinking>.",
       "Poziomu, przy którym widać <strong>Tu niedostępne.</strong>, nie da się wybrać: nie ma dla niego skonfigurowanego modelu tam, gdzie działają modele twojego zespołu, albo administrator go wyłączył."
+    ]
+  },
+  "profiles": {
+    "title": "Profile modeli",
+    "text": [
+      "W sekcji <strong>Superużytkownicy</strong> → <strong>Profile modeli</strong> wybierz <strong>Nowy profil</strong>. Nazwij zadanie, wybierz model i naciśnij <strong>Utwórz profil</strong>.",
+      "Jeśli lista modeli się nie wczyta, naciśnij <strong>Wczytaj modele ponownie</strong>. Szkic pozostanie bez zmian. Istniejące profile zapisują się automatycznie. Po ponownej próbie zapisu sprawdź, czy przełącznik udostępniania profilu jest ustawiony zgodnie z Twoim wyborem."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Praca na modelach twojej organizacji jest opłacana kredytami. Wyższy poziom kosztuje więcej za tę samą pracę.",
       "Porównuj poziomy po szacunku przy każdym wierszu: ile odpowiedzi albo dłuższych zadań kupuje określona liczba kredytów. Jest liczony z bieżących cen modeli, więc to wskazówka, a nie wycena. Poziom bez opublikowanej ceny nie pokazuje szacunku.",
-      "Strona nie podaje cen dla każdego modelu osobno. Aby kupić kredyty, sprawdzić saldo albo zobaczyć, co zostało naliczone, otwórz <strong>Administracja</strong> → <strong>Kredyty i rozliczenia</strong>; zobacz <billing>Kredyty i rozliczenia</billing>."
+      "Strona nie podaje cen dla każdego modelu osobno. Aby kupić kredyty, sprawdzić saldo albo zobaczyć, co zostało naliczone, otwórz <strong>Administracja</strong> → <strong>Kredyty i rozliczenia</strong>; zobacz <billing>Kredyty i rozliczenia</billing>.",
+      "Superużytkownicy mogą sprawdzić ceny modelu w sekcji <strong>Modele i poziomy</strong> → <strong>Wszystkie modele</strong>. Otwórz wiersz wybranego dostawcy.",
+      "Jeśli w sekcji <strong>Ceny modeli</strong> w wersji internetowej nie uda się usunąć własnej ceny, spróbuj ponownie w oknie potwierdzenia lub anuluj, aby zachować regułę."
     ],
     "after": [
       "Działanie w jednym regionie podnosi cenę, jak wyjaśnia następna sekcja. Własny plan AI albo model na własnym komputerze nie zużywa kredytów twojej organizacji."

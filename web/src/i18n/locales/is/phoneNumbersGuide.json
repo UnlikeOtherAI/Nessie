@@ -154,7 +154,7 @@
       "Til að skila númerinu ýtirðu á <strong>Release number</strong>. Símtöl og skilaboð hætta að berast, og þú gætir ekki fengið sama númer aftur."
     ],
     "after": [
-      "<strong>Edit number</strong> undir <strong>Number details</strong> breytir nafni þess og lýsingu. Breytingar vistast sjálfkrafa."
+      "<strong>Edit number</strong> undir <strong>Number details</strong> breytir nafni þess og lýsingu. Breytingar vistast sjálfkrafa. Ef einhver annar vistar á undan þér skaltu skoða nýjustu upplýsingarnar áður en þú breytir þeim aftur."
     ]
   },
   "good": {

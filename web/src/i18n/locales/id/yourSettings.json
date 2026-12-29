@@ -5,7 +5,8 @@
       "title": "Berita dan catatan rilis Nessie",
       "text": [
         "Buka menu akun dan pilih <strong>Berita</strong>. Berita yang belum dibaca ditampilkan lebih dulu. Jika tidak ada, <strong>Catatan rilis</strong> akan terbuka. Buka versi untuk melihat perubahannya. Pilih <strong>Muat lainnya</strong> untuk melihat versi terdahulu.",
-        "Di iPhone, iPad, dan Android, perubahan untuk perangkat Anda muncul satu kali setelah aplikasi diperbarui. Gunakan sakelar untuk menonaktifkan tampilan otomatis. Buka <strong>Berita</strong> → <strong>Catatan rilis</strong> untuk membaca catatan atau mengaktifkan kembali tampilan otomatis."
+        "Di iPhone, iPad, dan Android, perubahan untuk perangkat Anda muncul satu kali setelah aplikasi diperbarui. Gunakan sakelar untuk menonaktifkan tampilan otomatis. Buka <strong>Berita</strong> → <strong>Catatan rilis</strong> untuk membaca catatan atau mengaktifkan kembali tampilan otomatis.",
+        "Pengguna super menerbitkan berita untuk semua orang di <strong>Pengguna super → Pengumuman</strong>. Jika gambar gagal diunggah, coba lagi di editor yang sama agar tidak membuat draf kedua. Saat editor ditutup, Anda kembali ke halaman daftar yang memuat artikel tersebut. Jika tautan artikel gagal dimuat, coba lagi untuk membuka artikel di editor."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> bagi akun Anda. Lihat <themes>Pilih tema</themes>.",
         "Di bawah <strong>Gaya</strong>, pilih <strong>Ukuran teks</strong> atau <strong>Gaya navigasi</strong>. <strong>Klasik</strong> mencantumkan percakapan agen di samping chat. <strong>Pohon</strong> mencantumkannya di bawah agen pada menu kiri dan membuka dokumen sebagai pohon.",
         "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>.",
-        "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>."
+        "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>.",
+        "Di halaman web yang hanya menyediakan bantuan tertulis, gunakan tombol yang sama di bilah judul untuk membuka dan menutup panel bantuan."
       ],
       "after": [
         "<strong>Potret agen</strong> mengatur cara agen tim Anda digambar. Lihat <portraits>potret agen</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Pilih pemberitahuan yang sampai kepada Anda",
       "text": [
-        "Buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong>. Kontrol yang sama ada di <strong>Profil</strong>. Perubahan disimpan saat Anda membuatnya."
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong>. Kontrol yang sama ada di <strong>Profil</strong>. Perubahan disimpan saat Anda membuatnya. Di web, jika Anda berpindah di antara kedua halaman ini saat perubahan sedang disimpan, perubahan akan muncul di halaman baru begitu selesai disimpan."
       ],
       "items": [
         "Di bawah <strong>Push</strong>, gunakan <strong>Push diaktifkan</strong> untuk mengatur pengiriman, dan pilih jenisnya di bawah <strong>Beri tahu saya tentang</strong>. Lihat <kinds>apa yang dikirim setiap jenis</kinds>.",
         "Matikan <strong>Tampilkan teks pesan</strong> agar teks pesan tidak masuk ke pemberitahuan push. Pemberitahuan pesan langsung hanya menampilkan nama percakapan jika berbeda dengan nama pengirim.",
         "Saat teks pesan ditampilkan, notifikasi untuk balasan yang melebihi 20 kata dapat menampilkan ringkasan satu baris yang ditulis agen. Balasan yang lebih pendek menampilkan teks pesan.",
-        "Aktifkan <strong>Jam tenang</strong> lalu pilih <strong>Mulai</strong>, <strong>Selesai</strong>, dan <strong>Zona waktu</strong> untuk menjadwalkan ketenangan pengiriman.",
+        "Aktifkan <strong>Jam tenang</strong> lalu pilih <strong>Mulai</strong>, <strong>Selesai</strong>, dan <strong>Zona waktu</strong> untuk menjadwalkan ketenangan pengiriman. Di web, jika Anda keluar dari kolom waktu sebelum mengisinya dengan lengkap, waktu sebelumnya akan muncul kembali.",
         "Untuk menjeda di seluruh perangkat Nessie, gunakan <strong>Mode fokus</strong> → <strong>Jeda gangguan</strong>. Ini menjeda pemberitahuan push, lencana aplikasi, dan penekanan belum dibaca sampai Anda mematikannya.",
         "Pada browser yang didukung, aktifkan <strong>Pemberitahuan browser</strong> lalu izinkan pemberitahuan saat browser bertanya. Jika sebelumnya memblokirnya, ubah izin di pengaturan browser."
       ]
@@ -70,7 +72,7 @@
       "title": "Bisukan atau nyalakan kembali percakapan",
       "steps": [
         "Buka percakapan lalu buka <strong>Detail</strong> → <strong>Pemberitahuan</strong>.",
-        "Aktifkan <strong>Bisukan percakapan ini</strong>.",
+        "Aktifkan <strong>Bisukan percakapan ini</strong>. Sakelar menunjukkan pilihan yang telah disimpan. Anda tidak perlu menunggu daftar percakapan diperbarui.",
         "Untuk membatalkannya, kembali ke pengaturan percakapan atau buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong> → <strong>Percakapan yang dibisukan</strong>, lalu tekan <strong>Nyalakan suara</strong> di sampingnya."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Buka menu akun Anda dan pilih <strong>Atur status</strong>, atau <strong>Ubah status</strong> setelah Anda memilikinya. Anda juga dapat membuka <strong>Pengaturan Anda</strong> → <strong>Status</strong>.",
-        "Untuk status yang umum, tekan <strong>Sedang rapat</strong>, <strong>Sakit</strong>, atau <strong>Libur</strong> di samping <strong>Tambah cepat</strong>. Status itu dibuat dan langsung dinyalakan.",
+        "Untuk status yang umum, tekan <strong>Sedang rapat</strong>, <strong>Sakit</strong>, atau <strong>Libur</strong> di samping <strong>Tambah cepat</strong>. Jika Anda sudah menyimpan status itu, Nessie mengaktifkannya. Jika daftar gagal dimuat atau diperbarui, pilih <strong>Coba lagi</strong> terlebih dahulu.",
         "Untuk status Anda sendiri, tekan <strong>Status baru</strong>, pilih <strong>Ikon</strong>, ketik <strong>Label</strong>, lalu tekan <strong>Tambah status</strong>.",
-        "Di halaman status, pilih <strong>Hapus otomatis</strong>: <strong>Tidak pernah</strong>, atau waktu dari 15 menit sampai 24 jam. Status baru diatur untuk dihapus setelah 1 jam.",
-        "Nyalakan <strong>Aktif</strong> untuk menampilkannya."
+        "Di halaman status, pilih <strong>Hapus otomatis</strong>: <strong>Tidak pernah</strong>, atau waktu dari 15 menit sampai 24 jam. Status baru diatur untuk dihapus setelah 1 jam. Jika perubahan di web gagal disimpan, pilih <strong>Coba lagi</strong>.",
+        "Di web, nyalakan <strong>Aktivasi manual</strong>. Pilihan Anda didahulukan dari jadwal sampai Anda menghapusnya atau masa berlakunya habis."
       ],
       "after": [
         "Hanya satu status yang bisa dinyalakan dalam satu waktu. Status Anda juga tercantum di menu akun: pilih salah satu untuk menampilkannya, atau gunakan <strong>Hapus status</strong> untuk menghapusnya."
@@ -243,7 +245,8 @@
         "Tekan <strong>Tambah jadwal</strong>."
       ],
       "after": [
-        "Status menyala sendiri pada waktu yang dijadwalkan. Mematikannya secara manual tidak menghentikan jadwal yang sedang berjalan."
+        "Status menyala sendiri pada waktu yang dijadwalkan. Mematikannya secara manual tidak menghentikan jadwal yang sedang berjalan.",
+        "Jika hanya beberapa hari yang tersimpan, coba lagi. Nessie akan melewati hari yang sudah tersimpan. Jika hanya beberapa hari yang terhapus, coba lagi untuk menghapus hari yang tersisa."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Unggah tema Anda sendiri",
       "text": [
-        "Admin tim dapat menambahkan tema untuk tim mereka. Admin organisasi dapat menambahkannya untuk satu tim atau untuk seluruh organisasi."
+        "Admin tim dapat menambahkan tema untuk tim mereka. Admin organisasi dapat menambahkannya untuk satu tim atau untuk seluruh organisasi. Di web, pratinjau ditutup jika Anda kehilangan izin untuk mengunggah tema bagi tim atau organisasi yang dipilih."
       ],
       "steps": [
         "Di <strong>Warna</strong>, tekan <strong>Unggah tema kustom</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Akun terhubung Anda",
       "text": [
-        "<strong>Akun terhubung</strong> mencantumkan login yang Anda miliki di layanan lain, dengan satu tab untuk setiap tujuan. Google memiliki halamannya sendiri, <strong>Google</strong>; lihat <googleGuide>Hubungkan Google Workspace</googleGuide>."
+        "<strong>Akun terhubung</strong> mencantumkan login yang Anda miliki di layanan lain, dengan satu tab untuk setiap tujuan. Google memiliki halamannya sendiri, <strong>Google</strong>; lihat <googleGuide>Hubungkan Google Workspace</googleGuide>.",
+        "Jika layanan meminta kunci atau token, masukkan saat menghubungkan sumber di pengaturan papan. Akun akan muncul di sini. Jika daftar gagal dimuat, pilih Coba lagi di samping pesan kesalahan. Anda tetap dapat membuka akun yang sudah dimuat."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Di bagian bawah <strong>Profil</strong>, tempat Nessie Anda mengumpulkan jumlah penggunaan produk, <strong>Bantu tingkatkan Nessie</strong> memiliki satu sakelar: <strong>Bagikan jumlah produk</strong>. Sakelar ini menyala secara default dan berlaku untuk browser atau aplikasi yang sedang Anda pakai."
       ],
       "items": [
-        "Dihitung: area yang dibuka, waktu aktif, pengiriman pesan yang berhasil atau gagal, pembuatan tugas dan dokumen, platform, dan perkiraan negara.",
+        "Nessie menghitung berapa kali bagian dibuka dan waktu aktif menurut platform dan perkiraan negara. Di web dan aplikasi desktop, Nessie juga menghitung upaya yang berhasil maupun gagal untuk mengirim pesan serta membuat tugas dan dokumen.",
         "Tidak disertakan: nama, pengenal akun atau perangkat, isi pesan, judul dokumen, alamat halaman, atau lokasi yang tepat.",
-        "Mematikannya menghapus jumlah yang belum terkirim. Total harian yang sudah digabung tidak dapat dihapus untuk satu orang."
+        "Mematikannya menghapus jumlah yang belum terkirim. Total harian yang sudah digabung tidak dapat dihapus untuk satu orang.",
+        "Jika pilihan Anda gagal disimpan, berbagi tetap nonaktif meskipun Anda berganti tim. Coba simpan lagi pengaturan nonaktif sebelum menutup aplikasi atau tab."
       ]
     }
   }

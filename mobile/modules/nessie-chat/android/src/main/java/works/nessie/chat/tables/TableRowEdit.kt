@@ -11,6 +11,13 @@ internal sealed class TableCellInput {
     data class Refused(val code: String) : TableCellInput()
 }
 
+/** A refresh can make a write unnecessary, but the edit still names the version it started on. */
+internal fun tableEditBase(original: TableRow, latest: TableRow, key: String, value: TableCell): TableRow? =
+    original.takeIf {
+        it.id == latest.id && value != (it.values[key] ?: TableCell.Empty) &&
+            value != (latest.values[key] ?: TableCell.Empty)
+    }
+
 /** The text an editor starts with: what is stored, in the reader's own decimal mark. */
 internal fun tableEditText(style: TableColumnStyle, cell: TableCell, locale: Locale): String = when (cell) {
     is TableCell.Empty -> ""

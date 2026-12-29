@@ -8,6 +8,7 @@ Signup chapter of [newsletter.md](newsletter.md).
 ## New subscriber alerts
 
 - **Home:** Clients › Newsletter › Settings › New subscriber alerts. Per member/team: off (default) | agent msg (PA default or eligible team agent) | email; cadence: immediate | daily digest | weekly digest. Stores local ref + IANA zone (default `Europe/London`).
+- **Unavailable sender:** The API checks every supplied agent ID, even for email and off. Clients keep eligible senders across delivery changes and drop an unavailable sender when changing delivery or editing email alerts. A cadence edit alone must never switch an active notification to a different agent. Check all three apps by switching from an unavailable agent to email or off and back to messages. Expect the default assistant and the saved frequency. Repeat with an eligible agent and expect that agent back.
 - **UOA live:** Rechecks entitlement/membership; reads email from live UOA roster by stable subject (local profile never email authority).
 - **Events:** Emitted only when confirmed consent creates a **new** list membership (signup or contact form confirmation; never replay, existing member, pending contact form, import, or CRM edit). Event + source commit together; receipts + digest cursors move atomically. Pref change starts new window (strands old pending).
 - **Agent delivery:** Private PA home or selected agent DM; rechecks access; `persistScheduledAgentMessage` (stable receipt ID, fixed English summary, recipient-only basis, quiet/normal push, durable outbox; no model run).
@@ -35,6 +36,10 @@ Signup chapter of [newsletter.md](newsletter.md).
 - Plain `post` → `303` to `sentPage?email=` (`&already=1`) or `page?error=<key>&field=<tag>`.
 
 ### Confirming
+
+On the hosted confirmation page the form title is not a sender name. An invalid link
+offers the original form by title if signups are open, without carrying the address
+or token. If the form has closed, the page explains that signups have stopped.
 
 - `GET …/subscribe/confirm/:token` (`signup` token, `newsletter-tokens.ts`): `pending`→`confirmed`, lifts own stops on list & `all` (keeps bounces), queues consent, redirects to `redirectUrl` else `confirmedPage`. Replay idempotent; expired → `invalidPage`; bad token → `404 NEWSLETTER_SIGNUP_LINK_INVALID`; `HEAD` confirms nothing.
 

@@ -24,7 +24,7 @@
   "build": {
     "title": "Bir form oluşturun",
     "steps": [
-      "<strong>Yeni iletişim formu</strong> düğmesine basın.",
+      "<strong>Yeni iletişim formu</strong> düğmesine basın. Kişi listeleri yüklenmezse pencereyi kapatmadan yeniden deneyin. Girdiğiniz ad alanda kalır.",
       "Ekibiniz için bir <strong>Ad</strong> verin, <strong>Katılan kişiler</strong> seçeneğini (kendi yeni listesi ya da başka bir iletişim formunun listesi) ve <strong>Dil</strong>’i seçin, ardından <strong>Form oluştur</strong> düğmesine basın.",
       "<strong>Form</strong> sekmesinde formun ne dediğini yazın: başlık, başlığın altındaki satır, düğme ve gönderimden sonra gösterilen sözler. Boş bir ayar, gri renkte gösterilen sözleri kullanır.",
       "<strong>Alanlar</strong>’ı ayarlayın. <strong>Alan ekle…</strong> seçeneğini seçin, her alana bir <strong>Etiket</strong> ve <strong>Tür</strong> verin, yanıtlanması gerekiyorsa <strong>Zorunlu</strong> olarak işaretleyin ve alanları yukarı ya da aşağı taşıyın.",
@@ -54,7 +54,7 @@
     "title": "Pazarlama izni isteyin",
     "text": [
       "Pazarlama onay kutusu hiçbir zaman zorunlu değildir. Size yazmak pazarlamaya onay vermek anlamına gelmez; bu yüzden form yalnızca izin gerektiren listeleri doldurur.",
-      "Onay kutusunu işaretleyen kişi bir onay e-postası alır. Listeye yönelik kampanyalar, ancak bağlantısına bastıktan sonra ona ulaşır. 30 gün içinde basmazlarsa mesaj <strong>Hiç onaylanmadı</strong> gösterir."
+      "Onay kutusunu işaretleyen kişi bir onay e-postası alır. Listeye yönelik kampanyalar, ancak bağlantısına bastıktan sonra ona ulaşır. 30 gün içinde basmazlarsa mesaj <strong>Hiç onaylanmadı</strong> gösterir. Onay bağlantısının süresi dolarsa ziyaretçiler, form hâlâ yanıt kabul ediyorsa başlığını seçerek formu yeniden açabilir."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Mesajları okuyun",
     "steps": [
       "Formu açın ve <strong>Mesajlar</strong> seçeneğini seçin.",
-      "Arama yapın ya da <strong>Tümü</strong>, <strong>Okunmamış</strong> ya da <strong>Pazarlama istedi</strong> listelemek için <strong>Göster</strong>’i kullanın.",
+      "Arama yapın ya da <strong>Tümü</strong>, <strong>Okunmamış</strong> ya da <strong>Pazarlama istedi</strong> listelemek için <strong>Göster</strong>’i kullanın. Web sürümünde yeni bir arama başlattığınızda veya bir filtreyi değiştirdiğinizde önceki sonuçlar hemen kaybolur.",
       "Bir mesaja basın. Buradan <strong>E-postayla yanıtla</strong>, CRM’de <strong>Kaydı aç</strong> ya da <strong>İletiyi sil</strong> seçeneklerini kullanabilirsiniz."
     ],
     "after": [
-      "Bir mesajı silmek onu herkes için kaldırır. CRM kaydı ve listedeki yeri kalır.",
+      "Onaylamadan önce mesajı kapatırsanız mesaj silinmez. Bir mesajı silmek onu herkes için kaldırır. CRM kaydı ve listedeki yeri kalır.",
       "Ekip posta kutunuza giden e-posta her yanıtı listeler ve buna yanıt vermek kişiye yazar."
     ]
   },

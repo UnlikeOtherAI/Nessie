@@ -23,7 +23,7 @@
     "title": "2. Telli e-kiri ja kinnita see",
     "steps": [
       "Lehe ülaosas vajuta <strong>Ava vestlus</strong>. Saada see, pannes oma aadressi kohale [your address]: „Saada e-kiri aadressile [your address] teemaga Sinu cateringi tellimus. Ütle, et toome reedel kell 12:00 20 lõunat, ja allkirjasta kohviku nimel.“",
-      "Oota kaarti pealkirjaga <strong>Saadetav kiri</strong>. Loe, kellele see läheb, teema ja sõnum. Midagi ei ole veel saadetud.",
+      "Oota kaarti pealkirjaga <strong>Saadetav kiri</strong>. Loe, kellele see läheb, teema ja sõnum. Midagi ei ole veel saadetud. Kui kinnitustaotlust ei õnnestu laadida, proovi kaardil uuesti. See ei saada e-kirja ära.",
       "Vajuta <strong>Saada e-kiri</strong>. Kaart muutub olekusse <strong>Toiming kinnitatud</strong>, Menu writer jätkab tööd ja e-kiri saadetakse sinu aadressile."
     ],
     "after": [

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find the right account settings when a call can’t start",
+  "changes": [
+    "If more than one Google or Microsoft account is connected, the call dialog now points you to Connected accounts or Manage Microsoft 365."
+  ]
+}

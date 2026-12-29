@@ -27,7 +27,7 @@
       "In <strong>Progetti</strong>, scegli <strong>Nuovo progetto</strong>.",
       "Dagli un <strong>Nome</strong>.",
       "Scegli la sua <strong>Visibilità</strong>: <strong>Pubblico</strong> o <strong>Protetto</strong>. Puoi cambiarla in seguito.",
-      "Scegli <strong>Crea progetto</strong>."
+      "Scegli <strong>Crea progetto</strong>. I campi sono bloccati durante il salvataggio. Se il salvataggio non riesce, puoi modificare i dati inseriti e riprovare."
     ],
     "after": [
       "Il nuovo progetto ha una bacheca, <strong>Bacheca principale</strong>, con le colonne Da fare, In corso, Revisione e Completato, e i tipi di ticket Bug, Funzionalità ed Epic. Rinominale o cambiane una qualsiasi; vedi <boards>Bacheche e ticket</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nome, descrizione e immagine",
     "text": [
-      "Cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l’<strong>Immagine del progetto</strong> sotto <strong>Impostazioni</strong> → <strong>Generale</strong>. Il menu sulla riga del progetto in <strong>Progetti</strong> apre la stessa pagina con <strong>Impostazioni del progetto</strong>. Le modifiche si salvano man mano che le fai."
+      "Cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l’<strong>Immagine del progetto</strong> sotto <strong>Impostazioni</strong> → <strong>Generale</strong>. Il menu sulla riga del progetto in <strong>Progetti</strong> apre la stessa pagina con <strong>Impostazioni del progetto</strong>. Le modifiche si salvano man mano che le fai.",
+      "Sul web, <strong>Riprova</strong> invia di nuovo solo le modifiche al progetto che non sono ancora state salvate."
     ],
     "steps": [
       "Apri le <strong>Impostazioni</strong> → <strong>Generale</strong> del progetto.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Archiviare un progetto",
     "steps": [
-      "In <strong>Progetti</strong>, apri il menu sulla riga del progetto.",
+      "In <strong>Progetti</strong>, apri il menu sulla riga del progetto. Solo i membri del progetto e gli amministratori dell’organizzazione possono archiviare o ripristinare il progetto.",
       "Scegli <strong>Archivia progetto</strong>, poi conferma con <strong>Archivia progetto</strong>."
     ],
     "after": [
-      "Un progetto archiviato passa in <strong>Progetti archiviati</strong> in fondo all’elenco. Tutto ciò che contiene può ancora essere letto, ma nessuno può modificarlo né aggiungere documenti, bacheche o dashboard, e le sue dashboard conservano i dati che avevano. Per riportarlo indietro, apri il menu sulla sua riga lì e scegli <strong>Ripristina</strong>."
+      "Un progetto archiviato passa in <strong>Progetti archiviati</strong> in fondo all’elenco. Tutto ciò che contiene può ancora essere letto, ma nessuno può modificarlo né aggiungere documenti, bacheche o dashboard, e le sue dashboard conservano i dati che avevano. Per riportarlo indietro, apri il menu sulla sua riga lì e scegli <strong>Ripristina</strong>. Dopo la conferma di Nessie non devi ripetere la modifica, anche se l’elenco dei progetti non si aggiorna."
     ]
   },
   "delete": {

@@ -71,6 +71,10 @@ const open = async (browser, width, mode = 'new', locale = 'en-GB') => {
     const respond = (data) => route.fulfill({ json: { data } })
     if (path.startsWith('/api/auth/')) return errorResponse(route, 401)
     if (path === '/api/v1/agents') return respond([agent])
+    // Mailbox permissions are separate from the tool for emailing subscribers.
+    if (method === 'GET' && path === `/api/v1/comms/agents/${agentId}/email-subscription`) {
+      return respond({ subscribed: false, unavailable: mode === 'unavailable' ? 'email_unconfigured' : 'not_granted' })
+    }
     if (path === '/api/v1/comms/agent-email/config') {
       if (state.loading) return
       if (state.fail) return errorResponse(route)
@@ -181,6 +185,7 @@ try {
     // Every agent has an address; nothing reaches it until receiving is on.
     await page.getByText(address, { exact: true }).waitFor()
     await page.getByText('Sends as Research - Design', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('agent-email-subscription').count(), 0)
     assert.equal(await receive.isChecked(), false)
     assert.equal(await canSend.isEnabled(), false)
     await page.getByText(/Jev checks every message first/).waitFor()

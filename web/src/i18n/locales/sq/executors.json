@@ -87,7 +87,7 @@
       "heading": "Lidhja dëshmon një makinë, dhe një person e konfirmon",
       "twoSided": "Lidhja është një dëshmi me dy anë. Nessie Computer i kërkon Nessie një kod çiftimi me tetë shifra, që zgjat dhjetë minuta dhe funksionon një herë; Nessie mban vetëm atë që i duhet për të gjetur atë përpjekje. Skadimi i kodit nuk e shkëput një kompjuter që është çiftuar tashmë.",
       "machine": "Në makinë, Nessie Computer gjeneron një çift çelësash Ed25519, e ruan në ruajtje të mbrojtur nga sistemi operativ, vetëm për pronarin, dhe e shkruan kërkesën e saktë të nënshkruar në disk <em>përpara</em> se të bëjë ndonjë thirrje rrjeti — kështu që një përgjigje e humbur mund të riprovohet me të njëjtin çelës të përgatitur, në vend që të lidhet heshtazi dy herë. Nessie ruan çelësin publik dhe shenjën e tij. Nuk e ruan kurrë çelësin privat.",
-      "confirm": "Hapni <strong>Shto një kompjuter</strong> te <strong>Kompjuterët</strong> ose ndiqni <strong>Hap Nessie për të përfunduar</strong> nga aplikacioni. Vendosni kodin dhe kontrolloni kompjuterin e ekipin e shfaqur para lidhjes.",
+      "confirm": "Hapni <strong>Shto një kompjuter</strong> te <strong>Kompjuterët</strong> ose ndiqni <strong>Hap Nessie për të përfunduar</strong> nga aplikacioni. Vendosni kodin dhe kontrolloni kompjuterin e ekipin e shfaqur para lidhjes. Nëse ndarja dështon, mund të provoni përsëri pa i zgjedhur njerëzit nga e para. Kur e rilidhni kompjuterin, lejet ekzistuese ruhen. Për t’i ndryshuar, hapni skedën Personat në faqen e kompjuterit.",
       "lostKey": "Një makinë që humb çelësin nuk mund ta rimarrë regjistrin e vet. Shkëputet dhe lidhet sërish si një kompjuter i ri. Rrotullimi i çelësit, përkundrazi, është një transaksion i vetëm i nënshkruar nga çelësi i vjetër dhe ai i ri."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Gjeni kompjuterët tuaj",
     "text": [
-      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> ose hapni menynë e avatarit dhe zgjidhni <strong>Cilësimet tuaja</strong> › <strong>Kompjuterët tuaj</strong>. Nëse nuk keni lidhur një kompjuter, do të kaloni te skeda e instalimit. Zgjidhni <strong>Kompjuterët</strong> për të parë makinat e ndara tashmë me ju.",
-      "Lista tregon statusin e çdo kompjuteri, kur u pa për herë të fundit, si mund ta përdorni dhe sa seanca mund të hapni. <strong>Të tutë</strong> identifikon një makinë që e lidhët ju. Një kompjuter i përbashkët emërton pronarin, ekipin ose projektin ku keni qasje në atë informacion."
+      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> ose hapni menynë e avatarit dhe zgjidhni <strong>Cilësimet tuaja</strong> › <strong>Kompjuterët tuaj</strong>. Kompjuterët që të tjerët kanë ndarë me ju shfaqen mbi hapat e konfigurimit. Nëse lista nuk ngarkohet, zgjidhni <strong>Provo përsëri</strong>.",
+      "Lista tregon statusin e çdo kompjuteri, kur u pa për herë të fundit, si mund ta përdorni dhe sa seanca mund të hapni. <strong>Të tutë</strong> identifikon një makinë që e lidhët ju. Një kompjuter i përbashkët emërton pronarin, ekipin ose projektin ku keni qasje në atë informacion. Menyja e ndarjes shfaqet vetëm nëse keni të drejtë ta menaxhoni kompjuterin."
     ],
     "items": [
-      "Hapni një rresht për <strong>Përmbledhjen</strong>, statusin e lidhjes së kompjuterit dhe çfarë mund të bëjë. Përdorni <strong>Seancat</strong> në krye për të gjetur seanca nëpër kompjuterët tuaj.",
+      "Hapni një rresht për të parë gjendjen e lidhjes dhe funksionet e kompjuterit te <strong>Përmbledhja</strong>. Për të parë të gjitha seancat, zgjidhni <strong>Seancat e kompjuterëve</strong> në faqen e listës. Nëse nuk ngarkohen seanca të tjera, zgjidhni <strong>Provo përsëri</strong> për të ngarkuar faqen që mungon. Kur nuk ka faqe të re për të ngarkuar, butoni zhduket dhe seancat e ngarkuara mbeten të dukshme.",
       "Për kompjuterët e një projekti, hapni <strong>Cilësimet</strong> › <strong>Kompjuterët</strong> e atij projekti. Nëse një ndryshim i dosjes lokale kërkon miratimin tuaj, përdorni <strong>Rishiko redaktimet</strong> mbi listë.",
-      "<strong>Në linjë</strong> do të thotë se makina është e lidhur. Kontrolloni <strong>Personat</strong> dhe <strong>Agjentët</strong> në faqen e kompjuterit për qasje. Nëse makina është <strong>Jashtë linje</strong> ose <strong>E çaktivizuar</strong>, ndiqni <recovery>Ktheni një kompjuter në linjë</recovery>."
+      "<strong>Në linjë</strong> do të thotë se makina është e lidhur. Kontrolloni <strong>Personat</strong> dhe <strong>Agjentët</strong> në faqen e kompjuterit për qasje. Nëse makina është <strong>Jashtë linje</strong> ose <strong>E çaktivizuar</strong>, ndiqni <recovery>Ktheni një kompjuter në linjë</recovery>.",
+      "Nëse lista e seancave është bosh, kërkojini një agjenti që ka qasje në kompjuter të nisë një seancë. Nëse Nessie po pret T3 Code, lërini T3 Code dhe Nessie Computer në punë. Nëse zgjidhni një burim, mesazhi se nuk ka sesione vlen vetëm për atë burim."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Hapni kompjuterin nga <strong>Kompjuterët</strong>.",
       "Për ta riemërtuar, shtypni emrin në krye të faqes, shkruani emrin e ri dhe konfirmoni. Vetëm administratorët e kompjuterit mund ta riemërtojnë.",
       "Lexoni <strong>Tani</strong> te skeda <strong>Përmbledhja</strong>: statusin e kompjuterit dhe sa seanca janë duke u ekzekutuar. <strong>Shiko seancat</strong> i hap ato.",
-      "Lexoni <strong>Vendosur në Nessie</strong> për të parë emrin, <strong>Agjentët që mund ta përdorin</strong> dhe <strong>Kush mund ta përdorë</strong>. Administratorët mund t’i ndryshojnë me <strong>Zgjidh agjentët</strong> dhe <strong>Ndrysho</strong>.",
+      "Lexoni <strong>Vendosur në Nessie</strong> për të parë emrin, <strong>Agjentët që mund ta përdorin</strong> dhe <strong>Kush mund ta përdorë</strong>. Administratorët mund t’i ndryshojnë me <strong>Zgjidh agjentët</strong> dhe <strong>Ndrysho</strong>. Nëse cilësimet e qasjes nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong> për të parë cilat ndryshime u ruajtën.",
       "Lexoni pjesën me titullin <strong>Vendosur në</strong> e ndjekur nga emri i kompjuterit për atë që është lejuar në vetë makinën: <strong>Dosjet që agjentët mund t’i lexojnë</strong>, <strong>Programet që agjentët mund t’i ekzekutojnë (mjete me rresht komandash)</strong>, <strong>Aplikacionet që agjentët mund t’i përdorin</strong> dhe <strong>IA që vepron në këtë kompjuter</strong>. Këto i ndryshoni në Nessie Computer në atë makinë, jo në Nessie, dhe vetëm administratorët e kompjuterit i shohin listat."
     ],
     "after": [
-      "Në Nessie Desktop, kompjuteri që po përdorni ofron edhe <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>."
+      "Në Nessie Desktop, kompjuteri që po përdorni ofron edhe <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>. Nëse gjendja nuk ngarkohet, zgjidhni <strong>Provo sërish</strong> për ta kontrolluar pa e përsëritur veprimin."
     ]
   },
   "activity": {

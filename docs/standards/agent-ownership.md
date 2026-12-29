@@ -51,7 +51,15 @@
   channel record names no person on the other side (`dmUserId` is null,
   `isPrivateAgentHomeDmKey`): its key ends in two ids like two people's DM, and
   reading the agent's id as a person's sent the room's title star to a user
-  favourite that could not exist. Deactivating its
+  favourite that could not exist. Conversation lists, search and single reads
+  use the current agent name for the viewer's own automatically named private
+  or shared agent DM. Global Search, channel directory search and
+  `nessie_channels_search` use the same name to match, rank and display
+  the room. They check agent entitlement separately from room membership
+  and keep the original channel destination. Only the General thread takes
+  its title from the room.
+  A room with a custom slug keeps its label, and authored thread titles stay
+  intact even when they match an earlier agent name. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
   the administrative Members surface receives the count through
   `GET /api/v1/agents/paused-private-count` and never private rows or names;
@@ -174,3 +182,8 @@ installer; ownership and authority of the source never travel.
 
 Agent rename, creation and cloning notifications and the admin's targeted
 one-agent cache update follow [live directory rows](live-directory.md).
+
+The browser check in `admin/e2e/agent-sharing/run.mjs` uses a synthetic
+owner. The saved agent keeps its visibility while a transfer or claim
+refreshes the owner from the detail read. The `?scenario=create` draft
+exercises Private and Shared before creation without writing an agent.

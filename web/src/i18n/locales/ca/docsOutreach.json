@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Contacte</strong> › <strong>Lots</strong> enumera tots els lots, amb <strong>Lot nou</strong> a la part superior.",
       "<strong>Clients</strong> › <strong>Contacte</strong> › <strong>Plantilles</strong> conté el text que el teu equip reutilitza.",
       "Obre una llista de contactes sota <strong>Contactes</strong> i prem <strong>Missatge a aquesta llista…</strong> per iniciar-hi un lot. En una pantalla estreta, és sota <strong>Més</strong>.",
-      "<strong>Clients</strong> › <strong>Safata de sortida</strong> està per sobre de la safata d'entrada: <strong>Per revisar</strong>, <strong>Programats</strong>, <strong>Amb l'agent</strong>, <strong>Enviats</strong> i <strong>No s’enviaran</strong>.",
+      "<strong>Clients</strong> › <strong>Safata de sortida</strong> està per sobre de la safata d'entrada: <strong>Per revisar</strong>, <strong>Programats</strong>, <strong>Amb l'agent</strong>, <strong>Enviats</strong> i <strong>No s’enviaran</strong>. Cada llista buida indica quins missatges hi apareixeran.",
       "Quan un agent ha preparat missatges, la seva targeta a la teva conversa té <strong>Revisa a la Safata de sortida</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Ves a <strong>Clients</strong> › <strong>Contacte</strong> i prem <strong>Lot nou</strong>.",
       "Posa-li un <strong>Nom</strong>. Només el veu el teu equip.",
-      "A <strong>Envia des de</strong>, tria el canal, i a <strong>A</strong>, la llista de contactes.",
+      "A <strong>Envia des de</strong>, tria el canal, i a <strong>A</strong>, la llista de contactes. Si no es carreguen els canals, les llistes o les plantilles, torna-ho a provar al formulari. Es mantindran les dades que hi has introduït.",
       "Tria la <strong>Finalitat</strong>. <strong>Màrqueting</strong> només arriba a les persones el consentiment de màrqueting de les quals està confirmat. <strong>Servei</strong> és per a alguna cosa que la gent ha de saber, com un tancament, i mai no arriba a ningú que hagi respost STOP.",
       "Tria una plantilla o selecciona <strong>Escriu el meu propi missatge</strong>. Un correu electrònic també necessita un <strong>Assumpte</strong>. Afegeix un camp com el nom per personalitzar el missatge. Una persona a qui li falti un camp obligatori queda exclosa.",
       "Prem <strong>Crea l'esborrany</strong>. S'obre la pàgina del lot i desa cada canvi a mesura que el fas.",
@@ -39,7 +39,8 @@
       "Prem <strong>Envia a … persones</strong>, o <strong>Programa per a … persones</strong> si has triat una hora."
     ],
     "after": [
-      "Els missatges surten a raó de uns quants per minut, i pots deixar la pàgina. Cada missatge és una conversa normal, de manera que una resposta arriba a la safata d'entrada de Clients, marcada amb el lot del qual prové."
+      "Els missatges surten a raó de uns quants per minut, i pots deixar la pàgina. Cada missatge és una conversa normal, de manera que una resposta arriba a la safata d'entrada de Clients, marcada amb el lot del qual prové.",
+      "A la versió web, si algú altre modifica l’esborrany, revisa’n l’última versió abans de tornar a provar de desar el canvi."
     ],
     "figure": {
       "alt": "El diàleg Revisa i envia per a un lot, amb el seu canal, els destinataris, les persones que queden fora i un missatge d'exemple en cada llengua.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Segueix un lot mentre s'envia",
     "text": [
-      "Obre el lot des de <strong>Lots</strong>. La pàgina compta què s'ha enviat, què ha respost, què ha fallat, què no s'ha enviat i què no està confirmat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. <strong>Mostra els destinataris</strong> redueix la llista, i en una fila s'obre la conversa d'aquella persona.",
+      "Obre el lot des de <strong>Lots</strong>. La pàgina compta què s'ha enviat, què ha respost, què ha fallat, què no s'ha enviat i què no està confirmat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. <strong>Mostra els destinataris</strong> redueix la llista, i en una fila s'obre la conversa d'aquella persona. Al web, els resultats anteriors desapareixen tan bon punt fas una cerca nova o canvies un filtre.",
       "Si s'acaba el crèdit d'SMS, fes servir <strong>Recarrega</strong> i prem <strong>Reprèn</strong>. Si el remitent original ha perdut l'accés, algú que pugui enviar des del canal pot prémer <strong>Reprèn</strong>. La pàgina mostra l'hora del reintent quan el proveïdor demana a Nessie que redueixi el ritme o el canal no està disponible temporalment.",
       "Per aturar un lot que ja s'està enviant, tria <strong>Més</strong> › <strong>Atura l'enviament</strong>. Els missatges ja lliurats al proveïdor encara poden acabar d'enviar-se. Per aturar un lot programat abans que comenci, tria <strong>Més</strong> › <strong>Cancel·la el lot</strong>. Crea un lot nou si vols enviar un text diferent."
     ]
@@ -83,10 +84,12 @@
       "Obre un missatge. El missatge va primer, amb a qui va dirigit i de qui procedeix. A sota, <strong>Per què aquest missatge</strong> mostra per què l'agent les ha triat, què ha trobat i les proves.",
       "Has acabat amb una part del raonament? Prem el seu encapçalament per plegar-lo. Es manté plegat per a cada missatge que obris en aquest dispositiu; torna a prémer-lo per obrir-lo.",
       "En un correu electrònic, tria a <strong>De</strong> una bústia connectada des de la qual puguis enviar missatges per a l’equip. Edita o afegeix adreces a <strong>Per a</strong> i prem <strong>Cc</strong> per enviar-ne una còpia a altres persones. Separa les adreces amb comes. Aquí podeu triar la vostra bústia privada. Només vosaltres hi podeu enviar missatges com a remitent. Quan demanis esborranys, pots indicar la teva adreça privada com a remitent. Si tornes un esborrany a l’agent perquè el revisi, conservarà el remitent que has triat.",
-      "Edita l'assumpte o el text si vols. <strong>Desfés les meves edicions</strong> torna a posar la versió de l'agent.",
+      "Edita l'assumpte o el text si vols. <strong>Desfés les meves edicions</strong> torna a posar la versió de l'agent. «Envia-ho tot» omet els esborranys amb canvis sense desar. L’avís desapareix quan tots els camps coincideixen amb la versió desada.",
       "Prem <strong>Envia el correu</strong> o <strong>Envia el SMS</strong>, o <strong>Programa…</strong> per enviar-lo més tard. S'obre el següent missatge."
     ],
     "after": [
+      "Prem × al costat de «Encara sense enviar» per tornar a veure totes les pestanyes de la Safata de sortida.",
+      "Abans de triar «Envia-ho tot», carrega els altres missatges que vulguis incloure. En pots confirmar fins a 500 alhora. Nessie omet els que canviïn després d’obrir la finestra de confirmació.",
       "En un telèfon el missatge ocupa tota la pantalla, amb la signatura sota el text, i el que escrius es desa sol. Toca una adreça per mostrar <strong>Cc</strong>. Toca el text per al format i els adjunts, que apareixen per sobre del teclat. L'avió de paper de dalt envia el missatge; si no pots enviar des de la seva adreça, primer t'ofereix la teva. <strong>Més</strong> conté <strong>Programa…</strong>, <strong>Envia-ho de nou a l'agent…</strong>, <strong>Seguiment d’obertures</strong>, <strong>Historial de revisions</strong>, <strong>Per què aquest missatge</strong> i <strong>No enviïs</strong>.",
       "A Safata de sortida → Enviats, filtra els correus pel resultat. Les converses del contacte mostren els correus retornats i el motiu.",
       "El seguiment d’obertures està activat. Desactiva’l al costat del títol del missatge per a un correu o a la configuració de clients per a l’equip. Als enviats veuràs quan s’ha carregat la imatge. L’aplicació de correu pot carregar-la automàticament.",

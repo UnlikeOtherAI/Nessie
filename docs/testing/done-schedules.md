@@ -50,15 +50,50 @@ States, each photographed:
   list, a reload staying on the page with the chosen size, no unpaged read
   without `state=live`, no per-row delivery read, and (in `AgentScheduleTab`)
   the pager in view however far the body scrolls.
-- **A member.** Told who manages the agent's triggers; nothing is requested.
+- **A member without a DM** (`member`). The agent page checks access. The
+  server refuses the live, activity and done reads. Only the owner or admin
+  notice appears. In a shared room (`member-room`) no trigger read is made.
+- **A member with a DM** (`member-empty`, `member-dm`). An empty result
+  offers to ask the agent for a schedule. A live schedule and a done one-off
+  each open their own page. Neither offers management controls.
 - **Their own Personal Assistant.** Read-only rows, done rows that do not open,
-  **Add an “Email received” trigger**, and no link to Automations.
+  **Add an “Email received” trigger**, and no link to Automations. Open the
+  editor, choose the synthetic personal mailbox and close without a write.
+  The editor offers neither another event nor a shared channel. The separate
+  agent-triggers fixture covers saving and consent.
 - **A conversation's Triggers tab.** The done read carries `threadId`, and
   only that conversation's rows show.
 
 It then follows each doorway: a done row to the trigger's page, **Ask … for a
 new schedule** to the conversation with the agent, and **Add a trigger
 yourself** to the editor. No state of the tab shows a primary button.
+
+With `&actions=retry`, the live list and the trigger page hold the first
+**Run now** request open. A second press must not create another delivery.
+Other rows stay usable. The first **Pause** fails on purpose. The page
+must replace the earlier **Run now** confirmation with the error. Both
+the row and the page show a single inline error without a duplicate toast.
+The second **Pause** must clear the error and show **Turned off**.
+
+In **Add a trigger yourself**, submitting a blank name must focus the name
+field and show its inline error without saving. Name it, choose **Schedule**
+and submit without a time. **Run at** must receive focus and clear its error
+when filled. Switch to **Cron**, submit with no repeat choice and expect one
+message linked to **Repeats** and focus on **Hourly**. Choose **Hourly**, then
+**Daily 9:00**. Only the last choice is pressed. A custom time under
+**Advanced** clears that selection. Clear the expression, submit and correct
+the time to dismiss the message. The fixture should record no writes.
+
+Edit **Disk space watch**
+and leave **Every N minutes** with `1.9` entered. The field must show an
+error without saving. Correct it to `1e2` and leave the field. The editor
+must save once with an interval of 100 minutes. With `&clock=hold` the fixture
+keeps that save pending while the runner edits the description. Releasing
+the reply moves **First run** from 11:00 to 12:10 UTC. The description
+update must omit `nextRunAt` and `interval_minutes`, preserving the exact
+server time including seconds. Choosing 11:00 again by hand must send it
+once. Repeat on iOS and Android with a delayed interval response. If a new
+time was chosen during the wait, it must remain in the field and save next.
 
 The two other screens that word a trigger's state are driven too, over the
 same data: **Automations › Schedules and triggers** (a done one-off reads Done

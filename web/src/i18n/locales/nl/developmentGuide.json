@@ -70,13 +70,13 @@
     "steps": [
       "Open <strong>Dev → Machines</strong> en kies de machine met de checkout.",
       "Druk bovenaan de pagina op <strong>Nieuwe sessie</strong>.",
-      "Als de computer modellen toont, kies je in het venster voor een nieuwe sessie een model en redeneerniveau. De keuzes hangen af van het aangemelde account en de toegangsinstellingen.",
-      "Kies een <strong>Map</strong> — de mappen die je in de <strong>Toegang</strong> van Nessie Computer hebt toegevoegd — en, als het werk dieper in die map zit, een <strong>Submap</strong> zoals <code>apps/web</code>.",
+      "Als de computer modellen toont, kies je in het venster voor een nieuwe sessie een model en redeneerniveau. De keuzes hangen af van het aangemelde account en de toegangsinstellingen. Als de gekozen programmeeragent niet meer beschikbaar is, kies je een andere voordat je de sessie start.",
+      "Kies een <strong>Map</strong> — de mappen die je in de <strong>Toegang</strong> van Nessie Computer hebt toegevoegd — en, als het werk dieper in die map zit, een <strong>Submap</strong> zoals <code>apps/web</code>. Probeer het opnieuw als de mappen niet laden. Als de gekozen map niet meer beschikbaar is, kies dan een andere voordat je de sessie start.",
       "Beschrijf de taak onder <strong>Wat moet Codex doen?</strong> en druk op <strong>Starten</strong>.",
       "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."
     ],
     "assistant": "Kies het model van de Persoonlijke Assistent onder <strong>Info → Model</strong>. Draait dat model op een lokale host, controleer dan of die host online is. Heeft de codeersessie goedkeuring nodig, of kan Nessie niet vaststellen of hij is gestart, selecteer dan <strong>Het gesprek openen</strong> en controleer het antwoord van de assistent voordat je opnieuw begint.",
-    "before": "Sta je Personal Assistant op de computer toe onder <strong>Agents</strong>. Is <strong>Nieuwe sessie</strong> niet beschikbaar, volg dan het bericht op de computerpagina. Breng een offline computer weer online, hervat een gepauzeerde computer in Nessie Computer of voeg een toegestane map toe als die ontbreekt. Mislukte de startaanvraag om Nessie te bereiken en biedt het dialoogvenster <strong>Opnieuw proberen</strong>, gebruik dat dan om dezelfde aanvraag opnieuw te proberen. Als de computer de map niet kan openen, corrigeer dan de submap of kies een andere map en start de sessie opnieuw."
+    "before": "Sta je Personal Assistant op de computer toe onder <strong>Agents</strong>. Is <strong>Nieuwe sessie</strong> niet beschikbaar, volg dan het bericht op de computerpagina. Breng een offline computer weer online, hervat een gepauzeerde computer in Nessie Computer of voeg een toegestane map toe als die ontbreekt. Als Nessie de start niet bevestigt, kun je de velden niet bewerken. Kies <strong>Opnieuw proberen</strong> om hetzelfde verzoek opnieuw te versturen. Als de computer de map niet kan openen, corrigeer dan de submap of kies een andere map en start de sessie opnieuw."
   },
   "answer": {
     "title": "Beantwoord wat een sessie vraagt",
@@ -218,7 +218,7 @@
       "<strong>De regels staan op de computer.</strong> Mappen, programma’s, websites en lokale apps worden in Nessie Computer ingesteld en nergens anders. Nessie bepaalt welke personen en agents in het team de computer mogen gebruiken.",
       "<strong>Terminals worden bekeken, er wordt niet in getypt.</strong> Een gewoon opdrachtvenster toont zijn live scherm in Nessie; niemand kan er vanuit Nessie in typen.",
       "<strong>Elk team staat op zichzelf.</strong> Een computer die aan één team is gekoppeld, verschijnt nooit in een ander, zelfs niet voor dezelfde persoon.",
-      "<strong>Kijken start niets.</strong> Open de sessie om de status te controleren. Antwoordt de computer niet, wacht dan tot hij opnieuw verbinding maakt voordat je invoer verstuurt. Gebruik <strong>Sluiten</strong> als de sessie dit biedt en je de sessie wilt beëindigen."
+      "<strong>Kijken start niets.</strong> Open de sessie om de status te controleren. Antwoordt de computer niet, wacht dan tot hij opnieuw verbinding maakt voordat je invoer verstuurt. Gebruik <strong>Sluiten</strong> als de sessie dit biedt en je de sessie wilt beëindigen. Alleen degene die de computer heeft verbonden, kan een sessie in Nessie sluiten, en alleen als Nessie de sessie heeft gestart."
     ],
     "more": "Voor het volgen van tickets, machines en T3 Code, zie <dev>Dev</dev>. Voor hoe Nessie Computer een machine veilig houdt, zie <computers>Nessie Computer</computers>. Voor de installatie, zie <setup>Nessie Computer instellen</setup>."
   },

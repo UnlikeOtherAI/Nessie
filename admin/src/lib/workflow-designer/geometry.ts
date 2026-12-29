@@ -128,7 +128,7 @@ export const getOppositeHandleKind = (handleKind: 'input' | 'output') =>
   handleKind === 'input' ? 'output' : 'input'
 
 export const getDraftConnectionCandidate = (
-  draftConnection: WorkflowDraftConnection,
+  draftConnection: Pick<WorkflowDraftConnection, 'startHandleKind' | 'startNodeId' | 'startPort'>,
   hoveredHandle: WorkflowHoveredHandle | null,
 ) : WorkflowConnectionCandidate | null => {
   if (!hoveredHandle) {

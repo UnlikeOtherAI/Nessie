@@ -1,11 +1,40 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createElement as h, lazy, Suspense } from 'react'
 import { mountPhoneNavigationViewport } from './support/phone-navigation-viewport-harness'
 import { isStackTransitioning, whenStackSettled } from '../src/navigation/transition-state'
 
 // Interruption and visibility (docs/navigation/overview.md §13): a navigation that
 // lands mid-slide settles the running slide first; a hidden document never
 // holds a half-finished pose.
+
+test('Sessions to a slow People page never announces the retained Computers heading', async () => {
+  let release!: () => void
+  const waiting = new Promise<void>(resolve => { release = resolve })
+  const People = lazy(async () => {
+    await waiting
+    return { default: () => h('h1', null, 'People') }
+  })
+  const harness = await mountPhoneNavigationViewport('/admin/computers', {
+    renderRoute: path => h(Suspense, { fallback: h('div', { 'data-route-loading': '' }) },
+      path === '/admin/people' ? h(People) : h('h1', null, path.endsWith('/sessions') ? 'Sessions' : 'Computers')),
+  })
+  try {
+    const status = harness.container.querySelector('[data-navigation-announcer]')!
+    await harness.goTo('/admin/computers/sessions')
+    await harness.flush(450)
+    await harness.goTo('/admin/people')
+    await harness.flush(450)
+    await harness.flush(200)
+    const current = harness.layer('current')!
+    assert.ok(current.querySelector('[data-route-loading]'))
+    assert.equal(current.querySelector('h1')?.textContent, 'Computers', 'React retained the old subtree')
+    assert.equal(status.textContent, '')
+    await harness.render(release)
+    assert.equal(current.querySelector('h1')?.textContent, 'People')
+    assert.equal(status.textContent, 'People')
+  } finally { await harness.unmount() }
+})
 
 test('settlement waits through preparing, motion and the incoming stage becoming interactive', async () => {
   const harness = await mountPhoneNavigationViewport('/channels/channel_a')

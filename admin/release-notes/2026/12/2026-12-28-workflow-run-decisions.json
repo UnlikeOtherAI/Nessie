@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Paused and cancelled workflow runs stop asking for approval",
+  "changes": [
+    "After you pause or cancel a run, Nessie shows the new status and removes approval buttons even if the step details fail to refresh."
+  ]
+}

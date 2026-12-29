@@ -11,7 +11,7 @@
     "steps": [
       "În calitate de proprietar sau administrator al unei organizații, deschideți <strong>Credits and billing</strong>. Dacă vi se cere, setați <strong>Billing region</strong>. Aceasta setează moneda și nu poate fi schimbată ulterior.",
       "Verificați <strong>Planul dvs.</strong> pentru preț, ce se percepe separat și acțiunile pe care le puteți întreprinde. Dacă solicită ca <strong>Seats să achiziționeze</strong>, introduceți numărul de locuri înainte de a continua.",
-      "Urmați acțiunea de plată disponibilă pentru a adăuga un card sau pentru a aproba plata. La întoarcere, așteptați ca Nessie să verifice plata. Utilizați <strong>Check din nou</strong> dacă are nevoie de o altă verificare."
+      "Urmați acțiunea de plată disponibilă pentru a adăuga un card sau pentru a aproba plata. La întoarcere, așteptați ca Nessie să verifice plata. Utilizați <strong>Check din nou</strong> dacă are nevoie de o altă verificare. Dacă verificarea eșuează, instrucțiunile de plată anterioare dispar. Dacă eșuează doar actualizarea soldului, confirmarea plății rămâne vizibilă."
     ],
     "after": [
       "Dacă utilizați o versiune App Store a Nessie, deschideți-vă echipa într-un browser web pentru a efectua plăți."
@@ -41,6 +41,7 @@
     "title": "Utilizare preplătită",
     "text": [
       "Creditele plătesc pentru munca măsurată, cum ar fi AI și browserele cloud. Verificați <strong>Soldul creditului</strong> înainte de a începe munca plătită. Numerele de telefon au un abonament separat. Conturile dvs. de furnizor și modelele locale își păstrează propria finanțare.",
+      "Când se termină tokenurile, un responsabil de facturare poate adăuga credite. În versiunile din App Store, acesta poate contacta echipa de asistență din notificarea din chat.",
       "Când creditele se epuizează, munca care necesită credite se întrerupe. Utilizați <strong>Solicitați credite</strong> acolo unde vi se oferă pentru a notifica un manager de facturare sau contactați administratorul echipei. Odată ce creditele sunt disponibile, reîncercați singur acțiunea."
     ]
   },

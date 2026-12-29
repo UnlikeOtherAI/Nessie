@@ -1,9 +1,11 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
 import { useAgentActivity, useAgentChildren } from '../../../../facades/agents/hooks'
 import { agentKeys } from '../../../../facades/agents/keys'
+import { pagedListParamNames } from '../../../../facades/pagination/cursor-trail'
 import { usePagedList, usePagedListReset } from '../../../../facades/pagination/usePagedList'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { PageBody, Section } from '../../../shared/PageBody'
@@ -28,27 +30,35 @@ const LazyFold = ({ children, summary, testId }: { children: ReactNode; summary:
   )
 }
 
+const messagePrefix = 'agentMessages-'
+const messageParams = pagedListParamNames(messagePrefix)
+
 /**
  * The raw message log, folded: it repeats what Conversations already shows,
  * and whether to keep it at all is a decision the plan leaves open (§12.4), so
  * it stays reachable here rather than being deleted.
  */
 export function useAgentMessages(agentId: string) {
-  const resetMessagePage = usePagedListReset('agentMessages-')
+  const [params] = useSearchParams()
+  const resetMessagePage = usePagedListReset(messagePrefix)
+  // The first page after Previous can have a backward cursor even at page zero.
+  const canRestart = params.get(messageParams.scope) === agentId && Boolean(params.get(messageParams.cursor))
   const messageList = usePagedList<AgentMessage, AgentMessagePage>({ preferenceKey: 'agent-messages',
     items: (page) => page.items,
-    paramPrefix: 'agentMessages-',
+    paramPrefix: messagePrefix,
     path: `/api/v1/agents/${agentId}/messages`,
     queryKey: agentKeys.messages(agentId),
     scope: agentId,
   })
-  return { messageList, resetMessagePage }
+  return { canRestart, messageList, resetMessagePage }
 }
 
 const MessageDetails = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agentPage')
-  const { messageList, resetMessagePage } = useAgentMessages(agentId)
+  const { canRestart, messageList, resetMessagePage } = useAgentMessages(agentId)
   const messages = messageList.items
+  // A page can contain no visible rows and still lead to more history.
+  const emptyPage = messages.length === 0 && (messageList.canNext || messageList.canPrevious)
   return (
     <div className="mt-3 grid gap-4">
       <QueryState
@@ -56,28 +66,44 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
         loadingLabel={t('activity.loadingMessages')}
         query={messageList.query}
       >
-        {() => <AgentMessagePreview messages={messages} />}
+        {() => emptyPage ? null : <AgentMessagePreview messages={messages} />}
       </QueryState>
-      {messageList.query.isError ? (
+      {messageList.query.isError ? canRestart && (
         <button className="admin-button admin-button-secondary w-fit" onClick={resetMessagePage} type="button">
           {t('activity.restartNewest')}
         </button>
-      ) : null}
-      <PaginationFooter
-        canNext={messageList.canNext}
-        canPrevious={messageList.canPrevious}
-        className="pt-4"
-        label={messageList.query.isPending
-          ? t('activity.loadingMessagesLabel')
-          : messages.length === 0
-            ? t('activity.noVisibleMessages')
-            : t(messages.length === 1 ? 'activity.visibleMessageOne' : 'activity.visibleMessages', { count: messages.length })}
-        onPageChange={messageList.onPageChange}
-        onPageSizeChange={messageList.onPageSizeChange}
-        page={messageList.page}
-        pageCount={messageList.pageCount}
-        pageSize={messageList.pageSize}
-      />
+      ) : (
+        <PaginationFooter
+          canNext={messageList.canNext}
+          canPrevious={messageList.canPrevious}
+          className="pt-4"
+          label={messageList.query.isPending
+            ? t('activity.loadingMessagesLabel')
+            : messages.length === 0
+              ? t('activity.noVisibleMessages')
+              : t(messages.length === 1 ? 'activity.visibleMessageOne' : 'activity.visibleMessages', { count: messages.length })}
+          onPageChange={messageList.onPageChange}
+          onPageSizeChange={messageList.onPageSizeChange}
+          page={messageList.page}
+          pageCount={messageList.pageCount}
+          pageSize={messageList.pageSize}
+        />
+      )}
+    </div>
+  )
+}
+
+const ToolLog = ({ agentId }: { agentId: string }) => {
+  const { t: common } = useTranslation('common')
+  const query = useAgentActivity(agentId)
+  const activity = query.data
+  return (
+    <div className="mt-3">
+      <QueryState query={query} errorLabel={common('activity.loadError')} loadingLabel={common('activity.loading')}>
+        {() => <ToolExecutionLog entries={activity?.recentToolCalls.length
+          ? activity.recentToolCalls
+          : activity?.currentRun?.toolCalls ?? []} />}
+      </QueryState>
     </div>
   )
 }
@@ -92,14 +118,7 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
 export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
-  const { data: activity } = useAgentActivity(agent.id)
-  const { data: childAgents = [] } = useAgentChildren(agent.id)
-  const toolEntries = useMemo(() => {
-    if (!activity) return []
-    return activity.recentToolCalls.length > 0
-      ? activity.recentToolCalls
-      : activity.currentRun?.toolCalls ?? []
-  }, [activity])
+  const helpers = useAgentChildren(agent.id)
 
   return (
     <PageBody>
@@ -109,20 +128,23 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
       <Section title={t('activity.failedRuns')}>
         <AgentRunFailuresPanel agentId={agent.id} />
       </Section>
-      {childAgents.length > 0 ? (
-        <Section title={t('activity.helpersStarted')}>
-          <SubAgentTree
-            onSelect={(childId) => void navigate(`/admin/agents/${childId}`)}
-            subAgents={childAgents}
-          />
-        </Section>
-      ) : null}
-      <details data-testid="agent-tool-log">
-        <summary className={foldSummaryClass}>{t('activity.toolLog')}</summary>
-        <div className="mt-3">
-          <ToolExecutionLog entries={toolEntries} />
-        </div>
-      </details>
+      <QueryState
+        errorLabel={t('activity.helpersUnavailable')}
+        loadingLabel={t('activity.loadingHelpers')}
+        query={helpers}
+      >
+        {() => helpers.data?.length ? (
+          <Section title={t('activity.helpersStarted')}>
+            <SubAgentTree
+              onSelect={(childId) => void navigate(`/admin/agents/${childId}`)}
+              subAgents={helpers.data}
+            />
+          </Section>
+        ) : null}
+      </QueryState>
+      <LazyFold summary={t('activity.toolLog')} testId="agent-tool-log">
+        <ToolLog agentId={agent.id} />
+      </LazyFold>
       <LazyFold summary={t('activity.messageDetails')} testId="agent-message-details">
         <MessageDetails agentId={agent.id} />
       </LazyFold>

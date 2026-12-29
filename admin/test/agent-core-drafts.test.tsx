@@ -175,6 +175,104 @@ test('resolving one of two pending files preserves the other edit and conflict',
   assert.equal(host.querySelector('output')!.textContent, 'Reviewed 0|Reviewed 1||idle')
 })
 
+const mountAbout = async (t: TestContext, refuseFirst = false) => {
+  const { root, query } = mount(t)
+  const agent = { id: 'agent', name: 'Delivery', role: 'Tracks parcels' } as AgentRecord
+  const writes: object[] = []
+  const api = { put: async (_path: string, body: object) => {
+    writes.push(body)
+    if (refuseFirst && writes.length === 1) throw new Error('First save refused')
+    return { ...agent, ...body }
+  } } as unknown as ApiClient
+  let current!: ReturnType<typeof useAgentAutosave> & { state: ReturnType<typeof useAgentDesigner>['state'] }
+  const Editor = () => {
+    const { actions, state } = useAgentDesigner({ name: agent.name, role: agent.role }, [], agent.id)
+    const form = useAgentAutosave({ actions, state, agent, modelOnly: false, selectedModel: undefined })
+    current = { ...form, state }
+    return null
+  }
+  await act(async () => root.render(
+    <QueryClientProvider client={query}>
+      <ApiClientProvider client={api}><Editor /></ApiClientProvider>
+    </QueryClientProvider>,
+  ))
+  return { agent, form: () => current, root, writes }
+}
+
+test('leaving About fields saves only personal edits and never accepts a Designer proposal', async t => {
+  const { form, root, writes } = await mountAbout(t)
+  await act(async () => {
+    form().assistantActions.applyToolCall('set_role', { role: 'Answers delivery questions' })
+    form().assistantActions.dispatch({ type: 'set_name', name: 'Dispatcher' })
+  })
+  await act(async () => {
+    form().edit.commitRole()
+    form().edit.commitName()
+  })
+  assert.deepEqual(writes, [])
+  assert.equal(form().status.state, 'idle')
+  assert.deepEqual(form().proposal.fields, ['role', 'name'])
+  await act(async () => {
+    form().edit.role('Checks delivery times')
+    form().edit.commitRole()
+  })
+  assert.deepEqual(writes, [{ role: 'Checks delivery times' }])
+  assert.deepEqual(form().proposal.fields, ['name'])
+  await act(async () => form().proposal.apply())
+  assert.deepEqual(writes[1], { name: 'Dispatcher' })
+  await act(async () => {
+    form().edit.name('Partial')
+    form().edit.name(' ')
+    form().edit.role('Keeps the team informed')
+  })
+  // Closing the screen before the timer fires can unmount the input without a blur.
+  await act(async () => root.render(null))
+  assert.deepEqual(writes.slice(2), [{ role: 'Keeps the team informed' }])
+})
+
+test('Retry saves the refused words while a newer Designer suggestion still awaits Apply', async t => {
+  const { form, writes } = await mountAbout(t, true)
+  await act(async () => {
+    form().edit.name('Parcel desk')
+    form().edit.systemPrompt('Check the delivery date.')
+    form().edit.commitText()
+  })
+  assert.equal(form().status.state, 'failed')
+  await act(async () => {
+    form().assistantActions.applyToolCall('set_name', { name: 'Dispatcher' })
+    form().assistantActions.applyToolCall('set_system_prompt', { content: 'Ask for the tracking code.' })
+    form().assistantActions.dispatch({ type: 'append_system_prompt', chunk: ' Check it twice.' })
+  })
+  await act(async () => form().status.onRetry!())
+  const personal = { name: 'Parcel desk', systemPrompt: 'Check the delivery date.' }
+  assert.deepEqual(writes, [personal, personal])
+  assert.equal(form().state.name, 'Dispatcher')
+  assert.equal(form().state.systemPrompt, 'Ask for the tracking code. Check it twice.')
+  assert.deepEqual(form().proposal.fields, ['name', 'systemPrompt'])
+  await act(async () => form().proposal.discard())
+  assert.equal(form().state.name, personal.name)
+  assert.equal(form().state.systemPrompt, personal.systemPrompt)
+  assert.deepEqual(form().proposal.fields, [])
+  assert.equal(writes.length, 2)
+})
+
+test('a suggestion during typing cannot overwrite the personal draft on discard or beat Apply on exit', async t => {
+  const { agent, form, root, writes } = await mountAbout(t)
+  await act(async () => {
+    form().edit.role('Checks dispatch times')
+    form().edit.name('Parcel desk')
+  })
+  await act(async () => form().assistantActions.applyToolCall('set_role', { role: agent.role }))
+  assert.deepEqual(form().proposal.fields, ['role'], 'the stored value would replace a pending local edit')
+  await act(async () => form().proposal.discard())
+  assert.equal(form().state.name, 'Parcel desk')
+  assert.equal(form().state.role, 'Checks dispatch times')
+  await act(async () => form().assistantActions.applyToolCall('set_name', { name: 'Dispatcher' }))
+  await act(async () => form().proposal.apply())
+  await act(async () => root.render(null))
+  assert.deepEqual(writes, [{ name: 'Dispatcher', role: 'Checks dispatch times' }])
+})
+
 test('a pin the cached history lacks stays loading until its own read answers', async t => {
   const { root, host, query } = mount(t)
   query.setQueryData(knowledgeKeys.versions('page'), [{ pageId: 'page', id: 'old' }])

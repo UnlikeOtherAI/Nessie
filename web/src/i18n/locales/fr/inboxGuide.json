@@ -43,7 +43,7 @@
       "Quand vous ouvrez un e-mail, Nessie le marque comme lu. Si cette opération échoue, vous pouvez quand même lire le message.",
       "La flèche d’une boîte affiche ses dossiers : <strong>Boîte de réception</strong>, <strong>Marqués</strong>, <strong>Brouillons</strong>, <strong>Envoyés</strong>, <strong>Archive</strong>, <strong>Indésirables</strong>, <strong>Corbeille</strong>, ainsi que vos dossiers ou libellés. Les messages envoyés sans réponse restent dans Envoyés tant que personne n’a répondu.",
       "Affichez <strong>Tous</strong>, <strong>Non lus</strong>, <strong>Marqués</strong> ou <strong>Fichiers</strong>. Dans la recherche, affinez avec <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
-      "Sélectionnez plusieurs conversations pour les marquer comme lues, les signaler, les archiver, les déplacer ou les mettre à la corbeille ensemble."
+      "Sélectionnez plusieurs conversations pour les marquer comme lues, les signaler, les archiver, les déplacer ou les mettre à la corbeille ensemble. Choisissez un dossier à chaque déplacement de messages. Si les dossiers ne se chargent pas, réessayez dans la même fenêtre."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Rattraper les conversations Nessie",
     "items": [
-      "<strong>Fils</strong> liste les fils de réponses que vous suivez. Il reste dans le menu même sans rien de non lu.",
+      "<strong>Fils</strong> liste les fils de réponses que vous suivez. Il reste dans le menu même sans rien de non lu. Les nouvelles alertes n’interrompent pas vos modifications. Si la liste ne se charge pas, vous pouvez réessayer. Sur le Web, lorsque la dernière page de fils non lus se vide, vous revenez à la première page.",
       "Une ligne apparaît pour chaque projet contenant des messages non lus, ainsi que pour les canaux <strong>Directs</strong> et <strong>Partagés</strong>. Elle disparaît une fois tout lu.",
-      "Ouvrez une ligne pour voir ses conversations non lues à côté de celle que vous lisez, à partir du premier message non lu. Répondez sur place.",
+      "Sur ordinateur, sélectionnez un canal contenant des messages non lus pour afficher un aperçu du dernier message. L’aperçu se ferme si vous marquez le canal comme lu ou si un filtre le masque.",
       "Un clic droit ou un appui long marque une ligne comme lue."
     ]
   },
   "compose": {
     "title": "Rédiger et envoyer",
     "steps": [
-      "Choisissez <strong>Nouvel e-mail</strong>, ou <strong>Répondre</strong>, <strong>Répondre à tous</strong> ou <strong>Transférer</strong> sur un message.",
+      "Choisissez <strong>Nouvel e-mail</strong>, ou <strong>Répondre</strong>, <strong>Répondre à tous</strong> ou <strong>Transférer</strong> sur un message. Pour modifier un e-mail préparé par un agent, choisissez <strong>Modifier</strong>. Les champs de destinataires que vous avez vidés restent vides. Si le message d’origine ne se charge pas, réessayez avant d’y répondre ou de le transférer.",
       "Vérifiez <strong>De</strong>, ajoutez les destinataires et écrivez. Vous pouvez mettre en forme, ajouter des images et votre signature, ou dicter.",
       "Pour joindre un fichier, déposez-le, choisissez-le sur votre appareil ou utilisez <strong>Joindre depuis les Documents Nessie</strong>. Joignez une copie ou insérez un lien vers le document.",
-      "Appuyez sur <strong>Envoyer</strong>. Vous avez 15 secondes pour appuyer sur <strong>Annuler</strong>, qui rouvre le brouillon."
+      "Appuyez sur <strong>Envoyer</strong>. Vous avez 15 secondes pour appuyer sur <strong>Annuler</strong>, qui rouvre le brouillon. Si le brouillon Gmail ne s’ouvre pas, réessayez de le charger. Le message ne sera pas envoyé."
     ]
   },
   "files": {

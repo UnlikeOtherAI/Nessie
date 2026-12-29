@@ -33,6 +33,11 @@ they occupy different columns.
   a schedule answered from a person's working notes and was stamped with
   their sources, and a member who could not read them consumed them and
   dropped them (`worker/test/db/checkpoint-resume-scope.test.ts`).
+- **Continue is single-use.** On web, iOS and Android, the open stop notice
+  replaces Continue with a confirmation after a successful request or
+  `RUN_CHECKPOINT_CONSUMED`. A reply or another client may have claimed
+  the checkpoint first. `RUN_BUSY` leaves Continue available for another
+  attempt. The original message metadata stays unchanged.
 - **An unattended run continues while it makes progress**, with no generation
   count; see [context capacity](context-capacity.md#automatic-continuations).
 - **A continuation waits for a busy thread.** An auto-continuation that

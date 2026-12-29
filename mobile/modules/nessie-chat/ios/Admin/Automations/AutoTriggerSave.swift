@@ -13,7 +13,7 @@ extension AutoTriggerModel {
     if converting, signed, secret.isEmpty { return }
     var body: [String: Any]
     do {
-      body = try form.payload(
+      body = try form.withCurrentFirstRun(trigger, acceptedEdit: acceptedFirstRunEdit).payload(
         saved: trigger, event: catalogueOffered && !isEmail ? form.event : AutoTriggerForm.openEvent,
         changesVisibility: form.visibility.map { $0 != trigger["visibility"].text } ?? false, secret: "")
     } catch let refusal as AutoFormRefusal {
@@ -33,7 +33,8 @@ extension AutoTriggerModel {
       let own = converting && saved["visibility"].text == "private"
       if own { self.secret = "" }
       if saved.id == trigger.id { finished(saved) }
-      settled(saved.id == trigger.id ? saved : nil, reconnect: own ? (signed ? "signed" : "bearer") : nil)
+      settled(saved.id == trigger.id ? saved : nil, firstRunEdit: form.firstRunEdit,
+              reconnect: own ? (signed ? "signed" : "bearer") : nil)
     } catch {
       if converting, signed, refusals(error).contains(where: { $0["path"].text == "webhookSigningSecret" }) {
         secretError = adminText("triggers.visibility.webhookSigningSecretReused")

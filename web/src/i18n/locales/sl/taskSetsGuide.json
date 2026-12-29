@@ -26,13 +26,14 @@
     "title": "Ustvarite paketno opravilo",
     "steps": [
       "Izberite <strong>Novo paketno opravilo</strong>.",
-      "Vnesite <strong>Ime</strong> in <strong>Cilj</strong>.",
+      "Vnesite <strong>Ime</strong> in <strong>Cilj</strong>. Obe polji sta obvezni. Izbrati morate tudi model za obdelavo.",
       "Pod <strong>Skupna navodila</strong> povejte, kaj storiti z vsako postavko, kako naj bo videti rezultat in kako zapisati, da ničesar niso našli.",
       "Izberite obdelovalca, vir, izhod in, če želite, agenta, ki prevzame kasneje.",
       "Izberite <strong>Ustvari paketno opravilo</strong>. Shrani se kot <strong>Osnutek</strong>; nič se ne zažene, dokler ga ne začnete."
     ],
     "after": [
-      "Dokler je paketno opravilo nedokončano, ga spremenite tako, da na njegovi strani odprete <strong>Uredi paketno opravilo</strong>. Spremembe se shranijo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je zaklenjena, ko ima opravilo postavke."
+      "Dokler je paketno opravilo nedokončano, ga spremenite tako, da na njegovi strani odprete <strong>Uredi paketno opravilo</strong>. Spremembe se shranijo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je zaklenjena, ko ima opravilo postavke. Če je obvezno polje prazno ali JSON ni veljaven, se čakajoče spremembe shranijo, ko odpravite napako.",
+      "Med shranjevanjem ne morete urejati polj. Če zapustite stran, boste osnutek po uspešnem shranjevanju našli na seznamu."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Na njegovi strani izberite <strong>Dodaj postavko</strong>, medtem ko je še osnutek.",
       "Napišite <strong>Navodila za postavko</strong>. Nastavite <strong>Vrsto vnosa</strong> na Besedilo ali JSON in izpolnite <strong>Podatke vnosa</strong>, če jih postavka potrebuje.",
       "Če postavka temelji na prejšnjih, jih izberite pod <strong>Dodaj predpogoj</strong>. Njihovi rezultati se posredujejo tej postavki.",
-      "Izberite <strong>Dodaj postavko</strong>. Postavke se izvajajo v prikazanem vrstnem redu."
+      "Izberite <strong>Dodaj postavko</strong>. Postavke se izvajajo v prikazanem vrstnem redu. Med shranjevanjem postavke obrazec ostane odprt in ga ne morete urejati. Če shranjevanje ne uspe, lahko popravite podatke in poskusite znova."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Ponovite ali preskočite postavko",
     "steps": [
-      "Odprite postavko v tabeli <strong>Postavke</strong>. Prikaže stanje, razlog, število poskusov, vhod in vsak rezultat.",
+      "Odprite postavko v tabeli <strong>Postavke</strong>. Prikaže stanje, razlog, število poskusov, vhod in vsak rezultat. Odprite pogoj, da preverite njegov rezultat, nato ga zaprite in se vrnite na isto stran tabele.",
       "Če ni uspela ali čaka na predpogoj, izberite <strong>Ponovi postavko</strong> ali <strong>Preskoči postavko</strong>. Ponoviti ali preskočiti je mogoče samo naslednjo nedokončano postavko.",
       "Po preskoku je opravilo začasno ustavljeno. Izberite <strong>Nadaljuj paketno opravilo</strong>."
     ],

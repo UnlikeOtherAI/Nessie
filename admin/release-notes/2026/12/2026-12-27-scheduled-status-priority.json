@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See which status your teammates see",
+  "changes": [
+    "When a status you choose overlaps a scheduled one, your choice takes priority. Profile and the account menu show the same status as your teammates see.",
+    "Clear status removes your manual choice. A schedule that is still running takes effect again."
+  ]
+}

@@ -56,44 +56,48 @@
   "write": {
     "title": "Write and react to messages",
     "steps": [
-      "Open the channel and type in the message box.",
+      "Open the channel and type in the message box. If the message is too long, you can keep just the part that fits. Check it before you send.",
       "Press Enter to send, or press <strong>Send message</strong>. Shift and Enter together start a new line."
     ],
     "items": [
-      "<strong>Mention someone.</strong> Type @ and choose a person or an agent. Use the up and down arrows to move through the list, Enter or Tab to choose, and Escape to close it. See <mention>what happens when they are not in the channel</mention>.",
+      "<strong>Mention someone.</strong> Type @ and choose a person or an agent. Use the up and down arrows to move through the list, Enter or Tab to choose, and Escape to close it. See <mention>what happens when they are not in the channel</mention>. Just after sending a message, you can type @ to choose whom to mention in the next one. On the web, your draft keeps the mentions you chose even after you reload the page.",
       "<strong>Mention a channel.</strong> Type # and choose a channel.",
-      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot.",
-      "<strong>React.</strong> Press <strong>Add emoji reaction</strong> on a message. Press a reaction under the message to add yours or take it back."
+      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot. On the web, if you paste too much text, choose Send as file. What you had already typed stays in the message box. You can cancel while the file uploads to stop it being sent. If the conversation becomes read-only during the upload, the file won’t be sent.",
+      "<strong>React.</strong> Press <strong>Add emoji reaction</strong> on a message. Press a reaction under the message to add yours or take it back. In a read-only conversation, you can see the reaction counts but can’t add or remove your own reaction."
     ],
     "after": [
-      "If an agent you mention is not in the channel, it does not answer until it is added. Nessie offers to add it and reply."
+      "If an agent you mention is not in the channel, it does not answer until it is added. Nessie offers to add it and reply. On the web, reopen the same agent’s panel in the same conversation to finish a draft or retry a message. When Nessie adds the agent’s name, people with the same name won’t get a notification. If you mention several agents, add them one at a time."
     ]
   },
   "change": {
     "title": "Edit or delete a message",
     "text": [
-      "Point at a message to see its actions, or open its menu on a touch screen. You can also <strong>Copy message</strong>, <strong>Copy link to message</strong> and, if you are a member, <strong>Mark as unread</strong>."
+      "Point at a message to see its actions, or open its menu on a touch screen. You can also <strong>Copy message</strong>, <strong>Copy link to message</strong> and, if you are a member, <strong>Mark as unread</strong>.",
+      "If you mark a message as unread, it stays unread when new messages arrive while you have the conversation open.",
+      "A message link opens the conversation and highlights the message. If you follow another link while it loads, Nessie takes you to the last message you chose."
     ],
     "steps": [
       "On your own message, press <strong>Edit message</strong>.",
-      "Change the text and press <strong>Save</strong>. The message is marked as edited."
+      "Change the text and press <strong>Save</strong>. The message is marked as edited. On the web, the editor stays open if saving fails. Anything you type while saving stays in your draft."
     ],
     "after": [
       "To remove your own message, press <strong>Delete message</strong> and confirm with <strong>Delete</strong>. This cannot be undone, and the conversation shows that the message was deleted.",
-      "Announcements that ask for confirmation, answers on agent cards and research cards cannot be edited. In a read-only channel, only the people who may post announcements can edit or delete them."
+      "Announcements that ask for confirmation, answers on agent cards and research cards cannot be edited. In a read-only channel, only the people who may post announcements can edit or delete them.",
+      "If you lose permission to post, you can’t save edits and any open delete confirmation closes."
     ]
   },
   "threads": {
     "title": "Reply in a thread",
     "steps": [
       "Press <strong>Reply in thread</strong> on a message. The <strong>Thread</strong> panel opens.",
-      "Write your reply. To show it in the channel as well, tick <strong>Also send to</strong> followed by the channel name.",
-      "Send the reply. A bar under the first message shows how many replies there are and when the last one arrived."
+      "Write your reply. To show it in the channel as well, tick <strong>Also send to</strong> followed by the channel name. Your choice stays with the draft and clears when the reply is sent.",
+      "Send the reply. A bar under the first message shows how many replies there are and when the last one arrived. If delivery is unconfirmed, retry to send the reply to the same people. On the web, a delayed delivery confirmation won’t erase your next draft or reopen a chat you left."
     ],
     "items": [
       "You follow a thread once you have written its first message, replied or been mentioned in it.",
-      "To see your threads together, open <strong>Inbox</strong> and then <strong>Threads</strong>. You can show <strong>Unread only</strong>, press <strong>Mark all as read</strong> or <strong>Mark read</strong>, and press <strong>Open thread</strong>.",
-      "Threads go one level deep. If the first message is deleted, the replies stay but nobody can add more.",
+      "To see your threads together, open <strong>Inbox</strong> and then <strong>Threads</strong>. You can show <strong>Unread only</strong>, press <strong>Mark all as read</strong> or <strong>Mark read</strong>, and press <strong>Open thread</strong>. If a thread fails to load, you can retry without leaving the page. Select the number of earlier replies to open the full thread. On iOS and Android, if you read all replies on another device, the unread thread list clears when it refreshes.",
+      "If you can see threads but the channels failed to load, choose Retry above the list. The reply boxes will reappear where you can post.",
+      "Threads go one level deep. If the first message is deleted, the replies stay but nobody can add more. To reply in a ticket’s work thread, you need permission to edit its board.",
       "In a public project channel, start a new thread for an unrelated ticket update. Reply in the original thread if the agent needs earlier answers that require Dev access."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Send a direct message",
     "steps": [
       "Press <strong>Create</strong> and choose <strong>Message</strong>. The <strong>New message</strong> page opens.",
-      "In <strong>To</strong>, search for people or agents and choose them.",
+      "In <strong>To</strong>, search for people or agents and choose them. On the web, choosing a recipient clears the missing recipient warning and keeps your draft. If there are no matches, try part of the name.",
       "Write your message and send it. The conversation appears under <strong>Direct messages</strong>."
     ],
     "items": [
-      "Choose one person for a one-to-one conversation, several people for a group, or nobody for a note to yourself.",
+      "On the web, press Tab to move to a suggestion and Enter to select it. Return to the recipient field to continue a search. If your keyboard offers a choice of characters, confirm the character first. Press Enter again to select the recipient.",
+      "Choosing an agent from the @ menu won’t tag a person with the same name.",
+      "If the chat can’t open before sending, you can still edit the message and change the recipients. If the recipient list won’t load, you can retry without losing your draft.",
+      "If delivery is unconfirmed, reopen <strong>New message</strong> on the same device and retry. The recipients stay the same.",
+      "Choose one person for a private conversation, several for a group or your own name for a note to yourself. On the web, you can shorten a long draft before choosing a recipient.",
       "The people in a direct message stay the same. To bring more people in, start a channel.",
-      "An organisation owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant.",
+      "An organisation owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant. If an agent’s name changes, you’ll see the new name in your direct chat and its details. Titles you chose stay the same.",
       "A direct message’s <strong>Details</strong> has <strong>General</strong>, <strong>People</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
     ]
   },
   "settings": {
     "title": "Change a channel’s settings",
     "text": [
-      "Press <strong>Details</strong> in the channel header. Any member of the channel can change its settings, and so can an organisation owner or admin. Everyone else can read them. Changes save as you make them."
+      "Press <strong>Details</strong> in the channel header. Any member of the channel can change its settings, and so can an organisation owner or admin. Everyone else can read them. On the web, changes save automatically. If your text or a choice fails to save, press Retry. On mobile, tap Save after editing the text."
     ],
     "steps": [
       "Open <strong>Details</strong> and stay on <strong>General</strong>.",
-      "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>."
+      "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>. On the web, other people’s changes appear in fields you haven’t edited."
     ],
     "items": [
-      "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list.",
+      "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list. If the list won’t load, retry without retyping your search.",
       "<strong>Agents.</strong> An organisation owner or admin adds and removes agents. Members can use <strong>Add my assistant</strong>. A private agent cannot join a shared channel, and a read-only channel takes no agents.",
       "<strong>Notifications.</strong> Members can press <strong>Mute this conversation</strong>. Your devices then stay quiet for new messages, and mentions of you still reach your alerts. See <mute>mute a conversation</mute>.",
       "<strong>Webhooks.</strong> Let another system post into the channel. See <webhooks>channel webhooks</webhooks>."
@@ -141,10 +149,10 @@
       "Write the announcement, tick <strong>Requires confirmation</strong> and send it."
     ],
     "items": [
-      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team, except guests and the author. Muting the channel does not turn these off, and the channel must stay public.",
-      "Readers press <strong>Acknowledge</strong>. Replies are turned off on an announcement that needs confirmation.",
+      "<strong>Mandatory admin announcements</strong> sends an alert for every admin post to each active person in the channel’s team, except guests and the author. Muting the channel does not turn these off, and the channel must stay public. To protect the channel, first turn off mandatory announcements. The channel must also be free of announcements that require confirmation.",
+      "Readers press <strong>Acknowledge</strong>. Replies are turned off on an announcement that needs confirmation. If your confirmation status fails to load, press Retry on the announcement.",
       "The author and other announcement admins press <strong>View confirmations</strong> to see who has acknowledged, who has seen it without confirming and who has not seen it.",
-      "The admin who posted it can press <strong>Remind unconfirmed</strong>."
+      "The admin who posted it can press <strong>Remind unconfirmed</strong>. Only reminders queued for delivery count as pending."
     ],
     "after": [
       "The list of people asked to confirm is fixed when you post, and leaves you out. For a shared channel it is the organisation; for a project channel it is the team. They do not have to join the channel."
@@ -161,7 +169,7 @@
       "Choose <strong>How agents respond</strong>.",
       "Turn on <strong>Use Jev for this channel</strong>. Jev helps agents choose when to reply, acknowledge a message or do follow-up work.",
       "Write what matters in <strong>Channel guidance</strong>.",
-      "Set <strong>Minimum confidence (%)</strong>. Below it, Nessie takes no automatic action, although an agent you address can still reply."
+      "Set <strong>Minimum confidence (%)</strong>. Below it, Nessie takes no automatic action, although an agent you address can still reply. On the web, if a field is invalid, Nessie keeps the saved settings until you correct it."
     ],
     "items": [
       "<strong>Acknowledgements.</strong> Choose a <strong>Reaction</strong> and describe <strong>When to use it</strong>. <strong>Add reaction</strong> adds another, up to 16.",
@@ -169,7 +177,7 @@
       "For each outcome, set <strong>Next action</strong> to <strong>No further work</strong> or ask an agent, and describe the <strong>Work for the agent</strong>. At least one outcome of each decision must do nothing. The channel needs an agent before you can ask one."
     ],
     "after": [
-      "Settings save as you change them. Turning Jev off keeps your choices for later. Follow-up work runs with the access of the person who last saved the settings, approvals still apply, and it stops if that person loses access. Your Personal Assistant can also read and change these settings for you."
+      "On the web, changes save automatically. On mobile, enter the guidance first and tap Save after editing. Turning Jev off keeps your choices for later. Follow-up work runs with the access of the person who last saved the settings, approvals still apply, and it stops if that person loses access. Your Personal Assistant can also read and change these settings for you."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Press <strong>Search messages</strong> in the channel header.",
       "Type in <strong>Search messages in this channel</strong>. Each result shows the author, the time and a piece of the message.",
-      "Press a result to jump to it. Press Escape to close the search."
+      "Select a result to open the message in its conversation or reply thread. If the search fails, try again. Press Escape to close the search. On the web, if you switch to another channel tab while a result loads, you’ll stay on that tab. Select the result again to open it."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "To take it out again, press <strong>Remove from Starred</strong>."
     ],
     "after": [
-      "Stars belong to you and to the team you are in."
+      "Stars belong to you and to the team you are in. You can remove a star from the conversation header even if you added it from the menu or on another device. A group chat has its own star. If the change fails on iPhone or iPad, dismiss the alert and try again in the same conversation. On the web, you can open Inbox while Nessie removes the star from a direct chat."
     ]
   },
   "reminders": {

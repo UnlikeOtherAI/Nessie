@@ -34,11 +34,11 @@
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Útgefandi og númerun</strong>. Ef teymið er með fleiri en eitt fyrirtæki skaltu velja það sem þú ert að setja upp undir <strong>Rekstrareining</strong>.",
       "Ef ekkert hefur verið vistað enn geturðu valið <strong>Fylla út úr rekstrareiningu</strong> til að byrja út frá skrá einingarinnar.",
-      "Undir <strong>Upplýsingar um fyrirtæki</strong> sláðu inn löglegt heiti, lagaform, heimilisfang, skráningar og tengiliða- og skrárupplýsingarnar sem eiga að birtast á skjölunum þínum.",
+      "Undir <strong>Upplýsingar um fyrirtæki</strong> sláðu inn löglegt heiti, lagaform, heimilisfang, skráningarnúmer fyrirtækis og skattskráningarnúmer og tengiliða- og skrárupplýsingarnar sem eiga að birtast á skjölunum þínum.",
       "Undir <strong>Skattar og reglur</strong> athugarðu landið, veldu gjaldmiðil og skráðu VSK-skráninguna með dagsetningunum sem hún gildir. Skráðu aðeins dagsetningar sem þú getur sýnt fram á. Óþekkt lokadagsetning og engin lokadagsetning eru tvö mismunandi svör.",
-      "Undir <strong>Útlit og merki</strong> hleðurðu upp PNG- eða JPEG-merki, allt að 2 MiB, með 16 til 4.096 pixla hvorum megin. Veldu staðsetningu þess og stærð, <strong>Reikningssniðmát</strong> (<strong>Classic</strong>, <strong>Nútímalegt</strong>, <strong>Lágmarks</strong> eða <strong>Stjórnunarlegt</strong>), pappírsstærð, áherslulit, tungumál reikningsins og dálkana sem eiga að sjást.",
+      "Undir <strong>Útlit og merki</strong> hleðurðu upp PNG- eða JPEG-merki, allt að 2 MiB, með 16 til 4.096 pixla hvorum megin. Veldu staðsetningu þess og stærð, <strong>Reikningssniðmát</strong> (<strong>Classic</strong>, <strong>Nútímalegt</strong>, <strong>Lágmarks</strong> eða <strong>Stjórnunarlegt</strong>), pappírsstærð, áherslulit, tungumál reikningsins og dálkana sem eiga að sjást. Ef forskoðun merkisins hleðst ekki skaltu reyna aftur. Þú þarft ekki að hlaða skránni upp aftur og reikningurinn helst óbreyttur.",
       "Undir <strong>Banka- og greiðsluupplýsingar</strong> sláðu inn reikninginn, greiðsluleiðbeiningar, sjálfgefinn fjölda gjalddagadaga og sjálfgefna greiðsluskilmála.",
-      "Veldu <strong>Sækja sýnishorns-PDF</strong> til að athuga útlitið, og síðan <strong>Vista upplýsingar útgefanda</strong>.",
+      "Veldu <strong>Sækja sýnishorns-PDF</strong> til að athuga útlitið, og síðan <strong>Vista upplýsingar útgefanda</strong>. Í nýlegum beiðnum á þessu tæki sérðu niðurstöðuna jafnvel þótt þú hafir ekki fyllt út skráð heiti.",
       "Undir <strong>Númerun</strong> velurðu tegund skjals, forskeyti úr A til Z, 0 til 9, / eða -, og fyrsta ónotaða númerið. Veldu <strong>Búa til númeraröð</strong>. Reikningar og kreditreikningar þurfa aðskildar raðir."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Skrifaðu drög að reikningi",
     "steps": [
       "Opnaðu <strong>Fjármál</strong> › <strong>Reikningar</strong> og veldu <strong>Nýr reikningur</strong>. Sami hnappur er á Fjármálayfirlitinu. Sjálfgefnar stillingar útgefanda geta fyllt út gjaldmiðil, útgáfudagsetningu, gjalddaga og greiðsluskilmála.",
-      "Undir <strong>Aðilar</strong> velurðu <strong>Velja hver skal rukka</strong>. Bættu við greiðanda ef einhver annar borgar, og tengilið fyrir afhendingu ef þú ætlar að senda PDF-skjalið í tölvupósti. Tengiliðurinn fyrir afhendingu þarf netfang.",
+      "Undir <strong>Aðilar</strong> velurðu <strong>Velja hver skal rukka</strong>. Bættu við greiðanda ef einhver annar borgar, og tengilið fyrir afhendingu ef þú ætlar að senda PDF-skjalið í tölvupósti. Tengiliðurinn fyrir afhendingu þarf netfang. Ef niðurstöðusíðan er útrunnin skaltu velja <strong>Reyna aftur</strong> til að fara aftur á fyrstu síðuna. Ef viðskiptavinur er ekki tiltækur skaltu velja annan í sama glugga.",
       "Fyrir nafnið á skjalinu skaltu slá það inn eða velja <strong>Afrita núverandi nafn í þessi drög</strong>.",
       "Undir <strong>Skjal</strong> athugarðu gjaldmiðilinn, fyrirhugaða útgáfu- og gjalddaga, greiðsluskilmála og upplýsingar um útgefanda.",
       "Undir <strong>Lines</strong> velurðu <strong>Bæta við línu</strong>. Gefðu hverri línu lýsingu, magn, einingarverð, afslátt (0 ef enginn er) og skattútreikning: <strong>Enginn skattútreikningur</strong>, <strong>Skattur bætt við nettóverð</strong> eða <strong>Skattur innifalinn í verði</strong>.",

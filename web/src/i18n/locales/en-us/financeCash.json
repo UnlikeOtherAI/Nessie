@@ -114,8 +114,8 @@
     "title": "File a receipt and record the expense",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Receipts</strong> and choose <strong>Add receipt</strong>.",
-      "Attach the <strong>Original file</strong> with <strong>Choose file</strong>: XML, PDF, JPEG, or PNG, up to 10 MiB. On a phone you can use <strong>Take a receipt photo</strong>. Check that the date and total are legible.",
-      "If you like, choose <strong>Read receipt details</strong> to fill in the merchant, date, currency, total, and printed VAT. It uses your team’s model, may incur charges, and does not work for XML. Check each value.",
+      "Attach the <strong>Original file</strong> with <strong>Choose file</strong>: XML, PDF, JPEG, or PNG, up to 10 MiB. On a phone you can use <strong>Take a receipt photo</strong>. Check that the date and total are legible. Once you choose a file or take a photo, the web app asks before discarding it, even if you haven’t typed anything.",
+      "If you like, choose <strong>Read receipt details</strong> to fill in the merchant, date, currency, total, and printed VAT. It uses your team’s model, may incur charges, and does not work for XML. Check each value. If the scan reads a different currency from the one you chose, enter the total and VAT yourself.",
       "Enter the <strong>Description</strong>, <strong>Date</strong>, <strong>Currency</strong>, and <strong>Amount</strong> shown on the receipt, plus any <strong>Saved supplier</strong> and other details, then save. If the file is already filed, choose <strong>Open kept receipt</strong>.",
       "Open the saved receipt and choose <strong>Record expense</strong>. Select an <strong>Account</strong> in the receipt’s currency and the <strong>Payment date</strong>. The expense is recorded and the receipt moves to <strong>Recorded</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Open <strong>Finance</strong> › <strong>My pay and expenses</strong> and, on <strong>Receipts</strong>, choose <strong>Add receipt</strong>.",
-      "Attach the file and fill in the details. Under <strong>Who paid?</strong> choose <strong>I paid myself</strong> or <strong>The company (card or account)</strong>.",
+      "Attach the file and fill in the details. Under <strong>Who paid?</strong> choose <strong>I paid myself</strong> or <strong>The company (card or account)</strong>. If the scan reads a different currency from the one you chose, enter the total and VAT yourself.",
       "Choose <strong>Send to bookkeeping</strong>. The receipt shows <strong>Sent to bookkeeping</strong>, then <strong>Accepted</strong> or <strong>Returned to you</strong>.",
       "If it is returned, correct it and choose <strong>Send to bookkeeping</strong> again. <strong>Previous submissions</strong> shows the earlier details and the reason. The original file stays attached."
     ],
@@ -176,7 +176,7 @@
     "title": "Check whether an unconfirmed save went through",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Month end</strong> and choose <strong>Look up a Finance operation</strong>.",
-      "Enter the <strong>Operation key</strong>, or choose one of the listed keys of unconfirmed saves.",
+      "Enter the <strong>Operation key</strong>, or choose one of the listed keys of unconfirmed saves. Opening a link to another operation replaces the previous result.",
       "Choose <strong>Search records</strong>. Finance shows when it was recorded, with <strong>Open record</strong>, or says the operation is unavailable."
     ],
     "after": [

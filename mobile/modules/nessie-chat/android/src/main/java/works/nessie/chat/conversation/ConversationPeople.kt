@@ -19,16 +19,22 @@ internal fun ConversationPeople(
 ) {
     val copy = session.copy
     val path = "${route.channelApi}/members"
-    val roster = readPage(path, actions.version) { session.page(path).rows("data") }
+    val roster = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
+        session.page(path).rows("data")
+    }
     var adding by remember(path) { mutableStateOf(route.addPeople) }
-    var removing by remember(path) { mutableStateOf("") }
+    var removing by remember(path, manage, roster.rosterReady) { mutableStateOf("") }
     var query by remember(path) { mutableStateOf("") }
     var search by remember(path) { mutableStateOf("") }
     // The directory carries the email a member row does not.
-    val users = readPage(path, actions.version) { session.page("/api/v1/identity/users").rows("data") }
+    val users = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
+        session.page("/api/v1/identity/users").rows("data")
+    }
     val project = channel.text("projectId").takeIf { channel.text("scope") == "project" && it.isNotEmpty() }
-    val projectMembers = readPage(adding to project, actions.version) {
-        if (!adding || !manage || project == null) emptyList() else {
+    val checkGuests = adding && manage && project != null && users.rosterReady && roster.rosterReady &&
+        users.value.orEmpty().any { it.optBoolean("guest") && it.text("deactivatedAt").isEmpty() }
+    val projectMembers = readPageWithPolicy(checkGuests to project, actions.version, clearOnAccessLoss = true) {
+        if (!checkGuests || project == null) emptyList() else {
             session.page("/api/v1/tasks/projects/${segment(project)}/members").rows("data").map { it.text("userId") }
         }
     }
@@ -68,17 +74,27 @@ internal fun ConversationPeople(
             if (own) "${person.name} ${copy("(you)")}" else person.name,
             subtitle = person.email.ifEmpty { null },
             meta = if (person.guest) copy("guest") else person.role,
-            onClick = if (manage && person.id.isNotEmpty() && !own) ({ removing = person.id }) else null,
+            onClick = if (manage && roster.rosterReady && person.id.isNotEmpty() && !own) {
+                { removing = person.id }
+            } else null,
         )
     }
-    if (roster.value != null && shown.isEmpty()) NessieEmptyState(copy("Nobody here matches that search."))
+    if (roster.rosterReady && shown.isEmpty()) NessieEmptyState(copy("Nobody here matches that search."))
     NessieSheet(copy("Add people"), adding && manage, { adding = false }) {
         NessieSearchField(query, { query = it }, placeholder = copy("Search people"))
         NessieText(copy("details.alreadyHere"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
-        ConversationReadStatus(session, users, actions)
+        // The sheet covers the parent error and Retry. A missing roster never means an empty room.
+        val pending = if (!roster.rosterReady) roster else users
+        if (!pending.rosterReady) {
+            PeopleReadStatus(session, pending, actions)
+            return@NessieSheet
+        }
+        if (checkGuests && !projectMembers.rosterReady) PeopleReadStatus(session, projectMembers, actions)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         val present = members.map { it.id }.toSet()
-        val guests = projectMembers.value.orEmpty().toSet()
+        val guests = if (checkGuests && projectMembers.rosterReady) {
+            projectMembers.value.orEmpty().toSet()
+        } else emptySet()
         val available = users.value.orEmpty().filter { user ->
             user.id != session.route.user && user.id !in present && user.text("deactivatedAt").isEmpty() &&
                 (!user.optBoolean("guest") || user.id in guests) &&
@@ -98,9 +114,13 @@ internal fun ConversationPeople(
                 },
             )
         }
-        if (users.value != null && available.isEmpty()) NessieEmptyState(copy("No people are available to add."))
+        if ((!checkGuests || projectMembers.rosterReady) && available.isEmpty()) {
+            NessieEmptyState(copy("No people are available to add."))
+        }
     }
-    val selected = removing
+    val selected = removing.takeIf { id ->
+        manage && roster.rosterReady && id != session.route.user && members.any { it.id == id }
+    }.orEmpty()
     NessieConfirm(selected.isNotEmpty(), copy("conversation.removeMember"), copy("Remove"), copy("Cancel"),
         onConfirm = {
             actions.submitRecovering(selected, { copy.formRefusal(it, "details.removePersonFailed") }) {
@@ -109,6 +129,14 @@ internal fun ConversationPeople(
             }
         }, onDismiss = { removing = "" })
 }
+
+@Composable
+private fun PeopleReadStatus(session: PageSession, read: Read<*>, actions: PageActions) {
+    if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+    else ConversationReadStatus(session, read, actions)
+}
+
+internal val Read<*>.rosterReady: Boolean get() = !loading && !failed && value != null
 
 private data class RosterPerson(
     val id: String,

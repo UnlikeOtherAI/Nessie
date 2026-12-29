@@ -27,7 +27,8 @@
         "<strong>Popis</strong> — jedna mapa u isto vrijeme, s datumom izmjene, veličinom i vrstom svake stavke."
       ],
       "after": [
-        "Za otvaranje dokumenta iz stabla dokumenata ili iz izbornika <strong>Dokumenti</strong> u projektu kliknite ili dodirnite dokument jednom.",
+        "Za otvaranje dokumenta iz stabla dokumenata ili iz izbornika <strong>Dokumenti</strong> u projektu kliknite ili dodirnite dokument jednom. Odaberite mapu iznad naslova dokumenta da biste vidjeli njezin sadržaj.",
+        "Desnom tipkom miša kliknite mapu u prvom stupcu ili je pritisnite i zadržite da biste otvorili njezin izbornik. Za osvježavanje stupca desnom tipkom miša kliknite prazno mjesto u njemu.",
         "<strong>Sortiraj</strong> slaže mapu po nazivu, datumu izmjene, datumu stvaranja, veličini ili vrsti. Traka na dnu broji što je u mapi i prikazuje koliko je pohrane vaše organizacije iskorišteno."
       ]
     },
@@ -49,7 +50,7 @@
         "Pročitajte pojedinosti. Pritisnite putanju pokraj <strong>Gdje</strong> da idete u tu mapu ili pritisnite <strong>Dijeli</strong> da promijenite tko ima pristup."
       ],
       "items": [
-        "<strong>Vrsta</strong>, <strong>Veličina</strong>, <strong>Stvoreno</strong> i <strong>Izmijenjeno</strong> opisuju stavku. Mapa također prikazuje što <strong>Sadrži</strong>.",
+        "<strong>Vrsta</strong>, <strong>Veličina</strong>, <strong>Stvoreno</strong> i <strong>Izmijenjeno</strong> opisuju stavku. Mapa također prikazuje što <strong>Sadrži</strong>. Ako mapa pripada zadatku, ovdje ga možete otvoriti.",
         "<strong>Na disku</strong> se pojavljuje kad stavka zauzima više pohrane nego što iznosi njezina veličina, na primjer zato što su čuvane ranije verzije.",
         "<strong>Dijeljenje</strong> jednostavnim riječima kaže tko je može vidjeti.",
         "<strong>Pretraga</strong> kaže <strong>Pretraživo</strong>, <strong>Indeksiranje…</strong> ili <strong>Priprema pretrage…</strong>. Za mapu broji što je pretraživo, što se još indeksira i što nije indeksirano.",
@@ -61,7 +62,7 @@
       "title": "Nedavno, Podijeljeno sa mnom, Moji dokumenti, Tablice podataka, Agenti i prostori",
       "items": [
         "<strong>Nedavno</strong> — što ste vi i vaš tim nedavno uređivali, od najnovijeg.",
-        "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi izravno podijelili. Broj uz njega ih broji.",
+        "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi izravno podijelili. Broj uz njega ih broji. U prikazima Nedavno i Podijeljeno sa mnom desnom tipkom miša kliknite stavku ili je pritisnite i zadržite da biste vidjeli dostupne radnje i povijest verzija bez napuštanja popisa.",
         "<strong>Moji dokumenti</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svatko s kime ih podijelite.",
         "<strong>Tablice podataka</strong> — popisi vašeg tima sa stupcem za svaku činjenicu, odvojeni od mapa. Pogledajte <tables>tablice podataka</tables>.",
         "<strong>Projekti</strong> — jedna mapa za svaki projekt u kojem ste. Svatko u projektu je vidi. Vlasnici i administratori organizacije mogu čitati i mape projekata u odabranom timu bez pridruživanja projektu.",
@@ -77,7 +78,7 @@
       "steps": [
         "Otvorite Dokumente i odaberite <strong>Novo</strong> → <strong>Prostor…</strong>, ili pritisnite <strong>+</strong> pokraj <strong>Prostori</strong> u stablu.",
         "Dajte mu <strong>Naziv</strong>.",
-        "Odaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekt</strong> svima u jednom projektu. Prostori <strong>Privatno</strong> i <strong>Kanal</strong> otvoreni su samo vama te osobama i agentima koje dodate. Prostor <strong>Tim</strong> otvara se i agentima koji rade u kanalima tima.",
+        "Odaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekt</strong> svima u jednom projektu. Prostori <strong>Privatno</strong> i <strong>Kanal</strong> otvoreni su samo vama te osobama i agentima koje dodate. Prostor <strong>Tim</strong> otvara se i agentima koji rade u kanalima tima. Za vidljivost „Projekt” odaberite projekt čijim članovima želite dati pristup.",
         "Označite sve <strong>Agenti</strong> koji u njemu smiju čitati i pisati.",
         "Pritisnite <strong>Stvori prostor</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Promijenite tko je u prostoru",
       "text": [
-        "Otvorite prostor i pritisnite <strong>Dijeljenje &amp; postavke</strong> (gumb s klizačima na alatnoj traci) ili odaberite <strong>Dijeljenje &amp; postavke…</strong> iz njegova izbornika. Tamo mijenjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe s pristupom</strong> i <strong>Agenti s pristupom</strong>, te uključujete <strong>Ograniči uređivanje</strong> da samo osobe koje navedete mogu nešto mijenjati; svi ostali i dalje mogu čitati. Svaka promjena sprema se čim je napravite."
+        "Otvorite prostor i pritisnite <strong>Dijeljenje &amp; postavke</strong> (gumb s klizačima na alatnoj traci) ili odaberite <strong>Dijeljenje &amp; postavke…</strong> iz njegova izbornika. Tamo mijenjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe s pristupom</strong> i <strong>Agenti s pristupom</strong>, te uključujete <strong>Ograniči uređivanje</strong> da samo osobe koje navedete mogu nešto mijenjati; svi ostali i dalje mogu čitati. Svaka promjena sprema se čim je napravite. U stablu se promjene primjenjuju na prostor čiji ste izbornik otvorili, čak i ako pregledavate drugi prostor.",
+        "Ako promjena pristupa ne uspije, vraća se prethodna postavka. Možete ponovno pokušati primijeniti istu promjenu. Ako se popis osoba ili agenata ne učita, možete ponovno učitati samo taj popis.",
+        "Ako možete uređivati prostor, u njegovu izborniku odaberite <strong>Izbriši</strong>. Prije potvrde provjerite naziv mape. Prostor i sav njegov sadržaj nestat će iz Dokumenata svima koji su imali pristup."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Upišite naslov. Novi dokument se otvara u uređivaču; spreadsheet se otvara spreman za upotrebu. Za web-mjesto ili wireframe umjesto toga recite čemu služi."
       ],
       "after": [
-        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za one koji u nju spadaju.",
+        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za one koji u nju spadaju. Ako stvaranje mape ne uspije, naziv ostaje u polju. Možete pokušati ponovno ili odustati.",
         "Tablica se ne čuva u mapi: otvara se u <strong>Tablice podataka</strong>, a tablica napravljena u mapi projekta pripada tom projektu."
       ]
     },
     "write": {
       "title": "Napišite i objavite dokument",
       "steps": [
-        "Otvorite dokument i pritisnite <strong>Uredi</strong>.",
-        "Pišite. U postojećem dokumentu vaše se promjene spremaju dok tipkate.",
-        "Pritisnite <strong>Objavi</strong> kad je spreman za druge, ili ga zadržite kao nacrt. Pritisnite <strong>Gotovo</strong> za prestanak uređivanja."
+        "Otvorite dokument i pritisnite <strong>Uredi</strong>. Čitači zaslona prepoznaju spremljeni tekst kao dokument, a uređivač kao tekstno polje.",
+        "Pišite. U postojećem dokumentu vaše se promjene spremaju dok tipkate. Prije završetka uređivanja unesite naslov od 1 do 240 znakova. Komentar verzije može sadržavati do 1000 znakova. Ako netko drugi prvi spremi dokument, pričekajte da se učitaju njegove izmjene. Po potrebi pokušajte ponovno. Naslov dokumenta ažurira se i u mapi.",
+        "Pritisnite <strong>Objavi</strong> kad je spreman za druge, ili ga zadržite kao nacrt. Pritisnite <strong>Gotovo</strong> za prestanak uređivanja. Ako zadnje spremanje ne uspije, uređivač ostaje otvoren pa možete pokušati ponovno."
       ],
       "items": [
         "Možete objaviti obične dokumente iz odjeljka Dokumenti agenta čiji ste vlasnik, u skladu s pravilima odobravanja svoje organizacije. U razgovoru otvorite karticu odobrenja da vidite je li pregledana verzija objavljena. Ako je dokument promijenjen ili vam je pristup prestao, kartica objašnjava zašto je objavljivanje zaustavljeno. Provjerite dokument i svoj pristup prije nego što zatražite novi pregled.",
         "<strong>Nacrti.</strong> Dokument označen s <strong>Nacrt</strong> još nije objavljen. Pretraga ga pronalazi tek kad bude objavljen. Izmjene se spremaju u isti nacrt sve do objave.",
         "<strong>Oznake.</strong> Upišite oznake ispod teksta; zarez ili razmak pretvara svaku u oznaku po kojoj možete pronaći dokumente.",
-        "<strong>Poveznice između dokumenata.</strong> Upišite <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako još ne postoji, Nessie nudi da ga stvori. Dokument navodi dokumente koji vode na njega pod <strong>Povezano iz</strong>.",
+        "<strong>Poveznice između dokumenata.</strong> Upišite <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako još ne postoji, Nessie nudi da ga stvori. Dokument navodi dokumente koji vode na njega pod <strong>Povezano iz</strong>. Pritisnite Esc da zatvorite prijedloge i zadržite uneseni tekst.",
         "<strong>Pomoćnik stranice.</strong> Gumb <strong>Pomoćnik stranice</strong> u gornjem desnom kutu otvara agenta pokraj dokumenta. Čita dokument na kojem ste i može ga uređivati umjesto vas, kroz isto uređivanje i spremanje koje koristite vi."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Datoteke spreadsheeta.</strong> Učitana datoteka .xlsx, .csv ili .tsv postaje spreadsheet koji ovdje možete uređivati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Tekstualne datoteke.</strong> Otvorite Markdown datoteku i pritisnite <strong>Uredi</strong> da je promijenite. HTML datoteka otvara se s kodom i stranicom, opisanim pod <websiteCode>kodom stranice</websiteCode>.",
         "<strong>Nova verzija datoteke.</strong> Ako uredite datoteku u drugoj aplikaciji, iz izbornika datoteke odaberite <strong>Učitaj novu verziju…</strong> i odaberite izmijenjenu datoteku. Njezina poveznica i povijest verzija ostaju uz nju.",
-        "<strong>Arhive.</strong> Datoteka .zip ili druga arhiva prikazuje svoj sadržaj s <strong>View archive contents</strong>. <strong>Unarchive</strong> ih stavlja u novu mapu pokraj nje. ZIP možete zadržati za kasnije preuzimanje. Izvorna arhiva ostaje na mjestu nakon raspakiravanja."
+        "<strong>Arhive.</strong> Datoteka .zip ili druga arhiva prikazuje svoj sadržaj s <strong>View archive contents</strong>. <strong>Unarchive</strong> ih stavlja u novu mapu pokraj nje. ZIP možete zadržati za kasnije preuzimanje. Izvorna arhiva ostaje na mjestu nakon raspakiravanja. Ako se arhiva ne učita, pokušajte ponovno u istom dijaloškom okviru."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Pratite istraživanje u Excel datoteci redak po redak",
       "text": [
-        "Učitavanje .xlsx datoteke s <strong>Učitaj…</strong> pretvara je u spreadsheet. Excel datoteka koja je još datoteka, na primjer ona spremljena iz razgovora, otvara se kao <strong>Pregled radne knjige</strong>. Odaberite <strong>List</strong> ili upišite broj u <strong>Idi na redak</strong> i pritisnite <strong>Idi</strong>. Izvorna datoteka ostaje nepromijenjena."
+        "Učitavanje .xlsx datoteke s <strong>Učitaj…</strong> pretvara je u spreadsheet. Excel datoteka koja je još datoteka, na primjer ona spremljena iz razgovora, otvara se kao <strong>Pregled radne knjige</strong>. Odaberite <strong>List</strong> ili upišite broj u <strong>Idi na redak</strong> i pritisnite <strong>Idi</strong>. Izvorna datoteka ostaje nepromijenjena.",
+        "Ponovni pokušaj nakon privremene pogreške pri učitavanju otvara isti radni list na istom retku. Na drugi redak možete prijeći i ako je trenutačni raspon prazan. Ako poveznica vodi iza zadnjeg retka, pritisnite Prethodno za odlazak na zadnju stranicu."
       ],
       "steps": [
         "Pritisnite <strong>Obradi retke</strong> da postavite serijski posao koji prolazi kroz datoteku. Pogledajte <taskSets>serijske poslove</taskSets>.",
-        "Pritisnite <strong>Poveži spreadsheet napretka</strong> i odaberite spreadsheet u kojem vaši agenti bilježe istraživanje. Njegov prvi list treba stupce <strong>Izvorni redak</strong> i <strong>Status istraživanja</strong>, a treba mu i spremljena verzija. Za uređivanje datoteke treba dopuštenje.",
-        "Pritisnite <strong>Osvježi napredak</strong> da pročitate zadnju spremljenu verziju. Pregled prikazuje status pokraj svakog retka."
+        "Pritisnite <strong>Poveži spreadsheet napretka</strong> i odaberite spreadsheet u kojem vaši agenti bilježe istraživanje. Njegov prvi list treba stupce <strong>Izvorni redak</strong> i <strong>Status istraživanja</strong>, a treba mu i spremljena verzija. Za uređivanje datoteke treba dopuštenje. Ako u web-aplikaciji promijenite prostor, prije povezivanja odaberite proračunsku tablicu u novom prostoru.",
+        "Pritisnite <strong>Osvježi napredak</strong> da pročitate zadnju spremljenu verziju. Pregled prikazuje status pokraj svakog retka. Napredak se prikazuje samo na radnom listu koji ste povezali. Na tom radnom listu odaberite <strong>Poveži spreadsheet napretka</strong>, a zatim <strong>Prekini vezu s napretkom</strong>. Vezu možete ukloniti čak i ako proračunska tablica nije dostupna. Ako se datoteka promijenila, ponovno je otvorite i provjerite vezu prije novog pokušaja. Na webu nakon pogreške pritisnite Escape za povratak na radni list."
       ],
       "items": [
         "<strong>Izvorni redak</strong> je broj retka u izvornoj Excel datoteci, pri čemu je zaglavlje redak 1.",
         "<strong>Status istraživanja</strong> prihvaća Nije započeto, Istražuje se, Završeno, Duplikat, Pokušaj ponovno, Blokirano ili Preskočeno.",
-        "<strong>Preuzmi kopiju s bilješkama</strong> sprema vrijednosti lista s dodanim napretkom. Oblikovanje, formule i ostali listovi ostaju u izvornom preuzimanju.",
+        "<strong>Preuzmi kopiju s bilješkama</strong> sprema vrijednosti lista s dodanim napretkom. Oblikovanje, formule i ostali listovi ostaju u izvornom preuzimanju. Ako preuzimanje ne uspije, vratite se na povezani radni list i pokušajte ponovno.",
         "Datoteka CSV, TSV, SQLite, JSON ili JSONL ima <strong>Obradi serijskim poslom</strong> pod <strong>Više radnji s datotekom</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Kod stranice i stranice koje već imate",
       "text": [
         "Web-mjesto je ovdje jedna HTML datoteka. <strong>Code</strong> prikazuje njezin HTML u uređivaču, a <strong>Side by side</strong> prikazuje kod i stranicu zajedno, pri čemu se stranica ažurira dok tipkate.",
-        "Učitajte HTML datoteku da radite na stranici koju već imate. Da je zamijenite izmijenjenom, odaberite <strong>Upload new version…</strong> u izborniku datoteke. Poveznica i povijest verzija ostaju sačuvane.",
+        "Učitajte HTML datoteku da radite na stranici koju već imate. Da je zamijenite izmijenjenom, odaberite <strong>Upload new version…</strong> u izborniku datoteke. Poveznica i povijest verzija ostaju sačuvane. Ako se HTML datoteka ne učita u pregledniku, pritisnite <strong>Pokušaj ponovno</strong> bez napuštanja stranice.",
         "Kad drugi imaju datoteku otvorenu, njihove profilne slike pojavljuju se u traci iznad nje, zajedno s imenom onoga tko je mijenja, uključujući agenta. Njihove promjene se prikazuju čim se spreme.",
         "Ako dvije osobe uređuju isti odlomak, automatsko spremanje se zaustavlja. Pregledajte obje izmjene u prikazu koda pa pokušajte ponovno spremiti."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Vratite se na raniju verziju",
       "steps": [
-        "Otvorite izbornik dokumenta i odaberite <strong>Povijest verzija</strong>, ili pritisnite gumb sata na dnu otvorenog dokumenta.",
+        "Otvorite izbornik dokumenta i odaberite <strong>Povijest verzija</strong>, ili pritisnite gumb sata na dnu otvorenog dokumenta. Ako se povijest ne učita, pokušajte ponovno na istoj ploči. U stablu možete pregledati povijest drugog dokumenta bez zatvaranja trenutačnog.",
         "Odaberite verziju. Dva stupca prikazuju što je pisalo u njoj i što dokument sada kaže, s označenim razlikama.",
         "Pritisnite <strong>Vrati kao novu verziju</strong> da je vratite. Trenutni tekst ostaje i u povijesti, pa se ništa ne gubi."
       ],
       "after": [
-        "<strong>Nazovi ovu verziju…</strong> u izborniku uređivanja dokumenta daje trenutnoj verziji naziv, pa popis i mjesec dana kasnije ima smisla. Povijest datoteke omogućuje preuzimanje bilo koje starije verzije."
+        "<strong>Nazovi ovu verziju…</strong> u izborniku uređivanja dokumenta daje trenutnoj verziji naziv, pa popis i mjesec dana kasnije ima smisla. Povijest datoteke omogućuje preuzimanje bilo koje starije verzije. Ako preuzimanje ne uspije, pokušajte ponovno iz iste verzije. Polje za naziv svaki je put prazno. Ako ga ostavite praznim, Nessie koristi zadani naziv na vašem jeziku."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Podijelite dokument iz My Documents",
       "steps": [
         "Desnom tipkom miša kliknite dokument, datoteku ili mapu i odaberite <strong>Dijeli</strong>.",
-        "Odaberite osobu pod <strong>Dodaj osobu…</strong>.",
-        "Odaberite <strong>Može pregledavati</strong> da im dopustite čitanje i preuzimanje, ili <strong>Može uređivati</strong> da mogu i mijenjati.",
+        "Odaberite <strong>Može pregledavati</strong> da im dopustite čitanje i preuzimanje, ili <strong>Može uređivati</strong> da mogu i mijenjati. Ako provjera pristupa ili poveznice ne uspije, pokušajte ponovno uz poruku o pogrešci. Odabrana osoba odmah dobiva pristup.",
+        "Odaberite osobu pod <strong>Dodaj osobu…</strong>. Pretražite po imenu sve osobe iz odabranog tima koje možete dodati.",
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podijeljeno sa mnom</strong>; nitko ga ne mora odobriti."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Pošaljite poveznicu",
       "text": [
-        "<strong>Kopiraj poveznicu</strong> u izborniku dokumenta kopira njegovu adresu. <strong>Podijeli poveznicu</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti izbornik za dijeljenje telefona. Primatelj se mora prijaviti i već imati pristup."
+        "<strong>Kopiraj poveznicu</strong> u izborniku dokumenta kopira njegovu adresu. <strong>Podijeli poveznicu</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti izbornik za dijeljenje telefona. Primatelj se mora prijaviti i već imati pristup. Prije lijepljenja poveznice pričekajte potvrdu da je kopirana."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Desnom tipkom kliknite bilo koji dokument ili mapu — ili pritisnite gumb <strong>⋯</strong>, ili ga držite na ekranu osjetljivom na dodir — za njihov izbornik."
       ],
       "items": [
-        "<strong>Preimenuj</strong> (F2) mijenja naziv na mjestu.",
+        "<strong>Preimenuj</strong> (F2) mijenja naziv na mjestu. Ako preimenovanje ne uspije, novi naziv ostaje u polju. Možete pokušati ponovno ili odustati. Mapu možete preimenovati i u njezinim postavkama.",
         "<strong>Premjesti u…</strong> otvara izbornik mapa. Stavke možete i povući na mapu. Ako bi premještanje promijenilo tko ju može vidjeti, Nessie vas obavijesti tko će je vidjeti nakon toga i prvo pita.",
         "<strong>Obriši</strong> pita jednom za jedan dokument ili malu mapu. Brisanje mape s više sadržaja ili više stavki odjednom pita još jednom, jer briše sve unutra za sve. Brisanje se ne može poništiti."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Otvorite dokument u vlastitom prozoru",
       "text": [
-        "U <desktop>Nessie desktop aplikaciji</desktop> otvaranje dokumenta ili datoteke daje mu vlastiti prozor, s nazivom. Ima iste privitke, povijest verzija, komentare i uređivač, bez bočne trake. U pregledniku se dokumenti otvaraju uz vaše mape."
+        "U <desktop>Nessie desktop aplikaciji</desktop> otvaranje dokumenta ili datoteke daje mu vlastiti prozor, s nazivom. Ima iste privitke, povijest verzija, komentare i uređivač, bez bočne trake. U pregledniku se dokumenti otvaraju uz vaše mape. U aplikaciji za računalo otvarajte mape iz glavnog prozora."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "U aplikacijama za telefon otvara se izbornik za dijeljenje u kojem birate kamo spremiti ili poslati datoteku. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
       ],
       "after": [
+        "Ako preuzimanje u pregledniku ne uspije, ostavite datoteku otvorenu i ponovno pritisnite <strong>Preuzmi</strong>.",
         "Aplikacije za telefon odjednom preuzimaju do 60 MiB. Za više upotrijebite preglednik."
       ]
     },

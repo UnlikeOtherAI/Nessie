@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formler og formatering.</strong> Formler, tallformater, skrifter, farger, kanter, frosne rader og kolonner, og flere ark i samme spreadsheet fungerer alle. <strong>Format</strong> viser eller skjuler formateringsverktøylinjen.",
         "<strong>Sorter.</strong> Velg et område og trykk på <strong>Sorter…</strong>. Sorter etter en eller flere kolonner, og hak av for <strong>Data har overskriftsrad</strong> for å beholde overskriftene øverst.",
-        "<strong>Filter.</strong> <strong>Filter</strong> legger til et filter på hver kolonne. Filtrer etter verdiene du krysser av, eller etter en betingelse som <strong>Større enn</strong> eller <strong>Tekst inneholder</strong>. Stripen over rutenettet viser filtrene i bruk; <strong>Fjern alle</strong> fjerner dem. Etter at verdiene endres, sjekker <strong>Bruk på nytt</strong> radene mot filtrene igjen.",
-        "<strong>Finn &amp; erstatt.</strong> Søk i dette arket, alle ark eller et område, med valg for å skille store og små bokstaver, samsvare hele celler, søke i formler eller bruke regulære uttrykk.",
-        "<strong>Fullskjerm.</strong> Fyller vinduet med rutenettet.",
+        "<strong>Filter.</strong> <strong>Filter</strong> legger til et filter på hver kolonne. Filtrer etter verdiene du krysser av, eller etter en betingelse som <strong>Større enn</strong> eller <strong>Tekst inneholder</strong>. Stripen over rutenettet viser filtrene i bruk; <strong>Fjern alle</strong> fjerner dem. Etter at verdiene endres, sjekker <strong>Bruk på nytt</strong> radene mot filtrene igjen. Velg et område med overskriftsraden for det første filteret, eller velg én celle for å bruke hele arket.",
+        "<strong>Finn &amp; erstatt.</strong> Søk i dette arket, alle ark eller et område, med valg for å skille store og små bokstaver, samsvare hele celler, søke i formler eller bruke regulære uttrykk. Du ser hvor mange celler som ble endret, og adressene til opptil tre celler som ikke kunne endres. Velg et område før du åpner søket. Området er det samme når du går fra treff til treff. Erstatt alle behandler opptil 200 treff i celler om gangen. Velg et mindre område hvis det er flere igjen. Søket omfatter også rader med en tom celle i kolonne A. Etter at du har endret søket, må du vente på nye treff før du erstatter tekst.",
+        "<strong>Fullskjerm.</strong> Fyller vinduet med rutenettet. Trykk på den samme knappen eller Esc for å gå tilbake.",
         "<strong>På telefon eller nettbrett.</strong> I appene trykker du på en celle for å velge den, og en gang til for å redigere den. Dra i de runde håndtakene for å velge et område, eller trykk på en overskrift for en hel rad eller kolonne. Mens du skriver en formel, setter et trykk på en celle inn adressen dens. Du endrer bredden på en kolonne ved å velge kolonnen og dra i håndtaket på overskriften.",
         "Når du limer inn et område i mobilappen, tømmer tomme celler de tilsvarende målcellene. Hvis du bare søker i ett ark, fortsetter søket i det neste arket du åpner."
       ]
@@ -85,9 +85,9 @@
         "Et spreadsheet har ingen utkast og ingen Publiser: det du skriver, lagres med en gang. Versjoner er sikkerhetsnettet ditt."
       ],
       "items": [
-        "<strong>Lagre versjon</strong> lagrer en navngitt versjon du kan gå tilbake til.",
-        "Nessie tar også en versjon av seg selv før noe destruktivt, for eksempel sletting av rader, etter noen få stille minutter, og hver 200. redigering. En banner sier hva som skjedde og hvem som gjorde det, med <strong>Gjenopprett</strong> ved siden av.",
-        "<strong>Historikk</strong> lister versjonene. Last ned en av dem som .xlsx, eller gjenopprett en; den nåværende tilstanden lagres først som en versjon, så gjenoppretting aldri mister noe."
+        "<strong>Lagre versjon</strong> lagrer en navngitt versjon du kan gå tilbake til. Hvis lagringen mislykkes, blir navnet du skrev inn, stående. Hvis gjenopprettingen mislykkes, kan du prøve igjen fra varselet eller bekreftelsesvinduet. Navnefeltet er tomt hver gang. Hvis du lar det stå tomt, bruker Nessie et standardnavn på språket ditt.",
+        "Nessie tar også en versjon av seg selv før noe destruktivt, for eksempel sletting av rader, etter noen få stille minutter, og hver 200. redigering. Et varsel viser hva som ble endret, og hvem som gjorde det. Du ser bare knappen <strong>Gjenopprett</strong> hvis du kan redigere regnearket.",
+        "<strong>Historikk</strong> lister versjonene. Last ned en av dem som .xlsx, eller gjenopprett en; den nåværende tilstanden lagres først som en versjon, så gjenoppretting aldri mister noe. Hvis historikken ikke lastes inn, kan du prøve igjen i samme panel."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Trykk på <strong>Eksporter</strong>.",
         "Velg <strong>Excel-arbeidsbok (.xlsx) – alle ark</strong>, eller <strong>CSV (.csv) – ett ark, verdier slik de vises</strong>, og arket.",
-        "Trykk på <strong>Last ned</strong>."
+        "Trykk på <strong>Last ned</strong>. Hvis eksporten mislykkes, er formatet og arket fortsatt valgt."
       ],
       "after": [
         "I Excel-arbeidsboken forblir rader som er skjult av et filter, skjult. Arbeidsboken beholder ikke filterreglene.",

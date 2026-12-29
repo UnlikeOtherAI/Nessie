@@ -12,9 +12,10 @@ import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { TableCard } from '../../src/components/features/tables/card/TableCard'
+import { refreshAfterRowWrites } from '../../src/components/features/tables/api'
 import { installTablesApi, type TablesFixtureSwitches } from './mock-api'
 import { ORG, PROJECT, TABLE_ID, TEAM, USER, VIEW_ID } from './mock-data'
-import { HIDDEN_TABLE } from './mock-transfer'
+import { HIDDEN_TABLE, IMPORT } from './mock-transfer'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -40,6 +41,9 @@ import '../../src/providers/notifications.css'
  *                          description and no saved views
  *   view=<id>              with page=table: a saved view is open (mock-data.ts → VIEW_ID)
  *   bin=some|empty         what Recently deleted holds
+ *   recover=list|bin|both  first read of each selected list fails with HTTP 500
+ *   recover=table|row      first table detail or row read fails with HTTP 500
+ *   recover=view           first saved view update fails with HTTP 503
  *   full=1                 with page=table: Venues holds as many rows as a table may
  *   latency=<ms>           every answer waits this long, as a distant server does
  *   rows=ok|error          with page=table: the grid's rows read, or "That took too long"
@@ -47,6 +51,9 @@ import '../../src/providers/notifications.css'
  *                          what a cell's save meets: saved, someone else changed
  *                          the row first, another row has the value, or it
  *                          does not fit the column
+ *   write=gone|restoreConflict
+ *                          row 1 deleted elsewhere just before Delete, or
+ *                          the first row in Restore would duplicate a value
  *   column=ok|convert|repeats|blanks
  *                          what a column change meets: saved, a type change
  *                          that would empty 38 values, No duplicates while
@@ -69,7 +76,10 @@ import '../../src/providers/notifications.css'
  *   firstImport=1          the team's first import: the database is made first
  *   into=1                 with page=import: the rows go into Venues
  *   upload=1               with page=import: a file is already uploaded (step 2)
+ *   resume=done|retry      with page=import: reopen an existing import, optionally failing its first GET
+ *   previewRetry=first|sheet   refuse the first preview or a chosen workbook sheet, offer a CSV in Documents
  *   history=full           History lists one change of each kind, with Restore
+ *   history=retry          History has two pages and refuses the first read of each
  *   page=card              the table card in a conversation; card=table|view|project|deleted|hidden
  *   project=events|public  the screen is opened from that project's Docs (`/projects/:id/docs/tables…`):
  *                          its list holds only its tables, and new tables start as its own
@@ -92,11 +102,12 @@ const switches: TablesFixtureSwitches = {
   create: pick('create', ['ok', 'preparing', 'unavailable', 'refused'] as const, 'ok'),
   table: pick('table', ['ok', 'deleted', 'missing', 'error'] as const, 'ok'),
   bin: pick('bin', ['some', 'empty'] as const, 'some'),
+  recover: pick('recover', ['none', 'list', 'bin', 'both', 'table', 'row', 'view'] as const, 'none'),
   full: params.get('full') === '1',
   latency: Math.max(0, Number(params.get('latency') ?? 0) || 0),
   grid: {
     rows: pick('rows', ['ok', 'error'] as const, 'ok'),
-    write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid'] as const, 'ok'),
+    write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid', 'gone', 'restoreConflict'] as const, 'ok'),
     column: pick('column', ['ok', 'convert', 'repeats', 'blanks'] as const, 'ok'),
   },
   query: {
@@ -108,11 +119,12 @@ const switches: TablesFixtureSwitches = {
     file: pick('file', ['ok', 'workbook', 'unsupported', 'unreadable', 'tooMany'] as const, 'ok'),
     run: pick('run', ['done', 'skipped', 'failed'] as const, 'done'),
     firstImport: params.get('firstImport') === '1',
-    history: pick('history', ['off', 'full'] as const, 'off'),
+    resume: pick('resume', ['off', 'done', 'retry'] as const, 'off'),
+    previewRetry: pick('previewRetry', ['off', 'first', 'sheet'] as const, 'off'),
+    history: pick('history', ['off', 'full', 'retry'] as const, 'off'),
   },
 }
 const fixture = installTablesApi(switches)
-Object.assign(window, { tablesFixture: fixture })
 
 const tableId = params.get('tableId') === 'plain' ? TABLE_ID.plain : TABLE_ID.venues
 const page = params.get('page') ?? 'list'
@@ -124,6 +136,7 @@ const entry = page === 'table' ? `${base}/${tableId}` : page === 'deleted' ? '/k
   : page === 'import' ? `${base}/import` : page === 'row' ? `${base}/${tableId}/rows/r-1`
     : page === 'card' ? '/card' : base
 const importSearch = new URLSearchParams({
+  ...(switches.transfer.resume !== 'off' ? { import: IMPORT } : {}),
   ...(params.get('into') === '1' ? { into: TABLE_ID.venues } : {}),
   ...(params.get('upload') === '1' ? { upload: '7f000000-0000-4000-8000-000000000001' } : {}),
   ...(params.get('headings') === 'no' ? { headings: 'no' } : {}),
@@ -214,6 +227,10 @@ if (!readTeamContentContext().key) {
 const noAction = () => undefined
 const client = createApiClient({ baseUrl: '', token: 'tables-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+Object.assign(window, { tablesFixture: {
+  ...fixture,
+  refreshVenues: () => refreshAfterRowWrites(queries, TABLE_ID.venues),
+} })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Tables fixture root is missing.')
 const journeyTheme = (window as { __tablesFixtureTheme?: string }).__tablesFixtureTheme

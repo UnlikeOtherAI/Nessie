@@ -9,7 +9,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Admin</strong> → <strong>Model AI</strong>. Semua orang dapat membukanya. Pemilik dan admin organisasi mengubah pengaturan di sana, pemilik dan admin sebuah tim mengubah bagian tim itu, dan semua orang lain membaca apa yang berlaku serta siapa yang harus ditanya.",
-      "Halaman ini memiliki dua tab: <strong>Model</strong> untuk tingkat dan tempat, dan <strong>Suara dan audio</strong> untuk dikte pada perangkat yang sedang Anda gunakan.",
+      "Halaman ini memiliki dua tab: <strong>Model</strong> untuk tingkat dan tempat, dan <strong>Suara dan audio</strong> untuk dikte pada perangkat yang sedang Anda gunakan. Jika lokasi pemrosesan atau tingkat model tidak dimuat, pilih <strong>Coba lagi</strong>.",
       "Untuk memilih tingkat bagi satu agen, buka agen itu dan pergi ke <strong>Model</strong>. Lihat <agentModel>Pilih modelnya</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa banyak ia berpikir. Ketika mereka mengubahnya, agen memakai model baru mulai dari proses berikutnya.",
+      "Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa banyak ia berpikir. Ketika mereka mengubahnya, agen memakai model baru mulai dari proses berikutnya. Saat Anda mengatur tingkat, pembaca layar menyebutkan penyedia setiap model dalam daftar. Di web, sorot nama model lalu ketik kata pencarian. Tekan Esc untuk mempertahankan model saat ini.",
       "Satu agen dapat diatur untuk berpikir lebih banyak atau lebih sedikit daripada tingkatnya. Lihat <thinking>Berpikir</thinking>.",
       "Tingkat yang menampilkan <strong>Tidak tersedia di sini.</strong> tidak dapat dipilih: tidak ada model yang disiapkan untuknya di tempat model tim Anda berjalan, atau admin telah mematikannya."
+    ]
+  },
+  "profiles": {
+    "title": "Profil model",
+    "text": [
+      "Di <strong>Pengguna super</strong> → <strong>Profil model</strong>, pilih <strong>Profil baru</strong>. Beri nama tugas, pilih model, lalu tekan <strong>Buat profil</strong>.",
+      "Jika daftar model gagal dimuat, tekan <strong>Muat ulang model</strong>. Draf Anda tetap tersimpan. Perubahan pada profil yang sudah ada disimpan otomatis. Setelah mencoba menyimpan lagi, pastikan posisi sakelar untuk menawarkan profil sesuai dengan pilihan Anda."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Pekerjaan dengan model organisasi Anda dibayar dengan kredit. Tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama.",
       "Bandingkan tingkat dengan perkiraan di setiap baris: berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit tertentu. Perkiraan ini dihitung dari harga model saat ini, jadi merupakan panduan dan bukan penawaran. Tingkat tanpa harga yang dipublikasikan tidak menampilkan perkiraan.",
-      "Halaman ini tidak mencantumkan harga untuk setiap model. Untuk membeli kredit, memeriksa saldo, atau melihat apa yang ditagihkan, buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>; lihat <billing>Kredit dan penagihan</billing>."
+      "Halaman ini tidak mencantumkan harga untuk setiap model. Untuk membeli kredit, memeriksa saldo, atau melihat apa yang ditagihkan, buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>; lihat <billing>Kredit dan penagihan</billing>.",
+      "Pengguna super dapat memeriksa harga model di <strong>Model dan tingkat</strong> → <strong>Semua model</strong>. Buka baris penyedia yang Anda inginkan.",
+      "Jika penghapusan harga khusus di <strong>Harga model</strong> di web gagal, coba lagi di dialog konfirmasi atau batalkan untuk mempertahankan aturan."
     ],
     "after": [
       "Berjalan di satu wilayah menambah harga, seperti dijelaskan bagian berikutnya. Paket AI milik Anda sendiri, atau model di komputer Anda sendiri, tidak memakai kredit organisasi Anda."

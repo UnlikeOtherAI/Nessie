@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Shorten a long chat message without duplicating it",
+  "changes": [
+    "On web and desktop, Insert first keeps the text you already wrote and adds only as much of a paste as fits. If you typed the whole message, it shortens that draft in place.",
+    "You can now shorten an overlong first message before Nessie creates the conversation."
+  ]
+}

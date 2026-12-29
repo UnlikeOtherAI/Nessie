@@ -3,6 +3,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/",
   "/documents/:spaceId/:pageId",
   "/knowledge-base/pages/:pageId",
+  "/admin/organization",
   "/threads",
   "/unread-messages",
   "/calendar",

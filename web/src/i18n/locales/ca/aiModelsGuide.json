@@ -9,7 +9,7 @@
     "title": "On trobar-ho",
     "items": [
       "<strong>Admin</strong> → <strong>Models d’IA</strong>. Tothom la pot obrir. Els propietaris i administradors de l’organització canvien la configuració allà, els propietaris i administradors d’un equip canvien la part de l’equip, i tothom més llegeix el que s’aplica i a qui ha de demanar-ho.",
-      "La pàgina té dues pestanyes: <strong>Models</strong> per als nivells i els llocs, i <strong>Veu i àudio</strong> per al dictat al dispositiu que fas servir.",
+      "La pàgina té dues pestanyes: <strong>Models</strong> per als nivells i els llocs, i <strong>Veu i àudio</strong> per al dictat al dispositiu que fas servir. Si no es carreguen els llocs on es processen les sol·licituds o els nivells dels models, tria <strong>Torna-ho a provar</strong>.",
       "Per triar un nivell per a un agent, obre’l i ves a <strong>Model</strong>. Consulta <agentModel>Tria’n el model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Les persones que gestionen Nessie trien el model que hi ha darrere de cada nivell i quant pensa. Quan el canvien, els agents fan servir el nou model a partir de la seva propera execució.",
+      "Les persones que gestionen Nessie trien el model que hi ha darrere de cada nivell i quant pensa. Quan el canvien, els agents fan servir el nou model a partir de la seva propera execució. En configurar els nivells, el lector de pantalla anuncia el proveïdor de cada model de la llista. Al web, selecciona el nom del model i escriu què cerques. Prem Esc per mantenir el model actual.",
       "Un agent es pot configurar perquè pensi més o menys que el seu nivell. Consulta <thinking>Pensament</thinking>.",
       "Un nivell que mostra <strong>No ofert aquí.</strong> no es pot triar: no hi ha cap model configurat per a ell on s’executen els models del teu equip, o un administrador l’ha desactivat."
+    ]
+  },
+  "profiles": {
+    "title": "Perfils de models",
+    "text": [
+      "A <strong>Superusuaris</strong> → <strong>Perfils de models</strong>, trieu <strong>Perfil nou</strong>. Poseu un nom a la tasca, seleccioneu un model i premeu <strong>Crea el perfil</strong>.",
+      "Si no es carrega la llista de models, premeu <strong>Torna a carregar els models</strong>. Es conservarà l’esborrany. Els perfils existents es desen automàticament. Després de tornar a provar de desar els canvis, comproveu que l’interruptor per oferir el perfil reflecteixi la vostra tria."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "La feina amb els models de la teva organització es paga amb crèdits. Un nivell més alt costa més per a la mateixa feina.",
       "Compara els nivells per l’estimació de cada fila: quantes respostes o tasques més llargues compra un nombre determinat de crèdits. Es calcula amb els preus actuals dels models, així que és una guia i no un pressupost. Un nivell sense preu publicat no mostra cap estimació.",
-      "La pàgina no enumera els preus de cada model. Per comprar crèdits, comprovar el saldo o veure què s’ha cobrat, obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong>; consulta <billing>Crèdits i facturació</billing>."
+      "La pàgina no enumera els preus de cada model. Per comprar crèdits, comprovar el saldo o veure què s’ha cobrat, obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong>; consulta <billing>Crèdits i facturació</billing>.",
+      "Els superusuaris poden consultar els preus d’un model a <strong>Models i nivells</strong> → <strong>Tots els models</strong>. Obre la fila del proveïdor que vulguis.",
+      "Si no pots eliminar un preu personalitzat a <strong>Preus dels models</strong> al web, torna-ho a provar al diàleg de confirmació o cancel·la per conservar la regla."
     ],
     "after": [
       "Executar en una regió afegeix al preu, com explica la següent secció. Un pla d’IA propi, o un model al teu propi ordinador, no fa servir els crèdits de la teva organització."

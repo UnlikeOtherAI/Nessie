@@ -118,6 +118,8 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           selected={form.selectedModel}
           streaming={form.state.streamingField === 'model'}
           teamAgent={form.teamAgent}
+          unconfirmed={form.unconfirmedModel}
+          unreadLevels={form.unreadLevels}
         />
         <LevelNotes form={form} />
         {form.noTierOffered ? <LevelsDoorway /> : null}

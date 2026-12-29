@@ -56,44 +56,48 @@
   "write": {
     "title": "Écrire des messages et y réagir",
     "steps": [
-      "Ouvrez le canal et saisissez dans la zone de message.",
+      "Ouvrez le canal et saisissez dans la zone de message. Si le message est trop long, vous pouvez garder uniquement la partie qui tient dans la limite autorisée. Relisez-le avant de l’envoyer.",
       "Appuyez sur Entrée pour envoyer, ou appuyez sur <strong>Envoyer le message</strong>. Maj et Entrée ensemble commencent une nouvelle ligne."
     ],
     "items": [
-      "<strong>Mentionner quelqu’un.</strong> Tapez @ et choisissez une personne ou un agent. Utilisez les flèches haut et bas pour parcourir la liste, Entrée ou Tab pour choisir, et Échap pour la fermer. Voir <mention>ce qui se passe lorsqu’ils ne sont pas dans le canal</mention>.",
+      "<strong>Mentionner quelqu’un.</strong> Tapez @ et choisissez une personne ou un agent. Utilisez les flèches haut et bas pour parcourir la liste, Entrée ou Tab pour choisir, et Échap pour la fermer. Voir <mention>ce qui se passe lorsqu’ils ne sont pas dans le canal</mention>. Dès l’envoi d’un message, vous pouvez saisir @ pour choisir qui mentionner dans le suivant. Sur le Web, votre brouillon conserve les mentions choisies même après le rechargement de la page.",
       "<strong>Mentionner un canal.</strong> Tapez # et choisissez un canal.",
-      "<strong>Ajouter des fichiers.</strong> Appuyez sur <strong>Joindre des fichiers</strong>, faites glisser des fichiers dans la conversation ou collez une capture d’écran.",
-      "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer."
+      "<strong>Ajouter des fichiers.</strong> Appuyez sur <strong>Joindre des fichiers</strong>, faites glisser des fichiers dans la conversation ou collez une capture d’écran. Sur le web, si le texte que vous collez est trop long, choisissez Envoyer en fichier. Le texte déjà saisi reste dans le champ du message. Vous pouvez annuler l’envoi du fichier pendant son téléversement. Si la conversation passe en lecture seule pendant le transfert, le fichier ne sera pas envoyé.",
+      "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer. Dans une conversation en lecture seule, vous voyez le nombre de réactions, mais vous ne pouvez ni ajouter ni retirer la vôtre."
     ],
     "after": [
-      "Si un agent que vous mentionnez n’est pas dans le canal, il ne répond pas tant qu’il n’y est pas ajouté. Nessie propose de l’ajouter et de répondre."
+      "Si un agent que vous mentionnez n’est pas dans le canal, il ne répond pas tant qu’il n’y est pas ajouté. Nessie propose de l’ajouter et de répondre. Sur le Web, rouvrez le panneau du même agent dans la même conversation pour terminer un brouillon ou réessayer d’envoyer un message. Lorsque Nessie ajoute le nom de l’agent, les personnes qui portent le même nom ne reçoivent pas de notification. Si vous mentionnez plusieurs agents, ajoutez-les un par un."
     ]
   },
   "change": {
     "title": "Modifier ou supprimer un message",
     "text": [
-      "Placez le pointeur sur un message pour voir ses actions, ou ouvrez son menu sur un écran tactile. Vous pouvez aussi <strong>Copier le message</strong>, <strong>Copier le lien vers le message</strong> et, si vous êtes membre, <strong>Marquer comme non lu</strong>."
+      "Placez le pointeur sur un message pour voir ses actions, ou ouvrez son menu sur un écran tactile. Vous pouvez aussi <strong>Copier le message</strong>, <strong>Copier le lien vers le message</strong> et, si vous êtes membre, <strong>Marquer comme non lu</strong>.",
+      "Si vous marquez un message comme non lu, il le reste à l’arrivée de nouveaux messages tant que la conversation est ouverte.",
+      "Un lien vers un message ouvre la conversation et met le message en surbrillance. Si vous ouvrez un autre lien pendant le chargement, Nessie vous amène au dernier message sélectionné."
     ],
     "steps": [
       "Sur votre propre message, appuyez sur <strong>Modifier le message</strong>.",
-      "Changez le texte et appuyez sur <strong>Enregistrer</strong>. Le message est marqué comme modifié."
+      "Changez le texte et appuyez sur <strong>Enregistrer</strong>. Le message est marqué comme modifié. Sur le Web, l’éditeur reste ouvert si l’enregistrement échoue. Le texte saisi pendant l’enregistrement reste dans votre brouillon."
     ],
     "after": [
       "Pour supprimer votre propre message, appuyez sur <strong>Supprimer le message</strong> et confirmez avec <strong>Supprimer</strong>. Cette action est irréversible, et la conversation indique que le message a été supprimé.",
-      "Les annonces qui demandent une confirmation, les réponses sur les cartes d’agent et les cartes de recherche ne peuvent pas être modifiées. Dans un canal en lecture seule, seules les personnes autorisées à publier des annonces peuvent les modifier ou les supprimer."
+      "Les annonces qui demandent une confirmation, les réponses sur les cartes d’agent et les cartes de recherche ne peuvent pas être modifiées. Dans un canal en lecture seule, seules les personnes autorisées à publier des annonces peuvent les modifier ou les supprimer.",
+      "Si vous perdez le droit de publier, vous ne pouvez plus enregistrer vos modifications. Toute fenêtre de confirmation de suppression ouverte se ferme."
     ]
   },
   "threads": {
     "title": "Répondre dans un fil",
     "steps": [
       "Appuyez sur <strong>Répondre dans le fil</strong> sur un message. Le panneau <strong>Fil</strong> s’ouvre.",
-      "Rédigez votre réponse. Pour l’afficher aussi dans le canal, cochez <strong>Envoyer aussi à</strong> suivi du nom du canal.",
-      "Envoyez la réponse. Une barre sous le premier message indique le nombre de réponses et l’heure de la dernière."
+      "Rédigez votre réponse. Pour l’afficher aussi dans le canal, cochez <strong>Envoyer aussi à</strong> suivi du nom du canal. Votre choix est enregistré avec le brouillon et la case se décoche après l’envoi de la réponse.",
+      "Envoyez la réponse. Une barre sous le premier message indique le nombre de réponses et l’heure de la dernière. Si la remise n’est pas confirmée, réessayez pour envoyer la réponse aux mêmes personnes. Sur le Web, un accusé de réception tardif n’efface pas votre prochain brouillon et ne rouvre pas une discussion que vous avez quittée."
     ],
     "items": [
       "Vous suivez un fil dès que vous y avez écrit le premier message, répondu ou été mentionné.",
-      "Pour voir vos fils ensemble, ouvrez <strong>Boîte de réception</strong> puis <strong>Fils</strong>. Vous pouvez afficher <strong>Non lus uniquement</strong>, appuyer sur <strong>Tout marquer comme lu</strong> ou <strong>Marquer comme lu</strong>, et appuyer sur <strong>Ouvrir le fil</strong>.",
-      "Les fils ne comportent qu’un niveau de réponses. Si le premier message est supprimé, les réponses restent, mais personne ne peut en ajouter.",
+      "Pour voir vos fils ensemble, ouvrez <strong>Boîte de réception</strong> puis <strong>Fils</strong>. Vous pouvez afficher <strong>Non lus uniquement</strong>, appuyer sur <strong>Tout marquer comme lu</strong> ou <strong>Marquer comme lu</strong>, et appuyer sur <strong>Ouvrir le fil</strong>. Si un fil ne se charge pas, vous pouvez réessayer sans quitter la page. Sélectionnez le nombre de réponses précédentes pour ouvrir le fil complet. Sur iOS et Android, si vous lisez toutes les réponses sur un autre appareil, la liste des fils non lus se vide lorsqu’elle s’actualise.",
+      "Si les fils s’affichent mais que les canaux ne se sont pas chargés, choisissez « Réessayer » au-dessus de la liste. Les champs de réponse réapparaîtront là où vous pouvez répondre.",
+      "Les fils ne comportent qu’un niveau de réponses. Si le premier message est supprimé, les réponses restent, mais personne ne peut en ajouter. Pour répondre dans le fil de travail d’un ticket, vous devez avoir le droit de modifier son tableau.",
       "Dans un canal public du projet, ouvrez un nouveau fil pour mettre à jour un ticket sans rapport avec la discussion. Répondez dans le fil d’origine si l’agent a besoin de réponses antérieures qui nécessitent un accès à Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Envoyer un message direct",
     "steps": [
       "Appuyez sur <strong>Créer</strong> et choisissez <strong>Message</strong>. La page <strong>Nouveau message</strong> s’ouvre.",
-      "Dans <strong>À</strong>, recherchez des personnes ou des agents et choisissez-les.",
+      "Dans <strong>À</strong>, recherchez des personnes ou des agents et choisissez-les. Sur le Web, l’avertissement indiquant qu’il manque un destinataire disparaît dès que vous en choisissez un. Votre brouillon est conservé. Si vous ne trouvez aucun résultat, essayez de saisir une partie du nom.",
       "Rédigez votre message et envoyez-le. La conversation apparaît sous <strong>Messages directs</strong>."
     ],
     "items": [
-      "Choisissez une personne pour une conversation en tête-à-tête, plusieurs personnes pour un groupe, ou personne pour une note à vous-même.",
+      "Sur le Web, appuyez sur Tab pour passer à une suggestion, puis sur Entrée pour la sélectionner. Revenez au champ des destinataires pour poursuivre la recherche. Si votre clavier propose plusieurs caractères, validez d’abord le caractère. Appuyez de nouveau sur Entrée pour choisir le destinataire.",
+      "Si vous choisissez un agent dans le menu @, vous ne mentionnez pas aussi une personne du même nom.",
+      "Si la discussion ne s’ouvre pas avant l’envoi, vous pouvez encore modifier le message et les destinataires. Si la liste des destinataires ne se charge pas, vous pouvez réessayer sans perdre votre brouillon.",
+      "Si l’envoi n’est pas confirmé, rouvrez « <strong>Nouveau message</strong> » sur le même appareil et réessayez. Les destinataires restent les mêmes.",
+      "Choisissez une personne pour un échange privé, plusieurs pour un groupe ou votre propre nom pour vous écrire une note. Sur le Web, vous pouvez raccourcir un long brouillon avant de choisir le destinataire.",
       "Les personnes d’un message direct restent les mêmes. Pour en ajouter, créez un canal.",
-      "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant.",
+      "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant. Si un agent change de nom, son nouveau nom apparaît dans votre discussion privée et dans les détails de celle-ci. Les titres que vous avez choisis restent inchangés.",
       "Les <strong>Détails</strong> d’un message direct comportent <strong>Général</strong>, <strong>Personnes</strong> et <strong>Notifications</strong>. Pour lui donner un autre nom, voir <agentChat>travailler avec les agents</agentChat>."
     ]
   },
   "settings": {
     "title": "Modifier les réglages d’un canal",
     "text": [
-      "Appuyez sur <strong>Détails</strong> dans l’en-tête du canal. Tout membre du canal peut modifier ses réglages, comme un propriétaire ou administrateur de l’organisation. Les autres peuvent les consulter. Les modifications s’enregistrent au fur et à mesure."
+      "Appuyez sur <strong>Détails</strong> dans l’en-tête du canal. Tout membre du canal peut modifier ses réglages, comme un propriétaire ou administrateur de l’organisation. Les autres peuvent les consulter. Sur le web, les modifications s’enregistrent automatiquement. Si votre texte ou votre choix n’est pas enregistré, appuyez sur Réessayer. Sur mobile, touchez Enregistrer après avoir modifié le texte."
     ],
     "steps": [
       "Ouvrez <strong>Détails</strong> et restez sur <strong>Général</strong>.",
-      "Modifiez le <strong>Nom</strong>, le <strong>Sujet</strong> ou la <strong>Description</strong>, ou choisissez qui peut voir le canal sous <strong>Qui peut le voir</strong>."
+      "Modifiez le <strong>Nom</strong>, le <strong>Sujet</strong> ou la <strong>Description</strong>, ou choisissez qui peut voir le canal sous <strong>Qui peut le voir</strong>. Sur le web, les modifications des autres apparaissent dans les champs que vous n’avez pas modifiés."
     ],
     "items": [
-      "<strong>Personnes.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste.",
+      "<strong>Personnes.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste. Si la liste ne se charge pas, réessayez sans ressaisir votre recherche.",
       "<strong>Agents.</strong> Un propriétaire ou administrateur de l’organisation ajoute et retire des agents. Les membres peuvent utiliser <strong>Ajouter mon assistant</strong>. Un agent privé ne peut pas rejoindre un canal partagé, et un canal en lecture seule n’accepte aucun agent.",
       "<strong>Notifications.</strong> Les membres peuvent appuyer sur <strong>Mettre cette conversation en sourdine</strong>. Vos appareils restent alors silencieux pour les nouveaux messages, et les mentions de vous atteignent toujours vos alertes. Voir <mute>mettre une conversation en sourdine</mute>.",
       "<strong>Webhooks.</strong> Permettez à un autre système d’écrire dans le canal. Voir <webhooks>webhooks de canal</webhooks>."
@@ -141,10 +149,10 @@
       "Rédigez l’annonce, cochez <strong>Confirmation requise</strong> et envoyez-la."
     ],
     "items": [
-      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message d’administrateur à chaque personne active de l’équipe du canal, sauf les invités et l’auteur. Couper le son du canal ne les désactive pas, et le canal doit rester public.",
-      "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation.",
+      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message d’administrateur à chaque personne active de l’équipe du canal, sauf les invités et l’auteur. Couper le son du canal ne les désactive pas, et le canal doit rester public. Pour protéger le canal, désactivez d’abord les annonces obligatoires. Le canal ne doit contenir aucune annonce nécessitant une confirmation.",
+      "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation. Si l’état de votre confirmation ne s’affiche pas, appuyez sur Réessayer dans l’annonce.",
       "L’auteur et les autres administrateurs des annonces appuient sur <strong>Voir les confirmations</strong> pour voir qui a confirmé, qui l’a vue sans confirmer et qui ne l’a pas vue.",
-      "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>."
+      "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>. Seuls les rappels en file d’envoi sont comptés comme étant en attente."
     ],
     "after": [
       "La liste des personnes invitées à confirmer est figée au moment de la publication, et vous en êtes exclu. Pour un canal partagé, il s’agit de l’organisation ; pour un canal de projet, de l’équipe. Elles n’ont pas besoin de rejoindre le canal."
@@ -161,7 +169,7 @@
       "Choisissez <strong>Réponses des agents</strong>.",
       "Activez <strong>Utiliser Jev dans ce canal</strong>. Jev aide les agents à choisir quand répondre, accuser réception d’un message ou effectuer un suivi.",
       "Écrivez l’essentiel dans <strong>Consignes du canal</strong>.",
-      "Réglez la <strong>Confiance minimale (%)</strong>. En dessous, Nessie ne prend aucune mesure automatique, bien qu’un agent que vous interpellez puisse toujours répondre."
+      "Réglez la <strong>Confiance minimale (%)</strong>. En dessous, Nessie ne prend aucune mesure automatique, bien qu’un agent que vous interpellez puisse toujours répondre. Sur le web, si un champ est invalide, Nessie conserve les paramètres enregistrés jusqu’à ce que vous le corrigiez."
     ],
     "items": [
       "<strong>Accusés de réception.</strong> Choisissez une <strong>Réaction</strong> et décrivez <strong>Quand l’utiliser</strong>. <strong>Ajouter une réaction</strong> en ajoute une autre, jusqu’à 16.",
@@ -169,7 +177,7 @@
       "Pour chaque résultat, réglez <strong>Action suivante</strong> sur <strong>Aucun suivi nécessaire</strong> ou sur un agent à solliciter, et décrivez le <strong>Travail demandé à l’agent</strong>. Au moins un résultat de chaque décision ne doit rien faire. Le canal doit avoir un agent avant que vous puissiez en solliciter un."
     ],
     "after": [
-      "Les réglages s’enregistrent à chaque modification. Désactiver Jev conserve vos choix pour plus tard. Le travail de suivi s’exécute avec les droits de la personne qui a enregistré les réglages en dernier, les approbations s’appliquent toujours, et il s’arrête si cette personne perd l’accès. Votre assistant personnel peut aussi lire et modifier ces réglages pour vous."
+      "Sur le web, les modifications s’enregistrent automatiquement. Sur mobile, saisissez d’abord les consignes et appuyez sur Enregistrer après vos modifications. Désactiver Jev conserve vos choix pour plus tard. Le travail de suivi s’exécute avec les droits de la personne qui a enregistré les réglages en dernier, les approbations s’appliquent toujours, et il s’arrête si cette personne perd l’accès. Votre assistant personnel peut aussi lire et modifier ces réglages pour vous."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Appuyez sur <strong>Rechercher des messages</strong> dans l’en-tête du canal.",
       "Saisissez dans <strong>Rechercher des messages dans ce canal</strong>. Chaque résultat indique l’auteur, l’heure et un extrait du message.",
-      "Appuyez sur un résultat pour y accéder. Appuyez sur Échap pour fermer la recherche."
+      "Sélectionnez un résultat pour ouvrir le message dans la conversation ou le fil de réponses correspondant. Si la recherche échoue, réessayez. Appuyez sur Échap pour fermer la recherche. Sur le Web, si vous changez d’onglet pendant le chargement d’un résultat, il ne s’ouvre pas. Sélectionnez-le à nouveau pour l’ouvrir."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Pour le retirer, appuyez sur <strong>Retirer des favoris</strong>."
     ],
     "after": [
-      "Les favoris vous appartiennent, ainsi qu’à l’équipe dans laquelle vous vous trouvez."
+      "Les favoris vous appartiennent, ainsi qu’à l’équipe dans laquelle vous vous trouvez. Vous pouvez retirer l’étoile dans l’en-tête de la conversation, même si vous l’avez ajoutée depuis le menu ou sur un autre appareil. Une discussion de groupe a sa propre étoile. Si la modification échoue sur iPhone ou iPad, fermez l’alerte et réessayez dans la même conversation. Sur le web, vous pouvez ouvrir la boîte de réception pendant que Nessie retire l’étoile d’une conversation directe."
     ]
   },
   "reminders": {

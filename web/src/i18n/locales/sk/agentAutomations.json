@@ -24,13 +24,13 @@
     "title": "Čo môže agenta prebudiť",
     "items": [
       "<strong>Plán</strong> — raz v určený čas, alebo opakovane, napríklad <strong>Pracovné dni 9:00</strong>, v časovom pásme, ktoré zvolíte.",
-      "<strong>Interval</strong> — každých niekoľko minút, od prvého spustenia, ktoré zvolíte, prípadne až do času <strong>Zastaviť po</strong>.",
+      "<strong>Interval</strong> — každých niekoľko minút, od prvého spustenia, ktoré zvolíte, prípadne až do času <strong>Zastaviť po</strong>. Zadajte celý počet minút, najmenej 1. Keď zmeníte interval, Nessie prepočíta čas ďalšieho spustenia. Úpravou popisu sa tento čas nezmení.",
       "<strong>Udalosť</strong> — keď sa niečo stane v Nessie, napríklad zmena stavu úlohy, dokončenie pracovného postupu, nový komentár na Facebook stránke alebo Instagram účte tímu, alebo keď príjemcovia otvoria newsletter.",
       "<strong>Webhook</strong>: keď iná služba zavolá Nessie pomocou vlastného kľúča tohto spúšťača. Pre dáta od ľudí alebo služieb, ktorým nedôverujete, pozrite <untrusted>Triedenie nedôveryhodného vstupu</untrusted>.",
       "<strong>Zmena tiketu</strong> — keď človek priradí tiket agentovi alebo ho presunie do stĺpca na začatie práce. Každý tiket dostane vlastné vlákno práce. Jeho karta <strong>Úloha</strong> a novinky idú do konverzácie projektu: vlastníka pri súkromnom agentovi alebo toho, kto prácu spustil, pri zdieľanom agentovi.",
       "<strong>Zmena dokumentu</strong> — po uložení projektového dokumentu, ktorý agent sleduje. Zmenu preskúma vo vlákne.",
       "<strong>Prijatý e-mail</strong> — keď príde pošta do schránky: <strong>Skontrolovať e-mail</strong>, <strong>Pripraviť odpoveď</strong> alebo <strong>Odpovedať automaticky</strong>.",
-      "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>."
+      "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>. Spúšťač pre celý tím používa oprávnenia agenta v tíme. Súkromný spúšťač používa vaše oprávnenia."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Otvorte pripojený e-mailový účet. V časti <strong>Akcie priečinkov</strong> vyberte jedného alebo viacerých agentov v položke <strong>Čitatelia doručenej pošty</strong>.",
       "Ak priečinok doručenej pošty preberá akciu, každý vybratý agent číta nové správy, ku ktorým má prístup. Prednosť má akcia nastavená priamo pre priečinok. Vyprázdnením zoznamu obnovíte predvolenú akciu schránky.",
       "V súkromnej schránke vyberá agentov jej vlastník. V zdieľanej schránke ich vyberajú správcovia tímu.",
-      "Automatické odpovede vyžadujú samostatné povolenie. Ak chcete zmeniť agenta pre súkromnú poštu, vypnite automatické odpovede súčasného spúšťača a povoľte ich náhradnému. V časti Klienti prevezmite konverzáciu a odpovedzte sami. Obnovením odpovedí ju vrátite agentovi."
+      "Automatické odpovede vyžadujú samostatné povolenie. Ak chcete zmeniť agenta pre súkromnú poštu, vypnite automatické odpovede súčasného spúšťača a povoľte ich náhradnému. V časti Klienti prevezmite konverzáciu a odpovedzte sami. Obnovením odpovedí ju vrátite agentovi. Ak sa oprávnenie nepodarí overiť, môžete overenie zopakovať bez zmeny oprávnenia."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Zadajte <strong>Názov spúšťača</strong>, napríklad „Kontrola ranného doručenia“, a pri <strong>Typ spúšťača</strong> vyberte <strong>Plán</strong>.",
       "Skontrolujte meno agenta v hornej časti formulára a vyberte <strong>Kanál</strong>, do ktorého zverejňuje.",
       "Pri <strong>Režim plánu</strong> vyberte <strong>Jednorazovo</strong> a čas pri <strong>Spustiť o</strong>, alebo <strong>Cron</strong> pre opakovaný plán.",
-      "Pri opakovanom pláne vyberte jednu možnosť pri <strong>Opakovanie</strong> — <strong>Každú hodinu</strong>, <strong>Denne 9:00</strong>, <strong>Pracovné dni 9:00</strong>, <strong>Týždenne pondelok 9:00</strong> alebo <strong>Mesačne 1. deň 9:00</strong> — a skontrolujte <strong>Časové pásmo</strong>. <strong>Rozšírené</strong> umožňuje akékoľvek iné časovanie. Riadok pod možnosťami hovorí, kedy sa spustí.",
+      "Pri opakovanom pláne vyberte jednu možnosť pri <strong>Opakovanie</strong> — <strong>Každú hodinu</strong>, <strong>Denne 9:00</strong>, <strong>Pracovné dni 9:00</strong>, <strong>Týždenne pondelok 9:00</strong> alebo <strong>Mesačne 1. deň 9:00</strong> — a skontrolujte <strong>Časové pásmo</strong>. <strong>Rozšírené</strong> umožňuje akékoľvek iné časovanie. Riadok pod možnosťami hovorí, kedy sa spustí. Výberom predvoľby nahradíte ručne zadaný časový plán.",
       "Pri kontrole, ktorá zvyčajne nič nenájde, zapnite <strong>Zbaliť tiché behy do jednej stavovej správy</strong>: beh bez nového obsahu upraví jej poslednú správu namiesto pridania novej.",
       "Ak sa plán opakuje a zvolili ste písanie tam, kde ste len vy a agent, plán tam dostane vlastnú konverzáciu a formulár napíše <strong>Správy podľa plánu sa zobrazia v samostatnej konverzácii.</strong> Keď formulár otvoríte z karty <strong>Spúšťače</strong> v inej konverzácii než hlavnej konverzácii agenta, ponúkne aj <strong>Namiesto toho písať do tejto konverzácie</strong>.",
       "Stlačte <strong>Vytvoriť spúšťač</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Spustite, pozastavte alebo opravte spúšťač",
     "items": [
-      "<strong>Spustiť teraz</strong> ho spustí hneď. Stlačte názov spúšťača a otvorí sa jeho stránka, kde sa beh zobrazí pod <strong>Posledné doručenia</strong>.",
-      "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť.",
+      "<strong>Spustiť teraz</strong> ho spustí hneď. Stlačte názov spúšťača a otvorí sa jeho stránka, kde sa beh zobrazí pod <strong>Posledné doručenia</strong>. Kým sa požiadavka spracúva, tlačidlo sa nedá stlačiť znova. Na stránke spúšťača uvidíte výsledok poslednej akcie.",
+      "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť. Ak uložený kanál nie je dostupný, zostane vybratý, kým nevyberiete iný.",
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> zobrazí dokončené spúšťače, ku ktorým máte prístup.",
       "Odstránením spúšťača úloh sa zachová história práce. Ostatné spúšťače s históriou doručení <strong>pozastavte</strong>. Po obnovení otvorte už priradenú úlohu a vedľa spúšťača vyberte „<strong>Spustiť teraz</strong>“. Priradenia počas pozastavenia nespúšťajú prácu automaticky.",

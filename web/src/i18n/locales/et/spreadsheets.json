@@ -49,9 +49,9 @@
       "items": [
         "<strong>Valemid ja vormindus.</strong> Valemid, arvuvormingud, fondid, värvid, ääred, külmutatud read ja veerud ning mitu lehte ühes spreadsheetis töötavad kõik. <strong>Vorming</strong> näitab või peidab vormindustööriistariba.",
         "<strong>Sorteeri.</strong> Vali vahemik ja vajuta <strong>Sorteeri…</strong>. Sorteeri ühe või mitme veeru järgi ning märgi <strong>Andmetel on päisereal</strong>, et pealkirjad jääksid üles.",
-        "<strong>Filter.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreeri märgitud väärtuste või tingimuse järgi, näiteks <strong>Suurem kui</strong> või <strong>Tekst sisaldab</strong>. Ruudustiku kohal olev riba loetleb kasutusel olevad filtrid; <strong>Tühjenda kõik</strong> eemaldab need. Pärast väärtuste muutmist kontrollib <strong>Rakenda uuesti</strong> read filtritega uuesti.",
-        "<strong>Otsi ja asenda.</strong> Otsi seda lehte, kõiki lehti või vahemikku, valikutega sobitada suurtäht, sobitada terved lahtrid, otsida valemite seest või kasutada regulaarseid avaldisi.",
-        "<strong>Täisekraan.</strong> Täidab akna ruudustikuga.",
+        "<strong>Filter.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreeri märgitud väärtuste või tingimuse järgi, näiteks <strong>Suurem kui</strong> või <strong>Tekst sisaldab</strong>. Ruudustiku kohal olev riba loetleb kasutusel olevad filtrid; <strong>Tühjenda kõik</strong> eemaldab need. Pärast väärtuste muutmist kontrollib <strong>Rakenda uuesti</strong> read filtritega uuesti. Esimese filtri jaoks vali vahemik koos päisereaga või kogu lehe kasutamiseks üks lahter.",
+        "<strong>Otsi ja asenda.</strong> Otsi seda lehte, kõiki lehti või vahemikku, valikutega sobitada suurtäht, sobitada terved lahtrid, otsida valemite seest või kasutada regulaarseid avaldisi. Näed muudetud lahtrite arvu ja kuni kolme sellise lahtri aadressi, mida ei saanud muuta. Vali vahemik enne otsingu avamist. Tulemuste vahel liikudes jääb vahemik samaks. „Asenda kõik“ töötleb korraga kuni 200 vastavat lahtrit. Kui vasteid jääb veel, vali väiksem vahemik. Otsing hõlmab ka ridu, kus veeru A lahter on tühi. Kui muudad otsingut, oota enne asendamist uusi vasteid.",
+        "<strong>Täisekraan.</strong> Täidab akna ruudustikuga. Tagasi liikumiseks vajuta sama nuppu või klahvi Esc.",
         "<strong>Telefonis või tahvlis.</strong> Rakendustes puuduta lahtrit, et see valida, ja puuduta uuesti, et seda muuta. Vahemiku valimiseks lohista ümaraid pidemeid või puuduta päist, et valida terve rida või veerg. Valemi kirjutamise ajal lisab lahtri puudutamine selle aadressi. Veeru laiuse muutmiseks vali veerg ja lohista selle päises olevat pidet.",
         "Kui kleebid mobiilirakenduses lahtrivahemiku, kustutavad tühjad lahtrid vastavate sihtlahtrite sisu. Kui otsid ainult ühel lehel, jätkub otsing järgmisena avatud lehel."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheetil ei ole mustandit ega Avalda nuppu: see, mida kirjutad, salvestatakse kohe. Versioonid on sinu turvavõrk."
       ],
       "items": [
-        "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda.",
-        "Nessie võtab versiooni ka ise enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Riba nimetab, mis juhtus ja kes seda tegi, ning selle kõrval on <strong>Taasta</strong>.",
-        "<strong>Ajalugu</strong> loetleb versioonid. Laadi mõni neist alla .xlsx-na või taasta üks; praegune seis salvestatakse enne versioonina, nii et taastamine ei kaota midagi."
+        "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda. Kui salvestamine nurjub, jääb sisestatud nimi alles. Kui taastamine nurjub, proovi teates või kinnitusaknas uuesti. Nimeväli on avamisel alati tühi. Kui jätad selle tühjaks, kasutab Nessie sinu keeles vaikenime.",
+        "Nessie võtab versiooni ka ise enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Teade näitab, mis muutus ja kes muudatuse tegi. Nupp <strong>Taasta</strong> kuvatakse ainult siis, kui saad arvutustabelit muuta.",
+        "<strong>Ajalugu</strong> loetleb versioonid. Laadi mõni neist alla .xlsx-na või taasta üks; praegune seis salvestatakse enne versioonina, nii et taastamine ei kaota midagi. Kui ajalugu ei laadita, proovi samal paneelil uuesti."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Vajuta <strong>Ekspordi</strong>.",
         "Vali <strong>Excel'i töövihik (.xlsx) — kõik lehed</strong> või <strong>CSV (.csv) — üks leht, väärtused nii, nagu need on kuvatud</strong> ja leht.",
-        "Vajuta <strong>Laadi alla</strong>."
+        "Vajuta <strong>Laadi alla</strong>. Kui eksport nurjub, jäävad vorming ja leht valituks."
       ],
       "after": [
         "Exceli töövihikus jäävad filtriga peidetud read peidetuks. Töövihik ei säilita filtrireegleid.",

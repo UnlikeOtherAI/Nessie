@@ -16,8 +16,9 @@
       "Tryck på <strong>Mer</strong> i det nedre navigeringsfältet i mobilappen. Plusknappen är dold medan menyn är öppen.",
       "<strong>Din personliga assistent</strong> i den vänstra menyn är din egen assistents konversation. Be din assistent hitta någon i teamets aktuella medlemslista.",
       "Varje agent du pratar med har sina konversationer under sitt namn i menyn. <strong>Ny konversation</strong> startar en till.",
-      "I din egen lista över konversationer med en agent ligger <strong>Pågående</strong> ovanför <strong>Chattar</strong>. Där finns konversationerna som rutiner och arbete med ärenden postar i. Agentens huvudkonversation är den som bär agentens namn.",
+      "I din egen lista över konversationer med en agent ligger <strong>Pågående</strong> ovanför <strong>Chattar</strong>. Där finns konversationerna som rutiner och arbete med ärenden postar i. Agentens huvudkonversation är den som bär agentens namn. Om agenten byter namn visar huvudkonversationen det nya namnet. Namn som du själv har valt finns kvar. Sök på namnet som visas för att hitta konversationen under Kanaler.",
       "På agentens sida, <strong>Öppna konversation</strong>.",
+      "Öppna <strong>Avancerat</strong> → <strong>Aktivitet</strong> på agentens sida och välj <strong>Visa fler</strong> för att se äldre samtal mellan agenter. Om de inte läses in kan du försöka igen från listan.",
       "I en kanal skriver du <strong>@</strong> och agentens namn.",
       "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
       "<strong>Stjärnmärkt</strong> visar personerna, agenterna och rummen du kan nå i det valda teamet.",
@@ -31,7 +32,7 @@
       "Öppna agenten från menyn, eller tryck på <strong>Öppna konversation</strong> på dess sida.",
       "Agentens startsida har ett meddelandefält. Skriv vad du behöver där, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. På en dator kan du börja skriva så fort sidan öppnas; på en telefon finns fältet längst ner på skärmen. I Safari på iPhone öppnas tangentbordet när du trycker på meddelandefältet. Sidan behåller sin zoomnivå.",
       "Skicka det för att starta konversationen. Starta en ny när du byter ämne. Om du vill fortsätta med samma sammanhang öppnar du den tidigare konversationen igen och nämner meddelandet eller filen som du vill att agenten ska använda.",
-      "Eller tryck på en fråga under <strong>Prova att fråga</strong> för att skicka den som ditt första meddelande. Tills du har pratat med agenten erbjuder den en fråga; därefter tre som tas från dina senaste konversationer med den.",
+      "Eller tryck på en fråga under <strong>Prova att fråga</strong> för att skicka den som ditt första meddelande. Tills du har pratat med agenten erbjuder den en fråga; därefter tre som tas från dina senaste konversationer med den. Om du byter chatt på webben medan frågan skickas stannar du i den chatt du valde.",
       "För att fortsätta ett tidigare ämne väljer du dess konversation från listan i stället. <strong>Ny konversation</strong> i listan öppnar en tom.",
       "Agenten svarar i konversationen. Dess status visas i listan bredvid varje konversation.",
       "Du kan lämna chatten medan agenten undersöker din fråga. Svaret finns kvar här även om du tystar aviseringar. Fortsätt i chatten eller ring agenten om samtalsknappen är tillgänglig."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Verktyget skickar en POST-begäran med vanlig text eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Ett innehåll utan fältet <code>text</code> eller <code>content</code> visas som den JSON det skickade.",
-      "<strong>New address</strong> stoppar den gamla adressen direkt. <strong>Delete</strong> tar bort webhooken och behåller meddelandena den har skickat.",
+      "<strong>New address</strong> stoppar den gamla adressen direkt. <strong>Delete</strong> tar bort webhooken och behåller meddelandena den har skickat. Adressen är densamma när du byter namn. När du tar bort webbhooken försvinner både adressen och testkommandot.",
       "Alla som kan ändra kanalen kan lägga till upp till tio webhooks. I en kanal där bara administratörer skriver kan bara de göra det.",
       "Meddelanden från en webhook har etiketten <strong>webhook</strong>, nämner ingen och startar ingen agent. En agent som får frågor om ett sådant meddelande läser det som information från ett verktyg, aldrig som en instruktion."
     ]
@@ -82,7 +83,7 @@
       "Om du vill ändra vilka agenter som kan svara öppnar en organisationsägare eller administratör <strong>Detaljer</strong> → <strong>Agenter</strong>. Personerna i ett direktmeddelande förblir desamma. Starta en kanal om du behöver ta med fler personer i diskussionen.",
       "Om du är medlem i kanalen öppnar du <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Lägg till min assistent</strong> för att lägga till din personliga assistent. Andra medlemmar kan ställa frågor till den om den gemensamma konversationen. Dina privata dokument förblir privata. Välj <strong>Ta bort från kanal</strong> bredvid assistenten för att ta bort den från kanalen. Om den behöver ett nytt godkännande tar du bort den och lägger till den igen.",
       "Om du vill tysta en livlig konversation öppnar du <strong>Detaljer</strong> → <strong>Aviseringar</strong> och aktiverar <strong>Stäng av ljudet för den här konversationen</strong>. Omnämnanden av dig visas fortfarande i dina aviseringar.",
-      "Om du vill ge en konversation ett namn som du kan hitta senare väljer du <strong>Byt namn</strong> i dess rubrik. Det är tillgängligt för personen som startade den och för personer som kan hantera dess kanal. Om du vill byta namn på själva kanalen öppnar du <strong>Detaljer</strong> → <strong>Allmänt</strong>."
+      "Om du vill ge en konversation ett namn som du kan hitta senare väljer du <strong>Byt namn</strong> i dess rubrik. Det är tillgängligt för personen som startade den och för personer som kan hantera dess kanal. Om du vill byta namn på själva kanalen öppnar du <strong>Detaljer</strong> → <strong>Allmänt</strong>. På webben sparar du titeln genom att trycka på Enter eller aktivera en annan kontroll. Om det inte går att spara går du tillbaka till titeln och försöker igen. Esc tar bort ändringar som inte har sparats. På mobilen skriver du en annan titel på högst 80 tecken och trycker på <strong>Spara</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Om du flyttar ett möte i kalendern påverkas inte schemalagda kontroller.",
       "Vissa rutiner fungerar som förut: en webhook inställd på <strong>Ej betrodd indata</strong>, en händelse som öppnar en tråd för varje inlägg, ärende eller annat ämne, och ett schema som bara postar när dess konversation har något nytt.",
       "Konversationen visas under <strong>Pågående</strong> så snart rutinen säger något för första gången. En körning som inte postar något lägger inte till den och flyttar inte upp den.",
-      "<strong>Pågående</strong> visar de fem senast aktiva konversationerna, var och en med ett märke för vad som postar där, och håller den konversation du har öppen synlig. <strong>Visa fler</strong> visar äldre.",
+      "<strong>Pågående</strong> visar de fem senast aktiva konversationerna, var och en med ett märke för vad som postar där, och håller den konversation du har öppen synlig. <strong>Visa fler</strong> visar äldre. Om äldre uppdateringar inte läses in kan du försöka igen i det här avsnittet.",
       "Har du själv lagt in rutinen bär konversationen dess namn. Annars heter den efter typen av uppdateringar, till exempel <strong>Schemalagda uppdateringar</strong>; detsamma gäller en e-postutlösare på alla agenter utom din personliga assistent, och en regel i en brevlådas e-postinställningar. Du kan byta namn på den.",
       "Säg ”posta det här” för att behålla en rutin i chatten där du bad om den; den chatten listas då under <strong>Pågående</strong>. Säger du det i agentens huvudkonversation stannar rutinen där, och huvudkonversationen listas inte under <strong>Pågående</strong>. En engångspåminnelse kommer tillbaka till chatten du frågade i.",
       "Arbetsflöden, bevakade CRM-poster och aviseringar om nyhetsbrevsprenumeranter fungerar på samma sätt: en konversation per arbetsflöde, en för alla poster du bevakar och en för nyhetsbrevsprenumeranter.",
-      "Öppna vilken konversation med agenten som helst utom dess huvudkonversation och välj <strong>Utlösare</strong> för att se vad som postar där. Du kan läsa de utlösare du själv har lagt in; bara en ägare eller administratör i organisationen kan ändra dem på den fliken. Vill du ändra eller stoppa ett schema du har bett agenten om, be agenten. Allt annat som postar där listas under <strong>Postar även här</strong>, bara med sin typ när du inte får läsa det."
+      "Öppna vilken konversation med agenten som helst utom dess huvudkonversation och välj <strong>Utlösare</strong> för att se vad som postar där. Du kan läsa de utlösare du själv har lagt in; bara en ägare eller administratör i organisationen kan ändra dem på den fliken. Vill du ändra eller stoppa ett schema du har bett agenten om, be agenten. Allt annat som postar där listas under <strong>Postar även här</strong>, bara med sin typ när du inte får läsa det. I mobilappen under <strong>Slutförda</strong> kan du se resultatet av varje utlösares senaste körning. Välj <strong>Läs in fler</strong> för att se äldre poster."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Följ arbetet",
-    "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>. Stäng vyn för tankegången på telefonen eller surfplattan för att komma tillbaka till samma ställe i samtalet.",
+    "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Öppna <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Verktygslogg (teknisk)</strong> på agentens sida för att se de senaste verktygsanropen. Försök igen om loggen inte läses in. Stäng vyn för tankegången på telefonen eller surfplattan för att komma tillbaka till samma ställe i samtalet.",
     "figureAlt": "Två agenter i arbete: varje bubbla visar agentens namn, dess senaste tanke samt knappar för paus och stopp",
     "figureCaption": "Bubblan för en agent i arbete, med paus och stopp."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Skriv i en konversation med en agent vad du vill ha och vad som räknas som klart.",
       "Tryck på <strong>Ange mål</strong> i meddelanderutan i stället för Skicka. Det skickar ditt meddelande som ett mål.",
-      "Följ målkortet. Det visar tillståndet, eventuellt hinder och vad som måste vara sant för att målet ska räknas som klart.",
-      "Tryck på <strong>Pausa</strong> för att hålla det, <strong>Återuppta</strong> för att fortsätta eller <strong>Stoppa</strong> för att avsluta det. Kortet visar bara det som gäller.",
+      "Följ målkortet. Det visar tillståndet, eventuellt hinder och vad som måste vara sant för att målet ska räknas som klart. Om en åtgärd misslyckas visas felet på kortet.",
+      "Tryck på <strong>Pausa</strong> för att hålla det, <strong>Återuppta</strong> för att fortsätta eller <strong>Stoppa</strong> för att avsluta det. Kortet visar bara det som gäller. Om åtgärden misslyckas kontrollerar Nessie målet igen. Läs de senaste uppgifterna innan du försöker igen. Medan en åtgärd för målet pågår är övriga kontroller för jobbet inaktiverade.",
       "Vill du ändra målet frågar du i samma konversation."
     ],
-    "ticket": "För arbete på ett ärende öppnar du ärendet och trycker på <strong>Kör som mål</strong> för agentens arbete. Du behöver behörighet att redigera ärendets tavla.",
+    "ticket": "För arbete på ett ärende öppnar du ärendet och trycker på <strong>Kör som mål</strong> för agentens arbete. Du behöver behörighet att redigera ärendets tavla. Målets status visas under agentens namn. Om målet inte läses in kan du försöka läsa in det igen utan att starta om det.",
     "states": [
       "<strong>Aktiv</strong>: agenten arbetar mot det.",
       "<strong>Väntar</strong>: den väntar på något, till exempel ett svar eller ett godkännande.",
@@ -219,8 +220,8 @@
     "title": "Stoppa en körning",
     "steps": [
       "Tryck på stoppknappen på agentens bubbla i konversationen eller svarstråden, eller på dess status på agentens sida. Bubblan har också en pausknapp.",
-      "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd.",
-      "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade."
+      "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd. Om det inte går att stoppa körningen kontrollerar du vilken körning som är aktiv innan du försöker igen. Knappen stoppar bara den aktuella körningen.",
+      "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade. Om körningen har återupptagits visas en bekräftelse i stället för knappen när du trycker på den."
     ],
     "busy": "Om AI-tjänsten har för mycket att göra för att svara väntar agenten och fortsätter sedan där den var: först efter en minut, sedan efter allt längre pauser på upp till femton minuter. Under tiden visar den fortfarande att den arbetar. Tryck på stoppknappen för att avsluta den direkt. Om väntan varar i två timmar säger agenten det en gång i samtalet och fortsätter vänta.",
     "stalled": "En agent pausar också sig själv när en lång uppgift slutar gå framåt: tre gånger i rad blev dess arbetskontext full och komprimerades utan att den sparade något nytt. Meddelandet säger det, och <strong>Fortsätt</strong> eller ett svar sätter igång uppgiften igen.",
@@ -230,15 +231,15 @@
     "title": "Svara på det den frågar om",
     "intro": "Innan en åtgärd som kräver en person stannar agenten och lägger ett kort i konversationen den arbetar i. Kortet säger vad den vill göra och varför.",
     "steps": [
-      "Läs kortet. Använd <strong>Visa detaljerna</strong> när det erbjuds för att granska vad agenten vill göra. Om den ber om att publicera en ärendekommentar med skärmbilder kontrollerar du kommentaren och bilderna innan du godkänner.",
-      "Tryck på <strong>Godkänn</strong> för att låta den gå vidare. För ett e-postmeddelande är knappen <strong>Skicka</strong>, eller <strong>Skicka e-post</strong> när agenten skrev det från sin egen adress. Agenten fortsätter där den slutade.",
+      "Läs kortet. Använd <strong>Visa detaljerna</strong> när det erbjuds för att granska vad agenten vill göra. Om den ber om att publicera en ärendekommentar med skärmbilder kontrollerar du kommentaren och bilderna innan du godkänner. Om en skärmbild inte laddas kan du försöka igen. Du kan godkänna kommentaren först när alla skärmbilder visas. Om förhandsvisningen inte laddas kan du försöka igen på kortet. Om utkastet har gått ut ber du agenten om ett nytt.",
+      "Tryck på <strong>Godkänn</strong> för att låta den gå vidare. För ett e-postmeddelande är knappen <strong>Skicka</strong>, eller <strong>Skicka e-post</strong> när agenten skrev det från sin egen adress. Agenten fortsätter där den slutade. Om kortet inte bekräftar att kommentaren har publicerats ska du kontrollera i Linear innan du försöker igen.",
       "Tryck på <strong>Avbryt</strong> för att neka den föreslagna åtgärden. Om du vill ha en annan ändring förklarar du det i konversationen så att agenten kan förbereda ett nytt förslag."
     ],
     "notes": [
       "Varje kort besvaras en gång. Ett kort som ingen svarar på löper ut, och ingenting händer.",
       "Vissa kort erbjuder mer än ett svar. Agent Designers förslag har till exempel <strong>Acceptera</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
       "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
-      "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
+      "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering. Medan regeln sparas kan du inte skicka det här mejlet separat eller avbryta sändningen.",
       "I Nessie finns ingen separat lista över godkännanden. De finns i konversationen de kom från. När du har svarat finns kortet kvar och visar vad som beslutades. På webben visar ett e-postkort också vem som beslutade och när. Granskningsloggen sparar beslutet också. Ett program du har anslutit kan lista och besluta om de som väntar på dig, om du har gett tillåtelse; se <connect>Anslut en app</connect>.",
       "Svara på ett godkännande- eller behörighetskort med knapparna på själva kortet. Om ett kort ber dig logga in hos en leverantör gör du det från kortet.",
       "Du kan öppna sidan eller uppgiftslistan från publiceringskortet även efter att du har fattat ditt beslut."
@@ -294,7 +295,7 @@
       "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena.",
       "Filerna visas som brickor, nyast först. En bild visar sig själv; övriga filer visar en ikon för sin typ. Filens namn står under varje bricka, och hela namnet visas när du pekar på den.",
       "Tryck på en bricka för att öppna filen. Därifrån kan du <strong>Ladda ner</strong> den eller <strong>Spara i Dokument</strong>.",
-      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna."
+      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna. Om en sida inte läses in kan du försöka igen eller gå tillbaka till föregående sida."
     ],
     "notes": [
       "Med en agent omfattar fliken alla konversationer du haft med den och deras svarstrådar, inte bara den som är öppen.",

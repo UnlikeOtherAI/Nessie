@@ -6,7 +6,8 @@ import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { installGoogleFixtureSession, runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
+import { installPermissionSession } from '../navigation/lib/permission-session.mjs'
+import { runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/google-permissions')
 await mkdir(screenshots, { recursive: true })
@@ -14,7 +15,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const html = await (await fetch(`${ADMIN_URL}/e2e/google-permissions/index.html`)).text()
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-GB' })
-await installGoogleFixtureSession(context)
+await installPermissionSession(context)
 const errors = []
 const page = await context.newPage()
 page.setDefaultTimeout(60000)
@@ -89,7 +90,13 @@ try {
   assert.deepEqual(await productIcons('.settings-group'), expectedProducts)
   assert.deepEqual(await page.locator('.settings-group svg[data-google-product]').first().boundingBox()
     .then((box) => [box?.width, box?.height]), [20, 20])
-  await page.locator('svg[data-icon="google"]').waitFor()
+  const googleLink = page.getByRole('link', { name: 'Google', exact: true })
+  assert.equal(await googleLink.getAttribute('href'), '/settings/google')
+  assert.equal(await googleLink.getAttribute('aria-current'), 'page')
+  const googleMark = googleLink.locator('svg[aria-hidden="true"][viewBox="0 0 488 512"]')
+  await googleMark.waitFor({ state: 'visible' })
+  const markBox = await googleMark.boundingBox()
+  assert.deepEqual([markBox?.width, markBox?.height], [16, 16])
   await page.screenshot({ path: resolve(screenshots, 'google-desktop.png'), fullPage: true })
   await page.getByRole('button', { name: 'Grant all permissions' }).click()
   await page.waitForURL('**/google-consent-fixture')

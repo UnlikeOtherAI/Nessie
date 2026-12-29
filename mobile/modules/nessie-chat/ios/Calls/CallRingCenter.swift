@@ -17,7 +17,8 @@ final class CallRingCenter: ObservableObject {
   /// The call on screen, and what to say about it.
   @Published private(set) var call: IncomingCall?
   @Published private(set) var presentation: CallRingPresentation = .ringing
-  @Published private(set) var pending = false
+  @Published private var answering: (callID: String, request: UUID)?
+  var pending: Bool { answering != nil }
   /// The tone could not be played. The screen still shows the call.
   @Published private(set) var toneFailed = false
 
@@ -28,7 +29,6 @@ final class CallRingCenter: ObservableObject {
   private var dismissed: Set<String> = []
   private var deepLinked: IncomingCall?
   private var presented: (call: IncomingCall, presentation: CallRingPresentation)?
-  private var verifiedSoundCallID: String?
   private var quietHours: [String: ChatValue] = [:]
   /// A call a push tap named before any session could read it.
   private var waiting: IncomingCall.Signal?
@@ -112,43 +112,38 @@ final class CallRingCenter: ObservableObject {
 
   // MARK: Answering
 
-  func accept() {
-    guard let target = call, !pending else { return }
-    join()
-    guard let api = session(for: target) else {
-      show(target, .retry)
-      return
-    }
-    pending = true
-    Task { [weak self] in
-      guard let self else { return }
-      defer { self.pending = false }
-      do {
-        let answer = try await api.get("/api/v1/messaging/calls/" + target.callID + "/accept", "POST", [:])
-        guard api.isActive, !Task.isCancelled else { return }
-        self.show(target, .answer(answer["code"].text))
-      } catch where !Task.isCancelled && api.isActive {
-        self.show(target, .answer((error as? ChatFailure)?.code ?? "retry"))
-      } catch {}
-    }
-  }
+  func accept() { answer(declining: false) }
+  func decline() { answer(declining: true) }
 
-  func decline() {
+  private func answer(declining: Bool) {
     guard let target = call, !pending else { return }
+    if !declining, presentation == .ringing { join() }
     guard let api = session(for: target) else {
-      show(target, .retry)
+      show(target, .failure(nil, declining: declining))
       return
     }
-    pending = true
+    let request = UUID()
+    answering = (target.callID, request)
+    updateSound()
     Task { [weak self] in
       guard let self else { return }
-      defer { self.pending = false }
+      defer {
+        if self.answering?.request == request {
+          self.answering = nil
+          self.updateSound()
+        }
+      }
       do {
-        _ = try await api.get("/api/v1/messaging/calls/" + target.callID + "/decline", "POST", [:])
-        guard api.isActive, !Task.isCancelled else { return }
-        self.close()
-      } catch where !Task.isCancelled && api.isActive {
-        self.show(target, .answer((error as? ChatFailure)?.code ?? "retry"))
+        let action = declining ? "/decline" : "/accept"
+        let response = try await api.get("/api/v1/messaging/calls/" + target.callID + action, "POST", [:])
+        guard api.isActive, !Task.isCancelled, self.answering?.request == request else { return }
+        if declining {
+          if self.call?.callID == target.callID { self.close() }
+        } else {
+          self.show(target, .answer(response["code"].text))
+        }
+      } catch where !Task.isCancelled && api.isActive && self.answering?.request == request {
+        self.show(target, .failure((error as? ChatFailure)?.code, declining: declining))
       } catch {}
     }
   }
@@ -161,10 +156,12 @@ final class CallRingCenter: ObservableObject {
 
   /// Closes the screen. A call still ringing will not ring again in this visit.
   func close() {
-    if let call { dismissed.insert(call.callID) }
-    deepLinked = nil
-    presented = nil
-    verifiedSoundCallID = nil
+    if let call {
+      dismissed.insert(call.callID)
+      if deepLinked?.callID == call.callID { deepLinked = nil }
+      if presented?.call.callID == call.callID { presented = nil }
+    }
+    answering = nil
     refresh()
   }
 
@@ -180,9 +177,9 @@ final class CallRingCenter: ObservableObject {
     guard log.admits(eventID: id, scope: scope) else { return }
     if name == "call.invite.updated", value["userId"].text == api.userID,
        Self.terminalInvites.contains(value["state"].text) {
-      end(value["callId"].text, revision: value["revision"].count)
+      log.end(value["callId"].text, revision: value["revision"].count)
     } else if name == "call.updated", Self.terminalCalls.contains(value["status"].text) {
-      end(value["callId"].text, revision: value["revision"].count)
+      log.end(value["callId"].text, revision: value["revision"].count, meetingEnded: true)
     } else { return }
     refresh()
     NotificationCenter.default.post(name: Self.roomCallChanged, object: value["channelId"].text)
@@ -191,13 +188,12 @@ final class CallRingCenter: ObservableObject {
   /// Delivery is only a hint. Every ring, a replayed one too, is read again through this recipient's
   /// session. A read that fails is asked twice more before it is given up.
   private func ring(_ signal: IncomingCall.Signal, api: ChatAPI, attempt: Int) async {
-    guard api.isActive, log.tombstones[signal.callID].map({ signal.revision > $0 }) ?? true else { return }
+    guard api.isActive, log.tombstones[signal.callID].map({ signal.revision > $0.revision }) ?? true else { return }
     do {
       let record = try await api.get("/api/v1/messaging/channels/" + signal.channelID + "/call")
       guard api.isActive, !Task.isCancelled, record.isObject else { return }
       if let call = IncomingCall(record: record, signal: signal, me: api.userID, now: Date(), source: api.owner) {
         log.arrive(call, now: Date())
-        verifiedSoundCallID = call.callID
         readQuietHours(call.source)
         refresh()
       }
@@ -205,13 +201,6 @@ final class CallRingCenter: ObservableObject {
       do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
       await ring(signal, api: api, attempt: attempt + 1)
     } catch {}
-  }
-
-  /// The call ended for this person: cancelled, or answered somewhere else.
-  private func end(_ callID: String, revision: Int) {
-    log.end(callID, revision: revision)
-    if presented == nil, deepLinked?.callID == callID { deepLinked = nil }
-    if verifiedSoundCallID == callID { verifiedSoundCallID = nil }
   }
 
   private func show(_ call: IncomingCall, _ answer: CallRingPresentation) {
@@ -251,12 +240,15 @@ final class CallRingCenter: ObservableObject {
 
   private func refresh() {
     now = Date()
+    if let linked = deepLinked, !log.isLive(linked, at: now) { deepLinked = nil }
+    if let response = presented {
+      let retry = response.presentation == .retry || response.presentation == .retryDecline
+      if log.meetingHasEnded(response.call) || (retry && !log.isLive(response.call, at: now)) { presented = nil }
+    }
     let current = log.live(at: now).first { !dismissed.contains($0.callID) }
     let shown = presented?.call ?? deepLinked ?? current
-    if call != shown {
-      call = shown
-      pending = false
-    }
+    if let shown, let answering, shown.callID != answering.callID { self.answering = nil }
+    if call != shown { call = shown }
     presentation = presented?.presentation ?? .ringing
     updateClock()
     updateSound()
@@ -264,7 +256,7 @@ final class CallRingCenter: ObservableObject {
   }
 
   private func updateClock() {
-    let tracking = !log.calls.isEmpty || deepLinked != nil || presented != nil
+    let tracking = !log.live(at: now).isEmpty || deepLinked != nil || presented != nil
     if tracking, clock == nil {
       clock = Task { [weak self] in
         while !Task.isCancelled {
@@ -283,8 +275,8 @@ final class CallRingCenter: ObservableObject {
     let focused = PhoneStackHost.current?.palette.focused == true
     let hours = call.flatMap { quietHours[$0.source] } ?? .null
     let muted = focused || CallRingTime.withinQuietHours(hours, now: now)
-    let ringing = call.map { presentation == .ringing && verifiedSoundCallID == $0.callID } ?? false
-    sound.setPlaying(ringing && !muted)
+    let ringing = call.map { presentation == .ringing && log.canRing($0, at: now) } ?? false
+    sound.setPlaying(ringing && !pending && !muted)
     let failed = sound.problem != nil
     if toneFailed != failed { toneFailed = failed }
   }

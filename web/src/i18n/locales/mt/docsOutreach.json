@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> jelenka kull batch, b’<strong>Batch ġdid</strong> fuq nett.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Mudelli</strong> iżomm kliem li t-tim tiegħek jerġa’ juża.",
       "Iftaħ lista ta’ kuntatti taħt <strong>Kuntatti</strong> u agħfas <strong>Ibgħat messaġġ lil din il-lista…</strong> biex tibda batch għaliha. Fuq skrin dejjaq, hija taħt <strong>Aktar</strong>.",
-      "<strong>Clients</strong> › <strong>Outbox</strong> jinsab fuq l-Inbox: <strong>Biex tirrevedi</strong>, <strong>Skedat</strong>, <strong>Mal-aġent</strong>, <strong>Mibgħut</strong> u <strong>Mhux se jintbagħtu</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> jinsab fuq l-Inbox: <strong>Biex tirrevedi</strong>, <strong>Skedat</strong>, <strong>Mal-aġent</strong>, <strong>Mibgħut</strong> u <strong>Mhux se jintbagħtu</strong>. Kull lista vojta tispjega liema messaġġi se jidhru fiha.",
       "Meta aġent ikun ħejja messaġġi, il-kartuna tiegħu fil-konversazzjoni tiegħek għandha <strong>Irrevedi fl-Outbox</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Mur għal <strong>Clients</strong> › <strong>Outreach</strong> u agħfas <strong>Batch ġdid</strong>.",
       "Agħtih <strong>Isem</strong>. It-tim tiegħek biss jarah.",
-      "Taħt <strong>Ibgħat minn</strong>, agħżel il-kanal, u taħt <strong>Lil</strong>, il-lista ta’ kuntatti.",
+      "Taħt <strong>Ibgħat minn</strong>, agħżel il-kanal, u taħt <strong>Lil</strong>, il-lista ta’ kuntatti. Jekk il-kanali, il-listi jew il-mudelli ma jitgħabbewx, erġa’ pprova fil-formola. Dak li daħħalt jibqa’ hemm.",
       "Agħżel il-<strong>Skop</strong>. <strong>Marketing</strong> jilħaq biss lin-nies li l-kunsens tal-marketing tagħhom huwa kkonfermat. <strong>Servizz</strong> huwa għal xi ħaġa li n-nies għandhom bżonn jafu, bħal għeluq, u qatt ma jilħaq lil min wieġeb STOP.",
       "Agħżel mudell, jew agħżel <strong>Ikteb il-messaġġ tiegħi</strong>. Email teħtieġ ukoll <strong>Suġġett</strong>. Żid qasam bħal isem biex tippersonalizza l-messaġġ. Persuna nieqsa qasam meħtieġ titħalla barra.",
       "Agħfas <strong>Oħloq abbozz</strong>. Il-paġna tal-batch tinfetaħ u tissejvja kull bidla hekk kif tagħmilha.",
@@ -39,7 +39,8 @@
       "Agħfas <strong>Ibgħat lil … persuna</strong>, jew <strong>Skeda għal … persuna</strong> jekk għażilt ħin."
     ],
     "after": [
-      "Il-messaġġi joħorġu ftit kull minuta, u tista’ titlaq mill-paġna. Kull wieħed huwa konversazzjoni normali, għalhekk tweġiba timmerġa fl-inbox tal-Clients, immarkata bil-batch li ġiet minnu."
+      "Il-messaġġi joħorġu ftit kull minuta, u tista’ titlaq mill-paġna. Kull wieħed huwa konversazzjoni normali, għalhekk tweġiba timmerġa fl-inbox tal-Clients, immarkata bil-batch li ġiet minnu.",
+      "Fuq il-web, jekk xi ħadd ieħor jeditja l-abbozz, iċċekkja l-aħħar verżjoni qabel terġa’ tipprova ssalva l-bidla tiegħek."
     ],
     "figure": {
       "alt": "Id-djalogu Irrevedi u ibgħat għal batch, b’il-kanal tiegħu, ir-riċevituri, dawk li tħallew barra u messaġġ kampjun f’kull lingwa.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Segwi batch waqt li jintbagħat",
     "text": [
-      "Iftaħ il-batch minn <strong>Batches</strong>. Il-paġna tgħodd dak li nbagħat, wieġeb, falla, ma nbagħatx u ma ġiex ikkonfermat, u <strong>Riċevituri</strong> jelenka kull persuna b’dak li ġara. <strong>Uri r-riċevituri</strong> jiddaqqas il-lista, u ringiela tiftaħ il-konversazzjoni ta’ dik il-persuna.",
+      "Iftaħ il-batch minn <strong>Batches</strong>. Il-paġna tgħodd dak li nbagħat, wieġeb, falla, ma nbagħatx u ma ġiex ikkonfermat, u <strong>Riċevituri</strong> jelenka kull persuna b’dak li ġara. <strong>Uri r-riċevituri</strong> jiddaqqas il-lista, u ringiela tiftaħ il-konversazzjoni ta’ dik il-persuna. Fuq il-web, ir-riżultati ta’ qabel jisparixxu malli tibda tfittxija ġdida jew tibdel filtru.",
       "Jekk jispiċċa l-kreditu tal-SMS, uża <strong>Żid kreditu</strong> u agħfas <strong>Kompli</strong>. Jekk il-mittent oriġinali tilef l-aċċess, xi ħadd li jista’ jibgħat mill-kanal jista’ jagħfas <strong>Kompli</strong>. Il-paġna turi l-ħin tat-tentattiv mill-ġdid meta l-fornitur jitlob lil Nessie tnaqqas il-veloċità jew il-kanal ma jkunx disponibbli temporanjament.",
       "Biex twaqqaf lott li diġà qed joħroġ, agħżel <strong>Aktar</strong> › <strong>Waqqaf il-bgħit</strong>. Messaġġi li diġà ngħataw lill-fornitur xorta jistgħu jispiċċaw. Biex twaqqaf lott skedat qabel jibda, agħżel <strong>Aktar</strong> › <strong>Ikkanċella l-lott</strong>. Oħloq lott ġdid jekk trid tibgħat kliem differenti."
     ]
@@ -83,10 +84,12 @@
       "Iftaħ messaġġ. Il-messaġġ jiġi l-ewwel, b’min hu għalih u min jibagħtu. Taħtu, <strong>Għala dan il-messaġġ</strong> juri għaliex l-aġent għażel lilhom, x’sab u l-evidenza.",
       "Lest b’parti mir-raġunament? Agħfas l-intestatura tagħha biex tagħlaqha. Tibqa’ magħluqa għal kull messaġġ li tiftaħ fuq dan it-tagħmir; agħfasha għal darb’oħra biex tiftaħha.",
       "F’email, agħżel f’<strong>Minn</strong> kaxxa tal-posta konnessa li għandek permess tibgħat minnha. Ibdel jew żid indirizzi f’<strong>Sa</strong> u agħfas <strong>Cc</strong> biex tibgħat kopja lil ħaddieħor. Ifred l-indirizzi bil-virgoli. Hawn tista’ tagħżel il-kaxxa tal-posta privata tiegħek. Inti biss tista’ tibgħat messaġġi minnha. Meta titlob abbozzi, tista’ tispeċifika l-indirizz elettroniku privat tiegħek bħala l-indirizz tal-mittent. Meta tibgħat abbozz lura lill-aġent biex jirrevedih, iżomm l-indirizz li għażilt.",
-      "Editja s-suġġett jew it-test jekk trid. <strong>Erġa’ lura l-modifiki tiegħi</strong> iqiegħed lura l-verżjoni tal-aġent.",
+      "Editja s-suġġett jew it-test jekk trid. <strong>Erġa’ lura l-modifiki tiegħi</strong> iqiegħed lura l-verżjoni tal-aġent. “Ibgħat kollox” jaqbeż l-abbozzi b’bidliet li għadhom ma ġewx issejvjati. It-twissija tisparixxi meta l-oqsma kollha jaqblu mal-verżjoni ssejvjata.",
       "Agħfas <strong>Ibgħat email</strong> jew <strong>Ibgħat test</strong>, jew <strong>Skeda…</strong> biex tibgħatu aktar tard. Il-messaġġ li jmiss jinfetaħ."
     ],
     "after": [
+      "Agħfas × ħdejn “Għadhom ma ntbagħtux” biex terġa’ tara t-tabs kollha fil-Kaxxa tal-ħruġ.",
+      "Qabel tagħżel “Ibgħat kollox”, tella’ l-messaġġi l-oħra li trid tinkludi. Tista’ tikkonferma sa 500 messaġġ f’daqqa. Nessie jaqbeż dawk li jinbidlu wara li tinfetaħ it-tieqa tal-konferma.",
       "Fuq it-telefon il-messaġġ jimla l-iskrin kollu, bil-firma taħt it-test, u dak li tikteb jiġi mfaddal waħdu. Agħfas indirizz biex turi <strong>Cc</strong>. Agħfas it-test għall-format u l-allegati, li jidhru fuq it-tastiera. L-ajruplan tal-karta fuq nett jibgħat il-messaġġ; jekk ma tistax tibgħat mill-indirizz tiegħu, l-ewwel joffrilek dak tiegħek. <strong>Aktar</strong> fih <strong>Skeda…</strong>, <strong>Ibgħat lura lill-aġent…</strong>, <strong>It-traċċar tal-ftuħ</strong>, <strong>Storja tar-reviżjonijiet</strong>, <strong>Għala dan il-messaġġ</strong> u <strong>Tibgħatx</strong>.",
       "F’Kaxxa tal-ħruġ → Mibgħuta, iffiltra l-emails skont ir-riżultat. Il-konversazzjonijiet tal-kuntatt juru l-emails irritornati u r-raġuni.",
       "It-traċċar tal-ftuħ ikun mixgħul awtomatikament. Itfih ħdejn it-titlu tal-messaġġ għal email waħda jew fis-settings tal-klijenti għat-tim kollu. Fil-messaġġi mibgħuta tara meta ttellgħet l-immaġni. L-app tal-posta tista’ ttellagħha awtomatikament.",

@@ -7,6 +7,16 @@ import org.junit.Test
 
 class CalendarSchedulingTest {
     @Test
+    fun onlyExplicitMeetingAccessOrAGuidedRefusalIsValid() {
+        assertNull(MeetingAccess(null).refusal)
+        assertEquals("no_provider", MeetingAccess("no_provider").refusal)
+        for (reason in listOf("not_connected", "needs_permission", "needs_reauthorization", "ambiguous")) {
+            assertEquals(reason, MeetingAccess(reason).refusal)
+        }
+        assertTrue(runCatching { MeetingAccess("connected") }.isFailure)
+    }
+
+    @Test
     fun distinguishesExplicitRejectionsFromUncertainMeetingOutcomes() {
         assertTrue(meetingWasRejected("HTTP_400", "VALIDATION_ERROR"))
         assertTrue(meetingWasRejected("HTTP_409", "CALENDAR_NOT_WRITABLE"))

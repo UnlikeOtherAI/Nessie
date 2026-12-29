@@ -1,6 +1,7 @@
 {
   "title": "Réponses automatiques",
   "loading": "Chargement de l’autorisation…",
+  "readFailed": "Impossible de vérifier l’autorisation.",
   "failed": "L’autorisation n’a pas pu être vérifiée ou enregistrée. Réessayez.",
   "project": "Informations du projet",
   "noProject": "Aucune information supplémentaire du projet",

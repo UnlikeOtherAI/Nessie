@@ -3,11 +3,20 @@ import test from 'node:test'
 
 import type { TableColumn } from '@nessie/schemas'
 import {
-  copyText, editText, formatCell, normaliseFigure, parseCellInput, parseDay, parseInstant, withUnit,
+  copyText, editText, formatCell, normaliseFigure, parseCellInput, parseDay, parseInstant, tableEditBase, withUnit,
 } from '../src/components/features/tables/grid/cell-format'
 import { columnType, typeStorage, COLUMN_TYPES } from '../src/components/features/tables/grid/column-types'
 
 const yesNo = { yes: 'Yes', no: 'No' }
+
+test('a live read cannot grant an open editor permission to overwrite a newer version', () => {
+  const original = { id: 'r1', version: 3, values: { name: 'Old' } }
+  const latest = { id: 'r1', version: 4, values: { name: 'Theirs' } }
+  assert.equal(tableEditBase(original, latest, 'name', 'Mine'), original)
+  assert.equal(tableEditBase(original, latest, 'name', 'Old'), null)
+  assert.equal(tableEditBase(original, latest, 'name', 'Theirs'), null)
+  assert.equal(tableEditBase(original, { ...latest, id: 'r2' }, 'name', 'Mine'), null)
+})
 
 let position = 0
 const column = (

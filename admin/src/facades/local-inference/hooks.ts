@@ -81,7 +81,8 @@ export const usePersonalConnectionModel = () =>
     waitForInvalidation: true,
     invalidate: [localInferenceKeys.all, agentKeys.all],
     mutationFn: (api, { hostId, ...body }) => api.put(`/api/v1/inference/local/hosts/${hostId}/chatgpt-model`, body),
-    onError: (_err, _vars, { queryClient }) => {
-      void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all })
-    },
+    // The next selection must use the new catalogue and expectedRevision.
+    // Keep the picker pending until the host read settles, including after a conflict.
+    onError: (_err, _vars, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
   })

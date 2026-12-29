@@ -132,7 +132,7 @@
     "firstBody": "When you ask an agent to prepare messages rather than send them — an introduction to every pub it finds, say — each one waits here with the agent's reasons and evidence. Nothing goes out until you press Send or schedule it.",
     "to_review": "Every message has been answered. New ones appear here as agents prepare them.",
     "with_agent": "No messages are with an agent. One you send back with a note waits here until the agent rewrites it.",
-    "sent": "Nothing has been sent from the Outbox yet.",
+    "sent": "No sent messages in this list.",
     "skipped": "No messages here. One you choose not to send waits here, so you can change your mind.",
     "scheduled": "Nothing is scheduled. A message you schedule waits here until it goes.",
     "mine": "No messages for you in this list."
@@ -295,7 +295,7 @@
     "confirm": "Send all",
     "confirmTitle_one": "Send {{count}} message?",
     "confirmTitle_other": "Send {{count}} messages?",
-    "confirmBody": "Messages are sent in paced batches to protect your mailbox reputation.",
+    "confirmBody": "Only saved messages in the loaded list count. Nessie sends them in batches and skips any that change after this window opens.",
     "started_one": "Sending {{count}} message.",
     "started_other": "Sending {{count}} messages in paced batches.",
     "startedWithSkipped": "Sending {{queued}} messages in paced batches ({{skipped}} skipped).",

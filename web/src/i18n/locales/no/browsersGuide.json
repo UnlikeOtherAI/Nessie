@@ -17,7 +17,7 @@
       "Hver Mac eller Windows-PC der du er logget inn i Nessie, og hver Kelpie-nettleser som er logget inn med kontoen din, står på listen. Bare du kan se listen."
     ],
     "steps": [
-      "Åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong>. Under <strong>Velg en nettleser</strong> kan du også trykke på <strong>Administrer nettleserne dine</strong>.",
+      "Åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong>. Under <strong>Velg en nettleser</strong> kan du også trykke på <strong>Administrer nettleserne dine</strong>. Hvis nettleserlisten eller aktiviteten ikke lastes inn, velger du <strong>Prøv igjen</strong>. Listen oppdateres uten at handlinger gjentas.",
       "Under <strong>Dine nettlesere</strong> trykker du på <strong>Koble fra</strong> ved siden av en nettleser du ikke lenger vil at Nessie skal bruke, og bekrefter. Den slutter å ta imot oppdrag fra Nessie, og arbeid som allerede kjører der, blir stoppet.",
       "For å la den jobbe igjen, trykk på <strong>Tillat tilkobling</strong>. Den vises som frakoblet til datamaskinen kobler til igjen.",
       "Under <strong>Din nettleseraktivitet</strong> ser du hva nettleserne dine har gjort i teamet du er i, og du kan trykke på <strong>Stopp</strong> ved siden av arbeid som fortsatt pågår."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Før du bruker nettleseren i skyen",
     "steps": [
-      "En superbruker i Nessie-installasjonen setter opp den delte Browserbase-kontoen under <strong>Superbrukere → Skybrowsere</strong>. Nessie står for den kontoen, så du trenger ikke koble til en egen og trenger ingen API-nøkkel. Sjekk forhåndsbetalt saldo under <strong>Kreditter og betaling</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedlige abonnementet.",
+      "En superbruker i Nessie-installasjonen setter opp den delte Browserbase-kontoen under <strong>Superbrukere → Skybrowsere</strong>. Nessie står for den kontoen, så du trenger ikke koble til en egen og trenger ingen API-nøkkel. Sjekk forhåndsbetalt saldo under <strong>Kreditter og betaling</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedlige abonnementet. Skjemaet for superbrukere viser om API-nøkkelen eller prosjekt-ID-en mangler.",
       "Hvis nettleseren sier at faktureringen krever oppfølging, velger du <strong>Åpne fakturering</strong> eller kontakter administratoren i organisasjonen din.",
       "Slå på <strong>Nettleser</strong> under agentens <strong>Avansert</strong> → <strong>Tilgang</strong> for å tillate betalt surfing i skynettleser.",
       "Logg inn én gang på kontoene agenten skal bruke, slik som beskrevet under <signIn>Innlogginger og passord</signIn>."

@@ -27,11 +27,8 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
   const conversations = conversationsFor(draft.receiver?.agentId ?? '')
   const conversationId = conversations.some((channel) => channel.id === draft.receiver?.channelId)
     ? draft.receiver?.channelId : ''
-  return (
-    <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
-      event.preventDefault()
-      create()
-    }}>
+  const fields = (
+    <>
       {receiverOnly ? null : <>
         <Section title={t('form.work')}>
           <div className="grid gap-4">
@@ -86,7 +83,7 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
               <Input max={32} min={1} onChange={(event) => type({ maxParallelRequests: Number(event.target.value) })}
                 type="number" value={draft.maxParallelRequests ?? 1} />
             </FormField>
-            <FormField help={t('form.maxAttemptsHelp')} label={t('form.maxAttempts')}>
+            <FormField error={errorFor('maxAttempts')} help={t('form.maxAttemptsHelp')} label={t('form.maxAttempts')}>
               <Input max={10} min={1} onChange={(event) => type({ maxAttempts: Number(event.target.value) })}
                 type="number" value={draft.maxAttempts ?? 3} />
             </FormField>
@@ -130,7 +127,7 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
           </QueryState>
           {draft.receiver ? <>
             <QueryState errorLabel={t('form.conversationsError')} loadingLabel={t('form.conversationsLoading')} query={channels}>
-              {() => <FormField label={t('form.receiverConversation')} required
+              {() => <FormField error={errorFor('receiver.channelId')} label={t('form.receiverConversation')} required
                 help={conversations.length ? undefined : t('form.noEligibleConversation')}>
                 <Select onChange={(event) => {
                   patch({ receiver: { ...draft.receiver!, channelId: event.target.value } })
@@ -142,7 +139,7 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
                 </Select>
               </FormField>}
             </QueryState>
-            <FormField label={t('form.receiverInstructions')} required>
+            <FormField error={errorFor('receiver.instructions')} label={t('form.receiverInstructions')} required>
               <Textarea onChange={(event) => {
                 type({ receiver: { ...draft.receiver!, instructions: event.target.value } })
               }}
@@ -152,6 +149,16 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
           <FormError>{errorFor('receiver')}</FormError>
         </div>
       </Section>
+    </>
+  )
+  return (
+    <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
+      event.preventDefault()
+      create()
+    }}>
+      {saveAsItChanges ? fields : (
+        <fieldset className="grid min-w-0 gap-8" disabled={submit.isPending}>{fields}</fieldset>
+      )}
       {saveAsItChanges ? (
         <SaveStatus error={refusal?.formError ?? null} onRetry={writes.retry} state={writes.state} />
       ) : (

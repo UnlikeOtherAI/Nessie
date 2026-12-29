@@ -29,6 +29,7 @@ await initializeLocalization()
 const params = new URLSearchParams(location.search)
 const surface = params.get('surface') ?? 'profile'
 const state = params.get('state') ?? 'none'
+const refuseFirst = params.get('refuse')
 const teamId = '79000000-0000-4000-8000-000000000001'
 const organizationId = '79000000-0000-4000-8000-000000000002'
 const userId = '79000000-0000-4000-8000-000000000003'
@@ -84,6 +85,9 @@ const api = {
   put: async (path: string, body: { scope: Scope; value: unknown; teamId?: string }) => {
     const key = decodeURIComponent(path.replace('/api/v1/workflows/settings/scoped/', ''))
     writes.push({ key, body })
+    if (key === refuseFirst && writes.filter((write) => write.key === key).length === 1) {
+      throw new Error('First settings write refused by fixture')
+    }
     const levelsOfKey = store[key] ?? (store[key] = {})
     if (body.value === null) delete levelsOfKey[body.scope]
     else levelsOfKey[body.scope] = body.value
@@ -99,7 +103,7 @@ queryClient.setQueryData(tenantHostKeys.resolve(location.hostname), { teamHostBa
 Object.assign(window, { timeZoneFixture: { writes, store } })
 const router = createMemoryRouter([
   { path: '/settings/profile', element: <SettingsPanel title="Profile"><PersonSettingsSection /></SettingsPanel> },
-  { path: '/calendar', element: <SettingsPanel title="Calendar"><WorkingHoursEditor /></SettingsPanel> },
+  { path: '/calendar', element: <SettingsPanel title="Calendar"><WorkingHoursEditor first={null} /></SettingsPanel> },
   { path: '/admin/organisation', element: <OrganizationPage /> },
 ], { initialEntries: [surface === 'calendar' ? '/calendar'
   : surface === 'organization' ? '/admin/organisation' : '/settings/profile'] })

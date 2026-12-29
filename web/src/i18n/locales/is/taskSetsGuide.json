@@ -26,13 +26,14 @@
     "title": "Búðu til hópverk",
     "steps": [
       "Veldu <strong>Nýtt hópverk</strong>.",
-      "Gefðu honum <strong>Heiti</strong> og <strong>Markmið</strong>.",
+      "Gefðu honum <strong>Heiti</strong> og <strong>Markmið</strong>. Báðir reitir eru áskildir. Þú þarft líka að velja vinnslulíkan.",
       "Undir <strong>Sameiginlegar leiðbeiningar</strong>, segðu hvað eigi að gera við hvert atriði, hvernig niðurstaðan eigi að líta út og hvernig skrá eigi að þegar ekkert finnst.",
       "Veldu vinnsluaðilann, inntakið, úttakið og, ef þú vilt, umboðsmann sem tekur við á eftir.",
       "Veldu <strong>Búa til hópverk</strong>. Það er vistað sem <strong>Drög</strong>; ekkert keyrir fyrr en þú ræsir það."
     ],
     "after": [
-      "Meðan hópverk er ólokið opnarðu <strong>Breyta hópverki</strong> á síðu þess til að breyta því. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan hlutur er í keyrslu, og inntaksskráin er föst þegar verkið er komið með hluti."
+      "Meðan hópverk er ólokið opnarðu <strong>Breyta hópverki</strong> á síðu þess til að breyta því. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan hlutur er í keyrslu, og inntaksskráin er föst þegar verkið er komið með hluti. Ef skyldureitur er auður eða JSON er ógilt vistast breytingar í bið þegar þú leiðréttir villuna.",
+      "Ekki er hægt að breyta reitunum á meðan vistun stendur yfir. Ef þú ferð af síðunni finnurðu drögin á listanum þegar vistun hefur tekist."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Á síðu hans, veldu <strong>Bæta við atriði</strong> meðan hann er ennþá drög.",
       "Skrifaðu <strong>Leiðbeiningar fyrir atriði</strong>. Stilltu <strong>Gerð inntaks</strong> á Texti eða JSON og fylltu út <strong>Inntaksgögn</strong> ef atriðið þarfnast þeirra.",
       "Ef atriðið byggir á fyrri atriðum, veldu þau undir <strong>Bæta við forsendu</strong>. Niðurstöður þeirra eru sendar á þetta atriði.",
-      "Veldu <strong>Bæta við atriði</strong>. Atriðin keyra í þeirri röð sem sýnd er."
+      "Veldu <strong>Bæta við atriði</strong>. Atriðin keyra í þeirri röð sem sýnd er. Á meðan atriðið er vistað er eyðublaðið áfram opið og ekki hægt að breyta því. Ef vistun mistekst geturðu leiðrétt upplýsingarnar og reynt aftur."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Reyndu aftur eða sleppa atriði",
     "steps": [
-      "Opnaðu atriðið í töflunni <strong>Atriði</strong>. Hún sýnir stöðuna, ástæðuna, fjölda tilrauna, inntakið og allar niðurstöður.",
+      "Opnaðu atriðið í töflunni <strong>Atriði</strong>. Hún sýnir stöðuna, ástæðuna, fjölda tilrauna, inntakið og allar niðurstöður. Opnaðu forsendu til að kanna niðurstöðuna og lokaðu henni til að fara aftur á sömu síðu í töflunni.",
       "Ef það mistókst eða bíður eftir forsendu, veldu <strong>Reyna atriði aftur</strong> eða <strong>Sleppa atriði</strong>. Aðeins næsta ólokna atriði er hægt að reyna aftur eða sleppa.",
       "Eftir að hlut er sleppt er verkið sett í bið. Veldu <strong>Halda hópverki áfram</strong>."
     ],

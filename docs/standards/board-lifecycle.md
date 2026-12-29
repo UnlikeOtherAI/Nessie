@@ -17,6 +17,47 @@ Every member of the selected team can open a public project's boards and tickets
 Ticket lists and details still apply run-disclosure checks. Board changes
 require project modification authority. The active and archived lists return
 an empty array when there are no matching boards; reading creates no boards.
+In Project Settings → Boards, New board offers the project's active boards
+as column sources on both directory tabs. Cancelling clears the form and its
+validation state. During project or board creation, all three clients keep
+the form open and prevent changes until the request settles. A failed save
+leaves the submitted values available to edit and retry. The project archives
+fixture holds the first creation request, rejects it and accepts the retry.
+The board removal journey covers reopening the dialog
+from Archived boards and choosing an active source on desktop and phone.
+An empty archive names only the archived list. New board stays in the
+section header because it creates an active board.
+
+Web Project Settings → General and the ticket editor each share one save
+line across fields. A successful edit settles only its own fields. Retry
+keeps other refused changes available and uses the latest valid typed
+values. Leaving an unchanged field sends nothing. A refused visibility
+choice rolls back and the save line names the choice Retry would apply.
+
+## Ticket creation
+
+The board's New task and the List view's Add to epic require a resolved,
+writable board. An empty or failed board list offers no creation action.
+Retry the list to recover. On web the draft stays bound to the board that
+opened it. Closing a ticket clears both `task` and `taskTab` and preserves
+the board view and filters. A card opens on Details. A direct link can
+still select Checklist or Activity for that ticket.
+
+Creating a ticket locks the draft until the server responds. Dismissing
+the form during that wait must not hide a refusal. If confirmation is
+missing, the form keeps the draft and asks the person to check the board
+before trying again. Only a confirmed creation clears the draft.
+
+Web, iOS and Android only offer custom fields and column changes on a
+saved ticket. `CreateTicketInputSchema` accepts neither `fieldValues` nor
+`columnId`. The board places the new ticket in its first column. Opening
+the ticket allows custom field updates through the ticket PATCH and column
+changes through the move endpoint. This also applies to tickets added from
+an epic, even when its project field definitions are already cached.
+
+Board settings looks up a board in both lists. A match in either list can
+open immediately. Only two successful reads without a match establish that
+the board is missing. A failed lookup offers Retry for the failed list.
 
 ## Paired board creation
 
@@ -75,6 +116,15 @@ leaves the key spent and a retry reports that the board was deleted.
 
 ## Column editing and ordering
 
+Board settings → General and Columns accept trimmed names up to 120 and
+80 UTF-16 units respectively. On the web, an existing name saves after a
+pause, on Enter, on blur or when the field unmounts. Do not submit empty,
+overlong or unfinished composition text. A newer edit supersedes a queued
+one. Compare it with the last confirmed name when sending so undoing an
+in-flight change still works. A refused rename restores the last saved name
+and offers Retry until the next edit. The native apps validate the same
+limits before Save or Add column.
+
 Board settings → Columns owns column names, optional emoji and order. The
 board's Configure → Board settings doorway opens the same settings page.
 Three-bar handles reorder with pointer, touch or keyboard (Space to pick up,
@@ -114,6 +164,14 @@ tickets hidden by a filter, render limit, or ticket archive:
   work and machine access. Its ticket types and epics are frozen with it. Project
   Settings → Boards → Archived boards is the directory and opens the same board
   renderer in read-only mode.
+  Search, message links and bookmarks first resolve the ticket's current board.
+  If the active directory lacks it, check that project's archive for the exact
+  board before showing Retry. A match opens the read-only board with the ticket
+  selected. When the board omits a card, its own ticket read must confirm that
+  it still belongs to this project and board.
+  The shared ticket record reports `viewerCanEdit: false` for an archived board
+  or project, including in search and direct ticket reads on mobile. A managed
+  board can further restrict a card but cannot grant it back an edit right.
 - **Move to another board:** explicitly choose another active board in the
   project. Move the entire pool and source ownership, preserve ticket
   statuses, labels and types, clear obsolete column placements, then remove

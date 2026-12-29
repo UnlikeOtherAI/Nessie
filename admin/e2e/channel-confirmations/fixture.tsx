@@ -2,10 +2,12 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { AnnouncementConfirmationControl } from '../../src/components/features/channels/AnnouncementConfirmationControl'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
-const role = new URLSearchParams(window.location.search).get('role')
-const isAuthor = role === 'author'
+const params = new URLSearchParams(window.location.search)
+const isAuthor = params.get('role') === 'author'
+let failReceipt = params.get('receipt') === 'retry'
 const messageId = '11111111-1111-4111-8111-111111111111'
 const writes: string[] = []
 const receipt = { eligible: true, seen: false, acknowledged: false }
@@ -20,8 +22,14 @@ const status = {
     acknowledgedAt: null, reminderSent: false, reminderPending: false, reminderError: null }],
 }
 const client = {
-  get: async (path: string) => path.endsWith('/confirmation-status')
-    ? structuredClone(status) : structuredClone(receipt),
+  get: async (path: string) => {
+    if (path.endsWith('/confirmation-status')) return structuredClone(status)
+    if (failReceipt) {
+      failReceipt = false
+      throw new Error('Receipt unavailable')
+    }
+    return structuredClone(receipt)
+  },
   post: async (path: string) => {
     writes.push(path)
     if (path.endsWith('/seen')) receipt.seen = true
@@ -39,6 +47,7 @@ const client = {
 
 Object.assign(window, { __confirmationFixture: { writes, receipt, status } })
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>

@@ -61,6 +61,16 @@ export const fixtureState = (page) => page.evaluate(() => window.__agentTriggers
 
 export const posted = async (page) => (await fixtureState(page)).posted
 
+// FormField includes FieldLabel's visible required star in the label text.
+// Match the whole label and require its association with the actual select.
+export const triggerChannel = (dialog) =>
+  dialog.locator('select#trigger-channel[required]').and(dialog.getByLabel(/^Channel\s*\*$/u))
+
+export const chooseEngineeringChannel = async (dialog) => {
+  const selected = await triggerChannel(dialog).selectOption({ label: 'Nessie / #engineering' })
+  assert.deepEqual(selected, ['60000000-0000-4000-8000-000000000002'], 'the labelled engineering destination is selected')
+}
+
 export const headerAction = async (page, label) => {
   const action = page.getByRole('button', { name: label, exact: true })
   if (await action.isVisible()) return action.click()

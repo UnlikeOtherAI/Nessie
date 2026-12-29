@@ -8141,6 +8141,59 @@
         }
       }
     },
+    "importPicker.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejsou tu žádné soubory, které lze importovat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier gibt es keine Dateien zum Importieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no files to import here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no files to import here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no files to import here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí no hay archivos para importar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a aucun fichier à importer ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non ci sono file da importare."
+          }
+        }
+      }
+    },
     "list.aProject": {
       "extractionState": "manual",
       "localizations": {
@@ -25136,6 +25189,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preparazione del file…"
+          }
+        }
+      }
+    },
+    "transfer.export.selectionTooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte méně řádků nebo tabulku vyfiltrujte a exportujte zobrazené řádky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie weniger Zeilen aus oder filtern Sie die Tabelle und exportieren Sie die angezeigten Zeilen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select fewer rows, or filter the table and export the rows showing."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select fewer rows, or filter the table and export the rows showing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select fewer rows, or filter the table and export the rows showing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona menos filas o filtra la tabla y exporta las filas que se muestran."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez moins de lignes ou filtrez le tableau et exportez les lignes affichées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleziona meno righe o filtra la tabella ed esporta le righe mostrate."
           }
         }
       }

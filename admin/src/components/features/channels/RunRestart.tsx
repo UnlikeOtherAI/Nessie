@@ -2,6 +2,7 @@ import { readRunRestart } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useRestartRun } from '../../../facades/runs/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { claimError } from '../../../lib/claimed-errors'
 import { useToasts } from '../../../providers/ToastProvider'
 
 export { readRunRestart }
@@ -34,6 +35,7 @@ export const RunRestart = ({
           event.stopPropagation()
           restartRun.mutate(runRestart.runId, {
             onError: (error) => {
+              claimError(error)
               pushToast({ body: formErrorMessage(error, t('run.restartError')), title: t('run.restartError') })
             },
             onSuccess: () => {

@@ -5,7 +5,8 @@
       "text": [
         "Cuando abres la dirección de Nessie de tu equipo, empiezas en <strong>Canales</strong>. Usa la navegación de la izquierda en un ordenador o las pestañas de la parte inferior en un teléfono para moverte entre las áreas. En el navegador del teléfono, comprueba <strong>Más</strong> si una pestaña no aparece.",
         "Vuelve a <strong>Canales</strong> para <conversations>retomar una conversación</conversations>, abre <strong>Proyectos</strong> para <projects>encontrar un proyecto</projects> o abre <strong>Documentos</strong> para <documents>encontrar un archivo</documents>.",
-        "Usa <strong>Canales recientes</strong> para volver a una conversación que hayas visitado. En un ordenador, usa <strong>Atrás</strong> y <strong>Adelante</strong> en la barra superior para recorrer los lugares por los que has pasado."
+        "Usa <strong>Canales recientes</strong> para volver a una conversación que hayas visitado. En un ordenador, usa <strong>Atrás</strong> y <strong>Adelante</strong> en la barra superior para recorrer los lugares por los que has pasado.",
+        "Al cambiar de página en la web, Nessie cancela cualquier anuncio pendiente del lector de pantalla sobre el título de la página anterior. Si la página nueva aún se está cargando, Nessie espera a que aparezca el título para anunciarlo."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "La campana de <strong>Avisos</strong> muestra lo que necesita tu atención, como menciones, invitaciones y solicitudes de aprobación. En un ordenador, selecciónala en la barra superior para ver los avisos recientes y, después, elige <strong>Mostrar todos</strong> para consultar la lista completa. En un teléfono, ve a <strong>Canales</strong> y toca la campana del encabezado para abrir la lista."
       ],
       "items": [
-        "Abre un aviso para marcarlo como leído y acceder al elemento al que se refiere.",
-        "Elige <strong>Solo no leídos</strong> en la página de <strong>Avisos</strong> para ver lo que queda. Elige <strong>Marcar todo como leído</strong> para borrar a la vez los avisos no leídos."
+        "Abre un aviso para marcarlo como leído y acceder al elemento al que se refiere. En la app para iOS, si no se puede marcar la alerta como leída, vuelve a intentarlo con el botón que hay debajo. En Android, si una alerta sigue sin leer tras un error, vuelve a intentarlo junto a la alerta sin abrir de nuevo el enlace.",
+        "Elige <strong>Solo no leídos</strong> en la página de <strong>Avisos</strong> para ver lo que queda. Elige <strong>Marcar todo como leído</strong> para borrar a la vez los avisos no leídos. Al cambiar el filtro, verás primero los avisos más recientes. Al marcar todas las alertas como leídas, la lista de alertas sin leer vuelve a la primera página. Si ves alertas sin leer, puedes marcarlas todas como leídas aunque no aparezca el número. Si falla, vuelve a intentarlo desde la misma lista."
       ],
       "after": [
+        "Si lees todos los avisos de la página anterior en otro dispositivo, Nessie te muestra en la web los avisos sin leer más recientes. En la aplicación móvil, las alertas recientes que has leído en otro dispositivo desaparecen de la lista de alertas sin leer al actualizarse. En Android, si no se cargan más alertas, hilos o activadores completados, vuelve a intentarlo al final de la lista sin perder tu posición.",
         "Para las conversaciones y respuestas sin leer, abre la <inbox>Bandeja de entrada</inbox> arriba en <strong>Canales</strong>. Consulta <conversations>leer y gestionar conversaciones</conversations> para esos controles, o <settings>Tus ajustes</settings> para las notificaciones."
       ]
     },

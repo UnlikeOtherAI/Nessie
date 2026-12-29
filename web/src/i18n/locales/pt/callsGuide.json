@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Respostas</strong> mostra cada pessoa como <strong>A aguardar resposta</strong>, <strong>Aceite</strong>, <strong>Recusado</strong>, <strong>Perdida</strong> ou <strong>Cancelled</strong>.",
-      "<strong>Cancelar chamada</strong> para o toque antes de alguém se ter juntado. <strong>Terminar chamada</strong> termina uma chamada que está em curso.",
-      "Um canal tem uma chamada de cada vez. Se já houver uma a decorrer, <strong>Chamada já em curso</strong> oferece <strong>Juntar-se à chamada existente</strong>."
+      "<strong>Cancelar chamada</strong> para o toque antes de alguém se ter juntado. <strong>Terminar chamada</strong> termina uma chamada que está em curso. Se você apenas fechar a janela, a chamada continuará. Se você iniciou ou aceitou a chamada, pressione o botão de chamada na parte superior da conversa para reabrir os controles. Os controlos da chamada continuam disponíveis se a ligação falhar por instantes.",
+      "Um canal tem uma chamada de cada vez. Se já houver uma a decorrer, <strong>Chamada já em curso</strong> oferece <strong>Juntar-se à chamada existente</strong>. Se o pedido para terminar uma chamada chegar atrasado, não interrompe a chamada seguinte."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Carregue em <strong>Aceitar</strong> para abrir a reunião, ou em <strong>Recusar</strong> para dizer que não se vai juntar."
     ],
     "after": [
-      "O toque fica em silêncio durante o modo Foco e as horas de silêncio. Se a chamada já estiver aberta, a janela indica-o e pode juntar-se pela ligação."
+      "Se uma chamada terminar enquanto o Nessie guarda a sua resposta, pode atender a seguinte de imediato. A ligação para participar desaparece quando a reunião termina.",
+      "O toque fica em silêncio durante o modo Foco e as horas de silêncio. Se a chamada já estiver aberta, a janela indica-o e pode juntar-se pela ligação. Se a resposta não tiver sido registada, prima novamente o mesmo botão antes de o convite expirar."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Se o Nessie pedir, carregue em <strong>Ligar Google</strong> e permita que crie ligações do Google Meet. Veja <accounts>contas ligadas</accounts>.",
       "<strong>Microsoft Teams.</strong> Carregue em <strong>Ligar Microsoft</strong>. As reuniões do Teams precisam de uma conta de trabalho ou de escola. Cada reunião fica reservada por uma hora e pode ser acedida depois disso.",
-      "Se ligou mais do que uma conta Microsoft, desligue a que não quer usar."
+      "Se conectou várias contas do mesmo serviço, abra <strong>Contas conectadas</strong> para o Google ou <strong>Gerenciar Microsoft 365</strong> para a Microsoft. Desconecte a conta que não quer usar."
     ]
   },
   "meetings": {

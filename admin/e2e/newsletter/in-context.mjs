@@ -46,6 +46,11 @@ const json = (route, data) => route.fulfill({ body: JSON.stringify({ data }), co
 
 export const walkInContext = async (browser, width, shoot) => {
   const fixture = createCrmFixture('deepcrm')
+  const recordId = fixture.records.contacts.id
+  const customerPath = `/comms/customers/deepcrm/${fixture.ids.team}/${recordId}`
+  const detailPath = `/api/v1/comms/crm-records/contacts/deepcrm/${fixture.ids.team}`
+    + `/objects/${fixture.objectIds.contacts}/records/${recordId}`
+  const recordReads = new Set()
   let known = standing()
   const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
   await context.addInitScript(() => {
@@ -57,7 +62,8 @@ export const walkInContext = async (browser, width, shoot) => {
     const path = new URL(request.url()).pathname
     const method = request.method()
     if (path === '/api/v1/comms/contact-lists' && method === 'GET') return json(route, { lists: [LIST] })
-    if (path === '/api/v1/comms/newsletter/records/record-1') return json(route, known)
+    if (method === 'GET' && (path === detailPath || path === `/api/v1${customerPath}`)) recordReads.add(path)
+    if (path === `/api/v1/comms/newsletter/records/${recordId}` && method === 'GET') return json(route, known)
     if (path.startsWith('/api/v1/comms/newsletter/suppressions/') && method === 'DELETE') {
       assert.deepEqual(request.postDataJSON(), { delete: true })
       known = { ...known, skipped: known.skipped.filter((row) => !path.endsWith(`/${row.id}`)) }
@@ -82,8 +88,9 @@ export const walkInContext = async (browser, width, shoot) => {
   tab.on('pageerror', (error) => { errors.push(String(error)); console.error(`page error at ${width}px: ${String(error)}`) })
   try {
     // A person's record: under its own fields, what the newsletters know, and the way to undo a stop.
-    await tab.goto(`${ADMIN_URL}/comms/customers/deepcrm/${fixture.ids.team}/record-1`, { timeout: 300_000 })
+    await tab.goto(`${ADMIN_URL}${customerPath}`, { timeout: 300_000 })
     await tab.getByRole('heading', { exact: true, name: 'Casey Morgan' }).waitFor({ timeout: 300_000 })
+    assert.deepEqual([...recordReads], [detailPath], 'the person opened with CRM fields, without a summary fallback')
     // The record's own fields, and the newsletters under them, are its Details: a tab, or a choice in the
     // sections menu where the tabs do not fit.
     const details = tab.getByRole('tab', { exact: true, name: 'Details' })

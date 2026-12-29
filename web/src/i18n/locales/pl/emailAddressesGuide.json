@@ -78,9 +78,9 @@
   "fields": {
     "title": "Zdecyduj, jakie dane wypełniają osoby",
     "text": [
-      "Pod <strong>Pola podpisu</strong> na tej samej zakładce dodaj pole, na przykład numer komórkowy, przyciskiem <strong>Dodaj pole</strong>. <strong>Stanowisko</strong> i <strong>Telefon</strong> są na początek. Nazwij pole tak, jak pytanie, na które osoby odpowiedzą.",
+      "Pod <strong>Pola podpisu</strong> na tej samej zakładce dodaj pole, na przykład numer komórkowy, przyciskiem <strong>Dodaj pole</strong>. <strong>Stanowisko</strong> i <strong>Telefon</strong> są na początek. Nazwij pole tak, jak pytanie, na które osoby odpowiedzą. Jeśli kod jest już używany, wybierz inną nazwę. Po zmianie nazwy pola jego kod i wszystkie odpowiedzi zostają zachowane.",
       "Nessie wstawia w miejsce <code>{EMAIL}</code> adres, z którego wysyłany jest e-mail. Każda osoba wpisuje pozostałe pola w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>. Wiersz, którego wszystkie pola są puste, zostaje pominięty.",
-      "Obecnie <code>{FULL_NAME}</code> zostaje puste, gdy osoba podpisuje własny e-mail w organizacji, która loguje się przez single sign-on, więc dodaj własne pole na nazwę."
+      "W polu <code>{FULL_NAME}</code> pojawia się aktualna nazwa z profilu nadawcy. Jeśli Nessie nie może jej odczytać, pole pozostaje puste."
     ],
     "after": [
       "Usunięcie pola kasuje też odpowiedzi wszystkich na nie. Nie da się tego cofnąć."

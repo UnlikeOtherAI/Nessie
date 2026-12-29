@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +34,7 @@ internal fun AdminComputerOverview(
     }
     AdminComputerNow(session, data, show)
     if (data.canManage) AdminComputerRename(session, data, actions)
-    AdminComputerInNessie(session, data, show)
+    AdminComputerInNessie(session, data, actions, show)
     AdminComputerOnComputer(session, data) { models = true }
     NessieSheet(
         session.adminText("computerPage.modelsDialog"), models, { models = false }, size = NessieSheetSize.Large,
@@ -81,11 +80,30 @@ private fun AdminComputerRename(session: AdminSession, data: AdminComputerData, 
 }
 
 @Composable
-private fun AdminComputerInNessie(session: AdminSession, data: AdminComputerData, show: (String) -> Unit) {
+private fun AdminComputerInNessie(
+    session: AdminSession,
+    data: AdminComputerData,
+    actions: PageActions,
+    show: (String) -> Unit,
+) {
     val sharing = data.sharing
     if (!data.canManage && sharing == null) return
     NessieSection {
-        if (data.canManage) AdminComputerAllowedAgents(session, data.id) { show("agents") }
+        if (data.canManage) {
+            AdminComputerLoad(
+                session, key = data.id to actions.version,
+                failure = session.adminText("computerPage.agentsLoadFailed"), retainOnFailure = false,
+                load = { AdminComputerGrants.read(session, data.id) },
+            ) { agents ->
+                val names = agents.filter { it.optBoolean("allowed") }.map { it.text("name") }
+                NessieListRow(
+                    session.adminText("computerPage.overview.chooseAgents"),
+                    subtitle = if (names.isEmpty()) session.adminText("computerPage.overview.agentsNone")
+                    else names.joinToString(", "),
+                    accessory = NessieRowAccessory.Chevron, subtitleLines = 6, onClick = { show("agents") },
+                )
+            }
+        }
         if (sharing != null) {
             NessieListRow(
                 session.adminText("computerPage.people.title"), subtitle = session.whoUses(sharing),
@@ -93,23 +111,6 @@ private fun AdminComputerInNessie(session: AdminSession, data: AdminComputerData
             )
         }
     }
-}
-
-/** The agents already allowed, and the way to choose them. */
-@Composable
-private fun AdminComputerAllowedAgents(session: AdminSession, computerId: String, open: () -> Unit) {
-    var names by remember { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(computerId) {
-        val agents = adminComputerOptional { AdminComputerGrants.read(session, computerId) }
-            ?: return@LaunchedEffect
-        names = agents.filter { it.optBoolean("allowed") }.map { it.text("name") }
-    }
-    NessieListRow(
-        session.adminText("computerPage.overview.chooseAgents"),
-        subtitle = if (names.isEmpty()) session.adminText("computerPage.overview.agentsNone")
-        else names.joinToString(", "),
-        accessory = NessieRowAccessory.Chevron, subtitleLines = 6, onClick = open,
-    )
 }
 
 private fun AdminSession.whoUses(sharing: JSONObject): String {

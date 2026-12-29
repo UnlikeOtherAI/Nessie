@@ -27,7 +27,8 @@
         "<strong>Lista</strong> — una carpeta cada vez, con la fecha de modificación, el tamaño y el tipo de cada elemento."
       ],
       "after": [
-        "Para abrir un documento desde el árbol de documentos o el menú <strong>Documentos</strong> de un proyecto, haz clic o tócalo una vez.",
+        "Para abrir un documento desde el árbol de documentos o el menú <strong>Documentos</strong> de un proyecto, haz clic o tócalo una vez. Elige una carpeta encima del título del documento para ver su contenido.",
+        "Haz clic con el botón derecho en una carpeta de la primera columna o mantenla pulsada para abrir su menú. Para actualizar la columna, haz clic con el botón derecho en un espacio vacío de ella.",
         "<strong>Ordenar</strong> ordena una carpeta por nombre, fecha de modificación, fecha de creación, tamaño o tipo. La franja inferior cuenta lo que hay en la carpeta y muestra cuánto del almacenamiento de tu organización está en uso."
       ]
     },
@@ -49,7 +50,7 @@
         "Lee los detalles. Pulsa la ruta junto a <strong>Dónde</strong> para ir a esa carpeta, o pulsa <strong>Compartir</strong> para cambiar quién tiene acceso."
       ],
       "items": [
-        "<strong>Tipo</strong>, <strong>Tamaño</strong>, <strong>Creada</strong> y <strong>Modificado</strong> describen el elemento. Una carpeta muestra además lo que <strong>Contiene</strong>.",
+        "<strong>Tipo</strong>, <strong>Tamaño</strong>, <strong>Creada</strong> y <strong>Modificado</strong> describen el elemento. Una carpeta muestra además lo que <strong>Contiene</strong>. Si la carpeta pertenece a un ticket, puedes abrirlo desde aquí.",
         "<strong>En disco</strong> aparece cuando el elemento ocupa más almacenamiento que su tamaño, por ejemplo porque se guardan versiones anteriores.",
         "<strong>Compartir</strong> dice en palabras sencillas quién puede verlo.",
         "<strong>Buscar</strong> dice <strong>Se puede buscar</strong>, <strong>Indexando…</strong> o <strong>Preparando la búsqueda…</strong>. En una carpeta cuenta lo que se puede buscar, lo que todavía se está indexando y lo que no está indexado.",
@@ -61,7 +62,7 @@
       "title": "Recientes, Compartidos conmigo, Mis documentos, Tablas, Agentes y espacios",
       "items": [
         "<strong>Recientes</strong> — lo que tú y tu equipo editasteis más recientemente, lo más nuevo primero.",
-        "<strong>Compartidos conmigo</strong> — documentos que otras personas compartieron directamente contigo. El número a su lado los cuenta.",
+        "<strong>Compartidos conmigo</strong> — documentos que otras personas compartieron directamente contigo. El número a su lado los cuenta. En Recientes y Compartidos conmigo, haz clic con el botón derecho en un elemento o mantenlo pulsado para ver las acciones disponibles y consultar el historial de versiones sin salir de la lista.",
         "<strong>Mis documentos</strong> — tus propios documentos. Solo los ves tú, y quienes tú decidas.",
         "<strong>Tablas</strong> — las listas de tu equipo con una columna para cada dato, separadas de las carpetas. Consulta <tables>tablas</tables>.",
         "<strong>Proyectos</strong> — una carpeta por cada proyecto en el que estás. La ve todo el proyecto. Los propietarios y administradores de la organización también pueden leer las carpetas de los proyectos del equipo seleccionado sin unirse al proyecto.",
@@ -77,7 +78,7 @@
       "steps": [
         "Abre Documentos y elige <strong>Nuevo</strong> → <strong>Espacio…</strong>, o pulsa <strong>+</strong> junto a <strong>Espacios</strong> en el árbol.",
         "Ponle un <strong>Nombre</strong>.",
-        "Elige su <strong>Visibilidad</strong>. <strong>Organización</strong> lo abre a todo el equipo, y <strong>Proyecto</strong> a todos los de un proyecto. Los espacios <strong>Privado</strong> y <strong>Canal</strong> solo están abiertos para ti y para las personas y agentes que añadas. Un espacio de <strong>Equipo</strong> también se abre a los agentes que trabajan en los canales del equipo.",
+        "Elige su <strong>Visibilidad</strong>. <strong>Organización</strong> lo abre a todo el equipo, y <strong>Proyecto</strong> a todos los de un proyecto. Los espacios <strong>Privado</strong> y <strong>Canal</strong> solo están abiertos para ti y para las personas y agentes que añadas. Un espacio de <strong>Equipo</strong> también se abre a los agentes que trabajan en los canales del equipo. Si eliges la visibilidad Proyecto, selecciona el proyecto cuyos miembros tendrán acceso.",
         "Marca los <strong>Agentes</strong> que deban poder leer y escribir en él.",
         "Pulsa <strong>Crear espacio</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Cambia quién está en un espacio",
       "text": [
-        "Abre el espacio y pulsa <strong>Compartir y ajustes</strong> (el botón de controles de la barra de herramientas), o elige <strong>Compartir y ajustes…</strong> en su menú. Allí cambias su nombre, su descripción y su visibilidad, añades o quitas a las <strong>Personas con acceso</strong> y a los <strong>Agentes con acceso</strong>, y activas <strong>Restringir la edición</strong> para que solo las personas que enumeres puedan cambiar algo; los demás pueden seguir leyendo. Cada cambio se guarda al hacerlo."
+        "Abre el espacio y pulsa <strong>Compartir y ajustes</strong> (el botón de controles de la barra de herramientas), o elige <strong>Compartir y ajustes…</strong> en su menú. Allí cambias su nombre, su descripción y su visibilidad, añades o quitas a las <strong>Personas con acceso</strong> y a los <strong>Agentes con acceso</strong>, y activas <strong>Restringir la edición</strong> para que solo las personas que enumeres puedan cambiar algo; los demás pueden seguir leyendo. Cada cambio se guarda al hacerlo. En el árbol, los cambios se aplican al espacio cuyo menú abriste, aunque estés consultando otro espacio.",
+        "Si falla un cambio de acceso, se restablece el ajuste anterior. Puedes volver a intentar el mismo cambio. Si no se carga la lista de personas o de agentes, puedes volver a cargar solo esa lista.",
+        "Si puedes editar un espacio, elige <strong>Eliminar</strong> en su menú. Comprueba el nombre de la carpeta antes de confirmar. El espacio y todo su contenido desaparecerán de Documentos para todas las personas que tenían acceso."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Escribe un título. Un documento nuevo se abre en el editor; un spreadsheet se abre listo para usar. En un sitio web o un wireframe, di en cambio para qué es."
       ],
       "after": [
-        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella.",
+        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella. Si no se puede crear la carpeta, el nombre se conserva en el campo. Puedes volver a intentarlo o cancelar.",
         "Una tabla no se guarda en la carpeta: se abre en <strong>Tablas</strong>, y la que se crea en la carpeta de un proyecto pertenece a ese proyecto."
       ]
     },
     "write": {
       "title": "Escribe y publica un documento",
       "steps": [
-        "Abre el documento y pulsa <strong>Editar</strong>.",
-        "Escribe. En un documento que ya existe, tus cambios se guardan mientras escribes.",
-        "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar."
+        "Abre el documento y pulsa <strong>Editar</strong>. Los lectores de pantalla identifican el texto guardado como un documento y el editor como un cuadro de texto.",
+        "Escribe. En un documento que ya existe, tus cambios se guardan mientras escribes. Antes de terminar de editar, escribe un título de 1 a 240 caracteres. El comentario de la versión admite hasta 1.000 caracteres. Si otra persona guarda el documento antes, espera a que se carguen sus cambios. Vuelve a intentarlo si hace falta. El título del documento también se actualiza en la carpeta.",
+        "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar. Si falla el último guardado, el editor sigue abierto para que puedas volver a intentarlo."
       ],
       "items": [
         "Puedes publicar documentos normales desde la sección Documentos de un agente de tu propiedad, según las reglas de aprobación de tu organización. En la conversación, abre la tarjeta de aprobación para ver si se publicó la versión revisada. Si el documento cambió o tu acceso terminó, la tarjeta explica por qué se detuvo la publicación. Revisa el documento y tu acceso antes de pedir una nueva revisión.",
         "<strong>Borradores.</strong> Un documento marcado como <strong>Borrador</strong> todavía no está publicado. La búsqueda solo lo encuentra cuando lo está. Los cambios se guardan en el mismo borrador hasta que se publica.",
         "<strong>Etiquetas.</strong> Escribe etiquetas bajo el texto; una coma o un espacio convierte cada una en una marca con la que puedes encontrar documentos.",
-        "<strong>Enlaces entre documentos.</strong> Escribe <strong>[[</strong> y el inicio de un título para enlazar otro documento. Si todavía no existe, Nessie ofrece crearlo. Un documento enumera los documentos que lo enlazan bajo <strong>Enlazado desde</strong>.",
+        "<strong>Enlaces entre documentos.</strong> Escribe <strong>[[</strong> y el inicio de un título para enlazar otro documento. Si todavía no existe, Nessie ofrece crearlo. Un documento enumera los documentos que lo enlazan bajo <strong>Enlazado desde</strong>. Pulsa Esc para cerrar las sugerencias y conservar lo que has escrito.",
         "<strong>Asistente de la página.</strong> El botón <strong>Asistente de la página</strong> de la esquina superior derecha abre un agente junto al documento. Lee el documento en el que estás y puede editarlo por ti, con el mismo Editar y guardar que usas tú."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheets.</strong> Un archivo .xlsx, .csv o .tsv subido se convierte en un spreadsheet que puedes editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Archivos de texto.</strong> Abre un archivo Markdown y pulsa <strong>Editar</strong> para cambiarlo. Un archivo HTML se abre con su código y la página, descrita en <websiteCode>el código de la página</websiteCode>.",
         "<strong>Una versión nueva de un archivo.</strong> Si editas un archivo en otra aplicación, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el archivo revisado. Su enlace y su historial de versiones permanecen con él.",
-        "<strong>Archivos comprimidos.</strong> Un .zip u otro archivo comprimido muestra su contenido con <strong>Ver contenido del archivo</strong>. <strong>Descomprimir</strong> lo coloca en una carpeta nueva a su lado. Puedes conservar el ZIP para descargarlo más adelante. El archivo original sigue en su sitio después de descomprimirlo."
+        "<strong>Archivos comprimidos.</strong> Un .zip u otro archivo comprimido muestra su contenido con <strong>Ver contenido del archivo</strong>. <strong>Descomprimir</strong> lo coloca en una carpeta nueva a su lado. Puedes conservar el ZIP para descargarlo más adelante. El archivo original sigue en su sitio después de descomprimirlo. Si el archivo comprimido no se carga, vuelve a intentarlo en el mismo cuadro de diálogo."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Seguir la investigación en un archivo de Excel fila a fila",
       "text": [
-        "Subir un archivo .xlsx con <strong>Subir…</strong> lo convierte en un spreadsheet. Un archivo de Excel que sigue siendo un archivo, como uno guardado desde una conversación, se abre como una <strong>Vista previa del libro</strong>. Elige una <strong>Hoja</strong>, o escribe un número en <strong>Ir a la fila</strong> y pulsa <strong>Ir</strong>. El archivo original no cambia."
+        "Subir un archivo .xlsx con <strong>Subir…</strong> lo convierte en un spreadsheet. Un archivo de Excel que sigue siendo un archivo, como uno guardado desde una conversación, se abre como una <strong>Vista previa del libro</strong>. Elige una <strong>Hoja</strong>, o escribe un número en <strong>Ir a la fila</strong> y pulsa <strong>Ir</strong>. El archivo original no cambia.",
+        "Si vuelves a intentarlo tras un error temporal de carga, se abre la misma hoja en la misma fila. Puedes ir a otra fila incluso si el intervalo actual está vacío. Si el enlace apunta más allá de la última fila, pulsa Anterior para ir a la última página."
       ],
       "steps": [
         "Pulsa <strong>Procesar filas</strong> para crear un trabajo por lotes que recorra el archivo. Consulta <taskSets>trabajos por lotes</taskSets>.",
-        "Pulsa <strong>Vincular spreadsheet de progreso</strong> y elige el spreadsheet donde tus agentes anotan su investigación. Su primera hoja necesita las columnas <strong>Fila de origen</strong> y <strong>Estado de investigación</strong>, y necesita una versión guardada. Necesitas permiso para editar el archivo.",
-        "Pulsa <strong>Actualizar progreso</strong> para leer la última versión guardada. La vista previa muestra el estado junto a cada fila."
+        "Pulsa <strong>Vincular spreadsheet de progreso</strong> y elige el spreadsheet donde tus agentes anotan su investigación. Su primera hoja necesita las columnas <strong>Fila de origen</strong> y <strong>Estado de investigación</strong>, y necesita una versión guardada. Necesitas permiso para editar el archivo. Si cambias de espacio en la web, elige una hoja de cálculo del nuevo espacio antes de vincularla.",
+        "Pulsa <strong>Actualizar progreso</strong> para leer la última versión guardada. La vista previa muestra el estado junto a cada fila. El progreso solo aparece en la hoja que has vinculado. En esa hoja, elige <strong>Vincular spreadsheet de progreso</strong> y después <strong>Desvincular progreso</strong> para quitar el vínculo, aunque la hoja de cálculo no esté disponible. Si el archivo ha cambiado, vuelve a abrirlo y comprueba el vínculo antes de intentarlo de nuevo. En la web, si aparece un error, pulsa Esc para volver a la hoja."
       ],
       "items": [
         "<strong>Fila de origen</strong> es el número de fila del archivo de Excel original, contando la cabecera como fila 1.",
         "<strong>Estado de investigación</strong> admite No iniciado, Investigando, Completado, Duplicado, Reintentar, Bloqueado u Omitido.",
-        "<strong>Descargar copia anotada</strong> guarda los valores de la hoja con el progreso añadido. El formato, las fórmulas y las demás hojas se mantienen en la descarga original.",
+        "<strong>Descargar copia anotada</strong> guarda los valores de la hoja con el progreso añadido. El formato, las fórmulas y las demás hojas se mantienen en la descarga original. Si falla la descarga, vuelve a la hoja vinculada e inténtalo de nuevo.",
         "Un archivo CSV, TSV, SQLite, JSON o JSONL tiene <strong>Procesar con trabajo por lotes</strong> en <strong>Más acciones del archivo</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "El código de la página y las páginas que ya tienes",
       "text": [
         "Aquí un sitio web es un único archivo HTML. <strong>Código</strong> muestra su HTML en un editor y <strong>Lado a lado</strong> muestra el código y la página juntos, con la página actualizándose mientras escribes.",
-        "Sube un archivo HTML para trabajar en una página que ya tienes. Para sustituirla por una revisada, elige <strong>Subir nueva versión…</strong> en el menú del archivo. El enlace y el historial de versiones se conservan.",
+        "Sube un archivo HTML para trabajar en una página que ya tienes. Para sustituirla por una revisada, elige <strong>Subir nueva versión…</strong> en el menú del archivo. El enlace y el historial de versiones se conservan. Si el archivo HTML no se carga en el navegador, pulsa <strong>Reintentar</strong> para abrirlo sin salir de la página.",
         "Cuando otras personas tienen abierto el archivo, sus fotos aparecen en la barra de encima, junto con el nombre de quien lo esté cambiando, incluido el agente. Sus cambios aparecen a medida que se guardan.",
         "Si dos personas editan el mismo fragmento, se pausa el guardado automático. Revisa ambos cambios en la vista de código y vuelve a intentar guardar."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Vuelve a una versión anterior",
       "steps": [
-        "Abre el menú del documento y elige <strong>Historial de versiones</strong>, o pulsa el botón del reloj en la parte inferior de un documento abierto.",
+        "Abre el menú del documento y elige <strong>Historial de versiones</strong>, o pulsa el botón del reloj en la parte inferior de un documento abierto. Si no se carga el historial, vuelve a intentarlo desde el mismo panel. En el árbol puedes consultar el historial de otro documento sin cerrar el que estás leyendo.",
         "Elige una versión. Las dos columnas muestran lo que decía y lo que dice el documento ahora, con las diferencias marcadas.",
         "Pulsa <strong>Restaurar como nueva versión</strong> para recuperarla. El texto actual también permanece en el historial, así que no se pierde nada."
       ],
       "after": [
-        "<strong>Nombrar esta versión…</strong>, en el menú de edición de un documento, pone un nombre a la versión actual, para que la lista siga teniendo sentido un mes después. El historial de un archivo te permite descargar cualquier versión anterior."
+        "<strong>Nombrar esta versión…</strong>, en el menú de edición de un documento, pone un nombre a la versión actual, para que la lista siga teniendo sentido un mes después. El historial de un archivo te permite descargar cualquier versión anterior. Si falla la descarga, vuelve a intentarlo desde la misma versión. El campo de nombre se abre vacío cada vez. Si lo dejas en blanco, Nessie usa un nombre predeterminado en tu idioma."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Comparte un documento desde Mis documentos",
       "steps": [
         "Haz clic derecho en el documento, archivo o carpeta y elige <strong>Compartir</strong>.",
-        "Elige una persona en <strong>Añadir una persona…</strong>.",
-        "Elige <strong>Puede ver</strong> para que pueda leerlo y descargarlo, o <strong>Puede editar</strong> para que también pueda cambiarlo.",
+        "Elige <strong>Puede ver</strong> para que pueda leerlo y descargarlo, o <strong>Puede editar</strong> para que también pueda cambiarlo. Si hay un error, pulsa Volver a comprobar el acceso o Volver a comprobar el enlace. La persona obtiene acceso en cuanto la eliges.",
+        "Elige una persona en <strong>Añadir una persona…</strong>. Busca por nombre entre todas las personas del equipo seleccionado que puedes añadir.",
         "Pulsa <strong>Listo</strong>. Lo ve de inmediato en <strong>Compartidos conmigo</strong>; nadie tiene que aprobarlo."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Envía un enlace",
       "text": [
-        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. La persona destinataria necesita iniciar sesión y ya tener acceso."
+        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. La persona destinataria necesita iniciar sesión y ya tener acceso. Espera a que aparezca «Enlace copiado» antes de pegar la dirección."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Haz clic derecho en cualquier documento o carpeta —o pulsa su botón <strong>⋯</strong>, o mantenlo pulsado en una pantalla táctil— para ver su menú."
       ],
       "items": [
-        "<strong>Renombrar</strong> (F2) cambia su nombre en el sitio.",
+        "<strong>Renombrar</strong> (F2) cambia su nombre en el sitio. Si no se puede cambiar el nombre, el nuevo nombre permanece en el campo. Puedes volver a intentarlo o cancelar el cambio. También puedes cambiar el nombre de una carpeta desde sus ajustes.",
         "<strong>Mover a…</strong> abre un selector de carpetas. También puedes arrastrar elementos sobre una carpeta. Si el movimiento cambiaría quién puede verlo, Nessie te dice quién lo verá después y pregunta antes.",
         "<strong>Eliminar</strong> pide confirmación una vez para un documento o una carpeta pequeña. Eliminar una carpeta con más contenido dentro, o varios elementos a la vez, pide una segunda confirmación, porque elimina todo lo que contiene para todos. Eliminar no se puede deshacer."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Abrir un documento en su propia ventana",
       "text": [
-        "En la <desktop>aplicación de escritorio de Nessie</desktop>, al abrir un documento o archivo se le da una ventana propia, con su nombre como título. Tiene los mismos adjuntos, historial de versiones, comentarios y editor, sin la barra lateral. En un navegador, los documentos se abren junto a tus carpetas."
+        "En la <desktop>aplicación de escritorio de Nessie</desktop>, al abrir un documento o archivo se le da una ventana propia, con su nombre como título. Tiene los mismos adjuntos, historial de versiones, comentarios y editor, sin la barra lateral. En un navegador, los documentos se abren junto a tus carpetas. En la aplicación de escritorio, abre las carpetas desde la ventana principal."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "En las apps para teléfono se abre el menú de compartir, donde eliges dónde guardar o enviar el archivo. En un navegador, el archivo pasa por las descargas del navegador."
       ],
       "after": [
+        "Si falla la descarga en el navegador, deja el archivo abierto y vuelve a pulsar <strong>Descargar</strong>.",
         "Las apps para teléfono descargan hasta 60 MiB de una vez. Para más, usa un navegador."
       ]
     },

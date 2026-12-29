@@ -11,9 +11,8 @@ struct RecordsDetail: View {
   @State private var detail: ChatValue = .null
   @State private var error = ""
   @State private var finance = false
-  @State private var contacts: [ChatValue] = []
-  @State private var linkedIdentities: Set<String> = []
-  @State private var contactsRead = false
+  @State private var linkedContacts: RecordsContacts?
+  private var contacts: [ChatValue] { linkedContacts?.contacts ?? [] }
   @State private var selectedContactID = ""
   @State private var contactError = ""
   @State private var fallback: ChatValue = .null
@@ -68,9 +67,13 @@ struct RecordsDetail: View {
       else {
         if deleted { Text(recordsText("recordLifecycle.deletedHelp")) }
         else {
-          if role == "person" && contactsRead {
-            RecordsPersonIntro(api: api, name: record.label, contacts: contacts, linked: linkedIdentities) { other in
-              navigate(address.updating(["review": "with:" + other], removing: ["assign","link"]))
+          if role == "person" {
+            if !contactError.isEmpty {
+              RecordsProblem(message: contactError, retry: { await loadContacts() })
+            } else if let linkedContacts {
+              RecordsPersonIntro(api: api, name: record.label, contacts: contacts, linked: linkedContacts.linked) { other in
+                navigate(address.updating(["review": "with:" + other], removing: ["assign","link"]))
+              }
             }
           }
           Picker(recordsText("profiles.sections"), selection: Binding(get: { selected }, set: selectPanel)) {
@@ -110,12 +113,11 @@ struct RecordsDetail: View {
             }
           }
           if !deleted && role == "person" {
-            if !contactError.isEmpty { RecordsProblem(message: contactError, retry: { await loadContacts() }) }
             ForEach(contacts, id: \.id) { contact in
               ContactsLinkedSection(api: api, contact: contact, authority: authority, section: "details",
                 navigate: navigate, refresh: { Task { await loadContacts() } })
             }
-            if contactsRead && contacts.isEmpty && contactError.isEmpty {
+            if linkedContacts != nil && contacts.isEmpty {
               Section {
                 Text(recordsText("person.noIdentities"))
                 Button(recordsText("person.unlinkedDoorway")) { navigate("/comms/customers?view=unlinked") }
@@ -218,11 +220,9 @@ struct RecordsDetail: View {
     error = ""
     finance = false
     do {
-      let d = try await api.get(scope.base + "/records/" + recordsSegment(recordID) + "?includeDeleted=true")
+      let d = try await api.get(scope.recordPath(recordID) + "?includeDeleted=true")
       try Task.checkCancellation()
-      guard d["record"].id == recordID, d["schema"]["provider"].text == scope.provider,
-        d["schema"]["teamId"].text == scope.team,
-        scope.object.isEmpty || d["schema"]["objectId"].text == scope.object else {
+      guard scope.accepts(d, id: recordID) else {
         throw ChatFailure(message: recordsText("detail.unavailable"))
       }
       detail = d
@@ -281,19 +281,22 @@ struct RecordsDetail: View {
       contactError = ""
       let p = try await api.get(recordsURL("/api/v1/comms/contact-assignments", ["kind":"person","teamId":scope.team,
         "provider":scope.provider,"objectId":object,"recordId":record.id]))
-      var rows: [ChatValue] = []
-      var ids = Set<String>()
+      var responses: [String: ChatValue] = [:]
       for ref in p["identities"].items {
         let id = ref["contactId"].text
-        guard !id.isEmpty, ids.insert(id).inserted else { continue }
-        let response = try await api.get("/api/v1/comms/contacts/" + recordsSegment(id))
-        if response["status"].text == "ready", response["contact"].id == id { rows.append(response["contact"]) }
+        guard !id.isEmpty, responses[id] == nil else { continue }
+        responses[id] = try await api.get("/api/v1/comms/contacts/" + recordsSegment(id))
       }
       try Task.checkCancellation()
-      contacts = rows
-      linkedIdentities = Set(p["identities"].items.map(\.id))
-      contactsRead = true
-    } catch { if !Task.isCancelled { contactError = recordsError(error) } }
+      guard let resolved = RecordsContacts(team: scope.team, assignments: p, responses: responses) else {
+        throw ChatFailure(message: contactsText("contacts.loadFailed"))
+      }
+      linkedContacts = resolved
+    } catch {
+      guard !Task.isCancelled else { return }
+      linkedContacts = nil
+      contactError = contactsText("contacts.loadFailed")
+    }
   }
 }
 

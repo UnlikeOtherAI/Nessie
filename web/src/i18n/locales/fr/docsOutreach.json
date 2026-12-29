@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Prospection</strong> › <strong>Lots</strong> liste chaque lot, avec <strong>Nouveau lot</strong> en haut.",
       "<strong>Clients</strong> › <strong>Prospection</strong> › <strong>Modèles</strong> regroupe les formulations que votre équipe réutilise.",
       "Ouvrez une liste de contacts sous <strong>Contacts</strong> et appuyez sur <strong>Écrire à cette liste…</strong> pour démarrer un lot pour elle. Sur un écran étroit, elle se trouve sous <strong>Plus</strong>.",
-      "<strong>Clients</strong> › <strong>Boîte d’envoi</strong> se trouve au-dessus de la boîte de réception : <strong>À vérifier</strong>, <strong>Planifiés</strong>, <strong>Chez l’agent</strong>, <strong>Envoyés</strong> et <strong>Ne seront pas envoyés</strong>.",
+      "<strong>Clients</strong> › <strong>Boîte d’envoi</strong> se trouve au-dessus de la boîte de réception : <strong>À vérifier</strong>, <strong>Planifiés</strong>, <strong>Chez l’agent</strong>, <strong>Envoyés</strong> et <strong>Ne seront pas envoyés</strong>. Chaque liste vide indique les messages qui y apparaîtront.",
       "Lorsqu’un agent a préparé des messages, sa carte dans votre conversation comporte <strong>Vérifier dans la Boîte d’envoi</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Rendez-vous dans <strong>Clients</strong> › <strong>Prospection</strong> et appuyez sur <strong>Nouveau lot</strong>.",
       "Donnez-lui un <strong>Nom</strong>. Seule votre équipe le voit.",
-      "Sous <strong>Envoyer depuis</strong>, choisissez le canal, et sous <strong>À</strong>, la liste de contacts.",
+      "Sous <strong>Envoyer depuis</strong>, choisissez le canal, et sous <strong>À</strong>, la liste de contacts. Si les canaux, les listes ou les modèles ne se chargent pas, réessayez dans le formulaire. Vous gardez tout ce que vous avez saisi.",
       "Choisissez la <strong>Finalité</strong>. <strong>Marketing</strong> ne touche que les personnes dont le consentement à la prospection est confirmé. <strong>Service</strong> sert à informer de quelque chose dont les personnes ont besoin, comme une fermeture, et n’atteint jamais une personne qui a répondu STOP.",
       "Choisissez un modèle, ou choisissez <strong>Écrire mon propre message</strong>. Un e-mail a aussi besoin d’un <strong>Objet</strong>. Ajoutez un champ comme le prénom pour personnaliser le message. Une personne sans un champ requis est exclue.",
       "Appuyez sur <strong>Créer le brouillon</strong>. La page du lot s’ouvre et enregistre chaque modification au fur et à mesure.",
@@ -39,7 +39,8 @@
       "Appuyez sur <strong>Envoyer à … personnes</strong>, ou sur <strong>Planifier pour … personnes</strong> si vous avez choisi une heure."
     ],
     "after": [
-      "Les messages partent quelques-uns par minute, et vous pouvez quitter la page. Chacun est une conversation ordinaire : une réponse arrive dans la boîte de réception Clients, marquée du lot dont elle provient."
+      "Les messages partent quelques-uns par minute, et vous pouvez quitter la page. Chacun est une conversation ordinaire : une réponse arrive dans la boîte de réception Clients, marquée du lot dont elle provient.",
+      "Sur le web, si quelqu’un d’autre modifie le brouillon, vérifiez la dernière version avant de réessayer d’enregistrer votre modification."
     ],
     "figure": {
       "alt": "La fenêtre Examiner et envoyer d’un lot, avec son canal, ses destinataires, les personnes laissées de côté et un message type dans chaque langue.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Suivre un lot pendant son envoi",
     "text": [
-      "Ouvrez le lot depuis <strong>Lots</strong>. La page compte ce qui a été envoyé, ce qui a reçu une réponse, ce qui a échoué, ce qui n’a pas été envoyé et ce qui n’est pas confirmé ; <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne.",
+      "Ouvrez le lot depuis <strong>Lots</strong>. La page compte ce qui a été envoyé, ce qui a reçu une réponse, ce qui a échoué, ce qui n’a pas été envoyé et ce qui n’est pas confirmé ; <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne. Sur le Web, les résultats précédents disparaissent dès que vous lancez une nouvelle recherche ou modifiez un filtre.",
       "Si le crédit SMS est épuisé, utilisez <strong>Recharger</strong> et appuyez sur <strong>Reprendre</strong>. Si l’expéditeur d’origine a perdu l’accès, quelqu’un qui peut envoyer depuis le canal peut appuyer sur <strong>Reprendre</strong>. La page montre le temps de nouvelle tentative lorsque le fournisseur demande à Nessie de ralentir ou lorsque le canal est temporairement indisponible.",
       "Pour arrêter un lot déjà en cours d’envoi, choisissez <strong>Plus</strong> › <strong>Arrêter l’envoi</strong>. Les messages déjà remis au fournisseur peuvent encore se terminer. Pour arrêter un lot planifié avant son démarrage, choisissez <strong>Plus</strong> › <strong>Annuler le lot</strong>. Créez un nouveau lot si vous voulez envoyer une formulation différente."
     ]
@@ -83,10 +84,12 @@
       "Ouvrez un message. Le message vient en premier, avec son destinataire et son expéditeur. En dessous, <strong>Pourquoi ce message</strong> indique pourquoi l’agent l’a choisi, ce qu’il a trouvé et les éléments de preuve.",
       "Vous avez fini avec une partie du raisonnement ? Appuyez sur son titre pour la replier. Elle reste repliée pour chaque message que vous ouvrez sur cet appareil ; appuyez de nouveau pour la déplier.",
       "Dans un e-mail, choisissez sous <strong>De</strong> une boîte connectée que vous êtes autorisé à utiliser pour envoyer des messages. Modifiez ou ajoutez des adresses dans <strong>À</strong> et cliquez sur <strong>Cc</strong> pour envoyer une copie à d’autres personnes. Séparez les adresses par des virgules. Vous pouvez choisir votre boîte mail privée ici. Vous seul pouvez envoyer des messages depuis cette adresse. Lorsque vous demandez des brouillons, vous pouvez indiquer votre adresse e-mail personnelle comme expéditeur. Si vous renvoyez un brouillon à l’agent pour correction, il conserve l’adresse choisie.",
-      "Modifiez l’objet ou le texte si vous le souhaitez. <strong>Annuler mes modifications</strong> rétablit la version de l’agent.",
+      "Modifiez l’objet ou le texte si vous le souhaitez. <strong>Annuler mes modifications</strong> rétablit la version de l’agent. « Tout envoyer » ignore les brouillons contenant des modifications non enregistrées. L’avertissement disparaît dès que tous les champs correspondent à la version enregistrée.",
       "Appuyez sur <strong>Envoyer l’e-mail</strong> ou <strong>Envoyer le SMS</strong>, ou sur <strong>Planifier…</strong> pour l’envoyer plus tard. Le message suivant s’ouvre."
     ],
     "after": [
+      "Appuyez sur × à côté de « Pas encore envoyés » pour revoir tous les onglets de la boîte d’envoi.",
+      "Avant de choisir « Tout envoyer », chargez les autres messages à inclure. Vous pouvez en confirmer jusqu’à 500 à la fois. Nessie ignore ceux qui changent après l’ouverture de la fenêtre de confirmation.",
       "Sur téléphone, le message occupe tout l’écran, sa signature sous le texte, et ce que vous tapez s’enregistre automatiquement. Touchez une adresse pour afficher <strong>Cc</strong>. Touchez le texte pour accéder à la mise en forme et aux pièces jointes au-dessus du clavier. L’avion en papier en haut envoie le message ; si vous ne pouvez pas envoyer depuis son adresse, il propose d’abord les vôtres. <strong>Plus</strong> contient <strong>Planifier…</strong>, <strong>Renvoyer à l'agent…</strong>, <strong>Suivre les ouvertures</strong>, <strong>Historique des versions</strong>, <strong>Pourquoi ce message</strong> et <strong>Ne pas envoyer</strong>.",
       "Dans Boîte d’envoi → Envoyés, filtrez les e-mails par état. Les conversations du contact affichent les e-mails rejetés et le motif.",
       "Le suivi des ouvertures est activé par défaut. Désactivez-le à côté du titre du message pour un e-mail ou dans les paramètres Clients pour toute l’équipe. Les messages envoyés indiquent quand l’image a été chargée. La messagerie peut la charger automatiquement.",

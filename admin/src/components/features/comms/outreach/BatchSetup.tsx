@@ -29,21 +29,23 @@ import { useBatchDraft } from './useBatchDraft'
 export const BatchSetup = ({ batch, now, onBack }: { batch: OutreachBatch; now: number; onBack: () => void }) => {
   const { i18n, t } = useTranslation('commsOutreach')
   const refusal = useOutreachRefusal()
-  const lists = useContactLists()
+  const fromList = batch.audience.kind === 'list'
+  const lists = useContactLists(fromList)
   const templates = useOutreachTemplates(batch.channel)
   const editor = useBatchDraft(batch)
   const [dialog, setDialog] = useState<'cancel' | 'review' | null>(null)
   const [attempted, setAttempted] = useState(false)
   const locked = !isEditable(batch.status)
   const { draft } = editor
-  const listMissing = batch.audience.kind === 'list' && !draft.listId
+  const listMissing = fromList && (!lists.isSuccess || !lists.data.some(row => row.id === draft.listId))
+  const waiting = (fromList && !lists.isSuccess) || Boolean(draft.message.templateId && !templates.isSuccess)
   const problem = messageProblem(draft.message, batch.channel)
   const missing = [listMissing ? t('setup.steps.recipients') : null, problem ? t('setup.steps.message') : null]
     .filter((step): step is string => step !== null)
   const settling = editor.dirty || editor.autosave.state === 'saving'
   const review = () => {
     setAttempted(true)
-    if (missing.length === 0 && !settling) setDialog('review')
+    if (missing.length === 0 && !settling && !waiting) setDialog('review')
   }
   const actions: PageHeaderAction[] = [
     { id: 'more', items: [{ id: 'cancel', label: t('actions.cancelBatch'), onSelect: () => setDialog('cancel') }],
@@ -53,7 +55,7 @@ export const BatchSetup = ({ batch, now, onBack }: { batch: OutreachBatch; now: 
     <>
       <ScreenHeader actions={actions} onBack={onBack}
         {...(locked ? {} : { rename: { label: t('rename.label'), maxLength: OUTREACH_LIMITS.nameCharacters,
-          onRename: (name: string) => editor.change({ name }, { name }) } })}
+          onRename: (name: string) => editor.change({ name }) } })}
         title={draft.name} />
       <PageBody className="gap-5">
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
@@ -68,17 +70,18 @@ export const BatchSetup = ({ batch, now, onBack }: { batch: OutreachBatch; now: 
               when: formatMoment(batch.scheduledFor ?? batch.updatedAt, i18n.language) })}
           </Notice>
         ) : null}
-        <BatchSetupRows attempted={attempted} batch={batch} editor={editor} lists={lists.data ?? []} locked={locked}
-          now={now} templates={templates.data ?? []} />
+        <BatchSetupRows attempted={attempted} batch={batch} editor={editor} lists={lists} locked={locked}
+          now={now} templates={templates} />
       </PageBody>
       {locked ? null : (
         <PageFooter>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] py-3">
             <span className="text-sm text-[color:var(--tx2)]">
-              {missing.length > 0 ? t('setup.notReady', { steps: missing.join(', ') })
+              {waiting ? null : missing.length > 0 ? t('setup.notReady', { steps: missing.join(', ') })
                 : settling ? t('setup.saving') : t('setup.ready')}
             </span>
-            <button className="admin-button admin-button-primary" disabled={settling} onClick={review} type="button">
+            <button className="admin-button admin-button-primary" disabled={settling || waiting}
+              onClick={review} type="button">
               {t('setup.review')}
             </button>
           </div>

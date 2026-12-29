@@ -53,7 +53,7 @@
       "Schalten Sie unter <strong>Zugriff</strong> <strong>Mit dem Team geteilt</strong> ein, wenn Ihr Team ihn in Kanälen nutzen soll, oder lassen Sie es aus, damit nur Sie ihn nutzen können.",
       "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
     ],
-    "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet."
+    "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet. Wenn beim erneuten Öffnen des Entwurfs die Werkzeuge nicht geladen werden, versuchen Sie es noch einmal, damit Ihre Auswahl erhalten bleibt."
   },
   "hire": {
     "advertising": "Der <strong>Werbeagent</strong> verwaltet die Kampagnen der Kunden, die Sie in AdGoes.live haben. Er liest Ihre Daten mit Ihrer UnlikeOtherAI-Anmeldung, daher geben Sie ihm kein Token und kein Passwort des Anbieters. Vor jeder Änderung fragt er nach Ihrer Genehmigung.",
@@ -81,7 +81,9 @@
       "Das Einstellen gewährt nichts über das hinaus, was seine Karte auflistet. Recherche, Kundendaten und der Rest von <strong>Erste Schritte</strong> werden von den Personen gewährt, die sie immer gewähren.",
       "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist.",
       "Ein Agent, den Nessie bereitstellt, kann eigene Unteragenten mitbringen. Auf seiner Karte steht, wie viele es sind, und beim Einstellen werden alle angelegt, schon mit ihm verbunden. Sie finden sie im Reiter <strong>Unteragenten</strong> des Agenten.",
-      "Ein Agent kann mit Hinweisen für den Einstieg kommen. Ist das der Fall, öffnet sich Ihre Unterhaltung mit ihm, sobald Sie ihn einstellen, und er geht die Hinweise mit Ihnen durch: was verbunden werden soll und welche Zeitpläne eingerichtet werden. Einen Zeitplan richtet er erst ein, wenn Sie zustimmen. Beide Hinweise bleiben in seinen Dokumenten als <strong>INSTALL.md</strong> und <strong>IMPORT.md</strong>."
+      "Ein Agent kann mit Hinweisen für den Einstieg kommen. Ist das der Fall, öffnet sich Ihre Unterhaltung mit ihm, sobald Sie ihn einstellen, und er geht die Hinweise mit Ihnen durch: was verbunden werden soll und welche Zeitpläne eingerichtet werden. Einen Zeitplan richtet er erst ein, wenn Sie zustimmen. Beide Hinweise bleiben in seinen Dokumenten als <strong>INSTALL.md</strong> und <strong>IMPORT.md</strong>.",
+      "Eine Vorlage kann die integrierten Werkzeuge auf bestimmte Kategorien beschränken. Das gilt auch, wenn die Vorlage zusätzlich Werkzeuge aus Apps auflistet.",
+      "Wenn du eine Agentenvorlage bearbeitest, speichere deine Änderungen, bevor du den Tab wechselst. Nur gespeicherte Änderungen werden veröffentlicht. Warte mit weiteren Änderungen, bis das Speichern beider Notizen bestätigt wurde. Wenn eine Vorlage nicht geladen wird, versuche es auf derselben Seite erneut."
     ],
     "access": {
       "title": "Was ein eingestellter Agent anfragt",
@@ -125,6 +127,7 @@
       "title": "Einen veröffentlichten Agent hinzufügen",
       "figureAlt": "Ein Eintrag im Agent Store mit geöffnetem Tab „Prüfungen“ und sichtbarer Schaltfläche „Zu meinem Team hinzufügen“.",
       "figureCaption": "Öffnen Sie Prüfungen, um zu sehen, wann der Eintrag geprüft wurde und ob das Nessie-Team ihn begutachtet hat.",
+      "recovery": "Wenn die Agentenliste, der Eintrag oder seine Optionen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Auch mit einem direkten Link benötigen Sie die Berechtigung, dem ausgewählten Team Agenten hinzuzufügen.",
       "steps": [
         "Wechseln Sie zu dem Team, das den Agent benötigt. Öffnen Sie <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Durchsuchen</strong>. Suchen Sie nach Namen oder grenzen Sie die Ergebnisse mit <strong>Für wen</strong> und <strong>Kategorie</strong> ein.",
         "Öffnen Sie den Eintrag und lesen Sie unter <strong>Das ist enthalten</strong> die genauen Anweisungen. Prüfen Sie unter <strong>Prüfungen</strong>, was kontrolliert wurde und ob das Nessie-Team den Eintrag begutachtet hat.",
@@ -141,26 +144,26 @@
         "Wählen Sie unter <strong>Was wird übernommen?</strong> die Inhalte aus, die Sie teilen möchten, und wählen Sie dann <strong>Für Veröffentlichung vorbereiten</strong>. Beide Anweisungsdokumente sind enthalten. Wählen Sie nur Dokumente und gelerntes Wissen aus, die Ihre Zielgruppe lesen darf.",
         "Lesen Sie den vorbereiteten Text. Bearbeiten Sie alles, was laut Prüfungen korrigiert werden muss, oder schließen Sie es aus. Wenn Sie um eine Entscheidung gebeten werden, prüfen Sie den Abschnitt, bevor Sie ihn genehmigen. Veröffentlichen Sie den Agent, sobald alle Prüfungen abgeschlossen sind, oder senden Sie eine öffentliche Version zur Prüfung ein."
       ],
-      "after": "Kehren Sie zu <strong>Agent Store</strong> → <strong>Ihre Einträge</strong> zurück, um einen Entwurf weiterzubearbeiten oder eine Einreichung zu prüfen. Öffnen Sie bei einem gelisteten Agent <strong>Verwalten</strong>, um eine neue Version zu veröffentlichen, oder wählen Sie <strong>Aus dem Store zurückziehen</strong>. Danach sind keine neuen Installationen mehr möglich. Bereits hinzugefügte Kopien funktionieren weiterhin. Integrierte Agents, temporäre Helfer, Agents externer Produkte und Agents, die ein Modell auf Ihrem eigenen Computer verwenden, können nicht veröffentlicht werden."
+      "after": "Kehren Sie zu <strong>Agent Store</strong> → <strong>Ihre Einträge</strong> zurück, um einen Entwurf weiterzubearbeiten oder eine Einreichung zu prüfen. Öffnen Sie bei einem gelisteten Agent <strong>Verwalten</strong>, um eine neue Version zu veröffentlichen, oder wählen Sie <strong>Aus dem Store zurückziehen</strong>. Danach sind keine neuen Installationen mehr möglich. Bereits hinzugefügte Kopien funktionieren weiterhin. Integrierte Agents, temporäre Helfer, Agents externer Produkte und Agents, die ein Modell auf Ihrem eigenen Computer verwenden, können nicht veröffentlicht werden. Das Nessie-Team sieht die Entscheidung, wenn es die Einreichung in der Warteschlange öffnet. Das Prüfdatum erscheint erst nach der Freigabe. Wer die Einreichung prüft, kann die Warteschlange, die Einreichung oder ein Dokument erneut laden. Vor der Freigabe müssen beide Dokumente mit Anweisungen geladen sein. Das Modell ist schon vor der Veröffentlichung zu sehen. Wer die Version eingereicht hat, sieht deine Anmerkung auch dann, wenn der Name fehlt."
     }
   },
   "page": {
     "portrait": "Wählen Sie den Stift auf dem Porträt eines Agenten, um ein Bild hochzuladen oder ein neues im Porträtstil Ihres Teams zu zeichnen, oder in einem anderen Stil nur für dieses eine Porträt. Sehen Sie es sich vor dem Speichern an. Eine neue Zeichnung wird dem Team berechnet.",
     "title": "Die Seite des Agenten",
-    "intro": "Alles über einen Agenten steht auf seiner Seite, verteilt auf sechs Tabs. Wer den Agenten verwaltet, bearbeitet direkt vor Ort, und jede Änderung wird sofort gespeichert; alle anderen sehen dieselben Tabs schreibgeschützt.",
+    "intro": "Alles über einen Agenten steht auf seiner Seite, verteilt auf sechs Tabs. Wer den Agenten verwaltet, bearbeitet direkt vor Ort, und jede Änderung wird sofort gespeichert; alle anderen sehen dieselben Tabs schreibgeschützt. Der Name und die Kurzbeschreibung werden gespeichert, sobald du kurz aufhörst zu tippen. Vorschläge des Agentendesigners werden erst gespeichert, wenn du sie übernimmst. Wenn du erneut versuchst, deine Änderungen zu speichern, bleiben offene Vorschläge unbestätigt.",
     "items": [
       "<strong>Info</strong> – alles, was Aufmerksamkeit braucht, Name und Kurzbeschreibung, Anweisungen, Modell und wo er arbeitet. Ein Agent, der aus <strong>Von Nessie</strong> eingestellt wurde, zeigt hier auch <strong>Erste Schritte</strong>.",
       "<strong>Skills</strong> – die Fähigkeiten, die seine Arbeitsweise leiten.",
       "<strong>To-dos</strong> – wiederverwendbare Checklisten, die er abarbeitet, wenn To-dos aktiviert sind.",
       "<strong>Unteragenten</strong> — die Agenten, denen er Arbeit übergeben kann.",
       "<strong>Trigger</strong> — alles, was ihn weckt: Zeitpläne, Ereignisse, Webhooks und manuelle Starts. Siehe <automations>Trigger und Automatisierungen</automations>.",
-      "<strong>Erweitert</strong>: was Sie selten öffnen, seine <strong>Dokumente</strong>, seine <strong>Erinnerungen</strong>, sein <strong>Zugriff</strong> (was er nutzen darf und wer ihn nutzen darf) und seine <strong>Aktivität</strong> (<strong>Unterhaltungen</strong>, <strong>Fehlgeschlagene Aufgaben</strong> und <strong>Von ihm gestartete Helfer</strong>), danach der Schalter für die Aufgaben und das Löschen."
+      "<strong>Erweitert</strong>: was Sie selten öffnen, seine <strong>Dokumente</strong>, seine <strong>Erinnerungen</strong>, sein <strong>Zugriff</strong> (was er nutzen darf und wer ihn nutzen darf) und seine <strong>Aktivität</strong> (<strong>Unterhaltungen</strong>, <strong>Fehlgeschlagene Aufgaben</strong> und <strong>Von ihm gestartete Helfer</strong>), danach der Schalter für die Aufgaben und das Löschen. In den Nachrichtendetails können Sie auch dann ältere Nachrichten finden, wenn auf der aktuellen Seite keine sichtbar sind."
     ],
     "header": "Oben auf der Seite können Sie bei Agents, mit denen Sie direkt sprechen dürfen, <strong>Unterhaltung öffnen</strong> wählen. Wenn Sie einen geteilten Agent ansehen, aber nicht bearbeiten können, wählen Sie <strong>Eigene Kopie erstellen</strong>. Unter dem Namen sehen Sie in jedem Tab, was der Agent tut und wer ihn verwaltet. Während der Agent arbeitet, wird <strong>Stoppen</strong> angezeigt.",
     "figureAlt": "Die Seite eines Agenten auf dem Tab Info mit der Tab-Leiste von Info bis Erweitert",
     "figureCaption": "Die Seite eines Agenten. Jeder Tab ist ein Teil seiner Einrichtung.",
     "assistantTitle": "Hilfe beim Ändern eines Agenten",
-    "assistant": "Bei einem Agenten, den Sie verwalten, öffnen Sie <strong>Assistent</strong> ganz rechts in der Titelleiste oder bei einem kleinen Bildschirm über <strong>Weitere Seitenaktionen</strong>. Wählen Sie <strong>Design Assistant</strong>. Bitten Sie ihn, die Anweisungen, den Namen, die Rolle, das Modell oder die Werkzeuge des Agenten zu ändern. Für schriftliche Anleitung können Sie zu <strong>Hilfe</strong> wechseln, für allgemeine Hilfe zur Seite zu <strong>Assistent</strong>. Auf diesem Gerät merkt sich der Bereich auf allen Seiten, ob er geöffnet oder geschlossen ist und ob Hilfe oder Assistent gewählt wurde. Beim Verlassen des Designers erscheint der allgemeine Assistent. Unterhaltung und Nachrichtenentwurf bleiben erhalten. Der Design Assistant steht zur Verfügung, sobald die Anweisungen geladen sind, außer auf Skills und Erinnerungen."
+    "assistant": "Bei einem Agenten, den Sie verwalten, öffnen Sie <strong>Assistent</strong> ganz rechts in der Titelleiste oder bei einem kleinen Bildschirm über <strong>Weitere Seitenaktionen</strong>. Wählen Sie <strong>Design Assistant</strong>. Bitten Sie ihn, die Anweisungen, den Namen, die Rolle, das Modell oder die Werkzeuge des Agenten zu ändern. Für schriftliche Anleitung können Sie zu <strong>Hilfe</strong> wechseln, für allgemeine Hilfe zur Seite zu <strong>Assistent</strong>. Auf diesem Gerät merkt sich der Bereich auf allen Seiten, ob er geöffnet oder geschlossen ist und ob Hilfe oder Assistent gewählt wurde. Beim Verlassen des Designers erscheint der allgemeine Assistent. Unterhaltung und Nachrichtenentwurf bleiben erhalten. Der Design Assistant steht zur Verfügung, sobald die Anweisungen geladen sind, außer auf Skills und Erinnerungen. Du kannst im selben Feld weiterschreiben, während der Assistent geladen wird oder seine Antwort beendet. Unter „Zugriff“ können Sie die vorgeschlagenen Änderungen an den Werkzeugen prüfen und übernehmen oder verwerfen."
   },
   "portraits": {
     "title": "Wählen Sie, wie Ihre Agenten aussehen",
@@ -182,7 +185,8 @@
     "notes": [
       "Inhaber und Administratoren wählen den Stil des Teams und können für alle Teams der Organisation einen Stil festlegen. Alle anderen sehen den verwendeten Stil und wissen, wen sie fragen müssen.",
       "Agenten aus dem Agent Store und der Vertriebsleiter kommen mit einem Porträt, das bereits in jedem Stil gezeichnet ist, außer in Ganz eigener Stil. Ihr Porträt kostet daher nichts. Jede andere Zeichnung wird Ihrem Team berechnet.",
-      "Ein Neuzeichnen behält hochgeladene Bilder und Porträts, die bereits im Stil sind."
+      "Ein Neuzeichnen behält hochgeladene Bilder und Porträts, die bereits im Stil sind.",
+      "Wenn der Stil nicht geladen wird, versuche es erneut. Prüfe vor dem Neuzeichnen, für wie viele Porträts dein Team bezahlt."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Ihm Skills geben",
-    "intro": "Ein Skill ist ein veröffentlichter Satz von Anweisungen für eine Art von Aufgabe, zum Beispiel die Vertriebsmethode von Nessie. Der Tab <strong>Skills</strong> des Agenten listet die Skills auf, die er verwenden darf, jeweils mit zwei Schaltern.",
+    "intro": "Ein Skill ist ein veröffentlichter Satz von Anweisungen für eine Art von Aufgabe, zum Beispiel die Vertriebsmethode von Nessie. Der Tab <strong>Skills</strong> des Agenten listet die Skills auf, die er verwenden darf, jeweils mit zwei Schaltern. Lösche den Suchbegriff und hebe die Kategorieauswahl auf, um alle verfügbaren Skills zu sehen. Wenn die Kategorien nicht geladen werden, kannst du es erneut versuchen. Deine Suche und die gewählte Kategorie bleiben erhalten.",
     "items": [
       "<strong>… darf sie verwenden</strong>, mit dem Namen des Agenten – der Agent weiß, dass der Skill existiert, und öffnet ihn, wenn eine Aufgabe ihn braucht.",
       "<strong>Zu Beginn jeder Aufgabe lesen</strong> – der Agent erhält die Hauptseite des Skills zu Beginn jeder Aufgabe. Ein Skill kann weitere Seiten haben. Der Agent kennt deren Namen und liest eine Seite nur, wenn die Aufgabe es verlangt."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Wählen Sie, was er verwenden darf",
-    "intro": "Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten und wählen Sie <strong>Zugriff</strong>. Jeder Schalter wird beim Drücken sofort gespeichert, und der Schalter eines Bereichs schaltet den ganzen Bereich ein oder aus.",
+    "intro": "Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten und wählen Sie <strong>Zugriff</strong>. Änderungen werden sofort gespeichert. Der Schalter eines Bereichs aktiviert oder deaktiviert nur die Tools, die Sie ändern dürfen. Im Web gilt die Zahl neben dem Schalter auch bei einer Suche für die ganze Gruppe. Leeren Sie das Suchfeld, um zu den zuvor geöffneten Abschnitten zurückzukehren.",
     "items": [
       "<strong>Wer ihn verwenden darf</strong> — ob der Agent privat oder mit dem Team geteilt ist und wem er gehört.",
       "<strong>Werkzeuge und Apps</strong> – Nessies eigene Werkzeuge, etwa Websuche, Dokumente und Tickets, sowie die Apps, die Ihr Team verbunden hat.",
@@ -220,7 +224,7 @@
       "<strong>Clients-Kanäle</strong> – jeder Clients-Kanal, auf dem der Agent in diesem Team ist: seine Art, die Rolle des Agenten dort, ob der Agent Anweisungen dafür hat, und bei einem Website-Chat die Ordner, aus denen er antwortet, sowie die automatischen Antworten von heute. Jede Zeile öffnet die Seite des Kanals, auf der Rolle und Anweisungen geändert werden. Der Bereich sagt außerdem: „Wenn dieser Agent Website-Besuchern antwortet, kann er nur die ausgewählten Antwortordner und die Werkzeuge für Kundenantworten verwenden.“"
     ],
     "check": "Wenn Sie Systemadministratorzugriff bei UnlikeOtherAI haben, können Sie unter <strong>Tools und Apps</strong> mit <strong>Zugriff prüfen</strong> sehen, worauf der Agent zugreifen kann und warum.",
-    "protected": "Cloud-Browser, Projekt- und andere geschützte Werkzeuge gewährt ein Organisationsinhaber oder Administrator.",
+    "protected": "Cloud-Browser, Projekt- und andere geschützte Werkzeuge gewährt ein Organisationsinhaber oder Administrator. Benötigt ein DeepCRM-Tool eine neue Freigabe, bleibt es bis dahin ausgeschaltet. Entfernt DeepCRM beim Speichern ein Tool, verschwindet es aus der Liste. Im Web aktualisiert sich der Schalter auch bei geöffneter Seite.",
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert, mit Schaltern für seine Werkzeuge und verbundenen Apps",
     "figureCaption": "Zugriff: Jeder Schalter wird beim Drücken sofort gespeichert."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Seine Stimme am Telefon",
-    "text": "<strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> → <strong>Telefonstimme</strong> wählt das Modell und die Stimme, mit denen der Agent bei einem Telefonanruf spricht. Sie ist getrennt von <strong>Stimme</strong>, ebenfalls unter <strong>Weitere Optionen</strong>; diese ist die Stimme für Anrufe, die Sie aus der App führen. Die Telefonnummern des Teams richten Sie selbst in den Clients ein; siehe <crm>Telefonnummern und Kundenkanäle</crm>. Bei Gastanrufen begrüßt der Agent den Anrufer, ohne seine privaten Anweisungen zu nutzen."
+    "text": "<strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> → <strong>Telefonstimme</strong> wählt das Modell und die Stimme, mit denen der Agent bei einem Telefonanruf spricht. Sie ist getrennt von <strong>Stimme</strong>, ebenfalls unter <strong>Weitere Optionen</strong>; diese ist die Stimme für Anrufe, die Sie aus der App führen. Die Telefonnummern des Teams richten Sie selbst in den Clients ein; siehe <crm>Telefonnummern und Kundenkanäle</crm>. Bei Gastanrufen begrüßt der Agent den Anrufer, ohne seine privaten Anweisungen zu nutzen.",
+    "recovery": "Wenn die Einstellungen für die Telefonstimme nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Wird die Änderung abgelehnt, erscheint die bisherige Stimme wieder. Sie können die gewünschte Stimme erneut auswählen."
   },
   "model": {
     "title": "Wählen Sie sein Modell",
     "steps": [
       "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
-      "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe kostet für dieselbe Arbeit mehr. Eine Stufe, die Sie nicht wählen dürfen, ist ausgegraut und zeigt den Grund; siehe <levelAccess>Wer eine Stufe wählen kann</levelAccess>.",
+      "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe kostet für dieselbe Arbeit mehr. Eine Stufe, die Sie nicht wählen dürfen, ist ausgegraut und zeigt den Grund; siehe <levelAccess>Wer eine Stufe wählen kann</levelAccess>. Wenn die Modellstufen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Ihre gespeicherte Auswahl bleibt erhalten.",
       "Behalten Sie unter <strong>Denken</strong> die Einstellung <strong>Standard</strong>, oder wählen Sie <strong>Schnell</strong> für schnellere Antworten oder <strong>Gründlich</strong> für sorgfältigere; siehe <thinking>Denken</thinking>.",
       "Öffnen Sie <strong>Weitere Optionen</strong>, um den <strong>Arbeitskontext</strong> und die <strong>Stimme</strong> für Anrufe einzustellen. Bei einem eigenen Modell zeigt sie außerdem den <strong>Denkaufwand</strong>, der festlegt, wie stark dieses Modell nachdenkt."
     ],
@@ -253,7 +258,7 @@
       "Sie wählen eine Stufe, nie ein Modell beim Namen. Die Betreiber von Nessie wählen das Modell hinter jeder Stufe und wie gründlich es denkt. Wenn sie es ändern, nutzt Ihr Agent ab dem nächsten Lauf das neue Modell.",
       "Bei einem eigenen Modell schaltet <strong>Aus</strong> das Denken nur ab, wo das Modell es zulässt. Manche Modelle denken auf ihrer niedrigsten Stufe trotzdem ein wenig.",
       "Welches Modell hinter einer Stufe steht, hängt auch davon ab, wo die Modelle Ihres Teams laufen; siehe <residency>Wo Modelle laufen</residency>. Läuft Ihr Team nur in einer Region, sagt die Zeile unter der Stufe das, zum Beispiel „In der Europäischen Union verarbeitet.“",
-      "Um einen Agenten über ein KI-Abo laufen zu lassen, das Sie bereits bezahlen, verbinden Sie es unter <strong>Verbundene Konten</strong>. Ein Agent kann auch mit einem Modell auf Ihrem eigenen Computer laufen; siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
+      "Um einen Agenten über ein KI-Abo laufen zu lassen, das Sie bereits bezahlen, verbinden Sie es unter <strong>Verbundene Konten</strong>. Ein Agent kann auch mit einem Modell auf Ihrem eigenen Computer laufen; siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>. Wenn Ihre persönlichen Modelle nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Das gespeicherte Modell des Agenten bleibt unverändert.",
       "Ist für den Ort, an dem die Modelle Ihres Teams laufen dürfen, kein Modell eingerichtet, zeigt das Modellfeld das und nennt den Ort. Wählen Sie eines Ihrer eigenen Modelle, oder bitten Sie einen Inhaber oder Administrator, einen anderen Ort zu wählen.",
       "Antwortet das Modell nicht mehr, erhält der Inhaber des Agenten eine Benachrichtigung, und der Tab <strong>Info</strong> des Agenten zeigt es an. Sobald das Modell wieder funktioniert, macht der Agent von selbst weiter; wählen Sie ein anderes Modell, wenn Sie nicht warten möchten.",
       "Um ihn auf einem Modell zu betreiben, das Sie selbst hosten, etwa mit Ollama oder einem anderen Modellserver auf Ihrem Computer oder in Ihrem lokalen Netzwerk, siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>. Lokale Modelle weichen nie auf einen Cloud-Anbieter aus."
@@ -421,8 +426,8 @@
       "Der Researcher beginnt mit Websuche und Seitenlesen. Damit er einen Browser oder Tiefenrecherche nutzen kann, erteilen Sie ihm diese auf der Seite <strong>Erweitert</strong> → <strong>Zugriff</strong>.",
       "Ein Agent gibt nie seinen eigenen Zugriff weiter. Jeder Unteragent arbeitet mit seiner eigenen Einrichtung und dem Zugriff der Person, die die Anfrage gestellt hat.",
       "Das Diagramm zeigt, wer wem Arbeit übergibt. Darunter stehen zuerst die eigenen Unteragenten des Agenten, jeweils mit ihrer Aufgabe und ihrer Stufe.",
-      "Für eine einzelne Aufgabe kann ein Agent auch einen temporären Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Helfer, die er gestartet hat</strong> und werden nie im Team gespeichert.",
-      "Läuft eine Aufgabe, wählen Sie sie unter <strong>Anzeigen</strong>, um ihre Zweige zu sehen; <strong>Auftrag stoppen</strong> beendet sie."
+      "Für eine einzelne Aufgabe kann ein Agent auch einen temporären Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Helfer, die er gestartet hat</strong> und werden nie im Team gespeichert. Wenn die Liste der Helfer nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>.",
+      "Läuft eine Aufgabe, wählen Sie sie unter <strong>Anzeigen</strong>, um ihre Zweige zu sehen; <strong>Auftrag stoppen</strong> beendet sie. Warten Sie, bis die Aktion abgeschlossen ist, bevor Sie für denselben Auftrag eine weitere auswählen. Bei einem Fehler sehen Sie ihn auf der Karte."
     ],
     "figureAlt": "Reiter Unteragenten eines Agenten: ein Diagramm mit dem Agenten oben und den Unteragenten, denen er Arbeit übergibt, darunter",
     "figureCaption": "Unteragenten: Das Diagramm zeigt, wer wem Arbeit übergibt."
@@ -576,7 +581,7 @@
     "title": "Die To-dos eines Agenten abarbeiten",
     "text": [
       "Ein To-do ist eine Checkliste, die ein Agent Schritt für Schritt abarbeitet. Eine Vorlage ist eine Checkliste, die Sie behalten und immer wieder neu starten.",
-      "Öffnen Sie den Reiter <strong>To-dos</strong> des Agenten. Sind To-dos ausgeschaltet, zeigt der Reiter den Schalter <strong>Aufgaben für diesen Agenten aktivieren</strong>. Er steht auch auf dem Reiter <strong>Erweitert</strong>. Nur ein Organisationsinhaber oder Administrator kann ihn ein- oder ausschalten."
+      "Öffnen Sie den Reiter <strong>To-dos</strong> des Agenten. Sind To-dos ausgeschaltet, zeigt der Reiter den Schalter <strong>Aufgaben für diesen Agenten aktivieren</strong>. Er steht auch auf dem Reiter <strong>Erweitert</strong>. Nur ein Organisationsinhaber oder Administrator kann ihn ein- oder ausschalten. Während deine Auswahl gespeichert wird, ist der Schalter gesperrt."
     ],
     "steps": [
       "Drücken Sie auf <strong>Neue Aufgabe</strong>. Schalten Sie <strong>Als Vorlage speichern</strong> ein, um stattdessen eine Vorlage anzulegen.",
@@ -593,7 +598,7 @@
     "title": "Ein To-do ausführen und verfolgen",
     "steps": [
       "Drücken Sie in der Liste auf ein To-do, um es zu öffnen.",
-      "Wählen Sie den <strong>Kanal für die Ausführung</strong> und drücken Sie <strong>Jetzt starten</strong>. Der Agent muss in diesem Kanal sein; ein privates To-do läuft nur in Ihrer eigenen Unterhaltung mit ihm.",
+      "Wählen Sie den <strong>Kanal für die Ausführung</strong> und drücken Sie <strong>Jetzt starten</strong>. Der Agent muss in diesem Kanal sein; ein privates To-do läuft nur in Ihrer eigenen Unterhaltung mit ihm. Für den sofortigen Start siehst du nur Kanäle, denen du beigetreten bist.",
       "Verfolgen Sie die Schritte. Jeder ist <strong>Ausstehend</strong>, <strong>In Arbeit</strong>, <strong>Abgeschlossen</strong>, <strong>Fehlgeschlagen</strong> oder <strong>Übersprungen</strong>. Sie können den Status eines Schritts selbst setzen, wenn Sie das To-do erstellt haben, dem Agenten gehören oder Organisationsinhaber oder Administrator sind.",
       "Drücken Sie <strong>Thread öffnen</strong>, um die Unterhaltung zu lesen, oder <strong>Aufgabe abbrechen</strong>, um sie zu stoppen."
     ],
@@ -605,10 +610,10 @@
     "title": "Eine Vorlage nutzen und wiederholen",
     "items": [
       "<strong>Aufgabe aus Vorlage erstellen</strong> startet eine neue Aufgabe aus einer <strong>aktiven</strong> Vorlage. Eine Vorlage kann auch <strong>Entwurf</strong> oder <strong>Archiviert</strong> sein.",
-      "<strong>Bearbeiten</strong> ändert die Vorlage. Sie wird beim Tippen gespeichert. <strong>Archivieren</strong> nimmt sie außer Betrieb.",
-      "<strong>Nach Zeitplan wiederholen</strong> führt sie alle paar Stunden aus. Wählen Sie den <strong>Kanal</strong> und <strong>Alle (Stunden)</strong> und drücken Sie dann auf <strong>Zeitplan erstellen</strong>. Organisationsinhaber und Administratoren können das tun.",
+      "<strong>Bearbeiten</strong> ändert die Vorlage. Sie wird beim Tippen gespeichert. <strong>Archivieren</strong> nimmt sie außer Betrieb. Wenn eine neuere Version erscheint, prüfen Sie diese, bevor Sie weiterarbeiten. Sie können einen Schritt wiederholen und jede Wiederholung einzeln als erledigt markieren.",
+      "<strong>Nach Zeitplan wiederholen</strong> führt sie alle paar Stunden aus. Wählen Sie den <strong>Kanal</strong> und <strong>Alle (Stunden)</strong> und drücken Sie dann auf <strong>Zeitplan erstellen</strong>. Organisationsinhaber und Administratoren können das tun. Prüfen Sie den ausgewählten Kanal. Geben Sie für einen Abstand von 90 Minuten 1,5 Stunden ein.",
       "Nur Organisationsinhaber und Administratoren können geteilte Vorlagen verwalten. Ihre privaten Vorlagen dürfen Sie selbst ändern.",
-      "Ein Agent kann eine geteilte Vorlage vorschlagen. Sie zeigt <strong>vom Agenten vorgeschlagen</strong> und <strong>Genehmigung ausstehend</strong>, bis ein Administrator die Karte in der Unterhaltung beantwortet. Eine Vorlage, die er für Ihre private Arbeit vorschlägt, können Sie sofort nutzen."
+      "Ein Agent kann eine geteilte Vorlage vorschlagen. Sie zeigt <strong>vom Agenten vorgeschlagen</strong> und <strong>Genehmigung ausstehend</strong>, bis ein Administrator die Karte in der Unterhaltung beantwortet. Eine Vorlage, die er für Ihre private Arbeit vorschlägt, können Sie sofort nutzen. Wählen Sie auf der Karte „Aufgaben öffnen“, um den Entwurf vor Ihrer Antwort zu prüfen. Wenn du den Entwurf bearbeitest oder archivierst, verschwindet der bisherige Prüfstatus."
     ]
   },
   "phoneApps": {

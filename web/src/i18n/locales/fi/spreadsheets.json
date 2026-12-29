@@ -49,9 +49,9 @@
       "items": [
         "<strong>Kaavat ja muotoilu.</strong> Kaavat, lukumuodot, fontit, värit, reunat, lukitut rivit ja sarakkeet sekä useat taulukkovälilehdet samassa spreadsheetissä toimivat kaikki. <strong>Muotoilu</strong> näyttää tai piilottaa muotoilupalkin.",
         "<strong>Lajittelu.</strong> Valitse alue ja paina <strong>Lajittele…</strong>. Lajittele yhden tai useamman sarakkeen mukaan ja rastita <strong>Tiedoissa on otsikkorivi</strong> pitääksesi otsikot ylhäällä.",
-        "<strong>Suodata.</strong> <strong>Suodata</strong> lisää suodattimen jokaiseen sarakkeeseen. Suodata valitsemiesi arvojen mukaan tai ehdolla, kuten <strong>Suurempi kuin</strong> tai <strong>Teksti sisältää</strong>. Ruudukon yläpuolinen palkki luettelee käytössä olevat suodattimet; <strong>Tyhjennä kaikki</strong> poistaa ne. Kun arvot muuttuvat, <strong>Käytä uudelleen</strong> tarkistaa rivit suodattimia vasten uudelleen.",
-        "<strong>Etsi ja korvaa.</strong> Hae tästä taulukosta, kaikista taulukoista tai alueelta, valinnoilla kirjainkoolla, kokonaisilla soluilla, kaavojen sisältä tai säännöllisillä lausekkeilla.",
-        "<strong>Koko näyttö.</strong> Täyttää ikkunan ruudukolla.",
+        "<strong>Suodata.</strong> <strong>Suodata</strong> lisää suodattimen jokaiseen sarakkeeseen. Suodata valitsemiesi arvojen mukaan tai ehdolla, kuten <strong>Suurempi kuin</strong> tai <strong>Teksti sisältää</strong>. Ruudukon yläpuolinen palkki luettelee käytössä olevat suodattimet; <strong>Tyhjennä kaikki</strong> poistaa ne. Kun arvot muuttuvat, <strong>Käytä uudelleen</strong> tarkistaa rivit suodattimia vasten uudelleen. Valitse ensimmäistä suodatinta varten alue otsikkoriveineen tai valitse yksi solu, jos haluat käyttää koko laskentataulukkoa.",
+        "<strong>Etsi ja korvaa.</strong> Hae tästä taulukosta, kaikista taulukoista tai alueelta, valinnoilla kirjainkoolla, kokonaisilla soluilla, kaavojen sisältä tai säännöllisillä lausekkeilla. Näet muutettujen solujen määrän ja enintään kolmen sellaisen solun osoitteet, joita ei voitu muuttaa. Valitse alue ennen haun avaamista. Alue pysyy samana, kun siirryt osumasta toiseen. Korvaa kaikki käsittelee kerralla enintään 200 hakua vastaavaa solua. Jos osumia jää, valitse pienempi alue. Haku kattaa myös rivit, joilla sarakkeen A solu on tyhjä. Kun muutat hakua, odota uusia osumia ennen korvaamista.",
+        "<strong>Koko näyttö.</strong> Täyttää ikkunan ruudukolla. Palaa takaisin painamalla samaa painiketta tai Esc-näppäintä.",
         "<strong>Puhelimella tai tabletilla.</strong> Sovelluksissa valitset solun napauttamalla ja muokkaat sitä napauttamalla uudelleen. Valitse alue vetämällä pyöreistä kahvoista tai koko rivi tai sarake napauttamalla otsikkoa. Kun kirjoitat kaavaa, solun napauttaminen lisää sen osoitteen. Muuta sarakkeen leveyttä valitsemalla sarake ja vetämällä sen otsikossa olevasta kahvasta.",
         "Kun liität solualueen mobiilisovelluksessa, tyhjät solut tyhjentävät vastaavat kohdesolut. Jos haet vain yhdeltä taulukon välilehdeltä, haku siirtyy seuraavaksi avaamallesi välilehdelle."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheetissä ei ole luonnosta eikä Julkaise-painiketta: kirjoittamasi tallentuu heti. Versiot ovat turvaverkkosi."
       ],
       "items": [
-        "<strong>Tallenna versio</strong> tallentaa nimetyn version, johon voit palata.",
-        "Nessie ottaa myös version itsestään ennen mitään tuhoavaa, kuten rivien poistamista, muutaman hiljaisen minuutin jälkeen ja joka 200. muokkauksen kohdalla. Ilmoitus kertoo, mitä tapahtui ja kuka sen teki, ja sen vieressä on <strong>Palauta</strong>.",
-        "<strong>Historia</strong> listaa versiot. Lataa mikä tahansa niistä .xlsx-muodossa tai palauta yksi; nykyinen tila tallennetaan ensin versiona, joten palauttaminen ei koskaan häviä mitään."
+        "<strong>Tallenna versio</strong> tallentaa nimetyn version, johon voit palata. Jos tallennus epäonnistuu, kirjoittamasi nimi säilyy. Jos palautus epäonnistuu, yritä uudelleen ilmoituksesta tai vahvistusikkunasta. Nimikenttä on aluksi aina tyhjä. Jos jätät sen tyhjäksi, Nessie käyttää oletusnimeä omalla kielelläsi.",
+        "Nessie ottaa myös version itsestään ennen mitään tuhoavaa, kuten rivien poistamista, muutaman hiljaisen minuutin jälkeen ja joka 200. muokkauksen kohdalla. Ilmoitus kertoo, mikä muuttui ja kuka teki muutoksen. Näet painikkeen <strong>Palauta</strong> vain, jos voit muokata laskentataulukkoa.",
+        "<strong>Historia</strong> listaa versiot. Lataa mikä tahansa niistä .xlsx-muodossa tai palauta yksi; nykyinen tila tallennetaan ensin versiona, joten palauttaminen ei koskaan häviä mitään. Jos historia ei lataudu, voit yrittää uudelleen samassa paneelissa."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Paina <strong>Vienti</strong>.",
         "Valitse <strong>Excel-työkirja (.xlsx) — kaikki taulukot</strong>, tai <strong>CSV (.csv) — yksi taulukko, arvot näkyvässä muodossa</strong> ja taulukko.",
-        "Paina <strong>Lataa</strong>."
+        "Paina <strong>Lataa</strong>. Jos vienti epäonnistuu, tiedostomuoto ja taulukko pysyvät valittuina."
       ],
       "after": [
         "Excel-työkirjassa suodattimen piilottamat rivit pysyvät piilossa. Työkirja ei säilytä suodatussääntöjä.",

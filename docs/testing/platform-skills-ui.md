@@ -96,7 +96,8 @@ transport uses the real Agent page, tab framework, shared catalogue and reader.
 It covers the two switches per skill saved as they are pressed (off as an
 exclusion while every skill is offered, back on as no choice, reading at the
 start of every task), the default shown on and marked “Added by Nessie”, its
-exclusion and restoration, reload, retained search after Back, empty search,
+exclusion and restoration, reload, retained search after Back, an empty catalogue
+before filtering and after clearing either a search or a category,
 a refused press drawn back after someone else's save, built-in read-only
 switches, and the human source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
 and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps
@@ -115,6 +116,21 @@ must render the list once the routes answer. The CI-run unit counterpart is
 `admin/test/agent-read-retirement.test.ts`; the server counterpart is
 `api/test/agent-skills-uoa-db.test.ts` in `test:platform-skills`, which
 exercises the routes for a UOA-bound organisation.
+
+`test:e2e:agent-page` also covers a failed category read on its own. In the
+agent-setup fixture, use `navigation=1&page=1&state=skill-categories-retry`
+and set `at` to the encoded agent path with
+`?tab=skills&skillCategory=73000000-0000-4000-8000-000000000010&skillQuery=Delivery`.
+Writing remains selected and Delivery replies stays visible. Retry restores
+the category options without clearing the search. With an unknown category ID
+and no matches, select All categories before retrying. Only Delivery replies
+appears until you clear the search. Neither action saves an agent change.
+
+On iOS and Android use a stubbed category list with two pages. Fail the
+second page, select a category from the first and enter a search. Retry
+should restore the other choices while keeping the filter and search. Repeat
+with the first page failing on retry. The active category must still be
+removable and the filtered skills must stay readable.
 
 The 2026-11-10 verification ran locally on Windows Minis in headless Chromium.
 The unreachable journey passed at 1280 and 390 pixels. The agent journey passed

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Klien</strong> › <strong>Buletin</strong> memiliki empat baris: <strong>Kampanye</strong>, <strong>Kinerja</strong>, <strong>Formulir pendaftaran</strong>, dan <strong>Pengaturan</strong>.",
       "Desain jadi terbuka dari <strong>Kampanye baru</strong> › <strong>Mulai dari</strong> › <strong>Desain</strong>, dan dari <strong>Tulis emailnya</strong> pada draf yang belum memiliki email.",
-      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Formulir kontak</strong> berisi formulir tempat orang menulis kepada Anda.",
-      "Buka sebuah daftar kontak dan tekan <strong>Kirim buletin ke daftar ini</strong> atau <strong>Formulir pendaftaran untuk daftar ini</strong>, dan daftarnya sudah dipilih."
+      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Formulir kontak</strong> berisi formulir tempat orang menulis kepada Anda. Jika Anda membuka formulir atau kampanye dari daftar, gunakan tombol kembali di bagian atas untuk kembali ke daftar tersebut.",
+      "Buka sebuah daftar kontak dan tekan <strong>Kirim buletin ke daftar ini</strong> atau <strong>Formulir pendaftaran untuk daftar ini</strong>, dan daftarnya sudah dipilih. Jika daftar kontak tidak dimuat, coba lagi tanpa menutup jendela. Nama yang Anda masukkan tetap ada."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Tekan <strong>Gunakan desain ini</strong>. Kembali ke kampanye, tekan <strong>Buat kampanye</strong> atau <strong>Buka penyusun</strong>."
     ],
     "after": [
-      "Desain menjadi email kampanye, dengan warna, font, dan gambar yang Anda pilih. Desain juga membawa subjek dan teks pratinjau, yang Anda ubah di halaman kampanye; pada draf, desain hanya mengisi yang belum Anda tulis. Untuk memilih lagi sebelum membuat kampanye, tekan <strong>Pilih desain lain</strong>."
+      "Desain menjadi email kampanye, dengan warna, font, dan gambar yang Anda pilih. Desain juga membawa subjek dan teks pratinjau, yang Anda ubah di halaman kampanye; pada draf, desain hanya mengisi yang belum Anda tulis. Untuk memilih lagi sebelum membuat kampanye, tekan <strong>Pilih desain lain</strong>.",
+      "Untuk menggunakan kembali email, pilih kampanye sebelumnya. Jika Anda memulai dari desain, tunggu hingga Nessie menyimpan subjek dan teks pratinjau sebelum mengedit."
     ],
     "figure": {
       "alt": "Jendela Desain dengan Makanan dan minuman dipilih di baris bidang usaha, dan empat desain buletin ditampilkan dengan gambar kafe.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Bidang usaha Anda</strong>: desain ditampilkan dengan gambar bidang usaha ini sampai Anda menggunakan gambar sendiri.",
-      "<strong>Halaman Anda</strong>: situs web, alamat email, dan halaman media sosial Anda. Ikon media sosial di setiap desain mengarah ke sini. Tekan <strong>Tambah halaman</strong> untuk setiap halaman.",
+      "<strong>Halaman Anda</strong>: situs web, alamat email, dan halaman media sosial Anda. Ikon media sosial di setiap desain mengarah ke sini. Tekan <strong>Tambah halaman</strong> untuk setiap halaman. Di web, alamat yang belum lengkap tidak mengubah tautan tersimpan. Gunakan tombol hapus untuk menghapusnya.",
       "<strong>Gambar Anda</strong>: gambar Anda sendiri untuk setiap tempat yang ada gambarnya dalam desain, seperti pemandangan utama, spanduk, atau seseorang. Tempat yang dibiarkan kosong menampilkan gambar dari bidang usaha Anda. Gambar Anda berasal dari folder gambar, jadi pilih folder itu terlebih dahulu di <strong>Pengaturan</strong> › <strong>Gambar</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Beri <strong>Nama</strong> untuk tim Anda, pilih siapa yang akan <strong>Dikirimi</strong>, dan di bawah <strong>Mulai dari</strong> pilih desain, tata letak, salah satu templat Anda, atau kampanye sebelumnya. Tekan <strong>Buat kampanye</strong>.",
       "Halaman kampanye mencantumkan apa yang masih diperlukan di bawah <strong>Periksa sebelum mengirim</strong>. Pilih alamat <strong>Dari</strong>, isi <strong>Nama</strong> pengirim di sebelahnya, dan tulis <strong>Subjek</strong> serta <strong>Teks pratinjau</strong>. <strong>Kirim…</strong> tetap tidak tersedia sampai nama diisi.",
       "Tekan <strong>Tulis emailnya</strong>. Penyusun terbuka.",
-      "Tambahkan blok dari daftar di sebelah kiri dan atur font serta warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali.",
-      "Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
+      "Tambahkan blok dari daftar di sebelah kiri dan atur font serta warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali. Jika perubahan gagal disimpan, editor tetap terbuka agar Anda dapat mencoba lagi.",
+      "Tunggu hingga perubahan tersimpan sebelum mengirim email uji coba, mengirim buletin, atau menjadwalkan pengirimannya. Jika gagal menyimpan, coba lagi atau urungkan perubahan. Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
       "Tekan <strong>Kirim…</strong>. Nessie membaca daftarnya dan memberi tahu Anda siapa yang dikecualikan dan mengapa. Tekan <strong>Kirim ke … orang</strong>, atau gunakan <strong>Jadwalkan…</strong> untuk memilih waktu."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Lihat hasil sebuah kampanye",
     "text": [
       "Buka kampanye yang sudah terkirim. <strong>Ikhtisar</strong> menampilkan berapa yang membuka, mengklik, berhenti berlangganan, dan email yang memantul, masing-masing dibandingkan rata-rata Anda, 24 jam pertama, tautan mana yang diklik, dan mengapa orang berhenti. <strong>Penerima</strong> mencantumkan setiap orang dan apa yang mereka lakukan, dan <strong>Tampilkan</strong> mempersempitnya, misalnya, ke semua orang yang tidak membuka.",
-      "<strong>Kirim ulang…</strong> mengirim kampanye lagi kepada orang yang bergabung ke daftar sejak itu, atau kepada orang yang tidak membukanya. <strong>Buletin</strong> › <strong>Kinerja</strong> membandingkan semua kampanye Anda selama periode yang Anda pilih.",
-      "Perluas baris penerima untuk memeriksa detail pengiriman atau membuka data kontaknya.",
+      "<strong>Kirim ulang…</strong> mengirim kampanye lagi kepada orang yang bergabung ke daftar sejak itu, atau kepada orang yang tidak membukanya. <strong>Buletin</strong> › <strong>Kinerja</strong> membandingkan semua kampanye Anda selama periode yang Anda pilih. Kampanye dengan persentase email dibuka tertinggi dari seluruh email yang sampai muncul lebih dulu. Setiap kampanye dengan setidaknya satu email yang sampai memiliki bobot yang sama dalam perhitungan rata-rata.",
+      "Perluas baris penerima untuk memeriksa detail pengiriman atau membuka data kontaknya. Di web, hasil sebelumnya langsung hilang saat Anda memulai pencarian baru atau mengubah filter.",
       "Buka kampanye terjadwal untuk memeriksa penerima dan mengirim email uji kepada diri sendiri. Dari laporan awal, buka pengiriman ulang untuk melihat siapa yang menindaklanjuti."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Di <strong>Tambahkan ke situs Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda, atau bagikan <strong>Tautan ke formulir</strong> yang di-host oleh Nessie."
     ],
     "after": [
-      "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi.",
+      "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi. Jika tautan konfirmasi kedaluwarsa, pengunjung dapat memilih judul formulir untuk membukanya kembali selama formulir masih menerima tanggapan.",
       "Perluas pendaftaran yang diblokir untuk melihat alasannya."
     ]
   },
@@ -193,7 +194,7 @@
       "Gunakan <strong>Seberapa sering</strong> untuk memilih peringatan individual atau ringkasan. Untuk pesan di Nessie, gunakan <strong>Pesan dari</strong> untuk memilih Asisten Pribadi atau agen lain yang dapat Anda ajak chat dalam tim ini."
     ],
     "after": [
-      "Jika agen yang Anda pilih menjadi tidak tersedia, pilih agen yang tersedia untuk melanjutkan pesan. Peringatan email menunggu kotak surat tim yang terhubung dan dilanjutkan otomatis saat tersedia."
+      "Jika agen yang Anda pilih tidak lagi tersedia, pilih agen lain untuk kembali menerima pesan. Anda juga bisa beralih ke email atau menonaktifkan notifikasi tanpa memilih pengganti. Notifikasi email akan dilanjutkan secara otomatis saat kotak surat tim yang terhubung tersedia."
     ]
   },
   "contact": {

@@ -92,13 +92,18 @@ internal fun ticketFileSize(context: android.content.Context, bytes: Long): Stri
  */
 @Composable
 internal fun TicketMarkRow(
-    title: String, selected: Boolean, onClick: () -> Unit, mark: @Composable () -> Unit,
+    title: String, selected: Boolean, onClick: () -> Unit, lockReason: String? = null, mark: @Composable () -> Unit,
 ) {
-    NessiePressable(onClick, isSelected = selected) {
+    NessiePressable(onClick, isSelected = selected, enabled = lockReason == null) {
         NessieRowLayout(
             leading = { mark() },
             trailing = { if (selected) NessieSelectionMark(NessieChoiceKind.Multiple, isOn = true) },
-        ) { NessieText(title) }
+        ) {
+            NessieText(title)
+            if (lockReason != null) {
+                NessieText(lockReason, role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
+            }
+        }
     }
 }
 
@@ -133,60 +138,77 @@ internal object TicketEvalRule {
     fun isPath(value: String): Boolean = value.startsWith("/") && valid(value)
 }
 
-/**
- * A search over the team's tickets: a title, a number or a key finds any of them. `filter` narrows it
- * before anything is typed, the way the web's epic picker does (`isEpic=true`).
- */
+/** Search the team's tickets, optionally restricted to a board or ticket role. */
 @Composable
 internal fun TicketSearchResults(
-    session: PageSession, filter: String, exclude: Set<String>, pick: (JSONObject) -> Unit,
+    session: PageSession, filter: String, exclude: Set<String>, selectingEpic: Boolean = false,
+    pick: (JSONObject) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
-    var found by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    var retries by remember { mutableIntStateOf(0) }
-    LaunchedEffect(text, retries) {
-        val query = projTicketSearchText(text)
-        // A search names text or a filter; with neither there is nothing to ask.
-        if (filter.isNotEmpty() || query != null) {
-            // The search asks the server; a keystroke waits a moment for the next one.
-            if (text.isNotBlank()) delay(250)
-            try {
-                val base = "/api/v1/tasks/search?limit=25" + if (filter.isEmpty()) "" else "&$filter"
-                val uri = Uri.parse(base).buildUpon().apply { query?.let { appendQueryParameter("query", it) } }.build()
-                found = session.page(uri.toString()).rows("data")
-                failed = false
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                failed = session.active()
-            }
-        }
-    }
     NessiePageMargin {
         NessieSearchField(text, { text = it }, placeholder = session.proj("ticketPicker.search"))
     }
-    val shown = found?.filter { it.id !in exclude }.orEmpty()
-    when {
-        filter.isEmpty() && projTicketSearchText(text) == null ->
-            NessieEmptyState(session.proj("ticketPicker.typeToSearch"), icon = NessieIconName.Search)
-        failed -> TicketFailure(session.proj("ticketPicker.error")) { retries++ }
-        found == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
-        shown.isEmpty() -> NessieEmptyState(session.proj("taskDependencies.noMatches"), icon = NessieIconName.Search)
-        else -> NessieSection {
-            shown.forEach { ticket ->
-                NessieListRow(
-                    session.projTicketTitle(ticket),
-                    subtitle = projDetails(
-                        ticket.text("key"), session.projStatusLabel(ticket.text("status")),
-                        session.projTypeName(ticket.obj("type")),
-                    ),
-                    leading = projTicketMark(ticket),
-                    onClick = { pick(ticket) },
-                )
-            }
+    TicketSearchRows(session, filter, text, exclude) { ticket ->
+        val closed = selectingEpic && TicketBoardModel.isArchived(ticket)
+        val status = if (closed) session.ticket("taskHierarchy.parentClosed")
+            else session.projStatusLabel(ticket.text("status"))
+        NessieListRow(
+            session.projTicketTitle(ticket),
+            subtitle = projDetails(ticket.text("key"), status, session.projTypeName(ticket.obj("type"))),
+            leading = projTicketMark(ticket),
+            onClick = if (closed) null else ({ pick(ticket) }),
+        )
+    }
+}
+
+/** A tap during the debounce must never pick a row from a previous epic or dependency search. */
+@Composable
+internal fun TicketSearchRows(
+    session: PageSession, filter: String, text: String, exclude: Set<String>,
+    includeColumn: Boolean = false,
+    row: @Composable (JSONObject) -> Unit,
+) {
+    val query = projTicketSearchText(text)
+    if (query == null && (filter.isEmpty() || text.isNotBlank())) {
+        NessieEmptyState(session.proj("ticketPicker.typeToSearch"), icon = NessieIconName.Search)
+        return
+    }
+    var retries by remember { mutableIntStateOf(0) }
+    var found by remember(filter, text, retries, includeColumn) { mutableStateOf<List<JSONObject>?>(null) }
+    var failed by remember(filter, text, retries, includeColumn) { mutableStateOf(false) }
+    LaunchedEffect(filter, text, retries, includeColumn) {
+        if (query != null) delay(250)
+        try {
+            val base = "/api/v1/tasks/search?limit=25" + if (filter.isEmpty()) "" else "&$filter"
+            val uri = Uri.parse(base).buildUpon().apply {
+                if (includeColumn) appendQueryParameter("includeColumn", "true")
+                query?.let { appendQueryParameter("query", it) }
+            }.build()
+            found = session.projRows(uri.toString())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            failed = session.active()
         }
     }
+    val tickets = found?.filter { it.id !in exclude }
+    when {
+        failed -> TicketFailure(session.proj("ticketPicker.error")) { retries++ }
+        tickets == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
+        tickets.isEmpty() -> NessieEmptyState(session.proj("taskDependencies.noMatches"), icon = NessieIconName.Search)
+        else -> NessieSection {
+            tickets.forEach { ticket -> row(ticket) }
+        }
+    }
+}
+
+/** An empty label list still needs a search field so the first label can be made. */
+internal class TicketOptionSearch(query: String, names: List<String>, canCreate: Boolean) {
+    val needle = query.trim()
+    val showSearch = canCreate || names.isNotEmpty() || needle.isNotEmpty()
+    val offerCreate = canCreate && needle.isNotEmpty() && names.none { it.equals(needle, ignoreCase = true) }
+
+    fun matches(name: String): Boolean = name.contains(needle, ignoreCase = true)
 }
 
 /**
@@ -197,42 +219,35 @@ internal fun TicketSearchResults(
 internal fun TicketOptionResults(
     session: PageSession, actions: PageActions, options: List<JSONObject>, chosen: Set<String>,
     toggle: (String) -> Unit, emptyTitle: String,
-    create: (suspend (String) -> String?)? = null,
+    create: (suspend (String) -> Unit)? = null,
+    lockReason: (JSONObject) -> String? = { null },
     mark: @Composable (JSONObject) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    var made by remember { mutableStateOf<String?>(null) }
-    val needle = query.trim()
-    val searching = needle.isNotEmpty()
-    val offersCreate = searching && create != null && actions.busy == null &&
-        options.none { it.directoryName.equals(needle, ignoreCase = true) }
-    if (options.isEmpty() && !searching) {
+    val search = TicketOptionSearch(query, options.map { it.directoryName }, create != null)
+    if (!search.showSearch) {
         NessieEmptyState(emptyTitle, icon = NessieIconName.Bookmark)
         return
     }
     NessiePageMargin {
-        NessieSearchField(query, { query = it }, placeholder = session.ticket("board.assigneeFilter.searchPlaceholder"))
+        NessieSearchField(query, { query = it }, placeholder = create?.let { session.ticket("taskLabels.add") })
     }
     actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
     NessieSection {
-        if (offersCreate) {
+        if (search.offerCreate && create != null && actions.busy == null) {
             NessieListRow(
-                session.ticket("taskLabels.create", "name" to needle),
+                session.ticket("taskLabels.create", "name" to search.needle),
                 leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
             ) {
                 actions.submit("ticket-label", session.ticket("taskLabels.createError")) {
-                    create?.invoke(needle)?.let { id ->
-                        made = id
-                        toggle(id)
-                    }
+                    create(search.needle)
                 }
             }
         }
-        val wanted = made
-        options.filter { !searching || it.directoryName.contains(needle, ignoreCase = true) }.forEach { option ->
-            TicketMarkRow(option.directoryName, option.id in chosen || option.id == wanted, { toggle(option.id) }) {
-                mark(option)
-            }
+        options.filter { search.matches(it.directoryName) }.forEach { option ->
+            TicketMarkRow(
+                option.directoryName, option.id in chosen, { toggle(option.id) }, lockReason(option),
+            ) { mark(option) }
         }
     }
 }

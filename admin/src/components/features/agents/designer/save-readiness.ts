@@ -3,6 +3,19 @@ export type CreateBlockerInput = {
   hasName: boolean
 }
 
+/** A restored tool refusal must survive a slower read of its catalogue.
+ * A complete catalogue can legitimately omit a retired tool. */
+export const draftNeedsToolCatalog = (
+  catalog: { complete: boolean; options: readonly { key: string }[] },
+  choices: Readonly<Record<string, boolean>>,
+): boolean => {
+  if (catalog.complete) return false
+  const chosen = Object.keys(choices)
+  if (!chosen.length) return false
+  const known = new Set(catalog.options.map((tool) => tool.key))
+  return chosen.some((key) => !known.has(key))
+}
+
 /**
  * Create is gated on a name and a resolvable model, and a gate the form never
  * explains reads as a broken button — the Design Assistant reports the agent

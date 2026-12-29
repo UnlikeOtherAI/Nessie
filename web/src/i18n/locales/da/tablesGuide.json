@@ -4,7 +4,7 @@
     "find": {
       "title": "Sådan finder du den",
       "items": [
-        "Åbn <strong>Docs</strong> og vælg <strong>Tabeller</strong> i den første kolonne. Et projekts egne tabeller ligger i projektet: åbn dets <strong>Docs</strong> og vælg <strong>Tabeller</strong> øverst.",
+        "Åbn <strong>Docs</strong> og vælg <strong>Tabeller</strong> i den første kolonne. Et projekts egne tabeller ligger i projektet: åbn dets <strong>Docs</strong> og vælg <strong>Tabeller</strong> øverst. Hvis listen over aktuelle eller nyligt slettede tabeller ikke indlæses, kan du prøve igen på samme side.",
         "I Docs har et åbent spreadsheet, en CSV-fil eller en Excel-fil <strong>Lav en tabel af dette</strong> blandt sine handlinger. Den åbner importen med filen valgt.",
         "Når en agent laver eller ændrer en tabel i en samtale, poster den et kort med <strong>Åbn tabel</strong>."
       ]
@@ -24,7 +24,7 @@
         "Tryk på <strong>Opret tabel</strong>. Tabellen åbner med tre kolonner, du kan omdøbe eller fjerne: Navn, Noter og Færdig."
       ],
       "after": [
-        "Den første tabel dit team laver, tager et par sekunder længere, mens Nessie viser <strong>Klargør tabeller til dit team…</strong>. Ingen skal trykke på noget."
+        "Den første tabel dit team laver, tager et par sekunder længere, mens Nessie viser <strong>Klargør tabeller til dit team…</strong>. Ingen skal trykke på noget. Hvis du vender tilbage efter en mislykket opsætning, skal du vælge Prøv igen for at åbne en ny formular."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Åbn <strong>Tabeller</strong> i Docs og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
         "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
-        "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem.",
+        "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem. Du kan ændre indstillingen for overskriftsrækken, indtil du starter importen.",
         "Giv <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på knappen <strong>Importér</strong>, der viser antallet af rækker. Kontrollér tabellens målgruppe, før du importerer fra et begrænset dokument.",
         "Du kan forlade siden, mens importen kører. Hvis du mister adgangen til teamet, stopper importen. De rækker, der allerede er importeret, bliver i tabellen."
       ],
       "after": [
-        "Når importen er færdig, skal du kontrollere, hvor mange rækker der blev importeret eller sprunget over, og derefter vælge <strong>Åbn tabel</strong>."
+        "Hvis dokumentområderne eller deres filer ikke indlæses, kan du prøve igen i samme filvælger. Når importen er færdig, skal du kontrollere, hvor mange rækker der blev importeret eller sprunget over, og derefter vælge <strong>Åbn tabel</strong>. Hvis forhåndsvisningen, destinationstabellen eller status for importen ikke kan indlæses, så prøv igen. Det starter ikke en ny import. Hvis du lukker forhåndsvisningen og åbner importen igen i mobilappen, skal du vælge filen igen."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Redigér rækker og kolonner",
       "items": [
-        "<strong>Celler.</strong> Klik på en celle for at vælge den. Skriv, tryk Enter eller dobbeltklik for at redigere. Enter gemmer og går ned, Tab gemmer og går til højre, Escape lader værdien være, som den var. Kopiér og indsæt virker for én celle og for et område af celler.",
-        "<strong>Rækker.</strong> <strong>Tilføj række</strong> tilføjer en række og sætter markøren i dens første celle. Markér rækker i venstre margen for at slette eller eksportere dem samlet.",
-        "<strong>Kolonner.</strong> <strong>+</strong> i slutningen af overskriften tilføjer en kolonne. Hver kolonnes menu sorterer, filtrerer, skjuler, indsætter en kolonne ved siden af, redigerer den eller fjerner den. Træk i en overskrift for at flytte en kolonne, eller i dens kant for at gøre den bredere.",
+        "<strong>Celler.</strong> Klik på en celle for at vælge den. Skriv, tryk Enter eller dobbeltklik for at redigere. Enter gemmer og går ned, Tab gemmer og går til højre, Escape lader værdien være, som den var. Kopiér og indsæt virker for én celle og for et område af celler. Hvis rækken flyttes, mens du skriver, følger din ændring med. Hvis en opdatering deler de markerede celler op, fjernes markeringen. På nettet gemmes ændringen i cellen, når du åbner filteret, hvis værdien er gyldig.",
+        "<strong>Rækker.</strong> <strong>Tilføj række</strong> tilføjer en række og sætter markøren i dens første celle. Markér rækker i venstre margen for at slette eller eksportere dem samlet. Hvis den første celle er et afkrydsningsfelt, er det tomt, indtil du markerer det. Du kan udfylde en ny række, selv når søgningen ikke giver nogen resultater. Den nye række forbliver synlig, mens flere rækker indlæses.",
+        "Hvis du på nettet begynder at redigere en anden række, mens den nye gemmes, bliver markøren i det felt, du redigerer.",
+        "På iOS og Android lukker vinduet til bekræftelse af sletning, hvis søgningen, visningen eller de valgte rækker ændres.",
+        "<strong>Kolonner.</strong> <strong>+</strong> i slutningen af overskriften tilføjer en kolonne. Hver kolonnes menu sorterer, filtrerer, skjuler, indsætter en kolonne ved siden af, redigerer den eller fjerner den. Træk i en overskrift for at flytte en kolonne, eller i dens kant for at gøre den bredere. Klik på kolonnens navn for at ændre det. Tekst, du skriver eller indsætter her, ændrer ikke de markerede celler.",
         "<strong>Typer.</strong> En kolonne er Tekst, Lang tekst, Tal, Heltal, Ja/Nej, Dato, Dato og tid, Valg, E-mail, Link eller Telefon. <strong>Kan ikke være tom</strong> og <strong>Ingen dubletter</strong> er to kontakter i kolonnens indstillinger.",
-        "<strong>En værdi, der ikke passer</strong>, holder cellen åben med årsagen under sig, for eksempel «Det er ikke et tal».",
+        "<strong>En værdi, der ikke passer</strong>, holder cellen åben med årsagen under sig, for eksempel «Det er ikke et tal». På telefonen kan du rette værdien i samme felt og trykke på et andet felt for at gemme den. På nettet skal du rette værdien eller trykke på Escape, før du skifter filter eller visning.",
         "<strong>Ændring af en kolonnes type</strong> fortæller dig først, om alle værdier kan konverteres, eller hvor mange der ville blive tømt, med <strong>Vis disse rækker</strong> for at se dem.",
         "<strong>En anden ændrede rækken først.</strong> Cellen viser den seneste værdi, og en besked siger, hvem der ændrede den. <strong>Brug min</strong> sætter din værdi tilbage."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sortér</strong> ordner rækkerne efter op til tre kolonner.",
         "<strong>Kolonner</strong> viser og skjuler kolonner.",
         "<strong>Opsummér</strong> grupperer rækkerne efter en til tre kolonner og viser for hver gruppe <strong>Antal rækker</strong> og, hvis du vil, summer, gennemsnit, laveste eller højeste værdi, eller hvor mange forskellige værdier en kolonne har. Klik på en gruppe for at se dens rækker.",
-        "<strong>Søg i denne tabel</strong> finder rækker, hvor en tekstkolonne indeholder det, du skriver.",
+        "<strong>Søg i denne tabel</strong> finder rækker, hvor en tekstkolonne indeholder det, du skriver. Når du ændrer søgningen eller filteret, fjernes markeringen af rækkerne.",
         "Linjen under gitteret kan vise en total for hver kolonne: <strong>Tilføj en total</strong>, og vælg Udfyldt, Tom, Forskellige værdier, Total, Gennemsnit, Laveste eller Højeste. Den tæller de rækker, filteret og søgningen viser.",
         "<strong>Datoer i et filter.</strong> En datokolonne kan også være <strong>denne uge</strong>, <strong>denne måned</strong>, <strong>sidste måned</strong> eller <strong>inden for de sidste… dage</strong>.",
         "<strong>Datoer i en oversigt.</strong> Når du grupperer efter en datokolonne, vælg <strong>efter dag</strong>, <strong>efter uge</strong>, <strong>efter måned</strong> eller <strong>efter år</strong>. Den starter med måned."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Gem en visning",
       "text": [
-        "Når et filter, en sortering eller et sammendrag er slået til, vises <strong>Gem som visning</strong> i linjen. Giv visningen et navn, for eksempel «Til research». Den vises som en fane over gitteret, ved siden af <strong>Alle rækker</strong>, for alle, der kan se tabellen. En visnings menu omdøber den, opdaterer den med det, der vises, eller sletter den. Sletning af en visning sletter aldrig rækker."
+        "Når et filter, en sortering eller et sammendrag er slået til, vises <strong>Gem som visning</strong> i linjen. Giv visningen et navn, for eksempel «Til research». Den vises som en fane over gitteret, ved siden af <strong>Alle rækker</strong>, for alle, der kan se tabellen. En visnings menu omdøber den, opdaterer den med det, der vises, eller sletter den. Sletning af en visning sletter aldrig rækker. Når du skifter fane og vender tilbage, bruger visningen igen de gemte filtre og den gemte søgning.",
+        "På nettet og i appsene beholder du din søgning, dine filtre og din sortering, når du omdøber visningen, ændrer en kolonnebredde eller tilføjer en sum. Når du gemmer eller opdaterer en visning, kan alle med adgang til tabellen se den gemte søgning."
       ]
     },
     "export": {
       "title": "Eksport",
       "steps": [
-        "Åbn tabellens menu <strong>Mere</strong> og vælg <strong>Eksportér</strong>, eller tryk på <strong>Eksportér disse rækker</strong> efter et spørgsmål.",
-        "Vælg de viste rækker eller hele tabellen, og Excel eller CSV.",
+        "Åbn tabellens menu <strong>Mere</strong> og vælg <strong>Eksportér</strong>, eller tryk på <strong>Eksportér disse rækker</strong> efter et spørgsmål. Når du eksporterer de viste rækker, bruges den søgning og de filtre, der var aktive, da du åbnede eksportvinduet.",
+        "Vælg de viste rækker eller hele tabellen, og Excel eller CSV. Vælg de viste rækker for at beholde sorteringen og udelade skjulte kolonner. Hvis markeringen er for stor, kan du vælge færre rækker eller filtrere tabellen og eksportere de viste rækker.",
         "Tryk på <strong>Eksportér</strong>. Filen downloades; en stor fil viser først <strong>Klargør din fil…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "En tabel tilhører hele teamet, medmindre du begrænser den til et projekt. Så kan den ses af dem, der kan se det projekt: alle i teamet for et offentligt projekt, projektets medlemmer og organisationens ejere og administratorer for et beskyttet.",
         "Alle, der kan se en tabel, kan ændre dens rækker og kolonner. Historik og fortryd er sikkerhedsnettet.",
-        "For at ændre, hvem der kan se en tabel, åbner du dens menu <strong>Mere</strong>, vælger <strong>Tabelindstillinger</strong> og ændrer <strong>Hvem kan se og ændre den</strong>. At åbne et projekts tabel for hele teamet tilbydes kun en, der kan ændre det projekt, og det er kun en person, der kan gøre det, aldrig en agent.",
+        "For at ændre, hvem der kan se en tabel, åbner du dens menu <strong>Mere</strong>, vælger <strong>Tabelindstillinger</strong> og ændrer <strong>Hvem kan se og ændre den</strong>. At åbne et projekts tabel for hele teamet tilbydes kun en, der kan ændre det projekt, og det er kun en person, der kan gøre det, aldrig en agent. Vælg projektets navn på listen for at begrænse adgangen til ét projekt. Adgangen ændres ikke, når du åbner listen.",
         "En tabel, som en person ikke kan se, vises ikke på hendes eller hans liste. Teams ser aldrig hinandens tabeller."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "I <strong>Docs</strong> åbner du <strong>Tabeller</strong> og skriver i <strong>Find en tabel efter navn</strong>, og åbner derefter tabellen.",
         "For at omdøbe den, tryk på dens navn øverst, skriv det nye, og tryk på Enter. Navnet kan også ændres under <strong>Mere</strong> → <strong>Tabelindstillinger</strong>.",
-        "For at sende nogen til den, vælg <strong>Mere</strong> → <strong>Kopiér link</strong>. De skal stadig have adgang til tabellen for at åbne den.",
+        "For at sende nogen til den, vælg <strong>Mere</strong> → <strong>Kopiér link</strong>. De skal stadig have adgang til tabellen for at åbne den. Linket åbner den valgte gemte visning i teamets tabeller. Søgninger og filterændringer, du ikke har gemt, følger ikke med.",
         "For at slette den, vælg <strong>Mere</strong> → <strong>Slet tabel</strong> og bekræft."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Fortryd og historik",
       "items": [
-        "Slettede rækker, fjernede kolonner og slettede tabeller gemmes i 30 dage og kan gendannes, uanset om en person eller en agent slettede dem.",
-        "<strong>Historik</strong>, i tabellens menu <strong>Mere</strong>, viser hver ændring, nyeste først: hvem der ændrede hvad, og hvornår. En post for slettede rækker eller en fjernet kolonne har <strong>Gendan</strong>. Brug knappen nederst i historikken for at se ældre ændringer.",
+        "Slettede rækker, fjernede kolonner og slettede tabeller gemmes i 30 dage og kan gendannes, uanset om en person eller en agent slettede dem. Hvis nogle rækker ikke kan gendannes, viser Nessie antallet af gendannede rækker og årsagen til fejlen.",
+        "<strong>Historik</strong>, i tabellens menu <strong>Mere</strong>, viser hver ændring, nyeste først: hvem der ændrede hvad, og hvornår. En post for slettede rækker eller en fjernet kolonne har <strong>Gendan</strong>. Brug knappen nederst i historikken for at se ældre ændringer. Hvis en række eller tidligere ændringer ikke indlæses, kan du prøve igen samme sted. De viste poster forbliver synlige.",
         "<strong>For nylig slettet</strong>, under listen over tabeller når den indeholder noget, viser slettede tabeller med <strong>Gendan</strong>. Organisationens ejere og administratorer kan også <strong>Slet alt for altid</strong>, hvilket ikke kan fortrydes."
       ]
     },

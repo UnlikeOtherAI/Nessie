@@ -4,7 +4,7 @@
     "find": {
       "title": "Nerede bulunur",
       "items": [
-        "<strong>Belgeler</strong>’i açın ve ilk sütunda <strong>Tablolar</strong>’ı seçin. Bir projenin kendi tabloları o projenin içindedir: projenin <strong>Belgeler</strong>’ini açın ve en üstte <strong>Tablolar</strong>’ı seçin.",
+        "<strong>Belgeler</strong>’i açın ve ilk sütunda <strong>Tablolar</strong>’ı seçin. Bir projenin kendi tabloları o projenin içindedir: projenin <strong>Belgeler</strong>’ini açın ve en üstte <strong>Tablolar</strong>’ı seçin. Mevcut veya yakın zamanda silinen tabloların listesi yüklenmezse aynı sayfada tekrar deneyebilirsiniz.",
         "Belgeler’de açık bir spreadsheet, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
         "Bir ajan bir konuşmada tablo oluşturur ya da değiştirirse <strong>Tabloyu aç</strong> düğmeli bir kart paylaşır."
       ]
@@ -24,7 +24,7 @@
         "<strong>Tablo oluştur</strong>’a basın. Tablo, adlarını değiştirebileceğiniz ya da kaldırabileceğiniz üç sütunla açılır: Ad, Notlar ve Bitti."
       ],
       "after": [
-        "Ekibinizin oluşturduğu ilk tablo, Nessie <strong>Tablolar ekibiniz için hazırlanıyor…</strong> derken birkaç saniye daha uzun sürer. Kimsenin bir şeye basması gerekmez."
+        "Ekibinizin oluşturduğu ilk tablo, Nessie <strong>Tablolar ekibiniz için hazırlanıyor…</strong> derken birkaç saniye daha uzun sürer. Kimsenin bir şeye basması gerekmez. Kurulum başarısız olduktan sonra geri dönerseniz yeni bir form açmak için Tekrar dene’yi seçin."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Belgeler’de <strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
         "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
-        "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır.",
+        "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır. İçe aktarmayı başlatana kadar başlık satırı ayarını değiştirebilirsiniz.",
         "Verin <strong>Table ad</strong>, choose who ebilir gör ve change it, ve press <strong>Import</strong> button showing row count. Kontrol edin table’s audience before importing şuradan bir restricted belge.",
         "İçe aktarma sürerken sayfadan ayrılabilirsiniz. Ekibe erişiminizi kaybederseniz içe aktarma durur. O ana kadar içe aktarılan satırlar tabloda kalır."
       ],
       "after": [
-        "Ne zaman import finishes, check how many rows olur imported veya skipped, then choose <strong>Açın table</strong>."
+        "Belge alanları veya içlerindeki dosyalar yüklenmezse aynı seçim penceresinde tekrar deneyin. İçe aktarma tamamlandığında kaç satırın içe aktarıldığını veya atlandığını kontrol edin ve <strong>Tabloyu aç</strong> seçeneğini belirleyin. Önizleme, hedef tablo veya içe aktarma durumu yüklenmezse yeniden deneyin. Bu işlem ikinci bir içe aktarma başlatmaz. Mobil uygulamada önizlemeyi kapatıp içe aktarma ekranını yeniden açarsanız dosyayı tekrar seçin."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Satır ve sütunları düzenleyin",
       "items": [
-        "<strong>Hücreler.</strong> Seçmek için bir hücreye tıklayın. Düzenlemek için yazın, Enter’a basın ya da çift tıklayın. Enter kaydeder ve aşağı iner, Tab kaydeder ve sağa geçer, Escape önceki haline bırakır. Kopyalama ve yapıştırma tek bir hücre ve hücre blokları için çalışır.",
-        "<strong>Satırlar.</strong> <strong>Satır ekle</strong>, bir satır ekler ve imleci ilk hücresine koyar. Birlikte silmek ya da dışa aktarmak için sol kenardaki satırları işaretleyin.",
-        "<strong>Sütunlar.</strong> Başlığın sonundaki <strong>+</strong>, bir sütun ekler. Her sütunun menüsü sıralar, filtreler, gizler, yanına bir sütun ekler, düzenler ya da kaldırır. Sütunu taşımak için bir başlığı, genişletmek için kenarını sürükleyin.",
+        "<strong>Hücreler.</strong> Seçmek için bir hücreye tıklayın. Düzenlemek için yazın, Enter’a basın ya da çift tıklayın. Enter kaydeder ve aşağı iner, Tab kaydeder ve sağa geçer, Escape önceki haline bırakır. Kopyalama ve yapıştırma tek bir hücre ve hücre blokları için çalışır. Siz yazarken satırın yeri değişirse düzenlemeniz de satırla birlikte taşınır. Yenileme sırasında seçili hücre aralığı bölünürse seçim kaldırılır. Web sürümünde filtreyi açtığınızda, girdiğiniz değer geçerliyse hücredeki değişiklik kaydedilir.",
+        "<strong>Satırlar.</strong> <strong>Satır ekle</strong>, bir satır ekler ve imleci ilk hücresine koyar. Birlikte silmek ya da dışa aktarmak için sol kenardaki satırları işaretleyin. İlk hücrede bir onay kutusu varsa siz işaretleyene kadar boş kalır. Arama sonucu olmasa bile yeni bir satır doldurabilirsiniz. Diğer satırlar yüklenirken yeni satır görünür kalır.",
+        "Web’de yeni satır kaydedilirken başka bir satırı düzenlemeye başlarsanız imleç düzenlediğiniz alanda kalır.",
+        "iOS ve Android’de arama, görünüm veya seçilen satırlar değişirse silme onayı penceresi kapanır.",
+        "<strong>Sütunlar.</strong> Başlığın sonundaki <strong>+</strong>, bir sütun ekler. Her sütunun menüsü sıralar, filtreler, gizler, yanına bir sütun ekler, düzenler ya da kaldırır. Sütunu taşımak için bir başlığı, genişletmek için kenarını sürükleyin. Sütunu yeniden adlandırmak için adına tıklayın. Buraya yazdığınız veya yapıştırdığınız metin seçili hücreleri değiştirmez.",
         "<strong>Türler.</strong> Bir sütun Metin, Uzun metin, Sayı, Tam sayı, Evet/Hayır, Tarih, Tarih ve saat, Seçim, E-posta, Bağlantı ya da Telefon olabilir. <strong>Boş olamaz</strong> ve <strong>Yinelenen olamaz</strong>, sütun ayarlarındaki iki anahtardır.",
-        "<strong>Uymayan bir değer</strong>, hücreyi açık tutar ve altında nedenini gösterir, örneğin “Bu bir sayı değil.”",
+        "<strong>Uymayan bir değer</strong>, hücreyi açık tutar ve altında nedenini gösterir, örneğin “Bu bir sayı değil.” Telefonda değeri aynı alanda düzeltin, ardından kaydetmek için başka bir alana dokunun. Web’de filtreyi veya görünümü değiştirmeden önce değeri düzeltin ya da Escape tuşuna basın.",
         "<strong>Bir sütunun türünü değiştirmek</strong>, önce her değerin dönüşüp dönüşmediğini ya da kaç değerin boşalacağını gösterir; <strong>Bu satırları göster</strong> ile bunlara bakabilirsiniz.",
         "<strong>Satırı önce başka biri değiştirdi.</strong> Hücre en son değeri gösterir ve bir mesaj kimin değiştirdiğini söyler. <strong>Benimkini kullan</strong>, sizin değerinizi geri koyar."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sırala</strong>, satırları en fazla üç sütuna göre düzenler.",
         "<strong>Sütunlar</strong>, sütunları gösterir ve gizler.",
         "<strong>Özetle</strong>, satırları bir ila üç sütuna göre gruplar ve her grup için <strong>Satır sayısı</strong>nı, isterseniz toplamları, ortalamaları, en düşük ya da en yüksek değeri veya bir sütunda kaç farklı değer olduğunu gösterir. Satırlarını görmek için bir gruba tıklayın.",
-        "<strong>Bu tabloda ara</strong>, herhangi bir metin sütununda yazdığınız şeyi içeren satırları bulur.",
+        "<strong>Bu tabloda ara</strong>, herhangi bir metin sütununda yazdığınız şeyi içeren satırları bulur. Aramayı veya filtreyi değiştirdiğinizde satır seçimi kaldırılır.",
         "Tablonun altındaki satır her sütun için bir toplam gösterebilir: <strong>Toplam ekle</strong>’ye basın, sonra Dolu, Boş, Farklı değerler, Toplam, Ortalama, En düşük ya da En yüksek seçin. Filtrenin ve aramanın gösterdiği satırları sayar.",
         "<strong>Filtrede tarihler.</strong> Tarih sütunu ayrıca <strong>bu hafta</strong>, <strong>bu ay</strong>, <strong>geçen ay</strong> veya <strong>son… gün içinde</strong> olabilir.",
         "<strong>Özetteki tarihler.</strong> Bir tarih sütununa göre gruplarken <strong>güne göre</strong>, <strong>haftaya göre</strong>, <strong>aya göre</strong> veya <strong>yıla göre</strong> seçin. Varsayılan olarak aya göre başlar."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Bir görünüm kaydedin",
       "text": [
-        "Bir filtre, sıralama ya da özet açıkken çubukta <strong>Görünüm olarak kaydet</strong> belirir. Görünüme örneğin “Araştırılacaklar” gibi bir ad verin. Tabloyu görebilen herkes için, <strong>Tüm satırlar</strong>’ın yanında, tablonun üstünde bir sekme olarak görünür. Görünümün menüsü onu yeniden adlandırır, gösterilenle günceller ya da siler. Bir görünümü silmek hiçbir zaman satır silmez."
+        "Bir filtre, sıralama ya da özet açıkken çubukta <strong>Görünüm olarak kaydet</strong> belirir. Görünüme örneğin “Araştırılacaklar” gibi bir ad verin. Tabloyu görebilen herkes için, <strong>Tüm satırlar</strong>’ın yanında, tablonun üstünde bir sekme olarak görünür. Görünümün menüsü onu yeniden adlandırır, gösterilenle günceller ya da siler. Bir görünümü silmek hiçbir zaman satır silmez. Görünümde kayıtlı filtreleri ve aramayı geri yüklemek için başka bir sekmeye geçip geri dönün.",
+        "Görünümü yeniden adlandırdığınızda, sütun genişliğini değiştirdiğinizde veya toplam eklediğinizde aramanız, filtreleriniz ve sıralamanız korunur. Bir görünümü kaydettiğinizde veya güncellediğinizde tabloyu açabilen herkes kayıtlı aramayı görebilir."
       ]
     },
     "export": {
       "title": "Dışa aktarın",
       "steps": [
-        "Tablonun <strong>Daha fazla</strong> menüsünü açın ve <strong>Dışa aktar</strong>’ı seçin ya da bir sorudan sonra <strong>Bu satırları dışa aktar</strong>’a basın.",
-        "Görünen satırları ya da tüm tabloyu, ve Excel ya da CSV’yi seçin.",
+        "Tablonun <strong>Daha fazla</strong> menüsünü açın ve <strong>Dışa aktar</strong>’ı seçin ya da bir sorudan sonra <strong>Bu satırları dışa aktar</strong>’a basın. Nessie, gösterilen satırları dışa aktarırken dışa aktarma penceresini açtığınız anda geçerli olan aramayı ve filtreleri kullanır.",
+        "Görünen satırları ya da tüm tabloyu, ve Excel ya da CSV’yi seçin. Sıralamayı korumak ve gizli sütunları dışarıda bırakmak için gösterilen satırları seçin. Seçim çok büyükse daha az satır seçin veya tabloyu filtreleyip görünen satırları dışa aktarın.",
         "<strong>Dışa aktar</strong>’a basın. Dosya indirilir; büyük bir dosya önce <strong>Dosyanız hazırlanıyor…</strong> gösterir."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Bir tablo, onu bir projeyle sınırlamadığınız sürece tüm ekibe aittir. O zaman o projeyi görebilen kişi onu görür: herkese açık bir proje için ekibin herkesi, korumalı bir proje için ise projenin üyeleri ve kuruluşun sahipleri ile yöneticileri.",
         "Bir tabloyu görebilen herkes satırlarını ve sütunlarını değiştirebilir. Geçmiş ve geri alma emniyet ağıdır.",
-        "Bir tablonun kimler tarafından görülebileceğini değiştirmek için <strong>Daha fazla</strong> menüsünü açın, <strong>Tablo ayarları</strong>’nı seçin ve <strong>Kimler görebilir ve değiştirebilir</strong>’i değiştirin. Bir projenin tablosunu tüm ekibe açmak yalnızca o projeyi değiştirebilen kişiye önerilir ve yalnızca bir kişi yapabilir, asla bir ajan değil.",
+        "Bir tablonun kimler tarafından görülebileceğini değiştirmek için <strong>Daha fazla</strong> menüsünü açın, <strong>Tablo ayarları</strong>’nı seçin ve <strong>Kimler görebilir ve değiştirebilir</strong>’i değiştirin. Bir projenin tablosunu tüm ekibe açmak yalnızca o projeyi değiştirebilen kişiye önerilir ve yalnızca bir kişi yapabilir, asla bir ajan değil. Erişimi tek bir projeyle sınırlamak için listeden proje adını seçin. Listeyi açmak erişimi değiştirmez.",
         "Birinin göremediği bir tablo onun listesinde görünmez. Ekipler birbirlerinin tablolarını asla görmez."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "<strong>Belgeler</strong> bölümünde <strong>Tablolar</strong>'ı açın, <strong>Ada göre tablo bul</strong> alanına yazın ve tabloyu açın.",
         "Adını değiştirmek için üstteki adına basın, yenisini yazın ve Enter tuşuna basın. Ad, <strong>Daha fazla</strong> → <strong>Tablo ayarları</strong> bölümünden de değiştirilebilir.",
-        "Birini oraya göndermek için <strong>Daha fazla</strong> → <strong>Bağlantıyı kopyala</strong> seçeneğini seçin. Açmak için yine de tabloya erişimi olması gerekir.",
+        "Birini oraya göndermek için <strong>Daha fazla</strong> → <strong>Bağlantıyı kopyala</strong> seçeneğini seçin. Açmak için yine de tabloya erişimi olması gerekir. Bağlantı, ekibin tablolarında seçtiğiniz kayıtlı görünümü açar. Kaydetmediğiniz aramalar ve filtre değişiklikleri bağlantıya dahil edilmez.",
         "Silmek için <strong>Daha fazla</strong> → <strong>Tabloyu sil</strong> seçeneğini seçin ve onaylayın."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Geri alma ve geçmiş",
       "items": [
-        "Silinen satırlar, kaldırılan sütunlar ve silinen tablolar 30 gün saklanır ve geri yüklenebilir; bunları bir kişi ya da bir ajan silmiş olsun.",
-        "Tablonun <strong>Daha fazla</strong> menüsündeki <strong>Geçmiş</strong>, her değişikliği en yenisi üstte olacak şekilde listeler: kimin neyi ne zaman değiştirdiği. Silinen satırlar ya da kaldırılan bir sütun için olan girişte <strong>Geri yükle</strong> bulunur. Daha eski değişiklikleri görmek için geçmişin altındaki düğmeyi kullanın.",
+        "Silinen satırlar, kaldırılan sütunlar ve silinen tablolar 30 gün saklanır ve geri yüklenebilir; bunları bir kişi ya da bir ajan silmiş olsun. Satırların yalnızca bir kısmı geri yüklenebilirse Nessie, geri yüklenen satır sayısını ve hatanın nedenini gösterir.",
+        "Tablonun <strong>Daha fazla</strong> menüsündeki <strong>Geçmiş</strong>, her değişikliği en yenisi üstte olacak şekilde listeler: kimin neyi ne zaman değiştirdiği. Silinen satırlar ya da kaldırılan bir sütun için olan girişte <strong>Geri yükle</strong> bulunur. Daha eski değişiklikleri görmek için geçmişin altındaki düğmeyi kullanın. Bir satır veya önceki değişiklikler yüklenmezse aynı ekranda yeniden deneyin. Görüntülenen kayıtlar ekranda kalır.",
         "Bir şey olduğunda Tablolar listesinin altındaki <strong>Yakında silinenler</strong>, <strong>Geri yükle</strong> ile silinen tabloları listeler. Kuruluşun sahipleri ve yöneticileri ayrıca geri alınamayan <strong>Hepsini kalıcı olarak sil</strong>’i kullanabilir."
       ]
     },

@@ -17,6 +17,7 @@ import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
 import type { OlderContentLoader } from '../../../../hooks/useStickToBottom'
 
 interface ChannelInfoDrawersProps {
+  canPostToThread: boolean
   activeChannel: ChannelRecord | null
   /** The thread on screen, which the agent drawer's feed and composer share. */
   activeThreadId: string | null
@@ -40,6 +41,7 @@ interface ChannelInfoDrawersProps {
 // The agent/user info drawers slide over the channel page; extracted from
 // ChannelsPage so the page stays under the file-size cap.
 export const ChannelInfoDrawers = ({
+  canPostToThread,
   activeChannel,
   activeThreadId,
   agents,
@@ -66,6 +68,7 @@ export const ChannelInfoDrawers = ({
   return (
     <>
       <ChannelAgentInfoDrawer
+        canPostToThread={canPostToThread}
         activeChannel={activeChannel}
         activeThreadId={activeThreadId}
         agent={selectedMessageAgent}

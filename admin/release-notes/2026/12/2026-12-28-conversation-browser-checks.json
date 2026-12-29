@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check background editing and phone rename actions",
+  "changes": [
+    "The browser checks verify that a background message edit dismisses recipient results without taking focus and that a phone can open and cancel the title editor."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep webhook addresses in sync with channel settings",
+  "changes": [
+    "Renaming a webhook on the web updates the name above its address without changing the address.",
+    "Deleting a webhook on the web or iOS also closes its address and test command so you can’t copy a link that has stopped working."
+  ]
+}

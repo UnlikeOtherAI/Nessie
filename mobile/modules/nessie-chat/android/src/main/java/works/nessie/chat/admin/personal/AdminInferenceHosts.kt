@@ -27,6 +27,7 @@ internal fun AdminInferenceHosts(session: AdminSession, role: String) {
     AdminPersonalProblem(actions.error)
     AdminPersonalLoad(
         session, "admin-hosts-$role", actions.version,
+        requireCurrent = personal,
         load = {
             val hosts = session.get(ADMIN_HOST_PATH)
             val computers = try {
@@ -242,7 +243,12 @@ private fun AdminChatgptModel(session: AdminSession, host: JSONObject, parent: P
     ) { value ->
         val model = models.firstOrNull { adminModelValue(it, "name") == value }
         if (model != null && !disabled) {
-            parent.submitRecovering(host.id, { adminModelFailure(session, it) }) {
+            parent.submitRecovering(host.id, { error ->
+                if (error.serverCode == "CHOICE_CONFLICT" || error.serverCode == "MODEL_CHANGED") {
+                    parent.refresh()
+                }
+                adminModelFailure(session, error)
+            }) {
                 val body = JSONObject().put("expectedRevision", choice?.optInt("revision") ?: 0)
                     .put("modelName", model.text("name")).put("manifestDigest", model.text("manifestDigest"))
                 session.put("$ADMIN_HOST_PATH/${segment(host.id)}/chatgpt-model", body)

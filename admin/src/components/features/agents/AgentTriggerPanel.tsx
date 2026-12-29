@@ -6,10 +6,6 @@ import {
   useAgentDoneTriggers,
   useAgentTriggerActivity,
   useAgentTriggers,
-  useFireTrigger,
-  usePauseTrigger,
-  useReauthorizeTrigger,
-  useResumeTrigger,
 } from '../../../facades/triggers/hooks'
 import type { AgentRecord, AgentTriggerRecord } from '../../../lib/api-client'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -37,7 +33,7 @@ import {
   type DoneScheduleList,
   type DoneScheduleRow,
 } from './AgentDoneSchedules'
-import { AgentTriggerRow, type AgentTriggerRowActions } from './AgentTriggerRow'
+import { AgentTriggerRow } from './AgentTriggerRow'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 import { useConversationSources } from '../../../facades/agents/conversations/conversation-sources'
 import { rowsOfRead, triggerPanelReads, triggerReaderOf, type TriggerPlace } from './trigger-reader'
@@ -109,11 +105,6 @@ export const useAgentDoneSchedules = (
 
 export function useAgentTriggerActions(agent: AgentRecord) {
   const { t } = useTranslation('agents')
-  const displayName = agentDisplayName(agent, t)
-  const pause = usePauseTrigger()
-  const resume = useResumeTrigger()
-  const reauthorize = useReauthorizeTrigger()
-  const fire = useFireTrigger()
   const conversationDoorway = useAgentDmDoorway()
   const navigate = useOpenRoute()
   const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord; email?: boolean } | null>(null)
@@ -124,30 +115,6 @@ export function useAgentTriggerActions(agent: AgentRecord) {
     startTransition(() => setEditor(next))
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
-  const actions: AgentTriggerRowActions = {
-    onEdit: (trigger) => openEditor({ trigger }),
-    onFire: (trigger) => {
-      setActionError(null)
-      fire.mutate({
-        payload: { agentId: agent.id, triggerType: trigger.type },
-        prompt: t('triggers.runPrompt', { name: displayName }),
-        triggerId: trigger.id,
-      }, { onError: onError('triggers.fireFailed') })
-    },
-    onPause: (triggerId) => {
-      setActionError(null)
-      pause.mutate(triggerId, { onError: onError('triggers.pauseFailed') })
-    },
-    onReauthorize: (triggerId) => {
-      setActionError(null)
-      reauthorize.mutate({ triggerId }, { onError: onError('triggers.reauthorizeFailed') })
-    },
-    onResume: (triggerId) => {
-      setActionError(null)
-      resume.mutate(triggerId, { onError: onError('triggers.resumeFailed') })
-    },
-  }
   const home = privateAgentHomeChannelId(agent)
   const askAgent = () => {
     setActionError(null)
@@ -155,11 +122,10 @@ export function useAgentTriggerActions(agent: AgentRecord) {
       void navigate(`/channels/${home}`)
       return
     }
-    conversationDoorway.open(agent.id, onError('triggers.askFailed'))
+    conversationDoorway.open(agent.id, (error) => setActionError(formErrorMessage(error, t('triggers.askFailed'))))
   }
 
-  return { actions, editor, setEditor, openEditor, actionError, askAgent, conversationDoorway, busy: pause.isPending
-    || resume.isPending || reauthorize.isPending || fire.isPending }
+  return { editor, setEditor, openEditor, actionError, askAgent, conversationDoorway }
 }
 
 const quietLinkClass =
@@ -217,7 +183,7 @@ export const AgentTriggerPanel = ({
   const done = doneList ?? ownDoneList
   const doneRefused = reader === 'dmPerson' && done.query.isError && readRefused(done.query.error)
   const { data: activity = [] } = useAgentTriggerActivity(agent.id, listsAgentTriggers && !refused)
-  const { actions, editor, setEditor, openEditor, actionError, askAgent, conversationDoorway } =
+  const { editor, setEditor, openEditor, actionError, askAgent, conversationDoorway } =
     useAgentTriggerActions(agent)
 
   const managedSources = useManagedRunSources(agent.id, reads.managedSources)
@@ -372,11 +338,12 @@ export const AgentTriggerPanel = ({
                   key={source.endpointId} source={source} />) : null}
                 {group.triggers.map((trigger) => (
                   <AgentTriggerRow
-                    actions={actions}
                     activity={findTriggerActivity(activity, trigger.id)}
+                    agentId={agent.id}
                     agentName={displayName}
                     key={trigger.id}
                     marksPrivate={marksPrivate}
+                    onEdit={() => openEditor({ trigger })}
                     opensPage={opensPage}
                     trigger={trigger}
                     readOnly={readOnly}

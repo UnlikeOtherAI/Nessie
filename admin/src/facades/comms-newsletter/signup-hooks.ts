@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
   NewsletterSignupFormSchema,
   NewsletterSignupFormsResponseSchema,
@@ -56,7 +56,6 @@ export const useSignups = (formId: string, filter: NewsletterSignupFilter, query
   return useInfiniteQuery({
     getNextPageParam: (page: NewsletterSignupPage) => page.meta.nextCursor ?? null,
     initialPageParam: null as string | null,
-    placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }): Promise<NewsletterSignupPage> =>
       NewsletterSignupPageSchema.parse(
         await api.get(

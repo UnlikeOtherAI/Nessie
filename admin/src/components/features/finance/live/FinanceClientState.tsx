@@ -3,8 +3,9 @@ import type { FinanceClientFailureState } from '@nessie/schemas'
 import { useFinanceClientAdmission, useFinanceClientSettings } from '../../../../facades/finance-clients/hooks'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
-export const FinanceClientState = ({ state, retry, recovery = 'link' }: {
+export const FinanceClientState = ({ state, retry, recovery = 'link', chooseAgain }: {
   state: FinanceClientFailureState | 'pending' | 'invalid_route'; retry?: () => unknown; recovery?: 'source' | 'link'
+  chooseAgain?: () => void
 }) => {
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
@@ -19,7 +20,7 @@ export const FinanceClientState = ({ state, retry, recovery = 'link' }: {
       ? <CustomerRecordSettingsDoorway /> : null}
     {(!sourceChanged && state === 'binding_changed') || state === 'not_found' || state === 'invalid_route'
       ? <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
-        onClick={() => { void open('/finance/live/clients') }}>{t('live.chooseAgain')}</button> : null}
+        onClick={chooseAgain ?? (() => { void open('/finance/live/clients') })}>{t('live.chooseAgain')}</button> : null}
   </div>
 }
 const CustomerRecordSettingsDoorway = () => {

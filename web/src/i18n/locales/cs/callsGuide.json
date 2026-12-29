@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Odpovědi</strong> ukazují u každého člověka <strong>Čeká na odpověď</strong>, <strong>Přijato</strong>, <strong>Zamítnuto</strong>, <strong>Zmeškáno</strong> nebo <strong>Zrušeno</strong>.",
-      "<strong>Zrušit hovor</strong> zastaví zvonění, dokud se nikdo nepřipojil. <strong>Ukončit hovor</strong> ukončí hovor, který právě probíhá.",
-      "Kanál má najednou jeden hovor. Pokud už jeden běží, <strong>Hovor už probíhá</strong> nabídne <strong>Připojit se k existujícímu hovoru</strong>."
+      "<strong>Zrušit hovor</strong> zastaví zvonění, dokud se nikdo nepřipojil. <strong>Ukončit hovor</strong> ukončí hovor, který právě probíhá. Samotným zavřením okna hovor neukončíte. Pokud jste hovor zahájili nebo přijali, ovládání znovu otevřete tlačítkem hovoru v záhlaví chatu. Při krátkém výpadku připojení zůstane ovládání hovoru dostupné.",
+      "Kanál má najednou jeden hovor. Pokud už jeden běží, <strong>Hovor už probíhá</strong> nabídne <strong>Připojit se k existujícímu hovoru</strong>. Když požadavek na ukončení hovoru dorazí pozdě, další hovor nepřeruší."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Stiskněte <strong>Přijmout</strong> a otevřete schůzku, nebo <strong>Odmítnout</strong>, pokud se nechcete připojit."
     ],
     "after": [
-      "Během režimu Soustředění a tichých hodin zvonění mlčí. Pokud je hovor už otevřený, okno to řekne a k připojení stále můžete použít odkaz."
+      "Pokud hovor skončí, zatímco Nessie ukládá vaši odpověď, můžete hned přijmout další hovor. Po skončení schůzky odkaz pro připojení zmizí.",
+      "Během režimu Soustředění a tichých hodin zvonění mlčí. Pokud je hovor už otevřený, okno to řekne a k připojení stále můžete použít odkaz. Pokud se odpověď neuloží, stiskněte stejné tlačítko znovu, dokud pozvánka platí."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Pokud o to Nessie požádá, stiskněte <strong>Připojit Google</strong> a povolte vytváření odkazů Google Meet. Viz <accounts>připojené účty</accounts>.",
       "<strong>Microsoft Teams.</strong> Stiskněte <strong>Připojit Microsoft</strong>. Schůzky Teams vyžadují pracovní nebo školní účet. Každá schůzka je rezervována na jednu hodinu a po jejím uplynutí se k ní lze připojit.",
-      "Pokud jste připojili více účtů Microsoft, odpojte ten, který nechcete používat."
+      "Pokud jste ke stejné službě připojili více účtů, otevřete u Googlu <strong>Propojené účty</strong> nebo u Microsoftu <strong>Spravovat Microsoft 365</strong>. Odpojte účet, který nechcete používat."
     ]
   },
   "meetings": {

@@ -2,10 +2,9 @@ import { readOutcomeJobId } from '@nessie/schemas'
 import { GoalControls } from './GoalControls'
 import { useGoalView } from '../../../facades/outcome-jobs/goal-hooks'
 import { Link } from 'react-router-dom'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFinishOutcomeJob, useOutcomeJob, useOutcomeJobGraph, useSaveOutcomeTeam,
-  useResumeOutcomeJobAccess, useStopOutcomeJob } from '../../../facades/outcome-jobs/hooks'
+import { useOutcomeJob, useOutcomeJobAction, useOutcomeJobGraph } from '../../../facades/outcome-jobs/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useConversation } from '../../../facades/threads/hooks'
 import { QueryState } from '../../shared/QueryState'
@@ -32,11 +31,12 @@ export function useOutcomeDetails(id: string, showGraph: boolean) {
   const query = useOutcomeJob(id)
   const graph = useOutcomeJobGraph(showGraph ? id : null)
   const conversation = useConversation(query.data?.originThreadId)
-  const finish = useFinishOutcomeJob()
-  const save = useSaveOutcomeTeam()
-  const stop = useStopOutcomeJob()
-  const resume = useResumeOutcomeJobAccess()
-  const [actionError, setActionError] = useState<string | null>(null)
+  const { busy, pending, failure, submit } = useOutcomeJobAction(id)
+  const errorLabel = {
+    finish: 'outcome.finishError', 'save-team': 'outcome.saveError',
+    stop: 'outcome.stopError', resume: 'outcome.resumeError',
+  } as const
+  const actionError = failure ? formErrorMessage(failure.error, t(errorLabel[failure.kind])) : null
   const job = query.data
   const safeGoal = useGoalView({ kind: 'outcome_job', id }, query.isError)
   // Supplied only for an ordinary agent page the current viewer may open.
@@ -46,14 +46,14 @@ export function useOutcomeDetails(id: string, showGraph: boolean) {
     : null
   const waitingAccess = job?.accessBlocks.filter((block) =>
     block.status === 'waiting' || block.status === 'ready' || block.status === 'resuming') ?? []
-  return { t, query, graph, finish, save, stop, resume, actionError, setActionError, job, safeGoal, graphHref,
+  return { t, query, graph, busy, pending, submit, actionError, job, safeGoal, graphHref,
     originHref, waitingAccess }
 }
 
 export const OutcomeJobDetails = ({
   id, showGraph = true, projectedReceipt = false
 }: { id: string; showGraph?: boolean; projectedReceipt?: boolean }) => {
-  const { t, query, graph, finish, save, stop, resume, actionError, setActionError, job, safeGoal, graphHref,
+  const { t, query, graph, busy, pending, submit, actionError, job, safeGoal, graphHref,
     originHref, waitingAccess } = useOutcomeDetails(id, showGraph)
   return <><QueryState query={query} loadingLabel={t('outcome.loading')} errorLabel={t('outcome.unavailable')}>
       {() => job ? <div className="grid gap-3 text-sm">
@@ -62,9 +62,14 @@ export const OutcomeJobDetails = ({
             <h3 className="font-semibold">{job.title}</h3>
             <p className="text-[color:var(--tx2)]">{job.goal?.objective ?? job.outcome}</p>
           </div>
-          <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
+          {/* Pausing or blocking a goal leaves its job in "working". GoalControls shows the current state. */}
+          {job.goal && job.status === 'working' ? null : (
+            <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
+          )}
         </div>
-        {job.goal ? <GoalControls projectedReceipt={projectedReceipt} goal={job.goal} /> : null}
+        {job.goal ? (
+          <GoalControls projectedReceipt={projectedReceipt} goal={job.goal} rootRunId={job.rootRunId} />
+        ) : null}
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>
@@ -89,12 +94,9 @@ export const OutcomeJobDetails = ({
             {block.operation} · {block.resourceRef} · {block.status}
             {block.setupHref ? <> · <JobLink href={block.setupHref}>{t('outcome.openSetup')}</JobLink></> : null}
             {!projectedReceipt && block.status === 'waiting' ? <> · <button className="text-[color:var(--lnk)] hover:underline"
-              disabled={resume.isPending} onClick={() => {
-                setActionError(null)
-                resume.mutate({ jobId: id, blockId: block.id }, {
-                  onError: (error) => setActionError(formErrorMessage(error, t('outcome.resumeError'))),
-                })
-              }} type="button">{t(resume.isPending ? 'outcome.resuming' : 'outcome.resume')}</button></> : null}
+              disabled={busy} onClick={() => submit({ kind: 'resume', blockId: block.id })} type="button">
+              {t(pending?.kind === 'resume' && pending.blockId === block.id ? 'outcome.resuming' : 'outcome.resume')}
+            </button></> : null}
           </li>)}</ul>
         </div> : null}
         {job.artifacts.length ? <div className="grid gap-1 border-t border-[color:var(--sep)] pt-3">
@@ -107,22 +109,22 @@ export const OutcomeJobDetails = ({
         <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] pt-3">
           {graphHref ? <JobLink href={graphHref}>{t('outcome.openTeamWork')}</JobLink> : null}
           {originHref && job.setup?.status === 'approved' ? <JobLink href={originHref}>{t('outcome.openConversation')}</JobLink> : null}
-          {!projectedReceipt && job.canSaveTeam ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={save.isPending}
-            onClick={() => { setActionError(null); save.mutate(id, { onError: (error) => setActionError(formErrorMessage(error, t('outcome.saveError'))) }) }}
-            type="button">{t(save.isPending ? 'outcome.saving' : 'outcome.saveTeam')}</button> : null}
-          {!projectedReceipt && job.canFinish ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={finish.isPending}
-            onClick={() => { setActionError(null); finish.mutate(id, { onError: (error) => setActionError(formErrorMessage(error, t('outcome.finishError'))) }) }}
-            type="button">{t(finish.isPending ? 'outcome.finishing' : 'outcome.finish')}</button> : null}
-          {!projectedReceipt && job.canStop && !job.goal ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
-            onClick={() => { setActionError(null); stop.mutate(job.id, {
-              onError: (error) => setActionError(formErrorMessage(error, t('outcome.stopError'))),
-              onSuccess: () => void query.refetch(),
-            }) }} type="button">{t(stop.isPending ? 'outcome.stopping' : 'outcome.stop')}</button> : null}
+          {!projectedReceipt && job.canSaveTeam ? <button className="admin-button admin-button-secondary admin-button-compact"
+            disabled={busy} onClick={() => submit({ kind: 'save-team' })} type="button">
+            {t(pending?.kind === 'save-team' ? 'outcome.saving' : 'outcome.saveTeam')}</button> : null}
+          {!projectedReceipt && job.canFinish ? <button className="admin-button admin-button-secondary admin-button-compact"
+            disabled={busy} onClick={() => submit({ kind: 'finish' })} type="button">
+            {t(pending?.kind === 'finish' ? 'outcome.finishing' : 'outcome.finish')}</button> : null}
+          {!projectedReceipt && job.canStop && !job.goal ? <button className="admin-button admin-button-secondary admin-button-compact"
+            disabled={busy} onClick={() => submit({ kind: 'stop' })} type="button">
+            {t(pending?.kind === 'stop' ? 'outcome.stopping' : 'outcome.stop')}</button> : null}
         </div>
         {actionError ? <p className="text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
       </div> : null}
     </QueryState>
-    {query.isError && safeGoal.data ? <GoalControls projectedReceipt={projectedReceipt} goal={safeGoal.data} /> : null}
+    {query.isError && safeGoal.isSuccess
+      ? <GoalControls projectedReceipt={projectedReceipt} goal={safeGoal.data} />
+      : null}
   </>
 }
 
@@ -131,5 +133,6 @@ export const OutcomeJobMessage = ({
   metadata, projectedReceipt = false
 }: { metadata: unknown; projectedReceipt?: boolean }) => {
   const id = readOutcomeJobId(metadata)
-  return id ? <ChatCardShell testId="outcome-job"><OutcomeJobDetails id={id} projectedReceipt={projectedReceipt} /></ChatCardShell> : null
+  return id ? <ChatCardShell testId="outcome-job"><OutcomeJobDetails key={id} id={id}
+    projectedReceipt={projectedReceipt} /></ChatCardShell> : null
 }

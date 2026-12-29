@@ -78,9 +78,9 @@
   "fields": {
     "title": "Določite, katere podatke ljudje vpišejo",
     "text": [
-      "Pod <strong>Polja podpisa</strong> na istem zavihku dodajte polje, na primer mobilno številko, s <strong>Dodaj polje</strong>. <strong>Položaj</strong> in <strong>Telefon</strong> sta na začetku že tam. Polje poimenujte kot vprašanje, na katero ljudje odgovarjajo.",
+      "Pod <strong>Polja podpisa</strong> na istem zavihku dodajte polje, na primer mobilno številko, s <strong>Dodaj polje</strong>. <strong>Položaj</strong> in <strong>Telefon</strong> sta na začetku že tam. Polje poimenujte kot vprašanje, na katero ljudje odgovarjajo. Če je koda že v uporabi, izberite drugo ime. Ko preimenujete polje, se njegova koda in vsi odgovori ohranijo.",
       "Nessie v <code>{EMAIL}</code> vstavi naslov, s katerega je e-pošta poslana. Vsaka oseba ostala polja vpiše pod <strong>Vaše nastavitve</strong> › <strong>Profil</strong>. Vrstica, v kateri so vsa polja prazna, se izpusti.",
-      "Trenutno je <code>{FULL_NAME}</code> prazen, kadar oseba podpiše lastno e-pošto v organizaciji, ki se prijavlja prek enotne prijave, zato dodajte svoje polje za ime."
+      "V polju <code>{FULL_NAME}</code> je prikazano trenutno ime iz pošiljateljevega profila. Če ga Nessie ne more prebrati, polje ostane prazno."
     ],
     "after": [
       "Odstranitev polja izbriše tudi odgovore vseh na to polje. Tega ni mogoče razveljaviti."

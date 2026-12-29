@@ -53,7 +53,7 @@
       "V časti <strong>Prístup</strong> zapnite <strong>Zdieľané s tímom</strong>, ak ho má tím používať v kanáloch, alebo ho nechajte vypnutý, aby ho mohli používať iba vy.",
       "V časti <strong>Nástroje a aplikácie</strong> vypnite všetko, čo nemá používať, a potom stlačte <strong>Vytvoriť agenta</strong>. Otvorí sa vaša konverzácia s novým agentom."
     ],
-    "note": "Vstavané nástroje sú zapnuté, kým ich nevypnete; pripojené aplikácie a chránené nástroje sú vypnuté."
+    "note": "Vstavané nástroje sú zapnuté, kým ich nevypnete; pripojené aplikácie a chránené nástroje sú vypnuté. Ak sa po opätovnom otvorení konceptu nástroje nenačítajú, skúste to znova, aby sa vaše voľby zachovali."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> spravuje kampane klientov, ktorých máte v AdGoes.live. Údaje číta pomocou vášho prihlásenia UnlikeOtherAI, takže nedávate žiadny token ani heslo dodávateľa, a pred každou zmenou si vyžiada váš súhlas.",
@@ -81,7 +81,9 @@
       "Najatie nepovolí nič viac, než uvádza karta. Výskum, záznamy klientov a zvyšok časti <strong>Začíname</strong> povoľujú ľudia, ktorí ich povoľujú vždy.",
       "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní.",
       "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta.",
-      "Agent môže prísť s poznámkami na začiatok. Keď ich má, vaša konverzácia s ním sa otvorí hneď po jeho najatí a prejde s vami cez ne: čo pripojiť a aké plány nastaviť. Plán nastaví, až keď súhlasíte. Obe poznámky zostanú v jeho dokumentoch ako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>."
+      "Agent môže prísť s poznámkami na začiatok. Keď ich má, vaša konverzácia s ním sa otvorí hneď po jeho najatí a prejde s vami cez ne: čo pripojiť a aké plány nastaviť. Plán nastaví, až keď súhlasíte. Obe poznámky zostanú v jeho dokumentoch ako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>.",
+      "Šablóna môže obmedziť vstavané nástroje podľa kategórií. Obmedzenia platia aj vtedy, keď šablóna uvádza aj nástroje aplikácií.",
+      "Pri úprave šablóny agenta uložte zmeny pred prechodom na inú kartu. Zverejnia sa iba uložené zmeny. Pred ďalšími úpravami počkajte na potvrdenie, že sa obe poznámky uložili. Ak sa šablóna nenačíta, skúste to znova na tej istej stránke."
     ],
     "access": {
       "title": "Čo si najatý agent vyžiada",
@@ -125,6 +127,7 @@
       "title": "Pridajte agenta, ktorého zverejnil niekto iný",
       "figureAlt": "Záznam v Obchode s agentmi s otvorenou kartou Kontroly a viditeľným tlačidlom Pridať do môjho tímu.",
       "figureCaption": "Otvorte Kontroly a zistite, kedy bol záznam skontrolovaný a či ho preverili pracovníci Nessie.",
+      "recovery": "Ak sa zoznam agentov, ponuka alebo jej možnosti nenačítajú, vyberte <strong>Skúsiť znova</strong>. Aj pri otvorení priameho odkazu potrebujete oprávnenie pridávať agentov do vybraného tímu.",
       "steps": [
         "Prepnite na tím, ktorý agenta potrebuje. Otvorte <strong>Správa</strong> → <strong>Agenti</strong> → <strong>Obchod s agentmi</strong> → <strong>Prehľadávať</strong>. Hľadajte podľa názvu alebo zúžte výsledky pomocou možností <strong>Pre koho je</strong> a <strong>Kategória</strong>.",
         "Otvorte záznam a v časti <strong>Čo obsahuje</strong> si prečítajte presné pokyny. V časti <strong>Kontroly</strong> zistite, čo bolo skontrolované a či to preverili pracovníci Nessie.",
@@ -141,26 +144,26 @@
         "V časti <strong>Čo sa prenáša</strong> vyberte materiál, ktorý chcete zdieľať, a potom vyberte <strong>Pripraviť na zverejnenie</strong>. Zahrnuté sú oba dokumenty s pokynmi. Vyberte iba dokumenty a naučený materiál, ktorý môže vaše publikum čítať.",
         "Prečítajte si pripravený text. Upravte alebo vylúčte všetko, čo podľa kontrol treba opraviť. Ak sa od vás žiada rozhodnutie, pred schválením si pasáž prečítajte. Po dokončení kontrol zverejnite záznam alebo odošlite verejnú verziu na kontrolu."
       ],
-      "after": "Vráťte sa do <strong>Obchodu s agentmi</strong> → <strong>Vaše</strong> a pokračujte v rozpracovanom návrhu alebo skontrolujte odoslanie. Pri uvedenom agentovi otvorte <strong>Spravovať</strong> a zverejnite novú verziu alebo vyberte <strong>Stiahnuť z obchodu</strong>. Stiahnutie zastaví nové inštalácie. Už pridané kópie budú naďalej fungovať. Vstavaných agentov, dočasných pomocníkov, agentov externých produktov ani agentov používajúcich model vo vašom počítači nemožno zverejniť."
+      "after": "Vráťte sa do <strong>Obchodu s agentmi</strong> → <strong>Vaše</strong> a pokračujte v rozpracovanom návrhu alebo skontrolujte odoslanie. Pri uvedenom agentovi otvorte <strong>Spravovať</strong> a zverejnite novú verziu alebo vyberte <strong>Stiahnuť z obchodu</strong>. Stiahnutie zastaví nové inštalácie. Už pridané kópie budú naďalej fungovať. Vstavaných agentov, dočasných pomocníkov, agentov externých produktov ani agentov používajúcich model vo vašom počítači nemožno zverejniť. Pracovníci Nessie uvidia rozhodnutie po otvorení žiadosti v rade na kontrolu. Dátum kontroly sa zobrazí až po schválení. Kontrolóri môžu znova načítať poradovník, žiadosť alebo dokument. Pred schválením sa musia načítať oba dokumenty s pokynmi. Model je viditeľný už pred zverejnením. Odosielateľ uvidí vašu poznámku aj vtedy, keď sa jeho meno nezobrazuje."
     }
   },
   "page": {
     "portrait": "Vyberte ceruzku na portréte agenta a nahrajte obrázok alebo nakreslite nový v štýle portrétov vášho tímu, prípadne v inom štýle, ale len pre tento jeden portrét. Pred uložením si ho prezrite. Nová kresba sa účtuje tímu.",
     "title": "Stránka agenta",
-    "intro": "Všetko o jednom agentovi je na jeho stránke, v šiestich kartách. Osoba, ktorá agenta spravuje, upravuje priamo na mieste a každá zmena sa uloží hneď, ako ju urobí; ostatní vidia tie isté karty len na čítanie.",
+    "intro": "Všetko o jednom agentovi je na jeho stránke, v šiestich kartách. Osoba, ktorá agenta spravuje, upravuje priamo na mieste a každá zmena sa uloží hneď, ako ju urobí; ostatní vidia tie isté karty len na čítanie. Meno a krátky popis sa uložia, keď na chvíľu prestanete písať. Návrhy návrhára agentov sa uložia, až keď ich použijete. Pri opätovnom pokuse o uloženie vlastných úprav zostanú návrhy na kontrolu.",
     "items": [
       "<strong>Info</strong> — čokoľvek, čo si vyžaduje pozornosť, jeho meno a krátky popis, jeho pokyny, jeho model a kde pracuje. Pri agentovi najatom z police <strong>Poskytuje Nessie</strong> je tu aj <strong>Začíname</strong>.",
       "<strong>Zručnosti</strong> — zručnosti, ktoré usmerňujú, ako pracuje.",
       "<strong>Zoznamy úloh</strong> — opakovane použiteľné kontrolné zoznamy, podľa ktorých pracuje, keď sú zoznamy úloh zapnuté.",
       "<strong>Podagenti</strong> — agenti, ktorým môže odovzdávať prácu.",
       "<strong>Spúšťače</strong> — všetko, čo ho prebudí: plány, udalosti, webhooky a spustenia ručne. Pozri <automations>spúšťače a automatizácie</automations>.",
-      "<strong>Rozšírené</strong>: to, čo otvárate zriedka, jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho smie používať) a jeho <strong>Aktivita</strong> (<strong>Konverzácie</strong>, <strong>Zlyhané úlohy</strong> a <strong>Pomocníci, ktorých spustil</strong>), potom prepínač úloh a vymazanie."
+      "<strong>Rozšírené</strong>: to, čo otvárate zriedka, jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho smie používať) a jeho <strong>Aktivita</strong> (<strong>Konverzácie</strong>, <strong>Zlyhané úlohy</strong> a <strong>Pomocníci, ktorých spustil</strong>), potom prepínač úloh a vymazanie. V podrobnostiach správ môžete nájsť staršie správy, aj keď na aktuálnej stránke žiadne nevidíte."
     ],
     "header": "V hornej časti stránky je pre agentov, s ktorými sa môžete rozprávať priamo, dostupná možnosť <strong>Otvoriť konverzáciu</strong>. Ak môžete zdieľaného agenta zobraziť, ale nemôžete ho upravovať, použite <strong>Vytvoriť vlastnú kópiu</strong>. Pod názvom na každej karte vidíte, čo agent robí a kto ho spravuje. Počas jeho práce sa zobrazí <strong>Zastaviť</strong>.",
     "figureAlt": "Stránka agenta na karte Info, s radom kariet od Info po Rozšírené",
     "figureCaption": "Stránka agenta. Každá karta je jedna časť jeho nastavenia.",
     "assistantTitle": "Získajte pomoc so zmenou agenta",
-    "assistant": "Pri agentovi, ktorého spravujete, otvorte <strong>Asistent</strong> na úplnom konci lišty s názvom alebo z <strong>Ďalších akcií stránky</strong> na malej obrazovke. Vyberte <strong>Dizajnér pomocníka</strong>. Požiadajte ho o zmenu pokynov, mena, roly, modelu alebo nástrojov agenta. Môžete prepnúť na <strong>Pomoc</strong> pre písomné návody alebo na <strong>Asistenta</strong> pre všeobecnú pomoc so stránkou. Panel si na tomto zariadení na všetkých stránkach pamätá, či je otvorený alebo zatvorený, a voľbu Pomoci alebo Asistenta. Po opustení dizajnéra sa zobrazí bežný Asistent. Konverzácia aj rozpísaná správa zostanú zachované. Dizajnér pomocníka je k dispozícii, keď sa načítajú pokyny, okrem kariet Zručnosti a Spomienky."
+    "assistant": "Pri agentovi, ktorého spravujete, otvorte <strong>Asistent</strong> na úplnom konci lišty s názvom alebo z <strong>Ďalších akcií stránky</strong> na malej obrazovke. Vyberte <strong>Dizajnér pomocníka</strong>. Požiadajte ho o zmenu pokynov, mena, roly, modelu alebo nástrojov agenta. Môžete prepnúť na <strong>Pomoc</strong> pre písomné návody alebo na <strong>Asistenta</strong> pre všeobecnú pomoc so stránkou. Panel si na tomto zariadení na všetkých stránkach pamätá, či je otvorený alebo zatvorený, a voľbu Pomoci alebo Asistenta. Po opustení dizajnéra sa zobrazí bežný Asistent. Konverzácia aj rozpísaná správa zostanú zachované. Dizajnér pomocníka je k dispozícii, keď sa načítajú pokyny, okrem kariet Zručnosti a Spomienky. Kým sa asistent načítava alebo dokončuje odpoveď, môžete ďalej písať do toho istého poľa. V časti Prístup si pozrite navrhované zmeny nástrojov a rozhodnite sa, či ich použijete alebo zahodíte."
   },
   "portraits": {
     "title": "Vyberte si, ako vaši agenti vyzerajú",
@@ -182,7 +185,8 @@
     "notes": [
       "Vlastníci a správcovia vyberajú štýl tímu a môžu nastaviť jeden štýl pre všetky tímy organizácie. Ostatní vidia používaný štýl a vedia, koho sa opýtať.",
       "Agenti z Obchodu s agentmi a Obchodný riaditeľ prichádzajú s portrétom, ktorý je už nakreslený v každom štýle okrem Úplne vlastného, takže ich portrét nič nestojí. Každá ďalšia kresba sa účtuje vášmu tímu.",
-      "Prekreslenie zachová obrázky, ktoré ľudia nahrali, a portréty, ktoré už sú v tomto štýle."
+      "Prekreslenie zachová obrázky, ktoré ľudia nahrali, a portréty, ktoré už sú v tomto štýle.",
+      "Ak sa štýl nenačíta, skúste to znova. Pred prekreslením si overte, za koľko portrétov váš tím zaplatí."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Dajte mu zručnosti",
-    "intro": "Zručnosť je zverejnená sada pokynov pre jeden druh práce, napríklad obchodná metóda Nessie. Karta agenta <strong>Zručnosti</strong> vypisuje zručnosti, ktoré smie používať, každú s dvoma prepínačmi.",
+    "intro": "Zručnosť je zverejnená sada pokynov pre jeden druh práce, napríklad obchodná metóda Nessie. Karta agenta <strong>Zručnosti</strong> vypisuje zručnosti, ktoré smie používať, každú s dvoma prepínačmi. Ak chcete zobraziť všetky dostupné zručnosti, vymažte hľadaný text a zrušte výber kategórie. Ak sa kategórie nenačítajú, skúste to znova. Hľadaný výraz aj vybraná kategória zostanú zachované.",
     "items": [
       "<strong>… môže túto zručnosť používať</strong>, s menom agenta — agent o zručnosti vie a otvorí ju, keď ju úloha potrebuje.",
       "<strong>Prečítať ju na začiatku každej úlohy</strong> — agent dostane hlavnú stránku zručnosti na začiatku každej úlohy. Zručnosť môže mať ďalšie stránky. Agent pozná ich názvy a prečíta stránku, iba keď ju úloha potrebuje."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Vyberte, čo smie používať",
-    "intro": "Otvorte kartu <strong>Rozšírené</strong> agenta a vyberte <strong>Prístup</strong>. Každý prepínač sa uloží hneď, ako ho stlačíte, a prepínač samotnej sekcie zapína alebo vypína celú sekciu.",
+    "intro": "Otvorte kartu <strong>Rozšírené</strong> agenta a vyberte <strong>Prístup</strong>. Zmeny sa ukladajú ihneď. Prepínač sekcie zapína alebo vypína len nástroje, ktoré môžete meniť. Na webe sa počet pri prepínači vzťahuje na celú skupinu aj počas vyhľadávania. Vymažte vyhľadávanie a vrátite sa k pôvodne otvoreným sekciám.",
     "items": [
       "<strong>Kto ho môže používať</strong> — či je agent súkromný alebo zdieľaný s tímom a kto ho vlastní.",
       "<strong>Nástroje a aplikácie</strong> — vlastné nástroje Nessie, napríklad webové vyhľadávanie, dokumenty a tikety, a aplikácie, ktoré váš tím pripojil.",
@@ -220,7 +224,7 @@
       "<strong>Kanály v Clients</strong> — každý kanál v Clients, na ktorom je agent v tomto tíme: jeho druh, rola agenta, či má pre ňu agent pokyny, a pri chate na webe priečinky, z ktorých odpovedá, a dnešné automatické odpovede. Každý riadok otvorí stránku kanála, kde sa menia rola a pokyny. Sekcia tiež hovorí: „Pri odpovedaní návštevníkom webu môže tento agent používať iba vybrané priečinky s odpoveďami a nástroje na odpovede zákazníkom.“"
     ],
     "check": "Ak máte prístup správcu systému UnlikeOtherAI, v časti <strong>Nástroje a aplikácie</strong> sa ponúka možnosť <strong>Skontrolovať prístup</strong>, ktorá ukáže, kam sa agent môže dostať a prečo.",
-    "protected": "Cloudový prehliadač, projektové a ostatné chránené nástroje udeľuje vlastník alebo správca organizácie.",
+    "protected": "Cloudový prehliadač, projektové a ostatné chránené nástroje udeľuje vlastník alebo správca organizácie. Ak nástroj DeepCRM vyžaduje nové povolenie, zostane vypnutý, kým ho nedostane. Ak DeepCRM počas ukladania odstráni nástroj, zmizne zo zoznamu. Vo webovej aplikácii sa prepínač aktualizuje aj na otvorenej stránke.",
     "figureAlt": "Prístup agenta, otvorený z Rozšírené, s prepínačmi pre jeho nástroje a pripojené aplikácie",
     "figureCaption": "Prístup: každý prepínač sa uloží hneď, ako ho stlačíte."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Jeho hlas v telefóne",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Ďalšie možnosti</strong> → <strong>Hlas telefónu</strong> vyberá model a hlas, ktorými agent hovorí pri telefónnom hovore. Je oddelený od <strong>Hlas</strong>, tiež pod <strong>Ďalšie možnosti</strong>, ktorý je hlasom pre hovory, ktoré uskutočníte z aplikácie. Telefónne čísla tímu sa nastavujú v Clients; pozrite si <crm>telefónne čísla a zákaznícke kanály</crm>. Pri hosťovských hovoroch agent pozdraví volajúceho bez použitia svojich súkromných pokynov."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Ďalšie možnosti</strong> → <strong>Hlas telefónu</strong> vyberá model a hlas, ktorými agent hovorí pri telefónnom hovore. Je oddelený od <strong>Hlas</strong>, tiež pod <strong>Ďalšie možnosti</strong>, ktorý je hlasom pre hovory, ktoré uskutočníte z aplikácie. Telefónne čísla tímu sa nastavujú v Clients; pozrite si <crm>telefónne čísla a zákaznícke kanály</crm>. Pri hosťovských hovoroch agent pozdraví volajúceho bez použitia svojich súkromných pokynov.",
+    "recovery": "Ak sa nastavenia hlasu pre telefonické hovory nenačítajú, vyberte <strong>Skúsiť znova</strong>. Ak sa zmena zamietne, obnoví sa predchádzajúci hlas a môžete znova vybrať požadovaný hlas."
   },
   "model": {
     "title": "Vyberte jeho model",
     "steps": [
       "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
-      "V časti <strong>Aký schopný má byť?</strong> vyberte úroveň od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň stojí pri rovnakej práci viac. Úroveň, ktorú nemôžete vybrať, je sivá a uvádza dôvod; pozri <levelAccess>Kto môže vybrať úroveň</levelAccess>.",
+      "V časti <strong>Aký schopný má byť?</strong> vyberte úroveň od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň stojí pri rovnakej práci viac. Úroveň, ktorú nemôžete vybrať, je sivá a uvádza dôvod; pozri <levelAccess>Kto môže vybrať úroveň</levelAccess>. Ak sa úrovne modelov nenačítajú, vyberte <strong>Skúsiť znova</strong>. Uložená voľba sa nezmení.",
       "V časti <strong>Premýšľanie</strong> ponechajte <strong>Štandardné</strong>, alebo vyberte <strong>Rýchle</strong> pre rýchlejšie odpovede alebo <strong>Hlboké</strong> pre dôkladnejšie; pozri <thinking>Premýšľanie</thinking>.",
       "Otvorte <strong>Ďalšie možnosti</strong> a nastavte <strong>Pracovný kontext</strong> a hovorový <strong>Hlas</strong>. Pri jednom z vašich vlastných modelov sa zobrazí aj <strong>Náročnosť uvažovania</strong>, ktorá určuje, ako intenzívne model uvažuje."
     ],
@@ -253,7 +258,7 @@
       "Vyberiete úroveň, nikdy model podľa mena. Ľudia, ktorí prevádzkujú Nessie, vyberajú model za každou úrovňou a to, ako veľmi premýšľa. Keď ho zmenia, váš agent použije nový model od svojho ďalšieho behu.",
       "Pri vlastnom modeli <strong>Vypnuté</strong> vypne premýšľanie len tam, kde to model dovoľuje. Niektoré modely aj tak trochu premýšľajú na svojom najnižšom nastavení.",
       "Model za úrovňou môže závisieť aj od toho, kde bežia modely vašej organizácie; pozri <residency>Kde bežia modely</residency>. Keď tím beží v jednom regióne, riadok pod úrovňou to uvedie, napríklad „Spracované v Európskej únii.“",
-      "Aby agent bežal na AI pláne, ktorý už platíte, prepojte ho v <strong>Pripojených účtoch</strong>. Agent môže bežať aj na modeli vo vašom vlastnom počítači; pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
+      "Aby agent bežal na AI pláne, ktorý už platíte, prepojte ho v <strong>Pripojených účtoch</strong>. Agent môže bežať aj na modeli vo vašom vlastnom počítači; pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>. Ak sa vaše osobné modely nenačítajú, vyberte <strong>Skúsiť znova</strong>. Uložený model agenta sa nezmení.",
       "Ak pre miesto, kde môžu bežať modely vášho tímu, nie je nastavený žiadny model, pole modelu to povie a uvedie miesto. Vyberte si jeden zo svojich vlastných modelov alebo požiadajte vlastníka či správcu, aby vybral iné miesto.",
       "Keď model prestane odpovedať, vlastník agenta dostane jedno upozornenie a karta <strong>Info</strong> agenta to uvedie. Keď model opäť funguje, agent pokračuje sám; ak nechcete čakať, vyberte iný model.",
       "Ak ho chcete spustiť na modeli, ktorý hostujete cez Ollama alebo iný server modelov vo vašom počítači či lokálnej sieti, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>. Lokálne modely nikdy nepreskakujú na cloudového poskytovateľa."
@@ -421,8 +426,8 @@
       "Researcher začína vyhľadávaním na webe a čítaním stránok. Ak mu chcete povoliť prehliadač alebo hlboký výskum, udeľte ich na stránke <strong>Rozšírené</strong> → <strong>Prístup</strong>.",
       "Agent nikdy nepožičiava svoj prístup. Každý podagent pracuje s vlastným nastavením a s prístupom osoby, ktorá požiadala.",
       "Diagram ukazuje, kto komu odovzdáva prácu. Pod ním sú najprv podagenti daného agenta, každý s tým, čo robí, a svojou úrovňou.",
-      "Na jednu úlohu môže agent spustiť aj dočasného pomocníka. Pomocníci sa zobrazujú v <strong>Rozšírené</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, ktorých spustil</strong> a nikdy sa neukladajú do tímu.",
-      "Keď úloha beží, vyberte ju v časti <strong>Zobraziť</strong>, aby ste videli jej vetvy; <strong>Zastaviť úlohu</strong> ju zastaví."
+      "Na jednu úlohu môže agent spustiť aj dočasného pomocníka. Pomocníci sa zobrazujú v <strong>Rozšírené</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, ktorých spustil</strong> a nikdy sa neukladajú do tímu. Ak sa zoznam pomocníkov nenačíta, vyberte <strong>Skúsiť znova</strong>.",
+      "Keď úloha beží, vyberte ju v časti <strong>Zobraziť</strong>, aby ste videli jej vetvy; <strong>Zastaviť úlohu</strong> ju zastaví. Pred výberom ďalšej akcie pre tú istú úlohu počkajte na dokončenie predchádzajúcej. Ak sa nepodarí, na karte sa zobrazí chyba."
     ],
     "figureAlt": "Karta Podagenti agenta: diagram s agentom hore a podagentmi, ktorým odovzdáva prácu, pod ním",
     "figureCaption": "Podagenti: diagram ukazuje, kto komu odovzdáva prácu."
@@ -576,7 +581,7 @@
     "title": "Pracujte so zoznamami úloh agenta",
     "text": [
       "Zoznam úloh je kontrolný zoznam, ktorý agent prechádza krok za krokom. Šablóna je zoznam, ktorý si uchováte a spúšťate znova a znova.",
-      "Otvorte kartu <strong>Zoznamy úloh</strong> agenta. Ak sú zoznamy úloh vypnuté, karta zobrazí prepínač <strong>Zapnúť zoznamy úloh pre tohto agenta</strong>. Je aj na karte <strong>Rozšírené</strong>. Zapnúť alebo vypnúť ho môže iba vlastník alebo správca organizácie."
+      "Otvorte kartu <strong>Zoznamy úloh</strong> agenta. Ak sú zoznamy úloh vypnuté, karta zobrazí prepínač <strong>Zapnúť zoznamy úloh pre tohto agenta</strong>. Je aj na karte <strong>Rozšírené</strong>. Zapnúť alebo vypnúť ho môže iba vlastník alebo správca organizácie. Kým sa vaša voľba ukladá, prepínač nie je dostupný."
     ],
     "steps": [
       "Stlačte <strong>Nový zoznam úloh</strong>. Ak chcete namiesto toho vytvoriť šablónu, zapnite <strong>Uložiť ako šablónu</strong>.",
@@ -593,7 +598,7 @@
     "title": "Spustite zoznam úloh a sledujte ho",
     "steps": [
       "Stlačte zoznam úloh v zozname, aby sa otvoril.",
-      "Vyberte <strong>Kanál na spustenie</strong> a stlačte <strong>Spustiť teraz</strong>. Agent musí byť v tom kanáli; súkromný zoznam úloh beží iba vo vašej vlastnej konverzácii s ním.",
+      "Vyberte <strong>Kanál na spustenie</strong> a stlačte <strong>Spustiť teraz</strong>. Agent musí byť v tom kanáli; súkromný zoznam úloh beží iba vo vašej vlastnej konverzácii s ním. Na okamžité spustenie si môžete vybrať len kanály, ktorých ste členom.",
       "Sledujte kroky. Každý je <strong>Čakajúce</strong>, <strong>Prebieha</strong>, <strong>Dokončené</strong>, <strong>Zlyhalo</strong> alebo <strong>Preskočené</strong>. Stav kroku môžete nastaviť sami, ak ste zoznam vytvorili, ak agenta vlastníte alebo ste vlastník či správca organizácie.",
       "Stlačte <strong>Otvoriť vlákno</strong>, ak chcete čítať konverzáciu, alebo <strong>Zrušiť zoznam úloh</strong>, ak ho chcete zastaviť."
     ],
@@ -605,10 +610,10 @@
     "title": "Použite a opakujte šablónu",
     "items": [
       "<strong>Vytvoriť zoznam úloh zo šablóny</strong> začne nový zoznam úloh z <strong>Aktívnej</strong> šablóny. Šablóna môže byť aj <strong>Koncept</strong> alebo <strong>Archivovaná</strong>.",
-      "<strong>Upraviť</strong> mení šablónu. Ukladá sa počas písania. <strong>Archivovať</strong> ju vyradí.",
-      "<strong>Opakovať podľa plánu</strong> ju spúšťa každých niekoľko hodín. Vyberte <strong>Kanál</strong> a <strong>Každých (hodín)</strong>, potom stlačte <strong>Vytvoriť plán</strong>. Môžu to robiť vlastníci a správcovia organizácie.",
+      "<strong>Upraviť</strong> mení šablónu. Ukladá sa počas písania. <strong>Archivovať</strong> ju vyradí. Ak sa zobrazí novšia verzia, pred ďalšími úpravami si ju pozrite. Rovnaký krok môžete zopakovať a každé vykonanie označiť ako hotové samostatne.",
+      "<strong>Opakovať podľa plánu</strong> ju spúšťa každých niekoľko hodín. Vyberte <strong>Kanál</strong> a <strong>Každých (hodín)</strong>, potom stlačte <strong>Vytvoriť plán</strong>. Môžu to robiť vlastníci a správcovia organizácie. Skontrolujte vybraný kanál. Pre interval 90 minút zadajte 1,5 hodiny.",
       "Zdieľané šablóny môžu spravovať iba vlastníci a správcovia organizácie. Vaše súkromné šablóny môžete meniť len vy.",
-      "Agent môže navrhnúť zdieľanú šablónu. Zobrazuje <strong>navrhol agent</strong> a <strong>čaká na schválenie</strong>, kým správca neodpovie na kartu v konverzácii. Šablónu, ktorú navrhne pre vašu súkromnú prácu, môžete použiť hneď."
+      "Agent môže navrhnúť zdieľanú šablónu. Zobrazuje <strong>navrhol agent</strong> a <strong>čaká na schválenie</strong>, kým správca neodpovie na kartu v konverzácii. Šablónu, ktorú navrhne pre vašu súkromnú prácu, môžete použiť hneď. Pred odpoveďou vyberte na karte možnosť „Otvoriť úlohy“ a skontrolujte návrh. Po úprave alebo archivácii návrhu sa stav predchádzajúcej kontroly už nezobrazuje."
     ]
   },
   "phoneApps": {

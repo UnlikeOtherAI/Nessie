@@ -10,5 +10,7 @@ export const approvalKeys = {
     approvalId?: string) =>
     ['approvals', approvalId ?? null, 'mail-send-draft', toolName] as const,
   pendingCount: ['approvals', 'pending-count'] as const,
+  todoTemplate: (agentId: string, templateId?: string) =>
+    ['approvals', 'todo-template', agentId, templateId ?? null] as const,
   ticketPublication: (approvalId?: string) => ['approvals', approvalId ?? null, 'ticket-publication'] as const,
 }

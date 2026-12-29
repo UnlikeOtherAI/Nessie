@@ -4,7 +4,7 @@
     "find": {
       "title": "Wo Sie sie finden",
       "items": [
-        "Öffnen Sie <strong>Docs</strong> und wählen Sie in dessen erster Spalte <strong>Tabellen</strong>. Die Tabellen eines Projekts finden Sie in diesem Projekt: Öffnen Sie dessen <strong>Docs</strong> und wählen Sie oben <strong>Tabellen</strong>.",
+        "Öffnen Sie <strong>Docs</strong> und wählen Sie in dessen erster Spalte <strong>Tabellen</strong>. Die Tabellen eines Projekts finden Sie in diesem Projekt: Öffnen Sie dessen <strong>Docs</strong> und wählen Sie oben <strong>Tabellen</strong>. Wenn die Liste der aktuellen oder kürzlich gelöschten Tabellen nicht geladen wird, versuchen Sie es auf derselben Seite erneut.",
         "In Docs haben geöffnete Spreadsheets, CSV- oder Excel-Dateien unter ihren Aktionen <strong>Daraus eine Tabelle machen</strong>. Damit öffnet sich der Import mit dieser Datei.",
         "Wenn ein Agent in einer Unterhaltung eine Tabelle anlegt oder ändert, schreibt er eine Karte mit <strong>Tabelle öffnen</strong>."
       ]
@@ -24,7 +24,7 @@
         "Drücken Sie <strong>Tabelle erstellen</strong>. Die Tabelle öffnet sich mit drei Spalten, die Sie umbenennen oder entfernen können: Name, Notizen und Erledigt."
       ],
       "after": [
-        "Die erste Tabelle Ihres Teams braucht ein paar Sekunden länger, während Nessie <strong>Tabellen werden für Ihr Team vorbereitet…</strong> anzeigt. Niemand muss etwas drücken."
+        "Die erste Tabelle Ihres Teams braucht ein paar Sekunden länger, während Nessie <strong>Tabellen werden für Ihr Team vorbereitet…</strong> anzeigt. Niemand muss etwas drücken. Wenn Sie nach einer fehlgeschlagenen Einrichtung zurückkehren, wählen Sie „Erneut versuchen“, um ein neues Formular zu öffnen."
       ]
     },
     "import": {
@@ -32,12 +32,12 @@
       "steps": [
         "Öffnen Sie <strong>Tabellen</strong> in Docs und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
         "Wählen Sie unter <strong>Wo ist die Liste?</strong> bei einer CSV- oder Excel-Datei <strong>Eine Datei hochladen</strong> oder <strong>Aus Dokumenten wählen</strong>. Bei einer Excel-Datei mit mehreren Blättern wählen Sie unter <strong>Welches Blatt?</strong> eines aus.",
-        "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien. Hat die Datei keine Kopfzeile, schalten Sie <strong>Die erste Zeile enthält die Spaltennamen</strong> aus. Die erste Zeile wird dann als Zeile importiert, und die Spalten heißen Spalte 1, Spalte 2 und so weiter, bis Sie sie umbenennen.",
+        "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien. Hat die Datei keine Kopfzeile, schalten Sie <strong>Die erste Zeile enthält die Spaltennamen</strong> aus. Die erste Zeile wird dann als Zeile importiert, und die Spalten heißen Spalte 1, Spalte 2 und so weiter, bis Sie sie umbenennen. Sie können die Einstellung für die Kopfzeile ändern, bis Sie den Import starten.",
         "Geben Sie den <strong>Tabellennamen</strong> ein, legen Sie fest, wer die Tabelle sehen und ändern darf, und wählen Sie die Schaltfläche <strong>Importieren</strong> mit der angezeigten Zeilenanzahl. Prüfen Sie vor dem Import aus einem eingeschränkten Dokument, wer die Tabelle sehen kann.",
         "Sie können die Seite während des Imports verlassen. Wenn Sie den Zugriff auf das Team verlieren, stoppt der Import. Bereits importierte Zeilen bleiben in der Tabelle."
       ],
       "after": [
-        "Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>."
+        "Wenn die Dokumentbereiche oder ihre Dateien nicht geladen werden, versuche es direkt in der Dateiauswahl erneut. Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>. Falls die Vorschau, die Zieltabelle oder der Importfortschritt nicht geladen wird, versuchen Sie es erneut. Dadurch startet kein zweiter Import. Wenn Sie in der mobilen App die Vorschau schließen und den Import erneut öffnen, wählen Sie die Datei noch einmal aus."
       ]
     },
     "retryImport": {
@@ -54,11 +54,13 @@
     "edit": {
       "title": "Zeilen und Spalten bearbeiten",
       "items": [
-        "<strong>Zellen.</strong> Klicken Sie auf eine Zelle, um sie auszuwählen. Tippen Sie, drücken Sie Enter oder doppelklicken Sie, um sie zu bearbeiten. Enter speichert und geht nach unten, Tab speichert und geht nach rechts, Escape lässt sie unverändert. Kopieren und Einfügen funktioniert für eine Zelle und für einen Zellbereich.",
-        "<strong>Zeilen.</strong> <strong>Zeile hinzufügen</strong> legt eine Zeile an und setzt den Cursor in ihre erste Zelle. Markieren Sie Zeilen im linken Rand, um sie gemeinsam zu löschen oder zu exportieren.",
-        "<strong>Spalten.</strong> Das <strong>+</strong> am Ende der Kopfzeile fügt eine Spalte hinzu. Das Menü jeder Spalte sortiert, filtert, blendet aus, fügt daneben eine Spalte ein, bearbeitet sie oder entfernt sie. Ziehen Sie eine Kopfzeile, um eine Spalte zu verschieben, oder ihre Kante, um sie breiter zu machen.",
+        "<strong>Zellen.</strong> Klicken Sie auf eine Zelle, um sie auszuwählen. Tippen Sie, drücken Sie Enter oder doppelklicken Sie, um sie zu bearbeiten. Enter speichert und geht nach unten, Tab speichert und geht nach rechts, Escape lässt sie unverändert. Kopieren und Einfügen funktioniert für eine Zelle und für einen Zellbereich. Wenn die Zeile während der Eingabe verschoben wird, bleibt Ihre Änderung in derselben Zeile. Wenn eine Aktualisierung den markierten Zellbereich aufteilt, wird die Auswahl aufgehoben. In der Webanwendung wird beim Öffnen des Filters die Änderung in der Zelle gespeichert, wenn der Wert gültig ist.",
+        "<strong>Zeilen.</strong> <strong>Zeile hinzufügen</strong> legt eine Zeile an und setzt den Cursor in ihre erste Zelle. Markieren Sie Zeilen im linken Rand, um sie gemeinsam zu löschen oder zu exportieren. Ein Kontrollkästchen in der ersten Zelle bleibt leer, bis Sie es aktivieren. Sie können eine neue Zeile auch dann ausfüllen, wenn die Suche keine Treffer liefert. Die neue Zeile bleibt sichtbar, während weitere Zeilen geladen werden.",
+        "Wenn du im Web eine andere Zeile bearbeitest, während die neue noch gespeichert wird, bleibt der Cursor im bearbeiteten Feld.",
+        "Unter iOS und Android schließt sich die Löschbestätigung, wenn sich die Suche, die Ansicht oder die ausgewählten Zeilen ändern.",
+        "<strong>Spalten.</strong> Das <strong>+</strong> am Ende der Kopfzeile fügt eine Spalte hinzu. Das Menü jeder Spalte sortiert, filtert, blendet aus, fügt daneben eine Spalte ein, bearbeitet sie oder entfernt sie. Ziehen Sie eine Kopfzeile, um eine Spalte zu verschieben, oder ihre Kante, um sie breiter zu machen. Klicken Sie auf den Spaltennamen, um ihn zu ändern. Wenn Sie hier Text eingeben oder einfügen, bleiben die ausgewählten Zellen unverändert.",
         "<strong>Typen.</strong> Eine Spalte ist Text, Langer Text, Zahl, Ganze Zahl, Ja/Nein, Datum, Datum und Uhrzeit, Auswahl, E-Mail, Link oder Telefon. <strong>Darf nicht leer sein</strong> und <strong>Keine Duplikate</strong> sind zwei Schalter in den Einstellungen der Spalte.",
-        "<strong>Ein Wert, der nicht passt</strong> lässt die Zelle geöffnet, mit dem Grund darunter, zum Beispiel „Das ist keine Zahl.“",
+        "<strong>Ein Wert, der nicht passt</strong> lässt die Zelle geöffnet, mit dem Grund darunter, zum Beispiel „Das ist keine Zahl.“ Korrigieren Sie auf dem Smartphone den Wert im selben Feld und tippen Sie zum Speichern auf ein anderes Feld. Korrigiere in der Webversion den Wert oder drücke Escape, bevor du den Filter oder die Ansicht wechselst.",
         "<strong>Wenn Sie den Typ einer Spalte ändern</strong>, sagt Nessie vorher, ob jeder Wert umgewandelt werden kann oder wie viele geleert würden; mit <strong>Diese Zeilen anzeigen</strong> sehen Sie sie sich an.",
         "<strong>Jemand anderes hat die Zeile zuerst geändert.</strong> Die Zelle zeigt den neuesten Wert, und eine Meldung nennt, wer ihn geändert hat. <strong>Meins verwenden</strong> setzt Ihren Wert wieder ein."
       ]
@@ -89,7 +91,7 @@
         "<strong>Sortieren</strong> ordnet die Zeilen nach bis zu drei Spalten.",
         "<strong>Spalten</strong> blendet Spalten ein und aus.",
         "<strong>Zusammenfassen</strong> gruppiert die Zeilen nach einer bis drei Spalten und zeigt für jede Gruppe die <strong>Anzahl der Zeilen</strong> und, falls gewünscht, Summen, Durchschnitte, den kleinsten oder größten Wert oder wie viele verschiedene Werte eine Spalte hat. Klicken Sie auf eine Gruppe, um ihre Zeilen zu sehen.",
-        "<strong>Diese Tabelle durchsuchen</strong> findet Zeilen, in denen eine Textspalte enthält, was Sie eingeben.",
+        "<strong>Diese Tabelle durchsuchen</strong> findet Zeilen, in denen eine Textspalte enthält, was Sie eingeben. Wenn Sie die Suche oder den Filter ändern, wird die Zeilenauswahl aufgehoben.",
         "Die Zeile unter dem Raster kann für jede Spalte eine Summe zeigen: <strong>Summe hinzufügen</strong>, dann wählen Sie Ausgefüllt, Leer, Verschiedene Werte, Summe, Durchschnitt, Kleinster oder Größter. Gezählt werden die Zeilen, die Filter und Suche zeigen.",
         "<strong>Datum im Filter.</strong> Eine Datumsspalte bietet außerdem <strong>diese Woche</strong>, <strong>diesen Monat</strong>, <strong>letzten Monat</strong> oder <strong>in den letzten … Tagen</strong>.",
         "<strong>Datum in einer Zusammenfassung.</strong> Wenn Sie nach einer Datumsspalte gruppieren, wählen Sie <strong>nach Tag</strong>, <strong>nach Woche</strong>, <strong>nach Monat</strong> oder <strong>nach Jahr</strong>. Standardmäßig wird nach Monat gruppiert."
@@ -126,14 +128,15 @@
     "views": {
       "title": "Eine Ansicht speichern",
       "text": [
-        "Wenn ein Filter, eine Sortierung oder eine Zusammenfassung aktiv ist, erscheint in der Leiste <strong>Als Ansicht speichern</strong>. Geben Sie der Ansicht einen Namen, zum Beispiel „Zu recherchieren“. Sie erscheint als Reiter über dem Raster neben <strong>Alle Zeilen</strong>, für alle, die die Tabelle sehen können. Das Menü einer Ansicht benennt sie um, aktualisiert sie mit dem, was gerade angezeigt wird, oder löscht sie. Eine Ansicht zu löschen entfernt nie Zeilen."
+        "Wenn ein Filter, eine Sortierung oder eine Zusammenfassung aktiv ist, erscheint in der Leiste <strong>Als Ansicht speichern</strong>. Geben Sie der Ansicht einen Namen, zum Beispiel „Zu recherchieren“. Sie erscheint als Reiter über dem Raster neben <strong>Alle Zeilen</strong>, für alle, die die Tabelle sehen können. Das Menü einer Ansicht benennt sie um, aktualisiert sie mit dem, was gerade angezeigt wird, oder löscht sie. Eine Ansicht zu löschen entfernt nie Zeilen. Wenn du zu einem anderen Tab wechselst und zurückkehrst, verwendet die Ansicht wieder die gespeicherten Filter und die gespeicherte Suche.",
+        "Im Web und in den Apps bleiben Suche, Filter und Sortierung erhalten, wenn du die Ansicht umbenennst, die Spaltenbreite änderst oder eine Summe hinzufügst. Wenn du eine Ansicht speicherst oder aktualisierst, können alle mit Zugriff auf die Tabelle die gespeicherte Suche sehen."
       ]
     },
     "export": {
       "title": "Exportieren",
       "steps": [
-        "Öffnen Sie das Menü <strong>Mehr</strong> der Tabelle und wählen Sie <strong>Exportieren</strong>, oder drücken Sie nach einer Frage <strong>Diese Zeilen exportieren</strong>.",
-        "Wählen Sie die angezeigten Zeilen oder die ganze Tabelle sowie Excel oder CSV.",
+        "Öffnen Sie das Menü <strong>Mehr</strong> der Tabelle und wählen Sie <strong>Exportieren</strong>, oder drücken Sie nach einer Frage <strong>Diese Zeilen exportieren</strong>. Für den Export der angezeigten Zeilen gelten die Suche und die Filter, die beim Öffnen des Exportfensters aktiv waren.",
+        "Wählen Sie die angezeigten Zeilen oder die ganze Tabelle sowie Excel oder CSV. Wählen Sie die angezeigten Zeilen, um die Sortierung beizubehalten und ausgeblendete Spalten wegzulassen. Wenn die Auswahl zu groß ist, wählen Sie weniger Zeilen aus oder filtern Sie die Tabelle und exportieren Sie die angezeigten Zeilen.",
         "Drücken Sie <strong>Exportieren</strong>. Die Datei wird heruntergeladen; bei einer großen Datei erscheint zuerst <strong>Ihre Datei wird vorbereitet…</strong>."
       ]
     },
@@ -142,7 +145,7 @@
       "items": [
         "Eine Tabelle gehört dem ganzen Team, außer Sie beschränken sie auf ein Projekt. Dann kann sie sehen, wer das Projekt sehen kann: bei einem öffentlichen Projekt alle im Team, bei einem geschützten die Mitglieder des Projekts sowie die Eigentümer und Admins der Organisation.",
         "Wer eine Tabelle sehen kann, kann auch ihre Zeilen und Spalten ändern. Verlauf und Rückgängig sind das Sicherheitsnetz.",
-        "Um festzulegen, wer eine Tabelle sehen kann, öffnen Sie ihr Menü <strong>Mehr</strong>, wählen <strong>Tabelleneinstellungen</strong> und ändern <strong>Wer sie sehen und ändern kann</strong>. Eine Tabelle eines Projekts für das ganze Team zu öffnen, wird nur jemandem angeboten, der dieses Projekt ändern darf, und nur eine Person kann das tun, nie ein Agent.",
+        "Um festzulegen, wer eine Tabelle sehen kann, öffnen Sie ihr Menü <strong>Mehr</strong>, wählen <strong>Tabelleneinstellungen</strong> und ändern <strong>Wer sie sehen und ändern kann</strong>. Eine Tabelle eines Projekts für das ganze Team zu öffnen, wird nur jemandem angeboten, der dieses Projekt ändern darf, und nur eine Person kann das tun, nie ein Agent. Um den Zugriff auf ein Projekt zu beschränken, wählen Sie seinen Namen aus der Liste. Das Öffnen der Liste allein ändert den Zugriff nicht.",
         "Eine Tabelle, die jemand nicht sehen kann, erscheint nicht in dessen Liste. Teams sehen nie die Tabellen anderer Teams."
       ]
     },
@@ -151,7 +154,7 @@
       "steps": [
         "Öffnen Sie in <strong>Docs</strong> die <strong>Tabellen</strong> und geben Sie bei <strong>Tabelle nach Namen suchen</strong> etwas ein, dann öffnen Sie die Tabelle.",
         "Um sie umzubenennen, klicken Sie oben auf ihren Namen, tippen den neuen ein und drücken die Eingabetaste. Der Name lässt sich auch unter <strong>Mehr</strong> → <strong>Tabelleneinstellungen</strong> ändern.",
-        "Um jemandem einen Link zu schicken, wählen Sie <strong>Mehr</strong> → <strong>Link kopieren</strong>. Die Person braucht trotzdem Zugriff auf die Tabelle, um sie zu öffnen.",
+        "Um jemandem einen Link zu schicken, wählen Sie <strong>Mehr</strong> → <strong>Link kopieren</strong>. Die Person braucht trotzdem Zugriff auf die Tabelle, um sie zu öffnen. Der Link öffnet die ausgewählte gespeicherte Ansicht in den Tabellen des Teams. Nicht gespeicherte Suchanfragen und Filteränderungen bleiben außen vor.",
         "Um sie zu löschen, wählen Sie <strong>Mehr</strong> → <strong>Tabelle löschen</strong> und bestätigen Sie."
       ],
       "after": [
@@ -171,8 +174,8 @@
     "undo": {
       "title": "Rückgängig und Verlauf",
       "items": [
-        "Gelöschte Zeilen, entfernte Spalten und gelöschte Tabellen werden 30 Tage aufbewahrt und lassen sich wiederherstellen, egal ob eine Person oder ein Agent sie gelöscht hat.",
-        "<strong>Verlauf</strong> im Menü <strong>Mehr</strong> der Tabelle listet jede Änderung auf, die neueste zuerst: wer was wann geändert hat. Ein Eintrag für gelöschte Zeilen oder eine entfernte Spalte hat <strong>Wiederherstellen</strong>. Über die Schaltfläche am Ende des Verlaufs lassen sich ältere Änderungen anzeigen.",
+        "Gelöschte Zeilen, entfernte Spalten und gelöschte Tabellen werden 30 Tage aufbewahrt und lassen sich wiederherstellen, egal ob eine Person oder ein Agent sie gelöscht hat. Falls sich nicht alle Zeilen wiederherstellen lassen, zeigt Nessie die Anzahl der wiederhergestellten Zeilen und den Grund für den Fehler an.",
+        "<strong>Verlauf</strong> im Menü <strong>Mehr</strong> der Tabelle listet jede Änderung auf, die neueste zuerst: wer was wann geändert hat. Ein Eintrag für gelöschte Zeilen oder eine entfernte Spalte hat <strong>Wiederherstellen</strong>. Über die Schaltfläche am Ende des Verlaufs lassen sich ältere Änderungen anzeigen. Wenn eine Zeile oder frühere Änderungen nicht geladen werden, versuchen Sie es an derselben Stelle erneut. Bereits angezeigte Einträge bleiben sichtbar.",
         "<strong>Kürzlich gelöscht</strong> unter der Tabellenliste, wenn dort etwas liegt, listet gelöschte Tabellen mit <strong>Wiederherstellen</strong> auf. Eigentümer und Admins einer Organisation können außerdem <strong>Alles endgültig löschen</strong> wählen, was nicht rückgängig gemacht werden kann."
       ]
     },

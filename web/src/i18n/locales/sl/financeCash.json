@@ -114,8 +114,8 @@
     "title": "Shranite potrdilo in zabeležite strošek",
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Potrdila</strong> in izberite <strong>Dodaj potrdilo</strong>.",
-      "Priložite <strong>Izvirno datoteko</strong> z <strong>Izberi datoteko</strong>: XML, PDF, JPEG ali PNG, do 10 MiB. Na telefonu lahko uporabite <strong>Fotografiraj potrdilo</strong>. Preverite, ali sta datum in skupni znesek berljiva.",
-      "Če želite, izberite <strong>Preberi podatke potrdila</strong>, da se izpolnijo trgovec, datum, valuta, skupni znesek in natisnjen DDV. Uporablja model vaše ekipe, morda zaračuna stroške in ne deluje za XML. Preverite vsako vrednost.",
+      "Priložite <strong>Izvirno datoteko</strong> z <strong>Izberi datoteko</strong>: XML, PDF, JPEG ali PNG, do 10 MiB. Na telefonu lahko uporabite <strong>Fotografiraj potrdilo</strong>. Preverite, ali sta datum in skupni znesek berljiva. Ko izberete datoteko ali posnamete fotografijo, spletna aplikacija pred zavrženjem sprememb zahteva potrditev, tudi če še niste ničesar vnesli.",
+      "Če želite, izberite <strong>Preberi podatke potrdila</strong>, da se izpolnijo trgovec, datum, valuta, skupni znesek in natisnjen DDV. Uporablja model vaše ekipe, morda zaračuna stroške in ne deluje za XML. Preverite vsako vrednost. Če se pri optičnem branju zazna druga valuta od izbrane, ročno vnesite skupni znesek in DDV.",
       "Vnesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valuto</strong> in <strong>Znesek</strong>, kot so navedeni na potrdilu, ter morebiten <strong>Shranjen dobavitelj</strong> in druge podatke, nato shranite. Če je datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite <strong>Račun</strong> v valuti potrdila in <strong>Datum plačila</strong>. Strošek se zabeleži, potrdilo pa se premakne v <strong>Zabeleženo</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Moja plača in stroški</strong> in na <strong>Potrdilih</strong> izberite <strong>Dodaj potrdilo</strong>.",
-      "Priložite datoteko in izpolnite podatke. Pod <strong>Kdo je plačal?</strong> izberite <strong>Plačal sem sam</strong> ali <strong>Podjetje (kartica ali račun)</strong>.",
+      "Priložite datoteko in izpolnite podatke. Pod <strong>Kdo je plačal?</strong> izberite <strong>Plačal sem sam</strong> ali <strong>Podjetje (kartica ali račun)</strong>. Če se pri optičnem branju zazna druga valuta od izbrane, ročno vnesite skupni znesek in DDV.",
       "Izberite <strong>Pošlji knjigovodstvu</strong>. Potrdilo prikaže <strong>Poslano knjigovodstvu</strong>, nato <strong>Sprejeto</strong> ali <strong>Vrnjeno vam</strong>.",
       "Če je vrnjeno, ga popravite in znova izberite <strong>Pošlji knjigovodstvu</strong>. <strong>Prejšnje oddaje</strong> prikaže prejšnje podatke in razlog. Izvirna datoteka ostane priložena."
     ],
@@ -176,7 +176,7 @@
     "title": "Preverite, ali je neprijavljeno shranjevanje uspelo",
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Konec meseca</strong> in izberite <strong>Poišči operacijo Financ</strong>.",
-      "Vnesite <strong>Ključ operacije</strong> ali izberite enega od navedenih ključev neprijavljenih shranjevanj.",
+      "Vnesite <strong>Ključ operacije</strong> ali izberite enega od navedenih ključev neprijavljenih shranjevanj. Ko odprete povezavo do drugega opravila, njegov rezultat nadomesti prejšnjega.",
       "Izberite <strong>Išči zapise</strong>. Finance pokaže, kdaj je bila zabeležena, z <strong>Odpri zapis</strong>, ali sporoči, da operacija ni na voljo."
     ],
     "after": [

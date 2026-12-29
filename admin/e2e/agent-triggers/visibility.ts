@@ -35,7 +35,11 @@ const triggers: AgentTriggerRecord[] = [
     config: {}, done: true, enabled: false, status: 'paused', lastFiredAt: STAMP },
 ]
 
-const repository = new URLSearchParams(location.search).get('repository')
+const params = new URLSearchParams(location.search)
+if (params.get('destination') === 'missing') {
+  triggers[0]!.targetChannelId = '60000000-0000-4000-8000-000000000099'
+}
+const repository = params.get('repository')
 if (repository) triggers.push({
   ...saved, ...(repository === 'dm' ? { targetChannelId: PRIVATE_HOME } : {}),
   id: REPOSITORY_TRIGGER, name: 'Repository test', enabled: false, status: 'paused',
@@ -84,8 +88,9 @@ export const visibilityPut = (path: string, patch: unknown): AgentTriggerRecord 
   const position = triggers.findIndex(trigger => pathOf(trigger.id) === path)
   const trigger = triggers[position]
   if (!trigger) return undefined
-  const { enabled, visibility, nextRunAt, webhookSigningSecret } = patch as Pick<AgentTriggerRecord,
-    'enabled' | 'visibility' | 'nextRunAt'> & { webhookSigningSecret?: string }
+  const { description, enabled, visibility, nextRunAt, targetChannelId, webhookSigningSecret } =
+    patch as Pick<AgentTriggerRecord, 'enabled' | 'visibility' | 'nextRunAt' | 'targetChannelId'>
+      & { description?: string | null; webhookSigningSecret?: string }
   const conversion = trigger.visibility === 'team' && visibility === 'private' && trigger.type === 'webhook'
   if (conversion && trigger.hasWebhookSigningSecret
     && (!webhookSigningSecret || webhookSigningSecret === 'fixture-original-signature')) {
@@ -94,6 +99,8 @@ export const visibilityPut = (path: string, patch: unknown): AgentTriggerRecord 
   }
   const updated: AgentTriggerRecord = {
     ...trigger,
+    ...(description === undefined ? {} : { description: description ?? undefined }),
+    ...(targetChannelId ? { targetChannelId } : {}),
     ...(visibility ? { visibility } : {}),
     ...(enabled === undefined ? {} : { enabled, status: enabled ? 'active' : 'paused' }),
     ...(nextRunAt ? { nextRunAt, done: false } : {}),

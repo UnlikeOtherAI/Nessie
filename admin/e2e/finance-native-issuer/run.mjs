@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { hostname } from 'node:os'
 import { chromium } from 'playwright-core'
+import { prepareLogoPreview } from './logo-preview.mjs'
 
 // Local-only. Parent owns the flagged Vite process and its dependency closure; this runner never starts a server.
 const repo = resolve(import.meta.dirname, '../../..')
@@ -38,6 +39,7 @@ try {
       }
     }
     try {
+      const checkLogo = state === 'viewOnly' ? await prepareLogoPreview(page) : null
       await page.goto(base + '/e2e/finance-native-issuer/index.html?state=' + state)
       if (state === 'denied') { await page.getByText(/do not have current access/).waitFor(); await take('denied'); continue }
       const legal = page.getByRole('textbox', { name: 'Legal business name', exact: true }); await legal.waitFor()
@@ -48,10 +50,20 @@ try {
       await selectTab('Numbering'); await take('series')
       if (state === 'viewOnly') {
         assert.equal(await page.getByRole('button', { name: 'Create numbering series', exact: true }).count(), 0)
+        await selectTab('Tax and rules')
+        await page.getByText('Country, currency and rules', { exact: true }).waitFor()
+        await selectTab('Appearance & logo')
+        await checkLogo(take)
+        assert.deepEqual(errors, [])
         continue
       }
+      if (state === 'first') {
+        await selectTab('Appearance & logo')
+        await page.getByText('No logo uploaded', { exact: true }).waitFor()
+      }
       await selectTab('Business details')
-      await legal.fill('Fixture saved business')
+      if (state === 'first') assert.equal(await legal.inputValue(), '')
+      else await legal.fill('Fixture saved business')
       await page.evaluate(() => window.__issuerFixture.loseResponse())
       await page.getByRole('button', { name: 'Save issuer details', exact: true }).click()
       await page.getByText(/outcome could not be confirmed/).waitFor(); await take('lost-response')
@@ -60,6 +72,12 @@ try {
       await page.getByRole('button', { name: 'Save issuer details', exact: true }).waitFor({ state: 'detached' })
       await page.getByRole('button', { name: 'Check original outcome', exact: true }).click()
       await page.getByText('Recorded by Finance.', { exact: true }).first().waitFor(); await take('recovered-view-only')
+      await page.getByRole('button', { name: 'Recent requests on this device' }).click()
+      const row = page.getByText('Issuer details request', { exact: true }).locator('..')
+      await row.getByText('Recorded by Finance.', { exact: true }).waitFor()
+      assert.deepEqual(await row.locator('p').allTextContents(), [
+        'Issuer details request', ...(state === 'first' ? [] : ['Fixture saved business']), 'Recorded by Finance.',
+      ])
       assert.equal(await page.evaluate(() => window.__issuerFixture.receipts.size), 1)
       assert.equal(await page.evaluate(() => window.__issuerFixture.writes.length), 1)
       assert.deepEqual(errors, [])
@@ -73,6 +91,21 @@ try {
     try {
       await page.goto(base + '/e2e/finance-native-issuer/index.html?locale=' + locale)
       const input = page.getByRole('textbox', { name: copy.fields.legalName, exact: true }); await input.waitFor()
+      const control = (role, label) => page.getByRole(role, { name: label.replace('{{number}}', '1'), exact: true })
+      for (const group of [copy.registrations, copy.taxRegistrations]) {
+        await control('button', group.add).click()
+      }
+      await control('textbox', copy.registrations.scheme).fill('Company')
+      await control('textbox', copy.registrations.value).fill('12345678')
+      await control('textbox', copy.taxRegistrations.scheme).fill('VAT')
+      const taxNumber = control('textbox', copy.taxRegistrations.value)
+      await taxNumber.fill('GB999999973')
+      await control('button', copy.registrations.remove).click()
+      assert.equal(await control('textbox', copy.registrations.value).count(), 0)
+      assert.equal(await taxNumber.inputValue(), 'GB999999973')
+      await control('button', copy.taxRegistrations.remove).click()
+      assert.equal(await taxNumber.count(), 0)
+      assert.equal(await page.evaluate(() => window.__issuerFixture.writes.length), 0)
       await page.evaluate(() => { document.documentElement.style.zoom = '2' })
       await input.focus(); await page.keyboard.press('Tab')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)

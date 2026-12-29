@@ -36,6 +36,7 @@ import {
 const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const CHANNEL_ID = '60000000-0000-4000-8000-000000000002'
 const DOCS_SPACE = '60000000-0000-4000-8000-000000000501'
+const RESEARCH_SPACE = '60000000-0000-4000-8000-000000000503'
 const SPECS = '60000000-0000-4000-8000-000000000511'
 const ARCHITECTURE = '60000000-0000-4000-8000-000000000513'
 const RELEASE_NOTES = '60000000-0000-4000-8000-000000000514'
@@ -62,11 +63,12 @@ export const documentForm = async (browser, { name, options }) => {
   const space = dialog.locator('#document-trigger-space')
   await space.locator('option', { hasText: 'Research' }).waitFor({ state: 'attached' })
   assert.equal(await space.inputValue(), DOCS_SPACE, `${name}: the project's own Documents space is chosen`)
-  assert.deepEqual(await optionTexts(space), [
+  const spaceOptions = [
     ['Engineering docs', false],
-    ['Leadership — is readable by its team only', true],
+    ['Leadership — is readable by its added members only', true],
     ['Research', false],
-  ], `${name}: a space no public channel may watch is shown, and not offered`)
+  ]
+  assert.deepEqual(await optionTexts(space), spaceOptions, `${name}: a space no public channel may watch is shown, and not offered`)
   const folder = dialog.locator('#document-trigger-folder')
   await folder.locator('option', { hasText: 'Specs / API' }).waitFor({ state: 'attached' })
   assert.deepEqual((await optionTexts(folder)).map(([text]) => text), ['The whole space', 'Specs', 'Specs / API'])
@@ -82,7 +84,11 @@ export const documentForm = async (browser, { name, options }) => {
   await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
   const refusal = dialog.locator('[data-field-error="spaceId"]')
   await refusal.waitFor()
-  assert.match(await refusal.innerText(), /CTO cannot read space Research/)
+  const message = await refusal.innerText()
+  assert.match(message, /CTO cannot read this space/)
+  assert.doesNotMatch(message, /Research/, 'the refusal does not disclose the space name')
+  assert.equal(await space.inputValue(), RESEARCH_SPACE, 'the refused choice stays selected for correction')
+  assert.deepEqual(await optionTexts(space), spaceOptions, 'a refusal keeps members-only spaces disabled')
   await dialog.getByText('Fix the fields marked below.').waitFor()
   await space.scrollIntoViewIfNeeded()
   await settled(page)
@@ -92,6 +98,7 @@ export const documentForm = async (browser, { name, options }) => {
   // Fixed where it was refused, narrowed to a folder and a label, and created as the typed config.
   await space.selectOption({ label: 'Engineering docs' })
   await folder.locator('option', { hasText: 'Specs / API' }).waitFor({ state: 'attached' })
+  assert.deepEqual(await optionTexts(space), spaceOptions, 'correcting the choice keeps the same restrictions')
   await folder.selectOption({ label: 'Specs' })
   await dialog.locator('#document-trigger-labels').fill('spec')
   await page.getByRole('option', { exact: true, name: 'spec' }).click()
@@ -113,6 +120,7 @@ export const documentForm = async (browser, { name, options }) => {
   await dialog.waitFor({ state: 'detached' })
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
+  assert.equal(creates[0].body.config.spaceId, RESEARCH_SPACE)
   const { body, path } = creates[1]
   assert.equal(path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(body.type, 'document_changed')

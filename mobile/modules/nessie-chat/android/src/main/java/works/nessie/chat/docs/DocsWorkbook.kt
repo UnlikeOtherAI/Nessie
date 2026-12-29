@@ -11,6 +11,36 @@ import works.nessie.ui.*
 
 private const val DOCS_WORKBOOK_ROWS = 25
 
+/** The selected worksheet can keep its link even when the target is unavailable. */
+internal fun docsWorkbookHasProgress(state: String): Boolean = state == "ready" || state == "unavailable"
+
+internal enum class DocsWorkbookProgressFailure(val key: String) {
+    Changed("workbook.progressChanged"),
+    Unlink("workbook.progressUnlinkError"),
+    Link("workbook.progressSaveError");
+
+    companion object {
+        fun from(code: String?, unlinking: Boolean) = when {
+            code == "HTTP_409" -> Changed
+            unlinking -> Unlink
+            else -> Link
+        }
+    }
+}
+
+/** The sheet and row page belong to one read, including a retry after a temporary failure. */
+internal data class DocsWorkbookRange(val sheet: String = "", val firstRow: Int = 1) {
+    fun retry(code: String?): DocsWorkbookRange =
+        if (sheet.isNotEmpty() && (code == "HTTP_400" || code == "HTTP_413")) DocsWorkbookRange() else this
+
+    fun jump(row: Int, total: Int): DocsWorkbookRange? {
+        if (row !in 1..(if (total > 0) total else 1_048_576)) return null
+        return copy(firstRow = (row - 1) / DOCS_WORKBOOK_ROWS * DOCS_WORKBOOK_ROWS + 1)
+    }
+
+    fun isEmpty(rowCount: Int, hasMore: Boolean) = firstRow == 1 && rowCount == 0 && !hasMore
+}
+
 /**
  * The rows of an uploaded workbook, read by the server, with the research progress linked to it. The uploaded
  * file is never changed.
@@ -21,19 +51,31 @@ internal fun DocsWorkbookSection(
     save: (String, String) -> Unit, changed: () -> Unit,
 ) {
     val actions = rememberActions()
-    var sheet by remember(version.id) { mutableStateOf("") }
-    var firstRow by remember(version.id) { mutableIntStateOf(1) }
+    var range by remember(version.id) { mutableStateOf(DocsWorkbookRange()) }
     var jump by remember(version.id) { mutableStateOf("") }
     var linking by remember(version.id) { mutableStateOf(false) }
     val base = "/api/v1/knowledge/pages/${segment(page.id)}/versions/${segment(version.id)}"
     val draft = version.draftRevision.toString()
-    val read = readPage("docs-workbook:${version.id}:$draft:$sheet:$firstRow", actions.version) {
-        session.get(
-            docsQuery(
-                "$base/workbook", "draftRevision" to draft, "firstRow" to firstRow.toString(),
-                "limit" to DOCS_WORKBOOK_ROWS.toString(), "sheet" to sheet,
-            ),
-        )
+    val request = range
+    val (sheet, firstRow) = request
+    val key = "docs-workbook:${version.id}:$draft:$sheet:$firstRow"
+    var retryRange by remember(key, actions.version) { mutableStateOf(request) }
+    val read = readPage(key, actions.version) {
+        try {
+            session.get(
+                docsQuery(
+                    "$base/workbook", "draftRevision" to draft, "firstRow" to firstRow.toString(),
+                    "limit" to DOCS_WORKBOOK_ROWS.toString(), "sheet" to sheet,
+                ),
+            )
+        } catch (error: PageFailure) {
+            retryRange = request.retry(error.code)
+            throw error
+        }
+    }
+    fun show(next: DocsWorkbookRange) {
+        range = next
+        jump = ""
     }
     NessiePageMargin {
         NessieNotice(session.docs("workbook.originalHelp"), title = session.docs("workbook.preview"))
@@ -46,18 +88,12 @@ internal fun DocsWorkbookSection(
             NessieErrorState(
                 session.docs("workbook.loadError"), layout = NessieStateLayout.Inline,
                 onRetry = {
-                    // A sheet that is gone is not asked for again.
-                    sheet = ""
-                    firstRow = 1
+                    show(retryRange)
                     actions.refresh()
                 },
             )
         }
         return
-    }
-    fun show(row: Int) {
-        firstRow = row
-        jump = ""
     }
     val sheets = data.rows("sheets")
     val names = sheets.map { it.text("name") }
@@ -67,8 +103,7 @@ internal fun DocsWorkbookSection(
             maxOf(0, names.indexOf(current)),
             { index ->
                 if (names[index] != current) {
-                    sheet = names[index]
-                    show(1)
+                    show(DocsWorkbookRange(sheet = names[index]))
                 }
             },
             names.mapIndexed { index, name -> NessieTab(index, name) },
@@ -118,7 +153,7 @@ internal fun DocsWorkbookSection(
             )
         }
     }
-    if (state == "ready" || state == "unavailable") {
+    if (docsWorkbookHasProgress(state)) {
         NessiePageMargin {
             NessieButton(
                 session.docs("workbook.refreshProgress"), actions::refresh, variant = NessieButtonVariant.Plain,
@@ -130,7 +165,7 @@ internal fun DocsWorkbookSection(
         title = session.docs("workbook.linkProgress"), isPresented = linking, onClose = { linking = false },
         size = NessieSheetSize.Large,
     ) {
-        DocsProgressLink(session, page, version, current, state == "ready") {
+        DocsProgressLink(session, page, version, current, docsWorkbookHasProgress(state)) {
             linking = false
             actions.refresh()
             changed()
@@ -138,10 +173,11 @@ internal fun DocsWorkbookSection(
     }
 
     val found = data.rows("rows")
+    val empty = request.isEmpty(found.size, data.optBoolean("hasMore"))
     val total = sheets.firstOrNull { it.text("name") == current }?.optInt("rows", 0) ?: 0
     if (found.isEmpty()) {
         NessieEmptyState(
-            session.docs(if (total == 0 && firstRow == 1) "workbook.empty" else "workbook.emptyRange"),
+            session.docs(if (empty) "workbook.empty" else "workbook.emptyRange"),
             icon = NessieIconName.FileSpreadsheet,
         )
     }
@@ -149,11 +185,11 @@ internal fun DocsWorkbookSection(
     NessiePager(
         (firstRow - 1) / DOCS_WORKBOOK_ROWS + 1,
         hasNext = data.optBoolean("hasMore"),
-        onPrevious = { show(maxOf(1, firstRow - DOCS_WORKBOOK_ROWS)) },
-        onNext = { show(firstRow + DOCS_WORKBOOK_ROWS) },
+        onPrevious = { show(request.copy(firstRow = maxOf(1, firstRow - DOCS_WORKBOOK_ROWS))) },
+        onNext = { show(request.copy(firstRow = firstRow + DOCS_WORKBOOK_ROWS)) },
         pageCount = if (total > 0) maxOf(1, (total + DOCS_WORKBOOK_ROWS - 1) / DOCS_WORKBOOK_ROWS) else null,
     )
-    if (found.isNotEmpty()) {
+    if (!empty) {
         NessiePageMargin {
             NessieFormField(session.docs("workbook.goToRow")) {
                 NessieTextField(
@@ -165,9 +201,7 @@ internal fun DocsWorkbookSection(
         NessiePageMargin {
             NessieButton(session.docs("workbook.go"), {
                 val row = jump.toIntOrNull()
-                if (row != null && row in 1..(if (total > 0) total else 1_048_576)) {
-                    show((row - 1) / DOCS_WORKBOOK_ROWS * DOCS_WORKBOOK_ROWS + 1)
-                }
+                if (row != null) request.jump(row, total)?.let { show(it) }
             }, variant = NessieButtonVariant.Secondary, fullWidth = true)
         }
     }
@@ -223,8 +257,15 @@ private fun DocsProgressLink(
 ) {
     val actions = rememberActions()
     var chosen by remember { mutableStateOf<JSONObject?>(null) }
+    var changed by remember { mutableStateOf(false) }
+    val enabled = actions.busy == null && !changed
     fun link(progress: String?) {
-        actions.submit("progress", session.docs("workbook.progressSaveError")) {
+        if (!enabled) return
+        actions.submitRecovering(if (progress == null) "unlink" else "link", { error ->
+            val failure = DocsWorkbookProgressFailure.from((error as? PageFailure)?.code, progress == null)
+            changed = failure == DocsWorkbookProgressFailure.Changed
+            session.docs(failure.key)
+        }) {
             session.post(
                 "/api/v1/knowledge/pages/${segment(page.id)}/workbook-progress",
                 JSONObject()
@@ -251,20 +292,23 @@ private fun DocsProgressLink(
     }
     NessiePageMargin {
         NessieButton(
-            session.docs("workbook.linkProgress"), { link(chosen?.id) }, variant = NessieButtonVariant.Primary,
-            fullWidth = true, enabled = chosen != null && actions.busy == null,
-            isLoading = actions.busy == "progress",
+            session.docs("workbook.linkProgress"), { chosen?.let { link(it.id) } },
+            variant = NessieButtonVariant.Primary,
+            fullWidth = true, enabled = chosen != null && enabled, isLoading = actions.busy == "link",
         )
     }
     if (linked) {
         NessiePageMargin {
             NessieButton(
                 session.docs("workbook.unlinkProgress"), { link(null) }, variant = NessieButtonVariant.Secondary,
-                fullWidth = true, enabled = actions.busy == null,
+                fullWidth = true, enabled = enabled, isLoading = actions.busy == "unlink",
             )
         }
     }
     NessieSection(title = session.docs("workbook.progressSpreadsheet")) {
-        DocsTicketBrowser(session, actions.busy == null, only = "spreadsheet") { chosen = it }
+        DocsTicketBrowser(session, enabled, only = "spreadsheet") {
+            chosen = it
+            actions.clearError()
+        }
     }
 }

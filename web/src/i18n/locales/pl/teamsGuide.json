@@ -86,7 +86,8 @@
   "calls": {
     "title": "Wybierz, gdzie otwierają się połączenia zespołu",
     "text": [
-      "W sekcji <strong>Połączenia</strong> na karcie <strong>Ogólne</strong> zespołu wybierz <strong>Google Meet</strong>, <strong>Jitsi</strong> albo <strong>Microsoft Teams</strong>. Dostawcy, który nie jest skonfigurowany dla twojego Nessie, nie można wybrać. Zobacz <calls>Połączenia</calls>."
+      "W sekcji <strong>Połączenia</strong> na karcie <strong>Ogólne</strong> zespołu wybierz <strong>Google Meet</strong>, <strong>Jitsi</strong> albo <strong>Microsoft Teams</strong>. Dostawcy, który nie jest skonfigurowany dla twojego Nessie, nie można wybrać. Zobacz <calls>Połączenia</calls>.",
+      "Jeśli zapisana usługa jest niedostępna, przed kolejnym połączeniem wybierz jedną z dostępnych usług."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Sekrety</strong>: <strong>Dostępne klucze</strong>."
     ],
     "after": [
-      "Wiersz wyszarzony mówi, kto może otworzyć to ustawienie."
+      "Wiersz wyszarzony mówi, kto może otworzyć to ustawienie. Opcja Strefa czasowa otwiera profil organizacji, gdzie widać domyślne strefy czasowe organizacji i bieżącego zespołu."
     ]
   },
   "profile": {

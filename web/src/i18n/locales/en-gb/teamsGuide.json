@@ -86,7 +86,8 @@
   "calls": {
     "title": "Choose where a team’s calls open",
     "text": [
-      "Under <strong>Calls</strong> on the team’s <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>."
+      "Under <strong>Calls</strong> on the team’s <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>.",
+      "If the saved service is unavailable, choose an available one before the next call."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Secrets</strong>: <strong>Available keys</strong>."
     ],
     "after": [
-      "A greyed row says who can open that setting."
+      "A greyed row says who can open that setting. Time zone opens the organisation profile, where you can see the defaults for the organisation and your current team."
     ]
   },
   "profile": {

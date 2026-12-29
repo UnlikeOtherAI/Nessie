@@ -27,21 +27,23 @@
     "title": "Tegn en arbejdsgang",
     "steps": [
       "Åbn <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Arbejdsgange</strong>, og vælg <strong>Ny arbejdsgang</strong>.",
-      "Giv den et navn i feltet øverst.",
-      "Tilføj det første trin fra flisene til venstre på lærredet, eller højreklik på lærredet. På en berøringsskærm, tryk og hold. En arbejdsgang starter normalt med et triggertrin.",
+      "Giv den et navn i feltet øverst. Hvis du forlader siden, før du har oprettet arbejdsgangen, kan du hente kladden ved at åbne en ny arbejdsgang igen i samme team og browser.",
+      "Tilføj det første trin fra flisene til venstre på lærredet, eller højreklik på lærredet. På en berøringsskærm, tryk og hold. Hvis du vil starte med en trigger, skal du vælge <strong>Triggere</strong> og derefter triggertypen.",
       "Tilføj det næste trin med <strong>+</strong> på det foregående trins output. Det nye trin placeres efter det og forbindes.",
-      "Vælg et trin for at åbne <strong>Trinindstillinger</strong>. Giv det et <strong>Navn</strong>, og udfyld felterne for dets type.",
-      "Vælg <strong>Opret arbejdsgang</strong>. Fra da af gemmer arbejdsgangen sig selv, mens du ændrer den."
+      "Vælg et trin for at åbne <strong>Trinindstillinger</strong>. Giv det et <strong>Navn</strong>, og udfyld felterne for dets type. Når du redigerer en port, viser betingelsens nummer, hvilket resultat og hvilken fjernknap der hører til den. På nettet kan du gå til trinnets navn med Tab og trykke på Enter eller mellemrum for at åbne indstillingerne.",
+      "Vælg <strong>Opret arbejdsgang</strong>. Fra da af gemmer arbejdsgangen sig selv, mens du ændrer den. Når du forlader editoren, sender Nessie eventuelle ventende ændringer. Hvis forbindelsen afbrydes, mens du gemmer, kan du prøve igen uden at starte arbejdsgangen."
     ],
     "items": [
-      "<strong>Forbindelser:</strong> træk fra et trins output til det næste trin. Hvert trin skal være en del af en kæde. Et trin har én forbindelse ud, undtagen en klassificerer, som har én for hvert udfald. Grene kan ikke samles igen, og kæden kan ikke køre i en løkke.",
+      "<strong>Forbindelser:</strong> træk fra et trins output til det næste trin. På nettet kan du også vælge udgangen og derefter næste trins indgang med et klik, et tryk, Enter eller mellemrumstasten. Tryk på Esc for at annullere. Hvert trin skal være en del af en kæde. Et trin har én forbindelse ud, undtagen en klassificerer, som har én for hvert udfald. Grene kan ikke samles igen, og kæden kan ikke køre i en løkke. Ved pointgivning begynder det første interval altid ved 0. Når du tilføjer et interval, deles det sidste med plads til en ny startværdi.",
       "<strong>Flytte rundt:</strong> <strong>Vælg (V)</strong> trækker trin, og <strong>Flyt rundt (H)</strong> trækker lærredet. <strong>Vis alle trin</strong> tilpasser hele arbejdsgangen til skærmen.",
       "<strong>Fjern et trin:</strong> vælg det, og vælg <strong>Fjern trin</strong>, eller tryk på Delete. Nessie spørger først, fordi der ikke er nogen fortryd-funktion.",
       "<strong>I telefon-appene:</strong> træk et trin for at flytte det. For at forbinde to trin, tryk på det første trins output, og vælg det næste fra listen."
     ],
     "after": [
-      "Hvis nogen andre gemmer den samme arbejdsgang, mens du redigerer, står der i sidehovedet <strong>Nogen andre gemte denne arbejdsgang — dit lærred er gemt</strong>. Vælg <strong>Behold mit</strong> for at gemme dit, eller <strong>Tag deres</strong> for at indlæse deres.",
-      "Du kan også bede din personlige assistent om at udkaste en arbejdsgang og derefter åbne den her."
+      "Hvis nogen andre gemmer den samme arbejdsgang, mens du redigerer, står der i sidehovedet <strong>Nogen andre gemte denne arbejdsgang — dit lærred er gemt</strong>. Vælg <strong>Behold mit</strong> for at gemme dit, eller <strong>Tag deres</strong> for at indlæse deres. Advarslen viser begge muligheder. Hvis du beholder dine ændringer, erstatter de den nyere version. Hvis en gemt arbejdsgang ikke indlæses, så prøv igen for at se dens trin. Når du indlæser den andens version, erstatter arbejdsgangens navn og trin fra den version dine ændringer.",
+      "Du kan også bede din personlige assistent om at udkaste en arbejdsgang og derefter åbne den her.",
+      "Hvis du på nettet fortryder en ændring, der ikke blev gemt, og derefter gendanner den, vises Prøv igen på ny.",
+      "Hvis du går tilbage på nettet, mens Nessie opretter arbejdsgangen, forbliver editoren lukket. Senere ændringer bevares i kladden."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "For at sende et resultat fra ét trin til det næste, brug <strong>Brug output fra tidligere trin</strong>, eller indsæt et token som <code>steps.STEP.output.result</code> med dobbelte krølleparenteser i et felt. Nessie udfylder det, når kørslen udføres.",
-      "Importerede arbejdsgange kan også indeholde et trin <strong>Start miljø</strong>."
+      "Importerede arbejdsgange kan også indeholde et trin <strong>Start miljø</strong>.",
+      "Vælg et felt i eksemplet i transformationstrinnet for at se værdien. Er kilden tom, indsættes hele stien. Angiver du et tidligere trins output som kilde, starter stien der."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "For <strong>Vælg én mulighed</strong>, navngiv to til 16 udfald, og angiv hvornår hvert skal vælges. Sæt <strong>Mindste sikkerhed (%)</strong> for at sende tvivlsomme svar til <strong>Ikke sikker</strong>. Ved 0 tages det bedste bud altid.",
       "For <strong>Ja eller nej</strong>, sæt <strong>Ja fra (%)</strong> og, hvis det hjælper, beskriv hvad der tæller som ja og som nej.",
       "For <strong>Score</strong>, beskriv <strong>Skalaen</strong> i to til ti niveauer, lavest først, og del derefter 0 til 100 op i op til otte <strong>Intervaller</strong>.",
-      "For hvert udfald, vælg <strong>Fortsæt på sin egen sti</strong> eller <strong>Stop her</strong>. Mindst ét skal fortsætte.",
+      "For hvert udfald, vælg <strong>Fortsæt på sin egen sti</strong> eller <strong>Stop her</strong>. Mindst ét skal fortsætte. Nye valgmuligheder og pointintervaller springer navne over, der allerede er i brug.",
       "Tilføj trin efter hvert udfald med dets eget <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Ret en fejlet eller blokeret kørsel",
     "steps": [
-      "Vælg <strong>Hvad fejlede?</strong> på arbejdsgangslisten, eller åbn kørslen fra dens installation.",
+      "Vælg <strong>Hvad fejlede?</strong> på arbejdsgangslisten, eller åbn kørslen fra dens installation. Hvis et link til en kørsel eller en sagsplan ikke åbner, kan du prøve igen. Når du lukker kørslen i browseren, fjernes dens id fra adressen.",
       "Læs fejlen på kørslen og på det trin, der fejlede. <strong>Input</strong> og <strong>Output</strong> viser, hvad trinet modtog og returnerede.",
       "Ret årsagen, og vælg derefter <strong>Prøv igen</strong>. Nessie starter en ny kørsel og viser, hvilken kørsel den er et nyt forsøg på."
     ],
@@ -146,7 +149,8 @@
       "<strong>Spring over</strong> springer et afventende eller blokeret trin over."
     ],
     "after": [
-      "Disse kontroller er til organisationens ejere og administratorer. En kørsel, der fejler med <strong>Denne arbejdsgang kører som en tjeneste. En person skal starte arbejdsgangen for at køre dette agenttrin.</strong>, blev startet automatisk: vælg <strong>Start kørsel</strong> for at køre den med dine egne tilladelser."
+      "Disse kontroller er til organisationens ejere og administratorer. En kørsel, der fejler med <strong>Denne arbejdsgang kører som en tjeneste. En person skal starte arbejdsgangen for at køre dette agenttrin.</strong>, blev startet automatisk: vælg <strong>Start kørsel</strong> for at køre den med dine egne tilladelser.",
+      "Når du sætter en kørsel på pause eller annullerer den, forsvinder knapperne til godkendelse. Vælg <strong>Opdater kørsel</strong> for at se status."
     ]
   },
   "transfer": {

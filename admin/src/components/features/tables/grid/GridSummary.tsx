@@ -42,11 +42,12 @@ export const GridSummary = ({ detail, locale, state, yesNo }: GridSummaryProps) 
   const { t } = useTranslation('tablesGrid')
   const summary = useTableQuery(detail.table.id, state.query.mode === 'aggregate' ? state.query : null)
   const result = summary.data?.mode === 'aggregate' ? summary.data : null
+  const confirmed = summary.isPlaceholderData || summary.isError ? null : result?.total ?? null
   const columns = liveColumns(detail.columns)
   const { setResult } = state
   useEffect(() => {
-    if (result) setResult({ mode: 'aggregate', total: result.total })
-  }, [result, setResult])
+    setResult(confirmed === null ? null : { mode: 'aggregate', total: confirmed })
+  }, [confirmed, setResult])
   const dimensions = state.parts.summary?.dimensions ?? []
   const fields = queryFields(detail.columns)
   // A group and a measure are headed in the words Summarise used to pick them.

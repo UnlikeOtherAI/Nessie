@@ -25,12 +25,16 @@ import {
 
 const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
+let refuseLevels = params.get('level-error') === 'once'
+let refusePrivateModels = params.get('private-error') === 'once'
+let refuseCatalogue = params.get('catalogue') === 'once'
 const superAdmin = params.get('super') !== '0'
 const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
   modelSubscriptionId: '99999999-1111-4111-8111-999999999999', selectionDisabled: true }
 const builtin = params.get('builtin') === '1'
 const savedComputer = '71000000-0000-4000-8000-000000000009'
+const savedPersonal = '71000000-0000-4000-8000-000000000007'
 const codex = { provider: 'local/ollama', model: 'cli:codex', displayName: 'Codex', providerDisplayName: 'Codex',
   source: 'local', localCliEngine: 'codex', ownCodex: true, localManifestDigest: 'd'.repeat(64),
   contextWindowTokens: 100_000 }
@@ -38,17 +42,21 @@ const codex = { provider: 'local/ollama', model: 'cli:codex', displayName: 'Code
 type Recorded = { body: unknown; method: string; path: string }
 
 const state = {
-  agent: { ...agent(params.get('current') ?? 'level'), ...(builtin ? {
-    model: undefined, provider: undefined, systemManaged: true,
-  } : {}), ...(params.get('current') === 'codex' ? {
-    model: codex.model, provider: codex.provider, localInferenceBindingId: savedComputer, modelTier: undefined,
-  } : {}), ...(params.get('current') === 'personal' ? {
-    model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
-    localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
-    channelIds: ['71000000-0000-4000-8000-000000000006'],
-    homeChannelId: '71000000-0000-4000-8000-000000000006',
-    ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
-  } : {}) },
+  agent: {
+    ...agent(params.get('current') ?? 'level'),
+    todosEnabled: params.get('page') === '1' && params.get('state') !== 'todos-off' && !builtin,
+    ...(builtin ? { model: undefined, provider: undefined, systemManaged: true } : {}),
+    ...(params.get('current') === 'codex' ? {
+      model: codex.model, provider: codex.provider, localInferenceBindingId: savedComputer, modelTier: undefined,
+    } : {}),
+    ...(params.get('current') === 'personal' ? {
+      model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
+      localInferenceBindingId: savedPersonal,
+      channelIds: ['71000000-0000-4000-8000-000000000006'],
+      homeChannelId: '71000000-0000-4000-8000-000000000006',
+      ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
+    } : {}),
+  },
   funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
     // A built-in's shared row runs on a level; a person's private choice sits over it.
     sharedTier: builtin ? 'medium' as const : null,
@@ -57,6 +65,8 @@ const state = {
   } as z.infer<typeof AgentModelFundingSchema>,
   telephoneVoice: { enabled: false, provider: null as string | null,
     model: null as string | null, voice: null as string | null },
+  telephoneReads: { choice: 0, models: 0 },
+  toolReads: { builtins: 0, registry: 0 },
   listReads: [] as string[],
   designerRequests: [] as unknown[],
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
@@ -67,6 +77,7 @@ const state = {
 Object.assign(window, { __agentSetupFixture: state })
 
 const navigationReader = params.get('navigation') === '1' && params.get('readonly') === '1'
+const member = navigationReader || params.get('billing') === 'member'
 const me = () => ({
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
@@ -76,10 +87,19 @@ const me = () => ({
     email: 'ondrej@example.test',
     id: navigationReader ? '71000000-0000-4000-8000-000000000099' : USER,
     preferences: state.preferences,
-    roleIds: navigationReader ? ['member'] : ['owner'],
-    superAdmin: navigationReader ? false : superAdmin,
+    roleIds: member ? ['member'] : ['owner'],
+    superAdmin: !member && superAdmin,
   },
 })
+
+const telephoneRead = (part: 'choice' | 'models') => {
+  const failure = params.get('telephone-error')
+  state.telephoneReads[part]++
+  if ((failure === part || failure === 'both') && state.telephoneReads[part] === 1) {
+    throw new Error('Fixture telephone read refused')
+  }
+}
+let refuseVoice = params.get('refuse') === 'telephone'
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
@@ -96,26 +116,53 @@ const get = async (path: string): Promise<unknown> => {
           localInferenceBindingId: savedComputer }
         return params.has('offline') ? [laptop] : [laptop, desktop]
       }
-      if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
-      if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
-      if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
+      if (url.searchParams.get('scope') === 'private_create') {
+        if (refusePrivateModels) {
+          refusePrivateModels = false
+          throw new Error('Fixture private catalogue unavailable')
+        }
+        return params.get('personal') ? [personalModel] : []
+      }
+      if (refuseCatalogue || params.get('catalogue') === 'unavailable') {
+        refuseCatalogue = false
+        throw new Error('The ordinary model catalogue is unavailable.')
+      }
+      if (url.searchParams.has('agentId') && params.get('personal')) {
+        return [{ ...personalModel, localInferenceBindingId: savedPersonal }]
+      }
       return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]
     case '/api/v1/inference/local/hosts': return { hosts: params.get('personal') ? [personalHost] : [] }
     case `/api/v1/agents/${AGENT_ID}/model-funding`: return state.funding
-    case '/api/v1/agents/voice/telephone/models': return {
-      protocolVersion: '2',
-      models: [{ provider: 'openai', model: 'gpt-realtime',
-        voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
-        transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
-        limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
-      unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
-        { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
-    }
-    case `/api/v1/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
-    case '/api/v1/inference/tiers': return tierOffers(levels)
+    case '/api/v1/agents/voice/telephone/models':
+      telephoneRead('models')
+      return {
+        protocolVersion: '2',
+        models: [{ provider: 'openai', model: 'gpt-realtime',
+          voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
+          transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
+          limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
+        unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
+          { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
+      }
+    case `/api/v1/agents/${AGENT_ID}/telephone-voice`:
+      telephoneRead('choice')
+      return state.telephoneVoice
+    case '/api/v1/inference/tiers':
+      if (refuseLevels) {
+        refuseLevels = false
+        throw new Error('Fixture levels unavailable')
+      }
+      return tierOffers(levels)
     case '/api/v1/workflows/settings/scoped': return { settings: [] }
-    case '/api/v1/integrations/tools': return tools
-    case '/api/v1/integrations/mcp/tools': return []
+    case '/api/v1/integrations/tools':
+      state.toolReads.builtins++
+      if (params.get('tools-error') === 'once' && state.toolReads.builtins === 1) {
+        throw new Error('Fixture tools unavailable')
+      }
+      return tools
+    case '/api/v1/integrations/mcp/tools':
+      state.toolReads.registry++
+      return []
     case '/api/auth/me': return me()
     case '/api/v1/identity/organizations/current': return {
       administration: { status: 'allowed' },
@@ -127,6 +174,7 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     case `/api/v1/agents/${AGENT_ID}`: return state.agent
+    case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return { items: [], recruitKey: null }
     case `/api/v1/agents/${AGENT_ID}/status`: return null
     case `/api/v1/comms/agents/${AGENT_ID}/mailbox`: return null
     case `/api/v1/workflows/agents/${AGENT_ID}/triggers`: return []
@@ -139,11 +187,11 @@ const get = async (path: string): Promise<unknown> => {
     case '/api/v1/identity/users': return []
     case '/api/v1/messaging/channels': return []
     case '/api/v1/tasks/projects': return []
-    // The credit refusal's way to billing: this person manages it.
+    // A credit refusal has the same message for everyone. Only a manager can follow it to billing.
     case '/api/v1/billing-platform/billing/capability': return {
-      canManageBilling: true,
-      canReadTeamUsage: false, canReadStatement: true,
-      scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
+      canManageBilling: !member,
+      canReadTeamUsage: false, canReadStatement: !member,
+      scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: me().user.id },
     }
     // The shell's own reads, which these screens do not draw from.
     case '/api/v1/agents': {
@@ -178,6 +226,10 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     return state.funding
   }
   if (path === `/api/v1/agents/${AGENT_ID}/telephone-voice`) {
+    if (refuseVoice) {
+      refuseVoice = false
+      throw new Error('Fixture telephone save refused')
+    }
     state.telephoneVoice = body as typeof state.telephoneVoice
     return state.telephoneVoice
   }
@@ -186,8 +238,17 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     return me()
   }
   if (path === `/api/v1/agents/${AGENT_ID}`) {
+    if (params.get('pending') === 'todos' && body && typeof body === 'object' && 'todosEnabled' in body) {
+      return new Promise(() => undefined)
+    }
     if (params.get('refuse') === 'web') throw new Error('The fixture refused this write.')
     state.agent = { ...state.agent, ...(body as object) }
+    // A tier-only update replaces the previously selected model and account.
+    if (body && typeof body === 'object' && 'modelTier' in body && !('model' in body) && !('provider' in body)) {
+      delete state.agent.model
+      delete state.agent.provider
+      delete state.agent.modelSubscriptionId
+    }
     return state.agent
   }
   if (path === '/api/v1/agents') return { ...state.agent, ...(body as object), id: AGENT_ID }
@@ -243,6 +304,15 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
       await pause(150)
     }
     await pause(300)
+    if (params.get('designer') === 'selection') {
+      await call('1', 'set_tool_selection', { toolIds: ['kb_search', 'kb_document_read', 'file_read'] })
+      await call('2', 'batch_toggle_tools', { tools: [
+        { toolId: 'message_send', enabled: true }, { toolId: 'file_read', enabled: false },
+      ] })
+      send('text.delta', { content: 'Review the suggested tools under Access.' })
+      if (!aborted) controller.close()
+      return
+    }
     await call('1', 'set_name', { name: params.get('assistantFixture') === '1' ? 'Launch Scout' : 'Delivery Helper' })
     if (params.get('designer') === 'slow') {
       while (!aborted) await pause(200)

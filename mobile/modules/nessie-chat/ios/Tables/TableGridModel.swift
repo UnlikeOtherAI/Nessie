@@ -26,6 +26,7 @@ final class TableGridModel: ObservableObject {
   @Published private(set) var overlay = TableCellOverlay()
 
   private var loaded: [TableRow] = []
+  private var previousColumns: [TableColumn] = []
   /// Rows made here that no read has brought yet.
   private var added: [TableRow] = []
   private var changes = 0
@@ -96,21 +97,19 @@ final class TableGridModel: ObservableObject {
     follow(before)
   }
 
-  /// The selection stays on the rows it was made on when others come and go around them.
+  /// Follow an intact block. A missing row or column must never hand Delete or Paste to a neighbour.
   private func follow(_ before: [TableRow]) {
-    guard let range = selection, !rows.isEmpty, !columns.isEmpty else {
+    let oldColumns = previousColumns
+    previousColumns = columns
+    guard let range = selection else { return }
+    guard let top = TableGridShape.spanStart(range.top, range.bottom, from: before, to: rows, id: \.id),
+      let left = TableGridShape.spanStart(range.left, range.right, from: oldColumns, to: previousColumns, id: \.id)
+    else {
       selection = nil
       return
     }
-    func place(_ row: Int) -> Int {
-      guard before.indices.contains(row - 1) else { return min(row, rows.count) }
-      let id = before[row - 1].id
-      if rows.indices.contains(row - 1), rows[row - 1].id == id { return row }
-      return rows.firstIndex { $0.id == id }.map { $0 + 1 } ?? min(row, rows.count)
-    }
     let next = NessieSheetRange(
-      top: place(range.top), left: min(range.left, columns.count), bottom: place(range.bottom),
-      right: min(range.right, columns.count))
+      top: top, left: left, bottom: top + range.bottom - range.top, right: left + range.right - range.left)
     if next != range { selection = next }
   }
 
@@ -156,7 +155,7 @@ final class TableGridModel: ObservableObject {
     guard let index = rows.firstIndex(where: { $0.id == row.id }),
       let place = columns.firstIndex(where: { $0.id == column.id })
     else { return }
-    editing = Editing(row: rows[index], index: index, column: column, text: text, error: error)
+    editing = Editing(row: row, index: index, column: column, text: text, error: error)
     selection = NessieSheetRange(NessieSheetCell(row: index + 1, column: place + 1))
   }
 
@@ -191,10 +190,10 @@ final class TableGridModel: ObservableObject {
     case .value(let value):
       let row = rows.first { $0.id == open.row.id } ?? open.row
       editing = nil
-      if value == (row.values[open.column.key] ?? .null) {
-        compose()
+      if let base = tableEditBase(open.row, latest: row, key: open.column.key, value: value) {
+        save(base, open.column, value, typed: open.text)
       } else {
-        save(row, open.column, value, typed: open.text)
+        compose()
       }
       if moving, let cell, cell.row < rows.count {
         selection = NessieSheetRange(NessieSheetCell(row: cell.row + 1, column: cell.column))
@@ -289,11 +288,10 @@ final class TableGridModel: ObservableObject {
   /// lands on them changes them; only past the last one are rows added.
   func paste(_ text: String) async {
     let block = tableClipboardBlock(text)
-    guard canEdit, editing == nil, let selection, let page, let client, let detail = page.detail, !block.isEmpty,
-      let first = at(selection.first)?.row
+    guard canEdit, editing == nil, let selection, let page, let client, !block.isEmpty,
+      let first = at(selection.first)
     else { return }
-    let deep = selection.bottom - selection.top
-    func place() -> Int? { rows.firstIndex { $0.id == first.id }.map { $0 + 1 } }
+    func place() -> Int? { rows.firstIndex { $0.id == first.row.id }.map { $0 + 1 } }
     while let top = place(), top - 1 + block.count > rows.count, page.cursor != nil {
       if page.rowsLoading || page.paging == .loading {
         do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
@@ -305,9 +303,10 @@ final class TableGridModel: ObservableObject {
         return
       }
     }
-    guard let top = place() else { return }
-    let range = NessieSheetRange(
-      top: top, left: selection.left, bottom: min(top + deep, rows.count), right: selection.right)
+    guard canEdit, editing == nil, let range = self.selection, let current = at(range.first), let detail = page.detail,
+      current.row.id == first.row.id, current.column.id == first.column.id,
+      range.bottom - range.top == selection.bottom - selection.top,
+      range.right - range.left == selection.right - selection.left else { return }
     lay(block, over: range, room: max(0, detail.limits.maxRows - detail.table.rowCount))
   }
 

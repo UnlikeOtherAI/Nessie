@@ -6,7 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/local-ollama-agents')
+const screenshots = resolve(REPO_ROOT, process.env.LOCAL_OLLAMA_SCREENSHOTS ?? 'e2e/screenshots/local-ollama-agents')
 const admin = await startAdmin()
 const browser = await launchBrowser()
 
@@ -24,6 +24,7 @@ try {
   await page.goto(`${ADMIN_URL}/e2e/local-ollama-agents/index.html`)
   try {
     await page.getByRole('heading', { name: 'Local Ollama agents' }).waitFor()
+    await page.getByTestId('private-conversation-source').getByText('Using ChatGPT plan', { exact: true }).nth(1).waitFor()
   } catch (error) {
     throw new Error(`Local Ollama fixture did not render: ${errors.join(' | ')}\n${await page.locator('body').innerText()}`, {
       cause: error,
@@ -35,9 +36,9 @@ try {
   const connections = page.getByTestId('connections')
   for (const expected of [
     'this browser never scans your device',
-    'Open paired executors',
+    'Open your computers',
     'Online — ready for a selected local model.',
-    'Offline — start Nessie Desktop or its executor on this computer.',
+    'Offline: open Nessie Desktop or Nessie Computer on this computer.',
     'Unknown — Nessie cannot currently verify this connection.',
   ]) await connections.getByText(expected, { exact: false }).waitFor()
   assert.equal(await connections.getByRole('button', { name: /Find Ollama|Prepare this computer/i }).count(), 0)
@@ -249,17 +250,17 @@ try {
   await surfaces.getByText('Local model needs choosing again', { exact: true }).first().waitFor({ state: 'attached' })
   await page.getByTestId('agent-list').getByText('Local model needs choosing again').first().waitFor()
   await page.getByTestId('agent-list').getByText('ChatGPT needs choosing again').first().waitFor()
-  // A built-in's local model is the reader's own choice: its row offers Repair, straight to Settings → Model.
+  // Repair opens About, where Model now lives. Earlier refusal messages still link to the retired Settings tab.
   const paRow = page.getByTestId('agent-list').locator('p', { hasText: 'Private PA choice' })
+  const agentPage = '/admin/agents/00000000-0000-4000-8000-0000000000a4'
   assert.equal(await paRow.getByRole('link', { name: 'Repair', exact: true }).getAttribute('href'),
-    '/unlikeotherai/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings')
+    `/unlikeotherai${agentPage}`)
 
-  // In the PA conversation itself, under the team path: the header's status
-  // and the refusal both open the PA's Settings → Model in the same tab.
+  // Both links must keep the team path and the refusal must open in the same tab.
   const pa = page.getByTestId('pa-conversation')
-  const settings = '/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings'
+  const settings = `${agentPage}?tab=settings`
   const headerRepair = pa.getByRole('link', { name: 'Repair', exact: true })
-  assert.equal(await headerRepair.getAttribute('href'), `/unlikeotherai${settings}`)
+  assert.equal(await headerRepair.getAttribute('href'), `/unlikeotherai${agentPage}`)
   const refusalLink = pa.getByTestId('pa-refusal').getByRole('link', { name: 'Settings → Model', exact: true })
   assert.equal(await refusalLink.getAttribute('href'), `/unlikeotherai${settings}`)
   assert.equal(await refusalLink.getAttribute('target'), null)
@@ -303,7 +304,8 @@ try {
   const writes = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.ok(writes.some((call) => call.method === 'PUT' && call.path.endsWith('/inference.localAgents.enabled')))
   await policy.getByText('This is set at the team level and cannot be changed here.').waitFor()
-  assert.equal(await policy.getByTestId('local-inference-policy-user').getByRole('switch').isDisabled(), true)
+  const inherited = policy.getByTestId('local-inference-policy-user')
+  assert.equal(await inherited.locator('[inert] [role="switch"]').isDisabled(), true)
   assert.equal(await policy.getByText(/raw key|host inventory|team offer/i).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'team-policy-and-user-lock.png') })
 
@@ -311,8 +313,8 @@ try {
   // reachability instead of hiding the repair beneath horizontal overflow.
   await page.setViewportSize({ height: 844, width: 390 })
   await assertMarkers('online')
-  await page.getByRole('link', { name: 'Open paired executors', exact: true }).focus()
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open paired executors')
+  await page.getByRole('link', { name: 'Open your computers', exact: true }).focus()
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open your computers')
   await designer.getByRole('combobox').focus()
   await designer.getByRole('combobox').press('ArrowDown')
   await page.getByRole('option', { name: /GPT-6.1 Sol/ }).waitFor()
@@ -326,6 +328,38 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Manage usage')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-doorways-and-policy.png') })
+
+  // The same weights on another computer require their own window. A refusal
+  // can be corrected here, without taking the draft or error to that computer.
+  await page.goto(`${ADMIN_URL}/e2e/local-ollama-agents/index.html?context=manual`)
+  const pick = async (name) => {
+    await designer.getByRole('combobox').fill(name)
+    await page.getByRole('option', { name: new RegExp(name) }).click()
+  }
+  await pick('Mystery')
+  const windowInput = contextField.getByLabel('Context window (tokens)')
+  await windowInput.fill('1000001')
+  assert.equal(await saveContext.isDisabled(), true)
+  await windowInput.fill('8192')
+  await windowInput.press('Enter')
+  await contextField.locator('input:disabled').waitFor()
+  assert.equal(await saveContext.isDisabled(), true)
+  await designer.getByRole('button', { name: 'Refuse context save' }).click()
+  await contextField.getByRole('alert').waitFor()
+  assert.equal(await windowInput.inputValue(), '8192')
+  await windowInput.fill('16384')
+  await contextField.getByRole('alert').waitFor({ state: 'detached' })
+  await pick('Studio')
+  assert.equal(await windowInput.inputValue(), '')
+  await windowInput.fill('32768')
+  await saveContext.click()
+  await contextField.locator('input:disabled').waitFor()
+  await designer.getByRole('button', { name: 'Finish context save' }).click()
+  await designer.getByTestId('local-model-context-entered').getByText(/32,768/).waitFor()
+  const attempts = (await page.evaluate(() => window.localOllamaFixtureCalls))
+    .filter(call => call.path.endsWith('/model-context'))
+  assert.deepEqual(attempts.map(call => call.body.contextTokens), [8192, 32768])
+  assert.notEqual(attempts[0].path, attempts[1].path)
   assert.deepEqual(errors, [], errors.join(' | '))
   await context.close()
   console.log(`Local Ollama browser proofs passed: ${screenshots}`)

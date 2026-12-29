@@ -27,7 +27,8 @@
         "<strong>Loend</strong> — üks kaust korraga, iga kirje muutmiskuupäeva, suuruse ja liigiga."
       ],
       "after": [
-        "Dokumendi avamiseks klõpsa või puuduta seda üks kord dokumendipuus või projekti menüüs <strong>Dokumendid</strong>.",
+        "Dokumendi avamiseks klõpsa või puuduta seda üks kord dokumendipuus või projekti menüüs <strong>Dokumendid</strong>. Kausta sisu vaatamiseks vali dokumendi pealkirja kohal kaust.",
+        "Kausta menüü avamiseks tee esimeses veerus kaustal paremklõps või vajuta seda pikalt. Veeru värskendamiseks tee paremklõps veeru tühjal alal.",
         "<strong>Sorteeri</strong> järjestab kausta nime, muutmiskuupäeva, loomiskuupäeva, suuruse või liigi järgi. Allservas olev riba loendab, mis kaustas on, ja näitab, kui palju on sinu organisatsiooni mahust kasutusel."
       ]
     },
@@ -49,7 +50,7 @@
         "Loe üksikasju. Vajuta asukoha rada <strong>Kus</strong> kõrval, et minna sellesse kausta, või vajuta <strong>Share</strong>, et muuta juurdepääsu."
       ],
       "items": [
-        "<strong>Liik</strong>, <strong>Suurus</strong>, <strong>Loodud</strong> ja <strong>Muudetud</strong> kirjeldavad objekti. Kaust näitab ka, mida ta <strong>Sisaldab</strong>.",
+        "<strong>Liik</strong>, <strong>Suurus</strong>, <strong>Loodud</strong> ja <strong>Muudetud</strong> kirjeldavad objekti. Kaust näitab ka, mida ta <strong>Sisaldab</strong>. Kui kaust kuulub piletile, saad pileti siin avada.",
         "<strong>Kettal</strong> ilmub siis, kui objekt võtab rohkem salvestusruumi kui selle suurus, näiteks seetõttu, et vanemad versioonid on alles.",
         "<strong>Jagamine</strong> ütleb lihtsate sõnadega, kes seda näevad.",
         "<strong>Search</strong> ütleb <strong>Otsitav</strong>, <strong>Indekseerimine…</strong> või <strong>Otsingu ettevalmistamine…</strong> Kausta puhul loeb see, mis on otsitav, mis on veel indekseerimisel ja mis pole indekseeritud.",
@@ -61,7 +62,7 @@
       "title": "Viimased, Minuga jagatud, Minu dokumendid, Andmetabelid, Agendid ja ruumid",
       "items": [
         "<strong>Viimased</strong> — mida sina ja su meeskond viimati muutsite, uusim esimesena.",
-        "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need.",
+        "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need. Vaadetes Viimased ja Minuga jagatud tee üksusel paremklõps või vajuta seda pikalt, et näha toiminguid ja vaadata versiooniajalugu loendist lahkumata.",
         "<strong>Minu dokumendid</strong> — sinu enda dokumendid. Näed neid ainult sina ja need, kellega sa neid jagad.",
         "<strong>Andmetabelid</strong> — sinu meeskonna loendid, kus on iga fakti jaoks oma veerg, ja need on kaustadest eraldi. Vaata <tables>andmetabeleid</tables>.",
         "<strong>Projektid</strong> — üks kaust iga projekti kohta, kus oled. Kõik projektis näevad seda. Organisatsiooni omanikud ja administraatorid saavad lugeda ka valitud meeskonna projektikaustu ilma projektiga liitumata.",
@@ -77,7 +78,7 @@
       "steps": [
         "Ava Dokumendid ja vali <strong>Uus</strong> → <strong>Ruum…</strong> või vajuta puus <strong>Ruumide</strong> kõrval <strong>+</strong>.",
         "Anna sellele <strong>Nimi</strong>.",
-        "Vali selle <strong>Nähtavus</strong>. <strong>Organisatsioon</strong> avab ruumi kõigile meeskonnas ja <strong>Projekt</strong> kõigile ühes projektis. <strong>Privaatne</strong> ja <strong>Kanal</strong> ruumid on avatud ainult sulle ning inimestele ja agentidele, keda lisad. Ruum <strong>Meeskond</strong> avaneb ka agentidele, kes töötavad meeskonna kanalites.",
+        "Vali selle <strong>Nähtavus</strong>. <strong>Organisatsioon</strong> avab ruumi kõigile meeskonnas ja <strong>Projekt</strong> kõigile ühes projektis. <strong>Privaatne</strong> ja <strong>Kanal</strong> ruumid on avatud ainult sulle ning inimestele ja agentidele, keda lisad. Ruum <strong>Meeskond</strong> avaneb ka agentidele, kes töötavad meeskonna kanalites. Nähtavuse „Projekt“ korral vali projekt, mille liikmed peaksid juurdepääsu saama.",
         "Märgi kõik <strong>Agendid</strong>, kes tohivad selles lugeda ja kirjutada.",
         "Vajuta <strong>Loo ruum</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Muuda, kes on ruumis",
       "text": [
-        "Ava ruum ja vajuta <strong>Jagamine ja seaded</strong> (tööriistaribal liugurite nupp) või vali selle menüüst <strong>Jagamine ja seaded…</strong>. Seal muudad selle nime, kirjelduse ja nähtavust, lisad või eemaldad <strong>Ligipääsuga inimesed</strong> ja <strong>Ligipääsuga agendid</strong> ning lülitad sisse <strong>Piira muutmist</strong>, nii et ainult loetletud inimesed saavad midagi muuta; kõik teised saavad ikka lugeda. Iga muudatus salvestub, kui teed."
+        "Ava ruum ja vajuta <strong>Jagamine ja seaded</strong> (tööriistaribal liugurite nupp) või vali selle menüüst <strong>Jagamine ja seaded…</strong>. Seal muudad selle nime, kirjelduse ja nähtavust, lisad või eemaldad <strong>Ligipääsuga inimesed</strong> ja <strong>Ligipääsuga agendid</strong> ning lülitad sisse <strong>Piira muutmist</strong>, nii et ainult loetletud inimesed saavad midagi muuta; kõik teised saavad ikka lugeda. Iga muudatus salvestub, kui teed. Puuvaates rakenduvad muudatused sellele ruumile, mille menüü avasid, isegi kui vaatad parajasti teist ruumi.",
+        "Kui juurdepääsu muutmine nurjub, taastatakse eelmine säte. Saad sama muudatust uuesti proovida. Kui inimeste või agentide loendit ei laadita, saad uuesti laadida ainult selle loendi.",
+        "Kui saad ruumi muuta, vali selle menüüst <strong>Kustuta</strong>. Enne kinnitamist kontrolli kausta nime. Ruum ja kogu selle sisu kaovad dokumentide vaatest kõigil, kellel oli juurdepääs."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Kirjuta pealkiri. Uus dokument avaneb redaktoris; spreadsheet avaneb kasutamiseks valmis. Veebisaidi või vaateraami puhul ütle selle asemel, milleks see on."
       ],
       "after": [
-        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad.",
+        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad. Kui kausta loomine ebaõnnestub, jääb nimi väljale alles. Saad uuesti proovida või loobuda.",
         "Andmetabelit ei hoita kaustas: see avaneb jaotises <strong>Andmetabelid</strong> ja projekti kaustas tehtud andmetabel kuulub sellele projektile."
       ]
     },
     "write": {
       "title": "Kirjuta ja avalda dokument",
       "steps": [
-        "Ava dokument ja vajuta <strong>Muuda</strong>.",
-        "Kirjuta. Olemasolevas dokumendis salvestuvad sinu muudatused kirjutamise ajal.",
-        "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine."
+        "Ava dokument ja vajuta <strong>Muuda</strong>. Ekraanilugeja tuvastab salvestatud teksti dokumendina ja redaktori tekstiväljana.",
+        "Kirjuta. Olemasolevas dokumendis salvestuvad sinu muudatused kirjutamise ajal. Enne muutmise lõpetamist sisesta 1–240 märgi pikkune pealkiri. Versiooni kommentaar võib olla kuni 1000 märki pikk. Kui keegi teine salvestab enne sind, oota, kuni tema muudatused laaditakse. Vajaduse korral proovi uuesti. Dokumendi pealkiri uueneb ka kaustas.",
+        "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine. Kui viimane salvestamine nurjub, jääb redaktor avatuks ja saad uuesti proovida."
       ],
       "items": [
         "Sulle kuuluva agendi jaotises Dokumendid saad avaldada tavalisi dokumente oma organisatsiooni kinnitamisreeglite järgi. Vestluses ava kinnitamiskaart, et näha, kas läbivaadatud versioon avaldati. Kui dokument on muutunud või su juurdepääs on lõppenud, selgitab kaart, miks avaldamine peatati. Enne uue ülevaatuse küsimist kontrolli dokumenti ja oma juurdepääsu.",
         "<strong>Mustandid.</strong> Dokument, mis on märgitud <strong>Mustand</strong>, ei ole veel avaldatud. Otsing leiab selle alles siis, kui see on avaldatud. Muudatused salvestatakse avaldamiseni samasse mustandisse.",
         "<strong>Sildid.</strong> Kirjuta sildid teksti alla; koma või tühik muudab iga sildi märksõnaks, mille järgi dokumente leida.",
-        "<strong>Lingid dokumentide vahel.</strong> Kirjuta <strong>[[</strong> ja pealkirja algus, et linkida teine dokument. Kui seda veel pole, pakub Nessie selle loomist. Dokument loetleb dokumendid, mis sellele linkivad, jaotises <strong>Lingitud järgmistest</strong>.",
+        "<strong>Lingid dokumentide vahel.</strong> Kirjuta <strong>[[</strong> ja pealkirja algus, et linkida teine dokument. Kui seda veel pole, pakub Nessie selle loomist. Dokument loetleb dokumendid, mis sellele linkivad, jaotises <strong>Lingitud järgmistest</strong>. Vajuta Esc, et sulgeda soovitused ja jätta sisestatud tekst alles.",
         "<strong>Page assistant.</strong> Nupp <strong>Lehe assistent</strong> paremas ülanurgas avab dokumendi kõrvale agendi. See loeb dokumenti, millel oled, ja saab seda sinu eest muuta, kasutades sama muutmise ja salvestamise viisi, mida sina."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheeti failid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub spreadsheetiks, mida saad siin muuta. Vaata <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstifailid.</strong> Ava Markdown-fail ja vajuta <strong>Muuda</strong>, et seda muuta. HTML-fail avaneb oma koodi ja lehega, mida kirjeldatakse jaotises <websiteCode>lehe kood</websiteCode>.",
         "<strong>Faili uus versioon.</strong> Kui muudad faili mõnes teises rakenduses, vali faili menüüst <strong>Upload new version…</strong> ja vali muudetud fail. Selle link ja versiooniajalugu jäävad alles.",
-        "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>View archive contents</strong>. <strong>Unarchive</strong> paneb need uude kausta selle kõrvale. Võid ZIP-faili alles hoida ja hiljem alla laadida. Algne arhiiv jääb alles ka pärast lahtipakkimist."
+        "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>View archive contents</strong>. <strong>Unarchive</strong> paneb need uude kausta selle kõrvale. Võid ZIP-faili alles hoida ja hiljem alla laadida. Algne arhiiv jääb alles ka pärast lahtipakkimist. Kui arhiivi ei saa laadida, proovi samas dialoogiaknas uuesti."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Jälgi Exceli faili uurimistööd rea kaupa",
       "text": [
-        "Kui laadid .xlsx-faili üles nupuga <strong>Laadi üles…</strong>, saab sellest spreadsheet. Excelifail, mis on veel tavaline fail, näiteks vestlusest salvestatud, avaneb <strong>Töövihiku eelvaade</strong>na. Vali <strong>Tööleht</strong> või sisesta number kasti <strong>Mine reale</strong> ja vajuta <strong>Mine</strong>. Algne fail jääb muutmata."
+        "Kui laadid .xlsx-faili üles nupuga <strong>Laadi üles…</strong>, saab sellest spreadsheet. Excelifail, mis on veel tavaline fail, näiteks vestlusest salvestatud, avaneb <strong>Töövihiku eelvaade</strong>na. Vali <strong>Tööleht</strong> või sisesta number kasti <strong>Mine reale</strong> ja vajuta <strong>Mine</strong>. Algne fail jääb muutmata.",
+        "Uus katse pärast ajutist laadimisviga avab sama töölehe samal real. Saad liikuda teisele reale ka siis, kui praegune vahemik on tühi. Kui link osutab viimase rea taha, vajuta viimase lehe avamiseks nuppu Eelmine."
       ],
       "steps": [
         "Vajuta <strong>Töötle read</strong>, et seadistada partiitöö, mis läbib faili. Vaata <taskSets>partiitöid</taskSets>.",
-        "Vajuta <strong>Seosta edenemise spreadsheet</strong> ja vali spreadsheet, kuhu agendid salvestavad oma uurimistöö. Selle esimesel töölehel peavad olema veerud <strong>Allika rida</strong> ja <strong>Uurimistöö olek</strong> ning sellel peab olema salvestatud versioon. Faili muutmiseks on vaja luba.",
-        "Vajuta <strong>Värskenda edenemist</strong>, et lugeda viimane salvestatud versioon. Eelvaade näitab iga rea olekut."
+        "Vajuta <strong>Seosta edenemise spreadsheet</strong> ja vali spreadsheet, kuhu agendid salvestavad oma uurimistöö. Selle esimesel töölehel peavad olema veerud <strong>Allika rida</strong> ja <strong>Uurimistöö olek</strong> ning sellel peab olema salvestatud versioon. Faili muutmiseks on vaja luba. Kui vahetad veebirakenduses ruumi, vali enne linkimist uues ruumis arvutustabel.",
+        "Vajuta <strong>Värskenda edenemist</strong>, et lugeda viimane salvestatud versioon. Eelvaade näitab iga rea olekut. Edenemine kuvatakse ainult lingitud töölehel. Vali sellel töölehel <strong>Seosta edenemise spreadsheet</strong> ja seejärel <strong>Eemalda edenemise seos</strong>. Seose saab eemaldada ka siis, kui arvutustabel pole saadaval. Kui fail on muutunud, ava see uuesti ja kontrolli enne järgmist katset seost. Vea korral vajuta veebis töölehele naasmiseks klahvi Escape."
       ],
       "items": [
         "<strong>Allika rida</strong> on rea number algses Exceli failis, päis loetakse reaks 1.",
         "<strong>Uurimistöö olek</strong> võtab väärtused Pole alustatud, Uurimisel, Lõpetatud, Duplikaat, Proovi uuesti, Blokeeritud või Vahele jäetud.",
-        "<strong>Laadi märgitud koopia alla</strong> salvestab töölehe väärtused koos lisatud edenemisega. Vormindus, valemid ja muud töölehed jäävad algsesse allalaadimisse.",
+        "<strong>Laadi märgitud koopia alla</strong> salvestab töölehe väärtused koos lisatud edenemisega. Vormindus, valemid ja muud töölehed jäävad algsesse allalaadimisse. Kui allalaadimine nurjub, naase lingitud töölehele ja proovi uuesti.",
         "CSV-, TSV-, SQLite-, JSON- või JSONL-failil on jaotises <strong>Rohkem failitoiminguid</strong> <strong>Töötle partiitööna</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Lehe kood ja juba olemasolevad lehed",
       "text": [
         "Veebisait on siin üks HTML-fail. <strong>Code</strong> näitab selle HTML-i redaktoris ja <strong>Side by side</strong> näitab koodi ja lehte koos, nii et leht uueneb sinu kirjutades.",
-        "Laadi üles HTML-fail, kui tahad töötada juba olemasoleva lehega. Selle asendamiseks muudetud failiga vali faili menüüst <strong>Upload new version…</strong>. Link ja versiooniajalugu säilivad.",
+        "Laadi üles HTML-fail, kui tahad töötada juba olemasoleva lehega. Selle asendamiseks muudetud failiga vali faili menüüst <strong>Upload new version…</strong>. Link ja versiooniajalugu säilivad. Kui HTML-faili brauseris ei laadita, vajuta lehelt lahkumata nuppu <strong>Proovi uuesti</strong>.",
         "Kui teised inimesed on faili avanud, ilmuvad nende pildid selle kohal olevale ribale koos nende nimega, kes seda muudab, sealhulgas agendi omaga. Nende muudatused ilmuvad, kui need salvestatakse.",
         "Kui kaks inimest muudavad sama lõiku, peatub automaatne salvestamine. Vaata mõlemad muudatused koodivaates üle ja proovi uuesti salvestada."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Naase varasema versiooni juurde",
       "steps": [
-        "Ava dokumendi menüü ja vali <strong>Versiooniajalugu</strong> või vajuta avatud dokumendi allservas kella nuppu.",
+        "Ava dokumendi menüü ja vali <strong>Versiooniajalugu</strong> või vajuta avatud dokumendi allservas kella nuppu. Kui ajalugu ei laadita, proovi samal paneelil uuesti. Dokumendipuus saad vaadata teise dokumendi ajalugu praegust dokumenti sulgemata.",
         "Vali versioon. Kaks veergu näitavad, mida see ütles ja mida dokument praegu ütleb, erinevused on märgitud.",
         "Vajuta <strong>Taasta uue versioonina</strong>, et see tagasi tuua. Praegune tekst jääb ka ajalukku, nii et midagi ei kao."
       ],
       "after": [
-        "<strong>Nimeta see versioon…</strong> dokumendi muutmise menüüs annab praegusele versioonile nime, et loend oleks ka kuu aja pärast arusaadav. Faili ajaloost saad alla laadida mis tahes varasema versiooni."
+        "<strong>Nimeta see versioon…</strong> dokumendi muutmise menüüs annab praegusele versioonile nime, et loend oleks ka kuu aja pärast arusaadav. Faili ajaloost saad alla laadida mis tahes varasema versiooni. Kui allalaadimine nurjub, proovi sama versiooni juures uuesti. Nimeväli on avamisel alati tühi. Kui jätad selle tühjaks, kasutab Nessie sinu keeles vaikenime."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Jaga dokumenti kaustast Minu dokumendid",
       "steps": [
         "Tee dokumendile, failile või kaustale paremklõps ja vali <strong>Jaga</strong>.",
-        "Vali inimene valikus <strong>Lisa inimene…</strong>.",
-        "Vali <strong>Võib vaadata</strong>, et lasta tal seda lugeda ja alla laadida, või <strong>Võib muuta</strong>, et lasta tal seda ka muuta.",
+        "Vali <strong>Võib vaadata</strong>, et lasta tal seda lugeda ja alla laadida, või <strong>Võib muuta</strong>, et lasta tal seda ka muuta. Kui juurdepääsu või lingi kontroll ebaõnnestub, proovi veateate kõrval uuesti. Valitud inimene saab juurdepääsu kohe.",
+        "Vali inimene valikus <strong>Lisa inimene…</strong>. Otsi nime järgi kõigi valitud meeskonna liikmete seast, keda saad lisada.",
         "Vajuta <strong>Valmis</strong>. Nad näevad seda kohe jaotises <strong>Minuga jagatud</strong>; keegi ei pea seda kinnitama."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Saada link",
       "text": [
-        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama ja telefonis avab telefoni enda jagamise paneeli. Adressaat peab sisse logima ja tal peab juba olema ligipääs."
+        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama ja telefonis avab telefoni enda jagamise paneeli. Adressaat peab sisse logima ja tal peab juba olema ligipääs. Enne lingi kleepimist oota kinnitust, et link on kopeeritud."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Tee mis tahes dokumendile või kaustale paremklõps — või vajuta nuppu <strong>⋯</strong>, või hoia puuteekraanil all — et avada selle menüü."
       ],
       "items": [
-        "<strong>Nimeta ümber</strong> (F2) muudab nime kohapeal.",
+        "<strong>Nimeta ümber</strong> (F2) muudab nime kohapeal. Kui ümbernimetamine ebaõnnestub, jääb uus nimi väljale. Võid uuesti proovida või muudatuse tühistada. Kausta nime saad muuta ka selle sätetes.",
         "<strong>Teisalda…</strong> avab kaustavaliku. Võid ka lohistada kirjeid kausta. Kui teisaldamine muudaks, kes seda näeb, ütleb Nessie sulle, kes seda pärast näeb, ja küsib enne.",
         "<strong>Kustuta</strong> küsib üks kord ühe dokumendi või väikese kausta puhul. Kausta kustutamisel, kus on veel midagi, või mitme kirje korraga kustutamisel küsitakse teist korda, sest see kustutab kõik sees olevad kõigi jaoks. Kustutamist ei saa tagasi võtta."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Ava dokument omaette aknas",
       "text": [
-        "<desktop>Nessie töölauarakenduses</desktop> saab dokument või fail oma akna, mille pealkiri on selle nimi. Sellel on samad manused, versioonide ajalugu, kommentaarid ja redaktor, kuid ilma külgribata. Brauseris avanevad dokumendid sinu kaustade kõrval."
+        "<desktop>Nessie töölauarakenduses</desktop> saab dokument või fail oma akna, mille pealkiri on selle nimi. Sellel on samad manused, versioonide ajalugu, kommentaarid ja redaktor, kuid ilma külgribata. Brauseris avanevad dokumendid sinu kaustade kõrval. Töölauarakenduses ava kaustad peaaknast."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Telefonirakendustes avaneb jagamismenüü, kus valite, kuhu fail salvestada või saata. Brauseris liigub fail brauseri allalaadimistesse."
       ],
       "after": [
+        "Kui allalaadimine brauseris ebaõnnestub, jätke fail avatuks ja vajutage uuesti nuppu <strong>Download</strong>.",
         "Telefonirakendused laadivad korraga alla kuni 60 MiB. Suurema jaoks kasutage brauserit."
       ]
     },

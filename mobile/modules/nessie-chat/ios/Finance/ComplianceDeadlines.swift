@@ -117,7 +117,7 @@ private struct DeadlineForm: View {
       }
       ComplianceField(name: "reminders", values: $values)
       ComplianceField(name: creating ? "notes" : "adjustmentReason", values: $values)
-      if !issue.isEmpty { NessieNotice(complianceCopy(issue), tone: .warning) }
+      if !issue.isEmpty { NessieNotice(financeCopy(issue), tone: .warning) }
       NessieButton(complianceCopy(creating ? "actions.saveDeadline" : "actions.saveAdjustment"),
                    variant: .primary, action: save)
       NessieButton(financeCopy("cancel"), action: cancel)
@@ -136,26 +136,30 @@ private struct DeadlineForm: View {
   }
 
   private func save() {
+    issue = ""
     let fields = values.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-    guard LedgerAddress.day(due) else { issue = "validation.invalidDate"; return }
-    guard let days = complianceDays(fields["reminders"] ?? "") else { issue = "validation.invalidReminders"; return }
+    guard LedgerAddress.day(due) else { issue = "compliance.validation.invalidDate"; return }
+    guard let days = complianceDays(fields["reminders"] ?? "") else {
+      issue = "compliance.validation.invalidReminders"
+      return
+    }
     var input: [String: Any] = ["dueDate": due, "reminderDaysBefore": days]
     if creating {
       guard scope.rows.contains(where: { $0.id == entity }), let title = fields["title"],
         let authority = fields["authority"], (1...160).contains(title.utf16.count),
-        (1...120).contains(authority.utf16.count) else { issue = "validation.requiredFields"; return }
+        (1...120).contains(authority.utf16.count) else { issue = "compliance.validation.requiredFields"; return }
       input["entityId"] = entity
       input["source"] = "manual"
       input["periodKey"] = "custom"
       for key in ["title", "authority", "category", "exportFormat", "cadence", "exportDialect", "notes"] {
         if let text = fields[key], !text.isEmpty { input[key] = text }
       }
-      scope.send("compliance/obligations", input, "deadlineCreated")
+      scope.send("compliance/obligations", input, "deadlineCreated") { issue = $0 }
     } else {
       input["adjustedBy"] = "manual"
       let reason = fields["adjustmentReason"] ?? ""
       input["adjustmentReason"] = reason.isEmpty ? NSNull() : reason as Any
-      scope.send("compliance/obligations/" + row.id, input, "deadlineUpdated", method: "PATCH")
+      scope.send("compliance/obligations/" + row.id, input, "deadlineUpdated", method: "PATCH") { issue = $0 }
     }
   }
 }

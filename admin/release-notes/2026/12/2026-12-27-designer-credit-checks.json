@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check who can open billing from the Agent Designer",
+  "changes": [
+    "The browser checks verify the shared credit notice, the billing link for managers and the advice for members. Both can continue with manual setup without sending another request to the Designer."
+  ]
+}

@@ -88,7 +88,9 @@
   "registry": {
     "title": "Breathnaigh tríd an gclár uirlisí",
     "text": [
-      "Liostaíonn an clár gach uirlis is féidir a thabhairt do ghníomhaire: iad siúd a sheolann Nessie, iad siúd a thagann ó aipeanna nasctha, agus iad siúd ó sheisiún péireáilte."
+      "Liostaíonn an clár gach uirlis is féidir a thabhairt do ghníomhaire: iad siúd a sheolann Nessie, iad siúd a thagann ó aipeanna nasctha, agus iad siúd ó sheisiún péireáilte.",
+      "Ní féidir ach le sárúsáideoirí na suiteála <strong>Sárúsáideoirí → Aiseolas ar uirlisí córais</strong> a oscailt. Cuardaigh na tuairiscí le frása nó scag iad de réir ainm cruinn na huirlise. Má athraíonn tú an frása, fanann na tuairiscí san ord dáta a roghnaigh tú.",
+      "Mura bhfuil cuardach de réir brí ar fáil, is féidir leat téacs na dtuairiscí a chuardach fós. Mura lódálann tuairisc nó liosta, roghnaigh <strong>Bain triail eile as</strong> chun do scagairí a choinneáil."
     ],
     "steps": [
       "Oscail <strong>Admin</strong> → <strong>Ardchéimnithe</strong> → <strong>Clár na n-uirlisí</strong>.",

@@ -29,7 +29,9 @@ internal fun AdminComputerAgents(session: AdminSession, data: AdminComputerData,
     }
     if (!data.canManage) return
     AdminComputerLoad(
-        session, key = actions.version, load = { AdminComputerGrants.read(session, data.id) },
+        session, key = data.id to actions.version,
+        failure = session.adminText("computerPage.agentsLoadFailed"), retainOnFailure = false,
+        load = { AdminComputerGrants.read(session, data.id) },
     ) { agents -> AdminComputerAgentRows(session, data, actions, agents) }
 }
 

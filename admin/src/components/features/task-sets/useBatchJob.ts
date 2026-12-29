@@ -6,6 +6,7 @@ import type { TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/sc
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../../../facades/local-inference/keys'
 import { taskSetKeys } from '../../../facades/task-sets/keys'
+import { taskSetItemParams } from '../../../navigation/task-sets'
 import { useTaskSet, useTaskSetAction, useTaskSetProcessors, useUpdateTaskSet } from '../../../facades/task-sets/hooks'
 import type { PageHeaderButtonAction } from '../../shared/ResponsivePageHeader'
 import { batchJobActions, type BatchJobAction } from './batch-job-actions'
@@ -31,12 +32,7 @@ export function useBatchJob(taskSetId: string) {
     void cache.invalidateQueries({ queryKey: taskSetKeys.items(taskSetId) })
     if (itemId) void cache.invalidateQueries({ queryKey: taskSetKeys.item(taskSetId, itemId) })
   }, [cache, itemId, set?.completedItems, set?.currentItemId, set?.statusChangedAt, taskSetId])
-  const selectItem = (id?: string) => setParams((current) => {
-    const next = new URLSearchParams(current)
-    if (id) next.set('item', id)
-    else next.delete('item')
-    return next
-  }, { replace: true, state })
+  const selectItem = (id?: string) => setParams(taskSetItemParams(params, id), { replace: true, state })
   const editable = Boolean(set && ['draft', 'ready', 'paused', 'blocked'].includes(set.status)
     && !set.currentItemId)
   // A finished job whose delivery is blocked keeps one field open: its receiver.

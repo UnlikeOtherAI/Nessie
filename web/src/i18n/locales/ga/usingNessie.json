@@ -5,7 +5,8 @@
       "text": [
         "Nuair a osclaíonn tú seoladh Nessie d’fhoirne, tosaíonn tú in <strong>Channels</strong>. Úsáid an nascleanúint ar chlé ar ríomhaire, nó na cluaisíní ag an mbun ar ghuthán, chun bogadh idir réimsí. I mbrabhsálaí gutháin, seiceáil <strong>More</strong> má tá cluaisín as amharc.",
         "Fill ar <strong>Channels</strong> chun <conversations>comhrá a leanúint</conversations>, oscail <strong>Projects</strong> chun <projects>tionscadal a aimsiú</projects>, nó oscail <strong>Docs</strong> chun <documents>comhad a aimsiú</documents>.",
-        "Úsáid <strong>Recent channels</strong> chun filleadh go tapa ar chomhrá ar thug tú cuairt air. Ar ríomhaire, úsáid <strong>Back</strong> agus <strong>Forward</strong> sa bharra barr chun do bhealach roimhe seo a athrianú."
+        "Úsáid <strong>Recent channels</strong> chun filleadh go tapa ar chomhrá ar thug tú cuairt air. Ar ríomhaire, úsáid <strong>Back</strong> agus <strong>Forward</strong> sa bharra barr chun do bhealach roimhe seo a athrianú.",
+        "Nuair a athraíonn tú leathanach ar an ngréasán, cuireann Nessie aon fhógra atá ar feitheamh don léitheoir scáileáin faoi theideal an leathanaigh roimhe sin ar ceal. Má tá an leathanach nua fós á luchtú, fanann Nessie go dtí go dtaispeántar a cheannteideal sula léann sé amach é."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "Taispeánann cloigín <strong>Alerts</strong> cad a dteastaíonn d’aird uaidh, amhail tagairtí, cuirí agus iarratais cheadaithe. Ar ríomhaire, roghnaigh é sa bharra barr chun foláirimh le déanaí a fheiceáil, ansin roghnaigh <strong>Show all</strong> don liosta iomlán. Ar ghuthán, téigh chuig <strong>Channels</strong> agus tapáil an cloigín sa cheanntásc chun an liosta a oscailt."
       ],
       "items": [
-        "Oscail foláireamh chun é a mharcáil mar léite agus dul chuig an mír dá dtagraíonn sé.",
-        "Roghnaigh <strong>Unread only</strong> ar an leathanach <strong>Alerts</strong> chun a bhfuil fágtha a fheiceáil. Roghnaigh <strong>Mark all read</strong> chun na foláirimh neamh-léite a ghlanadh le chéile."
+        "Oscail foláireamh chun é a mharcáil mar léite agus dul chuig an mír dá dtagraíonn sé. San aip iOS, mura féidir an foláireamh a mharcáil mar léite, bain triail eile as leis an gcnaipe faoina bhun. Ar Android, má fhanann foláireamh gan léamh tar éis earráide, bain triail eile as taobh leis gan an nasc a oscailt arís.",
+        "Roghnaigh <strong>Unread only</strong> ar an leathanach <strong>Alerts</strong> chun a bhfuil fágtha a fheiceáil. Roghnaigh <strong>Mark all read</strong> chun na foláirimh neamh-léite a ghlanadh le chéile. Nuair a athraíonn tú an scagaire, feicfidh tú na foláirimh is déanaí ar dtús. Nuair a mharcálann tú gach foláireamh mar léite, filleann liosta na bhfoláireamh gan léamh ar an gcéad leathanach. Má fheiceann tú foláirimh gan léamh, is féidir leat iad go léir a mharcáil mar léite fiú mura dtaispeántar an líon. Mura n-éiríonn leat, bain triail eile as ón liosta céanna."
       ],
       "after": [
+        "Má léann tú na foláirimh go léir ar an leathanach roimhe seo ar ghléas eile, taispeánann Nessie na foláirimh is déanaí nár léigh tú fós ar an ngréasán. San aip mhóibíleach, imíonn foláirimh le déanaí a léigh tú ar ghléas eile ón liosta foláireamh neamhléite nuair a athnuaitear é. Ar Android, mura lódáiltear tuilleadh foláireamh, snáitheanna nó truicear críochnaithe, bain triail eile as ag deireadh an liosta gan d’áit a chailleadh.",
         "Le haghaidh comhráite agus freagraí neamhléite, oscail an <inbox>Bosca isteach</inbox> ag barr <strong>Cainéil</strong>. Féach <conversations>comhráite a léamh agus a bhainistiú</conversations> faoi na rialuithe, nó <settings>Do shocruithe</settings> faoi fhógraí."
       ]
     },

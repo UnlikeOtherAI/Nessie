@@ -8,7 +8,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Personat</strong> liston të gjithë. Hapni rreshtin për të shfaqur çdo fazë të ciklit të jetës veç e veç.",
+      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Personat</strong> shfaq të gjithë personat. Përdorni shigjetën pranë emrit për të parë fazat e ciklit të jetës. Nëse nuk shfaqet asnjë fazë, menyja shpjegon arsyen.",
       "Nën <strong>Kontaktet</strong> gjeni edhe <strong>Ende jo në CRM-në tuaj</strong>, <strong>Formularët e kontaktit</strong>, <strong>Listat</strong> tuaja dhe, kur ka, <strong>Sugjerimet për bashkim</strong>.",
       "<strong>Klientët</strong> › <strong>Bizneset</strong> ka <strong>Të gjitha</strong> për kompanitë dhe <strong>Vendndodhjet</strong> për dyqanet, zyrat dhe lokacionet e tyre.",
       "Në një bisedë, të dhënat e klientit pranë saj kanë <strong>Hap personin</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "CRM i ekipit tuaj është DeepCRM, i lidhur automatikisht me ekipin tuaj. Nëse një faqe thotë se regjistrat e klientëve nuk janë konfiguruar, një pronar ose administrator i ekipit shtyp <strong>Kontrollo lidhjen e CRM-së</strong>, që hap faqen e aplikacionit DeepCRM."
+      "CRM i ekipit tuaj është DeepCRM, i lidhur automatikisht me ekipin tuaj. Nëse një faqe thotë se regjistrat e klientëve nuk janë konfiguruar, një pronar ose administrator i ekipit shtyp <strong>Kontrollo lidhjen e CRM-së</strong>, që hap faqen e aplikacionit DeepCRM. Edhe kalendari e shfaq këtë mesazh nëse kërkon një klient përpara se të konfigurohen të dhënat e klientëve të ekipit."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Gruponi personat në lista",
     "text": [
-      "Një listë është një grup i emërtuar kontaktesh për një qëllim, si mysafirët e një punëtorie ose një fletë telefonatash. Një kontakt mund të jetë në disa lista, dhe gjithë ekipi juaj i sheh ato. Shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> › <strong>Listë e re</strong>, jepini një <strong>Emër</strong> dhe shtypni <strong>Krijo listën</strong>. Shtoni persona me <strong>Shto në listë</strong> te rreshtat e tyre.",
+      "Një listë është një grup i emërtuar kontaktesh për një qëllim, si mysafirët e një punëtorie ose një fletë telefonatash. Një kontakt mund të jetë në disa lista, dhe gjithë ekipi juaj i sheh ato. Shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> › <strong>Listë e re</strong>, jepini një <strong>Emër</strong> dhe shtypni <strong>Krijo listën</strong>. Shtoni persona me <strong>Shto në listë</strong> te rreshtat e tyre. Në versionin në ueb, zgjidhni emrin e listës për ta ndryshuar. Shtypni Enter për ta ruajtur ose Esc për ta anuluar.",
       "Faqja e një liste është vendi ku nisni një <newsletters>buletin</newsletters> ose një <outreach>grup përhapjeje</outreach> për të. Fshirja e një liste e mban secilin në të si kontakt."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Hapni dikë nga <strong>Personat</strong>. <strong>Përmbledhja</strong> shfaq kush është, ndjekjet e tij, shënimin më të fundit dhe marrëdhëniet. <strong>Kronologjia</strong> është historiku: shtypni <strong>Shto shënim</strong>, ose <strong>Regjistro ndërveprimin</strong> për një telefonatë, takim ose email. <strong>Bisedat</strong> liston çdo bisedë me të në kanale të ndryshme, dhe <strong>Detajet</strong> mban fushat e tij.",
       "Shtypni <strong>Shto ndjekje</strong> për diçka që duhet bërë më vonë. Ajo shfaqet te <strong>Klientët</strong> › <strong>Detyrat</strong>.",
-      "Kur lidhni një adresë me një regjistrim, mund të shihni më shumë rezultate ose të krijoni një regjistrim pa dalë nga kërkimi."
+      "Kur lidhni një adresë me një regjistrim, mund të shihni më shumë rezultate ose të krijoni një regjistrim pa dalë nga kërkimi. Kur lidhni ose bashkoni kontakte, rezultatet e mëparshme zhduken sapo ndryshoni tekstin e kërkimit. Nëse kërkimi dështon, mund të provoni sërish.",
+      "Nëse adresat e lidhura të emailit ose numrat e telefonit nuk ngarkohen, provoni përsëri te regjistrimi i personit. Fushat e tjera mbeten të dukshme."
     ],
     "figure": {
       "alt": "Regjistri i një personi në CRM, me të dhënat e tij, fazën e ciklit të jetës, ndjekjet dhe shënimin më të fundit.",
@@ -61,19 +62,19 @@
     "text": [
       "Shkoni te <strong>Bizneset</strong> › <strong>Të gjitha</strong> dhe shtypni <strong>Shto biznes</strong>. Një regjistër biznesi ka <strong>Detajet</strong>, <strong>Hapat e radhës</strong> dhe <strong>Lidhjet</strong>. Kur CRM-ja juaj ka konfiguruar llojet përkatëse të regjistrave, <strong>Personat</strong> dhe <strong>Vendndodhjet</strong> shfaqin stafin dhe lokacionet e tij. Nën <strong>Vendndodhjet</strong>, <strong>Shto vendndodhje</strong> regjistron një dyqan, zyrë ose lokacion.",
       "Nëse <strong>Vendndodhjet</strong> tregojnë se CRM-ja e ekipit tënd ende nuk është konfiguruar për to, kërkoji një pronari ose administratori të ekipit të hapë <strong>Klientët</strong>. Pastaj konfigurimi përfundon automatikisht.",
-      "Përdor butonat poshtë listës për të shfletuar më shumë biznese dhe vendndodhje në ekipin tënd.",
-      "Hapni <strong>Lidhjet</strong> për të parë ose lidhur regjistra ekzistues. Çdo <strong>Lidhje</strong> lexohet si një fjali që tregon kush lidhet me kë: <strong>Kontaktet → punon në → Harbour Bakery</strong>. Shtypni <strong>Zgjidh nga Kontaktet</strong>, zgjidhni personin, pastaj kontrolloni <strong>Kjo do të lidhë</strong> para se të shtypni <strong>Lidh regjistrin</strong>. <strong>Ndrysho</strong> hap sërish kërkimin; <strong>Anulo</strong> e mbyll pa shtuar një lidhje. Disa lidhje ju lejojnë të zgjidhni fillimisht një lloj regjistri. <strong>Hiq lidhjen</strong> heq vetëm lidhjen dhe e mban regjistrin. Emrat e lidhjeve dhe llojet e regjistrave vijnë nga CRM-ja juaj. Përkufizimet me emra identikë mbajnë lidhje të veçanta; kontrolloni regjistrat e lidhur më poshtë, dhe pyesni një administrator të CRM-së nëse nuk jeni të sigurt cilin përkufizim të përdorni. Për të shfletuar të gjitha regjistrat e llojit aktual, hapni <strong>Detajet</strong> → <strong>Hap drejtorinë e regjistrimeve</strong>."
+      "Përdor butonat poshtë listës për të shfletuar më shumë biznese dhe vendndodhje në ekipin tënd. Nëse lista nuk ngarkohet, mund të provosh sërish pa humbur kërkimin.",
+      "Hapni <strong>Lidhjet</strong> për të parë ose lidhur regjistra ekzistues. Çdo <strong>Lidhje</strong> lexohet si një fjali që tregon kush lidhet me kë: <strong>Kontaktet → punon në → Harbour Bakery</strong>. Shtypni <strong>Zgjidh nga Kontaktet</strong>, zgjidhni personin, pastaj kontrolloni <strong>Kjo do të lidhë</strong> para se të shtypni <strong>Lidh regjistrin</strong>. <strong>Ndrysho</strong> hap sërish kërkimin; <strong>Anulo</strong> e mbyll pa shtuar një lidhje. Disa lidhje ju lejojnë të zgjidhni fillimisht një lloj regjistri. <strong>Hiq lidhjen</strong> heq vetëm lidhjen dhe e mban regjistrin. Emrat e lidhjeve dhe llojet e regjistrave vijnë nga CRM-ja juaj. Përkufizimet me emra identikë mbajnë lidhje të veçanta; kontrolloni regjistrat e lidhur më poshtë, dhe pyesni një administrator të CRM-së nëse nuk jeni të sigurt cilin përkufizim të përdorni. Për të shfletuar të gjitha regjistrat e llojit aktual, hapni <strong>Detajet</strong> → <strong>Hap drejtorinë e regjistrimeve</strong>. Nëse kërkimi në CRM dështon, provo sërish me të njëjtin tekst dhe lloj regjistrimi. Lidhja mbetet e pandryshuar."
     ]
   },
   "tidy": {
     "title": "Mbajini regjistrat të rregullt",
     "items": [
-      "<strong>Ende jo në CRM-në tuaj</strong> liston personat që ju shkruan, por nuk kanë regjistër. Shtypni <strong>Lidh</strong> për t’i bashkuar me personin e duhur, ose <strong>Krijo personin</strong>.",
-      "Hapni <strong>Sugjerimet e bashkimit</strong> nën <strong>Kontaktet</strong> ose përdorni kartën në <strong>Paneli</strong>. Kontrolloni pse u përputhën regjistrat, si një numër telefoni, adresë emaili ose emër i përbashkët. <strong>Bashko</strong> hap një rishikim ku zgjidhni cilin kontakt të mbani. <strong>Shkëput bashkimin</strong> zhbën një bashkim. <strong>Lidh</strong> hap kontaktin që të zgjidhni regjistrin e tij CRM. Mbylleni një sugjerim për ta hequr nga lista e hapur.",
+      "<strong>Ende jo në CRM-në tuaj</strong> liston personat që ju shkruan, por nuk kanë regjistër. Shtypni <strong>Lidh</strong> për t’i bashkuar me personin e duhur, ose <strong>Krijo personin</strong>. Në versionin në ueb, rezultatet e mëparshme zhduken sapo nisni një kërkim të ri ose ndryshoni një filtër.",
+      "Hapni <strong>Sugjerimet e bashkimit</strong> nën <strong>Kontaktet</strong> ose përdorni kartën në <strong>Paneli</strong>. Kontrolloni pse u përputhën regjistrat, si një numër telefoni, adresë emaili ose emër i përbashkët. <strong>Bashko</strong> hap një rishikim ku zgjidhni cilin kontakt të mbani. <strong>Shkëput bashkimin</strong> zhbën një bashkim. <strong>Lidh</strong> hap kontaktin që të zgjidhni regjistrin e tij CRM. Mbylleni një sugjerim për ta hequr nga lista e hapur. Për ta rihapur një sugjerim, kërkojeni te sugjerimet e hedhura poshtë.",
       "Kur një klient përmend një detaj të ri në një mesazh — një koleg të ri, një numër telefoni — një bllok <strong>Gjetur në këtë mesazh</strong> ofron ta shtojë. Shtypni <strong>Shto</strong>, ose hiqeni.",
       "<strong>Fushat</strong>, në krye të Personave dhe Bizneseve, lejon një pronar ose administrator të ekipit të shtojë fusha të personalizuara, si një numër anëtarësimi ose një datë kontrate.",
       "Hapni një person ose biznes dhe zgjidhni <strong>Fshi</strong> nga veprimet e faqes (nën <strong>Më shumë</strong> në ekrane të ngushta). Konfirmoni për ta hequr nga pamjet aktive pa e fshirë përgjithmonë. Rregullat e lidhjeve mund ta pengojnë fshirjen ose të heqin edhe regjistrat dhe lidhjet e lidhura. Shënimet janë regjistra të pavarur: përdorni <strong>Hap regjistrin</strong> te një hyrje e Kronologjisë për ta fshirë veçmas.",
-      "Për të rikthyer një person, hapni <strong>Personat</strong> → <strong>Të fshirat</strong>. Drejtoritë e bizneseve dhe regjistrave të tjerë kanë <strong>Shfaq regjistrat</strong> → <strong>Të fshirat</strong>. Hapni regjistrin dhe zgjidhni <strong>Rikthe</strong>. Rifreskimi e ruan pamjen e zgjedhur. DeepCRM kontrollon lejen tuaj aktuale dhe mund të refuzojë një rikthim që bie në konflikt me regjistrat ose lidhjet aktuale.",
+      "Për të rikthyer një person, hapni <strong>Personat</strong> → <strong>Të fshirat</strong>. Drejtoritë e bizneseve dhe regjistrave të tjerë kanë <strong>Shfaq regjistrat</strong> → <strong>Të fshirat</strong>. Hapni regjistrin dhe zgjidhni <strong>Rikthe</strong>. Rifreskimi e ruan pamjen e zgjedhur. DeepCRM kontrollon lejen tuaj aktuale dhe mund të refuzojë një rikthim që bie në konflikt me regjistrat ose lidhjet aktuale. Nëse nuk ka rezultate, pastrojeni fushën e kërkimit për të parë të gjitha regjistrimet e fshira. Nëse ka problem me konfigurimin e CRM-së, mesazhi tregon se kush mund ta zgjidhë.",
       "Nëse CRM-ja kërkon konfirmim, shqyrtojeni para se të shtypni <strong>Konfirmo</strong>. Mbyllja e ruan veprimin në pritje të disponueshëm në këtë skedë shfletuesi pas rifreskimit. Nëse një përgjigje humbet, përdorni <strong>Kontrollo regjistrin</strong>; Nessie lexon regjistrin origjinal pa e përsëritur ndryshimin. Një rezultat i panjohur mbetet i panjohur deri sa të mund të kontrollohet.",
       "Një kërkesë CRM që kërkon miratimin e një administratori tjetër mbetet e bllokuar këtu, edhe pas rifreskimit. Kjo faqe nuk mund ta rifillojë atë miratim sepse vazhdimi i tij nuk u ruajt. Kërkojini një administratori të kualifikuar të CRM-së ta shqyrtojë regjistrin veç e veç. <strong>Kontrollo regjistrin</strong> lexon vetëm gjendjen aktuale të regjistrit; nuk e miraton kërkesën."
     ]

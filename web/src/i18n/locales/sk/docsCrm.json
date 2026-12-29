@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> vypisuje všetkých. Otvorte riadok, aby sa zobrazila každá fáza životného cyklu zvlášť.",
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> zobrazí všetky osoby. Šípkou vedľa názvu zobrazíte fázy životného cyklu. Ak sa nezobrazí žiadna fáza, v ponuke nájdete vysvetlenie.",
       "Pod <strong>Kontakty</strong> nájdete aj <strong>Ešte nie v CRM</strong>, <strong>Kontaktné formuláre</strong>, svoje <strong>Zoznamy</strong> a, keď nejaké sú, <strong>Návrhy na zlúčenie</strong>.",
       "<strong>Clients</strong> › <strong>Firmy</strong> má <strong>Všetko</strong> pre spoločnosti a <strong>Lokality</strong> pre ich predajne, kancelárie a prevádzky.",
       "V konverzácii majú podrobnosti zákazníka vedľa nej tlačidlo <strong>Otvoriť osobu</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Predtým, než začnete",
     "items": [
-      "CRM vášho tímu je DeepCRM, automaticky prepojený s vaším tímom. Ak stránka hovorí, že záznamy zákazníkov nie sú nastavené, vlastník alebo správca tímu stlačí <strong>Skontrolovať pripojenie CRM</strong>, ktoré otvorí stránku aplikácie DeepCRM."
+      "CRM vášho tímu je DeepCRM, automaticky prepojený s vaším tímom. Ak stránka hovorí, že záznamy zákazníkov nie sú nastavené, vlastník alebo správca tímu stlačí <strong>Skontrolovať pripojenie CRM</strong>, ktoré otvorí stránku aplikácie DeepCRM. Rovnaká správa sa zobrazí aj v kalendári, ak hľadáte zákazníka a tím ešte nemá nastavenú evidenciu zákazníkov."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Zoskupte ľudí do zoznamov",
     "text": [
-      "Zoznam je pomenovaná skupina kontaktov na jeden účel, napríklad hostia workshopu alebo zoznam na telefonovanie. Kontakt môže byť vo viacerých zoznamoch a každý v tíme ich vidí. Stlačte <strong>+</strong> vedľa <strong>Kontakty</strong> › <strong>Nový zoznam</strong>, dajte mu <strong>Názov</strong> a stlačte <strong>Vytvoriť zoznam</strong>. Ľudí pridajte cez <strong>Pridať do zoznamu</strong> na ich riadkoch.",
+      "Zoznam je pomenovaná skupina kontaktov na jeden účel, napríklad hostia workshopu alebo zoznam na telefonovanie. Kontakt môže byť vo viacerých zoznamoch a každý v tíme ich vidí. Stlačte <strong>+</strong> vedľa <strong>Kontakty</strong> › <strong>Nový zoznam</strong>, dajte mu <strong>Názov</strong> a stlačte <strong>Vytvoriť zoznam</strong>. Ľudí pridajte cez <strong>Pridať do zoznamu</strong> na ich riadkoch. Na webe vyberte názov zoznamu a upravte ho. Klávesom Enter zmenu uložíte, klávesom Esc ju zrušíte.",
       "Na stránke zoznamu začnete <newsletters>newsletter</newsletters> alebo <outreach>dávku oslovenia</outreach> pre tento zoznam. Odstránenie zoznamu nechá všetkých v ňom ako kontakty."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Otvorte niekoho z <strong>Osôb</strong>. <strong>Prehľad</strong> ukazuje, kto je, ich nadväzujúce kroky, najnovšiu poznámku a ich vzťahy. <strong>Časová os</strong> je história: stlačte <strong>Pridať poznámku</strong>, alebo <strong>Zaznamenať interakciu</strong> pri hovore, stretnutí alebo e-maile. <strong>Konverzácie</strong> vypisuje každú konverzáciu s ňou naprieč kanálmi a <strong>Podrobnosti</strong> obsahujú jej polia.",
       "Ak treba niečo urobiť neskôr, stlačte <strong>Pridať následný krok</strong>. Zobrazí sa v časti <strong>Klienti</strong> › <strong>Úlohy</strong>.",
-      "Pri priraďovaní adresy k záznamu môžete zobraziť ďalšie výsledky alebo vytvoriť záznam priamo vo vyhľadávaní."
+      "Pri priraďovaní adresy k záznamu môžete zobraziť ďalšie výsledky alebo vytvoriť záznam priamo vo vyhľadávaní. Pri prepájaní alebo zlučovaní kontaktov sa po zmene hľadaného textu skryjú predchádzajúce výsledky. Ak vyhľadávanie zlyhá, môžete ho zopakovať.",
+      "Ak sa prepojené e-mailové adresy alebo telefónne čísla nenačítajú, skúste ich znova načítať v zázname danej osoby. Ostatné polia zostanú viditeľné."
     ],
     "figure": {
       "alt": "Záznam osoby v CRM, s jej podrobnosťami, fázou životného cyklu, nadväzujúcimi krokmi a najnovšou poznámkou.",
@@ -61,19 +62,19 @@
     "text": [
       "Prejdite na <strong>Firmy</strong> › <strong>Všetko</strong> a stlačte <strong>Pridať firmu</strong>. Záznam firmy má <strong>Podrobnosti</strong>, <strong>Ďalšie kroky</strong> a <strong>Vzťahy</strong>. Keď má váš CRM nastavené zodpovedajúce typy záznamov, <strong>Osoby</strong> a <strong>Lokality</strong> ukazujú jej zamestnancov a prevádzky. Pod <strong>Lokality</strong> <strong>Pridať lokalitu</strong> zaznamená predajňu, kanceláriu alebo prevádzku.",
       "Ak <strong>Lokality</strong> hlásia, že CRM vášho tímu pre ne ešte nie je nastavené, požiadajte vlastníka alebo správcu tímu, aby otvoril sekciu <strong>Clients</strong>. Nastavenie sa potom dokončí automaticky.",
-      "Pomocou tlačidiel pod zoznamom môžete prechádzať ďalšie firmy a miesta vo svojom tíme.",
-      "Otvorte <strong>Vzťahy</strong>, ak chcete zobraziť alebo prepojiť existujúce záznamy. Každý <strong>Vzťah</strong> sa číta ako jedna veta, ktorá ukazuje, kto s kym súvisí: <strong>Kontakty → pracuje v → Harbour Bakery</strong>. Stlačte <strong>Vybrať z Kontaktov</strong>, vyberte osobu a potom skontrolujte <strong>Toto prepojí</strong> skôr, než stlačíte <strong>Prepojiť záznam</strong>. <strong>Zmeniť</strong> znovu otvorí hľadanie; <strong>Zrušiť</strong> ho zatvorí bez pridania prepojenia. Niektoré vzťahy vám dovolia najprv vybrať typ záznamu. <strong>Odpojiť</strong> odstráni iba prepojenie a záznam ponechá. Názvy vzťahov a typy záznamov pochádzajú z vášho CRM. Definície s rovnakými názvami udržiavajú oddelené prepojenia; skontrolujte záznamy prepojené nižšie a ak si nie ste istí, ktorú definíciu použiť, opýtajte sa správcu CRM. Ak chcete prehliadať všetky záznamy aktuálneho typu, otvorte <strong>Podrobnosti</strong> → <strong>Otvoriť adresár záznamov</strong>."
+      "Pomocou tlačidiel pod zoznamom môžete prechádzať ďalšie firmy a miesta vo svojom tíme. Ak sa zoznam nenačíta, môžete to skúsiť znova bez opätovného zadávania hľadaného výrazu.",
+      "Otvorte <strong>Vzťahy</strong>, ak chcete zobraziť alebo prepojiť existujúce záznamy. Každý <strong>Vzťah</strong> sa číta ako jedna veta, ktorá ukazuje, kto s kym súvisí: <strong>Kontakty → pracuje v → Harbour Bakery</strong>. Stlačte <strong>Vybrať z Kontaktov</strong>, vyberte osobu a potom skontrolujte <strong>Toto prepojí</strong> skôr, než stlačíte <strong>Prepojiť záznam</strong>. <strong>Zmeniť</strong> znovu otvorí hľadanie; <strong>Zrušiť</strong> ho zatvorí bez pridania prepojenia. Niektoré vzťahy vám dovolia najprv vybrať typ záznamu. <strong>Odpojiť</strong> odstráni iba prepojenie a záznam ponechá. Názvy vzťahov a typy záznamov pochádzajú z vášho CRM. Definície s rovnakými názvami udržiavajú oddelené prepojenia; skontrolujte záznamy prepojené nižšie a ak si nie ste istí, ktorú definíciu použiť, opýtajte sa správcu CRM. Ak chcete prehliadať všetky záznamy aktuálneho typu, otvorte <strong>Podrobnosti</strong> → <strong>Otvoriť adresár záznamov</strong>. Ak vyhľadávanie v CRM zlyhá, skúste to znova s rovnakým textom a typom záznamu. Prepojenie sa nezmení."
     ]
   },
   "tidy": {
     "title": "Udržujte záznamy v poriadku",
     "items": [
-      "<strong>Ešte nie v CRM</strong> vypisuje ľudí, ktorí vám napísali, ale nemajú záznam. Stlačte <strong>Prepojiť</strong>, ak ich chcete pripojiť k správnej osobe, alebo <strong>Vytvoriť osobu</strong>.",
-      "Otvorte <strong>Návrhy na zlúčenie</strong> pod položkou <strong>Kontakty</strong> alebo použite kartu na <strong>Tabuli</strong>. Skontrolujte, prečo sa záznamy zhodovali, napríklad podľa spoločného telefónneho čísla, e-mailovej adresy alebo mena. <strong>Zlúčiť</strong> otvorí kontrolu, v ktorej vyberiete kontakt, ktorý sa má ponechať. <strong>Rozdeliť</strong> zruší zlúčenie. <strong>Prepojiť</strong> otvorí kontakt, aby ste mohli vybrať jeho záznam CRM. Zamietnutím návrh odstránite z otvoreného zoznamu.",
+      "<strong>Ešte nie v CRM</strong> vypisuje ľudí, ktorí vám napísali, ale nemajú záznam. Stlačte <strong>Prepojiť</strong>, ak ich chcete pripojiť k správnej osobe, alebo <strong>Vytvoriť osobu</strong>. Vo webovej verzii predchádzajúce výsledky zmiznú, keď začnete nové vyhľadávanie alebo zmeníte filter.",
+      "Otvorte <strong>Návrhy na zlúčenie</strong> pod položkou <strong>Kontakty</strong> alebo použite kartu na <strong>Tabuli</strong>. Skontrolujte, prečo sa záznamy zhodovali, napríklad podľa spoločného telefónneho čísla, e-mailovej adresy alebo mena. <strong>Zlúčiť</strong> otvorí kontrolu, v ktorej vyberiete kontakt, ktorý sa má ponechať. <strong>Rozdeliť</strong> zruší zlúčenie. <strong>Prepojiť</strong> otvorí kontakt, aby ste mohli vybrať jeho záznam CRM. Zamietnutím návrh odstránite z otvoreného zoznamu. Ak chcete návrh znova otvoriť, vyhľadajte ho medzi zamietnutými návrhmi.",
       "Keď zákazník v správe spomenie nový údaj — nového kolegu, telefónne číslo —, blok <strong>Nájdené v tejto správe</strong> ponúkne jeho pridanie. Stlačte <strong>Pridať</strong>, alebo ho zamietnite.",
       "<strong>Polia</strong> v hornej časti Osôb a Firiem umožňujú vlastníkovi alebo správcovi tímu pridať vlastné polia, napríklad číslo členstva alebo dátum zmluvy.",
       "Otvorte osobu alebo firmu a vyberte <strong>Odstrániť</strong> z akcií stránky (na úzkych obrazovkách pod <strong>Ďalšie</strong>). Potvrdením ju odstránite z aktívnych zobrazení bez vymazania. Pravidlá vzťahov môžu odstránenie zablokovať alebo odstrániť aj súvisiace záznamy a prepojenia. Poznámky sú nezávislé záznamy: na položke Časovej osi použite <strong>Otvoriť záznam</strong>, ak ju chcete odstrániť samostatne.",
-      "Ak chcete osobu obnoviť, otvorte <strong>Osoby</strong> → <strong>Odstránené</strong>. Adresáre firiem a ostatných záznamov majú <strong>Zobraziť záznamy</strong> → <strong>Odstránené</strong>. Otvorte záznam a vyberte <strong>Obnoviť</strong>. Pri znovunačítaní sa zachová vybrané zobrazenie. DeepCRM skontroluje vaše aktuálne oprávnenie a môže odmietnuť obnovenie, ktoré je v konflikte s aktuálnymi záznamami alebo prepojeniami.",
+      "Ak chcete osobu obnoviť, otvorte <strong>Osoby</strong> → <strong>Odstránené</strong>. Adresáre firiem a ostatných záznamov majú <strong>Zobraziť záznamy</strong> → <strong>Odstránené</strong>. Otvorte záznam a vyberte <strong>Obnoviť</strong>. Pri znovunačítaní sa zachová vybrané zobrazenie. DeepCRM skontroluje vaše aktuálne oprávnenie a môže odmietnuť obnovenie, ktoré je v konflikte s aktuálnymi záznamami alebo prepojeniami. Ak sa nič nenájde, vymažte hľadaný výraz a zobrazia sa všetky odstránené záznamy. Pri probléme s nastavením CRM sa v správe dozviete, kto ho môže vyriešiť.",
       "Ak CRM žiada potvrdenie, skontrolujte ho skôr, než stlačíte <strong>Potvrdiť</strong>. Zatvorenie zachová čakajúcu akciu dostupnú v tejto karte prehliadača aj po znovunačítaní. Ak sa odpoveď stratí, použite <strong>Skontrolovať záznam</strong>; Nessie prečíta pôvodný záznam bez opakovania zmeny. Neznámy výsledok zostáva neznámy, kým ho nebude možné overiť.",
       "Žiadosť CRM, ktorá potrebuje schválenie iného správcu, tu zostáva zablokovaná, aj po znovunačítaní. Táto stránka nedokáže toto schválenie obnoviť, lebo jeho pokračovanie sa neuchovalo. Požiadajte oprávneného správcu CRM, aby záznam preskúmal samostatne. <strong>Skontrolovať záznam</strong> číta iba aktuálny stav záznamu; neschvaľuje žiadosť."
     ]

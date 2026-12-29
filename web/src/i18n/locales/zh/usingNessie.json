@@ -5,7 +5,8 @@
       "text": [
         "打开团队的 Nessie 地址后会进入 <strong>Channels</strong>。在计算机上使用左侧导航，在手机上使用底部标签在各区域间移动。手机浏览器中，如果标签不可见，请查看 <strong>More</strong>。",
         "返回 <strong>Channels</strong> <conversations>继续对话</conversations>，打开 <strong>Projects</strong> <projects>查找项目</projects>，或打开 <strong>Docs</strong> <documents>查找文件</documents>。",
-        "使用 <strong>Recent channels</strong> 跳回访问过的对话。在计算机上使用顶部栏中的 <strong>Back</strong> 和 <strong>Forward</strong> 回到之前的位置。"
+        "使用 <strong>Recent channels</strong> 跳回访问过的对话。在计算机上使用顶部栏中的 <strong>Back</strong> 和 <strong>Forward</strong> 回到之前的位置。",
+        "在网页版中切换页面时，Nessie 会取消尚未发送给屏幕阅读器的上一页标题通知。 如果新页面仍在加载，Nessie 会等到标题显示后再朗读。"
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "<strong>Alerts</strong> 铃铛显示需要你注意的事项，例如提及、邀请和批准请求。在计算机上选择顶部栏中的铃铛查看最近提醒，再选择 <strong>Show all</strong> 查看完整列表。在手机上进入 <strong>Channels</strong>，点击标题中的铃铛打开列表。"
       ],
       "items": [
-        "打开提醒，将其标记为已读并前往所指项目。",
-        "在 <strong>Alerts</strong> 页面选择 <strong>Unread only</strong> 查看未读内容。选择 <strong>Mark all read</strong> 一次清除所有未读提醒。"
+        "打开提醒，将其标记为已读并前往所指项目。在 iOS 应用中，如果无法将提醒标记为已读，请轻点该提醒下方的重试按钮。在 Android 上，如果出现错误后提醒仍显示为未读，你可以在提醒旁边重试，无需再次打开链接。",
+        "在 <strong>Alerts</strong> 页面选择 <strong>Unread only</strong> 查看未读内容。选择 <strong>Mark all read</strong> 一次清除所有未读提醒。更改筛选条件后，列表会从最新的提醒开始显示。将所有提醒标为已读后，未读提醒列表会返回第一页。只要列表中有未读提醒，即使未显示数量，也可以将它们全部标为已读。如果操作失败，请在同一列表中重试。"
       ],
       "after": [
+        "如果您在另一台设备上读完了上一页的所有提醒，网页版 Nessie 会显示最新的未读提醒。在移动应用中，未读列表刷新后，您在其他设备上读过的近期提醒会从列表中消失。在 Android 上，如果无法加载更多提醒、会话串或已完成的触发器，你可以在列表末尾重试，原来的阅读位置会保留。",
         "要查看未读对话和回复，请打开<strong>频道</strong>顶部的<inbox>收件箱</inbox>。相关操作参见<conversations>阅读和管理对话</conversations>，通知偏好参见<settings>您的设置</settings>。"
       ]
     },

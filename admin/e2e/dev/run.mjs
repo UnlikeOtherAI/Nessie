@@ -107,6 +107,14 @@ try {
   const nav = page.getByRole('navigation', { name: 'Dev' })
   assert.equal(await nav.getByRole('button', { name: 'T3 Sessions', exact: true }).getAttribute('aria-expanded'), 'false')
   await nav.getByText('Email signature merge fields').waitFor()
+  const session = page.getByRole('main')
+  for (const title of ['Windows installer signing run', 'Upgrade the Prisma client', 'Email signature merge fields']) {
+    await nav.getByText(title, { exact: true }).click()
+    await session.getByRole('heading', { name: title, exact: true }).waitFor()
+    await session.getByText(`Session task: ${title}`, { exact: true }).waitFor()
+    assert.deepEqual(await session.getByText(/^Session task:/).allTextContents(), [`Session task: ${title}`])
+    assert.equal(await session.getByText('Rename the board column menu.', { exact: true }).count(), 0)
+  }
   // A raw terminal is watched, never typed into. Two facts, both pinned
   // here: a session without a conversation has no composer, and the one text
   // field the terminal library creates for screen readers takes nothing — the

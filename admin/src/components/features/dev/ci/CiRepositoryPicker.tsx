@@ -9,14 +9,17 @@ export const CiRepositoryPicker = ({ open, selected, onChange, onClose }: {
   open: boolean; selected: string[]; onChange: (repositories: string[]) => void; onClose: () => void
 }) => {
   const { t } = useTranslation('dev')
+  const { t: common } = useTranslation('common')
   const [search, setSearch] = useState('')
+  const term = search.trim()
   const [query, setQuery] = useState('')
   useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(search.trim()), 300)
+    const timer = window.setTimeout(() => setQuery(term), 300)
     return () => window.clearTimeout(timer)
-  }, [search])
-  const results = useGitHubCiRepositories(query, open)
-  const found = results.isError ? [] : results.data?.repositories ?? []
+  }, [term])
+  const current = query === term && term.length >= 2
+  const results = useGitHubCiRepositories(query, open && current)
+  const found = current && !results.isError ? results.data?.repositories ?? [] : []
   const choices = [...new Set([...selected, ...found])]
   return <Dialog open={open} onClose={onClose} title={t('ciPage.repositories')}>
     <div className="grid min-w-0 gap-4">
@@ -25,10 +28,15 @@ export const CiRepositoryPicker = ({ open, selected, onChange, onClose }: {
           placeholder={t('ciPage.searchPlaceholder')} type="search" value={search} />
       </label>
       <p className="text-sm text-[color:var(--tx2)]">{t('ciPage.repositoryHint')}</p>
-      {query.length >= 2 ? <QueryState className="github-ci-query py-8" query={results}
+      {current ? <QueryState className="github-ci-query py-8" query={results}
         errorLabel={t('ciPage.searchError')}
-        loadingLabel={t('ciPage.searching')} isEmpty={!found.length} emptyLabel={t('ciPage.noRepositories')}>
-        {() => results.data?.incomplete ? <p className="text-sm">{t('ciPage.searchIncomplete')}</p> : null}
+        loadingLabel={t('ciPage.searching')} isEmpty={!found.length && !results.data?.incomplete}
+        emptyLabel={t('ciPage.noRepositories')}>
+        {() => results.data?.incomplete ? <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm" role="status">{t('ciPage.searchIncomplete')}</p>
+          <button type="button" className="admin-button admin-button-secondary min-h-11"
+            disabled={results.isFetching} onClick={() => void results.refetch()}>{common('retry')}</button>
+        </div> : null}
       </QueryState> : null}
       <div className="grid max-h-[45dvh] gap-1 overflow-y-auto break-all">
         {choices.map(name => <Checkbox key={name} label={name} target="touch" checked={selected.includes(name)}

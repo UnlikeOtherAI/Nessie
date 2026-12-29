@@ -70,13 +70,13 @@
     "steps": [
       "Hapni <strong>Dev → Makinat</strong> dhe zgjidhni makinën me checkout-in.",
       "Shtypni <strong>Seancë e re</strong> në krye të faqes.",
-      "Nëse kompjuteri shfaq modele, zgjidh modelin dhe nivelin e arsyetimit në dritaren e sesionit të ri. Zgjedhjet varen nga llogaria që ka hyrë dhe nga cilësimet e qasjes.",
-      "Zgjidhni një <strong>Dosje</strong> — dosjet që keni shtuar te <strong>Qasja</strong> e Nessie Computer — dhe, nëse puna është më thellë brenda saj, një <strong>Nën-dosje</strong> si <code>apps/web</code>.",
+      "Nëse kompjuteri shfaq modele, zgjidh modelin dhe nivelin e arsyetimit në dritaren e sesionit të ri. Zgjedhjet varen nga llogaria që ka hyrë dhe nga cilësimet e qasjes. Nëse agjenti i programimit që zgjodhe nuk është më i disponueshëm, zgjidh një tjetër para se të nisësh seancën.",
+      "Zgjidhni një <strong>Dosje</strong> — dosjet që keni shtuar te <strong>Qasja</strong> e Nessie Computer — dhe, nëse puna është më thellë brenda saj, një <strong>Nën-dosje</strong> si <code>apps/web</code>. Nëse dosjet nuk ngarkohen, provoni përsëri. Nëse dosja e zgjedhur nuk është më e disponueshme, zgjidhni një tjetër para se të nisni seancën.",
       "Përshkruani detyrën nën <strong>Çfarë duhet të bëjë Codex?</strong> dhe shtypni <strong>Nis</strong>.",
       "Dialogu shfaq <strong>Duke nisur Codex në …</strong>, pastaj hap seancën. Dërgoni vazhdime, shtypni <strong>Ndërpre</strong> për të ndaluar një radhë, dhe <strong>Mbyll</strong> për ta përfunduar, si me çdo seancë tjetër."
     ],
     "assistant": "Zgjidhni modelin e Asistentit Personal te <strong>Rreth → Modeli</strong>. Nëse ai model punon në një host lokal, kontrolloni që host-i është online. Nëse seanca e kodimit kërkon miratim ose Nessie nuk mund të thotë nëse ka filluar, zgjidhni <strong>Hap bisedën</strong> dhe kontrolloni përgjigjen e asistentit para se ta nisni përsëri.",
-    "before": "Lejoni Asistentin tuaj personal në kompjuter te <strong>Agjentët</strong>. Nëse <strong>Seancë e re</strong> nuk është e disponueshme, ndiqni mesazhin në faqen e kompjuterit. Riktheni në linjë një kompjuter jashtë linje, rifilloni një kompjuter të pezulluar në Nessie Computer ose shtoni një dosje të lejuar nëse mungon. Nëse kërkesa e nisjes nuk arriti te Nessie dhe dialogu ofron <strong>Provo përsëri</strong>, përdoreni për të riprovuar të njëjtën kërkesë. Nëse kompjuteri nuk mund ta hapë dosjen, korrigjoni nëndosjen ose zgjidhni një dosje tjetër dhe niseni seancën përsëri."
+    "before": "Lejoni Asistentin tuaj personal në kompjuter te <strong>Agjentët</strong>. Nëse <strong>Seancë e re</strong> nuk është e disponueshme, ndiqni mesazhin në faqen e kompjuterit. Riktheni në linjë një kompjuter jashtë linje, rifilloni një kompjuter të pezulluar në Nessie Computer ose shtoni një dosje të lejuar nëse mungon. Nëse Nessie nuk konfirmon nisjen, fushat mbeten vetëm për lexim. Zgjidhni <strong>Provo përsëri</strong> për të ridërguar të njëjtën kërkesë. Nëse kompjuteri nuk mund ta hapë dosjen, korrigjoni nëndosjen ose zgjidhni një dosje tjetër dhe niseni seancën përsëri."
   },
   "answer": {
     "title": "Përgjigjuni asaj që pyet një seancë",
@@ -218,7 +218,7 @@
       "<strong>Rregullat jetojnë në kompjuter.</strong> Dosjet, programet, faqet e internetit dhe aplikacionet lokale caktohen në Nessie Computer dhe askund tjetër. Nessie vendos cilët persona dhe agjentë të ekipit mund të përdorin kompjuterin.",
       "<strong>Terminalet shikohen, jo shkruhen.</strong> Një dritare e thjeshtë komandash shfaq ekranin e saj të drejtpërdrejtë në Nessie; askush nuk mund të shkruajë në të nga Nessie.",
       "<strong>Çdo ekip qëndron vetë.</strong> Një kompjuter i lidhur me një ekip nuk shfaqet kurrë në një tjetër, edhe për të njëjtin person.",
-      "<strong>Shikimi nuk nis asgjë.</strong> Hapni seancën për të kontrolluar statusin. Nëse kompjuteri nuk përgjigjet, prisni të rilidhet para se të dërgoni të dhëna. Përdorni <strong>Mbyll</strong> nëse seanca e ofron dhe dëshironi ta përfundoni."
+      "<strong>Shikimi nuk nis asgjë.</strong> Hapni seancën për të kontrolluar statusin. Nëse kompjuteri nuk përgjigjet, prisni të rilidhet para se të dërgoni të dhëna. Përdorni <strong>Mbyll</strong> nëse seanca e ofron dhe dëshironi ta përfundoni. Vetëm personi që lidhi kompjuterin mund të mbyllë një seancë në Nessie dhe vetëm nëse e nisi Nessie."
     ],
     "more": "Për ndjekjen e biletave, makinave dhe T3 Code, shihni <dev>Dev</dev>. Si e mban Nessie Computer një makinë të sigurt, shihni <computers>Nessie Computer</computers>. Për instalimin, shihni <setup>Konfiguroni Nessie Computer</setup>."
   },

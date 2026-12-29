@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Tweġibiet</strong> juri lil kull persuna bħala <strong>Qed nistennew tweġiba</strong>, <strong>Aċċettata</strong>, <strong>Miċħuda</strong>, <strong>Ma wieġbitx</strong> jew <strong>Ikkanċellat</strong>.",
-      "<strong>Ikkanċella s-sejħa</strong> twaqqaf is-sejħa qabel ma jkun hemm min daħal. <strong>Ttemm is-sejħa</strong> ttemm sejħa li tkun għadha qed issir.",
-      "Kanal għandu sejħa waħda fil-ħin. Jekk diġà qed tiġri waħda, <strong>Hemm sejħa diġà għaddejja</strong> toffri <strong>Ingħaqad mas-sejħa eżistenti</strong>."
+      "<strong>Ikkanċella s-sejħa</strong> twaqqaf is-sejħa qabel ma jkun hemm min daħal. <strong>Ttemm is-sejħa</strong> ttemm sejħa li tkun għadha qed issir. Jekk tagħlaq it-tieqa biss, is-sejħa tkompli. Jekk bdejt is-sejħa jew aċċettajtha, agħfas il-buttuna tas-sejħa fin-naħa ta’ fuq taċ-chat biex terġa’ tiftaħ il-kontrolli. Il-kontrolli tat-telefonata jibqgħu disponibbli jekk il-konnessjoni tinqata’ għal ftit.",
+      "Kanal għandu sejħa waħda fil-ħin. Jekk diġà qed tiġri waħda, <strong>Hemm sejħa diġà għaddejja</strong> toffri <strong>Ingħaqad mas-sejħa eżistenti</strong>. Jekk it-talba biex tintemm telefonata tasal tard, ma taqtax it-telefonata li jmiss."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Agħfas <strong>Aċċetta</strong> biex tiftaħ il-laqgħa, jew <strong>Ċaħad</strong> biex tgħid li m'intix se tingħaqad."
     ],
     "after": [
-      "Ir-ringtone jibqa' skut matul il-modalità Focus u s-sigħat ta' kwiet. Jekk is-sejħa diġà tkun miftuħa, it-tieqa tgħid dan u tista' xorta tingħaqad mill-link."
+      "Jekk tieqaf telefonata waqt li Nessie qed issalva t-tweġiba tiegħek, tista’ twieġeb it-telefonata li jmiss minnufih. Il-link biex tingħaqad tisparixxi meta tintemm il-laqgħa.",
+      "Ir-ringtone jibqa' skut matul il-modalità Focus u s-sigħat ta' kwiet. Jekk is-sejħa diġà tkun miftuħa, it-tieqa tgħid dan u tista' xorta tingħaqad mill-link. Jekk it-tweġiba tiegħek ma ġietx irreġistrata, agħfas l-istess buttuna mill-ġdid qabel ma tiskadi l-istedina."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Jekk Nessie jistaqsi, agħfas <strong>Ikkonnetti Google</strong> u ippermetti li joħloq links ta' Google Meet. Ara <accounts>kontijiet konnessi</accounts>.",
       "<strong>Microsoft Teams.</strong> Agħfas <strong>Ikkonnetti Microsoft</strong>. Laqgħat ta' Teams jeħtieġu kont tax-xogħol jew tal-iskola. Kull laqgħa tiġi bookjata għal siegħa, u tista' tingħaqad wara dak iż-żmien.",
-      "Jekk tkun konnettejt aktar minn kont Microsoft wieħed, iskonnettja dak li ma tridx jintuża."
+      "Jekk ikkonnettjajt aktar minn kont wieħed għall-istess servizz, iftaħ <strong>Kontijiet konnessi</strong> għal Google jew <strong>Immaniġġja Microsoft 365</strong> għal Microsoft. Skonnettja l-kont li ma tridx tuża."
     ]
   },
   "meetings": {

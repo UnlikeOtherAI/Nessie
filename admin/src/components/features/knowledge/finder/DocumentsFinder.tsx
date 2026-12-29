@@ -232,7 +232,7 @@ export const DocumentsFinder = ({
     view,
   })
   const submitFolder = (parentPageId: string | null, name: string) =>
-    void knowledge.createFolder(parentPageId, name).finally(closeNewFolder)
+    knowledge.createFolder(parentPageId, name).then(closeNewFolder)
 
   const agentOpenAction = buildAgentOpenAction({
     onOpenAgent: (agentId) => void navigate(`/admin/agents/${agentId}`),
@@ -248,6 +248,7 @@ export const DocumentsFinder = ({
     dropTargetId: drag.dropTargetKey,
   }
   const menus = useFinderMenus({
+    onBackToRoot: backToRoot,
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
     onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onOpenRoot: (row) => (row.kind === 'space' && row.role === 'agent' ? openAgentHome(row.space) : openRootRow(row)),
@@ -260,7 +261,7 @@ export const DocumentsFinder = ({
     onNewFolderIn: (parentPageId) => openNewFolderIn(
       parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
     ),
-    onRefresh: () => void virtualQuery.refetch(),
+    onRefresh: column => void (column === 'root' ? rootQuery : virtualQuery).refetch(),
     onUploadFiles: (parentPageId) => {
       if (selectedSpaceId) uploads.openPicker({ parentPageId, spaceId: selectedSpaceId })
     },
@@ -284,6 +285,8 @@ export const DocumentsFinder = ({
   const rootColumn = (
     <FinderRootBrowserColumn
       {...rootDrop}
+      backgroundProps={menus.backgroundProps({ kind: 'root' })}
+      rowProps={row => menus.rowProps({ kind: 'root', row })}
       actions={single ? actions : undefined}
       activeRowId={selectedRootRowId}
       columnActive={rootColumnActive}
@@ -307,6 +310,7 @@ export const DocumentsFinder = ({
       title={finderText('agents', 'Agents')}
     >
       <FinderAgentsColumn
+        menus={menus}
         activeAgentId={knowledge.selectedRoot?.kind === 'agent-space' ? knowledge.selectedRoot.agentId : undefined}
         columnActive={activeKey === 'virtual:agents'}
         onOpen={openAgentHome}
@@ -349,7 +353,7 @@ export const DocumentsFinder = ({
           columnKey={virtualColumnKey}
           dispatch={dispatch}
           key={virtualColumnKey}
-          kind={virtualKind ?? 'latest'}
+          kind={virtualKind ?? 'latest'} menus={menus}
           onBack={backToRoot}
           onOpen={(row) => {
             const inPlace = () =>
@@ -410,7 +414,7 @@ export const DocumentsFinder = ({
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
             createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending} menus={menus}
-            onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
+            onCancelFolder={closeNewFolder} onSubmitFolder={submitFolder}
             onOpenDocument={(page, path) => openFileOrDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
@@ -427,7 +431,7 @@ export const DocumentsFinder = ({
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
-            virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
+            virtualListing={virtualKind ? { dispatch, kind: virtualKind, menus, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
               rows: virtualList, selection } : undefined} />
         ) : listView ? (

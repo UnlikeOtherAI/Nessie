@@ -154,7 +154,7 @@
       "Numbrist loobumiseks vajuta <strong>Vabasta number</strong>. Tulevased kõned ja sõnumid lõpevad ning sama numbri tagasisaamine ei pruugi õnnestuda."
     ],
     "after": [
-      "<strong>Muuda numbrit</strong> jaotises <strong>Numbri üksikasjad</strong> muudab selle nime ja kirjeldust. Muudatused salvestuvad iseenesest."
+      "<strong>Muuda numbrit</strong> jaotises <strong>Numbri üksikasjad</strong> muudab selle nime ja kirjeldust. Muudatused salvestuvad iseenesest. Kui keegi teine salvestab muudatused enne sind, vaata viimased andmed enne uuesti muutmist üle."
     ]
   },
   "good": {

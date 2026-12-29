@@ -5,7 +5,8 @@
       "title": "Nessie-nieuws en releaseopmerkingen",
       "text": [
         "Open het accountmenu en kies <strong>Nieuws</strong>. Ongelezen nieuws verschijnt als eerste. Anders opent <strong>Releaseopmerkingen</strong>. Klap een versie uit om de wijzigingen te bekijken. Kies <strong>Meer laden</strong> voor oudere versies.",
-        "Op iPhone, iPad en Android verschijnen wijzigingen voor je apparaat één keer na een app-update. Zet de automatische weergave uit met de schakelaar. Open <strong>Nieuws</strong> → <strong>Releaseopmerkingen</strong> om de opmerkingen te lezen of de automatische weergave weer aan te zetten."
+        "Op iPhone, iPad en Android verschijnen wijzigingen voor je apparaat één keer na een app-update. Zet de automatische weergave uit met de schakelaar. Open <strong>Nieuws</strong> → <strong>Releaseopmerkingen</strong> om de opmerkingen te lezen of de automatische weergave weer aan te zetten.",
+        "Supergebruikers publiceren nieuws voor iedereen via <strong>Supergebruikers → Aankondigingen</strong>. Lukt het niet om een afbeelding te uploaden, probeer het dan opnieuw in dezelfde editor. Zo voorkom je een tweede concept. Als je de editor sluit, kom je terug op de pagina van de lijst waar het artikel staat. Als een link naar een artikel niet laadt, probeer je het opnieuw om het artikel in de editor te openen."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Open <strong>Jouw instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Kleuren</strong> om een <strong>Thema</strong> voor je account te kiezen. Zie <themes>Een thema kiezen</themes>.",
         "Kies onder <strong>Stijlen</strong> je <strong>Tekstgrootte</strong> of <strong>Navigatiestijl</strong>. <strong>Klassiek</strong> toont de gesprekken van een agent naast de chat. <strong>Structuur</strong> toont ze onder de agent in het linkermenu en opent documenten als een structuur.",
         "Wijzig waar de app dit ondersteunt het <strong>Apppictogram</strong> onder <strong>Stijlen</strong>.",
-        "Open je accountmenu en kies <strong>Taal</strong> om de taal van Nessie te wijzigen."
+        "Open je accountmenu en kies <strong>Taal</strong> om de taal van Nessie te wijzigen.",
+        "Op webpagina’s met alleen schriftelijke hulp open en sluit je het hulppaneel met dezelfde knop in de titelbalk."
       ],
       "after": [
         "<strong>Agentportretten</strong> bepaalt hoe de agents van je team worden getekend. Zie <portraits>agentportretten</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Kiezen welke meldingen je bereiken",
       "text": [
-        "Open <strong>Je instellingen</strong> → <strong>Meldingen</strong>. Dezelfde bediening staat bij <strong>Profiel</strong>. Wijzigingen worden meteen opgeslagen."
+        "Open <strong>Je instellingen</strong> → <strong>Meldingen</strong>. Dezelfde bediening staat bij <strong>Profiel</strong>. Wijzigingen worden meteen opgeslagen. Als je op het web tussen deze pagina’s wisselt terwijl een wijziging wordt opgeslagen, zie je die op de nieuwe pagina zodra het opslaan klaar is."
       ],
       "items": [
         "Gebruik onder <strong>Push</strong> de optie <strong>Push ingeschakeld</strong> om de levering te bepalen, en kies soorten onder <strong>Stuur me meldingen over</strong>. Zie <kinds>wat elk soort verstuurt</kinds>.",
         "Zet <strong>Berichttekst tonen</strong> uit om berichttekst uit pushmeldingen te houden. Meldingen van directe berichten tonen alleen de gespreksnaam als die afwijkt van de naam van de afzender.",
         "Als berichttekst wordt getoond, kunnen meldingen voor antwoorden van meer dan 20 woorden een samenvatting van één regel van de agent tonen. Bij kortere antwoorden zie je de berichttekst.",
-        "Schakel <strong>Stille uren</strong> in en kies <strong>Start</strong>, <strong>Einde</strong> en <strong>Tijdzone</strong> om de bezorging volgens een schema stil te zetten.",
+        "Schakel <strong>Stille uren</strong> in en kies <strong>Start</strong>, <strong>Einde</strong> en <strong>Tijdzone</strong> om de bezorging volgens een schema stil te zetten. Op het web komt de vorige tijd terug als je het veld verlaat voordat je de tijd volledig hebt ingevuld.",
         "Gebruik voor een pauze op al je Nessie-apparaten <strong>Focusmodus</strong> → <strong>Afleiding pauzeren</strong>. Hiermee pauzeer je pushmeldingen, appbadges en nadruk op ongelezen totdat je de optie uitschakelt.",
         "Schakel op een ondersteunde browser <strong>Browsermeldingen</strong> in en sta meldingen toe wanneer de browser erom vraagt. Heb je ze eerder geblokkeerd, wijzig de toestemming dan in je browserinstellingen."
       ]
@@ -70,7 +72,7 @@
       "title": "Een gesprek dempen of dempen opheffen",
       "steps": [
         "Open het gesprek en ga naar <strong>Details</strong> → <strong>Meldingen</strong>.",
-        "Schakel <strong>Dit gesprek dempen</strong> in.",
+        "Schakel <strong>Dit gesprek dempen</strong> in. De schakelaar toont je opgeslagen keuze. Je hoeft niet te wachten tot de gesprekslijst is bijgewerkt.",
         "Ga terug naar de instellingen van het gesprek of open <strong>Je instellingen</strong> → <strong>Meldingen</strong> → <strong>Gedempte gesprekken</strong> en druk ernaast op <strong>Dempen opheffen</strong> om het ongedaan te maken."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Open je accountmenu en kies <strong>Een status instellen</strong>, of <strong>Statussen bewerken</strong> zodra je er een hebt. Je kunt ook <strong>Jouw instellingen</strong> → <strong>Status</strong> openen.",
-        "Voor een veelgebruikte status tik je naast <strong>Snel toevoegen</strong> op <strong>In vergadering</strong>, <strong>Ziek</strong> of <strong>Vakantie</strong>. Hij wordt aangemaakt en ingeschakeld.",
+        "Voor een veelgebruikte status tik je naast <strong>Snel toevoegen</strong> op <strong>In vergadering</strong>, <strong>Ziek</strong> of <strong>Vakantie</strong>. Als je deze status al hebt opgeslagen, schakelt Nessie hem in. Als de lijst niet wordt geladen of vernieuwd, kies je eerst <strong>Opnieuw proberen</strong>.",
         "Voor een eigen status tik je op <strong>Nieuwe status</strong>, kies je een <strong>Icoon</strong>, typ je een <strong>Label</strong> en tik je op <strong>Status toevoegen</strong>.",
-        "Kies op de pagina van de status bij <strong>Automatisch wissen</strong>: <strong>Nooit</strong>, of een tijd van 15 minuten tot 24 uur. Een nieuwe status wordt ingesteld om na 1 uur te worden gewist.",
-        "Zet <strong>Actief</strong> aan om hem te tonen."
+        "Kies op de pagina van de status bij <strong>Automatisch wissen</strong>: <strong>Nooit</strong>, of een tijd van 15 minuten tot 24 uur. Een nieuwe status wordt ingesteld om na 1 uur te worden gewist. Kies <strong>Opnieuw proberen</strong> als een wijziging op het web niet wordt opgeslagen.",
+        "Schakel op het web <strong>Handmatige activering</strong> in. Je keuze gaat voor op het schema totdat je de keuze wist of deze verloopt."
       ],
       "after": [
         "Er kan maar één status tegelijk aan staan. Je statussen staan ook in het accountmenu: selecteer er een om hem te tonen, of gebruik <strong>Status wissen</strong> om hem te verwijderen."
@@ -243,7 +245,8 @@
         "Tik op <strong>Schema toevoegen</strong>."
       ],
       "after": [
-        "De status zet zichzelf aan op het geplande moment. Hem met de hand uitzetten stopt een schema dat loopt niet."
+        "De status zet zichzelf aan op het geplande moment. Hem met de hand uitzetten stopt een schema dat loopt niet.",
+        "Zijn maar enkele dagen opgeslagen? Probeer het dan opnieuw. Nessie slaat de al opgeslagen dagen over. Als slechts enkele dagen zijn verwijderd, probeer je het opnieuw om de overige dagen te verwijderen."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Je eigen thema uploaden",
       "text": [
-        "Teambeheerders kunnen thema's voor hun team toevoegen. Beheerders van de organisatie kunnen ze voor een team of voor de hele organisatie toevoegen."
+        "Teambeheerders kunnen thema's voor hun team toevoegen. Beheerders van de organisatie kunnen ze voor een team of voor de hele organisatie toevoegen. Op het web sluit de voorvertoning als je geen thema’s meer mag uploaden voor het gekozen team of de gekozen organisatie."
       ],
       "steps": [
         "Tik bij <strong>Kleuren</strong> op <strong>Eigen thema uploaden</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Je gekoppelde accounts",
       "text": [
-        "<strong>Gekoppelde accounts</strong> toont de logins die je bij andere diensten hebt, met één tabblad per doel. Google heeft een eigen pagina, <strong>Google</strong>; zie <googleGuide>Google Workspace koppelen</googleGuide>."
+        "<strong>Gekoppelde accounts</strong> toont de logins die je bij andere diensten hebt, met één tabblad per doel. Google heeft een eigen pagina, <strong>Google</strong>; zie <googleGuide>Google Workspace koppelen</googleGuide>.",
+        "Als een dienst om een sleutel of token vraagt, voer die dan in wanneer je de bron koppelt in de bordinstellingen. Het account verschijnt daarna hier. Als een lijst niet wordt geladen, kies je Opnieuw proberen naast de foutmelding. Je kunt de geladen accounts nog steeds openen."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Onderaan <strong>Profiel</strong>, waar je Nessie productaantallen verzamelt, staat één schakelaar onder <strong>Help Nessie te verbeteren</strong>: <strong>Productaantallen delen</strong>. Die staat standaard aan en geldt voor de browser of app die je gebruikt."
       ],
       "items": [
-        "Geteld worden: geopende onderdelen, actieve tijd, voltooide of mislukte verzonden berichten, aanmaken van taken en documenten, platform en ongeveer land.",
+        "Nessie telt hoe vaak je onderdelen opent en hoe lang je actief bent, per platform en geschat land. Op het web en in de desktopapp telt Nessie ook geslaagde en mislukte pogingen om berichten te verzenden en taken en documenten te maken.",
         "Niet opgenomen: namen, account- of apparaatidentificaties, berichttekst, documenttitels, paginaadressen of nauwkeurige locatie.",
-        "Uitschakelen wist de aantallen die nog niet zijn verstuurd. Dagtotalen die al zijn samengevoegd, kunnen niet voor één persoon worden verwijderd."
+        "Uitschakelen wist de aantallen die nog niet zijn verstuurd. Dagtotalen die al zijn samengevoegd, kunnen niet voor één persoon worden verwijderd.",
+        "Als je keuze niet kan worden opgeslagen, blijft delen uit, ook als je van team wisselt. Probeer de uitgeschakelde instelling opnieuw op te slaan voordat je de app of het tabblad sluit."
       ]
     }
   }

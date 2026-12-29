@@ -28,11 +28,35 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Project usability browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:project-usability`.
   This is a manual local suite using its fixed-port lifecycle harness.
+- **Project overview and Docs screenshots.** With `NAV_E2E_ADMIN_PORT` set to the
+  running Admin port, run `node admin/e2e/projects-docs/capture.mjs <external-output-dir> overview documents phoneDocuments`.
+  The Spring menu launch Docs tab must show the same four items as Overview
+  at 1280 and 390 px. Check one project space request, one summary list and
+  no document body reads or unexpected requests. The isolated browser keeps
+  its existing language and storage marker and receives no session token.
 - **Project Docs creation:** run `pnpm --filter @nessie/admin test:e2e:project-docs`.
   The real shared provider, Finder, editor and nested navigation run over an
   isolated API fixture whose paginated spaces list omits the canonical folder.
-  At 1280 and 390 px it checks Columns, Tree and List creation, the exact
-  canonical-space write, failed-read Retry and read-only permissions. Set
+  At 1280 and 390 px it checks creation with Columns, Tree and List selected,
+  the exact canonical-space write, failed-read Retry and read-only permissions.
+  Cancel closes a new document without creating a page. Reopening it in the
+  same folder restores its title. An independent sample starts blank.
+  Set `PROJECT_DOCS_CASES=status` to run the folder states and recovery at
+  both widths. While the folder is pending, a busy list skeleton announces
+  “Loading documents…”. The desktop footer also shows the message. A failed
+  read offers Retry and keeps creation controls hidden until recovery.
+  After recovery, New → Folder holds a pending request, refuses it once and
+  checks the retained name, retry, corrected name and cancellation against
+  actual writes. F2 and the row menu then open Rename. A rejected rename
+  keeps the typed name, leaves the saved folder unchanged and waits for an
+  explicit retry or cancellation. Check the folder ID and If-Match on both
+  writes. Use `?state=error&folder=retry&rename=retry` for manual refusals.
+  Desktop Columns shows the New hint. At 390 px all three preferences open
+  the single-folder welcome with touch instructions and six enabled actions
+  for writers. Readers see the access explanation and no creation actions. Saved
+  rich text must expose a named document with the checklist and exact code
+  intact before and after an edit. Only the editor offers a body textbox.
+  The comment composer remains a separate editable control. Set
   `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
   This checks the UI contract; existing API knowledge tests own server access
   and canonical provisioning.
@@ -161,10 +185,17 @@ They run locally on request, never in GitHub Actions; the rules are in
   `e2e/screenshots/newsletter-signup/`; `NEWSLETTER_SHOTS_DIR` moves them.
   The design is in
   [`docs/plans/2026-10-16-newsletter-signup-forms.md`](../plans/2026-10-16-newsletter-signup-forms.md).
+- **Batch job editing** uses `pnpm --filter @nessie/admin test:e2e:task-sets`.
+  On desktop and phone, check that clearing the name, clearing instructions or
+  leaving incomplete JSON never flushes an earlier edit. A held response and a
+  failed save exercise cancellation of queued changes and retry. Check the
+  corrected item sends both fields and that an untouched scalar stays intact.
 - **Workflow classifier browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
   the real workflow designer over a stubbed API — the three answer types, a
-  drag from each outcome's connector, the posted graph and its branches, a test
+  drag from each outcome's connector, unique default names after removing and
+  adding outcomes, removing the first score range and adding
+  up to eight ranges with the last starting at 99, the posted graph and its branches, a test
   run's taken outcome, an agent-authored tree and the read-only preview — and
   writes its shots under `e2e/screenshots/workflow-classifier/`.
 - **Accounts browser coverage:** run
@@ -190,7 +221,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   web opens a document on the tap that selects it, the desktop shell takes two
   and the first one must open *nothing*. It also walks
   `/documents/<spaceId>/<pageId>` — the address the shell points a new window
-  at — and asserts the admin shell is absent from it. The shell is simulated by
+  at — and asserts the admin shell is absent from it. The main reader’s
+  breadcrumbs open folders. A standalone window shows the same path as text,
+  including a nested document’s parent, so it keeps its own document open.
+  The shell is simulated by
   publishing `__nessieDesktopPlatform`, the way the real init script does.
 - **Member-management browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:member-management`. An explicitly flagged manual build includes
@@ -324,6 +358,24 @@ They run locally on request, never in GitHub Actions; the rules are in
   that flag for a manual preview build, and list it in `@nessie/admin#build`
   `env` in `turbo.json`. Verify with `NAV_E2E_ADMIN_MODE=preview` against
   that build. The executor flags are in [their browser guide](../testing/executor-attention.md).
+- **Channel settings recovery.** In channel-decisions, refuse a Topic save, then
+  change visibility. The room must still hold its previous topic and offer Retry.
+  Retry sends only the edited topic. Correcting it instead retires the old retry.
+  Repeat with Description and Read-only for members. Check that retrying the
+  description leaves the saved posting permission alone.
+  At desktop and phone widths, refresh the open room with another editor’s
+  changes. Keep the refused Topic, show the new description and choices, and
+  switch back to Public before retrying. Hold the first of two Read-only
+  responses across a refresh. The second press and the newer room fields must survive.
+  On iOS refresh the room while editing and edit again while Save is in flight.
+  On Android the sheet fields stay disabled during Save. Both send only changed fields.
+- **Channel People recovery.** The channel-decisions fixture accepts `?people=directory`
+  (People) and `?people=project` (Add people). Each first read fails. Search, retry
+  and check that the error clears and the search stays. People shows Channel reader
+  with the “(you)” marker. Add people offers Sales guest only after project membership
+  loads and excludes the reader and inactive people. An unmatched search clears
+  the recovered row in both views. Also hold the channel roster
+  read on native devices. The picker must wait for membership before offering anyone.
 - **Channel agent-control coverage:** run
   `pnpm --filter @nessie/admin test:e2e:channel-agent-controls`. A pure fixture
   suite — it drives the real Details › People and Details › Agents over each
@@ -345,10 +397,30 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Ticket dialog coverage:** run
   `pnpm --filter @nessie/admin test:e2e:task-dialog`. A pure fixture suite
   (`NESSIE_TASK_DIALOG_E2E_FIXTURE`) that drives the real `TaskDialog` over a
-  stubbed client; The manual harness runs it after the visibility-affordance one. It pins the
-  layout Ondrej asked for — Documents directly under the Markdown description
-  in the left column, then Attachments and Comments, labels as a compact token
-  field on the right — plus the label keyboard, the read-only mirror and
+  stubbed client. The manual harness runs it after the visibility-affordance one.
+  It checks each gap from the Markdown description through Evals, Depends on,
+  Planned and Documents on desktop and phone, followed by Attachments and Comments.
+  Desktop keeps those sections beside the compact Labels field in the right column.
+  Ticket fixtures supply settled sessions in memory. They must leave other
+  storage and the browser's saved language alone and never request sign-in.
+  The global creation scenario resets only the selected mock team's draft
+  and destination unless opened with `keep=1`. Enter to create a label must
+  leave the original input mounted and focused for the next search.
+  In a restored draft, search before focus as well as with the keyboard. Choosing
+  a label focuses Labels. Moving focus to Title or activating it without a
+  pointer press closes the list, keeps the selection and leaves Create task
+  clickable. After a board change, only the new board's label is sent.
+  In the epic fixture, Add ticket waits for a held response. A lost or
+  incomplete confirmation restores the editable draft. Close, check the
+  epic and reopen the draft without a second creation request. The fixture
+  resets only its own epic draft and preserves unrelated browser storage.
+  Use `?scenario=lifecycle&state=failed`, `cancelled`, `archived`, `done` or
+  `in_progress` to inspect the footer. The suite checks each status action and
+  exact write on both widths, including the read-only mirror's lack of Cancel task.
+  The same suite exercises the desktop Create menu at `/e2e/create-menu-preview/index.html`.
+  Use `?scope=guest`, `?scope=no-destination`, `?scope=read-only`, `?scope=archived` or `?scope=restricted` to compare
+  the available actions. The preview records selections locally.
+  It also covers the label keyboard, the read-only mirror and
   viewer states, the phone stack, the board's own Labels tab, and removing an
   attachment with a reason: the confirm (shot 12) and the removed row that
   still shows its uploader, remover, reason and Download (shot 13), and the
@@ -481,7 +553,9 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Workflow designer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-designer`. A pure fixture
   suite (`NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`) over the real designer page
-  and a stubbed API, at 1280, 768 and 390 px — a phone draws no designer, only
+  and a stubbed API, at 1280, 768 and 390 px. Its signed-in session and English
+  locale stay in memory. Only the empty scenario resets the mock team's new
+  workflow draft. Add `&resume=1` to reopen it. A phone draws no designer, only
   the sentence saying it needs a larger screen, and no doorway points at it
   there: a saved workflow opening fitted with
   every step on screen, an agent-written sequence opening as a left-to-right
@@ -514,10 +588,12 @@ They run locally on request, never in GitHub Actions; the rules are in
   `pnpm --filter @nessie/admin test:e2e:models-home`. A design-approval suite
   over mock data: every state of Admin › AI models (organisation and team),
   Super users › Models and levels (each place, All models, a test's answer)
-  and Model profiles at 1280 and 390 px, asserting only that each screen
+  and Model profiles at 1280 and 390 px, asserting that each screen
   rendered with its headline, that the help rail's button appears exactly
   when the rail is closed, and that the All models table folds its columns
-  below its own width rather than the window's.
+  below its own width rather than the window's. Check Retry on the Models
+  tab with `?residency=failed` and `?viewer=reader&levels=failed`. The
+  model tiers journey checks the requests and permissions after recovery.
 - **AI models phone scrolling:** run
   `pnpm --filter @nessie/admin test:e2e:models-scroll`. The same fixture
   mounts the installed site agent's shared help rail in a bounded 390 × 844
@@ -533,12 +609,14 @@ They run locally on request, never in GitHub Actions; the rules are in
   level and no conversion; Create posting the chosen level and the web answer
   as tool policy; Suggest a setup's `quickSetup` request, the form it fills,
   Suggested, Stop and a credit refusal; the model field, or the "none
-  available" sentence, without usable levels; Settings' Custom card and its
-  save, the web switch's one ordinary write, mixed and refused, and no switch
+  available" sentence, without usable levels; Settings' Custom card for a
+  private agent on its owner's subscription, the tier-only save that clears
+  the previous model and account, the web switch's one ordinary write, mixed and refused, and no switch
   for a built-in agent or a reader. The levels themselves are covered by
   `test:e2e:model-tiers`.
   The contract is
   [`docs/plans/2026-10-05-agent-setup-modes.md`](../plans/2026-10-05-agent-setup-modes.md).
+  Add `--settings-only` to run the settings cases at both widths without the creation journey.
   Add `--list-only` to verify the Admin directory at both widths: Mine, Shared
   and Built-in stay separate, rows open Settings, Back restores the list tab,
   Message is absent, empty Built-in stays selected, and Agent Store and
@@ -791,6 +869,9 @@ before changing their data, publishers, actions or layout.
 Built-in agents keep requester-private checklist inventories in their exact home
 conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
+The personal-todos fixture checks Run now on a shared checklist with an
+unjoined public channel, a failed channel read and a pending start. The picker
+stays inside the detail card at all four widths and closes once a run starts.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
 

@@ -12,7 +12,7 @@
       "<strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Lotti</strong> elenca ogni lotto, con <strong>Nuovo lotto</strong> in cima.",
       "<strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Modelli</strong> contiene le formulazioni che il tuo team riutilizza.",
       "Apri un elenco di contatti sotto <strong>Contatti</strong> e premi <strong>Scrivi a questo elenco…</strong> per avviare un lotto per esso. Su uno schermo stretto si trova sotto <strong>Altro</strong>.",
-      "<strong>Clienti</strong> › <strong>Outbox</strong> sta sopra la Inbox: <strong>Da verificare</strong>, <strong>Pianificati</strong>, <strong>Presso l’agente</strong>, <strong>Inviati</strong> e <strong>Non verranno inviati</strong>.",
+      "<strong>Clienti</strong> › <strong>Outbox</strong> sta sopra la Inbox: <strong>Da verificare</strong>, <strong>Pianificati</strong>, <strong>Presso l’agente</strong>, <strong>Inviati</strong> e <strong>Non verranno inviati</strong>. Ogni elenco vuoto indica quali messaggi vi appariranno.",
       "Quando un agente ha preparato dei messaggi, la sua scheda nella tua conversazione ha <strong>Rivedi nell’Outbox</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Vai su <strong>Clienti</strong> › <strong>Outreach</strong> e premi <strong>Nuovo lotto</strong>.",
       "Dagli un <strong>Nome</strong>. Lo vede solo il tuo team.",
-      "In <strong>Invia da</strong>, scegli il canale, e in <strong>A</strong>, l’elenco di contatti.",
+      "In <strong>Invia da</strong>, scegli il canale, e in <strong>A</strong>, l’elenco di contatti. Se i canali, gli elenchi o i modelli non si caricano, riprova nel modulo. I dati inseriti rimangono al loro posto.",
       "Scegli lo <strong>Scopo</strong>. <strong>Marketing</strong> raggiunge solo le persone il cui consenso al marketing è confermato. <strong>Servizio</strong> serve per qualcosa che le persone devono sapere, per esempio una chiusura, e non raggiunge mai chi ha risposto STOP.",
       "Scegli un modello, o scegli <strong>Scrivi il mio messaggio</strong>. Un'email richiede anche un <strong>Oggetto</strong>. Aggiungi un campo come nome di battesimo per personalizzare il messaggio. Una persona che manca di un campo obbligatorio è esclusa.",
       "Premi <strong>Crea bozza</strong>. Si apre la pagina del lotto, che salva ogni modifica man mano che la fai.",
@@ -39,7 +39,8 @@
       "Premi <strong>Invia a … persone</strong>, oppure <strong>Pianifica per … persone</strong> se hai scelto un orario."
     ],
     "after": [
-      "I messaggi partono a qualche unità al minuto, e puoi lasciare la pagina. Ciascuno è una normale conversazione, quindi una risposta arriva nella casella di Clienti, contrassegnata con il lotto da cui proviene."
+      "I messaggi partono a qualche unità al minuto, e puoi lasciare la pagina. Ciascuno è una normale conversazione, quindi una risposta arriva nella casella di Clienti, contrassegnata con il lotto da cui proviene.",
+      "Sul web, se qualcun altro modifica la bozza, controlla l’ultima versione prima di riprovare a salvare la tua modifica."
     ],
     "figure": {
       "alt": "La finestra Verifica e invia per un lotto, con il suo canale, i destinatari, le persone escluse e un messaggio di esempio in ogni lingua.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Seguire un lotto mentre viene inviato",
     "text": [
-      "Apri il lotto da <strong>Lotti</strong>. La pagina conta cosa è stato inviato, risposto, fallito, non inviato e non confermato, e <strong>Destinatari</strong> elenca ogni persona con ciò che è successo. <strong>Mostra destinatari</strong> restringe l’elenco, e una riga apre la conversazione di quella persona.",
+      "Apri il lotto da <strong>Lotti</strong>. La pagina conta cosa è stato inviato, risposto, fallito, non inviato e non confermato, e <strong>Destinatari</strong> elenca ogni persona con ciò che è successo. <strong>Mostra destinatari</strong> restringe l’elenco, e una riga apre la conversazione di quella persona. Sul web, i risultati precedenti scompaiono appena avvii una nuova ricerca o modifichi un filtro.",
       "Se il credito SMS esaurisce, usa <strong>Top up</strong> e premi <strong>Riprendi</strong>. Se il mittente originale ha perso l'accesso, qualcuno che può inviare dal canale può premere <strong>Riprendi</strong>. La pagina mostra il tempo di riprovino quando il provider chiede a Nessie di rallentare o il canale è temporaneamente non disponibile.",
       "Per interrompere un batch già in uscita, scegli <strong>Altro</strong> › <strong>Interrompi l'invio</strong>. I messaggi già consegnati al provider possono comunque finire. Per interrompere un batch programmato prima che inizi, scegli <strong>Altro</strong> › <strong>Annulla batch</strong>. Crea un nuovo batch se vuoi inviare una formulazione diversa."
     ]
@@ -83,10 +84,12 @@
       "Apri un messaggio. Prima viene il messaggio, con il destinatario e il mittente. Sotto, <strong>Perché questo messaggio</strong> mostra perché l’agente li ha scelti, cosa ha trovato e le prove.",
       "Hai finito con una parte del ragionamento? Premi il suo titolo per ripiegarla. Resta ripiegata per ogni messaggio che apri su questo dispositivo; premila di nuovo per aprirla.",
       "Per un’email, in <strong>Da</strong> scegli una casella collegata da cui hai il permesso di inviare. Modifica o aggiungi indirizzi in <strong>A</strong> e premi <strong>Cc</strong> per mandare una copia ad altre persone. Separa gli indirizzi con virgole. Qui puoi scegliere la tua casella di posta privata. Solo tu puoi inviare messaggi da questa casella. Quando chiedi delle bozze, puoi indicare il tuo indirizzo email privato come mittente. Se rimandi una bozza all’agente perché la riveda, l’indirizzo scelto viene mantenuto.",
-      "Modifica l’oggetto o il testo se vuoi. <strong>Annulla le mie modifiche</strong> ripristina la versione dell’agente.",
+      "Modifica l’oggetto o il testo se vuoi. <strong>Annulla le mie modifiche</strong> ripristina la versione dell’agente. «Invia tutto» salta le bozze con modifiche non salvate. L’avviso scompare quando tutti i campi corrispondono alla versione salvata.",
       "Premi <strong>Invia email</strong> o <strong>Invia testo</strong>, oppure <strong>Pianifica…</strong> per inviarlo più tardi. Si apre il messaggio successivo."
     ],
     "after": [
+      "Premi × accanto a «Non ancora inviati» per rivedere tutte le schede della Posta in uscita.",
+      "Prima di scegliere «Invia tutto», carica gli altri messaggi che vuoi includere. Puoi confermarne fino a 500 alla volta. Nessie salta quelli modificati dopo l’apertura della finestra di conferma.",
       "Sul telefono il messaggio occupa tutto lo schermo, con la firma sotto il testo, e ciò che scrivi si salva da solo. Tocca un indirizzo per mostrare <strong>Cc</strong>. Tocca il testo per la formattazione e gli allegati sopra la tastiera. L’aeroplanino di carta in alto invia il messaggio; se non puoi inviare dal suo indirizzo, ti propone prima i tuoi. <strong>Altro</strong> contiene <strong>Programma…</strong>, <strong>Rimanda all'agente…</strong>, <strong>Registra aperture</strong>, <strong>Cronologia delle versioni</strong>, <strong>Perché questo messaggio</strong> e <strong>Non inviare</strong>.",
       "In Posta in uscita → Inviati, filtra le email per stato. Le conversazioni del contatto mostrano le email respinte e il motivo.",
       "Il monitoraggio delle aperture è attivo. Disattivalo accanto al titolo del messaggio per una singola email o nelle impostazioni dei clienti per tutto il team. Nella posta inviata compare l’ora di caricamento dell’immagine. Le app di posta possono caricarla automaticamente.",

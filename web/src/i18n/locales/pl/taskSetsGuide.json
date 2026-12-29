@@ -26,13 +26,14 @@
     "title": "Utwórz zadanie wsadowe",
     "steps": [
       "Wybierz <strong>Nowe zadanie wsadowe</strong>.",
-      "Podaj <strong>Nazwę</strong> i <strong>Cel</strong>.",
+      "Podaj <strong>Nazwę</strong> i <strong>Cel</strong>. Oba pola są wymagane. Musisz też wybrać model przetwarzający.",
       "W sekcji <strong>Wspólne instrukcje</strong> napisz, co zrobić z każdą pozycją, jak ma wyglądać wynik i jak zapisać, że niczego nie znaleziono.",
       "Wybierz przetwarzającego, wejście, wyjście i, jeśli chcesz, agenta, który przejmie wyniki później.",
       "Wybierz <strong>Utwórz zadanie wsadowe</strong>. Zostaje zapisane jako <strong>Szkic</strong>; nic nie rusza, dopóki go nie uruchomisz."
     ],
     "after": [
-      "Dopóki zadanie wsadowe nie jest skończone, otwórz na jego stronie <strong>Edytuj zadanie wsadowe</strong>, aby je zmienić. Zmiany zapisują się w miarę ich wprowadzania. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest ustalony, gdy zadanie ma już pozycje."
+      "Dopóki zadanie wsadowe nie jest skończone, otwórz na jego stronie <strong>Edytuj zadanie wsadowe</strong>, aby je zmienić. Zmiany zapisują się w miarę ich wprowadzania. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest ustalony, gdy zadanie ma już pozycje. Jeśli wymagane pole jest puste lub kod JSON jest nieprawidłowy, oczekujące zmiany zapiszą się po poprawieniu błędu.",
+      "Podczas zapisywania nie można edytować pól. Jeśli opuścisz stronę, po udanym zapisie znajdziesz wersję roboczą na liście."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Na jego stronie wybierz <strong>Dodaj pozycję</strong>, dopóki zestaw jest jeszcze szkicem.",
       "Napisz <strong>Instrukcje pozycji</strong>. Ustaw <strong>Typ wejścia</strong> na Tekst albo JSON i wypełnij <strong>Dane wejściowe</strong>, jeśli pozycja ich potrzebuje.",
       "Jeśli pozycja opiera się na wcześniejszych, wybierz je w sekcji <strong>Dodaj warunek wstępny</strong>. Ich wyniki zostaną przekazane tej pozycji.",
-      "Wybierz <strong>Dodaj pozycję</strong>. Pozycje działają w kolejności pokazanej na liście."
+      "Wybierz <strong>Dodaj pozycję</strong>. Pozycje działają w kolejności pokazanej na liście. Podczas zapisywania pozycji formularz pozostaje otwarty i nie można go edytować. Jeśli zapis się nie powiedzie, możesz poprawić dane i spróbować ponownie."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Ponów lub pomiń pozycję",
     "steps": [
-      "Otwórz pozycję w tabeli <strong>Pozycje</strong>. Pokazuje status, powód, liczbę prób, wejście i wynik.",
+      "Otwórz pozycję w tabeli <strong>Pozycje</strong>. Pokazuje status, powód, liczbę prób, wejście i wynik. Otwórz wymagany wcześniejszy element, aby sprawdzić wynik. Po zamknięciu wrócisz na tę samą stronę tabeli.",
       "Jeśli pozycja się nie udała albo czeka na warunek wstępny, wybierz <strong>Ponów pozycję</strong> albo <strong>Pomiń pozycję</strong>. Można to zrobić tylko z następną nieukończoną pozycją.",
       "Po pominięciu zadanie zostaje wstrzymane. Wybierz <strong>Wznów zadanie wsadowe</strong>."
     ],

@@ -77,10 +77,12 @@
     "conversations": "Conversations",
     "failedRuns": "Tâches qui ont échoué",
     "helpersStarted": "Assistants lancés",
+    "helpersUnavailable": "Impossible de charger les assistants lancés par cet agent.",
+    "loadingHelpers": "Chargement des assistants…",
     "loadingMessages": "Chargement des messages…",
     "loadingMessagesLabel": "Chargement des messages",
     "messageDetails": "Détails du message (technique)",
-    "messagePageUnavailable": "Cette page de messages n’est plus disponible. Reprenez depuis les plus récents ou réessayez.",
+    "messagePageUnavailable": "Impossible de charger cette page de messages.",
     "noVisibleMessages": "Aucun message visible sur cette page",
     "restartNewest": "Reprendre depuis les plus récents",
     "toolLog": "Journal d'outils (technique)",
@@ -171,10 +173,12 @@
   },
   "errors": {
     "createFailed": "L'agent n'a pas pu être créé.",
+    "levelsLoadFailed": "Impossible de charger les niveaux de modèle.",
     "modelsLoadFailed": "Les modèles IA n'ont pas pu être chargés.",
     "modelsUnconfigured": "Les modèles IA ne sont pas encore configurés sur ce Nessie. Un administrateur les connecte.",
     "modelsUnreachable": "Les modèles d'IA n'ont pas pu être atteints. Réessayez dans un instant.",
     "modelsUnreadable": "Les modèles d'IA n'ont pas pu être lus. Réessayez dans un instant.",
+    "privateModelsLoadFailed": "Impossible de charger vos modèles personnels.",
     "saveFailed": "Les modifications n'ont pas pu être enregistrées."
   },
   "header": {

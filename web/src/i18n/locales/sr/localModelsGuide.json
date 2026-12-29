@@ -114,6 +114,7 @@
     "steps": [
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
       "Otvorite polje za model. Pod <strong>Vaši računari</strong>, izaberite model; model sa servera koji ste dodali nosi ime servera, na primer „Studio GPU · qwen3:8b“. Kucanje u polju pretražuje po bilo kom od ta dva imena.",
+      "Ako Nessie zatraži veličinu prozora konteksta, unesite broj tokena podešen za ovaj model na ovom računaru i izaberite <strong>Sačuvaj kontekst</strong>.",
       "Izbor se čuva sam od sebe."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Ako se pregledač ne otvori, pročitajte crvenu poruku u dijalogu. <strong>Proveri ponovo</strong> zadržava ime koje ste uneli i ponavlja proveru. Ažuriranje računara, veza sa serverom i problem sa nalogom imaju različite poruke.",
       "Veza radi i sa hostovanim Nessie-jem: hostovani Nessie se ne prijavljuje na OpenAI i ne prima vaše ChatGPT akreditive. Vaš računar mora ostati uključen i povezan.",
       "Svaka veza ima sopstvenu prijavu. Odjava uklanja akreditive te veze sa ovog računara. Pozadinski rad ostaje isključen dok ga izričito ne dozvolite.",
-      "Izbor modela važi za vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, sačekajte da završi pa izaberite ponovo. Veza bez izbora modela zadržava postojeće izbore po agentu.",
+      "Izbor modela važi za vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, sačekajte da završi pa izaberite ponovo. Veza bez izbora modela zadržava postojeće izbore po agentu. Ako se izbor ili lista modela promeni, sačekajte da Nessie osveži listu i izaberite ponovo.",
       "Istu kontrolu modela možete naći u <strong>Admin</strong> › <strong>Računari</strong>: otvorite računar i njegove ChatGPT planove. Vaši akreditivi naloga i zahtevi ka OpenAI-ju ostaju na Nessie Computer-u kada promenite model u Nessie-ju."
     ]
   },

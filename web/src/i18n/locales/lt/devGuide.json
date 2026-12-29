@@ -10,7 +10,8 @@
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra septyni puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Seansai</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada <strong>Reikia jūsų</strong> ir <strong>Užduotys vykdomos</strong>, kiekviena užduotis – atskiroje eilutėje. Jūsų T3 Code seansai yra po jų, skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atidarytumėte ar uždarytumėte sąrašą.",
       "„iOS“ ir „Android“ atverkite „Dev“ ir palieskite <strong>Seansai</strong>, esantį po <strong>Mašinos</strong>. Sąrašas ir kiekvienas seansas atrodo taip pat kaip „T3 Code“. Ieškokite arba filtruokite pagal kompiuterį ar projektą, o eilutę braukite arba palaikykite, kad ją sutvarkytumėte. Seanse baigtas darbas suskleidžiamas į vieną eilutę, o įrankių iškvietos lieka paslėptos, kol jas paliečiate. Palieskite modelį po žinute, kad jį pakeistumėte, pažymėtumėte mėgstamus ar nustatytumėte jo parinktis. Mėgstamiems ir parinktims reikia naujausios „Nessie Computer“ versijos. Kol agentas dirba, mygtukas „Siųsti“ jį nukreipia. Palaikykite „Siųsti“, kad žinutė lauktų kito ėjimo.",
-      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę."
+      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę.",
+      "Jei nuoroda į kompiuterį neveikia, grįžkite į įrenginių sąrašą ir pasirinkite kompiuterį ten."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma T3 Code programėlėse šalia kitų kūrėjo gijų ir vadinasi pagal projektą ir darbą, pavyzdžiui, <strong>Svetainė: Pataisyti prisijungimo formą</strong>. Visą užduotį atlieka viena gija: kodą, testus ir pakeitimo peržiūrą. Užduotyje matysite darbinę šaką ir paskutinį kartą naudotą modelį. Nutrūkus ryšiui, tęskite tą patį seansą. Išsiuntus pakeitimus, ankstesnė peržiūra nebegalioja. Kompiuterio savininkas kiekvieną sąrankos užklausą patvirtina atskirai. Skiltyje „Dev“ užduočių pokalbius galima tik skaityti."
     ],
-    "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo.",
+    "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo. Jei žiniatinklyje nepavyksta atnaujinti seanso, prieš atsakydami pasirinkite <strong>Bandyti dar kartą</strong>.",
     "personal": "Atidarykite asmeninį seansą per Dev → Darbas → T3 seansai. Kol jis vyksta, įtraukite pranešimą į kito ėjimo eilę arba nukreipkite dabartinį ėjimą. Jei paleidimas nutrūksta, pakartokite tą pačią užklausą. Neprisijungę galite skaityti išsaugotą istoriją. Atkūrę ryšį atnaujinkite sąrašą."
   },
   "work": {
     "title": "Pamatykite, kurios užduotys kuriamos",
     "intro": "<strong>Darbas</strong> išvardija užduotis, kurias kuria agentai; pirmiausia – tas, kurioms reikia jūsų.",
     "steps": [
-      "Atidarykite <strong>Dev → Darbas</strong>. Pasirinkta <strong>Vykdoma</strong>. Pasirinkite <strong>Baigta</strong>, kad matytumėte užduotis, kurių kūrimas baigtas.",
+      "Atidarykite <strong>Dev → Darbas</strong>. Pasirinkta <strong>Vykdoma</strong>. Pasirinkite <strong>Baigta</strong>, kad matytumėte užduotis, kurių kūrimas baigtas. Šias užduotis galite atidaryti net tada, kai neprijungtas nė vienas kompiuteris.",
       "Perskaitykite kiekvieną eilutę: užduoties raktą, projektą ir pavadinimą; jos <strong>Etapą</strong> ir po juo – kodėl ji jame; kas <strong>Dirba su ja</strong>, seansų skaičių ir mašiną; taip pat <strong>Pull request</strong> su patikrų būsena.",
       "Žiūrėkite meniu <strong>Reikia jūsų</strong> arba etapą <strong>Reikia jūsų</strong> sąraše. Tos užduotys laukia atsakymo, kurį galite duoti tik jūs.",
       "Atidarykite eilutę, kad matytumėte tos užduoties kūrimą."
     ],
-    "allSessions": "Po užduočių sąrašu <strong>T3 Sessions</strong> rodo visus jūsų T3 Code seansus iš kiekvieno kompiuterio, kuris juos rodo; kiekvienoje eilutėje – kompiuteris, projekto ženkliukas, būsenos spalva, PR skaičius ir modelio piktograma. Kai kompiuteris neprisijungęs, jo paskutinis sąrašas lieka čia.",
+    "allSessions": "Po užduočių sąrašu <strong>T3 Sessions</strong> rodo visus jūsų T3 Code seansus iš kiekvieno kompiuterio, kuris juos rodo; kiekvienoje eilutėje – kompiuteris, projekto ženkliukas, būsenos spalva, PR skaičius ir modelio piktograma. Kai kompiuteris neprisijungęs, jo paskutinis sąrašas lieka čia. Jei žiniatinklyje nepavyksta įkelti seansų sąrašo, pasirinkite „Bandyti dar kartą“. Jau įkelti seansai lieka matomi. Įrašytus T3 seansų sąrašus galima tik skaityti, kol juos pavyks atnaujinti.",
     "figure": {
       "alt": "Dev puslapis Darbas: užduočių sąrašas su etapu, su jomis dirbančiu agentu ir seansais bei pull request. Dvi viršutinės užduotys pažymėtos Reikia jūsų.",
       "caption": "Darbas išvardija kuriamas užduotis. Tos, kurioms reikia jūsų, yra pirmos."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Nustatykite, kada ir kiek mašina dirba",
-    "intro": "Atidarykite mašiną iš puslapio <strong>Mašinos</strong> ir pasirinkite skirtuką <strong>Prieinamumas</strong>. Pakeitimai išsaugomi iš karto.",
+    "intro": "Atidarykite mašiną iš puslapio <strong>Mašinos</strong> ir pasirinkite skirtuką <strong>Prieinamumas</strong>. Pakeitimai išsaugomi iš karto. Jei žiniatinklyje nepavyksta įkelti nuostatų, tame pačiame skirtuke pasirinkite <strong>Bandyti dar kartą</strong>. Kitus nustatymus galite išsaugoti net nebaigę įvesti valandų. Jei tuo metu išjungsite seansus ar komponavimus, liks paskutinis išsaugotas tvarkaraštis. Tik skaitymo režimu matysite išsaugotus nustatymus.",
     "steps": [
       "Skiltyje <strong>Kokia tai mašina</strong> pasirinkite <strong>Asmeninis kompiuteris</strong> (pirmiausia savininko darbas) arba <strong>Komandos mašina</strong> (skirta komandos darbui; užduotys pirmiausia keliauja čia).",
       "Skiltyje <strong>Kodavimo seansai</strong> jungiklis <strong>Agentai čia gali dirbti su užduotimis</strong> įjungia arba išjungia darbą su užduotimis.",
       "Skiltyje <strong>Kada</strong> pasirinkite <strong>Bet kada</strong>, <strong>Tik šiomis valandomis</strong> arba <strong>Ne šiomis valandomis</strong>, tada pažymėkite dienas ir nustatykite kiekvienos dienos laiką bei <strong>Laiko juostą</strong>. Jei darbo kompiuterį norite naudoti naktimis ir savaitgaliais, pasirinkite <strong>Ne šiomis valandomis</strong> ir įveskite savo darbo valandas. „Android“ įrenginyje ieškokite laiko juostos pagal miestą.",
-      "Skiltyje <strong>Kiek vienu metu</strong> nustatykite <strong>Seansų vienu metu</strong>: daugiausia kodavimo seansų, kurie gali kartu veikti mašinoje, įskaitant pagalbinius.",
+      "Skiltyje <strong>Kiek vienu metu</strong> nustatykite <strong>Seansų vienu metu</strong>: daugiausia kodavimo seansų, kurie gali kartu veikti mašinoje, įskaitant pagalbinius. Įveskite sveikąjį skaičių nuo 1 iki 64. Žiniatinklio versijoje kiti nustatymai išsaugomi ir tada, kai taisote šį skaičių.",
       "Asmeniniame kompiuteryje įjunkite <strong>Paskolinti komandai</strong>, kad komandos užduotys galėtų jame veikti anksčiau nurodytomis valandomis.",
       "Skiltyje <strong>Komponavimai</strong> jungiklis <strong>Šioje mašinoje leidžiami komponavimai</strong> ir jo valandos lemia, ar komandos komponavimai ir testai gali ten veikti."
     ],
@@ -128,7 +129,7 @@
     "intro": "Naudokite, kai mašina turi sustoti dabar: jums jos reikia, kažkas negerai arba ją ketinama perkelti.",
     "steps": [
       "Atidarykite mašiną iš puslapio <strong>Mašinos</strong>.",
-      "Viršuje spauskite <strong>Pristabdyti visą darbą</strong> ir pasirinkite <strong>1 valandai</strong>, <strong>Iki rytojaus 08:00</strong> arba <strong>Kol tęsiu</strong>.",
+      "Viršuje spauskite <strong>Pristabdyti visą darbą</strong> ir pasirinkite <strong>1 valandai</strong>, <strong>Iki rytojaus 08:00</strong> arba <strong>Kol tęsiu</strong>. Vienos valandos pauzė trunka 60 minučių net ir persukant laikrodžius. Rytojaus 08:00 nustatoma pagal jūsų įrenginio vietos laiką.",
       "Vykdomi žingsniai sustabdomi. Seansai ir jų aplankai išsaugomi. Puslapis parodo, kas ir iki kada pristabdė mašiną, pavyzdžiui, „Marta pristabdė visą darbą šioje mašinoje iki 2026-12-07 11:00.“, mašina puslapyje Mašinos rodoma kaip <strong>Pristabdyta</strong>, o jos užduotys puslapyje Darbas – kaip <strong>Pristabdyta</strong>.",
       "Norėdami vėl pradėti, spauskite <strong>Tęsti darbą</strong>. Laikina pauzė baigiasi ir pati."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Pasirinkite agentų pageidaujamus modelius ir pastangų lygius",
-    "intro": "Atidarykite <strong>Dev → Modelių nuostatos</strong> — arba paspauskite <strong>Modelių nuostatos</strong> puslapių <strong>Darbas</strong> ar <strong>Įrenginiai</strong> viršuje — kad nustatytumėte, kokį modelį ir pastangų lygį komandos kūrimo agentai renkasi kiekvienai užduočiai. Pakeitimai išsaugomi automatiškai. Laikykite lentelę pradinėmis gairėmis: agentai gali nuo jos nukrypti, kai to reikalauja užduoties rizika, galimybės arba naujesnis pasiekiamas modelis.",
+    "intro": "Atidarykite <strong>Dev → Modelių nuostatos</strong> — arba paspauskite <strong>Modelių nuostatos</strong> puslapių <strong>Darbas</strong> ar <strong>Įrenginiai</strong> viršuje — kad nustatytumėte, kokį modelį ir pastangų lygį komandos kūrimo agentai renkasi kiekvienai užduočiai. Pakeitimai išsaugomi automatiškai. Laikykite lentelę pradinėmis gairėmis: agentai gali nuo jos nukrypti, kai to reikalauja užduoties rizika, galimybės arba naujesnis pasiekiamas modelis. Jei nuostatų įkelti nepavyksta, pasirinkite „Bandyti dar kartą“, kad jų užklaustumėte iš naujo. Žiniatinklio versijoje galite atšaukti eilutės pašalinimą, kol pakeitimas dar įrašomas. Jei įrašyti nepavyksta, pasirinkus „Bandyti dar kartą“ siunčiami naujausi jūsų pakeitimai.",
     "steps": [
       "Viršuje esančioje skiltyje <strong>Galimi modeliai</strong> matysite prijungtų kompiuterių ir vietinių serverių pranešamus modelius bei tikslius jų pastangų lygius.",
       "Surikiuokite lentelę <strong>Prioritetas</strong> vilkdami eilutes arba mygtukais aukštyn/žemyn. Esant vienodam tinkamumui laimi aukštesnė eilutė.",
@@ -407,17 +408,17 @@
       "Pasirinkite <strong>Atnaujinti</strong>, kad patikrinimai būtų perskaityti iš naujo."
     ],
     "after": [
-      "Saugyklų pasirinkimas, riba ir rikiavimas išsaugomi įrenginyje, kurį naudojate. Jei kai kurių rezultatų nepavyko perskaityti, puslapis sako, kad sąrašas gali būti neišsamus, ir jų nerodo kaip sėkmingų."
+      "Saugyklų pasirinkimas, riba ir rikiavimas išsaugomi įrenginyje, kurį naudojate. Jei kai kurių rezultatų nepavyko perskaityti, puslapis sako, kad sąrašas gali būti neišsamus, ir jų nerodo kaip sėkmingų. Jei saugyklų paieška nepavyksta arba rezultatai neišsamūs, bandykite dar kartą. Pasirinkimai išliks."
     ]
   },
   "t3Permissions": {
     "title": "Leiskite T3 veikti kompiuteryje ir perkelkite T3 istoriją",
     "text": [
-      "Šie žingsniai skirti Windows kompiuteriams, iš kompiuterio skirtuko <strong>Sessions</strong>. Užklausos ateina iš Nessie Computer tame kompiuteryje, todėl nieko nesimato, kol ji nepasiūlo užklausos."
+      "Šie žingsniai skirti Windows kompiuteriams, iš kompiuterio skirtuko <strong>Sessions</strong>. Užklausos ateina iš Nessie Computer tame kompiuteryje, todėl nieko nesimato, kol ji nepasiūlo užklausos. Prašymui patvirtinti ir jam pritarti turite penkias minutes. Atšauktas leidimas iš karto nustoja galioti, net jei pradinis galiojimo terminas baigiasi vėliau."
     ],
     "steps": [
       "Atidarykite kompiuterį, pasirinkite <strong>Sessions</strong> ir pasirinkite <strong>T3 vykdymo leidimas</strong>.",
-      "Skiltyje <strong>Leisti T3 veikti šiame kompiuteryje</strong> prie pasiekiamos užklausos pasirinkite <strong>Peržiūrėti užklausą</strong>.",
+      "Atverkite leidimą ir patikrinkite, ar jis patvirtintas, nebegalioja ar panaikintas. Norėdami išeiti iš būsenos rodinio, pasirinkite <strong>Uždaryti</strong>. Jei užklausa nauja, pasirinkite <strong>Peržiūrėti užklausą</strong>.",
       "Kompiuteryje patvirtinkite užklausą apsaugotame Nessie Computer dialoge, tada atnaujinkite puslapį.",
       "Įveskite prisijungimo kodą ir pasirinkite <strong>Patvirtinti šiai komandai</strong>. Leidimas galioja iki 24 valandų. <strong>Panaikinti leidimą</strong> jį nutraukia, bet neatšaukia jau atliktų darbų.",
       "Norėdami perkelti ankstesnius T3 seansus, kompiuterio savininkas pasirenka <strong>Importuoti T3 istoriją</strong>, tada <strong>Prašyti leidimo</strong> šaltiniui, kurį kompiuteris siūlo, tada <strong>Peržiūrėti leidimą</strong> ir patvirtina prisijungimo kodu. Po to išsiųskite užklausą <strong>Importuoti išsaugotą T3 istoriją</strong> ir patvirtinkite ją Nessie Computer."

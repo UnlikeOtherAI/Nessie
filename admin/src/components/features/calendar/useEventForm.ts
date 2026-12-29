@@ -59,7 +59,7 @@ export const useEventForm = ({ teamId, start, detail }: {
   const range = useMemo(() => ({
     from: addDays(new Date(first), -1).toISOString(), to: addDays(new Date(first), 3).toISOString(),
   }), [first])
-  const around = useCalendarSchedule(teamId, range.from, range.to).data
+  const around = useCalendarSchedule(teamId, range.from, range.to, { keepPrevious: true }).data
   // Who, which crews and which vehicles there are does not depend on the day, so none of it waits for that day.
   const setup = usePlanningSetup(teamId).data
   const data = around ?? setup
@@ -115,15 +115,26 @@ export const useEventForm = ({ teamId, start, detail }: {
   }
 
   const pending = create.isPending || change.isPending || places.create.isPending
+  const canKeepPlace = detail?.event.leg !== 'there' && keepsPlace(form) && (data?.canPlan ?? false)
+  // The place can be saved before the schedule refresh reaches the selector.
+  const kept = places.create.data
+  const schedule = data && kept && kept.id === form.placeId && !data.places.some(place => place.id === kept.id)
+    ? { ...data, places: [...data.places, kept] } : data
   /** Save it; the id of the event when it was, null when something has to be put right first. */
   const save = async (as: 'draft' | 'published'): Promise<string | null> => {
-    const checked = detail ? patchOf(before, form, { personal, scope, publish: as === 'published' && detail.event.draft === true })
+    const checked = detail ? patchOf(before, form, {
+      personal, scope, publish: as === 'published' && detail.event.draft === true && !detail.event.shiftId,
+    })
       : writeOf(form, { personal, draft: as === 'draft' })
     if ('problem' in checked) { setProblem(checked.problem); return null }
     try {
       let placeId = ''
-      if (keepPlace && keepsPlace(form)) {
+      if (keepPlace && canKeepPlace) {
         placeId = (await places.create.mutateAsync({ name: form.location.trim().slice(0, 120) })).id
+        // A retry after an event refusal must reuse the place that was already saved.
+        setForm(current => current.placeId || current.location !== form.location
+          ? current : { ...current, placeId, location: '' })
+        setKeepPlace(false)
       }
       const at = placeId ? { placeId, location: '' } : {}
       if ('event' in checked) {
@@ -143,7 +154,7 @@ export const useEventForm = ({ teamId, start, detail }: {
   return {
     form, set, setKind, setCalendar, setCrew, scope, setScope, keepPlace, setKeepPlace,
     problem, pending, save, checks, personal,
-    schedule: data, changeable, own, canKeepPlace: keepsPlace(form) && (data?.canPlan ?? false),
+    schedule, changeable, own, canKeepPlace,
     dirty: detail ? JSON.stringify(form) !== JSON.stringify(before) : true,
   }
 }

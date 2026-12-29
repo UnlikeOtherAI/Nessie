@@ -56,12 +56,13 @@
       "Omandiõiguse deklaratsioon seob Xero organisatsiooni müügikirjed ühe Nessie meeskonnaga. See ei anna kellelegi õigust neid kirjeid lugeda ega muuta ning agendid ei vaja seda Xero tööriistade kasutamiseks. Sul peab olema meeskonna jaoks Finance'i raamatute õigus Vaata ja Admin; kui sul neid pole, pakub leht <strong>Juurdepääsureeglid</strong>."
     ],
     "steps": [
-      "Ava <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong> ja vali jaotises <strong>Raamatute omandiõigus</strong> <strong>Ühendus</strong>.",
+      "Ava <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong> ja vali jaotises <strong>Raamatute omandiõigus</strong> <strong>Ühendus</strong>. Kui lingis määratud ühendus pole saadaval, vali teine. Kui tiimi kontrollimine nurjub, proovi uuesti.",
       "Vali <strong>Vaata omandiõigus üle</strong> ja kontrolli meeskonda, Xero raamatuid ja ühendust.",
       "Märgi <strong>Kinnitan, et kõik asjakohased müügikirjed nendes Xero raamatutes kuuluvad sellele Nessie meeskonnale.</strong> Vali <strong>Salvesta deklaratsioon</strong>, seejärel <strong>Kinnita omandiõigus</strong>."
     ],
     "after": [
-      "Ühes Nessie paigalduses saab sama Xero raamatut hoida ainult üks Nessie meeskond. <strong>Tühista deklaratsioon</strong> lõpetab selle; ajalugu säilib."
+      "Ühes Nessie paigalduses saab sama Xero raamatut hoida ainult üks Nessie meeskond. <strong>Tühista deklaratsioon</strong> lõpetab selle; ajalugu säilib.",
+      "Kui deklaratsioon muutub, sulgub kinnitusaken. Enne uuesti proovimist vaadake praegune deklaratsioon üle."
     ]
   },
   "cfo": {

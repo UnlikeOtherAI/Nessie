@@ -17,7 +17,7 @@ import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
-import { addUserChannelMembership, upsertChannel } from './channel-cache'
+import { addUserChannelMembership, cacheSavedChannelMute, upsertChannel } from './channel-cache'
 import { cacheDirectoryChannel, refreshDirectoryRecord } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) =>
@@ -203,8 +203,10 @@ export const useJoinChannel = () => {
 
 export const useSetChannelMute = () =>
   useApiMutation<{ muted: boolean }, SetChannelMuteRequest & { channelId: string }>({
-    invalidate: [channelKeys.all],
-    mutationFn: (api, { channelId, muted }) => api.patch(`/api/v1/messaging/channels/${channelId}/notifications`, { muted }),
+    mutationFn: (api, { channelId, muted }) =>
+      api.patch(`/api/v1/messaging/channels/${channelId}/notifications`, { muted }),
+    onSuccess: ({ muted }, { channelId }, { queryClient }) =>
+      cacheSavedChannelMute(queryClient, channelId, muted),
   })
 
 const patchConversationStart = (

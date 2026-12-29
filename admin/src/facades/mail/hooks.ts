@@ -348,6 +348,17 @@ export const useConnectedMailUndo = (address: MailAddress | null) =>
       }
       return api.post<{ state: string }>(`/api/v1/comms/gmail/drafts/${encodeURIComponent(draftId)}/undo`, {})
     },
+    onSuccess: async (_result, target, { queryClient }) => {
+      if (address?.source !== 'gmail') return
+      const id = typeof target === 'string' ? target : target.draftId ?? target.actionId
+      if (!id) return
+      const queryKey = gmailKeys.draftStatus(id)
+      // An earlier poll must not put the cancelled send back on screen. Reset
+      // the content too: a failed refetch otherwise retains the pre-send body.
+      await queryClient.cancelQueries({ exact: true, queryKey })
+      void queryClient.resetQueries({ exact: true, queryKey: gmailKeys.draft(id) })
+      queryClient.setQueryData<GmailDraftActionStatus>(queryKey, { id, sendAfter: null, state: 'draft' })
+    },
   })
 
 export * from './inbox-hooks'

@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Nyhedsbrev</strong> har fire rækker: <strong>Kampagner</strong>, <strong>Resultater</strong>, <strong>Tilmeldingsformularer</strong> og <strong>Indstillinger</strong>.",
       "Færdige designs åbnes fra <strong>Ny kampagne</strong> › <strong>Start fra</strong> › <strong>Designs</strong>, og fra <strong>Skriv mailen</strong> på en kladde, der endnu ikke har en mail.",
-      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformularer</strong> rummer de formularer, folk skriver til dig igennem.",
-      "Åbn en kontaktliste, og tryk på <strong>Send et nyhedsbrev til denne liste</strong> eller <strong>Tilmeldingsformular til denne liste</strong>, så er listen allerede valgt."
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformularer</strong> rummer de formularer, folk skriver til dig igennem. Hvis du har åbnet en formular eller en kampagne fra listen, kommer du tilbage til listen med tilbageknappen øverst.",
+      "Åbn en kontaktliste, og tryk på <strong>Send et nyhedsbrev til denne liste</strong> eller <strong>Tilmeldingsformular til denne liste</strong>, så er listen allerede valgt. Hvis kontaktlisterne ikke indlæses, kan du prøve igen uden at lukke vinduet. Det indtastede navn bliver stående."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Tryk på <strong>Brug dette design</strong>. Tilbage i kampagnen trykker du på <strong>Opret kampagne</strong> eller <strong>Åbn editoren</strong>."
     ],
     "after": [
-      "Designet bliver kampagnens mail med de farver, skrifttyper og billeder, du valgte. Det medbringer også en emnelinje og forhåndsvisningstekst, som du ændrer på kampagnesiden; på en kladde udfylder det kun dem, du ikke har skrevet. Vil du vælge igen, før du opretter kampagnen, tryk på <strong>Vælg et andet design</strong>."
+      "Designet bliver kampagnens mail med de farver, skrifttyper og billeder, du valgte. Det medbringer også en emnelinje og forhåndsvisningstekst, som du ændrer på kampagnesiden; på en kladde udfylder det kun dem, du ikke har skrevet. Vil du vælge igen, før du opretter kampagnen, tryk på <strong>Vælg et andet design</strong>.",
+      "Vælg en tidligere kampagne for at genbruge en mail. Hvis du starter med et design, skal du vente med at redigere, til Nessie har gemt emnet og forhåndsvisningsteksten."
     ],
     "figure": {
       "alt": "Designs-vinduet med Mad og drikke valgt i rækken af brancher og fire nyhedsbrevsdesigns vist med cafébilleder.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Din branche</strong>: designs vises med denne branches billeder, indtil du bruger dine egne.",
-      "<strong>Dine sider</strong>: dit websted, din mailadresse og dine sociale sider. Ikonerne for sociale medier i hvert design fører hertil. Tryk på <strong>Tilføj en side</strong> for hver.",
+      "<strong>Dine sider</strong>: dit websted, din mailadresse og dine sociale sider. Ikonerne for sociale medier i hvert design fører hertil. Tryk på <strong>Tilføj en side</strong> for hver. På nettet ændrer en ufuldstændig adresse ikke det gemte link. Brug knappen til at fjerne linket, hvis du vil slette det.",
       "<strong>Dine billeder</strong>: dit eget billede til hvert sted i et design, f.eks. en hovedscene, et banner eller en person. Et tomt sted viser et billede fra din branche. Dine billeder kommer fra billedmappen, så vælg den mappe først under <strong>Indstillinger</strong> › <strong>Billeder</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Giv den et <strong>Navn</strong> til dit team, vælg hvem der skal <strong>Sendes til</strong>, og under <strong>Start fra</strong> vælger du et design, et layout, en af dine skabeloner eller en tidligere kampagne. Tryk på <strong>Opret kampagne</strong>.",
       "Kampagnesiden viser, hvad der stadig mangler under <strong>Tjek før afsendelse</strong>. Vælg <strong>Fra</strong>-adressen, udfyld afsenderens <strong>Navn</strong> ved siden af, og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>. <strong>Send…</strong> er utilgængelig, indtil navnet er udfyldt.",
       "Tryk på <strong>Skriv mailen</strong>. Editoren åbner.",
-      "Tilføj blokke fra listen til venstre og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage.",
-      "Tryk på <strong>Send en test til min indbakke</strong>, og læs den, som en modtager vil.",
+      "Tilføj blokke fra listen til venstre og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage. Hvis ændringerne ikke kan gemmes, forbliver editoren åben, så du kan prøve igen.",
+      "Vent på, at ændringerne bliver gemt, før du sender en testmail, sender nyhedsbrevet eller planlægger udsendelsen. Hvis ændringerne ikke bliver gemt, kan du prøve igen eller fortryde redigeringen. Tryk på <strong>Send en test til min indbakke</strong>, og læs den, som en modtager vil.",
       "Tryk på <strong>Send…</strong>. Nessie læser listen og fortæller dig, hvem der er udeladt, og hvorfor. Tryk på <strong>Send til … personer</strong>, eller brug <strong>Planlæg…</strong> til at vælge et tidspunkt."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Se hvordan en kampagne gik",
     "text": [
       "Åbn en afsendt kampagne. <strong>Oversigt</strong> viser, hvor mange der åbnede, klikkede, afmeldte sig og fik bounce, hver sammenlignet med dit gennemsnit, de første 24 timer, hvilke links der blev klikket på, og hvorfor folk forlod. <strong>Modtagere</strong> lister hver person og hvad de gjorde, og <strong>Vis</strong> indsnævrer den til fx alle, der ikke åbnede.",
-      "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger.",
-      "Fold en modtager ud for at se leveringsoplysningerne eller åbne kontaktkortet.",
+      "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger. Kampagner med den højeste andel af åbnede mails blandt de leverede vises først. Alle kampagner med leverede mails vægter lige i gennemsnittet.",
+      "Fold en modtager ud for at se leveringsoplysningerne eller åbne kontaktkortet. På nettet forsvinder de tidligere resultater, så snart du starter en ny søgning eller ændrer et filter.",
       "Åbn en planlagt kampagne for at kontrollere modtagerne og sende dig selv en testmail. Åbn en genudsendelse fra den oprindelige rapport for at se, hvem der følger op."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster."
     ],
     "after": [
-      "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen.",
+      "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen. Hvis bekræftelseslinket udløber, kan besøgende vælge formularens titel for at åbne den igen, så længe den tager imod svar.",
       "Fold en blokeret tilmelding ud for at se årsagen."
     ]
   },
@@ -193,7 +194,7 @@
       "Brug <strong>Hvor ofte</strong> til at vælge individuelle underretninger eller en oversigt. For en besked i Nessie skal du bruge <strong>Besked fra</strong> til at vælge din personlige assistent eller en anden agent, du kan chatte med i dette team."
     ],
     "after": [
-      "Hvis den valgte agent bliver utilgængelig, skal du vælge en tilgængelig agent for at genoptage beskeder. Mailunderretninger venter på en forbundet teampostkasse og genoptages automatisk, når en er tilgængelig."
+      "Hvis den valgte agent ikke længere er tilgængelig, kan du vælge en anden for at få beskeder igen. Du kan også skifte til e-mail eller slå beskederne fra uden at vælge en ny agent. Du får automatisk e-mails igen, når en tilknyttet teampostkasse er tilgængelig."
     ]
   },
   "contact": {

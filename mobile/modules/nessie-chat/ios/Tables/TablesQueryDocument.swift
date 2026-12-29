@@ -13,6 +13,10 @@ enum TableQueryLimit {
   static let sorts = 3
   static let groups = 3
   static let searchLength = 200
+  static let inValues = 100
+  static let booleanItems = 16
+  static let predicateNodes = 64
+  static let documentBytes = 32 * 1024
   /// The most rows one write by filter may change (`maxRowsPerFilterWrite`).
   static let filterWrite = 50_000
 }
@@ -208,8 +212,8 @@ struct TableQueryParts: Hashable {
   /// Fewer rows than the table's are shown: a filter or a search narrows them.
   var isNarrowed: Bool { conditionCount > 0 || !trimmedSearch.isEmpty }
 
-  /// A filter, a sort or a summary is on: Export these rows is offered.
-  var isRefined: Bool { conditionCount > 0 || !order.isEmpty || summary != nil }
+  /// A sort or hidden column changes the file even when every row matches.
+  var offersViewExport: Bool { isNarrowed || !order.isEmpty || summary != nil || !hidden.isEmpty }
 
   /// The search as the document carries it: trimmed, and no longer than the limit.
   var trimmedSearch: String {
@@ -247,6 +251,25 @@ func tableQueryDocument(tableKey: String, parts: TableQueryParts, liveKeys: [Str
   return .records(TableRecordsQuery(
     from: tableKey, select: hidden.isEmpty || shown.isEmpty ? nil : shown, filter: parts.filter,
     search: search.isEmpty ? nil : search, order: parts.order, take: TableQueryLimit.pageRows, cursor: nil))
+}
+
+/// Only a different tab or a change to what it shows replaces a draft.
+struct TableViewSource: Equatable {
+  let id: String?
+  let parts: TableQueryParts
+
+  init(_ view: TableView?) {
+    id = view?.id
+    parts = tablePartsFromView(view)
+  }
+}
+
+/// Save the current search with the query. Column visibility belongs to the layout.
+func tableViewQuery(tableKey: String, parts: TableQueryParts, search: String) -> TableQueryDocument {
+  var saved = parts
+  saved.hidden = []
+  saved.search = search
+  return tableQueryDocument(tableKey: tableKey, parts: saved, liveKeys: [])
 }
 
 /// Whether two sets of parts show the same thing (`sameTableQueryParts`).

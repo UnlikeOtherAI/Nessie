@@ -384,6 +384,9 @@
     "scenario": "Predefinito",
     "question": "Approvare questa revisione?",
     "reason": "Esamina gli impedimenti rimanenti.",
+    "condition": "Condizione {{number}}",
+    "conditionOutcome": "Risultato della condizione {{number}}",
+    "removeCondition": "Rimuovi condizione {{number}}",
     "jmes": "Condizione JMESPath",
     "installation": "Installazione {{number}}",
     "revoked": "Revocata",
@@ -399,6 +402,7 @@
     "destinationHealth": "Collega la chat del progetto o un assistente personale e riprova.",
     "recover": "Riprendi per verificare l’operazione originale o annulla l’esecuzione.",
     "selected": "Colonna selezionata",
+    "saveBeforePublish": "Salva le modifiche prima di pubblicare questo workflow.",
     "retryHint": "Verifica le impostazioni del passaggio e riprova."
   },
   "v2": {

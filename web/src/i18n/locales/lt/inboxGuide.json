@@ -43,7 +43,7 @@
       "Kai atidarote laišką, „Nessie“ pažymi jį kaip perskaitytą. Jei pažymėti nepavyksta, laišką vis tiek galite skaityti.",
       "Dėžutės rodyklė atveria aplankus: <strong>Gautieji</strong>, <strong>Pažymėti</strong>, <strong>Juodraščiai</strong>, <strong>Išsiųsti</strong>, <strong>Archyvas</strong>, <strong>Šlamštas</strong>, <strong>Šiukšlinė</strong> ir jūsų aplankus ar etiketes. Jūsų išsiųsti laiškai be atsakymo lieka aplanke Išsiųsti, kol kas nors atrašo.",
       "Rodykite <strong>Visus</strong>, <strong>Neskaitytus</strong>, <strong>Pažymėtus</strong> arba <strong>Failus</strong>. Paiešką susiaurinkite su <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> arba <code>since:2026-01-31</code>.",
-      "Pasirinkite kelis pokalbius, kad kartu pažymėtumėte skaitytais, vėliavėle, archyvuotumėte, perkeltumėte ar išmestumėte."
+      "Pasirinkite kelis pokalbius, kad kartu pažymėtumėte skaitytais, vėliavėle, archyvuotumėte, perkeltumėte ar išmestumėte. Kaskart perkeldami laiškus pasirinkite aplanką. Jei aplankų nepavyksta įkelti, bandykite dar kartą tame pačiame lange."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Nessie pokalbių pasivijimas",
     "items": [
-      "<strong>Gijos</strong> rodo jūsų sekamas atsakymų gijas. Punktas lieka meniu, net kai neskaitytų nėra.",
+      "<strong>Gijos</strong> rodo jūsų sekamas atsakymų gijas. Punktas lieka meniu, net kai neskaitytų nėra. Nauji pranešimai nenutraukia redagavimo. Jei sąrašo įkelti nepavyksta, galite bandyti dar kartą. Žiniatinklyje ištuštėjus paskutiniam neskaitytų gijų puslapiui grįžtate į pirmąjį puslapį.",
       "Eilutė atsiranda kiekvienam projektui su neskaitytomis žinutėmis ir <strong>Tiesioginiams</strong> bei <strong>Bendriems</strong> kanalams. Ji dingsta viską perskaičius.",
-      "Atverkite eilutę ir matysite neskaitytus pokalbius šalia skaitomo, nuo pirmos neskaitytos žinutės. Atsakykite ten pat.",
+      "Kompiuteryje pasirinkite kanalą su neskaitytomis žinutėmis, kad pamatytumėte naujausios žinutės peržiūrą. Peržiūra užsiveria, kai pažymite kanalą kaip perskaitytą arba paslepiate jį filtru.",
       "Dešiniuoju spustelėjimu ar ilgu palietimu eilutę pažymėkite skaityta."
     ]
   },
   "compose": {
     "title": "Rašymas ir siuntimas",
     "steps": [
-      "Pasirinkite <strong>Naujas laiškas</strong> arba prie žinutės <strong>Atsakyti</strong>, <strong>Atsakyti visiems</strong> ar <strong>Persiųsti</strong>.",
+      "Pasirinkite <strong>Naujas laiškas</strong> arba prie žinutės <strong>Atsakyti</strong>, <strong>Atsakyti visiems</strong> ar <strong>Persiųsti</strong>. Norėdami pakeisti agento parengtą laišką, pasirinkite <strong>Redaguoti</strong>. Išvalyti gavėjų laukai lieka tušti. Jei nepavyksta įkelti pradinio laiško, prieš atsakydami ar persiųsdami jį bandykite dar kartą.",
       "Patikrinkite <strong>Nuo</strong>, pridėkite gavėjus ir rašykite. Galite formatuoti, įterpti paveikslėlius ir parašą arba diktuoti.",
       "Failą pridėkite nutempdami, pasirinkdami įrenginyje arba per <strong>Pridėti iš Nessie dokumentų</strong>. Prisekite kopiją arba įterpkite nuorodą į dokumentą.",
-      "Paspauskite <strong>Siųsti</strong>. Turite 15 sekundžių paspausti <strong>Anuliuoti</strong>, ir juodraštis sugrįš."
+      "Paspauskite <strong>Siųsti</strong>. Turite 15 sekundžių paspausti <strong>Anuliuoti</strong>, ir juodraštis sugrįš. Jei „Gmail“ juodraštis neatsidaro, bandykite jį įkelti dar kartą. Laiškas nebus išsiųstas."
     ]
   },
   "files": {

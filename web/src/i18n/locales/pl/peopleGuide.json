@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Osoby</strong> → <strong>Przegląd</strong> w sekcji <strong>Osoby i organizacja</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
       ],
       "after": [
-        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie."
+        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie. Jeśli Nessie nie może wczytać Twoich uprawnień w organizacji lub listy zespołów, wybierz Spróbuj ponownie."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Jeśli <strong>Automatic team access after sign-in</strong> pojawia się w <strong>Admin</strong> → <strong>People</strong>, możesz użyć zweryfikowanej domeny firmowej e-mail, aby dodać ludzi do zespołów po zalogowaniu."
       ],
       "steps": [
-        "Jako administrator organizacji, naciśnij <strong>Add a domain</strong> i wprowadź domenę, którą Twoja organizacja kontroluje.",
+        "Jako administrator organizacji wpisz zarządzaną przez nią domenę poczty elektronicznej, na przykład example.com. Wybierz <strong>Dodaj domenę</strong>.",
         "Dodaj do swojej DNS rekord TXT, który daje Ci Nessie. Naciśnij <strong>Sprawdź DNS teraz</strong>, a następnie sprawdź ponownie co najmniej po dziesięciu minutach.",
-        "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>."
+        "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>. Jeśli po zmianie wybranych zespołów okno potwierdzenia się zamknie, sprawdź zespoły i spróbuj ponownie."
       ],
       "after": [
         "Osoby dołączają jako członkowie wybranych zespołów. Istniejący członkowie, którzy pasują, są dodawane w tle, gdy włączasz to. Wstrzymanie reguły zatrzymuje dodawanie nowych osób. Osoby, które już dołączyły, zachowują dostęp."
@@ -111,7 +111,7 @@
       "steps": [
         "Otwórz projekt, potem <strong>Ustawienia</strong> → <strong>Osoby</strong>, i naciśnij <strong>Zaproś gościa</strong>. Albo w <strong>Administracja</strong> → <strong>Osoby</strong> naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś gościa</strong>.",
         "Wpisz jego adres e-mail i, jeśli chcesz, imię.",
-        "Zaznacz projekty, w których będzie pracować, i naciśnij <strong>Wyślij zaproszenie</strong>."
+        "Jeśli lista się nie wczyta, spróbuj ponownie i przed wysłaniem zaproszenia sprawdź, które projekty są nadal zaznaczone. Zaznacz projekty, w których będzie pracować, i naciśnij <strong>Wyślij zaproszenie</strong>."
       ],
       "after": [
         "Gość widzi otwarte kanały projektu i prywatne kanały, do których zostanie dodany. Aby coś przed nim ukryć, ustaw kanał lub przestrzeń dokumentów jako prywatne i go nie dodawaj.",
@@ -137,7 +137,7 @@
       "title": "Wybierz właściwy poziom dostępu",
       "text": [
         "W sekcji Administracja → Osoby wybierz domyślnie dostępne sekcje zespołu. Otwórz profil osoby, aby zezwolić jej na dostęp do sekcji lub go odmówić. Ustawienia domyślne obejmują też nowych członków. Dokumenty i kanały są zawsze dostępne. Finanse mają odrębne uprawnienia.",
-        "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień."
+        "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień. Jeśli zmiana się nie powiedzie, zobaczysz ostatnio zapisaną rolę i możesz spróbować ponownie."
       ],
       "items": [
         "<strong>Właściciel</strong> i <strong>Administrator</strong> to role zarządcze. Właściciele i administratorzy organizacji mogą administrować organizacją i, dla hosted billing, zarządzać jej płatnościami. Rola zarządcza zespołu dotyczy tego zespołu.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Na <strong>Kalendarzu</strong> naciśnij <strong>Ustawienia</strong> i dodaj swoje <strong>Ekipy</strong>, <strong>Miejsca</strong> i <strong>Pojazdy i sale</strong>. Warto to zrobić dla tego, z czego korzystasz co tydzień. Resztę wpisz jako miejsce i wybieraj osoby w trakcie.",
-        "Naciśnij <strong>Zmiany</strong>, a potem <strong>Nowa zmiana</strong>. Nadaj tytuł i godzinę, wybierz ekipę lub osoby i napisz, gdzie to jest.",
-        "Dodaj, czego jeszcze potrzebuje. <strong>Dojazd</strong> planuje drogę tam i z powrotem. <strong>Pojazdy, sale i sprzęt</strong> rezerwuje dla niej bus. <strong>Projekt, zadanie lub klient</strong> łączy ją z pracą. <strong>Powtarzaj</strong> sprawia, że wraca co tydzień albo w dniach pracy i dniach wolnych.",
-        "Dopóki planujesz, naciśnij <strong>Zapisz jako szkic</strong>. Kiedy tydzień jest gotowy, naciśnij nad nim <strong>Opublikuj</strong>, a wszyscy zostaną powiadomieni raz.",
-        "Ten sam tydzień zobaczysz według <strong>Osoby</strong>, <strong>Ekipy</strong>, <strong>Projektu</strong>, <strong>Miejsca</strong> lub <strong>Pojazdu lub sali</strong>. Przeciągnij zmianę na inny dzień lub do innego wiersza, aby ją przenieść. <strong>Skopiuj ten tydzień</strong> planuje kolejne tygodnie w ten sam sposób."
+        "Naciśnij <strong>Zmiany</strong>, a potem <strong>Nowa zmiana</strong>. Nadaj tytuł i godzinę, wybierz ekipę lub osoby i napisz, gdzie to jest. Widoki dnia i miesiąca używają wybranej daty. W widokach tygodnia i listy jest to dzisiejsza data, jeśli jest widoczna, a w przeciwnym razie pierwszy widoczny dzień.",
+        "Dodaj, czego jeszcze potrzebuje. <strong>Dojazd</strong> planuje drogę tam i z powrotem. <strong>Pojazdy, sale i sprzęt</strong> rezerwuje dla niej bus. <strong>Projekt, zadanie lub klient</strong> łączy ją z pracą. <strong>Powtarzaj</strong> sprawia, że wraca co tydzień albo w dniach pracy i dniach wolnych. Jeśli wyniki wyszukiwania klientów są niepełne, spróbuj ponownie lub wybierz jednego z widocznych klientów.",
+        "Dopóki planujesz, naciśnij <strong>Zapisz jako szkic</strong>. Kiedy tydzień jest gotowy, naciśnij nad nim <strong>Opublikuj</strong>, a wszyscy zostaną powiadomieni raz. W wersji internetowej Enter w polu tytułu zapisuje wersję roboczą. Przejazdy publikujesz z poziomu zmiany. W obu kierunkach możesz zmienić kierowcę i odległość, w drodze do pracy czas i miejsce wyjazdu, a w drodze powrotnej czas i miejsce przyjazdu.",
+        "Ten sam tydzień zobaczysz według <strong>Osoby</strong>, <strong>Ekipy</strong>, <strong>Projektu</strong>, <strong>Miejsca</strong> lub <strong>Pojazdu lub sali</strong>. Przeciągnij zmianę na inny dzień lub do innego wiersza, aby ją przenieść. <strong>Skopiuj ten tydzień</strong> planuje kolejne tygodnie w ten sam sposób. Jeśli kopiowanie się zatrzyma, zaznaczone pozostaną tylko tygodnie, do których Nessie jeszcze nie próbowała kopiować zmian. Zanim ponownie wybierzesz tydzień wskazany w ostrzeżeniu, sprawdź, czy są w nim wersje robocze."
       ],
       "after": [
         "Nessie zaznacza, na co warto spojrzeć: ktoś ma dwie zmiany naraz, jest nieobecny albo poza godzinami pracy, dojazd jest za krótki, jest za mało odpoczynku, bus jest zajęty dwa razy albo ludzi jest za mało. Ostrzega, ale nigdy nie blokuje.",
         "Osoba, która planowała zmianę, dostaje informację, gdy ktoś na niej nie może być. Jeśli zmiana nadal potrzebuje ludzi, każdy w zespole może nacisnąć <strong>Przejmij tę zmianę</strong>.",
-        "To, co zaplanowano dla projektu, zadania lub klienta, jest też wymienione na jego własnej stronie, w sekcji <strong>Zaplanowane</strong>."
+        "To, co zaplanowano dla projektu, zadania lub klienta, jest też wymienione na jego własnej stronie, w sekcji <strong>Zaplanowane</strong>.",
+        "Przy każdym usuwaniu cyklicznego wydarzenia lub zmiany w wersji internetowej zaznaczona jest tylko ta data. Aby usunąć też inne terminy, zaznacz je ponownie.",
+        "W widoku dnia strzałki przesuwają datę o jeden dzień. Publikowane są tylko szkice na ten dzień. Jeśli zapisano miejsce, ale nie zmianę, pozostaw zapisane miejsce zaznaczone i spróbuj ponownie."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Każda osoba wybiera, co zespół widzi z jej kalendarza: <strong>Tytuły, miejsca i goście</strong>, <strong>Tytuły i miejsca</strong>, <strong>Tylko zajęty</strong> lub <strong>Nic</strong>. Nikt nie może zmienić tego wyboru za kogoś innego, nawet właściciel lub administrator. Godziny pracy i nieobecności są zawsze widoczne."
       ],
       "steps": [
-        "Otwórz <strong>Clients</strong> i naciśnij <strong>Zespół</strong> w sekcji <strong>Kalendarze</strong>. Aby pokazać też swój czas, naciśnij <strong>Ustawienia</strong>, a potem <strong>Połącz Google Calendar</strong> lub <strong>Połącz Outlook</strong>. Twoje konto pojawi się wtedy w sekcji <strong>Kalendarze</strong>: naciśnij je, aby otworzyć swój tydzień.",
+        "Otwórz <strong>Clients</strong> i naciśnij <strong>Zespół</strong> w sekcji <strong>Kalendarze</strong>. Aby pokazać też swój czas, naciśnij <strong>Ustawienia</strong>, a potem <strong>Połącz Google Calendar</strong> lub <strong>Połącz Outlook</strong>. Twoje konto pojawi się wtedy w sekcji <strong>Kalendarze</strong>: naciśnij je, aby otworzyć swój tydzień. Możesz połączyć konto, nawet jeśli prowadzisz już kalendarz w Nessie. Jeśli opcje się nie załadują, spróbuj tutaj ponownie. Na liście są tylko dostawcy, dla których zatwierdzono dostęp do kalendarza.",
         "Wybierz <strong>Dzień</strong>, <strong>Tydzień</strong> lub <strong>Miesiąc</strong>. Widok miesiąca pokazuje, jak zajęty jest każdy dzień i kto jest nieobecny. Naciśnij dzień, aby zobaczyć jego godziny. Naciśnij <strong>Wszyscy</strong>, aby wybrać osoby do pokazania, albo naciśnij imię, aby zobaczyć tydzień tej osoby.",
-        "W sekcji <strong>Ustawienia</strong> sprawdź <strong>Twoje godziny pracy</strong>. Domyślnie są to poniedziałek–piątek, 09:00–17:00: zmień godziny albo odznacz dzień, w który nie pracujesz. Dni wolne dodasz w sekcji <strong>Nieobecności</strong>. Godziny pracy są w Twojej strefie czasowej.",
-        "Wybierz długość spotkania: <strong>30 min</strong>, <strong>1 h</strong> lub <strong>2 h</strong>, a potem naciśnij zielony blok w <strong>Wolny dla wszystkich</strong> albo naciśnij <strong>Zaplanuj spotkanie</strong>.",
-        "Nadaj spotkaniu tytuł, sprawdź gości i naciśnij <strong>Utwórz i zaproś</strong>. Spotkanie trafia do twojego kalendarza, a twój kalendarz wysyła zaproszenia."
+        "W sekcji <strong>Ustawienia</strong> sprawdź <strong>Twoje godziny pracy</strong>. Domyślnie są to poniedziałek–piątek, 09:00–17:00: zmień godziny albo odznacz dzień, w który nie pracujesz. Dni wolne dodasz w sekcji <strong>Nieobecności</strong>. Godziny pracy są w Twojej strefie czasowej. Jeśli zapis się nie powiedzie, spróbuj ponownie zapisać ustawienie wskazane w ostrzeżeniu.",
+        "Wybierz długość spotkania: <strong>30 min</strong>, <strong>1 h</strong> lub <strong>2 h</strong>, a potem naciśnij zielony blok w <strong>Wolny dla wszystkich</strong> albo naciśnij <strong>Zaplanuj spotkanie</strong>. Jeśli żaden dostawca kalendarza nie jest dostępny, Nessie poinformuje Cię o tym przed rozpoczęciem. Kalendarz tylko do odczytu może pokazywać wolne terminy, ale nie można w nim tworzyć spotkań.",
+        "Aby zaplanować spotkanie, zezwól na zmiany w dokładnie jednym kalendarzu Google lub Outlook w tym zespole. Jeśli trzeba coś skonfigurować, Nessie pokaże Ci, co zrobić, zanim wpiszesz szczegóły spotkania. Nadaj spotkaniu tytuł, sprawdź gości i naciśnij <strong>Utwórz i zaproś</strong>. Spotkanie trafia do twojego kalendarza, a twój kalendarz wysyła zaproszenia."
       ],
       "after": [
         "Wiersz z napisem <strong>Nie połączono kalendarza</strong>, <strong>Kalendarza nie można teraz odczytać</strong> albo <strong>Nie pokazuje zespołowi nic ze swojego kalendarza</strong> nigdy nie jest liczony jako wolny. Nadal możesz zaprosić tę osobę.",
@@ -217,13 +219,13 @@
         "Wydarzenie zabiera czas tylko osobom, które wymienia. Zaznacz <strong>Wszyscy w zespole</strong> przy dniu wolnym całej firmy albo nikogo nie wpisuj przy dacie, która jest tylko przypomnieniem. Nikomu nic nie jest wysyłane."
       ],
       "steps": [
-        "Na stronie <strong>Kalendarz</strong> naciśnij <strong>Ustawienia</strong>, a potem <strong>Kalendarze</strong>. Wpisz nazwę pod <strong>Nowy kalendarz</strong>, wybierz <strong>Cały zespół</strong> lub projekt i naciśnij <strong>Utwórz kalendarz</strong>.",
+        "Na stronie <strong>Kalendarz</strong> naciśnij <strong>Ustawienia</strong>, a potem <strong>Kalendarze</strong>. Wpisz nazwę pod <strong>Nowy kalendarz</strong>, wybierz <strong>Cały zespół</strong> lub projekt i naciśnij <strong>Utwórz kalendarz</strong>. Jeśli projekty się nie wczytają, spróbuj ponownie. Jeśli Twój projekt nie jest już dostępny, wybierz inny projekt lub cały zespół.",
         "Na karcie <strong>Zespół</strong> kalendarz pojawia się jako wiersz nad osobami. Naciśnij plus obok jego nazwy, aby dodać wydarzenie. Jest też wymieniony w sekcji <strong>Kalendarze</strong> w menu: naciśnij go tam, aby zobaczyć tylko ten kalendarz.",
         "Nadaj wydarzeniu tytuł i godzinę, zaznacz osoby, którym zabiera czas, i naciśnij <strong>Opublikuj</strong>. Na urlop zaznacz <strong>Te osoby są nieobecne</strong>, aby pokazać je jako nieobecne. Naciśnij <strong>Powtarzaj</strong> dla czegoś, co wraca co tydzień lub miesiąc.",
         "Naciśnij wydarzenie, aby je otworzyć, a potem <strong>Edytuj</strong> lub <strong>Usuń</strong>. W sekcji <strong>Ustawienia</strong> <strong>Zmień nazwę</strong> nadaje kalendarzowi nową nazwę, <strong>Usuń</strong> usuwa go razem z wydarzeniami, a <strong>Kto może je zmieniać</strong> ogranicza kalendarz zespołu do kilku osób."
       ],
       "after": [
-        "Nie masz kalendarza Google ani Outlook? Naciśnij <strong>Prowadź kalendarz w Nessie</strong>. Twój zespół wtedy widzi, kiedy jesteś zajęty, w zakresie, jaki wybierzesz, a ty liczysz się do <strong>Wolny dla wszystkich</strong>."
+        "Nie masz kalendarza Google ani Outlook? Naciśnij <strong>Prowadź kalendarz w Nessie</strong>. Twój zespół wtedy widzi, kiedy jesteś zajęty, w zakresie, jaki wybierzesz, a ty liczysz się do <strong>Wolny dla wszystkich</strong>. Jeśli Nessie nie może sprawdzić Twoich kont kalendarza, spróbuj ponownie tutaj."
       ]
     },
     "supervised": {

@@ -45,7 +45,7 @@
     "intro": "V prohlížeči vyberte tým podle názvu organizace a obrázku nebo iniciál týmu. Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
     "items": [
       "<strong>Co smí dělat.</strong> Pokud aplikace nežádá žádná schvalovací oprávnění, je zaškrtnuté <strong>Všechna požadovaná oprávnění</strong>. Zrušte zaškrtnutí, chcete-li oprávnění vybírat jedno po druhém, od prázdného seznamu. Pokud aplikace žádá také schvalovací oprávnění, toto políčko se nezobrazuje: každé oprávnění je uvedeno zvlášť, schvalovací jsou nezaškrtnutá a ostatní zaškrtnutá. Tlačítka <strong>Zaškrtnout vše</strong> a <strong>Zrušit výběr</strong> mění všechna oprávnění kromě schvalovacích. Zveřejnění dokumentu není samostatné oprávnění: aplikace se zeptá a žádost vyžaduje schválení. Schválíte ji vy, pokud jste nezaškrtli <strong>Rozhodovat o žádostech za vás</strong>, což aplikaci umožní schvalovat žádosti samostatně, včetně vlastních.",
-      "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu."
+      "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu. Pokud se při přidávání týmů nepotvrdí zrušení žádosti, vyberte <strong>Zkusit zrušit znovu</strong>. Žádné další týmy ani schránky se nepřidají."
     ],
     "lifetime": "Připojení platí, dokud je nezrušíte, nebo dokud je aplikace 90 dní nepoužije. Každé použití aplikací počítá 90 dní znovu od začátku."
   },
@@ -94,12 +94,12 @@
     "heading": "Dotazy na vaši poštu",
     "intro": "Aplikace může pracovat se schránkami, které jste připojili k Nessie, a odpovídat třeba na otázku „Do které schránky přišla upravená nabídka?“. Nastavíte to v <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>. Dokud to nepovolíte, aplikace žádnou poštu nečte:",
     "items": [
-      "<strong>Každou schránku zaškrtáváte sami.</strong> Na obrazovce schválení zaškrtněte <strong>Číst vybrané schránky</strong> a pak každou schránku, kterou aplikace smí číst. U každé vidíte adresu a zda je vaše, nebo sdílená s týmem. Na začátku není zaškrtnutá žádná a každý další tým má vlastní volbu.",
+      "<strong>Každou schránku zaškrtáváte sami.</strong> Na obrazovce schválení zaškrtněte <strong>Číst vybrané schránky</strong> a pak každou schránku, kterou aplikace smí číst. U každé vidíte adresu a zda je vaše, nebo sdílená s týmem. Na začátku není zaškrtnutá žádná a každý další tým má vlastní volbu. Pokud změníte párovací kód, znovu otevřete okno nebo vyprší platnost výběru, vyberte schránky znovu.",
       "<strong>Změnit seznam schránek.</strong> Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>, program odvolejte a znovu ho připojte s novým výběrem. Nově připojené schránky zůstanou nezaškrtnuté.",
       "<strong>Změny a odesílání jsou samostatná oprávnění.</strong> Čtení umožní aplikaci prohledávat vybrané schránky bez dalšího ptaní. Třídit poštu, připravovat koncepty nebo odesílat může jen tehdy, když to také povolíte. Odeslání lze 15 sekund vrátit.",
       "<strong>E-mailové kanály Klientů jsou zvlášť.</strong> Konverzace kanálu aplikace čte s oprávněním <strong>Číst Klienty</strong>, a jen to, co Klienti přijali."
     ],
-    "retention": "Pošta, kterou aplikace už přečetla, u ní zůstává podle jejích vlastních pravidel ochrany soukromí a uchovávání. Odvoláním zastavíte další čtení, ale neodstraníte, co si aplikace ponechala."
+    "retention": "Pokud už připojení skončilo, nemusíte ho rušit. Pošta, kterou aplikace už přečetla, u ní zůstává podle jejích vlastních pravidel ochrany soukromí a uchovávání. Odvoláním zastavíte další čtení, ale neodstraníte, co si aplikace ponechala."
   },
   "manage": {
     "heading": "Přehled a odpojení toho, co jste připojili",

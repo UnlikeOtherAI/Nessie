@@ -10,6 +10,29 @@ const SAVED_FOR_MS = 2_000
 export const AUTOSAVE_REST_MS = 800
 
 /**
+ * For forms where one save line covers several independently edited fields.
+ * A later success (or a return to the stored value) settles just those fields.
+ * The surface decides which refused choices to retry and which typed values
+ * to take from the current input.
+ */
+export const useFailedFields = <Patch extends object>() => {
+  const [failed, setFailed] = useState<Patch | null>(null)
+  const clear = useCallback(() => setFailed(null), [])
+  const refuse = (patch: Patch) => setFailed(previous => ({ ...previous, ...patch }))
+  const acknowledge: SavedFields<Patch> = (...fields) => {
+    setFailed(previous => {
+      if (!previous || !fields.some(field => field in previous)) return previous
+      const remaining = { ...previous }
+      for (const field of fields) delete remaining[field]
+      return Object.keys(remaining).length ? remaining : null
+    })
+  }
+  const status = (state: AutosaveState): AutosaveState =>
+    state === 'saving' ? state : failed ? 'failed' : state === 'failed' ? 'idle' : state
+  return { acknowledge, clear, failed, refuse, status }
+}
+
+/**
  * Saves a setting as it is changed and says how that went
  * (docs/standards/design-system.md → "Settings save as they change").
  *

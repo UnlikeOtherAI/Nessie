@@ -10,8 +10,9 @@
     "items": [
       "U <strong>Projektima</strong> proširite projekt i odaberite <strong>Ploče</strong>. Svaka ploča je navedena ispod; zadana ploča projekta otvara se prva.",
       "Na telefonu otvorite projekt; ploče su traka na vrhu ploče. Pogledajte <phone>Ploče i projekti na telefonu</phone>.",
-      "<strong>Stvori novo</strong> → <strong>Zadatak</strong> dodaje zadatak bilo kojem projektu i ploči iz bilo kojeg dijela aplikacije.",
-      "Pretraga zadatka prema naslovu otvara ga na njegovoj ploči."
+      "<strong>Stvori novo</strong> → <strong>Zadatak</strong> se prikazuje ako možete dodavati zadatke u aktivan projekt. Odaberite projekt i ploču iz bilo kojeg dijela aplikacije. Ako se neki od popisa ne učita, pokušajte ponovno bez zatvaranja skice.",
+      "Pretraga zadatka prema naslovu otvara ga na njegovoj ploči.",
+      "Na webu se <strong>Novi zadatak</strong> pojavljuje kad se učita ploča na koju možete dodavati zadatke. Kartice s ploče otvaraju se na kartici <strong>Pojedinosti</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Na popisu Projekti odaberite <strong>+</strong> pokraj <strong>Ploče</strong>. Možete koristiti i <strong>Konfiguriraj</strong> → <strong>Nova ploča…</strong> na bilo kojoj ploči ili <strong>Nova ploča</strong> u <strong>Postavke</strong> → <strong>Ploče</strong> projekta.",
       "Upišite <strong>Naziv</strong> i, ako želite, ikonu. Ikona je način na koji se ploča prikazuje na popisu Projekti.",
-      "Pod <strong>Stupci</strong> počnite sa zadanim stupcima ili kopirajte stupce neke druge ploče.",
-      "Odaberite <strong>Stvori ploču</strong>. Nova ploča se otvara."
+      "Pod <strong>Stupci</strong> počnite sa zadanim stupcima ili kopirajte stupce druge aktivne ploče u ovom projektu.",
+      "Odaberite <strong>Stvori ploču</strong>. Nova ploča se otvara. Polja su zaključana tijekom spremanja. Ako spremanje ne uspije, možete izmijeniti unesene podatke i pokušati ponovno."
     ]
   },
   "boardSettings": {
     "title": "Postavke ploče",
     "text": [
-      "Otvorite ploču i izaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani izvori</strong> i <strong>Dijeljenje</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara.",
+      "Otvorite ploču i izaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani izvori</strong> i <strong>Dijeljenje</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara. Ako se postavke ne učitaju, pokušajte ponovno otvoriti istu ploču.",
+      "Naziv ploče može imati do 120 znakova, a naziv stupca do 80. Na webu nakratko prestanite tipkati ili pritisnite Enter da biste spremili novi naziv. Ako spremanje ne uspije, odaberite <strong>Pokušaj ponovno</strong>. Na iOS-u i Androidu dodirnite <strong>Spremi</strong>.",
       "Gost ne vidi karticu <strong>Dijeljenje</strong>. Pogledajte <share>Podijelite ploču s drugim timom</share> za ono što ta kartica radi."
     ]
   },
@@ -61,7 +63,7 @@
       "U <strong>Postavke ploče…</strong> → <strong>Općenito</strong> odaberite <strong>Obriši ploču</strong> i odlučite što se događa sa zadacima:"
     ],
     "items": [
-      "<strong>Arhiviraj ploču</strong> zadržava ploču i njezine zadatke kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Ploče</strong> → <strong>Arhivirane ploče</strong> i zaustavlja njezinu sinkronizaciju i zakazani rad.",
+      "<strong>Arhiviraj ploču</strong> zadržava ploču i njezine zadatke kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Ploče</strong> → <strong>Arhivirane ploče</strong> i zaustavlja njezinu sinkronizaciju i zakazani rad. Rezultati pretraživanja i spremljene poveznice otvaraju zadatke s ove ploče samo za čitanje.",
       "<strong>Premjesti na drugu ploču</strong> premješta svaki zadatak i povezani izvor na ploču koju odaberete, zadržavajući njihove statuse, pa briše ovu ploču.",
       "<strong>Obriši sve zadatke</strong> briše ploču i sve njezine zadatke, uključujući komentare, nakon druge potvrde. Problemi u GitHubu, Jira, Linearu ili Trellu se ne diraju."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfiguriraj</strong> → <strong>Kartice</strong>, <strong>Retci</strong> ili <strong>Popis</strong>. Kartice prikazuju zadatke u njihovim stupcima. Retci prikazuju jedan redak po kartici. Popis prikazuje sve zadatke u jednom popisu, s zadacima svakog epica ispod njega; <strong>Skupi sve</strong> i <strong>Raširi sve</strong> sklapaju i otvaraju epice.",
       "Filtar vrste (<strong>Sve vrste</strong>) prikazuje jednu vrstu zadatka ili zadatke bez vrste (<strong>Bez vrste</strong>).",
-      "Filtar izvršitelja (<strong>Svi izvršitelji</strong>) prikazuje <strong>Moji zadaci</strong>, <strong>Nedodijeljeno</strong> ili zadatke jedne osobe ili agenta.",
+      "Filtar izvršitelja (<strong>Svi izvršitelji</strong>) prikazuje <strong>Moji zadaci</strong>, <strong>Nedodijeljeno</strong> ili zadatke jedne osobe ili agenta. Ako nijedna kartica ne odgovara obama filtrima, možete ukloniti jedan i zadržati drugi.",
       "<strong>Konfiguriraj</strong> → <strong>Prikaži arhivirano</strong> dodaje posljednji stupac sa otkazanim, neuspjelim i arhiviranim poslom."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Stvorite zadatak",
     "steps": [
-      "Na ploči odaberite <strong>Novi zadatak</strong>. Izvan nje upotrijebite <strong>Stvori novo</strong> → <strong>Zadatak</strong> i odaberite projekt i ploču.",
-      "Napišite <strong>Naslov</strong>. Sve ostalo je izborno: <strong>Sažetak</strong>, <strong>Opis</strong> (zalijepite ili ubacite slike u njega), <strong>Vrsta</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Izvršitelj</strong>, <strong>Rok</strong>, <strong>Oznake</strong> i sva prilagođena polja.",
-      "Odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje u prvom stupcu ploče."
+      "Na ploči odaberite <strong>Novi zadatak</strong>. Izvan nje upotrijebite <strong>Stvori novo</strong> → <strong>Zadatak</strong> i odaberite projekt i ploču. Nessie na ovom uređaju pamti vaš odabir zasebno za svaki tim.",
+      "Napišite <strong>Naslov</strong>. Sve ostalo je izborno: <strong>Sažetak</strong>, <strong>Opis</strong> (zalijepite ili ubacite slike u njega), <strong>Vrsta</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Izvršitelj</strong>, <strong>Rok</strong> i <strong>Oznake</strong>.",
+      "Odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje u prvom stupcu ploče. Otvorite zadatak da biste ispunili prilagođena polja ili ga premjestili u drugi stupac."
     ],
     "after": [
-      "Ako zatvorite prozor prije stvaranja zadatka, vaš nacrt se čuva za sljedeći put."
+      "Ako zatvorite prozor prije stvaranja zadatka, vaš nacrt se čuva za sljedeći put. Dok Nessie stvara zadatak, ne možete uređivati ni zatvoriti nacrt. Ako Nessie ne može potvrditi da je zadatak izrađen, provjerite ploču prije novog pokušaja kako ne biste izradili duplikat. Ako se ploča promijeni, ponovno odaberite oznake, vrstu i epic.",
+      "Na webu se izmjene zadatka spremaju automatski. Ako se izmjena ne spremi, odaberite <strong>Pokušaj ponovno</strong> prije zatvaranja zadatka, čak i ako se drugo polje spremilo."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentari</strong>: pišite u okvir na dnu i odaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao privitak. Vlastite komentare možete urediti ili obrisati iz njihova izbornika.",
       "<strong>Prilozi</strong>: <strong>Učitaj datoteku</strong> ili ispustite datoteke na popis. Uklanjanje datoteke je označava kao uklonjenu, uz vaše ime i izborni razlog; i dalje se može preuzeti. Odaberite datoteku da biste je pregledali; zvuk i video reproduciraju se u pregledu.",
       "<strong>Dokumenti</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Odaberite povezani dokument da ga otvorite u Dokumentima, gdje se datoteka može preuzeti. Svaki povezani dokument zatim navodi zadatak pod <strong>Povezani zadaci</strong>.",
-      "<strong>Oznake</strong>: odaberite postojeće ili upišite novi naziv i stvorite ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka ploče.",
+      "<strong>Oznake</strong>: odaberite postojeće ili upišite novi naziv i stvorite ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka ploče. Na zadacima iz izvora samo za čitanje možete mijenjati samo oznake iz Nessieja.",
       "<strong>Aktivnost</strong>: treća kartica zahtjeva prikazuje što se promijenilo i tko je to promijenio, od najnovijeg, dok zahtjev postoji. Ako promjena imenuje nešto što više ne možete otvoriti, popis tu staje i to kaže."
     ]
   },
   "checklist": {
     "title": "Popisi provjere",
     "text": [
-      "Popis provjere razlaže zadatak na korake, a svaki ima prostor za ono što je pronađeno. Osobe i agenti koji rade na zadatku označavaju korake kako napreduju."
+      "Popis provjere razlaže zadatak na korake, a svaki ima prostor za ono što je pronađeno. Osobe i agenti koji rade na zadatku označavaju korake kako napreduju.",
+      "Ako je zadatak samo za čitanje, ne možete uređivati popis provjere. Ako se popis ne učita, pokušajte ponovno ovdje. Ako izrada popisa ne uspije, naslov ostaje u polju.",
+      "Ako se na webu ne spremi tekst kontrolnog popisa ili provjere, možete pokušati ponovno i nakon što označite potvrdni okvir. Prije novog pokušaja možete ispraviti naslov novog koraka."
     ],
     "steps": [
       "Otvorite zadatak i odaberite karticu <strong>Popis provjere</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Provjere nikad ne pomiču zadatak: možete ga premjestiti u Gotovo i kad su provjere neoznačene. Odabir poveznice na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; poveznica nikome ne daje pristup dokumentu koji prije nije mogao otvoriti.",
-      "Tijek rada je strožiji. Ne može premjestiti zadatak u Gotovo dok je neki Eval neoznačen, osim ako je to u tijeku rada dopušteno uz razlog, koji se objavljuje na zadatku. Evali koji provjeravaju živo web-mjesto drže zadatak izvan Gotovo za sve dok ne prođu. <live>Provjera uživo</live> objašnjava kako ih postaviti."
+      "Tijek rada je strožiji. Ne može premjestiti zadatak u Gotovo dok je neki Eval neoznačen, osim ako je to u tijeku rada dopušteno uz razlog, koji se objavljuje na zadatku. Evali koji provjeravaju živo web-mjesto drže zadatak izvan Gotovo za sve dok ne prođu. <live>Provjera uživo</live> objašnjava kako ih postaviti.",
+      "Ako se provjere ne učitaju, odaberite Pokušaj ponovno. Ako dodavanje provjere na webu ne uspije, prije novog pokušaja možete promijeniti naslov ili metodu. Ako spremanje poveznice na webu ne uspije, ponovno otvorite uređivač, ispravite poveznicu i pokušajte ponovno."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Zadatak je završen kad dođe u stupac <strong>Gotovo</strong>.",
       "<strong>Konfiguriraj</strong> → <strong>Arhiviraj sve gotove</strong> ili <strong>Arhiviraj starije od tjedan dana</strong> uklanjaju završene zadatke iz stupca Gotovo. Ostaju završeni i vraćaju se pomoću <strong>Prikaži arhivirano</strong>, gdje <strong>Vrati iz arhive</strong> vraća jedan.",
-      "<strong>Otkaži zadatak</strong>, na dnu zadatka, skida ga s ploče. Otkazani ili neuspjeli zadatak može se vratiti pomoću <strong>Vrati</strong>."
+      "<strong>Otkaži zadatak</strong>, na dnu zadatka, skida ga s ploče. Otkazani ili neuspjeli zadatak može se vratiti pomoću <strong>Vrati</strong>. Neuspjeli zadaci vraćaju se u stanje „U tijeku”. Da biste otkazali dovršeni zadatak, prvo ga premjestite u aktivni stupac."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epic je zadatak koji drži druge zadatke na istoj ploči, pa se veći dio posla može pratiti kao jedna cjelina. Vrsta je ili standardni zadatak ili epic, a bira se pri stvaranju vrste."
     ],
     "items": [
-      "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica.",
-      "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči.",
-      "Epic ne može biti unutar drugog epica."
+      "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica. Unesite barem dva znaka ili broj tiketa pa odaberite jedan od novih rezultata.",
+      "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči. Zadaci se učitavaju po 25. Ako se sljedeća stranica ne učita, pokušajte ponovno na kraju popisa. Za pomicanje zadatka gore ili dolje upotrijebite strelice pokraj njega ili otvorite njegov izbornik na telefonu.",
+      "Epic ne može biti unutar drugog epica. Ne možete dodavati zadatke u neuspjeli, otkazani ili arhivirani epic."
     ]
   },
   "dependencies": {
     "title": "Ovisnosti",
     "text": [
-      "Ovisnost govori da jedan zadatak čeka drugi. Zadatak može ovisiti o više drugih i više njih može ovisiti o njemu, i između projekata vašeg tima."
+      "Ovisnost govori da jedan zadatak čeka drugi. Zadatak može ovisiti o više drugih i više njih može ovisiti o njemu, i između projekata vašeg tima.",
+      "Rezultati pretraživanja prikazuju stupac svakog zadatka na ploči ili njegov status ako nije ni u jednom stupcu. Ako dodavanje ovisnosti ne uspije, pretraživanje ostaje otvoreno i prikazuje se razlog."
     ],
     "steps": [
       "Otvorite zadatak i pronađite <strong>Ovisi o</strong>.",
-      "Odaberite <strong>Dodaj ovisnost</strong>, tražite po naslovu ili broju i odaberite zadatak. Ponovite za svaki.",
+      "Odaberite <strong>Dodaj ovisnost</strong>, tražite po naslovu ili broju i odaberite zadatak. Ponovite za svaki. Ako pretraživanje ne uspije, pokušajte ponovno bez ponovnog unosa teksta.",
       "Da biste uklonili ovisnost, odaberite <strong>Ukloni</strong> pokraj nje (križić na telefonu)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Oznake",
     "text": [
-      "Oznake su oznake za razvrstavanje zadataka: trgovina, kupac, tim. Pripadaju ploči. Dodajte ih iz zadatka ili u <strong>Postavke ploče…</strong> → <strong>Oznake</strong> pomoću <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, obojiti ili obrisati."
+      "Oznake su oznake za razvrstavanje zadataka: trgovina, kupac, tim. Pripadaju ploči. Dodajte ih iz zadatka ili u <strong>Postavke ploče…</strong> → <strong>Oznake</strong> pomoću <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, obojiti ili obrisati. U kartici na webu upišite dio naziva da biste pretražili oznake ploče prije stvaranja nove. Ako oznaka u skici više nije dostupna, uklonite je prije izrade zadatka. Na mobitelu otvorite oznake zadatka i upišite naziv prve oznake. Na webu odaberite oznaku ili pritisnite Enter za izradu nove, a zatim upišite sljedeći naziv. Popis se zatvara kad prijeđete u drugo polje."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Za izbor dodajte opcije. Uključite <strong>Prikaži na kartici</strong> da vidite vrijednost na ploči."
     ],
     "after": [
-      "Vrsta polja ne može se promijeniti nakon što postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost sa svakog zadatka u projektu."
+      "Vrsta polja ne može se promijeniti nakon što postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost sa svakog zadatka u projektu. Povučena opcija ostaje vidljiva na karticama na kojima je spremljena dok je ne uklonite ili zamijenite."
     ]
   },
   "agents": {

@@ -49,19 +49,22 @@ export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
 
   useEffect(() => {
     setActiveIndex(0)
-  }, [debouncedQuery, open])
+  }, [query, open])
 
-  const { data: hits = [] } = useWikilinkSuggestions(debouncedQuery, open)
+  const { data: hits } = useWikilinkSuggestions(debouncedQuery, open && query === debouncedQuery)
 
   const items = useMemo<SuggestionItem[]>(() => {
-    const pageItems: SuggestionItem[] = hits.map((hit) => ({
+    // The old result can still be cached while the next search is debouncing.
+    // Neither clicking nor pressing Enter may link a page from that old query.
+    const matches = query === debouncedQuery ? hits ?? [] : []
+    const pageItems: SuggestionItem[] = matches.map((hit) => ({
       kind: 'page',
       pageId: hit.page.id,
       title: hit.page.title,
     }))
     if (query) pageItems.push({ kind: 'create', title: query })
     return pageItems
-  }, [hits, query])
+  }, [debouncedQuery, hits, query])
 
   const select = useCallback((item: SuggestionItem) => {
     const attrs =
@@ -76,7 +79,9 @@ export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
   useEffect(() => {
     if (!open) return
     const dom = editor.view.dom
+    const dismiss = () => setDismissedFrom(trigger.from)
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing) return
       if (event.key === 'ArrowDown') {
         event.preventDefault()
         event.stopImmediatePropagation()
@@ -95,11 +100,16 @@ export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
       } else if (event.key === 'Escape') {
         event.preventDefault()
         event.stopImmediatePropagation()
-        setDismissedFrom(trigger.from)
+        dismiss()
       }
     }
+    // Tab and programmatic focus changes do not produce an outside pointer press.
+    editor.on('blur', dismiss)
     dom.addEventListener('keydown', onKeyDown, true)
-    return () => dom.removeEventListener('keydown', onKeyDown, true)
+    return () => {
+      editor.off('blur', dismiss)
+      dom.removeEventListener('keydown', onKeyDown, true)
+    }
   }, [open, items, activeIndex, select, trigger.from, editor])
 
   if (!open) return null

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { checkRepositorySearch } from './ci-search.mjs'
 
 const baseline = process.env.CI_PAGE_BASELINE === '1'
 const output = process.env.CI_PAGE_EVIDENCE_DIR
@@ -114,6 +115,8 @@ try {
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
     await page.reload()
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+    await page.goto(fixture('ci=ready&ciSearch=recovery'))
+    await checkRepositorySearch(page)
     if (width === 390) {
       await page.locator('main').getByRole('button', { name: /Back/ }).click()
       await page.getByTestId('dev-failing-ci').waitFor({ state: 'visible' })

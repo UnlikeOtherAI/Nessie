@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>回复情况</strong>会将每个人显示为<strong>等待回复</strong>、<strong>已接受</strong>、<strong>已拒绝</strong>、<strong>未接听</strong>或<strong>已取消</strong>。",
-      "<strong>取消通话</strong>会在任何人加入之前停止呼叫。<strong>结束通话</strong>用于结束正在进行的通话。",
-      "一个频道同一时间只能有一个通话。如果已有通话在进行，<strong>通话已在进行中</strong>会提供<strong>加入现有通话</strong>。"
+      "<strong>取消通话</strong>会在任何人加入之前停止呼叫。<strong>结束通话</strong>用于结束正在进行的通话。只关闭窗口不会结束通话。如果你发起或接听了通话，点击聊天顶部的通话按钮即可重新打开控制面板。即使连接短暂中断，通话控制按钮仍会显示。",
+      "一个频道同一时间只能有一个通话。如果已有通话在进行，<strong>通话已在进行中</strong>会提供<strong>加入现有通话</strong>。即使结束通话的请求延迟送达，也不会中断下一次通话。"
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "点按<strong>接听</strong>以打开会议，或点按<strong>拒绝</strong>表示你不加入。"
     ],
     "after": [
-      "在专注模式和免打扰时段，铃声保持静音。如果通话已经打开，窗口会提示，你仍可通过链接加入。"
+      "如果通话在 Nessie 保存你的应答时结束，你可以立即接听下一个来电。会议结束后，加入会议的链接会消失。",
+      "在专注模式和免打扰时段，铃声保持静音。如果通话已经打开，窗口会提示，你仍可通过链接加入。如果未能记录你的答复，请在邀请到期前再次按下同一按钮。"
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet。</strong>如果 Nessie 提示，请点按<strong>连接 Google</strong>，并允许其创建 Google Meet 链接。请参见<accounts>已连接的账户</accounts>。",
       "<strong>Microsoft Teams。</strong>点按<strong>连接 Microsoft</strong>。Teams 会议需要工作或学校账户。每场会议会预订一小时，之后仍可加入。",
-      "如果你连接了多个 Microsoft 账户，请断开不想使用的那个。"
+      "如果您连接了同一服务的多个账号，请为 Google 打开<strong>已连接的账户</strong>，或为 Microsoft 打开<strong>管理 Microsoft 365</strong>。断开不想使用的账号。"
     ]
   },
   "meetings": {

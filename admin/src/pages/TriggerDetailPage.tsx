@@ -7,7 +7,7 @@ import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { TriggerDeliveryTable } from '../components/features/triggers/TriggerDeliveryTable'
 import { useTriggerDeliveries } from '../facades/triggers/hooks'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
@@ -25,6 +25,7 @@ import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
+import { claimError } from '../lib/claimed-errors'
 import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
 import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger,
   useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
@@ -46,6 +47,7 @@ import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigge
  */
 export function useTriggerDetail(triggerId: string | undefined) {
   const { t } = useTranslation('triggers')
+  const { t: agentText } = useTranslation('agents')
   const { t: shell } = useTranslation('shell')
   const navigate = useOpenRoute()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -66,14 +68,6 @@ export function useTriggerDetail(triggerId: string | undefined) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [needsTakeOver, setNeedsTakeOver] = useState(false)
 
-  // Reset transient state when the screen swaps to another trigger.
-  useEffect(() => {
-    setEditorOpen(false)
-    setConfirmDeleteOpen(false)
-    setActionError(null)
-    setNeedsTakeOver(false)
-  }, [triggerId])
-
   const canOpenList = useSectionFeatures().enabled('admin')
   const backToChannels = useBack('/channels')
   const backToList = canOpenList ? () => void navigate('/admin/automations') : backToChannels
@@ -87,7 +81,7 @@ export function useTriggerDetail(triggerId: string | undefined) {
   const canTakeOver = !readOnly && Boolean(trigger.agentId)
     && trigger.visibility === 'team' && trigger.status === 'needs_reauthorization'
   const managedName = managedTriggerNameKey(trigger)
-  const typeLabel = trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)
+  const typeLabel = getTriggerTypeLabel(trigger)
   const title = feedbackOnly ? t('repository.name') : manualStart ? t('detail.privateManualStart')
     : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? typeLabel : trigger.type)
   const status = manualStart ? deliveryStatusSentence('delivered') : triggerStateSentence(trigger)
@@ -98,14 +92,23 @@ export function useTriggerDetail(triggerId: string | undefined) {
     trigger.status === 'needs_reauthorization' || trigger.status === 'error' || trigger.scheduledFailures?.lastError
       ? getTriggerHealthMessage(trigger)
       : null
-  // Team authorisation can be transferred to an admin in the same team.
-  const reauthorize = (takeOver = false) => {
+  const startAction = () => {
+    if (fireTrigger.isSuccess) fireTrigger.reset()
     setActionError(null)
     setNeedsTakeOver(false)
+  }
+  const reportFailure = (fallback: string) => (error: unknown) => {
+    claimError(error)
+    setActionError(formErrorMessage(error, fallback))
+  }
+  // Team authorisation can be transferred to an admin in the same team.
+  const reauthorize = (takeOver = false) => {
+    startAction()
     reauthorizeTrigger.mutate(
       { triggerId: trigger.id, ...(takeOver ? { takeOver: true } : {}) },
       {
         onError: (error) => {
+          claimError(error)
           if (error instanceof ApiClientError) {
             if (error.code === 'TRIGGER_TEAM_CHANGED') {
               setActionError(t('detail.takeOverTeam'))
@@ -124,25 +127,23 @@ export function useTriggerDetail(triggerId: string | undefined) {
   }
 
   const fire = () => {
-    setActionError(null)
+    startAction()
     fireTrigger.mutate(
       {
         triggerId: trigger.id,
         prompt: `Run trigger ${trigger.name ?? trigger.type}.`,
         payload: { triggerId: trigger.id, triggerType: trigger.type },
       },
-      {
-        onError: (error) =>
-          setActionError(formErrorMessage(error, t('detail.fireFailed'))),
-      },
+      { onError: reportFailure(t('detail.fireFailed')) },
     )
   }
 
   const remove = () => {
-    setActionError(null)
+    startAction()
     deleteTrigger.mutate(trigger.id, {
       onSuccess: () => backToList(),
       onError: (error) => {
+        claimError(error)
         setConfirmDeleteOpen(false)
         setActionError(error instanceof ApiClientError && error.code === 'TRIGGER_DELETE_BLOCKED'
           ? t('detail.deleteBlocked')
@@ -151,12 +152,14 @@ export function useTriggerDetail(triggerId: string | undefined) {
     })
   }
 
+  const pause = () => {
+    startAction()
+    pauseTrigger.mutate(trigger.id, { onError: reportFailure(agentText('triggers.pauseFailed')) })
+  }
+
   const resume = () => {
-    setActionError(null)
-    resumeTrigger.mutate(trigger.id, {
-      onError: (error) =>
-        setActionError(formErrorMessage(error, t('detail.resumeFailed'))),
-    })
+    startAction()
+    resumeTrigger.mutate(trigger.id, { onError: reportFailure(t('detail.resumeFailed')) })
   }
 
   const source = readRepositorySource(trigger.config)
@@ -189,7 +192,7 @@ export function useTriggerDetail(triggerId: string | undefined) {
         ? [{
         id: 'pause-trigger',
         label: t('detail.pause'),
-        onSelect: () => pauseTrigger.mutate(trigger.id),
+        onSelect: pause,
         priority: 60,
         } satisfies PageHeaderAction]
         : []),
@@ -211,17 +214,23 @@ export function useTriggerDetail(triggerId: string | undefined) {
     } satisfies PageHeaderAction] : []),
   ]
 
-  return { t, trigger, triggerQuery, isOrganizationAdmin, backLabel, backToList, actions, title,
+  const busy = pauseTrigger.isPending || resumeTrigger.isPending || reauthorizeTrigger.isPending
+    || fireTrigger.isPending || deleteTrigger.isPending
+  return { t, trigger, triggerQuery, isOrganizationAdmin, backLabel, backToList, title, busy,
+    actions: busy ? actions.map(action => ({ ...action, disabled: true })) : actions,
     feedbackOnly, manualStart,
-    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorizeTrigger, reauthorize, fireTrigger,
+    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorize, fireTrigger,
     actionError, readOnly, registry, history, agents, channels, setEditorOpen, editorOpen, workflowInstallations,
-    workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger,
-    busy: pauseTrigger.isPending || resumeTrigger.isPending || reauthorizeTrigger.isPending
-      || fireTrigger.isPending || deleteTrigger.isPending } as const
+    workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger } as const
 }
 
 export const TriggerDetailPage = () => {
   const { triggerId } = useParams<{ triggerId?: string }>()
+  // Pending requests and their results belong only to the trigger that started them.
+  return <TriggerScreen key={triggerId} triggerId={triggerId} />
+}
+
+const TriggerScreen = ({ triggerId }: { triggerId: string | undefined }) => {
   const state = useTriggerDetail(triggerId)
   if (!state.trigger) {
     const { t, triggerQuery, isOrganizationAdmin, backLabel, backToList } = state
@@ -247,7 +256,7 @@ export const TriggerDetailPage = () => {
   }
 
   const { t, trigger, isOrganizationAdmin, backLabel, backToList, actions, title, feedbackOnly, manualStart,
-    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorizeTrigger, reauthorize, fireTrigger,
+    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorize, fireTrigger,
     actionError, readOnly, registry, history, agents, channels, setEditorOpen, editorOpen, workflowInstallations,
     workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger } = state
   return (
@@ -290,7 +299,7 @@ export const TriggerDetailPage = () => {
               {needsTakeOver && canTakeOver ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"
-                  disabled={reauthorizeTrigger.isPending}
+                  disabled={state.busy}
                   onClick={() => reauthorize(true)}
                   type="button"
                 >
@@ -301,12 +310,12 @@ export const TriggerDetailPage = () => {
           ) : null}
 
           {fireTrigger.isSuccess && !fireTrigger.isPending ? (
-            <Notice className="max-w-3xl" radius="lg" size="sm" tone="success">
+            <Notice className="max-w-3xl" radius="lg" role="status" size="sm" tone="success">
               {t('detail.fired')}
             </Notice>
           ) : null}
           {actionError ? (
-            <Notice className="max-w-3xl" radius="lg" size="sm" tone="danger">
+            <Notice className="max-w-3xl" radius="lg" role="alert" size="sm" tone="danger">
               {actionError}
             </Notice>
           ) : null}
@@ -318,18 +327,18 @@ export const TriggerDetailPage = () => {
 
       {!readOnly ? (
         <>
-          <TriggerEditorDialog
+          {editorOpen ? <TriggerEditorDialog
             agents={agents}
             channels={channels}
             onClose={() => setEditorOpen(false)}
             onSaved={() => {
               setEditorOpen(false)
             }}
-            open={editorOpen}
+            open
             trigger={trigger}
             workflowInstallations={workflowInstallations}
             workflowTemplates={workflowTemplates}
-          />
+          /> : null}
 
           <ConfirmDialog
             body={source ? <span className="break-all">{t('repository.delete', {

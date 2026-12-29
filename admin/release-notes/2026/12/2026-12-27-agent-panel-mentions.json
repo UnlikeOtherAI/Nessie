@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Message an agent without notifying a teammate by mistake",
+  "changes": [
+    "When Nessie adds an agent’s name to a message, a teammate with the same name no longer gets a mention. The label also stays out of the way of tags you picked and messages at the length limit.",
+    "On iPhone and iPad, editing a message after a failed send in an agent’s panel now sends the revised text."
+  ]
+}

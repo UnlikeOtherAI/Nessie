@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Reorder tickets inside an epic",
+  "changes": [
+    "On your phone, open a ticket’s menu in the epic to move it up or down. The tickets you’ve already loaded stay in view after the move.",
+    "On the web, each arrow names its ticket for screen readers. If a move fails, the error appears beside the ticket you chose."
+  ]
+}

@@ -43,7 +43,7 @@
       "Keď otvoríte e-mail, Nessie ho označí ako prečítaný. Aj keď sa to nepodarí, správu si môžete prečítať.",
       "Šípka pri schránke ukáže priečinky: <strong>Doručená pošta</strong>, <strong>S príznakom</strong>, <strong>Koncepty</strong>, <strong>Odoslané</strong>, <strong>Archív</strong>, <strong>Spam</strong>, <strong>Kôš</strong> a vaše vlastné priečinky alebo štítky. Odoslané správy bez odpovede zostávajú v priečinku Odoslané, kým niekto neodpovie.",
       "Zobrazte <strong>Všetko</strong>, <strong>Neprečítané</strong>, <strong>S príznakom</strong> alebo <strong>Súbory</strong>. Hľadanie zúžite pomocou <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> alebo <code>since:2026-01-31</code>.",
-      "Vyberte viac konverzácií a naraz ich označte ako prečítané, dajte im príznak, archivujte, presuňte alebo vyhoďte."
+      "Vyberte viac konverzácií a naraz ich označte ako prečítané, dajte im príznak, archivujte, presuňte alebo vyhoďte. Pri každom presune pošty vyberte priečinok. Ak sa priečinky nenačítajú, skúste to znova v tom istom okne."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Dobehnutie konverzácií v Nessie",
     "items": [
-      "<strong>Vlákna</strong> obsahujú vlákna odpovedí, ktoré sledujete. V ponuke zostávajú, aj keď nič nie je neprečítané.",
+      "<strong>Vlákna</strong> obsahujú vlákna odpovedí, ktoré sledujete. V ponuke zostávajú, aj keď nič nie je neprečítané. Nové upozornenia neprerušia úpravy. Ak sa zoznam nenačíta, môžete to skúsiť znova. Keď sa na webe vyprázdni posledná stránka neprečítaných vlákien, vrátite sa na prvú stránku.",
       "Riadok sa zobrazí pre každý projekt s neprečítanými správami a pre kanály <strong>Priame</strong> a <strong>Zdieľané</strong>. Keď v ňom všetko prečítate, zmizne.",
-      "Otvorením riadka uvidíte neprečítané konverzácie vedľa tej, ktorú čítate, od prvej neprečítanej správy. Odpoviete priamo tam.",
+      "Na počítači vyberte kanál s neprečítanými správami. Zobrazí sa náhľad poslednej správy. Náhľad sa zatvorí, keď kanál označíte ako prečítaný alebo ho skryjete filtrom.",
       "Pravým tlačidlom alebo podržaním označíte riadok ako prečítaný."
     ]
   },
   "compose": {
     "title": "Písanie a odosielanie",
     "steps": [
-      "Zvoľte <strong>Nový e-mail</strong>, alebo pri správe <strong>Odpovedať</strong>, <strong>Odpovedať všetkým</strong> či <strong>Preposlať</strong>.",
+      "Zvoľte <strong>Nový e-mail</strong>, alebo pri správe <strong>Odpovedať</strong>, <strong>Odpovedať všetkým</strong> či <strong>Preposlať</strong>. Ak chcete zmeniť e-mail pripravený agentom, vyberte <strong>Upraviť</strong>. Vymazané polia príjemcov zostanú prázdne. Ak sa pôvodný e-mail nenačíta, skúste ho pred odpoveďou alebo preposlaním načítať znova.",
       "Skontrolujte <strong>Od</strong>, pridajte príjemcov a píšte. Text môžete formátovať, pridať obrázky a podpis alebo diktovať.",
       "Súbor pridáte pretiahnutím, výberom zo zariadenia alebo voľbou <strong>Priložiť z Dokumentov Nessie</strong>. Môžete priložiť kópiu alebo vložiť odkaz na dokument.",
-      "Stlačte <strong>Odoslať</strong>. Máte 15 sekúnd na tlačidlo <strong>Späť</strong>, ktoré vráti koncept."
+      "Stlačte <strong>Odoslať</strong>. Máte 15 sekúnd na tlačidlo <strong>Späť</strong>, ktoré vráti koncept. Ak sa koncept z Gmailu neotvorí, skúste ho načítať znova. E-mail sa tým neodošle."
     ]
   },
   "files": {

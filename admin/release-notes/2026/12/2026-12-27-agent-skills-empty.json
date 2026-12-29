@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when an agent has no skills available",
+  "changes": [
+    "The Skills tab now tells you when the list is empty. If a search or category hides all skills, you can clear it to see the full list."
+  ]
+}

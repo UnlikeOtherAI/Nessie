@@ -9,7 +9,10 @@ import {
   type SearchViewer,
 } from '@nessie/retrieval'
 import { channelInTeamSql } from '@nessie/db'
-import { buildEntityPath, type SearchPassage } from '@nessie/schemas'
+import {
+  buildEntityPath, privateAgentHomeKey, sharedAgentDmKey, type AuthorizedActionContext, type SearchPassage,
+} from '@nessie/schemas'
+import { buildAgentEntitlementWhere, prepareAgentEntitlementScope } from '@nessie/team-admin'
 
 /**
  * Finding a room by its name or description
@@ -29,6 +32,7 @@ import { buildEntityPath, type SearchPassage } from '@nessie/schemas'
 export type AdmittedChannelRow = {
   id: string
   label: string
+  agent_home_label: string | null
   description: string | null
   visibility: 'public' | 'protected' | 'private'
   access: 'full' | 'limited'
@@ -47,28 +51,57 @@ const WORD = /[\p{L}\p{M}\p{N}]+/gu
 const PASSAGE_LENGTH = 180
 const TITLE_MAX = 300
 
+/** Activity and the room header use the current agent name for the viewer's unnamed direct chat.
+ * Admit the agent independently of the channel. A binding alone cannot disclose its current name. */
+const agentHomeKeys = async (
+  prisma: PrismaClient, { organizationId, teamId, userId }: SearchViewer, sourceActor?: AuthorizedActionContext,
+) => {
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    organizationId, teamId, userId, includeUnbound: false, readableMailboxIds: [],
+    ...(sourceActor ? { sourceActor } : {}),
+  })
+  if (!scope) return []
+  const agents = await prisma.agent.findMany({
+    where: {
+      ...buildAgentEntitlementWhere(scope),
+      bindings: { some: { principalUserId: null, channel: {
+        organizationId, teamId, type: 'dm', visibility: 'private', slug: null, systemChannelType: null,
+        dashboardId: null, deletedAt: null, archivedAt: null, members: { some: { userId } },
+      } } },
+    },
+    select: { id: true },
+  })
+  return agents.flatMap(({ id: agentId }) => [
+    { agentId, key: privateAgentHomeKey({ agentId, organizationId, ownerUserId: userId }) },
+    { agentId, key: sharedAgentDmKey({ agentId, organizationId, teamId, userId }) },
+  ])
+}
+
 export const searchAdmittedChannels = async (
   prisma: PrismaClient,
   viewer: SearchViewer,
   query: Pick<GeneratorQuery, 'text' | 'lexical' | 'exactIds'>,
   take: number,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<AdmittedChannelRow[]> => {
   const exactIds = query.exactIds.filter((id) => UUID.test(id))
   if (!query.lexical && exactIds.length === 0) return []
   const team = viewer.teamId
+  const homes = await agentHomeKeys(prisma, viewer, sourceActor)
+  const label = Prisma.sql`coalesce(home_agent.name, c.label)`
   const full = Prisma.sql`(
     EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = c.id AND cm.user_id = ${viewer.userId}::uuid)
     OR (c.type = 'standard' AND c.system_channel_type IS NULL AND c.visibility = 'public'))`
   // A limited card shows no description, so a protected room is never matched by one.
   const document = Prisma.sql`to_tsvector('simple',
-    c.label || ' ' || CASE WHEN ${full} THEN coalesce(c.description, '') ELSE '' END)`
+    ${label} || ' ' || CASE WHEN ${full} THEN coalesce(c.description, '') ELSE '' END)`
   const words = query.lexical
     ? Prisma.sql`(${document} @@ to_tsquery('simple', ${query.lexical}))`
     : Prisma.sql`FALSE`
   // Like the words arm, a room is near when any query word is near a word of
   // the name (or, read in full, the description): a typo in one word.
   const terms = lexicalWords(query.lexical)
-  const near = (term: string) => Prisma.sql`GREATEST(word_similarity(${term}, lower(c.label)),
+  const near = (term: string) => Prisma.sql`GREATEST(word_similarity(${term}, lower(${label})),
     CASE WHEN ${full} THEN word_similarity(${term}, lower(coalesce(c.description, ''))) ELSE 0 END)`
   const nearness = terms.length > 0 ? Prisma.sql`GREATEST(${Prisma.join(terms.map(near))})` : null
   // Words matched lead, so a room whose name holds every word beats one that holds some.
@@ -85,15 +118,27 @@ export const searchAdmittedChannels = async (
         Prisma.sql`ts_rank_cd(${document}, to_tsquery('simple', ${query.lexical})) DESC`]
       : [],
     ...nearness ? [Prisma.sql`${nearness} DESC`] : [],
-    Prisma.sql`lower(c.label)`, Prisma.sql`c.id`,
+    Prisma.sql`lower(${label})`, Prisma.sql`c.id`,
   ]
   const nearMatch = nearness ? Prisma.sql`${nearness} >= ${NEAR_NAME_FLOOR}` : Prisma.sql`FALSE`
   return await prisma.$queryRaw<AdmittedChannelRow[]>(Prisma.sql`
-    SELECT c.id, c.label, c.description, c.visibility::text AS visibility, c.team_id, c.updated_at,
+    SELECT c.id, ${label} AS label, home_agent.name AS agent_home_label,
+           c.description, c.visibility::text AS visibility, c.team_id, c.updated_at,
            CASE WHEN ${full} THEN 'full' ELSE 'limited' END AS access,
            p.name AS project_name, p.channel_root AS project_channel_root, c.type::text AS type, ${exact} AS exact
     FROM channels c
     JOIN projects p ON p.id = c.project_id
+    LEFT JOIN unnest(${homes.map(({ key }) => key)}::text[], ${homes.map(({ agentId }) => agentId)}::uuid[])
+      AS home(dm_key, agent_id)
+      ON home.dm_key = c.dm_key AND c.team_id = ${team}::uuid AND c.type = 'dm'
+      AND c.visibility = 'private' AND c.slug IS NULL AND c.system_channel_type IS NULL
+    LEFT JOIN agents home_agent ON home_agent.id = home.agent_id
+      AND home_agent.organization_id = c.organization_id AND home_agent.team_id = c.team_id
+      AND home_agent.deleted_at IS NULL AND NOT home_agent.system_managed
+      AND EXISTS (SELECT 1 FROM agent_bindings ab WHERE ab.channel_id = c.id
+        AND ab.agent_id = home.agent_id AND ab.principal_user_id IS NULL)
+      AND NOT EXISTS (SELECT 1 FROM agent_bindings ab WHERE ab.channel_id = c.id AND ab.agent_id <> home.agent_id)
+      AND NOT EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = c.id AND cm.user_id <> ${viewer.userId}::uuid)
     WHERE c.organization_id = ${viewer.organizationId}::uuid
       AND c.deleted_at IS NULL AND c.archived_at IS NULL AND c.dashboard_id IS NULL
       AND ${channelInTeamSql(Prisma.sql`c`, team, viewer.userId)}
@@ -128,13 +173,15 @@ const channelPassage = (row: AdmittedChannelRow, terms: readonly string[]): Sear
 }
 
 /** Rooms in the shared search (`GET /api/v1/messaging/search`): one admitted statement per request. */
-export const createChannelSearchGenerator = (prisma: PrismaClient): EntitySearchGenerator<'channel'> => ({
+export const createChannelSearchGenerator = (
+  prisma: PrismaClient, sourceActor: AuthorizedActionContext,
+): EntitySearchGenerator<'channel'> => ({
   kind: 'channel',
   authority: 'local',
   usesQueryVector: false,
   search: async ({ viewer, query, take }) => {
     const terms = searchTerms(query.text)
-    const rows = await searchAdmittedChannels(prisma, viewer, query, take)
+    const rows = await searchAdmittedChannels(prisma, viewer, query, take, sourceActor)
     return {
       state: 'searched',
       hits: rows.map((row): SearchHit<'channel'> => ({

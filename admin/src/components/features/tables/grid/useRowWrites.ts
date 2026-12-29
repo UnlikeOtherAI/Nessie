@@ -1,13 +1,13 @@
 import { useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
 import {
   TABLE_FIXED_LIMITS, type TableCellValue, type TableDetailResponse, type TableRow, type TableRowOutcome,
 } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { refreshAfterRowWrites, tableRefusalMessage, useWriteTableRows } from '../api'
 import { actorName, formatCount } from '../present'
+import { refusalSentence } from '../refusals'
 import type { GridColumn } from './column-types'
 import { outcomeRefusalSentence } from './value-refusals'
 
@@ -72,8 +72,9 @@ export const useRowWrites = (detail: TableDetailResponse) => {
         rows: [{ id: row.id, values: { [column.key]: value }, ifVersion: versionOf(savedVersions.current, row) }] })
       const outcome = result.outcomes[0]
       if (!outcome) return { failed: t('save.noAnswer') }
-      const answered = outcome.status === 'accepted' ? outcome.version : outcome.current?.version
-      remember(savedVersions.current, row.id, answered)
+      // A conflict describes somebody else's version. Only an explicit
+      // "Use mine" can retry against it, never the next queued edit.
+      if (outcome.status === 'accepted') remember(savedVersions.current, row.id, outcome.version)
       return outcome
     } catch (error) {
       return { failed: tableRefusalMessage(error, { kind: column.kind,
@@ -116,8 +117,7 @@ export const useRowWrites = (detail: TableDetailResponse) => {
       if (outcome?.status === 'accepted' && outcome.id && outcome.version) {
         return { id: outcome.id, version: outcome.version, values: {} }
       }
-      const code = outcome?.error?.code
-      pushToast({ title: code ? tableRefusalMessageForCode(code) : t('save.noAnswer'), body: '' })
+      pushToast({ title: outcome?.error ? refusalSentence(outcome.error) : t('save.noAnswer'), body: '' })
       return null
     } catch (error) {
       pushToast({ title: tableRefusalMessage(error), body: '' })
@@ -141,7 +141,7 @@ export const useRowWrites = (detail: TableDetailResponse) => {
         }))
         const result = await mutateAsync({ table: tableKey, mode: 'update', rows: slice })
         result.outcomes.forEach((outcome) => {
-          if (outcome.id) remember(savedVersions.current, outcome.id, outcome.version)
+          if (outcome.status === 'accepted' && outcome.id) remember(savedVersions.current, outcome.id, outcome.version)
         })
         refused += result.refused
       }
@@ -156,7 +156,3 @@ export const useRowWrites = (detail: TableDetailResponse) => {
 
   return { saveCell, saveBlock, addRow, write }
 }
-
-/** A refusal's sentence by its code alone, for an outcome that names no column the grid can point at. */
-const tableRefusalMessageForCode = (code: string): string =>
-  tableRefusalMessage(new ApiClientError(code, code, 422))

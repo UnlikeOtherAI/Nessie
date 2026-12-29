@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Reopen call controls after closing the window",
+  "changes": [
+    "If you started or accepted a call, choose Join call in the conversation header to see the controls again. The banner still opens the meeting directly.",
+    "On iPhone, iPad and Android, the call window only shows Cancel call or End call when you can use it."
+  ]
+}

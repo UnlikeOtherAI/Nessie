@@ -114,8 +114,8 @@
     "title": "归档收据并记录支出",
     "steps": [
       "打开<strong>财务</strong> › <strong>收据</strong>，然后选择<strong>添加收据</strong>。",
-      "使用<strong>选择文件</strong>附加<strong>原始文件</strong>：XML、PDF、JPEG 或 PNG，最大 10 MiB。在手机上，可以使用<strong>拍摄收据照片</strong>。请检查日期和总额是否清晰可读。",
-      "如果需要，可以选择<strong>读取收据详情</strong>，自动填入商户、日期、货币、总额和印刷的增值税。它会使用你团队的模型，可能产生费用，且不适用于 XML。请逐项检查。",
+      "使用<strong>选择文件</strong>附加<strong>原始文件</strong>：XML、PDF、JPEG 或 PNG，最大 10 MiB。在手机上，可以使用<strong>拍摄收据照片</strong>。请检查日期和总额是否清晰可读。选择文件或拍照后，即使尚未输入任何内容，网页版也会在放弃更改前请您确认。",
+      "如果需要，可以选择<strong>读取收据详情</strong>，自动填入商户、日期、货币、总额和印刷的增值税。它会使用你团队的模型，可能产生费用，且不适用于 XML。请逐项检查。如果扫描识别的币种与您选择的币种不同，请手动输入总额和增值税。",
       "输入收据上显示的<strong>描述</strong>、<strong>日期</strong>、<strong>货币</strong>和<strong>金额</strong>，以及任何<strong>已保存的供应商</strong>和其他信息，然后保存。如果该文件已经归档，请选择<strong>打开已保存的收据</strong>。",
       "打开已保存的收据，选择<strong>记录支出</strong>。选择与收据货币相同的<strong>账户</strong>以及<strong>付款日期</strong>。支出会被记录，收据会移至<strong>已记录</strong>。"
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "打开<strong>财务</strong> › <strong>我的薪资和报销</strong>，在<strong>收据</strong>中选择<strong>添加收据</strong>。",
-      "附加文件并填写详细信息。在<strong>谁付的款？</strong>下，选择<strong>我自己付的</strong>或<strong>公司（卡或账户）</strong>。",
+      "附加文件并填写详细信息。在<strong>谁付的款？</strong>下，选择<strong>我自己付的</strong>或<strong>公司（卡或账户）</strong>。如果扫描识别的币种与您选择的币种不同，请手动输入总额和增值税。",
       "选择<strong>发送给记账</strong>。收据会显示<strong>已发送给记账</strong>，然后显示<strong>已接受</strong>或<strong>退回给你</strong>。",
       "如果被退回，请更正后再次选择<strong>发送给记账</strong>。<strong>以前的提交记录</strong>会显示之前的详细信息和原因。原始文件会保持附加状态。"
     ],
@@ -176,7 +176,7 @@
     "title": "检查未确认的保存是否已完成",
     "steps": [
       "打开<strong>财务</strong> › <strong>月末</strong>，然后选择<strong>查找财务操作</strong>。",
-      "输入<strong>操作密钥</strong>，或选择列出的某个未确认保存的密钥。",
+      "输入<strong>操作密钥</strong>，或选择列出的某个未确认保存的密钥。打开另一项操作的链接后，该操作的结果会替换之前的结果。",
       "选择<strong>搜索记录</strong>。财务会显示记录的时间，并提供<strong>打开记录</strong>；如果该操作不可用，则会提示。"
     ],
     "after": [

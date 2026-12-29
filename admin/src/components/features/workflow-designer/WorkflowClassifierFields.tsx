@@ -11,10 +11,13 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
+  addClassifierBand,
   classifierConfigProblems,
   nextOutcomeId,
+  nextOutcomeName,
   outcomeStopsPatch,
   readClassifierDraft,
+  removeClassifierBand,
   switchClassifierKindPatch,
   withoutStopped,
   type ClassifierDraft,
@@ -158,7 +161,7 @@ const ChoiceFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConf
               ...draft.options,
               {
                 id: nextOutcomeId(draft.options.map((option) => option.id), 'option'),
-                label: t('classify.presetOption', { index: draft.options.length + 1 }),
+                label: nextOutcomeName(draft.options, index => t('classify.presetOption', { index })),
               },
             ],
           })}
@@ -309,7 +312,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
                 className={iconButtonClass}
                 disabled={draft.bands.length <= 1}
                 onClick={() => onConfigPatch({
-                  bands: draft.bands.filter((_, current) => current !== index),
+                  bands: removeClassifierBand(draft.bands, index),
                   stopOutcomes: withoutStopped(draft, band.id),
                 })}
                 type="button"
@@ -345,19 +348,10 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
         <button
           className={addButtonClass}
           disabled={draft.bands.length >= WORKFLOW_CLASSIFIER_LIMITS.maxBands}
-          onClick={() => {
-            const last = draft.bands[draft.bands.length - 1]
-            onConfigPatch({
-              bands: [
-                ...draft.bands,
-                {
-                  from: last ? Math.min(99, Math.round((last.from + 100) / 2)) : 0,
-                  id: nextOutcomeId(draft.bands.map((band) => band.id), 'band'),
-                  label: t('classify.presetBand', { index: draft.bands.length + 1 }),
-                },
-              ],
-            })
-          }}
+          onClick={() => onConfigPatch({
+            bands: addClassifierBand(draft.bands, nextOutcomeName(draft.bands, index =>
+              t('classify.presetBand', { index }))),
+          })}
           type="button"
         >
           <Icon name="plus" size="xs" />

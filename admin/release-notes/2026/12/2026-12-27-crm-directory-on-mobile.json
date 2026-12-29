@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clearer CRM search results on mobile",
+  "changes": [
+    "On iOS and Android, a CRM setup problem now tells you who can fix it without also saying the directory is empty. If a search in Deleted finds nothing, clear the search to see the full list."
+  ]
+}

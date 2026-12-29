@@ -49,9 +49,9 @@
       "items": [
         "<strong>Rumus dan pemformatan.</strong> Rumus, format angka, font, warna, batas, baris dan kolom yang dibekukan, serta beberapa lembar dalam satu spreadsheet semuanya berfungsi. <strong>Format</strong> menampilkan atau menyembunyikan bilah alat pemformatan.",
         "<strong>Urutkan.</strong> Pilih rentang dan tekan <strong>Urutkan…</strong>. Urutkan menurut satu atau lebih kolom, dan centang <strong>Data memiliki baris judul</strong> untuk menjaga judul tetap di atas.",
-        "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Saring menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Lebih besar dari</strong> atau <strong>Teks berisi</strong>. Bilah di atas kisi mencantumkan filter yang sedang dipakai; <strong>Hapus semua</strong> menghapusnya. Setelah nilai berubah, <strong>Terapkan ulang</strong> memeriksa baris terhadap filter lagi.",
-        "<strong>Temukan &amp; ganti.</strong> Cari di lembar ini, di semua lembar, atau dalam rentang, dengan opsi untuk mencocokkan huruf besar-kecil, mencocokkan seluruh sel, mencari di dalam rumus, atau menggunakan ekspresi reguler.",
-        "<strong>Layar penuh.</strong> Memenuhi jendela dengan kisi.",
+        "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Saring menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Lebih besar dari</strong> atau <strong>Teks berisi</strong>. Bilah di atas kisi mencantumkan filter yang sedang dipakai; <strong>Hapus semua</strong> menghapusnya. Setelah nilai berubah, <strong>Terapkan ulang</strong> memeriksa baris terhadap filter lagi. Untuk filter pertama, pilih rentang beserta baris judulnya, atau pilih satu sel untuk menggunakan seluruh lembar.",
+        "<strong>Temukan &amp; ganti.</strong> Cari di lembar ini, di semua lembar, atau dalam rentang, dengan opsi untuk mencocokkan huruf besar-kecil, mencocokkan seluruh sel, mencari di dalam rumus, atau menggunakan ekspresi reguler. Anda akan melihat jumlah sel yang berubah dan alamat hingga tiga sel yang tidak dapat diubah. Pilih rentang sebelum membuka pencarian. Rentang tetap sama saat Anda berpindah di antara hasil. Ganti semua memproses hingga 200 sel yang cocok sekaligus. Jika masih ada hasil lainnya, pilih rentang yang lebih kecil. Pencarian juga mencakup baris dengan sel kosong di kolom A. Setelah mengubah pencarian, tunggu hasil baru sebelum mengganti teks.",
+        "<strong>Layar penuh.</strong> Memenuhi jendela dengan kisi. Tekan tombol yang sama atau Esc untuk kembali.",
         "<strong>Di ponsel atau tablet.</strong> Di aplikasi, ketuk sel untuk memilihnya dan ketuk lagi untuk mengeditnya. Seret gagang bulat untuk memilih rentang, atau ketuk judul untuk memilih seluruh baris atau kolom. Saat Anda menulis rumus, mengetuk sel akan memasukkan alamatnya. Untuk mengubah lebar kolom, pilih kolomnya lalu seret gagang pada judulnya.",
         "Saat Anda menempelkan rentang di aplikasi seluler, sel kosong menghapus isi sel tujuan yang bersesuaian. Jika pencarian dibatasi pada satu lembar, pencarian berlanjut di lembar yang Anda buka berikutnya."
       ]
@@ -85,9 +85,9 @@
         "Sebuah spreadsheet tidak memiliki draf dan tidak ada Terbitkan: apa yang Anda ketik langsung tersimpan. Versi adalah jaring pengaman Anda."
       ],
       "items": [
-        "<strong>Simpan versi</strong> menyimpan versi bernama yang dapat Anda kembali ke sana.",
-        "Nessie juga membuat versi dengan sendirinya sebelum tindakan yang merusak, seperti menghapus baris, setelah beberapa menit tenang, dan setiap 200 suntingan. Sebuah spanduk menyebutkan apa yang terjadi dan siapa yang melakukannya, dengan <strong>Pulihkan</strong> di sampingnya.",
-        "<strong>Riwayat</strong> mencantumkan versi-versi itu. Unduh salah satunya sebagai .xlsx, atau pulihkan satu; keadaan saat ini disimpan sebagai versi terlebih dahulu, sehingga memulihkan tidak pernah menghilangkan apa pun."
+        "<strong>Simpan versi</strong> menyimpan versi bernama yang dapat Anda kembali ke sana. Jika penyimpanan gagal, nama yang Anda ketik tetap ada. Jika pemulihan gagal, coba lagi dari pemberitahuan atau dialog konfirmasi. Kolom nama selalu kosong saat dibuka. Jika Anda membiarkannya kosong, Nessie menggunakan nama bawaan dalam bahasa Anda.",
+        "Nessie juga membuat versi dengan sendirinya sebelum tindakan yang merusak, seperti menghapus baris, setelah beberapa menit tenang, dan setiap 200 suntingan. Pemberitahuan menunjukkan apa yang berubah dan siapa yang mengubahnya. Tombol <strong>Pulihkan</strong> hanya muncul jika Anda dapat mengedit lembar kerja.",
+        "<strong>Riwayat</strong> mencantumkan versi-versi itu. Unduh salah satunya sebagai .xlsx, atau pulihkan satu; keadaan saat ini disimpan sebagai versi terlebih dahulu, sehingga memulihkan tidak pernah menghilangkan apa pun. Jika riwayat gagal dimuat, coba lagi di panel yang sama."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Tekan <strong>Ekspor</strong>.",
         "Pilih <strong>Buku kerja Excel (.xlsx) — setiap lembar</strong>, atau <strong>CSV (.csv) — satu lembar, nilai seperti yang ditampilkan</strong> dan lembarnya.",
-        "Tekan <strong>Unduh</strong>."
+        "Tekan <strong>Unduh</strong>. Jika ekspor gagal, format dan lembar tetap dipilih."
       ],
       "after": [
         "Dalam workbook Excel, baris yang disembunyikan oleh filter tetap tersembunyi. Workbook tidak mempertahankan aturan filter.",

@@ -1,9 +1,54 @@
 package works.nessie.chat
 
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun completedTriggersKeepTheirOwnOutcomesAcrossOverlappingPages() {
+        fun row(id: String, outcome: String) =
+            JSONObject().put("trigger", JSONObject().put("id", id)).put("lastOutcome", outcome)
+        val one = row("a", "succeeded")
+        val two = row("b", "failed")
+        val three = row("c", "cancelled")
+        val first = Feed(listOf(one, two), "older", 3).after(emptyList(), ::completedTriggerId)
+        assertEquals(listOf(one, two), first.items)
+        val updated = row("b", "succeeded")
+        val next = Feed(listOf(updated, three), null, 3).after(first.items, ::completedTriggerId)
+        assertEquals(listOf(one, updated, three), next.items)
+        assertEquals(listOf("a", "b", "c"), next.items.map(::completedTriggerId))
+        assertNull(next.next)
+    }
+
+    @Test fun aRefusalDropsExtraPagesUntilTheFirstPageIsReadAgain() {
+        val first = JSONObject()
+        val older = ConversationTail(listOf(JSONObject()), "older")
+        val interrupted = older.afterFailure(PageFailure("HTTP_503"), first, "older")
+        assertEquals(older.extra, interrupted.extra)
+        assertEquals("older", interrupted.failedCursor)
+        val denied = interrupted.afterFailure(PageFailure("HTTP_403"), first, "older")
+        assertNull(denied.failedCursor)
+        assertTrue(denied.extra.isEmpty())
+        assertNull(denied.next)
+        assertTrue(denied.denies(first))
+        assertFalse(denied.denies(JSONObject()))
+    }
+
+    @Test fun anEmptyPageStillLeadsToOlderConversationsAndExchanges() {
+        assertEquals(ConversationResults.Pending, conversationResults(false, false, "", true))
+        assertEquals(ConversationResults.Pending, conversationResults(false, false, "older", false))
+        assertEquals(ConversationResults.Pending, conversationResults(false, true, "", false))
+        assertEquals(ConversationResults.Items, conversationResults(true, true, "", true))
+        assertEquals(ConversationResults.Empty, conversationResults(false, false, "", false))
+    }
+
+    @Test fun generatedRoomNamesFollowTheAgentWithoutReplacingExplicitTitles() {
+        assertEquals("New name", conversationHeading(null, "Old name", "", "New name"))
+        assertEquals("Briefs", conversationHeading(null, "Briefs", "briefs", "New name"))
+        assertEquals("Monday", conversationHeading("Monday", "Old name", "", "New name"))
+        assertEquals("Working group", conversationHeading(null, "Working group", "", null))
+    }
+
     @Test fun latestEntryRequiresAnOrdinaryConversationWithTheSameRoomAndAgent() {
         val thread = "846babe9-0635-4674-b3ce-5bf8f8345522"
         val entry = DirectEntry("studio", "general")

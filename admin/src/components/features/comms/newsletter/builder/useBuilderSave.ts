@@ -41,6 +41,7 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
     while (waiting.current && !stopped.current) {
       const content = waiting.current
       waiting.current = null
+      setState('pending')
       try {
         const result = await send.current({ baseRevision: revision.current, content, id: campaignId })
         revision.current = result.contentRevision
@@ -59,8 +60,8 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
     if (!stopped.current) setState('saved')
   }, [campaignId])
 
-  /** Writes what is waiting now, and resolves when the write has settled; a failed one stays waiting. */
-  const flush = useCallback(async (): Promise<void> => {
+  /** Joining a write is only successful when it saved every change and saw no conflict. */
+  const flush = useCallback(async (): Promise<boolean> => {
     if (timer.current !== null) {
       window.clearTimeout(timer.current)
       timer.current = null
@@ -68,6 +69,7 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
     // A change made while a write is out is taken by that write's own loop.
     writing.current ??= write().finally(() => { writing.current = null })
     await writing.current
+    return !stopped.current && waiting.current === null
   }, [write])
 
   const change = useCallback((content: NewsletterEmailDocument) => {

@@ -10,7 +10,8 @@
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
       "Das Dev-Menü hat sieben Seiten: <strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Sitzungen</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>. Danach folgen <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit je einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>. Drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
       "Öffnen Sie unter iOS oder Android Dev und tippen Sie unter <strong>Rechner</strong> auf <strong>Sitzungen</strong>. Die Liste und jede Sitzung sehen aus wie in T3 Code. Suchen Sie, filtern Sie nach Computer oder Projekt, und wischen oder halten Sie eine Zeile, um sie zu organisieren. In einer Sitzung klappt erledigte Arbeit zu einer Zeile zusammen, und Tool-Aufrufe bleiben verborgen, bis Sie sie antippen. Tippen Sie auf das Modell unter Ihrer Nachricht, um es zu wechseln, Favoriten zu markieren oder seine Optionen einzustellen. Favoriten und Optionen brauchen den neuesten Nessie Computer. Während der Agent arbeitet, lenkt Senden ihn. Halten Sie Senden gedrückt, um die Nachricht für den nächsten Durchlauf einzureihen.",
-      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen."
+      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen.",
+      "Wenn ein Link zu einem Computer nicht funktioniert, gehe zurück zur Maschinenliste und wähle ihn dort aus."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Öffne in Dev deine lokale T3 Code-Sitzung, um ältere Nachrichten zu lesen, Anweisungen zu senden oder einen Lauf zu stoppen. Eine weitere Anmeldung ist nicht erforderlich. Wenn du in einer T3 Code-Sitzung nach oben scrollst, werden ältere Nachrichten automatisch geladen.",
       "<strong>Ein Thread, den Nessie für ein Ticket startet, ist ein gewöhnlicher T3-Code-Thread.</strong> Er erscheint in den Apps von T3 Code neben den anderen Threads des Entwicklers und heißt nach Projekt und Aufgabe, zum Beispiel <strong>Website: Anmeldeformular reparieren</strong>. Ein Thread erledigt das ganze Ticket: Code, Tests und die Prüfung der Änderung. Im Ticket sehen Sie den Arbeitsbranch und das Modell des letzten Laufs. Setzen Sie nach einem Verbindungsabbruch dieselbe Sitzung fort. Nach jedem Push ist eine neue Prüfung erforderlich. Der Eigentümer des Computers genehmigt jede Einrichtungsanfrage einzeln. In Dev können Sie Ticket-Threads nur lesen."
     ],
-    "native": "Dev listet T3-Code-Sitzungen auf. Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Öffnen Sie eine davon über ihr Ticket oder über die Unterhaltung, die sie gestartet hat.",
+    "native": "Dev listet T3-Code-Sitzungen auf. Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Öffnen Sie eine davon über ihr Ticket oder über die Unterhaltung, die sie gestartet hat. Wenn sich die Sitzung im Web nicht aktualisieren lässt, wählen Sie vor Ihrer Antwort <strong>Erneut versuchen</strong>.",
     "personal": "Öffnen Sie Ihre persönliche Sitzung unter Dev → Arbeit → T3-Sitzungen. Während sie läuft, können Sie eine Nachricht für den nächsten Durchlauf einreihen oder den aktuellen steuern. Wird der Start unterbrochen, versuchen Sie dieselbe Anfrage erneut. Offline können Sie den gespeicherten Verlauf lesen. Aktualisieren Sie die Liste nach der erneuten Verbindung."
   },
   "work": {
     "title": "Sehen, welche Tickets entwickelt werden",
     "intro": "<strong>Arbeit</strong> listet die Tickets auf, die Agenten entwickeln; die, die auf Sie warten, zuerst.",
     "steps": [
-      "Öffnen Sie <strong>Dev → Arbeit</strong>. <strong>In Arbeit</strong> ist ausgewählt. Wählen Sie <strong>Erledigt</strong>, um Tickets zu sehen, deren Entwicklung abgeschlossen ist.",
+      "Öffnen Sie <strong>Dev → Arbeit</strong>. <strong>In Arbeit</strong> ist ausgewählt. Wählen Sie <strong>Erledigt</strong>, um Tickets zu sehen, deren Entwicklung abgeschlossen ist. Sie können diese Tickets auch dann öffnen, wenn kein Computer verbunden ist.",
       "Lesen Sie jede Zeile: Schlüssel, Projekt und Titel des Tickets; seine <strong>Phase</strong> und darunter, warum es dort ist; <strong>Wer daran arbeitet</strong>, mit der Zahl der Sitzungen und dem Rechner; und sein <strong>Pull Request</strong> mit dem Stand der Prüfungen.",
       "Sehen Sie im Menü unter <strong>Wartet auf Sie</strong> nach oder in der Liste nach der Phase <strong>Wartet auf Sie</strong>. Diese Tickets warten auf eine Antwort, die nur Sie geben können.",
       "Öffnen Sie eine Zeile, um die Entwicklung dieses Tickets zu sehen."
     ],
-    "allSessions": "Unter der Ticketliste zeigt <strong>T3-Sitzungen</strong> Ihre T3-Code-Sitzungen von jedem Computer, der sie anzeigt, mit Computer, Projektabzeichen, Statusfarbe, PR-Anzahl und Modellsymbol pro Zeile. Ist ein Computer offline, bleibt hier seine letzte Liste stehen.",
+    "allSessions": "Unter der Ticketliste zeigt <strong>T3-Sitzungen</strong> Ihre T3-Code-Sitzungen von jedem Computer, der sie anzeigt, mit Computer, Projektabzeichen, Statusfarbe, PR-Anzahl und Modellsymbol pro Zeile. Ist ein Computer offline, bleibt hier seine letzte Liste stehen. Wenn eine Sitzungsliste im Web nicht geladen wird, wählen Sie „Erneut versuchen“. Bereits geladene Sitzungen bleiben sichtbar. Gespeicherte Listen von T3-Sitzungen sind bis zur nächsten erfolgreichen Aktualisierung schreibgeschützt.",
     "figure": {
       "alt": "Die Seite Arbeit in Dev: eine Liste von Tickets mit ihrer Phase, dem Agenten und den Sitzungen, die daran arbeiten, und ihrem Pull Request. Zwei Tickets oben sind mit Wartet auf Sie markiert.",
       "caption": "Arbeit listet die Tickets in Entwicklung auf. Die, die auf Sie warten, stehen zuerst."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Festlegen, wann und wie viel ein Rechner arbeitet",
-    "intro": "Öffnen Sie den Rechner aus <strong>Rechner</strong> und wählen Sie den Tab <strong>Verfügbarkeit</strong>. Änderungen werden sofort gespeichert.",
+    "intro": "Öffnen Sie den Rechner aus <strong>Rechner</strong> und wählen Sie den Tab <strong>Verfügbarkeit</strong>. Änderungen werden sofort gespeichert. Wenn die Einstellungen im Web nicht geladen werden, wählen Sie im selben Tab <strong>Erneut versuchen</strong>. Du kannst andere Einstellungen speichern, während du die Zeiten noch eingibst. Wenn du dann Sitzungen oder Builds ausschaltest, bleibt der zuletzt gespeicherte Zeitplan erhalten. Mit Lesezugriff siehst du die gespeicherten Einstellungen.",
     "steps": [
       "Unter <strong>Was dieser Rechner ist</strong> wählen Sie <strong>Ein persönlicher Computer</strong> (die Arbeit des Eigentümers hat Vorrang) oder <strong>Ein Teamrechner</strong> (für die Arbeit des Teams; Tickets gehen zuerst hierher).",
       "Unter <strong>Programmiersitzungen</strong> schaltet <strong>Agenten dürfen hier an Tickets arbeiten</strong> die Ticketarbeit ein oder aus.",
       "Unter <strong>Wann</strong> wählen Sie <strong>Jederzeit</strong>, <strong>Nur in diesen Stunden</strong> oder <strong>Nicht in diesen Stunden</strong>, haken dann die Tage an und legen für jeden Tag die Zeiten und die <strong>Zeitzone</strong> fest. Um einen Arbeitscomputer nachts und am Wochenende zu nutzen, wählen Sie <strong>Nicht in diesen Stunden</strong> und geben Ihre Arbeitszeiten ein. Unter Android finden Sie die Zeitzone über den Städtenamen.",
-      "Unter <strong>Wie viele gleichzeitig</strong> legen Sie <strong>Gleichzeitige Sitzungen</strong> fest: die höchste Zahl von Coding-Sitzungen, die gemeinsam auf dem Rechner laufen dürfen, Hilfssitzungen eingeschlossen.",
+      "Unter <strong>Wie viele gleichzeitig</strong> legen Sie <strong>Gleichzeitige Sitzungen</strong> fest: die höchste Zahl von Coding-Sitzungen, die gemeinsam auf dem Rechner laufen dürfen, Hilfssitzungen eingeschlossen. Gib eine ganze Zahl von 1 bis 64 ein. In der Webversion werden die anderen Einstellungen auch dann gespeichert, wenn du diese Zahl gerade korrigierst.",
       "Bei einem persönlichen Computer schalten Sie <strong>An das Team verleihen</strong> ein, damit Team-Tickets in den obigen Stunden darauf laufen dürfen.",
       "Unter <strong>Builds</strong> bestimmen <strong>Builds dürfen auf diesem Rechner laufen</strong> und die eigenen Stunden, ob die Builds und Tests des Teams dort laufen dürfen."
     ],
@@ -128,7 +129,7 @@
     "intro": "Nutzen Sie das, wenn ein Rechner sofort anhalten muss: Sie brauchen ihn zurück, etwas läuft schief oder er wird gleich umgestellt.",
     "steps": [
       "Öffnen Sie den Rechner aus <strong>Rechner</strong>.",
-      "Drücken Sie oben <strong>Alle Arbeit pausieren</strong> und wählen Sie <strong>Für 1 Stunde</strong>, <strong>Bis morgen 08:00 Uhr</strong> oder <strong>Bis ich sie fortsetze</strong>.",
+      "Drücken Sie oben <strong>Alle Arbeit pausieren</strong> und wählen Sie <strong>Für 1 Stunde</strong>, <strong>Bis morgen 08:00 Uhr</strong> oder <strong>Bis ich sie fortsetze</strong>. Eine einstündige Pause dauert auch bei der Zeitumstellung 60 Minuten. Für morgen um 08:00 Uhr gilt die Ortszeit deines Geräts.",
       "Laufende Schritte werden gestoppt. Sitzungen und ihre Ordner bleiben erhalten. Die Seite sagt, wer den Rechner bis wann pausiert hat, zum Beispiel „Marta hat alle Arbeit auf diesem Rechner bis 7. Dez. 2026, 11:00 pausiert.“, der Rechner zeigt unter Rechner <strong>Pausiert</strong>, und seine Tickets zeigen unter Arbeit <strong>Pausiert</strong>.",
       "Um wieder zu starten, drücken Sie <strong>Arbeit fortsetzen</strong>. Eine befristete Pause endet auch von selbst."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Bevorzugte Modelle und Aufwand für Agenten festlegen",
-    "intro": "Öffnen Sie <strong>Dev → Modellpräferenzen</strong> — oder drücken Sie oben auf <strong>Arbeit</strong> oder <strong>Maschinen</strong> auf <strong>Modellpräferenzen</strong> — um festzulegen, welches Modell die Entwicklungsagenten Ihres Teams für welche Aufgabe nutzen und mit welchem Aufwand. Änderungen werden automatisch gespeichert. Betrachten Sie die Tabelle als Ausgangsrichtlinie: Agenten können davon abweichen, wenn Risiko, Fähigkeiten oder ein neueres verfügbares Modell dies erfordern.",
+    "intro": "Öffnen Sie <strong>Dev → Modellpräferenzen</strong> — oder drücken Sie oben auf <strong>Arbeit</strong> oder <strong>Maschinen</strong> auf <strong>Modellpräferenzen</strong> — um festzulegen, welches Modell die Entwicklungsagenten Ihres Teams für welche Aufgabe nutzen und mit welchem Aufwand. Änderungen werden automatisch gespeichert. Betrachten Sie die Tabelle als Ausgangsrichtlinie: Agenten können davon abweichen, wenn Risiko, Fähigkeiten oder ein neueres verfügbares Modell dies erfordern. Wenn die Einstellungen nicht geladen werden, wählen Sie „Erneut versuchen“, um sie noch einmal abzurufen. Im Web können Sie das Löschen einer Zeile schon während des Speicherns rückgängig machen. Schlägt das Speichern fehl, sendet „Erneut versuchen“ Ihre letzten Änderungen.",
     "steps": [
       "Prüfen Sie oben unter <strong>Verfügbare Modelle</strong>, welche Modelle verbundene Computer und lokale Inferenz-Hosts aktuell melden, inklusive der exakten Aufwandsstufen.",
       "Sortieren Sie die Tabelle <strong>Priorität</strong> per Ziehen oder mit den Auf-/Ab-Schaltflächen. Passen zwei Zeilen gleich gut, gewinnt die obere.",
@@ -407,17 +408,17 @@
       "Wählen Sie <strong>Aktualisieren</strong>, um die Prüfungen erneut zu lesen."
     ],
     "after": [
-      "Die Auswahl der Repositorys, die Grenze und die Sortierung werden auf dem Gerät gespeichert, das Sie verwenden. Wenn manche Ergebnisse nicht gelesen werden konnten, zeigt die Seite an, dass die Liste unvollständig sein kann, und stuft diese Ergebnisse nicht als bestanden ein."
+      "Die Auswahl der Repositorys, die Grenze und die Sortierung werden auf dem Gerät gespeichert, das Sie verwenden. Wenn manche Ergebnisse nicht gelesen werden konnten, zeigt die Seite an, dass die Liste unvollständig sein kann, und stuft diese Ergebnisse nicht als bestanden ein. Wenn die Suche nach Repositorys fehlschlägt oder unvollständige Ergebnisse liefert, kannst du sie wiederholen. Deine Auswahl bleibt erhalten."
     ]
   },
   "t3Permissions": {
     "title": "T3 auf einem Computer ausführen lassen und T3-Verlauf importieren",
     "text": [
-      "Diese Schritte gelten für Windows-Computer und beginnen im Reiter <strong>Sitzungen</strong> eines Computers. Die Anfragen kommen von Nessie Computer auf diesem Rechner. Daher wird nichts angezeigt, bis er eine Anfrage anbietet."
+      "Diese Schritte gelten für Windows-Computer und beginnen im Reiter <strong>Sitzungen</strong> eines Computers. Die Anfragen kommen von Nessie Computer auf diesem Rechner. Daher wird nichts angezeigt, bis er eine Anfrage anbietet. Sie haben fünf Minuten Zeit, die Anfrage zu bestätigen und zu genehmigen. Ein Widerruf beendet die Berechtigung sofort, auch wenn das ursprüngliche Ablaufdatum später liegt."
     ],
     "steps": [
       "Öffnen Sie den Computer, wählen Sie <strong>Sitzungen</strong> und dann <strong>T3-Ausführungsberechtigung</strong>.",
-      "Wählen Sie unter <strong>T3 auf diesem Computer erlauben</strong> bei einer verfügbaren Anfrage <strong>Anfrage prüfen</strong>.",
+      "Bei einer genehmigten, abgelaufenen oder widerrufenen Berechtigung sehen Sie den Status. Wählen Sie <strong>Schließen</strong>, um die Ansicht zu verlassen. Wählen Sie bei einer neuen Anfrage <strong>Anfrage prüfen</strong>.",
       "Bestätigen Sie die Anfrage im geschützten Dialog von Nessie Computer auf dem Computer und laden Sie dann die Seite neu.",
       "Geben Sie den Anmeldecode ein und wählen Sie <strong>Für dieses Team genehmigen</strong>. Die Berechtigung gilt bis zu 24 Stunden. Mit <strong>Berechtigung widerrufen</strong> endet sie. Bereits ausgeführte Arbeit wird dadurch nicht rückgängig gemacht.",
       "Um frühere T3-Sitzungen zu übernehmen, wählt der Besitzer des Computers <strong>T3-Verlauf importieren</strong>, dann <strong>Berechtigung anfordern</strong> für eine Quelle, die der Computer anbietet, dann <strong>Berechtigung prüfen</strong> und genehmigt mit dem Anmeldecode. Danach senden Sie die Anfrage <strong>Gespeicherten T3-Verlauf importieren</strong> und bestätigen sie in Nessie Computer."

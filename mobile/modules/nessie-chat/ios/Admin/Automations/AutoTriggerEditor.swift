@@ -184,8 +184,9 @@ extension AutoTriggerModel {
         guard let self, next != visibility else { return }
         change { $0.visibility = next }
       })
-      items.append(.notice(
-        "access", own ? adminText("triggers.visibility.privateHelp") : adminText("triggers.visibility.teamHelp")))
+      let teamHelp = form.type == "manual"
+        ? adminText("triggers.visibility.teamManualHelp") : adminText("triggers.visibility.teamHelp")
+      items.append(.notice("access", own ? adminText("triggers.visibility.privateHelp") : teamHelp))
     }
     return items
   }
@@ -229,9 +230,12 @@ extension AutoTriggerModel {
     let empty = !worksInProject ? adminText("triggers.meta.bindAgentChannel")
       : privateTicket ? adminText("triggers.meta.privateHomeUnavailable")
       : adminText("triggers.meta.addAgentToPublicChannel")
+    var choices = channels.map { ($0.id, AutoTriggerRegistry.channelName($0)) }
+    if !creating, !choices.contains(where: { $0.0 == form.channelID }) {
+      choices.insert((form.channelID, adminText("workflows.unavailableChannel")), at: 0)
+    }
     var items: [AutoItem] = [.select(
-      "channel", adminText("triggers.meta.channel"), form.channelID,
-      channels.map { ($0.id, AutoTriggerRegistry.channelName($0)) }, empty: empty
+      "channel", adminText("triggers.meta.channel"), form.channelID, choices, empty: empty
     ) { [weak self] id in self?.change { $0.channelID = id } }]
     if worksInProject {
       let help = privateTicket ? adminText("triggers.meta.privateTicketHomeHint")

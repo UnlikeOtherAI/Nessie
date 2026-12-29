@@ -9,7 +9,7 @@
     "title": "Slik finner du den",
     "items": [
       "<strong>Admin</strong> → <strong>KI-modeller</strong>. Alle kan åpne den. Eiere og administratorer i organisasjonen endrer innstillingene der, et teams egne eiere og administratorer endrer teamets del, og alle andre leser hva som gjelder og hvem de skal spørre.",
-      "Siden har to faner: <strong>Modeller</strong> for nivåer og steder, og <strong>Tale og lyd</strong> for diktering på enheten du bruker.",
+      "Siden har to faner: <strong>Modeller</strong> for nivåer og steder, og <strong>Tale og lyd</strong> for diktering på enheten du bruker. Hvis behandlingsstedene eller modellnivåene ikke lastes inn, velger du <strong>Prøv igjen</strong>.",
       "For å velge et nivå for én agent åpner du agenten og går til <strong>Modell</strong>. Se <agentModel>Velg modellen</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "De som driver Nessie, velger modellen bak hvert nivå og hvor mye den tenker. Når de endrer den, bruker agentene den nye modellen fra neste kjøring.",
+      "De som driver Nessie, velger modellen bak hvert nivå og hvor mye den tenker. Når de endrer den, bruker agentene den nye modellen fra neste kjøring. Når du setter opp nivåene, leser skjermleseren opp leverandøren for hver modell i listen. På nettet kan du markere modellnavnet og skrive inn søkeordet. Trykk på Esc for å beholde den gjeldende modellen.",
       "En agent kan settes til å tenke mer eller mindre enn nivået tilsier. Se <thinking>Tenkning</thinking>.",
       "Et nivå som viser <strong>Ikke tilbudt her.</strong> kan ikke velges: ingen modell er satt opp for det der teamets modeller kjører, eller en administrator har slått det av."
+    ]
+  },
+  "profiles": {
+    "title": "Modellprofiler",
+    "text": [
+      "Velg <strong>Ny profil</strong> under <strong>Superbrukere</strong> → <strong>Modellprofiler</strong>. Gi oppgaven et navn, velg en modell og trykk på <strong>Opprett profil</strong>.",
+      "Hvis modellisten ikke lastes inn, trykker du på <strong>Last inn modellene på nytt</strong>. Utkastet beholdes. Endringer i eksisterende profiler lagres automatisk. Når du har prøvd å lagre på nytt, kontrollerer du at bryteren for å tilby profilen står slik du valgte."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Arbeid med organisasjonens modeller betales med kreditter. Et høyere nivå koster mer for det samme arbeidet.",
       "Sammenlign nivåene etter anslaget på hver rad: hvor mange svar eller lengre oppgaver et fast antall kreditter kjøper. Det regnes ut fra dagens modellpriser, så det er et veiledende anslag og ikke et tilbud. Et nivå uten publisert pris viser ikke noe anslag.",
-      "Siden lister ikke priser for hver modell. For å kjøpe kreditter, sjekke saldoen eller se hva som er belastet, åpner du <strong>Admin</strong> → <strong>Kreditter og betaling</strong>; se <billing>Kreditter og betaling</billing>."
+      "Siden lister ikke priser for hver modell. For å kjøpe kreditter, sjekke saldoen eller se hva som er belastet, åpner du <strong>Admin</strong> → <strong>Kreditter og betaling</strong>; se <billing>Kreditter og betaling</billing>.",
+      "Superbrukere kan se prisene for en modell under <strong>Modeller og nivåer</strong> → <strong>Alle modeller</strong>. Åpne raden for leverandøren du ønsker.",
+      "Hvis du ikke får fjernet en egendefinert pris under <strong>Modellpriser</strong> på nettet, kan du prøve igjen i bekreftelsesvinduet eller avbryte for å beholde regelen."
     ],
     "after": [
       "Kjøring i én region legger til i prisen, som neste avsnitt forklarer. En KI-plan du selv har, eller en modell på din egen maskin, bruker ikke organisasjonens kreditter."

@@ -379,6 +379,8 @@
       "noMatches": "No tools match “{{query}}”.",
       "enableSection": "Enable all {{section}} tools",
       "disableSection": "Disable all {{section}} tools",
+      "enableEditable": "Enable the {{section}} tools you can change",
+      "disableEditable": "Disable the {{section}} tools you can change",
       "sectionState": "{{enabled}} of {{total}} {{section}} tools on"
     },
     "model": "Model",
@@ -661,6 +663,7 @@
     "schedule": "its schedule",
     "scheduleCreateFailed": "Could not create schedule.",
     "scheduleChannel": "Channel",
+    "scheduleHoursError": "Enter fewer than 100,000 hours. The interval must round to at least one minute.",
     "scheduleEveryHours": "Every (hours)",
     "scheduling": "Scheduling…",
     "scheduledTriggerDescription": "Runs this to-do template on its recurring schedule.",

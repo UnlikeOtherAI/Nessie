@@ -56,12 +56,13 @@
       "En ägarförklaring reserverar en Xero-organisations försäljningsposter för ett Nessie-team. Den ger inte någon rätt att läsa eller ändra posterna, och agenter behöver den inte för att använda Xero-verktygen. Du behöver behörigheterna Finance-bokföring Visa och Admin för teamet. Saknar du dem erbjuder sidan <strong>Åtkomstregler</strong>."
     ],
     "steps": [
-      "Öppna <strong>Apps</strong> › <strong>Xero</strong> › <strong>Översikt</strong> och välj <strong>Anslutning</strong> under <strong>Ägarskap för bokföringen</strong>.",
+      "Öppna <strong>Apps</strong> › <strong>Xero</strong> › <strong>Översikt</strong> och välj <strong>Anslutning</strong> under <strong>Ägarskap för bokföringen</strong>. Om anslutningen i länken inte är tillgänglig väljer du en annan. Försök igen om det inte går att verifiera teamet.",
       "Välj <strong>Granska ägarskap</strong> och kontrollera teamet, Xero-bokföringen och anslutningen.",
       "Bocka i <strong>Jag bekräftar att alla relevanta försäljningsposter i dessa Xero-böcker tillhör detta Nessie-team.</strong> Välj <strong>Spara förklaring</strong> och sedan <strong>Bekräfta ägarskap</strong>."
     ],
     "after": [
-      "Bara ett Nessie-team i en installation kan ha samma Xero-bokföring. <strong>Avsluta förklaring</strong> avslutar den; historiken sparas."
+      "Bara ett Nessie-team i en installation kan ha samma Xero-bokföring. <strong>Avsluta förklaring</strong> avslutar den; historiken sparas.",
+      "Om förklaringen ändras stängs bekräftelsefönstret. Granska den aktuella förklaringen innan du försöker igen."
     ]
   },
   "cfo": {

@@ -24,15 +24,15 @@ export const useSetupProgress = () => {
   const write = useWriteScopedSetting()
   const progress = parseFirstRunProgress(settingFor(settings.data, FIRST_RUN_SETTING_KEY)?.value)
   const steps = setupStepsFor(familySetupViewer(me))
-  // Presses can follow each other faster than the read refreshes; each write
-  // carries every step recorded so far in this tab, never an older copy.
+  // A second press may precede the refresh. Carry forward only acknowledged
+  // steps, so Back followed by Continue cannot replay a refused choice.
   const latest = useRef<FirstRunProgress | null>(null)
-  if (settings.isSuccess && latest.current === null) latest.current = progress
 
-  const record = useCallback((step: FamilySetupStep, state: FirstRunStepState) => {
+  const record = useCallback(async (step: FamilySetupStep, state: FirstRunStepState) => {
     const next = withStep(latest.current ?? progress, step, state)
+    const saved = await write.mutateAsync({ key: FIRST_RUN_SETTING_KEY, scope: 'user', value: next, locked: false })
     latest.current = next
-    return write.mutateAsync({ key: FIRST_RUN_SETTING_KEY, scope: 'user', value: next, locked: false })
+    return saved
   }, [progress, write])
 
   return {

@@ -27,7 +27,7 @@
       "Jaotises <strong>Projektid</strong> vali <strong>Uus projekt</strong>.",
       "Anna sellele <strong>Nimi</strong>.",
       "Vali selle <strong>Nähtavus</strong>: <strong>Avalik</strong> või <strong>Kaitstud</strong>. Seda saab hiljem muuta.",
-      "Vali <strong>Loo projekt</strong>."
+      "Vali <strong>Loo projekt</strong>. Salvestamise ajal on väljad lukus. Kui salvestamine nurjub, saad sisestatud andmeid muuta ja uuesti proovida."
     ],
     "after": [
       "Uuel projektil on üks tahvel, <strong>Põhitahvel</strong>, veergudega Teha, Töös, Ülevaatus ja Valmis ning pileti tüüpidega Bug, Feature ja Epic. Nimeta neid ümber või muuda mõnda neist; vaata <boards>Tahvlid ja piletid</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nimi, kirjeldus ja pilt",
     "text": [
-      "Muuda projekti <strong>Nimi</strong>, <strong>Kirjeldus</strong> või <strong>Projekti pilt</strong> jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Menüü projekti real jaotises <strong>Projektid</strong> avab sama lehe nimega <strong>Projekti seaded</strong>. Muudatused salvestuvad, kui neid teed."
+      "Muuda projekti <strong>Nimi</strong>, <strong>Kirjeldus</strong> või <strong>Projekti pilt</strong> jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Menüü projekti real jaotises <strong>Projektid</strong> avab sama lehe nimega <strong>Projekti seaded</strong>. Muudatused salvestuvad, kui neid teed.",
+      "Veebis saadab <strong>Proovi uuesti</strong> uuesti ainult projekti veel salvestamata muudatused."
     ],
     "steps": [
       "Ava projekti <strong>Seaded</strong> → <strong>Üldine</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arhiveeri projekt",
     "steps": [
-      "Jaotises <strong>Projektid</strong> ava projekti rea menüü.",
+      "Jaotises <strong>Projektid</strong> ava projekti rea menüü. Projekti saavad arhiveerida või taastada ainult projekti liikmed ja organisatsiooni administraatorid.",
       "Vali <strong>Arhiveeri projekt</strong> ja kinnita nupuga <strong>Arhiveeri projekt</strong>."
     ],
     "after": [
-      "Arhiveeritud projekt liigub loendi allservas jaotisse <strong>Arhiveeritud projektid</strong>. Kõike selles saab veel lugeda, kuid keegi ei saa seda muuta ega lisada dokumente, tahvleid ega armatuurlaudu, ja selle armatuurlauad säilitavad andmed, mis neil oli. Et see tagasi tuua, ava seal oma rea menüü ja vali <strong>Taasta</strong>."
+      "Arhiveeritud projekt liigub loendi allservas jaotisse <strong>Arhiveeritud projektid</strong>. Kõike selles saab veel lugeda, kuid keegi ei saa seda muuta ega lisada dokumente, tahvleid ega armatuurlaudu, ja selle armatuurlauad säilitavad andmed, mis neil oli. Et see tagasi tuua, ava seal oma rea menüü ja vali <strong>Taasta</strong>. Kui Nessie on muudatuse kinnitanud, ei pea seda kordama ka siis, kui projektide loendi värskendamine ebaõnnestub."
     ]
   },
   "delete": {

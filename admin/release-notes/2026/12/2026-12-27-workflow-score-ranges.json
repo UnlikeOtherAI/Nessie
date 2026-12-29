@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep workflow score ranges in order",
+  "changes": [
+    "Remove the first score range and the next one starts at zero. If the last range already starts at 99, Add range finds room earlier on the scale and keeps the other starting values."
+  ]
+}

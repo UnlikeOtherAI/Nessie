@@ -37,6 +37,11 @@ and standing authority. Board review parking means waiting for review, while a
 user pause is a distinct suspension. Reopening a completed ticket is a new
 bounded assignment, never an implicit resurrection or reset of unfinished work.
 
+On the web, the ticket activation button and goal card each report failures
+inline. A revision conflict refreshes the affected goal and leaves the next
+action to the reader. The shell must not add a second error notification
+during that refresh.
+
 The Set goal composer action marks the exact authenticated human source
 message. An idempotent send retry retains that marker; reusing its send key
 with a different intent or another human/agent source is refused. The worker
@@ -94,6 +99,9 @@ commercial admission snapshot. No goal code settles customer credit locally.
 `test:e2e:goals` exercises the shared controls headlessly at desktop/phone widths
 and records screenshots. Its fixture proves rendering and typed requests;
 database lifecycle checks separately prove persisted revisions and revocation.
+The recovery and revision journeys unmount and reopen the cards in the same
+session. Reopening must preserve the current revision and state without
+replaying activation or a control. Resuming one goal leaves the other paused.
 
 The owner freezes its validated Run admission payload at explicit activation,
 including the existing actor and credit-budget intent. Continuation reads that
@@ -148,6 +156,31 @@ Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:goals --fil
 Goal Stop uses the same canonical delegation cancellation scope for both conversation and ticket owners, including helpers first spawned from a later continuation.
 
 The existing conversation card and ticket goal controls show the latest admitted objective after amendment; the original assignment remains frozen in the durable revision history.
+
+In the web ticket dialog, activation errors belong to the current attempt.
+On the web, iOS and Android, Retry reloads the existing ticket goal and never
+posts a second activation. A pending goal action disables that goal's controls.
+The conversation amendment hint appears only on a conversation
+goal. The headless goals fixture covers a refused activation followed by a
+failed read (`?scenario=recovery`) and a board reader (`?viewer=reader`).
+
+A refused Pause, Resume or Stop refreshes the goal a person was looking at.
+The owner may have admitted a new objective or closed the goal since the
+previous read. Show the refusal and fetch the current controls without
+replaying the command. In `?scenario=revision`, the conversation and ticket
+each change after the first read. A second press sends the revision the
+person has now seen.
+
+The conversation and Sub-agents can display the same goal at once. A decision
+keeps the other actions on that job waiting in both views. On a refusal, the
+active job picker refreshes alongside the details. The view where the person
+pressed the button shows the error once. Trying again from either view clears
+it. The specialist-teams fixture covers this with `?goal=revision`.
+
+Pausing or blocking a goal preserves its owner's working status. Where the
+goal is shown, its state takes precedence over that generic label on the
+conversation card, in the Sub-agents job picker and on the ticket. The
+ticket still shows a queue position or a machine wait when applicable.
 
 Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
 

@@ -9,7 +9,7 @@
     "title": "Where to find it",
     "items": [
       "<strong>Admin</strong> → <strong>AI models</strong>. Everyone can open it. Organization owners and admins change the settings there, a team’s own owners and admins change the team’s part, and everyone else reads what applies and whom to ask.",
-      "The page has two tabs: <strong>Models</strong> for levels and places, and <strong>Voice and audio</strong> for dictation on the device you are using.",
+      "The page has two tabs: <strong>Models</strong> for levels and places, and <strong>Voice and audio</strong> for dictation on the device you are using. If the locations or model levels don’t load, choose <strong>Retry</strong>.",
       "To choose a level for one agent, open the agent and go to <strong>Model</strong>. See <agentModel>Choose its model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "The people who run Nessie choose the model behind each level and how much it thinks. When they change it, agents use the new model from their next run.",
+      "The people who run Nessie choose the model behind each level and how much it thinks. When they change it, agents use the new model from their next run. When you set up levels, a screen reader announces the provider for each model in the list. On the web, select the model name and type your search. Press Esc to keep the current model.",
       "One agent can be set to think more or less than its level does. See <thinking>Thinking</thinking>.",
       "A level that shows <strong>Not offered here.</strong> cannot be picked: no model is set up for it where your team’s models run, or an admin has switched it off."
+    ]
+  },
+  "profiles": {
+    "title": "Model profiles",
+    "text": [
+      "In <strong>Super users</strong> → <strong>Model profiles</strong>, choose <strong>New profile</strong>. Name the task, choose a model and press <strong>Create profile</strong>.",
+      "If the model list fails to load, press <strong>Reload models</strong> to keep your draft. Existing profiles save automatically. After retrying a failed save, check that the offer switch shows your choice."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Work on your organization’s models is paid for with credits. A higher level costs more for the same work.",
       "Compare levels by the estimate on each row: how many replies or longer tasks a set number of credits buys. It is worked out from current model prices, so it is a guide and not a quote. A level with no published price shows no estimate.",
-      "The page does not list prices for each model. To buy credits, check the balance or see what was charged, open <strong>Admin</strong> → <strong>Credits and billing</strong>; see <billing>Credits and billing</billing>."
+      "The page does not list prices for each model. To buy credits, check the balance or see what was charged, open <strong>Admin</strong> → <strong>Credits and billing</strong>; see <billing>Credits and billing</billing>.",
+      "Superusers can check a model’s prices under <strong>Models and levels</strong> → <strong>All models</strong>. Open the row for the provider you want.",
+      "In <strong>Model pricing</strong> on the web, if removing a custom price fails, retry in the confirmation dialog or cancel to keep the rule."
     ],
     "after": [
       "Running in one region adds to the price, as the next section explains. An AI plan of your own, or a model on your own computer, does not use your organization’s credits."

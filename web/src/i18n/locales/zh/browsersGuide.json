@@ -17,7 +17,7 @@
       "你登录 Nessie 的每台 Mac 或 Windows 电脑，以及每个使用你的账户登录的 Kelpie 浏览器，都会列在这里。只有你能看到这份列表。"
     ],
     "steps": [
-      "打开<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>浏览器</strong>。在<strong>选择浏览器</strong>中，你也可以点按<strong>管理你的浏览器</strong>。",
+      "打开<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>浏览器</strong>。在<strong>选择浏览器</strong>中，你也可以点按<strong>管理你的浏览器</strong>。如果无法加载浏览器列表或活动记录，请选择<strong>重试</strong>。这只会刷新列表，不会重复执行任何操作。",
       "在<strong>你的浏览器</strong>下，对于不再希望 Nessie 使用的浏览器，点按其旁边的<strong>断开连接</strong>并确认。它将不再接收 Nessie 的任务，该浏览器中正在进行的任务也会停止。",
       "要让它重新工作，请点按<strong>允许连接</strong>。在该电脑重新连接之前，它会显示为离线。",
       "在<strong>你的浏览器活动</strong>下，查看你的浏览器在你所在团队中做了什么，并点按仍在运行的任务旁边的<strong>停止</strong>。"
@@ -56,7 +56,7 @@
   "before": {
     "title": "使用云浏览器前",
     "steps": [
-      "Nessie 实例的超级用户在<strong>超级用户 → 云端浏览器</strong>下设置共享的 Browserbase 账户。该账户由 Nessie 提供，因此你无需连接自己的账户，也不需要 API 密钥。请在<strong>积分和账单</strong>中查看你的预付余额。浏览器时长按启动的每一分钟计费，价格显示在浏览器设置中。固定的月度订阅费由 Nessie 支付。",
+      "Nessie 实例的超级用户在<strong>超级用户 → 云端浏览器</strong>下设置共享的 Browserbase 账户。该账户由 Nessie 提供，因此你无需连接自己的账户，也不需要 API 密钥。请在<strong>积分和账单</strong>中查看你的预付余额。浏览器时长按启动的每一分钟计费，价格显示在浏览器设置中。固定的月度订阅费由 Nessie 支付。如果未填写 API 密钥或项目 ID，超级用户的设置表单会标出对应的字段。",
       "如果浏览器提示需要检查账单，请选择<strong>打开账单</strong>，或联系您组织的管理员。",
       "在智能体的<strong>高级</strong> → <strong>访问权限</strong>下打开<strong>浏览器</strong>开关，即可允许付费的云端浏览。",
       "按照<signIn>登录与密码</signIn>中的说明，先登录一次智能体应当使用的账户。"

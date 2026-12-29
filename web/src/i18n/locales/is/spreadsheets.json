@@ -49,9 +49,9 @@
       "items": [
         "<strong>Formúlur og snið.</strong> Formúlur, talnasnið, letur, litir, rammar, frystar raðir og dálkar og mörg blöð í sama spreadsheet virka. <strong>Snið</strong> sýnir eða felur sniðstikuna.",
         "<strong>Raða.</strong> Veldu reitasvið og ýttu á <strong>Raða…</strong>. Raðaðu eftir einum eða fleiri dálkum og hakaðu við <strong>Gögnin eru með hausröð</strong> svo fyrirsagnir haldist efst.",
-        "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildunum sem þú hakar við, eða eftir skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Ræman fyrir ofan töfluna sýnir síurnar í notkun; <strong>Hreinsa allt</strong> fjarlægir þær. Eftir að gildi breytast athugar <strong>Beita aftur</strong> línurnar aftur með síunum.",
-        "<strong>Finna og skipta út.</strong> Leitaðu í þessu blaði, öllum blöðum eða reitasviði og veldu hvort hástafir skipti máli, hvort samsvörun nái til heilra reita, hvort leitað sé í formúlum eða hvort reglulegar segðir séu notaðar.",
-        "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann.",
+        "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildunum sem þú hakar við, eða eftir skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Ræman fyrir ofan töfluna sýnir síurnar í notkun; <strong>Hreinsa allt</strong> fjarlægir þær. Eftir að gildi breytast athugar <strong>Beita aftur</strong> línurnar aftur með síunum. Fyrir fyrstu síuna skaltu velja svæði með fyrirsagnalínunni eða velja einn reit til að nota allt blaðið.",
+        "<strong>Finna og skipta út.</strong> Leitaðu í þessu blaði, öllum blöðum eða reitasviði og veldu hvort hástafir skipti máli, hvort samsvörun nái til heilra reita, hvort leitað sé í formúlum eða hvort reglulegar segðir séu notaðar. Þú sérð fjölda breyttra reita og vistföng allt að þriggja reita sem ekki var hægt að breyta. Veldu svið áður en þú opnar leitina. Sviðið helst óbreytt þegar þú ferð á milli niðurstaðna. Skipta öllu út vinnur úr allt að 200 reitum sem passa í einu. Ef fleiri eru eftir skaltu velja minna svið. Leitin nær einnig til raða þar sem reiturinn í dálki A er auður. Ef þú breytir leitinni skaltu bíða eftir nýjum niðurstöðum áður en þú skiptir út texta.",
+        "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann. Ýttu á sama hnapp eða Esc til að fara til baka.",
         "<strong>Í síma eða spjaldtölvu.</strong> Í forritunum ýtirðu á reit til að velja hann og aftur til að breyta honum. Dragðu kringlóttu handföngin til að velja svið eða ýttu á haus til að velja heila línu eða dálk. Þegar þú skrifar formúlu setur snerting á reit vistfang hans inn. Til að breyta breidd dálks velurðu dálkinn og dregur handfangið á haus hans.",
         "Þegar þú límir inn svæði í farsímaforritinu hreinsa auðir reitir innihald samsvarandi reita á áfangastað. Ef þú leitar aðeins á einu blaði færist leitin yfir á næsta blað sem þú opnar."
       ]
@@ -85,9 +85,9 @@
         "Spreadsheet er ekki með drög eða birtingu: það sem þú skrifar vistast samstundis. Útgáfur eru öryggisnetið þitt."
       ],
       "items": [
-        "<strong>Vista útgáfu</strong> vistar nafngreinda útgáfu sem þú getur snúið aftur í.",
-        "Nessie vistar líka útgáfu sjálfkrafa áður en eitthvað eyðileggjandi gerist, svo sem þegar raðir eru fjarlægðar, eftir nokkrar mínútur án breytinga og við hverjar 200 breytingar. Borði nefnir hvað gerðist og hver gerði það og sýnir <strong>Endurheimta</strong>.",
-        "<strong>Saga</strong> sýnir útgáfurnar. Sæktu hverja þeirra sem .xlsx eða endurheimtu hana; núverandi staða er fyrst vistuð sem útgáfa svo endurheimt tapar aldrei neinu."
+        "<strong>Vista útgáfu</strong> vistar nafngreinda útgáfu sem þú getur snúið aftur í. Ef vistun mistekst helst nafnið sem þú slóst inn. Ef endurheimt mistekst skaltu reyna aftur í tilkynningunni eða staðfestingarglugganum. Nafnreiturinn er auður í hvert sinn. Ef þú skilur hann eftir auðan notar Nessie sjálfgefið heiti á þínu tungumáli.",
+        "Nessie vistar líka útgáfu sjálfkrafa áður en eitthvað eyðileggjandi gerist, svo sem þegar raðir eru fjarlægðar, eftir nokkrar mínútur án breytinga og við hverjar 200 breytingar. Tilkynning sýnir hvað breyttist og hver gerði breytinguna. Hnappurinn <strong>Endurheimta</strong> birtist aðeins ef þú getur breytt töflureikninum.",
+        "<strong>Saga</strong> sýnir útgáfurnar. Sæktu hverja þeirra sem .xlsx eða endurheimtu hana; núverandi staða er fyrst vistuð sem útgáfa svo endurheimt tapar aldrei neinu. Ef ferillinn hleðst ekki skaltu reyna aftur á sama spjaldi."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Ýttu á <strong>Flytja út</strong>.",
         "Veldu <strong>Excel-vinnubók (.xlsx) — öll blöð</strong> eða <strong>CSV (.csv) — eitt blað, sýnd gildi</strong> og blaðið.",
-        "Ýttu á <strong>Sækja</strong>."
+        "Ýttu á <strong>Sækja</strong>. Ef útflutningur mistekst haldast skráarsniðið og blaðið valin."
       ],
       "after": [
         "Í Excel-vinnubókinni haldast línur sem sía felur áfram faldar. Vinnubókin geymir ekki síureglurnar.",

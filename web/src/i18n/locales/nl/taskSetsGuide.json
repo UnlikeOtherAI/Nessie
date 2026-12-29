@@ -26,13 +26,14 @@
     "title": "Een batchtaak maken",
     "steps": [
       "Kies <strong>Nieuwe batchtaak</strong>.",
-      "Geef hem een <strong>Naam</strong> en een <strong>Doel</strong>.",
+      "Geef hem een <strong>Naam</strong> en een <strong>Doel</strong>. Beide velden zijn verplicht. Kies ook een verwerkingsmodel.",
       "Zeg onder <strong>Gedeelde instructies</strong> wat er met elk item moet gebeuren, hoe het resultaat eruit moet zien en hoe wordt vastgelegd dat er niets is gevonden.",
       "Kies de verwerker, de invoer, de uitvoer en, als je wilt, een agent die daarna het werk overneemt.",
       "Kies <strong>Batchtaak maken</strong>. Ze wordt opgeslagen als <strong>Concept</strong>; er wordt niets uitgevoerd tot je haar start."
     ],
     "after": [
-      "Zolang een batchtaak niet af is, open je op de pagina <strong>Batchtaak bewerken</strong> om haar te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de taak items heeft."
+      "Zolang een batchtaak niet af is, open je op de pagina <strong>Batchtaak bewerken</strong> om haar te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de taak items heeft. Als een verplicht veld leeg is of de JSON ongeldig is, worden wijzigingen pas opgeslagen zodra je de fout herstelt.",
+      "Tijdens het opslaan kun je de velden niet bewerken. Als je de pagina verlaat, vind je het concept in de lijst zodra het is opgeslagen."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Kies op de pagina <strong>Item toevoegen</strong> zolang het nog een concept is.",
       "Schrijf de <strong>Iteminstructies</strong>. Zet het <strong>Invoertype</strong> op Tekst of JSON en vul de <strong>Invoergegevens</strong> in als het item die nodig heeft.",
       "Als het item op eerdere items voortbouwt, kies die dan onder <strong>Een voorwaarde toevoegen</strong>. Hun resultaten worden aan dit item doorgegeven.",
-      "Kies <strong>Item toevoegen</strong>. Items draaien in de getoonde volgorde."
+      "Kies <strong>Item toevoegen</strong>. Items draaien in de getoonde volgorde. Terwijl het item wordt opgeslagen, blijft het formulier open en kun je het niet bewerken. Als het opslaan mislukt, kun je de gegevens corrigeren en het opnieuw proberen."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Een item opnieuw proberen of overslaan",
     "steps": [
-      "Open het item in de tabel <strong>Items</strong>. Die toont de status, de reden, het aantal pogingen, de invoer en eventuele resultaten.",
+      "Open het item in de tabel <strong>Items</strong>. Die toont de status, de reden, het aantal pogingen, de invoer en eventuele resultaten. Open een vereiste om het resultaat te controleren. Als u deze sluit, keert u terug naar dezelfde pagina van de tabel.",
       "Als het is mislukt of op een voorwaarde wacht, kies je <strong>Item opnieuw proberen</strong> of <strong>Item overslaan</strong>. Alleen het eerstvolgende onafgeronde item kan opnieuw worden geprobeerd of overgeslagen.",
       "Na een overslag is de taak gepauzeerd. Kies <strong>Batchtaak hervatten</strong>."
     ],

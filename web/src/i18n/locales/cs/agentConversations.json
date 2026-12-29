@@ -16,8 +16,9 @@
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
-      "Ve vašem vlastním seznamu konverzací s agentem je oddíl <strong>Probíhající</strong> nad oddílem <strong>Chaty</strong>. Jsou v něm konverzace, do kterých píšou rutiny a práce na úkolech. Hlavní konverzace agenta je ta, která nese jeho jméno.",
+      "Ve vašem vlastním seznamu konverzací s agentem je oddíl <strong>Probíhající</strong> nad oddílem <strong>Chaty</strong>. Jsou v něm konverzace, do kterých píšou rutiny a práce na úkolech. Hlavní konverzace agenta je ta, která nese jeho jméno. Po přejmenování agenta se v hlavní konverzaci zobrazí nové jméno. Názvy, které jste zvolili sami, zůstanou stejné. Konverzaci najdete mezi kanály, když vyhledáte zobrazený název.",
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
+      "Starší zprávy mezi agenty najdete na stránce agenta. Otevřete <strong>Pokročilé</strong> → <strong>Aktivita</strong> a zvolte <strong>Zobrazit další</strong>. Pokud se zprávy nenačtou, zkuste to znovu přímo v seznamu.",
       "V kanálu napište <strong>@</strong> a jméno agenta.",
       "Chcete-li agentovi zavolat, otevřete ve vybraném týmu jeho konverzaci a stiskněte tlačítko hovoru. Přepis lze uložit, jen pokud můžete do této konverzace přispívat.",
       "<strong>Označené hvězdičkou</strong> zobrazuje lidi, agenty a místnosti, ke kterým máte ve vybraném týmu přístup.",
@@ -31,7 +32,7 @@
       "Otevřete agenta z menu, nebo stiskněte <strong>Otevřít konverzaci</strong> na jeho stránce.",
       "Stránka úvodu agenta má pole pro zprávu. Napište do něj, co potřebujete, jako byste psali kolegovi, a přiložte soubory, pokud pomohou. Na počítači můžete začít psát hned, jak se stránka otevře; na telefonu je pole dole na obrazovce. V Safari na iPhonu klepněte na pole pro zprávu. Otevře se klávesnice a přiblížení stránky se nezmění.",
       "Odešlete zprávu a začněte konverzaci. Když změníte téma, začněte novou. Chcete-li pokračovat ve stejném kontextu, znovu otevřete dřívější konverzaci a uveďte zprávu nebo soubor, který má agent použít.",
-      "Nebo stiskněte otázku pod <strong>Zkuste se zeptat</strong> a pošlete ji jako první zprávu. Dokud s agentem nemluvíte, nabízí jednu otázku; potom tři z vašich nedávných konverzací s ním.",
+      "Nebo stiskněte otázku pod <strong>Zkuste se zeptat</strong> a pošlete ji jako první zprávu. Dokud s agentem nemluvíte, nabízí jednu otázku; potom tři z vašich nedávných konverzací s ním. Pokud ve webové verzi během odesílání otázky přejdete do jiného chatu, zůstanete v něm.",
       "Chcete-li pokračovat v dřívějším tématu, vyberte jeho konverzaci ze seznamu. <strong>Nová konverzace</strong> v tomto seznamu otevře prázdnou.",
       "Agent odpovídá v konverzaci. Jeho stav se zobrazuje v seznamu vedle každé konverzace.",
       "Zatímco agent hledá odpověď na vaši otázku, můžete odejít. Odpověď tu najdete, i když ztlumíte oznámení. Pokračujte v chatu nebo agentovi zavolejte, pokud je k dispozici tlačítko pro volání."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Nástroj posílá požadavek POST s prostým textem nebo s JSON, například <code>{\"text\": \"Deploy finished\"}</code>. Tělo bez pole <code>text</code> nebo <code>content</code> se zobrazí jako JSON, který poslal.",
-      "<strong>Nová adresa</strong> starou adresu okamžitě zneplatní. <strong>Smazat</strong> odstraní webhook a zprávy, které poslal, ponechá.",
+      "<strong>Nová adresa</strong> starou adresu okamžitě zneplatní. <strong>Smazat</strong> odstraní webhook a zprávy, které poslal, ponechá. Přejmenováním se adresa nezmění. Po smazání zmizí adresa i zkušební příkaz.",
       "Kdokoli, kdo může kanál upravovat, může přidat až deset webhooků. V kanálu, kde píšou jen správci, to mohou jen oni.",
       "Zprávy z webhooku nesou štítek <strong>webhook</strong>, nikoho nezmiňují a nespouštějí žádného agenta. Agent, kterého se na takovou zprávu zeptáte, ji čte jako informaci z nástroje, nikdy jako pokyn."
     ]
@@ -82,7 +83,7 @@
       "Chcete-li změnit, kteří agenti mohou odpovídat, vlastník organizace nebo administrátor otevře <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Lidé v přímé zprávě zůstávají stejní. Pokud potřebujete zapojit více lidí, založte kanál.",
       "Pokud jste členem kanálu, otevřete <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Přidat mého asistenta</strong> a přidejte svého osobního asistenta. Ostatní členové se ho mohou ptát na obsah společné konverzace. Vaše soukromé dokumenty zůstanou soukromé. Volbou <strong>Odebrat z kanálu</strong> vedle asistenta ho z kanálu odeberete. Pokud potřebuje nové oprávnění, odeberte ho a znovu přidejte.",
       "Chcete-li ztišit rušnou konverzaci, otevřete <strong>Podrobnosti</strong> → <strong>Oznámení</strong> a zapněte <strong>Ztlumit tuto konverzaci</strong>. Zmínky o vás se v upozorněních stále zobrazí.",
-      "Chcete-li dát konverzaci název, pod kterým ji později najdete, zvolte v záhlaví <strong>Přejmenovat</strong>. Je to dostupné osobě, která ji založila, a lidem, kteří mohou spravovat její kanál. Chcete-li přejmenovat samotný kanál, otevřete <strong>Podrobnosti</strong> → <strong>Obecné</strong>."
+      "Chcete-li dát konverzaci název, pod kterým ji později najdete, zvolte v záhlaví <strong>Přejmenovat</strong>. Je to dostupné osobě, která ji založila, a lidem, kteří mohou spravovat její kanál. Chcete-li přejmenovat samotný kanál, otevřete <strong>Podrobnosti</strong> → <strong>Obecné</strong>. Na webu název uložíte klávesou Enter nebo aktivací jiného ovládacího prvku. Pokud se neuloží, vraťte se k názvu a zkuste to znovu. Klávesou Esc zrušíte neuložené změny. V mobilní aplikaci zadejte jiný název o délce nejvýše 80 znaků a klepněte na <strong>Uložit</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Když v kalendáři přesunete schůzku, naplánované kontroly zůstanou beze změny.",
       "Některé rutiny fungují dál jako dřív: webhook nastavený na <strong>Nedůvěryhodný vstup</strong>, událost, která otevírá vlákno pro každý příspěvek, úkol nebo jiný předmět, a plán, který píše, jen když má jeho konverzace něco nového.",
       "Konverzace se objeví v oddílu <strong>Probíhající</strong>, jakmile rutina poprvé něco napíše. Běh, který nic nenapíše, ji nepřidá ani neposune výš.",
-      "<strong>Probíhající</strong> ukazuje pět naposledy aktivních konverzací, každou se značkou toho, co do ní píše, a konverzaci, kterou máte otevřenou, nechává na očích. <strong>Zobrazit další</strong> ukáže starší.",
+      "<strong>Probíhající</strong> ukazuje pět naposledy aktivních konverzací, každou se značkou toho, co do ní píše, a konverzaci, kterou máte otevřenou, nechává na očích. <strong>Zobrazit další</strong> ukáže starší. Pokud se starší aktualizace nenačtou, zkuste to v této části znovu.",
       "Pokud jste rutinu nastavili sami, konverzace nese její název. Jinak je pojmenovaná podle druhu zpráv, například <strong>Plánované zprávy</strong>; stejně tak e-mailový spouštěč u jakéhokoli agenta kromě vašeho osobního asistenta a pravidlo nastavené v e-mailovém nastavení schránky. Můžete ji přejmenovat.",
       "Řekněte „piš to sem“ a rutina zůstane v chatu, kde jste o ni požádali; ten chat se pak zobrazí v oddílu <strong>Probíhající</strong>. Když to řeknete v hlavní konverzaci agenta, rutina zůstane tam a hlavní konverzace se v oddílu <strong>Probíhající</strong> nezobrazí. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
       "Stejně fungují workflow, sledované záznamy v CRM a upozornění na odběratele newsletteru: jedna konverzace pro každé workflow, jedna pro všechny sledované záznamy a jedna pro odběratele newsletteru.",
-      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Spouštěče, které jste nastavili, si přečtete; měnit je na této kartě může jen vlastník nebo správce organizace. Chcete-li změnit nebo zastavit plán, o který jste agenta požádali, požádejte o to agenta. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu."
+      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Spouštěče, které jste nastavili, si přečtete; měnit je na této kartě může jen vlastník nebo správce organizace. Chcete-li změnit nebo zastavit plán, o který jste agenta požádali, požádejte o to agenta. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu. V mobilní aplikaci v části <strong>Dokončeno</strong> uvidíte výsledek posledního spuštění každého spouštěče. Starší záznamy zobrazíte volbou <strong>Načíst další</strong>."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Sledujte, jak pracuje",
-    "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>. Na telefonu nebo tabletu zavřete průběh uvažování a vrátíte se na stejné místo v konverzaci.",
+    "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Poslední volání nástrojů najdete na stránce agenta v části <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Protokol nástrojů (technický)</strong>. Pokud se protokol nenačte, zkuste to znovu. Na telefonu nebo tabletu zavřete průběh uvažování a vrátíte se na stejné místo v konverzaci.",
     "figureAlt": "Dva agenti při práci: každá bublina ukazuje jméno agenta, jeho poslední myšlenku a tlačítka pozastavit a zastavit",
     "figureCaption": "Bublina pracujícího agenta s tlačítky pozastavit a zastavit."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "V konverzaci s agentem napište, co chcete, a co by se považovalo za hotové.",
       "V poli zprávy stiskněte <strong>Nastavit cíl</strong> místo Odeslat. Vaše zpráva se tak odešle jako cíl.",
-      "Sledujte kartu cíle. Ukazuje stav, případnou překážku a to, co musí platit, aby se cíl považoval za splněný.",
-      "Stiskněte <strong>Pozastavit</strong> pro pozdržení, <strong>Pokračovat</strong> pro další postup, nebo <strong>Zastavit</strong> pro ukončení. Karta nabízí jen to, co se hodí.",
+      "Sledujte kartu cíle. Ukazuje stav, případnou překážku a to, co musí platit, aby se cíl považoval za splněný. Když se akce nezdaří, chyba se zobrazí na kartě.",
+      "Stiskněte <strong>Pozastavit</strong> pro pozdržení, <strong>Pokračovat</strong> pro další postup, nebo <strong>Zastavit</strong> pro ukončení. Karta nabízí jen to, co se hodí. Pokud se akce nezdaří, Nessie znovu zkontroluje cíl. Než to zkusíte znovu, projděte si aktuální zadání. Dokud se akce u cíle nedokončí, ostatní ovládací prvky této úlohy nejsou dostupné.",
       "Chcete-li cíl změnit, napište to ve stejné konverzaci."
     ],
-    "ticket": "U práce na úkolu otevřete úkol a u práce agenta stiskněte <strong>Spustit jako cíl</strong>. Potřebujete oprávnění upravovat nástěnku úkolu.",
+    "ticket": "U práce na úkolu otevřete úkol a u práce agenta stiskněte <strong>Spustit jako cíl</strong>. Potřebujete oprávnění upravovat nástěnku úkolu. Stav cíle najdete pod jménem agenta. Pokud se cíl nenačte, zkuste ho načíst znovu. Tím ho znovu nespustíte.",
     "states": [
       "<strong>Aktivní</strong>: agent na něm pracuje.",
       "<strong>Čekající</strong>: čeká na něco, například na odpověď nebo schválení.",
@@ -219,8 +220,8 @@
     "title": "Zastavte běh",
     "steps": [
       "Stiskněte tlačítko zastavit na bublině agenta v konverzaci nebo ve vlákně odpovědí, případně u jeho stavu na stránce agenta. Bublina má také tlačítko pozastavit.",
-      "Zobrazí se <strong>Zastavování…</strong>, zatímco agent dokončuje krok, na kterém je. Zastaví se v bezpečném bodě, a ne uprostřed akce.",
-      "Co už udělal, zůstane v konverzaci. Pokud oznámení o zastaveném nebo pozastaveném běhu nabízí <strong>Pokračovat</strong>, agent nanaváže tam, kde přestal."
+      "Zobrazí se <strong>Zastavování…</strong>, zatímco agent dokončuje krok, na kterém je. Zastaví se v bezpečném bodě, a ne uprostřed akce. Pokud se zastavení nezdaří, před dalším pokusem zkontrolujte, který běh je aktivní. Tlačítko zastaví jen aktuální běh.",
+      "Co už udělal, zůstane v konverzaci. Pokud oznámení o zastaveném nebo pozastaveném běhu nabízí <strong>Pokračovat</strong>, agent nanaváže tam, kde přestal. Pokud se běh obnovil, po stisknutí tlačítka se místo něj zobrazí potvrzení."
     ],
     "busy": "Když je služba AI tak vytížená, že neodpoví, agent počká a pak pokračuje tam, kde skončil: nejdřív po minutě, potom po stále delších pauzách až patnáct minut. Mezitím dál ukazuje, že pracuje. Tlačítkem zastavení ho okamžitě ukončíte. Pokud čekání trvá dvě hodiny, agent vám to jednou napíše do konverzace a čeká dál.",
     "stalled": "Agent se také sám pozastaví, když se dlouhý úkol přestane posouvat: jeho pracovní kontext se třikrát po sobě zaplnil a zhustil, aniž by uložil cokoli nového. Oznámení to uvede a <strong>Pokračovat</strong> nebo odpověď úkol znovu rozběhnou.",
@@ -230,15 +231,15 @@
     "title": "Odpovězte na to, na co se ptá",
     "intro": "Před akcí, která vyžaduje člověka, se agent zastaví a v konverzaci, ve které pracuje, zveřejní kartu. Karta říká, co chce udělat a proč.",
     "steps": [
-      "Přečtěte si kartu. Pokud je k dispozici, použijte <strong>Zobrazit podrobnosti</strong> a prohlédněte si, co chce agent provést. Když žádá o zveřejnění komentáře k tiketu se snímky obrazovky, před schválením zkontrolujte komentář i obrázky.",
-      "Stiskněte <strong>Schválit</strong>, aby mohl pokračovat. U e-mailu je tlačítko <strong>Odeslat</strong>, nebo <strong>Odeslat e-mail</strong>, pokud ho agent napsal z vlastní adresy. Agent pokračuje tam, kde přestal.",
+      "Přečtěte si kartu. Pokud je k dispozici, použijte <strong>Zobrazit podrobnosti</strong> a prohlédněte si, co chce agent provést. Když žádá o zveřejnění komentáře k tiketu se snímky obrazovky, před schválením zkontrolujte komentář i obrázky. Pokud se snímek obrazovky nenačte, zkuste to znovu. Komentář můžete schválit až po zobrazení všech snímků. Pokud se náhled nenačte, zkuste to znovu přímo na kartě. Pokud platnost návrhu vypršela, požádejte agenta o nový.",
+      "Stiskněte <strong>Schválit</strong>, aby mohl pokračovat. U e-mailu je tlačítko <strong>Odeslat</strong>, nebo <strong>Odeslat e-mail</strong>, pokud ho agent napsal z vlastní adresy. Agent pokračuje tam, kde přestal. Pokud se zveřejnění komentáře nepotvrdilo, podívejte se před dalším pokusem do Linear.",
       "Navrhovanou akci odmítnete stisknutím <strong>Zrušit</strong>. Chcete-li jinou změnu, vysvětlete ji v konverzaci, aby agent mohl připravit nový návrh."
     ],
     "notes": [
       "Na každou kartu se odpovídá jednou. Karta, na kterou nikdo neodpoví, vyprší a nic se nestane.",
       "Některé karty nabízejí více odpovědí. Návrh od Agent Designeru má například <strong>Přijmout</strong>, <strong>Upravit</strong> a <strong>Odmítnout</strong>.",
       "Pokud jste ten, kdo musí schválit, ale danou konverzaci nevidíte, karta se zobrazí také ve vaší konverzaci s Osobním asistentem.",
-      "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a už se neptat</strong> nebo <strong>Před odesláním e-mailu se už neptat</strong> (<strong>pro dnešek</strong>, <strong>na 30 dní</strong> nebo <strong>do vypnutí</strong>). Pravidlo můžete zrušit v části <strong>Připojené účty</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
+      "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a už se neptat</strong> nebo <strong>Před odesláním e-mailu se už neptat</strong> (<strong>pro dnešek</strong>, <strong>na 30 dní</strong> nebo <strong>do vypnutí</strong>). Pravidlo můžete zrušit v části <strong>Připojené účty</strong>. Nikdy se nepoužije na plán ani na automatizaci. Během ukládání pravidla nemůžete tento e-mail samostatně odeslat ani jeho odeslání zrušit.",
       "V Nessie není žádný samostatný seznam schválení. Jsou v konverzaci, ze které vznikly. Jakmile odpovíte, karta zůstane a ukazuje, co bylo rozhodnuto. Na webu karta e-mailu také uvádí, kdo rozhodl a kdy. Auditní protokol uchovává i toto rozhodnutí. Připojený program může vypsat a rozhodnout ty, které čekají na vás, pokud jste to povolili; viz <connect>Připojení aplikace</connect>.",
       "Na kartu schválení nebo oprávnění odpovíte ovládacími prvky přímo na kartě. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty.",
       "Stránku nebo seznam úkolů můžete z karty pro schválení publikace otevřít i po rozhodnutí."
@@ -294,7 +295,7 @@
       "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami.",
       "Soubory jsou zobrazeny jako dlaždice, od nejnovějšího. Obrázek se zobrazí sám; ostatní soubory ukazují ikonu svého typu. Název souboru je pod každou dlaždicí a úplný název se zobrazí, když na něj ukážete.",
       "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Dokumentů</strong>.",
-      "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky."
+      "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky. Pokud se stránka nenačte, zkuste to znovu nebo se vraťte na předchozí stránku."
     ],
     "notes": [
       "U agenta karta zahrnuje všechny konverzace, které jste s ním měli, a jejich vlákna odpovědí, nejen tu otevřenou.",

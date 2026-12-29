@@ -10,7 +10,8 @@
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
       "Ponuka Dev má sedem stránok: <strong>Práca</strong>, <strong>Stroje</strong>, <strong>Relácie</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>. Potom nasleduje <strong>Potrebuje vás</strong> a <strong>Úlohy v riešení</strong> s jedným riadkom na úlohu. Vaše sedenia T3 Code sú za nimi pod <strong>T3 Sessions</strong>. Stlačením zoznam otvoríte alebo zatvoríte.",
       "V systémoch iOS a Android otvorte Dev a ťuknite na <strong>Relácie</strong> pod položkou <strong>Stroje</strong>. Zoznam aj každá relácia vyzerajú ako v T3 Code. Hľadajte alebo filtrujte podľa počítača či projektu. Reláciu usporiadate potiahnutím riadka alebo jeho podržaním. V relácii sa hotová práca zbalí do jedného riadka a volania nástrojov zostanú skryté, kým na ne neťuknete. Ťuknutím na model pod správou ho zmeníte, označíte obľúbené alebo nastavíte jeho možnosti. Obľúbené a možnosti vyžadujú najnovší Nessie Computer. Kým agent pracuje, Odoslať ho usmerní. Podržaním tlačidla Odoslať zaradíte správu do frontu na ďalší ťah.",
-      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu."
+      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu.",
+      "Ak odkaz na počítač nefunguje, vráťte sa do zoznamu strojov a vyberte ho tam."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "V časti Dev otvorte miestnu reláciu T3 Code. Bez ďalšieho prihlásenia si môžete prečítať staršie správy, poslať pokyny alebo zastaviť beh. Pri posúvaní nahor v relácii T3 Code sa automaticky načítajú staršie správy.",
       "<strong>Vlákno, ktoré Nessie spustí pre tiket, je bežné vlákno T3 Code.</strong> Zobrazí sa v aplikáciách T3 Code vedľa ostatných vlákien vývojára a volá sa podľa projektu a práce, napríklad <strong>Web: Oprava prihlasovacieho formulára</strong>. Celý tiket zvládne jedno vlákno: kód, testy aj kontrolu zmeny. Na karte úlohy vidíte pracovnú vetvu a model použitý pri poslednom spustení. Po výpadku spojenia pokračujte v rovnakej relácii. Po každom odoslaní zmien je potrebná nová kontrola. Vlastník počítača schvaľuje každú žiadosť o nastavenie osobitne. V časti Dev môžete vlákna úloh iba čítať."
     ],
-    "native": "Dev zobrazuje relácie T3 Code. Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: otvoríte ich z ich tiketu alebo z konverzácie, ktorá ich začala.",
+    "native": "Dev zobrazuje relácie T3 Code. Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: otvoríte ich z ich tiketu alebo z konverzácie, ktorá ich začala. Ak sa relácia na webe neobnoví, pred odpoveďou vyberte <strong>Skúsiť znova</strong>.",
     "personal": "Osobnú reláciu otvorte cez Dev → Práca → Relácie T3. Počas behu zaraďte správu do frontu na ďalší ťah alebo usmernite aktuálny. Ak sa spustenie preruší, skúste znova pôvodnú požiadavku. Offline si môžete prečítať uloženú históriu. Po opätovnom pripojení obnovte zoznam."
   },
   "work": {
     "title": "Zistite, ktoré tikety sa vyvíjajú",
     "intro": "<strong>Práca</strong> uvádza tikety, ktoré agenti vyvíjajú, a ako prvé tie, ktoré potrebujú vás.",
     "steps": [
-      "Otvorte <strong>Dev → Práca</strong>. Vybraté je <strong>Prebieha</strong>. Voľbou <strong>Hotové</strong> zobrazíte tikety, ktorých vývoj sa skončil.",
+      "Otvorte <strong>Dev → Práca</strong>. Vybraté je <strong>Prebieha</strong>. Voľbou <strong>Hotové</strong> zobrazíte tikety, ktorých vývoj sa skončil. Tieto tikety môžete otvoriť, aj keď nie je pripojený žiadny počítač.",
       "Prečítajte si každý riadok: kľúč, projekt a názov tiketu; jeho <strong>Fázu</strong> a pod ňou, prečo tam je; kto <strong>Na ňom pracuje</strong>, s počtom relácií a strojom; a jeho <strong>Pull request</strong> so stavom kontrol.",
       "Pozrite sa na <strong>Potrebujú vás</strong> v ponuke alebo na fázu <strong>Potrebujú vás</strong> v zozname. Tieto tikety čakajú na odpoveď, ktorú môžete dať iba vy.",
       "Otvorením riadka zobrazíte vývoj daného tiketu."
     ],
-    "allSessions": "Pod zoznamom tiketov <strong>T3 Sessions</strong> ukazuje vaše relácie T3 Code z každého počítača, ktorý ich zobrazuje, s počítačom, odznakom projektu, farbou stavu, počtom PR a ikonou modelu pri každom riadku. Kým je počítač offline, zostáva tu jeho posledný zoznam.",
+    "allSessions": "Pod zoznamom tiketov <strong>T3 Sessions</strong> ukazuje vaše relácie T3 Code z každého počítača, ktorý ich zobrazuje, s počítačom, odznakom projektu, farbou stavu, počtom PR a ikonou modelu pri každom riadku. Kým je počítač offline, zostáva tu jeho posledný zoznam. Ak sa vo webovej aplikácii nenačíta zoznam relácií, vyberte Skúsiť znova. Už načítané relácie zostanú viditeľné. Uložené zoznamy relácií T3 sú až do úspešného obnovenia iba na čítanie.",
     "figure": {
       "alt": "Stránka Práca v sekcii Dev: zoznam tiketov s ich fázou, agentom a reláciami, ktoré na nich pracujú, a ich pull requestom. Dva tikety hore sú označené ako Potrebujú vás.",
       "caption": "Práca uvádza vyvíjané tikety. Tikety, ktoré potrebujú vás, sú prvé."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Nastavte, kedy stroj pracuje a koľko",
-    "intro": "Otvorte stroj zo stránky <strong>Stroje</strong> a vyberte kartu <strong>Dostupnosť</strong>. Zmeny sa ukladajú priebežne.",
+    "intro": "Otvorte stroj zo stránky <strong>Stroje</strong> a vyberte kartu <strong>Dostupnosť</strong>. Zmeny sa ukladajú priebežne. Ak sa nastavenia na webe nenačítajú, na tej istej karte vyberte <strong>Skúsiť znova</strong>. Ostatné nastavenia môžete uložiť aj vtedy, keď ešte nemáte vyplnené všetky časy. Ak vtedy vypnete relácie alebo zostavy, zachová sa posledný uložený rozvrh. V režime iba na čítanie vidíte uložené nastavenia.",
     "steps": [
       "V časti <strong>Čo je tento stroj</strong> vyberte <strong>Osobný počítač</strong> (práca jeho vlastníka má prednosť) alebo <strong>Tímový stroj</strong> (vyhradený pre prácu tímu; tikety idú najprv sem).",
       "V časti <strong>Programátorské relácie</strong> voľba <strong>Agenti tu smú pracovať na tiketoch</strong> prácu na tiketoch zapína alebo vypína.",
       "V časti <strong>Kedy</strong> vyberte <strong>Kedykoľvek</strong>, <strong>Iba v týchto hodinách</strong> alebo <strong>Mimo týchto hodín</strong>, potom označte dni a nastavte časy pre každý deň a <strong>Časové pásmo</strong>. Ak chcete pracovný počítač využívať v noci a cez víkendy, vyberte <strong>Mimo týchto hodín</strong> a zadajte svoj pracovný čas. Na Androide vyhľadajte časové pásmo podľa mesta.",
-      "V časti <strong>Koľko naraz</strong> nastavte <strong>Relácie naraz</strong>: najvyšší počet programátorských relácií, ktoré smú na stroji bežať súčasne, vrátane pomocných.",
+      "V časti <strong>Koľko naraz</strong> nastavte <strong>Relácie naraz</strong>: najvyšší počet programátorských relácií, ktoré smú na stroji bežať súčasne, vrátane pomocných. Zadajte celé číslo od 1 do 64. Vo webovej verzii sa ostatné nastavenia ukladajú aj počas opravy tohto čísla.",
       "Na osobnom počítači zapnite <strong>Požičať tímu</strong>, aby na ňom v uvedených hodinách mohli bežať tímové tikety.",
       "V časti <strong>Zostavy</strong> voľba <strong>Na tomto stroji smú bežať zostavy</strong> a jej vlastné hodiny určujú, či tam smú bežať zostavy a testy tímu."
     ],
@@ -128,7 +129,7 @@
     "intro": "Použite to, keď sa stroj musí hneď zastaviť: potrebujete ho späť, niečo sa kazí alebo ho idete presunúť.",
     "steps": [
       "Otvorte stroj zo stránky <strong>Stroje</strong>.",
-      "Hore stlačte <strong>Pozastaviť všetku prácu</strong> a vyberte <strong>Na 1 hodinu</strong>, <strong>Do zajtra do 08:00</strong> alebo <strong>Kým prácu neobnovím</strong>.",
+      "Hore stlačte <strong>Pozastaviť všetku prácu</strong> a vyberte <strong>Na 1 hodinu</strong>, <strong>Do zajtra do 08:00</strong> alebo <strong>Kým prácu neobnovím</strong>. Hodinová prestávka trvá 60 minút aj pri zmene času. Zajtrajších 8:00 sa riadi miestnym časom vášho zariadenia.",
       "Bežiace kroky sa zastavia. Relácie a ich priečinky zostanú. Stránka uvádza, kto stroj pozastavil a dokedy, napríklad „Marta pozastavila všetku prácu na tomto stroji do 7. 12. 2026, 11:00.“, stroj má na stránke Stroje stav <strong>Pozastavené</strong> a jeho tikety majú na stránke Práca stav <strong>Pozastavené</strong>.",
       "Prácu znova spustíte tlačidlom <strong>Obnoviť prácu</strong>. Časovo obmedzené pozastavenie sa skončí aj samo."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Vyberte preferované modely a úrovne úsilia pre agentov",
-    "intro": "Otvorte <strong>Dev → Predvoľby modelov</strong> — alebo stlačte <strong>Predvoľby modelov</strong> v hornej lište stránok <strong>Práca</strong> či <strong>Stroje</strong> — a nastavte, ktorý model a aké úsilie volia programovací agenti vášho tímu. Zmeny sa ukladajú automaticky. Berte tabuľku ako východiskové vodidlo: agenti sa od nej môžu odchýliť, keď si to vyžaduje riziko úlohy, schopnosti alebo novší dostupný model.",
+    "intro": "Otvorte <strong>Dev → Predvoľby modelov</strong> — alebo stlačte <strong>Predvoľby modelov</strong> v hornej lište stránok <strong>Práca</strong> či <strong>Stroje</strong> — a nastavte, ktorý model a aké úsilie volia programovací agenti vášho tímu. Zmeny sa ukladajú automaticky. Berte tabuľku ako východiskové vodidlo: agenti sa od nej môžu odchýliť, keď si to vyžaduje riziko úlohy, schopnosti alebo novší dostupný model. Ak sa predvoľby nenačítajú, vyberte možnosť Skúsiť znova a vyžiadajte si ich ešte raz. Na webe môžete zrušiť odstránenie riadka aj počas ukladania. Ak sa uloženie nepodarí, možnosťou Skúsiť znova odošlete najnovšie úpravy.",
     "steps": [
       "V časti <strong>Dostupné modely</strong> hore uvidíte modely a presné úrovne úsilia nahlásené pripojenými počítačmi a lokálnymi hostiteľmi.",
       "Zoraďte tabuľku <strong>Priorita</strong> potiahnutím riadkov alebo tlačidlami hore a dole. Pri rovnakej zhode vyhráva vyšší riadok.",
@@ -407,17 +408,17 @@
       "Zvoľte <strong>Obnoviť</strong>, aby sa kontroly načítali znova."
     ],
     "after": [
-      "Výber repozitárov, limit a poradie triedenia sa uložia na zariadení, ktoré používate. Ak sa niektoré výsledky nepodarilo načítať, stránka napíše, že zoznam môže byť neúplný, a neoznačí ich ako úspešné."
+      "Výber repozitárov, limit a poradie triedenia sa uložia na zariadení, ktoré používate. Ak sa niektoré výsledky nepodarilo načítať, stránka napíše, že zoznam môže byť neúplný, a neoznačí ich ako úspešné. Ak vyhľadávanie repozitárov zlyhá alebo vráti neúplné výsledky, skúste to znova. Výber zostane zachovaný."
     ]
   },
   "t3Permissions": {
     "title": "Schválenie behu T3 na počítači a import histórie T3",
     "text": [
-      "Tieto kroky platia pre počítače s Windows, z karty <strong>Sedenia</strong> daného počítača. Žiadosti prichádzajú od Nessie Computer na tomto stroji, takže nič nie je vypísané, kým ich nepošle."
+      "Tieto kroky platia pre počítače s Windows, z karty <strong>Sedenia</strong> daného počítača. Žiadosti prichádzajú od Nessie Computer na tomto stroji, takže nič nie je vypísané, kým ich nepošle. Na potvrdenie a schválenie žiadosti máte päť minút. Odvolaním oprávnenia sa jeho platnosť okamžite skončí, aj keď pôvodný termín uplynie neskôr."
     ],
     "steps": [
       "Otvorte počítač, zvoľte <strong>Sedenia</strong> a zvoľte <strong>Oprávnenie na spustenie T3</strong>.",
-      "V časti <strong>Povoliť T3 na tomto počítači</strong> zvoľte pri dostupnej žiadosti <strong>Skontrolovať žiadosť</strong>.",
+      "Otvorte oprávnenie a skontrolujte, či bolo schválené, jeho platnosť uplynula alebo bolo odvolané. Zobrazenie stavu ukončíte tlačidlom <strong>Zavrieť</strong>. Pri novej žiadosti vyberte <strong>Skontrolovať žiadosť</strong>.",
       "Potvrďte žiadosť v chránenom dialógu Nessie Computer na počítači a potom obnovte stránku.",
       "Zadajte prihlasovací kód a zvoľte <strong>Schváliť pre tento tím</strong>. Oprávnenie platí najviac 24 hodín. <strong>Odvolať oprávnenie</strong> ho ukončí, ale nevráti prácu, ktorá už bežala.",
       "Ak chcete preniesť skoršie sedenia T3, vlastník počítača zvolí <strong>Importovať históriu T3</strong>, potom <strong>Požiadať o oprávnenie</strong> pre zdroj, ktorý počítač ponúka, potom <strong>Skontrolovať oprávnenie</strong> a schváli ho prihlasovacím kódom. Potom odošlite žiadosť <strong>Importovať uchovanú históriu T3</strong> a potvrďte ju v Nessie Computer."

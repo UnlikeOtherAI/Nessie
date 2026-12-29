@@ -150,12 +150,14 @@
     "createdInvited_many": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
     "createdInvited_other": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
     "openAccounts": "Apri Account collegati",
+    "noProvider": "Qui non è configurato alcun servizio di calendario per creare riunioni.",
     "refusal": {
-      "not_connected": "Collega un calendario per pianificare una riunione da qui.",
-      "needs_permission": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche.",
+      "not_connected": "Per pianificare una riunione, collega Google Calendar o Outlook e consenti le modifiche.",
+      "needs_permission": "Per pianificare una riunione, Nessie deve avere il permesso di modificare il tuo calendario Google o Outlook.",
       "needs_reauthorization": "Devi accedere di nuovo al tuo calendario.",
-      "ambiguous": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
-    }
+      "ambiguous": "Più calendari consentono modifiche. In questo team lascia attive le modifiche per un solo calendario Google o Outlook."
+    },
+    "accessFailed": "Nessie non ha potuto verificare se puoi pianificare una riunione."
   },
   "help": {
     "shows": {
@@ -168,11 +170,11 @@
     },
     "steps": {
       "title": "Vedere chi è libero e pianificare una riunione",
-      "step1": "Apri <strong>Clienti</strong> e premi <strong>Team</strong> sotto <strong>Calendari</strong>. Per vedere anche il tuo tempo, premi <strong>Configura</strong> e poi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong>. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana.",
+      "step1": "Apri <strong>Clienti</strong> e premi <strong>Team</strong> sotto <strong>Calendari</strong>. Per vedere anche il tuo tempo, premi <strong>Configura</strong> e poi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong>. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana. Puoi collegare un account anche se usi già un calendario in Nessie. Se le opzioni non si caricano, riprova qui. Qui compaiono solo i fornitori per cui è autorizzato l’accesso al calendario.",
       "step2": "Scegli <strong>Giorno</strong>, <strong>Settimana</strong> o <strong>Mese</strong>. Il mese mostra quanto è piena ogni giornata e chi è assente: premi un giorno per vederne gli orari. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
-      "step3": "Nella scheda <strong>Configura</strong> controlla <strong>Il tuo orario di lavoro</strong>. È impostato di base dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari oppure togli il segno da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>. L’orario di lavoro è nel tuo fuso orario.",
-      "step4": "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
-      "step5": "Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
+      "step3": "Nella scheda <strong>Configura</strong> controlla <strong>Il tuo orario di lavoro</strong>. È impostato di base dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari oppure togli il segno da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>. L’orario di lavoro è nel tuo fuso orario. Se il salvataggio non riesce, prova a salvare di nuovo l’impostazione indicata nell’avviso.",
+      "step4": "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>. Se non è disponibile alcun fornitore di calendari, Nessie ti avvisa prima di iniziare. Un calendario di sola lettura può mostrare quando sei disponibile, ma non permette di creare riunioni.",
+      "step5": "Per pianificare una riunione, consenti le modifiche a un solo calendario Google o Outlook in questo team. Se manca qualche impostazione, Nessie ti indica cosa fare prima che tu inserisca i dettagli. Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
     },
     "unknown": {
       "title": "Mai contato come libero",
@@ -186,11 +188,11 @@
       "title": "Tenere un calendario in Nessie",
       "body1": "Alcune cose non sono nel calendario Google o Outlook di nessuno: chiusure aziendali, turni di reperibilità, una sala riunioni, un lancio. Tienile in un calendario in Nessie. Un <strong>Calendario del team</strong> è per tutto il team, un <strong>Calendario di progetto</strong> per le persone di un progetto.",
       "body2": "Un evento occupa il tempo solo delle persone che nomina. Spunta <strong>Tutto il team</strong> per una chiusura aziendale, oppure non nominare nessuno per una data che è solo un promemoria. Non viene inviato nulla a nessuno.",
-      "step1": "In <strong>Calendario</strong> premi <strong>Configura</strong> e poi <strong>Calendari</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
+      "step1": "In <strong>Calendario</strong> premi <strong>Configura</strong> e poi <strong>Calendari</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>. Se i progetti non si caricano, riprova. Se il tuo progetto non è più disponibile, scegli un altro progetto o tutto il team.",
       "step2": "Nella scheda <strong>Team</strong>, il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento. Compare anche nel menu sotto <strong>Calendari</strong>: premilo lì per vedere solo quel calendario.",
       "step3": "Dai all’evento un titolo e un orario, aggiungi le persone da cui prende tempo e premi <strong>Pubblica</strong>. Per una festività spunta <strong>Queste persone sono assenti</strong>: compaiono come assenti. Premi <strong>Ripeti</strong> per qualcosa che torna ogni settimana o ogni mese.",
       "step4": "Premi un evento per aprirlo, poi <strong>Modifica</strong> o <strong>Rimuovi</strong>. In <strong>Configura</strong>, <strong>Rinomina</strong> dà un nuovo nome a un calendario, <strong>Rimuovi</strong> lo elimina con i suoi eventi e <strong>Chi può modificarli</strong> limita un calendario del team a poche persone.",
-      "after": "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
+      "after": "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>. Se Nessie non riesce a verificare gli account del calendario, riprova qui."
     },
     "mine": {
       "title": "Pianifica il tuo giorno, la settimana e il mese",
@@ -207,13 +209,15 @@
       "body1": "<strong>Turni</strong> serve per il lavoro che deve trovarsi da qualche parte a un orario preciso: installatori, autisti, operatori di assistenza, i turni di un negozio. Un turno dice chi va, dove e quando, per quale progetto, ticket o cliente, quale mezzo prende e come ci arriva.",
       "body2": "Un turno salvato come bozza non occupa il tempo di nessuno e nessuno viene avvisato. <strong>Pubblica</strong> avvisa le persone coinvolte, e da quel momento il turno compare nei loro giorni.",
       "step1": "In <strong>Calendario</strong> premi <strong>Configura</strong> e aggiungi le tue <strong>Squadre</strong>, i tuoi <strong>Luoghi</strong> e i <strong>Mezzi e sale</strong>. Vale la pena farlo per ciò che usi ogni settimana. Per il resto, scrivi il luogo e scegli le persone mentre lavori.",
-      "step2": "Premi <strong>Turni</strong> e poi <strong>Nuovo turno</strong>. Dagli un titolo e un orario, scegli la squadra o le persone e indica dove si trova.",
-      "step3": "Aggiungi ciò che serve. <strong>Spostamenti</strong> pianifica l’andata e il ritorno. <strong>Mezzi, sale e attrezzature</strong> riserva un furgone per il turno. <strong>Progetto, ticket o cliente</strong> lo collega al lavoro. <strong>Ripeti</strong> lo fa tornare ogni settimana, oppure nei giorni di lavoro e di riposo.",
-      "step4": "Premi <strong>Salva come bozza</strong> mentre stai ancora pianificando. Quando la settimana è giusta, premi <strong>Pubblica</strong> sopra di essa: tutti vengono avvisati una volta sola.",
-      "step5": "Vedi la stessa settimana per <strong>Persona</strong>, <strong>Squadra</strong>, <strong>Progetto</strong>, <strong>Luogo</strong> o <strong>Mezzo o sala</strong>. Trascina un turno su un altro giorno o un’altra riga per spostarlo. <strong>Copia questa settimana</strong> pianifica allo stesso modo le settimane successive.",
+      "step2": "Premi <strong>Turni</strong> e poi <strong>Nuovo turno</strong>. Dagli un titolo e un orario, scegli la squadra o le persone e indica dove si trova. Le viste giorno e mese usano la data selezionata. Le viste settimana ed elenco usano la data di oggi se è visibile, altrimenti il primo giorno mostrato.",
+      "step3": "Aggiungi ciò che serve. <strong>Spostamenti</strong> pianifica l’andata e il ritorno. <strong>Mezzi, sale e attrezzature</strong> riserva un furgone per il turno. <strong>Progetto, ticket o cliente</strong> lo collega al lavoro. <strong>Ripeti</strong> lo fa tornare ogni settimana, oppure nei giorni di lavoro e di riposo. Se la ricerca dei clienti è incompleta, riprova o scegli uno dei clienti già visualizzati.",
+      "step4": "Premi <strong>Salva come bozza</strong> mentre stai ancora pianificando. Quando la settimana è giusta, premi <strong>Pubblica</strong> sopra di essa: tutti vengono avvisati una volta sola. Sul web, premendo Invio nel titolo salvi una bozza. Pubblica i tragitti dal turno. Puoi cambiare conducente e distanza in entrambe le direzioni, ora e luogo di partenza all’andata e di arrivo al ritorno.",
+      "step5": "Vedi la stessa settimana per <strong>Persona</strong>, <strong>Squadra</strong>, <strong>Progetto</strong>, <strong>Luogo</strong> o <strong>Mezzo o sala</strong>. Trascina un turno su un altro giorno o un’altra riga per spostarlo. <strong>Copia questa settimana</strong> pianifica allo stesso modo le settimane successive. Se la copia si interrompe, restano selezionate solo le settimane per cui Nessie non ha ancora provato a copiare i turni. Prima di selezionare di nuovo la settimana indicata, controlla se contiene già delle bozze.",
       "after1": "Nessie segnala ciò che merita un’occhiata: qualcuno su due turni nello stesso momento, assente o fuori dall’orario di lavoro, un tragitto troppo breve, troppo poco riposo, un mezzo preso due volte o troppe poche persone. Ti avvisa e non ti blocca mai.",
       "after2": "Chi ha pianificato un turno viene avvisato quando qualcuno che ne fa parte non può farlo. Se un turno ha ancora bisogno di persone, chiunque nel team può premere <strong>Prendi questo turno</strong>.",
-      "after3": "Ciò che è pianificato per un progetto, un ticket o un cliente compare anche nella sua pagina, sotto <strong>Pianificato</strong>."
+      "after3": "Ciò che è pianificato per un progetto, un ticket o un cliente compare anche nella sua pagina, sotto <strong>Pianificato</strong>.",
+      "after4": "Sul web, ogni volta che rimuovi un evento o un turno ricorrente, viene selezionata solo quella data. Per rimuovere anche altre date, selezionale di nuovo.",
+      "after5": "Nella vista giornaliera, le frecce spostano la data di un giorno alla volta. Vengono pubblicate solo le bozze di quel giorno. Se il luogo è stato salvato ma il turno no, lascia selezionato il luogo salvato e riprova."
     }
   },
   "nessie": {
@@ -229,6 +233,9 @@
     "name": "Nome",
     "for": "Per",
     "forTeam": "Tutto il team",
+    "projectsLoading": "Caricamento dei progetti…",
+    "projectsFailed": "Impossibile caricare i progetti.",
+    "projectMissing": "Questo progetto non è disponibile. Scegli un altro progetto o tutto il team.",
     "create": "Crea calendario",
     "rename": "Rinomina",
     "save": "Salva",
@@ -237,6 +244,9 @@
     "removeAsk": "Rimuovere {{name}} e tutti i suoi eventi? L’operazione non si può annullare.",
     "removeConfirm": "Rimuovi calendario",
     "keepOwn": "Tieni il tuo calendario in Nessie",
+    "accountsLoading": "Verifica degli account del calendario…",
+    "accountsFailed": "Impossibile verificare gli account del calendario.",
+    "retryAccounts": "Verifica di nuovo gli account",
     "keepOwnHelp": "Nessun calendario Google o Outlook? Tieni qui i tuoi eventi. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in Liberi tutti.",
     "ownKept": "Tieni un calendario in Nessie. Gli eventi che vi aggiungi sono il tuo tempo.",
     "addEvent": "Aggiungi un evento",

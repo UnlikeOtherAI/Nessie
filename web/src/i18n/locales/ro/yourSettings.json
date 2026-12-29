@@ -5,7 +5,8 @@
       "title": "Noutăți și note de lansare pentru Nessie",
       "text": [
         "Deschide meniul contului și alege <strong>Noutăți</strong>. Noutățile necitite apar primele. În caz contrar, se deschide fila <strong>Note de lansare</strong>. Extinde o versiune ca să vezi ce s-a schimbat. Alege <strong>Încarcă mai multe</strong> pentru versiunile mai vechi.",
-        "Pe iPhone, iPad și Android, modificările pentru dispozitivul tău apar o singură dată după actualizarea aplicației. Folosește comutatorul pentru a opri afișarea automată. Deschide <strong>Noutăți</strong> → <strong>Note de lansare</strong> pentru a citi notele sau a reactiva afișarea."
+        "Pe iPhone, iPad și Android, modificările pentru dispozitivul tău apar o singură dată după actualizarea aplicației. Folosește comutatorul pentru a opri afișarea automată. Deschide <strong>Noutăți</strong> → <strong>Note de lansare</strong> pentru a citi notele sau a reactiva afișarea.",
+        "Superutilizatorii publică știri pentru toată lumea în <strong>Superutilizatori → Anunțuri</strong>. Dacă încărcarea unei imagini eșuează, încearcă din nou în același editor ca să nu creezi o a doua ciornă. Când închizi editorul, revii la pagina din listă care conține articolul. Dacă linkul către un articol nu se încarcă, încearcă din nou pentru a deschide articolul în editor."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Culori</strong> ca să alegeți o <strong>Temă</strong> pentru contul dvs. Vedeți <themes>Alegeți o temă</themes>.",
         "Sub <strong>Styles</strong>, alegeți <strong>Mărimea textului</strong> sau <strong>Stilul de navigare</strong>. <strong>Classic</strong> listează conversațiile unui agent lângă chat. <strong>Tree</strong> le listează sub agentul din meniul din stânga și deschide documentele ca arbore.",
         "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>.",
-        "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>."
+        "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>.",
+        "Pe paginile web care oferă doar ajutor scris, folosește același buton din bara de titlu pentru a deschide și a închide panoul de ajutor."
       ],
       "after": [
         "<strong>Portretele agenților</strong> stabilește cum sunt desenați agenții echipei dvs. Vedeți <portraits>portretele agenților</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Alegeți ce notificări vă ajung",
       "text": [
-        "Deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong>. Aceleași controale sunt pe <strong>Profile</strong>. Modificările se salvează pe măsură ce le faci."
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong>. Aceleași controale sunt pe <strong>Profile</strong>. Modificările se salvează pe măsură ce le faci. Pe web, dacă treci de la o pagină la alta în timp ce se salvează o modificare, o vei vedea pe noua pagină imediat după salvare."
       ],
       "items": [
         "Sub <strong>Push</strong>, folosiți <strong>Push activat</strong> ca să controlați livrarea, iar sub <strong>Notifică-mă despre</strong> alegeți tipurile. Vedeți <kinds>ce trimite fiecare tip</kinds>.",
         "Dezactivați <strong>Arată textul mesajului</strong> ca textul mesajelor să rămână în afara notificărilor push. Notificările pentru mesajele directe arată numele conversației doar când diferă de numele expeditorului.",
         "Când este afișat textul mesajului, notificările pentru răspunsurile de peste 20 de cuvinte pot afișa un rezumat de un rând scris de agent. Pentru răspunsurile mai scurte se afișează textul mesajului.",
-        "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program.",
+        "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program. În versiunea web, dacă ieșiți din câmp înainte de a introduce ora completă, reapare ora anterioară.",
         "Pentru o pauză pe dispozitivele dvs. Nessie, utilizați <strong>Modul focalizare</strong> → <strong>Întrerupeți distracția </strong>. Întrerupe notificările push, insignele aplicației și accentul necitit până când îl dezactivați.",
         "Într-un browser acceptat, activați <strong>Notificări pentru browser</strong> și permiteți notificări atunci când browserul vă solicită. Dacă le-ați blocat anterior, modificați permisiunea din setările browserului."
       ]
@@ -70,7 +72,7 @@
       "title": "Dezactivați sau dezactivați sunetul unei conversații",
       "steps": [
         "Deschideți conversația și accesați <strong>Detalii</strong> → <strong>Notificări</strong>.",
-        "Activați <strong>Suprimați această conversație</strong>.",
+        "Activați <strong>Suprimați această conversație</strong>. Comutatorul arată opțiunea salvată. Nu trebuie să așteptați actualizarea listei de conversații.",
         "Pentru a o anula, reveniți la setările conversației sau deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong> → <strong>Conversații dezactivate</strong> și apăsați <strong>Unmute</strong> lângă el."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Deschideți meniul contului dvs. și alegeți <strong>Setează o stare</strong>, sau <strong>Editează stările</strong> după ce aveți una. Puteți deschide și <strong>Setările dvs.</strong> → <strong>Stare</strong>.",
-        "Pentru una obișnuită, apăsați <strong>În ședință</strong>, <strong>Bolnav</strong> sau <strong>Concediu</strong> lângă <strong>Adăugare rapidă</strong>. Se creează și se activează.",
+        "Pentru una obișnuită, apăsați <strong>În ședință</strong>, <strong>Bolnav</strong> sau <strong>Concediu</strong> lângă <strong>Adăugare rapidă</strong>. Dacă ați salvat deja această stare, Nessie o activează. Dacă lista nu se încarcă sau nu se actualizează, alegeți mai întâi <strong>Reîncercați</strong>.",
         "Pentru una a dvs., apăsați <strong>Stare nouă</strong>, alegeți o <strong>Pictogramă</strong>, scrieți o <strong>Etichetă</strong> și apăsați <strong>Adaugă starea</strong>.",
-        "Pe pagina stării, alegeți <strong>Șterge automat</strong>: <strong>Niciodată</strong> sau un interval de la 15 minute la 24 de ore. O stare nouă este setată să se șteargă după 1 oră.",
-        "Activați <strong>Activă</strong> ca s-o afișați."
+        "Pe pagina stării, alegeți <strong>Șterge automat</strong>: <strong>Niciodată</strong> sau un interval de la 15 minute la 24 de ore. O stare nouă este setată să se șteargă după 1 oră. Dacă o modificare nu se salvează pe web, alege <strong>Reîncercați</strong>.",
+        "Pe web, porniți <strong>Activarea manuală</strong>. Alegerea dvs. are prioritate față de program până când o anulați sau expiră."
       ],
       "after": [
         "Doar o stare poate fi activată deodată. Stările dvs. sunt listate și în meniul contului: selectați una ca s-o afișați sau folosiți <strong>Șterge starea</strong> ca s-o eliminați."
@@ -243,7 +245,8 @@
         "Apăsați <strong>Adaugă program</strong>."
       ],
       "after": [
-        "Starea se activează singură la ora programată. Dezactivarea manuală nu oprește un program care rulează."
+        "Starea se activează singură la ora programată. Dezactivarea manuală nu oprește un program care rulează.",
+        "Dacă s-au salvat doar câteva zile, încearcă din nou. Nessie va omite zilele deja salvate. Dacă au fost eliminate doar câteva zile, încearcă din nou să le elimini pe cele rămase."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Încărcați propria temă",
       "text": [
-        "Administratorii echipei pot adăuga teme pentru echipa lor. Administratorii organizației le pot adăuga pentru o echipă sau pentru întreaga organizație."
+        "Administratorii echipei pot adăuga teme pentru echipa lor. Administratorii organizației le pot adăuga pentru o echipă sau pentru întreaga organizație. În versiunea web, previzualizarea se închide dacă pierzi permisiunea de a încărca teme pentru echipa sau organizația aleasă."
       ],
       "steps": [
         "La <strong>Culori</strong>, apăsați <strong>Încarcă tema personalizată</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Conturile dvs. conectate",
       "text": [
-        "<strong>Conturi conectate</strong> listează conectările pe care le aveți la alte servicii, cu câte o filă pentru fiecare scop. Google are propria pagină, <strong>Google</strong>; vedeți <googleGuide>Conectați Google Workspace</googleGuide>."
+        "<strong>Conturi conectate</strong> listează conectările pe care le aveți la alte servicii, cu câte o filă pentru fiecare scop. Google are propria pagină, <strong>Google</strong>; vedeți <googleGuide>Conectați Google Workspace</googleGuide>.",
+        "Dacă un serviciu solicită o cheie sau un token, introduceți-l când conectați sursa în setările panoului. Contul va apărea aici. Dacă o listă nu se încarcă, alege Reîncearcă lângă mesajul de eroare. Poți deschide în continuare conturile deja încărcate."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "La baza paginii <strong>Profil</strong>, unde Nessie-ul dvs. colectează numărătoarea produsului, <strong>Ajutați la îmbunătățirea Nessie</strong> are un singur comutator: <strong>Trimite numărătoarea produsului</strong>. Este activat implicit și se aplică browserului sau aplicației pe care o folosiți."
       ],
       "items": [
-        "Se numără: secțiunile deschise, timpul activ, trimiterile de mesaje reușite sau eșuate, crearea de sarcini și documente, platforma și țara aproximativă.",
+        "Nessie numără deschiderile secțiunilor și măsoară timpul de activitate în funcție de platformă și țara estimată. Pe web și în aplicația pentru calculator numără și încercările reușite și nereușite de a trimite mesaje și de a crea sarcini și documente.",
         "Nu sunt incluse: nume, identificatori de cont sau de dispozitiv, textul mesajelor, titlurile documentelor, adresele paginilor sau locația precisă.",
-        "Dezactivarea șterge numărătoarea care nu a fost trimisă încă. Totalurile zilnice deja combinate nu pot fi eliminate pentru o singură persoană."
+        "Dezactivarea șterge numărătoarea care nu a fost trimisă încă. Totalurile zilnice deja combinate nu pot fi eliminate pentru o singură persoană.",
+        "Dacă alegerea nu se salvează, partajarea rămâne dezactivată chiar dacă schimbi echipa. Încearcă din nou să salvezi dezactivarea înainte de a închide aplicația sau fila."
       ]
     }
   }

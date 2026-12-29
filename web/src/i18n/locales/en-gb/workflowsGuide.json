@@ -27,21 +27,23 @@
     "title": "Draw a workflow",
     "steps": [
       "Open <strong>Admin</strong> → <strong>Automations</strong> → <strong>Workflows</strong> and choose <strong>New workflow</strong>.",
-      "Give it a name in the field at the top.",
-      "Add the first step from the tiles on the left of the canvas, or right-click the canvas. On a touch screen, press and hold. A workflow usually starts with a trigger step.",
+      "Give it a name in the field at the top. If you leave before creating it, open New workflow again in the same team and browser to restore your draft.",
+      "Add the first step from the tiles on the left of the canvas, or right-click the canvas. On a touch screen, press and hold. To start with a trigger, choose <strong>Triggers</strong>, then select the trigger type.",
       "Add the next step with the <strong>+</strong> on the previous step’s output. The new step is placed after it and connected.",
-      "Select a step to open <strong>Step settings</strong>. Give it a <strong>Name</strong> and fill in the fields for its kind.",
-      "Choose <strong>Create workflow</strong>. From then on the workflow saves itself as you change it."
+      "Select a step to open <strong>Step settings</strong>. Give it a <strong>Name</strong> and fill in the fields for its kind. When editing a gate, use the condition number to identify its outcome and its remove button. On the web, tab to a step’s name and press Enter or Space to open its settings.",
+      "Choose <strong>Create workflow</strong>. From then on the workflow saves itself as you change it. When you leave the editor, Nessie sends any pending changes. If the connection drops during a save, choose Retry to save without running the workflow."
     ],
     "items": [
-      "<strong>Connections:</strong> drag from a step’s output to the next step. Every step must be part of one chain. A step has one connection out, except a classifier, which has one for each outcome. Branches cannot join again and the chain cannot loop.",
+      "<strong>Connections:</strong> drag from a step’s output to the next step. On the web, you can also select the output and then the next step’s input with a click, a tap, Enter or Space. Press Escape to cancel. Every step must be part of one chain. A step has one connection out, except a classifier, which has one for each outcome. Branches cannot join again and the chain cannot loop. For scores, the first range always starts at 0. Adding a range splits the last one with room for a new starting value.",
       "<strong>Moving around:</strong> <strong>Select (V)</strong> drags steps and <strong>Move around (H)</strong> drags the canvas. <strong>Show every step</strong> fits the whole workflow on screen.",
       "<strong>Removing a step:</strong> select it and choose <strong>Remove step</strong>, or press Delete. Nessie asks first, because there is no undo.",
       "<strong>In the phone apps:</strong> drag a step to move it. To connect two steps, tap the output of the first and choose the next one from the list."
     ],
     "after": [
-      "If somebody else saves the same workflow while you are editing, the header says <strong>Somebody else saved this workflow — your canvas is kept</strong>. Choose <strong>Keep mine</strong> to save yours, or <strong>Take theirs</strong> to load theirs.",
-      "You can also ask your Personal Assistant to draft a workflow and then open it here."
+      "If somebody else saves the same workflow while you are editing, the header says <strong>Somebody else saved this workflow — your canvas is kept</strong>. Choose <strong>Keep mine</strong> to save yours, or <strong>Take theirs</strong> to load theirs. Both choices appear in the warning. Keeping your edits replaces the newer version. If a saved workflow fails to load, choose Retry to open its steps. Loading their version replaces your edits with the workflow name and steps they saved.",
+      "You can also ask your Personal Assistant to draft a workflow and then open it here.",
+      "On the web, if you undo an edit that failed to save and then restore it, Retry appears again.",
+      "On the web, if you go back while Nessie creates a workflow, the editor stays closed. Later edits stay in your draft."
     ]
   },
   "kinds": {
@@ -78,7 +80,8 @@
     ],
     "after": [
       "To pass a result from one step to the next, use <strong>Use earlier step output</strong> or paste a token such as <code>steps.STEP.output.result</code> in double curly brackets into a field. Nessie fills it in when the run executes.",
-      "Imported workflows can also contain a <strong>Launch environment</strong> step."
+      "Imported workflows can also contain a <strong>Launch environment</strong> step.",
+      "In a Transform step, pick a sample field to preview its value. Leave Source empty to insert the full path. If you set Source to an earlier step’s output, the path starts there."
     ]
   },
   "classify": {
@@ -89,7 +92,7 @@
       "For <strong>Pick one option</strong>, name two to 16 outcomes and say when to choose each. Set <strong>Minimum confidence (%)</strong> to send doubtful answers to <strong>Not sure</strong>. At 0 the best guess is always taken.",
       "For <strong>Yes or no</strong>, set <strong>Yes from (%)</strong> and, if it helps, describe what counts as yes and as no.",
       "For <strong>Score</strong>, describe the <strong>Scale</strong> in two to ten levels, lowest first, then split 0 to 100 into up to eight <strong>Ranges</strong>.",
-      "For each outcome, choose <strong>Continue on its own path</strong> or <strong>Stop here</strong>. At least one must continue.",
+      "For each outcome, choose <strong>Continue on its own path</strong> or <strong>Stop here</strong>. At least one must continue. New options and score ranges skip names already in use.",
       "Add steps after each outcome with its own <strong>+</strong>."
     ],
     "after": [
@@ -135,7 +138,7 @@
   "failed": {
     "title": "Fix a failed or blocked run",
     "steps": [
-      "Choose <strong>What failed?</strong> in the workflow list, or open the run from its installation.",
+      "Choose <strong>What failed?</strong> in the workflow list, or open the run from its installation. If a link to a run or ticket plan fails to open, choose Retry. Close run removes the run ID from your browser address.",
       "Read the error on the run and on the step that failed. <strong>Input</strong> and <strong>Output</strong> show what the step received and returned.",
       "Fix the cause, then choose <strong>Retry</strong>. Nessie starts a new run and shows which run it is a retry of."
     ],
@@ -146,7 +149,8 @@
       "<strong>Skip</strong> passes over a pending or blocked step."
     ],
     "after": [
-      "These controls are for organisation owners and admins. A run that fails with <strong>This workflow runs as a service. A person must start the workflow to run this agent step.</strong> was started automatically: choose <strong>Start run</strong> to run it with your own permissions."
+      "These controls are for organisation owners and admins. A run that fails with <strong>This workflow runs as a service. A person must start the workflow to run this agent step.</strong> was started automatically: choose <strong>Start run</strong> to run it with your own permissions.",
+      "When you pause or cancel a run, its approval buttons disappear. Choose <strong>Refresh run</strong> to check its status."
     ]
   },
   "transfer": {

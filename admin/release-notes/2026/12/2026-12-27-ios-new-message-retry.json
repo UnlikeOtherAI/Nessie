@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Retry a direct message with the original recipients",
+  "changes": [
+    "Reopen New message on the same device to recover an unconfirmed send. The recipients stay visible and can’t change during a retry.",
+    "If an agent conversation fails to open, your message stays in the draft. Closing New message also stops a late response from taking you back into the conversation."
+  ]
+}

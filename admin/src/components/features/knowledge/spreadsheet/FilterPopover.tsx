@@ -1,6 +1,5 @@
-import { useMemo, useState, type RefObject } from 'react'
+import { useMemo, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { columnIndexToLabel } from '@nessie/schemas'
 import { Checkbox } from '../../../primitives/Checkbox'
 import { Input, Select } from '../../../shared/FormControls'
 import { Popover } from '../../../overlays/Popover'
@@ -41,33 +40,41 @@ const CONDITIONS: { key: string; op: Extract<SpreadsheetFilterCriterion, { kind:
   { key: 'isBetween', op: 'between', operands: 2 },
 ]
 
-type FilterPopoverProps = {
-  anchorRef: RefObject<HTMLElement | null>
-  column: number
+type FilterFormProps = {
+  title: string
   /** Every distinct formatted value in the column, blanks excluded. */
   columnValues: string[]
   criterion?: SpreadsheetFilterCriterion
-  /** The column's header text when the range has a header row. */
-  headerLabel?: string
   onApply: (criterion: SpreadsheetFilterCriterion) => void
   onClear: () => void
   onClose: () => void
   onSort?: (direction: 'asc' | 'desc') => void
-  open: boolean
 }
 
-export const FilterPopover = ({
-  anchorRef,
-  column,
-  columnValues,
-  criterion,
-  headerLabel,
-  onApply,
-  onClear,
-  onClose,
-  onSort,
-  open,
-}: FilterPopoverProps) => {
+export const FilterPopover = ({ anchorRef, children, onClose, title }: {
+  anchorRef: RefObject<HTMLElement | null>
+  children: ReactNode
+  onClose: () => void
+  title: string
+}) => {
+  const { t } = useTranslation('spreadsheet')
+  return (
+    <Popover
+      anchorRef={anchorRef}
+      className="w-80 overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 shadow-lg"
+      label={t('filterTitle', { title })}
+      onClose={onClose}
+      open
+      placement="bottom-start"
+    >
+      {children}
+    </Popover>
+  )
+}
+
+export const FilterForm = ({
+  columnValues, criterion, onApply, onClear, onClose, onSort, title,
+}: FilterFormProps) => {
   const { t } = useTranslation('spreadsheet')
   const [mode, setMode] = useState<'condition' | 'values'>(
     criterion?.kind === 'condition' ? 'condition' : 'values',
@@ -93,7 +100,6 @@ export const FilterPopover = ({
   }, [columnValues, search])
 
   const operands = CONDITIONS.find((condition) => condition.op === op)?.operands ?? 1
-  const title = headerLabel?.trim() || t('columnNamed', { column: columnIndexToLabel(column) })
 
   const toggleNarrowed = (next: boolean) => {
     setSelected((current) => {
@@ -109,171 +115,154 @@ export const FilterPopover = ({
   }
 
   return (
-    <Popover
-      anchorRef={anchorRef}
-      // `Popover` places and dismisses; the panel's own chrome is the caller's,
-      // as it is at every other call site. Without it the panel is transparent
-      // and the grid reads straight through the checklist.
-      className="w-80 overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 shadow-lg"
-      label={t('filterTitle', { title })}
-      onClose={onClose}
-      open={open}
-      placement="bottom-start"
-    >
-      {/* `min-w-0` on the grid container, not only on the input inside it:
-          a grid whose `min-width` is `auto` sizes to its own items' min-content
-          and overflows the scroll panel around it, which `overflow: auto` then
-          turns into a clip -- the step button and "Replace all" were simply
-          outside the panel and unclickable. */}
-      <div className="grid min-w-0 gap-3" data-testid="spreadsheet-filter-popover">
-        <div className="text-xs font-semibold text-[color:var(--tx3)]">{title}</div>
+    <div className="grid min-w-0 gap-3" data-testid="spreadsheet-filter-popover">
+      <div className="text-xs font-semibold text-[color:var(--tx3)]">{title}</div>
 
-        {onSort ? (
-          <div className="flex gap-2">
-            <button
-              className="admin-button admin-button-secondary admin-button-compact flex-1"
-              onClick={() => onSort('asc')}
-              type="button"
-            >
-              {t('sortAscending')}
-            </button>
-            <button
-              className="admin-button admin-button-secondary admin-button-compact flex-1"
-              onClick={() => onSort('desc')}
-              type="button"
-            >
-              {t('sortDescending')}
-            </button>
-          </div>
-        ) : null}
-
-        <Select
-          aria-label={t('filterKind')}
-          onChange={(event) => setMode(event.target.value === 'condition' ? 'condition' : 'values')}
-          size="compact"
-          value={mode}
-        >
-          <option value="values">{t('filterByValues')}</option>
-          <option value="condition">{t('filterByCondition')}</option>
-        </Select>
-
-        {mode === 'values' ? (
-          <div className="grid gap-2">
-            <Input
-              aria-label={t('searchValues')}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t('search')}
-              size="compact"
-              type="search"
-              value={search}
-            />
-            <div className="flex gap-2 text-xs">
-              <button
-                className="underline text-[color:var(--accent)]"
-                onClick={() => toggleNarrowed(true)}
-                type="button"
-              >
-                {t('selectAll')}
-              </button>
-              <button
-                className="underline text-[color:var(--accent)]"
-                onClick={() => toggleNarrowed(false)}
-                type="button"
-              >
-                {t('clear')}
-              </button>
-            </div>
-            <div className="grid max-h-56 gap-1 overflow-y-auto rounded border border-[color:var(--sep)] p-2">
-              {narrowed.map((entry) => (
-                <Checkbox
-                  checked={selected.has(entry)}
-                  key={entry}
-                  label={entry}
-                  onChange={(next) =>
-                    setSelected((current) => {
-                      const updated = new Set(current)
-                      if (next) updated.add(entry)
-                      else updated.delete(entry)
-                      return updated
-                    })
-                  }
-                />
-              ))}
-              {search.trim() ? null : (
-                <Checkbox checked={blanks} label={t('blanks')} onChange={setBlanks} />
-              )}
-              {narrowed.length === 0 ? (
-                <p className="text-xs text-[color:var(--tx3)]">{t('noMatchingValues')}</p>
-              ) : null}
-            </div>
-          </div>
-        ) : (
-          <div className="grid gap-2">
-            <Select
-              aria-label={t('condition')}
-              onChange={(event) =>
-                setOp(event.target.value as typeof op)}
-              size="compact"
-              value={op}
-            >
-              {CONDITIONS.map((condition) => (
-                <option key={condition.op} value={condition.op}>{t(condition.key)}</option>
-              ))}
-            </Select>
-            {operands >= 1 ? (
-              <Input
-              aria-label={t('value')}
-                onChange={(event) => setValue(event.target.value)}
-              placeholder={t('value')}
-                size="compact"
-                value={value}
-              />
-            ) : null}
-            {operands === 2 ? (
-              <Input
-              aria-label={t('andValue')}
-                onChange={(event) => setValue2(event.target.value)}
-              placeholder={t('and')}
-                size="compact"
-                value={value2}
-              />
-            ) : null}
-          </div>
-        )}
-
-        <div className="flex justify-end gap-2">
-          {criterion ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact mr-auto"
-              onClick={onClear}
-              type="button"
-            >
-              {t('clearFilter')}
-            </button>
-          ) : null}
+      {onSort ? (
+        <div className="flex gap-2">
           <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            onClick={onClose}
+            className="admin-button admin-button-secondary admin-button-compact flex-1"
+            onClick={() => onSort('asc')}
             type="button"
           >
-            {t('cancel')}
+            {t('sortAscending')}
           </button>
           <button
-            className="admin-button admin-button-primary admin-button-compact"
-            data-testid="spreadsheet-filter-apply"
-            onClick={() =>
-              onApply(
-                mode === 'values'
-                  ? { blanks, kind: 'values', values: [...selected] }
-                  : { kind: 'condition', op, value, ...(operands === 2 ? { value2 } : {}) },
-              )
-            }
+            className="admin-button admin-button-secondary admin-button-compact flex-1"
+            onClick={() => onSort('desc')}
             type="button"
           >
-            OK
+            {t('sortDescending')}
           </button>
         </div>
+      ) : null}
+
+      <Select
+        aria-label={t('filterKind')}
+        onChange={(event) => setMode(event.target.value === 'condition' ? 'condition' : 'values')}
+        size="compact"
+        value={mode}
+      >
+        <option value="values">{t('filterByValues')}</option>
+        <option value="condition">{t('filterByCondition')}</option>
+      </Select>
+
+      {mode === 'values' ? (
+        <div className="grid gap-2">
+          <Input
+            aria-label={t('searchValues')}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('search')}
+            size="compact"
+            type="search"
+            value={search}
+          />
+          <div className="flex gap-2 text-xs">
+            <button
+              className="underline text-[color:var(--accent)]"
+              onClick={() => toggleNarrowed(true)}
+              type="button"
+            >
+              {t('selectAll')}
+            </button>
+            <button
+              className="underline text-[color:var(--accent)]"
+              onClick={() => toggleNarrowed(false)}
+              type="button"
+            >
+              {t('clear')}
+            </button>
+          </div>
+          <div className="grid max-h-56 gap-1 overflow-y-auto rounded border border-[color:var(--sep)] p-2">
+            {narrowed.map((entry) => (
+              <Checkbox
+                checked={selected.has(entry)}
+                key={entry}
+                label={entry}
+                onChange={(next) =>
+                  setSelected((current) => {
+                    const updated = new Set(current)
+                    if (next) updated.add(entry)
+                    else updated.delete(entry)
+                    return updated
+                  })
+                }
+              />
+            ))}
+            {search.trim() ? null : (
+              <Checkbox checked={blanks} label={t('blanks')} onChange={setBlanks} />
+            )}
+            {narrowed.length === 0 ? (
+              <p className="text-xs text-[color:var(--tx3)]">{t('noMatchingValues')}</p>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-2">
+          <Select
+            aria-label={t('condition')}
+            onChange={(event) =>
+              setOp(event.target.value as typeof op)}
+            size="compact"
+            value={op}
+          >
+            {CONDITIONS.map((condition) => (
+              <option key={condition.op} value={condition.op}>{t(condition.key)}</option>
+            ))}
+          </Select>
+          {operands >= 1 ? (
+            <Input
+              aria-label={t('value')}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder={t('value')}
+              size="compact"
+              value={value}
+            />
+          ) : null}
+          {operands === 2 ? (
+            <Input
+              aria-label={t('andValue')}
+              onChange={(event) => setValue2(event.target.value)}
+              placeholder={t('and')}
+              size="compact"
+              value={value2}
+            />
+          ) : null}
+        </div>
+      )}
+
+      <div className="flex justify-end gap-2">
+        {criterion ? (
+          <button
+            className="admin-button admin-button-secondary admin-button-compact mr-auto"
+            onClick={onClear}
+            type="button"
+          >
+            {t('clearFilter')}
+          </button>
+        ) : null}
+        <button
+          className="admin-button admin-button-secondary admin-button-compact"
+          onClick={onClose}
+          type="button"
+        >
+          {t('cancel')}
+        </button>
+        <button
+          className="admin-button admin-button-primary admin-button-compact"
+          data-testid="spreadsheet-filter-apply"
+          onClick={() =>
+            onApply(
+              mode === 'values'
+                ? { blanks, kind: 'values', values: [...selected] }
+                : { kind: 'condition', op, value, ...(operands === 2 ? { value2 } : {}) },
+            )
+          }
+          type="button"
+        >
+          OK
+        </button>
       </div>
-    </Popover>
+    </div>
   )
 }

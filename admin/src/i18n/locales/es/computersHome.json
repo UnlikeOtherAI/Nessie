@@ -250,7 +250,7 @@
     },
     "share": {
       "title": "¿Compartir {{machine}} con tu equipo?",
-      "text": "De momento solo tú puedes usarlo. Deja que lo use todo el equipo, o nombra a personas. Puedes cambiarlo más tarde en su página.",
+      "text": "Permite que todo el equipo use el ordenador o elige a personas concretas. Para cambiar los permisos actuales, abre la pestaña Personas en la página del ordenador.",
       "everyone": "Todos en {{team}} pueden usarlo",
       "people": "O nombra a personas",
       "search": "Buscar personas",

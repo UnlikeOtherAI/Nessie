@@ -114,7 +114,7 @@
       "Öppna <strong>Dev</strong> → <strong>Arbete</strong> → <strong>Arbetsflöden</strong> och välj en mall. <strong>CTO Software Factory</strong> har alla kontroller. <strong>Quick Bugfix</strong> är kortare. Du kan också börja från <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eller <strong>Blank</strong>.",
       "Välj det första steget och välj din CTO under <strong>Agent</strong>.",
       "Välj varje kodsessionssteg och se över dess <strong>Modell</strong>, <strong>Reservmodell</strong> och <strong>Ansträngning</strong>. För granskningssteget låter du <strong>Använd en annan modellfamilj än</strong> vara satt till skrivaren.",
-      "Ge arbetsflödet ett <strong>Namn på arbetsflödet</strong> och välj <strong>Spara</strong> och sedan <strong>Publicera</strong>. Publiceringen låser den här versionen; senare ändringar blir en ny version.",
+      "Ge arbetsflödet ett <strong>Namn på arbetsflödet</strong> och välj <strong>Spara</strong> och sedan <strong>Publicera</strong>. Publiceringen låser den här versionen; senare ändringar blir en ny version. Spara eller ångra ändringarna innan du publicerar. Du kan bara publicera varje version en gång.",
       "Välj <strong>Installera</strong>.",
       "Välj <strong>Godkänn obevakade körningar som mig</strong> om körningar ska starta av sig själva. De agerar då med din åtkomst. <strong>Återkalla godkännandet</strong> stoppar det.",
       "Välj projektet, tavlan och ärendetypen som arbetsflödet är till för, och sedan <strong>Koppla arbetsflödet</strong>."

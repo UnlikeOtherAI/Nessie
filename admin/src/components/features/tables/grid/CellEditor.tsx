@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { columnType, isNumericType, type GridColumn } from './column-types'
 import { GRID_LAYERS } from './grid-geometry'
 import { editingKeyAction } from './grid-keys'
 
 export type CellCommit = { text: string; drow: number; dcol: number }
+export type CellField = HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement
 
 type CellEditorProps = {
   column: GridColumn
-  /** What the field opens with: the value as typed, or the key that started editing. */
-  initialText: string
+  field: RefObject<CellField | null>
+  /** The controller keeps the draft across a virtual row unmount. */
+  text: string
+  onDraftChange: (text: string) => void
   /** The sentence under the field when the value did not fit. */
   error: string | null
-  pending: boolean
   onCommit: (commit: CellCommit) => void
   onCancel: () => void
   /** The editor's own label, for a screen reader: the column's name. */
@@ -28,11 +30,11 @@ const FIELD = 'h-full w-full min-w-0 border-0 bg-[color:var(--sheet-bg)] px-2 te
  * moves down, Tab saves and moves right, Escape abandons; a value that does
  * not fit keeps the editor open with its reason under it.
  */
-export const CellEditor = ({ column, error, initialText, label, onCancel, onCommit, pending }: CellEditorProps) => {
+export const CellEditor = ({
+  column, error, field, label, onCancel, onCommit, onDraftChange, text,
+}: CellEditorProps) => {
   const { t } = useTranslation('tablesGrid')
   const type = columnType(column)
-  const [text, setText] = useState(initialText)
-  const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null)
   useEffect(() => {
     const element: HTMLElement | null = field.current
     if (!element) return
@@ -43,28 +45,34 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
     const takesFreeText = element instanceof HTMLTextAreaElement
       || (element instanceof HTMLInputElement && element.type === 'text')
     if (takesFreeText) element.setSelectionRange(element.value.length, element.value.length)
-  }, [])
+  }, [field])
 
-  // Set once the person has saved or abandoned with a key, so the blur that follows does not save a second time.
+  // A reopened refusal needs a correction or an explicit retry. A later
+  // blur must not resubmit the same rejected value on its own.
   const settled = useRef(false)
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.nativeEvent.isComposing) return
     const action = editingKeyAction(event, { multiline: type === 'multiline' })
     if (!action) return
     event.preventDefault()
     event.stopPropagation()
     if (action.kind === 'cancel') { settled.current = true; onCancel() }
-    if (action.kind === 'commit' && !pending) {
+    if (action.kind === 'commit') {
       settled.current = true
       onCommit({ text: field.current?.value ?? text, drow: action.drow, dcol: action.dcol })
     }
   }
   // Leaving the field saves it where it is, as a spreadsheet does; a refusal reopens the question with its reason.
   const onBlur = () => {
-    if (settled.current || pending) return
+    if (settled.current || error) return
     settled.current = true
     onCommit({ text: field.current?.value ?? text, drow: 0, dcol: 0 })
   }
-  useEffect(() => { if (error) settled.current = false }, [error])
+  // A second invalid attempt can have the same error. Re-arm blur when the person edits again.
+  const change = (value: string) => {
+    settled.current = false
+    onDraftChange(value)
+  }
   const describedBy = error ? `cell-editor-error-${column.id}` : undefined
   const common = {
     'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, 'aria-label': label,
@@ -75,13 +83,16 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
   if (type === 'multiline') {
     control = (
       <textarea {...common} className={`${FIELD} min-h-24 resize-none py-1.5`}
-        onChange={(event) => setText(event.target.value)} value={text} />
+        onChange={(event) => change(event.target.value)} value={text} />
     )
   } else if (type === 'enum' && column.kind === 'enum') {
     const choices = column.options.choices
     control = (
-      <select {...common} className={`${FIELD} py-1`} onChange={(event) => setText(event.target.value)}
-        onDoubleClick={() => onCommit({ text: field.current?.value ?? text, drow: 1, dcol: 0 })}
+      <select {...common} className={`${FIELD} py-1`} onChange={(event) => change(event.target.value)}
+        onDoubleClick={() => {
+          settled.current = true
+          onCommit({ text: field.current?.value ?? text, drow: 1, dcol: 0 })
+        }}
         size={Math.min(choices.length + 1, 8)} value={text}>
         <option value="">{t('editor.blank')}</option>
         {choices.map((choice) => <option key={choice.code} value={choice.code}>{choice.label}</option>)}
@@ -94,14 +105,16 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
         className={`${FIELD} ${isNumericType(type) ? 'text-right tabular-nums' : ''}`}
         inputMode={type === 'integer' ? 'numeric' : type === 'decimal' ? 'decimal' : type === 'email' ? 'email'
           : type === 'url' ? 'url' : type === 'phone' ? 'tel' : undefined}
-        onChange={(event) => setText(event.target.value)} type={inputType} value={text} />
+        onChange={(event) => change(event.target.value)} type={inputType} value={text} />
     )
   }
   const tall = type === 'multiline' || type === 'enum'
 
   return (
-    <div className={`absolute left-0 top-0 flex w-full min-w-48 flex-col ${tall ? '' : 'h-full'}`}
-      data-testid="cell-editor" onClick={(event) => event.stopPropagation()} style={{ zIndex: GRID_LAYERS.editing }}>
+    <div className={`absolute left-0 top-0 w-full min-w-48 ${tall ? '' : 'h-full'}`}
+      data-testid="cell-editor" onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}
+      style={{ zIndex: GRID_LAYERS.editing }}>
       <div className={`flex w-full ${tall ? '' : 'h-full'} overflow-hidden border-2
         ${error ? 'border-[color:var(--danger)]' : 'border-[color:var(--sheet-cursor)]'} bg-[color:var(--sheet-bg)]
         shadow-[0_6px_20px_var(--sheet-editor-shadow)]`}>

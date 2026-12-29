@@ -6,12 +6,75 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTranscriptDeltaTest {
+    @Test fun aReplyNeedsAnOpenTopLevelMessageAndPostingAccess() {
+        val room = JSONObject().put("viewerCanPost", true).put("viewerIsMember", true)
+        val root = msg("root", "01", "original")
+        val child = msg("child", "02", "reply") { put("rootMessageId", "root") }
+        assertNull(conversationPostRefusal(room, "root", root))
+        assertFalse(conversationReplyRoot("root", null))
+        assertNotNull(conversationPostRefusal(room, "child", child))
+        assertNotNull(conversationPostRefusal(room, "root", root.put("requiresConfirmation", true)))
+        root.remove("requiresConfirmation")
+        assertNotNull(conversationPostRefusal(room, "root", root.put("deletedAt", "03")))
+        root.remove("deletedAt")
+        assertNotNull(conversationPostRefusal(room.put("viewerIsMember", false), "root", root))
+        val state = ConversationTranscriptState()
+        state.parent = child
+        assertNull(state.latestReadable("child"))
+    }
+
     private fun msg(id: String, createdAt: String, content: String, extra: JSONObject.() -> Unit = {}): JSONObject =
         JSONObject()
             .put("id", id)
             .put("createdAt", createdAt)
             .put("content", content)
             .apply(extra)
+
+    @Test fun messageChangesRequirePermissionAndTheCurrentReadableRow() {
+        val state = ConversationTranscriptState()
+        val changes = ConversationMessageChanges()
+        val previous = msg("one", "01", "Original")
+        val updated = msg("one", "01", "Edited elsewhere")
+        state.parent = updated
+        assertSame(updated, changes.writableTarget(previous, state, true))
+        assertNull(changes.writableTarget(previous, state, false))
+        state.parent = null
+        assertNull(changes.writableTarget(previous, state, true))
+        state.rows = listOf(updated)
+        assertSame(updated, changes.writableTarget(previous, state, true))
+        state.rows = listOf(msg("one", "01", "") { put("deletedAt", "03") })
+        assertNull(changes.writableTarget(previous, state, true))
+        state.rows = listOf(msg("one", "01", "") { put("restricted", true) })
+        assertNull(changes.writableTarget(previous, state, true))
+    }
+
+    @Test fun aNewSelectionOwnsItsHighlightAndADeletedTargetIsUnavailable() {
+        val rows = listOf(msg("one", "01", "Earlier"), msg("two", "02", "") { put("deletedAt", "03") })
+        val earlier = TranscriptJump("two").select("one")
+        assertEquals(0, earlier.indexIn(rows))
+        assertNotEquals(earlier, earlier.select("one"))
+        assertEquals(-1, earlier.select("two").indexIn(rows))
+        assertEquals(-1, earlier.select("absent").indexIn(rows))
+    }
+
+    @Test fun newMessagesStillAdvanceReadStateWithoutClearingManualMarks() {
+        val state = ConversationTranscriptState()
+        state.parent = msg("root", "01", "") { put("deletedAt", "05") }
+        state.rows = listOf(
+            msg("seen", "02", "reply"),
+            msg("hidden", "03", "") { put("restricted", true) },
+            msg("gone", "04", "") { put("deletedAt", "05") },
+        )
+        assertEquals("seen", state.latestReadable("root")?.id)
+        assertNull(state.latestReadable("other"))
+        assertFalse(state.beginRead("root", "seen").has("preserveUnreadMarks"))
+        val next = state.beginRead("root", "new")
+        assertEquals(true, next.get("preserveUnreadMarks"))
+        assertEquals("root", next.text("rootMessageId"))
+        assertEquals("new", next.text("lastReadMessageId"))
+        state.withdraw()
+        assertEquals(0, state.beginRead("", "first").length())
+    }
 
     @Test fun mergesScrolledOlderPageEditsReactionsAndTombstonesInPlace() {
         val initial = listOf(

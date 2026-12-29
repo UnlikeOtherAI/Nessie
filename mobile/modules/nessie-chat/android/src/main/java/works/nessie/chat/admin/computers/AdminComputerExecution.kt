@@ -6,6 +6,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import java.util.Date
 import java.util.UUID
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -34,7 +35,6 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
         revoking = false
         selected = next
     }
-    AdminComputerNote(session.adminText("executors.executionIssuer.explanation"))
     actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
     AdminComputerLoad(
         session, key = actions.version, every = 5_000,
@@ -43,6 +43,7 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
     ) { data ->
         val enrollment = data.enrollments.firstOrNull { it.text("enrollmentId") == selected }
         if (enrollment == null) {
+            AdminComputerNote(session.adminText("executors.executionIssuer.explanation"))
             AdminComputerExecutionList(session, data, actions, { offerId ->
                 val requestId = requests.getOrPut(offerId) { UUID.randomUUID().toString() }
                 actions.computerWrite(offerId, session.adminText("executors.retainedImport.requestFailed")) {
@@ -56,8 +57,9 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
             return@AdminComputerLoad
         }
         val state = executionStatus(enrollment)
+        val request = state == "pending-local" || state == "pending-human"
         val id = enrollment.text("enrollmentId")
-        AdminComputerExecutionReview(session, data.computer, enrollment, state)
+        AdminComputerExecutionReview(session, data.computer, enrollment, state, request)
         if (state == "pending-human") {
             val keyId = enrollment.obj("descriptor").text("keyId")
             AdminComputerExecutionApproval(session, id, keyId, challenge, actions) { challenge = it }
@@ -84,7 +86,9 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
                 }
             }
         }
-        AdminComputerButton(session.adminText("common.close"), NessieButtonVariant.Plain) { leave("") }
+        val cancelling = request || (revoking && state == "active")
+        val dismiss = session.adminText(if (cancelling) "common.cancel" else "common.close")
+        AdminComputerButton(dismiss, NessieButtonVariant.Plain) { leave("") }
     }
 }
 
@@ -112,6 +116,9 @@ private fun executionStatus(enrollment: JSONObject): String {
     }
     return status
 }
+
+private fun AdminSession.expiryLabel(state: String): String =
+    adminText(if (state == "active") "executors.retainedImport.expires" else "executors.executionIssuer.originalExpiry")
 
 @Composable
 private fun AdminComputerExecutionList(
@@ -144,10 +151,12 @@ private fun AdminComputerExecutionList(
         data.enrollments.forEach { enrollment ->
             val id = enrollment.text("enrollmentId")
             key(id) {
+                val state = executionStatus(enrollment)
+                val expiry = session.computerDate(enrollment.text("expiresAt"))
                 NessieListRow(
-                    session.adminText("executors.executionIssuer.status.${executionStatus(enrollment)}"),
-                    meta = session.computerDate(enrollment.text("expiresAt")),
-                    accessory = NessieRowAccessory.Chevron, titleLines = 8, onClick = { open(id) },
+                    session.adminText("executors.executionIssuer.status.$state"),
+                    subtitle = "${session.expiryLabel(state)}\n$expiry",
+                    accessory = NessieRowAccessory.Chevron, titleLines = 8, subtitleLines = 4, onClick = { open(id) },
                 )
             }
         }
@@ -180,16 +189,27 @@ private fun AdminComputerExecutionReview(
     computer: JSONObject,
     enrollment: JSONObject,
     state: String,
+    request: Boolean,
 ) {
     NessiePageHeader(
-        session.adminText("executors.executionIssuer.review"),
+        session.adminText(if (request) "executors.executionIssuer.title" else "executors.executionIssuer.statusTitle"),
         subtitle = session.adminText("executors.executionIssuer.status.${state}"),
+    )
+    AdminComputerNote(
+        session.adminText(if (request) "executors.executionIssuer.explanation" else "executors.executionIssuer.scope"),
     )
     NessieSection {
         NessieValueRow(session.adminText("executors.retainedImport.computer"), computer.text("label"))
         NessieValueRow(session.adminText("executors.retainedImport.team"), session.viewer.teamName)
+        val deadline = enrollment.obj("challenge").opt("expiresAtMs") as? Number
+        if (enrollment.text("status") in listOf("pending-local", "pending-human") && deadline != null) {
+            NessieValueRow(
+                session.adminText("executors.executionIssuer.approvalDeadline"),
+                session.computerDate(wireTime(Date(deadline.toLong()))),
+            )
+        }
         NessieValueRow(
-            session.adminText("executors.retainedImport.expires"),
+            session.expiryLabel(state),
             session.computerDate(enrollment.text("expiresAt")),
         )
         NessieValueRow(

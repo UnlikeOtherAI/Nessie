@@ -25,6 +25,7 @@
 | `/api/v1/comms/crm-records/:kind/:provider/:localTeamId` | Sub-routes: `schema`, `records`, `fields`, `continue`, `revisions`, `records/bulk-upsert`, `records/bulk-upsert/:taskId`, `/delete`, `/restore`. Schemas: `packages/schemas/src/comms-crm-records.ts`; services: `api/src/services/comms/crm-records`. |
 
 - **Relationships UI:** Bounded labelled picker; canonical `source → relationship → target`; URL keeps relation ID + direction (self-links mark this end; colliding labels add cardinality + field/inverse labels). Association denial hides mutations; unlink keeps record.
+- A record picker reads one team's directory. A failed or absent scope in a successful HTTP response offers Retry with the same search and hides rows and paging. Retry does not choose a record or write a link. A ready scope with no results shows the empty state.
 - **Profile roles:** Map person, business, location, affiliation, address, financial observation, social profile to upstream IDs (refs only). Without profile mapping, link picker uses team's configured customer object.
 
 ## The person page
@@ -54,6 +55,7 @@
 
 - Contacts dropdown + **Edit those lifecycle stages** (CRM admins; inline name, icon default signpost, OS colour swatch, Remove; autosaves full list with authority + schema versions; empty/unnamed held; inline confirmation; Close only). Stage keys stable on rename; removal archives in DeepCRM.
 - Contacts → **People** owns lifecycle children (collapsed by default, keeps old Records fold cookie): `/comms/customers?view=people&stage=<key>&team=<team>`.
+- The People link opens the directory. Its arrow opens a separate branch on web, iOS and Android. The branch explains when records are not set up, a team must be selected, or there are no stage definitions. Keep every defined stage reachable even with zero or pending counts. Only attach counts for the same team.
 - `GET /api/v1/comms/overview/stages` returns definitions/styles only (no counts; Dashboard & expanded People fetch counts separately; folded branches fire no reads). Inbox counts = open conversations.
 - **60 s** coalesced memory caches keyed by `(viewer, team, org, authority, revision)` (rechecks visible authority; nothing in reload snapshot). Typed `unavailable` preserves cached definitions; background failure shows Retry outside scroll area; 401/403/404 hides old choices without Retry.
 

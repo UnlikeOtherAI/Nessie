@@ -20,6 +20,11 @@ internal fun directAgent(room: JSONObject?, roster: List<JSONObject>, assistant:
     }
 }
 
+/** A channel rename sets a slug. Generated room labels still hold the name used at creation. */
+internal fun conversationHeading(thread: String?, room: String?, slug: String?, agent: String?): String? =
+    thread?.takeIf { it.isNotBlank() } ?: agent?.takeIf { slug.isNullOrEmpty() && it.isNotBlank() }
+        ?: room?.takeIf { it.isNotBlank() }
+
 internal fun matchesDirectThread(
     room: String, thread: String, general: String, agent: String,
     recordRoom: String, recordThread: String, recordAgent: String, isGeneral: Boolean?,

@@ -86,7 +86,8 @@
   "calls": {
     "title": "Valitse, mistä tiimin puhelut avautuvat",
     "text": [
-      "Tiimin <strong>Yleiset</strong>-välilehden kohdassa <strong>Puhelut</strong> valitse <strong>Google Meet</strong>, <strong>Jitsi</strong> tai <strong>Microsoft Teams</strong>. Palveluntarjoajaa, jota ei ole asetettu sinun Nessiellesi, ei voi valita. Katso <calls>Puhelut</calls>."
+      "Tiimin <strong>Yleiset</strong>-välilehden kohdassa <strong>Puhelut</strong> valitse <strong>Google Meet</strong>, <strong>Jitsi</strong> tai <strong>Microsoft Teams</strong>. Palveluntarjoajaa, jota ei ole asetettu sinun Nessiellesi, ei voi valita. Katso <calls>Puhelut</calls>.",
+      "Jos tallennettu palvelu ei ole käytettävissä, valitse käytettävissä oleva palvelu ennen seuraavaa puhelua."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Salaisuudet</strong>: <strong>Käytettävissä olevat avaimet</strong>."
     ],
     "after": [
-      "Harmaana näkyvä rivi kertoo, kuka voi avata kyseisen asetuksen."
+      "Harmaana näkyvä rivi kertoo, kuka voi avata kyseisen asetuksen. Aikavyöhyke avaa organisaation profiilin, jossa näet organisaation ja nykyisen tiimin oletusaikavyöhykkeet."
     ]
   },
   "profile": {

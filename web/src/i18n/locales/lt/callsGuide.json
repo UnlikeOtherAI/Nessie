@@ -28,8 +28,8 @@
     ],
     "items": [
       "<strong>Atsakymai</strong> rodo kiekvieną žmogų kaip <strong>Laukiama atsakymo</strong>, <strong>Priimta</strong>, <strong>Atmesta</strong>, <strong>Praleista</strong> arba <strong>Atšaukta</strong>.",
-      "<strong>Atšaukti skambutį</strong> sustabdo skambėjimą, kol niekas dar neprisijungė. <strong>Baigti skambutį</strong> užbaigia vykstantį skambutį.",
-      "Kanale vienu metu vyksta vienas skambutis. Jei jau vyksta vienas, <strong>Skambutis jau vyksta</strong> siūlo <strong>Prisijungti prie esamo skambučio</strong>."
+      "<strong>Atšaukti skambutį</strong> sustabdo skambėjimą, kol niekas dar neprisijungė. <strong>Baigti skambutį</strong> užbaigia vykstantį skambutį. Vien uždarius langą pokalbis nesibaigia. Jei pradėjote skambutį arba į jį atsiliepėte, paspauskite skambučio mygtuką pokalbio viršuje, kad vėl matytumėte valdiklius. Trumpam nutrūkus ryšiui, skambučio valdikliai lieka pasiekiami.",
+      "Kanale vienu metu vyksta vienas skambutis. Jei jau vyksta vienas, <strong>Skambutis jau vyksta</strong> siūlo <strong>Prisijungti prie esamo skambučio</strong>. Jei prašymas baigti skambutį gaunamas pavėluotai, jis nenutraukia kito skambučio."
     ]
   },
   "answer": {
@@ -42,7 +42,8 @@
       "Paspauskite <strong>Priimti</strong>, kad atidarytumėte susitikimą, arba <strong>Atmesti</strong>, kad pasakytumėte, jog neprisijungsite."
     ],
     "after": [
-      "Skambėjimo signalas tyli veikiant Dėmesio režimui ir tylos valandoms. Jei skambutis jau atidarytas, langas tai nurodo, ir vis tiek galite prisijungti per nuorodą."
+      "Jei skambutis baigiasi, kol „Nessie“ įrašo jūsų atsakymą, galite iškart atsiliepti į kitą skambutį. Susitikimui pasibaigus prisijungimo nuoroda išnyksta.",
+      "Skambėjimo signalas tyli veikiant Dėmesio režimui ir tylos valandoms. Jei skambutis jau atidarytas, langas tai nurodo, ir vis tiek galite prisijungti per nuorodą. Jei atsakymas neužregistruotas, dar kartą paspauskite tą patį mygtuką, kol kvietimas dar galioja."
     ]
   },
   "missed": {
@@ -73,7 +74,7 @@
     "items": [
       "<strong>Google Meet.</strong> Jei Nessie paklaus, paspauskite <strong>Prijungti Google</strong> ir leiskite kurti Google Meet nuorodas. Žr. <accounts>prijungtos paskyros</accounts>.",
       "<strong>Microsoft Teams.</strong> Paspauskite <strong>Prijungti Microsoft</strong>. Teams susitikimams reikia darbo ar mokyklos paskyros. Kiekvienas susitikimas rezervuojamas vienai valandai, ir į jį galima prisijungti ir po to.",
-      "Jei prijungėte daugiau nei vieną Microsoft paskyrą, atjunkite tą, kurios nenorite naudoti."
+      "Jei prijungėte kelias tos pačios paslaugos paskyras, „Google“ atveju atverkite <strong>Prijungtos paskyros</strong>, o „Microsoft“ atveju – <strong>Valdyti „Microsoft 365“</strong>. Atjunkite paskyrą, kurios nenorite naudoti."
     ]
   },
   "meetings": {

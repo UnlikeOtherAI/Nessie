@@ -28,7 +28,8 @@ struct ConversationPresentations: ViewModifier {
 
   private func message(_ prompt: ConversationPrompt) -> String {
     switch prompt {
-    case .rename: return ""
+    case .rename:
+      return [controller.renameError, L("Use 80 characters or fewer.")].compactMap { $0 }.joined(separator: "\n")
     case .leave:
       return L("You will stop receiving messages from this channel. To rejoin a protected channel, request access.")
     case .archive: return L("This channel will be hidden from the channel list. You can unarchive it later.")
@@ -41,7 +42,7 @@ struct ConversationPresentations: ViewModifier {
     switch prompt {
     case .rename:
       TextField(L("Conversation name"), text: $controller.renameDraft)
-      Button(L("Save")) { controller.saveRename() }
+      Button(L("Save")) { controller.saveRename() }.disabled(controller.renameTitle == nil)
       Button(L("Cancel"), role: .cancel) {}
     case .leave:
       Button(L("Leave channel"), role: .destructive) { controller.confirmLeave() }
@@ -66,9 +67,9 @@ struct ConversationPresentations: ViewModifier {
       switch sheet {
       case .people:
         ConversationPeopleSheet(api: api, context: context) { Task { await controller.load() } }
-      case .call:
+      case .call(let callID):
         ConversationCallerSheet(
-          controller: controller, channel: context.channel.label,
+          controller: controller, callID: callID, channel: context.channel.label,
           openSetting: context.canManageCallSettings ? { controller.navigate("/admin/teams") } : nil)
       case .reminders:
         ConversationRemindersSheet(api: api, thread: context.thread) { controller.setHasReminders($0) }

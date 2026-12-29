@@ -5,7 +5,8 @@
       "title": "Nessie news and release notes",
       "text": [
         "Open your account menu and choose <strong>News</strong>. If you have unread news, it opens first. Otherwise, <strong>Release notes</strong> opens. Expand a version to see what changed. Choose <strong>Load more</strong> to see older versions.",
-        "On iPhone, iPad and Android, changes for your device appear once after an app update. Turn on “Don’t show these updates again” to stop automatic pop-ups. Open <strong>News</strong> → <strong>Release notes</strong> to read the notes or turn the switch off."
+        "On iPhone, iPad and Android, changes for your device appear once after an app update. Turn on “Don’t show these updates again” to stop automatic pop-ups. Open <strong>News</strong> → <strong>Release notes</strong> to read the notes or turn the switch off.",
+        "Super users publish news for everyone under <strong>Super users → Announcements</strong>. If an image upload fails, try again in the same editor to avoid creating a second draft. Closing the editor takes you to the list page that contains the article. If a link to an article fails to load, choose Retry to open it in the editor."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Open <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> to choose a <strong>Theme</strong> for your account. See <themes>Choose a theme</themes>.",
         "Under <strong>Styles</strong>, choose your <strong>Text size</strong> or <strong>Navigation style</strong>. <strong>Classic</strong> lists an agent’s conversations beside the chat. <strong>Tree</strong> lists them under the agent in the left menu and opens documents as a tree.",
         "Where the app supports it, change the <strong>App icon</strong> under <strong>Styles</strong>.",
-        "To change the language of Nessie, open your account menu and choose <strong>Language</strong>."
+        "To change the language of Nessie, open your account menu and choose <strong>Language</strong>.",
+        "On web pages with written help only, the title bar button changes from “Show help” to “Hide help” when you open the panel."
       ],
       "after": [
         "<strong>Agent portraits</strong> sets how your team’s agents are drawn. See <portraits>agent portraits</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Choose which notifications reach you",
       "text": [
-        "Open <strong>Your settings</strong> → <strong>Notifications</strong>. The same controls are on <strong>Profile</strong>. Changes save as you make them."
+        "Open <strong>Your settings</strong> → <strong>Notifications</strong>. The same controls are on <strong>Profile</strong>. Changes save as you make them. On the web, if you switch between these pages while a change is saving, it appears on the new page as soon as it’s saved."
       ],
       "items": [
         "Under <strong>Push</strong>, use <strong>Push enabled</strong> to control delivery, and choose kinds under <strong>Notify me about</strong>. See <kinds>what each kind sends</kinds>.",
         "Turn off <strong>Show message text</strong> to keep message text out of push notifications. Direct message notifications show the conversation name only when it differs from the sender’s name.",
         "When message text is shown, notifications for replies over 20 words can show a one-line summary written by the agent. Shorter replies show the message text.",
-        "Turn on <strong>Quiet hours</strong> and choose <strong>Start</strong>, <strong>End</strong> and <strong>Time zone</strong> to quiet delivery on a schedule.",
+        "Turn on <strong>Quiet hours</strong> and choose <strong>Start</strong>, <strong>End</strong> and <strong>Time zone</strong> to quiet delivery on a schedule. On the web, if you leave a time field blank or unfinished, the previous time returns.",
         "For a pause across your Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges and unread emphasis until you turn it off.",
         "On a supported browser, turn on <strong>Browser notifications</strong> and allow notifications when the browser asks. If you previously blocked them, change the permission in your browser settings."
       ]
@@ -70,7 +72,7 @@
       "title": "Mute or unmute a conversation",
       "steps": [
         "Open the conversation and go to <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Turn on <strong>Mute this conversation</strong>.",
+        "Turn on <strong>Mute this conversation</strong>. The switch shows your saved choice. You don’t need to wait for the conversation list to refresh.",
         "To undo it, return to the conversation’s settings or open <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> and press <strong>Unmute</strong> beside it."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Open your account menu and choose <strong>Set up a status</strong>, or <strong>Edit statuses</strong> once you have one. You can also open <strong>Your settings</strong> → <strong>Status</strong>.",
-        "For a common one, press <strong>In a meeting</strong>, <strong>Sick</strong> or <strong>Holiday</strong> beside <strong>Quick add</strong>. It is created and switched on.",
+        "For a common one, press <strong>In a meeting</strong>, <strong>Sick</strong> or <strong>Holiday</strong> beside <strong>Quick add</strong>. Nessie turns on the matching status if you already have one. If the list fails to load or refresh, choose <strong>Retry</strong> first.",
         "For your own, press <strong>New status</strong>, choose an <strong>Icon</strong>, type a <strong>Label</strong> and press <strong>Add status</strong>.",
-        "On the status’s page, choose <strong>Clear automatically</strong>: <strong>Never</strong>, or a time from 15 minutes to 24 hours. A new status is set to clear after 1 hour.",
-        "Turn on <strong>Active</strong> to show it."
+        "On the status’s page, choose <strong>Clear automatically</strong>: <strong>Never</strong>, or a time from 15 minutes to 24 hours. A new status is set to clear after 1 hour. If a change fails to save on the web, choose <strong>Retry</strong>.",
+        "On the web, turn on <strong>Manual activation</strong>. Your choice takes priority over a schedule until you clear it or it expires."
       ],
       "after": [
         "Only one status can be switched on at a time. Your statuses are also listed in the account menu: select one to show it, or use <strong>Clear status</strong> to remove it."
@@ -243,7 +245,8 @@
         "Press <strong>Add schedule</strong>."
       ],
       "after": [
-        "The status turns itself on at the scheduled time. Switching it off by hand does not stop a schedule that is running."
+        "The status turns itself on at the scheduled time. Switching it off by hand does not stop a schedule that is running.",
+        "If only some days are saved, try again. Nessie skips the days it already saved. If only some days were removed, try again to remove the remaining days."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Upload your own theme",
       "text": [
-        "Team admins can add themes for their team. Organisation admins can add them for a team or for the whole organisation."
+        "Team admins can add themes for their team. Organisation admins can add them for a team or for the whole organisation. On the web, the preview closes if you lose permission to upload themes for the selected team or organisation."
       ],
       "steps": [
         "On <strong>Colours</strong>, press <strong>Upload Custom Theme</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Your connected accounts",
       "text": [
-        "<strong>Connected accounts</strong> lists the logins you hold at other services, one tab for each purpose. Google has its own page, <strong>Google</strong>; see <googleGuide>Connect Google Workspace</googleGuide>."
+        "<strong>Connected accounts</strong> lists the logins you hold at other services, one tab for each purpose. Google has its own page, <strong>Google</strong>; see <googleGuide>Connect Google Workspace</googleGuide>.",
+        "If a board service asks for a key or token, enter it when you connect the source in Board settings. The account then appears here. If a list fails to load, choose Retry beside the error. You can still open accounts that loaded successfully."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "At the bottom of <strong>Profile</strong>, where your Nessie collects product counts, <strong>Help improve Nessie</strong> has one switch: <strong>Share product counts</strong>. It is on by default and applies to the browser or app you are using."
       ],
       "items": [
-        "Counted: areas opened, active time, completed or failed message sends, task and document creation, platform and approximate country.",
+        "Nessie counts section opens and active time, grouped by platform and approximate country. On the web and desktop, it also counts successful and failed attempts to send messages and create tasks and documents.",
         "Not included: names, account or device identifiers, message text, document titles, addresses of pages or precise location.",
-        "Turning it off clears the counts not yet sent. Daily totals already combined cannot be removed for one person."
+        "Turning it off clears the counts not yet sent. Daily totals already combined cannot be removed for one person.",
+        "If your choice fails to save, sharing stays off even if you switch teams. Choose “Save Off again” before closing the app or tab."
       ]
     }
   }

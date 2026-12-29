@@ -8,6 +8,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { seedKnowledgeAgent } from '../navigation/lib/agent-seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFileHistoryDownload } from './file-history-download.mjs'
 
 let api
 let admin
@@ -241,6 +242,7 @@ try {
   await fileHistory.getByText(imageTitle, { exact: true }).waitFor()
   await fileHistory.getByRole('button', { name: 'Download this version' }).waitFor()
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-file-history-dialog.png' })
+  if (!captureBaseline) await checkFileHistoryDownload(page, fileHistory, imagePage, imageBytes)
   await page.keyboard.press('Escape')
   await fileHistory.waitFor({ state: 'hidden' })
   await page.getByRole('button', { name: 'View: Tree' }).click()

@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personnes</strong> → <strong>Vue d’ensemble</strong> sous <strong>Personnes et organisation</strong> : quand des invitations attendent, leur ligne ouvre Personnes sur <strong>Invitations en attente</strong>."
       ],
       "after": [
-        "La page affiche toujours l’équipe dans laquelle vous travaillez. Pour voir les personnes d’une autre équipe, changez d’équipe avec le sélecteur d’équipe, puis ouvrez de nouveau Personnes."
+        "La page affiche toujours l’équipe dans laquelle vous travaillez. Pour voir les personnes d’une autre équipe, changez d’équipe avec le sélecteur d’équipe, puis ouvrez de nouveau Personnes. Si Nessie ne parvient pas à charger vos droits d’accès à l’organisation ou la liste des équipes, choisissez Réessayer."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Si <strong>Automatic team access after sign-in</strong> apparaît sous <strong>Admin</strong> → <strong>People</strong>, vous pouvez utiliser un domaine e-mail d'entreprise vérifié pour ajouter des personnes aux équipes lorsqu'elles se connectent."
       ],
       "steps": [
-        "En tant qu'administrateur d'organisation, appuyez sur <strong>Add a domain</strong> et entrez un domaine que votre organisation contrôle.",
+        "En tant qu’administrateur, saisissez un domaine de messagerie que votre organisation contrôle, comme example.com. Sélectionnez <strong>Ajouter un domaine</strong>.",
         "Ajoutez l'enregistrement TXT que Nessie vous donne à votre DNS. Appuyez sur <strong>Check DNS now</strong>, puis vérifiez à nouveau au moins dix minutes plus tard.",
-        "Choisissez <strong>Teams to add people to</strong>. Activez <strong>Add people from [domain] automatically</strong> et confirmez avec <strong>Turn on and add people</strong>."
+        "Choisissez <strong>Teams to add people to</strong>. Activez <strong>Add people from [domain] automatically</strong> et confirmez avec <strong>Turn on and add people</strong>. Si la sélection des équipes change et que la fenêtre de confirmation se ferme, vérifiez les équipes avant de réessayer."
       ],
       "after": [
         "Les personnes rejoignent en tant que membres des équipes choisies. Les membres existants qui correspondent sont ajoutés en arrière-plan lorsque vous l'activez. La pause de la règle arrête l'ajout de nouvelles personnes. Les personnes qui ont déjà rejoint conservent leur accès."
@@ -111,7 +111,7 @@
       "steps": [
         "Ouvrez le projet, puis <strong>Paramètres</strong> → <strong>Personnes</strong>, et appuyez sur <strong>Inviter un invité</strong>. Ou, dans <strong>Admin</strong> → <strong>Personnes</strong>, appuyez sur <strong>Inviter des personnes</strong> et choisissez <strong>Inviter un invité</strong>.",
         "Saisissez son adresse e-mail et, si vous le souhaitez, son nom.",
-        "Cochez les projets dans lesquels il travaillera et appuyez sur <strong>Envoyer l’invitation</strong>."
+        "Si la liste ne se charge pas, réessayez et vérifiez quels projets sont encore cochés avant d’envoyer l’invitation. Cochez les projets dans lesquels il travaillera et appuyez sur <strong>Envoyer l’invitation</strong>."
       ],
       "after": [
         "Un invité voit les canaux ouverts du projet et les canaux privés auxquels il est ajouté. Pour lui cacher quelque chose, rendez le canal ou l’espace de documents privé et ne l’y ajoutez pas.",
@@ -137,7 +137,7 @@
       "title": "Choisir le bon niveau d'accès",
       "text": [
         "Dans Administration → Personnes, choisissez les sections accessibles par défaut. Ouvrez la fiche d’un membre pour lui autoriser ou lui refuser une section. Les changements de réglage par défaut s’appliquent aussi aux nouveaux membres. Documents et Canaux restent accessibles. Les finances conservent leurs autorisations propres.",
-        "Utilisez <strong>Role</strong> sur <strong>Members</strong> pour changer l'accès dans cette équipe. Utilisez <strong>Organisation role</strong> sur <strong>Everyone in the organisation</strong> pour les responsabilités à l'échelle de l'organisation. Les rôles et actions disponibles dépendent de vos permissions."
+        "Utilisez <strong>Role</strong> sur <strong>Members</strong> pour changer l'accès dans cette équipe. Utilisez <strong>Organisation role</strong> sur <strong>Everyone in the organisation</strong> pour les responsabilités à l'échelle de l'organisation. Les rôles et actions disponibles dépendent de vos permissions. Si la modification échoue, le dernier rôle enregistré s’affiche et vous pouvez réessayer."
       ],
       "items": [
         "<strong>Owner</strong> et <strong>Admin</strong> sont des rôles de gestion. Les propriétaires et administrateurs d'organisation peuvent administrer l'organisation et, pour la facturation hébergée, gérer ses paiements. Un rôle de gestion d'équipe s'applique à cette équipe.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Dans <strong>Calendrier</strong>, appuyez sur <strong>Configuration</strong> et ajoutez vos <strong>Équipes de terrain</strong>, <strong>Lieux</strong> et <strong>Véhicules et salles</strong>. Cela vaut la peine pour ce que vous utilisez chaque semaine. Pour le reste, indiquez le lieu et choisissez les personnes au fil de l’eau.",
-        "Appuyez sur <strong>Planning</strong>, puis sur <strong>Nouveau créneau</strong>. Donnez-lui un titre et une heure, choisissez l’équipe ou les personnes, et indiquez où cela se passe.",
-        "Ajoutez ce qu’il lui faut d’autre. <strong>Trajets</strong> prévoit l’aller et le retour. <strong>Véhicules, salles et matériel</strong> réserve une camionnette pour lui. <strong>Projet, ticket ou client</strong> le relie au travail. <strong>Répéter</strong> le fait revenir chaque semaine, ou selon des jours travaillés et des jours de repos.",
-        "Appuyez sur <strong>Enregistrer le brouillon</strong> tant que vous planifiez encore. Quand la semaine est au point, appuyez sur <strong>Publier</strong> au-dessus d’elle : tout le monde est prévenu une seule fois.",
-        "Voyez la même semaine par <strong>Personne</strong>, <strong>Équipe de terrain</strong>, <strong>Projet</strong>, <strong>Lieu</strong> ou <strong>Véhicule ou salle</strong>. Faites glisser un créneau vers un autre jour ou une autre ligne pour le déplacer. <strong>Copier cette semaine</strong> planifie les semaines suivantes de la même façon."
+        "Appuyez sur <strong>Planning</strong>, puis sur <strong>Nouveau créneau</strong>. Donnez-lui un titre et une heure, choisissez l’équipe ou les personnes, et indiquez où cela se passe. Les vues jour et mois reprennent la date choisie. Les vues semaine et liste utilisent la date du jour si elle est visible, sinon le premier jour affiché.",
+        "Ajoutez ce qu’il lui faut d’autre. <strong>Trajets</strong> prévoit l’aller et le retour. <strong>Véhicules, salles et matériel</strong> réserve une camionnette pour lui. <strong>Projet, ticket ou client</strong> le relie au travail. <strong>Répéter</strong> le fait revenir chaque semaine, ou selon des jours travaillés et des jours de repos. Si la recherche de clients est incomplète, réessayez ou choisissez l’un des clients affichés.",
+        "Appuyez sur <strong>Enregistrer le brouillon</strong> tant que vous planifiez encore. Quand la semaine est au point, appuyez sur <strong>Publier</strong> au-dessus d’elle : tout le monde est prévenu une seule fois. Sur le web, la touche Entrée dans le titre enregistre un brouillon. Publiez les trajets depuis le créneau. Vous pouvez modifier le conducteur et la distance dans les deux sens, l’heure et le lieu de départ à l’aller et ceux d’arrivée au retour.",
+        "Voyez la même semaine par <strong>Personne</strong>, <strong>Équipe de terrain</strong>, <strong>Projet</strong>, <strong>Lieu</strong> ou <strong>Véhicule ou salle</strong>. Faites glisser un créneau vers un autre jour ou une autre ligne pour le déplacer. <strong>Copier cette semaine</strong> planifie les semaines suivantes de la même façon. Si la copie s’interrompt, seules les semaines que Nessie n’a pas encore traitées restent sélectionnées. Avant de sélectionner à nouveau la semaine indiquée, vérifiez si elle contient déjà des brouillons."
       ],
       "after": [
         "Nessie signale ce qui mérite un coup d’œil : quelqu’un sur deux créneaux en même temps, absent ou hors de ses horaires de travail, un trajet trop court, un repos insuffisant, une camionnette prise deux fois, ou trop peu de personnes. Il vous prévient et ne vous bloque jamais.",
         "La personne qui a planifié un créneau est prévenue quand l’une des personnes concernées ne peut pas s’y rendre. Si un créneau a encore besoin de monde, chacun dans l’équipe peut appuyer sur <strong>Prendre ce créneau</strong>.",
-        "Ce qui est prévu pour un projet, un ticket ou un client figure aussi sur sa propre page, sous <strong>Prévu</strong>."
+        "Ce qui est prévu pour un projet, un ticket ou un client figure aussi sur sa propre page, sous <strong>Prévu</strong>.",
+        "Sur le Web, chaque fois que vous supprimez un événement ou un service récurrent, seule la date en question est sélectionnée. Pour supprimer aussi d’autres dates, sélectionnez-les à nouveau.",
+        "En vue Jour, les flèches permettent de changer de jour. Seuls les brouillons de ce jour sont publiés. Si le lieu est enregistré mais pas le service, laissez le lieu enregistré sélectionné et réessayez."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Chaque personne choisit ce que l’équipe voit de son calendrier : <strong>Titres, lieux et invités</strong>, <strong>Titres et lieux</strong>, <strong>Occupé seulement</strong> ou <strong>Rien</strong>. Personne ne peut changer ce choix à sa place, pas même un propriétaire ou un administrateur. Les horaires de travail et les absences sont toujours affichés."
       ],
       "steps": [
-        "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Équipe</strong> sous <strong>Calendriers</strong>. Pour afficher aussi votre temps, appuyez sur <strong>Configuration</strong>, puis sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong>. Votre compte apparaît alors sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
+        "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Équipe</strong> sous <strong>Calendriers</strong>. Pour afficher aussi votre temps, appuyez sur <strong>Configuration</strong>, puis sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong>. Votre compte apparaît alors sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine. Vous pouvez connecter un compte même si vous tenez déjà un calendrier dans Nessie. Si les options ne se chargent pas, réessayez ici. Seuls les fournisseurs pour lesquels l’accès au calendrier est autorisé s’affichent ici.",
         "Choisissez <strong>Jour</strong>, <strong>Semaine</strong> ou <strong>Mois</strong>. Le mois indique le niveau de remplissage de chaque jour et les absences : appuyez sur un jour pour voir ses horaires. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
-        "Sous <strong>Configuration</strong>, vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour que vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les horaires de travail sont exprimés dans votre fuseau horaire.",
-        "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",
-        "Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."
+        "Sous <strong>Configuration</strong>, vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour que vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les horaires de travail sont exprimés dans votre fuseau horaire. Si l’enregistrement échoue, réessayez d’enregistrer le réglage indiqué dans l’alerte.",
+        "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>. Si aucun fournisseur de calendrier n’est disponible, Nessie vous prévient avant de commencer. Un calendrier en lecture seule peut indiquer vos disponibilités, mais vous ne pouvez pas y créer de réunions.",
+        "Pour planifier une réunion, autorisez les modifications sur un seul calendrier Google ou Outlook dans cette équipe. Si un réglage est nécessaire, Nessie vous indique quoi faire avant la saisie des détails. Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."
       ],
       "after": [
         "Une ligne qui indique <strong>Aucun calendrier connecté</strong>, <strong>Le calendrier ne peut pas être lu pour le moment</strong> ou <strong>Ne montre rien de son calendrier à l’équipe</strong> n’est jamais comptée comme libre. Vous pouvez quand même inviter cette personne.",
@@ -217,13 +219,13 @@
         "Un événement ne prend du temps qu’aux personnes qu’il nomme. Cochez <strong>Toute l’équipe</strong> pour une fermeture de l’entreprise, ou ne nommez personne pour une date qui n’est qu’un rappel. Rien n’est envoyé à qui que ce soit."
       ],
       "steps": [
-        "Dans <strong>Calendrier</strong>, appuyez sur <strong>Configuration</strong>, puis sur <strong>Calendriers</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>.",
+        "Dans <strong>Calendrier</strong>, appuyez sur <strong>Configuration</strong>, puis sur <strong>Calendriers</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>. Si les projets ne se chargent pas, réessayez. Si votre projet n’est plus disponible, choisissez un autre projet ou toute l’équipe.",
         "Sur <strong>Équipe</strong>, le calendrier apparaît comme une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement. Il figure aussi dans le menu, sous <strong>Calendriers</strong> : appuyez dessus pour voir ce calendrier seul.",
         "Donnez un titre et une heure à l’événement, ajoutez les personnes qu’il concerne, puis appuyez sur <strong>Publier</strong>. Cochez <strong>Ces personnes sont absentes</strong> pour un congé, afin qu’elles apparaissent comme absentes. Appuyez sur <strong>Répéter</strong> pour ce qui revient chaque semaine ou chaque mois.",
         "Appuyez sur un événement pour l’ouvrir, puis sur <strong>Modifier</strong> ou <strong>Supprimer</strong>. Sous <strong>Configuration</strong>, <strong>Renommer</strong> donne un nouveau nom à un calendrier, <strong>Supprimer</strong> le retire avec ses événements, et <strong>Qui peut les modifier</strong> réserve un calendrier d’équipe à quelques personnes."
       ],
       "after": [
-        "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>."
+        "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>. Si Nessie ne peut pas vérifier vos comptes de calendrier, réessayez ici."
       ]
     },
     "supervised": {

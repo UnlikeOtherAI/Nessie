@@ -27,7 +27,7 @@
       "<strong>Projeler</strong>’de <strong>Yeni proje</strong>’yi seçin.",
       "Bir <strong>Ad</strong> verin.",
       "<strong>Görünürlüğünü</strong> seçin: <strong>Herkese açık</strong> ya da <strong>Korumalı</strong>. Bunu daha sonra da değiştirebilirsiniz.",
-      "<strong>Proje oluştur</strong>’u seçin."
+      "<strong>Proje oluştur</strong>’u seçin. Kaydetme sırasında alanlar kilitlenir. Kaydetme başarısız olursa girdiğiniz bilgileri düzenleyip tekrar deneyebilirsiniz."
     ],
     "after": [
       "Yeni projenin Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunları ve Bug, Feature ve Epic görev türleriyle birlikte, <strong>Ana pano</strong> adında bir panosu vardır. Bunların herhangi birini yeniden adlandırın ya da değiştirin; bkz. <boards>Panolar ve görevler</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Ad, açıklama ve resim",
     "text": [
-      "Projenin <strong>Ad</strong>, <strong>Açıklama</strong> ya da <strong>Proje resmini</strong>, <strong>Ayarlar</strong> → <strong>Genel</strong> altında değiştirin. <strong>Projeler</strong> içindeki proje satırının menüsü aynı sayfayı <strong>Proje ayarları</strong> ile açar. Değişiklikleri yaptığınız anda kaydedilir."
+      "Projenin <strong>Ad</strong>, <strong>Açıklama</strong> ya da <strong>Proje resmini</strong>, <strong>Ayarlar</strong> → <strong>Genel</strong> altında değiştirin. <strong>Projeler</strong> içindeki proje satırının menüsü aynı sayfayı <strong>Proje ayarları</strong> ile açar. Değişiklikleri yaptığınız anda kaydedilir.",
+      "Web sürümünde <strong>Yeniden dene</strong> seçeneği yalnızca henüz kaydedilmemiş proje değişikliklerini yeniden gönderir."
     ],
     "steps": [
       "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Bir projeyi arşivleyin",
     "steps": [
-      "<strong>Projeler</strong>’de projenin satırındaki menüyü açın.",
+      "<strong>Projeler</strong>’de projenin satırındaki menüyü açın. Projeyi yalnızca proje üyeleri ve kuruluş yöneticileri arşivleyebilir veya arşivden çıkarabilir.",
       "<strong>Projeyi arşivle</strong>’yi seçin, ardından <strong>Projeyi arşivle</strong> ile onaylayın."
     ],
     "after": [
-      "Arşivlenen bir proje, listenin altındaki <strong>Arşivlenmiş projeler</strong>’e taşınır. İçindeki her şey hâlâ okunabilir, ama kimse onu düzenleyemez ya da belge, pano ya da gösterge paneli ekleyemez ve gösterge panelleri sahip oldukları verileri korur. Geri getirmek için orada satırının menüsünü açıp <strong>Geri yükle</strong>’yi seçin."
+      "Arşivlenen bir proje, listenin altındaki <strong>Arşivlenmiş projeler</strong>’e taşınır. İçindeki her şey hâlâ okunabilir, ama kimse onu düzenleyemez ya da belge, pano ya da gösterge paneli ekleyemez ve gösterge panelleri sahip oldukları verileri korur. Geri getirmek için orada satırının menüsünü açıp <strong>Geri yükle</strong>’yi seçin. Nessie değişikliği onayladıktan sonra proje listesi yenilenemese bile işlemi tekrarlamanız gerekmez."
     ]
   },
   "delete": {

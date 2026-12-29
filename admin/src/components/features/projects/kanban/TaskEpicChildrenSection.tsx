@@ -3,7 +3,8 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { EpicProgress } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
+import type { EpicProgress, TaskRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useGroupTask } from '../../../../facades/tasks/grouping-hooks'
@@ -13,7 +14,7 @@ import { SectionLabel } from '../../../primitives/SectionLabel'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketKey, TicketPriorityGlyph } from './ticket-meta'
-import { TicketSearchPicker } from './TicketSearchPicker'
+import { takesTickets, TicketSearchPicker } from './TicketSearchPicker'
 import { taskHierarchyRefusal } from './task-hierarchy-errors'
 import { useTicketLink } from './useTicketLink'
 
@@ -21,7 +22,7 @@ type TaskEpicChildrenSectionProps = {
   /** The epic's home board: *Add existing…* offers its tickets in no epic. */
   boardId: string | null
   canEdit: boolean
-  epicId: string
+  epic: Pick<TaskRecord, 'id' | 'archivedAt' | 'status'>
   /** *Add ticket*: the create dialog with this epic preset. */
   onAddTicket: () => void
   /** From the epic's detail read, as the viewer may count them. */
@@ -40,23 +41,37 @@ type TaskEpicChildrenSectionProps = {
 export const TaskEpicChildrenSection = ({
   boardId,
   canEdit,
-  epicId,
+  epic,
   onAddTicket,
   progress,
   projectId,
 }: TaskEpicChildrenSectionProps) => {
   const { t } = useTranslation('projects')
   const ticketLink = useTicketLink(projectId)
+  const epicId = epic.id
+  // Adding and reordering both name the parent. Removing a ticket clears it.
+  const canGroup = canEdit && takesTickets(epic, true)
   const children = useEpicTickets(epicId)
+  const accessLost = children.error instanceof ApiClientError && [401, 403, 404, 410].includes(children.error.status)
+  const retryNext = children.isFetchNextPageError && !accessLost
   const setEpic = useSetTicketEpic()
   const group = useGroupTask()
-  const reorder = (ticketId: string, beforeTaskId: string | null) => {
+  const [refusal, setRefusal] = useState<{ ticketId: string | null; message: string } | null>(null)
+  const moving = setEpic.isPending || group.isPending
+  const ticketTitle = (ticket: TaskRecord) => ticket.title ?? ticket.purpose ?? t('task.untitled')
+  const reorder = (index: number, offset: -1 | 1) => {
+    const ticket = children.tickets[index]
+    const neighbor = children.tickets[index + offset]
+    if (!ticket || !neighbor || moving) return
+    // Down puts the next sibling before this row. Appending could skip unloaded
+    // tickets. A refusal still belongs to the row whose button was pressed.
+    const first = offset === 1 ? neighbor : ticket
+    const second = offset === 1 ? ticket : neighbor
     setRefusal(null)
-    group.mutate({ taskId: ticketId, parentTaskId: epicId, beforeTaskId }, {
-      onError: (cause) => setRefusal({ ticketId, message: formErrorMessage(cause, t('ticketGrouping.failed')) }),
+    group.mutate({ taskId: first.id, parentTaskId: epicId, beforeTaskId: second.id }, {
+      onError: (cause) => setRefusal({ ticketId: ticket.id, message: formErrorMessage(cause, t('ticketGrouping.failed')) }),
     })
   }
-  const [refusal, setRefusal] = useState<{ ticketId: string | null; message: string } | null>(null)
 
   const write = (ticketId: string, parentTaskId: string | null) => {
     setRefusal(null)
@@ -79,10 +94,10 @@ export const TaskEpicChildrenSection = ({
     <section aria-label={t('taskDialog.epicChildren')} className="grid gap-2" data-task-epic-children>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SectionLabel as="span" size="sm">{heading}</SectionLabel>
-        {canEdit ? (
+        {canGroup ? (
           <div className="flex flex-wrap gap-2">
             <TicketSearchPicker
-              disabled={!boardId || setEpic.isPending || group.isPending}
+              disabled={!boardId || moving}
               emptyLabel={t('taskDialog.epicChildrenNoneFree')}
               label={t('taskDialog.epicChildrenAddExisting')}
               onPick={(ticket) => { if (ticket) write(ticket.id, epicId) }}
@@ -95,6 +110,7 @@ export const TaskEpicChildrenSection = ({
             <button
               className="admin-button admin-button-secondary admin-button-compact gap-1.5"
               data-task-epic-add
+              disabled={moving}
               onClick={onAddTicket}
               type="button"
             >
@@ -109,14 +125,7 @@ export const TaskEpicChildrenSection = ({
       ) : null}
       {children.isLoading ? (
         <Skeleton className="py-2" label={t('taskDialog.epicChildrenLoading')} variant="list" />
-      ) : children.isError ? (
-        <p className="py-2 text-sm text-[color:var(--danger-text)]">
-          {t('taskDialog.epicChildrenLoadError')}{' '}
-          <button className="underline" onClick={() => void children.refetch()} type="button">
-            {t('taskLabels.retry')}
-          </button>
-        </p>
-      ) : children.tickets.length === 0 ? (
+      ) : children.isError && !retryNext ? null : children.tickets.length === 0 ? (
         <p className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDialog.epicChildrenEmpty')}</p>
       ) : (
         <ul className="grid divide-y divide-[color:var(--sep)]">
@@ -131,32 +140,32 @@ export const TaskEpicChildrenSection = ({
                 >
                   {ticket.type ? <TaskTypeMark type={ticket.type} /> : null}
                   <TicketKey ticketKey={ticket.key} />
-                  <span className="min-w-0 flex-1 truncate">{ticket.title ?? ticket.purpose ?? t('task.untitled')}</span>
+                  <span className="min-w-0 flex-1 truncate">{ticketTitle(ticket)}</span>
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">{statusLabel(ticket.status, t)}</span>
                 </Link>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
                   <TicketPriorityGlyph evals={ticket.evalProgress} priority={ticket.priority} />
                   <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
-                  {canEdit ? <span className="flex items-center">
+                  {canGroup ? <span className="flex items-center">
                     <button
-                      aria-label={t('ticketGrouping.moveUp')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
-                      disabled={index === 0 || group.isPending} type="button"
-                      onClick={() => reorder(ticket.id, children.tickets[index - 1]?.id ?? null)}
+                      aria-label={t('taskDialog.epicChildrenMoveUp', { title: ticketTitle(ticket) })}
+                      className="admin-button admin-button-secondary h-11 w-11 !p-0"
+                      disabled={index === 0 || moving} type="button"
+                      onClick={() => reorder(index, -1)}
                     >↑</button>
                     <button
-                      aria-label={t('ticketGrouping.moveDown')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
-                      disabled={index === children.tickets.length - 1 || group.isPending} type="button"
-                      onClick={() => reorder(children.tickets[index + 1]!.id, ticket.id)}
+                      aria-label={t('taskDialog.epicChildrenMoveDown', { title: ticketTitle(ticket) })}
+                      className="admin-button admin-button-secondary h-11 w-11 !p-0"
+                      disabled={index === children.tickets.length - 1 || moving} type="button"
+                      onClick={() => reorder(index, 1)}
                     >↓</button>
                   </span> : null}
                   {canEdit ? (
                     <button
-                      aria-label={t('taskDialog.epicChildrenRemoveNamed', {
-                        title: ticket.title ?? ticket.purpose ?? t('task.untitled'),
-                      })}
+                      aria-label={t('taskDialog.epicChildrenRemoveNamed', { title: ticketTitle(ticket) })}
                       className="admin-button admin-button-secondary admin-button-compact"
                       data-task-epic-remove
-                      disabled={setEpic.isPending || group.isPending}
+                      disabled={moving}
                       onClick={() => write(ticket.id, null)}
                       type="button"
                     >
@@ -172,9 +181,19 @@ export const TaskEpicChildrenSection = ({
           ))}
         </ul>
       )}
-      <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={children}>
-        {children.isFetchingNextPage ? t('taskDialog.epicChildrenLoading') : t('taskDialog.epicChildrenMore')}
-      </LoadMoreButton>
+      {children.isError ? (
+        <p className="py-2 text-sm text-[color:var(--danger-text)]" role="alert">
+          {t('taskDialog.epicChildrenLoadError')}{' '}
+          <button className="underline" disabled={children.isFetching}
+            onClick={() => void (retryNext ? children.fetchNextPage() : children.refetch())} type="button">
+            {t('taskLabels.retry')}
+          </button>
+        </p>
+      ) : (
+        <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={children}>
+          {children.isFetchingNextPage ? t('taskDialog.epicChildrenLoading') : t('taskDialog.epicChildrenMore')}
+        </LoadMoreButton>
+      )}
     </section>
   )
 }

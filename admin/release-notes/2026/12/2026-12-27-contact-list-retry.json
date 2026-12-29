@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading contact lists while creating a campaign or form",
+  "changes": [
+    "On the web, you can retry loading contact lists without losing the name you entered. Create becomes available when the list choices load.",
+    "Campaigns and forms linked to a list no longer say “No list” when the list names could not be loaded."
+  ]
+}

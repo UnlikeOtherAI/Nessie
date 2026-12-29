@@ -14,7 +14,7 @@ import { appKeys } from '../src/facades/apps/keys'
 import { projectCachedRead } from '../src/providers/read-cache-policy'
 import { initializeLocalization } from '../src/i18n/i18n'
 
-const mount = async (mode = 'ready') => {
+const mount = async (mode = 'ready', path = '/admin/apps/xero') => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/apps/xero',
     pretendToBeVisual: true })
   const previous = new Map<string, PropertyDescriptor | undefined>()
@@ -37,7 +37,8 @@ const mount = async (mode = 'ready') => {
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     await act(async () => root.render(h(QueryClientProvider, { client: queries },
       h(AuthSessionContext.Provider, { value: { me } as AuthSessionContextValue },
-        h(ApiClientProvider, { client: data.client }, h(MemoryRouter, null, h(AppFinanceBooks, {
+        h(ApiClientProvider, { client: data.client }, h(MemoryRouter,
+          { initialEntries: [path] }, h(AppFinanceBooks, {
           app: data.app, onOpenAccounts: () => opened.push('accounts'),
           onOpenConnect: () => opened.push('connect') })))))))
   }
@@ -51,7 +52,7 @@ const mount = async (mode = 'ready') => {
     const button = Array.from(dom.window.document.querySelectorAll('button')).find(b => b.textContent === label)
     assert.ok(button, 'missing button ' + label); button.click()
   })
-  return { ...data, opened, dom, render, flush, waitFor, text, click,
+  return { ...data, opened, dom, render, flush, waitFor, text, click, queries,
     hide: async () => act(async () => {
       visibility = 'hidden'; dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'))
     }),
@@ -238,6 +239,42 @@ for (const mode of ['viewDenied', 'adminDenied'])
       assert.equal(ui.text().includes('Open Xero accounts'), false)
     } finally { await ui.close() }
   })
+for (const mode of ['teamRefused', 'teamMissing'])
+  test(mode + ' waits for the selected team before checking Xero and allows a retry', async () => {
+    const ui = await mount(mode)
+    try {
+      await ui.render()
+      await ui.waitFor(() => ui.text().includes('Books setup could not be checked'))
+      assert.ok(!ui.state.calls.some(call => call.path.startsWith('/api/v1/finance/')))
+      await ui.click('Check again')
+      await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+      assert.equal(ui.state.calls.filter(call => call.path === '/api/v1/identity/teams').length, 2)
+      assert.ok(ui.state.calls.every(call => call.method === 'GET'))
+    } finally { await ui.close() }
+  })
+test('a linked account that disappears never redirects the ownership review to another account', async () => {
+  const ui = await mount('homonyms', '/admin/apps/xero?connection=' + BOOKS_CONNECTION_ALT)
+  try {
+    await ui.render()
+    await ui.waitFor(() => ui.text().includes(BOOKS_ID_ALT))
+    assert.ok(!ui.state.calls.some(call => call.path.endsWith(ui.setup.connection.id)))
+    ui.app.connections = ui.app.connections.filter(row => row.id !== BOOKS_CONNECTION_ALT)
+    await ui.render()
+    await ui.waitFor(() => ui.text().includes('This connection is unavailable to you'))
+    assert.ok(!ui.text().includes('Synthetic studio books'))
+    assert.ok(!ui.state.calls.some(call => call.path.endsWith(ui.setup.connection.id)))
+    await ui.click('Open Xero accounts')
+    assert.deepEqual(ui.opened, ['accounts'])
+    const select = ui.dom.window.document.querySelector('select')!
+    assert.equal(select.value, '')
+    await act(async () => {
+      select.value = ui.setup.connection.id
+      select.dispatchEvent(new ui.dom.window.Event('change', { bubbles: true }))
+    })
+    await ui.waitFor(() => ui.text().includes(ui.setup.books.id))
+    assert.ok(ui.state.calls.every(call => call.method === 'GET'))
+  } finally { await ui.close() }
+})
 test('same-name connections expose full IDs and changing selection discards prior consent', async () => {
   const ui = await mount('homonyms')
   try {
@@ -284,6 +321,39 @@ test('provider refusal after confirmation retains the exact failed attempt and r
     assert.equal(ui.state.calls.filter(call => call.path.endsWith('/prepare')).length, 1)
   } finally { await ui.close() }
 })
+test('checking again after a refused retirement does not reopen the confirmation', async () => {
+  const ui = await mount('retireRefused')
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    await ui.click('Retire declaration')
+    const confirm = ui.dom.window.document.querySelector<HTMLButtonElement>('[data-testid=confirm-dialog-confirm]')
+    assert.ok(confirm)
+    await act(async () => confirm.click())
+    await ui.waitFor(() => ui.text().includes('Check again'))
+    await ui.click('Check again')
+    await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    assert.equal(ui.dom.window.document.querySelector('[role=dialog]'), null)
+    assert.equal(ui.state.calls.filter(call => call.path.endsWith('/retire')).length, 1)
+  } finally { await ui.close() }
+})
+
+test('an open retirement never switches to a replacement declaration for the same books', async () => {
+  const ui = await mount('configured')
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    await ui.click('Retire declaration')
+    const dialog = () => ui.dom.window.document.querySelector('[role=dialog]')
+    assert.ok(dialog())
+    ui.setup.binding!.generationId = '40000000-0000-4000-8000-000000000002'
+    await act(async () => { await ui.queries.refetchQueries({ type: 'active' }) })
+    await ui.waitFor(() => !dialog())
+    assert.ok(ui.text().includes('Ownership declaration saved.'))
+    assert.equal(ui.state.calls.filter(call => call.path.endsWith('/retire')).length, 0)
+    await ui.click('Retire declaration')
+    assert.ok(dialog())
+  } finally { await ui.close() }
+})
+
 test('an app without connections uses the existing Connect doorway without a books request', async () => {
   const ui = await mount()
   try {

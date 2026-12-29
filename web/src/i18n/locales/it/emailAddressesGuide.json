@@ -78,9 +78,9 @@
   "fields": {
     "title": "Decidi quali dati devono compilare le persone",
     "text": [
-      "Sotto <strong>Campi della firma</strong> nella stessa scheda, aggiungi un campo, per esempio il numero di cellulare, con <strong>Aggiungi campo</strong>. <strong>Ordine</strong> e <strong>Telefono</strong> ci sono già per iniziare. Dai al campo il nome della domanda a cui le persone risponderanno.",
+      "Sotto <strong>Campi della firma</strong> nella stessa scheda, aggiungi un campo, per esempio il numero di cellulare, con <strong>Aggiungi campo</strong>. <strong>Ordine</strong> e <strong>Telefono</strong> ci sono già per iniziare. Dai al campo il nome della domanda a cui le persone risponderanno. Se il codice è già in uso, scegli un altro nome. Quando rinomini un campo, il codice e le risposte di tutti restano invariati.",
       "Nessie compila <code>{EMAIL}</code> con l’indirizzo da cui viene inviata l’email. Ogni persona scrive gli altri campi in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>. Una riga i cui campi sono tutti vuoti viene omessa.",
-      "Al momento, <code>{FULL_NAME}</code> resta vuoto quando una persona firma la propria email in un’organizzazione che accede tramite single sign-on, quindi aggiungi un campo tuo per il nome."
+      "<code>{FULL_NAME}</code> mostra il nome attuale nel profilo del mittente. Se Nessie non riesce a leggerlo, il campo resta vuoto."
     ],
     "after": [
       "Rimuovere un campo cancella anche le risposte di tutti a quel campo. Non si può annullare."

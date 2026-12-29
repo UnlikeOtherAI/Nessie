@@ -88,7 +88,7 @@ struct ThreadInboxCard: View {
   private var surfaceCopy: ChatSurfaceCopy {
     let hidden = item["replyCount"].count - Self.recentReplies
     let earlier = hidden > 0 ? AnyView(
-      Button(action: open) {
+      Button { navigate(repliesPath) } label: {
         NessieTranscriptDivider(threadCount("threadInbox.earlierReplies", hidden))
       }
       .accessibilityLabel(threadCount("threadInbox.openEarlierReplies", hidden))

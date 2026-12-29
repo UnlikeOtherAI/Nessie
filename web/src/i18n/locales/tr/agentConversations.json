@@ -16,8 +16,9 @@
       "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
       "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir. Asistanınızdan ekibin güncel üye listesinde birini bulmasını isteyin.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
-      "Bir ajanla konuşmalarınızın listesinde <strong>Devam edenler</strong>, <strong>Sohbetler</strong> bölümünün üstündedir. Rutinlerin ve görev çalışmalarının paylaşım yaptığı konuşmalar buradadır. Ajanın ana konuşması, ajanın adını taşıyan konuşmadır.",
+      "Bir ajanla konuşmalarınızın listesinde <strong>Devam edenler</strong>, <strong>Sohbetler</strong> bölümünün üstündedir. Rutinlerin ve görev çalışmalarının paylaşım yaptığı konuşmalar buradadır. Ajanın ana konuşması, ajanın adını taşıyan konuşmadır. Ajanın adı değiştiğinde ana konuşmada yeni ad görünür. Sizin seçtiğiniz adlar aynı kalır. Sohbeti Kanallar bölümünde bulmak için görünen adı arayın.",
       "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
+      "Ajanlar arasındaki eski konuşmaları görmek için ajanın sayfasında <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> bölümünü açın ve <strong>Daha fazla göster</strong> seçeneğini belirleyin. Konuşmalar yüklenmezse listeden tekrar deneyin.",
       "Bir kanalda <strong>@</strong> yazın ve ajanın adını girin.",
       "Bir ajanı aramak için seçili ekipte onunla olan sohbeti açıp arama düğmesine basın. Görüşmenin dökümünü kaydetmek için o sohbete mesaj gönderme izniniz olmalıdır.",
       "<strong>Yıldızlı</strong>, seçili ekipte erişebildiğiniz kişileri, ajanları ve odaları gösterir.",
@@ -31,7 +32,7 @@
       "Ajanı menüden açın ya da sayfasındaki <strong>Sohbeti aç</strong> düğmesine basın.",
       "Ajan sayfasında bir mesaj kutusu vardır. İhtiyacınızı orada bir meslektaşınıza yazar gibi yazın ve yardımcı olacaksa dosya ekleyin. Bilgisayarda sayfa açılır açılmaz yazmaya başlayabilirsiniz; telefonda kutu ekranın altındadır. iPhone’da Safari’de mesaj kutusuna dokununca klavye açılır ve sayfanın yakınlaştırma düzeyi aynı kalır.",
       "Konuşmayı başlatmak için gönderin. Konu değiştiğinde yeni bir konuşma başlatın. Aynı bağlamla devam etmek için önceki konuşmayı yeniden açın ve ajanın kullanmasını istediğiniz mesaja veya dosyaya değinin.",
-      "Ya da mesajınız olarak göndermek için <strong>Sormayı dene</strong> altındaki sorulardan birine basın. Ajanla konuşana kadar tek bir soru sunar; sonrasında son sohbetlerinizden çıkarılan üç soru sunar.",
+      "Ya da mesajınız olarak göndermek için <strong>Sormayı dene</strong> altındaki sorulardan birine basın. Ajanla konuşana kadar tek bir soru sunar; sonrasında son sohbetlerinizden çıkarılan üç soru sunar. Web sürümünde soru gönderilirken başka bir sohbete geçerseniz seçtiğiniz sohbette kalırsınız.",
       "Bunun yerine önceki bir konuya devam etmek için listeden o sohbeti seçin. Listedeki <strong>Yeni sohbet</strong>, boş bir sohbet açar.",
       "Ajan yanıtını sohbette verir. Durumu, her sohbetin yanındaki listede görünür.",
       "Ajan sorunuzu araştırırken ayrılabilirsiniz. Bildirimleri sessize alsanız bile yanıt burada kalır. Sohbete devam edin veya arama düğmesi varsa ajanı arayın."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Araç, düz metin ya da <code>{\"text\": \"Deploy finished\"}</code> gibi bir JSON içeren bir POST isteği gönderir. <code>text</code> veya <code>content</code> alanı olmayan bir gövde, gönderilen JSON olarak gösterilir.",
-      "<strong>New address</strong> eski adresi hemen durdurur. <strong>Delete</strong> webhook’u kaldırır ve gönderdiği mesajları korur.",
+      "<strong>New address</strong> eski adresi hemen durdurur. <strong>Delete</strong> webhook’u kaldırır ve gönderdiği mesajları korur. Adı değiştirdiğinizde adres aynı kalır. Webhook’u sildiğinizde adres ve test komutu artık gösterilmez.",
       "Kanalı değiştirebilen herkes en fazla on webhook ekleyebilir. Yalnızca yöneticilerin mesaj yazabildiği bir kanalda bunu yalnızca onlar yapabilir.",
       "Bir webhook’tan gelen mesajlar <strong>webhook</strong> etiketi taşır, kimseden bahsetmez ve hiçbir ajanı başlatmaz. Bu mesajlardan biri hakkında soru sorulan bir ajan onu bir araçtan gelen bilgi olarak okur, asla talimat olarak değil."
     ]
@@ -82,7 +83,7 @@
       "Hangi ajanların yanıt verebileceğini değiştirmek için bir kuruluş sahibi veya yöneticisi <strong>Details</strong> → <strong>Agents</strong> seçeneklerini açar. Doğrudan mesajdaki kişiler aynı kalır. Görüşmeye daha fazla kişi eklemeniz gerekiyorsa bir kanal başlatın.",
       "Kanal üyesiyseniz kişisel asistanınızı eklemek için <strong>Details</strong> → <strong>Agents</strong> → <strong>Asistanımı ekle</strong> yolunu izleyin. Diğer üyeler asistana ortak konuşma hakkında soru sorabilir. Özel belgeleriniz gizli kalır. Asistanı kanaldan çıkarmak için yanındaki <strong>Remove from channel</strong> seçeneğini kullanın. Yeni yetkilendirme gerekiyorsa asistanı kaldırıp yeniden ekleyin.",
       "Yoğun bir konuşmayı sessize almak için <strong>Details</strong> → <strong>Notifications</strong> seçeneklerini açın ve <strong>Mute this conversation</strong> düğmesini etkinleştirin. Sizden bahsedenler uyarılarınızda görünmeye devam eder.",
-      "Daha sonra bulabileceğiniz bir konuşmaya ad vermek için üst bilgisindeki <strong>Rename</strong> seçeneğini belirleyin. Bu seçenek, konuşmayı başlatan kişi ve kanalını yönetebilen kişiler için kullanılabilir. Kanalın kendisini yeniden adlandırmak için <strong>Details</strong> → <strong>General</strong> seçeneklerini açın."
+      "Daha sonra bulabileceğiniz bir konuşmaya ad vermek için üst bilgisindeki <strong>Rename</strong> seçeneğini belirleyin. Bu seçenek, konuşmayı başlatan kişi ve kanalını yönetebilen kişiler için kullanılabilir. Kanalın kendisini yeniden adlandırmak için <strong>Details</strong> → <strong>General</strong> seçeneklerini açın. Web’de başlığı kaydetmek için Enter tuşuna basın veya başka bir denetimi etkinleştirin. Kayıt başarısız olursa başlığa dönüp tekrar deneyin. Esc kaydedilmemiş değişiklikleri iptal eder. Mobil uygulamada en fazla 80 karakterlik farklı bir başlık girip <strong>Kaydet</strong>’e dokunun."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Takvimde bir toplantının saatini değiştirmeniz, planlanmış kontrolleri etkilemez.",
       "Bazı rutinler eskisi gibi çalışmaya devam eder: <strong>Güvenilmeyen girdi</strong> olarak ayarlanmış bir webhook, her gönderi, görev ya da başka bir konu için bir konuşma dizisi açan bir olay ve yalnızca kendi konuşmasında yeni bir şey olduğunda paylaşım yapan bir program.",
       "Konuşma, rutin ilk kez bir şey söylediğinde <strong>Devam edenler</strong> altında görünür. Hiçbir şey paylaşmayan bir çalıştırma onu eklemez ve yukarı taşımaz.",
-      "<strong>Devam edenler</strong>, en son etkinlik gösteren beş konuşmayı gösterir; her birinde orada neyin paylaşım yaptığını gösteren bir işaret vardır ve açık olan konuşmayı görünür tutar. <strong>Daha fazla göster</strong> daha eski olanları gösterir.",
+      "<strong>Devam edenler</strong>, en son etkinlik gösteren beş konuşmayı gösterir; her birinde orada neyin paylaşım yaptığını gösteren bir işaret vardır ve açık olan konuşmayı görünür tutar. <strong>Daha fazla göster</strong> daha eski olanları gösterir. Eski güncellemeler yüklenmezse bu bölümde tekrar deneyin.",
       "Rutini kendiniz kurduysanız konuşma rutinin adını taşır. Aksi halde güncellemelerin türüne göre adlandırılır; örneğin <strong>Zamanlanmış güncellemeler</strong>. Kişisel asistanınız dışındaki herhangi bir ajandaki e-posta tetikleyicisi ve bir posta kutusunun e-posta ayarlarında belirlenen kural için de durum aynıdır. Adını değiştirebilirsiniz.",
       "Bir rutini istediğiniz sohbette tutmak için “buraya paylaş” deyin; o sohbet bundan sonra <strong>Devam edenler</strong> altında listelenir. Bunu ajanın ana konuşmasında söylerseniz rutin orada kalır ve ana konuşma <strong>Devam edenler</strong> altında listelenmez. Tek seferlik bir hatırlatıcı, istediğiniz sohbete geri döner.",
       "İş akışları, izlenen CRM kayıtları ve bülten abonesi uyarıları da aynı şekilde çalışır: her iş akışı için bir konuşma, izlediğiniz tüm kayıtlar için bir konuşma ve bülten aboneleri için bir konuşma.",
-      "Ajanın ana konuşması dışındaki herhangi bir konuşmayı açın ve orada neyin paylaşım yaptığını görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Kurduğunuz tetikleyicileri okuyabilirsiniz; bu sekmede onları yalnızca bir kuruluş sahibi ya da yöneticisi değiştirebilir. Ajandan istediğiniz bir zamanlamayı değiştirmek ya da durdurmak için ajandan isteyin. Orada paylaşım yapan diğer her şey <strong>Burada ayrıca paylaşım yapanlar</strong> altında listelenir; okuma izniniz yoksa yalnızca türüyle."
+      "Ajanın ana konuşması dışındaki herhangi bir konuşmayı açın ve orada neyin paylaşım yaptığını görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Kurduğunuz tetikleyicileri okuyabilirsiniz; bu sekmede onları yalnızca bir kuruluş sahibi ya da yöneticisi değiştirebilir. Ajandan istediğiniz bir zamanlamayı değiştirmek ya da durdurmak için ajandan isteyin. Orada paylaşım yapan diğer her şey <strong>Burada ayrıca paylaşım yapanlar</strong> altında listelenir; okuma izniniz yoksa yalnızca türüyle. Mobil uygulamada <strong>Tamamlananlar</strong> bölümünde her tetikleyicinin son çalışmasının sonucunu görebilirsiniz. Eski kayıtları görmek için <strong>Daha fazla yükle</strong>’yi seçin."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Çalışmasını izleyin",
-    "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Ajanın sayfasında aynı bilgi <strong>Etkinlik</strong> → <strong>Şu anda</strong> altında gösterilir. Telefonda veya tablette düşünce sürecini kapattığınızda konuşmada kaldığınız yere dönersiniz.",
+    "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Son araç çağrılarını görmek için ajanın sayfasında <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> → <strong>Araç günlüğü (teknik)</strong> bölümünü açın. Günlük yüklenmezse yeniden deneyin. Telefonda veya tablette düşünce sürecini kapattığınızda konuşmada kaldığınız yere dönersiniz.",
     "figureAlt": "Çalışan iki ajan: her balon ajanın adını, en son düşüncesini ve duraklat ile durdur düğmelerini gösteriyor",
     "figureCaption": "Çalışan bir ajanın balonu; duraklatma ve durdurma düğmeleriyle."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Bir ajanla olan sohbette ne istediğinizi ve neyin bitmiş sayılacağını yazın.",
       "Gönder yerine mesaj kutusundaki <strong>Hedef belirle</strong>’ye basın. Bu, mesajınızı hedef olarak gönderir.",
-      "Hedef kartını izleyin. Durumunu, varsa engelini ve hedefin tamamlanmış sayılması için neyin doğru olması gerektiğini gösterir.",
-      "Tutmak için <strong>Duraklat</strong>, devam etmek için <strong>Resume</strong>, bitirmek için <strong>Durdur</strong>’a basın. Kart yalnızca geçerli olanları sunar.",
+      "Hedef kartını izleyin. Durumunu, varsa engelini ve hedefin tamamlanmış sayılması için neyin doğru olması gerektiğini gösterir. Bir işlem başarısız olursa hata kartta görünür.",
+      "Tutmak için <strong>Duraklat</strong>, devam etmek için <strong>Resume</strong>, bitirmek için <strong>Durdur</strong>’a basın. Kart yalnızca geçerli olanları sunar. İşlem başarısız olursa Nessie hedefi yeniden kontrol eder. Tekrar denemeden önce güncel ayrıntıları gözden geçirin. Hedefle ilgili bir işlem sürerken o işin diğer denetimleri kullanılamaz.",
       "Hedefi değiştirmek için aynı sohbette sorun."
     ],
-    "ticket": "Bir görev üzerinde çalışmak için görevi açın ve ajanın işinde <strong>Hedef olarak çalıştır</strong>’a basın. Görevin panosunu düzenleme iznine sahip olmanız gerekir.",
+    "ticket": "Bir görev üzerinde çalışmak için görevi açın ve ajanın işinde <strong>Hedef olarak çalıştır</strong>’a basın. Görevin panosunu düzenleme iznine sahip olmanız gerekir. Hedefin durumu ajanın adının altında görünür. Hedef yüklenmezse yeniden yüklemeyi deneyin. Bu işlem hedefi yeniden başlatmaz.",
     "states": [
       "<strong>Aktif</strong>: ajan buna doğru çalışıyor.",
       "<strong>Bekleniyor</strong>: bir yanıt veya onay gibi bir şeyi bekliyor.",
@@ -219,8 +220,8 @@
     "title": "Bir çalıştırmayı durdurun",
     "steps": [
       "Sohbetteki ya da yanıt dizisindeki ajan balonunun durdurma düğmesine, ya da ajanın sayfasındaki durumuna basın. Balonda ayrıca bir duraklatma düğmesi vardır.",
-      "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur.",
-      "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder."
+      "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur. Durdurma başarısız olursa yeniden denemeden önce hangi çalıştırmanın etkin olduğunu kontrol edin. Düğme yalnızca geçerli çalıştırmayı durdurur.",
+      "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder. Çalışma devam ediyorsa düğmeye bastığınızda düğmenin yerini bir onay mesajı alır."
     ],
     "busy": "Yapay zekâ hizmeti yanıt veremeyecek kadar meşgulse ajan bekler ve ardından kaldığı yerden devam eder: önce bir dakika sonra, sonra on beş dakikaya kadar uzayan aralıklarla. Bu sırada çalıştığını göstermeye devam eder. Hemen sonlandırmak için durdurma düğmesine basın. Bekleme iki saat sürerse ajan bunu sohbette bir kez size bildirir ve beklemeye devam eder.",
     "stalled": "Uzun bir görev ilerlemeyi bıraktığında ajan kendiliğinden de duraklar: çalışma bağlamı üst üste üç kez doldu ve sıkıştırıldı, ama ajan yeni hiçbir şey kaydetmedi. Bildirim bunu söyler; <strong>Devam et</strong> ya da bir yanıt görevi yeniden başlatır.",
@@ -230,15 +231,15 @@
     "title": "Sorduğuna yanıt verin",
     "intro": "Bir kişinin gerektirdiği bir eylemden önce ajan durur ve çalıştığı sohbete bir kart gönderir. Kart ne yapmak istediğini ve nedenini anlatır.",
     "steps": [
-      "Kartı okuyun. Ajanın ne yapmak istediğini incelemek için sunulduğunda <strong>Show the details</strong> seçeneğini kullanın. Ekran görüntüleriyle bir kayıt yorumu göndermenizi istiyorsa onaylamadan önce yorumu ve görselleri kontrol edin.",
-      "Devam etmesi için <strong>Onayla</strong>’ya basın. Bir e-posta için düğme <strong>Gönder</strong>’dir; ajan e-postayı kendi adresinden yazdıysa <strong>E-postayı gönder</strong>’dir. Ajan durduğu yerden devam eder.",
+      "Kartı okuyun. Ajanın ne yapmak istediğini incelemek için sunulduğunda <strong>Show the details</strong> seçeneğini kullanın. Ekran görüntüleriyle bir kayıt yorumu göndermenizi istiyorsa onaylamadan önce yorumu ve görselleri kontrol edin. Bir ekran görüntüsü yüklenmezse tekrar deneyin. Yorumu ancak tüm ekran görüntüleri göründüğünde onaylayabilirsiniz. Önizleme yüklenmezse karttan tekrar deneyin. Taslağın süresi dolduysa ajandan yeni bir taslak isteyin.",
+      "Devam etmesi için <strong>Onayla</strong>’ya basın. Bir e-posta için düğme <strong>Gönder</strong>’dir; ajan e-postayı kendi adresinden yazdıysa <strong>E-postayı gönder</strong>’dir. Ajan durduğu yerden devam eder. Kart yorumun gönderildiğini doğrulayamıyorsa tekrar denemeden önce Linear’ı kontrol edin.",
       "Önerilen eylemi reddetmek için <strong>Cancel</strong> düğmesine basın. Farklı bir değişiklik istiyorsanız ajanın yeni bir öneri hazırlayabilmesi için bunu konuşmada açıklayın."
     ],
     "notes": [
       "Her kart bir kez yanıtlanır. Kimsenin yanıtlamadığı bir kart süresi dolar ve hiçbir şey olmaz.",
       "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Kabul et</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
       "Onaylaması gereken kişi sizseniz ama o sohbeti göremiyorsanız, kart ayrıca Kişisel Asistan sohbetinize de gelir.",
-      "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz.",
+      "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz. Kural kaydedilirken bu e-postayı ayrıca gönderemez veya gönderimi iptal edemezsiniz.",
       "Nessie’de onayların ayrı bir listesi yoktur. Onaylar geldikleri sohbettedir. Yanıt verdiğinizde kart kalır ve neye karar verildiğini gösterir. Webde, bir e-postanın kartı ayrıca kararı kimin ve ne zaman verdiğini de gösterir. Denetim günlüğü kararı da tutar. Bağladığınız bir program, izin verdiyseniz sizi bekleyen onayları listeleyebilir ve karar verebilir; bkz. <connect>Bir uygulama bağlayın</connect>.",
       "Onay veya izin kartını kartın üzerindeki denetimlerle yanıtlayın. Bir kart bir sağlayıcıda oturum açmanızı isterse bunu karttan yapın.",
       "Karar verdikten sonra da yayın kartından sayfayı veya yapılacaklar listesini açabilirsiniz."
@@ -294,7 +295,7 @@
       "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin.",
       "Dosyalar kutucuk olarak, en yenisi önde gösterilir. Bir resim kendi kendine görünür; diğer her dosya türünü gösteren bir simge gösterir. Dosya adı her kutucuğun altındadır ve üzerine geldiğinizde tam ad görünür.",
       "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz.",
-      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar."
+      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar. Bir sayfa yüklenmezse tekrar deneyin veya önceki sayfaya dönün."
     ],
     "notes": [
       "Bir ajanla, sekme yalnızca açık olan değil, o ajanla yaptığınız her sohbeti ve yanıt dizilerini kapsar.",

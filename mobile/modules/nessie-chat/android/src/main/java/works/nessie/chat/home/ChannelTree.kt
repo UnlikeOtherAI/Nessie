@@ -18,12 +18,18 @@ internal data class TreeHost(val agent: String, val channel: String, val name: S
 /** Ongoing and the chats each page on their own. */
 internal data class TreeHalf(
     val rows: List<JSONObject> = emptyList(), val cursor: String? = null, val depth: Int = 0,
-    val loading: Boolean = false, val failed: Boolean = false,
+    val loading: Boolean = false, val failed: Boolean = false, val retryMore: Boolean = false,
 ) {
     val pending get() = depth == 0 && !failed
 
     /** Failed before it ever answered, so what it holds is unknown. */
     val unknown get() = depth == 0 && failed
+
+    fun afterFailure(error: Exception, appending: Boolean): TreeHalf =
+        if (error.refusalStatus in listOf(401, 403, 404)) TreeHalf(failed = true)
+        else copy(loading = false, failed = true, retryMore = appending || retryMore)
+
+    val retryRefresh get() = failed && !retryMore
 }
 
 private const val TWO_DAYS = 2L * 24 * 60 * 60 * 1000
@@ -45,8 +51,10 @@ internal class TreeBranch(val host: TreeHost) {
     var startFailed by mutableStateOf(false)
 
     private val standingOngoing get() = standing?.obj("source")?.text("kind")?.isNotEmpty() == true
-    val chatRows get() = listOfNotNull(standing.takeUnless { standingOngoing }) + chats.rows
-    val ongoingRows get() = listOfNotNull(standing.takeIf { standingOngoing }) + ongoing.rows
+    val chatRows: List<JSONObject> get() = if (chats.unknown) emptyList()
+        else listOfNotNull(standing.takeUnless { standingOngoing }) + chats.rows
+    val ongoingRows: List<JSONObject> get() = if (ongoing.unknown) emptyList()
+        else listOfNotNull(standing.takeIf { standingOngoing }) + ongoing.rows
 
     /** Those active within two days, never fewer than three rows nor more than fifteen. */
     val chatLimit: Int get() = revealed ?: chatRows.takeWhile { row ->
@@ -88,15 +96,16 @@ private suspend fun PageSession.reread(half: TreeHalf, host: TreeHost, bound: St
         cursor = next
         depth++
     } while (cursor != null && depth < half.depth)
-    TreeHalf(rows, cursor, depth)
+    val olderFailed = half.retryMore && cursor != null && cursor == half.cursor
+    TreeHalf(rows, cursor, depth, failed = olderFailed, retryMore = olderFailed)
 } catch (cancel: CancellationException) { throw cancel }
-catch (_: Exception) { half.copy(loading = false, failed = true) }
+catch (error: Exception) { half.afterFailure(error, appending = false) }
 
 private suspend fun PageSession.readMore(half: TreeHalf, host: TreeHost, bound: String): TreeHalf = try {
     val (more, next) = summaries(host, bound, half.cursor)
     TreeHalf(half.rows + more.filter { row -> half.rows.none { it.id == row.id } }, next, half.depth + 1)
 } catch (cancel: CancellationException) { throw cancel }
-catch (_: Exception) { half.copy(loading = false, failed = true) }
+catch (error: Exception) { half.afterFailure(error, appending = true) }
 
 /**
  * The conversation on screen is listed even before anything has been said in it, and one in
@@ -132,11 +141,20 @@ internal fun ChannelTree(session: PageSession, branch: TreeBranch, version: Int,
     fun word(key: String) = copy.text("ChannelsTree", key, "name" to host.name)
 
     LaunchedEffect(branch, version, retry, thread) {
-        branch.chats = session.reread(branch.chats, host, "exclude")
-        branch.ongoing = session.reread(branch.ongoing, host, "only")
+        // An older-page read may already have replaced or revoked this half.
+        val chats = branch.chats
+        if (!chats.loading) {
+            val fresh = session.reread(chats, host, "exclude")
+            if (branch.chats == chats) branch.chats = fresh
+        }
+        val ongoing = branch.ongoing
+        if (!ongoing.loading) {
+            val fresh = session.reread(ongoing, host, "only")
+            if (branch.ongoing == ongoing) branch.ongoing = fresh
+        }
         branch.standing = session.standing(branch, thread)
         // A failed list stays open and is asked for again without a press.
-        if (branch.chats.failed || branch.ongoing.failed) {
+        if (branch.chats.retryRefresh || branch.ongoing.retryRefresh) {
             delay(30_000)
             retry++
         }
@@ -174,8 +192,12 @@ internal fun ChannelTree(session: PageSession, branch: TreeBranch, version: Int,
         val target = minOf(branch.chatLimit, loaded) + 10
         branch.revealed = target
         if (target <= loaded || branch.chats.cursor == null) return
-        branch.chats = branch.chats.copy(loading = true)
-        scope.launch { branch.chats = session.readMore(branch.chats, host, "exclude") }
+        val request = branch.chats.copy(loading = true, failed = false, retryMore = false)
+        branch.chats = request
+        scope.launch {
+            val next = session.readMore(request, host, "exclude")
+            if (branch.chats == request) branch.chats = next
+        }
     }
 
     fun showMore() {
@@ -183,8 +205,12 @@ internal fun ChannelTree(session: PageSession, branch: TreeBranch, version: Int,
         val next = branch.ongoingExpanded || branch.ongoingRows.size <= branch.shownOngoing("").size
         branch.ongoingExpanded = true
         if (!next || branch.ongoing.cursor == null) return
-        branch.ongoing = branch.ongoing.copy(loading = true)
-        scope.launch { branch.ongoing = session.readMore(branch.ongoing, host, "only") }
+        val request = branch.ongoing.copy(loading = true, failed = false, retryMore = false)
+        branch.ongoing = request
+        scope.launch {
+            val nextPage = session.readMore(request, host, "only")
+            if (branch.ongoing == request) branch.ongoing = nextPage
+        }
     }
 
     Column(Modifier.fillMaxWidth().padding(start = NessieSpace.s16)) {
@@ -201,9 +227,9 @@ internal fun ChannelTree(session: PageSession, branch: TreeBranch, version: Int,
                 if (nothingYet) NessieText(copy("No conversations yet"), Modifier.padding(NessieSpace.s12),
                     color = NessieColorRole.InkMuted)
                 // A half still loading, or failed, says so where its rows would be.
-                @Composable fun status(half: TreeHalf) {
+                @Composable fun status(half: TreeHalf, more: () -> Unit) {
                     if (half.failed && !nothingYet) NessieErrorState(word("agentTree.loadFailed"),
-                        layout = NessieStateLayout.Inline, onRetry = { retry++ })
+                        layout = NessieStateLayout.Inline, onRetry = { if (half.retryMore) more() else retry++ })
                     if (half.pending) NessieSpinner(label = copy("Loading…"))
                 }
                 @Composable fun conversation(record: JSONObject, ongoing: Boolean) {
@@ -224,20 +250,20 @@ internal fun ChannelTree(session: PageSession, branch: TreeBranch, version: Int,
                             copy("More") + " · " + conversationTitle(copy, record), { menu = record })
                     }
                 }
-                status(branch.ongoing)
+                status(branch.ongoing, ::showMore)
                 val ongoing = branch.shownOngoing(thread)
-                if (ongoing.isNotEmpty()) {
+                if (ongoing.isNotEmpty() || branch.ongoing.cursor != null) {
                     NessieSectionHeader(copy("Ongoing"))
                     ongoing.forEach { conversation(it, true) }
-                    if (branch.ongoing.cursor != null ||
-                        !branch.ongoingExpanded && branch.ongoingRows.size > ongoing.size) {
+                    if (!branch.ongoing.retryMore && (branch.ongoing.cursor != null ||
+                        !branch.ongoingExpanded && branch.ongoingRows.size > ongoing.size)) {
                         NessieLink(copy(if (branch.ongoing.loading) "Loading…" else "Show more"), ::showMore)
                     }
                     if (branch.shownChats.isNotEmpty() || branch.chats.pending) NessieSectionHeader(copy("Chats"))
                 }
-                status(branch.chats)
+                status(branch.chats, ::loadMore)
                 branch.shownChats.forEach { conversation(it, false) }
-                if (branch.moreChats) {
+                if (branch.moreChats && !branch.chats.retryMore) {
                     NessieLink(copy(if (branch.chats.loading) "Loading…" else "Load more"), ::loadMore)
                 }
             }

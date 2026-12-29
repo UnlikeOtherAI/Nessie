@@ -10,8 +10,9 @@
     "items": [
       "Sadaļā <strong>Projekti</strong> izvērsiet projektu un izvēlieties <strong>Dēļi</strong>. Katrs dēlis ir uzskaitīts zemāk; projekta noklusējuma dēlis atveras pirmais.",
       "Tālrunī atveriet projektu; dēļi ir josla dēļa augšdaļā. Skatiet <phone>Dēļi un projekti tālrunī</phone>.",
-      "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> pievieno uzdevumu jebkuram projektam un dēlim no jebkuras vietas lietotnē.",
-      "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī."
+      "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> ir redzams, ja varat pievienot uzdevumus aktīvam projektam. Izvēlieties projektu un dēli jebkurā lietotnes vietā. Ja kāds no sarakstiem netiek ielādēts, mēģiniet vēlreiz, neaizverot melnrakstu.",
+      "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī.",
+      "Tīmeklī opcija <strong>Jauns uzdevums</strong> parādās, kad ir ielādēts dēlis, kuram varat pievienot uzdevumus. Atverot kartīti no dēļa, vispirms redzama cilne <strong>Detalizēta informācija</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Sarakstā Projekti izvēlieties <strong>+</strong> blakus <strong>Dēļi</strong>. Varat izmantot arī <strong>Konfigurēt</strong> → <strong>Jauns dēlis…</strong> jebkurā dēlī vai <strong>Jauns dēlis</strong> projekta <strong>Iestatījumi</strong> → <strong>Dēļi</strong>.",
       "Dodiet tam <strong>Nosaukumu</strong> un, ja vēlaties, ikonu. Ikona ir tas, kā dēlis parādās sarakstā Projekti.",
-      "Sadaļā <strong>Kolonnas</strong> sāciet ar noklusējuma kolonnām vai kopējiet cita dēļa kolonnas.",
-      "Izvēlieties <strong>Izveidot dēli</strong>. Jaunais dēlis atveras."
+      "Sadaļā <strong>Kolonnas</strong> sāciet ar noklusējuma kolonnām vai kopējiet cita šī projekta aktīva dēļa kolonnas.",
+      "Izvēlieties <strong>Izveidot dēli</strong>. Jaunais dēlis atveras. Saglabāšanas laikā lauki ir bloķēti. Ja saglabāšana neizdodas, varat mainīt ievadītos datus un mēģināt vēlreiz."
     ]
   },
   "boardSettings": {
     "title": "Dēļa iestatījumi",
     "text": [
-      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong>, <strong>Savienotie avoti</strong> un <strong>Kopīgošana</strong>. Cilnē <strong>Vispārīgi</strong> varat pārdēvēt dēli, mainīt tā ikonu un izvēlēties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, ar ko projekts atveras.",
+      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong>, <strong>Savienotie avoti</strong> un <strong>Kopīgošana</strong>. Cilnē <strong>Vispārīgi</strong> varat pārdēvēt dēli, mainīt tā ikonu un izvēlēties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, ar ko projekts atveras. Ja iestatījumi netiek ielādēti, mēģiniet vēlreiz atvērt to pašu dēli.",
+      "Dēļa nosaukumā var būt līdz 120 rakstzīmēm, bet kolonnas nosaukumā līdz 80. Tīmeklī uz brīdi pārtrauciet rakstīt vai nospiediet Enter, lai saglabātu jauno nosaukumu. Ja saglabāšana neizdodas, izvēlieties <strong>Mēģināt vēlreiz</strong>. Operētājsistēmā iOS un Android pieskarieties <strong>Saglabāt</strong>.",
       "Viesis neredz cilni <strong>Kopīgošana</strong>. Skatiet <share>Kopīgojiet dēli ar citu komandu</share>, lai uzzinātu, ko dara šī cilne."
     ]
   },
@@ -61,7 +63,7 @@
       "Sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Vispārīgi</strong> izvēlieties <strong>Dzēst dēli</strong> un izlemiet, kas notiek ar uzdevumiem:"
     ],
     "items": [
-      "<strong>Arhivēt dēli</strong> saglabā dēli un tā uzdevumus kā tikai lasāmu arhīvu sadaļā <strong>Iestatījumi</strong> → <strong>Dēļi</strong> → <strong>Arhivētie dēļi</strong> un aptur tā sinhronizāciju un plānotos darbus.",
+      "<strong>Arhivēt dēli</strong> saglabā dēli un tā uzdevumus kā tikai lasāmu arhīvu sadaļā <strong>Iestatījumi</strong> → <strong>Dēļi</strong> → <strong>Arhivētie dēļi</strong> un aptur tā sinhronizāciju un plānotos darbus. Meklēšanas rezultāti un saglabātās saites atver šīs tāfeles uzdevumus tikai lasīšanai.",
       "<strong>Pārvietot uz citu dēli</strong> pārvieto katru uzdevumu un savienoto avotu uz izvēlēto dēli, saglabājot to statusus, un pēc tam dzēš šo dēli.",
       "<strong>Dzēst visus uzdevumus</strong> dzēš dēli un visus tā uzdevumus, ieskaitot komentārus, pēc otrā apstiprinājuma. Problēmas GitHub, Jira, Linear vai Trello netiek aiztiktas."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurēt</strong> → <strong>Kartītes</strong>, <strong>Rindas</strong> vai <strong>Saraksts</strong>. Kartītes rāda uzdevumus to kolonnās. Rindas rāda vienu rindu katrai kartītei. Saraksts rāda visus uzdevumus vienā sarakstā ar katra epika uzdevumiem zem tā; <strong>Sakļaut visus</strong> un <strong>Izvērst visus</strong> salokā vai izvērš epikus.",
       "Veida filtrs (<strong>Visi veidi</strong>) rāda vienu uzdevuma veidu vai uzdevumus ar <strong>Bez veida</strong>.",
-      "Izpildītāja filtrs (<strong>Visi izpildītāji</strong>) rāda <strong>Mani uzdevumi</strong>, <strong>Nav piešķirts</strong> vai viena cilvēka vai aģenta uzdevumus.",
+      "Izpildītāja filtrs (<strong>Visi izpildītāji</strong>) rāda <strong>Mani uzdevumi</strong>, <strong>Nav piešķirts</strong> vai viena cilvēka vai aģenta uzdevumus. Ja neviena kartīte neatbilst abiem filtriem, varat noņemt vienu un paturēt otru.",
       "<strong>Konfigurēt</strong> → <strong>Rādīt arhivētos</strong> pievieno pēdējo kolonnu ar atceltiem, neizdevušiem un arhivētiem darbiem."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Izveidojiet uzdevumu",
     "steps": [
-      "Dēlī izvēlieties <strong>Jauns uzdevums</strong>. No citurienes izmantojiet <strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> un izvēlieties projektu un dēli.",
-      "Uzrakstiet <strong>Nosaukumu</strong>. Viss pārējais ir neobligāts: <strong>Īsais apraksts</strong>, <strong>Apraksts</strong> (ielīmējiet vai ievelciet tajā attēlus), <strong>Veids</strong>, <strong>Epiks</strong>, <strong>Prioritāte</strong>, <strong>Izpildītājs</strong>, <strong>Termiņš</strong>, <strong>Etiķetes</strong> un visi pielāgotie lauki.",
-      "Izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās dēļa pirmajā kolonnā."
+      "Dēlī izvēlieties <strong>Jauns uzdevums</strong>. No citurienes izmantojiet <strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> un izvēlieties projektu un dēli. Šajā ierīcē Nessie saglabā jūsu izvēli katrai komandai atsevišķi.",
+      "Uzrakstiet <strong>Nosaukumu</strong>. Viss pārējais ir neobligāts: <strong>Īsais apraksts</strong>, <strong>Apraksts</strong> (ielīmējiet vai ievelciet tajā attēlus), <strong>Veids</strong>, <strong>Epiks</strong>, <strong>Prioritāte</strong>, <strong>Izpildītājs</strong>, <strong>Termiņš</strong> un <strong>Etiķetes</strong>.",
+      "Izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās dēļa pirmajā kolonnā. Atveriet uzdevumu, lai aizpildītu pielāgotos laukus vai pārvietotu uzdevumu uz citu kolonnu."
     ],
     "after": [
-      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz."
+      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz. Kamēr Nessie veido uzdevumu, melnrakstu nevar rediģēt vai aizvērt. Ja Nessie nevar apstiprināt, vai uzdevums ir izveidots, pirms atkārtota mēģinājuma pārbaudiet dēli, lai neizveidotu dublikātu. Ja dēlis mainās, vēlreiz izvēlieties etiķetes, veidu un epiku.",
+      "Tīmeklī uzdevuma izmaiņas tiek saglabātas automātiski. Ja izmaiņas neizdodas saglabāt, pirms uzdevuma aizvēršanas izvēlieties <strong>Mēģināt vēlreiz</strong>, pat ja cits lauks ir saglabāts."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentāri</strong>: rakstiet lodziņā apakšā un izvēlieties <strong>Publicēt</strong>. <strong>Pievienot</strong> pievieno failu, vai nu kā dokumentu, vai kā pielikumu. Savus komentārus var rediģēt vai dzēst no to izvēlnes.",
       "<strong>Pielikumi</strong>: <strong>Augšupielādēt failu</strong>, vai ievelciet failus sarakstā. Faila noņemšana to atzīmē kā noņemtu ar jūsu vārdu un neobligātu iemeslu; to joprojām var lejupielādēt. Izvēlieties failu, lai to priekšskatītu; skaņa un video tiek atskaņoti priekšskatījumā.",
       "<strong>Dokumenti</strong>: saistiet dokumentu vai mapi no projekta Dokumentiem, augšupielādējiet failu vai sāciet <strong>Jaunu piezīmi</strong> vai <strong>Jaunu spreadsheet</strong>, kas pieder uzdevumam. Izvēloties saistītu dokumentu, tas tiek atvērts Dokumentos, kur failu var lejupielādēt. Pēc tam katrs saistītais dokuments sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šo uzdevumu.",
-      "<strong>Etiķetes</strong>: izvēlieties esošas vai ierakstiet jaunu nosaukumu un izveidojiet to. <strong>Pārvaldīt etiķetes…</strong> atver dēļa etiķešu iestatījumus.",
+      "<strong>Etiķetes</strong>: izvēlieties esošas vai ierakstiet jaunu nosaukumu un izveidojiet to. <strong>Pārvaldīt etiķetes…</strong> atver dēļa etiķešu iestatījumus. Pieteikumā no tikai lasāma avota varat mainīt vienīgi Nessie etiķetes.",
       "<strong>Darbība</strong>: pieteikuma trešā cilne uzskaita, kas mainījies un kas to mainīja, no jaunākā, kamēr pieteikums pastāv. Ja izmaiņa min kaut ko, ko vairs nevarat atvērt, saraksts tur apstājas un to pasaka."
     ]
   },
   "checklist": {
     "title": "Kontrolsaraksti",
     "text": [
-      "Kontrolsaraksts sadala uzdevumu soļos, katram ar vietu tam, kas atrasts. Personas un aģenti, kas strādā pie uzdevuma, atzīmē soļus, kad tos izdara."
+      "Kontrolsaraksts sadala uzdevumu soļos, katram ar vietu tam, kas atrasts. Personas un aģenti, kas strādā pie uzdevuma, atzīmē soļus, kad tos izdara.",
+      "Ja uzdevums ir tikai lasāms, kontrolsarakstu nevar rediģēt. Ja sarakstu neizdodas ielādēt, mēģiniet vēlreiz šeit. Ja sarakstu neizdodas izveidot, nosaukums paliek laukā.",
+      "Ja tīmeklī neizdodas saglabāt kontrolsaraksta vai pārbaudes tekstu, varat mēģināt vēlreiz arī pēc izvēles rūtiņas atzīmēšanas. Pirms nākamā mēģinājuma varat izlabot jaunā soļa nosaukumu."
     ],
     "steps": [
       "Atveriet uzdevumu un izvēlieties cilni <strong>Kontrolsaraksts</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Pārbaudes nekad nepārvieto uzdevumu: varat pārvietot to uz Pabeigts, kamēr pārbaudes vēl nav atzīmētas. Izvēloties dokumenta saiti, dokuments atveras Dokumentos, kur failu var lejupielādēt; saite nevienam nepiešķir piekļuvi dokumentam, ko iepriekš nevarēja atvērt.",
-      "Darbplūsma ir stingrāka. Tā nevar pārvietot uzdevumu uz Pabeigts, kamēr kāds Eval ir neatzīmēts, ja vien darbplūsmā tas nav atļauts ar pamatojumu, kas tiek ierakstīts uzdevumā. Eval, kas pārbauda tiešraides vietni, notur uzdevumu ārpus Pabeigts visiem, līdz tie izturēs pārbaudi. <live>Live verification</live> izskaidro, kā tos iestatīt."
+      "Darbplūsma ir stingrāka. Tā nevar pārvietot uzdevumu uz Pabeigts, kamēr kāds Eval ir neatzīmēts, ja vien darbplūsmā tas nav atļauts ar pamatojumu, kas tiek ierakstīts uzdevumā. Eval, kas pārbauda tiešraides vietni, notur uzdevumu ārpus Pabeigts visiem, līdz tie izturēs pārbaudi. <live>Live verification</live> izskaidro, kā tos iestatīt.",
+      "Ja pārbaudes neielādējas, izvēlieties Mēģināt vēlreiz. Ja tīmeklī neizdodas pievienot pārbaudi, pirms nākamā mēģinājuma varat mainīt nosaukumu vai metodi. Ja tīmekļa versijā saiti neizdodas saglabāt, vēlreiz atveriet redaktoru, labojiet saiti un mēģiniet vēlreiz."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Uzdevums ir pabeigts, kad tas nonāk kolonnā <strong>Pabeigts</strong>.",
       "<strong>Konfigurēt</strong> → <strong>Arhivēt visus pabeigtos</strong> vai <strong>Arhivēt vecākus par nedēļu</strong> notīra pabeigtos uzdevumus no kolonnas Pabeigts. Tie paliek pabeigti un atgriežas ar <strong>Rādīt arhivētos</strong>, kur <strong>Dearhivēt</strong> atgriež vienu.",
-      "<strong>Atcelt uzdevumu</strong>, uzdevuma apakšā, noņem to no dēļa. Atcelto vai neizdevušos uzdevumu var atjaunot ar <strong>Atjaunot</strong>."
+      "<strong>Atcelt uzdevumu</strong>, uzdevuma apakšā, noņem to no dēļa. Atcelto vai neizdevušos uzdevumu var atjaunot ar <strong>Atjaunot</strong>. Neizdevušies uzdevumi atgriežas statusā “Procesā”. Lai atceltu pabeigtu uzdevumu, vispirms pārvietojiet to uz aktīvu kolonnu."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epiks ir uzdevums, kas satur citus uzdevumus tajā pašā dēlī, tāpēc lielāku darba daļu var sekot kā vienu. Veids ir vai nu parasts uzdevums, vai epiks, un to izvēlas, veidu izveidojot."
     ],
     "items": [
-      "Lai ievietotu uzdevumu epikā, uzdevumā izvēlieties <strong>Epiks</strong> vai ievelciet tā kartīti uz epika kartītes.",
-      "Epiks rāda <strong>Uzdevumi šajā epikā</strong> un to, cik no tiem ir pabeigti. <strong>Pievienot uzdevumu</strong> izveido jaunu tajā; <strong>Pievienot esošu…</strong> ievieto uzdevumu, kas jau ir dēlī.",
-      "Epiks nevar atrasties citā epikā."
+      "Lai ievietotu uzdevumu epikā, uzdevumā izvēlieties <strong>Epiks</strong> vai ievelciet tā kartīti uz epika kartītes. Ievadiet vismaz divas rakstzīmes vai pieteikuma numuru un izvēlieties kādu no jaunajiem rezultātiem.",
+      "Epiks rāda <strong>Uzdevumi šajā epikā</strong> un to, cik no tiem ir pabeigti. <strong>Pievienot uzdevumu</strong> izveido jaunu tajā; <strong>Pievienot esošu…</strong> ievieto uzdevumu, kas jau ir dēlī. Uzdevumi tiek ielādēti pa 25. Ja nākamo lapu neizdodas ielādēt, mēģiniet vēlreiz saraksta beigās. Lai pārvietotu uzdevumu uz augšu vai uz leju, izmantojiet bultiņas tam blakus vai tālrunī atveriet uzdevuma izvēlni.",
+      "Epiks nevar atrasties citā epikā. Neveiksmīgam, atceltam vai arhivētam epikam nevar pievienot uzdevumus."
     ]
   },
   "dependencies": {
     "title": "Atkarības",
     "text": [
-      "Atkarība norāda, ka uzdevums gaida citu uzdevumu. Uzdevums var būt atkarīgs no vairākiem citiem, un vairāki var būt atkarīgi no tā, arī starp jūsu komandas projektiem."
+      "Atkarība norāda, ka uzdevums gaida citu uzdevumu. Uzdevums var būt atkarīgs no vairākiem citiem, un vairāki var būt atkarīgi no tā, arī starp jūsu komandas projektiem.",
+      "Meklēšanas rezultātos redzams, kurā dēļa kolonnā ir katrs uzdevums. Ja uzdevums nav nevienā kolonnā, redzams tā statuss. Ja neizdodas pievienot atkarību, meklēšanas logs paliek atvērts un tajā redzams iemesls."
     ],
     "steps": [
       "Atveriet uzdevumu un atrodiet <strong>Depends on</strong>.",
-      "Izvēlieties <strong>Add dependency</strong>, meklējiet pēc nosaukuma vai numura un izvēlieties uzdevumu. Atkārtojiet katram.",
+      "Izvēlieties <strong>Add dependency</strong>, meklējiet pēc nosaukuma vai numura un izvēlieties uzdevumu. Atkārtojiet katram. Ja meklēšana neizdodas, mēģiniet vēlreiz. Teksts nav jāievada no jauna.",
       "Lai atkarību noņemtu, blakus tai izvēlieties <strong>Remove</strong> (tālrunī – krustiņu)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etiķetes",
     "text": [
-      "Etiķetes ir tagi uzdevumu kārtošanai: veikals, klients, komanda. Tās pieder dēlim. Pievienojiet tās no uzdevuma vai sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Etiķetes</strong> ar <strong>Jauna etiķete</strong>, kur katru var pārdēvēt, pārkrāsot vai dzēst."
+      "Etiķetes ir tagi uzdevumu kārtošanai: veikals, klients, komanda. Tās pieder dēlim. Pievienojiet tās no uzdevuma vai sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Etiķetes</strong> ar <strong>Jauna etiķete</strong>, kur katru var pārdēvēt, pārkrāsot vai dzēst. Pirms jaunas etiķetes izveides tīmekļa lietotnē atveriet pieteikumu un ievadiet daļu nosaukuma, lai meklētu dēļa etiķetēs. Ja melnrakstā esoša etiķete vairs nav pieejama, noņemiet to pirms uzdevuma izveides. Tālrunī atveriet pieteikuma etiķetes un ievadiet pirmās etiķetes nosaukumu. Tīmeklī izvēlieties etiķeti vai nospiediet Enter, lai to izveidotu, un ievadiet nākamo nosaukumu. Pārejot uz citu lauku, saraksts tiek aizvērts."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Izvēles laukam pievienojiet variantus. Ieslēdziet <strong>Rādīt kartītē</strong>, lai redzētu vērtību dēlī."
     ],
     "after": [
-      "Lauka veidu pēc tā izveidošanas nevar mainīt; pievienojiet jaunu lauku. Lauka dzēšana noņem tā vērtību no katra projekta uzdevuma."
+      "Lauka veidu pēc tā izveidošanas nevar mainīt; pievienojiet jaunu lauku. Lauka dzēšana noņem tā vērtību no katra projekta uzdevuma. No aprites izņemta opcija joprojām ir redzama pieteikumos, kuros tā saglabāta, līdz to noņemat vai aizstājat."
     ]
   },
   "agents": {

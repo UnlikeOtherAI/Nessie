@@ -25,7 +25,7 @@ internal fun AutoBatchItem(
     val status = item?.get("status")?.text.orEmpty()
     val canEdit = editable && status in EDITABLE
     if (editing && item != null && canEdit) {
-        return AutoBatchItemEditor(session, jobId, item, saver, changed) {
+        return AutoBatchItemEditor(session, jobId, item, saver, work, changed) {
             editing = false
             autoLaunch { query.reload(session) }
         }
@@ -70,16 +70,17 @@ internal fun AutoBatchItem(
  */
 @Composable
 internal fun AutoBatchItemEditor(
-    session: AdminSession, jobId: String, item: AutoValue?, saver: AutoSaver, changed: () -> Unit, close: () -> Unit,
+    session: AdminSession, jobId: String, item: AutoValue?, saver: AutoSaver, work: AutoWork,
+    changed: () -> Unit, close: () -> Unit,
 ) {
-    val editor = remember { AutoItemDraft(session, jobId, item, saver, changed, close) }
+    val editor = remember { AutoItemDraft(session, jobId, item, saver, work, changed, close) }
     editor.Load()
     AutoItems(session.autoLines { editor.items(this) })
 }
 
 private class AutoItemDraft(
     private val session: AdminSession, jobId: String, private val item: AutoValue?, private val saver: AutoSaver,
-    private val changed: () -> Unit, private val close: () -> Unit,
+    private val work: AutoWork, private val changed: () -> Unit, private val close: () -> Unit,
 ) {
     private val given = item?.get("input") ?: AutoValue.NULL
     private var prompt by mutableStateOf(item?.get("prompt")?.text.orEmpty())
@@ -90,7 +91,6 @@ private class AutoItemDraft(
     private val touched = mutableSetOf<String>()
     private val clientKey = Auto.uuid()
     private val earlier = AutoPages()
-    private val work = AutoWork()
     private val base = "/api/v1/tasks/task-sets/" + segment(jobId) + "/items"
 
     /** The input as the API takes it; null while JSON does not parse yet. */
@@ -111,16 +111,17 @@ private class AutoItemDraft(
             else -> null
         }
         field("prompt", adminText("taskSets.item.instructions"), prompt, area = true, error = missing, required = true,
-            limit = 32_000) {
+            disabled = work.busy, limit = 32_000) {
             prompt = it
             edited("prompt", typed = true)
         }
         select("type", adminText("taskSets.item.inputType"), if (json) "json" else "text", listOf(
-            "text" to adminText("taskSets.item.text"), "json" to adminText("taskSets.item.json"))) {
+            "text" to adminText("taskSets.item.text"), "json" to adminText("taskSets.item.json")),
+            disabled = work.busy) {
             json = it == "json"
             edited("input")
         }
-        field("input", adminText("taskSets.item.inputData"), input, area = true, verbatim = json,
+        field("input", adminText("taskSets.item.inputData"), input, area = true, verbatim = json, disabled = work.busy,
             error = if (value == null) adminText("taskSets.item.jsonInvalid") else null) {
             input = it
             edited("input", typed = true)
@@ -131,14 +132,14 @@ private class AutoItemDraft(
         for (id in dependencies) {
             val named = earlier.rows.firstOrNull { it.id == id }?.get("prompt")?.text.orEmpty()
             val title = named.ifEmpty { adminText("taskSets.item.itemId", "id" to id.take(8)) }
-            row("remove-$id", title, menu = listOf(
+            row("remove-$id", title, menu = if (work.busy) emptyList() else listOf(
                 AutoChoice("remove", adminText("taskSets.item.remove"), danger = true) {
                     dependencies = dependencies - id
                     edited("dependencies")
                 }))
         }
-        work.error?.let { notice("failure", it, NessieTone.Danger) }
         if (item == null) {
+            work.error?.let { notice("failure", it, NessieTone.Danger) }
             val label = if (work.busy) adminText("taskSets.item.adding") else adminText("taskSets.item.add")
             button("create", label, primary = true, disabled = work.busy || value == null, run = ::create)
             button("close", adminText("common.cancel"), disabled = work.busy, run = close)
@@ -158,7 +159,7 @@ private class AutoItemDraft(
             if (row["sequence"].count >= before || row.id in dependencies) continue
             val content = Auto.filled(row["sourceLocator"].text) ?: row["prompt"].text.take(80)
             button("add-" + row.id, adminText("taskSets.item.itemSequence", "sequence" to row["sequence"].count,
-                "content" to content)) {
+                "content" to content), disabled = work.busy) {
                 dependencies = dependencies + row.id
                 edited("dependencies")
             }

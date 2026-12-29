@@ -27,7 +27,7 @@
       "V <strong>Projektech</strong> zvolte <strong>Nový projekt</strong>.",
       "Dejte mu <strong>Název</strong>.",
       "Zvolte jeho <strong>Viditelnost</strong>: <strong>Veřejný</strong>, nebo <strong>Chráněný</strong>. Můžete to změnit později.",
-      "Zvolte <strong>Vytvořit projekt</strong>."
+      "Zvolte <strong>Vytvořit projekt</strong>. Během ukládání jsou pole uzamčená. Pokud se uložení nezdaří, můžete zadané údaje upravit a zkusit to znovu."
     ],
     "after": [
       "Nový projekt má jednu nástěnku, <strong>Hlavní nástěnku</strong>, se sloupci K vyřízení, Probíhá, Kontrola a Hotovo, a typy úkolů Chyba, Funkce a Epic. Kterýkoli z nich můžete přejmenovat nebo změnit; viz <boards>Nástěnky a úkoly</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Název, popis a obrázek",
     "text": [
-      "Změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong> pod <strong>Nastavení</strong> → <strong>Obecné</strong>. Nabídka na řádku projektu v <strong>Projekty</strong> otevře stejnou stránku pod názvem <strong>Nastavení projektu</strong>. Změny se ukládají hned, jak je uděláte."
+      "Změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong> pod <strong>Nastavení</strong> → <strong>Obecné</strong>. Nabídka na řádku projektu v <strong>Projekty</strong> otevře stejnou stránku pod názvem <strong>Nastavení projektu</strong>. Změny se ukládají hned, jak je uděláte.",
+      "Na webu volba <strong>Zkusit znovu</strong> znovu odešle pouze dosud neuložené změny projektu."
     ],
     "steps": [
       "Otevřete <strong>Nastavení</strong> → <strong>Obecné</strong> projektu.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Archivujte projekt",
     "steps": [
-      "V <strong>Projektech</strong> otevřete nabídku na řádku projektu.",
+      "V <strong>Projektech</strong> otevřete nabídku na řádku projektu. Projekt mohou archivovat nebo obnovit jen členové projektu a správci organizace.",
       "Zvolte <strong>Archivovat projekt</strong> a pak potvrďte tlačítkem <strong>Archivovat projekt</strong>."
     ],
     "after": [
-      "Archivovaný projekt se přesune do <strong>Archivovaných projektů</strong> na konci seznamu. Vše v něm lze stále číst, ale nikdo to nemůže upravovat ani do něj přidávat dokumenty, nástěnky nebo dashboardy, a jeho dashboardy si drží data, která měly. Chcete-li ho vrátit, otevřete nabídku na jeho řádku tam a zvolte <strong>Obnovit</strong>."
+      "Archivovaný projekt se přesune do <strong>Archivovaných projektů</strong> na konci seznamu. Vše v něm lze stále číst, ale nikdo to nemůže upravovat ani do něj přidávat dokumenty, nástěnky nebo dashboardy, a jeho dashboardy si drží data, která měly. Chcete-li ho vrátit, otevřete nabídku na jeho řádku tam a zvolte <strong>Obnovit</strong>. Jakmile Nessie změnu potvrdí, nemusíte ji opakovat, ani když se seznam projektů nepodaří aktualizovat."
     ]
   },
   "delete": {

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { answer, meOf, sessionOf, settled } from './core-fixtures'
-import { ids, INPUT, SCENE, setUp } from './menu-fixtures'
+import { COPY, ids, INPUT, SCENE, setUp } from './menu-fixtures'
 import { markCurrent, menuRequest, menuRow } from './navigation/menu-model'
 import { menuSlotOf, type MenuSlot } from './navigation/menu-slots'
 import { settingsMenu } from './navigation/menus/admin'
 import { clientsMenu, compareNames } from './navigation/menus/clients'
 import { NO_CLIENTS_DATA } from './navigation/menus/clients-data'
 import { devMenu } from './navigation/menus/dev'
-import { readData, readTotal } from './navigation/read'
+import { readData, ReadRefusedError, readTotal } from './navigation/read'
 
 test('a list is drawn at once and again when its rows arrive', async () => {
   const { menus, messages } = setUp(() => Promise.resolve(['one', 'two']))
@@ -154,6 +154,95 @@ test('one refused read leaves the rest of Clients, and none at all is a failure'
   assert.ok(!paths.includes('/api/v1/comms/overview/stages'))
   const none = Object.assign(() => Promise.reject(new Error('offline')), { total: () => Promise.resolve(0) })
   await assert.rejects(clientsMenu.read(none, INPUT, undefined), /offline/)
+})
+
+test('People opens its page separately from the saved stages disclosure and explains each empty state', async () => {
+  const paths: string[] = []
+  let state = 'not_configured'
+  const { menus, opened, tick } = setUp(async path => {
+    paths.push(path)
+    return path.endsWith('/stages') ? { state, teamId: 'team', stages: [] } : {}
+  }, clientsMenu)
+  const row = (id: string) => menus.drawn('/comms')?.model.entries.find(entry => entry.id === id)
+  const status = () => row('record-stages:status')?.title
+  const words = COPY.clients.stageStatus
+  menus.show(SCENE, ['/comms'])
+  await settled()
+  assert.equal(status(), undefined)
+  paths.length = 0
+  const people = row('contacts:people')
+  menus.press('/comms', people?.commands.find(it => it.role === 'select')?.id ?? '')
+  assert.deepEqual(opened, ['/comms/customers?view=people'])
+  const toggle = people?.commands.find(it => it.role === 'disclosure')?.id ?? ''
+  menus.press('/comms', toggle)
+  assert.equal(row('contacts:people')?.expanded, true)
+  assert.equal(status(), words.loading)
+  await settled()
+  assert.deepEqual(paths, ['/api/v1/comms/overview/stages'])
+  assert.equal(status(), words.notConfigured)
+  assert.equal(row('record-stages:status')?.kind, 'note')
+  assert.ok(row('contacts:forms'))
+  menus.press('/comms', 'fold:contacts')
+  paths.length = 0
+  tick()
+  await settled()
+  assert.ok(!paths.some(path => path.includes('/overview/')))
+  assert.equal(status(), undefined)
+  state = 'needs_team'
+  menus.press('/comms', 'fold:contacts')
+  await settled()
+  assert.equal(status(), words.needsTeam)
+  state = 'ready'
+  tick()
+  await settled()
+  assert.equal(status(), words.empty)
+  menus.press('/comms', toggle)
+  assert.equal(status(), undefined)
+})
+
+test('People offers retry, publishes links ahead of counts, and removes stale links on refusal', async () => {
+  let answer: unknown = { state: 'unavailable' }
+  let finish: (data: unknown) => void = () => undefined
+  const { menus, tick } = setUp(async path => {
+    if (path.endsWith('/lifecycle')) return new Promise(resolve => { finish = resolve })
+    if (!path.endsWith('/stages')) return {}
+    if (answer instanceof Error) throw answer
+    return answer
+  }, clientsMenu)
+  const row = (id: string) => menus.drawn('/comms')?.model.entries.find(entry => entry.id === id)
+  const status = () => row('record-stages:status')
+  const words = COPY.clients.stageStatus
+  menus.show(SCENE, ['/comms'])
+  await settled()
+  menus.press('/comms', 'fold:records')
+  await settled()
+  assert.equal(status()?.title, words.error)
+  const ready = { state: 'ready', teamId: 'team', stages: [{ key: 'trial', label: 'Trial' }] }
+  answer = ready
+  menus.press('/comms', status()?.commands[0]?.id ?? '')
+  await settled()
+  assert.equal(status(), undefined)
+  assert.equal(row('stage:trial')?.commands[0]?.id, 'open:/comms/customers?view=people&stage=trial&team=team')
+  assert.equal(row('stage:trial')?.count, undefined)
+  finish({ ...ready, teamId: 'other', stages: [{ key: 'trial', count: 7 }] })
+  await settled()
+  assert.equal(row('stage:trial')?.count, undefined)
+  tick()
+  await settled()
+  finish({ ...ready, stages: [{ key: 'trial', count: 3 }] })
+  await settled()
+  assert.equal(row('stage:trial')?.count, '3')
+  answer = new ReadRefusedError(503, null)
+  tick()
+  await settled()
+  assert.equal(row('stage:trial')?.title, 'Trial')
+  assert.equal(status()?.title, words.refreshFailed)
+  answer = new ReadRefusedError(403, null)
+  menus.press('/comms', status()?.commands[0]?.id ?? '')
+  await settled()
+  assert.equal(row('stage:trial'), undefined)
+  assert.equal(status()?.title, words.denied)
+  assert.deepEqual(status()?.commands, [])
 })
 
 test('each Clients stage wears its own mark, in its own colour or its tone', () => {

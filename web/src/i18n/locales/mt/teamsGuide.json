@@ -86,7 +86,8 @@
   "calls": {
     "title": "Agħżel fejn jiftħu l-kjamati ta’ tim",
     "text": [
-      "Taħt <strong>Kjamati</strong> fit-tab <strong>Ġenerali</strong> tat-tim, agħżel <strong>Google Meet</strong>, <strong>Jitsi</strong> jew <strong>Microsoft Teams</strong>. Fornitur li ma jkunx issettjat għal Nessie tiegħek ma jistax jintgħażel. Ara <calls>Kjamati</calls>."
+      "Taħt <strong>Kjamati</strong> fit-tab <strong>Ġenerali</strong> tat-tim, agħżel <strong>Google Meet</strong>, <strong>Jitsi</strong> jew <strong>Microsoft Teams</strong>. Fornitur li ma jkunx issettjat għal Nessie tiegħek ma jistax jintgħażel. Ara <calls>Kjamati</calls>.",
+      "Jekk is-servizz issejvjat ma jkunx disponibbli, agħżel servizz disponibbli qabel is-sejħa li jmiss."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Sigrieti</strong>: <strong>Ċwievet disponibbli</strong>."
     ],
     "after": [
-      "Ringiela griża tgħid min jista’ jiftaħ dak is-setting."
+      "Ringiela griża tgħid min jista’ jiftaħ dak is-setting. Żona tal-ħin tiftaħ il-profil tal-organizzazzjoni, fejn tara ż-żoni tal-ħin prestabbiliti għall-organizzazzjoni u għat-tim attwali."
     ]
   },
   "profile": {

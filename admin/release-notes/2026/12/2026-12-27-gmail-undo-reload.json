@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Reopen a Gmail draft after Undo send",
+  "changes": [
+    "On the web, if Gmail confirms Undo but the draft won’t load, Retry fetches the current message and attachments. It won’t repeat Undo or send the email."
+  ]
+}

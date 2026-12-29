@@ -56,44 +56,48 @@
   "write": {
     "title": "Kirjoita viestejä ja reagoi niihin",
     "steps": [
-      "Avaa kanava ja kirjoita viestikenttään.",
+      "Avaa kanava ja kirjoita viestikenttään. Jos viesti on liian pitkä, voit säilyttää siitä vain merkkirajaan mahtuvan osan. Tarkista viesti ennen lähettämistä.",
       "Lähetä painamalla Enter tai painamalla <strong>Lähetä viesti</strong>. Shift ja Enter yhdessä aloittavat uuden rivin."
     ],
     "items": [
-      "<strong>Mainitse joku.</strong> Kirjoita @ ja valitse henkilö tai agentti. Siirry luettelossa nuolilla ylös ja alas, valitse Enter- tai Sarkain-näppäimellä ja sulje Escape-näppäimellä. Katso <mention>mitä tapahtuu, kun he eivät ole kanavassa</mention>.",
+      "<strong>Mainitse joku.</strong> Kirjoita @ ja valitse henkilö tai agentti. Siirry luettelossa nuolilla ylös ja alas, valitse Enter- tai Sarkain-näppäimellä ja sulje Escape-näppäimellä. Katso <mention>mitä tapahtuu, kun he eivät ole kanavassa</mention>. Heti viestin lähettämisen jälkeen voit kirjoittaa @ ja valita, kenet mainitset seuraavassa viestissä. Verkossa valitsemasi maininnat säilyvät luonnoksessa, vaikka lataat sivun uudelleen.",
       "<strong>Mainitse kanava.</strong> Kirjoita # ja valitse kanava.",
-      "<strong>Lisää tiedostoja.</strong> Paina <strong>Liitä tiedostot</strong>, vedä tiedostot keskusteluun tai liitä kuvakaappaus.",
-      "<strong>Reagoi.</strong> Paina viestissä <strong>Lisää emoji-reaktio</strong>. Paina viestin alla olevaa reaktiota lisätäksesi oman tai poistaaksesi sen."
+      "<strong>Lisää tiedostoja.</strong> Paina <strong>Liitä tiedostot</strong>, vedä tiedostot keskusteluun tai liitä kuvakaappaus. Verkkosovelluksessa voit lähettää liittämäsi pitkän tekstin tiedostona. Aiemmin kirjoittamasi teksti jää viestikenttään. Voit perua tiedoston lähettämisen, kun sitä ladataan palvelimelle. Jos keskustelu muuttuu vain luku -tilaan latauksen aikana, tiedostoa ei lähetetä.",
+      "<strong>Reagoi.</strong> Paina viestissä <strong>Lisää emoji-reaktio</strong>. Paina viestin alla olevaa reaktiota lisätäksesi oman tai poistaaksesi sen. Jos sinulla on keskusteluun vain lukuoikeus, näet reaktioiden määrän, mutta et voi lisätä tai poistaa omaa reaktiotasi."
     ],
     "after": [
-      "Jos mainitsemasi agentti ei ole kanavassa, se ei vastaa ennen kuin se lisätään. Nessie tarjoutuu lisäämään sen ja vastaamaan."
+      "Jos mainitsemasi agentti ei ole kanavassa, se ei vastaa ennen kuin se lisätään. Nessie tarjoutuu lisäämään sen ja vastaamaan. Avaa verkossa saman agentin paneeli uudelleen samassa keskustelussa, jos haluat viimeistellä luonnoksen tai yrittää lähettää viestin uudelleen. Kun Nessie lisää agentin nimen, samannimiset henkilöt eivät saa ilmoitusta. Jos mainitset useita agentteja, lisää ne yksi kerrallaan."
     ]
   },
   "change": {
     "title": "Muokkaa tai poista viesti",
     "text": [
-      "Vie hiiri viestin päälle nähdäksesi sen toiminnot, tai avaa sen valikko kosketusnäytöllä. Voit myös <strong>Kopioi viesti</strong>, <strong>Kopioi linkki viestiin</strong> ja, jos olet jäsen, <strong>Merkitse lukemattomaksi</strong>."
+      "Vie hiiri viestin päälle nähdäksesi sen toiminnot, tai avaa sen valikko kosketusnäytöllä. Voit myös <strong>Kopioi viesti</strong>, <strong>Kopioi linkki viestiin</strong> ja, jos olet jäsen, <strong>Merkitse lukemattomaksi</strong>.",
+      "Jos merkitset viestin lukemattomaksi, se pysyy lukemattomana, kun avoinna olevaan keskusteluun saapuu uusia viestejä.",
+      "Viestilinkki avaa keskustelun ja korostaa viestin. Jos avaat latauksen aikana toisen linkin, Nessie vie sinut viimeksi valitsemaasi viestiin."
     ],
     "steps": [
       "Omasta viestistäsi paina <strong>Muokkaa viestiä</strong>.",
-      "Muuta teksti ja paina <strong>Tallenna</strong>. Viesti merkitään muokatuksi."
+      "Muuta teksti ja paina <strong>Tallenna</strong>. Viesti merkitään muokatuksi. Verkossa muokkain jää auki, jos tallennus epäonnistuu. Tallennuksen aikana kirjoittamasi teksti säilyy luonnoksessa."
     ],
     "after": [
       "Poistaaksesi oman viestisi paina <strong>Poista viesti</strong> ja vahvista painamalla <strong>Poista</strong>. Tätä ei voi perua, ja keskustelu näyttää, että viesti on poistettu.",
-      "Vahvistusta vaativia ilmoituksia, agenttikorttien vastauksia ja tutkimuskortteja ei voi muokata. Vain vain luku -kanavassa ainoastaan ilmoituksia saavat julkaista voivat muokata tai poistaa niitä."
+      "Vahvistusta vaativia ilmoituksia, agenttikorttien vastauksia ja tutkimuskortteja ei voi muokata. Vain vain luku -kanavassa ainoastaan ilmoituksia saavat julkaista voivat muokata tai poistaa niitä.",
+      "Jos menetät oikeuden lähettää viestejä, et voi tallentaa muutoksia ja avoin poiston vahvistusikkuna sulkeutuu."
     ]
   },
   "threads": {
     "title": "Vastaa ketjussa",
     "steps": [
       "Paina viestissä <strong>Vastaa ketjuun</strong>. Ikkuna <strong>Ketju</strong> avautuu.",
-      "Kirjoita vastauksesi. Jos haluat näyttää sen myös kanavassa, valitse ruutu <strong>Lähetä myös</strong> ja kanavan nimi.",
-      "Lähetä vastaus. Ensimmäisen viestin alla oleva palkki näyttää, montako vastausta on ja milloin viimeisin tuli."
+      "Kirjoita vastauksesi. Jos haluat näyttää sen myös kanavassa, valitse ruutu <strong>Lähetä myös</strong> ja kanavan nimi. Valinta tallentuu luonnokseen ja poistuu, kun vastaus on lähetetty.",
+      "Lähetä vastaus. Ensimmäisen viestin alla oleva palkki näyttää, montako vastausta on ja milloin viimeisin tuli. Jos toimitusta ei ole vahvistettu, yritä lähettää vastaus uudelleen samoille vastaanottajille. Verkkoversiossa viivästynyt toimitusvahvistus ei poista seuraavaa luonnostasi eikä avaa sulkemaasi keskustelua uudelleen."
     ],
     "items": [
       "Seuraat ketjua, kun kirjoitat sen ensimmäisen viestin, vastaat siihen tai sinut mainitaan siinä.",
-      "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>.",
-      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin.",
+      "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>. Jos ketju ei lataudu, voit yrittää uudelleen poistumatta sivulta. Avaa koko viestiketju painamalla aiempien vastausten määrää. Jos luet kaikki vastaukset toisella laitteella, lukemattomien viestiketjujen luettelo tyhjenee iOS:ssä ja Androidissa päivityksen yhteydessä.",
+      "Jos näet viestiketjut mutta kanavien lataaminen epäonnistui, valitse luettelon yläpuolelta Yritä uudelleen. Vastauskentät tulevat taas näkyviin siellä, missä saat vastata.",
+      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin. Voit vastata tiketin työketjussa, jos sinulla on oikeus muokata taulua, jolla tiketti on.",
       "Aloita projektin julkisella kanavalla uusi viestiketju, kun haluat päivittää keskusteluun liittymätöntä tehtävää. Vastaa alkuperäisessä ketjussa, jos agentti tarvitsee aiempia vastauksia, joiden lukeminen edellyttää pääsyä Dev-osioon."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Lähetä yksityisviesti",
     "steps": [
       "Paina <strong>Luo</strong> ja valitse <strong>Viesti</strong>. Sivu <strong>Uusi viesti</strong> avautuu.",
-      "Hae kentästä <strong>Vastaanottaja</strong> ihmisiä tai agentteja ja valitse heidät.",
+      "Hae kentästä <strong>Vastaanottaja</strong> ihmisiä tai agentteja ja valitse heidät. Verkkoversiossa puuttuvasta vastaanottajasta kertova ilmoitus katoaa heti, kun valitset vastaanottajan. Luonnoksesi säilyy. Jos osumia ei löydy, kokeile kirjoittaa vain osa nimestä.",
       "Kirjoita viestisi ja lähetä se. Keskustelu näkyy kohdassa <strong>Yksityisviestit</strong>."
     ],
     "items": [
-      "Valitse yksi henkilö kahdenkeskistä keskustelua varten, useita ihmisiä ryhmää varten tai ei ketään muistiinpanoa itsellesi varten.",
+      "Siirry verkossa ehdotuksen kohdalle sarkainnäppäimellä ja valitse se Enterillä. Jatka hakua palaamalla vastaanottajakenttään. Jos näppäimistö ehdottaa merkkejä, vahvista ensin merkki. Valitse vastaanottaja painamalla Enteriä uudelleen.",
+      "Kun valitset agentin @-valikosta, et samalla merkitse samannimistä henkilöä.",
+      "Jos keskustelu ei avaudu ennen lähetystä, voit edelleen muokata viestiä ja vaihtaa vastaanottajia. Jos vastaanottajaluettelo ei lataudu, voit yrittää uudelleen menettämättä luonnosta.",
+      "Jos lähetyksestä ei tule vahvistusta, avaa <strong>Uusi viesti</strong> uudelleen samalla laitteella ja yritä uudelleen. Vastaanottajat pysyvät samoina.",
+      "Valitse kahdenkeskiseen keskusteluun yksi henkilö, ryhmään useita tai itsellesi osoitettuun muistiinpanoon oma nimesi. Verkkoversiossa voit lyhentää pitkää luonnosta ennen vastaanottajan valintaa.",
       "Yksityisviestin ihmiset pysyvät samoina. Jos haluat tuoda mukaan lisää ihmisiä, aloita kanava.",
-      "Organisaation omistaja tai ylläpitäjä voi aloittaa keskustelun, jossa agentit ovat muiden ihmisten kanssa. Kuka tahansa voi kirjoittaa kahdenkeskisesti jaetulle agentille, jota hän voi käyttää, tai omalle avustajalleen.",
+      "Organisaation omistaja tai ylläpitäjä voi aloittaa keskustelun, jossa agentit ovat muiden ihmisten kanssa. Kuka tahansa voi kirjoittaa kahdenkeskisesti jaetulle agentille, jota hän voi käyttää, tai omalle avustajalleen. Jos agentin nimi muuttuu, näet uuden nimen kahdenkeskisessä keskustelussa ja sen tiedoissa. Valitsemasi otsikot säilyvät.",
       "Yksityisviestin <strong>Tiedot</strong>-osiossa on <strong>Yleiset</strong>, <strong>Ihmiset</strong> ja <strong>Ilmoitukset</strong>. Jos haluat antaa sille toisen nimen, katso <agentChat>työskentely agenttien kanssa</agentChat>."
     ]
   },
   "settings": {
     "title": "Muuta kanavan asetuksia",
     "text": [
-      "Paina kanavan yläpalkista <strong>Tiedot</strong>. Minkä tahansa kanavan jäsen voi muuttaa sen asetuksia, ja niin voi organisaation omistaja tai ylläpitäjä. Muut voivat lukea ne. Muutokset tallentuvat heti, kun teet ne."
+      "Paina kanavan yläpalkista <strong>Tiedot</strong>. Minkä tahansa kanavan jäsen voi muuttaa sen asetuksia, ja niin voi organisaation omistaja tai ylläpitäjä. Muut voivat lukea ne. Verkossa muutokset tallentuvat automaattisesti. Jos teksti tai valinta ei tallennu, paina Yritä uudelleen. Napauta mobiilisovelluksessa tekstin muokkaamisen jälkeen Tallenna."
     ],
     "steps": [
       "Avaa <strong>Tiedot</strong> ja pysy kohdassa <strong>Yleiset</strong>.",
-      "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan."
+      "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan. Verkkoversiossa muiden tekemät muutokset näkyvät kentissä, joita et ole muokannut."
     ],
     "items": [
-      "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon.",
+      "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon. Jos luettelo ei lataudu, yritä uudelleen. Hakusanasi säilyy.",
       "<strong>Agentit.</strong> Organisaation omistaja tai ylläpitäjä lisää ja poistaa agentteja. Jäsenet voivat käyttää kohtaa <strong>Lisää avustajani</strong>. Yksityinen agentti ei voi liittyä jaettuun kanavaan, eikä vain luku -kanavaan voi lisätä agentteja.",
       "<strong>Ilmoitukset.</strong> Jäsenet voivat painaa <strong>Mykistä tämä keskustelu</strong>. Laitteesi pysyvät sen jälkeen hiljaa uusille viesteille, ja maininnat sinusta tulevat silti hälytyksiisi. Katso <mute>mykistä keskustelu</mute>.",
       "<strong>Webhookit.</strong> Anna toisen järjestelmän lähettää viestejä kanavaan. Katso <webhooks>kanavan webhookit</webhooks>."
@@ -141,10 +149,10 @@
       "Kirjoita ilmoitus, valitse ruutu <strong>Vaatii vahvistuksen</strong> ja lähetä se."
     ],
     "items": [
-      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän viestistä jokaiselle kanavan tiimin aktiiviselle henkilölle, paitsi vierailijoille ja kirjoittajalle. Kanavan mykistäminen ei poista niitä käytöstä, ja kanavan on pysyttävä julkisena.",
-      "Lukijat painavat <strong>Kuittaa</strong>. Vastaukset on kytketty pois ilmoituksesta, joka vaatii vahvistuksen.",
+      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän viestistä jokaiselle kanavan tiimin aktiiviselle henkilölle, paitsi vierailijoille ja kirjoittajalle. Kanavan mykistäminen ei poista niitä käytöstä, ja kanavan on pysyttävä julkisena. Poista ensin pakolliset tiedotteet käytöstä, jos haluat suojata kanavan. Kanavalla ei saa olla vahvistusta vaativia tiedotteita.",
+      "Lukijat painavat <strong>Kuittaa</strong>. Vastaukset on kytketty pois ilmoituksesta, joka vaatii vahvistuksen. Jos vahvistuksen tila ei lataudu, yritä uudelleen suoraan ilmoituksessa.",
       "Kirjoittaja ja muut ilmoitusten ylläpitäjät voivat painaa <strong>Näytä vahvistukset</strong>, nähdäkseen, ketkä ovat kuitanneet, ketkä ovat nähneet ilmoituksen vahvistamatta ja ketkä eivät ole nähneet sitä.",
-      "Ilmoituksen julkaissut ylläpitäjä voi painaa <strong>Muistuta vahvistamattomia</strong>."
+      "Ilmoituksen julkaissut ylläpitäjä voi painaa <strong>Muistuta vahvistamattomia</strong>. Vain lähetysjonossa olevat muistutukset lasketaan odottaviksi."
     ],
     "after": [
       "Luettelo ihmisistä, joita pyydetään vahvistamaan, lukitaan julkaisun yhteydessä, eikä se sisällä sinua. Jaetulla kanavalla luettelo on organisaatio; projektikanavalla tiimi. Heidän ei tarvitse liittyä kanavaan."
@@ -161,7 +169,7 @@
       "Valitse <strong>Miten agentit vastaavat</strong>.",
       "Ota käyttöön <strong>Käytä Jevia tässä kanavassa</strong>. Jev auttaa agentteja valitsemaan, milloin vastata, kuitata viesti tai tehdä seurantatyötä.",
       "Kirjoita olennainen kohtaan <strong>Kanavan ohjeistus</strong>.",
-      "Aseta <strong>Vähimmäisvarmuus (%)</strong>. Sen alapuolella Nessie ei tee automaattisia toimia, vaikka sinun osoittamasi agentti voi silti vastata."
+      "Aseta <strong>Vähimmäisvarmuus (%)</strong>. Sen alapuolella Nessie ei tee automaattisia toimia, vaikka sinun osoittamasi agentti voi silti vastata. Jos kentän arvo on verkkoversiossa virheellinen, Nessie säilyttää tallennetut asetukset, kunnes korjaat arvon."
     ],
     "items": [
       "<strong>Kuittaukset.</strong> Valitse <strong>Reaktio</strong> ja kuvaa kohdassa <strong>Milloin sitä käytetään</strong>. <strong>Lisää reaktio</strong> lisää toisen, enintään 16.",
@@ -169,7 +177,7 @@
       "Aseta jokaiselle lopputulokselle <strong>Seuraava toimi</strong> arvoon <strong>Ei enää työtä</strong> tai pyydä agenttia, ja kuvaa <strong>Työ agentille</strong>. Vähintään yhden jokaisen päätöksen lopputuloksen pitää tehdä ei mitään. Kanavassa on oltava agentti, ennen kuin voit pyytää sitä."
     ],
     "after": [
-      "Asetukset tallentuvat, kun muutat niitä. Jevin kytkeminen pois säilyttää valintasi myöhempää käyttöä varten. Seurantatyö toimii sen henkilön oikeuksilla, joka tallensi asetukset viimeksi, hyväksynnät ovat voimassa edelleen, ja työ pysähtyy, jos tuo henkilö menettää pääsyn. Henkilökohtainen avustajasi voi myös lukea ja muuttaa näitä asetuksia puolestasi."
+      "Verkkoversiossa muutokset tallentuvat automaattisesti. Kirjoita mobiilisovelluksessa ensin ohjeet ja napauta muokkauksen jälkeen Tallenna. Jevin kytkeminen pois säilyttää valintasi myöhempää käyttöä varten. Seurantatyö toimii sen henkilön oikeuksilla, joka tallensi asetukset viimeksi, hyväksynnät ovat voimassa edelleen, ja työ pysähtyy, jos tuo henkilö menettää pääsyn. Henkilökohtainen avustajasi voi myös lukea ja muuttaa näitä asetuksia puolestasi."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Paina yläpalkista <strong>Hae viestejä</strong>.",
       "Kirjoita kenttään <strong>Hae viestejä tästä kanavasta</strong>. Jokainen tulos näyttää kirjoittajan, ajan ja osan viestistä.",
-      "Paina tulosta siirtyäksesi siihen. Sulje haku painamalla Escape."
+      "Valitse hakutulos, niin viesti avautuu omassa keskustelussaan tai vastausketjussaan. Jos haku epäonnistuu, yritä uudelleen. Sulje haku painamalla Esc. Jos vaihdat välilehteä verkossa hakutuloksen latautuessa, tulos ei avaudu. Avaa se valitsemalla se uudelleen."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Poistaaksesi sen takaisin paina <strong>Poista Tähdityistä</strong>."
     ],
     "after": [
-      "Tähdet kuuluvat sinulle ja tiimille, jossa olet."
+      "Tähdet kuuluvat sinulle ja tiimille, jossa olet. Voit poistaa tähden keskustelun otsikkoriviltä, vaikka olisit lisännyt sen valikosta tai toisella laitteella. Ryhmäkeskustelulla on oma tähtensä. Jos muutoksen tallentaminen iPhonessa tai iPadissa epäonnistuu, sulje ilmoitus ja yritä uudelleen samassa keskustelussa. Verkkoversiossa voit avata Saapuneet-kansion, kun Nessie poistaa tähden yksityiskeskustelusta."
     ]
   },
   "reminders": {

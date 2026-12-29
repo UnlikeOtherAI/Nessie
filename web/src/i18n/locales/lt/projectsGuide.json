@@ -27,7 +27,7 @@
       "Skiltyje <strong>Projektai</strong> pasirinkite <strong>Naujas projektas</strong>.",
       "Suteikite <strong>Pavadinimą</strong>.",
       "Pasirinkite jo <strong>Matomumą</strong>: <strong>Viešas</strong> arba <strong>Apsaugotas</strong>. Tai galite pakeisti vėliau.",
-      "Pasirinkite <strong>Sukurti projektą</strong>."
+      "Pasirinkite <strong>Sukurti projektą</strong>. Įrašant duomenis laukai užrakinami. Jei įrašyti nepavyksta, galite pakeisti įvestus duomenis ir bandyti dar kartą."
     ],
     "after": [
       "Naujas projektas turi vieną lentą, <strong>Pagrindinę lentą</strong>, su stulpeliais Atlikti, Vykdoma, Peržiūra ir Atlikta, bei užduočių tipais Klaida, Funkcija ir Epas. Pervadinkite ar pakeiskite bet kurį iš jų; žr. <boards>Lentos ir užduotys</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Pavadinimas, aprašymas ir paveikslėlis",
     "text": [
-      "Projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ar <strong>Projekto paveikslėlį</strong> keiskite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Meniu projekto eilutėje <strong>Projektai</strong> atveria tą patį puslapį su <strong>Projekto nustatymai</strong>. Pakeitimai išsaugomi, kai juos darote."
+      "Projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ar <strong>Projekto paveikslėlį</strong> keiskite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Meniu projekto eilutėje <strong>Projektai</strong> atveria tą patį puslapį su <strong>Projekto nustatymai</strong>. Pakeitimai išsaugomi, kai juos darote.",
+      "Internetinėje versijoje pasirinkus <strong>Bandyti dar kartą</strong> iš naujo siunčiami tik dar neįrašyti projekto pakeitimai."
     ],
     "steps": [
       "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Archyvuokite projektą",
     "steps": [
-      "Skiltyje <strong>Projektai</strong> atidarykite meniu projekto eilutėje.",
+      "Skiltyje <strong>Projektai</strong> atidarykite meniu projekto eilutėje. Tik projekto nariai ir organizacijos administratoriai gali archyvuoti arba atkurti projektą.",
       "Pasirinkite <strong>Archyvuoti projektą</strong>, tada patvirtinkite su <strong>Archyvuoti projektą</strong>."
     ],
     "after": [
-      "Archyvuotas projektas persikelia į <strong>Archyvuoti projektai</strong> sąrašo apačioje. Viską jame vis dar galima skaityti, bet niekas negali jo redaguoti ar pridėti dokumentų, lentų ar skydelių, o jo skydeliai išlaiko turėtus duomenis. Norėdami jį grąžinti, ten atidarykite meniu jo eilutėje ir pasirinkite <strong>Atkurti</strong>."
+      "Archyvuotas projektas persikelia į <strong>Archyvuoti projektai</strong> sąrašo apačioje. Viską jame vis dar galima skaityti, bet niekas negali jo redaguoti ar pridėti dokumentų, lentų ar skydelių, o jo skydeliai išlaiko turėtus duomenis. Norėdami jį grąžinti, ten atidarykite meniu jo eilutėje ir pasirinkite <strong>Atkurti</strong>. Kai „Nessie“ patvirtina pakeitimą, jo kartoti nereikia, net jei projektų sąrašo atnaujinti nepavyksta."
     ]
   },
   "delete": {

@@ -10,7 +10,8 @@
       "Iftaħ <strong>Dev</strong> fil-sidebar prinċipali, taħt <strong>Proġetti</strong>. Jinfetaħ fuq <strong>Xogħol</strong>.",
       "Il-menu ta’ Dev għandu seba’ paġni, <strong>Xogħol</strong>, <strong>Magni</strong>, <strong>Sessjonijiet</strong>, <strong>Builderella</strong>, <strong>CI li qed tfalli</strong>, <strong>DeepTest</strong> u <strong>Preferenzi tal-mudelli</strong>, imbagħad <strong>Qed jistenna lilek</strong> u <strong>Tickets li qed issir</strong> b’ringiela waħda għal kull ticket. Is-sessjonijiet tiegħek tat-T3 Code jinsabu taħt <strong>T3 Sessions</strong> warajhom; ikklikkja fuqu biex tiftaħ jew tagħlaq il-lista.",
       "Fuq iOS u Android, iftaħ Dev u agħfas <strong>Sessjonijiet</strong>, taħt <strong>Magni</strong>. Il-lista u kull sessjoni jidhru bħal f’T3 Code. Fittex jew iffiltra skont il-kompjuter jew il-proġett, u żerżaq ringiela jew żommha magħfusa biex torganizzaha. F’sessjoni, ix-xogħol lest jintewa f’linja waħda u s-sejħiet tal-għodod jibqgħu moħbija sakemm tagħfashom. Agħfas il-mudell taħt il-messaġġ biex tibdlu, timmarka l-favoriti jew tissettja l-għażliet tiegħu. Il-favoriti u l-għażliet jeħtieġu l-aħħar Nessie Computer. Waqt li l-aġent ikun qed jaħdem, Ibgħat jiggwidah. Żomm Ibgħat magħfus biex tpoġġi l-messaġġ fil-kju għad-dawra li jmiss.",
-      "Il-paġna ta’ magna tinfetaħ mir-ringiela tagħha f’<strong>Magni</strong>. Għandha t-tabs <strong>Monitoraġġ</strong>, <strong>Sessjonijiet tal-kompjuters</strong> u <strong>Disponibbiltà</strong>, u <strong>Ippawża x-xogħol kollu</strong> fuq nett. <strong>Monitoraġġ</strong> juri fi grafika l-użu tal-proċessur u tal-grafika matul l-aħħar 60 sekonda; fl-apps tal-mowbajl u t-tablet, miss il-grafika biex taqra mument partikolari."
+      "Il-paġna ta’ magna tinfetaħ mir-ringiela tagħha f’<strong>Magni</strong>. Għandha t-tabs <strong>Monitoraġġ</strong>, <strong>Sessjonijiet tal-kompjuters</strong> u <strong>Disponibbiltà</strong>, u <strong>Ippawża x-xogħol kollu</strong> fuq nett. <strong>Monitoraġġ</strong> juri fi grafika l-użu tal-proċessur u tal-grafika matul l-aħħar 60 sekonda; fl-apps tal-mowbajl u t-tablet, miss il-grafika biex taqra mument partikolari.",
+      "Jekk link għal kompjuter ma taħdimx, erġa’ lura għal-lista tal-magni u agħżel il-kompjuter minn hemm."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "F’Dev, iftaħ is-sessjoni lokali tiegħek ta’ T3 Code biex taqra messaġġi preċedenti, tibgħat istruzzjonijiet jew twaqqaf l-eżekuzzjoni. M’għandekx bżonn terġa’ tidħol. Skrollja ’l fuq f’sessjoni ta’ T3 Code biex il-messaġġi l-antiki jitgħabbew awtomatikament.",
       "<strong>Thread li Nessie jibda għal biljett huwa thread normali ta’ T3 Code.</strong> Jidher fl-apps ta’ T3 Code stess ħdejn it-threads l-oħra tal-iżviluppatur, u jissemma għall-proġett u x-xogħol, pereżempju <strong>Sit web: Irranġa l-formola tad-dħul</strong>. Thread wieħed jagħmel il-biljett kollu: il-kodiċi, it-testijiet u r-reviżjoni tal-bidla. Il-biljett juri l-fergħa tax-xogħol u l-mudell li ntuża fl-aħħar eżekuzzjoni. Jekk tinqata’ l-konnessjoni, kompli bl-istess sessjoni. Kull darba li jintbagħtu bidliet tkun meħtieġa reviżjoni ġdida. Sid il-kompjuter japprova kull talba għall-konfigurazzjoni separatament. F’Dev, il-konversazzjonijiet tal-biljetti jistgħu jinqraw biss."
     ],
-    "native": "Dev jelenka s-sessjonijiet T3 Code. Is-sessjonijiet ta’ kodifikazzjoni li Nessie Computer iħaddem hu stess għadhom jaħdmu bħal qabel: iftaħ waħda minnhom mill-biljett tagħha jew mill-konversazzjoni li bdietha.",
+    "native": "Dev jelenka s-sessjonijiet T3 Code. Is-sessjonijiet ta’ kodifikazzjoni li Nessie Computer iħaddem hu stess għadhom jaħdmu bħal qabel: iftaħ waħda minnhom mill-biljett tagħha jew mill-konversazzjoni li bdietha. Jekk is-sessjoni ma tiġġeddidx fuq il-web, agħżel <strong>Erġa’ pprova</strong> qabel twieġeb.",
     "personal": "Iftaħ is-sessjoni personali minn Dev → Xogħol → Sessjonijiet T3. Waqt li tkun għaddejja, poġġi messaġġ fil-kju għad-dawra li jmiss jew idderieġi d-dawra attwali. Jekk il-bidu jinqata’, erġa’ pprova l-istess talba. Offline tista’ taqra l-istorja ssejvjata. Aġġorna l-lista meta terġa’ taqbad il-konnessjoni."
   },
   "work": {
     "title": "Ara liema biljetti qed jiġu żviluppati",
     "intro": "<strong>Xogħol</strong> jelenka l-biljetti li l-aġenti qed jiżviluppaw, bl-ewwel dawk li qed jistennewk.",
     "steps": [
-      "Iftaħ <strong>Dev → Xogħol</strong>. <strong>Għaddej</strong> huwa magħżul. Agħżel <strong>Lest</strong> biex tara l-biljetti li l-iżvilupp tagħhom spiċċa.",
+      "Iftaħ <strong>Dev → Xogħol</strong>. <strong>Għaddej</strong> huwa magħżul. Agħżel <strong>Lest</strong> biex tara l-biljetti li l-iżvilupp tagħhom spiċċa. Tista’ tiftaħ dawn il-biljetti anke meta ma jkun hemm ebda kompjuter imqabbad.",
       "Aqra kull ringiela: iċ-ċavetta, il-proġett u t-titlu tal-biljett; l-<strong>Istadju</strong> tiegħu u, taħtu, għaliex qiegħed hemm; min <strong>Qed jaħdem fuqu</strong>, bl-għadd ta’ sessjonijiet u l-magna; u l-<strong>Pull request</strong> tiegħu bl-istat tal-verifiki.",
       "Ħares lejn <strong>Qed jistennik</strong> fil-menu, jew l-istadju <strong>Qed jistennik</strong> fil-lista. Dawk il-biljetti qed jistennew tweġiba li int biss tista’ tagħti.",
       "Iftaħ ringiela biex tara l-iżvilupp ta’ dak il-biljett."
     ],
-    "allSessions": "Taħt il-lista tal-biljetti, <strong>T3 Sessions</strong> jelenka s-sessjonijiet tiegħek T3 Code minn kull kompjuter li juriehom, bil-kompjuter, il-badge tal-proġett, il-kulur tal-istatus, l-għadd ta’ PR u l-ikona tal-mudell għal kull ringiela. Waqt li kompjuter ikun offline, l-aħħar lista tiegħu tibqa’ hawn.",
+    "allSessions": "Taħt il-lista tal-biljetti, <strong>T3 Sessions</strong> jelenka s-sessjonijiet tiegħek T3 Code minn kull kompjuter li juriehom, bil-kompjuter, il-badge tal-proġett, il-kulur tal-istatus, l-għadd ta’ PR u l-ikona tal-mudell għal kull ringiela. Waqt li kompjuter ikun offline, l-aħħar lista tiegħu tibqa’ hawn. Jekk lista ta’ sessjonijiet ma titgħabbiex fuq il-web, agħżel Erġa’ pprova. Is-sessjonijiet li diġà ttellgħu jibqgħu jidhru. Il-listi ssejvjati tas-sessjonijiet ta’ T3 jibqgħu għall-qari biss sakemm jirnexxi l-aġġornament.",
     "figure": {
       "alt": "Il-paġna Xogħol ta’ Dev: lista ta’ biljetti bl-istadju tagħhom, l-aġent u s-sessjonijiet li qed jaħdmu fuqhom, u l-pull request. Żewġ biljetti fuq nett huma mmarkati Qed jistennik.",
       "caption": "Xogħol jelenka l-biljetti li qed jiġu żviluppati. Il-biljetti li qed jistennewk jiġu l-ewwel."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Issettja meta taħdem magna u kemm",
-    "intro": "Iftaħ il-magna minn <strong>Magni</strong> u agħżel it-tab <strong>Disponibbiltà</strong>. Il-bidliet jiġu salvati hekk kif tagħmilhom.",
+    "intro": "Iftaħ il-magna minn <strong>Magni</strong> u agħżel it-tab <strong>Disponibbiltà</strong>. Il-bidliet jiġu salvati hekk kif tagħmilhom. Jekk is-settings ma jitgħabbewx fuq il-web, agħżel <strong>Erġa’ pprova</strong> fl-istess tab. Tista’ tissejvja settings oħra waqt li tkun għadek iddaħħal il-ħinijiet. Jekk titfi s-sessjonijiet jew il-builds dak il-ħin, tibqa’ l-aħħar skeda li ssejvjajt. Fil-modalità tal-qari biss tara s-settings issejvjati.",
     "steps": [
       "Taħt <strong>X’inhi din il-magna</strong>, agħżel <strong>Kompjuter personali</strong> (ix-xogħol ta’ sidu jiġi l-ewwel) jew <strong>Magna tat-tim</strong> (miżmuma għax-xogħol tat-tim; il-biljetti jmorru hawn l-ewwel).",
       "Taħt <strong>Sessjonijiet ta’ kodifikazzjoni</strong>, <strong>L-aġenti jistgħu jaħdmu fuq biljetti hawn</strong> jixgħel jew jitfi x-xogħol fuq il-biljetti.",
       "Taħt <strong>Meta</strong>, agħżel <strong>Kull ħin</strong>, <strong>F’dawn is-sigħat biss</strong> jew <strong>Mhux f’dawn is-sigħat</strong>, imbagħad immarka l-jiem u ssettja l-ħinijiet ta’ kull jum u ż-<strong>Żona tal-ħin</strong>. Biex tuża kompjuter tax-xogħol bil-lejl u fi tmiem il-ġimgħa, agħżel <strong>Mhux f’dawn is-sigħat</strong> u daħħal il-ħin tax-xogħol tiegħek. Fuq Android, fittex iż-żona tal-ħin skont il-belt.",
-      "Taħt <strong>Kemm f’daqqa</strong>, issettja <strong>Sessjonijiet f’daqqa</strong>: l-akbar għadd ta’ sessjonijiet ta’ kodifikazzjoni li jistgħu jaħdmu flimkien fuq il-magna, inklużi dawk ta’ għajnuna.",
+      "Taħt <strong>Kemm f’daqqa</strong>, issettja <strong>Sessjonijiet f’daqqa</strong>: l-akbar għadd ta’ sessjonijiet ta’ kodifikazzjoni li jistgħu jaħdmu flimkien fuq il-magna, inklużi dawk ta’ għajnuna. Daħħal numru sħiħ minn 1 sa 64. Fil-verżjoni tal-web, is-settings l-oħra jibqgħu jiġu ssejvjati waqt li tikkoreġi dan in-numru.",
       "Fuq kompjuter personali, ixgħel <strong>Islef lit-tim</strong> biex il-biljetti tat-tim ikunu jistgħu jaħdmu fuqu fis-sigħat t’hawn fuq.",
       "Taħt <strong>Builds</strong>, <strong>Il-builds jistgħu jaħdmu fuq din il-magna</strong> u s-sigħat tiegħu stess jiddeċiedu jekk il-builds u t-testijiet tat-tim jistgħux jaħdmu hemm."
     ],
@@ -128,7 +129,7 @@
     "intro": "Uża dan meta magna trid tieqaf issa: għandek bżonnha lura, xi ħaġa sejra ħażin, jew se tiġi ċċaqalqa.",
     "steps": [
       "Iftaħ il-magna minn <strong>Magni</strong>.",
-      "Agħfas <strong>Ippawża x-xogħol kollu</strong> fuq nett u agħżel <strong>Għal siegħa</strong>, <strong>Sa għada fit-08:00</strong> jew <strong>Sakemm inkompli jien</strong>.",
+      "Agħfas <strong>Ippawża x-xogħol kollu</strong> fuq nett u agħżel <strong>Għal siegħa</strong>, <strong>Sa għada fit-08:00</strong> jew <strong>Sakemm inkompli jien</strong>. Pawża ta’ siegħa ddum 60 minuta anki meta jinbidel il-ħin. Għat-08:00 ta’ għada jgħodd il-ħin lokali tat-tagħmir tiegħek.",
       "Il-passi li qed jaħdmu jieqfu. Is-sessjonijiet u l-folders tagħhom jinżammu. Il-paġna tgħid min ippawża l-magna u sa meta, pereżempju “Marta ppawżat ix-xogħol kollu fuq din il-magna sas-7 ta’ Diċ 2026, 11:00.”, il-magna tidher <strong>Ippawżata</strong> f’Magni, u l-biljetti tagħha jidhru <strong>Ippawżati</strong> f’Xogħol.",
       "Biex terġa’ tibda, agħfas <strong>Kompli x-xogħol</strong>. Pawża b’ħin tispiċċa wkoll waħedha."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Agħżel il-mudelli u l-livelli ta’ sforz preferuti għall-aġenti",
-    "intro": "Iftaħ <strong>Dev → Preferenzi tal-mudelli</strong> — jew agħfas <strong>Preferenzi tal-mudelli</strong> fin-naħa ta’ fuq ta’ <strong>Xogħol</strong> jew <strong>Magni</strong> — biex tistabbilixxi liema mudell u sforz jagħżlu l-aġenti tal-iżvilupp tat-tim tiegħek. Il-bidliet jiġu ssejvjati awtomatikament. Qis it-tabella bħala gwida tal-bidu: l-aġenti jistgħu jiddevjaw minnha meta r-riskju tal-kompitu, il-kapaċità jew mudell aktar ġdid disponibbli jirrikjedu dan.",
+    "intro": "Iftaħ <strong>Dev → Preferenzi tal-mudelli</strong> — jew agħfas <strong>Preferenzi tal-mudelli</strong> fin-naħa ta’ fuq ta’ <strong>Xogħol</strong> jew <strong>Magni</strong> — biex tistabbilixxi liema mudell u sforz jagħżlu l-aġenti tal-iżvilupp tat-tim tiegħek. Il-bidliet jiġu ssejvjati awtomatikament. Qis it-tabella bħala gwida tal-bidu: l-aġenti jistgħu jiddevjaw minnha meta r-riskju tal-kompitu, il-kapaċità jew mudell aktar ġdid disponibbli jirrikjedu dan. Jekk il-preferenzi ma jitilgħux, agħżel Erġa’ pprova biex titlobhom mill-ġdid. Fuq il-web tista’ treġġa’ lura t-tħassir ta’ ringiela waqt li tkun qed tiġi ssejvjata l-bidla. Jekk il-bidla ma tiġix issejvjata, agħżel Erġa’ pprova biex tibgħat l-aħħar tibdiliet tiegħek.",
     "steps": [
       "Iċċekkja <strong>Mudelli disponibbli</strong> fuq nett biex tara l-mudelli u l-livelli eżatti ta’ sforz irrappurtati mill-kompjuters konnessi u l-hosts lokali.",
       "Irranġa t-tabella <strong>Prijorità</strong> billi tkaxkar ir-ringieli jew tuża l-buttuni ’l fuq u ’l isfel. Meta żewġ ringieli jaqblu l-istess, tirbaħ dik ta’ fuq.",
@@ -407,17 +408,17 @@
       "Agħżel <strong>Aġġorna</strong> biex terġa’ taqra l-kontrolli."
     ],
     "after": [
-      "L-għażla tar-repożitorji, il-limitu u l-ordni tal-lista jinżammu fuq l-apparat li tuża. Jekk xi riżultati ma setgħux jinqraw, il-paġna tgħid li l-lista tista’ tkun inkompleta u ma tirrapportahomx bħala li għaddew."
+      "L-għażla tar-repożitorji, il-limitu u l-ordni tal-lista jinżammu fuq l-apparat li tuża. Jekk xi riżultati ma setgħux jinqraw, il-paġna tgħid li l-lista tista’ tkun inkompleta u ma tirrapportahomx bħala li għaddew. Jekk it-tfittxija għar-repożitorji tfalli jew tagħti riżultati mhux kompluti, erġa’ pprova mingħajr ma tibdel l-għażliet tiegħek."
     ]
   },
   "t3Permissions": {
     "title": "Approva lil T3 biex jaħdem fuq kompjuter, u importa l-istorja tal-T3",
     "text": [
-      "Dawn il-passi huma għal kompjuters Windows, mit-tab <strong>Sessions</strong> ta’ kompjuter. It-talbiet ġejjin minn Nessie Computer fuq dik il-magna, allura ma jidher xejn sakemm ma joffrix waħda."
+      "Dawn il-passi huma għal kompjuters Windows, mit-tab <strong>Sessions</strong> ta’ kompjuter. It-talbiet ġejjin minn Nessie Computer fuq dik il-magna, allura ma jidher xejn sakemm ma joffrix waħda. Għandek ħames minuti biex tikkonferma u tapprova t-talba. Il-permess jintemm hekk kif tirrevokah, anki jekk id-data oriġinali tal-iskadenza tkun aktar tard."
     ],
     "steps": [
       "Iftaħ il-kompjuter, agħżel <strong>Sessions</strong> u agħżel <strong>Permess tal-eżekuzzjoni T3</strong>.",
-      "Taħt <strong>Ħalli T3 jaħdem fuq dan il-kompjuter</strong>, agħżel <strong>Ara t-talba</strong> fuq talba disponibbli.",
+      "Iftaħ permess biex tara jekk ġiex approvat, skadiex jew ġiex revokat. Agħżel <strong>Agħlaq</strong> biex toħroġ mill-paġna tal-istatus. Għal talba ġdida, agħżel <strong>Ara t-talba</strong>.",
       "Ikkonferma t-talba fid-dialog protett ta’ Nessie Computer fuq il-kompjuter, imbagħad aġġorna l-paġna.",
       "Daħħal il-kodiċi tad-dħul u agħżel <strong>Approva għal dan it-tim</strong>. Il-permess jaħdem sa 24 siegħa. <strong>Irtira l-permess</strong> ittemmu u ma jħassarx ix-xogħol li diġà twettaq.",
       "Biex tiġbed is-sessjonijiet preċedenti tal-T3, is-sid tal-kompjuter jagħżel <strong>Importa l-istorja tal-T3</strong>, imbagħad <strong>Itlob permess</strong> għal sors li l-kompjuter joffri, imbagħad <strong>Ara l-permess</strong> u japprova bil-kodiċi tad-dħul. Wara dan, ibgħat it-talba <strong>Importa l-istorja tal-T3 miżmuma</strong> u ikkonferma fi Nessie Computer."

@@ -24,13 +24,13 @@
     "title": "Qué puede despertar a un agente",
     "items": [
       "<strong>Programación</strong> — una sola vez a una hora fijada, o con una periodicidad como <strong>Días laborables a las 9:00</strong>, en la zona horaria que elijas.",
-      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después</strong>.",
+      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después</strong>. Introduce un número entero de minutos, como mínimo 1. Cuando cambias el intervalo, Nessie vuelve a calcular la hora de la próxima ejecución. Editar la descripción no cambia esa hora.",
       "<strong>Evento</strong> — cuando ocurre algo en Nessie, como un cambio de estado de una tarea, la finalización de un flujo de trabajo, un nuevo comentario en la página de Facebook o en la cuenta de Instagram del equipo, o cuando los destinatarios abren un boletín.",
       "<strong>Webhook</strong>: cuando otro servicio llama a Nessie con la clave propia de este activador. Para datos de personas o servicios en los que no confías, consulta <untrusted>Clasificar entradas no fiables</untrusted>.",
       "<strong>Cambio de ticket</strong>: cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo. Su tarjeta <strong>Ticket</strong> y sus novedades van a una conversación del proyecto: la del propietario, si el agente es privado, o la de la persona que inició el trabajo, si es compartido.",
       "<strong>Cambio de documento</strong> — después de que una persona guarde un documento del proyecto que el agente vigila. El agente revisa el cambio en un hilo.",
       "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar respuesta</strong> o <strong>Responder automáticamente</strong>.",
-      "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
+      "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>. Un activador para todo el equipo usa los permisos del agente en el equipo. Un activador privado usa los tuyos."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Abre la cuenta de correo conectada. En <strong>Acciones de carpetas</strong>, elige uno o varios agentes en <strong>Agentes para la bandeja de entrada</strong>.",
       "Si la bandeja hereda la acción, cada agente seleccionado lee los mensajes nuevos a los que tiene acceso. Una acción configurada explícitamente para la bandeja tiene prioridad. Vacía la lista para restaurar la acción predeterminada del buzón.",
       "El propietario de un buzón privado elige quién lo lee. Los administradores del equipo eligen los lectores de los buzones compartidos.",
-      "Las respuestas automáticas requieren un permiso aparte. Para cambiar el agente que responde al correo privado, detén las respuestas automáticas del activador actual y concede permiso a su sustituto. En Clientes, toma el control de la conversación para responder y reanuda las respuestas para devolvérsela al agente."
+      "Las respuestas automáticas requieren un permiso aparte. Para cambiar el agente que responde al correo privado, detén las respuestas automáticas del activador actual y concede permiso a su sustituto. En Clientes, toma el control de la conversación para responder y reanuda las respuestas para devolvérsela al agente. Si no se puede comprobar el permiso, puedes volver a intentarlo sin cambiarlo."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Ponle un <strong>Nombre del activador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de activador</strong> elige <strong>Programación</strong>.",
       "Comprueba el nombre del agente en la parte superior del formulario y elige el <strong>Canal</strong> donde publica.",
       "En <strong>Modo de programación</strong>, elige <strong>Una sola vez</strong> y una hora en <strong>Ejecutar el</strong>, o <strong>Cron</strong> para una programación periódica.",
-      "Para una programación periódica, elige una opción en <strong>Repeticiones</strong> —<strong>Cada hora</strong>, <strong>Todos los días a las 9:00</strong>, <strong>Días laborables a las 9:00</strong>, <strong>Cada lunes a las 9:00</strong> o <strong>El día 1 de cada mes a las 9:00</strong>— y revisa la <strong>Zona horaria</strong>. <strong>Avanzado</strong> admite cualquier otra temporización. La línea bajo las opciones indica cuándo se ejecuta.",
+      "Para una programación periódica, elige una opción en <strong>Repeticiones</strong> —<strong>Cada hora</strong>, <strong>Todos los días a las 9:00</strong>, <strong>Días laborables a las 9:00</strong>, <strong>Cada lunes a las 9:00</strong> o <strong>El día 1 de cada mes a las 9:00</strong>— y revisa la <strong>Zona horaria</strong>. <strong>Avanzado</strong> admite cualquier otra temporización. La línea bajo las opciones indica cuándo se ejecuta. Si eliges una opción predefinida, se sustituirá el horario personalizado que hayas introducido.",
       "En el caso de una revisión que normalmente no encuentra nada, activa <strong>Agrupar las ejecuciones silenciosas en un mensaje de estado</strong>: una ejecución sin novedades edita su último mensaje en lugar de añadir otro.",
       "Si la programación se repite y elegiste el canal en el que solo estás tú con el agente, recibe ahí una conversación propia, y el formulario indica <strong>Sus actualizaciones aparecerán en una conversación propia.</strong> Si abres el formulario desde la pestaña <strong>Activadores</strong> de una conversación que no sea la principal del agente, también ofrece <strong>Publicar en esta conversación en su lugar</strong>.",
       "Pulsa <strong>Crear activador</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Ejecutar, pausar o corregir un activador",
     "items": [
-      "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del activador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>.",
-      "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un activador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
+      "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del activador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>. Mientras se procesa la solicitud, no puedes volver a pulsar el botón. La página del activador muestra el resultado de tu última acción.",
+      "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un activador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse. Si el canal guardado no está disponible, se mantiene seleccionado hasta que elijas otro.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Finalizadas</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Activadores</strong> de un agente siempre se muestran todos los activadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, usa <strong>Finalizados</strong> para filtrar los activadores terminados a los que tienes acceso.",
       "Eliminar un activador de tareas detiene la automatización y conserva el historial de trabajo. Usa <strong>Pausar</strong> en los demás activadores que tengan historial de entregas. Tras reanudar el activador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al activador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",

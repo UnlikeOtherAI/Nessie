@@ -74,6 +74,7 @@ private func storeLearnedSection(_ item: ChatValue) -> String {
 struct StoreListingHeader: View {
   let session: AdminSession
   let listing: ChatValue
+  var showTrust = true
 
   var body: some View {
     let description = listing["description"].text
@@ -82,7 +83,7 @@ struct StoreListingHeader: View {
         api: session.api, name: listing["name"].text, picture: listing["avatarUrl"].text,
         subtitle: StoreText.joined(
           [listing["role"].text, description.isEmpty ? listing["summary"].text : description], "\n"))
-      NessieListRow(storeDetailTrust(listing), leading: .icon(.check, tone: .info))
+      if showTrust { NessieListRow(storeDetailTrust(listing), leading: .icon(.check, tone: .info)) }
     }
   }
 }
@@ -169,11 +170,12 @@ struct StoreAboutSection: View {
     if hint != .null {
       let tier = hint["tier"].text
       let name = hint["displayName"].text
-      let text = tier.isEmpty
-        ? adminText("agentStore.listing.modelHint", ["model": name])
-        : adminText(
-          "agentStore.listing.modelHintTier",
-          ["model": name, "tier": adminText("modelTiers.tiers." + tier + ".name")])
+      let level = tier.isEmpty ? "" : adminText("modelTiers.tiers." + tier + ".name")
+      let text = listing["publishedAt"].text.isEmpty
+        ? StoreText.joined([name, level])
+        : level.isEmpty
+          ? adminText("agentStore.listing.modelHint", ["model": name])
+          : adminText("agentStore.listing.modelHintTier", ["model": name, "tier": level])
       NessieSection {
         NessieListRow(adminText("agentStore.listing.model"), subtitle: text, subtitleLines: 4)
       }
@@ -236,6 +238,7 @@ struct StoreInsideSection: View {
 /// What was checked, by whom, and what the publisher chose to keep.
 struct StoreChecksSection: View {
   let listing: ChatValue
+  var reviewOutcome: String?
   let showItem: (String, String) -> Void
   let showInstructions: () -> Void
 
@@ -253,13 +256,17 @@ struct StoreChecksSection: View {
         checked.isEmpty ? adminText("agentStore.listing.notChecked")
           : adminText("agentStore.listing.checkedOn", ["date": StoreText.date(checked)]),
         subtitle: lines.joined(separator: "\n"), subtitleLines: 20)
-      NessieListRow(
-        reviewed.isEmpty
-          ? listing["audience"].text == "team"
+      if !reviewed.isEmpty {
+        NessieListRow(adminText("agentStore.listing.reviewedOn", ["date": StoreText.date(reviewed)]), titleLines: 4)
+      } else if listing["audience"].text == "global" {
+        NessieListRow(reviewOutcome ?? adminText("agentStore.trust.pendingFull"), titleLines: 4)
+      } else {
+        NessieListRow(
+          listing["audience"].text == "team"
             ? adminText("agentStore.listing.notReviewedTeam")
-            : adminText("agentStore.listing.notReviewedOrganization")
-          : adminText("agentStore.listing.reviewedOn", ["date": StoreText.date(reviewed)]),
-        titleLines: 4)
+            : adminText("agentStore.listing.notReviewedOrganization"),
+          titleLines: 4)
+      }
     }
     let kept = checks["kept"].items
     if !kept.isEmpty {

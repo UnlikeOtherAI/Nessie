@@ -1,9 +1,9 @@
-import { memo } from 'react'
+import { memo, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { formatCount } from '../present'
-import { CellEditor, type CellCommit } from './CellEditor'
+import { CellEditor, type CellCommit, type CellField } from './CellEditor'
 import { columnType, isNumericType, type GridColumn } from './column-types'
 import { GUTTER_WIDTH, stickyStyle } from './grid-geometry'
 import type { GridCell } from './grid-keys'
@@ -13,10 +13,12 @@ import { cellKey } from '../query/live/live-changes'
 
 /** What a row does with a press; one stable object for every row, so a row redraws only when its own cells change. */
 export type GridRowEvents = {
+  field: RefObject<CellField | null>
   pointerDown: (cell: GridCell, extend: boolean) => void
   doubleClick: (cell: GridCell) => void
   toggle: (cell: GridCell) => void
   check: (row: TableRow) => void
+  changeDraft: (text: string) => void
   commit: (commit: CellCommit) => void
   cancel: () => void
 }
@@ -35,6 +37,7 @@ type GridRowProps = {
   editing: GridEditing | null
   checked: boolean
   canEdit: boolean
+  canSelect: boolean
   locale: string
   yesNo: { yes: string; no: string }
   events: GridRowEvents
@@ -44,8 +47,8 @@ type GridRowProps = {
 
 /** One row: its number (a tick on hover), then each cell, the first fixed while the rest scroll sideways. */
 export const GridRow = memo(({
-  canEdit, checked, columns, cursor, editing, events, flashing, height, index, locale, row, selected, top, widths,
-  yesNo,
+  canEdit, canSelect, checked, columns, cursor, editing, events, flashing, height, index, locale, row, selected, top,
+  widths, yesNo,
 }: GridRowProps) => {
   const { t } = useTranslation('tablesGrid')
   const number = index + 1
@@ -63,7 +66,7 @@ export const GridRow = memo(({
         {canEdit ? (
           <input aria-label={t('selection.row', { number: formatCount(number) })} checked={checked}
             className={`h-4 w-4 accent-[var(--accent)] ${checked ? '' : 'hidden group-hover/row:block focus:block'}`}
-            onChange={() => events.check(row)} type="checkbox" />
+            disabled={!canSelect} onChange={() => events.check(row)} type="checkbox" />
         ) : null}
         {/* Its own layer, without a background, so the number is drawn with greyscale smoothing: on Windows,
             ClearType's colour fringes made thin light digits read as two colours, 1 to 9 and 10 up. */}
@@ -101,9 +104,9 @@ export const GridRow = memo(({
                 value={row.values[column.key]} yesNo={yesNo} />
             </div>
             {isEditing && editing ? (
-              <CellEditor column={column} error={editing.error} initialText={editing.initialText}
+              <CellEditor column={column} error={editing.error} field={events.field} text={editing.text}
                 key={`${row.id}:${column.id}`} label={column.name} onCancel={events.cancel} onCommit={events.commit}
-                pending={editing.pending} />
+                onDraftChange={events.changeDraft} />
             ) : null}
           </div>
         )

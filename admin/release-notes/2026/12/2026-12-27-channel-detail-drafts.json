@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep channel edits while other settings save",
+  "changes": [
+    "On the web, you can retry a failed text edit even after changing another setting. On iOS, refreshing channel details keeps your edits. On Android, the fields stay locked until the save finishes."
+  ]
+}

@@ -186,8 +186,10 @@ const readDirectory = async (
     if (!viewerIsMember && !viewer.isOrganizationAdmin) {
       return { access: 'limited', ...base }
     }
-    const viewerCanWrite = !project.archivedAt && (viewer.isOrganizationAdmin || viewerIsMember)
-    return { access: 'full', ...base, project: mapProjectRecord(project, { viewerCanWrite }), viewerIsMember }
+    return {
+      access: 'full', ...base, viewerIsMember,
+      project: mapProjectRecord(project, { viewerCanManageArchive: true }),
+    }
   })
   return { rows: projects, data }
 }

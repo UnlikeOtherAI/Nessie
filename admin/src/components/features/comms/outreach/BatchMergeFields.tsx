@@ -21,6 +21,8 @@ export const BatchMergeFields = ({ channel, disabled, fields, message, onBlur, o
 }) => {
   const { t } = useTranslation('commsOutreach')
   const template = templates.find((row) => row.id === message.templateId)
+  // Never infer fields from the hidden own wording while the selected template is unavailable.
+  if (message.templateId && !template) return null
   const variants = template ? variantCells(template).filter((cell) => cell.channel === channel)
     .flatMap((cell) => channel !== 'whatsapp' || cell.current.approvalState === 'approved'
       ? [cell.current] : cell.sending ? [cell.sending] : []) : []

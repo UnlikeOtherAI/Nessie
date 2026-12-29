@@ -16,8 +16,9 @@
       "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu. Pyydä avustajaasi etsimään henkilö tiimin ajantasaisesta jäsenluettelosta.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
-      "Omassa agentin keskusteluluettelossasi <strong>Käynnissä</strong> on <strong>Chatit</strong>-osion yläpuolella. Siinä ovat keskustelut, joihin rutiinit ja tikettityö kirjoittavat. Agentin pääkeskustelu on se, jossa on agentin nimi.",
+      "Omassa agentin keskusteluluettelossasi <strong>Käynnissä</strong> on <strong>Chatit</strong>-osion yläpuolella. Siinä ovat keskustelut, joihin rutiinit ja tikettityö kirjoittavat. Agentin pääkeskustelu on se, jossa on agentin nimi. Kun agentin nimi vaihtuu, pääkeskustelussa näkyy uusi nimi. Itse valitsemasi nimet säilyvät. Hae näkyvää nimeä, niin löydät keskustelun Kanavat-kohdasta.",
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
+      "Näet agenttien aiemmat keskustelut avaamalla agentin sivulla kohdan <strong>Lisäasetukset</strong> → <strong>Toiminta</strong> ja valitsemalla <strong>Näytä lisää</strong>. Jos keskustelut eivät lataudu, yritä uudelleen luettelossa.",
       "Kanavalla kirjoita <strong>@</strong> ja agentin nimi.",
       "Jos haluat soittaa agentille, avaa sen keskustelu valitussa tiimissä ja paina soittopainiketta. Puhelun tekstiversion voi tallentaa vain, jos sinulla on oikeus lähettää viestejä keskusteluun.",
       "<strong>Tähditty</strong> näyttää valitun tiimin henkilöt, agentit ja huoneet, joihin sinulla on pääsy.",
@@ -31,7 +32,7 @@
       "Avaa agentti valikosta tai paina sen sivulla <strong>Avaa keskustelu</strong>.",
       "Agentin aloitussivulla on viestikenttä. Kirjoita siihen, mitä tarvitset, kuten kollegalle, ja liitä tiedostoja, jos ne auttavat. Tietokoneella voit alkaa kirjoittaa heti, kun sivu avautuu; puhelimessa kenttä on näytön alareunassa. Napauta iPhonen Safarissa viestikenttää. Näppäimistö avautuu, ja sivun zoomaustaso pysyy ennallaan.",
       "Lähetä viesti aloittaaksesi keskustelun. Aloita uusi keskustelu, kun vaihdat aihetta. Jos haluat jatkaa samassa asiayhteydessä, avaa aiempi keskustelu uudelleen ja mainitse viesti tai tiedosto, jota haluat agentin käyttävän.",
-      "Tai paina kysymystä kohdassa <strong>Kokeile kysyä</strong> lähettääksesi sen ensimmäisenä viestinäsi. Ennen kuin olet puhunut agentille, se tarjoaa yhden kysymyksen; sen jälkeen kolme, jotka on valittu viimeisimmistä keskusteluistasi sen kanssa.",
+      "Tai paina kysymystä kohdassa <strong>Kokeile kysyä</strong> lähettääksesi sen ensimmäisenä viestinäsi. Ennen kuin olet puhunut agentille, se tarjoaa yhden kysymyksen; sen jälkeen kolme, jotka on valittu viimeisimmistä keskusteluistasi sen kanssa. Jos vaihdat verkkoversiossa keskustelua kysymyksen lähetyksen aikana, pysyt valitsemassasi keskustelussa.",
       "Jatkaaksesi aiemmasta aiheesta valitse sen keskustelu luettelosta. <strong>Uusi keskustelu</strong> tässä luettelossa avaa tyhjän keskustelun.",
       "Agentti vastaa keskustelussa. Sen tila näkyy luettelossa jokaisen keskustelun vieressä.",
       "Voit poistua, kun agentti selvittää asiaasi. Vastaus säilyy täällä, vaikka mykistäisit ilmoitukset. Jatka keskustelua tai soita agentille, jos soittopainike on käytettävissä."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Työkalu lähettää POST-pyynnön, jossa on pelkkää tekstiä tai JSONia, kuten <code>{\"text\": \"Deploy finished\"}</code>. Sisältö, jossa ei ole kenttää <code>text</code> tai <code>content</code>, näytetään lähetettynä JSONina.",
-      "<strong>New address</strong> lopettaa vanhan osoitteen toiminnan heti. <strong>Delete</strong> poistaa webhookin ja säilyttää sen lähettämät viestit.",
+      "<strong>New address</strong> lopettaa vanhan osoitteen toiminnan heti. <strong>Delete</strong> poistaa webhookin ja säilyttää sen lähettämät viestit. Nimen vaihtaminen ei muuta osoitetta. Poistamisen jälkeen osoite ja testikomento eivät enää näy.",
       "Kuka tahansa, joka voi muokata kanavaa, voi lisätä enintään kymmenen webhookia. Kanavalla, jolle vain ylläpitäjät kirjoittavat, vain he voivat tehdä sen.",
       "Webhookin viesteissä on merkintä <strong>webhook</strong>, ne eivät mainitse ketään eivätkä käynnistä yhtään agenttia. Agentti, jolta kysytään tällaisesta viestistä, lukee sen työkalulta tulevana tietona, ei koskaan ohjeena."
     ]
@@ -82,7 +83,7 @@
       "Jos haluat muuttaa, mitkä agentit voivat vastata, organisaation omistaja tai ylläpitäjä avaa <strong>Tiedot</strong> → <strong>Agentit</strong>. Suoraviestin henkilöt pysyvät samoina. Aloita kanava, jos haluat tuoda keskusteluun lisää henkilöitä.",
       "Jos olet kanavan jäsen, lisää henkilökohtainen avustajasi valitsemalla <strong>Tiedot</strong> → <strong>Agentit</strong> → <strong>Lisää oma avustajani</strong>. Muut jäsenet voivat kysyä siltä yhteisestä keskustelusta. Yksityiset asiakirjasi pysyvät yksityisinä. Poista avustaja kanavalta valitsemalla sen vierestä <strong>Poista kanavasta</strong>. Jos se tarvitsee uuden valtuutuksen, poista se ja lisää se uudelleen.",
       "Hiljennä vilkas keskustelu avaamalla <strong>Tiedot</strong> → <strong>Ilmoitukset</strong> ja ottamalla käyttöön <strong>Mykistä tämä keskustelu</strong>. Sinulle osoitetut maininnat näkyvät silti ilmoituksissa.",
-      "Anna keskustelulle myöhemmin löytyvä nimi valitsemalla otsikosta <strong>Nimeä uudelleen</strong>. Tämä on käytettävissä keskustelun aloittajalle ja henkilöille, jotka voivat hallita sen kanavaa. Nimeä kanava uudelleen avaamalla <strong>Tiedot</strong> → <strong>Yleiset</strong>."
+      "Anna keskustelulle myöhemmin löytyvä nimi valitsemalla otsikosta <strong>Nimeä uudelleen</strong>. Tämä on käytettävissä keskustelun aloittajalle ja henkilöille, jotka voivat hallita sen kanavaa. Nimeä kanava uudelleen avaamalla <strong>Tiedot</strong> → <strong>Yleiset</strong>. Verkossa voit tallentaa otsikon painamalla Enteriä tai aktivoimalla toisen ohjausobjektin. Jos tallennus epäonnistuu, palaa otsikkoon ja yritä uudelleen. Esc hylkää tallentamattomat muutokset. Kirjoita puhelimessa uusi, enintään 80 merkin pituinen otsikko ja napauta <strong>Tallenna</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Kokouksen siirtäminen kalenterissa ei vaikuta ajastettuihin tarkistuksiin.",
       "Jotkin rutiinit toimivat kuten ennenkin: webhook, jonka asetus on <strong>Epäluotettava syöte</strong>, tapahtuma, joka avaa ketjun jokaista julkaisua, tikettiä tai muuta aihetta varten, ja aikataulu, joka kirjoittaa vain, kun sen keskustelussa on jotain uutta.",
       "Keskustelu näkyy <strong>Käynnissä</strong>-osiossa heti, kun rutiini sanoo jotain ensimmäisen kerran. Ajo, joka ei kirjoita mitään, ei lisää sitä eikä nosta sitä ylemmäs.",
-      "<strong>Käynnissä</strong> näyttää viisi viimeksi aktiivista keskustelua, kukin merkittynä sen mukaan, mikä siihen kirjoittaa, ja pitää avoinna olevan keskustelun näkyvissä. <strong>Näytä lisää</strong> näyttää vanhemmat.",
+      "<strong>Käynnissä</strong> näyttää viisi viimeksi aktiivista keskustelua, kukin merkittynä sen mukaan, mikä siihen kirjoittaa, ja pitää avoinna olevan keskustelun näkyvissä. <strong>Näytä lisää</strong> näyttää vanhemmat. Jos vanhemmat päivitykset eivät lataudu, yritä uudelleen tässä osiossa.",
       "Jos asetit rutiinin itse, keskustelu on nimetty sen mukaan. Muuten nimi kertoo päivitysten lajin, esimerkiksi <strong>Ajastetut päivitykset</strong>; samoin on sähköpostitriggerillä millä tahansa agentilla paitsi henkilökohtaisella avustajallasi sekä postilaatikon sähköpostiasetuksissa määritetyllä säännöllä. Voit nimetä sen uudelleen.",
       "Sano ”kirjoita se tänne”, niin rutiini pysyy chatissa, jossa pyysit sitä; se chatti näkyy silloin <strong>Käynnissä</strong>-osiossa. Jos sanot sen agentin pääkeskustelussa, rutiini pysyy siellä, eikä pääkeskustelu näy <strong>Käynnissä</strong>-osiossa. Kertamuistutus palaa chattiin, jossa pyysit sitä.",
       "Työnkulut, seuratut CRM-tietueet ja uutiskirjeen tilaajia koskevat ilmoitukset toimivat samoin: yksi keskustelu kutakin työnkulkua kohden, yksi kaikille seuraamillesi tietueille ja yksi uutiskirjeen tilaajille.",
-      "Avaa mikä tahansa agentin keskustelu paitsi sen pääkeskustelu ja valitse <strong>Triggerit</strong> nähdäksesi, mikä siihen kirjoittaa. Voit lukea itse asettamasi triggerit; vain organisaation omistaja tai ylläpitäjä voi muuttaa niitä tällä välilehdellä. Jos haluat muuttaa tai pysäyttää ajastuksen, jota pyysit agentilta, pyydä sitä agentilta. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Kirjoittaa tänne myös</strong>, vain lajinsa mukaan, jos et saa lukea sitä."
+      "Avaa mikä tahansa agentin keskustelu paitsi sen pääkeskustelu ja valitse <strong>Triggerit</strong> nähdäksesi, mikä siihen kirjoittaa. Voit lukea itse asettamasi triggerit; vain organisaation omistaja tai ylläpitäjä voi muuttaa niitä tällä välilehdellä. Jos haluat muuttaa tai pysäyttää ajastuksen, jota pyysit agentilta, pyydä sitä agentilta. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Kirjoittaa tänne myös</strong>, vain lajinsa mukaan, jos et saa lukea sitä. Mobiilisovelluksen kohdassa <strong>Valmiit</strong> näet kunkin käynnistimen viimeisimmän suorituksen tuloksen. Näet vanhemmat merkinnät valitsemalla <strong>Lataa lisää</strong>."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Seuraa sen työskentelyä",
-    "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>. Sulje puhelimella tai tabletilla ajatuskulun näkymä, niin palaat keskustelussa samaan kohtaan.",
+    "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Näet viimeisimmät työkalukutsut avaamalla agentin sivulla kohdan <strong>Lisäasetukset</strong> → <strong>Toiminta</strong> → <strong>Työkaluloki (tekninen)</strong>. Jos loki ei lataudu, yritä uudelleen. Sulje puhelimella tai tabletilla ajatuskulun näkymä, niin palaat keskustelussa samaan kohtaan.",
     "figureAlt": "Kaksi agenttia työssä: jokainen kupla näyttää agentin nimen, viimeisimmän ajatuksen sekä keskeytys- ja pysäytyspainikkeet",
     "figureCaption": "Työskentelevän agentin kupla, jossa on keskeytys ja pysäytys."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Kirjoita agentin kanssa käydyssä keskustelussa, mitä haluat ja mikä merkitsisi valmista.",
       "Valitse viestikentän <strong>Aseta tavoite</strong> lähetyksen sijaan. Tämä lähettää viestisi tavoitteena.",
-      "Seuraa tavoitekorttia. Se näyttää tilan, mahdollisen esteen ja sen, mitä pitää olla totta, jotta tavoite on valmis.",
-      "Valitse <strong>Keskeytä</strong> pitääksesi sen tauolla, <strong>Jatka</strong> jatkaaksesi tai <strong>Pysäytä</strong> lopettaaksesi sen. Kortti tarjoaa vain sovellettavat valinnat.",
+      "Seuraa tavoitekorttia. Se näyttää tilan, mahdollisen esteen ja sen, mitä pitää olla totta, jotta tavoite on valmis. Jos toiminto epäonnistuu, virhe näkyy kortissa.",
+      "Valitse <strong>Keskeytä</strong> pitääksesi sen tauolla, <strong>Jatka</strong> jatkaaksesi tai <strong>Pysäytä</strong> lopettaaksesi sen. Kortti tarjoaa vain sovellettavat valinnat. Jos toiminto epäonnistuu, Nessie tarkistaa tavoitteen uudelleen. Lue ajantasaiset tiedot ennen kuin yrität uudelleen. Kun tavoitteeseen liittyvä toiminto on kesken, työn muut painikkeet eivät ole käytettävissä.",
       "Jos haluat muuttaa tavoitetta, kysy samassa keskustelussa."
     ],
-    "ticket": "Tikettityötä varten avaa tiketti ja valitse agentin työstä <strong>Suorita tavoitteena</strong>. Tarvitset oikeuden muokata tiketin taulua.",
+    "ticket": "Tikettityötä varten avaa tiketti ja valitse agentin työstä <strong>Suorita tavoitteena</strong>. Tarvitset oikeuden muokata tiketin taulua. Tavoitteen tila näkyy agentin nimen alla. Jos tavoite ei lataudu, yritä ladata se uudelleen. Tavoite ei käynnisty uudestaan.",
     "states": [
       "<strong>Aktiivinen</strong>: agentti työskentelee sen eteen.",
       "<strong>Odottaa</strong>: se odottaa jotakin, kuten vastausta tai hyväksyntää.",
@@ -219,8 +220,8 @@
     "title": "Pysäytä ajo",
     "steps": [
       "Paina keskustelun tai vastausketjun agentin kuplan pysäytyspainiketta tai agentin sivulla sen tilan vieressä olevaa painiketta. Kuplassa on myös keskeytyspainike.",
-      "Se näyttää <strong>Pysäytetään…</strong>, kun agentti viimeistelee vaihettaan. Se pysähtyy turvalliseen kohtaan eikä kesken toimenpiteen.",
-      "Se, minkä agentti jo teki, jää keskusteluun. Kun pysäytetyn tai keskeytetyn ajon ilmoitus tarjoaa <strong>Jatka</strong>-painiketta, agentti jatkaa siitä, mihin se pysähtyi."
+      "Se näyttää <strong>Pysäytetään…</strong>, kun agentti viimeistelee vaihettaan. Se pysähtyy turvalliseen kohtaan eikä kesken toimenpiteen. Jos pysäyttäminen epäonnistuu, tarkista ennen uutta yritystä, mikä ajo on käynnissä. Painike pysäyttää vain nykyisen ajon.",
+      "Se, minkä agentti jo teki, jää keskusteluun. Kun pysäytetyn tai keskeytetyn ajon ilmoitus tarjoaa <strong>Jatka</strong>-painiketta, agentti jatkaa siitä, mihin se pysähtyi. Jos suoritus on jatkunut, painikkeen tilalle tulee vahvistus, kun painat sitä."
     ],
     "busy": "Jos tekoälypalvelu on liian kuormittunut vastatakseen, agentti odottaa ja jatkaa sitten siitä, mihin jäi: ensin minuutin päästä, sitten yhä pidempien taukojen jälkeen, enintään viidentoista minuutin. Sillä välin se näyttää edelleen tekevänsä työtä. Pysäytä se heti pysäytyspainikkeella. Jos odotus kestää kaksi tuntia, agentti kertoo siitä sinulle kerran keskustelussa ja jatkaa odottamista.",
     "stalled": "Agentti pysähtyy myös itsestään, kun pitkä tehtävä lakkaa etenemästä: sen työkonteksti täyttyi ja tiivistettiin kolme kertaa peräkkäin ilman, että se tallensi mitään uutta. Ilmoitus kertoo tämän, ja <strong>Jatka</strong> tai vastaus käynnistää tehtävän uudelleen.",
@@ -230,15 +231,15 @@
     "title": "Vastaa siihen, mitä se kysyy",
     "intro": "Ennen toimenpidettä, joka vaatii ihmisen, agentti pysähtyy ja lähettää kortin keskusteluun, jossa se työskentelee. Kortissa kerrotaan, mitä se haluaa tehdä ja miksi.",
     "steps": [
-      "Lue kortti. Tarkista agentin suunnittelema toiminto valitsemalla tarjottu <strong>Näytä tiedot</strong>. Jos agentti pyytää julkaisemaan tiketin kommentin kuvakaappauksineen, tarkista kommentti ja kuvat ennen hyväksymistä.",
-      "Valitse <strong>Hyväksy</strong>, jotta se voi jatkua. Sähköpostissa painike on <strong>Lähetä</strong>, tai <strong>Lähetä sähköposti</strong>, kun agentti kirjoitti sen omasta osoitteestaan. Agentti jatkaa siitä, mihin se pysähtyi.",
+      "Lue kortti. Tarkista agentin suunnittelema toiminto valitsemalla tarjottu <strong>Näytä tiedot</strong>. Jos agentti pyytää julkaisemaan tiketin kommentin kuvakaappauksineen, tarkista kommentti ja kuvat ennen hyväksymistä. Jos kuvakaappaus ei lataudu, yritä uudelleen. Voit hyväksyä kommentin vasta, kun kaikki kuvakaappaukset näkyvät. Jos esikatselu ei lataudu, yritä uudelleen kortilta. Jos luonnos vanhenee, pyydä agenttia laatimaan uusi.",
+      "Valitse <strong>Hyväksy</strong>, jotta se voi jatkua. Sähköpostissa painike on <strong>Lähetä</strong>, tai <strong>Lähetä sähköposti</strong>, kun agentti kirjoitti sen omasta osoitteestaan. Agentti jatkaa siitä, mihin se pysähtyi. Jos kortti ei vahvista kommentin julkaisua, tarkista asia Linearista ennen uutta yritystä.",
       "Paina <strong>Peruuta</strong> hylätäksesi ehdotetun toiminnon. Jos haluat toisenlaisen muutoksen, kerro siitä keskustelussa, jotta agentti voi valmistella uuden ehdotuksen."
     ],
     "notes": [
       "Jokainen kortti vastataan kerran. Kortti, johon ei vastata, vanhenee, eikä mitään tapahdu.",
       "Joissakin korteissa on useampi vastausvaihtoehto. Agent Designerin ehdotuksessa on esimerkiksi <strong>Hyväksy</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
-      "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
+      "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota. Kun sääntöä tallennetaan, et voi erikseen lähettää tätä viestiä tai peruuttaa sen lähettämistä.",
       "Nessiessä ei ole erillistä hyväksyntälistaa. Hyväksynnät ovat siinä keskustelussa, josta ne tulivat. Kun vastaat, kortti jää paikalleen ja kertoo, mistä päätettiin. Verkossa sähköpostin kortti kertoo myös, kuka päätti ja milloin. Tarkastusloki säilyttää päätöksen. Yhdistetty ohjelma voi listata ja päättää sinulle odottavat hyväksynnät, jos olet sallinut sen; katso <connect>Yhdistä sovellus</connect>.",
       "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla painikkeilla. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista.",
       "Voit avata sivun tai tehtävälistan julkaisukortista myös päätöksen jälkeen."
@@ -294,7 +295,7 @@
       "Avaa keskustelu ja valitse viestien yläpuolella olevasta välilehtirivistä <strong>Tiedostot</strong>.",
       "Tiedostot näkyvät laattoina, uusimmat ensin. Kuva näyttää itsensä; mikä tahansa muu tiedosto näyttää tyyppinsä kuvakkeen. Tiedoston nimi on jokaisen laatan alla, ja koko nimi näkyy, kun osoitat sitä.",
       "Avaa tiedosto painamalla laattaa. Sieltä voit <strong>Lataa</strong> sen tai <strong>Tallenna Docsiin</strong>.",
-      "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä."
+      "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä. Jos sivu ei lataudu, yritä uudelleen tai palaa edelliselle sivulle."
     ],
     "notes": [
       "Agentin kohdalla välilehti kattaa kaikki keskustelusi sen kanssa ja niiden vastausketjut, ei vain avointa keskustelua.",

@@ -56,44 +56,48 @@
   "write": {
     "title": "Üzenetek írása és reagálás rájuk",
     "steps": [
-      "Nyissa meg a csatornát, és írjon az üzenetmezőbe.",
+      "Nyissa meg a csatornát, és írjon az üzenetmezőbe. Ha túl hosszú az üzenet, megtarthatja csak azt a részt, amely belefér a keretbe. Küldés előtt ellenőrizze az üzenetet.",
       "Az Enter billentyűvel küldhet, vagy nyomja meg az <strong>Üzenet küldése</strong> gombot. A Shift és az Enter együtt új sort kezd."
     ],
     "items": [
-      "<strong>Valaki megemlítése.</strong> Írja be a @ jelet, és válasszon személyt vagy ügynököt. A listában a fel és le nyilakkal lépkedhet, az Enter vagy a Tab billentyűvel választhat, az Escape billentyűvel pedig bezárhatja. Lásd: <mention>mi történik, ha nincs a csatornában</mention>.",
+      "<strong>Valaki megemlítése.</strong> Írja be a @ jelet, és válasszon személyt vagy ügynököt. A listában a fel és le nyilakkal lépkedhet, az Enter vagy a Tab billentyűvel választhat, az Escape billentyűvel pedig bezárhatja. Lásd: <mention>mi történik, ha nincs a csatornában</mention>. Az üzenet elküldése után rögtön beírhatja a @ jelet, és kiválaszthatja, kit említ meg a következő üzenetben. A webes alkalmazásban a piszkozat az oldal újratöltése után is megőrzi a kiválasztott említéseket.",
       "<strong>Csatorna megemlítése.</strong> Írja be a # jelet, és válasszon csatornát.",
-      "<strong>Fájlok csatolása.</strong> Nyomja meg a <strong>Fájlok csatolása</strong> gombot, húzza a fájlokat a beszélgetésre, vagy illesszen be egy képernyőképet.",
-      "<strong>Reagálás.</strong> Nyomja meg az <strong>Hangulatjel-reakció hozzáadása</strong> gombot egy üzenetnél. Az üzenet alatti reakcióra kattintva hozzáadhatja a sajátját, vagy visszavonhatja."
+      "<strong>Fájlok csatolása.</strong> Nyomja meg a <strong>Fájlok csatolása</strong> gombot, húzza a fájlokat a beszélgetésre, vagy illesszen be egy képernyőképet. A webes alkalmazásban a beillesztett hosszú szöveget fájlként is elküldheted. A korábban beírt szöveg az üzenetmezőben marad. A fájl feltöltése közben megszakíthatja a küldést. Ha a beszélgetés feltöltés közben írásvédetté válik, a fájl küldése elmarad.",
+      "<strong>Reagálás.</strong> Nyomja meg az <strong>Hangulatjel-reakció hozzáadása</strong> gombot egy üzenetnél. Az üzenet alatti reakcióra kattintva hozzáadhatja a sajátját, vagy visszavonhatja. A csak olvasható beszélgetésekben láthatja a reakciók számát, de saját reakciót nem adhat hozzá és nem is távolíthat el."
     ],
     "after": [
-      "Ha egy megemlített ügynök nincs a csatornában, addig nem válaszol, amíg hozzá nem adják. A Nessie felajánlja, hogy hozzáadja, és válaszoljon."
+      "Ha egy megemlített ügynök nincs a csatornában, addig nem válaszol, amíg hozzá nem adják. A Nessie felajánlja, hogy hozzáadja, és válaszoljon. A webes felületen ugyanabban a beszélgetésben nyissa meg újra ugyanannak az ügynöknek a paneljét, ha be szeretné fejezni a piszkozatot, vagy újra megpróbálná elküldeni az üzenetet. Amikor a Nessie hozzáadja az ügynök nevét, az azonos nevű személyek nem kapnak értesítést. Ha több ügynököt említesz meg, egyenként add hozzá őket."
     ]
   },
   "change": {
     "title": "Üzenet szerkesztése vagy törlése",
     "text": [
-      "Vigye az egeret egy üzenet fölé a műveletek megjelenítéséhez, vagy érintőképernyőn nyissa meg a menüjét. Másolhatja a <strong>Üzenet másolása</strong> és az <strong>Üzenet hivatkozásának másolása</strong> műveletet is, valamint tagként megjelölheti <strong>Olvasatlanként</strong>."
+      "Vigye az egeret egy üzenet fölé a műveletek megjelenítéséhez, vagy érintőképernyőn nyissa meg a menüjét. Másolhatja a <strong>Üzenet másolása</strong> és az <strong>Üzenet hivatkozásának másolása</strong> műveletet is, valamint tagként megjelölheti <strong>Olvasatlanként</strong>.",
+      "Ha olvasatlannak jelölsz egy üzenetet, az akkor is olvasatlan marad, ha új üzenetek érkeznek a megnyitott beszélgetésbe.",
+      "Az üzenetre mutató hivatkozás megnyitja a beszélgetést, és kiemeli az üzenetet. Ha betöltés közben másik hivatkozást nyitsz meg, a Nessie a legutóbb kiválasztott üzenethez visz."
     ],
     "steps": [
       "A saját üzenetén nyomja meg az <strong>Üzenet szerkesztése</strong> gombot.",
-      "Módosítsa a szöveget, és nyomja meg a <strong>Mentés</strong> gombot. Az üzenet szerkesztettként lesz megjelölve."
+      "Módosítsa a szöveget, és nyomja meg a <strong>Mentés</strong> gombot. Az üzenet szerkesztettként lesz megjelölve. A weben sikertelen mentéskor a szerkesztő nyitva marad. A mentés közben beírt szöveg megmarad a piszkozatban."
     ],
     "after": [
       "Saját üzenetének eltávolításához nyomja meg az <strong>Üzenet törlése</strong> gombot, majd erősítse meg a <strong>Törlés</strong> gombbal. Ezt nem lehet visszavonni, a beszélgetés pedig jelzi, hogy az üzenetet törölték.",
-      "A megerősítést kérő közlemények, az ügynökkártyákon adott válaszok és a kutatási kártyák nem szerkeszthetők. Egy csak olvasható csatornában csak azok szerkeszthetik vagy törölhetik a közleményeket, akik közleményt tehetnek közzé."
+      "A megerősítést kérő közlemények, az ügynökkártyákon adott válaszok és a kutatási kártyák nem szerkeszthetők. Egy csak olvasható csatornában csak azok szerkeszthetik vagy törölhetik a közleményeket, akik közleményt tehetnek közzé.",
+      "Ha elveszíti az üzenetküldési jogosultságát, nem mentheti a módosításokat, és a törlés megerősítésére szolgáló nyitott ablak bezárul."
     ]
   },
   "threads": {
     "title": "Válasz szálban",
     "steps": [
       "Egy üzeneten nyomja meg a <strong>Válasz a szálban</strong> gombot. Megnyílik a <strong>Szál</strong> panel.",
-      "Írja meg a válaszát. Ha a csatornában is meg szeretné jeleníteni, jelölje be a <strong>Küldés ide is</strong> jelölőnégyzetet, majd adja meg a csatorna nevét.",
-      "Küldje el a választ. Az első üzenet alatti sáv megmutatja, hány válasz van, és mikor érkezett az utolsó."
+      "Írja meg a válaszát. Ha a csatornában is meg szeretné jeleníteni, jelölje be a <strong>Küldés ide is</strong> jelölőnégyzetet, majd adja meg a csatorna nevét. A választást a piszkozattal együtt mentjük, és a válasz elküldése után töröljük.",
+      "Küldje el a választ. Az első üzenet alatti sáv megmutatja, hány válasz van, és mikor érkezett az utolsó. Ha a kézbesítés nincs megerősítve, próbáld meg újra elküldeni a választ ugyanazoknak a címzetteknek. A webes felületen a késve érkező kézbesítési visszaigazolás nem törli a következő piszkozatodat, és nem nyitja meg újra a bezárt csevegést."
     ],
     "items": [
       "Egy szálat akkor követ, ha abban írt az első üzenetet, választ adott, vagy megemlítették.",
-      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget.",
-      "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni.",
+      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget. Ha egy szál nem töltődik be, az oldal elhagyása nélkül újra próbálkozhatsz. A teljes beszélgetésszál megnyitásához válassza ki a korábbi válaszok számát. Ha egy másik eszközön minden választ elolvas, az iOS-en és Androidon az olvasatlan szálak listája frissítéskor kiürül.",
+      "Ha a beszélgetésszálak láthatók, de a csatornák nem töltődtek be, válaszd a lista feletti „Újra” lehetőséget. A válaszmezők újra megjelennek ott, ahol válaszolhatsz.",
+      "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni. A jegy munkaszálában akkor válaszolhat, ha jogosult szerkeszteni a jegyet tartalmazó táblát.",
       "A projekt nyilvános csatornáján indítson új szálat, ha a beszélgetéstől független jegyet szeretne frissíteni. Az eredeti szálban válaszoljon, ha az ügynöknek olyan korábbi válaszokra van szüksége, amelyekhez Dev-hozzáférés kell."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Közvetlen üzenet küldése",
     "steps": [
       "Nyomja meg a <strong>Létrehozás</strong> gombot, és válassza az <strong>Üzenet</strong> lehetőséget. Megnyílik az <strong>Új üzenet</strong> oldal.",
-      "A <strong>Címzett</strong> mezőbe írjon be személyeket vagy ügynököket keresésre, és válassza ki őket.",
+      "A <strong>Címzett</strong> mezőbe írjon be személyeket vagy ügynököket keresésre, és válassza ki őket. A webes felületen a hiányzó címzettre vonatkozó figyelmeztetés azonnal eltűnik, amint kiválaszt egy címzettet. A piszkozat megmarad. Ha nincs találat, próbáld meg csak a név egy részét beírni.",
       "Írja meg az üzenetét, és küldje el. A beszélgetés a <strong>Közvetlen üzenetek</strong> alatt jelenik meg."
     ],
     "items": [
-      "Válasszon egy személyt egy-egy beszélgetéshez, több személyt csoportos beszélgetéshez, vagy senkit, ha egy saját magának írt jegyzetet szeretne.",
+      "A webes felületen a Tab billentyűvel léphet egy javaslatra, az Enterrel pedig kiválaszthatja. A keresés folytatásához térjen vissza a címzettmezőbe. Ha a billentyűzet több karaktert ajánl fel, először erősítse meg a karaktert. A címzett kiválasztásához nyomja meg újra az Entert.",
+      "Ha az @ menüből választasz egy ügynököt, azzal nem jelölsz meg azonos nevű személyt.",
+      "Ha a csevegés küldés előtt nem nyílik meg, továbbra is módosíthatod az üzenetet és a címzetteket. Ha a címzettek listája nem töltődik be, a piszkozat elvesztése nélkül újra próbálkozhatsz.",
+      "Ha nem érkezik visszaigazolás a küldésről, nyissa meg újra az <strong>Új üzenet</strong> oldalt ugyanazon az eszközön, és próbálja meg újra. A címzettek változatlanok maradnak.",
+      "Négyszemközti beszélgetéshez egy embert, csoporthoz többet, saját jegyzethez pedig a saját nevedet válaszd. A weben a címzett kiválasztása előtt is lerövidítheted a hosszú piszkozatot.",
       "A közvetlen üzenetben lévő személyek nem változnak. Újabb személyek bevonásához indítson csatornát.",
-      "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének.",
+      "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének. Ha az ügynök neve megváltozik, a közvetlen csevegésben és annak részleteinél is az új név jelenik meg. A saját címek változatlanok maradnak.",
       "A közvetlen üzenet <strong>Részletek</strong> része tartalmazza az <strong>Általános</strong>, a <strong>Személyek</strong> és az <strong>Értesítések</strong> részt. Másik nevet adni neki lásd: <agentChat>munka ügynökökkel</agentChat>."
     ]
   },
   "settings": {
     "title": "Csatorna beállításainak módosítása",
     "text": [
-      "Nyomja meg a csatorna fejlécében a <strong>Részletek</strong> gombot. A csatorna bármely tagja módosíthatja a beállításait, és ezt a szervezet tulajdonosa vagy rendszergazdája is megteheti. Mindenki más csak olvashatja őket. A módosítások a változtatással egyidejűleg mentődnek."
+      "Nyomja meg a csatorna fejlécében a <strong>Részletek</strong> gombot. A csatorna bármely tagja módosíthatja a beállításait, és ezt a szervezet tulajdonosa vagy rendszergazdája is megteheti. Mindenki más csak olvashatja őket. A weben a módosítások automatikusan mentődnek. Ha a szöveg vagy a beállítás mentése sikertelen, kattints az Újrapróbálkozás gombra. Mobilon a szöveg szerkesztése után koppints a Mentés gombra."
     ],
     "steps": [
       "Nyissa meg a <strong>Részletek</strong> részt, és maradjon az <strong>Általános</strong> lapon.",
-      "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát."
+      "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát. A webes felületen mások módosításai azokban a mezőkben jelennek meg, amelyeket nem szerkesztett."
     ],
     "items": [
-      "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg.",
+      "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg. Ha a lista nem töltődik be, próbálja újra. A keresőkifejezést nem kell újra beírnia.",
       "<strong>Ügynökök.</strong> A szervezet tulajdonosa vagy rendszergazdája ad hozzá és távolít el ügynököket. A tagok használhatják az <strong>Asszisztens hozzáadása</strong> lehetőséget. Egy privát ügynök nem csatlakozhat megosztott csatornához, és egy csak olvasható csatorna nem fogad ügynököket.",
       "<strong>Értesítések.</strong> A tagok megnyomhatják a <strong>Beszélgetés némítása</strong> gombot. Az eszközei ekkor csendesek maradnak az új üzenetekre, de a Önt érintő megemlítések továbbra is eljutnak a riasztásaihoz. Lásd: <mute>beszélgetés némítása</mute>.",
       "<strong>Webhookok.</strong> Más rendszerek üzenetet küldhetnek a csatornába. Lásd: <webhooks>csatorna-webhookok</webhooks>."
@@ -141,10 +149,10 @@
       "Írja meg a közleményt, jelölje be a <strong>Megerősítés szükséges</strong> jelölőnégyzetet, és küldje el."
     ],
     "items": [
-      "A <strong>Kötelező adminisztrátori közlemények</strong> minden adminisztrátori bejegyzésről értesítést küld a csatorna csapatának minden aktív tagjának, a vendégek és a szerző kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
-      "Az olvasók megnyomják a <strong>Nyugtázás</strong> gombot. Megerősítést kérő közleményen a válaszadás ki van kapcsolva.",
+      "A <strong>Kötelező adminisztrátori közlemények</strong> minden adminisztrátori bejegyzésről értesítést küld a csatorna csapatának minden aktív tagjának, a vendégek és a szerző kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia. A csatorna védetté tételéhez előbb kapcsold ki a kötelező közleményeket. A csatornán nem lehetnek megerősítést igénylő közlemények.",
+      "Az olvasók megnyomják a <strong>Nyugtázás</strong> gombot. Megerősítést kérő közleményen a válaszadás ki van kapcsolva. Ha a megerősítés állapota nem töltődik be, próbáld újra a közleménynél.",
       "A közlemény szerzője és a többi közleményadminisztrátor a <strong>Megerősítések megtekintése</strong> gombbal láthatja, ki nyugtázta, ki látta, de nem erősítette meg, és ki nem látta.",
-      "A közzétevő adminisztrátor megnyomhatja a <strong>Emlékeztetés a meg nem erősítőknek</strong> gombot."
+      "A közzétevő adminisztrátor megnyomhatja a <strong>Emlékeztetés a meg nem erősítőknek</strong> gombot. Csak a küldési sorban lévő emlékeztetők számítanak függőben lévőnek."
     ],
     "after": [
       "A megerősítésre kért személyek listája a közzétételkor rögzül, és Ön nincs benne. Megosztott csatorna esetén ez a szervezet, projektcsatorna esetén a csapat. Nekik nem kell csatlakozniuk a csatornához."
@@ -161,7 +169,7 @@
       "Válassza a <strong>Hogyan válaszolnak az ügynökök</strong> lehetőséget.",
       "Kapcsolja be a <strong>Jev használata ehhez a csatornához</strong> beállítást. A Jev segít az ügynököknek eldönteni, mikor válaszoljanak, nyugtázzanak egy üzenetet vagy végezzenek utánkövetési munkát.",
       "A <strong>Csatornaútmutató</strong> mezőbe írja le, ami fontos.",
-      "Állítsa be a <strong>Minimális megbízhatóság (%)</strong> értéket. Ez alatt a Nessie nem tesz automatikus lépést, bár a megcímzett ügynök továbbra is válaszolhat."
+      "Állítsa be a <strong>Minimális megbízhatóság (%)</strong> értéket. Ez alatt a Nessie nem tesz automatikus lépést, bár a megcímzett ügynök továbbra is válaszolhat. A webes felületen érvénytelen mezőérték esetén a Nessie a javításig megtartja a mentett beállításokat."
     ],
     "items": [
       "<strong>Nyugtázások.</strong> Válasszon egy <strong>Reakciót</strong>, és írja le, <strong>Mikor használja</strong>. Az <strong>Reakció hozzáadása</strong> gombbal legfeljebb 16 reakciót adhat meg.",
@@ -169,7 +177,7 @@
       "Minden kimenetelhez állítsa a <strong>Következő lépés</strong> értékét <strong>Nincs további munka</strong> értékre, vagy kérjen egy ügynököt, és írja le a <strong>Munka az ügynöknek</strong> részt. Minden döntésnek legalább egy kimenetelének nem szabad semmit tennie. A csatornához ügynök kell, mielőtt kérhetne egyet."
     ],
     "after": [
-      "A beállítások a módosítás pillanatában mentődnek. A Jev kikapcsolása megőrzi a választásait későbbre. Az utánkövetési munka annak a személynek a jogosultságával fut, aki utoljára mentette a beállításokat; a jóváhagyások továbbra is érvényesek, és leáll, ha az a személy elveszíti a hozzáférését. A személyi asszisztense is olvashatja és módosíthatja ezeket a beállításokat Ön helyett."
+      "A webes felületen a módosítások automatikusan mentődnek. Mobilon először adja meg az útmutatást, majd a szerkesztés után koppintson a Mentés gombra. A Jev kikapcsolása megőrzi a választásait későbbre. Az utánkövetési munka annak a személynek a jogosultságával fut, aki utoljára mentette a beállításokat; a jóváhagyások továbbra is érvényesek, és leáll, ha az a személy elveszíti a hozzáférését. A személyi asszisztense is olvashatja és módosíthatja ezeket a beállításokat Ön helyett."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Nyomja meg a <strong>Üzenetek keresése</strong> gombot a csatorna fejlécében.",
       "Írjon be a <strong>Üzenetek keresése ebben a csatornában</strong> mezőbe. Minden találat megmutatja a szerzőt, az időt és az üzenet egy részletét.",
-      "Nyomjon egy találatra, hogy odaugorjon. Az Escape billentyűvel zárja be a keresést."
+      "Válasszon ki egy találatot az üzenet megnyitásához a hozzá tartozó beszélgetésben vagy válaszszálban. Ha a keresés sikertelen, próbálja újra. A keresést az Esc billentyűvel zárhatja be. Ha a weben a találat betöltése közben másik lapra vált, a találat nem nyílik meg. A megnyitásához válassza ki újra."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Ha ki szeretné venni, nyomja meg az <strong>Eltávolítás a Csillagozottól</strong> gombot."
     ],
     "after": [
-      "A csillagok Önhöz és ahhoz a csapathoz tartoznak, amelyben van."
+      "A csillagok Önhöz és ahhoz a csapathoz tartoznak, amelyben van. A csillagot a beszélgetés fejlécében akkor is eltávolíthatja, ha a menüből vagy egy másik eszközön adta hozzá. A csoportos beszélgetésnek saját csillaga van. Ha iPhone-on vagy iPaden nem sikerül menteni a módosítást, zárja be a figyelmeztetést, és próbálja újra ugyanabban a beszélgetésben. A webes felületen megnyithatja a beérkezett üzeneteket, miközben a Nessie eltávolítja a csillagot a közvetlen beszélgetésről."
     ]
   },
   "reminders": {

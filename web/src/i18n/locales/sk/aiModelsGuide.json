@@ -9,7 +9,7 @@
     "title": "Kde to nájdete",
     "items": [
       "<strong>Admin</strong> → <strong>Modely AI</strong>. Otvoriť ju môže každý. Vlastníci a správcovia organizácie tam menia nastavenia, vlastníci a správcovia tímu menia časť tímu a ostatní vidia, čo platí a koho sa opýtať.",
-      "Stránka má dve karty: <strong>Modely</strong> pre úrovne a miesta a <strong>Hlas a zvuk</strong> pre diktovanie na zariadení, ktoré používate.",
+      "Stránka má dve karty: <strong>Modely</strong> pre úrovne a miesta a <strong>Hlas a zvuk</strong> pre diktovanie na zariadení, ktoré používate. Ak sa nenačítajú miesta spracovania požiadaviek alebo úrovne modelov, vyberte <strong>Skúsiť znova</strong>.",
       "Úroveň pre jedného agenta vyberiete tak, že otvoríte agenta a prejdete na <strong>Model</strong>. Pozrite si <agentModel>Vyberte jeho model</agentModel>."
     ]
   },
@@ -45,9 +45,16 @@
       }
     ],
     "after": [
-      "Ľudia, ktorí spravujú Nessie, vyberajú model za každou úrovňou a to, koľko premýšľa. Keď ho zmenia, agenti používajú nový model od svojho ďalšieho behu.",
+      "Ľudia, ktorí spravujú Nessie, vyberajú model za každou úrovňou a to, koľko premýšľa. Keď ho zmenia, agenti používajú nový model od svojho ďalšieho behu. Pri nastavovaní úrovní čítačka obrazovky oznámi aj poskytovateľa každého modelu v zozname. Na webe označte názov modelu a zadajte hľadaný výraz. Klávesom Esc ponecháte aktuálny model.",
       "Jeden agent môže byť nastavený na viac alebo menej premýšľania, než má jeho úroveň. Pozrite si <thinking>Premýšľanie</thinking>.",
       "Úroveň, ktorá zobrazuje <strong>Tu nedostupné.</strong>, sa nedá vybrať: pre ňu nie je nastavený žiadny model tam, kde bežia modely vášho tímu, alebo ju správca vypol."
+    ]
+  },
+  "profiles": {
+    "title": "Profily modelov",
+    "text": [
+      "V časti <strong>Superpoužívatelia</strong> → <strong>Profily modelov</strong> vyberte <strong>Nový profil</strong>. Pomenujte úlohu, vyberte model a stlačte <strong>Vytvoriť profil</strong>.",
+      "Ak sa zoznam modelov nenačíta, stlačte <strong>Znova načítať modely</strong>. Rozpracovaný profil zostane zachovaný. Zmeny existujúcich profilov sa ukladajú automaticky. Po opätovnom pokuse o uloženie skontrolujte, či prepínač ponúkania profilu zodpovedá vašej voľbe."
     ]
   },
   "prices": {
@@ -55,7 +62,9 @@
     "text": [
       "Práca s modelmi vašej organizácie sa platí kreditmi. Vyššia úroveň stojí za rovnakú prácu viac.",
       "Úrovne porovnávajte podľa odhadu na každom riadku: koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov. Počíta sa z aktuálnych cien modelov, takže je to orientačné, nie ponuka. Úroveň bez zverejnenej ceny nemá odhad.",
-      "Stránka neuvádza ceny jednotlivých modelov. Na nákup kreditov, kontrolu zostatku alebo prehľad účtovaných položiek otvorte <strong>Admin</strong> → <strong>Kredity a fakturácia</strong>; pozrite si <billing>Kredity a fakturácia</billing>."
+      "Stránka neuvádza ceny jednotlivých modelov. Na nákup kreditov, kontrolu zostatku alebo prehľad účtovaných položiek otvorte <strong>Admin</strong> → <strong>Kredity a fakturácia</strong>; pozrite si <billing>Kredity a fakturácia</billing>.",
+      "Superpoužívatelia nájdu ceny modelu v ponuke <strong>Modely a úrovne</strong> → <strong>Všetky modely</strong>. Otvorte riadok vybraného poskytovateľa.",
+      "Ak sa vo webovej verzii v časti <strong>Ceny modelov</strong> nepodarí odstrániť vlastnú cenu, skúste to znova v potvrdzovacom okne alebo akciu zrušte a pravidlo ponechajte."
     ],
     "after": [
       "Beh v jednom regióne zvyšuje cenu, ako vysvetľuje ďalšia časť. Vlastný AI plán alebo model na vašom počítači nepoužíva kredity vašej organizácie."

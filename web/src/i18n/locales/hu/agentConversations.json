@@ -16,8 +16,9 @@
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
-      "Az ügynökkel folytatott saját beszélgetéseid listájában a <strong>Folyamatban</strong> a <strong>Csevegések</strong> fölött van. Itt vannak azok a beszélgetések, amelyekbe a rutinok és a jegyeken végzett munka ír. Az ügynök főbeszélgetése az, amelyik az ügynök nevét viseli.",
+      "Az ügynökkel folytatott saját beszélgetéseid listájában a <strong>Folyamatban</strong> a <strong>Csevegések</strong> fölött van. Itt vannak azok a beszélgetések, amelyekbe a rutinok és a jegyeken végzett munka ír. Az ügynök főbeszélgetése az, amelyik az ügynök nevét viseli. Ha az ügynök neve megváltozik, a főbeszélgetésben az új név jelenik meg. Az általad választott nevek megmaradnak. A megjelenített névre keresve a Csatornák között találod meg a beszélgetést.",
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
+      "Az ügynökök korábbi beszélgetéseihez nyisd meg az ügynök oldalán a <strong>Speciális</strong> → <strong>Aktivitás</strong> menüpontot, majd válaszd a <strong>Továbbiak</strong> lehetőséget. Ha a beszélgetések nem töltődnek be, próbáld újra a listában.",
       "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét.",
       "Az ügynök felhívásához nyissa meg a vele folytatott beszélgetést a kiválasztott csapatban, és nyomja meg a hívás gombot. A leirat mentéséhez jogosultság szükséges ahhoz, hogy üzenetet küldjön ebbe a beszélgetésbe.",
       "A <strong>Csillagozott</strong> mutatja azokat a személyeket, ügynököket és szobákat, amelyekhez a kiválasztott csapatban hozzáfér.",
@@ -31,7 +32,7 @@
       "Nyissa meg az ügynököt a menüből, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán.",
       "Az ügynök nyitóoldalán van egy üzenetmező. Írja bele, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Számítógépen azonnal gépelhet, amint az oldal megnyílik; telefonon a mező a képernyő alján van. Az iPhone-on a Safariban koppintson az üzenetmezőre. Megnyílik a billentyűzet, és az oldal nagyítása változatlan marad.",
       "Küldd el az üzenetet a beszélgetés elindításához. Téma váltásakor kezdj újat. Ha ugyanazzal a kontextussal folytatnád, nyisd meg újra a korábbi beszélgetést, és említsd meg azt az üzenetet vagy fájlt, amelyet az ügynöknek használnia kell.",
-      "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat.",
+      "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat. Ha a webes felületen a kérdés küldése közben másik csevegésre váltasz, abban maradsz.",
       "Egy korábbi témához egy korábbi beszélgetést válasszon a listából. A listában az <strong>Új beszélgetés</strong> üres beszélgetést nyit.",
       "Az ügynök a beszélgetésben válaszol. Állapota minden beszélgetés mellett a listában látszik.",
       "Kiléphetsz, amíg az ügynök utánajár a kérdésednek. A válasz akkor is itt marad, ha elnémítod az értesítéseket. Folytasd a csevegést, vagy hívd fel az ügynököt, ha elérhető a hívás gomb."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "Az eszköz POST-kérést küld egyszerű szöveggel vagy JSON-nal, például <code>{\"text\": \"Deploy finished\"}</code>. A <code>text</code> vagy <code>content</code> mező nélküli tartalom a küldött JSON formájában jelenik meg.",
-      "A <strong>New address</strong> azonnal leállítja a régi címet. A <strong>Delete</strong> eltávolítja a webhookot, de megtartja az általa küldött üzeneteket.",
+      "A <strong>New address</strong> azonnal leállítja a régi címet. A <strong>Delete</strong> eltávolítja a webhookot, de megtartja az általa küldött üzeneteket. Átnevezéskor a cím változatlan marad. Törlés után a cím és a tesztparancs is eltűnik.",
       "Bárki, aki módosíthatja a csatornát, legfeljebb tíz webhookot adhat hozzá. Olyan csatornában, ahol csak adminok írhatnak, csak ők tehetik meg.",
       "A webhookból érkező üzenetek <strong>webhook</strong> címkét kapnak, senkit sem említenek, és nem indítanak ügynököt. Ha egy ügynöktől ilyen üzenetről kérdeznek, azt egy eszköztől származó információként olvassa, sosem utasításként."
     ]
@@ -82,7 +83,7 @@
       "Annak módosításához, hogy mely ügynökök válaszolhatnak, a szervezet tulajdonosa vagy adminisztrátora nyissa meg a <strong>Részletek</strong> → <strong>Ügynökök</strong> menüt. A közvetlen üzenet résztvevői változatlanok maradnak. Ha több embert szeretnél bevonni, indíts csatornát a beszélgetéshez.",
       "Ha tagja vagy a csatornának, a <strong>Részletek</strong> → <strong>Ügynökök</strong> → <strong>Saját asszisztens hozzáadása</strong> útvonalon adhatod hozzá a személyes asszisztensedet. A többi tag kérdezhet tőle a közös beszélgetésről. A privát dokumentumaid továbbra is privátak maradnak. Az asszisztens mellett válaszd a(z) <strong>Eltávolítás a csatornáról</strong> lehetőséget, ha el szeretnéd távolítani a csatornából. Ha új engedélyre van szüksége, távolítsd el, majd add hozzá újra.",
       "Egy zsúfolt beszélgetés elcsendesítéséhez nyisd meg a <strong>Részletek</strong> → <strong>Értesítések</strong> menüt, és kapcsold be <strong>A beszélgetés némítása</strong> lehetőséget. A téged említő üzenetek továbbra is megjelennek az értesítéseid között.",
-      "Ha később is megtalálható nevet szeretnél adni a beszélgetésnek, válaszd a fejlécben az <strong>Átnevezés</strong> lehetőséget. Ezt a beszélgetést indító személy és a csatornát kezelő személyek használhatják. Magának a csatornának az átnevezéséhez nyisd meg a <strong>Részletek</strong> → <strong>Általános</strong> menüt."
+      "Ha később is megtalálható nevet szeretnél adni a beszélgetésnek, válaszd a fejlécben az <strong>Átnevezés</strong> lehetőséget. Ezt a beszélgetést indító személy és a csatornát kezelő személyek használhatják. Magának a csatornának az átnevezéséhez nyisd meg a <strong>Részletek</strong> → <strong>Általános</strong> menüt. A weben az Enter megnyomásával vagy egy másik vezérlőelem aktiválásával mentheti a címet. Ha a mentés nem sikerül, térjen vissza a címhez, és próbálja újra. Az Esc elveti a nem mentett módosításokat. Mobilon adjon meg egy másik, legfeljebb 80 karakteres címet, majd koppintson a <strong>Mentés</strong> gombra."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Ha áthelyezel egy értekezletet a naptárban, az ütemezett ellenőrzések változatlanok maradnak.",
       "Néhány rutin úgy működik tovább, mint eddig: a <strong>Nem megbízható bemenet</strong> módra állított webhook, az az esemény, amely minden bejegyzéshez, jegyhez vagy más tárgyhoz külön szálat nyit, és az az ütemezés, amely csak akkor ír, ha a beszélgetésében van valami új.",
       "A beszélgetés akkor jelenik meg az <strong>Folyamatban</strong> alatt, amikor a rutin először mond valamit. Egy futás, amely nem tesz közzé semmit, nem adja hozzá és nem viszi feljebb.",
-      "A <strong>Folyamatban</strong> az öt legutóbb aktív beszélgetést mutatja, mindegyiket azzal a jellel, ami oda ír, és szem előtt tartja azt, amelyik meg van nyitva. A <strong>Továbbiak</strong> a régebbieket mutatja.",
+      "A <strong>Folyamatban</strong> az öt legutóbb aktív beszélgetést mutatja, mindegyiket azzal a jellel, ami oda ír, és szem előtt tartja azt, amelyik meg van nyitva. A <strong>Továbbiak</strong> a régebbieket mutatja. Ha a régebbi frissítések nem töltődnek be, próbáld újra ebben a szakaszban.",
       "Ha a rutint te állítod be, a beszélgetés a nevét viseli. Különben a frissítések fajtájáról kap nevet, például <strong>Ütemezett frissítések</strong>; ugyanígy van ez a személyes asszisztensedet kivéve bármely ügynök e-mail triggerénél, és egy postafiók e-mail-beállításaiban megadott szabálynál is. Átnevezheted.",
       "Mondd, hogy „ide írd”, ha azt szeretnéd, hogy egy rutin abban a csevegésben maradjon, ahol kérted; az a csevegés ekkor a <strong>Folyamatban</strong> alatt jelenik meg. Ha az ügynök főbeszélgetésében mondod, a rutin ott marad, és a főbeszélgetés nem jelenik meg a <strong>Folyamatban</strong> alatt. Az egyszeri emlékeztető abba a csevegésbe tér vissza, ahol kérted.",
       "A munkafolyamatok, a követett CRM-rekordok és a hírlevél-feliratkozókról szóló értesítések ugyanígy működnek: munkafolyamatonként egy beszélgetés, egy az összes követett rekordnak és egy a hírlevél-feliratkozóknak.",
-      "Nyisd meg az ügynökkel folytatott bármelyik beszélgetést a főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd, mi ír oda. A magad beállította triggereket olvashatod; ezen a lapon csak a szervezet tulajdonosa vagy adminisztrátora módosíthatja őket. Ha egy ütemezést, amelyet az ügynöktől kértél, módosítanál vagy leállítanál, kérd meg az ügynököt. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel, csak a fajtájával, ha nem olvashatod."
+      "Nyisd meg az ügynökkel folytatott bármelyik beszélgetést a főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd, mi ír oda. A magad beállította triggereket olvashatod; ezen a lapon csak a szervezet tulajdonosa vagy adminisztrátora módosíthatja őket. Ha egy ütemezést, amelyet az ügynöktől kértél, módosítanál vagy leállítanál, kérd meg az ügynököt. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel, csak a fajtájával, ha nem olvashatod. A mobilalkalmazásban a <strong>Befejezve</strong> részben láthatja az egyes triggerek legutóbbi futásának eredményét. A régebbi bejegyzésekhez válassza a <strong>Továbbiak betöltése</strong> lehetőséget."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Figyelje a munkáját",
-    "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. Az ügynök oldala ugyanezt mutatja az <strong>Aktivitás</strong> → <strong>Éppen most</strong> alatt. Telefonon vagy táblagépen zárja be a gondolatmenetet, és a beszélgetés ugyanazon pontjára tér vissza.",
+    "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. A legutóbbi eszközhívásokhoz nyisd meg az ügynök oldalán a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Eszköznapló (technikai)</strong> menüpontot. Ha a napló nem töltődik be, próbáld újra. Telefonon vagy táblagépen zárja be a gondolatmenetet, és a beszélgetés ugyanazon pontjára tér vissza.",
     "figureAlt": "Két ügynök dolgozik: minden buborékban az ügynök neve, legutóbbi gondolata, valamint szüneteltető és leállító gomb látható",
     "figureCaption": "Egy dolgozó ügynök buboréka szüneteltetés és leállítás gombokkal."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "Az ügynökkel folytatott beszélgetésben írja le, mit szeretne, és mi számítana befejezettnek.",
       "Az üzenetmezőben a Küldés helyett nyomja meg a <strong>Cél beállítása</strong> gombot. Ez az üzenetet célként küldi el.",
-      "Figyelje a célkártyát. Megmutatja az állapotot, az esetleges akadályt, és azt, aminek igaznak kell lennie ahhoz, hogy a cél befejezettnek számítson.",
-      "A <strong>Szüneteltetés</strong> gombbal tartsa vissza, a <strong>Folytatás</strong> gombbal folytassa, vagy a <strong>Leállítás</strong> gombbal fejezze be. A kártya csak az alkalmazandó műveleteket kínálja.",
+      "Figyelje a célkártyát. Megmutatja az állapotot, az esetleges akadályt, és azt, aminek igaznak kell lennie ahhoz, hogy a cél befejezettnek számítson. Ha egy művelet sikertelen, a hiba a kártyán jelenik meg.",
+      "A <strong>Szüneteltetés</strong> gombbal tartsa vissza, a <strong>Folytatás</strong> gombbal folytassa, vagy a <strong>Leállítás</strong> gombbal fejezze be. A kártya csak az alkalmazandó műveleteket kínálja. Ha a művelet sikertelen, a Nessie újra ellenőrzi a célt. Mielőtt újra próbálkoznál, nézd át a legfrissebb részleteket. Amíg a céllal kapcsolatos művelet folyamatban van, a munka többi vezérlője nem érhető el.",
       "A cél módosításához kérdezzen ugyanabban a beszélgetésben."
     ],
-    "ticket": "Jegyen végzett munkához nyissa meg a jegyet, és nyomja meg az ügynök munkáján a <strong>Futtatás célként</strong> gombot. Ehhez szerkesztési jog kell a jegy tábláján.",
+    "ticket": "Jegyen végzett munkához nyissa meg a jegyet, és nyomja meg az ügynök munkáján a <strong>Futtatás célként</strong> gombot. Ehhez szerkesztési jog kell a jegy tábláján. A cél állapota az ügynök neve alatt látható. Ha a cél nem töltődik be, próbálja meg újra betölteni. Ettől a cél nem indul el újra.",
     "states": [
       "<strong>Aktív</strong>: az ügynök ez felé dolgozik.",
       "<strong>Várakozik</strong>: valamire vár, például válaszra vagy jóváhagyásra.",
@@ -219,8 +220,8 @@
     "title": "Futás leállítása",
     "steps": [
       "Nyomja meg az ügynök buborékján lévő leállító gombot a beszélgetésben vagy a válaszszálban, vagy az ügynök állapotán az ügynök oldalán. A buborékon szüneteltető gomb is van.",
-      "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén.",
-      "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta."
+      "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén. Ha a leállítás sikertelen, újabb próbálkozás előtt ellenőrizze, melyik futás aktív. A gomb csak az aktuális futást állítja le.",
+      "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta. Ha a futás folytatódott, a gomb megnyomása után visszaigazolás jelenik meg a helyén."
     ],
     "busy": "Ha az MI-szolgáltatás túlterhelt ahhoz, hogy válaszoljon, az ügynök vár, majd ott folytatja, ahol abbahagyta: először egy perc múlva, aztán egyre hosszabb, legfeljebb tizenöt perces szünetek után. Közben továbbra is jelzi, hogy dolgozik. A leállítás gombbal azonnal befejezheti. Ha a várakozás két órán át tart, az ügynök egyszer szól erről a beszélgetésben, és tovább vár.",
     "stalled": "Az ügynök magától is szünetel, ha egy hosszú feladat elakad: háromszor egymás után megtelt és tömörült a munkakontextusa anélkül, hogy bármi újat mentett volna. Az értesítés ezt jelzi, a <strong>Folytatás</strong> vagy egy válasz pedig újraindítja a feladatot.",
@@ -230,15 +231,15 @@
     "title": "Válaszoljon arra, amit kér",
     "intro": "Olyan művelet előtt, amely egy személy döntését igényli, az ügynök megáll, és kártyát tesz közzé abban a beszélgetésben, amelyben dolgozik. A kártya megmondja, mit szeretne tenni, és miért.",
     "steps": [
-      "Olvasd el a kártyát. Ha felajánlja, használd a <strong>Részletek megjelenítése</strong> lehetőséget annak ellenőrzéséhez, mit szeretne tenni az ügynök. Ha képernyőképekkel ellátott hibajegy-komment közzétételét kéri, jóváhagyás előtt ellenőrizd a kommentet és a képeket.",
-      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, hogy továbbmehessen. E-mail esetén a gomb a <strong>Küldés</strong>, vagy az <strong>E-mail küldése</strong>, ha az ügynök a saját címéről írta. Az ügynök ott folytatja, ahol abbahagyta.",
+      "Olvasd el a kártyát. Ha felajánlja, használd a <strong>Részletek megjelenítése</strong> lehetőséget annak ellenőrzéséhez, mit szeretne tenni az ügynök. Ha képernyőképekkel ellátott hibajegy-komment közzétételét kéri, jóváhagyás előtt ellenőrizd a kommentet és a képeket. Ha egy képernyőkép nem töltődik be, próbáld újra. A hozzászólást csak akkor hagyhatod jóvá, ha az összes képernyőkép látható. Ha az előnézet nem töltődik be, próbáld újra a kártyán. Ha a piszkozat lejárt, kérj újat az ügynöktől.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, hogy továbbmehessen. E-mail esetén a gomb a <strong>Küldés</strong>, vagy az <strong>E-mail küldése</strong>, ha az ügynök a saját címéről írta. Az ügynök ott folytatja, ahol abbahagyta. Ha a kártya nem erősíti meg a hozzászólás közzétételét, újabb próbálkozás előtt ellenőrizd a Linearban.",
       "A javasolt művelet elutasításához nyomd meg a <strong>Mégse</strong> gombot. Ha más módosítást szeretnél, írd le a beszélgetésben, hogy az ügynök új javaslatot készíthessen."
     ],
     "notes": [
       "Minden kártyára egyszer lehet válaszolni. A válasz nélkül maradt kártya lejár, és nem történik semmi.",
       "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
-      "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
+      "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra. A szabály mentése közben nem küldheti el külön ezt az e-mailt, és nem is vonhatja vissza a küldését.",
       "A Nessie-ben nincs külön jóváhagyási lista. A jóváhagyások abban a beszélgetésben vannak, ahonnan jöttek. Miután válaszolt, a kártya megmarad, és megmutatja, mi lett a döntés. A weben egy e-mail kártyája azt is megmutatja, ki döntött és mikor. Az auditnapló is megőrzi a döntést. Az Ön által engedélyezett csatlakoztatott program listázhatja és eldöntheti az Önre váró jóváhagyásokat; lásd: <connect>Alkalmazás csatlakoztatása</connect>.",
       "A jóváhagyási vagy engedélykártyára a kártyán lévő vezérlőkkel válaszolhat. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg.",
       "A közzétételi kártyáról a döntés után is megnyithatod az oldalt vagy a teendőlistát."
@@ -294,7 +295,7 @@
       "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban.",
       "A fájlok csempeként jelennek meg, a legújabbak elöl. A kép magát mutatja; minden más fájl a típusának ikonját. A fájl neve minden csempe alatt látszik, a teljes név a mutatóval ráirányítva jelenik meg.",
       "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre.",
-      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák."
+      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák. Ha egy oldal nem töltődik be, próbálja újra, vagy térjen vissza az előző oldalra."
     ],
     "notes": [
       "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",

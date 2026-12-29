@@ -74,6 +74,7 @@ const HeaderCell = ({
             bg-[color:var(--sheet-bg)] px-1.5 text-[13px] font-normal text-[color:var(--sheet-ink)] outline-none"
           maxLength={200} onBlur={() => finish(true)} onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return
             if (event.key === 'Enter') { event.preventDefault(); finish(true) }
             if (event.key === 'Escape') { event.preventDefault(); finish(false) }
           }}
@@ -105,6 +106,7 @@ type GridHeaderProps = {
   activeCol: number | null
   /** The gutter's tick: every row showing, none, or some. */
   allSelected: boolean | 'mixed'
+  canSelect: boolean
   onSelectAll: (checked: boolean) => void
   onRename: (column: GridColumn, name: string) => void
   onMenu: (column: GridColumn, anchor: RefObject<HTMLElement | null>) => void
@@ -128,7 +130,7 @@ export const GridHeader = (props: GridHeaderProps) => {
         style={{ width: GUTTER_WIDTH, height: HEADER_HEIGHT, ...stickyStyle(0, 'header') }}>
         {canEdit ? (
           <input aria-checked={allSelected === 'mixed' ? 'mixed' : allSelected} aria-label={t('selection.all')}
-            checked={allSelected === true} className="h-4 w-4 accent-[var(--accent)]"
+            checked={allSelected === true} className="h-4 w-4 accent-[var(--accent)]" disabled={!props.canSelect}
             onChange={(event) => onSelectAll(event.target.checked)}
             ref={(element) => { if (element) element.indeterminate = allSelected === 'mixed' }} type="checkbox" />
         ) : null}

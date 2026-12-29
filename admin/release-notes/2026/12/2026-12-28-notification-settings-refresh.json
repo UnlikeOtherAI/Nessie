@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep notification settings in sync with Profile",
+  "changes": [
+    "On the web, if you switch between Notifications and Profile while a change is saving, the new page updates when the save finishes. Editing quiet hours there keeps the latest saved times and time zone."
+  ]
+}

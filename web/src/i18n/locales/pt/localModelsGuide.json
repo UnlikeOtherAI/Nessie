@@ -114,6 +114,7 @@
     "steps": [
       "Abra o separador <strong>Sobre</strong> do agente e vá a <strong>Modelo</strong>.",
       "Abra o campo do modelo. Em <strong>Os seus computadores</strong>, escolha o modelo; um modelo de um servidor que acrescentou tem o nome do servidor, como «Studio GPU · qwen3:8b». Escrever no campo pesquisa por qualquer dos dois nomes.",
+      "Se o Nessie pedir o tamanho da janela de contexto, introduza o número de tokens definido para este modelo neste computador e selecione <strong>Guardar contexto</strong>.",
       "A escolha fica guardada sozinha."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Se o navegador não abrir, leia a mensagem a vermelho no diálogo. <strong>Verificar novamente</strong> mantém o nome que escreveu e repete a verificação. Uma atualização do computador, a ligação ao servidor e um problema na conta têm mensagens diferentes.",
       "A ligação funciona também com o Nessie alojado: o Nessie alojado não inicia sessão na OpenAI nem recebe as suas credenciais do ChatGPT. O seu computador tem de continuar ligado e disponível.",
       "Cada ligação tem o seu próprio início de sessão. Terminar a sessão remove as credenciais dessa ligação deste computador. O trabalho em segundo plano continua desligado até o permitir explicitamente.",
-      "A escolha do modelo aplica-se aos seus agentes privados que já usam esta ligação, incluindo as suas próprias escolhas para o Assistente Pessoal e o Designer. Se uma tarefa estiver a usar a ligação, espere que termine e escolha de novo. Uma ligação sem escolha de modelo mantém as escolhas existentes de cada agente.",
+      "A escolha do modelo aplica-se aos seus agentes privados que já usam esta ligação, incluindo as suas próprias escolhas para o Assistente Pessoal e o Designer. Se uma tarefa estiver a usar a ligação, espere que termine e escolha de novo. Uma ligação sem escolha de modelo mantém as escolhas existentes de cada agente. Se a seleção ou a lista de modelos mudar, aguarde que a Nessie atualize a lista e volte a escolher.",
       "Pode chegar ao mesmo controlo de modelo em <strong>Admin</strong> › <strong>Computadores</strong>: abra o computador e os respetivos planos do ChatGPT. As credenciais da sua conta e os pedidos à OpenAI continuam no Nessie Computer quando altera o modelo no Nessie."
     ]
   },

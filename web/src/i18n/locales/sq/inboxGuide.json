@@ -43,7 +43,7 @@
       "Kur hapni një email, Nessie e shënon si të lexuar. Edhe nëse shënimi dështon, përsëri mund ta lexoni mesazhin.",
       "Shigjeta e një kutie shfaq dosjet: <strong>Hyrëse</strong>, <strong>Me flamur</strong>, <strong>Draftet</strong>, <strong>Të dërguara</strong>, <strong>Arkivi</strong>, <strong>Të padëshiruara</strong>, <strong>Koshi</strong> dhe dosjet ose etiketat tuaja. Mesazhet që dërgoni pa përgjigje mbeten te Të dërguara derisa dikush të përgjigjet.",
       "Shfaqni <strong>Të gjitha</strong>, <strong>Të palexuara</strong>, <strong>Me flamur</strong> ose <strong>Skedarë</strong>. Në kërkim, ngushtoni me <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ose <code>since:2026-01-31</code>.",
-      "Përzgjidhni disa biseda për t’i shënuar si të lexuara, me flamur, për t’i arkivuar, zhvendosur ose hedhur bashkë."
+      "Përzgjidhni disa biseda për t’i shënuar si të lexuara, me flamur, për t’i arkivuar, zhvendosur ose hedhur bashkë. Zgjidhni një dosje sa herë që zhvendosni postën. Nëse dosjet nuk ngarkohen, provoni përsëri në të njëjtën dritare."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Ndjekja e bisedave në Nessie",
     "items": [
-      "<strong>Fijet</strong> rendisin fijet e përgjigjeve që ndiqni. Qëndrojnë në menu edhe kur s’ka asgjë të palexuar.",
+      "<strong>Fijet</strong> rendisin fijet e përgjigjeve që ndiqni. Qëndrojnë në menu edhe kur s’ka asgjë të palexuar. Njoftimet e reja nuk e ndërpresin redaktimin. Nëse lista nuk ngarkohet, mund të provoni përsëri. Në ueb, kur zbrazet faqja e fundit me diskutime të palexuara, ktheheni në faqen e parë.",
       "Shfaqet një rresht për çdo projekt me mesazhe të palexuara dhe për kanalet <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Zhduket kur lexoni gjithçka.",
-      "Hapni një rresht për të parë bisedat e palexuara pranë asaj që po lexoni, nga mesazhi i parë i palexuar. Përgjigjuni aty.",
+      "Në kompjuter, zgjidhni një kanal me mesazhe të palexuara për të parë paraprakisht mesazhin më të fundit. Pamja paraprake mbyllet kur e shënoni kanalin si të lexuar ose e fshihni me një filtër.",
       "Me klik të djathtë ose shtypje të gjatë e shënoni rreshtin si të lexuar."
     ]
   },
   "compose": {
     "title": "Shkrimi dhe dërgimi",
     "steps": [
-      "Zgjidhni <strong>Email i ri</strong>, ose <strong>Përgjigju</strong>, <strong>Përgjigju të gjithëve</strong> a <strong>Përcill</strong> te një mesazh.",
+      "Zgjidhni <strong>Email i ri</strong>, ose <strong>Përgjigju</strong>, <strong>Përgjigju të gjithëve</strong> a <strong>Përcill</strong> te një mesazh. Për të ndryshuar një email të përgatitur nga një agjent, zgjidhni <strong>Redakto</strong>. Fushat e marrësve që keni zbrazur mbeten bosh. Nëse mesazhi fillestar nuk ngarkohet, provoni përsëri përpara se t’i përgjigjeni ose ta përcillni.",
       "Kontrolloni <strong>Nga</strong>, shtoni marrësit dhe shkruani. Mund të formatoni, të shtoni figura dhe nënshkrimin, ose të diktoni.",
       "Për një skedar, tërhiqeni, zgjidheni nga pajisja ose përdorni <strong>Bashkëngjit nga Dokumentet e Nessie</strong>. Mund të bashkëngjitni një kopje ose të vendosni lidhje te dokumenti.",
-      "Shtypni <strong>Dërgo</strong>. Keni 15 sekonda për <strong>Zhbëj</strong>, që e kthen draftin."
+      "Shtypni <strong>Dërgo</strong>. Keni 15 sekonda për <strong>Zhbëj</strong>, që e kthen draftin. Nëse drafti në Gmail nuk hapet, provoni ta ngarkoni sërish. Emaili nuk do të dërgohet."
     ]
   },
   "files": {

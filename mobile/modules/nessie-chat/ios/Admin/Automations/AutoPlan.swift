@@ -40,7 +40,11 @@ struct AutoPlan: View {
     AutoScreen(session: session, title: adminText("workflows.workflows"), items: items, sheet: sheet)
   }
 
-  private var note: [AutoItem] { model.message.isEmpty ? [] : [.notice("message", model.message)] }
+  private var note: [AutoItem] {
+    if !model.message.isEmpty { return [.notice("message", model.message)] }
+    guard !model.busy, model.needsSaveForPublication else { return [] }
+    return [.notice("message", adminText("workflows.editorV2.saveBeforePublish"))]
+  }
 
   private var waiting: [AutoItem] {
     if model.busy || model.message.isEmpty { return note + [.loading("loading")] }
@@ -112,7 +116,8 @@ struct AutoPlan: View {
     ]
     guard model.pinned == nil else { return items }
     if !model.draft.id.isEmpty {
-      items.append(.button("publish", adminText("workflows.v2.publish"), run: model.publish))
+      items.append(.button("publish", adminText("workflows.v2.publish"), disabled: !model.canPublish,
+                           run: model.publish))
     }
     guard let published else { return items }
     items.append(.button("install", adminText("workflows.install"), run: model.install))
@@ -177,6 +182,7 @@ struct AutoPlan: View {
         model.control(command)
       })
     }
+    guard status == "waiting" else { return items }
     for (id, result) in Auto.fields(run["results"]).sorted(by: { $0.key < $1.key }) {
       let question = run["questions"][id].text
       let outcome = result["outcome"].text

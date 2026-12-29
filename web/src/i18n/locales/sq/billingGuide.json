@@ -11,7 +11,7 @@
     "steps": [
       "Si pronar ose administrator i organizatës, hapni <strong>Kredite dhe faturimi</strong>. Nëse kërkohet, vendosni <strong>Rajoni i faturimit</strong>. Kjo vendos monedhën dhe nuk mund të ndryshohet më vonë.",
       "Kontrolloni <strong>Plani juaj</strong> për çmimin, çfarë tarifohet veçmas dhe veprimet që mund të kryeni. Nëse kërkon <strong>Vende për t’u blerë</strong>, vendosni numrin e vendeve para se të vazhdoni.",
-      "Ndiqni veprimin e disponueshëm të pagesës për të shtuar një kartë ose për të miratuar pagesën. Kur të ktheheni, prisni që Nessie ta kontrollojë pagesën. Përdorni <strong>Kontrollo përsëri</strong> nëse nevojitet një kontroll tjetër."
+      "Ndiqni veprimin e disponueshëm të pagesës për të shtuar një kartë ose për të miratuar pagesën. Kur të ktheheni, prisni që Nessie ta kontrollojë pagesën. Përdorni <strong>Kontrollo përsëri</strong> nëse nevojitet një kontroll tjetër. Nëse verifikimi dështon, udhëzimet e mëparshme të pagesës zhduken. Nëse dështon vetëm përditësimi i gjendjes, konfirmimi i pagesës mbetet i dukshëm."
     ],
     "after": [
       "Nëse përdorni versionin e Nessie nga App Store, hapni ekipin tuaj në një shfletues uebi për të bërë pagesa."
@@ -41,6 +41,7 @@
     "title": "Përdorimi i parapaguar",
     "text": [
       "Kreditë paguajnë për punë të matur si AI dhe shfletuesit në re. Kontrolloni <strong>Bilancin e kredive</strong> para se të nisni punë me pagesë. Numrat e telefonit kanë abonim të veçantë. Llogaritë e ofruesve tuaj dhe modelet lokale kanë financimin e tyre.",
+      "Kur mbarojnë tokenët, një përgjegjës i faturimit mund të shtojë kredite. Në versionet e App Store, ai mund të kontaktojë mbështetjen nga njoftimi në bisedë.",
       "Kur mbarojnë kreditë, puna që kërkon kredi ndalet. Përdorni <strong>Kërko kredi</strong> kur ofrohet për të njoftuar një menaxher faturimi ose kontaktoni administratorin e ekipit. Pasi kreditë të jenë të disponueshme, provojeni përsëri veprimin vetë."
     ]
   },

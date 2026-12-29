@@ -37,6 +37,9 @@
       "Shkruani <strong>Subjektin e biznesit</strong>, <strong>Titullin</strong>, <strong>Autoritetin</strong> dhe <strong>Datën e skadencës</strong>. Zgjidhni <strong>Kategorinë</strong>, <strong>Formatin e eksportit</strong> dhe <strong>Ritmin</strong>, dhe shtoni shënime nëse dëshironi.",
       "Te <strong>Ditët e kujtesës para (të ndara me presje)</strong>, lini 30, 14, 7, 3, 1 ose shkruani deri në 12 numra nga 0 deri në 365.",
       "Zgjidhni <strong>Ruaj afatin</strong>."
+    ],
+    "after": [
+      "Nëse Nessie nuk mund të konfirmojë ruajtjen, kontrolloni listën para se të provoni sërish. Kur anuloni, të dhënat e futura në formular dhe paralajmërimi fshihen."
     ]
   },
   "adjust": {

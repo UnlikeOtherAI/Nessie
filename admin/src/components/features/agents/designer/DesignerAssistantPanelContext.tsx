@@ -4,7 +4,10 @@ import {
   useContext,
   useMemo,
   useRef,
+  useState,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
 } from 'react'
 
 export type DesignerAssistantActionHandler = (
@@ -13,6 +16,9 @@ export type DesignerAssistantActionHandler = (
 ) => boolean
 
 type DesignerAssistantPanelState = {
+  /** A later call can reveal About before the person has reviewed the earlier tool changes. */
+  suggestions: Record<string, boolean>
+  setSuggestions: Dispatch<SetStateAction<Record<string, boolean>>>
   /**
    * Hands a tool call to the control that owns it. When that control is not
    * mounted yet — the page is still switching to its tab — the call waits and
@@ -31,6 +37,7 @@ const DesignerAssistantPanelContext = createContext<DesignerAssistantPanelState 
  * assistant's toggles go to it rather than into the form.
  */
 export const DesignerAssistantPanelProvider = ({ children }: { children: ReactNode }) => {
+  const [suggestions, setSuggestions] = useState<Record<string, boolean>>({})
   const handlerRef = useRef<DesignerAssistantActionHandler | null>(null)
   const pendingRef = useRef<Array<{ args: Record<string, unknown>; name: string }>>([])
 
@@ -50,8 +57,8 @@ export const DesignerAssistantPanelProvider = ({ children }: { children: ReactNo
   }, [])
 
   const value = useMemo(
-    () => ({ dispatchToolCall, registerActionHandler }),
-    [dispatchToolCall, registerActionHandler],
+    () => ({ dispatchToolCall, registerActionHandler, suggestions, setSuggestions }),
+    [dispatchToolCall, registerActionHandler, suggestions],
   )
 
   return (

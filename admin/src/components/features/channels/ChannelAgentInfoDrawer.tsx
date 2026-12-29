@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -24,7 +24,7 @@ import {
   useStickToBottom,
   type OlderContentLoader,
 } from '../../../hooks/useStickToBottom'
-import { channelComposerDraftKey } from './composer-draft'
+import { agentPanelDraftKey } from './composer-draft'
 import {
   channelLabel,
   composerCoreProps,
@@ -39,6 +39,7 @@ import type { AvatarSources } from '../../shared/UserAvatar'
 import { useResearchComposerButton } from '../deep-water/useResearchComposerButton'
 
 type ChannelAgentInfoDrawerProps = {
+  canPostToThread: boolean
   activeChannel: ChannelRecord | null
   activeThreadId: string | null
   agent: ChannelAgentParticipant | null
@@ -83,17 +84,20 @@ const mentionsAgent = (message: ThreadMessageRecord, agent: AgentRecord): boolea
   return agentIds.includes(agent.id) || includesAgentMention(message.content, agent.name)
 }
 
-const buildAddressedMessage = (rawText: string, agent: AgentRecord): string => {
-  const text = rawText.trim()
-  return !text || includesAgentMention(text, agent.name) ? text : `@${agent.name} ${text}`
-}
-
 const isPersonalAssistantPresence = (
   participant: ChannelAgentParticipant,
 ): participant is PersonalAssistantPresenceParticipant =>
   'isPersonalAssistant' in participant
 
-export const ChannelAgentInfoDrawer = ({
+export const ChannelAgentInfoDrawer = (props: ChannelAgentInfoDrawerProps) => {
+  const { activeChannel, activeThreadId, agent } = props
+  if (!agent || !activeChannel) return null
+  const recipient = isPersonalAssistantPresence(agent) ? agent.agentId : agent.id
+  return <AgentInfoContent key={`${activeThreadId}:${recipient}`} {...props} />
+}
+
+const AgentInfoContent = ({
+  canPostToThread,
   activeChannel,
   activeThreadId,
   agent,
@@ -112,18 +116,22 @@ export const ChannelAgentInfoDrawer = ({
   token,
 }: ChannelAgentInfoDrawerProps) => {
   const { t, i18n } = useTranslation('channels')
+  const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const canPost = canPostToThread && selectedAgentRecord !== null && Boolean(activeThreadId)
   const composer = useChannelComposer({
-    activeChannel,
-    activeThreadId: activeThreadId ?? undefined,
+    activeChannel: canPost ? activeChannel : null,
+    addressedAgent: selectedAgentRecord ?? undefined,
+    activeThreadId: canPost ? activeThreadId ?? undefined : undefined,
     currentUserId: meUserId,
-    draftKey: channelComposerDraftKey(activeChannel?.id),
+    draftKey: agentPanelDraftKey(activeThreadId, selectedAgentRecord?.id),
     loadedMessages: threadMessages,
   })
-  const { message, mentionRef, sendText } = composer
-  const messageActions = useChannelMessageActions(activeThreadId ?? undefined)
 
   const agentMap = useMemo(() => new Map(agents.map((entry) => [entry.id, entry])), [agents])
-  const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const messageActions = useChannelMessageActions(
+    canPost ? activeThreadId ?? undefined : undefined,
+    selectedAgentRecord?.id,
+  )
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord
@@ -141,26 +149,8 @@ export const ChannelAgentInfoDrawer = ({
   )
   const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
 
-  const sendAddressedText = useCallback(
-    async (rawText: string) => {
-      if (!selectedAgentRecord) return
-      await sendText(buildAddressedMessage(rawText, selectedAgentRecord))
-    },
-    [selectedAgentRecord, sendText],
-  )
-
-  const sendAddressedForm = useCallback(
-    async (event?: FormEvent<HTMLFormElement>) => {
-      event?.preventDefault()
-      const text = mentionRef.current?.getText() ?? message
-      mentionRef.current?.clear()
-      await sendAddressedText(text)
-    },
-    [mentionRef, message, sendAddressedText],
-  )
-
   const drawerScroll = useStickToBottom(agent?.id, true, threadMessageLoader)
-  const researchButton = useResearchComposerButton(message, {
+  const researchButton = useResearchComposerButton(composer.message, {
     origin: activeChannel && activeThreadId
       ? { channelId: activeChannel.id, kind: 'thread', threadId: activeThreadId }
       : null,
@@ -267,6 +257,7 @@ export const ChannelAgentInfoDrawer = ({
           <ConversationScrollPane scroll={drawerScroll} testId="agent-info-drawer-messages">
             <ChannelMessageFeed
               {...feedActionProps(messageActions)}
+              readOnly={!canPost}
               agentById={agentMap}
               agentMap={agentMap}
               channelId={activeChannel.id}
@@ -285,19 +276,18 @@ export const ChannelAgentInfoDrawer = ({
             />
           </ConversationScrollPane>
 
-          <ChannelComposer
+          {canPost ? <ChannelComposer
             {...composerCoreProps(composer)}
-            canSetGoal
             mentionEntities={mentionEntities}
             onConfirmSecretCapture={composer.confirmSecretCapture}
             onDismissSecretCapture={composer.dismissSecretCapture}
             onSubmitForm={(event) => {
               drawerScroll.pinToBottom()
-              void sendAddressedForm(event)
+              void composer.sendMessageSubmit(event)
             }}
-            onSubmitText={(text) => {
+            onSubmitText={(text, mentions) => {
               drawerScroll.pinToBottom()
-              void sendAddressedText(text)
+              void composer.sendText(text, mentions)
             }}
             placeholder={t('channels.messageAgentInChannel', {
               agent: agent.name,
@@ -305,12 +295,12 @@ export const ChannelAgentInfoDrawer = ({
             })}
             researchButton={researchButton}
             secretCapture={composer.secretCapture}
-          />
+          /> : null}
         </InfoDrawerFrame>
       </Sheet>
 
       {messageActions.deleteConfirm}
-      <ComposerOversizePasteDialog composer={composer} />
+      {canPost ? <ComposerOversizePasteDialog composer={composer} /> : null}
     </>
   )
 }

@@ -56,12 +56,13 @@
       "En eierskapserklæring reserverer en Xero-organisasjons salgsposter for ett Nessie-team. Den lar ingen lese eller endre disse postene, og agenter trenger den ikke for å bruke Xero-verktøyene. Du trenger tillatelsene Økonomi-regnskap Vis og Admin for teamet; hvis du ikke har dem, tilbyr siden <strong>Tilgangsregler</strong>."
     ],
     "steps": [
-      "Åpne <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversikt</strong> og velg <strong>Tilkobling</strong> under <strong>Eierskap for regnskapet</strong>.",
+      "Åpne <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversikt</strong> og velg <strong>Tilkobling</strong> under <strong>Eierskap for regnskapet</strong>. Hvis tilkoblingen i lenken ikke er tilgjengelig, velger du en annen. Prøv på nytt hvis kontrollen av teamet mislykkes.",
       "Velg <strong>Gjennomgå eierskap</strong> og sjekk teamet, Xero-regnskapet og tilkoblingen.",
       "Kryss av for <strong>Jeg bekrefter at alle relevante salgsposter i disse Xero-regnskapene tilhører dette Nessie-teamet.</strong> Velg <strong>Lagre erklæring</strong>, deretter <strong>Bekreft eierskap</strong>."
     ],
     "after": [
-      "Bare ett Nessie-team på en installasjon kan ha de samme Xero-regnskapene. <strong>Avslutt erklæring</strong> avslutter den; historikken beholdes."
+      "Bare ett Nessie-team på en installasjon kan ha de samme Xero-regnskapene. <strong>Avslutt erklæring</strong> avslutter den; historikken beholdes.",
+      "Hvis erklæringen endres, lukkes bekreftelsesvinduet. Gå gjennom den gjeldende erklæringen før du prøver igjen."
     ]
   },
   "cfo": {

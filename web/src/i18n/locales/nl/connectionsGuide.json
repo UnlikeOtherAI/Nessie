@@ -88,7 +88,9 @@
   "registry": {
     "title": "Het toolregister doorzoeken",
     "text": [
-      "Het register toont elke tool die een agent kan krijgen: die welke Nessie levert, die welke uit gekoppelde apps komen en die uit een gekoppelde sessie."
+      "Het register toont elke tool die een agent kan krijgen: die welke Nessie levert, die welke uit gekoppelde apps komen en die uit een gekoppelde sessie.",
+      "Alleen supergebruikers van de installatie kunnen <strong>Supergebruikers → Feedback over systeemtools</strong> openen. Zoek in meldingen met een woordgroep of filter op de exacte naam van de tool. Als je de woordgroep wijzigt, blijft de gekozen volgorde op datum behouden.",
+      "Als zoeken op betekenis niet beschikbaar is, kun je nog steeds in de tekst van de meldingen zoeken. Laadt een melding of lijst niet, kies dan <strong>Opnieuw proberen</strong> om je filters te behouden."
     ],
     "steps": [
       "Open <strong>Admin</strong> → <strong>Geavanceerd</strong> → <strong>Toolregister</strong>.",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clear unread alerts from any page",
+  "changes": [
+    "Mark all read now returns the web and desktop unread list to the first page. It keeps your page size and no longer shows a page number that exceeds the total."
+  ]
+}

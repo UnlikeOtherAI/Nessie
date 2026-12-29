@@ -3,6 +3,10 @@
 // board and moved by hand, a week copied, and one shift opened in full.
 import assert from 'node:assert/strict'
 import { centre, drag, en, say, until } from './browser.mjs'
+import { checkPartialCopy } from './copy-week.mjs'
+import { checkEmptyShifts } from './empty-shifts.mjs'
+import { checkLinkedJourneys } from './linked-journeys.mjs'
+import { checkRemovalScope, openRemoval } from './removal.mjs'
 import { at, call, DAY, dayAfter, MONDAY } from './seed.mjs'
 
 export const shifts = async ({ check, kit, prisma, session, world }) => {
@@ -15,6 +19,9 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   const stored = (id) => prisma.nessieCalendarEvent.findUnique({ where: { id } })
   const bells = (userId) => prisma.userAlert.findMany({ where: { userId, kind: 'calendar_shift' }, orderBy: { createdAt: 'desc' } })
 
+  await checkEmptyShifts(page, kit, ['day', 'week', 'month', 'list'])
+  check('1280 px: an empty plan starts a shift on the chosen day or the first day of the displayed week')
+  await checkLinkedJourneys(page, kit, world)
   await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
   await page.locator('.cal-board .cal-shift').first().waitFor()
   assert.equal(await page.locator('.cal-board-row').count(), 1 + 1 + 7, 'the days, what needs people, and a row for each person')
@@ -96,7 +103,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   await dialog.getByRole('button', { name: en.extra.travel }).click()
   await kit.shot(page, '1280-new-shift')
   await dialog.locator('#cal-event-crew').selectOption('')
-  await dialog.getByRole('button', { name: en.save.draft }).click()
+  // Enter in the title takes the draft action. Publishing needs a deliberate choice.
+  await dialog.locator('#cal-event-title').press('Enter')
   await dialog.waitFor({ state: 'detached' })
   const paint = await until('the new shift', () => prisma.nessieCalendarEvent.findFirst({ where: { teamId: session.teamId, title: 'Paint the hall' } }))
   assert.deepEqual([paint.kind, paint.draft, paint.startsAt.toISOString()], ['shift', true, at(DAY.fri, '08:00')])
@@ -149,6 +157,7 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   check('1280 px: one day by the hour, the month and the list show the same shifts')
 
   // The week again, in the two weeks after it, as drafts.
+  await checkPartialCopy(page)
   await page.getByRole('button', { name: en.moreActions, exact: true }).last().click()
   await page.getByRole('menuitem', { name: en.copy.open }).click()
   const copying = page.getByRole('dialog')
@@ -178,6 +187,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
     assert.ok(links.some((href) => href.startsWith(start)), `a way on to ${start}`)
   }
   check('1280 px: a shift says everything it is linked to, and each is a way on')
+  await checkRemovalScope(page, events.install.id)
+  check('1280 px: cancelling a wider removal resets the next confirmation to one shift')
 
   // Changing it: the whole repeat moves, its journeys with it, and the people on it are told.
   const change = page.getByRole('button', { name: en.edit.edit, exact: true })
@@ -199,10 +210,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   // Removing asks first, and says who is told.
   await kit.goto(page, `/calendar/events/${events.late.id}`)
   await page.locator('.cal-facts').waitFor()
-  const removeAction = page.getByRole('button', { name: en.edit.remove, exact: true })
-  if (await removeAction.count() === 0) await page.getByRole('button', { name: /more/iu }).last().click()
-  await page.getByRole('button', { name: en.edit.remove, exact: true }).or(page.getByRole('menuitem', { name: en.edit.remove })).first().click()
-  const asking = page.getByRole('alertdialog').or(page.getByRole('dialog', { name: say(en.edit.removeAsk, { title: 'Seal the floor' }) }))
+  const asking = await openRemoval(page)
+  await asking.getByRole('heading', { name: say(en.edit.removeAsk, { title: 'Seal the floor' }) }).waitFor()
   await asking.getByText(en.edit.removeTold).waitFor()
   await asking.getByRole('button', { name: en.edit.remove, exact: true }).click()
   await until('the removal', () => stored(events.late.id), (event) => event === null)

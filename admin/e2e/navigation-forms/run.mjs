@@ -47,11 +47,16 @@ const captureProductForm = async (page, surface, width) => {
       `sprint-empty-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
   } else if (surface === 'custom-app') {
     const field = form.getByLabel('App address')
+    const invalidAddress = form.getByRole('alert').filter({ hasText: 'Paste the full HTTPS address from the app provider.' })
+    const name = form.getByLabel('Name', { exact: false })
+    await name.fill('Support tools')
     await field.fill('not a valid URL')
     await form.evaluate((element) => element.requestSubmit())
     if (!captureBaseline) {
       assert.equal(await form.evaluate((element) => element.noValidate), true)
-      await form.getByRole('alert').first().waitFor()
+      await invalidAddress.waitFor()
+      assert.equal(await form.getByRole('alert').count(), 1)
+      assert.equal(await name.inputValue(), 'Support tools')
       assert.equal(await field.getAttribute('aria-invalid'), 'true')
       assert.ok(await field.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
@@ -64,6 +69,19 @@ const captureProductForm = async (page, surface, width) => {
     }
     await page.screenshot({ path: resolve(artifacts,
       `custom-app-invalid-url-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+    if (!captureBaseline) {
+      await field.fill('xx')
+      await invalidAddress.waitFor({ state: 'detached' })
+      await form.getByRole('button', { name: 'Add app' }).click()
+      await invalidAddress.waitFor()
+      assert.equal(await form.getByRole('alert').count(), 1)
+      assert.equal(await field.inputValue(), 'xx')
+      await field.fill('')
+      await form.getByRole('button', { name: 'Add app' }).click()
+      await form.getByRole('alert').filter({ hasText: 'Enter the app address.' }).waitFor()
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .filter(call => typeof call !== 'string' && call.path === '/api/v1/integrations/apps/custom').length), 2)
+    }
   } else {
     const provider = form.getByLabel('Provider')
     const pattern = form.getByLabel('Model pattern')
@@ -113,6 +131,48 @@ try {
     for (const surface of ['policy', 'news', 'security'].filter((value) => !selectedSurface || value === selectedSurface)) {
       await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=${surface}${surface === 'news' ? '&tab=news' : ''}`)
       const footer = page.locator('.admin-page-footer')
+      if (surface === 'news' && !captureBaseline) {
+        await footer.getByLabel('Items per page').selectOption('25')
+        await footer.getByRole('button', { name: 'Next page' }).click()
+        const article = page.getByText('Article 26', { exact: true })
+        await article.click()
+        const editor = page.getByRole('dialog', { name: 'Edit article' })
+        await editor.waitFor()
+        assert.equal(await editor.getByLabel('Header').inputValue(), 'Article 26')
+        await article.waitFor()
+        await page.reload()
+        await editor.waitFor()
+        assert.equal(await editor.getByLabel('Header').inputValue(), 'Article 26')
+        await article.waitFor()
+        const direct = new URL(page.url())
+        direct.searchParams.delete('tab')
+        direct.searchParams.set('newsRead', 'fail')
+        await page.goto(direct.href)
+        const retry = page.getByRole('button', { name: 'Retry', exact: true })
+        await retry.click()
+        await editor.waitFor()
+        const header = editor.getByLabel('Header')
+        assert.equal(await header.inputValue(), 'Article 26', 'a bare article ID selects News after Retry')
+        await header.fill('Uncommitted edit')
+        await page.evaluate(() => window.formsFixture.refreshAnnouncements(503))
+        await page.getByText('Announcements could not be loaded.').waitFor()
+        assert.equal(await header.inputValue(), 'Uncommitted edit', 'a temporary outage keeps the editor')
+        await page.evaluate(() => window.formsFixture.refreshAnnouncements(403))
+        await editor.waitFor({ state: 'hidden' })
+        await page.evaluate(() => window.formsFixture.refreshAnnouncements(503))
+        await retry.waitFor()
+        assert.equal(await editor.count(), 0, 'another outage cannot restore a refused article')
+        await retry.click()
+        await editor.waitFor()
+        assert.equal(await header.inputValue(), 'Article 26', 'after access returns the editor reads the saved version')
+        assert.equal(await page.evaluate(() => window.formsFixture.calls.filter((call) => typeof call !== 'string').length), 0)
+        await editor.locator('form').getByRole('button', { name: 'Close', exact: true }).click()
+        await editor.waitFor({ state: 'hidden' })
+        assert.equal(new URL(page.url()).searchParams.get('tab'), 'news')
+        assert.equal(new URL(page.url()).searchParams.has('article'), false)
+        await footer.getByText('Page 2 of 2', { exact: true }).waitFor()
+        await article.waitFor()
+      }
       await footer.getByLabel('Items per page').selectOption('10')
       await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
       await footer.getByRole('button', { name: 'Next page' }).click()
@@ -127,6 +187,10 @@ try {
       assert.ok(geometry.width <= width, JSON.stringify(geometry))
       await page.screenshot({ path: resolve(artifacts, `${surface}-${width}.png`), fullPage: true })
       const opener = surface === 'policy' ? 'Create rule' : surface === 'news' ? 'New article' : 'Change password'
+      if (surface === 'news' && !captureBaseline) {
+        await footer.getByRole('button', { name: 'Next page' }).click()
+        await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
+      }
       await page.getByRole('button', { name: opener, exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
@@ -169,7 +233,10 @@ try {
       await dialog.getByRole('button', { name: submit, exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
       if (surface === 'policy') assert.equal((await page.evaluate(() => window.formsFixture.saved())).rules, 32)
-      if (surface === 'news') assert.equal((await page.evaluate(() => window.formsFixture.saved())).articles[0], 'Verified article')
+      if (surface === 'news') {
+        assert.equal((await page.evaluate(() => window.formsFixture.saved())).articles[0], 'Verified article')
+        if (!captureBaseline) await page.getByText('Verified article', { exact: true }).waitFor()
+      }
       if (surface === 'security') {
         if (selectedSurface === 'security') {
           await page.screenshot({ path: resolve(artifacts, `security-complete-${width}.png`), fullPage: true })

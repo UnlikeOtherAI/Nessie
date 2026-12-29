@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Butlletí</strong> té quatre files: <strong>Campanyes</strong>, <strong>Rendiment</strong>, <strong>Formularis de subscripció</strong> i <strong>Configuració</strong>.",
       "Els dissenys acabats s'obren des de <strong>Campanya nova</strong> › <strong>Comença a partir de</strong> › <strong>Dissenys</strong>, i des de <strong>Escriu el correu</strong> en un esborrany que encara no té cap correu.",
-      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Formularis de contacte</strong> conté els formularis amb què la gent t'escriu.",
-      "Obre una llista de contactes i prem <strong>Envia un butlletí a aquesta llista</strong> o <strong>Formulari de subscripció per a aquesta llista</strong>, i la llista ja estarà triada."
+      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Formularis de contacte</strong> conté els formularis amb què la gent t'escriu. Si has obert un formulari o una campanya des de la llista, torna-hi amb el botó per tornar enrere de la part superior.",
+      "Obre una llista de contactes i prem <strong>Envia un butlletí a aquesta llista</strong> o <strong>Formulari de subscripció per a aquesta llista</strong>, i la llista ja estarà triada. Si no es carreguen les llistes de contactes, torna-ho a provar sense tancar la finestra. Es mantindrà el nom que has escrit."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Prem <strong>Usa aquest disseny</strong>. De tornada a la campanya, prem <strong>Crea la campanya</strong> o <strong>Obre l'editor</strong>."
     ],
     "after": [
-      "El disseny es converteix en el correu de la campanya, amb els colors, les tipografies i les imatges que has triat. També porta un assumpte i un text de vista prèvia, que canvies a la pàgina de la campanya; en un esborrany, només omple els que no has escrit. Per triar-ne un altre abans de crear la campanya, prem <strong>Tria un altre disseny</strong>."
+      "El disseny es converteix en el correu de la campanya, amb els colors, les tipografies i les imatges que has triat. També porta un assumpte i un text de vista prèvia, que canvies a la pàgina de la campanya; en un esborrany, només omple els que no has escrit. Per triar-ne un altre abans de crear la campanya, prem <strong>Tria un altre disseny</strong>.",
+      "Per reutilitzar un correu, tria una campanya anterior. Si parteixes d’un disseny, espera que Nessie desi l’assumpte i el text de previsualització abans de fer canvis."
     ],
     "figure": {
       "alt": "La finestra de Dissenys amb Menjar i begudes triat a la fila de sectors, i quatre dissenys de butlletins amb imatges de cafeteries.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>El teu sector</strong>: els dissenys es mostren amb les imatges d'aquest sector fins que n'usis de pròpies.",
-      "<strong>Les teves pàgines</strong>: el teu lloc web, la teva adreça de correu i les pàgines de xarxes socials. Les icones de xarxes socials de cada disseny porten aquí. Prem <strong>Afegeix una pàgina</strong> per a cadascuna.",
+      "<strong>Les teves pàgines</strong>: el teu lloc web, la teva adreça de correu i les pàgines de xarxes socials. Les icones de xarxes socials de cada disseny porten aquí. Prem <strong>Afegeix una pàgina</strong> per a cadascuna. Al web, una adreça incompleta deixa intacte l’enllaç desat. Per esborrar-lo, fes servir el botó d’eliminació.",
       "<strong>Les teves imatges</strong>: la teva pròpia imatge per a cada lloc del disseny, com una escena principal, un bàner o una persona. Un lloc buit mostra una imatge del teu sector. Les teves imatges surten de la carpeta d'imatges, així que tria primer aquesta carpeta a <strong>Configuració</strong> › <strong>Imatges</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Posa-li un <strong>Nom</strong> per al teu equip, tria a qui <strong>Enviar a</strong>, escull un disseny, una maqueta o una de les teves plantilles, o una campanya anterior, a <strong>Comença a partir de</strong>, i prem <strong>Crea la campanya</strong>.",
       "La pàgina de la campanya llista el que encara falta sota <strong>Comprova abans d’enviar</strong>. Tria l’adreça <strong>De</strong>, omple al costat el <strong>Nom</strong> del remitent, i escriu l’<strong>Assumpte</strong> i el <strong>Text de vista prèvia</strong>. <strong>Envia…</strong> no està disponible fins que s’omple el nom.",
       "Prem <strong>Escriu el correu</strong>. S'obre l'editor.",
-      "Afegeix blocs de la llista de l'esquerra i defineix les tipografies i els colors a <strong>Estil del correu</strong>. Es desa a mesura que avances. Prem <strong>Fet</strong> per tornar.",
-      "Prem <strong>Envia una prova a la meva safata d'entrada</strong> i llegeix-la com la llegirà un destinatari.",
+      "Afegeix blocs de la llista de l'esquerra i defineix les tipografies i els colors a <strong>Estil del correu</strong>. Es desa a mesura que avances. Prem <strong>Fet</strong> per tornar. Si no es poden desar els canvis, l’editor queda obert perquè ho pugueu tornar a provar.",
+      "Abans d’enviar una prova, enviar el butlletí o programar-ne l’enviament, espera que es desin els canvis. Si no es desen, torna-ho a provar o desfés el canvi. Prem <strong>Envia una prova a la meva safata d'entrada</strong> i llegeix-la com la llegirà un destinatari.",
       "Prem <strong>Envia…</strong>. Nessie llegeix la llista i t'indica qui queda fora i per què. Prem <strong>Envia a … persones</strong>, o fes servir <strong>Programa…</strong> per triar una hora."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Mira com ha anat una campanya",
     "text": [
       "Obre una campanya enviada. <strong>Visió general</strong> mostra quants l'han obert, han fet clic, s'han donat de baixa i han rebotat, cadascun comparat amb la teva mitjana, les primeres 24 hores, quins enllaços s'han clicat i per què se n'ha anat la gent. <strong>Destinataris</strong> enumera cada persona i què ha fet, i <strong>Mostra</strong> el redueix, per exemple, a tots els que no l'han obert.",
-      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries.",
-      "Desplega un destinatari per consultar els detalls del lliurament o obrir la seva fitxa de contacte.",
+      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries. Les campanyes amb el percentatge més alt de correus lliurats que s’han obert apareixen primer. Cada campanya amb lliuraments té el mateix pes en el càlcul de les taxes mitjanes.",
+      "Desplega un destinatari per consultar els detalls del lliurament o obrir la seva fitxa de contacte. Al web, els resultats anteriors desapareixen tan bon punt fas una cerca nova o canvies un filtre.",
       "Obre una campanya programada per comprovar els destinataris i enviar-te un correu de prova. Des de l’informe original, obre un reenviament per veure qui en fa el seguiment."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie."
     ],
     "after": [
-      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació.",
+      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació. Si caduca l’enllaç de confirmació, els visitants poden seleccionar el títol del formulari per tornar-lo a obrir mentre encara accepti respostes.",
       "Desplega una subscripció bloquejada per veure’n el motiu."
     ]
   },
@@ -193,7 +194,7 @@
       "Fes servir <strong>Amb quina freqüència</strong> per triar alertes individuals o un resum. Per a un missatge a Nessie, fes servir <strong>Missatge de</strong> per triar el teu Assistent personal o un altre agent amb qui puguis xatejar en aquest equip."
     ],
     "after": [
-      "Si l'agent que has triat deixa d'estar disponible, selecciona un agent disponible per reprendre els missatges. Les alertes per correu esperen una bústia d'equip connectada i es reprenen automàticament quan n'hi ha una de disponible."
+      "Si l’agent que has triat deixa d’estar disponible, tria’n un altre per tornar a rebre missatges. També pots passar al correu electrònic o desactivar els avisos sense triar cap altre agent. Els avisos per correu es reprenen automàticament quan hi ha una bústia de l’equip connectada i disponible."
     ]
   },
   "contact": {

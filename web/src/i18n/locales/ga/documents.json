@@ -27,7 +27,8 @@
         "<strong>Liosta</strong> — fillteán amháin ag an am, leis an dáta athraithe, an méid agus cineál gach mír."
       ],
       "after": [
-        "Chun doiciméad a oscailt ó chrann na ndoiciméad nó ó roghchlár <strong>Docs</strong> tionscadail, cliceáil nó tapáil é uair amháin.",
+        "Chun doiciméad a oscailt ó chrann na ndoiciméad nó ó roghchlár <strong>Docs</strong> tionscadail, cliceáil nó tapáil é uair amháin. Roghnaigh fillteán os cionn theideal an doiciméid chun a bhfuil ann a fheiceáil.",
+        "Deaschliceáil ar fhillteán sa chéad cholún nó brúigh agus coinnigh síos é chun a roghchlár a oscailt. Deaschliceáil ar áit fholamh sa cholún chun é a athnuachan.",
         "<strong>Sórtáil</strong> ordaíonn fillteán de réir ainm, dáta athraithe, dáta cruthaithe, méide nó cineáil. Comhaireann an stiall ag an mbun an méid atá sa fhillteán agus taispeánann sé cé mhéad de stóras d’eagraíochta atá in úsáid."
       ]
     },
@@ -49,7 +50,7 @@
         "Léigh na sonraí. Brúigh an conair in aice le <strong>Cá</strong> chun dul chuig an bhfillteán sin, nó brúigh <strong>Share</strong> chun athrú cé a bhfuil rochtain aige."
       ],
       "items": [
-        "Déanann <strong>Kind</strong>, <strong>Size</strong>, <strong>Created</strong> agus <strong>Modified</strong> cur síos ar an mír. Taispeánann fillteán freisin cad atá <strong>Contains</strong> ann.",
+        "Déanann <strong>Kind</strong>, <strong>Size</strong>, <strong>Created</strong> agus <strong>Modified</strong> cur síos ar an mír. Taispeánann fillteán freisin cad atá <strong>Contains</strong> ann. Má bhaineann an fillteán le ticéad, is féidir leat an ticéad a oscailt anseo.",
         "Taispeántar <strong>On disk</strong> nuair a thógann an mír níos mó stórála ná a méid, mar shampla mar go gcoinnítear leaganacha níos sine.",
         "Deir <strong>Roinnt</strong> i bhfocail shimplí cé a fheiceann é.",
         "Deir <strong>Search</strong> <strong>Searchable</strong>, <strong>Indexing…</strong> nó <strong>Preparing search…</strong>. Do fhillteán comhaireann sé cad atá inchuardaithe, fós á innéacsú agus gan innéacsú.",
@@ -61,7 +62,7 @@
       "title": "Is déanaí, Roinnte liom, Mo Dhoiciméid, Tablaí, Gníomhairí agus spásanna",
       "items": [
         "<strong>Is déanaí</strong> — an rud a chuir tú féin agus d’fhoireann in eagar is déanaí, is nuaí ar dtús.",
-        "<strong>Roinnte liom</strong> — doiciméid a roinn daoine eile leat go díreach. Comhaireann an uimhir in aice leis iad.",
+        "<strong>Roinnte liom</strong> — doiciméid a roinn daoine eile leat go díreach. Comhaireann an uimhir in aice leis iad. Sna liostaí Is déanaí agus Roinnte liom, deaschliceáil ar mhír nó brúigh agus coinnigh síos í chun na gníomhartha a fheiceáil agus stair na leaganacha a léamh gan an liosta a fhágáil.",
         "<strong>Mo Dhoiciméid</strong> — do dhoiciméid féin. Ní fheiceann ach tú iad, agus duine ar bith a roinneann tú leo.",
         "<strong>Tablaí</strong> — liostaí d’fhoirne le colún do gach fíric, scartha ó na fillteáin. Féach <tables>tablaí</tables>.",
         "<strong>Tionscadail</strong> — fillteán amháin do gach tionscadal a bhfuil tú ann. Feiceann gach duine sa tionscadal é. Is féidir le húinéirí agus riarthóirí na heagraíochta fillteáin tionscadail san fhoireann roghnaithe a léamh freisin gan dul isteach sa tionscadal.",
@@ -77,7 +78,7 @@
       "steps": [
         "Oscail na Doiciméid agus roghnaigh <strong>Nua</strong> → <strong>Spás…</strong>, nó brúigh <strong>+</strong> in aice le <strong>Spásanna</strong> sa chrann.",
         "Tabhair <strong>Ainm</strong> dó.",
-        "Roghnaigh a <strong>Infheictheacht</strong>. Osclaíonn <strong>Eagraíocht</strong> é do gach duine sa fhoireann, agus <strong>Tionscadal</strong> do gach duine i dtionscadal amháin. Níl spásanna <strong>Príobháideach</strong> agus <strong>Cainéal</strong> oscailte ach duitse agus do dhaoine agus do ghníomhairí a chuireann tú leo. Osclaíonn spás <strong>Foireann</strong> freisin do ghníomhairí a oibríonn i gcainéil na foirne.",
+        "Roghnaigh a <strong>Infheictheacht</strong>. Osclaíonn <strong>Eagraíocht</strong> é do gach duine sa fhoireann, agus <strong>Tionscadal</strong> do gach duine i dtionscadal amháin. Níl spásanna <strong>Príobháideach</strong> agus <strong>Cainéal</strong> oscailte ach duitse agus do dhaoine agus do ghníomhairí a chuireann tú leo. Osclaíonn spás <strong>Foireann</strong> freisin do ghníomhairí a oibríonn i gcainéil na foirne. Má roghnaíonn tú infheictheacht Tionscadail, roghnaigh an tionscadal a dteastaíonn uait rochtain a thabhairt dá bhaill.",
         "Tic aon <strong>Gníomhairí</strong> ba cheart a bheith in ann léamh agus scríobh ann.",
         "Brúigh <strong>Cruthaigh spás</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Athraigh cé atá i spás",
       "text": [
-        "Oscail an spás agus brúigh <strong>Roinnt &amp; socruithe</strong> (cnaipe na sleamhnán sa bharra uirlisí), nó roghnaigh <strong>Roinnt &amp; socruithe…</strong> ón roghchlár aige. Ansin athraíonn tú a ainm, a thuairisc agus a infheictheacht, cuireann tú daoine <strong>Le rochtain</strong> agus gníomhairí <strong>Le rochtain</strong> leis nó baineann tú díobh iad, agus casann tú ar <strong>Teorannaigh eagarthóireachta</strong> ionas nach féidir le daoine a liostálann tú rud ar bith a athrú; is féidir le gach duine eile léamh fós. Sábháiltear gach athrú de réir mar a dhéanann tú é."
+        "Oscail an spás agus brúigh <strong>Roinnt &amp; socruithe</strong> (cnaipe na sleamhnán sa bharra uirlisí), nó roghnaigh <strong>Roinnt &amp; socruithe…</strong> ón roghchlár aige. Ansin athraíonn tú a ainm, a thuairisc agus a infheictheacht, cuireann tú daoine <strong>Le rochtain</strong> agus gníomhairí <strong>Le rochtain</strong> leis nó baineann tú díobh iad, agus casann tú ar <strong>Teorannaigh eagarthóireachta</strong> ionas nach féidir le daoine a liostálann tú rud ar bith a athrú; is féidir le gach duine eile léamh fós. Sábháiltear gach athrú de réir mar a dhéanann tú é. Sa chrann, baineann na hathruithe leis an spás ar oscail tú a roghchlár, fiú agus tú ag brabhsáil i spás eile.",
+        "Má theipeann ar athrú rochtana, cuirtear an socrú roimhe sin ar ais. Is féidir leat an t-athrú céanna a thriail arís. Mura lódáiltear liosta na ndaoine nó liosta na ngníomhairí, is féidir leat an liosta sin amháin a athlódáil.",
+        "Más féidir leat spás a chur in eagar, roghnaigh <strong>Scrios</strong> óna roghchlár. Seiceáil ainm an fhillteáin sula ndeimhníonn tú. Imeoidh an spás agus gach rud ann ó Dhoiciméid do gach duine a raibh rochtain aige air."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Clóscríobh teideal. Osclaíonn doiciméad nua san eagarthóir; osclaíonn spreadsheet réidh le húsáid. I gcás suíomh gréasáin nó wireframe, inis cad chuige a bhfuil sé ina ionad sin."
       ],
       "after": [
-        "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do na cinn a théann isteach ann freisin.",
+        "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do na cinn a théann isteach ann freisin. Mura féidir an fillteán a chruthú, fanann an t-ainm sa réimse. Is féidir leat triail eile a bhaint as nó cealú.",
         "Ní choinnítear tábla sa fhillteán: osclaítear i <strong>Tablaí</strong> é, agus baineann tábla a dhéantar i bhfillteán tionscadail leis an tionscadal sin."
       ]
     },
     "write": {
       "title": "Scríobh agus foilsigh doiciméad",
       "steps": [
-        "Oscail an doiciméad agus brúigh <strong>Cuir in eagar</strong>.",
-        "Scríobh. I ndoiciméad atá ann cheana, sábhálfar d’athruithe de réir mar a scríobhann tú.",
-        "Brúigh <strong>Foilsigh</strong> nuair a bhíonn sé réidh do dhaoine eile, nó coinnigh mar dhréacht é. Brúigh <strong>Déanta</strong> chun stop a chur le heagarthóireacht."
+        "Oscail an doiciméad agus brúigh <strong>Cuir in eagar</strong>. Aithníonn léitheoirí scáileáin an téacs sábháilte mar dhoiciméad agus an t-eagarthóir mar bhosca téacs.",
+        "Scríobh. I ndoiciméad atá ann cheana, sábhálfar d’athruithe de réir mar a scríobhann tú. Sula gcríochnaíonn tú an eagarthóireacht, cuir isteach teideal idir 1 agus 240 carachtar ar fad. Féadfaidh suas le 1,000 carachtar a bheith i nóta faoin leagan. Má shábhálann duine eile an doiciméad romhat, fan go lódálfar a gcuid athruithe. Bain triail eile as más gá. Nuashonraítear teideal an doiciméid san fhillteán freisin.",
+        "Brúigh <strong>Foilsigh</strong> nuair a bhíonn sé réidh do dhaoine eile, nó coinnigh mar dhréacht é. Brúigh <strong>Déanta</strong> chun stop a chur le heagarthóireacht. Má theipeann ar an sábháil dheireanach, fanann an t-eagarthóir ar oscailt ionas gur féidir leat triail eile a bhaint as."
       ],
       "items": [
         "Is féidir leat gnáthdhoiciméid a fhoilsiú ó rannán Doiciméid gníomhaire ar leatsa é, de réir rialacha ceadaithe d’eagraíochta. Sa chomhrá, oscail an cárta ceadaithe chun a fheiceáil an bhfoilsíodh an leagan athbhreithnithe. Má athraigh an doiciméad nó má chríochnaigh do rochtain, míníonn an cárta cén fáth ar stad an fhoilsiú. Seiceáil an doiciméad agus do rochtain sula n-iarrann tú athbhreithniú nua.",
         "<strong>Dréachtaí.</strong> Níl doiciméad atá marcáilte <strong>Dréacht</strong> foilsithe fós. Ní aimsíonn cuardach é ach nuair a bhíonn sé foilsithe. Sábháiltear na hathruithe sa dréacht céanna go dtí go bhfoilsítear é.",
         "<strong>Lipéid.</strong> Clóscríobh lipéid faoin téacs; déanann camóg nó spás gach ceann acu ina chlib a bhfuil tú in ann doiciméid a aimsiú de réir a chéile.",
-        "<strong>Naisc idir doiciméid.</strong> Clóscríobh <strong>[[</strong> agus tús teideal chun doiciméad eile a nascadh. Mura bhfuil sé ann fós, tairgeann Nessie é a chruthú. Liostálann doiciméad na doiciméid a nascann chuige faoi <strong>Nasctha ó</strong>.",
+        "<strong>Naisc idir doiciméid.</strong> Clóscríobh <strong>[[</strong> agus tús teideal chun doiciméad eile a nascadh. Mura bhfuil sé ann fós, tairgeann Nessie é a chruthú. Liostálann doiciméad na doiciméid a nascann chuige faoi <strong>Nasctha ó</strong>. Brúigh Esc chun na moltaí a dhúnadh agus an téacs a chlóscríobh tú a choinneáil.",
         "<strong>Page assistant.</strong> Osclaíonn an cnaipe <strong>Cúntóir an leathanaigh</strong> ag barr na láimhe deise gníomhaire in aice leis an doiciméad. Léann sé an doiciméad atá tú air agus is féidir leis é a chur in eagar duit, tríd an gcéanna Edit and save a úsáideann tusa."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Comhaid spreadsheet.</strong> Déantar spreadsheet a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Comhaid téacs.</strong> Oscail comhad Markdown agus brúigh <strong>Edit</strong> chun é a athrú. Osclaíonn comhad HTML lena chód agus an leathanach, mar a tuairiscítear faoi <websiteCode>cód an leathanaigh</websiteCode>.",
         "<strong>Leagan nua de chomhad.</strong> Má chuireann tú comhad in eagar in aip eile, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad athbhreithnithe. Fanann a nasc agus stair a leagain leis.",
-        "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>View archive contents</strong>. Cuireann <strong>Unarchive</strong> iad i bhfillteán nua in aice leis. Is féidir leat an ZIP a choinneáil le híoslódáil níos déanaí. Fanann an chartlann bhunaidh ina háit tar éis na comhaid a bhaint aisti."
+        "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>View archive contents</strong>. Cuireann <strong>Unarchive</strong> iad i bhfillteán nua in aice leis. Is féidir leat an ZIP a choinneáil le híoslódáil níos déanaí. Fanann an chartlann bhunaidh ina háit tar éis na comhaid a bhaint aisti. Mura lódálann an chartlann, bain triail eile as sa bhosca dialóige céanna."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Rianaigh taighde ar chomhad Excel líne ar líne",
       "text": [
-        "Má uaslódálann tú comhad .xlsx le <strong>Upload…</strong>, déantar scarbhileog de. Osclaíonn comhad Excel atá fós ina chomhad, mar shampla ceann a sábháladh ó chomhrá, mar <strong>Réamhamharc an leabhair oibre</strong>. Roghnaigh <strong>Bileog oibre</strong>, nó clóscríobh uimhir i <strong>Go to row</strong> agus brúigh <strong>Téigh</strong>. Fanann an comhad bunaidh gan athrú."
+        "Má uaslódálann tú comhad .xlsx le <strong>Upload…</strong>, déantar scarbhileog de. Osclaíonn comhad Excel atá fós ina chomhad, mar shampla ceann a sábháladh ó chomhrá, mar <strong>Réamhamharc an leabhair oibre</strong>. Roghnaigh <strong>Bileog oibre</strong>, nó clóscríobh uimhir i <strong>Go to row</strong> agus brúigh <strong>Téigh</strong>. Fanann an comhad bunaidh gan athrú.",
+        "Má dhéanann tú iarracht eile tar éis earráid shealadach luchtaithe, osclaítear an bhileog chéanna ag an ró céanna. Is féidir leat dul chuig ró eile fiú má tá an raon reatha folamh. Má théann nasc thar an ró deireanach, brúigh Roimhe Seo chun an leathanach deireanach a oscailt."
       ],
       "steps": [
         "Brúigh <strong>Próiseáil línte</strong> chun poist baisc a shocrú a oibríonn tríd an gcomhad. Féach <taskSets>poist bhaisc</taskSets>.",
-        "Brúigh <strong>Link progress spreadsheet</strong> agus roghnaigh an scarbhileog ina dtaifeadann do ghníomhairí a dtaighde. Teastaíonn colúin <strong>Líne foinse</strong> agus <strong>Stádas taighde</strong> ón gcéad bhileog oibre de, agus leagan sábháilte. Teastaíonn cead eagarthóireachta don chomhad uait.",
-        "Brúigh <strong>Refresh progress</strong> chun an leagan sábháilte is déanaí a léamh. Taispeánann an réamhamharc an stádas in aice le gach líne."
+        "Brúigh <strong>Link progress spreadsheet</strong> agus roghnaigh an scarbhileog ina dtaifeadann do ghníomhairí a dtaighde. Teastaíonn colúin <strong>Líne foinse</strong> agus <strong>Stádas taighde</strong> ón gcéad bhileog oibre de, agus leagan sábháilte. Teastaíonn cead eagarthóireachta don chomhad uait. Má athraíonn tú spás ar an ngréasán, roghnaigh scarbhileog sa spás nua sula nascann tú í.",
+        "Brúigh <strong>Refresh progress</strong> chun an leagan sábháilte is déanaí a léamh. Taispeánann an réamhamharc an stádas in aice le gach líne. Ní fheictear an dul chun cinn ach ar an mbileog oibre a nasc tú. Ar an mbileog oibre sin, roghnaigh <strong>Link progress spreadsheet</strong> agus ansin <strong>Unlink progress</strong>. Is féidir an nasc a bhaint fiú mura bhfuil an scarbhileog ar fáil. Má tá athrú tagtha ar an gcomhad, oscail arís é agus seiceáil an nasc sula ndéanann tú iarracht eile. Ar an ngréasán, brúigh Escape tar éis earráide chun filleadh ar an mbileog oibre."
       ],
       "items": [
         "Is é <strong>Líne foinse</strong> uimhir na líne sa chomhad Excel bunaidh, ag comhaireamh an cheanntáisc mar líne 1.",
         "Glacann <strong>Stádas taighde</strong> le Not started, Researching, Completed, Duplicate, Retry, Blocked nó Skipped.",
-        "Sábhálann <strong>Download annotated copy</strong> luachanna na bileoige oibre leis an dul chun cinn curtha leo. Fanann formáidiú, foirmlí agus bileoga oibre eile sa íoslódáil bhunaidh.",
+        "Sábhálann <strong>Download annotated copy</strong> luachanna na bileoige oibre leis an dul chun cinn curtha leo. Fanann formáidiú, foirmlí agus bileoga oibre eile sa íoslódáil bhunaidh. Má theipeann ar an íoslódáil, fill ar an mbileog oibre nasctha agus bain triail eile as.",
         "Tá <strong>Próiseáil le Poist Baisc</strong> faoi <strong>Gníomhartha breise comhaid</strong> le haghaidh comhaid CSV, TSV, SQLite, JSON nó JSONL."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Cód an leathanaigh, agus leathanaigh atá agat cheana",
       "text": [
         "Comhad HTML amháin is suíomh gréasáin anseo. Taispeánann <strong>Code</strong> a HTML in eagarthóir, agus taispeánann <strong>Side by side</strong> an cód agus an leathanach le chéile, agus nuashonraítear an leathanach de réir mar a scríobhann tú.",
-        "Uaslódáil comhad HTML chun oibriú ar leathanach atá agat cheana. Chun ceann leasaithe a chur ina ionad, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid. Coinnítear an nasc agus stair na leaganacha.",
+        "Uaslódáil comhad HTML chun oibriú ar leathanach atá agat cheana. Chun ceann leasaithe a chur ina ionad, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid. Coinnítear an nasc agus stair na leaganacha. Mura lódálann an comhad HTML sa bhrabhsálaí, brúigh <strong>Bain triail eile as</strong> chun é a oscailt gan an leathanach a fhágáil.",
         "Nuair a bhíonn comhad ar oscailt ag daoine eile, taispeántar a bpictiúirí sa bharra os a chionn, mar aon le hainm gach duine atá ag athrú air, an gníomhaire san áireamh. Feictear a n-athruithe de réir mar a shábháiltear iad.",
         "Má chuireann beirt an sliocht céanna in eagar, cuirtear an sábháil uathoibríoch ar sos. Seiceáil an dá athrú san amharc cóid, ansin bain triail as an tsábháil arís."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Fill ar leagan níos luaithe",
       "steps": [
-        "Oscail roghchlár an doiciméid agus roghnaigh <strong>Stair na leaganacha</strong>, nó brúigh cnaipe an chloig ag bun doiciméid oscailte.",
+        "Oscail roghchlár an doiciméid agus roghnaigh <strong>Stair na leaganacha</strong>, nó brúigh cnaipe an chloig ag bun doiciméid oscailte. Mura lódálann an stair, bain triail eile as sa phainéal céanna. Sa chrann, is féidir leat stair doiciméid eile a fheiceáil gan an ceann atá á léamh agat a dhúnadh.",
         "Roghnaigh leagan. Taispeánann an dá cholún cad a dúirt sé agus cad a deir an doiciméad anois, agus na difríochtaí marcáilte.",
         "Brúigh <strong>Athchóirigh mar leagan nua</strong> chun é a thabhairt ar ais. Coinnítear an téacs reatha sa stair freisin, ionas nach gcaillfear rud ar bith."
       ],
       "after": [
-        "Tugann <strong>Ainmnigh an leagan seo…</strong> in roghchlár eagarthóireachta doiciméid ainm don leagan reatha, ionas go mbeidh an liosta ciallmhar fós míosa ina dhiaidh sin. Ligeann stair comhaid duit aon leagan níos luaithe a íoslódáil."
+        "Tugann <strong>Ainmnigh an leagan seo…</strong> in roghchlár eagarthóireachta doiciméid ainm don leagan reatha, ionas go mbeidh an liosta ciallmhar fós míosa ina dhiaidh sin. Ligeann stair comhaid duit aon leagan níos luaithe a íoslódáil. Má theipeann ar an íoslódáil, bain triail eile as ón leagan céanna. Bíonn réimse an ainm folamh gach uair. Má fhágann tú folamh é, úsáideann Nessie ainm réamhshocraithe i do theanga."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Roinn doiciméad ó Mo Dhoiciméid",
       "steps": [
         "Cliceáil ar dheis ar an doiciméad, ar an gcomhad nó ar an bhfillteán agus roghnaigh <strong>Roinn</strong>.",
-        "Roghnaigh duine i <strong>Cuir duine leis…</strong>.",
-        "Roghnaigh <strong>Is féidir leo breathnú</strong> chun ligean dóibh é a léamh agus a íoslódáil, nó <strong>Is féidir leo cur in eagar</strong> chun ligean dóibh é a athrú freisin.",
+        "Roghnaigh <strong>Is féidir leo breathnú</strong> chun ligean dóibh é a léamh agus a íoslódáil, nó <strong>Is féidir leo cur in eagar</strong> chun ligean dóibh é a athrú freisin. Má theipeann ar an seiceáil rochtana nó naisc, bain triail eile as in aice leis an teachtaireacht earráide. Faigheann an duine rochtain a luaithe a roghnaíonn tú é.",
+        "Roghnaigh duine i <strong>Cuir duine leis…</strong>. Cuardaigh de réir ainm i measc gach duine ar an bhfoireann roghnaithe is féidir leat a chur leis.",
         "Brúigh <strong>Déanta</strong>. Feiceann siad é láithreach faoi <strong>Roinnte liom</strong>; ní gá do dhuine ar bith é a cheadú."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Seol nasc",
       "text": [
-        "<strong>Cóipeáil nasc</strong> i roghchlár doiciméid a sheoladh. Déanann <strong>Roinn nasc</strong> ag barr doiciméid oscailte an rud céanna, agus ar ghuthán osclaíonn sé painéal roinnte an ghutháin féin. Caithfidh an faighteoir síniú isteach agus rochtain a bheith aige cheana."
+        "<strong>Cóipeáil nasc</strong> i roghchlár doiciméid a sheoladh. Déanann <strong>Roinn nasc</strong> ag barr doiciméid oscailte an rud céanna, agus ar ghuthán osclaíonn sé painéal roinnte an ghutháin féin. Caithfidh an faighteoir síniú isteach agus rochtain a bheith aige cheana. Fan go ndeimhneofar gur cóipeáladh an nasc sula ngreamaíonn tú é."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Cliceáil go deas ar aon doiciméad nó fillteán — nó brúigh a chnaipe <strong>⋯</strong>, nó coinnigh air ar scáileán tadhaill — chun a roghchlár a fháil."
       ],
       "items": [
-        "<strong>Athainmnigh</strong> (F2) athraíonn sé a ainm ar an láthair.",
+        "<strong>Athainmnigh</strong> (F2) athraíonn sé a ainm ar an láthair. Mura n-éiríonn leis an athainmniú, fanann an t-ainm nua sa réimse. Is féidir leat triail eile a bhaint as nó an t-athrú a chur ar ceal. Is féidir leat fillteán a athainmniú ina shocruithe freisin.",
         "<strong>Bog go…</strong> osclaíonn roghnóir fillteán. Is féidir leat míreanna a tharraingt ar fhillteán freisin. Mura n-athróidh an bogadh cé a fheiceann é, insíonn Nessie duit cé a fheicfidh é ina dhiaidh sin agus fiafraíonn sé díot ar dtús.",
         "<strong>Scrios</strong> fiafraíonn sé uair amháin do dhoiciméad amháin nó fillteán beag. Nuair a bhíonn níos mó laistigh de fhillteán, nó mórán míreanna ag an am céanna, fiafraíonn sé arís, mar scriosann sé gach rud laistigh de do gach duine. Ní féidir scriosadh a chur ar ceal."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Oscail doiciméad ina fhuinneog féin",
       "text": [
-        "In <desktop>aip deisce Nessie</desktop>, tugann doiciméad nó comhad oscailte fuinneog dá chuid féin dó, ainmnithe lena ainm. Tá na ceangaltáin, stair na leaganacha, na tuairimí agus an t-eagarthóir céanna aige, gan an taobhbharra. Sa bhrabhsálaí, osclaíonn doiciméid in aice le do fhillteáin."
+        "In <desktop>aip deisce Nessie</desktop>, tugann doiciméad nó comhad oscailte fuinneog dá chuid féin dó, ainmnithe lena ainm. Tá na ceangaltáin, stair na leaganacha, na tuairimí agus an t-eagarthóir céanna aige, gan an taobhbharra. Sa bhrabhsálaí, osclaíonn doiciméid in aice le do fhillteáin. San aip deisce, oscail fillteáin ón bpríomhfhuinneog."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Sna haipeanna fóin osclaítear an roghchlár comhroinnte, áit a roghnaíonn tú cá sábhálfar nó cá seolfar an comhad. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
       ],
       "after": [
+        "Má theipeann ar an íoslódáil sa bhrabhsálaí, fág an comhad ar oscailt agus brúigh <strong>Download</strong> arís.",
         "Íoslódálann na haipeanna fóin suas le 60 MiB ag an am. Le haghaidh tuilleadh, úsáid brabhsálaí."
       ]
     },

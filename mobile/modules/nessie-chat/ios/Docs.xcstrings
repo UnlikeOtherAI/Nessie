@@ -27880,6 +27880,59 @@
         }
       }
     },
+    "workbook.progressChanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file changed. Reopen it before changing the progress link."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file changed. Reopen it before changing the progress link."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file changed. Reopen it before changing the progress link."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor se změnil. Než změníte propojení s postupem, otevřete soubor znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei wurde geändert. Öffnen Sie sie erneut, bevor Sie die Verknüpfung mit dem Fortschritt ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo ha cambiado. Vuelva a abrirlo antes de cambiar el vínculo con el progreso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier a changé. Rouvrez-le avant de modifier le lien de suivi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file è stato modificato. Lo riapra prima di modificare il collegamento all’avanzamento."
+          }
+        }
+      }
+    },
     "workbook.progressColumns" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28247,6 +28300,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’avanzamento non è disponibile. Controlli l’accesso allo spreadsheet collegato e alla versione salvata."
+          }
+        }
+      }
+    },
+    "workbook.progressUnlinkError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not unlink progress. Try again."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not unlink progress. Try again."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not unlink progress. Try again."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propojení s postupem se nepodařilo zrušit. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verknüpfung mit dem Fortschritt konnte nicht aufgehoben werden. Versuchen Sie es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo desvincular el progreso. Inténtelo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de dissocier le suivi. Réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile rimuovere il collegamento all’avanzamento. Riprovi."
           }
         }
       }

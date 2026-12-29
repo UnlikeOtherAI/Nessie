@@ -8,6 +8,7 @@ import { TriggerMetaFields } from '../src/components/features/triggers/TriggerMe
 import { agentsForTriggerType } from '../src/components/features/triggers/trigger-holders'
 import {
   getDefaultCreateState,
+  getEditState,
   pinTriggerTarget,
   type TriggerFormState,
 } from '../src/components/features/triggers/trigger-config'
@@ -103,6 +104,19 @@ test('a doorway that fixes the type asks which agent, and never restates the tar
   assert.doesNotMatch(html, /type="radio"/)
   assert.doesNotMatch(html, /Target kind/)
   assert.match(html, /id="trigger-agent"/)
+})
+
+test('an unavailable saved channel never displays the first alternative as selected', () => {
+  const trigger = { agentId: CTO.id, id: 'trigger-1', type: 'manual',
+    targetChannelId: 'unlisted' } as AgentTriggerRecord
+  const form = getEditState(trigger)
+  assert.equal(form.targetChannelId, 'unlisted')
+  const html = render({ mode: 'edit', form, trigger })
+  assert.doesNotMatch(html, /unlisted/)
+  assert.match(html, /<option(?=[^>]* disabled="")(?=[^>]* selected="")(?=[^>]* value="")[^>]*>/)
+  const restored = render({ mode: 'edit', form, trigger,
+    agentChannels: [...channels, { id: 'unlisted', label: 'schedule' } as ChannelRecord] })
+  assert.match(restored, /<option(?=[^>]* selected="")(?=[^>]* value="unlisted")[^>]*>/)
 })
 
 test("an edit restates its saved target, except from that target's own panel", () => {

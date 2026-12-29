@@ -14,6 +14,20 @@ const AGENT = '70000000-0000-4000-8000-000000000020'
 const SALES = '70000000-0000-4000-8000-000000000002'
 const SUPPORT = '70000000-0000-4000-8000-000000000003'
 
+const checkCommunications = async (page, { builtIn = false } = {}) => {
+  await page.getByText('Email is not available here yet.', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('agent-email-controls').count(), 0)
+  const empty = page.getByTestId('agent-clients-channels-empty')
+  if (builtIn) {
+    assert.equal(await empty.count(), 0)
+    assert.equal(await page.getByTestId('agent-clients-channels').count(), 0)
+  } else {
+    const channels = empty.getByRole('link', { name: 'Open Channels', exact: true })
+    await channels.waitFor()
+    assert.equal(await channels.getAttribute('href'), '/comms/accounts')
+  }
+}
+
 // DeepCRM's eight groups, in DeepCRM's order, with what the Sales Assistant holds at rest.
 const GROUPS_AT_REST = [
   ['Schema', '1/18', 'mixed'],
@@ -59,6 +73,7 @@ export const accessOwner = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=owner')
   const header = sectionHeader(page)
   await header.waitFor()
+  await checkCommunications(page)
   assert.equal(await header.getAttribute('aria-expanded'), 'false', 'the DeepCRM section is closed at rest')
   assert.match(await sectionRow(page).innerText(), /DeepCRM[\s\S]*12\/75 enabled/,
     'the closed section says what the agent holds')
@@ -100,6 +115,24 @@ export const accessOwner = async (browser, viewport) => {
   assert.equal(await stale.switch.isDisabled(), false)
   await stale.row.scrollIntoViewIfNeeded()
   await shoot(page, 'access-owner-stale', viewport, { fullPage: false })
+
+  // Search narrows the rows, while counts describe the switches' actual scope.
+  const search = page.getByRole('searchbox', { name: 'Search tools…' })
+  await search.fill('crm_record_delete')
+  assert.match(await sectionRow(page).innerText(), /12\/75 enabled/)
+  const records = group(page, 'Records').header
+  assert.equal(await records.getAttribute('aria-label'), 'Records, 8/12 enabled')
+  await records.click()
+  assert.equal(await records.getAttribute('aria-expanded'), 'false')
+  assert.equal(await del.row.count(), 0)
+  await header.click()
+  assert.equal(await header.getAttribute('aria-expanded'), 'false')
+  await search.fill('crm_schema_get')
+  await toolRow(page, 'crm_schema_get').row.waitFor()
+  await search.clear()
+  await del.row.waitFor()
+  await stale.row.waitFor()
+  assert.equal((await writes(page)).length, 0, 'opening search results does not change a permission')
 
   // A mixed switch turns its whole group on, and saves as it is pressed: the
   // explicit row through the registry writer first, then the ordinary policy
@@ -163,6 +196,31 @@ export const accessOwner = async (browser, viewport) => {
   await close('access-owner')
 }
 
+/** A stale catalogue must not put a retired grant back into the next save. */
+export const accessRetiredGrant = async (browser, viewport) => {
+  const { close, page } = await openScenario(browser, viewport,
+    'scenario=access&viewer=owner&retired=crm_unmerge')
+  await openSection(page)
+  const label = 'Search, quality and merge'
+  await openGroup(page, label)
+  const keep = await registryId(page, 'crm_merge_records')
+  const retired = await registryId(page, 'crm_unmerge')
+  await group(page, label).switch.click()
+  await page.getByTestId('agent-tools-save-status').filter({ hasText: 'DeepCRM removed crm_unmerge' }).waitFor()
+  assert.equal(await toolRow(page, 'crm_unmerge').row.count(), 0)
+  assert.equal(await group(page, label).header.getAttribute('aria-label'), label + ', 4/4 enabled')
+  await toolRow(page, 'crm_search').switch.click()
+  await waitForWrites(page, 4)
+  await page.waitForFunction(() => document.querySelector('[data-testid="agent-tools-save-status"]')?.textContent === '')
+  const calls = await writes(page)
+  assert.deepEqual(calls.map(call => call.method), ['PATCH', 'PATCH', 'PUT', 'PUT'])
+  assert.deepEqual(calls[0].body.entries.map(entry => entry.toolRegistryEntryId), [keep, retired])
+  assert.equal(calls[1].path, `/api/v1/integrations/mcp/tools/${keep}/policy-targets/${AGENT}`)
+  assert.equal(calls[3].body.toolPolicy[await registryId(page, 'crm_search')], false)
+  assert.equal(await toolRow(page, 'crm_unmerge').row.count(), 0)
+  await close('access-retired-grant')
+}
+
 /** 39: a member who may edit the agent — standard rows theirs, explicit rows an owner's. */
 export const accessMember = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member')
@@ -183,8 +241,10 @@ export const accessMember = async (browser, viewport) => {
   // The group switch moves the standard rows only, and saves them as it is
   // pressed; the explicit one keeps its owner's verdict.
   const before = (await writes(page)).length
+  assert.equal(await group(page, 'Records').switch.getAttribute('aria-label'), 'Enable the Records tools you can change')
   await group(page, 'Records').switch.click()
   assert.equal(await group(page, 'Records').switch.getAttribute('aria-checked'), 'mixed')
+  assert.equal(await group(page, 'Records').switch.getAttribute('aria-label'), 'Disable the Records tools you can change')
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 11/12 enabled')
   const sent = (await waitForWrites(page, before + 1)).slice(before)
   await page.waitForTimeout(300)
@@ -192,6 +252,12 @@ export const accessMember = async (browser, viewport) => {
     'a member saves through the agent PUT alone')
   assert.equal(sent[0].path, `/api/v1/agents/${AGENT}`)
   await shoot(page, 'access-member-saved', viewport, { fullPage: false })
+  await group(page, 'Records').switch.click()
+  assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 0/12 enabled')
+  assert.equal(await group(page, 'Records').switch.getAttribute('aria-label'), 'Enable the Records tools you can change')
+  assert.equal(await del.switch.isDisabled(), true)
+  const after = await waitForWrites(page, before + 2)
+  assert.deepEqual(after.slice(before).map((call) => call.method), ['PUT', 'PUT'])
   await close('access-member')
 }
 
@@ -200,8 +266,8 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
   {
     const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member&agent=outreach')
     await sectionHeader(page).waitFor()
-    await page.getByText('The tools and connected apps this agent may use. Only someone who manages it can '
-      + 'change them.', { exact: true }).waitFor()
+    await checkCommunications(page)
+    await page.getByText('Only someone who manages this agent can change these.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save changes' }).count(), 0, 'nothing to save')
     await openSection(page)
     await openGroup(page, 'Records')
@@ -214,6 +280,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
   }
   {
     const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=owner&agent=pa')
+    await checkCommunications(page, { builtIn: true })
     const tools = page.getByTestId('personal-assistant-tools')
     await tools.getByText('It also holds every DeepCRM tool of each team whose CRM is DeepCRM.', { exact: false })
       .waitFor()
@@ -228,29 +295,39 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
   }
 }
 
-/** 41: no team the viewer can see has DeepCRM — no section, and the doorway to the one switch. */
+/** 41: no team the viewer can see has DeepCRM. Owners can check the connection. */
 export const accessNotSetUp = async (browser, viewport) => {
   {
     const { close, page } = await openScenario(browser, viewport,
       'scenario=access&viewer=owner&teams=0&state=not_selected')
     const doorway = page.getByTestId('agent-access-deep-crm-doorway')
-    await doorway.waitFor()
+    await doorway.filter({ hasText: 'DeepCRM is not on for Sales.' }).waitFor()
     assert.equal(await deepCrmSection(page).count(), 0, 'no DeepCRM section')
-    const link = doorway.getByRole('link', { name: 'Check the team’s DeepCRM connection in Customer records.' })
-    assert.equal(await link.getAttribute('href'), '/comms/crm-settings')
+    const link = doorway.getByRole('link', { name: 'Check DeepCRM connection', exact: true })
+    assert.equal(await link.getAttribute('href'), '/admin/apps/deep-crm')
     assert.match(await doorway.innerText(), /^DeepCRM is not on for Sales\./)
     await doorway.scrollIntoViewIfNeeded()
     await shoot(page, 'access-not-set-up-owner', viewport, { fullPage: false })
     await link.click()
-    await page.getByText('Record field names', { exact: true }).waitFor()
+    const team = page.getByTestId('deep-crm-team-controls')
+    await team.waitFor()
+    assert.equal(await team.getAttribute('data-state'), 'not_selected')
+    await team.getByText('DeepCRM could not be linked to this team.', { exact: true }).waitFor()
+    await team.getByText('DeepCRM connects automatically through Sales’s UnlikeOtherAI identity.', { exact: false }).waitFor()
+    const retry = team.getByRole('link', { name: 'Try linking again', exact: true })
+    assert.equal(await retry.getAttribute('href'), '/comms/customers')
     assert.equal(await page.getByRole('radio', { name: /^Nessie records/ }).count(), 0)
+    await retry.click()
+    await page.getByTestId('left-to').waitFor()
+    assert.equal(await page.evaluate(() => window.__deepCrmRouter.state.location.pathname), '/comms/customers')
+    assert.deepEqual(await writes(page), [], 'following the doorway does not change agent grants')
     await close('access-not-set-up-owner')
   }
   {
     const { close, page } = await openScenario(browser, viewport,
       'scenario=access&viewer=member&teams=0&state=not_selected')
     const doorway = page.getByTestId('agent-access-deep-crm-doorway')
-    await doorway.waitFor()
+    await doorway.filter({ hasText: 'DeepCRM is not on for Sales.' }).waitFor()
     assert.equal(await doorway.getByRole('link').count(), 0, 'a member is told who can, not given a link')
     assert.equal(await doorway.innerText(),
       'DeepCRM is not on for Sales. Ask a team owner or admin to check the connection.')
@@ -300,6 +377,14 @@ export const toolsChangedLive = async (browser, viewport) => {
   await openSection(page)
   await openGroup(page, 'Records')
   await toolRow(page, 'crm_record_at').row.waitFor()
+  const revised = toolRow(page, 'crm_record_delete')
+  const waitForGrant = async (count) => {
+    await revised.switch.click()
+    await waitForWrites(page, count)
+    await page.waitForFunction(() => document.querySelector('[data-testid="agent-tools-save-status"]')?.textContent === '')
+    assert.equal(await revised.switch.getAttribute('aria-checked'), 'true')
+  }
+  await waitForGrant(1)
   try {
     // Something must be listening: the shell opens the stream only for a subscriber.
     await page.waitForFunction(() => window.__deepCrmTools?.streamOpen === true, undefined, { timeout: 15_000 })
@@ -312,7 +397,13 @@ export const toolsChangedLive = async (browser, viewport) => {
   }
   await page.waitForFunction(() => ![...document.querySelectorAll('[id^="agent-tool-"] span')]
     .some((node) => node.textContent === 'crm_record_at'))
+  await revised.row.getByText('DeepCRM changed this tool; grant it again.', { exact: true }).waitFor()
+  assert.equal(await revised.switch.getAttribute('aria-checked'), 'false')
+  assert.equal((await writes(page)).length, 1, 'a live change cannot grant the tool again')
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 9/12 enabled')
   await shoot(page, 'tools-changed-live', viewport, { fullPage: false })
+  await waitForGrant(2)
+  assert.deepEqual((await writes(page)).map(call => [call.method, call.body.enabled]),
+    [['PATCH', true], ['PATCH', true]], 'only the two user presses grant access')
   await close('tools-changed-live')
 }

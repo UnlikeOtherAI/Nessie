@@ -45,23 +45,23 @@ private const val ALL_ROWS = "all"
 /** Views: All rows, then each saved view, as the shared tab strip. The open view's menu renames it,
  * keeps what the bar now shows in it, or deletes it (`TableViewsStrip`). */
 @Composable
-internal fun TableViewsStrip(session: PageSession, model: TablePageModel) {
+internal fun TableViewsStrip(session: PageSession, model: TablePageModel, search: String) {
     val actions = rememberActions()
-    var renaming by remember { mutableStateOf<TableView?>(null) }
-    var name by remember { mutableStateOf("") }
-    var askingDelete by remember { mutableStateOf(false) }
+    var renaming by remember(model.viewId) { mutableStateOf<TableView?>(null) }
+    var name by remember(model.viewId) { mutableStateOf("") }
+    var askingDelete by remember(model.viewId) { mutableStateOf(false) }
 
     val views = model.detail?.orderedViews ?: emptyList()
     val selected = model.selectedView
     // The bar differs from the open view: Update with what is showing has something to keep.
-    val changed = selected != null &&
-        !tablePartsMatch(model.parts.copy(search = ""), tablePartsFromView(selected).copy(search = ""))
+    val changed = selected != null && !tablePartsMatch(model.parts.copy(search = search), tablePartsFromView(selected))
     val busy = actions.busy != null
 
     fun report(error: Exception): String = session.tablesFailure(error).also { model.toast = it }
 
     fun rename() {
         val view = renaming ?: return
+        if (view.id != model.viewId) return
         actions.submitRecovering("rename-view", ::report) {
             session.updateTableView(model.tableId, view.id, JSONObject().put("name", name.trim()))
             renaming = null
@@ -72,14 +72,15 @@ internal fun TableViewsStrip(session: PageSession, model: TablePageModel) {
     // "Update with what is showing": the view's query and hidden columns, from the bar as it is now.
     fun keep(view: TableView) {
         val detail = model.detail ?: return
+        if (view.id != model.viewId) return
+        val parts = model.parts
         actions.submitRecovering("update-view", ::report) {
-            val kept = model.parts.copy(search = "", hidden = emptyList())
-            val query = tableQueryDocument(detail.table.key, kept, model.liveKeys)
+            val query = tableViewQuery(detail.table.key, parts, search)
             val widths = JSONObject()
             view.layout.widths.forEach { (key, value) -> widths.put(key, value) }
             val footer = JSONObject()
             view.layout.footer.forEach { (key, value) -> footer.put(key, value) }
-            val layout = JSONObject().put("hiddenColumns", JSONArray(model.parts.hidden))
+            val layout = JSONObject().put("hiddenColumns", JSONArray(parts.hidden))
                 .put("widths", widths).put("footer", footer)
             val body = JSONObject().put("query", query.wire()).put("layout", layout)
             session.updateTableView(model.tableId, view.id, body)
@@ -89,10 +90,11 @@ internal fun TableViewsStrip(session: PageSession, model: TablePageModel) {
 
     // Deleting a view keeps the rows; only this way of showing them goes. All rows shows next.
     fun delete(view: TableView) {
+        if (view.id != model.viewId) return
         actions.submitRecovering("delete-view", ::report) {
             session.deleteTableView(model.tableId, view.id)
-            model.select(null)
-            model.load(null)
+            if (view.id == model.viewId) model.select(null)
+            model.load(model.viewId)
         }
     }
 

@@ -5,7 +5,8 @@
       "title": "Novità e note di rilascio di Nessie",
       "text": [
         "Apri il menu del tuo account e scegli <strong>Novità</strong>. Se ci sono novità non lette, le vedrai per prime. Altrimenti si apre <strong>Note di rilascio</strong>. Espandi una versione per vedere le modifiche e scegli <strong>Carica altre</strong> per vedere le versioni precedenti.",
-        "Su iPhone, iPad e Android, le novità per il tuo dispositivo appaiono una volta dopo l’aggiornamento dell’app. Usa l’interruttore per disattivare la visualizzazione automatica. Apri <strong>Novità</strong> → <strong>Note di rilascio</strong> per leggere le note o riattivare la visualizzazione."
+        "Su iPhone, iPad e Android, le novità per il tuo dispositivo appaiono una volta dopo l’aggiornamento dell’app. Usa l’interruttore per disattivare la visualizzazione automatica. Apri <strong>Novità</strong> → <strong>Note di rilascio</strong> per leggere le note o riattivare la visualizzazione.",
+        "I super utenti pubblicano notizie per tutti in <strong>Super utenti → Annunci</strong>. Se il caricamento di un’immagine non riesce, riprova nello stesso editor per evitare di creare una seconda bozza. Quando chiudi l’editor, torni alla pagina dell’elenco che contiene l’articolo. Se il link a un articolo non si carica, riprova per aprire l’articolo nell’editor."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Apri <strong>Le tue impostazioni</strong> → <strong>Aspetto</strong> → <strong>Colori</strong> per scegliere un <strong>Tema</strong> per il tuo account. Vedi <themes>Scegli un tema</themes>.",
         "In <strong>Stili</strong>, scegli la tua <strong>Dimensione del testo</strong> o <strong>Stile di navigazione</strong>. <strong>Classico</strong> elenca le conversazioni di un agente accanto alla chat. <strong>Tree</strong> le elenca sotto l'agente nel menu a sinistra e apre i documenti come un albero.",
         "Dove l'app lo supporta, cambia l'<strong>Icona dell'app</strong> in <strong>Stili</strong>.",
-        "Per cambiare la lingua di Nessie, apri il menu del tuo account e scegli <strong>Lingua</strong>."
+        "Per cambiare la lingua di Nessie, apri il menu del tuo account e scegli <strong>Lingua</strong>.",
+        "Nelle pagine web con la sola guida scritta, quando apri il pannello il pulsante nella barra del titolo passa da “Mostra l’aiuto” a “Nascondi l’aiuto”."
       ],
       "after": [
         "<strong>Ritratti degli agenti</strong> imposta come vengono disegnati gli agenti del tuo team. Vedi <portraits>ritratti degli agenti</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Scegli quali notifiche ti raggiungono",
       "text": [
-        "Apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>. Gli stessi controlli sono su <strong>Profilo</strong>. Le modifiche vengono salvate mentre le fai."
+        "Apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>. Gli stessi controlli sono su <strong>Profilo</strong>. Le modifiche vengono salvate mentre le fai. Sul web, se passi da una pagina all’altra durante il salvataggio di una modifica, la vedrai nella nuova pagina appena il salvataggio sarà completato."
       ],
       "items": [
         "Sotto <strong>Push</strong>, usa <strong>Notifiche push attive</strong> per controllare la consegna, e scegli i tipi sotto <strong>Avvisami per</strong>. Vedi <kinds>cosa invia ciascun tipo</kinds>.",
         "Disattiva <strong>Mostra il testo dei messaggi</strong> per tenere il testo dei messaggi fuori dalle notifiche push. Le notifiche dei messaggi diretti mostrano il nome della conversazione solo quando è diverso dal nome del mittente.",
         "Quando è attiva la visualizzazione del testo dei messaggi, le notifiche per le risposte di oltre 20 parole possono mostrare un riepilogo di una riga scritto dall’agente. Per le risposte più brevi viene mostrato il testo del messaggio.",
-        "Attiva <strong>Ore di silenzio</strong> e scegli <strong>Inizio</strong>, <strong>Fine</strong> e <strong>Fuso orario</strong> per silenziarne la consegna secondo una programmazione.",
+        "Attiva <strong>Ore di silenzio</strong> e scegli <strong>Inizio</strong>, <strong>Fine</strong> e <strong>Fuso orario</strong> per silenziarne la consegna secondo una programmazione. Sul web, se esci dal campo senza completare l’orario, viene ripristinato l’orario precedente.",
         "Per una pausa sui tuoi dispositivi Nessie, usa <strong>Modalità Focus</strong> → <strong>Pausa distrazioni</strong>. Pausa le notifiche push, i badge dell'app e l'enfasi dei non letti finché non la disattivi.",
         "Su un browser supportato, attiva <strong>Notifiche del browser</strong> e consenti le notifiche quando il browser chiede. Se le hai bloccate in precedenza, cambia la permisiione nelle impostazioni del browser."
       ]
@@ -70,7 +72,7 @@
       "title": "Silenzia o riattiva una conversazione",
       "steps": [
         "Apri la conversazione e vai a <strong>Dettagli</strong> → <strong>Notifiche</strong>.",
-        "Attiva <strong>Silenzia questa conversazione</strong>.",
+        "Attiva <strong>Silenzia questa conversazione</strong>. L’interruttore mostra la scelta salvata. Non devi aspettare che si aggiorni l’elenco delle conversazioni.",
         "Per annullarlo, torna alle impostazioni della conversazione o apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong> → <strong>Conversazioni silenziate</strong> e premi <strong>Annulla silenziamento</strong> accanto ad essa."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Apri il menu del tuo account e scegli <strong>Imposta uno stato</strong>, oppure <strong>Modifica stati</strong> quando ne hai uno. Puoi anche aprire <strong>Le tue impostazioni</strong> → <strong>Stato</strong>.",
-        "Per uno comune, premi <strong>In riunione</strong>, <strong>Malato</strong> o <strong>In ferie</strong> sotto <strong>Aggiunta rapida</strong>. Viene creato e attivato.",
+        "Per uno comune, premi <strong>In riunione</strong>, <strong>Malato</strong> o <strong>In ferie</strong> sotto <strong>Aggiunta rapida</strong>. Se hai già salvato questo stato, Nessie lo attiva. Se l’elenco non si carica o non si aggiorna, scegli prima <strong>Riprova</strong>.",
         "Per uno tuo, premi <strong>Nuovo stato</strong>, scegli un’<strong>Icona</strong>, scrivi un’<strong>Etichetta</strong> e premi <strong>Aggiungi stato</strong>.",
-        "Nella pagina dello stato, scegli <strong>Disattiva automaticamente</strong>: <strong>Mai</strong>, oppure un tempo da 15 minuti a 24 ore. Un nuovo stato viene impostato per disattivarsi dopo 1 ora.",
-        "Attiva <strong>Attiva</strong> per mostrarlo."
+        "Nella pagina dello stato, scegli <strong>Disattiva automaticamente</strong>: <strong>Mai</strong>, oppure un tempo da 15 minuti a 24 ore. Un nuovo stato viene impostato per disattivarsi dopo 1 ora. Se una modifica non viene salvata sul web, scegli <strong>Riprova</strong>.",
+        "Sul web scegli <strong>Attivazione manuale</strong>. La tua scelta ha la precedenza sulla programmazione finché non la annulli o scade."
       ],
       "after": [
         "Si può attivare un solo stato alla volta. I tuoi stati compaiono anche nel menu dell’account: selezionane uno per mostrarlo, oppure usa <strong>Cancella stato</strong> per rimuoverlo."
@@ -243,7 +245,8 @@
         "Premi <strong>Aggiungi pianificazione</strong>."
       ],
       "after": [
-        "Lo stato si attiva da solo all’ora pianificata. Disattivarlo a mano non ferma una pianificazione in corso."
+        "Lo stato si attiva da solo all’ora pianificata. Disattivarlo a mano non ferma una pianificazione in corso.",
+        "Se vengono salvati solo alcuni giorni, riprova. Nessie salterà i giorni già salvati. Se sono stati rimossi solo alcuni giorni, riprova per rimuovere quelli rimanenti."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Carica un tema tuo",
       "text": [
-        "Gli amministratori del team possono aggiungere temi per il proprio team. Gli amministratori dell’organizzazione possono aggiungerli per un team o per l’intera organizzazione."
+        "Gli amministratori del team possono aggiungere temi per il proprio team. Gli amministratori dell’organizzazione possono aggiungerli per un team o per l’intera organizzazione. Sul web, l’anteprima si chiude se perdi il permesso di caricare temi per il team o l’organizzazione che hai scelto."
       ],
       "steps": [
         "Su <strong>Colori</strong>, premi <strong>Carica tema personalizzato</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "I tuoi account collegati",
       "text": [
-        "<strong>Account collegati</strong> elenca gli accessi che hai presso altri servizi, una scheda per ogni uso. Google ha una pagina propria, <strong>Google</strong>; vedi <googleGuide>Collega Google Workspace</googleGuide>."
+        "<strong>Account collegati</strong> elenca gli accessi che hai presso altri servizi, una scheda per ogni uso. Google ha una pagina propria, <strong>Google</strong>; vedi <googleGuide>Collega Google Workspace</googleGuide>.",
+        "Se un servizio richiede una chiave o un token, inseriscili quando colleghi la fonte nelle impostazioni della bacheca. L’account apparirà qui. Se un elenco non si carica, scegli Riprova accanto all’errore. Puoi comunque aprire gli account già caricati."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "In fondo a <strong>Profilo</strong>, dove Nessie raccoglie i conteggi di utilizzo, <strong>Aiuta a migliorare Nessie</strong> ha un solo interruttore: <strong>Condividi i conteggi di utilizzo</strong>. È attivo per impostazione predefinita e vale per il browser o l’app che stai usando."
       ],
       "items": [
-        "Conteggiati: aree aperte, tempo di attività, invii di messaggi riusciti o non riusciti, creazione di attività e documenti, piattaforma e paese approssimativo.",
+        "Nessie conta le aperture delle sezioni e il tempo di attività per piattaforma e Paese stimato. Sul web e nell’app desktop conta anche i tentativi riusciti e non riusciti di inviare messaggi e creare attività e documenti.",
         "Non inclusi: nomi, identificatori di account o dispositivo, testo dei messaggi, titoli dei documenti, indirizzi delle pagine o posizione precisa.",
-        "Disattivandolo si cancellano i conteggi non ancora inviati. I totali giornalieri già aggregati non possono essere rimossi per una sola persona."
+        "Disattivandolo si cancellano i conteggi non ancora inviati. I totali giornalieri già aggregati non possono essere rimossi per una sola persona.",
+        "Se la tua scelta non viene salvata, la condivisione resta disattivata anche se cambi team. Prova di nuovo a salvare la disattivazione prima di chiudere l’app o la scheda."
       ]
     }
   }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useSetTimeZone, useTimeZone } from '../../../facades/person-settings/time-zone'
 import { useOwnAvailability, useSetWorkingHours, type FirstHours } from '../../../facades/team-calendar/availability-settings'
+import { Button } from '../../primitives/Button'
 import { WeeklyHoursFields } from '../../shared/WeeklyHoursFields'
 
 /**
@@ -16,13 +17,12 @@ import { WeeklyHoursFields } from '../../shared/WeeklyHoursFields'
  */
 export const WorkingHoursEditor = ({ first }: { first: FirstHours }) => {
   const { t } = useTranslation('teamCalendar')
+  const { t: common } = useTranslation('common')
   const own = useOwnAvailability()
   const save = useSetWorkingHours()
   const zone = useTimeZone()
   const saveZone = useSetTimeZone()
   const [draft, setDraft] = useState<WorkingWeek | null>(null)
-  // A refused save is said under the hours; the next one that works clears it.
-  const [failed, setFailed] = useState(false)
   const refused = first === 'refused' && !own.hasHours
 
   // The usual week, for the person to save over: a stored row no longer reads as hours, or none could be stored.
@@ -33,10 +33,7 @@ export const WorkingHoursEditor = ({ first }: { first: FirstHours }) => {
   const change = (next: WorkingHours) => {
     // The zone is the person's own time zone, held once: choosing one here is choosing it.
     if (next.timeZone !== hours.timeZone) {
-      saveZone.mutate({ timeZone: next.timeZone, followsDevice: false }, {
-        onError: () => setFailed(true),
-        onSuccess: () => setFailed(false),
-      })
+      saveZone.mutate({ timeZone: next.timeZone, followsDevice: false })
       return
     }
     const nextWeek = { days: next.days }
@@ -45,11 +42,7 @@ export const WorkingHoursEditor = ({ first }: { first: FirstHours }) => {
     const parsed = WorkingWeekSchema.safeParse(nextWeek)
     if (!parsed.success) return
     save.mutate(parsed.data, {
-      onError: () => setFailed(true),
-      onSuccess: () => {
-        setFailed(false)
-        setDraft((current) => (current === nextWeek ? null : current))
-      },
+      onSuccess: () => setDraft((current) => (current === nextWeek ? null : current)),
     })
   }
   const invalid = draft !== null && !WorkingWeekSchema.safeParse(draft).success
@@ -69,7 +62,17 @@ export const WorkingHoursEditor = ({ first }: { first: FirstHours }) => {
         onChange={change}
       />
       {invalid ? <p className="tcal-yours-line" role="alert">{t('hours.invalid')}</p> : null}
-      {failed || refused ? <p className="tcal-yours-line tcal-error" role="alert">{t('saveFailed')}</p> : null}
+      {refused || save.isError ? (
+        <p className="tcal-yours-line tcal-error" role="alert">
+          <strong>{t('hours.title')}</strong> — {t('saveFailed')}{' '}
+          <Button disabled={invalid || save.isPending} onClick={() => change(hours)}>{common('retry')}</Button>
+        </p>
+      ) : null}
+      {saveZone.isError ? (
+        <p className="tcal-yours-line tcal-error" role="alert">
+          <strong>{t('hours.zone')}</strong> — {t('saveFailed')}
+        </p>
+      ) : null}
     </div>
   )
 }

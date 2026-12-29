@@ -2,10 +2,9 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ActivityBody, ActivityList } from '../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../components/shared/interface/ScreenSlots'
-import { Skeleton } from '../components/primitives/Skeleton'
+import { QueryState } from '../components/shared/QueryState'
 import { userDisplayLabel } from '../lib/user-display-label'
 import { useRedirect } from '../navigation/redirect'
-import { useOpenRoute } from '../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
@@ -20,11 +19,11 @@ import { useUsers } from '../facades/users/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { ThreadInboxCard } from './channels/ThreadInboxCard'
-import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
+import { firstThreadPage, useThreadInboxUnreadOnly } from './thread-inbox-filter'
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
-  const navigate = useOpenRoute()
+  const { t: channelText } = useTranslation('channels')
   const redirect = useRedirect()
   const location = useLocation()
   const isLegacyThreadsPath = location.pathname === '/threads'
@@ -40,10 +39,23 @@ export const ThreadsPage = () => {
   const activity = list.query
   const listViewport = useRef<HTMLDivElement>(null)
   const { data: agents = [] } = useAgents()
-  const { data: channels = [] } = useChannels()
+  const directory = useChannels()
+  const channels = directory.data ?? []
   const { data: users = [] } = useUsers()
   const bulkRead = useBulkRead()
   const items = list.items
+  // Cards can still show the conversation, but without a channel they cannot offer replies.
+  const retryDirectory = items.length > 0 && activity.isSuccess && directory.isError && !directory.data
+  // A read here or on another device can remove the final card on a later page.
+  // Only a settled response can distinguish that from a failed or pending read.
+  const pageGone = !isLegacyThreadsPath && unreadOnly && list.page > 0 && items.length === 0
+    && activity.isSuccess && !activity.isFetching && list.meta?.hasMore === false
+  useEffect(() => {
+    if (!pageGone) return
+    const search = firstThreadPage(new URLSearchParams(location.search)).toString()
+    redirect({ pathname: location.pathname, search, hash: location.hash }, { state: location.state })
+  }, [location, pageGone, redirect])
+
   const headerActions: PageHeaderAction[] = [{
     checked: unreadOnly,
     id: 'unread-only',
@@ -73,15 +85,18 @@ export const ThreadsPage = () => {
           list: (
             <div className="min-h-0 flex-1 overflow-y-auto p-4" ref={listViewport}>
               <ScreenSlots layout={ActivityBody}>{{
-                status: <>
-                  {activity.isLoading ? <Skeleton className="py-8" label={t('threads.loading')} variant="feed" /> : null}
-                  {activity.isError ? <div className="py-8 text-center text-[color:var(--danger-text)]">{t('threads.loadError')}</div> : null}
-                  {!activity.isLoading && !activity.isError && items.length === 0 ? (
-                    <div className="py-8 text-center text-[color:var(--tx3)]">
-                      {unreadOnly ? t('threads.noUnread') : t('threads.empty')}
-                    </div>
-                  ) : null}
-                </>,
+                status: (
+                  <QueryState
+                    emptyLabel={unreadOnly ? t('threads.noUnread') : t('threads.empty')}
+                    errorLabel={retryDirectory ? channelText('channels.listLoadFailed') : t('threads.loadError')}
+                    isEmpty={items.length === 0 && !pageGone}
+                    loadingLabel={t('threads.loading')}
+                    loadingVariant="feed"
+                    query={retryDirectory ? directory : activity}
+                  >
+                    {() => null}
+                  </QueryState>
+                ),
                 items: (
                   <div className="grid gap-5">
                     {me ? items.map((item, index) => (
@@ -95,12 +110,6 @@ export const ThreadsPage = () => {
                         listViewport={listViewport}
                         token={token}
                         users={users}
-                        // A conversation opens as itself; a reply in a room's General
-                        // thread still opens its reply panel, which is the thing that
-                        // row is about (docs/plans/2026-09-08-agent-conversations.md).
-                        onOpen={() => navigate(item.threadTitle
-                          ? `/channels/${item.channelId}/threads/${item.threadId}`
-                          : `/channels/${item.channelId}/threads/${item.threadId}/replies/${item.rootMessageId}`)}
                       />
                     )) : null}
                   </div>
@@ -108,7 +117,7 @@ export const ThreadsPage = () => {
               }}</ScreenSlots>
             </div>
           ),
-          pagination: <PageFooter><PaginationFooter {...list} /></PageFooter>,
+          pagination: <PageFooter>{pageGone ? null : <PaginationFooter {...list} />}</PageFooter>,
         }}</ScreenSlots>
       </section>
     </ResearchBriefHost>

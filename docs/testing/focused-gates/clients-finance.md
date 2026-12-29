@@ -91,6 +91,21 @@ locally only. Browser journeys use test:e2e:finance-native-issuer/documents/acti
 run headless locally and retain matching desktop/phone evidence outside Git. These commands are
 never CI dependencies. Full ledger/storage cases still require test:finance-native-ledger.
 
+In Business details, add a business registration and a tax registration. Check that the
+field and button names distinguish the two first rows on web, iOS and Android. Remove
+the business row and check that the tax number stays in place.
+
+In issuer history, check both a first save with no legal name and a named update after
+recovering a lost response. Each request shows its outcome once. A missing business
+name must not appear as a second outcome. Check the same rows on iOS and Android.
+
+In Appearance & logo, the issuer browser journey intercepts a view-only logo read,
+holds it, returns a failure, then returns unreadable bytes and finally a valid PNG.
+Check that the saved dimensions remain visible and Retry restores both previews.
+Only a new issuer without a logo should show “No logo uploaded” in these cases.
+Repeat on iOS and Android with a mock logo response. Each retry should read the
+same attachment with no file picker, upload or issuer change.
+
 Run `test:ui:finance-page-read --filter=@nessie/admin` to check concurrent Finance readers and retirement on team, access, layer and visibility changes.
 
 The core gate also selects finance-native-core-setup-db.test.ts and the case-variant UUID
@@ -110,6 +125,8 @@ independent denials, cross-team and self-assignment refusal, and withdrawal on P
 Run the Finance list journey with `node admin/e2e/finance-journey/list-workspaces.mjs`.
 It drives the production router with a synthetic team at 1280, 390 and 320 pixels. It checks business switching,
 calendar setup, overdue counts, country selection, payroll search and actions, narrow tables, and header fit.
+The fixture returns 502 for a new deadline and 409 for an adjustment. The form keeps its values and reports
+the save problem locally. Cancel clears the warning, and the existing deadline can still be marked submitted.
 It also covers editor links, reload, Stay and Discard, unapplied date changes, receipt status and clearing,
 bank and report panels, and cursor paging across a reload.
 Set `NAV_E2E_ADMIN_PORT` to an unused worktree port and `FINANCE_LIST_SHOTS_DIR` to save screenshots.
@@ -120,7 +137,9 @@ Receipt inventory accepts `receiptStatus=auto|unposted|posted|voided`; an omitte
 Automatic selection prefers awaiting entries in the searched period. All filtering precedes pagination.
 Classification requests opt into live actor names with `attribution=names`. Month end shows unconfirmed cash
 operations from this viewer and team on this device. Looking up a key rechecks recovery and target access and
-preserves the command's replay key.
+preserves the command's replay key. Add `--operations-only` to the Finance list journey to check
+two recorded operations, Back and Forward, the selected account, an unavailable operation,
+clearing the key and manual entry without reloading the document.
 
 
 ### Payroll policy translations

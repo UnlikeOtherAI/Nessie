@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Know when Calendar can’t create meetings",
+  "changes": [
+    "If Google can only read calendars and Outlook is unavailable, Schedule a meeting now explains the limit before you enter details. When Outlook can connect, you can still open Connected accounts."
+  ]
+}

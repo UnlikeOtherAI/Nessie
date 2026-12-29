@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your place in a batch job",
+  "changes": [
+    "After you open a prerequisite and close it, the Items table returns to the page you were reading."
+  ]
+}

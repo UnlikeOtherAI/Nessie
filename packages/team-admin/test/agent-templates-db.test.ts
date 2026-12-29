@@ -103,7 +103,10 @@ const member = (id: string, name: string) => ({
 const deskTeam = (key: string): AgentPackage => AgentPackageSchema.parse({
   agents: [
     member('desk', `Help desk ${key}`),
-    { ...member('finder', `Answer finder ${key}`), level: 'lowest', toolCategories: ['web'] },
+    {
+      ...member('finder', `Answer finder ${key}`), level: 'lowest', toolCategories: ['web'],
+      apps: [{ catalogueKey: 'helpdesk', name: 'Help desk', toolIds: ['read_ticket'] }],
+    },
     member('checker', `Answer checker ${key}`),
   ],
   format: AGENT_PACKAGE_FORMAT,
@@ -284,7 +287,9 @@ dbTest('an imported template with a team is checked at once, and is hired whole 
       const finder = await prisma.agent.findFirstOrThrow({ where: { subAgentTemplate: `${key}/finder` } })
       assert.deepEqual({ owner: finder.ownerUserId, team: finder.teamId, visibility: finder.visibility },
         { owner: seed.owner.id, team: seed.teamA.id, visibility: 'team' }, 'as visible as its lead, owned by the hirer')
-      assert.equal(Object.keys((finder.toolPolicy ?? {}) as object).length > 0, true, 'only the tools its job names')
+      const policy = (finder.toolPolicy ?? {}) as Record<string, boolean>
+      assert.equal(policy['web_search'], undefined, 'the selected category keeps web search')
+      assert.equal(policy['delegate'], false, 'listing an app must not enable builtins outside the chosen categories')
       assert.equal((await readCanonicalAgentCore(prisma, deps.files, {
         agentId: finder.id, organizationId: seed.organization.id,
       }))?.systemPrompt, deskTeam(key).agents[1]!.instructions)

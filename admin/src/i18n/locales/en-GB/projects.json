@@ -65,6 +65,7 @@
     "noMatches": "No members match your search."
   },
   "boardDirectory": {
+    "emptyArchived": "No archived boards.",
     "empty": "No boards yet.",
     "notDefault": "Not default",
     "actions": "Actions",
@@ -101,7 +102,9 @@
     "noActiveSprint": "No active sprint.",
     "noCardsForAssignee": "No cards for this assignee.",
     "loadingSprints": "Loading sprints…",
-    "filteredEmptyDescription": "This board has cards, but none are assigned to the person selected in the filter.",
+    "noCardsForFilters": "No cards match both filters.",
+    "noUnassignedCards": "No unassigned cards.",
+    "noUntypedCards": "Every card has a type.",
     "assigneeFilter": {
       "allAssignees": "All assignees",
       "unassigned": "Unassigned",
@@ -297,6 +300,7 @@
     "emptyAfter": "to create this project’s first space."
   },
   "taskDialog": {
+    "createUnconfirmed": "We couldn’t confirm whether the ticket was created. Check the board before trying again.",
     "unknownError": "Something went wrong",
     "updateStatusError": "Could not update status",
     "unarchiveError": "Could not unarchive task",
@@ -326,6 +330,7 @@
     "cancelThisTask": "Cancel this task?",
     "thisTask": "this task",
     "unarchive": "Unarchive",
+    "restoreFailed": "Restore to In progress",
     "restoreStatus": "Restore ({{status}})",
     "close": "Close",
     "createTask": "Create task",
@@ -359,6 +364,8 @@
     "epicChildrenAddExisting": "Add existing…",
     "epicChildrenNoneFree": "Every ticket on this board is already in an epic.",
     "epicChildrenRemove": "Remove from epic",
+    "epicChildrenMoveUp": "Move {{title}} up",
+    "epicChildrenMoveDown": "Move {{title}} down",
     "epicChildrenRemoveNamed": "Remove “{{title}}” from this epic",
     "epicChildrenLoading": "Loading tickets…",
     "epicChildrenLoadError": "Could not load this epic’s tickets.",
@@ -619,6 +626,7 @@
     "createError": "Could not create the label",
     "loading": "Loading labels…",
     "add": "Add labels",
+    "unavailable": "Unavailable label",
     "loadError": "Could not load labels.",
     "retry": "Retry"
   },
@@ -657,6 +665,8 @@
     "changeCategoryError": "Could not change column category",
     "bindingError": "Could not change what this column shows",
     "columnName": "Column name",
+    "columnNameRequired": "Column name is required.",
+    "nameLimit": "Use {{limit}} characters or fewer.",
     "columnCategory": "Column category",
     "shows": "Shows",
     "everythingInStage": "everything in this stage",

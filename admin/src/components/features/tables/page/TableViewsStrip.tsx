@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableColumn, TableDetailResponse, TableView } from '@nessie/schemas'
+import { useToasts } from '../../../../providers/ToastProvider'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
 import { Icon } from '../../../primitives/icons'
@@ -13,6 +14,7 @@ import type { TableQueryState } from '../useTableQueryState'
 
 /** The tab that is every row, unsorted; every other tab is a saved view's id. */
 export const ALL_ROWS_TAB = 'all'
+type ViewAction = { kind: 'menu' | 'rename' | 'delete'; viewId: string }
 
 type TableViewsStripProps = {
   columns: readonly TableColumn[]
@@ -31,10 +33,12 @@ type TableViewsStripProps = {
  */
 export const TableViewsStrip = ({ columns, detail, onSelect, selected, state }: TableViewsStripProps) => {
   const { t } = useTranslation('tables')
+  const { pushToast } = useToasts()
   const menuRef = useRef<HTMLButtonElement>(null)
-  const [menu, setMenu] = useState<ContextMenuAnchor | null>(null)
-  const [renaming, setRenaming] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const anchor = useMemo<ContextMenuAnchor>(() => ({ kind: 'element', ref: menuRef }), [])
+  const [action, setAction] = useState<ViewAction | null>(null)
+  // A refreshed list may remove the view under an open menu or dialog.
+  if (action && action.viewId !== selected?.id) setAction(null)
   const update = useUpdateTableView(detail.table.id)
   const remove = useDeleteTableView(detail.table.id)
   const liveKeys = columns.filter((column) => !column.removedAt).map((column) => column.key)
@@ -55,47 +59,51 @@ export const TableViewsStrip = ({ columns, detail, onSelect, selected, state }: 
       {selected ? (
         <button aria-label={t('views.menu', { name: selected.name })}
           className="admin-button admin-button-secondary inline-flex shrink-0 items-center"
-          onClick={() => setMenu({ kind: 'element', ref: menuRef })} ref={menuRef} type="button">
+          onClick={() => setAction({ kind: 'menu', viewId: selected.id })} ref={menuRef} type="button">
           <Icon name="ellipsis" size="sm" />
         </button>
       ) : null}
       {selected ? (
         <>
           <ContextMenu
-            anchor={menu}
+            anchor={action?.kind === 'menu' ? anchor : null}
             items={[
-              { iconName: 'pencil', id: 'rename', kind: 'item', label: t('views.rename'), onSelect: () => setRenaming(true) },
-              { disabled: !state.changedFromView, iconName: 'refresh', id: 'update', kind: 'item',
+              { disabled: update.isPending, iconName: 'pencil', id: 'rename', kind: 'item', label: t('views.rename'),
+                onSelect: () => { update.reset(); setAction({ kind: 'rename', viewId: selected.id }) } },
+              { disabled: update.isPending || !state.changedFromView, iconName: 'refresh', id: 'update', kind: 'item',
                 label: t('views.update'), onSelect: () => update.mutate({
                   update: viewUpdateFromParts(selected, detail.table.key, state.parts, liveKeys), viewId: selected.id,
-                }) },
+                }, { onError: error => pushToast({ title: tableRefusalMessage(error), body: '' }) }) },
               { kind: 'separator' },
-              { destructive: true, iconName: 'trash', id: 'delete', kind: 'item', label: t('views.delete'),
-                onSelect: () => setDeleting(true) },
+              { destructive: true, disabled: update.isPending || remove.isPending, iconName: 'trash', id: 'delete',
+                kind: 'item', label: t('views.delete'),
+                onSelect: () => { remove.reset(); setAction({ kind: 'delete', viewId: selected.id }) } },
             ]}
             label={t('views.menu', { name: selected.name })}
-            onClose={() => setMenu(null)}
+            onClose={() => setAction(null)}
             returnFocusRef={menuRef}
           />
-          <RenameViewDialog
-            error={update.error ? tableRefusalMessage(update.error) : null}
-            initialName={selected.name}
-            key={selected.id}
-            onClose={() => { setRenaming(false); update.reset() }}
-            onRename={(name) => update.mutate({ update: { name }, viewId: selected.id },
-              { onSuccess: () => setRenaming(false) })}
-            open={renaming}
-            pending={update.isPending}
-          />
+          {action?.kind === 'rename' ? (
+            <RenameViewDialog
+              error={update.error ? tableRefusalMessage(update.error) : null}
+              initialName={selected.name}
+              onClose={() => setAction(null)}
+              onRename={(name) => update.mutate({ update: { name }, viewId: action.viewId },
+                { onSuccess: () => setAction(null) })}
+              open
+              pending={update.isPending}
+            />
+          ) : null}
           <ConfirmDialog
             body={remove.error ? tableRefusalMessage(remove.error) : t('views.deleteBody')}
             confirmLabel={t('views.deleteConfirm')}
             destructive
-            onCancel={() => { setDeleting(false); remove.reset() }}
-            onConfirm={() => remove.mutate(selected.id, {
-              onSuccess: () => { setDeleting(false); onSelect(ALL_ROWS_TAB) },
-            })}
-            open={deleting}
+            onCancel={() => setAction(null)}
+            onConfirm={() => {
+              if (action?.kind !== 'delete') return
+              remove.mutate(action.viewId, { onSuccess: () => { setAction(null); onSelect(ALL_ROWS_TAB) } })
+            }}
+            open={action?.kind === 'delete'}
             pending={remove.isPending}
             title={t('views.deleteTitle', { name: selected.name })}
           />

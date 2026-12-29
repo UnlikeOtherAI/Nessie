@@ -34,11 +34,11 @@
     "steps": [
       "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Utfärdare och numrering</strong>. Har teamet fler än ett företag väljer du det du ställer in under <strong>Företagsenhet</strong>.",
       "Om inget är sparat ännu kan du välja <strong>Fyll i från företagsenheten</strong> för att börja från enhetens post.",
-      "Under <strong>Företagsuppgifter</strong> skriver du det juridiska namnet, bolagsformen, adressen, registreringarna och de kontakt- och registeruppgifter som ska stå på dina dokument.",
+      "Under <strong>Företagsuppgifter</strong> skriver du det juridiska namnet, bolagsformen, adressen, organisationsnummer och skatteregistreringsnummer och de kontakt- och registeruppgifter som ska stå på dina dokument.",
       "Under <strong>Skatt och regler</strong> kontrollerar du landet, väljer valutan och registrerar momsregistreringen med de datum den gäller. Skriv bara in datum du kan visa. Ett okänt slutdatum och inget slutdatum är olika svar.",
-      "Under <strong>Utseende och logotyp</strong> laddar du upp en PNG- eller JPEG-logotyp på högst 2 MiB, mellan 16 och 4 096 pixlar per sida. Välj placering och storlek, <strong>Fakturamall</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), pappersstorlek, accentfärg, fakturaspråk och vilka kolumner som ska visas.",
+      "Under <strong>Utseende och logotyp</strong> laddar du upp en PNG- eller JPEG-logotyp på högst 2 MiB, mellan 16 och 4 096 pixlar per sida. Välj placering och storlek, <strong>Fakturamall</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), pappersstorlek, accentfärg, fakturaspråk och vilka kolumner som ska visas. Om förhandsvisningen av logotypen inte laddas kan du försöka igen utan att ladda upp filen på nytt eller ändra fakturan.",
       "Under <strong>Bank- och betalningsuppgifter</strong> skriver du in kontot, betalningsinstruktioner, standard antal förfallodagar och standardbetalningsvillkor.",
-      "Välj <strong>Ladda ner exempel-PDF</strong> för att kontrollera layouten och sedan <strong>Spara utfärdarens uppgifter</strong>.",
+      "Välj <strong>Ladda ner exempel-PDF</strong> för att kontrollera layouten och sedan <strong>Spara utfärdarens uppgifter</strong>. Under de senaste förfrågningarna på den här enheten ser du resultatet även om du lämnade det juridiska namnet tomt.",
       "Under <strong>Numrering</strong> väljer du dokumenttyp, ett prefix av bokstäverna A till Z, siffrorna 0 till 9, / eller -, och första oanvända nummer. Välj <strong>Skapa nummerserie</strong>. Fakturor och kreditfakturor behöver separata serier."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Skriv ett fakturautkast",
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Fakturor</strong> och välj <strong>Ny faktura</strong>. Samma knapp finns på Ekonomi-översikten. Utfärdarens standardvärden kan fylla i valuta, utfärdandedatum, förfallodatum och betalningsvillkor.",
-      "Under <strong>Parter</strong> väljer du <strong>Välj vem som ska faktureras</strong>. Lägg till en betalare om någon annan betalar, och en leveranskontakt om du ska e-posta PDF-filen. Leveranskontakten behöver en e-postadress.",
+      "Under <strong>Parter</strong> väljer du <strong>Välj vem som ska faktureras</strong>. Lägg till en betalare om någon annan betalar, och en leveranskontakt om du ska e-posta PDF-filen. Leveranskontakten behöver en e-postadress. Om resultatsidan har gått ut väljer du <strong>Försök igen</strong> för att gå tillbaka till första sidan. Om en kund inte är tillgänglig kan du välja en annan i samma fönster.",
       "För namnet på dokumentet skriver du det eller väljer <strong>Kopiera aktuellt namn till utkastet</strong>.",
       "Under <strong>Dokument</strong> kontrollerar du valuta, planerade utfärdande- och förfallodatum, betalningsvillkor och utfärdarens uppgifter.",
       "Under <strong>Lines</strong> väljer du <strong>Lägg till rad</strong>. Ge varje rad en beskrivning, ett antal, ett styckpris, rabatt (0 om det inte finns någon) och skattberäkning: <strong>Ingen skattberäkning</strong>, <strong>Moms läggs till nettopriset</strong> eller <strong>Moms ingår i priset</strong>.",

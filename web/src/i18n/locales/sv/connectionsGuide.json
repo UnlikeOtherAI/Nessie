@@ -88,7 +88,9 @@
   "registry": {
     "title": "Bläddra i verktygsregistret",
     "text": [
-      "Registret listar varje verktyg en agent kan få: de som Nessie levereras med, de som kommer från anslutna appar, och de från en kopplad session."
+      "Registret listar varje verktyg en agent kan få: de som Nessie levereras med, de som kommer från anslutna appar, och de från en kopplad session.",
+      "Bara installationens superanvändare kan öppna <strong>Superanvändare → Synpunkter på systemverktyg</strong>. Sök i rapporterna med en fras eller filtrera på verktygets exakta namn. När du ändrar frasen behålls den valda datumsorteringen.",
+      "Om sökning efter betydelse inte är tillgänglig kan du fortfarande söka i rapporternas text. Om en rapport eller lista inte läses in väljer du <strong>Försök igen</strong> för att behålla filtren."
     ],
     "steps": [
       "Öppna <strong>Admin</strong> → <strong>Avancerat</strong> → <strong>Verktygsregister</strong>.",

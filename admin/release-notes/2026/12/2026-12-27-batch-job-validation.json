@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See which batch job settings need attention",
+  "changes": [
+    "New batch jobs show one prompt for each missing name, objective or processor model. Each prompt clears when you correct the field.",
+    "The form now flags invalid attempt limits and points out missing receiver instructions and conversations separately."
+  ]
+}

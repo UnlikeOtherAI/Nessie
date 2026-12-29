@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Retry a star without leaving the conversation",
+  "changes": [
+    "If adding or removing a star fails, the conversation stays open and shows an error. A slow refresh can no longer undo a successful change in the header."
+  ]
+}

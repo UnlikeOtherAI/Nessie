@@ -49,9 +49,9 @@
       "items": [
         "<strong>Fórmulas y formato.</strong> Funcionan las fórmulas, los formatos numéricos, las fuentes, los colores, los bordes, las filas y columnas fijas, y varias hojas en un mismo spreadsheet. <strong>Formato</strong> muestra u oculta la barra de formato.",
         "<strong>Ordenar.</strong> Selecciona un rango y pulsa <strong>Ordenar…</strong>. Ordena por una o varias columnas, y marca <strong>Los datos tienen fila de encabezado</strong> para mantener los títulos arriba.",
-        "<strong>Filtrar.</strong> <strong>Filtrar</strong> añade un filtro a cada columna. Filtra por los valores que marques, o por una condición como <strong>Mayor que</strong> o <strong>El texto contiene</strong>. La franja sobre la cuadrícula enumera los filtros en uso; <strong>Borrar todo</strong> los quita. Cuando cambien los valores, <strong>Volver a aplicar</strong> vuelve a comprobar las filas con los filtros.",
-        "<strong>Buscar y reemplazar.</strong> Busca en esta hoja, en todas las hojas o en un rango, con opciones para distinguir mayúsculas, coincidir con celdas completas, buscar dentro de las fórmulas o usar expresiones regulares.",
-        "<strong>Pantalla completa.</strong> Llena la ventana con la cuadrícula.",
+        "<strong>Filtrar.</strong> <strong>Filtrar</strong> añade un filtro a cada columna. Filtra por los valores que marques, o por una condición como <strong>Mayor que</strong> o <strong>El texto contiene</strong>. La franja sobre la cuadrícula enumera los filtros en uso; <strong>Borrar todo</strong> los quita. Cuando cambien los valores, <strong>Volver a aplicar</strong> vuelve a comprobar las filas con los filtros. Para el primer filtro, selecciona un intervalo con la fila de encabezado o una sola celda para usar toda la hoja.",
+        "<strong>Buscar y reemplazar.</strong> Busca en esta hoja, en todas las hojas o en un rango, con opciones para distinguir mayúsculas, coincidir con celdas completas, buscar dentro de las fórmulas o usar expresiones regulares. Verás cuántas celdas cambiaron y las direcciones de hasta tres celdas que no se pudieron modificar. Selecciona un intervalo antes de abrir la búsqueda. El intervalo se mantiene al recorrer los resultados. Reemplazar todo procesa hasta 200 celdas coincidentes a la vez. Si quedan más, selecciona un intervalo más pequeño. La búsqueda incluye las filas con la columna A vacía. Si cambias la búsqueda, espera a que aparezcan los nuevos resultados antes de reemplazar.",
+        "<strong>Pantalla completa.</strong> Llena la ventana con la cuadrícula. Para volver, pulsa el mismo botón o la tecla Esc.",
         "<strong>En un teléfono o una tableta.</strong> En las apps, toca una celda para seleccionarla y vuelve a tocarla para editarla. Arrastra los tiradores redondos para seleccionar un rango, o toca un encabezado para seleccionar toda la fila o la columna. Mientras escribes una fórmula, al tocar una celda se inserta su dirección. Para cambiar el ancho de una columna, selecciónala y arrastra el tirador de su encabezado.",
         "Al pegar un rango en la aplicación móvil, las celdas vacías borran el contenido de las celdas de destino correspondientes. Si buscas en una sola hoja, la búsqueda pasa a la hoja que abras después."
       ]
@@ -85,9 +85,9 @@
         "Un spreadsheet no tiene borrador ni Publicar: lo que escribes se guarda al momento. Las versiones son tu red de seguridad."
       ],
       "items": [
-        "<strong>Guardar versión</strong> guarda una versión con nombre a la que puedes volver.",
-        "Nessie también guarda una versión por sí solo antes de cualquier acción destructiva, como eliminar filas, tras unos minutos sin actividad, y cada 200 ediciones. Un aviso indica qué ocurrió y quién lo hizo, con <strong>Restaurar</strong> a su lado.",
-        "<strong>Historial</strong> enumera las versiones. Descarga cualquiera como .xlsx, o restaura una; el estado actual se guarda antes como versión, así que restaurar nunca pierde nada."
+        "<strong>Guardar versión</strong> guarda una versión con nombre a la que puedes volver. Si falla el guardado, se conserva el nombre que escribiste. Si falla la restauración, vuelve a intentarlo desde el aviso o el cuadro de confirmación. El campo de nombre se abre vacío cada vez. Si lo dejas en blanco, Nessie usa un nombre predeterminado en tu idioma.",
+        "Nessie también guarda una versión por sí solo antes de cualquier acción destructiva, como eliminar filas, tras unos minutos sin actividad, y cada 200 ediciones. Un aviso indica qué cambió y quién hizo el cambio. Solo verás <strong>Restaurar</strong> si puedes editar la hoja de cálculo.",
+        "<strong>Historial</strong> enumera las versiones. Descarga cualquiera como .xlsx, o restaura una; el estado actual se guarda antes como versión, así que restaurar nunca pierde nada. Si no se carga el historial, vuelve a intentarlo desde el mismo panel."
       ]
     },
     "export": {
@@ -95,7 +95,7 @@
       "steps": [
         "Pulsa <strong>Exportar</strong>.",
         "Elige <strong>Libro de Excel (.xlsx) — todas las hojas</strong>, o <strong>CSV (.csv) — una hoja, valores tal como se muestran</strong>, y la hoja.",
-        "Pulsa <strong>Descargar</strong>."
+        "Pulsa <strong>Descargar</strong>. Si falla la exportación, se mantienen el formato y la hoja que elegiste."
       ],
       "after": [
         "En el libro de Excel, las filas ocultas por un filtro permanecen ocultas. El libro no conserva las reglas del filtro.",

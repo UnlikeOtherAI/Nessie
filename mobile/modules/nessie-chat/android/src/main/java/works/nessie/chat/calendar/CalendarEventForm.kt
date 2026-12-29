@@ -29,11 +29,31 @@ internal data class PlanCustomer(val provider: String, val teamId: String, val o
         .put("objectId", objectId).put("recordId", recordId)
     /** The record as `calendar/linked` asks for it. */
     val key get() = "$provider:${segment(objectId)}:${segment(recordId)}"
-    val address get() = "/comms/records/${segment(provider)}/${segment(teamId)}/${segment(objectId)}/${segment(recordId)}"
+    val scope get() = ClientsRecordScope("objects", provider, teamId, objectId)
+    val address get() = scope.detail(objectId, recordId)
+    val recordPath get() = scope.recordPath(recordId)
 
     companion object {
         fun of(row: JSONObject?): PlanCustomer? = row?.let {
             PlanCustomer(it.text("provider"), it.text("teamId"), it.text("objectId"), it.text("recordId"))
+        }
+    }
+}
+
+internal class PlanCustomerResults {
+    data class Match(val customer: PlanCustomer, val name: String)
+    var failed = false
+    var hasDirectory = false
+        private set
+    val matches = mutableListOf<Match>()
+
+    fun include(page: JSONObject) {
+        val scopes = page.rows("scopes")
+        if (scopes.isNotEmpty()) hasDirectory = true
+        if (scopes.any { it.text("status") != "ready" }) failed = true
+        for (row in page.rows("records")) {
+            val id = PlanCustomer(row.text("provider"), row.text("teamId"), row.text("objectId"), row.id)
+            matches.add(Match(id, row.text("displayName")))
         }
     }
 }
@@ -128,7 +148,10 @@ internal fun planFormOf(detail: JSONObject): PlanForm? {
 }
 
 /** What the sheet asks for. A person's own calendar names nobody; travel to a shift is the shift's to say. */
-internal data class PlanFields(val kind: String, val personal: Boolean, val ofShift: Boolean = false) {
+internal data class PlanFields(val kind: String, val personal: Boolean, val leg: String? = null) {
+    val ofShift = leg != null
+    val editableStart = leg != "back"
+    val editableEnd = leg != "there"
     val people = !personal && !ofShift
     val crew = people && kind != "block"
     val lead = when {

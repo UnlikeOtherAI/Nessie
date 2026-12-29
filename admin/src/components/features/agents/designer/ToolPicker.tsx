@@ -101,8 +101,7 @@ const isTargeted = (group: DesignerToolGroup, hash: string, level: 1 | 2): boole
 
 type ToolGroupSectionProps = {
   group: DesignerToolGroup
-  hash: string
-  isFiltering: boolean
+  disclosure: (group: DesignerToolGroup, level: 1 | 2) => { expanded: boolean; toggle: () => void }
   level: 1 | 2
   onToggle: (toolKey: string, enabled: boolean) => void
   readOnly: boolean
@@ -206,9 +205,8 @@ const ToolRow = ({
 }
 
 const ToolGroupSection = ({
+  disclosure,
   group,
-  hash,
-  isFiltering,
   level,
   onToggle,
   readOnly,
@@ -216,14 +214,10 @@ const ToolGroupSection = ({
   unfiltered,
 }: ToolGroupSectionProps) => {
   const { t } = useTranslation('agents')
-  // A link that names this group or one of its rows opens it on arrival;
-  // otherwise it is closed at rest like every section.
-  const [open, setOpen] = useState(() => isTargeted(group, hash, level))
-  const enabledCount = group.tools.filter((tool) => isToolEnabled(tool, toolState)).length
-  // A search result is not a section a person opened, so it expands without
-  // touching the group's own state: clearing the box returns the list to
-  // exactly the sections they had opened themselves.
-  const expanded = isFiltering || open
+  const whole = unfiltered.get(groupKey(group)) ?? group
+  const { expanded, toggle } = disclosure(whole, level)
+  // The count and the switch both describe the whole group, even in search results.
+  const enabledCount = whole.tools.filter((tool) => isToolEnabled(tool, toolState)).length
   const label = group.translationKey
     ? t(`overhaul.toolCategories.${group.translationKey}.label`)
     : group.name
@@ -232,7 +226,7 @@ const ToolGroupSection = ({
     : group.translationKey && group.description
       ? t(`overhaul.toolCategories.${group.translationKey}.description`)
       : group.description
-  const count = t('designer.tools.enabledCount', { enabled: enabledCount, total: group.tools.length })
+  const count = t('designer.tools.enabledCount', { enabled: enabledCount, total: whole.tools.length })
   const panelId = group.id ? `${group.id}-panel` : undefined
   const headerId = group.id ? `${group.id}-header` : undefined
 
@@ -247,9 +241,8 @@ const ToolGroupSection = ({
         <div className="grid gap-1 py-1">
           {group.subgroups.map((subgroup) => (
             <ToolGroupSection
+              disclosure={disclosure}
               group={subgroup}
-              hash={hash}
-              isFiltering={isFiltering}
               key={subgroup.id ?? subgroup.name}
               level={2}
               onToggle={onToggle}
@@ -266,8 +259,6 @@ const ToolGroupSection = ({
       )}
     </div>
   ) : null
-
-  const whole = unfiltered.get(groupKey(group)) ?? group
 
   if (level === 1) {
     // The header row holds two controls side by side — opening the section,
@@ -286,7 +277,7 @@ const ToolGroupSection = ({
             aria-expanded={expanded}
             className="flex min-w-[min(100%,12rem)] flex-1 items-center gap-2 text-left"
             id={headerId}
-            onClick={() => setOpen((previous) => !previous)}
+            onClick={toggle}
             type="button"
           >
             <Chevron expanded={expanded} />
@@ -324,7 +315,7 @@ const ToolGroupSection = ({
           aria-label={`${group.name}, ${count}`}
           className="flex min-w-[min(100%,12rem)] flex-1 items-center gap-2 text-left"
           id={headerId}
-          onClick={() => setOpen((previous) => !previous)}
+          onClick={toggle}
           type="button"
         >
           <Chevron expanded={expanded} />
@@ -355,13 +346,29 @@ const ToolGroupSection = ({
 
 export function useToolPickerGroups(groups: DesignerToolGroup[]) {
   const { t } = useTranslation('agents')
-  const [search, setSearch] = useState('')
+  const [search, setInput] = useState('')
+  // Keep disclosure choices here: a filtered-out group or a closed parent
+  // unmounts its children. Each new search starts with all matches open.
+  const [browsing, setBrowsing] = useState(() => new Map<string, boolean>())
+  const [matching, setMatching] = useState(() => new Map<string, boolean>())
   // The address a person arrived by (`#agent-tool-…`): the one link-driven
   // opening, read once so a later hash change never reopens a closed section.
   const [hash] = useState(() => decodeURIComponent(
     (typeof window === 'undefined' ? '' : window.location?.hash ?? '').replace(/^#/, ''),
   ))
   const normalizedQuery = search.trim().toLowerCase()
+  const setSearch = (value: string) => {
+    setInput(value)
+    if (value.trim().toLowerCase() !== normalizedQuery) setMatching(new Map())
+  }
+  const disclosure: ToolGroupSectionProps['disclosure'] = (group, level) => {
+    const key = groupKey(group)
+    const expanded = normalizedQuery
+      ? matching.get(key) ?? true
+      : browsing.get(key) ?? isTargeted(group, hash, level)
+    const update = normalizedQuery ? setMatching : setBrowsing
+    return { expanded, toggle: () => update(previous => new Map(previous).set(key, !expanded)) }
+  }
 
   const visibleGroups = useMemo(() => {
     if (!normalizedQuery) return groups
@@ -372,7 +379,7 @@ export function useToolPickerGroups(groups: DesignerToolGroup[]) {
   }, [groups, normalizedQuery])
   const unfiltered = useMemo(() => groupsByKey(groups), [groups])
 
-  return { t, search, setSearch, hash, normalizedQuery, visibleGroups, unfiltered }
+  return { t, search, setSearch, hash, disclosure, visibleGroups, unfiltered }
 }
 
 export const ToolPicker = ({
@@ -382,7 +389,7 @@ export const ToolPicker = ({
   readOnly = false,
   toolState,
 }: ToolPickerProps) => {
-  const { t, search, setSearch, hash, normalizedQuery, visibleGroups, unfiltered } = useToolPickerGroups(groups)
+  const { t, search, setSearch, hash, disclosure, visibleGroups, unfiltered } = useToolPickerGroups(groups)
   const revealed = useRef(false)
   // Scroll the linked row or section into view once it has rendered — the
   // DeepCRM sections arrive with their own read, after the picker mounts.
@@ -409,6 +416,7 @@ export const ToolPicker = ({
       {() => (
         <div className="grid gap-2">
           <input
+            aria-label={t('designer.tools.search')}
             autoComplete="off"
             className="admin-input"
             onChange={(event) => setSearch(event.target.value)}
@@ -423,9 +431,8 @@ export const ToolPicker = ({
           ) : (
             visibleGroups.map((group) => (
               <ToolGroupSection
+                disclosure={disclosure}
                 group={group}
-                hash={hash}
-                isFiltering={normalizedQuery.length > 0}
                 key={group.id ?? group.name}
                 level={1}
                 onToggle={onToggle}

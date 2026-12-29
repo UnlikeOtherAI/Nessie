@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> má štyri riadky: <strong>Kampane</strong>, <strong>Výkon</strong>, <strong>Formuláre na prihlásenie</strong> a <strong>Nastavenia</strong>.",
       "Hotové dizajny sa otvárajú cez <strong>Nová kampaň</strong> › <strong>Začať z</strong> › <strong>Dizajny</strong> a cez <strong>Napísať e-mail</strong> pri koncepte, ktorý ešte nemá e-mail.",
-      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Kontaktné formuláre</strong> obsahuje formuláre, cez ktoré vám ľudia píšu.",
-      "Otvorte zoznam kontaktov a stlačte <strong>Poslať newsletter tomuto zoznamu</strong> alebo <strong>Formulár na prihlásenie pre tento zoznam</strong>, a zoznam je už vybraný."
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Kontaktné formuláre</strong> obsahuje formuláre, cez ktoré vám ľudia píšu. Ak ste formulár alebo kampaň otvorili zo zoznamu, vrátite sa doň tlačidlom Späť v hornej časti stránky.",
+      "Otvorte zoznam kontaktov a stlačte <strong>Poslať newsletter tomuto zoznamu</strong> alebo <strong>Formulár na prihlásenie pre tento zoznam</strong>, a zoznam je už vybraný. Ak sa zoznamy kontaktov nenačítajú, skúste to znova bez zatvorenia okna. Zadaný názov zostane v poli."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Stlačte <strong>Použiť tento dizajn</strong>. Späť v kampani stlačte <strong>Vytvoriť kampaň</strong> alebo <strong>Otvoriť editor</strong>."
     ],
     "after": [
-      "Dizajn sa stane e-mailom kampane s farbami, písmami a obrázkami, ktoré ste zvolili. Prinesie aj predmet a text ukážky, ktoré zmeníte na stránke kampane; na koncepte vyplní len tie, ktoré ste ešte nenapísali. Ak chcete vybrať znova pred vytvorením kampane, stlačte <strong>Vybrať iný dizajn</strong>."
+      "Dizajn sa stane e-mailom kampane s farbami, písmami a obrázkami, ktoré ste zvolili. Prinesie aj predmet a text ukážky, ktoré zmeníte na stránke kampane; na koncepte vyplní len tie, ktoré ste ešte nenapísali. Ak chcete vybrať znova pred vytvorením kampane, stlačte <strong>Vybrať iný dizajn</strong>.",
+      "Ak chcete e-mail použiť znova, vyberte predchádzajúcu kampaň. Ak začínate dizajnom, pred úpravami počkajte, kým Nessie uloží predmet a text ukážky."
     ],
     "figure": {
       "alt": "Okno Dizajny s vybratým Jedlom a nápojmi v rade odvetví a štyrmi dizajnmi newslettra zobrazenými s obrázkami kaviarní.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaše odvetvie</strong>: dizajny sa zobrazujú s obrázkami tohto odvetvia, kým nepoužijete vlastné.",
-      "<strong>Vaše stránky</strong>: webová stránka, e-mailová adresa a stránky na sociálnych sieťach. Ikony sociálnych sietí v každom dizajne vedú sem. Pre každú stlačte <strong>Pridať stránku</strong>.",
+      "<strong>Vaše stránky</strong>: webová stránka, e-mailová adresa a stránky na sociálnych sieťach. Ikony sociálnych sietí v každom dizajne vedú sem. Pre každú stlačte <strong>Pridať stránku</strong>. Na webe zostane uložený odkaz pri zadaní neúplnej adresy nezmenený. Vymažete ho tlačidlom na odstránenie.",
       "<strong>Vaše obrázky</strong>: váš vlastný obrázok pre každé miesto, ktoré dizajn má, napríklad hlavnú scénu, banner alebo osobu. Prázdne miesto zobrazí obrázok z vášho odvetvia. Vaše obrázky pochádzajú z priečinka obrázkov, preto najprv vyberte tento priečinok v <strong>Nastavenia</strong> › <strong>Obrázky</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Dajte jej <strong>Názov</strong> pre váš tím, vyberte, komu sa má <strong>Odoslať</strong>, a pod <strong>Začať z</strong> zvoľte dizajn, rozloženie, jednu zo svojich šablón alebo predchádzajúcu kampaň. Stlačte <strong>Vytvoriť kampaň</strong>.",
       "Stránka kampane vypisuje, čo ešte chýba, pod <strong>Skontrolovať pred odoslaním</strong>. Zvoľte adresu <strong>Od</strong>, vedľa nej vyplňte <strong>Názov</strong> odosielateľa a napíšte <strong>Predmet</strong> a <strong>Text ukážky</strong>. <strong>Odoslať…</strong> zostane nedostupné, kým nie je názov vyplnený.",
       "Stlačte <strong>Napísať e-mail</strong>. Otvorí sa editor.",
-      "Pridajte bloky zo zoznamu vľavo a nastavte písma a farby pod <strong>Štýl e-mailu</strong>. Ukladá sa priebežne. Stlačením <strong>Hotovo</strong> sa vrátite späť.",
-      "Stlačte <strong>Poslať test do mojej schránky</strong> a prečítajte si ho tak, ako ho uvidí príjemca.",
+      "Pridajte bloky zo zoznamu vľavo a nastavte písma a farby pod <strong>Štýl e-mailu</strong>. Ukladá sa priebežne. Stlačením <strong>Hotovo</strong> sa vrátite späť. Ak sa zmeny nepodarí uložiť, editor zostane otvorený a môžete to skúsiť znova.",
+      "Pred odoslaním skúšobného e-mailu, odoslaním bulletinu alebo naplánovaním jeho odoslania počkajte na uloženie zmien. Ak sa zmeny neuložia, skúste to znova alebo úpravu vráťte späť. Stlačte <strong>Poslať test do mojej schránky</strong> a prečítajte si ho tak, ako ho uvidí príjemca.",
       "Stlačte <strong>Odoslať…</strong>. Nessie prečíta zoznam a povie vám, kto je vynechaný a prečo. Stlačte <strong>Odoslať … ľuďom</strong>, alebo použite <strong>Naplánovať…</strong> na výber času."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Pozrite si, ako kampaň dopadla",
     "text": [
       "Otvorte odoslanú kampaň. <strong>Prehľad</strong> ukazuje, koľko ľudí otvorilo, kliklo, odhlásilo sa a vrátilo sa, každé porovnané s vaším priemerom, prvých 24 hodín, na ktoré odkazy sa klikalo a prečo ľudia odišli. <strong>Príjemcovia</strong> vypisuje každú osobu a čo urobila, a <strong>Zobraziť</strong> ju zúži napríklad na všetkých, ktorí neotvorili.",
-      "<strong>Odoslať znova…</strong> pošle kampaň znova ľuďom, ktorí sa do zoznamu pridali odvtedy, alebo ľuďom, ktorí ju neotvorili. <strong>Newsletter</strong> › <strong>Výkon</strong> porovnáva všetky vaše kampane za obdobie, ktoré zvolíte.",
-      "Rozbaľte príjemcu a pozrite si podrobnosti o doručení alebo otvorte jeho kartu kontaktu.",
+      "<strong>Odoslať znova…</strong> pošle kampaň znova ľuďom, ktorí sa do zoznamu pridali odvtedy, alebo ľuďom, ktorí ju neotvorili. <strong>Newsletter</strong> › <strong>Výkon</strong> porovnáva všetky vaše kampane za obdobie, ktoré zvolíte. Ako prvé sa zobrazujú kampane s najvyšším podielom otvorených e-mailov z doručených. Pri výpočte priemerných mier má každá kampaň s aspoň jedným doručeným e-mailom rovnakú váhu.",
+      "Rozbaľte príjemcu a pozrite si podrobnosti o doručení alebo otvorte jeho kartu kontaktu. Vo webovej verzii predchádzajúce výsledky zmiznú, keď začnete nové vyhľadávanie alebo zmeníte filter.",
       "Otvorte naplánovanú kampaň, skontrolujte príjemcov a pošlite si skúšobný e-mail. Z pôvodného prehľadu otvorte opakované odoslanie a zistite, kto má na starosti ďalší kontakt."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "V časti <strong>Pridať na vašu stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte ho na svoju webovú stránku, alebo zdieľajte <strong>Odkaz na formulár</strong>, ktorý hostí Nessie."
     ],
     "after": [
-      "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova.",
+      "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova. Ak platnosť potvrdzovacieho odkazu vyprší, návštevníci môžu formulár znovu otvoriť kliknutím na jeho názov, kým ešte prijíma odpovede.",
       "Rozbaľte zablokované prihlásenie na odber a zistite dôvod zablokovania."
     ]
   },
@@ -193,7 +194,7 @@
       "Pomocou možnosti <strong>Ako často</strong> vyberte jednotlivé upozornenia alebo súhrn. Pri správe v Nessie použite <strong>Správa od</strong> a vyberte svojho Osobného asistenta alebo iného agenta, s ktorým môžete v tomto tíme chatovať."
     ],
     "after": [
-      "Ak vybraný agent prestane byť dostupný, vyberte dostupného agenta a obnovte správy. E-mailové upozornenia čakajú na pripojenú tímovú schránku a po jej sprístupnení sa obnovia automaticky."
+      "Ak vybraný agent prestane byť dostupný, vyberte iného a správy vám začnú znova chodiť. Môžete prejsť na e-mail alebo vypnúť upozornenia aj bez výberu iného agenta. E-mailové upozornenia sa automaticky obnovia, keď bude dostupná pripojená tímová schránka."
     ]
   },
   "contact": {

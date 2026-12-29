@@ -11,7 +11,7 @@
     "steps": [
       "Avaa organisaation omistaja tai järjestelmänvalvoja <strong>Hyvitykset ja laskutus</strong>. Määritä pyydettäessä <strong>laskutusalue</strong>. Tämä asettaa valuutan, eikä sitä voi muuttaa myöhemmin.",
       "Tarkista <strong>tilauksestasi</strong> hinta, erikseen veloitetut määrät ja toimenpiteet, joihin voit ryhtyä. Jos se pyytää <strong>ostettavia paikkoja</strong>, anna paikkojen määrä ennen kuin jatkat.",
-      "Noudata käytettävissä olevia maksutoimintoja lisätäksesi kortti tai hyväksyäksesi maksu. Palatessasi odota, että Nessie tarkistaa maksun. Käytä <strong>Tarkista uudelleen</strong>, jos se tarvitsee uuden tarkistuksen."
+      "Noudata käytettävissä olevia maksutoimintoja lisätäksesi kortti tai hyväksyäksesi maksu. Palatessasi odota, että Nessie tarkistaa maksun. Käytä <strong>Tarkista uudelleen</strong>, jos se tarvitsee uuden tarkistuksen. Jos tarkistus epäonnistuu, aiemmat maksuohjeet poistuvat näkyvistä. Jos vain saldon päivitys epäonnistuu, maksuvahvistus näkyy edelleen."
     ],
     "after": [
       "Jos käytät Nessien App Store -versiota, avaa tiimisi verkkoselaimessa suorittaaksesi maksuja."
@@ -41,6 +41,7 @@
     "title": "Ennakkoon maksettu käyttö",
     "text": [
       "Krediitillä maksetaan mittarityöt, kuten tekoäly ja pilviselaimet. Tarkista <strong>Luottosaldo</strong> ennen palkkatyön aloittamista. Puhelinnumeroilla on erillinen liittymä. Omat palveluntarjoajatilit ja paikalliset mallit pitävät oman rahoituksensa.",
+      "Kun tokenit loppuvat, laskutuksesta vastaava henkilö voi lisätä saldoa. App Storesta ladatuissa versioissa hän voi ottaa yhteyttä tukeen keskustelun ilmoituksesta.",
       "Kun opintopisteet loppuvat, opintopisteitä vaativat työt keskeytyvät. Käytä <strong>Pyydä hyvitystä</strong>, jos sitä tarjotaan, jos haluat ilmoittaa laskutusvastaavalle, tai ota yhteyttä tiimisi järjestelmänvalvojaan. Kun krediittejä on saatavilla, yritä toimintoa itse uudelleen."
     ]
   },

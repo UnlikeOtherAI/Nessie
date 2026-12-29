@@ -5,6 +5,7 @@ import { resolve, relative, isAbsolute } from 'node:path'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { chooseSessionSource, openComputerSessions } from '../session-webmcp/computer.mjs'
 
 const output = resolve(process.env.SESSION_WEBMCP_EVIDENCE_DIR ?? '')
 const relation = relative(REPO_ROOT, output)
@@ -33,20 +34,14 @@ const open = async page => {
   await page.goto(`${ADMIN_URL}/e2e/retained-import-webmcp/index.html?page=computer${native ? '&native=1' : ''}`)
   await page.waitForFunction(() => window.retainedToolFixture && window.sessionWebMcpFixture)
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true)
-  const tab = page.getByRole('tab', { name: 'Computer sessions', exact: true })
-  if (await tab.isVisible()) await tab.click()
-  else {
-    await page.getByRole('button', { name: 'Computer view', exact: true }).click()
-    await page.getByRole('option', { name: 'Computer sessions', exact: true }).click()
-  }
-  await page.locator('main [data-session-catalog]').waitFor()
+  await openComputerSessions(page)
   return page.evaluate(() => ({ ids: window.retainedToolFixture.ids, request: window.retainedToolFixture.request }))
 }
 try {
   browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
     args: native ? ['--enable-features=WebMCP,WebMCPTesting'] : [] })
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ locale: 'en-GB', viewport: { width, height: 900 } })
     const { ids, request } = await open(page)
     for (const [method, input] of [
       ['discover', { executorId: ids.executor }], ['requestIssuer', { offerId: ids.offer, requestId: ids.request }],
@@ -68,18 +63,9 @@ try {
     for (const [method, input] of [
       ['revokeGrant', { grantId: ids.grant }], ['revokeIssuer', { enrollmentId: ids.enrollment }],
     ]) assert.equal((await invoke(page, method, input)).status, 'observed')
-    const chooseSource = async name => {
-      const scope = page.locator('main [data-session-catalog]')
-      const radio = scope.getByRole('radio', { name, exact: true })
-      if (await radio.isVisible()) await radio.click()
-      else {
-        await scope.getByRole('button', { name: 'Session source', exact: true }).click()
-        await page.getByRole('option', { name, exact: true }).click()
-      }
-    }
-    await chooseSource('Codex')
+    await chooseSessionSource(page, 'Codex')
     assert.equal((await invoke(page, 'discover', { executorId: ids.executor })).status, 'not_registered')
-    await chooseSource('T3')
+    await chooseSessionSource(page, 'T3')
     assert.equal((await invoke(page, 'discover', { executorId: ids.executor })).status, 'observed')
     // An outer private container retires both semantic and generic access.
     await page.locator('main [data-session-catalog]').evaluate(element => {

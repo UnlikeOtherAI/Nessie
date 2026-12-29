@@ -10,8 +10,9 @@
     "items": [
       "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Tablice</strong>. Każda tablica jest wymieniona poniżej; domyślna tablica projektu otwiera się jako pierwsza.",
       "Na telefonie otwórz projekt; tablice są paskiem na górze tablicy. Zobacz <phone>Tablice i projekty na telefonie</phone>.",
-      "<strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> dodaje zgłoszenie do dowolnego projektu i tablicy z dowolnego miejsca w aplikacji.",
-      "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy."
+      "Opcja <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> pojawia się, jeśli możesz dodawać zgłoszenia do aktywnego projektu. Wybierz projekt i tablicę z dowolnego miejsca w aplikacji. Jeśli któraś lista się nie wczyta, spróbuj ponownie bez zamykania wersji roboczej.",
+      "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy.",
+      "W wersji internetowej opcja <strong>Nowe zadanie</strong> pojawia się po wczytaniu tablicy, do której możesz dodawać zadania. Karty otwierane z tablicy pokazują najpierw zakładkę <strong>Szczegóły</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Na liście Projektów wybierz <strong>+</strong> obok <strong>Tablic</strong>. Możesz też użyć <strong>Konfiguruj</strong> → <strong>Nowa tablica…</strong> na dowolnej tablicy albo <strong>Nowa tablica</strong> w <strong>Ustawienia</strong> → <strong>Tablice</strong> projektu.",
       "Nadaj jej <strong>Nazwę</strong> i, jeśli chcesz, ikonę. Ikona określa, jak tablica wygląda na liście Projektów.",
-      "W sekcji <strong>Kolumny</strong> zacznij od domyślnych kolumn albo skopiuj kolumny innej tablicy.",
-      "Wybierz <strong>Utwórz tablicę</strong>. Nowa tablica się otworzy."
+      "W sekcji <strong>Kolumny</strong> zacznij od domyślnych kolumn albo skopiuj kolumny innej aktywnej tablicy w tym projekcie.",
+      "Wybierz <strong>Utwórz tablicę</strong>. Nowa tablica się otworzy. Podczas zapisywania pola są zablokowane. Jeśli zapis się nie powiedzie, możesz zmienić wprowadzone dane i spróbować ponownie."
     ]
   },
   "boardSettings": {
     "title": "Ustawienia tablicy",
     "text": [
-      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej zakładki to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong>, <strong>Połączone źródła</strong> i <strong>Udostępnianie</strong>. Na <strong>Ogólne</strong> zmienisz nazwę tablicy i jej ikonę, a <strong>Ustaw jako domyślną</strong> sprawi, że projekt otwiera się na tej tablicy.",
+      "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej zakładki to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong>, <strong>Połączone źródła</strong> i <strong>Udostępnianie</strong>. Na <strong>Ogólne</strong> zmienisz nazwę tablicy i jej ikonę, a <strong>Ustaw jako domyślną</strong> sprawi, że projekt otwiera się na tej tablicy. Jeśli ustawienia się nie wczytają, spróbuj ponownie otworzyć tę samą tablicę.",
+      "Nazwa tablicy może mieć do 120 znaków, a nazwa kolumny do 80. W przeglądarce przerwij na chwilę pisanie lub naciśnij Enter, aby zapisać nową nazwę. Jeśli zapis się nie powiedzie, wybierz <strong>Spróbuj ponownie</strong>. Na iOS i Androidzie stuknij <strong>Zapisz</strong>.",
       "Gość nie widzi zakładki <strong>Udostępnianie</strong>. Co ta zakładka robi, zobacz w <share>Udostępnij tablicę innemu zespołowi</share>."
     ]
   },
@@ -61,7 +63,7 @@
       "W <strong>Ustawienia tablicy…</strong> → <strong>Ogólne</strong> wybierz <strong>Usuń tablicę</strong> i zdecyduj, co stanie się ze zgłoszeniami:"
     ],
     "items": [
-      "<strong>Zarchiwizuj tablicę</strong> zachowuje tablicę i jej zgłoszenia jako archiwum tylko do odczytu w <strong>Ustawienia</strong> → <strong>Tablice</strong> → <strong>Zarchiwizowane tablice</strong> i zatrzymuje jej synchronizację oraz zaplanowane zadania.",
+      "<strong>Zarchiwizuj tablicę</strong> zachowuje tablicę i jej zgłoszenia jako archiwum tylko do odczytu w <strong>Ustawienia</strong> → <strong>Tablice</strong> → <strong>Zarchiwizowane tablice</strong> i zatrzymuje jej synchronizację oraz zaplanowane zadania. Wyniki wyszukiwania i zapisane linki otwierają zgłoszenia z tej tablicy w trybie tylko do odczytu.",
       "<strong>Przenieś na inną tablicę</strong> przenosi każde zgłoszenie i każde połączone źródło na wybraną tablicę, zachowując ich statusy, a następnie usuwa tę tablicę.",
       "<strong>Usuń wszystkie zgłoszenia</strong> usuwa tablicę i wszystkie jej zgłoszenia, łącznie z komentarzami, po drugim potwierdzeniu. Problemy w GitHub, Jira, Linear lub Trello nie są ruszane."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfiguruj</strong> → <strong>Karty</strong>, <strong>Wiersze</strong> lub <strong>Lista</strong>. Karty pokazują zgłoszenia w ich kolumnach. Wiersze pokazują jedną linię na kartę. Lista pokazuje wszystkie zgłoszenia na jednej liście, a pod każdym epikiem jego zgłoszenia; <strong>Zwiń wszystko</strong> i <strong>Rozwiń wszystko</strong> składają albo rozkładają epiki.",
       "Filtr typu (<strong>Wszystkie typy</strong>) pokazuje jeden typ zgłoszenia albo zgłoszenia <strong>Bez typu</strong>.",
-      "Filtr osób przypisanych (<strong>Wszyscy przypisani</strong>) pokazuje <strong>Moje sprawy</strong>, <strong>Nieprzypisane</strong> albo zgłoszenia jednej osoby lub jednego agenta.",
+      "Filtr osób przypisanych (<strong>Wszyscy przypisani</strong>) pokazuje <strong>Moje sprawy</strong>, <strong>Nieprzypisane</strong> albo zgłoszenia jednej osoby lub jednego agenta. Jeśli żadna karta nie spełnia warunków obu filtrów, możesz usunąć jeden z nich i pozostawić drugi.",
       "<strong>Konfiguruj</strong> → <strong>Pokaż zarchiwizowane</strong> dodaje ostatnią kolumnę z anulowaną, nieudaną i zarchiwizowaną pracą."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Utwórz zgłoszenie",
     "steps": [
-      "Na tablicy wybierz <strong>Nowe zadanie</strong>. Z innego miejsca użyj <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> i wybierz projekt oraz tablicę.",
-      "Wpisz <strong>Tytuł</strong>. Wszystko inne jest opcjonalne: <strong>Streszczenie</strong>, <strong>Opis</strong> (możesz wkleić lub przeciągnąć do niego obrazy), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorytet</strong>, <strong>Osoba przypisana</strong>, <strong>Termin</strong>, <strong>Etykiety</strong> i wszelkie pola niestandardowe.",
-      "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy."
+      "Na tablicy wybierz <strong>Nowe zadanie</strong>. Z innego miejsca użyj <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> i wybierz projekt oraz tablicę. Na tym urządzeniu Nessie zapamiętuje Twój wybór osobno dla każdego zespołu.",
+      "Wpisz <strong>Tytuł</strong>. Wszystko inne jest opcjonalne: <strong>Streszczenie</strong>, <strong>Opis</strong> (możesz wkleić lub przeciągnąć do niego obrazy), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorytet</strong>, <strong>Osoba przypisana</strong>, <strong>Termin</strong> i <strong>Etykiety</strong>.",
+      "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy. Otwórz zgłoszenie, aby wypełnić pola niestandardowe lub przenieść je do innej kolumny."
     ],
     "after": [
-      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz."
+      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz. Podczas tworzenia zgłoszenia nie można edytować ani zamknąć szkicu. Jeśli Nessie nie może potwierdzić utworzenia zgłoszenia, sprawdź tablicę przed ponowną próbą, aby uniknąć duplikatu. Jeśli tablica się zmieni, ponownie wybierz etykiety, typ i epik.",
+      "W wersji internetowej zmiany w zgłoszeniu zapisują się automatycznie. Jeśli jakaś zmiana się nie zapisze, przed zamknięciem zgłoszenia wybierz <strong>Spróbuj ponownie</strong>, nawet jeśli inne pole zostało zapisane."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentarze</strong>: pisz w polu na dole i wybierz <strong>Opublikuj</strong>. <strong>Załącz</strong> dodaje plik, jako dokument albo jako załącznik. Własne komentarze można edytować lub usuwać z ich menu.",
       "<strong>Załączniki</strong>: <strong>Wgraj plik</strong> albo upuść pliki na listę. Usunięcie pliku oznacza go jako usunięty, z twoim imieniem i opcjonalnym powodem; nadal można go pobrać. Wybierz plik, aby zobaczyć podgląd; dźwięk i wideo odtworzysz w podglądzie.",
       "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy spreadsheet</strong>, które należą do zgłoszenia. Wybierz powiązany dokument, aby otworzyć go w Dokumentach, gdzie można pobrać plik. Każdy powiązany dokument wyświetla potem to zgłoszenie w sekcji <strong>Powiązane zgłoszenia</strong>.",
-      "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy.",
+      "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy. W zgłoszeniu ze źródła tylko do odczytu można zmieniać wyłącznie etykiety Nessie.",
       "<strong>Aktywność</strong>: trzecia karta zgłoszenia pokazuje od najnowszej, co się zmieniło i kto to zmienił, dopóki zgłoszenie istnieje. Jeśli zmiana dotyczy czegoś, czego nie możesz już otworzyć, lista kończy się w tym miejscu i to mówi."
     ]
   },
   "checklist": {
     "title": "Listy kontrolne",
     "text": [
-      "Lista kontrolna dzieli zgłoszenie na kroki, z miejscem na to, co ustalono przy każdym z nich. Osoby i agenci pracujący nad zgłoszeniem odhaczają kroki w miarę postępów."
+      "Lista kontrolna dzieli zgłoszenie na kroki, z miejscem na to, co ustalono przy każdym z nich. Osoby i agenci pracujący nad zgłoszeniem odhaczają kroki w miarę postępów.",
+      "Jeśli zgłoszenie jest tylko do odczytu, nie możesz edytować listy kontrolnej. Jeśli lista się nie wczyta, spróbuj ponownie tutaj. Jeśli nie uda się jej utworzyć, tytuł pozostanie w polu.",
+      "Jeśli w wersji internetowej nie uda się zapisać tekstu listy kontrolnej lub sprawdzenia, możesz spróbować ponownie nawet po zaznaczeniu pola. Przed kolejną próbą możesz poprawić tytuł nowego kroku."
     ],
     "steps": [
       "Otwórz zgłoszenie i wybierz kartę <strong>Lista kontrolna</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Sprawdzenia nigdy nie przenoszą zgłoszenia: możesz przenieść je do Gotowe, mając niezaznaczone sprawdzenia. Wybór linku do dokumentu otwiera go w Dokumentach, gdzie można pobrać plik; link nikomu nie daje dostępu do dokumentu, którego wcześniej nie mógł otworzyć.",
-      "Workflow jest surowszy. Nie przeniesie zgłoszenia do Done, dopóki jakaś Eval jest niezaznaczona, chyba że w workflow pozwolono na to z uzasadnieniem, które pojawia się na zgłoszeniu. Evale sprawdzające działającą stronę trzymają zgłoszenie poza Done dla wszystkich, aż przejdą. <live>Weryfikacja na żywo</live> wyjaśnia, jak je ustawić."
+      "Workflow jest surowszy. Nie przeniesie zgłoszenia do Done, dopóki jakaś Eval jest niezaznaczona, chyba że w workflow pozwolono na to z uzasadnieniem, które pojawia się na zgłoszeniu. Evale sprawdzające działającą stronę trzymają zgłoszenie poza Done dla wszystkich, aż przejdą. <live>Weryfikacja na żywo</live> wyjaśnia, jak je ustawić.",
+      "Jeśli sprawdzenia się nie wczytają, wybierz Spróbuj ponownie. W wersji internetowej po nieudanej próbie dodania sprawdzenia możesz zmienić tytuł lub metodę przed kolejną próbą. Jeśli w wersji internetowej nie uda się zapisać linku, otwórz ponownie edytor, popraw link i spróbuj jeszcze raz."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Zgłoszenie jest zakończone, gdy trafi do kolumny <strong>Gotowe</strong>.",
       "<strong>Konfiguruj</strong> → <strong>Archiwizuj wszystkie gotowe</strong> albo <strong>Archiwizuj starsze niż tydzień</strong> usuwa zakończone zgłoszenia z kolumny Gotowe. Pozostają zakończone i wracają przez <strong>Pokaż zarchiwizowane</strong>, gdzie <strong>Przywróć z archiwum</strong> przywraca jedno z nich.",
-      "<strong>Anuluj zadanie</strong>, na dole zgłoszenia, zdejmuje je z tablicy. Anulowane albo nieudane zgłoszenie można przywrócić przyciskiem <strong>Przywróć</strong>."
+      "<strong>Anuluj zadanie</strong>, na dole zgłoszenia, zdejmuje je z tablicy. Anulowane albo nieudane zgłoszenie można przywrócić przyciskiem <strong>Przywróć</strong>. Zgłoszenia zakończone niepowodzeniem wracają do stanu „W toku”. Aby anulować ukończone zgłoszenie, najpierw przenieś je do aktywnej kolumny."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epik to zgłoszenie, które zawiera inne zgłoszenia na tej samej tablicy, dzięki czemu większą część pracy można śledzić jako jedną całość. Typ jest albo zwykłym zgłoszeniem, albo epikiem; wybiera się to przy tworzeniu typu."
     ],
     "items": [
-      "Aby umieścić zgłoszenie w epiku, wybierz <strong>Epik</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epiku.",
-      "Epik pokazuje <strong>Zgłoszenia w tym epiku</strong> i liczbę zakończonych. <strong>Dodaj zgłoszenie</strong> tworzy nowe w nim; <strong>Dodaj istniejące…</strong> wstawia zgłoszenie już znajdujące się na tablicy.",
-      "Epik nie może znajdować się wewnątrz innego epiku."
+      "Aby umieścić zgłoszenie w epiku, wybierz <strong>Epik</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epiku. Wpisz co najmniej dwa znaki lub numer zgłoszenia, a następnie wybierz z nowych wyników.",
+      "Epik pokazuje <strong>Zgłoszenia w tym epiku</strong> i liczbę zakończonych. <strong>Dodaj zgłoszenie</strong> tworzy nowe w nim; <strong>Dodaj istniejące…</strong> wstawia zgłoszenie już znajdujące się na tablicy. Zgłoszenia wczytują się po 25. Jeśli kolejna strona się nie wczyta, spróbuj ponownie na końcu listy. Aby przesunąć zgłoszenie w górę lub w dół, użyj strzałek obok niego lub otwórz jego menu na telefonie.",
+      "Epik nie może znajdować się wewnątrz innego epiku. Nie można dodawać zgłoszeń do nieudanego, anulowanego lub zarchiwizowanego epiku."
     ]
   },
   "dependencies": {
     "title": "Zależności",
     "text": [
-      "Zależność mówi, że zgłoszenie czeka na inne. Zgłoszenie może zależeć od kilku innych i kilka może zależeć od niego, także między projektami Twojego zespołu."
+      "Zależność mówi, że zgłoszenie czeka na inne. Zgłoszenie może zależeć od kilku innych i kilka może zależeć od niego, także między projektami Twojego zespołu.",
+      "W wynikach wyszukiwania przy każdym zgłoszeniu widać kolumnę na tablicy. Jeśli zgłoszenie nie należy do żadnej kolumny, widać jego status. Jeśli nie uda się dodać zależności, okno wyszukiwania pozostanie otwarte i zobaczysz przyczynę."
     ],
     "steps": [
       "Otwórz zgłoszenie i znajdź <strong>Zależy od</strong>.",
-      "Wybierz <strong>Dodaj zależność</strong>, wyszukaj po tytule lub numerze i wybierz zgłoszenie. Powtórz dla każdego.",
+      "Wybierz <strong>Dodaj zależność</strong>, wyszukaj po tytule lub numerze i wybierz zgłoszenie. Powtórz dla każdego. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie bez ponownego wpisywania tekstu.",
       "Aby usunąć zależność, wybierz obok niej <strong>Usuń</strong> (krzyżyk na telefonie)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Etykiety",
     "text": [
-      "Etykiety to znaczniki do sortowania zgłoszeń: sklep, klient, zespół. Należą do tablicy. Dodajesz je ze zgłoszenia albo w <strong>Ustawienia tablicy…</strong> → <strong>Etykiety</strong> przyciskiem <strong>Nowa etykieta</strong>; tam każdą można przemianować, przekolorować lub usunąć."
+      "Etykiety to znaczniki do sortowania zgłoszeń: sklep, klient, zespół. Należą do tablicy. Dodajesz je ze zgłoszenia albo w <strong>Ustawienia tablicy…</strong> → <strong>Etykiety</strong> przyciskiem <strong>Nowa etykieta</strong>; tam każdą można przemianować, przekolorować lub usunąć. W zgłoszeniu w aplikacji internetowej wpisz część nazwy, aby przeszukać etykiety tablicy przed utworzeniem nowej. Jeśli etykieta w wersji roboczej nie jest już dostępna, usuń ją przed utworzeniem zgłoszenia. Na telefonie otwórz etykiety zgłoszenia i wpisz nazwę, aby utworzyć pierwszą etykietę tablicy. W wersji internetowej wybierz etykietę lub naciśnij Enter, aby ją utworzyć, a następnie wpisz kolejną nazwę. Lista zamknie się po przejściu do innego pola."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Dla wyboru dodaj opcje. Włącz <strong>Pokaż na karcie</strong>, aby zobaczyć wartość na tablicy."
     ],
     "after": [
-      "Typ pola nie może się zmienić po jego utworzeniu; dodaj nowe pole zamiast tego. Usunięcie pola kasuje jego wartość ze wszystkich zgłoszeń w projekcie."
+      "Typ pola nie może się zmienić po jego utworzeniu; dodaj nowe pole zamiast tego. Usunięcie pola kasuje jego wartość ze wszystkich zgłoszeń w projekcie. Wycofana opcja pozostaje widoczna w zgłoszeniach, w których ją zapisano, dopóki jej nie usuniesz lub nie zastąpisz."
     ]
   },
   "agents": {

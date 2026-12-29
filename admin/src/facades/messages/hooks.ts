@@ -4,10 +4,11 @@ import type { MessageSearchResult, ThreadMessageRecord } from '../../lib/api-cli
 import { uploadAttachment, type AttachmentRecord } from '../../lib/uploads'
 import { agentKeys } from '../agents/keys'
 import { channelKeys } from '../channels/keys'
-import { deletedMessageKeys, threadKeys } from '../threads/keys'
+import { changedMessageKeys, threadKeys } from '../threads/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
+import { refreshThreadActivity } from '../threads/read-invalidation'
 import { observeProductOperation } from '../../lib/product-usage'
 
 export interface PendingAgentInvite {
@@ -80,7 +81,7 @@ export const useSendMessage = (threadId?: string) =>
         })
       }
       // A new message can move activity across keyset page boundaries.
-      void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
+      refreshThreadActivity(queryClient)
       const title = response?.conversationTitle
       if (title) {
         const key = threadKeys.conversation(threadId)
@@ -99,6 +100,7 @@ export const useSendMessage = (threadId?: string) =>
 export const useSendMessageToThread = () =>
   useApiMutation<SendMessageResponse, {
     agentMentions?: AgentMention[]
+    channelMentionUserIds?: string[]
     attachmentIds?: string[]
     clientMessageId?: string
     content: string
@@ -114,6 +116,7 @@ export const useSendMessageToThread = () =>
     mutationFn: (api, input) =>
       observeProductOperation('chat_send', () => api.post<SendMessageResponse>(`/api/v1/messaging/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
+        ...(input.channelMentionUserIds ? { channelMentionUserIds: input.channelMentionUserIds } : {}),
         attachmentIds: input.attachmentIds,
         clientMessageId: input.clientMessageId,
         content: input.content,
@@ -142,25 +145,22 @@ export const useSendMessageToThread = () =>
     },
   })
 
-export const useUpdateMessage = (threadId?: string) =>
-  useApiMutation<ThreadMessageRecord, { messageId: string; content: string }>({
-    invalidate: [threadKeys.messages(threadId)],
-    mutationFn: (api, input) => api.patch(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}`, { content: input.content }),
+export const useUpdateMessage = () =>
+  useApiMutation<ThreadMessageRecord, { threadId: string; messageId: string; content: string }>({
+    invalidate: (_message, input) => changedMessageKeys(input.threadId, input.messageId),
+    mutationFn: (api, { threadId, messageId, content }) =>
+      api.patch(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`, { content }),
   })
 
 export const useDeleteMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, string>({
-    invalidate: (_message, messageId) => deletedMessageKeys(threadId, messageId),
+    invalidate: (_message, messageId) => changedMessageKeys(threadId, messageId),
     mutationFn: (api, messageId) => api.delete(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
   })
 
 export const useAddMessageReaction = (threadId?: string) =>
   useApiMutation<{ ok: boolean }, { emoji: string; messageId: string }>({
-    invalidate: (_res, input) => [
-      threadKeys.messages(threadId),
-      threadKeys.replies(threadId),
-      threadKeys.message(threadId, input.messageId),
-    ],
+    invalidate: (_res, input) => changedMessageKeys(threadId, input.messageId),
     mutationFn: (api, input) => api.post(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}/reactions`, { emoji: input.emoji }),
   })
 
@@ -168,7 +168,6 @@ export const useMessageSearch = (channelId: string | undefined, query: string) =
   const trimmed = query.trim()
   return useApiQuery<MessageSearchResult[]>({
     enabled: Boolean(channelId) && trimmed.length > 0,
-    keepPrevious: true,
     path: `/api/v1/messaging/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
     queryKey: channelKeys.messageSearch(channelId, trimmed),
   })

@@ -17,11 +17,17 @@
   "retainedUnsupported": "Valor guardado (no compatible)",
   "invalidField": "Revisa este valor y el formato requerido.",
   "remove": "Quitar",
-  "registration": {
-    "scheme": "Registro {{number}} — tipo",
-    "value": "Registro {{number}} — número",
-    "remove": "Quitar registro {{number}}",
-    "add": "Añadir registro"
+  "registrations": {
+    "scheme": "Registro de la empresa {{number}} — tipo",
+    "value": "Registro de la empresa {{number}} — número",
+    "remove": "Quitar registro de la empresa {{number}}",
+    "add": "Añadir registro de la empresa"
+  },
+  "taxRegistrations": {
+    "scheme": "Registro fiscal {{number}} — tipo",
+    "value": "Registro fiscal {{number}} — número",
+    "remove": "Quitar registro fiscal {{number}}",
+    "add": "Añadir registro fiscal"
   },
   "fields": {
     "legalName": "Razón social",
@@ -230,6 +236,8 @@
     "uploadLogo": "Subir logotipo",
     "replaceLogo": "Reemplazar logotipo",
     "removeLogo": "Eliminar logotipo",
+    "logoLoading": "Cargando el logotipo…",
+    "logoUnavailable": "Nessie no ha podido cargar la vista previa del logotipo.",
     "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
     "logoPlacement": "Posición del logotipo",
     "logoSize": "Tamaño del logotipo",

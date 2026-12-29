@@ -175,7 +175,8 @@ export const ChannelMessageRow = ({
   // The action that opens it is drawn once the row is hovered, focused or
   // tapped, so the dialog's code starts loading with the first of those.
   const preloadThoughtProcess = thoughtProcess ? preloadThoughtProcessDialog : undefined
-  const canManageOwnMessage = !readOnly && message.role === 'user' && message.userId === meUserId
+  const canManageOwnMessage = !readOnly && !message.restricted && !message.deletedAt
+    && message.role === 'user' && message.userId === meUserId
     && (!channelAdminOnlyPosting || viewerCanConfigureAnnouncements === true)
   // A research card is the server's pointer, not the person's words: editing
   // it is refused (`MESSAGE_IMMUTABLE_RESEARCH_CARD`), so it is never offered.
@@ -190,7 +191,7 @@ export const ChannelMessageRow = ({
     requiresConfirmation: message.requiresConfirmation,
     ticketWorkCard: canDeleteCard,
   })
-  const isEditingMessage = editingMessageId === message.id
+  const isEditingMessage = canEditOwnMessage && editingMessageId === message.id
   const threadRootMessageId = message.rootMessageId ?? message.id
   // The entitled map controls actions; the identity directory only resolves a
   // system-managed author's appearance.

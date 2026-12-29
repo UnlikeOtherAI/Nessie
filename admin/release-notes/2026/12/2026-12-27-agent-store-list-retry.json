@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an Agent Store search without losing your filters",
+  "changes": [
+    "If Browse fails to load, choose Retry to repeat the search with the same audience and category.",
+    "You can also retry loading your listings, the list of agents you can publish, or the contents of a listing."
+  ]
+}

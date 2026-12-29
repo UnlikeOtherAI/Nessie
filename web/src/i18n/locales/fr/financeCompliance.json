@@ -37,6 +37,9 @@
       "Saisissez l’<strong>Entité juridique</strong>, le <strong>Titre</strong>, l’<strong>Autorité</strong> et la <strong>Date d’échéance</strong>. Choisissez la <strong>Catégorie</strong>, le <strong>Format d’export</strong> et la <strong>Périodicité</strong>, et ajoutez des notes si vous le souhaitez.",
       "Dans <strong>Jours de rappel avant (séparés par virgules)</strong>, gardez 30, 14, 7, 3, 1 ou saisissez jusqu’à 12 nombres de 0 à 365.",
       "Choisissez <strong>Enregistrer l’échéance</strong>."
+    ],
+    "after": [
+      "Si Nessie ne peut pas confirmer l’enregistrement, vérifiez la liste avant de réessayer. L’annulation efface le contenu du formulaire et l’avertissement."
     ]
   },
   "adjust": {

@@ -11,6 +11,16 @@ reload preserve each draft's own edits. Both send through the existing human
 Send transport with the original RFC Message-ID; Gmail retains its provider
 thread. Opening or typing never sends mail.
 
+The web Inbox and chat editor wait for the original before opening a reply
+or forward. On a cold link, hold the account or conversation read, fail it,
+then retry with a different message or conversation. The new-email draft and
+Send must remain inaccessible. Retry with the requested original and check
+the recipients, subject and forwarded text. A new arrival during editing
+must leave the opened original in place. The intercepted cases in
+`admin/e2e/connected-mail/reply-source.mjs` run with the Reply all suite.
+Use the same checks in the iOS and Android editors, which already resolve
+the original when opening the draft.
+
 `mailbox_compose` supports `replyAll: true` without explicit To/Cc/Bcc. SMTP
 requires the original UID and current UIDVALIDITY (and its exact folder); Gmail
 requires the thread and exact provider `replyMessageId`. The server reads that
@@ -19,6 +29,13 @@ on the existing canonical card. Its authorized presenter carries that reference
 through Edit/reload, independently of editable values or another URL selection.
 Send remains the person's explicit action. Private automatic replies and bounded
 customer-question answers accept no Cc, Bcc or ordinary Reply-all mode.
+
+On the web, compare the Edit action and the card's mailbox, explicit folder and
+thread with the requested route before restoring the form. The inbox default
+for mailbox reads does not add a folder to the Edit link. The claimed values
+omit cleared fields, which reopen blank. A failed card read offers Retry. Only
+the matching card can restore its reply reference. The intercepted Edit journey
+checks a changed thread, a failed read, Retry, reload and the final request.
 
 Export an exclusive migrated `DATABASE_URL` and `TZ=UTC`, then run the package-local
 `test:mail-reply` Turbo task for schemas, agent-mail, comms-google, worker, API and

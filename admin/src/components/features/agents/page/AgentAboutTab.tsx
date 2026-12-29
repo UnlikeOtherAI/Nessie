@@ -25,6 +25,7 @@ import {
   AgentInstructionsField,
   AgentMannerFields,
   AgentModelFields,
+  AgentModelReadState,
   AgentNameRoleFields,
 } from './AgentConfigFields'
 import { AgentCoreDrafts } from './AgentCoreDrafts'
@@ -72,7 +73,8 @@ const AttentionItems = ({
   const failures = useAgentRunFailures(builtIn ? undefined : agent.id).data?.failures.length ?? 0
   const stopped = (triggers.data ?? []).filter((trigger) =>
     trigger.status === 'error' || trigger.status === 'needs_reauthorization')
-  const modelGone = !form.modelsLoading && Boolean(form.state.model || form.state.provider) && !form.selectedModel
+  const modelGone = !form.modelsLoading && !form.unconfirmedModel
+    && Boolean(form.state.model || form.state.provider) && !form.selectedModel
   const items: Array<{ id: string; node: ReactNode }> = []
   if (modelGone || agent.modelFailing) {
     items.push({
@@ -264,6 +266,7 @@ const ModelSection = ({
   const voiceReadOnly = readOnly && !(builtIn && agent.agentKind === 'personal_assistant' && isOrganizationAdmin)
   return (
     <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
+      <AgentModelReadState form={form} />
       {!readOnly && form.removeComputerModel
         ? <RemoveComputerModel key={agent.localInferenceBindingId} remove={form.removeComputerModel} /> : null}
       {readOnly ? (

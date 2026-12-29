@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import type { KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
+import { useRestoreKnowledgeVersion, type KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { EmptyState } from '../../../shared/EmptyState'
+import { FormError } from '../../../shared/FormActions'
 import { Pill } from '../../../primitives/Pill'
+import { useDocumentDownload } from '../useDocumentDownload'
 
 /**
  * A spreadsheet's versions, and Restore.
@@ -29,8 +31,8 @@ import { Pill } from '../../../primitives/Pill'
 type SpreadsheetHistoryPanelProps = {
   canRestore: boolean
   /** Serves the xlsx rendition of that version. */
-  onDownload: (versionId: string) => void
-  onRestore: (versionId: string) => void
+  onDownload: (versionId: string) => Promise<void>
+  pageId: string
   pending?: boolean
   versions: KnowledgeVersionRecord[]
 }
@@ -41,11 +43,14 @@ const authorLine = (version: KnowledgeVersionRecord, locale: string): string =>
 export const SpreadsheetHistoryPanel = ({
   canRestore,
   onDownload,
-  onRestore,
+  pageId,
   pending = false,
   versions,
 }: SpreadsheetHistoryPanelProps) => {
   const { t, i18n } = useTranslation('spreadsheet')
+  const { t: knowledge } = useTranslation('knowledgeContent')
+  const transfer = useDocumentDownload(onDownload)
+  const restore = useRestoreKnowledgeVersion()
   const [confirming, setConfirming] = useState<KnowledgeVersionRecord | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = versions.find((version) => version.id === selectedId) ?? versions[0] ?? null
@@ -54,7 +59,7 @@ export const SpreadsheetHistoryPanel = ({
     return (
       <div className="p-4">
         <EmptyState>
-          {t('noVersionsYet')}
+          {canRestore ? t('noVersionsYet') : knowledge('noVersionsYetShort')}
         </EmptyState>
       </div>
     )
@@ -66,7 +71,7 @@ export const SpreadsheetHistoryPanel = ({
         {versions.map((version) => (
           <div
             className={[
-              'flex items-start gap-3 border-b border-[color:var(--sep)] px-4 py-3',
+              'flex flex-wrap items-start gap-3 border-b border-[color:var(--sep)] px-4 py-3',
               version.id === selected?.id ? 'bg-[color:var(--sb)]' : '',
             ].join(' ')}
             data-testid={`spreadsheet-version-${version.versionNumber}`}
@@ -100,9 +105,11 @@ export const SpreadsheetHistoryPanel = ({
             </button>
             <div className="flex shrink-0 gap-1.5">
               <button
+                aria-busy={transfer.pending && transfer.target === version.id}
                 aria-label={t('downloadVersionAria', { version: version.versionNumber })}
                 className="admin-button admin-button-secondary admin-button-compact"
-                onClick={() => onDownload(version.id)}
+                disabled={transfer.pending}
+                onClick={() => transfer.download(version.id)}
                 title={t('downloadVersionAsXlsx')}
                 type="button"
               >
@@ -120,6 +127,7 @@ export const SpreadsheetHistoryPanel = ({
                 </button>
               ) : null}
             </div>
+            {transfer.target === version.id ? <FormError className="basis-full">{transfer.error}</FormError> : null}
           </div>
         ))}
       </div>
@@ -144,19 +152,25 @@ export const SpreadsheetHistoryPanel = ({
       <ConfirmDialog
         blocking
         body={
-          confirming
-            ? t('restoreConfirmBody', { version: confirming.versionNumber })
-            : undefined
+          confirming ? <>
+            {t('restoreConfirmBody', { version: confirming.versionNumber })}
+            {restore.isError ? (
+              <FormError className="mt-3">{t('actionFailed', { action: t('restore') })}</FormError>
+            ) : null}
+          </> : undefined
         }
         cancelLabel={t('cancel')}
         confirmLabel={t('restore')}
-        onCancel={() => setConfirming(null)}
-        onConfirm={() => {
-          if (confirming) onRestore(confirming.id)
+        onCancel={() => {
+          restore.reset()
           setConfirming(null)
         }}
-        open={confirming !== null}
-        pending={pending}
+        onConfirm={() => {
+          if (!confirming || !canRestore || pending || restore.isPending) return
+          restore.mutate({ pageId, versionId: confirming.id }, { onSuccess: () => setConfirming(null) })
+        }}
+        open={canRestore && confirming !== null}
+        pending={pending || restore.isPending}
         title={confirming ? t('restoreVersionQuestion', { version: confirming.versionNumber }) : t('restore')}
       />
     </div>

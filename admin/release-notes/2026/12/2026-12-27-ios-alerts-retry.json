@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Retry the action that failed in Alerts",
+  "changes": [
+    "Retry after Mark all read now tries to mark the alerts again. Retry after Load more keeps your place.",
+    "Opening an Unread only link shows unread alerts. Clearing them on another device removes them from every page you’ve loaded."
+  ]
+}

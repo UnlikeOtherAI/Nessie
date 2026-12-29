@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   FINANCE_INVOICE_LOCALES,
@@ -23,6 +23,7 @@ import { Checkbox } from '../../../primitives/Checkbox'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
+import { QueryState } from '../../../shared/QueryState'
 import { InvoiceLivePreview } from './InvoiceLivePreview'
 import { previewLocaleWords } from './preview-locales'
 
@@ -37,6 +38,47 @@ type Props = {
   entityId?: string | null
 }
 
+/** A failed preview says nothing about whether this entity has a logo. */
+function useLogoPreview(attachmentId: string | undefined, entityId: Props['entityId']) {
+  const readToken = useOptionalAuthSession()?.readCurrentToken
+  const [attempt, retry] = useState(0)
+  const request = useMemo(() => ({ attachmentId, entityId, readToken, attempt }),
+    [attachmentId, entityId, readToken, attempt])
+  const [result, setResult] = useState<{ request: typeof request; url: string | null } | null>(null)
+  const url = result?.request === request ? result.url : undefined
+
+  useEffect(() => {
+    if (!request.attachmentId) return
+    const controller = new AbortController()
+    let activeObjectUrl: string | null = null
+    void fetchInvoiceLogoBlobUrl(request.attachmentId, {
+      entityId: request.entityId ?? null,
+      token: request.readToken?.() ?? null,
+      signal: controller.signal,
+    }).then(url => {
+      if (controller.signal.aborted) {
+        if (url) URL.revokeObjectURL(url)
+        return
+      }
+      activeObjectUrl = url
+      setResult({ request, url })
+    }).catch(() => {
+      if (!controller.signal.aborted) setResult({ request, url: null })
+    })
+    return () => {
+      controller.abort()
+      if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl)
+    }
+  }, [request])
+  return {
+    url: url ?? null,
+    isLoading: Boolean(attachmentId) && url === undefined,
+    isError: url === null,
+    refetch: () => retry(value => value + 1),
+    failedToDecode: () => setResult(previous => previous?.request === request ? { request, url: null } : previous),
+  }
+}
+
 export function IssuerAppearancePanel({ editor, entityId }: Props) {
   const { t } = useTranslation('financeNativeIssuer')
   const readToken = useOptionalAuthSession()?.readCurrentToken
@@ -45,35 +87,7 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
-  const [logoUrl, setLogoUrl] = useState<string | null>(null)
-
-  const attachmentId = form.logo?.attachmentId ?? null
-  useEffect(() => {
-    if (!attachmentId) {
-      setLogoUrl(null)
-      return
-    }
-    const controller = new AbortController()
-    let activeObjectUrl: string | null = null
-    void fetchInvoiceLogoBlobUrl(attachmentId, {
-      entityId,
-      token: readToken?.() ?? null,
-      signal: controller.signal,
-    }).then(url => {
-      if (controller.signal.aborted) {
-        if (url) URL.revokeObjectURL(url)
-        return
-      }
-      activeObjectUrl = url
-      setLogoUrl(url)
-    }).catch(() => {
-      if (!controller.signal.aborted) setLogoUrl(null)
-    })
-    return () => {
-      controller.abort()
-      if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl)
-    }
-  }, [attachmentId, entityId, readToken])
+  const preview = useLogoPreview(form.logo?.attachmentId, entityId)
 
   const handleFileChange = async (file: File | undefined) => {
     if (!file || disabled) return
@@ -109,10 +123,16 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
       <div className="grid min-w-0 gap-6">
         <Section title={t('appearance.logoTitle')} description={t('appearance.logoHint')}>
           <div className="flex flex-wrap items-center gap-4">
-            {logoUrl ? (
-              <div className="flex h-16 w-36 items-center justify-center rounded border border-[color:var(--sep)] bg-white p-2">
-                <img src={logoUrl} alt={t('appearance.logoAlt')} className="max-h-full max-w-full object-contain" />
-              </div>
+            {form.logo ? (
+              <QueryState query={preview} className="min-w-0 py-2" loadingLabel={t('appearance.logoLoading')}
+                errorLabel={t('appearance.logoUnavailable')}>
+                {() => (
+                  <div className="flex h-16 w-36 items-center justify-center rounded border border-[color:var(--sep)] bg-white p-2">
+                    <img src={preview.url ?? undefined} alt={t('appearance.logoAlt')} onError={preview.failedToDecode}
+                      className="max-h-full max-w-full object-contain" />
+                  </div>
+                )}
+              </QueryState>
             ) : (
               <div className="flex h-16 w-36 items-center justify-center rounded border border-dashed border-[color:var(--sep)] text-xs text-[color:var(--tx3)]">
                 {t('appearance.noLogo')}
@@ -348,7 +368,7 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
 
       <InvoiceLivePreview
         form={form}
-        logoPreviewUrl={logoUrl}
+        logoPreviewUrl={preview.url}
         entityId={entityId}
         canUse={() => Boolean(editor.canDisplay)}
       />

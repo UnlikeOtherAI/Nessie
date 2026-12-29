@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Stop follows the selected agent’s current run",
+  "changes": [
+    "When you switch agents on the web, the stop button waits for the new agent’s status. If a stop request fails, the warning clears when the next run starts."
+  ]
+}

@@ -345,7 +345,8 @@ databaseTest('send-all schedules eligible items with paced spacing and never sen
   const { items } = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?view=to_review`)).json().data)
   const [first, second] = items
   assert.ok(first && second)
-  const res = await w.send('POST', `${ROOT}/send-all`, { view: 'to_review' })
+  const confirmed = items.map(({ id, revision }) => ({ id, expectedRevision: revision }))
+  const res = await w.send('POST', `${ROOT}/send-all`, { view: 'to_review', confirmed })
   assert.equal(res.statusCode, 200)
   const body = res.json().data
   assert.equal(body.queued, 2)
@@ -362,4 +363,27 @@ databaseTest('send-all schedules eligible items with paced spacing and never sen
     w.published.some((event) => (event as { event?: string })?.event === 'comms.outbox.updated'),
     'send-all should publish comms.outbox.updated realtime event',
   )
+})
+
+databaseTest('Send all skips changed drafts and never substitutes an unconfirmed row', async (t) => {
+  const w = await world(t)
+  const { created } = await w.prepare(['approved@example.test', 'changed@example.test', 'unloaded@example.test'])
+  const [approved, changed, unloaded] = created
+  assert.ok(approved && changed && unloaded)
+  const confirmed = [approved, changed].map(({ id }) => ({ id, expectedRevision: 0 }))
+  const edited = await w.send('PATCH', `${ROOT}/items/${changed.id}`, { expectedRevision: 0,
+    message: { subject: 'Revised after opening', body: 'A different offer' } })
+  assert.equal(edited.statusCode, 200)
+  const sendAll = (payload: object) => w.send('POST', `${ROOT}/send-all`, payload)
+  assert.equal((await sendAll({ view: 'to_review' })).statusCode, 400)
+  const result = await sendAll({ view: 'to_review', confirmed })
+  assert.equal(result.statusCode, 200)
+  assert.equal(result.json().data.queued, 1)
+  assert.equal(result.json().data.skipped, 1)
+  assert.equal((await w.item(approved.id)).status, 'scheduled')
+  assert.equal((await w.item(changed.id)).status, 'to_review')
+  assert.equal((await w.item(unloaded.id)).status, 'to_review')
+  const repeated = await sendAll({ view: 'to_review', confirmed })
+  assert.equal(repeated.json().data.queued, 0)
+  assert.equal(repeated.json().data.skipped, 2)
 })

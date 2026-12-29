@@ -84,6 +84,7 @@
   "more_one": "{{count}} weitere",
   "more_other": "{{count}} weitere",
   "draft": "Entwurf",
+  "draftJourneyNote": "Diese Fahrt ist ein Entwurf. Öffne die Schicht, um sie zusammen mit den Fahrten zu veröffentlichen.",
   "draftNote": "Ein Entwurf. Niemand wurde informiert, und er kostet niemandes Zeit, bis er veröffentlicht ist.",
   "leads": "Leitet",
   "drives": "Fährt",
@@ -207,6 +208,7 @@
     "copy_other": "In {{count}} Wochen kopieren",
     "done_one": "{{count}} Schicht kopiert",
     "done_other": "{{count}} Schichten kopiert",
+    "unconfirmed": "Nessie konnte die Kopie für {{week}} nicht bestätigen. Prüfen Sie vor einem weiteren Versuch, ob in dieser Woche schon Entwürfe stehen.",
     "asDrafts": "Es sind Entwürfe. Bisher wurde niemand informiert."
   },
   "check": {
@@ -302,6 +304,7 @@
     "one": "Kunde",
     "gone": "Ein Kunde, der nicht mehr da ist",
     "find": "Kunden suchen",
+    "failed": "Einige Ergebnisse der Kundensuche konnten nicht geladen werden.",
     "none": "Kein Kunde mit diesem Namen."
   },
   "bookable": {

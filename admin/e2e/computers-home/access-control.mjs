@@ -23,12 +23,13 @@ const marek = 'aaaaaaaa-0000-4000-8000-000000000001'
 const jana = 'aaaaaaaa-0000-4000-8000-000000000002'
 const tom = 'aaaaaaaa-0000-4000-8000-000000000003'
 const output = resolve(REPO_ROOT, 'e2e/screenshots/computer-access')
+const STUDIO = '11111111-0000-4000-8000-000000000001'
 const fixture = `${ADMIN_URL}/e2e/computers-home/index.html?state=some&sharing=1`
 
 // What the sharing read answers for each computer. The owner is listed among
 // the people with Admin, as the server lists them.
 const initialGrants = () => new Map([
-  ['studio-mac', { everyone: false, owner: me, people: [
+  [STUDIO, { everyone: false, owner: me, people: [
     { userId: me, name: 'Ondřej Rafaj', role: 'admin' },
     { userId: jana, name: 'Jana Dvořáková', role: 'use' },
     { userId: tom, name: 'Tom Hale', role: 'use' },
@@ -88,7 +89,7 @@ try {
         await route.fulfill({ json: { data: { updated: true } } })
         return
       }
-      if (failRead && id === 'studio-mac') {
+      if (failRead && id === STUDIO) {
         await route.fulfill({ status: 500, json: { error: { code: 'SHARING_UNAVAILABLE', message: 'Failed' } } })
         return
       }
@@ -149,7 +150,7 @@ try {
 
     await choose('Studio Mac', 'Everyone in Product')
     await allSay('Studio Mac', 'Everyone in Product')
-    assert.deepEqual(writes.at(-1), { id: 'studio-mac', teamId, change: { kind: 'team', enabled: true } })
+    assert.deepEqual(writes.at(-1), { id: STUDIO, teamId, change: { kind: 'team', enabled: true } })
 
     // Just me takes the team and every named person off, never the owner.
     await choose('Studio Mac', 'Just me')
@@ -166,6 +167,25 @@ try {
     await control('Marek’s PC').click()
     await menu.waitFor()
     assert.equal(await menu.getByRole('menuitemradio', { name: 'Just me' }).count(), 0)
+    // Recheck the same open row on foreground. Losing administration must
+    // unmount both triggers. Restoring it must not reopen the previous menu.
+    const before = writes.length
+    const saved = grants.get('marek-pc')
+    const foreground = () => page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+    grants.delete('marek-pc')
+    await foreground()
+    await control('Marek’s PC').waitFor({ state: 'detached' })
+    await menu.waitFor({ state: 'detached' })
+    assert.equal(await page.locator('[data-testid="computer-access-button"][aria-label^="Who can use Marek"]').count(), 0)
+    grants.set('marek-pc', saved)
+    await foreground()
+    await allSay('Marek’s PC', 'You and 1 person')
+    assert.equal(await control('Marek’s PC').getAttribute('aria-expanded'), 'false')
+    assert.equal(await menu.count(), 0)
+    assert.equal(writes.length, before)
+    await control('Marek’s PC').click()
+    await menu.waitFor()
+    assert.equal(await menu.getByRole('menuitemradio', { name: 'Just me' }).count(), 0)
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'detached' })
 
@@ -177,7 +197,9 @@ try {
       .filter((node) => node.getAttribute('aria-label')?.startsWith('Who can use Studio Mac: '))
       .every((node) => node.disabled))
     await page.setViewportSize({ width: scenario.width === 390 ? 1600 : 390, height: 900 })
-    if (scenario.width !== 390) await page.getByRole('button', { name: 'Hide help', exact: true }).click()
+    if (scenario.width !== 390) {
+      await page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true }).click()
+    }
     assert.equal(await control('Studio Mac').isDisabled(), true)
     releaseWrite()
     heldWrite = undefined
@@ -203,7 +225,7 @@ try {
 
     // Manage people… is the computer's People tab, not the row's page.
     await choose('Studio Mac', 'Manage people…')
-    await page.waitForURL((address) => address.pathname === '/admin/computers/studio-mac'
+    await page.waitForURL((address) => address.pathname === `/admin/computers/${STUDIO}`
       && address.searchParams.get('tab') === 'people')
     assert.equal(await page.evaluate(() => window.openedComputer), undefined)
 
@@ -214,7 +236,7 @@ try {
     failRead = false
     await page.getByRole('button', { name: 'Try again', exact: true }).filter({ visible: true }).click()
     await allSay('Studio Mac', 'Everyone in Product')
-    grants.get('studio-mac').everyone = false
+    grants.get(STUDIO).everyone = false
     await page.goto(`${url}&team=other`)
     await allSay('Studio Mac', 'Only you')
     await choose('Studio Mac', 'Everyone in Product')

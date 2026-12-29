@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkWorkbookProgress } from './workbook-progress.mjs'
 
 const baseline = process.env.DOCUMENT_PREVIEW_BASELINE === '1'
 const evidence = process.env.DOCUMENT_PREVIEW_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/document-preview')
@@ -31,6 +32,7 @@ try {
     const errors = []
     await context.route('**/api/**', async route => {
       const url = new URL(route.request().url())
+      if (/\/knowledge\/spaces\/[^/]+$/.test(url.pathname)) return route.fulfill({ json: { data: null } })
       if (url.pathname.endsWith('/contents')) {
         reads++
         if (state === 'loading') { await new Promise(done => setTimeout(done, 1500)); state = 'ready' }
@@ -80,6 +82,14 @@ try {
     await shot('indexing-limit')
     // Each family enters through the real Documents file viewer and shared classifier.
     for (const extension of ['docx', 'xlsx', 'pptx', 'pages', 'numbers', 'key', 'odt', 'epub', 'eml', 'hwpx']) {
+      if (extension === 'xlsx' && !baseline) {
+        await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?workbook=1`)
+        await page.getByText('CZ_2', { exact: true }).waitFor()
+        assert.equal(await page.getByRole('combobox', { name: 'Worksheet', exact: true }).inputValue(), 'outlets')
+        assert.equal(await page.getByTestId('readable-file-preview').count(), 0)
+        await shot(extension)
+        continue
+      }
       await open(`report.${extension}`)
       if (baseline) await page.getByText('No inline preview for this file type.', { exact: false }).waitFor()
       else {
@@ -127,6 +137,7 @@ try {
       }
     }
     assert.ok(reads > 10)
+    await checkWorkbookProgress(page, ADMIN_URL)
     assert.deepEqual(errors, [])
     await context.close()
   }

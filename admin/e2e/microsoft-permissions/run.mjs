@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import * as schemas from '@nessie/schemas/microsoft-capabilities'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { installPermissionSession } from '../navigation/lib/permission-session.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 // The Microsoft 365 surfaces over the fixture: the Microsoft 365 page, a
@@ -45,8 +46,9 @@ const capabilities = mode === 'before' ? [] : schemas.MICROSOFT_CAPABILITIES.map
 })
 const fixtureData = JSON.stringify({ listings: BUILTIN_APP_LISTINGS, grantedScopes: GRANTED, capabilities })
 
-const contextFor = async (viewport) => {
+const contextFor = async (viewport, admission) => {
   const context = await browser.newContext({ viewport, locale: 'en-GB', colorScheme: 'light' })
+  await installPermissionSession(context, admission)
   for (const pattern of ['**/settings/**', '**/admin/**']) {
     await context.route(pattern, (route) => route.request().isNavigationRequest()
       ? route.fulfill({ body: html, contentType: 'text/html' }) : route.continue())
@@ -74,9 +76,28 @@ const request = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem(
 
 try {
   for (const [size, viewport] of VIEWPORTS) {
-    const { context, page } = await contextFor(viewport)
+    const admission = mode === 'after' && size === 'desktop' ? Promise.withResolvers() : null
+    const { context, page } = await contextFor(viewport, admission?.promise)
     // 1. The Microsoft 365 page before any account is connected.
-    await page.goto(`${ADMIN_URL}/admin/apps/integrations/microsoft-365`)
+    const integrationUrl = `${ADMIN_URL}/admin/apps/integrations/microsoft-365`
+    if (admission) {
+      // Hold every session response during startup, including simultaneous
+      // reads. The picker must wait until the local team is admitted.
+      let ready
+      try {
+        await Promise.all([page.waitForRequest('**/api/auth/me'), page.goto(integrationUrl)])
+        assert.equal(await page.getByRole('switch').count(), 0)
+        assert.equal(await page.getByRole('button', { name: 'Grant all you can grant yourself' }).count(), 0)
+        ready = page.waitForResponse('**/api/auth/me')
+      } finally {
+        admission.resolve()
+      }
+      const response = await ready
+      assert.equal(response.status(), 200)
+      assert.equal((await response.json()).data.context.teamId, 'design')
+    } else {
+      await page.goto(integrationUrl)
+    }
     await page.getByRole('heading', { name: 'Microsoft 365' }).first().waitFor()
     if (mode === 'after') await page.getByRole('button', { name: 'Grant all you can grant yourself' }).waitFor()
     else await page.getByRole('button', { name: 'Sign in with Microsoft' }).waitFor()
@@ -120,7 +141,9 @@ try {
       assert.equal(await page.evaluate(() => sessionStorage.getItem('ms-fixture-blocked')), '[]')
       await page.getByRole('button', { name: 'Grant all you can grant yourself' }).click()
       await page.waitForURL('**/microsoft-consent-fixture')
-      assert.equal((await request(page)).connectionId, 'ms-fixture')
+      const reconnect = await request(page)
+      assert.equal(reconnect.connectionId, 'ms-fixture')
+      assert.deepEqual(reconnect.capabilities, schemas.selfGrantableMicrosoftCapabilities())
       await page.evaluate(() => sessionStorage.removeItem('ms-fixture-blocked'))
     }
 

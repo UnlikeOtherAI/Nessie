@@ -2,10 +2,6 @@ import NessieUI
 import SwiftUI
 
 struct NamedSheet: Identifiable { let id: String }
-struct JumpRequest: Equatable {
-  let id: String
-  let serial: Int
-}
 /// What shows that someone else has answered since this person sent a message.
 struct Liveness: Equatable {
   var foreign = ""
@@ -157,6 +153,7 @@ struct ChatConversation: View {
   var parent: ChatValue? { store.parent }
   var cursor: String? { store.cursor }
   @State var lastAcknowledgedMessage: String?
+  @State var preserveUnreadMarks = false
   /// The first message this person had not seen when they opened the conversation.
   @State var unreadAnchor: String?
   @State var unreadResolved = false
@@ -198,7 +195,7 @@ struct ChatConversation: View {
   var isPresentingSheet: Bool {
     author != nil || emoji != nil || reactorsOf != nil || thought != nil || written != nil || edit != nil || deleting != nil || confirmTicket || sections
   }
-  @ViewBuilder func transcriptRow(_ m: ChatValue) -> some View {
+  @ViewBuilder func transcriptRow(_ m: ChatValue, readOnly: Bool) -> some View {
     if m["role"].text == "system" && !m["restricted"].yes
       && ChatAccessNotice.events.contains(m["metadata"]["channelAccess"].text) {
       ChatAccessNotice(
@@ -219,11 +216,11 @@ struct ChatConversation: View {
         }.font(.caption).foregroundStyle(palette.textMuted).padding(.horizontal, 18).padding(.vertical, 4)
       }
     } else {
-      message(m)
+      message(m, readOnly: readOnly)
     }
   }
 
-  private func message(_ m: ChatValue) -> some View {
+  private func message(_ m: ChatValue, readOnly: Bool) -> some View {
     let who = identity(m)
     let display = name(m)
     let open = { self.author = who }
@@ -234,7 +231,6 @@ struct ChatConversation: View {
     let readable = !m["restricted"].yes && m["deletedAt"] == .null
     let agent = m["role"].text == "assistant" && channel["type"].text != "dm"
     let tag = who.webhook ? L("webhook") : (agent ? L("agent") : (who.guest ? L("guest") : nil))
-    let readOnly = channel["viewerCanPost"] == .flag(false)
     let actions = readable ? messageActions(m, readOnly: readOnly) : []
     let side = side(m)
     return NessieMessageRow(
@@ -281,8 +277,8 @@ struct ChatConversation: View {
             .background(palette.controlSurface, in: Capsule())
         }
       }
-      if readable && !readOnly && !m["reactions"].items.isEmpty {
-        reactionChips(m)
+      if readable && !m["reactions"].items.isEmpty {
+        reactionChips(m, readOnly: readOnly)
       }
       if root == nil && !m["requiresConfirmation"].yes && m["replyCount"].count > 0 {
         ChatReplySummary(api: api, message: m, participants: participants(m)) {
@@ -300,7 +296,7 @@ struct ChatConversation: View {
     return .theirs(named: channel["type"].text != "dm" || channel["isGroupDm"].yes)
   }
 
-  private func reactionChips(_ message: ChatValue) -> some View {
+  private func reactionChips(_ message: ChatValue, readOnly: Bool) -> some View {
     let reactions = message["reactions"].items
     let byEmoji = Dictionary(grouping: reactions) { $0["emoji"].text }
     var seen = Set<String>()
@@ -312,8 +308,9 @@ struct ChatConversation: View {
           let mine = matches.contains { $0["userId"].text == api.userID }
           NessieReactionChip(
             NessieReaction(glyph, count: matches.count, isMine: mine),
-            accessibilityLabel: L("Reaction") + " " + glyph + " " + String(matches.count)
-          ) { react(message.id, glyph) }
+            accessibilityLabel: L("Reaction") + " " + glyph + " " + String(matches.count),
+            isDisabled: readOnly
+          ) { if !readOnly { react(message.id, glyph) } }
         }
       }
     }
@@ -355,7 +352,7 @@ struct ChatConversation: View {
         })
       }
       actions.append(NessieMenuItem(L("Delete message"), destructive: true) { deleting = .init(id: m.id) })
-    } else if ConversationRules.deleteTicketCard(m, room: channel, agentID: directAgentID) {
+    } else if !readOnly && ConversationRules.deleteTicketCard(m, room: channel, agentID: directAgentID) {
       actions.append(NessieMenuItem(L("Delete message"), destructive: true) {
         ticketMessageID = m.id
         confirmTicket = true

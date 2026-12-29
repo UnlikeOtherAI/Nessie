@@ -146,7 +146,9 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
     await prisma.$disconnect()
   })
   const { main } = await withTypes(prisma, h)
-  await column(prisma, h, h.ids.defaultBoardId, 'To do', 0)
+  const first = await column(prisma, h, h.ids.defaultBoardId, 'To do', 0)
+  await prisma.boardColumn.update({ where: { id: first.id }, data: { systemNameKey: 'todo' } })
+  const custom = await column(prisma, h, h.ids.defaultBoardId, 'Awaiting dispatch', 1)
   const hidden = await privateRun(prisma, h)
   const ticket = async (title: string, extra: Record<string, unknown>) => (await prisma.task.create({
     data: { organizationId: h.ids.organizationId, projectId: h.ids.projectId, title, status: 'inbox', ...extra },
@@ -156,6 +158,9 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
   const underSecret = await ticket('Under the private epic', { typeId: main.feature, parentTaskId: secretEpic })
   const openEpic = await ticket('Open epic', { typeId: main.epic })
   const openChild = await ticket('Open child', { typeId: main.feature, parentTaskId: openEpic })
+  await prisma.taskBoardPlacement.create({
+    data: { taskId: openChild, boardId: h.ids.defaultBoardId, columnId: custom.id },
+  })
   const secretChild = await ticket('SECRET-CHILD-CANARY', {
     typeId: main.feature, parentTaskId: openEpic, runId: hidden.runId, agentId: hidden.agentId,
   })
@@ -187,10 +192,22 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
     const response = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/search?${query}` })
     assert.equal(response.statusCode, 200, response.body)
     assert.ok(!response.body.includes('SECRET-'), `a private ticket reached the search (${query})`)
-    return (body(response).data as unknown as { id: string; parentTaskId: string | null }[])
+    return (body(response).data as unknown as {
+      id: string; parentTaskId: string | null; columnName?: string | null; columnSystemNameKey?: string | null
+    }[])
   }
   const found = await search('query=Under%20the%20private')
   assert.deepEqual(found.map((task) => [task.id, task.parentTaskId]), [[underSecret, null]])
+  assert.equal(found[0]?.columnName, undefined, 'ordinary searches do not need placement')
+  const placed = await search('query=Open&includeColumn=true')
+  const placement = (id: string) => {
+    const row = placed.find(task => task.id === id)
+    return [row?.columnName, row?.columnSystemNameKey]
+  }
+  assert.deepEqual(placement(openEpic), ['To do', 'todo'])
+  assert.deepEqual(placement(openChild), ['Awaiting dispatch', null], 'a pin overrides the default inbox column')
+  const onlyPresentation = await h.app.inject({ method: 'GET', url: '/api/v1/tasks/search?includeColumn=true' })
+  assert.equal(onlyPresentation.statusCode, 400)
   assert.deepEqual((await search(`parentTaskId=${secretEpic}`)), [])
   assert.deepEqual((await search(`parentTaskId=${openEpic}`)).map((task) => task.id), [openChild])
   assert.deepEqual((await search('isEpic=true')).map((task) => task.id), [openEpic])

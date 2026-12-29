@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry ticket evals on the web",
+  "changes": [
+    "You can retry loading evals without closing the ticket.",
+    "Pressing Enter again while an eval saves no longer adds a second copy. If the save fails, Retry uses the title and method shown in the form."
+  ]
+}

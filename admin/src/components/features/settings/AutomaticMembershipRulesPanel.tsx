@@ -13,7 +13,8 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AutomaticMembershipDomainRecord } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
+import { CreateAutomaticMembershipDomainSchema, type AutomaticMembershipDomainRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -42,16 +43,36 @@ import {
 } from '../../../facades/automatic-membership/hooks'
 import { AutomaticMembershipDomainRow } from './AutomaticMembershipDomainRow'
 
+type Confirmation = { kind: 'pause' } | {
+  kind: 'activate' | 'revoke'
+  domain: AutomaticMembershipDomainRecord
+}
+
+// Activation sends only the domain ID. A refreshed team selection must be
+// reviewed again, but a progress update from an ongoing run changes nothing.
+function sameTarget(before: AutomaticMembershipDomainRecord, after: AutomaticMembershipDomainRecord) {
+  return before.id === after.id && before.domain === after.domain && before.status === after.status
+    && before.rules.length === after.rules.length && before.rules.every((rule, index) => {
+      const next = after.rules[index]
+      return next?.id === rule.id && next.teamId === rule.teamId
+        && next.teamName === rule.teamName && next.enabled === rule.enabled
+    })
+}
+
 export function useAutomaticRules(scope: AutomaticMembershipScope, teamId?: string) {
   const { t } = useTranslation('settings')
   const query = useAutomaticMembership(scope, true, teamId)
   const [domainInput, setDomainInput] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [domainError, setDomainError] = useState<string | undefined>()
-  const [pendingRevoke, setPendingRevoke] = useState<AutomaticMembershipDomainRecord | null>(null)
-  const [pendingActivate, setPendingActivate] =
-    useState<AutomaticMembershipDomainRecord | null>(null)
-  const [pendingPause, setPendingPause] = useState(false)
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  if (confirmation) {
+    const current = query.isSuccess && query.data.permissions.manageDomains
+      && (confirmation.kind === 'pause'
+        ? query.data.provisioningEnabled
+        : query.data.domains.some((domain) => sameTarget(confirmation.domain, domain)))
+    if (!current) setConfirmation(null)
+  }
 
   const addDomain = useAddAutomaticMembershipDomain()
   const verifyDomain = useVerifyAutomaticMembershipDomain()
@@ -80,21 +101,26 @@ export function useAutomaticRules(scope: AutomaticMembershipScope, teamId?: stri
 
   const submitDomain = (event?: React.FormEvent) => {
     event?.preventDefault()
+    if (pending || !query.isSuccess || !query.data.permissions.manageDomains) return
     const domain = domainInput.trim()
-    if (domain.length === 0) {
-      setDomainError(t('automaticMembership.domainRequired'))
+    setError(null)
+    if (!CreateAutomaticMembershipDomainSchema.safeParse({ domain }).success) {
+      setDomainError(t(domain ? 'automaticMembership.domainInvalid' : 'automaticMembership.domainRequired'))
       return
     }
     setDomainError(undefined)
-    setError(null)
     void addDomain
       .mutateAsync({ domain })
       .then(() => setDomainInput(''))
-      .catch((cause: unknown) => setError(formErrorMessage(cause, t('automaticMembership.actionFailed'))))
+      .catch((cause: unknown) => {
+        if (cause instanceof ApiClientError && cause.code === 'AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED') {
+          setDomainError(t('automaticMembership.domainInvalid'))
+        } else setError(formErrorMessage(cause, t('automaticMembership.actionFailed')))
+      })
   }
 
-  return { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError, pendingRevoke,
-    setPendingRevoke, pendingActivate, setPendingActivate, pendingPause, setPendingPause, addDomain, verifyDomain,
+  return { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError,
+    confirmation, setConfirmation, addDomain, verifyDomain,
     rotateChallenge, setStatus, revokeDomain, setTeams, setTeamRule, reauthorize, startRun, cancelRun, setEnabled,
     pending, run, submitDomain }
 }
@@ -109,10 +135,13 @@ export const AutomaticMembershipRulesPanel = ({
   /** At team scope, the team on screen; its reads and writes name it. */
   teamId?: string | undefined
 }) => {
-  const { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError, pendingRevoke,
-    setPendingRevoke, pendingActivate, setPendingActivate, pendingPause, setPendingPause, addDomain, verifyDomain,
+  const { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError,
+    confirmation, setConfirmation, addDomain, verifyDomain,
     rotateChallenge, setStatus, revokeDomain, setTeams, setTeamRule, reauthorize, startRun, cancelRun, setEnabled,
     pending, run, submitDomain } = useAutomaticRules(scope, teamId)
+  const pendingActivate = confirmation?.kind === 'activate' ? confirmation.domain : null
+  const pendingRevoke = confirmation?.kind === 'revoke' ? confirmation.domain : null
+  const cancel = () => setConfirmation(null)
   return (
     <div className="grid gap-5">
       <QueryState
@@ -143,7 +172,7 @@ export const AutomaticMembershipRulesPanel = ({
                         onChange={(enabled) => {
                           // Switching it off is the emergency stop, so it asks.
                           if (enabled) run(setEnabled, { enabled })
-                          else setPendingPause(true)
+                          else setConfirmation({ kind: 'pause' })
                         }}
                       />
                       <span className="text-sm font-medium text-[color:var(--tx)]">
@@ -209,7 +238,7 @@ export const AutomaticMembershipRulesPanel = ({
                             run(cancelRun, { reconciliationId }),
                           onReauthorize: (ruleId) => run(reauthorize, { ruleId }),
                           onReconcile: (id) => run(startRun, { id }),
-                          onRevoke: setPendingRevoke,
+                          onRevoke: (target) => setConfirmation({ kind: 'revoke', domain: target }),
                           onRotate: (id) => run(rotateChallenge, { id }),
                           onSaveTeams: (id, teamIds) => {
                             setError(null)
@@ -226,8 +255,7 @@ export const AutomaticMembershipRulesPanel = ({
                               run(setStatus, { id, status })
                               return
                             }
-                            const target = data.domains.find((entry) => entry.id === id)
-                            if (target) setPendingActivate(target)
+                            setConfirmation({ kind: 'activate', domain })
                           },
                           onToggleTeam: (id, enabled) => run(setTeamRule, { enabled, id }),
                           onVerify: (id) => run(verifyDomain, { id }),
@@ -255,10 +283,10 @@ export const AutomaticMembershipRulesPanel = ({
           ? t('automaticMembership.activateBody', { domain: pendingActivate.domain, teams: pendingActivate.rules.map((rule) => rule.teamName).join(', ') || t('automaticMembership.selectedTeams') })
           : undefined}
         confirmLabel={t('automaticMembership.turnOnAndAdd')}
-        onCancel={() => setPendingActivate(null)}
+        onCancel={cancel}
         onConfirm={() => {
           if (pendingActivate) run(setStatus, { id: pendingActivate.id, status: 'active' })
-          setPendingActivate(null)
+          cancel()
         }}
         open={pendingActivate !== null}
         pending={setStatus.isPending}
@@ -269,12 +297,12 @@ export const AutomaticMembershipRulesPanel = ({
         body={t('automaticMembership.pauseBody')}
         confirmLabel={t('automaticMembership.pauseAdding')}
         destructive
-        onCancel={() => setPendingPause(false)}
+        onCancel={cancel}
         onConfirm={() => {
-          run(setEnabled, { enabled: false })
-          setPendingPause(false)
+          if (confirmation?.kind === 'pause') run(setEnabled, { enabled: false })
+          cancel()
         }}
-        open={pendingPause}
+        open={confirmation?.kind === 'pause'}
         pending={setEnabled.isPending}
         title={t('automaticMembership.pauseTitle')}
       />
@@ -285,10 +313,10 @@ export const AutomaticMembershipRulesPanel = ({
           : undefined}
         confirmLabel={t('automaticMembership.removeDomain')}
         destructive
-        onCancel={() => setPendingRevoke(null)}
+        onCancel={cancel}
         onConfirm={() => {
           if (pendingRevoke) run(revokeDomain, { id: pendingRevoke.id })
-          setPendingRevoke(null)
+          cancel()
         }}
         open={pendingRevoke !== null}
         pending={revokeDomain.isPending}

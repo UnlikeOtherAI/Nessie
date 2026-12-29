@@ -82,6 +82,33 @@ and `EXECUTION_ISSUER_REVISION`; run `pnpm --filter @nessie/admin
 test:e2e:execution-issuer-render`. It captures 1280/390 px pending-local,
 pending-human, code, active, expired, revoked, revoke-confirmation, error and busy
 states. It calls no API and performs no genuine approval.
+For each of `?status=active`, `?status=expired` and `?status=revoked`, expect
+**T3 permission status**, the exact outcome, **Studio PC**, **Design**, the
+expiry and the permission's scope. Expand verification details to inspect the
+references. The footer says **Close** and offers no approval. **Close** only
+dismisses the review. A pending request still offers **Cancel**. The separate
+web revocation confirmation retains **Cancel** and **Confirm revocation**.
+The read-only states in this fixture do not prove that a task can run.
+
+Use **Permission expires** only on an active review. The permissions table
+labels its date **Original permission expiry**. Inactive reviews use the same
+label, including when revocation precedes the original date. For both pending
+states, show **Approval deadline** from the request alongside that date.
+Add `&clock=deadline` to each pending fixture. At five minutes both should say
+expired, retain both dates and offer no approval. The active fixture is still
+active then. At `&clock=expiry` (24 hours) it expires and a revoked row stays
+revoked. The permission list and review use the same effective status.
+
+For the installed iOS and Android screens, use the tablet-native fixture with
+`ADMIN_NATIVE_FIXTURE=1`, `CLIENTS_NATIVE_FIXTURE=0` and
+`ADMIN_NATIVE_COMPUTER_RECOVERY=execution`. In **Computers → Studio PC →
+Sessions → T3 execution permission**, open the approved, expired and revoked
+rows in turn. Each shows the status heading and scope, with **Close** returning
+to the list. Check the computer, team, expiry and service details. The fourth row
+is a timed-out request. Expect expired in both list and review, a past approval
+deadline and an original expiry 23 hours and 55 minutes later. No request
+or verification is needed. The fixture has no offers and refuses changes.
+
 The 390px context enables actual touch/mobile emulation, checks the shared 44px
 control targets and scrolls the last action into view. A CSS-only preview resize
 does not establish those touch-media behaviors.

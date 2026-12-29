@@ -70,13 +70,13 @@
     "steps": [
       "Avaa <strong>Dev → Koneet</strong> ja valitse kone, jolla kassa on.",
       "Paina sivun yläreunassa <strong>Uusi sessio</strong>.",
-      "Jos tietokone näyttää malleja, valitse uuden istunnon ikkunassa malli ja päättelytaso. Valinnat riippuvat kirjautuneesta tilistä ja käyttöoikeusasetuksista.",
-      "Valitse <strong>Kansio</strong> — kansiot, jotka lisäsit Nessie Computerin kohtaan <strong>Käyttöoikeudet</strong> — ja jos työ on syvemmällä siinä, <strong>Alikansio</strong>, kuten <code>apps/web</code>.",
+      "Jos tietokone näyttää malleja, valitse uuden istunnon ikkunassa malli ja päättelytaso. Valinnat riippuvat kirjautuneesta tilistä ja käyttöoikeusasetuksista. Jos valitsemasi ohjelmointiagentti ei ole enää käytettävissä, valitse toinen ennen istunnon aloittamista.",
+      "Valitse <strong>Kansio</strong> — kansiot, jotka lisäsit Nessie Computerin kohtaan <strong>Käyttöoikeudet</strong> — ja jos työ on syvemmällä siinä, <strong>Alikansio</strong>, kuten <code>apps/web</code>. Jos kansiot eivät lataudu, yritä uudelleen. Jos valitsemasi kansio ei ole enää käytettävissä, valitse toinen ennen istunnon aloittamista.",
       "Kuvaile tehtävä kohdassa <strong>Mitä Codexin pitäisi tehdä?</strong> ja paina <strong>Aloita</strong>.",
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."
     ],
     "assistant": "Valitse henkilökohtaisen avustajan malli kohdasta <strong>Tietoja → Malli</strong>. Jos malli toimii paikallisella palvelimella, tarkista, että palvelin on verkossa. Jos koodausistunto vaatii hyväksynnän tai Nessie ei pysty kertomaan, onko se käynnistynyt, valitse <strong>Avaa keskustelu</strong> ja tarkista avustajan vastaus ennen uutta yritystä.",
-    "before": "Salli Personal Assistant käyttää tietokonetta kohdassa <strong>Agentit</strong>. Jos <strong>Uusi istunto</strong> ei ole käytettävissä, seuraa tietokoneen sivulla olevaa viestiä. Tuo offline-tietokone takaisin verkkoon, jatka keskeytettyä tietokonetta Nessie Computerissa tai lisää sallittu kansio, jos se puuttuu. Jos aloituspyyntö ei saavuttanut Nessietä ja valintaikkunassa on <strong>Yritä uudelleen</strong>, yritä samaa pyyntöä sen avulla uudelleen. Jos tietokone ei voi avata kansiota, korjaa alikansio tai valitse toinen kansio ja aloita istunto uudelleen."
+    "before": "Salli Personal Assistant käyttää tietokonetta kohdassa <strong>Agentit</strong>. Jos <strong>Uusi istunto</strong> ei ole käytettävissä, seuraa tietokoneen sivulla olevaa viestiä. Tuo offline-tietokone takaisin verkkoon, jatka keskeytettyä tietokonetta Nessie Computerissa tai lisää sallittu kansio, jos se puuttuu. Jos Nessie ei vahvista käynnistystä, kenttiä ei voi muokata. Lähetä sama pyyntö uudelleen valitsemalla <strong>Yritä uudelleen</strong>. Jos tietokone ei voi avata kansiota, korjaa alikansio tai valitse toinen kansio ja aloita istunto uudelleen."
   },
   "answer": {
     "title": "Vastaa siihen, mitä sessio kysyy",
@@ -218,7 +218,7 @@
       "<strong>Säännöt asuvat koneella.</strong> Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan vain Nessie Computerissa. Nessie päättää, mitkä tiimin henkilöt ja agentit saavat käyttää konetta.",
       "<strong>Päätteitä seurataan, niihin ei kirjoiteta.</strong> Tavallinen komentoikkuna näyttää elävän näkymänsä Nessiessä; kukaan ei voi kirjoittaa siihen Nessiestä.",
       "<strong>Jokainen tiimi on itsenäinen.</strong> Yhteen tiimiin yhdistetty kone ei koskaan näy toisessa, ei edes samalle henkilölle.",
-      "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon."
+      "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon. Vain tietokoneen yhdistänyt henkilö voi sulkea istunnon Nessiessä ja vain, jos Nessie käynnisti sen."
     ],
     "more": "Tikettien, koneiden ja T3 Coden seuraamisesta katso <dev>Dev</dev>. Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>."
   },

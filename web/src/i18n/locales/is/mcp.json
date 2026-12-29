@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Tengdu þjónustu í Apps",
     "steps": [
-      "Leitaðu efst á forritasíðunni. Opnaðu <strong>Apps › Public store</strong> og leitaðu að þjónustunni. Ef veitandi sem þú treystir útvegaði fjartengt MCP-vistfang skaltu velja <strong>Add a custom app</strong>, líma HTTPS-URL-ið í <strong>App address</strong> og velja <strong>Add app</strong>.",
-      "Í forritsfærslunni skaltu velja <strong>Connect for you</strong> til að nota það í þínum eigin samtölum. Ef forritið býður upp á <strong>Connect for a project or channel</strong> skaltu velja það til að setja upp tengingu fyrir verkefnið eða rásina.",
+      "Leitaðu efst á forritasíðunni. Opnaðu <strong>Apps › Public store</strong> og leitaðu að þjónustunni. Ef veitandi sem þú treystir útvegaði fjartengt MCP-vistfang skaltu velja <strong>Add a custom app</strong>, líma HTTPS-URL-ið í <strong>App address</strong> og velja <strong>Add app</strong>. Ef forritið opnast ekki skaltu velja <strong>Reyna aftur</strong> til að sækja upplýsingar um það aftur án þess að tengja reikning.",
+      "Í forritsfærslunni skaltu velja <strong>Connect for you</strong> til að nota það í þínum eigin samtölum. Ef forritið býður upp á <strong>Connect for a project or channel</strong> skaltu velja það til að setja upp tengingu fyrir verkefnið eða rásina. Veldu verkefnatöfluna sem þú vilt nota forritið sem gagnagjafa fyrir. Ef listinn hleðst ekki skaltu velja <strong>Reyna aftur</strong>.",
       "Farðu yfir tenginguna og ljúktu innskráningu veitandans. Ef forritið biður um lykil skaltu velja <strong>Add the key</strong> og slá hann inn í <strong>API key or token</strong>. Nessie geymir hann dulkóðaðan og sýnir hann ekki aftur.",
       "Fyrir verkefnis- eða rástengingu skaltu nota <strong>Agents with access</strong> til að velja hvaða umboðsmenn mega nota hana."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Lagaðu eða aftengdu þjónustu",
     "items": [
+      "Í sérsniðna forritinu skaltu opna <strong>Stjórna → Tengingaraðferð</strong>. Nessie vistar síðasta val þitt. Ef ekki tekst að hlaða eða vista skaltu velja <strong>Reyna aftur</strong>.",
       "Ef gluggi veitandans var lokaður skaltu velja <strong>Open sign-in ↗</strong> í tengingarglugganum. Skráðu þig inn með reikningnum sem þú ætlaðir að tengja.",
       "Ef tengingin segir <strong>Needs reconnecting</strong> skaltu opna hana á forritssíðunni og velja <strong>Reconnect</strong>. Ljúktu innskráningu veitandans eða gefðu upp nýjan lykil ef beðið er um það.",
-      "Til að stöðva framtíðarnotkun reikningsins í gegnum forritið skaltu opna tenginguna og velja <strong>Disconnect</strong>."
+      "Ef tengispjaldið í spjallinu uppfærist ekki skaltu velja <strong>Reyna aftur</strong> til að athuga stöðuna. Lykillinn verður ekki sendur aftur og verkferlarnir verða ekki ræstir í annað sinn.",
+      "Til að stöðva framtíðarnotkun reikningsins í gegnum forritið skaltu opna tenginguna og velja <strong>Disconnect</strong>.",
+      "Farðu yfir listann áður en þú staðfestir <strong>Fjarlægja alla reikninga</strong>. Ef listinn breytist lokast staðfestingarglugginn. Athugaðu hvaða reikningar eru enn tengdir áður en þú reynir aftur."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Öll forrit sem Nessie styður",
       "body": "Opnaðu <strong>Apps</strong> og veldu <strong>Verified by Nessie</strong>. Undir <strong>Every app Nessie supports</strong> geturðu leitað að hverri þjónustu sem Nessie tengist; <strong>Load more</strong> sýnir restina af listanum. <strong>Made by Nessie</strong> merkir forrit sem Nessie keyrir sjálft, <strong>Built into Nessie</strong> eitt af eigin tengjum Nessie og <strong>Reviewed by Nessie</strong> eigið tengi söluaðila: Nessie athugaði að söluaðilinn gefi það út og hvernig þú skráir þig inn, en hefur ekki prófað það með raunverulegum reikningi.",
-      "audience": "Þegar þú tengir forrit velurðu hver má nota reikninginn. Með sérsniðnu vali geturðu bætt við fólki, verkefnum eða öllum verkefnum. Þú getur breytt aðganginum síðar á reikningaflipa forritsins.",
+      "audience": "Þegar þú tengir forrit velurðu hver má nota reikninginn. Með sérsniðnu vali geturðu bætt við fólki, verkefnum eða öllum verkefnum. Þú getur breytt aðganginum síðar á reikningaflipa forritsins. Til að velja annað verkefni eða aðra rás skaltu nota listann fyrir neðan aðgangsvalkostina.",
       "accounts": "Hvert forrit getur haldið eins mörgum tengdum reikningum og þú þarft, jafnvel innan sama markhóps. Sláðu inn valfrjálst heiti reiknings þegar þú tengir — til dæmis Prófun eða Raunvirkt — eða breyttu því síðar í Breyta markhópi. Fyrir Odoo, Google Analytics, Stripe og Fermentea er hver reikningur einnig með rofa á milli <strong>Basic tools</strong> og <strong>Full toolset</strong> undir <strong>Accounts</strong>: Basic gefur fulltrúum hversdagsverkfærin og Full bætir við öllum aðgerðum sem þjónustan skjalfestir.",
-      "required": "Hver meðlimur tengir persónulegan reikning fyrir hvert nauðsynlegt app. Stjórnendur teyma geta krafist apps fyrir teymið. Stjórnendur stofnunar geta líka krafist þess fyrir stofnunina eða verkefni. Við innskráningu eða eftir endurnýjun velurðu Tengja við hvert nauðsynlegt app. Lægri forgangsnúmer birtast fyrst. Sjá <connections>Tengingar</connections> um hvað hver og einn tengir og hvar."
+      "required": "Hver meðlimur tengir persónulegan reikning fyrir hvert nauðsynlegt app. Stjórnendur teyma geta krafist apps fyrir teymið. Stjórnendur stofnunar geta líka krafist þess fyrir stofnunina eða verkefni. Við innskráningu eða eftir endurnýjun velurðu Tengja við hvert nauðsynlegt app. Lægri forgangsnúmer birtast fyrst. Sjá <connections>Tengingar</connections> um hvað hver og einn tengir og hvar. Ef forritið opnast ekki skaltu velja Reyna aftur til að hlaða upplýsingunum aftur án þess að tengja reikning."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Opnaðu <strong>Apps</strong> og veldu <strong>Add a custom app</strong>.",
-      "Límdu örugga vistfangið í <strong>App address</strong>, gefðu því <strong>Name</strong> ef þú vilt og veldu <strong>Add app</strong>.",
+      "Límdu örugga vistfangið í <strong>App address</strong>, gefðu því <strong>Name</strong> ef þú vilt og veldu <strong>Add app</strong>. Ef Nessie hafnar slóðinni skaltu líma inn alla HTTPS-slóðina frá veitanda forritsins. Nafnið sem þú slóst inn helst á eyðublaðinu.",
       "Nessie athugar hvernig appið tengist og sýnir þér innskráningarupplýsingarnar áður en aðgangur er búinn til.",
       "Veldu <strong>Connect for you</strong>, eða <strong>Tengja fyrir verkefni eða rás</strong> til að setja það upp fyrir sameiginlegan hóp, og ljúktu innskráningunni."
     ],

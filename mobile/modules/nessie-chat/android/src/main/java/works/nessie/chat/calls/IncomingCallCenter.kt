@@ -58,9 +58,15 @@ internal data class IncomingCall(
 
 /** What the ring screen says once the person has answered. */
 internal enum class IncomingCallPresentation {
-    Ringing, Open, Missed, Retry;
+    Ringing, Open, Missed, Retry, RetryDecline;
 
     companion object {
+        fun failure(code: String?, declining: Boolean) = when (code) {
+            "CALL_ALREADY_ACCEPTED" -> Open
+            "CALL_NO_LONGER_RINGING" -> Missed
+            else -> if (declining) RetryDecline else Retry
+        }
+
         /** The server's own answer to an accept. No code, or a call already accepted, opens the meeting;
          * a call that stopped ringing was missed; anything else asks the person to try again. */
         fun answer(code: String) = when (code) {
@@ -70,6 +76,17 @@ internal enum class IncomingCallPresentation {
         }
     }
 }
+
+/** Opening a notification by itself must not ring. Each stream invitation remains independently eligible. */
+internal fun hasRingingInvite(live: List<IncomingCall>, shown: IncomingCall?) =
+    shown != null && live.any { it.callId == shown.callId && it.channelId == shown.channelId }
+
+/** The invitation stops ringing on an answer. Join remains available until the meeting ends. */
+internal data class IncomingCallEnd(val revision: Int, val meetingRevision: Int?) {
+    fun meetingHasEnded(call: IncomingCall) = call.revision <= (meetingRevision ?: -1)
+}
+
+private class PendingCallAnswer(val callId: String)
 
 /**
  * Rings for calls that arrive while the app is open, from the server's own event stream, and for a call a
@@ -90,8 +107,8 @@ internal object IncomingCalls {
         private set
     var presentation by mutableStateOf(IncomingCallPresentation.Ringing)
         private set
-    var pending by mutableStateOf(false)
-        private set
+    private var answering by mutableStateOf<PendingCallAnswer?>(null)
+    val pending get() = answering != null
     /** The meeting could not be opened on this device. */
     var meetingFailed by mutableStateOf(false)
         private set
@@ -103,12 +120,12 @@ internal object IncomingCalls {
 
     private val calls = linkedMapOf<String, IncomingCall>()
     /** A call that ended for this person, with the revision it ended at: an older ring cannot revive it. */
-    private val tombstones = mutableMapOf<String, Int>()
+    private val tombstones = mutableMapOf<String, IncomingCallEnd>()
     private val lastEventIds = mutableMapOf<String, Long>()
     private val dismissed = mutableSetOf<String>()
     private var deepLinked: IncomingCall? = null
     private var presented: Pair<IncomingCall, IncomingCallPresentation>? = null
-    private var verifiedSoundCallId: String? = null
+    private var verifiedRing by mutableStateOf(false)
     /** A call a push tap named before a page could read it. */
     private var requested: IncomingCall.Signal? = null
     private var now = System.currentTimeMillis()
@@ -121,8 +138,7 @@ internal object IncomingCalls {
         private set
     /** The only call allowed to make a sound is one this session has read. */
     val sounding: Boolean
-        get() = displayed != null && presentation == IncomingCallPresentation.Ringing &&
-            verifiedSoundCallId == displayed?.callId
+        get() = verifiedRing && !pending && presentation == IncomingCallPresentation.Ringing
 
     /** The page on screen speaks for the person from now on. Another person or team starts empty. */
     fun attach(session: PageSession) {
@@ -158,8 +174,7 @@ internal object IncomingCalls {
         dismissed.clear()
         deepLinked = null
         presented = null
-        verifiedSoundCallId = null
-        pending = false
+        answering = null
         meetingFailed = false
         refresh()
     }
@@ -212,7 +227,7 @@ internal object IncomingCalls {
             value.text("state") in terminalInvites) {
             end(value.text("callId"), revision)
         } else if (name == "call.updated" && value.text("status") in terminalCalls) {
-            end(value.text("callId"), revision)
+            end(value.text("callId"), revision, meetingEnded = true)
         } else return
         refresh()
     }
@@ -220,7 +235,7 @@ internal object IncomingCalls {
     /** Delivery is only a hint. Every ring, a replayed one too, is read again through this recipient's
      * session. A read that fails is asked twice more before it is given up. */
     private suspend fun ring(signal: IncomingCall.Signal, session: PageSession, attempt: Int) {
-        if (tombstones[signal.callId]?.let { signal.revision <= it } == true) return
+        if (tombstones[signal.callId]?.let { signal.revision <= it.revision } == true) return
         val record = try {
             read(session, signal.channelId)
         } catch (cancelled: CancellationException) {
@@ -235,10 +250,9 @@ internal object IncomingCalls {
         val call = IncomingCall.read(record, signal, session.route.user, now) ?: return
         val current = calls[call.callId]
         if (call.expiresAt > now && (current == null || call.revision >= current.revision) &&
-            tombstones[call.callId]?.let { call.revision > it } != false) {
+            tombstones[call.callId]?.let { call.revision > it.revision } != false) {
             calls[call.callId] = call
         }
-        verifiedSoundCallId = call.callId
         refresh()
     }
 
@@ -249,30 +263,38 @@ internal object IncomingCalls {
     }
 
     /** The call ended for this person: cancelled, or answered somewhere else. */
-    private fun end(callId: String, revision: Int) {
-        if (tombstones[callId]?.let { revision >= it } != false) {
-            tombstones[callId] = revision
+    private fun end(callId: String, revision: Int, meetingEnded: Boolean = false) {
+        val previous = tombstones[callId]
+        if (revision >= (previous?.revision ?: -1) && revision >= (calls[callId]?.revision ?: -1)) {
+            tombstones[callId] = IncomingCallEnd(revision, if (meetingEnded) revision else previous?.meetingRevision)
             calls.remove(callId)
         }
-        if (presented == null && deepLinked?.callId == callId) deepLinked = null
-        if (verifiedSoundCallId == callId) verifiedSoundCallId = null
     }
 
     /** Once a second while calls are followed: one that stopped ringing leaves by itself. */
     fun tick() = refresh()
 
+    private fun liveInvitation(call: IncomingCall) =
+        call.expiresAt > now && call.revision > (tombstones[call.callId]?.revision ?: -1)
+
     private fun refresh() {
         now = System.currentTimeMillis()
-        val live = calls.values.filter { it.expiresAt > now }.sortedBy { it.expiresAt }
+        deepLinked = deepLinked?.takeIf(::liveInvitation)
+        presented = presented?.takeUnless { (call, result) ->
+            val retry = result == IncomingCallPresentation.Retry || result == IncomingCallPresentation.RetryDecline
+            tombstones[call.callId]?.meetingHasEnded(call) == true || (retry && !liveInvitation(call))
+        }
+        val live = calls.values.filter(::liveInvitation).sortedBy { it.expiresAt }
         val shown = presented?.first ?: deepLinked ?: live.firstOrNull { it.callId !in dismissed }
+        if (shown != null && answering?.callId != shown.callId) answering = null
+        verifiedRing = hasRingingInvite(live, shown)
         if (displayed != shown) {
             displayed = shown
-            pending = false
             meetingFailed = false
             toneFailed = false
         }
         presentation = presented?.second ?: IncomingCallPresentation.Ringing
-        tracking = calls.isNotEmpty() || deepLinked != null || presented != null
+        tracking = live.isNotEmpty() || deepLinked != null || presented != null
     }
 
     private fun show(call: IncomingCall, answer: IncomingCallPresentation) {
@@ -284,7 +306,7 @@ internal object IncomingCalls {
     fun accept(context: Context) {
         val target = displayed ?: return
         if (pending) return
-        join(context)
+        if (presentation == IncomingCallPresentation.Ringing) join(context)
         answer(target, "accept")
     }
 
@@ -296,27 +318,29 @@ internal object IncomingCalls {
     private fun answer(call: IncomingCall, action: String) {
         val session = session?.takeIf { it.active() }
         if (session == null) {
-            show(call, IncomingCallPresentation.Retry)
+            show(call, IncomingCallPresentation.failure(null, action == "decline"))
             return
         }
-        pending = true
+        val request = PendingCallAnswer(call.callId)
+        answering = request
         work.launch {
             try {
                 val result = session.post("/api/v1/messaging/calls/${segment(call.callId)}/$action", JSONObject())
                 // The server's stable answer to an accept; nothing else is read from its words.
-                if (session.active()) {
+                if (session.active() && answering === request) {
                     if (action == "accept") show(call, IncomingCallPresentation.answer(result.text("code")))
-                    else close()
+                    else if (displayed?.callId == call.callId) close()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (session.active()) {
+                if (session.active() && answering === request) {
                     val code = (error as? PageFailure)?.detail?.text("code")?.takeIf(String::isNotEmpty)
-                    show(call, IncomingCallPresentation.answer(code ?: "retry"))
+                    show(call, IncomingCallPresentation.failure(code, action == "decline"))
                 }
+            } finally {
+                if (answering === request) answering = null
             }
-            pending = false
         }
     }
 
@@ -334,10 +358,12 @@ internal object IncomingCalls {
 
     /** Closes the screen. A call still ringing will not ring again in this visit. */
     fun close() {
-        displayed?.let { dismissed.add(it.callId) }
-        deepLinked = null
-        presented = null
-        verifiedSoundCallId = null
+        displayed?.let {
+            dismissed.add(it.callId)
+            if (deepLinked?.callId == it.callId) deepLinked = null
+            if (presented?.first?.callId == it.callId) presented = null
+        }
+        answering = null
         meetingFailed = false
         refresh()
     }

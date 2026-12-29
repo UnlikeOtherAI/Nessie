@@ -56,12 +56,13 @@
       "O declarație de proprietate rezervă înregistrările de vânzări ale unei organizații Xero pentru o singură echipă Nessie. Nu permite nimănui să citească sau să modifice acele înregistrări, iar agenții nu au nevoie de ea ca să folosească instrumentele Xero. Aveți nevoie de permisiunile Vizualizare și Admin pentru registrele Finance ale echipei; dacă nu le aveți, pagina oferă <strong>Reguli de acces</strong>."
     ],
     "steps": [
-      "Deschideți <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong> și, sub <strong>Proprietatea registrelor</strong>, alegeți <strong>Conexiunea</strong>.",
+      "Deschideți <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong> și, sub <strong>Proprietatea registrelor</strong>, alegeți <strong>Conexiunea</strong>. Dacă nu este disponibilă conexiunea indicată în link, alegeți alta. Dacă verificarea echipei eșuează, încercați din nou.",
       "Alegeți <strong>Revizuiți proprietatea</strong> și verificați echipa, registrele Xero și conexiunea.",
       "Bifați <strong>Confirm că toate înregistrările de vânzări relevante din aceste registre Xero aparțin acestei echipe Nessie.</strong> Alegeți <strong>Salvați declarația</strong>, apoi <strong>Confirmați proprietatea</strong>."
     ],
     "after": [
-      "Doar o echipă Nessie dintr-o instalare poate deține aceleași registre Xero. <strong>Retrageți declarația</strong> o încheie; istoricul se păstrează."
+      "Doar o echipă Nessie dintr-o instalare poate deține aceleași registre Xero. <strong>Retrageți declarația</strong> o încheie; istoricul se păstrează.",
+      "Dacă declarația se modifică, fereastra de confirmare se închide. Verificați declarația curentă înainte de a încerca din nou."
     ]
   },
   "cfo": {

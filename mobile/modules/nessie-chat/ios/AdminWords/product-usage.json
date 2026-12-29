@@ -1,0 +1,23 @@
+{
+  "cs": {
+    "settings.productUsage.phoneDetails": "Nessie počítá, kolikrát otevřete aplikaci a její části a jak dlouho je používáte. Souhrny zahrnují platformu a přibližnou zemi. Datum uložené jen v tomto zařízení pomáhá určit, jak často se vracíte."
+  },
+  "de": {
+    "settings.productUsage.phoneDetails": "Nessie zählt, wie oft Sie die App und ihre Bereiche öffnen und wie lange Sie aktiv sind. Die Statistik enthält die Plattform und das ungefähre Land. Ein nur auf diesem Gerät gespeichertes Datum hilft zu ermitteln, wie oft Sie zurückkehren."
+  },
+  "en-GB": {
+    "settings.productUsage.phoneDetails": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+  },
+  "en-US": {
+    "settings.productUsage.phoneDetails": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+  },
+  "es": {
+    "settings.productUsage.phoneDetails": "Nessie cuenta cuántas veces abres la aplicación y sus secciones y cuánto tiempo estás activo. Los totales incluyen la plataforma y el país aproximado. Una fecha guardada solo en este dispositivo ayuda a estimar con qué frecuencia vuelves."
+  },
+  "fr": {
+    "settings.productUsage.phoneDetails": "Nessie compte les ouvertures de l’application et de ses rubriques ainsi que la durée d’activité. Les totaux incluent la plateforme et le pays estimé. Une date enregistrée uniquement sur cet appareil permet d’estimer à quelle fréquence vous revenez."
+  },
+  "it": {
+    "settings.productUsage.phoneDetails": "Nessie conta quante volte apri l’app e le sue sezioni e quanto tempo le usi. I totali includono la piattaforma e il Paese stimato. Una data salvata solo su questo dispositivo aiuta a stimare la frequenza con cui torni."
+  }
+}

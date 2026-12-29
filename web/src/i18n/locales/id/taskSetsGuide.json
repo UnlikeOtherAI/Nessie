@@ -26,13 +26,14 @@
     "title": "Buat tugas batch",
     "steps": [
       "Pilih <strong>Tugas batch baru</strong>.",
-      "Beri <strong>Nama</strong> dan <strong>Tujuan</strong>.",
+      "Beri <strong>Nama</strong> dan <strong>Tujuan</strong>. Kedua kolom ini wajib diisi. Anda juga harus memilih model pemroses.",
       "Di bawah <strong>Instruksi bersama</strong>, tulis apa yang harus dilakukan pada setiap item, seperti apa hasilnya, dan cara mencatat bahwa tidak ada yang ditemukan.",
       "Pilih pemroses, masukan, keluaran, dan, jika Anda mau, agen yang mengambil alih setelahnya.",
       "Pilih <strong>Buat tugas batch</strong>. Ia disimpan sebagai <strong>Draf</strong>; tidak ada yang berjalan sampai Anda memulainya."
     ],
     "after": [
-      "Selama tugas batch belum selesai, buka <strong>Edit tugas batch</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat mengedit saat sebuah item sedang berjalan, dan berkas masukan tetap setelah tugas memiliki item."
+      "Selama tugas batch belum selesai, buka <strong>Edit tugas batch</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat mengedit saat sebuah item sedang berjalan, dan berkas masukan tetap setelah tugas memiliki item. Jika kolom wajib kosong atau JSON tidak valid, perubahan yang tertunda akan disimpan setelah Anda memperbaiki kesalahan.",
+      "Anda tidak dapat mengedit kolom selama proses penyimpanan. Jika Anda meninggalkan halaman, draf akan muncul dalam daftar setelah berhasil disimpan."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Di halamannya, pilih <strong>Tambah item</strong> selama kumpulan masih berupa draf.",
       "Tulis <strong>Instruksi item</strong>. Atur <strong>Jenis masukan</strong> ke Teks atau JSON dan isi <strong>Data masukan</strong> jika item memerlukannya.",
       "Jika item dibangun dari item sebelumnya, pilih itu di bawah <strong>Tambah prasyarat</strong>. Hasilnya diteruskan ke item ini.",
-      "Pilih <strong>Tambah item</strong>. Item berjalan sesuai urutan yang ditampilkan."
+      "Pilih <strong>Tambah item</strong>. Item berjalan sesuai urutan yang ditampilkan. Selama item disimpan, formulir tetap terbuka dan tidak dapat diedit. Jika penyimpanan gagal, Anda dapat memperbaiki data dan mencoba lagi."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Coba ulang atau lewati item",
     "steps": [
-      "Buka item di tabel <strong>Item</strong>. Tabel menampilkan status, alasan, jumlah percobaan, masukan, dan hasil apa pun.",
+      "Buka item di tabel <strong>Item</strong>. Tabel menampilkan status, alasan, jumlah percobaan, masukan, dan hasil apa pun. Buka prasyarat untuk memeriksa hasilnya, lalu tutup untuk kembali ke halaman tabel yang sama.",
       "Jika item gagal atau menunggu prasyarat, pilih <strong>Coba item lagi</strong> atau <strong>Lewati item</strong>. Hanya item belum selesai berikutnya yang dapat dicoba ulang atau dilewati.",
       "Setelah item dilewati, tugas dijeda. Pilih <strong>Lanjutkan tugas batch</strong>."
     ],

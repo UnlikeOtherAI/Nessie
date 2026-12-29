@@ -24,7 +24,7 @@
   "build": {
     "title": "Sukurkite formą",
     "steps": [
-      "Paspauskite <strong>Nauja kontaktų forma</strong>.",
+      "Paspauskite <strong>Nauja kontaktų forma</strong>. Jei nepavyksta įkelti kontaktų sąrašų, bandykite dar kartą neužverdami lango. Įvestas pavadinimas išliks.",
       "Suteikite jai <strong>Pavadinimą</strong>, skirtą jūsų komandai, pasirinkite <strong>Žmonės prisijungia</strong> (nauja savo sąrašą arba kitos kontaktų formos sąrašą) ir <strong>Kalbą</strong>, tada paspauskite <strong>Sukurti formą</strong>.",
       "Skirtuke <strong>Forma</strong> parašykite, ką forma sako: antraštę, eilutę po antraštės, mygtuką ir žodžius, rodomus po išsiuntimo. Tuščias nustatymas naudoja pilkai rodomus žodžius.",
       "Nustatykite <strong>Laukus</strong>. Pasirinkite <strong>Pridėti lauką…</strong>, kiekvienam laukui suteikite <strong>Etiketę</strong> ir <strong>Tipą</strong>, pažymėkite <strong>Privalomas</strong>, jei į jį būtina atsakyti, ir perkelkite laukus aukštyn ar žemyn.",
@@ -54,7 +54,7 @@
     "title": "Prašykite sutikimo gauti rinkodarą",
     "text": [
       "Rinkodaros varnelės langelis niekada nėra privalomas. Parašymas jums nereiškia sutikimo gauti rinkodarą, todėl forma užpildo tik sąrašus, kuriems reikia sutikimo.",
-      "Kas pažymi langelį, gauna patvirtinimo laišką. Kampanijos į sąrašą pasiekia juos tik tada, kai jie paspaudžia jo nuorodą. Jei per 30 dienų nepaspaudžia, žinutėje rodoma <strong>Niekada nepatvirtinta</strong>."
+      "Kas pažymi langelį, gauna patvirtinimo laišką. Kampanijos į sąrašą pasiekia juos tik tada, kai jie paspaudžia jo nuorodą. Jei per 30 dienų nepaspaudžia, žinutėje rodoma <strong>Niekada nepatvirtinta</strong>. Jei patvirtinimo nuoroda nebegalioja, lankytojai gali pasirinkti formos pavadinimą ir vėl ją atverti, kol ji dar priima atsakymus."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Skaitykite žinutes",
     "steps": [
       "Atidarykite formą ir pasirinkite <strong>Žinutės</strong>.",
-      "Ieškokite arba naudokite <strong>Rodyti</strong>, kad išvardytumėte <strong>Visos</strong>, <strong>Neperskaitytos</strong> ar <strong>Prašė rinkodaros</strong>.",
+      "Ieškokite arba naudokite <strong>Rodyti</strong>, kad išvardytumėte <strong>Visos</strong>, <strong>Neperskaitytos</strong> ar <strong>Prašė rinkodaros</strong>. Žiniatinklio versijoje ankstesni rezultatai dingsta vos pradėjus naują paiešką arba pakeitus filtrą.",
       "Paspauskite žinutę. Iš jos galite <strong>Atsakyti el. paštu</strong>, <strong>Atidaryti įrašą</strong> CRM arba <strong>Ištrinti žinutę</strong>."
     ],
     "after": [
-      "Ištrinus žinutę, ji pašalinama visiems. CRM įrašas ir jo vieta sąraše lieka.",
+      "Jei uždarysite žinutę prieš patvirtindami, ji nebus ištrinta. Ištrinus žinutę, ji pašalinama visiems. CRM įrašas ir jo vieta sąraše lieka.",
       "Laiške komandos pašto dėžutei išvardijami visi atsakymai, o atsakius į jį, rašoma žmogui."
     ]
   },

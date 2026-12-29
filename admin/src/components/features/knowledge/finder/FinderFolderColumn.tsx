@@ -31,11 +31,11 @@ import {
   type FinderSelection,
   type FinderSelectionEvent,
 } from './finder-selection'
-import { NewFolderRow } from './NewFolderRow'
+import { NewFolderRow, type SubmitFolder } from './NewFolderRow'
 import { TablesIcon } from '../../tables/TablesIcon'
 import type { useFinderDrag } from './useFinderDrag'
 import { useFinderKeyboard } from './useFinderKeyboard'
-import type { FinderMenus } from './FinderContextMenus'
+import type { FinderMenus, FinderRowMenuProps } from './FinderContextMenus'
 import type { UploadQueue } from './useUploadQueue'
 import { useColumnFileDrop } from './useColumnFileDrop'
 export { READ_ONLY_DROP_COPY } from './useColumnFileDrop'
@@ -79,7 +79,7 @@ export type FinderFolderColumnProps = {
   creatingFolder?: boolean
   createFolderPending?: boolean
   onCancelFolder?: () => void
-  onSubmitFolder?: (name: string) => void
+  onSubmitFolder?: SubmitFolder
   onOpen: (page: KnowledgePageRecord) => void
   onSelect: (page: KnowledgePageRecord, event: MouseEvent<HTMLElement>) => void
   onRowKeyDown?: (event: KeyboardEvent<HTMLElement>, id: string) => void
@@ -94,8 +94,8 @@ export type FinderFolderColumnProps = {
   bodyDropActive?: boolean
 
   // ── Wired in Wave 2 ──────────────────────────────────────────────────────
-  /** A row's menu gestures — right-click, Shift+F10, long press. */
-  rowGestures?: (page: KnowledgePageRecord) => HTMLAttributes<HTMLElement>
+  /** A row's menu gestures and the inline field opened by Rename or F2. */
+  rowProps?: (page: KnowledgePageRecord) => FinderRowMenuProps
   /** The column's background menu: New folder, New file, Paste. */
   backgroundMenu?: HTMLAttributes<HTMLElement>
   /** Placeholder rows for files being uploaded into this folder. */
@@ -135,7 +135,7 @@ export const FinderFolderColumn = ({
   leadingRows,
   backgroundMenu,
   onCancelFolder,
-  rowGestures,
+  rowProps,
   onDragEnd,
   onOpen,
   onRowKeyDown,
@@ -217,7 +217,7 @@ export const FinderFolderColumn = ({
                 indexing={page.indexing}
                 key={page.id}
                 kind={page.kind}
-                gestures={rowGestures?.(page)}
+                {...rowProps?.(page)}
                 onOpen={() => onOpen(page)}
                 onSelect={(event) => onSelect(page, event)}
                 selected={selected}
@@ -283,7 +283,7 @@ type FinderFolderHostProps = {
   onOpenSiblingSpace: (spaceId: string) => void
   /** The read behind this level's rows, passed through to the column. */
   query: { isError: boolean; isLoading: boolean; refetch: () => unknown }
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolder
   pageById: (pageId: string) => KnowledgePageRecord | undefined
   pathSelectionId?: string
   rows: KnowledgePageRecord[]
@@ -425,9 +425,7 @@ export const FinderFolderHost = ({
         parentPageId: level.parentPageId,
       })}
       onCancelFolder={onCancelFolder}
-      rowGestures={menus
-        ? (page) => menus.rowProps({ kind: 'page', page }).gestures
-        : undefined}
+      rowProps={menus?.rowProps}
       onDragEnd={drag.dragEnd}
       onOpen={onOpen}
       onRowKeyDown={onRowKeyDown}

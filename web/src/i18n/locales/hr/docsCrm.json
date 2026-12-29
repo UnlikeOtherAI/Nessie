@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontakti</strong> › <strong>Osobe</strong> popisuje sve. Otvorite redak da zasebno prikažete svaku fazu životnog ciklusa.",
+      "<strong>Clients</strong> › <strong>Kontakti</strong> › <strong>Osobe</strong> prikazuje sve osobe. Strelicom uz naziv prikažite faze životnog ciklusa. Ako se nijedna ne prikazuje, u izborniku piše zašto.",
       "Pod <strong>Kontakti</strong> nalaze se i <strong>Još nisu u vašem CRM-u</strong>, <strong>Obrasci za kontakt</strong>, vaši <strong>Popisi</strong> i, kad ih ima, <strong>Prijedlozi za spajanje</strong>.",
       "<strong>Clients</strong> › <strong>Tvrtke</strong> ima <strong>Sve</strong> za tvrtke i <strong>Lokacije</strong> za njihove trgovine, urede i lokacije.",
       "U razgovoru podaci o kupcu pored njega imaju <strong>Otvori osobu</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "CRM vašeg tima je DeepCRM, automatski povezan s vašim timom. Ako stranica kaže da zapisi kupaca nisu postavljeni, vlasnik ili administrator tima pritisne <strong>Provjeri vezu s CRM-om</strong>, koji otvara stranicu aplikacije DeepCRM."
+      "CRM vašeg tima je DeepCRM, automatski povezan s vašim timom. Ako stranica kaže da zapisi kupaca nisu postavljeni, vlasnik ili administrator tima pritisne <strong>Provjeri vezu s CRM-om</strong>, koji otvara stranicu aplikacije DeepCRM. Kalendar također prikazuje ovu poruku ako tražite klijenta prije nego što se postavi evidencija klijenata tima."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupirajte ljude na popisima",
     "text": [
-      "Popis je imenovana skupina kontakata za jednu svrhu, primjerice gosti radionice ili popis za pozivanje. Kontakt može biti na nekoliko popisa, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pokraj <strong>Kontakti</strong> › <strong>Novi popis</strong>, dajte mu <strong>Naziv</strong> i pritisnite <strong>Stvori popis</strong>. Dodajte osobe pomoću <strong>Dodaj na popis</strong> u njihovim retcima.",
+      "Popis je imenovana skupina kontakata za jednu svrhu, primjerice gosti radionice ili popis za pozivanje. Kontakt može biti na nekoliko popisa, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pokraj <strong>Kontakti</strong> › <strong>Novi popis</strong>, dajte mu <strong>Naziv</strong> i pritisnite <strong>Stvori popis</strong>. Dodajte osobe pomoću <strong>Dodaj na popis</strong> u njihovim retcima. Na webu odaberite naziv popisa da biste ga promijenili. Pritisnite Enter za spremanje ili Esc za odustajanje.",
       "Stranica popisa je mjesto gdje pokrećete <newsletters>newsletter</newsletters> ili <outreach>izlaznu seriju</outreach> za njega. Brisanje popisa zadržava sve u njemu kao kontakte."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Otvorite nekoga iz <strong>Osobe</strong>. <strong>Pregled</strong> prikazuje tko je, njihove naknadne radnje, zadnju bilješku i njihove odnose. <strong>Vremenska crta</strong> je povijest: pritisnite <strong>Dodaj bilješku</strong> ili <strong>Zabilježi interakciju</strong> za poziv, sastanak ili e-poštu. <strong>Razgovori</strong> popisuju svaki razgovor s njima preko svih kanala, a <strong>Pojedinosti</strong> sadrže njihova polja.",
       "Pritisnite <strong>Dodaj praćenje</strong> za nešto što treba učiniti kasnije. Pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>.",
-      "Kad povezujete adresu sa zapisom, možete prikazati više rezultata ili izraditi zapis izravno u pretraživanju."
+      "Kad povezujete adresu sa zapisom, možete prikazati više rezultata ili izraditi zapis izravno u pretraživanju. Pri povezivanju ili spajanju kontakata prethodni rezultati nestaju čim promijenite tekst pretraživanja. Ako pretraživanje ne uspije, možete pokušati ponovno.",
+      "Ako se povezane adrese e-pošte ili telefonski brojevi ne učitaju, pokušajte ponovno u zapisu te osobe. Ostala polja ostaju vidljiva."
     ],
     "figure": {
       "alt": "Zapis osobe u CRM-u, s podacima, fazom životnog ciklusa, naknadnim radnjama i zadnjom bilješkom.",
@@ -61,19 +62,19 @@
     "text": [
       "Idite na <strong>Tvrtke</strong> › <strong>Sve</strong> i pritisnite <strong>Dodaj tvrtku</strong>. Zapis tvrtke ima <strong>Pojedinosti</strong>, <strong>Sljedeći koraci</strong> i <strong>Odnosi</strong>. Kad je vaš CRM postavio odgovarajuće vrste zapisa, <strong>Osobe</strong> i <strong>Lokacije</strong> prikazuju njezino osoblje i lokacije. Pod <strong>Lokacije</strong>, <strong>Dodaj lokaciju</strong> bilježi trgovinu, ured ili lokaciju.",
       "Ako <strong>Lokacije</strong> pokazuju da CRM vašeg tima za njih još nije postavljen, zamolite vlasnika ili administratora tima da otvori odjeljak <strong>Clients</strong>. Postavljanje se zatim automatski dovršava.",
-      "Pomoću gumba ispod popisa pregledajte više tvrtki i lokacija u svojem timu.",
-      "Otvorite <strong>Odnosi</strong> da pregledate ili povežete postojeće zapise. Svaki <strong>Odnos</strong> čita se kao jedna rečenica koja pokazuje tko je s kime povezan: <strong>Kontakti → radi u → Harbour Bakery</strong>. Pritisnite <strong>Odaberi iz kontakata</strong>, odaberite osobu, zatim provjerite <strong>Ovo će povezati</strong> prije nego pritisnete <strong>Poveži zapis</strong>. <strong>Promijeni</strong> ponovno otvara pretragu; <strong>Odustani</strong> je zatvara bez dodavanja veze. Neki odnosi dopuštaju da prvo odaberete vrstu zapisa. <strong>Odveži</strong> uklanja samo vezu i zadržava zapis. Nazivi odnosa i vrste zapisa dolaze iz vašeg CRM-a. Definicije s istim nazivima zadržavaju zasebne veze; provjerite zapise povezane ispod i pitajte administratora CRM-a ako niste sigurni koju definiciju koristiti. Da pregledate sve zapise trenutne vrste, otvorite <strong>Pojedinosti</strong> → <strong>Otvori imenik zapisa</strong>."
+      "Pomoću gumba ispod popisa pregledajte više tvrtki i lokacija u svojem timu. Ako se popis ne učita, možete pokušati ponovno bez ponovnog unosa pojma za pretraživanje.",
+      "Otvorite <strong>Odnosi</strong> da pregledate ili povežete postojeće zapise. Svaki <strong>Odnos</strong> čita se kao jedna rečenica koja pokazuje tko je s kime povezan: <strong>Kontakti → radi u → Harbour Bakery</strong>. Pritisnite <strong>Odaberi iz kontakata</strong>, odaberite osobu, zatim provjerite <strong>Ovo će povezati</strong> prije nego pritisnete <strong>Poveži zapis</strong>. <strong>Promijeni</strong> ponovno otvara pretragu; <strong>Odustani</strong> je zatvara bez dodavanja veze. Neki odnosi dopuštaju da prvo odaberete vrstu zapisa. <strong>Odveži</strong> uklanja samo vezu i zadržava zapis. Nazivi odnosa i vrste zapisa dolaze iz vašeg CRM-a. Definicije s istim nazivima zadržavaju zasebne veze; provjerite zapise povezane ispod i pitajte administratora CRM-a ako niste sigurni koju definiciju koristiti. Da pregledate sve zapise trenutne vrste, otvorite <strong>Pojedinosti</strong> → <strong>Otvori imenik zapisa</strong>. Ako pretraživanje u CRM-u ne uspije, pokušajte ponovno s istim tekstom i vrstom zapisa. Veza ostaje nepromijenjena."
     ]
   },
   "tidy": {
     "title": "Držite zapise urednima",
     "items": [
-      "<strong>Još nisu u vašem CRM-u</strong> popisuje osobe koje su vam pisale, ali nemaju zapis. Pritisnite <strong>Poveži</strong> da ih vežete za pravu osobu ili <strong>Stvori osobu</strong>.",
-      "Otvorite <strong>Prijedlozi za spajanje</strong> u odjeljku <strong>Kontakti</strong> ili upotrijebite karticu na <strong>Nadzornoj ploči</strong>. Provjerite zašto su zapisi spojeni, primjerice zbog zajedničkog telefonskog broja, adrese e-pošte ili imena. <strong>Spoji</strong> otvara pregled u kojem birate koji kontakt zadržati. <strong>Razdvoji</strong> poništava spajanje. <strong>Poveži</strong> otvara kontakt kako biste mogli odabrati njegov CRM zapis. Odbacite prijedlog da biste ga uklonili s otvorenog popisa.",
+      "<strong>Još nisu u vašem CRM-u</strong> popisuje osobe koje su vam pisale, ali nemaju zapis. Pritisnite <strong>Poveži</strong> da ih vežete za pravu osobu ili <strong>Stvori osobu</strong>. U web-verziji prethodni rezultati nestaju čim pokrenete novu pretragu ili promijenite filtar.",
+      "Otvorite <strong>Prijedlozi za spajanje</strong> u odjeljku <strong>Kontakti</strong> ili upotrijebite karticu na <strong>Nadzornoj ploči</strong>. Provjerite zašto su zapisi spojeni, primjerice zbog zajedničkog telefonskog broja, adrese e-pošte ili imena. <strong>Spoji</strong> otvara pregled u kojem birate koji kontakt zadržati. <strong>Razdvoji</strong> poništava spajanje. <strong>Poveži</strong> otvara kontakt kako biste mogli odabrati njegov CRM zapis. Odbacite prijedlog da biste ga uklonili s otvorenog popisa. Da biste ponovno otvorili prijedlog, pronađite ga među odbačenim prijedlozima.",
       "Kad kupac u poruci spomene novi podatak — novog kolegu, broj telefona — blok <strong>Pronađeno u ovoj poruci</strong> nudi da ga dodate. Pritisnite <strong>Dodaj</strong> ili ga odbacite.",
       "<strong>Polja</strong>, na vrhu stranica Osobe i Tvrtke, omogućuje vlasniku ili administratoru tima da doda prilagođena polja poput broja članstva ili datuma ugovora.",
       "Otvorite osobu ili tvrtku i odaberite <strong>Obriši</strong> iz radnji stranice (pod <strong>Više</strong> na uskim zaslonima). Potvrdom se uklanja iz aktivnih prikaza, bez brisanja. Pravila odnosa mogu blokirati brisanje ili također ukloniti povezane zapise i veze. Bilješke su neovisni zapisi: upotrijebite <strong>Otvori zapis</strong> na stavci vremenske crte da je obrišete zasebno.",
-      "Da vratite osobu, otvorite <strong>Osobe</strong> → <strong>Obrisano</strong>. Imenici tvrtki i ostalih zapisa imaju <strong>Prikaži zapise</strong> → <strong>Obrisano</strong>. Otvorite zapis i odaberite <strong>Vrati</strong>. Ponovno učitavanje zadržava odabrani prikaz. DeepCRM provjerava vaše trenutačno dopuštenje i može odbiti vraćanje koje je u sukobu s trenutačnim zapisima ili vezama.",
+      "Da vratite osobu, otvorite <strong>Osobe</strong> → <strong>Obrisano</strong>. Imenici tvrtki i ostalih zapisa imaju <strong>Prikaži zapise</strong> → <strong>Obrisano</strong>. Otvorite zapis i odaberite <strong>Vrati</strong>. Ponovno učitavanje zadržava odabrani prikaz. DeepCRM provjerava vaše trenutačno dopuštenje i može odbiti vraćanje koje je u sukobu s trenutačnim zapisima ili vezama. Ako nema rezultata, očistite polje za pretraživanje kako biste vidjeli sve izbrisane zapise. Ako postoji problem s postavkama CRM-a, u poruci piše tko ga može riješiti.",
       "Ako CRM traži potvrdu, pregledajte je prije nego pritisnete <strong>Potvrdi</strong>. Zatvaranje zadržava radnju na čekanju dostupnom u ovoj kartici preglednika nakon ponovnog učitavanja. Ako se odgovor izgubi, upotrijebite <strong>Provjeri zapis</strong>; Nessie čita izvorni zapis bez ponavljanja promjene. Nepoznat ishod ostaje nepoznat dok se ne može provjeriti.",
       "Zahtjev CRM-a koji treba odobrenje drugog administratora ovdje ostaje blokiran, i nakon ponovnog učitavanja. Ova stranica ne može nastaviti to odobrenje jer njegov nastavak nije sačuvan. Zamolite ovlaštenog administratora CRM-a da zasebno pregleda zapis. <strong>Provjeri zapis</strong> čita samo trenutačno stanje zapisa; ne odobrava zahtjev."
     ]

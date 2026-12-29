@@ -63,6 +63,16 @@
     "people": "Personnes",
     "expandPeople": "Afficher les étapes du cycle de vie",
     "collapsePeople": "Masquer les étapes du cycle de vie",
+    "stageStatus": {
+      "notConfigured": "Les fiches clients ne sont pas encore configurées pour cette équipe.",
+      "empty": "Aucune étape du cycle de vie n’est encore définie.",
+      "needsTeam": "Choisissez une équipe pour voir les étapes de son cycle de vie",
+      "loading": "Chargement des étapes du cycle de vie…",
+      "error": "Impossible de charger les étapes du cycle de vie.",
+      "refreshFailed": "Impossible d’actualiser les étapes.",
+      "denied": "Vous n’avez pas accès à ces étapes.",
+      "retry": "Réessayer"
+    },
     "reorderMailbox": "Déplacer {{label}}",
     "reorderPosition": "{{label}}, position {{position}} sur {{total}}.",
     "moveUp": "Monter",

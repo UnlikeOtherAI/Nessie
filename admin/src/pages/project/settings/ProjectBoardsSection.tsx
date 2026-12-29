@@ -43,9 +43,12 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
   const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const [status, setStatus] = useTabParam('boardStatus', ['active', 'archived'] as const, 'active')
-  const boardsQuery = useProjectBoards(projectId, status === 'archived')
   const createIntent = useConsumedIntent('create')
   const [createOpen, setCreateOpen] = useState(false)
+  // The directory tab changes the rows, but New board always copies from active boards.
+  const activeBoards = useProjectBoards(status === 'active' || createOpen ? projectId : undefined)
+  const archivedBoards = useProjectBoards(status === 'archived' ? projectId : undefined, true)
+  const boardsQuery = status === 'archived' ? archivedBoards : activeBoards
   const boards = boardsQuery.data ?? []
 
   useEffect(() => {
@@ -70,9 +73,17 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
     </button>
   )
 
+  const emptyDirectory = status === 'archived' ? (
+    <EmptyState>{t('boardDirectory.emptyArchived')}</EmptyState>
+  ) : (
+    <EmptyState action={newBoard} title={t('boardDirectory.empty')}>
+      {t('boardDirectory.emptyDescription')}
+    </EmptyState>
+  )
+
   return (
     <Section
-      actions={boards.length > 0 ? newBoard : undefined}
+      actions={status === 'archived' || boards.length > 0 ? newBoard : undefined}
       description={t('projectSettings.boardsDescription')}
       title={t('boardDirectory.title')}
     >
@@ -85,11 +96,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
         onChange={setStatus} value={status} role="tablist" size="sm"
       />
       <QueryState errorLabel={t('boardDirectory.error')} loadingLabel={t('boardDirectory.loading')} query={boardsQuery}>
-        {() => boards.length === 0 ? (
-          <EmptyState action={newBoard} title={t('boardDirectory.empty')}>
-            {t('boardDirectory.emptyDescription')}
-          </EmptyState>
-        ) : (
+        {() => boards.length === 0 ? emptyDirectory : (
           <DataTable
             columns={[
               {
@@ -140,7 +147,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
         )}
       </QueryState>
       <BoardCreateDialog
-        boards={boards.filter((board) => !board.archivedAt)}
+        boards={activeBoards.data ?? []}
         onClose={() => setCreateOpen(false)}
         // A new board opens as a board, ready for its first ticket; its
         // settings stay one press away in the Configure menu.

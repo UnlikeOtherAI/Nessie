@@ -19,54 +19,51 @@ private const val inbox = "/api/v1/messaging/channels/inbox"
 internal fun AlertsPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
-    var unread by remember { mutableStateOf(session.uri.getQueryParameter("unread") in setOf("1", "true")) }
-    // A live change reads the first page again; reloading the whole feed would drop the later ones.
-    var live by remember { mutableIntStateOf(0) }
-    val (read, state) = pagedFeed(unread, actions) { cursor ->
-        coroutineScope {
-            val summary = async {
-                try { session.get("$alerts/summary").optInt("unreadCount") }
-                catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { null }
+    val scope = rememberCoroutineScope()
+    val marks = remember(session.route.generation, session.route.owner) { AlertReadMarks() }
+    fun markRead(id: String) {
+        marks.submit(scope, id, write = {
+            val kept = session.keep()
+            try {
+                (kept?.session ?: session).post("$alerts/read", JSONObject().put("ids", JSONArray().put(id)))
+            } finally {
+                kept?.release()
             }
-            val path = "$alerts?includeTotal=true&limit=25" + if (unread) "&unread=true" else ""
-            val result = session.page(path + (cursor?.let { "&cursor=" + Uri.encode(it) } ?: ""))
-            val meta = result.obj("meta")
-            val items = result.rows("data")
-            Feed(items, meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
-                summary.await() ?: -1)
+        }, refresh = actions::refresh)
+    }
+    var unread by remember { mutableStateOf(session.uri.getQueryParameter("unread") in setOf("1", "true")) }
+    suspend fun load(cursor: String?): Feed = coroutineScope {
+        val summary = async {
+            try { session.get("$alerts/summary").optInt("unreadCount") }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { null }
         }
+        val path = "$alerts?includeTotal=true&limit=25" + if (unread) "&unread=true" else ""
+        val result = session.page(path + (cursor?.let { "&cursor=" + Uri.encode(it) } ?: ""))
+        val meta = result.obj("meta")
+        Feed(result.rows("data"), meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
+            summary.await() ?: -1)
     }
-    var newest by remember(unread, actions.version) { mutableStateOf<Feed?>(null) }
-    InboxLive(session, "alerts:$unread", 15_000L, actions.busy != null) { live++ }
-    LaunchedEffect(live, unread, actions.version) {
-        if (live == 0) return@LaunchedEffect
-        try {
-            val count = session.get("$alerts/summary").optInt("unreadCount")
-            val path = "$alerts?includeTotal=true&limit=25" + if (unread) "&unread=true" else ""
-            newest = Feed(session.page(path).rows("data"), null, count)
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { }
-    }
-    val feed = state.page
-    val rows = newest?.let { fresh ->
-        if (state.cursor == null) fresh.items else (fresh.items + feed.items).distinctBy { it.id }
-    } ?: feed.items
-    val unreadCount = newest?.count ?: feed.count
+    val (feed, clearLive) = liveInboxFeed(session, InboxFeedKind.Alerts, unread, actions, ::load)
+    val read = feed.listRead
+    val rows = feed.page.items
+    val unreadCount = feed.page.count
     val reminder = billingReminder(session)
     // The reminder says these already, and with what to do about them.
     val shown = rows.filterNot {
-        it.text("kind") == "billing_attention" && reminder?.covers.orEmpty().contains(it.text("billingAttention"))
+        (unread && !marks.unread(it)) ||
+            (it.text("kind") == "billing_attention" && reminder?.covers.orEmpty().contains(it.text("billingAttention")))
     }
     val markFailed = t("Could not mark alerts as read. Try again.")
     PageList(session, t("Alerts"), actions, read, t("Alerts could not be loaded."), controls = {
         NessieChipStrip {
             NessieChip(if (unread) t("Show all") else if (unreadCount > 0) t("Unread only (%lld)", unreadCount)
                 else t("Unread only"), isSelected = unread, onClick = { unread = !unread })
-            val unreadShown = unreadCount > 0 || rows.any { it.isNull("readAt") }
+            val unreadShown = unreadCount > 0 || rows.any(marks::unread)
             if (unreadShown) NessieChip(t("Mark all read"), isSelected = false, onClick = {
                 actions.submit("all", markFailed) {
-                    session.post("$alerts/read", JSONObject().put("all", true))
+                    val result = session.post("$alerts/read", JSONObject().put("all", true))
+                    if (result.optInt("unreadCount", -1) == 0) marks.confirmAll(rows)
                     actions.refresh()
                 }
             })
@@ -75,16 +72,16 @@ internal fun AlertsPage(session: PageSession) {
         if (reminder != null) item(key = "billing-reminder") { BillingReminder(session, reminder) }
         if (read.value != null && shown.isEmpty() && reminder == null) item { NessieEmptyState(t("All caught up")) }
         items(shown, key = { it.id }) { alert ->
-            val new = alert.isNull("readAt")
+            val new = marks.unread(alert)
             val target = alertDestination(alert)
             NessieListRow(title = alertTitle(alert, t), titleLines = Int.MAX_VALUE, meta = t.date(alert.text("createdAt")),
                 isEmphasized = new, onClick = if (!new && target == null) null else ({
-                    if (new) actions.submit(alert.id, markFailed) {
-                        session.post("$alerts/read", JSONObject().put("ids", JSONArray().put(alert.id)))
-                        actions.refresh()
-                    }
+                    if (new) markRead(alert.id)
                     target?.let(session::open)
                 }))
+            if (new && marks.failed(alert.id)) {
+                NessieErrorState(markFailed, layout = NessieStateLayout.Inline, onRetry = { markRead(alert.id) })
+            }
             val invitation = alert.obj("metadata")
             val invite = segment(invitation.text("inviteId"))
             if (alert.text("kind") == "team_invitation" && invite.isNotEmpty() &&
@@ -103,7 +100,7 @@ internal fun AlertsPage(session: PageSession) {
             }
             NessieDivider()
         }
-        feed.next?.let { next -> item { PageButton(t("Load more"), !read.loading) { state.cursor = next } } }
+        if (feed.hasFooter) item { feed.Footer(t("Alerts could not be loaded."), clearLive) }
     }
 }
 
@@ -132,23 +129,12 @@ internal fun ThreadsPage(session: PageSession) {
             value.text("nextCursor").takeIf { it.isNotEmpty() && value.optBoolean("hasMore") },
             value.optInt("unreadTotal"))
     }
-    val (read, state) = pagedFeed(unread, actions) { load(it) }
-    // The first page is read again on a change; reloading the whole feed would drop every card's reply box.
-    var newest by remember(unread, actions.version) { mutableStateOf<Feed?>(null) }
-    var live by remember { mutableIntStateOf(0) }
-    InboxLive(session, "inbox-threads:$unread", 15_000L, actions.busy != null) { live++ }
-    LaunchedEffect(live, unread, actions.version) {
-        if (live == 0) return@LaunchedEffect
-        try { newest = load(null) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { }
-    }
-    val feed = state.page
-    val rows = newest?.let { fresh ->
-        if (state.cursor == null) fresh.items else (fresh.items + feed.items).distinctBy { it.text("rootMessageId") }
-    } ?: feed.items
-    val unreadTotal = newest?.count ?: feed.count
-    val directory = rememberThreadInboxDirectory(session, actions.version)
+    val (feed, clearLive) = liveInboxFeed(session, InboxFeedKind.Threads, unread, actions, ::load)
+    val read = feed.listRead
+    val rows = feed.page.items
+    val unreadTotal = feed.page.count
+    var directoryRetry by remember(session.route.owner) { mutableIntStateOf(0) }
+    val directory = rememberThreadInboxDirectory(session, actions.version, directoryRetry)
     PageList(session, t("Threads"), actions, read, t("Unread messages could not load"), controls = {
         NessieChipStrip {
             NessieChip(t("Only unread replies"), isSelected = unread, onClick = {
@@ -163,6 +149,10 @@ internal fun ThreadsPage(session: PageSession) {
             })
         }
     }) {
+        if (directory.channelsFailed && rows.isNotEmpty() && !read.failed) item {
+            NessieErrorState(t("Channels could not load"), layout = NessieStateLayout.Inline,
+                onRetry = { directoryRetry++ })
+        }
         if (read.value != null && rows.isEmpty()) item {
             NessieEmptyState(t(if (unread) "No unread threads" else "No thread activity yet"))
         }
@@ -178,7 +168,7 @@ internal fun ThreadsPage(session: PageSession) {
                 }
             }
         }
-        feed.next?.let { next -> item { PageButton(t("Load more"), !read.loading) { state.cursor = next } } }
+        if (feed.hasFooter) item { feed.Footer(t("Unread messages could not load"), clearLive) }
     }
 }
 

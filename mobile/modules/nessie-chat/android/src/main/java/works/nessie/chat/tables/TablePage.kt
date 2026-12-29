@@ -41,8 +41,7 @@ private fun TablePageScreen(
     val sheets = remember(tableId) { TableSheetsState(session, tableId) }
     val scope = rememberCoroutineScope()
     var search by remember(tableId) { mutableStateOf("") }
-    /** The number of rows a bulk delete is asking about. */
-    var deleting by remember(tableId) { mutableStateOf<Int?>(null) }
+    var deleting by remember(tableId) { mutableStateOf<TableRowDeletion?>(null) }
     /** The rows picked; null while nothing is being picked. */
     var selection by remember(tableId) { mutableStateOf<TableRowSelection?>(null) }
     /** The delete the toast offers to undo: what it says, and the rows. */
@@ -64,50 +63,71 @@ private fun TablePageScreen(
     val grid = state.rows
     val failed = { sentence: String -> say(NessieToast(sentence)) }
 
-    LaunchedEffect(model, model.revision, routeView) { model.load(model.viewId ?: routeView) }
+    var openedRoute by remember(tableId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(model, model.revision, routeView) {
+        // All rows is a deliberate null selection, including after opening a saved-view link.
+        val wanted = if (model.detail == null || openedRoute != routeView) routeView else model.viewId
+        openedRoute = routeView
+        model.load(wanted)
+    }
     // Other parts, or a refresh, run the query again from the first page.
     LaunchedEffect(model, model.revision, model.detail?.table?.key, model.parts) {
         if (model.detail != null) model.run()
     }
     // Search waits a moment after the last key before the rows are read again.
-    LaunchedEffect(search) {
+    LaunchedEffect(search, model.viewId) {
+        val viewId = model.viewId
+        val typed = search
         delay(250)
-        if (search != model.parts.search) model.parts = model.parts.copy(search = search)
+        if (model.viewId == viewId && typed == search && typed != model.parts.search) {
+            model.parts = model.parts.copy(search = typed)
+        }
     }
     // A view, a cleared filter or a question sets the search too; the field shows it.
-    LaunchedEffect(model.parts.search) {
+    LaunchedEffect(model.viewId, model.parts.search) {
         if (model.parts.search != search) search = model.parts.search
     }
+    LaunchedEffect(search, model.viewId) { selection = null }
 
     // Other rows show: what was picked no longer says what it named.
     LaunchedEffect(model.parts) {
         selection = null
         grid.startOver()
     }
-    LaunchedEffect(grid, model.rows) { grid.read(model.rows) }
+    LaunchedEffect(grid, model.rows, model.shownColumns.map { it.id }) { grid.read(model.rows) }
     PageBackHandler(session, enabled = grid.editing != null) { grid.cancel() }
 
     val selected = selection?.count(model.total ?: model.rows.size) ?: 0
+    fun selectRows(next: TableRowSelection?) {
+        if (next == null || model.canSelectRows(search)) selection = next
+    }
+    val deletionTarget = model.deletion(search, selection)
+    val menuTarget = deletionTarget?.takeIf { selection == null }
+    LaunchedEffect(deletionTarget) {
+        if (deleting != deletionTarget) deleting = null
+    }
 
     /** Ticked rows go by id and can be undone; every matching row goes in one write by filter. */
-    fun deleteSelected(count: Int) {
-        val picked = selection ?: return
+    fun deleteRows(target: TableRowDeletion) {
+        if (target != model.deletion(search, selection)) return
+        val picked = target.selection
         selection = null
         scope.launch {
             if (picked is TableRowSelection.Ids) {
                 undo = model.deleteTicked(session, picked.ids.toList())
                 undo?.let { grid.forget(it.second) }
-            } else model.deleteMatching(count)
+            } else model.deleteMatching(target)
         }
     }
 
     /** Above 50 rows a delete asks first; every matching row has a limit of its own. */
-    fun askDeleteSelected() {
+    fun askDelete(target: TableRowDeletion) {
+        if (target != model.deletion(search, selection)) return
         when {
-            selection == TableRowSelection.All && selected > TableQueryLimit.FILTER_WRITE ->
+            target.selection !is TableRowSelection.Ids && target.count > TableQueryLimit.FILTER_WRITE ->
                 model.toast = session.tables("bulk.cannotDeleteAll")
-            selected > DELETE_ASKS_ABOVE -> deleting = selected
-            else -> deleteSelected(selected)
+            target.selection == null || target.count > DELETE_ASKS_ABOVE -> deleting = target
+            else -> deleteRows(target)
         }
     }
 
@@ -118,7 +138,7 @@ private fun TablePageScreen(
                 TableExportTarget.Matching(model.parts.filter, model.parts.trimmedSearch, selected)
             null -> return
         }
-        transfers.openExport(model, target)
+        transfers.openExport(model, search, target)
     }
 
     /** A new empty row, which opens to be filled in: its first cell in the grid, its own page elsewhere. */
@@ -130,16 +150,7 @@ private fun TablePageScreen(
         }
     }
 
-    fun askDelete(count: Int) {
-        if (count > TableQueryLimit.FILTER_WRITE) {
-            model.toast = session.tables("bulk.cannotDeleteAll")
-        } else {
-            deleting = count
-        }
-    }
-
     val detail = model.detail
-    val deletable = model.deletable
     /** The page shows the grid, whatever there is to show in it. */
     val isGrid = (isWide || state.showAsTable) && detail != null && detail.table.deletedAt == null
     val showAsTable = if (isWide) null else NessieMenuItem(
@@ -158,11 +169,11 @@ private fun TablePageScreen(
                         sheets.show(TableSheet.ASK, model)
                     },
                 ),
-                overflow = tableMenu(session, model, sheets, deletable.takeIf { selection == null }, ::askDelete) +
-                    transferMenu(session, model, transfers, projectId, showAsTable) {
-                        selection = TableRowSelection.All
+                overflow = tableMenu(session, model, sheets, menuTarget, ::askDelete) +
+                    transferMenu(session, model, transfers, projectId, showAsTable, search) {
+                        selectRows(TableRowSelection.All)
                     } +
-                    tablePageMenu(session, model, rename) { copyTableLink(context, session, model, projectId) },
+                    tablePageMenu(session, model, rename) { scope.launch { copyTableLink(context, session, model) } },
                 primary = NessieBarAction(
                     NessieIconName.Plus, session.tables("page.addRow"), enabled = model.canAdd,
                 ) { addRow() },
@@ -208,13 +219,14 @@ private fun TablePageScreen(
                             )
                         }
                     }
-                    TableViewsStrip(session, model)
+                    TableViewsStrip(session, model, search)
                     TableSearchRow(session, search, { search = it }) { sheets.show(TableSheet.ASK, model) }
                     TableBar(session, model) { sheets.show(it, model) }
-                    if (model.parts.isRefined || model.parts.isNarrowed) {
+                    if (model.parts.offersViewExport) {
                         NessiePageMargin {
                             NessieButton(
-                                session.tables("transfer.export.theseRows"), onClick = { transfers.openExport(model) },
+                                session.tables("transfer.export.theseRows"),
+                                onClick = { transfers.openExport(model, search) },
                                 icon = NessieIconName.Download, size = NessieButtonSize.Compact,
                             )
                         }
@@ -222,7 +234,7 @@ private fun TablePageScreen(
                 }
                 val selectionBar = @Composable {
                     TableSelectionBar(
-                        session, selected, detail.access.canEdit, delete = ::askDeleteSelected,
+                        session, selected, deletionTarget != null, delete = { deletionTarget?.let(::askDelete) },
                         export = ::exportSelected, clear = { selection = null },
                     )
                 }
@@ -239,7 +251,7 @@ private fun TablePageScreen(
                 }
                 val rows = @Composable {
                     TablePageRows(
-                        session, model, live.lit, selection, select = { selection = it },
+                        session, model, live.lit, selection, select = ::selectRows,
                         retry = { scope.launch { model.run() } },
                         more = { scope.launch { model.more() } },
                         addRow = ::addRow,
@@ -256,7 +268,7 @@ private fun TablePageScreen(
                     TableDeleted(session, detail) { scope.launch { model.restore() } }
                 } else if (isGrid) {
                     TableGridPage(
-                        session, model, state, live.cells, selection, { selection = it }, height, openRow, failed,
+                        session, model, state, live.cells, selection, ::selectRows, height, openRow, failed,
                         bars = {
                             bars()
                             full()
@@ -278,11 +290,12 @@ private fun TablePageScreen(
 
     TableGridMenus(session, model, state, sheets, failed)
     TableRenameSheet(session, model, rename)
-    if (detail != null) TableSheets(session, model, sheets) { transfers.openExport(model, it) }
+    if (detail != null) TableSheets(session, model, sheets, search) { transfers.openExport(model, search, it) }
     TableSchemaSheets(session, model, sheets, projectId)
     if (detail != null) TableTransferSheets(session, model, transfers, projectId)
 
-    deleting?.let { count ->
+    deleting?.takeIf { it == deletionTarget }?.let { target ->
+        val count = target.count
         val formatted = "formatted" to session.tableCount(count)
         NessieConfirm(
             isPresented = true,
@@ -291,7 +304,7 @@ private fun TablePageScreen(
             cancelTitle = session.tables("bulk.keep"),
             onConfirm = {
                 deleting = null
-                if (selection == null) scope.launch { model.deleteMatching(count) } else deleteSelected(count)
+                deleteRows(target)
             },
             onDismiss = { deleting = null },
             message = session.tables("bulk.askBody"),
@@ -318,16 +331,16 @@ private fun TableSearchRow(session: PageSession, search: String, change: (String
 
 /** The page's menu, for someone who may edit: the rows a filter selects, the columns, the table. */
 private fun tableMenu(
-    session: PageSession, model: TablePageModel, sheets: TableSheetsState, deletable: Int?,
-    askDelete: (Int) -> Unit,
+    session: PageSession, model: TablePageModel, sheets: TableSheetsState, target: TableRowDeletion?,
+    askDelete: (TableRowDeletion) -> Unit,
 ): List<List<NessieMenuItem>> {
     val detail = model.detail ?: return emptyList()
     if (!detail.access.canEdit || detail.table.deletedAt != null) return emptyList()
-    val rows = if (deletable == null) emptyList() else listOf(
+    val rows = if (target == null) emptyList() else listOf(
         NessieMenuItem(
-            session.tablesCount("bulk.delete", deletable, "formatted" to session.tableCount(deletable)),
+            session.tablesCount("bulk.delete", target.count, "formatted" to session.tableCount(target.count)),
             icon = NessieIconName.Trash, destructive = true,
-        ) { askDelete(deletable) },
+        ) { askDelete(target) },
     )
     fun openFields(mode: TableFieldsMode) {
         sheets.fields.show(mode)

@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Een dienst verbinden in Apps",
     "steps": [
-      "Zoek bovenaan de pagina Apps. Open <strong>Apps › Openbare store</strong> en zoek de dienst. Heeft een vertrouwde provider een extern MCP-adres gegeven, kies dan <strong>Aangepaste app toevoegen</strong>, plak de HTTPS-URL in <strong>Appadres</strong> en selecteer <strong>App toevoegen</strong>.",
-      "Kies op de appvermelding <strong>Voor jou verbinden</strong> om die in je eigen gesprekken te gebruiken. Biedt de app <strong>Voor een project of kanaal verbinden</strong>, kies die dan om een verbinding voor dat project of kanaal in te stellen.",
+      "Zoek bovenaan de pagina Apps. Open <strong>Apps › Openbare store</strong> en zoek de dienst. Heeft een vertrouwde provider een extern MCP-adres gegeven, kies dan <strong>Aangepaste app toevoegen</strong>, plak de HTTPS-URL in <strong>Appadres</strong> en selecteer <strong>App toevoegen</strong>. Kies <strong>Opnieuw proberen</strong> als de app niet opent. De gegevens worden opnieuw geladen zonder een account te koppelen.",
+      "Kies op de appvermelding <strong>Voor jou verbinden</strong> om die in je eigen gesprekken te gebruiken. Biedt de app <strong>Voor een project of kanaal verbinden</strong>, kies die dan om een verbinding voor dat project of kanaal in te stellen. Kies het projectbord waarvoor je de app als bron wilt gebruiken. Als de lijst niet wordt geladen, kies je <strong>Opnieuw proberen</strong>.",
       "Controleer de verbinding en rond het inloggen bij de provider af. Vraagt de app om een sleutel, kies dan <strong>De sleutel toevoegen</strong> en voer die in bij <strong>API-sleutel of token</strong>. Nessie slaat hem versleuteld op en toont hem niet opnieuw.",
       "Gebruik bij een project- of kanaalverbinding <strong>Agents met toegang</strong> om te kiezen welke agents die mogen gebruiken."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Een dienst herstellen of de verbinding verbreken",
     "items": [
+      "Open in je aangepaste app <strong>Beheren → Verbindingsmethode</strong>. Nessie slaat je laatste keuze op. Als het laden of opslaan mislukt, kies je <strong>Opnieuw proberen</strong>.",
       "Is het providervenster geblokkeerd, selecteer dan in het verbindingsvenster <strong>Inloggen openen ↗</strong>. Log in met het account dat je wilde verbinden.",
       "Zegt de verbinding <strong>Opnieuw verbinden nodig</strong>, open haar dan op de apppagina en selecteer <strong>Opnieuw verbinden</strong>. Rond het inloggen bij de provider af of geef een nieuwe sleutel op als daarom wordt gevraagd.",
-      "Open de verbinding en kies <strong>Verbinding verbreken</strong> om toekomstig gebruik van het account via de app te stoppen."
+      "Als de verbindingskaart in de chat niet wordt bijgewerkt, kies je <strong>Opnieuw proberen</strong> om de status te controleren. Je sleutel wordt niet opnieuw verzonden en je routines worden niet nog eens hervat.",
+      "Open de verbinding en kies <strong>Verbinding verbreken</strong> om toekomstig gebruik van het account via de app te stoppen.",
+      "Controleer de lijst voordat je <strong>Alle accounts verwijderen</strong> bevestigt. Als de lijst verandert, sluit het bevestigingsvenster. Controleer welke accounts nog verbonden zijn voordat je het opnieuw probeert."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Elke app die Nessie ondersteunt",
       "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd.",
-      "audience": "Kies bij het verbinden van een app wie het account mag gebruiken. Met een aangepaste selectie kun je personen, projecten of alle projecten toevoegen. Je kunt de toegang later wijzigen op het tabblad Accounts van de app.",
+      "audience": "Kies bij het verbinden van een app wie het account mag gebruiken. Met een aangepaste selectie kun je personen, projecten of alle projecten toevoegen. Je kunt de toegang later wijzigen op het tabblad Accounts van de app. Kies een ander project of kanaal in de lijst onder de toegangsopties.",
       "accounts": "Elke app kan zoveel verbonden accounts bevatten als je nodig hebt, zelfs binnen dezelfde doelgroep. Voer bij het verbinden een optioneel accountlabel in — zoals Sandbox of Live — of bewerk het later via Doelgroep bewerken. Voor Odoo, Google Analytics, Stripe en Fermentea heeft elk account onder <strong>Accounts</strong> ook een schakelaar voor <strong>Basic tools</strong> en <strong>Full toolset</strong>: Basic geeft agenten de dagelijkse hulpmiddelen en Full voegt elke bewerking toe die de dienst documenteert.",
-      "required": "Elk lid koppelt een persoonlijk account voor elke vereiste app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen die ook verplicht stellen voor de organisatie of een project. Kies bij het inloggen of na een vernieuwing Koppelen naast elke vereiste app. Lagere prioriteitsnummers verschijnen eerst. Zie <connections>Koppelingen</connections> voor wat elke persoon koppelt en waar."
+      "required": "Elk lid koppelt een persoonlijk account voor elke vereiste app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen die ook verplicht stellen voor de organisatie of een project. Kies bij het inloggen of na een vernieuwing Koppelen naast elke vereiste app. Lagere prioriteitsnummers verschijnen eerst. Zie <connections>Koppelingen</connections> voor wat elke persoon koppelt en waar. Als een app niet opent, kies je Opnieuw proberen om de gegevens opnieuw te laden zonder een account te koppelen."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Open <strong>Apps</strong> en kies <strong>Een eigen app toevoegen</strong>.",
-      "Plak het beveiligde adres in <strong>App-adres</strong>, geef de app een <strong>Naam</strong> als je wilt, en kies <strong>App toevoegen</strong>.",
+      "Plak het beveiligde adres in <strong>App-adres</strong>, geef de app een <strong>Naam</strong> als je wilt, en kies <strong>App toevoegen</strong>. Als Nessie het adres weigert, plak je het volledige HTTPS-adres dat je van de aanbieder van de app hebt gekregen. De ingevoerde naam blijft in het formulier staan.",
       "Nessie controleert hoe de app verbindt en toont je de inloggegevens voordat er een account wordt aangemaakt.",
       "Kies <strong>Koppelen voor jou</strong>, of <strong>Koppelen voor een project of kanaal</strong> om de app in te stellen voor een gedeeld publiek, en rond de aanmelding af."
     ],

@@ -15,6 +15,14 @@ const STATUSES = ['Waiting', 'Decided']
 const SECTIONS = ['About', "What's inside", 'Checks']
 const row = (index) => `listing-item-c0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
+const backToReview = async (page, status) => {
+  await page.getByTestId('agent-store-submission-page')
+    .getByRole('button', { name: 'Agent Store review', exact: true }).click()
+  await page.getByTestId(`review-queue-${status}`).waitFor()
+  assert.equal(await address(page), status === 'decided' ? `${QUEUE}?status=decided` : QUEUE)
+  assert.deepEqual(await reviewDecisions(page), [], 'going back never decides a submission')
+}
+
 export const reviewSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
   // Anybody else is told who reviews; no queue is drawn for them.
@@ -46,6 +54,23 @@ export const reviewSteps = async (context, viewport) => {
   await decided.getByText('Approved').first().waitFor()
   await decided.getByText('Rejected').first().waitFor()
   assert.match(await address(page), /status=decided/)
+  for (const [name, outcome] of [['Price Watcher', 'Rejected'], ['Contract Reader', 'Approved']]) {
+    await decided.getByRole('button', { name: `Open: ${name}`, exact: true }).click()
+    await page.getByTestId('agent-listing-hero').getByText(name, { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('review-already-decided').innerText(), outcome)
+    assert.equal(await page.getByTestId('listing-trust-pending').count(), 0)
+    assert.equal(await page.getByTestId('listing-trust-reviewed').count(), outcome === 'Approved' ? 1 : 0)
+    assert.equal(await page.getByTestId('agent-listing-line').count(), outcome === 'Approved' ? 1 : 0)
+    await page.getByTestId('listing-model').getByText(
+      outcome === 'Approved' ? /Published on GPT-5 mini/ : /^GPT-5 mini · Medium$/,
+    ).waitFor()
+    assert.equal(await page.getByTestId('review-decision-bar').count(), 0)
+    await openTab(page, 'Listing sections', SECTIONS, 'Checks')
+    await page.getByTestId('agent-store-submission-panel-checks').waitFor()
+    assert.equal(await page.getByTestId('listing-reviewed').innerText(),
+      outcome === 'Approved' ? 'Read by Nessie staff · 4 Oct 2026' : outcome)
+    await backToReview(page, 'decided')
+  }
   await openTab(page, 'Which submissions', STATUSES, 'Waiting')
 
   // A row opens the submission as an installer will see it, with who sent it.
@@ -59,8 +84,12 @@ export const reviewSteps = async (context, viewport) => {
 
   // Nobody has read it yet, so nothing on the page says "Reviewed".
   const hero = page.getByTestId('agent-listing-hero')
+  assert.equal(await hero.getByTestId('agent-listing-line').count(), 0)
+  await page.getByTestId('listing-model').getByText('GPT-5 mini · Medium', { exact: true }).waitFor()
   await hero.getByTestId('listing-trust-pending').getByText('Public · Waiting for review').waitFor()
   assert.equal(await page.getByTestId('listing-trust-reviewed').count(), 0)
+  await openTab(page, 'Listing sections', SECTIONS, 'Checks')
+  assert.equal(await page.getByTestId('listing-reviewed').innerText(), 'Public · Waiting for review')
 
   // What is approved is what was read: Approve waits for both instruction documents.
   const approve = page.getByTestId('review-approve')
@@ -153,9 +182,29 @@ export const reviewSteps = async (context, viewport) => {
 
   // Decided meanwhile by somebody else: it says so, and offers no decision.
   const late = await openAt(context, SUBMISSION, { ...STAFF, review: 'decided' })
-  await late.getByTestId('review-already-decided').waitFor()
+  assert.equal(await late.getByTestId('review-already-decided').innerText(), 'Changes requested')
+  assert.equal(await late.getByTestId('listing-trust-pending').count(), 0)
+  assert.equal(await late.getByTestId('listing-trust-reviewed').count(), 0)
   assert.equal(await late.getByTestId('review-decision-bar').count(), 0)
+  await openTab(late, 'Listing sections', SECTIONS, 'Checks')
+  assert.equal(await late.getByTestId('listing-reviewed').innerText(), 'Changes requested')
   await late.close()
+
+  // The review API can withhold either or both names. Keep the receipt and note recipient clear.
+  const unnamed = await openAt(context, QUEUE, { ...STAFF, review: 'unnamed' })
+  const noNames = unnamed.getByTestId('review-queue-waiting')
+  await noNames.getByText('Refund Desk').waitFor()
+  assert.doesNotMatch(await noNames.innerText(), /\b(null|undefined)\b/)
+  await noNames.getByRole('button', { name: 'Open: Refund Desk', exact: true }).click()
+  assert.equal(await unnamed.getByTestId('review-sent-by').innerText(), 'Submitted on 1 Oct 2026. Version 4.')
+  await unnamed.getByTestId('review-ask-changes').click()
+  await unnamed.getByTestId('review-note-form').getByText('The person who submitted this version will see your note.').waitFor()
+  assert.deepEqual(await reviewDecisions(unnamed), [])
+  await unnamed.close()
+  const partial = await openAt(context, `${QUEUE}?status=decided`, { ...STAFF, review: 'unnamed' })
+  await partial.getByRole('button', { name: 'Open: Price Watcher', exact: true }).click()
+  assert.match(await partial.getByTestId('review-sent-by').innerText(), /^Ana Souza · Submitted on 2 Oct 2026\. Version 1\./)
+  await partial.close()
 
   // A decision the server refuses stays on the screen as a sentence, and nothing is lost.
   const refused = await openAt(context, SUBMISSION, { ...STAFF, review: 'refuse' })
@@ -175,7 +224,46 @@ export const reviewSteps = async (context, viewport) => {
   await failed.getByTestId('review-queue-error').waitFor()
   assert.equal(await failed.getByText('Nothing is waiting for review.').count(), 0)
   await failed.close()
+  // A kept finding opens the second instruction directly. Its failed read must not count.
+  const retry = await openAt(context, `${QUEUE}?status=decided`, { ...STAFF, review: 'retry' })
+  await retry.getByTestId('review-queue-error').getByRole('button', { name: 'Retry' }).click()
+  await retry.getByTestId('review-queue-decided').getByText('Price Watcher').waitFor()
+  assert.equal(await address(retry), `${QUEUE}?status=decided`)
+  await openTab(retry, 'Which submissions', STATUSES, 'Waiting')
+  await retry.getByRole('button', { name: 'Open: Refund Desk', exact: true }).click()
+  await retry.getByTestId('review-submission-error').getByRole('button', { name: 'Retry' }).click()
+  await retry.getByTestId('review-decision-bar').waitFor()
+  await openTab(retry, 'Listing sections', SECTIONS, 'Checks')
+  await retry.getByTestId('listing-kept-item').click()
+  const second = retry.getByTestId(row(2))
+  const retryText = second.getByRole('button', { name: 'Retry' })
+  await retryText.waitFor()
+  await retry.getByTestId(row(1)).getByTestId('listing-item-toggle').click()
+  await retry.getByTestId(row(1)).getByTestId('listing-item-text').waitFor()
+  assert.equal(await retry.getByTestId('review-approve').isDisabled(), true)
+  await retryText.click()
+  await second.getByTestId('listing-item-text').waitFor()
+  await retry.waitForFunction(() => document.querySelector('[data-testid="review-approve"]')?.disabled === false)
+  assert.deepEqual(await reviewDecisions(retry), [])
+  await retry.close()
+  // Expanding both rows manually also requires two successful document reads.
+  const manual = await openAt(context, `${SUBMISSION}?tab=inside`, { ...STAFF, review: 'retry' })
+  await manual.getByTestId('review-submission-error').getByRole('button', { name: 'Retry' }).click()
+  await manual.getByTestId(row(1)).getByTestId('listing-item-toggle').click()
+  await manual.getByTestId(row(1)).getByTestId('listing-item-text').waitFor()
+  await manual.getByTestId(row(2)).getByTestId('listing-item-toggle').click()
+  await manual.getByTestId(row(2)).getByRole('alert').waitFor()
+  assert.equal(await manual.getByTestId('review-approve').isDisabled(), true)
+  assert.deepEqual(await reviewDecisions(manual), [])
+  await manual.close()
   const missing = await openAt(context, `${QUEUE}/f0000000-0000-4000-8000-000000000042`, STAFF)
   await missing.getByTestId('review-submission-missing').waitFor()
+  assert.equal(await missing.getByRole('button', { name: 'Retry' }).count(), 0)
+  await backToReview(missing, 'waiting')
   await missing.close()
+  const removed = await openAt(context, `${QUEUE}?status=decided`, { ...STAFF, review: 'missing' })
+  await removed.getByRole('button', { name: 'Open: Price Watcher', exact: true }).click()
+  await removed.getByTestId('review-submission-missing').waitFor()
+  await backToReview(removed, 'decided')
+  await removed.close()
 }

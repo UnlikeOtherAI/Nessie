@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when Calendar has no customer records to search",
+  "changes": [
+    "When a team hasn’t set up its CRM, the Calendar customer picker now says so. A search in a connected directory still tells you when no name matches."
+  ]
+}

@@ -17,6 +17,7 @@ struct ClientsCalendarAvailability: View {
   @State private var ready = false
   @State private var busy = false
   @State private var problem: String?
+  @State private var failures = CalendarSaveFailures()
   @State private var showsHours = false
   @State private var showsOff = false
   @State private var start = ClientsCalendarClock.add(1, to: ClientsCalendarClock.local.startOfDay(for: Date()))
@@ -35,15 +36,19 @@ struct ClientsCalendarAvailability: View {
             }, icon: .eye
           ) { value in save(Self.visibilityKey, value) { visibility = value } }
           PlanNote(calendarText("calendarSharing." + visibility + "Help")).padding(.vertical, NessieSpace.s12)
+          warning(Self.visibilityKey, "calendarSharing.title")
         }
         NessieSection {
           NessieDisclosure(
             calendarText("hours.title"), detail: setForYou ? calendarText("hours.setForYou") : nil,
             isExpanded: $showsHours
           ) { hours }
+          warning(ClientsCalendarHours.key, "hours.title")
+          warning(ClientsCalendarHours.zoneKey, "hours.zone")
         }
         NessieSection {
           NessieDisclosure(calendarText("timeOff.title"), isExpanded: $showsOff) { timeOff }
+          warning(Self.offKey, "timeOff.title")
         }
       } else if problem == nil {
         NessieSpinner(calendarText("loading"))
@@ -54,6 +59,12 @@ struct ClientsCalendarAvailability: View {
     }
     .disabled(busy)
     .planTask(api) { if !ready { await load() } }
+  }
+
+  @ViewBuilder private func warning(_ key: String, _ title: String) -> some View {
+    if failures.contains(key) {
+      NessieErrorState(calendarText(title) + " — " + calendarText("saveFailed"), layout: .inline)
+    }
   }
 
   @ViewBuilder private var hours: some View {
@@ -176,9 +187,11 @@ struct ClientsCalendarAvailability: View {
         try await ClientsCalendarHours.save(key, value, api: api)
         guard api.isActive else { return }
         done()
-        problem = nil
+        failures.record(key, saved: true)
         changed()
-      } catch { problem = calendarText("saveFailed") }
+      } catch {
+        if api.isActive && !Task.isCancelled { failures.record(key, saved: false) }
+      }
     }
   }
 }

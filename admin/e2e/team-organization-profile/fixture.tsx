@@ -22,17 +22,20 @@ const teamId = '78000000-0000-4000-8000-000000000001'
 const organizationId = '78000000-0000-4000-8000-000000000002'
 const userId = '78000000-0000-4000-8000-000000000003'
 const managed = state !== 'local'
+const providers = params.get('providers') ?? 'all'
 const team = {
   id: teamId, name: 'Design', slug: 'design', externallyManaged: managed,
   organizationId, organizationWide: false, memberCount: 3, callProvider: 'google_meet',
-  callProviderAvailability: { google_meet: true, jitsi: true, microsoft_teams: true },
+  callProviderAvailability: {
+    google_meet: providers === 'all', jitsi: providers !== 'none', microsoft_teams: providers === 'all',
+  },
 }
 const organization = {
   id: organizationId, name: 'Studio', role: 'owner', logoAttachmentId: null,
   nameManagedExternally: managed, stripImageMetadata: true,
   administration: { status: 'allowed' }, theme: null,
 }
-const writes: Array<{ path: string; body: { name?: string; slug?: string } }> = []
+const writes: Array<{ path: string; body: { name?: string; slug?: string; callProvider?: string } }> = []
 const me = {
   auth: { providerId: 'uoa', providerType: 'uoa' },
   context: { organizationId, teamId, projectId: null }, memberships: [],
@@ -51,9 +54,14 @@ const api = {
       effectiveDefault: 'blckwhte', canManageOrganization: true, canManageTeam: true }
     throw new Error(`Unexpected fixture read: ${path}`)
   },
-  patch: async (path: string, body: { name?: string; slug?: string }) => {
+  patch: async (path: string, body: { name?: string; slug?: string; callProvider?: string }) => {
     writes.push({ path, body })
     if (state === 'refused') throw new Error('This name could not be saved. Try again.')
+    if (path === `/api/v1/identity/teams/${teamId}/settings`
+      && body.callProvider === 'jitsi' && team.callProviderAvailability.jitsi) {
+      team.callProvider = body.callProvider
+      return { id: team.id, callProvider: team.callProvider }
+    }
     if (path === `/api/v1/identity/teams/${teamId}`) { Object.assign(team, body); return { ...team } }
     if (path === '/api/v1/identity/organizations/current') { Object.assign(organization, body); return { ...organization } }
     throw new Error(`Unexpected fixture write: ${path}`)
@@ -66,10 +74,11 @@ const session = {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 queryClient.setQueryData(tenantHostKeys.resolve(location.hostname), { teamHostBaseDomain: 'example.test' })
 Object.assign(window, { profileFixture: { writes } })
+const teamPath = `/admin/teams/${teamId}${params.get('tab') === 'overrides' ? '?tab=overrides' : ''}`
 const router = createMemoryRouter([
   { path: '/admin/teams/:teamId', element: <TeamPage /> },
   { path: '/admin/organisation', element: <OrganizationPage /> },
-], { initialEntries: [surface === 'team' ? `/admin/teams/${teamId}` : '/admin/organisation'] })
+], { initialEntries: [surface === 'team' ? teamPath : '/admin/organisation'] })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={api}>

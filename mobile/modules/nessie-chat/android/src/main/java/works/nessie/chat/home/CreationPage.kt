@@ -124,7 +124,9 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
 }
 
 private data class Recipient(val id: String, val title: String, val detail: String, val agent: Boolean,
-                             val exclusive: Boolean, val record: JSONObject)
+                             val exclusive: Boolean, val record: JSONObject) {
+    val recipient get() = NewMessageRecipient(id, agent, title)
+}
 
 private suspend fun PageSession.recipients() = coroutineScope {
     val me = async { get("/api/auth/me").obj("user") }
@@ -143,10 +145,8 @@ private suspend fun PageSession.recipients() = coroutineScope {
     }
 }
 
-private suspend fun PageSession.startConversation(people: List<Recipient>): JSONObject {
-    val body = JSONObject().put("agentIds", JSONArray(people.filter { it.agent }.map { it.id }))
-        .put("userIds", JSONArray(people.filterNot { it.agent }.map { it.id }))
-    val room = post("/api/v1/messaging/channels/conversations", body)
+private suspend fun PageSession.startConversation(address: NewMessageAddress): JSONObject {
+    val room = post("/api/v1/messaging/channels/conversations", address.body())
     check(room.id.isNotEmpty())
     return room
 }
@@ -155,50 +155,65 @@ private suspend fun PageSession.startConversation(people: List<Recipient>): JSON
 private fun NewMessage(session: PageSession) {
     val t = session.copy
     var query by rememberSaveable { mutableStateOf("") }
-    var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
     val actions = rememberActions()
-    val contacts = readPage(session.route.owner, actions.version) { session.recipients() }
-    val chosen = contacts.value.orEmpty().filter { it.id in selected }
-    val failure = t("Could not start a conversation. Please try again.")
-    val search = contacts.value.orEmpty().filter {
-        it.title.contains(query.trim(), true) || it.detail.contains(query.trim(), true)
+    val contacts = readPageWithPolicy(session.route.owner, actions.version, clearOnAccessLoss = true) {
+        session.recipients()
     }
     val draftRoute = ConversationRoute("new", "", "", "", false)
     val draft = rememberConversationDraft(session, draftRoute)
+    val address = draft.address
+    val available = if (contacts.rosterReady) contacts.value.orEmpty() else emptyList()
+    val chosen = available.filter { it.recipient.key in address.keys }
+    val ready = chosen.isNotEmpty() && chosen.size == address.entries.size
+    val failure = t("Could not start a conversation. Please try again.")
+    val search = available.filter {
+        it.title.contains(query.trim(), true) || it.detail.contains(query.trim(), true)
+    }
     val busy = actions.busy != null || draft.sending || draft.attempt != null
+    fun changeAddress(next: NewMessageAddress) {
+        if (busy || actions.busy != null) return
+        draft.changeAddress(next)
+        if (actions.tried == "send" || actions.tried == "open") actions.clearError()
+    }
     val state = remember { ConversationTranscriptState() }
     NessieScreen(scrolls = false, spacing = NessieSpace.s8, topBar = {
         PageTopBar(t("New message"), leading = NessieBarLeading.Close { session.emit("back") },
             actions = listOf(NessieBarAction(NessieIconName.ArrowRight, t("Open conversation"),
-                enabled = !busy && chosen.isNotEmpty()) {
+                enabled = !busy && ready) {
                 actions.submit("open", failure) {
-                    session.open("/channels/" + segment(session.startConversation(chosen).id))
+                    session.open("/channels/" + segment(session.startConversation(address).id))
                 }
             }))
     }, bottomBar = {
-        if (chosen.isNotEmpty() || draft.attempt != null) ConversationComposer(session, draftRoute, JSONObject(),
+        if (ready || draft.attempt != null) ConversationComposer(session, draftRoute, JSONObject(),
             null, false, chosen.filter { it.agent }.map { it.record }, draft, state, family = false,
+            actions = actions,
             recipients = chosen.filterNot { it.agent }.map { it.record },
             resolveNew = {
-                val room = session.startConversation(chosen)
+                val room = session.startConversation(address)
                 val singleAgent = chosen.singleOrNull()?.takeIf { it.agent }
-                val thread = singleAgent?.let { homeOptional { conversationCreateThread(session, room.id, it.id) } }
+                val thread = singleAgent?.let { conversationCreateThread(session, room.id, it.id) }
                     ?: room.text("defaultThreadId")
                 check(thread.isNotBlank())
                 room.id to thread
             })
     }) {
-        if (chosen.isNotEmpty()) NessieChipStrip {
-            chosen.forEach { item ->
-                NessieChip(item.title, isSelected = true, onClick = { if (!busy) selected -= item.id },
-                    onRemove = { if (!busy) selected -= item.id })
+        if (address.entries.isNotEmpty()) NessieChipStrip {
+            address.entries.forEach { item ->
+                val remove: (() -> Unit)? = if (busy) null else ({
+                    changeAddress(address.toggle(item, exclusive = false))
+                })
+                val title = chosen.firstOrNull { it.recipient.key == item.key }?.title ?: item.title
+                NessieChip(title, isSelected = true, onClick = remove, onRemove = remove)
             }
         }
         NessieSearchField(query, { query = it }, Modifier.padding(horizontal = NessieSpace.s16))
         if (contacts.initialLoading) NessieSpinner(label = t("Loading…"))
         if (contacts.failed) NessieErrorState(failure, onRetry = actions::refresh)
-        if (contacts.value != null && search.isEmpty()) PageNote(t("No matching people or agents."))
-        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        if (contacts.rosterReady && search.isEmpty()) PageNote(t("No matching people or agents."))
+        if (contacts.rosterReady && chosen.size != address.entries.size && !busy) {
+            NessieErrorState(t("Conversation unavailable"), layout = NessieStateLayout.Inline)
+        }
         if (chosen.any { it.exclusive }) PageNote(t("Private and system assistants use dedicated 1:1 conversations."))
         LazyColumn(Modifier.fillMaxSize()) {
             for (agent in listOf(false, true)) {
@@ -206,7 +221,7 @@ private fun NewMessage(session: PageSession) {
                 if (matches.isEmpty()) continue
                 item { NessieSectionHeader(t(if (agent) "Agents" else "People")) }
                 items(matches, key = { it.agent.toString() + it.id }) { person ->
-                    val picked = person.id in selected
+                    val picked = person.recipient.key in address.keys
                     val own = !person.agent && person.id == session.route.user
                     NessieListRow(if (own) "${person.title} (${t("you")})" else person.title,
                         subtitle = person.detail.ifEmpty { null },
@@ -220,10 +235,9 @@ private fun NewMessage(session: PageSession) {
                         leading = NessieRowLeading.Avatar(person.title, icon = if (agent) NessieIconName.Bot else null),
                         isSelected = picked, accessory = if (picked) NessieRowAccessory.Check else null,
                         onClick = if (busy) null else ({
-                            selected = when {
-                                picked -> selected - person.id
-                                person.exclusive || chosen.any { it.exclusive } -> listOf(person.id)
-                                else -> selected + person.id
+                            if (actions.busy == null) {
+                                val exclusive = person.exclusive || chosen.any { it.exclusive }
+                                changeAddress(address.toggle(person.recipient, exclusive))
                             }
                         }))
                 }

@@ -6,6 +6,7 @@ import { ProjectBacklogTab } from '../../src/pages/project/ProjectBacklogTab'
 import { CustomAppDialog } from '../../src/components/features/apps/CustomAppDialog'
 import { PricingDialog } from '../../src/components/features/usage/PricingDialog'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
+import { announcementKeys } from '../../src/facades/announcements/keys'
 import { FooterSurface, footerClient } from './footer-surfaces'
 import { FocusSurfaces } from './focus-surfaces'
 import { PolicyPage } from '../../src/pages/PolicyPage'
@@ -23,6 +24,7 @@ const surface = new URLSearchParams(location.search).get('surface') ?? 'policy'
 const stamp = '2026-10-02T10:00:00Z'
 const id = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`
 let failed = true
+let newsReadFailure = new URLSearchParams(location.search).get('newsRead') === 'fail' ? 503 : 0
 const calls: unknown[] = []
 const customApps: unknown[] = []
 const rules = Array.from({ length: 31 }, (_, i) => ({ id: id(i), scope: 'organization', scopeId: id(900),
@@ -53,7 +55,14 @@ const client = {
   get: async (path: string) => {
     calls.push(path)
     if (path === '/api/v1/tasks/projects') return [{ id: id(801), name: 'Fixture project', teamId: id(902), archivedAt: null }]
-    if (path === '/api/v1/billing-platform/platform/announcements') return { banner: null, articles: [...articles] }
+    if (path === '/api/v1/billing-platform/platform/announcements') {
+      if (newsReadFailure) {
+        const status = newsReadFailure
+        newsReadFailure = 0
+        throw new ApiClientError('Read failed', status === 403 ? 'FORBIDDEN' : 'UNAVAILABLE', status)
+      }
+      return { banner: null, articles: [...articles] }
+    }
     if (path === '/api/v1/identity/teams') return [{ id: id(903), name: 'Foreign first', projectId: id(800) },
       { id: id(902), name: 'Selected team', projectId: id(801) }]
     if (path === `/api/v1/tasks/projects/${id(801)}/iterations`) return [...iterations]
@@ -79,6 +88,9 @@ const client = {
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ path, body })
     if (path === '/api/v1/integrations/apps/custom') {
+      if (String(body.url).length >= 3) {
+        throw new ApiClientError('App server discovery failed', 'SERVER_INVALID', 400)
+      }
       throw new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400,
         { fieldErrors: { url: ['Invalid URL'] } })
     }
@@ -121,7 +133,12 @@ const client = {
 const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], superAdmin: true },
   auth: { providerType: 'local-bootstrap' },
   context: { organizationId: id(901), projectId: id(801), teamId: id(902) } } } as never
+const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
+  refreshAnnouncements: (status: number) => {
+    newsReadFailure = status
+    return query.invalidateQueries({ queryKey: announcementKeys.operator })
+  },
   saved: () => ({ customApps: customApps.length, rules: rules.length, articles: articles.map((row) => row.title) }) } })
 const TrackLocation = () => {
   useTrackLocationKey()
@@ -129,7 +146,6 @@ const TrackLocation = () => {
   Object.assign(window, { navigateFixture: navigate })
   return null
 }
-const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={query}><ApiClientProvider client={['contacts', 'todos', 'workflow'].includes(surface) ? footerClient : client}><AuthSessionContext.Provider value={session}>
     <BrowserRouter><TrackLocation /><LocalBackProvider><ShakeFeedbackProvider>

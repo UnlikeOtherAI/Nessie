@@ -56,44 +56,48 @@
   "write": {
     "title": "Skriv och reagera på meddelanden",
     "steps": [
-      "Öppna kanalen och skriv i meddelanderutan.",
+      "Öppna kanalen och skriv i meddelanderutan. Om meddelandet är för långt kan du behålla bara den del som får plats. Läs igenom meddelandet innan du skickar det.",
       "Tryck på Enter för att skicka, eller tryck på <strong>Skicka meddelande</strong>. Shift och Enter tillsammans startar en ny rad."
     ],
     "items": [
-      "<strong>Nämn någon.</strong> Skriv @ och välj en person eller en agent. Använd pilarna upp och ned för att gå igenom listan, Enter eller Tab för att välja och Escape för att stänga den. Se <mention>vad som händer när de inte är i kanalen</mention>.",
+      "<strong>Nämn någon.</strong> Skriv @ och välj en person eller en agent. Använd pilarna upp och ned för att gå igenom listan, Enter eller Tab för att välja och Escape för att stänga den. Se <mention>vad som händer när de inte är i kanalen</mention>. Direkt efter att du skickat ett meddelande kan du skriva @ för att välja vem du vill nämna i nästa meddelande. På webben finns de omnämnanden du valt kvar i utkastet även när du laddar om sidan.",
       "<strong>Nämn en kanal.</strong> Skriv # och välj en kanal.",
-      "<strong>Lägg till filer.</strong> Tryck på <strong>Bifoga filer</strong>, dra filer till konversationen eller klistra in en skärmbild.",
-      "<strong>Reagera.</strong> Tryck på <strong>Lägg till emoji-reaktion</strong> på ett meddelande. Tryck på en reaktion under meddelandet för att lägga till din egen eller ta bort den."
+      "<strong>Lägg till filer.</strong> Tryck på <strong>Bifoga filer</strong>, dra filer till konversationen eller klistra in en skärmbild. På webben kan du skicka en lång text som du klistrar in som en fil. Det du redan har skrivit finns kvar i meddelandefältet. Du kan avbryta sändningen medan filen laddas upp. Om konversationen blir skrivskyddad under uppladdningen skickas inte filen.",
+      "<strong>Reagera.</strong> Tryck på <strong>Lägg till emoji-reaktion</strong> på ett meddelande. Tryck på en reaktion under meddelandet för att lägga till din egen eller ta bort den. I en skrivskyddad konversation ser du antalet reaktioner, men du kan inte lägga till eller ta bort din egen."
     ],
     "after": [
-      "Om en agent du nämner inte är med i kanalen svarar den inte förrän den läggs till. Nessie erbjuder sig att lägga till den och svara."
+      "Om en agent du nämner inte är med i kanalen svarar den inte förrän den läggs till. Nessie erbjuder sig att lägga till den och svara. Öppna samma agents panel igen i samma konversation på webben för att skriva klart ett utkast eller försöka skicka ett meddelande igen. När Nessie lägger till agentens namn får personer med samma namn ingen avisering. Om du nämner flera agenter lägger du till dem en i taget."
     ]
   },
   "change": {
     "title": "Redigera eller ta bort ett meddelande",
     "text": [
-      "Peka på ett meddelande för att se dess åtgärder, eller öppna dess meny på en pekskärm. Du kan också <strong>Kopiera meddelande</strong>, <strong>Kopiera länk till meddelande</strong> och, om du är medlem, <strong>Markera som oläst</strong>."
+      "Peka på ett meddelande för att se dess åtgärder, eller öppna dess meny på en pekskärm. Du kan också <strong>Kopiera meddelande</strong>, <strong>Kopiera länk till meddelande</strong> och, om du är medlem, <strong>Markera som oläst</strong>.",
+      "Om du markerar ett meddelande som oläst förblir det oläst när nya meddelanden kommer medan du har konversationen öppen.",
+      "En meddelandelänk öppnar konversationen och markerar meddelandet. Om du öppnar en annan länk medan meddelandet laddas går Nessie till det meddelande du valde senast."
     ],
     "steps": [
       "På ditt eget meddelande, tryck på <strong>Redigera meddelande</strong>.",
-      "Ändra texten och tryck på <strong>Spara</strong>. Meddelandet markeras som redigerat."
+      "Ändra texten och tryck på <strong>Spara</strong>. Meddelandet markeras som redigerat. På webben förblir redigeraren öppen om det inte går att spara. Det du skriver medan meddelandet sparas finns kvar i utkastet."
     ],
     "after": [
       "För att ta bort ditt eget meddelande, tryck på <strong>Ta bort meddelande</strong> och bekräfta med <strong>Ta bort</strong>. Detta går inte att ångra, och konversationen visar att meddelandet togs bort.",
-      "Tillkännagivanden som kräver bekräftelse, svar på agentkort och forskningskort kan inte redigeras. I en kanal med endast läsning kan bara de personer som får publicera tillkännagivanden redigera eller ta bort dem."
+      "Tillkännagivanden som kräver bekräftelse, svar på agentkort och forskningskort kan inte redigeras. I en kanal med endast läsning kan bara de personer som får publicera tillkännagivanden redigera eller ta bort dem.",
+      "Om du förlorar rätten att skicka meddelanden kan du inte spara ändringar och ett öppet fönster för att bekräfta borttagning stängs."
     ]
   },
   "threads": {
     "title": "Svara i en tråd",
     "steps": [
       "Tryck på <strong>Svara i tråden</strong> på ett meddelande. Panelen <strong>Tråd</strong> öppnas.",
-      "Skriv ditt svar. För att även visa det i kanalen, markera <strong>Skicka också till</strong> följt av kanalens namn.",
-      "Skicka svaret. En rad under det första meddelandet visar hur många svar det finns och när det senaste kom."
+      "Skriv ditt svar. För att även visa det i kanalen, markera <strong>Skicka också till</strong> följt av kanalens namn. Ditt val sparas med utkastet och återställs när svaret har skickats.",
+      "Skicka svaret. En rad under det första meddelandet visar hur många svar det finns och när det senaste kom. Om leveransen inte har bekräftats kan du försöka skicka svaret till samma personer igen. På webben raderar en försenad leveransbekräftelse inte ditt nästa utkast och öppnar inte heller en chatt som du har stängt."
     ],
     "items": [
       "Du följer en tråd när du har skrivit dess första meddelande, svarat i den eller blivit nämnd i den.",
-      "För att se dina trådar samlade, öppna <strong>Inkorg</strong> och sedan <strong>Trådar</strong>. Du kan visa <strong>Endast olästa</strong>, trycka på <strong>Markera alla som lästa</strong> eller <strong>Markera som läst</strong>, och trycka på <strong>Öppna tråden</strong>.",
-      "Trådar går bara ett steg djupt. Om det första meddelandet tas bort finns svaren kvar, men ingen kan lägga till fler.",
+      "För att se dina trådar samlade, öppna <strong>Inkorg</strong> och sedan <strong>Trådar</strong>. Du kan visa <strong>Endast olästa</strong>, trycka på <strong>Markera alla som lästa</strong> eller <strong>Markera som läst</strong>, och trycka på <strong>Öppna tråden</strong>. Om en tråd inte läses in kan du försöka igen utan att lämna sidan. Tryck på antalet tidigare svar för att öppna hela tråden. Om du läser alla svar på en annan enhet töms listan över olästa trådar på iOS och Android när den uppdateras.",
+      "Om du ser trådarna men kanalerna inte kunde läsas in väljer du ”Försök igen” ovanför listan. Svarsfälten visas igen där du får svara.",
+      "Trådar går bara ett steg djupt. Om det första meddelandet tas bort finns svaren kvar, men ingen kan lägga till fler. För att svara i ett ärendes arbetstråd måste du ha behörighet att redigera tavlan där ärendet finns.",
       "Starta en ny tråd i en offentlig projektkanal för att uppdatera ett ärende som inte hör till diskussionen. Svara i den ursprungliga tråden om agenten behöver tidigare svar som kräver åtkomst till Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Skicka ett direktmeddelande",
     "steps": [
       "Tryck på <strong>Skapa</strong> och välj <strong>Meddelande</strong>. Sidan <strong>Nytt meddelande</strong> öppnas.",
-      "Under <strong>Till</strong>, sök efter personer eller agenter och välj dem.",
+      "Under <strong>Till</strong>, sök efter personer eller agenter och välj dem. På webben försvinner varningen om att en mottagare saknas så snart du väljer en. Utkastet finns kvar. Om du inte får några träffar kan du prova att skriva en del av namnet.",
       "Skriv ditt meddelande och skicka det. Konversationen visas under <strong>Direktmeddelanden</strong>."
     ],
     "items": [
-      "Välj en person för en konversation mellan två, flera personer för en grupp, eller ingen för en anteckning till dig själv.",
+      "På webben går du till ett förslag med Tab och väljer det med Enter. Gå tillbaka till mottagarfältet för att fortsätta söka. Om tangentbordet föreslår tecken bekräftar du först tecknet. Tryck på Enter igen för att välja mottagaren.",
+      "När du väljer en agent i @-menyn taggar du inte samtidigt en person med samma namn.",
+      "Om chatten inte öppnas före sändning kan du fortfarande ändra meddelandet och mottagarna. Om mottagarlistan inte läses in kan du försöka igen utan att förlora utkastet.",
+      "Om du inte får någon bekräftelse på att meddelandet skickats öppnar du <strong>Nytt meddelande</strong> igen på samma enhet och försöker på nytt. Mottagarna är desamma.",
+      "Välj en person för ett enskilt samtal, flera för en grupp eller ditt eget namn för en anteckning till dig själv. På webben kan du korta ned ett långt utkast innan du väljer mottagare.",
       "Personerna i ett direktmeddelande är desamma hela tiden. För att få med fler, starta en kanal.",
-      "En organisationsägare eller administratör kan starta en konversation som samlar agenter tillsammans med andra personer. Vem som helst kan skriva enskilt till en delad agent som de får använda, eller till sin egen assistent.",
+      "En organisationsägare eller administratör kan starta en konversation som samlar agenter tillsammans med andra personer. Vem som helst kan skriva enskilt till en delad agent som de får använda, eller till sin egen assistent. Om agenten byter namn visas det nya namnet i direktchatten och i chattinformationen. Titlar som du själv har valt finns kvar.",
       "Under ett direktmeddelandes <strong>Detaljer</strong> finns <strong>Allmänt</strong>, <strong>Personer</strong> och <strong>Aviseringar</strong>. För att ge det ett annat namn, se <agentChat>arbeta med agenter</agentChat>."
     ]
   },
   "settings": {
     "title": "Ändra en kanals inställningar",
     "text": [
-      "Tryck på <strong>Detaljer</strong> i kanalens sidhuvud. Vilken medlem som helst i kanalen kan ändra dess inställningar, och det kan en organisationsägare eller administratör också. Alla andra kan läsa dem. Ändringar sparas när du gör dem."
+      "Tryck på <strong>Detaljer</strong> i kanalens sidhuvud. Vilken medlem som helst i kanalen kan ändra dess inställningar, och det kan en organisationsägare eller administratör också. Alla andra kan läsa dem. På webben sparas ändringarna automatiskt. Om texten eller ditt val inte sparas trycker du på Försök igen. På mobilen trycker du på Spara när du har redigerat texten."
     ],
     "steps": [
       "Öppna <strong>Detaljer</strong> och stanna på <strong>Allmänt</strong>.",
-      "Ändra <strong>Namn</strong>, <strong>Ämne</strong> eller <strong>Beskrivning</strong>, eller välj vem som kan se kanalen under <strong>Vem kan se den</strong>."
+      "Ändra <strong>Namn</strong>, <strong>Ämne</strong> eller <strong>Beskrivning</strong>, eller välj vem som kan se kanalen under <strong>Vem kan se den</strong>. På webben visas andras ändringar i de fält du inte har redigerat."
     ],
     "items": [
-      "<strong>Personer.</strong> Sök bland medlemmarna, tryck på <strong>Lägg till personer</strong> eller <strong>Ta bort från kanal</strong>. Antalet medlemmar i sidhuvudet öppnar samma lista.",
+      "<strong>Personer.</strong> Sök bland medlemmarna, tryck på <strong>Lägg till personer</strong> eller <strong>Ta bort från kanal</strong>. Antalet medlemmar i sidhuvudet öppnar samma lista. Om listan inte läses in kan du försöka igen utan att skriva in sökningen på nytt.",
       "<strong>Agenter.</strong> En organisationsägare eller administratör lägger till och tar bort agenter. Medlemmar kan använda <strong>Lägg till min assistent</strong>. En privat agent kan inte gå med i en delad kanal, och en kanal med endast läsning tar inte emot agenter.",
       "<strong>Aviseringar.</strong> Medlemmar kan trycka på <strong>Tysta den här konversationen</strong>. Dina enheter håller sig då tysta för nya meddelanden, men omnämnanden av dig når fortfarande dina aviseringar. Se <mute>tysta en konversation</mute>.",
       "<strong>Webhooks.</strong> Låt ett annat system skriva i kanalen. Se <webhooks>webhooks för kanaler</webhooks>."
@@ -141,10 +149,10 @@
       "Skriv tillkännagivandet, markera <strong>Kräver bekräftelse</strong> och skicka det."
     ],
     "items": [
-      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje inlägg från en administratör till varje aktiv person i kanalens team, utom gäster och författaren. Att tysta kanalen stänger inte av dessa, och kanalen måste vara offentlig.",
-      "Läsare trycker på <strong>Bekräfta</strong>. Svar är avstängda på ett tillkännagivande som kräver bekräftelse.",
+      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje inlägg från en administratör till varje aktiv person i kanalens team, utom gäster och författaren. Att tysta kanalen stänger inte av dessa, och kanalen måste vara offentlig. Stäng först av obligatoriska meddelanden för att skydda kanalen. Kanalen får inte heller innehålla meddelanden som kräver bekräftelse.",
+      "Läsare trycker på <strong>Bekräfta</strong>. Svar är avstängda på ett tillkännagivande som kräver bekräftelse. Om bekräftelsestatusen inte går att läsa in kan du försöka igen i själva meddelandet.",
       "Författaren och andra administratörer för tillkännagivanden trycker på <strong>Visa bekräftelser</strong> för att se vem som har bekräftat, vem som har sett det utan att bekräfta och vem som inte har sett det.",
-      "Administratören som publicerade det kan trycka på <strong>Påminn dem som inte bekräftat</strong>."
+      "Administratören som publicerade det kan trycka på <strong>Påminn dem som inte bekräftat</strong>. Bara påminnelser som står i kö för att skickas räknas som väntande."
     ],
     "after": [
       "Listan över personer som ombeds bekräfta fastställs när du publicerar, och den utelämnar dig. För en delad kanal är det organisationen; för en projektkanal är det teamet. De behöver inte gå med i kanalen."
@@ -161,7 +169,7 @@
       "Välj <strong>Hur agenter svarar</strong>.",
       "Slå på <strong>Använd Jev för den här kanalen</strong>. Jev hjälper agenter att välja när de ska svara, bekräfta ett meddelande eller göra uppföljningsarbete.",
       "Skriv vad som är viktigt under <strong>Kanalvägledning</strong>.",
-      "Ställ in <strong>Lägsta säkerhet (%)</strong>. Under den vidtar Nessie ingen automatisk åtgärd, men en agent som du adresserar kan fortfarande svara."
+      "Ställ in <strong>Lägsta säkerhet (%)</strong>. Under den vidtar Nessie ingen automatisk åtgärd, men en agent som du adresserar kan fortfarande svara. Om ett fält har ett ogiltigt värde på webben behåller Nessie de sparade inställningarna tills du rättar värdet."
     ],
     "items": [
       "<strong>Bekräftelser.</strong> Välj en <strong>Reaktion</strong> och beskriv <strong>När den ska användas</strong>. <strong>Lägg till reaktion</strong> lägger till en till, upp till 16.",
@@ -169,7 +177,7 @@
       "För varje utfall, ställ in <strong>Nästa åtgärd</strong> till <strong>Inget mer arbete</strong> eller låt en agent göra något, och beskriv <strong>Arbete för agenten</strong>. Minst ett utfall i varje beslut måste inte göra något. Kanalen behöver en agent innan du kan be en om något."
     ],
     "after": [
-      "Inställningarna sparas när du ändrar dem. Om du stänger av Jev sparas dina val till senare. Uppföljningsarbete körs med åtkomsten för den person som senast sparade inställningarna, godkännanden gäller fortfarande, och det stoppas om den personen förlorar åtkomsten. Din personliga assistent kan också läsa och ändra dessa inställningar åt dig."
+      "På webben sparas ändringar automatiskt. På mobilen anger du först anvisningarna och trycker på Spara när du har redigerat klart. Om du stänger av Jev sparas dina val till senare. Uppföljningsarbete körs med åtkomsten för den person som senast sparade inställningarna, godkännanden gäller fortfarande, och det stoppas om den personen förlorar åtkomsten. Din personliga assistent kan också läsa och ändra dessa inställningar åt dig."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Tryck på <strong>Sök meddelanden</strong> i kanalens sidhuvud.",
       "Skriv i <strong>Sök meddelanden i den här kanalen</strong>. Varje träff visar författaren, tiden och en del av meddelandet.",
-      "Tryck på en träff för att hoppa till den. Tryck på Escape för att stänga sökningen."
+      "Välj en träff för att öppna meddelandet i den konversation eller svarstråd som det hör till. Försök igen om sökningen misslyckas. Tryck på Esc för att stänga sökningen. Om du byter flik på webben medan ett resultat laddas öppnas det inte. Välj det igen för att öppna det."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Ta bort den igen genom att trycka på <strong>Ta bort från Stjärnmärkt</strong>."
     ],
     "after": [
-      "Stjärnmarkeringar tillhör dig och teamet du är i."
+      "Stjärnmarkeringar tillhör dig och teamet du är i. Du kan ta bort stjärnan högst upp i samtalet även om du lade till den via menyn eller på en annan enhet. En gruppchatt har en egen stjärna. Om ändringen inte sparas på iPhone eller iPad stänger du varningen och försöker igen i samma samtal. På webben kan du öppna inkorgen medan Nessie tar bort stjärnan från en direktchatt."
     ]
   },
   "reminders": {

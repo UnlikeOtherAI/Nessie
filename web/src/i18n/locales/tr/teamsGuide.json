@@ -86,7 +86,8 @@
   "calls": {
     "title": "Bir ekibin aramalarının nerede açılacağını seçin",
     "text": [
-      "Ekibin <strong>Genel</strong> sekmesindeki <strong>Aramalar</strong> altında <strong>Google Meet</strong>, <strong>Jitsi</strong> veya <strong>Microsoft Teams</strong> seçin. Nessie'niz için kurulmamış bir sağlayıcı seçilemez. Bkz. <calls>Aramalar</calls>."
+      "Ekibin <strong>Genel</strong> sekmesindeki <strong>Aramalar</strong> altında <strong>Google Meet</strong>, <strong>Jitsi</strong> veya <strong>Microsoft Teams</strong> seçin. Nessie'niz için kurulmamış bir sağlayıcı seçilemez. Bkz. <calls>Aramalar</calls>.",
+      "Kayıtlı hizmet kullanılamıyorsa bir sonraki aramadan önce kullanılabilir bir hizmet seçin."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Gizli bilgiler</strong>: <strong>Kullanılabilir anahtarlar</strong>."
     ],
     "after": [
-      "Soluk görünen bir satır, o ayarı kimin açabileceğini gösterir."
+      "Soluk görünen bir satır, o ayarı kimin açabileceğini gösterir. Saat dilimi, kuruluşun ve geçerli ekibin varsayılan saat dilimlerini görebileceğiniz kuruluş profilini açar."
     ]
   },
   "profile": {

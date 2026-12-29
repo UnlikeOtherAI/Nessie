@@ -250,7 +250,7 @@
     },
     "share": {
       "title": "{{machine}} mit Ihrem Team teilen?",
-      "text": "Bisher können nur Sie ihn nutzen. Erlauben Sie es dem ganzen Team, oder nennen Sie Personen. Sie können das später auf seiner Seite ändern.",
+      "text": "Geben Sie den Computer für das ganze Team oder für einzelne Personen frei. Bestehende Zugriffsrechte ändern Sie auf der Seite des Computers unter „Personen“.",
       "everyone": "Alle in {{team}} können ihn nutzen",
       "people": "Oder Personen nennen",
       "search": "Personen suchen",

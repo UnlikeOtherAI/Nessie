@@ -1,7 +1,9 @@
 import type { AgentSpecialistGraph, CustomerOutcomeJobRecord } from '@nessie/schemas'
+import { claimError } from '../../lib/claimed-errors'
 import { withQueryParams } from '../../lib/url'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { outcomeJobKeys } from './keys'
+import { useOwnerActionState } from './owner-action-state'
 
 export const useOutcomeJob = (jobId: string | null) =>
   useApiQuery<CustomerOutcomeJobRecord>({
@@ -27,20 +29,32 @@ export const useOutcomeJobGraph = (jobId: string | null) =>
     queryKey: outcomeJobKeys.graph(jobId ?? ''),
   })
 
-const useOutcomeJobAction = (action: 'finish' | 'save-team' | 'stop') =>
-  useApiMutation<CustomerOutcomeJobRecord, string>({
-    waitForInvalidation: true,
-    invalidate: (_response, jobId) => [outcomeJobKeys.detail(jobId)],
-    mutationFn: (api, jobId) => api.post<CustomerOutcomeJobRecord>(`/api/v1/agents/outcome-jobs/${jobId}/${action}`),
-  })
+type JobAction = { kind: 'finish' | 'save-team' | 'stop' } | { kind: 'resume'; blockId: string }
 
-export const useFinishOutcomeJob = () => useOutcomeJobAction('finish')
-export const useSaveOutcomeTeam = () => useOutcomeJobAction('save-team')
-export const useStopOutcomeJob = () => useOutcomeJobAction('stop')
-
-export const useResumeOutcomeJobAccess = () =>
-  useApiMutation<unknown, { jobId: string; blockId: string }>({
+/** A job can be open both in its conversation and under Sub-agents. */
+export function useOutcomeJobAction(jobId: string) {
+  const { busy, latestError, scope } = useOwnerActionState({ kind: 'outcome_job', id: jobId })
+  const action = useApiMutation<CustomerOutcomeJobRecord, { jobId: string; input: JobAction }>({
+    scope,
     waitForInvalidation: true,
-    invalidate: (_response, { jobId }) => [outcomeJobKeys.detail(jobId)],
-    mutationFn: (api, { jobId, blockId }) => api.post(`/api/v1/agents/outcome-jobs/${jobId}/access/${blockId}/resume`),
+    invalidate: (job, { jobId: id }) => [
+      outcomeJobKeys.detail(id), outcomeJobKeys.graph(id),
+      ...(job.rootRunId ? [outcomeJobKeys.rootRun(job.rootRunId)] : []),
+    ],
+    mutationFn: (api, { jobId: id, input }) => {
+      const path = input.kind === 'resume' ? `access/${input.blockId}/resume` : input.kind
+      return api.post<CustomerOutcomeJobRecord>(`/api/v1/agents/outcome-jobs/${id}/${path}`)
+    },
   })
+  const current = action.variables?.jobId === jobId ? action.variables.input : undefined
+  return {
+    busy,
+    pending: action.isPending ? current : undefined,
+    // Only the initiating card reports the failure. A retry from either view clears it.
+    failure: action.isError && current && latestError === action.error
+      ? { kind: current.kind, error: action.error } : null,
+    submit: (input: JobAction) => {
+      if (!busy) action.mutate({ jobId, input }, { onError: claimError })
+    },
+  }
+}

@@ -5,7 +5,8 @@
       "text": [
         "Kui avad oma meeskonna Nessie aadressi, alustad jaotisest <strong>Channels</strong>. Arvutis liigu alade vahel vasakul oleva navigeerimise abil või telefonis all olevate vahekaartidega. Telefoni brauseris kontrolli <strong>More</strong>, kui vahekaart pole nähtav.",
         "Naase jaotisse <strong>Channels</strong>, et <conversations>jätkata vestlust</conversations>, ava <strong>Projects</strong>, et <projects>leida projekt</projects>, või ava <strong>Docs</strong>, et <documents>leida fail</documents>.",
-        "Kasuta <strong>Recent channels</strong>, et hüpata tagasi külastatud vestlusse. Arvutis kasuta ülariba nuppe <strong>Back</strong> ja <strong>Forward</strong>, et oma samme korrata."
+        "Kasuta <strong>Recent channels</strong>, et hüpata tagasi külastatud vestlusse. Arvutis kasuta ülariba nuppe <strong>Back</strong> ja <strong>Forward</strong>, et oma samme korrata.",
+        "Kui vahetad veebiversioonis lehte, tühistab Nessie ekraanilugeja ootel teate eelmise lehe pealkirja kohta. Kui uus leht alles laadib, ootab Nessie enne pealkirja ettelugemist, kuni see ilmub."
       ]
     },
     "search": {
@@ -28,10 +29,11 @@
         "<strong>Alerts</strong>-i kell näitab tähelepanu vajavat, näiteks mainimisi, kutseid ja heakskiidupäringuid. Arvutis vali see ülaribalt, et näha hiljutisi hoiatusi, ja seejärel täieliku loendi jaoks <strong>Show all</strong>. Telefonis mine jaotisse <strong>Channels</strong> ja ava loend, puudutades päises kella."
       ],
       "items": [
-        "Ava hoiatus, et märkida see loetuks ja minna selle viidatud üksuse juurde.",
-        "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>."
+        "Ava hoiatus, et märkida see loetuks ja minna selle viidatud üksuse juurde. Kui iOS-i rakenduses ei saa teadet loetuks märkida, proovi uuesti teate all oleva nupu abil. Kui teavitus jääb Androidis pärast tõrget lugemata, proovi teavituse kõrval uuesti. Linki ei avata uuesti.",
+        "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>. Filtri vahetamisel kuvatakse kõigepealt uusimad teavitused. Kui märgid kõik teavitused loetuks, naaseb lugemata teavituste loend esimesele lehele. Kui näed lugemata teavitusi, saad need kõik loetuks märkida ka siis, kui nende arvu ei kuvata. Kui see ei õnnestu, proovi samas loendis uuesti."
       ],
       "after": [
+        "Kui loed teises seadmes läbi kõik eelmise lehe hoiatused, näitab Nessie veebis uusimaid lugemata hoiatusi. Mobiilirakenduses kaovad teises seadmes loetud hiljutised teavitused lugemata teavituste loendist selle värskendamisel. Kui Androidis ei õnnestu laadida rohkem teavitusi, lõimesid või lõpetatud päästikuid, proovi loendi lõpus uuesti. Sinu koht loendis säilib.",
         "Lugemata vestlused ja vastused leiad jaotisest <inbox>Postkast</inbox> <strong>Kanalite</strong> ülaosas. Juhtnuppe kirjeldab <conversations>vestluste lugemine ja haldamine</conversations>, teavitusi <settings>Sinu seaded</settings>."
       ]
     },

@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach envoie un court message à de nombreuses personnes sur un canal Clients, SMS ou e-mail. Avant tout envoi, vous voyez exactement ce que dira chaque langue et ce que cela coûtera.",
+      "body": "Outreach envoie un court message à de nombreuses personnes sur un canal Clients, SMS ou e-mail. Avant tout envoi, vous voyez exactement ce que dira chaque langue et ce que cela coûtera. Si les canaux, les listes de contacts ou les modèles ne se chargent pas, réessayez dans le formulaire. Vous gardez tout ce que vous avez saisi.",
       "title": "De quoi il s’agit"
     },
     "who": {
@@ -181,6 +181,7 @@
     "subject": "Objet",
     "template": "Modèle",
     "templateHelp": "Utilisez un modèle de l’équipe, ou écrivez le message ici.",
+    "unavailable": "Modèle indisponible",
     "templateRequired": "Choisissez un modèle.",
     "whatsappHelp": "WhatsApp n’autorise en premier message que les modèles approuvés par Meta."
   },
@@ -197,6 +198,9 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Nom",
     "nameHelp": "Pour votre équipe uniquement. Les destinataires ne le voient jamais.",
+    "retryChannels": "Recharger les canaux",
+    "retryLists": "Recharger les listes de contacts",
+    "retryTemplates": "Recharger les modèles",
     "noChannel": "Aucun canal SMS ou e-mail sur lequel vous pouvez envoyer pour l’instant.",
     "noChannelLink": "En connecter un dans Canaux",
     "title": "Nouvel envoi groupé"

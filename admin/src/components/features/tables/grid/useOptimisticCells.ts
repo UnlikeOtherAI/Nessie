@@ -31,6 +31,7 @@ export const useOptimisticCells = (read: readonly TableRow[], writes: Writes) =>
     setOverlay((current) => {
       if (result.kind === 'saved') return savedCell(current, row.id, key, change, result.version)
       if (result.kind === 'conflict') {
+        if (current.get(row.id)?.get(key)?.change !== change) return current
         const theirs = putCell(current, row.id, key, result.current.values[key] ?? null, change)
         return savedCell(theirs, row.id, key, change, result.current.version)
       }

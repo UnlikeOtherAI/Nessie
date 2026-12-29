@@ -10,8 +10,9 @@
     "items": [
       "V <strong>Projektech</strong> rozbalte projekt a zvolte <strong>Nástěnky</strong>. Každá nástěnka je uvedena pod ním; výchozí nástěnka projektu se otevře jako první.",
       "V telefonu otevřete projekt; nástěnky jsou v pruhu nahoře na nástěnce. Viz <phone>Nástěnky a projekty v telefonu</phone>.",
-      "<strong>Vytvořit nové</strong> → <strong>Úkol</strong> přidá úkol do libovolného projektu a nástěnky odkudkoli v aplikaci.",
-      "Vyhledání úkolu podle názvu jej otevře na jeho nástěnce."
+      "<strong>Vytvořit nové</strong> → <strong>Úkol</strong> se zobrazí, pokud můžete přidávat úkoly do aktivního projektu. Projekt a nástěnku zvolíte odkudkoli v aplikaci. Pokud se některý ze seznamů nenačte, zkuste to znovu bez zavření konceptu.",
+      "Vyhledání úkolu podle názvu jej otevře na jeho nástěnce.",
+      "Na webu se <strong>Nový úkol</strong> zobrazí po načtení nástěnky, na kterou můžete přidávat úkoly. Karty z nástěnky se otevírají na záložce <strong>Podrobnosti</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "V seznamu Projektů zvolte <strong>+</strong> vedle <strong>Nástěnek</strong>. Můžete také použít <strong>Konfigurovat</strong> → <strong>Nová nástěnka…</strong> na libovolné nástěnce, nebo <strong>Nová nástěnka</strong> v <strong>Nastavení</strong> → <strong>Nástěnky</strong> projektu.",
       "Zadejte <strong>Název</strong> a případně ikonu. Ikona určuje, jak se nástěnka zobrazuje v seznamu Projektů.",
-      "V části <strong>Sloupce</strong> začněte s výchozími sloupci, nebo zkopírujte sloupce jiné nástěnky.",
-      "Zvolte <strong>Vytvořit nástěnku</strong>. Nová nástěnka se otevře."
+      "V části <strong>Sloupce</strong> začněte s výchozími sloupci, nebo zkopírujte sloupce jiné aktivní nástěnky v tomto projektu.",
+      "Zvolte <strong>Vytvořit nástěnku</strong>. Nová nástěnka se otevře. Během ukládání jsou pole uzamčená. Pokud se uložení nezdaří, můžete zadané údaje upravit a zkusit to znovu."
     ]
   },
   "boardSettings": {
     "title": "Nastavení nástěnky",
     "text": [
-      "Otevřete nástěnku a zvolte <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong>. Karty jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Připojené zdroje</strong> a <strong>Sdílení</strong>. Na kartě <strong>Obecné</strong> přejmenujete nástěnku, změníte její ikonu a stiskem <strong>Nastavit jako výchozí</strong> ji nastavíte jako nástěnku, kterou se projekt otevírá.",
+      "Otevřete nástěnku a zvolte <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong>. Karty jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Připojené zdroje</strong> a <strong>Sdílení</strong>. Na kartě <strong>Obecné</strong> přejmenujete nástěnku, změníte její ikonu a stiskem <strong>Nastavit jako výchozí</strong> ji nastavíte jako nástěnku, kterou se projekt otevírá. Pokud se nastavení nenačte, zkuste stejnou nástěnku otevřít znovu.",
+      "Název nástěnky může mít až 120 znaků, název sloupce až 80. Na webu nový název uložíte krátkou pauzou v psaní nebo klávesou Enter. Pokud se uložení nezdaří, zvolte <strong>Zkusit znovu</strong>. Na iOS a Androidu klepněte na <strong>Uložit</strong>.",
       "Host nevidí kartu <strong>Sdílení</strong>. Co tato karta dělá, najdete v <share>Sdílení nástěnky s jiným týmem</share>."
     ]
   },
@@ -61,7 +63,7 @@
       "V <strong>Nastavení nástěnky…</strong> → <strong>Obecné</strong> zvolte <strong>Smazat nástěnku</strong> a rozhodněte, co se stane s úkoly:"
     ],
     "items": [
-      "<strong>Archivovat nástěnku</strong> ponechá nástěnku a její úkoly jako archiv pouze pro čtení v <strong>Nastavení</strong> → <strong>Nástěnky</strong> → <strong>Archivované nástěnky</strong> a zastaví její synchronizaci a naplánovanou práci.",
+      "<strong>Archivovat nástěnku</strong> ponechá nástěnku a její úkoly jako archiv pouze pro čtení v <strong>Nastavení</strong> → <strong>Nástěnky</strong> → <strong>Archivované nástěnky</strong> a zastaví její synchronizaci a naplánovanou práci. Z výsledků vyhledávání i uložených odkazů otevřete úkoly z této nástěnky jen pro čtení.",
       "<strong>Přesunout na jinou nástěnku</strong> přesune každý úkol a připojený zdroj na nástěnku, kterou zvolíte, se zachováním jejich stavů, a pak tuto nástěnku smaže.",
       "<strong>Smazat všechny úkoly</strong> smaže nástěnku a všechny její úkoly včetně komentářů po druhém potvrzení. Problémy v GitHubu, Jiře, Linearu nebo Trellu se nemění."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Konfigurovat</strong> → <strong>Karty</strong>, <strong>Řádky</strong> nebo <strong>Seznam</strong>. Karty zobrazují úkoly v jejich sloupcích. Řádky zobrazují jeden řádek na kartu. Seznam zobrazuje všechny úkoly v jednom seznamu, s úkoly každého epicu pod ním; <strong>Sbalit vše</strong> a <strong>Rozbalit vše</strong> skládají epicy.",
       "Filtr typu (<strong>Všechny typy</strong>) zobrazí jeden typ úkolu, nebo úkoly bez typu (<strong>Bez typu</strong>).",
-      "Filtr přiřazení (<strong>Všichni přiřazení</strong>) zobrazí <strong>Moje úkoly</strong>, <strong>Nepřiřazené</strong>, nebo úkoly jedné osoby či agenta.",
+      "Filtr přiřazení (<strong>Všichni přiřazení</strong>) zobrazí <strong>Moje úkoly</strong>, <strong>Nepřiřazené</strong>, nebo úkoly jedné osoby či agenta. Pokud žádná karta nevyhovuje oběma filtrům, můžete jeden zrušit a druhý ponechat.",
       "<strong>Konfigurovat</strong> → <strong>Zobrazit archivované</strong> přidá poslední sloupec s zrušenou, neúspěšnou a archivovanou prací."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Vytvořte úkol",
     "steps": [
-      "Na nástěnce zvolte <strong>Nový úkol</strong>. Odjinud použijte <strong>Vytvořit nové</strong> → <strong>Úkol</strong> a vyberte projekt a nástěnku.",
-      "Napište <strong>Název</strong>. Vše ostatní je volitelné: <strong>Výňatek</strong>, <strong>Popis</strong> (do něj můžete vložit nebo přetáhnout obrázky), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritu</strong>, <strong>Přiřazeno</strong>, <strong>Termín</strong>, <strong>Štítky</strong> a případná vlastní pole.",
-      "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky."
+      "Na nástěnce zvolte <strong>Nový úkol</strong>. Odjinud použijte <strong>Vytvořit nové</strong> → <strong>Úkol</strong> a vyberte projekt a nástěnku. Nessie si na tomto zařízení pamatuje vaši volbu pro každý tým zvlášť.",
+      "Napište <strong>Název</strong>. Vše ostatní je volitelné: <strong>Výňatek</strong>, <strong>Popis</strong> (do něj můžete vložit nebo přetáhnout obrázky), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritu</strong>, <strong>Přiřazeno</strong>, <strong>Termín</strong> a <strong>Štítky</strong>.",
+      "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky. Otevřete úkol a vyplňte vlastní pole nebo ho přesuňte do jiného sloupce."
     ],
     "after": [
-      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště."
+      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště. Během vytváření úkolu nelze koncept upravit ani zavřít. Pokud Nessie nemůže potvrdit vytvoření úkolu, zkontrolujte před dalším pokusem nástěnku, abyste úkol nevytvořili dvakrát. Pokud se nástěnka změní, znovu vyberte štítky, typ a epic.",
+      "Na webu se změny v úkolu ukládají automaticky. Pokud se změna neuloží, před zavřením úkolu zvolte <strong>Zkusit znovu</strong>, i když se jiné pole uložilo."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Komentáře</strong>: pište do pole dole a zvolte <strong>Odeslat</strong>. <strong>Připojit</strong> přidá soubor, buď jako dokument, nebo jako přílohu. Své vlastní komentáře můžete upravit nebo smazat v jejich nabídce.",
       "<strong>Přílohy</strong>: <strong>Nahrát soubor</strong>, nebo přetáhněte soubory do seznamu. Odebrání souboru ho označí jako odstraněný s vaším jménem a volitelným důvodem; lze ho stále stáhnout. Výběrem souboru zobrazíte náhled; zvuk a video se v něm přehrají.",
       "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Nový spreadsheet</strong>, který patří k úkolu. Kliknutím na propojený dokument ho otevřete v Dokumentech, kde lze soubor stáhnout. Každý propojený dokument pak tento úkol uvádí pod <strong>Propojené úkoly</strong>.",
-      "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky.",
+      "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky. U tiketů ze zdroje jen pro čtení můžete měnit pouze štítky z Nessie.",
       "<strong>Aktivita</strong>: třetí karta úkolu uvádí od nejnovější, co se na něm změnilo a kdo to změnil, dokud úkol existuje. Pokud změna zmiňuje něco, co už nemůžete otevřít, seznam se tam zastaví a řekne to."
     ]
   },
   "checklist": {
     "title": "Kontrolní seznamy",
     "text": [
-      "Kontrolní seznam rozdělí úkol na kroky, každý s místem pro to, co se zjistilo. Lidé i agenti pracující na úkolu odškrtávají kroky, jak postupují."
+      "Kontrolní seznam rozdělí úkol na kroky, každý s místem pro to, co se zjistilo. Lidé i agenti pracující na úkolu odškrtávají kroky, jak postupují.",
+      "U úkolu jen pro čtení nelze upravovat kontrolní seznam. Pokud se seznam nenačte, zkuste to znovu přímo zde. Když se seznam nepodaří vytvořit, název zůstane v poli.",
+      "Pokud se na webu neuloží text kontrolního seznamu nebo ověření, můžete uložení zopakovat i po zaškrtnutí políčka. Před dalším pokusem můžete opravit název nového kroku."
     ],
     "steps": [
       "Otevřete úkol a zvolte záložku <strong>Kontrolní seznam</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Ověření úkol nikdy nepřesunou: do sloupce Hotovo ho můžete přesunout i s nezaškrtnutými ověřeními. Odkaz na dokument ho otevře v Dokumentech, kde lze soubor stáhnout; odkaz nikomu nedává přístup k dokumentu, který dřív otevřít nemohl.",
-      "Pracovní postup je přísnější. Nemůže přesunout úkol do stavu Hotovo, dokud je některé hodnocení nezaškrtnuté, pokud to pracovní postup nedovoluje s uvedeným důvodem, který se zveřejní u úkolu. Hodnocení, která kontrolují živý web, drží úkol mimo stav Hotovo pro všechny, dokud neprojdou. <live>Ověření v nasazeném prostředí</live> vysvětluje, jak je nastavit."
+      "Pracovní postup je přísnější. Nemůže přesunout úkol do stavu Hotovo, dokud je některé hodnocení nezaškrtnuté, pokud to pracovní postup nedovoluje s uvedeným důvodem, který se zveřejní u úkolu. Hodnocení, která kontrolují živý web, drží úkol mimo stav Hotovo pro všechny, dokud neprojdou. <live>Ověření v nasazeném prostředí</live> vysvětluje, jak je nastavit.",
+      "Pokud se ověření nenačtou, zvolte Zkusit znovu. Když se na webu nepodaří přidat ověření, můžete před dalším pokusem upravit název nebo metodu. Pokud se na webu nepodaří uložit odkaz, znovu otevřete editor, odkaz opravte a zkuste to znovu."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Úkol je dokončen, když se dostane do sloupce <strong>Hotovo</strong>.",
       "<strong>Konfigurovat</strong> → <strong>Archivovat vše hotové</strong> nebo <strong>Archivovat starší než týden</strong> vyčistí dokončené úkoly ze sloupce Hotovo. Zůstávají hotové a vrátí se s <strong>Zobrazit archivované</strong>, kde jeden vrátíte tlačítkem <strong>Zrušit archivaci</strong>.",
-      "<strong>Zrušit úkol</strong> na konci úkolu ho odebere z nástěnky. Zrušený nebo neúspěšný úkol můžete vrátit tlačítkem <strong>Obnovit</strong>."
+      "<strong>Zrušit úkol</strong> na konci úkolu ho odebere z nástěnky. Zrušený nebo neúspěšný úkol můžete vrátit tlačítkem <strong>Obnovit</strong>. Neúspěšné úkoly se vrátí do stavu Probíhá. Pokud chcete zrušit dokončený úkol, přesuňte ho nejdřív do aktivního sloupce."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epic je úkol, který obsahuje další úkoly na stejné nástěnce, takže větší část práce lze sledovat jako jeden celek. Typ je buď běžný úkol, nebo epic, a volí se při vytvoření typu."
     ],
     "items": [
-      "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu.",
-      "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce.",
-      "Epic nemůže být uvnitř jiného epicu."
+      "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu. Zadejte alespoň dva znaky nebo číslo úkolu a vyberte z nových výsledků.",
+      "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce. Úkoly se načítají po 25. Pokud se další stránka nenačte, zkuste to znovu na konci seznamu. Pokud chcete úkol posunout nahoru nebo dolů, použijte šipky vedle něj nebo na telefonu otevřete jeho nabídku.",
+      "Epic nemůže být uvnitř jiného epicu. Do neúspěšného, zrušeného nebo archivovaného epicu nelze přidávat úkoly."
     ]
   },
   "dependencies": {
     "title": "Závislosti",
     "text": [
-      "Závislost říká, že úkol čeká na jiný úkol. Úkol může záviset na několika dalších a několik jich může záviset na něm, i napříč projekty vašeho týmu."
+      "Závislost říká, že úkol čeká na jiný úkol. Úkol může záviset na několika dalších a několik jich může záviset na něm, i napříč projekty vašeho týmu.",
+      "U každého úkolu ve výsledcích hledání vidíte jeho sloupec na nástěnce. Pokud úkol v žádném sloupci není, vidíte jeho stav. Pokud se závislost nepodaří přidat, vyhledávání zůstane otevřené a zobrazí se důvod."
     ],
     "steps": [
       "Otevřete úkol a najděte <strong>Závisí na</strong>.",
-      "Zvolte <strong>Přidat závislost</strong>, hledejte podle názvu nebo čísla a vyberte úkol. Zopakujte pro každý další.",
+      "Zvolte <strong>Přidat závislost</strong>, hledejte podle názvu nebo čísla a vyberte úkol. Zopakujte pro každý další. Pokud hledání selže, zkuste to znovu. Text nemusíte zadávat podruhé.",
       "Chcete-li závislost zrušit, zvolte vedle ní <strong>Odebrat</strong> (na telefonu křížek)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Štítky",
     "text": [
-      "Štítky jsou značky pro třídění úkolů: obchod, zákazník, tým. Patří k nástěnce. Přidáte je z úkolu, nebo v <strong>Nastavení nástěnky…</strong> → <strong>Štítky</strong> tlačítkem <strong>Nový štítek</strong>, kde lze každý přejmenovat, přebarvit nebo smazat."
+      "Štítky jsou značky pro třídění úkolů: obchod, zákazník, tým. Patří k nástěnce. Přidáte je z úkolu, nebo v <strong>Nastavení nástěnky…</strong> → <strong>Štítky</strong> tlačítkem <strong>Nový štítek</strong>, kde lze každý přejmenovat, přebarvit nebo smazat. V tiketu na webu zadejte část názvu a před vytvořením nového štítku prohledejte štítky nástěnky. Pokud už některý štítek v konceptu není dostupný, před vytvořením úkolu ho odeberte. Na telefonu otevřete štítky tiketu a zadejte název prvního štítku. Na webu vyberte štítek nebo ho vytvořte klávesou Enter a rovnou napište název dalšího. Když přejdete do jiného pole, seznam se zavře."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "U volby doplňte možnosti. Zapněte <strong>Zobrazit na kartě</strong>, abyste hodnotu viděli na nástěnce."
     ],
     "after": [
-      "Typ pole nelze po vytvoření změnit; místo toho přidejte nové pole. Smazání pole odstraní jeho hodnotu u každého úkolu v projektu."
+      "Typ pole nelze po vytvoření změnit; místo toho přidejte nové pole. Smazání pole odstraní jeho hodnotu u každého úkolu v projektu. Vyřazenou možnost na tiketu stále uvidíte, dokud ji neodeberete nebo nenahradíte."
     ]
   },
   "agents": {

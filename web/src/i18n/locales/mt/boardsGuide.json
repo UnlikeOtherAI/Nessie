@@ -10,8 +10,9 @@
     "items": [
       "F’<strong>Proġetti</strong>, espandi proġett u agħżel <strong>Bordijiet</strong>. Kull bord jinstab taħtu; il-bord predefinit tal-proġett jinfetaħ l-ewwel.",
       "Fuq it-telefon, iftaħ il-proġett; il-bords huma strixxa fuq nett tal-bord. Ara <phone>Bords u proġetti fuq it-telefon</phone>.",
-      "<strong>Oħloq ġdid</strong> → <strong>Biljett</strong> iżid biljett f’kwalunkwe proġett u bord minn kwalunkwe post fl-app.",
-      "Tfittxija għal biljett bit-titlu tiegħu tiftaħ fuq il-bord tiegħu."
+      "<strong>Oħloq ġdid</strong> → <strong>Biljett</strong> tidher jekk tista’ żżid biljetti ma’ proġett attiv. Agħżel il-proġett u l-bord minn kullimkien fl-app. Jekk xi waħda mil-listi ma titgħabbiex, erġa’ pprova mingħajr ma tagħlaq l-abbozz.",
+      "Tfittxija għal biljett bit-titlu tiegħu tiftaħ fuq il-bord tiegħu.",
+      "Fuq il-web, <strong>Kompitu ġdid</strong> jidher meta jitgħabba bord li tista’ żżid kompiti miegħu. Il-karti li tiftaħ mill-bord jiftħu fit-tab <strong>Dettalji</strong>."
     ]
   },
   "before": {
@@ -31,14 +32,15 @@
     "steps": [
       "Fil-lista ta’ Proġetti, agħżel <strong>+</strong> ħdejn <strong>Bordijiet</strong>. Tista’ wkoll tuża <strong>Ikkonfigura</strong> → <strong>Bord ġdid…</strong> fuq kull bord, jew <strong>Bord ġdid</strong> fl-<strong>Impostazzjonijiet</strong> → <strong>Bordijiet</strong> tal-proġett.",
       "Agħtih <strong>Isem</strong> u, jekk trid, ikona. L-ikona hija kif il-bord jidher fil-lista ta’ Proġetti.",
-      "Taħt <strong>Kolonni</strong>, ibda bil-kolonni predefiniti jew ikkopja l-kolonni ta’ bord ieħor.",
-      "Agħżel <strong>Oħloq bord</strong>. Il-bord il-ġdid jinfetaħ."
+      "Taħt <strong>Kolonni</strong>, ibda bil-kolonni predefiniti jew ikkopja l-kolonni ta’ bord attiv ieħor f’dan il-proġett.",
+      "Agħżel <strong>Oħloq bord</strong>. Il-bord il-ġdid jinfetaħ. L-oqsma jkunu msakkra waqt li Nessie tissejvja d-data. Jekk dan ma jirnexxix, tista’ tibdel id-data li daħħalt u terġa’ tipprova."
     ]
   },
   "boardSettings": {
     "title": "Issettjar tal-bord",
     "text": [
-      "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong>, <strong>Sorsi konnessi</strong> u <strong>Kondiviżjoni</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tbiddel l-ikona tiegħu, u tagħżel <strong>Agħmlu default</strong> biex ikun il-bord li jiftaħ fih il-proġett.",
+      "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong>, <strong>Sorsi konnessi</strong> u <strong>Kondiviżjoni</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tbiddel l-ikona tiegħu, u tagħżel <strong>Agħmlu default</strong> biex ikun il-bord li jiftaħ fih il-proġett. Jekk is-settings ma jitgħabbewx, erġa’ pprova iftaħ l-istess bord.",
+      "Isem bord jista’ jkollu sa 120 karattru u isem kolonna sa 80. Fuq il-web, ieqaf ittajpja għal ftit jew agħfas Enter biex issalva l-isem il-ġdid. Jekk ma jirnexxilekx issalvah, agħżel <strong>Erġa’ pprova</strong>. Fuq iOS u Android, agħfas <strong>Issejvja</strong>.",
       "Mistieden ma jarax it-tab <strong>Kondiviżjoni</strong>. Ara <share>Aqsam bord ma’ tim ieħor</share> għal dak li jagħmel dak it-tab."
     ]
   },
@@ -61,7 +63,7 @@
       "Fi <strong>Issettjar tal-bord…</strong> → <strong>Ġenerali</strong>, agħżel <strong>Ħassar il-bord</strong> u iddeċiedi x’jiġri bil-biljetti:"
     ],
     "items": [
-      "<strong>Arkivja bord</strong> iżomm il-bord u l-biljetti tiegħu bħala arkivju ta’ qari biss taħt <strong>Impostazzjonijiet</strong> → <strong>Bordijiet</strong> → <strong>Bordijiet arkivjati</strong>, u jwaqqaf is-sinkronizzazzjoni u x-xogħol skedat tiegħu.",
+      "<strong>Arkivja bord</strong> iżomm il-bord u l-biljetti tiegħu bħala arkivju ta’ qari biss taħt <strong>Impostazzjonijiet</strong> → <strong>Bordijiet</strong> → <strong>Bordijiet arkivjati</strong>, u jwaqqaf is-sinkronizzazzjoni u x-xogħol skedat tiegħu. Ir-riżultati tat-tiftix u l-links issejvjati jiftħu l-biljetti ta’ dan il-bord għall-qari biss.",
       "<strong>Ittella’ għal bord ieħor</strong> ittella’ kull biljett u sors konness għall-bord li tagħżel, u jżomm l-istatus tagħhom, imbagħad iħassar dan il-bord.",
       "<strong>Ħassar il-biljetti kollha</strong> iħassar il-bord u l-biljetti kollha tiegħu, inklużi l-kummenti, wara tieni konferma. Kwistjonijiet fil-GitHub, Jira, Linear jew Trello ma jiġux imbiegħda."
     ],
@@ -78,7 +80,7 @@
     "items": [
       "<strong>Ikkonfigura</strong> → <strong>Kartuni</strong>, <strong>Linji</strong> jew <strong>Lista</strong>. Kartuni juri l-biljetti fil-kolonni tagħhom. Linji juri linja waħda għal kull kartuna. Lista juri kull biljett f’lista waħda, bil-biljetti ta’ kull epic taħtu; <strong>Agħlaq kollox</strong> u <strong>Iftaħ kollox</strong> jagħlqu u jiftħu l-epics.",
       "Il-filtru tat-tip (<strong>It-tipi kollha</strong>) juri tip wieħed ta’ biljett, jew biljetti bl-ebda <strong>Ebda tip</strong>.",
-      "Il-filtru tal-assenjat (<strong>L-assenjati kollha</strong>) juri <strong>Il-kwistjonijiet tiegħi</strong>, <strong>Mhux assenjat</strong> jew il-biljetti ta’ persuna jew aġent wieħed.",
+      "Il-filtru tal-assenjat (<strong>L-assenjati kollha</strong>) juri <strong>Il-kwistjonijiet tiegħi</strong>, <strong>Mhux assenjat</strong> jew il-biljetti ta’ persuna jew aġent wieħed. Jekk l-ebda karta ma taqbel maż-żewġ filtri, tista’ tneħħi wieħed u żżomm l-ieħor.",
       "<strong>Ikkonfigura</strong> → <strong>Uri l-arkivjati</strong> iżid kolonna aħħar bix-xogħol ikkanċellat, falliet u arkivjat."
     ]
   },
@@ -88,12 +90,13 @@
   "createTicket": {
     "title": "Oħloq biljett",
     "steps": [
-      "Fuq il-bord, agħżel <strong>Kompitu ġdid</strong>. Minn post ieħor, uża <strong>Oħloq ġdid</strong> → <strong>Biljett</strong> u agħżel il-proġett u l-bord.",
-      "Ikteb <strong>Titlu</strong>. Kollox ieħor huwa fakultattiv: <strong>Taqsira</strong>, <strong>Deskrizzjoni</strong> (ippejst jew waqqa’ stampi fiha), it-<strong>Tip</strong>, l-<strong>Epic</strong>, il-<strong>Prijorità</strong>, l-<strong>Assenjat</strong>, is-<strong>Skadenza</strong>, it-<strong>Tikketti</strong> u kull kamp personalizzat.",
-      "Agħżel <strong>Oħloq biljett</strong>. Il-biljett jidher fl-ewwel kolonna tal-bord."
+      "Fuq il-bord, agħżel <strong>Kompitu ġdid</strong>. Minn post ieħor, uża <strong>Oħloq ġdid</strong> → <strong>Biljett</strong> u agħżel il-proġett u l-bord. Nessie jiftakar l-għażla tiegħek għal kull tim separatament fuq dan l-apparat.",
+      "Ikteb <strong>Titlu</strong>. Kollox ieħor huwa fakultattiv: <strong>Taqsira</strong>, <strong>Deskrizzjoni</strong> (ippejst jew waqqa’ stampi fiha), it-<strong>Tip</strong>, l-<strong>Epic</strong>, il-<strong>Prijorità</strong>, l-<strong>Assenjat</strong>, is-<strong>Skadenza</strong> u it-<strong>Tikketti</strong>.",
+      "Agħżel <strong>Oħloq biljett</strong>. Il-biljett jidher fl-ewwel kolonna tal-bord. Iftaħ il-biljett biex timla l-kampi personalizzati jew iċċaqilqu għal kolonna oħra."
     ],
     "after": [
-      "Jekk tagħlaq id-djalogu qabel ma toħloq il-biljett, l-abbozz tiegħek jinżamm għall-ħin li jmiss."
+      "Jekk tagħlaq id-djalogu qabel ma toħloq il-biljett, l-abbozz tiegħek jinżamm għall-ħin li jmiss. Waqt li Nessie tkun qed toħloq il-biljett, ma tistax teditja jew tagħlaq l-abbozz. Jekk Nessie ma jistax jikkonferma li nħoloq il-biljett, iċċekkja l-bord qabel terġa’ tipprova biex tevita duplikat. Jekk jinbidel il-bord, erġa’ agħżel it-tikketti, it-tip u l-epic.",
+      "Fuq il-web, il-bidliet fil-biljett jiġu ssejvjati awtomatikament. Jekk bidla ma tiġix issejvjata, agħżel <strong>Erġa’ pprova</strong> qabel tagħlaq il-biljett, anki jekk qasam ieħor ġie ssejvjat."
     ]
   },
   "ticketNumbers": {
@@ -126,14 +129,16 @@
       "<strong>Kummenti</strong>: ikteb fil-kaxxa fil-qiegħ u agħżel <strong>Ippubblika</strong>. <strong>Ehmeż</strong> iżid fajl, jew bħala dokument jew bħala attachment. Il-kummenti tiegħek stess jistgħu jiġu editjati jew imħassra mill-menu tagħhom.",
       "<strong>Fajls mehmuża</strong>: <strong>Tella’ fajl</strong>, jew waqqa’ fajls fuq il-lista. Jekk tneħħi fajl, jiġi mmarkat bħala mneħħi, bl-isem tiegħek u raġuni fakultattiva; jibqa’ jista’ jinżel. Agħżel fajl biex tarah minn qabel; l-awdjo u l-vidjow jindaqqu hemmhekk stess.",
       "<strong>Dokumenti</strong>: torbot dokument jew folder mid-Docs tal-proġett, ittella’ fajl, jew ibda <strong>Nota ġdida</strong> jew <strong>Spreadsheet ġdid</strong> li jappartjenu għall-biljett. Agħżel dokument marbut biex jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel. Kull dokument marbut imbagħad jelenka l-biljett taħt <strong>Biljetti marbutin</strong>.",
-      "<strong>Tikketti</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħloqu. <strong>Immaniġġa t-tikketti…</strong> jiftaħ l-issettjar tat-tikketti tal-bord.",
+      "<strong>Tikketti</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħloqu. <strong>Immaniġġa t-tikketti…</strong> jiftaħ l-issettjar tat-tikketti tal-bord. F’biljett minn sors li jinqara biss, tista’ tibdel biss it-tikketti ta’ Nessie.",
       "<strong>Attività</strong>: it-tielet tab tat-tiket telenka x'inbidel fuqu u min biddlu, l-aktar riċenti l-ewwel, sakemm it-tiket jeżisti. Jekk bidla tsemmi xi ħaġa li m'għadekx tista' tiftaħ, il-lista tieqaf hemm u tgħid hekk."
     ]
   },
   "checklist": {
     "title": "Checklists",
     "text": [
-      "Checklist taqsam biljett f’passi, u kull wieħed għandu spazju għal dak li nstab. In-nies u l-aġenti li jaħdmu fuq il-biljett jimmarkaw il-passi hekk kif jimxu."
+      "Checklist taqsam biljett f’passi, u kull wieħed għandu spazju għal dak li nstab. In-nies u l-aġenti li jaħdmu fuq il-biljett jimmarkaw il-passi hekk kif jimxu.",
+      "Jekk il-biljett jista’ jinqara biss, ma tistax teditja ċ-checklist. Jekk il-lista ma titgħabbiex, erġa’ pprova hawn. Jekk ma jirnexxilekx toħloqha, it-titlu jibqa’ fil-qasam.",
+      "Fuq il-web, jekk it-test ta’ lista ta’ kontroll jew ta’ verifika ma jinħażinx, tista’ terġa’ tipprova anke wara li timmarka kaxxa. Tista’ tikkoreġi t-titlu ta’ pass ġdid qabel terġa’ tipprova."
     ],
     "steps": [
       "Iftaħ il-biljett u agħżel it-tab <strong>Checklist</strong>.",
@@ -156,7 +161,8 @@
     ],
     "after": [
       "Il-verifiki qatt ma jċaqilqu biljett: tista’ tqiegħdu f’Lest bil-verifiki għadhom mhux immarkati. Meta tagħżel link ta’ dokument, id-dokument jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel; link ma jagħti aċċess lil ħadd għal dokument li qabel ma setgħux jiftħuh.",
-      "Workflow huwa aktar strett. Ma jistax jiċqal biljett għal Done waqt li Eval ma tkunx iċċekkjata, sakemm dan ma jkunx permess fil-workflow b’raġuni, li tiġi ppubblikata fuq il-biljett. Evals li jiċċekkjaw il-websajt ħajja iżommu l-biljett barra minn Done għal kulħadd sakemm jgħaddu. <live>Verifika ħajja</live> jispjega kif tissettjahom."
+      "Workflow huwa aktar strett. Ma jistax jiċqal biljett għal Done waqt li Eval ma tkunx iċċekkjata, sakemm dan ma jkunx permess fil-workflow b’raġuni, li tiġi ppubblikata fuq il-biljett. Evals li jiċċekkjaw il-websajt ħajja iżommu l-biljett barra minn Done għal kulħadd sakemm jgħaddu. <live>Verifika ħajja</live> jispjega kif tissettjahom.",
+      "Jekk il-verifiki ma jitgħabbewx, agħżel Erġa’ pprova. Jekk ma jirnexxilekx iżżid verifika fuq il-web, tista’ tibdel it-titlu jew il-metodu qabel terġa’ tipprova. Jekk ħolqa ma tiġix issejvjata fuq il-web, erġa’ iftaħ l-editur biex tikkoreġiha u erġa’ pprova."
     ]
   },
   "finish": {
@@ -164,7 +170,7 @@
     "items": [
       "Biljett jitqies lest meta jasal f’kolonna <strong>Lest</strong>.",
       "<strong>Ikkonfigura</strong> → <strong>Arkivja l-kollha lesti</strong> jew <strong>Arkivja dawk ta’ iktar minn ġimgħa</strong> inaddaf il-biljetti lesti minn Lest. Jibqgħu lesti u jerġgħu jidhru b’<strong>Uri l-arkivjati</strong>, fejn <strong>Neħħi mill-arkivju</strong> iġġib wieħed lura.",
-      "<strong>Ikkanċella l-biljett</strong>, fl-isfel ta’ biljett, jaħrġu mill-bord. Biljett ikkanċellat jew mfalli jista’ jerġa’ jitqiegħed bil-<strong>Erġa’ tpoġġi</strong>."
+      "<strong>Ikkanċella l-biljett</strong>, fl-isfel ta’ biljett, jaħrġu mill-bord. Biljett ikkanċellat jew mfalli jista’ jerġa’ jitqiegħed bil-<strong>Erġa’ tpoġġi</strong>. Il-biljetti li fallew jerġgħu lura għall-istat Għaddej. Biex tikkanċella biljett lest, l-ewwel mexxih għal kolonna attiva."
     ]
   },
   "types": {
@@ -180,19 +186,20 @@
       "Epic huwa biljett li jżomm biljetti oħra fuq l-istess bord, sabiex xogħol akbar jiġi segwit bħala wieħed. Tip huwa jew biljett standard jew epic, u jintgħażel meta jinħoloq it-tip."
     ],
     "items": [
-      "Biex tpoġġi biljett f’epic, agħżel l-<strong>Epic</strong> fil-biljett, jew iġbed il-kartuna tiegħu fuq il-kartuna tal-epic.",
-      "Epic juri <strong>Biljetti f’dan l-epic</strong> u kemm minnhom huma lesti. <strong>Żid biljett</strong> joħloq wieħed ġdid ġewwa; <strong>Żid wieħed eżistenti…</strong> iġib biljett li diġà jinsab fuq il-bord.",
-      "Epic ma jistax ikun ġewwa epic ieħor."
+      "Biex tpoġġi biljett f’epic, agħżel l-<strong>Epic</strong> fil-biljett, jew iġbed il-kartuna tiegħu fuq il-kartuna tal-epic. Daħħal mill-inqas żewġ karattri jew numru ta’ biljett, imbagħad agħżel mir-riżultati l-ġodda.",
+      "Epic juri <strong>Biljetti f’dan l-epic</strong> u kemm minnhom huma lesti. <strong>Żid biljett</strong> joħloq wieħed ġdid ġewwa; <strong>Żid wieħed eżistenti…</strong> iġib biljett li diġà jinsab fuq il-bord. Jitgħabbew 25 biljett kull darba. Jekk il-paġna li jmiss ma titgħabbiex, erġa’ pprova fl-aħħar tal-lista. Biex tmexxi biljett ’il fuq jew ’l isfel, uża l-vleġeġ maġenbu jew iftaħ il-menu tiegħu fuq it-telefon.",
+      "Epic ma jistax ikun ġewwa epic ieħor. Ma tistax iżżid biljetti ma’ epic li falla, ġie kkanċellat jew ġie arkivjat."
     ]
   },
   "dependencies": {
     "title": "Dipendenzi",
     "text": [
-      "Dipendenza tgħid li biljett qed jistenna biljett ieħor. Biljett jista’ jiddependi fuq diversi oħrajn u diversi jistgħu jiddependu fuqu, anke bejn proġetti tat-tim tiegħek."
+      "Dipendenza tgħid li biljett qed jistenna biljett ieħor. Biljett jista’ jiddependi fuq diversi oħrajn u diversi jistgħu jiddependu fuqu, anke bejn proġetti tat-tim tiegħek.",
+      "Ir-riżultati tat-tfittxija juru f’liema kolonna tal-bord jinsab kull biljett, jew l-istatus tiegħu jekk ma jkun fl-ebda kolonna. Jekk ma tkunx tista’ żżid dipendenza, it-tieqa tat-tiftix tibqa’ miftuħa u turi r-raġuni."
     ],
     "steps": [
       "Iftaħ il-biljett u sib <strong>Jiddependi fuq</strong>.",
-      "Agħżel <strong>Żid dipendenza</strong>, fittex bit-titlu jew bin-numru u agħżel biljett. Irrepeti għal kull wieħed.",
+      "Agħżel <strong>Żid dipendenza</strong>, fittex bit-titlu jew bin-numru u agħżel biljett. Irrepeti għal kull wieħed. Jekk it-tfittxija tfalli, tista’ terġa’ tipprova mingħajr ma tikteb it-test mill-ġdid.",
       "Biex tneħħi waħda, agħżel <strong>Neħħi</strong> ħdejha (salib fuq it-telefon)."
     ],
     "after": [
@@ -202,7 +209,7 @@
   "labels": {
     "title": "Tikketti",
     "text": [
-      "It-tikketti huma tags biex jiġu ordnati l-biljetti: ħanut, klijent, tim. Jappartjenu lill-bord. Żidhom minn biljett, jew f’<strong>Issettjar tal-bord…</strong> → <strong>Tikketti</strong> b’<strong>Tikketta ġdida</strong>, fejn kull waħda tista’ tinbidel l-isem tagħha, tinbidel il-kulur tagħha jew titħassar."
+      "It-tikketti huma tags biex jiġu ordnati l-biljetti: ħanut, klijent, tim. Jappartjenu lill-bord. Żidhom minn biljett, jew f’<strong>Issettjar tal-bord…</strong> → <strong>Tikketti</strong> b’<strong>Tikketta ġdida</strong>, fejn kull waħda tista’ tinbidel l-isem tagħha, tinbidel il-kulur tagħha jew titħassar. F’biljett fuq il-web, ittajpja parti mill-isem biex tfittex fit-tikketti tal-bord qabel toħloq waħda ġdida. Jekk tikketta fl-abbozz ma tibqax disponibbli, neħħiha qabel toħloq il-biljett. Fuq il-mowbajl, iftaħ it-tikketti tal-biljett u daħħal isem għall-ewwel tikketta. Fuq il-web, agħżel tikketta jew agħfas Enter biex toħloq waħda, imbagħad ittajpja l-isem li jmiss. Il-lista tingħalaq meta tgħaddi għal qasam ieħor."
     ]
   },
   "fields": {
@@ -216,7 +223,7 @@
       "Għal għażla, żid l-għażliet. Ixgħel <strong>Uri fuq il-kartuna</strong> biex tara l-valur fuq il-bord."
     ],
     "after": [
-      "It-tip ta’ kamp ma jistax jinbidel ladarba jeżisti; żid kamp ġdid minflok. Tħassir ta’ kamp jneħħi l-valur tiegħu minn kull biljett fil-proġett."
+      "It-tip ta’ kamp ma jistax jinbidel ladarba jeżisti; żid kamp ġdid minflok. Tħassir ta’ kamp jneħħi l-valur tiegħu minn kull biljett fil-proġett. Għażla rtirata tibqa’ tidher fuq il-biljetti fejn ġiet issejvjata sakemm tneħħiha jew tibdilha."
     ]
   },
   "agents": {

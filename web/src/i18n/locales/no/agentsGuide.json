@@ -53,7 +53,7 @@
       "Under <strong>Tilgang</strong> slår du på <strong>Delt med teamet</strong> for en agent teamet kan bruke i kanaler, eller lar den være av slik at bare du kan bruke den.",
       "Slå av under <strong>Verktøy og apper</strong> det den ikke skal bruke, og trykk deretter på <strong>Opprett agent</strong>. Samtalen din med den nye agenten åpnes."
     ],
-    "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
+    "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start. Hvis verktøyene ikke lastes inn når du åpner et utkast på nytt, kan du prøve igjen for å beholde valgene dine."
   },
   "hire": {
     "advertising": "<strong>Reklameagenten</strong> styrer kampanjene til kundene du har i AdGoes.live. Den leser dataene dine med din UnlikeOtherAI-innlogging, så du gir den ingen token eller leverandørpassord, og den ber om godkjenning før hver endring.",
@@ -81,7 +81,9 @@
       "Å ansette gir ingenting utover det kortet viser. Research, kundedata og resten av <strong>Kom i gang</strong> gis av de personene som alltid gir dem.",
       "Den leser salgsmetoden sin i starten av hver oppgave. Trekkes metoden tilbake, kan den ikke starte en oppgave før den er publisert igjen.",
       "En agent som Nessie leverer, kan komme med egne underagenter. Kortet viser hvor mange, og når du ansetter agenten, opprettes alle sammen, allerede koblet til den. Du finner dem under agentens fane <strong>Underagenter</strong>.",
-      "En agent kan komme med notater for å komme i gang. Når den gjør det, åpnes samtalen med den så snart du ansetter den, og den går gjennom dem med deg: hva som skal kobles til, og hvilke planer som skal settes opp. Den setter bare opp en plan etter at du har godtatt det. Begge notatene blir liggende i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
+      "En agent kan komme med notater for å komme i gang. Når den gjør det, åpnes samtalen med den så snart du ansetter den, og den går gjennom dem med deg: hva som skal kobles til, og hvilke planer som skal settes opp. Den setter bare opp en plan etter at du har godtatt det. Begge notatene blir liggende i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>.",
+      "En mal kan begrense de innebygde verktøyene etter kategori. Begrensningene gjelder også når malen inneholder verktøy fra apper.",
+      "Når du redigerer en agentmal, må du lagre endringene før du bytter fane. Bare lagrede endringer publiseres. Vent på bekreftelse på at begge notatene er lagret før du fortsetter å redigere. Hvis en mal ikke lastes inn, kan du prøve igjen på samme side."
     ],
     "access": {
       "title": "Hva en ansatt agent ber om",
@@ -125,6 +127,7 @@
       "title": "Legg til en agent noen har publisert",
       "figureAlt": "En oppføring i Agentbutikken med fanen Kontroller åpen og knappen Legg til i teamet mitt synlig.",
       "figureCaption": "Åpne Kontroller for å se når oppføringen ble kontrollert, og om Nessies ansatte har gjennomgått den.",
+      "recovery": "Hvis agentlisten, oppføringen eller alternativene ikke lastes inn, velger du <strong>Prøv igjen</strong>. Selv med en direktelenke må du ha tillatelse til å legge til agenter i det valgte teamet.",
       "steps": [
         "Bytt til teamet som trenger agenten. Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong> → <strong>Bla gjennom</strong>. Søk etter navn, eller avgrens resultatene med <strong>Hvem er den for</strong> og <strong>Kategori</strong>.",
         "Åpne oppføringen og les <strong>Hva er inni</strong> for de nøyaktige instruksjonene. Se på <strong>Kontroller</strong> for å se hva som ble kontrollert, og om Nessies ansatte har gjennomgått det.",
@@ -141,26 +144,26 @@
         "Under <strong>Hva blir med</strong> velger du materialet du vil dele, og deretter <strong>Klargjør for publisering</strong>. Begge instruksjonsdokumentene blir tatt med. Velg bare dokumenter og innlært materiale som målgruppen din kan lese.",
         "Les den klargjorte teksten. Rediger eller utelat alt kontrollene krever at du retter. Når du blir bedt om å ta en avgjørelse, går du gjennom avsnittet før du godkjenner det. Publiser når kontrollene er fullført, eller send en offentlig versjon til gjennomgang."
       ],
-      "after": "Gå tilbake til <strong>Agentbutikken</strong> → <strong>Dine</strong> for å fortsette på et utkast eller kontrollere en innsending. På en agent som er oppført, åpner du <strong>Administrer</strong> for å publisere en ny versjon eller velge <strong>Trekk tilbake fra butikken</strong>. Tilbaketrekking stopper nye installasjoner. Kopier som allerede er lagt til, fortsetter å fungere. Innebygde agenter, midlertidige hjelpere, agenter for eksterne produkter og agenter som bruker en modell på din egen datamaskin, kan ikke publiseres."
+      "after": "Gå tilbake til <strong>Agentbutikken</strong> → <strong>Dine</strong> for å fortsette på et utkast eller kontrollere en innsending. På en agent som er oppført, åpner du <strong>Administrer</strong> for å publisere en ny versjon eller velge <strong>Trekk tilbake fra butikken</strong>. Tilbaketrekking stopper nye installasjoner. Kopier som allerede er lagt til, fortsetter å fungere. Innebygde agenter, midlertidige hjelpere, agenter for eksterne produkter og agenter som bruker en modell på din egen datamaskin, kan ikke publiseres. Ansatte i Nessie kan åpne en innsending i vurderingskøen for å se avgjørelsen. Vurderingsdatoen vises først etter godkjenning. De som vurderer innsendinger, kan laste inn køen, en innsending eller et dokument på nytt. Begge dokumentene med instruksjoner må være lastet inn før godkjenning. Modellen vises før publisering. Avsenderen ser merknaden din selv om navnet ikke vises."
     }
   },
   "page": {
     "portrait": "Velg blyanten på en agents portrett for å laste opp et bilde eller tegne et nytt i teamets portrettstil, eller i en annen stil for det ene portrettet. Forhåndsvis det før du lagrer. En ny tegning belastes teamet.",
     "title": "Agentens side",
-    "intro": "Alt om én agent ligger på siden, i seks faner. Den som administrerer agenten redigerer på stedet, og hver endring lagres med en gang; alle andre ser de samme fanene skrivebeskyttet.",
+    "intro": "Alt om én agent ligger på siden, i seks faner. Den som administrerer agenten redigerer på stedet, og hver endring lagres med en gang; alle andre ser de samme fanene skrivebeskyttet. Navnet og den korte beskrivelsen lagres når du tar en liten skrivepause. Forslag fra agentdesigneren lagres når du tar dem i bruk. Hvis du prøver å lagre dine egne endringer på nytt, venter forslagene fortsatt på at du vurderer dem.",
     "items": [
       "<strong>Om</strong> — det som krever oppmerksomhet, navn og kort beskrivelse, instruksjonene, modellen og hvor den jobber. En agent som er ansatt fra <strong>Levert av Nessie</strong>, viser også <strong>Kom i gang</strong> her.",
       "<strong>Ferdigheter</strong> — ferdighetene som styrer hvordan den jobber.",
       "<strong>Gjøremål</strong> — gjenbrukbare sjekklister den arbeider seg gjennom, når gjøremål er på.",
       "<strong>Underagenter</strong> — agentene den kan gi arbeid til.",
       "<strong>Utløsere</strong> — alt som vekker den: planer, hendelser, webhooks og manuelle starter. Se <automations>utløsere og automatisering</automations>.",
-      "<strong>Avansert</strong>: det du åpner sjelden, dens <strong>Dokumenter</strong>, dens <strong>Minner</strong>, dens <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Oppgaver som mislyktes</strong> og <strong>Hjelpere den startet</strong>), deretter bryteren for gjøremål og sletting av den."
+      "<strong>Avansert</strong>: det du åpner sjelden, dens <strong>Dokumenter</strong>, dens <strong>Minner</strong>, dens <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Oppgaver som mislyktes</strong> og <strong>Hjelpere den startet</strong>), deretter bryteren for gjøremål og sletting av den. I meldingsdetaljene kan du finne eldre meldinger selv om ingen er synlige på den gjeldende siden."
     ],
     "header": "Øverst på siden er <strong>Åpne samtale</strong> tilgjengelig for agenter du kan snakke direkte med. Hvis du kan se en delt agent, men ikke redigere den, bruker du <strong>Opprett en kopi du eier</strong> for å lage din egen kopi. Under navnet, på hver fane, kan du se hva agenten gjør og hvem som administrerer den. <strong>Stopp</strong> vises mens den arbeider.",
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",
     "figureCaption": "En agents side. Hver fane er én del av oppsettet.",
     "assistantTitle": "Få hjelp til å endre en agent",
-    "assistant": "På en agent du administrerer, åpner du <strong>Assistent</strong> helt til høyre i tittellinjen, eller fra <strong>Flere sidehandlinger</strong> på en liten skjerm. Velg <strong>Designassistenten</strong>. Be den endre agentens instruksjoner, navn, rolle, modell eller verktøy. Du kan bytte til <strong>Hjelp</strong> for skriftlig veiledning, eller <strong>Assistent</strong> for generell hjelp med siden. På denne enheten husker panelet på alle sider om det er åpent eller lukket, og valget av Hjelp eller Assistent. Når du forlater designeren, vises den vanlige Assistenten. Samtalen og den uferdige meldingen bevares. Designassistenten er tilgjengelig når instruksjonene er lastet, unntatt på Ferdigheter og Minner."
+    "assistant": "På en agent du administrerer, åpner du <strong>Assistent</strong> helt til høyre i tittellinjen, eller fra <strong>Flere sidehandlinger</strong> på en liten skjerm. Velg <strong>Designassistenten</strong>. Be den endre agentens instruksjoner, navn, rolle, modell eller verktøy. Du kan bytte til <strong>Hjelp</strong> for skriftlig veiledning, eller <strong>Assistent</strong> for generell hjelp med siden. På denne enheten husker panelet på alle sider om det er åpent eller lukket, og valget av Hjelp eller Assistent. Når du forlater designeren, vises den vanlige Assistenten. Samtalen og den uferdige meldingen bevares. Designassistenten er tilgjengelig når instruksjonene er lastet, unntatt på Ferdigheter og Minner. Du kan fortsette å skrive i samme felt mens assistenten lastes inn eller fullfører svaret. Gå gjennom de foreslåtte endringene i verktøyene under Tilgang, og velg om du vil bruke eller forkaste dem."
   },
   "portraits": {
     "title": "Velg hvordan agentene dine ser ut",
@@ -182,7 +185,8 @@
     "notes": [
       "Eiere og administratorer velger teamets stil, og kan sette én stil for alle team i organisasjonen. Alle andre ser stilen som brukes og hvem de skal spørre.",
       "Agenter fra Agentbutikken og Salgssjefen kommer med et portrett som allerede er tegnet i hver stil unntatt Helt tilpasset, så portrettet deres koster ingenting. Alle andre tegninger belastes teamet ditt.",
-      "Når du tegner på nytt, beholdes bilder folk har lastet opp og portretter som allerede er i stilen."
+      "Når du tegner på nytt, beholdes bilder folk har lastet opp og portretter som allerede er i stilen.",
+      "Hvis stilen ikke lastes inn, kan du prøve på nytt. Sjekk hvor mange portretter teamet ditt må betale for, før du får dem tegnet på nytt."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Gi den skills",
-    "intro": "En skill er et publisert sett med instruksjoner for én type jobb, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister skillene den kan bruke, hver med to brytere.",
+    "intro": "En skill er et publisert sett med instruksjoner for én type jobb, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister skillene den kan bruke, hver med to brytere. Tøm søkefeltet og fjern kategorifilteret for å se alle tilgjengelige skills. Hvis kategoriene ikke lastes inn, kan du prøve igjen uten å miste søket eller den valgte kategorien.",
     "items": [
       "<strong>… kan bruke denne</strong>, med agentens navn — agenten vet at skillen finnes og åpner den når en oppgave trenger den.",
       "<strong>Les den i starten av hver oppgave</strong> — agenten får hovedsiden til skillen i starten av hver oppgave. En skill kan ha flere sider. Agenten får vite navnene deres og leser en side bare når oppgaven trenger den."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Velg hva den kan bruke",
-    "intro": "Åpne agentens fane <strong>Avansert</strong> og velg <strong>Tilgang</strong>. Hver bryter lagres når du trykker på den, og en seksjons egen bryter slår hele seksjonen av eller på.",
+    "intro": "Åpne agentens fane <strong>Avansert</strong> og velg <strong>Tilgang</strong>. Endringene lagres med en gang. Bryteren for en seksjon slår bare av eller på verktøyene du kan endre. På nett gjelder tallet ved bryteren hele gruppen også når du søker. Tøm søkefeltet for å gå tilbake til seksjonene du hadde åpne.",
     "items": [
       "<strong>Hvem som kan bruke den</strong> — om agenten er privat eller delt med teamet, og hvem som eier den.",
       "<strong>Verktøy og apper</strong> — Nessies egne verktøy, som nettsøk, dokumenter og saker, og appene teamet ditt har koblet til.",
@@ -220,7 +224,7 @@
       "<strong>Clients-kanaler</strong> — hver Clients-kanal agenten er på i dette teamet: typen, agentens rolle der, om agenten har instruksjoner for den, og for en nettsidechat mappene den svarer fra og dagens automatiske svar. Hver rad åpner kanalens side, der rollen og instruksjonene endres. Delen sier også: “Når denne agenten svarer besøkende på nettsiden, kan den bare bruke de valgte svarmappene og verktøyene for kundesvar.”"
     ],
     "check": "Hvis du har systemadministratortilgang i UnlikeOtherAI, tilbyr <strong>Verktøy og apper</strong> <strong>Sjekk tilgang</strong> for å se hva agenten kan nå, og hvorfor.",
-    "protected": "Skynettleser, prosjekter og andre beskyttede verktøy er det en eier eller administrator i organisasjonen som gir tilgang til.",
+    "protected": "Skynettleser, prosjekter og andre beskyttede verktøy er det en eier eller administrator i organisasjonen som gir tilgang til. Hvis et DeepCRM-verktøy trenger ny tillatelse, er det slått av til tillatelsen er gitt. Hvis DeepCRM fjerner et verktøy mens du lagrer, forsvinner det fra listen. På nett oppdateres bryteren også mens siden er åpen.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert, med brytere for verktøyene og de tilkoblede appene",
     "figureCaption": "Tilgang: hver bryter lagres når du trykker på den."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Stemmen på telefon",
-    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> → <strong>Telefonstemme</strong> velger modellen og stemmen agenten snakker med i en telefonsamtale. Den er skilt fra <strong>Stemme</strong>, også under <strong>Flere alternativer</strong>, som er stemmen for samtaler du ringer fra appen. Teamets telefonnumre settes opp i Clients; se <crm>telefonnumre og kundekanaler</crm>. I gjestesamtaler hilser agenten på den som ringer uten å bruke sine private instruksjoner."
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> → <strong>Telefonstemme</strong> velger modellen og stemmen agenten snakker med i en telefonsamtale. Den er skilt fra <strong>Stemme</strong>, også under <strong>Flere alternativer</strong>, som er stemmen for samtaler du ringer fra appen. Teamets telefonnumre settes opp i Clients; se <crm>telefonnumre og kundekanaler</crm>. I gjestesamtaler hilser agenten på den som ringer uten å bruke sine private instruksjoner.",
+    "recovery": "Hvis stemmeinnstillingene for telefonsamtaler ikke lastes inn, velger du <strong>Prøv igjen</strong>. Hvis endringen avvises, gjenopprettes den forrige stemmen, og du kan velge ønsket stemme på nytt."
   },
   "model": {
     "title": "Velg modellen",
     "steps": [
       "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
-      "Under <strong>Hvor kapabel skal den være?</strong> velger du et nivå, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser modellen det kjører på og omtrent hvor mange svar eller lengre oppgaver et antall kreditter gir; et høyere nivå koster mer for samme arbeid. Et nivå du ikke får velge, er nedtonet og sier hvorfor; se <levelAccess>Hvem kan velge et nivå</levelAccess>.",
+      "Under <strong>Hvor kapabel skal den være?</strong> velger du et nivå, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser modellen det kjører på og omtrent hvor mange svar eller lengre oppgaver et antall kreditter gir; et høyere nivå koster mer for samme arbeid. Et nivå du ikke får velge, er nedtonet og sier hvorfor; se <levelAccess>Hvem kan velge et nivå</levelAccess>. Hvis modellnivåene ikke lastes inn, velger du <strong>Prøv igjen</strong>. Det lagrede valget endres ikke.",
       "Under <strong>Tenkning</strong> beholder du <strong>Standard</strong>, eller velger <strong>Rask</strong> for raskere svar eller <strong>Grundig</strong> for mer nøye; se <thinking>Tenkning</thinking>.",
       "Åpne <strong>Flere alternativer</strong> for å sette <strong>Arbeidskontekst</strong> og <strong>Stemme</strong> for talesamtaler. På en av dine egne modeller vises også <strong>Tenkeinnsats</strong>, som angir hvor hardt modellen tenker."
     ],
@@ -253,7 +258,7 @@
       "Du velger et nivå, aldri en modell med navn. Personene som driver Nessie velger hvilken modell som står bak hvert nivå og hvor hardt den tenker. Når de endrer det, bruker agenten din den nye modellen fra neste kjøring.",
       "På din egen modell slår <strong>Av</strong> av tenkningen bare der modellen tillater det. Noen modeller tenker fortsatt litt, på sin laveste innstilling.",
       "Hvilken modell som står bak et nivå, avhenger også av hvor teamets modeller har lov til å kjøre; se <residency>Hvor modellene kjører</residency>. Kjører teamet bare i én region, sier linjen under nivået det, for eksempel «Behandlet i Den europeiske union.»",
-      "For å kjøre en agent på et KI-abonnement du allerede betaler for, koble den til under <strong>Tilkoblede kontoer</strong>. En agent kan også kjøre på en modell på din egen maskin; se <localModels>KI-modeller på dine egne maskiner</localModels>.",
+      "For å kjøre en agent på et KI-abonnement du allerede betaler for, koble den til under <strong>Tilkoblede kontoer</strong>. En agent kan også kjøre på en modell på din egen maskin; se <localModels>KI-modeller på dine egne maskiner</localModels>. Hvis de personlige modellene dine ikke lastes inn, velger du <strong>Prøv igjen</strong>. Agenten beholder den lagrede modellen.",
       "Hvis det ikke er satt opp en modell for stedet der teamets modeller har lov til å kjøre, sier modellfeltet det og nevner stedet. Velg en av dine egne modeller, eller be en eier eller administrator velge et annet sted.",
       "Hvis modellen slutter å svare, får agentens eier ett varsel, og fanen <strong>Om</strong> hos agenten viser det. Agenten fortsetter av seg selv når modellen virker igjen; velg en annen modell hvis du ikke vil vente.",
       "For å kjøre den på en modell du selv driver, med Ollama eller en annen modelltjener på din egen maskin eller lokale nettverk, se <localModels>KI-modeller på dine egne maskiner</localModels>. Lokale modeller faller aldri tilbake til en skyleverandør."
@@ -421,8 +426,8 @@
       "Researcher starter med websøk og sidelesing. For å la den bruke en nettleser eller dyp research, gi dem tillatelse på siden under <strong>Avansert</strong> → <strong>Tilgang</strong>.",
       "En agent låner aldri ut sin egen tilgang. Hver underagent jobber med sitt eget oppsett og tilgangen til personen som ba om det.",
       "Diagrammet viser hvem som gir arbeid til hvem. Under det kommer agentens egne underagenter først, hver med hva den gjør og sitt nivå.",
-      "For en enkelt jobb kan en agent også starte en midlertidig hjelper. Hjelpere vises under <strong>Avansert</strong> → <strong>Aktivitet</strong> → <strong>Hjelpere den startet</strong> og lagres aldri i teamet.",
-      "Når en jobb kjører, velg den under <strong>Vis</strong> for å se grenene; <strong>Stopp jobben</strong> stopper den."
+      "For en enkelt jobb kan en agent også starte en midlertidig hjelper. Hjelpere vises under <strong>Avansert</strong> → <strong>Aktivitet</strong> → <strong>Hjelpere den startet</strong> og lagres aldri i teamet. Hvis listen over hjelpere ikke lastes inn, velger du <strong>Prøv igjen</strong>.",
+      "Når en jobb kjører, velg den under <strong>Vis</strong> for å se grenene; <strong>Stopp jobben</strong> stopper den. Vent til handlingen er ferdig før du velger en annen for samme jobb. Hvis den mislykkes, vises feilen på kortet."
     ],
     "figureAlt": "En agents fane Underagenter: et diagram med agenten øverst og underagentene den gir arbeid til under",
     "figureCaption": "Underagenter: diagrammet viser hvem som gir arbeid til hvem."
@@ -576,7 +581,7 @@
     "title": "Arbeid deg gjennom en agents gjøremål",
     "text": [
       "Et gjøremål er en sjekkliste en agent arbeider seg gjennom, ett trinn om gangen. En mal er en sjekkliste du beholder og starter på nytt igjen og igjen.",
-      "Åpne agentens fane <strong>Gjøremål</strong>. Hvis gjøremål er av, viser fanen bryteren <strong>Slå på gjøremål for denne agenten</strong>. Den finnes også på fanen <strong>Avansert</strong>. Bare en eier eller administrator i organisasjonen kan slå den av eller på."
+      "Åpne agentens fane <strong>Gjøremål</strong>. Hvis gjøremål er av, viser fanen bryteren <strong>Slå på gjøremål for denne agenten</strong>. Den finnes også på fanen <strong>Avansert</strong>. Bare en eier eller administrator i organisasjonen kan slå den av eller på. Du kan bruke bryteren igjen når Nessie har lagret valget ditt."
     ],
     "steps": [
       "Trykk <strong>Nytt gjøremål</strong>. Slå på <strong>Lagre som mal</strong> for å lage en mal i stedet.",
@@ -593,7 +598,7 @@
     "title": "Kjør et gjøremål og følg det",
     "steps": [
       "Trykk på et gjøremål i listen for å åpne det.",
-      "Velg <strong>Kanal å kjøre i</strong> og trykk <strong>Kjør nå</strong>. Agenten må være i den kanalen; et privat gjøremål kjører bare i din egen samtale med den.",
+      "Velg <strong>Kanal å kjøre i</strong> og trykk <strong>Kjør nå</strong>. Agenten må være i den kanalen; et privat gjøremål kjører bare i din egen samtale med den. For å starte med en gang kan du bare velge kanaler du er medlem av.",
       "Følg trinnene. Hvert er <strong>Venter</strong>, <strong>Pågår</strong>, <strong>Fullført</strong>, <strong>Mislyktes</strong> eller <strong>Hoppet over</strong>. Du kan selv sette et trinns status hvis du opprettet gjøremålet, eier agenten eller er eier eller administrator i organisasjonen.",
       "Trykk <strong>Åpne tråden</strong> for å lese samtalen, eller <strong>Avbryt gjøremål</strong> for å stoppe det."
     ],
@@ -605,10 +610,10 @@
     "title": "Bruk og gjenta en mal",
     "items": [
       "<strong>Opprett gjøremål fra mal</strong> starter et nytt gjøremål fra en <strong>Aktiv</strong> mal. En mal kan også være et <strong>Utkast</strong> eller <strong>Arkivert</strong>.",
-      "<strong>Rediger</strong> endrer malen. Den lagres mens du skriver. <strong>Arkiver</strong> tar den ut av bruk.",
-      "<strong>Gjenta etter en plan</strong> kjører den hver så mange timer. Velg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og trykk deretter <strong>Opprett plan</strong>. Eiere og administratorer i organisasjonen kan gjøre dette.",
+      "<strong>Rediger</strong> endrer malen. Den lagres mens du skriver. <strong>Arkiver</strong> tar den ut av bruk. Hvis en nyere versjon vises, bør du se gjennom den før du fortsetter å redigere. Du kan gjenta et trinn og merke hver gjentakelse som fullført for seg.",
+      "<strong>Gjenta etter en plan</strong> kjører den hver så mange timer. Velg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og trykk deretter <strong>Opprett plan</strong>. Eiere og administratorer i organisasjonen kan gjøre dette. Sjekk den valgte kanalen. Skriv inn 1,5 timer for et intervall på 90 minutter.",
       "Bare eiere og administratorer i organisasjonen kan administrere delte maler. Dine private maler kan du endre selv.",
-      "En agent kan foreslå en delt mal. Den viser <strong>foreslått av agenten</strong> og <strong>venter på godkjenning</strong> til en administrator svarer på kortet i samtalen. En mal den foreslår for ditt private arbeid, kan brukes med en gang."
+      "En agent kan foreslå en delt mal. Den viser <strong>foreslått av agenten</strong> og <strong>venter på godkjenning</strong> til en administrator svarer på kortet i samtalen. En mal den foreslår for ditt private arbeid, kan brukes med en gang. Velg «Åpne oppgaver» på kortet for å se gjennom utkastet før du svarer. Når du redigerer eller arkiverer utkastet, forsvinner statusen for den forrige gjennomgangen."
     ]
   },
   "phoneApps": {

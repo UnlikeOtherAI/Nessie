@@ -384,6 +384,9 @@
     "scenario": "Výchozí",
     "question": "Schválit tuto revizi?",
     "reason": "Zkontrolujte zbývající překážky.",
+    "condition": "Podmínka {{number}}",
+    "conditionOutcome": "Výsledek podmínky {{number}}",
+    "removeCondition": "Odebrat podmínku {{number}}",
     "jmes": "Podmínka JMESPath",
     "installation": "Instalace {{number}}",
     "revoked": "Odvoláno",
@@ -399,6 +402,7 @@
     "destinationHealth": "Připojte chat projektu nebo osobního asistenta a zkuste to znovu.",
     "recover": "Pokračováním ověřte původní operaci nebo spuštění zrušte.",
     "selected": "Sloupec vybrán",
+    "saveBeforePublish": "Před publikováním workflow uložte změny.",
     "retryHint": "Zkontrolujte nastavení kroku a zkuste to znovu."
   },
   "v2": {

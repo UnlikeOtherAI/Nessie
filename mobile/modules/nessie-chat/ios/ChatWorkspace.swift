@@ -66,6 +66,11 @@ struct ChatDirectory {
     ConversationRules.agent(in: channel, roster: agents, assistant: assistant)
   }
 
+  func roomLabel(for channel: ChatValue) -> String {
+    if channel["systemChannelType"].text.isEmpty, !channel["slug"].text.isEmpty { return channel.label }
+    return agent(for: channel)?.label ?? channel.label
+  }
+
   static func read(_ api: ChatAPI) async throws -> Self {
     async let identity = api.get("/api/auth/me")
     async let rooms = api.get("/api/v1/messaging/channels")

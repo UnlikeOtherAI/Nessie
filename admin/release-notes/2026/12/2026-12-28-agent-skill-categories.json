@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your search when skill categories fail to load",
+  "changes": [
+    "On an agent’s Skills tab, you can retry loading categories without losing your search or selected category. You can also clear a category even when no skills match."
+  ]
+}

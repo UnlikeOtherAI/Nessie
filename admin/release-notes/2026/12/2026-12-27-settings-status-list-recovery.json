@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Recover your saved statuses in Settings",
+  "changes": [
+    "If the status list fails to load on the web, use Retry in Profile or Status. Quick add waits for your saved statuses so it can reuse a matching one."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a ticket comment preview",
+  "changes": [
+    "If the comment fails to load, you can try again from the approval card without sending an answer.",
+    "The card hides the comment and screenshots when the draft expires. Ask the agent to prepare a new draft before approving it."
+  ]
+}

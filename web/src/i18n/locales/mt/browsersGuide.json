@@ -17,7 +17,7 @@
       "Kull Mac jew PC Windows fejn int diġà sinjat fi Nessie, u kull browser Kelpie sinjat bil-kont tiegħek, jidher fil-lista tiegħek. Int biss tista' tara l-lista."
     ],
     "steps": [
-      "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Browsers</strong>. Minn <strong>Agħżel browser</strong>, tista' wkoll tagħfas <strong>Immaniġġja l-browsers tiegħek</strong>.",
+      "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Browsers</strong>. Minn <strong>Agħżel browser</strong>, tista' wkoll tagħfas <strong>Immaniġġja l-browsers tiegħek</strong>. Jekk il-lista tal-brawżers jew l-attività ma titgħabbiex, agħżel <strong>Erġa’ pprova</strong>. Il-lista tiġġedded mingħajr ma tiġi ripetuta ebda azzjoni.",
       "Taħt <strong>Il-browsers tiegħek</strong>, agħfas <strong>Skonnettja</strong> ħdejn browser li ma tridx tuża aktar għal Nessie, u ikkonferma. Ma jibqax jaċċetta xogħol minn Nessie, u x-xogħol li diġà qed jaħdem hemmhekk jitwaqqaf.",
       "Biex terġa' tuża l-browser, agħfas <strong>Ħalli l-konnessjoni</strong>. Jidher offline sakemm il-kompjuter ikun konness mill-ġdid.",
       "Taħt <strong>L-attività tal-browsers tiegħek</strong>, ara x'għamlu l-browsers tiegħek fit-tim li qiegħed fih, u agħfas <strong>Waqqaf</strong> ħdejn ix-xogħol li għadu qed jaħdem."
@@ -56,7 +56,7 @@
   "before": {
     "title": "Qabel tuża l-brawżer fil-cloud",
     "steps": [
-      "Superuser tal-istanza ta' Nessie jistabbilixxi l-kont tal-browser kondiviż ta' Browserbase taħt <strong>Super users → Browsers fuq il-cloud</strong>. Nessie jipprovdi dak il-kont, allura ma tgħaqqadx wieħed tiegħek u m'għandekx bżonn API key. Iċċekkja l-bilanċ bil-quddiem tiegħek taħt <strong>Krediti u kontijiet</strong>. Il-ħin tal-browser jinħallas għal kull minuta mibdija, bil-prezz li jidher fl-impostazzjonijiet tal-browser. Nessie iħallas is-sottoskrizzjoni fissa ta' kull xahar.",
+      "Superuser tal-istanza ta' Nessie jistabbilixxi l-kont tal-browser kondiviż ta' Browserbase taħt <strong>Super users → Browsers fuq il-cloud</strong>. Nessie jipprovdi dak il-kont, allura ma tgħaqqadx wieħed tiegħek u m'għandekx bżonn API key. Iċċekkja l-bilanċ bil-quddiem tiegħek taħt <strong>Krediti u kontijiet</strong>. Il-ħin tal-browser jinħallas għal kull minuta mibdija, bil-prezz li jidher fl-impostazzjonijiet tal-browser. Nessie iħallas is-sottoskrizzjoni fissa ta' kull xahar. Il-formola tas-superutent turi jekk tkunx nieqsa ċ-ċavetta tal-API jew l-ID tal-proġett.",
       "Jekk il-brawżer jgħid li l-kontijiet jeħtieġu attenzjoni, agħżel <strong>Iftaħ il-kontijiet</strong> jew ikkuntattja lill-amministratur tal-organizzazzjoni tiegħek.",
       "Iswitch <strong>Browser</strong> taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent biex tippermetti tfittxija bl-ħlas fuq il-cloud.",
       "Idħol darba fil-kontijiet li l-aġent għandu juża, kif jinġieb fuq <signIn>Dħul u passwords</signIn>."

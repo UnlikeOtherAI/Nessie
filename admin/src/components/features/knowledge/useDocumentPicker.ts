@@ -58,7 +58,9 @@ export function useDocumentPicker({ mode, filterPage, selectedSpaceId, onSelect 
     const selectedSpace = root?.home.spaceId ?? value
     setSpaceId(selectedSpace)
     setSharedRoot(root?.id)
-    if (mode === 'folder' || mode === 'any') onSelect({ spaceId: selectedSpace })
+    // Changing spaces immediately clears the file, even while the new list is loading.
+    // Otherwise a blank picker can still submit the previous space's document.
+    onSelect({ spaceId: selectedSpace })
   }
   return { t, finder, spaceId, spaces, pages, projectNames, sharedRoot, shared, sharedRows,
     options, optionTitle, chooseSpace }

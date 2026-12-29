@@ -11,8 +11,8 @@
     "items": [
       "A <strong>Clients</strong> › <strong>Hírlevél</strong> alatt négy sor van: <strong>Kampányok</strong>, <strong>Teljesítmény</strong>, <strong>Feliratkozási űrlapok</strong> és <strong>Beállítások</strong>.",
       "A kész kialakítások a <strong>Új kampány</strong> › <strong>Kiindulás</strong> › <strong>Kialakítások</strong> menüből nyílnak, és abból a piszkozatból, amelyhez még nincs e-mail, a <strong>E-mail megírása</strong> gombbal.",
-      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Kapcsolatfelvételi űrlapok</strong> tartalmazza azokat az űrlapokat, amelyeken keresztül az emberek Önnek írnak.",
-      "Nyisson meg egy kapcsolattartási listát, és nyomja meg a <strong>Hírlevél küldése ennek a listának</strong> vagy a <strong>Feliratkozási űrlap ehhez a listához</strong> gombot; a lista már ki lesz választva."
+      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Kapcsolatfelvételi űrlapok</strong> tartalmazza azokat az űrlapokat, amelyeken keresztül az emberek Önnek írnak. Ha egy listából nyitott meg egy űrlapot vagy kampányt, az oldal tetején lévő Vissza gombbal térhet vissza a listához.",
+      "Nyisson meg egy kapcsolattartási listát, és nyomja meg a <strong>Hírlevél küldése ennek a listának</strong> vagy a <strong>Feliratkozási űrlap ehhez a listához</strong> gombot; a lista már ki lesz választva. Ha a névjegylisták nem töltődnek be, próbálja újra az ablak bezárása nélkül. A beírt név megmarad."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Nyomja meg a <strong>Ezt a kialakítást használja</strong> gombot. A kampányban nyomja meg a <strong>Kampány létrehozása</strong> vagy a <strong>Szerkesztő megnyitása</strong> gombot."
     ],
     "after": [
-      "A kialakítás lesz a kampány e-mailje, a kiválasztott színekkel, betűtípusokkal és képekkel. Hoz tárgyat és előnézeti szöveget is, amelyeket a kampány oldalán módosíthat; piszkozaton csak azokat tölti ki, amelyeket még nem írt meg. Ha a kampány létrehozása előtt újra szeretne választani, nyomja meg a <strong>Másik kialakítás választása</strong> gombot."
+      "A kialakítás lesz a kampány e-mailje, a kiválasztott színekkel, betűtípusokkal és képekkel. Hoz tárgyat és előnézeti szöveget is, amelyeket a kampány oldalán módosíthat; piszkozaton csak azokat tölti ki, amelyeket még nem írt meg. Ha a kampány létrehozása előtt újra szeretne választani, nyomja meg a <strong>Másik kialakítás választása</strong> gombot.",
+      "Egy e-mail újbóli felhasználásához válassz egy korábbi kampányt. Ha kész tervből indulsz ki, szerkesztés előtt várd meg, amíg a Nessie menti a tárgyat és az előnézeti szöveget."
     ],
     "figure": {
       "alt": "A Kialakítások ablak, a szakmák sorában az Étel és ital kiválasztva, és négy hírlevél-kialakítás kávézós képekkel.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Az Ön szakmája</strong>: a kialakítások ennek a szakmának a képeivel jelennek meg, amíg nem saját képeket használ.",
-      "<strong>Az Ön oldalai</strong>: weboldala, e-mail-címe és közösségi oldalai. Minden kialakítás közösségi ikonjai ide mutatnak. Mindegyikhez nyomja meg az <strong>Oldal hozzáadása</strong> gombot.",
+      "<strong>Az Ön oldalai</strong>: weboldala, e-mail-címe és közösségi oldalai. Minden kialakítás közösségi ikonjai ide mutatnak. Mindegyikhez nyomja meg az <strong>Oldal hozzáadása</strong> gombot. A webes felületen a hiányos cím nem módosítja a mentett hivatkozást. A törléshez használja az eltávolítás gombot.",
       "<strong>Az Ön képei</strong>: a saját képe minden olyan helyre, ahol a kialakításban kép van, például főjelenetre, bannerre vagy személyre. Az üresen hagyott hely a szakma egy képét mutatja. A saját képei a képmappából érkeznek, ezért először a <strong>Beállítások</strong> › <strong>Képek</strong> alatt válassza ki azt a mappát."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Adjon neki <strong>Nevet</strong> a csapata számára, válassza ki, kinek a <strong>Küldés ide</strong>, és a <strong>Kiindulás</strong> alatt válasszon kialakítást, elrendezést, egy saját sablont vagy egy korábbi kampányt. Nyomja meg a <strong>Kampány létrehozása</strong> gombot.",
       "A kampányoldal a <strong>Check before sending</strong> alatt sorolja fel, ami még hiányzik. Válassza ki a <strong>From</strong> címet, mellette töltse ki a feladó <strong>Nevet</strong> mezőjét, és írja meg a <strong>Subject</strong> és a <strong>Preview text</strong> mezőt. A <strong>Send…</strong> gomb addig nem elérhető, amíg a nevet ki nem tölti.",
       "Nyomja meg az <strong>E-mail megírása</strong> gombot. Megnyílik a szerkesztő.",
-      "Adjon hozzá blokkokat a bal oldali listából, és állítsa be a betűtípusokat és színeket az <strong>E-mail stílusa</strong> alatt. Közben mentődik. Nyomja meg a <strong>Kész</strong> gombot a visszatéréshez.",
-      "Nyomja meg a <strong>Teszt küldése a postafiókomba</strong> gombot, és olvassa el úgy, ahogy a címzett fogja.",
+      "Adjon hozzá blokkokat a bal oldali listából, és állítsa be a betűtípusokat és színeket az <strong>E-mail stílusa</strong> alatt. Közben mentődik. Nyomja meg a <strong>Kész</strong> gombot a visszatéréshez. Ha a mentés sikertelen, a szerkesztő nyitva marad, így újra próbálkozhatsz.",
+      "A próbaüzenet elküldése, a hírlevél kiküldése vagy a küldés időzítése előtt várja meg, amíg a módosítások mentése befejeződik. Ha a mentés sikertelen, próbálja újra vagy vonja vissza a módosítást. Nyomja meg a <strong>Teszt küldése a postafiókomba</strong> gombot, és olvassa el úgy, ahogy a címzett fogja.",
       "Nyomja meg a <strong>Küldés…</strong> gombot. A Nessie beolvassa a listát, és megmondja, kik maradnak ki, és miért. Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés…</strong> gombbal válasszon időpontot."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Hogyan teljesített egy kampány",
     "text": [
       "Nyisson meg egy elküldött kampányt. Az <strong>Áttekintés</strong> mutatja, hányan nyitották meg, kattintottak, iratkoztak le és pattantak vissza, mindegyiket az átlagához mérve, az első 24 órát, azt, mely linkekre kattintottak, és miért hagyták el az emberek. A <strong>Címzettek</strong> minden személyt felsorol és azt, mit tett, a <strong>Megjelenítés</strong> pedig leszűkíti például arra, aki nem nyitotta meg.",
-      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra.",
-      "Bontsa ki a címzett sorát a kézbesítési adatok megtekintéséhez vagy a névjegy megnyitásához.",
+      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra. Elöl azok a kampányok jelennek meg, amelyekben a kézbesített e-mailek legnagyobb hányadát nyitották meg. Az átlagos arányok kiszámításakor minden olyan kampány azonos súllyal számít, amelyben legalább egy levelet kézbesítettek.",
+      "Bontsa ki a címzett sorát a kézbesítési adatok megtekintéséhez vagy a névjegy megnyitásához. A webes felületen a korábbi találatok azonnal eltűnnek, amint új keresést indít vagy módosít egy szűrőt.",
       "Nyissa meg az ütemezett kampányt, ellenőrizze a címzetteket, és küldjön magának próbaüzenetet. Az eredeti jelentésből nyissa meg az újraküldést, és nézze meg, ki végzi az utánkövetést."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "A <strong>Hozzáadás a weboldalához</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába, vagy ossza meg a Nessie által üzemeltetett <strong>Hivatkozás az űrlapra</strong> címet."
     ],
     "after": [
-      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést.",
+      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést. Ha a megerősítő hivatkozás lejár, a látogatók a címére kattintva újra megnyithatják az űrlapot, amíg az fogad válaszokat.",
       "Bontsa ki a letiltott feliratkozást, hogy lássa a letiltás okát."
     ]
   },
@@ -193,7 +194,7 @@
       "A <strong>Milyen gyakran</strong> segítségével választhatsz egyedi riasztásokat vagy összefoglalót. Nessie-üzenet esetén a <strong>Feladó</strong> mezőben válaszd ki a Személyi asszisztensedet vagy egy másik ügynököt, akivel beszélhetsz ebben a csapatban."
     ],
     "after": [
-      "Ha a kiválasztott ügynök elérhetetlenné válik, válassz egy elérhető ügynököt az üzenetek folytatásához. Az e-mailes riasztások megvárják a kapcsolt csapatpostafiókot, és automatikusan folytatódnak, amikor az elérhető."
+      "Ha a kiválasztott ügynök már nem érhető el, válassz másikat, hogy újra kapj üzeneteket. Új ügynök kiválasztása nélkül is válthatsz e-mailre, vagy kikapcsolhatod az értesítéseket. Az e-mailes értesítések automatikusan újraindulnak, amint a csapat egyik csatlakoztatott postafiókja elérhető."
     ]
   },
   "contact": {

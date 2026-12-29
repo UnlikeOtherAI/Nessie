@@ -24,7 +24,7 @@
     "steps": [
       "Mac 또는 Windows에서 Nessie Computer를 열고 <strong>다른 팀 추가</strong>를 선택하세요. 8자리 코드를 복사하세요. 조직 자체 서버라면 먼저 <strong>내 Nessie 서버</strong>를 선택하고 주소를 입력하세요. Linux에서는 아래 명령을 실행하세요.",
       "Nessie에서 <strong>관리자</strong> › <strong>컴퓨터</strong>로 이동해 <strong>컴퓨터 추가</strong>를 선택하거나 페어링 대화 상자에서 <strong>완료를 위해 Nessie 열기</strong>를 선택하세요.",
-      "코드를 입력하고 <strong>계속</strong>을 선택하세요. 컴퓨터 이름과 선택한 팀을 확인한 다음 <strong>연결</strong>을 선택하세요. 코드는 한 번 사용할 수 있고 10분 후 만료됩니다. 만료되면 Nessie Computer에서 <strong>새 코드 받기</strong>를 선택하세요.",
+      "코드를 입력하고 <strong>계속</strong>을 선택하세요. 컴퓨터 이름과 선택한 팀을 확인한 다음 <strong>연결</strong>을 선택하세요. 코드는 한 번 사용할 수 있고 10분 후 만료됩니다. 만료되면 Nessie Computer에서 <strong>새 코드 받기</strong>를 선택하세요. 확인이 끝난 후에 코드를 변경하세요. 코드를 수정하면 이전 오류 메시지가 사라집니다.",
       "Nessie가 연결을 테스트하는 동안 Nessie Computer를 열어 두고 컴퓨터가 깨어 있도록 하세요. <strong>컴퓨터 연결됨</strong>이 표시되면 표시된 폴더와 프로그램을 검토하세요."
     ],
     "desktop": "Windows의 Nessie Desktop에서 설치 탭에 <strong>이 컴퓨터 연결</strong>이 나오면 그것을 골라 지금 사용하는 컴퓨터를 연결하세요."

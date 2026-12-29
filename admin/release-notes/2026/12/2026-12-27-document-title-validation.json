@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check document titles before saving",
+  "changes": [
+    "The editor explains when a title is missing or too long. Correct it to finish editing, publish or name a version.",
+    "Document version comments now follow the 1,000-character limit while you type."
+  ]
+}

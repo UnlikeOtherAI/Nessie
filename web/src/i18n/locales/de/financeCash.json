@@ -114,8 +114,8 @@
     "title": "Einen Beleg ablegen und die Ausgabe erfassen",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong> und wählen Sie <strong>Beleg hinzufügen</strong>.",
-      "Hängen Sie die <strong>Originaldatei</strong> mit <strong>Datei wählen</strong> an: XML, PDF, JPEG oder PNG, bis zu 10 MiB. Auf dem Telefon können Sie <strong>Beleg fotografieren</strong> nutzen. Prüfen Sie, dass Datum und Summe lesbar sind.",
-      "Wenn Sie möchten, wählen Sie <strong>Belegdaten auslesen</strong>, um Händler, Datum, Währung, Summe und die aufgedruckte Umsatzsteuer einzutragen. Dafür wird das Modell Ihres Teams verwendet, es kann Kosten verursachen und funktioniert nicht bei XML. Prüfen Sie jeden Wert.",
+      "Hängen Sie die <strong>Originaldatei</strong> mit <strong>Datei wählen</strong> an: XML, PDF, JPEG oder PNG, bis zu 10 MiB. Auf dem Telefon können Sie <strong>Beleg fotografieren</strong> nutzen. Prüfen Sie, dass Datum und Summe lesbar sind. Sobald Sie eine Datei auswählen oder ein Foto aufnehmen, fragt die Web-App vor dem Verwerfen der Änderungen nach, auch wenn Sie noch nichts eingegeben haben.",
+      "Wenn Sie möchten, wählen Sie <strong>Belegdaten auslesen</strong>, um Händler, Datum, Währung, Summe und die aufgedruckte Umsatzsteuer einzutragen. Dafür wird das Modell Ihres Teams verwendet, es kann Kosten verursachen und funktioniert nicht bei XML. Prüfen Sie jeden Wert. Erkennt der Scan eine andere Währung als die von Ihnen gewählte, geben Sie den Gesamtbetrag und die Mehrwertsteuer von Hand ein.",
       "Geben Sie die <strong>Beschreibung</strong>, das <strong>Datum</strong>, die <strong>Währung</strong> und den <strong>Betrag</strong> aus dem Beleg ein, dazu einen <strong>Gespeicherten Lieferanten</strong> und weitere Angaben, und speichern Sie. Ist die Datei schon abgelegt, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein <strong>Konto</strong> in der Währung des Belegs und das <strong>Zahlungsdatum</strong>. Die Ausgabe wird erfasst und der Beleg wechselt zu <strong>Erfasst</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong> und wählen Sie unter <strong>Belege</strong> die Option <strong>Beleg hinzufügen</strong>.",
-      "Hängen Sie die Datei an und füllen Sie die Angaben aus. Wählen Sie unter <strong>Wer hat bezahlt?</strong> <strong>Ich selbst</strong> oder <strong>Das Unternehmen (Karte oder Konto)</strong>.",
+      "Hängen Sie die Datei an und füllen Sie die Angaben aus. Wählen Sie unter <strong>Wer hat bezahlt?</strong> <strong>Ich selbst</strong> oder <strong>Das Unternehmen (Karte oder Konto)</strong>. Erkennt der Scan eine andere Währung als die von Ihnen gewählte, geben Sie den Gesamtbetrag und die Mehrwertsteuer von Hand ein.",
       "Wählen Sie <strong>An die Buchhaltung senden</strong>. Der Beleg zeigt <strong>An die Buchhaltung gesendet</strong> und danach <strong>Angenommen</strong> oder <strong>Zur Korrektur zurückgegeben</strong>.",
       "Wird er zurückgegeben, korrigieren Sie ihn und wählen Sie erneut <strong>An die Buchhaltung senden</strong>. <strong>Frühere Einreichungen</strong> zeigt die früheren Angaben und den Grund. Die Originaldatei bleibt angehängt."
     ],
@@ -176,7 +176,7 @@
     "title": "Prüfen, ob ein unbestätigtes Speichern durchgegangen ist",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> und wählen Sie <strong>Finanzvorgang nachschlagen</strong>.",
-      "Geben Sie den <strong>Vorgangsschlüssel</strong> ein oder wählen Sie einen der aufgelisteten Schlüssel unbestätigter Speicherungen.",
+      "Geben Sie den <strong>Vorgangsschlüssel</strong> ein oder wählen Sie einen der aufgelisteten Schlüssel unbestätigter Speicherungen. Wenn Sie einen Link zu einem anderen Vorgang öffnen, ersetzt dessen Ergebnis das bisherige.",
       "Wählen Sie <strong>Datensätze suchen</strong>. Finanzen zeigt, wann er erfasst wurde, mit <strong>Datensatz öffnen</strong>, oder sagt, dass der Vorgang nicht verfügbar ist."
     ],
     "after": [

@@ -43,6 +43,37 @@ func room(_ id: String, _ presences: [ChatValue]) -> ChatValue {
   object(["id": text(id), "personalAssistantPresences": .array(presences)])
 }
 
+// MARK: Addressing the agent from its panel
+
+func panelMessage(_ text: String, retry: ChatAgentPanelMessage? = nil) -> ChatAgentPanelMessage {
+  ChatAgentPanelMessage(text: text, agentID: helper, name: "Sam", limit: 4000, retry: retry)
+}
+let originalPanel = panelMessage("Hi")
+let originalKey = originalPanel.body["clientMessageId"] as? String
+check(originalPanel.body["content"] as? String == "@Sam Hi", "the room sees the agent's name")
+check(originalPanel.body["channelMentionUserIds"] as? [String] == [], "a human Sam is not notified")
+check((originalPanel.body["agentMentions"] as? [[String: String]])?.first?["agentId"] == helper, "agent ID retained")
+check(panelMessage("Hi", retry: originalPanel).body["clientMessageId"] as? String == originalKey, "same message retries")
+let editedPanel = panelMessage("Hi @Alex", retry: originalPanel)
+check(editedPanel.body["clientMessageId"] as? String != originalKey, "an edit after failure needs a fresh key")
+check(editedPanel.body["channelMentionUserIds"] == nil, "an explicit person can still be notified")
+let fullPanel = String(repeating: "🦊", count: 2000)
+check(panelMessage(fullPanel).body["content"] as? String == fullPanel, "the display label cannot exceed the wire limit")
+
+// MARK: Leaving a writable composer while a file or audience check is pending
+
+var visit = ChatComposerVisit()
+visit.enter()
+let beforeLock = visit.id!
+visit.enter()
+check(visit.accepts(beforeLock), "the mounted composer keeps its in-flight check")
+visit.leave()
+check(!visit.accepts(beforeLock), "a read-only conversation cannot accept a late upload")
+visit.enter()
+check(!visit.accepts(beforeLock), "regaining access does not send a previous draft automatically")
+check(!visit.accepts(visit.id!, hasAttempt: true), "another composer has already taken the draft")
+check(visit.accepts(visit.id!), "the new composer may start a fresh send")
+
 // MARK: What a refusal settles
 
 let refused = ChatFailure(message: "Not allowed", status: 403, code: "FORBIDDEN")
@@ -97,9 +128,12 @@ let restored = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder
 check(restored == first, "an attempt survives being stored")
 var opening = first
 opening.targetThreadId = project
+opening.targetChannelId = roomA
 opening.nativeBrowserClientId = "bbbbbbbb-0000-4000-8000-000000000088"
 let restoredOpening = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder().encode(opening))
 check(restoredOpening.targetThreadId == project, "opening target thread survives restart")
+check(restoredOpening.targetChannelId == roomA, "an opening retry returns to its room without another lookup")
+check(ChatSendReconciliation.requestBody(restoredOpening)["targetChannelId"] == nil, "the room stays local")
 check(ChatSendReconciliation.requestBody(restoredOpening)["nativeBrowserClientId"] as? String
   == opening.nativeBrowserClientId, "a retry retains the original browser document")
 check(ChatSendReconciliation.requestBody(first)["nativeBrowserClientId"] == nil,
@@ -145,6 +179,42 @@ after.clear()
 let cleared = ChatComposerDraft()
 cleared.restore(from: store, destination: destination)
 check(cleared.attempt == nil && cleared.text.isEmpty, "an acknowledged send leaves nothing on the device")
+
+let newMessage = ChatComposerDraft()
+let composeDestination = "compose:new/-/-"
+newMessage.restore(from: store, destination: composeDestination)
+newMessage.changeAddress {
+  $0.people[alex] = "Sam"
+  $0.agents[helper] = "Sam"
+}
+let originalAddress = newMessage.address
+check(originalAddress.body == ["userIds": [alex], "agentIds": [helper]], "names cannot select a different recipient")
+newMessage.text = opening.content
+newMessage.busyFiles = 1
+newMessage.changeAddress { $0.people[other] = "Taylor" }
+check(newMessage.address == originalAddress, "the address cannot change while a paste uploads")
+newMessage.busyFiles = 0
+newMessage.attempt = first
+newMessage.flush()
+let interrupted = ChatComposerDraft()
+interrupted.restore(from: store, destination: composeDestination)
+check(!interrupted.locked && interrupted.text == first.content && interrupted.address == originalAddress,
+  "interrupted room lookup restores an editable draft with the same address")
+check(!newMessage.releaseUnsentOpening("other"), "an older lookup cannot settle a newer attempt")
+check(newMessage.releaseUnsentOpening(first.clientMessageId), "a failed room lookup unlocks the draft")
+newMessage.attempt = attempt(requested: true)
+check(!newMessage.releaseUnsentOpening(first.clientMessageId), "a possible post stays locked")
+newMessage.attempt = opening
+check(!newMessage.releaseUnsentOpening(opening.clientMessageId), "a resolved thread stays with its retry")
+newMessage.changeAddress { $0.people.removeAll() }
+newMessage.flush()
+let reopened = ChatComposerDraft()
+reopened.restore(from: store, destination: composeDestination)
+check(reopened.address == originalAddress && reopened.attempt == opening, "a retry shows exactly the original people")
+reopened.changeAddress { $0 = ChatMessageAddress() }
+check(reopened.address == originalAddress, "a lost response keeps the picker locked after reopening")
+reopened.clear()
+check(reopened.address.count == 0 && store.read(composeDestination) == nil, "delivery clears the address too")
 
 // MARK: The row in the transcript
 
@@ -254,6 +324,19 @@ check(
   inB.addressedAgents(in: "@Me Myself – PA", picked: [ownKey: "Me Myself – PA"]).missing,
   "an assistant that is not in this room is reported, not dropped")
 let shortLong = inA.addressedAgents(in: "@Sam Smith hello", picked: [sam: "Sam", samSmith: "Sam Smith"])
+let namesakes = ChatMentions(people: [person(alex, "Sam"), person(other, "Zoë")], agents: agents)
+check(namesakes.addressedPeople(in: "@Sam", picked: [:], agents: [sam: "Sam"]).ids.isEmpty,
+  "a chosen agent cannot also notify a person by name")
+check(namesakes.addressedPeople(in: "@Sam @Sam", picked: [:], agents: [sam: "Sam"]).ids.isEmpty,
+  "picking the same agent twice still only addresses the agent")
+check(namesakes.addressedPeople(in: "@Sam a @Zoë", picked: [:], agents: [sam: "Sam"]).ids == [other],
+  "the other typed person is still addressed")
+check(namesakes.addressedPeople(in: "@Sam @Sam", picked: [alex: "Sam"], agents: [sam: "Sam"]).ids == [alex],
+  "two distinct picks can address both namesakes")
+check(namesakes.addressedPeople(in: "@Sam", picked: [alex: "Sam"], agents: [sam: "Sam"]).ambiguous,
+  "deleting one of two identical picks must not silently choose which one remained")
+check(namesakes.addressedAgents(in: "@Sam Smith", picked: [sam: "Sam"], people: [alex: "Sam Smith"]).plain.isEmpty,
+  "a longer person tag cannot also notify the agent")
 check(shortLong.plain == [samSmith], "a short name is not found inside a longer pick's words")
 check(
   inA.addressedAgents(in: "mail me@Helper.test", picked: [helper: "Helper"]).plain.isEmpty,

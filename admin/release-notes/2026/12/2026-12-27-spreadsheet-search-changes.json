@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep spreadsheet replacements tied to the current search",
+  "changes": [
+    "When you change the search text or options, the mobile apps clear the previous matches immediately. Replace becomes available when the new search finds a match.",
+    "Changing the search or replacement clears the previous replacement count on web, iOS and Android."
+  ]
+}

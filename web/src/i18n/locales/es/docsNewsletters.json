@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clientes</strong> › <strong>Boletín</strong> tiene cuatro filas: <strong>Campañas</strong>, <strong>Rendimiento</strong>, <strong>Formularios de suscripción</strong> y <strong>Ajustes</strong>.",
       "Los diseños terminados se abren desde <strong>Nueva campaña</strong> › <strong>Empezar desde</strong> › <strong>Diseños</strong> y desde <strong>Escribir el correo</strong> en un borrador que aún no tiene correo.",
-      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> contiene los formularios a través de los que te escriben las personas.",
-      "Abre una lista de contactos y pulsa <strong>Enviar un boletín a esta lista</strong> o <strong>Formulario de suscripción para esta lista</strong>, y la lista ya estará elegida."
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> contiene los formularios a través de los que te escriben las personas. Si abriste un formulario o una campaña desde una lista, usa el botón de volver de la parte superior para regresar a esa lista.",
+      "Abre una lista de contactos y pulsa <strong>Enviar un boletín a esta lista</strong> o <strong>Formulario de suscripción para esta lista</strong>, y la lista ya estará elegida. Si no se cargan las listas de contactos, vuelve a intentarlo sin cerrar la ventana. Se conserva el nombre que has escrito."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Pulsa <strong>Usar este diseño</strong>. De vuelta en la campaña, pulsa <strong>Crear campaña</strong> o <strong>Abrir el editor</strong>."
     ],
     "after": [
-      "El diseño se convierte en el correo de la campaña, con los colores, las fuentes y las imágenes que elegiste. También trae un asunto y un texto de vista previa, que cambias en la página de la campaña; en un borrador, solo rellena los que aún no has escrito. Para elegir de nuevo antes de crear la campaña, pulsa <strong>Elegir otro diseño</strong>."
+      "El diseño se convierte en el correo de la campaña, con los colores, las fuentes y las imágenes que elegiste. También trae un asunto y un texto de vista previa, que cambias en la página de la campaña; en un borrador, solo rellena los que aún no has escrito. Para elegir de nuevo antes de crear la campaña, pulsa <strong>Elegir otro diseño</strong>.",
+      "Para reutilizar un correo, elige una campaña anterior. Si partes de un diseño, espera a que Nessie guarde el asunto y el texto de vista previa antes de editarlo."
     ],
     "figure": {
       "alt": "La ventana Diseños con Comida y bebida elegido en la fila de sectores y cuatro diseños de boletín con imágenes de una cafetería.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Tu sector</strong>: los diseños se muestran con las imágenes de este sector hasta que uses las tuyas.",
-      "<strong>Tus páginas</strong>: tu sitio web, tu dirección de correo y tus redes sociales. Los iconos de redes sociales de cada diseño llevan aquí. Pulsa <strong>Añadir una página</strong> para cada una.",
+      "<strong>Tus páginas</strong>: tu sitio web, tu dirección de correo y tus redes sociales. Los iconos de redes sociales de cada diseño llevan aquí. Pulsa <strong>Añadir una página</strong> para cada una. En la web, si escribes una dirección incompleta, el enlace guardado se conserva. Para borrarlo, usa el botón de eliminar.",
       "<strong>Tus imágenes</strong>: tu propia imagen para cada lugar que tiene un diseño, como una escena principal, un banner o una persona. Un lugar vacío muestra una imagen de tu sector. Tus imágenes salen de la carpeta de imágenes, así que elige primero esa carpeta en <strong>Ajustes</strong> › <strong>Imágenes</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Ponle un <strong>Nombre</strong> para tu equipo, elige a quién <strong>Enviar a</strong> y, en <strong>Empezar desde</strong>, escoge un diseño, una maqueta, una de tus plantillas o una campaña anterior. Pulsa <strong>Crear campaña</strong>.",
       "La página de la campaña enumera lo que todavía falta en <strong>Revisa antes de enviar</strong>. Elige la dirección <strong>De</strong>, rellena junto a ella el <strong>Nombre</strong> del remitente, y escribe el <strong>Asunto</strong> y el <strong>Texto de vista previa</strong>. <strong>Enviar…</strong> sigue no disponible hasta que se rellene el nombre.",
       "Pulsa <strong>Redactar el correo</strong>. Se abre el editor.",
-      "Añade bloques de la lista de la izquierda y define las fuentes y los colores en <strong>Estilo del correo</strong>. Se guarda a medida que avanzas. Pulsa <strong>Listo</strong> para volver atrás.",
-      "Pulsa <strong>Enviar una prueba a mi bandeja</strong> y léelo como lo leerá un destinatario.",
+      "Añade bloques de la lista de la izquierda y define las fuentes y los colores en <strong>Estilo del correo</strong>. Se guarda a medida que avanzas. Pulsa <strong>Listo</strong> para volver atrás. Si no se guardan los cambios, el editor sigue abierto para que puedas volver a intentarlo.",
+      "Espera a que se guarden los cambios antes de enviar una prueba, enviar el boletín o programar el envío. Si no se guardan, vuelve a intentarlo o deshaz el cambio. Pulsa <strong>Enviar una prueba a mi bandeja</strong> y léelo como lo leerá un destinatario.",
       "Pulsa <strong>Enviar…</strong>. Nessie lee la lista y te indica quién queda fuera y por qué. Pulsa <strong>Enviar a … personas</strong>, o usa <strong>Programar…</strong> para elegir una hora."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Mira cómo le fue a una campaña",
     "text": [
       "Abre una campaña enviada. <strong>Resumen</strong> muestra cuántos la abrieron, pulsaron, se dieron de baja y rebotaron, cada cifra frente a tu media, las primeras 24 horas, qué enlaces se pulsaron y por qué se fue la gente. <strong>Destinatarios</strong> enumera a cada persona y lo que hizo, y <strong>Mostrar</strong> lo acota a, por ejemplo, quienes no lo abrieron.",
-      "<strong>Reenviar…</strong> envía de nuevo la campaña a las personas que se unieron a la lista después, o a quienes no la abrieron. <strong>Boletín</strong> › <strong>Rendimiento</strong> compara todas tus campañas en un periodo que elijas.",
-      "Despliega un destinatario para consultar los detalles de entrega o abrir su ficha de contacto.",
+      "<strong>Reenviar…</strong> envía de nuevo la campaña a las personas que se unieron a la lista después, o a quienes no la abrieron. <strong>Boletín</strong> › <strong>Rendimiento</strong> compara todas tus campañas en un periodo que elijas. Primero aparecen las campañas con el mayor porcentaje de aperturas sobre los correos entregados. Cada campaña con entregas tiene el mismo peso al calcular las tasas medias.",
+      "Despliega un destinatario para consultar los detalles de entrega o abrir su ficha de contacto. En la web, los resultados anteriores desaparecen en cuanto haces una nueva búsqueda o cambias un filtro.",
       "Abre una campaña programada para revisar los destinatarios y enviarte un correo de prueba. Desde el informe original, abre un reenvío para ver quién se encarga del seguimiento."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie."
     ],
     "after": [
-      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación.",
+      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación. Si el enlace de confirmación caduca, los visitantes pueden seleccionar el título del formulario para volver a abrirlo mientras siga aceptando respuestas.",
       "Despliega una suscripción bloqueada para ver el motivo."
     ]
   },
@@ -193,7 +194,7 @@
       "Usa <strong>Con qué frecuencia</strong> para elegir avisos individuales o un resumen. Para un mensaje en Nessie, usa <strong>Mensaje de</strong> para elegir tu Asistente personal u otro agente con el que puedas chatear en este equipo."
     ],
     "after": [
-      "Si el agente elegido deja de estar disponible, selecciona un agente disponible para reanudar los mensajes. Los avisos por correo esperan a un buzón de equipo conectado y se reanudan automáticamente cuando hay uno disponible."
+      "Si el agente que elegiste deja de estar disponible, elige otro para volver a recibir mensajes. Puedes cambiar al correo electrónico o desactivar los avisos sin elegir otro agente. Los avisos por correo se reanudan automáticamente cuando hay un buzón del equipo conectado y disponible."
     ]
   },
   "contact": {

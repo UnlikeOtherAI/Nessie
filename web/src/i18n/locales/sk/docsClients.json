@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ak koncept hovorí, že odoslanie zdieľa dokument alebo video z <strong>Dokumenty</strong>, odoslanie alebo naplánovanie vytvorí odkaz, ktorý môže otvoriť ktokoľvek. Ak chcete tento odkaz zrušiť, otvorte <publicDocument>nastavenia zdieľania dokumentu</publicDocument> a vypnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
+      "Ak pre niektorý súbor nemôžete odoslať e-mail, odstráňte ho z konceptu. Nessie znova skontroluje ostatné súbory.",
       "Vlastník alebo správca organizácie napíše firemný podpis a vy doplníte svoje údaje: pozrite si <emailAddresses>Nastavenie firemných e-mailových adries a podpisov</emailAddresses>.",
       "Ak doručenie nie je potvrdené, pred napísaním ďalšej správy skontrolujte odoslanú poštu u svojho poskytovateľa.",
       "Ak sa koncept nedá bezpečne upraviť alebo zmena nie je potvrdená, skontrolujte ho v Gmaile, skôr než začnete písať nový e-mail.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Kalendáre vedľa vašich konverzácií",
     "items": [
-      "Otvorte <strong>Calendars</strong> priamo nad <strong>Outbox</strong> pre <strong>Vaše dni</strong>, <strong>Tím</strong> a <strong>Smeny</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. Zdieľaný kalendár zobrazí účastníkov.",
-      "Pod kalendárom je zoznam, ktorý vysvetľuje, čo znamená každá farba.",
+      "Otvorte <strong>Calendars</strong> priamo nad <strong>Outbox</strong> pre <strong>Vaše dni</strong>, <strong>Tím</strong> a <strong>Smeny</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. Zdieľaný kalendár zobrazí účastníkov. Nové udalosti a smeny sa začínajú vo vybraný deň. V týždennom zobrazení a v zozname sa použije dnešný dátum, ak je viditeľný, inak prvý zobrazený deň.",
+      "Vo webovej verzii sa voľné termíny zobrazia, keď Nessie overí dostupnosť vybraných ľudí v zvolených dňoch. Pod kalendárom je zoznam, ktorý vysvetľuje, čo znamená každá farba. Pri plánovaní schôdze počkajte, kým sa načítajú adresy členov tímu. Potom skontrolujte hostí a doplňte chýbajúce adresy.",
       "Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár."
     ]
   },

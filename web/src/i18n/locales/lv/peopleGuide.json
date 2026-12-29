@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Cilvēki</strong> → <strong>Pārskats</strong> sadaļā <strong>Cilvēki un organizācija</strong>: kad gaida uzaicinājumi, to rinda atver Cilvēki cilni <strong>Gaidošie uzaicinājumi</strong>."
       ],
       "after": [
-        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus."
+        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus. Ja Nessie nevar ielādēt jūsu piekļuves tiesības organizācijā vai komandu sarakstu, izvēlieties Mēģināt vēlreiz."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Ja sadaļā <strong>Admin</strong> → <strong>People</strong> parādās <strong>Automatic team access after sign-in</strong>, varat izmantot verificētu uzņēmuma e-pasta domēnu, lai cilvēkus pievienotu komandām, kad viņi piesakās."
       ],
       "steps": [
-        "Kā organizācijas administrators nospiediet <strong>Add a domain</strong> un ievadiet domēnu, ko kontrolē jūsu organizācija.",
+        "Kā organizācijas administrators ievadiet organizācijas pārvaldītu e-pasta domēnu, piemēram, example.com. Izvēlieties <strong>Pievienot domēnu</strong>.",
         "Pievienojiet Nessie piešķirto TXT ierakstu savam DNS. Nospiediet <strong>Check DNS now</strong> un pēc tam pārbaudiet vēlreiz vismaz pēc desmit minūtēm.",
-        "Izvēlieties <strong>Teams to add people to</strong>. Ieslēdziet <strong>Add people from [domain] automatically</strong> un apstipriniet ar <strong>Turn on and add people</strong>."
+        "Izvēlieties <strong>Teams to add people to</strong>. Ieslēdziet <strong>Add people from [domain] automatically</strong> un apstipriniet ar <strong>Turn on and add people</strong>. Ja mainās atlasītās komandas un apstiprinājuma logs aizveras, pirms atkārtota mēģinājuma pārbaudiet komandas."
       ],
       "after": [
         "Cilvēki pievienojas kā atlasīto komandu dalībnieki. Esošie atbilstošie dalībnieki fonā tiek pievienoti, kad to ieslēdzat. Noteikuma apturēšana pārtrauc jaunu cilvēku pievienošanu. Cilvēki, kas jau pievienojušies, saglabā piekļuvi."
@@ -111,7 +111,7 @@
       "steps": [
         "Atveriet projektu, tad <strong>Iestatījumi</strong> → <strong>Cilvēki</strong>, un nospiediet <strong>Uzaicināt viesi</strong>. Vai arī sadaļā <strong>Admin</strong> → <strong>Cilvēki</strong> nospiediet <strong>Uzaicināt cilvēkus</strong> un izvēlieties <strong>Uzaicināt viesi</strong>.",
         "Ievadiet viņa e-pasta adresi un, ja vēlaties, vārdu.",
-        "Atzīmējiet projektus, kuros viņš strādās, un nospiediet <strong>Sūtīt uzaicinājumu</strong>."
+        "Ja sarakstu neizdodas ielādēt, mēģiniet vēlreiz un pirms uzaicinājuma nosūtīšanas pārbaudiet, kuri projekti joprojām ir atzīmēti. Atzīmējiet projektus, kuros viņš strādās, un nospiediet <strong>Sūtīt uzaicinājumu</strong>."
       ],
       "after": [
         "Viesis redz projekta atvērtos kanālus un privātos kanālus, kuros viņu pievieno. Lai kaut ko no viņa paslēptu, padariet kanālu vai dokumentu telpu privātu un nepievienojiet viņu.",
@@ -137,7 +137,7 @@
       "title": "Izvēlieties pareizo piekļuves līmeni",
       "text": [
         "Sadaļā Administrēšana → Cilvēki izvēlieties komandai pēc noklusējuma pieejamās sadaļas. Atveriet dalībnieka kartīti, lai atļautu vai liegtu piekļuvi sadaļai. Noklusējuma iestatījumi attiecas arī uz jaunajiem dalībniekiem. Dokumenti un kanāli ir vienmēr pieejami. Finansēm ir atsevišķas atļaujas.",
-        "Izmantojiet <strong>Role</strong> sadaļā <strong>Members</strong>, lai mainītu piekļuvi šajā komandā. Izmantojiet <strong>Organisation role</strong> sadaļā <strong>Everyone in the organisation</strong> visorganizācijas pienākumiem. Pieejamās lomas un darbības ir atkarīgas no jūsu atļaujām."
+        "Izmantojiet <strong>Role</strong> sadaļā <strong>Members</strong>, lai mainītu piekļuvi šajā komandā. Izmantojiet <strong>Organisation role</strong> sadaļā <strong>Everyone in the organisation</strong> visorganizācijas pienākumiem. Pieejamās lomas un darbības ir atkarīgas no jūsu atļaujām. Ja izmaiņas neizdodas saglabāt, būs redzama pēdējā saglabātā loma un varēsiet mēģināt vēlreiz."
       ],
       "items": [
         "<strong>Owner</strong> un <strong>Admin</strong> ir pārvaldības lomas. Organizācijas īpašnieki un administratori var pārvaldīt organizāciju un mitinātos norēķinos arī tās maksājumus. Komandas pārvaldības loma attiecas uz šo komandu.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Sadaļā <strong>Kalendārs</strong> nospiediet <strong>Iestatījumi</strong> un pievienojiet savas <strong>Brigādes</strong>, <strong>Vietas</strong> un <strong>Transportlīdzekļi un telpas</strong>. Tas ir vērts tam, ko izmantojat katru nedēļu. Pārējā gadījumā ierakstiet vietu un izvēlieties cilvēkus, kad vajag.",
-        "Nospiediet <strong>Maiņas</strong> un tad <strong>Jauna maiņa</strong>. Dodiet tai nosaukumu un laiku, izvēlieties brigādi vai cilvēkus un norādiet, kur tā notiks.",
-        "Pievienojiet, kas vēl nepieciešams. <strong>Brauciens</strong> ieplāno ceļu turp un atpakaļ. <strong>Transportlīdzekļi, telpas un aprīkojums</strong> tai rezervē furgonu. <strong>Projekts, uzdevums vai klients</strong> saista to ar darbu. <strong>Atkārtot</strong> to atkārto katru nedēļu vai pēc darba un brīvdienu grafika.",
-        "Kamēr plānojat, nospiediet <strong>Saglabāt kā melnrakstu</strong>. Kad nedēļa ir pareiza, nospiediet virs tās <strong>Publicēt</strong>, un visi tiek informēti vienreiz.",
-        "Tajā pašā nedēļā varat skatīt pēc <strong>Persona</strong>, <strong>Brigāde</strong>, <strong>Projekts</strong>, <strong>Vieta</strong> vai <strong>Transportlīdzeklis vai telpa</strong>. Velciet maiņu uz citu dienu vai citu rindu, lai to pārvietotu. <strong>Kopēt šo nedēļu</strong> tādā pašā veidā ieplāno nākamās nedēļas."
+        "Nospiediet <strong>Maiņas</strong> un tad <strong>Jauna maiņa</strong>. Dodiet tai nosaukumu un laiku, izvēlieties brigādi vai cilvēkus un norādiet, kur tā notiks. Dienas un mēneša skatā tiek izmantots izvēlētais datums. Nedēļas un saraksta skatā tiek izmantota šodiena, ja tā ir redzama, citādi pirmā parādītā diena.",
+        "Pievienojiet, kas vēl nepieciešams. <strong>Brauciens</strong> ieplāno ceļu turp un atpakaļ. <strong>Transportlīdzekļi, telpas un aprīkojums</strong> tai rezervē furgonu. <strong>Projekts, uzdevums vai klients</strong> saista to ar darbu. <strong>Atkārtot</strong> to atkārto katru nedēļu vai pēc darba un brīvdienu grafika. Ja klientu meklēšanas rezultāti ir nepilnīgi, mēģiniet vēlreiz vai izvēlieties kādu no parādītajiem klientiem.",
+        "Kamēr plānojat, nospiediet <strong>Saglabāt kā melnrakstu</strong>. Kad nedēļa ir pareiza, nospiediet virs tās <strong>Publicēt</strong>, un visi tiek informēti vienreiz. Tīmeklī, nospiežot Enter virsraksta laukā, tiek saglabāts melnraksts. Publicējiet braucienus no maiņas. Abos virzienos varat mainīt vadītāju un attālumu, turpceļā izbraukšanas laiku un vietu, bet atpakaļceļā ierašanās laiku un vietu.",
+        "Tajā pašā nedēļā varat skatīt pēc <strong>Persona</strong>, <strong>Brigāde</strong>, <strong>Projekts</strong>, <strong>Vieta</strong> vai <strong>Transportlīdzeklis vai telpa</strong>. Velciet maiņu uz citu dienu vai citu rindu, lai to pārvietotu. <strong>Kopēt šo nedēļu</strong> tādā pašā veidā ieplāno nākamās nedēļas. Ja kopēšana apstājas, atlasītas paliek tikai tās nedēļas, uz kurām Nessie vēl nav mēģinājusi kopēt maiņas. Pirms vēlreiz atlasāt norādīto nedēļu, pārbaudiet, vai tajā jau ir melnraksti."
       ],
       "after": [
         "Nessie atzīmē to, kas ir vērts uzmanības: cilvēks divās maiņās vienlaikus, prombūtnē vai ārpus darba laika, pārāk īss brauciens, pārāk maz atpūtas, furgons izmantots divreiz vai pārāk maz cilvēku. Nessie brīdina, bet nekad neaptur.",
         "Tam, kas plānoja maiņu, paziņo, kad kāds no tās dalībniekiem nevar piedalīties. Ja maiņai vēl vajadzīgi cilvēki, jebkurš komandas dalībnieks var nospiest <strong>Uzņemties šo maiņu</strong>.",
-        "Tas, kas ieplānots projektam, uzdevumam vai klientam, uzskaitīts arī tā atsevišķajā lapā, sadaļā <strong>Ieplānots</strong>."
+        "Tas, kas ieplānots projektam, uzdevumam vai klientam, uzskaitīts arī tā atsevišķajā lapā, sadaļā <strong>Ieplānots</strong>.",
+        "Tīmeklī noņemot periodisku notikumu vai maiņu, katru reizi ir atlasīts tikai šis datums. Lai noņemtu arī citus datumus, atlasiet tos vēlreiz.",
+        "Dienas skatā ar bultiņām var pāriet par vienu dienu uz priekšu vai atpakaļ. Tiek publicēti tikai šīs dienas melnraksti. Ja vieta ir saglabāta, bet maiņa nav, atstājiet saglabāto vietu atlasītu un mēģiniet vēlreiz."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Katrs cilvēks izvēlas, ko komanda redz no viņa kalendāra: <strong>Nosaukumi, vietas un viesi</strong>, <strong>Nosaukumi un vietas</strong>, <strong>Tikai aizņemts</strong> vai <strong>Nekas</strong>. Nevienu citu izvēli nevar mainīt, pat ne īpašnieks vai administrators. Darba laiks un prombūtne vienmēr ir redzami."
       ],
       "steps": [
-        "Atveriet <strong>Klienti</strong> un sadaļā <strong>Kalendāri</strong> nospiediet <strong>Komanda</strong>. Lai redzētu arī savu laiku, nospiediet <strong>Iestatījumi</strong> un tad <strong>Savienot Google Calendar</strong> vai <strong>Savienot Outlook</strong>. Pēc tam jūsu konts ir uzskaitīts sadaļā <strong>Kalendāri</strong>: nospiediet to, lai atvērtu savu nedēļu.",
+        "Atveriet <strong>Klienti</strong> un sadaļā <strong>Kalendāri</strong> nospiediet <strong>Komanda</strong>. Lai redzētu arī savu laiku, nospiediet <strong>Iestatījumi</strong> un tad <strong>Savienot Google Calendar</strong> vai <strong>Savienot Outlook</strong>. Pēc tam jūsu konts ir uzskaitīts sadaļā <strong>Kalendāri</strong>: nospiediet to, lai atvērtu savu nedēļu. Kontu varat pievienot arī tad, ja jau lietojat Nessie kalendāru. Ja opcijas neizdodas ielādēt, mēģiniet vēlreiz šeit. Šeit redzami tikai tie pakalpojumu sniedzēji, kuriem atļauta piekļuve kalendāram.",
         "Izvēlieties <strong>Diena</strong>, <strong>Nedēļa</strong> vai <strong>Mēnesis</strong>. Mēneša skatā redzams, cik aizņemta ir katra diena un kurš ir prom. Nospiediet dienu, lai redzētu tās stundas. Nospiediet <strong>Visi</strong>, lai izvēlētos cilvēkus, ko rādīt, vai nospiediet vārdu, lai redzētu šīs personas nedēļu.",
-        "Sadaļā <strong>Iestatījumi</strong> pārbaudiet <strong>Jūsu darba laiks</strong>. Sākotnēji tas ir no pirmdienas līdz piektdienai, no 09:00 līdz 17:00. Mainiet laikus vai noņemiet atzīmi no dienas, kurā nestrādājat. Brīvdienas pievienojiet zem <strong>Prombūtne</strong>. Darba laiks ir norādīts jūsu laika joslā.",
-        "Izvēlieties sapulces ilgumu: <strong>30 min</strong>, <strong>1 h</strong> vai <strong>2 h</strong>, pēc tam nospiediet zaļu bloku rindā <strong>Brīvi visiem</strong> vai nospiediet <strong>Ieplānot sapulci</strong>.",
-        "Dodiet sapulcei nosaukumu, pārbaudiet viesus un nospiediet <strong>Izveidot un uzaicināt</strong>. Sapulce tiek pievienota jūsu kalendāram, un jūsu kalendārs nosūta uzaicinājumus."
+        "Sadaļā <strong>Iestatījumi</strong> pārbaudiet <strong>Jūsu darba laiks</strong>. Sākotnēji tas ir no pirmdienas līdz piektdienai, no 09:00 līdz 17:00. Mainiet laikus vai noņemiet atzīmi no dienas, kurā nestrādājat. Brīvdienas pievienojiet zem <strong>Prombūtne</strong>. Darba laiks ir norādīts jūsu laika joslā. Ja saglabāšana neizdodas, mēģiniet vēlreiz saglabāt brīdinājumā norādīto iestatījumu.",
+        "Izvēlieties sapulces ilgumu: <strong>30 min</strong>, <strong>1 h</strong> vai <strong>2 h</strong>, pēc tam nospiediet zaļu bloku rindā <strong>Brīvi visiem</strong> vai nospiediet <strong>Ieplānot sapulci</strong>. Ja nav pieejams neviens kalendāra pakalpojumu sniedzējs, Nessie jūs par to informē pirms darba sākšanas. Tikai lasāmā kalendārā var redzēt brīvo laiku, taču nevar izveidot sapulces.",
+        "Lai ieplānotu sapulci, atļaujiet izmaiņas tikai vienā šīs komandas Google vai Outlook kalendārā. Ja kaut kas jāiestata, Nessie parādīs, kas jādara, pirms ievadīsiet sapulces datus. Dodiet sapulcei nosaukumu, pārbaudiet viesus un nospiediet <strong>Izveidot un uzaicināt</strong>. Sapulce tiek pievienota jūsu kalendāram, un jūsu kalendārs nosūta uzaicinājumus."
       ],
       "after": [
         "Rinda, kurā rakstīts <strong>Kalendārs nav savienots</strong>, <strong>Kalendāru pašlaik nevar nolasīt</strong> vai <strong>Komandai nerāda neko no sava kalendāra</strong>, nekad netiek skaitīta kā brīva. Šo cilvēku joprojām varat uzaicināt.",
@@ -217,13 +219,13 @@
         "Notikums aizņem laiku tikai no cilvēkiem, kurus tas nosauc. Uzņēmuma brīvdienai atzīmējiet <strong>Visi komandā</strong>, bet datumam, kas ir tikai atgādinājums, nenosauciet nevienu. Nekas nevienam netiek nosūtīts."
       ],
       "steps": [
-        "Atveriet <strong>Kalendārs</strong>, nospiediet <strong>Iestatījumi</strong> un tad <strong>Kalendāri</strong>. Zem <strong>Jauns kalendārs</strong> ierakstiet nosaukumu, izvēlieties <strong>Visa komanda</strong> vai projektu un nospiediet <strong>Izveidot kalendāru</strong>.",
+        "Atveriet <strong>Kalendārs</strong>, nospiediet <strong>Iestatījumi</strong> un tad <strong>Kalendāri</strong>. Zem <strong>Jauns kalendārs</strong> ierakstiet nosaukumu, izvēlieties <strong>Visa komanda</strong> vai projektu un nospiediet <strong>Izveidot kalendāru</strong>. Ja projektus neizdodas ielādēt, mēģiniet vēlreiz. Ja jūsu projekts vairs nav pieejams, izvēlieties citu projektu vai visu komandu.",
         "Sadaļā <strong>Komanda</strong> kalendārs parādās kā rinda virs cilvēkiem. Nospiediet plusu blakus tā nosaukumam, lai pievienotu notikumu. Tas ir uzskaitīts arī sadaļā <strong>Kalendāri</strong> izvēlnē: nospiediet to tur, lai redzētu tikai šo kalendāru.",
         "Piešķiriet notikumam nosaukumu un laiku, pievienojiet cilvēkus, no kuriem tas aizņem laiku, un nospiediet <strong>Publicēt</strong>. Brīvdienām atzīmējiet <strong>Šie cilvēki ir prombūtnē</strong>, lai tie tiktu rādīti kā prombūtnē. Nospiediet <strong>Atkārtot</strong>, ja notikums atkārtojas katru nedēļu vai mēnesi.",
         "Nospiediet notikumu, lai to atvērtu, tad <strong>Mainīt</strong> vai <strong>Noņemt</strong>. Sadaļā <strong>Iestatījumi</strong> <strong>Pārdēvēt</strong> piešķir kalendāram jaunu nosaukumu, <strong>Noņemt</strong> noņem to kopā ar notikumiem, un <strong>Kas tos var mainīt</strong> ierobežo komandas kalendāra izmaiņas dažiem cilvēkiem."
       ],
       "after": [
-        "Nav Google vai Outlook kalendāra? Nospiediet <strong>Glabāt kalendāru Nessie</strong>. Jūsu komanda tad redz, kad esat aizņemts, tiktāl, cik izvēlaties, un jūs skaitāties <strong>Brīvi visiem</strong>."
+        "Nav Google vai Outlook kalendāra? Nospiediet <strong>Glabāt kalendāru Nessie</strong>. Jūsu komanda tad redz, kad esat aizņemts, tiktāl, cik izvēlaties, un jūs skaitāties <strong>Brīvi visiem</strong>. Ja Nessie nevar pārbaudīt jūsu kalendāra kontus, mēģiniet šeit vēlreiz."
       ]
     },
     "supervised": {

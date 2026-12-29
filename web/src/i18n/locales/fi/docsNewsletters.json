@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Uutiskirje</strong> sisältää neljä riviä: <strong>Kampanjat</strong>, <strong>Suorituskyky</strong>, <strong>Ilmoittautumislomakkeet</strong> ja <strong>Asetukset</strong>.",
       "Valmiit mallit avautuvat kohdasta <strong>Uusi kampanja</strong> › <strong>Aloita</strong> › <strong>Mallit</strong>, ja luonnoksessa, jossa ei vielä ole sähköpostia, kohdasta <strong>Kirjoita sähköposti</strong>.",
-      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> sisältää lomakkeet, joiden kautta ihmiset kirjoittavat sinulle.",
-      "Avaa kontaktilista ja paina <strong>Lähetä uutiskirje tälle listalle</strong> tai <strong>Ilmoittautumislomake tälle listalle</strong>, jolloin lista on jo valittu."
+      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> sisältää lomakkeet, joiden kautta ihmiset kirjoittavat sinulle. Jos avasit lomakkeen tai kampanjan luettelosta, palaa luetteloon sivun yläreunan paluupainikkeella.",
+      "Avaa kontaktilista ja paina <strong>Lähetä uutiskirje tälle listalle</strong> tai <strong>Ilmoittautumislomake tälle listalle</strong>, jolloin lista on jo valittu. Jos yhteystietoluettelot eivät lataudu, yritä uudelleen sulkematta ikkunaa. Kirjoittamasi nimi säilyy."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Paina <strong>Käytä tätä mallia</strong>. Takaisin kampanjassa paina <strong>Luo kampanja</strong> tai <strong>Avaa editori</strong>."
     ],
     "after": [
-      "Malli tulee kampanjan sähköpostiksi valitsemillasi väreillä, fonteilla ja kuvilla. Se tuo mukanaan myös aiheen ja esikatselutekstin, jotka muutat kampanjasivulla; luonnoksessa se täyttää vain ne, joita et ole vielä kirjoittanut. Jos haluat valita uudelleen ennen kampanjan luomista, paina <strong>Valitse toinen malli</strong>."
+      "Malli tulee kampanjan sähköpostiksi valitsemillasi väreillä, fonteilla ja kuvilla. Se tuo mukanaan myös aiheen ja esikatselutekstin, jotka muutat kampanjasivulla; luonnoksessa se täyttää vain ne, joita et ole vielä kirjoittanut. Jos haluat valita uudelleen ennen kampanjan luomista, paina <strong>Valitse toinen malli</strong>.",
+      "Jos haluat käyttää sähköpostia uudelleen, valitse aiempi kampanja. Jos aloitat mallista, odota ennen muokkaamista, että Nessie tallentaa aiheen ja esikatselutekstin."
     ],
     "figure": {
       "alt": "Mallit-ikkuna, jossa Ruoka ja juoma on valittu alojen rivistä, ja neljä uutiskirjemallia kahvilan kuvilla.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Oma alasi</strong>: mallit näytetään tämän alan kuvilla, kunnes käytät omia.",
-      "<strong>Omat sivusi</strong>: verkkosivusi, sähköpostiosoitteesi ja somesivusi. Jokaisen mallin somekuvakkeet vievät tänne. Paina <strong>Lisää sivu</strong> jokaista varten.",
+      "<strong>Omat sivusi</strong>: verkkosivusi, sähköpostiosoitteesi ja somesivusi. Jokaisen mallin somekuvakkeet vievät tänne. Paina <strong>Lisää sivu</strong> jokaista varten. Verkkoversiossa puutteellinen osoite ei muuta tallennettua linkkiä. Voit poistaa linkin poistopainikkeella.",
       "<strong>Omat kuvasi</strong>: oma kuvasi jokaiseen paikkaan, johon mallissa on kuva, kuten pääkuvaan, banneriin tai henkilöön. Tyhjä paikka näyttää kuvan omalta alaltasi. Omat kuvasi tulevat kuvakansiosta, joten valitse se ensin kohdasta <strong>Asetukset</strong> › <strong>Kuvat</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Anna sille <strong>Nimi</strong> tiimiäsi varten, valitse, kenelle <strong>Lähetetään</strong>, ja valitse kohdasta <strong>Aloita</strong> malli, asettelu, yksi omista malleistasi tai aiempi kampanja. Paina <strong>Luo kampanja</strong>.",
       "Kampanjasivu luettelee kohdassa <strong>Tarkista ennen lähettämistä</strong>, mitä vielä tarvitaan. Valitse <strong>Lähettäjä</strong>-osoite, täytä sen vieressä lähettäjän <strong>Nimi</strong> ja kirjoita <strong>Aihe</strong> ja <strong>Esikatselun teksti</strong>. <strong>Lähetä…</strong> pysyy poissa käytöstä, kunnes nimi on täytetty.",
       "Paina <strong>Kirjoita sähköposti</strong>. Editori avautuu.",
-      "Lisää lohkoja vasemmalla olevasta listasta ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin.",
-      "Paina <strong>Lähetä testi postilaatikkooni</strong> ja lue viesti niin kuin vastaanottaja lukee sen.",
+      "Lisää lohkoja vasemmalla olevasta listasta ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin. Jos tallennus epäonnistuu, editori jää auki, jotta voit yrittää uudelleen.",
+      "Odota muutosten tallentumista ennen kuin lähetät testiviestin, lähetät uutiskirjeen tai ajoitat sen lähetyksen. Jos tallennus epäonnistuu, yritä uudelleen tai kumoa muutos. Paina <strong>Lähetä testi postilaatikkooni</strong> ja lue viesti niin kuin vastaanottaja lukee sen.",
       "Paina <strong>Lähetä…</strong>. Nessie lukee listan ja kertoo, ketkä jäävät pois ja miksi. Paina <strong>Lähetä … ihmiselle</strong> tai valitse <strong>Ajasta…</strong> ja valitse aika."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Katso, miten kampanja meni",
     "text": [
       "Avaa lähetetty kampanja. <strong>Yleiskatsaus</strong> näyttää, kuinka moni avasi, klikkasi, erosi ja kuinka moni palautui, kukin verrattuna keskiarvoosi, ensimmäiset 24 tuntia, mitkä linkit klikattiin ja miksi ihmiset lähtivät. <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hän teki, ja <strong>Näytä</strong> kaventaa listan esimerkiksi niihin, jotka eivät avanneet.",
-      "<strong>Lähetä uudelleen…</strong> lähettää kampanjan uudelleen ihmisille, jotka liittyivät listalle sen jälkeen, tai ihmisille, jotka eivät avanneet sitä. <strong>Uutiskirje</strong> › <strong>Suorituskyky</strong> vertaa kaikkia kampanjoitasi valitsemallasi jaksolla.",
-      "Laajenna vastaanottajan rivi, niin voit tarkistaa toimitustiedot tai avata yhteystietokortin.",
+      "<strong>Lähetä uudelleen…</strong> lähettää kampanjan uudelleen ihmisille, jotka liittyivät listalle sen jälkeen, tai ihmisille, jotka eivät avanneet sitä. <strong>Uutiskirje</strong> › <strong>Suorituskyky</strong> vertaa kaikkia kampanjoitasi valitsemallasi jaksolla. Ensimmäisinä näkyvät kampanjat, joissa avattiin suurin osuus toimitetuista viesteistä. Keskiarvoissa jokaisella kampanjalla, josta toimitettiin viestejä, on sama painoarvo.",
+      "Laajenna vastaanottajan rivi, niin voit tarkistaa toimitustiedot tai avata yhteystietokortin. Verkossa aiemmat tulokset katoavat heti, kun aloitat uuden haun tai muutat suodatinta.",
       "Avaa ajastettu kampanja, tarkista vastaanottajat ja lähetä itsellesi testiviesti. Avaa uusintalähetys alkuperäisestä raportista, niin näet, kuka hoitaa jatkoyhteydenotot."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Kohdassa <strong>Lisää sivustollesi</strong> paina <strong>Kopioi koodi</strong> ja liitä se verkkosivullesi tai jaa Nessien isännöimä <strong>Linkki lomakkeeseen</strong>."
     ],
     "after": [
-      "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen.",
+      "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen. Jos vahvistuslinkki vanhenee, kävijät voivat avata lomakkeen uudelleen valitsemalla sen otsikon niin kauan kuin lomake ottaa vastaan vastauksia.",
       "Laajenna estetty tilaus, niin näet eston syyn."
     ]
   },
@@ -193,7 +194,7 @@
       "Käytä <strong>Kuinka usein</strong> valitaksesi yksittäisiä ilmoituksia tai tiivistelmää. Jos haluat lähettää viestin Nessiessä, valitse <strong>Viesti lähettäjältä</strong> ja valitse henkilökohtainen avustajasi tai toinen agentti, jonka kanssa voit keskustella tässä tiimissä."
     ],
     "after": [
-      "Jos valitsemasi edustaja ei ole käytettävissä, jatka viestien lähettämistä valitsemalla saatavilla oleva edustaja. Sähköpostihälytykset odottavat yhdistetyn tiimin postilaatikkoa ja jatkuvat automaattisesti, kun sellainen on saatavilla."
+      "Jos valitsemasi agentti ei ole enää käytettävissä, valitse toinen, niin saat taas viestejä. Voit myös vaihtaa sähköpostiin tai poistaa ilmoitukset käytöstä valitsematta uutta agenttia. Sähköposti-ilmoitukset jatkuvat automaattisesti, kun tiimin yhdistetty postilaatikko on käytettävissä."
     ]
   },
   "contact": {

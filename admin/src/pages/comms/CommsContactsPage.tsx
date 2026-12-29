@@ -58,7 +58,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useCommsStages } from '../../facades/comms/overview'
 import { retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCommsTeams } from '../../facades/comms/teams'
-import { commsContactsPath, commsContactsView } from '../../layouts/admin-shell/comms-menu'
+import { commsContactsPath, commsContactsView, type CommsContactsView } from '../../layouts/admin-shell/comms-menu'
 import { useTitleRename } from '../../hooks/useTitleRename'
 import { useDebouncedSearchParam, useSearchParamPatch } from '../../hooks/useUrlParams'
 import { useConsumedIntent } from '../../navigation/intent'
@@ -80,11 +80,25 @@ const contactOf = (row: CommsContactListRow): CommsContactSummary | null => row.
  * to bring people in, and holds an import across a reload by the id in the address.
  */
 export const CommsContactsPage = () => {
+  const search = useSearchParamPatch()
+  const [params] = search
+  const view = commsContactsView(params.toString())
+  const listId = view === 'people' ? (params.get('list') ?? '') : ''
+  // Lists share one route. Keep the title draft, queued saves, Retry and dialogs
+  // with the list they were opened for, even while a write is still settling.
+  return <ContactsView key={listId} listId={listId} search={search} view={view} />
+}
+
+const ContactsView = ({ listId, search, view }: {
+  listId: string
+  search: ReturnType<typeof useSearchParamPatch>
+  view: CommsContactsView
+}) => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
   const { t: tNewsletter } = useTranslation('commsNewsletter')
   const { t: tOutreach } = useTranslation('commsOutreach')
-  const [params, patchParams] = useSearchParamPatch()
+  const [params, patchParams] = search
   const [, update] = useSearchParamPatch(PAGING)
   const {
     canAddChannel,
@@ -95,7 +109,6 @@ export const CommsContactsPage = () => {
   } = useCommsTeams()
   const authorities = useCustomerAuthorities()
   const { me } = useAuthSession()
-  const view = commsContactsView(params.toString())
   // People lists the CRM's people as well as who has written, so its teams are both kinds.
   const peopleTeams: ContactsTableTeam[] = (authorities.data?.teams ?? [])
     .filter((team) => contactTeams.some((row) => row.id === team.id)
@@ -140,7 +153,6 @@ export const CommsContactsPage = () => {
   const named = params.get('team')
   const teamId = named && (teamsLoading || teams.some((team) => team.id === named)) ? named : ''
   // A list is its members and nothing narrower: the server takes no stage, account or search with one.
-  const listId = view === 'people' ? (params.get('list') ?? '') : ''
   const openList = listId ? lists.data?.find((row) => row.id === listId) ?? null : null
   const listGone = Boolean(listId) && lists.isSuccess && !openList
   // The list on screen is renamed by pressing its name; a name the team already uses is refused there.
@@ -173,18 +185,19 @@ export const CommsContactsPage = () => {
       teamId: listId ? '' : stage ? stageTeam : teamId, view: view === 'unlinked' ? 'unlinked' : 'people' },
     view !== 'suggestions' && !noAuthority && !listGone && (!stage || Boolean(stageTeam)),
   )
-  const refreshFailed = retainCommsReadAfterError(list.query)
+  const { draft, setDraft } = useDebouncedSearchParam('q', { clear: PAGING })
+  const editingSearch = browsing && !stage && draft.trim() !== q.trim()
+  const refreshFailed = !editingSearch && retainCommsReadAfterError(list.query)
   // Who still needs a decision comes first, on People itself, where the team in view keeps a CRM —
   // answering the same search, and absent from a stage, which nobody outside the CRM is in.
   const viewTeamHasCrm = Boolean(authorities.data?.authorities.some((row) => row.teamId === (teamId || activeTeamId)))
   const sectionWanted = view === 'people' && !listId && !stage && viewTeamHasCrm
   const preview = useUnlinkedContactsPreview({ endpointId, q, teamId }, sectionWanted)
   // A refused refetch keeps React Query's last answer; the section shows none of it.
-  const previewContacts = sectionWanted && preview.isSuccess
+  const previewContacts = sectionWanted && !editingSearch && preview.isSuccess
     ? preview.data.rows.flatMap((row) => contactOf(row) ?? []) : []
   const suggested = useOpenLinkSuggestions(
     view === 'unlinked' ? list.items.flatMap((row) => contactOf(row) ?? []) : previewContacts, teamId)
-  const { draft, setDraft } = useDebouncedSearchParam('q', { clear: PAGING })
 
   const chips: Array<FilterChip<Criterion>> = []
   if (teamId && teams.length > 1) {
@@ -376,26 +389,26 @@ export const CommsContactsPage = () => {
             <div className="grid gap-0">
             <QueryState errorLabel={t('contacts.loadFailed')} loadingLabel={tComms('queue.loading')}
               query={{ ...list.query, isLoading: false,
-                isError: list.query.isError && !refreshFailed && !noAuthority && !listGone }}>
+                isError: !editingSearch && list.query.isError && !refreshFailed && !noAuthority && !listGone }}>
               {() => <ContactsTable
                 actions={rowActions}
                 empty={<PeopleEmpty canAddChannel={canAddChannel} canConfigureCrm={canConfigureCrm}
                   onAdd={() => setAdding(true)} peopleHref={commsContactsPath({ view: 'people' })} reason={emptyReason} />}
                 label={view === 'unlinked' ? t('unlinked.title') : listId ? title : t('contacts.tableLabel')}
                 lifecycleColumn={view !== 'unlinked'}
-                loading={!noAuthority && !listGone && (list.query.isLoading
+                loading={!noAuthority && !listGone && (editingSearch || list.query.isLoading
                   || (Boolean(stage) && lifecycle.isLoading) || (Boolean(listId) && lists.isLoading))}
                 note={view === 'unlinked'
                   ? (row) => row.kind === 'contact' ? <LinkSuggestionNote record={suggested.get(row.id)} /> : null
                   : undefined}
-                rows={noAuthority || listGone ? [] : list.items}
+                rows={editingSearch || noAuthority || listGone ? [] : list.items}
                 teams={teams}
               />}
             </QueryState>
             </div>
           </PageBody>
           <PageFooter>
-            {!noAuthority && !listGone && list.items.length > 0 ? (
+            {!editingSearch && !noAuthority && !listGone && list.items.length > 0 ? (
               <PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}

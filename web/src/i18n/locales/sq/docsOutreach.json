@@ -12,7 +12,7 @@
       "<strong>Klientët</strong> › <strong>Përhapja</strong> › <strong>Grupet</strong> liston çdo grup, me <strong>Grup i ri</strong> në krye.",
       "<strong>Klientët</strong> › <strong>Përhapja</strong> › <strong>Shabllonet</strong> mban fjalë që ekipi juaj i ripërdor.",
       "Hapni një listë kontaktesh nën <strong>Kontaktet</strong> dhe shtypni <strong>Shkruaj kësaj liste…</strong> për të nisur një grup për të. Në një ekran të ngushtë, është nën <strong>Më shumë</strong>.",
-      "<strong>Klientët</strong> › <strong>Kutia e daljes</strong> ndodhet mbi Kutinë hyrëse: <strong>Për shqyrtim</strong>, <strong>Programuar</strong>, <strong>Te agjenti</strong>, <strong>Dërguar</strong> dhe <strong>Nuk do të dërgohen</strong>.",
+      "<strong>Klientët</strong> › <strong>Kutia e daljes</strong> ndodhet mbi Kutinë hyrëse: <strong>Për shqyrtim</strong>, <strong>Programuar</strong>, <strong>Te agjenti</strong>, <strong>Dërguar</strong> dhe <strong>Nuk do të dërgohen</strong>. Çdo listë bosh shpjegon se cilat mesazhe do të shfaqen aty.",
       "Kur një agjent ka përgatitur mesazhe, kartela e tij në bisedën tuaj ka <strong>Shqyrto në Kutinë e daljes</strong>."
     ]
   },
@@ -30,7 +30,7 @@
     "steps": [
       "Shkoni te <strong>Klientët</strong> › <strong>Përhapja</strong> dhe shtypni <strong>Grup i ri</strong>.",
       "Jepini një <strong>Emër</strong>. Vetëm ekipi juaj e sheh.",
-      "Te <strong>Dërgo nga</strong>, zgjidhni kanalin, dhe te <strong>Te</strong>, listën e kontakteve.",
+      "Te <strong>Dërgo nga</strong>, zgjidhni kanalin, dhe te <strong>Te</strong>, listën e kontakteve. Nëse kanalet, listat ose shabllonet nuk ngarkohen, provoni përsëri në formular. Të dhënat që futët do të mbeten aty.",
       "Zgjidhni <strong>Qëllimin</strong>. <strong>Marketingu</strong> arrin vetëm personat me pëlqimin e konfirmuar për marketing. <strong>Shërbimi</strong> është për diçka që njerëzit duhet ta dinë, si një mbyllje, dhe nuk arrin kurrë kë që ka përgjigjur STOP.",
       "Zgjidhni një shabllon ose zgjidhni <strong>Shkruaj mesazhin tim</strong>. Një email ka nevojë edhe për një <strong>Subjekt</strong>. Shtoni një fushë si emri për ta personalizuar mesazhin. Një personit që i mungon një fushë e kërkuar i lihet jashtë.",
       "Shtypni <strong>Krijo draftin</strong>. Faqja e grupit hapet dhe ruan çdo ndryshim ndërsa e bëni.",
@@ -39,7 +39,8 @@
       "Shtypni <strong>Dërgo te … persona</strong>, ose <strong>Programo për … persona</strong> nëse keni zgjedhur një kohë."
     ],
     "after": [
-      "Mesazhet dalin disa në minutë, dhe mund ta lini faqen. Çdo mesazh është një bisedë e zakonshme, kështu që një përgjigje arrin në Kutinë hyrëse të Klientëve, e shënuar me grupin nga erdhi."
+      "Mesazhet dalin disa në minutë, dhe mund ta lini faqen. Çdo mesazh është një bisedë e zakonshme, kështu që një përgjigje arrin në Kutinë hyrëse të Klientëve, e shënuar me grupin nga erdhi.",
+      "Nëse dikush tjetër e ndryshon draftin, kontrolloni versionin më të fundit në aplikacionin në ueb para se të provoni sërish ta ruani ndryshimin tuaj."
     ],
     "figure": {
       "alt": "Dialogu Shqyrto dhe dërgo për një grup, me kanalin e tij, marrësit, personat që u lanë jashtë dhe një mesazh shembull në çdo gjuhë.",
@@ -57,7 +58,7 @@
   "delivery": {
     "title": "Ndiqni një grup ndërsa dërgohet",
     "text": [
-      "Hapni grupin nga <strong>Grupet</strong>. Faqja numëron çfarë u dërgua, u përgjigj, dështoi, nuk u dërgua dhe pa konfirmim, dhe <strong>Marrësit</strong> liston çdo person me atë që ndodhi. <strong>Shfaq marrësit</strong> e ngushton listën, dhe një rresht hap bisedën e atij personi.",
+      "Hapni grupin nga <strong>Grupet</strong>. Faqja numëron çfarë u dërgua, u përgjigj, dështoi, nuk u dërgua dhe pa konfirmim, dhe <strong>Marrësit</strong> liston çdo person me atë që ndodhi. <strong>Shfaq marrësit</strong> e ngushton listën, dhe një rresht hap bisedën e atij personi. Në versionin në ueb, rezultatet e mëparshme zhduken sapo nisni një kërkim të ri ose ndryshoni një filtër.",
       "Nëse mbarojnë kreditë SMS, përdorni <strong>Rimbush</strong> dhe shtypni <strong>Rifillo</strong>. Nëse dërguesi origjinal humbi qasjen, dikush që mund të dërgojë nga kanali mund të shtypë <strong>Rifillo</strong>. Faqja tregon kohën e riprovimit kur ofruesi i kërkon Nessie të ngadalësojë ose kanali është përkohësisht i padisponueshëm.",
       "Për të ndaluar një grup që po dërgohet, zgjidhni <strong>Më shumë</strong> › <strong>Ndalo dërgimin</strong>. Mesazhet që tashmë i janë dorëzuar ofruesit mund të përfundojnë ende. Për të ndaluar një grup të planifikuar para nisjes, zgjidhni <strong>Më shumë</strong> › <strong>Anulo grupin</strong>. Krijoni një grup të ri nëse dëshironi formulim tjetër."
     ]
@@ -83,10 +84,12 @@
       "Hapni një mesazh. Mesazhi vjen i pari, me kë është për dhe nga vjen. Më poshtë, <strong>Pse ky mesazh</strong> shfaq pse agjenti i zgjodhi, çfarë gjeti dhe provat.",
       "E keni mbaruar një pjesë të arsyetimit? Shtypni titullin e saj për ta palosur. Mbetet e palosur për çdo mesazh që hapni në këtë pajisje; shtypeni sërish për ta hapur.",
       "Në një email, te <strong>Nga</strong> zgjidhni një kuti postare të lidhur nga e cila keni leje të dërgoni. Ndryshoni ose shtoni adresa te <strong>Për</strong> dhe shtypni <strong>Cc</strong> për t’u dërguar kopje të tjerëve. Ndajini adresat me presje. Këtu mund të zgjidhni kutinë tuaj private të postës. Vetëm ju mund të dërgoni mesazhe prej saj. Kur kërkoni drafte, mund të jepni adresën tuaj private të emailit si adresë të dërguesit. Kur ia ktheni një draft agjentit për rishikim, adresa e zgjedhur ruhet.",
-      "Redaktoni subjektin ose tekstin nëse dëshironi. <strong>Anulo ndryshimet e mia</strong> e kthen versionin e agjentit.",
+      "Redaktoni subjektin ose tekstin nëse dëshironi. <strong>Anulo ndryshimet e mia</strong> e kthen versionin e agjentit. “Dërgo të gjitha” anashkalon draftet me ndryshime të paruajtura. Paralajmërimi zhduket kur të gjitha fushat përputhen me versionin e ruajtur.",
       "Shtypni <strong>Dërgo email</strong> ose <strong>Dërgo tekst</strong>, ose <strong>Programo…</strong> për ta dërguar më vonë. Hapet mesazhi tjetër."
     ],
     "after": [
+      "Shtyp × pranë «Ende të padërguara» për të parë sërish të gjitha skedat te Kutia dalëse.",
+      "Para se të zgjedhësh «Dërgo të gjitha», ngarko edhe mesazhet e tjera që dëshiron të përfshish. Mund të konfirmosh deri në 500 njëherësh. Nessie i anashkalon mesazhet që ndryshojnë pasi hapet dritarja e konfirmimit.",
       "Në telefon, mesazhi zë tërë ekranin, me nënshkrimin nën tekst, dhe ajo që shkruani ruhet vetvetiu. Prekni një adresë për të shfaqur <strong>Cc</strong>. Prekni tekstin për formatimin dhe bashkëngjitjet mbi tastierë. Avioni prej letre lart dërgon mesazhin; nëse nuk mund të dërgoni nga adresa e tij, ai ju ofron fillimisht adresën tuaj. Te <strong>Më shumë</strong> janë <strong>Programo…</strong>, <strong>Ktheje te agjenti…</strong>, <strong>Gjurmimi i hapjeve</strong>, <strong>Historiku i rishikimeve</strong>, <strong>Pse ky mesazh</strong> dhe <strong>Mos dërgo</strong>.",
       "Te Kutia dalëse → Të dërguara, filtroji email-et sipas rezultatit. Bisedat e kontaktit shfaqin email-et e kthyera dhe arsyen.",
       "Gjurmimi i hapjeve është aktiv si parazgjedhje. Çaktivizojeni pranë titullit të mesazhit për një email ose te cilësimet e klientëve për të gjithë ekipin. Te mesazhet e dërguara shfaqet koha kur u ngarkua imazhi. Aplikacioni i postës mund ta ngarkojë automatikisht.",

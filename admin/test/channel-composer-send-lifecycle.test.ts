@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { ApiClient } from '@nessie/client-core'
+import { CHAT_MESSAGE_MAX_CHARS, parseAgentId } from '@nessie/schemas'
 import type { ChannelRecord, ThreadMessageRecord } from '../src/lib/api-client'
 
 const fileAttachmentId = 'cab49fec-256e-4b59-8ff8-44180a0188d2'
@@ -48,8 +49,10 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
   })
   const restoreDom = installDom(dom)
   const previousFetch = globalThis.fetch
+  let uploadPending: Promise<void> | undefined
   globalThis.fetch = async (input, init) => {
     if (String(input).endsWith('/api/v1/knowledge/uploads')) {
+      await uploadPending
       return new Response(JSON.stringify({
         data: {
           createdAt: '2026-10-04T00:00:00.000Z',
@@ -84,7 +87,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     const localization = await import('../src/i18n/i18n')
     const i18n = localization.default
     await localization.initializeLocalization()
-    const { channelComposerDraftKey } = await import('../src/components/features/channels/composer-draft')
+    const { agentPanelDraftKey, channelComposerDraftKey } = await import('../src/components/features/channels/composer-draft')
     const { useChannelComposer } = await import('../src/components/features/channels/useChannelComposer')
 
     type Deferred<T> = { promise: Promise<T>; reject: (error: unknown) => void; resolve: (value: T) => void }
@@ -95,8 +98,9 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       return { promise, reject, resolve }
     }
     const calls: Array<{ body: unknown; response: Deferred<unknown> }> = []
+    const discarded: string[] = []
     const apiClient = {
-      delete: async () => undefined,
+      delete: async (path: string) => { discarded.push(path) },
       get: async (path: string) => path === '/api/v1/billing-platform/billing/capability'
         ? { scope: { organisationId: 'org', teamId: 'team', tokenVersion: 1, userId: 'user' } }
         : [],
@@ -136,12 +140,18 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       type: 'dm',
     } as ChannelRecord
     let composer: ReturnType<typeof useChannelComposer> | undefined
+    let loadedMessages: ThreadMessageRecord[] = []
+    let editorKey = draftKey
+    let canPost = true
+    let panel: { thread: string; agentId: ReturnType<typeof parseAgentId>; name: string } | undefined
     const Probe = () => {
       composer = useChannelComposer({
-        activeChannel,
-        activeThreadId: 'thread-id',
+        activeChannel: canPost ? activeChannel : null,
+        addressedAgent: panel && { id: panel.agentId, name: panel.name },
+        activeThreadId: panel?.thread ?? (editorKey === draftKey ? 'thread-id' : 'another-thread'),
         currentUserId: 'user',
-        draftKey,
+        draftKey: editorKey,
+        loadedMessages,
       })
       return h('p', null, composer.message)
     }
@@ -284,10 +294,15 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       assert.equal(fileDraft.text, 'keep this draft')
       assert.equal(fileDraft.attachments[0].attachmentId, fileAttachmentId)
       assert.equal(fileDraft.sendAttempt.clientMessageId, fileBody.clientMessageId)
+      assert.equal(fileDraft.sendAttempt.preserveDraftText, true)
+      assert.equal('preserveDraftText' in fileBody, false)
       calls[5]?.response.reject(new TypeError('offline'))
       await act(async () => { await fileSend })
       assert.equal(composer?.hasUnresolvedAttempt, true)
 
+      await act(async () => root.render(null))
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
       let fileRetry!: Promise<void>
       await act(async () => { fileRetry = composer!.sendText('ignored file retry editor') })
       await settle(act)
@@ -297,6 +312,22 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
         pendingAgentInvites: [],
       })
       await act(async () => { await fileRetry })
+      assert.equal(composer?.message, 'keep this draft')
+      const unsent = { attachments: [], text: 'keep this draft' }
+      assert.deepEqual(JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null'), unsent)
+
+      // A reload can also settle the same file from the author's message history.
+      await act(async () => root.render(null))
+      dom.window.localStorage.setItem(draftKey, JSON.stringify(fileDraft))
+      loadedMessages = [{ ...acceptedMessage('file-message', fileBody.content as string),
+        clientMessageId: fileDraft.sendAttempt.clientMessageId, attachmentCount: 1 }]
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      assert.equal(composer?.message, unsent.text)
+      assert.deepEqual(JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null'), unsent)
+      assert.equal(calls.length, 7, 'history confirmation needs no additional post')
+      loadedMessages = []
 
       // An older unresolved send keeps its frozen intent even though forms
       // no longer offer this field. A retry cannot silently change admission.
@@ -318,6 +349,134 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       })
       await act(async () => { await legacyRetry })
       assert.equal(dom.window.localStorage.getItem(draftKey), null)
+
+      // Sending an over-limit editor value itself leaves no separate text behind.
+      const tooLong = 'x'.repeat(CHAT_MESSAGE_MAX_CHARS + 1)
+      await act(async () => composer!.setMessage(tooLong))
+      await act(async () => { await composer!.sendText(tooLong) })
+      assert.equal(composer?.oversizePaste, tooLong)
+      assert.equal(composer?.oversizeDialog.existingLength, 0)
+      const shortened = tooLong.slice(0, CHAT_MESSAGE_MAX_CHARS)
+      await act(async () => composer!.oversizeDialog.onInsertTrimmed(shortened))
+      assert.equal(composer?.message, shortened)
+      assert.equal(composer?.oversizeDialog.open, false)
+      assert.equal(calls.length, 8, 'shortening a draft does not send it')
+      await act(async () => composer!.setMessage(tooLong))
+      await act(async () => { await composer!.sendText(tooLong) })
+      let typedFile!: Promise<void>
+      await act(async () => { typedFile = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      calls[8]!.response.resolve({
+        message: acceptedMessage('typed-file', 'Shared file: pasted-text.txt'), pendingAgentInvites: [],
+      })
+      await act(async () => { await typedFile })
+      assert.equal(composer?.message, '')
+      assert.equal(dom.window.localStorage.getItem(draftKey), null)
+
+      // Cancel during upload, reopen with the same paste, then change the
+      // conversation before either response arrives. Neither may post.
+      const first = deferred<void>()
+      uploadPending = first.promise
+      await act(async () => composer!.setMessage('original editor'))
+      await act(async () => composer!.setOversizePaste(tooLong))
+      assert.equal(composer?.oversizeDialog.existingLength, 'original editor'.length)
+      let cancelled!: Promise<void>
+      await act(async () => { cancelled = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      await act(async () => composer!.setOversizePaste(null))
+      assert.equal(composer?.isSendPending, false)
+      const second = deferred<void>()
+      uploadPending = second.promise
+      await act(async () => composer!.setOversizePaste(tooLong))
+      let switched!: Promise<void>
+      await act(async () => { switched = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      await act(async () => { first.resolve() })
+      await settle(act)
+      assert.equal(calls.length, 9)
+      await cancelled
+      assert.equal(composer?.isSendPending, true, 'the old response cannot release the second upload')
+      assert.equal(composer?.oversizePaste, tooLong)
+      editorKey = channelComposerDraftKey('another-thread')!
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.isSendPending, false)
+      await act(async () => composer!.setMessage('another editor'))
+      await act(async () => { second.resolve() })
+      await settle(act)
+      assert.equal(calls.length, 9)
+      await switched
+      assert.equal(composer?.message, 'another editor')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      assert.deepEqual(discarded, Array(2).fill(`/api/attachments/${fileAttachmentId}`))
+      editorKey = draftKey
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.message, 'original editor')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+
+      // Losing access during an upload retires it even if access returns before it finishes.
+      const delayed = deferred<void>()
+      uploadPending = delayed.promise
+      await act(async () => composer!.setAlsoSendToChannel(true))
+      await act(async () => composer!.setOversizePaste(tooLong))
+      let revoked!: Promise<void>
+      await act(async () => { revoked = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      assert.equal(composer?.isSendPending, true)
+      for (canPost of [false, true]) {
+        await act(async () => root.render(wrapper(h(Probe))))
+        await settle(act)
+        assert.equal(composer?.oversizeDialog.open, false)
+        assert.equal(composer?.isSendPending, false)
+      }
+      await act(async () => { delayed.resolve(); await revoked })
+      assert.equal(calls.length, 9)
+      assert.deepEqual(discarded, Array(3).fill(`/api/attachments/${fileAttachmentId}`))
+      assert.equal(composer?.message, 'original editor')
+      assert.equal(composer?.alsoSendToChannel, true)
+
+      // A room and two agent panels are different editors even in the same thread.
+      const ada = parseAgentId('10000000-0000-4000-8000-000000000001')
+      const bo = parseAgentId('10000000-0000-4000-8000-000000000002')
+      const openPanel = async (thread: string, agentId: typeof ada) => {
+        panel = { thread, agentId, name: agentId === ada ? 'Ada' : 'Bo' }
+        editorKey = agentPanelDraftKey(thread, agentId)!
+        await act(async () => root.render(wrapper(h(Probe, { key: editorKey }))))
+        await settle(act)
+      }
+      await openPanel('thread-id', ada)
+      assert.equal(composer?.message, '')
+      let addressed!: Promise<void>
+      await act(async () => { addressed = composer!.sendText('Review this') })
+      await settle(act)
+      const original = calls.at(-1)!
+      const body = original.body as Record<string, unknown>
+      assert.equal(body.content, '@Ada Review this')
+      assert.deepEqual(body.channelMentionUserIds, [])
+      assert.deepEqual(body.agentMentions, [{ type: 'agent', agentId: ada }])
+      original.response.reject(new TypeError('offline'))
+      await act(async () => { await addressed })
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      await openPanel('thread-id', bo)
+      assert.equal(composer?.message, '')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      await act(async () => composer!.setMessage('For Bo only'))
+      await openPanel('another-thread', ada)
+      assert.equal(composer?.message, '')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      await openPanel('thread-id', ada)
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      await act(async () => { addressed = composer!.sendText('retry') })
+      await settle(act)
+      const replay = calls.at(-1)!
+      assert.notEqual(replay, original)
+      assert.deepEqual(replay.body, original.body)
+      replay.response.resolve({ message: acceptedMessage('ada', '@Ada Review this'), pendingAgentInvites: [] })
+      await act(async () => { await addressed })
+      await openPanel('thread-id', bo)
+      assert.equal(composer?.message, 'For Bo only')
+      assert.equal(JSON.parse(dom.window.localStorage.getItem(draftKey)!).text, 'original editor')
     } finally {
       for (const call of calls) {
         call.response.resolve({ message: acceptedMessage('cleanup', 'cleanup'), pendingAgentInvites: [] })

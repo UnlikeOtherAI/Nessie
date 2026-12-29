@@ -14,8 +14,8 @@
   "connectService": {
     "title": "Yhdistä palvelu Appsissa",
     "steps": [
-      "Haku on sovellussivun yläreunassa. Avaa <strong>Apps › Julkinen kauppa</strong> ja etsi palvelu. Jos luotettava palveluntarjoaja on toimittanut MCP-etäosoitteen, valitse <strong>Lisää mukautettu sovellus</strong>, liitä HTTPS-URL-osoite <strong>Sovelluksen osoitteeseen</strong> ja valitse <strong>Lisää sovellus</strong>.",
-      "Valitse sovellustiedoista <strong>Yhdistä puolestasi</strong>, jos haluat käyttää sitä omissa keskusteluissasi. Jos sovellus tarjoaa <strong>Yhdistä projektille tai kanavalle</strong>, valitse se määrittääksesi yhteyden kyseiselle projektille tai kanavalle.",
+      "Haku on sovellussivun yläreunassa. Avaa <strong>Apps › Julkinen kauppa</strong> ja etsi palvelu. Jos luotettava palveluntarjoaja on toimittanut MCP-etäosoitteen, valitse <strong>Lisää mukautettu sovellus</strong>, liitä HTTPS-URL-osoite <strong>Sovelluksen osoitteeseen</strong> ja valitse <strong>Lisää sovellus</strong>. Jos sovellus ei avaudu, lataa sen tiedot uudelleen valitsemalla <strong>Yritä uudelleen</strong>. Tiliä ei yhdistetä.",
+      "Valitse sovellustiedoista <strong>Yhdistä puolestasi</strong>, jos haluat käyttää sitä omissa keskusteluissasi. Jos sovellus tarjoaa <strong>Yhdistä projektille tai kanavalle</strong>, valitse se määrittääksesi yhteyden kyseiselle projektille tai kanavalle. Valitse projektitaulu, jonka lähteenä haluat käyttää sovellusta. Jos luettelo ei lataudu, valitse <strong>Yritä uudelleen</strong>.",
       "Tarkista yhteys ja viimeistele palveluntarjoajan kirjautuminen. Jos sovellus pyytää avainta, valitse <strong>Lisää avain</strong> ja kirjoita se kohtaan <strong>API-avain tai -tunnus</strong>. Nessie tallentaa sen salattuna eikä näytä sitä uudelleen.",
       "Jos kyseessä on projekti- tai kanavayhteys, valitse <strong>Agents with access</strong> -toiminnolla, mitkä edustajat voivat käyttää sitä."
     ]
@@ -23,9 +23,12 @@
   "reconnectService": {
     "title": "Korjaa palvelu tai katkaise yhteys",
     "items": [
+      "Avaa mukautetussa sovelluksessa <strong>Hallitse → Yhteystapa</strong>. Nessie tallentaa viimeisimmän valintasi. Jos lataus tai tallennus epäonnistuu, valitse <strong>Yritä uudelleen</strong>.",
       "Jos palveluntarjoajan ikkuna oli estetty, valitse yhteysvalintaikkunassa <strong>Avaa kirjautuminen ↗</strong>. Kirjaudu sisään tilillä, jonka aiot yhdistää.",
       "Jos yhteys ilmoittaa <strong>Tarvitsee yhteyden uudelleen</strong>, avaa se sovellussivulla ja valitse <strong>Yhdistä uudelleen</strong>. Viimeistele palveluntarjoajan kirjautuminen tai anna uusi avain pyydettäessä.",
-      "Jos haluat lopettaa tilin käytön tulevaisuudessa sovelluksen kautta, avaa yhteys ja valitse <strong>Katkaise yhteys</strong>."
+      "Jos keskustelun yhteyskortti ei päivity, tarkista tila valitsemalla <strong>Yritä uudelleen</strong>. Avainta ei lähetetä eikä rutiineja jatketa toistamiseen.",
+      "Jos haluat lopettaa tilin käytön tulevaisuudessa sovelluksen kautta, avaa yhteys ja valitse <strong>Katkaise yhteys</strong>.",
+      "Tarkista luettelo ennen kuin vahvistat valinnan <strong>Poista kaikki tilit</strong>. Jos luettelo muuttuu, vahvistusikkuna sulkeutuu. Tarkista ennen uutta yritystä, mitkä tilit ovat vielä yhteydessä."
     ]
   },
   "outbound": {
@@ -89,9 +92,9 @@
     "supported": {
       "heading": "Kaikki sovellukset, joita Nessie tukee",
       "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä.",
-      "audience": "Kun yhdistät sovelluksen, valitse, ketkä voivat käyttää tiliä. Mukautetulla valinnalla voit lisätä henkilöitä, projekteja tai kaikki projektit. Voit muuttaa käyttöoikeuksia myöhemmin sovelluksen tilivälilehdellä.",
+      "audience": "Kun yhdistät sovelluksen, valitse, ketkä voivat käyttää tiliä. Mukautetulla valinnalla voit lisätä henkilöitä, projekteja tai kaikki projektit. Voit muuttaa käyttöoikeuksia myöhemmin sovelluksen tilivälilehdellä. Voit valita toisen projektin tai kanavan käyttöoikeusvalintojen alla olevasta luettelosta.",
       "accounts": "Mikä tahansa sovellus voi sisältää niin monta yhdistettyä tiliä kuin tarvitset, myös saman yleisön sisällä. Anna yhdistäessäsi valinnainen tilin nimi — esimerkiksi Testi tai Tuotanto — tai muokkaa sitä myöhemmin kohdasta Muokkaa yleisöä. Odoon, Google Analyticsin, Stripen ja Fermentean kohdalla jokaisella tilillä on lisäksi <strong>Accounts</strong>-kohdassa kytkin <strong>Basic tools</strong> ja <strong>Full toolset</strong>: Basic antaa agenteille arkipäivän työkalut ja Full lisää kaikki palvelun dokumentoimat toiminnot.",
-      "required": "Jokainen jäsen yhdistää henkilökohtaisen tilinsä jokaiseen vaadittuun sovellukseen. Tiimin ylläpitäjät voivat vaatia sovelluksen tiimille. Organisaation ylläpitäjät voivat vaatia sen myös organisaatiolle tai projektille. Kirjautuessa tai päivityksen jälkeen valitse Yhdistä kunkin vaaditun sovelluksen vierestä. Pienemmät järjestysnumerot näkyvät ensin. Katso <connections>Yhteydet</connections>, mitä kukin yhdistää ja mistä."
+      "required": "Jokainen jäsen yhdistää henkilökohtaisen tilinsä jokaiseen vaadittuun sovellukseen. Tiimin ylläpitäjät voivat vaatia sovelluksen tiimille. Organisaation ylläpitäjät voivat vaatia sen myös organisaatiolle tai projektille. Kirjautuessa tai päivityksen jälkeen valitse Yhdistä kunkin vaaditun sovelluksen vierestä. Pienemmät järjestysnumerot näkyvät ensin. Katso <connections>Yhteydet</connections>, mitä kukin yhdistää ja mistä. Jos sovellus ei avaudu, valitse Yritä uudelleen. Sovelluksen tiedot ladataan yhdistämättä tiliä."
     },
     "odoo": {
       "heading": "Odoo",
@@ -608,7 +611,7 @@
     ],
     "steps": [
       "Avaa <strong>Apps</strong> ja valitse <strong>Lisää oma sovellus</strong>.",
-      "Liitä turvallinen osoite kenttään <strong>Sovelluksen osoite</strong>, anna halutessasi <strong>Nimi</strong> ja valitse <strong>Lisää sovellus</strong>.",
+      "Liitä turvallinen osoite kenttään <strong>Sovelluksen osoite</strong>, anna halutessasi <strong>Nimi</strong> ja valitse <strong>Lisää sovellus</strong>. Jos Nessie hylkää osoitteen, liitä sovelluksen tarjoajalta saamasi HTTPS-osoite kokonaisuudessaan. Kirjoittamasi nimi säilyy lomakkeella.",
       "Nessie tarkistaa, miten sovellus yhdistyy, ja näyttää kirjautumistiedot ennen kuin tili luodaan.",
       "Valitse <strong>Connect for you</strong> tai <strong>Yhdistä projektia tai kanavaa varten</strong>, jos haluat asettaa sovelluksen yhteiselle yleisölle, ja viimeistele kirjautuminen."
     ],

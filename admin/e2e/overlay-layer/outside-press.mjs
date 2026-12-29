@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 
 const evidence = resolve(process.env.POPOVER_EVIDENCE_DIR ?? resolve(homedir(), '.nessie/testing/popover-dismiss'))
 const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_POPOVER_DISMISS_E2E_FIXTURE: '1' } })
@@ -16,6 +17,7 @@ try {
     const context = await browser.newContext({ hasTouch: touch, viewport: { width: touch ? 390 : 1280, height: 900 } })
     await context.route('**/api/**', (route) => route.fulfill({ status: 401, json: { error: { message: 'Signed out fixture' } } }))
     const page = await context.newPage()
+    await markFixtureStorage(page)
     const errors = []
     page.on('response', async (response) => {
       if (response.status() >= 500) {
@@ -40,6 +42,7 @@ try {
     }
     await page.goto(ADMIN_URL + '/e2e/overlay-layer/outside-press.html')
     await page.locator('[data-ready="true"]').waitFor()
+    await checkFixtureStorage(page)
 
     await press(button('Recent channels'))
     await page.locator('.admin-topbar-menu').waitFor()

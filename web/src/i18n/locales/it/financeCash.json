@@ -114,8 +114,8 @@
     "title": "Archivia una ricevuta e registra la spesa",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Ricevute</strong> e scegli <strong>Aggiungi giustificativo</strong>.",
-      "Allega il <strong>File originale</strong> con <strong>Scegli file</strong>: XML, PDF, JPEG o PNG, fino a 10 MiB. Dal telefono puoi usare <strong>Fotografa la ricevuta</strong>. Controlla che data e totale siano leggibili.",
-      "Se vuoi, scegli <strong>Leggi i dati della ricevuta</strong> per compilare esercente, data, valuta, totale e IVA stampata. Usa il modello del tuo team, può comportare dei costi e non funziona per gli XML. Controlla ogni valore.",
+      "Allega il <strong>File originale</strong> con <strong>Scegli file</strong>: XML, PDF, JPEG o PNG, fino a 10 MiB. Dal telefono puoi usare <strong>Fotografa la ricevuta</strong>. Controlla che data e totale siano leggibili. Dopo che hai scelto un file o scattato una foto, l’app web chiede conferma prima di scartare le modifiche, anche se non hai ancora scritto nulla.",
+      "Se vuoi, scegli <strong>Leggi i dati della ricevuta</strong> per compilare esercente, data, valuta, totale e IVA stampata. Usa il modello del tuo team, può comportare dei costi e non funziona per gli XML. Controlla ogni valore. Se la scansione rileva una valuta diversa da quella scelta, inserisci a mano il totale e l’IVA.",
       "Inserisci <strong>Descrizione</strong>, <strong>Data</strong>, <strong>Valuta</strong> e <strong>Importo</strong> indicati sulla ricevuta, più l’eventuale <strong>Fornitore salvato</strong> e altri dettagli, poi salva. Se il file è già archiviato, scegli <strong>Apri la ricevuta conservata</strong>.",
       "Apri la ricevuta salvata e scegli <strong>Registra spesa</strong>. Seleziona un <strong>Account</strong> nella valuta della ricevuta e la <strong>Data di pagamento</strong>. La spesa viene registrata e la ricevuta passa in <strong>Registrato</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong> e, in <strong>Ricevute</strong>, scegli <strong>Aggiungi giustificativo</strong>.",
-      "Allega il file e compila i dettagli. Sotto <strong>Chi ha pagato?</strong> scegli <strong>Ho pagato di tasca mia</strong> oppure <strong>L’azienda (carta o conto)</strong>.",
+      "Allega il file e compila i dettagli. Sotto <strong>Chi ha pagato?</strong> scegli <strong>Ho pagato di tasca mia</strong> oppure <strong>L’azienda (carta o conto)</strong>. Se la scansione rileva una valuta diversa da quella scelta, inserisci a mano il totale e l’IVA.",
       "Scegli <strong>Invia alla contabilità</strong>. La ricevuta mostra <strong>Inviata alla contabilità</strong>, poi <strong>Accettata</strong> oppure <strong>Restituita per correzione</strong>.",
       "Se viene restituita, correggila e scegli di nuovo <strong>Invia alla contabilità</strong>. <strong>Invii precedenti</strong> mostra i dati di prima e il motivo. Il file originale resta allegato."
     ],
@@ -176,7 +176,7 @@
     "title": "Verifica se un salvataggio non confermato è andato a buon fine",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Chiusura mensile</strong> e scegli <strong>Cerca un’operazione finanziaria</strong>.",
-      "Inserisci la <strong>Chiave dell’operazione</strong>, oppure scegli una delle chiavi elencate dei salvataggi non confermati.",
+      "Inserisci la <strong>Chiave dell’operazione</strong>, oppure scegli una delle chiavi elencate dei salvataggi non confermati. Quando apri il link a un’altra operazione, il suo risultato sostituisce quello precedente.",
       "Scegli <strong>Cerca registrazioni</strong>. Finanze mostra quando è stata registrata, con <strong>Apri scheda</strong>, oppure indica che l’operazione non è disponibile."
     ],
     "after": [

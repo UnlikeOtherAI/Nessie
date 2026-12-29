@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Restore the workbook and document preview checks",
+  "changes": [
+    "The sample workbook now supplies the space details that Documents reads when it opens. The preview check looks for worksheet data in Excel uploads.",
+    "The audio and document samples return an empty space lookup in the format the viewer expects."
+  ]
+}

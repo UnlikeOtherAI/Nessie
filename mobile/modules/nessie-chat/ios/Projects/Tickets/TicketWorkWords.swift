@@ -41,7 +41,8 @@ enum TicketWorkWords {
 
   /// "CTO · working · started 14:05"
   static func headline(_ record: ChatValue) -> String {
-    ticketsText(ui + "headline", [
+    let goalOwnsStatus = record["goalEnabled"].yes && record["status"].text == "active"
+    return ticketsText(ui + (goalOwnsStatus ? "goalHeadline" : "headline"), [
       "agent": record["agent"]["name"].text, "status": status(record["status"].text),
       "time": ticketClock(record["startedAt"].text),
     ])

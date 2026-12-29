@@ -34,11 +34,11 @@
     "steps": [
       "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více firem, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
       "Pokud zatím nic uloženo není, můžete zvolit <strong>Předvyplnit z obchodního subjektu</strong> a začít od záznamu subjektu.",
-      "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, registrace a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
+      "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, čísla firemních a daňových registrací a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
       "Pod <strong>Daně a pravidla</strong> zkontrolujte zemi, zvolte měnu a zapište registraci DPH s daty, po která platí. Zadávejte jen data, která umíte doložit. Neznámé datum konce a žádné datum konce jsou dvě různé odpovědi.",
-      "Pod <strong>Vzhled a logo</strong> nahrajte logo ve formátu PNG nebo JPEG do 2 MiB, s délkou strany od 16 do 4 096 pixelů. Zvolte jeho umístění a velikost, <strong>Šablonu faktury</strong> (<strong>Klasický</strong>, <strong>Moderní</strong>, <strong>Minimální</strong> nebo <strong>Pro vedení</strong>), formát papíru, barvu zdůraznění, jazyk faktury a sloupce, které se mají zobrazit.",
+      "Pod <strong>Vzhled a logo</strong> nahrajte logo ve formátu PNG nebo JPEG do 2 MiB, s délkou strany od 16 do 4 096 pixelů. Zvolte jeho umístění a velikost, <strong>Šablonu faktury</strong> (<strong>Klasický</strong>, <strong>Moderní</strong>, <strong>Minimální</strong> nebo <strong>Pro vedení</strong>), formát papíru, barvu zdůraznění, jazyk faktury a sloupce, které se mají zobrazit. Pokud se náhled loga nenačte, zkuste to znovu. Soubor nemusíte znovu nahrávat a faktura se nezmění.",
       "Pod <strong>Bankovní a platební údaje</strong> zadejte účet, platební pokyny, výchozí počet dní splatnosti a výchozí platební podmínky.",
-      "Chcete-li zkontrolovat rozvržení, zvolte <strong>Stáhnout ukázkové PDF</strong>, pak <strong>Uložit údaje vystavovatele</strong>.",
+      "Chcete-li zkontrolovat rozvržení, zvolte <strong>Stáhnout ukázkové PDF</strong>, pak <strong>Uložit údaje vystavovatele</strong>. V posledních žádostech na tomto zařízení uvidíte výsledek, i když jste nevyplnili obchodní název.",
       "Pod <strong>Číslování</strong> zvolte typ dokladu, předponu složenou z písmen A až Z, číslic 0 až 9, znaků / nebo -, a první nepoužité číslo. Zvolte <strong>Vytvořit číselnou řadu</strong>. Faktury a dobropisy potřebují oddělené řady."
     ],
     "after": [
@@ -64,7 +64,7 @@
     "title": "Napište koncept faktury",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Faktury</strong> a zvolte <strong>Nová faktura</strong>. Stejné tlačítko je na přehledu Financí. Výchozí hodnoty vystavitele mohou doplnit měnu, datum vystavení, datum splatnosti a platební podmínky.",
-      "Pod <strong>Strany</strong> zvolte <strong>Vybrat odběratele</strong>. Přidejte plátce, pokud platí někdo jiný, a kontakt pro doručení, pokud budete PDF posílat e-mailem. Kontakt pro doručení potřebuje e-mailovou adresu.",
+      "Pod <strong>Strany</strong> zvolte <strong>Vybrat odběratele</strong>. Přidejte plátce, pokud platí někdo jiný, a kontakt pro doručení, pokud budete PDF posílat e-mailem. Kontakt pro doručení potřebuje e-mailovou adresu. Pokud platnost stránky výsledků vyprší, volbou <strong>Zkusit znovu</strong> se vrátíte na první stránku. Pokud klient není dostupný, vyberte ve stejném okně jiného.",
       "Pro jméno na dokumentu je zadejte, nebo zvolte <strong>Zkopírovat aktuální jméno do konceptu</strong>.",
       "V <strong>Dokument</strong> zkontrolujte měnu, zamýšlená data vystavení a splatnosti, platební podmínky a údaje vystavitele.",
       "V <strong>Čáry</strong> zvolte <strong>Přidat položku</strong>. U každé položky zadejte popis, množství, jednotkovou cenu, slevu (0, pokud žádná není) a výpočet daně: <strong>Bez výpočtu daně</strong>, <strong>Daň přičtená k základu</strong> nebo <strong>Daň zahrnutá v ceně</strong>.",

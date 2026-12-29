@@ -9,15 +9,29 @@ struct ChannelsTreeHost: Hashable {
 }
 
 /// Ongoing and the chats each page on their own.
-struct ChannelsTreeHalf {
+struct ChannelsTreeHalf: Equatable {
   var rows: [ChatValue] = []
   var cursor: String?
   var depth = 0
   var loading = false
   var failed = false
+  var retryMore = false
   var pending: Bool { depth == 0 && !failed }
   /// Failed before it ever answered, so what it holds is unknown.
   var unknown: Bool { depth == 0 && failed }
+
+  func afterFailure(_ error: Error, appending: Bool) -> ChannelsTreeHalf {
+    if let status = (error as? ChatFailure)?.status, [401, 403, 404].contains(status) {
+      return ChannelsTreeHalf(failed: true)
+    }
+    var retained = self
+    retained.failed = true
+    retained.loading = false
+    retained.retryMore = appending || retryMore
+    return retained
+  }
+
+  var retryRefresh: Bool { failed && !retryMore }
 }
 
 struct ChannelsTreeBranch {
@@ -34,8 +48,12 @@ struct ChannelsTreeBranch {
   var startFailed = false
 
   private var standingOngoing: Bool { standing.map { !$0["source"]["kind"].text.isEmpty } == true }
-  var chatRows: [ChatValue] { (standing.map { standingOngoing ? [] : [$0] } ?? []) + chats.rows }
-  var ongoingRows: [ChatValue] { (standingOngoing ? standing.map { [$0] } ?? [] : []) + ongoing.rows }
+  var chatRows: [ChatValue] {
+    chats.unknown ? [] : (standing.map { standingOngoing ? [] : [$0] } ?? []) + chats.rows
+  }
+  var ongoingRows: [ChatValue] {
+    ongoing.unknown ? [] : (standingOngoing ? standing.map { [$0] } ?? [] : []) + ongoing.rows
+  }
 
   /// Those active within two days, never fewer than three rows nor more than fifteen.
   var chatLimit: Int {
@@ -183,10 +201,12 @@ enum ChannelsHomeTree {
     }
 
     /// A half still loading, or failed, says so where its rows would be.
-    private mutating func status(_ key: String, _ half: ChannelsTreeHalf, nothingYet: Bool) {
+    private mutating func status(
+      _ key: String, _ half: ChannelsTreeHalf, nothingYet: Bool, more: ChannelsTreeCommand
+    ) {
       if half.failed && !nothingYet {
         add(key + ":failed", kind: "error", title: channelsTreeText("agentTree.loadFailed"),
-          action: .tree(.retry(agent: host.agentID)), actionLabel: L("Try again"))
+          action: .tree(half.retryMore ? more : .retry(agent: host.agentID)), actionLabel: L("Try again"))
       }
       if half.pending { add(key + ":loading", kind: "note", title: L("Loading…")) }
     }
@@ -209,21 +229,22 @@ enum ChannelsHomeTree {
       }
       let nothingYet = branch.nothingYet
       if nothingYet { add("empty", kind: "note", title: L("No conversations yet")) }
-      status("ongoing", branch.ongoing, nothingYet: nothingYet)
+      status("ongoing", branch.ongoing, nothingYet: nothingYet, more: .showMore(agent: host.agentID))
       let ongoing = branch.shownOngoing(active: thread)
-      if !ongoing.isEmpty {
+      if !ongoing.isEmpty || branch.ongoing.cursor != nil {
         add("ongoing", kind: "heading", title: L("Ongoing"))
         for record in ongoing { conversation(record, ongoing: true, thread: thread) }
-        if branch.ongoing.cursor != nil || (!branch.ongoingExpanded && branch.ongoingRows.count > ongoing.count) {
+        if !branch.ongoing.retryMore
+          && (branch.ongoing.cursor != nil || (!branch.ongoingExpanded && branch.ongoingRows.count > ongoing.count)) {
           let loading = branch.ongoing.loading
           add("ongoing-more", title: L(loading ? "Loading…" : "Show more"),
             action: .tree(.showMore(agent: host.agentID)), disabled: loading)
         }
         if !branch.shownChats.isEmpty || branch.chats.pending { add("chats", kind: "heading", title: L("Chats")) }
       }
-      status("chats", branch.chats, nothingYet: nothingYet)
+      status("chats", branch.chats, nothingYet: nothingYet, more: .loadMore(agent: host.agentID))
       for record in branch.shownChats { conversation(record, ongoing: false, thread: thread) }
-      if branch.moreChats {
+      if branch.moreChats && !branch.chats.retryMore {
         let loading = branch.chats.loading
         add("more", title: L(loading ? "Loading…" : "Load more"), action: .tree(.loadMore(agent: host.agentID)),
           actionLabel: loading ? nil : channelsTreeText("agentTree.loadMoreWith", name: host.name),

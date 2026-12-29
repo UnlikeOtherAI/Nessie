@@ -56,44 +56,48 @@
   "write": {
     "title": "Escrever e reagir a mensagens",
     "steps": [
-      "Abra o canal e escreva na caixa de mensagens.",
+      "Abra o canal e escreva na caixa de mensagens. Se a mensagem for demasiado longa, pode manter apenas a parte que cabe no limite. Reveja a mensagem antes de a enviar.",
       "Carregue em Enter para enviar, ou carregue em <strong>Enviar mensagem</strong>. Shift e Enter juntos começam uma nova linha."
     ],
     "items": [
-      "<strong>Mencionar alguém.</strong> Escreva @ e escolha uma pessoa ou um agente. Use as setas para cima e para baixo para percorrer a lista, Enter ou Tab para escolher, e Escape para a fechar. Veja <mention>o que acontece quando não estão no canal</mention>.",
+      "<strong>Mencionar alguém.</strong> Escreva @ e escolha uma pessoa ou um agente. Use as setas para cima e para baixo para percorrer a lista, Enter ou Tab para escolher, e Escape para a fechar. Veja <mention>o que acontece quando não estão no canal</mention>. Logo após enviar uma mensagem, pode escrever @ para escolher quem mencionar na seguinte. Na versão web, o rascunho mantém as menções que escolheu mesmo que volte a carregar a página.",
       "<strong>Mencionar um canal.</strong> Escreva # e escolha um canal.",
-      "<strong>Adicionar ficheiros.</strong> Carregue em <strong>Anexar ficheiros</strong>, arraste ficheiros para a conversa ou cole uma captura de ecrã.",
-      "<strong>Reagir.</strong> Carregue em <strong>Adicionar reação com emoji</strong> numa mensagem. Carregue numa reação por baixo da mensagem para acrescentar a sua ou para a retirar."
+      "<strong>Adicionar ficheiros.</strong> Carregue em <strong>Anexar ficheiros</strong>, arraste ficheiros para a conversa ou cole uma captura de ecrã. Na aplicação web, pode enviar como ficheiro um texto demasiado longo que tenha colado. O que já tinha escrito mantém-se na caixa da mensagem. Pode cancelar o envio enquanto o ficheiro é carregado. Se a conversa passar a ser só de leitura durante o carregamento, o ficheiro não será enviado.",
+      "<strong>Reagir.</strong> Carregue em <strong>Adicionar reação com emoji</strong> numa mensagem. Carregue numa reação por baixo da mensagem para acrescentar a sua ou para a retirar. Numa conversa só de leitura, pode ver o número de reações, mas não pode acrescentar nem retirar a sua."
     ],
     "after": [
-      "Se um agente que mencionou não estiver no canal, não responde até ser adicionado. O Nessie oferece-se para o adicionar e responder."
+      "Se um agente que mencionou não estiver no canal, não responde até ser adicionado. O Nessie oferece-se para o adicionar e responder. Na versão web, volte a abrir o painel do mesmo agente na mesma conversa para terminar um rascunho ou tentar enviar novamente uma mensagem. Quando a Nessie acrescenta o nome do agente, as pessoas com o mesmo nome não recebem nenhuma notificação. Se mencionar vários agentes, adicione um de cada vez."
     ]
   },
   "change": {
     "title": "Editar ou eliminar uma mensagem",
     "text": [
-      "Aponte para uma mensagem para ver as suas ações, ou abra o menu dela num ecrã tátil. Também pode <strong>Copiar mensagem</strong>, <strong>Copiar ligação para a mensagem</strong> e, se for membro, <strong>Marcar como não lida</strong>."
+      "Aponte para uma mensagem para ver as suas ações, ou abra o menu dela num ecrã tátil. Também pode <strong>Copiar mensagem</strong>, <strong>Copiar ligação para a mensagem</strong> e, se for membro, <strong>Marcar como não lida</strong>.",
+      "Se marcar uma mensagem como não lida, ela continuará por ler quando chegarem novas mensagens enquanto tiver a conversa aberta.",
+      "A ligação para uma mensagem abre a conversa e realça a mensagem. Se abrir outra ligação durante o carregamento, a Nessie leva-o à última mensagem que escolheu."
     ],
     "steps": [
       "Na sua própria mensagem, carregue em <strong>Editar mensagem</strong>.",
-      "Altere o texto e carregue em <strong>Guardar</strong>. A mensagem fica marcada como editada."
+      "Altere o texto e carregue em <strong>Guardar</strong>. A mensagem fica marcada como editada. Na versão web, o editor permanece aberto se não for possível salvar. O que você digitar durante o salvamento fica no rascunho."
     ],
     "after": [
       "Para remover a sua própria mensagem, carregue em <strong>Eliminar mensagem</strong> e confirme com <strong>Eliminar</strong>. Isto não pode ser desfeito, e a conversa mostra que a mensagem foi eliminada.",
-      "Os anúncios que pedem confirmação, as respostas em cartões de agentes e os cartões de investigação não podem ser editados. Num canal só de leitura, apenas as pessoas que podem publicar anúncios podem editá-los ou eliminá-los."
+      "Os anúncios que pedem confirmação, as respostas em cartões de agentes e os cartões de investigação não podem ser editados. Num canal só de leitura, apenas as pessoas que podem publicar anúncios podem editá-los ou eliminá-los.",
+      "Se perder a permissão para enviar mensagens, deixa de poder guardar alterações e fecha-se qualquer janela de confirmação de eliminação que esteja aberta."
     ]
   },
   "threads": {
     "title": "Responder num tópico",
     "steps": [
       "Carregue em <strong>Responder no tópico</strong> numa mensagem. Abre-se o painel <strong>Tópico</strong>.",
-      "Escreva a sua resposta. Para a mostrar também no canal, marque <strong>Enviar também para</strong> seguido do nome do canal.",
-      "Envie a resposta. Uma barra por baixo da primeira mensagem mostra quantas respostas há e quando chegou a última."
+      "Escreva a sua resposta. Para a mostrar também no canal, marque <strong>Enviar também para</strong> seguido do nome do canal. A sua escolha fica guardada com o rascunho e é desmarcada após o envio da resposta.",
+      "Envie a resposta. Uma barra por baixo da primeira mensagem mostra quantas respostas há e quando chegou a última. Se a entrega não for confirmada, tente novamente enviar a resposta às mesmas pessoas. Na versão Web, uma confirmação de entrega tardia não apaga o rascunho seguinte nem volta a abrir uma conversa que fechou."
     ],
     "items": [
       "Segue um tópico assim que escreve a primeira mensagem nele, responde ou é mencionado.",
-      "Para ver os seus tópicos juntos, abra a <strong>Caixa de entrada</strong> e depois <strong>Tópicos</strong>. Pode mostrar apenas os <strong>Só não lidos</strong>, carregar em <strong>Marcar tudo como lido</strong> ou <strong>Marcar como lido</strong>, e carregar em <strong>Abrir tópico</strong>.",
-      "Os tópicos têm apenas um nível. Se a primeira mensagem for eliminada, as respostas ficam, mas ninguém pode acrescentar mais.",
+      "Para ver os seus tópicos juntos, abra a <strong>Caixa de entrada</strong> e depois <strong>Tópicos</strong>. Pode mostrar apenas os <strong>Só não lidos</strong>, carregar em <strong>Marcar tudo como lido</strong> ou <strong>Marcar como lido</strong>, e carregar em <strong>Abrir tópico</strong>. Se a conversa não carregar, você pode tentar novamente sem sair da página. Selecione o número de respostas anteriores para abrir o tópico completo. No iOS e no Android, se você ler todas as respostas em outro dispositivo, a lista de conversas não lidas ficará vazia quando for atualizada.",
+      "Se conseguir ver as conversas, mas os canais não tiverem sido carregados, escolha «Tentar novamente» acima da lista. Os campos de resposta voltam a aparecer onde tiver permissão para responder.",
+      "Os tópicos têm apenas um nível. Se a primeira mensagem for eliminada, as respostas ficam, mas ninguém pode acrescentar mais. Para responder na conversa de trabalho de um pedido, precisa de permissão para editar o quadro onde ele se encontra.",
       "Num canal público do projeto, inicie uma nova conversa para atualizar um pedido sem relação com o assunto. Responda na conversa original se o agente precisar de respostas anteriores que exijam acesso a Dev."
     ]
   },
@@ -101,27 +105,31 @@
     "title": "Enviar uma mensagem direta",
     "steps": [
       "Carregue em <strong>Criar</strong> e escolha <strong>Mensagem</strong>. Abre-se a página <strong>Nova mensagem</strong>.",
-      "Em <strong>Para</strong>, procure pessoas ou agentes e escolha-os.",
+      "Em <strong>Para</strong>, procure pessoas ou agentes e escolha-os. Na Web, o aviso de que falta um destinatário desaparece assim que escolher um. O rascunho é mantido. Se não houver resultados, experimente escrever apenas parte do nome.",
       "Escreva a mensagem e envie-a. A conversa aparece em <strong>Mensagens diretas</strong>."
     ],
     "items": [
-      "Escolha uma pessoa para uma conversa a dois, várias pessoas para um grupo, ou ninguém para uma nota para si próprio.",
+      "Na Web, prima Tab para ir para uma sugestão e Enter para a selecionar. Volte ao campo dos destinatários para continuar a pesquisa. Se o teclado sugerir vários caracteres, confirme primeiro o caractere. Pressione Enter de novo para escolher o destinatário.",
+      "Ao escolher um agente no menu @, não identifica também uma pessoa com o mesmo nome.",
+      "Se a conversa não abrir antes do envio, ainda pode editar a mensagem e alterar os destinatários. Se a lista de destinatários não carregar, pode tentar novamente sem perder o rascunho.",
+      "Se o envio não for confirmado, volte a abrir «<strong>Nova mensagem</strong>» no mesmo dispositivo e tente novamente. Os destinatários mantêm-se.",
+      "Escolha uma pessoa para uma conversa privada, várias para um grupo ou o seu nome para escrever uma nota para si. Na versão Web, pode encurtar um rascunho longo antes de escolher o destinatário.",
       "As pessoas numa mensagem direta mantêm-se as mesmas. Para trazer mais pessoas, inicie um canal.",
-      "Um proprietário ou administrador da organização pode iniciar uma conversa que junta agentes com outras pessoas. Qualquer pessoa pode escrever a dois a um agente partilhado que possa usar, ou ao seu próprio assistente.",
+      "Um proprietário ou administrador da organização pode iniciar uma conversa que junta agentes com outras pessoas. Qualquer pessoa pode escrever a dois a um agente partilhado que possa usar, ou ao seu próprio assistente. Se o nome de um agente mudar, o novo nome aparecerá na conversa direta e nos detalhes da conversa. Os títulos que você escolheu serão mantidos.",
       "Os <strong>Detalhes</strong> de uma mensagem direta têm <strong>Geral</strong>, <strong>Pessoas</strong> e <strong>Notificações</strong>. Para lhe dar outro nome, veja <agentChat>trabalhar com agentes</agentChat>."
     ]
   },
   "settings": {
     "title": "Alterar as definições de um canal",
     "text": [
-      "Carregue em <strong>Detalhes</strong> no cabeçalho do canal. Qualquer membro do canal pode alterar as definições, e também um proprietário ou administrador da organização. Todos os outros as podem ler. As alterações ficam guardadas à medida que as faz."
+      "Carregue em <strong>Detalhes</strong> no cabeçalho do canal. Qualquer membro do canal pode alterar as definições, e também um proprietário ou administrador da organização. Todos os outros as podem ler. Na web, as alterações são guardadas automaticamente. Se o texto ou a sua escolha não ficar guardado, carregue em Tentar novamente. No telemóvel, toque em Guardar depois de editar o texto."
     ],
     "steps": [
       "Abra <strong>Detalhes</strong> e fique em <strong>Geral</strong>.",
-      "Altere o <strong>Nome</strong>, o <strong>Tema</strong> ou a <strong>Descrição</strong>, ou escolha quem pode ver o canal em <strong>Quem pode ver</strong>."
+      "Altere o <strong>Nome</strong>, o <strong>Tema</strong> ou a <strong>Descrição</strong>, ou escolha quem pode ver o canal em <strong>Quem pode ver</strong>. Na Web, as alterações de outras pessoas aparecem nos campos que não editou."
     ],
     "items": [
-      "<strong>Pessoas.</strong> Procure os membros, carregue em <strong>Adicionar pessoas</strong> ou em <strong>Remover do canal</strong>. O número de membros no cabeçalho abre a mesma lista.",
+      "<strong>Pessoas.</strong> Procure os membros, carregue em <strong>Adicionar pessoas</strong> ou em <strong>Remover do canal</strong>. O número de membros no cabeçalho abre a mesma lista. Se a lista não carregar, tente novamente sem voltar a escrever o termo de pesquisa.",
       "<strong>Agentes.</strong> Um proprietário ou administrador da organização adiciona e remove agentes. Os membros podem usar <strong>Adicionar o meu assistente</strong>. Um agente privado não pode entrar num canal partilhado, e um canal só de leitura não aceita agentes.",
       "<strong>Notificações.</strong> Os membros podem carregar em <strong>Silenciar esta conversa</strong>. Os seus dispositivos ficam então em silêncio para as novas mensagens, e as menções a si continuam a chegar aos seus alertas. Veja <mute>silenciar uma conversa</mute>.",
       "<strong>Webhooks.</strong> Permitem que outro sistema publique no canal. Veja <webhooks>webhooks do canal</webhooks>."
@@ -141,10 +149,10 @@
       "Escreva o anúncio, marque <strong>Requer confirmação</strong> e envie-o."
     ],
     "items": [
-      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa no canal da equipa, exceto convidados e o autor. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
-      "Quem lê carrega em <strong>Confirmar leitura</strong>. As respostas ficam desativadas num anúncio que requer confirmação.",
+      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa no canal da equipa, exceto convidados e o autor. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público. Para proteger o canal, primeiro desative os anúncios obrigatórios. O canal também não pode conter anúncios que exijam confirmação.",
+      "Quem lê carrega em <strong>Confirmar leitura</strong>. As respostas ficam desativadas num anúncio que requer confirmação. Se o estado da confirmação não carregar, tente novamente no próprio anúncio.",
       "O autor e os outros administradores de anúncios carregam em <strong>Ver confirmações</strong> para ver quem confirmou a leitura, quem a viu sem confirmar e quem ainda não a viu.",
-      "O administrador que o publicou pode carregar em <strong>Lembrar os que não confirmaram</strong>."
+      "O administrador que o publicou pode carregar em <strong>Lembrar os que não confirmaram</strong>. Só contam como pendentes os lembretes na fila de envio."
     ],
     "after": [
       "A lista de pessoas a quem é pedida a confirmação fica fixa quando publica, e não inclui você. Num canal partilhado é a organização; num canal de projeto é a equipa. Não têm de se juntar ao canal."
@@ -161,7 +169,7 @@
       "Escolha <strong>Como os agentes respondem</strong>.",
       "Ative <strong>Usar o Jev neste canal</strong>. O Jev ajuda os agentes a escolher quando responder, confirmar a leitura de uma mensagem ou fazer trabalho de seguimento.",
       "Escreva o que é importante em <strong>Orientação do canal</strong>.",
-      "Defina a <strong>Confiança mínima (%)</strong>. Abaixo deste valor, o Nessie não toma nenhuma ação automática, embora um agente a quem se dirija possa continuar a responder."
+      "Defina a <strong>Confiança mínima (%)</strong>. Abaixo deste valor, o Nessie não toma nenhuma ação automática, embora um agente a quem se dirija possa continuar a responder. Na Web, se um campo tiver um valor inválido, o Nessie mantém as definições guardadas até o corrigir."
     ],
     "items": [
       "<strong>Confirmações de leitura.</strong> Escolha uma <strong>Reação</strong> e descreva <strong>Quando usar</strong>. <strong>Adicionar reação</strong> acrescenta outra, até 16.",
@@ -169,7 +177,7 @@
       "Para cada resultado, defina a <strong>Próxima ação</strong> como <strong>Sem mais trabalho</strong> ou como pedido a um agente, e descreva o <strong>Trabalho para o agente</strong>. Pelo menos um resultado de cada decisão tem de não fazer nada. O canal precisa de um agente antes de lhe poder pedir algo."
     ],
     "after": [
-      "As definições são guardadas à medida que as altera. Desligar o Jev mantém as suas escolhas para mais tarde. O trabalho de seguimento corre com o acesso da pessoa que guardou as definições por último, as aprovações continuam a aplicar-se, e para quando essa pessoa perder o acesso. O seu Assistente Pessoal também pode ler e alterar estas definições por si."
+      "Na Web, as alterações são guardadas automaticamente. No telemóvel, introduza primeiro as orientações e toque em Guardar depois de editar. Desligar o Jev mantém as suas escolhas para mais tarde. O trabalho de seguimento corre com o acesso da pessoa que guardou as definições por último, as aprovações continuam a aplicar-se, e para quando essa pessoa perder o acesso. O seu Assistente Pessoal também pode ler e alterar estas definições por si."
     ]
   },
   "automations": {
@@ -189,7 +197,7 @@
     "steps": [
       "Carregue em <strong>Pesquisar mensagens</strong> no cabeçalho do canal.",
       "Escreva em <strong>Pesquisar mensagens neste canal</strong>. Cada resultado mostra o autor, a hora e um excerto da mensagem.",
-      "Carregue num resultado para ir até ele. Carregue em Escape para fechar a pesquisa."
+      "Selecione um resultado para abrir a mensagem na conversa ou no tópico de respostas correspondente. Se a pesquisa falhar, tente novamente. Prima Esc para fechar a pesquisa. Na web, se você mudar de aba enquanto um resultado estiver carregando, ele não será aberto. Selecione-o novamente para abri-lo."
     ]
   },
   "star": {
@@ -199,7 +207,7 @@
       "Para o retirar, carregue em <strong>Remover de Com estrela</strong>."
     ],
     "after": [
-      "As estrelas são suas e da equipa em que está."
+      "As estrelas são suas e da equipa em que está. Você pode remover a estrela no cabeçalho da conversa mesmo que a tenha adicionado pelo menu ou em outro dispositivo. Cada conversa em grupo tem sua própria estrela. Se não for possível salvar a alteração no iPhone ou iPad, feche o alerta e tente novamente na mesma conversa. Na web, você pode abrir a caixa de entrada enquanto o Nessie remove a estrela de uma conversa direta."
     ]
   },
   "reminders": {

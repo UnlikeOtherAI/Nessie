@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Correct table entries without losing what you typed",
+  "changes": [
+    "In a phone browser, a table row keeps the text you entered when a field shows an error. Correct it and tap another field to save.",
+    "In the web grid, you can click to move the cursor or choose an option without closing the cell editor."
+  ]
+}

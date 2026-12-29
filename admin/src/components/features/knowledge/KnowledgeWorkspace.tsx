@@ -22,7 +22,7 @@ const KnowledgeEditorPane = lazyDoorway(() => import('./KnowledgeEditorPane').th
 const KnowledgeHistoryDialog = lazyDoorway(() =>
   import('./KnowledgeHistoryDialog').then((m) => m.KnowledgeHistoryDialog))
 const ProductDocumentsView = lazyDoorway(() => import('./ProductDocumentsView').then((m) => m.ProductDocumentsView))
-const SpaceSettingsDialog = lazyDoorway(() => import('./SpaceSettingsDialog').then((m) => m.SpaceSettingsDialog))
+const SpaceSettingsDialog = lazyDoorway(() => import('./SpaceSettingsDialog').then((m) => m.SpaceSettingsForTarget))
 const FolderSettingsDialog = lazyDoorway(() => import('./FolderSettingsDialog').then((m) => m.FolderSettingsDialog))
 
 const editorFallback = <Skeleton className="p-6" variant="detail" />
@@ -76,7 +76,7 @@ export const KnowledgeWorkspace = ({
     closeEditor,
     popTo,
     historyPageId,
-    spaceSettingsOpen,
+    spaceSettings,
     openSpaceSettings,
     closeSpaceSettings,
     updateSpace,
@@ -130,14 +130,9 @@ export const KnowledgeWorkspace = ({
   // stage is inactive. The dialog must render at the workspace level there.
   const historyInDocumentStage = stacked && documentOpen
 
-  // The space-pages list omits page bodies (they're large and the browser never
-  // shows them). Fetch the full body on demand for whichever page actually
-  // needs it — the editor is gated on this so it never opens, and therefore can
-  // never save, with an empty body.
-  const fullBodyPageId =
-    editor?.mode === 'edit'
-      ? editor.page.id
-      : historyPageId ?? (current && current.kind !== 'file' ? current.id : undefined)
+  // Tree can open history or edit a sibling while this reader stays mounted.
+  // Each overlay loads its own target. Only the selected document belongs here.
+  const fullBodyPageId = current && current.kind !== 'file' ? current.id : undefined
   const fullPageQuery = useKnowledgePage(fullBodyPageId)
   const fullPage =
     fullPageQuery.data && fullPageQuery.data.id === fullBodyPageId ? fullPageQuery.data : undefined
@@ -175,20 +170,21 @@ export const KnowledgeWorkspace = ({
         onCreateRootFolder={scope.kind === 'org' ? () => setCreateSpaceOpen(true) : undefined}
         onOpenSettings={(folder) => {
           if (folder?.kind === 'folder') setSettingsFolder(folder)
-          else openSpaceSettings()
+          else if (selectedSpace) openSpaceSettings({ spaceId: selectedSpace.id })
         }}
         scope={scope}
         spaceDisplayName={spaceDisplayName}
       />
-      {selectedSpace && canManage && spaceSettingsOpen ? (
+      {spaceSettings && (scope.kind === 'org' || spaceSettings.spaceId === selectedSpace?.id) ? (
         <Suspense fallback={null}>
           <SpaceSettingsDialog
-            canManageAccess={canManageAccess}
+            key={spaceSettings.spaceId}
+            canManageSpace={canManageSpace}
             onClose={closeSpaceSettings}
             onSave={updateSpace}
-            open
             projectRootName={projectRootName}
-            space={selectedSpace}
+            selectedSpace={selectedSpace}
+            target={spaceSettings}
           />
         </Suspense>
       ) : null}
@@ -208,9 +204,7 @@ export const KnowledgeWorkspace = ({
         <Suspense fallback={null}>
           <CreateSpaceDialog
             onClose={() => setCreateSpaceOpen(false)}
-            onCreate={async (name, memberAgentIds, visibility) => {
-              await createSpace(name, memberAgentIds, visibility)
-            }}
+            onCreate={async input => { await createSpace(input) }}
             open
             pending={createSpacePending}
           />

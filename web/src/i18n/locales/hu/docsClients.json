@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ha a piszkozat szerint a küldés megoszt egy dokumentumot vagy videót a <strong>Dokumentumok</strong>ból, a küldés vagy az ütemezés olyan hivatkozást hoz létre, amelyet bárki megnyithat. A hivatkozás működésének megszüntetéséhez nyissa meg <publicDocument>a dokumentum megosztási beállításait</publicDocument>, és kapcsolja ki a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
+      "Ha egy fájl miatt nem tudja elküldeni a levelet, távolítsa el a piszkozatból. A Nessie újra ellenőrzi a többi fájlt.",
       "A szervezet tulajdonosa vagy adminisztrátora állítja be a céges aláírást, az Ön saját adatait pedig Ön tölti ki. Lásd: <emailAddresses>Céges e-mail-címek és aláírások beállítása</emailAddresses>.",
       "Ha a kézbesítésről nincs visszaigazolás, újabb levél írása előtt nézd meg az elküldött leveleket a levelezőszolgáltatódnál.",
       "Ha a piszkozat nem szerkeszthető biztonságosan, vagy a módosítás nincs megerősítve, új levél írása előtt ellenőrizd a Gmailben.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Naptárak a beszélgetései mellett",
     "items": [
-      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett: itt érhető el a <strong>Saját napok</strong>, a <strong>Csapat</strong> és a <strong>Műszakok</strong>. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. A megosztott naptár megjeleníti a résztvevőket.",
-      "A naptár alatt lista magyarázza el, mit jelent az egyes szín.",
+      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett: itt érhető el a <strong>Saját napok</strong>, a <strong>Csapat</strong> és a <strong>Műszakok</strong>. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. A megosztott naptár megjeleníti a résztvevőket. Az új események és műszakok a kiválasztott napon kezdődnek. A heti és a listanézet a mai napot használja, ha az látható, egyébként az első megjelenített napot.",
+      "A webes felületen a szabad időpontok akkor jelennek meg, amikor a Nessie ellenőrizte, mikor érnek rá a kiválasztott személyek a megadott napokon. A naptár alatt lista magyarázza el, mit jelent az egyes szín. Értekezlet ütemezésekor várja meg, amíg betöltődnek a csapattagok címei. Ezután ellenőrizze a meghívottakat, és adja meg a hiányzó címeket.",
       "Ha nem kapsz visszaigazolást a megbeszélés létrehozásáról, nézd meg a naptáradat, mielőtt újra elküldöd a meghívókat."
     ]
   },

@@ -24,7 +24,7 @@
   "build": {
     "title": "Űrlap készítése",
     "steps": [
-      "Nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot.",
+      "Nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot. Ha a névjegylisták nem töltődnek be, próbálja újra az ablak bezárása nélkül. A beírt név megmarad.",
       "Adjon neki egy <strong>Nevet</strong> a csapata számára, válassza ki a <strong>Csatlakozás</strong> beállítást (saját új listát vagy egy másik kapcsolatfelvételi űrlap listáját), valamint a <strong>Nyelvet</strong>, majd nyomja meg a <strong>Űrlap létrehozása</strong> gombot.",
       "Az <strong>Űrlap</strong> lapon írja meg, mit mond az űrlap: a címet, a cím alatti sort, a gombot és a küldés után megjelenő szöveget. Ha egy beállítás üres, a szürkével jelölt szöveg jelenik meg.",
       "Állítsa be a <strong>Mezőket</strong>. Válassza az <strong>Mező hozzáadása…</strong> lehetőséget, adjon minden mezőnek <strong>Címkét</strong> és <strong>Típust</strong>, jelölje meg a <strong>Kötelező</strong> mezőket, ha választ kell adni rájuk, és mozgassa fel vagy le a mezőket.",
@@ -54,7 +54,7 @@
     "title": "Marketinghozzájárulás kérése",
     "text": [
       "A marketing jelölőnégyzet soha nem kötelező. Ha valaki ír Önnek, az nem jelent hozzájárulást a marketinghez, ezért az űrlap csak olyan listákat tölt fel, amelyek megerősítést igényelnek.",
-      "Aki bejelöli a négyzetet, megerősítő e-mailt kap. A listának szóló kampányok csak akkor érik el, ha megnyomja a benne lévő hivatkozást. Ha 30 napon belül nem nyomja meg, az üzenet a <strong>Soha nem erősítették meg</strong> állapotot mutatja."
+      "Aki bejelöli a négyzetet, megerősítő e-mailt kap. A listának szóló kampányok csak akkor érik el, ha megnyomja a benne lévő hivatkozást. Ha 30 napon belül nem nyomja meg, az üzenet a <strong>Soha nem erősítették meg</strong> állapotot mutatja. Ha a megerősítő hivatkozás lejár, a látogatók a címére kattintva újra megnyithatják az űrlapot, amíg az fogad válaszokat."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Üzenetek olvasása",
     "steps": [
       "Nyissa meg az űrlapot, és válassza az <strong>Üzenetek</strong> lehetőséget.",
-      "Keressen, vagy a <strong>Megjelenítés</strong> segítségével listázza az <strong>Összes</strong>, az <strong>Olvasatlan</strong> vagy a <strong>Marketingre kért</strong> üzeneteket.",
+      "Keressen, vagy a <strong>Megjelenítés</strong> segítségével listázza az <strong>Összes</strong>, az <strong>Olvasatlan</strong> vagy a <strong>Marketingre kért</strong> üzeneteket. A webes felületen a korábbi találatok azonnal eltűnnek, amint új keresést indít vagy módosít egy szűrőt.",
       "Nyomjon egy üzenetre. Abból választhatja a <strong>Válasz e-mailben</strong> lehetőséget, a CRM-ben a <strong>Rekord megnyitása</strong> lehetőséget, vagy a <strong>Üzenet törlése</strong> lehetőséget."
     ],
     "after": [
-      "Egy üzenet törlése mindenki számára eltávolítja. A CRM-rekord és a listában lévő helye megmarad.",
+      "Ha a megerősítés előtt bezárja az üzenetet, az üzenet nem törlődik. Egy üzenet törlése mindenki számára eltávolítja. A CRM-rekord és a listában lévő helye megmarad.",
       "A csapat postafiókjába érkező e-mail minden választ felsorol, és arra válaszolva a személynek írhat."
     ]
   },

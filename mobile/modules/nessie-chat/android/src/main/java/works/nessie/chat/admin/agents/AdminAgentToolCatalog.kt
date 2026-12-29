@@ -41,6 +41,11 @@ internal data class AdminAgentToolGroup(
     val id: String, val title: String, val detail: String = "", val tools: List<AdminAgentTool>,
     val parts: List<AdminAgentToolGroup>? = null,
 ) {
+    fun removing(key: String): AdminAgentToolGroup? {
+        val kept = tools.filter { it.key != key }
+        return if (kept.isEmpty()) null else copy(tools = kept, parts = parts?.mapNotNull { it.removing(key) })
+    }
+
     fun narrowed(search: String): AdminAgentToolGroup? {
         val found = parts?.mapNotNull { it.narrowed(search) }
         val kept = found?.flatMap { it.tools } ?: tools.filter { it.matches(search) }
@@ -90,6 +95,12 @@ internal object AdminAgentToolPolicy {
     fun canMove(tool: AdminAgentTool, policy: Map<String, Boolean>): Boolean =
         !tool.locked && !isIncluded(tool, policy)
 
+    /** A restored choice cannot be encoded until its tool is known. */
+    fun forCreation(catalog: AdminAgentToolCatalog?, state: Map<String, Boolean>): Map<String, Boolean>? {
+        if (catalog == null) return if (state.isEmpty()) emptyMap() else null
+        return build(catalog.tools, state)
+    }
+
     /** Only what differs from how a tool comes: grants, and refusals. */
     fun build(tools: List<AdminAgentTool>, state: Map<String, Boolean>): Map<String, Boolean> = buildMap {
         for (tool in tools) {
@@ -109,6 +120,28 @@ internal class AdminAgentToolCatalog(
 ) {
     val ordinary: List<AdminAgentTool>
         get() = tools.filter { !it.guarded } + crmTools.filter { it.crm?.explicit == false }
+
+    /** A saved policy bit can outlive the grant. DeepCRM rows start at their live defaultEnabled verdict. */
+    fun openingPolicy(policy: Map<String, Boolean>): Map<String, Boolean> = policy - crmTools.map { it.key }.toSet()
+
+    fun retireCrmTool(key: String): AdminAgentToolCatalog = AdminAgentToolCatalog(
+        tools, groups.mapNotNull { it.removing(key) }, crmTools.filter { it.key != key }, isAdvertising,
+    )
+
+    /** Resolve a complete selection only after the visible catalogue arrives. Never offer a protected grant. */
+    fun review(
+        selection: Set<String>?, toggles: Map<String, Boolean>, current: Map<String, Boolean>,
+    ): Map<String, Boolean> {
+        val offered = ordinary.filter { it.key !in AdminAgentAdvertising.names }
+        if (selection != null && !offered.map { it.key }.toSet().containsAll(selection)) return emptyMap()
+        return buildMap {
+            for (tool in offered) {
+                if (!AdminAgentToolPolicy.canMove(tool, current)) continue
+                val on = toggles[tool.key] ?: selection?.contains(tool.key) ?: continue
+                if (on != AdminAgentToolPolicy.isOn(tool, current)) put(tool.key, on)
+            }
+        }
+    }
 
     /** Puts DeepCRM's own sections before the connected apps. */
     fun withCrm(session: AdminSession, answer: JSONObject): AdminAgentToolCatalog {

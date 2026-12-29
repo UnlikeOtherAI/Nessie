@@ -75,7 +75,8 @@ internal fun AdminComputerList(session: AdminSession) {
         AdminComputerDraftsRow(session, actions.version) { drafts = true }
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
         AdminComputerLoad(
-            session, key = paging to actions.version, every = 20_000, load = { session.readComputers(paging) },
+            session, key = paging to actions.version, every = 20_000, retainOnFailure = false,
+            load = { session.readComputers(paging) },
         ) { data ->
             AdminComputerRows(session, data, actions)
             if (data.items.isNotEmpty()) {
@@ -124,7 +125,8 @@ private fun AdminComputerRows(session: AdminSession, data: AdminComputerListData
     if (data.items.isNotEmpty()) {
         NessieSection {
             data.items.forEach { record ->
-                key(record.id) {
+                key(session.viewer.teamId, session.viewer.userId, record.id, record.obj("viewerAccess").text("kind"),
+                    record.optInt("authorizationRevision")) {
                     AdminComputerRow(
                         session, record, data.running[record.id] ?: 0, record.id in data.syncing, actions,
                     )

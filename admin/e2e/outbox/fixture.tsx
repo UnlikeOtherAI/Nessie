@@ -33,6 +33,7 @@ import '../../src/styles.css'
  *                  /fixture/card (the request card), /fixture/conversation (the Inbox doorway)
  *   state=empty    a team whose agents have prepared nothing yet
  *   state=legacy   a team with unsent messages whose sales stages have not been enabled
+ *   state=paged    one review draft per page, with more waiting on the server
  *   state=held     sending The Plough Inn's text finds the number held by someone else
  *   state=changed  another reviewer saves a message just before this one's first edit
  *   state=unsaved  every edit fails on the server
@@ -49,7 +50,7 @@ installOutboxApi(historicalBounce
   ? ITEMS.map((item) => ({ ...item, canChange: false, canSend: false }))
   : state === 'legacy' ? ITEMS.filter(item => item.status !== 'sent') : ITEMS,
   { changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved', readonly: state === 'readonly',
-    legacy: state === 'legacy', historicalBounce })
+    legacy: state === 'legacy', paged: state === 'paged', historicalBounce })
 
 /** The admin's Clients column beside the page, so the Outbox is seen where it lives: above the Inbox. */
 const Shell = ({ children }: { children: ReactNode }) => {

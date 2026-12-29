@@ -27,7 +27,8 @@
         "<strong>Lista</strong> — yksi kansio kerrallaan, ja jokaisen kohteen muokkauspäivä, koko ja tyyppi."
       ],
       "after": [
-        "Avaa dokumentti napsauttamalla tai napauttamalla sitä kerran dokumenttipuussa tai projektin <strong>Docs</strong>-valikossa.",
+        "Avaa dokumentti napsauttamalla tai napauttamalla sitä kerran dokumenttipuussa tai projektin <strong>Docs</strong>-valikossa. Näet kansion sisällön valitsemalla kansion dokumentin otsikon yläpuolelta.",
+        "Avaa ensimmäisen sarakkeen kansion valikko napsauttamalla kansiota hiiren kakkospainikkeella tai painamalla sitä pitkään. Päivitä sarake napsauttamalla sen tyhjää kohtaa hiiren kakkospainikkeella.",
         "<strong>Lajittele</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja näyttää, kuinka paljon organisaatiosi tallennustilaa on käytössä."
       ]
     },
@@ -49,7 +50,7 @@
         "Lue tiedot. Paina polkua kohdan <strong>Missä</strong> vieressä siirtyäksesi kyseiseen kansioon, tai paina <strong>Jaa</strong> muuttaaksesi käyttöoikeuksia."
       ],
       "items": [
-        "<strong>Tyyppi</strong>, <strong>Koko</strong>, <strong>Luotu</strong> ja <strong>Muokattu</strong> kuvaavat kohdetta. Kansio näyttää lisäksi, mitä se <strong>Sisältää</strong>.",
+        "<strong>Tyyppi</strong>, <strong>Koko</strong>, <strong>Luotu</strong> ja <strong>Muokattu</strong> kuvaavat kohdetta. Kansio näyttää lisäksi, mitä se <strong>Sisältää</strong>. Jos kansio kuuluu tikettiin, voit avata tiketin tästä.",
         "<strong>Levyllä</strong> näkyy, kun kohde vie enemmän tallennustilaa kuin sen koko, esimerkiksi siksi että vanhemmat versiot säilytetään.",
         "<strong>Jakaminen</strong> kertoo selkeästi, kuka sen voi nähdä.",
         "<strong>Haku</strong> kertoo <strong>Haettavissa</strong>, <strong>Indeksoidaan…</strong> tai <strong>Valmistellaan hakua…</strong>. Kansiolle se laskee, kuinka monta on haettavissa, indeksoitavana ja indeksoimatta.",
@@ -61,7 +62,7 @@
       "title": "Viimeisimmät, Jaettu minulle, Omat dokumentit, Tietotaulut, Agentit ja tilat",
       "items": [
         "<strong>Viimeisimmät</strong> — mitä sinä ja tiimisi muokkasitte viimeksi, uusin ensin.",
-        "<strong>Jaettu minulle</strong> — dokumentit, jotka muut jakoivat suoraan sinulle. Sen vieressä oleva luku laskee ne.",
+        "<strong>Jaettu minulle</strong> — dokumentit, jotka muut jakoivat suoraan sinulle. Sen vieressä oleva luku laskee ne. Viimeisimmät- ja Jaettu minulle -näkymissä voit napsauttaa kohdetta hiiren kakkospainikkeella tai painaa sitä pitkään, niin näet toiminnot ja voit tarkastella versiohistoriaa poistumatta luettelosta.",
         "<strong>Omat dokumentit</strong> — omat dokumenttisi. Vain sinä näet ne ja ne, joille jaat ne.",
         "<strong>Tietotaulut</strong> — tiimisi luettelot, joissa jokaiselle tiedolle on oma sarake. Ne ovat erillään kansioista. Katso <tables>tietotaulut</tables>.",
         "<strong>Projektit</strong> — yksi kansio jokaista projektia kohden, johon kuulut. Kaikki projektissa näkevät sen. Organisaation omistajat ja ylläpitäjät voivat myös lukea valitun tiimin projektikansioita liittymättä projektiin.",
@@ -77,7 +78,7 @@
       "steps": [
         "Avaa Dokumentit ja valitse <strong>Uusi</strong> → <strong>Tila…</strong>, tai paina puussa <strong>Tilat</strong>-kohdan vieressä <strong>+</strong>.",
         "Anna sille <strong>Nimi</strong>.",
-        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong> ja <strong>Kanava</strong>-tilat ovat auki vain sinulle sekä henkilöille ja agenteille, jotka lisäät. <strong>Tiimi</strong>-tila aukeaa myös agenteille, jotka työskentelevät tiimin kanavissa.",
+        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong> ja <strong>Kanava</strong>-tilat ovat auki vain sinulle sekä henkilöille ja agenteille, jotka lisäät. <strong>Tiimi</strong>-tila aukeaa myös agenteille, jotka työskentelevät tiimin kanavissa. Jos valitset näkyvyydeksi Projektin, valitse projekti, jonka jäsenet saavat käyttöoikeuden.",
         "Rastita ne <strong>Agentit</strong>, joiden pitää voida lukea ja kirjoittaa siihen.",
         "Paina <strong>Luo tila</strong>."
       ]
@@ -85,7 +86,9 @@
     "spaceSettings": {
       "title": "Vaihda, kuka on tilassa",
       "text": [
-        "Avaa tila ja paina <strong>Jakaminen ja asetukset</strong> (työkalupalkin liukusäätönappi), tai valitse <strong>Jakaminen ja asetukset…</strong> sen valikosta. Siellä voit vaihtaa sen nimen, kuvauksen ja näkyvyyden, lisätä tai poistaa <strong>Käyttöoikeuden omaavat henkilöt</strong> ja <strong>Käyttöoikeuden omaavat agentit</strong>, ja kytkeä päälle <strong>Rajoita muokkausta</strong>, jotta vain luettelemasi henkilöt voivat muuttaa mitään; kaikki muut voivat yhä lukea. Jokainen muutos tallentuu, kun teet sen."
+        "Avaa tila ja paina <strong>Jakaminen ja asetukset</strong> (työkalupalkin liukusäätönappi), tai valitse <strong>Jakaminen ja asetukset…</strong> sen valikosta. Siellä voit vaihtaa sen nimen, kuvauksen ja näkyvyyden, lisätä tai poistaa <strong>Käyttöoikeuden omaavat henkilöt</strong> ja <strong>Käyttöoikeuden omaavat agentit</strong>, ja kytkeä päälle <strong>Rajoita muokkausta</strong>, jotta vain luettelemasi henkilöt voivat muuttaa mitään; kaikki muut voivat yhä lukea. Jokainen muutos tallentuu, kun teet sen. Puunäkymässä muutokset koskevat tilaa, jonka valikon avasit, vaikka selaisit toista tilaa.",
+        "Jos käyttöoikeuksien muutos epäonnistuu, aiempi asetus palautuu. Voit yrittää samaa muutosta uudelleen. Jos henkilöiden tai agenttien luettelo ei lataudu, voit ladata uudelleen pelkästään kyseisen luettelon.",
+        "Jos voit muokata tilaa, valitse sen valikosta <strong>Poista</strong>. Tarkista kansion nimi ennen vahvistamista. Tila ja kaikki sen sisältö katoavat Asiakirjat-näkymästä kaikilta, joilla oli siihen pääsy."
       ]
     },
     "create": {
@@ -96,22 +99,22 @@
         "Kirjoita nimi. Uusi dokumentti avautuu editoriin; spreadsheet avautuu valmiina käytettäväksi. Verkkosivustolle tai wireframelle kerro sen sijaan, mihin sitä tarvitaan."
       ],
       "after": [
-        "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat.",
+        "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat. Jos kansion luominen epäonnistuu, nimi jää kenttään. Voit yrittää uudelleen tai peruuttaa.",
         "Tietotaulua ei tallenneta kansioon: se avautuu kohtaan <strong>Tietotaulut</strong>, ja projektin kansiossa luotu tietotaulu kuuluu siihen projektiin."
       ]
     },
     "write": {
       "title": "Kirjoita ja julkaise dokumentti",
       "steps": [
-        "Avaa dokumentti ja paina <strong>Muokkaa</strong>.",
-        "Kirjoita. Olemassa olevassa dokumentissa muutokset tallentuvat kirjoittaessasi.",
-        "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen."
+        "Avaa dokumentti ja paina <strong>Muokkaa</strong>. Ruudunlukija tunnistaa tallennetun tekstin asiakirjaksi ja muokkausalueen tekstikentäksi.",
+        "Kirjoita. Olemassa olevassa dokumentissa muutokset tallentuvat kirjoittaessasi. Anna ennen muokkauksen lopettamista 1–240 merkin pituinen otsikko. Versiokommentissa voi olla enintään 1 000 merkkiä. Jos joku muu tallentaa ensin, odota, että hänen muutoksensa latautuvat. Yritä tarvittaessa uudelleen. Asiakirjan otsikko päivittyy myös kansiossa.",
+        "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen. Jos viimeinen tallennus epäonnistuu, editori jää auki ja voit yrittää uudelleen."
       ],
       "items": [
         "Voit julkaista tavallisia asiakirjoja omistamasi agentin Asiakirjat-osiossa organisaatiosi hyväksyntäsääntöjen mukaisesti. Avaa keskustelussa hyväksyntäkortti nähdäksesi, julkaistiinko tarkistettu versio. Jos asiakirja on muuttunut tai pääsysi on päättynyt, kortti kertoo, miksi julkaiseminen pysähtyi. Tarkista asiakirja ja oma pääsysi ennen uuden tarkistuksen pyytämistä.",
         "<strong>Luonnokset.</strong> Dokumentti, joka on merkitty <strong>Luonnos</strong>, ei ole vielä julkaistu. Haku löytää sen vasta, kun se on julkaistu. Muutokset tallentuvat samaan luonnokseen, kunnes se julkaistaan.",
         "<strong>Tunnisteet.</strong> Kirjoita tunnisteet tekstin alle; pilkku tai välilyönti muuttaa jokaisen tageiksi, joilla dokumentteja voi etsiä.",
-        "<strong>Linkit dokumenttien välillä.</strong> Kirjoita <strong>[[</strong> ja otsikon alku linkittääksesi toisen dokumentin. Jos sitä ei ole vielä olemassa, Nessie tarjoaa luomista. Dokumentti listaa dokumentit, jotka linkittävät siihen, kohdassa <strong>Linkitetty täältä</strong>.",
+        "<strong>Linkit dokumenttien välillä.</strong> Kirjoita <strong>[[</strong> ja otsikon alku linkittääksesi toisen dokumentin. Jos sitä ei ole vielä olemassa, Nessie tarjoaa luomista. Dokumentti listaa dokumentit, jotka linkittävät siihen, kohdassa <strong>Linkitetty täältä</strong>. Sulje ehdotukset Esc-näppäimellä. Kirjoittamasi teksti säilyy.",
         "<strong>Sivun avustaja.</strong> Oikeassa yläkulmassa oleva <strong>Sivun avustaja</strong>-painike avaa agentin dokumentin viereen. Se lukee dokumentin, jolla olet, ja voi muokata sitä puolestasi samalla muokkaus- ja tallennustavalla kuin sinä."
       ]
     },
@@ -152,7 +155,7 @@
         "<strong>Spreadsheet-tiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu spreadsheetiksi, jota voit muokata täällä. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstitiedostot.</strong> Avaa Markdown-tiedosto ja muuta sitä painamalla <strong>Muokkaa</strong>. HTML-tiedosto avautuu koodinsa ja sivun kanssa, kuten kohdassa <websiteCode>sivun koodi</websiteCode> kuvataan.",
         "<strong>Tiedoston uusi versio.</strong> Jos muokkaat tiedostoa toisessa sovelluksessa, valitse tiedoston valikosta <strong>Lähetä uusi versio…</strong> ja valitse tarkistettu tiedosto. Sen linkki ja versiohistoria pysyvät mukana.",
-        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>View archive contents</strong>. <strong>Unarchive</strong> asettaa sisällön uuteen kansioon sen viereen. Voit säilyttää ZIP-tiedoston myöhempää lataamista varten. Alkuperäinen arkisto säilyy paikallaan purkamisen jälkeen."
+        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>View archive contents</strong>. <strong>Unarchive</strong> asettaa sisällön uuteen kansioon sen viereen. Voit säilyttää ZIP-tiedoston myöhempää lataamista varten. Alkuperäinen arkisto säilyy paikallaan purkamisen jälkeen. Jos arkisto ei lataudu, yritä uudelleen samassa valintaikkunassa."
       ]
     },
     "longFile": {
@@ -171,17 +174,18 @@
     "workbooks": {
       "title": "Seuraa tutkimusta Excel-tiedostosta rivi riviltä",
       "text": [
-        "Kun lataat .xlsx-tiedoston painikkeella <strong>Lataa…</strong>, siitä tulee spreadsheet. Excel-tiedosto, joka on vielä tiedosto, esimerkiksi keskustelusta tallennettu, avautuu <strong>Työkirjan esikatseluna</strong>. Valitse <strong>Laskentataulukko</strong>, tai kirjoita numero kenttään <strong>Siirry riviin</strong> ja paina <strong>Siirry</strong>. Alkuperäinen tiedosto pysyy muuttumattomana."
+        "Kun lataat .xlsx-tiedoston painikkeella <strong>Lataa…</strong>, siitä tulee spreadsheet. Excel-tiedosto, joka on vielä tiedosto, esimerkiksi keskustelusta tallennettu, avautuu <strong>Työkirjan esikatseluna</strong>. Valitse <strong>Laskentataulukko</strong>, tai kirjoita numero kenttään <strong>Siirry riviin</strong> ja paina <strong>Siirry</strong>. Alkuperäinen tiedosto pysyy muuttumattomana.",
+        "Uusi yritys tilapäisen latausvirheen jälkeen avaa saman laskentataulukon samalta riviltä. Voit siirtyä toiselle riville, vaikka nykyinen alue olisi tyhjä. Jos linkki osoittaa viimeisen rivin jälkeiseen kohtaan, valitse Edellinen päästäksesi viimeiselle sivulle."
       ],
       "steps": [
         "Paina <strong>Käsittele rivit</strong> luodaksesi eräajon, joka käy tiedoston läpi. Katso <taskSets>eräajot</taskSets>.",
-        "Paina <strong>Linkitä edistymisen spreadsheet</strong> ja valitse spreadsheet, johon agenttisi kirjaavat tutkimuksensa. Sen ensimmäisessä laskentataulukossa täytyy olla sarakkeet <strong>Lähderivi</strong> ja <strong>Tutkimuksen tila</strong>, ja sillä täytyy olla tallennettu versio. Tarvitset muokkausoikeuden tiedostoon.",
-        "Paina <strong>Päivitä edistyminen</strong> lukeaksesi viimeisimmän tallennetun version. Esikatselu näyttää tilan jokaisen rivin vieressä."
+        "Paina <strong>Linkitä edistymisen spreadsheet</strong> ja valitse spreadsheet, johon agenttisi kirjaavat tutkimuksensa. Sen ensimmäisessä laskentataulukossa täytyy olla sarakkeet <strong>Lähderivi</strong> ja <strong>Tutkimuksen tila</strong>, ja sillä täytyy olla tallennettu versio. Tarvitset muokkausoikeuden tiedostoon. Jos vaihdat tilaa verkkosovelluksessa, valitse laskentataulukko uudesta tilasta ennen linkittämistä.",
+        "Paina <strong>Päivitä edistyminen</strong> lukeaksesi viimeisimmän tallennetun version. Esikatselu näyttää tilan jokaisen rivin vieressä. Edistyminen näkyy vain linkittämälläsi laskentataulukon välilehdellä. Valitse kyseisellä laskentataulukon välilehdellä <strong>Linkitä edistymisen spreadsheet</strong> ja sitten <strong>Poista edistymislinkki</strong>. Voit poistaa linkin, vaikka laskentataulukko ei olisi käytettävissä. Jos tiedosto on muuttunut, avaa se uudelleen ja tarkista linkitys ennen uutta yritystä. Jos verkossa ilmenee virhe, palaa laskentataulukkoon painamalla Esc."
       ],
       "items": [
         "<strong>Lähderivi</strong> on rivinumero alkuperäisessä Excel-tiedostossa, ja otsikkorivi on rivi 1.",
         "<strong>Tutkimuksen tila</strong> hyväksyy arvot Ei aloitettu, Tutkitaan, Valmis, Kaksoiskappale, Yritä uudelleen, Estetty tai Ohitettu.",
-        "<strong>Lataa merkitty kopio</strong> tallentaa laskentataulukon arvot edistymistiedoilla. Muotoilu, kaavat ja muut laskentataulukot säilyvät alkuperäisessä latauksessa.",
+        "<strong>Lataa merkitty kopio</strong> tallentaa laskentataulukon arvot edistymistiedoilla. Muotoilu, kaavat ja muut laskentataulukot säilyvät alkuperäisessä latauksessa. Jos lataus epäonnistuu, palaa linkitettyyn laskentataulukkoon ja yritä uudelleen.",
         "CSV-, TSV-, SQLite-, JSON- tai JSONL-tiedostolla on kohdassa <strong>Muut tiedostotoiminnot</strong> valinta <strong>Käsittele eräajolla</strong>."
       ]
     },
@@ -234,7 +238,7 @@
       "title": "Sivun koodi ja jo olemassa olevat sivut",
       "text": [
         "Verkkosivusto on täällä yksi HTML-tiedosto. <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää koodin ja sivun yhdessä, ja sivu päivittyy kirjoittaessasi.",
-        "Lataa HTML-tiedosto, jos haluat työstää jo olemassa olevaa sivua. Korvaa se muokatulla versiolla valitsemalla tiedoston valikosta <strong>Upload new version…</strong>. Linkki ja versiohistoria säilyvät.",
+        "Lataa HTML-tiedosto, jos haluat työstää jo olemassa olevaa sivua. Korvaa se muokatulla versiolla valitsemalla tiedoston valikosta <strong>Upload new version…</strong>. Linkki ja versiohistoria säilyvät. Jos HTML-tiedosto ei lataudu selaimessa, paina <strong>Yritä uudelleen</strong>. Voit pysyä samalla sivulla.",
         "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan.",
         "Jos kaksi henkilöä muokkaa samaa kohtaa, automaattinen tallennus keskeytyy. Tarkista molemmat muutokset koodinäkymässä ja yritä tallentaa uudelleen."
       ]
@@ -256,12 +260,12 @@
     "versions": {
       "title": "Palaa aiempaan versioon",
       "steps": [
-        "Avaa dokumentin valikko ja valitse <strong>Versiohistoria</strong>, tai paina avoimen dokumentin alareunan kellopainiketta.",
+        "Avaa dokumentin valikko ja valitse <strong>Versiohistoria</strong>, tai paina avoimen dokumentin alareunan kellopainiketta. Jos historia ei lataudu, voit yrittää uudelleen samassa paneelissa. Dokumenttipuussa voit tarkastella toisen dokumentin historiaa sulkematta avoinna olevaa dokumenttia.",
         "Valitse versio. Kaksi saraketta näyttävät, mitä se sanoi ja mitä dokumentti sanoo nyt, erot merkittyinä.",
         "Paina <strong>Palauta uutena versiona</strong> tuodaksesi sen takaisin. Nykyinen teksti säilyy myös historiassa, joten mitään ei katoa."
       ],
       "after": [
-        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version."
+        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version. Jos lataus epäonnistuu, yritä uudelleen saman version kohdalta. Nimikenttä on aluksi aina tyhjä. Jos jätät sen tyhjäksi, Nessie käyttää oletusnimeä omalla kielelläsi."
       ]
     },
     "comments": {
@@ -290,8 +294,8 @@
       "title": "Jaa dokumentti omista dokumenteistasi",
       "steps": [
         "Napsauta dokumenttia, tiedostoa tai kansiota hiiren kakkospainikkeella ja valitse <strong>Jaa</strong>.",
-        "Valitse henkilö kohdasta <strong>Lisää henkilö…</strong>.",
-        "Valitse <strong>Voi katsella</strong>, jotta hän voi lukea ja ladata sen, tai <strong>Voi muokata</strong>, jotta hän voi muuttaa sitä myös.",
+        "Valitse <strong>Voi katsella</strong>, jotta hän voi lukea ja ladata sen, tai <strong>Voi muokata</strong>, jotta hän voi muuttaa sitä myös. Jos käyttöoikeuden tai linkin tarkistus epäonnistuu, yritä uudelleen virheilmoituksen vierestä. Henkilö saa käyttöoikeuden heti, kun valitset hänet.",
+        "Valitse henkilö kohdasta <strong>Lisää henkilö…</strong>. Hae nimellä kaikkia valitun tiimin jäseniä, jotka voit lisätä.",
         "Paina <strong>Valmis</strong>. He näkevät sen heti kohdassa <strong>Jaettu minulle</strong>; kenenkään ei tarvitse hyväksyä sitä."
       ],
       "after": [
@@ -327,7 +331,7 @@
     "links": {
       "title": "Lähetä linkki",
       "text": [
-        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin."
+        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin. Odota vahvistusta linkin kopioinnista ennen kuin liität sen."
       ]
     },
     "publicLinks": {
@@ -359,7 +363,7 @@
         "Napsauta mitä tahansa dokumenttia tai kansiota hiiren oikealla — tai paina sen <strong>⋯</strong>-painiketta, tai pidä sitä painettuna kosketusnäytöllä — saadaksesi sen valikon."
       ],
       "items": [
-        "<strong>Nimeä uudelleen</strong> (F2) muuttaa sen nimen paikan päällä.",
+        "<strong>Nimeä uudelleen</strong> (F2) muuttaa sen nimen paikan päällä. Jos nimeäminen epäonnistuu, uusi nimi jää kenttään. Voit yrittää uudelleen tai perua muutoksen. Voit nimetä kansion uudelleen myös sen asetuksissa.",
         "<strong>Siirrä…</strong> avaa kansionvalitsimen. Voit myös vetää kohteita kansioon. Jos siirto muuttaisi sitä, kuka sen näkee, Nessie kertoo, kuka sen näkee sen jälkeen, ja kysyy ensin.",
         "<strong>Poista</strong> kysyy kerran yhden dokumentin tai pienen kansion kohdalla. Kansion poistaminen, jossa on enemmän sisältöä, tai useiden kohteiden poistaminen kerralla kysyy toisen kerran, koska se poistaa kaiken sisällä kaikilta. Poistamista ei voi perua."
       ]
@@ -439,7 +443,7 @@
     "ownWindow": {
       "title": "Avaa dokumentti omaan ikkunaan",
       "text": [
-        "<desktop>Nessie-työpöytäsovelluksessa</desktop> dokumentin tai tiedoston avaaminen antaa sille oman ikkunan, jonka otsikossa on sen nimi. Siinä on samat liitteet, versiohistoria, kommentit ja editori, mutta ei sivupalkkia. Selaimessa dokumentit avautuvat kansiosi viereen."
+        "<desktop>Nessie-työpöytäsovelluksessa</desktop> dokumentin tai tiedoston avaaminen antaa sille oman ikkunan, jonka otsikossa on sen nimi. Siinä on samat liitteet, versiohistoria, kommentit ja editori, mutta ei sivupalkkia. Selaimessa dokumentit avautuvat kansiosi viereen. Avaa kansiot työpöytäsovelluksen pääikkunasta."
       ]
     },
     "download": {
@@ -449,6 +453,7 @@
         "Puhelinsovelluksissa avautuu jakovalikko, jossa valitset, minne tiedosto tallennetaan tai lähetetään. Selaimessa tiedosto kulkee selaimesi lataukset läpi."
       ],
       "after": [
+        "Jos lataus selaimessa epäonnistuu, pidä tiedosto auki ja paina uudelleen <strong>Lataa</strong>.",
         "Puhelinsovellukset lataavat enintään 60 MiB kerrallaan. Käytä suurempiin selainta."
       ]
     },

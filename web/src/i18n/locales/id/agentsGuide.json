@@ -53,7 +53,7 @@
       "Di bawah <strong>Akses</strong>, aktifkan <strong>Dibagikan dengan tim</strong> untuk agen yang dapat digunakan tim Anda di saluran, atau biarkan mati agar hanya Anda yang dapat menggunakannya.",
       "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka."
     ],
-    "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
+    "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default. Jika alat tidak dimuat saat Anda membuka kembali draf, coba lagi agar pilihan Anda tetap tersimpan."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> mengelola kampanye klien yang Anda miliki di AdGoes.live. Agen ini membaca data Anda dengan masuk UnlikeOtherAI Anda, jadi Anda tidak memberinya token atau kata sandi vendor, dan ia meminta persetujuan Anda sebelum setiap perubahan.",
@@ -81,7 +81,9 @@
       "Mempekerjakan tidak memberikan apa pun selain yang tercantum di kartunya. Riset, catatan klien, dan bagian lain dari <strong>Memulai</strong> diberikan oleh orang yang selalu memberikannya.",
       "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi.",
       "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen.",
-      "Agen dapat datang dengan catatan untuk memulai. Jika ada, percakapan Anda dengannya langsung terbuka begitu Anda mempekerjakannya, dan agen itu membahas catatan tersebut bersama Anda: apa yang perlu dihubungkan, dan jadwal mana yang perlu diatur. Agen hanya mengatur jadwal setelah Anda setuju. Kedua catatan tetap berada di dokumennya sebagai <strong>INSTALL.md</strong> dan <strong>IMPORT.md</strong>."
+      "Agen dapat datang dengan catatan untuk memulai. Jika ada, percakapan Anda dengannya langsung terbuka begitu Anda mempekerjakannya, dan agen itu membahas catatan tersebut bersama Anda: apa yang perlu dihubungkan, dan jadwal mana yang perlu diatur. Agen hanya mengatur jadwal setelah Anda setuju. Kedua catatan tetap berada di dokumennya sebagai <strong>INSTALL.md</strong> dan <strong>IMPORT.md</strong>.",
+      "Templat dapat membatasi alat bawaan berdasarkan kategori. Batasan ini tetap berlaku meskipun templat juga mencantumkan alat dari aplikasi.",
+      "Saat mengedit templat agen, simpan perubahan sebelum berpindah tab. Hanya perubahan yang sudah disimpan yang diterbitkan. Tunggu konfirmasi bahwa kedua catatan sudah disimpan sebelum mengeditnya lagi. Jika templat gagal dimuat, Anda dapat mencoba lagi di halaman yang sama."
     ],
     "access": {
       "title": "Yang diminta agen yang dipekerjakan",
@@ -125,6 +127,7 @@
       "title": "Tambahkan agen yang diterbitkan seseorang",
       "figureAlt": "Daftar Agent Store dengan tab Checks terbuka dan tombol Add to my team terlihat.",
       "figureCaption": "Buka Checks untuk melihat kapan daftar diperiksa dan apakah staf Nessie telah meninjaunya.",
+      "recovery": "Jika daftar agen, halaman agen, atau opsinya gagal dimuat, pilih <strong>Coba lagi</strong>. Meskipun memiliki tautan langsung, Anda tetap memerlukan izin untuk menambahkan agen ke tim yang dipilih.",
       "steps": [
         "Beralih ke tim yang membutuhkan agen tersebut. Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agent Store</strong> → <strong>Jelajahi</strong>. Cari berdasarkan nama atau persempit hasil dengan <strong>Untuk siapa</strong> dan <strong>Kategori</strong>.",
         "Buka daftar tersebut dan baca <strong>Apa isinya</strong> untuk melihat petunjuk yang tepat. Lihat <strong>Checks</strong> untuk mengetahui apa yang diperiksa dan apakah staf Nessie telah meninjaunya.",
@@ -141,26 +144,26 @@
         "Di bagian <strong>Apa yang ikut dibagikan</strong>, pilih materi yang ingin Anda bagikan, lalu pilih <strong>Siapkan untuk diterbitkan</strong>. Kedua dokumen petunjuk disertakan. Pilih hanya dokumen dan materi yang dipelajari yang boleh dibaca oleh audiens Anda.",
         "Baca teks yang telah disiapkan. Edit atau kecualikan apa pun yang menurut pemeriksaan harus diperbaiki. Jika Anda diminta mengambil keputusan, tinjau bagian tersebut sebelum menyetujuinya. Terbitkan saat pemeriksaan selesai, atau kirim versi publik untuk ditinjau."
       ],
-      "after": "Kembali ke <strong>Agent Store</strong> → <strong>Milik Anda</strong> untuk melanjutkan draf atau memeriksa pengiriman. Pada agen yang terdaftar, buka <strong>Kelola</strong> untuk menerbitkan versi baru atau pilih <strong>Tarik dari store</strong>. Penarikan menghentikan instalasi baru. Salinan yang sudah ditambahkan tetap berfungsi. Agen bawaan, pembantu sementara, agen produk eksternal, dan agen yang menggunakan model di komputer Anda sendiri tidak dapat diterbitkan."
+      "after": "Kembali ke <strong>Agent Store</strong> → <strong>Milik Anda</strong> untuk melanjutkan draf atau memeriksa pengiriman. Pada agen yang terdaftar, buka <strong>Kelola</strong> untuk menerbitkan versi baru atau pilih <strong>Tarik dari store</strong>. Penarikan menghentikan instalasi baru. Salinan yang sudah ditambahkan tetap berfungsi. Agen bawaan, pembantu sementara, agen produk eksternal, dan agen yang menggunakan model di komputer Anda sendiri tidak dapat diterbitkan. Staf Nessie dapat membuka pengajuan dalam antrean peninjauan untuk melihat keputusannya. Tanggal peninjauan hanya muncul setelah persetujuan. Peninjau dapat memuat ulang antrean, pengajuan, atau dokumen. Kedua dokumen petunjuk harus dimuat sebelum pengajuan dapat disetujui. Model terlihat sebelum diterbitkan. Pengirim tetap dapat melihat catatan Anda meskipun namanya tidak ditampilkan."
     }
   },
   "page": {
     "portrait": "Pilih ikon pensil pada potret agen untuk mengunggah gambar atau menggambar yang baru dengan gaya potret tim Anda, atau gaya lain untuk potret itu saja. Pratinjau sebelum menyimpan. Gambar baru dikenakan biaya ke tim.",
     "title": "Halaman agen",
-    "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca.",
+    "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca. Nama dan deskripsi singkat tersimpan saat Anda berhenti mengetik sejenak. Saran dari Perancang Agen disimpan saat Anda menerapkannya. Jika Anda mencoba lagi menyimpan perubahan sendiri, saran yang tertunda tetap menunggu tinjauan Anda.",
     "items": [
       "<strong>Tentang</strong> — hal apa pun yang perlu perhatian, nama dan deskripsi singkatnya, instruksinya, modelnya, dan tempatnya bekerja. Agen yang dipekerjakan dari <strong>Disediakan oleh Nessie</strong> juga menampilkan <strong>Memulai</strong> di sini.",
       "<strong>Keterampilan</strong> — keterampilan yang memandu cara kerjanya.",
       "<strong>Daftar tugas</strong> — daftar periksa yang dapat dipakai ulang dan dikerjakannya, saat daftar tugas diaktifkan.",
       "<strong>Sub-agen</strong> — agen yang dapat diberinya pekerjaan.",
       "<strong>Pemicu</strong> — semua yang membangunkannya: jadwal, peristiwa, webhook, dan pemicu manual. Lihat <automations>pemicu dan otomatisasi</automations>.",
-      "<strong>Lanjutan</strong>: hal-hal yang jarang Anda buka, yaitu <strong>Dokumen</strong>, <strong>Memori</strong>, <strong>Akses</strong> (apa yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong> (<strong>Percakapan</strong>, <strong>Tugas yang gagal</strong>, dan <strong>Pembantu yang dimulainya</strong>), lalu sakelar daftar tugas dan penghapusan agen."
+      "<strong>Lanjutan</strong>: hal-hal yang jarang Anda buka, yaitu <strong>Dokumen</strong>, <strong>Memori</strong>, <strong>Akses</strong> (apa yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong> (<strong>Percakapan</strong>, <strong>Tugas yang gagal</strong>, dan <strong>Pembantu yang dimulainya</strong>), lalu sakelar daftar tugas dan penghapusan agen. Di detail pesan, Anda mungkin masih menemukan pesan lama meskipun tidak ada pesan yang terlihat di halaman ini."
     ],
     "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> tersedia untuk agen yang dapat Anda ajak bicara langsung. Jika Anda dapat melihat agen bersama tetapi tidak dapat mengeditnya, gunakan <strong>Buat salinan milik Anda</strong> untuk membuat salinan sendiri. Di bawah nama, pada setiap tab, Anda dapat melihat apa yang sedang dilakukan agen dan siapa yang mengelolanya. <strong>Hentikan</strong> muncul saat agen bekerja.",
     "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
-    "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. Pilih <strong>Perancang Asisten</strong>. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan desainer, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan. Perancang Asisten tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori."
+    "assistant": "Pada agen yang Anda kelola, buka <strong>Asisten</strong> di ujung kanan bilah judul, atau dari <strong>Tindakan halaman lainnya</strong> di layar kecil. Pilih <strong>Perancang Asisten</strong>. Mintalah ia mengubah instruksi, nama, peran, model, atau alat agen. Anda dapat beralih ke <strong>Bantuan</strong> untuk panduan tertulis atau <strong>Asisten</strong> untuk bantuan umum pada halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan desainer, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan. Perancang Asisten tersedia setelah instruksi dimuat, kecuali pada Keterampilan dan Memori. Anda dapat terus mengetik di kolom yang sama saat asisten dimuat atau menyelesaikan jawabannya. Di bagian Akses, tinjau perubahan alat yang disarankan, lalu pilih untuk menerapkan atau membuangnya."
   },
   "portraits": {
     "title": "Pilih tampilan agen Anda",
@@ -182,7 +185,8 @@
     "notes": [
       "Pemilik dan admin memilih gaya tim, dan dapat menetapkan satu gaya untuk setiap tim dalam organisasi. Semua orang lain melihat gaya yang dipakai beserta siapa yang harus ditanya.",
       "Agen dari Toko Agen dan Direktur Penjualan sudah memiliki potret yang digambar dalam setiap gaya kecuali Sepenuhnya Kustom, sehingga potret mereka tidak dikenakan biaya. Setiap gambar lain dikenakan biaya ke tim Anda.",
-      "Gambar ulang tetap mempertahankan gambar yang diunggah orang dan potret yang sudah dalam gaya tersebut."
+      "Gambar ulang tetap mempertahankan gambar yang diunggah orang dan potret yang sudah dalam gaya tersebut.",
+      "Jika gaya gagal dimuat, coba lagi. Sebelum menggambar ulang, periksa berapa banyak potret yang harus dibayar tim Anda."
     ]
   },
   "instructions": {
@@ -199,7 +203,7 @@
   },
   "skills": {
     "title": "Beri keterampilan",
-    "intro": "Keterampilan adalah kumpulan instruksi yang diterbitkan untuk satu jenis pekerjaan, seperti metode penjualan Nessie. Tab <strong>Keterampilan</strong> agen mencantumkan keterampilan yang boleh dipakainya, masing-masing dengan dua sakelar.",
+    "intro": "Keterampilan adalah kumpulan instruksi yang diterbitkan untuk satu jenis pekerjaan, seperti metode penjualan Nessie. Tab <strong>Keterampilan</strong> agen mencantumkan keterampilan yang boleh dipakainya, masing-masing dengan dua sakelar. Hapus pencarian dan filter kategori untuk melihat semua keterampilan yang tersedia. Jika kategori gagal dimuat, Anda dapat mencoba lagi tanpa kehilangan pencarian atau kategori yang dipilih.",
     "items": [
       "<strong>… dapat menggunakan ini</strong>, dengan nama agen — agen tahu keterampilan itu ada dan membukanya saat tugas membutuhkannya.",
       "<strong>Baca di awal setiap tugas</strong> — agen mendapat halaman utama keterampilan itu di awal setiap tugas. Sebuah keterampilan dapat memiliki halaman lain. Agen diberi tahu namanya dan hanya membaca halaman saat tugas membutuhkannya."
@@ -209,7 +213,7 @@
   },
   "access": {
     "title": "Pilih apa yang boleh digunakannya",
-    "intro": "Buka tab <strong>Lanjutan</strong> agen dan pilih <strong>Akses</strong>. Setiap sakelar tersimpan saat Anda menekannya, dan sakelar milik sebuah bagian menghidupkan atau mematikan seluruh bagian itu.",
+    "intro": "Buka tab <strong>Lanjutan</strong> agen dan pilih <strong>Akses</strong>. Perubahan langsung disimpan. Sakelar bagian hanya mengaktifkan atau menonaktifkan alat yang dapat Anda ubah. Di web, angka di samping sakelar mencakup seluruh grup meskipun Anda sedang mencari. Hapus pencarian untuk kembali ke bagian yang sebelumnya terbuka.",
     "items": [
       "<strong>Siapa yang boleh menggunakannya</strong> — apakah agen bersifat pribadi atau dibagikan dengan tim, dan siapa pemiliknya.",
       "<strong>Alat dan aplikasi</strong> — alat Nessie sendiri, seperti pencarian web, dokumen, dan tiket, serta aplikasi yang telah dihubungkan tim Anda.",
@@ -220,7 +224,7 @@
       "<strong>Saluran Klien</strong> — setiap saluran Klien yang diikuti agen di tim ini: jenisnya, peran agen di sana, apakah agen memiliki instruksi untuknya, dan untuk obrolan situs web, folder tempatnya menjawab serta balasan otomatis hari ini. Setiap baris membuka halaman saluran, tempat peran dan instruksi diubah. Bagian ini juga menyebut: “Saat menjawab pengunjung situs web, agen ini hanya dapat memakai folder jawaban yang dipilih dan alat balasan pelanggan.”"
     ],
     "check": "Jika Anda memiliki akses administrator sistem UnlikeOtherAI, <strong>Alat dan aplikasi</strong> menyediakan <strong>Periksa akses</strong> untuk melihat apa yang dapat dijangkau agen dan alasannya.",
-    "protected": "Peramban cloud, proyek, dan alat terlindungi lainnya diberikan oleh pemilik atau admin organisasi.",
+    "protected": "Peramban cloud, proyek, dan alat terlindungi lainnya diberikan oleh pemilik atau admin organisasi. Jika alat DeepCRM memerlukan izin baru, sakelarnya tetap dalam posisi nonaktif hingga izin diberikan. Jika DeepCRM menghapus alat saat Anda menyimpan perubahan, alat itu hilang dari daftar. Di web, status sakelar diperbarui meskipun halaman tetap terbuka.",
     "figureAlt": "Akses agen, dibuka dari Lanjutan, dengan sakelar untuk alat dan aplikasi terhubungnya",
     "figureCaption": "Akses: setiap sakelar tersimpan saat Anda menekannya."
   },
@@ -239,13 +243,14 @@
   },
   "phone": {
     "title": "Suaranya di telepon",
-    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang dipakai agen saat berbicara dalam panggilan telepon. Ini terpisah dari <strong>Suara</strong>, juga di bawah <strong>Opsi lainnya</strong>, yaitu suara untuk panggilan yang Anda buat dari aplikasi. Nomor telepon tim diatur di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Pada panggilan tamu, agen menyapa penelepon tanpa memakai instruksi pribadinya."
+    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang dipakai agen saat berbicara dalam panggilan telepon. Ini terpisah dari <strong>Suara</strong>, juga di bawah <strong>Opsi lainnya</strong>, yaitu suara untuk panggilan yang Anda buat dari aplikasi. Nomor telepon tim diatur di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Pada panggilan tamu, agen menyapa penelepon tanpa memakai instruksi pribadinya.",
+    "recovery": "Jika pengaturan suara untuk panggilan telepon tidak dimuat, pilih <strong>Coba lagi</strong>. Jika perubahan ditolak, suara sebelumnya akan kembali dan Anda dapat memilih lagi suara yang diinginkan."
   },
   "model": {
     "title": "Pilih modelnya",
     "steps": [
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
-      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>.",
+      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>. Jika tingkat model tidak dimuat, pilih <strong>Coba lagi</strong>. Pilihan yang Anda simpan tidak berubah.",
       "Di bawah <strong>Berpikir</strong>, pertahankan <strong>Standar</strong>, atau pilih <strong>Cepat</strong> untuk balasan yang lebih cepat atau <strong>Mendalam</strong> untuk balasan yang lebih cermat; lihat <thinking>Berpikir</thinking>.",
       "Buka <strong>Opsi lainnya</strong> untuk mengatur <strong>Konteks kerja</strong> dan <strong>Suara</strong> panggilan. Pada salah satu model Anda sendiri, juga muncul <strong>Upaya penalaran</strong>, yang mengatur seberapa keras model itu berpikir."
     ],
@@ -253,7 +258,7 @@
       "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
       "Pada model Anda sendiri, <strong>Nonaktif</strong> mematikan berpikir hanya jika model mengizinkannya. Beberapa model tetap berpikir sedikit, pada tingkat terendahnya.",
       "Model di balik tingkat juga bergantung pada tempat model organisasi Anda boleh berjalan; lihat <residency>Tempat model berjalan</residency>. Ketika tim Anda berjalan di satu wilayah, baris di bawah tingkat akan menyebutkannya, misalnya “Diproses di Uni Eropa.”",
-      "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
+      "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>. Jika model pribadi Anda tidak dimuat, pilih <strong>Coba lagi</strong>. Model yang disimpan untuk agen tidak berubah.",
       "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkannya dan menyebut tempatnya. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin memilih tempat lain.",
       "Jika model berhenti merespons, pemilik agen menerima satu notifikasi dan tab <strong>Tentang</strong> agen menampilkannya. Agen melanjutkan sendiri setelah model berfungsi lagi; pilih model lain jika Anda tidak ingin menunggu.",
       "Untuk menjalankannya pada model yang Anda hosting, dengan Ollama atau server model lain di komputer atau jaringan lokal Anda, lihat <localModels>model AI di komputer Anda sendiri</localModels>. Model lokal tidak pernah beralih ke penyedia cloud."
@@ -421,8 +426,8 @@
       "Researcher memulai dengan pencarian web dan pembacaan halaman. Untuk memberinya akses browser atau riset mendalam, berikan di halaman <strong>Lanjutan</strong> → <strong>Akses</strong> miliknya.",
       "Agen tidak pernah meminjamkan aksesnya sendiri. Setiap sub-agen bekerja dengan pengaturannya sendiri dan akses dari orang yang memintanya.",
       "Diagram menunjukkan siapa memberi pekerjaan kepada siapa. Di bawahnya, sub-agen milik agen tampil lebih dulu, masing-masing dengan tugas dan tingkatnya.",
-      "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim.",
-      "Saat pekerjaan berjalan, pilih pekerjaannya di <strong>Tampilkan</strong> untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya."
+      "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim. Jika daftar asisten tidak dimuat, pilih <strong>Coba lagi</strong>.",
+      "Saat pekerjaan berjalan, pilih pekerjaannya di <strong>Tampilkan</strong> untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya. Tunggu hingga tindakan selesai sebelum memilih tindakan lain untuk pekerjaan yang sama. Jika tindakan gagal, kartu akan menampilkan kesalahan."
     ],
     "figureAlt": "Tab Sub-agen sebuah agen: diagram dengan agen di atas dan sub-agen yang diberinya pekerjaan di bawah",
     "figureCaption": "Sub-agen: diagram menunjukkan siapa memberi pekerjaan kepada siapa."
@@ -576,7 +581,7 @@
     "title": "Kerjakan daftar tugas agen",
     "text": [
       "Daftar tugas adalah daftar periksa yang dikerjakan agen, satu langkah demi satu langkah. Templat adalah daftar periksa yang Anda simpan dan mulai lagi berulang kali.",
-      "Buka tab <strong>Daftar tugas</strong> agen. Jika daftar tugas mati, tab itu menampilkan sakelar <strong>Aktifkan daftar tugas untuk agen ini</strong>. Sakelar itu juga ada di tab <strong>Lanjutan</strong>. Hanya pemilik atau admin organisasi yang dapat menyalakan atau mematikannya."
+      "Buka tab <strong>Daftar tugas</strong> agen. Jika daftar tugas mati, tab itu menampilkan sakelar <strong>Aktifkan daftar tugas untuk agen ini</strong>. Sakelar itu juga ada di tab <strong>Lanjutan</strong>. Hanya pemilik atau admin organisasi yang dapat menyalakan atau mematikannya. Anda dapat menggunakan sakelar lagi setelah Nessie selesai menyimpan pilihan Anda."
     ],
     "steps": [
       "Tekan <strong>Daftar tugas baru</strong>. Nyalakan <strong>Simpan sebagai templat</strong> untuk membuat templat sebagai gantinya.",
@@ -593,7 +598,7 @@
     "title": "Jalankan daftar tugas dan ikuti",
     "steps": [
       "Tekan sebuah daftar tugas dalam daftar untuk membukanya.",
-      "Pilih <strong>Kanal untuk dijalankan</strong> dan tekan <strong>Jalankan sekarang</strong>. Agen harus berada di kanal itu; daftar tugas pribadi hanya berjalan dalam percakapan Anda sendiri dengannya.",
+      "Pilih <strong>Kanal untuk dijalankan</strong> dan tekan <strong>Jalankan sekarang</strong>. Agen harus berada di kanal itu; daftar tugas pribadi hanya berjalan dalam percakapan Anda sendiri dengannya. Untuk langsung menjalankan tugas, Anda hanya dapat memilih saluran yang sudah Anda ikuti.",
       "Pantau langkah-langkahnya. Setiap langkah berstatus <strong>Tertunda</strong>, <strong>Sedang dikerjakan</strong>, <strong>Selesai</strong>, <strong>Gagal</strong>, atau <strong>Dilewati</strong>. Anda dapat mengatur status sebuah langkah sendiri jika Anda yang membuat daftar tugasnya, memiliki agennya, atau merupakan pemilik atau admin organisasi.",
       "Tekan <strong>Buka utas</strong> untuk membaca percakapannya, atau <strong>Batalkan daftar tugas</strong> untuk menghentikannya."
     ],
@@ -605,10 +610,10 @@
     "title": "Gunakan dan ulangi templat",
     "items": [
       "<strong>Buat daftar tugas dari templat</strong> memulai daftar tugas baru dari templat yang <strong>Aktif</strong>. Templat juga dapat berstatus <strong>Draf</strong> atau <strong>Diarsipkan</strong>.",
-      "<strong>Edit</strong> mengubah templat. Perubahan tersimpan saat Anda mengetik. <strong>Arsipkan</strong> menonaktifkannya.",
-      "<strong>Ulangi sesuai jadwal</strong> menjalankannya setiap sekian jam. Pilih <strong>Kanal</strong> dan <strong>Setiap (jam)</strong>, lalu tekan <strong>Buat jadwal</strong>. Pemilik dan admin organisasi dapat melakukan ini.",
+      "<strong>Edit</strong> mengubah templat. Perubahan tersimpan saat Anda mengetik. <strong>Arsipkan</strong> menonaktifkannya. Jika versi yang lebih baru muncul, tinjau versi tersebut sebelum melanjutkan penyuntingan. Anda dapat mengulang langkah dan menandai setiap pengulangan sebagai selesai secara terpisah.",
+      "<strong>Ulangi sesuai jadwal</strong> menjalankannya setiap sekian jam. Pilih <strong>Kanal</strong> dan <strong>Setiap (jam)</strong>, lalu tekan <strong>Buat jadwal</strong>. Pemilik dan admin organisasi dapat melakukan ini. Periksa saluran yang dipilih. Untuk interval 90 menit, masukkan 1,5 jam.",
       "Hanya pemilik dan admin organisasi yang dapat mengelola templat bersama. Templat pribadi Anda boleh Anda ubah.",
-      "Agen dapat mengusulkan templat bersama. Templat itu menampilkan <strong>diusulkan oleh agen</strong> dan <strong>menunggu persetujuan</strong> sampai admin menjawab kartu di percakapan. Templat yang diusulkannya untuk pekerjaan pribadi Anda dapat langsung dipakai."
+      "Agen dapat mengusulkan templat bersama. Templat itu menampilkan <strong>diusulkan oleh agen</strong> dan <strong>menunggu persetujuan</strong> sampai admin menjawab kartu di percakapan. Templat yang diusulkannya untuk pekerjaan pribadi Anda dapat langsung dipakai. Pilih “Buka tugas” pada kartu untuk meninjau draf sebelum menjawab. Setelah Anda mengedit atau mengarsipkan draf, status peninjauan sebelumnya tidak lagi ditampilkan."
     ]
   },
   "phoneApps": {

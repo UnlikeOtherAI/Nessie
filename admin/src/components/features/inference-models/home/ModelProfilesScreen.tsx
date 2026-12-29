@@ -5,6 +5,7 @@ import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { HelpRail, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { PageHelpPassages } from '../../../shared/PageHelpPassages'
+import type { QueryStateProps } from '../../../shared/QueryState'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageIcon } from './ModelsHome'
@@ -19,6 +20,7 @@ export type ModelProfilesScreenProps = {
   /** Opens the editor to start: a new profile, or one row's id. */
   initialEditor?: { kind: 'new' } | { kind: 'profile'; id: string }
   initialHelpOpen?: boolean
+  modelQuery?: QueryStateProps['query']
   models: ProfileModelOption[]
   onBack: () => void
   /** Writes a profile, or creates one without an id; rejects with the server's refusal. */
@@ -38,7 +40,7 @@ const PILLS: Record<ProfileStatus, PillTone> = { hidden: 'muted', offered: 'succ
  * starting points while there is room for them. A row opens its editor.
  */
 export const ModelProfilesScreen = ({
-  initialEditor, initialHelpOpen, models, onBack, onSave, profiles,
+  initialEditor, initialHelpOpen, modelQuery, models, onBack, onSave, profiles,
 }: ModelProfilesScreenProps) => {
   const { t } = useTranslation('aiModels')
   const help = useHelpRail('admin-models-profiles', initialHelpOpen)
@@ -159,6 +161,7 @@ export const ModelProfilesScreen = ({
           editor={editor}
           // One editor per opening, so a second profile never inherits the first one's queue.
           key={editor.id ?? 'new'}
+          modelQuery={modelQuery}
           models={models}
           onClose={() => setEditor(null)}
           onSave={onSave}

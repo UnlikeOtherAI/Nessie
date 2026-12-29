@@ -26,13 +26,14 @@
     "title": "Sukurkite paketinę užduotį",
     "steps": [
       "Pasirinkite <strong>Nauja paketinė užduotis</strong>.",
-      "Suteikite jai <strong>Pavadinimą</strong> ir <strong>Tikslą</strong>.",
+      "Suteikite jai <strong>Pavadinimą</strong> ir <strong>Tikslą</strong>. Abu laukai privalomi. Taip pat turite pasirinkti apdorojimo modelį.",
       "Skiltyje <strong>Bendrosios instrukcijos</strong> nurodykite, ką daryti su kiekvienu elementu, kaip turi atrodyti rezultatas ir kaip įrašyti, kad nieko nerasta.",
       "Pasirinkite apdorotoją, įvestį, išvestį ir, jei norite, agentą, kuris perims darbą vėliau.",
       "Pasirinkite <strong>Sukurti paketinę užduotį</strong>. Ji išsaugoma kaip <strong>Juodraštis</strong>; nieko nevyksta, kol jos nepradedate."
     ],
     "after": [
-      "Kol paketinė užduotis nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti paketinę užduotį</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai užduotyje atsiranda elementų."
+      "Kol paketinė užduotis nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti paketinę užduotį</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai užduotyje atsiranda elementų. Jei privalomas laukas tuščias arba JSON netinkamas, laukiantys pakeitimai įrašomi tik ištaisius klaidą.",
+      "Įrašymo metu laukų redaguoti negalima. Jei išeisite iš puslapio, sėkmingai įrašytą juodraštį rasite sąraše."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Jos puslapyje, kol ji dar juodraštis, pasirinkite <strong>Pridėti elementą</strong>.",
       "Parašykite <strong>Elemento instrukcijas</strong>. Nustatykite <strong>Įvesties tipą</strong> į Tekstas arba JSON ir užpildykite <strong>Įvesties duomenis</strong>, jei elementui jų reikia.",
       "Jei elementas remiasi ankstesniais, pasirinkite juos skiltyje <strong>Pridėti būtiną sąlygą</strong>. Jų rezultatai perduodami šiam elementui.",
-      "Pasirinkite <strong>Pridėti elementą</strong>. Elementai vykdomi rodoma tvarka."
+      "Pasirinkite <strong>Pridėti elementą</strong>. Elementai vykdomi rodoma tvarka. Kol įrašomas elementas, forma lieka atidaryta ir jos redaguoti negalima. Jei įrašyti nepavyksta, galite pataisyti duomenis ir bandyti dar kartą."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Bandyti iš naujo arba praleisti elementą",
     "steps": [
-      "Atidarykite elementą lentelėje <strong>Elementai</strong>. Ten rodoma būsena, priežastis, bandymų skaičius, įvestis ir bet koks rezultatas.",
+      "Atidarykite elementą lentelėje <strong>Elementai</strong>. Ten rodoma būsena, priežastis, bandymų skaičius, įvestis ir bet koks rezultatas. Atverkite būtiną ankstesnį elementą ir patikrinkite jo rezultatą. Užvėrę grįšite į tą patį lentelės puslapį.",
       "Jei elementas nepavyko arba laukia būtinos sąlygos, pasirinkite <strong>Bandyti elementą iš naujo</strong> arba <strong>Praleisti elementą</strong>. Bandyti iš naujo ar praleisti galima tik kitą nebaigtą elementą.",
       "Po praleidimo paketinė užduotis pristabdoma. Pasirinkite <strong>Tęsti paketinę užduotį</strong>."
     ],

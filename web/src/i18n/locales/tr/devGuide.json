@@ -10,7 +10,8 @@
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
       "Dev menüsünde yedi sayfa vardır: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ve <strong>Model preferences</strong>. Bunların ardından <strong>Sizi bekliyor</strong> ve her görev için birer satır içeren <strong>Üzerinde çalışılan görevler</strong> gelir. T3 Code oturumlarınız bunların altında <strong>T3 Sessions</strong> başlığı altındadır; listeyi açmak ya da kapatmak için buna basın.",
       "iOS ve Android’de Dev’i açın ve <strong>Machines</strong> altındaki <strong>Sessions</strong> öğesine dokunun. Liste ve her oturum T3 Code’daki gibi görünür. Arayın veya bilgisayara ya da projeye göre filtreleyin; bir satırı düzenlemek için kaydırın veya basılı tutun. Oturumda biten iş tek satıra katlanır, araç çağrıları da siz dokunana kadar gizli kalır. Modeli değiştirmek, favorileri işaretlemek veya seçeneklerini ayarlamak için mesajınızın altındaki modele dokunun. Favoriler ve seçenekler için en yeni Nessie Computer gerekir. Aracı çalışırken Gönder onu yönlendirir. Mesajı sonraki tur için sıraya almak üzere Gönder’i basılı tutun.",
-      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur. <strong>Monitor</strong>, son 60 saniyedeki işlemci ve grafik kullanımını bir grafikte gösterir; telefon ve tablet uygulamalarında belirli bir anı okumak için grafiğe dokunun."
+      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur. <strong>Monitor</strong>, son 60 saniyedeki işlemci ve grafik kullanımını bir grafikte gösterir; telefon ve tablet uygulamalarında belirli bir anı okumak için grafiğe dokunun.",
+      "Bir bilgisayarın bağlantısı çalışmıyorsa makine listesine dönüp bilgisayarı oradan seçin."
     ]
   },
   "before": {
@@ -32,19 +33,19 @@
       "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez. T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
       "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür ve adını projeden ve işten alır, örneğin <strong>Web sitesi: Oturum açma formunu düzelt</strong>. Görevin tamamını tek bir thread yapar: kodu, testleri ve değişikliğin incelenmesini. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar. Dev bölümünde talep konuşmaları salt okunurdur."
     ],
-    "native": "Dev, T3 Code oturumlarını listeler. Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: bunları görevlerinden veya oturumu başlatan konuşmadan açın.",
+    "native": "Dev, T3 Code oturumlarını listeler. Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: bunları görevlerinden veya oturumu başlatan konuşmadan açın. Web’de oturum yenilenmezse yanıt vermeden önce <strong>Yeniden dene</strong> seçeneğini belirleyin.",
     "personal": "Kişisel oturumunuzu Dev → İş → T3 Oturumları bölümünden açın. Oturum çalışırken mesajı sonraki tur için sıraya alın veya mevcut turu yönlendirin. Başlatma kesilirse ilk isteği yeniden deneyin. Çevrimdışıyken kayıtlı geçmişi okuyabilirsiniz. Yeniden bağlandıktan sonra listeyi yenileyin."
   },
   "work": {
     "title": "Hangi görevlerin geliştirildiğini görün",
     "intro": "<strong>Work</strong>, ajanların geliştirdiği görevleri listeler; sizi bekleyenler en üsttedir.",
     "steps": [
-      "<strong>Dev → Work</strong>’ü açın. <strong>In progress</strong> (Devam eden) seçilidir. Geliştirmesi biten görevleri görmek için <strong>Done</strong>’ı (Tamamlanan) seçin.",
+      "<strong>Dev → Work</strong>’ü açın. <strong>In progress</strong> (Devam eden) seçilidir. Geliştirmesi biten görevleri görmek için <strong>Done</strong>’ı (Tamamlanan) seçin. Bağlı bilgisayar olmasa bile bu görevleri açabilirsiniz.",
       "Her satırı okuyun: görevin anahtarı, projesi ve başlığı; <strong>Stage</strong> (Aşama) ve altında nedeni; kimin <strong>Working on it</strong> (Üzerinde çalışıyor) olduğu, oturum sayısı ve makine; ve kontrollerinin durumuyla <strong>Pull request</strong>.",
       "Menüdeki <strong>Needs you</strong>’ya ya da listedeki <strong>Needs you</strong> aşamasına bakın. Bu görevler yalnızca sizin verebileceğiniz bir yanıtı bekler.",
       "O görevin geliştirmesini görmek için satırı açın."
     ],
-    "allSessions": "Görev listesinin altında <strong>T3 Sessions</strong>, bunları gösteren her bilgisayardaki T3 Code oturumlarınızı listeler; her satırda bilgisayar, proje rozeti, durum rengi, PR sayısı ve model simgesi yer alır. Bir bilgisayar çevrimdışıyken son listesi burada kalır.",
+    "allSessions": "Görev listesinin altında <strong>T3 Sessions</strong>, bunları gösteren her bilgisayardaki T3 Code oturumlarınızı listeler; her satırda bilgisayar, proje rozeti, durum rengi, PR sayısı ve model simgesi yer alır. Bir bilgisayar çevrimdışıyken son listesi burada kalır. Web’de bir oturum listesi yüklenemezse Yeniden dene’yi seçin. Yüklenmiş oturumlar görünür kalır. Kaydedilen T3 oturum listeleri, yenileme başarılı olana kadar salt okunur durumda kalır.",
     "figure": {
       "alt": "Dev’in Work sayfası: aşaması, üzerinde çalışan ajan ve oturumlar ve pull request’iyle bir görev listesi. Üstteki iki görev Needs you olarak işaretli.",
       "caption": "Work, geliştirilen görevleri listeler. Sizi bekleyenler önce gelir."
@@ -108,12 +109,12 @@
   },
   "availability": {
     "title": "Makinenin ne zaman ve ne kadar çalışacağını belirleyin",
-    "intro": "Makineyi <strong>Machines</strong>’ten açıp <strong>Availability</strong> sekmesini seçin. Değişiklikler yaptıkça kaydedilir.",
+    "intro": "Makineyi <strong>Machines</strong>’ten açıp <strong>Availability</strong> sekmesini seçin. Değişiklikler yaptıkça kaydedilir. Web’de ayarlar yüklenmezse aynı sekmede <strong>Yeniden dene</strong> seçeneğini belirleyin. Saatleri girmeyi bitirmeden de diğer ayarları kaydedebilirsiniz. Bu sırada oturumları veya derlemeleri kapatırsanız son kaydedilen zamanlama korunur. Salt okunur modda kaydedilmiş ayarları görürsünüz.",
     "steps": [
       "<strong>What this machine is</strong> (Bu makine nedir) altında <strong>A personal computer</strong> (Kişisel bilgisayar: önce sahibinin işi gelir) ya da <strong>A team machine</strong> (Ekip makinesi: ekibin işi için ayrılmış; görevler önce buraya gider) seçin.",
       "<strong>Coding sessions</strong> altında <strong>Agents may work on tickets here</strong> (Ajanlar burada görevlerde çalışabilir), görev işini açar ya da kapatır.",
       "<strong>When</strong> (Ne zaman) altında <strong>Any time</strong> (Her zaman), <strong>Only during these hours</strong> (Yalnızca bu saatlerde) ya da <strong>Not during these hours</strong> (Bu saatler dışında) seçin; ardından günleri işaretleyip her günün saatlerini ve <strong>Time zone</strong>’u (Saat dilimi) ayarlayın. İş bilgisayarını gece ve hafta sonları kullanmak için <strong>Not during these hours</strong>’ı seçip çalışma saatlerinizi girin. Android’de saat dilimini şehir adına göre arayın.",
-      "<strong>How many at once</strong> (Aynı anda kaç tane) altında <strong>Sessions at once</strong>’ı (Aynı anda oturum) ayarlayın: yardımcılar dahil, makinede birlikte çalışabilecek en fazla kodlama oturumu.",
+      "<strong>How many at once</strong> (Aynı anda kaç tane) altında <strong>Sessions at once</strong>’ı (Aynı anda oturum) ayarlayın: yardımcılar dahil, makinede birlikte çalışabilecek en fazla kodlama oturumu. 1 ile 64 arasında bir tam sayı girin. Web sürümünde bu sayıyı düzeltirken diğer ayarlar da kaydedilir.",
       "Kişisel bilgisayarda, ekip görevlerinin yukarıdaki saatlerde orada çalışmasına izin vermek için <strong>Lend to the team</strong>’i (Ekibe ödünç ver) açın.",
       "<strong>Builds</strong> altında <strong>Builds may run on this machine</strong> (Derlemeler bu makinede çalışabilir) ve kendi saatleri, ekibin derleme ve testlerinin orada çalışıp çalışamayacağını belirler."
     ],
@@ -128,7 +129,7 @@
     "intro": "Bir makinenin hemen durması gerektiğinde bunu kullanın: onu geri istiyorsunuz, bir şeyler ters gidiyor ya da taşınmak üzere.",
     "steps": [
       "Makineyi <strong>Machines</strong>’ten açın.",
-      "Üstteki <strong>Pause all work</strong>’e basıp <strong>For 1 hour</strong> (1 saatliğine), <strong>Until tomorrow at 08:00</strong> (Yarın 08:00’e kadar) ya da <strong>Until I resume it</strong> (Ben sürdürene kadar) seçin.",
+      "Üstteki <strong>Pause all work</strong>’e basıp <strong>For 1 hour</strong> (1 saatliğine), <strong>Until tomorrow at 08:00</strong> (Yarın 08:00’e kadar) ya da <strong>Until I resume it</strong> (Ben sürdürene kadar) seçin. Saatler ileri veya geri alınsa bile bir saatlik duraklama 60 dakika sürer. Yarın 08.00 için cihazınızın yerel saati kullanılır.",
       "Çalışan adımlar durur. Oturumlar ve klasörleri korunur. Sayfa makineyi kimin, ne zamana kadar duraklattığını söyler; örneğin “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta bu makinedeki tüm işi 7 Aralık 2026 11:00’e kadar duraklattı). Makine Machines’te <strong>Paused</strong> (Duraklatıldı), görevleri de Work’te <strong>Paused</strong> olarak görünür.",
       "Yeniden başlatmak için <strong>Resume work</strong>’e (İşi sürdür) basın. Süreli duraklatma kendiliğinden de biter."
     ],
@@ -263,7 +264,7 @@
   },
   "modelPreferences": {
     "title": "Ajanların tercih ettiği modelleri ve çaba düzeylerini seçin",
-    "intro": "Ekibinizin kodlama ajanlarının her iş türü için hangi modeli ve ne kadar çaba düzeyini seçeceğini ayarlamak için <strong>Dev → Model tercihleri</strong> sayfasını açın — veya <strong>İşler</strong> ya da <strong>Makineler</strong> üstündeki <strong>Model tercihleri</strong> düğmesine basın. Değişiklikler otomatik kaydedilir. Tabloyu başlangıç rehberi olarak görün: görevin riski, yetenekler veya yeni bir kullanılabilir model gerektirdiğinde ajanlar tablodan ayrılabilir.",
+    "intro": "Ekibinizin kodlama ajanlarının her iş türü için hangi modeli ve ne kadar çaba düzeyini seçeceğini ayarlamak için <strong>Dev → Model tercihleri</strong> sayfasını açın — veya <strong>İşler</strong> ya da <strong>Makineler</strong> üstündeki <strong>Model tercihleri</strong> düğmesine basın. Değişiklikler otomatik kaydedilir. Tabloyu başlangıç rehberi olarak görün: görevin riski, yetenekler veya yeni bir kullanılabilir model gerektirdiğinde ajanlar tablodan ayrılabilir. Tercihler yüklenmezse yeniden istemek için Tekrar dene seçeneğini seçin. Web sürümünde bir satırı silme işlemini değişiklik kaydedilirken geri alabilirsiniz. Kayıt başarısız olursa Tekrar dene son değişikliklerinizi gönderir.",
     "steps": [
       "Bağlı bilgisayarların ve yerel çıkarım sunucularının bildirdiği modelleri ve tam çaba düzeylerini görmek için üstteki <strong>Kullanılabilir modeller</strong> bölümünü inceleyin.",
       "Satırları sürükleyerek veya yukarı/aşağı düğmeleriyle <strong>Öncelik</strong> tablosunu sıralayın. İki satır eşit uyduğunda üstteki kazanır.",
@@ -407,17 +408,17 @@
       "Kontrolleri yeniden okumak için <strong>Yenile</strong> seçeneğini seçin."
     ],
     "after": [
-      "Depo seçimi, sınır ve sıralama, kullandığınız cihazda kaydedilir. Bazı sonuçlar okunamadıysa, sayfa listenin eksik olabileceğini söyler ve bunları geçen olarak göstermez."
+      "Depo seçimi, sınır ve sıralama, kullandığınız cihazda kaydedilir. Bazı sonuçlar okunamadıysa, sayfa listenin eksik olabileceğini söyler ve bunları geçen olarak göstermez. Depo araması başarısız olursa veya sonuçlar eksikse seçimlerinizi değiştirmeden yeniden deneyebilirsiniz."
     ]
   },
   "t3Permissions": {
     "title": "T3'ün bir bilgisayarda çalışmasını onaylayın ve T3 geçmişini aktarın",
     "text": [
-      "Bu adımlar Windows bilgisayarlar içindir ve bilgisayarın <strong>Sessions</strong> sekmesinden yapılır. İstekler o makinedeki Nessie Computer'dan gelir; bu yüzden o bir istek sunmadıkça hiçbir şey listelenmez."
+      "Bu adımlar Windows bilgisayarlar içindir ve bilgisayarın <strong>Sessions</strong> sekmesinden yapılır. İstekler o makinedeki Nessie Computer'dan gelir; bu yüzden o bir istek sunmadıkça hiçbir şey listelenmez. İsteği doğrulamak ve onaylamak için beş dakikanız var. İlk geçerlilik süresi henüz dolmamış olsa bile izni iptal ettiğiniz anda izin sona erer."
     ],
     "steps": [
       "Bilgisayarı açın, <strong>Sessions</strong> sekmesini seçin ve <strong>T3 çalıştırma izni</strong> seçeneğini seçin.",
-      "<strong>Bu bilgisayarda T3'ün çalışmasına izin ver</strong> altında, uygun bir istekte <strong>İsteği gözden geçir</strong> seçeneğini seçin.",
+      "İznin onaylanıp onaylanmadığını, süresinin dolup dolmadığını veya iptal edilip edilmediğini görmek için izni açın. Durum ekranından çıkmak için <strong>Kapat</strong> seçeneğini belirleyin. Yeni bir istek için <strong>İsteği gözden geçir</strong> seçeneğini belirleyin.",
       "Bilgisayardaki korumalı Nessie Computer iletişim kutusunda isteği onaylayın, ardından sayfayı yenileyin.",
       "Oturum açma kodunu girin ve <strong>Bu takım için onayla</strong> seçeneğini seçin. İzin 24 saate kadar sürer. <strong>İzni iptal et</strong> bu izni sonlandırır, ancak zaten çalıştırılmış işleri geri almaz.",
       "Daha önceki T3 oturumlarını aktarmak için bilgisayarın sahibi <strong>T3 geçmişini içe aktar</strong> seçeneğini seçer, ardından bilgisayarın sunduğu bir kaynak için <strong>İzin iste</strong>, sonra <strong>İzni gözden geçir</strong> seçeneğini seçer ve oturum açma koduyla onaylar. Bundan sonra <strong>Saklanan T3 geçmişini içe aktar</strong> isteğini gönderin ve Nessie Computer'da onaylayın."

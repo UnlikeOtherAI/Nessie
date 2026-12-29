@@ -62,6 +62,7 @@ struct ProjectTicketSheet: View {
   }
 
   private var held: ChatValue { store.held }
+  private var submittingDraft: Bool { store.isCreate && store.writing }
   private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var canSave: Bool {
     store.editable && !trimmedTitle.isEmpty && !store.writing && !(store.isCreate && !store.loaded)
@@ -90,7 +91,7 @@ struct ProjectTicketSheet: View {
       } else if !store.loaded {
         NessieSpinner()
       } else {
-        fields
+        fields.disabled(submittingDraft)
       }
     }
     .task {
@@ -215,12 +216,12 @@ struct ProjectTicketSheet: View {
     }
     .nessiePageMargin()
 
-    if store.editable {
+    if store.editable && !submittingDraft {
       NessieRichTextEditor(projectsText("taskDescription.title"), text: $detail, labels: .reach)
         .nessieAppearance(palette)
         .accessibilityIdentifier("nessie.native.ticket.description")
         .nessiePageMargin()
-    } else if held["detail"].text.isEmpty {
+    } else if detail.isEmpty {
       NessieListRow(ticketsText("taskDescription.empty"), leading: .icon(.document))
         .padding(.horizontal, NessieSpace.s16)
     } else {
@@ -231,9 +232,9 @@ struct ProjectTicketSheet: View {
       .padding(.horizontal, NessieSpace.s32)
     }
 
-    if !store.columns.isEmpty {
+    if !store.isCreate, !store.columns.isEmpty {
       // A connected source's board takes only the states the ticket's own workflow allows.
-      let managed = store.isCreate ? "" : store.board?["managedSourceId"].text ?? ""
+      let managed = store.board?["managedSourceId"].text ?? ""
       let allowed = ticketsTargets(store.columns, for: held, managedSourceID: managed)
       NessieFormField(
         projectsText("taskFields.column"),
@@ -247,7 +248,7 @@ struct ProjectTicketSheet: View {
               set: { chosen in Task { await store.move(to: chosen ?? "") } }),
             options: store.columns.map { NessieOption($0.id, projectsColumnName($0)) }
           )
-          .disabled(!store.editable || store.writing)
+          .disabled(!store.editable || store.writing || TicketBoardModel.isArchived(held))
         } else {
           // A state the ticket cannot take stays listed, switched off, as on the web. The select has no such option.
           NessieMenu(items: store.columns.map { column in
@@ -260,7 +261,7 @@ struct ProjectTicketSheet: View {
               store.columns.first { $0.id == columnID }.map(projectsColumnName) ?? projectsText("taskFields.column"),
               accessory: .chevron)
           }
-          .disabled(!store.editable || store.writing)
+          .disabled(!store.editable || store.writing || !held["archivedAt"].text.isEmpty)
         }
       }
       .nessiePageMargin()
@@ -291,9 +292,8 @@ struct ProjectTicketSheet: View {
       TicketChoiceFields(store: store)
       TicketLabelField(store: store)
     }
-    TicketCustomFields(store: store)
-
     if !store.isCreate {
+      TicketCustomFields(store: store)
       TicketOrigin(store: store)
       TicketWorkSection(store: store)
       TicketLiveVerification(store: store)
@@ -329,8 +329,9 @@ struct ProjectTicketSheet: View {
   /// What can be done with the ticket as a whole.
   @ViewBuilder private var actions: some View {
     let archived = !held["archivedAt"].text.isEmpty
-    let stopped = ["cancelled", "failed"].contains(held["status"].text)
+    let status = held["status"].text
     let sourceManaged = store.board?["managedSourceId"] != .null
+    let canChange = store.editable && !sourceManaged && held["externalLink"]["writeMode"].text != "read_only"
     NessieSection {
       NessieListRow(ticketsText("taskDialog.openInDev"), leading: .icon(.code), accessory: .chevron) {
         store.onOpenRoute?(devPath)
@@ -339,14 +340,18 @@ struct ProjectTicketSheet: View {
         NessieListRow(ticketsText("taskDialog.unarchive"), leading: .icon(.archive, tone: .accent)) {
           Task { await store.setArchived(false) }
         }
-      } else if store.editable, stopped, !sourceManaged {
-        NessieListRow(
-          ticketsText("taskDialog.restoreStatus", ["status": projectsStatusLabel(held["status"].text)]),
-          leading: .icon(.refresh, tone: .accent)
-        ) { Task { await closeAfter { await store.setStatus("inbox") } } }
-      } else if store.editable, !sourceManaged {
+        .disabled(store.writing)
+      } else if canChange, let target = TicketBoardModel.restoreStatus(status) {
+        let restore = status == "failed" ? ticketsText("taskDialog.restoreFailed")
+          : ticketsText("taskDialog.restoreStatus", ["status": projectsStatusLabel(status)])
+        NessieListRow(restore, leading: .icon(.refresh, tone: .accent)) {
+          Task { await closeAfter { await store.setStatus(target) } }
+        }
+        .disabled(store.writing)
+      } else if canChange, status != "done" {
         NessieListRow(ticketsText("taskDialog.cancelTask"), leading: .icon(.closeCircle, tone: .danger),
                       destructive: true) { confirmingCancel = true }
+          .disabled(store.writing)
       }
       NessieListRow(ticketsText("channels.child.call.copyLink"), leading: .icon(.link)) {
         UIPasteboard.general.string = link
@@ -387,7 +392,8 @@ struct ProjectTicketSheet: View {
   /// The words as they stand go first, so neither closing nor following a link loses what was typed. An
   /// emptied title is held, and the ticket keeps its own.
   private func leave(_ then: @escaping () -> Void) {
-    guard !leaving else { return }
+    // A failed creation must stay open with the draft and its refusal.
+    guard !leaving, !submittingDraft else { return }
     leaving = true
     Task {
       defer { leaving = false }

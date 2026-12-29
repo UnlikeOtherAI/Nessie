@@ -99,6 +99,22 @@ inputs. It covers all four reads, original mappings/fences, denial/offline/stale
 recovery, response loss, wrong source, size refusal, source and team retirement
 at 1280 and 390 px. Native mode refuses a missing actual browser API.
 
+Both catalog and retained-import journeys wait for the routed computer's
+controls after the bridge installs. Select **Computer sessions** in the
+strip or the **Computer view** menu. Choose **Codex** in **Session source**
+and check that T3 tools disappear. Switch back to **T3** before testing
+team retirement.
+
+In the synthetic catalogue, choose **Load older settled threads** once.
+The fixture repeats the same rows and opaque cursor on its continuation.
+Check that the button disappears and **Unsorted original title** remains
+once. The registered older-threads operation must still accept and return
+the exact fixture cursor. This is a malformed fixture response. The server
+normally derives the next cursor from the last settled thread when the
+continuation contains 50 rows. The two-row mock does not show a live loop.
+The catalogue unit tests cover longer cycles, a shorter sequence on refresh,
+and different applications using the same cursor independently.
+
 Real qualification still needs an admitted original source, actual private
 owner/team, installed signed runtime and live retained catalog. Exercise all
 four operations through hosted page tools and native WebMCP, follow an exact

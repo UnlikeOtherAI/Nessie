@@ -87,7 +87,7 @@
       "heading": "Połączenie potwierdza maszynę, a osoba to zatwierdza",
       "twoSided": "Połączenie to dowód dwustronny. Nessie Computer prosi Nessie o ośmiocyfrowy kod parowania, który obowiązuje dziesięć minut i działa jednorazowo; Nessie zachowuje tylko to, czego potrzebuje, by odnaleźć tę próbę. Wygaśnięcie kodu nie rozłącza wcześniej sparowanego komputera.",
       "machine": "Na maszynie Nessie Computer generuje parę kluczy Ed25519, przechowuje ją w magazynie chronionym przez system operacyjny, dostępnym tylko dla właściciela, i zapisuje dokładne podpisane żądanie na dysk <em>zanim</em> wykona jakiekolwiek wywołanie sieciowe — tak aby utracona odpowiedź mogła zostać ponowiona z tym samym przygotowanym kluczem, zamiast po cichu połączyć się dwa razy. Nessie przechowuje klucz publiczny i jego odcisk. Nigdy nie przechowuje klucza prywatnego.",
-      "confirm": "Otwórz <strong>Dodaj komputer</strong> w <strong>Komputery</strong>, lub postępuj zgodnie z <strong>Otwórz Nessie, aby zakończyć</strong> z aplikacji. Wprowadź kod i sprawdź komputer i zespół pokazany przed połączeniem.",
+      "confirm": "Otwórz <strong>Dodaj komputer</strong> w <strong>Komputery</strong>, lub postępuj zgodnie z <strong>Otwórz Nessie, aby zakończyć</strong> z aplikacji. Wprowadź kod i sprawdź komputer i zespół pokazany przed połączeniem. Jeśli udostępnianie się nie powiedzie, możesz spróbować jeszcze raz bez ponownego wybierania osób. Po ponownym połączeniu dotychczasowe uprawnienia zostają zachowane. Aby je zmienić, otwórz kartę Osoby na stronie komputera.",
       "lostKey": "Maszyna, która straciła klucz, nie może odzyskać swojego rekordu. Zostaje rozłączona i połączona ponownie jako nowy komputer. Rotacja klucza natomiast to pojedyncza transakcja podpisana zarówno starym, jak i nowym kluczem."
     },
     "descriptor": {
@@ -251,13 +251,14 @@
   "computers": {
     "title": "Znajdź swoje komputery",
     "text": [
-      "Wybierz swój zespół, następnie otwórz <strong>Admin</strong> › <strong>Computers</strong> lub otwórz menu swojego awatara i wybierz <strong>Your settings</strong> › <strong>Your computers</strong>. Jeśli nie podłączyłeś komputera, trafiasz na zakładkę instalacji. Wybierz <strong>Computers</strong>, aby zobaczyć komputery już udostępnione z Tobą.",
-      "Lista pokazuje status każdego komputera, kiedy był ostatnio widoczny, jak możesz go używać i ile sesji możesz otworzyć. <strong>Yours</strong> identyfikuje komputer, który podłączyłeś. Udostępniony komputer wskazuje swojego właściciela, zespół lub projekt, do którego masz dostęp do tej informacji."
+      "Wybierz swój zespół, następnie otwórz <strong>Admin</strong> › <strong>Computers</strong> lub otwórz menu swojego awatara i wybierz <strong>Your settings</strong> › <strong>Your computers</strong>. Komputery, które Ci udostępniono, są widoczne nad instrukcją konfiguracji. Jeśli lista się nie załaduje, wybierz <strong>Spróbuj ponownie</strong>.",
+      "Lista pokazuje status każdego komputera, kiedy był ostatnio widoczny, jak możesz go używać i ile sesji możesz otworzyć. <strong>Yours</strong> identyfikuje komputer, który podłączyłeś. Udostępniony komputer wskazuje swojego właściciela, zespół lub projekt, do którego masz dostęp do tej informacji. Menu udostępniania jest widoczne tylko wtedy, gdy możesz zarządzać komputerem."
     ],
     "items": [
-      "Otwórz wiersz dla <strong>Overview</strong>, status połączenia komputera i to, co może robić. Użyj <strong>Sessions</strong> w nagłówku, aby znaleźć sesje na swoich komputerach.",
+      "Otwórz wiersz, aby zobaczyć stan połączenia i możliwości komputera w sekcji <strong>Overview</strong>. Aby zobaczyć sesje na wszystkich komputerach, na stronie listy wybierz <strong>Computer sessions</strong>. Jeśli kolejne sesje się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>, aby wczytać brakującą stronę. Gdy nie ma kolejnej strony do wczytania, przycisk znika, a wczytane sesje pozostają widoczne.",
       "Dla komputerów projektu otwórz <strong>Settings</strong> › <strong>Computers</strong> tego projektu. Jeśli lokalna zmiana folderu wymaga Twojej akceptacji, użyj <strong>Review edits</strong> powyżej listy.",
-      "<strong>Online</strong> oznacza, że komputer jest połączony. Sprawdź <strong>People</strong> i <strong>Agents</strong> na stronie komputera pod kątem dostępu. Jeśli komputer jest <strong>Offline</strong> lub <strong>Turned off</strong>, postępuj zgodnie z <recovery>Get a computer back online</recovery>."
+      "<strong>Online</strong> oznacza, że komputer jest połączony. Sprawdź <strong>People</strong> i <strong>Agents</strong> na stronie komputera pod kątem dostępu. Jeśli komputer jest <strong>Offline</strong> lub <strong>Turned off</strong>, postępuj zgodnie z <recovery>Get a computer back online</recovery>.",
+      "Jeśli lista sesji jest pusta, poproś agenta z dostępem do komputera o rozpoczęcie sesji. Jeśli Nessie czeka na T3 Code, pozostaw uruchomione programy T3 Code i Nessie Computer. Jeśli wybierzesz źródło, komunikat o braku sesji dotyczy tylko tego źródła."
     ]
   },
   "overview": {
@@ -269,11 +270,11 @@
       "Otwórz komputer z <strong>Komputery</strong>.",
       "Aby zmienić nazwę, naciśnij nazwę na górze strony, wpisz nową i potwierdź. Zmienić ją mogą tylko administratorzy komputera.",
       "Przeczytaj <strong>Teraz</strong> w zakładce <strong>Przegląd</strong>: stan komputera i liczbę działających sesji. <strong>Zobacz sesje</strong> je otwiera.",
-      "Przeczytaj <strong>Ustawione w Nessie</strong>, aby zobaczyć nazwę, <strong>Agenci, którzy mogą z niego korzystać</strong> i <strong>Kto może z niego korzystać</strong>. Administratorzy mogą je zmienić przyciskami <strong>Wybierz agentów</strong> i <strong>Zmień</strong>.",
+      "Przeczytaj <strong>Ustawione w Nessie</strong>, aby zobaczyć nazwę, <strong>Agenci, którzy mogą z niego korzystać</strong> i <strong>Kto może z niego korzystać</strong>. Administratorzy mogą je zmienić przyciskami <strong>Wybierz agentów</strong> i <strong>Zmień</strong>. Jeśli ustawienia dostępu się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>, aby sprawdzić, które zmiany zostały zapisane.",
       "Przeczytaj część z nagłówkiem <strong>Ustawione na</strong>, a potem nazwę komputera, aby zobaczyć, co dozwolono na samej maszynie: <strong>Foldery, które agenci mogą czytać</strong>, <strong>Programy, które agenci mogą uruchamiać (narzędzia wiersza poleceń)</strong>, <strong>Aplikacje, których agenci mogą używać</strong> i <strong>AI działające na tym komputerze</strong>. Zmieniasz je w Nessie Computer na tej maszynie, a nie w Nessie, a listy widzą tylko administratorzy komputera."
     ],
     "after": [
-      "W Nessie Desktop komputer, którego używasz, ma też opcję <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>."
+      "W Nessie Desktop komputer, którego używasz, ma też opcję <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>. Jeśli stan się nie wczyta, wybierz „<strong>Spróbuj ponownie</strong>”, aby go sprawdzić bez powtarzania czynności."
     ]
   },
   "activity": {

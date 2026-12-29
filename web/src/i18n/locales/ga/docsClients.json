@@ -138,6 +138,7 @@
     ],
     "after": [
       "Mura ndeir an dréacht go roinnfidh an seoladh doiciméad nó físeán ó <strong>Doiciméid</strong>, cruthaíonn an seoladh nó an sceidealú nasc ar féidir le duine ar bith é a oscailt. Chun an nasc sin a chur as feidhm, oscail <publicDocument>rialuithe roinnte an doiciméid</publicDocument> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
+      "Má chuireann comhad cosc ort an ríomhphost a sheoladh, bain den dréacht é. Seiceálfaidh Nessie na comhaid eile arís.",
       "Scríobhann úinéir nó riarthóir eagraíochta an síniú comhlachta, agus líonann tusa isteach do shonraí féin: féach <emailAddresses>Socraigh seoltaí ríomhphoist agus sínithe na cuideachta</emailAddresses>.",
       "Mura bhfuil an seachadadh deimhnithe, seiceáil na teachtaireachtaí seolta i do sheirbhís ríomhphoist sula scríobhann tú teachtaireacht eile.",
       "Mura féidir an dréacht a chur in eagar go sábháilte nó mura bhfuil an t-athrú deimhnithe, seiceáil an dréacht in Gmail sula dtosaíonn tú ríomhphost nua.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Féilirí in aice le do chomhráite",
     "items": [
-      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong> le haghaidh <strong>Do laethanta</strong>, <strong>Foireann</strong> agus <strong>Seiftí</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Taispeánann an féilire comhroinnte na rannpháirtithe.",
-      "Faoin bhféilire, míníonn liosta cad a chiallaíonn gach dath.",
+      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong> le haghaidh <strong>Do laethanta</strong>, <strong>Foireann</strong> agus <strong>Seiftí</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Taispeánann an féilire comhroinnte na rannpháirtithe. Tosaíonn imeachtaí agus sealanna nua ar an lá roghnaithe. San amharc seachtaine agus san amharc liosta, úsáidtear an lá inniu má tá sé le feiceáil, nó an chéad lá a thaispeántar mura bhfuil.",
+      "Ar an ngréasán, taispeántar na hamanna saora nuair a bhíonn seiceáil déanta ag Nessie ar na dátaí a roghnaigh tú chun a fháil amach cé atá saor. Faoin bhféilire, míníonn liosta cad a chiallaíonn gach dath. Agus cruinniú á shocrú agat, fan go lódálfar seoltaí bhaill na foirne. Ansin seiceáil na haíonna agus cuir aon seoltaí atá in easnamh leis.",
       "Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís."
     ]
   },

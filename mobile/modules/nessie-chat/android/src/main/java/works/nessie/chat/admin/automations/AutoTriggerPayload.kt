@@ -18,6 +18,7 @@ internal data class AutoTriggerForm(
     /** A schedule that repeats, or one that runs once. */
     val repeats: Boolean = false,
     val nextRun: Date? = null,
+    val firstRunEdit: Int = 0,
     val until: Date? = null,
     val rolling: Boolean = false,
     val cron: String = "",
@@ -35,6 +36,10 @@ internal data class AutoTriggerForm(
     /** Set once a person chooses it; until then the default for its type. */
     val visibility: String? = null,
 ) {
+    /** A cadence change may move the clock while another edit is queued. */
+    fun withCurrentFirstRun(saved: AutoValue, acceptedEdit: Int): AutoTriggerForm =
+        if (type == "interval" && firstRunEdit <= acceptedEdit) copy(nextRun = parsed(saved["nextRunAt"])) else this
+
     /** The body of a create or an edit, or why the form cannot be sent. [saved] is the trigger being edited. */
     fun payload(
         session: AdminSession, saved: AutoValue?, event: String, changesVisibility: Boolean, secret: String,
@@ -136,10 +141,9 @@ internal data class AutoTriggerForm(
 
         private fun parsed(raw: AutoValue?): Date? = Auto.filled(raw?.text)?.let { parseTime(it) }
 
-        fun of(trigger: AutoValue, channels: List<AutoValue>): AutoTriggerForm {
+        fun of(trigger: AutoValue): AutoTriggerForm {
             val config = trigger["config"]
             val type = trigger["type"].text
-            val room = trigger["targetChannelId"].text
             val named = if (type == "event") config["event"].text else ""
             val fresh = AutoTriggerForm()
             return AutoTriggerForm(
@@ -150,7 +154,7 @@ internal data class AutoTriggerForm(
                 workflow = trigger["agentId"].text.isEmpty(),
                 agentId = trigger["agentId"].text,
                 installationId = trigger["workflowInstallationId"].text,
-                channelId = if (channels.any { it.id == room }) room else "",
+                channelId = trigger["targetChannelId"].text,
                 type = type,
                 repeats = config["cron"].text.isNotBlank(),
                 nextRun = parsed(trigger["nextRunAt"]),

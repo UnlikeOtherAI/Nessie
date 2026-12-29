@@ -114,6 +114,7 @@
     "steps": [
       "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
       "Model alanını açın. <strong>Bilgisayarlarınız</strong> altında modeli seçin; eklediğiniz bir sunucudan gelen model, sunucunun adıyla anılır, örneğin “Studio GPU · qwen3:8b”. Alana yazmak her iki adla da arar.",
+      "Nessie bağlam penceresinin boyutunu sorarsa bu bilgisayarda bu model için ayarlanan belirteç sayısını girin ve <strong>Bağlamı kaydet</strong> seçeneğini belirleyin.",
       "Seçim kendiliğinden kaydedilir."
     ],
     "after": [
@@ -221,7 +222,7 @@
       "Tarayıcı açılmazsa iletişim kutusundaki kırmızı mesajı okuyun. <strong>Yeniden denetle</strong> yazdığınız adı korur ve denetimi tekrarlar. Bilgisayar güncellemesi, sunucu bağlantısı ve hesap sorunu için farklı mesajlar gösterilir.",
       "Bağlantı, barındırılan Nessie ile de çalışır: barındırılan Nessie OpenAI’de oturum açmaz ve ChatGPT kimlik bilgilerinizi almaz. Bilgisayarınız açık ve bağlı kalmalıdır.",
       "Her bağlantının kendi oturum açması vardır. Oturumu kapatmak, o bağlantının kimlik bilgilerini bu bilgisayardan kaldırır. Arka plan işleri, siz açıkça izin verene kadar kapalı kalır.",
-      "Model seçimi, bu bağlantıyı zaten kullanan özel ajanlarınız için de geçerlidir; kendi Personal Assistant ve Designer seçimleriniz dahil. Bir görev bağlantıyı kullanıyorsa bitmesini bekleyip yeniden seçin. Model seçimi olmayan bir bağlantı, ajan başına mevcut seçimleri korur.",
+      "Model seçimi, bu bağlantıyı zaten kullanan özel ajanlarınız için de geçerlidir; kendi Personal Assistant ve Designer seçimleriniz dahil. Bir görev bağlantıyı kullanıyorsa bitmesini bekleyip yeniden seçin. Model seçimi olmayan bir bağlantı, ajan başına mevcut seçimleri korur. Seçim veya model listesi değişirse Nessie’nin listeyi yenilemesini bekleyin ve tekrar seçin.",
       "Aynı model denetimine <strong>Admin</strong> › <strong>Bilgisayarlar</strong> bölümünden de ulaşabilirsiniz: bilgisayarı ve onun ChatGPT planlarını açın. Nessie’de modeli değiştirdiğinizde hesap kimlik bilgileriniz ve OpenAI istekleri Nessie Computer’da kalır."
     ]
   },

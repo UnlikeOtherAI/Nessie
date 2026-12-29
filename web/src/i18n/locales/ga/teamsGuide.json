@@ -86,7 +86,8 @@
   "calls": {
     "title": "Roghnaigh cá n-osclaíonn glaonna foirne",
     "text": [
-      "Faoi <strong>Glaonna</strong> ar chluaisín <strong>Ginearálta</strong> na foirne, roghnaigh <strong>Google Meet</strong>, <strong>Jitsi</strong> nó <strong>Microsoft Teams</strong>. Ní féidir soláthraí nach bhfuil socraithe do do Nessie a roghnú. Féach <calls>Glaonna</calls>."
+      "Faoi <strong>Glaonna</strong> ar chluaisín <strong>Ginearálta</strong> na foirne, roghnaigh <strong>Google Meet</strong>, <strong>Jitsi</strong> nó <strong>Microsoft Teams</strong>. Ní féidir soláthraí nach bhfuil socraithe do do Nessie a roghnú. Féach <calls>Glaonna</calls>.",
+      "Mura bhfuil an tseirbhís shábháilte ar fáil, roghnaigh ceann atá ar fáil roimh an gcéad ghlao eile."
     ]
   },
   "overrides": {
@@ -106,7 +107,7 @@
       "<strong>Rúin</strong>: <strong>Eochracha atá ar fáil</strong>."
     ],
     "after": [
-      "Taispeánann sraith liath cé a fhéadfaidh an socrú sin a oscailt."
+      "Taispeánann sraith liath cé a fhéadfaidh an socrú sin a oscailt. Osclaíonn Crios ama próifíl na heagraíochta, áit a bhfeiceann tú criosanna ama réamhshocraithe na heagraíochta agus na foirne reatha."
     ]
   },
   "profile": {

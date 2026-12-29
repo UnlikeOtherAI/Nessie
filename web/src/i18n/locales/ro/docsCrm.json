@@ -8,7 +8,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Persoane</strong> listează pe toată lumea. Deschideți rândul ca să arătați fiecare etapă a ciclului de viață separat.",
+      "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Persoane</strong> afișează toate persoanele. Folosiți săgeata de lângă nume pentru a vedea etapele ciclului de viață. Dacă nu apare nicio etapă, meniul explică de ce.",
       "Sub <strong>Contacte</strong> găsiți și <strong>Încă nu este în CRM-ul dvs.</strong>, <strong>Formulare de contact</strong>, <strong>Liste</strong> dumneavoastră și, dacă există, <strong>Sugestii de îmbinare</strong>.",
       "<strong>Clienți</strong> › <strong>Companii</strong> are <strong>Toate</strong> pentru companii și <strong>Locații</strong> pentru magazinele, birourile și sediile lor.",
       "Într-o conversație, detaliile clientului de alături au <strong>Deschide persoana</strong>."
@@ -17,7 +17,7 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "CRM-ul echipei dvs. este DeepCRM, legat automat de echipa dvs. Dacă o pagină spune că fișele clienților nu sunt configurate, un proprietar sau administrator al echipei apasă <strong>Verificați conexiunea CRM</strong>, care deschide pagina aplicației DeepCRM."
+      "CRM-ul echipei dvs. este DeepCRM, legat automat de echipa dvs. Dacă o pagină spune că fișele clienților nu sunt configurate, un proprietar sau administrator al echipei apasă <strong>Verificați conexiunea CRM</strong>, care deschide pagina aplicației DeepCRM. Calendarul afișează același mesaj dacă încerci să găsești un client înainte de configurarea registrului de clienți al echipei."
     ]
   },
   "add": {
@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupați persoanele în liste",
     "text": [
-      "O listă este un grup denumit de contacte, pentru un scop anume, cum ar fi invitații la un atelier sau o listă de apeluri. Un contact poate fi în mai multe liste, iar toată echipa le vede. Apăsați <strong>+</strong> lângă <strong>Contacte</strong> › <strong>Listă nouă</strong>, dați-i un <strong>Nume</strong> și apăsați <strong>Creați lista</strong>. Adăugați persoane cu <strong>Adăugați în listă</strong> de pe rândurile lor.",
+      "O listă este un grup denumit de contacte, pentru un scop anume, cum ar fi invitații la un atelier sau o listă de apeluri. Un contact poate fi în mai multe liste, iar toată echipa le vede. Apăsați <strong>+</strong> lângă <strong>Contacte</strong> › <strong>Listă nouă</strong>, dați-i un <strong>Nume</strong> și apăsați <strong>Creați lista</strong>. Adăugați persoane cu <strong>Adăugați în listă</strong> de pe rândurile lor. În versiunea web, selectați numele listei pentru a-l modifica. Apăsați Enter pentru a salva sau Esc pentru a anula.",
       "Pagina unei liste este locul de unde porniți un <newsletters>buletin informativ</newsletters> sau un <outreach>lot de outreach</outreach> către ea. Ștergerea unei liste păstrează pe toți din ea ca și contacte."
     ]
   },
@@ -49,7 +49,8 @@
     "text": [
       "Deschideți o persoană din <strong>Persoane</strong>. <strong>Prezentare generală</strong> arată cine este, urmăririle sale, ultima notă și relațiile sale. <strong>Cronologie</strong> este istoricul: apăsați <strong>Adăugați o notă</strong> sau <strong>Înregistrează interacțiunea</strong> pentru un apel, o întâlnire sau un e-mail. <strong>Conversații</strong> listează fiecare conversație cu ea pe toate canalele, iar <strong>Detalii</strong> păstrează câmpurile sale.",
       "Apăsați <strong>Add follow-up</strong> pentru ceva de făcut mai târziu. Apare în <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Când asociezi o adresă cu o înregistrare, poți vedea mai multe rezultate sau poți crea o înregistrare direct din căutare."
+      "Când asociezi o adresă cu o înregistrare, poți vedea mai multe rezultate sau poți crea o înregistrare direct din căutare. Când asociezi sau îmbini contacte, rezultatele anterioare dispar imediat ce modifici textul căutării. Dacă apare o eroare la căutare, poți încerca din nou.",
+      "Dacă adresele de e-mail sau numerele de telefon asociate nu se încarcă, încearcă din nou din fișa persoanei. Celelalte câmpuri rămân vizibile."
     ],
     "figure": {
       "alt": "Fișa unei persoane în CRM, cu datele sale, etapa din ciclul de viață, urmăririle și ultima notă.",
@@ -61,19 +62,19 @@
     "text": [
       "Mergeți la <strong>Companii</strong> › <strong>Toate</strong> și apăsați <strong>Adăugați companie</strong>. O fișă de firmă are <strong>Detalii</strong>, <strong>Pașii următori</strong> și <strong>Relații</strong>. Când CRM-ul dvs. are configurate tipurile de fișe corespunzătoare, <strong>Persoane</strong> și <strong>Locații</strong> arată personalul și sediile sale. Sub <strong>Locații</strong>, <strong>Adăugați locație</strong> înregistrează un magazin, un birou sau un sediu.",
       "Dacă <strong>Locații</strong> arată că CRM-ul echipei tale nu este încă configurat pentru ele, roagă un proprietar sau un administrator al echipei să deschidă <strong>Clienți</strong>. Configurarea se finalizează apoi automat.",
-      "Folosește butoanele de sub listă pentru a vedea mai multe companii și locații din echipa ta.",
-      "Deschideți <strong>Relații</strong> ca să vedeți sau să legați fișe existente. Fiecare <strong>Relație</strong> se citește ca o singură propoziție care arată cine se leagă de cine: <strong>Contacte → lucrează la → Harbour Bakery</strong>. Apăsați <strong>Alegeți din Contacte</strong>, alegeți persoana, apoi verificați <strong>Aceasta va lega</strong> înainte să apăsați <strong>Leagă fișa</strong>. <strong>Schimbă</strong> redeschide căutarea; <strong>Anulează</strong> o închide fără să adauge o legătură. Unele relații vă lasă să alegeți mai întâi un tip de fișă. <strong>Dezleagă</strong> elimină doar legătura și păstrează fișa. Numele relațiilor și tipurile de fișe vin din CRM-ul dvs. Definițiile cu nume identice păstrează legături separate; verificați fișele legate mai jos și întrebați un administrator CRM dacă nu sunteți sigur ce definiție să folosiți. Ca să răsfoiți toate fișele tipului curent, deschideți <strong>Detalii</strong> → <strong>Deschide directorul de fișe</strong>."
+      "Folosește butoanele de sub listă pentru a vedea mai multe companii și locații din echipa ta. Dacă lista nu se încarcă, puteți încerca din nou fără a pierde termenul de căutare.",
+      "Deschideți <strong>Relații</strong> ca să vedeți sau să legați fișe existente. Fiecare <strong>Relație</strong> se citește ca o singură propoziție care arată cine se leagă de cine: <strong>Contacte → lucrează la → Harbour Bakery</strong>. Apăsați <strong>Alegeți din Contacte</strong>, alegeți persoana, apoi verificați <strong>Aceasta va lega</strong> înainte să apăsați <strong>Leagă fișa</strong>. <strong>Schimbă</strong> redeschide căutarea; <strong>Anulează</strong> o închide fără să adauge o legătură. Unele relații vă lasă să alegeți mai întâi un tip de fișă. <strong>Dezleagă</strong> elimină doar legătura și păstrează fișa. Numele relațiilor și tipurile de fișe vin din CRM-ul dvs. Definițiile cu nume identice păstrează legături separate; verificați fișele legate mai jos și întrebați un administrator CRM dacă nu sunteți sigur ce definiție să folosiți. Ca să răsfoiți toate fișele tipului curent, deschideți <strong>Detalii</strong> → <strong>Deschide directorul de fișe</strong>. Dacă nu reușește căutarea în CRM, încearcă din nou cu același text și același tip de înregistrare. Legătura rămâne neschimbată."
     ]
   },
   "tidy": {
     "title": "Păstrați fișele în ordine",
     "items": [
-      "<strong>Încă nu este în CRM-ul dvs.</strong> listează persoanele care v-au scris, dar nu au nicio fișă. Apăsați <strong>Link</strong> ca să le atașați de persoana potrivită, sau <strong>Creați persoană</strong>.",
-      "Deschideți <strong>Sugestii de îmbinare</strong> sub <strong>Contacte</strong> sau utilizați cardul pe <strong>Tabloul de bord</strong>. Verificați de ce înregistrările au fost potrivite, cum ar fi un număr de telefon partajat, o adresă de e-mail sau un nume. <strong>Merge</strong> deschide o recenzie în care alegeți ce persoană de contact să păstrați. <strong>Unmerge</strong> anulează o îmbinare. <strong>Link</strong> deschide contactul, astfel încât să puteți alege înregistrarea CRM a acestuia. Respingeți o sugestie de a o elimina din lista deschisă.",
+      "<strong>Încă nu este în CRM-ul dvs.</strong> listează persoanele care v-au scris, dar nu au nicio fișă. Apăsați <strong>Link</strong> ca să le atașați de persoana potrivită, sau <strong>Creați persoană</strong>. În versiunea web, rezultatele anterioare dispar imediat ce începeți o nouă căutare sau modificați un filtru.",
+      "Deschideți <strong>Sugestii de îmbinare</strong> sub <strong>Contacte</strong> sau utilizați cardul pe <strong>Tabloul de bord</strong>. Verificați de ce înregistrările au fost potrivite, cum ar fi un număr de telefon partajat, o adresă de e-mail sau un nume. <strong>Merge</strong> deschide o recenzie în care alegeți ce persoană de contact să păstrați. <strong>Unmerge</strong> anulează o îmbinare. <strong>Link</strong> deschide contactul, astfel încât să puteți alege înregistrarea CRM a acestuia. Respingeți o sugestie de a o elimina din lista deschisă. Pentru a redeschide o sugestie, căutați-o în lista sugestiilor respinse.",
       "Când un client menționează un detaliu nou într-un mesaj — un coleg nou, un număr de telefon —, un bloc <strong>Găsit în acest mesaj</strong> vă oferă să-l adăugați. Apăsați <strong>Adaugă</strong> sau înlăturați-l.",
       "<strong>Câmpuri</strong>, în partea de sus a Persoane și Companii, permite unui proprietar sau administrator al echipei să adauge câmpuri personalizate, precum un număr de membru sau o dată de contract.",
       "Deschideți o persoană sau o firmă și alegeți <strong>Șterge</strong> din acțiunile paginii (sub <strong>Mai multe</strong> pe ecranele înguste). Confirmați ca s-o scoateți din vederile active fără să o ștergeți efectiv. Regulile de relații pot bloca ștergerea sau pot elimina și fișele și legăturile legate. Notele sunt fișe independente: folosiți <strong>Deschide fișa</strong> pe o intrare din Cronologie ca s-o ștergeți separat.",
-      "Ca să recuperați o persoană, deschideți <strong>Persoane</strong> → <strong>Șters</strong>. Directoarele de firme și de alte fișe au <strong>Afișează fișele</strong> → <strong>Șters</strong>. Deschideți fișa și alegeți <strong>Restaurează</strong>. Reîncărcarea păstrează vederea selectată. DeepCRM verifică permisiunea dumneavoastră actuală și poate refuza o restaurare care intră în conflict cu fișele sau legăturile actuale.",
+      "Ca să recuperați o persoană, deschideți <strong>Persoane</strong> → <strong>Șters</strong>. Directoarele de firme și de alte fișe au <strong>Afișează fișele</strong> → <strong>Șters</strong>. Deschideți fișa și alegeți <strong>Restaurează</strong>. Reîncărcarea păstrează vederea selectată. DeepCRM verifică permisiunea dumneavoastră actuală și poate refuza o restaurare care intră în conflict cu fișele sau legăturile actuale. Dacă nu există rezultate, goliți câmpul de căutare pentru a vedea toate înregistrările șterse. Dacă există o problemă cu configurarea CRM, mesajul indică cine o poate rezolva.",
       "Dacă CRM-ul cere confirmare, verificați-o înainte să apăsați <strong>Confirmă</strong>. Închiderea păstrează acțiunea în așteptare disponibilă în această filă a browserului după reîncărcare. Dacă un răspuns se pierde, folosiți <strong>Verificați fișa</strong>; Nessie citește fișa originală fără să repete modificarea. Un rezultat necunoscut rămâne necunoscut până poate fi verificat.",
       "O cerere CRM care necesită aprobarea unui alt administrator rămâne blocată aici, inclusiv după reîncărcare. Această pagină nu poate relua aprobarea, pentru că continuarea ei nu a fost păstrată. Cereți unui administrator CRM eligibil să verifice fișa separat. <strong>Verificați fișa</strong> citește doar starea actuală a fișei; nu aprobă cererea."
     ]

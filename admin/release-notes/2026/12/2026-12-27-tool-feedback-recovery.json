@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a report without losing your search",
+  "changes": [
+    "In System tool feedback, Retry reloads the report, list or group title that failed and keeps your filters.",
+    "Search reports still finds text when meaning search is unavailable. On phones, editing the phrase now keeps the date order you chose."
+  ]
+}

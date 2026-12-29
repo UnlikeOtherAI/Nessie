@@ -1,9 +1,11 @@
 // Dev for the installed app: the web suite's mock tickets, sessions and machines
 // (admin/e2e/dev/work-data.ts), answered over HTTP on the loopback origin the app is
 // built for. Writes change this copy, so a pause, a limit and a pin show their result.
+import { isDeepStrictEqual } from 'node:util'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createDevWorkAnswers } from '../../../admin/e2e/dev/work-answers.ts'
 import { devMachines } from '../../../admin/e2e/dev/work-data.ts'
+import { answerGithubCi, createCiFixture } from '../../../admin/e2e/dev/ci-fixture.ts'
 import { createExampleSession } from './session.mjs'
 
 const TOKEN = 'Bearer connected-mail-e2e-token'
@@ -14,18 +16,35 @@ export function createNativeDevFixture() {
   let machines = structuredClone(devMachines)
   let empty = false
   let t3 = createSteeringSession(machines.machines)
+  const exerciseStarts = ['1', 'agent'].includes(process.env.DEV_NATIVE_START_RECOVERY)
+  let starts = createStartRecovery(machines.machines[0])
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
-  const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines, noT3: false })
+  const answers = () => {
+    const work = createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines,
+      noT3: false, otherSessions: exerciseStarts || process.env.DEV_NATIVE_SESSION_FILTERS === '1' })
+    if (process.env.DEV_NATIVE_CI_RECOVERY !== '1') return work
+    const ci = createCiFixture(new URLSearchParams('ciSearch=recovery'))
+    return (url, init) => answerGithubCi(ci, url, init) ?? work(url, init)
+  }
   let answer = answers()
 
   const control = (method, action) => {
-    if (method === 'POST' && action === 'reset') {
+    if (method === 'POST' && (action === 'availability-readonly' || action === 'availability-edit')) {
+      const machine = machines.machines[0]
+      const canManage = action === 'availability-edit'
+      machine.viewer = { ...machine.viewer, owns: canManage, canManage }
+    } else if (method === 'POST' && action === 'reset') {
       machines = structuredClone(devMachines)
       empty = false
       t3 = createSteeringSession(machines.machines)
+      starts = createStartRecovery(machines.machines[0])
       writes = []
       answer = answers()
+    } else if (exerciseStarts && method === 'POST' && action === 'remove-folder') {
+      starts.removeFolder()
+    } else if (exerciseStarts && method === 'POST' && ['add-codex', 'remove-claude'].includes(action)) {
+      starts.changeAgents(action)
     } else if (method === 'POST' && (action === 'empty' || action === 'filled')) {
       empty = action === 'empty'
     } else if (method !== 'GET') return { status: 400, data: {} }
@@ -47,7 +66,9 @@ export function createNativeDevFixture() {
   const respond = async (route, request) => {
     const { pathname, search } = new URL(request.url())
     const method = request.method()
-    const dev = t3.owns(pathname) || pathname.startsWith('/api/v1/executors/dev/') || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
+    const start = exerciseStarts && starts.owns(pathname)
+    const dev = start || t3.owns(pathname) || pathname.startsWith('/api/v1/executors/dev/')
+      || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
     const executors = pathname === '/api/v1/executors' || pathname.startsWith('/api/v1/executors/executor-sessions')
       || (pathname.startsWith('/api/v1/executors/') && pathname.endsWith('/monitor'))
     if ((dev || executors) && request.headers().authorization !== TOKEN) {
@@ -55,6 +76,7 @@ export function createNativeDevFixture() {
     }
     if (dev) {
       if (method !== 'GET') writes.push(method + ' ' + pathname)
+      if (start) return route.fulfill(starts.respond(pathname, request))
       if (t3.owns(pathname)) return route.fulfill(t3.respond(pathname, request, empty))
       const result = answer(pathname + search, { method, body: request.postData() || undefined })
       if (result instanceof Response) {
@@ -86,6 +108,41 @@ function groupSessions(launch, updatedAt) {
     ...session, group: store, projectTitle: 'Store', projectMonogram: 'ST', updatedAt, provider: 'claude',
     canOrganize: true, supportsGroups: true, running: session.status === 'working',
   }))
+}
+
+// No session is launched. The only accepted retry has exactly the original body, including its ID.
+function createStartRecovery(machine) {
+  const path = `/api/v1/executors/${machine.id}/coding-sessions`
+  let roots = ['nessie', 'web']
+  const provider = id => ({ status: 'listed', models: [{ id, displayName: id, isDefault: true, selectable: true }] })
+  const catalog = process.env.DEV_NATIVE_START_RECOVERY === 'agent'
+    ? { configDigest: `sha256:${'c'.repeat(64)}`, checkedAt: new Date().toISOString(),
+      providers: { claude: provider('claude-review') } } : undefined
+  let reads = 0
+  let first
+  const failure = { status: 503, json: { error: { code: 'UNAVAILABLE', message: 'No reply.' } } }
+  return {
+    owns: url => url === path + '/start-options' || url === path + '/starts',
+    removeFolder: () => { roots = ['nessie'] },
+    changeAgents(action) {
+      if (!catalog) return
+      catalog.providers.codex = provider('codex-fast')
+      if (action === 'remove-claude') delete catalog.providers.claude
+    },
+    respond(url, request) {
+      if (request.method() === 'GET' && url === path + '/start-options') {
+        return ++reads === 1 ? failure : { json: { data: { rootNames: roots, unavailable: null, modelCatalog: catalog } } }
+      }
+      if (request.method() !== 'POST' || url !== path + '/starts') return { status: 404, json: {} }
+      const body = request.postDataJSON()
+      if (!first && body.id && roots.includes(body.root) && (!catalog || catalog.providers[body.agent])) {
+        first = body
+        return failure
+      }
+      if (!isDeepStrictEqual(first, body)) return { status: 400, json: { error: { code: 'BAD_REQUEST' } } }
+      return { json: { data: { id: body.id, state: 'unavailable', reason: 'assistant_busy' } } }
+    },
+  }
 }
 
 // The first send commits but the app loses the receipt. Reopening and retrying must
@@ -122,7 +179,8 @@ function createSteeringSession([machine, other]) {
     counts: () => ({ submitted, delivered: attempts.size }),
     respond(path, request, empty) {
       const method = request.method()
-      if (path === list && method === 'GET') return { json: { data: empty ? [] : [{
+      const selected = new URL(request.url()).searchParams.get('executorId')
+      if (path === list && method === 'GET') return { json: { data: empty || (selected && selected !== machine.id) ? [] : [{
         executorId: machine.id, label: machine.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId, rows: [row], more: false },
       }, {

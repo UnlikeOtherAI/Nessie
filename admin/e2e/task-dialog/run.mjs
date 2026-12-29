@@ -8,11 +8,23 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runChecklistProofs } from './checklist-run.mjs'
 import { runDetailsProofs } from './details-run.mjs'
+import { assertDetailsLayout } from './details-layout.mjs'
 import { runEvalProofs } from './evals-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
 import { runPickupProofs } from './pickup-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
 import { runCreateImageProof } from './create-images.mjs'
+import { runTitleValidationProofs } from './title-validation.mjs'
+import { assertWorkThread } from './work-thread.mjs'
+import { checkTicketLifecycle } from './ticket-lifecycle.mjs'
+import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
+import {
+  checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey,
+} from './ticket-destination.mjs'
+import {
+  checkLabelFocusTransfer, checkLabelRecovery, checkSourceLabels, openTicketLabels, trackLabelFocus,
+} from './label-recovery.mjs'
+import { checkCreateMenu } from '../create-menu-preview/check.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -20,8 +32,8 @@ import { runCreateImageProof } from './create-images.mjs'
  *
  * A pure fixture over a stubbed ApiClient: the real TaskDialog, KanbanCard and
  * Board → Settings → Labels, no database. What it pins is geometry and
- * behaviour a unit test cannot see — Documents sitting directly under the
- * description in the left column rather than under the whole grid, the Labels
+ * behaviour a unit test cannot see — the description, Evals, Depends on,
+ * Planned and Documents sharing the left column in that order, the Labels
  * field staying a compact growing field instead of a wall of every label, the
  * token field's keys, the three read-only states, the phone's stacked order,
  * a label list that is the ticket's board's and no other's, and a file removed
@@ -91,31 +103,13 @@ const PROJECT = '10000000-0000-4000-8000-000000000002'
 const BOARD = '10000000-0000-4000-8000-000000000003'
 const OTHER_BOARD = '10000000-0000-4000-8000-000000000008'
 const OTHER_PROJECT = '10000000-0000-4000-8000-000000000009'
-const PERSON = '20000000-0000-4000-8000-000000000001'
 const IMAGE_ID = '40000000-0000-4000-8000-000000000001'
 const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
-
-// The settings scenario stores a token so the session restores as an owner;
-// every other scenario has none and stays signed out, as it always has.
-const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: '10000000-0000-4000-8000-000000000001', projectId: null, teamId: null },
-  session: { issuedAt: '2026-09-20T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
-  user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON, roleIds: ['owner'] },
-}
 
 /** Bytes leave through fetch/XHR, not the ApiClient: answer them here. */
 const routeBytes = async (context) => {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
-    if (url.pathname === '/api/auth/me') {
-      if (!route.request().headers().authorization) {
-        await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
-      } else {
-        await route.fulfill({ body: JSON.stringify({ data: me }), contentType: 'application/json', status: 200 })
-      }
-      return
-    }
     if (url.pathname.startsWith('/api/attachments/')) {
       await route.fulfill({ body: png, contentType: 'image/png', status: 200 })
       return
@@ -152,12 +146,14 @@ const routeBytes = async (context) => {
 
 const open = async (context, query) => {
   const page = await context.newPage()
+  const checkIsolation = captureBaseline ? null : await watchFixtureIsolation(page, 'task-dialog')
   // Vite compiles the fixture's imports on the first visit to a cold worker.
   // The readiness marker appears only after the fixture mounts.
   const timeout = 120_000
   const ready = async () => {
     await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?${query}`, { timeout, waitUntil: 'commit' })
     await page.locator('[data-ready="true"]').waitFor({ timeout })
+    await checkIsolation?.()
   }
   const failed = Promise.withResolvers()
   page.once('pageerror', failed.reject)
@@ -254,23 +250,7 @@ const assertDetails = async (page) => {
   await dialog.getByRole('button', { name: 'Edit description', exact: true }).waitFor()
   assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0)
 
-  // Documents directly under the description, in the LEFT column — not under
-  // the whole grid, which is where it sat and why labels pushed it down.
-  const head = await box(dialog.locator('.task-dialog-head'))
-  const meta = await box(dialog.locator('.task-dialog-meta'))
-  const descriptionBox = await box(description)
-  const evals = await box(dialog.getByTestId('task-evals'))
-  const documents = await box(dialog.getByTestId('task-documents'))
-  const attachmentsBox = await box(dialog.getByTestId('task-attachments'))
-  const commentsBox = await box(dialog.getByTestId('task-comments'))
-  assert.ok(meta.x > head.x + head.width - 1, 'meta is the right column')
-  assert.ok(Math.abs(documents.x - head.x) < 2, 'Documents is in the left column')
-  assert.ok(evals.y >= descriptionBox.y + descriptionBox.height, 'Evals follows the description')
-  assert.ok(evals.y - (descriptionBox.y + descriptionBox.height) < 40, 'Evals sits directly under it')
-  assert.ok(documents.y >= evals.y + evals.height && documents.y - (evals.y + evals.height) < 40,
-    'Documents sits directly under Evals')
-  assert.ok(attachmentsBox.y > documents.y && commentsBox.y > attachmentsBox.y, 'then Attachments, then Comments')
-  assert.ok(documents.y < meta.y + meta.height, 'Documents starts beside the meta column, not below it')
+  await assertDetailsLayout(dialog, { desktop: true, box })
 
   // Labels: four pills in one compact field, not a wall of every label.
   assert.deepEqual(await pillNames(dialog), ['Bug', 'Frontend', 'Performance', 'Design'])
@@ -372,28 +352,7 @@ const run = async () => {
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
   await routeBytes(desktop)
 
-  // Blank creation is a submit-time validation state. The same fixture runs
-  // against a base checkout with --before and writes a matched screenshot.
-  for (const width of [1280, 390]) {
-    const phoneWidth = width === 390
-    const context = phoneWidth
-      ? await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width } })
-      : desktop
-    if (phoneWidth) await routeBytes(context)
-    const page = await open(context, 'scenario=create')
-    await page.setViewportSize({ height: phoneWidth ? 844 : 900, width })
-    const dialog = page.getByRole('dialog', { name: 'New task' })
-    if (!captureBaseline) await dialog.getByRole('button', { name: 'Create task', exact: true }).click()
-    if (!captureBaseline) {
-      await dialog.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).waitFor()
-      assert.equal(await dialog.getByRole('textbox', { name: 'Title' }).getAttribute('aria-invalid'), 'true')
-      assert.equal((await calls(page)).some((call) => call.method === 'POST' && call.path === '/api/v1/tasks'), false)
-    }
-    await page.screenshot({ animations: 'disabled', fullPage: true,
-      path: shot(`create-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
-    await page.close()
-    if (phoneWidth) await context.close()
-  }
+  await runTitleValidationProofs({ browser, calls, captureBaseline, desktop, open, routeBytes, shot })
   if (validationOnly) {
     await desktop.close()
   } else {
@@ -471,20 +430,12 @@ const run = async () => {
     const page = await open(desktop, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
     await dialog.getByTestId('task-description-read').waitFor()
-    const input = dialog.getByRole('combobox', { name: 'Labels' })
-    await input.focus()
-    const list = page.getByRole('listbox', { name: 'Labels' })
-    await list.waitFor()
-    const options = list.getByRole('option')
-    assert.equal(await options.count(), 7, "every label of the ticket's board is listed")
+    const { input, list, options } = await openTicketLabels(page, dialog)
     assert.equal(await list.getByText('Research', { exact: true }).count(), 0, "another board's labels are not")
     assert.ok(
       (await calls(page)).some((call) => call.method === 'GET' && call.path === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`),
       "the field reads the board's labels",
     )
-    for (let index = 0; index < 4; index += 1) {
-      assert.equal(await options.nth(index).getAttribute('aria-selected'), 'true', 'chosen labels come first')
-    }
     const manage = page.getByRole('link', { name: 'Manage labels…' })
     assert.equal(await manage.getAttribute('href'), `/projects/${PROJECT}/boards/${BOARD}/settings?tab=labels`)
     await settled(page)
@@ -496,6 +447,7 @@ const run = async () => {
     await settled(page)
     await page.screenshot({ path: shot('04-labels-filtered-create.png') })
     // Enter with no active row and no exact match creates it, and keeps focus.
+    assert.ok(await trackLabelFocus(input), 'Labels still has focus before Enter')
     await page.keyboard.press('Enter')
     await dialog.locator('.admin-token-input').first().getByText('perf', { exact: true }).waitFor()
     const created = (await calls(page)).find((call) => call.method === 'POST' && call.path.endsWith('/labels'))
@@ -503,15 +455,19 @@ const run = async () => {
     assert.equal(created?.body?.name, 'perf')
     assert.match(String(created?.body?.color), /^#[0-9a-f]{6}$/)
     assert.equal(await input.inputValue(), '', 'the text cleared')
-    assert.ok(await input.evaluate((node) => node === document.activeElement), 'focus stays in the field')
+    const focus = await page.evaluate(() => window.labelFocus())
+    assert.ok(await input.evaluate((node) => node === document.activeElement),
+      `focus stays in the field: ${JSON.stringify(focus)}`)
+    assert.ok(focus.original, `creating a label keeps the original input: ${JSON.stringify(focus)}`)
+    await page.keyboard.type('Backend')
+    assert.equal(await input.inputValue(), 'Backend', 'continue typing without refocusing')
+    await list.getByRole('option', { name: 'Backend', exact: true }).waitFor()
     await page.close()
   }
   {
     const page = await open(desktop, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    const input = dialog.getByRole('combobox', { name: 'Labels' })
-    await input.focus()
-    await page.getByRole('listbox', { name: 'Labels' }).waitFor()
+    await openTicketLabels(page, dialog)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
@@ -598,7 +554,7 @@ const run = async () => {
   // where the ticket goes, offers that board's labels, and remembers the
   // choice on this device for the next ticket.
   {
-    const stored = `nessie.ticketDestination.${me.context.organizationId}.${PERSON}`
+    const stored = destinationKey
     const labelOptions = async (page, dialog) => {
       await dialog.getByRole('combobox', { name: 'Labels' }).press('ArrowDown')
       const list = page.getByRole('listbox', { name: 'Labels' })
@@ -610,6 +566,7 @@ const run = async () => {
       return names
     }
     const page = await open(desktop, 'scenario=ticket')
+    await page.locator('[data-ticket-team]').waitFor({ state: 'attached' })
     const dialog = page.getByRole('dialog', { name: 'New task' })
     const project = dialog.getByRole('combobox', { name: 'Project' })
     const boardField = dialog.getByRole('combobox', { name: 'Board' })
@@ -641,6 +598,10 @@ const run = async () => {
     assert.equal(created?.body?.boardId, OTHER_BOARD, 'the ticket lands on the board the dialog showed')
     await page.close()
 
+    await checkSiblingDestination(await open(desktop, 'scenario=ticket&keep=1&team=sibling'), {
+      board: BOARD, otherBoard: OTHER_BOARD, project: PROJECT, otherProject: OTHER_PROJECT,
+    })
+
     // The next ticket starts where the last one went.
     const again = await open(desktop, 'scenario=ticket&keep=1')
     const next = again.getByRole('dialog', { name: 'New task' })
@@ -668,6 +629,13 @@ const run = async () => {
     await settled(again)
     await again.screenshot({ path: shot('33-ticket-single-board.png') })
     await again.close()
+    await checkDraftDestination(open, desktop, BOARD, OTHER_BOARD)
+    await checkDestinationRetry(open, desktop, PROJECT, OTHER_BOARD)
+    await checkLabelRecovery(open, desktop)
+    await checkLabelFocusTransfer(open, desktop)
+    await checkSourceLabels(open, desktop)
+    await checkTicketLifecycle(open, desktop)
+    await checkCreateMenu(desktop)
   }
 
   // 34 — Ticket on a phone: where it goes, first in the meta group.
@@ -827,17 +795,12 @@ const run = async () => {
       assert.match(text, line, `${state}: ${text}`)
       assert.match(text, /Started by Ondřej Rafaj/, state)
       assert.doesNotMatch(text, /machine|executor|PC|Mac/i, `${state}: the chip names no machine`)
-      const link = chip.getByRole('link', { name: 'Open the work thread' })
-      assert.equal(await link.count(), linked ? 1 : 0, `${state}: the thread link is only for its readers`)
-      if (linked) {
-        assert.equal(await link.getAttribute('href'),
-          '/channels/70000000-0000-4000-8000-000000000011/threads/70000000-0000-4000-8000-000000000012')
-      }
       // At the head of the meta column, above the ticket's own fields. Both
       // boxes come from one layout, once the dialog has come to rest: it
       // opens with a 4 px rise, so two separate reads on a slow machine can
       // straddle it and disagree by the whole rise with the chip in place.
       await settled(page)
+      await assertWorkThread(chip, state, linked)
       const offset = await dialog.evaluate((root) => {
         const meta = root.querySelector('.task-dialog-meta')?.getBoundingClientRect()
         const own = root.querySelector('[data-testid="ticket-work-chip"]')?.getBoundingClientRect()
@@ -904,6 +867,7 @@ const run = async () => {
     hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 },
   })
   await routeBytes(phone)
+  await checkTicketLifecycle(open, phone)
   {
     const page = await open(phone, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
@@ -915,16 +879,13 @@ const run = async () => {
     const body = await box(dialog.locator('.task-dialog-body'))
     assert.ok(head.y < meta.y && meta.y < body.y, 'head, meta, body stack in that order')
     assert.ok(Math.abs(meta.x - head.x) < 2, 'one column')
+    await assertDetailsLayout(dialog, { desktop: false, box })
     const remove = await box(dialog.getByRole('button', { name: 'Remove Performance' }))
     assert.ok(remove.width >= 44, `a pill × is a 44 px target under a finger (${remove.width}px)`)
     await settled(page)
     await page.screenshot({ path: shot('08-phone-details.png') })
 
-    const input = dialog.getByRole('combobox', { name: 'Labels' })
-    await input.scrollIntoViewIfNeeded()
-    await input.focus()
-    const list = page.getByRole('listbox', { name: 'Labels' })
-    await list.waitFor()
+    await openTicketLabels(page, dialog)
     const field = await box(dialog.locator('.admin-token-input').first())
     const popover = await box(page.locator('.admin-token-input-popover'))
     assert.ok(popover.y >= field.y + field.height - 1, 'the list opens below the field')
@@ -944,6 +905,7 @@ const run = async () => {
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
     assert.ok(scroll <= 375, `nothing scrolls sideways (${scroll})`)
     await settled(page)
+    await assertWorkThread(chip, 'phone-active', true)
     await page.screenshot({ path: shot('18-phone-work.png') })
     await page.close()
   }
@@ -1005,6 +967,7 @@ const run = async () => {
       assert.match(await reminder.innerText(), /^Checking back at \S.* — waiting for CI$/)
       assert.equal(await reminder.getByRole('button').count(), 0, 'no Cancel for a reader who cannot edit the board')
       await settled(page)
+      await assertWorkThread(chip, 'reminder-reader', true)
       await chip.screenshot({ path: shot(`19-work-reminder-reader-${width}.png`) })
       await page.close()
     }

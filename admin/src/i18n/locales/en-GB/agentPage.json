@@ -77,10 +77,12 @@
     "conversations": "Conversations",
     "failedRuns": "Tasks that failed",
     "helpersStarted": "Helpers it started",
+    "helpersUnavailable": "Could not load the helpers this agent started.",
+    "loadingHelpers": "Loading helpers…",
     "loadingMessages": "Loading messages…",
     "loadingMessagesLabel": "Loading messages",
     "messageDetails": "Message details (technical)",
-    "messagePageUnavailable": "This message page is no longer available. Restart from newest or retry.",
+    "messagePageUnavailable": "Could not load this page of messages.",
     "noVisibleMessages": "No visible messages on this page",
     "restartNewest": "Restart from newest",
     "toolLog": "Tool log (technical)",
@@ -171,10 +173,12 @@
   },
   "errors": {
     "createFailed": "The agent could not be created.",
+    "levelsLoadFailed": "Could not load model levels.",
     "modelsLoadFailed": "AI models could not be loaded.",
     "modelsUnconfigured": "AI models are not set up on this Nessie yet. An administrator connects them.",
     "modelsUnreachable": "The AI models could not be reached. Try again in a moment.",
     "modelsUnreadable": "The AI models could not be read. Try again in a moment.",
+    "privateModelsLoadFailed": "Could not load your personal models.",
     "saveFailed": "The changes could not be saved."
   },
   "header": {

@@ -29,7 +29,10 @@ the slot is held. The worker's `test/db/local-inference-team-share.test.ts`
 the real binding, run-proof and recipient checks, and turns the share off
 between admission and dispatch.
 The headless `pnpm --filter @nessie/admin test:e2e:local-ollama-agents` journey
-renders the picker's share line before and after sharing (with its People-tab
+uses an in-memory viewer for the default fixture. Before exercising controls it
+waits for both the private conversation and its model chip to show the plan.
+Set `LOCAL_OLLAMA_SCREENSHOTS` to an absolute evidence directory outside Git.
+The journey renders the picker's share line before and after sharing (with its People-tab
 link) and a teammate's *shared*, *busy* and *not shared* badges
 (`team-share-picker-*.png`, `teammate-*.png`). It also chooses a model whose
 computer reports no context window, enters it under the model and checks the
@@ -38,6 +41,21 @@ phone captures remain linked from [the evidence index](evidence/local-model-cont
 context rule itself is covered by `api/test/local-inference-binding-prepare-db.test.ts`
 (`CONTEXT_REQUIRED`, owner-only entry, a reported context never overridden)
 and `api/test/local-inference-binding-reconfiguration-db.test.ts`.
+
+The `?context=manual` scene holds the mock save until **Refuse context save**
+or **Finish context save**. Retry after a refusal, then switch between Mystery
+and Studio, which offer the same model on different computers. Check that the
+field keeps the rejected value on its computer and starts empty on the other.
+Expect one inline error after a refusal. Start another save on Mystery, choose
+Studio before the response, then finish the pending save. Studio must stay
+selected with an empty field. `admin/test/agent-model-context.test.tsx` covers
+the mutation and editor autosave independently of browser keyboard support.
+On web, iOS and Android, choose an unreported model on an existing agent,
+change its name and save the window. Expect one name update, then a single
+binding preparation for the selected computer. Repeat on a new private agent.
+Create waits for the window. A reported window needs no entry. The native
+model cases are `agent-model-context` and `AdminAgentModelContextTest`.
+
 The native Windows suite verifies that private writes retain the account SID
 as owner and refuse broad DACLs when normalizing an elevated creator's owner.
 `executor/test/local-inference-poll-reservation.test.ts` holds a Windows

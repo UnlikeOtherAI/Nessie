@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clienți</strong> › <strong>Buletin informativ</strong> are patru rânduri: <strong>Campanii</strong>, <strong>Performanță</strong>, <strong>Formulare de înscriere</strong> și <strong>Setări</strong>.",
       "Designurile gata făcute se deschid din <strong>Campanie nouă</strong> › <strong>Pornește de la</strong> › <strong>Designuri</strong>, și din <strong>Scrieți e-mailul</strong> pe o ciornă care nu are încă un e-mail.",
-      "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Formulare de contact</strong> păstrează formularele prin care vă scriu oamenii.",
-      "Deschideți o listă de contacte și apăsați <strong>Trimite un buletin informativ către această listă</strong> sau <strong>Formular de înscriere pentru această listă</strong>, iar lista este deja aleasă."
+      "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Formulare de contact</strong> păstrează formularele prin care vă scriu oamenii. Dacă ați deschis un formular sau o campanie dintr-o listă, folosiți butonul Înapoi din partea de sus pentru a reveni la acea listă.",
+      "Deschideți o listă de contacte și apăsați <strong>Trimite un buletin informativ către această listă</strong> sau <strong>Formular de înscriere pentru această listă</strong>, iar lista este deja aleasă. Dacă listele de contacte nu se încarcă, încercați din nou fără să închideți fereastra. Numele introdus rămâne în câmp."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Apăsați <strong>Folosește acest design</strong>. Înapoi în campanie, apăsați <strong>Creați campania</strong> sau <strong>Deschideți editorul</strong>."
     ],
     "after": [
-      "Designul devine e-mailul campaniei, cu culorile, fonturile și imaginile alese. Aduce și un subiect și un text de previzualizare, pe care le schimbați pe pagina campaniei; pe o ciornă, completează doar pe cele pe care nu le-ați scris. Ca să alegeți din nou înainte de a crea campania, apăsați <strong>Alege alt design</strong>."
+      "Designul devine e-mailul campaniei, cu culorile, fonturile și imaginile alese. Aduce și un subiect și un text de previzualizare, pe care le schimbați pe pagina campaniei; pe o ciornă, completează doar pe cele pe care nu le-ați scris. Ca să alegeți din nou înainte de a crea campania, apăsați <strong>Alege alt design</strong>.",
+      "Pentru a refolosi un e-mail, alege o campanie anterioară. Dacă pornești de la un design, așteaptă ca Nessie să salveze subiectul și textul de previzualizare înainte de a face modificări."
     ],
     "figure": {
       "alt": "Fereastra Designuri cu Mâncare și băuturi selectat în rândul domeniilor și patru designuri de buletin informativ arătate cu imagini de cafenele.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Domeniul dvs.</strong>: designurile sunt arătate cu imaginile acestui domeniu până când folosiți ale dvs.",
-      "<strong>Paginile dvs.</strong>: site-ul, adresa de e-mail și paginile de social media. Pictogramele sociale din fiecare design duc aici. Apăsați <strong>Adaugă o pagină</strong> pentru fiecare.",
+      "<strong>Paginile dvs.</strong>: site-ul, adresa de e-mail și paginile de social media. Pictogramele sociale din fiecare design duc aici. Apăsați <strong>Adaugă o pagină</strong> pentru fiecare. În versiunea web, o adresă incompletă nu modifică linkul salvat. Pentru a-l șterge, folosiți butonul de eliminare.",
       "<strong>Imaginile dvs.</strong>: propria imagine pentru fiecare loc pe care îl are un design, cum ar fi o scenă principală, un banner sau o persoană. Un loc gol arată o imagine din domeniul dvs. Imaginile dvs. vin din dosarul de imagini, deci alegeți mai întâi acel dosar la <strong>Setări</strong> › <strong>Imagini</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți cui să <strong>Trimite către</strong>, iar sub <strong>Pornește de la</strong> alegeți un design, un aspect, unul dintre șabloanele dvs. sau o campanie anterioară. Apăsați <strong>Creați campania</strong>.",
       "Pagina campaniei listează ce mai este necesar sub <strong>Verificați înainte de trimitere</strong>. Alegeți adresa <strong>De la</strong>, completați alături <strong>Numele</strong> expeditorului și scrieți <strong>Subiectul</strong> și <strong>Textul de previzualizare</strong>. <strong>Trimite…</strong> rămâne indisponibil până când numele este completat.",
       "Apăsați <strong>Scrieți e-mailul</strong>. Se deschide editorul.",
-      "Adăugați blocuri din lista din stânga și setați fonturile și culorile sub <strong>Stilul e-mailului</strong>. Se salvează pe parcurs. Apăsați <strong>Gata</strong> ca să reveniți.",
-      "Apăsați <strong>Trimite un test în căsuța mea de intrare</strong> și citiți-l așa cum îl va citi un destinatar.",
+      "Adăugați blocuri din lista din stânga și setați fonturile și culorile sub <strong>Stilul e-mailului</strong>. Se salvează pe parcurs. Apăsați <strong>Gata</strong> ca să reveniți. Dacă salvarea eșuează, editorul rămâne deschis ca să poți încerca din nou.",
+      "Așteptați salvarea modificărilor înainte de a trimite un mesaj de test, de a trimite buletinul informativ sau de a programa trimiterea. Dacă salvarea eșuează, încercați din nou sau anulați modificarea. Apăsați <strong>Trimite un test în căsuța mea de intrare</strong> și citiți-l așa cum îl va citi un destinatar.",
       "Apăsați <strong>Trimite…</strong>. Nessie citește lista și vă spune cine este exclus și de ce. Apăsați <strong>Trimiteți la … persoane</strong> sau folosiți <strong>Programați…</strong> ca să alegeți o oră."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Vedeți cum a mers o campanie",
     "text": [
       "Deschideți o campanie trimisă. <strong>Prezentare generală</strong> arată câți au deschis, au dat clic, s-au dezabonat și au fost respinși, fiecare comparat cu media dvs., primele 24 de ore, ce linkuri au fost apăsate și de ce au plecat oamenii. <strong>Destinatari</strong> listează fiecare persoană și ce a făcut, iar <strong>Afișați</strong> o restrânge, de exemplu, la toți cei care nu au deschis.",
-      "<strong>Retrimite…</strong> trimite din nou campania celor care s-au alăturat listei între timp sau celor care nu au deschis-o. <strong>Buletin informativ</strong> › <strong>Performanță</strong> compară toate campaniile dvs. pe o perioadă aleasă.",
-      "Extinde rândul unui destinatar pentru a verifica detaliile livrării sau a deschide fișa de contact.",
+      "<strong>Retrimite…</strong> trimite din nou campania celor care s-au alăturat listei între timp sau celor care nu au deschis-o. <strong>Buletin informativ</strong> › <strong>Performanță</strong> compară toate campaniile dvs. pe o perioadă aleasă. Primele apar campaniile cu cel mai mare procent de e-mailuri deschise din cele livrate. Fiecare campanie cu cel puțin un e-mail livrat are aceeași pondere în calculul ratelor medii.",
+      "Extinde rândul unui destinatar pentru a verifica detaliile livrării sau a deschide fișa de contact. În versiunea web, rezultatele anterioare dispar imediat ce începeți o nouă căutare sau modificați un filtru.",
       "Deschide o campanie programată pentru a verifica destinatarii și a-ți trimite un e-mail de test. Din raportul inițial, deschide o retrimitere pentru a vedea cine continuă discuția."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "La <strong>Adăugați pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți-l pe site-ul dvs. web, sau trimiteți <strong>Link către formular</strong> găzduit de Nessie."
     ],
     "after": [
-      "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea.",
+      "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea. Dacă linkul de confirmare expiră, vizitatorii pot selecta titlul formularului pentru a-l redeschide cât timp acesta mai acceptă răspunsuri.",
       "Extinde o înscriere blocată pentru a vedea motivul."
     ]
   },
@@ -193,7 +194,7 @@
       "Utilizați <strong>Cât de des</strong> pentru a alege alerte individuale sau un rezumat. Pentru un mesaj în Nessie, utilizați <strong>Message de la </strong> pentru a vă alege Asistentul personal sau un alt agent cu care puteți discuta în această echipă."
     ],
     "after": [
-      "Dacă agentul ales de dvs. devine indisponibil, selectați un agent disponibil pentru a relua mesajele. Alertele prin e-mail așteaptă o cutie poștală de echipă conectată și se reiau automat când una este disponibilă."
+      "Dacă agentul ales nu mai este disponibil, alegeți altul pentru a primi din nou mesaje. Puteți trece la e-mail sau dezactiva alertele fără a alege alt agent. Alertele prin e-mail se reiau automat când este disponibilă o căsuță de e-mail conectată a echipei."
     ]
   },
   "contact": {

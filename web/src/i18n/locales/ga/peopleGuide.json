@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Daoine</strong> → <strong>Forbhreathnú</strong> faoi <strong>Daoine agus eagraíocht</strong>: nuair a bhíonn cuirí ag fanacht, osclaíonn a líne Daoine ar <strong>Cuirí ar feitheamh</strong>."
       ],
       "after": [
-        "Taispeánann an leathanach an fhoireann ina bhfuil tú ag obair i gcónaí. Chun daoine foirne eile a fheiceáil, athraigh go dtí an fhoireann sin leis an athraitheoir foirne agus oscail Daoine arís."
+        "Taispeánann an leathanach an fhoireann ina bhfuil tú ag obair i gcónaí. Chun daoine foirne eile a fheiceáil, athraigh go dtí an fhoireann sin leis an athraitheoir foirne agus oscail Daoine arís. Mura féidir le Nessie do chearta rochtana ar an eagraíocht nó liosta na bhfoirne a lódáil, roghnaigh Bain triail eile as."
       ]
     },
     "team": {
@@ -94,9 +94,9 @@
         "Má thaispeántar <strong>Automatic team access after sign-in</strong> faoi <strong>Admin</strong> → <strong>People</strong>, is féidir leat fearann ríomhphoist cuideachta fíoraithe a úsáid chun daoine a chur le foirne nuair a shíníonn siad isteach."
       ],
       "steps": [
-        "Mar riarthóir na heagraíochta, brúigh <strong>Add a domain</strong> agus cuir isteach fearann atá faoi smacht d’eagraíochta.",
+        "Mar riarthóir na heagraíochta, cuir isteach fearann ríomhphoist atá faoi smacht na heagraíochta, mar shampla example.com. Roghnaigh <strong>Cuir fearann leis</strong>.",
         "Cuir an taifead TXT a thugann Nessie duit le do DNS. Brúigh <strong>Check DNS now</strong>, ansin seiceáil arís deich nóiméad ar a laghad ina dhiaidh sin.",
-        "Roghnaigh <strong>Teams to add people to</strong>. Cuir <strong>Add people from [domain] automatically</strong> ar siúl agus deimhnigh le <strong>Turn on and add people</strong>."
+        "Roghnaigh <strong>Teams to add people to</strong>. Cuir <strong>Add people from [domain] automatically</strong> ar siúl agus deimhnigh le <strong>Turn on and add people</strong>. Má athraíonn na foirne roghnaithe agus má dhúnann an fhuinneog deimhnithe, seiceáil na foirne sula mbainfidh tú triail eile as."
       ],
       "after": [
         "Glacann daoine páirt mar bhaill sna foirne roghnaithe. Cuirtear baill atá ann cheana agus a mheaitseálann leis sa chúlra nuair a chasann tú air. Stopann cur daoine nua leis an riail a chur ar sos. Coinníonn daoine a chuaigh isteach cheana a rochtain."
@@ -111,7 +111,7 @@
       "steps": [
         "Oscail an tionscadal, ansin <strong>Socruithe</strong> → <strong>Daoine</strong>, agus brúigh <strong>Tabhair cuireadh d’aoi</strong>. Nó, in <strong>Admin</strong> → <strong>Daoine</strong>, brúigh <strong>Tabhair cuireadh do dhaoine</strong> agus roghnaigh <strong>Tabhair cuireadh d’aoi</strong>.",
         "Cuir isteach a sheoladh ríomhphoist agus, más maith leat, a ainm.",
-        "Cuir tic leis na tionscadail ina n-oibreoidh sé agus brúigh <strong>Seol cuireadh</strong>."
+        "Mura lódálann an liosta, bain triail eile as agus seiceáil cé na tionscadail atá fós roghnaithe sula seolann tú an cuireadh. Cuir tic leis na tionscadail ina n-oibreoidh sé agus brúigh <strong>Seol cuireadh</strong>."
       ],
       "after": [
         "Feiceann aoi cainéil oscailte an tionscadail agus na cainéil phríobháideacha a gcuirtear leo é. Chun rud a choinneáil uaidh, déan an cainéal nó an spás doiciméad príobháideach agus ná cuir leis é.",
@@ -137,7 +137,7 @@
       "title": "Roghnaigh an leibhéal rochtana ceart",
       "text": [
         "Faoi Riarachán → Daoine, roghnaigh na rannóga atá ar fáil don fhoireann de réir réamhshocraithe. Oscail próifíl baill chun rochtain ar rannóg a cheadú nó a dhiúltú dó. Baineann na réamhshocruithe le baill nua freisin. Bíonn doiciméid agus cainéil ar fáil i gcónaí. Tá ceadanna ar leith ag an rannóg airgeadais.",
-        "Úsáid <strong>Role</strong> ar <strong>Members</strong> chun rochtain san fhoireann seo a athrú. Úsáid <strong>Organisation role</strong> ar <strong>Everyone in the organisation</strong> le haghaidh freagrachtaí ar fud na heagraíochta. Braitheann na róil agus na gníomhartha atá ar fáil ar do cheadanna."
+        "Úsáid <strong>Role</strong> ar <strong>Members</strong> chun rochtain san fhoireann seo a athrú. Úsáid <strong>Organisation role</strong> ar <strong>Everyone in the organisation</strong> le haghaidh freagrachtaí ar fud na heagraíochta. Braitheann na róil agus na gníomhartha atá ar fáil ar do cheadanna. Má theipeann ar an athrú, feicfidh tú an ról deireanach a sábháladh agus is féidir leat triail eile a bhaint as."
       ],
       "items": [
         "Is róil bhainistíochta iad <strong>Owner</strong> agus <strong>Admin</strong>. Is féidir le húinéirí agus riarthóirí na heagraíochta an eagraíocht a riar agus, le haghaidh billeála óstaí, a híocaíochtaí a bhainistiú. Baineann ról bainistíochta foirne leis an bhfoireann sin.",
@@ -181,15 +181,17 @@
       ],
       "steps": [
         "Faoi <strong>Féilire</strong>, brúigh <strong>Socruithe</strong> agus cuir do <strong>Criúnna</strong>, <strong>Áiteanna</strong> agus <strong>Feithiclí agus seomraí</strong> leis. Is fiú é sin a dhéanamh don rud a úsáideann tú gach seachtain. Don chuid eile, scríobh an áit agus roghnaigh na daoine de réir a chéile.",
-        "Brúigh <strong>Seiftí</strong> agus ansin <strong>Seift nua</strong>. Tabhair teideal agus am dó, roghnaigh an criú nó na daoine, agus luaigh cén áit a mbeidh sé.",
-        "Cuir leis an rud eile a theastaíonn uaidh. <strong>Turas</strong> pleanálann an bealach ann agus ar ais. <strong>Feithiclí, seomraí agus trealamh</strong> coinníonn veain dó. <strong>Tionscadal, ticéad nó custaiméir</strong> nascann é leis an obair. <strong>Athdhéan</strong> filleann sí gach seachtain, nó ar laethanta ar obair agus laethanta as obair.",
-        "Agus tú ag pleanáil fós, brúigh <strong>Sábháil mar dhréacht</strong>. Nuair a bheidh an tseachtain ceart, brúigh <strong>Foilsigh</strong> os a cionn, agus cuirtear in iúl do gach duine uair amháin é.",
-        "Is féidir an tseachtain chéanna a fheiceáil de réir <strong>Duine</strong>, <strong>Criú</strong>, <strong>Tionscadal</strong>, <strong>Áit</strong> nó <strong>Feithicil nó seomra</strong>. Tarraing seift go lá eile nó go sraith eile chun é a bhogadh. Pleanálann <strong>Cóipeáil an tseachtain seo</strong> na seachtainí atá le teacht ar an modh céanna."
+        "Brúigh <strong>Seiftí</strong> agus ansin <strong>Seift nua</strong>. Tabhair teideal agus am dó, roghnaigh an criú nó na daoine, agus luaigh cén áit a mbeidh sé. Sna hamhairc lae agus míosa úsáidtear an dáta roghnaithe. Sna hamhairc seachtaine agus liosta úsáidtear dáta an lae inniu má tá sé le feiceáil, nó an chéad lá a thaispeántar murach sin.",
+        "Cuir leis an rud eile a theastaíonn uaidh. <strong>Turas</strong> pleanálann an bealach ann agus ar ais. <strong>Feithiclí, seomraí agus trealamh</strong> coinníonn veain dó. <strong>Tionscadal, ticéad nó custaiméir</strong> nascann é leis an obair. <strong>Athdhéan</strong> filleann sí gach seachtain, nó ar laethanta ar obair agus laethanta as obair. Mura bhfuil torthaí cuardaigh na gcustaiméirí iomlán, bain triail eile as nó roghnaigh custaiméir atá ar taispeáint cheana féin.",
+        "Agus tú ag pleanáil fós, brúigh <strong>Sábháil mar dhréacht</strong>. Nuair a bheidh an tseachtain ceart, brúigh <strong>Foilsigh</strong> os a cionn, agus cuirtear in iúl do gach duine uair amháin é. Ar an ngréasán, sábhálann Enter i réimse an teidil dréacht. Foilsigh na turais ón seal oibre. Is féidir an tiománaí agus an fad a athrú sa dá threo, an t-am agus an áit imeachta ar an mbealach ann agus an t-am agus an áit teachta ar an mbealach ar ais.",
+        "Is féidir an tseachtain chéanna a fheiceáil de réir <strong>Duine</strong>, <strong>Criú</strong>, <strong>Tionscadal</strong>, <strong>Áit</strong> nó <strong>Feithicil nó seomra</strong>. Tarraing seift go lá eile nó go sraith eile chun é a bhogadh. Pleanálann <strong>Cóipeáil an tseachtain seo</strong> na seachtainí atá le teacht ar an modh céanna. Má stopann an chóipeáil, ní fhanann roghnaithe ach na seachtainí nár thriail Nessie fós. Seiceáil an bhfuil dréachtaí sa tseachtain a luaitear san fhógra sula roghnaíonn tú arís í."
       ],
       "after": [
         "Marcálann Nessie rudaí a theastaíonn aird uathu: duine ar dhá sheift ag an am céanna, as láthair nó lasmuigh d'uaireanta oibre, turas ró-ghearr, ró-bheagán sosa, veain a tógadh faoi dhó nó ró-bheagán daoine. Tugann sé rabhadh duit ach ní chuireann sé stop leis riamh.",
         "Cuirtear in iúl don duine a phleanáil an tseift nuair nach féidir leis an duine atá air í a dhéanamh. Mura bhfuil go leor daoine fós ar an tseift, is féidir le duine ar bith sa fhoireann brú ar <strong>Glac an seift seo</strong>.",
-        "Liostaítear an rud atá pleanáilte do thionscadal, ticéad nó custaiméir freisin ar a leathanach féin, faoi <strong>Pleanáilte</strong>."
+        "Liostaítear an rud atá pleanáilte do thionscadal, ticéad nó custaiméir freisin ar a leathanach féin, faoi <strong>Pleanáilte</strong>.",
+        "Nuair a bhaineann tú imeacht nó seal oibre athfhillteach den fhéilire ar an ngréasán, ní roghnaítear ach an dáta sin gach uair. Chun dátaí eile a bhaint freisin, roghnaigh arís iad.",
+        "San amharc laethúil, bogann na saigheada lá amháin ag an am. Ní fhoilsítear ach dréachtaí an lae sin. Má shábháiltear an áit ach mura sábháiltear an seal, fág an áit shábháilte roghnaithe agus bain triail eile as."
       ]
     },
     "calendar": {
@@ -199,11 +201,11 @@
         "Roghnaíonn gach duine cad a fheiceann an fhoireann dá bhféilire: <strong>Teidil, áiteanna agus aíonna</strong>, <strong>Teidil agus áiteanna</strong>, <strong>Gnóthach amháin</strong> nó <strong>Faic</strong>. Ní féidir le duine ar bith an rogha sin a athrú do dhuine eile, úinéir nó riarthóir san áireamh. Taispeántar uaireanta oibre agus am saoire i gcónaí."
       ],
       "steps": [
-        "Oscail <strong>Clients</strong> agus brúigh <strong>Foireann</strong> faoi <strong>Féilirí</strong>. Chun do chuid ama féin a thaispeáint freisin, brúigh <strong>Socruithe</strong> agus ansin <strong>Nasc Google Calendar</strong> nó <strong>Nasc Outlook</strong>. Liostaítear do chuntas faoi <strong>Féilirí</strong> ansin: brúigh air chun do sheachtain féin a oscailt.",
+        "Oscail <strong>Clients</strong> agus brúigh <strong>Foireann</strong> faoi <strong>Féilirí</strong>. Chun do chuid ama féin a thaispeáint freisin, brúigh <strong>Socruithe</strong> agus ansin <strong>Nasc Google Calendar</strong> nó <strong>Nasc Outlook</strong>. Liostaítear do chuntas faoi <strong>Féilirí</strong> ansin: brúigh air chun do sheachtain féin a oscailt. Is féidir leat cuntas a nascadh fiú má tá féilire agat in Nessie. Mura lódálann na roghanna, bain triail eile as anseo. Ní fheictear anseo ach soláthraithe a bhfuil rochtain ar an bhféilire ceadaithe dóibh.",
         "Roghnaigh <strong>Lá</strong>, <strong>Seachtain</strong> nó <strong>Mí</strong>. Taispeánann an mhí cé chomh lán is atá gach lá agus cé atá as láthair: brúigh lá chun a chuid uaireanta a fheiceáil. Brúigh <strong>Gach duine</strong> chun na daoine le taispeáint a roghnú, nó brúigh ainm chun seachtain an duine sin a fheiceáil.",
-        "Faoi <strong>Socruithe</strong>, seiceáil <strong>Do uaireanta oibre</strong>. Is é Luan go hAoine, 09:00 go 17:00, an tosaíocht: athraigh na hamanna, nó bain an tic de lá nach oibríonn tú. Cuir laethanta saoire leis faoi <strong>Am saoire</strong>. Tá na huaireanta oibre i do chrios ama.",
-        "Roghnaigh cé chomh fada is a mhairfidh an cruinniú, <strong>30 nóiméad</strong>, <strong>1 uair</strong> nó <strong>2 uair</strong>, agus ansin brúigh bloc glas in <strong>Saor do gach duine</strong> nó brúigh <strong>Sceidealaigh cruinniú</strong>.",
-        "Tabhair teideal don chruinniú, seiceáil na haíonna agus brúigh <strong>Cruthaigh agus tabhair cuireadh</strong>. Téann an cruinniú chuig do fhéilire féin, agus seolann do fhéilire na cuiridh."
+        "Faoi <strong>Socruithe</strong>, seiceáil <strong>Do uaireanta oibre</strong>. Is é Luan go hAoine, 09:00 go 17:00, an tosaíocht: athraigh na hamanna, nó bain an tic de lá nach oibríonn tú. Cuir laethanta saoire leis faoi <strong>Am saoire</strong>. Tá na huaireanta oibre i do chrios ama. Má theipeann ar an sábháil, déan iarracht an socrú a luaitear sa rabhadh a shábháil arís.",
+        "Roghnaigh cé chomh fada is a mhairfidh an cruinniú, <strong>30 nóiméad</strong>, <strong>1 uair</strong> nó <strong>2 uair</strong>, agus ansin brúigh bloc glas in <strong>Saor do gach duine</strong> nó brúigh <strong>Sceidealaigh cruinniú</strong>. Mura bhfuil aon soláthraí féilire ar fáil, cuirfidh Nessie é sin in iúl duit sula dtosóidh tú. Is féidir le féilire inléite amháin a thaispeáint cathain atá tú saor, ach ní féidir leat cruinnithe a chruthú ann.",
+        "Chun cruinniú a sceidealú, ceadaigh athruithe ar fhéilire Google nó Outlook amháin san fhoireann seo. Más gá aon rud a shocrú, taispeánann Nessie duit cad atá le déanamh sula gcuireann tú na sonraí isteach. Tabhair teideal don chruinniú, seiceáil na haíonna agus brúigh <strong>Cruthaigh agus tabhair cuireadh</strong>. Téann an cruinniú chuig do fhéilire féin, agus seolann do fhéilire na cuiridh."
       ],
       "after": [
         "Ní chuirtear sa tsaor riamh sraith a deir <strong>Níl féilire nasctha</strong>, <strong>Ní féidir an fhéilire a léamh faoi láthair</strong> nó <strong>Ní thaispeánann an fhoireann aon rud dá bhféilire</strong>. Is féidir leat cuireadh a thabhairt don duine sin fós.",
@@ -217,13 +219,13 @@
         "Ní thógann imeacht am ach ó na daoine a luaitear ann. Cuir tic de <strong>Gach duine sa fhoireann</strong> le haghaidh laethanta saoire na cuideachta, nó ná luaigh duine ar bith le haghaidh dáta nach bhfuil ann ach meabhrúchán. Ní sheoltar rud ar bith chuig aon duine."
       ],
       "steps": [
-        "Faoi <strong>Féilire</strong>, brúigh <strong>Socruithe</strong> agus ansin <strong>Féilirí</strong>. Clóscríobh ainm faoi <strong>Féilire nua</strong>, roghnaigh <strong>An fhoireann iomlán</strong> nó tionscadal, agus brúigh <strong>Cruthaigh féilire</strong>.",
+        "Faoi <strong>Féilire</strong>, brúigh <strong>Socruithe</strong> agus ansin <strong>Féilirí</strong>. Clóscríobh ainm faoi <strong>Féilire nua</strong>, roghnaigh <strong>An fhoireann iomlán</strong> nó tionscadal, agus brúigh <strong>Cruthaigh féilire</strong>. Mura lódálann na tionscadail, bain triail eile as. Mura bhfuil do thionscadal ar fáil a thuilleadh, roghnaigh ceann eile nó an fhoireann ar fad.",
         "Faoi <strong>Foireann</strong>, taispeántar an féilire mar shraith os cionn na ndaoine. Brúigh an comhartha plus in aice lena ainm chun imeacht a chur leis. Liostaítear é freisin faoi <strong>Féilirí</strong> sa roghchlár: brúigh air ansin chun an fhéilire sin amháin a fheiceáil.",
         "Tabhair teideal agus am don imeacht, cuir leis na daoine a thógann sé am uathu, agus brúigh <strong>Foilsigh</strong>. Cuir tic de <strong>Tá na daoine seo as láthair</strong> le haghaidh laethanta saoire, chun iad a thaispeáint mar as láthair. Brúigh <strong>Athdhéan</strong> le haghaidh rud a fhilleann gach seachtain nó gach mí.",
         "Brúigh imeacht chun é a oscailt, ansin <strong>Athraigh</strong> nó <strong>Bain</strong>. Faoi <strong>Socruithe</strong>, tugann <strong>Athainmnigh</strong> ainm nua don fhéilire, baineann <strong>Bain</strong> é lena imeachtaí, agus teorannaíonn <strong>Cé atá in ann iad a athrú</strong> féilire na foirne do roinnt daoine."
       ],
       "after": [
-        "Gan féilire Google ná Outlook? Brúigh <strong>Coinnigh do fhéilire in Nessie</strong>. Feiceann do fhoireann ansin nuair a bhíonn tú gnóthach, a mhéid a roghnaíonn tú, agus tá tú i <strong>Saor do gach duine</strong>."
+        "Gan féilire Google ná Outlook? Brúigh <strong>Coinnigh do fhéilire in Nessie</strong>. Feiceann do fhoireann ansin nuair a bhíonn tú gnóthach, a mhéid a roghnaíonn tú, agus tá tú i <strong>Saor do gach duine</strong>. Murar féidir le Nessie do chuntais féilire a sheiceáil, bain triail eile as anseo."
       ]
     },
     "supervised": {

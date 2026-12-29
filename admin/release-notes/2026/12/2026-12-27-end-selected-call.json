@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "End call applies only to the meeting you selected",
+  "changes": [
+    "If another call starts in the same chat, a delayed request to end the previous call leaves the new one running.",
+    "A temporary connection problem no longer closes the controls for your current call."
+  ]
+}

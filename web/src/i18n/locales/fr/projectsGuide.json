@@ -27,7 +27,7 @@
       "Dans <strong>Projets</strong>, choisissez <strong>Nouveau projet</strong>.",
       "Donnez-lui un <strong>Nom</strong>.",
       "Choisissez sa <strong>Visibilité</strong> : <strong>Public</strong> ou <strong>Protégé</strong>. Vous pourrez la modifier plus tard.",
-      "Choisissez <strong>Créer le projet</strong>."
+      "Choisissez <strong>Créer le projet</strong>. Les champs sont verrouillés pendant l’enregistrement. En cas d’échec, vous pouvez modifier vos saisies et réessayer."
     ],
     "after": [
       "Le nouveau projet comporte un seul tableau, <strong>Tableau principal</strong>, avec les colonnes À faire, En cours, À vérifier et Terminé, ainsi que les types de tickets Bug, Fonctionnalité et Epic. Renommez-les ou modifiez-les à votre guise ; voir <boards>Tableaux et tickets</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Nom, description et image",
     "text": [
-      "Modifiez le <strong>Nom</strong>, la <strong>Description</strong> ou l’<strong>Image du projet</strong> sous <strong>Réglages</strong> → <strong>Général</strong>. Le menu sur la ligne du projet dans <strong>Projets</strong> ouvre la même page avec <strong>Paramètres du projet</strong>. Les modifications sont enregistrées au fur et à mesure."
+      "Modifiez le <strong>Nom</strong>, la <strong>Description</strong> ou l’<strong>Image du projet</strong> sous <strong>Réglages</strong> → <strong>Général</strong>. Le menu sur la ligne du projet dans <strong>Projets</strong> ouvre la même page avec <strong>Paramètres du projet</strong>. Les modifications sont enregistrées au fur et à mesure.",
+      "Sur le Web, <strong>Réessayer</strong> renvoie uniquement les modifications du projet qui n’ont pas encore été enregistrées."
     ],
     "steps": [
       "Ouvrez les <strong>Réglages</strong> du projet → <strong>Général</strong>.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Archiver un projet",
     "steps": [
-      "Dans <strong>Projets</strong>, ouvrez le menu sur la ligne du projet.",
+      "Dans <strong>Projets</strong>, ouvrez le menu sur la ligne du projet. Seuls les membres du projet et les administrateurs de l’organisation peuvent archiver ou restaurer le projet.",
       "Choisissez <strong>Archiver le projet</strong>, puis confirmez avec <strong>Archiver le projet</strong>."
     ],
     "after": [
-      "Un projet archivé passe dans <strong>Projets archivés</strong>, en bas de la liste. Tout ce qu’il contient reste consultable, mais personne ne peut le modifier ni y ajouter de documents, de tableaux ou de tableaux de bord, et ses tableaux de bord conservent les données qu’ils avaient. Pour le restaurer, ouvrez le menu de sa ligne à cet endroit et choisissez <strong>Restaurer</strong>."
+      "Un projet archivé passe dans <strong>Projets archivés</strong>, en bas de la liste. Tout ce qu’il contient reste consultable, mais personne ne peut le modifier ni y ajouter de documents, de tableaux ou de tableaux de bord, et ses tableaux de bord conservent les données qu’ils avaient. Pour le restaurer, ouvrez le menu de sa ligne à cet endroit et choisissez <strong>Restaurer</strong>. Une fois que Nessie a confirmé la modification, inutile de la répéter si la liste des projets ne s’actualise pas."
     ]
   },
   "delete": {

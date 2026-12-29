@@ -113,7 +113,7 @@ internal fun CardApproval(card: ConversationCard) {
                     CardLink(card.session, t("Open page"),
                         "/knowledge-base?spaceId=${context.text("spaceId")}&pageId=${context.text("pageId")}")
                 action == "agent.todo_template.publish" && approval.hasCardId("agentId") ->
-                    CardLink(card.session, t("Open to-dos"), "/admin/agents/${approval.text("agentId")}?tab=activity")
+                    CardLink(card.session, t("Open to-dos"), "/admin/agents/${approval.text("agentId")}?tab=todos")
             }
             val draftPath = approvalMailPath(tool, id)
             when {
@@ -123,8 +123,11 @@ internal fun CardApproval(card: ConversationCard) {
                         actions.busy == null, refusals, ::decide)
                 "clients.record.apply" in requests ->
                     ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
-                tool == "ticket_comment_add" && context.optBoolean("publicationPreview") ->
-                    ApprovalTicket(card, context, path, id, live, actions.busy == null, ::decide)
+                tool == "ticket_comment_add" && context.optBoolean("publicationPreview") -> {
+                    if (live || status == "approved") {
+                        ApprovalTicket(card, context, path, id, live, actions.busy == null, ::decide)
+                    }
+                }
                 tool == "clients_reply" && live ->
                     ApprovalClientReply(card, context, id, actions.busy == null, ::decide)
                 draftPath != null && live ->
@@ -279,6 +282,8 @@ private fun ApprovalMail(
     decide: (Boolean, Int?, String) -> Unit,
 ) {
     val actions = rememberActions()
+    val grant = rememberActions()
+    val canDecide = enabled && grant.busy == null
     CardRead(card, path, actions, requireCurrent = true) { wire ->
         val draft = wire.obj("data")
         val valid = draft.text("approvalId").equals(id, ignoreCase = true) &&
@@ -286,7 +291,7 @@ private fun ApprovalMail(
                 draft.opt("text") is String
         if (!valid) {
             NessieNotice(card.t("The complete email can no longer be read. It cannot be approved."))
-            ApprovalButtons(card, enabled, false, decide)
+            ApprovalButtons(card, canDecide, false, decide)
             return@CardRead
         }
         val formatted = rendersHtml && draft.text("html").isNotBlank()
@@ -299,8 +304,8 @@ private fun ApprovalMail(
             NessieSpinner(label = card.t("Loading…"))
         }
         val canSend = if (formatted) rendered else draft.text("text").isNotBlank()
-        ApprovalButtons(card, enabled, canSend, decide, approve = "Send")
-        if ("/comms/gmail/" in path) ApprovalGmailRule(card, id, enabled && canSend, decide)
+        ApprovalButtons(card, canDecide, canSend, decide, approve = "Send")
+        if ("/comms/gmail/" in path) ApprovalGmailRule(card, id, enabled && canSend, grant, decide)
     }
 }
 

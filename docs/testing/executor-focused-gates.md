@@ -103,6 +103,12 @@ are pictured by the local headless `@nessie/admin test:e2e:computers-home`
 journey; set `COMPUTERS_HOME_SCREENSHOTS` (relative to the repository root,
 for example `.artifacts/computers-home/after`) to keep a before/after pair apart.
 
+The same journey opens the routed Computers list with local responses at both widths.
+Use `/e2e/computers-home/index.html?list=retry` to refuse the first page, then choose
+Retry for Studio Mac. With `&personal=1&scope=all&page=1&cursor=older&direction=forward`,
+Retry restores Archive Mac on the requested page and Previous returns to Studio Mac.
+With `?list=empty`, only the successful retry shows setup. The sessions link stays available.
+
 The setup-guide and Add-a-computer custom-server address check runs with
 `node admin/e2e/computers-home/server-address.mjs` (local headless Chromium,
 `CHROMIUM_PATH` when needed). It checks standard versus custom addresses,

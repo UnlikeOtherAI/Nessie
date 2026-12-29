@@ -6,6 +6,7 @@ import { useUpdateAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { SettingsRow } from '../../../shared/SettingsRows'
+import { QueryState } from '../../../shared/QueryState'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
@@ -27,8 +28,8 @@ import type { AgentConfigForm } from './useAgentConfigForm'
  * reveal (`designer/reveal-control.ts`) finds them with `getElementById`.
  *
  * Every control edits through `form.edit`: on an existing agent a choice saves
- * when it is made, a name when it is left or Enter is pressed, and the
- * instructions and manner when typing rests (`useAgentAutosave`).
+ * when it is made and text when typing rests. Leaving a field or pressing
+ * Enter in a one-line field flushes the pending edit (`useAgentAutosave`).
  */
 
 type FieldsProps = {
@@ -150,6 +151,16 @@ export function useAgentModelFields(form: AgentConfigForm) {
   return { t, personalPlan, ownModel, efforts }
 }
 
+/** The catalogue can fail even with a full set of levels and a collapsed exact picker. */
+export const AgentModelReadState = ({ form }: { form: AgentConfigForm }) => {
+  const { t: setupT } = useTranslation('agentSetup')
+  return form.unreadModels ? (
+    <QueryState className="py-2" {...form.unreadModels} loadingLabel={setupT('capability.loading')}>
+      {() => null}
+    </QueryState>
+  ) : null
+}
+
 export const AgentModelFields = ({
   agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
 }: FieldsProps & {
@@ -178,6 +189,8 @@ export const AgentModelFields = ({
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       teamAgent={form.teamAgent}
+      unconfirmed={form.unconfirmedModel}
+      unreadLevels={form.unreadLevels}
     /> : null}
     {includeOptions ? <>
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
@@ -230,13 +243,13 @@ export const AgentTodosSetting = ({
   readOnly,
 }: { agent: AgentRecord; canManageTodos: boolean; readOnly: boolean }) => {
   const { t } = useTranslation('agentPage')
-  const { mutate: updateAgent } = useUpdateAgent()
-  // The value pressed, until the refetched agent says the same.
+  const update = useUpdateAgent()
+  // Keep the submitted value if the write succeeded but the detail read is still behind.
   const [pressed, setPressed] = useState<boolean | null>(null)
-  const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (pressed === agent.todosEnabled) setPressed(null)
   }, [agent.todosEnabled, pressed])
+  const error = update.isError ? formErrorMessage(update.error, t('errors.saveFailed')) : null
   return (
     <SettingsRow
       description={(
@@ -251,17 +264,11 @@ export const AgentTodosSetting = ({
     >
       <Switch
         checked={pressed ?? agent.todosEnabled}
-        disabled={!canManageTodos || readOnly}
+        disabled={!canManageTodos || readOnly || update.isPending}
         label={t('config.enableTodos')}
         onChange={(todosEnabled) => {
           setPressed(todosEnabled)
-          setError(null)
-          updateAgent({ agentId: agent.id, todosEnabled }, {
-            onError: (cause) => {
-              setPressed(null)
-              setError(formErrorMessage(cause, t('errors.saveFailed')))
-            },
-          })
+          update.mutate({ agentId: agent.id, todosEnabled }, { onError: () => setPressed(null) })
         }}
       />
     </SettingsRow>

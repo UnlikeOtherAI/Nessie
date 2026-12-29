@@ -24,7 +24,7 @@
   "build": {
     "title": "Ein Formular erstellen",
     "steps": [
-      "Drücken Sie <strong>Neues Kontaktformular</strong>.",
+      "Drücken Sie <strong>Neues Kontaktformular</strong>. Wenn die Kontaktlisten nicht geladen werden, versuchen Sie es erneut, ohne das Fenster zu schließen. Der eingegebene Name bleibt erhalten.",
       "Geben Sie ihm einen <strong>Namen</strong> für Ihr Team, wählen Sie <strong>Personen kommen in</strong> (eine eigene neue Liste oder die Liste eines anderen Kontaktformulars) und die <strong>Sprache</strong>, dann drücken Sie <strong>Formular erstellen</strong>.",
       "Schreiben Sie auf dem Reiter <strong>Formular</strong>, was das Formular sagt: den Titel, die Zeile unter dem Titel, die Schaltfläche und die Worte, die nach dem Senden erscheinen. Eine leere Einstellung verwendet die Worte, die grau angezeigt werden.",
       "Legen Sie die <strong>Felder</strong> fest. Wählen Sie <strong>Feld hinzufügen…</strong>, geben Sie jedem Feld eine <strong>Bezeichnung</strong> und eine <strong>Art</strong>, markieren Sie es als <strong>Erforderlich</strong>, wenn es beantwortet werden muss, und verschieben Sie Felder nach oben oder unten.",
@@ -54,7 +54,7 @@
     "title": "Um Marketing-Zustimmung bitten",
     "text": [
       "Das Marketing-Kontrollkästchen ist nie verpflichtend. Eine Nachricht an Sie ist keine Zustimmung zu Marketing, daher füllt ein Formular nur Listen, die eine Zustimmung verlangen.",
-      "Wer das Kästchen ankreuzt, bekommt eine Bestätigungs-E-Mail. Kampagnen an die Liste erreichen diese Person erst, nachdem sie deren Link gedrückt hat. Drückt sie ihn nicht innerhalb von 30 Tagen, zeigt die Nachricht <strong>Nie bestätigt</strong>."
+      "Wer das Kästchen ankreuzt, bekommt eine Bestätigungs-E-Mail. Kampagnen an die Liste erreichen diese Person erst, nachdem sie deren Link gedrückt hat. Drückt sie ihn nicht innerhalb von 30 Tagen, zeigt die Nachricht <strong>Nie bestätigt</strong>. Wenn der Bestätigungslink abläuft, können Besucher das Formular über seinen Titel erneut öffnen, solange es noch Antworten annimmt."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Die Nachrichten lesen",
     "steps": [
       "Öffnen Sie das Formular und wählen Sie <strong>Nachrichten</strong>.",
-      "Suchen Sie oder nutzen Sie <strong>Anzeigen</strong>, um <strong>Alle</strong>, <strong>Ungelesen</strong> oder <strong>Marketing gewünscht</strong> aufzulisten.",
+      "Suchen Sie oder nutzen Sie <strong>Anzeigen</strong>, um <strong>Alle</strong>, <strong>Ungelesen</strong> oder <strong>Marketing gewünscht</strong> aufzulisten. Im Web verschwinden die bisherigen Ergebnisse, sobald Sie eine neue Suche starten oder einen Filter ändern.",
       "Drücken Sie auf eine Nachricht. Von dort aus können Sie <strong>Per E-Mail antworten</strong>, im CRM <strong>Datensatz öffnen</strong> oder <strong>Nachricht löschen</strong>."
     ],
     "after": [
-      "Das Löschen einer Nachricht entfernt sie für alle. Der CRM-Datensatz und sein Platz auf der Liste bleiben erhalten.",
+      "Wenn Sie die Nachricht vor der Bestätigung schließen, wird sie nicht gelöscht. Das Löschen einer Nachricht entfernt sie für alle. Der CRM-Datensatz und sein Platz auf der Liste bleiben erhalten.",
       "Die E-Mail an Ihr Team-Postfach führt jede Antwort auf, und eine Antwort darauf schreibt an die Person."
     ]
   },

@@ -1,6 +1,33 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkEditor, checkInspector } from './visual-checks.mjs'
+import { checkWorkflowPublication } from './publication.mjs'
+import { checkRunCancellation } from './run-cancellation.mjs'
+import { checkSamplePicker } from './sample-picker.mjs'
+import { checkLinkedWorkflowLoad, checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
+
+async function checkGateConditions(page, tap) {
+  await tap(page.locator('[data-workflow-node-id="passed"] [data-workflow-node-card]'))
+  const add = page.getByRole('button', { name: '+ JMESPath condition', exact: true })
+  const field = name => page.getByRole('textbox', { name, exact: true })
+  const remove = number => page.getByRole('button', { name: `Remove condition ${number}`, exact: true })
+  const first = await field('Condition 1').inputValue()
+  for (const number of [2, 3]) {
+    await tap(add)
+    await field(`Condition ${number}`).fill(`ticket.priority == 'priority-${number}'`)
+    await field(`Outcome for condition ${number}`).fill(`result-${number}`)
+  }
+  await remove(2).press('Enter')
+  assert.equal(await add.evaluate(button => button === document.activeElement), true)
+  assert.equal(await remove(3).count(), 0)
+  assert.equal(await field('Condition 2').inputValue(), "ticket.priority == 'priority-3'")
+  assert.equal(await field('Outcome for condition 2').inputValue(), 'result-3')
+  await tap(remove(2))
+  assert.equal(await field('Condition 1').inputValue(), first)
+  assert.equal(await field('Outcome for condition 1').inputValue(), 'pass')
+  await tap(page.getByRole('button', { name: 'Close step settings' }))
+  return first
+}
 
 export async function exerciseTouchAndV2(browser, open, shoot) {
   // A tablet shows the canvas, the
@@ -20,6 +47,11 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     assert.ok(first.x >= canvas.x && first.x + first.width <= canvas.x + canvas.width, 'the trigger is on screen')
     await shoot(page, 'tablet-saved')
     const fetchNode = page.locator('[data-workflow-node-id="fetch"]:not([data-workflow-handle-kind])')
+    const connector = fetchNode.locator('[data-workflow-handle-kind="output"]')
+    await connector.tap()
+    assert.equal(await connector.getAttribute('aria-pressed'), 'true')
+    await connector.tap()
+    assert.equal(await connector.getAttribute('aria-pressed'), 'false')
     await fetchNode.locator('[data-workflow-node-card]').tap()
     const settings = page.getByTestId('workflow-step-settings')
     await settings.waitFor()
@@ -35,10 +67,13 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     assert.deepEqual(errors, [])
     await page.close()
   }
+  await checkSamplePicker(tablet, open, true)
   await tablet.close()
 
   const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })
   phone.setDefaultNavigationTimeout(300_000)
+  await checkWorkflowLoad(phone)
+  await checkWorkflowSaveRetry(phone)
   for (const scenario of ['saved', 'empty']) {
     const page = await phone.newPage()
     const errors = []
@@ -59,6 +94,8 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await page.close()
   }
   for (const context of [phone, await browser.newContext({ viewport: { width: 1440, height: 900 } })]) {
+    await checkLinkedWorkflowLoad(context)
+    await checkRunCancellation(context)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
@@ -66,6 +103,11 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await page.getByTestId('workflow-canvas').waitFor({ timeout: 300_000 })
     const tap = locator => context === phone ? locator.tap() : locator.click()
     await checkEditor(page, context === phone ? 390 : 1440)
+    const output = page.locator('[data-workflow-node-id="review"][data-workflow-handle-kind="output"]')
+    await output.press('Space')
+    assert.equal(await output.getAttribute('aria-pressed'), 'true')
+    await output.press('Escape')
+    assert.equal(await output.getAttribute('aria-pressed'), 'false')
     const review = page.locator('[data-workflow-node-id="review"] [data-workflow-node-card]')
     await tap(review)
     await page.getByRole('group', { name: 'Scenarios' }).waitFor()
@@ -81,6 +123,7 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     assert.equal(plan.scenarios.length, 2)
     assert.equal(plan.scenarios.at(-1).isDefault, true)
     assert.equal(graph.nodes.filter(node => node.id === 'review').length, 1)
+    await checkWorkflowPublication(page, tap, review)
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=v2-run`)
     await page.getByRole('button', { name: 'Request changes', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true)
@@ -89,10 +132,14 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await page.getByRole('button', { name: 'Approve', exact: true }).waitFor({ state: 'hidden' })
     await page.getByRole('button', { name: 'Close run', exact: true }).click()
     await page.locator('[data-workflow-node-id="audit"] [data-workflow-node-card]').click()
+    assert.ok(await page.getByRole('button', { name: 'Publish', exact: true }).isDisabled(),
+      'the definition returned after Close run has already been published')
     assert.equal(await page.getByRole('textbox', { name: 'Run ID' }).count(), 0)
     await page.getByRole('checkbox', { name: 'Use live board columns' }).check()
     await page.getByText('Unsure · leave in place').waitFor()
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=v2-ticket`)
+    await page.getByRole('button', { name: 'Work units', exact: true }).waitFor()
+    const firstCondition = await checkGateConditions(page, tap)
     await page.getByRole('button', { name: 'Work units', exact: true }).click()
     await page.getByRole('button', { name: 'forge.example/7 · ticket/admin', exact: true }).click()
     await page.getByLabel('Required state', { exact: true }).selectOption('approved')
@@ -102,6 +149,9 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await tap(page.getByRole('button', { name: 'Advanced JSON' }))
     const ticket = JSON.parse(await page.getByRole('textbox', { name: 'Advanced JSON' }).inputValue())
     assert.equal(ticket.workUnits.length, 3)
+    assert.deepEqual(ticket.graph.nodes.find(node => node.id === 'passed').cases, [
+      { match: firstCondition, outcome: 'pass' },
+    ])
     assert.equal(ticket.dependencies[0].requiredState, 'approved')
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=v2-member`)
     await page.getByText(/You can view this ticket/).waitFor()

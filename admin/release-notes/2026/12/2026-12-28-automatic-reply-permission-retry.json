@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry the permission check for automatic email replies",
+  "changes": [
+    "If Nessie cannot check permission, Retry checks again without changing it. The trigger hides earlier decisions until it can show the current permission."
+  ]
+}

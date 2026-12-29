@@ -9,6 +9,7 @@ import {
   NewsletterTemplateCreateSchema,
 } from '@nessie/schemas'
 
+import { createPeopleReadGate } from '../comms/people-read'
 import { campaignRoutes } from './mock-campaign-routes'
 import { AGENTS, DOCUMENTS, NOW_ISO, PICTURES, PICTURE_ART } from './mock-data'
 import { Refusal, created, deleted, json, parse, problem, route, type MockRoute } from './mock-http'
@@ -49,8 +50,11 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
   route('GET', new RegExp(`^${ROOT}/subscriber-alerts$`), () => state.subscriberAlerts),
   route('GET', new RegExp(`^${ROOT}/subscriber-alerts/agents$`), () => ({ agents: AGENTS })),
   route('PATCH', new RegExp(`^${ROOT}/subscriber-alerts$`), ({ body }) => {
-    state.subscriberAlerts = { ...parse(NewsletterSubscriberAlertPreferenceUpdateSchema, body, 'Subscriber alerts'),
-      agentUnavailable: false, emailUnavailable: false }
+    const update = parse(NewsletterSubscriberAlertPreferenceUpdateSchema, body, 'Subscriber alerts')
+    if (update.agentId && !AGENTS.some((agent) => agent.id === update.agentId)) {
+      throw new Refusal(404, 'NEWSLETTER_AGENT_NOT_ALLOWED')
+    }
+    state.subscriberAlerts = { ...update, agentUnavailable: false, emailUnavailable: false }
     return state.subscriberAlerts
   }),
   route('GET', new RegExp(`^${ROOT}/settings$`), () => state.settings),
@@ -174,6 +178,13 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     ...signupRoutes(signups, state), ...contactRoutes(contacts, state),
   ]
   const network = window.fetch.bind(window)
+  // Let a linked New campaign dialog open before the list, then answer as the name is typed.
+  const campaignsReady = scenario.has('late-campaigns')
+    ? new Promise<void>((resolve) => window.addEventListener('input', () => resolve(), { once: true })) : null
+  let holdSetup = scenario.has('saving-design') || scenario.has('refuse-setup')
+  let holdContent = scenario.has('saving-content')
+  const holdPeople = scenario.has('late-people') ? createPeopleReadGate() : null
+  let refuseLists = scenario.has('retry-lists')
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
@@ -182,6 +193,28 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
       || url.pathname.startsWith('/api/v1/comms/contact-forms') || url.pathname.startsWith('/api/contact/')
     // A screen that is still waiting: every read of the section hangs, so its loading state can be pictured.
     if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/v1/comms/'))) return never
+    if (campaignsReady && method === 'GET' && url.pathname === `${ROOT}/campaigns`) await campaignsReady
+    if (holdPeople && method === 'GET' && ours) await holdPeople(url)
+    // A name can be typed while contact lists load. Refuse that read once, then let Retry succeed.
+    if (refuseLists && method === 'GET' && url.pathname === '/api/v1/comms/contact-lists') {
+      refuseLists = false
+      await new Promise<void>(resolve => window.addEventListener('input', () => resolve(), { once: true }))
+      return json({ code: 'UNAVAILABLE', message: 'Contact lists unavailable.' }, 503)
+    }
+    if (holdSetup && method === 'PATCH' && url.pathname.startsWith(`${ROOT}/campaigns/`)) {
+      holdSetup = false
+      document.documentElement.dataset.savingDesign = 'true'
+      await new Promise<void>((resolve) => window.addEventListener('newsletter:save-design', () => resolve(), { once: true }))
+      delete document.documentElement.dataset.savingDesign
+      if (scenario.has('refuse-setup')) return json({ code: 'INTERNAL_ERROR', message: 'Setup save refused.' }, 500)
+    }
+    if (holdContent && method === 'PUT' && url.pathname.startsWith(`${ROOT}/campaigns/`) && url.pathname.endsWith('/content')) {
+      holdContent = false
+      document.documentElement.dataset.savingContent = 'true'
+      await new Promise<void>((resolve) => window.addEventListener('newsletter:refuse-content', () => resolve(), { once: true }))
+      delete document.documentElement.dataset.savingContent
+      if (!scenario.has('conflict')) return json({ code: 'INTERNAL_ERROR', message: 'Content save refused.' }, 500)
+    }
     if (scenario.has('failing') && ours && method === 'GET') {
       return json({ code: 'INTERNAL_ERROR', message: 'The fixture was asked to fail.' }, 500)
     }

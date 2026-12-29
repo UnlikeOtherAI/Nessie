@@ -48,6 +48,7 @@ try {
     let renewalReads = 0
     await context.route('**/api/**', route => {
       const path = new URL(route.request().url()).pathname
+      if (/\/knowledge\/spaces\/[^/]+$/.test(path)) return route.fulfill({ json: { data: null } })
       if (path.endsWith('/download') || /\/api\/attachments\/10000000-0000-4000-8000-00000000000[67]$/.test(path)) {
         assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
         if (state === 'failed') return route.fulfill({ status: 503 })
@@ -121,6 +122,17 @@ try {
       await page.getByRole('button', { name: 'Download', exact: true }).first().waitFor()
       assert.equal(await page.getByText('Loading preview…', { exact: true }).count(), 0)
       await shot(next)
+      if (next === 'failed') {
+        const fallback = page.locator('.admin-page-body').getByRole('button', { name: 'Download', exact: true })
+        await fallback.click()
+        const failure = page.getByRole('alert').filter({ hasText: 'Could not download this file. Try again.' })
+        await failure.waitFor()
+        state = 'audio'
+        const retried = page.waitForEvent('download')
+        await fallback.click()
+        assert.deepEqual(await readFile(await (await retried).path()), wav)
+        await failure.waitFor({ state: 'detached' })
+      }
       if (next === 'unsupported') {
         const downloaded = page.waitForEvent('download')
         await page.getByRole('button', { name: 'Download', exact: true }).first().click()

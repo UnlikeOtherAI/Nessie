@@ -14,6 +14,7 @@ import { deliveryStatusSentence, triggerStateSentence } from '../../../lib/statu
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
 import { internalEventLabel, internalEventOfTrigger } from './internal-event-presentation'
 import { isEmailReceivedTrigger } from './email-trigger-form'
+import type { ScheduleMode } from './trigger-config'
 import { triggerText } from '../../../lib/trigger-text'
 import i18n from '../../../i18n/i18n'
 
@@ -130,17 +131,17 @@ export const managedTriggerNameKey = (trigger: AgentTriggerRecord) => {
   }
 }
 
+export const getFormTriggerTypeLabel = (type: AgentTriggerRecord['type'], scheduleMode: ScheduleMode): string => {
+  if (type === 'scheduled') return triggerText(scheduleMode === 'cron' ? 'typeLabels.cron' : 'typeLabels.oneOff')
+  if (type === 'ticket_changed') return triggerText('typeLabels.ticketChanged')
+  if (type === 'document_changed') return triggerText('typeLabels.documentChanged')
+  return triggerText(`typeLabels.${type}`)
+}
+
 export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
   if (trigger.watchState) return triggerText('watch.type')
-  if (trigger.type === 'manual') return 'Manual start'
-  if (trigger.type === 'interval') return 'Repeating interval'
-  if (trigger.type === 'webhook') return 'Webhook'
   if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
-  if (trigger.type === 'event') return 'System event'
-  if (trigger.type === 'ticket_changed') return 'Ticket change'
-  if (trigger.type === 'document_changed') return 'Document change'
-
-  return getCronExpression(trigger.config ?? {}) ? 'Repeating schedule' : 'One-off schedule'
+  return getFormTriggerTypeLabel(trigger.type, getCronExpression(trigger.config ?? {}) ? 'cron' : 'once')
 }
 
 /**

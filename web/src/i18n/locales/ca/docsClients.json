@@ -138,6 +138,7 @@
     ],
     "after": [
       "Si l’esborrany indica que en enviar es compartirà un document o un vídeo de <strong>Documents</strong>, en enviar o programar es crea un enllaç que qualsevol persona pot obrir. Per aturar que aquest enllaç funcioni, obre <publicDocument>els controls de compartició del document</publicDocument> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
+      "Si un fitxer impedeix l’enviament, traieu-lo de l’esborrany. Nessie tornarà a comprovar els fitxers restants.",
       "Un propietari o administrador de l’organització escriu la signatura de l’empresa, i tu omples els teus propis detalls: vegeu <emailAddresses>Configura les adreces de correu i signatures de l’empresa</emailAddresses>.",
       "Si el lliurament no està confirmat, consulteu la carpeta de correu enviat del proveïdor abans d’escriure un altre missatge.",
       "Si no pots editar l’esborrany amb seguretat o no se’n confirma l’actualització, comprova’l a Gmail abans de començar un correu nou.",
@@ -298,8 +299,8 @@
   "calendars": {
     "title": "Calendaris al costat de les converses",
     "items": [
-      "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong> per a <strong>Els teus dies</strong>, <strong>Equip</strong> i <strong>Torns</strong>. La secció comença plegada i recorda la teva tria en aquest dispositiu. Un calendari compartit mostra els assistents.",
-      "Sota el calendari, una llista explica què vol dir cada color.",
+      "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong> per a <strong>Els teus dies</strong>, <strong>Equip</strong> i <strong>Torns</strong>. La secció comença plegada i recorda la teva tria en aquest dispositiu. Un calendari compartit mostra els assistents. Els esdeveniments i torns nous comencen el dia seleccionat. A la vista setmanal i a la llista s’utilitza el dia d’avui si és visible o, si no, el primer dia que es mostra.",
+      "Al web, les hores lliures apareixen quan Nessie ha comprovat la disponibilitat de les persones triades en les dates seleccionades. Sota el calendari, una llista explica què vol dir cada color. Quan programis una reunió, espera que es carreguin les adreces de l’equip, revisa els convidats i afegeix les adreces que faltin.",
       "Si no es confirma que s’hagi creat la reunió, comprova el calendari abans de tornar a enviar les invitacions."
     ]
   },

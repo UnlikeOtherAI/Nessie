@@ -16,8 +16,9 @@
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
-      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into. The agent’s main conversation is the one that carries the agent’s name.",
+      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into. The agent’s main conversation is the one that carries the agent’s name. When the agent’s name changes, the main conversation shows the new name. Names you chose stay the same. Search for the name shown to find the chat under Channels.",
       "On an agent’s page, <strong>Open conversation</strong>.",
+      "To see older exchanges between agents, open <strong>Advanced</strong> → <strong>Activity</strong> on the agent’s page and choose <strong>Show more</strong>. If they don’t load, try again from the list.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
       "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
       "<strong>Starred</strong> shows the people, agents and rooms you can access in the selected team.",
@@ -31,7 +32,7 @@
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
       "The agent’s opening page has a message box. Write what you need in it, as you would to a colleague, and attach files if they help. On a computer you can start typing as soon as the page opens; on a phone the box is at the bottom of the screen. In Safari on iPhone, tapping the message box opens the keyboard at the current page zoom.",
       "Send it to start the conversation. Start a new one when you change subjects. To carry on with the same context, reopen the earlier conversation and mention the message or file you want the agent to use.",
-      "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it.",
+      "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it. On the web, if you switch chats while the question is sending, you’ll stay in the chat you chose.",
       "To carry on with an earlier subject, pick its conversation from the list instead. <strong>New conversation</strong> in that list opens an empty one.",
       "The agent answers in the conversation. Its status shows in the list beside each conversation.",
       "You can leave while the agent researches your question. The reply stays here even if you mute notifications. Continue in chat or call the agent if the call button is available."
@@ -70,7 +71,7 @@
     ],
     "notes": [
       "The tool sends a POST request with plain text or with JSON such as <code>{\"text\": \"Deploy finished\"}</code>. A body without a <code>text</code> or <code>content</code> field is shown as the JSON it sent.",
-      "<strong>New address</strong> stops the old address at once. <strong>Delete</strong> removes the webhook and keeps the messages it posted.",
+      "Renaming a webhook keeps its address. <strong>New address</strong> stops the old address at once. <strong>Delete</strong> removes the webhook, its address and the test command. Messages it posted stay in the channel.",
       "Anyone who can change the channel can add up to ten webhooks. In a channel where only admins post, only they can.",
       "Messages from a webhook carry a <strong>webhook</strong> label, mention nobody and start no agent. An agent asked about one reads it as information from a tool, never as an instruction."
     ]
@@ -82,7 +83,7 @@
       "To change which agents can reply, an organisation owner or admin opens <strong>Details</strong> → <strong>Agents</strong>. The people in a direct message stay the same. Start a channel if you need to bring more people into the discussion.",
       "If you’re a channel member, open <strong>Details</strong> → <strong>Agents</strong> → <strong>Add my assistant</strong> to add your Personal Assistant. Other members can ask it about the shared conversation. Your private documents stay private. Use <strong>Remove from channel</strong> beside your assistant to remove it from the channel. If it needs a new authorisation, remove it and add it again.",
       "To quiet a busy conversation, open <strong>Details</strong> → <strong>Notifications</strong> and switch on <strong>Mute this conversation</strong>. Mentions of you still appear in your alerts.",
-      "To give a conversation a name you can find later, choose <strong>Rename</strong> in its header. This is available to the person who started it and to people who can manage its channel. To rename the channel itself, open <strong>Details</strong> → <strong>General</strong>."
+      "To give a conversation a name you can find later, choose <strong>Rename</strong> in its header. This is available to the person who started it and to people who can manage its channel. To rename the channel itself, open <strong>Details</strong> → <strong>General</strong>. On the web, press Enter or activate another control to save the title. If saving fails, return to the title and try again. Esc discards unsaved changes. On mobile, enter a different title of up to 80 characters and tap <strong>Save</strong>."
     ]
   },
   "direct": {
@@ -113,11 +114,11 @@
       "Moving a meeting in your calendar leaves your scheduled checks unchanged.",
       "Some routines keep working as before: a webhook set to <strong>Untrusted input</strong>, an event that opens a thread for each post, ticket or other subject, and a schedule that posts only when its conversation has something new.",
       "The conversation appears under <strong>Ongoing</strong> once the routine first says something. A run that posts nothing does not add it or move it up.",
-      "<strong>Ongoing</strong> shows the five most recently active conversations, each with a mark for what posts there, and keeps the one you have open in view. <strong>Show more</strong> shows older ones.",
+      "<strong>Ongoing</strong> shows the five most recently active conversations, each with a mark for what posts there, and keeps the one you have open in view. <strong>Show more</strong> shows older ones. If older updates don’t load, try again in this section.",
       "The conversation has the routine’s name when you set the routine up yourself. Otherwise it is named after the kind of updates, such as <strong>Scheduled updates</strong>; so is an email trigger on any agent but your Personal Assistant, and a rule set in a mailbox’s email settings. You can rename it.",
       "Say “post it here” to keep a routine in the chat where you asked for it; that chat is then listed under <strong>Ongoing</strong>. If you say it in the agent’s main conversation, the routine stays there, and the main conversation is not listed under <strong>Ongoing</strong>. A one-off reminder comes back to the chat you asked in.",
       "Workflows, watched CRM records and newsletter subscriber alerts work the same way: one conversation for each workflow, one for all your watched records and one for newsletter subscribers.",
-      "Open any conversation with the agent other than its main conversation and choose <strong>Triggers</strong> to see what posts there. You can read the triggers you set up; only an organisation owner or admin can change them on that tab. To change or stop a schedule you asked the agent for, ask the agent. Anything else that posts there is listed under <strong>Also posts here</strong>, by its kind only when it is not yours to read."
+      "Open any conversation with the agent other than its main conversation and choose <strong>Triggers</strong> to see what posts there. You can read the triggers you set up; only an organisation owner or admin can change them on that tab. To change or stop a schedule you asked the agent for, ask the agent. Anything else that posts there is listed under <strong>Also posts here</strong>, by its kind only when it is not yours to read. In the mobile app, check <strong>Completed</strong> to see how each trigger’s last run ended. Choose <strong>Load more</strong> for older entries."
     ]
   },
   "moveUpdates": {
@@ -160,7 +161,7 @@
   },
   "watch": {
     "title": "Watch it work",
-    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>. On a phone or tablet, close the thought process to return to the same place in the conversation.",
+    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. To see recent tool calls, open <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Tool log (technical)</strong> on the agent’s page. If the log fails to load, select Retry. On a phone or tablet, close the thought process to return to the same place in the conversation.",
     "figureAlt": "Two agents at work: each bubble shows the agent’s name, its latest thought, and pause and stop buttons",
     "figureCaption": "A working agent’s bubble, with pause and stop."
   },
@@ -173,11 +174,11 @@
     "steps": [
       "In a conversation with an agent, write what you want and what would count as finished.",
       "Press <strong>Set goal</strong> in the message box instead of Send. This sends your message as a goal.",
-      "Watch the goal card. It shows the state, any blocker and what has to be true for the goal to count as finished.",
-      "Press <strong>Pause</strong> to hold it, <strong>Resume</strong> to carry on, or <strong>Stop</strong> to end it. The card offers only what applies.",
+      "Watch the goal card. It shows the state, any blocker and what has to be true for the goal to count as finished. If an action fails, the card shows the error.",
+      "Press <strong>Pause</strong> to hold it, <strong>Resume</strong> to carry on, or <strong>Stop</strong> to end it. The card offers only what applies. If the action fails, Nessie checks the goal again. Review the latest details before trying again. While a goal action is in progress, the other controls for that job are unavailable.",
       "To change the goal, ask in the same conversation."
     ],
-    "ticket": "For work on a ticket, open the ticket and press <strong>Run as goal</strong> on the agent’s work. You need permission to edit the ticket’s board.",
+    "ticket": "For work on a ticket, open the ticket and press <strong>Run as goal</strong> on the agent’s work. You need permission to edit the ticket’s board. The goal’s status appears below the agent’s name. If the goal doesn’t load, press Retry. This reloads the goal without starting it again.",
     "states": [
       "<strong>Active</strong>: the agent is working towards it.",
       "<strong>Waiting</strong>: it is waiting for something, such as an answer or an approval.",
@@ -219,8 +220,8 @@
     "title": "Stop a run",
     "steps": [
       "Press the stop button on the agent’s bubble in the conversation or the reply thread, or on its status on the agent’s page. The bubble also has a pause button.",
-      "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action.",
-      "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped."
+      "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action. If stopping fails, check which run is active before trying again. The button stops only the current run.",
+      "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped. After you press it, a confirmation replaces the button if the run has resumed."
     ],
     "busy": "If the AI service is too busy to answer, the agent waits and then carries on from where it was: first after a minute, then after longer waits of up to fifteen minutes. Meanwhile it keeps showing that it is working. Press stop to end it at once. If the wait lasts two hours, the agent tells you once in the conversation and keeps waiting.",
     "stalled": "An agent also pauses on its own when a long task stops moving: three times in a row its working context filled up and was condensed without it saving anything new. The notice says so, and <strong>Continue</strong> or a reply picks the task up again.",
@@ -230,15 +231,15 @@
     "title": "Answer what it asks",
     "intro": "Before an action that needs a person, the agent stops and posts a card in the conversation it is working in. The card says what it wants to do and why.",
     "steps": [
-      "Read the card. Use <strong>Show the details</strong> where offered to inspect what the agent wants to do. If it is asking to post a ticket comment with screenshots, check the comment and the images before approving.",
-      "Press <strong>Approve</strong> to let it go ahead. For an email the button is <strong>Send</strong>, or <strong>Send email</strong> when the agent wrote it from its own address. The agent continues where it stopped.",
+      "Read the card. Use <strong>Show the details</strong> where offered to inspect what the agent wants to do. If it is asking to post a ticket comment with screenshots, check the comment and the images before approving. If a screenshot fails to load, try again. You can approve the comment once every screenshot is visible. If the preview fails to load, retry from the card. If the draft expires, ask the agent for a new one.",
+      "Press <strong>Approve</strong> to let it go ahead. For an email the button is <strong>Send</strong>, or <strong>Send email</strong> when the agent wrote it from its own address. The agent continues where it stopped. If the card can’t confirm that a comment was posted, check Linear before trying again.",
       "Press <strong>Cancel</strong> to refuse the proposed action. If you want a different change, explain it in the conversation so the agent can prepare a new proposal."
     ],
     "notes": [
       "Each card is answered once. A card nobody answers expires, and nothing happens.",
       "Some cards offer more than one answer. The Agent Designer’s proposal, for example, has <strong>Accept</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
       "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
-      "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
+      "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation. While the rule is being saved, you can’t send or cancel this email separately.",
       "In Nessie there is no separate list of approvals. They are in the conversation they came from. Once you answer, the card stays and says what was decided. On the web, an email’s card also says who decided and when. The audit log keeps the decision too. A program you connected can list and decide the ones waiting for you, if you allowed it; see <connect>Connect an app</connect>.",
       "Answer an approval or permission card with the controls on the card itself. If a card asks you to sign in to a provider, do that from the card.",
       "You can open the page or to-do list from the publication card even after you decide."
@@ -294,7 +295,7 @@
       "Open the conversation and choose <strong>Files</strong> in the row of tabs above the messages.",
       "The files are shown as tiles, newest first. A picture shows itself; any other file shows an icon for its type. The file’s name is under each tile, and the full name appears when you point at it.",
       "Press a tile to open the file. From there you can <strong>Download</strong> it or <strong>Save to Docs</strong>.",
-      "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages."
+      "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages. If a page fails to load, try again or go back to the previous page."
     ],
     "notes": [
       "With an agent, the tab covers every conversation you have had with it and their reply threads, not only the one that is open.",

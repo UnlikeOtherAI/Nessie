@@ -37,6 +37,7 @@ export type ComputerAccess =
 
 export type ComputerSummary = {
   access: ComputerAccess
+  authorizationRevision?: number
   id: string
   name: string
   /** Absent until the computer reports its platform for the first time. */

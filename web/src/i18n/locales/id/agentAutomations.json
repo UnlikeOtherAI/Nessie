@@ -24,13 +24,13 @@
     "title": "Apa yang dapat membangunkan agen",
     "items": [
       "<strong>Jadwal</strong> — sekali pada waktu yang ditetapkan, atau pada jadwal berulang seperti <strong>Hari kerja 9:00</strong>, dalam zona waktu yang Anda pilih.",
-      "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
+      "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>. Masukkan jumlah menit sebagai bilangan bulat, minimal 1. Saat Anda mengubah interval, Nessie menghitung ulang waktu proses berikutnya. Mengedit deskripsi tidak mengubah waktu tersebut.",
       "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
       "<strong>Webhook</strong>: saat layanan lain memanggil Nessie dengan kunci pemicu ini sendiri. Untuk data dari orang atau layanan yang tidak Anda percaya, lihat <untrusted>Pilah masukan yang tidak tepercaya</untrusted>.",
       "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri. Kartu <strong>Tiket</strong> dan kabarnya masuk ke satu percakapan proyek: milik pemilik untuk agen pribadi, atau milik orang yang memulai pekerjaan untuk agen bersama.",
       "<strong>Perubahan dokumen</strong> — setelah seseorang menyimpan dokumen proyek yang diawasi agen. Agen meninjau perubahan tersebut dalam sebuah utas.",
       "<strong>Email diterima</strong> — saat surat masuk ke kotak surat: <strong>Tinjau email</strong>, <strong>Siapkan balasan</strong>, atau <strong>Balas otomatis</strong>.",
-      "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."
+      "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>. Pemicu untuk seluruh tim menggunakan hak akses agen dalam tim. Pemicu pribadi menggunakan hak akses Anda."
     ]
   },
   "ticketTriggerStatus": {
@@ -43,7 +43,7 @@
       "Buka akun email yang terhubung. Di <strong>Tindakan folder</strong>, pilih satu atau beberapa agen di <strong>Pembaca kotak masuk</strong>.",
       "Jika kotak masuk mewarisi tindakan, setiap agen terpilih membaca email baru yang dapat diaksesnya. Tindakan khusus kotak masuk diutamakan. Kosongkan daftar untuk memulihkan tindakan default kotak surat.",
       "Pemilik kotak surat pribadi memilih siapa yang membacanya. Admin tim memilih pembaca kotak surat bersama.",
-      "Balasan otomatis memerlukan izin tersendiri. Untuk mengganti agen yang membalas email pribadi, hentikan balasan otomatis pada pemicu saat ini dan beri izin kepada penggantinya. Di Clients, ambil alih percakapan untuk membalas sendiri. Lanjutkan balasan untuk menyerahkannya kembali kepada agen."
+      "Balasan otomatis memerlukan izin tersendiri. Untuk mengganti agen yang membalas email pribadi, hentikan balasan otomatis pada pemicu saat ini dan beri izin kepada penggantinya. Di Clients, ambil alih percakapan untuk membalas sendiri. Lanjutkan balasan untuk menyerahkannya kembali kepada agen. Jika pemeriksaan izin gagal, Anda dapat mencoba lagi tanpa mengubah izin."
     ]
   },
   "schedule": {
@@ -53,7 +53,7 @@
       "Beri <strong>Nama pemicu</strong>, misalnya “Pengecekan pengiriman pagi”, lalu di bawah <strong>Jenis pemicu</strong> pilih <strong>Jadwal</strong>.",
       "Periksa nama agen di bagian atas formulir dan pilih <strong>Saluran</strong> tempat agen memposting.",
       "Di bawah <strong>Mode jadwal</strong>, pilih <strong>Sekali</strong> dan waktu di bawah <strong>Jalankan pada</strong>, atau <strong>Cron</strong> untuk jadwal berulang.",
-      "Untuk jadwal berulang, pilih salah satu di bawah <strong>Ulangi</strong> — <strong>Setiap jam</strong>, <strong>Harian 9:00</strong>, <strong>Hari kerja 9:00</strong>, <strong>Mingguan Sen 9:00</strong>, atau <strong>Bulanan tgl 1 9:00</strong> — lalu periksa <strong>Zona waktu</strong>. <strong>Lanjutan</strong> menerima waktu lain yang mana pun. Baris di bawah pilihan menjelaskan kapan pemicu berjalan.",
+      "Untuk jadwal berulang, pilih salah satu di bawah <strong>Ulangi</strong> — <strong>Setiap jam</strong>, <strong>Harian 9:00</strong>, <strong>Hari kerja 9:00</strong>, <strong>Mingguan Sen 9:00</strong>, atau <strong>Bulanan tgl 1 9:00</strong> — lalu periksa <strong>Zona waktu</strong>. <strong>Lanjutan</strong> menerima waktu lain yang mana pun. Baris di bawah pilihan menjelaskan kapan pemicu berjalan. Jika Anda memilih jadwal bawaan, jadwal tersebut akan menggantikan jadwal khusus yang Anda masukkan.",
       "Untuk pengecekan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Gabungkan eksekusi sepi ke dalam satu pesan status</strong>: eksekusi tanpa hal baru akan mengedit pesan terakhirnya alih-alih menambah pesan baru.",
       "Jika jadwal berulang dan Anda memilih tempat yang hanya berisi Anda dan agen, jadwal itu mendapat percakapan sendiri di sana, dan formulir menyatakan <strong>Pembaruannya akan muncul di percakapan tersendiri.</strong> Jika dibuka dari tab <strong>Pemicu</strong> sebuah percakapan selain percakapan utama agen, formulir juga menawarkan <strong>Posting di percakapan ini sebagai gantinya</strong>.",
       "Tekan <strong>Buat pemicu</strong>."
@@ -100,8 +100,8 @@
   "manage": {
     "title": "Jalankan, jeda, atau perbaiki pemicu",
     "items": [
-      "<strong>Jalankan sekarang</strong> memulainya seketika. Tekan nama pemicu untuk membuka halamannya, tempat eksekusinya muncul di bawah <strong>Pengiriman terbaru</strong>.",
-      "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya. Jika Anda menjeda pemicu dokumen, peninjauan yang masih dalam antrean tidak akan dimulai. Saat jadwal mencapai waktu berakhirnya, tugas terakhir yang sudah dijadwalkan masih bisa berjalan.",
+      "<strong>Jalankan sekarang</strong> memulainya seketika. Tekan nama pemicu untuk membuka halamannya, tempat eksekusinya muncul di bawah <strong>Pengiriman terbaru</strong>. Anda tidak dapat menekan tombol lagi selama permintaan diproses. Halaman pemicu menampilkan hasil tindakan terakhir Anda.",
+      "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya. Jika Anda menjeda pemicu dokumen, peninjauan yang masih dalam antrean tidak akan dimulai. Saat jadwal mencapai waktu berakhirnya, tugas terakhir yang sudah dijadwalkan masih bisa berjalan. Jika saluran yang disimpan tidak tersedia, saluran itu tetap dipilih hingga Anda memilih saluran lain.",
       "Jadwal yang diatur untuk berjalan sekali akan pindah ke <strong>Selesai</strong> setelah waktunya lewat: satu baris berisi waktu eksekusinya dan hasil akhirnya. Tekan barisnya untuk membukanya. Untuk menjalankannya lagi, tekan <strong>Edit</strong> di halamannya dan beri waktu baru; jadwal akan kembali ke daftar jadwal aktif.",
       "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkan pemicu selesai yang dapat Anda akses.",
       "Menghapus pemicu tiket tetap menyimpan riwayat pekerjaan. <strong>Jeda</strong> pemicu lain yang memiliki riwayat pengiriman. Setelah melanjutkan pemicu, buka tiket yang sudah ditugaskan dan pilih <strong>Jalankan sekarang</strong> di samping pemicu. Penugasan saat dijeda tidak memulai pekerjaan secara otomatis.",

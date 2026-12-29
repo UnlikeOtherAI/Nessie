@@ -26,6 +26,8 @@ const React = await import('react')
 const { act, createElement: h, createRef } = React
 const { createRoot } = await import('react-dom/client')
 const { MentionInput } = await import('../src/components/shared/MentionInput.js')
+const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
+const session = { token: null, me: null } as React.ContextType<typeof AuthSessionContext>
 type MentionInputProps = React.ComponentProps<typeof MentionInput>
 type MentionInputHandle = import('../src/components/shared/MentionInput.js').MentionInputHandle
 
@@ -72,14 +74,15 @@ const mount = async (initial: Partial<MentionInputProps> = {}) => {
   const render = async (over: Partial<MentionInputProps> = {}) => {
     props = { ...props, ...over }
     await act(async () => {
-      root.render(h(MentionInput, {
+      const input = h(MentionInput, {
         entities: [],
         onPasteFiles: (files: File[]) => { pasted.push(files) },
         onSubmit: (text: string) => { submitted.push(text) },
         placeholder: 'Message',
         ref: handle,
         ...props,
-      }))
+      })
+      root.render(h(AuthSessionContext.Provider, { value: session }, input))
     })
   }
   await render()
@@ -88,6 +91,8 @@ const mount = async (initial: Partial<MentionInputProps> = {}) => {
   assert.ok(editor instanceof dom.window.HTMLElement, 'the editor rendered')
 
   return {
+    editor,
+    suggestion: () => container.querySelector('button')?.textContent ?? '',
     close: async () => {
       await act(async () => { root.unmount() })
       container.remove()
@@ -121,11 +126,58 @@ const mount = async (initial: Partial<MentionInputProps> = {}) => {
     render,
     submitted,
     text: () => handle.current?.getText() ?? '',
-    type: async (text: string) => {
-      await act(async () => { handle.current?.setText(text) })
+    type: async (text: string, tags?: ReturnType<MentionInputHandle['getMentionRanges']>) => {
+      await act(async () => { handle.current?.setText(text, tags) })
     },
+    agents: () => handle.current?.getAgentMentions() ?? [],
   }
 }
+
+test('changing drafts replaces both the text and its mention identities', async () => {
+  const composer = await mount()
+  const first = '30000000-0000-4000-8000-000000000007'
+  const second = '30000000-0000-4000-8000-000000000008'
+  const tag = { id: first, type: 'agent', text: '@Sam', start: 0, end: 4 }
+  try {
+    await composer.type('@Sam ať se daří', [tag])
+    assert.deepEqual(composer.agents(), [{ type: 'agent', agentId: first }])
+    await composer.type('Done')
+    assert.equal(composer.text(), 'Done')
+    assert.deepEqual(composer.agents(), [])
+    await composer.type('@Sam', [{ ...tag, id: second }])
+    assert.deepEqual(composer.agents(), [{ type: 'agent', agentId: second }])
+    await composer.type('@Sam')
+    assert.deepEqual(composer.agents(), [], 'the same words in a plain draft do not inherit a tag')
+  } finally {
+    await composer.close()
+  }
+})
+
+test('returning to the editor keeps the next mention open beyond the old blur delay', async (t) => {
+  const composer = await mount({
+    entities: [{ type: 'agent', trigger: '@', id: '30000000-0000-4000-8000-000000000007', name: 'Goal helper' }],
+  })
+  try {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const { editor } = composer
+    editor.tabIndex = 0
+    await act(async () => { editor.focus() })
+    await composer.paste({ files: [], text: '@Go' })
+    assert.match(composer.suggestion(), /Goal helper/)
+    await act(async () => { editor.blur() })
+    await act(async () => { t.mock.timers.tick(100); editor.focus() })
+    dom.window.getSelection()?.collapse(editor, editor.childNodes.length)
+    await composer.paste({ files: [], text: 'al' })
+    await act(async () => { t.mock.timers.tick(200) })
+    assert.equal(composer.text(), '@Goal')
+    assert.match(composer.suggestion(), /Goal helper/)
+    await act(async () => { editor.blur(); t.mock.timers.tick(200) })
+    assert.equal(composer.suggestion(), '', 'leaving the editor still closes the list')
+  } finally {
+    t.mock.timers.reset()
+    await composer.close()
+  }
+})
 
 test('a screenshot on the clipboard is handed over as files and types nothing', async () => {
   const composer = await mount()

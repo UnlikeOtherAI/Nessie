@@ -1,13 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
-import type { KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
+import type { KnowledgeSpaceRecord, NewSpaceDetails } from '../../../facades/knowledge/hooks'
+import { useProjects } from '../../../facades/projects/hooks'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
+import { ProjectChoiceField, selectableProjects } from '../../shared/ProjectChoiceField'
 import { MemberChecklist } from './MemberChecklist'
 
 type SpaceVisibility = KnowledgeSpaceRecord['visibility']
@@ -21,11 +23,7 @@ type CreateSpaceDialogProps = {
   title?: string
   submitLabel?: string
   onClose: () => void
-  onCreate: (
-    name: string,
-    memberAgentIds: string[],
-    visibility: SpaceVisibility,
-  ) => Promise<void> | void
+  onCreate: (input: NewSpaceDetails) => Promise<void> | void
   open: boolean
   pending?: boolean
 }
@@ -44,14 +42,18 @@ export const CreateSpaceDialog = ({
   const [nameError, setNameError] = useState<string | undefined>()
   const [memberAgentIds, setMemberAgentIds] = useState<string[]>([])
   const [visibility, setVisibility] = useState<SpaceVisibility>('private')
+  const [projectId, setProjectId] = useState<string | null>(null)
+  const projects = useProjects(open && visibility === 'project')
+  const chosen = selectableProjects(projects).find(project => project.id === projectId)
   const [formError, setFormError] = useState<string | undefined>()
-  const agentsQuery = useAgents()
+  const agentsQuery = useAgents({ enabled: open })
 
   const handleClose = () => {
     setName('')
     setNameError(undefined)
     setMemberAgentIds([])
     setVisibility('private')
+    setProjectId(null)
     setFormError(undefined)
     onClose()
   }
@@ -60,10 +62,14 @@ export const CreateSpaceDialog = ({
     event.preventDefault()
     const trimmedName = name.trim()
     setNameError(trimmedName ? undefined : commonText('required'))
-    if (!trimmedName) return
+    if (!trimmedName || pending) return
     setFormError(undefined)
     try {
-      await onCreate(trimmedName, memberAgentIds, visibility)
+      const details = { name: trimmedName, memberAgentIds }
+      if (visibility === 'project') {
+        if (!chosen) return
+        await onCreate({ ...details, visibility, projectId: chosen.id })
+      } else await onCreate({ ...details, visibility })
       handleClose()
     } catch (error) {
       setFormError(toFormErrors(error).formError ?? t('createSpaceError'))
@@ -99,7 +105,7 @@ export const CreateSpaceDialog = ({
 
         <ChoiceGroup
           label={t('visibility')}
-          onChange={setVisibility}
+          onChange={next => { setVisibility(next); setProjectId(null) }}
           options={(['private', 'channel', 'team', 'project', 'organization'] as const).map((value) => ({
             value,
             label: t(`visibility.${value}`),
@@ -109,15 +115,21 @@ export const CreateSpaceDialog = ({
           variant="card"
         />
 
+        {visibility === 'project' ? (
+          <ProjectChoiceField label={t('project')} onChange={setProjectId}
+            placeholder={t('chooseProject')} query={projects} value={projectId} />
+        ) : null}
+
         <FormField label={t('agents')}>
           <MemberChecklist
-            emptyLabel={t('noAgentsAvailable')}
+            directory="agents"
             members={(agentsQuery.data ?? []).map((agent) => ({
               agentVisibility: agent.visibility,
               id: agent.id,
               label: agent.name,
             }))}
             onChange={setMemberAgentIds}
+            query={agentsQuery}
             selectedIds={memberAgentIds}
           />
         </FormField>
@@ -130,7 +142,7 @@ export const CreateSpaceDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={pending}
+            disabled={pending || (visibility === 'project' && !chosen)}
             type="submit"
           >
             {submitLabel ?? t('createSpace')}

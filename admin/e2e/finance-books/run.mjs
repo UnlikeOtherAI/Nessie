@@ -29,6 +29,14 @@ const chooseAppTab = async (page, id) => {
   await tab.click()
 }
 const policyCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/operations.json'), 'utf8')).policy
+const commonCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/common.json'), 'utf8'))
+const expectPolicyRefusal = async page => {
+  const policy = page.getByTestId('policy-home')
+  await policy.getByText(commonCopy.superAdminAccessRequired, { exact: true }).waitFor()
+  assert.equal(await policy.getByRole('button', { name: policyCopy.createTitle, exact: true }).count(), 0)
+  assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
+    .some(call => call.path.startsWith('/api/v1/workflows/policy/rules'))), false)
+}
 const sourceUrl = '/@fs/' + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts'
 const evidence = []; const failures = []
 let browser; let admin; let completed = false
@@ -93,6 +101,16 @@ try {
       assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
         .filter(call => call.method === 'PUT').length), 1)
       await take(page, viewport.width, 'configured')
+      await page.evaluate(() => { window.__financeBooksFixture.state.mode = 'retireRefused' })
+      await setup.getByRole('button', { name: copy.retire, exact: true }).click()
+      await dialog.getByRole('button', { name: copy.retire, exact: true }).click()
+      await setup.getByText(copy.errors.bindingChanged, { exact: true }).waitFor()
+      await setup.getByRole('button', { name: copy.checkAgain, exact: true }).click()
+      await setup.getByText(copy.configured, { exact: true }).waitFor()
+      assert.equal(await dialog.count(), 0)
+      assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
+        .filter(call => call.path.endsWith('/retire')).length), 1)
+      await page.evaluate(() => { window.__financeBooksFixture.state.mode = 'configured' })
       await setup.getByRole('button', { name: copy.retire, exact: true }).click()
       await page.getByRole('dialog').getByRole('button', { name: copy.retire, exact: true }).click()
       await setup.getByText(copy.retired, { exact: true }).waitFor()
@@ -134,6 +152,31 @@ try {
     } catch (error) {
       await take(proposal, viewport.width, 'paired-failed'); throw error
     } finally { await proposal.close() }
+    for (const mode of ['staleLink', 'teamRefused', 'teamMissing']) {
+      const recovery = await browser.newPage({ viewport })
+      try {
+        await recovery.goto(base + '?mode=' + mode)
+        const setup = recovery.getByTestId('finance-books-setup')
+        const stale = mode === 'staleLink'
+        await setup.getByText(stale ? copy.errors.connectionMissing : copy.errors.unavailable).waitFor()
+        assert.equal(await recovery.evaluate(() => window.__financeBooksFixture.state.calls
+          .some(call => call.path.startsWith('/api/v1/finance/'))), false)
+        assert.equal(await setup.getByRole('button', { name: copy.review, exact: true }).count(), 0)
+        await take(recovery, viewport.width, mode)
+        if (stale) {
+          const picker = setup.getByRole('combobox', { name: copy.connection, exact: true })
+          assert.equal(await picker.inputValue(), '')
+          await setup.getByRole('button', { name: copy.openAccounts, exact: true }).waitFor()
+          await picker.selectOption('20000000-0000-4000-8000-000000000001')
+        } else {
+          await setup.getByRole('button', { name: copy.checkAgain, exact: true }).click()
+        }
+        await setup.getByText('Synthetic studio books', { exact: true }).waitFor()
+        assert.equal(await recovery.evaluate(() => window.__financeBooksFixture.router.state.location.search), '')
+        assert.equal(await recovery.evaluate(() => window.__financeBooksFixture.state.calls
+          .some(call => call.method !== 'GET' || call.path.startsWith('/api/v1/finance/proposals/'))), false)
+      } finally { await recovery.close() }
+    }
     const reasons = { viewDenied: 'viewDenied', adminDenied: 'adminDenied', private: 'connectionMissing',
       missing: 'credentialMissing', rejected: 'credentialRejected', inactive: 'connectionInactive',
       noBooks: 'booksMissing', unauthorized: 'booksNotAuthorized', providerDenied: 'providerDenied', expired: 'preparationExpired' }
@@ -153,7 +196,7 @@ try {
         assert.equal(await setup.getByRole('checkbox').count(), 0)
         if (mode === 'viewDenied') {
           await setup.getByRole('button', { name: copy.accessRules, exact: true }).click()
-          await state.getByTestId('policy-home').waitFor()
+          await expectPolicyRefusal(state)
         } else if (mode !== 'adminDenied') {
           if (mode !== 'expired') {
             assert.equal(await setup.getByRole('button', { name: copy.accessRules, exact: true }).count(), 0)
@@ -202,10 +245,15 @@ try {
     } finally { await sameNames.close() }
     const policyPage = await browser.newPage({ viewport })
     try {
-      await policyPage.goto(base + '?mode=viewDenied&role=admin')
-      await policyPage.getByTestId('finance-books-setup').getByText(copy.errors.viewDenied, { exact: true }).waitFor()
-      await policyPage.getByRole('button', { name: copy.accessRules, exact: true }).click()
-      await policyPage.getByTestId('policy-home').waitFor()
+      const openPolicy = async superAdmin => {
+        await policyPage.goto(base + '?mode=viewDenied&role=admin&superAdmin=' + superAdmin)
+        await policyPage.getByTestId('finance-books-setup').getByText(copy.errors.viewDenied, { exact: true }).waitFor()
+        await policyPage.getByRole('button', { name: copy.accessRules, exact: true }).click()
+        await policyPage.getByTestId('policy-home').waitFor()
+      }
+      await openPolicy(0)
+      await expectPolicyRefusal(policyPage)
+      await openPolicy(1)
       await policyPage.getByRole('button', { name: policyCopy.createTitle, exact: true }).click()
       const dialog = policyPage.getByRole('dialog')
       await dialog.getByRole('combobox', { name: policyCopy.resourceType }).selectOption('finance_books')

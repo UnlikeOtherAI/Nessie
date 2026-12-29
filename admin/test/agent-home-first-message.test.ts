@@ -72,7 +72,8 @@ test('a first message is the composer’s own draft, sent through the two existi
   // Each failure is said beside the box, so it is claimed from the app-wide toast.
   assert.equal(hook.match(/claimError\(cause\)/g)?.length, 2)
   // The conversation is opened by what `deliver` returns, once the draft is let go.
-  assert.match(hook, /return \(\) => void navigate\(path, \{ state: focusComposerState\(\) \}\)/)
+  assert.match(hook,
+    /return \(\) => \{ if \(visit\.isOpen\(\)\) void navigate\(path, \{ state: focusComposerState\(\) \}\)/)
 
   const composer = readSource('../src/components/features/channels/useChannelComposer.ts')
   assert.match(composer, /attachments\.clearStaged\(\)[\s\S]*?clearDraft\(\)[\s\S]*?if \(delivered\) delivered\(\)/)

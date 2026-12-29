@@ -393,14 +393,7 @@ private suspend fun PageSession.setFavorite(data: ChannelDirectory, row: Directo
         ProjectStars.set(this, target.id, on, data.me)
         return
     }
-    // A person, an agent or a room is a favourite; an older preference entry for it goes on unstar.
-    if (!on) {
-        val kept = ProjectStars.starred(data.me).filterNot { (it.text("type") == target.type && it.id == target.id) ||
-            (row.roomId.isNotEmpty() && it.id == row.roomId) }
-        if (kept.size < ProjectStars.starred(data.me).size) exchange("/api/auth/me/preferences", "PATCH",
-            JSONObject().put("starred", JSONArray(kept)))
-    }
-    exchange("/api/v1/messaging/favorites/" + segment(target.type) + "/" + segment(target.id), if (on) "PUT" else "DELETE")
+    setConversationStar(target, row.roomId, on, ProjectStars.starred(data.me), data.favorites)
 }
 
 private suspend fun PageSession.markDirectoryRead(row: DirectoryRow) {

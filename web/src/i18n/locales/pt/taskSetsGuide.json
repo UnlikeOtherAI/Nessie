@@ -26,13 +26,14 @@
     "title": "Criar uma tarefa em lote",
     "steps": [
       "Escolha <strong>Nova tarefa em lote</strong>.",
-      "Dê-lhe um <strong>Nome</strong> e um <strong>Objetivo</strong>.",
+      "Dê-lhe um <strong>Nome</strong> e um <strong>Objetivo</strong>. Os dois campos são obrigatórios. Também tem de escolher um modelo de processamento.",
       "Em <strong>Instruções partilhadas</strong>, diga o que fazer com cada item, como deve ser o resultado e como registar que nada foi encontrado.",
       "Escolha o processador, a entrada, a saída e, se quiser, um agente que assuma depois.",
       "Escolha <strong>Criar tarefa em lote</strong>. Fica guardada como <strong>Rascunho</strong>; nada é executado até a iniciar."
     ],
     "after": [
-      "Enquanto uma tarefa em lote não estiver concluída, abra <strong>Editar tarefa em lote</strong> na sua página para a alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a correr, e o ficheiro de entrada fica fixo depois de a tarefa ter itens."
+      "Enquanto uma tarefa em lote não estiver concluída, abra <strong>Editar tarefa em lote</strong> na sua página para a alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a correr, e o ficheiro de entrada fica fixo depois de a tarefa ter itens. Se um campo obrigatório estiver vazio ou o JSON for inválido, as alterações pendentes são guardadas quando corrigir o erro.",
+      "Não pode editar os campos enquanto a tarefa é guardada. Se sair da página, encontrará o rascunho na lista assim que for guardado."
     ]
   },
   "processor": {
@@ -91,7 +92,7 @@
       "Na sua página, escolha <strong>Adicionar item</strong> enquanto ainda for um rascunho.",
       "Escreva as <strong>Instruções do item</strong>. Defina o <strong>Tipo de entrada</strong> como Texto ou JSON e preencha os <strong>Dados de entrada</strong> se o item precisar deles.",
       "Se o item se basear em itens anteriores, escolha-os em <strong>Adicionar um pré-requisito</strong>. Os seus resultados são passados para este item.",
-      "Escolha <strong>Adicionar item</strong>. Os itens são executados pela ordem apresentada."
+      "Escolha <strong>Adicionar item</strong>. Os itens são executados pela ordem apresentada. Enquanto o item é guardado, o formulário permanece aberto e não pode ser editado. Se não for possível guardar o item, pode corrigir os dados e tentar novamente."
     ]
   },
   "output": {
@@ -144,7 +145,7 @@
   "items": {
     "title": "Tentar de novo ou saltar um item",
     "steps": [
-      "Abra o item na tabela <strong>Itens</strong>. Mostra o estado, o motivo, o número de tentativas, a entrada e qualquer resultado.",
+      "Abra o item na tabela <strong>Itens</strong>. Mostra o estado, o motivo, o número de tentativas, a entrada e qualquer resultado. Abra um pré-requisito para verificar o resultado e feche-o para voltar à mesma página da tabela.",
       "Se falhou ou está à espera de um pré-requisito, escolha <strong>Tentar item de novo</strong> ou <strong>Saltar item</strong>. Só o próximo item por concluir pode ser tentado de novo ou saltado.",
       "Depois de um salto, a tarefa fica em pausa. Escolha <strong>Retomar tarefa em lote</strong>."
     ],

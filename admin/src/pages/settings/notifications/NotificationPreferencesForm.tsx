@@ -1,3 +1,4 @@
+import { useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { requestNotificationPermission } from '../../../facades/notifications/permission'
 import { isReactNativeWebView } from '../../../lib/native-shell'
@@ -10,6 +11,8 @@ import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsR
 import { FieldLabel } from '../../../components/primitives/FieldLabel'
 import { useNotificationPreferences, type NotificationPreferencesFormProps } from '../../../components/features/notifications/useNotificationPreferences'
 export { preferencesPatch } from '../../../components/features/notifications/useNotificationPreferences'
+
+type QuietTime = 'quietStart' | 'quietEnd'
 
 /**
  * The notification preferences: push toggles, quiet hours, and browser (Web
@@ -25,6 +28,20 @@ export const NotificationPreferencesForm = ({
   const { t } = useTranslation('settings')
   const { values, isOrganizationAdmin, change, switchTo, timeZoneOptions, preferenceFeedback, queue } =
     useNotificationPreferences({ browserTimeZone, preferences, updatePreferences })
+  // A time input reports '' while only part of the time is filled in. Keep
+  // that draft local so every other action still has a complete schedule.
+  const [incompleteTime, setIncompleteTime] = useState<QuietTime | null>(null)
+  const timeInput = (field: QuietTime) => ({
+    disabled: !values.quietHoursEnabled,
+    required: values.quietHoursEnabled,
+    value: incompleteTime === field ? '' : values[field],
+    onBlur: () => setIncompleteTime(null),
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      const time = event.currentTarget.value
+      setIncompleteTime(time ? null : field)
+      if (time) change({ [field]: time })
+    },
+  })
 
   return (
     <div className="settings-content-stack" id="notification-preferences-form">
@@ -75,34 +92,21 @@ export const NotificationPreferencesForm = ({
           <Switch
             checked={values.quietHoursEnabled}
             label={t('notifications.toggleQuietHours')}
-            onChange={switchTo('quietHoursEnabled')}
+            onChange={(quietHoursEnabled) => {
+              setIncompleteTime(null)
+              change({ quietHoursEnabled })
+            }}
           />
         </SettingsRow>
         <SettingsRow title={t('notifications.schedule')}>
           <div className="grid w-full gap-3 md:grid-cols-3">
           <FieldLabel className="grid gap-1" htmlFor="notification-quiet-start">
             {t('notifications.start')}
-            <input
-              className="admin-input"
-              disabled={!values.quietHoursEnabled}
-              id="notification-quiet-start"
-              onChange={(event) => change({ quietStart: event.target.value })}
-              required={values.quietHoursEnabled}
-              type="time"
-              value={values.quietStart}
-            />
+            <input className="admin-input" id="notification-quiet-start" type="time" {...timeInput('quietStart')} />
           </FieldLabel>
           <FieldLabel className="grid gap-1" htmlFor="notification-quiet-end">
             {t('notifications.end')}
-            <input
-              className="admin-input"
-              disabled={!values.quietHoursEnabled}
-              id="notification-quiet-end"
-              onChange={(event) => change({ quietEnd: event.target.value })}
-              required={values.quietHoursEnabled}
-              type="time"
-              value={values.quietEnd}
-            />
+            <input className="admin-input" id="notification-quiet-end" type="time" {...timeInput('quietEnd')} />
           </FieldLabel>
           <FieldLabel className="grid gap-1" htmlFor="notification-quiet-timezone">
             {t('notifications.timezone')}

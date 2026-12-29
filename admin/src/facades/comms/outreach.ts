@@ -1,4 +1,5 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import {
   OutreachBatchPageSchema,
   OutreachBatchReviewResultSchema,
@@ -39,7 +40,6 @@ export const useOutreachBatches = (filter: OutreachBatchFilter = {}, enabled = t
     queryKey: customerCommsKeys.outreachBatches(filterKey(filter)),
     initialPageParam: null as string | null,
     getNextPageParam: (page: OutreachBatchPage) => page.meta.nextCursor ?? null,
-    placeholderData: keepPreviousData,
     refetchInterval: (query) =>
       query.state.data?.pages.some((page) => page.rows.some((row) => moving(row.status)))
         ? MOVING_POLL_MS
@@ -65,7 +65,6 @@ export const useOutreachRecipients = (id: string, state: OutreachRecipientState 
     queryKey: customerCommsKeys.outreachRecipients(id, state ?? 'all', query),
     initialPageParam: null as string | null,
     getNextPageParam: (page: OutreachRecipientPage) => page.meta.nextCursor ?? null,
-    placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }): Promise<OutreachRecipientPage> =>
       OutreachRecipientPageSchema.parse(
         await api.get(withQueryParams(`${batchPath(id)}/recipients`, { state, q: query.trim(), cursor: pageParam })),
@@ -94,6 +93,12 @@ export const useUpdateOutreachBatch = () =>
   useApiMutation({
     mutationFn: async (api, { id, patch }: { id: string; patch: OutreachBatchUpdate }) =>
       batchOf(await api.patch(batchPath(id), patch)),
+    onError: async (error, { id }, { queryClient }) => {
+      // Drafts do not poll. Read the other editor's version before offering Retry.
+      if (error instanceof ApiClientError && error.code === 'OUTREACH_REVISION_CONFLICT') {
+        await queryClient.invalidateQueries({ queryKey: customerCommsKeys.outreachBatch(id) })
+      }
+    },
     onSuccess: async (batch, _v, { queryClient }) => {
       queryClient.setQueryData(customerCommsKeys.outreachBatch(batch.id), batch)
       await queryClient.invalidateQueries({ queryKey: customerCommsKeys.outreachBatches('all') })

@@ -5,7 +5,8 @@
       "title": "Aktualności i informacje o wydaniach Nessie",
       "text": [
         "Otwórz menu konta i wybierz <strong>Aktualności</strong>. Nieprzeczytane aktualności pojawią się jako pierwsze. W przeciwnym razie otworzą się <strong>Informacje o wydaniach</strong>. Rozwiń wersję, aby zobaczyć zmiany. Wybierz <strong>Wczytaj więcej</strong>, aby zobaczyć starsze wersje.",
-        "Na iPhonie, iPadzie i urządzeniach z Androidem zmiany dotyczące urządzenia pojawiają się raz po aktualizacji aplikacji. Przełącznikiem możesz wyłączyć automatyczne wyświetlanie. Otwórz <strong>Aktualności</strong> → <strong>Informacje o wydaniach</strong>, aby przeczytać informacje lub ponownie włączyć ich wyświetlanie."
+        "Na iPhonie, iPadzie i urządzeniach z Androidem zmiany dotyczące urządzenia pojawiają się raz po aktualizacji aplikacji. Przełącznikiem możesz wyłączyć automatyczne wyświetlanie. Otwórz <strong>Aktualności</strong> → <strong>Informacje o wydaniach</strong>, aby przeczytać informacje lub ponownie włączyć ich wyświetlanie.",
+        "Superużytkownicy publikują aktualności dla wszystkich w sekcji <strong>Superużytkownicy → Ogłoszenia</strong>. Jeśli przesyłanie obrazu się nie powiedzie, spróbuj ponownie w tym samym edytorze, aby nie tworzyć drugiego szkicu. Po zamknięciu edytora wrócisz na stronę listy, na której znajduje się artykuł. Jeśli link do artykułu się nie załaduje, spróbuj ponownie, aby otworzyć artykuł w edytorze."
       ]
     },
     "where": {
@@ -34,7 +35,8 @@
         "Otwórz <strong>Twoje ustawienia</strong> → <strong>Wygląd</strong> → <strong>Kolory</strong>, aby wybrać <strong>Motyw</strong> dla swojego konta. Zobacz <themes>Wybierz motyw</themes>.",
         "W <strong>Stylach</strong> wybierz <strong>Rozmiar tekstu</strong> lub <strong>Styl nawigacji</strong>. <strong>Classic</strong> wyświetla rozmowy agenta obok czatu. <strong>Tree</strong> wyświetla je pod agentem w menu po lewej stronie i otwiera dokumenty jako drzewo.",
         "Tam, gdzie aplikacja to obsługuje, zmień <strong>Ikona aplikacji</strong> w sekcji <strong>Style</strong>.",
-        "Aby zmienić język Nessie, otwórz menu konta i wybierz <strong>Język</strong>."
+        "Aby zmienić język Nessie, otwórz menu konta i wybierz <strong>Język</strong>.",
+        "Na stronach internetowych, na których dostępna jest tylko pomoc tekstowa, ten sam przycisk na pasku tytułu otwiera i zamyka panel pomocy."
       ],
       "after": [
         "<strong>Portrety agentów</strong> ustawia, jak rysowani są agenci twojego zespołu. Zobacz <portraits>portrety agentów</portraits>."
@@ -55,13 +57,13 @@
     "notifications": {
       "title": "Wybierz, które powiadomienia do Ciebie docierają",
       "text": [
-        "Otwórz <strong>Ustawienia</strong> → <strong>Powiadomienia</strong>. Te same kontrolki są na <strong>Profil</strong>. Zmiany zapiszą się, gdy je wprowadzysz."
+        "Otwórz <strong>Ustawienia</strong> → <strong>Powiadomienia</strong>. Te same kontrolki są na <strong>Profil</strong>. Zmiany zapiszą się, gdy je wprowadzysz. Jeśli w wersji internetowej przejdziesz z jednej strony na drugą w trakcie zapisywania zmiany, zobaczysz ją na nowej stronie zaraz po zapisaniu."
       ],
       "items": [
         "W sekcji <strong>Push</strong> użyj <strong>Push włączony</strong>, aby sterować dostarczaniem, a rodzaje wybierz w sekcji <strong>Powiadamiaj mnie o</strong>. Zobacz <kinds>co wysyła każdy rodzaj</kinds>.",
         "Wyłącz <strong>Pokaż treść wiadomości</strong>, aby treść wiadomości nie trafiała do powiadomień push. Powiadomienia o wiadomościach bezpośrednich pokazują nazwę rozmowy tylko wtedy, gdy różni się od imienia nadawcy.",
         "Jeśli wyświetlanie treści wiadomości jest włączone, powiadomienia o odpowiedziach dłuższych niż 20 słów mogą zawierać jednowierszowe podsumowanie napisane przez agenta. Przy krótszych odpowiedziach wyświetla się treść wiadomości.",
-        "Włącz <strong>Quiet hours</strong> i wybierz <strong>Start</strong>, <strong>End</strong> oraz <strong>Time zone</strong>, aby wyciszyć dostarczanie według harmonogramu.",
+        "Włącz <strong>Quiet hours</strong> i wybierz <strong>Start</strong>, <strong>End</strong> oraz <strong>Time zone</strong>, aby wyciszyć dostarczanie według harmonogramu. W wersji internetowej po opuszczeniu pola z niepełną godziną wraca poprzednia godzina.",
         "Aby wstrzymać powiadomienia na wszystkich urządzeniach Nessie, użyj <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Wstrzymuje powiadomienia push, znaczniki aplikacji i wyróżnianie nieprzeczytanych elementów, aż do wyłączenia.",
         "W obsługiwanej przeglądarce włącz <strong>powiadomienia przeglądarki</strong> i zezwól na powiadomienia, gdy przeglądarka poprosi o to. Jeśli wcześniej zablokowałeś lub zablokowałaś je, zmień uprawnienie w ustawieniach przeglądarki."
       ]
@@ -70,7 +72,7 @@
       "title": "Wycisz lub odcisz rozmowę",
       "steps": [
         "Otwórz rozmowę i przejdź do <strong>Szczegóły</strong> → <strong>Powiadomienia</strong>.",
-        "Włącz <strong>Wycisz tę rozmowę</strong>.",
+        "Włącz <strong>Wycisz tę rozmowę</strong>. Przełącznik pokazuje zapisane ustawienie. Nie musisz czekać na odświeżenie listy rozmów.",
         "Aby cofnąć, wróć do ustawień rozmowy lub otwórz <strong>Twoje ustawienia</strong> → <strong>Powiadomienia</strong> → <strong>Wyciszone rozmowy</strong> i naciśnij <strong>Odzcisz</strong> obok niej."
       ]
     },
@@ -226,10 +228,10 @@
       ],
       "steps": [
         "Otwórz menu konta i wybierz <strong>Ustaw status</strong>, a gdy już jakiś masz, <strong>Edytuj statusy</strong>. Możesz też otworzyć <strong>Twoje ustawienia</strong> → <strong>Status</strong>.",
-        "Dla częstego statusu naciśnij przy <strong>Szybkim dodaniu</strong> <strong>Na spotkaniu</strong>, <strong>Chory</strong> albo <strong>Urlop</strong>. Zostaje utworzony i włączony.",
+        "Dla częstego statusu naciśnij przy <strong>Szybkim dodaniu</strong> <strong>Na spotkaniu</strong>, <strong>Chory</strong> albo <strong>Urlop</strong>. Jeśli ten status jest już zapisany, Nessie go włączy. Jeśli lista się nie wczyta lub nie odświeży, najpierw wybierz <strong>Spróbuj ponownie</strong>.",
         "Dla własnego naciśnij <strong>Nowy status</strong>, wybierz <strong>Ikonę</strong>, wpisz <strong>Etykietę</strong> i naciśnij <strong>Dodaj status</strong>.",
-        "Na stronie statusu wybierz <strong>Wyczyść automatycznie</strong>: <strong>Nigdy</strong> albo czas od 15 minut do 24 godzin. Nowy status jest ustawiony na wyczyszczenie po 1 godzinie.",
-        "Włącz przełącznik <strong>Aktywna</strong>, aby go pokazać."
+        "Na stronie statusu wybierz <strong>Wyczyść automatycznie</strong>: <strong>Nigdy</strong> albo czas od 15 minut do 24 godzin. Nowy status jest ustawiony na wyczyszczenie po 1 godzinie. Jeśli zmiana w wersji internetowej nie zostanie zapisana, wybierz <strong>Spróbuj ponownie</strong>.",
+        "W wersji internetowej włącz <strong>Aktywację ręczną</strong>. Wybrany status ma pierwszeństwo przed harmonogramem, dopóki go nie wyłączysz lub nie wygaśnie."
       ],
       "after": [
         "Jednocześnie może być włączony tylko jeden status. Twoje statusy są też na liście w menu konta: wybierz jeden, aby go pokazać, albo użyj <strong>Wyczyść status</strong>, aby go usunąć."
@@ -243,7 +245,8 @@
         "Naciśnij <strong>Dodaj harmonogram</strong>."
       ],
       "after": [
-        "Status włącza się sam o zaplanowanej godzinie. Wyłączenie go ręcznie nie zatrzymuje działającego harmonogramu."
+        "Status włącza się sam o zaplanowanej godzinie. Wyłączenie go ręcznie nie zatrzymuje działającego harmonogramu.",
+        "Jeśli zapisano tylko niektóre dni, spróbuj ponownie. Nessie pominie już zapisane dni. Jeśli usunięto tylko niektóre dni, spróbuj ponownie usunąć pozostałe."
       ]
     },
     "availability": {
@@ -319,7 +322,7 @@
     "customTheme": {
       "title": "Prześlij własny motyw",
       "text": [
-        "Administratorzy zespołu mogą dodawać motywy dla swojego zespołu. Administratorzy organizacji mogą je dodawać dla zespołu albo dla całej organizacji."
+        "Administratorzy zespołu mogą dodawać motywy dla swojego zespołu. Administratorzy organizacji mogą je dodawać dla zespołu albo dla całej organizacji. W wersji internetowej podgląd zamknie się, jeśli utracisz uprawnienie do przesyłania motywów dla wybranego zespołu lub organizacji."
       ],
       "steps": [
         "W sekcji <strong>Kolory</strong> naciśnij <strong>Prześlij własny motyw</strong>.",
@@ -411,7 +414,8 @@
     "accounts": {
       "title": "Twoje połączone konta",
       "text": [
-        "<strong>Połączone konta</strong> wymieniają loginy, które masz w innych usługach, z jedną kartą na każdy cel. Google ma własną stronę, <strong>Google</strong>; zobacz <googleGuide>Podłącz Google Workspace</googleGuide>."
+        "<strong>Połączone konta</strong> wymieniają loginy, które masz w innych usługach, z jedną kartą na każdy cel. Google ma własną stronę, <strong>Google</strong>; zobacz <googleGuide>Podłącz Google Workspace</googleGuide>.",
+        "Jeśli usługa wymaga klucza lub tokenu, podaj go podczas podłączania źródła w ustawieniach tablicy. Konto pojawi się tutaj. Jeśli lista się nie wczyta, wybierz Spróbuj ponownie obok komunikatu o błędzie. Nadal możesz otwierać już wczytane konta."
       ],
       "terms": [
         {
@@ -474,9 +478,10 @@
         "Na dole <strong>Profilu</strong>, gdzie twoje Nessie zbiera liczniki produktu, <strong>Pomóż ulepszać Nessie</strong> ma jeden przełącznik: <strong>Udostępniaj liczniki produktu</strong>. Jest domyślnie włączony i dotyczy przeglądarki lub aplikacji, której używasz."
       ],
       "items": [
-        "Liczone: otwarte obszary, czas aktywności, udane lub nieudane wysłania wiadomości, tworzenie zadań i dokumentów, platforma i przybliżony kraj.",
+        "Nessie zlicza otwarcia sekcji i czas aktywności według platformy i szacowanego kraju. W przeglądarce i aplikacji komputerowej zlicza też udane i nieudane próby wysłania wiadomości oraz utworzenia zadań i dokumentów.",
         "Nie są uwzględniane: imiona, identyfikatory konta lub urządzenia, treść wiadomości, tytuły dokumentów, adresy stron ani dokładna lokalizacja.",
-        "Wyłączenie czyści liczniki, które nie zostały jeszcze wysłane. Sumy dzienne, które już zostały połączone, nie mogą zostać usunięte dla jednej osoby."
+        "Wyłączenie czyści liczniki, które nie zostały jeszcze wysłane. Sumy dzienne, które już zostały połączone, nie mogą zostać usunięte dla jednej osoby.",
+        "Jeśli nie uda się zapisać wyboru, udostępnianie pozostanie wyłączone nawet po zmianie zespołu. Zanim zamkniesz aplikację lub kartę, spróbuj ponownie zapisać wyłączenie udostępniania."
       ]
     }
   }

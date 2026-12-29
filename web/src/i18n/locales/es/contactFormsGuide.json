@@ -24,7 +24,7 @@
   "build": {
     "title": "Crear un formulario",
     "steps": [
-      "Pulsa <strong>Nuevo formulario de contacto</strong>.",
+      "Pulsa <strong>Nuevo formulario de contacto</strong>. Si no se cargan las listas de contactos, vuelve a intentarlo sin cerrar la ventana. Se conserva el nombre que has escrito.",
       "Ponle un <strong>Nombre</strong> para tu equipo, elige <strong>La gente entra en</strong> (su propia lista nueva, o la lista de otro formulario de contacto) y el <strong>Idioma</strong>, y luego pulsa <strong>Crear formulario</strong>.",
       "En la pestaña <strong>Formulario</strong>, escribe lo que dice el formulario: el título, la línea bajo el título, el botón y las palabras que aparecen tras enviarlo. Un ajuste en blanco usa las palabras que se muestran en gris.",
       "Configura los <strong>Campos</strong>. Elige <strong>Añadir un campo…</strong>, pon a cada campo una <strong>Etiqueta</strong> y un <strong>Tipo</strong>, marca <strong>Obligatorio</strong> si debe responderse, y sube o baja los campos.",
@@ -54,7 +54,7 @@
     "title": "Pedir consentimiento de marketing",
     "text": [
       "La casilla de marketing nunca es obligatoria. Escribirte no equivale a aceptar el marketing, así que un formulario solo añade personas a listas que requieren consentimiento.",
-      "Quien marca la casilla recibe un correo de confirmación. Las campañas a la lista solo le llegan después de que pulse su enlace. Si no lo pulsa en 30 días, el mensaje muestra <strong>Nunca confirmado</strong>."
+      "Quien marca la casilla recibe un correo de confirmación. Las campañas a la lista solo le llegan después de que pulse su enlace. Si no lo pulsa en 30 días, el mensaje muestra <strong>Nunca confirmado</strong>. Si el enlace de confirmación caduca, los visitantes pueden seleccionar el título del formulario para volver a abrirlo mientras siga aceptando respuestas."
     ]
   },
   "install": {
@@ -78,11 +78,11 @@
     "title": "Leer los mensajes",
     "steps": [
       "Abre el formulario y elige <strong>Mensajes</strong>.",
-      "Busca, o usa <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Sin leer</strong> o <strong>Marketing solicitado</strong>.",
+      "Busca, o usa <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Sin leer</strong> o <strong>Marketing solicitado</strong>. En la web, los resultados anteriores desaparecen en cuanto haces una nueva búsqueda o cambias un filtro.",
       "Pulsa un mensaje. Desde él puedes <strong>Responder por correo</strong>, <strong>Abrir registro</strong> en el CRM o <strong>Eliminar mensaje</strong>."
     ],
     "after": [
-      "Eliminar un mensaje lo quita para todos. El registro del CRM y su lugar en la lista se mantienen.",
+      "Si cierras el mensaje antes de confirmar, no se elimina. Eliminar un mensaje lo quita para todos. El registro del CRM y su lugar en la lista se mantienen.",
       "El correo al buzón de tu equipo enumera cada respuesta, y responder a él escribe a la persona."
     ]
   },

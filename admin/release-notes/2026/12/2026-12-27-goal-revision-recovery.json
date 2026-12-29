@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review a changed goal before trying again",
+  "changes": [
+    "If Pause, Resume or Stop fails, Nessie checks the goal again so you can review its latest instructions and decide what to do."
+  ]
+}

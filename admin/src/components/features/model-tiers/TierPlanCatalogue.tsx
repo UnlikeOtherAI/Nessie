@@ -11,6 +11,9 @@ import { modelTierName, residencyName } from './tier-copy'
 import { testSentence } from './model-test-sentence'
 import { modelId, type CatalogueModel } from './tier-plan-catalogue'
 
+// The same model can be priced and tested separately on several providers.
+const actionTarget = (model: CatalogueModel) => `${model.model} · ${model.providerDisplayName}`
+
 export type TierPlanCatalogueProps = {
   /** Why the model list could not be read, when it could not. */
   error?: string
@@ -41,6 +44,7 @@ export const TierPlanCatalogue = ({
   const testing = models.some((model) => model.test?.kind === 'testing')
   const results = models.flatMap((model) => model.test?.kind === 'result' ? [{ model, test: model.test }] : [])
   const searching = query.trim().length > 0
+  const testLabel = (model: CatalogueModel) => t(model.test?.kind === 'testing' ? 'models.testing' : 'models.table.test')
 
   const hostedIn = (model: CatalogueModel) =>
     model.hostingRegion ? t(`regions.${model.hostingRegion}`) : t('catalogue.regionUnknown')
@@ -99,12 +103,13 @@ export const TierPlanCatalogue = ({
       render: (model) => (
         <div className="grid justify-items-start gap-0.5">
           <button
+            aria-label={`${testLabel(model)} · ${actionTarget(model)}`}
             className="admin-button admin-button-secondary admin-button-compact"
             disabled={testing}
             onClick={() => onTest(model)}
             type="button"
           >
-            {model.test?.kind === 'testing' ? t('models.testing') : t('models.table.test')}
+            {testLabel(model)}
           </button>
           {model.test?.kind === 'result' ? (
             <span className={`block text-xs leading-4 ${model.test.ok ? 'text-[color:var(--tx3)]' : 'text-[color:var(--danger-text)]'}`}>
@@ -156,7 +161,7 @@ export const TierPlanCatalogue = ({
           })}
           renderRowDetails={(model) => <ModelPriceDetails row={model} />}
           rowActionLabel={(model) => t(expanded.has(modelId(model)) ? 'pricing.collapse' : 'pricing.expand',
-            { model: model.model })}
+            { model: actionTarget(model) })}
           rowKey={modelId}
           rows={[...models]}
         />

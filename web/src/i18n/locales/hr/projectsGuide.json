@@ -27,7 +27,7 @@
       "U <strong>Projektima</strong> odaberite <strong>Novi projekt</strong>.",
       "Dajte mu <strong>Naziv</strong>.",
       "Odaberite njegovu <strong>Vidljivost</strong>: <strong>Javno</strong> ili <strong>Zaštićeno</strong>. Ovo možete promijeniti kasnije.",
-      "Odaberite <strong>Stvori projekt</strong>."
+      "Odaberite <strong>Stvori projekt</strong>. Polja su zaključana tijekom spremanja. Ako spremanje ne uspije, možete izmijeniti unesene podatke i pokušati ponovno."
     ],
     "after": [
       "Novi projekt ima jednu ploču, <strong>Glavna ploča</strong>, sa stupcima Za napraviti, U tijeku, Pregled i Gotovo te vrstama zadataka Bug, Feature i Epic. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Ploče i zadatke</boards>."
@@ -127,7 +127,8 @@
   "general": {
     "title": "Naziv, opis i slika",
     "text": [
-      "Promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Sliku projekta</strong> pod <strong>Postavke</strong> → <strong>Općenito</strong>. Izbornik u retku projekta na <strong>Projekti</strong> otvara istu stranicu s <strong>Postavke projekta</strong>. Promjene se spremaju čim ih napravite."
+      "Promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Sliku projekta</strong> pod <strong>Postavke</strong> → <strong>Općenito</strong>. Izbornik u retku projekta na <strong>Projekti</strong> otvara istu stranicu s <strong>Postavke projekta</strong>. Promjene se spremaju čim ih napravite.",
+      "Na webu se odabirom opcije <strong>Pokušaj ponovno</strong> ponovno šalju samo promjene projekta koje još nisu spremljene."
     ],
     "steps": [
       "Otvorite <strong>Postavke</strong> → <strong>Općenito</strong> projekta.",
@@ -153,11 +154,11 @@
   "archive": {
     "title": "Arhivirajte projekt",
     "steps": [
-      "U <strong>Projektima</strong> otvorite izbornik na retku projekta.",
+      "U <strong>Projektima</strong> otvorite izbornik na retku projekta. Samo članovi projekta i administratori organizacije mogu arhivirati projekt ili ga vratiti iz arhive.",
       "Odaberite <strong>Arhiviraj projekt</strong>, zatim potvrdite s <strong>Arhiviraj projekt</strong>."
     ],
     "after": [
-      "Arhivirani projekt prelazi u <strong>Arhivirani projekti</strong> na dnu popisa. Sve u njemu i dalje se može čitati, ali ga nitko ne može uređivati niti dodavati dokumente, ploče ili nadzorne ploče, a njegove nadzorne ploče zadržavaju podatke koje su imale. Da ga vratite, na njegovu retku tamo otvorite izbornik i odaberite <strong>Vrati</strong>."
+      "Arhivirani projekt prelazi u <strong>Arhivirani projekti</strong> na dnu popisa. Sve u njemu i dalje se može čitati, ali ga nitko ne može uređivati niti dodavati dokumente, ploče ili nadzorne ploče, a njegove nadzorne ploče zadržavaju podatke koje su imale. Da ga vratite, na njegovu retku tamo otvorite izbornik i odaberite <strong>Vrati</strong>. Kad Nessie potvrdi promjenu, ne morate je ponavljati ako se popis projekata ne osvježi."
     ]
   },
   "delete": {

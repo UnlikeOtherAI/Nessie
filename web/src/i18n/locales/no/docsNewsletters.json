@@ -11,8 +11,8 @@
     "items": [
       "<strong>Clients</strong> › <strong>Nyhetsbrev</strong> har fire rader: <strong>Kampanjer</strong>, <strong>Resultater</strong>, <strong>Påmeldingsskjemaer</strong> og <strong>Innstillinger</strong>.",
       "Ferdige design åpnes fra <strong>Ny kampanje</strong> › <strong>Start fra</strong> › <strong>Design</strong>, og fra <strong>Skriv e-posten</strong> på et utkast som ikke har en e-post ennå.",
-      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong> inneholder skjemaene folk skriver til deg gjennom.",
-      "Åpne en kontaktliste og trykk på <strong>Send et nyhetsbrev til denne listen</strong> eller <strong>Påmeldingsskjema for denne listen</strong>, så er listen allerede valgt."
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong> inneholder skjemaene folk skriver til deg gjennom. Hvis du åpnet et skjema eller en kampanje fra en liste, bruker du tilbakeknappen øverst for å gå tilbake til listen.",
+      "Åpne en kontaktliste og trykk på <strong>Send et nyhetsbrev til denne listen</strong> eller <strong>Påmeldingsskjema for denne listen</strong>, så er listen allerede valgt. Hvis kontaktlistene ikke lastes inn, kan du prøve på nytt uten å lukke vinduet. Navnet du skrev inn, blir stående."
     ]
   },
   "before": {
@@ -38,7 +38,8 @@
       "Trykk på <strong>Bruk dette designet</strong>. Tilbake i kampanjen trykker du på <strong>Opprett kampanje</strong> eller <strong>Åpne redigeringsverktøyet</strong>."
     ],
     "after": [
-      "Designet blir kampanjens e-post, med fargene, skriftene og bildene du valgte. Det henter også et emne og forhåndsvisningstekst, som du endrer på kampanjesiden; på et utkast fyller det bare de du ikke har skrevet. For å velge på nytt før du oppretter kampanjen, trykker du på <strong>Velg et annet design</strong>."
+      "Designet blir kampanjens e-post, med fargene, skriftene og bildene du valgte. Det henter også et emne og forhåndsvisningstekst, som du endrer på kampanjesiden; på et utkast fyller det bare de du ikke har skrevet. For å velge på nytt før du oppretter kampanjen, trykker du på <strong>Velg et annet design</strong>.",
+      "Velg en tidligere kampanje for å bruke en e-post på nytt. Hvis du begynner med et design, må du vente med å redigere til Nessie har lagret emnet og forhåndsvisningsteksten."
     ],
     "figure": {
       "alt": "Designvinduet med Mat og drikke valgt i raden med bransjer, og fire nyhetsbrevdesign vist med kafébilder.",
@@ -62,7 +63,7 @@
     ],
     "items": [
       "<strong>Din bransje</strong>: designene vises med denne bransjens bilder til du bruker egne.",
-      "<strong>Dine sider</strong>: nettstedet, e-postadressen og sidene dine i sosiale medier. Ikonene for sosiale medier i hvert design fører hit. Trykk på <strong>Legg til en side</strong> for hver.",
+      "<strong>Dine sider</strong>: nettstedet, e-postadressen og sidene dine i sosiale medier. Ikonene for sosiale medier i hvert design fører hit. Trykk på <strong>Legg til en side</strong> for hver. I nettversjonen endrer ikke en ufullstendig adresse den lagrede lenken. Bruk knappen for å fjerne lenken hvis du vil slette den.",
       "<strong>Dine bilder</strong>: ditt eget bilde for hvert sted et design har, for eksempel et hovedbilde, en banner eller en person. Et tomt sted viser et bilde fra bransjen din. Bildene dine kommer fra bildemappen, så velg den mappen først under <strong>Innstillinger</strong> › <strong>Bilder</strong>."
     ],
     "after": [
@@ -76,8 +77,8 @@
       "Gi den et <strong>Navn</strong> for teamet ditt, velg hvem du vil <strong>Sende til</strong>, og velg et design, et oppsett, en av malene dine eller en tidligere kampanje under <strong>Start fra</strong>. Trykk på <strong>Opprett kampanje</strong>.",
       "Kampanjesiden viser under <strong>Kontroller før sending</strong> det som fortsatt mangler. Velg <strong>Fra</strong>-adressen, fyll inn avsenderens <strong>Navn</strong> ved siden av den, og skriv <strong>Emne</strong> og <strong>Forhåndsvisning av tekst</strong>. <strong>Send…</strong> er utilgjengelig til navnet er fylt inn.",
       "Trykk på <strong>Skriv e-posten</strong>. Redigeringsverktøyet åpnes.",
-      "Legg til blokker fra listen til venstre, og still inn skrifter og farger under <strong>E-poststil</strong>. Den lagres underveis. Trykk på <strong>Ferdig</strong> for å gå tilbake.",
-      "Trykk på <strong>Send en test til innboksen min</strong> og les den slik en mottaker vil lese den.",
+      "Legg til blokker fra listen til venstre, og still inn skrifter og farger under <strong>E-poststil</strong>. Den lagres underveis. Trykk på <strong>Ferdig</strong> for å gå tilbake. Hvis lagringen mislykkes, forblir redigeringsverktøyet åpent slik at du kan prøve igjen.",
+      "Vent til endringene er lagret før du sender en testmelding, sender nyhetsbrevet eller planlegger utsendingen. Hvis lagringen mislykkes, kan du prøve igjen eller angre endringen. Trykk på <strong>Send en test til innboksen min</strong> og les den slik en mottaker vil lese den.",
       "Trykk på <strong>Send…</strong>. Nessie leser listen og sier hvem som er utelatt og hvorfor. Trykk på <strong>Send til … personer</strong>, eller bruk <strong>Planlegg…</strong> for å velge et tidspunkt."
     ],
     "after": [
@@ -157,8 +158,8 @@
     "title": "Se hvordan en kampanje gikk",
     "text": [
       "Åpne en sendt kampanje. <strong>Oversikt</strong> viser hvor mange som åpnet, klikket, meldte seg av og fikk e-posten returnert, hver målt mot gjennomsnittet ditt, de første 24 timene, hvilke lenker som ble klikket, og hvorfor folk dro. <strong>Mottakere</strong> lister hver person og hva de gjorde, og <strong>Vis</strong> begrenser listen til for eksempel alle som ikke åpnet.",
-      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger.",
-      "Utvid en mottaker for å se leveringsdetaljene eller åpne kontaktkortet.",
+      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger. Kampanjer der den største andelen av leverte e-poster ble åpnet, vises først. Alle kampanjer med leverte e-poster teller like mye i gjennomsnittet.",
+      "Utvid en mottaker for å se leveringsdetaljene eller åpne kontaktkortet. På nettet forsvinner de forrige resultatene så snart du starter et nytt søk eller endrer et filter.",
       "Åpne en planlagt kampanje for å sjekke mottakerne og sende deg selv en testmelding. Åpne en ny utsending fra den opprinnelige rapporten for å se hvem som følger opp."
     ],
     "figure": {
@@ -181,7 +182,7 @@
       "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for."
     ],
     "after": [
-      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt.",
+      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt. Hvis bekreftelseslenken utløper, kan besøkende velge tittelen på skjemaet for å åpne det på nytt så lenge det tar imot svar.",
       "Utvid en blokkert påmelding for å se årsaken."
     ]
   },
@@ -193,7 +194,7 @@
       "Bruk <strong>Hvor ofte</strong> for å velge individuelle varsler eller et sammendrag. For en melding i Nessie bruker du <strong>Melding fra</strong> for å velge den personlige assistenten din eller en annen agent du kan chatte med i dette teamet."
     ],
     "after": [
-      "Hvis den valgte agenten blir utilgjengelig, velger du en tilgjengelig agent for å fortsette meldingene. E-postvarsler venter på en tilkoblet teampostkasse og fortsetter automatisk når en er tilgjengelig."
+      "Hvis agenten du har valgt, ikke lenger er tilgjengelig, velger du en annen for å få meldinger igjen. Du kan også bytte til e-post eller slå av varsler uten å velge en ny agent. E-postvarslene starter automatisk igjen når en tilkoblet postkasse for teamet er tilgjengelig."
     ]
   },
   "contact": {

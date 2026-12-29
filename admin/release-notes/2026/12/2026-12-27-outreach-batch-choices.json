@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry missing choices in an outreach batch",
+  "changes": [
+    "On the web, retry loading channels, contact lists or templates without leaving the form or losing what you typed. Opening a batch from a contact list keeps that list selected when it loads.",
+    "Changing from SMS to email now clears the SMS templates while email templates load. A channel refresh keeps the original sender or asks you to choose another if it is no longer available."
+  ]
+}

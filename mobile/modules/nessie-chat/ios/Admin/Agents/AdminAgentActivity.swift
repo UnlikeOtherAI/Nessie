@@ -16,9 +16,10 @@ struct AdminAgentActivity: View {
       session: session, path: AdminAgentPath.agent(agentID, "/run-failures"),
       failure: adminText("agents.runFailures.loadFailed")
     ) { failures($0["data"]["failures"].items) }
-    AdminAgentLoad(session: session, path: AdminAgentPath.agent(agentID, "/children"), quiet: true) {
-      helpers($0["data"].items)
-    }
+    AdminAgentLoad(
+      session: session, path: AdminAgentPath.agent(agentID, "/children"),
+      failure: adminText("agentPage.activity.helpersUnavailable")
+    ) { helpers($0["data"].items) }
     NessieDisclosure(adminText("agentPage.activity.toolLog"), isExpanded: $logs) {
       AdminAgentLoad(session: session, path: AdminAgentPath.agent(agentID, "/activity")) { answer in
         let recent = answer["data"]["recentToolCalls"].items
@@ -135,7 +136,7 @@ private struct AdminAgentMessageLog: View {
       failure: adminText("agentPage.activity.messagePageUnavailable")
     ) { rows in
       if rows.isEmpty {
-        NessieEmptyState(adminText("agents.messages.empty"), icon: .message)
+        NessieEmptyState(adminText("agentPage.activity.noVisibleMessages"), icon: .message)
       } else {
         NessieSection {
           ForEach(Array(rows.enumerated()), id: \.offset) { _, message in

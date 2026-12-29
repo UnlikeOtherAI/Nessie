@@ -217,10 +217,10 @@
   },
   "projectTools": {
     "title": "Projektové nástroje",
-    "description": "Připojte účet jednou a poté přeneste kteroukoli z jeho desek do projektu z Nastavení → Zdroje daného projektu. Synchronizace běží jako vy a vidí přesně to, co vidíte vy.",
+    "description": "Na tabuli projektu vyberte účet v části Nastavení tabule → Připojené zdroje. Tabule synchronizuje jen to, k čemu má účet přístup.",
     "keyOnlyPrefix": "se připojuje",
     "keyOnlyPlural": "se připojují",
-    "keyOnlySuffix": "pomocí klíče API vloženého v Nastavení → Zdroje projektu. Připojení se pak zobrazí zde.",
+    "keyOnlySuffix": "pomocí klíče nebo tokenu zadaného v části Nastavení tabule → Připojené zdroje. Účet se pak zobrazí zde.",
     "connect": "Připojit {{provider}}",
     "connected": "Připojeno",
     "needsReconnect": "Potřebuje opětovné připojení",
@@ -231,14 +231,15 @@
     "emptyBody": "Zatím se nic nesynchronizuje. Připojení účtu zde samo o sobě nezmění žádnou nástěnku – člen projektu jej následně na tento projekt nasměruje.",
     "removeBody": "Projekt, který stále synchronizuje data přes tento účet, odebrání odmítne a oznámí svůj název. Synchronizace se tak nezastaví bez upozornění.",
     "removeTitle": "Odebrat svůj účet {{provider}}?",
+    "loadError": "Seznam projektových nástrojů se nepodařilo načíst.",
     "connectError": "Připojení se nepodařilo spustit.",
     "removeError": "Připojení se nepodařilo odstranit",
-    "keyOnly": "Připojte {{providers}} pomocí klíče API z Nastavení → Zdroje projektu. Připojení se pak zobrazí zde."
+    "keyOnly": "Pro {{providers}} zadejte klíč nebo token při připojování zdroje na tabuli. Účet se pak zobrazí zde."
   },
   "subscription": {
     "title": "Osobní předplatná modelů",
     "description": "Připojte svůj AI tarif a přiřaďte jej agentovi. Vaše připojení zůstává soukromé; ostatní mohou používat přiřazeného agenta nebo nahradit jeho model, ale nemohou spravovat ani znovu použít vaše připojení.",
-    "loadError": "Osobní předplatná se nepodařilo načíst.",
+    "loadError": "Seznam podporovaných tarifů AI se nepodařilo načíst.",
     "loading": "Načítání předplatných…",
     "notAvailable": "V tomto nasazení není k dispozici",
     "vaultNotice": "Osobní předplatná vyžadují trezor na přihlašovací údaje, který v tomto nasazení není nastaven. Požádejte správce o jeho nastavení.",
@@ -585,7 +586,7 @@
       "modelSaving": "Ukládání modelu…",
       "modelUnavailable": "{{model}} — nedostupný",
       "modelBusy": "Počkejte na dokončení úloh využívajících toto připojení a pak model vyberte znovu.",
-      "modelChanged": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu.",
+      "modelChanged": "Připojení nebo seznam modelů se změnil. Vyberte model znovu z aktuálního seznamu.",
       "modelDenied": "Váš tým vypnul generování odpovědí přes počítače. Požádejte správce týmu o jeho zapnutí.",
       "modelFailed": "Model se nepodařilo uložit. Zkontrolujte připojení počítače a zkuste to znovu."
     },
@@ -812,7 +813,7 @@
     "connectService": "Připojit {{service}}",
     "connectSlack": "Připojit Slack",
     "signInMicrosoft": "Přihlásit se přes Microsoft",
-    "keyConnection": "{{service}} používá klíč API zadaný v nastavení projektu při přidání jeho tabulí. Účet se pak zobrazí zde a v připojených účtech.",
+    "keyConnection": "Pro připojení služby {{service}} otevřete na tabuli projektu Nastavení tabule → Připojené zdroje a při připojování zdroje zadejte klíč nebo token. Účet se pak zobrazí zde i v části Propojené účty.",
     "enableForTeam": "Zapnout pro tým",
     "signInGoogle": "Přihlásit se přes Google",
     "googleDescription": "Vyberte, co mohou agenti používat. Oprávnění můžete později změnit.",
@@ -830,10 +831,10 @@
     "services": {
       "tickets": {
         "about": "Přidejte tabule {{service}} do projektu a udržujte je synchronizované.",
-        "community": "Komunitní aplikace {{service}} je také v nabídce Aplikace. Tabule se synchronizují přes účet připojený zde.",
+        "community": "K synchronizaci tabulí nepotřebujete komunitní aplikaci {{service}} z nabídky Všechny aplikace.",
         "company": "Není k dispozici: tabule se synchronizují jako osoba, která připojila účet.",
-        "project": "Člen projektu přidá tabuli v nastavení projektu pomocí účtu připojeného zde.",
-        "you": "Níže připojte svůj účet {{service}}."
+        "project": "Otevřete tabuli projektu a vyberte Nastavení tabule → Připojené zdroje → Připojit zdroj.",
+        "you": "Použijte vlastní účet {{service}}. Tabule se synchronizují s vašimi oprávněními."
       },
       "cloud-browser": {
         "name": "Cloud browser",

@@ -43,7 +43,7 @@
       "Quan obres un correu, Nessie el marca com a llegit. Si no el pot marcar, el pots llegir igualment.",
       "La fletxa d’una bústia en mostra les carpetes: <strong>Safata d’entrada</strong>, <strong>Marcats</strong>, <strong>Esborranys</strong>, <strong>Enviats</strong>, <strong>Arxiu</strong>, <strong>Correu brossa</strong>, <strong>Paperera</strong> i les teves carpetes o etiquetes. Els missatges enviats sense resposta romanen a Enviats fins que algú respongui.",
       "Mostra <strong>Tots</strong>, <strong>No llegits</strong>, <strong>Marcats</strong> o <strong>Fitxers</strong>. A la cerca, afina amb <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
-      "Selecciona diverses converses per marcar-les com a llegides, senyalar-les, arxivar-les, moure-les o llençar-les alhora."
+      "Selecciona diverses converses per marcar-les com a llegides, senyalar-les, arxivar-les, moure-les o llençar-les alhora. Tria una carpeta cada vegada que moguis el correu. Si les carpetes no es carreguen, torna-ho a provar a la mateixa finestra."
     ]
   },
   "shortcuts": {
@@ -89,19 +89,19 @@
   "activity": {
     "title": "Posar-se al dia a Nessie",
     "items": [
-      "<strong>Fils</strong> llista els fils de respostes que segueixes. Es manté al menú encara que no hi hagi res per llegir.",
+      "<strong>Fils</strong> llista els fils de respostes que segueixes. Es manté al menú encara que no hi hagi res per llegir. Els avisos nous no interrompen l’edició. Si la llista no es carrega, podeu tornar-ho a provar. Al web, quan es buida l’última pàgina de fils sense llegir, tornes a la primera.",
       "Apareix una fila per cada projecte amb missatges sense llegir i per als canals <strong>Directes</strong> i <strong>Compartits</strong>. Desapareix quan ho has llegit tot.",
-      "Obre una fila per veure’n les converses sense llegir al costat de la que llegeixes, des del primer missatge no llegit. Respon allà mateix.",
+      "A l’ordinador, seleccioneu un canal amb missatges sense llegir per previsualitzar l’últim missatge. La previsualització es tanca quan marqueu el canal com a llegit o l’amagueu amb un filtre.",
       "Fes clic dret o mantén premuda una fila per marcar-la com a llegida."
     ]
   },
   "compose": {
     "title": "Escriure i enviar",
     "steps": [
-      "Tria <strong>Correu nou</strong>, o <strong>Respon</strong>, <strong>Respon a tothom</strong> o <strong>Reenvia</strong> en un missatge.",
+      "Tria <strong>Correu nou</strong>, o <strong>Respon</strong>, <strong>Respon a tothom</strong> o <strong>Reenvia</strong> en un missatge. Per canviar un correu preparat per un agent, tria <strong>Edita</strong>. Els camps de destinataris que hagis buidat es mantindran buits. Si no es carrega el missatge original, torna-ho a provar abans de respondre-hi o reenviar-lo.",
       "Comprova <strong>De</strong>, afegeix destinataris i escriu. Pots donar format, afegir imatges i la signatura, o dictar.",
       "Per adjuntar un fitxer, arrossega’l, tria’l del dispositiu o usa <strong>Adjunta des de Documents de Nessie</strong>. Pots adjuntar-ne una còpia o inserir un enllaç al document.",
-      "Prem <strong>Envia</strong>. Tens 15 segons per prémer <strong>Desfés</strong>, que recupera l’esborrany."
+      "Prem <strong>Envia</strong>. Tens 15 segons per prémer <strong>Desfés</strong>, que recupera l’esborrany. Si l’esborrany de Gmail no s’obre, torna a provar de carregar-lo. El missatge no s’enviarà."
     ]
   },
   "files": {

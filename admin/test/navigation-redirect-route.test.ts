@@ -20,6 +20,10 @@ test('router.tsx redirects through RedirectRoute, never a bare Navigate', () => 
   const bookmark = source.indexOf("path: '/knowledge-base/pages/:pageId'")
   assert.ok(bookmark >= 0 && bookmark < source.search(/element: <AdminShellLayout\b/),
     'document bookmark resolves before the shell tries to classify a stack screen')
+  const settings = source.indexOf("path: '/admin/organization', element: <OrganizationPageRedirect")
+  assert.ok(settings >= 0 && settings < source.search(/element: <AdminShellLayout\b/))
+  assert.equal(matchSurface('/admin/organization')?.surface.type, 'redirect')
+  assert.equal(matchSurface('/admin/organisation')?.surface.type, 'detail')
 })
 
 test('router.tsx redirects /channels/threads to /channels/inbox/threads before :channelId', () => {
@@ -37,8 +41,13 @@ test('router.tsx redirects /channels/threads to /channels/inbox/threads before :
   assert.equal(familyAddressOf({ pathname: '/channels/threads' }), null)
 })
 
-for (const pageLink of [false, true]) {
-test(`a redirect replaces and forwards its location state (pageLink=${pageLink})`, async () => {
+for (const [pathname, search, destination] of [
+  ['/work', '', '/projects'],
+  ['/knowledge-base/pages/page-1', '?spaceId=stale-home&view=tree', '/knowledge-base?view=tree&pageId=page-1'],
+  ['/admin/organization', '', '/admin/organisation'],
+  ['/admin/organization', '?tab=appearance', '/admin/organisation?tab=appearance'],
+] as const) {
+test(`a direct link to ${pathname}${search} is replaced with ${destination} and keeps its state`, async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     pretendToBeVisual: true,
     url: 'https://app.example/',
@@ -63,6 +72,7 @@ test(`a redirect replaces and forwards its location state (pageLink=${pageLink})
   const { createMemoryRouter, RouterProvider, useLocation } = await import('react-router-dom')
   const { RedirectRoute } = await import('../src/navigation/RedirectRoute.js')
   const { KnowledgePageRedirect } = await import('../src/navigation/KnowledgePageRedirect.js')
+  const { OrganizationPageRedirect } = await import('../src/navigation/OrganizationPageRedirect.js')
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
   const Probe = () => {
@@ -74,11 +84,12 @@ test(`a redirect replaces and forwards its location state (pageLink=${pageLink})
     { path: '/work', element: h(RedirectRoute, { to: '/projects' }) },
     { path: '/knowledge-base/pages/:pageId', element: h(KnowledgePageRedirect) },
     { path: '/knowledge-base', element: h(Probe) },
+    { path: '/admin/organization', element: h(OrganizationPageRedirect) },
+    { path: '/admin/organisation', element: h(Probe) },
     { path: '/projects', element: h(Probe) },
   ], {
     initialEntries: ['/before', {
-      pathname: pageLink ? '/knowledge-base/pages/page-1' : '/work',
-      search: pageLink ? '?spaceId=stale-home&view=tree' : '',
+      pathname, search, hash: '#section',
       state: { returnTo: '/channels/c1' },
     }],
     initialIndex: 1,
@@ -91,8 +102,8 @@ test(`a redirect replaces and forwards its location state (pageLink=${pageLink})
     await act(async () => root.render(h(RouterProvider, { router })))
     await settle(act)
 
-    assert.equal(router.state.location.pathname, pageLink ? '/knowledge-base' : '/projects')
-    if (pageLink) assert.equal(router.state.location.search, '?view=tree&pageId=page-1')
+    assert.equal(router.state.location.pathname + router.state.location.search, destination)
+    if (pathname === '/admin/organization') assert.equal(router.state.location.hash, '#section')
     assert.deepEqual(router.state.location.state, { returnTo: '/channels/c1' })
     assert.equal(container.textContent, JSON.stringify({ returnTo: '/channels/c1' }))
     // Replaced, not pushed: Back from the destination returns to /before.
