@@ -14,31 +14,30 @@ struct DevTicketUsage: View {
   var body: some View {
     if usage != .null {
       let agentRows = usage["agentRows"].items
-      if !agentRows.isEmpty {
-        Section {
+      let harnessRows = usage["rows"].items
+      Section {
+        if !agentRows.isEmpty {
+          DevNote(text: devText("ticket.usage.nessie.title") + " · " + devText("ticket.usage.nessie.description"))
           ForEach(agentRows, id: \.self) { row in
             NessieListRow(
               row["model"].text.isEmpty ? devText("ticket.usage.unknownModel") : row["model"].text,
               subtitle: agentDetails(row), titleLines: 3, subtitleLines: 6)
           }
-        } header: {
-          Text(devText("ticket.usage.nessie.title"))
-        } footer: {
-          Text(devText("ticket.usage.nessie.description"))
         }
-      }
-      Section {
-        if usage["rows"].items.isEmpty { Text(devText("ticket.usage.none")) }
-        ForEach(usage["rows"].items, id: \.self) { row in
-          NessieListRow(harnessTitle(row), subtitle: harnessDetails(row), titleLines: 3, subtitleLines: 6)
-        }
-        if usage["missingRuns"].count > 0 {
-          DevNote(text: devText("ticket.usage.missing", ["amount": String(usage["missingRuns"].count)]))
+        if !harnessRows.isEmpty || agentRows.isEmpty {
+          DevNote(text: devText("ticket.usage.harnesses.title") + " · " + devText("ticket.usage.harnesses.description"))
+          if harnessRows.isEmpty { Text(devText("ticket.usage.none")) }
+          ForEach(harnessRows, id: \.self) { row in
+            NessieListRow(harnessTitle(row), subtitle: harnessDetails(row), titleLines: 3, subtitleLines: 6)
+          }
+          if usage["missingRuns"].count > 0 {
+            DevNote(text: devText("ticket.usage.missing", ["amount": String(usage["missingRuns"].count)]))
+          }
         }
       } header: {
-        Text(devText("ticket.usage.harnesses.title"))
+        Text(devText("ticket.usage.title"))
       } footer: {
-        Text(devText("ticket.usage.harnesses.description"))
+        Text(devText("ticket.usage.description"))
       }
     }
   }

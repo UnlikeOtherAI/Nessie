@@ -80,55 +80,57 @@ export const DevTicketUsageTable = ({ usage }: { usage: DevTicketUsage }) => {
           />
         </div>
       ) : null}
-      <div className="grid gap-2" data-testid="dev-ticket-usage-harnesses">
-        <div className="grid gap-0.5">
-          <h4 className="text-sm font-semibold text-[color:var(--tx)]">{t('ticket.usage.harnesses.title')}</h4>
-          <p className="text-xs text-[color:var(--tx2)]">{t('ticket.usage.harnesses.description')}</p>
+      {usage.rows.length || !agentRows.length ? (
+        <div className="grid gap-2" data-testid="dev-ticket-usage-harnesses">
+          <div className="grid gap-0.5">
+            <h4 className="text-sm font-semibold text-[color:var(--tx)]">{t('ticket.usage.harnesses.title')}</h4>
+            <p className="text-xs text-[color:var(--tx2)]">{t('ticket.usage.harnesses.description')}</p>
+          </div>
+          <DataTable<HarnessRow>
+            columns={[
+              { key: 'session', header: t('ticket.columns.session'), render: row => (
+                <span className="grid min-w-0 gap-0.5 py-1">
+                  <span className="text-xs text-[color:var(--tx3)]">
+                    {[t(`sessionRole.${row.role}`), providerLabel(row.provider)].filter(Boolean).join(' · ')}
+                  </span>
+                  <strong className="min-w-0 break-words font-semibold">
+                    {[row.models.join(', ') || t('ticket.usage.unknownModel'), row.effort].filter(Boolean).join(' · ')}
+                  </strong>
+                  <span className="text-xs text-[color:var(--tx2)]">
+                    {[
+                      t('ticket.usage.runs', { amount: row.runs }),
+                      row.failedRuns ? t('ticket.usage.failed', { amount: row.failedRuns }) : null,
+                      row.restarts ? t('ticket.usage.restarts', { amount: row.restarts }) : null,
+                    ].filter(Boolean).join(' · ')}
+                  </span>
+                  <span className="text-xs text-[color:var(--tx2)] @3xl:hidden">
+                    {[
+                      t('ticket.usage.line.input', { amount: amount(Boolean(row.incompleteRuns), row.inputTokens) }),
+                      t('ticket.usage.line.cached', { amount: amount(Boolean(row.incompleteRuns), row.cacheReadTokens) }),
+                      t('ticket.usage.line.output', { amount: amount(Boolean(row.incompleteRuns), row.outputTokens) }),
+                    ].join(' · ')}
+                  </span>
+                </span>
+              ) },
+              { key: 'input', header: t('ticket.usage.input'), align: 'right', hideWhenNarrow: true,
+                render: row => counted(Boolean(row.incompleteRuns), row.inputTokens) },
+              { key: 'cached', header: t('ticket.usage.cached'), align: 'right', hideWhenNarrow: true,
+                render: row => counted(Boolean(row.incompleteRuns), row.cacheReadTokens) },
+              { key: 'output', header: t('ticket.usage.output'), align: 'right', hideWhenNarrow: true,
+                render: row => counted(Boolean(row.incompleteRuns), row.outputTokens) },
+            ]}
+            empty={t('ticket.usage.none')}
+            expandable={false}
+            label={t('ticket.usage.harnesses.title')}
+            rowKey={row => JSON.stringify([row.role, row.provider ?? null, row.models, row.effort])}
+            rows={usage.rows}
+            stackBelowSm
+          />
+          {usage.missingRuns ? (
+            <p className="text-sm text-[color:var(--tx2)]">{t('ticket.usage.missing', { amount: usage.missingRuns })}</p>
+          ) : null}
         </div>
-        <DataTable<HarnessRow>
-          columns={[
-            { key: 'session', header: t('ticket.columns.session'), render: row => (
-              <span className="grid min-w-0 gap-0.5 py-1">
-                <span className="text-xs text-[color:var(--tx3)]">
-                  {[t(`sessionRole.${row.role}`), providerLabel(row.provider)].filter(Boolean).join(' · ')}
-                </span>
-                <strong className="min-w-0 break-words font-semibold">
-                  {[row.models.join(', ') || t('ticket.usage.unknownModel'), row.effort].filter(Boolean).join(' · ')}
-                </strong>
-                <span className="text-xs text-[color:var(--tx2)]">
-                  {[
-                    t('ticket.usage.runs', { amount: row.runs }),
-                    row.failedRuns ? t('ticket.usage.failed', { amount: row.failedRuns }) : null,
-                    row.restarts ? t('ticket.usage.restarts', { amount: row.restarts }) : null,
-                  ].filter(Boolean).join(' · ')}
-                </span>
-                <span className="text-xs text-[color:var(--tx2)] @3xl:hidden">
-                  {[
-                    t('ticket.usage.line.input', { amount: amount(Boolean(row.incompleteRuns), row.inputTokens) }),
-                    t('ticket.usage.line.cached', { amount: amount(Boolean(row.incompleteRuns), row.cacheReadTokens) }),
-                    t('ticket.usage.line.output', { amount: amount(Boolean(row.incompleteRuns), row.outputTokens) }),
-                  ].join(' · ')}
-                </span>
-              </span>
-            ) },
-            { key: 'input', header: t('ticket.usage.input'), align: 'right', hideWhenNarrow: true,
-              render: row => counted(Boolean(row.incompleteRuns), row.inputTokens) },
-            { key: 'cached', header: t('ticket.usage.cached'), align: 'right', hideWhenNarrow: true,
-              render: row => counted(Boolean(row.incompleteRuns), row.cacheReadTokens) },
-            { key: 'output', header: t('ticket.usage.output'), align: 'right', hideWhenNarrow: true,
-              render: row => counted(Boolean(row.incompleteRuns), row.outputTokens) },
-          ]}
-          empty={t('ticket.usage.none')}
-          expandable={false}
-          label={t('ticket.usage.harnesses.title')}
-          rowKey={row => JSON.stringify([row.role, row.provider ?? null, row.models, row.effort])}
-          rows={usage.rows}
-          stackBelowSm
-        />
-        {usage.missingRuns ? (
-          <p className="text-sm text-[color:var(--tx2)]">{t('ticket.usage.missing', { amount: usage.missingRuns })}</p>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   )
 }

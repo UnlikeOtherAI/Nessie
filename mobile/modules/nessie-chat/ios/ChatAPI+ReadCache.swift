@@ -27,6 +27,7 @@ extension ChatAPI {
     let builds = parts.count <= 6 && parts.dropFirst(4).first == "builds"
     let ticket = parts.count == 6 && parts[4] == "work"
     if builds || ticket { request.setValue("1", forHTTPHeaderField: "x-nessie-build-evidence") }
+    if ticket { request.setValue("1", forHTTPHeaderField: "x-nessie-ticket-usage-detail") }
   }
 
   /// The path and query of a request, as the cache spells them.

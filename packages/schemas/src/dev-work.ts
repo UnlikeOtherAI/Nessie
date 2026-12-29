@@ -172,6 +172,9 @@ export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
 const tokens = z.number().int().nonnegative().safe().nullable()
 
+/** Opt-in header sent by clients that accept `provider` and `agentRows` on `DevTicketUsage`. */
+export const TICKET_USAGE_DETAIL_HEADER = 'x-nessie-ticket-usage-detail'
+
 /** Who paid for Nessie's own agent inference on this ticket, distinct from external coding harnesses. */
 export const DevTicketAgentBillingSchema = z.enum(['billed', 'subscription', 'local'])
 export type DevTicketAgentBilling = z.infer<typeof DevTicketAgentBillingSchema>
@@ -181,6 +184,7 @@ export const DevTicketAgentUsageRowSchema = z.object({
   provider: z.string().max(120),
   model: z.string().max(200),
   calls: z.number().int().positive(),
+  /** Everything sent to the model: uncached input, cache reads and cache writes combined. */
   inputTokens: tokens,
   cacheReadTokens: tokens,
   cacheWriteTokens: tokens,
@@ -198,7 +202,7 @@ export const DevTicketUsageSchema = z.object({
   rows: z.array(z.object({
     role: DevSessionRoleSchema,
     /** Canonical T3 provider driver (e.g. `codex`, `claudeAgent`, `antigravity`), or null if unreported. */
-    provider: z.string().max(60).nullable().default(null),
+    provider: z.string().max(64).nullable().default(null),
     /** Empty when the provider named no model. */
     models: z.array(z.string().max(200)).max(8),
     effort: z.string().max(200).nullable(),

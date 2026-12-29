@@ -16,7 +16,7 @@ export const trackDevUsageThread = async (db: Db, thread: {
 const MAX_USAGE_THREADS_PER_TICKET = 200
 
 const cleanProvider = (value: string | null | undefined) => {
-  const trimmed = typeof value === 'string' ? value.trim().slice(0, 60) : ''
+  const trimmed = typeof value === 'string' ? value.trim().slice(0, 64) : ''
   return trimmed || null
 }
 
@@ -51,16 +51,27 @@ async function trackDiscoveredChildren(
   children: ReadonlyArray<{ threadId: string; environmentId?: string }>,
 ) {
   if (!children.length) return
-  const existingCount = await tx.devUsageThread.count({ where: { taskId: parent.taskId } })
-  let remaining = MAX_USAGE_THREADS_PER_TICKET - existingCount
+  // Serialize per ticket so concurrent computer heartbeats cannot overshoot the 200-thread cap.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'dev_usage_threads:' + parent.taskId}))`
+  const existing = await tx.devUsageThread.findMany({
+    where: { taskId: parent.taskId },
+    select: { environmentId: true, threadId: true },
+  })
+  let remaining = MAX_USAGE_THREADS_PER_TICKET - existing.length
   if (remaining <= 0) return
+  const known = new Set(existing.map(row => `${row.environmentId}\0${row.threadId}`))
   const remoteEnvIds = [...new Set(children.flatMap(child => child.environmentId ? [child.environmentId] : []))]
   const remoteByKey = new Map<string, string>()
   if (remoteEnvIds.length) {
-    // Only resolve linked environments inside the same org and team.
+    // Only attach remote children to polled environments in the same org and team.
     const matches = await tx.devEnvironment.findMany({
-      where: { organizationId: parent.organizationId, teamId: parent.teamId, remoteEnvironmentId: { in: remoteEnvIds } },
+      where: {
+        organizationId: parent.organizationId, teamId: parent.teamId,
+        remoteEnvironmentId: { in: remoteEnvIds },
+        instanceId: { not: null }, machineId: { not: null },
+      },
       select: { id: true, remoteEnvironmentId: true },
+      orderBy: { id: 'asc' },
     })
     for (const row of matches) {
       if (row.remoteEnvironmentId && !remoteByKey.has(row.remoteEnvironmentId)) {
@@ -76,6 +87,9 @@ async function trackDiscoveredChildren(
     if (remaining <= 0) break
     const targetEnvironmentId = child.environmentId ? remoteByKey.get(child.environmentId) : parent.environmentId
     if (!targetEnvironmentId) continue
+    const key = `${targetEnvironmentId}\0${child.threadId}`
+    if (known.has(key)) continue
+    known.add(key)
     toInsert.push({
       organizationId: parent.organizationId, teamId: parent.teamId, projectId: parent.projectId,
       taskId: parent.taskId, environmentId: targetEnvironmentId, threadId: child.threadId, role: 'helper',
@@ -171,42 +185,75 @@ export const readDevTicketUsage = async (db: Db, ticket: {
       cacheWriteTokens: bigint | null
       outputTokens: bigint | null
     }>>`
-      SELECT
-        CASE e.billing_source::text
-          WHEN 'ledger' THEN 'billed'
-          WHEN 'local_device' THEN 'local'
-          ELSE 'subscription'
-        END AS billing,
-        e.provider,
-        e.model,
-        COUNT(*)::int AS calls,
-        SUM(e.input_tokens)::bigint AS "inputTokens",
-        SUM(COALESCE(e.cache_read_tokens, e.cached_input_tokens))::bigint AS "cacheReadTokens",
-        SUM(e.cache_write_tokens)::bigint AS "cacheWriteTokens",
-        SUM(e.output_tokens)::bigint AS "outputTokens"
-      FROM token_ledger_events e
-      WHERE e.organization_id = ${ticket.organizationId}::uuid
-        AND e.team_id = ${ticket.teamId}::uuid
-        AND (
-          (e.task_id = ${ticket.taskId}::uuid
-            AND (e.project_id IS NULL OR e.project_id = ${ticket.projectId}::uuid))
-          OR e.thread_id IN (
-            SELECT w.thread_id FROM agent_ticket_work w
-            WHERE w.organization_id = ${ticket.organizationId}::uuid
-              AND w.project_id = ${ticket.projectId}::uuid
-              AND w.task_id = ${ticket.taskId}::uuid
-          )
-          OR e.run_id IN (
-            SELECT r.id FROM runs r
-            JOIN agent_ticket_work w ON w.id = r.ticket_work_id
-            WHERE w.organization_id = ${ticket.organizationId}::uuid
-              AND w.project_id = ${ticket.projectId}::uuid
-              AND w.task_id = ${ticket.taskId}::uuid
-          )
-        )
-      GROUP BY 1, e.provider, e.model
-      ORDER BY (CASE e.billing_source::text WHEN 'ledger' THEN 0 ELSE 1 END),
-        SUM(e.input_tokens) DESC NULLS LAST, COUNT(*) DESC, e.provider ASC, e.model ASC
+      WITH ticket_work_threads AS (
+        SELECT w.thread_id FROM agent_ticket_work w
+        WHERE w.organization_id = ${ticket.organizationId}::uuid
+          AND w.project_id = ${ticket.projectId}::uuid
+          AND w.task_id = ${ticket.taskId}::uuid
+      ),
+      root_runs AS (
+        SELECT r.id FROM runs r
+        JOIN agent_ticket_work w ON w.id = r.ticket_work_id
+        WHERE w.organization_id = ${ticket.organizationId}::uuid
+          AND w.project_id = ${ticket.projectId}::uuid
+          AND w.task_id = ${ticket.taskId}::uuid
+      ),
+      ticket_runs AS (
+        SELECT id FROM root_runs
+        UNION
+        SELECT r.id FROM runs r
+        WHERE r.delegation_root_run_id IN (SELECT id FROM root_runs)
+        UNION
+        SELECT d.target_run_id AS id FROM agent_delegations d
+        WHERE d.parent_run_id IN (SELECT id FROM root_runs)
+          AND d.target_run_id IS NOT NULL
+      ),
+      matched_ids AS (
+        SELECT e.id FROM token_ledger_events e
+        WHERE e.organization_id = ${ticket.organizationId}::uuid
+          AND e.team_id = ${ticket.teamId}::uuid
+          AND e.task_id = ${ticket.taskId}::uuid
+          AND (e.project_id IS NULL OR e.project_id = ${ticket.projectId}::uuid)
+        UNION
+        SELECT e.id FROM token_ledger_events e
+        WHERE e.organization_id = ${ticket.organizationId}::uuid
+          AND e.team_id = ${ticket.teamId}::uuid
+          AND e.thread_id IN (SELECT thread_id FROM ticket_work_threads)
+        UNION
+        SELECT e.id FROM token_ledger_events e
+        WHERE e.organization_id = ${ticket.organizationId}::uuid
+          AND e.team_id = ${ticket.teamId}::uuid
+          AND e.run_id IN (SELECT id FROM ticket_runs)
+      ),
+      grouped AS (
+        SELECT
+          CASE e.billing_source::text
+            WHEN 'ledger' THEN 'billed'
+            WHEN 'local_device' THEN 'local'
+            ELSE 'subscription'
+          END AS billing,
+          e.provider,
+          e.model,
+          COUNT(*)::int AS calls,
+          -- Normalize to inclusive input (uncached + cache reads + cache writes) to match coding harness totals.
+          CASE WHEN COUNT(e.input_tokens) = 0 THEN NULL
+            ELSE SUM(COALESCE(e.input_tokens, 0)
+              + COALESCE(e.cache_read_tokens, e.cached_input_tokens, 0)
+              + COALESCE(e.cache_write_tokens, 0))::bigint END AS "inputTokens",
+          CASE WHEN BOOL_OR(COALESCE(e.cache_read_tokens, e.cached_input_tokens) IS NULL) THEN NULL
+            ELSE SUM(COALESCE(e.cache_read_tokens, e.cached_input_tokens))::bigint END AS "cacheReadTokens",
+          CASE WHEN BOOL_OR(e.cache_write_tokens IS NULL) THEN NULL
+            ELSE SUM(e.cache_write_tokens)::bigint END AS "cacheWriteTokens",
+          CASE WHEN COUNT(e.output_tokens) = 0 THEN NULL
+            ELSE SUM(e.output_tokens)::bigint END AS "outputTokens"
+        FROM token_ledger_events e
+        JOIN matched_ids m ON m.id = e.id
+        GROUP BY 1, e.provider, e.model
+      )
+      SELECT billing, provider, model, calls, "inputTokens", "cacheReadTokens", "cacheWriteTokens", "outputTokens"
+      FROM grouped
+      ORDER BY (CASE billing WHEN 'billed' THEN 0 ELSE 1 END),
+        "inputTokens" DESC NULLS LAST, calls DESC, provider ASC, model ASC
       LIMIT 50`,
   ])
   const groups = new Map<string, Array<(typeof threads)[number]['runs'][number] & { role: string }>>()

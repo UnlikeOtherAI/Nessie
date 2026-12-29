@@ -137,8 +137,8 @@ export const DEV_THREAD_TOOLS = [
       requires: { type: 'array', items: { type: 'string' } } },
     ['sessionId', 'requestKey', 'environmentId', 't3ProjectId', 'modelSelection', 'selectionReason'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
-    'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
-    + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
+    'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage separates external coding harnesses (`rows`, by '
+    + 'role, provider, model and effort, including discovered delegated child threads, not billed by Nessie) from Nessie\'s own agent runs (`agentRows`, by billing source `billed`/`subscription`/`local`, provider and model). A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
     + 'childApprovalPending is present only for an observed subagent approval. An empty parent queue or an absent '
     + 'flag cannot confirm approval. Check T3 before withdrawing an escalation. '
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
