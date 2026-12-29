@@ -31,42 +31,23 @@ In a `ticket.work` run use the `dev_thread_*` tools for all of this. The `t3-cod
 
 ## Keep a project's sessions in one T3 Code group
 
-Each project has one group, the same on every Computer, so people can fold the project away and open it again. `dev_thread_start`, `dev_thread_recover` and `dev_thread_move` put the session in it. Read `projectGroup` in the result:
+`dev_thread_start`, `dev_thread_recover` and `dev_thread_move` use one collapsible group per project across Computers. Check `projectGroup`:
 
-- `grouped`: done.
-- `kept`: the session is in a group somebody else chose. Leave it there.
-- `opted_out`: somebody took the session out of its group, or it started without one on purpose. Leave it ungrouped.
-- `unconfirmed`: T3 Code did not confirm it. The hourly check below tries again and lands in the same group.
-- `groups_disabled` or `groups_unsupported`: Thread groups are off in T3 Code's Settings → Labs on that Computer, or its T3 Code is too old. Tell the Computer's owner once. Never change the setting, and never hold up work for a group.
-- `access_too_low`: Nessie's access to that T3 Code may not organize sessions. Tell the Computer's owner once and continue.
-- No `projectGroup`: you don't have `dev_thread_group`. Leave grouping alone.
+- Leave `grouped`, `kept` (someone chose a group) and `opted_out` (intentionally ungrouped) alone. If the field is absent, skip grouping.
+- Retry `unconfirmed` at the hourly check. For `groups_disabled` (Settings → Labs), `groups_unsupported` (older T3) or `access_too_low`, tell the Computer owner once. Continue work without changing settings.
 
-For an open session that `references: true` marks `projectGroupPending`, call `dev_thread_group` once with its `sessionId`, its `workUnitId` if it has one, and `action: project`. Sessions from before the group, and ones moved in T3 Code itself, join it this way. Use `group`, `create_group` and `ungroup` only when a person or the project's instructions ask. If they ask for ungrouped sessions, pass `projectGroup: false` to `dev_thread_start`.
+For each open `projectGroupPending` session in `references: true`, including older and moved sessions, call `dev_thread_group` once with `sessionId`, any `workUnitId` and `action: project`. Only use `group`, `create_group` or `ungroup` on explicit user or project instructions. For ungrouped starts pass `projectGroup: false`.
 
-Never put another project's or team's session in the group. Subagents and reviews that a session launches stay under that session and need no group. A group changes only how the lists look. It never settles, pauses, hands over or wakes anything, so a folded session still needs its checks.
+Never mix projects or teams. Reviewers and subagents stay under their parent. Folding a group changes only the list. Keep checking its sessions.
 
-# T3 Code MCP
+## T3 Code MCP in chat
 
-When a paired Nessie Computer has T3 Code installed, it automatically exposes the `t3-code` local MCP server—no extra OAuth or per-tool grants are needed.
+On a paired Computer with T3 installed, discover tools and schemas with `tool_catalog` (`capabilityId: "local-computers"`, `server: "t3-code"`). For broker tools use `coding_session_schema_get`. Report which Computer lacks a running T3 server if absent or `t3_server_not_running`.
 
-## Tools (`server: "t3-code"`)
-
-More tools may be available than the basics below. Always discover the full tool list and input schemas first by calling `tool_catalog` with `capabilityId: "local-computers"` and `server: "t3-code"` (and if broker T3 tools are enabled, inspect their schemas via `coding_session_schema_get`).
-
-Common starting tools:
-- `t3_list_sessions({ environmentId?, section?, limit?, cursor? })` — Bounded, paginated snapshot of threads. Omit `environmentId` for the local computer, pass `"all"` for this computer and every linked computer (including delegated children), or pass one environment ID. Check `coverage` per computer, follow `nextCursor` with the same filters, and use each row's `ref` (`t3:<computer>:<thread>`) to read it.
-- `t3_thread_list({ environmentId?, project?, limit?, cursor? })` — Paginated live thread list for a local project ID/path, or pass `environmentId: "all"` (with a project ID or omitted for all projects) across linked computers. Check `coverage` and follow `nextCursor`.
-- `t3_thread_show({ threadId, environmentId?, messages? })` — Read current thread state and latest messages. Pass a returned session `ref` in `threadId`, or a plain `threadId` plus `environmentId` for a linked computer (cap `messages` to keep context small).
-- `t3_thread_start({ project, message, title?, provider?, model?, worktree?, branch? })` — Start a new thread in a project ID or folder path. Pass an existing git base ref (for example `"origin/main"`) in `worktree` and a new branch name in `branch`.
-- `t3_thread_send({ threadId, message })` — Send a follow-up to an existing thread on this computer (queues as the next turn if busy; does not interrupt).
-
-## Rules
-
-1. Call `t3_list_sessions` first (with `environmentId: "all"` when checking linked computers) to find active/working threads, `coverage`, and exact session `ref` values.
-2. Read a thread with `t3_thread_show` (using its `ref` or `threadId` + `environmentId`) before replying or deciding what happened.
-3. For parallel coding work in a repo, pass an existing base git ref in `worktree` (such as `"origin/main"`) and a fresh name in `branch` on `t3_thread_start` so threads never share a checkout.
-4. Keep follow-ups concise and state the exact computer and thread ID when reporting back.
-5. If `t3-code` is absent or returns `t3_server_not_running`, tell the user which computer lacks a running T3 Code server.
+1. Start with `t3_list_sessions`. Omit `environmentId` for local, specify one Computer or use `"all"` for linked Computers and delegated children. For live project threads use `t3_thread_list` with project ID or local path. Check each Computer's `coverage` and follow `nextCursor` with unchanged filters on both lists.
+2. Before replying or judging progress, read `t3_thread_show` with the returned `ref` in `threadId`, or the thread ID and `environmentId`. Limit `messages`. Report the exact Computer and thread ID.
+3. Use `t3_thread_start` with project ID or path and a message. For parallel work give each session its own checkout with an existing base ref such as `origin/main` in `worktree` and a new `branch`.
+4. On this Computer, `t3_thread_send` takes `threadId` and a short `message`. It queues the next turn if busy.
 
 ## Hourly ticket and T3 check for the CTO
 

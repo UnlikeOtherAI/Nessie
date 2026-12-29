@@ -4,6 +4,7 @@
   "title": "Recover ticket checks after a Computer reconnects",
   "changes": [
     "A new connection skips requests queued for the old connection. Existing leases and receipts stay with their original requests.",
-    "If the Computer never picked up a request, the assigned agent can check the current ticket again after a minute. Explicit reminders keep their schedules."
+    "If the Computer never picked up a request, the assigned agent can check the current ticket again after a minute. Explicit reminders keep their schedules.",
+    "The T3 Code guide fits the publication check and keeps the instructions for choosing an account and confirming settlement on earlier Computers."
   ]
 }
