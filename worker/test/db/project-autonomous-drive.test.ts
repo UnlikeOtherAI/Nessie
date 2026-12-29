@@ -8,6 +8,7 @@ import {
 
 import { sweepProjectAutonomousDrives } from '../../src/control/project-autonomous-drive.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import {
   drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext,
@@ -18,6 +19,11 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
+  const sweep = () => sweepProjectAutonomousDrives(prisma, {
+    humanAuthorityAdmission: localFixtureAdmission(prisma),
+    projectId: s.projectId,
+    agentId: s.agentId,
+  })
 
   // Seed backlog tickets: high priority unblocked, medium priority unblocked,
   // urgent ticket blocked by an incomplete dependency, and an epic.
@@ -61,10 +67,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   // High, medium, and blocker are eligible; blockedUrgent and epicTask are excluded.
   assert.equal(initialSummary.unblockedBacklog, 3)
 
-  const offSweep = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
+  const offSweep = await sweep()
   assert.equal(offSweep.pulled.length, 0)
 
   // Bump drive to steady with custom maxParallel=1.
@@ -81,18 +84,12 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.equal(bumped.mode, 'steady')
   assert.equal(bumped.effectiveMaxParallel, 1)
 
-  const firstPull = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
-  assert.equal(firstPull.pulled.length, 1)
+  const firstPull = await sweep()
+  assert.equal(firstPull.pulled.length, 1, `unexpected skip: ${JSON.stringify(firstPull.skipped)}`)
   assert.equal(firstPull.pulled[0]!.taskId, highTask.id)
 
   // Second sweep at cap=1 pulls nothing while highTask is in_progress.
-  const cappedPull = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
+  const cappedPull = await sweep()
   assert.equal(cappedPull.pulled.length, 0)
   assert.ok(cappedPull.skipped.some((row) => row.reason === 'at_cap'))
 
@@ -114,11 +111,8 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   await drainTicketJobs(prisma, s, seen)
   await finishRuns(prisma, work.threadId)
 
-  const secondPull = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
-  assert.equal(secondPull.pulled.length, 1)
+  const secondPull = await sweep()
+  assert.equal(secondPull.pulled.length, 1, `unexpected skip: ${JSON.stringify(secondPull.skipped)}`)
   assert.equal(secondPull.pulled[0]!.taskId, medTask.id)
 
   // Completing blocker unblocks blockedUrgent; bumping cap to 4 pulls blockedUrgent immediately.
@@ -132,11 +126,8 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
     maxParallel: 4,
     authorizedByUserId: s.editorId,
   })
-  const unblockedPull = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
-  assert.equal(unblockedPull.pulled.length, 1)
+  const unblockedPull = await sweep()
+  assert.equal(unblockedPull.pulled.length, 1, `unexpected skip: ${JSON.stringify(unblockedPull.skipped)}`)
   assert.equal(unblockedPull.pulled[0]!.taskId, blockedUrgent.id)
 
   // Throttling back to off stops future pulls without aborting live work.
@@ -150,10 +141,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   })
   const extraTask = await newTask(prisma, s, { title: 'Waiting while off' })
   await prisma.task.update({ where: { id: extraTask.id }, data: { priority: 'urgent' } })
-  const pausedPull = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
+  const pausedPull = await sweep()
   assert.equal(pausedPull.pulled.length, 0)
   const stillLive = await prisma.agentTicketWork.count({
     where: { projectId: s.projectId, status: 'active' },
@@ -173,10 +161,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
     where: { organizationId_userId: { organizationId: s.organizationId, userId: s.editorId } },
     data: { deactivatedAt: new Date() },
   })
-  const revokedPull = await sweepProjectAutonomousDrives(prisma, {
-    projectId: s.projectId,
-    agentId: s.agentId,
-  })
+  const revokedPull = await sweep()
   assert.equal(revokedPull.pulled.length, 0)
   assert.ok(revokedPull.skipped.some((row) => row.reason === 'authorizer_denied'))
   const extraRow = await prisma.task.findUniqueOrThrow({ where: { id: extraTask.id }, select: { status: true } })
