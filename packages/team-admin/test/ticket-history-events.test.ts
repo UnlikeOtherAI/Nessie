@@ -43,7 +43,7 @@ test("a run's own lifecycle, agent work, research, coding sessions and a move's 
   for (const eventType of [
     'run.timing', 'run.failed', 'run.stages', 'run.checkpointed', 'tool.auto_reviewed',
     'work_started', 'work_paused', 'work_resumed', 'work_ended', 'work_queued',
-    'work_start_requested', 'work_start_confirmed',
+    'work_start_requested', 'work_start_confirmed', 'dependency_unblocked',
     'research_ready', 'research_resumed', 'research_handoff_superseded',
     'dev_start_admitted', 'dev_start_refused', 'dev_interrupt_pending',
     // The move's own `column_entered` says it; these only re-home what followed it.
@@ -56,7 +56,7 @@ test("a run's own lifecycle, agent work, research, coding sessions and a move's 
 
 test('every event a ticket trigger can act on is decided here, so a new one cannot arrive unconsidered', () => {
   // Work and research wake an agent; they are the ticket's work, which its own reader shows.
-  const WORK = ['research_ready', 'work_start_confirmed']
+  const WORK = ['research_ready', 'work_start_confirmed', 'dependency_unblocked']
   for (const eventType of TICKET_TRIGGER_EVENT_TYPES) {
     assert.ok(WORK.includes(eventType) || TICKET_HISTORY_EVENT_TYPES.includes(eventType),
       `${eventType} is neither history nor work`)
