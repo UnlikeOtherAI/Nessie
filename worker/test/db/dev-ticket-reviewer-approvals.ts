@@ -123,6 +123,43 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
       && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
   })
 
+  it('follows a started continuation behind a queue and links its reviewer only with a visible origin', async () => {
+    const { ctx, seed } = fixture()
+    for (const privateInput of [true, false]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      const prior = f.remote.latest!
+      f.remote.carry = { prior, privateInput }
+      f.remote.latest = randomUUID()
+      f.remote.queued = randomUUID()
+      f.remote.child = true
+      f.remote.quietChild = true
+      const before = await f.wakes()
+      const current = async () => (await readWriter(f.prisma, f.sessionId))!.lastRunId
+      f.remote.queueStarted = true
+      await f.check()
+      assert.equal(await current(), prior, 'contradictory queue evidence does not move the writer')
+      f.remote.queueStarted = false
+      await f.check()
+      await f.check()
+      assert.equal(await current(), f.remote.latest)
+      const rows = await f.prisma.devTicketTurn.findMany({ where: { writerId: f.sessionId } })
+      assert.equal(rows.filter(r => r.runId === f.remote.latest).length, 1)
+      assert.ok(!rows.some(r => r.runId === f.remote.queued))
+      assert.equal(await f.prisma.devTicketSessionHistory.count({ where: {
+        writerId: f.sessionId, role: 'child',
+      } }), Number(!privateInput))
+      assert.equal(await f.wakes(), before)
+      if (privateInput) continue
+      const sessionId = f.sessionId
+      const read = await runDevThread('dev_thread_read', { sessionId }, f.ctx, f.connect, f.routes)
+      assert.match(JSON.stringify(read), /continuation/)
+      assert.doesNotMatch(JSON.stringify(read), /withheld input/)
+      const result = await runDevThread('dev_thread_wait', { sessionId, timeoutMs: 1 }, f.ctx, f.connect, f.routes)
+      assert.ok('runId' in result && result.runId === f.remote.latest)
+      assert.equal(f.calls.find(c => c.name === 't3_thread_wait')?.args.runId, f.remote.latest)
+    }
+  })
+
   it('routes a delegated approval privately for an ordinary writer with no parent questions', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')

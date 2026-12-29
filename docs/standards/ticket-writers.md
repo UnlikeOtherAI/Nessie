@@ -141,6 +141,18 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 - Staging readiness: `stagingVersionUrl` on operator-approved dedicated workspace (public HTTPS, no creds/query/fragment); <=4 KiB JSON, no redirects, lowercase SHA `versionSha` + optional stable `deploymentId`. Unreadable/mismatch stays pending; workflow cannot supply URL or attest.
 - WorkUnit owns pub claims, PR URLs, checks, delivery receipts (assignment = ticket-wide hold; unresolved pub blocks 2nd POST on unit; legacy unscoped keeps ticket lock). Review requests keyed by unit/generation/head (sibling push cannot rotate).
 
+### When a new message waits behind the writer
+
+An ordinary writer may continue on its own before Nessie checks it. If T3 confirms a new
+active turn has started and the latest message is still queued or was cancelled before
+starting, follow the active turn. Wait on its run ID and verify its reviewers. Never treat
+a queued message as a reply, a new permission or a reason to replace the writer.
+
+Read older activity pages back to the last recorded turn, up to 1,000 items. Only the
+local history can carry the project audience forward. Withhold unanchored turns and
+private input and its continuations. Coordinated and workflow writers keep their exact
+turn. A wait or a read grants no permission to send, publish or settle.
+
 ### Delegated approvals
 
 Check up to eight direct subagents among the 100 newest running or waiting project sessions.

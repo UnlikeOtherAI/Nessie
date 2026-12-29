@@ -11,7 +11,7 @@ import { LocalInferenceDispatchError } from '../../src/run/execute/local-inferen
 import { deferOfflineTicketStart, TicketHostReconnecting } from '../../src/run/execute/ticket-host-reconnect.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
-import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
+import { dispatchQueuedTicketEvents, drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-ticket-fixture'
@@ -29,7 +29,10 @@ async function fixture(t: TestContext, teamAuthority = false) {
   })
   const task = await newTask(prisma, s)
   await move(prisma, s, task.id, s.columns.inProgress)
-  await drainTicketJobs(prisma, s, new Set())
+  // The executor can pick up the run before the independent card worker runs.
+  // Leave the acknowledgement queued. Its recipient lookup needs a separate roster.
+  if (teamAuthority) await dispatchQueuedTicketEvents(prisma, s, new Set())
+  else await drainTicketJobs(prisma, s, new Set())
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
   const now = new Date()

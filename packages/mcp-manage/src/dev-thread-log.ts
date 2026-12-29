@@ -155,6 +155,13 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }
 }
 
+/** Structural queue evidence only. It conveys no access to the active turn. */
+export function unstartedBehindActive(page: Awaited<ReturnType<DevT3Client['read']>>) {
+  const { activeRunId, latestRunId } = page.thread
+  return !!activeRunId && !!latestRunId && activeRunId !== latestRunId && !!page.recentRuns?.some(r =>
+    r.runId === latestRunId && (r.status === 'queued' || r.status === 'cancelled') && r.startedAt === null)
+}
+
 // T3's newest run can be an unstarted message behind the running writer.
 // A cancelled queue can also hide a waiting writer. Only observe that
 // writer's reviewers. Do not replace latestRunId or grant a new active turn.
@@ -162,8 +169,7 @@ export function queuedBehindWriter(page: Awaited<ReturnType<typeof ticketTimelin
   const t = page.thread
   if (!runId || !t.latestRunId || t.latestRunId === runId || t.archived || t.settled || t.movedTo) return false
   if (t.activeRunId === null) return page.reviewerVisible && t.reviewerRunId === runId
-  return page.activeTurnVisible && t.activeRunId === runId && !!page.recentRuns?.some(r =>
-    r.runId === t.latestRunId && (r.status === 'queued' || r.status === 'cancelled') && r.startedAt === null)
+  return page.activeTurnVisible && t.activeRunId === runId && unstartedBehindActive(page)
 }
 
 // Never answer a superseding run or a hidden turn. A proven unstarted follow-up
