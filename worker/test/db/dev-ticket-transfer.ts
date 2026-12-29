@@ -7,7 +7,8 @@ import { ticketPeerRegistration } from '../../src/run/dev-ticket-import.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
-import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { pullRequestMarker, readableEndedSession, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { replay } from './dev-ticket-imports.js'
 import { withPausedGoal } from './dev-ticket-move-guards.js'
@@ -352,5 +353,77 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
   } finally {
     await change(seed.editorId)
     if (added.count) await db.teamMember.deleteMany({ where: member })
+  }
+  await checkGrantRotationRestart(base, seed, a, b, connect, routes, first, choiceId)
+}
+
+async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
+  routes: WorkspaceReader, first: string, choiceId: (id: string, provider: string) => string) {
+  const { prisma: db } = base
+  const { organizationId, projectId, agentId, triggerId } = seed
+  const task = await newTask(db, seed)
+  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, status: 'in_progress' } })
+  const thread = await db.thread.create({ data: { channelId: seed.channelId, agentId } })
+  const work = await db.agentTicketWork.create({ data: { organizationId, projectId, taskId: task.id,
+    agentId, threadId: thread.id, status: 'active', triggerId, startedByUserId: seed.editorId } })
+  const ctx = ticketWorkToolContext(db, seed, work)
+  ctx.run.id = (await db.run.create({ data: { agentId, threadId: thread.id, status: 'running',
+    ticketWorkId: work.id, triggerId } })).id
+  ctx.executorCommandEncryptionSecret = base.executorCommandEncryptionSecret
+  ctx.mcpSecrets = base.mcpSecrets
+  ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start'])
+  const startOnFirst = (requestKey = randomUUID()) => runDevThread('dev_thread_start', {
+    taskId: task.id, environmentId: first, t3ProjectId: 'proj-a', requestKey,
+    title: 'Grant rotation check', message: 'Implement this ticket.', role: 'implementer',
+    workspaceStrategy: { type: 'worktree' },
+    modelSelection: { choiceId: choiceId(first, 'codex'), model: 'gpt-5', effort: 'medium' },
+    selectionReason: 'Start on the first Computer.',
+  }, ctx, connect, routes)
+  const started = await startOnFirst()
+  assert.ok('sessionId' in started && typeof started.sessionId === 'string')
+  const firstId = started.sessionId
+  const original = (await readWriter(db, firstId))!
+  const source = a.threads.get(original.sessionId!)!
+  source.status = 'completed'
+  source.activeRunId = null
+  const trigger = await db.agentTrigger.findUniqueOrThrow({ where: { id: triggerId }, select: { config: true } })
+  const savedConfig = trigger.config
+  try {
+    // Rotate trigger authority (e.g. pickup/end rule change) so the running writer is withdrawn and released.
+    await db.agentTrigger.update({ where: { id: triggerId }, data: {
+      config: { ...(savedConfig as Record<string, unknown>), endOn: [{ category: 'done' }] } as Prisma.InputJsonValue,
+    } })
+    await db.devTicketWriter.update({ where: { id: firstId }, data: { withdrawnAt: new Date() } })
+    await reconcileWithdrawnWriter(db, firstId, ctx.mcpSecrets!.resolver, connect, routes, undefined,
+      ctx.executorCommandEncryptionSecret!)
+    const released = (await readWriter(db, firstId))!
+    assert.ok(released.withdrawnAt && released.releasedAt && source.archived)
+    // Reading the retired session stays restricted to its original grant and guides replacement.
+    await assert.rejects(runDevThread('dev_thread_read', { sessionId: firstId }, ctx, connect, routes),
+      /grant changed.*dev_thread_start/)
+    assert.equal(await readableEndedSession(db, { workId: work.id, taskId: task.id, teamId: seed.teamId, agentId }),
+      undefined)
+    // An active unarchived import on the sibling Computer still blocks a duplicate launch after rotation.
+    const strayCopyId = 'thread:import:' + 'f'.repeat(32)
+    b.threads.set(strayCopyId, { ...source, threadId: strayCopyId, projectId: 'proj-b', archived: false,
+      settled: false, worktreePath: '/wt/stray', latestRunId: 'stray-run' })
+    try {
+      await assert.rejects(startOnFirst(), /Do not launch another writer/)
+    } finally {
+      b.threads.delete(strayCopyId)
+    }
+    // Revoking the trigger still fails closed (never launches without current authority).
+    await db.agentTrigger.update({ where: { id: triggerId }, data: { enabled: false } })
+    await assert.rejects(startOnFirst(), /No access|revoked|authority/)
+    await db.agentTrigger.update({ where: { id: triggerId }, data: { enabled: true } })
+    // With current authority active and no stray import, dev_thread_start succeeds under the rotated grant.
+    const replaced = await startOnFirst()
+    assert.ok('sessionId' in replaced && typeof replaced.sessionId === 'string' && replaced.sessionId !== firstId)
+    const fresh = (await readWriter(db, replaced.sessionId))!
+    assert.notEqual(fresh.intent.grant, original.intent.grant)
+    assert.equal(fresh.withdrawnAt, null)
+  } finally {
+    await db.agentTrigger.update({ where: { id: triggerId }, data: { config: savedConfig as Prisma.InputJsonValue,
+      enabled: true } })
   }
 }

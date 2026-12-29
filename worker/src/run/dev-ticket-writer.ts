@@ -92,14 +92,19 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
 
 /** T3 Code settles a session when its pull request merges. Nessie then archives it and frees its place, while the
  * ticket agent still has to check the result. It can read that session under the same assignment and grant. */
-export async function endedWriter(db: Db, writer: TicketWriter, link: DevThreadLink) {
+export async function endedWriter(db: Db, writer: TicketWriter, link: DevThreadLink,
+  options?: { allowGrantRotation?: boolean }) {
   if (writer.id !== link.id || writer.sessionId !== link.threadId || writer.agentId !== link.agentId
     || !sameWriterFence(writer, await ticketWriterFence(db, writer.workId)) || !await currentUnitAuthority(db, writer)
     || !await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId, writer.machineId,
       writer.intent.repository)) throw new WriterWithdrawn('Stale ticket writer.')
   const grants = await launchGrants(db, writer, writer.intent.instanceId)
-  if (![grants.current, grants.revision].includes(writer.intent.grant)) {
-    throw new WriterWithdrawn('Ticket workspace or grant changed.')
+  const rotated = Boolean(options?.allowGrantRotation && writer.withdrawnAt && writer.releasedAt)
+  if (!rotated && ![grants.current, grants.revision].includes(writer.intent.grant)) {
+    throw new WriterWithdrawn(writer.withdrawnAt && writer.releasedAt
+      ? 'Ticket workspace or grant changed. This ended session belongs to an earlier grant and cannot be read; '
+        + 'start a replacement session with dev_thread_start under the current grant.'
+      : 'Ticket workspace or grant changed.')
   }
 }
 
@@ -119,7 +124,8 @@ export async function readableEndedSession(db: Db,
 
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
  * This narrower check never authorizes a new tool call or result. */
-export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {
+export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,
+  options?: { allowGrantRotation?: boolean }) {
   if (!await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId,
     writer.machineId, writer.intent.repository)) {
     throw new WriterWithdrawn('Ticket workspace or grant changed.')
@@ -127,10 +133,11 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
   const grants = await launchGrants(db, writer, writer.intent.instanceId)
   const route = (await readRoutes(writer)).map(r => r.isolation === 'stock'
     ? { ...r, t3ProjectId: writer.intent.t3ProjectId } : r).find(r => digest(r) === writer.intent.policy)
+  const rotated = Boolean(options?.allowGrantRotation && writer.withdrawnAt && writer.releasedAt)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
     id: link.environmentId, teamId: writer.teamId, organizationId: writer.organizationId,
     machineId: writer.machineId, instanceId: writer.intent.instanceId,
-  } }) || ![grants.current, grants.revision].includes(writer.intent.grant)) {
+  } }) || (!rotated && ![grants.current, grants.revision].includes(writer.intent.grant))) {
     throw new WriterWithdrawn('Ticket workspace or grant changed.')
   }
   return route

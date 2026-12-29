@@ -26,8 +26,11 @@ export async function inspectPreviousLaunch(ctx: BuiltinToolRuntimeContext, inpu
     if (auth.workId !== workId || auth.projectId !== writer.projectId || auth.teamId !== writer.teamId
       || writer.agentId !== ctx.agentId || !sameRepository(writer.intent.repository, input.route.repository)
       || !ctx.consumedSources) throw new Error('No access to the prior ticket session.')
-    await endedWriter(db, writer, link)
-    return { auth, route: await currentWorkspace(db, writer, link, readRoutes) }
+    // A replacement launch already carries a new active grant. Allow prior-session
+    // merge and import guards to run once the old writer is withdrawn and released,
+    // while still requiring current launch authority on the prior Computer.
+    await endedWriter(db, writer, link, { allowGrantRotation: true })
+    return { auth, route: await currentWorkspace(db, writer, link, readRoutes, { allowGrantRotation: true }) }
   }
   return {
     verify: writer.prNumber ? async () => {
@@ -42,7 +45,7 @@ export async function inspectPreviousLaunch(ctx: BuiltinToolRuntimeContext, inpu
         && r.isolation === 'stock' && sameRepository(r.repository, writer.intent.repository))) return
       const { auth, route } = await validate()
       const scan = await discoverImports({ writer, link, db, route, resolver: mcpSecrets.resolver, encryption,
-        connect, readRoutes, triggerId: auth.triggerId, ownerUserId: auth.ownerUserId })
+        connect, readRoutes, triggerId: auth.triggerId, ownerUserId: auth.ownerUserId, allowGrantRotation: true })
       if (scan.incomplete || scan.candidates.length) {
         throw new Error('Check the previous session with dev_thread_read imports:true. Do not launch another writer.')
       }
