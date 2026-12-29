@@ -49,8 +49,8 @@ export async function inspectPreviousLaunch(ctx: BuiltinToolRuntimeContext, inpu
       if (scan.incomplete || scan.candidates.length) {
         throw new Error(rotated
           ? 'An earlier session from a rotated grant may still have an active copy or an unreachable Computer. '
-            + 'Have a person finish or archive the copy in T3 Code, or bring the Computer back online, then retry '
-            + 'dev_thread_start. Do not launch another writer.'
+            + 'Have a person finish or archive the copy in T3 Code, bring the Computer back online, or restore '
+            + 'its access, then retry dev_thread_start. Do not launch another writer.'
           : 'Check the previous session with dev_thread_read imports:true. Do not launch another writer.')
       }
     },

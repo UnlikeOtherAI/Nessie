@@ -451,6 +451,8 @@ async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host
       }
       await db.devTicketWriter.update({ where: { id: replacementId },
         data: { withdrawnAt: new Date(), releasedAt: new Date() } })
+      await db.devThreadLink.update({ where: { id: replacementId },
+        data: { state: 'closed', fencedAt: new Date() } })
     }
     await setGrant(true)
     await db.agentTrigger.update({ where: { id: triggerId }, data: { config: savedConfig as Prisma.InputJsonValue,
