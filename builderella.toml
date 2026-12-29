@@ -3204,7 +3204,7 @@ run = "pnpm exec eslint api/src/routes/dev-environments.ts api/src/services/dev-
 [[recipes.dev-t3-db.steps]]
 name = "test"
 kind = "test"
-needs = ["build"]
+needs = ["typecheck", "eslint"]
 run = "node scripts/dev-t3-db.mjs"
 
 [recipes.platform-skills-db]
@@ -3286,5 +3286,5 @@ run = "pnpm --filter @nessie/knowledge --filter @nessie/worker typecheck"
 [[recipes.platform-skills-db.steps]]
 name = "test"
 kind = "test"
-needs = ["build"]
+needs = ["typecheck"]
 run = "node scripts/platform-skills-db.mjs"
