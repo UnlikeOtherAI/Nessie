@@ -66,6 +66,7 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
     agentId: 'agent-1',
     config: {
       boardId: 'board-1',
+      onAssignment: false,
       typeIds: [],
       endOn: [{ category: 'done' as const }],
       follow: { kinds: ['comment' as const, 'description' as const, 'moved' as const], includeSourceEvents: false },
@@ -80,7 +81,7 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
 
   const evalWake = decideTicketTrigger({
     eventType: 'evals_updated',
-    origin: { kind: 'session', sessionId: 's1' },
+    origin: { kind: 'session' },
     authorCanEditBoard: true,
     toColumnId: null,
     fromColumnId: null,
