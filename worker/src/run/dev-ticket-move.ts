@@ -17,11 +17,12 @@ import { selectionsMatch } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
 import { followHandedOffSession, rebindTicketSession } from './dev-ticket-handoff.js'
 import { discoverImports, sameRepository, selectImport } from './dev-ticket-import.js'
+import { identity, observedRun, pendingRun, type Page } from './dev-ticket-import-proof.js'
 import { monitorProvider, verifyAccount } from './dev-ticket-placement.js'
 import { writerAccountReadings } from './dev-ticket-accounts.js'
 import { digest, matchingProjects, verifyChoice, writerSelection, type EquivalentAccount,
   type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWriter, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
+import { currentWriter, launchGrant, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const field = z.string().min(1).max(200)
@@ -51,11 +52,13 @@ async function stoppedCheckoutOnTarget(
   return row?.worktree ?? undefined
 }
 
-async function archiveQuietly(client: DevT3Client | null, threadId: string | null) {
+async function archiveQuietly(client: DevT3Client | null, threadId: string | null, prior?: Page['thread']) {
   if (!client || !threadId) return
   try {
     const page = await client.read(threadId, { limit: 1 }, 50)
     if (page.thread.archived || page.thread.movedTo || t3TurnBusy(page.thread)) return
+    if (prior && (identity(page.thread) !== identity(prior) || page.thread.pinned || !observedRun(page)
+      || pendingRun(page) || page.thread.snoozed || page.thread.settled)) return
     await client.archive(threadId, 5000).catch(() => undefined)
   } catch { /* Source computer may be offline or already archived after handoff. */ }
 }
@@ -180,6 +183,15 @@ export async function moveTicketThread(
   }
   // Adoption of an existing import starts no turn. Only a new continuation spends allowance.
   if (accounts.length) verifyAccount(targetRoute, usage)(accounts)
+  // Bind the original to the grant, sign-in and exact last turn before
+  // rebind replaces them. This proof never appears in the agent's receipt.
+  const remoteId = sourceAuth.env.remoteEnvironmentId
+  const grant = await launchGrant(prisma, writer, sourceAuth.env.instanceId)
+  const departure = remoteId ? {
+    environmentId: link.environmentId, projectId: source.projectId,
+    key: sessionHistoryKey(writer, remoteId, source.projectId, oldThreadId),
+    stamp: transferStamp(writer, source, grant, link.credentialDigest, sourceRoute),
+  } : null
   await rememberMovedGroup(prisma, sourceRemote.client, link, source)
   const continuation = (input.message ?? ('Continue working on this ticket on branch ' + writer.branch
     + '. Read git status and git log first to inspect the pushed commits from the previous Computer.'))
@@ -236,17 +248,10 @@ export async function moveTicketThread(
     configured: { model: configured.model, options: configured.options },
     observed: t3RunObservation(launched),
   }
-  // Bind the original to the grant, sign-in and exact last turn before
-  // rebind replaces them. This proof never appears in the agent's receipt.
-  const remoteId = sourceAuth.env.remoteEnvironmentId
-  const departure = remoteId ? {
-    environmentId: link.environmentId, projectId: source.projectId,
-    key: sessionHistoryKey(writer, remoteId, source.projectId, oldThreadId),
-    stamp: transferStamp(writer, source, writer.intent.grant, link.credentialDigest, sourceRoute),
-  } : null
   const turns: Prisma.DevTicketTurnCreateManyInput[] = [{
     writerId: writer.id, requestKey: input.requestKey, digest: moveDigest,
-    runId: launched.runId ?? ('move:' + input.requestKey), receipt: { ...moveResult, audience, departure },
+    runId: launched.runId ?? ('move:' + input.requestKey),
+    receipt: { ...moveResult, audience, ...(departure ? { departure } : {}) },
   }]
   try {
     await rebindTicketSession(prisma, writer, link, readRoutes, ring, targetAuth.ownerUserId, {
@@ -259,6 +264,11 @@ export async function moveTicketThread(
       // Preserve the usage address even when the first heartbeat came too
       // late to observe the source. Do not create a second ticket link.
       verify: async tx => {
+        if (await launchGrant(tx, writer, sourceAuth.env.instanceId) !== grant
+          || !await tx.devEnvironment.count({ where: { id: link.environmentId,
+            instanceId: sourceAuth.env.instanceId, remoteEnvironmentId: remoteId } })) {
+          throw new Error('The original Computer changed during transfer.')
+        }
         await trackDevUsageThread(tx, { organizationId: writer.organizationId, teamId: writer.teamId,
           projectId: writer.projectId, taskId: writer.taskId, environmentId: link.environmentId,
           threadId: oldThreadId, role: 'implementer' })
@@ -268,7 +278,7 @@ export async function moveTicketThread(
     await archiveQuietly(targetRemote.client, launched.threadId)
     throw error
   }
-  await archiveQuietly(sourceRemote?.client ?? null, oldThreadId)
+  await archiveQuietly(sourceRemote.client, oldThreadId, source)
   await interruptPausedDevThreads(prisma, targetAuth.env.machineId,
     linkedDevInterrupt(prisma, mcpSecrets.resolver, connect), ctx.humanAuthorityAdmission)
   return moveResult

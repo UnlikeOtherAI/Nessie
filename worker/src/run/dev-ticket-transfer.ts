@@ -6,7 +6,8 @@ import type { Discovery } from './dev-ticket-import.js'
 import { verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
 import type { publisher } from './dev-ticket-pull-request.js'
 import { dispatchRetirement, retirementStep, retirementSteps } from './dev-ticket-retirement-step.js'
-import { transferCandidate, transferChanged, transferRequests, type TransferCandidate } from './dev-ticket-transfer-proof.js'
+import { transferCandidate, transferChanged, transferRequests,
+  type TransferCandidate } from './dev-ticket-transfer-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type Tx = Prisma.TransactionClient
@@ -57,7 +58,7 @@ async function locked(tx: Tx, ctx: BuiltinToolRuntimeContext, deps: Discovery, c
   for (const threadId of [...new Set([c.physical.threadId, c.link.threadId!])].sort()) {
     await lockT3PhysicalThread(tx, threadId)
   }
-  for (const id of [c.physical.registrationId, c.link.environmentId].sort()) {
+  for (const id of [...new Set([c.physical.registrationId, c.link.environmentId])].sort()) {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${id}::uuid FOR SHARE`
   }
   await lockT3WriterRows(tx, [c.writer])
@@ -82,7 +83,8 @@ async function save(tx: Tx, c: TransferCandidate, next?: Attempt) {
 
 export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string,
   host: typeof publisher) {
-  if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw transferChanged()
+  if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)
+    || !ctx.resolvedBuiltinToolIds?.has('dev_thread_organize')) throw transferChanged()
   const { db, writer } = deps
   const matches: TransferCandidate[] = []
   for (const { requestKey } of await transferRequests(db, writer)) {

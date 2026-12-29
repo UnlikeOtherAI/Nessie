@@ -25,11 +25,11 @@ export type Candidate = {
   proof: NonNullable<Awaited<ReturnType<typeof importProof>>>
 } & Awaited<ReturnType<typeof devT3Connection>>
 
-export async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
-  const { writer, link } = deps
+export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+  const { writer } = deps
   const { organizationId, teamId } = writer
   const row = await tx.devEnvironment.findFirst({ where: { ...env, organizationId, teamId } })
-  if (!row || env.id === link.environmentId || !env.remoteEnvironmentId) return
+  if (!row || !env.remoteEnvironmentId) return
   const owner = async (id: string) => {
     const app = await tx.mcpServerInstance.findFirst({ where: { id, organizationId, scopeType: 'user',
       catalogEntryId: DEV_T3_CATALOG_ID }, select: { installedBy: true, scopeId: true } })
@@ -39,6 +39,14 @@ export async function importAuthority(tx: Prisma.TransactionClient, deps: Discov
   if (!sourceOwner || await owner(env.instanceId) !== sourceOwner
     || !await verifiedDevEnvironmentMachine(tx, { organizationId, teamId }, env.instanceId, env.machineId)
     || !await allowsExternalTicketLaunch(tx, writer.projectId, env.id, env.machineId, deps.route.repository)) return
+  return row
+}
+
+async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+  if (env.id === deps.link.environmentId) return
+  const { writer } = deps
+  const row = await ticketPeerRegistration(tx, deps, env)
+  if (!row) return
   const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
   if (reason && reason !== 'slots_full') return
   return launchGrant(tx, writer, env.instanceId)

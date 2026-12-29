@@ -105,7 +105,8 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
         superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.
         checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
-        ...(!archiveOnly && !writer.intent.importSuccessor && (await transferRequests(prisma, writer)).length
+        ...(!archiveOnly && !!writer.releasedAt && !!writer.prNumber && !writer.intent.importSuccessor
+          && (await transferRequests(prisma, writer)).length
           ? { checkTransfers: true } : {}),
         transferredToFollowUp: !!writer.intent.importSuccessor,
         ...(mayGroupDevThreads(ctx.resolvedBuiltinToolIds) && !writer.releasedAt && !writer.withdrawnAt

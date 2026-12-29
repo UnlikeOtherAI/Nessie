@@ -9,6 +9,7 @@ import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { replay } from './dev-ticket-imports.js'
+import { withPausedGoal } from './dev-ticket-move-guards.js'
 import type { createMockHost } from './dev-ticket-migration-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
@@ -22,7 +23,8 @@ type Inspection = { incomplete: boolean; transfers: { transferRef: string; confi
 // name, a shared status reference or a stale turn as permission to settle.
 export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
   routes: WorkspaceReader, first: string, next: string, choiceId: (id: string, provider: string) => string) {
-  for (const legacy of [false, true]) {
+  for (const scenario of ['departure', 'legacy', 'return', 'repeat']) {
+    const legacy = scenario === 'legacy'
     const { prisma: db } = base
     const { organizationId, projectId, agentId, triggerId } = seed
     const task = await newTask(db, seed)
@@ -63,13 +65,38 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     const receipt = (await db.devTicketTurn.findUniqueOrThrow({ where })).receipt as Prisma.JsonObject
     assert.ok(receipt.departure)
     if (legacy) {
-      delete receipt.departure
+      receipt.departure = null
       await db.devTicketTurn.update({ where, data: { receipt } })
       // The earlier Computer sometimes remained visible after a failed archive.
       source.archived = false
     }
+    const current = async (host: Host) => host.threads.get((await readWriter(db, sessionId))!.sessionId!)!
+    const toolMove = (args: object) => runDevThread('dev_thread_move', args, ctx, connect, routes)
+    const arrive = async (from: Host, to: Host, back: boolean) => {
+      const origin = await current(from)
+      Object.assign(origin, { observedUpdate: new Date().toISOString(), status: 'completed', activeRunId: null })
+      await toolMove(back ? { ...move, requestKey: randomUUID(), environmentId: first, t3ProjectId: 'proj-a',
+        modelSelection: { choiceId: choiceId(first, 'codex'), model: 'gpt-5', effort: 'high' } }
+        : { ...move, requestKey: randomUUID() })
+      assert.equal(origin.archived, true)
+      return current(to)
+    }
+    const roundTrip = scenario === 'return' || scenario === 'repeat'
+    let dest = await current(b)
+    if (roundTrip) dest = await arrive(b, a, true)
+    if (scenario === 'repeat') {
+      // A second departure from A, with two old A sources left visible.
+      const other = dest
+      dest = await arrive(a, b, false)
+      source.archived = false
+      other.archived = false
+    }
     const writer = (await readWriter(db, sessionId))!
-    const dest = b.threads.get(writer.sessionId!)!
+    // A direct ticket send predating audience capture still has an
+    // unambiguous last-turn receipt. It cannot expose that turn's contents.
+    if (!legacy) await db.devTicketTurn.updateMany({
+      where: { writerId: sessionId, runId: source.latestRunId! }, data: { receipt: { resumeFollowUp: true } },
+    })
     const sha = 'a'.repeat(40)
     const tip = 'b'.repeat(40)
     const repo = { id: 4201, full_name: 'acme/app' }
@@ -101,6 +128,9 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
       .map(c => c.args.action)
     const before = actions().length
     assert.equal((await inspect()).incomplete, true, 'the destination is still active')
+    assert.doesNotMatch(await hint(), /transfer source/)
+    assert.doesNotMatch(JSON.stringify(await tool('dev_thread_read', { references: true })), /"checkTransfers":true/)
+    await assert.rejects(settle(randomUUID()))
     await assert.rejects(tool('dev_thread_read', { sessionId, transfers: true, imports: true }))
     await assert.rejects(tool('dev_thread_organize', { sessionId, transferRef: 'invalid', action: 'settle' }))
     const at = new Date()
@@ -116,13 +146,65 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     assert.match(await hint(), /transfer source/)
     const refs = await tool('dev_thread_read', { references: true })
     assert.match(JSON.stringify(refs), /"checkTransfers":true/)
+    // A destination pin controls new work only. It must not prevent the
+    // old Computer from settling a finished session.
+    await db.devTicketPlacement.create({ data: { taskId: task.id, setByUserId: seed.editorId,
+      pinnedMachineId: writer.machineId, platform: scenario === 'return' ? 'macos' : 'linux' } })
     const firstRead = await inspect()
     assert.equal(firstRead.incomplete, false)
     assert.doesNotMatch(JSON.stringify(firstRead), /private source|thread-|credential|environmentId/)
+    if (roundTrip) {
+      const count = scenario === 'repeat' ? 3 : 2
+      assert.equal(firstRead.transfers.length, count)
+      const duplicate = { ...source, threadId: 'foreign', worktreePath: '/wt/foreign', archived: false }
+      a.threads.set(duplicate.threadId, duplicate)
+      assert.equal((await inspect()).incomplete, true, 'an unverified writer is never a sibling')
+      a.threads.delete(duplicate.threadId)
+      for (let i = 0; i < count; i++) {
+        const scan = await inspect()
+        assert.equal(scan.incomplete, false)
+        assert.equal(scan.transfers.filter(t => t.confirmed).length, i)
+        await settle(scan.transfers.find(t => !t.confirmed)!.transferRef)
+      }
+      assert.equal((await inspect()).transfers.filter(t => t.confirmed).length, count)
+      assert.equal(source.settled, true)
+      assert.equal(source.archived, scenario === 'return')
+      assert.deepEqual(actions().slice(before), scenario === 'return' ? ['unarchive', 'settle', 'archive'] : ['settle'])
+      assert.doesNotMatch(await hint(), /transfer source/)
+      continue
+    }
     const stale = firstRead.transfers[0]!.transferRef
     source.observedUpdate = new Date(Date.now() + 10_000).toISOString()
     await assert.rejects(settle(stale))
     const ref = (await inspect()).transfers[0]!.transferRef
+    for (const page of [source, dest]) {
+      page.omitRuns = true
+      await assert.rejects(settle(ref))
+      page.omitRuns = false
+    }
+    if (!legacy) {
+      const decision = { agentId, runId: ctx.run.id, at: at.toISOString() }
+      const pr = { sourceId: 'git', connectionId: 'c', epochId: 'e', repositoryId: 4201, pullNumber: 42,
+        target: 'main', head: sha }
+      for (const deliveryReceipt of [
+        { hold: decision }, { consent: { id: randomUUID() } },
+        { approval: { ...pr, ...decision, reviewerSessionId: sessionId, turn: 1, reviewEventId: 'e' } },
+        { merge: { ...pr, mergeCommit: sha, mergedAt: decision.at, mergedByGitHubId: 1 } },
+        { deliveryPolicy: { versionId: 'v', provider: 'codex', model: 'gpt-5' } },
+      ]) {
+        await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt } })
+        await assert.rejects(settle(ref))
+      }
+      await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: {} } })
+      await withPausedGoal(db, work.id, async () => { await assert.rejects(settle(ref)) })
+      await db.executor.update({ where: { id: original.machineId }, data: { devPausedAt: at } })
+      try { await assert.rejects(settle(ref)) } finally {
+        await db.executor.update({ where: { id: original.machineId }, data: { devPausedAt: null } })
+      }
+      ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start'])
+      await assert.rejects(settle(ref))
+      ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start', 'dev_thread_move', 'dev_thread_organize'])
+    }
     source.queued = true
     await assert.rejects(settle(ref))
     source.queued = false
@@ -149,6 +231,16 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
       delete source.disconnectAfter
       a.setOffline(false)
       assert.equal(source.archived, false)
+      source.loseSettle = 'disconnect'
+      await assert.rejects(settle((await inspect()).transfers[0]!.transferRef))
+      delete source.loseSettle
+      a.setOffline(false)
+      assert.equal(source.settled, true)
+      source.disconnectAfter = 'archive'
+      await assert.rejects(settle((await inspect()).transfers[0]!.transferRef))
+      delete source.disconnectAfter
+      a.setOffline(false)
+      assert.equal(source.archived, true)
     }
     const nextRef = (await inspect()).transfers[0]!.transferRef
     await settle(nextRef)
