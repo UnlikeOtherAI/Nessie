@@ -33,17 +33,28 @@ export const devAgentComputers = async (db: Prisma.TransactionClient, actor: Aut
   }, take: 200, orderBy: [{ label: 'asc' }, { id: 'asc' }] })
 }
 
-const generalRemainingPercent = (subscription: {
+export const generalRemainingPercent = (subscription: {
+  provider: string
   status: string
   windows: readonly { id: string; kind: string; remainingPercent: number; label?: string | null }[]
 }): number | null => {
   if (subscription.status !== 'ready' || !subscription.windows.length) return null
-  const rolling = subscription.windows.filter(window =>
-    (window.kind === 'session' || window.kind === 'weekly') && !window.label && !window.id.startsWith('model:'))
-  const general = rolling.length
-    ? rolling
-    : subscription.windows.filter(window =>
-      window.id === 'codex:individual' || window.id === 'monthly_spend' || !window.label)
+  let rolling: typeof subscription.windows
+  let fallback: typeof subscription.windows
+  if (subscription.provider === 'codex') {
+    // Match executor/src/t3-placement-allowances.ts by window ID so 30-day/monthly
+    // general primary/secondary windows are included while extra/individual limits stay excluded.
+    rolling = subscription.windows.filter(w => w.id === 'codex:primary' || w.id === 'codex:secondary')
+    fallback = subscription.windows.filter(w => w.id === 'codex:individual')
+  } else if (subscription.provider === 'claude') {
+    rolling = subscription.windows.filter(w => w.id === 'five_hour' || w.id === 'seven_day')
+    fallback = subscription.windows.filter(w => w.id === 'monthly_spend')
+  } else {
+    rolling = subscription.windows.filter(w =>
+      (w.kind === 'session' || w.kind === 'weekly') && !w.label && !w.id.startsWith('model:'))
+    fallback = subscription.windows.filter(w => !w.label)
+  }
+  const general = rolling.length ? rolling : fallback
   return general.length ? Math.min(...general.map(window => window.remainingPercent)) : null
 }
 

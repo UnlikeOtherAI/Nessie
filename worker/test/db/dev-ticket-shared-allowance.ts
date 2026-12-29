@@ -27,7 +27,8 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     const subscriptions = ['codex', 'claude'].map(provider => ({
       provider, sourceKey: provider === 'codex' ? provider : 'claudeAgent',
       accountKey: key, account: 'fixture@example.test', plan: null, status: 'ready', checkedAt: capturedAt,
-      windows: [{ id: 'week', kind: 'weekly', remainingPercent: balance, resetsAt: null }],
+      windows: [{ id: provider === 'codex' ? 'codex:secondary' : 'seven_day',
+        kind: 'weekly', remainingPercent: balance, resetsAt: null }],
     }))
     await prisma.executor.update({ where: { id: host.machineId }, data: {
       ...data([reading('codex', 75)]), monitorObservedAt: at, monitorRequestedUntil: null, lastSeenAt: at,
@@ -144,7 +145,8 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
         accountKey: 'shared-email-hash', workspaceKey,
         account: 'fixture@example.test', plan: null, status: 'ready', checkedAt: capturedAt,
         windows: [
-          { id: `${provider}:secondary`, kind: 'weekly', remainingPercent: balance, resetsAt: null },
+          { id: provider === 'codex' ? 'codex:secondary' : 'seven_day',
+            kind: 'weekly', remainingPercent: balance, resetsAt: null },
           // Extra non-general bucket at 0% must not override the general rolling window.
           { id: provider === 'codex' ? 'extra:primary' : 'model:special', kind: 'other',
             label: 'extra', remainingPercent: 0, resetsAt: null },
@@ -203,6 +205,27 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
       })
       const stayedOnHealthier = await planTicketLaunch(fresh, destProposal, destLocal, await routes(), connect, false)
       assert.equal(stayedOnHealthier.choice.choiceId, choice(destination, 'codex'))
+      // Both Computers saturated (pressure === 2): lighter CPU on 57% source still must not pull
+      // work off 78% destination.
+      await writeMonitorOnly(source, 57, 'ws-200', 91, true)
+      await writeMonitorOnly(destination, 78, 'ws-500', 96, true)
+      const stayedBothSaturated = await planTicketLaunch(fresh, destProposal, destLocal, await routes(), connect, false)
+      assert.equal(stayedBothSaturated.choice.choiceId, choice(destination, 'codex'))
+      // Unknown chosen account must not be pulled onto a nearly-empty 1% peer on load alone.
+      await writeMonitorOnly(source, 1, 'ws-200', 10, true)
+      await prisma.executor.update({ where: { id: destination.machineId }, data: {
+        monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
+          capturedAt: new Date().toISOString(), cpu: 40, memoryUsedBytes: 2 ** 30,
+          memoryTotalBytes: 16 * 2 ** 30, cores: 8, os: 'windows', processor: 'fixture',
+          gpu: null, history: [], processes: [], diskUsedBytes: null, diskTotalBytes: null,
+          uptimeSeconds: 20, subscriptions: [],
+        }),
+        monitorObservedAt: new Date(),
+      } })
+      const stayedOver1Pct = await planTicketLaunch(fresh, destProposal, destLocal, await routes(), connect, false)
+      assert.equal(stayedOver1Pct.choice.choiceId, choice(destination, 'codex'))
+      await writeMonitorOnly(source, 57, 'ws-200', 10, true)
+      await writeMonitorOnly(destination, 78, 'ws-500', 40, true)
       const pinnedCodex = await planTicketLaunch(fresh, {
         ...codexProposal, requireEnvironment: true,
       }, local, await routes(), connect, false)

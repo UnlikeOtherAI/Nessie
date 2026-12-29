@@ -36,7 +36,7 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
     diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 20,
     subscriptions: [{ provider: 'codex', sourceKey: 'codex', accountKey: 'test', account: 'fixture@example.test',
       plan: null, status: 'ready', checkedAt: capturedAt,
-      windows: [{ id: 'a', kind: 'weekly', remainingPercent: 0, resetsAt: null }] }],
+      windows: [{ id: 'codex:secondary', kind: 'weekly', remainingPercent: 0, resetsAt: null }] }],
   })
   await prisma.executor.update({ where: { id: route.machineId }, data: {
     monitorCiphertext, monitorObservedAt: at, lastSeenAt: at,

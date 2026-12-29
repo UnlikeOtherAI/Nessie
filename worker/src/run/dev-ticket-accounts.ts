@@ -139,7 +139,8 @@ export function monitorAllowance(
       ? { remainingPercent: sharedFloor(row, provider, all, now), shared: row.shared }
       : undefined
   }
-  if (exact.length > 1 || mapped || !singleInstanceOnHost) return undefined
+  if (exact.length > 1 || mapped || !singleInstanceOnHost
+    || !['codex', 'claudeAgent'].includes(driver)) return undefined
   if (readings.some(row => row.subscriptionsIncomplete)) return undefined
   const byProvider = readings.filter(row => row.provider === provider)
   if (!byProvider.length || !byProvider.every(row => isFreshReading(row, now))) return undefined
@@ -164,15 +165,19 @@ export function effectiveAllowance(
     return { remainingPercent: 0, shared: 'exhausted' }
   }
   const t3 = placementReading(usage, driver, instance, now)
-  const monitor = monitorAllowance(driver, instance, usage.readings, sources, all, now, singleInstanceOnHost)
   if (t3) {
-    if (t3.remainingPercent === 0 || monitor?.remainingPercent === 0) {
-      return { remainingPercent: 0, shared: monitor?.shared ?? 'unknown' }
+    // Only combine a direct T3 reading with an exact or mapped monitor match;
+    // never let a guessed native CLI login override T3's measurement.
+    const exactMonitor = monitorAllowance(driver, instance, usage.readings, sources, all, now, false)
+    if (t3.remainingPercent === 0 || exactMonitor?.remainingPercent === 0) {
+      return { remainingPercent: 0, shared: exactMonitor?.shared ?? 'unknown' }
     }
-    const remainingPercent = monitor ? Math.min(t3.remainingPercent, monitor.remainingPercent) : t3.remainingPercent
-    return { remainingPercent, shared: monitor?.shared ?? 'unknown' }
+    const remainingPercent = exactMonitor
+      ? Math.min(t3.remainingPercent, exactMonitor.remainingPercent)
+      : t3.remainingPercent
+    return { remainingPercent, shared: exactMonitor?.shared ?? 'unknown' }
   }
-  return monitor
+  return monitorAllowance(driver, instance, usage.readings, sources, all, now, singleInstanceOnHost)
 }
 
 export function bestHostAllowance(
@@ -192,11 +197,12 @@ export function bestHostAllowance(
     }
   }
   const sourceKeys = sources ? Object.values(sources) : []
-  const monitorCandidates = sourceKeys.length
-    ? sourceKeys.flatMap(source => {
-      const m = monitorAllowance(driver, source, usage.readings, undefined, all, now, false)
-      return m ? [m] : []
-    })
+  const matchedSources = sourceKeys.flatMap(source => {
+    const m = monitorAllowance(driver, source, usage.readings, undefined, all, now, false)
+    return m ? [m] : []
+  })
+  const monitorCandidates = matchedSources.length
+    ? matchedSources
     : (() => {
       const m = monitorAllowance(driver, driver, usage.readings, undefined, all, now, true)
       if (m) return [m]

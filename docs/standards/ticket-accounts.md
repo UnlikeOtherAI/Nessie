@@ -19,8 +19,10 @@ subscription readings for general rolling windows.
 The ticket agent sees opaque choices, availability and an optional rank
 across eligible Computers and accounts of the same provider. Account identities
 stay private. A fresh zero balance for a verified shared subscription applies
-across authorised Computers (distinguishing separate workspaces under the same
-email). Matching names or plans cannot establish a shared login.
+across authorised Computers (hashing `workspaceKey` when present so separate
+workspaces under the same email stay distinct; if one Computer reports
+`workspaceKey` and another omits it, they do not correlate). Matching names or
+plans cannot establish a shared login.
 
 ## How to choose
 
@@ -35,8 +37,9 @@ email). Matching names or plans cannot establish a shared login.
    and do not let minor load differences pull work onto a significantly more
    depleted account unless the chosen Computer is saturated.
 3. Recheck an unknown reading once after a heartbeat if useful.
-   Omitted readings need no wait. Cached readings expire after
-   five minutes or at the first window reset, whichever comes first.
+   Omitted readings need no wait. Cached T3 placement readings expire after
+   five minutes or at the first window reset, whichever comes first; cached
+   monitor subscription readings expire after five minutes.
    A missing measurement cannot establish exhaustion.
 4. Confirm the full authorised catalogue at dispatch. If a better account is
    available, the agent must select it explicitly. Automatic fallback is only
