@@ -11,7 +11,7 @@ import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
  * spend turns loading them mid-run and invalidating its prompt cache.
  */
 export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
-  'ticket_read', 'ticket_update', 'ticket_move', 'ticket_board_read',
+  'ticket_list', 'ticket_read', 'ticket_update', 'ticket_move', 'ticket_board_read',
   'ticket_comment_list', 'ticket_comment_add',
   'ticket_evals_read', 'ticket_evals_update',
   'ticket_checklist_read', 'ticket_checklist_step_update',
@@ -20,6 +20,7 @@ export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
   'dev_thread_read', 'dev_thread_send', 'dev_thread_configure', 'dev_thread_move', 'dev_thread_publish',
   'dev_thread_coordinate',
   'dev_thread_start', 'dev_thread_wait', 'dev_thread_recover', 'dev_machines',
+  'dev_thread_review', 'dev_thread_organize',
 ]
 
 /**

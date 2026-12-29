@@ -6,7 +6,9 @@ import {
 } from '@nessie/schemas'
 import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
-import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
+import {
+  TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS, TICKET_WORK_UNAVAILABLE_TOOL_IDS,
+} from './ticket-work-setup.js'
 import {
   CONFINED_RUN_MEMORY_TOOL_IDS, PRIVATE_TICKET_HISTORY_TOOL_IDS, TICKET_WORK_STANDING_WITHHELD_TOOL_IDS,
 } from './run-tool-restrictions.js'
@@ -201,6 +203,7 @@ export const resolveWithheldRunToolIds = (input: {
   // They put something on the phone of the person asking, so nobody asking is nobody to put it there for.
   ...(input.liveRequester ? [] : LIVE_PROGRESS_TOOL_DEFINITIONS.map((tool) => tool.id)),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
+  ...(input.ticketWork ? TICKET_WORK_UNAVAILABLE_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
   ...(input.privateTicketWork ? PRIVATE_TICKET_HISTORY_TOOL_IDS : []),
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
