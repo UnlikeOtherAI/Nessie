@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reuse cached hoisted workspace links in Builderella installs",
+  "changes": [
+    "Cache non-hoisted sub-package dependencies and workspace link layouts inside the fixed Builderella pnpm cache slot keyed by lockfile and workspace manifest fingerprints.",
+    "Skip redundant pnpm install churn on unchanged lockfiles, cutting Windows Builderella install steps from minutes to under a second."
+  ]
+}
