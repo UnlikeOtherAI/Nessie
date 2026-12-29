@@ -113,7 +113,7 @@ test('tasks section registers every route under its section prefix without start
   registerApiErrorHandler(app)
   const deps = {
     lifecycle: createLifecycleState(),
-    config: { model: {} },
+    config: { api: {}, model: {} },
   } as unknown as RouteDeps
   registerApiRoutes(app, deps, { modelApiKey: '' }, parseEnabledApiSections('tasks'))
   await app.ready()

@@ -1,10 +1,8 @@
 {
   "schema": 1,
+  "audience": "internal",
+  "title": "Mount autonomous-drive routes under the tasks API section",
   "changes": [
-    {
-      "kind": "fix",
-      "audience": "internal",
-      "summary": "Mount the project autonomous-drive HTTP routes under the tasks API section prefix (`/api/v1/tasks/projects/:projectId/autonomous-drive`) and assert full tasks-section registration in the API composition-root test."
-    }
+    "The project autonomous-drive HTTP routes now live at `/api/v1/tasks/projects/:projectId/autonomous-drive`, and the API composition-root test covers full tasks-section registration."
   ]
 }
