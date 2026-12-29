@@ -1,19 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { t3OrganizeFailureText } from '@nessie/executor-manage'
-import { applyDevT3Organize, observeDevThread, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { observeDevThread, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { supersededSession } from '../control/ticket-session-bindings.js'
 import { identity, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
 import type { Request } from './dev-ticket-pull-request.js'
+import { dispatchRetirement, retirementSteps as steps, retirementStep as stage } from './dev-ticket-retirement-step.js'
 import { canRecordMerge } from './dev-ticket-record-merge.js'
 import { digest } from './dev-ticket-workspace.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 
 type Tx = Prisma.TransactionClient
 type Guard = { page: Page; link: DevThreadLink; retired: TicketWriter; writer: TicketWriter }
-const steps = ['unarchive', 'settle', 'archive'] as const
-type Step = typeof steps[number]
 const changed = () => new Error('Check the superseded session, its replacement and outstanding work again.')
 
 // Pin the original physical session and authority. A new eligible replacement
@@ -34,9 +32,6 @@ async function retirementKey(db: Tx, { retired: old, link, writer, page }: Guard
 
 type Attempt = NonNullable<TicketWriter['intent']['archiveRetirement']>
 const options = { timeout: 30_000 }
-const stage = ({ archived, settled }: Page['thread']): Step | undefined =>
-  archived ? settled ? undefined : 'unarchive' : settled ? 'archive' : 'settle'
-
 // Only a caller that never invoked T3 can release its own reservation. A lost
 // response or a crash is ambiguous and must never undo an owner's reopen.
 async function restore(db: PrismaClient, id: string, reserved: Attempt, previous: Attempt | undefined) {
@@ -94,19 +89,11 @@ export async function settleArchived(db: PrismaClient, client: DevT3Client, prio
         WHERE id = ${link.id}::uuid`
       return saved
     }, options)
-    let dispatched = false
-    try {
-      await db.$transaction(async tx => {
-        const { retired, page, link } = await verify(tx)
-        if (retired.intent.archiveRetirement?.id !== reserved.id) throw changed()
-        dispatched = true
-        const error = await applyDevT3Organize(client, { action: step }, page, link)
-        if (error && error !== 'unknown') throw new Error(t3OrganizeFailureText({ ok: false, code: error }))
-      }, options)
-    } catch (error) {
-      if (!dispatched) await restore(db, prior.link.id, reserved, previous)
-      throw error
-    }
+    await dispatchRetirement(db, step, async tx => {
+      const { retired, page, link } = await verify(tx)
+      if (retired.intent.archiveRetirement?.id !== reserved.id) throw changed()
+      return { client, page, link }
+    }, () => restore(db, prior.link.id, reserved, previous))
   }
   throw changed()
 }

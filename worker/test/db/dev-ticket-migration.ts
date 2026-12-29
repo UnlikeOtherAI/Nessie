@@ -16,6 +16,7 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { computerHeartbeat, createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { checkTransferSources } from './dev-ticket-transfer.js'
 import { checkSharedAllowance } from './dev-ticket-shared-allowance.js'
 import { checkPausedMove } from './dev-ticket-move-guards.js'
 import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
@@ -78,7 +79,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   ctx.executorCommandEncryptionSecret = encryption
   ctx.mcpSecrets = baseCtx.mcpSecrets
   ctx.resolvedBuiltinToolIds = new Set(['start', 'configure', 'move', 'group'].map(name => 'dev_thread_' + name))
-
   const envA = await createGrantedEnv(prisma, seed, 't3-env-mac-a', 'macos')
   const envB = await createGrantedEnv(prisma, seed, 't3-env-linux-b', 'linux')
   const heartbeat = await computerHeartbeat(prisma, [envA.machine.id, envB.machine.id])
@@ -176,7 +176,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).model, 'gemini-4-neon')
   await runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Keep going on Neon.' },
     ctx, connect, routes)
-  // Sweep follows self-reconfigure too.
   threadA.providerInstanceId = 'codex'
   threadA.model = 'gpt-5'
   threadA.latestRunId = 'sweep-switch-run'
@@ -217,7 +216,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     modelSelection: { choiceId: choiceId(envB.env.id, 'claudeAgent'), model: 'claude-sonnet-4-6', effort: 'high' },
     selectionReason: 'Isolated move blocked',
   }, ctx, connect, async () => [isolatedRoute, routeOf(envB)]), /Isolated ticket workspaces cannot be moved/)
-  // Restore stock route & provider.
   threadA.providerInstanceId = 'codex'
   threadA.model = 'gpt-5'
   await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { intent: savedIntent as unknown as object } })
@@ -495,6 +493,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
   assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
   hostA.setOffline(false)
+  await checkTransferSources(ctx, seed, hostA, hostB, connect, routes, envA.env.id, envB.env.id, choiceId)
   await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'),
     heartbeat)
 }

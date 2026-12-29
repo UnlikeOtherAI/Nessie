@@ -145,9 +145,12 @@ export const DEV_THREAD_TOOLS = [
     + 'evidence separately. In a project conversation use dev_t3_readiness with projectId and ticketStatus:true. '
     + 'In a ticket run, list its sessions and shared status references with references:true '
     + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference. '
+    + 'For checkTransfers read the owning session with transfers:true separately after merge and settlement. '
+    + 'Check every original Computer for a confirmed receipt. '
     + 'An archiveOnly row lets the owner check settlement without opening a transcript. '
     + 'projectGroupPending marks an open session to group once with dev_thread_group and project.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
+      transfers: { type: 'boolean', enum: [true] },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
@@ -158,9 +161,12 @@ export const DEV_THREAD_TOOLS = [
     + 'Use reference or unreference with sessionId and ticketId to share status with another active ticket '
     + 'under the same assignment rule. Only the owning ticket can manage the session. '
     + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer. '
+    + 'For an unconfirmed transfer source after merge, pass its current transferRef, sessionId, action settle '
+    + 'and retire:true. This records settlement at the source and preserves its archive state. Read transfers again. '
     + 'For archiveOnly, verify its replacement and any holds, then use settle with retire:true and recheck references.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
       ticketId: { type: 'string', format: 'uuid' },
+      transferRef: { type: 'string', description: 'Source reference from transfers:true. Only with settle and retire.' },
       action: { type: 'string', enum: ['reference', 'unreference', 'pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
       snoozedUntil: { type: 'string', format: 'date-time' }, retire: { type: 'boolean', enum: [true] } },
     ['sessionId', 'action'], false),

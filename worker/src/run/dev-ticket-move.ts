@@ -1,6 +1,6 @@
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import {
-  allowsExternalTicketLaunch, interruptPausedDevThreads, verifiedDevEnvironmentMachine,
+  allowsExternalTicketLaunch, interruptPausedDevThreads, trackDevUsageThread, verifiedDevEnvironmentMachine,
 } from '@nessie/executor-manage'
 import {
   DevT3Refusal, devT3Connection, linkedDevInterrupt, publicThreadUrl, t3RunObservation,
@@ -10,6 +10,8 @@ import { DevPlacementSchema, DevPlatformSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { rememberMovedGroup } from './dev-project-group.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
+import { sessionHistoryKey } from '../control/ticket-session-history.js'
+import { transferStamp } from './dev-ticket-transfer-proof.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { selectionsMatch } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
@@ -83,6 +85,7 @@ export async function moveTicketThread(
     if (priorTurn.digest !== moveDigest || !priorTurn.receipt) throw new Error('Move key belongs to another request.')
     const receipt = { ...priorTurn.receipt as Record<string, unknown> }
     delete receipt.audience
+    delete receipt.departure
     return receipt
   }
   if (writer.workUnitId) throw new Error('Workflow work unit sessions stay on their assigned Computer.')
@@ -233,9 +236,17 @@ export async function moveTicketThread(
     configured: { model: configured.model, options: configured.options },
     observed: t3RunObservation(launched),
   }
+  // Bind the original to the grant, sign-in and exact last turn before
+  // rebind replaces them. This proof never appears in the agent's receipt.
+  const remoteId = sourceAuth.env.remoteEnvironmentId
+  const departure = remoteId ? {
+    environmentId: link.environmentId, projectId: source.projectId,
+    key: sessionHistoryKey(writer, remoteId, source.projectId, oldThreadId),
+    stamp: transferStamp(writer, source, writer.intent.grant, link.credentialDigest, sourceRoute),
+  } : null
   const turns: Prisma.DevTicketTurnCreateManyInput[] = [{
     writerId: writer.id, requestKey: input.requestKey, digest: moveDigest,
-    runId: launched.runId ?? ('move:' + input.requestKey), receipt: { ...moveResult, audience },
+    runId: launched.runId ?? ('move:' + input.requestKey), receipt: { ...moveResult, audience, departure },
   }]
   try {
     await rebindTicketSession(prisma, writer, link, readRoutes, ring, targetAuth.ownerUserId, {
@@ -245,6 +256,13 @@ export async function moveTicketThread(
       choice: input.modelSelection, family: monitorProvider(selected.driver), effort: selected.effort,
       checkedAt: selected.checkedAt, reason: input.selectionReason, state: nextState,
       openUrl: publicThreadUrl(launched.link), turns,
+      // Preserve the usage address even when the first heartbeat came too
+      // late to observe the source. Do not create a second ticket link.
+      verify: async tx => {
+        await trackDevUsageThread(tx, { organizationId: writer.organizationId, teamId: writer.teamId,
+          projectId: writer.projectId, taskId: writer.taskId, environmentId: link.environmentId,
+          threadId: oldThreadId, role: 'implementer' })
+      },
     })
   } catch (error) {
     await archiveQuietly(targetRemote.client, launched.threadId)

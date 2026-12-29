@@ -25,7 +25,7 @@ export type Candidate = {
   proof: NonNullable<Awaited<ReturnType<typeof importProof>>>
 } & Awaited<ReturnType<typeof devT3Connection>>
 
-async function authority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+export async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
   const { writer, link } = deps
   const { organizationId, teamId } = writer
   const row = await tx.devEnvironment.findFirst({ where: { ...env, organizationId, teamId } })
@@ -87,7 +87,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     if (!instanceId || !machineId || !remoteEnvironmentId) { incomplete = true; continue }
     const env = { id, instanceId, machineId, remoteEnvironmentId }
     try {
-      const grant = await authority(db, deps, env)
+      const grant = await importAuthority(db, deps, env)
       if (!grant) { incomplete = true; continue }
       const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
       const listed = await remote.client.projects()
@@ -186,7 +186,7 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   const routes = await readRoutes(writer)
   const current = routes.find(r => r.environmentId === env.id && r.machineId === env.machineId)
   if (policy.links.length || !current || digest({ ...current, t3ProjectId: route.t3ProjectId }) !== digest(route)
-    || await authority(tx, deps, env) !== c.grant) throw new Error('Destination access changed.')
+    || await importAuthority(tx, deps, env) !== c.grant) throw new Error('Destination access changed.')
   if (writer.withdrawnAt) {
     await endedWriter(tx, writer, link)
     await currentWorkspace(tx, writer, link, readRoutes)
