@@ -1,5 +1,5 @@
 import type { T3SessionDeps } from '../services/dev-t3-local-session.js'
-import type { AuthorizedActionContext, DevPauseBody } from '@nessie/schemas'
+import type { AuthorizedActionContext, DevPause, DevPauseBody } from '@nessie/schemas'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
@@ -105,7 +105,8 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
 }
 
 export async function pauseComputer(deps: T3SessionDeps & { humanAuthority?: HumanAuthorityAdmission },
-  actor: AuthorizedActionContext, executorId: string, body: DevPauseBody | null) {
+  actor: AuthorizedActionContext, executorId: string, body: DevPauseBody | null,
+): Promise<DevPause | { resumed: true } | { error: 'EXECUTOR_NOT_FOUND' | 'PAUSE_DEADLINE_PASSED' }> {
   const outcome = await changeDevPause(deps.prisma, deps.encryptionKeyRing, actor, executorId, body)
   if (!outcome) return { error: 'EXECUTOR_NOT_FOUND' }
   if (outcome.error) return { error: outcome.error }

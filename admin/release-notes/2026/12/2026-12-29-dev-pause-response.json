@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check the Dev pause response",
+  "changes": [
+    "Distinguish a pause, a resume and a refused request in the shared API and paired app code.",
+    "Check that a pause deadline in the past returns the expected error."
+  ]
+}
