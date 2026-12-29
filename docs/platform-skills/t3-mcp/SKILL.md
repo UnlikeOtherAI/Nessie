@@ -37,9 +37,10 @@ Each project has one group, the same on every Computer, so people can fold the p
 - `opted_out`: somebody took the session out of its group, or it started without one on purpose. Leave it ungrouped.
 - `unconfirmed`: T3 Code did not confirm it. The hourly check below tries again and lands in the same group.
 - `groups_disabled` or `groups_unsupported`: Thread groups are off in T3 Code's Settings → Labs on that Computer, or its T3 Code is too old. Tell the Computer's owner once. Never change the setting, and never hold up work for a group.
+- `access_too_low`: Nessie's access to that T3 Code may not organize sessions. Tell the Computer's owner once and continue.
 - No `projectGroup`: you don't have `dev_thread_group`. Leave grouping alone.
 
-For an open session that `references: true` marks `projectGroupPending`, call `dev_thread_group` once with its `sessionId` and `action: project`. This is how sessions from before the group join it. Use `group`, `create_group` and `ungroup` only when a person or the project's instructions ask. If they ask for ungrouped sessions, pass `projectGroup: false` to `dev_thread_start`.
+For an open session that `references: true` marks `projectGroupPending`, call `dev_thread_group` once with its `sessionId`, its `workUnitId` if it has one, and `action: project`. Sessions from before the group, and ones moved in T3 Code itself, join it this way. Use `group`, `create_group` and `ungroup` only when a person or the project's instructions ask. If they ask for ungrouped sessions, pass `projectGroup: false` to `dev_thread_start`.
 
 Never put another project's or team's session in the group. Subagents and reviews that a session launches stay under that session and need no group. A group changes only how the lists look. It never settles, pauses, hands over or wakes anything, so a folded session still needs its checks.
 

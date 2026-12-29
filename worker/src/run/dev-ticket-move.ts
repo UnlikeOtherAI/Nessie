@@ -160,7 +160,6 @@ export async function moveTicketThread(
     || source.branch !== writer.branch || (writer.worktree && writer.worktree !== source.worktreePath)) {
     throw new Error('The source session changed. Read it before moving.')
   }
-  await rememberMovedGroup(prisma, sourceRemote.client, link, source)
   const existing = await targetRemote.client.branchThreads(input.t3ProjectId, writer.branch)
   if (existing.length || source.archived || source.movedTo || source.settled || source.readOnly) {
     const deps = { db: prisma, writer, link, route: sourceRoute, readRoutes, resolver: mcpSecrets.resolver,
@@ -177,6 +176,7 @@ export async function moveTicketThread(
     return { sessionId: link.id, environmentId: moved.env.id, t3ProjectId: input.t3ProjectId,
       mode: 'adopted', state: moved.link.state, choice: moved.writer.intent.choice }
   }
+  await rememberMovedGroup(prisma, sourceRemote.client, link, source)
   const continuation = (input.message ?? ('Continue working on this ticket on branch ' + writer.branch
     + '. Read git status and git log first to inspect the pushed commits from the previous Computer.'))
     + '\n\nNessie continues this ticket on branch ' + writer.branch + ' and publishes only that one. '

@@ -167,9 +167,9 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
         updatedAt: now, position: 1, title: null, visibility: 'local', text: JSON.stringify({ key,
           head: wrong ? 'e'.repeat(40) : state.head, verdict: 'approved', findings: [] }) }],
       nextPosition: 1, hasMore: false })
-  }, async () => {})
+  }, async () => {}, async () => [{ name: 't3_thread_group' }])
   const group = { id: 'fixture', name: 'Fixture' }
-  const beside = { ...link, groupState: { choice: 'grouped', threadId: writer.sessionId, group } }
+  const beside = { ...link, groupState: { choice: 'grouped', group } }
   const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, beside, state.head, link.runId,
     async () => [route], async () => {}, reviewer, async () => request, undefined, true)
   await assert.rejects(review(), /policy changed/)

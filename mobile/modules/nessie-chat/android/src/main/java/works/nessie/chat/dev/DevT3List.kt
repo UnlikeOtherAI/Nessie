@@ -118,7 +118,7 @@ private class DevShelf(
 
 /** The groups this person folded on this device, by their ids. */
 private class DevClosedGroups(private val store: SharedPreferences, private val key: String) {
-    private var closed by mutableStateOf(store.getString(key, null)?.split('\n').orEmpty())
+    private var closed by mutableStateOf(store.getString(key, null).orEmpty().split('\n').filter(String::isNotEmpty))
 
     fun isOpen(id: String) = id !in closed
 
