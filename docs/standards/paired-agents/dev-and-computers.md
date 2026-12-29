@@ -4,6 +4,7 @@ The `coding-sessions` domain has four sections under the selected team's Dev acc
 uses the person's current authority. Team access and coding scopes are checked independently.
 These tools deliberately reuse the coding scopes. Existing execute grants now cover computer sharing and
 environment registration without a new consent prompt, subject to the person's management rights.
+Existing `agents_write` grants let a computer manager give an agent permission to pause and resume Dev work.
 Review or revoke grants in **Settings → Security → Nessie MCP**.
 
 - **Dev · Work and CI** (`dev-work`). Start with `nessie_dev_work_list` and pass a ticket's ID to

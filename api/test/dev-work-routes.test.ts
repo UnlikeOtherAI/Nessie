@@ -138,6 +138,10 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       const directory = await paired('nessie_computers_list', { page: true, ownership: 'mine' })
       assert.ok(directory.data.some((row: { id: string }) => row.id === matching.id))
       assert.equal((await paired('nessie_computer_get', { executorId: matching.id })).label, 'Library desk')
+      const toggle = (enabled: boolean) => paired('nessie_computer_update',
+        { executorId: matching.id, action: 't3_sessions_toggle', enabled }, enabled ? 'write' : 'delete')
+      assert.deepEqual(await toggle(true), { updated: true })
+      assert.deepEqual(await toggle(false), { updated: true })
       const first = await register(matching.id)
       assert.equal(first.statusCode, 200, first.body)
       assert.equal(first.json().data.machineId, matching.id)
@@ -158,6 +162,14 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       assert.notEqual(second.json().data.id, firstId)
       assert.equal((await patch()).statusCode, 404)
       assert.equal((await register(null)).statusCode, 409)
+      const tool = 'nessie_dev_environment_write'
+      const environmentId = second.json().data.id
+      assert.deepEqual(await paired(tool, { action: 'delete', environmentId }, 'delete'), { deleted: true })
+      const restored = await paired(tool, { action: 'create', instanceId: instance.id, machineId: null }, 'write')
+      assert.ok(restored.id)
+      assert.equal(restored.viewerOwns, true)
+      assert.equal((await paired(tool,
+        { action: 'update', environmentId: restored.id, machineId: null }, 'write')).id, restored.id)
     } finally {
       selectedTeamId = teamId
       await prisma.devEnvironment.deleteMany({ where: { instanceId: instance.id } })

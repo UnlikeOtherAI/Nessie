@@ -56,7 +56,8 @@ test('renderTicketWorkDigest formats evals, checklist, sessions, comments and re
   assert.match(text, /Checklist: 2\/4 done/)
   assert.match(text, /#17 "Fix auth token" \[in_progress\]/)
   assert.match(text, /cross-project blocker \[todo\]/)
-  assert.match(text, /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24, PR #25 @abcdef123, openQuestions=1/)
+  assert.match(text,
+    /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24, PR #25 @abcdef123, openQuestions=1/)
   assert.match(text, /pullRequest:true/)
 })
 
@@ -65,6 +66,7 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
     agentId: 'agent-1',
     config: {
       boardId: 'board-1',
+      onAssignment: false,
       typeIds: [],
       endOn: [{ category: 'done' as const }],
       follow: { kinds: ['comment' as const, 'description' as const, 'moved' as const], includeSourceEvents: false },
@@ -79,7 +81,7 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
 
   const evalWake = decideTicketTrigger({
     eventType: 'evals_updated',
-    origin: { kind: 'session', sessionId: 's1' },
+    origin: { kind: 'session' },
     authorCanEditBoard: true,
     toColumnId: null,
     fromColumnId: null,

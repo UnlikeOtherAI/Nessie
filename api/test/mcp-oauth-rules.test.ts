@@ -163,6 +163,7 @@ test('every MCP tool that only looks is declared a read', async () => {
     'workflow_context_preview', 'workflow_model_resolve', 'workflow_plan_validate', 'workflow_decision_explain',
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
     'nessie_clients_email_media_check',
+    'nessie_repository_feedback_history', 'nessie_retro_run_traces',
     'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
     'nessie_clients_sms_countries', 'nessie_clients_sms_register_lookup',
     'nessie_clients_sms_inventory', 'nessie_clients_sms_payment_status',
