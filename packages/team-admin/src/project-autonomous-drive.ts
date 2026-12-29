@@ -320,7 +320,10 @@ export const listProjectAutonomousDrivesForProject = async (
   const [drives, triggers] = await Promise.all([
     db.projectAutonomousDrive.findMany({
       where: { organizationId: input.organizationId, projectId: input.projectId },
-      select: { agentId: true, mode: true, maxParallel: true, authorizedByUserId: true, authorizedAt: true, note: true },
+      select: {
+        agentId: true, mode: true, maxParallel: true,
+        authorizedByUserId: true, authorizedAt: true, note: true,
+      },
     }),
     db.agentTrigger.findMany({
       where: {
