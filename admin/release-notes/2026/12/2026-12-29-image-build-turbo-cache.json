@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reuse Turborepo build cache across production image builds",
+  "changes": [
+    "Mount per-image BuildKit Turbo caches (`TURBO_CACHE_DIR=/root/.cache/turbo`) in `Dockerfile.app`, `Dockerfile.admin`, and `Dockerfile.web`, plus the BuildKit pnpm store in `Dockerfile.web`, so source-only commits restore unchanged workspace package builds instead of recompiling all packages cold."
+  ]
+}

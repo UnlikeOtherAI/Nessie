@@ -66,10 +66,14 @@ ENV TURBO_CONCURRENCY=$TURBO_CONCURRENCY
 ARG TURBO_API=""
 ARG TURBO_TEAM=""
 ARG SKIP_DOCKER_LINT=false
-# The T3 engine installs its own frozen dependencies during the Turbo build.
+# The T3 engine installs its own frozen dependencies during the Turbo build,
+# and the BuildKit Turbo cache lets unchanged workspace packages restore from
+# local cache on persistent build hosts when source edits bust this layer.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+  --mount=type=cache,id=turbo-cache-app,target=/root/.cache/turbo \
   --mount=type=secret,id=turbo_token \
-  if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
+  export TURBO_CACHE_DIR=/root/.cache/turbo \
+  && if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
     export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
   else \
     unset TURBO_API TURBO_TEAM; \

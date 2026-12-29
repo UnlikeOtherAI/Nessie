@@ -92,6 +92,25 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.ok(dockerfile.includes('ARG TURBO_API=""'))
   assert.ok(dockerfile.includes('unset TURBO_API TURBO_TEAM'))
   assert.ok(!dockerfile.includes('ARG TURBO_TOKEN'))
+  for (const [surface, file] of [
+    ['app', '../infrastructure/docker/Dockerfile.app'],
+    ['admin', '../infrastructure/docker/Dockerfile.admin'],
+    ['web', '../infrastructure/docker/Dockerfile.web'],
+  ]) {
+    const content = await readFile(new URL(file, import.meta.url), 'utf8')
+    assert.ok(
+      content.includes(`--mount=type=cache,id=turbo-cache-${surface},target=/root/.cache/turbo`),
+      `Dockerfile.${surface} must mount its per-image BuildKit Turbo cache`,
+    )
+    assert.ok(
+      content.includes('export TURBO_CACHE_DIR=/root/.cache/turbo'),
+      `Dockerfile.${surface} must point TURBO_CACHE_DIR at the mounted BuildKit cache`,
+    )
+    assert.ok(
+      content.includes('--mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store'),
+      `Dockerfile.${surface} must mount the BuildKit pnpm store`,
+    )
+  }
   // Production Docker images are excluded from PR CI (`queue/**`) and run on
   // `refs/heads/main` (post-merge via `publish-images.yml`) and nightly `schedule`.
   assert.equal(ci.jobs.images.if, "github.ref == 'refs/heads/main' || github.event_name == 'schedule'")
