@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict'
+
+import { PrismaClient } from '@prisma/client'
+import {
+  readProjectAutonomousDrive,
+  setProjectAutonomousDrive,
+} from '@nessie/team-admin'
+
+import { sweepProjectAutonomousDrives } from '../../src/control/project-autonomous-drive.js'
+import { executeBuiltinTool } from '../../src/run/tools.js'
+import { runDatabaseTest } from './support.js'
+import {
+  drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext,
+} from './ticket-work-fixture.js'
+
+runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap, ignores Review slots, respects throttle and access loss', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const seen = new Set<string>()
+
+  // Seed backlog tickets: high priority unblocked, medium priority unblocked,
+  // urgent ticket blocked by an incomplete dependency, and an epic.
+  const highTask = await newTask(prisma, s, { title: 'High unblocked', priority: 'high' })
+  const medTask = await newTask(prisma, s, { title: 'Medium unblocked', priority: 'medium' })
+  const blocker = await newTask(prisma, s, { title: 'Incomplete blocker', priority: 'low' })
+  const blockedUrgent = await newTask(prisma, s, { title: 'Blocked urgent', priority: 'urgent' })
+  await prisma.taskDependency.create({ data: { taskId: blockedUrgent.id, dependsOnTaskId: blocker.id } })
+
+  const epicType = await prisma.taskType.create({
+    data: {
+      organizationId: s.organizationId,
+      boardId: s.boardId,
+      name: 'Epic',
+      role: 'epic',
+      position: 99,
+    },
+    select: { id: true },
+  })
+  const epicTask = await newTask(prisma, s, { title: 'Unpullable epic', priority: 'urgent' })
+  await prisma.task.update({ where: { id: epicTask.id }, data: { typeId: epicType.id } })
+
+  // Default drive is off: sweep pulls nothing.
+  const initialSummary = await readProjectAutonomousDrive(prisma, {
+    organizationId: s.organizationId,
+    projectId: s.projectId,
+    agentId: s.agentId,
+  })
+  assert.ok(initialSummary)
+  assert.equal(initialSummary.mode, 'off')
+  assert.equal(initialSummary.effectiveMaxParallel, 0)
+  // High, medium, and blocker are eligible; blockedUrgent and epicTask are excluded.
+  assert.equal(initialSummary.unblockedBacklog, 3)
+
+  const offSweep = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(offSweep.pulled.length, 0)
+
+  // Bump drive to steady with custom maxParallel=1.
+  const bumped = await setProjectAutonomousDrive(prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    projectId: s.projectId,
+    agentId: s.agentId,
+    mode: 'steady',
+    maxParallel: 1,
+    note: 'Start with 1 ticket',
+    authorizedByUserId: s.userId,
+  })
+  assert.equal(bumped.mode, 'steady')
+  assert.equal(bumped.effectiveMaxParallel, 1)
+
+  const firstPull = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(firstPull.pulled.length, 1)
+  assert.equal(firstPull.pulled[0]!.taskId, highTask.id)
+
+  // Second sweep at cap=1 pulls nothing while highTask is in_progress.
+  const cappedPull = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(cappedPull.pulled.length, 0)
+  assert.ok(cappedPull.skipped.some((row) => row.reason === 'at_cap'))
+
+  // ticket.work runs can read drive via project_drive_get, but project_drive_set is refused.
+  const work = await prisma.agentTicketWork.findFirstOrThrow({
+    where: { taskId: highTask.id, triggerId: s.triggerId },
+  })
+  await finishRuns(prisma, work.threadId)
+  const ticketCtx = ticketWorkToolContext(prisma, s, work)
+  const readRes = await executeBuiltinTool('project_drive_get', {}, ticketCtx)
+  assert.equal(readRes.success, true)
+  assert.match(readRes.outputPreview, /drive=steady \(cap=1 custom\)/)
+
+  const setFromTicketRes = await executeBuiltinTool('project_drive_set', { mode: 'max' }, ticketCtx)
+  assert.equal(setFromTicketRes.success, false)
+
+  // Moving highTask to Review frees the in-progress slot, so medTask is pulled next.
+  await move(prisma, s, highTask.id, s.columns.review)
+  await drainTicketJobs(prisma, s, seen)
+  await finishRuns(prisma, work.threadId)
+
+  const secondPull = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(secondPull.pulled.length, 1)
+  assert.equal(secondPull.pulled[0]!.taskId, medTask.id)
+
+  // Completing blocker unblocks blockedUrgent; bumping cap to 4 pulls blockedUrgent immediately.
+  await move(prisma, s, blocker.id, s.columns.done)
+  await setProjectAutonomousDrive(prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    projectId: s.projectId,
+    agentId: s.agentId,
+    mode: 'high',
+    maxParallel: 4,
+    authorizedByUserId: s.userId,
+  })
+  const unblockedPull = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(unblockedPull.pulled.length, 1)
+  assert.equal(unblockedPull.pulled[0]!.taskId, blockedUrgent.id)
+
+  // Throttling back to off stops future pulls without aborting live work.
+  await setProjectAutonomousDrive(prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    projectId: s.projectId,
+    agentId: s.agentId,
+    mode: 'off',
+    authorizedByUserId: s.userId,
+  })
+  const extraTask = await newTask(prisma, s, { title: 'Waiting while off', priority: 'urgent' })
+  const pausedPull = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(pausedPull.pulled.length, 0)
+  const stillLive = await prisma.agentTicketWork.count({
+    where: { projectId: s.projectId, status: 'active' },
+  })
+  assert.equal(stillLive, 3)
+
+  // Re-enabling drive after authorizer is deactivated fails closed.
+  await setProjectAutonomousDrive(prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    projectId: s.projectId,
+    agentId: s.agentId,
+    mode: 'max',
+    authorizedByUserId: s.userId,
+  })
+  await prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId: s.organizationId, userId: s.userId } },
+    data: { deactivatedAt: new Date() },
+  })
+  const revokedPull = await sweepProjectAutonomousDrives(prisma, {
+    projectId: s.projectId,
+    agentId: s.agentId,
+    humanAuthorityAdmission: s.humanAuthorityAdmission,
+  })
+  assert.equal(revokedPull.pulled.length, 0)
+  assert.ok(revokedPull.skipped.some((row) => row.reason === 'authorizer_denied'))
+  const extraRow = await prisma.task.findUniqueOrThrow({ where: { id: extraTask.id }, select: { status: true } })
+  assert.notEqual(extraRow.status, 'in_progress')
+})

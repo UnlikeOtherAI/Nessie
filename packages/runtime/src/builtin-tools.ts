@@ -74,6 +74,7 @@ export { WATCH_FOR_TOOL_ID } from './builtin-watch-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
 import { WATCH_TOOL_DEFINITIONS } from './builtin-watch-tools.js'
 import { LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
+import { PROJECT_DRIVE_TOOL_DEFINITIONS } from './builtin-project-drive-tools.js'
 import { CODE_REVIEW_TOOL_DEFINITIONS } from './builtin-code-review-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
@@ -107,6 +108,11 @@ export {
 export { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
 export { CODE_REVIEW_TOOL_DEFINITIONS } from './builtin-code-review-tools.js'
 export { LIVE_PROGRESS_START_TOOL_ID, LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
+export {
+  PROJECT_DRIVE_GET_TOOL_ID,
+  PROJECT_DRIVE_SET_TOOL_ID,
+  PROJECT_DRIVE_TOOL_DEFINITIONS,
+} from './builtin-project-drive-tools.js'
 export {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -480,6 +486,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,
   ...LIVE_PROGRESS_TOOL_DEFINITIONS,
+  ...PROJECT_DRIVE_TOOL_DEFINITIONS,
   ...CODE_REVIEW_TOOL_DEFINITIONS,
   ...TASK_SET_TOOL_DEFINITIONS,
 ]

@@ -80,6 +80,8 @@ export type TicketWorkKickoffFacts = {
     pendingReminder: { dueAt: Date; note: string } | null
     /** When the agent's latest comment asked the people on the ticket something, unanswered. */
     awaitingAnswerAt: Date | null
+    /** Project autonomous drive level for this agent when active. */
+    autonomousDrive?: { mode: string; effectiveMaxParallel: number; activeInProgress: number } | null
   }
   followKinds: readonly TicketFollowKind[]
   /**
@@ -163,6 +165,10 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
       : 'The ticket is on no board.',
     workLine(facts),
     `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
+    ...(facts.work.autonomousDrive && facts.work.autonomousDrive.effectiveMaxParallel > 0
+      ? [`Autonomous drive: ${facts.work.autonomousDrive.mode} (${facts.work.autonomousDrive.activeInProgress}/`
+        + `${facts.work.autonomousDrive.effectiveMaxParallel} active in progress).`]
+      : []),
     ...(!ended && !parked && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
       ? [facts.work.deliveryHold
       ? 'Delivery is on hold. Keep the ticket in Review even if another person merges the PR.'
@@ -322,7 +328,28 @@ export const loadTicketWorkKickoffFacts = async (
     },
   })
   const config = ticketWorkConfigOf(input.trigger.config)
-  const placement = await resolveProjectTaskDetailPlacement(prisma, work.task)
+  const [placement, drive] = await Promise.all([
+    resolveProjectTaskDetailPlacement(prisma, work.task),
+    work.task.projectId
+      ? prisma.projectAutonomousDrive.findUnique({
+          where: { projectId_agentId: { projectId: work.task.projectId, agentId: work.agentId } },
+          select: { mode: true, maxParallel: true },
+        })
+      : Promise.resolve(null),
+  ])
+  const driveCap = drive && drive.mode !== 'off'
+    ? (drive.maxParallel ?? (drive.mode === 'max' ? 8 : drive.mode === 'high' ? 4 : 2))
+    : 0
+  const activeInProgress = drive && driveCap > 0 && work.task.projectId
+    ? await prisma.agentTicketWork.count({
+        where: {
+          projectId: work.task.projectId,
+          agentId: work.agentId,
+          status: { in: ['active', 'queued', 'waiting_machine'] },
+          task: { status: { not: 'review' } },
+        },
+      })
+    : 0
   const board = placement
     ? await prisma.board.findUnique({
         where: { id: placement.boardId },
@@ -351,6 +378,9 @@ export const loadTicketWorkKickoffFacts = async (
       pullRequestUrl: work.pullRequestUrl,
       pendingReminder: work.reminders[0] ?? null,
       awaitingAnswerAt: work.awaitingAnswerAt,
+      autonomousDrive: drive && driveCap > 0
+        ? { mode: drive.mode, effectiveMaxParallel: driveCap, activeInProgress }
+        : null,
     },
     followKinds: config.followKinds,
     documentsWatched: config.followKinds.includes('document') && await prisma.agentTrigger.count({

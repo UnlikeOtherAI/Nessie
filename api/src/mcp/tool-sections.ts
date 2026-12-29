@@ -27,6 +27,7 @@ import { devThreadOrganizeTools } from './tools/dev-thread-organize.js'
 import { devBuildTools } from './tools/dev-builds.js'
 import { devModelPreferencesTools } from './tools/dev-model-preferences.js'
 import { projectCorrectionTools } from './tools/project-corrections.js'
+import { projectAutonomousDriveTools } from './tools/project-autonomous-drive.js'
 import { projectQualityReadinessTools } from './tools/project-quality-readiness.js'
 import { retroTraceTools } from './tools/retro-traces.js'
 import { codeReviewsSkill } from './skills/code-reviews.js'
@@ -168,6 +169,7 @@ export const nessieMcpToolSections = (
     tools: [
       ...workflowV2Tools,
       ...projectTools(),
+      ...projectAutonomousDriveTools(),
       ...projectQualityReadinessTools(),
       ...projectCorrectionTools(),
       ...boardTools(features.includeBoardTasks),
