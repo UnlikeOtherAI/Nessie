@@ -6,7 +6,7 @@ export const projectsSkill: SectionSkill = {
   id: 'projects',
   section: 'projects',
   title: 'Projects and tickets',
-  when: 'Find projects, boards, tickets, quality readiness checks and remembered engineering corrections.',
+  when: 'Find projects, boards, tickets, autonomous drive, quality checks and saved corrections.',
   scopes: { read: ['boards_read'], change: ['boards_write', 'documents_read'] },
   things: [
     { kind: 'project', text: '`projectId` ← nessie_project_list, nessie_project_create' },
@@ -18,7 +18,6 @@ export const projectsSkill: SectionSkill = {
     'comment `commentId` ← nessie_task_comment_list · file `attachmentId` ← nessie_task_attachment_list',
     'assignee `assignee` ← nessie_task_assignee_list · eval `evalId` ← nessie_task_evals_read, nessie_task_evals_write '
       + '· correction `thoughtId` ← nessie_corrections_list, nessie_project_quality_readiness_get',
-    'autonomous drive ← nessie_project_autonomous_drive_get, nessie_project_autonomous_drive_set',
     { kind: 'document', text: '`pageId` ← nessie_task_get, nessie_doc_search' },
   ],
   links: [
