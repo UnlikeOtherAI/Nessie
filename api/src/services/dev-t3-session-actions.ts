@@ -41,8 +41,9 @@ const local = <T>(deps: T3SessionDeps, actor: AuthorizedActionContext, executorI
   callT3LocalBridge<T>(deps.prisma, deps.encryptionKeyRing, actor, executorId,
     (tx, link) => canReadTicket(deps, actor, link, tx), operation)
 
+/** `heldCatalogue` is the key of the model catalogue the reader holds: empty asks for it, absent leaves it out. */
 export async function readT3Session(deps: T3SessionDeps, actor: AuthorizedActionContext,
-  { executorId, threadId }: T3SessionTarget) {
+  { executorId, threadId }: T3SessionTarget, heldCatalogue?: string) {
   const [lists, initialBridgeStatus, authorized] = await Promise.all([
     readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, executorId),
     readT3LocalBridgeStatus(deps.prisma, actor, executorId),
@@ -66,6 +67,7 @@ export async function readT3Session(deps: T3SessionDeps, actor: AuthorizedAction
   }
 
   let liveProviders: ProviderOption[] = []
+  let catalogue: { catalogKey?: string; catalog?: unknown } = {}
   let items: unknown[] = []
   let messages: FlatMessage[] = []
   let runs: ReturnType<typeof summarizeT3Runs> = []
@@ -93,12 +95,18 @@ export async function readT3Session(deps: T3SessionDeps, actor: AuthorizedAction
       environmentId?: string
       snapshot?: Record<string, unknown>
       providers?: ProviderOption[]
+      catalog?: unknown
+      catalogKey?: string
     }>(deps, actor, executorId, { kind: 'bounded_snapshot', threadId, includeConfig: true })
     if (bridgeRes.ok && bridgeRes.data) {
       loadedViaBridge = true
       canControl = bridgeRes.canControl
       bridgeEnvironmentId = bridgeRes.data.environmentId ?? bridgeRes.environmentId
       liveProviders = Array.isArray(bridgeRes.data.providers) ? bridgeRes.data.providers : []
+      const { catalog, catalogKey } = bridgeRes.data
+      if (heldCatalogue !== undefined && catalog && catalogKey) {
+        catalogue = { catalogKey, ...(heldCatalogue === catalogKey ? {} : { catalog }) }
+      }
       const snap = asRecord(bridgeRes.data.snapshot)
       const projection = asRecord(snap?.projection)
       snapshotSequence = typeof snap?.snapshotSequence === 'number' ? snap.snapshotSequence : null
@@ -151,6 +159,7 @@ export async function readT3Session(deps: T3SessionDeps, actor: AuthorizedAction
     session: row,
     thread,
     providers,
+    ...catalogue,
     messages,
     items,
     runs,
@@ -201,10 +210,13 @@ export async function readT3SessionItem(deps: T3SessionDeps, actor: AuthorizedAc
 export const repeatKey = (...parts: readonly string[]) =>
   createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 40)
 
+export type T3ModelOptions = { id: string; value: string | boolean }[]
 export type T3SessionMessage = {
   message: string
   provider?: string
   model?: string
+  options?: T3ModelOptions
+  runtimeMode?: 'approval-required' | 'auto-accept-edits' | 'auto' | 'full-access'
   steer?: boolean
   mode?: 'auto' | 'steer' | 'queue' | 'start'
   targetRunId?: string
@@ -244,8 +256,14 @@ export async function sendT3SessionMessage(deps: T3SessionDeps, actor: Authorize
         ? { type: 'steer_active' as const, targetRunId }
         : { type: 'start_immediately' as const }
     const modelSelection = body.provider && body.model
-      ? { instanceId: body.provider, model: body.model }
+      ? { instanceId: body.provider, model: body.model, ...(body.options ? { options: body.options } : {}) }
       : undefined
+    if (body.runtimeMode) {
+      const mode = await local(deps, actor, executorId, { kind: 'dispatch', command: {
+        type: 'thread.runtime-mode.set', commandId: `${commandId}-mode`, threadId, runtimeMode: body.runtimeMode,
+      } })
+      if (!mode.ok) return bridgeFailure(mode)
+    }
     const dispatchRes = await local(deps, actor, executorId, {
       kind: 'dispatch',
       command: {
@@ -294,6 +312,25 @@ export async function sendT3SessionMessage(deps: T3SessionDeps, actor: Authorize
     return t3SessionFailure(409, 'SESSION_READ_ONLY', 'Use the ticket to continue this session.')
   }
   return done(await sendViaAuthorizedT3Link(deps, actor, authorized, list.executorId, threadId, body))
+}
+
+/** A model of the same account is the session's from the moment it is picked, as in T3. */
+export async function setT3SessionModel(deps: T3SessionDeps, actor: AuthorizedActionContext,
+  { executorId, threadId }: T3SessionTarget,
+  { provider: instanceId, ...selection }: { provider: string; model: string; options?: T3ModelOptions }) {
+  const result = await local(deps, actor, executorId, { kind: 'dispatch', command: {
+    type: 'thread.model-selection.set', commandId: randomUUID(), threadId,
+    modelSelection: { instanceId, ...selection },
+  } })
+  return result.ok ? done({ saved: true }) : bridgeFailure(result)
+}
+
+/** Stars belong to T3 on that computer, so every T3 app shows the same ones. */
+export async function setT3SessionFavorites(deps: T3SessionDeps, actor: AuthorizedActionContext,
+  { executorId, threadId }: T3SessionTarget,
+  changes: { provider: string; model: string; favorite: boolean }[]) {
+  const result = await local(deps, actor, executorId, { kind: 'favorites', threadId, changes })
+  return result.ok ? done({ saved: true }) : bridgeFailure(result)
 }
 
 /** The run a message or a stop applies to, or null when nothing is running. */

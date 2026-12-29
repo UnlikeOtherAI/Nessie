@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -93,7 +94,8 @@ fun NessieSwipeRow(
         }
     }
     Box(modifier.fillMaxWidth().clipToBounds().semantics { customActions = spoken }) {
-        Row(Modifier.matchParentSize()) {
+        // Behind a closed row nothing is drawn, so its colour never shows at the edge of a rounded one.
+        Row(Modifier.matchParentSize().drawWithContent { if (offset.value != 0f) drawContent() }) {
             for (action in before) tile(action)
             Spacer(Modifier.weight(1f))
             for (action in after) tile(action)

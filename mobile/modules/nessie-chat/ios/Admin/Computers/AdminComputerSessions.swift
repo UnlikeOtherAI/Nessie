@@ -274,7 +274,7 @@ struct AdminComputerSessionPage: View {
   @ViewBuilder private var reader: some View {
     let source = session.query["source"]
     if source == "local-t3" {
-      DevT3SessionDetailPage(
+      T3SessionScreen(
         api: session.api, executorID: executorID, threadID: sessionID, navigate: { session.open($0) })
     } else {
       DevComputerSession(

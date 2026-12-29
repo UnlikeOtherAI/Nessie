@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Coding sessions that look and work like T3 Code",
+  "changes": [
+    "Open Sessions in the Dev menu, below Machines. Back takes you to the menu again.",
+    "Thread groups look as they do in T3 Code: one heading for a project, with its sessions joined below it.",
+    "Finished work folds into one line and tool calls stay hidden until you tap them. Handoffs, context compaction and agents show as they do in T3 Code.",
+    "The buttons at the top of a session open its terminal, its changed files and its folders.",
+    "Choose a model from T3’s own list, with your favorites, accounts and each model’s options. Favorites and options need the latest Nessie Computer.",
+    "Write in T3’s composer. Send steers a running agent. Hold Send to queue a message for the next turn.",
+    "A short loss of signal no longer disturbs an open session: the running turn, a waiting question and what you are typing stay."
+  ],
+  "pullRequest": 2130
+}

@@ -34,6 +34,9 @@ internal data class TranscriptPart(
     val columns: List<TranscriptColumn> = emptyList(),
     val indent: Int = 0,
     val children: List<TranscriptPart> = emptyList(),
+    val level: Int = 0,
+    /** The words as they were written, for a reader that marks them up itself. */
+    val source: String = "",
 )
 
 internal enum class TranscriptColumn { Start, Center, End }
@@ -55,7 +58,8 @@ private val inline = Regex(
         """|__[^\n]+?__|(?<!\w)_[^\n]+?_(?!\w)|\*[^\n]+?\*|~~[^\n]+?~~""",
 )
 
-internal fun transcriptRuns(source: String): List<NessieRichRun> = buildList {
+/** With [anyTarget] a link that opens nothing in the app, such as a file on a computer, still comes as one. */
+internal fun transcriptRuns(source: String, anyTarget: Boolean = false): List<NessieRichRun> = buildList {
     var cursor = 0
     for (match in inline.findAll(source)) {
         if (match.range.first > cursor) add(NessieRichRun(source.substring(cursor, match.range.first)))
@@ -71,6 +75,8 @@ internal fun transcriptRuns(source: String): List<NessieRichRun> = buildList {
                     if (label.isEmpty() && target.length < token.length) {
                         add(NessieRichRun(token.substring(target.length)))
                     }
+                } else if (anyTarget && label.isNotEmpty()) {
+                    add(NessieRichRun(label, target = target))
                 } else {
                     add(NessieRichRun(token))
                 }
@@ -253,7 +259,8 @@ internal fun transcriptParts(source: String, depth: Int = 0): List<TranscriptPar
         }
         val listMarker = item?.groupValues?.get(1)
         add(TranscriptPart(
-            runs.joinToString("") { it.text }, heading = title != null,
+            runs.joinToString("") { it.text }, heading = title != null, source = body,
+            level = if (title == null) 0 else text.trimStart().takeWhile { it == '#' }.length,
             strong = runs.singleOrNull()?.bold == true, runs = runs,
             checked = task?.groupValues?.get(1)?.equals("x", true),
             marker = listMarker?.let { if (it.length == 1) "•" else it },

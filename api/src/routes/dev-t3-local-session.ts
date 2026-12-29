@@ -10,6 +10,8 @@ import {
   readT3SessionItem,
   respondToT3Session,
   sendT3SessionMessage,
+  setT3SessionFavorites,
+  setT3SessionModel,
   type T3SessionResult,
 } from '../services/dev-t3-session-actions.js'
 import type { RouteDeps } from './types.js'
@@ -21,10 +23,23 @@ const HistoryQuerySchema = z.object({
   throughEntryId: z.string().min(1).max(1024).optional(),
 }).strict()
 const ItemQuerySchema = z.object({ itemId: z.string().min(1).max(1024) }).strict()
-const SendBodySchema = z.object({
+/** The catalogue a phone already holds, by its key; empty asks for it. */
+const DetailQuerySchema = z.object({ catalog: z.string().max(64).optional() })
+const ModelSchema = z.object({
+  provider: z.string().min(1).max(60),
+  model: z.string().min(1).max(120),
+  options: z.array(z.object({
+    id: z.string().min(1).max(120), value: z.union([z.string().max(1024), z.boolean()]),
+  }).strict()).max(40).optional(),
+}).strict()
+const FavoritesBodySchema = z.object({
+  changes: z.array(z.object({
+    provider: z.string().min(1).max(60), model: z.string().min(1).max(200), favorite: z.boolean(),
+  }).strict()).min(1).max(20),
+}).strict()
+const SendBodySchema = ModelSchema.partial().extend({
   message: z.string().min(1).max(32_000),
-  provider: z.string().min(1).max(60).optional(),
-  model: z.string().min(1).max(120).optional(),
+  runtimeMode: z.enum(['approval-required', 'auto-accept-edits', 'auto', 'full-access']).optional(),
   steer: z.boolean().optional(),
   mode: z.enum(['auto', 'steer', 'queue', 'start']).optional(),
   targetRunId: z.string().min(1).max(256).optional(),
@@ -61,7 +76,9 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
 
   app.get('/api/v1/executors/:id/t3-sessions/:threadId', async (request, reply) => {
     const call = admit(request, reply)
-    return call ? answer(reply, await readT3Session(deps, call.actor, call.target)) : reply
+    if (!call) return reply
+    const query = parseInput(DetailQuerySchema, request.query, reply)
+    return query ? answer(reply, await readT3Session(deps, call.actor, call.target, query.catalog)) : reply
   })
 
   app.get('/api/v1/executors/:id/t3-sessions/:threadId/history', async (request, reply) => {
@@ -83,6 +100,20 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     if (!call) return reply
     const body = parseInput(SendBodySchema, request.body, reply)
     return body ? answer(reply, await sendT3SessionMessage(deps, call.actor, call.target, body)) : reply
+  })
+
+  app.put('/api/v1/executors/:id/t3-sessions/:threadId/model', async (request, reply) => {
+    const call = admit(request, reply)
+    if (!call) return reply
+    const body = parseInput(ModelSchema, request.body, reply)
+    return body ? answer(reply, await setT3SessionModel(deps, call.actor, call.target, body)) : reply
+  })
+
+  app.post('/api/v1/executors/:id/t3-sessions/:threadId/favorites', async (request, reply) => {
+    const call = admit(request, reply)
+    if (!call) return reply
+    const body = parseInput(FavoritesBodySchema, request.body, reply)
+    return body ? answer(reply, await setT3SessionFavorites(deps, call.actor, call.target, body.changes)) : reply
   })
 
   app.post('/api/v1/executors/:id/t3-sessions/:threadId/interrupt', async (request, reply) => {

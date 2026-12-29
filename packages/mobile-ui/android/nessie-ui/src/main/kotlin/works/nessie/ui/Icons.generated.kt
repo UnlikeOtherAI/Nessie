@@ -225,5 +225,7 @@ enum class NessieIconName(internal val glyph: Int) {
     Zap(0xea0b),
     Collapse(0xe5d1),
     SoundOn(0xe050),
-    SoundOff(0xe04f)
+    SoundOff(0xe04f),
+    Hammer(0xea59),
+    Wrench(0xe869)
 }

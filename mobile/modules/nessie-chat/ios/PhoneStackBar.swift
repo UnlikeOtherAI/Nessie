@@ -3,10 +3,10 @@ import UIKit
 
 /// What the app core says stands in the bar over a list (`mobile/src/lib/native-stack.ts`).
 struct StackBar: Decodable, Equatable {
-  enum Leading: String, Decodable { case team, back }
+  enum Leading: String, Decodable { case team, back, beside }
 
   let title: String
-  /// The team where the list is a tab's root, Back where another screen opened it.
+  /// The team where the list is a tab's root, Back where another screen opened it, nothing beside a sidebar.
   let leading: Leading
   let teamLabel, accountLabel: String
 }
@@ -34,6 +34,11 @@ enum StackBarBuilder {
     item.leftBarButtonItem = team ? teamItem(
       label: bar.teamLabel, palette: palette, availableWidth: phone ? StackTeamControl.phoneWidth : 190
     ) { press("team") } : nil
+    // The sidebar has the account and Alerts.
+    if bar.leading == .beside {
+      item.rightBarButtonItems = extras
+      return
+    }
     // UIKit lists the trailing-most control first.
     let controls: UIBarButtonItem = team && phone
       ? hosted(StackTabControls(accountLabel: bar.accountLabel, open: attention,

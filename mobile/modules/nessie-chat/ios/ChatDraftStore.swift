@@ -67,6 +67,9 @@ struct DevMessageDispatch: Codable, Equatable {
   let targetRunId: String?
   let provider: String?
   let model: String?
+  /// The model's options as JSON, and how much the session may do without asking, where the person changed them.
+  var options: String?
+  var runtimeMode: String?
 }
 
 /// What survives a restart for one composer: its words, the files already uploaded, who was picked, and an

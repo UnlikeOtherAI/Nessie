@@ -1,7 +1,7 @@
 import type { NativeCopy } from '../../i18n/native'
 import type { CreationOffers } from '../../lib/native-creation-menu'
 import {
-  nativeStackSections, type NativeStackBar, type NativeStackEntry, type NativeStackMessage,
+  nativeStackSections, type MenuLeading, type NativeStackBar, type NativeStackEntry, type NativeStackMessage,
 } from '../../lib/native-stack'
 import { besideIn, pathnameOf } from './address'
 import type { Admittance } from './grants'
@@ -33,6 +33,10 @@ const inSettings = (state: NavState): boolean =>
 export const padListOf = (state: NavState): ListColumn | { section: null; slot?: undefined; path?: undefined } =>
   inSettings(state) ? { section: 'settings', slot: '/settings' }
     : listColumnOf(state.selected) ?? { section: null }
+
+/** What leads the bar over a list that is a screen of the stack. */
+export const leadingOf = (state: NavState, root: boolean): MenuLeading =>
+  state.layout.besideList && padListOf(state).section ? 'beside' : root ? 'team' : 'back'
 
 /** A phone held sideways: the Clients list in a column beside its screens (`PhoneStackClientsColumn.swift`). */
 const clientsColumnOf = (state: NavState): MenuSlot | null =>
@@ -157,7 +161,8 @@ export class StackPublisher implements ScenePresenter {
     if (kind === 'menu') {
       const slot = menuSlotOf(pathnameOf(address))
       if (!slot) return { kind, key, address }
-      return { kind, key, address, owner: slot, bar: menuBar(scene, menuTitle(slot, copy), index === 0) }
+      const bar = menuBar(scene, menuTitle(slot, copy), leadingOf(state, index === 0))
+      return { kind, key, address, owner: slot, bar }
     }
     const owner = kind === 'page' ? scene.owner(key) : null
     return owner ? { kind, key, address, owner }
@@ -177,7 +182,8 @@ export class StackPublisher implements ScenePresenter {
       if (!menu) continue
       const message = {
         t: 'menu', owner: slot, generation: state.generation, revision: menu.revision, model: menu.model,
-        own: state.layout.besideList || slot === clientsColumnOf(state),
+        // Dev's sessions are a screen of the stack on an iPad too, so only the section's own list fills the column.
+        own: slot === (state.layout.besideList ? padListOf(state).slot : clientsColumnOf(state)),
       } as const
       // The rows are not compared again: a changed list has a new revision.
       this.tell(`menu${slot}`, message, `${menu.revision} ${String(message.own)}`)
@@ -200,7 +206,7 @@ export class StackPublisher implements ScenePresenter {
   }
 
   private tellColumnBar(scene: CoreScene, title: string): void {
-    this.tell('bar', { t: 'bar', bar: menuBar(scene, title, true) })
+    this.tell('bar', { t: 'bar', bar: menuBar(scene, title, 'team') })
   }
 
   private tell(kind: string, message: NativeStackMessage, version = JSON.stringify(message)): void {
@@ -210,6 +216,6 @@ export class StackPublisher implements ScenePresenter {
   }
 }
 
-const menuBar = ({ copy, teamName }: CoreScene, title: string, root: boolean): NativeStackBar => ({
-  title, leading: root ? 'team' : 'back', teamLabel: teamName ?? copy.bar.team, accountLabel: copy.bar.account,
+const menuBar = ({ copy, teamName }: CoreScene, title: string, leading: MenuLeading): NativeStackBar => ({
+  title, leading, teamLabel: teamName ?? copy.bar.team, accountLabel: copy.bar.account,
 })

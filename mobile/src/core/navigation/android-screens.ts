@@ -5,7 +5,7 @@ import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
 import { stackOf, topOf, type NavState } from './reducer'
 import { KEPT_TABS, LIST_SCREEN, RecentTabs, type CoreScene, type SceneNeeds, type ScenePresenter } from './scene'
-import { padListOf } from './stack-publisher'
+import { leadingOf, padListOf } from './stack-publisher'
 
 /** One Compose view (`AndroidPagesModule.kt`): a screen, a section's list or a sheet. */
 export type AndroidLayer = {
@@ -129,7 +129,7 @@ export class AndroidScreens implements ScenePresenter {
     // Nothing lies beneath a tab's first screen, so its bar has the team where another has Back.
     if (slot === null) return page(entry, shown, scene, root ? { ...beside, stackRoot: 'true' } : beside)
     return this.menu(slot, entry.key, shown, scene, {
-      menuTitle: menuTitle(slot, scene.copy), menuLeading: root ? 'team' : 'back',
+      menuTitle: menuTitle(slot, scene.copy), menuLeading: leadingOf(scene.state, root),
     })
   }
 

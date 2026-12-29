@@ -41,6 +41,10 @@ const theme = adminFixture && process.env.ADMIN_NATIVE_TAB === 'appearance'
   ? await (await import('../../../admin/e2e/navigation/native-theme-fixtures.mjs')).createNativeThemeFixture()
   : null
 if (theme) theme.grants.canManageOrganization = true
+// The apps wear the account's theme, not the device's. NATIVE_THEME gives the example person one, or `system`.
+const themed = person => process.env.NATIVE_THEME
+  ? { ...person, user: { ...person.user, preferences: { ...person.user.preferences, theme: process.env.NATIVE_THEME } } }
+  : person
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
 let directoryDelay = Math.max(0, Math.min(45_000, Number(process.env.ANDROID_DIRECTORY_DELAY_MS) || 0))
 const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
@@ -67,7 +71,7 @@ async function readMe() {
   const request = { url: () => `http://127.0.0.1:${port}/api/auth/me`, method: () => 'GET', postData: () => null,
     postDataJSON: () => null, headers: () => ({ authorization: FIXTURE_BEARER }) }
   await answer({ request: () => request, fulfill: options => { me = structuredClone(recordOf(options).data) } }, request)
-  return me
+  return themed(me)
 }
 const signIn = createNativeSignIn({
   readMe,
@@ -187,7 +191,7 @@ const server = createServer(async (incoming, response) => {
       const fulfill = async options => {
         const { status = 200, contentType, headers } = options
         const person = url.pathname.startsWith('/api/auth/me') && status === 200 ? recordOf(options).data : null
-        const json = person?.user ? { data: signIn.describe(liveProgress.describe(person)) } : options.json
+        const json = person?.user ? { data: signIn.describe(liveProgress.describe(themed(person))) } : options.json
         response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
         if (directory && directoryDelay && status === 200) {
           // Hold the first live directory beyond the mount deadline without triggering

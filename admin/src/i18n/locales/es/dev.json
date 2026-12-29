@@ -517,6 +517,7 @@
     "tickets": "Tickets en curso",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sesiones",
     "t3Sessions": "Sesiones T3",
     "t3Off": "Las sesiones de T3 están desactivadas. Actívalas en un equipo para verlas aquí."
   },
@@ -1141,7 +1142,8 @@
     "errors": {
       "sendUndelivered": "No se pudo entregar el mensaje a la sesión T3. Se conservó tu borrador.",
       "sendFailed": "No se pudo enviar el mensaje. Se conservó tu borrador.",
-      "interruptFailed": "No se pudo detener el turno en curso."
+      "interruptFailed": "No se pudo detener el turno en curso.",
+      "favoriteFailed": "No se pudo guardar el favorito. Inténtalo de nuevo."
     }
   },
   "modelPreferences": {

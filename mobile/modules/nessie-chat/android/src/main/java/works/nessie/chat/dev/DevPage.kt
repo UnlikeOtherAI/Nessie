@@ -54,7 +54,7 @@ internal fun DevPage(session: PageSession) {
             parts.size == 3 && parts[1] == "computers" && keys == setOf("view") && view == "availability" ->
                 DevMachine(session, parts[2])
             parts.size == 3 && parts[1] == "computers" -> DevMonitor(session, parts[2])
-            parts.size == 4 && parts[1] == "t3" && keys.isEmpty() -> DevT3(session, parts[2], parts[3])
+            parts.size == 4 && parts[1] == "t3" && keys.isEmpty() -> T3SessionScreen(session, parts[2], parts[3])
             parts.size == 3 -> ComputerSessionViewer(session, parts[1], parts[2])
         }
     }
@@ -62,7 +62,7 @@ internal fun DevPage(session: PageSession) {
 
 @Composable
 internal fun ComputerSessionViewer(session: PageSession, machine: String, identifier: String) {
-    if (session.uri.getQueryParameter("source") == "local-t3") DevT3(session, machine, identifier)
+    if (session.uri.getQueryParameter("source") == "local-t3") T3SessionScreen(session, machine, identifier)
     else DevComputerSession(session, machine, identifier)
 }
 

@@ -52,11 +52,16 @@ export type NativeStackSection = { key: string; title: string; symbol: string; b
 /** One thing the iPad's list column offers to create. */
 export type NativeStackCreation = { id: NativeCreationAction; label: string; symbol: string }
 
+/**
+ * What leads the bar over a list: the team where the list is a tab's root, Back where another screen opened it.
+ * A list beside the section's own column has neither, because that column has the team and the account.
+ */
+export type MenuLeading = 'back' | 'beside' | 'team'
+
 /** What the system navigation bar shows over a list: the account, and the team or Back. */
 export type NativeStackBar = {
   title: string
-  /** The team where the list is a tab's root, Back where another screen opened it. */
-  leading: 'back' | 'team'
+  leading: MenuLeading
   teamLabel: string
   accountLabel: string
 }

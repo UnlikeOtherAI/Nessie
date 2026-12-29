@@ -517,6 +517,7 @@
     "tickets": "Tickets in Arbeit",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sitzungen",
     "t3Sessions": "T3-Sitzungen",
     "t3Off": "T3-Sitzungen sind ausgeschaltet. Schalten Sie sie für einen Computer ein, um sie hier zu sehen."
   },
@@ -1141,7 +1142,8 @@
     "errors": {
       "sendUndelivered": "Nachricht konnte nicht an die T3-Sitzung zugestellt werden. Ihr Entwurf wurde behalten.",
       "sendFailed": "Nachricht konnte nicht gesendet werden. Ihr Entwurf wurde behalten.",
-      "interruptFailed": "Der laufende Durchlauf konnte nicht gestoppt werden."
+      "interruptFailed": "Der laufende Durchlauf konnte nicht gestoppt werden.",
+      "favoriteFailed": "Der Favorit konnte nicht gespeichert werden. Versuchen Sie es erneut."
     }
   },
   "modelPreferences": {

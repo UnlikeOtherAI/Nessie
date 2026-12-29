@@ -94,6 +94,7 @@ const setUp = (t: TestContext, options: Options = {}) => {
     chrome: new ShellChrome(DEFAULT_NATIVE_SHELL_PRESENTATION, DEFAULT_NATIVE_SHELL_PRESENTATION),
     menus: {
       '/comms': list('/comms', '/comms/inbox?view=all'), '/dev': list('/dev', '/dev/work'),
+      '/dev/sessions': list('/dev/sessions', '/dev/t3/m1/s1'),
       '/admin': list('/admin', '/admin/agents'), '/settings': list('/settings', '/settings/profile'),
     },
     storage: {

@@ -76,14 +76,24 @@ internal fun modelVendorMark(vendor: String, name: String): NessieMarkName? = mo
 /** The provider of a T3 session or model, as the web's `T3ProviderIcon` reads it. An unknown one has no mark. */
 internal fun t3ProviderMark(provider: String): NessieMarkName? {
     val key = provider.lowercase()
-    return when {
-        "antigravity" in key || "gemini" in key -> NessieMarkName.Gemini
-        "claude" in key || "anthropic" in key -> NessieMarkName.Claude
-        "acp" in key -> NessieMarkName.Acp
-        "codex" in key || "openai" in key || "gpt" in key -> NessieMarkName.Openai
-        else -> null
-    }
+    return t3ProviderMarks.firstOrNull { (words) -> words.any { it in key } }?.second
+        // Two short names, which other words could contain.
+        ?: mapOf("fx" to NessieMarkName.Fx, "pi" to NessieMarkName.Pi)[key.takeWhile(Char::isLetter)]
 }
+
+// The first that matches counts: GitHub Copilot runs other makers' models, and ACP carries any agent.
+private val t3ProviderMarks = listOf(
+    listOf("copilot") to NessieMarkName.GithubCopilot,
+    listOf("antigravity", "gemini") to NessieMarkName.Gemini,
+    listOf("claude", "anthropic") to NessieMarkName.Claude,
+    listOf("acp") to NessieMarkName.Acp,
+    listOf("cursor") to NessieMarkName.Cursor,
+    listOf("opencode") to NessieMarkName.Opencode,
+    listOf("codex", "openai", "gpt") to NessieMarkName.Openai,
+    listOf("grok", "xai") to NessieMarkName.Xai,
+    listOf("muse") to NessieMarkName.Muse,
+    listOf("kiro") to NessieMarkName.Kiro,
+)
 
 /** The web's `T3ProviderIcon` as a row draws it, with its terminal and neutral fallbacks. */
 internal fun t3ProviderLeading(provider: String): NessieRowLeading =

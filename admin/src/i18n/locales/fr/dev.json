@@ -517,6 +517,7 @@
     "tickets": "Tickets en cours",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sessions",
     "t3Sessions": "Sessions T3",
     "t3Off": "Les sessions T3 sont désactivées. Activez-les sur un ordinateur pour les voir ici."
   },
@@ -1141,7 +1142,8 @@
     "errors": {
       "sendUndelivered": "Le message n’a pas pu être remis à la session T3. Votre brouillon a été conservé.",
       "sendFailed": "Impossible d’envoyer le message. Votre brouillon a été conservé.",
-      "interruptFailed": "Impossible d’arrêter le tour en cours."
+      "interruptFailed": "Impossible d’arrêter le tour en cours.",
+      "favoriteFailed": "Impossible d’enregistrer le favori. Réessayez."
     }
   },
   "modelPreferences": {

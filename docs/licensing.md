@@ -51,5 +51,15 @@ Separate repositories such as [Deep Agent](https://github.com/UnlikeOtherAI/deep
 and [Nessie Computer](https://github.com/UnlikeOtherAI/nessie-computer)
 and third-party packages have their own terms. The admin bundle includes
 [the MIT notice for Ionic Core](../admin/public/licenses/ionic.txt).
+The phone apps show coding sessions with rules taken from
+[T3 Code](https://github.com/pingdotgg/t3code), under
+[its MIT licence](../packages/t3-feed/upstream/LICENSE). The file icons there
+are Pierre's, under
+[the Apache License 2.0](../mobile/modules/nessie-chat/ios/T3/FileIcons/Pierre-LICENSE.txt),
+beside two provider logos T3 Code ships. The other icons on Android, with two
+on the iPhone, are Tabler's, under
+[its MIT licence](../packages/mobile-ui/tokens/tabler-LICENSE.txt). The Android
+app draws those screens in DM Sans, under
+[the SIL Open Font License](../mobile/modules/nessie-chat/android/licenses/dm-sans.txt).
 
 This summary is for guidance. The [full licence](../LICENSE) governs.

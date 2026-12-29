@@ -1,0 +1,177 @@
+import NessieUI
+import SwiftUI
+import UIKit
+
+/// A file a message names, by T3's rules (`packages/t3-feed/src/paths.ts`): its icon and its short name.
+struct T3FileChip: Decodable, Hashable, Sendable {
+  let label, icon: String
+  /// It stands in the text without a link or code around it.
+  var bare: Bool?
+}
+
+/// Keyed by the link's address without its escapes, or by the words that name the file.
+typealias T3FileChips = [String: T3FileChip]
+
+/// What a link in a session leads to, unless it is a file.
+enum T3Link: Equatable {
+  case web(host: String), app, none
+
+  init(_ url: URL) {
+    if ChatMessageLinks.isWeb(url) {
+      self = .web(host: url.host?.lowercased() ?? "")
+    } else if let path = ChatMessageLinks.appPath(url), !Self.onDisk(path) {
+      self = .app
+    } else {
+      self = .none
+    }
+  }
+
+  private static func onDisk(_ path: String) -> Bool {
+    let known = ["/Users/", "/home/", "/private/", "/tmp/", "/var/", "/Volumes/", "/opt/", "/etc/"]
+    return known.contains(where: path.hasPrefix) || !(path as NSString).pathExtension.isEmpty
+  }
+}
+
+/// One paragraph's words, with files as chips and T3's icon before a site it knows.
+struct T3Inline {
+  let look: T3Look
+  let size: CGFloat
+  let weight: Font.Weight
+  let ink: T3Look.Ink
+  let files: T3FileChips
+
+  private var points: CGFloat { size * look.scale }
+
+  @MainActor func text(_ source: String) -> Text {
+    let parsed = (try? AttributedString(
+      markdown: source, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+      ?? AttributedString(source)
+    var result = Text("")
+    var last: URL?
+    for run in parsed.runs {
+      let words = String(parsed[run.range].characters)
+      let code = run.inlinePresentationIntent?.contains(.code) == true
+      let address = run.link.map { $0.absoluteString.removingPercentEncoding ?? $0.absoluteString }
+      if let file = files[address ?? (code ? words : "")], !(run.link.map { T3Link($0) == .app } ?? false) {
+        // A name written half in bold is two runs of one link, and still one file.
+        if run.link == nil || run.link != last { result = result + chip(file) }
+      } else if code || run.link != nil {
+        if let link = run.link, link != last { result = result + icon(for: link) }
+        result = result + Text(piece(parsed[run.range], run))
+      } else {
+        result = plain(parsed[run.range], run, words, after: result)
+      }
+      last = run.link
+    }
+    return result
+  }
+
+  /// Words that may name files by their whole path.
+  @MainActor private func plain(
+    _ part: AttributedSubstring, _ run: AttributedString.Runs.Run, _ words: String, after start: Text
+  ) -> Text {
+    let bare = words.contains("/") || words.contains("\\") ? files.filter { $0.value.bare == true } : [:]
+    guard !bare.isEmpty else { return start + Text(piece(part, run)) }
+    var result = start
+    var rest = piece(part, run)
+    let paths = bare.keys.sorted { $0.count > $1.count }
+    while let next = paths.compactMap({ path in rest.range(of: path).map { (path, $0) } })
+      .min(by: { $0.1.lowerBound < $1.1.lowerBound }) {
+      result = result + Text(AttributedString(rest[..<next.1.lowerBound]))
+      if let file = bare[next.0] { result = result + chip(file) }
+      rest = AttributedString(rest[next.1.upperBound...])
+    }
+    return result + Text(rest)
+  }
+
+  private func piece(_ part: AttributedSubstring, _ run: AttributedString.Runs.Run) -> AttributedString {
+    let intent = run.inlinePresentationIntent ?? []
+    let code = intent.contains(.code)
+    var piece = AttributedString(part)
+    var font = Font.system(
+      size: points * (code ? 0.9 : 1), weight: intent.contains(.stronglyEmphasized) ? .bold : weight,
+      design: code ? .monospaced : .default)
+    if intent.contains(.emphasized) { font = font.italic() }
+    piece.font = font
+    piece.foregroundColor = look[code ? (ink == .bubbleInk ? .bubbleMuted : .muted) : ink]
+    if intent.contains(.strikethrough) { piece.strikethroughStyle = .single }
+    guard let link = run.link else { return piece }
+    switch T3Link(link) {
+    case .web(let host):
+      piece.foregroundColor = look[.link]
+      piece.underlineStyle = Self.known(host) ? nil : .single
+    case .app: piece.foregroundColor = look[.link]
+    case .none: piece.link = nil
+    }
+    return piece
+  }
+
+  /// T3 keeps a chip on one line and sets it off by a third of a letter on both sides.
+  @MainActor private func chip(_ file: T3FileChip) -> Text {
+    var name = AttributedString(file.label.replacingOccurrences(of: " ", with: "\u{00A0}"))
+    name.font = .system(size: points, weight: .medium)
+    name.foregroundColor = look[.file]
+    if let last = name.characters.indices.last { name[last...].kern = 5 }
+    guard let image = T3Glyphs.file(file.icon, points: points) else { return Text(name) }
+    return Text(image).baselineOffset(-0.145 * points) + Text("\u{2060}") + Text(name)
+  }
+
+  private static func known(_ host: String) -> Bool { host == "github.com" || host.hasSuffix(".github.com") }
+
+  @MainActor private func icon(for link: URL) -> Text {
+    guard case .web(let host) = T3Link(link), Self.known(host), let image = T3Glyphs.github(points: points)
+    else { return Text("") }
+    return Text("\(image)\u{2009}").font(.system(size: points)).foregroundStyle(look[.link])
+      .baselineOffset(-1.5 * look.scale)
+  }
+}
+
+/// The picture of a file's type, beside its name in a list.
+struct T3FileIcon: View {
+  let name: String
+  let size: CGFloat
+  var body: some View {
+    Group { if let icon = T3Glyphs.plain(name) { icon.resizable().scaledToFit() } else { Color.clear } }
+      .frame(width: size, height: size).accessibilityHidden(true)
+  }
+}
+
+/// Pictures that stand in a line of text, drawn once for each text size.
+@MainActor
+private enum T3Glyphs {
+  private static var drawn: [String: Image] = [:]
+
+  static func github(points: CGFloat) -> Image? {
+    held("github \(points)") {
+      let renderer = ImageRenderer(content: NessieBrandMark(.github, points: points, tint: .black))
+      renderer.scale = 3
+      return renderer.uiImage?.withRenderingMode(.alwaysTemplate)
+    }
+  }
+
+  /// One of the Pierre file icons T3's app ships, with the room T3 leaves on both sides of it.
+  static func file(_ name: String, points: CGFloat) -> Image? {
+    held("\(name) \(points)") {
+      guard let icon = picture(name) else { return nil }
+      let size = CGSize(width: 5 + points * 1.25, height: points)
+      return UIGraphicsImageRenderer(size: size).image { _ in
+        icon.draw(in: CGRect(x: 5, y: 0, width: points, height: points))
+      }.withRenderingMode(.alwaysOriginal)
+    }
+  }
+
+  static func plain(_ name: String) -> Image? { held(name) { picture(name) } }
+
+  private static func picture(_ name: String) -> UIImage? {
+    let path = nativeStrings.path(forResource: "pierre_" + name, ofType: "png")
+      ?? nativeStrings.path(forResource: "pierre_default", ofType: "png")
+    return path.flatMap(UIImage.init(contentsOfFile:))
+  }
+
+  private static func held(_ key: String, draw: () -> UIImage?) -> Image? {
+    if let known = drawn[key] { return known }
+    let image = draw().map { Image(uiImage: $0) }
+    drawn[key] = image
+    return image
+  }
+}

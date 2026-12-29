@@ -71,13 +71,18 @@ func modelVendorMark(_ vendor: String, name: String) -> NessieMarkName? {
 }
 
 /// The provider of a T3 session or model, as the web's `T3ProviderIcon` reads it. An unknown one has no mark.
+/// The order matters: a longer name can hold a shorter one.
 func t3ProviderMark(_ provider: String) -> NessieMarkName? {
   let key = provider.lowercased()
-  if key.contains("antigravity") || key.contains("gemini") { return .gemini }
-  if key.contains("claude") || key.contains("anthropic") { return .claude }
-  if key.contains("acp") { return .acp }
-  if key.contains("codex") || key.contains("openai") || key.contains("gpt") { return .openai }
-  return nil
+  let named: [(NessieMarkName, [String])] = [
+    (.githubCopilot, ["copilot"]), (.gemini, ["antigravity", "gemini"]), (.claude, ["claude", "anthropic"]),
+    (.acp, ["acp"]), (.cursor, ["cursor"]), (.opencode, ["opencode"]),
+    (.openai, ["codex", "openai", "gpt"]), (.xai, ["grok", "xai"]), (.muse, ["muse"]), (.kiro, ["kiro"])
+  ]
+  if let mark = named.first(where: { $0.1.contains(where: key.contains) })?.0 { return mark }
+  // Two short names, which other words could contain.
+  let short: [String: NessieMarkName] = ["fx": .fx, "pi": .pi]
+  return short[String(key.prefix { $0.isLetter })]
 }
 
 /// The web's `T3ProviderIcon` as a row draws it, with its terminal and neutral fallbacks.

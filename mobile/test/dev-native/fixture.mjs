@@ -4,6 +4,7 @@
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createDevWorkAnswers } from '../../../admin/e2e/dev/work-answers.ts'
 import { devMachines } from '../../../admin/e2e/dev/work-data.ts'
+import { createExampleSession } from './session.mjs'
 
 const TOKEN = 'Bearer connected-mail-e2e-token'
 const ORGANIZATION = '22222222-0000-4000-8000-000000000001'
@@ -73,6 +74,20 @@ export function createNativeDevFixture() {
   return { control, respond }
 }
 
+// "Launch" spans both computers and says which one each session runs on. "Store" shares everything but its pull requests.
+function groupSessions(launch, updatedAt) {
+  for (const session of launch) session.group = { id: 'nessie-launch', name: 'Launch' }
+  const store = { id: 'nessie-store', name: 'Store', icon: { kind: 'monogram', text: 'ST', color: 'violet' } }
+  return [
+    { id: 'delivery', title: 'Show the delivery date before payment', status: 'working', pullRequestCount: 1 },
+    { id: 'returns', title: 'Let customers print a return label', status: 'done', pullRequestCount: 2 },
+    { id: 'sizes', title: 'Sort the size chart', status: 'failed' },
+  ].map(session => ({
+    ...session, group: store, projectTitle: 'Store', projectMonogram: 'ST', updatedAt, provider: 'claude',
+    canOrganize: true, supportsGroups: true, running: session.status === 'working',
+  }))
+}
+
 // The first send commits but the app loses the receipt. Reopening and retrying must
 // use the same request ID and content. A second ID would deliver a second message.
 function createSteeringSession([machine, other]) {
@@ -87,10 +102,13 @@ function createSteeringSession([machine, other]) {
     id: 'previous-' + index, title: 'Previous edition ' + (index + 1), projectTitle: 'Store', projectMonogram: 'ST',
     updatedAt: row.updatedAt, archived: true, status: 'ready', provider: 'claude',
   }))
-  const otherRows = [{
+  const example = createExampleSession(other)
+  const otherRows = [example.row, {
     id: 'basket', title: 'Check the cart total', projectTitle: 'Store', branch: 'fix/cart', pinned: true,
     projectMonogram: 'ST', updatedAt: row.updatedAt, status: 'ready', provider: 'claude',
   }, ...archive]
+  // `DEV_NATIVE_GROUPS=1` puts sessions of both computers in T3 groups, as agents that run tickets do.
+  if (process.env.DEV_NATIVE_GROUPS === '1') otherRows.splice(1, 0, ...groupSessions([row, example.row], row.updatedAt))
   const otherEnvironment = '30000000-0000-4000-8000-000000000002'
   const otherPath = '/api/v1/executors/' + other.id + '/t3-sessions/'
   const detail = `/api/v1/executors/${machine.id}/t3-sessions/${row.id}`
@@ -111,6 +129,7 @@ function createSteeringSession([machine, other]) {
         executorId: other.id, label: other.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId: otherEnvironment, rows: otherRows, more: false },
       }] } }
+      if (!empty && example.owns(path)) return example.respond(path, request)
       if (!empty && path.startsWith(otherPath) && method === 'GET') {
         const item = otherRows.find(entry => otherPath + entry.id === path)
         if (!item) return { status: 404, json: {} }

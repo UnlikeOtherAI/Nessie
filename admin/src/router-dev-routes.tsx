@@ -4,7 +4,7 @@ import type { SkeletonVariant } from './components/primitives/Skeleton'
 import {
   DevBuilderellaPage, DevBuildPage, DevCiPage, DevComputerPage, DevDeepTestAgreementPage, DevDeepTestExampleFindingPage,
   DevDeepTestExamplePage, DevDeepTestPage, DevMachinesPage, DevModelPreferencesPage, DevSessionLogPage,
-  DevSessionPage, DevTicketPage, DevWorkDoorwayPage, DevWorkPage,
+  DevSessionPage, DevSessionsPage, DevTicketPage, DevWorkDoorwayPage, DevWorkPage,
 } from './router-lazy-pages'
 
 /**
@@ -25,6 +25,7 @@ export const createDevRoutes = (
   { path: '/dev/deeptest/example/findings/:findingId', element: lazyElement(DevDeepTestExampleFindingPage, 'detail') },
   { path: '/dev/builds/:buildId', element: lazyElement(DevBuildPage, 'detail') },
   { path: '/dev/machines', element: lazyElement(DevMachinesPage, 'detail') },
+  { path: '/dev/sessions', element: lazyElement(DevSessionsPage, 'list') },
   { path: '/dev/work', element: lazyElement(DevWorkDoorwayPage, 'detail') },
   { path: '/dev/work/:taskId', element: lazyElement(DevTicketPage, 'detail') },
   { path: '/dev/work/:taskId/sessions/:sessionId', element: lazyElement(DevSessionLogPage, 'detail') },

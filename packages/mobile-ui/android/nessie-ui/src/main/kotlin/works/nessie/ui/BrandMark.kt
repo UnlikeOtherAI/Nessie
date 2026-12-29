@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.unit.Dp
 
 /** One layer of a mark: a path that is filled, stroked, or both. `ink` takes the colour the caller gives. */
 internal class NessieMarkLayer(
@@ -40,11 +41,21 @@ fun NessieBrandMark(
     size: NessieIconSize = NessieIconSize.Md,
     tint: Color = Color.Unspecified,
     label: String? = null,
+) = NessieBrandMark(name, size.dp, modifier, tint, label)
+
+/** The mark at an exact size, where it stands in a line of text and has to match its letters. */
+@Composable
+fun NessieBrandMark(
+    name: NessieMarkName,
+    points: Dp,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+    label: String? = null,
 ) {
     val ink = LocalNessiePalette.current.inkMuted
     val layers = remember(name) { name.layers.map { it to PathParser().parsePathString(it.path).toPath() } }
     Canvas(
-        modifier.size(size.dp).clearAndSetSemantics {
+        modifier.size(points).clearAndSetSemantics {
             if (label != null) {
                 contentDescription = label
                 role = Role.Image

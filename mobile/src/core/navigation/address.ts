@@ -1,4 +1,6 @@
-import { forwardedAdminAddress, NATIVE_ROOM_RE, NATIVE_UUID_RE, presentedAdminAddress } from '@nessie/screen-bar'
+import {
+  devSectionForLayout, forwardedAdminAddress, NATIVE_ROOM_RE, NATIVE_UUID_RE, presentedAdminAddress,
+} from '@nessie/screen-bar'
 import { internalAdminPath } from '../../lib/admin-url'
 import { matchSurface } from './surfaces'
 
@@ -28,17 +30,29 @@ export const pathnameOf = (address: string): string => {
 
 const PREPARED_MESSAGE_RE = /^\/comms\/outbox\/[^/?#]+/u
 
-/**
- * A task that takes the whole phone: composing a new message, or reading and editing one an agent
- * prepared. A tablet keeps its navigation, because its list stays beside the message.
- */
-export const isFullScreenTaskRoute = (path: string, tablet: boolean): boolean =>
-  path === '/channels/new' || (!tablet && PREPARED_MESSAGE_RE.test(path))
-
 export const queryOf = (address: string): string => {
   const [, query = ''] = (address.split('#', 1)[0] ?? '').split(/\?(.*)/s, 2)
   return query
 }
+
+/** A session of a person's own T3 Code, from Dev or from its computer's page. */
+const isCodingSession = (address: string): boolean => {
+  const path = pathnameOf(address)
+  const section = devSectionForLayout(path, false)
+  return section === 't3Session' || (new URLSearchParams(queryOf(address)).get('source') === 'local-t3'
+    && (section === 'session' || /^\/admin\/computers\/[^/]+\/sessions\/[^/]+$/.test(path)))
+}
+
+/** The screens a phone draws on T3 Code's own paper, bar included (`T3Chrome.swift`). */
+export const wearsT3 = (address: string, tablet: boolean): boolean =>
+  !tablet && (pathnameOf(address) === '/dev/sessions' || isCodingSession(address))
+
+/**
+ * A task that takes the whole phone: composing a new message, reading and editing one an agent
+ * prepared, or a coding session. A tablet keeps its navigation, because its list stays beside them.
+ */
+export const isFullScreenTaskRoute = (address: string, tablet: boolean): boolean =>
+  address === '/channels/new' || (!tablet && (PREPARED_MESSAGE_RE.test(address) || isCodingSession(address)))
 
 /** The same address without a slash at the end of its path, which no table expects. */
 const trimmed = (address: string): string =>

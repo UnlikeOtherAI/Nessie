@@ -517,6 +517,7 @@
     "tickets": "Tickets in progress",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sessions",
     "t3Sessions": "T3 Sessions",
     "t3Off": "T3 sessions are off. Turn them on for a computer to see them here."
   },
@@ -1141,7 +1142,8 @@
     "errors": {
       "sendUndelivered": "Message could not be delivered to the T3 session. Your draft was kept.",
       "sendFailed": "Unable to send message. Your draft was kept.",
-      "interruptFailed": "Could not stop the running turn."
+      "interruptFailed": "Could not stop the running turn.",
+      "favoriteFailed": "Couldn’t save the favourite. Try again."
     }
   },
   "modelPreferences": {

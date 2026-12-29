@@ -28,6 +28,8 @@ const IS_IOS = Platform.OS === 'ios'
 const IS_ANDROID = Platform.OS === 'android'
 /** The creation control stands this far in from the content's own edge. */
 const CREATION_LANE_INSET = 16
+/** The page of T3 Code's own app (`T3Look.swift`, `T3Look.kt`). */
+const T3_PAPER = { light: '#fcfcfc', dark: '#0a0a0a' }
 
 type Draw = (presentation: NativeShellPresentation) => ReactNode
 
@@ -52,6 +54,8 @@ type Props = {
   atTabRoot: boolean
   /** The open screen takes the whole phone, tabs included. */
   fullScreen: boolean
+  /** The open screen stands on T3 Code's own paper, behind the bar too. */
+  t3Paper: boolean
   tabs: TabDef[]
   index: number
   onIndexChange: (index: number) => void
@@ -73,7 +77,7 @@ type Props = {
 /** What is around the native screens: the tabs, the creation control, the status bar, the splash, and their places. */
 export const NativeShellFrame = ({
   starting, cachedHomeExpected, renderLaunchList, launchListPainted, front, stackTop, renderScreens, renderSheets,
-  currentPath, atTabRoot, fullScreen, tabs, index, onIndexChange, onMore, creationAvailable, creationCovered,
+  currentPath, atTabRoot, fullScreen, t3Paper, tabs, index, onIndexChange, onMore, creationAvailable, creationCovered,
   dismissCreationMenuVersion, onCreate, display, family, nativeCopy, presentation, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, duoLayout, insets, keyboardOverlap, tablet } = display
@@ -109,12 +113,15 @@ export const NativeShellFrame = ({
   const navigationState = withProjectShortcutPictures(
     createNativeTabNavigationState(index, theme.attentionBadges, tabs), presentation.projectShortcuts,
   )
-  const overList = stackTop.kind === 'none' ? cachedHome || atTabRoot : nativeStackTopIsList(stackTop)
+  const overList = !t3Paper && (stackTop.kind === 'none' ? cachedHome || atTabRoot : nativeStackTopIsList(stackTop))
 
   // The status bar stands over the header's colour as soon as a screen draws one.
   const overHeader = IS_ANDROID ? !inFront || launchList : stackShowing || cachedHome
   const hasBackdrop = overHeader || (tablet && showTabs)
-  const barStyle = statusBarStyleForNativeBackdrop(isDark(overHeader ? phoneHeaderSurface : background))
+  // T3's paper follows the pages, light or dark. `background` is the shell's own colour, dark under some light themes.
+  const pages = theme.chatColors?.surface || background
+  const header = !t3Paper ? phoneHeaderSurface : isDark(pages) ? T3_PAPER.dark : T3_PAPER.light
+  const barStyle = statusBarStyleForNativeBackdrop(isDark(overHeader ? header : background))
   const lastBarStyleRef = useRef(barStyle)
   useEffect(() => {
     const styleChanged = lastBarStyleRef.current !== barStyle
@@ -139,7 +146,7 @@ export const NativeShellFrame = ({
       <StatusBar animated style={barStyle} />
 
       {IS_ANDROID && overHeader && (
-        <View pointerEvents="none" style={{ height: insets.top, backgroundColor: phoneHeaderSurface }} />
+        <View pointerEvents="none" style={{ height: insets.top, backgroundColor: header }} />
       )}
       <View style={screens}>
         {(IS_IOS || !inFront) && renderScreens(theme, showCreation ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
@@ -152,10 +159,9 @@ export const NativeShellFrame = ({
 
       {showTabs && !family && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen ? (
         <AndroidDock navigationState={navigationState} bottom={insets.bottom}
-          palette={{ rail: chromeSurface, railInk: inactive, accent: dockAccent, onAccent: nativeReadableForeground(
-            dockAccent, phoneOnAccent,
-            nativeReadableForeground(phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText),
-          ) }}
+          palette={{ rail: t3Paper ? header : chromeSurface, railInk: inactive, accent: dockAccent,
+            onAccent: nativeReadableForeground(dockAccent, phoneOnAccent,
+              nativeReadableForeground(phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText)) }}
           onIndexChange={onIndexChange} onMore={onMore} />
       ) : null}
 

@@ -517,6 +517,7 @@
     "tickets": "Ticket in corso",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sessioni",
     "t3Sessions": "Sessioni T3",
     "t3Off": "Le sessioni T3 sono disattivate. Attivale su un computer per vederle qui."
   },
@@ -1141,7 +1142,8 @@
     "errors": {
       "sendUndelivered": "Impossibile recapitare il messaggio alla sessione T3. La bozza è stata conservata.",
       "sendFailed": "Impossibile inviare il messaggio. La bozza è stata conservata.",
-      "interruptFailed": "Impossibile interrompere il turno in corso."
+      "interruptFailed": "Impossibile interrompere il turno in corso.",
+      "favoriteFailed": "Impossibile salvare il preferito. Riprova."
     }
   },
   "modelPreferences": {
