@@ -1,5 +1,5 @@
 import { AGENT_CONVERSATION_MOVE_TOOL_ID, LIVE_PROGRESS_START_TOOL_ID, MEMORY_SAVE_TOOL_ID,
-  type ToolCatalog } from '@nessie/runtime'
+  PROJECT_DRIVE_GET_TOOL_ID, PROJECT_DRIVE_SET_TOOL_ID, type ToolCatalog } from '@nessie/runtime'
 import { CODE_REVIEWS_READ_TOOL_ID } from '@nessie/schemas'
 
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
@@ -38,12 +38,14 @@ export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
  * what this turn is known to need, ahead of the general ones.
  */
 export const holdStartupTools = (
-  catalog: ToolCatalog, options: { liveRequester: boolean; first?: readonly string[]; ticketWork?: boolean },
+  catalog: ToolCatalog,
+  options: { liveRequester: boolean; first?: readonly string[]; ticketWork?: boolean; hasTicketTrigger?: boolean },
 ): void => {
   const startup = [...(options.first ?? []), ...(options.ticketWork ? TICKET_WORK_STARTUP_TOOL_IDS : []),
     'system_tool_feedback',
     ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers',
-      LIVE_PROGRESS_START_TOOL_ID, CODE_REVIEWS_READ_TOOL_ID] : [])]
+      LIVE_PROGRESS_START_TOOL_ID, CODE_REVIEWS_READ_TOOL_ID,
+      ...(options.hasTicketTrigger ? [PROJECT_DRIVE_SET_TOOL_ID, PROJECT_DRIVE_GET_TOOL_ID] : [])] : [])]
   catalog.execute({ action: 'load',
     operationIds: [...catalog.snapshot().activeIds, ...startup.filter((id) => catalog.hasOperation(id))] })
 }

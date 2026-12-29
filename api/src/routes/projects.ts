@@ -28,6 +28,7 @@ import { withProjectSharedTeams } from '../services/project-shared-teams.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
+import { registerProjectAutonomousDriveRoutes } from './project-autonomous-drive.js'
 import { registerProjectQualityReadinessRoutes } from './project-quality-readiness.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
@@ -90,6 +91,7 @@ export const registerProjectRoutes = (
 
   registerProjectReadRoutes(app, deps)
   registerProjectArchiveRoutes(app, deps)
+  registerProjectAutonomousDriveRoutes(app, deps)
   registerProjectQualityReadinessRoutes(app, deps)
 
   const isEligibleProjectMember = async (
