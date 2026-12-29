@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 
 import { findAccessibleTask, taskEventAuthorship, type TaskActor } from './task-access.js'
+import { recordTaskEvent } from './task-event-dispatch.js'
 import { canModifyProject } from './resource-authority.js'
 import { canManageLiveVerification } from './ticket-live-verification-authority.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
@@ -129,12 +130,17 @@ export const writeTaskEvals = async (
         await resequence(tx, rows.filter((row) => row.id !== target.id).map((row) => row.id))
         break
     }
-    await tx.taskEvent.create({ data: {
-      taskId: task.id, eventType: 'evals_updated',
-      payload: { ...taskEventAuthorship(actor), action: change.action,
+    await recordTaskEvent(tx, {
+      taskId: task.id,
+      eventType: 'evals_updated',
+      payload: {
+        ...taskEventAuthorship(actor),
+        action: change.action,
         ...('evalId' in change ? { evalId: change.evalId } : {}),
-        ...('checked' in change && change.checked !== undefined ? { checked: change.checked } : {}) },
-    } })
+        ...('checked' in change && change.checked !== undefined ? { checked: change.checked } : {}),
+      },
+      scope: { organizationId: actor.organizationId, projectId: locked.projectId },
+    })
     const updated = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
     return { evals: present(task.id, updated), projectId: locked.projectId }
   }

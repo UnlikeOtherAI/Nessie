@@ -204,6 +204,24 @@ export const decideTicketTrigger = (
 
   const kind = TICKET_EVENT_FOLLOW_KINDS[event.eventType]
   if (!kind || !liveWork) return IGNORE
+  // Completing a prerequisite ticket wakes already-authorized live dependent
+  // work even when an agent or system completed the blocker (never starts new work).
+  if (event.eventType === 'dependency_unblocked') {
+    const allowed = event.origin.kind === 'session'
+      ? event.authorCanEditBoard
+      : event.origin.kind === 'agent' || event.origin.kind === 'system'
+    if (!allowed) {
+      const refusal = originRuleRefusal(event, { admitSource: false })
+      return skip('follow', refusal ?? 'not_board_editor')
+    }
+    return {
+      kind: 'follow',
+      source: 'follow',
+      workId: liveWork.id,
+      wakeReason: TICKET_FOLLOW_WAKE_REASONS[kind],
+      untrusted: false,
+    }
+  }
   const answersItsQuestion = kind === 'comment' && (event.answeredWorkIds ?? []).includes(liveWork.id)
   if (!trigger.config.follow.kinds.includes(kind) && !answersItsQuestion) return IGNORE
   // A queued ticket's priority re-sorts the queue; it has nothing to tell the agent.

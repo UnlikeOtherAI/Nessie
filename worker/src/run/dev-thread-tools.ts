@@ -20,6 +20,7 @@ import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow
 import { currentWorkspace, currentWriter, endedWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
   strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
+import { readTicketPullRequestDetail } from './dev-ticket-pr-read.js'
 import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
 import {
   digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
@@ -50,13 +51,16 @@ const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(tr
 const transferArgs = linkArgs.extend({ action: z.literal('settle'), retire: z.literal(true), transferRef: importRef })
 const readArgs = linkArgs.extend({
   transfers: z.literal(true).optional(),
+  pullRequest: z.literal(true).optional(),
   limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
   mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), ...importSelector,
 }).refine(input => !(input.importToken && input.importRef), 'Select only one copy.')
   .refine(input => !(input.importRef || input.importToken) || input.imports, 'Use importRef with imports:true.')
   .refine(input => !(input.imports && input.mergedEvidence), 'Check imports and merged evidence separately.')
+  .refine(input => !input.pullRequest || !(input.imports || input.mergedEvidence || input.transfers),
+    'Check pullRequest separately.')
   .refine(input => !input.transfers || !(input.imports || input.mergedEvidence), 'Check transfers separately.')
-  .refine(input => !(input.imports || input.mergedEvidence || input.transfers)
+  .refine(input => !(input.imports || input.mergedEvidence || input.transfers || input.pullRequest)
     || (input.before === undefined && input.after === undefined),
     'Use before and after only for activity pages.')
 
@@ -113,13 +117,15 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     else if (writer) route = await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
-  if ((ended && name === 'dev_thread_publish') || read?.mergedEvidence) {
+  if ((ended && name === 'dev_thread_publish') || read?.mergedEvidence || read?.pullRequest) {
     if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
     const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
     const request = await host(workspace, { maxReadBytes: 2_000_000 })
     const evidence = name === 'dev_thread_publish'
       ? await verifyReleasedMerge(writer, request, releasedPublication.parse(args))
-      : await mergedTicketEvidence(writer, request)
+      : read?.pullRequest
+        ? await readTicketPullRequestDetail(writer, request)
+        : await mergedTicketEvidence(writer, request)
     await revalidate()
     await currentWorkspace(prisma, writer, link, readRoutes)
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))

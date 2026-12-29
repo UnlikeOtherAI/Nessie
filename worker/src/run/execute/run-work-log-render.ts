@@ -48,7 +48,7 @@ export const renderPlan = (state: RunWorkState, room = PLAN_MAX_CHARS): string =
   const dropped = items.length - open.length - done
   const head = `Plan: ${done} done, ${open.length} open${dropped ? `, ${dropped} dropped` : ''}`
     + `${folded ? `, ${folded} earlier finished steps folded away` : ''}.`
-  if (!items.length && !rules && !folded) return 'Plan: no steps yet. Add them with context_view action "plan".'
+  if (!items.length && !rules && !folded) return 'Plan: none.'
   const ruleLines = rules ? ['Working rules:', rules] : []
   // Open steps first, so the next step is never the one folded away.
   const lines = [...open, ...items.filter(item => item.status !== 'open')].map(step)

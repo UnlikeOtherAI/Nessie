@@ -27,7 +27,7 @@ the question. Keep approvals and failures visible to the person.
 
 1. `ticket_board_read` names the project's boards, their columns and ticket
    types. Use the returned ids; never guess them.
-2. Find before creating. Use `ticket_search` with the key (`ERP-42`), number,
+2. Find before creating. Use `ticket_list` (or `ticket_search` in interactive chat) with the key (`ERP-42`), number,
    ticket id or project terms in `text`. Check board, type, epic and archived work if
    needed. In a project channel a shared agent searches only that project.
    The Personal Assistant can search across projects. `ticket_list` lists one.
@@ -180,7 +180,7 @@ can be finished while an eval still fails.
 When someone asks how a project is going, count tickets by column and name
 the blocked ones. For each ticket near done, give its evals ticked as
 "4 of 5" and the open one by name. Present tickets with `present: true` on
-`ticket_list` or `ticket_search` when the person should see them.
+`ticket_list` (or `ticket_search` in interactive chat) when the person should see them.
 
 ## Paired agents
 

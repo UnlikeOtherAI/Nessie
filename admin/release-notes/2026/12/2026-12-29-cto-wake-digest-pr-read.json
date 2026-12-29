@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Faster autonomous ticket wakes with live snapshots, direct PR review reading, and instant Eval/dependency wakes",
+  "changes": [
+    "Live ticket.work wakes now embed a fresh, bounded Live Snapshot (Evals, Checklist, incomplete blockers, coding sessions, and recent comments) so agents can act immediately without repeating 6-10 boilerplate read calls.",
+    "dev_thread_read now supports pullRequest:true to read linked PR state, check failures, reviews, inline comments, and discussion comments directly from GitHub or Forgejo (marked as untrusted host data), removing manual copy-paste blockers.",
+    "Human Eval updates and completed blocking dependencies now wake live ticket work immediately instead of waiting for the next periodic reminder, and routine runs no longer get nudged into unnecessary empty plan edits or unavailable ticket_search lookups."
+  ]
+}

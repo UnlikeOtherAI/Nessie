@@ -18,6 +18,7 @@ import { TICKET_RULE_HINT } from '@nessie/runtime'
 import { resolveProjectTaskDetailPlacement } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
+import { loadTicketWorkDigest, renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
 
 /**
  * A `ticket.work` kickoff: three blocks rebuilt from the work record on every
@@ -89,6 +90,8 @@ export type TicketWorkKickoffFacts = {
    */
   documentsWatched: boolean
   instructions: TicketTriggerInstructions | undefined
+  /** Bounded live snapshot embedded on live wakes to eliminate boilerplate reads. */
+  digest?: TicketWorkDigest | null
 }
 
 /** What each followed kind wakes the agent for, said the way the state block ends. */
@@ -163,6 +166,7 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
       : 'The ticket is on no board.',
     workLine(facts),
     `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
+    ...(!ended && !parked && facts.digest ? renderTicketWorkDigest(facts.digest) : []),
     ...(!ended && !parked && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
       ? [facts.work.deliveryHold
       ? 'Delivery is on hold. Keep the ticket in Review even if another person merges the PR.'
@@ -329,6 +333,27 @@ export const loadTicketWorkKickoffFacts = async (
         select: { name: true, columns: { select: { id: true, name: true, category: true, iconEmoji: true }, orderBy: { position: 'asc' } } },
       })
     : null
+  const live = !TERMINAL.has(work.status) && work.status !== 'parked'
+  const [documentsWatched, digest] = await Promise.all([
+    config.followKinds.includes('document')
+      ? prisma.agentTrigger.count({
+          where: {
+            agentId: work.agentId,
+            type: 'document_changed',
+            enabled: true,
+            status: 'active',
+            scopeProjectId: work.task.projectId,
+          },
+        }).then((count) => count > 0)
+      : Promise.resolve(false),
+    live
+      ? loadTicketWorkDigest(prisma, {
+          taskId: work.task.id,
+          projectId: work.task.projectId,
+          workId: input.workId,
+        })
+      : Promise.resolve(null),
+  ])
   return {
     ticket: {
       id: work.task.id,
@@ -353,16 +378,9 @@ export const loadTicketWorkKickoffFacts = async (
       awaitingAnswerAt: work.awaitingAnswerAt,
     },
     followKinds: config.followKinds,
-    documentsWatched: config.followKinds.includes('document') && await prisma.agentTrigger.count({
-      where: {
-        agentId: work.agentId,
-        type: 'document_changed',
-        enabled: true,
-        status: 'active',
-        scopeProjectId: work.task.projectId,
-      },
-    }) > 0,
+    documentsWatched,
     instructions: config.instructions,
+    ...(digest ? { digest } : {}),
     ...(config.stored?.boardResearch ? { boardResearch: config.stored.boardResearch } : {}),
   }
 }

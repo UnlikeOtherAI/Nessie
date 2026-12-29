@@ -142,6 +142,8 @@ export const DEV_THREAD_TOOLS = [
     + 'childApprovalPending is present only for an observed subagent approval. An empty parent queue or an absent '
     + 'flag cannot confirm approval. Check T3 before withdrawing an escalation. '
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
+    + 'Use pullRequest: true with only sessionId to read the linked PR\'s current state, draft/conflict status, check summary, '
+    + 'recent reviews, inline comments, and discussion comments directly from GitHub or Forgejo (even if the T3 session ended). '
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
     + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
@@ -152,7 +154,8 @@ export const DEV_THREAD_TOOLS = [
     + 'Check every original Computer for a confirmed receipt. '
     + 'An archiveOnly row lets the owner check settlement without opening a transcript. '
     + 'projectGroupPending marks an open session to group once with dev_thread_group and project.',
-    { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
+    { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef,
+      pullRequest: { type: 'boolean', enum: [true] }, mergedEvidence: { type: 'boolean' },
       transfers: { type: 'boolean', enum: [true] },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
