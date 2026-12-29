@@ -7,10 +7,10 @@ export const computersSkill: SectionSkill = {
   things: [
     'computer `executorId` ← nessie_computers_list',
     'native session `sessionId` ← nessie_computer_sessions_list',
-    'conversation lease `leaseId` ← nessie_computers_list',
+    'conversation lease `leaseId` ← nessie_computers_list with view leases and the Nessie conversation threadId',
   ],
   rules: [
-    'Use the directory for access, dev_machines for capacity and attention for outstanding requests.',
+    'Use the directory for access, dev_machines for capacity and drafts for workspace reviews.',
     'Use the monitor for current load and subscription usage. Missing readings are unknown.',
     'Pausing interrupts running work. Sharing changes may end active leases. Only end the person’s own leases.',
     'Sharing applies immediately. Use the delete runner to remove sharing, turn off T3 lists or end a lease.',
@@ -18,8 +18,8 @@ export const computersSkill: SectionSkill = {
   ],
   elsewhere: [
     { section: 'dev-work', for: 'Tickets and placement' },
-    { section: 'coding-sessions', for: 'Read and continue T3 conversations' },
-    { section: 'agents', for: 'Assign computers to agents' },
+    { section: 'coding-sessions', for: 'Page T3 sessions on personal computers with nessie_t3_session_list' },
+    { section: 'agents', for: 'Assign computers with nessie_agent_computer_access_set' },
   ],
   toolSetHash: '6759c206e9b291b6',
 }

@@ -48,14 +48,24 @@ export const devWorkTools: McpToolDefinition[] = [
   }),
   read({
     name: 'nessie_dev_work_get', title: 'Read a Dev ticket',
-    description: 'Read stage, waits, sessions, token use by role, model and effort, placement, events and builds.',
+    description: 'Read stage, waits, sessions, token use by role, model and effort, and events. Set includeBuilds '
+      + 'for build evidence. Use nessie_dev_placement_get for eligible computers.',
     inputSchema: { ...task, includeBuilds: z.boolean().optional() }, strictInput: true,
-  }, async ({ deps, actor }, input) =>
-    await ticketDetail(deps, actor, id.parse(input.taskId), input.includeBuilds === true) ?? { error: 'NOT_FOUND' }),
+  }, async ({ deps, actor }, input, context) => {
+    const taskId = id.parse(input.taskId)
+    const detail = await ticketDetail(deps, actor, taskId, input.includeBuilds === true)
+    if (!detail) return { error: 'NOT_FOUND' }
+    const location = await context.getTask(taskId)
+      ? await ticketPlacement(deps, actor, taskId, actor.actor.actorId, null) : null
+    const url = await context.teamUrl?.('/dev/work/' + taskId, null)
+    return { ...detail, ...(location && 'placement' in location ? { placement: location.placement } : {}),
+      ...(url ? { url } : {}) }
+  }),
   read({
     name: 'nessie_dev_session_log_get', title: 'Read a ticket’s T3 session log',
-    description: 'Read linked T3 messages. Use olderCursor for before or newestCursor for after.',
-    inputSchema: { sessionId: id, ...DevSessionLogQuerySchema.shape }, strictInput: true,
+    description: 'Read 20 linked T3 entries by default. Use olderCursor for before or newestCursor for after.',
+    inputSchema: { sessionId: id, ...DevSessionLogQuerySchema.shape,
+      limit: DevSessionLogQuerySchema.shape.limit.removeDefault().default(20) }, strictInput: true,
   }, async ({ deps, actor }, { sessionId, ...query }) =>
     ticketLog(deps, actor, id.parse(sessionId), DevSessionLogQuerySchema.parse(query))),
   read({
@@ -68,8 +78,8 @@ export const devWorkTools: McpToolDefinition[] = [
     return ticketPlacement(deps, actor, taskId, actor.actor.actorId, null)
   }),
   change({
-    name: 'nessie_dev_placement_set', title: 'Set where a ticket runs',
-    description: 'Set platform and computer pin. Pass null to clear either. A pin takes priority over platform.',
+    name: 'nessie_dev_placement_set', title: 'Set where a ticket should run',
+    description: 'Set platform and pin. Null clears either. A pin wins. Running sessions stay where they are.',
     inputSchema: placement.shape, strictInput: true,
   }, async ({ deps, actor }, input, context) => {
     const { taskId, ...update } = placement.parse(input)
@@ -129,8 +139,9 @@ export const devWorkTools: McpToolDefinition[] = [
       const response = await withGitHubCiConnection<unknown>({ prisma: deps.prisma, actor, secretResolver }, query)
       return data.mode === 'connection' ? response.connection
         : response.result ?? { error: 'GITHUB_CI_CONNECTION_REQUIRED' }
-    } catch {
-      return { error: 'GITHUB_CI_UNAVAILABLE' }
+    } catch (error) {
+      console.warn('Paired Dev GitHub CI request failed', error instanceof Error ? error.name : 'Unknown')
+      return { code: 'GITHUB_CI_UNAVAILABLE', error: 'GitHub CI is unavailable. Check the connection in Dev.' }
     }
   }),
   read({

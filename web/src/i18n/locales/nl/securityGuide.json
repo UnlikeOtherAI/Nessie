@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Een programma codeersessies laten starten",
     "text": [
-      "Een programma met de machtiging <strong>Codeerwerk beheren</strong> kan T3 Code-sessies starten op je eigen computers. Volg deze stappen alleen als je programma ook sessies moet starten met de rechten van een Nessie-agent."
+      "Een programma met de machtiging <strong>Ontwikkelwerk en computers beheren</strong> kan T3 Code-sessies starten op je eigen computers. Volg deze stappen alleen als je programma ook sessies moet starten met de rechten van een Nessie-agent."
     ],
     "steps": [
       "Open het programma via <strong>Programma's die als jou zijn aangemeld</strong>.",

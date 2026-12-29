@@ -12,8 +12,8 @@ export type Call = { deps: T3SessionDeps; actor: AuthorizedActionContext }
 /** Changes check the person's access again at that moment, as the organize tools do. */
 async function admit(context: McpToolContext, fresh: boolean): Promise<Call | null> {
   const { prisma, encryptionKeyRing, taskVisibilityFor, personDisplays, humanAuthority, actorContext } = context
-  if (actorContext.actor.actorType !== 'user' || !actorContext.tenant.teamId) return null
   if (!taskVisibilityFor || !personDisplays) return null
+  if (actorContext.actor.actorType !== 'user' || !actorContext.tenant.teamId) return null
   const deps = { prisma, encryptionKeyRing, taskVisibilityFor, personDisplays }
   const prepared = humanAuthority
     ? await prepareActorHumanAuthority(humanAuthority, actorContext, { fresh }) : undefined
@@ -27,7 +27,8 @@ async function execute(run: Run, context: McpToolContext, input: Record<string, 
   try {
     return await run(call, input, context)
   } catch (error) {
-    if (error instanceof ExecutorError || error instanceof FolderSyncError) return { error: error.code }
+    if (error instanceof ExecutorError || error instanceof FolderSyncError)
+      return { code: error.code, error: error.message }
     throw error
   }
 }

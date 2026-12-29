@@ -393,8 +393,8 @@
         "agentsWrite": "Maak en beheer agents, inclusief skills, sub-agents, kanalen, triggers en tools. Bewerk <code>AGENTS.md</code> en <code>personality.md</code> van agents die je momenteel mag bewerken. Publiceren vereist goedkeuring.",
         "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
         "calendarWrite": "Beschikbaarheid en zichtbaarheid wijzigen, vergaderingen inplannen met genodigden, agenda's en evenementen aanmaken, bewerken of verwijderen die in Nessie worden bewaard, en diensten en reizen plannen voor de mensen die erbij betrokken zijn.",
-        "codingSessionsRead": "Codinggesprekken en toegestane bestanden op verbonden computers lezen, modelvoorkeuren in Ontwikkeling bekijken en samenvattingen van trace-gebaseerde engineering-retro’s lezen.",
-        "codingSessionsExecute": "Codingwerk starten en aansturen, modelvoorkeuren in Ontwikkeling bijwerken waar toegestaan, vastgehouden imports aanvragen en importrechten intrekken. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte machtiging.",
+        "codingSessionsRead": "Codinggesprekken en toegestane bestanden op verbonden computers lezen, modelvoorkeuren in Ontwikkeling bekijken en samenvattingen van trace-gebaseerde engineering-retro’s lezen. Vraag de app welke ontwikkeltickets wachten, welke CI-controles zijn mislukt of hoe zwaar een computer wordt belast.",
+        "codingSessionsExecute": "Codingwerk starten en aansturen, modelvoorkeuren in Ontwikkeling bijwerken waar toegestaan, vastgehouden imports aanvragen en importrechten intrekken. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte machtiging. Als je de app ook ontwikkeling en computers laat beheren, kan deze kiezen waar tickets worden uitgevoerd, werk pauzeren, computers delen en T3-omgevingen verbinden of verwijderen. Door een omgeving te verbinden kunnen teamagenten toegang krijgen.",
         "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten. Bekijk een voorbeeld van bank-CSV’s, zoek bijpassende bonnen en download opgeslagen rapporten.",
         "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
         "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agents",
           "covers": "Agents en hun instellingen, toegang, computers, vaardigheden, geheugen, ruimten, triggers, subagents en sjablonen."
+        },
+        "devWork": {
+          "title": "Dev · Werk en CI",
+          "covers": "Tickets, logboeken, tokenverbruik, computerkeuze en omgevingen."
+        },
+        "computers": {
+          "title": "Computers",
+          "covers": "Belasting, sessies, toegang, delen en werk pauzeren."
         },
         "builds": {
           "title": "Dev: Builds",

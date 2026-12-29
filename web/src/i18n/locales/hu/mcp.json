@@ -393,8 +393,8 @@
         "agentsWrite": "Ügynökök létrehozása és kezelése, készségek, alügynökök, csatornák, kiváltók és eszközök beleértve. Az aktuálisan szerkeszthető ügynökök <code>AGENTS.md</code> és <code>personality.md</code> fájljainak szerkesztése. A közzététel jóváhagyást igényel.",
         "calendarRead": "A csapat naptára annyiban, amennyit mindenki megmutat belőle, a közös szabad idősávok, valamint az Ön munkaideje és szabadsága",
         "calendarWrite": "Elérhetőség és láthatóság módosítása, vendégek meghívásával járó meetingek ütemezése, Nessie-ben tárolt naptárak és események létrehozása, szerkesztése vagy törlése, valamint műszakok és utak tervezése az azokon résztvevő embereknek.",
-        "codingSessionsRead": "Kódolási beszélgetések és engedélyezett fájlok olvasása csatlakoztatott számítógépeken, a Dev modellbeállítások megtekintése, valamint nyomvonal-alapú mérnöki retrospektív összefoglalók olvasása.",
-        "codingSessionsExecute": "Kódolási munkák indítása és irányítása, Dev modellbeállítások frissítése (ahol engedélyezett), megőrzött importok kérése és import-engedélyek visszavonása. A kódolási munkák fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges.",
+        "codingSessionsRead": "Kódolási beszélgetések és engedélyezett fájlok olvasása csatlakoztatott számítógépeken, a Dev modellbeállítások megtekintése, valamint nyomvonal-alapú mérnöki retrospektív összefoglalók olvasása. Kérdezze meg az alkalmazástól, mely fejlesztési jegyek várakoznak, mely CI-ellenőrzések sikertelenek, vagy mennyire terhelt egy számítógép.",
+        "codingSessionsExecute": "Kódolási munkák indítása és irányítása, Dev modellbeállítások frissítése (ahol engedélyezett), megőrzött importok kérése és import-engedélyek visszavonása. A kódolási munkák fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges. Ha a fejlesztés és a számítógépek kezelését is engedélyezi, az alkalmazás kiválaszthatja a jegyek futtatási helyét, szüneteltetheti a munkát, megoszthat számítógépeket, és csatlakoztathat vagy eltávolíthat T3-környezeteket. A csatlakoztatással a csapat ügynökei is hozzáférést kaphatnak.",
         "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges. Banki CSV-fájlok előnézete, egyező bizonylatok keresése és mentett jelentések letöltése.",
         "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
         "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Ügynökök",
           "covers": "Ügynökök és beállításaik, hozzáférésük, számítógépeik, készségeik, memóriájuk, szobáik, eseményindítóik, al-ügynökeik és sablonjaik."
+        },
+        "devWork": {
+          "title": "Dev · Munka és CI",
+          "covers": "Jegyek, naplók, tokenhasználat, számítógép-választás és környezetek."
+        },
+        "computers": {
+          "title": "Számítógépek",
+          "covers": "Terhelés, munkamenetek, hozzáférés, megosztás és a munka szüneteltetése."
         },
         "builds": {
           "title": "Fejlesztés: Buildek",

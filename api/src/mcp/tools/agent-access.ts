@@ -142,7 +142,8 @@ export const agentAccessTools = (): McpToolDefinition[] => [
     description: 'Let an agent use a Nessie Computer, or take it away, as the computer\'s Agents tab does. It '
       + 'applies at once and ends the agent\'s open sessions on that computer when access is taken away. Only a '
       + 'person who manages the computer can change this.',
-    inputSchema: { agentId, executorId, allowed: z.boolean() },
+    inputSchema: { agentId, executorId, allowed: z.boolean(),
+      manageDevWork: z.boolean().optional().describe('When allowed, let the agent pause and resume Dev work.') },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       if (!isPerson(context)) return PERSON_REQUIRED
       const id = agentId.parse(input.agentId)
@@ -150,7 +151,8 @@ export const agentAccessTools = (): McpToolDefinition[] => [
       const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
       if (!agent) return NOT_FOUND
       await runtime.setComputerAccess(actor, { agentId: id, executorId: computer,
-        state: z.boolean().parse(input.allowed) ? 'allowed' : 'denied' })
+        state: z.boolean().parse(input.allowed) ? 'allowed' : 'denied',
+        ...(input.manageDevWork === undefined ? {} : { manageDevWork: z.boolean().parse(input.manageDevWork) }) })
       const executor = (await listVisibleExecutors(context.prisma, actor)).find((row) => row.id === computer)
       return { saved: true, computer: executor ? await computerFor(context, actor, executor, agent)
         : { executorId: computer } }

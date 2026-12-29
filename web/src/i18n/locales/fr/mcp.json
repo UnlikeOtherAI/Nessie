@@ -393,8 +393,8 @@
         "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier <code>AGENTS.md</code> et <code>personality.md</code> des agents que vous avez actuellement le droit de modifier. Une personne approuve la publication.",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
         "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie, et planifier les créneaux et les trajets pour les personnes concernées.",
-        "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, consulter les préférences de modèle Dev et lire les synthèses de rétrospectives d’ingénierie fondées sur les traces.",
-        "codingSessionsExecute": "Lancer et contrôler le travail de codage, mettre à jour les préférences de modèle Dev lorsque cela est autorisé, demander des imports conservés et révoquer les autorisations d’import. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique requiert sa propre autorisation.",
+        "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, consulter les préférences de modèle Dev et lire les synthèses de rétrospectives d’ingénierie fondées sur les traces. Demandez à l’application quels tickets de développement sont en attente, quels contrôles CI ont échoué ou quelle est la charge d’un ordinateur.",
+        "codingSessionsExecute": "Lancer et contrôler le travail de codage, mettre à jour les préférences de modèle Dev lorsque cela est autorisé, demander des imports conservés et révoquer les autorisations d’import. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique requiert sa propre autorisation. Si vous l’autorisez aussi à gérer le développement et les ordinateurs, elle peut choisir où exécuter les tickets, suspendre le travail, partager des ordinateurs et connecter ou retirer des environnements T3. La connexion peut donner accès aux agents de l’équipe.",
         "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser les CSV bancaires, rechercher les justificatifs correspondants et télécharger les rapports enregistrés.",
         "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. Une personne continue d’importer les relevés et d’approuver les actions financières.",
         "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agents",
           "covers": "Agents et leurs réglages, accès, ordinateurs, compétences, mémoire, salons, déclencheurs, sous-agents et modèles."
+        },
+        "devWork": {
+          "title": "Dev · Travail et intégration continue",
+          "covers": "Tickets, journaux, consommation de jetons, choix de l’ordinateur et environnements."
+        },
+        "computers": {
+          "title": "Ordinateurs",
+          "covers": "Charge, sessions, accès, partage et mise en pause du travail."
         },
         "builds": {
           "title": "Dev : builds",

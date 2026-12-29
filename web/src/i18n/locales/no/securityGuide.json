@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "La et program starte kodeøkter",
     "text": [
-      "Et program med tillatelsen <strong>Styr kodearbeid</strong> kan starte T3 Code-økter på dine egne datamaskiner. Følg disse trinnene bare hvis programmet skal starte økter også med en Nessie-agents tillatelser."
+      "Et program med tillatelsen <strong>Administrer utviklingsarbeid og datamaskiner</strong> kan starte T3 Code-økter på dine egne datamaskiner. Følg disse trinnene bare hvis programmet skal starte økter også med en Nessie-agents tillatelser."
     ],
     "steps": [
       "Åpne programmet fra <strong>Programmer innlogget som deg</strong>.",

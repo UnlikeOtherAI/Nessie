@@ -23,6 +23,7 @@ server.stdout.on('data', (chunk) => { log += chunk })
 server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
+  { ids: ['tool-sections'], paths: { cs: '/cs/dokumentace/mcp', en: '/docs/mcp' } },
   { ids: ['manage-connections'], paths: { cs: '/cs/dokumentace/pripojeni', en: '/docs/connect' } },
   {
     ids: ['where-to-find-it', 'what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
@@ -88,6 +89,13 @@ try {
         }
         if (ids.includes('where-you-stay-in-control')) {
           await page.getByText(language === 'cs' ? 'Odpovědět v T3 Code' : 'Answer in T3 Code', { exact: true }).first().waitFor()
+        }
+        if (ids.includes('tool-sections')) {
+          for (const name of ['dev-work', 'computers']) {
+            const row = page.getByRole('row').filter({ has: page.getByText(name, { exact: true }) })
+            assert.match(await row.innerText(), /coding_sessions_read/)
+            assert.match(await row.innerText(), /coding_sessions_execute/)
+          }
         }
         if (ids.includes('manage-connections')) {
           const text = language === 'cs' ? 'Zeptejte se aplikace, které vývojové tikety'

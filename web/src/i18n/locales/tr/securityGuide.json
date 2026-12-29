@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Programların kodlama oturumu başlatmasına izin verin",
     "text": [
-      "<strong>Kodlama çalışmasını yönet</strong> izni olan bir program, kendi bilgisayarlarınızda T3 Code oturumları başlatabilir. Bu adımları yalnızca programınızın bir Nessie aracısının izinleriyle de oturum başlatması gerekiyorsa izleyin."
+      "<strong>Geliştirme çalışmalarını ve bilgisayarları yönet</strong> izni olan bir program, kendi bilgisayarlarınızda T3 Code oturumları başlatabilir. Bu adımları yalnızca programınızın bir Nessie aracısının izinleriyle de oturum başlatması gerekiyorsa izleyin."
     ],
     "steps": [
       "<strong>Sizin adınıza oturum açmış programlar</strong> bölümünden programı açın.",

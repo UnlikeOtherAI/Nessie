@@ -1,5 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import {
+  listFolderSyncComputers, listOriginatingExecutorWorkspaceReviews,
   devMachineSettings, endExecutorConversationLease, getExecutorAccessView, getExecutorForUser, getExecutorSharing,
   listExecutorHostSessions, listExecutorIndex, listExecutorSessionCatalog, listExecutorsForProject,
   listVisibleExecutors, readDevMachines, readExecutorMonitor, readExecutorSessionTranscript, readExecutorSessionView,
@@ -19,8 +20,12 @@ import {
 } from '@nessie/schemas'
 import { isOtherCodingSessionsEnabled } from '@nessie/team-admin'
 import { z } from 'zod'
-import { ExecutorAccessViewSchema, ExecutorRecordSchema } from '../../contracts/executors.js'
-import { FolderSyncStatusQuerySchema, FolderSyncStatusResponseSchema } from '../../contracts/executor-folder-sync.js'
+import {
+  ExecutorAccessViewSchema, ExecutorRecordSchema, OriginatingExecutorWorkspaceReviewRecordSchema,
+} from '../../contracts/executors.js'
+import {
+  FolderSyncComputersResponseSchema, FolderSyncStatusQuerySchema, FolderSyncStatusResponseSchema,
+} from '../../contracts/executor-folder-sync.js'
 import { pauseComputer } from '../../routes/dev-machines.js'
 import { hydrateDevMachines } from '../../routes/dev-machine-display.js'
 import { notifyExecutorLeaseChanges } from '../../routes/executor-leases.js'
@@ -40,7 +45,8 @@ const machine = { executorId: id }
 const missing = { error: 'EXECUTOR_NOT_FOUND' }
 const page = PaginationParamsSchema.shape
 const directory = z.object({
-  view: z.enum(['directory', 'dev_machines', 'attention', 'features', 'leases']).default('directory'),
+  view: z.enum(['directory', 'dev_machines', 'attention', 'features', 'leases', 'folder_sync', 'drafts'])
+    .default('directory'),
   ...ExecutorListQuerySchema.shape, ownership: z.enum(['mine', 'shared']).optional(),
   ...page, page: z.boolean().optional().describe('Request a cursor page even without filters.'),
   threadId: id.optional(),
@@ -53,7 +59,7 @@ const computer = z.object({
 const sessionList = z.object({
   source: z.enum(['t3', 'native', 'catalog']), executorId: id.optional(), ...page,
   catalogSource: ExecutorSessionSourceFilterSchema.optional(),
-  pageSource: NativeSessionSourceSchema.optional(),
+  pageSource: NativeSessionSourceSchema.optional().describe('Required with a catalog cursor. Use the page’s source.'),
 }).strict()
 const session = z.object({
   ...machine, sessionId: id, view: z.enum(['summary', 'transcript', 'shares']).default('summary'),
@@ -72,6 +78,11 @@ const update = z.discriminatedUnion('action', [
 async function listComputers({ deps, actor }: Call, input: Record<string, unknown>) {
   const { prisma, encryptionKeyRing } = deps
   const { view, projectId, ownership, threadId, page: paged, ...pagination } = directory.parse(input)
+  if (view === 'folder_sync')
+    return FolderSyncComputersResponseSchema.parse(await listFolderSyncComputers(prisma, actor))
+  if (view === 'drafts')
+    return OriginatingExecutorWorkspaceReviewRecordSchema.array().parse(
+      await listOriginatingExecutorWorkspaceReviews(prisma, encryptionKeyRing, actor))
   if (view === 'features') return DevFeaturesSchema.parse({ otherSessions: await isOtherCodingSessionsEnabled() })
   if (view === 'leases') {
     if (!threadId) return { error: 'A conversation threadId is required.' }
@@ -152,7 +163,11 @@ async function getComputer({ deps, actor }: Call, input: Record<string, unknown>
 async function listSessions({ deps, actor }: Call, input: Record<string, unknown>, context: McpToolContext) {
   const { source, executorId, catalogSource, pageSource, ...pagination } = sessionList.parse(input)
   const { prisma, encryptionKeyRing } = deps
+  if (source !== 'catalog' && (catalogSource || pageSource))
+    return { error: 'Use catalogSource and pageSource only with source catalog.' }
   if (source === 't3') {
+    if (Object.keys(pagination).length)
+      return { error: 'For paged T3 results use nessie_t3_session_list. Set state to all for finished sessions.' }
     const lists = await readT3SessionLists(prisma, encryptionKeyRing, actor, executorId)
     return T3SessionListsSchema.parse(await withT3OrganizeAccess(deps, actor, lists))
   }
@@ -160,6 +175,7 @@ async function listSessions({ deps, actor }: Call, input: Record<string, unknown
     const result = await listExecutorHostSessions(prisma, actor, executorId, pagination)
     return { data: ExecutorHostSessionListSchema.parse(result.data), meta: result.meta }
   }
+  if (pagination.direction) return { error: 'Use a pageSource and cursor to continue the catalog.' }
   const query = ExecutorSessionCatalogQuerySchema.safeParse({ executorId, source: catalogSource, pageSource,
     cursor: pagination.cursor, limit: pagination.limit })
   if (!query.success) return { error: 'INVALID_INPUT', issues: query.error.issues }
@@ -169,7 +185,7 @@ async function listSessions({ deps, actor }: Call, input: Record<string, unknown
   return ExecutorSessionCatalogSchema.parse(catalog)
 }
 
-async function getSession({ deps, actor }: Call, input: Record<string, unknown>) {
+async function getSession({ deps, actor }: Call, input: Record<string, unknown>, context: McpToolContext) {
   const { view, after, ...target } = session.parse(input)
   if (view === 'shares') return ExecutorSessionSharesSchema.parse(await readExecutorSessionShares(deps, actor, target))
   const { prisma, encryptionKeyRing } = deps
@@ -177,8 +193,10 @@ async function getSession({ deps, actor }: Call, input: Record<string, unknown>)
     const result = await readExecutorSessionTranscript(prisma, encryptionKeyRing, actor, target, after ?? 0)
     return ExecutorTranscriptPageSchema.parse(result)
   }
-  return ExecutorSessionViewResponseSchema.parse(
+  const summary = ExecutorSessionViewResponseSchema.parse(
     await readExecutorSessionView(prisma, encryptionKeyRing, actor, target))
+  const url = await context.teamUrl?.(`/admin/computers/${target.executorId}/sessions/${target.sessionId}`, null)
+  return url ? { ...summary, url } : summary
 }
 
 async function updateComputer({ deps, actor }: Call, input: Record<string, unknown>, context: McpToolContext) {
@@ -200,14 +218,21 @@ async function updateComputer({ deps, actor }: Call, input: Record<string, unkno
     }
     case 'dev_settings': {
       const result = await devMachineSettings(prisma, encryptionKeyRing, actor, executorId, body.settings)
-      return result ? DevMachineSettingsSchema.parse(result) : missing
+      if (!result) return missing
+      await status()
+      return DevMachineSettingsSchema.parse(result)
     }
     case 'pause':
-    case 'resume':
-      return pauseComputer({ ...deps, humanAuthority }, actor, executorId,
+    case 'resume': {
+      const result = await pauseComputer({ ...deps, humanAuthority }, actor, executorId,
         body.action === 'pause' ? { until: body.until } : null)
+      if (!('error' in result)) await status()
+      return result
+    }
     case 't3_sessions_toggle':
-      return await setT3SessionList(prisma, actor, executorId, body.enabled) ? { updated: true } : missing
+      if (!await setT3SessionList(prisma, actor, executorId, body.enabled)) return missing
+      await status()
+      return { updated: true }
     case 'sharing': {
       if (!uoaIdentityDirectory) return { error: 'ROSTER_UNAVAILABLE' }
       const prepared = await prepareExecutorAssignmentPeople({ prisma, uoaIdentityDirectory }, actor)
@@ -223,7 +248,8 @@ async function updateComputer({ deps, actor }: Call, input: Record<string, unkno
 export const computerTools: McpToolDefinition[] = [
   read({
     name: 'nessie_computers_list', title: 'List Nessie Computers',
-    description: 'Read the directory by project or page by cursor and ownership. Use threadId for your leases.',
+    description: 'Read the directory by project or page by cursor and ownership. For leases pass the Nessie '
+      + 'conversation threadId. Use drafts for your workspace reviews or folder_sync for sync and conflicts.',
     inputSchema: directory.shape, strictInput: true,
   }, listComputers),
   read({
@@ -233,7 +259,8 @@ export const computerTools: McpToolDefinition[] = [
   }, getComputer),
   read({
     name: 'nessie_computer_sessions_list', title: 'List sessions by source',
-    description: 'Read live T3 lists, page native sessions or filter the catalog by catalogSource and pageSource.',
+    description: 'Read live T3 lists without pagination. For native sessions use meta.nextCursor as cursor. '
+      + 'For catalog keep the filters and pass the chosen page’s source and nextCursor as pageSource and cursor.',
     inputSchema: sessionList.shape, strictInput: true,
   }, listSessions),
   read({

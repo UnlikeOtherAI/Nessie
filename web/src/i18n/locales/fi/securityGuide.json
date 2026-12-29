@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Anna ohjelman aloittaa koodaustyösessioita",
     "text": [
-      "Ohjelma, jolla on oikeus <strong>Hallitse koodaustyötä</strong>, voi aloittaa T3 Code -sessioita omilla tietokoneillasi. Noudata näitä ohjeita vain, jos ohjelman pitää aloittaa sessioita myös Nessie-agentin oikeuksilla."
+      "Ohjelma, jolla on oikeus <strong>Hallitse kehitystyötä ja tietokoneita</strong>, voi aloittaa T3 Code -sessioita omilla tietokoneillasi. Noudata näitä ohjeita vain, jos ohjelman pitää aloittaa sessioita myös Nessie-agentin oikeuksilla."
     ],
     "steps": [
       "Avaa ohjelma kohdasta <strong>Ohjelmat, joihin olet kirjautunut</strong>.",

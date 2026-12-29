@@ -393,8 +393,8 @@
         "agentsWrite": "Luo ja hallinnoi agenteja, mukaan lukien taidot, alagentit, kanavat, laukaisut ja työkalut. Muokkaa niiden agenttien <code>AGENTS.md</code>- ja <code>personality.md</code>-tiedostoja, joita sinulla on tällä hetkellä oikeus muokata. Julkaiseminen vaatii hyväksynnän.",
         "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
         "calendarWrite": "Muuta saatavuutta ja näkyvyyttä, ajoita kokouksia, joihin kutsutaan vieraita, luo, muokkaa tai poista Nessiessä säilytettävää kalentereja ja tapahtumia sekä suunnittele vuoroja ja ajomatkoja niihin osallistuville ihmisille.",
-        "codingSessionsRead": "Lue koodauskeskusteluja ja sallittuja tiedostoja yhdistetyiltä tietokoneilta, tarkastele Dev-malliasetuksia ja lue jälkipohjaisia kehitysretrojen yhteenvetoja.",
-        "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, päivitä Dev-malliasetuksia kun se on sallittua, pyydä tallennettuja tuonteja ja peru tuontioikeuksia. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historian lukemiseen tarvitaan oma lupansa.",
+        "codingSessionsRead": "Lue koodauskeskusteluja ja sallittuja tiedostoja yhdistetyiltä tietokoneilta, tarkastele Dev-malliasetuksia ja lue jälkipohjaisia kehitysretrojen yhteenvetoja. Kysy sovellukselta, mitkä kehitystehtävät odottavat, mitkä CI-tarkistukset epäonnistuivat tai kuinka kuormittunut tietokone on.",
+        "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, päivitä Dev-malliasetuksia kun se on sallittua, pyydä tallennettuja tuonteja ja peru tuontioikeuksia. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historian lukemiseen tarvitaan oma lupansa. Jos annat sovelluksen myös hallita kehitystyötä ja tietokoneita, se voi valita tehtävien suorituspaikan, keskeyttää työn, jakaa tietokoneita ja yhdistää tai poistaa T3-ympäristöjä. Yhdistäminen voi antaa tiimin agenteille käyttöoikeuden.",
         "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta. Esikatsele pankin CSV-tiedostoja, etsi vastaavia kuitteja ja lataa tallennettuja raportteja.",
         "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
         "mailRead": "Etsi ja lue live-postia postilaatikoista, jotka hyväksyt tai jotka tilin käyttöoikeusasetus tekee saataville.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agentit",
           "covers": "Agentit ja niiden asetukset, käyttöoikeudet, tietokoneet, taidot, muisti, huoneet, liipaisimet, aliagentit ja mallit."
+        },
+        "devWork": {
+          "title": "Dev · Työ ja CI",
+          "covers": "Tiketit, lokit, tokenien kulutus, tietokoneen valinta ja ympäristöt."
+        },
+        "computers": {
+          "title": "Tietokoneet",
+          "covers": "Kuormitus, istunnot, käyttöoikeudet, jakaminen ja työn keskeyttäminen."
         },
         "builds": {
           "title": "Dev: Rakennukset",

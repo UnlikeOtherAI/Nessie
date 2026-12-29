@@ -67,6 +67,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       context: { prisma, encryptionKeyRing: 'test', scopes, ...authority,
         actorContext: { actor: { actorType: 'user', actorId: userId, roles: ['member'] },
           actionContext: { requestId: randomUUID() }, tenant: { organizationId, teamId: selectedTeamId } },
+        getTask: async (id: string) => id === taskId && selectedTeamId === teamId ? { id } : null,
         taskVisibilityFor: async () => ({ teamId: selectedTeamId, actorUserId: userId, accessibleProjectIds }),
       } as unknown as McpToolContext,
     }) })
@@ -189,6 +190,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(work.items[0].taskId, taskId)
     const detailViaMcp = await paired('nessie_dev_work_get', { taskId, includeBuilds: false })
     assert.equal(detailViaMcp.stage, read.stage)
+    assert.deepEqual(detailViaMcp.placement, { pinnedMachineId: null, platform: null })
     assert.deepEqual(detailViaMcp.usage, counted.json().data.usage)
     assert.equal(row?.inputTokens, 5_000_000_000)
     assert.equal(row?.cacheWriteTokens, null)

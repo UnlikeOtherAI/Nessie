@@ -393,8 +393,8 @@
         "agentsWrite": "Cruthaigh agus bainistigh gníomhairí, lena n-áirítear scileanna, fho-ghníomhairí, chainéil, treisrithe agus uirlisí. Cuir <code>AGENTS.md</code> agus <code>personality.md</code> in eagar do ghníomhairí a bhfuil cead agat iad a chur in eagar faoi láthair. Teastaíonn formheas le haghaidh foilsithe.",
         "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
         "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie, agus pleanáil seiftí agus turais do na daoine atá orthu.",
-        "codingSessionsRead": "Léigh comhráite códála agus comhaid cheadaithe ar ríomhairí nasctha, scrúdaigh sainroghanna samhla Dev, agus léigh achoimrí athbhreithnithe siarghabhálaigh innealtóireachta bunaithe ar rianta.",
-        "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, nuashonraigh sainroghanna samhla Dev nuair a cheadaítear é, iarr iompórtálacha coinnithe agus cealaigh deontais iompórtála. Is féidir le hobair chódála comhaid a athrú nó orduithe a rith. Teastaíonn cead ar leith chun stair a léamh.",
+        "codingSessionsRead": "Léigh comhráite códála agus comhaid cheadaithe ar ríomhairí nasctha, scrúdaigh sainroghanna samhla Dev, agus léigh achoimrí athbhreithnithe siarghabhálaigh innealtóireachta bunaithe ar rianta. Fiafraigh den aip cé na ticéid forbartha atá ag fanacht, cé na seiceálacha CI ar theip orthu nó cé chomh gnóthach atá ríomhaire.",
+        "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, nuashonraigh sainroghanna samhla Dev nuair a cheadaítear é, iarr iompórtálacha coinnithe agus cealaigh deontais iompórtála. Is féidir le hobair chódála comhaid a athrú nó orduithe a rith. Teastaíonn cead ar leith chun stair a léamh. Má ligeann tú di obair forbartha agus ríomhairí a bhainistiú freisin, féadfaidh sí áit rite na dticéad a roghnú, obair a chur ar sos, ríomhairí a roinnt agus timpeallachtaí T3 a nascadh nó a bhaint. D’fhéadfadh an nasc rochtain a thabhairt do ghníomhairí na foirne.",
         "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin. Réamhamharc ar CSVanna bainc, aimsigh admhálacha meaitseála agus íoslódáil tuairiscí sábháilte.",
         "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
         "mailRead": "Cuardaigh agus léam ríomhphoist bheo i mboscaí poist a cheadaí tú nó a bhíonn ar fáil ag an socrú rochtana cuntais.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Gníomhairí",
           "covers": "Gníomhairí agus a socruithe, a rochtain, ríomhairí, scileanna, cuimhne, seomraí, triggers, fo-ghníomhairí agus teimpléid."
+        },
+        "devWork": {
+          "title": "Dev · Obair agus CI",
+          "covers": "Ticéid, logaí, úsáid comharthaí, roghnú ríomhaire agus timpeallachtaí."
+        },
+        "computers": {
+          "title": "Ríomhairí",
+          "covers": "Ualach, seisiúin, rochtain, comhroinnt agus obair a chur ar sos."
         },
         "builds": {
           "title": "Dev: Tógálacha",

@@ -393,8 +393,8 @@
         "agentsWrite": "Býr til og sýslir umboðsmenn, þar með talin færni, undirumboðsmenn, rafrásir, virkjarar og verkfæri. Breyttu <code>AGENTS.md</code> og <code>personality.md</code> hjá fulltrúum sem þú hefur heimild til að breyta núna. Útgáfa krefst samþykktar.",
         "calendarRead": "Dagatal teymisins eins og hver manneskja sýnir það, hvenær fólk er laust saman, og þinn eigin vinnutími og frí",
         "calendarWrite": "Breyta tiltækni og sýnileika, skipuleggja fundi sem bjóða gestum vel komið, búa til, breyta eða eyða dagatali og viðburðum geymdum í Nessie, og skipuleggja vaktir og akstur fyrir fólkið í þeim.",
-        "codingSessionsRead": "Lesa forritunarsamtöl og leyfðar skrár á tengdum tölvum, skoða líkanastillingar í Dev og lesa samantektir verkfræðiendurlita sem byggja á keyrsluferlum.",
-        "codingSessionsExecute": "Ræsa og stýra forritunarvinnu, uppfæra líkanastillingar í Dev þar sem leyft er, óska eftir varðveittum innflutningi og afturkalla innflutningsleyfi. Forritunarvinna getur breytt skrám eða keyrt skipanir. Að lesa sögu krefst sinnar eigin heimildar.",
+        "codingSessionsRead": "Lesa forritunarsamtöl og leyfðar skrár á tengdum tölvum, skoða líkanastillingar í Dev og lesa samantektir verkfræðiendurlita sem byggja á keyrsluferlum. Spyrðu forritið hvaða þróunarverk bíða, hvaða CI-prófanir mistókust eða hversu mikið álag er á tölvu.",
+        "codingSessionsExecute": "Ræsa og stýra forritunarvinnu, uppfæra líkanastillingar í Dev þar sem leyft er, óska eftir varðveittum innflutningi og afturkalla innflutningsleyfi. Forritunarvinna getur breytt skrám eða keyrt skipanir. Að lesa sögu krefst sinnar eigin heimildar. Ef þú leyfir því líka að stjórna þróunarvinnu og tölvum getur það valið hvar verk eru keyrð, gert hlé á vinnu, deilt tölvum og tengt eða fjarlægt T3-umhverfi. Tenging getur veitt aðstoðarfólki teymisins aðgang.",
         "financeRead": "Ler fjármálaskrár, skýrslur og forsýnir á gjaldmiðlabreytingum valds teymis innan þinna heimilda. Viðurlýsingar viðskiptavina krefja einnig Lesa viðskiptavini. Forskoðaðu CSV-skrár frá banka, finndu samsvarandi kvittanir og sæktu vistaðar skýrslur.",
         "financeWrite": "Undirbýr fjármálaskrár og vistar skýrslustillinga, útflyttinga og drög að reikningum. Einstaklingur flytur enn inn yfirlit og samþykkir fjárhagsáætlanir.",
         "mailRead": "Leitaðu og lesdu póst í rauntíma í póstkössum sem þú samþykkir eða sem aðgangsstillingin gerir aðgengilega.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Umboðsmenn",
           "covers": "Umboðsmenn og stillingar þeirra, aðgangur, tölvur, færni, minni, rými, kveikjur, undirumboðsmenn og sniðmát."
+        },
+        "devWork": {
+          "title": "Dev · Vinna og CI",
+          "covers": "Verkbeiðnir, annálar, notkun tóka, val á tölvu og umhverfi."
+        },
+        "computers": {
+          "title": "Tölvur",
+          "covers": "Álag, lotur, aðgangur, samnýting og hlé á vinnu."
         },
         "builds": {
           "title": "Dev: Smíðar",

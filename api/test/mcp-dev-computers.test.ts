@@ -3,6 +3,8 @@ import test from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { channelInTeamWhere } from '@nessie/db'
+import { launchLocalApps, leaseTestPrisma, seedLeaseWorld } from '../../packages/executor-manage/test/lease-fixture.js'
+import { computerTools } from '../src/mcp/tools/computers.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { fixture, HOME, ORG, OTHER, PROJECT, USER } from './mcp-team-admission-fixture.js'
@@ -38,6 +40,10 @@ test('Dev and Computers require live Dev access, with separate read, write and d
   ]) {
     const result = await run('write', 'nessie_computer_update', { executorId: PROJECT, ...args })
     assert.equal(result.runner, 'nessie_tool_run_delete')
+  }
+  for (const view of ['drafts', 'folder_sync']) {
+    const result = await run('read', 'nessie_computers_list', { view })
+    assert.equal(result.scope, 'coding_sessions_read')
   }
   const remove = { action: 'delete', environmentId: PROJECT }
   const name = 'nessie_dev_environment_write'
@@ -78,6 +84,8 @@ test('Dev tools read through the selected team and stop before inaccessible tick
     const reply = await client.callTool({ name, arguments: args })
     return JSON.parse((reply.content as { text: string }[])[0]!.text)
   }
+  const t3Page = await call('nessie_computer_sessions_list', { source: 't3', cursor: 'next' })
+  assert.match(t3Page.error, /nessie_t3_session_list/)
   assert.deepEqual(await call('nessie_computers_list', { view: 'leases', threadId: HOME }), [])
   assert.deepEqual((seen[0] as { thread: unknown }).thread,
     { channel: { is: channelInTeamWhere(OTHER, USER) } })
@@ -90,4 +98,22 @@ test('Dev tools read through the selected team and stop before inaccessible tick
     { executorId: HOME, action: 'resume', enabled: true })).error, 'INVALID_INPUT')
   assert.equal((await call('nessie_dev_environment_write',
     { action: 'update', environmentId: HOME })).error, 'INVALID_INPUT')
+})
+
+test('only the holder can end a lease through MCP in its team', { skip: !process.env.DATABASE_URL }, async () => {
+  const prisma = leaseTestPrisma()
+  try {
+    const world = await seedLeaseWorld(prisma)
+    try {
+      const { lease } = await launchLocalApps(world)
+      const end = computerTools.find(tool => tool.name === 'nessie_computer_lease_end')!
+      const call = (actorContext: typeof world.holderContext) => end.run({
+        actorContext, scopes: ['coding_sessions_execute'], prisma, personDisplays: {}, taskVisibilityFor: async () => ({}),
+      } as unknown as McpToolContext, { leaseId: lease.id })
+      const holder = world.holderContext
+      assert.ok('error' in (await call(world.adminContext) as object))
+      assert.ok('error' in (await call({ ...holder, tenant: { ...holder.tenant, teamId: OTHER } }) as object))
+      assert.deepEqual(await call(holder), { ended: true, leaseId: lease.id })
+    } finally { await world.cleanup() }
+  } finally { await prisma.$disconnect() }
 })

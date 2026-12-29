@@ -393,8 +393,8 @@
         "agentsWrite": "Tworzenie i zarządzanie agentami, w tym umiejętnościami, sub-agentami, kanałami, wyzwalaczami i narzędziami. Edycja plików <code>AGENTS.md</code> i <code>personality.md</code> agentów, których możesz obecnie edytować. Opublikowanie wymaga zatwierdzenia.",
         "calendarRead": "Kalendarza zespołu w zakresie, jaki każda osoba udostępnia, terminów, w których wszyscy są wolni razem, oraz twoich godzin pracy i nieobecności",
         "calendarWrite": "Zmiana dostępności i widoczności, planowanie spotkań z zapraszaniem gości, tworzenie, edytowanie lub usuwanie kalendarzy i wydarzeń przechowywanych w Nessie oraz planowanie zmian i dojazdów dla osób, które w nich uczestniczą.",
-        "codingSessionsRead": "Odczytywanie rozmów programistycznych i dozwolonych plików na podłączonych komputerach, przeglądanie preferencji modeli w Dev oraz odczytywanie podsumowań retrospekcji inżynierskich opartych na śladach.",
-        "codingSessionsExecute": "Uruchamianie i kontrolowanie prac programistycznych, aktualizowanie preferencji modeli w Dev tam, gdzie jest to dozwolone, żądanie zachowanych importów i cofanie uprawnień do importu. Prace programistyczne mogą zmieniać pliki lub uruchamiać polecenia. Odczytywanie historii wymaga osobnego uprawnienia.",
+        "codingSessionsRead": "Odczytywanie rozmów programistycznych i dozwolonych plików na podłączonych komputerach, przeglądanie preferencji modeli w Dev oraz odczytywanie podsumowań retrospekcji inżynierskich opartych na śladach. Zapytaj aplikację, które zgłoszenia programistyczne czekają, które kontrole CI się nie powiodły lub jak obciążony jest komputer.",
+        "codingSessionsExecute": "Uruchamianie i kontrolowanie prac programistycznych, aktualizowanie preferencji modeli w Dev tam, gdzie jest to dozwolone, żądanie zachowanych importów i cofanie uprawnień do importu. Prace programistyczne mogą zmieniać pliki lub uruchamiać polecenia. Odczytywanie historii wymaga osobnego uprawnienia. Jeśli pozwolisz jej też zarządzać pracą i komputerami, może wybierać komputery dla zgłoszeń, wstrzymywać pracę, udostępniać komputery oraz podłączać i usuwać środowiska T3. Podłączenie może dać dostęp agentom zespołu.",
         "financeRead": "Odczytywanie rekordów finansowych, raportów i podglądów przeliczeń walut wybranego zespołu w ramach Twoich uprawnień. Szczegóły klientów wymagają również uprawnienia Odczytywanie klientów. Wyświetlanie podglądu bankowych plików CSV, wyszukiwanie pasujących paragonów i pobieranie zapisanych raportów.",
         "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
         "mailRead": "Wyszukuj i odczytuj wiadomości e-mail w czasie rzeczywistym w skrzynkach odbiorczych, które zatwierdzisz lub które udostępni ustawienie dostępu do konta.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agenci",
           "covers": "Agenci i ich ustawienia, dostęp, komputery, umiejętności, pamięć, pokoje, wyzwalacze, podagenci i szablony."
+        },
+        "devWork": {
+          "title": "Dev · Praca i CI",
+          "covers": "Zgłoszenia, dzienniki, zużycie tokenów, wybór komputera i środowiska."
+        },
+        "computers": {
+          "title": "Komputery",
+          "covers": "Obciążenie, sesje, dostęp, udostępnianie i wstrzymywanie pracy."
         },
         "builds": {
           "title": "Dev: budowanie",

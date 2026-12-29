@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Lascia che un programma avvii sessioni di programmazione",
     "text": [
-      "Un programma con il permesso <strong>Controllare i lavori di programmazione</strong> può avviare sessioni T3 Code sui tuoi computer. Segui questi passaggi solo se il tuo programma deve avviare sessioni anche con i permessi di un agente Nessie."
+      "Un programma con il permesso <strong>Gestire sviluppo e computer</strong> può avviare sessioni T3 Code sui tuoi computer. Segui questi passaggi solo se il tuo programma deve avviare sessioni anche con i permessi di un agente Nessie."
     ],
     "steps": [
       "Apri il programma da <strong>Programmi connessi come te</strong>.",

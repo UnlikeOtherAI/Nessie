@@ -393,8 +393,8 @@
         "agentsWrite": "Krijoni dhe menaxhoni agjentë, përfshirë aftësitë, nën-agjentët, kanalet, nxitësit dhe mjetet. Redaktoni <code>AGENTS.md</code> dhe <code>personality.md</code> për agjentët që keni aktualisht leje të redaktoni. Publikimi kërkon miratim.",
         "calendarRead": "Kalendari i ekipit tuaj sa shihet nga secili person, kur njerëzit janë të lirë bashkë, dhe orari juaj i punës dhe mungesat",
         "calendarWrite": "Ndrysho disponueshmërinë dhe dukshmërinë, planifiko takime që ftojnë mysafirë, krijo, përpuno ose fshi kalendari dhe ngjarje të ruajtura në Nessie, si dhe planifiko turnet dhe udhëtimet për personat e përfshirë në to.",
-        "codingSessionsRead": "Lexo bisedat e kodimit dhe skedarët e lejuar në kompjuterët e lidhur, shqyrto preferencat e modeleve në Zhvillim dhe lexo përmbledhjet e retrospektivave inxhinierike të mbështetura në gjurmë.",
-        "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, përditëso preferencat e modeleve në Zhvillim aty ku lejohet, kërko importe të ruajtura dhe revoko lejimet e importit. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë.",
+        "codingSessionsRead": "Lexo bisedat e kodimit dhe skedarët e lejuar në kompjuterët e lidhur, shqyrto preferencat e modeleve në Zhvillim dhe lexo përmbledhjet e retrospektivave inxhinierike të mbështetura në gjurmë. Pyeteni aplikacionin se cilat detyra zhvillimi po presin, cilat kontrolle CI dështuan ose sa i ngarkuar është një kompjuter.",
+        "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, përditëso preferencat e modeleve në Zhvillim aty ku lejohet, kërko importe të ruajtura dhe revoko lejimet e importit. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë. Nëse e lejoni të menaxhojë edhe zhvillimin dhe kompjuterët, mund të zgjedhë ku të kryhen detyrat, të pezullojë punën, të ndajë kompjuterët dhe të lidhë ose heqë mjedise T3. Lidhja mund t’u japë qasje agjentëve të ekipit.",
         "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve. Parashikoni skedarët CSV të bankës, gjeni faturat përkatëse dhe shkarkoni raportet e ruajtura.",
         "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Një person ende importon extract-et dhe miraton veprimet financiare.",
         "mailRead": "Kërkoni dhe lexoni email-e në kohë reale në kutitë e postës që ju miratoni ose ato që cilësimi i qasjes në llogari i bën të disponueshme.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agjentët",
           "covers": "Agjentët dhe cilësimet e tyre, qasja, kompjuterët, aftësitë, kujtesa, dhomat, trigerat, nën-agjentët dhe shabllonet."
+        },
+        "devWork": {
+          "title": "Dev · Puna dhe CI",
+          "covers": "Kërkesat, regjistrat, përdorimi i tokenëve, zgjedhja e kompjuterit dhe mjediset."
+        },
+        "computers": {
+          "title": "Kompjuterët",
+          "covers": "Ngarkesa, sesionet, qasja, ndarja me të tjerët dhe pezullimi i punës."
         },
         "builds": {
           "title": "Dev: Ndërtimet",

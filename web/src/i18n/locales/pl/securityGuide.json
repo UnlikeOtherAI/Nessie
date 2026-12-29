@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Pozwól programowi uruchamiać sesje kodowania",
     "text": [
-      "Program z uprawnieniem <strong>Kontroluj pracę kodową</strong> może uruchamiać sesje T3 Code na Twoich komputerach. Wykonaj te kroki tylko wtedy, gdy Twój program ma też uruchamiać sesje z uprawnieniami agenta Nessie."
+      "Program z uprawnieniem <strong>Zarządzanie pracami programistycznymi i komputerami</strong> może uruchamiać sesje T3 Code na Twoich komputerach. Wykonaj te kroki tylko wtedy, gdy Twój program ma też uruchamiać sesje z uprawnieniami agenta Nessie."
     ],
     "steps": [
       "Otwórz program z <strong>Programy zalogowane na Twoje konto</strong>.",

@@ -917,6 +917,7 @@ export const API_COMPONENTS = [
       'api/src/mcp/tools/board-write-failure.ts',
       'api/src/mcp/tools/finance.ts',
       'infrastructure/docker/web-nginx.conf',
+      'infrastructure/compose/docker-compose.prod.yml',
       'infrastructure/mcp-listings/',
     ],
     docsFixtures: [],

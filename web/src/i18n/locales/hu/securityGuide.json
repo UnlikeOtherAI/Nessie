@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Programok kezdeményezhetnek kódolási munkameneteket",
     "text": [
-      "Egy program, amelynek van <strong>Kódolási munka vezérlése</strong> engedélye, saját számítógépein indíthat T3 Code-munkameneteket. Csak akkor kövesse ezeket a lépéseket, ha a programnak a Nessie-ügynök engedélyeivel is munkameneteket kell indítania."
+      "Egy program, amelynek van <strong>Fejlesztési munka és számítógépek kezelése</strong> engedélye, saját számítógépein indíthat T3 Code-munkameneteket. Csak akkor kövesse ezeket a lépéseket, ha a programnak a Nessie-ügynök engedélyeivel is munkameneteket kell indítania."
     ],
     "steps": [
       "Nyissa meg a programot a <strong>Az Ön nevében bejelentkezett programok</strong> részből.",
