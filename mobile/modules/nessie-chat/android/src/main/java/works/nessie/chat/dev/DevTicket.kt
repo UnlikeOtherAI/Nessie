@@ -151,13 +151,16 @@ private fun DevTicketUsage(session: PageSession, usage: JSONObject) {
             NessieText(session.dev("ticket.usage.nessie.description"), role = NessieTextRole.Caption)
             agentRows.forEach { row ->
                 val billing = session.devWord("ticket.usage.nessie.billing", row.text("billing"))
+                val inp = amount(row, "inputTokens", false)
+                val cached = amount(row, "cacheReadTokens", false)
+                val out = amount(row, "outputTokens", false)
                 NessieListRow(
                     row.text("model").ifBlank { session.dev("ticket.usage.unknownModel") },
                     subtitle = devDetails(billing, row.text("provider"),
                         session.dev("ticket.usage.nessie.calls", "amount" to row.optInt("calls"))) + "\n" +
-                        devDetails(session.dev("ticket.usage.line.input", "amount" to amount(row, "inputTokens", false)),
-                            session.dev("ticket.usage.line.cached", "amount" to amount(row, "cacheReadTokens", false)),
-                            session.dev("ticket.usage.line.output", "amount" to amount(row, "outputTokens", false))),
+                        devDetails(session.dev("ticket.usage.line.input", "amount" to inp),
+                            session.dev("ticket.usage.line.cached", "amount" to cached),
+                            session.dev("ticket.usage.line.output", "amount" to out)),
                     titleLines = 3, subtitleLines = 6)
             }
         }

@@ -118,12 +118,23 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
   if (report) {
     for (const environment of environments.filter(row => row.remoteEnvironmentId === report.environmentId)) {
       if (!await proven(environment)) continue
+      const matched: Array<{
+        thread: {
+          id: string; organizationId: string; teamId: string; projectId: string; taskId: string; environmentId: string
+        }
+        runs: T3RunUsage[]
+        childThreads: T3ThreadUsageReport['threads'][number]['childThreads']
+      }> = []
       for (const { threadId, runs, childThreads } of report.threads) {
         const thread = await tx.devUsageThread.findFirst({
           select: { id: true, organizationId: true, teamId: true, projectId: true, taskId: true, environmentId: true },
           where: { environmentId: environment.id, threadId, requestedAt: { not: null } },
         })
-        if (!thread) continue
+        if (thread) matched.push({ thread, runs, childThreads })
+      }
+      // Lock tickets in canonical taskId order so concurrent heartbeats cannot deadlock on advisory locks.
+      matched.sort((a, b) => a.thread.taskId.localeCompare(b.thread.taskId))
+      for (const { thread, runs, childThreads } of matched) {
         let added = false
         for (const run of runs) added = (await recordRun(tx, thread, run, observedAt))[0]?.added || added
         if (childThreads?.length) await trackDiscoveredChildren(tx, thread, childThreads)
@@ -236,14 +247,14 @@ export const readDevTicketUsage = async (db: Db, ticket: {
           e.model,
           COUNT(*)::int AS calls,
           -- Normalize to inclusive input (uncached + cache reads + cache writes) to match coding harness totals.
+          -- Nessie connectors omit zero cache counts (stored as NULL), so plain SUM preserves reported cache totals
+          -- while returning NULL only when no call in the group reported cache counters.
           CASE WHEN COUNT(e.input_tokens) = 0 THEN NULL
             ELSE SUM(COALESCE(e.input_tokens, 0)
               + COALESCE(e.cache_read_tokens, e.cached_input_tokens, 0)
               + COALESCE(e.cache_write_tokens, 0))::bigint END AS "inputTokens",
-          CASE WHEN BOOL_OR(COALESCE(e.cache_read_tokens, e.cached_input_tokens) IS NULL) THEN NULL
-            ELSE SUM(COALESCE(e.cache_read_tokens, e.cached_input_tokens))::bigint END AS "cacheReadTokens",
-          CASE WHEN BOOL_OR(e.cache_write_tokens IS NULL) THEN NULL
-            ELSE SUM(e.cache_write_tokens)::bigint END AS "cacheWriteTokens",
+          SUM(COALESCE(e.cache_read_tokens, e.cached_input_tokens))::bigint AS "cacheReadTokens",
+          SUM(e.cache_write_tokens)::bigint AS "cacheWriteTokens",
           CASE WHEN COUNT(e.output_tokens) = 0 THEN NULL
             ELSE SUM(e.output_tokens)::bigint END AS "outputTokens"
         FROM token_ledger_events e

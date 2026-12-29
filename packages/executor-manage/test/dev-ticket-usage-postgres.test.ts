@@ -201,21 +201,33 @@ dbTest('an active thread is read every five minutes and a quiet one once a day',
 
 dbTest('tracks provider driver, discovers same-team delegated child threads, and separates billed Nessie agent usage', async () => {
   const f = await seed()
+  let peerInstanceId: string | null = null
+  let otherTeamId: string | null = null
   try {
     await f.link('writer')
     const peerEnvRemote = randomUUID()
+    const peerInstance = await f.db.mcpServerInstance.create({ data: {
+      organizationId: f.ticket.organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user',
+      scopeId: f.world.adminId, installedBy: f.world.adminId, accountLabel: randomUUID(), lifecycleState: 'active',
+      transportConfig: { transport: 'http', url: `https://peer-${randomUUID()}.t3coderelay.com/mcp` },
+    } })
+    peerInstanceId = peerInstance.id
+    const otherTeam = await f.db.team.create({ data: {
+      organizationId: f.ticket.organizationId, name: `other-${randomUUID().slice(0, 8)}`,
+    } })
+    otherTeamId = otherTeam.id
     // Unpolled env with the same remoteEnvironmentId must be skipped in favour of the polled one.
     await f.db.devEnvironment.create({ data: {
       organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, remoteEnvironmentId: peerEnvRemote,
     } })
     const peerEnv = await f.db.devEnvironment.create({ data: {
       organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, remoteEnvironmentId: peerEnvRemote,
-      instanceId: randomUUID(), machineId: randomUUID(),
+      instanceId: peerInstance.id, machineId: f.world.executorId,
     } })
     const otherTeamEnvRemote = randomUUID()
     await f.db.devEnvironment.create({ data: {
-      organizationId: f.ticket.organizationId, teamId: randomUUID(), remoteEnvironmentId: otherTeamEnvRemote,
-      instanceId: randomUUID(), machineId: randomUUID(),
+      organizationId: f.ticket.organizationId, teamId: otherTeam.id, remoteEnvironmentId: otherTeamEnvRemote,
+      instanceId: peerInstance.id, machineId: f.world.executorId,
     } })
     await f.beat(f.now)
     // Writer reports runs with provider driver + local, same-team remote, and cross-team remote children.
@@ -250,7 +262,7 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
       run('c1', 1, { provider: 'antigravity', models: ['gemini-neon'], effort: 'medium',
         inputTokens: 500, cacheReadTokens: 300, cacheWriteTokens: 0, outputTokens: 25 }),
     ]))
-    // Seed Nessie agent token_ledger_events: direct work thread + delegated specialist run + task-scoped event.
+    // Seed Nessie agent token_ledger_events: direct work thread + cold miss + delegated specialist + task-scoped event.
     const channel = await f.db.channel.create({ data: {
       organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, label: `ch-${randomUUID().slice(0, 8)}`,
     } })
@@ -272,6 +284,13 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
         projectId: f.ticket.projectId, threadId: workThread.id, runId: rootRun.id, actorId: f.world.agentId,
         requestId: randomUUID(), provider: 'anthropic', model: 'claude-sonnet-4-5', operationType: 'chat',
         billingSource: 'ledger', inputTokens: 1200, cacheReadTokens: 900, cacheWriteTokens: 100, outputTokens: 80,
+      },
+      // Cold first call with omitted (null) cache counts must not erase the group's reported 900 cache reads.
+      {
+        occurredAt: f.now, organizationId: f.ticket.organizationId, teamId: f.ticket.teamId,
+        projectId: f.ticket.projectId, threadId: workThread.id, runId: rootRun.id, actorId: f.world.agentId,
+        requestId: randomUUID(), provider: 'anthropic', model: 'claude-sonnet-4-5', operationType: 'chat',
+        billingSource: 'ledger', inputTokens: 300, outputTokens: 20,
       },
       {
         occurredAt: f.now, organizationId: f.ticket.organizationId, teamId: f.ticket.teamId,
@@ -299,8 +318,8 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
       ['helper', 'antigravity', ['gemini-neon'], 500],
     ])
     assert.deepEqual(usage.agentRows, [
-      { billing: 'billed', provider: 'anthropic', model: 'claude-sonnet-4-5', calls: 1,
-        inputTokens: 2200, cacheReadTokens: 900, cacheWriteTokens: 100, outputTokens: 80 },
+      { billing: 'billed', provider: 'anthropic', model: 'claude-sonnet-4-5', calls: 2,
+        inputTokens: 2500, cacheReadTokens: 900, cacheWriteTokens: 100, outputTokens: 100 },
       { billing: 'billed', provider: 'google', model: 'gemini-2.5-pro', calls: 1,
         inputTokens: 600, cacheReadTokens: 100, cacheWriteTokens: 0, outputTokens: 50 },
       { billing: 'local', provider: 'openai-compatible', model: 'cli:codex', calls: 1,
@@ -308,7 +327,12 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
       { billing: 'subscription', provider: 'openai', model: 'gpt-5', calls: 1,
         inputTokens: 600, cacheReadTokens: 200, cacheWriteTokens: null, outputTokens: 40 },
     ])
-  } finally { await f.cleanup() }
+  } finally {
+    await f.db.devEnvironment.deleteMany({ where: { organizationId: f.ticket.organizationId } })
+    if (peerInstanceId) await f.db.mcpServerInstance.deleteMany({ where: { id: peerInstanceId } })
+    if (otherTeamId) await f.db.team.deleteMany({ where: { id: otherTeamId } })
+    await f.cleanup()
+  }
 })
 
 dbTest('signed ticket hints need a current registered writer even when usage is tracked', async () => {
