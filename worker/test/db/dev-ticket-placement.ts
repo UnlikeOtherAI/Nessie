@@ -113,7 +113,10 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
     assert.equal(compare(usage, at.getTime() - 5_001), 'accept')
     assert.equal(compare({ ...usage, allowances: [...allowances, allowances[0]!] }), 'prefer')
     assert.equal(compare({ ...usage, allowances: [reading('codex', 20), reading('second', 20)] }), 'accept')
-    assert.equal(compare({ ...usage, allowances: [reading('codex', 8), reading('second', 90, 1)] }), 'accept')
+    // Different plan tiers (e.g. 200 vs 500) still balance by remaining percentage.
+    assert.equal(compare({ ...usage, allowances: [reading('codex', 8), reading('second', 90, 1)] }), 'prefer')
+    assert.equal(compare({ ...usage, allowances: [reading('codex', 57, 0), reading('second', 78, 1)] }), 'prefer')
+    assert.equal(compare({ ...usage, allowances: [reading('codex', 78, 1), reading('second', 57, 0)] }), 'accept')
     const pinned = { ...input.modelSelection, pinAccount: true as const }
     assert.equal((await plan({ modelSelection: pinned })).checked.modelSelection.instanceId, 'codex')
     await assert.rejects(plan({ modelSelection: pinned, alternatives: [alternate] }), /pinned account/)

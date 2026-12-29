@@ -94,16 +94,118 @@ export function placementReading(usage: AccountReadings, driver: string, instanc
 
 export const monitorProvider = (driver: string) => driver === 'claudeAgent' ? 'claude' : driver
 
-export function exhausted(driver: string, source: string | undefined, readings: DevAllowanceObservation[],
-  all = readings, now = Date.now()) {
+export const ACCOUNT_BALANCE_MARGIN_PP = 5
+
+export type EffectiveAllowance = {
+  remainingPercent: number
+  shared: string
+}
+
+const isFreshReading = (row: DevAllowanceObservation, now: number) => {
+  const age = now - Date.parse(row.checkedAt)
+  return age >= -5_000 && age <= 300_000 && !row.subscriptionsIncomplete && row.remainingPercent !== null
+}
+
+const sharedFloor = (row: DevAllowanceObservation, provider: string, all: readonly DevAllowanceObservation[], now: number) => {
+  const base = row.remainingPercent!
+  if (row.shared === 'unknown') return base
+  const peers = all.filter(other => other.provider === provider && other.shared === row.shared && isFreshReading(other, now))
+  return Math.min(base, ...peers.map(other => other.remainingPercent!))
+}
+
+export function monitorAllowance(
+  driver: string,
+  instance: string,
+  readings: readonly DevAllowanceObservation[],
+  sources?: TicketWorkspace['quotaSources'],
+  all: readonly DevAllowanceObservation[] = readings,
+  now = Date.now(),
+  singleInstanceOnHost = false,
+): EffectiveAllowance | undefined {
+  const provider = monitorProvider(driver)
+  const mapped = sources?.[instance]
+  const source = mapped ?? instance
+  const exact = readings.filter(row => row.provider === provider && row.sourceKey === source)
+  if (exact.length === 1) {
+    const row = exact[0]!
+    return isFreshReading(row, now)
+      ? { remainingPercent: sharedFloor(row, provider, all, now), shared: row.shared }
+      : undefined
+  }
+  if (exact.length > 1 || mapped || !singleInstanceOnHost) return undefined
+  if (readings.some(row => row.subscriptionsIncomplete)) return undefined
+  const byProvider = readings.filter(row => row.provider === provider)
+  if (!byProvider.length || !byProvider.every(row => isFreshReading(row, now))) return undefined
+  const sharedKeys = new Set(byProvider.map(row => row.shared))
+  if (byProvider.length > 1 && (sharedKeys.has('unknown') || sharedKeys.size !== 1)) return undefined
+  return {
+    remainingPercent: Math.min(...byProvider.map(row => sharedFloor(row, provider, all, now))),
+    shared: byProvider[0]!.shared,
+  }
+}
+
+export function effectiveAllowance(
+  driver: string,
+  instance: string,
+  usage: AccountReadings,
+  sources?: TicketWorkspace['quotaSources'],
+  all: readonly DevAllowanceObservation[] = usage.readings,
+  now = Date.now(),
+  singleInstanceOnHost = false,
+): EffectiveAllowance | undefined {
+  if (exhausted(driver, sources?.[instance] ?? instance, usage.readings, all, now)) {
+    return { remainingPercent: 0, shared: 'exhausted' }
+  }
+  const t3 = placementReading(usage, driver, instance, now)
+  const monitor = monitorAllowance(driver, instance, usage.readings, sources, all, now, singleInstanceOnHost)
+  if (t3) {
+    if (t3.remainingPercent === 0 || monitor?.remainingPercent === 0) {
+      return { remainingPercent: 0, shared: monitor?.shared ?? 'unknown' }
+    }
+    const remainingPercent = monitor ? Math.min(t3.remainingPercent, monitor.remainingPercent) : t3.remainingPercent
+    return { remainingPercent, shared: monitor?.shared ?? 'unknown' }
+  }
+  return monitor
+}
+
+export function bestHostAllowance(
+  driver: string,
+  usage: AccountReadings,
+  all: readonly DevAllowanceObservation[] = usage.readings,
+  now = Date.now(),
+): EffectiveAllowance | undefined {
+  const monitor = monitorAllowance(driver, driver, usage.readings, undefined, all, now, true)
+  if (monitor) return monitor
+  let best: EffectiveAllowance | undefined
+  for (const row of usage.allowances) {
+    const age = now - Date.parse(row.checkedAt)
+    if (!(age >= -5_000 && age < 300_000 && now < Date.parse(row.expiresAt))) continue
+    if (row.remainingPercent > 0 && (!best || row.remainingPercent > best.remainingPercent)) {
+      best = { remainingPercent: row.remainingPercent, shared: 'unknown' }
+    }
+  }
+  return best
+}
+
+export function accountAdvantage(
+  chosen: EffectiveAllowance | undefined,
+  peer: EffectiveAllowance | undefined,
+  margin = ACCOUNT_BALANCE_MARGIN_PP,
+): boolean {
+  if (!peer || peer.remainingPercent <= 0) return false
+  if (!chosen) return true
+  if (chosen.remainingPercent === 0) return true
+  if (peer.shared !== 'unknown' && peer.shared === chosen.shared) return false
+  return peer.remainingPercent >= chosen.remainingPercent + margin
+}
+
+export function exhausted(driver: string, source: string | undefined, readings: readonly DevAllowanceObservation[],
+  all: readonly DevAllowanceObservation[] = readings, now = Date.now()) {
   const provider = monitorProvider(driver)
   if (!source) return false
   const matches = readings.filter(row => row.provider === provider && row.sourceKey === source)
   if (matches.length !== 1) return false
-  const empty = (row: DevAllowanceObservation) => {
-    const age = now - Date.parse(row.checkedAt)
-    return age >= -5_000 && age <= 300_000 && !row.subscriptionsIncomplete && row.remainingPercent === 0
-  }
+  const empty = (row: DevAllowanceObservation) => isFreshReading(row, now) && row.remainingPercent === 0
   return matches.length > 0 && matches.every(row => empty(row) || row.shared !== 'unknown' && all.some(other =>
     other.provider === provider && other.shared === row.shared && empty(other)))
 }
@@ -111,54 +213,103 @@ export function exhausted(driver: string, source: string | undefined, readings: 
 type OfferedAccount = { driver: string; choiceId: string
   allowance?: 'unknown' | 'exhausted' | 'remaining'; allowanceRank?: number }
 
-// The report and launch use the same zero-balance check. Ranks only compare
-// choices inside the same plan and window group on this Computer.
-export function describeAllowances(choices: OfferedAccount[], ids: Map<string, string>, usage: AccountReadings,
-  sources?: TicketWorkspace['quotaSources'], all = usage.readings) {
-  const now = Date.now()
-  const entries = choices.filter(c => ['codex', 'claudeAgent'].includes(c.driver)).map(c => {
-    const instance = ids.get(c.choiceId)
-    const row = instance ? placementReading(usage, c.driver, instance, now) : undefined
-    const spent = row?.remainingPercent === 0 || exhausted(c.driver, instance && (sources?.[instance] ?? instance),
-      usage.readings, all, now)
-    c.allowance = spent ? 'exhausted' : row ? 'remaining' : 'unknown'
-    delete c.allowanceRank
-    return { c, row, spent }
-  })
-  for (const { c, row, spent } of entries) {
-    if (spent || row?.comparableGroup == null) continue
-    const peers = entries.filter(p => p.c.driver === c.driver && !p.spent
-      && p.row?.comparableGroup === row.comparableGroup)
-    if (peers.length > 1) c.allowanceRank = 1 + peers.filter(p => p.row!.remainingPercent > row.remainingPercent).length
+export type CatalogAllowanceGroup = {
+  envKey: string
+  choices: OfferedAccount[]
+  ids: Map<string, string>
+  usage: AccountReadings
+  sources?: TicketWorkspace['quotaSources']
+  all: readonly DevAllowanceObservation[]
+}
+
+// The report and launch use the same allowance and zero-balance checks.
+// Ranks compare non-exhausted choices of the same driver across all eligible
+// Computers and accounts (including different plan sizes, e.g. 200 vs 500).
+export function describeCatalogAllowances(groups: readonly CatalogAllowanceGroup[], now = Date.now()) {
+  type Entry = { c: OfferedAccount; remainingPercent: number | null; spent: boolean; uniqueKey: string }
+  const entries: Entry[] = []
+  for (const group of groups) {
+    const driverCounts = new Map<string, number>()
+    for (const c of group.choices) {
+      if (!['codex', 'claudeAgent'].includes(c.driver)) continue
+      driverCounts.set(c.driver, (driverCounts.get(c.driver) ?? 0) + 1)
+    }
+    for (const c of group.choices) {
+      if (!['codex', 'claudeAgent'].includes(c.driver)) continue
+      const instance = group.ids.get(c.choiceId)
+      const single = driverCounts.get(c.driver) === 1
+      const eff = instance
+        ? effectiveAllowance(c.driver, instance, group.usage, group.sources, group.all, now, single)
+        : undefined
+      const spent = eff?.remainingPercent === 0
+      c.allowance = spent ? 'exhausted' : eff ? 'remaining' : 'unknown'
+      delete c.allowanceRank
+      entries.push({
+        c,
+        remainingPercent: eff && !spent ? eff.remainingPercent : null,
+        spent,
+        uniqueKey: `${group.envKey}:${c.driver}:${instance ?? c.choiceId}`,
+      })
+    }
+  }
+  const uniqueByDriver = new Map<string, Map<string, number>>()
+  for (const entry of entries) {
+    if (entry.spent || entry.remainingPercent === null) continue
+    let map = uniqueByDriver.get(entry.c.driver)
+    if (!map) {
+      map = new Map()
+      uniqueByDriver.set(entry.c.driver, map)
+    }
+    const prev = map.get(entry.uniqueKey)
+    if (prev === undefined || entry.remainingPercent < prev) map.set(entry.uniqueKey, entry.remainingPercent)
+  }
+  for (const entry of entries) {
+    if (entry.spent || entry.remainingPercent === null) continue
+    const peers = uniqueByDriver.get(entry.c.driver)
+    if (!peers || peers.size <= 1) continue
+    let better = 0
+    for (const value of peers.values()) {
+      if (value > entry.remainingPercent) better++
+    }
+    entry.c.allowanceRank = 1 + better
   }
 }
 
+export function describeAllowances(choices: OfferedAccount[], ids: Map<string, string>, usage: AccountReadings,
+  sources?: TicketWorkspace['quotaSources'], all: readonly DevAllowanceObservation[] = usage.readings, now = Date.now()) {
+  describeCatalogAllowances([{ envKey: 'local', choices, ids, usage, sources, all }], now)
+}
+
 // The caller has already checked project, provider, model, effort and tools.
-// Unknown plans do not veto a compatible account. Prefer measured headroom to
-// guessing, and never order percentages across incompatible plans.
+// Prefer measured headroom over unknown, and balance same-driver accounts by
+// remaining percentage across all plan tiers (e.g. 200 vs 500).
 export function bestAccount<T extends { driver: string; instance: string }>(accounts: T[], usage: AccountReadings,
-  excluded: (account: T) => boolean, now = Date.now()) {
+  excluded: (account: T) => boolean, now = Date.now(), sources?: TicketWorkspace['quotaSources'],
+  all: readonly DevAllowanceObservation[] = usage.readings) {
+  const driverCounts = new Map<string, number>()
+  for (const account of accounts) driverCounts.set(account.driver, (driverCounts.get(account.driver) ?? 0) + 1)
   const available = accounts.flatMap(account => {
     if (excluded(account)) return []
-    const reading = placementReading(usage, account.driver, account.instance, now)
-    return reading?.remainingPercent === 0 ? [] : [{ account, reading }]
+    const eff = effectiveAllowance(account.driver, account.instance, usage, sources, all, now,
+      driverCounts.get(account.driver) === 1)
+    return eff?.remainingPercent === 0 ? [] : [{ account, eff }]
   })
-  const base = available.find(item => item.reading) ?? available[0]
-  if (!base || base.reading?.comparableGroup == null) return base?.account
-  const group = base.reading.comparableGroup
+  const base = available.find(item => item.eff) ?? available[0]
+  if (!base || !base.eff) return base?.account
   let best = base
   for (const item of available) {
-    if (item.account.driver === base.account.driver && item.reading?.comparableGroup === group
-      && item.reading.remainingPercent > best.reading!.remainingPercent) best = item
+    if (item.account.driver === base.account.driver && item.eff
+      && item.eff.remainingPercent > best.eff!.remainingPercent) best = item
   }
   return best.account
 }
 
 export function accountDecision(accounts: EquivalentAccount[], usage: AccountReadings,
-  excluded: (account: EquivalentAccount) => boolean, now = Date.now()) {
+  excluded: (account: EquivalentAccount) => boolean, now = Date.now(), sources?: TicketWorkspace['quotaSources'],
+  all: readonly DevAllowanceObservation[] = usage.readings) {
   const selected = accounts[0]
   if (!selected) throw new Error('Missing selected account.')
-  const best = bestAccount(selected.choice.pinAccount ? [selected] : accounts, usage, excluded, now)
+  const best = bestAccount(selected.choice.pinAccount ? [selected] : accounts, usage, excluded, now, sources, all)
   if (!best) return { kind: 'exhausted' } as const
   return best === selected ? { kind: 'accept' } as const : { kind: 'prefer', choice: best.choice } as const
 }

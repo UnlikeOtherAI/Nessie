@@ -86,7 +86,8 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     if (!handle) {
       const usage = await writerAccountReadings(ctx, route, writer.taskId, routes)
       const chosen = bestAccount(accounts, usage, a =>
-        exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all))
+        exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all),
+        Date.now(), route.quotaSources, usage.all)
       if (!chosen) throw new Error('No eligible reviewer account has remaining allowance.')
       const frozen = await transaction(async receipt => {
         if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)) {
