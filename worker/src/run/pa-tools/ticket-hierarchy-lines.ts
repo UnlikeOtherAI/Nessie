@@ -81,11 +81,12 @@ export const ticketEpicLines = async (
     },
   )
   const held = await countEpicTickets(context.prisma, { id: ticket.id, projectId: ticket.projectId }, { isReadable })
+  const listTool = context.actorContext.actionContext.ticketWorkId ? 'ticket_list' : 'ticket_search'
   return [
     `Tickets in this epic: ${progress.done} of ${progress.total} done`,
     ...(await ticketLinesFor(context, member, page.data)),
     ...(held > page.data.length
-      ? [`…and ${held - page.data.length} more: ticket_search with parentTicketId=${ticket.id} lists them all.`]
+      ? [`…and ${held - page.data.length} more: ${listTool} with parentTicketId=${ticket.id} lists them all.`]
       : []),
   ]
 }

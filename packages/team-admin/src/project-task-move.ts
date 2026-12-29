@@ -404,6 +404,30 @@ export const moveProjectTaskToColumn = async (
     })
     if (mergedWork) await mergedWork.afterMove(tx)
     await input.workflowMove?.afterMove?.(tx)
+    if (needsTransition && (confirmedStatus ?? target) === 'done') {
+      const dependents = await tx.taskDependency.findMany({
+        where: {
+          dependsOnTaskId: existing.id,
+          task: {
+            organizationId: input.organizationId,
+            archivedAt: null,
+            agentWork: { some: { status: { in: ['active', 'queued', 'waiting_machine'] } } },
+            dependencies: { none: { dependsOn: { archivedAt: null, status: { not: 'done' } } } },
+          },
+        },
+        select: { task: { select: { id: true, projectId: true } } },
+        take: 25,
+      })
+      for (const dep of dependents) {
+        if (!dep.task.projectId) continue
+        await recordTaskEvent(tx, {
+          taskId: dep.task.id,
+          eventType: 'dependency_unblocked',
+          payload: { ...authorship, unblockedByTaskId: existing.id },
+          scope: { organizationId: input.organizationId, projectId: dep.task.projectId },
+        })
+      }
+    }
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))

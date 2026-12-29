@@ -233,6 +233,22 @@ const describeTaskEvent = async (
         : writer
       return { text: describedDiff(diffWriter, input.detailSeen, detail, input.untrusted), summary }
     }
+    case 'evals_updated': {
+      const action = typeof payload['action'] === 'string' ? payload['action'] : 'updated'
+      const checked = typeof payload['checked'] === 'boolean'
+        ? (payload['checked'] ? ' (ticked)' : ' (unticked)')
+        : ''
+      return {
+        text: `${author.name} updated the ticket's Evals (${action}${checked}). Check the refreshed Evals in the Live Snapshot above.`,
+        summary: `${author.name} updated the Evals`,
+      }
+    }
+    case 'dependency_unblocked': {
+      return {
+        text: 'A blocking prerequisite ticket just completed, leaving this ticket unblocked. Review the Live Snapshot and continue delivery.',
+        summary: 'blocking prerequisite completed — ticket unblocked',
+      }
+    }
     case 'priority_changed': {
       const changed = PriorityChangedTaskEventPayloadSchema.safeParse(payload)
       return {
