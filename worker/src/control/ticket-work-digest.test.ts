@@ -56,7 +56,8 @@ test('renderTicketWorkDigest formats evals, checklist, sessions, comments and re
   assert.match(text, /Checklist: 2\/4 done/)
   assert.match(text, /#17 "Fix auth token" \[in_progress\]/)
   assert.match(text, /cross-project blocker \[todo\]/)
-  assert.match(text, /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24, PR #25 @abcdef123, openQuestions=1/)
+  assert.match(text,
+    /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24, PR #25 @abcdef123, openQuestions=1/)
   assert.match(text, /pullRequest:true/)
 })
 
