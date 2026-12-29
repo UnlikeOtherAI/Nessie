@@ -190,6 +190,7 @@ test('readTicketPullRequestDetail falls back to GitHub Actions job names when ch
     }
     if (path.startsWith('/repositories/12345/actions/runs')) {
       return {
+        total_count: 5,
         workflow_runs: [
           { id: 52583848911, workflow_id: 71, status: 'completed', conclusion: 'success', head_sha: HEAD },
           { id: 52583848912, workflow_id: 72, status: 'completed', conclusion: 'success', head_sha: HEAD },

@@ -236,16 +236,22 @@ test('clean head/base/draft and non-failure checks stay quiet while conflicts an
   assert.equal(feedbackChanges(cleanBaseMove, baseline, new Date()).count, 0)
   const draftToggle = { ...baseline, draft: !baseline.draft }
   assert.equal(feedbackChanges(draftToggle, baseline, new Date()).count, 0)
-  // Unresolved conflicts across a new push or base move must still wake.
+  // Unresolved conflicts across a new push or base move must still wake, even via unknown.
   const firstConflict = { ...baseline, conflicts: 'present' as const }
   const stillConflictingAfterPush = { ...firstConflict, head: OTHER_HEAD }
   assert.equal(feedbackChanges(stillConflictingAfterPush, firstConflict, new Date()).candidate, true)
   const stillConflictingAfterBase = { ...firstConflict, base: OTHER_HEAD }
   assert.equal(feedbackChanges(stillConflictingAfterBase, firstConflict, new Date()).candidate, true)
-  // Pending-to-passed stays quiet; failed -> pending stays quiet while retaining failed baseline until passed.
-  const mkCheck = (state: 'pending' | 'passed' | 'failed') => ({
+  const recalculatingAfterPush = retainNotifiedFeedback(
+    { ...baseline, head: OTHER_HEAD, conflicts: 'unknown' as const },
+    firstConflict,
+  )
+  assert.equal(recalculatingAfterPush.conflicts, 'unknown')
+  assert.equal(feedbackChanges(stillConflictingAfterPush, recalculatingAfterPush, new Date()).candidate, true)
+  // Pending-to-passed stays quiet; failed -> pending stays quiet while waking on both recovery and repeat failure.
+  const mkCheck = (state: 'pending' | 'passed' | 'failed', id = '1') => ({
     ...baseline,
-    checks: { 'action:a': { id: '1', kind: 'action' as const, state } },
+    checks: { 'action:a': { id, kind: 'action' as const, state } },
   })
   const pendingCheck = mkCheck('pending')
   const passedCheck = mkCheck('passed')
@@ -256,5 +262,8 @@ test('clean head/base/draft and non-failure checks stay quiet while conflicts an
   assert.equal(feedbackChanges(pendingCheck, failedCheck, new Date()).count, 0)
   const retainedAfterRerun = retainNotifiedFeedback(pendingCheck, failedCheck)
   assert.equal(retainedAfterRerun.checks['action:a']?.state, 'failed')
+  assert.equal(retainedAfterRerun.checks['action:a']?.rerun, true)
   assert.equal(feedbackChanges(passedCheck, retainedAfterRerun, new Date()).count, 1)
+  assert.equal(feedbackChanges(failedCheck, retainedAfterRerun, new Date()).count, 1)
+  assert.equal(feedbackChanges(mkCheck('failed', '2'), failedCheck, new Date()).count, 1)
 })

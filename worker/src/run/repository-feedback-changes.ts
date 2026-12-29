@@ -25,12 +25,13 @@ export function retainNotifiedFeedback(current: Snapshot, previous?: Snapshot): 
   if (previous?.head === current.head) {
     for (const [key, prevCheck] of Object.entries(previous.checks)) {
       if (prevCheck.state === 'failed' && checks[key]?.state === 'pending') {
-        checks[key] = prevCheck
+        checks[key] = { ...prevCheck, rerun: true }
       }
     }
   }
+  const sameCandidate = previous?.head === current.head && previous?.base === current.base
   return { ...retained, checks, conflicts: retained.conflicts === 'unknown'
-    ? previous?.conflicts ?? 'unknown' : retained.conflicts,
+    ? (sameCandidate ? previous?.conflicts ?? 'unknown' : 'unknown') : retained.conflicts,
   queue: retained.queue === 'unknown' ? previous?.queue ?? 'unknown' : retained.queue }
 }
 
@@ -70,13 +71,15 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
     if (entry.bot) bots.push(entry)
     else human.push(entry)
   }
-  const checks = Object.entries(current.checks).filter(([key, entry]) => !missing.has(checkLane[entry.kind])
-    && (prior?.head === current.head
-      ? prior.checks[key]?.state !== entry.state
-        && (entry.state === 'failed'
-          || (prior.checks[key]?.state === 'failed' && entry.state === 'passed'))
-      : entry.state === 'failed'))
-    .map(([, entry]) => entry)
+  const checks = Object.entries(current.checks).filter(([key, entry]) => {
+    if (missing.has(checkLane[entry.kind])) return false
+    if (prior?.head !== current.head) return entry.state === 'failed'
+    const priorCheck = prior.checks[key]
+    if (entry.state === 'failed') {
+      return priorCheck?.state !== 'failed' || priorCheck.rerun === true || priorCheck.id !== entry.id
+    }
+    return priorCheck?.state === 'failed' && entry.state === 'passed'
+  }).map(([, entry]) => entry)
   const currentRevisions = new Set(Object.values(current.discussion).filter(isReplayable).map(revisionKey))
   const removedDiscussion = Object.entries(prior?.discussion ?? {}).filter(([key, entry]) =>
     !current.discussion[key] && !missing.has(discussionLane[entry.path])

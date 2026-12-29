@@ -129,7 +129,7 @@ export async function readTicketPullRequestDetail(writer: TicketWriter, request:
   const checkRuns = z.object({ check_runs: z.array(CheckRunRowSchema) }).safeParse(rawCheckRuns).data?.check_runs ?? []
   const recordNamedRun = (name: string, status: string, conclusion: string | null | undefined) => {
     const state = (conclusion ?? status).toLowerCase()
-    if (['failure', 'timed_out', 'action_required', 'startup_failure', 'cancelled'].includes(state)) {
+    if (['failure', 'timed_out', 'action_required', 'startup_failure'].includes(state)) {
       if (failingNames.length < MAX_CHECK_NAMES) failingNames.push(`${name} (${state})`)
     } else if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(state)) {
       if (pendingNames.length < MAX_CHECK_NAMES) pendingNames.push(`${name} (${state})`)

@@ -124,11 +124,20 @@ test('snoozed sessions park feedback while expired or unsnoozed sessions resume 
     await sweep()
     assert.equal(notices.length, 0)
 
-    // Expired snooze or snoozed:false fails open and resumes feedback delivery.
+    // Expired snooze fails open and resumes feedback delivery.
+    await db.devThreadLink.update({
+      where: { id: writer.id },
+      data: { organizeState: { snoozedUntil: new Date(Date.now() - 60_000).toISOString(), snoozed: true } },
+    })
+    await sweep()
+    assert.equal(notices.length, 1)
+
+    // Future snoozedUntil with snoozed:false also fails open.
     await db.devThreadLink.update({
       where: { id: writer.id },
       data: { organizeState: { snoozedUntil: futureSnooze, snoozed: false } },
     })
+    host.state.comment = 'Feedback after unsnooze'
     await sweep()
-    assert.equal(notices.length, 1)
+    assert.equal(notices.length, 2)
   })

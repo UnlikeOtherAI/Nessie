@@ -211,7 +211,7 @@ test('loadTicketWorkDigest scopes spend, includes subagents, drops cancelled blo
   assert.ok(digest)
   assert.deepEqual(capturedUsageWhere, {
     taskId: 'task-1',
-    status: { not: 'not_started' },
+    coverage: { not: 'not_started' },
     thread: { organizationId: 'org-1', teamId: 'team-1', projectId: 'proj-1' },
   })
   assert.deepEqual(digest.codingUsage, { runs: 12, inputTokens: 1_500_000, outputTokens: 25_000 })

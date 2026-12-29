@@ -212,7 +212,7 @@ export const loadTicketWorkDigest = async (
       ? db.devRunUsage.aggregate({
           where: {
             taskId: input.taskId,
-            status: { not: 'not_started' },
+            coverage: { not: 'not_started' },
             ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
           },
           _count: { _all: true },
