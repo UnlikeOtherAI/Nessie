@@ -26,6 +26,7 @@ import { rehomeTaskType } from './task-type-rehome.js'
 import { catchTaskHierarchyRefusal, detachForBoardMove, type TaskHierarchyError } from './task-hierarchy.js'
 import { taskEventAuthorship } from './task-access.js'
 import { recordColumnEntered, resolveHomeColumnId } from './task-column-events.js'
+import { emitDependencyUnblockedEvents } from './task-dependencies.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
 import { recordPickupAssignment, resolvePickupAssignment } from './ticket-work-pickup.js'
 
@@ -404,30 +405,13 @@ export const moveProjectTaskToColumn = async (
     })
     if (mergedWork) await mergedWork.afterMove(tx)
     await input.workflowMove?.afterMove?.(tx)
-    const finalStatus = confirmedStatus ?? target
-    if (needsTransition && (finalStatus === 'done' || finalStatus === 'cancelled')) {
-      const dependents = await tx.taskDependency.findMany({
-        where: {
-          dependsOnTaskId: existing.id,
-          task: {
-            organizationId: input.organizationId,
-            archivedAt: null,
-            agentWork: { some: { status: { in: ['active', 'queued', 'waiting_machine'] } } },
-            dependencies: { none: { dependsOn: { archivedAt: null, status: { notIn: ['done', 'cancelled'] } } } },
-          },
-        },
-        select: { task: { select: { id: true, projectId: true } } },
-        take: 25,
+    if (needsTransition && (confirmedStatus ?? target) === 'done') {
+      await emitDependencyUnblockedEvents(tx, {
+        organizationId: input.organizationId,
+        taskId: existing.id,
+        closingStatus: 'done',
+        authorship,
       })
-      for (const dep of dependents) {
-        if (!dep.task.projectId) continue
-        await recordTaskEvent(tx, {
-          taskId: dep.task.id,
-          eventType: 'dependency_unblocked',
-          payload: { ...authorship, unblockedByTaskId: existing.id },
-          scope: { organizationId: input.organizationId, projectId: dep.task.projectId },
-        })
-      }
     }
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null

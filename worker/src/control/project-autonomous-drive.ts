@@ -1,6 +1,7 @@
 import { readAgentFreeDevSessionSlots } from '@nessie/executor-manage'
 import { consumePrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant, type HumanAuthorityAdmission } from '@nessie/runtime'
 import {
+  CLOSED_DEPENDENCY_STATUSES,
   effectiveAutonomousDriveParallel,
   isAdminRole,
   ProjectAutonomousDriveModeSchema,
@@ -151,7 +152,9 @@ const pullOneBacklogTicket = async (
         OR: [{ assigneeAgentId: null }, { assigneeAgentId: input.drive.agentId }],
         externalLink: null,
         agentWork: { none: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } } },
-        dependencies: { none: { dependsOn: { archivedAt: null, status: { notIn: ['done', 'cancelled'] } } } },
+        dependencies: {
+          none: { dependsOn: { archivedAt: null, status: { notIn: [...CLOSED_DEPENDENCY_STATUSES] } } },
+        },
       },
       select: { id: true, title: true, projectId: true },
     })

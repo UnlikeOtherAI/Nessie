@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   readProjectAutonomousDrive,
   setProjectAutonomousDrive,
+  transitionProjectTask,
 } from '@nessie/team-admin'
 
 import { sweepProjectAutonomousDrives } from '../../src/control/project-autonomous-drive.js'
@@ -199,4 +200,84 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.ok(revokedPull.skipped.some((row) => row.reason === 'authorizer_denied'))
   const extraRow = await prisma.task.findUniqueOrThrow({ where: { id: extraTask.id }, select: { status: true } })
   assert.notEqual(extraRow.status, 'in_progress')
+})
+
+runDatabaseTest('dependency_unblocked fires on done or cancel only when all prerequisites close', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+
+  const dependent = await newTask(prisma, s, { title: 'Dependent live ticket' })
+  const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId } })
+  await prisma.agentTicketWork.create({
+    data: {
+      organizationId: s.organizationId,
+      agentId: s.agentId,
+      projectId: s.projectId,
+      taskId: dependent.id,
+      threadId: thread.id,
+      status: 'active',
+      triggerId: s.triggerId,
+    },
+  })
+
+  // Case 1: cancelling one prerequisite while another stays open emits nothing.
+  const depA = await newTask(prisma, s, { title: 'Blocker A' })
+  const depB = await newTask(prisma, s, { title: 'Blocker B' })
+  await prisma.taskDependency.createMany({
+    data: [
+      { taskId: dependent.id, dependsOnTaskId: depA.id },
+      { taskId: dependent.id, dependsOnTaskId: depB.id },
+    ],
+  })
+  const cancelledA = await transitionProjectTask(prisma, {
+    taskId: depA.id,
+    organizationId: s.organizationId,
+    status: 'cancelled',
+    actorId: s.editorId,
+    origin: { kind: 'session' },
+  })
+  assert.ok(!('error' in cancelledA))
+  assert.equal(await prisma.taskEvent.count({
+    where: { taskId: dependent.id, eventType: 'dependency_unblocked' },
+  }), 0)
+
+  // Case 2: completing the remaining prerequisite while depA is cancelled emits done unblock.
+  await move(prisma, s, depB.id, s.columns.done)
+  const afterDone = await prisma.taskEvent.findMany({
+    where: { taskId: dependent.id, eventType: 'dependency_unblocked' },
+    orderBy: { createdAt: 'asc' },
+  })
+  assert.equal(afterDone.length, 1)
+  assert.deepEqual(
+    {
+      unblockedByTaskId: (afterDone[0]!.payload as Record<string, unknown>)['unblockedByTaskId'],
+      unblockedByStatus: (afterDone[0]!.payload as Record<string, unknown>)['unblockedByStatus'],
+    },
+    { unblockedByTaskId: depB.id, unblockedByStatus: 'done' },
+  )
+
+  // Case 3: cancelling the sole remaining open prerequisite emits cancelled unblock.
+  const depC = await newTask(prisma, s, { title: 'Blocker C' })
+  await prisma.taskDependency.create({ data: { taskId: dependent.id, dependsOnTaskId: depC.id } })
+  const cancelledC = await transitionProjectTask(prisma, {
+    taskId: depC.id,
+    organizationId: s.organizationId,
+    status: 'cancelled',
+    actorId: s.editorId,
+    origin: { kind: 'session' },
+  })
+  assert.ok(!('error' in cancelledC))
+  const afterCancel = await prisma.taskEvent.findMany({
+    where: { taskId: dependent.id, eventType: 'dependency_unblocked' },
+    orderBy: { createdAt: 'asc' },
+  })
+  assert.equal(afterCancel.length, 2)
+  assert.deepEqual(
+    {
+      unblockedByTaskId: (afterCancel[1]!.payload as Record<string, unknown>)['unblockedByTaskId'],
+      unblockedByStatus: (afterCancel[1]!.payload as Record<string, unknown>)['unblockedByStatus'],
+    },
+    { unblockedByTaskId: depC.id, unblockedByStatus: 'cancelled' },
+  )
 })

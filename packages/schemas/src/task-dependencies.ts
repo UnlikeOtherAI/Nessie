@@ -51,6 +51,9 @@ export type TaskDependencies = z.infer<typeof TaskDependenciesSchema>
 export const TaskDependenciesRecordSchema = TaskDependenciesSchema.extend({ taskId: TaskIdSchema })
 export type TaskDependenciesRecord = z.infer<typeof TaskDependenciesRecordSchema>
 
+/** Statuses that close a prerequisite so waiting tickets no longer wait on it. */
+export const CLOSED_DEPENDENCY_STATUSES = ['done', 'cancelled'] as const
+
 /** Whether a ticket waiting for one with this status still waits. */
 export const isOpenDependency = (status: TaskStatus): boolean => status !== 'done' && status !== 'cancelled'
 
