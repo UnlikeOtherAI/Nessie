@@ -1,6 +1,5 @@
 import { projectContentReadLevel } from '@nessie/runtime'
 import {
-  isAdminActor,
   PROJECT_AUTONOMOUS_DRIVE_MAX_PARALLEL_LIMIT,
   ProjectAutonomousDriveModeSchema,
   ScheduledTriggerLaunchOriginSchema,
@@ -78,7 +77,7 @@ const resolveChannelProjectId = async (context: BuiltinToolRuntimeContext): Prom
 
 const assertReadableProject = async (
   context: BuiltinToolRuntimeContext,
-  member: { organizationId: string; teamId: string; userId: string },
+  member: { organizationId: string; teamId: string; userId: string; isOrganizationAdmin: boolean },
   projectId: string,
 ): Promise<boolean> => {
   const project = await context.prisma.project.findFirst({
@@ -99,7 +98,7 @@ const assertReadableProject = async (
   return projectContentReadLevel({
     visibility: project.visibility,
     isMember: project.members.length > 0,
-    isOrganizationAdmin: isAdminActor(context.actorContext),
+    isOrganizationAdmin: member.isOrganizationAdmin,
   }) === 'full'
 }
 
@@ -207,7 +206,7 @@ export const runProjectDriveSetTool = async (
   })
   if (!project) throw new Error('Project not found in the selected team.')
 
-  const canEdit = await canActorEditProjectBoards(context.prisma, context.actorContext, project.id)
+  const canEdit = await canActorEditProjectBoards(context.prisma, member.actorContext, project.id)
   if (!canEdit) {
     throw new Error('Only someone who can edit this project\'s boards can change autonomous work drive.')
   }

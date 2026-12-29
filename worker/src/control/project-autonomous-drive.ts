@@ -14,17 +14,17 @@ import {
   findProjectDriveTrigger,
   recordTaskEvent,
 } from '@nessie/team-admin'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient, type TaskStatus } from '@prisma/client'
 
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
 const MAX_PULLS_PER_DRIVE_PER_TICK = 4
 
-const CATEGORY_TO_STATUS: Record<string, string> = {
+const CATEGORY_TO_STATUS: Record<string, TaskStatus> = {
   inbox: 'inbox',
-  backlog: 'backlog',
-  todo: 'todo',
+  backlog: 'inbox',
+  todo: 'inbox',
   in_progress: 'in_progress',
   review: 'review',
   done: 'done',
@@ -121,15 +121,26 @@ const pullOneBacklogTicket = async (
     pickupColumn: { id: string; category: string }
     taskId: string
     fromColumnId: string | null
+    cap: number
     seam: TicketWorkSeam
     now: Date
   },
 ): Promise<{ taskId: string; title: string | null; workId: string } | null> => {
-  const targetStatus = CATEGORY_TO_STATUS[input.pickupColumn.category] ?? 'in_progress'
+  const targetStatus: TaskStatus = CATEGORY_TO_STATUS[input.pickupColumn.category] ?? 'in_progress'
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(hashtext(${`project-autonomous-drive:${input.drive.projectId}`}))
     `
+    const lockedActive = await tx.agentTicketWork.count({
+      where: {
+        organizationId: input.drive.organizationId,
+        projectId: input.drive.projectId,
+        agentId: input.drive.agentId,
+        status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+        task: { status: { not: 'review' } },
+      },
+    })
+    if (lockedActive >= input.cap) return null
     const task = await tx.task.findFirst({
       where: {
         id: input.taskId,
@@ -367,6 +378,7 @@ export const sweepProjectAutonomousDrives = async (
           pickupColumn,
           taskId: candidate.id,
           fromColumnId: candidate.fromColumnId,
+          cap,
           seam,
           now,
         })

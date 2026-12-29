@@ -8,12 +8,12 @@ import {
   type ProjectAutonomousDriveSummary,
 } from '@nessie/schemas'
 
+import { projectInTeamWhere } from '@nessie/db'
 import { resolveBoardPlacement } from './board-placement.js'
-import { projectInTeamWhere } from './project-scope.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 
-const BACKLOG_STATUSES = ['inbox', 'backlog', 'todo'] as const
+const BACKLOG_STATUSES = ['inbox', 'assigned'] as const
 const PRIORITY_RANK: Record<string, number> = {
   urgent: 0,
   high: 1,
@@ -50,22 +50,24 @@ export type ProjectDriveTriggerInfo = {
   admission: string | undefined
 }
 
-const parseTriggerInfo = (row: {
-  id: string
-  agentId: string | null
-  organizationId: string
-  enabled: boolean
-  status: string
-  targetChannelId: string | null
-  config: unknown
-}): ProjectDriveTriggerInfo | null => {
+const parseTriggerInfo = (
+  organizationId: string,
+  row: {
+    id: string
+    agentId: string | null
+    enabled: boolean
+    status: string
+    targetChannelId: string | null
+    config: unknown
+  },
+): ProjectDriveTriggerInfo | null => {
   if (!row.agentId) return null
   const parsed = TicketChangedStoredConfigSchema.safeParse(row.config)
   if (!parsed.success) return null
   return {
     id: row.id,
     agentId: row.agentId,
-    organizationId: row.organizationId,
+    organizationId,
     enabled: row.enabled,
     status: row.status,
     targetChannelId: row.targetChannelId,
@@ -85,7 +87,7 @@ export const findProjectDriveTrigger = async (
 ): Promise<ProjectDriveTriggerInfo | null> => {
   const rows = await db.agentTrigger.findMany({
     where: {
-      organizationId: input.organizationId,
+      agent: { organizationId: input.organizationId },
       agentId: input.agentId,
       type: 'ticket_changed',
       scopeProjectId: input.projectId,
@@ -95,14 +97,15 @@ export const findProjectDriveTrigger = async (
     select: {
       id: true,
       agentId: true,
-      organizationId: true,
       enabled: true,
       status: true,
       targetChannelId: true,
       config: true,
     },
   })
-  const parsed = rows.map(parseTriggerInfo).filter((row): row is ProjectDriveTriggerInfo => row !== null)
+  const parsed = rows
+    .map((row) => parseTriggerInfo(input.organizationId, row))
+    .filter((row): row is ProjectDriveTriggerInfo => row !== null)
   return parsed.find((row) => row.enabled && row.status === 'active' && row.pickupColumnIds.length > 0 && !row.boardResearch)
     ?? parsed[0]
     ?? null
@@ -136,10 +139,14 @@ export const findEligibleAutonomousBacklogTasks = async (
   if (!board || board.archivedAt || board.projectId !== input.projectId) return []
   const pickupSet = new Set(input.trigger.pickupColumnIds)
   if (pickupSet.size === 0) return []
-  const endSet = new Set<string>()
+  const terminalEndSet = new Set<string>()
   for (const entry of input.trigger.endOn) {
-    if ('id' in entry) endSet.add(entry.id)
-    else for (const col of board.columns) if (col.category === entry.category) endSet.add(col.id)
+    if ('id' in entry) {
+      const col = board.columns.find((c) => c.id === entry.id)
+      if (!col || !['inbox', 'backlog', 'todo'].includes(col.category)) terminalEndSet.add(entry.id)
+    } else if (entry.category !== 'todo') {
+      for (const col of board.columns) if (col.category === entry.category) terminalEndSet.add(col.id)
+    }
   }
 
   const tasks = await db.task.findMany({
@@ -169,7 +176,6 @@ export const findEligibleAutonomousBacklogTasks = async (
       title: true,
       priority: true,
       number: true,
-      position: true,
       status: true,
       archivedAt: true,
       createdAt: true,
@@ -187,7 +193,7 @@ export const findEligibleAutonomousBacklogTasks = async (
       pin,
     )
     const columnId = placement?.columnId ?? null
-    if (columnId && (pickupSet.has(columnId) || endSet.has(columnId))) continue
+    if (columnId && (pickupSet.has(columnId) || terminalEndSet.has(columnId))) continue
     const col = columnId ? board.columns.find((c) => c.id === columnId) : null
     if (col && ['in_progress', 'review', 'done', 'cancelled'].includes(col.category)) continue
     eligible.push({
@@ -197,7 +203,7 @@ export const findEligibleAutonomousBacklogTasks = async (
       title: task.title,
       priority: task.priority,
       number: task.number,
-      position: pin?.position ?? task.position,
+      position: pin?.position ?? Number.MAX_SAFE_INTEGER,
       fromColumnId: columnId,
       createdAt: task.createdAt,
     })
@@ -318,7 +324,7 @@ export const listProjectAutonomousDrivesForProject = async (
     }),
     db.agentTrigger.findMany({
       where: {
-        organizationId: input.organizationId,
+        agent: { organizationId: input.organizationId },
         type: 'ticket_changed',
         scopeProjectId: input.projectId,
         retiredAt: null,
@@ -349,7 +355,7 @@ export const listProjectAutonomousDrivesForAgent = async (
     }),
     db.agentTrigger.findMany({
       where: {
-        organizationId: input.organizationId,
+        agent: { organizationId: input.organizationId },
         agentId: input.agentId,
         type: 'ticket_changed',
         retiredAt: null,

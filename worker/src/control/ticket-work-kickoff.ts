@@ -2,6 +2,8 @@ import { settlementBeforeDone } from './ticket-session-check.js'
 import { boardColumnDisplayName, ticketKickoffReasons, TICKET_PROGRESS_RULE } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
+  effectiveAutonomousDriveParallel,
+  ProjectAutonomousDriveModeSchema,
   TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES,
@@ -337,8 +339,9 @@ export const loadTicketWorkKickoffFacts = async (
         })
       : Promise.resolve(null),
   ])
-  const driveCap = drive && drive.mode !== 'off'
-    ? (drive.maxParallel ?? (drive.mode === 'max' ? 8 : drive.mode === 'high' ? 4 : 2))
+  const parsedDriveMode = ProjectAutonomousDriveModeSchema.safeParse(drive?.mode)
+  const driveCap = parsedDriveMode.success
+    ? effectiveAutonomousDriveParallel(parsedDriveMode.data, drive?.maxParallel)
     : 0
   const activeInProgress = drive && driveCap > 0 && work.task.projectId
     ? await prisma.agentTicketWork.count({
