@@ -285,6 +285,9 @@ export const runMemorySaveTool = async (
     return saveTicketRule(context, { content: input.content, fromComment: input.fromComment,
       replaces: replacedId(input.replaces) })
   }
+  if (isTicketWorkRun(context.actorContext)) {
+    throw new Error(`Ticket work keeps only rules a person wrote on the ticket. ${TICKET_RULE_HINT}`)
+  }
   const { capture, run } = requireMemoryRun(context, 'memory_save')
   const content = redactDetectedSecrets(input.content).trim()
   if (!content) throw new Error('memory_save needs the memory\'s content.')
@@ -340,8 +343,7 @@ export const runMemorySaveTool = async (
 
   if (kind === 'preference') {
     if (!asker) {
-      throw new Error('A preference is the person asking\'s own, and nobody is asking in this run.'
-        + (isTicketWorkRun(context.actorContext) ? ` ${TICKET_RULE_HINT}` : ''))
+      throw new Error('A preference is the person asking\'s own, and nobody is asking in this run.')
     }
     if (!runReplyBasis(run).every((scope) => asker.scopeKeys.has(scopeKey(scope)))) {
       throw new Error('This run holds material the person asking cannot open, so it cannot be saved as their memory.')

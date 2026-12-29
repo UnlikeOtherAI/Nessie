@@ -236,7 +236,13 @@ export const recallMemories = async (
       'Requested memory search requires source-aware inference that this ChatGPT route does not support.')
     return nothing // Automatic embeddings/learned recall are optional and omitted before source/input reads.
   }
-  const ticketProjectId = await resolveTicketWorkMemoryProjectId(deps.prisma, payload.actorContext, context.channel)
+  const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
+  const ticketProjectId = await resolveTicketWorkMemoryProjectId(deps.prisma, payload.actorContext, {
+    agentId: context.agent.id,
+    organizationId: context.channel.organizationId,
+    teamId: runTeamId,
+    threadId: context.run.threadId,
+  })
   if (ticketProjectId === null) {
     return nothing
   }
@@ -285,17 +291,19 @@ export const recallMemories = async (
       userId: effectiveUserId,
     })
     : undefined
-  const resolved = await resolveAccessibleScopes(
-    {
-      agentId: context.agent.id,
-      entitlements,
-      mode,
-      organizationId: context.channel.organizationId,
-      teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
-      userId: effectiveUserId ?? null,
-    },
-    deps.searchConfig.pool,
-  )
+  const resolved = ticketProjectId
+    ? { audienceTypes: ['project'], audienceIds: [ticketProjectId], channelIds: [] }
+    : await resolveAccessibleScopes(
+      {
+        agentId: context.agent.id,
+        entitlements,
+        mode,
+        organizationId: context.channel.organizationId,
+        teamId: runTeamId,
+        userId: effectiveUserId ?? null,
+      },
+      deps.searchConfig.pool,
+    )
   // A person asking may open their own memories wherever they ask, provided
   // the live entitlement check left them any reach at all.
   const ownMemories = { audienceId: requestedBy?.userId ?? null, audienceType: 'user', sources: [], thoughtId: '' }
@@ -443,7 +451,11 @@ export const recallMemories = async (
       correlationId: payload.actorContext.actionContext.correlationId ?? null,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId ?? null,
-      ...(requestedBy ? { outputAudience: { audienceId: requestedBy.userId, audienceType: 'user' as const } } : {}),
+      ...(ticketProjectId
+        ? { outputAudience: { audienceId: ticketProjectId, audienceType: 'project' as const } }
+        : requestedBy
+          ? { outputAudience: { audienceId: requestedBy.userId, audienceType: 'user' as const } }
+          : {}),
     },
     deps.searchConfig,
     // A contained search goes deeper than it keeps, so only what it keeps

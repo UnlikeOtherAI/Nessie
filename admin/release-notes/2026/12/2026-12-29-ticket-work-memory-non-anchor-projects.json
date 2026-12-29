@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix non-anchor project recall and strict ticket.work memory guards",
+  "changes": [
+    "Follow-up to PR #2154: ticket.work memory recall now verifies the work row against the run's agent, thread, organisation and team and constructs the single project audience directly so non-anchor team projects recall their project memories; non-fromComment memory_save calls during ticket.work are refused before host output; and the DB test uses user-owned non-channel captures."
+  ]
+}
