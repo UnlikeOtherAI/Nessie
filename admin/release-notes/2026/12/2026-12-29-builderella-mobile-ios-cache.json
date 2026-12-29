@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Cache Swift modules and Clang module cache for the mobile-ios Builderella recipe",
+  "changes": [
+    "Added a persistent recipe-scoped Builderella cache (.artifacts/ios-module-cache) to the mobile-ios recipe.",
+    "Updated mobile/test/ios-module/run.mjs to persist the Clang/Swift module cache and content-hashed emitted Swift modules across runs when IOS_MODULE_CACHE_DIR is set, eliminating redundant full Swift recompiles."
+  ]
+}
