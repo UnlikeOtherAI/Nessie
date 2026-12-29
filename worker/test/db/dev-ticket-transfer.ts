@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { ticketLaunchGrants, type devT3Connection } from '@nessie/mcp-manage'
 import type { Prisma } from '@prisma/client'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
+import { ticketPeerRegistration } from '../../src/run/dev-ticket-import.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
@@ -46,6 +47,18 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     assert.ok('sessionId' in start && typeof start.sessionId === 'string')
     const sessionId = start.sessionId
     const original = (await readWriter(db, sessionId))!
+    if (scenario === 'legacy') {
+      // Both endpoints are valid for this team. Only a separate transfer
+      // may cross owners. The same peer cannot inherit a native transcript.
+      const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+      const route = (await routes(seed)).find(r => r.environmentId === first)!
+      const deps = { db, writer: original, link, route, readRoutes: routes, resolver: ctx.mcpSecrets!.resolver,
+        connect, encryption: ctx.executorCommandEncryptionSecret!, triggerId, ownerUserId: null }
+      const peer = { id: next, instanceId: dest.instanceId!, machineId: dest.machineId!,
+        remoteEnvironmentId: dest.remoteEnvironmentId! }
+      assert.ok(await ticketPeerRegistration(db, deps, peer, 'ticket-transfer'))
+      assert.equal(await ticketPeerRegistration(db, deps, peer, 'native-import'), undefined)
+    }
     const source = a.threads.get(original.sessionId!)!
     source.status = 'completed'
     source.activeRunId = null

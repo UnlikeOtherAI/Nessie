@@ -38,3 +38,31 @@ test('directory pages recover only exact, previously visible delegations on the 
   assert.deepEqual(await scan(first.next!), { children: [child('later')], next: null })
   assert.deepEqual(reads.slice(4), ['inherited', 'later'])
 })
+
+test('ticket transfer history includes settled roots and refuses a partial directory', async () => {
+  const cursors: number[] = []
+  let total = 53
+  const client = new DevT3Client(async (tool, args) => {
+    assert.equal(tool, 't3_thread_list')
+    assert.equal(args.projectId, 'demo')
+    assert.equal(args.includeSubagents, false)
+    assert.equal('settled' in args, false)
+    const cursor = Number(args.cursor)
+    cursors.push(cursor)
+    const count = Math.min(total - cursor, Number(args.limit))
+    const threads = Array.from({ length: count }, (_, i) => ({
+      threadId: 'root-' + (cursor + i), projectId: 'demo', title: 'Transferred ticket',
+    }))
+    return { isError: false, content: [], structuredContent: {
+      projectId: 'demo', nextCursor: cursor + count < total ? cursor + count : null, threads,
+    } }
+  }, async () => {})
+  assert.deepEqual(await client.listedThreadIds('demo', 'all-roots'),
+    Array.from({ length: total }, (_, i) => 'root-' + i))
+  assert.deepEqual(cursors, [0, 50])
+  total = 2001
+  cursors.length = 0
+  await assert.rejects(client.listedThreadIds('demo', 'all-roots'), { state: 'invalid_response' })
+  assert.equal(cursors.length, 40)
+  assert.equal(cursors.at(-1), 1950)
+})

@@ -37,7 +37,8 @@ async function checkedSources(ctx: BuiltinToolRuntimeContext, deps: Discovery, h
   // Every proof includes the destination links. Count a repeated link once,
   // but never collapse two different reported states for the same URL.
   const links = new Map(candidates.flatMap(c => c.pulls).map(p => [JSON.stringify([p.url, p.state]), p]))
-  const receipt = await verifiedTicketMerge(first.writer, [...links.values()], await host(deps.route), first.target.head)
+  const receipt = await verifiedTicketMerge(first.writer, [...links.values()],
+    await host(deps.route), first.target.head)
   if (receipt.mergeCommit !== first.target.sha) throw transferChanged()
   return candidates
 }
