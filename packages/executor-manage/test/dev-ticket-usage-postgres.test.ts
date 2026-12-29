@@ -231,7 +231,7 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
     } })
     await f.beat(f.now)
     // Writer reports runs with provider driver + local, same-team remote, and cross-team remote children.
-    await f.beat(after(f.now, 1), {
+    const reportReply = await f.beat(after(f.now, 1), {
       t3ThreadUsage: {
         environmentId: f.physical,
         threads: [{
@@ -255,9 +255,10 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
       { environmentId: peerEnv.id, threadId: 'sub-peer', role: 'helper' },
       { environmentId: f.environment.id, threadId: 'writer', role: 'implementer' },
     ])
-    // Next heartbeat requests the discovered local child thread and records its provider + model.
-    const nextAsk = await f.beat(after(f.now, 2))
-    assert.deepEqual(nextAsk.t3ThreadUsageRequest?.threadIds, ['sub-local'])
+    // Same heartbeat requests the discovered local child thread immediately; next beat respects the 5m interval.
+    assert.deepEqual(reportReply.t3ThreadUsageRequest?.threadIds, ['sub-local'])
+    const quietAsk = await f.beat(after(f.now, 2))
+    assert.equal(quietAsk.t3ThreadUsageRequest, undefined)
     await f.beat(after(f.now, 3), f.report('sub-local', [
       run('c1', 1, { provider: 'antigravity', models: ['gemini-neon'], effort: 'medium',
         inputTokens: 500, cacheReadTokens: 300, cacheWriteTokens: 0, outputTokens: 25 }),
