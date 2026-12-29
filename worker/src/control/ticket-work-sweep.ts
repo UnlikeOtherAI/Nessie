@@ -15,6 +15,7 @@ import { resumeLegacyTicketQueue } from './ticket-work-migration.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
 import { enqueueQueueJob } from '../queue.js'
 import { startDevThreadRequests } from './dev-thread-requests.js'
+import { sweepProjectAutonomousDrives } from './project-autonomous-drive.js'
 import { sweepStandaloneVerification } from './standalone-verification-sweep.js'
 
 /** Recover lost dispatches, drain the retired machine queue, and restore the
@@ -166,6 +167,7 @@ export const runTicketWorkSweep = async (
     const now = input.now ?? new Date()
     await recoverLostTicketJobs(prisma, now, 20, input.humanAuthorityAdmission)
     await restoreTicketWorkChecks(prisma, now)
+    await sweepProjectAutonomousDrives(prisma, { now, humanAuthorityAdmission: input.humanAuthorityAdmission })
     await sweepStandaloneVerification(prisma, now)
   }
 }

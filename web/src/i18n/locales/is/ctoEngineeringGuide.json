@@ -22,7 +22,7 @@
     "title": "Hvernig vinna færist frá hugmynd í sannprófaða útgáfu",
     "text": [
       "CTO-umboðsmaður vinnur best þegar hann fylgir einni skýrri lykkju í stað þess að stökkva beint í breytingar. Þú heldur stjórn á vörustefnu, áhættusömum samrunum og langtímareglum; umboðsmaðurinn sér um könnun, útfærslu, athuganir og undirbúning yfirferðar.",
-      "Eitt verkspjald getur stýrt mörgum T3-lotum. Önnur verkspjöld geta fylgst með stöðu þeirra. Á klukkustundar fresti kannar Nessie hvort verk í vinnslu hafi tafist eða hvort staðfestingu vanti á lokum lotu. Beiðni um heimild getur flýtt athuguninni. Eigandi tengingarinnar þarf að samþykkja varðar aðgerðir. Frágengin mál í yfirferð sem bíða eftir fólki eða öðru máli lengja athugunarbilið í 12 klukkustundir (eða allt að 24 klukkustundir ef áætlað) og fara aftur í klukkutíma athuganir ef þau eru opnuð aftur."
+      "Eitt verkspjald getur stýrt mörgum T3-lotum. Önnur verkspjöld geta fylgst með stöðu þeirra. Á klukkustundar fresti kannar Nessie hvort verk í vinnslu hafi tafist eða hvort staðfestingu vanti á lokum lotu. Beiðni um heimild getur flýtt athuguninni. Eigandi tengingarinnar þarf að samþykkja varðar aðgerðir. Frágengin mál í yfirferð sem bíða eftir fólki eða öðru máli lengja athugunarbilið í 12 klukkustundir (eða allt að 24 klukkustundir ef áætlað) og fara aftur í klukkutíma athuganir ef þau eru opnuð aftur. Þú getur hvenær sem er hægt á eða aukið sjálfvirkan hraða fyrir hvert verkefni með stuttum skilaboðum til CTO (í bið, hægt, venjulegt, hratt eða hámark, með valfrjálsu hámarki samhliða verkefna)."
     ],
     "legend": [
       "<strong>Hugmynd og yfirheyrsla</strong>: álagsprófaðu grófa beiðni með stuttum, hnitmiðuðum spurningum áður en nokkur skrifar kóða.",

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Throttle or bump up autonomous ticket pickup per project with a chat message",
+  "changes": [
+    "Board editors can now send an agent a simple chat message (for example, 'bump ERP to max', 'throttle ERP to 1', or 'pause autonomous pickup on ERP') to set per-project autonomous drive (`off`, `steady`, `high`, `max`, or an explicit parallel cap).",
+    "When autonomous drive is active, Nessie automatically pulls the highest-priority unblocked, unassigned backlog tickets up to the project's parallel cap and available Computer session slots, excluding tickets already sitting in Review.",
+    "Throttling down never aborts running coding sessions, and every change requires a live board editor's own chat turn (or boards_write API/MCP call) with live permission rechecks on each autonomous pull."
+  ]
+}

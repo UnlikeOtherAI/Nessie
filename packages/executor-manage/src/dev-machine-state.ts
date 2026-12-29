@@ -101,6 +101,74 @@ export function standaloneT3Admission(machine: Executor, hardware: ReturnType<ty
   return { available: true, reason: null }
 }
 
+/**
+ * Total free coding-session slots across healthy non-paused Computers granted
+ * to `agentId` in `(organizationId, teamId)`, or `null` when the agent has no
+ * granted Dev Computers (e.g. a non-coding board agent).
+ */
+export const readAgentFreeDevSessionSlots = async (
+  db: Prisma.TransactionClient,
+  input: { organizationId: string; teamId: string; agentId: string; now?: Date },
+): Promise<number | null> => {
+  const now = input.now ?? new Date()
+  const environments = await db.devEnvironment.findMany({
+    where: {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      machineId: { not: null },
+      instanceId: { not: null },
+    },
+    select: { id: true, machineId: true, instanceId: true },
+  })
+  if (environments.length === 0) return null
+  const instanceIds = [...new Set(environments.map((env) => env.instanceId).filter((id): id is string => Boolean(id)))]
+  const grantedInstances = await db.mcpServerInstance.findMany({
+    where: {
+      id: { in: instanceIds },
+      organizationId: input.organizationId,
+      lifecycleState: 'active',
+      toolRegistryEntries: {
+        some: { grants: { some: { agentId: input.agentId, roleId: null } } },
+      },
+    },
+    select: { id: true },
+  })
+  if (grantedInstances.length === 0) return null
+  const grantedSet = new Set(grantedInstances.map((row) => row.id))
+  const machineIds = [...new Set(
+    environments
+      .filter((env) => env.instanceId && grantedSet.has(env.instanceId) && env.machineId)
+      .map((env) => env.machineId!),
+  )]
+  if (machineIds.length === 0) return null
+  const machines = await db.executor.findMany({
+    where: {
+      id: { in: machineIds },
+      organizationId: input.organizationId,
+      removedAt: null,
+      status: { notIn: ['pending_pairing', 'revoked'] },
+    },
+  })
+  if (machines.length === 0) return 0
+  let freeSlots = 0
+  for (const machine of machines) {
+    if (!executorTakesWork(machine, now) || machine.ownerPausedAt) continue
+    if (machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) continue
+    const overrides = storedDevSettingsSchema.safeParse(machine.devSettings)
+    const defaults = defaultDevSettings()
+    const maxSessions = overrides.success && typeof overrides.data.maxSessions === 'number'
+      ? overrides.data.maxSessions
+      : defaults.maxSessions
+    const sessionsEnabled = overrides.success && overrides.data.sessions
+      ? overrides.data.sessions.enabled
+      : defaults.sessions.enabled
+    if (!sessionsEnabled || maxSessions <= 0) continue
+    const running = await devRunningCount(db, machine.id)
+    freeSlots += Math.max(0, maxSessions - running)
+  }
+  return freeSlots
+}
+
 /** Include offered starts until a result identifies their session and the host has reported it. */
 export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
   exceptCommand?: string, exceptLink?: string, observed?: ReturnType<typeof devHostTelemetry>) => {

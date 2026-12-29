@@ -1,5 +1,5 @@
 import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, LIVE_PROGRESS_TOOL_DEFINITIONS,
-  TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+  PROJECT_DRIVE_SET_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   BOARD_ISSUE_ARRIVED_PURPOSE, SUPPORT_TRIAGE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
   ticketInheritedToolPolicyValue, type CommsAgentMode, type InternalEventDefinition,
@@ -202,6 +202,8 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   // They put something on the phone of the person asking, so nobody asking is nobody to put it there for.
   ...(input.liveRequester ? [] : LIVE_PROGRESS_TOOL_DEFINITIONS.map((tool) => tool.id)),
+  // Changing autonomous project drive requires a person's own live chat message, never a background or ticket wake.
+  ...(input.liveRequester && !input.ticketWork ? [] : [PROJECT_DRIVE_SET_TOOL_ID]),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWork ? TICKET_WORK_UNAVAILABLE_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
