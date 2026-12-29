@@ -75,6 +75,20 @@ test('a withheld tool is absent from catalog admission', () => {
   assert.ok(resolved.allowedIds.has('send_message'))
 })
 
+test('ticket.work runs withhold person-only app tools and unavailable dev build tools from catalog admission', () => {
+  const unavailable = ['app_search', 'app_connect_request', 'dev_builds', 'dev_build_read']
+  const onTicket = resolveWithheldRunToolIds({
+    clientsChannels: true, isHandoffTurn: false, todosEnabled: true, liveRequester: false, ticketWork: true,
+  })
+  const outside = resolveWithheldRunToolIds({
+    clientsChannels: true, isHandoffTurn: false, todosEnabled: true, liveRequester: true, ticketWork: false,
+  })
+  for (const id of unavailable) {
+    assert.equal(onTicket.has(id), true, `${id} must be withheld in ticket.work`)
+    assert.equal(outside.has(id), false, `${id} must remain available outside ticket.work`)
+  }
+})
+
 test('unattached scheduled runs get no outcome job setup or approval instructions', () => {
   const run = { clientsChannels: true, isHandoffTurn: false, todosEnabled: true, liveRequester: false }
   const withheld = resolveWithheldRunToolIds(run)

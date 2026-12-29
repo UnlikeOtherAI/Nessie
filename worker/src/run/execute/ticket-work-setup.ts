@@ -73,6 +73,7 @@ export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
  */
 export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'card_post', 'send_message', 'agent_conversation_send',
+  'app_search', 'app_connect_request',
   'schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
   'email_list', 'email_search', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
   'email_account_check', 'email_account_disconnect', 'email_account_agent_access',
@@ -89,6 +90,16 @@ export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   ...MICROSOFT_TOOL_DEFINITIONS.map((tool) => tool.id),
   ...MAIL_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.id),
   ...CHANNELS_INBOX_TOOL_DEFINITIONS.map((tool) => tool.id),
+])
+
+/**
+ * Builtin tools whose own admission always refuses `ticket.work` runs
+ * (e.g. `dev_builds` / `dev_build_read` require `ticketWorkId: null` in
+ * `dev-build-tools.ts`). Withheld from the catalog so ticket runs do not spend
+ * turns loading and calling tools that cannot succeed here.
+ */
+export const TICKET_WORK_UNAVAILABLE_TOOL_IDS: ReadonlySet<string> = new Set([
+  'dev_builds', 'dev_build_read',
 ])
 
 /** Structural, from the run's own action purpose. A context-less caller (a partial fixture) is no ticket work. */

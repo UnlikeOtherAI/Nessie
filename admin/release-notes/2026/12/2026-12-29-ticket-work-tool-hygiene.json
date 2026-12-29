@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Preload core ticket tools and hide unavailable tools in ticket work",
+  "changes": [
+    "Ticket work runs now preload ticket_list, dev_thread_review, and dev_thread_organize at startup so agents avoid mid-run catalog searches and prompt-cache invalidation.",
+    "Person-only app store tools (app_search, app_connect_request) and non-ticket build tools (dev_builds, dev_build_read) are withheld from ticket.work catalogs so runs no longer spend turns calling tools that always refuse there."
+  ]
+}
