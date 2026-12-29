@@ -223,3 +223,28 @@ test('a provider rate-limit reset stops the remaining reads and reports when to 
   assert.deepEqual(backoff, [reset * 1000])
   assert.ok(!host.calls.some(path => path.includes('/reviews')))
 })
+
+test('self-push head, clean base move, draft toggle, and pending-to-passed checks stay quiet', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/quiet', prNumber: 25, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'github',
+      host: 'github.com', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  const baseline = await readRepositoryFeedback(writer, host.request)
+  const selfPush = { ...baseline, head: OTHER_HEAD }
+  assert.equal(feedbackChanges(selfPush, baseline, HEAD, new Date()).count, 0)
+  const cleanBaseMove = { ...baseline, base: OTHER_HEAD }
+  assert.equal(feedbackChanges(cleanBaseMove, baseline, HEAD, new Date()).count, 0)
+  const draftToggle = { ...baseline, draft: !baseline.draft }
+  assert.equal(feedbackChanges(draftToggle, baseline, HEAD, new Date()).count, 0)
+  const mkCheck = (state: 'pending' | 'passed' | 'failed') => ({
+    ...baseline,
+    checks: { 'action:a': { id: '1', kind: 'action' as const, state } },
+  })
+  const pendingCheck = mkCheck('pending')
+  const passedCheck = mkCheck('passed')
+  const failedCheck = mkCheck('failed')
+  assert.equal(feedbackChanges(pendingCheck, baseline, HEAD, new Date()).count, 0)
+  assert.equal(feedbackChanges(passedCheck, pendingCheck, HEAD, new Date()).count, 0)
+  assert.equal(feedbackChanges(failedCheck, pendingCheck, HEAD, new Date()).count, 1)
+  assert.equal(feedbackChanges(passedCheck, failedCheck, HEAD, new Date()).count, 1)
+})

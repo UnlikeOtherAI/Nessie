@@ -35,10 +35,12 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
   const missing = new Set(current.incomplete)
   const significant = (before: string, now: string) => before !== now && now !== 'unknown'
     && !(before === 'unknown' && now === 'clear')
-  const candidate = prior ? current.head !== prior.head || current.base !== prior.base || current.state !== prior.state
-    || current.draft !== prior.draft || current.mergeCommit !== prior.mergeCommit
-    || significant(prior.conflicts, current.conflicts) || significant(prior.queue, current.queue)
-    : current.head !== originalHead || current.state !== 'open' || current.conflicts === 'present' || current.queue === 'queued'
+  // Do not wake the coding session purely for its own commit push (head),
+  // a conflict-free base branch advance, or a draft toggle.
+  const candidate = prior
+    ? current.state !== prior.state || current.mergeCommit !== prior.mergeCommit
+      || significant(prior.conflicts, current.conflicts) || significant(prior.queue, current.queue)
+    : current.state !== 'open' || current.conflicts === 'present' || current.queue === 'queued'
   const human: FeedbackDiscussion[] = []
   const bots: FeedbackDiscussion[] = []
   const objections: FeedbackDiscussion[] = []
@@ -57,7 +59,10 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
     else human.push(entry)
   }
   const checks = Object.entries(current.checks).filter(([key, entry]) => !missing.has(checkLane[entry.kind])
-    && (prior?.head === current.head ? prior.checks[key]?.state !== entry.state : entry.state === 'failed'))
+    && (prior?.head === current.head
+      ? prior.checks[key]?.state !== entry.state
+        && (entry.state === 'failed' || prior.checks[key]?.state === 'failed')
+      : entry.state === 'failed'))
     .map(([, entry]) => entry)
   const currentRevisions = new Set(Object.values(current.discussion).filter(isReplayable).map(revisionKey))
   const removedDiscussion = Object.entries(prior?.discussion ?? {}).filter(([key, entry]) =>

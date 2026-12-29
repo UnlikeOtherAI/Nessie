@@ -97,7 +97,11 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         failed: verified.filter(check => check.state === 'failed').length,
         pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
       }
-      const incompleteCI = snapshot.incomplete.some(lane => ['actions', 'statuses', 'checks'].includes(lane))
+      const hasActionsCoverage = live.writer.intent.repository.provider === 'github'
+        && !snapshot.incomplete.includes('actions')
+        && verified.some(check => check.kind === 'action')
+      const incompleteCI = snapshot.incomplete.some(lane =>
+        lane === 'actions' || lane === 'statuses' || (lane === 'checks' && !hasActionsCoverage))
       const data = {
         lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
         lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,

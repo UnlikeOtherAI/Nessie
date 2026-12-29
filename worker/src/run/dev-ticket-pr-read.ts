@@ -10,6 +10,7 @@ const MAX_ITEMS = 15
 const MAX_REVIEW_BODY = 500
 const MAX_COMMENT_BODY = 400
 const MAX_CHECK_NAMES = 20
+const MAX_ACTION_JOB_RUNS = 3
 
 const sha = z.string().regex(/^[a-f0-9]{40,64}$/)
 const id = z.union([z.number().int().positive().safe(), z.string().regex(/^[1-9]\d{0,19}$/)]).transform(String)
@@ -46,6 +47,12 @@ const IssueCommentRowSchema = z.object({
 })
 
 const CheckRunRowSchema = z.object({
+  name: z.string(),
+  status: z.string(),
+  conclusion: z.string().nullish(),
+})
+
+const ActionJobRowSchema = z.object({
   name: z.string(),
   status: z.string(),
   conclusion: z.string().nullish(),
@@ -120,12 +127,40 @@ export async function readTicketPullRequestDetail(writer: TicketWriter, request:
   const failingNames: string[] = []
   const pendingNames: string[] = []
   const checkRuns = z.object({ check_runs: z.array(CheckRunRowSchema) }).safeParse(rawCheckRuns).data?.check_runs ?? []
-  for (const run of checkRuns) {
-    const state = (run.conclusion ?? run.status).toLowerCase()
+  const classifyNamedRun = (name: string, status: string, conclusion: string | null | undefined) => {
+    const state = (conclusion ?? status).toLowerCase()
     if (['failure', 'timed_out', 'action_required', 'startup_failure', 'cancelled'].includes(state)) {
-      if (failingNames.length < MAX_CHECK_NAMES) failingNames.push(`${run.name} (${state})`)
-    } else if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(state)) {
-      if (pendingNames.length < MAX_CHECK_NAMES) pendingNames.push(`${run.name} (${state})`)
+      if (failingNames.length < MAX_CHECK_NAMES) failingNames.push(`${name} (${state})`)
+      return 'failed' as const
+    }
+    if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(state)) {
+      if (pendingNames.length < MAX_CHECK_NAMES) pendingNames.push(`${name} (${state})`)
+      return 'pending' as const
+    }
+    if (state === 'success') return 'passed' as const
+    return 'neutral' as const
+  }
+  for (const run of checkRuns) {
+    classifyNamedRun(run.name, run.status, run.conclusion)
+  }
+  let actionJobCounts: { total: number; passed: number; failed: number; pending: number; neutral: number } | null = null
+  if (github && checkRuns.length === 0) {
+    const actionRunIds = [...new Set(checkStates.filter((c) => c.kind === 'action').map((c) => c.id))]
+      .slice(0, MAX_ACTION_JOB_RUNS)
+    if (actionRunIds.length > 0) {
+      const rawJobsList = await Promise.all(
+        actionRunIds.map((runId) => request(`${root}/actions/runs/${runId}/jobs?per_page=50`).catch(() => null)),
+      )
+      const jobs = rawJobsList.flatMap(
+        (raw) => z.object({ jobs: z.array(ActionJobRowSchema) }).safeParse(raw).data?.jobs ?? [],
+      )
+      if (jobs.length > 0) {
+        const counts = { total: jobs.length, passed: 0, failed: 0, pending: 0, neutral: 0 }
+        for (const job of jobs) {
+          counts[classifyNamedRun(job.name, job.status, job.conclusion)]++
+        }
+        actionJobCounts = counts
+      }
     }
   }
   const statusRows = github
@@ -154,11 +189,11 @@ export async function readTicketPullRequestDetail(writer: TicketWriter, request:
     queue: snapshot.queue,
     mergeCommit: snapshot.mergeCommit,
     checks: {
-      total: checkStates.length,
-      passed: checkStates.filter((c) => c.state === 'passed').length,
-      failed: checkStates.filter((c) => c.state === 'failed').length,
-      pending: checkStates.filter((c) => c.state === 'pending').length,
-      neutral: checkStates.filter((c) => c.state === 'neutral').length,
+      total: actionJobCounts?.total ?? checkStates.length,
+      passed: actionJobCounts?.passed ?? checkStates.filter((c) => c.state === 'passed').length,
+      failed: actionJobCounts?.failed ?? checkStates.filter((c) => c.state === 'failed').length,
+      pending: actionJobCounts?.pending ?? checkStates.filter((c) => c.state === 'pending').length,
+      neutral: actionJobCounts?.neutral ?? checkStates.filter((c) => c.state === 'neutral').length,
       failingNames,
       pendingNames,
     },

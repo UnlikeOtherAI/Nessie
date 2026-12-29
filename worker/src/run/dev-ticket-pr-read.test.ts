@@ -150,6 +150,60 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
   assert.equal(detail.comments[0]!.author, 'ondrej')
 })
 
+test('readTicketPullRequestDetail falls back to GitHub Actions job names when check-runs is unavailable', async () => {
+  const writer = makeWriter()
+  const marker = pullRequestMarker(writer)
+  const repoObj = { id: 12345, full_name: 'ImagePrintCz/ERP' }
+  const prObj = {
+    number: 25,
+    user: { id: 9, login: 'nessie-bot', type: 'User' },
+    body: `Implements P2-03\n${marker}`,
+    state: 'open',
+    merged: false,
+    merge_commit_sha: null,
+    mergeable: true,
+    draft: false,
+    base: { ref: 'main', sha: BASE, repo: repoObj },
+    head: { ref: 't3/ie-24', sha: HEAD, repo: repoObj },
+    updated_at: '2026-12-29T10:00:00Z',
+  }
+
+  const request: Request = async (path) => {
+    if (path === '/user') return { login: 'nessie-bot' }
+    if (path === '/repositories/12345') return repoObj
+    if (path === '/repositories/12345/pulls/25') return prObj
+    if (path.startsWith(`/repositories/12345/commits/${HEAD}/check-runs`)) {
+      throw new Error('403 Forbidden')
+    }
+    if (path.startsWith(`/repositories/12345/commits/${HEAD}/status`)) return { statuses: [] }
+    if (path.startsWith('/repositories/12345/actions/runs/52583848912/jobs')) {
+      return {
+        jobs: [
+          { name: 'build', status: 'completed', conclusion: 'success' },
+          { name: 'browser (office)', status: 'completed', conclusion: 'failure' },
+          { name: 'browser (localization)', status: 'in_progress', conclusion: null },
+        ],
+      }
+    }
+    if (path.startsWith('/repositories/12345/actions/runs')) {
+      return {
+        workflow_runs: [
+          { id: 52583848912, workflow_id: 77, status: 'completed', conclusion: 'failure', head_sha: HEAD },
+        ],
+      }
+    }
+    return []
+  }
+
+  const detail = await readTicketPullRequestDetail(writer, request)
+  assert.equal(detail.checks.total, 3)
+  assert.equal(detail.checks.passed, 1)
+  assert.equal(detail.checks.failed, 1)
+  assert.equal(detail.checks.pending, 1)
+  assert.deepEqual(detail.checks.failingNames, ['browser (office) (failure)'])
+  assert.deepEqual(detail.checks.pendingNames, ['browser (localization) (in_progress)'])
+})
+
 test('readTicketPullRequestDetail refuses when writer has no linked PR', async () => {
   const writer = makeWriter({ prNumber: null })
   await assert.rejects(() => readTicketPullRequestDetail(writer, async () => null), /No linked ticket PR/)

@@ -32,6 +32,7 @@ for (const { provider, delivery } of cases) {
         payload: { path: ['devThreadLinkId'], equals: writer.id }, status: 'delivered',
       } })
       host.state.pull.head.sha = OTHER_HEAD
+      host.state.check = 'failure'
       // Neither a held queue entry nor a silent run has to replace the shell's latest or active run.
       for (const state of ['completed', 'idle', 'waiting']) {
         transport.status = state
@@ -103,3 +104,44 @@ for (const { provider, delivery } of cases) {
       assert.deepEqual(interruptions, [])
     })
 }
+
+test('snoozed sessions and dependency-blocked tickets park feedback while GitHub Actions preserves lastChecks',
+  { skip: !process.env.DATABASE_URL }, async t => {
+    const { db, task, work, writer, host, sweep, notices } = await feedbackRoutingFixture(t, 'github')
+    host.state.checkRunsReadFails = true
+    await sweep()
+    assert.equal(notices.length, 0)
+    const initialWork = await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.deepEqual(initialWork.lastChecks, { passed: 2, failed: 0, pending: 0 })
+
+    // Snoozed session suppresses automatic feedback turns until snooze expires or is cleared.
+    const futureSnooze = new Date(Date.now() + 3_600_000).toISOString()
+    await db.devThreadLink.update({
+      where: { id: writer.id },
+      data: { organizeState: { snoozedUntil: futureSnooze, snoozed: true } },
+    })
+    host.state.comment = 'Feedback while snoozed'
+    await sweep()
+    assert.equal(notices.length, 0)
+
+    // Clearing snooze while an incomplete formal dependency exists keeps feedback parked.
+    const blocker = await db.task.create({
+      data: {
+        organizationId: writer.organizationId,
+        teamId: writer.teamId,
+        projectId: writer.projectId,
+        title: 'Upstream PR #24',
+        status: 'review',
+      },
+    })
+    t.after(() => db.task.deleteMany({ where: { id: blocker.id } }))
+    await db.taskDependency.create({ data: { taskId: task.id, dependsOnTaskId: blocker.id } })
+    await db.devThreadLink.update({ where: { id: writer.id }, data: { organizeState: {} } })
+    await sweep()
+    assert.equal(notices.length, 0)
+
+    // Completing the upstream dependency allows feedback delivery to resume.
+    await db.task.update({ where: { id: blocker.id }, data: { status: 'done' } })
+    await sweep()
+    assert.equal(notices.length, 1)
+  })

@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+
+import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 
 import { decideTicketTrigger } from './ticket-trigger-decision.js'
 import { renderTicketWorkDigest } from './ticket-work-digest.js'
 import { renderPlan } from '../run/execute/run-work-log-render.js'
 import { emptyWorkState } from '../run/execute/run-work-state.js'
 
-test('renderTicketWorkDigest formats evals, checklist, sessions, comments and redacts cross-project blocker titles', () => {
+test('renderTicketWorkDigest formats evals, PR checks, spend, blockers and redacts cross-project titles', () => {
   const lines = renderTicketWorkDigest({
     evals: {
       total: 3,
@@ -23,10 +26,25 @@ test('renderTicketWorkDigest formats evals, checklist, sessions, comments and re
     },
     dependencies: {
       incompleteBlockers: [
-        { id: 't-1', status: 'in_progress', sameProject: true, number: 17, title: 'Fix auth token' },
-        { id: 't-2', status: 'todo', sameProject: false, number: null, title: null },
+        {
+          id: 't-1', status: 'review', sameProject: true, number: 17,
+          title: 'Fix auth token', prNumber: 24, prState: 'OPEN',
+        },
+        {
+          id: 't-2', status: 'todo', sameProject: false, number: null,
+          title: null, prNumber: null, prState: null,
+        },
       ],
       dependentCount: 2,
+    },
+    prStatus: {
+      state: 'OPEN',
+      checks: { passed: 6, failed: 2, pending: 0 },
+    },
+    codingUsage: {
+      runs: 54,
+      inputTokens: 269_347_237,
+      outputTokens: 527_369,
     },
     recentComments: [
       {
@@ -47,6 +65,7 @@ test('renderTicketWorkDigest formats evals, checklist, sessions, comments and re
         pendingTurn: false,
         released: false,
         openQuestions: 1,
+        snoozedUntil: '2026-12-30T01:00:00Z',
       },
     ],
   })
@@ -54,30 +73,36 @@ test('renderTicketWorkDigest formats evals, checklist, sessions, comments and re
   assert.match(text, /Evals: 1\/3 ticked/)
   assert.match(text, /"Live staging smoke" \[live\] \(evalId=eval-2\)/)
   assert.match(text, /Checklist: 2\/4 done/)
-  assert.match(text, /#17 "Fix auth token" \[in_progress\]/)
+  assert.match(text, /#17 "Fix auth token" \[review, PR #24 OPEN\]/)
   assert.match(text, /cross-project blocker \[todo\]/)
-  assert.match(text,
-    /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24, PR #25 @abcdef123, openQuestions=1/)
+  assert.match(text, /PR status: state=OPEN; checks=6 passed, 2 failed, 0 pending\./)
+  assert.match(text, /Coding session spend \(this ticket\): 54 runs, 269\.3M input \/ 527k output tokens\./)
+  assert.match(text, /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24/)
+  assert.match(text, /PR #25 @abcdef123, openQuestions=1, snoozedUntil=2026-12-30 01:00Z/)
   assert.match(text, /pullRequest:true/)
 })
 
 test('decideTicketTrigger wakes live work on human evals_updated and on agent/system dependency_unblocked', () => {
+  const colInProgress = randomUUID()
+  const colDone = randomUUID()
+  const agentId = randomUUID()
+  const runId = randomUUID()
   const trigger = {
-    agentId: 'agent-1',
-    config: {
-      boardId: 'board-1',
+    agentId,
+    config: TicketChangedStoredConfigSchema.parse({
+      boardId: randomUUID(),
       onAssignment: false,
       typeIds: [],
-      endOn: [{ category: 'done' as const }],
-      follow: { kinds: ['comment' as const, 'description' as const, 'moved' as const], includeSourceEvents: false },
-      pickup: { columnIds: ['col-in-progress'], assignOnPickup: true },
-    },
+      endOn: [{ category: 'done' }],
+      follow: { kinds: ['comment', 'description', 'moved'], includeSourceEvents: false },
+      pickup: { columnIds: [colInProgress], assignOnPickup: true },
+    }),
     columns: [
-      { id: 'col-in-progress', category: 'in_progress' as const },
-      { id: 'col-done', category: 'done' as const },
+      { id: colInProgress, category: 'in_progress' as const },
+      { id: colDone, category: 'done' as const },
     ],
   }
-  const liveWork = { id: 'work-1', status: 'active' as const, live: true }
+  const liveWork = { id: randomUUID(), status: 'active' as const, live: true }
 
   const evalWake = decideTicketTrigger({
     eventType: 'evals_updated',
@@ -91,7 +116,7 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
 
   const agentEvalRefused = decideTicketTrigger({
     eventType: 'evals_updated',
-    origin: { kind: 'agent', agentId: 'agent-1', runId: 'r1' },
+    origin: { kind: 'agent', agentId, runId },
     authorCanEditBoard: false,
     toColumnId: null,
     fromColumnId: null,
@@ -100,7 +125,7 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
 
   const depWake = decideTicketTrigger({
     eventType: 'dependency_unblocked',
-    origin: { kind: 'agent', agentId: 'agent-1', runId: 'r1' },
+    origin: { kind: 'agent', agentId, runId },
     authorCanEditBoard: false,
     toColumnId: null,
     fromColumnId: null,
