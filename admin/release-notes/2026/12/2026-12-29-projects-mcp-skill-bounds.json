@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep projects MCP skill within D4 and D8 discovery bounds",
+  "changes": [
+    "Documented autonomous drive in the projects MCP section summary instead of adding a ninth un-indexed thing line, keeping rendered size and item count within the mcp-skills discovery contract."
+  ]
+}
