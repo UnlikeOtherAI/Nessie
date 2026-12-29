@@ -1,4 +1,5 @@
 {
+  "devWork": "Fiafraigh den aip cé na ticéid forbartha atá ag fanacht, cé na seiceálacha CI ar theip orthu nó cé chomh gnóthach atá ríomhaire. Má ligeann tú di obair forbartha agus ríomhairí a bhainistiú freisin, féadfaidh sí áit rite na dticéad a roghnú, obair a chur ar sos, ríomhairí a roinnt agus timpeallachtaí T3 a nascadh nó a bhaint. D’fhéadfadh an nasc rochtain a thabhairt do ghníomhairí na foirne.",
   "codingLaunch": "Is féidir leis an aip nasctha liosta de do sheisiúin T3 Code ar do ríomhairí go léir a thaispeáint agus iad a léamh. Má cheadaíonn tú freisin di obair chódaithe a rialú, is féidir léi teachtaireacht a chur chuig seisiún, freagra a thabhairt ar a ceist, an seisiún a stopadh nó seisiún nua a thosú. Caithfidh an ríomhaire a bheith ar siúl, agus Nessie Computer agus T3 Code a bheith ag rith. Sula bhféadfaidh aip seisiúin a thosú ar ríomhaire, nasc T3 Code air sa leathanach Dev → Machines. Ceadaíonn tú orduithe agus cuireann tú sonraí rúnda isteach de láimh.",
   "approvals": {
     "heading": "Ceadanna ceadaithe",

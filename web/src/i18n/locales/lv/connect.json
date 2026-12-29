@@ -1,4 +1,5 @@
 {
+  "devWork": "Pajautājiet lietotnei, kuri izstrādes uzdevumi gaida, kuras CI pārbaudes neizdevās vai cik noslogots ir dators. Ja atļausiet arī pārvaldīt izstrādi un datorus, lietotne varēs izvēlēties, kur izpildīt uzdevumus, apturēt darbu, kopīgot datorus un pievienot vai noņemt T3 vides. Pievienojot vidi, piekļuvi var iegūt komandas aģenti.",
   "codingLaunch": "Pievienota lietotne var uzskaitīt visas jūsu datoros esošās T3 Code sesijas un lasīt tās. Ja atļaujat tai vadīt kodēšanas darbu, tā var nosūtīt sesijai ziņu, atbildēt uz tās jautājumu, apturēt sesiju vai sākt jaunu. Datoram jābūt ieslēgtam, un tajā jādarbojas Nessie Computer un T3 Code. Lai lietotne varētu sākt sesijas datorā, vispirms savienojiet T3 Code šajā datorā sadaļā Dev → Machines. Komandas un slepeno informāciju apstiprina un ievada jūs pats.",
   "approvals": {
     "heading": "Apstiprināšanas atļaujas",

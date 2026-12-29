@@ -1,4 +1,5 @@
 {
+  "devWork": "Tanyakan kepada aplikasi tiket pengembangan mana yang menunggu, pemeriksaan CI mana yang gagal, atau seberapa sibuk komputer. Jika Anda juga mengizinkannya mengelola pengembangan dan komputer, aplikasi dapat memilih komputer untuk tiket, menjeda pekerjaan, berbagi komputer, serta menghubungkan atau menghapus lingkungan T3. Menghubungkan lingkungan dapat memberi agen tim akses.",
   "codingLaunch": "Aplikasi terhubung dapat menampilkan daftar sesi T3 Code Anda di semua komputer dan membacanya. Jika Anda juga mengizinkannya mengendalikan pekerjaan pengodean, aplikasi dapat mengirim pesan ke sesi, menjawab pertanyaannya, menghentikannya, atau memulai sesi baru. Komputer harus menyala, dengan Nessie Computer dan T3 Code berjalan. Sebelum aplikasi dapat memulai sesi di komputer, hubungkan T3 Code di komputer itu lewat Dev → Mesin. Anda sendiri yang menyetujui perintah dan memasukkan data rahasia.",
   "approvals": {
     "heading": "Izin persetujuan",

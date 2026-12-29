@@ -393,8 +393,8 @@
         "agentsWrite": "Buat dan kelola agen, termasuk keahlian, subagen, kanal, pemicu, dan alat. Edit <code>AGENTS.md</code> dan <code>personality.md</code> milik agen yang saat ini boleh Anda edit. Publikasi memerlukan persetujuan.",
         "calendarRead": "Kalender tim Anda sejauh yang dibagikan tiap orang, kapan orang-orang bebas bersama, serta jam kerja dan waktu libur Anda sendiri",
         "calendarWrite": "Ubah ketersediaan dan visibilitas, jadwalkan rapat yang mengundang tamu, buat, edit, atau hapus kalender dan acara yang disimpan di Nessie, serta rencanakan shift dan perjalanan untuk orang-orang di dalamnya.",
-        "codingSessionsRead": "Baca percakapan pengkodean dan berkas yang diizinkan di komputer yang terhubung, periksa preferensi model Dev, dan baca ringkasan retrospektif rekayasa berbasis jejak.",
-        "codingSessionsExecute": "Mulai dan kendalikan pekerjaan pengkodean, perbarui preferensi model Dev jika diizinkan, minta impor tersimpan, dan cabut izin impor. Pekerjaan pengkodean dapat mengubah berkas atau menjalankan perintah. Membaca riwayat memerlukan izin tersendiri.",
+        "codingSessionsRead": "Baca percakapan pengkodean dan berkas yang diizinkan di komputer yang terhubung, periksa preferensi model Dev, dan baca ringkasan retrospektif rekayasa berbasis jejak. Tanyakan kepada aplikasi tiket pengembangan mana yang menunggu, pemeriksaan CI mana yang gagal, atau seberapa sibuk komputer.",
+        "codingSessionsExecute": "Mulai dan kendalikan pekerjaan pengkodean, perbarui preferensi model Dev jika diizinkan, minta impor tersimpan, dan cabut izin impor. Pekerjaan pengkodean dapat mengubah berkas atau menjalankan perintah. Membaca riwayat memerlukan izin tersendiri. Jika Anda juga mengizinkannya mengelola pengembangan dan komputer, aplikasi dapat memilih komputer untuk tiket, menjeda pekerjaan, berbagi komputer, serta menghubungkan atau menghapus lingkungan T3. Menghubungkan lingkungan dapat memberi agen tim akses.",
         "financeRead": "Baca catatan keuangan, laporan, dan pratinjau konversi mata uang dari tim yang dipilih sesuai izin Anda. Informasi klien juga memerlukan izin baca Klien. Pratinjau CSV bank, cari kuitansi yang cocok, dan unduh laporan tersimpan.",
         "financeWrite": "Siapkan catatan keuangan serta simpan pengaturan laporan, ekspor, dan draf faktur. Pengguna tetap harus mengimpor rekening koran dan menyetujui tindakan keuangan.",
         "mailRead": "Live-Nachrichten in den Postfächern durchsuchen und lesen, die Sie freigeben oder auf die die Kontozugriffseinstellung Zugriff gewährt.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agen",
           "covers": "Agen dan pengaturannya, akses, komputer, keterampilan, memori, ruang, pemicu, sub-agen dan templat."
+        },
+        "devWork": {
+          "title": "Dev · Pekerjaan dan CI",
+          "covers": "Tiket, log, penggunaan token, pemilihan komputer, dan lingkungan."
+        },
+        "computers": {
+          "title": "Komputer",
+          "covers": "Beban, sesi, akses, berbagi komputer, dan menjeda pekerjaan."
         },
         "builds": {
           "title": "Dev: Build",

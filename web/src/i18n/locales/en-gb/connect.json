@@ -1,4 +1,5 @@
 {
+  "devWork": "Ask the app which Dev tickets are waiting, what failed in CI or how busy a computer is. If you also allow it to manage Dev work and computers, it can choose where tickets run, pause work, share computers and connect or remove T3 environments. Connecting an environment can give team agents access.",
   "codingLaunch": "A connected app can list your T3 Code sessions on all your computers and read them. If you also let it control coding work, it can send a session a message, answer its question, stop it or start a new session. The computer must be on, with Nessie Computer and T3 Code running. Before an app can start sessions on a computer, connect T3 Code on it under Dev → Machines. You approve commands and enter secrets yourself.",
   "approvals": {
     "heading": "Approval permissions",

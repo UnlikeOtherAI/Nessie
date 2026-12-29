@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Programmen erlauben, Programmiersitzungen zu starten",
     "text": [
-      "Ein Programm mit der Berechtigung <strong>Programmierarbeiten steuern</strong> kann T3 Code-Sitzungen auf deinen eigenen Computern starten. Folge diesen Schritten nur, wenn dein Programm Sitzungen auch mit den Berechtigungen eines Nessie-Agenten starten soll."
+      "Ein Programm mit der Berechtigung <strong>Entwicklung und Computer verwalten</strong> kann T3 Code-Sitzungen auf deinen eigenen Computern starten. Folge diesen Schritten nur, wenn dein Programm Sitzungen auch mit den Berechtigungen eines Nessie-Agenten starten soll."
     ],
     "steps": [
       "Öffnen Sie das Programm unter <strong>Als Sie angemeldete Programme</strong>.",

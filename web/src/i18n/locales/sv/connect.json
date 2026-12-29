@@ -1,4 +1,5 @@
 {
+  "devWork": "Fråga appen vilka utvecklingsärenden som väntar, vilka CI-kontroller som misslyckades eller hur belastad en dator är. Om du även låter appen hantera utveckling och datorer kan den välja var ärenden körs, pausa arbetet, dela datorer och ansluta eller ta bort T3-miljöer. En anslutning kan ge teamets agenter åtkomst.",
   "codingLaunch": "En ansluten app kan se dina T3 Code-sessioner på alla dina datorer och läsa dem. Om du också tillåter den att styra kodningsarbete kan den skicka ett meddelande till en session, svara på dess fråga, stoppa den eller starta en ny session. Datorn måste vara på, och Nessie Computer och T3 Code måste vara igång. Innan en app kan starta sessioner på en dator ansluter du T3 Code på den datorn under Dev → Maskiner. Du godkänner kommandon och anger hemliga uppgifter själv.",
   "approvals": {
     "heading": "Behörighet att godkänna",

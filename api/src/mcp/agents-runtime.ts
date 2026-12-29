@@ -56,7 +56,8 @@ export type McpAgentsRuntime = {
     ReturnType<typeof setAgentExplicitToolGrantsAsPerson>
   /** `PUT /api/v1/identity/accounts/computer:<id>/agents/<agentId>`'s sequence: assign a computer or take it away. */
   setComputerAccess: (actor: AuthorizedActionContext,
-    input: { agentId: string; executorId: string; state: 'allowed' | 'denied' }) => Promise<void>
+    input: { agentId: string; executorId: string; state: 'allowed' | 'denied'; manageDevWork?: boolean }) =>
+      Promise<void>
   /** What the trigger routes read and write with. */
   triggers: AgentTriggerWriteDeps
   /** The memory service connection the Memories routes use; null where none is configured. */

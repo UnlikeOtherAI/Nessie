@@ -393,8 +393,8 @@
         "agentsWrite": "Creează și gestionează agenți, inclusiv abilități, sub-agenți, canale, declanșatoare și instrumente. Editați <code>AGENTS.md</code> și <code>personality.md</code> pentru agenții pe care aveți în prezent dreptul să îi editați. Publicarea necesită aprobare.",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
         "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați, creați, editați sau ștergeți calendare și evenimente păstrate în Nessie, și planificați ture și deplasări pentru persoanele implicate.",
-        "codingSessionsRead": "Citiți conversațiile de programare și fișierele permise de pe calculatoarele conectate, inspectați preferințele de modele din Dev și citiți rezumatele retrospectivelor de inginerie bazate pe trasee.",
-        "codingSessionsExecute": "Inițiați și controlați activitatea de programare, actualizați preferințele de modele din Dev unde este permis, solicitați importuri reținute și revocați acordurile de import. Activitatea de programare poate modifica fișiere sau rula comenzi. Citirea istoricului necesită propria permisiune.",
+        "codingSessionsRead": "Citiți conversațiile de programare și fișierele permise de pe calculatoarele conectate, inspectați preferințele de modele din Dev și citiți rezumatele retrospectivelor de inginerie bazate pe trasee. Întrebați aplicația ce tichete de dezvoltare așteaptă, ce verificări CI au eșuat sau cât de solicitat este un computer.",
+        "codingSessionsExecute": "Inițiați și controlați activitatea de programare, actualizați preferințele de modele din Dev unde este permis, solicitați importuri reținute și revocați acordurile de import. Activitatea de programare poate modifica fișiere sau rula comenzi. Citirea istoricului necesită propria permisiune. Dacă îi permiteți să gestioneze și dezvoltarea și computerele, poate alege unde se execută tichetele, întrerupe lucrul, partaja computere și conecta sau elimina medii T3. Conectarea poate da acces agenților echipei.",
         "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților. Previzualizați fișierele CSV bancare, căutați chitanțele corespunzătoare și descărcați rapoartele salvate.",
         "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
         "mailRead": "Căutați și citiți mesaje de poștă electronică în timp real în căsuțele poștale pe care le aprobați sau pe care setarea de acces la cont le pune la dispoziție.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agenți",
           "covers": "Agenții și setările lor, accesul, calculatoarele, competențele, memoria, camerele, declanșatoarele, subagenții și șabloanele."
+        },
+        "devWork": {
+          "title": "Dev · Lucru și CI",
+          "covers": "Tichete, jurnale, consum de tokeni, alegerea calculatorului și medii."
+        },
+        "computers": {
+          "title": "Computere",
+          "covers": "Încărcare, sesiuni, acces, partajare și întreruperea temporară a lucrului."
         },
         "builds": {
           "title": "Dev: Builduri",

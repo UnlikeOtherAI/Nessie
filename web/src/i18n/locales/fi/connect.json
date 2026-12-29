@@ -1,4 +1,5 @@
 {
+  "devWork": "Kysy sovellukselta, mitkä kehitystehtävät odottavat, mitkä CI-tarkistukset epäonnistuivat tai kuinka kuormittunut tietokone on. Jos annat sovelluksen myös hallita kehitystyötä ja tietokoneita, se voi valita tehtävien suorituspaikan, keskeyttää työn, jakaa tietokoneita ja yhdistää tai poistaa T3-ympäristöjä. Yhdistäminen voi antaa tiimin agenteille käyttöoikeuden.",
   "codingLaunch": "Yhdistetty sovellus voi näyttää luettelon T3 Code -sessioistasi kaikilla tietokoneillasi ja lukea niitä. Jos annat sen hallita myös koodaustyötä, se voi lähettää sessioon viestin, vastata sen kysymykseen, pysäyttää session tai aloittaa uuden session. Tietokoneen täytyy olla päällä, ja Nessie Computer ja T3 Code täytyy olla käynnissä. Ennen kuin sovellus voi aloittaa sessioita tietokoneella, yhdistä T3 Code siellä sivulla Dev → Koneet. Hyväksyt komennot ja syötät salaiset tiedot itse.",
   "approvals": {
     "heading": "Hyväksyntäoikeudet",

@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Biarkan program memulai sesi pengodean",
     "text": [
-      "Program dengan izin <strong>Kendalikan pekerjaan pengodean</strong> dapat memulai sesi T3 Code di komputer Anda sendiri. Ikuti langkah ini hanya jika program Anda juga harus memulai sesi dengan izin agen Nessie."
+      "Program dengan izin <strong>Kelola pekerjaan pengembangan dan komputer</strong> dapat memulai sesi T3 Code di komputer Anda sendiri. Ikuti langkah ini hanya jika program Anda juga harus memulai sesi dengan izin agen Nessie."
     ],
     "steps": [
       "Buka program dari <strong>Program yang masuk sebagai Anda</strong>.",

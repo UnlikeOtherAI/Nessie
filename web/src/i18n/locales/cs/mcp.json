@@ -393,8 +393,8 @@
         "agentsWrite": "Vytvářet a spravovat agenty včetně jejich dovedností, podagentů, kanálů, spouštěčů a nástrojů. Upravovat <code>AGENTS.md</code> a <code>personality.md</code> agentů, které právě smíte upravovat. Publikování schvaluje člověk.",
         "calendarRead": "Kalendář vašeho týmu v rozsahu, v jakém ho každý ukazuje, kdy mají lidé společně volno, a vaše vlastní pracovní doba a volno",
         "calendarWrite": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty, vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie, a plánovat směny a cesty pro lidi, kteří na nich jsou.",
-        "codingSessionsRead": "Číst programátorské konverzace a povolené soubory na připojených počítačích, kontrolovat předvolby modelů ve Vývoji a číst souhrny inženýrských retrospektiv podložených stopami.",
-        "codingSessionsExecute": "Spouštět a řídit programátorskou práci, upravovat předvolby modelů ve Vývoji tam, kde je to povoleno, vyžadovat uchované importy a odebírat povolení k importu. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění.",
+        "codingSessionsRead": "Číst programátorské konverzace a povolené soubory na připojených počítačích, kontrolovat předvolby modelů ve Vývoji a číst souhrny inženýrských retrospektiv podložených stopami. Zeptejte se aplikace, které vývojové tikety čekají, co selhalo v CI nebo jak je počítač vytížený.",
+        "codingSessionsExecute": "Spouštět a řídit programátorskou práci, upravovat předvolby modelů ve Vývoji tam, kde je to povoleno, vyžadovat uchované importy a odebírat povolení k importu. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění. Pokud jí také povolíte spravovat vývoj a počítače, může vybírat počítače pro tikety, pozastavit práci, sdílet počítače a připojit nebo odebrat prostředí T3. Připojením mohou získat přístup týmoví agenti.",
         "financeRead": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazovat náhled bankovních CSV, vyhledávat odpovídající účtenky a stahovat uložené sestavy.",
         "financeWrite": "Připravovat finanční záznamy a ukládat nastavení sestav, exporty a koncepty faktur. Výpisy importuje a finanční kroky schvaluje člověk.",
         "mailRead": "Vyhledávejte a čtěte aktuální e-mail ve schránkách, které schválíte vy nebo které zpřístupní nastavení přístupu k účtu.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agenti",
           "covers": "Agenti a jejich nastavení, přístupy, počítače, dovednosti, paměť, místnosti, spouštěče, podřízení agenti a šablony."
+        },
+        "devWork": {
+          "title": "Dev · Práce a CI",
+          "covers": "Tikety, protokoly, spotřeba tokenů, výběr počítače a prostředí."
+        },
+        "computers": {
+          "title": "Počítače",
+          "covers": "Vytížení, relace, přístup, sdílení a pozastavení práce."
         },
         "builds": {
           "title": "Dev: Sestavení",

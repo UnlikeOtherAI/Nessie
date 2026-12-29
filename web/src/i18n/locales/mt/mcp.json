@@ -393,8 +393,8 @@
         "agentsWrite": "Oħloq u ġestixxi aġenti, inkluż skills, sub-aġenti, kanali, triggers għodod. Editja <code>AGENTS.md</code> u <code>personality.md</code> tal-aġenti li bħalissa għandek permess teditja. Il-pubblikazzjoni teħtieġ approvazzjoni.",
         "calendarRead": "Il-kalendarju tat-tim tiegħek kif juru n-nies, meta kulħadd ikun liberu flimkien, u l-ħinijiet tax-xogħol tiegħek u l-assenzi tiegħek",
         "calendarWrite": "Ibdel id-disponibbiltà u l-viżibbiltà, ipproġramma laqgħat li jistednu ospiti, oħloq, editja jew aħħal kalendari u events imżammamin Nessie, u ippjana xiftijiet u vjaġġi għall-persuni involuti fihom.",
-        "codingSessionsRead": "Aqra konversazzjonijiet ta’ coding u fajls permessi fuq kompjuters konnessi, eżamina l-preferenzi tal-mudelli f’Żvilupp, u aqra sommarji ta’ retro tal-inġinerija bbażati fuq traċċi.",
-        "codingSessionsExecute": "Ibda u kkontrolla xogħol ta’ coding, aġġorna l-preferenzi tal-mudelli f’Żvilupp fejn hu permess, itlob importazzjonijiet miżmuma u rrevoka permessi ta’ importazzjoni. Ix-xogħol ta’ coding jista’ jbiddel fajls jew jwettaq kmandi. Li taqra l-istorja jeħtieġ permess separat.",
+        "codingSessionsRead": "Aqra konversazzjonijiet ta’ coding u fajls permessi fuq kompjuters konnessi, eżamina l-preferenzi tal-mudelli f’Żvilupp, u aqra sommarji ta’ retro tal-inġinerija bbażati fuq traċċi. Staqsi lill-app liema kompiti ta’ żvilupp qed jistennew, liema kontrolli tas-CI fallew jew kemm hu impenjat kompjuter.",
+        "codingSessionsExecute": "Ibda u kkontrolla xogħol ta’ coding, aġġorna l-preferenzi tal-mudelli f’Żvilupp fejn hu permess, itlob importazzjonijiet miżmuma u rrevoka permessi ta’ importazzjoni. Ix-xogħol ta’ coding jista’ jbiddel fajls jew jwettaq kmandi. Li taqra l-istorja jeħtieġ permess separat. Jekk tħalliha wkoll timmaniġġja l-iżvilupp u l-kompjuters, tista’ tagħżel fejn jitħaddmu l-kompiti, twaqqaf ix-xogħol għal ftit, taqsam il-kompjuters u tqabbad jew tneħħi ambjenti T3. Il-konnessjoni tista’ tagħti aċċess lill-aġenti tat-tim.",
         "financeRead": "Aqra r-rekords, ir-rapporti u l-anteprevisti tal-konverżjoni tal-valuta Finance tal-firqa magħżula fil-permessi tiegħek. Id-dettalji tal-klijenti jeħtieġu wkoll Read Clients. Ara previżjoni tal-fajls CSV tal-bank, sib irċevuti li jaqblu u niżżel rapporti ssejvjati.",
         "financeWrite": "Ipprepara r-rekords Finance u aħżen settings tar-rappurtaġġ, exports u drafts ta' invoices. Xejn x'jaħdem statements u japprova azzjonijiet finanzjarji.",
         "mailRead": "Fittex u aqra it-posta f'tajjeb fi kaxxi postali li tipprova jew li s-setting tal-aċċess tal-kont jagħmel disponibbli.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Aġenti",
           "covers": "Aġenti u s-settings tagħhom, aċċess, computers, skills, memorja, kmamar, triggers, sub-aġenti u templates."
+        },
+        "devWork": {
+          "title": "Dev · Xogħol u CI",
+          "covers": "Biljetti, reġistri, użu tat-tokens, għażla tal-kompjuter u ambjenti."
+        },
+        "computers": {
+          "title": "Kompjuters",
+          "covers": "Tagħbija, sessjonijiet, aċċess, kondiviżjoni u waqfien temporanju tax-xogħol."
         },
         "builds": {
           "title": "Dev: Builds",

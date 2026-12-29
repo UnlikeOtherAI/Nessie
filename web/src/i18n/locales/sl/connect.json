@@ -1,4 +1,5 @@
 {
+  "devWork": "Aplikacijo vprašajte, katere razvojne naloge čakajo, katera preverjanja CI niso uspela ali kako obremenjen je računalnik. Če ji dovolite tudi upravljanje razvoja in računalnikov, lahko izbere, kje se naloge izvajajo, začasno ustavi delo, deli računalnike in poveže ali odstrani okolja T3. S povezavo lahko dobijo dostop tudi agenti ekipe.",
   "codingLaunch": "Povezana aplikacija lahko vidi vaše seje T3 Code na vseh vaših računalnikih in jih bere. Če ji dovolite tudi nadzor nad delom s kodo, lahko seji pošlje sporočilo, odgovori na njeno vprašanje, jo ustavi ali začne novo sejo. Računalnik mora biti vklopljen, Nessie Computer in T3 Code pa morata teči. Preden lahko aplikacija na računalniku zažene seje, na njem v razdelku Dev → Naprave povežite T3 Code. Ukaze odobrite in tajne podatke vnesete sami.",
   "approvals": {
     "heading": "Dovoljenja za odobritev",

@@ -26,7 +26,7 @@
       "U prilagođenoj aplikaciji otvorite <strong>Upravljanje → Način povezivanja</strong>. Nessie čuva vaš poslednji izbor. Ako učitavanje ili čuvanje ne uspe, izaberite <strong>Pokušaj ponovo</strong>.",
       "Ako je prozor pružatelja blokiran, u dijalogu veze izaberite <strong>Otvori prijavu ↗</strong>. Prijavite se računom koji ste namjeravali povezati.",
       "Ako za vezu piše <strong>Potrebno je ponovo povezivanje</strong>, otvorite je na stranici aplikacije i izaberite <strong>Ponovno poveži</strong>. Dovršite prijavu kod pružatelja ili unesite novi ključ ako se to zatraži.",
-      "Ако се картица везе у разговору не освежи, изаберите <strong>Покушај поново</strong> да бисте проверили стање. Кључ се неће поново послати нити ће се рутине наставити други пут.",
+      "Ako se kartica veze u razgovoru ne osveži, izaberite <strong>Pokušaj ponovo</strong> da biste proverili stanje. Ključ se neće ponovo poslati niti će se rutine nastaviti drugi put.",
       "Da biste zaustavili buduće korištenje računa putem aplikacije, otvorite vezu i izaberite <strong>Prekini vezu</strong>.",
       "Proverite listu pre nego što potvrdite <strong>Ukloni sve naloge</strong>. Ako se lista promeni, prozor za potvrdu se zatvara. Pre sledećeg pokušaja proverite koji su nalozi i dalje povezani."
     ]
@@ -393,13 +393,13 @@
         "agentsWrite": "Kreiranje i upravljanje agentima, uključujući veštine, pod-agente, kanale, okidače i alate. Izmena <code>AGENTS.md</code> i <code>personality.md</code> za agente za koje trenutno imate dozvolu za izmenu. Objavljivanje zahteva odobrenje.",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni, i vaše radno vreme i odsustva",
         "calendarWrite": "Menjajte dostupnost i vidljivost, zakažite sastanke koji uključuju goste, kreirajte, menjajte ili brišite kalendare i događaje čuvane u Nessieju, te planirajte smene i putovanja za ljude koji su na njima.",
-        "codingSessionsRead": "Čitajte programske razgovore i dozvoljene datoteke na povezanim računarima, pregledajte podešavanja modela u Razvoju i čitajte rezimee inženjerskih retrospektiva zasnovanih na tragovima.",
-        "codingSessionsExecute": "Pokrenite i kontrolišite programerski rad, ažurirajte podešavanja modela u Razvoju gde je to dozvoljeno, zatražite sačuvane uvoze i opozovite dozvole za uvoz. Programerski rad može menjati datoteke ili pokretati komande. Čitanje istorije zahteva sopstvenu dozvolu.",
+        "codingSessionsRead": "Čitajte programske razgovore i dozvoljene datoteke na povezanim računarima, pregledajte podešavanja modela u Razvoju i čitajte rezimee inženjerskih retrospektiva zasnovanih na tragovima. Pitajte aplikaciju koji razvojni zadaci čekaju, koje CI provere nisu prošle ili koliko je računar opterećen.",
+        "codingSessionsExecute": "Pokrenite i kontrolišite programerski rad, ažurirajte podešavanja modela u Razvoju gde je to dozvoljeno, zatražite sačuvane uvoze i opozovite dozvole za uvoz. Programerski rad može menjati datoteke ili pokretati komande. Čitanje istorije zahteva sopstvenu dozvolu. Ako joj dozvolite i upravljanje razvojem i računarima, može da bira gde se zadaci izvršavaju, pauzira rad, deli računare i povezuje ili uklanja T3 okruženja. Povezivanje može dati pristup agentima tima.",
         "financeRead": "Čitanje evidencije, izveštaja i pregleda konverzije valuta za finansije izabranog tima u okviru vaših dozvola. Pojedinosti o klijentima zahtevaju i dozvolu Čitanje klijenata. Pregled bankovnih CSV datoteka, pronalaženje odgovarajućih priznanica i preuzimanje sačuvanih izveštaja.",
         "financeWrite": "Priprema evidencije za finansije i čuvanje podešavanja izveštavanja, izvoza i nacrta računa. Osoba i dalje uvozi izvode i odobrava finansijske radnje.",
         "mailRead": "Pretraga i čitanje pošte uživo u poštanskim sandučićima koje odobravate ili koje podešavanje pristupa naloga čini dostupnim.",
         "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
-        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Канали клијената захтевају clients_send и шаљу одмах без могућности опозива",
+        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Kanali klijenata zahtevaju clients_send i šalju odmah bez mogućnosti opoziva",
         "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
         "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime",
         "approvalsRead": "Zahtevi koji čekaju vašu odluku u timu",
@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštanski sandučići: pretraga, čitanje, sortiranje, nacrti, slanje uz mogućnost poništavanja i smeštanje pošte u Nessie. Приложите локалне датотеке или документе које можете да читате у овом тиму. За IMAP пошаљите директно без чувања нацрта. Отпремите датотеке до 10 MiB директно у одељке Клијенти и Документи."
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, sortiranje, nacrti, slanje uz mogućnost poništavanja i smeštanje pošte u Nessie. Priložite lokalne datoteke ili dokumente koje možete da čitate u ovom timu. Za IMAP pošaljite direktno bez čuvanja nacrta. Otpremite datoteke do 10 MiB direktno u odeljke Klijenti i Dokumenti."
         },
         "channelsInbox": {
           "title": "Ulazno sanduče kanala",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agenti",
           "covers": "Agenti i njihova podešavanja, pristup, računari, veštine, memorija, sobe, okidači, pod-agenti i šabloni."
+        },
+        "devWork": {
+          "title": "Dev · Rad i CI",
+          "covers": "Tiketi, evidencije, potrošnja tokena, izbor računara i okruženja."
+        },
+        "computers": {
+          "title": "Računari",
+          "covers": "Opterećenje, sesije, pristup, deljenje i pauziranje rada."
         },
         "builds": {
           "title": "Dev: Izgradnje",

@@ -393,8 +393,8 @@
         "agentsWrite": "Crea i gestiona agents, incloent-hi habilitats, subagents, canals, disparadors i eines. Edita <code>AGENTS.md</code> i <code>personality.md</code> dels agents que tens permís per editar en aquell moment. La publicació requereix aprovació.",
         "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
         "calendarWrite": "Canvia disponibilitat i visibilitat, programa reunions que conviden assistents, crea, edita o elimina calendaris i esdeveniments desats a Nessie, i planifica torns i desplaçaments per a les persones que hi participen.",
-        "codingSessionsRead": "Llegeix converses de codificació i fitxers permesos en ordinadors connectats, inspecciona les preferències de models de Dev i llegeix resums de retrospectives d'enginyeria basades en traces.",
-        "codingSessionsExecute": "Inicia i controla feines de codificació, actualitza les preferències de models de Dev quan sigui permès, sol·licita imports retinguts i revoca autoritzacions d'import. La feina de codificació pot modificar fitxers o executar ordres. Llegir l'historial requereix el seu propi permís.",
+        "codingSessionsRead": "Llegeix converses de codificació i fitxers permesos en ordinadors connectats, inspecciona les preferències de models de Dev i llegeix resums de retrospectives d'enginyeria basades en traces. Pregunta a l’aplicació quins tiquets de desenvolupament estan en espera, quines comprovacions de CI han fallat o quina càrrega té un ordinador.",
+        "codingSessionsExecute": "Inicia i controla feines de codificació, actualitza les preferències de models de Dev quan sigui permès, sol·licita imports retinguts i revoca autoritzacions d'import. La feina de codificació pot modificar fitxers o executar ordres. Llegir l'historial requereix el seu propi permís. Si també li permets gestionar el desenvolupament i els ordinadors, pot triar on s’executen els tiquets, posar la feina en pausa, compartir ordinadors i connectar o eliminar entorns T3. La connexió pot donar accés als agents de l’equip.",
         "financeRead": "Llegeix els registres financers, els informes i les previsualitzacions de conversió de moneda de l'equip seleccionat dins dels teus permisos. Els detalls dels clients també requereixen Llegar clients. Previsualitza CSV bancaris, cerca rebuts coincidents i descarrega informes desats.",
         "financeWrite": "Prepara registres financers i desa la configuració d'informes, les exportacions i els esborranys de factures. Una persona igualment importa els extractes i aprova les accions financeres.",
         "mailRead": "Cerca i llegeix correus en directe als bucs de correu que tu aprovis o que l'opció d'accés al compte posa a la teva disposició.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agents",
           "covers": "Agents i la seva configuració, accés, ordinadors, habilitats, memòria, sales, activadors, subagents i plantilles."
+        },
+        "devWork": {
+          "title": "Dev · Feina i CI",
+          "covers": "Tiquets, registres, consum de fitxes, tria d’ordinador i entorns."
+        },
+        "computers": {
+          "title": "Ordinadors",
+          "covers": "Càrrega, sessions, accés, ús compartit i pausa de la feina."
         },
         "builds": {
           "title": "Dev: Compilacions",

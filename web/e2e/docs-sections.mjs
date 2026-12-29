@@ -23,6 +23,8 @@ server.stdout.on('data', (chunk) => { log += chunk })
 server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
+  { ids: ['tool-sections'], paths: { cs: '/cs/dokumentace/mcp', en: '/docs/mcp' } },
+  { ids: ['manage-connections'], paths: { cs: '/cs/dokumentace/pripojeni', en: '/docs/connect' } },
   {
     ids: ['where-to-find-it', 'what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
     paths: { cs: '/cs/dokumentace/dev', en: '/docs/dev' },
@@ -87,6 +89,23 @@ try {
         }
         if (ids.includes('where-you-stay-in-control')) {
           await page.getByText(language === 'cs' ? 'Odpovědět v T3 Code' : 'Answer in T3 Code', { exact: true }).first().waitFor()
+        }
+        if (ids.includes('tool-sections')) {
+          for (const name of ['dev-work', 'computers']) {
+            const row = page.getByRole('row').filter({ has: page.getByText(name, { exact: true }) })
+            assert.match(await row.innerText(), /coding_sessions_read/)
+            assert.match(await row.innerText(), /coding_sessions_execute/)
+          }
+        }
+        if (ids.includes('manage-connections')) {
+          const text = language === 'cs' ? 'Zeptejte se aplikace, které vývojové tikety'
+            : 'Ask the app which Dev tickets'
+          await page.getByText(text).waitFor()
+          if (process.env.WEB_E2E_EVIDENCE_DIR) {
+            await page.locator('#coding-launch').scrollIntoViewIfNeeded()
+            const file = resolve(process.env.WEB_E2E_EVIDENCE_DIR, `dev-${language}-${width}.png`)
+            await page.screenshot({ path: file })
+          }
         }
         if (ids.includes('memories')) {
           await page.getByText(language === 'cs' ? 'Jev před sdílením' : 'Jev checks each version').waitFor()

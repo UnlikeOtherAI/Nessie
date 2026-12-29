@@ -1,4 +1,5 @@
 {
+  "devWork": "Spør appen hvilke utviklingsoppgaver som venter, hvilke CI-sjekker som mislyktes, eller hvor belastet en datamaskin er. Hvis du også lar appen administrere utvikling og datamaskiner, kan den velge hvor oppgaver kjøres, sette arbeidet på pause, dele datamaskiner og koble til eller fjerne T3-miljøer. Tilkobling kan gi teamets agenter tilgang.",
   "codingLaunch": "En tilkoblet app kan vise og lese T3 Code-øktene dine på alle datamaskinene dine. Hvis du også lar den styre kodearbeid, kan den sende en melding til en økt, svare på et spørsmål fra økten, stoppe den eller starte en ny økt. Datamaskinen må være på, med Nessie Computer og T3 Code kjørende. Før en app kan starte økter på en datamaskin, må du koble til T3 Code på den under Dev → Maskiner. Du godkjenner kommandoer og skriver inn hemmeligheter selv.",
   "approvals": {
     "heading": "Godkjenningstillatelser",

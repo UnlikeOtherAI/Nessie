@@ -393,8 +393,8 @@
         "agentsWrite": "Kurti ir tvarkyti agentus, įskaitant įgūdžius, subagentus, kanalus, trigerius ir įrankius. Redaguoti agentų, kuriuos šiuo metu leidžiama redaguoti, <code>AGENTS.md</code> ir <code>personality.md</code> failus. Publikavimui reikia patvirtinimo.",
         "calendarRead": "Jūsų komandos kalendorius, kaip kiekvienas žmogus jį rodo, kada žmonės laisvi kartu, ir jūsų darbo laikas bei atostogos",
         "calendarWrite": "Keisti pasiekiamumą ir matomumą, planuoti susitikimus, į kuriuos kviečiami svečiai, kurti, redaguoti arba trinti kalendorius ir įvykius, saugomus Nessie, ir planuoti pamainas ir keliones žmonėms, kurie jose dalyvauja.",
-        "codingSessionsRead": "Skaityti kodavimo pokalbius ir leidžiamus failus prijungtuose kompiuteriuose, peržiūrėti Dev modelių nuostatas ir skaityti vykdymų pėdsakais grįstas inžinerijos retrospektyvų santraukas.",
-        "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, atnaujinti Dev modelių nuostatas (kur leidžiama), prašyti išlaikomo importo ir atšaukti importo leidimus. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiro leidimo.",
+        "codingSessionsRead": "Skaityti kodavimo pokalbius ir leidžiamus failus prijungtuose kompiuteriuose, peržiūrėti Dev modelių nuostatas ir skaityti vykdymų pėdsakais grįstas inžinerijos retrospektyvų santraukas. Paklauskite programėlės, kurios kūrimo užduotys laukia, kurios CI patikros nepavyko arba kokia kompiuterio apkrova.",
+        "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, atnaujinti Dev modelių nuostatas (kur leidžiama), prašyti išlaikomo importo ir atšaukti importo leidimus. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiro leidimo. Jei taip pat leisite valdyti kūrimo darbus ir kompiuterius, ji galės pasirinkti, kur vykdyti užduotis, pristabdyti darbą, bendrinti kompiuterius ir prijungti arba pašalinti T3 aplinkas. Prijungus aplinką prieigą gali gauti komandos agentai.",
         "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus. Peržiūrėti banko CSV failus, rasti atitinkančius kvitus ir atsisiųsti išsaugotas ataskaitas.",
         "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
         "mailRead": "Ieškokite ir skaitykite gyvus laiškus pašto dėžutėse, kurias patvirtinate arba kurias prieinamas daryti paskyros prieigos nustatymas.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agentai",
           "covers": "Agentai ir jų nustatymai, prieiga, kompiuteriai, įgūdžiai, atmintis, kambariai, paleidikliai, pavaldūs agentai ir šablonai."
+        },
+        "devWork": {
+          "title": "Dev · Darbas ir CI",
+          "covers": "Užduotys, žurnalai, žetonų naudojimas, kompiuterio pasirinkimas ir aplinkos."
+        },
+        "computers": {
+          "title": "Kompiuteriai",
+          "covers": "Apkrova, seansai, prieiga, bendrinimas ir darbo pristabdymas."
         },
         "builds": {
           "title": "Dev: kūrimai",

@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Dozvolite programu da pokreće sesije kodiranja",
     "text": [
-      "Program sa dozvolom <strong>Upravljanje radom na kodu</strong> može da pokreće T3 Code sesije na vašim računarima. Ove korake pratite samo ako vaš program treba da pokreće sesije i sa dozvolama Nessie agenta."
+      "Program sa dozvolom <strong>Upravljanje razvojem i računarima</strong> može da pokreće T3 Code sesije na vašim računarima. Ove korake pratite samo ako vaš program treba da pokreće sesije i sa dozvolama Nessie agenta."
     ],
     "steps": [
       "Otvorite program iz <strong>Programi prijavljeni kao vi</strong>.",

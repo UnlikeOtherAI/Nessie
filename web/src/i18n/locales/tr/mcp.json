@@ -393,8 +393,8 @@
         "agentsWrite": "Ajanları, beceriler, alt ajanlar, kanallar, tetikleyiciler ve araçlar dahil olmak üzere oluşturur ve yönetir. Şu anda düzenleme yetkiniz olan ajanların <code>AGENTS.md</code> ve <code>personality.md</code> dosyalarını düzenleyin. Yayımlama onay gerektirir.",
         "calendarRead": "Ekibinizin takvimi, her kişinin gösterdiği ölçüde, insanların birlikte boş olduğu zamanlar ve sizin çalışma saatleriniz ile izinleriniz",
         "calendarWrite": "Uygunluk ve görünürlüğü değiştirin, davetlileri çağıran toplantılar zamanlayın, Nessie'de tutulan takvimleri ile etkinlikleri oluşturun, düzenleyin veya silin ve bunlarda yer alan kişiler için vardiyaları ve yolculukları planlayın.",
-        "codingSessionsRead": "Bağlı bilgisayarlardaki kodlama sohbetlerini ve izin verilen dosyaları okuyun, Geliştirme model tercihlerini inceleyin ve iz destekli mühendislik retro özetlerini okuyun.",
-        "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, izin verilen yerlerde Geliştirme model tercihlerini güncelleyin, saklanan içe aktarımları isteyin ve içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir.",
+        "codingSessionsRead": "Bağlı bilgisayarlardaki kodlama sohbetlerini ve izin verilen dosyaları okuyun, Geliştirme model tercihlerini inceleyin ve iz destekli mühendislik retro özetlerini okuyun. Uygulamaya hangi geliştirme taleplerinin beklediğini, hangi CI kontrollerinin başarısız olduğunu veya bir bilgisayarın ne kadar yoğun olduğunu sorun.",
+        "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, izin verilen yerlerde Geliştirme model tercihlerini güncelleyin, saklanan içe aktarımları isteyin ve içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir. Geliştirme çalışmalarını ve bilgisayarları yönetmesine de izin verirseniz taleplerin çalışacağı bilgisayarı seçebilir, işi duraklatabilir, bilgisayarları paylaşabilir ve T3 ortamlarını bağlayabilir veya kaldırabilir. Bağlantı, ekip ajanlarına erişim verebilir.",
         "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir. Banka CSV dosyalarını önizleyin, eşleşen makbuzları bulun ve kaydedilmiş raporları indirin.",
         "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
         "mailRead": "Onayladığınız posta kutularında veya hesap erişimi ayarının kullanımınıza açtığı postalarda canlı arama yapın ve okuyun.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Ajanlar",
           "covers": "Ajanlar ve ayarları, erişimleri, bilgisayarları, beceriler, bellek, odalar, tetikleyiciler, alt ajanlar ve şablonlar."
+        },
+        "devWork": {
+          "title": "Dev · İş ve CI",
+          "covers": "Talepler, günlükler, token kullanımı, bilgisayar seçimi ve ortamlar."
+        },
+        "computers": {
+          "title": "Bilgisayarlar",
+          "covers": "Yük, oturumlar, erişim, paylaşım ve işi duraklatma."
         },
         "builds": {
           "title": "Dev: Derlemeler",

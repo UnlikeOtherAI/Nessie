@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Nechte program spouštět relace pro programování",
     "text": [
-      "Program s oprávněním <strong>Řídit programátorskou práci</strong> může spouštět relace T3 Code na vašich vlastních počítačích. Tyto kroky sledujte, pouze pokud má váš program spouštět relace také s oprávněními agenta Nessie."
+      "Program s oprávněním <strong>Spravovat vývoj a počítače</strong> může spouštět relace T3 Code na vašich vlastních počítačích. Tyto kroky sledujte, pouze pokud má váš program spouštět relace také s oprávněními agenta Nessie."
     ],
     "steps": [
       "Otevřete program v části <strong>Programy přihlášené jako vy</strong>.",

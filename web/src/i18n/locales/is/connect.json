@@ -1,4 +1,5 @@
 {
+  "devWork": "Spyrðu forritið hvaða þróunarverk bíða, hvaða CI-prófanir mistókust eða hversu mikið álag er á tölvu. Ef þú leyfir því líka að stjórna þróunarvinnu og tölvum getur það valið hvar verk eru keyrð, gert hlé á vinnu, deilt tölvum og tengt eða fjarlægt T3-umhverfi. Tenging getur veitt aðstoðarfólki teymisins aðgang.",
   "codingLaunch": "Tengt forrit getur birt lista yfir T3 Code-lotur þínar á öllum tölvunum þínum og lesið þær. Ef þú leyfir því líka að stjórna kóðunarvinnu getur það sent lotunni skilaboð, svarað spurningu hennar, stöðvað hana eða hafið nýja lotu. Tölvan þarf að vera kveikt og Nessie Computer og T3 Code þurfa að vera í gangi. Áður en forrit getur hafið lotur á tölvu þarf að tengja T3 Code þar undir Dev → Machines. Þú samþykkir skipanir og slærð inn leynilegar upplýsingar handvirkt.",
   "approvals": {
     "heading": "Heimildir til samþykktar",

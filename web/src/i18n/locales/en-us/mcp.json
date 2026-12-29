@@ -393,8 +393,8 @@
         "agentsWrite": "Create and manage agents, including skills, sub-agents, channels, triggers and tools. Edit <code>AGENTS.md</code> and <code>personality.md</code> for agents you currently have permission to edit. Publishing requires approval.",
         "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
         "calendarWrite": "Change availability and visibility, schedule meetings that invite guests, create, edit or delete calendars and events kept in Nessie, and plan shifts and journeys for the people on them.",
-        "codingSessionsRead": "Read coding conversations and permitted files on connected computers, inspect Dev model preferences, and read trace-backed engineering retro summaries.",
-        "codingSessionsExecute": "Start and control coding work, update Dev model preferences where permitted, request retained imports and revoke import grants. Coding work can change files or run commands. Reading history requires its own permission.",
+        "codingSessionsRead": "Read coding conversations and permitted files on connected computers, inspect Dev model preferences, and read trace-backed engineering retro summaries. Check Dev tickets, session logs, GitHub CI, computer load, access and sharing.",
+        "codingSessionsExecute": "Start and control coding work, update Dev model preferences where permitted, request retained imports and revoke import grants. Coding work can change files or run commands. Reading history requires its own permission. Choose where tickets run, pause work, share computers and connect or remove T3 environments. Connecting can give team agents access.",
         "financeRead": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts, and download saved reports.",
         "financeWrite": "Prepare Finance records and save reporting settings, exports and invoice drafts. A person still imports statements and approves financial actions.",
         "mailRead": "Search and read live mail in mailboxes you approve or that the account access setting makes available.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agents",
           "covers": "Agents and their settings, access, computers, skills, memory, rooms, triggers, sub-agents, and templates."
+        },
+        "devWork": {
+          "title": "Dev · Work and CI",
+          "covers": "Tickets, logs, token usage, computer selection and environments."
+        },
+        "computers": {
+          "title": "Computers",
+          "covers": "Load, sessions, access, sharing and pausing work."
         },
         "builds": {
           "title": "Dev: Builds",

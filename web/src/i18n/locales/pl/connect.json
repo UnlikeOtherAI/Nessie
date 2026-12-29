@@ -1,4 +1,5 @@
 {
+  "devWork": "Zapytaj aplikację, które zgłoszenia programistyczne czekają, które kontrole CI się nie powiodły lub jak obciążony jest komputer. Jeśli pozwolisz jej też zarządzać pracą i komputerami, może wybierać komputery dla zgłoszeń, wstrzymywać pracę, udostępniać komputery oraz podłączać i usuwać środowiska T3. Podłączenie może dać dostęp agentom zespołu.",
   "codingLaunch": "Połączona aplikacja może wyświetlić listę Twoich sesji T3 Code na wszystkich Twoich komputerach i je odczytać. Jeśli zezwolisz jej też na kontrolowanie pracy nad kodem, może wysłać do sesji wiadomość, odpowiedzieć na jej pytanie, zatrzymać ją lub rozpocząć nową sesję. Komputer musi być włączony, a Nessie Computer i T3 Code muszą działać. Zanim aplikacja będzie mogła uruchamiać sesje na komputerze, połącz na nim T3 Code w sekcji Dev → Machines. Polecenia zatwierdzasz i dane poufne wpisujesz samodzielnie.",
   "approvals": {
     "heading": "Uprawnienia do zatwierdzania",

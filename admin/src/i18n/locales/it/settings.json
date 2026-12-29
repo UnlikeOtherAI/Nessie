@@ -931,8 +931,8 @@
       "mailRead": "Leggere le caselle scelte",
       "separator": ", ",
       "websiteTools": "strumenti dei siti web",
-      "codingSessionsRead": "Leggere le conversazioni di programmazione",
-      "codingSessionsExecute": "Controllare i lavori di programmazione",
+      "codingSessionsRead": "Consultare sviluppo e computer",
+      "codingSessionsExecute": "Gestire sviluppo e computer",
       "agentsRead": "Leggere gli agenti",
       "agentsWrite": "Creare e modificare agenti",
       "calendarRead": "Leggere il calendario",
@@ -1033,12 +1033,12 @@
         "detail": "Leggere e usare i siti registrati tramite browser ospitati che puoi controllare. Le azioni possono modificare o eliminare i dati del sito. Questo non concede un browser né un accesso."
       },
       "coding_sessions_read": {
-        "label": "Leggere le conversazioni di programmazione",
-        "detail": "Leggere le conversazioni di programmazione e i file consentiti sui computer collegati. L’accesso a ogni conversazione viene verificato separatamente."
+        "label": "Consultare sviluppo e computer",
+        "detail": "Leggere conversazioni di programmazione, file consentiti, ticket e registri di sviluppo, controlli CI, utilizzo, accesso e condivisione dei computer. L’accesso viene verificato per ogni conversazione."
       },
       "coding_sessions_execute": {
-        "label": "Controllare i lavori di programmazione",
-        "detail": "Creare conversazioni di programmazione, inviare istruzioni e controllare i lavori per cui hai l’autorizzazione. Questo può modificare file o eseguire comandi. La lettura della cronologia richiede un’autorizzazione separata."
+        "label": "Gestire sviluppo e computer",
+        "detail": "Avviare e controllare sessioni, eseguire comandi e modificare file. Scegliere i computer per i ticket, sospendere il lavoro, condividere computer e collegare o rimuovere ambienti. Il collegamento può dare accesso agli agenti del team. Per leggere la cronologia serve un’autorizzazione separata."
       },
       "agents_read": {
         "label": "Leggere gli agenti",

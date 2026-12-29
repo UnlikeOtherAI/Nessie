@@ -393,8 +393,8 @@
         "agentsWrite": "Crea e gestisce agenti, incluse competenze, sub-agenti, canali, trigger e strumenti. Modificare <code>AGENTS.md</code> e <code>personality.md</code> degli agenti per cui si dispone attualmente dei permessi di modifica. La pubblicazione richiede approvazione.",
         "calendarRead": "Il calendario del tuo team per quanto ciascuno lo mostra, quando le persone sono libere insieme, e il tuo orario di lavoro e le tue assenze",
         "calendarWrite": "Cambia disponibilità e visibilità, programma riunioni che invitano ospiti, crea, modifica o elimina calendari ed eventi conservati in Nessie, e pianifica turni e tragitti per le persone coinvolte.",
-        "codingSessionsRead": "Legge le conversazioni di coding e i file consentiti sui computer collegati, consulta le preferenze modello Dev e legge i riepiloghi delle retrospettive di ingegneria basate sulle tracce.",
-        "codingSessionsExecute": "Avvia e controlla il lavoro di coding, aggiorna le preferenze modello Dev dove consentito, richiede importazioni conservate e revoca le autorizzazioni di importazione. Il lavoro di coding può modificare file o eseguire comandi. La lettura della cronologia richiede un'autorizzazione dedicata.",
+        "codingSessionsRead": "Legge le conversazioni di coding e i file consentiti sui computer collegati, consulta le preferenze modello Dev e legge i riepiloghi delle retrospettive di ingegneria basate sulle tracce. Chiedi all’app quali ticket di sviluppo sono in attesa, quali controlli CI non sono riusciti o quanto è impegnato un computer.",
+        "codingSessionsExecute": "Avvia e controlla il lavoro di coding, aggiorna le preferenze modello Dev dove consentito, richiede importazioni conservate e revoca le autorizzazioni di importazione. Il lavoro di coding può modificare file o eseguire comandi. La lettura della cronologia richiede un'autorizzazione dedicata. Se le consenti anche di gestire sviluppo e computer, può scegliere dove eseguire i ticket, sospendere il lavoro, condividere computer e collegare o rimuovere ambienti T3. Il collegamento può dare accesso agli agenti del team.",
         "financeRead": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti. Visualizzare in anteprima i CSV bancari, trovare le ricevute corrispondenti e scaricare i report salvati.",
         "financeWrite": "Prepara i record finanziari e salva impostazioni di reportistica, export e bozze di fattura. Una persona importa comunque gli estratti conto e approva le azioni finanziarie.",
         "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agenti",
           "covers": "Agenti e loro impostazioni, accessi, computer, competenze, memoria, stanze, attivatori, sub-agenti e modelli."
+        },
+        "devWork": {
+          "title": "Dev · Lavoro e CI",
+          "covers": "Ticket, registri, consumo di token, scelta del computer e ambienti."
+        },
+        "computers": {
+          "title": "Computer",
+          "covers": "Carico, sessioni, accesso, condivisione e sospensione del lavoro."
         },
         "builds": {
           "title": "Dev: Build",

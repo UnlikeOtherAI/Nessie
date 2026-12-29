@@ -25,7 +25,7 @@ const HistoryQuerySchema = z.object({
 const ItemQuerySchema = z.object({ itemId: z.string().min(1).max(1024) }).strict()
 /** The catalogue a phone already holds, by its key; empty asks for it. */
 const DetailQuerySchema = z.object({ catalog: z.string().max(64).optional() })
-const ModelSchema = z.object({
+export const T3SessionModelSchema = z.object({
   provider: z.string().min(1).max(60),
   model: z.string().min(1).max(120),
   options: z.array(z.object({
@@ -37,7 +37,7 @@ const FavoritesBodySchema = z.object({
     provider: z.string().min(1).max(60), model: z.string().min(1).max(200), favorite: z.boolean(),
   }).strict()).min(1).max(20),
 }).strict()
-const SendBodySchema = ModelSchema.partial().extend({
+const SendBodySchema = T3SessionModelSchema.partial().extend({
   message: z.string().min(1).max(32_000),
   runtimeMode: z.enum(['approval-required', 'auto-accept-edits', 'auto', 'full-access']).optional(),
   steer: z.boolean().optional(),
@@ -105,7 +105,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
   app.put('/api/v1/executors/:id/t3-sessions/:threadId/model', async (request, reply) => {
     const call = admit(request, reply)
     if (!call) return reply
-    const body = parseInput(ModelSchema, request.body, reply)
+    const body = parseInput(T3SessionModelSchema, request.body, reply)
     return body ? answer(reply, await setT3SessionModel(deps, call.actor, call.target, body)) : reply
   })
 

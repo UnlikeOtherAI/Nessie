@@ -1,4 +1,5 @@
 {
+  "devWork": "Kérdezze meg az alkalmazástól, mely fejlesztési jegyek várakoznak, mely CI-ellenőrzések sikertelenek, vagy mennyire terhelt egy számítógép. Ha a fejlesztés és a számítógépek kezelését is engedélyezi, az alkalmazás kiválaszthatja a jegyek futtatási helyét, szüneteltetheti a munkát, megoszthat számítógépeket, és csatlakoztathat vagy eltávolíthat T3-környezeteket. A csatlakoztatással a csapat ügynökei is hozzáférést kaphatnak.",
   "codingLaunch": "Egy csatlakoztatott alkalmazás megjelenítheti a T3 Code-munkameneteinek listáját minden számítógépén, és olvashatja azokat. Ha a kódolási munka vezérlését is engedélyezi neki, üzenetet küldhet egy munkamenetnek, válaszolhat a kérdésére, leállíthatja, vagy új munkamenetet indíthat. A számítógépnek be kell lennie kapcsolva, és rajta kell futnia a Nessie Computernek és a T3 Code-nak. Mielőtt egy alkalmazás munkameneteket indíthatna egy számítógépen, csatlakoztassa ott a T3 Code-ot a Dev → Gépek oldalon. A parancsokat Ön hagyja jóvá, a bizalmas adatokat pedig Ön adja meg.",
   "approvals": {
     "heading": "Jóváhagyási jogosultságok",

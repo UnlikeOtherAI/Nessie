@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf, writeAuditEntryInTransaction } from '@nessie/db'
 import type {
   AuthorizedActionContext,
   ExecutorCodingSessionCloseReason,
@@ -363,13 +364,19 @@ export const createExecutorConversationLeaseInTransaction = async (
 export const endExecutorConversationLease = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  input: { leaseId: string },
+  input: { leaseId: string; holderOnly?: boolean },
   now = new Date(),
 ): Promise<{ ended: boolean; lease: ExecutorLeaseRef }> => prisma.$transaction(async (tx) => {
   const actorUserId = requireHumanActor(actorContext)
   const lease = actorUserId
     ? await tx.executorConversationLease.findFirst({
-        where: { id: input.leaseId, organizationId: actorContext.tenant.organizationId },
+        where: {
+          id: input.leaseId, organizationId: actorContext.tenant.organizationId,
+          ...(input.holderOnly ? { actorUserId } : {}),
+          executor: { is: await executorInSelectedTeamWhere(tx, actorContext.tenant) },
+          thread: { channel: { is: channelInTeamWhere(selectedTeamIdOf(actorContext.tenant),
+            teamViewerOf(actorContext)) } },
+        },
         select: {
           ...EXECUTOR_LEASE_REF_SELECT,
           executor: { select: { id: true, projectId: true, scopeKind: true } },

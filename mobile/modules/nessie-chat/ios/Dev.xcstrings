@@ -28786,49 +28786,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vyberte, který model mají agenti vašeho týmu používat pro jednotlivé druhy programovací práce a jaké úsilí mají nasadit."
+            "value": "Nastavte výchozí doporučení, jaké modely a úroveň úsilí mají agenti vašeho týmu upřednostňovat pro jednotlivé druhy programovací práce. Agenti mohou podle vlastního technického úsudku zvolit i jiný dostupný model nebo vyzkoušet nově přidané."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legen Sie fest, welches Modell die Agenten Ihres Teams für jede Art von Entwicklungsarbeit nutzen und wie viel Aufwand es einsetzt."
+            "value": "Legen Sie Startempfehlungen fest, welche Modelle und Aufwandsstufen die Agenten Ihres Teams für die jeweilige Entwicklungsarbeit bevorzugen. Agenten können nach technischem Ermessen weiterhin andere verfügbare Modelle wählen oder neu hinzugekommene prüfen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose which model your team’s agents use for each kind of coding work, and how much effort it puts in."
+            "value": "Set starting guidance for which models and effort levels your team’s agents favour for each kind of coding work. Agents can still use engineering judgement to pick another live model or evaluate newly added ones."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose which model your team’s agents use for each kind of coding work, and how much effort it puts in."
+            "value": "Set starting guidance for which models and effort levels your team’s agents favour for each kind of coding work. Agents can still use engineering judgement to pick another live model or evaluate newly added ones."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose which model your team’s agents use for each kind of coding work, and how much effort it puts in."
+            "value": "Set starting guidance for which models and effort levels your team’s agents favor for each kind of coding work. Agents can still use engineering judgment to pick another live model or evaluate newly added ones."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige qué modelo usan los agentes de tu equipo para cada tipo de trabajo de programación y cuánto esfuerzo dedican."
+            "value": "Define una guía inicial sobre qué modelos y niveles de esfuerzo priorizan los agentes de tu equipo para cada tipo de trabajo de programación. Los agentes pueden seguir usando su criterio técnico para elegir otro modelo disponible o evaluar modelos nuevos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez quel modèle les agents de votre équipe utilisent pour chaque type de tâche de code, et avec quel niveau d’effort."
+            "value": "Définissez des recommandations de départ sur les modèles et niveaux d’effort privilégiés par les agents de votre équipe pour chaque type de tâche de code. Les agents gardent leur jugement technique pour choisir un autre modèle disponible ou évaluer les nouveaux."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli quale modello usano gli agenti del tuo team per ogni tipo di lavoro di sviluppo e quanto sforzo applicano."
+            "value": "Imposta una guida iniziale sui modelli e sui livelli di sforzo che gli agenti del tuo team privilegiano per ogni tipo di lavoro di sviluppo. Gli agenti possono comunque usare il proprio giudizio tecnico per scegliere un altro modello disponibile o valutare quelli nuovi."
           }
         }
       }

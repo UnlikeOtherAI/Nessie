@@ -2466,8 +2466,9 @@ run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs comms"
 [recipes.api-test-t3-sessions]
 description = "Run @nessie/api T3 sessions, executors & local inference test component"
 hosts = ["any"]
-cpu = 2
-memory = "6GiB"
+requires = ["docker", "node>=22", "pnpm"]
+cpu = 4
+memory = "12GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
@@ -2499,6 +2500,8 @@ inputs = [
   "packages",
   "worker",
   "scripts/api-components.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "scripts/api-component-db.mjs",
   "scripts/ci-pr-tests.mjs",
   "api/package.json",
   "api/tsconfig.json",
@@ -2532,13 +2535,14 @@ run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
 name = "test"
 kind = "test"
 needs = ["deps"]
-run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs t3-sessions"
+run = "node scripts/api-component-db.mjs t3-sessions"
 
 [recipes.api-test-mcp-integrations]
 description = "Run @nessie/api MCP, apps, connectors & mailboxes test component"
 hosts = ["any"]
-cpu = 2
-memory = "6GiB"
+requires = ["docker", "node>=22", "pnpm"]
+cpu = 4
+memory = "12GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
@@ -2569,6 +2573,9 @@ inputs = [
   "executor/patches/t3-session",
   "executor/src/t3-session/requests",
   "infrastructure/docker/web-nginx.conf",
+  "infrastructure/compose/docker-compose.prod.yml",
+  "scripts/agent-permissions/suite-database.mjs",
+  "scripts/api-component-db.mjs",
   "infrastructure/mcp-listings",
   "packages",
   "worker",
@@ -2606,7 +2613,7 @@ run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
 name = "test"
 kind = "test"
 needs = ["deps"]
-run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs mcp-integrations"
+run = "node scripts/api-component-db.mjs mcp-integrations"
 
 [recipes.api-test-billing-ops]
 description = "Run @nessie/api billing, models, vaults, access & ops test component"

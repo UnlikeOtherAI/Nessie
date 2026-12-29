@@ -1,4 +1,5 @@
 {
+  "devWork": "Paklauskite programėlės, kurios kūrimo užduotys laukia, kurios CI patikros nepavyko arba kokia kompiuterio apkrova. Jei taip pat leisite valdyti kūrimo darbus ir kompiuterius, ji galės pasirinkti, kur vykdyti užduotis, pristabdyti darbą, bendrinti kompiuterius ir prijungti arba pašalinti T3 aplinkas. Prijungus aplinką prieigą gali gauti komandos agentai.",
   "codingLaunch": "Prijungta programėlė gali peržiūrėti visų jūsų kompiuterių T3 Code sesijas ir jas skaityti. Jei leidžiate jai valdyti kodavimo darbą, ji gali siųsti sesijai žinutę, atsakyti į jos klausimą, ją sustabdyti arba pradėti naują sesiją. Kompiuteris turi būti įjungtas, o Nessie Computer ir T3 Code turi veikti. Kad programėlė galėtų pradėti sesijas kompiuteryje, pirmiausia tame kompiuteryje prijunkite T3 Code skiltyje Dev → Mašinos. Komandas patvirtinate ir slaptus duomenis įvedate patys.",
   "approvals": {
     "heading": "Patvirtinimo leidimai",

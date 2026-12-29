@@ -1,4 +1,5 @@
 {
+  "devWork": "Staqsi lill-app liema kompiti ta’ żvilupp qed jistennew, liema kontrolli tas-CI fallew jew kemm hu impenjat kompjuter. Jekk tħalliha wkoll timmaniġġja l-iżvilupp u l-kompjuters, tista’ tagħżel fejn jitħaddmu l-kompiti, twaqqaf ix-xogħol għal ftit, taqsam il-kompjuters u tqabbad jew tneħħi ambjenti T3. Il-konnessjoni tista’ tagħti aċċess lill-aġenti tat-tim.",
   "codingLaunch": "App konnessa tista’ tara s-sessjonijiet T3 Code tal-kompjuters kollha tiegħek u taqrahom. Jekk tagħtiha wkoll il-permess li tikkontrolla x-xogħol tal-kodifikazzjoni, tista’ tibgħat messaġġ lil sessjoni, twieġeb mistoqsija tagħha, twaqqafha jew tibda sessjoni ġdida. Il-kompjuter irid ikun mixgħul, u Nessie Computer u T3 Code jridu jkunu qed jaħdmu. Qabel app tkun tista’ tibda sessjonijiet fuq kompjuter, għaqqad T3 Code fuq dak il-kompjuter taħt Dev → Magni. Int stess tapprova l-kmandi u tidħol id-data sigrieta.",
   "approvals": {
     "heading": "Permessi għall-approvazzjoni",

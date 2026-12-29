@@ -1,4 +1,5 @@
 {
+  "devWork": "Frag die App, welche Entwicklungstickets warten, welche CI-Prüfungen fehlgeschlagen sind oder wie ausgelastet ein Computer ist. Darf sie auch Entwicklung und Computer verwalten, kann sie Computer für Tickets auswählen, Arbeit pausieren, Computer freigeben und T3-Umgebungen verbinden oder entfernen. Das Verbinden kann Teamagenten Zugriff geben.",
   "codingLaunch": "Eine verbundene App kann deine Sitzungen in T3 Code auf allen deinen Computern auflisten und lesen. Wenn du ihr zusätzlich erlaubst, Programmierarbeiten zu steuern, kann sie einer Sitzung eine Nachricht senden, deren Frage beantworten, sie stoppen oder eine neue Sitzung starten. Der Computer muss eingeschaltet sein, und Nessie Computer und T3 Code müssen darauf laufen. Bevor eine App auf einem Computer Sitzungen starten kann, verbinde dort T3 Code unter Dev → Rechner. Befehle genehmigst du selbst, und geheime Daten gibst du selbst ein.",
   "approvals": {
     "heading": "Berechtigungen für Genehmigungen",

@@ -19,6 +19,8 @@ const clients = { read: 'clients_read', change: 'clients_write', area: 'clients'
 const clientsSending = { ...clients, change: 'clients_write, clients_send' }
 const documents = { read: 'documents_read', change: 'documents_write' }
 
+const coding = { read: 'coding_sessions_read', change: 'coding_sessions_execute', area: 'computers' } as const
+
 const rows: Row[] = [
   { key: 'projects', id: 'projects', read: 'boards_read', change: 'boards_write', area: 'projects' },
   { key: 'codeReviews', id: 'code-reviews', read: 'boards_read', change: 'boards_write', area: 'projects' },
@@ -48,10 +50,9 @@ const rows: Row[] = [
   { key: 'approvals', id: 'approvals', read: 'approvals_read', change: 'approvals_write' },
   { key: 'agents', id: 'agents', read: 'agents_read', change: 'agents_write', area: 'admin' },
   { key: 'builds', id: 'builds', read: 'coding_sessions_read', area: 'computers' },
-  {
-    key: 'codingSessions', id: 'coding-sessions', read: 'coding_sessions_read',
-    change: 'coding_sessions_execute', area: 'computers',
-  },
+  { key: 'devWork', id: 'dev-work', ...coding },
+  { key: 'computers', id: 'computers', ...coding },
+  { key: 'codingSessions', id: 'coding-sessions', ...coding },
   { key: 'website', id: 'website', read: 'website_tools', change: 'website_tools', area: 'admin' },
   { key: 'team', id: 'team' },
 ]

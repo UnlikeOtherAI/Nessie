@@ -393,8 +393,8 @@
         "agentsWrite": "Opret og administrer agenter, herunder færdigheder, underagenter, kanaler, udløsere og værktøjer. Rediger <code>AGENTS.md</code> og <code>personality.md</code> for agenter, du aktuelt må redigere. Publicering kræver godkendelse.",
         "calendarRead": "Dit teams kalender, så langt hver person viser den, hvornår folk er ledige sammen, og dine egne arbejdstider og fravær",
         "calendarWrite": "Skift tilgængelighed og synlighed, planlæg møder, der inviterer gæster, opret, rediger eller slet kalendere og aftaler, der er gemt i Nessie, og planlæg vagter og kørsel for de personer, der indgår i dem.",
-        "codingSessionsRead": "Læs kodningssamtaler og tilladte filer på tilsluttede computere, inspicér Dev-modelpræferencer og læs spor-baserede tekniske retrosammenfatninger.",
-        "codingSessionsExecute": "Start og styr kodningsopgaver, opdatér Dev-modelpræferencer hvor det er tilladt, anmod om gemte importer og ophæv importtilladelser. Kodningsopgaver kan ændre filer eller køre kommandoer. Læsning af historikken kræver en egen tilladelse.",
+        "codingSessionsRead": "Læs kodningssamtaler og tilladte filer på tilsluttede computere, inspicér Dev-modelpræferencer og læs spor-baserede tekniske retrosammenfatninger. Spørg appen, hvilke udviklingsopgaver der venter, hvilke CI-tjek der mislykkedes, eller hvor belastet en computer er.",
+        "codingSessionsExecute": "Start og styr kodningsopgaver, opdatér Dev-modelpræferencer hvor det er tilladt, anmod om gemte importer og ophæv importtilladelser. Kodningsopgaver kan ændre filer eller køre kommandoer. Læsning af historikken kræver en egen tilladelse. Hvis du også lader den administrere udvikling og computere, kan den vælge, hvor opgaver kører, sætte arbejdet på pause, dele computere og tilslutte eller fjerne T3-miljøer. Tilslutning kan give teamets agenter adgang.",
         "financeRead": "Læs teamets udvalgte Finance-poster, rapporter og forhåndsvisninger af valutakonverteringer inden for dine rettigheder. Kundedetaljer kræver desuden Læs kunder. Se forhåndsvisninger af bank-CSV-filer, find matchende kvitteringer, og download gemte rapporter.",
         "financeWrite": "Forbered Finance-poster og gem indstillinger for rapportering, eksporter og udkast til fakturaer. En person importerer stadig uddrag og godkender finansielle handlinger.",
         "mailRead": "Søg og læse live-e-mails i postkasser, du godkendte, eller som indstillingen for kontoadgang gør tilgængelig.",
@@ -567,6 +567,14 @@
         "agents": {
           "title": "Agenter",
           "covers": "Agenter og deres indstillinger, adgang, computere, færdigheder, hukommelse, rum, triggere, underagenter og skabeloner."
+        },
+        "devWork": {
+          "title": "Dev · Arbejde og CI",
+          "covers": "Sager, logfiler, tokenforbrug, valg af computer og miljøer."
+        },
+        "computers": {
+          "title": "Computere",
+          "covers": "Belastning, sessioner, adgang, deling og pause i arbejdet."
         },
         "builds": {
           "title": "Dev: Builds",

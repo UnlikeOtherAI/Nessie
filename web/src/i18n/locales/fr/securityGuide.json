@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Laisser un programme démarrer des sessions de programmation",
     "text": [
-      "Un programme disposant de l’autorisation <strong>Contrôler les travaux de programmation</strong> peut démarrer des sessions T3 Code sur vos propres ordinateurs. Suivez ces étapes uniquement si votre programme doit aussi démarrer des sessions avec les autorisations d’un agent Nessie."
+      "Un programme disposant de l’autorisation <strong>Gérer le développement et les ordinateurs</strong> peut démarrer des sessions T3 Code sur vos propres ordinateurs. Suivez ces étapes uniquement si votre programme doit aussi démarrer des sessions avec les autorisations d’un agent Nessie."
     ],
     "steps": [
       "Ouvrez le programme depuis <strong>Programmes connectés en votre nom</strong>.",

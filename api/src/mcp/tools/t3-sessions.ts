@@ -1,8 +1,8 @@
-import { T3LocalThreadIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { T3LocalThreadIdSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { T3SessionModelSchema } from '../../routes/dev-t3-local-session.js'
 import {
-  activeRun, interruptT3Session, readT3Session, readT3SessionHistory, readT3SessionItem, repeatKey,
+  activeRun, inspectT3Session, interruptT3Session, readT3Session, readT3SessionHistory, readT3SessionItem, repeatKey,
   respondToT3Session, sendT3SessionMessage, type T3SessionFailure, type T3SessionTarget,
 } from '../../services/dev-t3-session-actions.js'
 import {
@@ -12,8 +12,8 @@ import {
   digestT3Messages, FULL_MESSAGE_CHARACTERS, pendingT3Requests,
 } from '../../services/dev-t3-session-digest.js'
 import { listT3Computers, startT3Session, type T3SessionStart } from '../../services/dev-t3-session-start.js'
-import { projectFlatMessages, type T3SessionDeps } from '../../services/dev-t3-local-session.js'
-import { requireScope } from '../scopes.js'
+import { projectFlatMessages } from '../../services/dev-t3-local-session.js'
+import { read, change, type Call } from './dev-access.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
 /**
@@ -22,21 +22,6 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
  */
 
 const refusal = ({ code, error }: Pick<T3SessionFailure, 'code' | 'error'>) => ({ code, error })
-const unavailable = refusal({ code: 'T3_SESSIONS_UNAVAILABLE', error: 'T3 sessions are not available here.' })
-
-type Call = { deps: T3SessionDeps; actor: AuthorizedActionContext }
-
-/** Changes check the person's access again at that moment, as the organize tools do. */
-async function admit(context: McpToolContext, fresh: boolean): Promise<Call | null> {
-  const { prisma, encryptionKeyRing, taskVisibilityFor, personDisplays, humanAuthority, actorContext } = context
-  if (!taskVisibilityFor || !personDisplays) return null
-  const deps = { prisma, encryptionKeyRing, taskVisibilityFor, personDisplays }
-  const prepared = humanAuthority
-    ? await prepareActorHumanAuthority(humanAuthority, actorContext, { fresh }) : undefined
-  if (prepared ? !prepared.actorContext : actorContext.actionContext.uoaIdentity) return null
-  return { deps, actor: prepared?.actorContext ?? actorContext }
-}
-
 const target = {
   executorId: z.string().uuid().describe('The computer, from nessie_t3_session_list.'),
   threadId: T3LocalThreadIdSchema.describe('The session, from the same row.'),
@@ -47,27 +32,6 @@ const linkTo = async (context: McpToolContext, { executorId, threadId }: T3Sessi
   const url = await context.teamUrl?.(`/dev/t3/${executorId}/${encodeURIComponent(threadId)}`, null)
   return url ? { url } : {}
 }
-
-type Run = (call: Call, input: Record<string, unknown>, context: McpToolContext) => Promise<unknown>
-
-const read = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'>,
-  run: Run): McpToolDefinition => ({
-  ...tool, effect: 'read', requiredScope: 'coding_sessions_read',
-  run: async (context, input) => {
-    requireScope(context.scopes, 'coding_sessions_read')
-    const call = await admit(context, false)
-    return call ? run(call, input, context) : unavailable
-  },
-})
-const change = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'>,
-  run: Run): McpToolDefinition => ({
-  ...tool, effect: 'write', requiredScope: 'coding_sessions_execute',
-  run: async (context, input) => {
-    requireScope(context.scopes, 'coding_sessions_execute')
-    const call = await admit(context, true)
-    return call ? run(call, input, context) : unavailable
-  },
-})
 
 async function readConversation({ deps, actor }: Call, at: T3SessionTarget, context: McpToolContext) {
   const session = await readT3Session(deps, actor, at)
@@ -139,6 +103,7 @@ export const t3SessionTools = (): McpToolDefinition[] => [
       + 'Pass olderCursor as cursor for earlier messages, or messageId for the full text of a message that was cut.',
     inputSchema: {
       ...target,
+      inspect: z.enum(['diff', 'workspace']).optional().describe('Inspect changes or workspace on a live bridge.'),
       cursor: z.string().min(1).max(4096).optional().describe('olderCursor of the previous page.'),
       messageId: z.string().min(1).max(1024).optional().describe('One message whose cutFrom shows it was cut.'),
     },
@@ -146,6 +111,11 @@ export const t3SessionTools = (): McpToolDefinition[] => [
     const at = targetOf(input)
     const reached = await reachT3Session(call.deps, call.actor, at)
     if (!reached.ok) return refusal(reached)
+    if (input.inspect === 'diff' || input.inspect === 'workspace') {
+      if (input.cursor || input.messageId) return { error: 'Choose inspection or message history separately.' }
+      const inspected = await inspectT3Session(call.deps, call.actor, at, input.inspect)
+      return inspected.ok ? inspected.data : refusal(inspected)
+    }
     if (input.messageId) return readMessage(call, at, input.messageId as string)
     if (!input.cursor) return readConversation(call, at, context)
     const page = await readT3SessionHistory(call.deps, call.actor, at,
@@ -197,20 +167,22 @@ export const t3SessionTools = (): McpToolDefinition[] => [
       ...target,
       message: z.string().min(1).max(32_000),
       mode: z.enum(['auto', 'queue']).optional(),
-      provider: z.string().min(1).max(60).optional().describe('Switch provider and model from this turn on. Pass both.'),
-      model: z.string().min(1).max(120).optional(),
+      options: T3SessionModelSchema.shape.options.describe('Options for the selected model, such as effort.'),
+      provider: T3SessionModelSchema.shape.provider.optional().describe('Switch provider and model. Pass both.'),
+      model: T3SessionModelSchema.shape.model.optional(),
       requestId: z.string().min(1).max(100).optional()
         .describe('Your own id for this message. The same id and message are not sent twice.'),
     },
   }, async ({ deps, actor }, input) => {
     const at = targetOf(input)
-    if (Boolean(input.provider) !== Boolean(input.model)) {
+    if (Boolean(input.provider) !== Boolean(input.model) || (input.options && !input.model)) {
       return refusal({ code: 'MODEL_REQUIRED', error: 'Pass provider and model together.' })
     }
     const reached = await reachT3Session(deps, actor, at)
     if (!reached.ok) return refusal(reached)
     const message = input.message as string
     const result = await sendT3SessionMessage(deps, actor, at, {
+      options: T3SessionModelSchema.shape.options.parse(input.options),
       message, mode: input.mode as 'auto' | 'queue' | undefined,
       provider: input.provider as string | undefined, model: input.model as string | undefined,
       ...(input.requestId ? { clientActionId: repeatKey(at.threadId, input.requestId as string, message) } : {}),

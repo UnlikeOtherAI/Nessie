@@ -24,7 +24,7 @@ export const prepareExecutorSessionRecipient = async (
 
 /** Display hydration follows session admission; no UOA profile is read from User. */
 export const readExecutorSessionShares = async (
-  deps: RouteDeps, actor: AuthorizedActionContext, input: Session,
+  deps: Pick<RouteDeps, 'prisma' | 'personDisplays'>, actor: AuthorizedActionContext, input: Session,
 ) => {
   const shares = await listExecutorSessionShares(deps.prisma, actor, input)
   if (!actor.actionContext.uoaIdentity || !shares.length) return shares

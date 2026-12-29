@@ -1,3 +1,6 @@
+import type { T3SessionDeps } from '../services/dev-t3-local-session.js'
+import type { AuthorizedActionContext, DevPauseBody } from '@nessie/schemas'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines,
@@ -93,14 +96,23 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     if (!params) return reply
     const body = request.method === 'POST' ? parseInput(DevPauseBodySchema, request.body, reply) : null
     if (request.method === 'POST' && !body) return reply
-    const outcome = await changeDevPause(deps.prisma, deps.encryptionKeyRing, actor, params.id, body ?? null)
-    if (!outcome) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
-    if (outcome.error) return sendApiError(reply, 400, outcome.error, 'Choose a future time.')
-    if (outcome.resumed) return reply.status(204).send()
-    await interruptPausedDevThreads(deps.prisma, params.id, linkedDevInterrupt(deps.prisma,
-      createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)), deps.humanAuthority)
-    const stamp = (await devPauseNames(deps, actor, [params.id])).get(params.id)
-    return createApiResponse(DevPauseSchema.parse({ ...outcome.pause,
-      by: stamp?.at === outcome.pause.pausedAt ? stamp.by : null }))
+    const result = await pauseComputer(deps, actor, params.id, body ?? null)
+    if ('error' in result) return result.error === 'EXECUTOR_NOT_FOUND'
+      ? sendApiError(reply, 404, result.error, 'Computer is unavailable.')
+      : sendApiError(reply, 400, result.error, 'Choose a future time.')
+    return 'resumed' in result ? reply.status(204).send() : createApiResponse(result)
   } })
+}
+
+export async function pauseComputer(deps: T3SessionDeps & { humanAuthority?: HumanAuthorityAdmission },
+  actor: AuthorizedActionContext, executorId: string, body: DevPauseBody | null) {
+  const outcome = await changeDevPause(deps.prisma, deps.encryptionKeyRing, actor, executorId, body)
+  if (!outcome) return { error: 'EXECUTOR_NOT_FOUND' }
+  if (outcome.error) return { error: outcome.error }
+  if (outcome.resumed) return { resumed: true }
+  await interruptPausedDevThreads(deps.prisma, executorId, linkedDevInterrupt(deps.prisma,
+    createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)), deps.humanAuthority)
+  const stamp = (await devPauseNames(deps, actor, [executorId])).get(executorId)
+  return DevPauseSchema.parse({ ...outcome.pause,
+    by: stamp?.at === outcome.pause.pausedAt ? stamp.by : null })
 }

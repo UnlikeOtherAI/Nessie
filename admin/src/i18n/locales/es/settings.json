@@ -931,8 +931,8 @@
       "mailRead": "Leer los buzones elegidos",
       "separator": ", ",
       "websiteTools": "herramientas de sitios web",
-      "codingSessionsRead": "Leer conversaciones de programación",
-      "codingSessionsExecute": "Controlar trabajos de programación",
+      "codingSessionsRead": "Consultar desarrollo y equipos",
+      "codingSessionsExecute": "Gestionar desarrollo y equipos",
       "agentsRead": "Leer agentes",
       "agentsWrite": "Crear y cambiar agentes",
       "calendarRead": "Leer el calendario",
@@ -1033,12 +1033,12 @@
         "detail": "Leer y operar sitios registrados mediante navegadores alojados que puedes controlar. Las acciones pueden modificar o eliminar datos del sitio. Esto no concede un navegador ni un inicio de sesión."
       },
       "coding_sessions_read": {
-        "label": "Leer conversaciones de programación",
-        "detail": "Leer conversaciones de programación y archivos permitidos en los ordenadores conectados. El acceso a cada conversación se comprueba por separado."
+        "label": "Consultar desarrollo y equipos",
+        "detail": "Leer conversaciones de programación, archivos permitidos, tickets y registros de desarrollo, comprobaciones de CI, uso, acceso y uso compartido de los equipos. El acceso se comprueba por separado para cada conversación."
       },
       "coding_sessions_execute": {
-        "label": "Controlar trabajos de programación",
-        "detail": "Crear conversaciones de programación, enviar instrucciones y controlar trabajos para los que tienes permiso. Esto puede modificar archivos o ejecutar comandos. Leer el historial requiere un permiso independiente."
+        "label": "Gestionar desarrollo y equipos",
+        "detail": "Iniciar y controlar sesiones, ejecutar comandos y modificar archivos. Elegir equipos para los tickets, pausar el trabajo, compartir equipos y conectar o quitar entornos. La conexión puede dar acceso a los agentes del equipo. Leer el historial requiere otro permiso."
       },
       "agents_read": {
         "label": "Leer agentes",

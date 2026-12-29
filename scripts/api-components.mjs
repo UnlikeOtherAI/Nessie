@@ -181,6 +181,7 @@ const EXACT_TEST_OWNER = {
   'tool-call-screenshots': 't3-sessions',
 
   // mcp-integrations
+  'mcp-dev-computers': 'mcp-integrations',
   'api-apps-store-postgres': 'mcp-integrations',
   'mandatory-actions-postgres': 'mcp-integrations',
   'oauth-client-config': 'mcp-integrations',
@@ -791,6 +792,9 @@ export const API_COMPONENTS = [
       'api/src/contracts/local-inference.ts',
       'api/src/mcp/tools/coding-sessions.ts',
       'api/src/mcp/tools/dev-builds.ts',
+      'api/src/mcp/tools/dev-access.ts',
+      'api/src/mcp/tools/dev-work.ts',
+      'api/src/mcp/tools/computers.ts',
       'api/src/mcp/tools/dev-model-preferences.ts',
       'api/src/mcp/tools/retained-import.ts',
       'api/src/mcp/tools/t3-catalog.ts',
@@ -854,6 +858,9 @@ export const API_COMPONENTS = [
       'api/src/mcp/tools/board-create.ts',
       'api/src/mcp/tools/channel-search.ts',
       'api/src/mcp/tools/dev-builds.ts',
+      'api/src/mcp/tools/dev-access.ts',
+      'api/src/mcp/tools/dev-work.ts',
+      'api/src/mcp/tools/computers.ts',
       'api/src/mcp/tools/dev-model-preferences.ts',
       'api/src/mcp/tools/email-signatures.ts',
       'api/src/mcp/tools/mail.ts',
@@ -901,6 +908,7 @@ export const API_COMPONENTS = [
       'api/test/fixtures/mcp-*.schema.json',
       'api/test/helpers/deepsignal-webhook-fake.ts',
       'api/test/mcp-publish-approval-fixture.ts',
+      'api/test/mcp-team-admission-fixture.ts',
       'api/test/mcp-oauth-teams-fixture.ts',
     ],
     sharedTriggerPaths: [
@@ -909,6 +917,7 @@ export const API_COMPONENTS = [
       'api/src/mcp/tools/board-write-failure.ts',
       'api/src/mcp/tools/finance.ts',
       'infrastructure/docker/web-nginx.conf',
+      'infrastructure/compose/docker-compose.prod.yml',
       'infrastructure/mcp-listings/',
     ],
     docsFixtures: [],

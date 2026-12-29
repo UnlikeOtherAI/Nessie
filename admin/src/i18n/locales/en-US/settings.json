@@ -930,8 +930,8 @@
       "mailRead": "Read selected mailboxes",
       "separator": ", ",
       "websiteTools": "website tools",
-      "codingSessionsRead": "Read coding conversations",
-      "codingSessionsExecute": "Control coding work",
+      "codingSessionsRead": "Read Dev work and computers",
+      "codingSessionsExecute": "Manage Dev work and computers",
       "agentsRead": "Read agents",
       "agentsWrite": "Create and change agents",
       "calendarRead": "Read the calendar",
@@ -1032,12 +1032,12 @@
         "detail": "Read and operate registered websites through hosted browsers you may control. Page actions can change or delete website data. This does not grant a browser or a login."
       },
       "coding_sessions_read": {
-        "label": "Read coding conversations",
-        "detail": "Read coding conversations and permitted files on connected computers. Access to each conversation is checked separately."
+        "label": "Read Dev work and computers",
+        "detail": "Read coding conversations and permitted files, Dev tickets and logs, CI checks, computer usage, access and sharing. Access to each conversation is checked separately."
       },
       "coding_sessions_execute": {
-        "label": "Control coding work",
-        "detail": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+        "label": "Manage Dev work and computers",
+        "detail": "Start and control sessions, run commands and change files. Choose where tickets run, pause work, share computers and connect or remove environments. Connecting can grant team agents access. Reading history needs separate permission."
       },
       "agents_read": {
         "label": "Read agents",

@@ -6,6 +6,8 @@ import type { RouteDeps } from './types.js'
 import { preloadTaskReadability, taskViewerOf } from '../services/tasks.js'
 import { readExecutorPersonNames } from './executor-person-displays.js'
 
+type DisplayDeps = Pick<RouteDeps, 'prisma' | 'personDisplays' | 'taskVisibilityFor'>
+
 type Stamp = { kind: 'agent' | 'person'; id: string }
 const stampOf = (value: unknown): Stamp | null => {
   if (!value || typeof value !== 'object' || !('kind' in value) || !('id' in value)) return null
@@ -13,7 +15,7 @@ const stampOf = (value: unknown): Stamp | null => {
     ? { kind: value.kind, id: value.id } : null
 }
 
-export const devPauseNames = async (deps: RouteDeps, actor: AuthorizedActionContext, ids: string[]) => {
+export const devPauseNames = async (deps: DisplayDeps, actor: AuthorizedActionContext, ids: string[]) => {
   const rows = ids.length ? await deps.prisma.executor.findMany({ where: { id: { in: ids },
     organizationId: actor.tenant.organizationId }, select: { id: true, devPausedAt: true, devPausedBy: true } }) : []
   const stamps = rows.flatMap(row => {
@@ -30,7 +32,7 @@ export const devPauseNames = async (deps: RouteDeps, actor: AuthorizedActionCont
   }))
 }
 
-export const hydrateDevMachines = async (deps: RouteDeps, actor: AuthorizedActionContext, machines: DevMachine[]) => {
+export const hydrateDevMachines = async (deps: DisplayDeps, actor: AuthorizedActionContext, machines: DevMachine[]) => {
   const teamId = selectedTeamIdOf(actor.tenant)
   const ids = machines.flatMap(machine => machine.work.map(row => row.sessionId))
   const eligibleMachines = machines.filter(m => m.viewer.owns || m.settings.kind === 'team')
