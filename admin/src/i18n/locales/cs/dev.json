@@ -1154,7 +1154,7 @@
   },
   "modelPreferences": {
     "title": "Předvolby modelů",
-    "lead": "Vyberte, který model mají agenti vašeho týmu používat pro jednotlivé druhy programovací práce a jaké úsilí mají nasadit.",
+    "lead": "Nastavte výchozí doporučení, jaké modely a úroveň úsilí mají agenti vašeho týmu upřednostňovat pro jednotlivé druhy programovací práce. Agenti mohou podle vlastního technického úsudku zvolit i jiný dostupný model nebo vyzkoušet nově přidané.",
     "readOnlyLead": "Tabulku mohou měnit jen lidé, kteří spravují tento tým.",
     "loadError": "Předvolby modelů se nepodařilo načíst.",
     "save": {

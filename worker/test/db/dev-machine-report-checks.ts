@@ -58,8 +58,16 @@ export function machineReportChecks(fixture: () => Fixture) {
       }))
       const dm = await ensureSharedAgentDm(prisma, { ...seed, userId: editorId })
       const turn = { ...await setup(editorId, dm), resolvedBuiltinToolIds: new Set(['dev_t3_readiness']) }
-      const connect = async () => ({ client, credentialDigest: 'fixture' })
+      let inFlight = 0, maxInFlight = 0
+      const connect = async () => {
+        inFlight += 1
+        maxInFlight = Math.max(maxInFlight, inFlight)
+        await new Promise(resolve => setTimeout(resolve, 25))
+        inFlight -= 1
+        return { client, credentialDigest: 'fixture' }
+      }
       const report = parseReport((await runDevMachines(turn, connect, routes, projectId)).outputPreview)
+      assert.ok(maxInFlight > 1, `expected parallel environment probes, observed maxInFlight=${maxInFlight}`)
       assert.deepEqual(new Set(report.machines.map(machine => machine.id)), new Set(machineIds))
       for (const machine of report.machines) {
         assert.equal(machine.repositoryCheckout, 'matched')

@@ -1148,7 +1148,7 @@
   },
   "modelPreferences": {
     "title": "Model preferences",
-    "lead": "Choose which model your team’s agents use for each kind of coding work, and how much effort it puts in.",
+    "lead": "Set starting guidance for which models and effort levels your team’s agents favor for each kind of coding work. Agents can still use engineering judgment to pick another live model or evaluate newly added ones.",
     "readOnlyLead": "Only people who manage this team can change the table.",
     "loadError": "Model preferences could not be loaded.",
     "save": {

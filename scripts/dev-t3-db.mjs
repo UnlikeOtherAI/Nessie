@@ -20,6 +20,6 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
     'test/db/dev-t3-threads.test.ts', 'test/db/ticket-work-rules.test.ts', 'test/db/ticket-work-session-merge.test.ts',
     'test/db/repository-feedback-routing.test.ts', 'test/db/repository-feedback-watch.test.ts',
     'test/db/ticket-work-session-reconciliation.test.ts',
-    'test/db/ticket-work-reminders.test.ts', 'src/control/ticket-session-check.test.ts',
+    'test/db/ticket-work-reminders.test.ts', 'test/db/ticket-work-idle-review-reminders.test.ts', 'src/control/ticket-session-check.test.ts',
     'test/repository-feedback.test.ts', 'test/dev-ticket-publisher.test.ts'], env)
 })

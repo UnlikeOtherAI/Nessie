@@ -10,6 +10,7 @@ import {
   CHECK_BACK_IN_MINUTES,
   TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
+  TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES,
   TICKET_WORK_LIVE_STATUSES,
 } from '@nessie/schemas'
 
@@ -62,6 +63,30 @@ export const CHECK_BACK_IN_RANGE_REFUSAL = (given: unknown): string =>
 const inRange = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= CHECK_BACK_IN_MINUTES.min && minutes <= CHECK_BACK_IN_MINUTES.max
 
+const isIdleSettledReviewWork = async (
+  tx: Prisma.TransactionClient,
+  workId: string,
+): Promise<boolean> => {
+  const work = await tx.agentTicketWork.findUnique({
+    where: { id: workId },
+    select: {
+      awaitingAnswerAt: true,
+      task: { select: { status: true, column: { select: { category: true } } } },
+    },
+  })
+  const inReview = work?.task?.status === 'review' || work?.task?.column?.category === 'review'
+  if (!work || !inReview) return false
+  const [counts] = await tx.$queryRaw<Array<{ activeWriters: bigint; settledWriters: bigint }>>(Prisma.sql`
+    SELECT
+      count(*) FILTER (WHERE released_at IS NULL AND withdrawn_at IS NULL) AS "activeWriters",
+      count(*) FILTER (WHERE released_at IS NOT NULL AND shutdown IS NOT NULL) AS "settledWriters"
+    FROM dev_ticket_writers
+    WHERE work_id = ${workId}::uuid
+  `)
+  if (!counts || Number(counts.activeWriters) > 0) return false
+  return Number(counts.settledWriters) > 0 || work.awaitingAnswerAt !== null
+}
+
 const setTicketWorkReminder = async (
   tx: Prisma.TransactionClient,
   input: AgentReminderSetInput & { workId: string; now: Date; note: string },
@@ -84,10 +109,13 @@ const setTicketWorkReminder = async (
     return refuse('This ticket is in review, so its work waits for people: a person moving it back into a '
       + 'start-work column wakes you. There is no need for a reminder.')
   }
+  // Active work is checked at least hourly; settled Review tickets waiting on
+  // humans or another ticket may schedule up to CHECK_BACK_IN_MINUTES.max.
+  const idleReview = await isIdleSettledReviewWork(tx, input.workId)
+  let minutes = idleReview ? input.minutes : Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES)
   // An actively working T3 writer wakes this ticket automatically when its
   // turn ends or after 15m of quiet; raise short busy-poll check-backs to the
   // safety-net floor.
-  let minutes = input.minutes
   if (minutes < TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES) {
     const runningWriters = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
       SELECT dw.id::text AS id
@@ -210,17 +238,18 @@ export const setAgentReminder = async (
     return refuse(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters: it is a few lines on the ticket, not a plan.`)
   }
   const now = input.now ?? new Date()
-  // Live ticket work is checked at least hourly: a longer wait is shortened.
-  const minutes = input.workId ? Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES) : input.minutes
-  const dueAt = new Date(now.getTime() + minutes * 60_000)
+  const dueAt = new Date(now.getTime() + input.minutes * 60_000)
   const write = (tx: Prisma.TransactionClient) => (input.workId
-    ? setTicketWorkReminder(tx, { ...input, minutes, workId: input.workId, now, note })
+    ? setTicketWorkReminder(tx, { ...input, workId: input.workId, now, note })
     : setConversationReminder(tx, { ...input, dueAt, note }))
   return transaction ? write(transaction) : prisma.$transaction(write)
 }
 
 /** The note on the reminder a run gets when it ends live work without one. */
 export const TICKET_WORK_HOURLY_CHECK_NOTE = 'Hourly progress check: the ticket is still yours.'
+
+/** The note on the longer fallback reminder for settled Review tickets waiting on humans or another ticket. */
+export const TICKET_WORK_IDLE_REVIEW_CHECK_NOTE = 'Scheduled review check: the ticket is still in Review with its coding session settled.'
 
 /** A fresh status check may reacquire authority. The failed run and its prompt never replay.
  * Bound reconnect flapping to one early check per failure streak. */
@@ -301,13 +330,18 @@ export const ensureTicketWorkCheckBack = async (
   const recover = work.status === 'active'
     && await reconnectCheck(tx, { workId: input.workId, runId: input.runId, agentId: work.agentId,
       threadId: work.threadId, now })
+  const idleReview = !recover && await isIdleSettledReviewWork(tx, input.workId)
+  const fallbackMinutes = idleReview
+    ? TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES
+    : TICKET_WORK_CHECK_BACK_MAX_MINUTES
   const check = recover ? {
     automaticCheck: false, dueAt: new Date(+now + 60_000), createdByRunId: recover,
     note: 'The Computer reconnected before pickup. Check current ticket, session and PR status before acting. '
       + 'Verify prior effects and never repeat an action on a missing reply alone.',
   } : {
-    automaticCheck: true, dueAt: new Date(+now + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000),
-    note: TICKET_WORK_HOURLY_CHECK_NOTE, createdByRunId: input.runId,
+    automaticCheck: true, dueAt: new Date(+now + fallbackMinutes * 60_000),
+    note: idleReview ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : TICKET_WORK_HOURLY_CHECK_NOTE,
+    createdByRunId: input.runId,
   }
   if (pending) {
     if (!recover) return false

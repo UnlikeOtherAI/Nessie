@@ -1148,7 +1148,7 @@
   },
   "modelPreferences": {
     "title": "Modellpräferenzen",
-    "lead": "Legen Sie fest, welches Modell die Agenten Ihres Teams für jede Art von Entwicklungsarbeit nutzen und wie viel Aufwand es einsetzt.",
+    "lead": "Legen Sie Startempfehlungen fest, welche Modelle und Aufwandsstufen die Agenten Ihres Teams für die jeweilige Entwicklungsarbeit bevorzugen. Agenten können nach technischem Ermessen weiterhin andere verfügbare Modelle wählen oder neu hinzugekommene prüfen.",
     "readOnlyLead": "Nur Personen, die dieses Team verwalten, können die Tabelle ändern.",
     "loadError": "Modellpräferenzen konnten nicht geladen werden.",
     "save": {
