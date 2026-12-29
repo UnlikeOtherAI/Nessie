@@ -42,8 +42,8 @@
   - **Unattended room history (`readsRoomHistoryAsRoom`):** Withholds turns whose lineage would add to reply basis unless already carried by kickoff (e.g. DeepWater card). Live requesters keep their readable restricted turns (and inherit their stamp — assembled window never triggers rule 4).
   - **Checkpoints (`loadRunCheckpointForRun`):** Only claimed by target run or by a live person in the same conversation/agent/principal/thread/reply-root who may read its basis (checked before one-shot claim).
 - **`memory_search` & `memory_save`:** Default-on `knowledge` builtins; withheld/refused on customer/untrusted wakes (`CONFINED_RUN_MEMORY_TOOL_IDS`).
-  - `memory_search` calls `recallMemories`: live requester gets personal reach + enters sink as requested read; unattended gets room-only reach. Errors return errors (never "nothing found").
-  - `memory_save` files knowledge/procedures under `channel:<room>` (refused if reply restricted by non-room-shared sources) and preferences under `user:<them>` (needs live requester); sets `skipExtraction`.
+  - `memory_search` calls `recallMemories`: live requester gets personal reach + enters sink as requested read; unattended gets room-only reach, except `ticket.work` runs narrow `memory_search`, `memory_read` and context-source rechecks to the verified ticket project audience only (`constrainScopesToProjectOnly` / `isWithinProjectOnlyScopes`, fail-closed without verified work). Errors return errors (never "nothing found").
+  - `memory_save` files knowledge/procedures under `channel:<room>` (refused if reply restricted by non-room-shared sources; during `ticket.work`, only `fromComment` ticket rules are accepted) and preferences under `user:<them>` (needs live requester); sets `skipExtraction`.
 
 ## Sharing, documents, tasks, browsers, schedules & realtime
 
