@@ -868,7 +868,8 @@
       "paused": "En pause dans Builderella",
       "draining": "Termine les compilations en cours",
       "limited": "Capacité limitée",
-      "ready": "Accepte les compilations"
+      "ready": "Accepte les compilations",
+      "reserved": "Réservé en externe"
     },
     "sign": {
       "waiting": "En attente",
@@ -902,7 +903,8 @@
       "placement": "Contrainte de placement",
       "dependency": "Prérequis manquant",
       "paused": "Machine en pause ou en fin de tâche",
-      "other": "Aucune machine compatible pour le moment"
+      "other": "Aucune machine compatible pour le moment",
+      "reserved": "Réservé pour un travail externe"
     },
     "stepState": {
       "pending": "En attente",
@@ -926,6 +928,19 @@
       "stopped": "Compilation arrêtée et ressources libérées.",
       "changed": "La compilation ou vos droits ont changé. Vérifiez avant d’arrêter.",
       "unconfirmed": "Arrêt non confirmé. Vérifiez Builderella avant de réessayer."
+    },
+    "baselineReserve": "Réserve de base · {{cpu}} % CPU · {{memory}} % mémoire (min. {{min}} GiB)",
+    "external": {
+      "title": "Réservations externes",
+      "label": "Externe",
+      "whole": "Machine entière",
+      "shareBoth": "{{percent}} % CPU et mémoire",
+      "shareSplit": "{{cpu}} % CPU · {{memory}} % mémoire",
+      "disk": "{{value}} GiB de disque",
+      "expiresIn": "Expire dans {{time}}",
+      "expiring": "Expiration imminente",
+      "indefinite": "Indéfinie",
+      "noReason": "Aucun motif"
     }
   },
   "machines": {

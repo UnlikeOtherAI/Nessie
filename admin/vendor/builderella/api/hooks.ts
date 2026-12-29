@@ -2,25 +2,28 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { api, getToken, subscribeToken, type ListJobsQuery } from './client';
+import { ApiFailure, api, getToken, subscribeToken, type ListJobsQuery } from './client';
 import { usePollInterval } from './live';
 import type {
   CreatePairingCodeRequest,
+  CreateReservationRequest,
   CreateTokenRequest,
   ProjectPolicy,
+  RenewReservationRequest,
   UpdateMachineRequest,
 } from './schemas';
 import { serverNow, setServerTime } from '../lib/clock';
 
 export const useToken = () => useSyncExternalStore(subscribeToken, getToken, () => null);
 
-/** The controller's current time, re-read every `intervalMs`. */
-export function useNow(intervalMs = 1000): number {
+/** The controller's current time, re-read every `intervalMs` when `active`. */
+export function useNow(intervalMs = 1000, active = true): number {
   const [now, setNow] = useState(serverNow);
   useEffect(() => {
+    if (!active) return;
     const timer = setInterval(() => setNow(serverNow()), intervalMs);
     return () => clearInterval(timer);
-  }, [intervalMs]);
+  }, [intervalMs, active]);
   return now;
 }
 
@@ -130,6 +133,50 @@ export function useProjects() {
   });
 }
 
+export type ReservationManagementSupport =
+  | 'supported'
+  | 'proxy_unsupported'
+  | 'controller_unsupported';
+
+export async function probeReservationManagementSupport(
+  signal?: AbortSignal,
+): Promise<ReservationManagementSupport> {
+  try {
+    await api.reservations(undefined, signal);
+    return 'supported';
+  } catch (error) {
+    if (error instanceof ApiFailure) {
+      // Nessie Computer rejects unknown dashboard routes with HTTP 403 and
+      // an empty body (`code === 'http_403'`), whereas controller errors
+      // return structured JSON codes.
+      if (error.status === 403 && error.code === 'http_403') return 'proxy_unsupported';
+      if (error.status === 404) return 'controller_unsupported';
+    }
+    throw error;
+  }
+}
+
+/**
+ * Probes `GET /reservations` once per signed-in token so the embedded dashboard
+ * only exposes create/renew/release controls when both the connected Nessie
+ * Computer proxy and the controller support external reservation routes.
+ */
+export function useReservationManagementSupport(enabled = true) {
+  const token = useToken();
+  return useQuery({
+    queryKey: ['reservation-management-support', token],
+    enabled: enabled && token !== null,
+    staleTime: 60_000,
+    retry: (failureCount, error) => {
+      if (error instanceof ApiFailure && (error.status === 401 || error.status === 403 || error.status === 404)) {
+        return false;
+      }
+      return failureCount < 1;
+    },
+    queryFn: ({ signal }) => probeReservationManagementSupport(signal),
+  });
+}
+
 // --------------------------------------------------------------- mutations
 
 export function useCancelJob(id: string) {
@@ -165,6 +212,42 @@ export function useUpdateMachine(id: string) {
   return useMutation({
     mutationFn: (body: UpdateMachineRequest) => api.updateMachine(id, body),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['fleet'] }),
+  });
+}
+
+export function useCreateReservation(machineId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateReservationRequest) => api.createReservation(machineId, body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['fleet'] });
+      void queryClient.invalidateQueries({ queryKey: ['queue'] });
+      void queryClient.invalidateQueries({ queryKey: ['fleet-compatibility'] });
+    },
+  });
+}
+
+export function useRenewReservation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body?: RenewReservationRequest }) =>
+      api.renewReservation(id, body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['fleet'] });
+      void queryClient.invalidateQueries({ queryKey: ['queue'] });
+    },
+  });
+}
+
+export function useReleaseReservation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.releaseReservation(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['fleet'] });
+      void queryClient.invalidateQueries({ queryKey: ['queue'] });
+      void queryClient.invalidateQueries({ queryKey: ['fleet-compatibility'] });
+    },
   });
 }
 

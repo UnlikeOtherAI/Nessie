@@ -3,15 +3,17 @@
 // detail of a machine is one click away.
 
 import { Link } from 'react-router-dom';
-import { useFleet } from '../api/hooks';
+import { useFleet, useNow } from '../api/hooks';
 import type { FleetOverview } from '../api/schemas';
 import { MachineLink, Platform } from '../components/bits';
+import { FleetReservationsCard } from '../components/FleetReservationsCard';
 import { Icon } from '../components/icons';
 import { LoadBar, LoadLegend } from '../components/LoadBar';
 import { Callout, Card, Empty, FlagSummary, Help, Loadable, PageHeader, StatusBadge } from '../components/ui';
 import { machineCapacity } from '../lib/capacity';
 import { formatBytes, formatCpu } from '../lib/format';
 import { profileLabel } from '../lib/labels';
+import { baselineReserveText, reservationSummaryText } from '../lib/reservations';
 import { MACHINE_WORDS, isOnline, machineFlags, machineStatus } from '../lib/status';
 
 export function MachinesView() {
@@ -33,7 +35,7 @@ function StatusHelp() {
   return (
     <Help label="What the machine statuses mean">
       <span className="help-list">
-        {(['busy', 'idle', 'stale', 'offline', 'draining', 'paused', 'retired'] as const).map((key) => (
+        {(['busy', 'idle', 'reserved', 'stale', 'offline', 'draining', 'paused', 'retired'] as const).map((key) => (
           <span key={key}>
             <strong>{MACHINE_WORDS[key].label}</strong>: {MACHINE_WORDS[key].meaning}
           </span>
@@ -63,6 +65,14 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
     );
   }
   const online = fleet.machines.filter((m) => isOnline(machineStatus(m))).length;
+  const hasExternalReserved = fleet.machines.some(
+    (m) =>
+      m.external_exclusive ||
+      m.external_reservations.length > 0 ||
+      (m.external_reserved?.cpu_milli ?? 0) > 0 ||
+      (m.external_reserved?.memory_bytes ?? 0) > 0,
+  );
+  const now = useNow(5000, hasExternalReserved);
   return (
     <>
       {fleet.reconciling ? (
@@ -72,7 +82,7 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
       ) : null}
       <Card
         title={`${online} of ${fleet.machines.length} online`}
-        actions={<LoadLegend />}
+        actions={<LoadLegend showExternalReserved={hasExternalReserved} />}
         flush
       >
         <div className="table-wrap machines-wrap">
@@ -104,6 +114,7 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
                         <span className="cell-sub">
                           <Platform machine={machine} /> · {profileLabel(machine.policy.profile)}
                         </span>
+                        <span className="cell-sub">Base reserve: {baselineReserveText(machine)}</span>
                       </span>
                     </th>
                     <td data-label="Status">
@@ -129,7 +140,14 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
                       {count > 0 ? count : <span className="muted">0</span>}
                     </td>
                     <td data-label="Conditions">
-                      <FlagSummary flags={machineFlags(machine, status)} max={2} />
+                      <span className="cell-main">
+                        <FlagSummary flags={machineFlags(machine, status)} max={2} />
+                        {machine.external_reservations.map((r) => (
+                          <span key={r.id} className="cell-sub text-warn">
+                            {reservationSummaryText(r, now)}
+                          </span>
+                        ))}
+                      </span>
                     </td>
                   </tr>
                 );
@@ -138,6 +156,7 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
           </table>
         </div>
       </Card>
+      <FleetReservationsCard fleet={fleet} interactive showEmpty={false} />
     </>
   );
 }

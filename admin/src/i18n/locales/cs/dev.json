@@ -874,7 +874,8 @@
       "paused": "Pozastaveno ve službě Builderella",
       "draining": "Dokončuje rozběhnutá sestavení",
       "limited": "Omezená kapacita",
-      "ready": "Přijímá sestavení"
+      "ready": "Přijímá sestavení",
+      "reserved": "Rezervováno externě"
     },
     "sign": {
       "waiting": "Čeká",
@@ -908,7 +909,8 @@
       "placement": "Omezení umístění",
       "dependency": "Chybí předpoklad",
       "paused": "Počítač je pozastavený nebo dokončuje práci",
-      "other": "Zatím žádný vhodný počítač"
+      "other": "Zatím žádný vhodný počítač",
+      "reserved": "Rezervováno pro externí práci"
     },
     "stepState": {
       "pending": "Čeká",
@@ -932,6 +934,19 @@
       "stopped": "Sestavení zastaveno a prostředky uvolněny.",
       "changed": "Sestavení nebo váš přístup se změnily. Před zastavením stav znovu ověřte.",
       "unconfirmed": "Zastavení nebylo potvrzeno. Než to zkusíte znovu, ověřte stav ve službě Builderella."
+    },
+    "baselineReserve": "Základní rezerva · {{cpu}} % CPU · {{memory}} % paměti (min. {{min}} GiB)",
+    "external": {
+      "title": "Externí rezervace",
+      "label": "Externě",
+      "whole": "Celý počítač",
+      "shareBoth": "{{percent}} % CPU a paměti",
+      "shareSplit": "{{cpu}} % CPU · {{memory}} % paměti",
+      "disk": "{{value}} GiB disku",
+      "expiresIn": "Vyprší za {{time}}",
+      "expiring": "Vyprší každou chvíli",
+      "indefinite": "Bez omezení",
+      "noReason": "Bez důvodu"
     }
   },
   "machines": {

@@ -2,8 +2,9 @@ import type { ExecutorMonitorSnapshot } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { historyPath, metricColor } from './dashboard-model'
 
-export const AllocationBar = ({ allocations, focused, total, actual }: {
+export const AllocationBar = ({ allocations, focused, total, actual, external = 0 }: {
   allocations: { id: string; value: number }[]; focused: string | null; total: number; actual: number | null
+  external?: number
 }) => {
   const width = (value: number) => total > 0 ? Math.min(100, 100 * value / total) + '%' : '0%'
   return <div aria-hidden="true" className="grid gap-0.5 overflow-hidden rounded-sm">
@@ -11,6 +12,8 @@ export const AllocationBar = ({ allocations, focused, total, actual }: {
       {allocations.map(({ id, value }, index) => <span key={id} className="shrink-0 border-r border-[var(--main)]"
         style={{ width: width(value), background: index % 2 ? 'var(--info)' : 'var(--accent)',
           opacity: !focused || focused === id ? 1 : 0.35 }} />)}
+      {external > 0 ? <span className="ml-auto shrink-0 border-l border-[var(--main)]"
+        style={{ width: width(external), background: 'var(--warning)' }} /> : null}
     </div>
     {actual !== null ? <span className="h-0.5 bg-[var(--success)]" style={{ width: width(actual) }} /> : null}
   </div>

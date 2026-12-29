@@ -103,6 +103,7 @@
     "dashboard": "在运行控制器的个人 Nessie Computer 上使用 bella login 登录，并在本地应用中允许 Builderella。在 Dev › Builderella 中选择机器组，使用自己的 Builderella 令牌登录。切换机器组时会退出登录。",
     "adaptive": "在 Builderella 中打开 Machines，比较各台计算机的平均 CPU 使用率和新任务的临时上限。选择一台计算机，查看上限降低的原因和恢复进度。",
     "caching": "Overview 会显示近期构建的缓存覆盖率，Jobs 会配合 Needs optimization 筛选器为每次运行标出 Warm cache、Cold cache、Cached 或 No cache 标签。打开任务可查看优化建议以及过度预留的内存或 CPU，也可以在 Queue 中查看队列积压清理建议。",
+    "reservations": "若要为 Builderella 之外的工作预留整台机器或部分 CPU、内存或临时磁盘，请在 Dev › Builderella 或 Settings › External reservations 中打开该机器并创建外部预留。每条预留都会显示占比、所有者、原因和到期时间，并在生效期间减少 Builderella 可调度的容量。开发者可以续期或释放自己的预留；管理员可以管理任意预留。在 Dev › Builderella 中管理预留需要控制器主机上运行最新版本的 Nessie Computer。生效中的预留以及每台机器的基础前台预留也会显示在 Dev › Machines › Builds 和每台计算机的 Monitor 页面上。",
     "title": "Dev › Machines › Builds",
     "text": "获得团队 Builderella 的访问权限后，可对比预留和实际使用的 CPU 与内存。打开构建查看步骤和等待时间。仅凭耗时长不能判断构建卡住。可以请助手调查。停止操作需要权限和单独确认。清理完成后才会释放资源。退出共享构建后，它可能继续运行。 如果缺少读数，请让管理员检查团队连接以及你对项目和计算机的访问权限。在项目聊天中，可以向 CTO 询问该项目的构建情况。回复中的私密信息仅你可见。私有触发器使用所有者的权限。团队触发器使用智能体的权限，并排除私有计算机。处理工单不会授予构建访问权限。",
     "revision": "在 Dev › Work 中打开工单，即可查看关联的构建。构建详情会显示源代码修订版本，并在有结果时显示独立检查结果。推送新版本后，之前的结果仍与接受过检查的修订版本关联。"

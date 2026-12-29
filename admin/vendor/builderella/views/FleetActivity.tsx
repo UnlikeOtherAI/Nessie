@@ -12,6 +12,7 @@ import { machineCapacity } from '../lib/capacity';
 import { describeEvent } from '../lib/eventText';
 import { formatDuration, formatTimestamp, shortId } from '../lib/format';
 import { aliveEnvironments, type AttemptRow, type Since } from '../lib/overview';
+import { reservationSummaryText } from '../lib/reservations';
 import { machineFlags, machineStatus, phaseStatus, queueLine } from '../lib/status';
 
 /** Events listed before "show all". */
@@ -21,6 +22,8 @@ export const QUEUE_SHOWN = 5;
 // ---------------------------------------------------------------- machines
 
 export function MachineList({ fleet }: { fleet: FleetOverview }) {
+  const hasReservations = fleet.machines.some((m) => m.external_reservations.length > 0);
+  const now = useNow(5000, hasReservations);
   if (fleet.machines.length === 0) {
     return (
       <Empty
@@ -44,12 +47,24 @@ export function MachineList({ fleet }: { fleet: FleetOverview }) {
         const capacity = machineCapacity(machine);
         const count = machine.attempts.length;
         const flags = machineFlags(machine, status);
+        const firstRes = machine.external_reservations[0];
         return (
           <li key={machine.id} className="row machine-row">
             <span className="row-main">
               <MachineLink id={machine.id} name={machine.name} />
               <span className="row-sub row-sub-flags">
-                {flags.length > 0 ? <FlagSummary flags={flags} /> : <Platform machine={machine} />}
+                {firstRes ? (
+                  <span className="text-warn" title={reservationSummaryText(firstRes, now)}>
+                    {reservationSummaryText(firstRes, now)}
+                    {machine.external_reservations.length > 1
+                      ? ` (+${machine.external_reservations.length - 1})`
+                      : ''}
+                  </span>
+                ) : flags.length > 0 ? (
+                  <FlagSummary flags={flags} />
+                ) : (
+                  <Platform machine={machine} />
+                )}
               </span>
             </span>
             <span className="row-status">
@@ -217,6 +232,17 @@ function Subject({ event, names }: { event: EventRecord; names: Names }) {
           service <Ident value={event.entity_id} />
         </Link>
       );
+    case 'reservation': {
+      const machineId = (event.data as { machine_id?: unknown } | null | undefined)?.machine_id;
+      if (typeof machineId === 'string' && machineId) {
+        return <Link to={`/machines/${machineId}`}>{names.machine(machineId)}</Link>;
+      }
+      return (
+        <span>
+          reservation <Ident value={event.entity_id} />
+        </span>
+      );
+    }
     default:
       return <span className="muted">{capitalized(event.entity)}</span>;
   }

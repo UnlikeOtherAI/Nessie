@@ -87,6 +87,7 @@ export const DevGuidePage = () => {
       <p>{copy.builds.dashboard}</p>
       <p>{copy.builds.adaptive}</p>
       <p>{copy.builds.caching}</p>
+      <p>{copy.builds.reservations}</p>
       <p>{copy.builds.text}</p>
       <p>{copy.builds.revision}</p>
       <GuideSection copy={copy.buildStates} id="build-states" level={3} tags={tags} />

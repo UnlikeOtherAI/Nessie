@@ -63,7 +63,8 @@ struct DevBuilds: View {
       NessieNotice(devText("build.empty"))
     }
     ForEach(workers, id: \.id) { worker in
-      workerSection(worker, jobs: jobs.filter { $0["machineId"].text == worker.id && !$0["released"].yes })
+      workerSection(worker, jobs: jobs.filter { $0["machineId"].text == worker.id && !$0["released"].yes },
+                    observedAt: DevBuildWords.number(data["observedAt"]) ?? 0)
     }
     if !waiting.isEmpty {
       Section { rows(waiting) } header: { Text(devText("build.sign.waiting")) }
@@ -75,7 +76,7 @@ struct DevBuilds: View {
     let workers = data["workers"].items
     guard data["status"].text == "live", !workers.isEmpty, workers.allSatisfy({
       $0["ceiling"] != .null && $0["reserved"] != .null
-        && ["ready", "limited", "paused", "draining"].contains($0["state"].text)
+        && ["ready", "limited", "paused", "draining", "reserved"].contains($0["state"].text)
     }) else { return "" }
     let total = workers.compactMap { DevBuildWords.number($0["ceiling"]["cpu"]) }.reduce(0, +)
     let held = workers.compactMap { DevBuildWords.number($0["reserved"]["cpu"]) }.reduce(0, +)
@@ -83,10 +84,12 @@ struct DevBuilds: View {
       + " " + devText("monitor.cpu")
   }
 
-  private func workerSection(_ worker: ChatValue, jobs: [ChatValue]) -> some View {
+  private func workerSection(_ worker: ChatValue, jobs: [ChatValue], observedAt: Double) -> some View {
     Section {
       DevNote(text: DevBuildWords.worker(worker))
+      if let baseline = DevBuildWords.baselineReserve(worker) { DevNote(text: baseline) }
       ForEach(DevBuildWords.capacity(worker, jobs: jobs), id: \.self) { DevNote(text: $0) }
+      ForEach(DevBuildWords.externalReservations(worker, observedAt: observedAt), id: \.self) { DevNote(text: $0) }
       if worker["executorId"].text.isEmpty { DevNote(text: devText("build.unlinked")) }
       let free = worker["free"]
       if free != .null {
@@ -228,18 +231,109 @@ enum DevBuildWords {
       let used = jobs.compactMap { number($0[key]) }
       let inUse = !jobs.isEmpty && used.count == jobs.count ? used.reduce(0, +) : nil
       let total = shown(number(worker["ceiling"][key]))
-      return [
+      let extValue = worker["externalExclusive"].yes
+        ? number(worker["ceiling"][key])
+        : number(worker["externalReserved"][key])
+      var parts = [
         devText(isMemory ? "monitor.memory" : "monitor.cpu"),
         devText("build.reserved") + " " + shown(number(worker["reserved"][key])) + " / "
           + (isMemory ? devText("build.memoryAmount", ["value": total]) : total),
-        devText("build.inUse") + " " + shown(inUse)
-      ].joined(separator: " · ")
+      ]
+      if let extValue, extValue > 0 {
+        let extText = shown(extValue)
+        parts.append(devText("build.external.label") + " "
+          + (isMemory ? devText("build.memoryAmount", ["value": extText]) : extText))
+      }
+      parts.append(devText("build.inUse") + " " + shown(inUse))
+      return parts.joined(separator: " · ")
     }
+  }
+
+  static func baselineReserve(_ worker: ChatValue) -> String? {
+    let base = worker["baselineReserve"]
+    guard base != .null,
+          let cpu = number(base["cpuPercent"]),
+          let mem = number(base["memoryPercent"]) else { return nil }
+    return devText("build.baselineReserve", [
+      "cpu": String(Int(cpu)),
+      "memory": String(Int(mem)),
+      "min": memory(base["memoryMinBytes"])
+    ])
+  }
+
+  static func externalResources(_ value: ChatValue) -> String {
+    var parts: [String] = []
+    if let cpu = number(value["cpu"]), cpu > 0 {
+      parts.append(metric(cpu) + " " + devText("monitor.cpu"))
+    }
+    if let mem = number(value["memory"]), mem > 0 {
+      parts.append(devText("build.memoryAmount", ["value": memory(value["memory"])]))
+    }
+    if let disk = number(value["disk"]), disk > 0 {
+      parts.append(devText("build.external.disk", ["value": memory(value["disk"])]))
+    }
+    if parts.isEmpty {
+      return metric(0) + " " + devText("monitor.cpu") + " · "
+        + devText("build.memoryAmount", ["value": metric(0)])
+    }
+    return parts.joined(separator: " · ")
+  }
+
+  static func externalShare(_ reservation: ChatValue) -> String {
+    let share = reservation["share"]
+    if reservation["exclusive"].yes || share["kind"].text == "whole" {
+      return devText("build.external.whole")
+    }
+    if share["kind"].text == "percent" {
+      let cpu = Int(number(share["cpuPercent"]) ?? 0)
+      let mem = Int(number(share["memoryPercent"]) ?? 0)
+      var parts: [String] = []
+      if cpu == mem && cpu > 0 {
+        parts.append(devText("build.external.shareBoth", ["percent": String(cpu)]))
+      } else if cpu > 0 || mem > 0 {
+        parts.append(devText("build.external.shareSplit", ["cpu": String(cpu), "memory": String(mem)]))
+      }
+      if let disk = number(share["disk"]), disk > 0 {
+        parts.append(devText("build.external.disk", ["value": memory(share["disk"])]))
+      }
+      if !parts.isEmpty { return parts.joined(separator: " · ") }
+      return devText("build.external.shareSplit", ["cpu": "0", "memory": "0"])
+    }
+    return externalResources(share)
+  }
+
+  static func externalReservations(_ worker: ChatValue, observedAt: Double) -> [String] {
+    var lines: [String] = []
+    if !worker["externalExclusive"].yes, let disk = number(worker["externalReserved"]["disk"]), disk > 0 {
+      lines.append(devDetails(
+        devText("build.external.label"),
+        devText("build.external.disk", ["value": memory(worker["externalReserved"]["disk"])])))
+    }
+    lines.append(contentsOf: worker["externalReservations"].items.map { item in
+      let share = externalShare(item)
+      let withheldText = item["exclusive"].yes ? "" : externalResources(item["reserved"])
+      let withheld = withheldText == share ? "" : withheldText
+      let expiry: String
+      if let expiresAt = number(item["expiresAt"]) {
+        let remaining = expiresAt - observedAt
+        expiry = remaining > 0
+          ? devText("build.external.expiresIn", ["time": duration(remaining)])
+          : devText("build.external.expiring")
+      } else {
+        expiry = devText("build.external.indefinite")
+      }
+      let reason = item["reason"].text.isEmpty ? devText("build.external.noReason") : item["reason"].text
+      return devDetails(devText("build.external.title"), share, withheld, item["owner"].text, reason, expiry)
+    })
+    return lines
   }
 
   static func worker(_ worker: ChatValue) -> String {
     let enrollment = worker["enrollment"].text
     let disconnected = enrollment == "offline" || enrollment == "stale"
+    let state = worker["state"].text
+    let primaryReserved = state == "reserved"
+    let externalExclusive = worker["externalExclusive"].yes
     let free = worker["free"]
     let full = free != .null && (number(free["cpu"]) == 0 || number(free["memory"]) == 0)
     var parts: [String] = []
@@ -250,10 +344,22 @@ enum DevBuildWords {
     if let builds = number(worker["visibleBuilds"]), builds > 0 {
       parts.append(devText("machines.columns.builds") + " · " + metric(builds))
     }
-    parts.append(full ? devText("build.full") : disconnected ? devWord("build.enrollment", enrollment)
-      : devWord("build.worker", worker["state"].text.isEmpty ? "unchecked" : worker["state"].text))
+    parts.append(primaryReserved ? devText("build.worker.reserved")
+      : full ? devText("build.full")
+      : disconnected ? devWord("build.enrollment", enrollment)
+      : devWord("build.worker", state.isEmpty ? "unchecked" : state))
+    let externalItems = worker["externalReservations"].items
+    if !primaryReserved {
+      if externalExclusive {
+        parts.append(devText("build.worker.reserved"))
+      } else if !externalItems.isEmpty {
+        parts.append(externalItems.count == 1
+          ? devText("build.external.label") + " · " + externalShare(externalItems[0])
+          : devText("build.external.label") + " · " + String(externalItems.count))
+      }
+    }
     if !enrollment.isEmpty && !disconnected { parts.append(devWord("build.enrollment", enrollment)) }
-    let stale = ["offline", "silent", "unknown", "stopped", "absent", "unjoined"].contains(worker["state"].text)
+    let stale = ["offline", "silent", "unknown", "stopped", "absent", "unjoined"].contains(state)
     if stale, let reported = number(worker["reportedAt"]) {
       parts.append(Date(timeIntervalSince1970: reported / 1_000).formatted(
         Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale())))

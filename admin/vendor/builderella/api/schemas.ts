@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { openEnum, u64, u32, millis, opt, list, FleetId, MachineId, PrincipalId, ProjectId, JobId, AttemptId, EnvironmentId, SnapshotId, Tokens, ResourceVector, EnforcementReport, Platform, PlatformSelector, Capability, IsolationLevel, PlacementChoice, CloudMode, LeaseSpec, JobPhase, MachineBlocker, JobView } from './job-schemas';
+import { openEnum, u64, u32, millis, opt, list, FleetId, MachineId, PrincipalId, ProjectId, JobId, AttemptId, EnvironmentId, ReservationId, SnapshotId, Tokens, ResourceVector, EnforcementReport, Platform, PlatformSelector, Capability, IsolationLevel, PlacementChoice, CloudMode, LeaseSpec, JobPhase, MachineBlocker, JobView } from './job-schemas';
 import { OptimizationHint, Warning } from './optimization-schemas';
 export * from './job-schemas';
 export * from './optimization-schemas';
@@ -62,6 +62,58 @@ export const DedicationRule = z.union([
   z.looseObject({ kind: z.string() }),
 ]);
 export type DedicationRule = z.infer<typeof DedicationRule>;
+
+export const ReservationShare = z.union([
+  z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('whole') }),
+    z.object({
+      kind: z.literal('percent'),
+      cpu_percent: u32.default(0),
+      memory_percent: u32.default(0),
+      disk_bytes: u64.default(0),
+    }),
+    z.object({
+      kind: z.literal('resources'),
+      cpu_milli: u64.default(0),
+      memory_bytes: u64.default(0),
+      disk_bytes: u64.default(0),
+    }),
+  ]),
+  z.looseObject({ kind: z.string() }),
+]);
+export type ReservationShare = z.infer<typeof ReservationShare>;
+
+export const ExternalReservationView = z.object({
+  id: ReservationId,
+  machine_id: MachineId,
+  machine_name: z.string(),
+  owner_id: PrincipalId,
+  owner_name: z.string(),
+  share: ReservationShare,
+  exclusive: z.boolean(),
+  resources: ResourceVector,
+  reason: z.string().default(''),
+  created_at: millis,
+  expires_at: opt(millis),
+  released_at: opt(millis),
+  release_reason: opt(z.string()),
+});
+export type ExternalReservationView = z.infer<typeof ExternalReservationView>;
+
+export interface CreateReservationRequest {
+  share:
+    | { kind: 'whole' }
+    | { kind: 'percent'; cpu_percent: number; memory_percent: number; disk_bytes?: number }
+    | { kind: 'resources'; cpu_milli: number; memory_bytes: number; disk_bytes?: number };
+  duration_secs?: number;
+  indefinite?: boolean;
+  reason?: string;
+}
+
+export interface RenewReservationRequest {
+  duration_secs?: number;
+  indefinite?: boolean;
+}
 
 // Loose: the policy is sent back whole on save, so fields this dashboard
 // does not know must survive the round trip.
@@ -212,6 +264,9 @@ export const MachineView = z.object({
   enforcement: EnforcementReport,
   attempts: list(ActiveAttemptView),
   adaptive: opt(AdaptiveLoadView),
+  external_reservations: list(ExternalReservationView),
+  external_reserved: ResourceVector.optional(),
+  external_exclusive: z.boolean().default(false),
 });
 export type MachineView = z.infer<typeof MachineView>;
 
@@ -372,6 +427,7 @@ export const EntityKind = openEnum([
   'job',
   'attempt',
   'environment',
+  'reservation',
   'cloud',
 ]);
 

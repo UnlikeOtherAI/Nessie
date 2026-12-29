@@ -1,6 +1,6 @@
 # Builderella dashboard
 
-MIT source from [UnlikeOtherAI/builderella](https://github.com/UnlikeOtherAI/builderella/tree/59d150e83843eeed283a9245dd3f3a015f063578/dashboard/src).
+MIT source from [UnlikeOtherAI/builderella](https://github.com/UnlikeOtherAI/builderella/tree/e6cfc264f81f4cd46d41743b72d5df8ced5b784a/dashboard/src).
 The adjacent licence covers this directory. Keep the upstream views and styling
 together. Nessie supplies the entry point in `admin/builderella` and the outer
 Dev page. The dashboard retains its original English interface.

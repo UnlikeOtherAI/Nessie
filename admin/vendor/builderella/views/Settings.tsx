@@ -3,10 +3,13 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useCreatePairingCode, useCreateToken, useFleet, useNow, useWhoAmI } from '../api/hooks';
 import { MachineProfile, Role } from '../api/schemas';
 import { Icon } from '../components/icons';
+import { MachineLink } from '../components/bits';
+import { FleetReservationsCard } from '../components/FleetReservationsCard';
 import { Callout, Card, CopyButton, Drawer, Empty, ErrorPanel, Field, Loadable, NumberField, PageHeader, StatusBadge } from '../components/ui';
-import { formatTimestamp, shellQuote } from '../lib/format';
+import { formatBytes, formatCpu, formatTimestamp, shellQuote } from '../lib/format';
 import { profileDetail, profileLabel, roleLabel } from '../lib/labels';
 import { formatCountdown } from '../lib/lease';
+import { baselineReserveText, effectiveRemainingCapacity, reservationSummaryText } from '../lib/reservations';
 import { machineStatus } from '../lib/status';
 import { MachineEditor } from './MachineEditor';
 import { ProjectsSection } from './ProjectSettings';
@@ -37,6 +40,7 @@ export function SettingsView() {
       ) : null}
       {who.error && !who.data ? <ErrorPanel error={who.error} onRetry={() => void who.refetch()} /> : null}
       <MachinesSection admin={admin} />
+      <ExternalReservationsSection />
       <AddMachineSection admin={admin} />
       <ProjectsSection admin={admin} />
       <TokensSection admin={admin} />
@@ -47,6 +51,8 @@ export function SettingsView() {
 
 function MachinesSection({ admin }: { admin: boolean }) {
   const fleet = useFleet();
+  const hasReservations = fleet.data?.machines.some((m) => m.external_reservations.length > 0) ?? false;
+  const now = useNow(5000, hasReservations);
   const [params, setParams] = useSearchParams();
   const editing = params.get('machine');
   const open = (id: string | null) => {
@@ -77,7 +83,9 @@ function MachinesSection({ admin }: { admin: boolean }) {
                       <th scope="col">Machine</th>
                       <th scope="col">Status</th>
                       <th scope="col">Profile</th>
-                      <th scope="col">Protected for owner</th>
+                      <th scope="col">Baseline reserve</th>
+                      <th scope="col">Remaining capacity</th>
+                      <th scope="col">External reservations</th>
                       <th scope="col">Jobs at once</th>
                       <th scope="col">
                         <span className="sr-only">Actions</span>
@@ -85,27 +93,55 @@ function MachinesSection({ admin }: { admin: boolean }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.machines.map((m) => (
-                      <tr key={m.id}>
-                        <th scope="row" data-label="Machine">
-                          {m.name}
-                        </th>
-                        <td data-label="Status">
-                          <StatusBadge status={machineStatus(m)} />
-                        </td>
-                        <td data-label="Profile">{profileLabel(m.policy.profile)}</td>
-                        <td data-label="Protected for owner">
-                          {m.policy.foreground_cpu_percent}% CPU, {m.policy.foreground_memory_percent}% memory
-                        </td>
-                        <td data-label="Jobs at once">{m.policy.max_concurrent_attempts ?? 'no limit'}</td>
-                        <td data-label="Actions" className="cell-actions">
-                          <button type="button" className="btn btn-small" onClick={() => open(m.id)}>
-                            {admin ? 'Edit' : 'View'}
-                            <span className="sr-only"> {m.name}</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {data.machines.map((m) => {
+                      const rem = effectiveRemainingCapacity(m);
+                      return (
+                        <tr key={m.id}>
+                          <th scope="row" data-label="Machine">
+                            <MachineLink id={m.id} name={m.name} />
+                          </th>
+                          <td data-label="Status">
+                            <StatusBadge status={machineStatus(m)} />
+                          </td>
+                          <td data-label="Profile">{profileLabel(m.policy.profile)}</td>
+                          <td data-label="Baseline reserve">{baselineReserveText(m)}</td>
+                          <td data-label="Remaining capacity">
+                            {m.external_exclusive ? (
+                              <span className="muted">0 (reserved exclusively)</span>
+                            ) : (
+                              <span className="cell-main">
+                                <span>
+                                  {formatCpu(rem.remainingCpu)}, {formatBytes(rem.remainingMem)} free
+                                </span>
+                                <span className="cell-sub">
+                                  ceiling {formatCpu(rem.effectiveCeilingCpu)}, {formatBytes(rem.effectiveCeilingMem)}
+                                </span>
+                              </span>
+                            )}
+                          </td>
+                          <td data-label="External reservations">
+                            {m.external_reservations.length === 0 ? (
+                              <span className="muted">none</span>
+                            ) : (
+                              <span className="cell-main">
+                                {m.external_reservations.map((r) => (
+                                  <span key={r.id} className="text-warn">
+                                    {reservationSummaryText(r, now)}
+                                  </span>
+                                ))}
+                              </span>
+                            )}
+                          </td>
+                          <td data-label="Jobs at once">{m.policy.max_concurrent_attempts ?? 'no limit'}</td>
+                          <td data-label="Actions" className="cell-actions">
+                            <button type="button" className="btn btn-small" onClick={() => open(m.id)}>
+                              {admin ? 'Edit' : 'View'}
+                              <span className="sr-only"> {m.name}</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -116,6 +152,29 @@ function MachinesSection({ admin }: { admin: boolean }) {
       <Drawer open={machine !== undefined} title={machine ? `${machine.name}: policy` : 'Machine'} onClose={() => open(null)}>
         {machine ? <MachineEditor machine={machine} admin={admin} /> : null}
       </Drawer>
+    </Section>
+  );
+}
+
+function ExternalReservationsSection() {
+  const fleet = useFleet();
+  return (
+    <Section
+      id="reservations"
+      title="External reservations"
+      intro="Active leases withholding a machine or share of its CPU and memory for workloads outside Builderella."
+    >
+      <Loadable query={fleet} what="external reservations" lines={3}>
+        {(data) => (
+          <FleetReservationsCard
+            fleet={data}
+            interactive
+            showEmpty
+            title="Active leases"
+            description="Renew or release reservations here, or open a machine page to reserve capacity."
+          />
+        )}
+      </Loadable>
     </Section>
   );
 }

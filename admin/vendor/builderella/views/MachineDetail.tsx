@@ -7,6 +7,7 @@ import type { MachineView } from '../api/schemas';
 import { JobLink, Platform } from '../components/bits';
 import { Icon } from '../components/icons';
 import { LoadBreakdown } from '../components/LoadBar';
+import { ExternalReservationsCard } from '../components/MachineExternalReservations';
 import {
   Callout,
   Card,
@@ -107,6 +108,7 @@ function MachineBody({ machine }: { machine: MachineView }) {
       )}
 
       <LoadCard machine={machine} now={now} />
+      <ExternalReservationsCard machine={machine} now={now} who={who.data} />
       <RunningCard machine={machine} />
       <div className="grid-2">
         <HealthCard machine={machine} now={now} />
@@ -195,6 +197,15 @@ function LoadCard({ machine, now }: { machine: MachineView; now: number }) {
           {budget ? `${formatCpu(budget.cpu_milli)}, ${formatBytes(budget.memory_bytes)}` : 'not reported'}
         </Fact>
         <Fact label="Reserved by jobs">{formatResources(machine.reserved)}</Fact>
+        {machine.external_exclusive ||
+        (machine.external_reserved &&
+          (machine.external_reserved.cpu_milli > 0 ||
+            machine.external_reserved.memory_bytes > 0 ||
+            machine.external_reserved.disk_bytes > 0)) ? (
+          <Fact label="Reserved externally">
+            {machine.external_exclusive ? 'Whole machine' : formatResources(machine.external_reserved!)}
+          </Fact>
+        ) : null}
         <Fact label="Measured">
           {telemetry && sampleAge !== null
             ? `${formatDuration(sampleAge)} ago, quality ${telemetry.quality}`

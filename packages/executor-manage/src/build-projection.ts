@@ -16,7 +16,47 @@ export type BuildScope = {
 const resources = (v: { cpu_milli: number; memory_bytes: number }) =>
   ({ cpu: v.cpu_milli / 1000, memory: v.memory_bytes })
 
+const externalResources = (v: { cpu_milli: number; memory_bytes: number; disk_bytes?: number }) => ({
+  cpu: v.cpu_milli / 1000,
+  memory: v.memory_bytes,
+  ...(v.disk_bytes && v.disk_bytes > 0 ? { disk: v.disk_bytes } : {}),
+})
+
 const clipped = (text: string, limit: number) => text.slice(0, limit).replace(/[\uD800-\uDBFF]$/u, '')
+const cleanText = (text: string, limit: number) =>
+  clipped(text.replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim(), limit)
+
+const projectShare = (
+  share: NonNullable<BellaFleet['machines'][number]['external_reservations']>[number]['share'],
+  reserved: { cpu: number; memory: number; disk?: number },
+  exclusive: boolean,
+): NonNullable<BuildWorker['externalReservations']>[number]['share'] => {
+  if (share.kind === 'whole' || exclusive) return { kind: 'whole' }
+  if (share.kind === 'percent' && 'cpu_percent' in share && 'memory_percent' in share) {
+    const disk = 'disk_bytes' in share && share.disk_bytes > 0 ? share.disk_bytes : undefined
+    return {
+      kind: 'percent',
+      cpuPercent: Math.min(100, share.cpu_percent),
+      memoryPercent: Math.min(100, share.memory_percent),
+      ...(disk !== undefined ? { disk } : {}),
+    }
+  }
+  if (share.kind === 'resources' && 'cpu_milli' in share && 'memory_bytes' in share) {
+    const disk = 'disk_bytes' in share && share.disk_bytes > 0 ? share.disk_bytes : undefined
+    return {
+      kind: 'resources',
+      cpu: share.cpu_milli / 1000,
+      memory: share.memory_bytes,
+      ...(disk !== undefined ? { disk } : {}),
+    }
+  }
+  return {
+    kind: 'resources',
+    cpu: reserved.cpu,
+    memory: reserved.memory,
+    ...(reserved.disk ? { disk: reserved.disk } : {}),
+  }
+}
 
 export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
   const workers: BuildWorker[] = []
@@ -44,19 +84,62 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     }
     const { flags, local_control: local } = worker
     const age = fleet.server_time - (worker.last_seen_at ?? 0)
+    const externalExclusive = worker.external_exclusive === true
     const state = worker.lifecycle === 'stopped' ? 'stopped' : !worker.connected || flags.includes('unreachable') ? 'offline'
       : !worker.last_seen_at || age < 0 ? 'unknown'
         : flags.includes('stale') || age > 30_000 ? 'silent' : local.paused || flags.includes('user_paused') ? 'paused'
         : local.draining || flags.includes('draining') ? 'draining'
-          : fleet.reconciling || worker.lifecycle !== 'ready' || flags.length ? 'limited' : 'ready'
+          : externalExclusive ? 'reserved'
+            : fleet.reconciling || worker.lifecycle !== 'ready' || flags.length ? 'limited' : 'ready'
     const ceiling = resources(worker.managed_ceiling)
     const reserved = resources(worker.reserved)
     const budget = worker.effective_budget ? resources(worker.effective_budget) : null
-    workers.push({ ...base, state, enrollment: state === 'offline' ? 'offline' : state === 'silent' ? 'stale' : 'enrolled',
-      reportedAt: worker.last_seen_at ?? null, ceiling, reserved,
-      free: state === 'ready' && budget ? { cpu: Math.max(0, Math.min(ceiling.cpu, budget.cpu) - reserved.cpu),
-        memory: Math.max(0, Math.min(ceiling.memory, budget.memory) - reserved.memory) } : null,
-      advisory: worker.enforcement.cpu === 'advisory' || worker.enforcement.memory === 'advisory' })
+    const externalReserved = worker.external_reserved
+      && (worker.external_reserved.cpu_milli > 0
+        || worker.external_reserved.memory_bytes > 0
+        || (worker.external_reserved.disk_bytes ?? 0) > 0)
+      ? externalResources(worker.external_reserved) : undefined
+    const externalReservations = worker.external_reservations?.length
+      ? worker.external_reservations.slice(0, 16).map(r => {
+          const withheld = externalResources(r.resources)
+          return {
+            id: r.id,
+            share: projectShare(r.share, withheld, r.exclusive),
+            exclusive: r.exclusive,
+            reserved: withheld,
+            owner: cleanText(r.owner_name, 80),
+            reason: cleanText(r.reason, 120),
+            createdAt: r.created_at,
+            expiresAt: r.expires_at ?? null,
+          }
+        })
+      : undefined
+    const baselineReserve = worker.policy ? {
+      cpuPercent: Math.min(100, worker.policy.foreground_cpu_percent),
+      memoryPercent: Math.min(100, worker.policy.foreground_memory_percent),
+      memoryMinBytes: worker.policy.foreground_memory_min_bytes,
+    } : undefined
+    const extCpu = externalExclusive ? ceiling.cpu : (externalReserved?.cpu ?? 0)
+    const extMem = externalExclusive ? ceiling.memory : (externalReserved?.memory ?? 0)
+    const effectiveCeilingCpu = Math.max(0, ceiling.cpu - extCpu)
+    const effectiveCeilingMem = Math.max(0, ceiling.memory - extMem)
+    const free = state === 'reserved'
+      ? { cpu: 0, memory: 0 }
+      : state === 'ready' && budget
+        ? {
+            cpu: Math.max(0, Math.min(effectiveCeilingCpu, budget.cpu) - reserved.cpu),
+            memory: Math.max(0, Math.min(effectiveCeilingMem, budget.memory) - reserved.memory),
+          }
+        : null
+    workers.push({
+      ...base, state, enrollment: state === 'offline' ? 'offline' : state === 'silent' ? 'stale' : 'enrolled',
+      reportedAt: worker.last_seen_at ?? null, ceiling, reserved, free,
+      advisory: worker.enforcement.cpu === 'advisory' || worker.enforcement.memory === 'advisory',
+      ...(baselineReserve ? { baselineReserve } : {}),
+      ...(externalExclusive ? { externalExclusive: true } : {}),
+      ...(externalReserved ? { externalReserved } : {}),
+      ...(externalReservations ? { externalReservations } : {}),
+    })
   }
   return workers
 }
