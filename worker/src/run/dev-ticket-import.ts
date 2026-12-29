@@ -16,7 +16,7 @@ export const sameRepository = (a: TicketWorkspace['repository'], b: TicketWorksp
 export type Discovery = {
   db: PrismaClient; writer: TicketWriter; link: DevThreadLink; route: TicketWorkspace; readRoutes: WorkspaceReader
   resolver: SecretResolver; connect: typeof devT3Connection; encryption: EncryptionKeyRingInput
-  triggerId: string | null; ownerUserId: string | null
+  triggerId: string | null; ownerUserId: string | null; allowGrantRotation?: boolean
 }
 type Env = { id: string; instanceId: string; machineId: string; remoteEnvironmentId: string }
 export type Candidate = {
@@ -67,9 +67,10 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     || writer.organizationId !== link.organizationId || writer.workUnitId || (writer.pendingTurn && !pendingMove)
     || !link.threadId || writer.sessionId !== link.threadId
     || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return denied
+  const allowGrantRotation = Boolean(deps.allowGrantRotation && writer.withdrawnAt && writer.releasedAt)
   if (writer.withdrawnAt) {
-    await endedWriter(db, writer, link)
-    await currentWorkspace(db, writer, link, readRoutes)
+    await endedWriter(db, writer, link, { allowGrantRotation })
+    await currentWorkspace(db, writer, link, readRoutes, { allowGrantRotation })
   } else await currentWriter(db, writer, link, readRoutes)
   const { organizationId, teamId } = writer
   const old = await connect(db, resolver, organizationId, writer.intent.instanceId, triggerId)

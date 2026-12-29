@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Allow replacement ticket sessions to start after a trigger grant rotation",
+  "changes": [
+    "Once a trigger authority change retires and releases a prior ticket writer, `dev_thread_start` can now run its prior-session merge and import guards under current launch authority and launch a replacement session instead of deadlocking on the rotated grant digest.",
+    "Reading a grant-retired session via `dev_thread_read` remains restricted to its original grant and now directs the agent to start a replacement session with `dev_thread_start`."
+  ]
+}
