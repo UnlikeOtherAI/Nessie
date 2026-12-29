@@ -232,7 +232,7 @@ const grantMachineAccess = async (
 export const newTask = async (
   prisma: PrismaClient,
   s: TicketWorkSeed,
-  input: { title?: string; detail?: string; origin?: TaskEventOrigin } = {},
+  input: { title?: string; detail?: string; origin?: TaskEventOrigin; assigneeAgentId?: string } = {},
 ) => {
   const created = await createProjectTask(prisma, {
     actorContext: s.actorContext,
@@ -240,6 +240,7 @@ export const newTask = async (
     createdByUserId: s.editorId,
     projectId: s.projectId,
     title: input.title ?? 'Fix login redirect',
+    ...(input.assigneeAgentId ? { assigneeAgentId: input.assigneeAgentId } : {}),
     ...(input.detail ? { detail: input.detail } : {}),
     origin: input.origin ?? SESSION,
   })

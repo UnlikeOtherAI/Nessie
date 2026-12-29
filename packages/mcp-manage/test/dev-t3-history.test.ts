@@ -4,7 +4,7 @@ import { DevT3Client, DevT3Error } from '../src/dev-t3-client.js'
 
 const at = '2026-12-29T03:58:23.000Z'
 
-function fixture(bad?: 'thread' | 'project' | 'overlap' | 'stall') {
+function fixture(bad?: 'thread' | 'project' | 'overlap' | 'stall' | 'skip' | 'reorder') {
   const cursors: unknown[] = []
   const client = new DevT3Client(async (name, args) => {
     assert.equal(name, 't3_thread_read')
@@ -23,9 +23,11 @@ function fixture(bad?: 'thread' | 'project' | 'overlap' | 'stall') {
       runId: position <= 4 || position === 6 ? 'recorded' : 'live', itemId: String(position), position,
       type: 'notification', status: 'completed', title: null, text: null, textTruncated: false, updatedAt: at,
     }))
+    if (!initial && bad === 'reorder') items.reverse()
     return { isError: false, content: [], structuredContent: {
       thread, items, hasMore: !initial, nextPosition: end - 1,
-      earlierPosition: !initial && bad === 'stall' ? end : first > 1 ? first : null,
+      earlierPosition: initial && bad === 'skip' ? first - 1
+        : !initial && bad === 'stall' ? end : first > 1 ? items[0]!.position : null,
     } }
   }, async () => {})
   return { client, cursors }
@@ -52,7 +54,7 @@ test('the display cursor excludes later and inherited rows and bounds the read',
 })
 
 test('a different source or a cursor that does not go back cannot establish turn history', async () => {
-  for (const bad of ['thread', 'project', 'overlap', 'stall'] as const) {
+  for (const bad of ['thread', 'project', 'overlap', 'stall', 'skip', 'reorder'] as const) {
     const { client } = fixture(bad)
     await assert.rejects(client.read('writer', { limit: 1000, beforePosition: Number.MAX_SAFE_INTEGER }),
       (e: unknown) => e instanceof DevT3Error && e.state === 'invalid_response')

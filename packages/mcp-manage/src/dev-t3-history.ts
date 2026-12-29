@@ -18,6 +18,11 @@ export async function readT3Window(threadId: string, args: T3ReadWindow,
   const read = async (cursor: Cursor) => {
     const p = await request(cursor)
     if (p.thread.threadId !== threadId) throw invalid()
+    if (cursor.beforePosition !== undefined || (cursor.afterPosition === undefined && p.earlierPosition != null)) {
+      // A skipped prefix could contain the message that makes the next turn private.
+      if (p.earlierPosition != null && p.earlierPosition !== p.items[0]?.position) throw invalid()
+      if (p.items.some((item, index) => index > 0 && p.items[index - 1]!.position >= item.position)) throw invalid()
+    }
     return p
   }
   const local = (item: Page['items'][number]) => item.sourceThreadId === threadId && item.visibility === 'local'
@@ -35,9 +40,7 @@ export async function readT3Window(threadId: string, args: T3ReadWindow,
       const end: number = cursor
       const previous = await read({ beforePosition: end })
       if (previous.thread.projectId !== page.thread.projectId
-        || previous.items.some(row => row.position >= end)
-        || previous.earlierPosition != null && (previous.earlierPosition >= end
-          || previous.earlierPosition !== previous.items[0]?.position)) throw invalid()
+        || previous.items.some(row => row.position >= end)) throw invalid()
       items = [...previous.items, ...items]
       cursor = previous.earlierPosition ?? null
     }

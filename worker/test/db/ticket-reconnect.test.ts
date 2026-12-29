@@ -27,12 +27,16 @@ async function fixture(t: TestContext, teamAuthority = false) {
     await s.cleanup()
     await prisma.$disconnect()
   })
-  const task = await newTask(prisma, s)
+  const task = await newTask(prisma, s, teamAuthority ? { assigneeAgentId: s.agentId } : {})
   await move(prisma, s, task.id, s.columns.inProgress)
   // The executor can pick up the run before the independent card worker runs.
   // Leave the acknowledgement queued. Its recipient lookup needs a separate roster.
-  if (teamAuthority) await dispatchQueuedTicketEvents(prisma, s, new Set())
-  else await drainTicketJobs(prisma, s, new Set())
+  if (teamAuthority) {
+    await dispatchQueuedTicketEvents(prisma, s, new Set())
+    const assignment = await prisma.task.findUniqueOrThrow({ where: { id: task.id },
+      select: { assigneeAgentId: true, assigneeUserId: true } })
+    assert.deepEqual(assignment, { assigneeAgentId: s.agentId, assigneeUserId: null })
+  } else await drainTicketJobs(prisma, s, new Set())
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
   const now = new Date()
