@@ -508,10 +508,11 @@ description = "Build @nessie/admin and its workspace dependencies"
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -554,7 +555,7 @@ VITE_API_BASE_URL = "https://api.nessie.works"
 
 [[recipes.admin-build.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-build.steps]]
 name = "prisma"
@@ -571,10 +572,11 @@ description = "Typecheck @nessie/admin (incremental app source without e2e fixtu
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -611,7 +613,7 @@ inputs = [
 
 [[recipes.admin-typecheck.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-typecheck.steps]]
 name = "prisma"
@@ -720,10 +722,11 @@ description = "Run @nessie/admin shell, navigation, routing & startup unit tests
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -770,7 +773,7 @@ inputs = [
 
 [[recipes.admin-test-shell-nav.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-test-shell-nav.steps]]
 name = "prisma"
@@ -793,10 +796,11 @@ description = "Run @nessie/admin conversations, agents, triggers & workflows uni
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -839,7 +843,7 @@ inputs = [
 
 [[recipes.admin-test-conversations-agents.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-test-conversations-agents.steps]]
 name = "prisma"
@@ -862,10 +866,11 @@ description = "Run @nessie/admin finance, billing, clients & comms CRM unit test
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -910,7 +915,7 @@ inputs = [
 
 [[recipes.admin-test-finance-clients.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-test-finance-clients.steps]]
 name = "prisma"
@@ -933,10 +938,11 @@ description = "Run @nessie/admin knowledge, documents, tables, boards & projects
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -979,7 +985,7 @@ inputs = [
 
 [[recipes.admin-test-knowledge-projects.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-test-knowledge-projects.steps]]
 name = "prisma"
@@ -1002,10 +1008,11 @@ description = "Run @nessie/admin settings, UOA, teams, auth, computers & connect
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1049,7 +1056,7 @@ inputs = [
 
 [[recipes.admin-test-settings-ops.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-test-settings-ops.steps]]
 name = "prisma"
@@ -1072,10 +1079,11 @@ description = "Run @nessie/admin platform, i18n, primitives & design-system inva
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1118,7 +1126,7 @@ inputs = [
 
 [[recipes.admin-test-platform-i18n.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-test-platform-i18n.steps]]
 name = "prisma"
@@ -1145,11 +1153,12 @@ description = "Build @nessie/worker and its workspace dependencies"
 hosts = ["any"]
 cpu = 4
 # Measured peak is 10 to 11 GB; at 8GiB the worker stops it for memory.
-memory = "11GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+memory = "12GiB"
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1181,7 +1190,7 @@ inputs = [
 
 [[recipes.worker-build.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-build.steps]]
 name = "prisma"
@@ -1198,10 +1207,11 @@ description = "Run @nessie/worker unit and database test suites"
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1240,7 +1250,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test.steps]]
 name = "prisma"
@@ -1267,10 +1277,11 @@ description = "Run @nessie/worker pure unit control, execute loop, inference & o
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1312,7 +1323,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-unit-runtime.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-unit-runtime.steps]]
 name = "prisma"
@@ -1335,10 +1346,11 @@ description = "Run @nessie/worker pure unit PA tools, builtin handlers & integra
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1380,7 +1392,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-unit-tools.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-unit-tools.steps]]
 name = "prisma"
@@ -1403,10 +1415,11 @@ description = "Run @nessie/worker DB agents, channels, runs, context, steering &
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1447,7 +1460,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-orchestration.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-orchestration.steps]]
 name = "prisma"
@@ -1470,10 +1483,11 @@ description = "Run @nessie/worker DB mail, clients, CRM, newsletters, outreach &
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1514,7 +1528,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-comms.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-comms.steps]]
 name = "prisma"
@@ -1537,10 +1551,11 @@ description = "Run @nessie/worker DB knowledge, docs, sheets, tables, Deepwater 
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1581,7 +1596,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-knowledge.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-knowledge.steps]]
 name = "prisma"
@@ -1604,10 +1619,11 @@ description = "Run @nessie/worker DB projects, boards, tickets, Sentry & DeepSig
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1650,7 +1666,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-boards.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-boards.steps]]
 name = "prisma"
@@ -1673,10 +1689,11 @@ description = "Run @nessie/worker DB workflows, triggers, schedules, task sets, 
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1718,7 +1735,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-workflows.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-workflows.steps]]
 name = "prisma"
@@ -1820,10 +1837,11 @@ description = "Build @nessie/api and its workspace dependencies"
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1859,7 +1877,7 @@ inputs = [
 
 [[recipes.api-build.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-build.steps]]
 name = "prisma"
@@ -1942,10 +1960,11 @@ description = "Run @nessie/api foundation, auth & tenancy test component"
 hosts = ["any"]
 cpu = 2
 memory = "4GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1995,7 +2014,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-foundation.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-foundation.steps]]
 name = "prisma"
@@ -2018,10 +2037,11 @@ description = "Run @nessie/api agents, skills & site assistants test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2065,7 +2085,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-agents.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-agents.steps]]
 name = "prisma"
@@ -2088,10 +2108,11 @@ description = "Run @nessie/api conversations, realtime & voice test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2139,7 +2160,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-conversations.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-conversations.steps]]
 name = "prisma"
@@ -2162,10 +2183,11 @@ description = "Run @nessie/api knowledge, documents & deepwater test component"
 hosts = ["any"]
 cpu = 2
 memory = "4GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2212,7 +2234,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-knowledge.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-knowledge.steps]]
 name = "prisma"
@@ -2235,10 +2257,11 @@ description = "Run @nessie/api projects, boards, tasks & workflows test componen
 hosts = ["any"]
 cpu = 2
 memory = "4GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2281,7 +2304,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-work-boards.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-work-boards.steps]]
 name = "prisma"
@@ -2304,10 +2327,11 @@ description = "Run @nessie/api finance, payroll & ledger test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2350,7 +2374,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-finance.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-finance.steps]]
 name = "prisma"
@@ -2373,10 +2397,11 @@ description = "Run @nessie/api clients, CRM, newsletters, outreach & SMS test co
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2419,7 +2444,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-comms.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-comms.steps]]
 name = "prisma"
@@ -2442,10 +2467,11 @@ description = "Run @nessie/api T3 sessions, executors & local inference test com
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2489,7 +2515,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-t3-sessions.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-t3-sessions.steps]]
 name = "prisma"
@@ -2512,10 +2538,11 @@ description = "Run @nessie/api MCP, apps, connectors & mailboxes test component"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2562,7 +2589,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-mcp-integrations.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-mcp-integrations.steps]]
 name = "prisma"
@@ -2585,10 +2612,11 @@ description = "Run @nessie/api billing, models, vaults, access & ops test compon
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2641,7 +2669,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.api-test-billing-ops.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-test-billing-ops.steps]]
 name = "prisma"
@@ -2743,10 +2771,11 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2795,7 +2824,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.workflow-v2-db.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.workflow-v2-db.steps]]
 name = "prisma"
@@ -2882,10 +2911,11 @@ hosts = ["any"]
 cpu = 4
 memory = "8GiB"
 timeout = "45m"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2925,7 +2955,7 @@ inputs = [
 
 [[recipes.workflow-designer-e2e.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.workflow-designer-e2e.steps]]
 name = "browser"
@@ -2945,10 +2975,11 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -2995,7 +3026,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.spreadsheet-db.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.spreadsheet-db.steps]]
 name = "prisma"
@@ -3020,10 +3051,11 @@ cpu = 4
 memory = "8GiB"
 timeout = "45m"
 artifacts = ["dev-work-pictures/*.png"]
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -3063,7 +3095,7 @@ inputs = [
 
 [[recipes.dev-work-e2e.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.dev-work-e2e.steps]]
 name = "browser"
@@ -3170,10 +3202,11 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -3221,7 +3254,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.platform-skills-db.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.platform-skills-db.steps]]
 name = "prisma"
