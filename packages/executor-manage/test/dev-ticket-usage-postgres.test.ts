@@ -264,9 +264,10 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
         inputTokens: 500, cacheReadTokens: 300, cacheWriteTokens: 0, outputTokens: 25 }),
     ]))
     // Seed Nessie agent token_ledger_events: direct work thread + cold miss + delegated specialist + task-scoped event.
+    const channelSlug = `ch-${randomUUID().slice(0, 8)}`
     const channel = await f.db.channel.create({ data: {
       organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, projectId: f.ticket.projectId,
-      label: `ch-${randomUUID().slice(0, 8)}`,
+      label: channelSlug, slug: channelSlug,
     } })
     const workThread = await f.db.thread.create({ data: { channelId: channel.id } })
     const specialistThread = await f.db.thread.create({ data: { channelId: channel.id } })
