@@ -1,7 +1,10 @@
 {
-  "title": "Balance provider accounts across plans and Computers in ticket placement",
-  "summary": "Ranks and balances same-provider coding accounts across Computers and plan tiers (such as 200 vs 500 Codex accounts) by remaining percentage, including monitor-backed readings when T3 placement allowances are unavailable.",
+  "schema": 1,
   "audience": "internal",
-  "kind": "improvement",
-  "area": "dev"
+  "title": "Balance provider accounts across plans and Computers in ticket placement",
+  "changes": [
+    "Ranks and balances same-provider coding accounts across authorized Computers and plan tiers (such as 200 vs 500 Codex accounts) by remaining general rolling allowance.",
+    "Uses fresh monitor subscription readings (including on Windows service hosts where T3 placement allowances are disabled) with shared-account floor enforcement and workspace-aware deduplication.",
+    "Prevents light-load redirects from moving launches off a healthier-allowance account onto a depleted account unless the chosen Computer is saturated."
+  ]
 }

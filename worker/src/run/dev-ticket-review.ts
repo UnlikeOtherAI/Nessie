@@ -10,7 +10,7 @@ import { trackDevUsageThread } from '@nessie/executor-manage'
 import { keepAwake, t3GroupStateOf } from './dev-project-group.js'
 import { choiceScope, digest, providersFor, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3ChoiceId, type DevT3Client } from '@nessie/mcp-manage'
-import { bestAccount, exhausted, monitorProvider, writerAccountReadings } from './dev-ticket-accounts.js'
+import { bestAccount, effectiveAllowance, monitorProvider, writerAccountReadings } from './dev-ticket-accounts.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 
@@ -85,9 +85,15 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     let handle = pending.reviewAccount
     if (!handle) {
       const usage = await writerAccountReadings(ctx, route, writer.taskId, routes)
+      const driver = accounts[0]?.driver
+      const hostDriverCount = driver
+        ? catalogue.providers.filter(p => p?.driverKind === driver).length
+        : undefined
+      const now = Date.now()
       const chosen = bestAccount(accounts, usage, a =>
-        exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all),
-        Date.now(), route.quotaSources, usage.all)
+        effectiveAllowance(a.driver, a.instance, usage, route.quotaSources, usage.all, now,
+          hostDriverCount === 1)?.remainingPercent === 0,
+        now, route.quotaSources, usage.all, hostDriverCount)
       if (!chosen) throw new Error('No eligible reviewer account has remaining allowance.')
       const frozen = await transaction(async receipt => {
         if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)) {

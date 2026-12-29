@@ -12,21 +12,28 @@ Keep comparing eligible local accounts. Never follow a suggestion outside the re
 ## What the ticket agent can see
 
 Only an active private pairing sends signed [placement readings](../../executor/docs/computer-data.md#account-choice-for-ticket-work).
-Nessie checks the registration and its owner again on read. A pause,
-drain or service-only connection disables these readings immediately.
+Nessie checks the registration and its owner again on read. A pause or
+drain disables all placement readings immediately; a service-only connection
+disables T3 per-instance readings while still allowing fresh monitor
+subscription readings for general rolling windows.
 The ticket agent sees opaque choices, availability and an optional rank
-among comparable accounts on the page. Account identities stay private.
-A fresh zero balance for a verified shared subscription applies across
-authorised Computers. Matching names or plans cannot establish a shared login.
+across eligible Computers and accounts of the same provider. Account identities
+stay private. A fresh zero balance for a verified shared subscription applies
+across authorised Computers (distinguishing separate workspaces under the same
+email). Matching names or plans cannot establish a shared login.
 
 ## How to choose
 
 1. Exclude exhausted accounts. Respect an explicit account restriction with
    `pinAccount: true` on the primary choice only. Omit alternatives in that case.
-2. Prefer a fresh reading to an unknown one. For each account use the lowest
-   percentage remaining across its general windows. Prefer the highest such
-   percentage among accounts with the same plan and window shape. Keep the
-   requested choice on ties or when readings cannot be compared.
+2. Prefer a fresh reading (at least 15% remaining) to an unknown one. For each
+   account use the lowest percentage remaining across its general rolling
+   windows (ignoring model-specific or spend-cap buckets when rolling windows
+   exist). Prefer the highest remaining percentage across eligible accounts of
+   the same provider, including across different plan sizes (such as 200 vs 500)
+   so remaining percentages stay balanced. Keep the requested choice on ties,
+   and do not let minor load differences pull work onto a significantly more
+   depleted account unless the chosen Computer is saturated.
 3. Recheck an unknown reading once after a heartbeat if useful.
    Omitted readings need no wait. Cached readings expire after
    five minutes or at the first window reset, whichever comes first.
