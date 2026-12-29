@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Right-size Builderella worker-build and Docker API test reservations",
+  "changes": [
+    "Reduced Builderella worker-build CPU reservation from 4 to 2 CPUs to match --concurrency=2 (measured 1.40 CPU average across 11 runs).",
+    "Reduced Builderella api-test-t3-sessions and api-test-mcp-integrations reservations from 4 CPUs / 12 GiB to 3 CPUs / 8 GiB (observed peaks 1.25-2.34 CPUs and 5.63-5.70 GiB), unlocking umac alongside minis and server1.",
+    "Reduced Builderella dev-t3-db CPU reservation from 4 to 3 CPUs while retaining 12 GiB memory (measured 2.25 CPU max and 10.58 GiB peak across 11 runs)."
+  ]
+}
