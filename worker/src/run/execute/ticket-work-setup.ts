@@ -117,6 +117,29 @@ export const ticketWorkRecallSkipped = (
   actorContext: Pick<AuthorizedActionContext, 'actionContext'> | undefined,
 ): boolean => isTicketWorkRun(actorContext)
 
+/**
+ * Single project scope for explicit memory reads (`memory_search`, `memory_read`,
+ * and context-source rechecks) during a `ticket.work` run. Returns `undefined`
+ * outside `ticket.work`, the ticket's `projectId` inside `ticket.work`, or
+ * `null` when a `ticket.work` run cannot resolve a project (fail-closed).
+ */
+export const resolveTicketWorkMemoryProjectId = async (
+  prisma: Pick<PrismaClient, 'agentTicketWork'>,
+  actorContext: Pick<AuthorizedActionContext, 'actionContext' | 'tenant'> | undefined,
+  channel: { projectId: string | null },
+): Promise<string | null | undefined> => {
+  if (!isTicketWorkRun(actorContext)) return undefined
+  const workId = actorContext?.actionContext.ticketWorkId
+  if (workId) {
+    const work = await prisma.agentTicketWork.findUnique({
+      where: { id: workId },
+      select: { projectId: true },
+    })
+    return work?.projectId ?? null
+  }
+  return actorContext?.tenant.projectId ?? channel.projectId ?? null
+}
+
 /** Why a tool refuses on a `ticket.work` run, or null when it may run. */
 export const ticketWorkToolRefusal = (
   toolName: string,

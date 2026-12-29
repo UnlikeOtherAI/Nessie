@@ -491,6 +491,27 @@ export const isWithinProjectWriteScopes = (
   return scopes.every((scope) => implied.has(`${scope.scopeType}:${scope.scopeId}`))
 }
 
+/**
+ * Ticket-work containment: narrow accessible scopes to the ticket's single
+ * project audience. Ticket writers enforce a strict project-only audience fence
+ * (`isTicketAudienceLineage`), so channel-, team- and organisation-scoped
+ * memories would taint `consumedSources` and block every `dev_thread_*` call.
+ */
+export const constrainScopesToProjectOnly = (
+  scopes: AccessibleScopes,
+  projectId: string,
+): AccessibleScopes => ({
+  ...keepAudiences(scopes, new Set<string>([`project:${projectId}`])),
+  channelIds: [],
+})
+
+/** Recall-side twin of `constrainScopesToProjectOnly`: every scope must be this exact project. */
+export const isWithinProjectOnlyScopes = (
+  scopes: readonly ScopeRef[],
+  projectId: string,
+): boolean =>
+  scopes.every((scope) => scope.scopeType === 'project' && scope.scopeId === projectId)
+
 const keepAudiences = (
   scopes: AccessibleScopes,
   implied: ReadonlySet<string>,

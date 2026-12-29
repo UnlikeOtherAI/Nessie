@@ -2,17 +2,23 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import {
-  CORRECTION_RULE_MAX_CHARS, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection, recordCorrectionVerification,
+  captureThought, CORRECTION_RULE_MAX_CHARS, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection,
+  recordCorrectionVerification,
 } from '@nessie/memory'
 import { TICKET_RULE_HINT } from '@nessie/runtime'
-import type { TaskEventOrigin } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, type TaskEventOrigin } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { createTaskComment, updateTaskComment } from '@nessie/team-admin'
 import { Pool } from 'pg'
 
+import { outgoingTicketLineage } from '../../src/run/dev-ticket-audience.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
 import {
   loadSessionEngineeringContext, prepareEnrichedCodingSessionStartTask,
 } from '../../src/run/execute/session-corrections.js'
+import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
+import { runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { runDatabaseTest } from './support.js'
 import {
@@ -229,4 +235,94 @@ runDatabaseTest('a comment of someone who cannot edit the board sets no rule', a
   const refused = await executeBuiltinTool('memory_save', { content: RULE, fromComment: id }, context)
   assert.equal(refused.success, false)
   assert.equal(await prisma.thought.count({ where: { organizationId: s.organizationId } }), 0)
+})
+
+runDatabaseTest(
+  'ticket.work memory_search and memory_read stay project-only so dev_thread_start stays shareable',
+  async (t) => {
+  const { pool, prisma, s, task, work } = await seedRules(t)
+  const unitVec = [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
+  const modelClient = { embed: async () => unitVec, embeddingModel: 'test-embedding' } as never
+  const capture = { pool, modelClient }
+  const base = {
+    organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, channelId: s.channelId,
+    ownerType: 'agent' as const, ownerId: s.agentId, skipExtraction: true,
+  }
+  const projectThought = await captureThought({
+    ...base, audienceType: 'project', audienceId: s.projectId, visibility: 'project',
+    content: 'Deployment canary rule: keep ticket work on Maxis.',
+  }, capture)
+  const channelThought = await captureThought({
+    ...base, audienceType: 'channel', audienceId: s.channelId, visibility: 'channel',
+    content: 'Deployment canary rule: unverified channel reply.',
+  }, capture)
+  const teamThought = await captureThought({
+    ...base, audienceType: 'team', audienceId: s.teamId, visibility: 'team',
+    content: 'Deployment canary rule: team-wide memo.',
+  }, capture)
+  const orgThought = await captureThought({
+    ...base, audienceType: 'organization', audienceId: s.organizationId, visibility: 'organization',
+    content: 'Deployment canary rule: org-wide memo.',
+  }, capture)
+  const privateDerived = await captureThought({
+    ...base, audienceType: 'project', audienceId: s.projectId, visibility: 'project',
+    content: 'Deployment canary rule: private-source project note.',
+    privateConversationSources: [{ sourceChannelId: s.channelId, sourceAuthorUserId: s.editorId }],
+  }, capture)
+  const runRow = await prisma.run.create({ data: {
+    threadId: work.threadId, agentId: s.agentId, ticketWorkId: work.id, triggerId: s.triggerId, status: 'running',
+  } })
+  const makeCtx = (ticketWorkId: string) => {
+    const sink = createConsumedSourceSink()
+    const baseCtx = ticketWorkToolContext(prisma, s, { ...work, id: ticketWorkId })
+    const runContext = {
+      agent: { id: s.agentId, agentKind: 'shared', systemSlug: null },
+      channel: { id: s.channelId, dmKey: null, organizationId: s.organizationId, owningTeamId: s.teamId,
+        projectId: s.projectId, systemChannelType: null, teamId: s.teamId, visibility: 'public' },
+      consumedSources: sink,
+      emailTriggerReply: false,
+      run: { id: runRow.id, threadId: work.threadId, personalInferenceSnapshot: null },
+      task: { id: task.id },
+    }
+    return {
+      sink, runContext,
+      ctx: { ...baseCtx, consumedSources: sink, memoryCaptureConfig: { modelClient, pool, lexicalOnly: true },
+        run: { id: runRow.id, messageId: randomUUID(), threadId: work.threadId }, runContext,
+      } as unknown as Parameters<typeof runMemorySearchTool>[0],
+    }
+  }
+
+  const live = makeCtx(work.id)
+  const found = await runMemorySearchTool(live.ctx, { query: 'Deployment canary rule', limit: 10 })
+  assert.match(found, /within this project/)
+  assert.ok(found.includes(projectThought.id), found)
+  for (const excluded of [channelThought.id, teamThought.id, orgThought.id, privateDerived.id]) {
+    assert.ok(!found.includes(excluded), `unexpected memory ${excluded} in: ${found}`)
+  }
+  const lineage = await outgoingTicketLineage({
+    prisma, organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, selfAgentId: s.agentId,
+  }, live.sink)
+  assert.deepEqual(lineage.basis, [{ scopeType: 'project', scopeId: s.projectId }])
+
+  const readOk = await runMemoryReadTool(live.ctx, { id: projectThought.id })
+  assert.ok(readOk.includes('keep ticket work on Maxis'))
+  await assert.rejects(runMemoryReadTool(live.ctx, { id: channelThought.id }), /unavailable|not readable/)
+  await outgoingTicketLineage({
+    prisma, organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, selfAgentId: s.agentId,
+  }, live.sink)
+
+  const proof = live.sink.admittedVersions?.().find(v => v.kind === 'thought' && v.id === projectThought.id)
+  assert.ok(proof)
+  const deps = { prisma, searchConfig: { pool, modelClient, lexicalOnly: true } } as never
+  await authorizeMemorySource(deps, { actorContext: live.ctx.actorContext } as never, live.runContext as never, proof)
+  await assert.rejects(
+    authorizeMemorySource(deps, { actorContext: live.ctx.actorContext } as never, live.runContext as never,
+      { ...proof, id: channelThought.id }),
+    /withdrawn|no longer readable/,
+  )
+
+  const missingWork = makeCtx(randomUUID())
+  const closed = await runMemorySearchTool(missingWork.ctx, { query: 'Deployment canary rule', limit: 10 })
+  assert.match(closed, /No memory search ran/)
+  assert.deepEqual(missingWork.sink.list(), [])
 })

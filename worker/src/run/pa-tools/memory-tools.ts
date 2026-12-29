@@ -136,7 +136,11 @@ export const runMemorySearchTool = async (
       id: descriptor.revisionId, text: `${descriptor.descriptor} (applies: ${descriptor.applicability})`,
     })),
   ].filter((item) => !admitted.has(item.id))
-  const searchedAs = asker ? 'as the person asking' : 'within what this conversation may read'
+  const searchedAs = asker
+    ? 'as the person asking'
+    : isTicketWorkRun(context.actorContext)
+      ? 'within this project'
+      : 'within what this conversation may read'
   const total = memories.length + fromService.length
   if (localSearch === 'unsearched') return 'No memory search ran for this conversation.'
   if (total === 0) return `No memories matched (searched ${searchedAs}).`

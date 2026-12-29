@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { viewerSatisfiesBasis, type DisclosureViewer } from '@nessie/runtime'
-import { isOwnedOrphanMemoryLineage, isWithinProjectWriteScopes, type AccessibleScopes, type ScopeRef,
-  type ThoughtDisclosureLineage } from '@nessie/memory'
+import { isOwnedOrphanMemoryLineage, isWithinProjectOnlyScopes, isWithinProjectWriteScopes,
+  type AccessibleScopes, type ScopeRef, type ThoughtDisclosureLineage } from '@nessie/memory'
 import { runDelegatesToRequestingPerson, type DelegatedRunFacts } from '../delegated-identity.js'
 import { roomRestrictionOf } from './agent-message.js'
 import { markUnknownPrivateConversationScopes } from './private-conversation-lineage.js'
@@ -125,9 +125,12 @@ export const recallLineageGate = (
   facts: DelegatedRunFacts,
   context: Parameters<typeof roomRestrictionOf>[0],
   holdsProjectWriteTools: boolean,
-  options: { privateTodoScope?: PrivateTodoRecallScope } = {},
+  options: { privateTodoScope?: PrivateTodoRecallScope; ticketProjectId?: string } = {},
 ): ((scopes: readonly ScopeRef[], sources?: readonly PrivateConversationSource[]) => boolean) | null => {
-  const { privateTodoScope } = options
+  const { privateTodoScope, ticketProjectId } = options
+  if (ticketProjectId) {
+    return (scopes, sources = []) => sources.length === 0 && isWithinProjectOnlyScopes(scopes, ticketProjectId)
+  }
   if (privateTodoScope) {
     return (scopes, sources = []) => hasIntrinsicPrivateTodoSources(privateTodoScope, scopes, sources)
   }

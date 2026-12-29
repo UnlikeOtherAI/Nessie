@@ -1,6 +1,7 @@
 import { hashJsonValue } from '@deep/agent'
 import {
   constrainScopesToDestination,
+  constrainScopesToProjectOnly,
   constrainScopesToProjectWrite,
   loadThoughtDisclosureLineage,
   learningMetadataOf,
@@ -45,6 +46,7 @@ import { exactMemoryCandidate } from './memory-exact.js'
 import { isInstalledProcedure, isSavedProcedure, matchesRankedProcedureQuery, memoryIndexEntry,
   memoryIndexParts, type RecalledThought } from './memory-index.js'
 import { recallStandingFacts, type StandingFacts } from './standing-fact-recall.js'
+import { resolveTicketWorkMemoryProjectId } from './ticket-work-setup.js'
 
 const MAX_MEMORY_RESULTS = 5
 
@@ -234,6 +236,10 @@ export const recallMemories = async (
       'Requested memory search requires source-aware inference that this ChatGPT route does not support.')
     return nothing // Automatic embeddings/learned recall are optional and omitted before source/input reads.
   }
+  const ticketProjectId = await resolveTicketWorkMemoryProjectId(deps.prisma, payload.actorContext, context.channel)
+  if (ticketProjectId === null) {
+    return nothing
+  }
   const limit = Math.max(1, Math.trunc(options.limit ?? MAX_MEMORY_RESULTS))
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId
@@ -257,9 +263,11 @@ export const recallMemories = async (
   if (actsAsPerson && !effectiveUserId) {
     return nothing
   }
-  const requestedBy = options.requestedBy && options.requestedBy.userId === effectiveUserId
-    ? options.requestedBy
-    : null
+  const requestedBy = ticketProjectId !== undefined
+    ? null
+    : options.requestedBy && options.requestedBy.userId === effectiveUserId
+      ? options.requestedBy
+      : null
 
   const currentMessageId = options.exactMemoryId ? null : requestedBy?.messageId ?? payload.messageId
 
@@ -316,7 +324,7 @@ export const recallMemories = async (
   // A search the person asked for is a deliberate read, as them: it reaches
   // what they may open and stamps the run like any other read, so neither
   // the room's containment nor the automatic-recall floors narrow it.
-  const projectWrite = !requestedBy && requiresProjectWriteRecallContainment(
+  const projectWrite = !requestedBy && !ticketProjectId && requiresProjectWriteRecallContainment(
     delegationFacts,
     options.holdsProjectWriteTools === true,
   )
@@ -324,15 +332,17 @@ export const recallMemories = async (
     delegationFacts,
     context,
     options.holdsProjectWriteTools === true,
-    { privateTodoScope: options.privateTodoScope },
+    { privateTodoScope: options.privateTodoScope, ...(ticketProjectId ? { ticketProjectId } : {}) },
   )
-  const scopes = requestedBy
-    ? reachableScopes
-    : projectWrite
-      ? constrainScopesToProjectWrite(reachableScopes, destination)
-      : requiresMemoryDestinationContainment(delegationFacts)
-        ? constrainScopesToDestination(reachableScopes, destination)
-        : reachableScopes
+  const scopes = ticketProjectId
+    ? constrainScopesToProjectOnly(reachableScopes, ticketProjectId)
+    : requestedBy
+      ? reachableScopes
+      : projectWrite
+        ? constrainScopesToProjectWrite(reachableScopes, destination)
+        : requiresMemoryDestinationContainment(delegationFacts)
+          ? constrainScopesToDestination(reachableScopes, destination)
+          : reachableScopes
 
   if (scopes.audienceTypes.length === 0) {
     return nothing
@@ -352,7 +362,7 @@ export const recallMemories = async (
   // The memory service is asked beside the thought search, never after it,
   // and what it finds is held to the gate below, as a thought would be. A
   // private checklist home keeps its intrinsic floor: no learned recall.
-  const learnedPromise = options.privateTodoScope || options.exactMemoryId ? Promise.resolve(null)
+  const learnedPromise = options.privateTodoScope || options.exactMemoryId || ticketProjectId ? Promise.resolve(null)
     : learnedRecallFor(deps, context, payload, {
     admit: (lineage) => thoughtWithinReach(lineage, scopes)
       && (rankedViewer ? admitOptionalThought(lineage) : canRecallLineage(lineage)),
@@ -373,7 +383,7 @@ export const recallMemories = async (
     memories: [], lineages: [], basis: [],
   }
   const take: RetainSearchResults = async (found, db) => {
-    if (!requestedBy && !projectWrite && !options.privateTodoScope && !options.exactMemoryId) {
+    if (!requestedBy && !projectWrite && !ticketProjectId && !options.privateTodoScope && !options.exactMemoryId) {
       personal = await recallExplicitPersonalFacts(deps, context, payload, entitlements, limit)
     }
     const personalIds = new Set([...personal.memories.map(memory => memory.id), ...options.alreadyTaken ?? []])
@@ -413,7 +423,7 @@ export const recallMemories = async (
       includeReasoning: false,
       limit: limit * CONTAINED_RECALL_DEPTH,
       organizationId: context.channel.organizationId,
-      projectId: payload.actorContext.tenant.projectId ?? null,
+      projectId: ticketProjectId ?? payload.actorContext.tenant.projectId ?? null,
       query: prompt,
       runningAgentId: context.agent.id,
       sessionId: payload.actorContext.actionContext.sessionId,
@@ -447,7 +457,7 @@ export const recallMemories = async (
   // No question ranks what a person said about themselves in passing, so
   // automatic recall also reads those facts by key, in the audiences it
   // searched and through the same lineage gate.
-  const standing: StandingFacts = !options.standingFacts || requestedBy || options.exactMemoryId
+  const standing: StandingFacts = !options.standingFacts || requestedBy || options.exactMemoryId || ticketProjectId
     || options.privateTodoScope || !effectiveUserId
     ? nothing.standing
     : await recallStandingFacts(deps.searchConfig.pool, {

@@ -3,7 +3,9 @@ import test from 'node:test'
 import type { Pool } from 'pg'
 import {
   constrainScopesToDestination,
+  constrainScopesToProjectOnly,
   constrainScopesToProjectWrite,
+  isWithinProjectOnlyScopes,
   isWithinProjectWriteScopes,
   resolveAccessibleScopes,
   type AccessibleScopes,
@@ -424,6 +426,29 @@ test('a recalled lineage is within a project write only when every scope is', ()
   ], destination), false)
   assert.equal(isWithinProjectWriteScopes([{ scopeId: 'team-1', scopeType: 'team' }], destination), false)
   assert.equal(isWithinProjectWriteScopes([{ scopeId: 'project-2', scopeType: 'project' }], destination), false)
+})
+
+test('project-only containment keeps only the exact ticket project audience', () => {
+  const result = constrainScopesToProjectOnly(
+    scopesOf([
+      ['organization', ORG],
+      ['project', 'project-1'],
+      ['team', 'team-1'],
+      ['channel', 'channel-1'],
+      ['project', 'project-2'],
+      ['user', USER],
+    ], ['channel-1']),
+    'project-1',
+  )
+  assert.deepEqual(pairsOf(result), [['project', 'project-1']])
+  assert.deepEqual(result.channelIds, [])
+  assert.equal(isWithinProjectOnlyScopes([{ scopeId: 'project-1', scopeType: 'project' }], 'project-1'), true)
+  assert.equal(isWithinProjectOnlyScopes([{ scopeId: ORG, scopeType: 'organization' }], 'project-1'), false)
+  assert.equal(isWithinProjectOnlyScopes([{ scopeId: 'channel-1', scopeType: 'channel' }], 'project-1'), false)
+  assert.equal(isWithinProjectOnlyScopes([
+    { scopeId: 'project-1', scopeType: 'project' },
+    { scopeId: 'dm-1', scopeType: 'channel' },
+  ], 'project-1'), false)
 })
 
 test('an agent working for a guest recalls their projects, rooms and own memory, never the team’s or organisation’s',
