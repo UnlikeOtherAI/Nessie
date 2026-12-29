@@ -379,9 +379,13 @@ requires = ["xcode>=16"]
 cpu = 2
 memory = "2GiB"
 timeout = "60m"
+caches = [{ name = "ios-module-cache", path = ".artifacts/ios-module-cache", scope = "recipe" }]
 inputs = [
   "admin/src/i18n/locales", "mobile/modules", "mobile/src", "mobile/test", "packages",
 ]
+
+[recipes.mobile-ios.env]
+IOS_MODULE_CACHE_DIR = ".artifacts/ios-module-cache"
 
 [[recipes.mobile-ios.steps]]
 name = "typecheck"
