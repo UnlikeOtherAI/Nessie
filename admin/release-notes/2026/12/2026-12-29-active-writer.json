@@ -4,6 +4,7 @@
   "title": "Keep the active ticket writer in view while a message waits",
   "changes": [
     "Ticket checks can follow a writer that resumed on its own while another message is queued. They verify the reviewer's link to the active turn and keep private turns hidden.",
-    "History reads now use earlier pages when T3 returns only the newest activity."
+    "History reads now use earlier pages when T3 returns only the newest activity.",
+    "After three review rounds, the CTO can request another focused review within the project’s limits. Required checks still apply."
   ]
 }

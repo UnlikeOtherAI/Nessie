@@ -106,6 +106,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
       if (kind === 'ordinary') {
         assert.match(String(args.message), /resolve conflicts/i)
+        assert.match(String(args.message), /After three rounds the CTO decides on further focused reviews/)
+        assert.match(String(args.message), /once checks, Evals and review pass/)
+        assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
         remote.latest = randomUUID()
         remote.active = true
       } else assert.equal(args.message, undefined)
