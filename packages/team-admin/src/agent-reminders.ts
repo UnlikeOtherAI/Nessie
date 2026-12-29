@@ -86,9 +86,9 @@ export const isIdleSettledReviewWork = async (
         WHERE d.released_at IS NOT NULL AND (
           (d.feedback_state ? 'mergeWake'
             AND d.feedback_state->>'settledMerge' IS DISTINCT FROM d.feedback_state->>'mergeWake')
+          OR d.shutdown->>'missing' IS NOT NULL
           OR (d.pr_number IS NOT NULL
-            AND (d.shutdown IS NULL OR d.shutdown->>'archived' IS DISTINCT FROM 'true'
-              OR d.shutdown->>'missing' IS NOT NULL))
+            AND (d.shutdown IS NULL OR d.shutdown->>'archived' IS DISTINCT FROM 'true'))
           OR (d.intent ? 'originalEnvironmentId' AND d.work_unit_id IS NULL
             AND d.intent->>'importSuccessor' IS NULL AND d.pr_number IS NOT NULL
             AND EXISTS (

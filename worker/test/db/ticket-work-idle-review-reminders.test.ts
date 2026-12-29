@@ -144,7 +144,28 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   await clearPending(prisma, work.id)
   await prisma.$executeRaw`DELETE FROM dev_ticket_writers WHERE id = ${supersededId}::uuid`
 
-  // Cleanly settled writer backs off to 12 hours.
+  // A later non-PR writer released with shutdown.missing=true keeps the ticket hourly
+  // even when an earlier writer was cleanly archived, while a provably unstarted
+  // writer (pr_number NULL, shutdown NULL) does not block backoff.
+  const missingNonPrId = randomUUID()
+  await prisma.$executeRaw`
+    INSERT INTO dev_ticket_writers (
+      id, task_id, work_id, agent_id, project_id, team_id, organization_id,
+      assignment_revision, generation, source, request_key, intent,
+      released_at, shutdown
+    ) VALUES (
+      ${missingNonPrId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
+      ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
+      1, 1, 't3', ${randomUUID()}::uuid, '{}'::jsonb,
+      now(), '{"archived":true,"missing":true}'::jsonb
+    )`
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await clearPending(prisma, work.id)
+  await prisma.$executeRaw`
+    UPDATE dev_ticket_writers SET shutdown = NULL WHERE id = ${missingNonPrId}::uuid`
+
+  // Cleanly settled writer (plus provably unstarted non-PR row) backs off to 12 hours.
   const now = new Date()
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
   const [idleFallback] = await pendingOf(prisma, work.id)
