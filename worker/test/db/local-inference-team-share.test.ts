@@ -222,6 +222,33 @@ const ownCodexFixture = async (t: TestContext) => {
   return { ...f, actors, grant, resolve, uoa }
 }
 
+runDatabaseTest('only a previously ready ticket CLI may wait for a fresh connection', async t => {
+  const f = await ownCodexFixture(t)
+  const seen = new Date(Date.now() - 90_000)
+  const where = { id: f.stored.hostId }
+  await f.prisma.localInferenceHost.update({ where, data: { lastSeenAt: seen, inventoryObservedAt: seen } })
+  const resolve = () => f.resolve(f.actors.trigger)
+  const wait = async () => {
+    const result = await resolve()
+    assert.equal(result.kind, 'unavailable')
+    return result.offlineCliLastSeenAt
+  }
+  assert.equal(await wait(), undefined, 'a regular conversation still gets an immediate notice')
+  f.context.run.ticketWorkId = randomUUID()
+  assert.deepEqual(await wait(), seen)
+  await f.prisma.localInferenceHost.update({ where, data: { pausedAt: new Date() } })
+  assert.equal(await wait(), undefined)
+  await f.prisma.localInferenceHost.update({ where, data: { pausedAt: null, inventoryObservedAt: null } })
+  assert.equal(await wait(), undefined)
+  await f.prisma.localInferenceHost.update({ where, data: { inventoryObservedAt: seen } })
+  f.uoa.setInferenceGrant(null)
+  assert.equal(await wait(), undefined, 'a withdrawn approval is a refusal')
+  f.uoa.setInferenceGrant(f.grant)
+  const fresh = new Date()
+  await f.prisma.localInferenceHost.update({ where, data: { lastSeenAt: fresh, inventoryObservedAt: fresh } })
+  assert.equal((await resolve()).kind, 'local')
+})
+
 runDatabaseTest('in an approved team, an agent runs on its owner\'s own Codex for everyone there', async t => {
   const f = await ownCodexFixture(t)
   // No computer share: the owner's yes covers this agent, never the computer.

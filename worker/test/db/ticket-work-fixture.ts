@@ -14,6 +14,7 @@ import {
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   TriggerTicketDispatchJobPayloadSchema,
+  type AuthorizedActionContext,
   type StandingPolicyHostProfile,
   type TaskEventOrigin,
 } from '@nessie/schemas'
@@ -34,6 +35,8 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 export const SESSION: TaskEventOrigin = { kind: 'session' }
 
 export type TicketWorkSeedOptions = {
+  /** Use the selected team's actual authority adapter for a shared CLI ticket. */
+  teamAuthority?: boolean
   wakesPerTicket?: number
   startsPerDay?: number
   includeSourceEvents?: boolean
@@ -100,12 +103,17 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
     : options.instructions ?? {
         general: 'Read the ticket, then comment what you will do. Say hello on pickup. Answer changes on the ticket.',
       }
-  const actorContext = await prepareLocalFixtureActor(prisma, {
+  const editorContext: AuthorizedActionContext = {
     actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
     actionContext: { requestId: randomUUID(), teamId: team.id },
     tenant: { organizationId: organization.id, teamId: team.id },
-  })
-  const capture = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: false })
+  }
+  const authority = options.teamAuthority
+    ? await bindTicketTeam(prisma, organization.id, team.id, editor!.id) : undefined
+  const actorContext = authority ? await authority.prepare({ ...editorContext,
+    actionContext: { ...editorContext.actionContext, uoaIdentity: authority.identity(editor!.id) },
+  }) : await prepareLocalFixtureActor(prisma, editorContext)
+  const capture = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: Boolean(authority) })
   if (capture.kind !== 'captured') throw new Error('The fixture needs its actual selected-team editor')
   const trigger = await prisma.agentTrigger.create({
     data: {
@@ -149,7 +157,9 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
     executorId,
     columns,
     actorContext,
+    ...(authority && { authority }),
     cleanup: async () => {
+      await authority?.cleanup()
       await prisma.$executeRaw(Prisma.sql`
         DELETE FROM queue_jobs
         WHERE payload->>'organizationId' = ${organization.id}
@@ -164,6 +174,20 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
     },
   }
 }
+async function bindTicketTeam(prisma: PrismaClient, organizationId: string, teamId: string, userId: string) {
+  const { createUoaWorkerAuthorityFixture } = await import('./uoa-worker-authority-fixture.js')
+  const externalOrgId = randomUUID()
+  const externalTeamId = randomUUID()
+  await prisma.organization.update({ where: { id: organizationId }, data: { externalOrgId } })
+  await prisma.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId } })
+  const user = await prisma.user.update({ where: { id: userId }, data: { uoaSub: randomUUID() },
+    select: { id: true, uoaSub: true } })
+  const authority = await createUoaWorkerAuthorityFixture(prisma, { organizationId, teamId,
+    externalOrganizationId: externalOrgId, externalTeamId, users: [user] })
+  await authority.openSignIn(userId)
+  return authority
+}
+
 export type TicketWorkSeed = Awaited<ReturnType<typeof seedTicketWork>>
 
 const grantMachineAccess = async (
@@ -251,10 +275,10 @@ export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, s
     seen.add(job.id)
     if (job.topic === TRIGGER_TICKET_DISPATCH_TOPIC) {
       await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
-        { humanAuthorityAdmission: localFixtureAdmission(prisma) })
+        { humanAuthorityAdmission: s.authority?.admission ?? localFixtureAdmission(prisma) })
     } else {
       await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload),
-        { humanAuthorityAdmission: localFixtureAdmission(prisma) })
+        { humanAuthorityAdmission: s.authority?.admission ?? localFixtureAdmission(prisma) })
     }
   }
   // A start those dispatches made queued the agent's acknowledgement to its

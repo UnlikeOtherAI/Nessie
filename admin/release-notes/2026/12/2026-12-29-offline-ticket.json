@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep ticket checks queued during short Computer outages",
+  "changes": [
+    "A ticket check can wait up to three minutes for a recently connected Computer to return. The worker checks access again before it starts.",
+    "The wait uses the original queue entry. It cannot repeat an earlier model request or take over a ticket assigned to someone else."
+  ]
+}

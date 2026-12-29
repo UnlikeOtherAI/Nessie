@@ -4,6 +4,7 @@ import {
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { DeepWaterHandoffInvariantError } from '../deepwater-handoff-guard.js'
+import { deferOfflineTicketStart } from './ticket-host-reconnect.js'
 import { terminalizeUnstartedRun } from './unstarted-run.js'
 import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding,
   resolveRunLocalInferenceBinding } from './local-inference-binding.js'
@@ -24,6 +25,10 @@ export const admitRunFunding = async (
   keepPinnedOrganisationLane(context)
   const localLane = await resolveRunLocalInferenceBinding(deps, context)
   if (localLane.kind === 'unavailable') {
+    if (localLane.offlineCliLastSeenAt && !handoffLocator && context.recoverFromToken === undefined
+      && !context.conversationReturn && !context.boardResearchWorkId && context.run.ticketWorkId) {
+      await deferOfflineTicketStart(deps.prisma, payload, localLane.offlineCliLastSeenAt)
+    }
     const localOwnerUserId = runLocalInferenceScope(context).ownerUserId
     await terminalizeUnstartedRun(
       deps,
