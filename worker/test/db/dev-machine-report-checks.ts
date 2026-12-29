@@ -67,7 +67,8 @@ export function machineReportChecks(fixture: () => Fixture) {
         return { client, credentialDigest: 'fixture' }
       }
       const report = parseReport((await runDevMachines(turn, connect, routes, projectId)).outputPreview)
-      assert.ok(maxInFlight > 1, `expected parallel environment probes, observed maxInFlight=${maxInFlight}`)
+      assert.ok(maxInFlight > 1 && maxInFlight <= 4,
+        `expected bounded parallel environment probes (2..4), observed maxInFlight=${maxInFlight}`)
       assert.deepEqual(new Set(report.machines.map(machine => machine.id)), new Set(machineIds))
       for (const machine of report.machines) {
         assert.equal(machine.repositoryCheckout, 'matched')

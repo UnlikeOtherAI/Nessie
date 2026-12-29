@@ -63,8 +63,8 @@ export const CHECK_BACK_IN_RANGE_REFUSAL = (given: unknown): string =>
 const inRange = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= CHECK_BACK_IN_MINUTES.min && minutes <= CHECK_BACK_IN_MINUTES.max
 
-const isIdleSettledReviewWork = async (
-  tx: Prisma.TransactionClient,
+export const isIdleSettledReviewWork = async (
+  tx: PrismaClient | Prisma.TransactionClient,
   workId: string,
 ): Promise<boolean> => {
   const work = await tx.agentTicketWork.findUnique({
@@ -110,12 +110,12 @@ const isIdleSettledReviewWork = async (
           OR (d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
             AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
             AND NOT (d.intent ? 'importWatch')
-            AND EXISTS (
+            AND (d.intent ? 'archiveRetirement' OR EXISTS (
               SELECT 1 FROM dev_thread_links l
               WHERE l.id = d.id
                 AND l.organize_state->>'archived' = 'true'
                 AND l.organize_state->>'settled' = 'false'
-            ))
+            )))
         )
       ) AS "pendingSettlement"
     FROM dev_ticket_writers d
