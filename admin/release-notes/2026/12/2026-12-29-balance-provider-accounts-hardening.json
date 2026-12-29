@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Harden cross-Computer provider account balancing and Windows monitor readings",
+  "changes": [
+    "Allows Windows service hosts (t3SessionsServiceOnly) to keep reporting fresh monitor subscription readings while still blocking T3 placement allowance readings.",
+    "Filters monitor remaining percentages to general rolling windows, hashes workspaceKey into shared-account identity, and uses full-host driver counts and unified exhaustion checks across ticket placement and review.",
+    "Prevents light-load redirects from moving launches off a healthier-allowance account onto a more depleted one unless the chosen Computer is saturated, and repairs the schema-invalid release note from PR #2137."
+  ]
+}

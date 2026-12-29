@@ -125,58 +125,100 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     } finally {
       await prisma.devTicketPlacement.delete({ where: { taskId } })
     }
-    // Cross-computer account balancing: when two Computers hold distinct Codex
-    // accounts (e.g. 57% on a 200 plan vs 78% on a 500 plan) with equal load,
-    // dev_machines ranks them across Computers and launch prefers the higher
-    // remaining-allowance Computer (even without t3Allowances on Windows).
-    const writeMonitorOnly = async (host: TicketWorkspace, balance: number, key: string) => {
+    // Cross-computer account balancing on Windows service hosts (`t3SessionsServiceOnly: true`):
+    // two Computers hold distinct Codex workspaces under the same email (57% on 200 vs 78% on 500)
+    // and extra non-general windows (e.g. model-specific/individual 0%) must not mask healthy
+    // general rolling windows. Verify cross-Computer ranking, unequal-load protection (B2),
+    // and monitor-only 0% exhaustion enforcement (H1).
+    const writeMonitorOnly = async (
+      host: TicketWorkspace,
+      balance: number,
+      workspaceKey: string,
+      cpu = 10,
+      serviceOnly = true,
+    ) => {
       const at = new Date()
       const capturedAt = at.toISOString()
       const subscriptions = ['codex', 'claude'].map(provider => ({
-        provider, sourceKey: `hashed-${provider}-${key}`,
-        accountKey: key, account: 'fixture@example.test', plan: null, status: 'ready', checkedAt: capturedAt,
-        windows: [{ id: 'week', kind: 'weekly', remainingPercent: balance, resetsAt: null }],
+        provider, sourceKey: `hashed-${provider}-${workspaceKey}`,
+        accountKey: 'shared-email-hash', workspaceKey,
+        account: 'fixture@example.test', plan: null, status: 'ready', checkedAt: capturedAt,
+        windows: [
+          { id: `${provider}:secondary`, kind: 'weekly', remainingPercent: balance, resetsAt: null },
+          // Extra non-general bucket at 0% must not override the general rolling window.
+          { id: provider === 'codex' ? 'extra:primary' : 'model:special', kind: 'other',
+            label: 'extra', remainingPercent: 0, resetsAt: null },
+          { id: provider === 'codex' ? 'codex:individual' : 'monthly_spend', kind: 'monthly',
+            remainingPercent: 0, resetsAt: null },
+        ],
       }))
       await prisma.executor.update({ where: { id: host.machineId }, data: {
         devMonitorCiphertext: null, monitorObservedAt: at, monitorRequestedUntil: null, lastSeenAt: at,
+        t3SessionsServiceOnly: serviceOnly,
         monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
-          capturedAt, cpu: 10, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 8,
+          capturedAt, cpu, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 8,
           os: 'windows', processor: 'fixture', gpu: null, history: [], processes: [], diskUsedBytes: null,
           diskTotalBytes: null, uptimeSeconds: 20, subscriptions,
         }),
       } })
     }
-    await writeMonitorOnly(source, 57, 'seat-200')
-    await writeMonitorOnly(destination, 78, 'seat-500')
-    const balancedReport = await runDevMachines(ctx, connect, routes, undefined, {})
-    assert.doesNotMatch(balancedReport.outputPreview!, /seat-200|seat-500|fixture@example/)
-    const balancedMachines = TicketPlacementCatalogueSchema.parse(JSON.parse(balancedReport.outputPreview!)).machines
-    const sourceCodex = balancedMachines.find(m => m.id === source.machineId)?.environments[0]
-      ?.workspaces?.[0]?.choices.find(c => c.choiceId === choice(source, 'codex'))
-    const destCodex = balancedMachines.find(m => m.id === destination.machineId)?.environments[0]
-      ?.workspaces?.[0]?.choices.find(c => c.choiceId === choice(destination, 'codex'))
-    assert.equal(sourceCodex?.allowance, 'remaining')
-    assert.equal(sourceCodex?.allowanceRank, 2)
-    assert.equal(destCodex?.allowance, 'remaining')
-    assert.equal(destCodex?.allowanceRank, 1)
-    const codexProposal = startArgs.parse({
-      ...input,
-      requireEnvironment: undefined,
-      modelSelection: { choiceId: choice(source, 'codex'), model: 'gpt-5', effort: 'medium' },
-    })
-    await assert.rejects(
-      planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false),
-      (error: Error) => {
-        const parsed = JSON.parse(error.message)
-        assert.equal(parsed.reason, 'prefer_available_computer')
-        assert.equal(parsed.environmentId, destination.environmentId)
-        return true
-      },
-    )
-    const pinnedCodex = await planTicketLaunch(fresh, {
-      ...codexProposal, requireEnvironment: true,
-    }, local, await routes(), connect, false)
-    assert.equal(pinnedCodex.choice.choiceId, choice(source, 'codex'))
+    try {
+      await writeMonitorOnly(source, 57, 'ws-200', 10, true)
+      await writeMonitorOnly(destination, 78, 'ws-500', 40, true)
+      const balancedReport = await runDevMachines(ctx, connect, routes, undefined, {})
+      assert.doesNotMatch(balancedReport.outputPreview!, /ws-200|ws-500|shared-email-hash|fixture@example/)
+      const balancedMachines = TicketPlacementCatalogueSchema.parse(JSON.parse(balancedReport.outputPreview!)).machines
+      const sourceCodex = balancedMachines.find(m => m.id === source.machineId)?.environments[0]
+        ?.workspaces?.[0]?.choices.find(c => c.choiceId === choice(source, 'codex'))
+      const destCodex = balancedMachines.find(m => m.id === destination.machineId)?.environments[0]
+        ?.workspaces?.[0]?.choices.find(c => c.choiceId === choice(destination, 'codex'))
+      assert.equal(sourceCodex?.allowance, 'remaining')
+      assert.equal(sourceCodex?.allowanceRank, 2)
+      assert.equal(destCodex?.allowance, 'remaining')
+      assert.equal(destCodex?.allowanceRank, 1)
+      const codexProposal = startArgs.parse({
+        ...input,
+        requireEnvironment: undefined,
+        modelSelection: { choiceId: choice(source, 'codex'), model: 'gpt-5', effort: 'medium' },
+      })
+      // Even though source has lower CPU (10% vs 40%), launching on 57% redirects to 78% destination.
+      await assert.rejects(
+        planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false),
+        (error: Error) => {
+          const parsed = JSON.parse(error.message)
+          assert.equal(parsed.reason, 'prefer_available_computer')
+          assert.equal(parsed.environmentId, destination.environmentId)
+          return true
+        },
+      )
+      // Reverse direction (B2): launching on 78% destination (higher CPU 40%) must NOT be pulled
+      // back to lighter 57% source (CPU 10%) while destination is unsaturated.
+      const destLocal = { ...destination, t3ProjectId: 'proj-b' }
+      const destProposal = startArgs.parse({
+        ...input,
+        environmentId: destination.environmentId,
+        t3ProjectId: 'proj-b',
+        requireEnvironment: undefined,
+        modelSelection: { choiceId: choice(destination, 'codex'), model: 'gpt-5', effort: 'medium' },
+      })
+      const stayedOnHealthier = await planTicketLaunch(fresh, destProposal, destLocal, await routes(), connect, false)
+      assert.equal(stayedOnHealthier.choice.choiceId, choice(destination, 'codex'))
+      const pinnedCodex = await planTicketLaunch(fresh, {
+        ...codexProposal, requireEnvironment: true,
+      }, local, await routes(), connect, false)
+      assert.equal(pinnedCodex.choice.choiceId, choice(source, 'codex'))
+      // Monitor-only 0% account must be refused (H1), even with hashed sourceKey and requireEnvironment.
+      await writeMonitorOnly(source, 0, 'ws-200', 10, true)
+      await assert.rejects(
+        planTicketLaunch(fresh, { ...codexProposal, requireEnvironment: true }, local, await routes(), connect, false),
+        /exhausted/,
+      )
+    } finally {
+      await prisma.executor.updateMany({
+        where: { id: { in: [source.machineId, destination.machineId] } },
+        data: { t3SessionsServiceOnly: false },
+      })
+    }
 
     await write(source, 0)
     await write(destination, 75)

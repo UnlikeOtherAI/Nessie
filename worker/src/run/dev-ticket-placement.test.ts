@@ -127,9 +127,34 @@ test('describeCatalogAllowances ranks same-driver accounts across Computers (inc
 })
 
 test('accountAdvantage requires margin across distinct accounts and ignores same shared account', () => {
-  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'seat-200' }, { remainingPercent: 78, shared: 'seat-500' }), true)
-  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'seat-200' }, { remainingPercent: 60, shared: 'seat-500' }), false)
-  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'same-seat' }, { remainingPercent: 78, shared: 'same-seat' }), false)
-  assert.equal(accountAdvantage(undefined, { remainingPercent: 78, shared: 'seat-500' }), true)
-  assert.equal(accountAdvantage({ remainingPercent: 78, shared: 'seat-500' }, { remainingPercent: 0, shared: 'seat-200' }), false)
+  const s200 = { remainingPercent: 57, shared: 'seat-200' }
+  const s500 = { remainingPercent: 78, shared: 'seat-500' }
+  assert.equal(accountAdvantage(s200, s500), true)
+  assert.equal(accountAdvantage(s200, { remainingPercent: 60, shared: 'seat-500' }), false)
+  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'same-seat' },
+    { remainingPercent: 78, shared: 'same-seat' }), false)
+  assert.equal(accountAdvantage(undefined, s500), true)
+  assert.equal(accountAdvantage(undefined, { remainingPercent: 1, shared: 'seat-low' }), false)
+  assert.equal(accountAdvantage(s500, { remainingPercent: 0, shared: 'seat-200' }), false)
+})
+
+test('describeCatalogAllowances respects hostDriverCounts on focused single-choice pages', () => {
+  const now = Date.parse('2026-12-29T10:00:00Z')
+  const nativeReading = {
+    provider: 'codex', sourceKey: 'hashed-native', shared: 'seat-native',
+    checkedAt: '2026-12-29T09:59:40Z', remainingPercent: 0, subscriptionsIncomplete: false,
+  }
+  const focusedChoice = { driver: 'codex', choiceId: 'second-codex' } as {
+    driver: string; choiceId: string; allowance?: 'unknown' | 'exhausted' | 'remaining'; allowanceRank?: number
+  }
+  describeCatalogAllowances([{
+    envKey: 'env-multi',
+    choices: [focusedChoice],
+    ids: new Map([['second-codex', 'codex-2']]),
+    usage: { remoteEnvironmentId: 't3-multi', allowances: [], readings: [nativeReading] },
+    all: [nativeReading],
+    hostDriverCounts: new Map([['codex', 2]]),
+  }], now)
+  assert.equal(focusedChoice.allowance, 'unknown',
+    'a second instance on a multi-account host must not inherit the native 0% reading')
 })

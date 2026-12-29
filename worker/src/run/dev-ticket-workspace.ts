@@ -170,7 +170,7 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
 export type EquivalentAccount = { choice: Choice; instance: string; driver: string }
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput,
-  compare?: (accounts: EquivalentAccount[]) => Choice | void) {
+  compare?: (accounts: EquivalentAccount[], hostDriverCount: number) => Choice | void) {
   if (isFableModel(choice.model)) throw new Error('Fable is reserved for the design specialist.')
   const [owner, name] = route.repository.repository.split('/')
   const [project, capabilities] = await Promise.all([
@@ -197,7 +197,8 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
         if (peer.driver === selected.driver) accounts.push({ instance, driver: peer.driver, choice: other })
       } catch { /* This account cannot run the same model and options. */ }
     }
-    const replacement = compare(accounts)
+    const hostDriverCount = capabilities.providers.filter(p => p?.driverKind === selected.driver).length
+    const replacement = compare(accounts, hostDriverCount)
     if (replacement) {
       if (!accounts.some(account => account.choice === replacement)) throw new Error('Account unavailable.')
       return check(replacement)
