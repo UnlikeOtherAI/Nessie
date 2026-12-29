@@ -1,8 +1,8 @@
 import { readDevAgentCapacity, liveDevThreadStates } from '@nessie/executor-manage'
-import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
+import { devT3Connection, devT3ChoiceId, DevT3Error } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
-import { accountAdvantage, accountDecision, bestHostAllowance, effectiveAllowance, exhausted, monitorProvider,
-  placementReading, requireAccount, ticketAccountCapacity, type AccountReadings } from './dev-ticket-accounts.js'
+import { ACCOUNT_UNKNOWN_MIN_PP, accountAdvantage, accountDecision, bestHostAllowance, effectiveAllowance,
+  monitorProvider, requireAccount, ticketAccountCapacity, type AccountReadings } from './dev-ticket-accounts.js'
 import { matchingProjects, providersFor, verifyChoice, type Choice, type EquivalentAccount,
   type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { RunContext } from './execute/types.js'
@@ -48,10 +48,14 @@ export function betterPlaces<P extends { machine: Machine; active: number; other
 export { monitorProvider, exhausted } from './dev-ticket-accounts.js'
 
 export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings & { all: AccountReadings['readings'] }) =>
-  (accounts: EquivalentAccount[]) =>
-    requireAccount(accountDecision(accounts, usage, a =>
-      exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all),
-      Date.now(), route.quotaSources, usage.all))
+  (accounts: EquivalentAccount[], hostDriverCount?: number) => {
+    const now = Date.now()
+    const single = hostDriverCount === 1
+    return requireAccount(accountDecision(accounts, usage, a =>
+      effectiveAllowance(a.driver, a.instance, usage, route.quotaSources,
+        usage.all, now, single)?.remainingPercent === 0,
+      now, route.quotaSources, usage.all, hostDriverCount))
+  }
 
 // Re-evaluate the selected route and other granted, equivalent checkouts. A
 // refusal tells the planner where to retry. Never silently reroute the request.
@@ -90,9 +94,10 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     chosen.auth.triggerId)
   const peers = untriedPeers(ctx.runContext, input.taskId, places, chosen)
   const spent = new Set<string>()
-  const limited = (workspace: TicketWorkspace, driver: string, instance: string, usage: AccountReadings) =>
-    exhausted(driver, workspace.quotaSources?.[instance] ?? instance, usage.readings, readings)
-    || placementReading(usage, driver, instance, Date.now())?.remainingPercent === 0
+  const limited = (workspace: TicketWorkspace, driver: string, instance: string, usage: AccountReadings,
+    singleInstanceOnHost: boolean, now = Date.now()) =>
+    effectiveAllowance(driver, instance, usage, workspace.quotaSources, readings, now,
+      singleInstanceOnHost)?.remainingPercent === 0
   if (!recovering && input.modelSelection.pinAccount && input.alternatives.length) {
     throw new Error('A pinned account cannot have fallback choices.')
   }
@@ -101,15 +106,16 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     if (spent.has(requested.choiceId)) continue
     ctx.signal?.throwIfAborted()
     let choice = requested
-    let chosenSameDriverCount = 1
     const checked = await verifyChoice(route, remote.client, input, requested, encryption,
-      recovering ? undefined : accounts => {
+      recovering ? undefined : (accounts, hostDriverCount) => {
         const selected = accounts[0]!
-        chosenSameDriverCount = accounts.filter(a => a.driver === selected.driver).length
         if (exclusions?.families.includes(monitorProvider(selected.driver))
           || exclusions?.models.includes(requested.model)) return
-        const blocked = (a: EquivalentAccount) => limited(route, a.driver, a.instance, chosen.usage)
-        const decision = accountDecision(accounts, chosen.usage, blocked, Date.now(), route.quotaSources, readings)
+        const now = Date.now()
+        const single = hostDriverCount === 1
+        const blocked = (a: EquivalentAccount) => limited(route, a.driver, a.instance, chosen.usage, single, now)
+        const decision = accountDecision(
+          accounts, chosen.usage, blocked, now, route.quotaSources, readings, hostDriverCount)
         if (decision.kind !== 'prefer') return
         // A workflow review names a policy model and effort, never an account.
         // Freeze its best eligible match from this same catalogue before launch.
@@ -125,16 +131,19 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       })
     if (!recovering && exclusions && (exclusions.families.includes(monitorProvider(checked.driver)) ||
       exclusions.models.includes(checked.modelSelection.model))) continue
-    if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage)) {
+    const now = Date.now()
+    const chosenSingle = checked.hostDriverCount === 1
+    if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage,
+      chosenSingle, now)) {
       spent.add(choice.choiceId)
       continue
     }
-    const now = Date.now()
     const chosenAllowance = effectiveAllowance(checked.driver, checked.modelSelection.instanceId, chosen.usage,
-      route.quotaSources, readings, now, chosenSameDriverCount === 1)
+      route.quotaSources, readings, now, chosenSingle)
+    const chosenSaturated = pressure(chosen.machine) >= 2
     const rankedPeers = (choice.pinAccount || recovering ? [] : peers)
       .map(peer => {
-        const peerAllowance = bestHostAllowance(checked.driver, peer.usage, readings, now)
+        const peerAllowance = bestHostAllowance(checked.driver, peer.usage, peer.other.quotaSources, readings, now)
         const betterAccount = pressure(peer.machine) < 2 && accountAdvantage(chosenAllowance, peerAllowance)
         const betterLoad = placementOrder(peer, chosen) < 0
         return { peer, betterAccount, betterLoad, peerRemaining: peerAllowance?.remainingPercent ?? -1 }
@@ -143,36 +152,81 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       .sort((a, b) => Number(b.betterAccount) - Number(a.betterAccount)
         || (a.betterAccount && b.betterAccount ? b.peerRemaining - a.peerRemaining : 0)
         || placementOrder(a.peer, b.peer))
-    for (const { peer, betterAccount, betterLoad } of rankedPeers) {
+    type PeerMatch = {
+      peer: typeof chosen
+      t3ProjectId: string
+      replacement: Choice
+      exactBetterAccount: boolean
+      remaining: number
+    }
+    let bestPeerMatch: PeerMatch | undefined
+    for (const { peer, betterLoad } of rankedPeers) {
       const { other, auth } = peer
       const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
         auth.triggerId).catch(() => null)
       if (!client) continue
-      const ids = other.isolation === 'stock' ? (await client.client.projects()).map(project => project.id) : []
-      const projects = await matchingProjects(other, client.client, ids)
-      const capabilities = await client.client.capabilities()
+      let projects: TicketWorkspace[]
+      let capabilities: Awaited<ReturnType<typeof client.client.capabilities>>
+      try {
+        const ids = other.isolation === 'stock' ? (await client.client.projects()).map(project => project.id) : []
+        projects = await matchingProjects(other, client.client, ids)
+        capabilities = await client.client.capabilities()
+      } catch (error) {
+        if (ctx.signal?.aborted || !(error instanceof DevT3Error)) throw error
+        continue
+      }
+      const peerHostDriverCount = capabilities.providers.filter(p => p?.driverKind === checked.driver).length
+      const peerSingle = peerHostDriverCount === 1
+      const peerSaturated = pressure(peer.machine) >= 2
       for (const project of projects) {
-        const providerIds = providersFor(project, capabilities)
-        const sameDriverInstances = providerIds.filter(instanceId =>
-          capabilities.providers.find(p => p?.providerInstanceId === instanceId)?.driverKind === checked.driver)
-        for (const instance of providerIds) {
-          if (limited(project, checked.driver, instance, peer.usage)) continue
+        for (const instance of providersFor(project, capabilities)) {
+          if (limited(project, checked.driver, instance, peer.usage, peerSingle, now)) continue
           const replacement: Choice = { ...choice, choiceId: devT3ChoiceId({ ...other, encryption }, instance) }
           const available = await verifyChoice(project, client.client, { ...input, environmentId: other.environmentId,
-            t3ProjectId: project.t3ProjectId }, replacement, encryption, accounts => requireAccount(
-            accountDecision(accounts, peer.usage, a => limited(project, a.driver, a.instance, peer.usage),
-              now, project.quotaSources, readings),
+            t3ProjectId: project.t3ProjectId }, replacement, encryption, (accounts, hostDriverCount) => requireAccount(
+            accountDecision(accounts, peer.usage, a =>
+              limited(project, a.driver, a.instance, peer.usage, hostDriverCount === 1, now),
+              now, project.quotaSources, readings, hostDriverCount),
           )).catch(() => null)
           if (available?.driver !== checked.driver) continue
-          if (!betterLoad && betterAccount) {
-            const exactPeer = effectiveAllowance(checked.driver, instance, peer.usage, project.quotaSources,
-              readings, now, sameDriverInstances.length === 1)
-            if (!accountAdvantage(chosenAllowance, exactPeer)) continue
+          const exactPeer = effectiveAllowance(checked.driver, instance, peer.usage, project.quotaSources,
+            readings, now, peerSingle)
+          const exactBetterAccount = !peerSaturated && accountAdvantage(chosenAllowance, exactPeer)
+          if (!exactBetterAccount) {
+            if (!betterLoad) continue
+            const protectAllowance = !(chosenSaturated && !peerSaturated)
+            const worseThanChosen = accountAdvantage(exactPeer, chosenAllowance)
+            const tooLowForUnknown = !chosenAllowance && exactPeer !== undefined
+              && exactPeer.remainingPercent < ACCOUNT_UNKNOWN_MIN_PP
+            if (protectAllowance && (worseThanChosen || tooLowForUnknown)) continue
           }
-          throw new Error(JSON.stringify({ reason: 'prefer_available_computer',
-            environmentId: other.environmentId, t3ProjectId: project.t3ProjectId, modelSelection: replacement }))
+          const candidate: PeerMatch = {
+            peer,
+            t3ProjectId: project.t3ProjectId,
+            replacement,
+            exactBetterAccount,
+            remaining: exactPeer?.remainingPercent ?? -1,
+          }
+          const better = !bestPeerMatch
+            || Number(candidate.exactBetterAccount) > Number(bestPeerMatch.exactBetterAccount)
+            || (candidate.exactBetterAccount === bestPeerMatch.exactBetterAccount && (
+              candidate.exactBetterAccount
+                ? candidate.remaining > bestPeerMatch.remaining
+                  || (candidate.remaining === bestPeerMatch.remaining
+                    && placementOrder(candidate.peer, bestPeerMatch.peer) < 0)
+                : placementOrder(candidate.peer, bestPeerMatch.peer) < 0
+            ))
+          if (better) bestPeerMatch = candidate
         }
       }
+    }
+    if (bestPeerMatch) {
+      throw new Error(JSON.stringify({
+        reason: 'prefer_available_computer',
+        environmentId: bestPeerMatch.peer.other.environmentId,
+        t3ProjectId: bestPeerMatch.t3ProjectId,
+        modelSelection: bestPeerMatch.replacement,
+      }))
     }
     return { ...remote, checked, choice, exhausted: [...spent] }
   }

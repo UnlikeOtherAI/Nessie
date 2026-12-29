@@ -157,6 +157,11 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
               ...offeredModels(w, capabilities, executorCommandEncryptionSecret, modelOffset) }))
             if (observation) {
               observation.local = true
+              const hostDriverCounts = new Map<string, number>()
+              for (const provider of capabilities.providers) {
+                if (!provider) continue
+                hostDriverCounts.set(provider.driverKind, (hostDriverCounts.get(provider.driverKind) ?? 0) + 1)
+              }
               item.workspaces.forEach((workspace, i) => {
                 const route = workspaces[i]!
                 const scope = choiceScope(route, executorCommandEncryptionSecret)
@@ -170,6 +175,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
                   sources: route.quotaSources,
                   all: observations.flatMap(peer => peer.routes.some(r => sameAccountScope(r, route))
                     ? peer.usage.readings : []),
+                  hostDriverCounts,
                 }))
               })
             }

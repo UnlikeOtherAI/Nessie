@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { accountAdvantage, bestAccount, describeCatalogAllowances, monitorAllowance,
-  type AccountReadings } from './dev-ticket-accounts.js'
+import { generalRemainingPercent } from '@nessie/executor-manage'
+import { accountAdvantage, bestAccount, bestHostAllowance, describeCatalogAllowances,
+  effectiveAllowance, monitorAllowance, type AccountReadings } from './dev-ticket-accounts.js'
 import { betterPlaces } from './dev-ticket-placement.js'
 
 type Place = Parameters<typeof betterPlaces>[2][number]
@@ -127,9 +128,137 @@ test('describeCatalogAllowances ranks same-driver accounts across Computers (inc
 })
 
 test('accountAdvantage requires margin across distinct accounts and ignores same shared account', () => {
-  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'seat-200' }, { remainingPercent: 78, shared: 'seat-500' }), true)
-  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'seat-200' }, { remainingPercent: 60, shared: 'seat-500' }), false)
-  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'same-seat' }, { remainingPercent: 78, shared: 'same-seat' }), false)
-  assert.equal(accountAdvantage(undefined, { remainingPercent: 78, shared: 'seat-500' }), true)
-  assert.equal(accountAdvantage({ remainingPercent: 78, shared: 'seat-500' }, { remainingPercent: 0, shared: 'seat-200' }), false)
+  const s200 = { remainingPercent: 57, shared: 'seat-200' }
+  const s500 = { remainingPercent: 78, shared: 'seat-500' }
+  assert.equal(accountAdvantage(s200, s500), true)
+  assert.equal(accountAdvantage(s200, { remainingPercent: 60, shared: 'seat-500' }), false)
+  assert.equal(accountAdvantage({ remainingPercent: 57, shared: 'same-seat' },
+    { remainingPercent: 78, shared: 'same-seat' }), false)
+  assert.equal(accountAdvantage(undefined, s500), true)
+  assert.equal(accountAdvantage(undefined, { remainingPercent: 1, shared: 'seat-low' }), false)
+  assert.equal(accountAdvantage(s500, { remainingPercent: 0, shared: 'seat-200' }), false)
+})
+
+test('describeCatalogAllowances respects hostDriverCounts on focused single-choice pages', () => {
+  const now = Date.parse('2026-12-29T10:00:00Z')
+  const nativeReading = {
+    provider: 'codex', sourceKey: 'hashed-native', shared: 'seat-native',
+    checkedAt: '2026-12-29T09:59:40Z', remainingPercent: 0, subscriptionsIncomplete: false,
+  }
+  const focusedChoice = { driver: 'codex', choiceId: 'second-codex' } as {
+    driver: string; choiceId: string; allowance?: 'unknown' | 'exhausted' | 'remaining'; allowanceRank?: number
+  }
+  describeCatalogAllowances([{
+    envKey: 'env-multi',
+    choices: [focusedChoice],
+    ids: new Map([['second-codex', 'codex-2']]),
+    usage: { remoteEnvironmentId: 't3-multi', allowances: [], readings: [nativeReading] },
+    all: [nativeReading],
+    hostDriverCounts: new Map([['codex', 2]]),
+  }], now)
+  assert.equal(focusedChoice.allowance, 'unknown',
+    'a second instance on a multi-account host must not inherit the native 0% reading')
+})
+
+test('generalRemainingPercent selects general rolling windows by provider window ID', () => {
+  // Codex 5h 80% + 30-day monthly secondary 0% => 0%
+  assert.equal(generalRemainingPercent({
+    provider: 'codex', status: 'ready',
+    windows: [
+      { id: 'codex:primary', kind: 'session', remainingPercent: 80 },
+      { id: 'codex:secondary', kind: 'monthly', remainingPercent: 0 },
+    ],
+  }), 0)
+  // Codex 30-day monthly primary 70% + codex:individual 0% => 70%
+  assert.equal(generalRemainingPercent({
+    provider: 'codex', status: 'ready',
+    windows: [
+      { id: 'codex:primary', kind: 'monthly', remainingPercent: 70 },
+      { id: 'codex:individual', kind: 'monthly', remainingPercent: 0 },
+    ],
+  }), 70)
+  // Codex 30-day monthly primary 70% + non-main extra:individual (no label) 0% => 70%
+  assert.equal(generalRemainingPercent({
+    provider: 'codex', status: 'ready',
+    windows: [
+      { id: 'codex:primary', kind: 'monthly', remainingPercent: 70 },
+      { id: 'extra:individual', kind: 'monthly', remainingPercent: 0 },
+    ],
+  }), 70)
+  // Codex fallback when no primary/secondary exists
+  assert.equal(generalRemainingPercent({
+    provider: 'codex', status: 'ready',
+    windows: [{ id: 'codex:individual', kind: 'monthly', remainingPercent: 40 }],
+  }), 40)
+  // Claude rolling windows ignore model:* and monthly_spend
+  assert.equal(generalRemainingPercent({
+    provider: 'claude', status: 'ready',
+    windows: [
+      { id: 'five_hour', kind: 'session', remainingPercent: 80 },
+      { id: 'seven_day', kind: 'weekly', remainingPercent: 60 },
+      { id: 'model:opus', kind: 'other', label: 'opus', remainingPercent: 0 },
+      { id: 'monthly_spend', kind: 'monthly', remainingPercent: 0 },
+    ],
+  }), 60)
+  assert.equal(generalRemainingPercent({
+    provider: 'claude', status: 'ready',
+    windows: [{ id: 'monthly_spend', kind: 'monthly', remainingPercent: 30 }],
+  }), 30)
+})
+
+test('fresh T3 reading is never overridden by an unrelated guessed native monitor 0%', () => {
+  const now = Date.parse('2026-12-29T10:00:00Z')
+  const env = 't3-env-t3-vs-native'
+  const key = createHash('sha256').update(JSON.stringify(['codex', `${env}:codex`])).digest('hex')
+  const unrelatedNative = {
+    provider: 'codex', sourceKey: 'hashed-other-home', shared: 'seat-other',
+    checkedAt: '2026-12-29T09:59:40Z', remainingPercent: 0, subscriptionsIncomplete: false,
+  }
+  const usage: AccountReadings = {
+    remoteEnvironmentId: env,
+    allowances: [{
+      providerKey: key, comparableGroup: 0, remainingPercent: 75,
+      checkedAt: '2026-12-29T09:59:50Z', expiresAt: '2026-12-29T10:04:50Z',
+    }],
+    readings: [unrelatedNative],
+  }
+  assert.deepEqual(
+    effectiveAllowance('codex', 'codex', usage, undefined, usage.readings, now, true),
+    { remainingPercent: 75, shared: 'unknown' },
+  )
+  // An explicitly mapped monitor source still enforces 0%.
+  assert.deepEqual(
+    effectiveAllowance('codex', 'codex', usage, { codex: 'hashed-other-home' }, usage.readings, now, true),
+    { remainingPercent: 0, shared: 'exhausted' },
+  )
+})
+
+test('single-instance native fallback never applies to non-Codex/Claude drivers', () => {
+  const now = Date.parse('2026-12-29T10:00:00Z')
+  const reading = {
+    provider: 'opencode', sourceKey: 'hashed-opencode', shared: 'seat-oc',
+    checkedAt: '2026-12-29T09:59:40Z', remainingPercent: 0, subscriptionsIncomplete: false,
+  }
+  assert.equal(monitorAllowance('opencode', 'oc-1', [reading], undefined, [reading], now, true), undefined)
+  const usage: AccountReadings = { remoteEnvironmentId: 't3-oc', allowances: [], readings: [reading] }
+  assert.equal(effectiveAllowance('opencode', 'oc-1', usage, undefined, [reading], now, true), undefined)
+})
+
+test('bestHostAllowance handles partial quotaSources naming only another provider', () => {
+  const now = Date.parse('2026-12-29T10:00:00Z')
+  const readings = [
+    {
+      provider: 'claude', sourceKey: 'src-claude', shared: 'seat-claude',
+      checkedAt: '2026-12-29T09:59:40Z', remainingPercent: 20, subscriptionsIncomplete: false,
+    },
+    {
+      provider: 'codex', sourceKey: 'hashed-codex', shared: 'seat-codex',
+      checkedAt: '2026-12-29T09:59:40Z', remainingPercent: 78, subscriptionsIncomplete: false,
+    },
+  ]
+  const usage: AccountReadings = { remoteEnvironmentId: 't3-partial', allowances: [], readings }
+  assert.deepEqual(
+    bestHostAllowance('codex', usage, { 'claude-1': 'src-claude' }, readings, now),
+    { remainingPercent: 78, shared: 'seat-codex' },
+  )
 })

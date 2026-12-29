@@ -33,6 +33,31 @@ export const devAgentComputers = async (db: Prisma.TransactionClient, actor: Aut
   }, take: 200, orderBy: [{ label: 'asc' }, { id: 'asc' }] })
 }
 
+export const generalRemainingPercent = (subscription: {
+  provider: string
+  status: string
+  windows: readonly { id: string; kind: string; remainingPercent: number; label?: string | null }[]
+}): number | null => {
+  if (subscription.status !== 'ready' || !subscription.windows.length) return null
+  let rolling: typeof subscription.windows
+  let fallback: typeof subscription.windows
+  if (subscription.provider === 'codex') {
+    // Match executor/src/t3-placement-allowances.ts by window ID so 30-day/monthly
+    // general primary/secondary windows are included while extra/individual limits stay excluded.
+    rolling = subscription.windows.filter(w => w.id === 'codex:primary' || w.id === 'codex:secondary')
+    fallback = subscription.windows.filter(w => w.id === 'codex:individual')
+  } else if (subscription.provider === 'claude') {
+    rolling = subscription.windows.filter(w => w.id === 'five_hour' || w.id === 'seven_day')
+    fallback = subscription.windows.filter(w => w.id === 'monthly_spend')
+  } else {
+    rolling = subscription.windows.filter(w =>
+      (w.kind === 'session' || w.kind === 'weekly') && !w.label && !w.id.startsWith('model:'))
+    fallback = subscription.windows.filter(w => !w.label)
+  }
+  const general = rolling.length ? rolling : fallback
+  return general.length ? Math.min(...general.map(window => window.remainingPercent)) : null
+}
+
 export type DevAllowanceObservation = {
   provider: string; sourceKey?: string; shared: string; checkedAt: string;
     remainingPercent: number | null; subscriptionsIncomplete: boolean
@@ -69,10 +94,12 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
         where: { executorId: machine.id }, select: { everyone: true },
       }))?.everyone)) machines.push(machine)
   }
-  const placementAllowed = (machine: typeof candidates[number]) =>
-    machine.scopeKind === 'private' && executorTakesWork(machine, now) && !machine.t3SessionsServiceOnly
+  const subscriptionPlacementAllowed = (machine: typeof candidates[number]) =>
+    machine.scopeKind === 'private' && executorTakesWork(machine, now)
       && !(machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now))
-  const watched = machines.filter(machine => !ticket || placementAllowed(machine)
+  const t3PlacementAllowed = (machine: typeof candidates[number]) =>
+    subscriptionPlacementAllowed(machine) && !machine.t3SessionsServiceOnly
+  const watched = machines.filter(machine => !ticket || subscriptionPlacementAllowed(machine)
     && observations?.some(row => row.observeT3
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId))
   if (watched.length) await requestExecutorMonitor(db, watched.map(machine => machine.id), now, 75_000)
@@ -86,9 +113,10 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     // Runs on controls placement. Only registrations owned by the pairing owner may see subscriptions.
     const recipients = observations?.filter(row => environmentMachines.includes(machine.id)
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
-    const planning = ticket && !!recipients?.length && placementAllowed(machine)
+    const subscriptionPlanning = ticket && !!recipients?.length && subscriptionPlacementAllowed(machine)
+    const t3Planning = ticket && !!recipients?.length && t3PlacementAllowed(machine)
     const sample = hardware.dev
-    if (planning && load && sample?.t3Allowances) {
+    if (t3Planning && load && sample?.t3Allowances) {
       const age = now.getTime() - Date.parse(sample.capturedAt)
       if (age >= -5_000 && age <= 30_000) {
         for (const recipient of recipients) recipient.observeT3?.(sample.t3Allowances)
@@ -96,19 +124,24 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     }
     const ownerReading = privateConversation && userId === machine.pairingOwnerUserId
       && (!recipients || recipients.length > 0)
-    const subscriptions = load && (planning || ownerReading) ? hardware.snapshot?.subscriptions ?? [] : []
+    const subscriptions = load && (subscriptionPlanning || ownerReading) ? hardware.snapshot?.subscriptions ?? [] : []
     for (const [index, subscription] of subscriptions.entries()) {
       if (recipients) {
         // Never correlate by name, plan or equal readings. Keep even the fingerprint local to this team.
+        // Include workspaceKey when present so distinct workspaces under one email remain separate accounts.
         const shared = subscription.accountKey && actor.tenant.teamId
-          ? keyedDigest(encryption, 'dev.shared-allowance', JSON.stringify([actor.tenant.organizationId,
-            actor.tenant.teamId, subscription.provider, subscription.accountKey])).slice(-24) : 'unknown'
+          ? keyedDigest(encryption, 'dev.shared-allowance', JSON.stringify([
+              actor.tenant.organizationId,
+              actor.tenant.teamId,
+              subscription.provider,
+              subscription.accountKey,
+              ...(subscription.workspaceKey ? [subscription.workspaceKey] : []),
+            ])).slice(-24) : 'unknown'
         const reading = { provider: subscription.provider,
           ...(subscription.sourceKey ? { sourceKey: subscription.sourceKey } : {}),
             checkedAt: subscription.checkedAt, shared,
           subscriptionsIncomplete: hardware.snapshot?.subscriptionsIncomplete === true,
-          remainingPercent: subscription.status === 'ready' && subscription.windows.length
-            ? Math.min(...subscription.windows.map(window => window.remainingPercent)) : null }
+          remainingPercent: generalRemainingPercent(subscription) }
         for (const recipient of recipients) recipient.observe(reading)
         continue
       }

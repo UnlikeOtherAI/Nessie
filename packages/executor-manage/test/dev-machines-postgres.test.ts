@@ -279,7 +279,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
       history: [], memoryUsedBytes: 2 ** 30, memoryTotalBytes: 32 * 2 ** 30, diskUsedBytes: null,
       diskTotalBytes: null, uptimeSeconds: 10, processes: [{ pid: 1, name: 'private-process', cpu: 2, memoryBytes: 10 }],
       subscriptions: [{ provider: 'codex', account, plan: null, status: 'ready', checkedAt: capturedAt,
-        windows: [{ id: 'a', kind: 'weekly', remainingPercent: 81, resetsAt: null }] }] }
+        windows: [{ id: 'codex:secondary', kind: 'weekly', remainingPercent: 81, resetsAt: null }] }] }
     await db.executor.update({ where: { id: world.executorId }, data: {
       monitorCiphertext: encryptExecutorCommandJson(secret, snapshot), monitorObservedAt: now, lastSeenAt: now,
     } })
@@ -311,7 +311,8 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     assert.equal((await observe())[0]?.shared, 'unknown')
     const accountKey = 'account-fingerprint'
     const identified = { ...snapshot, subscriptions: [{ ...snapshot.subscriptions[0], accountKey,
-      windows: [...snapshot.subscriptions[0]!.windows, { id: 'b', kind: 'session', remainingPercent: 10, resetsAt: null }] }] }
+      windows: [...snapshot.subscriptions[0]!.windows,
+        { id: 'codex:primary', kind: 'session', remainingPercent: 10, resetsAt: null }] }] }
     await db.executor.update({ where: { id: world.executorId }, data: {
       monitorCiphertext: encryptExecutorCommandJson(secret, identified),
     } })
