@@ -1,0 +1,7 @@
+{
+  "title": "Balance provider accounts across plans and Computers in ticket placement",
+  "summary": "Ranks and balances same-provider coding accounts across Computers and plan tiers (such as 200 vs 500 Codex accounts) by remaining percentage, including monitor-backed readings when T3 placement allowances are unavailable.",
+  "audience": "internal",
+  "kind": "improvement",
+  "area": "dev"
+}

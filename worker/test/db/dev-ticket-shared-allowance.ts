@@ -125,6 +125,59 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     } finally {
       await prisma.devTicketPlacement.delete({ where: { taskId } })
     }
+    // Cross-computer account balancing: when two Computers hold distinct Codex
+    // accounts (e.g. 57% on a 200 plan vs 78% on a 500 plan) with equal load,
+    // dev_machines ranks them across Computers and launch prefers the higher
+    // remaining-allowance Computer (even without t3Allowances on Windows).
+    const writeMonitorOnly = async (host: TicketWorkspace, balance: number, key: string) => {
+      const at = new Date()
+      const capturedAt = at.toISOString()
+      const subscriptions = ['codex', 'claude'].map(provider => ({
+        provider, sourceKey: `hashed-${provider}-${key}`,
+        accountKey: key, account: 'fixture@example.test', plan: null, status: 'ready', checkedAt: capturedAt,
+        windows: [{ id: 'week', kind: 'weekly', remainingPercent: balance, resetsAt: null }],
+      }))
+      await prisma.executor.update({ where: { id: host.machineId }, data: {
+        devMonitorCiphertext: null, monitorObservedAt: at, monitorRequestedUntil: null, lastSeenAt: at,
+        monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
+          capturedAt, cpu: 10, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 8,
+          os: 'windows', processor: 'fixture', gpu: null, history: [], processes: [], diskUsedBytes: null,
+          diskTotalBytes: null, uptimeSeconds: 20, subscriptions,
+        }),
+      } })
+    }
+    await writeMonitorOnly(source, 57, 'seat-200')
+    await writeMonitorOnly(destination, 78, 'seat-500')
+    const balancedReport = await runDevMachines(ctx, connect, routes, undefined, {})
+    assert.doesNotMatch(balancedReport.outputPreview!, /seat-200|seat-500|fixture@example/)
+    const balancedMachines = TicketPlacementCatalogueSchema.parse(JSON.parse(balancedReport.outputPreview!)).machines
+    const sourceCodex = balancedMachines.find(m => m.id === source.machineId)?.environments[0]
+      ?.workspaces?.[0]?.choices.find(c => c.choiceId === choice(source, 'codex'))
+    const destCodex = balancedMachines.find(m => m.id === destination.machineId)?.environments[0]
+      ?.workspaces?.[0]?.choices.find(c => c.choiceId === choice(destination, 'codex'))
+    assert.equal(sourceCodex?.allowance, 'remaining')
+    assert.equal(sourceCodex?.allowanceRank, 2)
+    assert.equal(destCodex?.allowance, 'remaining')
+    assert.equal(destCodex?.allowanceRank, 1)
+    const codexProposal = startArgs.parse({
+      ...input,
+      requireEnvironment: undefined,
+      modelSelection: { choiceId: choice(source, 'codex'), model: 'gpt-5', effort: 'medium' },
+    })
+    await assert.rejects(
+      planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false),
+      (error: Error) => {
+        const parsed = JSON.parse(error.message)
+        assert.equal(parsed.reason, 'prefer_available_computer')
+        assert.equal(parsed.environmentId, destination.environmentId)
+        return true
+      },
+    )
+    const pinnedCodex = await planTicketLaunch(fresh, {
+      ...codexProposal, requireEnvironment: true,
+    }, local, await routes(), connect, false)
+    assert.equal(pinnedCodex.choice.choiceId, choice(source, 'codex'))
+
     await write(source, 0)
     await write(destination, 75)
     await assert.rejects(runDevThread('dev_thread_move', {

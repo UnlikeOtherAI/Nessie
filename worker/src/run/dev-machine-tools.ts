@@ -2,8 +2,8 @@ import { currentWriter, readableEndedSession, readWriter, WriterWithdrawn } from
 import { approvedT3Projects, choiceScope, matchingProjects, offeredModels, providersFor, ticketWorkspaces,
   type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3ChoiceId, devT3Connection, DevT3Error, linkedDevInterrupt, safeDevT3Field } from '@nessie/mcp-manage'
-import { describeAllowances, sameAccountScope, subscriptionObserver,
-  ticketAccountObserver } from './dev-ticket-accounts.js'
+import { describeCatalogAllowances, sameAccountScope, subscriptionObserver,
+  ticketAccountObserver, type CatalogAllowanceGroup } from './dev-ticket-accounts.js'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
   DevPlacementSchema, type DevMachinesInput } from '@nessie/schemas'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
@@ -53,7 +53,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const observations: Array<Awaited<ReturnType<typeof ticketAccountObserver>> & {
     routes: Awaited<ReturnType<WorkspaceReader>>; local: boolean
   }> = []
-  const reportUsage: Array<() => void> = []
+  const allowanceGroups: Array<() => CatalogAllowanceGroup> = []
   const signal = context.signal ?? new AbortController().signal
   const { environmentId, t3ProjectId, machineId: requestedMachine, machineOffset, modelOffset } = input
   if (modelOffset !== undefined && (!work || !environmentId || !t3ProjectId)) {
@@ -133,10 +133,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
         return {
           environment: item.writer ? { machineId, item } : null,
           observation,
-          usageCallbacks: [] as Array<() => void>,
+          allowanceEntries: [] as Array<() => CatalogAllowanceGroup>,
         }
       }
-      const usageCallbacks: Array<() => void> = []
+      const allowanceEntries: Array<() => CatalogAllowanceGroup> = []
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets!.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
@@ -162,24 +162,28 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
                 const scope = choiceScope(route, executorCommandEncryptionSecret)
                 const ids = new Map(providersFor(route, capabilities)
                   .map(id => [devT3ChoiceId(scope, id), id] as const))
-                usageCallbacks.push(() => {
-                  const all = observations.flatMap(peer => peer.routes.some(r => sameAccountScope(r, route))
-                    ? peer.usage.readings : [])
-                  describeAllowances(workspace.choices, ids, observation.usage, route.quotaSources, all)
-                })
+                allowanceEntries.push(() => ({
+                  envKey: row.id,
+                  choices: workspace.choices,
+                  ids,
+                  usage: observation.usage,
+                  sources: route.quotaSources,
+                  all: observations.flatMap(peer => peer.routes.some(r => sameAccountScope(r, route))
+                    ? peer.usage.readings : []),
+                }))
               })
             }
             item.repositoryCheckout = 'matched'
           }
         }
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }
-      return { environment: { machineId, item }, observation, usageCallbacks }
+      return { environment: { machineId, item }, observation, allowanceEntries }
     })
     for (const entry of probed) {
       if (!entry) continue
       if (entry.observation) observations.push(entry.observation)
       if (entry.environment) environments.push(entry.environment)
-      reportUsage.push(...entry.usageCallbacks)
+      allowanceGroups.push(...entry.allowanceEntries)
     }
   }
   const capacityActor = setup?.member.actorContext ?? actor
@@ -188,7 +192,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, capacityActor,
     context.agentId, new Date(), ids, placement, work ? observers : undefined, setup?.privateChat,
     requestedMachine ? [requestedMachine, ...ids] : work ? ids : undefined)
-  for (const report of reportUsage) report()
+  if (allowanceGroups.length) describeCatalogAllowances(allowanceGroups.map(build => build()))
   const machines = rows.filter(machine => ((!requestedMachine || requestedMachine === machine.id)
     && (!environmentId || environments.some(entry => entry.machineId === machine.id)))
     || environments.some(entry => entry.machineId === machine.id && entry.item.writer)).map(machine => {
