@@ -404,7 +404,8 @@ export const moveProjectTaskToColumn = async (
     })
     if (mergedWork) await mergedWork.afterMove(tx)
     await input.workflowMove?.afterMove?.(tx)
-    if (needsTransition && (confirmedStatus ?? target) === 'done') {
+    const finalStatus = confirmedStatus ?? target
+    if (needsTransition && (finalStatus === 'done' || finalStatus === 'cancelled')) {
       const dependents = await tx.taskDependency.findMany({
         where: {
           dependsOnTaskId: existing.id,
@@ -412,7 +413,7 @@ export const moveProjectTaskToColumn = async (
             organizationId: input.organizationId,
             archivedAt: null,
             agentWork: { some: { status: { in: ['active', 'queued', 'waiting_machine'] } } },
-            dependencies: { none: { dependsOn: { archivedAt: null, status: { not: 'done' } } } },
+            dependencies: { none: { dependsOn: { archivedAt: null, status: { notIn: ['done', 'cancelled'] } } } },
           },
         },
         select: { task: { select: { id: true, projectId: true } } },

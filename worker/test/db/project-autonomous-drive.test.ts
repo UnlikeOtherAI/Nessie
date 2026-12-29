@@ -8,6 +8,7 @@ import {
 
 import { sweepProjectAutonomousDrives } from '../../src/control/project-autonomous-drive.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import {
   drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext,
@@ -15,6 +16,7 @@ import {
 
 runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap, ignores Review slots, respects throttle and access loss', async (t) => {
   const prisma = new PrismaClient()
+  const humanAuthorityAdmission = localFixtureAdmission(prisma)
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
@@ -72,6 +74,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const offSweep = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(offSweep.pulled.length, 0)
 
@@ -92,6 +95,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const firstPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(firstPull.pulled.length, 1)
   assert.equal(firstPull.pulled[0]!.taskId, highTask.id)
@@ -100,6 +104,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const cappedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(cappedPull.pulled.length, 0)
   assert.ok(cappedPull.skipped.some((row) => row.reason === 'at_cap'))
@@ -125,6 +130,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const secondPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(secondPull.pulled.length, 1)
   assert.equal(secondPull.pulled[0]!.taskId, medTask.id)
@@ -143,6 +149,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const unblockedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(unblockedPull.pulled.length, 2)
   assert.equal(unblockedPull.pulled[0]!.taskId, blockedUrgent.id)
@@ -162,6 +169,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const pausedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(pausedPull.pulled.length, 0)
   const stillLive = await prisma.agentTicketWork.count({
@@ -185,6 +193,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const revokedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(revokedPull.pulled.length, 0)
   assert.ok(revokedPull.skipped.some((row) => row.reason === 'authorizer_denied'))
