@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check Dev and Computers through a paired app",
+  "changes": [
+    "Test section discovery, T3 session visibility and environment registration through the paired app interface.",
+    "Check that repository feedback history and retro traces appear as reads."
+  ]
+}
