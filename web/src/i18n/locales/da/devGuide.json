@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Vælg foretrukne modeller og indsatsniveauer til agenter",
-    "intro": "Åbn <strong>Dev → Modelpræferencer</strong> — eller tryk på <strong>Modelpræferencer</strong> øverst på <strong>Arbejde</strong> eller <strong>Maskiner</strong> — for at vælge hvilken model og indsats dit teams kodningsagenter bruger til hver opgavetype. Ændringer gemmes automatisk.",
+    "intro": "Åbn <strong>Dev → Modelpræferencer</strong> — eller tryk på <strong>Modelpræferencer</strong> øverst på <strong>Arbejde</strong> eller <strong>Maskiner</strong> — for at vælge hvilken model og indsats dit teams kodningsagenter bruger til hver opgavetype. Ændringer gemmes automatisk. Betragt tabellen som en startvejledning: agenter kan afvige fra den, når opgavens risiko, kapacitet eller en nyere tilgængelig model kræver det.",
     "steps": [
       "Tjek <strong>Tilgængelige modeller</strong> øverst for at se de modeller og præcise indsatsniveauer, som forbundne computere og lokale hosts rapporterer.",
       "Sortér tabellen <strong>Prioritet</strong> ved at trække rækker eller bruge op/ned-knapperne. Når to rækker passer lige godt, vinder den øverste.",

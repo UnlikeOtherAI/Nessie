@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Escolha os modelos e níveis de esforço preferidos pelos agentes",
-    "intro": "Abra <strong>Dev → Preferências de modelos</strong> — ou clique em <strong>Preferências de modelos</strong> no topo de <strong>Trabalho</strong> ou <strong>Máquinas</strong> — para definir qual modelo e esforço os agentes de código da sua equipa usam em cada tarefa. As alterações guardam-se automaticamente.",
+    "intro": "Abra <strong>Dev → Preferências de modelos</strong> — ou clique em <strong>Preferências de modelos</strong> no topo de <strong>Trabalho</strong> ou <strong>Máquinas</strong> — para definir qual modelo e esforço os agentes de código da sua equipa usam em cada tarefa. As alterações guardam-se automaticamente. Trate a tabela como orientação inicial: os agentes podem afastar-se dela quando o risco da tarefa, a capacidade ou um modelo mais recente disponível o exigirem.",
     "steps": [
       "Consulte <strong>Modelos disponíveis</strong> no topo para ver os modelos e níveis exatos de esforço comunicados pelos computadores ligados e hosts locais.",
       "Ordene a tabela <strong>Prioridade</strong> arrastando linhas ou usando os botões para cima e para baixo. Em caso de empate, vence a linha superior.",

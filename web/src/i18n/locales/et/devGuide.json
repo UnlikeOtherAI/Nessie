@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Valige agentide eelistatud mudelid ja pingutustasemed",
-    "intro": "Avage <strong>Dev → Mudelieelistused</strong> — või klõpsake <strong>Mudelieelistused</strong> vaadete <strong>Töö</strong> või <strong>Masinad</strong> ülaosas — et määrata, millist mudelit ja pingutustaset meeskonna arendusagendid kasutavad. Muudatused salvestatakse automaatselt.",
+    "intro": "Avage <strong>Dev → Mudelieelistused</strong> — või klõpsake <strong>Mudelieelistused</strong> vaadete <strong>Töö</strong> või <strong>Masinad</strong> ülaosas — et määrata, millist mudelit ja pingutustaset meeskonna arendusagendid kasutavad. Muudatused salvestatakse automaatselt. Käsitle tabelit algse suunisena: agendid võivad sellest kõrvale kalduda, kui ülesande risk, võimekus või uuem saadaolev mudel seda nõuab.",
     "steps": [
       "Vaadake ülaosas jaotist <strong>Saadaolevad mudelid</strong>, et näha ühendatud arvutite ja kohalike serverite teatatud mudeleid ning nende täpseid pingutustasemeid.",
       "Järjestage <strong>Prioriteet</strong> tabel ridu lohistades või üles/alla nuppudega. Võrdse sobivuse korral võidab ülemine rida.",

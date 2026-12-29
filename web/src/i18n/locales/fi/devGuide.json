@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Valitse agenttien suosimat mallit ja panostustasot",
-    "intro": "Avaa <strong>Dev → Malliasetukset</strong> — tai paina <strong>Malliasetukset</strong> <strong>Työ</strong>- tai <strong>Koneet</strong>-näkymän yläreunassa — määrittääksesi, mitä mallia ja panostustasoa tiimin koodausagentit käyttävät kullekin tehtävätyypille. Muutokset tallentuvat automaattisesti.",
+    "intro": "Avaa <strong>Dev → Malliasetukset</strong> — tai paina <strong>Malliasetukset</strong> <strong>Työ</strong>- tai <strong>Koneet</strong>-näkymän yläreunassa — määrittääksesi, mitä mallia ja panostustasoa tiimin koodausagentit käyttävät kullekin tehtävätyypille. Muutokset tallentuvat automaattisesti. Pidä taulukkoa lähtökohtaisena ohjeena: agentit voivat poiketa siitä, kun tehtävän riski, kyvykkyys tai uudempi saatavilla oleva malli sitä vaatii.",
     "steps": [
       "Tarkista ylhäältä <strong>Saatavilla olevat mallit</strong> nähdäksesi yhdistettyjen tietokoneiden ja paikallisten palvelinten raportoimat mallit ja niiden tarkat panostustasot.",
       "Järjestä <strong>Prioriteetti</strong>-taulukko vetämällä rivejä tai ylös/alas-painikkeilla. Tasatilanteessa ylempi rivi voittaa.",

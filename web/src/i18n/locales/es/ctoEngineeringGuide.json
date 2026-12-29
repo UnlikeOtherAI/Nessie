@@ -22,7 +22,7 @@
     "title": "Cómo pasa el trabajo de la idea a un lanzamiento verificado",
     "text": [
       "Un agente CTO trabaja mejor cuando sigue un ciclo claro en lugar de saltar directamente a editar código. Tú mantienes el control de la dirección del producto, las fusiones arriesgadas y las reglas a largo plazo; el agente se encarga de la exploración, la implementación, las comprobaciones y la preparación de la revisión.",
-      "Un ticket puede controlar varias sesiones de T3. Otros tickets pueden seguir su estado. Cada hora, Nessie comprueba si hay retrasos en el trabajo activo o faltan confirmaciones de cierre de sesiones. Una solicitud de permiso puede adelantar la comprobación. El titular de la conexión debe aprobar las acciones protegidas."
+      "Un ticket puede controlar varias sesiones de T3. Otros tickets pueden seguir su estado. Cada hora, Nessie comprueba si hay retrasos en el trabajo activo o faltan confirmaciones de cierre de sesiones. Una solicitud de permiso puede adelantar la comprobación. El titular de la conexión debe aprobar las acciones protegidas. Los tickets resueltos en revisión que esperan a personas o a otro ticket espacian las comprobaciones a 12 horas (o hasta 24 horas si se programa) y vuelven a las comprobaciones cada hora si se reabren."
     ],
     "legend": [
       "<strong>Idea y preguntas</strong>: pon a prueba una petición inicial con preguntas cortas y concretas antes de que nadie escriba código.",

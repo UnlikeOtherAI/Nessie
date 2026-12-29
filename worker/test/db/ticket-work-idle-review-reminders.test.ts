@@ -44,6 +44,12 @@ const clearPending = (prisma: PrismaClient, workId: string) =>
     data: { status: 'cancelled', cancelledReason: 'replaced' },
   })
 
+const assertNoLiveRuns = async (prisma: PrismaClient, threadId: string) => {
+  assert.equal(await prisma.run.count({
+    where: { threadId, status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } },
+  }), 0, `expected no live runs on thread ${threadId}`)
+}
+
 runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled receipts, and tighten via sweep on non-waking moves', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
@@ -55,6 +61,7 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   // Review with an active unreleased writer stays on the 60-minute cap.
   await move(prisma, s, task.id, s.columns.review)
   await drainTicketJobs(prisma, s, seen)
+  await finishRuns(prisma, work.threadId)
   const writerId = randomUUID()
   const requestKey = randomUUID()
   await prisma.$executeRaw`
@@ -150,6 +157,7 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   const sibling = await startWork(prisma, s, seen)
   await move(prisma, s, sibling.task.id, s.columns.review)
   await drainTicketJobs(prisma, s, seen)
+  await finishRuns(prisma, sibling.work.threadId)
   await prisma.agentTicketWork.update({ where: { id: sibling.work.id }, data: { awaitingAnswerAt: now } })
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: sibling.work.id, runId: null, now }), true)
   const [siblingBefore] = await pendingOf(prisma, sibling.work.id)
@@ -161,6 +169,8 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   await move(prisma, s, task.id, s.columns.inProgress, { kind: 'token', keyId: 'mcp-key-1' })
   await drainTicketJobs(prisma, s, seen)
   assert.equal(await prisma.run.count({ where: { threadId: work.threadId } }), runsBeforeMove)
+  await assertNoLiveRuns(prisma, work.threadId)
+  await assertNoLiveRuns(prisma, sibling.work.threadId)
   await runTicketWorkSweep(prisma, { now })
   const [pulledAuto] = await pendingOf(prisma, work.id)
   assert.equal(pulledAuto!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
@@ -173,6 +183,7 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   // token-origin move to In progress + runTicketWorkSweep pulls it back to 60m.
   await move(prisma, s, task.id, s.columns.review)
   await drainTicketJobs(prisma, s, seen)
+  await finishRuns(prisma, work.threadId)
   const beforeExplicit = Date.now()
   const explicit = await executeBuiltinTool('check_back_in', { minutes: 1440, note: 'waiting on UAT' }, context)
   assert.equal(explicit.success, true, explicit.output)
@@ -183,6 +194,8 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
 
   await move(prisma, s, task.id, s.columns.inProgress, { kind: 'token', keyId: 'mcp-key-1' })
   await drainTicketJobs(prisma, s, seen)
+  await assertNoLiveRuns(prisma, work.threadId)
+  await assertNoLiveRuns(prisma, sibling.work.threadId)
   const sweepNow = new Date()
   await runTicketWorkSweep(prisma, { now: sweepNow })
   const [pulledExplicit] = await pendingOf(prisma, work.id)

@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Scegli modelli e livelli di sforzo preferiti per gli agenti",
-    "intro": "Apri <strong>Dev → Preferenze modelli</strong> — oppure premi <strong>Preferenze modelli</strong> in alto su <strong>Lavoro</strong> o <strong>Macchine</strong> — per stabilire quale modello usano gli agenti di sviluppo del tuo team per ogni tipo di attività e con quale sforzo. Le modifiche si salvano automaticamente.",
+    "intro": "Apri <strong>Dev → Preferenze modelli</strong> — oppure premi <strong>Preferenze modelli</strong> in alto su <strong>Lavoro</strong> o <strong>Macchine</strong> — per stabilire quale modello usano gli agenti di sviluppo del tuo team per ogni tipo di attività e con quale sforzo. Le modifiche si salvano automaticamente. Considera la tabella come guida iniziale: gli agenti possono discostarsene quando il rischio del compito, le capacità o un modello più recente disponibile lo richiedono.",
     "steps": [
       "Controlla <strong>Modelli disponibili</strong> in alto per vedere i modelli segnalati dai computer connessi e dagli host locali, con i rispettivi livelli di sforzo esatti.",
       "Ordina la tabella <strong>Priorità</strong> trascinando le righe o usando i pulsanti su e giù. A parità di pertinenza vince la riga più in alto.",

@@ -22,7 +22,7 @@
     "title": "İş fikirden doğrulanmış sürüme nasıl ilerler",
     "text": [
       "Bir CTO ajanı, doğrudan düzenlemeye atlamak yerine tek ve net bir döngüyü izlediğinde en iyi sonucu verir. Ürün yönü, riskli birleştirmeler ve uzun vadeli kurallar sizde kalır; ajan keşif, uygulama, kontroller ve inceleme hazırlığını yürütür.",
-      "Bir kayıt birden fazla T3 oturumunu yönetebilir. Diğer kayıtlar bu oturumların durumunu izleyebilir. Nessie her saat devam eden işlerde gecikme olup olmadığını ve oturumların kapatıldığına dair eksik onayları kontrol eder. İzin isteği bu kontrolü erkene alabilir. Korumalı işlemleri bağlantı sahibinin onaylaması gerekir."
+      "Bir kayıt birden fazla T3 oturumunu yönetebilir. Diğer kayıtlar bu oturumların durumunu izleyebilir. Nessie her saat devam eden işlerde gecikme olup olmadığını ve oturumların kapatıldığına dair eksik onayları kontrol eder. İzin isteği bu kontrolü erkene alabilir. Korumalı işlemleri bağlantı sahibinin onaylaması gerekir. İnsanları veya başka bir kaydı bekleyen tamamlanmış inceleme kayıtları kontrolleri 12 saate (planlandığında 24 saate kadar) seyrekleştirir ve yeniden açıldığında saatlik kontrollere döner."
     ],
     "legend": [
       "<strong>Fikir & Sorgulama</strong>: kimse kod yazmadan önce kaba bir talebi kısa ve odaklı sorularla test edin.",

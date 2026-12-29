@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Az ügynökök preferált modelljeinek és erőfeszítésének beállítása",
-    "intro": "Nyissa meg a <strong>Dev → Modellbeállítások</strong> oldalt — vagy kattintson a <strong>Modellbeállítások</strong> gombra a <strong>Munka</strong> vagy a <strong>Gépek</strong> tetején — annak megadásához, melyik modellt és milyen erőfeszítéssel válasszák a csapat fejlesztői ügynökei. A módosítások automatikusan mentődnek.",
+    "intro": "Nyissa meg a <strong>Dev → Modellbeállítások</strong> oldalt — vagy kattintson a <strong>Modellbeállítások</strong> gombra a <strong>Munka</strong> vagy a <strong>Gépek</strong> tetején — annak megadásához, melyik modellt és milyen erőfeszítéssel válasszák a csapat fejlesztői ügynökei. A módosítások automatikusan mentődnek. Tekintse a táblázatot kiinduló iránymutatásnak: az ügynökök eltérhetnek tőle, ha a feladat kockázata, a képességek vagy egy újabb elérhető modell ezt indokolja.",
     "steps": [
       "Fent az <strong>Elérhető modellek</strong> részben láthatja a csatlakoztatott gépek és helyi kiszolgálók által jelentett modelleket és pontos erőfeszítési szintjeiket.",
       "Rendezze a <strong>Prioritás</strong> táblázatot húzással vagy a fel/le gombokkal. Egyenlő illeszkedés esetén a feljebb lévő sor nyer.",
