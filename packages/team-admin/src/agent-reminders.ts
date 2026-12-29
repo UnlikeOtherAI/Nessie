@@ -2,6 +2,7 @@ import { LOCAL_CLI_RECONNECTED_BEFORE_PICKUP } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentReminderAuthorizationSchema,
+  GoalMetadataSchema, goalView,
   type AgentReminderAuthorization,
   AGENT_REMINDER_NOTE_ACCEPTED_CHARS,
   AGENT_REMINDER_NOTE_MAX_CHARS,
@@ -235,13 +236,32 @@ async function reconnectCheck(tx: Prisma.TransactionClient, input: {
     || (input.runId && last.id !== input.runId)) return null
   const attempt = await tx.localInferenceAttempt.findFirst({
     where: { runId: last.id }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    select: { state: true, failureReason: true, leasedAt: true, acceptedAt: true, firstFrameAt: true, terminalAt: true,
+    select: { id: true, state: true, failureReason: true, leasedAt: true, acceptedAt: true, firstFrameAt: true,
+      terminalAt: true, leaseExpiresAt: true,
       pollRequestId: true, resourceAdmissionId: true, dispatchFence: true, resultDigest: true },
   })
   if (attempt?.state !== 'failed' || attempt.failureReason !== LOCAL_CLI_RECONNECTED_BEFORE_PICKUP
     || attempt.dispatchFence !== 1 || attempt.pollRequestId || attempt.resourceAdmissionId
-    || attempt.leasedAt || attempt.acceptedAt || attempt.firstFrameAt || attempt.resultDigest
-    || !attempt.terminalAt || +input.now - +attempt.terminalAt > 5 * 60_000) return null
+    || attempt.leasedAt || attempt.leaseExpiresAt || attempt.acceptedAt || attempt.firstFrameAt || attempt.resultDigest
+    || !attempt.terminalAt || attempt.terminalAt > input.now
+    || +input.now - +attempt.terminalAt > 5 * 60_000) return null
+  if (!await tx.localInferenceAttempt.count({ where: { id: attempt.id, encryptedResult: null } })) return null
+  // This is a scheduling decision under the work lock. The trigger still
+  // rechecks the assignment, goal and authority when the reminder fires.
+  const work = await tx.agentTicketWork.findFirst({
+    where: { id: input.workId, status: 'active', endedAt: null, awaitingAnswerAt: null,
+      task: { status: { in: ['in_progress', 'review'] } },
+      trigger: { is: { agentId: input.agentId, enabled: true, status: 'active', retiredAt: null } } },
+    select: { goalMetadata: true, deliveryReceipt: true },
+  })
+  if (!work) return null
+  const receipt = work.deliveryReceipt
+  if (receipt !== null && (typeof receipt !== 'object' || Array.isArray(receipt) || 'hold' in receipt)) return null
+  if (work.goalMetadata != null) {
+    const goal = GoalMetadataSchema.safeParse(work.goalMetadata)
+    if (!goal.success || goal.data.pausedAt
+      || goalView({ kind: 'ticket_work', id: input.workId }, 'active', goal.data).state !== 'active') return null
+  }
   const handled = await tx.agentReminder.findFirst({
     where: { workId: input.workId, OR: [
       { createdByRunId: last.id, automaticCheck: false },
@@ -265,15 +285,20 @@ export const ensureTicketWorkCheckBack = async (
   await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${input.workId}::uuid FOR UPDATE`)
   const work = await tx.agentTicketWork.findUnique({
     where: { id: input.workId },
-    select: { agentId: true, threadId: true, status: true, awaitingAnswerAt: true,
-      reminders: { orderBy: { createdAt: 'desc' }, take: 1, select: { cancelledReason: true } } },
+    select: { agentId: true, threadId: true, status: true,
+      reminders: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1,
+        select: { cancelledReason: true, createdByRunId: true } } },
   })
   if (!work?.threadId || work.status === 'parked'
     || !(TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(work.status)) return false
   const pending = await tx.agentReminder.findFirst({ where: { workId: input.workId, status: 'pending' } })
-  if (pending ? !pending.automaticCheck : work.reminders[0]?.cancelledReason === 'person') return false
+  if (pending && !pending.automaticCheck) return false
+  const last = work.reminders[0]
+  if (!pending && last?.cancelledReason === 'person' && (!input.runId || last.createdByRunId === input.runId)) {
+    return false
+  }
   const now = input.now ?? new Date()
-  const recover = work.status === 'active' && !work.awaitingAnswerAt
+  const recover = work.status === 'active'
     && await reconnectCheck(tx, { workId: input.workId, runId: input.runId, agentId: work.agentId,
       threadId: work.threadId, now })
   const check = recover ? {
