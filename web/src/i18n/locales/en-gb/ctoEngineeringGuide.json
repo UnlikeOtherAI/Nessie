@@ -22,7 +22,7 @@
     "title": "How work moves from idea to a verified release",
     "text": [
       "A CTO agent works best when it follows one clear loop instead of jumping straight into edits. You stay in charge of product direction, risky merges and long-term rules; the agent handles discovery, implementation, checks and review preparation.",
-      "One ticket can own several T3 sessions. Other tickets can track their status. Every hour, Nessie checks active work for delays and missing settlement confirmations. Permission requests can trigger an earlier check. Protected actions still need the connection owner’s approval. Settled Review tickets waiting on people or another ticket back off to 12 hours (or up to 24 hours when scheduled) and return to hourly checks if reopened."
+      "One ticket can own several T3 sessions. Other tickets can track their status. Every hour, Nessie checks active work for delays and missing settlement confirmations. Permission requests can trigger an earlier check. Protected actions still need the connection owner’s approval. Settled Review tickets waiting on people or another ticket back off to 12 hours (or up to 24 hours when scheduled) and return to hourly checks if reopened. You can throttle or boost autonomous drive per project at any time by messaging the CTO (paused, slow, normal, fast, or max, with optional parallel ticket caps)."
     ],
     "legend": [
       "<strong>Idea & Grill</strong>: stress-test a rough request with short, focused questions before anyone writes code.",

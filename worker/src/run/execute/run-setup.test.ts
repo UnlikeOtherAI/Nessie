@@ -88,7 +88,7 @@ test('ticket.work runs withhold person-only app tools and unavailable dev build 
     assert.equal(onTicket.has(id), true, `${id} must be withheld in ticket.work`)
     assert.equal(outside.has(id), false, `${id} must remain available outside ticket.work`)
   }
-  const ticketActor = { actionContext: { purpose: TICKET_WORK_PURPOSE } }
+  const ticketActor = { actionContext: { purpose: TICKET_WORK_PURPOSE, requestId: 'req-test' } }
   assert.ok(ticketWorkToolRefusal('app_search', ticketActor))
   assert.ok(ticketWorkToolRefusal('app_connect_request', ticketActor))
 })
