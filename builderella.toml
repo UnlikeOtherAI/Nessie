@@ -1836,7 +1836,8 @@ run = "node worker/scripts/run-worker-component.mjs db-sessions"
 description = "Build @nessie/api and its workspace dependencies"
 hosts = ["any"]
 cpu = 2
-memory = "8GiB"
+# Measured peak is 10.38 GiB; 11GiB avoids underreserved_memory while keeping server2/umac eligible.
+memory = "11GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
