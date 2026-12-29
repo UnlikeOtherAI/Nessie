@@ -376,7 +376,7 @@ export const listProjectAutonomousDrivesForAgent = async (
       deletedAt: null,
       archivedAt: null,
       channelRoot: false,
-      AND: [projectInTeamWhere(input.teamId, input.userId)],
+      AND: [projectInTeamWhere(input.teamId, input.userId ?? null)],
     },
     select: { id: true },
     orderBy: { name: 'asc' },
