@@ -22,7 +22,7 @@
     "title": "Kako rad ide od ideje do provjerenog izdanja",
     "text": [
       "CTO agent najbolje radi kada prati jednu jasnu petlju umjesto da odmah uskače u izmjene. Vi ostajete zaduženi za smjer proizvoda, rizična spajanja i dugoročna pravila; agent preuzima istraživanje, implementaciju, provjere i pripremu pregleda.",
-      "Jedan zadatak može upravljati s više T3 sesija. Ostali zadaci mogu pratiti njihov status. Nessie svaki sat provjerava kasni li aktivni rad i nedostaju li potvrde o završetku sesija. Zahtjev za dozvolu može pokrenuti raniju provjeru. Zaštićene radnje mora odobriti vlasnik veze. Zaključeni zadaci na pregledu koji čekaju ljude ili drugi zadatak prorjeđuju provjere na 12 sati (ili do 24 sata kada je zakazano) i vraćaju se na satne provjere ako se ponovo otvore."
+      "Jedan zadatak može upravljati s više T3 sesija. Ostali zadaci mogu pratiti njihov status. Nessie svaki sat provjerava kasni li aktivni rad i nedostaju li potvrde o završetku sesija. Zahtjev za dozvolu može pokrenuti raniju provjeru. Zaštićene radnje mora odobriti vlasnik veze. Zaključeni zadaci na pregledu koji čekaju ljude ili drugi zadatak prorjeđuju provjere na 12 sati (ili do 24 sata kada je zakazano) i vraćaju se na satne provjere ako se ponovo otvore. Možete podesiti autonomni tempo svakog projekta u bilo kojem trenutku kratkom porukom CTO-u (npr. pauzirano, sporo, normalno, brzo ili maksimalno, uz broj paralelnih tiketa)."
     ],
     "legend": [
       "<strong>Ideja i propitivanje</strong>: testirajte grub zahtjev kratkim, fokusiranim pitanjima prije nego što iko napiše kod.",

@@ -22,7 +22,7 @@
     "title": "Kā darbs virzās no idejas līdz pārbaudītam laidienam",
     "text": [
       "CTO aģents vislabāk strādā, kad ievēro vienu skaidru ciklu, nevis uzreiz sāk labot kodu. Jūs saglabājat kontroli pār produkta virzienu, riskantām apvienošanām un ilgtermiņa noteikumiem; aģents veic izpēti, ieviešanu, pārbaudes un pārskata sagatavošanu.",
-      "Viens uzdevums var pārvaldīt vairākas T3 sesijas. Citos uzdevumos var sekot to statusam. Ik stundu Nessie pārbauda, vai aktīvie darbi nekavējas un vai netrūkst sesiju pabeigšanas apstiprinājumu. Atļaujas pieprasījums var ierosināt agrāku pārbaudi. Aizsargātās darbības jāapstiprina savienojuma īpašniekam. Pabeigtie pārskatīšanas uzdevumi, kas gaida cilvēkus vai citu uzdevumu, pagarina pārbaužu intervālu līdz 12 stundām (vai līdz 24 stundām pēc grafika) un atkārtotas atvēršanas gadījumā atgriežas pie ikstundas pārbaudēm."
+      "Viens uzdevums var pārvaldīt vairākas T3 sesijas. Citos uzdevumos var sekot to statusam. Ik stundu Nessie pārbauda, vai aktīvie darbi nekavējas un vai netrūkst sesiju pabeigšanas apstiprinājumu. Atļaujas pieprasījums var ierosināt agrāku pārbaudi. Aizsargātās darbības jāapstiprina savienojuma īpašniekam. Pabeigtie pārskatīšanas uzdevumi, kas gaida cilvēkus vai citu uzdevumu, pagarina pārbaužu intervālu līdz 12 stundām (vai līdz 24 stundām pēc grafika) un atkārtotas atvēršanas gadījumā atgriežas pie ikstundas pārbaudēm. Jebkurā brīdī varat samazināt vai palielināt katra projekta autonomo tempu ar īsu ziņu CTO (pauzēts, lēns, parasts, ātrs vai maksimāls, ar papildu paralēlo biļešu limitu)."
     ],
     "legend": [
       "<strong>Ideja un izjautāšana</strong>: pārbaudiet sākotnējo pieprasījumu ar īsiem, mērķtiecīgiem jautājumiem, pirms kāds sāk rakstīt kodu.",

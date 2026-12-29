@@ -8,19 +8,11 @@ import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
 import { CAPABILITY_USE_TOOL_DEFINITION, DELEGATE_TOOL_DEFINITION, WORKER_REPORT_TOOL,
   SPAWN_SUBTASK_TOOL } from './builtin-worker-tools.js'
 export { CAPABILITY_USE_TOOL_DEFINITION } from './builtin-worker-tools.js'
-import {
-  CONVERSATION_REFERENCE_TOOL_DEFINITION,
-  NAVIGATION_TOOL_DEFINITIONS,
-} from './builtin-navigation-tools.js'
+import { CONVERSATION_REFERENCE_TOOL_DEFINITION, NAVIGATION_TOOL_DEFINITIONS } from './builtin-navigation-tools.js'
 import { APP_SETUP_TOOL_DEFINITIONS } from './builtin-app-setup-tools.js'
+import { DASHBOARD_EMBED_TOOL_DEFINITIONS, DASHBOARD_TOOL_DEFINITIONS } from './builtin-dashboard-tools.js'
 import {
-  DASHBOARD_EMBED_TOOL_DEFINITIONS,
-  DASHBOARD_TOOL_DEFINITIONS,
-} from './builtin-dashboard-tools.js'
-import {
-  ATTACHMENT_LIST_TOOL_DEFINITION,
-  ATTACHMENT_READ_TOOL_DEFINITION,
-  ATTACHMENT_UPLOAD_TOOL_DEFINITION,
+  ATTACHMENT_LIST_TOOL_DEFINITION, ATTACHMENT_READ_TOOL_DEFINITION, ATTACHMENT_UPLOAD_TOOL_DEFINITION,
 } from './builtin-attachment-tools.js'
 import { CARD_TOOL_DEFINITIONS } from './builtin-card-tools.js'
 import { EVENT_RESULT_SUBMIT_TOOL_DEFINITION } from './builtin-internal-event-tools.js'
@@ -74,6 +66,7 @@ export { WATCH_FOR_TOOL_ID } from './builtin-watch-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
 import { WATCH_TOOL_DEFINITIONS } from './builtin-watch-tools.js'
 import { LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
+import { PROJECT_DRIVE_TOOL_DEFINITIONS } from './builtin-project-drive-tools.js'
 import { CODE_REVIEW_TOOL_DEFINITIONS } from './builtin-code-review-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
@@ -107,6 +100,11 @@ export {
 export { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
 export { CODE_REVIEW_TOOL_DEFINITIONS } from './builtin-code-review-tools.js'
 export { LIVE_PROGRESS_START_TOOL_ID, LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
+export {
+  PROJECT_DRIVE_GET_TOOL_ID,
+  PROJECT_DRIVE_SET_TOOL_ID,
+  PROJECT_DRIVE_TOOL_DEFINITIONS,
+} from './builtin-project-drive-tools.js'
 export {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -480,6 +478,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,
   ...LIVE_PROGRESS_TOOL_DEFINITIONS,
+  ...PROJECT_DRIVE_TOOL_DEFINITIONS,
   ...CODE_REVIEW_TOOL_DEFINITIONS,
   ...TASK_SET_TOOL_DEFINITIONS,
 ]
@@ -493,10 +492,7 @@ export const WORKFLOW_TOOL_DEFINITIONS: BuiltinToolDefinition[] = buildWorkflowT
 )
 
 export const BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
-
-export const WORKFLOW_TOOL_IDS = new Set(
-  WORKFLOW_TOOL_DEFINITIONS.map((tool) => tool.id),
-)
+export const WORKFLOW_TOOL_IDS = new Set(WORKFLOW_TOOL_DEFINITIONS.map((tool) => tool.id))
 
 // Every registry entry the deployment owns: the callable builtins, the
 // workflow-only step tools, and the capability grants (`project_operator`),
@@ -514,6 +510,4 @@ export const PROJECT_OPERATOR_TOOL_IDS: ReadonlySet<string> = new Set(
   BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.projectOperator === true).map((tool) => tool.id),
 )
 
-export const SYSTEM_TOOL_IDS = new Set(
-  SYSTEM_TOOL_DEFINITIONS.map((tool) => tool.id),
-)
+export const SYSTEM_TOOL_IDS = new Set(SYSTEM_TOOL_DEFINITIONS.map((tool) => tool.id))

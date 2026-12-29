@@ -22,7 +22,7 @@
     "title": "Sådan bevæger arbejdet sig fra idé til en verificeret release",
     "text": [
       "En CTO-agent fungerer bedst, når den følger ét klart loop i stedet for at hoppe direkte ud i rettelser. Du beholder styringen over produktretning, risikable merges og langsigtede regler; agenten tager sig af afklaring, implementering, tjek og forberedelse af gennemgang.",
-      "Én opgave kan styre flere T3-sessioner. Andre opgaver kan følge deres status. Hver time tjekker Nessie, om aktivt arbejde er forsinket, eller om der mangler bekræftelser på afsluttede sessioner. En anmodning om tilladelse kan udløse et tidligere tjek. Beskyttede handlinger skal godkendes af forbindelsens ejer. Afsluttede opgaver i gennemgang, der venter på personer eller en anden opgave, reducerer tjek til hver 12. time (eller op til 24 timer ved planlægning) og vender tilbage til timelige tjek, hvis de genåbnes."
+      "Én opgave kan styre flere T3-sessioner. Andre opgaver kan følge deres status. Hver time tjekker Nessie, om aktivt arbejde er forsinket, eller om der mangler bekræftelser på afsluttede sessioner. En anmodning om tilladelse kan udløse et tidligere tjek. Beskyttede handlinger skal godkendes af forbindelsens ejer. Afsluttede opgaver i gennemgang, der venter på personer eller en anden opgave, reducerer tjek til hver 12. time (eller op til 24 timer ved planlægning) og vender tilbage til timelige tjek, hvis de genåbnes. Du kan når som helst skrue op eller ned for et projekts autonome tempo med en kort besked til CTO (sat på pause, langsom, normal, hurtig eller maks, inklusive antal parallelle opgaver)."
     ],
     "legend": [
       "<strong>Idé og afklaring</strong>: trykprøv en grov forespørgsel med korte, målrettede spørgsmål, før nogen skriver kode.",

@@ -669,7 +669,7 @@
     },
     "usage": {
       "title": "Tokens utilisés",
-      "description": "Ce que chaque modèle a lu et écrit dans les sessions T3 Code de ce ticket. L’entrée provenant du cache coûte généralement beaucoup moins cher.",
+      "description": "Jetons consommés sur ce ticket, répartis entre les agents propres à Nessie (indiquant ce que Nessie facture) et les harnais de codage externes.",
       "none": "Aucune donnée pour l’instant. Elles proviennent d’un Nessie Computer à jour sur la machine qui exécute T3 Code.",
       "input": "Entrée",
       "cached": "Depuis le cache",
@@ -685,6 +685,28 @@
         "input": "Entrée : {{amount}}",
         "cached": "Depuis le cache : {{amount}}",
         "output": "Sortie : {{amount}}"
+      },
+      "nessie": {
+        "title": "Agents Nessie",
+        "description": "Orchestration et exécutions d’agents réalisées dans Nessie (comme le CTO).",
+        "calls": "Appels : {{amount}}",
+        "billing": {
+          "billed": "Facturé par Nessie",
+          "subscription": "Abonnement personnel · non facturé",
+          "local": "Ordinateur local · non facturé"
+        }
+      },
+      "harnesses": {
+        "title": "Harnais de codage",
+        "description": "Sessions T3 Code et leurs sous-agents délégués. Exécutés sur vos comptes de codage connectés et non facturés par Nessie."
+      },
+      "provider": {
+        "codex": "Codex",
+        "claudeAgent": "Claude",
+        "antigravity": "Antigravity",
+        "opencode": "OpenCode",
+        "gemini": "Gemini",
+        "cursor": "Cursor"
       }
     },
     "events": {

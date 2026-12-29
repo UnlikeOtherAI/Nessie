@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Track all coding harness providers and separate Nessie-billed tokens per ticket",
+  "changes": [
+    "Each ticket in Dev now separates Nessie’s own agent usage (labeled as billed by Nessie, personal subscription, or local computer) from external coding harnesses (not billed by Nessie).",
+    "Coding harness usage now tracks the executed provider driver alongside models and effort, and automatically discovers and accounts for delegated child threads spawned inside linked T3 Code sessions (including cross-computer children in the same team)."
+  ]
+}

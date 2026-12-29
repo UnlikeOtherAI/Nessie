@@ -6,7 +6,7 @@ export const projectsSkill: SectionSkill = {
   id: 'projects',
   section: 'projects',
   title: 'Projects and tickets',
-  when: 'Find projects, boards, tickets, quality readiness checks and remembered engineering corrections.',
+  when: 'Find projects, boards, tickets, autonomous drive, quality checks and saved corrections.',
   scopes: { read: ['boards_read'], change: ['boards_write', 'documents_read'] },
   things: [
     { kind: 'project', text: '`projectId` ← nessie_project_list, nessie_project_create' },
@@ -40,5 +40,5 @@ export const projectsSkill: SectionSkill = {
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],
-  toolSetHash: '554b582a74ee3090',
+  toolSetHash: '0f7a76013f30a260',
 }

@@ -22,7 +22,7 @@
     "title": "Jak práce postupuje od nápadu k ověřenému vydání",
     "text": [
       "CTO agent funguje nejlépe, když dodržuje jednu jasnou smyčku místo toho, aby se rovnou vrhl do úprav. Vy držíte směr produktu, riziková sloučení a dlouhodobá pravidla; agent zvládá průzkum, implementaci, kontroly a přípravu revize.",
-      "K jednomu úkolu může patřit několik relací T3. Další úkoly mohou sledovat jejich stav. Nessie každou hodinu kontroluje, zda se práce nezdržela a zda nechybí potvrzení o uzavření relací. Žádost o oprávnění může kontrolu spustit dříve. Chráněné akce musí schválit vlastník připojení. Uzavřené úkoly v revizi, které čekají na lidi nebo jiný úkol, prodlužují interval kontrol na 12 hodin (případně až 24 hodin při naplánování) a po znovuotevření se vracejí k hodinovým kontrolám."
+      "K jednomu úkolu může patřit několik relací T3. Další úkoly mohou sledovat jejich stav. Nessie každou hodinu kontroluje, zda se práce nezdržela a zda nechybí potvrzení o uzavření relací. Žádost o oprávnění může kontrolu spustit dříve. Chráněné akce musí schválit vlastník připojení. Uzavřené úkoly v revizi, které čekají na lidi nebo jiný úkol, prodlužují interval kontrol na 12 hodin (případně až 24 hodin při naplánování) a po znovuotevření se vracejí k hodinovým kontrolám. Autonomní tempo každého projektu můžete kdykoli zvýšit nebo snížit jednoduchou zprávou CTO (pozastaveno, pomalu, normálně, rychle nebo naplno, včetně počtu paralelních úkolů)."
     ],
     "legend": [
       "<strong>Nápad a vyptávání</strong>: prověřte hrubý požadavek krátkými cílenými otázkami dříve, než kdokoli napíše kód.",

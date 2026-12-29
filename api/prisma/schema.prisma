@@ -1445,6 +1445,7 @@ model User {
   newsReadState                         PlatformNewsReadState?
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
+  authorizedProjectAutonomousDrives ProjectAutonomousDrive[] @relation("ProjectAutonomousDriveAuthorizer")
   id                                    String                                 @id @default(uuid()) @db.Uuid
   email                                 String?                                @unique
   // Stable UOA principal reference. UOA-owned profile fields are inapplicable
@@ -2297,6 +2298,7 @@ model Project {
   nessieCalendarEvents NessieCalendarEvent[]
   archivedAt DateTime? @map("archived_at")
   executorAccess ExecutorProjectAccess[]
+  autonomousDrives ProjectAutonomousDrive[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
   // A project can show one member-chosen identity in the sidebar: either an
@@ -4676,6 +4678,7 @@ model Agent {
   skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
   conversationSuggestions AgentConversationSuggestions[]
+  projectAutonomousDrives ProjectAutonomousDrive[]
   id                             String                          @id @default(uuid()) @db.Uuid
   name                           String
   role                           String                          @default("assistant")
@@ -10675,6 +10678,8 @@ model TokenLedgerEvent {
   @@index([localInferenceBindingId])
   // Budget period sums query by project/team ALONE (scopeUsageWhere), so they
   // need indexes leading with project_id / team_id, not organization_id.
+  // Per-ticket usage lookups also use partial SQL indexes on (organization_id, thread_id)
+  // and (organization_id, task_id) created concurrently in migrations 20261229130100/130200.
   @@index([projectId, occurredAt(sort: Desc)])
   @@index([teamId, occurredAt(sort: Desc)])
   @@map("token_ledger_events")
@@ -22250,6 +22255,7 @@ model DevRunUsage {
   ordinal          Int
   status           String
   attempts         Int
+  provider         String?
   models           String[]
   effort           String?
   coverage         String
@@ -22672,4 +22678,33 @@ model NativeDeltaSnapshot {
   @@index([scopeHash, requestHash], map: "native_delta_snapshots_scope_request_idx")
   @@index([expiresAt], map: "native_delta_snapshots_expires_at_idx")
   @@map("native_delta_snapshots")
+}
+
+/// Per-project autonomous work drive authorized by a board editor for an agent.
+/// Controls autonomous unblocked backlog pickup and parallel active ticket cap
+/// (docs/standards/project-autonomous-drive.md).
+model ProjectAutonomousDrive {
+  id                    String   @id @default(uuid()) @db.Uuid
+  organizationId        String   @map("organization_id") @db.Uuid
+  teamId                String   @map("team_id") @db.Uuid
+  projectId             String   @map("project_id") @db.Uuid
+  agentId               String   @map("agent_id") @db.Uuid
+  mode                  String   @default("off")
+  maxParallel           Int?     @map("max_parallel")
+  authorizedByUserId    String   @map("authorized_by_user_id") @db.Uuid
+  authorizedByMessageId String?  @map("authorized_by_message_id") @db.Uuid
+  authorizedByOrigin    Json?    @map("authorized_by_origin")
+  authorizedAt          DateTime @default(now()) @map("authorized_at")
+  note                  String?
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  project      Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  agent        Agent   @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  authorizedBy User    @relation("ProjectAutonomousDriveAuthorizer", fields: [authorizedByUserId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, agentId], map: "project_autonomous_drives_project_agent_key")
+  @@index([organizationId, teamId], map: "project_autonomous_drives_org_team_idx")
+  @@index([mode], map: "project_autonomous_drives_mode_idx")
+  @@map("project_autonomous_drives")
 }

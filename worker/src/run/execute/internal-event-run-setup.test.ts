@@ -169,7 +169,7 @@ test('a trusted event\'s wake holds its policy\'s tools and the result tool; any
   const jobs = BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id.startsWith('outcome_job_')).map(tool => tool.id)
   assert.ok(jobs.length > 0)
   assert.deepEqual([...resolveWithheldRunToolIds(ordinary)], [
-    ...jobs, 'live_progress_start', 'live_progress_stop', ...reserved,
+    ...jobs, 'live_progress_start', 'live_progress_stop', 'project_drive_set', ...reserved,
   ])
 })
 

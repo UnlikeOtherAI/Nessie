@@ -1151,7 +1151,8 @@ run = "node admin/scripts/run-tests.mjs unit --component=platform-i18n"
 [recipes.worker-build]
 description = "Build @nessie/worker and its workspace dependencies"
 hosts = ["any"]
-cpu = 4
+# Runs turbo with --concurrency=2 (measured avg 1.40 CPUs across 11 runs).
+cpu = 2
 # Measured peak is 10 to 11 GB; at 8GiB the worker stops it for memory.
 memory = "12GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
@@ -2467,8 +2468,9 @@ run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs comms"
 description = "Run @nessie/api T3 sessions, executors & local inference test component"
 hosts = ["any"]
 requires = ["docker", "node>=22", "pnpm"]
-cpu = 4
-memory = "12GiB"
+# Measured max 1.25 CPUs / 5.63 GiB peak; 8GiB unlocks umac (11.5 GiB ceiling) alongside minis/server1.
+cpu = 3
+memory = "8GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
@@ -2541,8 +2543,9 @@ run = "node scripts/api-component-db.mjs t3-sessions"
 description = "Run @nessie/api MCP, apps, connectors & mailboxes test component"
 hosts = ["any"]
 requires = ["docker", "node>=22", "pnpm"]
-cpu = 4
-memory = "12GiB"
+# Measured max 2.34 CPUs / 5.70 GiB peak; 8GiB unlocks umac (11.5 GiB ceiling) alongside minis/server1.
+cpu = 3
+memory = "8GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
@@ -3121,7 +3124,8 @@ description = "Build and typecheck API and worker, then check ticket sessions an
 timeout = "180m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
-cpu = 4
+# Measured avg 1.25 CPUs / max 2.25 CPUs across 11 runs; memory stays at 12GiB (10.58 GiB peak).
+cpu = 3
 memory = "12GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
@@ -3200,7 +3204,7 @@ run = "pnpm exec eslint api/src/routes/dev-environments.ts api/src/services/dev-
 [[recipes.dev-t3-db.steps]]
 name = "test"
 kind = "test"
-needs = ["build"]
+needs = ["typecheck", "eslint"]
 run = "node scripts/dev-t3-db.mjs"
 
 [recipes.platform-skills-db]
@@ -3282,5 +3286,5 @@ run = "pnpm --filter @nessie/knowledge --filter @nessie/worker typecheck"
 [[recipes.platform-skills-db.steps]]
 name = "test"
 kind = "test"
-needs = ["build"]
+needs = ["typecheck"]
 run = "node scripts/platform-skills-db.mjs"

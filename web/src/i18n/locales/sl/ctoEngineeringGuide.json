@@ -22,7 +22,7 @@
     "title": "Kako delo poteka od ideje do preverjene izdaje",
     "text": [
       "CTO agent deluje najbolje, ko sledi eni jasni zanki, namesto da takoj začne spreminjati kodo. Vi vodite smer izdelka, tvegana združevanja in dolgoročna pravila; agent pa opravlja raziskovanje, izvedbo, preverjanja in pripravo pregleda.",
-      "En zahtevek lahko nadzoruje več sej T3. Drugi zahtevki lahko spremljajo njihovo stanje. Nessie vsako uro preveri, ali delo zamuja in ali manjkajo potrdila o zaključku sej. Zahteva za dovoljenje lahko sproži zgodnejše preverjanje. Zaščitena dejanja mora odobriti lastnik povezave. Zaključeni zahtevki v pregledu, ki čakajo na ljudi ali drug zahtevek, podaljšajo preverjanje na 12 ur (ali do 24 ur, če je načrtovano) in se ob ponovnem odprtju vrnejo na urno preverjanje."
+      "En zahtevek lahko nadzoruje več sej T3. Drugi zahtevki lahko spremljajo njihovo stanje. Nessie vsako uro preveri, ali delo zamuja in ali manjkajo potrdila o zaključku sej. Zahteva za dovoljenje lahko sproži zgodnejše preverjanje. Zaščitena dejanja mora odobriti lastnik povezave. Zaključeni zahtevki v pregledu, ki čakajo na ljudi ali drug zahtevek, podaljšajo preverjanje na 12 ur (ali do 24 ur, če je načrtovano) in se ob ponovnem odprtju vrnejo na urno preverjanje. Avtonomni tempo posameznega projekta lahko kadar koli upočasnite ali pospešite s kratkim sporočilom CTO-ju (zaustavljeno, počasi, običajno, hitro ali največ, z izbirno omejitvijo vzporednih zahtevkov)."
     ],
     "legend": [
       "<strong>Ideja in preverjanje</strong>: preizkusite grobo zahtevo s kratkimi, usmerjenimi vprašanji, preden kdo napiše kodo.",
