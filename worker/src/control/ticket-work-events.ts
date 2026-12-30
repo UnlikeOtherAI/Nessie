@@ -401,5 +401,7 @@ export const describeWakeEvent = async (
     ...described,
     ...(origin ? { source: origin } : {}),
     ...(by ? { by } : {}),
+    ...(input.machineLess ? { allowsEndedWork: true }
+      : input.reason === 'ticket_moved' ? { allowsEndedWork: false } : {}),
   }
 }

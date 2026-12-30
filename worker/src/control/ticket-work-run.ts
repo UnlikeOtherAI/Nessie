@@ -134,6 +134,7 @@ const kickoffEvent = (event: DescribedWakeEvent): TicketWorkKickoffEvent => ({
   ...(event.source ? { source: event.source } : {}),
   ...(event.by ? { by: event.by } : {}),
   ...(event.session ? { session: event.session } : {}),
+  ...(event.allowsEndedWork !== undefined ? { allowsEndedWork: event.allowsEndedWork } : {}),
 })
 
 /**

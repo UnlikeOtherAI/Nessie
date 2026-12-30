@@ -2,6 +2,7 @@ import { returnAssignmentId } from '../delegation/return-eligibility.js'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { runClaimableSql, runHasCurrentStartOccurrence } from '@nessie/db'
 import { Prisma } from '@prisma/client'
+import { kickoffEventAllowsEndedWork } from '@nessie/schemas'
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
 import { kickoffMetadata } from '../../control/ticket-work-run.js'
@@ -209,7 +210,8 @@ export const admitRunJob = async (
   const kickoff = existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId
     ? kickoffMetadata(message.metadata) : null
   if (kickoff && kickoff.workId === existingRun?.ticketWorkId
-    && kickoff.events.some(event => event.reason === 'reminder' && event.session)) {
+    && (kickoff.events.some(event => event.reason === 'reminder' && event.session)
+      || kickoff.events.some(event => !kickoffEventAllowsEndedWork(event)))) {
     context.ticketQuestionWorkId = kickoff.workId
   }
   if (await ticketReferenceNeedsWorkKickoff(deps.prisma, message.metadata, context.run.threadId)) {
