@@ -123,8 +123,16 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       importRef: importReference(c.token), busy: !idlePage(latest), settled: t.settled,
       pending: t.pendingRequestCount, ...detail })
   }
+  const { importToken, importBinding: binding, importAttempt, unsettledImportAt } = deps.writer.intent
+  const hasKnownImport = Boolean(ref || importToken || binding || importAttempt || unsettledImportAt)
+    || (!scan.incomplete && !candidates.length && Boolean(await deps.db.devTicketSessionHistory.count({
+      where: { taskId: deps.writer.taskId, writerId: deps.writer.id, role: 'import' },
+    })))
+  const cleanNone = !scan.incomplete && !hasKnownImport
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
-    status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idlePage(chosen.page) ? 'busy' : 'verified',
+    status: !chosen
+      ? candidates.length ? 'ambiguous' : cleanNone ? 'none' : 'unavailable'
+      : !idlePage(chosen.page) ? 'busy' : 'verified',
     notice: candidates.some(c => c.followUp) ? 'An open follow-up needs verification. To resume a permitted one, '
       + 'pass its followUp object, importRef and original sessionId to dev_thread_recover. '
       + 'reopenSettledAt reopens only that settlement. No launch or approval.'
@@ -132,7 +140,8 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       : chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
       + 'with the original sessionId, its importRef and settleOnly:true. Verify the receipt. '
       + 'Never duplicate a writer.'
-      : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.' : retry }
+      : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.'
+      : cleanNone ? 'No unsettled imported copies were found on any connected eligible sibling Computer.' : retry }
 }
 
 export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string,

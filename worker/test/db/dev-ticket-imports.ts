@@ -70,6 +70,56 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     assert.ok('candidates' in result)
     return result
   }
+  const empty = await inspect()
+  assert.equal(empty.status, 'none')
+  assert.equal(empty.incomplete, false)
+  assert.deepEqual(empty.candidates, [])
+  assert.match(empty.notice, /No unsettled imported copies/)
+  // A stale importRef on an empty scan must still stay unavailable rather than denying a known copy.
+  const staleRef = await inspect('00000000-0000-8000-a000-000000000001')
+  assert.equal(staleRef.status, 'unavailable')
+  assert.equal(staleRef.incomplete, false)
+  // Prove that a hex-valid copy verifies unpinned, then fails closed solely due to placement pin,
+  // while pinned_elsewhere and platform_mismatch empty scans still report clean none (unless paused).
+  const owner = (await db.mcpServerInstance.findUniqueOrThrow({ where: { id: original.intent.instanceId },
+    select: { scopeId: true } })).scopeId!
+  const sibling = await db.devEnvironment.findUniqueOrThrow({ where: { id: environmentId },
+    select: { machineId: true } })
+  const stray = add('c')
+  try {
+    assert.equal((await inspect()).status, 'verified')
+    await db.devTicketPlacement.create({ data: { taskId: original.taskId, pinnedMachineId: original.machineId,
+      setByUserId: owner } })
+    try {
+      const pinnedStray = await inspect()
+      assert.equal(pinnedStray.status, 'unavailable')
+      assert.equal(pinnedStray.incomplete, true)
+      assert.deepEqual(pinnedStray.candidates, [])
+      host.threads.delete(stray.threadId)
+      const pinnedEmpty = await inspect()
+      assert.equal(pinnedEmpty.status, 'none')
+      assert.equal(pinnedEmpty.incomplete, false)
+      // Owner pause on a pinned-away sibling must still fail closed.
+      await db.executor.update({ where: { id: sibling.machineId! }, data: { ownerPausedAt: new Date() } })
+      try {
+        const pausedEmpty = await inspect()
+        assert.equal(pausedEmpty.status, 'unavailable')
+        assert.equal(pausedEmpty.incomplete, true)
+      } finally {
+        await db.executor.update({ where: { id: sibling.machineId! }, data: { ownerPausedAt: null } })
+      }
+      // Platform mismatch on an empty sibling also scans cleanly.
+      await db.devTicketPlacement.update({ where: { taskId: original.taskId },
+        data: { pinnedMachineId: null, platform: 'macos' } })
+      const platformEmpty = await inspect()
+      assert.equal(platformEmpty.status, 'none')
+      assert.equal(platformEmpty.incomplete, false)
+    } finally {
+      await db.devTicketPlacement.delete({ where: { taskId: original.taskId } })
+    }
+  } finally {
+    host.threads.delete(stray.threadId)
+  }
   const first = add('a')
   await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })
   assert.equal((await inspect()).status, 'unavailable')

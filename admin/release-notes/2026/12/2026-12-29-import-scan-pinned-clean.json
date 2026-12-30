@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Report clean empty T3 import scans and allow scanning pinned-away sibling Computers",
+  "changes": [
+    "`dev_thread_read` with `imports: true` now returns `status: \"none\"` and `incomplete: false` when every connected eligible sibling Computer was scanned with no unsettled imported copies and no prior import reference or pin is recorded, instead of returning `status: \"unavailable\"`.",
+    "Import discovery now scans sibling Computers that fail only placement (`pinned_elsewhere` or `platform_mismatch`) after rechecking non-placement admission guards (`owner_paused`, `sessions_off`, `not_lent`, `outside_hours`), while still failing closed if any non-readOnly copy exists on an inadmissible Computer."
+  ]
+}

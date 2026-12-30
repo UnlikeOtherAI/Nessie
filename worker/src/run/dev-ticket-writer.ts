@@ -15,6 +15,7 @@ export type LaunchIntent = {
   }>
   archiveRetirement?: { key: string; id: string; step: 'unarchive' | 'settle' | 'archive' }
   importBinding?: string
+  unsettledImportAt?: string
   importSuccessor?: string
   recoveredMergeRun?: string
   approvedMoveSettlement?: string
