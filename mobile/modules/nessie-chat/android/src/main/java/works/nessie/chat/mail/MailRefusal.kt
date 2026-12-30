@@ -30,6 +30,8 @@ internal fun PageSession.mailRefusal(error: Exception, fallback: String): String
         code == "ATTACHMENTS_UNAVAILABLE" -> mail("filesUnavailable")
         code == "ALREADY_SENT" -> mail("compose.alreadySent")
         code == "DELIVERY_UNKNOWN" -> mail("compose.unknownDelivery")
+        code == "RECIPIENT_DOMAIN_UNREACHABLE" -> mail("compose.domainUnreachable",
+            ((error as? PageFailure)?.details ?: JSONObject()).rows("domains").joinToString { it.text("domain") })
         code in mailMediaRefusals -> {
             val details = (error as? PageFailure)?.details ?: JSONObject()
             details.rows("refusals").map { mailMediaProblem(it.text("code"), it.text("title")) }

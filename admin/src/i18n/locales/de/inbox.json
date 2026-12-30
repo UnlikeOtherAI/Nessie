@@ -167,6 +167,25 @@
         "microsoft": "Microsoft"
       }
     },
+    "mailDelivery": {
+      "bounced": "Eine E-Mail von {{account}} an {{recipient}} kam als unzustellbar zurück: {{reason}}.",
+      "bouncedUnnamed": "Eine E-Mail von {{account}} kam als unzustellbar zurück: {{reason}}.",
+      "notSent": "Eine E-Mail von {{account}} wurde nicht gesendet: {{reason}}.",
+      "unknown": "Wir können nicht feststellen, ob eine E-Mail von {{account}} gesendet wurde. Prüfen Sie den Ordner Gesendet, bevor Sie sie erneut senden.",
+      "unreadable": "Eine von Ihnen gesendete E-Mail braucht Ihre Aufmerksamkeit",
+      "reason": {
+        "address_not_found": "die Adresse existiert nicht",
+        "domain_not_found": "die Domain kann keine E-Mails empfangen",
+        "mailbox_full": "das Postfach des Empfängers ist voll",
+        "message_too_large": "die E-Mail ist zu groß",
+        "blocked": "ein Mailserver hat sie blockiert",
+        "gave_up": "der Mailserver des Empfängers war nicht erreichbar",
+        "sign_in": "das Postfach konnte sich nicht anmelden",
+        "server_unreachable": "der Mailserver hat nicht geantwortet",
+        "access_ended": "Senden von diesem Postfach ist für Sie nicht mehr möglich",
+        "refused": "der Mailserver hat sie abgelehnt"
+      }
+    },
     "calendarShift": {
       "published": "Neu in Ihrem Kalender: {{what}}",
       "changed": "In Ihrem Kalender geändert: {{what}}",

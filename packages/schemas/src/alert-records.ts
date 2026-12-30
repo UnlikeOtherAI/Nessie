@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { ConnectionHealthAlertMetadataSchema } from './connection-health.js'
 import { CommsEndpointProviderSchema } from './customer-comms.js'
 import { COMMS_CUSTOMER_ATTENTION_REASONS } from './customer-comms-meta.js'
+import { MailDeliveryAlertMetadataSchema } from './mail-delivery.js'
 import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
 import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
@@ -128,6 +129,11 @@ export const UserAlertKindSchema = z.enum([
   // moved, changed or removed, or somebody declined or took a place on one
   // they planned (docs/standards/nessie-calendars.md, "The bell").
   'calendar_shift',
+  // An email this person sent from a connected mailbox did not leave, or came
+  // back from a recipient (`mail-delivery:<action>:<recipient or outcome>`),
+  // for its sender alone (docs/standards/connected-mailboxes/delivery.md). No
+  // realtime frame carries it, only the sender's next bell read.
+  'mail_delivery',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -303,7 +309,8 @@ export const UserAlertRecordSchema = z.object({
   // Present only on a `budget_alert` row. Optional so a replica of the
   // previous build, which never sets it, still parses every row it sends.
   budgetAlert: BudgetAlertSummarySchema.nullable().optional(),
-  // Present only on a `clients_attention` row. Optional for the same reason.
+  // Present only on a `clients_attention` row, and the conversation also on a
+  // `mail_delivery` row about a reply to a customer. Optional for the same reason.
   commsEndpointId: z.string().uuid().nullable().optional(),
   commsConversationId: z.string().uuid().nullable().optional(),
   clientsAttention: ClientsAttentionSummarySchema.nullable().optional(),
@@ -334,6 +341,8 @@ export const UserAlertRecordSchema = z.object({
   connectionHealth: ConnectionHealthAlertMetadataSchema.nullable().optional(),
   // Present only on a `calendar_shift` row; optional so the previous build's rows still parse.
   calendarShift: CalendarShiftAlertSummarySchema.nullable().optional(),
+  // Present only on a `mail_delivery` row; optional so the previous build's rows still parse.
+  mailDelivery: MailDeliveryAlertMetadataSchema.nullable().optional(),
   // Present on a `task_due` row written by finance compliance reminder sweeps
   // (where `taskId` is null). Routes to the entity's compliance dashboard.
   financeCompliance: FinanceComplianceAlertSummarySchema.nullable().optional(),

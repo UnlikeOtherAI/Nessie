@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { MailDialError, SmtpError } from '@nessie/agent-mail'
 import { sealSecret } from '@nessie/comms-connect'
 
 import {
@@ -9,8 +10,8 @@ import {
   listConnectedMailAccounts,
   listConnectedMailThreads,
 } from '../src/connected-mail.js'
+import { readMailboxDelivery } from '../src/mailbox-delivery.js'
 import {
-  readMailboxSendAction,
   resolveStaleMailboxSendDispatches,
   sendConnectedMailboxMail,
 } from '../src/mailbox-send-actions.js'
@@ -152,7 +153,8 @@ test('disconnecting during a Gmail listing withholds the late provider result', 
   }), (error: unknown) => error instanceof ConnectedMailError && error.code === 'NOT_FOUND')
 })
 
-test('an SMTP failure is delivery_unknown and the same idempotency key never dials again', async () => {
+/** One private mailbox and its send action, with whatever its server does when it is handed an email. */
+const smtpAttempt = (sendMailbox: () => Promise<void>) => {
   let action: Record<string, unknown> | undefined
   const sends: unknown[] = []
   const connection = {
@@ -195,21 +197,53 @@ test('an SMTP failure is delivery_unknown and the same idempotency key never dia
       update: async () => action,
     },
   } as unknown as PrismaClient
-  const input = {
-    body: 'Hello', idempotencyKey: '44444444-4444-4444-8444-444444444444',
-    subject: 'Status', to: ['recipient@example.test'],
-  }
   const send = () => sendConnectedMailboxMail(
-    prisma, { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }, CONNECTION_ID, input,
-    { encryptionSecret: 'test-secret' },
+    prisma, { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }, CONNECTION_ID, {
+      body: 'Hello', idempotencyKey: '44444444-4444-4444-8444-444444444444',
+      subject: 'Status', to: ['recipient@example.test'],
+    }, { encryptionSecret: 'test-secret', sendMailbox },
   )
-  await assert.rejects(send, (error: unknown) => error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN')
-  const firstMessageId = action?.messageId
-  await assert.rejects(send, (error: unknown) => error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN')
-  assert.equal(action?.state, 'delivery_unknown')
+  return { row: () => action, send, sends }
+}
+
+const refusedWith = (code: string) => (error: unknown): boolean =>
+  error instanceof ConnectedMailError && error.code === code
+
+test('silence after the message was handed over is delivery_unknown, and the same key never dials again', async () => {
+  let dials = 0
+  const attempt = smtpAttempt(async () => { dials += 1; throw new Error('connection reset') })
+  await assert.rejects(attempt.send, refusedWith('DELIVERY_UNKNOWN'))
+  const firstMessageId = attempt.row()?.messageId
+  await assert.rejects(attempt.send, refusedWith('DELIVERY_UNKNOWN'))
+  assert.equal(attempt.row()?.state, 'delivery_unknown')
+  assert.equal(attempt.row()?.failureReason, undefined, 'nothing is claimed to be known')
   assert.match(String(firstMessageId), /^nessie-[0-9a-f-]+@example\.test$/)
-  assert.equal(sends.length, 2, 'the replay sees the same durable action before refusing')
-  assert.equal(action?.messageId, firstMessageId)
+  assert.equal(attempt.sends.length, 2, 'the replay sees the same durable action before refusing')
+  assert.equal(attempt.row()?.messageId, firstMessageId)
+  assert.equal(dials, 1)
+})
+
+test('an email that never left says so with its reason, and the same key may send it', async () => {
+  const cases = [
+    { error: new MailDialError('refused'), code: 'PROVIDER_FAILED', reason: 'server_unreachable' },
+    { error: new SmtpError('The mail server refused the recipient', 550, 'recipient', false,
+      { stage: 'rcpt', enhanced: '5.1.1', reply: '550 5.1.1 No such user' }),
+      code: 'DELIVERY_REJECTED', reason: 'address_not_found' },
+    // The server read the whole message and answered no: that is an answer, not silence.
+    { error: new SmtpError('The mail server did not accept the message', 554, 'protocol', true,
+      { stage: 'body', enhanced: '5.7.1', reply: '554 5.7.1 Message refused' }),
+      code: 'DELIVERY_REJECTED', reason: 'blocked' },
+  ]
+  for (const { error, code, reason } of cases) {
+    let fail = true
+    const attempt = smtpAttempt(async () => { if (fail) throw error })
+    await assert.rejects(attempt.send, refusedWith(code), reason)
+    assert.equal(attempt.row()?.state, 'ready')
+    assert.equal(attempt.row()?.failureReason, reason)
+    fail = false
+    assert.equal((await attempt.send()).status, 'sent')
+    assert.equal(attempt.row()?.failureReason, null, 'a new attempt forgets why the last one failed')
+  }
 })
 
 test('a known sent SMTP action replays before a revoked credential is loaded', async () => {
@@ -345,6 +379,8 @@ test('a stale SMTP dispatch becomes terminal delivery_unknown', async () => {
       }],
       updateMany: async (input: unknown) => { updates.push(input); return { count: 1 } },
     },
+    // An Outbox email shows its own report, so its sender's bell stays quiet.
+    outboxItem: { count: async () => 1 },
   } as unknown as PrismaClient
   const settled = await resolveStaleMailboxSendDispatches(prisma, {
     now: () => new Date('2026-09-04T12:00:00.000Z'),
@@ -366,11 +402,13 @@ test('SMTP action status requires both mailbox entitlement and action ownership'
     emailSignatureChoice: { findFirst: async () => null },
     mailboxSendAction: { findFirst: async (input: { where: unknown }) => {
       assert.match(JSON.stringify(input.where), new RegExp(USER_ID))
-      return { id: '44444444-4444-4444-8444-444444444444', state: 'delivery_unknown' }
+      return { id: '44444444-4444-4444-8444-444444444444', state: 'delivery_unknown', bounces: [],
+        failureReason: null, failureDetail: null, followUpAt: null, followedUpAt: null, sendAfter: null, sentAt: null }
     } },
   } as unknown as PrismaClient
-  const action = await readMailboxSendAction(prisma, {
+  const { actionId, delivery } = await readMailboxDelivery(prisma, {
     organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
-  }, CONNECTION_ID, '44444444-4444-4444-8444-444444444444')
-  assert.deepEqual(action, { id: '44444444-4444-4444-8444-444444444444', state: 'delivery_unknown' })
+  }, CONNECTION_ID, { actionId: '44444444-4444-4444-8444-444444444444' })
+  assert.equal(actionId, '44444444-4444-4444-8444-444444444444')
+  assert.deepEqual({ state: delivery.state, final: delivery.final }, { state: 'unknown', final: true })
 })

@@ -167,6 +167,25 @@
         "microsoft": "Microsoft"
       }
     },
+    "mailDelivery": {
+      "bounced": "Un correo de {{account}} a {{recipient}} fue devuelto: {{reason}}.",
+      "bouncedUnnamed": "Un correo de {{account}} fue devuelto: {{reason}}.",
+      "notSent": "Un correo de {{account}} no se envió: {{reason}}.",
+      "unknown": "No podemos saber si se envió un correo de {{account}}. Revisa la carpeta Enviados antes de volver a enviarlo.",
+      "unreadable": "Un correo que enviaste necesita tu atención",
+      "reason": {
+        "address_not_found": "la dirección no existe",
+        "domain_not_found": "el dominio no puede recibir correos",
+        "mailbox_full": "el buzón del destinatario está lleno",
+        "message_too_large": "el correo es demasiado grande",
+        "blocked": "un servidor de correo lo bloqueó",
+        "gave_up": "no se pudo contactar con el servidor de correo del destinatario",
+        "sign_in": "el buzón no pudo iniciar sesión",
+        "server_unreachable": "el servidor de correo no respondió",
+        "access_ended": "ya no puedes enviar desde este buzón",
+        "refused": "el servidor de correo lo rechazó"
+      }
+    },
     "calendarShift": {
       "published": "Nuevo en tu calendario: {{what}}",
       "changed": "Cambiado en tu calendario: {{what}}",

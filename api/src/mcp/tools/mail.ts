@@ -7,6 +7,7 @@ import type { McpToolDefinition } from '../tool-context.js'
 import { mailAttachmentTools } from './mail-attachments.js'
 import { mailBridgeTools } from './mail-bridges.js'
 import { mailComposeTools } from './mail-compose.js'
+import { mailSendOutcomeTools } from './mail-send-outcome.js'
 import {
   attachmentBinding,
   folderSchema,
@@ -316,5 +317,6 @@ export const mailTools = (): McpToolDefinition[] => [
   },
   ...mailAttachmentTools(),
   ...mailComposeTools(),
+  ...mailSendOutcomeTools(),
   ...mailBridgeTools(),
 ]

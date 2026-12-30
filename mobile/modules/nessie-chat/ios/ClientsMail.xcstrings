@@ -5089,6 +5089,112 @@
         }
       }
     },
+    "compose.notSent": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento e-mail nebyl odeslán: %@. Můžete ho upravit a odeslat znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese E-Mail wurde nicht gesendet: %@. Sie können sie ändern und erneut senden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email wasn’t sent: %@. You can change it and send it again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email wasn’t sent: %@. You can change it and send it again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email wasn’t sent: %@. You can change it and send it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este correo no se envió: %@. Puedes cambiarlo y volver a enviarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet e-mail n’a pas été envoyé : %@. Vous pouvez le modifier et le renvoyer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa email non è stata inviata: %@. Puoi modificarla e inviarla di nuovo."
+          }
+        }
+      }
+    },
+    "compose.domainUnreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na %@ nelze doručit e-mail. Zkontrolujte adresu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An %@ können keine E-Mails zugestellt werden. Prüfen Sie die Adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can’t receive email. Check the address."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can’t receive email. Check the address."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can’t receive email. Check the address."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede entregar correo a %@. Revisa la dirección."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de remettre un e-mail à %@. Vérifiez l’adresse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è possibile consegnare email a %@. Controlla l’indirizzo."
+          }
+        }
+      }
+    },
     "compose.sendUnavailable": {
       "extractionState": "manual",
       "localizations": {

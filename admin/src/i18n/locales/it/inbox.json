@@ -167,6 +167,25 @@
         "microsoft": "Microsoft"
       }
     },
+    "mailDelivery": {
+      "bounced": "Un’email da {{account}} a {{recipient}} è tornata indietro: {{reason}}.",
+      "bouncedUnnamed": "Un’email da {{account}} è tornata indietro: {{reason}}.",
+      "notSent": "Un’email da {{account}} non è stata inviata: {{reason}}.",
+      "unknown": "Non sappiamo se un’email da {{account}} sia stata inviata. Controlla la cartella Posta inviata prima di inviarla di nuovo.",
+      "unreadable": "Un’email che hai inviato richiede la tua attenzione",
+      "reason": {
+        "address_not_found": "l’indirizzo non esiste",
+        "domain_not_found": "il dominio non può ricevere email",
+        "mailbox_full": "la casella del destinatario è piena",
+        "message_too_large": "l’email è troppo grande",
+        "blocked": "un server di posta l’ha bloccata",
+        "gave_up": "non è stato possibile raggiungere il server di posta del destinatario",
+        "sign_in": "la casella non è riuscita ad accedere",
+        "server_unreachable": "il server di posta non ha risposto",
+        "access_ended": "non puoi più inviare da questa casella",
+        "refused": "il server di posta l’ha rifiutata"
+      }
+    },
     "calendarShift": {
       "published": "Nuovo nel tuo calendario: {{what}}",
       "changed": "Modificato nel tuo calendario: {{what}}",

@@ -27,6 +27,16 @@ internal fun alertDestination(alert: JSONObject): String? {
             nested("safeguardingCase", "caseId").suffix("/")
         "local_inference_health" -> "/settings/accounts?tab=ai" + id("localInferenceHostId").suffix("#local-inference-host-")
         "connection_health" -> "/settings/accounts?tab=mail"
+        // The customer's conversation for a reply to one, otherwise the mailbox it left from.
+        "mail_delivery" -> {
+            val source = nested("mailDelivery", "source")
+            val account = nested("mailDelivery", "accountId")
+            when {
+                id("commsConversationId").isNotEmpty() -> "/comms/conversations/" + id("commsConversationId")
+                source.isEmpty() || account.isEmpty() -> "/channels/inbox"
+                else -> "/channels/inbox/mail/$source/$account"
+            }
+        }
         "agent_model_health" -> "/admin/agents" + id("actorAgentId").suffix("/")
         // The shift itself; one that was removed opens the person's own calendar.
         "calendar_shift" -> "/calendar" + nested("calendarShift", "eventId").suffix("/events/")
@@ -169,6 +179,7 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
                 else -> t("Your %@ account %@ stopped working. Sign in again to reconnect it.", provider, account)
             }
         }
+        "mail_delivery" -> mailDelivery(a.optJSONObject("mailDelivery"), t)
         "agent_model_health" -> if (name.isEmpty()) t("One of your agents can’t work: its AI model isn’t answering")
             else t("%@ can’t work: its AI model isn’t answering", name)
         "executor_session" -> {
@@ -217,6 +228,34 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
             channel.isEmpty() -> t("Posted an announcement")
             else -> t("%@ posted an announcement in %@", actor, channel)
         }
+    }
+}
+
+/** Why an email came back or did not leave, as a clause: the composer says it too. */
+internal fun mailDeliveryReason(code: String, t: PageCopy): String = t(when (code) {
+    "address_not_found" -> "the address doesn’t exist"
+    "domain_not_found" -> "the domain can’t receive email"
+    "mailbox_full" -> "the recipient’s mailbox is full"
+    "message_too_large" -> "the email is too large"
+    "blocked" -> "a mail server blocked it"
+    "gave_up" -> "the recipient’s mail server couldn’t be reached"
+    "sign_in" -> "the mailbox couldn’t sign in"
+    "server_unreachable" -> "the mail server didn’t respond"
+    "access_ended" -> "you can no longer send from this mailbox"
+    else -> "the mail server refused it"
+})
+
+/** The sender's own bell, so it names the address that failed and says why. */
+private fun mailDelivery(mail: JSONObject?, t: PageCopy): String {
+    if (mail == null) return t("An email you sent needs your attention")
+    val account = mail.text("account")
+    val recipient = mail.text("recipient")
+    val reason = mailDeliveryReason(mail.text("reason"), t)
+    return when {
+        mail.text("outcome") == "unknown" -> t("We can’t tell whether an email from %@ was sent. Check the Sent folder before sending it again.", account)
+        mail.text("outcome") == "not_sent" -> t("An email from %@ wasn’t sent: %@.", account, reason)
+        recipient.isEmpty() -> t("An email from %@ came back: %@.", account, reason)
+        else -> t("An email from %@ to %@ came back: %@.", account, recipient, reason)
     }
 }
 

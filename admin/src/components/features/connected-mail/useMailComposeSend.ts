@@ -21,6 +21,7 @@ import {
   buildMailComposePayload,
   isFutureDate,
   mailComposeReplyHeaders,
+  undeliverableRecipientErrors,
   validateMailComposeRecipients,
   type MailComposeDraft,
   type RecipientErrors,
@@ -209,6 +210,11 @@ export const useMailComposeSend = ({
     } catch (cause) {
       if (cause instanceof ApiClientError && ['ATTACHMENTS_UNAVAILABLE', 'ATTACHMENTS_TOO_LARGE'].includes(cause.code ?? '')) {
         setError(t(cause.code === 'ATTACHMENTS_TOO_LARGE' ? 'reader.filesTooLarge' : 'reader.filesUnavailable', { ns: 'comms' }))
+      } else if (cause instanceof ApiClientError && cause.code === 'RECIPIENT_DOMAIN_UNREACHABLE') {
+        // Refused before anything was accepted: the address is corrected and sent again.
+        setRecipientErrors(undeliverableRecipientErrors(current, cause.details,
+          (domains) => t('compose.domainUnreachable', { domains })))
+        setError(t('compose.fixRecipients'))
       } else if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
         setComposeDraft({ ...current, mailboxSendNeedsCheck: true, requestId })
         await draft.flush()

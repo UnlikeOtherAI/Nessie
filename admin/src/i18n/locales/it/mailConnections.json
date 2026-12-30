@@ -289,6 +289,8 @@
     "unknownDelivery": "Impossibile verificare se l’email è stata inviata. Non verrà reinviata automaticamente. Controlla la cartella Inviati prima di scrivere un nuovo messaggio.",
     "draftConflict": "Una versione precedente potrebbe essere già una bozza Gmail. Riprova il testo originale per recuperarla oppure crea esplicitamente una nuova bozza prima di inviare queste modifiche.",
     "sendFailed": "Impossibile inviare questa email.",
+    "notSent": "Questa email non è stata inviata: {{reason}}. Puoi modificarla e inviarla di nuovo.",
+    "domainUnreachable": "Non è possibile consegnare email a {{domains}}. Controlla l’indirizzo.",
     "undoFailed": "Impossibile annullare l’invio.",
     "draftReloadFailed": "Invio annullato. Riprova a caricare la bozza di Gmail.",
     "gmailDraftLoadFailed": "Impossibile caricare questa bozza Gmail. Potrebbe non essere più disponibile.",

@@ -143,6 +143,13 @@ export const getAlertLink = (
     // Allow calendar. A family maps this address to its own Me page.
     return { to: '/settings/accounts?tab=mail' }
   }
+  if (alert.kind === 'mail_delivery') {
+    // The customer's conversation for a reply to one, otherwise the mailbox it left from.
+    // Spelled as facades/mail/hooks.ts spells it: that facade reads mail, which a bell must not load.
+    const mail = alert.mailDelivery
+    if (alert.commsConversationId) return { to: `/comms/conversations/${alert.commsConversationId}` }
+    return { to: mail ? `/channels/inbox/mail/${mail.source}/${encodeURIComponent(mail.accountId)}` : '/channels/inbox' }
+  }
   if (alert.kind === 'agent_model_health' && alert.actorAgentId) {
     // The agent's own page, where its model is chosen.
     return { to: `/admin/agents/${encodeURIComponent(alert.actorAgentId)}` }

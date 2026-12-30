@@ -167,6 +167,25 @@
         "microsoft": "Microsoft"
       }
     },
+    "mailDelivery": {
+      "bounced": "Un e-mail envoyé de {{account}} à {{recipient}} est revenu : {{reason}}.",
+      "bouncedUnnamed": "Un e-mail envoyé de {{account}} est revenu : {{reason}}.",
+      "notSent": "Un e-mail de {{account}} n’a pas été envoyé : {{reason}}.",
+      "unknown": "Nous ne pouvons pas savoir si un e-mail de {{account}} a été envoyé. Vérifiez le dossier Messages envoyés avant de le renvoyer.",
+      "unreadable": "Un e-mail que vous avez envoyé nécessite votre attention",
+      "reason": {
+        "address_not_found": "l’adresse n’existe pas",
+        "domain_not_found": "le domaine ne peut pas recevoir d’e-mails",
+        "mailbox_full": "la boîte aux lettres du destinataire est pleine",
+        "message_too_large": "l’e-mail est trop volumineux",
+        "blocked": "un serveur de messagerie l’a bloqué",
+        "gave_up": "le serveur de messagerie du destinataire est injoignable",
+        "sign_in": "la boîte aux lettres n’a pas pu se connecter",
+        "server_unreachable": "le serveur de messagerie n’a pas répondu",
+        "access_ended": "vous ne pouvez plus envoyer depuis cette boîte aux lettres",
+        "refused": "le serveur de messagerie l’a refusé"
+      }
+    },
     "calendarShift": {
       "published": "Nouveau dans votre calendrier : {{what}}",
       "changed": "Modifié dans votre calendrier : {{what}}",

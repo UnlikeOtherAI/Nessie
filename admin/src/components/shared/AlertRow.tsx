@@ -175,6 +175,17 @@ const describeAlert = (
       ? translate('alertRow.connectionHealth.calendar_not_allowed', { account: health.account, provider })
       : translate('alertRow.connectionHealth.sign_in_again', { account: health.account, provider })
   }
+  if (alert.kind === 'mail_delivery') {
+    // The sender's own bell, so it names the address that failed and says why.
+    const mail = alert.mailDelivery
+    if (!mail) return translate('alertRow.mailDelivery.unreadable')
+    const { account, recipient } = mail
+    if (mail.outcome === 'unknown') return translate('alertRow.mailDelivery.unknown', { account })
+    const reason = translate(`alertRow.mailDelivery.reason.${mail.reason ?? 'refused'}`)
+    if (mail.outcome === 'not_sent') return translate('alertRow.mailDelivery.notSent', { account, reason })
+    return recipient ? translate('alertRow.mailDelivery.bounced', { account, reason, recipient })
+      : translate('alertRow.mailDelivery.bouncedUnnamed', { account, reason })
+  }
   if (alert.kind === 'agent_model_health') {
     return alert.actorDisplayName
       ? translate('alertRow.agentModel.named', { agent: alert.actorDisplayName })

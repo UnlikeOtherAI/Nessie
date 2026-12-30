@@ -289,6 +289,8 @@
     "unknownDelivery": "Nepodařilo se ověřit, zda byl e-mail odeslán. Automaticky ho znovu neodešleme. Před novou zprávou zkontrolujte složku Odeslané.",
     "draftConflict": "Starší verze už může být konceptem Gmailu. Obnovte ji opakováním původního textu, nebo před odesláním těchto úprav výslovně vytvořte nový koncept.",
     "sendFailed": "E-mail se nepodařilo odeslat.",
+    "notSent": "Tento e-mail nebyl odeslán: {{reason}}. Můžete ho upravit a odeslat znovu.",
+    "domainUnreachable": "Na {{domains}} nelze doručit e-mail. Zkontrolujte adresu.",
     "undoFailed": "Odeslání se nepodařilo vrátit.",
     "draftReloadFailed": "Odeslání bylo zrušeno. Zkuste koncept z Gmailu načíst znovu.",
     "gmailDraftLoadFailed": "Koncept Gmailu se nepodařilo načíst. Už nemusí být dostupný.",

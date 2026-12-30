@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mailReplyRecipients } from '../mail-reply.js'
+import { mailReplyRecipients, replyReferencesOf, replyThreadHeaders } from '../mail-reply.js'
 import { EmailTriggerReplyInputSchema } from '../email-trigger-replies.js'
 
 test('Reply all preserves a project mailbox while excluding the selected From identity and duplicates', () => {
@@ -44,4 +44,29 @@ test('ordinary Reply all does not add addresses or a mode to the private automat
   for (const extra of [{ cc: ['copy@example.test'] }, { bcc: ['hidden@example.test'] }, { replyAll: true }]) {
     assert.equal(EmailTriggerReplyInputSchema.safeParse({ ...reply, ...extra }).success, false)
   }
+})
+
+test('a reply carries the whole chain of the message it answers, in its senders’ own spelling', () => {
+  assert.deepEqual(replyReferencesOf({
+    messageId: '<CAF-Third@mail.example.test>', inReplyTo: '<Second@Example.test>',
+    references: ['<First@Example.test>', '<Second@Example.test>'],
+  }), ['First@Example.test', 'Second@Example.test', 'CAF-Third@mail.example.test'])
+  // A sender that wrote no References still names what it answered.
+  assert.deepEqual(replyReferencesOf({ messageId: '<B@x.test>', inReplyTo: '<A@x.test>', references: [] }),
+    ['A@x.test', 'B@x.test'])
+  assert.deepEqual(replyReferencesOf({ messageId: null, inReplyTo: '<A@x.test>', references: [] }), [])
+  const long = replyReferencesOf({ messageId: 'own@x.test', inReplyTo: null,
+    references: Array.from({ length: 60 }, (_, index) => `<m${index}@x.test>`) })
+  assert.equal(long.length, 30)
+  assert.deepEqual([long[0], long.at(-2), long.at(-1)], ['m0@x.test', 'm59@x.test', 'own@x.test'])
+})
+
+test('a lower-cased parent takes its spelling from the chain, and stands alone without one', () => {
+  assert.deepEqual(replyThreadHeaders({ inReplyTo: 'caf-third@mail.example.test',
+    references: ['First@Example.test', 'CAF-Third@mail.example.test'] }), {
+    inReplyTo: 'CAF-Third@mail.example.test', references: ['First@Example.test', 'CAF-Third@mail.example.test'],
+  })
+  assert.deepEqual(replyThreadHeaders({ inReplyTo: '<One@x.test>' }),
+    { inReplyTo: 'One@x.test', references: ['One@x.test'] })
+  assert.deepEqual(replyThreadHeaders({ references: ['One@x.test'] }), {})
 })

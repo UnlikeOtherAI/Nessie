@@ -96,6 +96,7 @@ extension MailComposeModel {
     var fields = content.payload(source: source)
     if let providerThreadID, !providerThreadID.isEmpty { fields["providerThreadId"] = providerThreadID }
     if let inReplyTo, !inReplyTo.isEmpty { fields["inReplyTo"] = inReplyTo }
+    if !references.isEmpty { fields["references"] = references }
     return fields
   }
 
@@ -234,7 +235,12 @@ extension MailComposeModel {
     if receipt != before { try? store?.save(receipt) }
     if receipt.state == "sent", !target.once || sentHere {
       if sentHere { finish() } else { await follow() }
-    } else if receipt.editing { await writeAgain() }
+    } else if receipt.editing {
+      await writeAgain()
+      // The email is back because a mail server did not take it, so its writer has to know why.
+      let why = action["state"].text == "ready" ? action["delivery"]["reason"].text : ""
+      if !why.isEmpty { error = mailText("compose.notSent", MailDeliveryAlert.reason(why)) }
+    }
   }
 
   /// The email is back with the person. A provider's draft is read again, so nothing in it is lost.

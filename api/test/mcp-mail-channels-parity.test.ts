@@ -254,7 +254,7 @@ const buildContext = (scopes: AgentAccessScope[], calls: Record<string, unknown>
 const findMailTool = (name: string) => mailTools().find(tool => tool.name === name)!
 const findChannelTool = (name: string) => channelsInboxTools().find(tool => tool.name === name)!
 
-test('tools/list keeps the team and tool dispatch envelope while Mail (18) and Channels · Inbox (6) are discoverable', async () => {
+test('tools/list keeps the team and tool dispatch envelope while Mail and Channels · Inbox are discoverable', async () => {
   const context = buildContext(['mail_read', 'channels_read'])
   const server = buildNessieMcpServer({ teams: [], scopes: context.scopes, contextIn: async () => ({ context }) })
   const client = new Client({ name: 'parity-test', version: '1' })
@@ -283,6 +283,7 @@ test('tools/list keeps the team and tool dispatch envelope while Mail (18) and C
       'nessie_mail_thread_get', 'nessie_mail_organise', 'nessie_mail_attachment_read',
       'nessie_mail_attachment_save_to_docs', 'nessie_mail_file_upload', 'nessie_mail_draft_get',
       'nessie_mail_draft_write', 'nessie_mail_send', 'nessie_mail_send_undo',
+      'nessie_mail_send_status',
       'nessie_mail_create_ticket', 'nessie_mail_send_to_finance', 'nessie_mail_calendar_rsvp',
     ]) {
       assert.match(mailJson, new RegExp(expected))
