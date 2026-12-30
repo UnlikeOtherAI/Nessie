@@ -177,7 +177,10 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   // T3 Code lists the group tool also to a connection that may not use it, or not on this thread.
   if (project && failure && groupsUnavailable(failure)) return unavailable(failure)
   const result = await readT3AfterChange(prisma, threadId, tx =>
-    readBackDevT3Organize(tx, client, input, link, failure ?? null))
+    readBackDevT3Organize(tx, client, input, link, failure ?? null, undefined, async next => {
+      const readbackWriter = next.thread.pendingRequestCount > 0 && before.writer ? await readWriter(tx, link.id) : null
+      return readbackWriter ? clearProvenStalePendingPage(tx, client, readbackWriter, next) : next
+    }))
   if (!result.ok) throw new Error(t3OrganizeFailureText(result))
   if (requested.action === 'settle' && !result.row.settled) {
     throw new Error('No T3 settlement receipt yet. Read this session again before retrying.')

@@ -39,12 +39,14 @@ export async function applyDevT3Organize(client: DevT3Client, input: T3ThreadOrg
 export async function readBackDevT3Organize(
   db: Prisma.TransactionClient, client: DevT3Client, input: T3ThreadOrganize,
   link: DevThreadLink, failure: T3ThreadOrganizeError | null, previous?: T3SessionRow,
+  normalize?: (page: Page) => Promise<Page>,
 ): Promise<T3ThreadOrganizeResult> {
   const threadId = link.threadId
   if (!threadId) return { ok: false, code: 'gone' }
   try {
-    const next = await client.read(threadId, { limit: 1 }, 50, 4_000)
-    if (next.thread.projectId !== link.remoteProjectId) return { ok: false, code: failure ?? 'unknown' }
+    const rawNext = await client.read(threadId, { limit: 1 }, 50, 4_000)
+    if (rawNext.thread.projectId !== link.remoteProjectId) return { ok: false, code: failure ?? 'unknown' }
+    const next = normalize ? await normalize(rawNext) : rawNext
     const observedAt = new Date().toISOString()
     // The caller read its link before the change. Another change of group may have been decided since.
     const saved = await db.devThreadLink.findUnique({ where: { id: link.id }, select: { groupState: true } })

@@ -4,6 +4,7 @@ import { devThreadAdmission } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
 import { type TicketWriter, currentWriter } from './dev-ticket-writer.js'
+import { clearProvenStalePending } from './dev-ticket-stale-pending.js'
 import { followThreadConfig } from './dev-ticket-config.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { DelegationReadDenied } from './delegation/records.js'
@@ -119,7 +120,10 @@ export async function deliverTicketCoordination(input: Delivery) {
   if (!writer.pendingTurn && (answer
     ? !activeTicketTurn(await ticketTimeline(prisma, link, page), writer.lastRunId)
     : (page.thread.latestRunId ?? null) !== writer.lastRunId)) return
-  if (!answer && !writer.pendingTurn && t3TurnBusy(page.thread)) return
+  const effectiveThread = !answer && !writer.pendingTurn
+    ? await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
+    : page.thread
+  if (!answer && !writer.pendingTurn && t3TurnBusy(effectiveThread)) return
   if (answer && (!item.requestId || item.verdict !== 'engineering' || !item.questionDigest
     || item.runId !== writer.lastRunId)) return
   const requestId = item.requestId

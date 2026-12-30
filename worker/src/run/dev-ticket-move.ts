@@ -23,7 +23,6 @@ import { writerAccountReadings } from './dev-ticket-accounts.js'
 import { digest, matchingProjects, verifyChoice, writerSelection, type EquivalentAccount,
   type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
-import { clearProvenStalePending } from './dev-ticket-stale-pending.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const field = z.string().min(1).max(200)
@@ -161,8 +160,7 @@ export async function moveTicketThread(
     throw new Error('Verify the original T3 session before moving. Do not launch a second writer.')
   }
   const { thread: source } = await sourceRemote.client.read(oldThreadId, { limit: 1 }, 50)
-  const effectiveSource = await clearProvenStalePending(prisma, sourceRemote.client, writer, source)
-  if (t3TurnBusy(effectiveSource)) throw new Error('Wait for the current T3 turn on the source Computer to finish.')
+  if (t3TurnBusy(source)) throw new Error('Wait for the current T3 turn on the source Computer to finish.')
   if (source.projectId !== writer.intent.t3ProjectId || source.latestRunId !== writer.lastRunId
     || source.branch !== writer.branch || (writer.worktree && writer.worktree !== source.worktreePath)) {
     throw new Error('The source session changed. Read it before moving.')

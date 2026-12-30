@@ -275,6 +275,14 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const pending = awaiting
     ? await client.pendingQuestions(link.threadId!) : []
+  if (pending.length && writer) {
+    const confirm = await client.read(link.threadId!, { limit: 1 }, 50)
+    if (confirm.thread.activeRunId !== writer.lastRunId
+      || (confirm.thread.latestRunId ?? null) !== (thread.latestRunId ?? null)
+      || !confirm.thread.pendingRequestCount) {
+      return
+    }
+  }
   if (coordinated && writer && pending.length) {
     await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
   }
@@ -334,7 +342,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (historyOnly) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
-    if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
+    if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, effectivePage)
     const observed = !unresolved && active && writer
       ? await recordCoordinationObservations(tx, writer, active, effectivePage, pending, finished)
       : requestIds
