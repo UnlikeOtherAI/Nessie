@@ -427,3 +427,63 @@ test('loadTicketWorkDigest handles withdrawn-only/released-only open PR and all-
     assert.match(rendered, /Coding session spend \(this ticket\): 4 runs, token counts unavailable\./)
   }
 })
+
+test('loadTicketWorkDigest surfaces recorded merge and import settlement receipts on released sessions', async () => {
+  const sha = '03fbba4c6d569aa4f33f82d7d8a4bb3c3700f7f7'
+  const tok = '3d83e94d5a068ffe3243b2fe0ca77d347f73c723'
+  const releasedAt = new Date('2026-12-27T05:52:33Z')
+  const fakeDb = {
+    taskEval: { findMany: async () => [] },
+    taskChecklist: { findUnique: async () => null },
+    taskDependency: { findMany: async () => [], count: async () => 0 },
+    taskComment: { findMany: async () => [] },
+    devTicketWriter: {
+      findMany: async () => [
+        {
+          id: 'w-ok', sessionId: 's-ok', branch: 'feat/a', prNumber: 12, prHead: sha,
+          feedbackState: { mergeWake: sha, settledMerge: sha }, feedbackCheckedAt: null,
+          shutdown: { archived: true }, pendingTurn: null, releasedAt, withdrawnAt: releasedAt,
+          intent: { importToken: tok, importAttempt: { token: tok }, importSettlement: { sha, token: tok } },
+          configured: null, coordination: [],
+        },
+        {
+          id: 'w-pend', sessionId: 's-pend', branch: 'feat/b', prNumber: 13, prHead: sha,
+          feedbackState: { mergeWake: sha, settledMerge: sha }, feedbackCheckedAt: null,
+          shutdown: { archived: true }, pendingTurn: null, releasedAt, withdrawnAt: releasedAt,
+          intent: { importToken: tok, importCleanup: { token: tok, sha }, importSettlement: { sha, token: tok } },
+          configured: null, coordination: [],
+        },
+        {
+          id: 'w-succ', sessionId: 's-succ', branch: 'feat/c', prNumber: 14, prHead: sha,
+          feedbackState: { mergeWake: sha }, feedbackCheckedAt: null,
+          shutdown: { archived: true }, pendingTurn: null, releasedAt, withdrawnAt: releasedAt,
+          intent: { importToken: tok, importSuccessor: 'w-next' }, configured: null, coordination: [],
+        },
+        {
+          id: 'w-live', sessionId: 's-live', branch: 'feat/d', prNumber: 15, prHead: sha,
+          feedbackState: { mergeWake: sha, settledMerge: sha }, feedbackCheckedAt: null,
+          shutdown: null, pendingTurn: null, releasedAt: null, withdrawnAt: null,
+          intent: { importToken: tok, importSettlement: { sha, token: tok } }, configured: null, coordination: [],
+        },
+      ],
+    },
+    devThreadLink: {
+      findMany: async () => [
+        { id: 'w-ok', environmentId: 'e1', state: 'closed', organizeState: { settled: true, archived: true } },
+        { id: 'w-pend', environmentId: 'e1', state: 'closed', organizeState: { settled: true, archived: true } },
+        { id: 'w-succ', environmentId: 'e1', state: 'closed', organizeState: { settled: true, archived: true } },
+        { id: 'w-live', environmentId: 'e1', state: 'idle', organizeState: null },
+      ],
+    },
+    agentTicketWork: { findUnique: async () => ({ pullRequestUrl: null, lastPrState: 'MERGED', lastChecks: null }) },
+    devRunUsage: { aggregate: async () => ({ _count: { _all: 0 }, _sum: {} }), count: async () => 0 },
+  } as unknown as Parameters<typeof loadTicketWorkDigest>[0]
+
+  const digest = await loadTicketWorkDigest(fakeDb, { taskId: 'task-1', projectId: 'proj-1', workId: 'work-1' })
+  assert.ok(digest)
+  const rendered = renderTicketWorkDigest(digest).join('\n')
+  assert.match(rendered, /sessionId=w-ok,.*mergeSettled=03fbba4c6, importSettled=03fbba4c6/)
+  assert.match(rendered, /sessionId=w-pend,.*mergeSettled=03fbba4c6, importSettlement=pending/)
+  assert.doesNotMatch(rendered, /sessionId=w-succ,.*importSettle/)
+  assert.doesNotMatch(rendered, /sessionId=w-live,.*(mergeSettled|importSettle)/)
+})

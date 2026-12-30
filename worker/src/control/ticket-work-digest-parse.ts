@@ -44,6 +44,63 @@ export const isShutdownArchived = (raw: unknown): boolean => {
   return rec['archived'] === true && rec['missing'] !== true
 }
 
+const IMPORT_SETTLEMENT_GRACE_MS = 60 * 60_000
+
+const nonEmptyString = (value: unknown): string | null =>
+  typeof value === 'string' && value.length > 0 ? value : null
+
+export type SettlementReceipts = {
+  mergeSettledSha: string | null
+  importSettlement: 'confirmed' | 'pending' | null
+  importSettledSha: string | null
+}
+
+/**
+ * Extracts Nessie's recorded merge and import settlement receipts from a
+ * released/closed writer's `intent` and `feedbackState` (pure local facts,
+ * aligned with `ticket-session-check.ts`).
+ */
+export const parseSettlementReceipts = (
+  intentRaw: unknown,
+  feedbackRaw: unknown,
+  nowMs: number,
+): SettlementReceipts => {
+  const fb = feedbackRaw && typeof feedbackRaw === 'object' && !Array.isArray(feedbackRaw)
+    ? (feedbackRaw as Record<string, unknown>)
+    : null
+  const mergeWake = nonEmptyString(fb?.['mergeWake'])
+  const settledMerge = nonEmptyString(fb?.['settledMerge'])
+  const mergeSettledSha = mergeWake && settledMerge === mergeWake ? mergeWake : null
+
+  const intent = intentRaw && typeof intentRaw === 'object' && !Array.isArray(intentRaw)
+    ? (intentRaw as Record<string, unknown>)
+    : null
+  if (!intent || nonEmptyString(intent['importSuccessor'])) {
+    return { mergeSettledSha, importSettlement: null, importSettledSha: null }
+  }
+  const attempt = intent['importAttempt'] && typeof intent['importAttempt'] === 'object'
+    && !Array.isArray(intent['importAttempt'])
+    ? (intent['importAttempt'] as Record<string, unknown>)
+    : null
+  const expectedToken = nonEmptyString(attempt?.['token']) ?? nonEmptyString(intent['importToken'])
+  const unsettledAt = nonEmptyString(intent['unsettledImportAt'])
+  const recentUnsettled = unsettledAt !== null && Date.parse(unsettledAt) > nowMs - IMPORT_SETTLEMENT_GRACE_MS
+  const hasCleanup = intent['importCleanup'] != null
+  const settled = intent['importSettlement'] && typeof intent['importSettlement'] === 'object'
+    && !Array.isArray(intent['importSettlement'])
+    ? (intent['importSettlement'] as Record<string, unknown>)
+    : null
+  const settledSha = nonEmptyString(settled?.['sha'])
+  const settledToken = nonEmptyString(settled?.['token'])
+  if (!hasCleanup && mergeWake && expectedToken && settledSha === mergeWake && settledToken === expectedToken) {
+    return { mergeSettledSha, importSettlement: 'confirmed', importSettledSha: settledSha }
+  }
+  if (expectedToken || recentUnsettled || hasCleanup) {
+    return { mergeSettledSha, importSettlement: 'pending', importSettledSha: null }
+  }
+  return { mergeSettledSha, importSettlement: null, importSettledSha: null }
+}
+
 export const extractModel = (intent: unknown, configured: unknown): string | null => {
   const pick = (raw: unknown): string | null => {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null

@@ -401,6 +401,45 @@ export async function runBlockedIdleReminderTests(
       data: { pullRequestUrl: 'https://github.com/acme/app/pull/55', lastPrState: 'OPEN', lastChecks: Prisma.DbNull },
     })
     await assertTightened('open work PR with null checks and no unreleased PR writer')
+
+    // Single transient failed wake stays at 60m retry; a live retry run is not clamped; 2 consecutive failures
+    // restore 12h backoff (applies to both blocked_idle and idle_review).
+    await prisma.agentTicketWork.update({
+      where: { id: work.id },
+      data: { pullRequestUrl: null, lastPrState: 'CLOSED', lastChecks: Prisma.DbNull },
+    })
+    await prisma.run.updateMany({ where: { threadId: work.threadId }, data: { status: 'completed' } })
+    const fail1 = await prisma.run.create({
+      data: {
+        agentId: s.agentId, threadId: work.threadId, status: 'failed',
+        createdAt: new Date(now.getTime() + 1_000),
+      },
+    })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: fail1.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+
+    const retryRunning = await prisma.run.create({
+      data: {
+        agentId: s.agentId, threadId: work.threadId, status: 'running',
+        createdAt: new Date(now.getTime() + 2_000),
+      },
+    })
+    await armLong()
+    await prisma.run.update({ where: { id: retryRunning.id }, data: { status: 'failed' } })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: retryRunning.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+
+    // Same single-failure vs consecutive-failure rule in idle_review.
+    await prisma.task.update({ where: { id: task.id }, data: { status: 'review' } })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: retryRunning.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
+    await prisma.run.update({ where: { id: fail1.id }, data: { status: 'completed' } })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: retryRunning.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
   } finally {
     // Revisions are immutable (`workflow_revision_immutable`); move the definition into
     // a kept org/team so the seeded organisation can still be deleted in after().

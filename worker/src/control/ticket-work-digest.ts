@@ -8,6 +8,7 @@ import {
   parseCheckCounts,
   parseFeedbackSnapshot,
   parsePrNumber,
+  parseSettlementReceipts,
   sumOptionalBigInt,
   type GroupedUsageRow,
 } from './ticket-work-digest-parse.js'
@@ -90,6 +91,9 @@ export type TicketWorkDigest = {
     withdrawn?: boolean
     settled?: boolean
     archived?: boolean
+    mergeSettledSha?: string | null
+    importSettlement?: 'confirmed' | 'pending' | null
+    importSettledSha?: string | null
     openQuestions: number
     snoozedUntil?: string | null
     usage?: SessionUsageDigest | null
@@ -364,6 +368,7 @@ export const loadTicketWorkDigest = async (
     const archived = archivedFromShutdown
       ? true
       : (typeof organized?.archived === 'boolean' ? organized.archived : undefined)
+    const receipts = showSettlement ? parseSettlementReceipts(row.intent, row.feedbackState, nowMs) : null
     return {
       sessionId: row.id,
       state: linkState,
@@ -378,6 +383,9 @@ export const loadTicketWorkDigest = async (
       ...(row.withdrawnAt ? { withdrawn: true } : {}),
       ...(showSettlement && typeof organized?.settled === 'boolean' ? { settled: organized.settled } : {}),
       ...(showSettlement && typeof archived === 'boolean' ? { archived } : {}),
+      ...(receipts?.mergeSettledSha ? { mergeSettledSha: receipts.mergeSettledSha } : {}),
+      ...(receipts?.importSettlement ? { importSettlement: receipts.importSettlement } : {}),
+      ...(receipts?.importSettledSha ? { importSettledSha: receipts.importSettledSha } : {}),
       openQuestions: row.coordination.length,
       snoozedUntil,
       ...(usage ? { usage } : {}),

@@ -128,6 +128,22 @@ async function hasPendingT3Reviewer(
   return Number(row?.pending ?? 0n) > 0
 }
 
+async function hasSingleTransientRunFailure(
+  tx: PrismaClient | Prisma.TransactionClient,
+  threadId: string,
+): Promise<boolean> {
+  const recent = await tx.run.findMany({
+    where: {
+      threadId,
+      status: { in: ['running', 'waiting_approval', 'waiting_input', 'completed', 'failed', 'cancelled'] },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 2,
+    select: { status: true },
+  })
+  return recent[0]?.status === 'failed' && recent[1]?.status !== 'failed'
+}
+
 export const isIdleSettledReviewWork = async (
   tx: PrismaClient | Prisma.TransactionClient,
   workId: string,
@@ -135,7 +151,8 @@ export const isIdleSettledReviewWork = async (
   const work = await tx.agentTicketWork.findUnique({
     where: { id: workId },
     select: {
-      status: true, endedAt: true, awaitingAnswerAt: true, sessionIds: true, lastPrState: true, lastChecks: true,
+      status: true, endedAt: true, threadId: true, awaitingAnswerAt: true, sessionIds: true,
+      lastPrState: true, lastChecks: true,
       task: { select: { status: true, archivedAt: true } },
     },
   })
@@ -148,6 +165,7 @@ export const isIdleSettledReviewWork = async (
     return false
   }
   if (await hasPendingT3Reviewer(tx, workId)) return false
+  if (await hasSingleTransientRunFailure(tx, work.threadId)) return false
   const [counts] = await tx.$queryRaw<Array<{
     unreleased: bigint; settledOk: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint
   }>>(Prisma.sql`
@@ -193,7 +211,7 @@ export const isIdleWaitingTicketWork = async (
   const work = await tx.agentTicketWork.findUnique({
     where: { id: workId },
     select: {
-      status: true, endedAt: true, taskId: true, awaitingAnswerAt: true, sessionIds: true,
+      status: true, endedAt: true, taskId: true, threadId: true, awaitingAnswerAt: true, sessionIds: true,
       pullRequestUrl: true, lastPrState: true, lastChecks: true,
       task: { select: { status: true, archivedAt: true } },
     },
@@ -215,6 +233,7 @@ export const isIdleWaitingTicketWork = async (
     : 1
   if (openPrereqs === 0) return null
   if (await hasPendingT3Reviewer(tx, workId)) return null
+  if (await hasSingleTransientRunFailure(tx, work.threadId)) return null
   const staleCutoff = new Date(now.getTime() - STALE_LINK_WINDOW_MS)
   const [counts] = await tx.$queryRaw<Array<{
     matchingWorkPr: bigint; nonIdleUnreleased: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint

@@ -15,6 +15,9 @@ recently observed cleanly idle with confirmed clean CI (on the ticket and any wo
 no merged PR awaiting closure, no active native or pending T3 reviewers, and no pending
 settlements. Leaving either state (unblocking, an answer, failing/pending checks, active
 sessions, or a merge) pulls any reminder beyond 60 minutes back inside the hourly window.
+After a single failed wake (for example a brief local-host offline blip), both idle states
+retry hourly instead of backing off 12 hours; two consecutive failures restore 12-hour backoff
+so persistent outages do not spam hourly notices.
 When the ticket is not moving, the check says
 so ([stalled tickets](ticket-stalls.md#what-the-tickets-agent-is-told)).
 [Active T3 writer supervision](workflow-designer.md#active-session-supervision)
