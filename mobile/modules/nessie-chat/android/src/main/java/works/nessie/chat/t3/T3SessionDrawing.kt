@@ -59,10 +59,11 @@ internal data class T3Labels(
 @Immutable
 internal data class T3Drawing(
     val rows: List<T3Row>, val button: T3Mark, val labels: T3Labels, val agents: String, val agentRows: List<T3Row>,
+    val threadLinks: List<String>,
 ) {
     constructor(json: JSONObject) : this(
         json.rows("rows").map(::T3Row), T3Mark(json.obj("button")), T3Labels(json.obj("labels")), json.text("agents"),
-        json.rows("agentRows").map(::T3Row),
+        json.rows("agentRows").map(::T3Row), json.cardStrings("threadLinks"),
     )
 }
 

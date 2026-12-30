@@ -25,6 +25,8 @@
     "title": "Sessioni di T3 Code",
     "read": "Su iOS e Android, apri Dev e tocca <strong>Sessioni</strong>, sotto <strong>Macchine</strong>. L’elenco e ogni sessione hanno lo stesso aspetto che in T3 Code. Cerca o filtra per computer o progetto, e scorri una riga o tienila premuta per organizzarla. In una sessione, il lavoro finito si riduce a una riga e le chiamate agli strumenti restano nascoste finché non le tocchi. Tocca il modello sotto il messaggio per cambiarlo, segnare i preferiti o impostarne le opzioni. Preferiti e opzioni richiedono l’ultima versione di Nessie Computer. Mentre l’agente lavora, Invia lo guida. Tieni premuto Invia per accodare il messaggio al turno successivo.",
     "follow": "Tocca il numero di agenti e scegli una conversazione. La freccia accanto alla chiamata di uno strumento apre la conversazione letta dallo strumento. Con Indietro torni alla bozza. Per aprire una sessione su un altro computer, tocca + e scegli Computer. I modelli preferiti si sincronizzano con T3 Code sul computer che esegue la sessione.",
+    "pin": "Fissa un computer per mantenerlo in cima all’elenco di questo team su questo dispositivo. Tocca la freccia accanto al nome per verificare la connessione o aggiornare l’elenco.",
+    "account": "I link alle conversazioni che puoi vedere mostrano il titolo attuale e l’icona del progetto. Se hai più account con lo stesso fornitore, li distingui dalle iniziali accanto al logo. Il lettore di schermo annuncia il nome dell’account quando il pulsante del modello riceve lo stato attivo.",
     "latest": "Scorri verso l’alto per leggere i messaggi precedenti. Tocca la freccia in basso per tornare all’ultima risposta."
   },
   "t3": {

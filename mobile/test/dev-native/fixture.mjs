@@ -41,6 +41,8 @@ export function createNativeDevFixture() {
       starts = createStartRecovery(machines.machines[0])
       writes = []
       answer = answers()
+    } else if (method === 'POST' && ['proof-offline', 'proof-online', 'rename-proof'].includes(action)) {
+      t3.changeProof(action)
     } else if (exerciseStarts && method === 'POST' && action === 'remove-folder') {
       starts.removeFolder()
     } else if (exerciseStarts && method === 'POST' && ['add-codex', 'remove-claude'].includes(action)) {
@@ -179,16 +181,26 @@ function createSteeringSession([machine, other]) {
   let running = true
   const attempts = new Map()
   let submitted = 0
+  let available = true
+  let observedAt = row.updatedAt
   return {
     owns: path => path === list || path.startsWith(otherPath) || path === detail ||
       ['/send', '/history', '/interrupt', '/inspect', '/organize'].some(suffix => path === detail + suffix),
     counts: () => ({ submitted, delivered: attempts.size }),
+    // Change the computer behind an open picker. Offline leaves its last list available to read.
+    changeProof(action) {
+      if (action === 'rename-proof') {
+        row.title = 'Verify the printed receipt'
+        row.updatedAt = new Date().toISOString()
+      } else available = action === 'proof-online'
+      if (available) observedAt = new Date().toISOString()
+    },
     respond(path, request, empty) {
       const method = request.method()
       const selected = new URL(request.url()).searchParams.get('executorId')
       if (path === list && method === 'GET') return { json: { data: empty ? [] : [{
-        executorId: machine.id, label: machine.label, enabled: true, available: true, serviceOnly: false,
-        snapshot: { environmentId, rows: [row], more: false },
+        executorId: machine.id, label: machine.label, enabled: true, available, serviceOnly: false,
+        snapshot: { environmentId, rows: [row], more: false, observedAt },
       }, {
         executorId: other.id, label: other.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId: otherEnvironment, rows: otherRows, more: false },
@@ -206,9 +218,10 @@ function createSteeringSession([machine, other]) {
           })),
         } } }
       }
+      if (!available && method !== 'GET') return { status: 503, json: { error: { code: 'UNAVAILABLE' } } }
       if (!empty && path === detail && method === 'GET') return { json: { data: {
         executorId: machine.id, machineLabel: machine.label, environmentId, threadId: row.id,
-        session: row, messages, launchingAgent: null, canSend: true, bridgeReady: true,
+        session: row, messages, launchingAgent: null, canSend: available, bridgeReady: available,
         historyCursor: 'before+1=/2', hasMoreHistory: true, thread: { worktreePath: '/studio/proof' },
         runs: running ? [{ id: 'proof-run', status: 'running', ordinal: 1 }] : [],
         providers: [{ provider: row.provider, models: [row.model] }],

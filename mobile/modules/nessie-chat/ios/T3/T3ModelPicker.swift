@@ -159,8 +159,8 @@ private struct T3ModelRow: View {
       } label: {
         HStack(spacing: 8) {
           if let mark = row.mark {
-            // The initials take no room of their own: icon and initials stand centred on the icon's place.
-            T3ProviderIcon(mark: mark, size: 20, ground: selected ? .grouped : .screen).fixedSize().frame(width: 20)
+            // Account initials extend beyond the logo. Measure both before laying out the model name.
+            T3ProviderIcon(mark: mark, size: 20, ground: selected ? .grouped : .screen).fixedSize()
           }
           VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {

@@ -25,6 +25,8 @@
     "title": "Lotur í T3 Code",
     "read": "Opnaðu Dev í iOS eða Android og ýttu á <strong>Sessions</strong>, undir <strong>Machines</strong>. Listinn og hver lota líta út eins og í T3 Code. Leitaðu eða síaðu eftir tölvu eða verkefni og strjúktu yfir línu eða haltu henni inni til að skipuleggja hana. Í lotu fellur lokin vinna saman í eina línu og verkfæraköll haldast falin þar til þú ýtir á þau. Ýttu á líkanið undir skilaboðunum til að skipta um það, merkja eftirlæti eða stilla valkosti þess. Eftirlæti og valkostir þurfa nýjustu útgáfu af Nessie Computer. Á meðan fulltrúinn vinnur stýrir Senda honum. Haltu Senda inni til að setja skilaboðin í biðröð fyrir næstu umferð.",
     "follow": "Pikkaðu á fjölda fulltrúa og veldu þráð. Örin við hliðina á verkfærakalli opnar þráðinn sem verkfærið las. Með Til baka ferðu aftur í uppkastið þitt. Til að opna lotu á annarri tölvu skaltu pikka á + og velja Tölvur. Uppáhaldslíkönin þín samstillast við T3 Code á tölvunni sem keyrir lotuna.",
+    "pin": "Festu tölvu svo hún haldist efst á lista þessa teymis í þessu tæki. Pikkaðu á örina við hliðina á heitinu til að athuga tenginguna eða endurnýja listann.",
+    "account": "Tenglar á þræði sem þú hefur aðgang að sýna núverandi titil og tákn verkefnisins. Ef þú ert með fleiri en einn reikning hjá sama þjónustuveitanda geturðu greint þá í sundur á upphafsstöfunum við hlið merkisins. Skjálesarinn les upp heiti reikningsins þegar fókus færist á hnapp líkansins.",
     "latest": "Flettu upp til að lesa eldri skilaboð. Pikkaðu á örina niður til að fara aftur í nýjasta svarið."
   },
   "t3": {

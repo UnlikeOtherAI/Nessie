@@ -48,6 +48,31 @@ const NATIVE = {
     'en-GB': 'Sessions', 'en-US': 'Sessions', cs: 'Relace', de: 'Sitzungen', es: 'Sesiones', fr: 'Sessions',
     it: 'Sessioni',
   },
+  // These pins belong to the connection list on this device, independently of thread pins and T3 model stars.
+  'native.machine.others': {
+    'en-GB': 'Other computers', 'en-US': 'Other computers', cs: 'Ostatní počítače', de: 'Andere Computer',
+    es: 'Otros ordenadores', fr: 'Autres ordinateurs', it: 'Altri computer',
+  },
+  'native.machine.pin': {
+    'en-GB': 'Pin {{computer}}', 'en-US': 'Pin {{computer}}', cs: 'Připnout {{computer}}', de: '{{computer}} anheften',
+    es: 'Fijar {{computer}}', fr: 'Épingler {{computer}}', it: 'Fissa {{computer}}',
+  },
+  'native.machine.unpin': {
+    'en-GB': 'Unpin {{computer}}', 'en-US': 'Unpin {{computer}}', cs: 'Odepnout {{computer}}', de: '{{computer}} lösen',
+    es: 'Desfijar {{computer}}', fr: 'Désépingler {{computer}}', it: 'Rimuovi {{computer}} dai computer fissati',
+  },
+  'native.machine.showConnection': {
+    'en-GB': 'Show connection details for {{computer}}', 'en-US': 'Show connection details for {{computer}}',
+    cs: 'Zobrazit podrobnosti o připojení k počítači {{computer}}', de: 'Verbindungsdetails für {{computer}} anzeigen',
+    es: 'Mostrar los detalles de conexión de {{computer}}', fr: 'Afficher les détails de connexion de {{computer}}',
+    it: 'Mostra i dettagli della connessione a {{computer}}',
+  },
+  'native.machine.hideConnection': {
+    'en-GB': 'Hide connection details for {{computer}}', 'en-US': 'Hide connection details for {{computer}}',
+    cs: 'Skrýt podrobnosti o připojení k počítači {{computer}}', de: 'Verbindungsdetails für {{computer}} ausblenden',
+    es: 'Ocultar los detalles de conexión de {{computer}}', fr: 'Masquer les détails de connexion de {{computer}}',
+    it: 'Nascondi i dettagli della connessione a {{computer}}',
+  },
   'native.otherSessions.title': {
     'en-GB': 'Sessions without a ticket', 'en-US': 'Sessions without a ticket', cs: 'Relace bez tiketu',
     de: 'Sitzungen ohne Ticket', es: 'Sesiones sin ticket', fr: 'Sessions sans ticket', it: 'Sessioni senza ticket',

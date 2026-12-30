@@ -115,8 +115,10 @@ try {
         }
         if (ids.includes('what-t3-code-is')) {
           const session = language === 'cs'
-            ? ['Klepněte na počet agentů', 'Oblíbené modely se synchronizují', 'přímo ze záznamu u tiketu']
-            : ['Tap the agent count', 'Model favourites sync', 'directly from the ticket log']
+            ? ['Klepněte na počet agentů', 'Oblíbené modely se synchronizují', 'iniciál vedle loga',
+              'Připnutý počítač', 'přímo ze záznamu u tiketu']
+            : ['Tap the agent count', 'Model favourites sync', 'initials beside the logo',
+              'Pin a computer', 'directly from the ticket log']
           for (const text of session) await page.getByText(text).first().waitFor()
           if (process.env.WEB_E2E_EVIDENCE_DIR && language === 'en') {
             await page.locator('#sessions').evaluate(heading => heading.scrollIntoView({ block: 'start' }))

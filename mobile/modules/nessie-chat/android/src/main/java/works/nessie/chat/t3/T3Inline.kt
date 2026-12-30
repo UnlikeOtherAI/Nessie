@@ -103,17 +103,22 @@ internal fun T3Words(
     follow: (String) -> Unit,
 ) {
     val dark = LocalT3Dark.current
-    val (words, icons) = remember(source, dark, size, ink, files, follow) {
-        T3Line(dark, size, ink, files, follow).read(source)
+    val links = LocalT3ThreadLinks.current
+    val (words, icons) = remember(source, dark, size, ink, files, links, follow) {
+        T3Line(dark, size, ink, files, links, follow).read(source)
     }
     val context = LocalContext.current.applicationContext
-    val inline = icons.mapValues { (_, icon) ->
+    val inline = icons.mapValues { (_, item) ->
+        val icon = item.name
+        val thread = item.thread
         // A chip's icon is as large as its letters, five points in and a quarter of itself before the name.
         val width: TextUnit = if (icon == null || icon == THREAD_ICON) 1.25.em else (1.25f + 5 / size).em
         InlineTextContent(Placeholder(width, 1.em, PlaceholderVerticalAlign.TextCenter)) {
             Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                 if (icon == null) NessieBrandMark(NessieMarkName.Github, t3Scaled(size.dp), tint = T3Ink.Link.color)
-                else if (icon == THREAD_ICON) T3Symbol(T3Glyph.BubbleLeft, t3Scaled((size * 0.85).dp), T3Ink.Link)
+                else if (thread != null && thread.glyph.isNotEmpty()) {
+                    T3ProjectIcon(thread.glyph, thread.color, thread.project, size.dp)
+                } else if (icon == THREAD_ICON) T3Symbol(T3Glyph.BubbleLeft, t3Scaled((size * 0.85).dp), T3Ink.ThreadLink)
                 else T3FileIcons.painter(context, icon)?.let {
                     Image(it, null, Modifier.offset(x = t3Scaled(5.dp)).size(t3Scaled(size.dp)))
                 }
@@ -125,28 +130,34 @@ internal fun T3Words(
         style = t3Style(size.sp, line.sp, weight).copy(color = ink.color, textAlign = align))
 }
 
+private data class InlineMark(val name: String?, val thread: T3LinkedThread?)
 private const val THREAD_ICON = "t3-thread"
 private val marked = Regex("""[`*_~\[\\]|https?://""")
 
 /** Turns one paragraph's Markdown into words and the icons among them, by the place each has. */
 private class T3Line(
     private val dark: Boolean, private val size: Float, private val ink: T3Ink,
-    private val files: Map<String, T3FileChip>, private val follow: (String) -> Unit,
+    private val files: Map<String, T3FileChip>, private val threads: Map<String, T3LinkedThread>,
+    private val follow: (String) -> Unit,
 ) {
-    private val icons = LinkedHashMap<String, String?>()
+    private val icons = LinkedHashMap<String, InlineMark>()
     private val builder = AnnotatedString.Builder()
     private val bare = files.filterValues(T3FileChip::bare).keys.sortedByDescending(String::length)
 
     /** A null icon is GitHub's mark. */
-    fun read(source: String): Pair<AnnotatedString, Map<String, String?>> {
+    fun read(source: String): Pair<AnnotatedString, Map<String, InlineMark>> {
         write(source)
         return builder.toAnnotatedString() to icons
     }
 
-    private fun icon(name: String?) {
+    private fun icon(name: String?, thread: T3LinkedThread? = null) {
         val id = "icon-${icons.size}"
-        icons[id] = name
-        builder.appendInlineContent(id, "\u200b")
+        icons[id] = InlineMark(name, thread)
+        // Do not leave the icon behind at the end of the preceding line.
+        if (name == THREAD_ICON) {
+            builder.appendInlineContent(id)
+            builder.append('\u2060')
+        } else builder.appendInlineContent(id, "\u200b")
     }
 
     private fun chip(file: T3FileChip) {
@@ -200,9 +211,13 @@ private class T3Line(
         if (file != null && !file.thread && link != T3Link.App) return chip(file)
         if (link == T3Link.None) return plain(label)
         if (link == T3Link.GitHub) icon(null)
-        if (link == T3Link.Thread) icon(THREAD_ICON)
-        val look = SpanStyle(T3Ink.Link.of(dark),
-            textDecoration = if (link == T3Link.Web) TextDecoration.Underline else null)
-        builder.withLink(LinkAnnotation.Clickable(target, TextLinkStyles(look)) { follow(target) }) { append(label) }
+        val isThread = link == T3Link.Thread
+        val look = if (isThread) SpanStyle(T3Ink.ThreadLink.of(dark), fontWeight = FontWeight.Medium)
+            else SpanStyle(T3Ink.Link.of(dark), textDecoration = if (link == T3Link.Web) TextDecoration.Underline else null)
+        builder.withLink(LinkAnnotation.Clickable(target, TextLinkStyles(look)) { follow(target) }) {
+            val thread = if (isThread) threads[target] else null
+            if (isThread) icon(THREAD_ICON, thread)
+            append(thread?.title ?: label)
+        }
     }
 }

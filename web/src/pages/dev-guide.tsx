@@ -50,6 +50,8 @@ export const DevGuidePage = () => {
       <Para text={t3.personal} />
       <Para text={copy.sessions.read} />
       <Para text={copy.sessions.follow} />
+      <p>{copy.sessions.pin}</p>
+      <p>{copy.sessions.account}</p>
       <p>{copy.sessions.latest}</p>
 
       <h2 id="work">{work.title}</h2>

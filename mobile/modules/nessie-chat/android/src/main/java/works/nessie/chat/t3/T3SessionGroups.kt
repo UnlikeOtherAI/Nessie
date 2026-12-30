@@ -156,11 +156,14 @@ private fun T3GroupRail(place: T3GroupPlace, modifier: Modifier) {
 /** A project's letters on their colour, its emoji, or a folder. */
 @Composable
 internal fun T3ProjectIcon(entry: JSONObject, size: Dp = 20.dp) {
+    T3ProjectIcon(entry.text("glyph"), entry.text("color"), entry.accessory("folder")?.text("label").orEmpty(), size)
+}
+
+@Composable
+internal fun T3ProjectIcon(glyph: String, color: String, project: String, size: Dp) {
     val side = t3Scaled(size)
-    val glyph = entry.text("glyph")
     if (glyph.isEmpty()) return Box(Modifier.size(side), Alignment.Center) { T3Symbol(T3Glyph.Folder, side) }
-    val project = entry.accessory("folder")?.text("label").orEmpty()
-    val ink = entry.text("color").takeIf(String::isNotEmpty)?.let { devT3ProjectInk(it, project, LocalT3Dark.current) }
+    val ink = color.takeIf(String::isNotEmpty)?.let { devT3ProjectInk(it, project, LocalT3Dark.current) }
     val letters = with(LocalDensity.current) { (side * if (ink == null) 0.75f else 0.48f).toSp() }
     val ground = ink?.copy(alpha = 0.15f) ?: T3Ink.Screen.color
     Box(Modifier.size(side).background(ground, RoundedCornerShape(5.dp)), Alignment.Center) {

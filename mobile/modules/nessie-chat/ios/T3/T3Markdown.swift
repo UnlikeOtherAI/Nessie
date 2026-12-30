@@ -24,6 +24,7 @@ struct T3Markdown: View {
 
 private struct T3MarkdownBlocks: View {
   @Environment(\.t3Look) private var look
+  @Environment(\.t3ThreadLinks) private var threads
   let blocks: [ChatMarkdownBlock]
   let files: T3FileChips
   let ink: T3Look.Ink
@@ -37,7 +38,7 @@ private struct T3MarkdownBlocks: View {
   private func words(_ text: String, _ size: CGFloat = 16, _ weight: Font.Weight = .regular) -> some View {
     let height = size == 16 ? 23 : size * 1.35
     let leading = max(0, (height - size * 1.193) * look.scale)
-    return T3Inline(look: look, size: size, weight: weight, ink: ink, files: files).text(text)
+    return T3Inline(look: look, size: size, weight: weight, ink: ink, files: files, threads: threads).text(text)
       .lineSpacing(leading).padding(.vertical, leading / 2)
       .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -87,7 +88,8 @@ private struct T3MarkdownBlocks: View {
       return alignments[column] == .center ? .center : alignments[column] == .trailing ? .trailing : .leading
     }
     func cell(_ text: String, _ column: Int, _ weight: Font.Weight) -> some View {
-      T3Inline(look: look, size: 16, weight: weight, ink: ink, files: files).text(text).textSelection(.enabled)
+      T3Inline(look: look, size: 16, weight: weight, ink: ink, files: files, threads: threads).text(text)
+        .textSelection(.enabled)
         .frame(maxWidth: 260 * look.scale, alignment: side(column)).fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 10).padding(.vertical, 7)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: side(column))

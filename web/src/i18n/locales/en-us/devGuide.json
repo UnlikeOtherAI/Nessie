@@ -25,6 +25,8 @@
     "title": "T3 Code sessions",
     "read": "On iOS and Android, open Dev and tap <strong>Sessions</strong>, below <strong>Machines</strong>. The list and each session look as they do in T3 Code. Search, or filter by computer or project, and swipe or hold a row to organize it. In a session, finished work folds into one line and tool calls stay hidden until you tap them. Tap the model below your message to change it, mark favorites or set its options. Favorites and options need the latest Nessie Computer. While the agent runs, Send steers it. Hold Send to queue the message for the next turn.",
     "follow": "Tap the agent count and choose a thread, or tap the arrow beside a tool call to open the thread it read. Back returns to your draft. To open a session on another computer, tap + and choose Computers. Model favorites sync with T3 Code on the computer running that session.",
+    "pin": "Pin a computer to keep it at the top of this team’s list on this device. Tap the arrow next to its name to check the connection or refresh the list.",
+    "account": "Links to threads you can see show the current title and project icon. If you have several accounts with one provider, the initials beside the logo tell them apart. A screen reader announces the account name when you focus the model button.",
     "latest": "Scroll up for earlier messages. To return to the latest reply, tap the down arrow."
   },
   "t3": {

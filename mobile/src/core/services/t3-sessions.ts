@@ -1,11 +1,11 @@
 import {
-  Changes, FileTree, Session, pathsIn, threadDestination, wordsFor, type Catalog, type ChangedFile, type FavoriteChange,
-  type FileEntry, type FileLine, type ModelButton, type ModelPicker, type ModelRequest, type OlderProvider,
-  type SessionInput, type SessionLabels, type SessionRow, type SessionRun, type ThreadMachine, type ThreadOrigin,
-  type WorkDetail, type Words,
+  Changes, FileTree, Session, pathsIn, threadDestination, threadLookup, wordsFor, type Catalog, type ChangedFile,
+  type FavoriteChange, type FileEntry, type FileLine, type ModelButton, type ModelPicker, type ModelRequest,
+  type OlderProvider, type SessionInput, type SessionLabels, type SessionRow, type SessionRun, type ThreadMachine,
+  type ThreadOrigin, type WorkDetail, type Words,
 } from '@nessie/t3-feed'
 import { languageFromInterface } from '../../../../admin/src/i18n/languages'
-import { t3SessionChoices } from '../navigation/menus/dev-t3'
+import { t3ListsIn, t3ProjectMark, t3SessionChoices } from '../navigation/menus/dev-t3'
 
 type Message = { id: string; kind: string; text: string; at: string | null }
 /** A message sent from this phone that the computer has not reported back yet. */
@@ -20,6 +20,7 @@ export type T3SessionAsk = { locale: string; request: ModelRequest } & (
   | { kind: 'work'; item: Parameters<Session['detail']>[0] }
   | { kind: 'working'; since: string }
   | { kind: 'destination'; href: string; machines?: ThreadMachine[]; origin?: ThreadOrigin; executorId?: string }
+  | { kind: 'threadLabels'; hrefs: string[]; machines: ThreadMachine[]; origin: ThreadOrigin }
   | { kind: 'sessions'; machine: ThreadMachine; current: string }
   | { kind: 'picker'; models?: Models }
   | { kind: 'pick'; key: string }
@@ -32,6 +33,7 @@ export type T3SessionAsk = { locale: string; request: ModelRequest } & (
 export type T3SessionDrawing = {
   rows: SessionRow[]
   agentRows: readonly SessionRow[]
+  threadLinks: string[]
   button: ModelButton
   labels: SessionLabels
   workingSince?: string
@@ -48,6 +50,35 @@ const plain = ({ id, kind, text, at }: Message, last: boolean): SessionRow => {
   if (kind === 'user') return { kind: 'user', ...base, grouped: false }
   if (kind === 'assistant') return { kind: 'assistant', ...base, done: last }
   return { kind: 'work', id, item: '', label: text, icon: 'message', failed: false, live: false, opens: false }
+}
+
+/** Resolve all visible links against one authorised list. The message itself stays untouched for copy and share. */
+const threadLabels = ({ hrefs, machines, origin }: Extract<T3SessionAsk, { kind: 'threadLabels' }>) => {
+  const lists = t3ListsIn(machines).filter(machine => machine.enabled && !machine.serviceOnly)
+  const find = threadLookup(lists, origin)
+  const snapshots = new Map(lists.map(({ executorId, snapshot }) => [executorId, {
+    environmentId: snapshot?.environmentId, rows: new Map(snapshot?.rows.map(row => [row.id, row])),
+  }]))
+  return Object.fromEntries(hrefs.flatMap(href => {
+    const target = find(href)
+    if (!target) return []
+    const snapshot = snapshots.get(target.executorId)
+    if (!snapshot || snapshot.environmentId !== target.environmentId) return []
+    const row = snapshot.rows.get(target.threadId)
+    if (!row) return []
+    const title = row.title?.trim()
+    if (!title) return []
+    return [[href, { title, project: row.projectTitle ?? '', ...t3ProjectMark(row) }] as const]
+  }))
+}
+
+const threadLinksIn = (rows: SessionRow[]): string[] => {
+  const hrefs = new Set<string>()
+  for (const row of rows) {
+    if (!('paths' in row) || !row.paths) continue
+    for (const [href, chip] of Object.entries(row.paths)) if (chip.thread) hrefs.add(href)
+  }
+  return [...hrefs].sort()
 }
 
 class OpenSession {
@@ -121,7 +152,8 @@ class OpenSession {
       .map((message): SessionRow => ({ kind: 'user', grouped: false, ...message, ...pathsIn(message.text) }))
     rows.push(...waiting)
     return {
-      ...view, rows, button: this.modelsFor(request).button(), labels: this.session.labels(),
+      ...view, rows, threadLinks: threadLinksIn(rows),
+      button: this.modelsFor(request).button(), labels: this.session.labels(),
     } satisfies T3SessionDrawing
   }
 
@@ -141,10 +173,10 @@ export class T3Sessions {
   private readonly open = new Map<string, { locale: string; session: Promise<OpenSession> }>()
 
   async run(screen: string, ask: T3SessionAsk): Promise<unknown> {
+    if (ask.kind === 'threadLabels') return threadLabels(ask)
     if (ask.kind === 'destination') {
       // A ticket has no trusted origin. Require an advertised match on its own computer when it names one.
-      if (!ask.machines && ask.href.startsWith('t3-thread://v1/')) return null
-      const machines = ask.machines?.filter(row => !ask.executorId || row.executorId === ask.executorId) ?? []
+      const machines = ask.machines?.filter(row => !ask.executorId || row.executorId === ask.executorId)
       return threadDestination(ask.href, machines, ask.origin)
     }
     const { locale } = ask

@@ -25,6 +25,8 @@
     "title": "Relácie T3 Code",
     "read": "V systémoch iOS a Android otvorte Dev a ťuknite na <strong>Relácie</strong> pod položkou <strong>Stroje</strong>. Zoznam aj každá relácia vyzerajú ako v T3 Code. Hľadajte alebo filtrujte podľa počítača či projektu. Reláciu usporiadate potiahnutím riadka alebo jeho podržaním. V relácii sa hotová práca zbalí do jedného riadka a volania nástrojov zostanú skryté, kým na ne neťuknete. Ťuknutím na model pod správou ho zmeníte, označíte obľúbené alebo nastavíte jeho možnosti. Obľúbené a možnosti vyžadujú najnovší Nessie Computer. Kým agent pracuje, Odoslať ho usmerní. Podržaním tlačidla Odoslať zaradíte správu do frontu na ďalší ťah.",
     "follow": "Ťuknite na počet agentov a vyberte vlákno. Šípka vedľa volania nástroja otvorí vlákno, ktoré nástroj prečítal. Tlačidlom Späť sa vrátite k rozpísanej správe. Ak chcete otvoriť reláciu na inom počítači, ťuknite na + a vyberte Počítače. Obľúbené modely sa synchronizujú s T3 Code na počítači, kde relácia beží.",
+    "pin": "Pripnutý počítač zostane v tomto zariadení na začiatku zoznamu daného tímu. Ťuknutím na šípku vedľa názvu skontrolujete pripojenie alebo obnovíte zoznam.",
+    "account": "Odkazy na vlákna, ktoré vidíte v zozname relácií, zobrazujú aktuálny názov a ikonu projektu. Účty u rovnakého poskytovateľa rozlíšite podľa iniciálok vedľa loga. Keď prejdete na tlačidlo modelu, čítačka obrazovky prečíta názov účtu.",
     "latest": "Staršie správy zobrazíte posunutím nahor. K najnovšej odpovedi sa vrátite ťuknutím na šípku nadol."
   },
   "t3": {
