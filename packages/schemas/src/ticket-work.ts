@@ -299,10 +299,11 @@ export const CHECK_BACK_IN_MINUTES = { min: 5, max: 1440 } as const
 export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
 
 /**
- * When live ticket work sits in Review with no active coding session and its
- * coding session is already settled (or it is awaiting a human answer),
- * automatic fallback checks back off to this interval (12 hours) instead of
- * polling hourly. Event wakes (comments, moves, edits, docs) still fire at once.
+ * Automatic fallback check interval (12 hours) for idle-waiting ticket work:
+ * settled Review tickets (no active writers/reviewers or unsettled receipts,
+ * including after a settled merge awaiting UAT) and cleanly idle tickets in
+ * In progress or Review blocked on open formal prerequisites or awaiting an
+ * answer. Event wakes (unblocking, comments, moves, session updates) fire at once.
  */
 export const TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES = 720
 

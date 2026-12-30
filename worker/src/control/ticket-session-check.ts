@@ -1,6 +1,6 @@
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { readableSession, sharedSessionBlocked, supersededWriter,
-  transferredPullWriter } from './ticket-session-bindings.js'
+import { archivedUnsettledLinkSql } from '@nessie/team-admin'
+import { readableSession, sharedSessionBlocked } from './ticket-session-bindings.js'
 import { TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js'
@@ -61,17 +61,9 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       d.last_run_id IN (d.intent->>'unconfirmedMoveRun', d.intent->>'resumedRun')
         AND d.pending_turn IS NULL
         AND w.awaiting_answer_at IS NULL AS "movedMerge",
-      (${supersededWriter})
-        AND (d.pr_number IS NULL OR ((${transferredPullWriter}) AND w.last_pr_state IN ('MERGED', 'CLOSED')))
-        AND d.publication IS NULL AND d.pending_turn IS NULL
-        AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
-        AND (((l.organize_state->>'archived' = 'true'
-            OR (d.shutdown->>'archived' = 'true' AND COALESCE(d.shutdown->>'missing', 'false') <> 'true'
-              AND (l.last_checked_at IS NULL OR l.last_checked_at < d.released_at)))
-          AND COALESCE(l.organize_state->>'settled', 'false') = 'false')
-          OR d.intent ? 'archiveRetirement')
+      (${archivedUnsettledLinkSql})
         AND (t.assignee_agent_id = w.agent_id OR t.assignee_user_id IS NOT NULL)
-        AND w.awaiting_answer_at IS NULL AND NOT (d.intent ? 'importWatch') AS "archivedUnsettled",
+        AND w.awaiting_answer_at IS NULL AS "archivedUnsettled",
       t.assignee_user_id IS NULL AND t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
         AND l.last_checked_at >= now() - interval '2 minutes' AND l.updated_at >= now() - interval '15 minutes'
         AND d.withdrawn_at IS NULL AND d.released_at IS NULL AND d.last_run_id IS NOT NULL

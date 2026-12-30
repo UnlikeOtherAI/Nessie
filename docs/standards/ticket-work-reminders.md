@@ -4,12 +4,18 @@ This chapter of [ticket workflows](ticket-work.md) describes agent-chosen
 progress checks. The written workflow decides when to check again; there is no
 ticket-wide quiet timer, per-ticket wake ceiling or offline-hours gate. Active work
 is checked at least hourly: a longer `check_back_in` is shortened to 60 minutes, and
-a run that ends without one gets one. When a ticket sits in `Review` with zero
-unreleased writers and all coding-session settlement receipts confirmed (or awaits
-a human answer with no active or unsettled writer), automatic fallback wakes back
-off to 12 hours (`720` minutes) and explicit `check_back_in` delays up to 24 hours
-(`1440` minutes) are honoured; moving back to active work pulls any pending reminder
-beyond 60 minutes back inside the hourly window. When the ticket is not moving, the check says
+a run that ends without one gets one. Two idle-waiting states back off automatically to
+12 hours (`720` minutes) and honour explicit `check_back_in` delays up to 24 hours
+(`1440` minutes): (1) a `Review` ticket with zero unreleased writers, no active native
+or pending T3 reviewers, no open-PR failing/pending checks, and all settlement receipts
+confirmed (including after a confirmed settled merge while waiting on human UAT/closure),
+or awaiting a human answer; and (2) an `In progress` or `Review` ticket blocked on open
+formal prerequisites or awaiting a human answer whose unreleased coding sessions are
+recently observed cleanly idle with confirmed clean CI (on the ticket and any work units),
+no merged PR awaiting closure, no active native or pending T3 reviewers, and no pending
+settlements. Leaving either state (unblocking, an answer, failing/pending checks, active
+sessions, or a merge) pulls any reminder beyond 60 minutes back inside the hourly window.
+When the ticket is not moving, the check says
 so ([stalled tickets](ticket-stalls.md#what-the-tickets-agent-is-told)).
 [Active T3 writer supervision](workflow-designer.md#active-session-supervision)
 tracks a particular running turn separately. It never schedules a reminder.

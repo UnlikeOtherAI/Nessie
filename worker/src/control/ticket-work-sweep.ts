@@ -130,7 +130,7 @@ export const restoreTicketWorkChecks = async (prisma: PrismaClient, now: Date): 
     })
     for (const record of longChecks) {
       try {
-        if (await isIdleWaitingTicketWork(prisma, record.id)) continue
+        if (await isIdleWaitingTicketWork(prisma, record.id, now)) continue
         if (await ensureTicketWorkCheckBack(prisma, { workId: record.id, runId: null, now })) restored += 1
       } catch (error) {
         console.error('[worker.ticket-work-sweep] long check tighten failed', JSON.stringify({ workId: record.id }), error)

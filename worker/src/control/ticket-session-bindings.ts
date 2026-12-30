@@ -1,19 +1,9 @@
 import { Prisma } from '@prisma/client'
+import { supersededWriterSql, transferredPullWriterSql } from '@nessie/team-admin'
 import { archiveAuthority } from '../run/dev-ticket-archive.js'
 import { endedWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
 
-// The earlier writer must be fully released. A failed launch without a
-// physical thread or an unrelated work unit cannot replace it.
-export const supersededWriter = Prisma.sql`
-  d.released_at IS NOT NULL AND d.withdrawn_at IS NOT NULL AND d.work_unit_id IS NULL
-  AND d.session_id IS NOT NULL AND d.last_run_id IS NOT NULL AND d.source = 't3'
-  AND EXISTS (SELECT 1 FROM dev_ticket_writers later
-    WHERE later.work_id = d.work_id AND later.task_id = d.task_id AND later.agent_id = d.agent_id
-      AND later.team_id = d.team_id AND later.organization_id = d.organization_id AND later.project_id = d.project_id
-      AND later.assignment_revision = d.assignment_revision AND later.generation = d.generation
-      AND later.work_unit_id IS NULL AND later.created_at > d.created_at AND later.source = 't3'
-      AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL AND later.id <> d.id
-      AND (later.session_id <> d.session_id OR later.machine_id <> d.machine_id))`
+export const supersededWriter = supersededWriterSql
 
 export async function supersededSession(db: Prisma.TransactionClient, id: string) {
   const [result] = await db.$queryRaw<{ superseded: boolean }[]>`
@@ -21,18 +11,7 @@ export async function supersededSession(db: Prisma.TransactionClient, id: string
   return result?.superseded === true
 }
 
-// A PR-carrying superseded writer may retire only when a later implementer on
-// the exact same assignment and branch took over that PR via verifiedTransfer.
-export const transferredPullWriter = Prisma.sql`
-  d.pr_number IS NOT NULL AND EXISTS (SELECT 1 FROM dev_ticket_writers later
-    WHERE later.work_id = d.work_id AND later.task_id = d.task_id AND later.agent_id = d.agent_id
-      AND later.team_id = d.team_id AND later.organization_id = d.organization_id AND later.project_id = d.project_id
-      AND later.assignment_revision = d.assignment_revision AND later.generation = d.generation
-      AND later.branch = d.branch AND later.work_unit_id IS NULL AND later.created_at > d.created_at
-      AND later.source = 't3' AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL
-      AND later.id <> d.id AND (later.session_id <> d.session_id OR later.machine_id <> d.machine_id)
-      AND later.intent->'transfer'->>'from' = d.id::text
-      AND later.intent->'transfer'->>'number' = d.pr_number::text)`
+export const transferredPullWriter = transferredPullWriterSql
 
 export async function transferredPull(db: Prisma.TransactionClient, id: string) {
   const [result] = await db.$queryRaw<{ transferred: boolean }[]>`

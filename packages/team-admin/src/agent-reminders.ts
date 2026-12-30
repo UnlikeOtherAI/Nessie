@@ -15,13 +15,23 @@ import {
 } from '@nessie/schemas'
 
 import {
+  archivedUnsettledLinkSql,
   isIdleSettledReviewWork,
   isIdleWaitingTicketWork,
+  supersededWriterSql,
+  transferredPullWriterSql,
   type TicketWorkIdleBackoffKind,
 } from './ticket-work-reminder-policy.js'
 import { writeTicketWorkThreadRow } from './ticket-work-thread.js'
 
-export { isIdleSettledReviewWork, isIdleWaitingTicketWork, type TicketWorkIdleBackoffKind }
+export {
+  archivedUnsettledLinkSql,
+  isIdleSettledReviewWork,
+  isIdleWaitingTicketWork,
+  supersededWriterSql,
+  transferredPullWriterSql,
+  type TicketWorkIdleBackoffKind,
+}
 
 /**
  * `check_back_in` reminders (docs/standards/ticket-work.md → "Reminders, the
@@ -95,7 +105,7 @@ const setTicketWorkReminder = async (
   // Active work is checked at least hourly; settled Review tickets and cleanly
   // idle tickets blocked on open prerequisites or awaiting a human answer may
   // schedule up to CHECK_BACK_IN_MINUTES.max.
-  const idleKind = await isIdleWaitingTicketWork(tx, input.workId)
+  const idleKind = await isIdleWaitingTicketWork(tx, input.workId, input.now)
   let minutes = idleKind ? input.minutes : Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES)
   // An actively working T3 writer wakes this ticket automatically when its
   // turn ends or after 15m of quiet; raise short busy-poll check-backs to the
@@ -317,7 +327,12 @@ export const ensureTicketWorkCheckBack = async (
   const recover = work.status === 'active'
     && await reconnectCheck(tx, { workId: input.workId, runId: input.runId, agentId: work.agentId,
       threadId: work.threadId, now })
-  const idleKind = recover ? null : await isIdleWaitingTicketWork(tx, input.workId)
+  const idleKind = recover ? null : await isIdleWaitingTicketWork(tx, input.workId, now)
+  const fallbackNote = idleKind === 'idle_review'
+    ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE
+    : idleKind === 'blocked_idle'
+      ? TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE
+      : TICKET_WORK_HOURLY_CHECK_NOTE
   const hourlyDueAt = new Date(+now + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000)
   if (pending) {
     if (recover && pending.automaticCheck) {
@@ -344,16 +359,18 @@ export const ensureTicketWorkCheckBack = async (
       })
       return pulled.count === 1
     }
+    // Refresh the automatic fallback note when flipping between idle_review and blocked_idle.
+    if (!recover && idleKind && pending.automaticCheck && pending.note !== fallbackNote) {
+      await tx.agentReminder.updateMany({
+        where: { id: pending.id, status: 'pending', automaticCheck: true, note: pending.note },
+        data: { note: fallbackNote },
+      })
+    }
     return false
   }
   const fallbackMinutes = idleKind
     ? TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES
     : TICKET_WORK_CHECK_BACK_MAX_MINUTES
-  const fallbackNote = idleKind === 'idle_review'
-    ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE
-    : idleKind === 'blocked_idle'
-      ? TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE
-      : TICKET_WORK_HOURLY_CHECK_NOTE
   const check = recover ? {
     automaticCheck: false, dueAt: new Date(+now + 60_000), createdByRunId: recover,
     note: 'The Computer reconnected before pickup. Check current ticket, session and PR status before acting. '
