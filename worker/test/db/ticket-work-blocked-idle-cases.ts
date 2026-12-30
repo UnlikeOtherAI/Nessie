@@ -127,8 +127,8 @@ export async function runBlockedIdleReminderTests(
     await armLong()
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: checks } })
     await assertTightened('lastChecks ' + JSON.stringify(checks))
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
   }
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
 
   // H2: Work-unit failing checks and merged PR state tighten via sweep.
   const def = await prisma.workflowDefinition.create({
@@ -243,8 +243,8 @@ export async function runBlockedIdleReminderTests(
     await armLong()
     await prisma.devThreadLink.update({ where: { id: writerId }, data: { state } })
     await assertTightened(`link state ${state}`)
+    await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
   }
-  await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
 
   await armLong()
   await prisma.$executeRaw`UPDATE dev_ticket_writers SET source = 'native' WHERE id = ${writerId}::uuid`
