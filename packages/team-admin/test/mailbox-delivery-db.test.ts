@@ -154,7 +154,7 @@ dbTest('an accepted email leaves once, is filed once, and tells its sender when 
     const bounced = await read()
     assert.equal(bounced.state, 'bounced')
     assert.deepEqual(bounced.bounces.map(({ address, reason, detail }) => ({ address, reason, detail })),
-      [{ address: 'gone@example.org', reason: 'address_not_found', detail: 'smtp; 550 No such user' }])
+      [{ address: 'gone@example.org', reason: 'address_not_found', detail: '550 No such user' }])
     assert.equal(server.sentFolder.length, 1)
 
     // The bell is the sender's alone, says it once, and names who and why.

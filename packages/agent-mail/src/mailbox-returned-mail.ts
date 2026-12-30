@@ -23,6 +23,10 @@ const MAX_NOTIFICATIONS = 50
 /** How far back the newest mail is looked through on a server that cannot search by content type. */
 const NEWEST_MESSAGES = 100
 
+/** `smtp; 550 5.1.1 No such user` names the kind of answer first (RFC 3464 2.3.6); a reader wants the answer. */
+const answerOf = (diagnostic: string | null): string | null =>
+  diagnostic?.replace(/^[\w.+-]+[ \t]*;[ \t]*/, '') || null
+
 type ReturnedMailSession = Pick<ImapSession,
   'capabilities' | 'run' | 'selectFolder' | 'searchUids' | 'fetchMessages' | 'fetchBodySection'>
 
@@ -74,7 +78,7 @@ export const readReturnedMail = async (
       for (const recipient of failedRecipients(parts.status)) {
         returned.push({
           address: recipient.address,
-          detail: recipient.diagnostic,
+          detail: answerOf(recipient.diagnostic),
           messageId: about,
           reason: mailReasonFromStatus(recipient.status),
           reportedAt: new Date(message.internalDate ?? headers.date ?? Date.now()),

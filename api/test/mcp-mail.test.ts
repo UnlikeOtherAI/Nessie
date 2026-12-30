@@ -98,6 +98,13 @@ test('a denied budget performs no mailbox work and records only the operation, o
   assert.doesNotMatch(JSON.stringify(metrics), /private-search-phrase|example.test/)
 })
 
+test('a search that names no mailbox is told what to pass, not that its access failed', async () => {
+  const result = await findTool('nessie_mail_search').run(fixture(), { query: 'quote' })
+  assert.deepEqual(result, {
+    code: 'MCP_TOOL_INPUT_INVALID', error: 'Provide mailboxes or set allInboxes: true.',
+  })
+})
+
 test('final admission suppresses a revoked source or the entire result', async () => {
   let revoked = false
   const context = fixture({ releaseGrants: async () => revoked ? null : [accounts[1]!] })

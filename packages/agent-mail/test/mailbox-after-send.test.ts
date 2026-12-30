@@ -124,7 +124,7 @@ test('a returned email is tied to the send it answers, wherever the mailbox file
     Spam: [notification('nessie-1@example.test', GONE)],
   })
   assert.deepEqual(await readReturnedMail(mailbox.session, watched), [{
-    address: 'gone@example.org', detail: 'smtp; 550 5.1.1 No such user', messageId: 'nessie-1@example.test',
+    address: 'gone@example.org', detail: '550 5.1.1 No such user', messageId: 'nessie-1@example.test',
     reason: 'address_not_found', reportedAt: new Date('2026-12-30T08:06:00Z'),
   }])
   assert.match(mailbox.searches[0]!, /^SINCE 29-Dec-2026 HEADER CONTENT-TYPE delivery-status$/)
