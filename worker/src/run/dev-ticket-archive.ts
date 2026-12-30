@@ -5,14 +5,15 @@ import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { sameRepository } from './dev-ticket-import.js'
 import { digest } from './dev-ticket-workspace.js'
-import { endedWriter, isWriterShutdownArchived, readWriter, type TicketWriter,
+import { endedWriter, isShutdownArchivedBeforeObservation, readWriter, type TicketWriter,
   WriterWithdrawn } from './dev-ticket-writer.js'
 
 const denied = () => new WriterWithdrawn('No authority over this archived session.')
 
 /** A superseded PR-carrying predecessor whose trigger authority rotated can be
- * settled archive-only when a verified transfer successor holds current authority
- * and the predecessor Computer's own descriptor grant has remained unchanged. */
+ * settled archive-only when its direct verified transfer successor holds current
+ * authority (a multi-hop chain stops at a rotated intermediate) and the
+ * predecessor Computer's own descriptor grant has remained unchanged. */
 async function transferredArchiveAuthority(db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
   work: { triggerId: string; awaitingAnswerAt: Date | null }) {
   await endedWriter(db, writer, link, { allowGrantRotation: true })
@@ -81,9 +82,9 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
     if (!(error instanceof WriterWithdrawn)) throw error
   }
   const state = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
-  const archived = Boolean(state?.archived || isWriterShutdownArchived(writer.shutdown))
+  const archived = Boolean(state?.archived || isShutdownArchivedBeforeObservation(writer, link))
   if (!writer.releasedAt || !writer.withdrawnAt || !writer.sessionId || !writer.lastRunId || writer.workUnitId
-    || !writer.branch || !writer.worktree || writer.prAttemptAt
+    || !writer.branch || !writer.worktree
     || writer.publication || writer.pendingTurn
     || writer.intent.recoveredMergeRun || writer.intent.approvedMoveSettlement || writer.intent.importWatch
     || writer.intent.importBinding || writer.intent.importSuccessor
@@ -102,8 +103,8 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
     return transferredArchiveAuthority(db, writer, link, { triggerId: work.triggerId,
       awaitingAnswerAt: work.awaitingAnswerAt })
   }
-  if (!state || writer.prHead || writer.intent.resumedRun || writer.intent.originalEnvironmentId
-    || writer.intent.transfer) throw denied()
+  if (!state || writer.prHead || writer.prAttemptAt || writer.intent.resumedRun
+    || writer.intent.originalEnvironmentId || writer.intent.transfer) throw denied()
   const grant = await ticketLaunchGrants(db, writer, writer.intent.instanceId)
   if (!grant) throw denied()
   // Resolve the revision through the particular launch run. An earlier event

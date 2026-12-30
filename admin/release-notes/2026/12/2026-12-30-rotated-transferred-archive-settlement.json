@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "id": "2026-12-30-rotated-transferred-archive-settlement",
-  "date": "2026-12-30",
   "audience": "internal",
   "title": "Allow archive-only settlement of superseded transferred-PR sessions",
-  "summary": "Ticket agents can now retire archived superseded T3 sessions that transferred their pull request to a later writer—including across Computers after a trigger-authority rotation or reconciler archive—once GitHub confirms the PR is closed and no open PRs remain on the branch."
+  "changes": [
+    "Ticket agents can retire archived superseded T3 sessions that transferred their pull request to a direct successor—including across Computers after a trigger-authority rotation or reconciler shutdown archive—once GitHub confirms the recorded PR is closed and no open PRs remain on the branch.",
+    "Reopened superseded sessions observed after release are not forced back through archive retirement, and archive-only inventory and settlement surface an explicit notice when a superseded session still has unconfirmed earlier transfer sources."
+  ]
 }

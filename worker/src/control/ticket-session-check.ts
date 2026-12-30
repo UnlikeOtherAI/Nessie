@@ -62,11 +62,12 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
         AND d.pending_turn IS NULL
         AND w.awaiting_answer_at IS NULL AS "movedMerge",
       (${supersededWriter})
-        AND (d.pr_number IS NULL OR ((${transferredPullWriter}) AND w.last_pr_state IS DISTINCT FROM 'OPEN'))
+        AND (d.pr_number IS NULL OR ((${transferredPullWriter}) AND w.last_pr_state IN ('MERGED', 'CLOSED')))
         AND d.publication IS NULL AND d.pending_turn IS NULL
         AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
         AND (((l.organize_state->>'archived' = 'true'
-            OR (d.shutdown->>'archived' = 'true' AND COALESCE(d.shutdown->>'missing', 'false') <> 'true'))
+            OR (d.shutdown->>'archived' = 'true' AND COALESCE(d.shutdown->>'missing', 'false') <> 'true'
+              AND (l.last_checked_at IS NULL OR l.last_checked_at < d.released_at)))
           AND COALESCE(l.organize_state->>'settled', 'false') = 'false')
           OR d.intent ? 'archiveRetirement')
         AND (t.assignee_agent_id = w.agent_id OR t.assignee_user_id IS NOT NULL)

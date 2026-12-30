@@ -49,6 +49,13 @@ export function isWriterShutdownArchived(shutdown: unknown): boolean {
     && (shutdown as Record<string, unknown>).archived === true
     && (shutdown as Record<string, unknown>).missing !== true
 }
+export function isShutdownArchivedBeforeObservation(
+  writer: Pick<TicketWriter, 'releasedAt' | 'shutdown'>,
+  link: Pick<DevThreadLink, 'lastCheckedAt'>,
+): boolean {
+  return Boolean(writer.releasedAt && isWriterShutdownArchived(writer.shutdown)
+    && (!link.lastCheckedAt || link.lastCheckedAt < writer.releasedAt))
+}
 export async function readWriter(db: Db, id: string) {
   const [row] = await db.$queryRaw<TicketWriter[]>`
     SELECT id, work_unit_id AS "workUnitId", task_id AS "taskId", work_id AS "workId", agent_id AS "agentId", project_id AS "projectId",

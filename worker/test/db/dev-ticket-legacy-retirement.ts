@@ -89,7 +89,7 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
   await checkLegacyRetirement(ctx, writer, writerAt, retiredId, a, source, tool, routes, openBranch)
-  await checkTransferredArchiveRetirement(ctx, writer, writerAt, b, source, tool, routes)
+  await checkTransferredArchiveRetirement(ctx, writer, writerAt, a, b, source, tool, routes, openBranch)
 }
 
 async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,

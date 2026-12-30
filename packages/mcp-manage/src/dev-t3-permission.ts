@@ -75,8 +75,9 @@ export async function matchesArchiveDelivery(tx: Prisma.TransactionClient, scope
     && proof.previous === grant.atRevision(proof.launchRevision)
 }
 
-/** History only. Confirms the predecessor Computer's live descriptor grant was not edited
- * after the session launched and that the trigger's launch revision has moved on. */
+/** History only. Prior trigger configs are not retained, so the old grant digest
+ * cannot be recomputed. This confirms the predecessor Computer's live descriptor
+ * grant was not edited after launch and the trigger's launch revision moved on. */
 export async function matchesRotatedArchiveDelivery(tx: Prisma.TransactionClient, scope: LaunchScope,
   instanceId: string, proof: { triggerId: string; launchRevision: string; createdAt: Date }) {
   const grant = await currentGrant(tx, scope, instanceId)

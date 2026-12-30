@@ -7,6 +7,7 @@ import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
 import type { Request } from './dev-ticket-pull-request.js'
 import { dispatchRetirement, retirementSteps as steps, retirementStep as stage } from './dev-ticket-retirement-step.js'
 import { canRecordMerge } from './dev-ticket-record-merge.js'
+import { hasUnconfirmedTransferSources } from './dev-ticket-transfer-proof.js'
 import { digest } from './dev-ticket-workspace.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 
@@ -72,8 +73,12 @@ export async function settleArchived(db: PrismaClient, client: DevT3Client, prio
         await tx.devThreadLink.update({ where: { id: link.id }, data: { ...snapshot, title: link.title } })
         if (saved) await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'archiveRetirement'
           WHERE id = ${link.id}::uuid`
+        const unconfirmedEarlierTransfers = await hasUnconfirmedTransferSources(tx, retired)
         return { sessionId: link.id, action: 'settle' as const, observedAt: snapshot.lastCheckedAt.toISOString(),
-          settled: true, archived: true }
+          settled: true, archived: true,
+          ...(unconfirmedEarlierTransfers ? { unconfirmedEarlierTransfers: true,
+            notice: 'Earlier transfer sources on this superseded session have no confirmed settlement receipt; '
+              + 'verify or check with the owner before Done.' } : {}) }
       }, options)
     }
     if (i === steps.length || (prior.page.thread.settled && !thread.settled)) throw changed()

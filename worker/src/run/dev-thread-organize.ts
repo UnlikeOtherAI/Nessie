@@ -14,7 +14,7 @@ import { settleArchived } from './dev-ticket-archive-retirement.js'
 import { pendingRun } from './dev-ticket-import-proof.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWorkspace, isWriterShutdownArchived, readWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { currentWorkspace, readWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { authorizeDevThread, mayGroupDevThreads } from './dev-thread-authority.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -101,8 +101,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const prior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
   const cleanup = prior && archive && (archive.archiveOnly || prior.thread.archived
     || archive.retired.intent.archiveRetirement
-    || DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.archived
-    || isWriterShutdownArchived(archive.retired.shutdown))
+    || DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.archived)
   const locked = async (tx: Prisma.TransactionClient) => {
     await lockT3PhysicalThread(tx, threadId)
     const all = await physicalT3OrganizePolicy(tx, physical, { lock: true })
