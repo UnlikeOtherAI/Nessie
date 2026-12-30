@@ -1,6 +1,7 @@
 import type { TicketWorkDigest } from './ticket-work-digest.js'
 
 const HIGH_REPLAY_MIN_RUNS = 12
+const HIGH_REPLAY_MIN_RUNS_INPUT_TOKENS = 20_000_000
 const HIGH_REPLAY_MIN_INPUT_TOKENS = 80_000_000
 const HIGH_REPLAY_MIN_CACHE_RATIO = 0.8
 
@@ -10,20 +11,32 @@ const formatTokens = (count: number): string => {
   return String(count)
 }
 
-const cacheSharePercent = (cacheReadTokens: number | null | undefined, inputTokens: number | null): number | null => {
-  if (cacheReadTokens == null || cacheReadTokens <= 0 || inputTokens == null || inputTokens <= 0) return null
-  const pct = Math.min(100, Math.round((cacheReadTokens / inputTokens) * 100))
-  return pct > 0 ? pct : null
+const cacheShareLabel = (
+  cacheReadTokens: number | null | undefined,
+  mainInputTokens: number | null | undefined,
+  totalInputTokens: number | null,
+): string => {
+  const denominator = mainInputTokens !== undefined ? mainInputTokens : totalInputTokens
+  if (cacheReadTokens == null || cacheReadTokens <= 0 || denominator == null || denominator <= 0) return ''
+  const pct = Math.min(100, Math.round((cacheReadTokens / denominator) * 100))
+  if (pct <= 0) return ''
+  const hasOtherInput = mainInputTokens != null && totalInputTokens != null && totalInputTokens > mainInputTokens
+  return hasOtherInput ? ` (${pct}% main cached)` : ` (${pct}% cached)`
 }
 
 const isLiveHighContextReplay = (session: TicketWorkDigest['sessions'][number]): boolean => {
-  if (session.released || ['closed', 'failed', 'released', 'withdrawn'].includes(session.state)) return false
+  if (session.released || session.withdrawn
+    || ['closed', 'failed', 'released', 'withdrawn'].includes(session.state)) {
+    return false
+  }
   const usage = session.usage
   if (!usage) return false
-  const highVolume = usage.runs >= HIGH_REPLAY_MIN_RUNS
-    || (usage.inputTokens !== null && usage.inputTokens >= HIGH_REPLAY_MIN_INPUT_TOKENS)
-  if (!highVolume || usage.cacheReadTokens == null || usage.inputTokens == null || usage.inputTokens <= 0) return false
-  return usage.cacheReadTokens / usage.inputTokens >= HIGH_REPLAY_MIN_CACHE_RATIO
+  const primaryInput = usage.mainInputTokens !== undefined ? usage.mainInputTokens : usage.inputTokens
+  if (primaryInput == null || primaryInput <= 0 || usage.cacheReadTokens == null) return false
+  const highVolume = primaryInput >= HIGH_REPLAY_MIN_INPUT_TOKENS
+    || (usage.runs >= HIGH_REPLAY_MIN_RUNS && primaryInput >= HIGH_REPLAY_MIN_RUNS_INPUT_TOKENS)
+  if (!highVolume) return false
+  return usage.cacheReadTokens / primaryInput >= HIGH_REPLAY_MIN_CACHE_RATIO
 }
 
 const shortTime = (at: Date): string => `${at.toISOString().slice(0, 16).replace('T', ' ')}Z`
@@ -64,8 +77,14 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
   if (digest.prStatus) {
     const parts: string[] = []
     if (digest.prStatus.state) parts.push(`state=${digest.prStatus.state}`)
-    if (digest.prStatus.head) parts.push(`head=${digest.prStatus.head.slice(0, 9)}`)
+    if (digest.prStatus.head) {
+      const hostPart = digest.prStatus.feedbackHead && digest.prStatus.feedbackHead !== digest.prStatus.head
+        ? ` (host=${digest.prStatus.feedbackHead.slice(0, 9)})`
+        : ''
+      parts.push(`head=${digest.prStatus.head.slice(0, 9)}${hostPart}`)
+    }
     if (digest.prStatus.conflicts) parts.push(`conflicts=${digest.prStatus.conflicts}`)
+    if (digest.prStatus.checkedAt) parts.push(`checked=${shortTime(digest.prStatus.checkedAt)}`)
     if (digest.prStatus.checks) {
       const c = digest.prStatus.checks
       parts.push(`checks=${c.passed} passed, ${c.failed} failed, ${c.pending} pending`)
@@ -74,9 +93,8 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
   }
 
   if (digest.codingUsage && digest.codingUsage.runs > 0) {
-    const { inputTokens, cacheReadTokens, outputTokens } = digest.codingUsage
-    const cachedPct = cacheSharePercent(cacheReadTokens, inputTokens)
-    const cachedPart = cachedPct !== null ? ` (${cachedPct}% cached)` : ''
+    const { inputTokens, mainInputTokens, cacheReadTokens, outputTokens } = digest.codingUsage
+    const cachedPart = cacheShareLabel(cacheReadTokens, mainInputTokens, inputTokens)
     const tokenPart = inputTokens !== null || outputTokens !== null
       ? `, ${inputTokens !== null ? formatTokens(inputTokens) : 'unknown'} input${cachedPart} / `
         + `${outputTokens !== null ? formatTokens(outputTokens) : 'unknown'} output tokens`
@@ -84,8 +102,6 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
     lines.push(`Coding session spend (this ticket): ${digest.codingUsage.runs} runs${tokenPart}.`)
   }
 
-  const prTerminal = digest.prStatus?.state != null
-    && ['MERGED', 'CLOSED'].includes(digest.prStatus.state.toUpperCase())
   if (digest.sessions.length > 0) {
     lines.push('Coding sessions (newest first):')
     let anyHighReplay = false
@@ -96,24 +112,29 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
       if (s.usage && s.usage.runs > 0) {
         usageParts.push(`runs=${s.usage.runs}`)
         if (s.usage.inputTokens !== null) {
-          const pct = cacheSharePercent(s.usage.cacheReadTokens, s.usage.inputTokens)
-          usageParts.push(`in=${formatTokens(s.usage.inputTokens)}${pct !== null ? ` (${pct}% cached)` : ''}`)
+          const cached = cacheShareLabel(s.usage.cacheReadTokens, s.usage.mainInputTokens, s.usage.inputTokens)
+          usageParts.push(`in=${formatTokens(s.usage.inputTokens)}${cached}`)
         }
-        if (s.usage.peakTurnInputTokens != null && s.usage.peakTurnInputTokens > 0) {
-          usageParts.push(`peakTurn=${formatTokens(s.usage.peakTurnInputTokens)}`)
+        if (s.usage.peakRunInputTokens != null && s.usage.peakRunInputTokens > 0) {
+          usageParts.push(`peakRunInput=${formatTokens(s.usage.peakRunInputTokens)}`)
         }
       }
+      const prPart = s.prNumber
+        ? `PR #${s.prNumber}${s.prHead ? ` @${s.prHead.slice(0, 9)}` : ''}`
+          + `${s.feedbackHead && s.feedbackHead !== s.prHead ? ` (host=@${s.feedbackHead.slice(0, 9)})` : ''}`
+        : null
       const parts = [
         `sessionId=${s.sessionId}`,
         `state=${s.state}`,
         ...(s.model ? [`model=${s.model}`] : []),
         ...(s.branch ? [`branch=${s.branch}`] : []),
-        ...(s.prNumber ? [`PR #${s.prNumber}${s.prHead ? ` @${s.prHead.slice(0, 9)}` : ''}`] : []),
-        ...(s.prConflicts && !s.released && !prTerminal ? [`conflicts=${s.prConflicts}`] : []),
+        ...(prPart ? [prPart] : []),
+        ...(s.prConflicts && !s.released && !s.withdrawn ? [`conflicts=${s.prConflicts}`] : []),
         ...usageParts,
         ...(highReplay ? ['highContextReplay=true'] : []),
         ...(s.pendingTurn ? ['pendingTurn=true'] : []),
         ...(s.released ? ['released=true'] : []),
+        ...(s.withdrawn && !s.released ? ['withdrawn=true'] : []),
         ...(s.openQuestions > 0 ? [`openQuestions=${s.openQuestions}`] : []),
         ...(s.snoozedUntil ? [`snoozedUntil=${shortTime(new Date(s.snoozedUntil))}`] : []),
       ]

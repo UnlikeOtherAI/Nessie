@@ -142,21 +142,23 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (previous) await previous.guard()
   const stopped = await stoppedCheckout(prisma, { taskId, branch,
     generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
-  const launchMessage = preparedLaunch.message + '\n\nNessie made the branch ' + branch + ' for this ticket and publishes '
+  const launchSuffix = '\n\nNessie made the branch ' + branch + ' for this ticket and publishes '
     + 'only that one. Commit and push there, and do not create or switch to another branch. If the work builds on '
     + 'another branch, merge that branch in.' + (route.isolation === 'stock'
-      ? ' Keep your branch current with origin/' + route.repository.base + '. Resolve conflicts, push, and rerun '
-        + 'relevant checks; get independent review for substantive changes or conflict fixes (a clean mechanical '
-        + 'rebase of an already-reviewed diff needs targeted checks only unless rules or the CTO ask for re-review). '
-        + 'Use one Neon high reviewer unless rules specify otherwise. After three rounds the CTO decides on further '
-        + 'focused reviews of fixes and regressions. Do not ask the user because of the count. Batch edits and run '
-        + 'targeted checks while iterating; save full-suite runs for final verification. Respect hard limits and budgets. '
-        + 'Updating your branch does not merge the PR. When the ticket and repository authorize it, merge your own PR '
-        + 'once checks, Evals and review pass. Respect holds and explicit no-merge rules. Report the PR, reviewed head '
-        + 'and merge commit.' : '') + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
-    + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
-    + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
-  if (launchMessage.length > 19_700) throw new Error('Shorten the brief to 19,000 characters.')
+      ? ' Keep your branch current with origin/' + route.repository.base + '. Resolve conflicts there, push, rerun '
+        + 'checks and get independent review of the updated head. Use one Neon high reviewer unless rules specify '
+        + 'otherwise. After three rounds the CTO decides on further focused reviews of fixes and regressions. Do not '
+        + 'ask the user because of the count. Batch edits and targeted checks while iterating; save full-suite runs '
+        + 'for final verification. Respect hard limits and budgets. Updating your branch does not merge the PR. '
+        + 'When the ticket and repository authorize it, merge your own PR once checks, Evals and review pass. '
+        + 'Respect holds and explicit no-merge rules. Report the PR, reviewed head and merge commit.' : '') + (stopped
+    ? '\n\nAn earlier session of this ticket was stopped. You work in '
+      + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
+      + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
+  const launchMessage = preparedLaunch.message + launchSuffix
+  if (launchMessage.length > 19_700) {
+    throw new Error(`Shorten the brief to ${Math.max(0, 19_700 - launchSuffix.length)} characters.`)
+  }
   const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId },
     select: { number: true, project: { select: { name: true, abbreviation: true } } } })
   if (!task.project) throw new Error('Ticket authority changed.')
