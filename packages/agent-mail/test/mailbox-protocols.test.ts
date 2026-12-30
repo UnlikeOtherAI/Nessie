@@ -401,6 +401,25 @@ describe('an SMTP session carrying several messages', () => {
     await assert.rejects(sendOverSmtp(stalled, copyFor('ada@example.org')),
       (error: unknown) => !(error instanceof SmtpError) || error.deliveryMayHaveStarted)
     stalled.close()
+
+    // An answer nobody can read is silence too: the server has the whole message by then.
+    const garbled = await submission({ body: () => 'Ok, queued' })
+    const confused = await signIn(garbled.port)
+    await assert.rejects(sendOverSmtp(confused, copyFor('ada@example.org')),
+      (error: unknown) => error instanceof SmtpError && error.code === null && error.deliveryMayHaveStarted)
+    assert.equal(garbled.bodies.length, 1)
+    confused.close()
+  })
+
+  test('a server that cannot check a sign-in right now has not refused the password', async () => {
+    for (const [reply, kind] of [['454 4.7.0 Temporary authentication failure', 'transient'],
+      ['535 5.7.8 Authentication failed', 'auth']] as const) {
+      const port = await scriptedServer((line, socket) => {
+        if (line.startsWith('EHLO')) socket.write('250-mail.example.com\r\n250 AUTH PLAIN\r\n')
+        else if (line.startsWith('AUTH')) socket.write(`${reply}\r\n`)
+      }, '220 mail.example.com ESMTP\r\n')
+      await assert.rejects(signIn(port), (error: unknown) => error instanceof SmtpError && error.kind === kind, reply)
+    }
   })
 
   test('a refusal names its step and the status that agrees with its code', async () => {

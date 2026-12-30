@@ -71,6 +71,8 @@ export {
 
 export { confirmAgentMailSubscription } from './subscription.js'
 
+export { encodedHeaderText, foldedHeader } from './header-lines.js'
+
 export {
   buildOutboundMime,
   parseInboundEmail,

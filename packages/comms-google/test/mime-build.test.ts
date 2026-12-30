@@ -37,6 +37,19 @@ test('canonicalizes reply Message-IDs to exactly one bracket pair', () => {
   assert.doesNotMatch(raw, /<<|>>/)
 })
 
+test('no header line outgrows what a mail server takes', () => {
+  const people = (name: string) => Array.from({ length: 50 }, (_, index) => `${name}.${index}@department.example.com`)
+  const references = Array.from({ length: 30 }, (_, index) => `m${index}.${'x'.repeat(40)}@mail.example.com`)
+  const headers = decode(buildRawMessage({
+    to: people('to'), cc: people('cc'), bcc: people('bcc'), subject: '議事録と来週の予定について'.repeat(12), body: 'Hello',
+    inReplyTo: references.at(-1), references,
+  })).split('\r\n\r\n')[0]!
+  assert.ok(Math.max(...headers.split('\r\n').map((line) => line.length)) <= 78)
+  const unfolded = headers.replace(/\r\n[ \t]+/g, ' ')
+  assert.match(unfolded, new RegExp(`^To: ${people('to').join(', ')}$`, 'm'))
+  assert.match(unfolded, new RegExp(`^References: ${references.map((id) => `<${id}>`).join(' ')}$`, 'm'))
+})
+
 // Header injection: the model writes these values, so a newline in a subject
 // must never be able to add a real Bcc.
 test('refuses a line break in any header value', () => {

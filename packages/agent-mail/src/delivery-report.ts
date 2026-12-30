@@ -2,6 +2,7 @@ import { normalizeAddress, normalizeMessageId } from './address.js'
 import type { ImapSession } from './imap.js'
 import type { ImapBodyPart } from './imap-bodystructure.js'
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
+import { serverWords } from './server-words.js'
 
 /**
  * What a delivery-status notification (RFC 3464) states in its own fields:
@@ -29,7 +30,8 @@ export type DeliveryReport = {
 /** The two parts are fields, not bodies; a report that needs more than this is not one. */
 const MAX_REPORT_PART_BYTES = 16 * 1024
 
-const MAX_DIAGNOSTIC_CHARS = 500
+/** The longest address a record holds. A longer one is no address anybody was written to. */
+const MAX_ADDRESS_CHARS = 320
 
 /** The first `Name: value` among header-style lines, with folded lines joined. */
 const field = (text: string, name: string): string | null => {
@@ -46,7 +48,8 @@ const actionOf = (group: string): string | null =>
 /** `rfc822; someone@example.com` — an address of any other type is not one this side can compare. */
 const rfc822Address = (value: string | null): string | null => {
   const [type, address] = value?.split(';') ?? []
-  return type?.trim().toLowerCase() === 'rfc822' ? normalizeAddress(address) : null
+  const normalized = type?.trim().toLowerCase() === 'rfc822' ? serverWords(normalizeAddress(address)) : null
+  return normalized && normalized.length <= MAX_ADDRESS_CHARS ? normalized : null
 }
 
 type DeliveryReportParts = {
@@ -67,8 +70,7 @@ const recipientGroups = (status: string): string[] => status.split(/\r?\n[ \t]*\
 const statusOf = (group: string): string | null =>
   /^[245]\.\d{1,3}\.\d{1,3}/.exec(field(group, 'status') ?? '')?.[0] ?? null
 
-const diagnosticOf = (group: string): string | null =>
-  field(group, 'diagnostic-code')?.slice(0, MAX_DIAGNOSTIC_CHARS) ?? null
+const diagnosticOf = (group: string): string | null => serverWords(field(group, 'diagnostic-code'))
 
 export type FailedRecipient = {
   /**

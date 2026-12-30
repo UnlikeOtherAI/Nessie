@@ -384,7 +384,8 @@ const readMessage = async (
     from: displayAddress(message.from) || null,
     to: displayRecipients(message.toRecipients),
     cc: displayRecipients(message.ccRecipients),
-    replyTo: displayRecipients(message.replyTo)[0] ?? null,
+    // Bare addresses: an unquoted comma in a name would read as one more of them.
+    replyTo: (message.replyTo ?? []).map(mailAddress).filter(Boolean).slice(0, 3).join(', ').slice(0, 1000) || null,
     subject: (message.subject ?? '').slice(0, 1000),
     receivedAt: receivedAt(message),
     arrivedAt: receivedAt({ receivedDateTime: message.receivedDateTime }),

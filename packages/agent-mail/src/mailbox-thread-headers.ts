@@ -95,7 +95,7 @@ const summarizeThreadHeader = async (
     classification: parsed.classification,
     arrivedAt: arrivedAt ?? null,
     cc: parsed.ccAddresses.map((address) => bounded(address, MAX_ADDRESS_CHARS)).slice(0, 100),
-    replyTo: parsed.replyToAddress,
+    replyTo: bounded(parsed.replyToAddresses.join(', '), MAX_ADDRESS_CHARS) || null,
     hasAttachments: imapAttachmentParts(bodyStructure).length > 0,
     inReplyTo: parsed.inReplyTo,
     references: parsed.references,

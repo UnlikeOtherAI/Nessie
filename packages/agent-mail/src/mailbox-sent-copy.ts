@@ -13,15 +13,30 @@ export type SentCopyOutcome =
   /** This provider files what is sent through it; a second copy would be a duplicate. */
   | 'provider_files_it'
 
-/** Exchange Online and Outlook.com keep a copy of everything their SMTP servers take. */
+/** Gmail's own server, not `smtp-relay.gmail.com`, which only passes a company's mail on. */
+const GMAIL_SMTP_HOSTS = ['smtp.gmail.com', 'smtp.googlemail.com']
 const MICROSOFT_HOSTS = ['office365.com', 'office.com', 'outlook.com', 'hotmail.com', 'live.com']
+/** Microsoft's doors for mail from outside: what comes in there is nobody's sent mail. */
+const MICROSOFT_INBOUND = 'protection.outlook.com'
 
-export const providerFilesSentMail = (imapHost: string, capabilities: ReadonlySet<string>): boolean => {
+const within = (host: string, domain: string): boolean => host === domain || host.endsWith(`.${domain}`)
+
+/**
+ * Gmail, Exchange Online and Outlook.com keep a copy of what their own SMTP
+ * servers take. They know nothing of an email that left through another server.
+ */
+export const providerFilesSentMail = (
+  hosts: { imapHost: string; smtpHost: string }, capabilities: ReadonlySet<string>,
+): boolean => {
+  const [imap, smtp] = [hosts.imapHost, hosts.smtpHost].map((host) => host.trim().toLowerCase()) as [string, string]
   // Gmail announces itself on whatever hostname it is reached by.
-  if (capabilities.has('X-GM-EXT-1')) return true
-  const host = imapHost.trim().toLowerCase()
-  return MICROSOFT_HOSTS.some((domain) => host === domain || host.endsWith(`.${domain}`))
+  if (capabilities.has('X-GM-EXT-1')) return GMAIL_SMTP_HOSTS.includes(smtp)
+  const microsoft = (host: string) => MICROSOFT_HOSTS.some((domain) => within(host, domain))
+  return microsoft(imap) && microsoft(smtp) && !within(smtp, MICROSOFT_INBOUND)
 }
+
+/** How long a server may take to confirm it has stored a large message. */
+const APPEND_ANSWER_MS = 90_000
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const two = (value: number): string => String(value).padStart(2, '0')
@@ -53,9 +68,9 @@ const sentFolder = async (session: SentCopySession): Promise<string> => {
 /** Search first, then append: a copy the provider or a lost attempt left is never doubled. */
 export const fileSentCopy = async (
   session: SentCopySession,
-  input: { imapHost: string; messageId: string; mime: string; sentAt: Date },
+  input: { imapHost: string; smtpHost: string; messageId: string; mime: string; sentAt: Date },
 ): Promise<SentCopyOutcome> => {
-  if (providerFilesSentMail(input.imapHost, await session.capabilities())) return 'provider_files_it'
+  if (providerFilesSentMail(input, await session.capabilities())) return 'provider_files_it'
   const folder = await sentFolder(session)
   await session.selectFolder(folder)
   if ((await session.searchMessageIdUids(input.messageId)).length > 0) return 'already_there'
@@ -63,6 +78,6 @@ export const fileSentCopy = async (
     'APPEND ', { literal: folder }, ` (\\Seen) ${appendDate(input.sentAt)} `,
     { literal: input.mime.replace(/\r?\n/g, '\r\n') },
   ]
-  await session.run(append)
+  await session.run(append, { answerWithinMs: APPEND_ANSWER_MS })
   return 'filed'
 }

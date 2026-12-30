@@ -71,6 +71,29 @@ test('outbound MIME carries the caller-supplied Message-ID and threading headers
   assert.equal(mime.includes('blind@example.com'), false)
 })
 
+test('no header line outgrows what a mail server takes, and a folded one reads back whole', async () => {
+  const people = (name: string, count: number) =>
+    Array.from({ length: count }, (_, index) => `${name}.${index}@department.example.com`)
+  const references = Array.from({ length: 30 }, (_, index) => `m${index}.${'x'.repeat(40)}@mail.example.com`)
+  const subject = `Re: ${'議事録と来週の予定について🙂'.repeat(12)}`
+  const mime = buildOutboundMime({
+    fromAddress: 'research@nessie.works', fromName: 'Výzkumné oddělení', messageId: 'out-1@nessie.works',
+    to: people('to', 50), cc: people('cc', 50), bcc: people('bcc', 50), showBcc: true,
+    inReplyTo: references.at(-1), references, subject, text: 'Confirmed.',
+  })
+  assert.ok(Math.max(...mime.split('\r\n').map((line) => line.length)) <= 78)
+  const read = await parseInboundEmail(mime)
+  assert.equal(read.subject, subject)
+  assert.deepEqual(read.toAddresses, people('to', 50))
+  assert.deepEqual(read.ccAddresses, people('cc', 50))
+  assert.deepEqual(read.replyReferences.slice(0, -1), [references[0], ...references.slice(2)])
+})
+
+test('every address in Reply-To is read', async () => {
+  const read = await parseInboundEmail('From: a@example.test\r\nReply-To: "Desk, 1" <desk@example.test>, sales@example.test\r\n\r\nHi')
+  assert.deepEqual([read.replyToAddress, read.replyToAddresses], ['desk@example.test', ['desk@example.test', 'sales@example.test']])
+})
+
 test('a reply keeps the spelling of the ids it answers, which other mail systems compare exactly', async () => {
   const received = await parseInboundEmail([
     'From: petra@example.com', 'To: research@nessie.works', 'Subject: Plan',
@@ -83,7 +106,10 @@ test('a reply keeps the spelling of the ids it answers, which other mail systems
     to: ['petra@example.com'], inReplyTo: received.rfcMessageId!, references: received.replyReferences,
   })
   assert.match(mime, /^In-Reply-To: <CAFx-Third@Mail\.Example\.com>\r$/m)
-  assert.match(mime, /^References: <First@Example\.com> <Second@Example\.com> <CAFx-Third@Mail\.Example\.com>\r$/m)
+  assert.match(
+    mime.replace(/\r\n[ \t]+/g, ' '),
+    /^References: <First@Example\.com> <Second@Example\.com> <CAFx-Third@Mail\.Example\.com>\r$/m,
+  )
 })
 
 test('an HTML message goes out with its text beside it and its way to unsubscribe', async () => {
