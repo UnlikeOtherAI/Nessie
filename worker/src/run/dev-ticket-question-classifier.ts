@@ -8,7 +8,10 @@ import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 
 const criteria = {
-  engineering: 'Routine engineering or process choice within the existing brief, including bringing the base branch into the ticket branch to fix conflicts. No permission to merge into the base, change scope, spend, grant access or disclose sensitive data.',
+  engineering: 'Engineering, architecture, implementation, test, or process choice within the existing brief, '
+    + 'including reconciling edge cases with existing code, tests, prior tickets, or documented project decisions, '
+    + 'and bringing the base branch into the ticket branch to fix conflicts. No permission to merge into the base, '
+    + 'change ticket or product scope, spend, grant access or disclose sensitive data.',
   scope: 'A product, scope, policy, permission, external-effect or other decision that requires human authority.',
   spend: 'A new subscription, payment, purchase, budget allocation or other spending decision.',
   unknown: 'Unclear, mixed, sensitive, credential-related or unsafe to answer without a person.',

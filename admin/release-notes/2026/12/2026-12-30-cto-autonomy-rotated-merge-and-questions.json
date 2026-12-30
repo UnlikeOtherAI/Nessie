@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "CTO autonomy for questions, merges, and rotated merged PR verification",
+  "changes": [
+    "Allow read-only session references and GitHub-only mergedEvidence/pullRequest/verifyReleasedMerge checks on released merged ticket writers after trigger authority rotation while keeping T3 transcripts and mutations refused.",
+    "Broaden engineering question classification criteria to cover spec, test, prior-ticket, and documented-decision reconciliation within the ticket brief.",
+    "Update the built-in t3-mcp skill with proactive question answering, merge/settlement follow-through, and per-PR targeted E2E vs nightly cadence guidance, and record the root-cause/no-patches engineering rule in AGENTS.md."
+  ]
+}

@@ -4,6 +4,7 @@ import { matchesArchiveDelivery, matchesRotatedArchiveDelivery, ticketLaunchGran
 import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { sameRepository } from './dev-ticket-import.js'
+import { writerPullRequestUrl } from './repository-feedback-changes.js'
 import { digest } from './dev-ticket-workspace.js'
 import { endedWriter, isShutdownArchivedBeforeObservation, readWriter, type TicketWriter,
   WriterWithdrawn } from './dev-ticket-writer.js'
@@ -153,4 +154,78 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
       { ...proof, previous: writer.intent.grant, replacement: next.intent.grant })) throw denied()
   await endedWriter(db, next, target)
   return { writer: next, link: target, archiveOnly: true, awaitingAnswer: !!work.awaitingAnswerAt }
+}
+
+/** A released, withdrawn PR-carrying writer whose PR is recorded as merged on
+ * active ticket work stays visible as read-only in session references and can
+ * verify the landed PR on GitHub (`mergedEvidence`, `pullRequest`,
+ * `verifyReleasedMerge`) after a trigger authority rotation when its launch
+ * delivery and unchanged Computer descriptor grant prove origin. Never grants
+ * T3 transcript, import/transfer inspection, or T3 organize/mutation access. */
+export async function rotatedMergedReadAuthority(
+  db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
+) {
+  if (!writer.releasedAt || !writer.withdrawnAt || !writer.sessionId || !writer.lastRunId || writer.workUnitId
+    || !writer.prNumber || !writer.branch || !writer.worktree || writer.publication || writer.pendingTurn
+    || writer.intent.archiveRetirement || !link.fencedAt || link.role !== 'implementer'
+    || link.id !== writer.id || link.threadId !== writer.sessionId || link.taskId !== writer.taskId
+    || link.agentId !== writer.agentId || link.teamId !== writer.teamId || link.projectId !== writer.projectId
+    || link.organizationId !== writer.organizationId || link.environmentId !== writer.intent.environmentId
+    || link.remoteProjectId !== writer.intent.t3ProjectId) throw denied()
+  const { rotated } = await endedWriter(db, writer, link, { allowGrantRotation: true })
+  if (!rotated) throw denied()
+  const work = await reconciliationWork(db, writer)
+  if (!work?.triggerId) throw denied()
+  const [proof] = await db.$queryRaw<{
+    triggerId: string; launchRevision: string; createdAt: Date; pullRequestUrl: string | null; confirmedMerged: boolean
+  }[]>`
+    SELECT w.trigger_id AS "triggerId", q.launch_revision AS "launchRevision", d.created_at AS "createdAt",
+      w.pull_request_url AS "pullRequestUrl",
+      (d.feedback_state->>'status' = 'confirmed'
+        AND upper(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'MERGED') AS "confirmedMerged"
+    FROM dev_ticket_writers d
+    JOIN agent_ticket_work w ON w.id = d.work_id AND w.agent_id = d.agent_id AND w.task_id = d.task_id
+      AND w.project_id = d.project_id AND w.organization_id = d.organization_id AND w.status = 'active'
+      AND w.trigger_id = ${work.triggerId}::uuid
+      AND w.ended_at IS NULL AND w.delivery_receipt->>'hold' IS NULL AND w.delivery_receipt->>'deliveryPolicy' IS NULL
+      AND upper(COALESCE(w.last_pr_state, '')) = 'MERGED'
+    JOIN runs r ON r.id = ${link.runId}::uuid AND r.ticket_work_id = w.id AND r.agent_id = w.agent_id
+      AND r.trigger_id = w.trigger_id AND r.thread_id = w.thread_id
+    JOIN agent_trigger_deliveries q ON q.id = r.trigger_delivery_id AND q.trigger_id = w.trigger_id
+      AND q.status = 'delivered' AND q.payload->>'taskId' = w.task_id::text AND q.created_at <= d.created_at
+      AND (q.payload->>'workId' IS NULL OR q.payload->>'workId' = w.id::text)
+    WHERE d.id = ${writer.id}::uuid AND d.work_id = ${writer.workId}::uuid AND d.source = 't3'
+      AND d.pr_number = ${writer.prNumber}
+      AND NOT EXISTS (
+        SELECT 1 FROM dev_ticket_writers later
+        WHERE later.work_id = d.work_id AND later.created_at > d.created_at AND later.id <> d.id
+          AND later.source = 't3' AND later.work_unit_id IS NULL
+      )
+    LIMIT 1`
+  const urlMatches = Boolean(proof?.pullRequestUrl
+    && proof.pullRequestUrl.toLowerCase() === writerPullRequestUrl(writer).toLowerCase())
+  if (!proof || (!urlMatches && !proof.confirmedMerged)
+    || !await matchesRotatedArchiveDelivery(db, writer, writer.intent.instanceId, proof)) throw denied()
+  return { writer, link, archiveOnly: true, awaitingAnswer: !!work.awaitingAnswerAt }
+}
+
+/** Authorizes GitHub-only read verification (`mergedEvidence`, `pullRequest`,
+ * `verifyReleasedMerge`) on an ended writer, falling back to
+ * `rotatedMergedReadAuthority` only when trigger authority rotated after merge. */
+export async function authorizeEndedMergedHostRead(
+  db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
+) {
+  try {
+    await endedWriter(db, writer, link)
+    return { allowGrantRotation: false }
+  } catch (error) {
+    if (!(error instanceof WriterWithdrawn)) throw error
+    try {
+      await rotatedMergedReadAuthority(db, writer, link)
+      return { allowGrantRotation: true }
+    } catch (fallbackError) {
+      if (fallbackError instanceof WriterWithdrawn) throw error
+      throw fallbackError
+    }
+  }
 }

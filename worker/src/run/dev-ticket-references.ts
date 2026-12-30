@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { projectGroupPending } from './dev-project-group.js'
 import { hasUnconfirmedTransferSources, transferRequests } from './dev-ticket-transfer-proof.js'
-import { archiveAuthority } from './dev-ticket-archive.js'
+import { archiveAuthority, rotatedMergedReadAuthority } from './dev-ticket-archive.js'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool,
   mayGroupDevThreads } from './dev-thread-authority.js'
 import { endedWriter, isShutdownArchivedBeforeObservation, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
@@ -81,12 +81,20 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
     })
     if (auth?.workId !== work.id || auth.env.instanceId !== writer.intent.instanceId) continue
     let archive: Awaited<ReturnType<typeof archiveAuthority>> | undefined
+    let mergedReadOnly = false
     try {
       if (owns && writer.releasedAt) archive = await archiveAuthority(prisma, writer, link)
       else await endedWriter(prisma, writer, link)
     } catch (error) {
-      if (error instanceof WriterWithdrawn) continue
-      throw error
+      if (!(error instanceof WriterWithdrawn)) throw error
+      if (!owns || !writer.releasedAt) continue
+      try {
+        archive = await rotatedMergedReadAuthority(prisma, writer, link)
+        mergedReadOnly = true
+      } catch (rotatedError) {
+        if (rotatedError instanceof WriterWithdrawn) continue
+        throw rotatedError
+      }
     }
     const archiveOnly = archive?.archiveOnly === true || Boolean(owns && writer.intent.archiveRetirement)
     const unconfirmedEarlierTransfers = owns && archiveOnly && await hasUnconfirmedTransferSources(prisma, writer)
@@ -103,9 +111,13 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
           + transferWarning }
         : archiveOnly ? { archiveOnly: true,
           ...(unconfirmedEarlierTransfers ? { unconfirmedEarlierTransfers: true } : {}),
-          notice: (archive?.awaitingAnswer
-            ? 'Earlier archived session. Await the open answer before requesting settlement.'
-            : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.')
+          notice: (mergedReadOnly
+            ? 'Merged session from an earlier trigger revision. No transcript access; '
+              + 'GitHub mergedEvidence and pullRequest verification remain available.'
+              + (observed?.settled ? '' : ' Ask the owner to settle it in T3 Code if still unsettled.')
+            : archive?.awaitingAnswer
+              ? 'Earlier archived session. Await the open answer before requesting settlement.'
+              : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.')
             + transferWarning } : {}),
       ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
         pendingSend: !!writer.pendingTurn,
