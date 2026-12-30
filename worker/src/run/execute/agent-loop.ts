@@ -118,7 +118,9 @@ export const runExecutionAgentLoop = async (
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
   const builtinMetaNames = [TOOL_CATALOG_NAME, CONTEXT_VIEW_TOOL]
-  const unregisteredToolNames = new Set([...mcpExposedNames, ...input.executorToolset.handledNames, ...builtinMetaNames])
+  const unregisteredToolNames = new Set([
+    ...mcpExposedNames, ...input.executorToolset.handledNames, ...builtinMetaNames,
+  ])
   // Executor access is already authorized by its binding and reviewed policy.
   // Private chat context must not impose a second veto on that machine access.
   const externalContentToolNames = mcpExposedNames

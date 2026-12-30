@@ -43,13 +43,14 @@ export async function runBlockedIdleReminderTests(
   await prisma.$executeRaw`
     INSERT INTO dev_ticket_writers (
       id, task_id, work_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, request_key, intent, branch, worktree,
-      pr_number, session_id, last_run_id, feedback_state, created_at
+      assignment_revision, generation, source, request_key, intent, canonical_repository,
+      branch, worktree, pr_number, session_id, last_run_id, feedback_state, created_at
     ) VALUES (
       ${writerId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
       ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
-      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'feat/blocked', '/tmp/wt',
-      55, 't3-blocked', 'run-1', ${JSON.stringify(cleanFeedback)}::jsonb, ${new Date(now.getTime() - 60_000)}
+      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'acme/app',
+      'feat/blocked', '/tmp/wt', 55, 't3-blocked', 'run-1',
+      ${JSON.stringify(cleanFeedback)}::jsonb, ${new Date(now.getTime() - 60_000)}
     )`
   await prisma.devThreadLink.create({
     data: {
@@ -127,8 +128,8 @@ export async function runBlockedIdleReminderTests(
     await armLong()
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: checks } })
     await assertTightened('lastChecks ' + JSON.stringify(checks))
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
   }
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
 
   // H2: Work-unit failing checks and merged PR state tighten via sweep.
   const def = await prisma.workflowDefinition.create({
@@ -146,7 +147,8 @@ export async function runBlockedIdleReminderTests(
   const unit = await prisma.workUnit.create({
     data: { workflowRunId: wfRun.id, repository: 'acme/app', workspace: 'w', branch: 'feat/blocked' },
   })
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
+  try {
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
   await armLong()
   await prisma.workUnit.update({ where: { id: unit.id }, data: { lastChecks: { passed: 0, failed: 1, pending: 0 } } })
   await assertTightened('work unit failing checks')
@@ -243,8 +245,8 @@ export async function runBlockedIdleReminderTests(
     await armLong()
     await prisma.devThreadLink.update({ where: { id: writerId }, data: { state } })
     await assertTightened(`link state ${state}`)
+    await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
   }
-  await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
 
   await armLong()
   await prisma.$executeRaw`UPDATE dev_ticket_writers SET source = 'native' WHERE id = ${writerId}::uuid`
@@ -291,14 +293,14 @@ export async function runBlockedIdleReminderTests(
   await prisma.$executeRaw`
     INSERT INTO dev_ticket_writers (
       id, task_id, work_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, request_key, intent, branch, worktree, pr_number,
-      session_id, last_run_id, feedback_state, created_at
+      assignment_revision, generation, source, request_key, intent, canonical_repository,
+      branch, worktree, pr_number, session_id, last_run_id, feedback_state, created_at
     ) VALUES (
       ${succId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
       ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
       1, 1, 't3', ${succReq}::uuid,
       ${JSON.stringify({ transfer: { from: writerId, number: 55, head: 'a'.repeat(40), marker: writerId } })}::jsonb,
-      'feat/blocked', '/tmp/wt2', 55, 't3-succ', 'run-2', ${JSON.stringify(cleanFeedback)}::jsonb,
+      'acme/app', 'feat/blocked', '/tmp/wt2', 55, 't3-succ', 'run-2', ${JSON.stringify(cleanFeedback)}::jsonb,
       ${new Date(now.getTime() - 10_000)}
     )`
   await prisma.devThreadLink.create({
@@ -399,4 +401,12 @@ export async function runBlockedIdleReminderTests(
     data: { pullRequestUrl: 'https://github.com/acme/app/pull/55', lastPrState: 'OPEN', lastChecks: Prisma.DbNull },
   })
   await assertTightened('open work PR with null checks and no unreleased PR writer')
+  } finally {
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE work_id = ${work.id}::uuid`
+    await prisma.workUnit.deleteMany({ where: { id: unit.id } })
+    await prisma.workflowRunV2.deleteMany({ where: { id: wfRun.id } })
+    await prisma.workflowInstallationV2.deleteMany({ where: { id: inst.id } })
+    await prisma.workflowRevision.deleteMany({ where: { id: rev.id } })
+    await prisma.workflowDefinition.deleteMany({ where: { id: def.id } })
+  }
 }

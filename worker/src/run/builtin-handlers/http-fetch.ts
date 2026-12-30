@@ -1,4 +1,6 @@
-import { HttpFetchInputSchema, safeFetch, UrlSafetyError, type ResolveHost } from '@nessie/runtime'
+import {
+  HttpFetchInputSchema, safeFetch, UrlSafetyError, type PinnedFetch, type ResolveHost,
+} from '@nessie/runtime'
 import type { z } from 'zod'
 import { HttpFetchError } from './http-fetch-error.js'
 import { MAX_RAW_BODY_CHARS, truncateToolResult } from '../tool-util.js'
@@ -140,10 +142,15 @@ export const runHttpFetch = async (
   }
 
   try {
+    const customFetch = options?.fetchImpl
+    const fetchImpl: PinnedFetch | undefined = customFetch
+      ? (url, init) => customFetch(url, init as RequestInit)
+      : undefined
     const response = await safeFetch(input.url, {
       method, headers, body, signal: AbortSignal.timeout(timeoutMs),
     }, {
-      ...options,
+      ...(options?.resolveHost ? { resolveHost: options.resolveHost } : {}),
+      ...(fetchImpl ? { fetchImpl } : {}),
       maxRedirects: 1,
       // A body may contain private arguments. Header-only requests can follow
       // a new origin because we discard every header, including custom auth.
