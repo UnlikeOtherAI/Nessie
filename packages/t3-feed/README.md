@@ -23,24 +23,37 @@ Open **Dev → Sessions** and choose a thread. The same console opens from a tic
 
 1. Keep projected history in the computer's order, including items from a previous thread. Timestamps can tie or arrive late. Sort run metadata by ordinal. A queued follow-up or rolled-back run cannot replace the running reply.
 2. T3's `buildThreadFeed` and `deriveThreadFeedPresentation` identify messages, work, handoffs, compactions and final answers. A completed turn initially shows elapsed time and its answer. Opening the time reveals the work. The running clock alone has no disclosure until there is work to unfold.
-3. A single call can disclose its own output. Consecutive calls and thoughts can share one summary. For example, two thoughts and a thread read can fold into **Read 1 thread**. Opening that group shows two brain icons followed by the thread read. An agent completion notice stays outside it. A live preview can show the latest nonempty thought while the group is closed.
+3. A single call can disclose its own output. Consecutive calls and thoughts can share one summary. For example, two thoughts and a thread read can fold into **Read 1 thread**. Opening that group shows two brain icons followed by the thread read. An agent completion notice stays outside it. While the group is closed T3 condenses the latest nonempty thought into a preview using its 200-character budget. The preview wraps to four lines above the summary. Expanding it reveals the original text. Incoming text updates that same open group.
 4. The list of calls scrolls within 256 points. A thoughts-only group uses up to 336 points and shows the prose in full. Opening a call keeps its header in view. A long turn may initially be only a summary. Unfolding fetches its pages by the projected row key, falling back to the source thread and item pair.
 5. Tool labels take one line. An expanded retry and a child notification can wrap. Commands and their output open beneath the label. Failed calls retain their error state even while folded.
 
 ### Icons and type
 
-The live summary uses the explicit tool icon first, then the tool surface, then the group kind. Individual calls use T3's tool presentation and activity icon. The following are the common iOS symbols. Android maps the same row keys through `T3Glyph`.
+A summary tries T3’s explicit tool icon first, then the tool surface, then the group kind. A call uses its tool presentation and activity icon. Reasoning always gets the brain. The native app uses bundled marks and system symbols. Where T3 can load an external site, app or tool-server logo, Nessie keeps the matching activity symbol. The exact lookups live in [Swift](../../mobile/modules/nessie-chat/ios/T3/T3Marks.swift) and [Kotlin](../../mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/t3/T3Marks.kt).
 
-| Content | Mark |
+| Work | iOS | Android |
+| --- | --- | --- |
+| Thinking, reasoning | `brain` | `Brain` |
+| Run a command, read, edit | `terminal`, `eye`, `square.and.pencil` | `Terminal`, `Eye`, `SquareAndPencil` |
+| Browser activity, web search | `safari` or `globe` | `Globe` |
+| Search files or code | `magnifyingglass` | `Magnifyingglass` |
+| Mixed work, other tool, automation | `hammer`, `wrench`, `bolt` | `Hammer`, `WrenchAndScrewdriver`, `BoltCircle` |
+| Computer, phone, image | `macwindow`, `iphone`, `photo` | `Desktopcomputer`, `Iphone`, `Photo` |
+| T3 tool, pull request, agent | T3, pull request and robot marks | T3, `ArrowTrianglePull`, `Robot` |
+| Alert, failure, success | `exclamationmark.triangle`, `xmark`, `checkmark` | `ExclamationmarkCircle`, `Xmark`, `Checkmark` |
+| Thread link, open a separate thread | `bubble.left`, `arrow.up.right` | `BubbleLeft`, `ArrowUpRight` |
+
+A 14-point symbol sits in a 21-point slot on a work row at least 28 points high. An 11-point chevron turns as the row opens. The separate 12-point arrow follows the thread without expanding the call. Active work shimmers. A failed call keeps its error colour when folded.
+
+iOS uses the system font and Android uses DM Sans, T3’s defaults. Both follow device text scaling. Sizes below are font size / line height at the default setting, in iOS points and Android scaled pixels.
+
+| Content | Size |
 | --- | --- |
-| Thinking, reasoning | `brain` |
-| Command, read, edit | `terminal`, `eye`, `square.and.pencil` |
-| Web, browser activity, file or code search | `globe`, `safari`, `magnifyingglass` |
-| Mixed work, other tools, computer use | `hammer`, `wrench`, computer |
-| T3 tool, pull request, agent | T3 mark, pull request glyph, robot |
-| Thread link, separate open button | `bubble.left`, `arrow.up.right` |
-
-iOS uses the system font and Android uses DM Sans, T3’s defaults. At the default system text setting, conversation text and the composer use 16-point text with a 23-point body line. Work labels and the live thought preview use 14/19. Fenced code uses 13/19, and tool output uses 12/16 monospaced text. Markdown headings descend through 21, 19, 17 and 15 points. Android uses scaled text units. The console respects device text scaling.
+| Message and composer | 16 / 23 |
+| Tool label and live thought | 14 / 19 |
+| Fenced code | 13 / 19, monospaced |
+| Tool output | 12 / 16, monospaced |
+| Markdown headings H1 through H6 | 21, 19, 17, 15, 15, 15 |
 
 ## Opening another thread
 
