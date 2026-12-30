@@ -3,7 +3,7 @@
   "audience": "internal",
   "title": "Keep kb_page_read available after correctable section-control argument errors",
   "changes": [
-    "Clarify in KB_PAGE_READ_TOOL_DEFINITION and DOCUMENT_READ_CONTROL_PROPERTIES that section, search and research controls apply only to uploaded file pages while native knowledge pages use offset and limit.",
-    "Throw ToolArgumentsError instead of plain Error for correctable document-read parameter and mode mismatches in kb_page_read, kb_search, document-sections and document research so parallel retries stay correctable and never trip the tool circuit breaker."
+    "Clarify in KB_PAGE_READ_TOOL_DEFINITION and DOCUMENT_READ_CONTROL_PROPERTIES that section, search and research controls apply only to uploaded files while native knowledge pages use offset and limit.",
+    "Throw ToolArgumentsError instead of plain Error for correctable document-read parameter and mode mismatches in kb_page_read, kb_search, attachment_read, document-sections and document research so parallel retries stay correctable and never trip the tool circuit breaker."
   ]
 }

@@ -15,7 +15,10 @@ export const readPreparedDocument = async (
 ): Promise<string[]> => {
   const parsed = DocumentReadControlsSchema.safeParse(raw)
   if (!parsed.success) {
-    const detail = parsed.error.issues.map(issue => issue.message).join('; ')
+    const detail = parsed.error.issues.map(issue => {
+      const path = issue.path.join('.')
+      return path ? `${path}: ${issue.message}` : issue.message
+    }).join('; ')
     throw new ToolArgumentsError(detail || 'Invalid document read controls.')
   }
   const input = parsed.data

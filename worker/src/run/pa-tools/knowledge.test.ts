@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { KB_PAGE_READ_TOOL_DEFINITION, type FileService } from '@nessie/runtime'
+import { KB_PAGE_READ_TOOL_DEFINITION, type FileService, type ProviderToolCall } from '@nessie/runtime'
 import { ToolCircuitBreaker } from '../circuit-breaker.js'
 import { dispatchKbTool } from '../kb-tool-dispatch.js'
+import { executeToolBatch } from '../tool-batch.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { ToolArgumentsError } from '../tool-util.js'
 import { computeReplyBasis, createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { runAttachmentReadTool } from './attachments.js'
 import { readPreparedDocument } from './document-sections.js'
 import { mergeCurrentWorkerVersionDisclosure } from './knowledge-provider.js'
 import {
@@ -177,26 +179,42 @@ test('three parallel native-page section searches stay correctable and never tri
   })
   const context = makeContext(prisma)
   const breaker = new ToolCircuitBreaker()
-  const wrongBatch = await Promise.all([0, 1, 2].map(() =>
-    dispatchKbTool('kb_page_read', { pageId: 'page-1', action: 'search', query: 'guidance' }, context, 'pageId=page-1'),
-  ))
-  for (const failure of wrongBatch) {
-    assert.ok(failure)
+  const callbacks = { onToolCallEnd: async () => undefined, onToolCallStart: async () => undefined }
+  const executeTool = async (name: string, args: Record<string, unknown>) => {
+    const result = await dispatchKbTool(name, args, context, `pageId=${String(args.pageId ?? '')}`)
+    assert.ok(result)
+    return result
+  }
+  const wrongCalls: ProviderToolCall[] = ['one', 'two', 'three'].map((query, index) => ({
+    arguments: { action: 'search', pageId: 'page-1', query },
+    toolCallId: `kb-wrong-${index}`,
+    toolName: 'kb_page_read',
+  }))
+  const wrongBatch = await executeToolBatch({
+    callbacks, circuitBreaker: breaker, executeTool, signatureCounts: new Map(), toolCalls: wrongCalls,
+  })
+  assert.equal(wrongBatch.results.length, 3)
+  for (const failure of wrongBatch.results) {
     assert.equal(failure.success, false)
     assert.equal(failure.correctable, true)
     assert.equal(failure.failureKind, 'invalid_arguments')
-    if (!failure.correctable) breaker.recordError('kb_page_read')
   }
   assert.equal(breaker.isTripped('kb_page_read'), false)
-  const corrected = await dispatchKbTool('kb_page_read', { pageId: 'page-1', offset: 0 }, context, 'pageId=page-1')
-  assert.ok(corrected)
-  assert.equal(corrected.success, true)
-  assert.match(corrected.output, /Native page guidance text\./)
+  const correctedBatch = await executeToolBatch({
+    callbacks, circuitBreaker: breaker, executeTool, signatureCounts: new Map(),
+    toolCalls: [{ arguments: { offset: 0, pageId: 'page-1' }, toolCallId: 'kb-ok', toolName: 'kb_page_read' }],
+  })
+  assert.equal(correctedBatch.results[0]?.success, true)
+  assert.match(correctedBatch.results[0]?.output ?? '', /Native page guidance text\./)
 })
 
 test('kb_page_read documents uploaded-file controls and marks malformed section args correctable', async () => {
   assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Native pages use offset and limit/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /uploaded file pages \(kind=file\)/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /pass all three back to continue/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Defaults to the published version when available/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Agents cannot approve this release/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /pages with an uploaded file/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /To read an entire uploaded file/)
   assert.match(KB_PAGE_READ_TOOL_DEFINITION.parameters.properties.action?.description ?? '', /Uploaded files only/)
 
   const context = makeContext(buildFakePrisma())
@@ -212,15 +230,23 @@ test('kb_page_read documents uploaded-file controls and marks malformed section 
   )
   await assert.rejects(
     readPreparedDocument(context, fakeFile, fakeSource, { action: 'invalid' as never }),
-    (error: unknown) => error instanceof ToolArgumentsError,
+    (error: unknown) => error instanceof ToolArgumentsError && /\baction:/i.test(error.message),
+  )
+  await assert.rejects(
+    readPreparedDocument(context, fakeFile, fakeSource, { section: '2' as never }),
+    (error: unknown) => error instanceof ToolArgumentsError && /\bsection:/i.test(error.message),
   )
   await assert.rejects(
     runKbPageReadTool(context, { pageId: '   ' }),
-    (error: unknown) => error instanceof ToolArgumentsError && /pageId is required/,
+    (error: unknown) => error instanceof ToolArgumentsError && /pageId is required/.test(error.message),
   )
   await assert.rejects(
     runKbSearchTool(context, { query: '   ' }),
-    (error: unknown) => error instanceof ToolArgumentsError && /query is required/,
+    (error: unknown) => error instanceof ToolArgumentsError && /query is required/.test(error.message),
+  )
+  await assert.rejects(
+    runAttachmentReadTool(context, { id: '   ' }),
+    (error: unknown) => error instanceof ToolArgumentsError && /id is required/.test(error.message),
   )
 })
 
