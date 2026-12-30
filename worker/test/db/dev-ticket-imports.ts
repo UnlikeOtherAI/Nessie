@@ -14,6 +14,7 @@ import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
+import { inspectPreviousLaunch } from '../../src/run/dev-ticket-restart.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
@@ -119,6 +120,86 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     }
   } finally {
     host.threads.delete(stray.threadId)
+  }
+  // An archived source whose latest queued turn was cancelled before starting is terminal for
+  // import scanning (empty -> none; a peer copy still requires full importProof, and withdrawn
+  // writers with an empty peer pass both dev_thread_read imports:true and inspectPreviousLaunch),
+  // while active, mismatched, non-cancelled unstarted, or duplicate latest-run snapshots stay fail-closed.
+  const prevStatus = source.status
+  const prevLatest = source.latestRunId
+  const prevRuns = source.recentRuns
+  const prevItems = [...source.items]
+  const missingRunCopy = add('d')
+  host.threads.delete(missingRunCopy.threadId)
+  let presentRunCopy: MockThread | null = null
+  try {
+    source.status = 'cancelled'
+    source.latestRunId = 'cancelled-queue'
+    source.recentRuns = [
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+      { runId: prevLatest!, status: 'completed', startedAt: updatedAt },
+    ]
+    const cancelledEmpty = await inspect()
+    assert.equal(cancelledEmpty.status, 'none')
+    assert.equal(cancelledEmpty.incomplete, false)
+    // Live IE-63 state: withdrawn + released writer with empty peer clears imports:true and restart guard.
+    const endedAt = new Date()
+    await db.devTicketWriter.update({ where: { id: original.id },
+      data: { withdrawnAt: endedAt, releasedAt: endedAt } })
+    try {
+      const endedEmpty = await inspect()
+      assert.equal(endedEmpty.status, 'none')
+      assert.equal(endedEmpty.incomplete, false)
+      const [originRoute] = (await routes(original)).filter(r => r.environmentId === original.intent.environmentId)
+      assert.ok(originRoute)
+      const previous = await inspectPreviousLaunch(ctx, { workId: original.workId, taskId: original.taskId,
+        branch: original.branch, route: originRoute, readRoutes: routes, connect })
+      assert.ok(previous)
+      await previous.guard()
+    } finally {
+      await db.devTicketWriter.update({ where: { id: original.id },
+        data: { withdrawnAt: null, releasedAt: null } })
+    }
+    // Peer copy whose cancelled latestRunId is absent from source history stays fail-closed.
+    host.threads.set(missingRunCopy.threadId, missingRunCopy)
+    const missingProof = await inspect()
+    assert.equal(missingProof.status, 'unavailable')
+    assert.equal(missingProof.incomplete, true)
+    host.threads.delete(missingRunCopy.threadId)
+    // Peer copy with the cancelled run present in source history verifies cleanly.
+    source.items = [...prevItems, { runId: 'cancelled-queue', type: 'user_message', text: 'cancelled follow-up',
+      createdBy: 'agent', creationSource: 'mcp', updatedAt }]
+    presentRunCopy = add('e')
+    presentRunCopy.status = 'completed'
+    presentRunCopy.recentRuns = undefined
+    const cancelledVerified = await inspect()
+    assert.equal(cancelledVerified.status, 'verified')
+    host.threads.delete(presentRunCopy.threadId)
+    source.items = [...prevItems]
+    source.recentRuns = [
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+      { runId: prevLatest!, status: 'running', startedAt: updatedAt },
+    ]
+    const activeEarlier = await inspect()
+    assert.equal(activeEarlier.status, 'unavailable')
+    assert.equal(activeEarlier.incomplete, true)
+    source.recentRuns = [{ runId: 'cancelled-queue', status: 'completed', startedAt: null }]
+    assert.equal((await inspect()).status, 'unavailable')
+    source.recentRuns = [
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+    ]
+    assert.equal((await inspect()).status, 'unavailable')
+    source.status = 'completed'
+    source.recentRuns = [{ runId: 'cancelled-queue', status: 'cancelled', startedAt: null }]
+    assert.equal((await inspect()).status, 'unavailable')
+  } finally {
+    host.threads.delete(missingRunCopy.threadId)
+    if (presentRunCopy) host.threads.delete(presentRunCopy.threadId)
+    source.items = prevItems
+    source.status = prevStatus
+    source.latestRunId = prevLatest
+    source.recentRuns = prevRuns
   }
   const first = add('a')
   await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })

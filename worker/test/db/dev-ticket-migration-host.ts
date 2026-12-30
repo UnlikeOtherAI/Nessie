@@ -51,8 +51,9 @@ export type MockThread = {
   beforeOrganize?: () => Promise<void>
   pinned?: boolean
   movedTo?: { environmentId: string; threadId: string }
+  recentRuns?: Array<{ runId: string; status: string; startedAt: string | null }>
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
-  options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
+  options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle' | 'cancelled'
   activeRunId: string | null; latestRunId: string | null; archived: boolean; settled: boolean; readOnly?: true
   items: Array<{ runId: string | null; type: string; text: string; itemId?: string; messageId?: string
     createdBy?: string; creationSource?: string; updatedAt?: string }>
@@ -133,10 +134,12 @@ export function createMockHost(spec: {
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: t.observedUpdate ?? at,
           link: `t3-thread://v2/env/${t.threadId}` },
-        recentRuns: t.omitRuns ? undefined : (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
-          runId, startedAt: runId === 'future' ? null : at,
-          status: runId === 'future' ? 'queued' : t.activeRunId === runId ? 'running' : 'completed',
-          providerInstanceId: t.providerInstanceId, model: t.model })),
+        recentRuns: t.omitRuns ? undefined : t.recentRuns
+          ? t.recentRuns.map(r => ({ ...r, providerInstanceId: t.providerInstanceId, model: t.model }))
+          : (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
+            runId, startedAt: runId === 'future' ? null : at,
+            status: runId === 'future' ? 'queued' : t.activeRunId === runId ? 'running' : 'completed',
+            providerInstanceId: t.providerInstanceId, model: t.model })),
         items, nextPosition: t.items.length ? t.items.length - 1 : null, hasMore: false,
       })
     }

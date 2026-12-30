@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { observeDevThread, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { observeDevThread, precedingWriter, type DevT3Client } from '@nessie/mcp-manage'
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { supersededSession, transferredPull } from '../control/ticket-session-bindings.js'
-import { identity, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
+import { busyOrPendingRun, identity, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
 import type { Request } from './dev-ticket-pull-request.js'
 import { dispatchRetirement, retirementSteps as steps, retirementStep as stage } from './dev-ticket-retirement-step.js'
@@ -19,13 +19,17 @@ const changed = () => new Error('Check the superseded session, its replacement a
 // can prove the same grant. T3 drops closed PR links when a thread reopens.
 async function retirementKey(db: Tx, { retired: old, link, writer, page }: Guard) {
   const t = page.thread
-  if (!old.releasedAt || !old.withdrawnAt || !old.lastRunId || old.lastRunId !== t.latestRunId
+  const busy = busyOrPendingRun(page)
+  const runMatches = old.lastRunId === t.latestRunId
+    || (t.activeRunId === null && !busy
+      && precedingWriter(t.latestRunId, page.recentRuns)?.runId === old.lastRunId)
+  if (!old.releasedAt || !old.withdrawnAt || !old.lastRunId || !runMatches
     || (old.prNumber && !await transferredPull(db, old.id))
     || old.pendingTurn || old.publication || old.intent.importWatch || old.workUnitId
     || t.threadId !== link.threadId || t.projectId !== link.remoteProjectId || t.parentThreadId
     || !old.worktree || t.worktreePath !== old.worktree || !old.branch || t.branch !== old.branch
     || t.pinned || t.snoozed || t.readOnly
-    || t.movedTo || t3TurnBusy(t) || pendingRun(page) || !await supersededSession(db, old.id)
+    || t.movedTo || busy || !await supersededSession(db, old.id)
     || !await canRecordMerge(db, old)) throw changed()
   return digest(['archive-retirement:1', old.id, old.workId, old.assignmentRevision, old.generation,
     old.intent.grant, old.intent.policy, old.machineId, link.credentialDigest, link.environmentId, link.runId,
