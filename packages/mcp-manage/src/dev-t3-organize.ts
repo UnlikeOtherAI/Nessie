@@ -44,7 +44,7 @@ export async function readBackDevT3Organize(
   const threadId = link.threadId
   if (!threadId) return { ok: false, code: 'gone' }
   try {
-    const rawNext = await client.read(threadId, { limit: 1 }, 50, 4_000)
+    const rawNext = await client.read(threadId, { limit: 1 }, 50, 8_000)
     if (rawNext.thread.projectId !== link.remoteProjectId) return { ok: false, code: failure ?? 'unknown' }
     const next = normalize ? await normalize(rawNext) : rawNext
     const observedAt = new Date().toISOString()

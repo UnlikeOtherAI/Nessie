@@ -251,7 +251,7 @@ export async function organizeT3ForPerson(deps: Deps, actor: AuthorizedActionCon
     await client.prepareOrganize(requested)
     const outcome = await prisma.$transaction(async tx => {
       await lockT3PhysicalThread(tx, threadId)
-      const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
+      const page = await client.read(threadId, { limit: 1 }, 50, 8_000)
       const current = await physicalT3OrganizePolicy(tx, { ...physical, environmentId: remote.environmentId,
         registrationId: link.environmentId }, { lock: true })
       const locked = current.policies.find(policy => policy.link.id === link.id)

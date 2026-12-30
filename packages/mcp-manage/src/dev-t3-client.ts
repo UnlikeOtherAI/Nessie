@@ -396,18 +396,18 @@ export class DevT3Client {
     const call = t3OrganizeCall(threadId, input)
     if (input.action === 'group' && previousGroup && previousGroup.id !== input.group.id) {
       const clear = t3OrganizeCall(threadId, { action: 'ungroup' })
-      await this.request(clear.name, clear.arguments, outputs.t3_thread_group, 3_000)
-      try { return await this.request(call.name, call.arguments, outputs[call.name], 3_000) }
+      await this.request(clear.name, clear.arguments, outputs.t3_thread_group, 6_000)
+      try { return await this.request(call.name, call.arguments, outputs[call.name], 6_000) }
       catch (error) {
         if (error instanceof DevT3Refusal) {
           // Grouping refuses an assignment over another group. This only restores an empty group.
           const restore = t3OrganizeCall(threadId, { action: 'group', group: previousGroup })
-          await this.request(restore.name, restore.arguments, outputs.t3_thread_group, 3_000).catch(() => undefined)
+          await this.request(restore.name, restore.arguments, outputs.t3_thread_group, 6_000).catch(() => undefined)
         }
         throw error
       }
     }
-    return this.request(call.name, call.arguments, outputs[call.name], 5000)
+    return this.request(call.name, call.arguments, outputs[call.name], 15_000)
   }
 
   /** A launch whose reply was lost. Two sessions can share a title; the issued branch names only one. */

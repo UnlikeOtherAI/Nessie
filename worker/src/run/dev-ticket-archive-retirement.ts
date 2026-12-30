@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto'
+import { t3OrganizeFailureText } from '@nessie/executor-manage'
 import { observeDevThread, precedingWriter, type DevT3Client } from '@nessie/mcp-manage'
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { supersededSession, transferredPull } from '../control/ticket-session-bindings.js'
 import { busyOrPendingRun, identity, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
 import type { Request } from './dev-ticket-pull-request.js'
-import { dispatchRetirement, retirementSteps as steps, retirementStep as stage } from './dev-ticket-retirement-step.js'
+import { dispatchRetirement, retirementSteps as steps, retirementStep as stage,
+  type RetirementStep } from './dev-ticket-retirement-step.js'
 import { canRecordMerge } from './dev-ticket-record-merge.js'
 import { hasUnconfirmedTransferSources } from './dev-ticket-transfer-proof.js'
 import { digest } from './dev-ticket-workspace.js'
@@ -54,11 +56,14 @@ export async function settleArchived(db: PrismaClient, client: DevT3Client, prio
   const key = await retirementKey(db, prior)
   const initial = prior.retired.intent.archiveRetirement
   if (initial ? initial.key !== key : !prior.page.thread.archived) throw changed()
+  let unconfirmedStep: RetirementStep | null = null
   for (let i = 0; i <= steps.length; i++) {
     const current = i === 0 ? prior : await db.$transaction(locked, options)
     if (key !== await retirementKey(db, current)) throw changed()
     const { thread } = current.page
     const step = stage(thread)
+    if (step && step === unconfirmedStep) throw new Error(t3OrganizeFailureText({ ok: false, code: 'unknown' }))
+    unconfirmedStep = null
     const links = pullLinks(thread)
     await verifyRetiredPulls(current.retired, thread.pullRequests ?? [], request)
     const verify = async (tx: Tx) => {
@@ -99,11 +104,12 @@ export async function settleArchived(db: PrismaClient, client: DevT3Client, prio
         WHERE id = ${link.id}::uuid`
       return saved
     }, options)
-    await dispatchRetirement(db, step, async tx => {
+    const outcome = await dispatchRetirement(db, step, async tx => {
       const { retired, page, link } = await verify(tx)
       if (retired.intent.archiveRetirement?.id !== reserved.id) throw changed()
       return { client, page, link }
     }, () => restore(db, prior.link.id, reserved, previous))
+    unconfirmedStep = outcome === 'unknown' ? step : null
   }
   throw changed()
 }

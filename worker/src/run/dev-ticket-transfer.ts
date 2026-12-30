@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { lockT3PhysicalThread, lockT3WriterRows } from '@nessie/executor-manage'
+import { lockT3PhysicalThread, lockT3WriterRows, t3OrganizeFailureText } from '@nessie/executor-manage'
 import type { Prisma } from '@prisma/client'
 import { hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import type { Discovery } from './dev-ticket-import.js'
 import { verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
 import type { publisher } from './dev-ticket-pull-request.js'
-import { dispatchRetirement, retirementStep, retirementSteps } from './dev-ticket-retirement-step.js'
+import { dispatchRetirement, retirementStep, retirementSteps,
+  type RetirementStep } from './dev-ticket-retirement-step.js'
 import { proveTransfers, transferChanged,
   type TransferCandidate } from './dev-ticket-transfer-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -15,23 +16,31 @@ type Attempt = NonNullable<TransferCandidate['saved']>
 const options = { timeout: 30_000 }
 const needsDecision = 'Read transfers:true again. A prior step may have been reversed. Do not repeat it.'
 
-function plan(c: TransferCandidate) {
+type UnconfirmedStep = { requestKey: string; step: RetirementStep }
+
+function plan(c: TransferCandidate, unconfirmed?: UnconfirmedStep) {
   const { saved, page: { thread } } = c
   const restoreArchive = saved?.restoreArchive ?? thread.archived
   const step = retirementStep(thread, restoreArchive)
   if (saved && (saved.sha !== c.target.sha || !restoreArchive && thread.archived && !thread.settled
     || step && (saved.step === 'confirmed' || retirementSteps.indexOf(step) <= retirementSteps.indexOf(saved.step)))) {
+    if (unconfirmed && c.requestKey === unconfirmed.requestKey && saved.sha === c.target.sha
+      && saved.step === unconfirmed.step && step === unconfirmed.step
+      && (restoreArchive || !thread.archived || thread.settled)) {
+      throw new Error(t3OrganizeFailureText({ ok: false, code: 'unknown' }))
+    }
     throw new Error(needsDecision)
   }
   return { step, restoreArchive }
 }
 
-async function checkedSources(ctx: BuiltinToolRuntimeContext, deps: Discovery, host: typeof publisher) {
+async function checkedSources(ctx: BuiltinToolRuntimeContext, deps: Discovery, host: typeof publisher,
+  unconfirmed?: UnconfirmedStep) {
   const candidates = await proveTransfers(deps.db, ctx, deps)
   const first = candidates[0]
   if (!first) return candidates
   for (const c of candidates) {
-    plan(c)
+    plan(c, unconfirmed)
     if (c.target.head !== first.target.head || c.target.sha !== first.target.sha) throw transferChanged()
   }
   // Every proof includes the destination links. Count a repeated link once,
@@ -103,8 +112,10 @@ export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Disco
   const matches = sources.filter(c => c.transferRef === ref)
   const [first] = matches
   if (matches.length !== 1 || !first) throw transferChanged()
+  let unconfirmed: UnconfirmedStep | undefined
   for (let i = 0; i <= retirementSteps.length; i++) {
-    if (i) sources = await checkedSources(ctx, deps, host)
+    if (i) sources = await checkedSources(ctx, deps, host, unconfirmed)
+    unconfirmed = undefined
     const c = sources.find(row => row.requestKey === first.requestKey)
     if (!c) throw transferChanged()
     if (c.key !== first.key || (i > 0 && !c.saved)) throw transferChanged()
@@ -129,13 +140,14 @@ export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Disco
       if (fresh.saved?.id !== c.saved?.id) throw transferChanged()
       await save(tx, fresh, reserved)
     }, options)
-    await dispatchRetirement(db, step, async tx => {
+    const outcome = await dispatchRetirement(db, step, async tx => {
       const fresh = await locked(tx, ctx, deps, c, sources)
       if (fresh.saved?.id !== reserved.id) throw transferChanged()
       const { threadId, projectId } = fresh.page.thread
       return { client: fresh.client, page: fresh.page,
         link: { ...fresh.link, threadId, remoteProjectId: projectId } }
     }, () => save(db, { ...c, saved: reserved }, c.saved))
+    unconfirmed = outcome === 'unknown' ? { requestKey: c.requestKey, step } : undefined
   }
   throw transferChanged()
 }

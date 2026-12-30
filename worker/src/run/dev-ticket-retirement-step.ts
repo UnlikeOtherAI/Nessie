@@ -13,14 +13,15 @@ export const retirementStep = ({ archived, settled }: Page['thread'], restoreArc
 // successful step, even on timeout or when a person changes the state back.
 export async function dispatchRetirement(db: PrismaClient, action: RetirementStep,
   verify: (tx: Prisma.TransactionClient) => Promise<{ client: DevT3Client; page: Page; link: DevThreadLink }>,
-  undo: () => Promise<void>) {
+  undo: () => Promise<void>): Promise<'unknown' | null> {
   let dispatched = false
   try {
-    await db.$transaction(async tx => {
+    return await db.$transaction(async tx => {
       const { client, page, link } = await verify(tx)
       dispatched = true
       const error = await applyDevT3Organize(client, { action }, page, link)
       if (error && error !== 'unknown') throw new Error(t3OrganizeFailureText({ ok: false, code: error }))
+      return error
     }, { timeout: 30_000 })
   } catch (error) {
     if (!dispatched) await undo()

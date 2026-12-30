@@ -65,6 +65,14 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
     const saved = await db.devTicketWriter.findUniqueOrThrow({ where: { id: retiredId } })
     reservations.push(((saved.intent as Prisma.JsonObject).archiveRetirement as Prisma.JsonObject)?.step)
   }
+  earlier.dropAction = 'unarchive'
+  await assert.rejects(settle(), /may still have gone through/)
+  delete earlier.dropAction
+  assert.deepEqual(reservations, ['unarchive'])
+  assert.ok(earlier.archived && !earlier.settled)
+  await assert.rejects(settle(), /reversed/)
+  assert.deepEqual(reservations, ['unarchive'], 'never repeat an unconfirmed unarchive automatically')
+  earlier.archived = false
   earlier.refuseArchive = true
   await assert.rejects(settle())
   assert.deepEqual(reservations, ['unarchive', 'settle', 'archive'])
