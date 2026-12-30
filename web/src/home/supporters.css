@@ -50,13 +50,16 @@
   height: 44px;
 }
 
-.n-supporter-livekit,
 .n-supporter-mixpanel {
   height: 32px;
 }
 
+.n-supporter-e2b {
+  height: 24px;
+}
+
 .n-supporter-nimble {
-  height: 22px;
+  height: 18px;
 }
 
 .n-supporters-row span {
