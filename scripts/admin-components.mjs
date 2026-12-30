@@ -250,7 +250,7 @@ function matchesTestForComponent(componentId, base) {
     return /^(?:board-|collab-|dashboard-|deep-test-|deep-water-|document-|documents-|finder-|knowledge-|linear-|project-|projects-|search-|spreadsheet-|tables-|task-|ticket-|wireframe-|workbook-)/.test(base)
   }
   if (componentId === 'settings-ops') {
-    return /^(?:account-|accounts-|apps-|audit-|auth-|computer-|connected-mail-|dev-|email-|execution-issuer-|executor-|external-auth-|family-|local-cli-|local-inference-|machine-access-|mail-|mailbox-|member-|members-|model-|models-|organization-|person-|personal-settings-|product-usage|retained-import-|session-|super-users-|supervisor-|t3-|teams$|tier-plan-|tool-group-|usage-)/.test(base)
+    return /^(?:account-|accounts-|apps-|audit-|auth-|computer-|connected-mail-|dev-|email-|execution-issuer-|executor-|external-auth-|family-|local-cli-|local-inference-|machine-access-|mail-|mailbox-|member-|members-|mixpanel-analytics|model-|models-|organization-|person-|personal-settings-|product-usage|retained-import-|session-|super-users-|supervisor-|t3-|teams$|tier-plan-|tool-group-|usage-)/.test(base)
   }
   if (componentId === 'platform-i18n') {
     return /^(?:localization-|query-key|read-cache-|read-query-cache|vite-)/.test(base)
@@ -672,6 +672,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/imported-session-policy.ts',
       'admin/src/lib/local-inference-desktop.ts',
       'admin/src/lib/member-display-name.ts',
+      'admin/src/lib/mixpanel-analytics.ts',
       'admin/src/lib/organization-theme-style.ts',
       'admin/src/lib/pkce.ts',
       'admin/src/lib/portable-sign-in.ts',
@@ -738,6 +739,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/pages/settings/',
       'admin/src/providers/AuthSessionProvider.tsx',
       'admin/src/providers/ExternalAuthProvider.tsx',
+      'admin/src/providers/MixpanelAnalyticsProvider.tsx',
       'admin/src/providers/ProductUsageProvider.tsx',
       'admin/src/providers/ShakeFeedbackContext.tsx',
       'admin/src/providers/ThemeProvider.tsx',

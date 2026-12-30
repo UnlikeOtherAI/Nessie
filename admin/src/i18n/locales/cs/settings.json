@@ -1598,6 +1598,16 @@
     "retentionTitle": "Ukládání a vypnutí",
     "retention": "Neodeslané počty zůstávají v paměti nejvýše deset minut. Vypnutí je smaže spolu s místním datem. UnlikeOtherAI uchovává denní součty 395 dní, Google údaje o událostech dva měsíce. Souhrnné přehledy Google mohou zůstat déle. Již spojené součty nelze smazat pro jednotlivce."
   },
+  "mixpanelAnalytics": {
+    "title": "Anonymní produktová analytika",
+    "intro": "Volitelná, přísně anonymní analytika používání přes Mixpanel (oblast {{region}}) pro hostovaná sestavení. V tomto prohlížeči se můžete kdykoli odhlásit.",
+    "choice": "Odesílat anonymní produktovou analytiku",
+    "on": "Zapnuto pro tento prohlížeč (koncový bod {{region}}, bez IP adresy). Změny se ukládají ihned.",
+    "off": "V tomto prohlížeči odhlášeno. Žádné analytické události se neodesílají.",
+    "dnt": "Vypnuto, protože váš prohlížeč má zapnuté Do Not Track nebo Global Privacy Control.",
+    "privacyTitle": "Přísné záruky soukromí",
+    "privacy": "Odesílají se pouze obecné kategorie obrazovek, motiv, velikost okna a výsledky akcí s dočasným ID relace. Prompty, zprávy, soubory, URL, e-maily, jména, identifikátory organizací či týmů ani IP adresy se nikdy neodesílají."
+  },
   "adminContact": {
     "askNamed": "Požádejte: {{names}}.",
     "askAnyone": "Požádejte vlastníka nebo správce vaší organizace."

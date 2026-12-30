@@ -18,6 +18,7 @@ import { Notice } from '../../components/primitives/Notice'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { TelephoneProfileSection } from './TelephoneProfileSection'
+import { MixpanelAnalyticsPanel } from '../../components/features/settings/MixpanelAnalyticsPanel'
 import { ProductUsagePanel } from '../../components/features/settings/ProductUsagePanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
@@ -139,6 +140,7 @@ export const SettingsProfilePage = () => {
             heading, rather than a page to open from here. */}
         <NotificationsSection />
         <ProductUsagePanel />
+        <MixpanelAnalyticsPanel />
       </div>
     </SettingsPanel>
   )

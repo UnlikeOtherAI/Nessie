@@ -268,14 +268,21 @@ let current: ProductUsage | null = null
 export const attachProductUsage = (value: ProductUsage | null) => { current = value }
 /** The counter of the shell these screens run in: the phone apps make theirs without a page. */
 export const attachedProductUsage = (): ProductUsage | null => current
+export type ProductOperationObserver = (operation: UsageOperation, succeeded: boolean) => void
+let operationObserver: ProductOperationObserver | null = null
+export const attachProductOperationObserver = (observer: ProductOperationObserver | null) => {
+  operationObserver = observer
+}
 export const observeProductOperation = async <T>(operation: UsageOperation, run: () => Promise<T>): Promise<T> => {
   const finish = current?.begin(operation)
   try {
     const result = await run()
     finish?.(true)
+    operationObserver?.(operation, true)
     return result
   } catch (error) {
     finish?.(false)
+    operationObserver?.(operation, false)
     throw error
   }
 }

@@ -737,13 +737,19 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
       "outputs": ["dist/**", "build/**"],
-      "env": ["VITE_SENTRY_DSN", "VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT"]
+      "env": [
+        "VITE_SENTRY_DSN", "VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT",
+        "VITE_MIXPANEL_ENABLED", "VITE_MIXPANEL_TOKEN", "VITE_MIXPANEL_REGION", "VITE_MIXPANEL_API_HOST"
+      ]
     },
     "@nessie/web#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/LICENSE", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
       "outputs": ["dist/**", "dist-ssr/**"],
-      "env": ["VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT"]
+      "env": [
+        "VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT",
+        "VITE_MIXPANEL_ENABLED", "VITE_MIXPANEL_TOKEN", "VITE_MIXPANEL_REGION", "VITE_MIXPANEL_API_HOST"
+      ]
     },
     "@nessie/api#build": {
       "dependsOn": ["^build"],
@@ -759,6 +765,10 @@
         "VITE_SENTRY_DSN",
         "VITE_SENTRY_RELEASE", "SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT",
         "VITE_PRODUCT_ANALYTICS_ENDPOINT",
+        "VITE_MIXPANEL_ENABLED",
+        "VITE_MIXPANEL_TOKEN",
+        "VITE_MIXPANEL_REGION",
+        "VITE_MIXPANEL_API_HOST",
         "NESSIE_ADMIN_PUBLIC_URL",
         "NESSIE_ADMIN_ORIGIN",
         "VITE_SENTRY_ENVIRONMENT",
