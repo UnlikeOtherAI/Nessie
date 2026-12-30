@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Surface per-session context replay and PR conflict state in ticket digests and streamline coding session briefs",
+  "changes": [
+    "Ticket work digests now include cache-read share, per-session run/input/peak-turn usage, a factual highContextReplay signal for bloated live sessions, and fresh PR head/conflict state from repository feedback.",
+    "Follow-up ticket wakes with active sessions no longer prompt agents to reload the t3-mcp skill or unchanged guides on every wake.",
+    "Stock ticket writer briefs distinguish substantive changes from clean mechanical rebases of already-reviewed diffs and encourage batching edits with targeted checks before final full-suite verification."
+  ]
+}
