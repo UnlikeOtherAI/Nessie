@@ -55,6 +55,7 @@ async function currentGrant(tx: Prisma.TransactionClient, scope: LaunchScope, in
   const { launchRevision, ...trigger } = work.trigger
   const tool = [grant.id, grant.updatedAt.toISOString()]
   return { current: digest([...tool, triggerAuthority(trigger)]), triggerId: trigger.id, launchRevision,
+    grantUpdatedAt: grant.updatedAt,
     atRevision: (revision: string) => digest([...tool, trigger.id, revision]) }
 }
 
@@ -72,4 +73,14 @@ export async function matchesArchiveDelivery(tx: Prisma.TransactionClient, scope
   return !!grant && grant.triggerId === proof.triggerId && !!proof.launchRevision
     && grant.launchRevision !== proof.launchRevision && proof.replacement === grant.current
     && proof.previous === grant.atRevision(proof.launchRevision)
+}
+
+/** History only. Prior trigger configs are not retained, so the old grant digest
+ * cannot be recomputed. This confirms the predecessor Computer's live descriptor
+ * grant was not edited after launch and the trigger's launch revision moved on. */
+export async function matchesRotatedArchiveDelivery(tx: Prisma.TransactionClient, scope: LaunchScope,
+  instanceId: string, proof: { triggerId: string; launchRevision: string; createdAt: Date }) {
+  const grant = await currentGrant(tx, scope, instanceId)
+  return !!grant && grant.triggerId === proof.triggerId && !!proof.launchRevision
+    && grant.launchRevision !== proof.launchRevision && grant.grantUpdatedAt <= proof.createdAt
 }

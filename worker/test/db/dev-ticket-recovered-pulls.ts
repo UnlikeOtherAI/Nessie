@@ -219,7 +219,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     return
   }
   const old = { url: 'https://github.com/acme/app/pull/20', state: 'open' }
-  await checkRetiredSessions(ctx, writer, a, source, tool, routes, value => { openBranch = value }, link)
+  await checkRetiredSessions(ctx, writer, a, source, tool, routes, value => { openBranch = value }, link, b)
   assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)

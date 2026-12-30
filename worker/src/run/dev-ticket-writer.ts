@@ -42,7 +42,19 @@ export type TicketWriter = WriterFence & {
   sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
   publication: { head: string; phase: 'posting' } | null
-  lastRunId: string | null; releasedAt: Date | null; configured: unknown; observed: unknown
+  lastRunId: string | null; releasedAt: Date | null; configured: unknown; observed: unknown; shutdown?: unknown
+}
+export function isWriterShutdownArchived(shutdown: unknown): boolean {
+  return typeof shutdown === 'object' && shutdown !== null && !Array.isArray(shutdown)
+    && (shutdown as Record<string, unknown>).archived === true
+    && (shutdown as Record<string, unknown>).missing !== true
+}
+export function isShutdownArchivedBeforeObservation(
+  writer: Pick<TicketWriter, 'releasedAt' | 'shutdown'>,
+  link: Pick<DevThreadLink, 'lastCheckedAt'>,
+): boolean {
+  return Boolean(writer.releasedAt && isWriterShutdownArchived(writer.shutdown)
+    && (!link.lastCheckedAt || link.lastCheckedAt < writer.releasedAt))
 }
 export async function readWriter(db: Db, id: string) {
   const [row] = await db.$queryRaw<TicketWriter[]>`
@@ -50,7 +62,7 @@ export async function readWriter(db: Db, id: string) {
       organization_id AS "organizationId", team_id AS "teamId", assignment_revision AS "assignmentRevision",
       generation, machine_id AS "machineId", session_id AS "sessionId", request_key AS "requestKey", intent,
       withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", configured, observed, released_at AS "releasedAt",
-      publication, pr_number AS "prNumber", pr_head AS "prHead", pr_attempt_at AS "prAttemptAt"
+      publication, pr_number AS "prNumber", pr_head AS "prHead", pr_attempt_at AS "prAttemptAt", shutdown
     FROM dev_ticket_writers WHERE id = ${id}::uuid AND source = 't3'`
   return row
 }

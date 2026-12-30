@@ -21,6 +21,25 @@ export async function supersededSession(db: Prisma.TransactionClient, id: string
   return result?.superseded === true
 }
 
+// A PR-carrying superseded writer may retire only when a later implementer on
+// the exact same assignment and branch took over that PR via verifiedTransfer.
+export const transferredPullWriter = Prisma.sql`
+  d.pr_number IS NOT NULL AND EXISTS (SELECT 1 FROM dev_ticket_writers later
+    WHERE later.work_id = d.work_id AND later.task_id = d.task_id AND later.agent_id = d.agent_id
+      AND later.team_id = d.team_id AND later.organization_id = d.organization_id AND later.project_id = d.project_id
+      AND later.assignment_revision = d.assignment_revision AND later.generation = d.generation
+      AND later.branch = d.branch AND later.work_unit_id IS NULL AND later.created_at > d.created_at
+      AND later.source = 't3' AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL
+      AND later.id <> d.id AND (later.session_id <> d.session_id OR later.machine_id <> d.machine_id)
+      AND later.intent->'transfer'->>'from' = d.id::text
+      AND later.intent->'transfer'->>'number' = d.pr_number::text)`
+
+export async function transferredPull(db: Prisma.TransactionClient, id: string) {
+  const [result] = await db.$queryRaw<{ transferred: boolean }[]>`
+    SELECT (${transferredPullWriter}) AS transferred FROM dev_ticket_writers d WHERE d.id = ${id}::uuid`
+  return result?.transferred === true
+}
+
 // An annotation belongs to two *assignments*, never just a ticket number. Both
 // ends have the same team agent, authorizer, board rule and project audience.
 // Use this predicate on write AND read. Never infer an edge from a branch or title.

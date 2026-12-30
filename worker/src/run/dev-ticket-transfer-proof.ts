@@ -35,6 +35,11 @@ export async function transferRequests(db: Db, writer: TicketWriter) {
     orderBy: { requestKey: 'asc' } })
 }
 
+export async function hasUnconfirmedTransferSources(db: Db, writer: TicketWriter) {
+  const requests = await transferRequests(db, writer)
+  return requests.some(({ requestKey }) => writer.intent.transferSettlements?.[requestKey]?.step !== 'confirmed')
+}
+
 async function ticketTurn(db: Db, writer: TicketWriter, runId: string | null | undefined,
   kind: 'stamped' | 'legacy' | 'launch') {
   if (!runId) return false

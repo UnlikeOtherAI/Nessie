@@ -31,3 +31,19 @@ For each action reserve the exact step before dispatch. Recheck the source and d
 lock. Temporarily unarchive an archived source to settle it, then restore the archive. Leave a
 visible source visible. Read back the result before recording confirmation. After an ambiguous
 reply, continue only from a proven later step. Never repeat the same action or undo a reopening.
+
+## Settling archived predecessors after a verified PR transfer
+
+When a replacement writer takes over a ticket's PR via `dev_thread_start` (`verifiedTransfer`),
+the superseded predecessor may already have been archived by reconciliation without T3 settlement,
+including after a trigger-authority rotation or with a stale `organizeState.archived` flag (when
+no newer observation exists after `releasedAt`, proven instead by a non-missing `shutdown.archived`
+receipt). Archive-only settlement via `dev_thread_organize` (`action: settle`, `retire: true`) is
+allowed only when the direct transfer successor holds current launch authority on the same
+assignment, branch, repository, and transferred PR number (a multi-hop chain stops at a rotated
+intermediate), the predecessor Computer's own live descriptor grant has not changed since launch,
+every linked PR (including the predecessor's recorded PR) is verified closed on GitHub with no
+open branch PRs, and the session is idle with no holds. Transcript reads and all other actions
+remain refused. If the superseded session itself had earlier transfer sources without confirmed
+settlement receipts, both `dev_thread_read({ references: true })` and settlement return an explicit
+`unconfirmedEarlierTransfers` notice so those sources are checked with the owner before Done.

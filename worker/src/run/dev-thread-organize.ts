@@ -14,7 +14,7 @@ import { settleArchived } from './dev-ticket-archive-retirement.js'
 import { pendingRun } from './dev-ticket-import-proof.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWorkspace, readWriter } from './dev-ticket-writer.js'
+import { currentWorkspace, readWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { authorizeDevThread, mayGroupDevThreads } from './dev-thread-authority.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -24,6 +24,9 @@ const closed = () => new Error('Only an open session joins the group of its proj
 // The group is chosen under the lock. Until then this passes the same checks as any other change of group.
 const projectAction = z.object({ action: z.literal('project') }).strict()
   .transform((): T3ThreadOrganize => ({ action: 'create_group', name: 'Project' }))
+
+const crossWorkspace = (a: TicketWriter, b: TicketWriter) => a.machineId !== b.machineId
+  || a.intent.environmentId !== b.intent.environmentId || a.intent.policy !== b.intent.policy
 
 // Every operation on a released writer must still have authority. This also
 // covers group changes and a ticket that reached Done between observations.
@@ -120,6 +123,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     if (cleanup) {
       if (!checked || !policy.retired || policy.task.status === 'done' || checked.awaitingAnswer) throw denied()
       await currentWorkspace(tx, checked.writer, checked.link, routes)
+      if (crossWorkspace(checked.writer, checked.retired)) {
+        await currentWorkspace(tx, checked.retired, policy.link, routes, { allowGrantRotation: true })
+      }
     }
     const refreshed = await authorizeDevThread(ctx, link.environmentId, link.taskId, true)
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
@@ -135,6 +141,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   if (cleanup && archive && prior) {
     if (requested.action !== 'settle' || !requested.retire) throw denied()
     const route = await currentWorkspace(prisma, archive.writer, archive.link, routes)
+    if (crossWorkspace(archive.writer, archive.retired)) {
+      await currentWorkspace(prisma, archive.retired, link, routes, { allowGrantRotation: true })
+    }
     return settleArchived(prisma, client, { ...archive, link, page: prior }, await host(route), async tx => {
       const { page, policy, checked } = await locked(tx)
       if (!checked) throw denied()

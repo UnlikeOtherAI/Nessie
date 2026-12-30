@@ -3,11 +3,11 @@ import { eligible, referenceEdges, supersededSession } from '../control/ticket-s
 import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { projectGroupPending } from './dev-project-group.js'
-import { transferRequests } from './dev-ticket-transfer-proof.js'
+import { hasUnconfirmedTransferSources, transferRequests } from './dev-ticket-transfer-proof.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool,
   mayGroupDevThreads } from './dev-thread-authority.js'
-import { endedWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
+import { endedWriter, isShutdownArchivedBeforeObservation, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const uuid = z.string().uuid()
@@ -89,22 +89,32 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       throw error
     }
     const archiveOnly = archive?.archiveOnly === true || Boolean(owns && writer.intent.archiveRetirement)
+    const unconfirmedEarlierTransfers = owns && archiveOnly && await hasUnconfirmedTransferSources(prisma, writer)
+    const transferWarning = unconfirmedEarlierTransfers
+      ? ' Earlier transfer sources have no confirmed settlement receipt; check with the owner before Done.' : ''
     const observed = owns ? DevSessionOrganizeStateSchema.safeParse(link.organizeState).data : undefined
     sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns || archiveOnly, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
       ...(owns && writer.intent.archiveRetirement ? { archiveOnly: true, retirementPending: true,
-        notice: archive?.awaitingAnswer ? 'Wait for the open answer before resuming settlement.'
+        ...(unconfirmedEarlierTransfers ? { unconfirmedEarlierTransfers: true } : {}),
+        notice: (archive?.awaitingAnswer ? 'Wait for the open answer before resuming settlement.'
           : 'Cleanup is incomplete. Recheck the replacement and holds, then verify with settle and retire:true. '
-            + 'A reversed step stops cleanup. Respect a reopening. Do not send work or start a copy.' }
-        : archiveOnly ? { archiveOnly: true, notice: archive?.awaitingAnswer
-        ? 'Earlier archived session. Await the open answer before requesting settlement.'
-        : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.' } : {}),
+            + 'A reversed step stops cleanup. Respect a reopening. Do not send work or start a copy.')
+          + transferWarning }
+        : archiveOnly ? { archiveOnly: true,
+          ...(unconfirmedEarlierTransfers ? { unconfirmedEarlierTransfers: true } : {}),
+          notice: (archive?.awaitingAnswer
+            ? 'Earlier archived session. Await the open answer before requesting settlement.'
+            : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.')
+            + transferWarning } : {}),
       ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
         pendingSend: !!writer.pendingTurn,
-        archived: observed?.archived ?? null, settled: observed?.settled ?? null,
+        archived: isShutdownArchivedBeforeObservation(writer, link) ? true : (observed?.archived ?? null),
+        settled: observed?.settled ?? null,
         superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.
-        checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
+        checkImports: !archiveOnly && !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber
+          && !writer.intent.importSuccessor,
         ...(!archiveOnly && !!writer.releasedAt && !!writer.prNumber && !writer.intent.importSuccessor
           && (await transferRequests(prisma, writer)).length
           ? { checkTransfers: true } : {}),

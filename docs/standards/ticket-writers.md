@@ -84,9 +84,9 @@ writer, incompatible policy or unverified PR. Never replay a send or reuse appro
   `reopenSettledAt` when reopening with organizing access. Preserve history. On a lost reply, reread
   `references: true` and inspect again. Never reopen twice, interrupt a reopened session or settle open work.
 - **Superseded writer.** The hourly check flags an archived, unsettled predecessor. For a retired writer
-  without a publication, verify its replacement, turn, queue, branch and linked PRs before
-  `dev_thread_organize({ sessionId, action: 'settle', retire: true })`. Verify in T3. A replacement’s PR
-  can prove closure of a link only.
+  without a publication or a transferred-PR predecessor ([ticket-transfers.md](ticket-transfers.md)),
+  verify its replacement, turn, queue, branch and closed PRs before
+  `dev_thread_organize({ sessionId, action: 'settle', retire: true })`. Verify in T3.
 
 ## Settlement of verified copies
 
@@ -229,13 +229,11 @@ request, thread wait or other background work blocks this exception. Monitors
 still prevent a completion wake or settlement. Each review needs its own
 visible delegation. The later turn and any reviews it started stay private.
 
-An early writer may have recorded the launch rule's revision before a wording change.
-For a released, archived writer without a PR, the owning ticket can verify its original
-delivery against the unchanged tool grant and a later authorized writer on the same
-assignment, Computer, repository, project, policy and credential. The inventory marks
-that entry `archiveOnly` and `statusOnly`: no transcript access, no control over a
-replacement, only explicit retirement by settlement. Nessie rechecks
-the archive, current grant, replacement, holds and live T3 state before it acts.
+An early writer may hold a prior rule's revision. A released, archived writer without a PR
+verifies delivery against the unchanged grant and a same-Computer replacement; a transferred-PR
+predecessor verifies via its direct successor ([ticket-transfers.md](ticket-transfers.md)).
+The inventory marks it `archiveOnly` and `statusOnly`: no transcript access, only explicit
+retirement by settlement. Nessie rechecks archive, grant, replacement, holds and live T3 state.
 T3 refuses to settle an archived thread. On an explicit settlement with
 `retire:true`, Nessie records the verified identity, restores the idle thread,
 settles it and archives it again. It rechecks the assignment, access, linked PRs,
