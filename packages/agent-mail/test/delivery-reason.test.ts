@@ -19,7 +19,8 @@ test('a status says why, whatever language the server writes in', () => {
 })
 
 test('the sending server’s own refusal carries its reason and its answer', () => {
-  const refusal = new SmtpError('refused', 550, 'recipient', { enhanced: '5.1.1', reply: '550 5.1.1 Neznámý příjemce' })
+  const refusal = new SmtpError('refused', 550, 'recipient', false,
+    { stage: 'rcpt', enhanced: '5.1.1', reply: '550 5.1.1 Neznámý příjemce' })
   assert.deepEqual(mailReasonFromSendFailure(refusal), {
     detail: '550 5.1.1 Neznámý příjemce', reason: 'address_not_found',
   })
