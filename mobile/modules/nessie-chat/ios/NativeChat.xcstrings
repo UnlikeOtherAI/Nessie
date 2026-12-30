@@ -134546,6 +134546,59 @@
         }
       }
     },
+    "An email from %@ to %@ wasn’t sent: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail z adresy %@ pro %@ nebyl odeslán: %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine E-Mail von %@ an %@ wurde nicht gesendet: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An email from %@ to %@ wasn’t sent: %@."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An email from %@ to %@ wasn’t sent: %@."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An email from %@ to %@ wasn’t sent: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un correo de %@ a %@ no se envió: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un e-mail de %@ à %@ n’a pas été envoyé : %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’email da %@ a %@ non è stata inviata: %@."
+          }
+        }
+      }
+    },
     "We can’t tell whether an email from %@ was sent. Check the Sent folder before sending it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -134595,6 +134648,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non sappiamo se un’email da %@ sia stata inviata. Controlla la cartella Posta inviata prima di inviarla di nuovo."
+          }
+        }
+      }
+    },
+    "We can’t tell whether an email from %@ to %@ was sent. Check the Sent folder before sending it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nevíme, zda se e-mail z adresy %@ pro %@ odeslal. Než ho pošlete znovu, zkontrolujte složku Odeslané."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir können nicht feststellen, ob eine E-Mail von %@ an %@ gesendet wurde. Prüfen Sie den Ordner Gesendet, bevor Sie sie erneut senden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We can’t tell whether an email from %@ to %@ was sent. Check the Sent folder before sending it again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We can’t tell whether an email from %@ to %@ was sent. Check the Sent folder before sending it again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We can’t tell whether an email from %@ to %@ was sent. Check the Sent folder before sending it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No podemos saber si se envió un correo de %@ a %@. Revisa la carpeta Enviados antes de volver a enviarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous ne pouvons pas savoir si un e-mail de %@ à %@ a été envoyé. Vérifiez le dossier Messages envoyés avant de le renvoyer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sappiamo se un’email da %@ a %@ sia stata inviata. Controlla la cartella Posta inviata prima di inviarla di nuovo."
           }
         }
       }

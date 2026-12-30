@@ -43,14 +43,21 @@ test('the row names who the email came back from and opens the mailbox, or the c
   assert.deepEqual(getAlertLink(mailAlert(null)), { to: '/channels/inbox' })
 })
 
+test('an email that did not leave is named by the address it was for', () => {
+  assert.match(line(mailAlert({ outcome: 'not_sent' })), /gone@example\.org/)
+  assert.match(line(mailAlert({ outcome: 'unknown', reason: null })), /gone@example\.org/)
+})
+
 test('every locale has a sentence for each outcome and each reason', async () => {
   try {
     for (const language of ['cs', 'de', 'es', 'fr', 'it', 'en-GB', 'en-US']) {
       await i18n.changeLanguage(language)
       const sentences = [
         ...MAIL_DELIVERY_REASONS.flatMap((reason) =>
-          [line(mailAlert({ reason })), line(mailAlert({ outcome: 'not_sent', recipient: null, reason }))]),
-        line(mailAlert({ recipient: null })), line(mailAlert({ outcome: 'unknown', recipient: null, reason: null })),
+          [line(mailAlert({ reason })), line(mailAlert({ outcome: 'not_sent', reason })),
+            line(mailAlert({ outcome: 'not_sent', recipient: null, reason }))]),
+        line(mailAlert({ recipient: null })), line(mailAlert({ outcome: 'unknown', reason: null })),
+        line(mailAlert({ outcome: 'unknown', recipient: null, reason: null })),
         line(mailAlert(null)),
       ]
       for (const sentence of sentences) {

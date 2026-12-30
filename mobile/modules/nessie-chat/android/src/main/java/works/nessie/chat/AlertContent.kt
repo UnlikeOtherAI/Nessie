@@ -251,11 +251,14 @@ private fun mailDelivery(mail: JSONObject?, t: PageCopy): String {
     val account = mail.text("account")
     val recipient = mail.text("recipient")
     val reason = mailDeliveryReason(mail.text("reason"), t)
-    return when {
-        mail.text("outcome") == "unknown" -> t("We can’t tell whether an email from %@ was sent. Check the Sent folder before sending it again.", account)
-        mail.text("outcome") == "not_sent" -> t("An email from %@ wasn’t sent: %@.", account, reason)
-        recipient.isEmpty() -> t("An email from %@ came back: %@.", account, reason)
-        else -> t("An email from %@ to %@ came back: %@.", account, recipient, reason)
+    val named = recipient.isNotEmpty()
+    return when (mail.text("outcome")) {
+        "unknown" -> if (named) t("We can’t tell whether an email from %@ to %@ was sent. Check the Sent folder before sending it again.", account, recipient)
+            else t("We can’t tell whether an email from %@ was sent. Check the Sent folder before sending it again.", account)
+        "not_sent" -> if (named) t("An email from %@ to %@ wasn’t sent: %@.", account, recipient, reason)
+            else t("An email from %@ wasn’t sent: %@.", account, reason)
+        else -> if (named) t("An email from %@ to %@ came back: %@.", account, recipient, reason)
+            else t("An email from %@ came back: %@.", account, reason)
     }
 }
 

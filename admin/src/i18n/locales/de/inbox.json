@@ -171,7 +171,9 @@
       "bounced": "Eine E-Mail von {{account}} an {{recipient}} kam als unzustellbar zurück: {{reason}}.",
       "bouncedUnnamed": "Eine E-Mail von {{account}} kam als unzustellbar zurück: {{reason}}.",
       "notSent": "Eine E-Mail von {{account}} wurde nicht gesendet: {{reason}}.",
+      "notSentTo": "Eine E-Mail von {{account}} an {{recipient}} wurde nicht gesendet: {{reason}}.",
       "unknown": "Wir können nicht feststellen, ob eine E-Mail von {{account}} gesendet wurde. Prüfen Sie den Ordner Gesendet, bevor Sie sie erneut senden.",
+      "unknownTo": "Wir können nicht feststellen, ob eine E-Mail von {{account}} an {{recipient}} gesendet wurde. Prüfen Sie den Ordner Gesendet, bevor Sie sie erneut senden.",
       "unreadable": "Eine von Ihnen gesendete E-Mail braucht Ihre Aufmerksamkeit",
       "reason": {
         "address_not_found": "die Adresse existiert nicht",

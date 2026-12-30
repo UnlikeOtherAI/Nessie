@@ -171,7 +171,9 @@
       "bounced": "Un correo de {{account}} a {{recipient}} fue devuelto: {{reason}}.",
       "bouncedUnnamed": "Un correo de {{account}} fue devuelto: {{reason}}.",
       "notSent": "Un correo de {{account}} no se envió: {{reason}}.",
+      "notSentTo": "Un correo de {{account}} a {{recipient}} no se envió: {{reason}}.",
       "unknown": "No podemos saber si se envió un correo de {{account}}. Revisa la carpeta Enviados antes de volver a enviarlo.",
+      "unknownTo": "No podemos saber si se envió un correo de {{account}} a {{recipient}}. Revisa la carpeta Enviados antes de volver a enviarlo.",
       "unreadable": "Un correo que enviaste necesita tu atención",
       "reason": {
         "address_not_found": "la dirección no existe",

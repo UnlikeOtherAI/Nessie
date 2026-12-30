@@ -192,7 +192,7 @@ dbTest('an email its server refuses says why, in its status and in the sender’
         { eventKey: { startsWith: `mail-delivery:${held.actionId}` } },
         visibleUserAlertWhere({ organizationId: actor.organizationId, teamId: actor.teamId, userId: actor.userId }),
       ] } })
-      return { alerts: alerts.map(({ metadata }) => metadata as { outcome: string; reason: string | null }),
+      return { alerts: alerts.map(({ metadata }) => metadata as { outcome: string; recipient: string | null; reason: string | null }),
         delivery, status: outcome?.status }
     }
     const refused = await attempt(new SmtpError('The mail server refused the message', 550, 'recipient', false,
@@ -200,7 +200,8 @@ dbTest('an email its server refuses says why, in its status and in the sender’
     assert.equal(refused.status, 'ready')
     assert.deepEqual([refused.delivery.state, refused.delivery.final, refused.delivery.reason, refused.delivery.detail],
       ['not_sent', true, 'address_not_found', '550 5.1.1 No such user'])
-    assert.deepEqual(refused.alerts.map(({ outcome, reason }) => [outcome, reason]), [['not_sent', 'address_not_found']])
+    assert.deepEqual(refused.alerts.map(({ outcome, reason, recipient }) => [outcome, reason, recipient]),
+      [['not_sent', 'address_not_found', 'ada@example.org']])
 
     // An unreachable server is tried again before the sender is told.
     const waiting = await attempt(new MailDialError('refused'))
@@ -212,7 +213,7 @@ dbTest('an email its server refuses says why, in its status and in the sender’
     // Silence after the message was handed over is said to be unknown, never failed.
     const silent = await attempt(new Error('connection reset'))
     assert.deepEqual([silent.status, silent.delivery.state, silent.delivery.reason], ['delivery_unknown', 'unknown', null])
-    assert.deepEqual(silent.alerts.map(({ outcome }) => outcome), ['unknown'])
+    assert.deepEqual(silent.alerts.map(({ outcome, recipient }) => [outcome, recipient]), [['unknown', 'ada@example.org']])
   })
 })
 

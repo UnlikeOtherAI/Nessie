@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage } from '@nessie/schemas'
 import { formatBytes } from '../../../lib/upload-xhr'
@@ -137,6 +137,11 @@ export const ConnectedMailComposeFooter = ({
   toastPortal: ReactNode
 }) => {
   const { t } = useTranslation('mailConnections')
+  const errorLine = useRef<HTMLParagraphElement>(null)
+  // A held email is refused seconds after Send, when the editor has just grown its tools back and pushed this line out.
+  useEffect(() => {
+    if (error && !composerLocked) errorLine.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [composerLocked, error])
   return (
     <>
       {replyTo ? (
@@ -157,7 +162,9 @@ export const ConnectedMailComposeFooter = ({
           {t('compose.deliveryUnknown')}
         </p>
       ) : null}
-      {error ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{error}</p> : null}
+      {error ? (
+        <p aria-live="polite" className="scroll-my-4 text-sm text-[color:var(--danger)]" ref={errorLine}>{error}</p>
+      ) : null}
       {recreateGmailDraft ? (
         <button className="admin-button admin-button-secondary" onClick={onStartNewGmailDraft} type="button">
           {t('compose.newGmailDraft')}

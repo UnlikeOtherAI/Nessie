@@ -117,6 +117,12 @@ export type HeldMailboxSendOutcome = {
   status: 'sent' | 'delivery_unknown' | 'held' | 'ready'
 }
 
+/** Of several recipients the bell names none: a refusal of one would read as if it were about another. */
+const onlyRecipient = (mail: HeldMailboxPayload['mail']): string | null => {
+  const all = [...mail.to, ...(mail.cc ?? []), ...(mail.bcc ?? [])]
+  return all.length === 1 ? all[0]! : null
+}
+
 /** Why a send stopped before its mail server was asked. */
 const reasonBeforeSending = (error: unknown): MailDeliveryReason => {
   if (!(error instanceof ConnectedMailError)) return 'server_unreachable'
@@ -143,11 +149,13 @@ export const dispatchHeldMailboxSend = async (
   const erase = { heldCiphertext: null, sendAfter: null }
   const outcome = (status: HeldMailboxSendOutcome['status']): HeldMailboxSendOutcome =>
     ({ id: row.id, organizationId: row.organizationId, status })
+  let recipient: string | null = null
   try {
     if (!row.heldCiphertext) throw new ConnectedMailError('NOT_FOUND')
     const payload = JSON.parse(
       openSecret(deps.encryptionSecret, row.heldCiphertext, purposeFor(row.id)),
     ) as HeldMailboxPayload
+    recipient = onlyRecipient(payload.mail)
     const connection = await mailboxForActor(prisma, payload.actor, row.connectionId)
     if (connection.ownershipRevision !== payload.connection.ownershipRevision
       || connection.ownerUserId !== payload.connection.ownerUserId
@@ -174,7 +182,7 @@ export const dispatchHeldMailboxSend = async (
     return outcome('sent')
   } catch (error) {
     if (error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN') {
-      await ringMailDelivery(prisma, row, [{ outcome: 'unknown', recipient: null, reason: null }])
+      await ringMailDelivery(prisma, row, [{ outcome: 'unknown', recipient, reason: null }])
       return outcome('delivery_unknown')
     }
     // Nothing left the server. A refusal is final; an unreachable server gets another try.
@@ -194,7 +202,7 @@ export const dispatchHeldMailboxSend = async (
       where: { id: row.id }, select: { failureReason: true },
     })
     // Its sender has long left the composer: the bell is where they learn of it.
-    await ringMailDelivery(prisma, row, [{ outcome: 'not_sent', recipient: null,
+    await ringMailDelivery(prisma, row, [{ outcome: 'not_sent', recipient,
       reason: MailDeliveryReasonSchema.safeParse(failureReason).data ?? null }])
     return outcome('ready')
   }

@@ -85,7 +85,7 @@ export const MailDeliveryAlertMetadataSchema = z.object({
   accountId: z.string().uuid(),
   /** The address it was sent from. */
   account: z.string().max(320),
-  /** The address it came back from, when the report names one. */
+  /** The address it came back from, or the only one it was for. Null when neither is known to be the one. */
   recipient: z.string().max(320).nullable(),
   reason: MailDeliveryReasonSchema.nullable(),
 }).strict()

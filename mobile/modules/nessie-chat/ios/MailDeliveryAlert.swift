@@ -10,11 +10,18 @@ enum MailDeliveryAlert {
     let reason = Self.reason(mail["reason"].text)
     switch mail["outcome"].text {
     case "unknown":
-      return String(
-        format: L("We can’t tell whether an email from %@ was sent. Check the Sent folder before sending it again."),
-        account)
+      return recipient.isEmpty
+        ? String(
+          format: L("We can’t tell whether an email from %@ was sent. Check the Sent folder before sending it again."),
+          account)
+        : String(
+          format: L(
+            "We can’t tell whether an email from %@ to %@ was sent. Check the Sent folder before sending it again."),
+          account, recipient)
     case "not_sent":
-      return String(format: L("An email from %@ wasn’t sent: %@."), account, reason)
+      return recipient.isEmpty
+        ? String(format: L("An email from %@ wasn’t sent: %@."), account, reason)
+        : String(format: L("An email from %@ to %@ wasn’t sent: %@."), account, recipient, reason)
     default:
       return recipient.isEmpty
         ? String(format: L("An email from %@ came back: %@."), account, reason)

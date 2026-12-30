@@ -171,7 +171,9 @@
       "bounced": "E-mail z adresy {{account}} pro {{recipient}} se vrátil: {{reason}}.",
       "bouncedUnnamed": "E-mail z adresy {{account}} se vrátil: {{reason}}.",
       "notSent": "E-mail z adresy {{account}} nebyl odeslán: {{reason}}.",
+      "notSentTo": "E-mail z adresy {{account}} pro {{recipient}} nebyl odeslán: {{reason}}.",
       "unknown": "Nevíme, zda se e-mail z adresy {{account}} odeslal. Než ho pošlete znovu, zkontrolujte složku Odeslané.",
+      "unknownTo": "Nevíme, zda se e-mail z adresy {{account}} pro {{recipient}} odeslal. Než ho pošlete znovu, zkontrolujte složku Odeslané.",
       "unreadable": "Odeslaný e-mail vyžaduje vaši pozornost",
       "reason": {
         "address_not_found": "adresa neexistuje",

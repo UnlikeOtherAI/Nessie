@@ -171,7 +171,9 @@
       "bounced": "Un e-mail envoyé de {{account}} à {{recipient}} est revenu : {{reason}}.",
       "bouncedUnnamed": "Un e-mail envoyé de {{account}} est revenu : {{reason}}.",
       "notSent": "Un e-mail de {{account}} n’a pas été envoyé : {{reason}}.",
+      "notSentTo": "Un e-mail de {{account}} à {{recipient}} n’a pas été envoyé : {{reason}}.",
       "unknown": "Nous ne pouvons pas savoir si un e-mail de {{account}} a été envoyé. Vérifiez le dossier Messages envoyés avant de le renvoyer.",
+      "unknownTo": "Nous ne pouvons pas savoir si un e-mail de {{account}} à {{recipient}} a été envoyé. Vérifiez le dossier Messages envoyés avant de le renvoyer.",
       "unreadable": "Un e-mail que vous avez envoyé nécessite votre attention",
       "reason": {
         "address_not_found": "l’adresse n’existe pas",

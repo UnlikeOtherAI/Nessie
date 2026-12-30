@@ -171,7 +171,9 @@
       "bounced": "Un’email da {{account}} a {{recipient}} è tornata indietro: {{reason}}.",
       "bouncedUnnamed": "Un’email da {{account}} è tornata indietro: {{reason}}.",
       "notSent": "Un’email da {{account}} non è stata inviata: {{reason}}.",
+      "notSentTo": "Un’email da {{account}} a {{recipient}} non è stata inviata: {{reason}}.",
       "unknown": "Non sappiamo se un’email da {{account}} sia stata inviata. Controlla la cartella Posta inviata prima di inviarla di nuovo.",
+      "unknownTo": "Non sappiamo se un’email da {{account}} a {{recipient}} sia stata inviata. Controlla la cartella Posta inviata prima di inviarla di nuovo.",
       "unreadable": "Un’email che hai inviato richiede la tua attenzione",
       "reason": {
         "address_not_found": "l’indirizzo non esiste",

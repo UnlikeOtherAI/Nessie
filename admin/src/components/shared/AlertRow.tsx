@@ -180,9 +180,15 @@ const describeAlert = (
     const mail = alert.mailDelivery
     if (!mail) return translate('alertRow.mailDelivery.unreadable')
     const { account, recipient } = mail
-    if (mail.outcome === 'unknown') return translate('alertRow.mailDelivery.unknown', { account })
+    if (mail.outcome === 'unknown') {
+      return recipient ? translate('alertRow.mailDelivery.unknownTo', { account, recipient })
+        : translate('alertRow.mailDelivery.unknown', { account })
+    }
     const reason = translate(`alertRow.mailDelivery.reason.${mail.reason ?? 'refused'}`)
-    if (mail.outcome === 'not_sent') return translate('alertRow.mailDelivery.notSent', { account, reason })
+    if (mail.outcome === 'not_sent') {
+      return recipient ? translate('alertRow.mailDelivery.notSentTo', { account, reason, recipient })
+        : translate('alertRow.mailDelivery.notSent', { account, reason })
+    }
     return recipient ? translate('alertRow.mailDelivery.bounced', { account, reason, recipient })
       : translate('alertRow.mailDelivery.bouncedUnnamed', { account, reason })
   }
