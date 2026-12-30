@@ -220,7 +220,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const closed = thread.settled || thread.archived
   const stalePendingIds = !unresolved && writer && !queued && thread.pendingRequestCount > 0
-    ? await readProvenStalePendingIds(db, client, writer, thread, page.items, { allowActiveRun: true })
+    ? await readProvenStalePendingIds(db, client, writer, thread, page.items,
+      { allowActiveRun: true, allowResolvedProtected: true })
     : null
   const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
   const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
@@ -329,7 +330,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
-    if (stalePendingIds && writer && !await areProvenStaleQuestions(tx, writer, stalePendingIds)) return
+    if (stalePendingIds && writer
+      && !await areProvenStaleQuestions(tx, writer, stalePendingIds, { allowResolvedProtected: true })) return
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: historyOnly ? {
       lastCheckedAt: snapshot.lastCheckedAt, updatedAt: link.updatedAt,
     } : {

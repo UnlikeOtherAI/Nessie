@@ -61,6 +61,33 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(linkAfterActiveRead.state, 'working')
     assert.equal(linkAfterActiveRead.waitingKind, null)
 
+    // Mid-run approval on active run2 alongside the stale run1 question: stays waiting with owner notice,
+    // then once resolved in T3 the fenced poller closes the protected: row and returns link to working/null
+    // so run2 is not wedged and still wakes cleanly upon completion.
+    const approvalItemId = 'approval-' + randomUUID()
+    f.remote.protectedType = 'approval_request'
+    f.remote.protectedItem = approvalItemId
+    const wakesBeforeMidRunApproval = await f.wakes()
+    await f.check()
+    const linkDuringApproval = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(linkDuringApproval.state, 'waiting')
+    assert.equal(linkDuringApproval.waitingKind, 'pending')
+    const protectedOpen = (await f.query()).find(row => row.key === 'protected:' + approvalItemId)
+    assert.equal(protectedOpen?.status, 'human')
+    assert.equal(await f.wakes(), wakesBeforeMidRunApproval + 1)
+
+    // Approval resolves in T3 (pendingCount drops back to 1 for oldReqId only): fenced poller closes
+    // protected: row and restores working/null without an extra wake.
+    f.remote.protectedItem = null
+    const wakesAfterApprovalNotice = await f.wakes()
+    await f.check()
+    const linkAfterApprovalResolved = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(linkAfterApprovalResolved.state, 'working')
+    assert.equal(linkAfterApprovalResolved.waitingKind, null)
+    const protectedClosed = (await f.query()).find(row => row.key === 'protected:' + approvalItemId)
+    assert.equal(protectedClosed?.status, 'closed')
+    assert.equal(await f.wakes(), wakesAfterApprovalNotice)
+
     // 3. run2 finishes (status=completed, activeRunId=null), but T3 still reports pendingRequestCount=1
     //    and lists only oldReqId from run1.
     f.finish('completed')
@@ -243,11 +270,13 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     // Extra real approval/secret on the active run (count=2 vs 1 stale question) fails closed.
     assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter,
       { ...activeThread, pendingRequestCount: 2 }, undefined, { allowActiveRun: true }), null)
-    // Waiting status or archived active thread fails closed even with allowActiveRun.
+    // Waiting status, archived active thread, or current-run pending item fails closed even with allowActiveRun.
     assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter,
       { ...activeThread, status: 'waiting' }, undefined, { allowActiveRun: true }), null)
     assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter,
       { ...activeThread, archived: true }, undefined, { allowActiveRun: true }), null)
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter, activeThread,
+      [{ runId: run2, type: 'approval_request', status: 'pending' }], { allowActiveRun: true }), null)
     // Mid-poll race where a real request raises pendingRequestCount during listing fails closed.
     const activeRaceClient = {
       pendingQuestions: async () => [oldReqId],

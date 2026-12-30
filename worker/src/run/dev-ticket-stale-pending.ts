@@ -22,7 +22,11 @@ const hasCurrentRunPendingItem = (
 ) => Boolean(items?.some(item => item.runId === lastRunId
   && PENDING_ITEM_STATUSES.has(item.status) && REQUEST_ITEM_TYPES.has(item.type)))
 
-type StalePendingOptions = { allowActiveRun?: boolean }
+type StalePendingOptions = {
+  allowActiveRun?: boolean
+  /** Only for the fenced poller transaction that closes proven-resolved `protected:` rows. */
+  allowResolvedProtected?: boolean
+}
 
 const isTerminalWriterHeader = (
   thread: Pick<ThreadHeader, 'threadId' | 'status' | 'activeRunId' | 'latestRunId' | 'pendingRequestCount'
@@ -64,6 +68,7 @@ export async function areProvenStaleQuestions(
   db: CoordinationDb,
   writer: StalePendingWriter,
   requestIds: readonly string[],
+  options?: Pick<StalePendingOptions, 'allowResolvedProtected'>,
 ): Promise<boolean> {
   if (!writer.lastRunId || !requestIds.length) return false
   const scope = coordinationScope(writer)
@@ -72,16 +77,18 @@ export async function areProvenStaleQuestions(
       where: { ...scope, kind: 'question', requestId: { in: [...requestIds] } },
       select: { requestId: true, runId: true, status: true },
     }),
-    db.devTicketCoordination.count({
-      where: {
-        ...scope,
-        kind: 'question',
-        requestId: null,
-        status: { in: ['open', 'classified', 'human', 'ready'] },
-        key: { startsWith: 'protected:' },
-        runId: writer.lastRunId,
-      },
-    }),
+    options?.allowResolvedProtected
+      ? Promise.resolve(0)
+      : db.devTicketCoordination.count({
+          where: {
+            ...scope,
+            kind: 'question',
+            requestId: null,
+            status: { in: ['open', 'classified', 'human', 'ready'] },
+            key: { startsWith: 'protected:' },
+            runId: writer.lastRunId,
+          },
+        }),
   ])
   if (openProtected > 0) return false
   for (const requestId of requestIds) {
@@ -97,11 +104,13 @@ export async function areProvenStaleQuestions(
 
 /**
  * T3 Code can leave an answered or superseded async Codex question counted in
- * `pendingRequestCount` after subsequent turns run and complete. Because
+ * `pendingRequestCount` after subsequent turns start and complete. Because
  * `t3_pending_request(list)` never lists approvals or secrets, an exact count
- * match — bracketed by an unchanged terminal header re-read — where every listed
- * question ID is already `closed` or `delivered` on a prior run proves zero live
- * questions, approvals, or secrets remain on the current turn.
+ * match — bracketed by an unchanged header re-read (terminal by default, or
+ * actively running on `writer.lastRunId` when `allowActiveRun` is enabled for
+ * read/observation paths) — where every listed question ID is already `closed`
+ * or `delivered` on a prior run proves zero live questions, approvals, or
+ * secrets remain on the current turn.
  */
 export async function readProvenStalePendingIds(
   db: CoordinationDb,
@@ -137,7 +146,7 @@ export async function readProvenStalePendingIds(
     || hasCurrentRunPendingItem(after.items, writer.lastRunId!)) {
     return null
   }
-  return await areProvenStaleQuestions(db, writer, unique) ? unique : null
+  return await areProvenStaleQuestions(db, writer, unique, options) ? unique : null
 }
 
 export async function clearProvenStalePending<T extends ThreadHeader>(

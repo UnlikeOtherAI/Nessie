@@ -144,12 +144,27 @@ current ticket grant for checking missing settlement receipts.
 A reminder explicitly requested by the agent always fires, even with identical text.
 
 When T3 Code leaves an answered or superseded async question from an earlier turn
-counted in `pendingRequestCount` after subsequent turns run and complete, the worker
-clears the busy fence only when the thread is terminal with `activeRunId = null`,
+counted in `pendingRequestCount` after subsequent turns start and complete, the worker
+clears the busy fence for write, publish, review, configure, organize, merge-reconciliation,
+and coordination-delivery gates only when the thread is terminal with `activeRunId = null`,
 `pendingQuestionRequestIds` (when reported by newer T3) is empty, `t3_pending_request(list)`
 accounts for every counted pending request (ruling out approvals and secrets), an
-unchanged header re-read brackets the list call, and every listed request ID is already
-`closed` (superseded by a later turn) or `delivered` (answered) on an earlier `runId`
-in `dev_ticket_coordination` with no open current-turn protected request. Any active
-turn, unverified question, non-question approval/secret request, or `dev_thread_move`
-on a thread with `pendingRequestCount > 0` stays fail-closed.
+unchanged terminal header re-read brackets the list call, and every listed request ID is
+already `closed` (superseded by a later turn — even if the earlier question was never
+answered) or `delivered` (answered) on an earlier `runId` in `dev_ticket_coordination`
+with no open current-turn protected request.
+
+For read and observation paths only (`dev-thread-requests` polling, `workflow-progress`
+inactivity checks, and `dev_thread_read`), the same exact-count, post-list header re-read,
+and prior-run `closed`/`delivered` proof also applies while the current turn is actively
+running (`status = 'running'`, `activeRunId = latestRunId = lastRunId`, not archived,
+settled, or blocked on a thread wait, and with no current-run pending request item), so
+active sessions remain in `working` state instead of false `waiting / pending`. Inside
+the fenced `dev-thread-requests` transaction, proving that every counted pending request
+is a stale prior-run question also closes resolved current-run `protected:` rows so a
+mid-run approval or secret resolved in T3 does not wedge the session or block its
+completion wake. All write/publish/settlement gates (`dev_thread_publish`,
+`dev_thread_review`, `dev_thread_send`, `dev_thread_configure`, `dev_thread_organize`,
+merge reconciliation, coordination delivery) remain strictly terminal-only, and any
+unverified question, non-question approval/secret request, or `dev_thread_move` on a
+thread with `pendingRequestCount > 0` stays fail-closed.
