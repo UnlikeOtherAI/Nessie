@@ -4,6 +4,7 @@ import { DEV_T3_GRANT } from '@nessie/mcp-manage'
 import { TicketTriggerDeliveryPayloadSchema } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
+import { dispatchRetirement } from '../../src/run/dev-ticket-retirement-step.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../../src/run/dev-ticket-writer.js'
@@ -65,10 +66,20 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
     const saved = await db.devTicketWriter.findUniqueOrThrow({ where: { id: retiredId } })
     reservations.push(((saved.intent as Prisma.JsonObject).archiveRetirement as Prisma.JsonObject)?.step)
   }
+  earlier.dropAction = 'unarchive'
+  await assert.rejects(settle(), /may still have gone through/)
+  delete earlier.dropAction
+  assert.deepEqual(reservations, ['unarchive'])
+  assert.ok(earlier.archived && !earlier.settled)
+  await assert.rejects(settle(), /reversed/)
+  assert.deepEqual(reservations, ['unarchive'], 'never repeat an unconfirmed unarchive automatically')
+  earlier.archived = false
+  earlier.loseSettle = true
   earlier.refuseArchive = true
-  await assert.rejects(settle())
+  await assert.rejects(settle(), /may still have gone through/)
   assert.deepEqual(reservations, ['unarchive', 'settle', 'archive'])
   assert.ok(earlier.settled && !earlier.archived)
+  delete earlier.loseSettle
   delete earlier.refuseArchive
   earlier.settled = false
   delete earlier.settledAt
@@ -88,6 +99,24 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   assert.ok(earlier.archived && earlier.settled)
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
+  let undone = 0
+  await assert.rejects(dispatchRetirement(db, 'settle', async () => { throw new Error('pre-dispatch') },
+    async () => { undone += 1 }), /pre-dispatch/)
+  assert.equal(undone, 1, 'pre-dispatch failure releases reservation')
+  const readOnlyLink = await db.devThreadLink.findUniqueOrThrow({ where: { id: retiredId } })
+  const readOnlyPage = await a.client.read(earlier.threadId, { limit: 1 })
+  await assert.rejects(dispatchRetirement(db, 'settle', async () => ({
+    client: a.client, link: readOnlyLink, page: { ...readOnlyPage, thread: { ...readOnlyPage.thread, readOnly: true } },
+  }), async () => { undone += 1 }), /too low/)
+  assert.equal(undone, 1, 'explicit refusal rethrows without releasing reservation')
+  const expiredDb = { $transaction: async (fn: (tx: never) => Promise<unknown>) => {
+    await fn({} as never); throw new Error('Transaction already closed')
+  } } as unknown as typeof db
+  const okClient = { organizeThread: async () => ({ sequence: 1 }) } as unknown as typeof a.client
+  assert.equal(await dispatchRetirement(expiredDb, 'settle', async () => ({
+    client: okClient, link: readOnlyLink, page: readOnlyPage,
+  }), async () => { undone += 1 }), 'unknown', 'post-dispatch transaction expiry returns unknown')
+  assert.equal(undone, 1, 'post-dispatch transaction expiry preserves reservation')
   await checkLegacyRetirement(ctx, writer, writerAt, retiredId, a, source, tool, routes, openBranch)
   await checkTransferredArchiveRetirement(ctx, writer, writerAt, a, b, source, tool, routes, openBranch, setMarker)
 }

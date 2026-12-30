@@ -98,7 +98,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   // Read the host before locking, then compare the exact T3 snapshot again.
   const settlingOld = requested.action === 'settle' && before.retired && before.writer?.releasedAt
     && !workUnitId && before.task.status !== 'done'
-  const rawPrior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
+  const rawPrior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 8_000) : null
   const prior = rawPrior && archive ? await clearProvenStalePendingPage(prisma, client, archive.retired, rawPrior)
     : rawPrior
   const cleanup = prior && archive && (archive.archiveOnly || prior.thread.archived
@@ -133,7 +133,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
       || !await verifiedDevEnvironmentMachine(tx, auth.env, auth.env.instanceId, executorId)) throw denied()
     // A turn can arrive while we wait for the locks or the grant checks.
-    const rawPage = await client.read(threadId, { limit: 1 }, 50, 4_000)
+    const rawPage = await client.read(threadId, { limit: 1 }, 50, 8_000)
     if (rawPage.thread.threadId !== threadId || rawPage.thread.projectId !== link.remoteProjectId) throw denied()
     if (!cleanup && settlingOld && (rawPage.thread.archived || checked?.retired.intent.archiveRetirement)) {
       throw denied()
@@ -171,7 +171,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     // Asking for a group with the project's name means the project's group, not a second one that looks the same.
     ...(requested.action === 'create_group' ? [await projectT3Group(tx, link)] : [])])
     return { placed: {}, input, failure: await applyDevT3Organize(client, input, page, policy.link) }
-  }, { timeout: 30_000 })
+  }, { timeout: project ? 50_000 : 30_000 })
   if (!input) return { sessionId, action: 'project' as const, ...placed }
   // T3 Code lists the group tool also to a connection that may not use it, or not on this thread.
   if (project && failure && groupsUnavailable(failure)) return unavailable(failure)

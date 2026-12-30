@@ -112,7 +112,7 @@ export const readT3AfterChange = <T>(db: PrismaClient, threadId: string,
   db.$transaction(async tx => {
     await lockT3PhysicalThread(tx, threadId)
     return read(tx)
-  }, { timeout: 10_000 })
+  }, { timeout: 15_000 })
 
 export async function lockT3WriterRows(tx: Prisma.TransactionClient,
   rows: { taskId: string; workId?: string | null; id: string }[]) {

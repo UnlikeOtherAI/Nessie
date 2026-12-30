@@ -304,11 +304,21 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     a.setOffline(false)
     assert.equal(actions().length, before)
     if (!legacy) {
-      source.disconnectAfter = 'unarchive'
-      await assert.rejects(settle(ref))
-      delete source.disconnectAfter
-      a.setOffline(false)
-      assert.equal(source.archived, false)
+      if (scenario === 'departure') {
+        source.dropAction = 'unarchive'
+        await assert.rejects(settle(ref), /may still have gone through/)
+        delete source.dropAction
+        assert.equal(source.archived, true)
+        assert.equal((await inspect()).incomplete, true)
+        await assert.rejects(settle(ref), /reversed/)
+        source.archived = false
+      } else {
+        source.disconnectAfter = 'unarchive'
+        await assert.rejects(settle(ref))
+        delete source.disconnectAfter
+        a.setOffline(false)
+        assert.equal(source.archived, false)
+      }
       source.loseSettle = 'disconnect'
       await assert.rejects(settle((await inspect()).transfers[0]!.transferRef))
       delete source.loseSettle

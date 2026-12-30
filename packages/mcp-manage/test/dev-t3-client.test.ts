@@ -202,15 +202,17 @@ test('T3 Connect distinguishes disabled groups from a connection without organiz
 
 test('a group move clears the old group then assigns the exact T3 group', async () => {
   const calls: unknown[] = []
-  const client = new DevT3Client(async (tool, args) => {
-    calls.push([tool, args])
+  const client = new DevT3Client(async (tool, args, timeoutMs) => {
+    calls.push([tool, args, timeoutMs])
     return { isError: false, content: [], structuredContent: { sequence: 4 } }
   }, async () => {}, async () => [{ name: 't3_thread_group' }])
   await client.organizeThread('mine', { action: 'group', group: { id: 'new', name: 'Docs', color: 'blue' } },
     { id: 'old', name: 'Previous group' })
+  await client.organizeThread('mine', { action: 'unarchive' })
   assert.deepEqual(calls, [
-    ['t3_thread_group', { threadId: 'mine', action: 'ungroup' }],
-    ['t3_thread_group', { threadId: 'mine', action: 'group', group: { id: 'new', name: 'Docs' } }],
+    ['t3_thread_group', { threadId: 'mine', action: 'ungroup' }, 6_000],
+    ['t3_thread_group', { threadId: 'mine', action: 'group', group: { id: 'new', name: 'Docs' } }, 6_000],
+    ['t3_thread_organize', { threadId: 'mine', action: 'unarchive' }, 15_000],
   ])
 })
 
