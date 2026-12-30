@@ -148,8 +148,9 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
 
-// Only ticket reads and completion notices can use this observation. Never
-// treat a cancelled queue as permission to send to a superseded turn.
+// Only ticket reads and completion notices use this observation. Never treat a
+// cancelled queue as permission to send to a superseded turn; ordinary idle
+// writers behind unstarted cancellations use `idleBehindCancelledQueue`.
 export const finishedBehindQueue = (writer: TicketWriter, page: { endedBeforeCancellation: string | null }) =>
   !!writer.lastRunId && page.endedBeforeCancellation === writer.lastRunId
 

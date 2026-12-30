@@ -156,17 +156,17 @@ command ID to the item, node and child. Withhold unproven approvals. Link verifi
 even behind a queue. A link alone never wakes the agent.
 
 A child's pending approval wakes the ticket agent once, even with no parent requests. Reveal
-only the parent. Commands, titles and secrets stay in T3. Send one private card per writer
-turn to the eligible connection owner. Use the saved web link or T3's hosted parent link
-for the bound environment. Both writer modes work with the personal feed off. Acknowledging
-executes nothing. Only the owner's message-linked alert proves delivery. Check
-`privateCardDelivered` in `dev_thread_coordinate` status.
+only the parent; commands, titles and secrets stay in T3. Send one private card per writer turn
+to the eligible connection owner using the saved web link or T3's hosted parent link. Both
+writer modes work with the personal feed off; acknowledging executes nothing. Only the owner's
+message-linked alert proves delivery (`privateCardDelivered` in `dev_thread_coordinate` status).
 
-Close cards on completion or supersession, including coordinated turns. Keep them open on
-inconclusive scans or an unstarted follow-up. If a cancelled queue remains after review,
-close and wake once on complete, visible idle evidence. Any queued or running entry blocks
-this check. The agent can read the outcome. Proven failure can stop a workflow unit.
-Cancellation cannot complete dependencies, undo completion, or permit sending or settling.
+Close cards on completion or supersession, including coordinated turns; keep them open on
+inconclusive scans or unstarted follow-ups. Behind a cancelled queue, close and wake once on
+complete idle evidence (queued/running entries block it). Proven failure stops a workflow unit;
+cancellation never completes dependencies, undoes completion, or settles a ticket. An ordinary
+idle writer with terminal runs and unstarted cancellations after its recorded turn may send,
+publish open PRs, review, wait, and take PR feedback if that turn completed.
 
 The machine-only `dev_thread_read` applies the same visibility checks as wakes. A positive result
 includes `childApprovalPending: true` and a notice. A bounded or offline scan can miss requests.

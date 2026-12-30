@@ -290,7 +290,7 @@ async function threadReadiness(
   subject: DeliverySubject,
 ): Promise<FeedbackThread> {
   const { writer, link } = subject
-  const page = await client.read(link.threadId!, { limit: 1 }, 50).catch(error => {
+  const page = await client.read(link.threadId!, { limit: 1 }, 10).catch(error => {
     if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
     throw error
   })
@@ -313,8 +313,8 @@ async function threadReadiness(
   if (thread.pendingRequestCount || thread.activeRunId
     || (!cancelledTail && (pendingRun(page) || thread.latestRunId !== writer.lastRunId))
     || thread.readOnly || thread.snoozed) return 'blocked'
-  if (thread.status === 'completed' || thread.status === 'idle'
-    || cancelledTail?.status === 'completed') return 'ready'
+  if (cancelledTail ? cancelledTail.status === 'completed'
+    : thread.status === 'completed' || thread.status === 'idle') return 'ready'
   // Only the repository feedback queue can pass the writer's own PR watch.
   // Keep the watch live and retain the busy fence for review and settlement.
   if (!thread.solePullWatch || !writer.prNumber || !writer.lastRunId || thread.threadId !== link.threadId

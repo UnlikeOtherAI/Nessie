@@ -306,7 +306,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       return publishTicket(prisma, writer, link, input, readRoutes, async () => {
         await revalidate()
         await admission()
-      }, undefined, working)
+      }, host, working)
     }
     case 'dev_thread_configure': {
       if (!writer) throw new Error('No writer reservation for this session.')
