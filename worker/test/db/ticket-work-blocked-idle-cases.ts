@@ -43,13 +43,14 @@ export async function runBlockedIdleReminderTests(
   await prisma.$executeRaw`
     INSERT INTO dev_ticket_writers (
       id, task_id, work_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, request_key, intent, branch, worktree,
-      pr_number, session_id, last_run_id, feedback_state, created_at
+      assignment_revision, generation, source, request_key, intent, canonical_repository,
+      branch, worktree, pr_number, session_id, last_run_id, feedback_state, created_at
     ) VALUES (
       ${writerId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
       ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
-      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'feat/blocked', '/tmp/wt',
-      55, 't3-blocked', 'run-1', ${JSON.stringify(cleanFeedback)}::jsonb, ${new Date(now.getTime() - 60_000)}
+      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'acme/app',
+      'feat/blocked', '/tmp/wt', 55, 't3-blocked', 'run-1',
+      ${JSON.stringify(cleanFeedback)}::jsonb, ${new Date(now.getTime() - 60_000)}
     )`
   await prisma.devThreadLink.create({
     data: {
@@ -127,8 +128,8 @@ export async function runBlockedIdleReminderTests(
     await armLong()
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: checks } })
     await assertTightened('lastChecks ' + JSON.stringify(checks))
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
   }
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
 
   // H2: Work-unit failing checks and merged PR state tighten via sweep.
   const def = await prisma.workflowDefinition.create({
@@ -146,257 +147,273 @@ export async function runBlockedIdleReminderTests(
   const unit = await prisma.workUnit.create({
     data: { workflowRunId: wfRun.id, repository: 'acme/app', workspace: 'w', branch: 'feat/blocked' },
   })
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
-  await armLong()
-  await prisma.workUnit.update({ where: { id: unit.id }, data: { lastChecks: { passed: 0, failed: 1, pending: 0 } } })
-  await assertTightened('work unit failing checks')
-  await prisma.workUnit.update({ where: { id: unit.id }, data: { lastChecks: Prisma.DbNull } })
-  await armLong()
-  await prisma.workUnit.update({ where: { id: unit.id }, data: { lastPrState: 'MERGED' } })
-  await assertTightened('work unit merged')
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${writerId}::uuid`
-
-  // H4: Native sessionIds and pending T3 reviewer block backoff; recording t3Review clears it.
-  await armLong()
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: ['native-rev-1'] } })
-  await assertTightened('active native sessionIds')
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [] } })
-
-  await armLong()
-  const revThread = await prisma.devUsageThread.create({
-    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
-      taskId: task.id, environmentId: env.id, threadId: 't3-rev-1', role: 'reviewer' },
-  })
-  await assertTightened('pending T3 reviewer')
-  await prisma.agentTicketWork.update({
-    where: { id: work.id },
-    data: { deliveryReceipt: { t3Review: { threadId: 't3-rev-1' } } },
-  })
-  await armLong()
-  await prisma.devUsageThread.delete({ where: { id: revThread.id } })
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: Prisma.DbNull } })
-
-  // Two parallel reviewers: unit t3_review evidence and finished usage for only reviewer A must not hide reviewer B.
-  await armLong()
-  await prisma.workUnit.update({
-    where: { id: unit.id },
-    data: {
-      lastPrState: 'OPEN',
-      pullRequest: { headSha: 'b'.repeat(40) },
-      evidence: [{ environment: 't3_review', headSha: 'b'.repeat(40) }],
-    },
-  })
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
-  const revA = await prisma.devUsageThread.create({
-    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
-      taskId: task.id, environmentId: env.id, threadId: 't3-rev-a', role: 'reviewer' },
-  })
-  const revB = await prisma.devUsageThread.create({
-    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
-      taskId: task.id, environmentId: env.id, threadId: 't3-rev-b', role: 'reviewer' },
-  })
-  await prisma.devRunUsage.create({
-    data: { taskId: task.id, runId: 'rev-a-run-1', usageThreadId: revA.id, ordinal: 1,
-      status: 'completed', attempts: 1, models: [], coverage: 'complete', observedAt: now },
-  })
-  await assertTightened('second pending reviewer not hidden by first usage or unit evidence')
-  await prisma.devRunUsage.create({
-    data: { taskId: task.id, runId: 'rev-b-run-1', usageThreadId: revB.id, ordinal: 1,
-      status: 'completed', attempts: 1, models: [], coverage: 'complete', observedAt: now },
-  })
-  await armLong()
-  await prisma.devUsageThread.deleteMany({ where: { id: { in: [revA.id, revB.id] } } })
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${writerId}::uuid`
-  await prisma.workUnit.update({
-    where: { id: unit.id },
-    data: { lastPrState: null, pullRequest: Prisma.DbNull, evidence: [] },
-  })
-
-  // M1, M2, and unreleased-writer guards (publication, stale link, withdrawn, fenced, working, failed,
-  // non-t3, open coordination question).
-  await armLong()
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET publication = '{"phase":"posting"}'::jsonb
-    WHERE id = ${writerId}::uuid`
-  await assertTightened('unresolved publication')
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET publication = NULL WHERE id = ${writerId}::uuid`
-
-  await armLong()
-  await prisma.devThreadLink.update({
-    where: { id: writerId }, data: { lastCheckedAt: new Date(now.getTime() - 90 * 60_000) },
-  })
-  await assertTightened('stale link observation')
-  await prisma.devThreadLink.update({
-    where: { id: writerId }, data: { lastCheckedAt: new Date(now.getTime() - 5 * 60_000) },
-  })
-
-  await armLong()
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = ${now} WHERE id = ${writerId}::uuid`
-  await assertTightened('withdrawn writer')
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = NULL WHERE id = ${writerId}::uuid`
-
-  await armLong()
-  await prisma.devThreadLink.update({ where: { id: writerId }, data: { fencedAt: now } })
-  await assertTightened('fenced link')
-  await prisma.devThreadLink.update({ where: { id: writerId }, data: { fencedAt: null } })
-
-  for (const state of ['working', 'failed'] as const) {
+  try {
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
     await armLong()
-    await prisma.devThreadLink.update({ where: { id: writerId }, data: { state } })
-    await assertTightened(`link state ${state}`)
-  }
-  await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
+    await prisma.workUnit.update({ where: { id: unit.id }, data: { lastChecks: { passed: 0, failed: 1, pending: 0 } } })
+    await assertTightened('work unit failing checks')
+    await prisma.workUnit.update({ where: { id: unit.id }, data: { lastChecks: Prisma.DbNull } })
+    await armLong()
+    await prisma.workUnit.update({ where: { id: unit.id }, data: { lastPrState: 'MERGED' } })
+    await assertTightened('work unit merged')
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${writerId}::uuid`
 
-  await armLong()
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET source = 'native' WHERE id = ${writerId}::uuid`
-  await assertTightened('non-t3 writer')
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET source = 't3' WHERE id = ${writerId}::uuid`
+    // H4: Native sessionIds and pending T3 reviewer block backoff; recording t3Review clears it.
+    await armLong()
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: ['native-rev-1'] } })
+    await assertTightened('active native sessionIds')
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [] } })
 
-  const coordId = randomUUID()
-  await armLong()
-  await prisma.devTicketCoordination.create({
-    data: { id: coordId, writerId, workId: work.id, organizationId: s.organizationId, teamId: s.teamId,
-      projectId: s.projectId, generation: 1, coordinatorRunId: context.run.id,
-      key: 'q-1', kind: 'question', status: 'human' },
-  })
-  await assertTightened('open human coordination question')
-  await prisma.devTicketCoordination.delete({ where: { id: coordId } })
+    await armLong()
+    const revThread = await prisma.devUsageThread.create({
+      data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+        taskId: task.id, environmentId: env.id, threadId: 't3-rev-1', role: 'reviewer' },
+    })
+    await assertTightened('pending T3 reviewer')
+    await prisma.agentTicketWork.update({
+      where: { id: work.id },
+      data: { deliveryReceipt: { t3Review: { threadId: 't3-rev-1' } } },
+    })
+    await armLong()
+    await prisma.devUsageThread.delete({ where: { id: revThread.id } })
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: Prisma.DbNull } })
 
-  // Closing the prerequisite tightens; awaitingAnswerAt backs off again and clearing it tightens via sweep.
-  await armLong()
-  await prisma.task.update({ where: { id: prereq.id }, data: { status: 'done' } })
-  await assertTightened('prerequisite closed')
+    // Two parallel reviewers: unit t3_review evidence and finished usage for only reviewer A must not hide reviewer B.
+    await armLong()
+    await prisma.workUnit.update({
+      where: { id: unit.id },
+      data: {
+        lastPrState: 'OPEN',
+        pullRequest: { headSha: 'b'.repeat(40) },
+        evidence: [{ environment: 't3_review', headSha: 'b'.repeat(40) }],
+      },
+    })
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
+    const revA = await prisma.devUsageThread.create({
+      data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+        taskId: task.id, environmentId: env.id, threadId: 't3-rev-a', role: 'reviewer' },
+    })
+    const revB = await prisma.devUsageThread.create({
+      data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+        taskId: task.id, environmentId: env.id, threadId: 't3-rev-b', role: 'reviewer' },
+    })
+    await prisma.devRunUsage.create({
+      data: { taskId: task.id, runId: 'rev-a-run-1', usageThreadId: revA.id, ordinal: 1,
+        status: 'completed', attempts: 1, models: [], coverage: 'complete', observedAt: now },
+    })
+    await assertTightened('second pending reviewer not hidden by first usage or unit evidence')
+    await prisma.devRunUsage.create({
+      data: { taskId: task.id, runId: 'rev-b-run-1', usageThreadId: revB.id, ordinal: 1,
+        status: 'completed', attempts: 1, models: [], coverage: 'complete', observedAt: now },
+    })
+    await armLong()
+    await prisma.devUsageThread.deleteMany({ where: { id: { in: [revA.id, revB.id] } } })
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${writerId}::uuid`
+    await prisma.workUnit.update({
+      where: { id: unit.id },
+      data: { lastPrState: null, pullRequest: Prisma.DbNull, evidence: [] },
+    })
 
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: now } })
-  await clearPending(prisma, work.id)
-  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
-  await assertTightened('awaitingAnswerAt cleared')
+    // M1, M2, and unreleased-writer guards (publication, stale link, withdrawn, fenced, working, failed,
+    // non-t3, open coordination question).
+    await armLong()
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET publication = '{"phase":"posting"}'::jsonb
+      WHERE id = ${writerId}::uuid`
+    await assertTightened('unresolved publication')
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET publication = NULL WHERE id = ${writerId}::uuid`
 
-  // M4 & M3 & m2: Transferred-PR archived predecessor + reopened active released link + note refresh (m1).
-  const relAt = new Date(now.getTime() - 20_000)
-  await prisma.$executeRaw`
-    UPDATE dev_ticket_writers
-    SET withdrawn_at = ${relAt}, released_at = ${relAt}, shutdown = '{"archived":true,"threadId":"t3-blocked"}'::jsonb
-    WHERE id = ${writerId}::uuid`
-  await prisma.devThreadLink.update({
-    where: { id: writerId },
-    data: {
-      state: 'closed', lastCheckedAt: new Date(relAt.getTime() - 5_000),
-      organizeState: { archived: false, settled: false, snoozed: false, group: null },
-    },
-  })
-  const succId = randomUUID()
-  const succReq = randomUUID()
-  await prisma.$executeRaw`
-    INSERT INTO dev_ticket_writers (
-      id, task_id, work_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, request_key, intent, branch, worktree, pr_number,
-      session_id, last_run_id, feedback_state, created_at
-    ) VALUES (
-      ${succId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
-      ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
-      1, 1, 't3', ${succReq}::uuid,
-      ${JSON.stringify({ transfer: { from: writerId, number: 55, head: 'a'.repeat(40), marker: writerId } })}::jsonb,
-      'feat/blocked', '/tmp/wt2', 55, 't3-succ', 'run-2', ${JSON.stringify(cleanFeedback)}::jsonb,
-      ${new Date(now.getTime() - 10_000)}
-    )`
-  await prisma.devThreadLink.create({
-    data: {
-      id: succId, organizationId: s.organizationId, teamId: s.teamId, environmentId: env.id,
-      taskId: task.id, projectId: s.projectId, remoteProjectId: 'proj-1', threadId: 't3-succ',
-      requestKey: succReq, requestDigest: 'dig-2', credentialDigest: 'cred-1',
-      role: 'implementer', title: 'Successor session', state: 'idle',
-      lastCheckedAt: new Date(now.getTime() - 2 * 60_000), agentId: s.agentId, runId: context.run.id,
-    },
-  })
-  // While PR is OPEN, transferred predecessor does NOT block blocked_idle backoff.
-  await prisma.task.update({ where: { id: prereq.id }, data: { status: 'inbox' } })
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'OPEN' } })
-  await clearPending(prisma, work.id)
-  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+    await armLong()
+    await prisma.devThreadLink.update({
+      where: { id: writerId }, data: { lastCheckedAt: new Date(now.getTime() - 90 * 60_000) },
+    })
+    await assertTightened('stale link observation')
+    await prisma.devThreadLink.update({
+      where: { id: writerId }, data: { lastCheckedAt: new Date(now.getTime() - 5 * 60_000) },
+    })
 
-  // Once PR merges in Review and successor is released, unsettled transferred predecessor blocks idle_review.
-  await move(prisma, s, task.id, s.columns.review)
-  await drainTicketJobs(prisma, s, seen)
-  await finishRuns(prisma, work.threadId)
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'MERGED' } })
-  await prisma.$executeRaw`
-    UPDATE dev_ticket_writers SET withdrawn_at = ${now}, released_at = ${now}, shutdown = '{"archived":true}'::jsonb
-    WHERE id = ${succId}::uuid`
-  await clearPending(prisma, work.id)
-  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+    await armLong()
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = ${now} WHERE id = ${writerId}::uuid`
+    await assertTightened('withdrawn writer')
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = NULL WHERE id = ${writerId}::uuid`
 
-  // Reopened released writer observed working blocks idle_review (M3); once closed with post-release archived=false,
-  // idle_review passes.
-  await prisma.devThreadLink.update({
-    where: { id: writerId },
-    data: {
-      state: 'working', lastCheckedAt: new Date(relAt.getTime() + 5_000),
-      organizeState: { archived: false, settled: false, snoozed: false, group: null },
-    },
-  })
-  await clearPending(prisma, work.id)
-  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+    await armLong()
+    await prisma.devThreadLink.update({ where: { id: writerId }, data: { fencedAt: now } })
+    await assertTightened('fenced link')
+    await prisma.devThreadLink.update({ where: { id: writerId }, data: { fencedAt: null } })
 
-  await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'closed' } })
-  await clearPending(prisma, work.id)
-  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
+    for (const state of ['working', 'failed'] as const) {
+      await armLong()
+      await prisma.devThreadLink.update({ where: { id: writerId }, data: { state } })
+      await assertTightened(`link state ${state}`)
+      await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
+    }
 
-  // idle_review guards: active sessionIds, pending T3 reviewer, open work.lastChecks, and released work-unit CI.
-  const assertIdleReviewBlocked = async (label: string) => {
+    await armLong()
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET source = 'native' WHERE id = ${writerId}::uuid`
+    await assertTightened('non-t3 writer')
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET source = 't3' WHERE id = ${writerId}::uuid`
+
+    const coordId = randomUUID()
+    await armLong()
+    await prisma.devTicketCoordination.create({
+      data: { id: coordId, writerId, workId: work.id, organizationId: s.organizationId, teamId: s.teamId,
+        projectId: s.projectId, generation: 1, coordinatorRunId: context.run.id,
+        key: 'q-1', kind: 'question', status: 'human' },
+    })
+    await assertTightened('open human coordination question')
+    await prisma.devTicketCoordination.delete({ where: { id: coordId } })
+
+    // Closing the prerequisite tightens; awaitingAnswerAt backs off again and clearing it tightens via sweep.
+    await armLong()
+    await prisma.task.update({ where: { id: prereq.id }, data: { status: 'done' } })
+    await assertTightened('prerequisite closed')
+
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: now } })
     await clearPending(prisma, work.id)
     assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE, label)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+    await assertTightened('awaitingAnswerAt cleared')
+
+    // M4 & M3 & m2: Transferred-PR archived predecessor + reopened active released link + note refresh (m1).
+    const relAt = new Date(now.getTime() - 20_000)
+    await prisma.$executeRaw`
+      UPDATE dev_ticket_writers
+      SET withdrawn_at = ${relAt}, released_at = ${relAt}, shutdown = '{"archived":true,"threadId":"t3-blocked"}'::jsonb
+      WHERE id = ${writerId}::uuid`
+    await prisma.devThreadLink.update({
+      where: { id: writerId },
+      data: {
+        state: 'closed', lastCheckedAt: new Date(relAt.getTime() - 5_000),
+        organizeState: { archived: false, settled: false, snoozed: false, group: null },
+      },
+    })
+    const succId = randomUUID()
+    const succReq = randomUUID()
+    await prisma.$executeRaw`
+      INSERT INTO dev_ticket_writers (
+        id, task_id, work_id, agent_id, project_id, team_id, organization_id,
+        assignment_revision, generation, source, request_key, intent, canonical_repository,
+        branch, worktree, pr_number, session_id, last_run_id, feedback_state, created_at
+      ) VALUES (
+        ${succId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
+        ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
+        1, 1, 't3', ${succReq}::uuid,
+        ${JSON.stringify({ transfer: { from: writerId, number: 55, head: 'a'.repeat(40), marker: writerId } })}::jsonb,
+        'acme/app', 'feat/blocked', '/tmp/wt2', 55, 't3-succ', 'run-2', ${JSON.stringify(cleanFeedback)}::jsonb,
+        ${new Date(now.getTime() - 10_000)}
+      )`
+    await prisma.devThreadLink.create({
+      data: {
+        id: succId, organizationId: s.organizationId, teamId: s.teamId, environmentId: env.id,
+        taskId: task.id, projectId: s.projectId, remoteProjectId: 'proj-1', threadId: 't3-succ',
+        requestKey: succReq, requestDigest: 'dig-2', credentialDigest: 'cred-1',
+        role: 'implementer', title: 'Successor session', state: 'idle',
+        lastCheckedAt: new Date(now.getTime() - 2 * 60_000), agentId: s.agentId, runId: context.run.id,
+      },
+    })
+    // While PR is OPEN, transferred predecessor does NOT block blocked_idle backoff.
+    await prisma.task.update({ where: { id: prereq.id }, data: { status: 'inbox' } })
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'OPEN' } })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+
+    // Once PR merges in Review and successor is released, unsettled transferred predecessor blocks idle_review.
+    await move(prisma, s, task.id, s.columns.review)
+    await drainTicketJobs(prisma, s, seen)
+    await finishRuns(prisma, work.threadId)
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'MERGED' } })
+    await prisma.$executeRaw`
+      UPDATE dev_ticket_writers SET withdrawn_at = ${now}, released_at = ${now}, shutdown = '{"archived":true}'::jsonb
+      WHERE id = ${succId}::uuid`
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+
+    // Reopened released writer observed working blocks idle_review (M3); once closed with post-release archived=false,
+    // idle_review passes.
+    await prisma.devThreadLink.update({
+      where: { id: writerId },
+      data: {
+        state: 'working', lastCheckedAt: new Date(relAt.getTime() + 5_000),
+        organizeState: { archived: false, settled: false, snoozed: false, group: null },
+      },
+    })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+
+    await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'closed' } })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
+
+    // idle_review guards: active sessionIds, pending T3 reviewer, open work.lastChecks, and released work-unit CI.
+    const assertIdleReviewBlocked = async (label: string) => {
+      await clearPending(prisma, work.id)
+      assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+      assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE, label)
+    }
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: ['native-rev-2'] } })
+    await assertIdleReviewBlocked('idle_review native sessionIds')
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [] } })
+
+    const reviewIdleRev = await prisma.devUsageThread.create({
+      data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+        taskId: task.id, environmentId: env.id, threadId: 't3-rev-idle', role: 'reviewer' },
+    })
+    await assertIdleReviewBlocked('idle_review pending T3 reviewer')
+    await prisma.devUsageThread.delete({ where: { id: reviewIdleRev.id } })
+
+    await prisma.agentTicketWork.update({
+      where: { id: work.id },
+      data: { lastPrState: 'OPEN', lastChecks: { passed: 1, failed: 1, pending: 0 } },
+    })
+    await assertIdleReviewBlocked('idle_review open PR failing checks')
+    await prisma.agentTicketWork.update({
+      where: { id: work.id },
+      data: { lastPrState: 'MERGED', lastChecks: Prisma.DbNull },
+    })
+
+    await prisma.workUnit.update({
+      where: { id: unit.id },
+      data: { lastPrState: 'OPEN', lastChecks: { passed: 0, failed: 1, pending: 0 } },
+    })
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${succId}::uuid`
+    await assertIdleReviewBlocked('idle_review released work-unit open PR failing checks')
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${succId}::uuid`
+    await prisma.workUnit.update({ where: { id: unit.id }, data: { lastPrState: null, lastChecks: Prisma.DbNull } })
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
+
+    // m1: Moving from idle_review to blocked_idle refreshes the pending automatic fallback note.
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'CLOSED' } })
+    await move(prisma, s, task.id, s.columns.inProgress, { kind: 'token', keyId: 'mcp-key-1' })
+    await drainTicketJobs(prisma, s, seen)
+    await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now })
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+
+    // H1: An open work.pullRequestUrl with zero matching unreleased ticket PR writers and null lastChecks tightens.
+    await prisma.agentTicketWork.update({
+      where: { id: work.id },
+      data: { pullRequestUrl: 'https://github.com/acme/app/pull/55', lastPrState: 'OPEN', lastChecks: Prisma.DbNull },
+    })
+    await assertTightened('open work PR with null checks and no unreleased PR writer')
+  } finally {
+    // Revisions are immutable (`workflow_revision_immutable`); move the definition into
+    // a kept org/team so the seeded organisation can still be deleted in after().
+    await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE work_id = ${work.id}::uuid`
+    await prisma.workUnit.deleteMany({ where: { id: unit.id } })
+    await prisma.workflowRunV2.deleteMany({ where: { id: wfRun.id } })
+    await prisma.workflowInstallationV2.deleteMany({ where: { id: inst.id } })
+    const kept = await prisma.organization.create({ data: { name: `workflow-kept-${def.id}` } })
+    const keptProject = await prisma.project.create({ data: { name: 'Kept', organizationId: kept.id } })
+    const keptTeam = await prisma.team.create({ data: { name: 'Kept', projectId: keptProject.id } })
+    await prisma.workflowDefinition.update({
+      where: { id: def.id },
+      data: { organizationId: kept.id, teamId: keptTeam.id },
+    })
   }
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: ['native-rev-2'] } })
-  await assertIdleReviewBlocked('idle_review native sessionIds')
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [] } })
-
-  const reviewIdleRev = await prisma.devUsageThread.create({
-    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
-      taskId: task.id, environmentId: env.id, threadId: 't3-rev-idle', role: 'reviewer' },
-  })
-  await assertIdleReviewBlocked('idle_review pending T3 reviewer')
-  await prisma.devUsageThread.delete({ where: { id: reviewIdleRev.id } })
-
-  await prisma.agentTicketWork.update({
-    where: { id: work.id },
-    data: { lastPrState: 'OPEN', lastChecks: { passed: 1, failed: 1, pending: 0 } },
-  })
-  await assertIdleReviewBlocked('idle_review open PR failing checks')
-  await prisma.agentTicketWork.update({
-    where: { id: work.id },
-    data: { lastPrState: 'MERGED', lastChecks: Prisma.DbNull },
-  })
-
-  await prisma.workUnit.update({
-    where: { id: unit.id },
-    data: { lastPrState: 'OPEN', lastChecks: { passed: 0, failed: 1, pending: 0 } },
-  })
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${succId}::uuid`
-  await assertIdleReviewBlocked('idle_review released work-unit open PR failing checks')
-  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${succId}::uuid`
-  await prisma.workUnit.update({ where: { id: unit.id }, data: { lastPrState: null, lastChecks: Prisma.DbNull } })
-  await clearPending(prisma, work.id)
-  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-
-  // m1: Moving from idle_review to blocked_idle refreshes the pending automatic fallback note.
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'CLOSED' } })
-  await move(prisma, s, task.id, s.columns.inProgress, { kind: 'token', keyId: 'mcp-key-1' })
-  await drainTicketJobs(prisma, s, seen)
-  await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now })
-  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
-
-  // H1: An open work.pullRequestUrl with zero matching unreleased ticket PR writers and null lastChecks tightens.
-  await prisma.agentTicketWork.update({
-    where: { id: work.id },
-    data: { pullRequestUrl: 'https://github.com/acme/app/pull/55', lastPrState: 'OPEN', lastChecks: Prisma.DbNull },
-  })
-  await assertTightened('open work PR with null checks and no unreleased PR writer')
 }
