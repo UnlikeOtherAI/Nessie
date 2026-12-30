@@ -409,10 +409,16 @@ export async function runBlockedIdleReminderTests(
       data: { pullRequestUrl: null, lastPrState: 'CLOSED', lastChecks: Prisma.DbNull },
     })
     await prisma.run.updateMany({ where: { threadId: work.threadId }, data: { status: 'completed' } })
+    const latestRun = await prisma.run.findFirst({
+      where: { threadId: work.threadId },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    })
+    const baseMs = Math.max(Date.now(), now.getTime(), latestRun?.createdAt.getTime() ?? 0)
     const fail1 = await prisma.run.create({
       data: {
         agentId: s.agentId, threadId: work.threadId, status: 'failed',
-        createdAt: new Date(now.getTime() + 1_000),
+        createdAt: new Date(baseMs + 1_000),
       },
     })
     await clearPending(prisma, work.id)
@@ -422,7 +428,7 @@ export async function runBlockedIdleReminderTests(
     const retryRunning = await prisma.run.create({
       data: {
         agentId: s.agentId, threadId: work.threadId, status: 'running',
-        createdAt: new Date(now.getTime() + 2_000),
+        createdAt: new Date(baseMs + 2_000),
       },
     })
     await armLong()
