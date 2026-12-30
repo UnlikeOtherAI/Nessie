@@ -43,9 +43,16 @@ test('an audit failure cannot affect the already-completed Gmail dispatch', asyn
   }, async () => { throw new Error('audit unavailable') })
 })
 
-test('the periodic mail-send sweep also settles stale SMTP claims', async () => {
+test('the periodic mail-send sweep also settles stale SMTP claims and tells their sender', async () => {
   const updates: unknown[] = []
+  const alerts: unknown[] = []
   const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
+    outboxItem: { count: async () => 0 },
+    mailboxConnection: { findUnique: async () => ({ address: 'office@example.test' }) },
+    user: { count: async () => 1 },
+    commsMessage: { findUnique: async () => null },
+    userAlert: { createMany: async ({ data }: { data: unknown[] }) => { alerts.push(...data); return { count: 1 } } },
     gmailDraftAction: {
       findMany: async () => [],
       updateMany: async () => ({ count: 0 }),
@@ -62,6 +69,7 @@ test('the periodic mail-send sweep also settles stale SMTP claims', async () => 
     encryptionSecret: 'test-secret', now: () => new Date('2026-09-04T12:00:00.000Z'),
   })
   assert.match(JSON.stringify(updates), /delivery_unknown/)
+  assert.match(JSON.stringify(alerts), /"kind":"mail_delivery".*"outcome":"unknown"/)
 })
 
 test('a stale validation returns to draft and a published hold dispatches once', async () => {

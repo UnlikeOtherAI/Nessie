@@ -124,13 +124,16 @@ export const resolveStaleMailboxSendDispatches = async (
   })
   const settled: typeof candidates = []
   for (const candidate of candidates) {
-    const result = await prisma.mailboxSendAction.updateMany({
-      where: { id: candidate.id, state: 'dispatching', claimedAt: { lt: staleAt } },
-      data: { state: 'delivery_unknown', claimedAt: null, heldCiphertext: null },
+    // Together: a settled action is never looked at again, so its sender has to be told with it.
+    const moved = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.mailboxSendAction.updateMany({
+        where: { id: candidate.id, state: 'dispatching', claimedAt: { lt: staleAt } },
+        data: { state: 'delivery_unknown', claimedAt: null, heldCiphertext: null },
+      })
+      if (count === 1) await ringMailDelivery(tx, candidate, [{ outcome: 'unknown', recipient: null, reason: null }])
+      return count === 1
     }).catch(reportSmtpSettlementFailure)
-    if (result.count !== 1) continue
-    settled.push(candidate)
-    await ringMailDelivery(prisma, candidate, [{ outcome: 'unknown', recipient: null, reason: null }])
+    if (moved) settled.push(candidate)
   }
   if (settled.length > 0) {
     captureNodeFault(new Error('Stale SMTP send claims transitioned to unknown'), {

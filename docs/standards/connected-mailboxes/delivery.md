@@ -87,12 +87,13 @@ not watched: `watchedUntil` is null and a failure arrives as an email.
 The sender gets one `mail_delivery` row in their own bell for each address an
 email came back from (five at most per email), one for an email that did not
 leave, and one for an unknown outcome (`mail-delivery-alerts.ts`). It names the
-address and the reason (an email that did not leave and was for several people
-names none of them: the refusal may be about another), and opens the mailbox, or the customer's conversation
-when the email was a reply to one. Nobody else in the team sees it, for a shared
-mailbox too. There is no switch, and no phone push: a push has to prove a team,
-and a private mailbox belongs to none. An email from the Clients Outbox reports
-on its own row there and rings nothing.
+address and the reason. An email that did not leave and was for several people
+names none of them, because the refusal may be about any one. The row opens the
+mailbox, or the customer's conversation when the email was a reply to one.
+Nobody else in the team sees it, for a shared mailbox too. There is no switch,
+and no phone push: a push has to prove a team, and a private mailbox belongs to
+none. An email from the Clients Outbox reports on its own row there and rings
+nothing.
 
 A program reads the same with `nessie_mail_send_status`
 ([mcp.md](mcp.md#sending-and-replying)).

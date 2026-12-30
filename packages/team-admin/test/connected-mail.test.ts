@@ -216,7 +216,7 @@ test('silence after the message was handed over is delivery_unknown, and the sam
   const firstMessageId = attempt.row()?.messageId
   await assert.rejects(attempt.send, refusedWith('DELIVERY_UNKNOWN'))
   assert.equal(attempt.row()?.state, 'delivery_unknown')
-  assert.equal(attempt.row()?.failureReason, undefined, 'nothing is claimed to be known')
+  assert.equal(attempt.row()?.failureReason, null, 'nothing is claimed to be known')
   assert.match(String(firstMessageId), /^nessie-[0-9a-f-]+@example\.test$/)
   assert.equal(attempt.sends.length, 2, 'the replay sees the same durable action before refusing')
   assert.equal(attempt.row()?.messageId, firstMessageId)
@@ -372,6 +372,7 @@ test('an invalid SMTP recipient is refused before credentials or a transport dia
 test('a stale SMTP dispatch becomes terminal delivery_unknown', async () => {
   const updates: unknown[] = []
   const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     mailboxSendAction: {
       findMany: async () => [{
         connectionId: CONNECTION_ID, id: '44444444-4444-4444-8444-444444444444',
