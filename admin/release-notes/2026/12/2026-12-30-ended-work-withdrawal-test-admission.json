@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Pass localFixtureAdmission in ended-work kickoff withdrawal DB test",
+  "changes": [
+    "Pass localFixtureAdmission(prisma) to sweepDueAgentReminders in worker/test/db/ticket-work-idle-review-reminders.test.ts so the ended-work kickoff withdrawal test added in #2178 fires due reminders on Postgres."
+  ]
+}
