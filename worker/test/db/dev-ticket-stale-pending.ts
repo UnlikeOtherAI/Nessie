@@ -64,6 +64,10 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     // Mid-run approval on active run2 alongside the stale run1 question: stays waiting with owner notice,
     // then once resolved in T3 the fenced poller closes the protected: row and returns link to working/null
     // so run2 is not wedged and still wakes cleanly upon completion.
+    await f.prisma.approvalRequest.updateMany({
+      where: { agentId: seed.agentId, status: 'pending' },
+      data: { status: 'expired' },
+    })
     const approvalItemId = 'approval-' + randomUUID()
     f.remote.protectedType = 'approval_request'
     f.remote.protectedItem = approvalItemId
@@ -71,7 +75,7 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     await f.check()
     const linkDuringApproval = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
     assert.equal(linkDuringApproval.state, 'waiting')
-    assert.equal(linkDuringApproval.waitingKind, 'pending')
+    assert.equal(linkDuringApproval.waitingKind, 'approval')
     const protectedOpen = (await f.query()).find(row => row.key === 'protected:' + approvalItemId)
     assert.equal(protectedOpen?.status, 'human')
     assert.equal(await f.wakes(), wakesBeforeMidRunApproval + 1)
