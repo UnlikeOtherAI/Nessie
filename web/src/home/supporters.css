@@ -16,9 +16,10 @@
 }
 
 .n-supporters-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 32px 24px;
+  justify-content: center;
   margin: 36px 0 0;
   padding: 0;
   list-style: none;
@@ -26,6 +27,7 @@
 
 .n-supporters-row li {
   display: flex;
+  flex: 0 0 min(200px, calc(50% - 12px));
   flex-direction: column;
   gap: 14px;
   align-items: center;
@@ -47,7 +49,7 @@
 
 /* Marks drawn with air around them, or with a tall symbol, sized to match. */
 .n-supporter-sentry {
-  height: 44px;
+  height: 34px;
 }
 
 .n-supporter-mixpanel {
@@ -68,16 +70,4 @@
   font-size: 12px;
   line-height: 1.4;
   text-wrap: balance;
-}
-
-@media (max-width: 860px) {
-  .n-supporters-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 520px) {
-  .n-supporters-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
