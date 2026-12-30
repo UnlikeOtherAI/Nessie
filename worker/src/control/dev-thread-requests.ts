@@ -1,5 +1,6 @@
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
+import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
 import { coordinationSession, endChildNotices, ensureQuestionQueue,
   protectedRequests, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
@@ -232,8 +233,13 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if ((awaiting || childApproval) && writer && !coordinated) {
     coordinated = await ensureQuestionQueue(db, writer, link, routes)
   }
+  const stalePendingIds = !unresolved && writer && !queued && !awaiting
+    ? await readProvenStalePendingIds(db, client, writer, thread, page.items)
+    : null
+  const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
+  const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
   const { snapshot, groupState, requestIds } = observeDevThread(link, writer
-    ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
+    ? { ...effectivePage, items: effectivePage.items.filter(item => item.runId === writer.lastRunId) } : effectivePage)
   const protectedKeys: string[] = []
   let deliveryPending = false
   // Deliver the owner's private notice before a concurrent free-text question can
@@ -282,9 +288,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   // A completed turn can leave a monitor running for hours. It keeps the
   // writer busy for every action, but need not hide an earlier delegation
   // with its own visible origin. Never read the monitor or the review.
-  const monitoring = thread.status === 'completed' && thread.monitorsOnly === true
-    && !thread.activeRunId && !thread.pendingRequestCount && !thread.blockedOnThreadWait
-  const canScanHistory = page.latestTurnVisible || (!closed && (!t3TurnBusy(thread) || monitoring))
+  const monitoring = effectiveThread.status === 'completed' && effectiveThread.monitorsOnly === true
+    && !effectiveThread.activeRunId && !effectiveThread.pendingRequestCount && !effectiveThread.blockedOnThreadWait
+  const canScanHistory = page.latestTurnVisible || (!closed && (!t3TurnBusy(effectiveThread) || monitoring))
   const history = writer && !unresolved && !queued && !link.requestHintAt && !awaiting && !childApproval
     && !raw.hasMore && link.pollPosition !== null
     && (canScanHistory || (!closed && coordinated?.kind !== 'session' && !!thread.activeRunId))
@@ -298,7 +304,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : null
   // A completed parent can still have children doing real work. Only the
   // current writer's final receipt (or explicit closure) ends supervision.
-  const finished = !unresolved && !raw.hasMore && writer?.lastRunId && !t3TurnBusy(thread)
+  const finished = !unresolved && !raw.hasMore && writer?.lastRunId && !t3TurnBusy(effectiveThread)
     ? page.recentRuns?.find(r => r.runId === writer.lastRunId
       && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status))?.status
         ?? (closed ? 'closed' : undefined)
@@ -314,6 +320,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
+    if (stalePendingIds && writer && !await areProvenStaleQuestions(tx, writer, stalePendingIds)) return
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: historyOnly ? {
       lastCheckedAt: snapshot.lastCheckedAt, updatedAt: link.updatedAt,
     } : {
@@ -329,7 +336,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
     const observed = !unresolved && active && writer
-      ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
+      ? await recordCoordinationObservations(tx, writer, active, effectivePage, pending, finished)
       : requestIds
     observed.push(...approvalKeys, ...protectedKeys)
     const quiet = !unresolved && !queued && !completedPrior && writer

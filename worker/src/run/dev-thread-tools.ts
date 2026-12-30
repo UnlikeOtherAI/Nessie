@@ -1,4 +1,5 @@
 import { coordinationSession, stopCoordination } from './dev-ticket-coordination.js'
+import { clearProvenStalePending, clearProvenStalePendingPage } from './dev-ticket-stale-pending.js'
 import { outgoingTicketLineage, specialistSourceIds } from './dev-ticket-audience.js'
 import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
@@ -270,7 +271,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (!writer) throw new Error('No writer reservation for this session.')
       await admission()
       const page = await confirmWorkspace()
-      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
+      const effective = await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
+      if (effective.activeRunId === undefined || t3TurnBusy(effective)) {
+        throw new Error('Wait for the writer to finish.')
+      }
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
         revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined,
         mayGroupDevThreads(ctx.resolvedBuiltinToolIds), ctx)
@@ -299,9 +303,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         // just pinned this exact path with the current session and run.
         const confirmed = { ...writer, worktree: writer.worktree ?? page.thread.worktreePath ?? null }
         return recordTicketMerge(ctx, confirmed, link, merged.data, readRoutes,
-          () => client.read(link.threadId!, { limit: 1 }, 50), revalidate, host)
+          async () => clearProvenStalePendingPage(prisma, client, confirmed,
+            await client.read(link.threadId!, { limit: 1 }, 50)), revalidate, host)
       }
-      const working = page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r =>
+      const effective = await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
+      const working = effective.activeRunId === undefined || t3TurnBusy(effective) || !page.recentRuns?.some(r =>
         r.startedAt && r.runId === writer.lastRunId && r.status === 'completed')
       return publishTicket(prisma, writer, link, input, readRoutes, async () => {
         await revalidate()

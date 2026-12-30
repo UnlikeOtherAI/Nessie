@@ -15,6 +15,7 @@ import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import { registerCancelledQueueTests } from './dev-ticket-cancelled-queue.js'
 import { registerReviewerApprovalTests } from './dev-ticket-reviewer-approvals.js'
+import { registerStalePendingTests } from './dev-ticket-stale-pending.js'
 import { registerTicketRepairTests } from './dev-ticket-review-regressions.js'
 import { fixtureStart } from './dev-ticket-writer.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
@@ -470,4 +471,5 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
     assert.equal(f.messages.size, 1)
   })
   registerTicketRepairTests(fixture)
+  registerStalePendingTests(fixture)
 }

@@ -12,6 +12,7 @@ import {
   type Choice, type TicketWorkspace, type WorkspaceReader,
 } from './dev-ticket-workspace.js'
 import { currentWriter, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
+import { clearProvenStalePending } from './dev-ticket-stale-pending.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
@@ -150,7 +151,8 @@ export async function configureTicketThread(
     || (writer.worktree && writer.worktree !== page.thread.worktreePath)) {
     throw new Error('T3 writer workspace is not confirmed.')
   }
-  if (t3TurnBusy(page.thread)) {
+  const effective = await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
+  if (t3TurnBusy(effective)) {
     throw new Error('Wait for the current T3 turn to finish before changing the provider or model.')
   }
   const route = await currentWriter(prisma, writer, link, readRoutes)

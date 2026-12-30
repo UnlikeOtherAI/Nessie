@@ -8,6 +8,7 @@ import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { DevThreadLink, PrismaClient, Prisma } from '@prisma/client'
 import { currentWorkspace, currentWriter, endedWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
+import { clearProvenStalePendingPage } from '../run/dev-ticket-stale-pending.js'
 import type { RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
 import { writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import { deliveryReceipt, wakeTicketNow } from '../run/ticket-work-delivery.js'
@@ -103,7 +104,8 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
       await endedWriter(tx, writer, link)
       await currentWorkspace(tx, writer, link, routes)
     } else await currentWriter(tx, writer, link, routes, true)
-    const read = () => client.read(threadId, { limit: 1 }, 50, 4000)
+    const read = async () => clearProvenStalePendingPage(tx, client, writer,
+      await client.read(threadId, { limit: 1 }, 50, 4000))
     const page = await read()
     const { thread } = page
     if (pendingRun(page) || thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)

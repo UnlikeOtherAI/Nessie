@@ -5,6 +5,7 @@ import { DevT3Error, DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-thread-send-receipt.js'
 import { coordinationSession } from '../run/dev-ticket-coordination.js'
+import { clearProvenStalePendingPage } from '../run/dev-ticket-stale-pending.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { projectTurn } from '../run/dev-ticket-follow.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
@@ -301,17 +302,18 @@ async function threadReadiness(
     Object.assign(live.writer, synced.writer)
     Object.assign(link, synced.link)
   }
-  const { thread } = page
+  const normalized = await clearProvenStalePendingPage(deps.db, client, writer, page)
+  const { thread } = normalized
   if (thread.projectId !== writer.intent.t3ProjectId || thread.worktreePath !== writer.worktree
     || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
     || thread.model !== writer.intent.choice.model
     || thread.movedTo || thread.archived || thread.settled) return 'terminal'
-  const candidateTail = idleBehindCancelledQueue(writer, page)
+  const candidateTail = idleBehindCancelledQueue(writer, normalized)
   const cancelledTail = candidateTail && (await coordinationSession(deps.db, writer))?.kind !== 'session'
     ? candidateTail : null
   // A held queue entry or silent background turn may exist only in recentRuns.
   if (thread.pendingRequestCount || thread.activeRunId
-    || (!cancelledTail && (pendingRun(page) || thread.latestRunId !== writer.lastRunId))
+    || (!cancelledTail && (pendingRun(normalized) || thread.latestRunId !== writer.lastRunId))
     || thread.readOnly || thread.snoozed) return 'blocked'
   if (cancelledTail ? cancelledTail.status === 'completed'
     : thread.status === 'completed' || thread.status === 'idle') return 'ready'
