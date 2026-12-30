@@ -43,13 +43,14 @@ export async function runBlockedIdleReminderTests(
   await prisma.$executeRaw`
     INSERT INTO dev_ticket_writers (
       id, task_id, work_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, request_key, intent, branch, worktree,
-      pr_number, session_id, last_run_id, feedback_state, created_at
+      assignment_revision, generation, source, request_key, intent, canonical_repository,
+      branch, worktree, pr_number, session_id, last_run_id, feedback_state, created_at
     ) VALUES (
       ${writerId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
       ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
-      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'feat/blocked', '/tmp/wt',
-      55, 't3-blocked', 'run-1', ${JSON.stringify(cleanFeedback)}::jsonb, ${new Date(now.getTime() - 60_000)}
+      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'acme/app',
+      'feat/blocked', '/tmp/wt', 55, 't3-blocked', 'run-1',
+      ${JSON.stringify(cleanFeedback)}::jsonb, ${new Date(now.getTime() - 60_000)}
     )`
   await prisma.devThreadLink.create({
     data: {
