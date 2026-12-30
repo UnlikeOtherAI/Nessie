@@ -11,9 +11,13 @@ type Db = PrismaClient | Prisma.TransactionClient
 
 export type MailDeliveryNews = Pick<MailDeliveryAlertMetadata, 'outcome' | 'recipient' | 'reason'>
 
+export type MailDeliveryAction = {
+  id: string; organizationId: string; ownerUserId: string; connectionId: string; clientRequestId: string
+}
+
 export const ringMailDelivery = async (
   db: Db,
-  action: { id: string; organizationId: string; ownerUserId: string; connectionId: string; clientRequestId: string },
+  action: MailDeliveryAction,
   news: readonly MailDeliveryNews[],
 ): Promise<void> => {
   if (news.length === 0 || await db.outboxItem.count({ where: { sendKey: action.clientRequestId } })) return

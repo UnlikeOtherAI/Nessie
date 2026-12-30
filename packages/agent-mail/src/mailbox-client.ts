@@ -194,7 +194,7 @@ export const summarize = (uid: number, parsed: Awaited<ReturnType<typeof parseIn
   uid,
 })
 
-export type MailboxClientOptions = DialOptions & Pick<SmtpDeliveryOptions, 'onAccepted'> & {
+export type MailboxClientOptions = DialOptions & SmtpDeliveryOptions & {
   maxBufferBytes?: number
   /** Server secret used to authenticate opaque list-issued thread tokens. */
   threadTokenSecret?: string
@@ -356,7 +356,7 @@ export const sendFromMailbox = async (
       from: endpoints.address,
       mime,
       recipients: [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])],
-    }, { onAccepted: options.onAccepted })
+    }, { bodyAnswerTimeoutMs: options.bodyAnswerTimeoutMs, onAccepted: options.onAccepted })
   } finally {
     closeSmtpSession(session)
   }

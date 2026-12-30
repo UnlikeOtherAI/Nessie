@@ -1,4 +1,4 @@
-import type { MailboxSendAction, PrismaClient } from '@prisma/client'
+import type { MailboxSendAction, Prisma, PrismaClient } from '@prisma/client'
 import { MailBounceSchema, MailDeliveryReasonSchema, type MailBounce, type MailDelivery } from '@nessie/schemas'
 
 import { ConnectedMailError, mailboxInReach, type Actor } from './connected-mail-core.js'
@@ -20,21 +20,27 @@ const FOLLOW_UPS = [
   DAY, 2 * DAY, 3 * DAY, 5 * DAY, 6 * DAY,
 ]
 const WATCHED_FOR = FOLLOW_UPS.at(-1)!
+/** A last look that could not read the mailbox proves nothing, so it is repeated this long. */
+const LAST_LOOK_REPEATED_FOR = DAY
 
 /** The next look, or null when there is none left. */
-export const nextMailboxFollowUp = (sentAt: Date, now: Date): Date | null => {
+export const nextMailboxFollowUp = (sentAt: Date, now: Date, { looked } = { looked: true }): Date | null => {
   const elapsed = now.getTime() - sentAt.getTime()
   const next = FOLLOW_UPS.find((offset) => offset > elapsed)
-  return next === undefined ? null : new Date(sentAt.getTime() + next)
+  if (next !== undefined) return new Date(sentAt.getTime() + next)
+  return looked || elapsed >= WATCHED_FOR + LAST_LOOK_REPEATED_FOR ? null : new Date(now.getTime() + HOUR)
 }
 
-export const mailBouncesOf = (stored: unknown): MailBounce[] => {
-  const parsed = MailBounceSchema.array().safeParse(stored)
-  return parsed.success ? parsed.data : []
-}
+/** Each entry on its own, so one that cannot be read hides none of the others. */
+export const mailBouncesOf = (stored: unknown): MailBounce[] =>
+  (Array.isArray(stored) ? stored : []).flatMap((entry) => MailBounceSchema.safeParse(entry).data ?? [])
 
-type DeliveryRow = Pick<MailboxSendAction, 'state' | 'sendAfter' | 'sentAt' | 'failureReason' | 'failureDetail'
-  | 'bounces' | 'followUpAt' | 'followedUpAt'>
+const DELIVERY = {
+  state: true, sendAfter: true, sentAt: true, failureReason: true, failureDetail: true,
+  bounces: true, followUpAt: true, followedUpAt: true,
+} as const satisfies Prisma.MailboxSendActionSelect
+
+type DeliveryRow = Prisma.MailboxSendActionGetPayload<{ select: typeof DELIVERY }>
 
 const STATES = {
   ready: 'not_sent', held: 'held', dispatching: 'sending', sent: 'sent',
@@ -53,7 +59,8 @@ export const mailboxDeliveryOf = (row: DeliveryRow): MailDelivery => {
     bounces,
     sendAfter: row.state === 'held' ? row.sendAfter?.toISOString() ?? null : null,
     sentAt: row.sentAt?.toISOString() ?? null,
-    watchedUntil: watched && row.sentAt ? new Date(row.sentAt.getTime() + WATCHED_FOR).toISOString() : null,
+    watchedUntil: watched && row.sentAt
+      ? new Date(Math.max(row.sentAt.getTime() + WATCHED_FOR, row.followUpAt?.getTime() ?? 0)).toISOString() : null,
   }
 }
 
@@ -69,7 +76,7 @@ export const readMailboxDelivery = async (
   const row = await prisma.mailboxSendAction.findFirst({ where: {
     connectionId, organizationId: actor.organizationId, ownerUserId: actor.userId,
     ...('actionId' in email ? { id: email.actionId } : { clientRequestId: email.clientRequestId }),
-  } })
+  }, select: { id: true, ...DELIVERY } })
   if (!row) throw new ConnectedMailError('NOT_FOUND')
   return { actionId: row.id, delivery: mailboxDeliveryOf(row) }
 }

@@ -31,7 +31,8 @@ import { loadSignatureInlineImages } from './email-signature-inline-images.js'
 import { ringMailDelivery } from './mail-delivery-alerts.js'
 import { holdMailboxSend } from './mailbox-held-sends.js'
 import { requireCommsDispatchClaim, type MailboxSendActionInput } from './mailbox-send-claim.js'
-import { NO_FAILURE, transmitClaimedMailboxSend } from './mailbox-send-transport.js'
+import { NO_FAILURE } from './mailbox-send-settlement.js'
+import { attemptMailboxSend } from './mailbox-send-transport.js'
 import { requireDeliverableRecipients } from './recipient-domains.js'
 import { signRichMail } from './rich-mail-body.js'
 
@@ -186,6 +187,9 @@ export const dispatchMailboxSendAction = async (
       contentFingerprint: fingerprint, messageId,
     },
     update: {},
+    // Never the sealed messages: either may be as large as the email with its files.
+    select: { id: true, clientRequestId: true, connectionId: true, contentFingerprint: true, messageId: true,
+      organizationId: true, ownerUserId: true, sendAfter: true, sourceRevision: true, state: true },
   })
   if (action.ownerUserId !== input.ownerUserId) throw new ConnectedMailError('NOT_FOUND')
   if (action.state === 'delivery_unknown') {
@@ -233,7 +237,7 @@ export const dispatchMailboxSendAction = async (
   } catch (error) {
     if (error instanceof MailboxCredentialMissingError) {
       await prisma.mailboxSendAction.updateMany({
-        where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
+        where: { id: action.id, state: 'dispatching', claimedAt }, data: { state: 'ready', claimedAt: null },
       }).catch(reportSmtpSettlementFailure)
       await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -254,17 +258,18 @@ export const dispatchMailboxSendAction = async (
     })
   } catch (error) {
     await prisma.mailboxSendAction.updateMany({
-      where: { id: action.id, state: 'dispatching' },
+      where: { id: action.id, state: 'dispatching', claimedAt },
       data: { state: 'ready', claimedAt: null },
     }).catch(reportSmtpSettlementFailure)
     throw error
   }
-  await transmitClaimedMailboxSend(prisma, {
+  const attempt = await attemptMailboxSend(prisma, {
     action, claimedAt, connection: input.connection, endpoints, mail, html: input.html, inlineImages,
     attachments: input.attachments, listUnsubscribe: input.listUnsubscribe,
     autoSubmitted: input.automaticReply === true || input.commsDispatch?.author?.kind === 'agent',
     retainAcceptance: input.retainAcceptance,
   }, deps)
+  if (attempt.state !== 'sent') throw attempt.error
   return { status: 'sent', actionId: action.id, messageId: action.messageId }
 }
 

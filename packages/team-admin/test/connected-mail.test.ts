@@ -163,6 +163,19 @@ const smtpAttempt = (sendMailbox: () => Promise<void>) => {
     address: 'owner@example.test', imapHost: '127.0.0.1', imapPort: 1, imapSecurity: 'tls',
     smtpHost: '127.0.0.1', smtpPort: 1, smtpSecurity: 'tls', username: 'owner@example.test',
   }
+  const mailboxSendAction = {
+    upsert: async ({ create }: { create: Record<string, unknown> }) => {
+      sends.push(create)
+      action ??= { ...create, state: 'ready' }
+      return action
+    },
+    updateMany: async ({ where, data }: { where: { state?: string }; data: Record<string, unknown> }) => {
+      if (action?.state !== where.state) return { count: 0 }
+      action = { ...action, ...data }
+      return { count: 1 }
+    },
+    update: async () => action,
+  }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
@@ -178,24 +191,13 @@ const smtpAttempt = (sendMailbox: () => Promise<void>) => {
         })
         return { id: connection.id }
       } },
+      mailboxSendAction,
     }),
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
       findUnique: async () => ({ secretCiphertext: sealSecret('test-secret', 'password', 'mailbox.credential') }),
     },
-    mailboxSendAction: {
-      upsert: async ({ create }: { create: Record<string, unknown> }) => {
-        sends.push(create)
-        action ??= { ...create, state: 'ready' }
-        return action
-      },
-      updateMany: async ({ where, data }: { where: { state?: string }; data: Record<string, unknown> }) => {
-        if (action?.state !== where.state) return { count: 0 }
-        action = { ...action, ...data }
-        return { count: 1 }
-      },
-      update: async () => action,
-    },
+    mailboxSendAction,
   } as unknown as PrismaClient
   const send = () => sendConnectedMailboxMail(
     prisma, { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }, CONNECTION_ID, {

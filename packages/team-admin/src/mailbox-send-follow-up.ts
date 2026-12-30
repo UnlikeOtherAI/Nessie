@@ -1,6 +1,6 @@
-import { Prisma, type MailboxSendAction, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  fileSentCopy, normalizeMessageId, readReturnedMail, withImap,
+  fileSentCopy, ImapError, normalizeMessageId, readReturnedMail, withImap,
   type ImapSession, type MailboxEndpoints, type ReturnedMail,
 } from '@nessie/agent-mail'
 import { openSecret, sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
@@ -24,6 +24,7 @@ const COPY_KEPT_MS = 24 * 60 * 60 * 1000
 const MAILBOXES_PER_SWEEP = 10
 const EMAILS_PER_MAILBOX = 50
 const MAX_BOUNCES = 100
+const COPIES_IN_MEMORY = 2
 /** One email to many dead addresses is one piece of news, not a hundred. */
 const MAX_ALERTS = 5
 
@@ -49,14 +50,24 @@ const dialMailbox = (endpoints: MailboxEndpoints, work: (session: ImapSession) =
     ...mailboxDialOptions(), externalReader: true, signal: AbortSignal.timeout(SESSION_MS),
   }, work)
 
+/** What a follow-up needs of an email. Its sealed copy may be as large as the email, so it is read when it is filed. */
+const FOLLOWED = {
+  id: true, organizationId: true, ownerUserId: true, connectionId: true, clientRequestId: true, sourceRevision: true,
+  messageId: true, sentAt: true, bouncedAt: true, followUpAt: true,
+} as const satisfies Prisma.MailboxSendActionSelect
+
+type FollowedEmail = Prisma.MailboxSendActionGetPayload<{ select: typeof FOLLOWED }>
+type WatchedEmail = FollowedEmail & { sentAt: Date }
+
 /** Take what is due. The date read is part of the condition, so one worker gets each email. */
 const claimDue = async (
   prisma: PrismaClient, connectionId: string, now: Date, lease: Date,
-): Promise<MailboxSendAction[]> => {
+): Promise<FollowedEmail[]> => {
   const due = await prisma.mailboxSendAction.findMany({
     where: { connectionId, followUpAt: { lte: now } }, orderBy: { followUpAt: 'asc' }, take: EMAILS_PER_MAILBOX,
+    select: FOLLOWED,
   })
-  const claimed: MailboxSendAction[] = []
+  const claimed: FollowedEmail[] = []
   for (const row of due) {
     const taken = await prisma.mailboxSendAction.updateMany({
       where: { id: row.id, followUpAt: row.followUpAt }, data: { followUpAt: lease, followedUpAt: now },
@@ -66,14 +77,14 @@ const claimDue = async (
   return claimed
 }
 
-/** The mailbox this email left from, still in the hands it was sent by. */
-const stillTheirs = (row: MailboxSendAction, connection: MailboxConnectionRow): boolean =>
-  connection.ownerUserId === null
+/** The mailbox this email left from, still in the hands it was sent by and not turned off by them. */
+const stillWatched = (row: FollowedEmail, connection: MailboxConnectionRow): row is WatchedEmail =>
+  row.sentAt !== null && connection.status !== 'disabled' && (connection.ownerUserId === null
     ? row.sourceRevision === null
-    : connection.ownerUserId === row.ownerUserId && connection.ownershipRevision === row.sourceRevision
+    : connection.ownerUserId === row.ownerUserId && connection.ownershipRevision === row.sourceRevision)
 
 const settle = async (
-  prisma: PrismaClient, row: MailboxSendAction, returned: readonly ReturnedMail[], now: Date, lease: Date,
+  prisma: PrismaClient, row: WatchedEmail, returned: readonly ReturnedMail[], next: Date | null, now: Date, lease: Date,
 ): Promise<boolean> => prisma.$transaction(async (tx) => {
   await tx.$queryRaw`SELECT id FROM mailbox_send_actions WHERE id = ${row.id}::uuid FOR UPDATE`
   const current = await tx.mailboxSendAction.findUniqueOrThrow({ where: { id: row.id }, select: { bounces: true } })
@@ -86,28 +97,68 @@ const settle = async (
       reportedAt: item.reportedAt.toISOString() })
   }
   if (fresh.length > 0) {
-    await tx.mailboxSendAction.update({ where: { id: row.id }, data: {
+    await tx.mailboxSendAction.update({ where: { id: row.id }, select: { id: true }, data: {
       bounces: [...known, ...fresh] as Prisma.InputJsonValue, bouncedAt: row.bouncedAt ?? now,
     } })
     await ringMailDelivery(tx, row, fresh.slice(0, Math.max(0, MAX_ALERTS - known.length))
       .map((bounce) => ({ outcome: 'bounced', recipient: bounce.address, reason: bounce.reason })))
   }
   // New mail may have brought the next look forward meanwhile; that one stands.
-  await tx.mailboxSendAction.updateMany({
-    where: { id: row.id, followUpAt: lease }, data: { followUpAt: nextMailboxFollowUp(row.sentAt ?? now, now) },
-  })
+  await tx.mailboxSendAction.updateMany({ where: { id: row.id, followUpAt: lease }, data: { followUpAt: next } })
   return fresh.length > 0
 })
 
-const fileCopy = async (
-  prisma: PrismaClient, session: FollowUpSession, row: MailboxSendAction, imapHost: string, deps: MailboxFollowUpDeps,
-): Promise<void> => {
-  if (!row.sentCopyCiphertext || !row.sentAt) return
-  await fileSentCopy(session, {
-    imapHost, messageId: row.messageId, sentAt: row.sentAt,
-    mime: openSecret(deps.encryptionSecret, row.sentCopyCiphertext, copyPurpose(row.id)),
+let copiesInMemory = 0
+const waitingCopies: (() => void)[] = []
+
+/** A copy may be as large as an email with all its files, so only a few are opened at a time. */
+const withCopyInMemory = async <T>(work: () => Promise<T>): Promise<T> => {
+  if (copiesInMemory >= COPIES_IN_MEMORY) await new Promise<void>((resolve) => { waitingCopies.push(resolve) })
+  else copiesInMemory += 1
+  try {
+    return await work()
+  } finally {
+    // Its place goes straight to the next in line, so nobody arriving now can take it as well.
+    const next = waitingCopies.shift()
+    if (next) next()
+    else copiesInMemory -= 1
+  }
+}
+
+const fileCopy = (
+  prisma: PrismaClient, session: FollowUpSession, row: WatchedEmail, connection: MailboxConnectionRow,
+  deps: MailboxFollowUpDeps,
+): Promise<void> => withCopyInMemory(async () => {
+  const { sentCopyCiphertext } = await prisma.mailboxSendAction.findUniqueOrThrow({
+    where: { id: row.id }, select: { sentCopyCiphertext: true },
   })
-  await prisma.mailboxSendAction.update({ where: { id: row.id }, data: { sentCopyCiphertext: null } })
+  if (!sentCopyCiphertext) return
+  await fileSentCopy(session, {
+    imapHost: connection.imapHost, smtpHost: connection.smtpHost, messageId: row.messageId, sentAt: row.sentAt,
+    mime: openSecret(deps.encryptionSecret, sentCopyCiphertext, copyPurpose(row.id)),
+  })
+  await prisma.mailboxSendAction.update({
+    where: { id: row.id }, data: { sentCopyCiphertext: null }, select: { id: true },
+  })
+})
+
+const fileOwedCopies = async (
+  prisma: PrismaClient, session: FollowUpSession, watched: readonly WatchedEmail[], connection: MailboxConnectionRow,
+  deps: MailboxFollowUpDeps,
+): Promise<void> => {
+  const owed = new Set((await prisma.mailboxSendAction.findMany({
+    where: { id: { in: watched.map(({ id }) => id) }, sentCopyCiphertext: { not: null } }, select: { id: true },
+  })).map(({ id }) => id))
+  for (const row of watched.filter(({ id }) => owed.has(id))) {
+    try {
+      await fileCopy(prisma, session, row, connection, deps)
+    } catch (error) {
+      // The next look tries again. Nothing about the mailbox or the email is logged.
+      console.error('[mailbox-send-follow-up] a Sent copy could not be filed')
+      // A server that says no may still take the next one; a lost connection takes none.
+      if (!(error instanceof ImapError)) return
+    }
+  }
 }
 
 const followUpMailbox = async (
@@ -118,29 +169,29 @@ const followUpMailbox = async (
   const rows = await claimDue(prisma, connectionId, now, lease)
   const connection = await prisma.mailboxConnection.findUnique({ where: { id: connectionId } })
   if (!connection || rows.length === 0) return []
-  const ended = rows.filter((row) => row.sentAt === null || !stillTheirs(row, connection))
+  const watched = rows.filter((row) => stillWatched(row, connection))
+  const ended = rows.filter((row) => !stillWatched(row, connection))
   if (ended.length > 0) {
     await prisma.mailboxSendAction.updateMany({ where: { id: { in: ended.map(({ id }) => id) } },
       data: { followUpAt: null, sentCopyCiphertext: null } })
   }
-  const watched = rows.filter((row) => !ended.includes(row))
   let returned: ReturnedMail[] = []
+  let looked = false
   try {
     if (watched.length > 0 && connection.status === 'active' && (await deps.authorize?.(connection) ?? true)) {
       const endpoints = await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret)
       await (deps.openMailbox ?? dialMailbox)(endpoints, async (session) => {
-        for (const row of watched) {
-          try {
-            await fileCopy(prisma, session, row, connection.imapHost, deps)
-          } catch {
-            // The next look tries again. Nothing about the mailbox or the email is logged.
-            console.error('[mailbox-send-follow-up] a Sent copy could not be filed')
-          }
+        // First what came back: a large copy may use up the session, and only it can wait.
+        try {
+          returned = await readReturnedMail(session, {
+            messageIds: new Set(watched.flatMap((row) => normalizeMessageId(row.messageId) ?? [])),
+            since: new Date(Math.min(...watched.map((row) => row.sentAt.getTime()))),
+          })
+          looked = true
+        } catch {
+          console.error('[mailbox-send-follow-up] a mailbox could not be searched for returned mail')
         }
-        returned = await readReturnedMail(session, {
-          messageIds: new Set(watched.flatMap((row) => normalizeMessageId(row.messageId) ?? [])),
-          since: new Date(Math.min(...watched.map((row) => row.sentAt!.getTime()))),
-        })
+        await fileOwedCopies(prisma, session, watched, connection, deps)
       })
     }
   } catch {
@@ -149,13 +200,15 @@ const followUpMailbox = async (
   const bounced: string[] = []
   for (const row of watched) {
     const own = returned.filter((item) => item.messageId === normalizeMessageId(row.messageId))
-    if (await settle(prisma, row, own, now, lease)) bounced.push(row.id)
+    const next = nextMailboxFollowUp(row.sentAt, now, { looked })
+    if (await settle(prisma, row, own, next, now, lease)) bounced.push(row.id)
   }
-  const copiesGivenUp = watched.filter((row) => row.sentCopyCiphertext !== null
-    && now.getTime() - row.sentAt!.getTime() >= COPY_KEPT_MS)
+  const copiesGivenUp = watched.filter((row) => now.getTime() - row.sentAt.getTime() >= COPY_KEPT_MS)
   if (copiesGivenUp.length > 0) {
-    await prisma.mailboxSendAction.updateMany({ where: { id: { in: copiesGivenUp.map(({ id }) => id) } },
-      data: { sentCopyCiphertext: null } })
+    await prisma.mailboxSendAction.updateMany({
+      where: { id: { in: copiesGivenUp.map(({ id }) => id) }, sentCopyCiphertext: { not: null } },
+      data: { sentCopyCiphertext: null },
+    })
   }
   return bounced
 }

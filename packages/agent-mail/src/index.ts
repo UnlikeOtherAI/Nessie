@@ -117,6 +117,7 @@ export type { MailboxUidRange } from './mailbox-mail-window.js'
 
 export {
   SmtpError,
+  answeredNo,
   closeSmtpSession,
   deliverOverSmtp,
   openSmtpSession,
