@@ -105,6 +105,23 @@ export async function runBlockedIdleReminderTests(
       WHERE id = ${writerId}::uuid`
   }
 
+  // Mismatched open work.pullRequestUrl with null lastChecks tightens even when an unreleased writer has a clean PR.
+  await armLong()
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { pullRequestUrl: 'https://github.com/acme/app/pull/99', lastPrState: 'OPEN', lastChecks: Prisma.DbNull },
+  })
+  await assertTightened('mismatched open work PR with null checks')
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { pullRequestUrl: 'https://github.com/acme/app/pull/55' },
+  })
+  await armLong()
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { pullRequestUrl: null, lastPrState: null },
+  })
+
   // Recorded failing or pending lastChecks tighten via sweep.
   for (const checks of [{ passed: 2, failed: 1, pending: 0 }, { passed: 2, failed: 0, pending: 1 }]) {
     await armLong()
@@ -180,12 +197,12 @@ export async function runBlockedIdleReminderTests(
   })
   await prisma.devRunUsage.create({
     data: { taskId: task.id, runId: 'rev-a-run-1', usageThreadId: revA.id, ordinal: 1,
-      status: 'completed', attempts: 1, models: [], coverage: 'measured', observedAt: now },
+      status: 'completed', attempts: 1, models: [], coverage: 'complete', observedAt: now },
   })
   await assertTightened('second pending reviewer not hidden by first usage or unit evidence')
   await prisma.devRunUsage.create({
     data: { taskId: task.id, runId: 'rev-b-run-1', usageThreadId: revB.id, ordinal: 1,
-      status: 'completed', attempts: 1, models: [], coverage: 'measured', observedAt: now },
+      status: 'completed', attempts: 1, models: [], coverage: 'complete', observedAt: now },
   })
   await armLong()
   await prisma.devUsageThread.deleteMany({ where: { id: { in: [revA.id, revB.id] } } })
