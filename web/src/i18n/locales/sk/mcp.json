@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Pripojené poštové schránky: hľadanie, čítanie, triedenie, koncepty, odoslanie s možnosťou vrátenia a zaradenie pošty do Nessie. Priložte miestne súbory alebo dokumenty, ktoré môžete v tomto tíme čítať. Cez IMAP odošlite správu priamo bez uloženia konceptu. Súbory do 10 MiB nahrajte priamo do sekcií Klienti a Dokumenty."
+          "covers": "Pripojené poštové schránky: hľadanie, čítanie, triedenie, koncepty, odoslanie s možnosťou vrátenia, overenie, či bol e-mail odoslaný alebo sa vrátil, a zaradenie pošty do Nessie. Priložte miestne súbory alebo dokumenty, ktoré môžete v tomto tíme čítať. Cez IMAP odošlite správu priamo bez uloženia konceptu. Súbory do 10 MiB nahrajte priamo do sekcií Klienti a Dokumenty."
         },
         "channelsInbox": {
           "title": "Doručená pošta kanálov",

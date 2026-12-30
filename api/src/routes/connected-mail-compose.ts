@@ -10,6 +10,7 @@ import {
   ConnectedMailDraftCreateInputSchema,
   ConnectedMailGmailDraftSendInputSchema,
   ConnectedMailboxSendInputSchema,
+  replyThreadHeaders,
 } from '@nessie/schemas'
 import {
   composeDraftForUser,
@@ -102,8 +103,7 @@ export const registerConnectedMailComposeRoutes = (
               body: body.body,
               cc: body.cc,
               format: body.format,
-              inReplyTo: body.inReplyTo,
-              ...(body.inReplyTo ? { references: [body.inReplyTo] } : {}),
+              ...replyThreadHeaders(body),
               subject: body.subject,
               to: body.to,
             },
@@ -163,8 +163,7 @@ export const registerConnectedMailComposeRoutes = (
               body: body.body,
               cc: body.cc,
               format: body.format,
-              inReplyTo: body.inReplyTo,
-              ...(body.inReplyTo ? { references: [body.inReplyTo] } : {}),
+              ...replyThreadHeaders(body),
               subject: body.subject,
               to: body.to,
             },

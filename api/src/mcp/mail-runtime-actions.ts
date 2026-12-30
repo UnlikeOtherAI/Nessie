@@ -27,6 +27,7 @@ import { storeMessageUpload } from '../services/message-upload.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
 import { readInviteConflicts, type InviteConflict } from '../services/mail-invite-conflicts.js'
 import type { GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
+import { createMailStatusAction } from './mail-runtime-status.js'
 import {
   createMailComposeActions,
   type McpMailComposePayload,
@@ -58,6 +59,7 @@ export const createMailRuntimeActions = (
   resolveUrl: (path: string) => Promise<string | undefined>,
 ) => ({
   ...createMailComposeActions(deps, context, actor, readDeps, resolveUrl),
+  ...createMailStatusAction(deps, actor),
 
   folders: (account: GrantedMailbox, signal: AbortSignal) =>
     listConnectedMailFolders(

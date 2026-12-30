@@ -4,6 +4,8 @@ import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 import type { ConnectedMailConversation } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { mailReplyAddress } from './mail-reply.js'
+
 export class MailReadBusy extends Error {}
 
 const cursorEnvelope = z.object({
@@ -78,6 +80,8 @@ export type ProjectMailThreadOptions = {
   attachmentBinding?: string
   threadId?: string
   folder?: string
+  /** The mailbox's own address, to name where a reply to each message goes. */
+  ownAddress?: string
 }
 
 /** Allocate the detail budget newest first. Return the selected messages in chronological order. */
@@ -110,6 +114,7 @@ export const projectMailThread = (thread: ConnectedMailConversation, options: Pr
       rfcMessageId: message.messageId ?? null,
       inReplyTo: message.inReplyTo ?? null,
       sender: message.from,
+      ...(options.ownAddress ? { replyTo: mailReplyAddress(message, options.ownAddress) } : {}),
       date: message.receivedAt,
       subject: message.subject,
       body,

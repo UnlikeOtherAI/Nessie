@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Forbundne postkasser: søg, læs, ordn, skriv kladder, send med fortryd og arkiver post i Nessie. Vedhæft lokale filer eller dokumenter, du kan læse i dette team. Med IMAP skal du sende direkte uden en kladde. Upload filer på op til 10 MiB direkte til Kunder og Dokumenter."
+          "covers": "Forbundne postkasser: søg, læs, ordn, skriv kladder, send med fortryd, tjek om en e-mail blev sendt eller kom retur, og arkiver post i Nessie. Vedhæft lokale filer eller dokumenter, du kan læse i dette team. Med IMAP skal du sende direkte uden en kladde. Upload filer på op til 10 MiB direkte til Kunder og Dokumenter."
         },
         "channelsInbox": {
           "title": "Kanalindbakke",

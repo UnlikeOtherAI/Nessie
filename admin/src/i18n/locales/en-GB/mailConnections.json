@@ -289,6 +289,8 @@
     "unknownDelivery": "We could not confirm whether this email was sent. It will not be resent automatically. Check the provider’s Sent mail before composing a new message.",
     "draftConflict": "An earlier version may already be a Gmail draft. Retry the original text to recover it, or explicitly create a new draft before sending these edits.",
     "sendFailed": "Could not send this email.",
+    "notSent": "This email wasn’t sent: {{reason}}. You can change it and send it again.",
+    "domainUnreachable": "{{domains}} can’t receive email. Check the address.",
     "undoFailed": "Could not undo this send.",
     "draftReloadFailed": "Sending was cancelled. Retry to reload your Gmail draft.",
     "gmailDraftLoadFailed": "Could not load this Gmail draft. It may no longer be available.",

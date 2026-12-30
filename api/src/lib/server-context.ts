@@ -40,7 +40,7 @@ import { selectSecretVault } from '../services/secret-vault.js'
 
 export type { AuthenticatedRequestState } from '../services/request-admission.js'
 
-export { createFastifyTrustProxyConfig } from './rate-limit.js'
+export { createFastifyTrustProxyConfig, registerTrustedProxyFacts } from './rate-limit.js'
 export {
   buildStreamCorsHeaders,
   createApiCorsOptions,

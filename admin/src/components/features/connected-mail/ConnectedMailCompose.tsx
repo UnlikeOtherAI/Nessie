@@ -185,6 +185,7 @@ export const ConnectedMailCompose = ({
     replyTo,
     restoredRequestId: restoredId ? localDraft.draft.requestId : undefined,
     sendPending: send.isPending,
+    setError,
     setSent,
   })
 

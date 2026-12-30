@@ -3,6 +3,7 @@ import {
   ConnectedMailForwardedAttachmentSchema,
   ConnectedMailSourceSchema,
   mailReplyRecipients,
+  MailUndeliverableDomainSchema,
   type ConnectedMailForwardedAttachment,
   type ConnectedMailMessage,
   type ConnectedMailSource,
@@ -97,12 +98,22 @@ export const initialMailForwardDraft = (
     subject: /^Fwd:/iu.test(message.subject) ? message.subject : `Fwd: ${message.subject}`,
   }
 }
+const sameMessageId = (left: string, right: string): boolean =>
+  left.replace(/[<>\s]/gu, '').toLowerCase() === right.replace(/[<>\s]/gu, '').toLowerCase()
+
 export const mailComposeReplyHeaders = (
   message?: ConnectedMailMessage, frozen?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>,
-) => ({
-  inReplyTo: frozen?.inReplyTo ?? message?.messageId ?? undefined,
-  providerThreadId: frozen?.threadId ?? message?.threadId,
-})
+): { inReplyTo?: string; providerThreadId?: string; references?: string[] } => {
+  const inReplyTo = frozen?.inReplyTo ?? message?.messageId ?? undefined
+  // The whole chain, spelled as its senders spelled it: other mail systems compare these exactly.
+  const chain = message?.replyReferences ?? []
+  return {
+    inReplyTo,
+    providerThreadId: frozen?.threadId ?? message?.threadId,
+    // Only the answered message's own: a card's frozen original may not be the message on screen.
+    ...(inReplyTo && chain.some((id) => sameMessageId(id, inReplyTo)) ? { references: chain } : {}),
+  }
+}
 export const recipients = (value: string): string[] => value.split(',').map((part) => part.trim()).filter(Boolean)
 
 /** Build the raw compose/draft payload shared by autosave and send. */
@@ -168,6 +179,21 @@ export const validateMailComposeRecipients = (draft: MailComposeDraft): Recipien
     }
     return errors
   }, {})
+}
+
+/** The fields that hold an address at a domain the server refused, each with the sentence that names it. */
+export const undeliverableRecipientErrors = (
+  draft: MailComposeDraft, details: unknown, message: (domains: string) => string,
+): RecipientErrors => {
+  const parsed = MailUndeliverableDomainSchema.array()
+    .safeParse((details as { domains?: unknown } | null | undefined)?.domains)
+  if (!parsed.success) return {}
+  return Object.fromEntries(recipientFields.flatMap((field) => {
+    const addresses = recipients(draft[field]).map((address) => address.toLowerCase())
+    const refused = parsed.data.map(({ domain }) => domain)
+      .filter((domain) => addresses.some((address) => address.endsWith(`@${domain}`)))
+    return refused.length > 0 ? [[field, message(refused.join(', '))]] : []
+  }))
 }
 
 const isValidDate = (value: string): boolean => Number.isFinite(Date.parse(value))

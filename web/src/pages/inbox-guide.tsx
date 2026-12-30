@@ -27,6 +27,7 @@ export const InboxGuidePage = () => {
       <GuideSection copy={copy.shortcuts} id="keyboard-shortcuts" />
       <GuideSection copy={copy.activity} id="nessie-conversations" />
       <GuideSection copy={copy.compose} id="write-and-send" />
+      <GuideSection copy={copy.outcome} id="email-does-not-arrive" />
       <GuideSection copy={copy.gmailDrafts} id="gmail-drafts" />
       <GuideSection copy={copy.files} id="files-and-images" tags={tags} />
       <GuideSection copy={copy.actions} id="turn-email-into-work" />

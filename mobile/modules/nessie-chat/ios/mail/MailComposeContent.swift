@@ -163,6 +163,9 @@ enum MailRefusal {
     case "ATTACHMENTS_UNAVAILABLE": return mailText("filesUnavailable")
     case "ALREADY_SENT": return mailText("compose.alreadySent")
     case "DELIVERY_UNKNOWN": return mailText("compose.unknownDelivery")
+    case "RECIPIENT_DOMAIN_UNREACHABLE":
+      return mailText(
+        "compose.domainUnreachable", failure.details["domains"].items.map { $0["domain"].text }.joined(separator: ", "))
     case let code where media.contains(code):
       let refusals = failure.details["refusals"].items.map { problem($0["code"].text, $0["title"].text) }
       return refusals.isEmpty ? problem(code, failure.details["title"].text) : refusals.joined(separator: "\n")

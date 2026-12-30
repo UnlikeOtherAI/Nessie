@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Correio",
-          "covers": "Caixas de correio ligadas: pesquisar, ler, organizar, redigir, enviar com anulação e arquivar o correio na Nessie. Anexe ficheiros locais ou documentos que possa ler nesta equipa. Com IMAP, envie diretamente sem guardar um rascunho. Carregue ficheiros até 10 MiB diretamente em Clientes e Documentos."
+          "covers": "Caixas de correio ligadas: pesquisar, ler, organizar, redigir, enviar com anulação, verificar se um correio foi enviado ou devolvido, e arquivar o correio na Nessie. Anexe ficheiros locais ou documentos que possa ler nesta equipa. Com IMAP, envie diretamente sem guardar um rascunho. Carregue ficheiros até 10 MiB diretamente em Clientes e Documentos."
         },
         "channelsInbox": {
           "title": "Caixa de entrada dos canais",

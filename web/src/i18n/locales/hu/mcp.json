@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Levelezés",
-          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, és levelek áthelyezése a Nessie-be. Csatoljon helyi fájlokat vagy a csapatban olvasható dokumentumokat. IMAP esetén küldje el közvetlenül, piszkozat mentése nélkül. Legfeljebb 10 MiB méretű fájlokat tölthet fel közvetlenül az Ügyfelek és a Dokumentumok részbe."
+          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, annak ellenőrzése, hogy a levelet elküldték-e vagy visszajött-e, és levelek áthelyezése a Nessie-be. Csatoljon helyi fájlokat vagy a csapatban olvasható dokumentumokat. IMAP esetén küldje el közvetlenül, piszkozat mentése nélkül. Legfeljebb 10 MiB méretű fájlokat tölthet fel közvetlenül az Ügyfelek és a Dokumentumok részbe."
         },
         "channelsInbox": {
           "title": "Csatornák beérkezett üzenetei",

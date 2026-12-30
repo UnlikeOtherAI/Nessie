@@ -104,6 +104,19 @@
       "Nospiediet <strong>Sūtīt</strong>. Jums ir 15 sekundes, lai nospiestu <strong>Atsaukt</strong>, kas atgriež melnrakstu. Ja Gmail melnraksts neatveras, mēģiniet to ielādēt vēlreiz. E-pasta ziņojums netiks nosūtīts."
     ]
   },
+  "outcome": {
+    "title": "Kad e-pasts nenonāk līdz adresātam",
+    "text": [
+      "Nessie informē, kad e-pasts nav aizsūtīts vai ir atgriezies. Nekas nav jāieslēdz."
+    ],
+    "items": [
+      "Pirms sūtīšanas Nessie pārbauda, vai katra saņēmēja domēns (daļa aiz @) var saņemt e-pastus. Ja nevar, Nessie to parāda blakus adresei, lai jūs to varētu labot.",
+      "Ja pasta serveris noraida e-pastu, tas atkal tiek atvērts kā melnraksts ar iemeslu.",
+      "Ja e-pasts vēlāk atgriežas, <strong>Alerts</strong> rāda rindu ar adresi un iemeslu, piemēram, adrese neeksistē vai pastkaste ir pilna. To redzat tikai jūs, arī tad, ja rakstījāt no komandas pastkastes.",
+      "Nessie sešas dienas pēc sūtīšanas meklē atgriezto e-pastu. Tas darbojas pastkastēm, kas pieslēgtas ar paroli. Gmail un Microsoft 365 atgriezts e-pasts ierodas jūsu <strong>Iesūtnē</strong> kā ziņojums.",
+      "Ja savienojums tika zaudēts, kamēr e-pasts tika sūtīts, Nessie nevar noteikt, vai tas tika aizsūtīts, un to atkārtoti nesūta. Vispirms pārbaudiet <strong>Nosūtīts</strong>."
+    ]
+  },
   "files": {
     "title": "Faili un attālie attēli",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Iesūtne no Claude vai Codex",
     "text": [
       "Savienota MI lietotne var izmantot divas rīku sadaļas — <strong>Mail</strong> un <strong>Channels · Inbox</strong>. Tā sasniedz tikai to, ko jūs, ar atļaujām un pastkastēm, kas atzīmētas sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Drošība</strong> → <strong>Nessie MCP</strong>. Lasīšana, mainīšana un sūtīšana ir atsevišķas atļaujas.",
-      "Lietotne, kurai atļauts sūtīt, neprasa katru reizi. Katra vēstule gaida 15 sekundes, kuru laikā to var atsaukt. Skatiet <connect>MI lietotnes savienošana</connect>."
+      "Lietotne, kurai atļauts sūtīt, neprasa katru reizi. Katra vēstule gaida 15 sekundes, kuru laikā to var atsaukt. Skatiet <connect>MI lietotnes savienošana</connect>.",
+      "Pēc tam lietotne var pārbaudīt, vai e-pasts ir nosūtīts, nav aizsūtīts vai ir atgriezies, un kāpēc. Tās atbildes nonāk adresē, ko norādījis e-pasts, tajā pašā sarunā."
     ]
   },
   "devices": {

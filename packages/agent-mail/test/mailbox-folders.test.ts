@@ -42,3 +42,9 @@ test('quoted, literal and modified UTF-7 names retain exact wire identities', ()
     { id: 'A&-B', name: 'A&B', excluded: false },
   ])
 })
+test('a Sent folder with no special-use flag is still not a place new mail arrives in', () => {
+  const excluded = mailboxFoldersFromList([
+    row('* LIST () "." "INBOX"'), row('* LIST () "." "INBOX.Sent"'), row('* LIST () "." "INBOX.Projects"'),
+  ]).filter((folder) => folder.excluded).map((folder) => folder.id)
+  assert.deepEqual(excluded, ['INBOX.Sent'])
+})

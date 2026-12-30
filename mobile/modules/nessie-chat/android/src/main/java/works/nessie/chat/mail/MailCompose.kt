@@ -81,6 +81,8 @@ private fun MailCompose(
     val scope = rememberCoroutineScope()
     val uploads = remember(scope) { MailUploads(scope) }
     var admissionRetry by remember(store) { mutableIntStateOf(0) }
+    // Outlives the reading that puts the email back: its writer has to know why it is back.
+    var notSent by remember(store) { mutableStateOf("") }
     val admissionKey = Triple(store, LocalGrantRevision.current, admissionRetry)
     val initial = readPageWithPolicy(admissionKey, 0, clearOnAccessLoss = true) {
         snapshotFlow { actions.busy ?: saving.busy }.first { it == null }
@@ -136,6 +138,8 @@ private fun MailCompose(
         if (message != null && mode != "forward") {
             put("providerThreadId", message.text("threadId").ifEmpty { thread })
             message.text("messageId").takeIf(String::isNotEmpty)?.let { put("inReplyTo", it) }
+            // The whole chain, spelled as its senders spelled it: other mail systems compare these exactly.
+            message.optJSONArray("replyReferences")?.takeIf { it.length() > 0 }?.let { put("references", it) }
         }
     }
 
@@ -255,7 +259,7 @@ private fun MailCompose(
         LaunchedEffect(sendId) { actions.clearError() }
         val expected = sendId
         MailSendStatus(session, account, actions, expected, sendingStatus, undoUntil,
-            release = { kept -> if (expected == sendId) releaseSend(kept) },
+            release = { kept, why -> if (expected == sendId) { notSent = why; releaseSend(kept) } },
             finish = { acknowledged ->
                 if (expected == sendId) {
                     store.clear()
@@ -291,6 +295,10 @@ private fun MailCompose(
                     session.open(account.settingsPath(grant.text("scope") == "shared"))
                 })
             }
+        }
+        if (notSent.isNotEmpty()) NessiePageMargin {
+            NessieNotice(session.mail("compose.notSent", mailDeliveryReason(notSent, session.copy)),
+                tone = NessieTone.Warning)
         }
         if (conflict) NessiePageMargin {
             NessieNotice(session.mail("compose.draftConflict"), tone = NessieTone.Warning) {
@@ -356,6 +364,7 @@ private fun MailCompose(
         } else payload().put("folder", folder).put("idempotencyKey", sendKey)
         val frozen = freeze(outgoing.put("holdMs", 15_000))
         store.save(frozen)
+        notSent = ""
         pendingSend = outgoing
         val result = try {
             session.post(account.endpoint + "/send", outgoing)

@@ -356,6 +356,7 @@ export * from './system-tool-feedback.js'
 export * from './mail-automation-settings.js'
 export * from './mail-compose-card.js'
 export * from './mail-reply.js'
+export * from './mail-delivery.js'
 export * from './mail-surface-path.js'
 
 export * from './personal-inference-run.js'

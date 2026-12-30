@@ -104,6 +104,19 @@
       "Tryck på <strong>Skicka</strong>. Du har 15 sekunder på dig att trycka <strong>Ångra</strong>, som tar tillbaka utkastet. Om utkastet i Gmail inte öppnas kan du försöka läsa in det igen. Mejlet skickas inte."
     ]
   },
+  "outcome": {
+    "title": "När ett mejl inte kommer fram",
+    "text": [
+      "Nessie berättar när ett mejl inte har skickats eller har studsat tillbaka. Det finns inget att slå på."
+    ],
+    "items": [
+      "Innan du skickar kontrollerar Nessie att varje mottagares domän, delen efter @, kan ta emot mejl. Om den inte kan det visar Nessie domänen bredvid adressen så att du kan rätta till den.",
+      "Om din mejlserver avvisar mejlet öppnas det igen som utkast, med orsaken.",
+      "Om mejlet studsar tillbaka senare visar <strong>Aviseringar</strong> en rad med adressen och orsaken, till exempel att adressen inte finns eller att brevlådan är full. Bara du ser den, även när du skrev från en teambrevlåda.",
+      "Nessie letar efter studsade mejl i sex dagar efter att du skickat. Det fungerar för brevlådor som är anslutna med lösenord. I Gmail och Microsoft 365 kommer ett studsat mejl till din <strong>Inkorg</strong> som ett meddelande.",
+      "Om anslutningen bröts medan mejlet skickades kan Nessie inte avgöra om det gick iväg, och skickar det inte igen. Kontrollera <strong>Skickade</strong> först."
+    ]
+  },
   "files": {
     "title": "Filer och externa bilder",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Använd inkorgen från Claude eller Codex",
     "text": [
       "En ansluten AI-app kan använda två verktygsavsnitt, <strong>Mail</strong> och <strong>Channels · Inbox</strong>. Den når bara det du själv når, med de behörigheter och brevlådor du kryssar i under <strong>Dina inställningar</strong> → <strong>Säkerhet</strong> → <strong>Nessie MCP</strong>. Läsa, ändra och skicka är separata behörigheter.",
-      "En app som får skicka frågar inte varje gång. Varje mejl väntar 15 sekunder och kan då ångras. Se <connect>ansluta en AI-app</connect>."
+      "En app som får skicka frågar inte varje gång. Varje mejl väntar 15 sekunder och kan då ångras. Se <connect>ansluta en AI-app</connect>.",
+      "Därefter kan appen kontrollera om ett mejl har skickats, inte gick iväg eller studsade tillbaka, och varför. Dess svar går till adressen som mejlet begär, i samma konversation."
     ]
   },
   "devices": {

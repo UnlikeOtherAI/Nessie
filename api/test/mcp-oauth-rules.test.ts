@@ -158,6 +158,7 @@ test('every MCP tool that only looks is declared a read', async () => {
   // Outbox summary counts drafts. The media check reports eligibility without sharing documents.
   // Contact counts and signup form properties only read what the People list and form editor show.
   // Document search and the version list read what the Documents search box and page history show.
+  // Send status reports what became of an email that was already sent.
   const readNamesWithoutReadSuffix = new Set([
     'workflow_validate', 'workflow_diff', 'workflow_binding_resolve', 'workflow_simulate',
     'workflow_context_preview', 'workflow_model_resolve', 'workflow_plan_validate', 'workflow_decision_explain',
@@ -169,7 +170,7 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_clients_sms_inventory', 'nessie_clients_sms_payment_status',
     'nessie_finance_overview', 'nessie_finance_billing_review', 'nessie_finance_statement_review',
     'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread', 'nessie_channels_search',
-    'nessie_task_search', 'nessie_doc_search', 'nessie_doc_versions',
+    'nessie_task_search', 'nessie_doc_search', 'nessie_doc_versions', 'nessie_mail_send_status',
   ])
   for (const tool of nessieMcpTools()) {
     if (tool.name === 'nessie_finance_report_export' || tool.name === 'nessie_channels_mark_read') {

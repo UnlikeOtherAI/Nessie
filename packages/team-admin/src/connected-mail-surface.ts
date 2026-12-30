@@ -13,6 +13,14 @@ export {
   type HeldMailboxSendDeps,
   type HeldMailboxSendOutcome,
 } from './mailbox-held-sends.js'
+export { draftDeliveryOf, readDraftDelivery } from './draft-delivery.js'
+export {
+  mailboxDeliveryOf, readMailboxDelivery, type SentEmailDelivery, type SentEmailRef,
+} from './mailbox-delivery.js'
+export { expectReturnedMail, sweepMailboxFollowUps, type MailboxFollowUpDeps } from './mailbox-send-follow-up.js'
+export {
+  requireDeliverableRecipients, UndeliverableRecipientError, type RecipientDomainDeps,
+} from './recipient-domains.js'
 export {
   listConnectedMailFolders,
   organiseConnectedMailThreads,

@@ -19,6 +19,7 @@ import { gmailFetch } from './gmail-draft-transport.js'
 export { gmailFetch } from './gmail-draft-transport.js'
 import { bindAutomaticReplyHtml, fingerprintMessage, fingerprintOf, isSendableDraft } from './gmail-draft-fingerprint.js'
 import { preflightGmailDraft, prepareGmailDraftUpdate } from './gmail-draft-preflight.js'
+import { requireDeliverableDraft, type RecipientDomainDeps } from './recipient-domains.js'
 import {
   toRecord,
   type ComposeDraftInput,
@@ -29,7 +30,7 @@ import {
 export { fingerprintDraft } from './gmail-draft-fingerprint.js'
 
 export { GmailDraftError, type GmailDraftErrorCode } from './gmail-draft-errors.js'
-export type GmailDraftDeps = {
+export type GmailDraftDeps = RecipientDomainDeps & {
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   fetchImpl?: typeof import('@nessie/runtime').safeFetch
   now?: () => Date
@@ -409,6 +410,10 @@ export const sendDraftForUser = async (
     await releaseValidation()
     throw new GmailDraftError('DRAFT_CHANGED')
   }
+  await requireDeliverableDraft(prisma, deps, existing.connectionId, content).catch(async (error: unknown) => {
+    await releaseValidation()
+    throw error
+  })
 
   if (input.holdMs && input.holdMs > 0) {
     const sendAfter = new Date((deps.now?.() ?? new Date()).getTime() + input.holdMs)

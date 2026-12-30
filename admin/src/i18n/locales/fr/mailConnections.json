@@ -289,6 +289,8 @@
     "unknownDelivery": "Impossible de confirmer si cet e-mail a été envoyé. Il ne sera pas renvoyé automatiquement. Vérifiez les messages envoyés avant d’en rédiger un autre.",
     "draftConflict": "Une version précédente est peut-être déjà dans les brouillons Gmail. Réessayez le texte d’origine pour la récupérer ou créez explicitement un nouveau brouillon avant d’envoyer ces modifications.",
     "sendFailed": "Impossible d’envoyer cet e-mail.",
+    "notSent": "Cet e-mail n’a pas été envoyé : {{reason}}. Vous pouvez le modifier et le renvoyer.",
+    "domainUnreachable": "Impossible de remettre un e-mail à {{domains}}. Vérifiez l’adresse.",
     "undoFailed": "Impossible d’annuler cet envoi.",
     "draftReloadFailed": "L’envoi a été annulé. Réessayez de charger votre brouillon Gmail.",
     "gmailDraftLoadFailed": "Impossible de charger ce brouillon Gmail. Il n’est peut-être plus disponible.",

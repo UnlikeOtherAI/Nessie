@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { Writable } from 'node:stream'
 import test from 'node:test'
 
-import Fastify from 'fastify'
+import Fastify, { type FastifyRequest } from 'fastify'
 
-import { createFastifyTrustProxyConfig } from '../src/lib/rate-limit.js'
+import { createFastifyTrustProxyConfig, registerTrustedProxyFacts } from '../src/lib/rate-limit.js'
 
 test('only configured proxy addresses within the hop limit are trusted', () => {
   assert.equal(createFastifyTrustProxyConfig(0).trustProxy, false)
@@ -77,9 +77,7 @@ test('Fastify preserves forwarded origin and client IP from a DNS proxy after ca
     trustProxy: proxies.trustProxy,
     logger: { level: 'info', stream: sink },
   })
-  const { refresh } = proxies
-  app.addHook('onReady', async () => { await refresh() })
-  app.addHook('onRequest', async (request) => { await refresh(request.raw.socket?.remoteAddress) })
+  registerTrustedProxyFacts(app, proxies)
   app.get('/probe', async (request) => ({
     host: request.host,
     ip: request.ip,
@@ -99,5 +97,44 @@ test('Fastify preserves forwarded origin and client IP from a DNS proxy after ca
   clock += 31_000
   const afterExpiry = (await app.inject({ method: 'GET', url: '/probe', headers })).json()
   assert.deepEqual(afterExpiry, { host: 'nessie.works', ip: '203.0.113.10', protocol: 'https' })
+  await app.close()
+})
+
+test('a request keeps the origin and client IP it arrived with while its answer is being prepared', async () => {
+  let clock = 1_000
+  const proxies = createFastifyTrustProxyConfig(1, 'dns:nessie-web', {
+    lookup: async () => ['127.0.0.1'],
+    now: () => clock,
+  })
+  const app = Fastify({ trustProxy: proxies.trustProxy })
+  registerTrustedProxyFacts(app, proxies)
+  const facts = (request: FastifyRequest) => ({
+    host: request.host, hostname: request.hostname, ip: request.ip, ips: request.ips, protocol: request.protocol,
+  })
+  app.get('/probe', async (request) => {
+    const before = facts(request)
+    // The credential lookup that admission awaits outlives the cached proxy address.
+    clock += 31_000
+    return { before, after: facts(request) }
+  })
+  await app.ready()
+  const answer = (await app.inject({ method: 'GET', url: '/probe', headers: {
+    'x-forwarded-for': '203.0.113.10', 'x-forwarded-host': 'nessie.works', 'x-forwarded-proto': 'https',
+  } })).json()
+  assert.equal(answer.before.host, 'nessie.works')
+  assert.deepEqual(answer.after, answer.before)
+  await app.close()
+})
+
+test('an untrusted peer cannot name its own origin', async () => {
+  const proxies = createFastifyTrustProxyConfig(1, 'dns:nessie-web', { lookup: async () => ['198.51.100.7'] })
+  const app = Fastify({ trustProxy: proxies.trustProxy })
+  registerTrustedProxyFacts(app, proxies)
+  app.get('/probe', async (request) => ({ host: request.host, ip: request.ip }))
+  await app.ready()
+  const answer = (await app.inject({ method: 'GET', url: '/probe', headers: {
+    host: 'api.example.test', 'x-forwarded-for': '203.0.113.10', 'x-forwarded-host': 'nessie.works',
+  } })).json()
+  assert.deepEqual(answer, { host: 'api.example.test', ip: '127.0.0.1' })
   await app.close()
 })

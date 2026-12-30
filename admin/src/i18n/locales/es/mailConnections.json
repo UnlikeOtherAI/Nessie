@@ -289,6 +289,8 @@
     "unknownDelivery": "No se pudo confirmar si se envió el correo. No se reenviará automáticamente. Revisa Enviados antes de redactar otro mensaje.",
     "draftConflict": "Puede que ya exista una versión anterior como borrador de Gmail. Reintenta el texto original para recuperarla o crea expresamente otro borrador antes de enviar estos cambios.",
     "sendFailed": "No se pudo enviar este correo.",
+    "notSent": "Este correo no se envió: {{reason}}. Puedes cambiarlo y volver a enviarlo.",
+    "domainUnreachable": "No se puede entregar correo a {{domains}}. Revisa la dirección.",
     "undoFailed": "No se pudo deshacer el envío.",
     "draftReloadFailed": "Se ha cancelado el envío. Vuelve a intentar cargar tu borrador de Gmail.",
     "gmailDraftLoadFailed": "No se pudo cargar este borrador de Gmail. Puede que ya no esté disponible.",

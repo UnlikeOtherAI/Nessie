@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   ConnectedMailComposeInputSchema,
   type ConnectedMailComposeInput,
   type ConnectedMailMessage,
   type MailComposeCardRecord,
+  type MailDelivery,
 } from '@nessie/schemas'
 import type { useGmailDraft } from '../../../facades/gmail/hooks'
 import { useGmailDraftStatus } from '../../../facades/gmail/hooks'
@@ -37,6 +39,7 @@ export const useMailComposeSync = ({
   replyTo,
   restoredRequestId,
   sendPending,
+  setError,
   setSent,
 }: {
   activeGmailDraftId: string | undefined
@@ -54,8 +57,10 @@ export const useMailComposeSync = ({
   replyTo?: ConnectedMailMessage
   restoredRequestId?: string
   sendPending: boolean
+  setError: (next: string) => void
   setSent: (next: ConnectedMailDraftResult | null) => void
 }) => {
+  const { t } = useTranslation(['mailConnections', 'inbox'])
   const queryClient = useQueryClient()
   const [autosaveStatus, setAutosaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const hydratedDraftRef = useRef<string | null>(null)
@@ -129,6 +134,12 @@ export const useMailComposeSync = ({
     }
   }, [clearDraft, gmailActionStatus.data, heldGmailSend, setComposeDraft, setSent])
 
+  // The email is open to edit and send again, so its writer has to know why it is back.
+  const sayWhyNotSent = useCallback((delivery: MailDelivery | undefined) => {
+    if (!delivery?.reason) return
+    setError(t('compose.notSent', { reason: t(`alertRow.mailDelivery.reason.${delivery.reason}`, { ns: 'inbox' }) }))
+  }, [setError, t])
+
   useEffect(() => {
     const universal = universalSendAction.data
     if (!universal || !activeHeldSend) return
@@ -147,8 +158,14 @@ export const useMailComposeSync = ({
         heldSend: undefined,
         requestId: crypto.randomUUID(),
       }))
+      if (universal.state === 'ready') sayWhyNotSent(universal.delivery)
     }
-  }, [activeHeldSend, address, clearDraft, files, queryClient, setComposeDraft, setSent, universalSendAction.data])
+  }, [activeHeldSend, address, clearDraft, files, queryClient, sayWhyNotSent, setComposeDraft, setSent,
+    universalSendAction.data])
+
+  useEffect(() => {
+    if (mailboxAction.data?.state === 'ready') sayWhyNotSent(mailboxAction.data.delivery)
+  }, [mailboxAction.data, sayWhyNotSent])
 
   const hydrateDraft = useCallback((
     sourceDraft: {

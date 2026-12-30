@@ -104,6 +104,19 @@
       "Shtypni <strong>Dërgo</strong>. Keni 15 sekonda për <strong>Zhbëj</strong>, që e kthen draftin. Nëse drafti në Gmail nuk hapet, provoni ta ngarkoni sërish. Emaili nuk do të dërgohet."
     ]
   },
+  "outcome": {
+    "title": "Kur një email nuk arrin",
+    "text": [
+      "Nessie ju tregon kur një email nuk është dërguar ose është kthyer. Nuk keni nevojë të aktivizoni asgjë."
+    ],
+    "items": [
+      "Para dërgimit, Nessie kontrollon nëse domeni i secilit marrës, pjesa pas @, mund të pranojë email. Nëse nuk mund, Nessie e shënon pranë adresës, që ju ta korrigjoni.",
+      "Nëse serveri i postës e refuzon emailin, ai hapet përsëri si draft me arsyen.",
+      "Nëse emaili kthehet më vonë, <strong>Sinjalizimet</strong> shfaqin një rresht me adresën dhe arsyen, për shembull një adresë që nuk ekziston ose një kuti postare e mbushur. Vetëm ju e shihni, edhe kur keni shkruar nga një kuti postare e ekipit.",
+      "Nessie kërkon emailet e kthyera për gjashtë ditë pas dërgimit. Kjo funksionon për kutitë postare të lidhura me fjalëkalim. Në Gmail dhe Microsoft 365, një email i kthyer arrin në <strong>Kutinë hyrëse</strong> tuaj si mesazh.",
+      "Nëse lidhja u ndërpre ndërsa emaili po dërgohej, Nessie nuk mund të dijë nëse ai nuk u nis dhe nuk e dërgon përsëri. Kontrolloni së pari <strong>Dërguar</strong>."
+    ]
+  },
   "files": {
     "title": "Skedarët dhe figurat e jashtme",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Kutia hyrëse nga Claude ose Codex",
     "text": [
       "Një aplikacion AI i lidhur mund të përdorë dy seksione mjetesh, <strong>Mail</strong> dhe <strong>Channels · Inbox</strong>. Arrin vetëm çfarë arrini ju, me lejet dhe kutitë që shënoni te <strong>Cilësimet tuaja</strong> → <strong>Siguria</strong> → <strong>Nessie MCP</strong>. Leximi, ndryshimi dhe dërgimi janë leje të veçanta.",
-      "Një aplikacion që lejohet të dërgojë nuk pyet çdo herë. Çdo email pret 15 sekonda, gjatë të cilave mund të zhbëhet. Shihni <connect>lidhjen e një aplikacioni AI</connect>."
+      "Një aplikacion që lejohet të dërgojë nuk pyet çdo herë. Çdo email pret 15 sekonda, gjatë të cilave mund të zhbëhet. Shihni <connect>lidhjen e një aplikacioni AI</connect>.",
+      "Më pas aplikacioni mund të kontrollojë nëse një email u dërgua, nuk u nis ose u kthye, dhe pse. Përgjigjet e tij shkojnë te adresa që kërkon emaili, në të njëjtën bisedë."
     ]
   },
   "devices": {

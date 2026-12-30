@@ -23,6 +23,7 @@ import {
   type ConnectedMailSource,
   type ConnectedMailThreadFilter,
   type ConnectedMailThreadSummary,
+  type MailDelivery,
 } from '@nessie/schemas'
 import i18n from '../../i18n/i18n'
 import { parseSseEventData } from '../../lib/sse'
@@ -70,6 +71,8 @@ export type ConnectedMailDraftDetail = ConnectedMailComposeInput & {
 export type MailSendActionRecord = {
   actionId?: string
   connectionId?: string
+  /** What became of it, and why it did not leave. Mailboxes connected by password only. */
+  delivery?: MailDelivery
   id: string
   messageId?: string | null
   sendAfter?: string | null

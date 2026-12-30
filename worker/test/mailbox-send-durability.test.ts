@@ -108,7 +108,11 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
   process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = encryptionRing.activeVersion
   process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify(encryptionRing.keys)
   try {
-    const send = () => runMailboxSendTool(buildContext(prisma), {
+    // The connection is lost after the message was handed over, so nobody can say whether it left.
+    let handedOver = 0
+    const context = buildContext(prisma)
+    context.commsMailboxSend = async () => { handedOver += 1; throw new Error('connection reset') }
+    const send = () => runMailboxSendTool(context, {
       subject: 'Status', text: 'Hello', to: ['recipient@example.test'],
     })
     await assert.rejects(send, /delivery unknown/)
@@ -117,6 +121,7 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
     assert.equal(action?.state, 'delivery_unknown')
     assert.equal(action?.messageId, firstMessageId)
     assert.equal(credentialReads, 1, 'the delivery_unknown replay returns before credentials are read')
+    assert.equal(handedOver, 1)
     assert.equal(creates[0]?.clientRequestId, mailboxSendExecutionId(runId, toolCallId))
     assert.equal(creates[1]?.clientRequestId, mailboxSendExecutionId(runId, toolCallId))
     assert.match(String(firstMessageId), /^nessie-[0-9a-f-]+@example\.test$/)

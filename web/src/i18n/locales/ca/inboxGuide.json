@@ -104,6 +104,19 @@
       "Prem <strong>Envia</strong>. Tens 15 segons per prémer <strong>Desfés</strong>, que recupera l’esborrany. Si l’esborrany de Gmail no s’obre, torna a provar de carregar-lo. El missatge no s’enviarà."
     ]
   },
+  "outcome": {
+    "title": "Quan un correu no arriba",
+    "text": [
+      "Nessie us diu quan un correu no ha sortit o ha tornat. No cal activar res."
+    ],
+    "items": [
+      "Abans d’enviar, Nessie comprova que el domini de cada destinatari, la part després de l’@, pot rebre correu. Si no pot, Nessie l’indica al costat de l’adreça perquè la pugueu corregir.",
+      "Si el vostre servidor de correu refusa el correu, es torna a obrir com a esborrany amb el motiu.",
+      "Si el correu torna més tard, <strong>Alertes</strong> mostra una línia amb l’adreça i el motiu, com ara una adreça que no existeix o una bústia plena. Només ho veieu vosaltres, també quan heu escrit des d’una bústia d’equip.",
+      "Nessie busca correus retornats durant sis dies després d’enviar-los. Això funciona per a les bústies connectades amb contrasenya. A Gmail i Microsoft 365, un correu retornat arriba a la vostra <strong>Safata d’entrada</strong> com a missatge.",
+      "Si la connexió es va perdre mentre s’enviava el correu, Nessie no pot saber si ha sortit, i no el torna a enviar. Mireu primer <strong>Enviats</strong>."
+    ]
+  },
   "files": {
     "title": "Fitxers i imatges remotes",
     "items": [
@@ -141,7 +154,8 @@
     "title": "La safata des de Claude o Codex",
     "text": [
       "Una aplicació d’IA connectada pot usar dues seccions d’eines, <strong>Mail</strong> i <strong>Channels · Inbox</strong>. Només arriba on arribes tu, amb els permisos i les bústies que marquis a <strong>La teva configuració</strong> → <strong>Seguretat</strong> → <strong>Nessie MCP</strong>. Llegir, canviar i enviar són permisos separats.",
-      "Una aplicació amb permís per enviar no t’ho pregunta cada vegada. Cada correu espera 15 segons, durant els quals es pot desfer. Vegeu <connect>connectar una aplicació d’IA</connect>."
+      "Una aplicació amb permís per enviar no t’ho pregunta cada vegada. Cada correu espera 15 segons, durant els quals es pot desfer. Vegeu <connect>connectar una aplicació d’IA</connect>.",
+      "Després, l’aplicació pot comprovar si un correu s’ha enviat, no ha sortit o ha tornat, i per què. Les respostes van a l’adreça que demana el correu, dins de la mateixa conversa."
     ]
   },
   "devices": {

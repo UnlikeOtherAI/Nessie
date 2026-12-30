@@ -1,7 +1,7 @@
 import type { Socket } from 'node:net'
 
 import { normalizeAddress } from './address.js'
-import { dialPlain, dialTls, upgradeToTls, type DialOptions, type MailEndpoint } from './dial.js'
+import { dialPlain, dialTls, MailDialError, upgradeToTls, type DialOptions, type MailEndpoint } from './dial.js'
 import { MailWire } from './wire.js'
 
 /**
@@ -338,8 +338,20 @@ const transact = async (
     options.onAccepted?.(original, new Date())
 }
 
-export const sendOverSmtp = (session: SmtpSession, message: SmtpMessage,
-  options?: SmtpDeliveryOptions): Promise<void> => transact(session, message, { body: false }, options)
+/** A connection that failed before the body left delivered nothing, and says so in its type. */
+export const failedBeforeDelivery = (error: unknown): SmtpError | MailDialError =>
+  error instanceof SmtpError || error instanceof MailDialError ? error
+    : new SmtpError('The mail server stopped answering before it was given the message.', null, 'transient')
+
+export const sendOverSmtp = async (session: SmtpSession, message: SmtpMessage,
+  options?: SmtpDeliveryOptions): Promise<void> => {
+  const handover = { body: false }
+  try {
+    await transact(session, message, handover, options)
+  } catch (error) {
+    throw handover.body ? error : failedBeforeDelivery(error)
+  }
+}
 
 /** What became of one message on a session that carries several. */
 export type SmtpDelivery =

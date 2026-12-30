@@ -19,6 +19,14 @@ enum ChatAlertRoute {
       return hid.isEmpty ? "/settings/accounts?tab=ai" : "/settings/accounts?tab=ai#local-inference-host-" + hid
     case "connection_health":
       return "/settings/accounts?tab=mail"
+    case "mail_delivery":
+      // The customer's conversation for a reply to one, otherwise the mailbox it left from.
+      let conversation = alert["commsConversationId"].text
+      let source = alert["mailDelivery"]["source"].text
+      let account = alert["mailDelivery"]["accountId"].text
+      if !conversation.isEmpty { return "/comms/conversations/" + conversation }
+      return source.isEmpty || account.isEmpty ? "/channels/inbox"
+        : "/channels/inbox/mail/" + ClientsLink.segment(source) + "/" + ClientsLink.segment(account)
     case "agent_model_health":
       let aid = alert["actorAgentId"].text
       return aid.isEmpty ? "/admin/agents" : "/admin/agents/" + aid

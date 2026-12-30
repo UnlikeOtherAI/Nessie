@@ -104,6 +104,19 @@
       "Druk op <strong>Verzenden</strong>. Je hebt 15 seconden om op <strong>Ongedaan maken</strong> te drukken, waarna het concept terugkomt. Als je Gmail-concept niet opent, probeer het dan opnieuw te laden. De e-mail wordt daarbij niet verzonden."
     ]
   },
+  "outcome": {
+    "title": "Wanneer een e-mail niet aankomt",
+    "text": [
+      "Nessie laat je weten wanneer een e-mail niet is verstuurd of is teruggekomen. Je hoeft niets aan te zetten."
+    ],
+    "items": [
+      "Voordat je verstuurt, controleert Nessie of het domein van elke ontvanger, het deel na de @, e-mail kan ontvangen. Kan dat niet, dan zet Nessie het naast het adres, zodat je het kunt corrigeren.",
+      "Als je mailserver de e-mail weigert, wordt die weer geopend als concept, met de reden.",
+      "Als de e-mail later terugkomt, toont <strong>Meldingen</strong> een regel met het adres en de reden, zoals een adres dat niet bestaat of een volle mailbox. Alleen jij ziet die, ook als je vanuit een teammailbox hebt geschreven.",
+      "Nessie zoekt zes dagen na het versturen naar teruggekomen e-mail. Dit werkt voor mailboxen die met een wachtwoord zijn gekoppeld. In Gmail en Microsoft 365 komt een teruggekomen e-mail als bericht in je <strong>Postvak IN</strong>.",
+      "Als de verbinding wegviel terwijl de e-mail werd verstuurd, kan Nessie niet zien of hij is verstuurd, en stuurt hij hem niet opnieuw. Controleer eerst <strong>Verzonden</strong>."
+    ]
+  },
   "files": {
     "title": "Bestanden en externe afbeeldingen",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Je postvak gebruiken in Claude of Codex",
     "text": [
       "Een gekoppelde AI-app kan twee gereedschapsonderdelen gebruiken, <strong>Mail</strong> en <strong>Channels · Inbox</strong>. De app bereikt alleen wat jij bereikt, met de rechten en mailboxen die je aanvinkt onder <strong>Je instellingen</strong> → <strong>Beveiliging</strong> → <strong>Nessie MCP</strong>. Lezen, wijzigen en verzenden zijn aparte rechten.",
-      "Een app die mag verzenden, vraagt niet elke keer. Elke e-mail wacht 15 seconden, waarin je hem kunt terughalen. Zie <connect>een AI-app koppelen</connect>."
+      "Een app die mag verzenden, vraagt niet elke keer. Elke e-mail wacht 15 seconden, waarin je hem kunt terughalen. Zie <connect>een AI-app koppelen</connect>.",
+      "Daarna kan de app controleren of een e-mail is verzonden, niet is vertrokken of is teruggekomen, en waarom. Antwoorden gaan naar het adres dat de e-mail vraagt, in hetzelfde gesprek."
     ]
   },
   "devices": {

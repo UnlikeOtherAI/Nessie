@@ -7,7 +7,7 @@ import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { buildOutboundMime, parseInboundEmail, type OutboundEmail } from './mime.js'
 import { htmlToText } from './sanitize-html.js'
 import {
-  closeSmtpSession, deliverOverSmtp, openSmtpSession, sendOverSmtp,
+  closeSmtpSession, deliverOverSmtp, failedBeforeDelivery, openSmtpSession, sendOverSmtp,
   type SmtpDelivery, type SmtpDeliveryOptions, type SmtpSession,
 } from './smtp.js'
 import type { DeliveryReport } from './delivery-report.js'
@@ -61,6 +61,8 @@ export type MailboxMessage = MailboxSummary & {
   text: string
   attachments: { filename: string; contentType: string; bytes: number }[]
   truncated: boolean
+  /** What a reply's `References` header carries. */
+  replyReferences?: string[]
   replySafety?: {
     fromAddressCount: number
     replyToAddress: string | null
@@ -118,6 +120,7 @@ export type MailboxMailConversation = {
     calendarInvite?: ConnectedMailCalendarInvite
     messageId: string | null
     references?: string[]
+    replyReferences?: string[]
     inReplyTo: string | null
   }>
   earlierMessagesMayExist: boolean
@@ -149,7 +152,8 @@ const IMAP_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ]
 
-const imapDate = (value: Date): string => {
+/** RFC 3501 `date`, for `SINCE` and `BEFORE`. */
+export const imapSearchDate = (value: Date): string => {
   if (!Number.isFinite(value.getTime())) throw new ImapError('The mail search date is invalid.', 'protocol')
   return `${String(value.getUTCDate()).padStart(2, '0')}-${IMAP_MONTHS[value.getUTCMonth()]}-${value.getUTCFullYear()}`
 }
@@ -170,11 +174,11 @@ export const buildCriteria = (query: MailboxSearchQuery): ImapPart[] => {
   push('TEXT', query.text)
   if (query.since) {
     if (parts.length > 0) parts.push(' ')
-    parts.push(`SINCE ${imapDate(query.since)}`)
+    parts.push(`SINCE ${imapSearchDate(query.since)}`)
   }
   if (query.before) {
     if (parts.length > 0) parts.push(' ')
-    parts.push(`BEFORE ${imapDate(query.before)}`)
+    parts.push(`BEFORE ${imapSearchDate(query.before)}`)
   }
   return parts.length > 0 ? parts : ['ALL']
 }
@@ -319,6 +323,7 @@ export const readSelectedMailboxMessage = async (
     cc: parsed.ccAddresses,
     text: text.slice(0, MAX_BODY_CHARS),
     truncated,
+    replyReferences: parsed.replyReferences,
     replySafety: { fromAddressCount: parsed.fromAddressCount, replyToAddress: parsed.replyToAddress,
       classification: parsed.classification,
       conversationId: parsed.references[0] ?? parsed.inReplyTo ?? parsed.rfcMessageId ?? undefined },
@@ -345,7 +350,7 @@ export const sendFromMailbox = async (
     endpoints.smtp,
     { password: endpoints.password, username: endpoints.username },
     { ...options, clientName: endpoints.address.split('@')[1] ?? 'localhost' },
-  )
+  ).catch((error: unknown) => { throw failedBeforeDelivery(error) })
   try {
     await sendOverSmtp(session, {
       from: endpoints.address,

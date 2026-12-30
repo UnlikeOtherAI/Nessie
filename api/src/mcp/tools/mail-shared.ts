@@ -88,6 +88,10 @@ export const withMailOp = async (
     if (error instanceof GmailDraftError || error instanceof MicrosoftDraftError) {
       return { code: error.code, error: 'The draft action could not be completed.' }
     }
+    // Which fields belong together is a tool's own rule, and it says so in words.
+    if (error instanceof z.ZodError) {
+      return { code: 'MCP_TOOL_INPUT_INVALID', error: error.issues[0]?.message ?? 'Invalid mail fields.' }
+    }
     return MAIL_UNAVAILABLE
   } finally {
     context.mail?.observe({ operation, outcome, durationMs: Date.now() - started })

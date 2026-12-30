@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Correu",
-          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, i arxivar el correu a Nessie. Adjunteu fitxers locals o documents que pugueu llegir en aquest equip. Amb IMAP, envieu directament sense esborrany. Pugeu fitxers de fins a 10 MiB directament a Clients i Documents."
+          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, comprovar si un correu s’ha enviat o ha tornat, i arxivar el correu a Nessie. Adjunteu fitxers locals o documents que pugueu llegir en aquest equip. Amb IMAP, envieu directament sense esborrany. Pugeu fitxers de fins a 10 MiB directament a Clients i Documents."
         },
         "channelsInbox": {
           "title": "Safata de canals",

@@ -104,6 +104,19 @@
       "Tryk på <strong>Send</strong>. Du har 15 sekunder til at trykke <strong>Fortryd</strong>, som henter kladden tilbage. Hvis kladden i Gmail ikke åbner, kan du prøve at indlæse den igen. Det sender ikke mailen."
     ]
   },
+  "outcome": {
+    "title": "Når en e-mail ikke kommer frem",
+    "text": [
+      "Nessie fortæller dig, når en e-mail ikke blev sendt, eller når den kom retur. Der er intet at slå til."
+    ],
+    "items": [
+      "Før afsendelse kontrollerer Nessie, at hver modtagers domæne, altså delen efter @, kan modtage e-mail. Hvis det ikke kan, angiver Nessie det ved siden af adressen, så du kan rette den.",
+      "Hvis din mailserver afviser e-mailen, åbnes den igen som et udkast med årsagen.",
+      "Hvis e-mailen kommer retur senere, viser <strong>Underretninger</strong> en linje med adressen og årsagen, fx en adresse der ikke findes eller en fuld postkasse. Kun du ser den, også når du skrev fra en teampostkasse.",
+      "Nessie leder efter returnerede e-mails i seks dage efter afsendelse. Det virker for postkasser, der er forbundet med adgangskode. I Gmail og Microsoft 365 kommer en returneret e-mail til din <strong>Indbakke</strong> som en besked.",
+      "Hvis forbindelsen blev afbrudt, mens e-mailen blev sendt, kan Nessie ikke afgøre, om den blev sendt, og sender den ikke igen. Tjek <strong>Sendt</strong> først."
+    ]
+  },
   "files": {
     "title": "Filer og eksterne billeder",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Brug indbakken fra Claude eller Codex",
     "text": [
       "En forbundet AI-app kan bruge to værktøjsafsnit, <strong>Mail</strong> og <strong>Channels · Inbox</strong>. Den når kun det, du selv kan, med de tilladelser og postkasser, du markerer under <strong>Dine indstillinger</strong> → <strong>Sikkerhed</strong> → <strong>Nessie MCP</strong>. Læsning, ændring og afsendelse er separate tilladelser.",
-      "En app med lov til at sende spørger ikke hver gang. Hver e-mail venter 15 sekunder, hvor den kan fortrydes. Se <connect>forbind en AI-app</connect>."
+      "En app med lov til at sende spørger ikke hver gang. Hver e-mail venter 15 sekunder, hvor den kan fortrydes. Se <connect>forbind en AI-app</connect>.",
+      "Bagefter kan appen tjekke, om en e-mail blev sendt, ikke blev sendt eller kom retur, og hvorfor. Svar går til den adresse, e-mailen beder om, i samme samtale."
     ]
   },
   "devices": {

@@ -104,6 +104,19 @@
       "Drücken Sie <strong>Senden</strong>. 15 Sekunden lang holt <strong>Rückgängig</strong> den Entwurf zurück. Falls sich der Gmail-Entwurf nicht öffnet, laden Sie ihn erneut. Die E-Mail wird dabei nicht gesendet."
     ]
   },
+  "outcome": {
+    "title": "Wenn eine E-Mail nicht ankommt",
+    "text": [
+      "Nessie sagt Ihnen, wenn eine E-Mail nicht gesendet wurde oder zurückkam. Sie müssen nichts einschalten."
+    ],
+    "items": [
+      "Vor dem Senden prüft Nessie, ob die Domain jedes Empfängers, also der Teil nach dem @, E-Mails annehmen kann. Wenn nicht, zeigt Nessie sie neben der Adresse an, damit Sie sie korrigieren können.",
+      "Wenn Ihr Mailserver die E-Mail ablehnt, öffnet sie sich wieder als Entwurf mit dem Grund.",
+      "Wenn die E-Mail später zurückkommt, zeigt <strong>Benachrichtigungen</strong> eine Zeile mit der Adresse und dem Grund, zum Beispiel eine Adresse, die es nicht gibt, oder ein volles Postfach. Nur Sie sehen sie, auch wenn Sie aus einem Team-Postfach geschrieben haben.",
+      "Nessie sucht sechs Tage nach dem Senden nach zurückgekommenen E-Mails. Das funktioniert für Postfächer, die mit einem Passwort verbunden sind. In Gmail und Microsoft 365 kommt eine zurückgekommene E-Mail als Nachricht in Ihrem <strong>Posteingang</strong> an.",
+      "Wenn die Verbindung während des Sendens abbrach, kann Nessie nicht erkennen, ob die E-Mail gesendet wurde, und sendet sie nicht erneut. Prüfen Sie zuerst <strong>Gesendet</strong>."
+    ]
+  },
   "files": {
     "title": "Dateien und externe Bilder",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Posteingang in Claude oder Codex nutzen",
     "text": [
       "Eine verbundene KI-App kann zwei Werkzeugbereiche nutzen, <strong>Mail</strong> und <strong>Channels · Inbox</strong>. Sie erreicht nur, was Sie selbst erreichen, mit den Berechtigungen und Postfächern, die Sie unter <strong>Ihre Einstellungen</strong> → <strong>Sicherheit</strong> → <strong>Nessie MCP</strong> ankreuzen. Lesen, Ändern und Senden sind getrennte Berechtigungen.",
-      "Eine App mit Sendeberechtigung fragt nicht jedes Mal nach. Jede E-Mail wartet 15 Sekunden und kann so lange zurückgeholt werden. Siehe <connect>KI-App verbinden</connect>."
+      "Eine App mit Sendeberechtigung fragt nicht jedes Mal nach. Jede E-Mail wartet 15 Sekunden und kann so lange zurückgeholt werden. Siehe <connect>KI-App verbinden</connect>.",
+      "Danach kann die App prüfen, ob eine E-Mail gesendet wurde, nicht abgegangen ist oder zurückkam, und warum. Antworten gehen an die Adresse, die die E-Mail angibt, im selben Gespräch."
     ]
   },
   "devices": {

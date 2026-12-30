@@ -104,6 +104,19 @@
       "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća nacrt. Ako se nacrt u Gmail-u ne otvori, pokušajte ponovo da ga učitate. Poruka se neće poslati."
     ]
   },
+  "outcome": {
+    "title": "Kada e-pošta ne stigne",
+    "text": [
+      "Nessie vas obaveštava kada e-pošta nije poslata ili se vratila. Ništa ne treba uključivati."
+    ],
+    "items": [
+      "Pre slanja Nessie proverava da li domen svakog primaoca, deo posle @, može da prima e-poštu. Ako ne može, Nessie ga navodi pored adrese da biste je ispravili.",
+      "Ako vaš poštanski server odbije e-poštu, ona se ponovo otvara kao nacrt sa razlogom.",
+      "Ako se e-pošta kasnije vrati, <strong>Upozorenja</strong> prikazuju red sa adresom i razlogom, na primer da adresa ne postoji ili da je poštansko sanduče puno. Vidite ga samo vi, i kada ste pisali iz poštanskog sandučeta tima.",
+      "Nessie traži vraćenu e-poštu šest dana posle slanja. Ovo radi za poštanske sandučiće povezane lozinkom. U Gmail-u i Microsoft 365 vraćena e-pošta stiže u vaš <strong>Premna pošta</strong> kao poruka.",
+      "Ako je veza prekinuta dok se e-pošta slala, Nessie ne može da utvrdi da li je otišla, i ne šalje je ponovo. Prvo proverite <strong>Poslato</strong>."
+    ]
+  },
   "files": {
     "title": "Datoteke i udaljene slike",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Pošta iz Claudea ili Codexa",
     "text": [
       "Povezana AI aplikacija može koristiti dva odeljka alata, <strong>Mail</strong> i <strong>Channels · Inbox</strong>. Dohvata samo ono što i vi, s dozvolama i sandučadima koje označite u <strong>Vaše postavke</strong> → <strong>Sigurnost</strong> → <strong>Nessie MCP</strong>. Čitanje, izmene i slanje su zasebne dozvole.",
-      "Aplikacija koja sme slati ne pita svaki put. Svaka poruka čeka 15 sekundi i tada se može poništiti. Pogledajte <connect>povezivanje AI aplikacije</connect>."
+      "Aplikacija koja sme slati ne pita svaki put. Svaka poruka čeka 15 sekundi i tada se može poništiti. Pogledajte <connect>povezivanje AI aplikacije</connect>.",
+      "Posle toga aplikacija može da proveri da li je e-pošta poslata, da li nije otišla ili se vratila, i zašto. Njeni odgovori idu na adresu koju e-pošta traži, u istom razgovoru."
     ]
   },
   "devices": {

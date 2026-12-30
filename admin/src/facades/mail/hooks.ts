@@ -17,6 +17,7 @@ import {
   type ConnectedMailSource,
   type ConnectedMailThreadFilter,
   type ConnectedMailThreadSummary,
+  type MailDelivery,
   type MailReplyMode,
 } from '@nessie/schemas'
 import i18n from '../../i18n/i18n'
@@ -240,6 +241,8 @@ export type ConnectedMailDraftResult = {
 }
 
 export type MailboxSendActionStatus = {
+  /** What became of it, and why it did not leave. */
+  delivery?: MailDelivery
   id: string
   state: 'ready' | 'held' | 'dispatching' | 'sent' | 'delivery_unknown' | 'cancelled'
 }
