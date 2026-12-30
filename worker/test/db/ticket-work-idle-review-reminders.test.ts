@@ -12,6 +12,7 @@ import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { runDatabaseTest } from './support.js'
+import { runBlockedIdleReminderTests } from './ticket-work-blocked-idle-cases.js'
 import {
   drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext, type TicketWorkSeed,
 } from './ticket-work-fixture.js'
@@ -224,3 +225,18 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   const pulledExplicitMinutes = (pulledExplicit!.dueAt.getTime() - sweepNow.getTime()) / 60_000
   assert.ok(pulledExplicitMinutes > 59 && pulledExplicitMinutes <= 60.5, `expected <=60m, got ${pulledExplicitMinutes}`)
 })
+
+runDatabaseTest(
+  'blocked/awaiting cleanly idle tickets back off to 12h, guard transferred archives, and tighten on change',
+  async (t) => {
+    const prisma = new PrismaClient()
+    const s = await seedTicketWork(prisma)
+    t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+    const seen = new Set<string>()
+    await runBlockedIdleReminderTests(
+      prisma, s, seen,
+      () => startWork(prisma, s, seen),
+      (work) => onRealRun(prisma, ticketWorkToolContext(prisma, s, work)),
+    )
+  },
+)

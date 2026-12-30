@@ -239,7 +239,7 @@ export const loadTicketWorkDigest = async (
   const links = writerIds.length > 0 && db.devThreadLink
     ? await db.devThreadLink.findMany({
         where: { id: { in: writerIds } },
-        select: { id: true, environmentId: true, state: true, organizeState: true },
+        select: { id: true, environmentId: true, state: true, organizeState: true, lastCheckedAt: true },
       })
     : []
   const linkById = new Map(links.map((link) => [link.id, link]))
@@ -359,7 +359,9 @@ export const loadTicketWorkDigest = async (
       : null
     const linkState = link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown')
     const showSettlement = Boolean(row.releasedAt || linkState === 'closed')
-    const archived = isShutdownArchived(row.shutdown)
+    const archivedFromShutdown = Boolean(row.releasedAt && isShutdownArchived(row.shutdown)
+      && (!link?.lastCheckedAt || link.lastCheckedAt < row.releasedAt))
+    const archived = archivedFromShutdown
       ? true
       : (typeof organized?.archived === 'boolean' ? organized.archived : undefined)
     return {

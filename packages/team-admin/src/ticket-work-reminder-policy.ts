@@ -1,0 +1,285 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { CLOSED_DEPENDENCY_STATUSES } from '@nessie/schemas'
+
+export type TicketWorkIdleBackoffKind = 'idle_review' | 'blocked_idle'
+
+const STALE_LINK_WINDOW_MS = 60 * 60_000
+
+const hasActiveOrFailingChecks = (raw: unknown): boolean => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  const rec = raw as Record<string, unknown>
+  return (typeof rec['failed'] === 'number' && rec['failed'] > 0)
+    || (typeof rec['pending'] === 'number' && rec['pending'] > 0)
+}
+
+const isCleanChecksObject = (raw: unknown): boolean => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  const rec = raw as Record<string, unknown>
+  return typeof rec['passed'] === 'number'
+    && typeof rec['failed'] === 'number' && rec['failed'] === 0
+    && typeof rec['pending'] === 'number' && rec['pending'] === 0
+}
+
+// The earlier writer must be fully released. A failed launch without a
+// physical thread or an unrelated work unit cannot replace it.
+export const supersededWriterSql = Prisma.sql`
+  d.released_at IS NOT NULL AND d.withdrawn_at IS NOT NULL AND d.work_unit_id IS NULL
+  AND d.session_id IS NOT NULL AND d.last_run_id IS NOT NULL AND d.source = 't3'
+  AND EXISTS (SELECT 1 FROM dev_ticket_writers later
+    WHERE later.work_id = d.work_id AND later.task_id = d.task_id AND later.agent_id = d.agent_id
+      AND later.team_id = d.team_id AND later.organization_id = d.organization_id AND later.project_id = d.project_id
+      AND later.assignment_revision = d.assignment_revision AND later.generation = d.generation
+      AND later.work_unit_id IS NULL AND later.created_at > d.created_at AND later.source = 't3'
+      AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL AND later.id <> d.id
+      AND (later.session_id <> d.session_id OR later.machine_id <> d.machine_id))`
+
+// A PR-carrying superseded writer may retire only when a later implementer on
+// the exact same assignment and branch took over that PR via verifiedTransfer.
+export const transferredPullWriterSql = Prisma.sql`
+  d.pr_number IS NOT NULL AND EXISTS (SELECT 1 FROM dev_ticket_writers later
+    WHERE later.work_id = d.work_id AND later.task_id = d.task_id AND later.agent_id = d.agent_id
+      AND later.team_id = d.team_id AND later.organization_id = d.organization_id AND later.project_id = d.project_id
+      AND later.assignment_revision = d.assignment_revision AND later.generation = d.generation
+      AND later.branch = d.branch AND later.work_unit_id IS NULL AND later.created_at > d.created_at
+      AND later.source = 't3' AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL
+      AND later.id <> d.id AND (later.session_id <> d.session_id OR later.machine_id <> d.machine_id)
+      AND later.intent->'transfer'->>'from' = d.id::text
+      AND later.intent->'transfer'->>'number' = d.pr_number::text)`
+
+// Shared predicate for a superseded archived-without-settlement predecessor
+// (expects outer aliases `d` = dev_ticket_writers, `w` = agent_ticket_work, `l` = dev_thread_links).
+export const archivedUnsettledLinkSql = Prisma.sql`
+  (${supersededWriterSql})
+  AND (d.pr_number IS NULL OR ((${transferredPullWriterSql}) AND w.last_pr_state IN ('MERGED', 'CLOSED')))
+  AND d.publication IS NULL AND d.pending_turn IS NULL
+  AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
+  AND NOT (d.intent ? 'importWatch')
+  AND (((l.organize_state->>'archived' = 'true'
+      OR (d.shutdown->>'archived' = 'true' AND COALESCE(d.shutdown->>'missing', 'false') <> 'true'
+        AND (l.last_checked_at IS NULL OR l.last_checked_at < d.released_at)))
+    AND COALESCE(l.organize_state->>'settled', 'false') = 'false')
+    OR d.intent ? 'archiveRetirement')`
+
+// Released writers that still owe a settlement receipt, import check, transfer
+// check, archive retirement, or were reopened and are active again.
+const pendingSettlementCondition = Prisma.sql`
+  (d.feedback_state ? 'mergeWake'
+    AND d.feedback_state->>'settledMerge' IS DISTINCT FROM d.feedback_state->>'mergeWake')
+  OR d.shutdown->>'missing' IS NOT NULL
+  OR (d.pr_number IS NOT NULL
+    AND (d.shutdown IS NULL OR d.shutdown->>'archived' IS DISTINCT FROM 'true'))
+  OR (d.intent ? 'originalEnvironmentId' AND d.work_unit_id IS NULL
+    AND d.intent->>'importSuccessor' IS NULL AND d.pr_number IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM dev_ticket_turns x
+      WHERE x.writer_id = d.id AND x.receipt->>'mode' = 'transferred'
+        AND (d.intent->'transferSettlements'->(x.request_key::text)->>'sha'
+            IS DISTINCT FROM d.feedback_state->>'mergeWake'
+          OR d.intent->'transferSettlements'->(x.request_key::text)->>'step'
+            IS DISTINCT FROM 'confirmed')
+    ))
+  OR ((d.intent->>'importToken' IS NOT NULL
+      OR d.intent->'importAttempt'->>'token' IS NOT NULL
+      OR d.intent->>'unsettledImportAt' > to_char(now() AT TIME ZONE 'UTC' - interval '1 hour',
+        'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+    AND d.intent->>'importSuccessor' IS NULL
+    AND (d.intent#>>'{importSettlement,sha}' IS DISTINCT FROM d.feedback_state->>'mergeWake'
+      OR d.intent#>>'{importSettlement,token}' IS DISTINCT FROM
+        COALESCE(d.intent#>>'{importAttempt,token}', d.intent->>'importToken')))
+  OR (d.intent ? 'archiveRetirement')
+  OR EXISTS (
+    SELECT 1 FROM dev_thread_links l
+    WHERE l.id = d.id
+      AND (l.state IN ('starting', 'working', 'waiting') OR (${archivedUnsettledLinkSql}))
+  )`
+
+const openUnitPrChecksSql = Prisma.sql`
+  wu.id IS NOT NULL
+  AND upper(COALESCE(wu.last_pr_state, '')) NOT IN ('MERGED', 'CLOSED')
+  AND wu.last_checks IS NOT NULL
+  AND (
+    COALESCE((wu.last_checks->>'failed')::int, 0) > 0
+    OR COALESCE((wu.last_checks->>'pending')::int, 0) > 0
+  )`
+
+async function hasPendingT3Reviewer(
+  tx: PrismaClient | Prisma.TransactionClient,
+  workId: string,
+): Promise<boolean> {
+  const [row] = await tx.$queryRaw<Array<{ pending: bigint }>>(Prisma.sql`
+    SELECT count(*) AS pending
+    FROM dev_usage_threads ut
+    JOIN agent_ticket_work w ON w.id = ${workId}::uuid
+    WHERE ut.task_id = w.task_id
+      AND ut.organization_id = w.organization_id
+      AND ut.project_id = w.project_id
+      AND ut.role = 'reviewer'
+      AND COALESCE(w.delivery_receipt->'t3Review'->>'threadId', '') <> ut.thread_id
+      AND NOT EXISTS (
+        SELECT 1 FROM workflow_work_units wu
+        JOIN dev_ticket_writers dw ON dw.work_unit_id = wu.id AND dw.work_id = w.id
+        WHERE COALESCE(wu.delivery_receipt->'t3Review'->>'threadId', '') = ut.thread_id
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM dev_run_usage u
+        WHERE u.usage_thread_id = ut.id AND u.coverage <> 'not_started'
+      )
+  `)
+  return Number(row?.pending ?? 0n) > 0
+}
+
+export const isIdleSettledReviewWork = async (
+  tx: PrismaClient | Prisma.TransactionClient,
+  workId: string,
+): Promise<boolean> => {
+  const work = await tx.agentTicketWork.findUnique({
+    where: { id: workId },
+    select: {
+      status: true, endedAt: true, awaitingAnswerAt: true, sessionIds: true, lastPrState: true, lastChecks: true,
+      task: { select: { status: true, archivedAt: true } },
+    },
+  })
+  if (!work || work.status !== 'active' || work.endedAt !== null || !work.task || work.task.archivedAt !== null
+    || work.task.status !== 'review' || work.sessionIds.length > 0) {
+    return false
+  }
+  const prState = (work.lastPrState ?? '').toUpperCase()
+  if (prState !== 'MERGED' && prState !== 'CLOSED' && hasActiveOrFailingChecks(work.lastChecks)) {
+    return false
+  }
+  if (await hasPendingT3Reviewer(tx, workId)) return false
+  const [counts] = await tx.$queryRaw<Array<{
+    unreleased: bigint; settledOk: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint
+  }>>(Prisma.sql`
+    SELECT
+      count(*) FILTER (WHERE d.released_at IS NULL) AS unreleased,
+      count(*) FILTER (
+        WHERE d.released_at IS NOT NULL
+          AND d.shutdown->>'archived' = 'true'
+          AND d.shutdown->>'missing' IS NULL
+      ) AS "settledOk",
+      count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement",
+      count(*) FILTER (WHERE ${openUnitPrChecksSql}) AS "openUnitPrChecks"
+    FROM dev_ticket_writers d
+    JOIN agent_ticket_work w ON w.id = d.work_id
+    LEFT JOIN workflow_work_units wu ON wu.id = d.work_unit_id
+    WHERE d.work_id = ${workId}::uuid
+  `)
+  if (!counts || Number(counts.unreleased) > 0 || Number(counts.pendingSettlement) > 0
+    || Number(counts.openUnitPrChecks) > 0) {
+    return false
+  }
+  return Number(counts.settledOk) > 0 || work.awaitingAnswerAt !== null
+}
+
+/**
+ * Classifies active ticket work eligible for >60m check-back intervals and 12h
+ * automatic fallback checks:
+ * - `'idle_review'`: in Review with all coding sessions settled/released (including
+ *   after a confirmed settled merge while waiting on human UAT/closure), or awaiting
+ *   a human answer with no active sessions, pending reviewers, or open-PR failing CI.
+ * - `'blocked_idle'`: in In progress or Review, blocked on open formal prerequisites
+ *   or awaiting a human answer, with no active native sessions or pending T3 reviewers,
+ *   no merged PR awaiting closure, no unproven/pending/failing CI (on ticket or work
+ *   units), no pending settlements, and every unreleased coding session recently
+ *   observed cleanly idle. Both `dependency_unblocked` and human replies wake at once.
+ */
+export const isIdleWaitingTicketWork = async (
+  tx: PrismaClient | Prisma.TransactionClient,
+  workId: string,
+  now: Date = new Date(),
+): Promise<TicketWorkIdleBackoffKind | null> => {
+  if (await isIdleSettledReviewWork(tx, workId)) return 'idle_review'
+  const work = await tx.agentTicketWork.findUnique({
+    where: { id: workId },
+    select: {
+      status: true, endedAt: true, taskId: true, awaitingAnswerAt: true, sessionIds: true,
+      pullRequestUrl: true, lastPrState: true, lastChecks: true,
+      task: { select: { status: true, archivedAt: true } },
+    },
+  })
+  if (!work || work.status !== 'active' || work.endedAt !== null || !work.task || work.task.archivedAt !== null
+    || (work.task.status !== 'in_progress' && work.task.status !== 'review')
+    || work.sessionIds.length > 0
+    || (work.lastPrState ?? '').toUpperCase() === 'MERGED'
+    || hasActiveOrFailingChecks(work.lastChecks)) {
+    return null
+  }
+  const openPrereqs = work.awaitingAnswerAt === null
+    ? await tx.taskDependency.count({
+        where: {
+          taskId: work.taskId,
+          dependsOn: { archivedAt: null, status: { notIn: [...CLOSED_DEPENDENCY_STATUSES] } },
+        },
+      })
+    : 1
+  if (openPrereqs === 0) return null
+  if (await hasPendingT3Reviewer(tx, workId)) return null
+  const staleCutoff = new Date(now.getTime() - STALE_LINK_WINDOW_MS)
+  const [counts] = await tx.$queryRaw<Array<{
+    matchingWorkPr: bigint; nonIdleUnreleased: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint
+  }>>(Prisma.sql`
+    SELECT
+      count(*) FILTER (
+        WHERE d.released_at IS NULL AND d.work_unit_id IS NULL AND d.pr_number IS NOT NULL
+          AND (w.pull_request_url IS NULL OR w.pull_request_url ~ ('/' || d.pr_number::text || '([/?#]|$)'))
+      ) AS "matchingWorkPr",
+      count(*) FILTER (
+        WHERE d.released_at IS NULL AND (
+          d.source <> 't3'
+          OR d.withdrawn_at IS NOT NULL
+          OR d.pending_turn IS NOT NULL
+          OR d.publication IS NOT NULL
+          OR (d.intent ? 'importWatch')
+          OR (wu.id IS NOT NULL AND upper(COALESCE(wu.last_pr_state, '')) = 'MERGED')
+          OR (d.pr_number IS NOT NULL AND (
+            d.feedback_state->>'status' IS DISTINCT FROM 'confirmed'
+            OR lower(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'merged'
+            OR EXISTS (
+              SELECT 1 FROM jsonb_array_elements_text(
+                COALESCE(d.feedback_state->'snapshot'->'incomplete', '[]'::jsonb)
+              ) lane
+              WHERE lane IN ('actions', 'statuses')
+            )
+            OR EXISTS (
+              SELECT 1 FROM jsonb_each(
+                COALESCE(d.feedback_state->'snapshot'->'checks', '{}'::jsonb)
+              ) chk
+              WHERE chk.value->>'state' IN ('failed', 'pending', 'unknown')
+            )
+          ))
+          OR NOT EXISTS (
+            SELECT 1 FROM dev_thread_links l
+            WHERE l.id = d.id
+              AND l.state = 'idle'
+              AND l.waiting_kind IS NULL
+              AND l.request_hint_at IS NULL
+              AND l.fenced_at IS NULL
+              AND l.last_checked_at IS NOT NULL
+              AND l.last_checked_at >= ${staleCutoff}
+          )
+          OR EXISTS (
+            SELECT 1 FROM dev_ticket_coordination c
+            WHERE c.writer_id = d.id
+              AND c.kind = 'question'
+              AND c.status IN ('open', 'human', 'ready', 'sending')
+          )
+        )
+      ) AS "nonIdleUnreleased",
+      count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement",
+      count(*) FILTER (WHERE ${openUnitPrChecksSql}) AS "openUnitPrChecks"
+    FROM dev_ticket_writers d
+    JOIN agent_ticket_work w ON w.id = d.work_id
+    LEFT JOIN workflow_work_units wu ON wu.id = d.work_unit_id
+    WHERE d.work_id = ${workId}::uuid
+  `)
+  if (!counts || Number(counts.nonIdleUnreleased) > 0 || Number(counts.pendingSettlement) > 0
+    || Number(counts.openUnitPrChecks) > 0) {
+    return null
+  }
+  // When the work itself tracks an open PR without a matching unreleased ticket PR writer,
+  // require verified clean check counts rather than null/unknown checks.
+  const openWorkPr = work.pullRequestUrl !== null && (work.lastPrState ?? '').toUpperCase() !== 'CLOSED'
+  if (openWorkPr && Number(counts.matchingWorkPr) === 0 && !isCleanChecksObject(work.lastChecks)) return null
+  return 'blocked_idle'
+}

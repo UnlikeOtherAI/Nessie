@@ -246,7 +246,9 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
           + 'when nothing changed.']
         : []),
       `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes `
-        + `(settled Review tickets with no active writer back off to ${TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES} minutes and allow longer check_back_in delays). When woken, `
+        + '(settled Review tickets with no active writer, and cleanly idle tickets blocked on open prerequisites or '
+        + `awaiting an answer, back off to ${TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES} minutes and allow longer `
+        + 'check_back_in delays; unblocking or an answer still wakes you immediately). When woken, '
         + 'check the coding session, the pull request and its checks, and unblock whatever is stuck: restart a session, '
         + 'switch coding agent or computer, or ask on the ticket.',
     ]),

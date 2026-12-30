@@ -14,7 +14,24 @@ import {
   TICKET_WORK_LIVE_STATUSES,
 } from '@nessie/schemas'
 
+import {
+  archivedUnsettledLinkSql,
+  isIdleSettledReviewWork,
+  isIdleWaitingTicketWork,
+  supersededWriterSql,
+  transferredPullWriterSql,
+  type TicketWorkIdleBackoffKind,
+} from './ticket-work-reminder-policy.js'
 import { writeTicketWorkThreadRow } from './ticket-work-thread.js'
+
+export {
+  archivedUnsettledLinkSql,
+  isIdleSettledReviewWork,
+  isIdleWaitingTicketWork,
+  supersededWriterSql,
+  transferredPullWriterSql,
+  type TicketWorkIdleBackoffKind,
+}
 
 /**
  * `check_back_in` reminders (docs/standards/ticket-work.md → "Reminders, the
@@ -63,68 +80,6 @@ export const CHECK_BACK_IN_RANGE_REFUSAL = (given: unknown): string =>
 const inRange = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= CHECK_BACK_IN_MINUTES.min && minutes <= CHECK_BACK_IN_MINUTES.max
 
-export const isIdleSettledReviewWork = async (
-  tx: PrismaClient | Prisma.TransactionClient,
-  workId: string,
-): Promise<boolean> => {
-  const work = await tx.agentTicketWork.findUnique({
-    where: { id: workId },
-    select: { awaitingAnswerAt: true, task: { select: { status: true } } },
-  })
-  if (!work || work.task?.status !== 'review') return false
-  const [counts] = await tx.$queryRaw<Array<{
-    unreleased: bigint; settledOk: bigint; pendingSettlement: bigint
-  }>>(Prisma.sql`
-    SELECT
-      count(*) FILTER (WHERE d.released_at IS NULL) AS unreleased,
-      count(*) FILTER (
-        WHERE d.released_at IS NOT NULL
-          AND d.shutdown->>'archived' = 'true'
-          AND d.shutdown->>'missing' IS NULL
-      ) AS "settledOk",
-      count(*) FILTER (
-        WHERE d.released_at IS NOT NULL AND (
-          (d.feedback_state ? 'mergeWake'
-            AND d.feedback_state->>'settledMerge' IS DISTINCT FROM d.feedback_state->>'mergeWake')
-          OR d.shutdown->>'missing' IS NOT NULL
-          OR (d.pr_number IS NOT NULL
-            AND (d.shutdown IS NULL OR d.shutdown->>'archived' IS DISTINCT FROM 'true'))
-          OR (d.intent ? 'originalEnvironmentId' AND d.work_unit_id IS NULL
-            AND d.intent->>'importSuccessor' IS NULL AND d.pr_number IS NOT NULL
-            AND EXISTS (
-              SELECT 1 FROM dev_ticket_turns x
-              WHERE x.writer_id = d.id AND x.receipt->>'mode' = 'transferred'
-                AND (d.intent->'transferSettlements'->(x.request_key::text)->>'sha'
-                    IS DISTINCT FROM d.feedback_state->>'mergeWake'
-                  OR d.intent->'transferSettlements'->(x.request_key::text)->>'step'
-                    IS DISTINCT FROM 'confirmed')
-            ))
-          OR ((d.intent->>'importToken' IS NOT NULL
-              OR d.intent->'importAttempt'->>'token' IS NOT NULL
-              OR d.intent->>'unsettledImportAt' > to_char(now() AT TIME ZONE 'UTC' - interval '1 hour',
-                'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
-            AND d.intent->>'importSuccessor' IS NULL
-            AND (d.intent#>>'{importSettlement,sha}' IS DISTINCT FROM d.feedback_state->>'mergeWake'
-              OR d.intent#>>'{importSettlement,token}' IS DISTINCT FROM
-                COALESCE(d.intent#>>'{importAttempt,token}', d.intent->>'importToken')))
-          OR (d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
-            AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
-            AND NOT (d.intent ? 'importWatch')
-            AND (d.intent ? 'archiveRetirement' OR EXISTS (
-              SELECT 1 FROM dev_thread_links l
-              WHERE l.id = d.id
-                AND l.organize_state->>'archived' = 'true'
-                AND l.organize_state->>'settled' = 'false'
-            )))
-        )
-      ) AS "pendingSettlement"
-    FROM dev_ticket_writers d
-    WHERE d.work_id = ${workId}::uuid
-  `)
-  if (!counts || Number(counts.unreleased) > 0 || Number(counts.pendingSettlement) > 0) return false
-  return Number(counts.settledOk) > 0 || work.awaitingAnswerAt !== null
-}
-
 const setTicketWorkReminder = async (
   tx: Prisma.TransactionClient,
   input: AgentReminderSetInput & { workId: string; now: Date; note: string },
@@ -147,10 +102,11 @@ const setTicketWorkReminder = async (
     return refuse('This ticket is in review, so its work waits for people: a person moving it back into a '
       + 'start-work column wakes you. There is no need for a reminder.')
   }
-  // Active work is checked at least hourly; settled Review tickets waiting on
-  // humans or another ticket may schedule up to CHECK_BACK_IN_MINUTES.max.
-  const idleReview = await isIdleSettledReviewWork(tx, input.workId)
-  let minutes = idleReview ? input.minutes : Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES)
+  // Active work is checked at least hourly; settled Review tickets and cleanly
+  // idle tickets blocked on open prerequisites or awaiting a human answer may
+  // schedule up to CHECK_BACK_IN_MINUTES.max.
+  const idleKind = await isIdleWaitingTicketWork(tx, input.workId, input.now)
+  let minutes = idleKind ? input.minutes : Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES)
   // An actively working T3 writer wakes this ticket automatically when its
   // turn ends or after 15m of quiet; raise short busy-poll check-backs to the
   // safety-net floor.
@@ -289,6 +245,10 @@ export const TICKET_WORK_HOURLY_CHECK_NOTE = 'Hourly progress check: the ticket 
 /** The note on the longer fallback reminder for settled Review tickets waiting on humans or another ticket. */
 export const TICKET_WORK_IDLE_REVIEW_CHECK_NOTE = 'Scheduled review check: the ticket is still in Review with its coding session settled.'
 
+/** The note on the longer fallback reminder for cleanly idle tickets blocked on prerequisites or awaiting an answer. */
+export const TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE =
+  'Scheduled blocked check: the ticket is waiting on open prerequisites or an answer while its coding session is idle.'
+
 /** A fresh status check may reacquire authority. The failed run and its prompt never replay.
  * Bound reconnect flapping to one early check per failure streak. */
 async function reconnectCheck(tx: Prisma.TransactionClient, input: {
@@ -367,7 +327,12 @@ export const ensureTicketWorkCheckBack = async (
   const recover = work.status === 'active'
     && await reconnectCheck(tx, { workId: input.workId, runId: input.runId, agentId: work.agentId,
       threadId: work.threadId, now })
-  const idleReview = !recover && await isIdleSettledReviewWork(tx, input.workId)
+  const idleKind = recover ? null : await isIdleWaitingTicketWork(tx, input.workId, now)
+  const fallbackNote = idleKind === 'idle_review'
+    ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE
+    : idleKind === 'blocked_idle'
+      ? TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE
+      : TICKET_WORK_HOURLY_CHECK_NOTE
   const hourlyDueAt = new Date(+now + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000)
   if (pending) {
     if (recover && pending.automaticCheck) {
@@ -382,9 +347,9 @@ export const ensureTicketWorkCheckBack = async (
       })
       return advanced.count === 1
     }
-    // Work left idle Review (e.g. moved back to In progress or started a new writer):
+    // Work left idle-waiting state (e.g. unblocked, answered, or active writer resumed):
     // pull any >60m pending reminder back inside the hourly safety net.
-    if (!recover && !idleReview && pending.dueAt > hourlyDueAt) {
+    if (!recover && !idleKind && pending.dueAt > hourlyDueAt) {
       const pulled = await tx.agentReminder.updateMany({
         where: { id: pending.id, status: 'pending', dueAt: pending.dueAt },
         data: {
@@ -394,9 +359,16 @@ export const ensureTicketWorkCheckBack = async (
       })
       return pulled.count === 1
     }
+    // Refresh the automatic fallback note when flipping between idle_review and blocked_idle.
+    if (!recover && idleKind && pending.automaticCheck && pending.note !== fallbackNote) {
+      await tx.agentReminder.updateMany({
+        where: { id: pending.id, status: 'pending', automaticCheck: true, note: pending.note },
+        data: { note: fallbackNote },
+      })
+    }
     return false
   }
-  const fallbackMinutes = idleReview
+  const fallbackMinutes = idleKind
     ? TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES
     : TICKET_WORK_CHECK_BACK_MAX_MINUTES
   const check = recover ? {
@@ -405,7 +377,7 @@ export const ensureTicketWorkCheckBack = async (
       + 'Verify prior effects and never repeat an action on a missing reply alone.',
   } : {
     automaticCheck: true, dueAt: new Date(+now + fallbackMinutes * 60_000),
-    note: idleReview ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : TICKET_WORK_HOURLY_CHECK_NOTE,
+    note: fallbackNote,
     createdByRunId: input.runId,
   }
   await tx.agentReminder.create({

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Back off cleanly idle tickets waiting on prerequisites or answers to 12h fallback checks",
+  "changes": [
+    "Active tickets in In progress or Review that are blocked on open formal prerequisites or awaiting a human answer—with recently observed cleanly idle coding sessions, confirmed clean CI on the ticket and work units, no active native or pending T3 reviewers, no merged PR awaiting closure, and no pending settlements—now honour check_back_in up to 24 hours and back off automatic fallback checks to 12 hours while waking immediately when unblocked or answered and tightening back to 60 minutes via sweep when those guards fail.",
+    "Shared the superseded/transferred-PR archived predecessor SQL predicate across session checks and reminder policy, guarded settled Review backoff against reopened live sessions and active reviewers, and scoped shutdown-archive fallback in ticket digests to observations older than releasedAt."
+  ]
+}
