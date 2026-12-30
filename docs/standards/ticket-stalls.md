@@ -142,3 +142,14 @@ alone cannot defer the agent. A queued turn or an unlinked PR observed in T3
 invalidates the previous activity evidence. A released writer remains readable under the
 current ticket grant for checking missing settlement receipts.
 A reminder explicitly requested by the agent always fires, even with identical text.
+
+When T3 Code leaves an answered or superseded async question from an earlier turn
+counted in `pendingRequestCount` after subsequent turns run and complete, the worker
+clears the busy fence only when the thread is terminal with `activeRunId = null`,
+`pendingQuestionRequestIds` (when reported by newer T3) is empty, `t3_pending_request(list)`
+accounts for every counted pending request (ruling out approvals and secrets), an
+unchanged header re-read brackets the list call, and every listed request ID is already
+`closed` (superseded by a later turn) or `delivered` (answered) on an earlier `runId`
+in `dev_ticket_coordination` with no open current-turn protected request. Any active
+turn, unverified question, non-question approval/secret request, or `dev_thread_move`
+on a thread with `pendingRequestCount > 0` stays fail-closed.

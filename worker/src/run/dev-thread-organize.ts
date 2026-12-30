@@ -15,6 +15,7 @@ import { pendingRun } from './dev-ticket-import-proof.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWorkspace, readWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { clearProvenStalePendingPage } from './dev-ticket-stale-pending.js'
 import { authorizeDevThread, mayGroupDevThreads } from './dev-thread-authority.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -98,7 +99,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   // Read the host before locking, then compare the exact T3 snapshot again.
   const settlingOld = requested.action === 'settle' && before.retired && before.writer?.releasedAt
     && !workUnitId && before.task.status !== 'done'
-  const prior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
+  const rawPrior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
+  const prior = rawPrior && archive ? await clearProvenStalePendingPage(prisma, client, archive.retired, rawPrior)
+    : rawPrior
   const cleanup = prior && archive && (archive.archiveOnly || prior.thread.archived
     || archive.retired.intent.archiveRetirement
     || DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.archived)
@@ -131,9 +134,14 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
       || !await verifiedDevEnvironmentMachine(tx, auth.env, auth.env.instanceId, executorId)) throw denied()
     // A turn can arrive while we wait for the locks or the grant checks.
-    const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
-    if (page.thread.threadId !== threadId || page.thread.projectId !== link.remoteProjectId) throw denied()
-    if (!cleanup && settlingOld && (page.thread.archived || checked?.retired.intent.archiveRetirement)) throw denied()
+    const rawPage = await client.read(threadId, { limit: 1 }, 50, 4_000)
+    if (rawPage.thread.threadId !== threadId || rawPage.thread.projectId !== link.remoteProjectId) throw denied()
+    if (!cleanup && settlingOld && (rawPage.thread.archived || checked?.retired.intent.archiveRetirement)) {
+      throw denied()
+    }
+    const busyWriter = checked?.retired
+      ?? (rawPage.thread.pendingRequestCount > 0 && policy.writer ? await readWriter(tx, link.id) : null)
+    const page = busyWriter ? await clearProvenStalePendingPage(tx, client, busyWriter, rawPage) : rawPage
     const refusal = checkT3Organize(requested, policy, t3TurnBusy(page.thread) || pendingRun(page))
     if (refusal) throw new Error(t3OrganizeFailureText(refusal))
     return { page, policy, checked, links: all.links }
@@ -169,7 +177,10 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   // T3 Code lists the group tool also to a connection that may not use it, or not on this thread.
   if (project && failure && groupsUnavailable(failure)) return unavailable(failure)
   const result = await readT3AfterChange(prisma, threadId, tx =>
-    readBackDevT3Organize(tx, client, input, link, failure ?? null))
+    readBackDevT3Organize(tx, client, input, link, failure ?? null, undefined, async next => {
+      const readbackWriter = next.thread.pendingRequestCount > 0 && before.writer ? await readWriter(tx, link.id) : null
+      return readbackWriter ? clearProvenStalePendingPage(tx, client, readbackWriter, next) : next
+    }))
   if (!result.ok) throw new Error(t3OrganizeFailureText(result))
   if (requested.action === 'settle' && !result.row.settled) {
     throw new Error('No T3 settlement receipt yet. Read this session again before retrying.')

@@ -5,6 +5,7 @@ import { activeTicketTurn, ticketTimeline, isTicketAudienceLineage, ticketAudien
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { clearProvenStalePending } from './dev-ticket-stale-pending.js'
 import { digest, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { verifyAccount } from './dev-ticket-placement.js'
 import { writerAccountReadings } from './dev-ticket-accounts.js'
@@ -157,8 +158,9 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
       return { status: saved.status, model: saved.verdict, sessionId: writer.id }
     }
     const page = await client.read(link.threadId, { limit: 1 }, 50)
-    if (writer.pendingTurn || t3TurnBusy(page.thread)
-      || (page.thread.latestRunId ?? null) !== writer.lastRunId) throw new Error('Wait for the current T3 turn.')
+    const effective = await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
+    if (writer.pendingTurn || t3TurnBusy(effective)
+      || (effective.latestRunId ?? null) !== writer.lastRunId) throw new Error('Wait for the current T3 turn.')
     const route = await currentWriter(prisma, writer, link, routes)
     const selected = await verifyChoice(route, client, {
       environmentId: link.environmentId, t3ProjectId: link.remoteProjectId, selectionReason: input.reason,

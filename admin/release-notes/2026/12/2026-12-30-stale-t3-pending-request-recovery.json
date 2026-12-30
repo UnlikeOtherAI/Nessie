@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Recover completed T3 turns blocked by answered or superseded prior-run pending questions",
+  "changes": [
+    "Ticket T3 request polling, merge settlement, session organization, coordinated delivery/model deferral, review/publish/configure/read evidence checks, and repository feedback delivery now clear the pending-request busy fence when T3 reports a terminal idle thread whose pendingRequestCount is 100% accounted for by t3_pending_request(list) IDs already closed or delivered on earlier turns in dev_ticket_coordination, bracketed by an unchanged header re-read.",
+    "Any active turn, non-empty pendingQuestionRequestIds, unverified question, open current-turn protected request, non-question approval/secret request, or dev_thread_move remains strictly fail-closed."
+  ]
+}

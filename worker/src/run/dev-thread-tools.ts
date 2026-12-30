@@ -1,4 +1,5 @@
 import { coordinationSession, stopCoordination } from './dev-ticket-coordination.js'
+import { clearProvenStalePending, clearProvenStalePendingPage } from './dev-ticket-stale-pending.js'
 import { outgoingTicketLineage, specialistSourceIds } from './dev-ticket-audience.js'
 import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
@@ -254,8 +255,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       || moved) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
-    await recordThreadEvidence(prisma, writer, page)
-    return page
+    const normalized = await clearProvenStalePendingPage(prisma, client, writer, page)
+    await recordThreadEvidence(prisma, writer, normalized)
+    return normalized
   }
   if (name === 'dev_thread_coordinate' || name === 'dev_thread_send' && coordinated?.kind === 'session') {
     if (writer && !coordinated && z.object({ action: z.literal('status') }).safeParse(args).success) {
@@ -270,7 +272,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (!writer) throw new Error('No writer reservation for this session.')
       await admission()
       const page = await confirmWorkspace()
-      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
+      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) {
+        throw new Error('Wait for the writer to finish.')
+      }
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
         revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined,
         mayGroupDevThreads(ctx.resolvedBuiltinToolIds), ctx)
@@ -299,7 +303,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         // just pinned this exact path with the current session and run.
         const confirmed = { ...writer, worktree: writer.worktree ?? page.thread.worktreePath ?? null }
         return recordTicketMerge(ctx, confirmed, link, merged.data, readRoutes,
-          () => client.read(link.threadId!, { limit: 1 }, 50), revalidate, host)
+          async () => clearProvenStalePendingPage(prisma, client, confirmed,
+            await client.read(link.threadId!, { limit: 1 }, 50)), revalidate, host)
       }
       const working = page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r =>
         r.startedAt && r.runId === writer.lastRunId && r.status === 'completed')
@@ -330,6 +335,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           throw new Error('The session just started another turn. Read it again.')
         }
         await revalidate()
+        response.thread = await clearProvenStalePending(prisma, client, writer, response.thread, response.items)
         await recordThreadEvidence(prisma, writer, response)
         const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),
           await withheldTurn(prisma, writer, link)].filter(Boolean)
