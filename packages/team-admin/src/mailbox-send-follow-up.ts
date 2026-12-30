@@ -101,7 +101,8 @@ const settle = async (
       bounces: [...known, ...fresh] as Prisma.InputJsonValue, bouncedAt: row.bouncedAt ?? now,
     } })
     await ringMailDelivery(tx, row, fresh.slice(0, Math.max(0, MAX_ALERTS - known.length))
-      .map((bounce) => ({ outcome: 'bounced', recipient: bounce.address, reason: bounce.reason })))
+      .map((bounce) => ({ outcome: 'bounced', recipient: bounce.address, reason: bounce.reason })),
+    { source: 'mailbox', attemptAt: row.sentAt })
   }
   // New mail may have brought the next look forward meanwhile; that one stands.
   await tx.mailboxSendAction.updateMany({ where: { id: row.id, followUpAt: lease }, data: { followUpAt: next } })

@@ -114,13 +114,13 @@ const reportSmtpSettlementFailure = (error: unknown): never => {
 export const resolveStaleMailboxSendDispatches = async (
   prisma: PrismaClient,
   deps: { now?: () => Date } = {},
-): Promise<Array<{ id: string; organizationId: string; ownerUserId: string; connectionId: string }>> => {
+): Promise<Array<{ id: string; organizationId: string }>> => {
   const now = deps.now?.() ?? new Date()
   const staleAt = new Date(now.getTime() - MAILBOX_SEND_STALE_CLAIM_WINDOW_MS)
   const candidates = await prisma.mailboxSendAction.findMany({
     where: { state: 'dispatching', claimedAt: { lt: staleAt } },
     orderBy: { claimedAt: 'asc' },
-    select: { clientRequestId: true, connectionId: true, id: true, organizationId: true, ownerUserId: true },
+    select: { claimedAt: true, clientRequestId: true, connectionId: true, id: true, organizationId: true, ownerUserId: true },
     take: 50,
   })
   const settled: typeof candidates = []
@@ -131,7 +131,10 @@ export const resolveStaleMailboxSendDispatches = async (
         where: { id: candidate.id, state: 'dispatching', claimedAt: { lt: staleAt } },
         data: { state: 'delivery_unknown', claimedAt: null, heldCiphertext: null },
       })
-      if (count === 1) await ringMailDelivery(tx, candidate, [{ outcome: 'unknown', recipient: null, reason: null }])
+      if (count === 1) {
+        await ringMailDelivery(tx, candidate, [{ outcome: 'unknown', recipient: null, reason: null }],
+          { source: 'mailbox', attemptAt: candidate.claimedAt ?? staleAt })
+      }
       return count === 1
     }).catch(reportSmtpSettlementFailure)
     if (moved) settled.push(candidate)

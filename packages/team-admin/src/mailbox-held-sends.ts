@@ -6,6 +6,7 @@ import { MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import { ConnectedMailError, mailboxForActor, type Actor, type ConnectedMailDeps } from './connected-mail-core.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { MailboxCredentialMissingError, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
+import { onlyRecipientOf } from './mail-delivery-alerts.js'
 import { requireCommsDispatchClaim, type MailboxSendActionInput } from './mailbox-send-claim.js'
 import {
   failureOnRow, NO_FAILURE, settleMailboxSend, type MailboxSendFailure, type SettleMailboxFailure,
@@ -119,12 +120,6 @@ export type HeldMailboxSendOutcome = {
   status: 'sent' | 'delivery_unknown' | 'held' | 'ready'
 }
 
-/** Of several recipients the bell names none: a refusal of one would read as if it were about another. */
-const onlyRecipient = (mail: HeldMailboxPayload['mail']): string | null => {
-  const all = [...mail.to, ...(mail.cc ?? []), ...(mail.bcc ?? [])]
-  return all.length === 1 ? all[0]! : null
-}
-
 /** Why a send stopped before its mail server was asked. A fault of our own is worth another try. */
 const failureBeforeSending = (error: unknown): MailboxSendFailure => {
   const own = !(error instanceof ConnectedMailError) || error.code === 'PROVIDER_FAILED'
@@ -202,7 +197,7 @@ export const dispatchHeldMailboxSend = async (
     const payload = JSON.parse(
       openSecret(deps.encryptionSecret, row.heldCiphertext, purposeFor(row.id)),
     ) as HeldMailboxPayload
-    recipient = onlyRecipient(payload.mail)
+    recipient = onlyRecipientOf(payload.mail)
     send = await openHeldSend(prisma, row, payload, now, deps)
   } catch (error) {
     const settlement = settleFailure(failureBeforeSending(error))

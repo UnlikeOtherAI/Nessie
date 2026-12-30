@@ -49,6 +49,7 @@ export const userAlertTeamWhere = (
     // The mailbox the email left from is a team's, or the sender's own in the organisation.
     { kind: 'mail_delivery', mailboxConnection: { is: { organizationId: reader.organizationId,
       OR: [{ teamId }, { teamId: null, ownerUserId: reader.userId }] } } },
+    { kind: 'mail_delivery', commsConnection: { is: { teamId } } },
     // An agent belongs to its team; a personal assistant, which has none, is its owner's in the organisation.
     { kind: 'agent_model_health', actorAgent: { is: { organizationId: reader.organizationId,
       OR: [{ teamId }, { teamId: null, ownerUserId: reader.userId }] } } },

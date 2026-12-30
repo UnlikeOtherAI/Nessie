@@ -11,6 +11,7 @@ import { type GoogleCapabilityId } from '@nessie/schemas'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import { loadUserGoogleCommsCredential, selectUserGoogleConnection } from './comms-account-selection.js'
+import { NEW_DRAFT_SEND } from './draft-send-settlement.js'
 import { GmailDraftError, knownDraftReplay, mapCredentialError } from './gmail-draft-errors.js'
 import { normalizeGmailDraftMessage, signGmailDraftMessage } from './gmail-draft-signature.js'
 import { dispatchClaimedDraft } from './gmail-draft-dispatch.js'
@@ -360,7 +361,7 @@ export const sendDraftForUser = async (
       // A validating send is not yet dispatchable. Recovery treats its stale
       // claim as a draft because it has not crossed the provider send boundary.
       sendAfter: null, heldHumanSendFingerprint: null,
-      claimedAt: now,
+      claimedAt: now, ...NEW_DRAFT_SEND,
     },
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
@@ -461,7 +462,8 @@ export const undoHeldSend = async (
       state: 'sending',
       sendAfter: { gt: now },
     },
-    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null,
+      ...NEW_DRAFT_SEND, undoneAt: now },
   })
   if (claimed.count !== 1) {
     const existing = await prisma.gmailDraftAction.findFirst({ where: whereOwned })

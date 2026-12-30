@@ -7,6 +7,7 @@ import {
 } from '@nessie/comms-microsoft'
 
 import { selectUserMicrosoftConnection } from './comms-account-selection.js'
+import { NEW_DRAFT_SEND } from './draft-send-settlement.js'
 import { dispatchClaimedMicrosoftDraft } from './microsoft-draft-dispatch.js'
 import {
   draftClient,
@@ -287,7 +288,7 @@ export const sendMicrosoftDraftForUser = async (
   if (expected !== existing.contentFingerprint) throw new MicrosoftDraftError('DRAFT_CHANGED')
   const claimed = await prisma.microsoftDraftAction.updateMany({
     where: { id: existing.id, state: 'draft' },
-    data: { state: 'sending', sendAfter: null, heldHumanSendFingerprint: null, claimedAt: now },
+    data: { state: 'sending', sendAfter: null, heldHumanSendFingerprint: null, claimedAt: now, ...NEW_DRAFT_SEND },
   })
   if (claimed.count !== 1) throw new MicrosoftDraftError('DRAFT_NOT_SENDABLE')
   try {
@@ -334,7 +335,8 @@ export const undoHeldMicrosoftSend = async (
       state: 'sending',
       sendAfter: { gt: now },
     },
-    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null,
+      ...NEW_DRAFT_SEND, undoneAt: now },
   })
   if (claimed.count !== 1) {
     const existing = await findOwned(prisma, input)

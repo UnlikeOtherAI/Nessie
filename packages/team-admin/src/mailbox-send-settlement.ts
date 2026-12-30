@@ -49,6 +49,6 @@ export const settleMailboxSend = (
     where: { id: action.id, state: 'dispatching', claimedAt },
     data: { ...(state === 'held' ? {} : ERASED_HELD_MESSAGE), ...data, state, claimedAt: null },
   })
-  if (count === 1) await ringMailDelivery(tx, action, news)
+  if (count === 1) await ringMailDelivery(tx, action, news, { source: 'mailbox', attemptAt: claimedAt })
   return count === 1
 })

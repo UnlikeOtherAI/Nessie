@@ -1,5 +1,5 @@
-import type { GmailDraftAction, PrismaClient } from '@prisma/client'
-import type { MailDelivery } from '@nessie/schemas'
+import type { GmailDraftAction, Prisma, PrismaClient } from '@prisma/client'
+import { MailDeliveryReasonSchema, type MailDelivery } from '@nessie/schemas'
 
 import { ConnectedMailError, type Actor } from './connected-mail-core.js'
 import type { SentEmailDelivery, SentEmailRef } from './mailbox-delivery.js'
@@ -15,16 +15,32 @@ const STATES = {
   sending: 'held', dispatching: 'sending', sent: 'sent', delivery_unknown: 'unknown', discarded: 'cancelled',
 } as const satisfies Record<GmailDraftAction['state'], MailDelivery['state']>
 
-export const draftDeliveryOf = (row: Pick<GmailDraftAction, 'state' | 'sendAfter' | 'sentAt'>): MailDelivery => ({
-  state: STATES[row.state],
-  final: row.state !== 'sending' && row.state !== 'dispatching',
-  reason: null,
-  detail: null,
-  bounces: [],
-  sendAfter: row.state === 'sending' ? row.sendAfter?.toISOString() ?? null : null,
-  sentAt: row.sentAt?.toISOString() ?? null,
-  watchedUntil: null,
-})
+const DELIVERY = {
+  state: true, providerDraftId: true, sendAfter: true, sentAt: true, undoneAt: true, failureReason: true,
+} as const satisfies Prisma.GmailDraftActionSelect
+
+type DraftDeliveryRow = Prisma.GmailDraftActionGetPayload<{ select: typeof DELIVERY }>
+
+const stateOf = (row: DraftDeliveryRow): MailDelivery['state'] => {
+  // Nothing sends a draft the provider never confirmed.
+  if (row.state === 'delivery_unknown' && row.providerDraftId === null) return 'not_sent'
+  const state = STATES[row.state]
+  return state === 'not_sent' && row.undoneAt !== null ? 'cancelled' : state
+}
+
+export const draftDeliveryOf = (row: DraftDeliveryRow): MailDelivery => {
+  const state = stateOf(row)
+  return {
+    state,
+    final: state !== 'held' && state !== 'sending',
+    reason: state === 'not_sent' ? MailDeliveryReasonSchema.safeParse(row.failureReason).data ?? null : null,
+    detail: null,
+    bounces: [],
+    sendAfter: row.state === 'sending' ? row.sendAfter?.toISOString() ?? null : null,
+    sentAt: row.sentAt?.toISOString() ?? null,
+    watchedUntil: null,
+  }
+}
 
 export const readDraftDelivery = async (
   prisma: PrismaClient, actor: Actor, source: 'gmail' | 'microsoft', connectionId: string, email: SentEmailRef,
@@ -34,7 +50,7 @@ export const readDraftDelivery = async (
       connectionId, organizationId: actor.organizationId, ownerUserId: actor.userId,
       ...('actionId' in email ? { id: email.actionId } : { clientRequestId: email.clientRequestId }),
     },
-    select: { id: true, state: true, sendAfter: true, sentAt: true },
+    select: { id: true, ...DELIVERY },
   }
   const row = source === 'gmail'
     ? await prisma.gmailDraftAction.findFirst(query)
