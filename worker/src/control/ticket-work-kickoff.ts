@@ -226,7 +226,8 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'Have the writer update its branch for conflicts and merge its PR when authorized and checks and review pass. '
         + 'After any merge, verify the merged revision even if the session ended. Record evidence, update the checklist '
         + 'and Evals. Keep real holds and unmet criteria open with the specific gap.',
-      'Drive delivery unless the developer opted out for this project. Load the current t3-mcp skill before T3 use. '
+      'Drive delivery unless the developer opted out for this project. Load the current t3-mcp skill before T3 use '
+        + 'unless its text is already in this run\'s context. '
         + 'Check all sessions with dev_thread_read references:true on an hourly discrepancy. '
         + 'For shared work, reference the related ticket from the owning session. Only the owner steers it.',
       settlementBeforeDone,
@@ -241,7 +242,8 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + `reaches the next by itself. ${TICKET_RULE_HINT}`,
       ...(work.wakeNumber > 1
         ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
-          + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments when nothing changed.']
+          + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments '
+          + 'when nothing changed.']
         : []),
       `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes `
         + `(settled Review tickets with no active writer back off to ${TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES} minutes and allow longer check_back_in delays). When woken, `
