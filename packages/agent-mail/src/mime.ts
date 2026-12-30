@@ -1,5 +1,5 @@
 import { fileContentDisposition } from '@nessie/runtime'
-import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
+import { replyReferencesOf, replyThreadHeaders, type ConnectedMailCalendarInvite } from '@nessie/schemas'
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser'
 
 import { normalizeAddress, normalizeMessageId, normalizeOutboundAddress, parseReferences } from './address.js'
@@ -28,6 +28,8 @@ export type ParsedEmail = {
   rfcMessageId: string | null
   inReplyTo: string | null
   references: string[]
+  /** What a reply's `References` header carries, each id in its sender's own spelling. */
+  replyReferences: string[]
   fromAddress: string | null
   fromAddressCount: number
   fromName: string | null
@@ -130,6 +132,12 @@ export const parseInboundEmail = async (
     references: parseReferences(
       Array.isArray(parsed.references) ? parsed.references.join(' ') : parsed.references,
     ),
+    replyReferences: replyReferencesOf({
+      inReplyTo: parsed.inReplyTo,
+      messageId: parsed.messageId,
+      references: Array.isArray(parsed.references) ? parsed.references
+        : parsed.references?.trim().split(/\s+/) ?? [],
+    }),
     replyToAddress: normalizeAddress(parsed.replyTo?.value?.[0]?.address ?? undefined),
     rfcMessageId: normalizeMessageId(parsed.messageId ?? undefined),
     snippet: buildSnippet(textBody),
@@ -185,6 +193,13 @@ export type OutboundEmail = {
    * without one-click writes to.
    */
   listUnsubscribe?: { url: string; mailto?: string | null }
+  /** When the message was written; the same date makes the same bytes twice. */
+  date?: Date
+  /**
+   * Write the blind recipients into the headers. Only for the sender's own copy
+   * in their Sent folder, which is where a mail app shows them.
+   */
+  showBcc?: true
 }
 
 const encodeHeaderValue = (value: string): string => {
@@ -213,6 +228,14 @@ const outboundMessageId = (label: string, value: string): string => {
   const normalized = normalizeMessageId(value)
   if (!normalized) throw new Error(`${label} must not be empty`)
   return normalized
+}
+
+/** Another sender's id keeps its spelling: the mail systems that match it compare it exactly. */
+const quotedMessageId = (label: string, value: string): string => {
+  assertHeaderSafe(label, value)
+  const bare = value.trim().replace(/^<+/, '').replace(/>+$/, '').trim()
+  if (!bare || /[<>\s]/.test(bare)) throw new Error(`${label} is not a message id`)
+  return bare
 }
 
 const RFC5322_SPECIALS = /[()<>@,;:\\".[\]]/
@@ -245,8 +268,9 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
   const bcc = (email.bcc ?? []).map((address) => outboundAddress('Bcc', address))
   if (to.length === 0) throw new Error('At least one recipient is required')
   const messageId = outboundMessageId('Message-ID', email.messageId)
-  const inReplyTo = email.inReplyTo ? outboundMessageId('In-Reply-To', email.inReplyTo) : null
-  const references = (email.references ?? []).map((value) => outboundMessageId('References', value))
+  const thread = replyThreadHeaders(email)
+  const inReplyTo = thread.inReplyTo ? quotedMessageId('In-Reply-To', thread.inReplyTo) : null
+  const references = (thread.references ?? []).map((value) => quotedMessageId('References', value))
   assertHeaderSafe('Subject', email.subject)
   const boundary = `----nessie-${messageId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}`
   const headers: string[] = [
@@ -254,11 +278,12 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
     `To: ${to.join(', ')}`,
   ]
   if (cc.length) headers.push(`Cc: ${cc.join(', ')}`)
-  // Bcc is deliberately NOT written into the MIME: SES takes blind recipients
+  if (email.showBcc && bcc.length) headers.push(`Bcc: ${bcc.join(', ')}`)
+  // Bcc is otherwise deliberately NOT written into the MIME: SES takes blind recipients
   // from the API destination, and a Bcc header would disclose them to everyone.
   headers.push(`Subject: ${encodeHeaderValue(email.subject)}`)
   headers.push(`Message-ID: <${messageId}>`)
-  headers.push(`Date: ${new Date().toUTCString()}`)
+  headers.push(`Date: ${(email.date ?? new Date()).toUTCString()}`)
   if (email.autoSubmitted === 'auto-replied') headers.push('Auto-Submitted: auto-replied')
   headers.push('MIME-Version: 1.0')
   if (inReplyTo) headers.push(`In-Reply-To: <${inReplyTo}>`)

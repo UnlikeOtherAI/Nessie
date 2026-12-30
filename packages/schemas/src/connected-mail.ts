@@ -236,6 +236,13 @@ export const ConnectedMailMessageSchema = z.object({
   calendarInvite: ConnectedMailCalendarInviteSchema.optional(),
   inReplyTo: z.string().max(1000).nullable(),
   references: z.array(z.string().max(1000)).optional(),
+  /**
+   * The `References` header a reply to this message carries, oldest first and
+   * ending with this message. Every id is spelled as its sender wrote it: other
+   * mail systems match them exactly, while `messageId` here is lower-cased for
+   * Nessie's own lookups. A client sends it back as `references`.
+   */
+  replyReferences: z.array(z.string().min(1).max(1000)).max(50).optional(),
 })
 export type ConnectedMailMessage = z.infer<typeof ConnectedMailMessageSchema>
 
@@ -355,6 +362,8 @@ export const ConnectedMailComposeInputSchema = z.object({
     (value) => !/[\r\n]/.test(value),
     'Mail headers cannot contain a line break.',
   ).optional(),
+  /** The message's own `replyReferences`, so the reply joins its thread everywhere. */
+  references: z.array(headerText(1000).pipe(z.string().min(1))).max(50).optional(),
 }).strict()
 export type ConnectedMailComposeInput = z.infer<typeof ConnectedMailComposeInputSchema>
 

@@ -211,7 +211,8 @@ export const mailTools = (): McpToolDefinition[] => [
     effect: 'read',
     openWorld: true,
     description:
-      'Read a thread from a search hit cleanly (PEEK-only; no provider mutation). Includes attachmentRef handles, '
+      'Read a thread from a search hit cleanly (PEEK-only; no provider mutation). `replyTo` is where a reply to a '
+      + 'message goes. Includes attachmentRef handles, '
       + 'calendarInvite details, deliveryReport diagnostics, and canonical reviewUrl.',
     inputSchema: thread.shape,
     run: (context, input) => withMailOp(context, 'read', ['mail_read'], async mail => {
@@ -235,6 +236,7 @@ export const mailTools = (): McpToolDefinition[] => [
           attachmentBinding: attachmentBinding(mail, grant),
           threadId: resolved.threadId,
           folder,
+          ownAddress: grant.address,
         })
         const path = reviewUrlForMailPresentation({
           source: grant.source, accountId: grant.accountId, mode: 'thread', threadId: resolved.threadId, folder,

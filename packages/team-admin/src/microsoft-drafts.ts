@@ -24,6 +24,7 @@ import {
   type MicrosoftDraftDeps,
 } from './microsoft-draft-record.js'
 import { signOutgoingMail } from './email-signature.js'
+import { requireDeliverableDraft, UndeliverableRecipientError } from './recipient-domains.js'
 import type { SignaturePersonName } from './signature-person-name.js'
 import { richMailBody, signRichMail } from './rich-mail-body.js'
 
@@ -297,12 +298,13 @@ export const sendMicrosoftDraftForUser = async (
       draftClient(deps), credential.credential.accessToken, existing.providerDraftId,
     )
     if (!isLiveDraftUnchanged(expected, live)) throw new MicrosoftDraftError('DRAFT_CHANGED')
+    await requireDeliverableDraft(prisma, deps, existing.connectionId, live)
   } catch (error) {
     await prisma.microsoftDraftAction.updateMany({
       where: { id: existing.id, state: 'sending', sendAfter: null, claimedAt: now },
       data: { state: 'draft', claimedAt: null },
     })
-    if (error instanceof MicrosoftDraftError) throw error
+    if (error instanceof MicrosoftDraftError || error instanceof UndeliverableRecipientError) throw error
     throw new MicrosoftDraftError('PROVIDER_FAILED', (error as Error).message)
   }
   if (input.holdMs && input.holdMs > 0) {

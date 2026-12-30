@@ -1,7 +1,8 @@
-import { sweepStaleCommsReplies } from '@nessie/team-admin'
+import { sweepMailboxFollowUps, sweepStaleCommsReplies } from '@nessie/team-admin'
 import { captureWorkerFault, captureWorkerRemoteFault } from './instrument.js'
 import { sweepAgentDelegations } from './run/delegation/reconcile.js'
 import { sweepDueGmailSends } from './control/gmail-send-sweep.js'
+import { authorizeMailboxRead } from './control/mail-arrival-events.js'
 import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './control/mailbox.js'
 import type { WorkerSweepDeps } from './worker-runtime-types.js'
 
@@ -19,6 +20,25 @@ export const startWorkerMailSweeps = ({
       console.error('[worker.gmail-send-sweep] failed', error)
     } finally {
       gmailSendSweepInFlight = false
+    }
+  }, 5_000)
+
+  // Reading mailboxes is slow and never holds up a send, so it keeps its own clock.
+  let followUpSweepInFlight = false
+  const followUpSweepInterval = setInterval(async () => {
+    if (followUpSweepInFlight || abortSignal.aborted) return
+    followUpSweepInFlight = true
+    try {
+      await sweepMailboxFollowUps(prisma, {
+        encryptionSecret: encryptionKeyRing,
+        authorize: async (connection) =>
+          await authorizeMailboxRead({ prisma, humanAuthorityAdmission }, connection) === 'allowed',
+      })
+    } catch (error) {
+      captureWorkerFault(error, 'sweep', 'mail_follow_up_sweep_failed')
+      console.error('[worker.mail-follow-up-sweep] failed', error)
+    } finally {
+      followUpSweepInFlight = false
     }
   }, 5_000)
 
@@ -54,6 +74,7 @@ export const startWorkerMailSweeps = ({
 
   return () => {
     clearInterval(gmailSendSweepInterval)
+    clearInterval(followUpSweepInterval)
     clearInterval(mailboxSweepInterval)
   }
 }

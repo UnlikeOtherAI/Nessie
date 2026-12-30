@@ -1,11 +1,12 @@
-import { EmailAttachmentError } from '@nessie/runtime'
+import { randomUUID } from 'node:crypto'
 import { EmailRecipientSchema } from '@nessie/schemas'
-import { ClientsDispatchRequired } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { planMailReply, type MailReplyPlan } from '../mail-reply.js'
 import type { GrantedMailbox, McpMailComposePayload, McpMailRuntime } from '../mail-runtime.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { sendEnrolledMail } from './mail-clients.js'
+import { composeFailure } from './mail-send-failure.js'
 import {
   folderSchema,
   MAIL_UNAVAILABLE,
@@ -22,20 +23,6 @@ const imapDraftError = {
   error: 'IMAP/SMTP has no saved drafts. Use nessie_mail_send with to, subject, body and optional attachmentIds or documentIds.',
 }
 
-const composeFailure = (error: unknown, fallback: string) => {
-  if (error instanceof ClientsDispatchRequired) {
-    return { code: 'CLIENTS_CHANNEL_CHANGED',
-      error: 'Channel enrolment changed. Check nessie_clients_channel_list and retry with the same idempotencyKey.' }
-  }
-  if (error instanceof EmailAttachmentError) {
-    return { code: error.code, error: error.code === 'ATTACHMENTS_TOO_LARGE'
-      ? 'Attachments exceed 25 MiB combined. Remove files or reduce their size.'
-      : 'Choose up to 10 distinct, readable files in the sending team. Files from other teams cannot be attached.' }
-  }
-  const code = mailFailureCode(error)
-  return { code, error: code === 'too_large' ? 'The encoded message exceeds the mailbox limit. Reduce the files.' : fallback }
-}
-
 const recipients = z.array(EmailRecipientSchema).min(1).max(50)
 const optionalRecipients = z.array(EmailRecipientSchema).max(50).optional()
 
@@ -46,16 +33,18 @@ const forwardedAttachmentInput = z.object({
 
 const optionalComposeFields = {
   mailboxId: mailboxIdSchema,
-  to: recipients.optional(),
+  to: recipients.optional().describe('Leave out in a reply: it goes where the email asks for replies.'),
   cc: optionalRecipients,
   bcc: optionalRecipients,
-  subject: z.string().max(500).optional(),
+  subject: z.string().max(500).optional().describe('Leave out in a reply to keep its subject.'),
   body: z.string().max(100_000).optional(),
   format: z.enum(['markdown', 'plain', 'rich']).optional(),
-  replyToThreadRef: z.string().min(1).max(8000).optional(),
+  replyToThreadRef: z.string().min(1).max(8000).optional()
+    .describe('To reply: `threadId` from nessie_mail_search.'),
   replyToFolder: folderSchema,
   replyAll: z.boolean().optional(),
-  inReplyTo: z.string().max(1000).optional(),
+  inReplyTo: z.string().min(1).max(1000).optional()
+    .describe('With replyToThreadRef: `messageId` or `rfcMessageId` of the answered message, if not the newest.'),
   includeSignature: z.boolean().optional(),
   idempotencyKey: z.string().uuid().optional(),
   attachmentIds: z.array(z.string().uuid()).max(10).optional(),
@@ -63,18 +52,66 @@ const optionalComposeFields = {
   forwardedAttachments: z.array(forwardedAttachmentInput).max(10).optional(),
 }
 
+const isReply = (args: Record<string, unknown>): boolean => typeof args.replyToThreadRef === 'string'
+
+/** A new email names its recipients and subject; a reply takes them from what it answers. */
+const missingFields = (args: Record<string, unknown>, instead = ''): object | null => {
+  if (typeof args.body === 'string' && (isReply(args)
+    || (Array.isArray(args.to) && args.to.length > 0 && typeof args.subject === 'string'))) return null
+  return { code: 'VALIDATION_ERROR',
+    error: `Provide ${instead}to, subject, and body, or replyToThreadRef and body for a reply.` }
+}
+
+/** `inReplyTo` alone names a message nobody can look up, so its address and thread would be guesses. */
+const REPLY_THREAD_REQUIRED = {
+  code: 'REPLY_THREAD_REQUIRED',
+  error: 'To reply, pass replyToThreadRef: the threadId from nessie_mail_search. Nessie then answers the address '
+    + 'the email asks for, in its conversation. Nothing was sent.',
+}
+const lacksReplyThread = (args: Record<string, unknown>): boolean =>
+  !isReply(args) && (typeof args.inReplyTo === 'string' || args.replyAll === true)
+
+/** Read the answered email, so the reply goes where it asks and joins its thread. */
+const planReply = async (
+  mail: McpMailRuntime, grant: GrantedMailbox, args: Record<string, unknown>, threadId: string, folder?: string,
+): Promise<{ refusal: object } | { plan: MailReplyPlan }> => {
+  try {
+    const conversation = await mail.run(grant, signal => mail.thread(grant, { threadId, folder }, signal))
+    return planMailReply(conversation, grant.address, {
+      inReplyTo: args.inReplyTo as string | undefined,
+      replyAll: args.replyAll as boolean | undefined,
+      to: args.to as string[] | undefined,
+      cc: args.cc as string[] | undefined,
+      subject: args.subject as string | undefined,
+    })
+  } catch (error) {
+    const code = mailFailureCode(error)
+    return { refusal: { code, error: code === 'busy'
+      ? 'Another call is using this mailbox. Retry in a few seconds.'
+      : 'The email to answer could not be read, so nothing was sent. Search this mailbox again and retry.' } }
+  }
+}
+
 const resolveComposeInputs = async (
   mail: McpMailRuntime,
   grant: GrantedMailbox,
   grants: readonly GrantedMailbox[],
   args: Record<string, unknown>,
+  /** False where the reply belongs to Clients, which is about to say so. */
+  reads = true,
 ): Promise<{ refusal: object } | { payload: McpMailComposePayload }> => {
   let providerThreadId: string | undefined
+  let reply: MailReplyPlan | undefined
   if (typeof args.replyToThreadRef === 'string') {
     const folder = normalizeFolderForGrant(grant, args.replyToFolder as string | undefined)
     const thread = resolveSealedThread(mail, grant, folder, args.replyToThreadRef)
     if (!thread.ok) return { refusal: thread.refusal }
     providerThreadId = thread.threadId
+    if (reads) {
+      const planned = await planReply(mail, grant, args, thread.threadId, folder)
+      if ('refusal' in planned) return planned
+      reply = planned.plan
+    }
   }
   const forwardedAttachments = []
   const list = (args.forwardedAttachments as Array<{ mailboxId: string; attachmentRef: string }> | undefined) ?? []
@@ -94,14 +131,17 @@ const resolveComposeInputs = async (
   }
   return {
     payload: {
-      to: args.to as string[],
-      cc: args.cc as string[] | undefined,
+      to: reply?.to ?? args.to as string[] ?? [],
+      cc: reply ? reply.cc : args.cc as string[] | undefined,
       bcc: args.bcc as string[] | undefined,
-      subject: args.subject as string,
+      subject: reply?.subject ?? args.subject as string ?? '',
       body: args.body as string,
       format: (args.format as 'markdown' | 'plain' | 'rich' | undefined) ?? 'markdown',
       replyAll: args.replyAll as boolean | undefined,
-      inReplyTo: args.inReplyTo as string | undefined,
+      // Microsoft 365 answers a message by its own id; the others by the two reply headers.
+      inReplyTo: reply ? grant.source === 'microsoft' ? reply.messageId : reply.inReplyTo
+        : args.inReplyTo as string | undefined,
+      references: reply?.references,
       includeSignature: args.includeSignature as boolean | undefined,
       idempotencyKey: args.idempotencyKey as string | undefined,
       providerThreadId,
@@ -113,6 +153,15 @@ const resolveComposeInputs = async (
         : {}),
     },
   }
+}
+
+/** Accepting an email is not delivering it: name the call that says what became of it. */
+const withNextStep = (sent: object, grant: GrantedMailbox): object => {
+  if ('error' in sent) return sent
+  const key = 'actionId' in sent ? 'actionId' : 'idempotencyKey'
+  return { ...sent, mailboxId: grant.grantId,
+    next: `Call nessie_mail_send_status with this mailboxId and ${key} for the outcome. It waits for a held email to `
+      + 'leave, and later says whether it came back.' }
 }
 
 const DraftActionSchema = z.enum(['create', 'update', 'discard'])
@@ -169,7 +218,8 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     effectForInput: ({ action }) => action === 'discard' ? 'delete' : 'write',
     description:
       'Create, update or discard a persistent Gmail or Microsoft 365 draft (`action`: create, update or discard). '
-      + 'create/update take to, subject, body and optional attachments/reply metadata (update also takes draftId); '
+      + 'create/update take to, subject and body, or replyToThreadRef and body for a reply, and optional '
+      + 'attachments (update also takes draftId). '
       + 'For Microsoft 365, omit file lists to keep existing files or supply the full replacement list. '
       + 'IMAP has no drafts. Use nessie_mail_send directly. discard takes mailboxId and draftId.',
     inputSchema: {
@@ -216,10 +266,9 @@ export const mailComposeTools = (): McpToolDefinition[] => [
         if (parsedAction === 'create' && grant.canCompose === false) {
           return { code: 'CAPABILITY_UNSUPPORTED', error: 'This mailbox does not allow composing drafts.' }
         }
-        if (!Array.isArray(input.to) || input.to.length === 0 || typeof input.subject !== 'string'
-          || typeof input.body !== 'string') {
-          return { code: 'VALIDATION_ERROR', error: 'Provide to, subject, and body.' }
-        }
+        if (parsedAction === 'create' && lacksReplyThread(input)) return REPLY_THREAD_REQUIRED
+        const missing = missingFields(input)
+        if (missing) return missing
         if (parsedAction === 'update' && typeof input.draftId !== 'string') {
           return { code: 'VALIDATION_ERROR', error: 'Provide draftId to update a draft.' }
         }
@@ -232,10 +281,9 @@ export const mailComposeTools = (): McpToolDefinition[] => [
               mail.actions!.updateDraft(grant, input.draftId as string, prepared.payload, signal))
           const remaining = await mail.releaseGrants()
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-          return result
+          return { ...result, to: prepared.payload.to, subject: prepared.payload.subject }
         } catch (error) {
-          return composeFailure(error, parsedAction === 'create'
-            ? 'Mail draft could not be created.' : 'Mail draft could not be updated.')
+          return composeFailure(error)
         }
       })
     },
@@ -246,9 +294,10 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     effect: 'write',
     openWorld: true,
     description:
-      'Send a draft or compose directly. Clients-managed shared mailboxes require clients_send and dispatch '
-      + 'through Clients immediately without Undo Send. Reuse idempotencyKey on retries. Other mailboxes hold '
-      + 'for 15 seconds. Supports '
+      'Send a draft or compose directly. To reply, pass replyToThreadRef and body: the recipient, subject and '
+      + 'conversation come from the email. The send is held 15 seconds for Undo; get the outcome with '
+      + 'nessie_mail_send_status. Reuse idempotencyKey on retries. Clients-managed shared mailboxes require '
+      + 'clients_send and dispatch through Clients immediately without Undo Send. Supports '
       + 'Gmail, Microsoft 365, and IMAP/SMTP (direct only). Direct sends accept attachmentIds '
       + 'from nessie_mail_file_upload and readable documentIds from this team only (10 files, 25 MiB total). '
       + 'Update a draft before sending to change its attachments.',
@@ -281,50 +330,33 @@ export const mailComposeTools = (): McpToolDefinition[] => [
             }, signal))
             const remaining = await mail.releaseGrants()
             if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-            return sent
+            return withNextStep(sent, grant)
           } catch (error) {
-            return composeFailure(error, 'Mail could not be queued for sending.')
+            return composeFailure(error)
           }
         }
-        if (!Array.isArray(input.to) || input.to.length === 0 || typeof input.subject !== 'string'
-          || typeof input.body !== 'string') {
-          return { code: 'VALIDATION_ERROR', error: 'Provide either draftId or to, subject, and body.' }
-        }
-        const prepared = await resolveComposeInputs(mail, grant, grants, input)
+        const channel = grant.source === 'mailbox' && grant.scope === 'shared' && mail.channelFor
+          ? await mail.channelFor(grant) : null
+        if (!channel && lacksReplyThread(input)) return REPLY_THREAD_REQUIRED
+        const missing = missingFields(input, 'draftId, or ')
+        if (missing) return missing
+        const prepared = await resolveComposeInputs(mail, grant, grants, input, !channel)
         if ('refusal' in prepared) return prepared.refusal
+        // Named in every answer, so a retry after a lost one can never send twice.
+        const idempotencyKey = prepared.payload.idempotencyKey ?? randomUUID()
         try {
-          const sent = await mail.run(grant, async signal => {
-            if (grant.source === 'mailbox' && grant.scope === 'shared' && mail.channelFor) {
-              const channel = await mail.channelFor(grant)
-              if (channel) return sendEnrolledMail(context, mail, grant, channel, prepared.payload)
-            }
-            return mail.actions!.send(grant, prepared.payload, signal)
-          })
+          const sent = await mail.run(grant, async signal => channel
+            ? sendEnrolledMail(context, mail, grant, channel, prepared.payload)
+            : { ...await mail.actions!.send(grant, { ...prepared.payload, idempotencyKey }, signal),
+              idempotencyKey, to: prepared.payload.to, ...(prepared.payload.cc ? { cc: prepared.payload.cc } : {}),
+              subject: prepared.payload.subject })
           const remaining = await mail.releaseGrants()
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-          return sent
+          return withNextStep(sent, grant)
         } catch (error) {
-          return composeFailure(error, 'Mail could not be queued for sending.')
+          return { ...composeFailure(error), ...(channel ? {} : { idempotencyKey }) }
         }
       })
     },
-  },
-  {
-    name: 'nessie_mail_send_undo',
-    title: 'Undo a held mail send',
-    effect: 'write',
-    description: 'Cancel a held send (actionId from nessie_mail_send) inside the 15-second Undo Send window.',
-    inputSchema: { mailboxId: mailboxIdSchema, actionId: z.string().uuid() },
-    run: (context, input) => withMailOp(context, 'send', ['mail_send'], async mail => {
-      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Undo Send is unavailable.' }
-      const remaining = await mail.releaseGrants()
-      const grant = remaining?.find(row => row.grantId === input.mailboxId)
-      if (!grant) return MAIL_UNAVAILABLE
-      try {
-        return await mail.actions.undoSend(grant, input.actionId as string)
-      } catch (error) {
-        return { code: mailFailureCode(error), error: 'Mail has already been sent and can no longer be undone.' }
-      }
-    }),
   },
 ]

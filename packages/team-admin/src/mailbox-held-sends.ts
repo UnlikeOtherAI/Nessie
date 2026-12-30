@@ -1,13 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import type { OutboundAttachment, OutboundInlineImage } from '@nessie/agent-mail'
 import { openSecret, sealSecret } from '@nessie/runtime'
-import { MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import { MailDeliveryReasonSchema, MESSAGE_UPLOAD_MAX_BYTES, type MailDeliveryReason } from '@nessie/schemas'
 
 import { ConnectedMailError, mailboxForActor, type Actor, type ConnectedMailDeps } from './connected-mail-core.js'
+import { ringMailDelivery } from './mail-delivery-alerts.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { MailboxCredentialMissingError, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
 import { requireCommsDispatchClaim, type MailboxSendActionInput } from './mailbox-send-claim.js'
-import { transmitClaimedMailboxSend, type ClaimedMailboxSend } from './mailbox-send-transport.js'
+import { NO_FAILURE, transmitClaimedMailboxSend, type ClaimedMailboxSend } from './mailbox-send-transport.js'
 
 /**
  * Undo Send for SMTP. The message exists only here until it leaves, so it is
@@ -54,7 +55,7 @@ export const holdMailboxSend = async (
   if (files.reduce((sum, file) => sum + file.content.length, 0) > HELD_BYTES_MAX) {
     throw new ConnectedMailError('DELIVERY_REJECTED', input.actionId)
   }
-  const { to, cc, bcc, subject, body, inReplyTo } = input.mail
+  const { to, cc, bcc, subject, body, inReplyTo, references } = input.mail
   const payload: HeldMailboxPayload = {
     actor: input.holdActor ?? {
       organizationId: input.organizationId, userId: input.ownerUserId, teamId: input.connection.teamId ?? '',
@@ -64,7 +65,7 @@ export const holdMailboxSend = async (
       ownerUserId: input.connection.ownerUserId,
       teamId: input.connection.teamId,
     },
-    mail: { to, cc, bcc, subject, body, inReplyTo },
+    mail: { to, cc, bcc, subject, body, inReplyTo, references },
     html: input.html,
     inlineImages: input.inlineImages.map(store),
     attachments: (input.attachments ?? []).map(store),
@@ -116,6 +117,12 @@ export type HeldMailboxSendOutcome = {
   status: 'sent' | 'delivery_unknown' | 'held' | 'ready'
 }
 
+/** Why a send stopped before its mail server was asked. */
+const reasonBeforeSending = (error: unknown): MailDeliveryReason => {
+  if (!(error instanceof ConnectedMailError)) return 'server_unreachable'
+  return error.code === 'NEEDS_REAUTHORIZATION' ? 'sign_in' : 'access_ended'
+}
+
 export type HeldMailboxSendDeps = Pick<ConnectedMailDeps, 'encryptionSecret' | 'sendMailbox'> & {
   now?: () => Date
 }
@@ -129,7 +136,7 @@ export const dispatchHeldMailboxSend = async (
   const now = deps.now?.() ?? new Date()
   const claimed = await prisma.mailboxSendAction.updateMany({
     where: { id: actionId, state: 'held', sendAfter: { lte: now } },
-    data: { state: 'dispatching', claimedAt: now },
+    data: { state: 'dispatching', claimedAt: now, ...NO_FAILURE },
   })
   if (claimed.count !== 1) return null
   const row = await prisma.mailboxSendAction.findUniqueOrThrow({ where: { id: actionId } })
@@ -166,17 +173,30 @@ export const dispatchHeldMailboxSend = async (
     }, deps)
     return outcome('sent')
   } catch (error) {
-    if (error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN') return outcome('delivery_unknown')
+    if (error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN') {
+      await ringMailDelivery(prisma, row, [{ outcome: 'unknown', recipient: null, reason: null }])
+      return outcome('delivery_unknown')
+    }
     // Nothing left the server. A refusal is final; an unreachable server gets another try.
     const transient = !(error instanceof ConnectedMailError) || error.code === 'PROVIDER_FAILED'
     const retry = transient && now.getTime() - row.createdAt.getTime() < RETRY_WINDOW_MS
-    await prisma.mailboxSendAction.updateMany({
-      where: { id: row.id, state: { in: ['ready', 'dispatching'] } },
-      data: retry
-        ? { state: 'held', claimedAt: null, sendAfter: new Date(now.getTime() + RETRY_DELAY_MS) }
-        : { state: 'ready', claimedAt: null, ...erase },
+    const unsent = { id: row.id, state: { in: ['ready' as const, 'dispatching' as const] } }
+    if (retry) {
+      await prisma.mailboxSendAction.updateMany({ where: unsent,
+        data: { state: 'held', claimedAt: null, sendAfter: new Date(now.getTime() + RETRY_DELAY_MS) } })
+      return outcome('held')
+    }
+    // The mail server's own refusal is already on the row; anything else stopped before it was asked.
+    await prisma.mailboxSendAction.updateMany({ where: { ...unsent, failureReason: null },
+      data: { failureReason: reasonBeforeSending(error), failedAt: now } })
+    await prisma.mailboxSendAction.updateMany({ where: unsent, data: { state: 'ready', claimedAt: null, ...erase } })
+    const { failureReason } = await prisma.mailboxSendAction.findUniqueOrThrow({
+      where: { id: row.id }, select: { failureReason: true },
     })
-    return outcome(retry ? 'held' : 'ready')
+    // Its sender has long left the composer: the bell is where they learn of it.
+    await ringMailDelivery(prisma, row, [{ outcome: 'not_sent', recipient: null,
+      reason: MailDeliveryReasonSchema.safeParse(failureReason).data ?? null }])
+    return outcome('ready')
   }
 }
 

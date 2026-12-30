@@ -127,6 +127,12 @@ export {
 } from './smtp.js'
 export { classifySmtpRefusal, statusNamesDeadAddress, type SmtpRefusal } from './smtp-refusal.js'
 export { parseDeliveryReport, type DeliveryReport } from './delivery-report.js'
+export { mailReasonFromSendFailure, mailReasonFromStatus } from './delivery-reason.js'
+export { fileSentCopy, type SentCopyOutcome } from './mailbox-sent-copy.js'
+export { readReturnedMail, type ReturnedMail } from './mailbox-returned-mail.js'
+export {
+  systemRecipientDomainDns, undeliverableRecipientDomains, type RecipientDomainDns,
+} from './recipient-domain.js'
 
 export {
   readMailboxMessage,
@@ -139,6 +145,7 @@ export {
   searchMailbox,
   sendFromMailbox,
   testMailboxConnection,
+  withImap,
   type MailboxClientOptions,
   type MailboxDelivery,
   type MailboxEndpoints,

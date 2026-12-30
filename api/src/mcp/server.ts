@@ -38,11 +38,17 @@ import { nessieMcpToolSections } from './tool-sections.js'
 export { nessieMcpTools } from './tool-sections.js'
 
 // Compact: every byte of whitespace is paid for in every answer.
-const toolResult = (payload: unknown, isError?: boolean): CallToolResult => ({
-  content: [{ text: JSON.stringify(payload), type: 'text' }],
-  // Tools return policy and access refusals as structured errors the client can act on.
-  isError: isError ?? (typeof payload === 'object' && payload !== null && 'error' in payload && payload.error !== undefined),
-})
+const toolResult = (payload: unknown, isError?: boolean): CallToolResult => {
+  const refusal = typeof payload === 'object' && payload !== null && !Array.isArray(payload)
+    && 'error' in payload && payload.error !== undefined ? { ...payload } : undefined
+  return {
+    content: [{ text: JSON.stringify(payload), type: 'text' }],
+    // Tools return policy and access refusals as structured errors the client can act on. A client that
+    // reads only structured content replaces an error without any by its own code, and the reason is lost.
+    ...(refusal ? { structuredContent: refusal } : {}),
+    isError: isError ?? refusal !== undefined,
+  }
+}
 
 /** The MCP annotations a declared effect means; see `McpToolEffect`. */
 export const toolAnnotations = (effect: McpToolEffect) =>

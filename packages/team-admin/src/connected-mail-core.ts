@@ -25,6 +25,8 @@ export type ConnectedMailErrorCode =
   | 'CAPABILITY_UNSUPPORTED'
   | 'NEEDS_REAUTHORIZATION'
   | 'INVALID_RECIPIENT'
+  /** An address at a domain that receives no mail; `UndeliverableRecipientError` names it. */
+  | 'RECIPIENT_DOMAIN_UNREACHABLE'
   | 'DELIVERY_REJECTED'
   | 'DELIVERY_UNKNOWN'
   | 'STALE_CURSOR'
@@ -56,6 +58,8 @@ export type ConnectedMailDeps = {
   /** Signing-only token root for IMAP thread delivery; never used at rest. */
   threadTokenSecret?: string
   fetchImpl?: typeof safeFetch
+  /** See `requireDeliverableRecipients`. */
+  recipientDomainDns?: import('@nessie/agent-mail').RecipientDomainDns
   /** Injectable only at the transport boundary; action claiming stays durable. */
   sendMailbox?: typeof sendFromMailbox
   emailDocumentLinks?: Pick<import('./email-document-links.js').EmailDocumentLinks, 'findActive'>
@@ -118,7 +122,8 @@ export const gmailFetch = (deps: ConnectedMailDeps) => async (
   return (deps.fetchImpl ?? safeFetch)(url, { ...(init ?? {}), ...(signal ? { signal } : {}) })
 }
 
-export const mailboxForActor = async (
+/** A mailbox this person can reach, also while it does not work. */
+export const mailboxInReach = async (
   prisma: PrismaClient,
   actor: Actor,
   id: string,
@@ -141,6 +146,12 @@ export const mailboxForActor = async (
       : await isLiveCommsTeamMember(prisma, actor)
     if (!canRead) throw new ConnectedMailError('NOT_FOUND')
   }
+  return row
+}
+
+/** The same mailbox, ready to be read or sent from. */
+export const mailboxForActor = async (...input: Parameters<typeof mailboxInReach>) => {
+  const row = await mailboxInReach(...input)
   if (row.status === 'needs_reauthorization') {
     throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
   }

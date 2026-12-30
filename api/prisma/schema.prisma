@@ -3802,6 +3802,10 @@ enum UserAlertKind {
   /// (docs/standards/nessie-calendars.md, "The bell"). Written and read in the
   /// same deploy: an older replica's visibility predicate has no arm for it.
   calendar_shift
+  /// An email this person sent came back, was not sent, or may not have been
+  /// (docs/standards/connected-mailboxes/delivery.md). Written and read in the
+  /// same deploy: an older replica's visibility predicate has no arm for it.
+  mail_delivery
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -15011,10 +15015,11 @@ model MailboxConnection {
   @@map("mailbox_connections")
 }
 
-/// A human or agent SMTP send is recorded before the provider call, but never
-/// stores the connected message body. The fingerprint and stable Message-ID
-/// make a retry identifiable without giving a lost DATA response permission to
-/// send a second copy.
+/// A human or agent SMTP send is recorded before the provider call. It holds the
+/// message itself only sealed and only while something is still owed to it: the
+/// Undo window, then its copy in the Sent folder. The fingerprint and stable
+/// Message-ID make a retry identifiable without giving a lost DATA response
+/// permission to send a second copy.
 model MailboxSendAction {
   /// Ownership at preparation. A private send cannot be replayed after a handover or sharing decision.
   sourceRevision     Int?                   @map("source_revision")
@@ -15031,6 +15036,19 @@ model MailboxSendAction {
   heldCiphertext     String?                @map("held_ciphertext")
   claimedAt          DateTime?              @map("claimed_at")
   sentAt             DateTime?              @map("sent_at")
+  /// `MailDeliveryReason`: why the last attempt did not leave. A new attempt clears it.
+  failureReason      String?                @map("failure_reason")
+  /// What the mail server answered, in its own words: untrusted text.
+  failureDetail      String?                @map("failure_detail")
+  failedAt           DateTime?              @map("failed_at")
+  /// `MailBounce[]`: the recipients it came back from.
+  bounces            Json                   @default("[]")
+  bouncedAt          DateTime?              @map("bounced_at")
+  /// When the mailbox is next looked at for this email's return; null once nothing more is watched for.
+  followUpAt         DateTime?              @map("follow_up_at")
+  followedUpAt       DateTime?              @map("followed_up_at")
+  /// The message as it was sent, sealed to this row until its copy is in the Sent folder.
+  sentCopyCiphertext String?                @map("sent_copy_ciphertext")
   createdAt          DateTime               @default(now()) @map("created_at")
   updatedAt          DateTime               @updatedAt @map("updated_at")
 
@@ -15041,6 +15059,7 @@ model MailboxSendAction {
   @@unique([connectionId, messageId])
   @@index([organizationId, ownerUserId, state])
   @@index([state, sendAfter])
+  @@index([followUpAt])
   @@map("mailbox_send_actions")
 }
 

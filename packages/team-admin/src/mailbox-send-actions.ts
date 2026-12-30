@@ -28,9 +28,11 @@ import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import { signOutgoingMail } from './email-signature.js'
 import { loadSignatureInlineImages } from './email-signature-inline-images.js'
+import { ringMailDelivery } from './mail-delivery-alerts.js'
 import { holdMailboxSend } from './mailbox-held-sends.js'
 import { requireCommsDispatchClaim, type MailboxSendActionInput } from './mailbox-send-claim.js'
-import { transmitClaimedMailboxSend } from './mailbox-send-transport.js'
+import { NO_FAILURE, transmitClaimedMailboxSend } from './mailbox-send-transport.js'
+import { requireDeliverableRecipients } from './recipient-domains.js'
 import { signRichMail } from './rich-mail-body.js'
 
 export type { MailboxSendActionInput } from './mailbox-send-claim.js'
@@ -87,7 +89,7 @@ const preflightMailboxMime = (
     buildOutboundMime({
       bcc: mail.bcc, cc: mail.cc, fromAddress: connection.address,
       inReplyTo: mail.inReplyTo, messageId,
-      references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
+      references: mail.references,
       subject: mail.subject, text: mail.body, to: mail.to, ...(html !== undefined ? { html } : {}),
       ...(inlineImages.length ? { inlineImages } : {}),
       ...(listUnsubscribe ? { listUnsubscribe } : {}),
@@ -114,7 +116,7 @@ export const resolveStaleMailboxSendDispatches = async (
   const candidates = await prisma.mailboxSendAction.findMany({
     where: { state: 'dispatching', claimedAt: { lt: staleAt } },
     orderBy: { claimedAt: 'asc' },
-    select: { connectionId: true, id: true, organizationId: true, ownerUserId: true },
+    select: { clientRequestId: true, connectionId: true, id: true, organizationId: true, ownerUserId: true },
     take: 50,
   })
   const settled: typeof candidates = []
@@ -123,7 +125,9 @@ export const resolveStaleMailboxSendDispatches = async (
       where: { id: candidate.id, state: 'dispatching', claimedAt: { lt: staleAt } },
       data: { state: 'delivery_unknown', claimedAt: null, heldCiphertext: null },
     }).catch(reportSmtpSettlementFailure)
-    if (result.count === 1) settled.push(candidate)
+    if (result.count !== 1) continue
+    settled.push(candidate)
+    await ringMailDelivery(prisma, candidate, [{ outcome: 'unknown', recipient: null, reason: null }])
   }
   if (settled.length > 0) {
     captureNodeFault(new Error('Stale SMTP send claims transitioned to unknown'), {
@@ -152,6 +156,10 @@ export const dispatchMailboxSendAction = async (
   const mail = prepareMailboxSend(input.mail)
   const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html, input.inlineImages,
     input.listUnsubscribe)
+  const replay = { clientRequestId: input.clientRequestId, connectionId: input.connection.id }
+  if (deps.recipientDomainDns && await prisma.mailboxSendAction.count({ where: replay }) === 0) {
+    await requireDeliverableRecipients(deps, mail, input.connection.address)
+  }
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
@@ -210,7 +218,7 @@ export const dispatchMailboxSendAction = async (
   }
   const claimedAt = new Date()
   const claimed = await prisma.mailboxSendAction.updateMany({
-    where: { id: action.id, state: 'ready' }, data: { state: 'dispatching', claimedAt },
+    where: { id: action.id, state: 'ready' }, data: { state: 'dispatching', claimedAt, ...NO_FAILURE },
   })
   if (claimed.count !== 1) throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id)
   let endpoints
@@ -252,21 +260,6 @@ export const dispatchMailboxSendAction = async (
     retainAcceptance: input.retainAcceptance,
   }, deps)
   return { status: 'sent', actionId: action.id, messageId: action.messageId }
-}
-
-export const readMailboxSendAction = async (
-  prisma: PrismaClient,
-  actor: Actor,
-  connectionId: string,
-  actionId: string,
-): Promise<{ id: string; state: 'ready' | 'held' | 'dispatching' | 'sent' | 'delivery_unknown' | 'cancelled' }> => {
-  await mailboxForActor(prisma, actor, connectionId)
-  const action = await prisma.mailboxSendAction.findFirst({
-    where: { connectionId, id: actionId, organizationId: actor.organizationId, ownerUserId: actor.userId },
-    select: { id: true, state: true },
-  })
-  if (!action) throw new ConnectedMailError('NOT_FOUND')
-  return action
 }
 
 export const sendConnectedMailboxMail = async (

@@ -49,35 +49,67 @@ const rfc822Address = (value: string | null): string | null => {
   return type?.trim().toLowerCase() === 'rfc822' ? normalizeAddress(address) : null
 }
 
-export const parseDeliveryReport = (parts: {
+type DeliveryReportParts = {
   /** The `message/delivery-status` part. */
   status: string
   /** The returned message or its headers (`message/rfc822`, `text/rfc822-headers`), when the report carries one. */
   returned: string | null
-}): DeliveryReport => {
-  // RFC 3464 section 2.1: one group of fields about the message, then one per
-  // recipient, each set apart by a blank line. A recipient's fields are read
-  // from its own group, and a group that gave up is the one a bounce is about.
-  const recipients = parts.status.split(/\r?\n[ \t]*\r?\n/)
-    .filter((group) => field(group, 'action') !== null || field(group, 'final-recipient') !== null)
+}
+
+/**
+ * RFC 3464 section 2.1: one group of fields about the message, then one per
+ * recipient, each set apart by a blank line. A recipient's fields are read
+ * from its own group.
+ */
+const recipientGroups = (status: string): string[] => status.split(/\r?\n[ \t]*\r?\n/)
+  .filter((group) => field(group, 'action') !== null || field(group, 'final-recipient') !== null)
+
+const statusOf = (group: string): string | null =>
+  /^[245]\.\d{1,3}\.\d{1,3}/.exec(field(group, 'status') ?? '')?.[0] ?? null
+
+const diagnosticOf = (group: string): string | null =>
+  field(group, 'diagnostic-code')?.slice(0, MAX_DIAGNOSTIC_CHARS) ?? null
+
+export type FailedRecipient = {
+  /**
+   * The address the message was sent to (`Original-Recipient`), or the one it
+   * ended at when the server names only that.
+   */
+  address: string | null
+  status: string | null
+  diagnostic: string | null
+}
+
+/** Every recipient a report gave up on. One notification may carry several. */
+export const failedRecipients = (status: string): FailedRecipient[] => recipientGroups(status)
+  .filter((group) => actionOf(group) === 'failed')
+  .map((group) => ({
+    address: rfc822Address(field(group, 'original-recipient')) ?? rfc822Address(field(group, 'final-recipient')),
+    diagnostic: diagnosticOf(group),
+    status: statusOf(group),
+  }))
+
+export const parseDeliveryReport = (parts: DeliveryReportParts): DeliveryReport => {
+  // The group that gave up is the one a bounce is about.
+  const recipients = recipientGroups(parts.status)
   const group = recipients.find((candidate) => actionOf(candidate) === 'failed') ?? recipients[0] ?? ''
   // A returned message is headers, a blank line, then a body that may quote anything.
   const returnedHeaders = parts.returned?.split(/\r?\n\r?\n/)[0] ?? ''
   return {
     action: actionOf(group),
-    diagnostic: field(group, 'diagnostic-code')?.slice(0, MAX_DIAGNOSTIC_CHARS) ?? null,
+    diagnostic: diagnosticOf(group),
     finalRecipient: rfc822Address(field(group, 'final-recipient')),
     originalMessageId: normalizeMessageId(field(returnedHeaders, 'message-id')),
-    status: /^[245]\.\d{1,3}\.\d{1,3}/.exec(field(group, 'status') ?? '')?.[0] ?? null,
+    status: statusOf(group),
   }
 }
 
-/** Reads a notification's report from its two structured parts; null for a message that carries none. */
-export const readDeliveryReport = async (
+/** A notification's two structured parts, as text; null for a message that carries no report. */
+export const readDeliveryReportParts = async (
   session: Pick<ImapSession, 'fetchBodySection'>,
   uid: number,
   parts: readonly ImapBodyPart[],
-): Promise<DeliveryReport | null> => {
+): Promise<DeliveryReportParts | null> => {
   const statusPart = parts.find((part) => part.contentType === 'message/delivery-status')
   if (!statusPart) return null
   const returnedPart = parts.find((part) =>
@@ -86,8 +118,18 @@ export const readDeliveryReport = async (
     const payload = await session.fetchBodySection(uid, part.section, MAX_REPORT_PART_BYTES)
     return payload ? decodeImapTransferEncoding(payload, part.encoding).toString('latin1') : ''
   }
-  return parseDeliveryReport({
+  return {
     returned: returnedPart ? await read(returnedPart) : null,
     status: await read(statusPart),
-  })
+  }
+}
+
+/** Reads a notification's report from its two structured parts; null for a message that carries none. */
+export const readDeliveryReport = async (
+  session: Pick<ImapSession, 'fetchBodySection'>,
+  uid: number,
+  bodyStructure: readonly ImapBodyPart[],
+): Promise<DeliveryReport | null> => {
+  const parts = await readDeliveryReportParts(session, uid, bodyStructure)
+  return parts ? parseDeliveryReport(parts) : null
 }
