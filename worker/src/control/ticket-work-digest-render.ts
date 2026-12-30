@@ -142,6 +142,12 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
         ...(s.withdrawn && !s.released ? ['withdrawn=true'] : []),
         ...(typeof s.settled === 'boolean' ? [`settled=${s.settled}`] : []),
         ...(s.archived ? ['archived=true'] : []),
+        ...(s.mergeSettledSha ? [`mergeSettled=${s.mergeSettledSha.slice(0, 9)}`] : []),
+        ...(s.importSettlement === 'confirmed' && s.importSettledSha
+          ? [`importSettled=${s.importSettledSha.slice(0, 9)}`]
+          : s.importSettlement === 'pending'
+            ? ['importSettlement=pending']
+            : []),
         ...(s.openQuestions > 0 ? [`openQuestions=${s.openQuestions}`] : []),
         ...(s.snoozedUntil ? [`snoozedUntil=${shortTime(new Date(s.snoozedUntil))}`] : []),
       ]

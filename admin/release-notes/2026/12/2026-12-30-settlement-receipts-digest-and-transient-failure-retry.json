@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Surface recorded merge/import settlement receipts in ticket digests and retry single failed wakes hourly",
+  "changes": [
+    "Ticket kickoff digests now surface Nessie's recorded merge settlement (mergeSettled) and imported-copy settlement (importSettled / importSettlement=pending) receipts on released/closed coding sessions so agents can see confirmed historical settlements even after a trigger grant rotation.",
+    "Idle-waiting ticket backoff (idle_review and blocked_idle) now stays at hourly retry after a single failed wake (such as a brief local-host offline blip), while allowing live retry runs to set normal check_back_in intervals and restoring 12-hour backoff after two consecutive failures."
+  ]
+}
