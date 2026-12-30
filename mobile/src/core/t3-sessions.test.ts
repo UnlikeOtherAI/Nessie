@@ -142,6 +142,25 @@ test('the computer picker reuses Sessions order and routes without edit actions'
   assert.deepEqual(hidden?.rows, [])
 })
 
+test('refreshing a computer keeps its offline list and replaces it only with its own newer sessions', async () => {
+  const ask = screenOf(new DrawingService())
+  const current = '/dev/t3/main/proof'
+  const machine = { executorId: 'studio', label: 'Studio Mac', enabled: true }
+  const listed = { id: 'proof', title: 'Read the proof', updatedAt: '2026-12-23T08:19:41Z' }
+  type Choices = { rows: { title: string; selected: boolean; commands: { id: string }[] }[] }
+  const list = async (available: boolean, title: string | null) => {
+    const snapshot = title === null ? null : { environmentId: 'remote', rows: [{ ...listed, title }] }
+    return (await ask<Choices>({ kind: 'sessions', current, machine: { ...machine, available, snapshot } }))?.rows
+  }
+  const offline = await list(false, listed.title)
+  assert.equal(offline?.[0]?.selected, false)
+  assert.equal(offline?.[0]?.commands[0]?.id, 'open:/dev/t3/studio/proof')
+  assert.equal(offline?.[0]?.title, listed.title)
+  const online = await list(true, 'Verify the receipt')
+  assert.equal(online?.[0]?.title, 'Verify the receipt')
+  assert.deepEqual(await list(true, null), [])
+})
+
 test('a ticket needs its own computer and a newly opened local child can precede the next snapshot', async () => {
   const ask = screenOf(new DrawingService())
   const href = 'https://app.t3.codes/threads/home/basket'

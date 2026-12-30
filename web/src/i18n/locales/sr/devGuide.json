@@ -25,6 +25,7 @@
     "title": "Sesije u aplikaciji T3 Code",
     "read": "Na iOS-u i Androidu otvorite Dev i dodirnite <strong>Sesije</strong> ispod <strong>Mašine</strong>. Lista i svaka sesija izgledaju kao u T3 Code-u. Pretražite ili filtrirajte po računaru ili projektu, a red prevucite ili zadržite da biste ga organizovali. U sesiji se završeni rad sklapa u jedan red, a pozivi alata ostaju skriveni dok ih ne dodirnete. Dodirnite model ispod poruke da biste ga promenili, označili omiljene ili podesili njegove opcije. Za omiljene i opcije potreban je najnoviji Nessie Computer. Dok agent radi, Pošalji ga usmerava. Zadržite Pošalji da bi poruka sačekala sledeći korak.",
     "follow": "Dodirnite broj agenata i izaberite razgovor. Strelica pored poziva alata otvara razgovor koji je alat pročitao. Dugme Nazad vraća vas na nacrt poruke. Da biste otvorili sesiju na drugom računaru, dodirnite + i izaberite Računari. Omiljeni modeli se sinhronizuju sa aplikacijom T3 Code na računaru na kojem se sesija izvršava.",
+    "pin": "Zakačite računar da bi ostao na vrhu liste ovog tima na ovom uređaju. Dodirnite strelicu pored naziva da biste proverili vezu ili osvežili listu.",
     "account": "Veze do razgovora koje možete da vidite prikazuju trenutni naslov i ikonu projekta. Ako imate više naloga kod istog dobavljača, razlikujete ih po inicijalima pored logotipa. Čitač ekrana izgovara naziv naloga kada je fokus na dugmetu za model.",
     "latest": "Pomerite se nagore da biste pročitali ranije poruke. Dodirnite strelicu nadole da biste se vratili na najnoviji odgovor."
   },

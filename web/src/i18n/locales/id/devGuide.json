@@ -25,6 +25,7 @@
     "title": "Sesi T3 Code",
     "read": "Di iOS dan Android, buka Dev lalu ketuk <strong>Sesi</strong> di bawah <strong>Mesin</strong>. Daftar dan setiap sesi tampil seperti di T3 Code. Cari atau filter berdasarkan komputer atau proyek, dan geser atau tahan sebuah baris untuk menatanya. Di dalam sesi, pekerjaan yang selesai dilipat menjadi satu baris dan panggilan alat tetap tersembunyi sampai Anda mengetuknya. Ketuk model di bawah pesan Anda untuk menggantinya, menandai favorit, atau mengatur opsinya. Favorit dan opsi memerlukan Nessie Computer terbaru. Selama agen bekerja, Kirim mengarahkannya. Tahan Kirim untuk mengantrekan pesan bagi giliran berikutnya.",
     "follow": "Ketuk jumlah agen dan pilih utas. Panah di samping panggilan alat membuka utas yang dibaca alat tersebut. Tombol Kembali membawa Anda ke draf. Untuk membuka sesi di komputer lain, ketuk + dan pilih Komputer. Model favorit disinkronkan dengan T3 Code di komputer yang menjalankan sesi tersebut.",
+    "pin": "Sematkan komputer agar tetap di bagian atas daftar tim ini pada perangkat ini. Ketuk panah di samping namanya untuk memeriksa koneksi atau memuat ulang daftar.",
     "account": "Tautan ke utas yang dapat Anda lihat menampilkan judul terbaru dan ikon proyek. Jika Anda memiliki beberapa akun di penyedia yang sama, bedakan akun dari inisial di sebelah logo. Pembaca layar menyebutkan nama akun saat fokus berada pada tombol model.",
     "latest": "Gulir ke atas untuk membaca pesan sebelumnya. Ketuk panah bawah untuk kembali ke balasan terbaru."
   },

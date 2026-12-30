@@ -25,6 +25,7 @@
     "title": "Sesje T3 Code",
     "read": "W iOS i Androidzie otwórz Dev i stuknij <strong>Sessions</strong> pod <strong>Machines</strong>. Lista i każda sesja wyglądają tak jak w T3 Code. Szukaj lub filtruj według komputera albo projektu, a wiersz przesuń lub przytrzymaj, aby go uporządkować. W sesji zakończona praca zwija się do jednego wiersza, a wywołania narzędzi są ukryte, dopóki ich nie stukniesz. Stuknij model pod wiadomością, aby go zmienić, oznaczyć ulubione lub ustawić jego opcje. Ulubione i opcje wymagają najnowszego Nessie Computer. Gdy agent pracuje, Wyślij nadaje mu kierunek. Przytrzymaj Wyślij, aby dodać wiadomość do kolejki na następną turę.",
     "follow": "Stuknij liczbę agentów i wybierz wątek. Strzałka obok wywołania narzędzia otwiera wątek odczytany przez narzędzie. Przycisk Wstecz przywraca szkic wiadomości. Aby otworzyć sesję na innym komputerze, stuknij + i wybierz Komputery. Ulubione modele synchronizują się z T3 Code na komputerze, na którym działa sesja.",
+    "pin": "Przypnij komputer, by na tym urządzeniu pozostał na górze listy tego zespołu. Stuknij strzałkę obok nazwy, aby sprawdzić połączenie lub odświeżyć listę.",
     "account": "Linki do widocznych wątków pokazują bieżący tytuł i ikonę projektu. Jeśli masz kilka kont u jednego dostawcy, rozróżnisz je po inicjałach obok logo. Po przejściu do przycisku modelu czytnik ekranu odczyta nazwę konta.",
     "latest": "Przewiń w górę, aby przeczytać wcześniejsze wiadomości. Stuknij strzałkę w dół, aby wrócić do najnowszej odpowiedzi."
   },

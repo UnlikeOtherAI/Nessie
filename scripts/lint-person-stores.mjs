@@ -54,6 +54,8 @@ export const STORES = [
   [`${CHAT_IOS}DevPreferences.swift`, 2, 'person'],
   // The T3 groups this person folded, under a `PersonStore` key.
   [`${CHAT_IOS}DevT3List.swift`, 2, 'person'],
+  // The pin key includes the person's id in ChatAPI.cacheScope. PersonStore.forget removes it on sign-out.
+  [`${CHAT_IOS}T3/T3Computers.swift`, 2, 'person'],
   [`${CHAT_IOS}Finance/FinanceOperation.swift`, 3, 'person'],
   [`${CHAT_IOS}InstalledRelease.swift`, 1, 'person'],
   [`${CHAT_IOS}NativeListCards.swift`, 1, 'person'],

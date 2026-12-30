@@ -25,6 +25,7 @@
     "title": "T3 Code’i seansid",
     "read": "Ava iOS-is või Androidis Dev ja puuduta valikut <strong>Sessions</strong>, mis on valiku <strong>Machines</strong> all. Loend ja iga seanss näevad välja nagu T3 Code’is. Otsi või filtreeri arvuti või projekti järgi ning korrastamiseks nipsa rida või hoia seda all. Seansis volditakse lõpetatud töö üheks reaks ja tööriistakutsed jäävad peidetuks, kuni neid puudutad. Puuduta sõnumi all olevat mudelit, et seda vahetada, lemmikuid märkida või valikuid seada. Lemmikud ja valikud vajavad uusimat Nessie Computerit. Agendi töötamise ajal suunab saatmine teda. Hoia saatmisnuppu all, et panna sõnum järgmise vooru järjekorda.",
     "follow": "Puuduta agentide arvu ja vali vestluslõim. Tööriistakutse kõrval olev nool avab lõime, mida tööriist luges. Nupp Tagasi viib su tagasi mustandi juurde. Seansi avamiseks teises arvutis puuduta + ja vali Arvutid. Lemmikmudelid sünkroonitakse T3 Code’iga arvutis, kus seanss töötab.",
+    "pin": "Kinnita arvuti, et see püsiks selles seadmes selle tiimi loendi alguses. Ühenduse kontrollimiseks või loendi värskendamiseks puuduta nime kõrval olevat noolt.",
     "account": "Sulle nähtavate lõimede linkidel on praegune pealkiri ja projekti ikoon. Kui sul on sama teenusepakkuja juures mitu kontot, saad neid eristada logo kõrval olevate algustähtede järgi. Kui viid fookuse mudeli nupule, loeb ekraanilugeja konto nime ette.",
     "latest": "Varasemate sõnumite lugemiseks keri üles. Viimase vastuse juurde naasmiseks puuduta allanoolt."
   },

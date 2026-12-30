@@ -25,6 +25,7 @@
     "title": "Økter i T3 Code",
     "read": "Åpne Dev på iOS eller Android, og trykk på <strong>Økter</strong> under <strong>Maskiner</strong>. Listen og hver økt ser ut som i T3 Code. Søk, eller filtrer etter datamaskin eller prosjekt, og sveip eller hold på en rad for å organisere den. I en økt foldes ferdig arbeid sammen til én linje, og verktøykall er skjult til du trykker på dem. Trykk på modellen under meldingen for å bytte den, merke favoritter eller stille inn valgene. Favoritter og valg krever nyeste Nessie Computer. Mens agenten arbeider, styrer Send den. Hold på Send for å legge meldingen i kø til neste runde.",
     "follow": "Trykk på antallet agenter og velg en tråd. Pilen ved et verktøykall åpner tråden som verktøyet leste. Tilbake tar deg til utkastet igjen. Trykk på + og velg Datamaskiner for å åpne en økt på en annen datamaskin. Favorittmodellene dine synkroniseres med T3 Code på datamaskinen som kjører økten.",
+    "pin": "Fest en datamaskin for å beholde den øverst på listen til dette teamet på denne enheten. Trykk på pilen ved siden av navnet for å sjekke tilkoblingen eller oppdatere listen.",
     "account": "Lenker til tråder du kan se, viser gjeldende tittel og prosjektikonet. Har du flere kontoer hos samme leverandør, kan du skille dem fra hverandre ved hjelp av initialene ved siden av logoen. Skjermleseren leser opp kontonavnet når modellknappen får fokus.",
     "latest": "Rull opp for å lese tidligere meldinger. Trykk på pil ned for å gå tilbake til det nyeste svaret."
   },
