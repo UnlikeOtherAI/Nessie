@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Withdraw queued live-only ticket-work wakes after ticket work ends",
+  "changes": [
+    "Record explicit allowsEndedWork metadata on ticket-work kickoff events and withdraw queued live-only wakes (reminders, T3 requests, feedback, and non-end moves) at thread drain and run claim whenever their ticket work has already ended, while preserving explicit end wakes."
+  ]
+}
