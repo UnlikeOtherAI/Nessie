@@ -1,15 +1,76 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { sameWriterFence } from '@nessie/executor-manage'
-import { matchesArchiveDelivery, ticketLaunchGrants } from '@nessie/mcp-manage'
+import { matchesArchiveDelivery, matchesRotatedArchiveDelivery, ticketLaunchGrants } from '@nessie/mcp-manage'
 import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import { reconciliationWork } from '../control/ticket-work-eligibility.js'
+import { sameRepository } from './dev-ticket-import.js'
 import { digest } from './dev-ticket-workspace.js'
-import { endedWriter, readWriter, type TicketWriter, WriterWithdrawn } from './dev-ticket-writer.js'
+import { endedWriter, isWriterShutdownArchived, readWriter, type TicketWriter,
+  WriterWithdrawn } from './dev-ticket-writer.js'
+
+const denied = () => new WriterWithdrawn('No authority over this archived session.')
+
+/** A superseded PR-carrying predecessor whose trigger authority rotated can be
+ * settled archive-only when a verified transfer successor holds current authority
+ * and the predecessor Computer's own descriptor grant has remained unchanged. */
+async function transferredArchiveAuthority(db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
+  work: { triggerId: string; awaitingAnswerAt: Date | null }) {
+  await endedWriter(db, writer, link, { allowGrantRotation: true })
+  const [proof] = await db.$queryRaw<{ id: string; triggerId: string; launchRevision: string; createdAt: Date }[]>`
+    SELECT n.id, w.trigger_id AS "triggerId", q.launch_revision AS "launchRevision", d.created_at AS "createdAt"
+    FROM dev_ticket_writers d
+    JOIN agent_ticket_work w ON w.id = d.work_id AND w.agent_id = d.agent_id AND w.task_id = d.task_id
+      AND w.project_id = d.project_id AND w.organization_id = d.organization_id AND w.status = 'active'
+      AND w.trigger_id = ${work.triggerId}::uuid
+      AND w.ended_at IS NULL AND w.delivery_receipt->>'hold' IS NULL AND w.delivery_receipt->>'deliveryPolicy' IS NULL
+    JOIN runs r ON r.id = ${link.runId}::uuid AND r.ticket_work_id = w.id AND r.agent_id = w.agent_id
+      AND r.trigger_id = w.trigger_id AND r.thread_id = w.thread_id AND r.status = 'completed'
+    JOIN agent_trigger_deliveries q ON q.id = r.trigger_delivery_id AND q.trigger_id = w.trigger_id
+      AND q.status = 'delivered' AND q.payload->>'taskId' = w.task_id::text AND q.created_at <= d.created_at
+      AND (q.payload->>'workId' IS NULL OR q.payload->>'workId' = w.id::text)
+    JOIN dev_ticket_writers n ON n.work_id = d.work_id AND n.created_at > d.created_at
+      AND n.source = 't3' AND n.work_unit_id IS NULL AND n.last_run_id IS NOT NULL AND n.id <> d.id
+      AND (n.session_id <> d.session_id OR n.machine_id <> d.machine_id)
+      AND n.assignment_revision = d.assignment_revision AND n.generation = d.generation AND n.branch = d.branch
+      AND n.organization_id = d.organization_id AND n.team_id = d.team_id AND n.project_id = d.project_id
+      AND n.task_id = d.task_id AND n.agent_id = d.agent_id
+      AND n.intent->'transfer'->>'from' = d.id::text
+      AND n.intent->'transfer'->>'number' = d.pr_number::text
+      AND n.intent->'repository'->>'provider' = d.intent->'repository'->>'provider'
+      AND n.intent->'repository'->>'host' = d.intent->'repository'->>'host'
+      AND n.intent->'repository'->>'repositoryId' = d.intent->'repository'->>'repositoryId'
+      AND lower(n.intent->'repository'->>'repository') = lower(d.intent->'repository'->>'repository')
+      AND n.intent->'repository'->>'base' = d.intent->'repository'->>'base'
+    JOIN dev_thread_links nl ON nl.id = n.id AND nl.thread_id = n.session_id AND nl.role = 'implementer'
+      AND nl.environment_id::text = n.intent->>'environmentId'
+      AND nl.remote_project_id = n.intent->>'t3ProjectId'
+      AND (nl.fenced_at IS NULL OR n.released_at IS NOT NULL)
+      AND nl.task_id = n.task_id AND nl.agent_id = n.agent_id AND nl.team_id = n.team_id
+      AND nl.project_id = n.project_id AND nl.organization_id = n.organization_id
+    WHERE d.id = ${writer.id}::uuid AND d.work_id = ${writer.workId}::uuid AND d.source = 't3'
+      AND d.pr_number = ${writer.prNumber}
+    ORDER BY n.created_at DESC, n.id LIMIT 1`
+  if (!proof) throw denied()
+  const next = await readWriter(db, proof.id)
+  const target = next && await db.devThreadLink.findUnique({ where: { id: proof.id } })
+  if (!next || !target || !sameWriterFence(writer, next) || !next.sessionId || !next.lastRunId || next.workUnitId
+    || (next.sessionId === writer.sessionId && next.machineId === writer.machineId)
+    || next.branch !== writer.branch || target.role !== 'implementer'
+    || !sameRepository(next.intent.repository, writer.intent.repository)
+    || next.intent.transfer?.from !== writer.id || next.intent.transfer?.number !== writer.prNumber
+    || next.intent.environmentId !== target.environmentId || next.intent.t3ProjectId !== target.remoteProjectId
+    || target.teamId !== link.teamId || target.organizationId !== link.organizationId
+    || target.projectId !== link.projectId || target.taskId !== link.taskId
+    || (target.fencedAt && !next.releasedAt)
+    || !await matchesRotatedArchiveDelivery(db, writer, writer.intent.instanceId, proof)) throw denied()
+  await endedWriter(db, next, target)
+  return { writer: next, link: target, archiveOnly: true, awaitingAnswer: !!work.awaitingAnswerAt }
+}
 
 /** The old scheme pinned every edit to a rule, including wording changes.
  * An archive can be accounted for using its own delivered launch and a later
- * authorized writer on the identical route. Never substitute the later grant
- * for a transcript, a reference, a move or any ordinary writer operation. */
+ * authorized writer on the identical route (or verified PR transfer). Never
+ * substitute the later grant for a transcript, reference, move or ordinary action. */
 export async function archiveAuthority(db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink) {
   try {
     await endedWriter(db, writer, link)
@@ -19,18 +80,17 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
   } catch (error) {
     if (!(error instanceof WriterWithdrawn)) throw error
   }
-  const denied = () => new WriterWithdrawn('No authority over this archived session.')
   const state = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
+  const archived = Boolean(state?.archived || isWriterShutdownArchived(writer.shutdown))
   if (!writer.releasedAt || !writer.withdrawnAt || !writer.sessionId || !writer.lastRunId || writer.workUnitId
-    || !writer.branch || !writer.worktree || writer.prNumber || writer.prHead || writer.prAttemptAt
+    || !writer.branch || !writer.worktree || writer.prAttemptAt
     || writer.publication || writer.pendingTurn
     || writer.intent.recoveredMergeRun || writer.intent.approvedMoveSettlement || writer.intent.importWatch
-    || writer.intent.resumedRun || writer.intent.originalEnvironmentId
-    || writer.intent.importBinding || writer.intent.importSuccessor || writer.intent.transfer
+    || writer.intent.importBinding || writer.intent.importSuccessor
     || writer.intent.importAttempt || writer.intent.importToken || writer.intent.importSettlement
     || writer.intent.importCleanup || writer.intent.unconfirmedMoveRun || writer.intent.settledMoveAt
-    || !link.fencedAt || !state || (!state.archived && !writer.intent.archiveRetirement)
-    || state.snoozed || link.role !== 'implementer'
+    || !link.fencedAt || state?.snoozed || (!archived && !writer.intent.archiveRetirement)
+    || link.role !== 'implementer'
     || link.id !== writer.id || link.threadId !== writer.sessionId || link.taskId !== writer.taskId
     || link.agentId !== writer.agentId || link.teamId !== writer.teamId || link.projectId !== writer.projectId
     || link.organizationId !== writer.organizationId || link.environmentId !== writer.intent.environmentId
@@ -38,6 +98,12 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
 
   const work = await reconciliationWork(db, writer)
   if (!work?.triggerId) throw denied()
+  if (writer.prNumber) {
+    return transferredArchiveAuthority(db, writer, link, { triggerId: work.triggerId,
+      awaitingAnswerAt: work.awaitingAnswerAt })
+  }
+  if (!state || writer.prHead || writer.intent.resumedRun || writer.intent.originalEnvironmentId
+    || writer.intent.transfer) throw denied()
   const grant = await ticketLaunchGrants(db, writer, writer.intent.instanceId)
   if (!grant) throw denied()
   // Resolve the revision through the particular launch run. An earlier event

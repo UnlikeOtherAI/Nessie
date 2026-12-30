@@ -10,11 +10,13 @@ import type { TicketWriter } from '../../src/run/dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { withPausedGoal } from './dev-ticket-move-guards.js'
+import { checkTransferredArchiveRetirement } from './dev-ticket-transferred-retirement.js'
 
 export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, writer: TicketWriter,
   a: ReturnType<typeof createMockHost>, source: MockThread,
   tool: (name: string, args: object, routes?: WorkspaceReader) => Promise<unknown>,
-  routes: WorkspaceReader, openBranch: (open: boolean) => void, link: (n: number) => { url: string }) {
+  routes: WorkspaceReader, openBranch: (open: boolean) => void, link: (n: number) => { url: string },
+  b: ReturnType<typeof createMockHost>) {
   const db = ctx.prisma
   const { organizationId, projectId, taskId, teamId, agentId, workId, id: sessionId } = writer
   const { environmentId } = writer.intent
@@ -87,6 +89,7 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
   await checkLegacyRetirement(ctx, writer, writerAt, retiredId, a, source, tool, routes, openBranch)
+  await checkTransferredArchiveRetirement(ctx, writer, writerAt, b, source, tool, routes)
 }
 
 async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,

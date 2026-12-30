@@ -7,7 +7,7 @@ import { transferRequests } from './dev-ticket-transfer-proof.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool,
   mayGroupDevThreads } from './dev-thread-authority.js'
-import { endedWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
+import { endedWriter, isWriterShutdownArchived, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const uuid = z.string().uuid()
@@ -101,10 +101,12 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
         : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.' } : {}),
       ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
         pendingSend: !!writer.pendingTurn,
-        archived: observed?.archived ?? null, settled: observed?.settled ?? null,
+        archived: writer.releasedAt && isWriterShutdownArchived(writer.shutdown) ? true : (observed?.archived ?? null),
+        settled: observed?.settled ?? null,
         superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.
-        checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
+        checkImports: !archiveOnly && !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber
+          && !writer.intent.importSuccessor,
         ...(!archiveOnly && !!writer.releasedAt && !!writer.prNumber && !writer.intent.importSuccessor
           && (await transferRequests(prisma, writer)).length
           ? { checkTransfers: true } : {}),

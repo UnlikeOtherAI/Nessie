@@ -57,7 +57,9 @@ export async function checkBranch(writer: TicketWriter, request: Request, name: 
 // A superseded session can reference another writer's PR. Verify closure
 // without claiming publication, crediting a merge or changing any PR.
 export async function verifyRetiredPulls(writer: TicketWriter, links: Links, request: Request) {
-  const { live, pending } = await linkedNumbers(writer, links, request)
+  const { live, pending } = await linkedNumbers({ ...writer, prNumber: null }, links, request)
+  if (writer.prNumber) pending.add(writer.prNumber)
+  if (pending.size > 5) throw unknown()
   const closed = z.object({ number: z.number().int().positive(), state: z.literal('closed'),
     base: z.object({ repo: repository }) })
   for (const number of pending) {

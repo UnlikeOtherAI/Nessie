@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { observeDevThread, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
-import { supersededSession } from '../control/ticket-session-bindings.js'
+import { supersededSession, transferredPull } from '../control/ticket-session-bindings.js'
 import { identity, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
 import type { Request } from './dev-ticket-pull-request.js'
@@ -19,7 +19,8 @@ const changed = () => new Error('Check the superseded session, its replacement a
 async function retirementKey(db: Tx, { retired: old, link, writer, page }: Guard) {
   const t = page.thread
   if (!old.releasedAt || !old.withdrawnAt || !old.lastRunId || old.lastRunId !== t.latestRunId
-    || old.prNumber || old.pendingTurn || old.publication || old.intent.importWatch || old.workUnitId
+    || (old.prNumber && !await transferredPull(db, old.id))
+    || old.pendingTurn || old.publication || old.intent.importWatch || old.workUnitId
     || t.threadId !== link.threadId || t.projectId !== link.remoteProjectId || t.parentThreadId
     || !old.worktree || t.worktreePath !== old.worktree || !old.branch || t.branch !== old.branch
     || t.pinned || t.snoozed || t.readOnly
