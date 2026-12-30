@@ -285,12 +285,12 @@ export async function checkTransferredArchiveRetirement(
       await assert.rejects(settle(routes, mergedId), /No authority over this archived session/)
       for (const action of ['pin', 'unarchive', 'unsettle', 'settle', 'archive']) {
         await assert.rejects(tool('dev_thread_organize', { sessionId: mergedId, action }),
-          /No access to this ticket session/)
+          /No authority over this archived session/)
       }
       await assert.rejects(tool('dev_thread_organize', { sessionId: mergedId, action: 'reference',
         ticketId: randomUUID() }), readErr)
       await assert.rejects(tool('dev_thread_group', { sessionId: mergedId, action: 'ungroup' }),
-        /No access to this ticket session/)
+        /No authority over this archived session/)
       await assert.rejects(tool('dev_thread_recover', { sessionId: mergedId, importToken: 'a'.repeat(64) }), readErr)
       await assert.rejects(tool('dev_thread_move', { sessionId: mergedId, environmentId: origLink.environmentId,
         requestKey: randomUUID() }), /has ended/)
@@ -323,11 +323,20 @@ export async function checkTransferredArchiveRetirement(
       assert.equal(await status(mergedId), undefined)
       await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
       await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: delivery.id } })
-      // Negative: later writer (even a reservation) supersedes it -> denied.
-      await db.devTicketWriter.update({ where: { id: writer.id }, data: { createdAt: new Date(+mergedAt + 5_000) } })
-      assert.equal(await status(mergedId), undefined)
-      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
-      await db.devTicketWriter.update({ where: { id: writer.id }, data: { createdAt: successorAt } })
+      // Negative: later writer reservation (null sessionId/lastRunId) supersedes it -> denied.
+      const reservedId = randomUUID()
+      const reservedAt = new Date(+mergedAt + 5_000)
+      await db.devTicketWriter.create({ data: { id: reservedId, organizationId, teamId, projectId, taskId, agentId,
+        workId, machineId: writer.machineId, requestKey: randomUUID(), source: 't3',
+        assignmentRevision: writer.assignmentRevision, generation: writer.generation, branch: writer.branch,
+        intent: mergedIntent as Prisma.InputJsonValue,
+        createdAt: reservedAt, withdrawnAt: reservedAt, releasedAt: reservedAt } })
+      try {
+        assert.equal(await status(mergedId), undefined)
+        await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
+      } finally {
+        await db.devTicketWriter.deleteMany({ where: { id: reservedId } })
+      }
       // Negative: done status, hold, or deliveryPolicy -> denied.
       await db.task.update({ where: { id: taskId }, data: { status: 'done' } })
       await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
@@ -336,7 +345,7 @@ export async function checkTransferredArchiveRetirement(
         data: { deliveryReceipt: { hold: { agentId, runId: ctx.run.id, at: new Date().toISOString() } } } })
       await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
       await db.agentTicketWork.update({ where: { id: workId },
-        data: { deliveryReceipt: { deliveryPolicy: 'manual' } } })
+        data: { deliveryReceipt: { deliveryPolicy: { versionId: 'v', provider: 'codex', model: 'review' } } } })
       await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
     } finally {
       setMarker(null)
