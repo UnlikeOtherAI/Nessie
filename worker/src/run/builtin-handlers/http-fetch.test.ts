@@ -17,7 +17,9 @@ const makeFakeFetch = (
     const url = typeof input === 'string' ? input : input.toString()
     const initObj: RequestInit = init ?? {}
     calls.push({ url, init: initObj })
-    return responder(url, initObj)
+    const response = await responder(url, initObj)
+    Object.defineProperty(response, 'url', { value: url })
+    return response
   }
   return { fetchImpl, calls }
 }
@@ -99,8 +101,16 @@ test('runHttpFetch encodes object body as JSON and sets content-type', async () 
   const call = calls[0]!
   assert.equal(call.init.method, 'POST')
   assert.equal(call.init.body, JSON.stringify({ hello: 'world' }))
-  const headers = call.init.headers as Record<string, string>
-  assert.equal(headers['Content-Type'], 'application/json')
+  assert.equal(new Headers(call.init.headers).get('Content-Type'), 'application/json')
+})
+
+test('runHttpFetch refuses an excessive byte budget before any request', async () => {
+  const { fetchImpl, calls } = makeFakeFetch(() => new Response('ok'))
+  const options = { fetchImpl, resolveHost: publicResolver }
+  const input = { url: 'https://example.com', maxBytes: 10 * 1024 * 1024 }
+  await assert.rejects(runHttpFetch({ ...input, maxBytes: input.maxBytes + 1 }, options), /maxBytes/)
+  assert.equal(calls.length, 0)
+  assert.equal((await runHttpFetch(input, options)).bodyText, 'ok')
 })
 
 test('runHttpFetch caps response body when maxBytes exceeded', async () => {
@@ -251,7 +261,7 @@ test('runHttpFetch refuses a redirect to a private IPv4 address', async () => {
     if (url.startsWith('https://example.com')) {
       return new Response('', {
         status: 302,
-        headers: { location: 'http://127.0.0.1/admin' },
+        headers: { location: 'https://127.0.0.1/admin' },
       })
     }
     return new Response('should-not-be-reached', { status: 200 })
@@ -295,8 +305,7 @@ test('runHttpFetch injects bearer auth header by default', async () => {
     { fetchImpl, resolveHost: publicResolver },
   )
 
-  const headers = calls[0]!.init.headers as Record<string, string>
-  assert.equal(headers.Authorization, 'Bearer sekret')
+  assert.equal(new Headers(calls[0]!.init.headers).get('Authorization'), 'Bearer sekret')
 })
 
 test('runHttpFetch supports apiKey auth with custom header + prefix', async () => {
@@ -315,8 +324,42 @@ test('runHttpFetch supports apiKey auth with custom header + prefix', async () =
     { fetchImpl, resolveHost: publicResolver },
   )
 
-  const headers = calls[0]!.init.headers as Record<string, string>
-  assert.equal(headers['X-Vendor-Token'], 'Token abc123')
+  assert.equal(new Headers(calls[0]!.init.headers).get('X-Vendor-Token'), 'Token abc123')
+})
+
+for (const crossOrigin of [true, false]) {
+  test(`runHttpFetch ${crossOrigin ? 'strips' : 'preserves'} credentials on a ${crossOrigin ? 'cross' : 'same'}-origin hop`, async () => {
+    const origin = 'https://example.com'
+    const location = crossOrigin ? 'https://other.example/end' : '/end'
+    const { fetchImpl, calls } = makeFakeFetch(url => url.endsWith('/start')
+      ? new Response(null, { status: 302, headers: { location } }) : new Response('ok'))
+    const result = await runHttpFetch({
+      url: origin + '/start',
+      auth: { kind: 'apiKey', headerName: 'X-Vendor', token: 'fixture' },
+      headers: { Authorization: 'fixture', Cookie: 'fixture', 'X-Custom': 'fixture' },
+    }, { fetchImpl, resolveHost: async () => ['93.184.216.34'] })
+    assert.equal(result.url, new URL(location, origin).href)
+    assert.equal(calls.length, 2)
+    for (const key of ['Authorization', 'Cookie', 'X-Vendor', 'X-Custom']) {
+      assert.equal(new Headers(calls[0]!.init.headers).get(key), 'fixture')
+      assert.equal(new Headers(calls[1]!.init.headers).get(key), crossOrigin ? null : 'fixture')
+    }
+  })
+}
+
+test('runHttpFetch refuses downgrades, cross-origin body replay and a second hop', async () => {
+  for (const [location, method, hits, reason] of [
+    ['http://example.com/end', 'GET', 1, /HTTPS to HTTP/],
+    ['https://other.example/end', 'PUT', 1, /cross-origin/],
+    ['/again', 'GET', 2, /Too many redirects/],
+  ] as const) {
+    const { fetchImpl, calls } = makeFakeFetch(() => new Response(null, { status: 302, headers: { location } }))
+    await assert.rejects(runHttpFetch({
+      url: 'https://example.com/start', method, ...(method === 'PUT' ? { body: 'private' } : {}),
+    }, { fetchImpl, resolveHost: publicResolver }), (err: unknown) =>
+      err instanceof HttpFetchError && reason.test(err.message))
+    assert.equal(calls.length, hits)
+  }
 })
 
 test('runHttpFetch enforces timeoutMs by aborting the request', async () => {

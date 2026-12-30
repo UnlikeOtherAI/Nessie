@@ -82,7 +82,8 @@ const harness = (input: {
   const builtinCalls: string[] = []
   const execute = createInlineWorkerExecutor({
     channelId: 'channel', definitions: input.definitions ?? BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id === 'system_tool_feedback'), selectedOperationIds: null, invocationSink,
-    authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
+    authorize: () => async (_name: string, args: Record<string, unknown>) =>
+      ({ decision: 'allow', executionArgs: args, toolActorContext: {} }),
     mcpToolset: input.mcpToolset,
     contextWindowTokens: input.contextWindowTokens,
     builtin: { execute: async (tool: string, _args: unknown, _actor: unknown, id: string) => {

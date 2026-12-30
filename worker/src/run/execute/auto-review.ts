@@ -3,7 +3,9 @@ import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME,
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
-import { executorToolName } from '../executor-toolset.js'
+import { commonBrowserWrites } from '../browser-control-actions.js'
+import { EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from '../executor-browser-control.js'
+import { executorToolName } from '../executor-tool-descriptors.js'
 import { truncateToolResult, stableJsonStringify } from '../tool-util.js'
 import type { RunContext } from './types.js'
 import type { RunUtilityOptions } from './run-inference.js'
@@ -14,7 +16,9 @@ export const LOCAL_MCP_DIRECTORY_TOOL_NAMES = new Set([TOOL_CATALOG_NAME])
 /** The executor operations that can cause an action, rather than observe one. */
 export const EXECUTOR_ACTUATION_TOOL_NAMES = new Set([
   executorToolName('browser.act'),
+  executorToolName('browser.open'),
   executorToolName('command.run'),
+  executorToolName('mcp.call'),
 ])
 
 export type ReviewableToolSurface = 'builtin' | 'mcp' | 'executor'
@@ -55,6 +59,7 @@ const unreliable = (): AutoReviewResult => ({
 export const reviewableToolSurface = (
   toolName: string,
   input: {
+    args?: Record<string, unknown>
     executorToolNames: ReadonlySet<string> | undefined
     mcpToolNames: ReadonlySet<string> | undefined
   },
@@ -69,7 +74,8 @@ export const reviewableToolSurface = (
   }
   if (
     input.executorToolNames?.has(toolName)
-    && EXECUTOR_ACTUATION_TOOL_NAMES.has(toolName)
+    && (EXECUTOR_ACTUATION_TOOL_NAMES.has(toolName)
+      || (toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME && commonBrowserWrites(input.args ?? {})))
   ) {
     return 'executor'
   }

@@ -184,7 +184,7 @@ export const runHistoryLookup = async (
             success: false,
           }
       }
-      const dispatch = () => ctx.executeBuiltinTool(toolName, boundArgs, toolCallId,
+      const dispatch = () => ctx.executeBuiltinTool(toolName, authorization.executionArgs, toolCallId,
         authorization.toolActorContext, effectSignal, expiresBy)
       return dispatch()
   }

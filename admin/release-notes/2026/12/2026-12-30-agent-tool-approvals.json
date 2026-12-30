@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Tighter checks on agent actions",
+  "changes": [
+    "Agents check the approved mailbox and message before sending Microsoft 365 email. Delegated tools and computer actions follow the same review rules as the main run.",
+    "Private conversations check that shared agents still belong to the selected team. Web requests and trigger payloads have stricter safeguards."
+  ]
+}

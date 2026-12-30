@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, type ProviderMessage } from '@nessie/runtime'
-import { GoalBudgetError } from '@nessie/team-admin'
+import { GoalBudgetError, type TicketPublicationReceipt } from '@nessie/team-admin'
 import { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createInlineWorkerExecutor } from './inline-workers.js'
 
@@ -12,6 +12,11 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     const expiresBy = new Date(Date.now() + 30_000)
     const receipt = { runId: 'root', contextKey: 'inline:fixture', refs: ['original'], count: 1 }
     const operation = name === 'delegate' ? 'web_search' : 'message_history'
+    const ticketPublicationReceipt: TicketPublicationReceipt = {
+      approvalId: 'approval', proof: 'fixture', organizationId: 'org', teamId: 'team', agentId: 'agent',
+      runId: 'run', threadId: 'thread', ticketWorkId: 'work', taskId: 'task', basisHash: 'basis',
+    }
+    const dispatched: Array<{ args: Record<string, unknown>; receipt?: TicketPublicationReceipt }> = []
     let turn = 0
     let executions = 0
     let workerInvocations: Array<{ invocationId: string }> = []
@@ -20,7 +25,9 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
       conversation: { type: 'dm', visibility: 'private' },
       channelId: 'channel', definitions: BUILTIN_TOOL_DEFINITIONS,
       selectedOperationIds: null, invocationSink: [],
-      authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
+      authorize: () => async () => ({
+        decision: 'allow', executionArgs: { query: 'Authorized' }, toolActorContext: {}, ticketPublicationReceipt,
+      }),
       mcpToolset: { entries: [], descriptors: [], dispatch: async () => { throw new Error('Unexpected MCP') } },
       createWorkerContext: async (key: string) => {
         assert.equal(key, 'outer')
@@ -37,8 +44,9 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
       },
       wrapToolCall: async (_tool: string, _args: unknown,
         work: (signal: AbortSignal, expiresBy: Date) => Promise<unknown>) => work(bounded.signal, expiresBy),
-      builtin: { execute: async (_tool: string, _args: unknown, _actor: unknown, _id: string,
-        options: { signal: AbortSignal; expiresBy: Date }) => {
+      builtin: { execute: async (_tool: string, args: Record<string, unknown>, _actor: unknown, _id: string,
+        options: { signal: AbortSignal; expiresBy: Date; ticketPublicationReceipt?: TicketPublicationReceipt }) => {
+          dispatched.push({ args, receipt: options.ticketPublicationReceipt })
           executions += 1
           assert.equal(options.expiresBy, expiresBy)
           assert.equal(options.signal.aborted, false)
@@ -66,6 +74,8 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     const execute = createInlineWorkerExecutor(input)
     const result = await execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal, 'outer')
     assert.deepEqual(result?.workerEvidence, receipt)
+    assert.deepEqual(dispatched, [{ args: { query: 'Authorized' },
+      receipt: name === 'delegate' ? ticketPublicationReceipt : undefined }])
     assert.equal(executions, 1)
     for (const code of ['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD']) {
       input.inference.runWorker = async () => {
@@ -99,6 +109,6 @@ test('the canonical builtin executor refuses aborted dispatch before constructin
   assert.throws(() => builtin.execute('web_search', {}, {} as never, 'cancelled', { signal: cancelled.signal }),
     /abort/i)
   assert.throws(() => builtin.executeAuthorized('web_search', {}, 'cancelled', {
-    decision: 'allow', toolActorContext: {} as never,
+    decision: 'allow', executionArgs: {}, toolActorContext: {} as never,
   }, { signal: cancelled.signal, expiresBy: new Date() }), /abort/i)
 })

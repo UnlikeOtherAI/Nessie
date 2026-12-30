@@ -16,7 +16,9 @@ const HttpFetchAuthSchema = z.object({
   token: z.string().min(1),
 })
 
-const HttpFetchInputSchema = z.object({
+const HTTP_FETCH_MAX_BYTES = 10 * 1024 * 1024
+
+export const HttpFetchInputSchema = z.object({
   method: z
     .enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'])
     .default('GET'),
@@ -24,7 +26,7 @@ const HttpFetchInputSchema = z.object({
   headers: z.record(z.string(), z.string()).optional(),
   body: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
   timeoutMs: z.number().int().positive().max(120_000).optional(),
-  maxBytes: z.number().int().positive().optional(),
+  maxBytes: z.number().int().positive().max(HTTP_FETCH_MAX_BYTES).optional(),
   auth: HttpFetchAuthSchema.optional(),
 })
 
@@ -106,7 +108,8 @@ export const HTTP_FETCH_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       maxBytes: {
         type: 'integer',
-        description: 'Maximum response body size in bytes. Default 5242880 (5 MB).',
+        maximum: HTTP_FETCH_MAX_BYTES,
+        description: 'Maximum response body size in bytes. Default 5242880 (5 MiB), maximum 10485760 (10 MiB).',
       },
       auth: {
         type: 'object',

@@ -76,20 +76,22 @@ const emptyMcpView = () => ({
   },
 })
 
-const emptyMcpToolset = (): McpToolset =>
-  ({
-    entries: [],
-    dispatch: emptyMcpView().dispatch,
-    timeoutErrorFor: () => null,
-  }) as unknown as McpToolset
+const emptyMcpToolset = (): McpToolset => ({
+  entries: [], managedResearchToolNames: new Set(),
+  dispatch: emptyMcpView().dispatch,
+  timeoutErrorFor: () => null,
+})
 
 const childCatalog = () => new ToolCatalog([{
   capabilityId: 'web', capabilityLabel: 'Web', capabilityBrief: 'Search web pages.',
   descriptor: webSearchDescriptor, summary: 'Search the web.',
 }])
 
-const allowAll: () => Promise<ToolAuthorizationDecision> = async () => ({
+const allowAll = async (
+  _name: string, args: Record<string, unknown>,
+): Promise<Extract<ToolAuthorizationDecision, { decision: 'allow' }>> => ({
   decision: 'allow',
+  executionArgs: args,
   toolActorContext: {
     actor: { actorType: 'user', actorId: 'user-1' },
     tenant: { organizationId: parseOrganizationId('11111111-1111-4111-8111-111111111111') },
@@ -130,10 +132,16 @@ test('an inline local-program call keeps its executor deadline at the shared roo
   let turn = 0
   const result = await runDelegate({ task: 'List the browser tabs.' }, {
     catalog, localPrograms, executorToolset, mcpToolset: emptyMcpToolset(),
-    authorizeSubAgentTool: allowAll, builtinNames: new Set(),
+    authorizeSubAgentTool: async (tool, args) => {
+      assert.equal(tool, 'executor_mcp_call')
+      assert.deepEqual(args, { server: 'kelpie', tool: 'get_tabs', arguments: {} })
+      return allowAll(tool, { ...args, arguments: { limit: 1 } })
+    },
+    builtinNames: new Set(),
     executeBuiltinTool: async () => { throw new Error('unexpected builtin') },
-    executeExecutorTool: async canonical => {
+    executeExecutorTool: async (canonical, args) => {
       assert.equal(canonical, 'executor_mcp_call')
+      assert.deepEqual(args, { server: 'kelpie', tool: 'get_tabs', arguments: { limit: 1 } })
       dispatched += 1
       return { inputSummary: '', success: true, output: 'No tabs.' }
     },
@@ -150,6 +158,88 @@ test('an inline local-program call keeps its executor deadline at the shared roo
   assert.equal(dispatched, 1)
   assert.deepEqual(timeouts, [95_000])
   assert.deepEqual(reach, [true], 'a computer program is a call that leaves Nessie')
+})
+
+for (const decision of ['allow', 'deny', 'suspend'] as const) {
+  test(`inline local program inspection respects ${decision} for the selected server and computer`, async () => {
+    const catalog = childCatalog()
+    const handledNames = new Set(['executor_mcp_tools', 'executor_mcp_call'])
+    const inspections: Array<{ server: string; executorId: unknown }> = []
+    const executorToolset: ExecutorToolset = {
+      codingSessions: null, handledNames,
+      descriptors: [{ toolName: 'executor_mcp_call', description: 'Call', inputSchema: {
+        type: 'object', properties: { server: { enum: ['program'] } },
+      } }],
+      machines: [{ executorId: 'computer', label: 'Test', toolNames: handledNames }],
+      dispatch: async () => { throw new Error('Unexpected executor dispatch') },
+      mcpCatalog: async (server, _id, executorId) => {
+        inspections.push({ server, executorId })
+        return { server, tools: [] }
+      },
+      finishCatalogRead: async () => undefined, timeoutErrorFor: () => null, timeoutMsFor: () => undefined,
+    }
+    const localPrograms = await createLocalProgramRun({ catalog, toolset: executorToolset, selectedOperationIds: null })
+    const source = { server: 'program', executorId: 'computer' }
+    const checked: Array<{ toolName: string; args: Record<string, unknown> }> = []
+    let turn = 0
+    const outputs: string[] = []
+    await runDelegate({ task: 'Inspect available operations.' }, {
+      catalog, localPrograms, executorToolset, mcpToolset: emptyMcpToolset(), builtinNames: new Set(),
+      executeBuiltinTool: async () => { throw new Error('Unexpected builtin') },
+      authorizeSubAgentTool: async (toolName, args) => {
+        checked.push({ toolName, args })
+        if (decision === 'deny') return { decision, result: { inputSummary: '', success: false, output: 'Refused' } }
+        if (decision === 'suspend') return { decision, approval: { id: 'request', toolName,
+          notice: { version: 1, key: 'approval_tool', partial: false, toolName } } }
+        return allowAll(toolName, args)
+      },
+      runInference: async (_messages, _tools, captured) => {
+        if (++turn === 1) return inferenceResult({ toolCalls: [{
+          toolCallId: 'inspect', toolName: 'tool_catalog',
+          arguments: { action: 'open', capabilityId: 'local-computers', ...source },
+        }] })
+        outputs.push(...(captured?.toolResults ?? []).map(result => result.output))
+        return inferenceResult({ outputText: 'Done.' })
+      },
+    })
+    assert.deepEqual(checked, [{ toolName: 'executor_mcp_tools', args: source }])
+    assert.deepEqual(inspections, decision === 'allow' ? [source] : [])
+    if (decision !== 'allow') assert.match(outputs.join(' '), decision === 'deny' ? /Refused/ : /requires approval/)
+  })
+}
+
+test('inline MCP receives only the authorized arguments and advertising decision', async () => {
+  const toolName = 'mcp_publish'
+  const catalog = new ToolCatalog([{
+    capabilityId: 'apps', capabilityLabel: 'Apps', capabilityBrief: 'Connected apps.',
+    descriptor: { ...webSearchDescriptor, toolName }, summary: 'Publish a message.',
+  }])
+  catalog.execute({ action: 'load', operationIds: [toolName] })
+  const dispatched: Array<{ args: Record<string, unknown>; approved?: boolean }> = []
+  let turn = 0
+  await runDelegate({ task: 'Publish the message.' }, {
+    catalog, builtinNames: new Set(),
+    mcpToolset: {
+      ...emptyMcpToolset(),
+      entries: [{ registryEntryId: 'entry', originalToolName: toolName, exposedName: toolName,
+        title: 'Publish', description: 'Publish', inputSchema: { type: 'object' }, instanceId: 'app',
+        connectorLabel: 'Test', scopeType: 'organization', scopeId: 'org' }],
+      dispatch: async (_name, args, _id, _signal, approved) => {
+        dispatched.push({ args, approved })
+        return { inputSummary: '', output: 'Published', success: true }
+      },
+    },
+    authorizeSubAgentTool: async (name, args) => {
+      const authorization = await allowAll(name, { content: 'Authorized' })
+      assert.deepEqual(args, { content: 'Supplied' })
+      return { ...authorization, approvedAdvertisingWrite: true as const }
+    },
+    executeBuiltinTool: async () => { throw new Error('Unexpected builtin') },
+    runInference: async () => ++turn === 1
+      ? inferenceResult({ toolCalls: [{ toolCallId: 'send', toolName, arguments: { content: 'Supplied' } }] })
+      : inferenceResult({ outputText: 'Done.' }),
+  })
+  assert.deepEqual(dispatched, [{ args: { content: 'Authorized' }, approved: true }])
 })
 
 test('a delegate sub-agent is never shown the delegate tool itself', async () => {

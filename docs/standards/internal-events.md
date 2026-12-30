@@ -6,6 +6,7 @@
 ## Public events (`POST /api/v1/workflows/events`)
 
 - Open events (`{ events: [...] }`, `OpenEventTriggerConfigSchema`) stay on `dispatchEventTriggers`; catalogue event names return `400 EVENT_NAME_RESERVED`.
+- When the generic kickoff includes a webhook or event payload, `buildTriggerPrompt` encloses its JSON in labelled untrusted-data markers. Only the configured instructions can direct the agent.
 - Records publishing admin (`organizationId`, `teamId`, request ID, hosted identity ref) in the accepted job and matched deliveries. Dispatch & retry recheck publisher's live authority; Trigger config sets the run's effective reader. Historical deliveries lacking a publisher receipt cannot authorize retry.
 - `dedupeKey` reserves one occurrence per `(org, team, publisher, eventType)` (survives re-sign-in & queue retention via matched deliveries); omitted key creates a new occurrence.
 - `authorizerOrigin` and `launchOrigin` are server-owned and omitted from Trigger API records (never writable via generic updates).

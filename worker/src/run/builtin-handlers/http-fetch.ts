@@ -1,40 +1,14 @@
-import { z } from 'zod'
-
-import {
-  assertSafeUrl,
-  pinnedFetch,
-  UrlSafetyError,
-  type ResolveHost,
-} from './url-safety.js'
+import { HttpFetchInputSchema, safeFetch, UrlSafetyError, type ResolveHost } from '@nessie/runtime'
+import type { z } from 'zod'
 import { HttpFetchError } from './http-fetch-error.js'
 import { MAX_RAW_BODY_CHARS, truncateToolResult } from '../tool-util.js'
 
 export { HttpFetchError } from './http-fetch-error.js'
 
 const DEFAULT_TIMEOUT_MS = 30_000
-const MAX_TIMEOUT_MS = 120_000
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024
 
-const AuthSchema = z.object({
-  kind: z.enum(['bearer', 'apiKey']),
-  headerName: z.string().min(1).optional(),
-  valuePrefix: z.string().optional(),
-  token: z.string().min(1),
-})
-
-const InputSchema = z.object({
-  method: z
-    .enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'])
-    .default('GET'),
-  url: z.string().url(),
-  headers: z.record(z.string(), z.string()).optional(),
-  body: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
-  timeoutMs: z.number().int().positive().max(MAX_TIMEOUT_MS).optional(),
-  maxBytes: z.number().int().positive().optional(),
-  auth: AuthSchema.optional(),
-})
-
-export type HttpFetchInput = z.infer<typeof InputSchema>
+export type HttpFetchInput = z.infer<typeof HttpFetchInputSchema>
 
 export type HttpFetchOutput = {
   status: number
@@ -142,41 +116,16 @@ const buildOutput = (
   }
 }
 
-const assertHttpFetchSafeUrl = async (
-  rawUrl: string | URL,
-  options?: { resolveHost?: ResolveHost },
-): Promise<URL> => {
-  try {
-    return await assertSafeUrl(rawUrl, options)
-  } catch (error) {
-    if (error instanceof UrlSafetyError) {
-      throw new HttpFetchError(error.message)
-    }
-    throw error
-  }
-}
-
 export const runHttpFetch = async (
   rawArgs: unknown,
   options?: { fetchImpl?: typeof fetch; resolveHost?: ResolveHost },
 ): Promise<HttpFetchOutput> => {
-  const input = InputSchema.parse(rawArgs)
-  // Default to the IP-pinned transport: this handler already re-validates its
-  // one redirect hop, but an unpinned socket could still be rebound to a private
-  // address between the check and the connection.
-  const fetchImpl =
-    options?.fetchImpl
-    ?? ((url: string | URL, requestInit?: RequestInit) =>
-      pinnedFetch(url, requestInit, options?.resolveHost ? { resolveHost: options.resolveHost } : {}))
-  const resolveHost = options?.resolveHost
+  const input = HttpFetchInputSchema.parse(rawArgs)
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const maxBytes = input.maxBytes ?? DEFAULT_MAX_BYTES
   const method = input.method
 
-  const safeUrl = await assertHttpFetchSafeUrl(input.url, { resolveHost })
-
-  let headers: Record<string, string> = { ...(input.headers ?? {}) }
-  headers = applyAuth(headers, input.auth)
+  const headers = applyAuth({ ...input.headers }, input.auth)
 
   let body: RequestInit['body'] | undefined
   if (input.body !== undefined && method !== 'GET' && method !== 'HEAD') {
@@ -190,35 +139,22 @@ export const runHttpFetch = async (
     }
   }
 
-  const response = await fetchImpl(safeUrl, {
-    method,
-    headers,
-    body,
-    redirect: 'manual',
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-
-  // Honour 'manual' redirect handling: any redirect target must pass the same
-  // scheme + SSRF checks as the initial URL. We follow exactly one hop to keep
-  // behaviour predictable.
-  if (response.status >= 300 && response.status < 400) {
-    const location = response.headers.get('location')
-    if (location) {
-      const redirectUrl = await assertHttpFetchSafeUrl(new URL(location, safeUrl), {
-        resolveHost,
-      })
-      const followed = await fetchImpl(redirectUrl, {
-        method,
-        headers,
-        body,
-        redirect: 'manual',
-        signal: AbortSignal.timeout(timeoutMs),
-      })
-      const second = await readBoundedBody(followed, maxBytes)
-      return buildOutput(followed, redirectUrl.toString(), second)
-    }
+  try {
+    const response = await safeFetch(input.url, {
+      method, headers, body, signal: AbortSignal.timeout(timeoutMs),
+    }, {
+      ...options,
+      maxRedirects: 1,
+      // A body may contain private arguments. Header-only requests can follow
+      // a new origin because we discard every header, including custom auth.
+      redirectPolicy: body === undefined ? 'follow' : 'same-origin',
+      stripHeadersOnCrossOrigin: true,
+      refuseDowngrade: true,
+    })
+    const result = await readBoundedBody(response, maxBytes)
+    return buildOutput(response, response.url || new URL(input.url).href, result)
+  } catch (error) {
+    if (error instanceof UrlSafetyError) throw new HttpFetchError(error.message)
+    throw error
   }
-
-  const result = await readBoundedBody(response, maxBytes)
-  return buildOutput(response, safeUrl.toString(), result)
 }

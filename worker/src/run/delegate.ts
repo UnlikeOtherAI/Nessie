@@ -17,7 +17,7 @@ import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-work
 import { isConnectorGuidePage } from './mcp-disclosure.js'
 import type { McpToolset } from './mcp-toolset.js'
 import type { ExecutorToolset } from './executor-toolset.js'
-import { localProgramTimingName, type createLocalProgramRun } from './local-program-catalog.js'
+import { isLocalProgramInspection, localProgramTimingName, type createLocalProgramRun } from './local-program-catalog.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
@@ -103,6 +103,7 @@ export type DelegateExecuteContext = {
     gmailDraftSendApproved?: true,
     signal?: AbortSignal, expiresBy?: Date,
     hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
+    ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -113,6 +114,15 @@ export type DelegateExecuteContext = {
    * silent.
    */
   onToolStep?: (toolName: string, args: Record<string, unknown>) => Promise<void>
+}
+
+const refusedNestedCall = (
+  authorization: Exclude<ToolAuthorizationDecision, { decision: 'allow' }>,
+  args: Record<string, unknown>,
+): AgenticToolResult => authorization.decision === 'deny' ? authorization.result : {
+  inputSummary: summarizeToolInput(args),
+  output: 'This nested tool call requires approval from the main run.',
+  success: false,
 }
 
 export type DelegateResult = AgenticToolResult & {
@@ -210,13 +220,15 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
         ...await ctx.workerContext.executeContextView(toolArgs, toolCallId, effectSignal),
       }
       if (toolName === TOOL_CATALOG_NAME) {
-        if ((toolArgs.action === 'open' || toolArgs.action === 'search')
-          && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
+        if (isLocalProgramInspection(toolArgs)) {
           const source = ctx.localPrograms?.sourceFor(toolArgs)
           if (!source || typeof source === 'string') return {
             inputSummary: summarizeToolInput(toolArgs), success: false,
             output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
           }
+          const nested = { server: source.server, ...(source.executorId ? { executorId: source.executorId } : {}) }
+          const checked = await ctx.authorizeSubAgentTool('executor_mcp_tools', nested)
+          if (checked.decision !== 'allow') return refusedNestedCall(checked, nested)
           const answer = await ctx.localPrograms!.inspect(source, toolCallId,
             Number(toolArgs.cursor) || 0, toolArgs.query, effectSignal)
           if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
@@ -252,34 +264,24 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
       // authorization context rebuilt for this nested tool name.
       const canonical = ctx.localPrograms?.canonical(toolName, toolArgs) ?? { name: toolName, args: toolArgs }
       const authorization = await ctx.authorizeSubAgentTool(canonical.name, canonical.args)
-      if (authorization.decision !== 'allow') {
-        return authorization.decision === 'deny'
-          ? authorization.result
-          : {
-            inputSummary: summarizeToolInput(toolArgs),
-            output: 'This nested tool call requires approval from the main run.',
-            success: false,
-          }
-      }
+      if (authorization.decision !== 'allow') return refusedNestedCall(authorization, toolArgs)
       if (mcpExposedNames.has(toolName)) {
-        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId, effectSignal)
-        return dispatch()
+        return ctx.mcpToolset.dispatch(toolName, authorization.executionArgs, toolCallId, effectSignal,
+          authorization.approvedAdvertisingWrite)
       }
       if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
-        const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
+        return ctx.executeExecutorTool(canonical.name, authorization.executionArgs,
           toolCallId, authorization.toolActorContext, effectSignal, expiresBy)
-        return dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
-        const dispatch = () => ctx.executeBuiltinTool(
+        return ctx.executeBuiltinTool(
           toolName,
-          toolArgs,
+          authorization.executionArgs,
           toolCallId,
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
-          effectSignal, expiresBy, authorization.hostedEmailSend,
+          effectSignal, expiresBy, authorization.hostedEmailSend, authorization.ticketPublicationReceipt,
         )
-        return dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),

@@ -38,6 +38,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       name: 'Triage',
       organizationId: organization.id,
       projectId: project.id,
+      teamId: team.id,
       role: 'assistant',
       visibility: 'team',
     },
@@ -170,36 +171,25 @@ runDatabaseTest('an agent from another organisation is not reachable', async () 
   }
 })
 
-runDatabaseTest('the DM key is the session team, not a team this layer chose', async () => {
+runDatabaseTest('a shared agent cannot be woken from a sibling team or after deletion', async () => {
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
-    // A project may have several teams. The interactive route keys the DM on
-    // the session's team, so anything that picks a different one — "the oldest",
-    // say — opens a second DM for the same pair and wakes the agent where
-    // nobody is reading.
     const second = await prisma.team.create({
       data: { name: `later-${randomUUID()}`, projectId: seeded.projectId },
     })
-    const target = await resolveAgentConversation(prisma, {
+    const resolve = (teamId: string) => resolveAgentConversation(prisma, {
       agentId: seeded.sharedAgentId,
       organizationId: seeded.organizationId,
       onBehalfOfUserId: seeded.userId,
-      teamId: second.id,
+      teamId,
     })
-    const channel = await prisma.channel.findUnique({
-      where: { id: target?.channelId ?? '' },
-      select: { dmKey: true },
+    assert.equal(await resolve(second.id), null)
+    await prisma.agent.update({
+      where: { id: seeded.sharedAgentId }, data: { deletedAt: new Date() },
     })
-    assert.equal(
-      channel?.dmKey,
-      sharedAgentDmKey({
-        agentId: seeded.sharedAgentId,
-        organizationId: seeded.organizationId,
-        teamId: second.id,
-        userId: seeded.userId,
-      }),
-    )
+    assert.equal(await resolve(seeded.teamId), null)
+    assert.equal(await prisma.agentBinding.count({ where: { agentId: seeded.sharedAgentId } }), 0)
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()

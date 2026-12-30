@@ -18,9 +18,9 @@ const diagnosticsHarness = () => {
   let authorized = 0
   let executed = 0
   const dispatch = createCatalogDispatch({
-    authorize: async () => {
+    authorize: async (_name, args) => {
       authorized += 1
-      return { decision: 'allow' as const, toolActorContext: {} as ToolActorContext }
+      return { decision: 'allow' as const, executionArgs: args, toolActorContext: {} as ToolActorContext }
     },
     catalog,
     canonical: (name, args) => ({ name, args }),
@@ -86,9 +86,9 @@ test('a guessed prepared prefix cannot bypass catalog activation; the claimed ca
     arguments: { value: 'reviewed', nested: { first: 1, second: 2 } },
   } }
   const dispatch = createCatalogDispatch({
-    authorize: async () => {
+    authorize: async (_name, args) => {
       authorized += 1
-      return { decision: 'allow' as const, toolActorContext: {} as ToolActorContext }
+      return { decision: 'allow' as const, executionArgs: args, toolActorContext: {} as ToolActorContext }
     },
     catalog,
     canonical: (name, args) => ({ name, args }),
