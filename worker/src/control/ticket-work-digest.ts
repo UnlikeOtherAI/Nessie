@@ -1,5 +1,16 @@
 import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
+import {
+  aggregateSessionUsageRows,
+  compactPreview,
+  extractModel,
+  isShutdownArchived,
+  parseCheckCounts,
+  parseFeedbackSnapshot,
+  parsePrNumber,
+  sumOptionalBigInt,
+  type GroupedUsageRow,
+} from './ticket-work-digest-parse.js'
 
 const MAX_OPEN_EVALS = 10
 const MAX_OPEN_STEPS = 5
@@ -13,6 +24,7 @@ export type FeedbackConflictState = 'present' | 'clear' | 'unknown'
 
 export type SessionUsageDigest = {
   runs: number
+  unmeasuredRuns?: number
   inputTokens: number | null
   mainInputTokens?: number | null
   cacheReadTokens?: number | null
@@ -52,6 +64,7 @@ export type TicketWorkDigest = {
   } | null
   codingUsage?: {
     runs: number
+    unmeasuredRuns?: number
     inputTokens: number | null
     mainInputTokens?: number | null
     cacheReadTokens?: number | null
@@ -75,63 +88,12 @@ export type TicketWorkDigest = {
     pendingTurn: boolean
     released: boolean
     withdrawn?: boolean
+    settled?: boolean
+    archived?: boolean
     openQuestions: number
     snoozedUntil?: string | null
     usage?: SessionUsageDigest | null
   }>
-}
-
-const compactPreview = (text: string, max: number): string => {
-  const single = text.replace(/\s+/g, ' ').trim()
-  if (single.length <= max) return single
-  return `${single.slice(0, max - 1)}…`
-}
-
-const parsePrNumber = (url: string | null | undefined): number | null => {
-  if (!url) return null
-  const match = /\/pulls?\/(\d+)(?:$|[/?#])/.exec(url)
-  return match ? Number(match[1]) : null
-}
-
-const parseCheckCounts = (raw: unknown): { passed: number; failed: number; pending: number } | null => {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-  const rec = raw as Record<string, unknown>
-  if (typeof rec['passed'] !== 'number' || typeof rec['failed'] !== 'number' || typeof rec['pending'] !== 'number') {
-    return null
-  }
-  return { passed: rec['passed'], failed: rec['failed'], pending: rec['pending'] }
-}
-
-const parseFeedbackSnapshot = (
-  raw: unknown,
-): { head: string | null; conflicts: FeedbackConflictState | null; state: string | null } => {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { head: null, conflicts: null, state: null }
-  const outer = raw as Record<string, unknown>
-  if (outer['status'] !== 'confirmed') return { head: null, conflicts: null, state: null }
-  const snap = outer['snapshot']
-  if (!snap || typeof snap !== 'object' || Array.isArray(snap)) return { head: null, conflicts: null, state: null }
-  const rec = snap as Record<string, unknown>
-  const head = typeof rec['head'] === 'string' && rec['head'].length > 0 ? rec['head'] : null
-  const rawConflicts = rec['conflicts']
-  const conflicts: FeedbackConflictState | null = rawConflicts === 'present' || rawConflicts === 'clear'
-    || rawConflicts === 'unknown' ? rawConflicts : null
-  const state = typeof rec['state'] === 'string' && rec['state'].length > 0 ? rec['state'].toUpperCase() : null
-  return { head, conflicts, state }
-}
-
-const extractModel = (intent: unknown, configured: unknown): string | null => {
-  const pick = (raw: unknown): string | null => {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-    const rec = raw as Record<string, unknown>
-    const choice = rec['choice']
-    if (choice && typeof choice === 'object' && !Array.isArray(choice)) {
-      const model = (choice as Record<string, unknown>)['model']
-      if (typeof model === 'string' && model) return model
-    }
-    if (typeof rec['model'] === 'string' && rec['model']) return rec['model']
-    return null
-  }
-  return pick(configured) ?? pick(intent)
 }
 
 /**
@@ -158,8 +120,13 @@ export const loadTicketWorkDigest = async (
     ...(input.teamId ? { teamId: input.teamId } : {}),
     ...(input.projectId ? { projectId: input.projectId } : {}),
   }
-  const [evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows, workRow, usageAgg] =
-    await Promise.all([
+  const scopedUsageWhere = {
+    taskId: input.taskId,
+    ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
+  }
+  const [
+    evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows, workRow, usageAgg, unavailableRuns,
+  ] = await Promise.all([
     db.taskEval.findMany({
       where: { taskId: input.taskId },
       orderBy: { sequence: 'asc' },
@@ -227,6 +194,7 @@ export const loadTicketWorkDigest = async (
         prHead: true,
         feedbackState: true,
         feedbackCheckedAt: true,
+        shutdown: true,
         pendingTurn: true,
         releasedAt: true,
         withdrawnAt: true,
@@ -247,9 +215,8 @@ export const loadTicketWorkDigest = async (
     db.devRunUsage
       ? db.devRunUsage.aggregate({
           where: {
-            taskId: input.taskId,
-            coverage: { not: 'not_started' },
-            ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
+            ...scopedUsageWhere,
+            coverage: { notIn: ['not_started', 'unavailable'] },
           },
           _count: { _all: true, inputTokens: true, cacheReadTokens: true },
           _sum: {
@@ -261,6 +228,11 @@ export const loadTicketWorkDigest = async (
           },
         })
       : Promise.resolve(null),
+    typeof db.devRunUsage?.count === 'function'
+      ? db.devRunUsage.count({
+          where: { ...scopedUsageWhere, coverage: 'unavailable' },
+        })
+      : Promise.resolve(0),
   ])
 
   const writerIds = writerRows.map((row) => row.id)
@@ -271,9 +243,6 @@ export const loadTicketWorkDigest = async (
       })
     : []
   const linkById = new Map(links.map((link) => [link.id, link]))
-
-  const sumOptional = (a: bigint | null | undefined, b: bigint | null | undefined): number | null =>
-    a == null && b == null ? null : Number((a ?? 0n) + (b ?? 0n))
 
   const sessionUsageByKey = new Map<string, SessionUsageDigest>()
   const sessionThreadIds = [...new Set(writerRows.map((r) => r.sessionId).filter((id): id is string => Boolean(id)))]
@@ -292,30 +261,25 @@ export const loadTicketWorkDigest = async (
     if (usageThreads.length > 0) {
       const usageThreadIds = usageThreads.map((t) => t.id)
       const grouped = await db.devRunUsage.groupBy({
-        by: ['usageThreadId'],
+        by: ['usageThreadId', 'coverage'],
         where: {
-          taskId: input.taskId,
+          ...scopedUsageWhere,
           coverage: { not: 'not_started' },
           usageThreadId: { in: usageThreadIds },
-          ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
         },
         _count: { _all: true, inputTokens: true, cacheReadTokens: true },
         _sum: { inputTokens: true, cacheReadTokens: true, otherInputTokens: true },
         _max: { inputTokens: true },
       })
-      const groupedById = new Map(grouped.map((g) => [g.usageThreadId, g]))
+      const rowsByThreadId = new Map<string, GroupedUsageRow[]>()
+      for (const row of grouped) {
+        const list = rowsByThreadId.get(row.usageThreadId) ?? []
+        list.push(row)
+        rowsByThreadId.set(row.usageThreadId, list)
+      }
       for (const ut of usageThreads) {
-        const g = groupedById.get(ut.id)
-        if (!g || g._count._all <= 0) continue
-        const completeMain = g._count.inputTokens === g._count._all
-        const completeCache = completeMain && g._count.cacheReadTokens === g._count._all
-        sessionUsageByKey.set(`${ut.environmentId}\0${ut.threadId}`, {
-          runs: g._count._all,
-          inputTokens: sumOptional(g._sum.inputTokens, g._sum.otherInputTokens),
-          mainInputTokens: completeMain && g._sum.inputTokens != null ? Number(g._sum.inputTokens) : null,
-          cacheReadTokens: completeCache && g._sum.cacheReadTokens != null ? Number(g._sum.cacheReadTokens) : null,
-          peakRunInputTokens: g._max.inputTokens != null ? Number(g._max.inputTokens) : null,
-        })
+        const summary = aggregateSessionUsageRows(rowsByThreadId.get(ut.id) ?? [])
+        if (summary) sessionUsageByKey.set(`${ut.environmentId}\0${ut.threadId}`, summary)
       }
     }
   }
@@ -393,9 +357,14 @@ export const loadTicketWorkDigest = async (
     const usage = link?.environmentId && row.sessionId
       ? (sessionUsageByKey.get(`${link.environmentId}\0${row.sessionId}`) ?? null)
       : null
+    const linkState = link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown')
+    const showSettlement = Boolean(row.releasedAt || linkState === 'closed')
+    const archived = isShutdownArchived(row.shutdown)
+      ? true
+      : (typeof organized?.archived === 'boolean' ? organized.archived : undefined)
     return {
       sessionId: row.id,
-      state: link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown'),
+      state: linkState,
       branch: row.branch,
       model: extractModel(row.intent, row.configured),
       prNumber: row.prNumber,
@@ -405,6 +374,8 @@ export const loadTicketWorkDigest = async (
       pendingTurn: Boolean(row.pendingTurn),
       released: Boolean(row.releasedAt),
       ...(row.withdrawnAt ? { withdrawn: true } : {}),
+      ...(showSettlement && typeof organized?.settled === 'boolean' ? { settled: organized.settled } : {}),
+      ...(showSettlement && typeof archived === 'boolean' ? { archived } : {}),
       openQuestions: row.coordination.length,
       snoozedUntil,
       ...(usage ? { usage } : {}),
@@ -413,15 +384,18 @@ export const loadTicketWorkDigest = async (
 
   const primaryFb = primaryPrRow ? parseFeedbackSnapshot(primaryPrRow.feedbackState) : null
   const primaryHasFb = Boolean(primaryFb && (primaryFb.state || primaryFb.head || primaryFb.conflicts))
+  const primaryLive = Boolean(primaryPrRow && !primaryPrRow.releasedAt && !primaryPrRow.withdrawnAt)
   const prState = workPrState ?? primaryFb?.state ?? null
   const prOpen = (prState ?? '').toUpperCase() === 'OPEN'
   const primaryHeadMatched = !primaryPrRow?.prHead || !primaryFb?.head || primaryFb.head === primaryPrRow.prHead
-  const prHead = primaryPrRow?.prHead ?? primaryFb?.head ?? null
-  const prFeedbackHead = primaryFb?.head && primaryPrRow?.prHead && primaryFb.head !== primaryPrRow.prHead
+  const showPrimaryHead = primaryLive || !prOpen
+  const prHead = showPrimaryHead ? (primaryPrRow?.prHead ?? primaryFb?.head ?? null) : null
+  const prFeedbackHead = showPrimaryHead && primaryFb?.head && primaryPrRow?.prHead
+    && primaryFb.head !== primaryPrRow.prHead
     ? primaryFb.head
     : null
-  const prConflicts = prOpen && primaryHeadMatched ? (primaryFb?.conflicts ?? null) : null
-  const prCheckedAt = primaryHasFb ? (primaryPrRow?.feedbackCheckedAt ?? null) : null
+  const prConflicts = primaryLive && prOpen && primaryHeadMatched ? (primaryFb?.conflicts ?? null) : null
+  const prCheckedAt = primaryLive && primaryHasFb ? (primaryPrRow?.feedbackCheckedAt ?? null) : null
   const parsedChecks = parseCheckCounts(workRow?.lastChecks)
   const prStatus = prState || parsedChecks || prConflicts
     ? {
@@ -433,20 +407,26 @@ export const loadTicketWorkDigest = async (
         checks: parsedChecks,
       }
     : null
-  const runs = usageAgg?._count._all ?? 0
-  const aggCompleteMain = usageAgg != null && usageAgg._count.inputTokens === runs
-  const aggCompleteCache = aggCompleteMain && usageAgg._count.cacheReadTokens === runs
-  const codingUsage = runs > 0
+  const measuredRuns = usageAgg?._count._all ?? 0
+  const totalRuns = measuredRuns + unavailableRuns
+  const aggCompleteMain = measuredRuns > 0 && usageAgg != null && usageAgg._count.inputTokens === measuredRuns
+  const aggCompleteCache = aggCompleteMain && usageAgg._count.cacheReadTokens === measuredRuns
+  const codingUsage = totalRuns > 0
     ? {
-        runs,
-        inputTokens: sumOptional(usageAgg?._sum.inputTokens, usageAgg?._sum.otherInputTokens),
+        runs: totalRuns,
+        ...(unavailableRuns > 0 ? { unmeasuredRuns: unavailableRuns } : {}),
+        inputTokens: measuredRuns > 0
+          ? sumOptionalBigInt(usageAgg?._sum.inputTokens, usageAgg?._sum.otherInputTokens)
+          : null,
         ...(aggCompleteMain && usageAgg._sum.inputTokens != null
           ? { mainInputTokens: Number(usageAgg._sum.inputTokens) }
           : {}),
         ...(aggCompleteCache && usageAgg._sum.cacheReadTokens != null
           ? { cacheReadTokens: Number(usageAgg._sum.cacheReadTokens) }
           : {}),
-        outputTokens: sumOptional(usageAgg?._sum.outputTokens, usageAgg?._sum.otherOutputTokens),
+        outputTokens: measuredRuns > 0
+          ? sumOptionalBigInt(usageAgg?._sum.outputTokens, usageAgg?._sum.otherOutputTokens)
+          : null,
       }
     : null
 

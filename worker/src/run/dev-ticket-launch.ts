@@ -43,13 +43,14 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     sessionId: ctx.run.threadId,
     teamId,
   }
+  // Reserve headroom for the branch/policy/stopped launchSuffix inside the 19,700-char cap.
   const preparedLaunch = await prepareEnrichedCodingSessionStartTask(
     ctx.memoryCaptureConfig?.pool,
     launchScope,
     input.message,
     prisma,
     ctx.consumedSources,
-    19_000,
+    18_200,
   )
   const lineage = await outgoingTicketLineage(
     { prisma, organizationId, teamId, projectId, selfAgentId: ctx.agentId }, ctx.consumedSources, sourceIds,
