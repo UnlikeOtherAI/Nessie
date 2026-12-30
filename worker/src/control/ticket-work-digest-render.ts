@@ -93,13 +93,15 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
   }
 
   if (digest.codingUsage && digest.codingUsage.runs > 0) {
-    const { inputTokens, mainInputTokens, cacheReadTokens, outputTokens } = digest.codingUsage
+    const { runs, unmeasuredRuns, inputTokens, mainInputTokens, cacheReadTokens, outputTokens } = digest.codingUsage
+    const hasTokens = inputTokens !== null || outputTokens !== null
+    const unmeasuredPart = hasTokens && unmeasuredRuns && unmeasuredRuns > 0 ? ` (${unmeasuredRuns} unmeasured)` : ''
     const cachedPart = cacheShareLabel(cacheReadTokens, mainInputTokens, inputTokens)
-    const tokenPart = inputTokens !== null || outputTokens !== null
+    const tokenPart = hasTokens
       ? `, ${inputTokens !== null ? formatTokens(inputTokens) : 'unknown'} input${cachedPart} / `
         + `${outputTokens !== null ? formatTokens(outputTokens) : 'unknown'} output tokens`
       : ', token counts unavailable'
-    lines.push(`Coding session spend (this ticket): ${digest.codingUsage.runs} runs${tokenPart}.`)
+    lines.push(`Coding session spend (this ticket): ${runs} runs${unmeasuredPart}${tokenPart}.`)
   }
 
   if (digest.sessions.length > 0) {
@@ -110,7 +112,10 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
       if (highReplay) anyHighReplay = true
       const usageParts: string[] = []
       if (s.usage && s.usage.runs > 0) {
-        usageParts.push(`runs=${s.usage.runs}`)
+        const unmeasured = s.usage.unmeasuredRuns && s.usage.unmeasuredRuns > 0
+          ? ` (${s.usage.unmeasuredRuns} unmeasured)`
+          : ''
+        usageParts.push(`runs=${s.usage.runs}${unmeasured}`)
         if (s.usage.inputTokens !== null) {
           const cached = cacheShareLabel(s.usage.cacheReadTokens, s.usage.mainInputTokens, s.usage.inputTokens)
           usageParts.push(`in=${formatTokens(s.usage.inputTokens)}${cached}`)

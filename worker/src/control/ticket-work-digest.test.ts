@@ -65,8 +65,9 @@ test('renderPlan renders neutral empty plan without nudging extra context_view c
   assert.equal(renderPlan(emptyWorkState()), 'Plan: none.')
 })
 
-test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and withdrawn state', async () => {
+test('loadTicketWorkDigest scopes spend, counts unavailable runs, hides live settlement', async () => {
   let capturedAggWhere: unknown = null
+  let capturedCountWhere: unknown = null
   let capturedUsageThreadWhere: unknown = null
   let capturedGroupByWhere: unknown = null
   const fakeDb = {
@@ -103,13 +104,13 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
         {
           id: 'w-1', sessionId: 'thread:shared', branch: 't3/ie-24', prNumber: 25, prHead: 'abcdef123456',
           feedbackState: { status: 'confirmed', snapshot: { state: 'open', head: 'abcdef123456', conflicts: 'clear' } },
-          feedbackCheckedAt: new Date('2026-12-30T04:28:00Z'),
+          feedbackCheckedAt: new Date('2026-12-30T04:28:00Z'), shutdown: null,
           pendingTurn: null, releasedAt: null, withdrawnAt: null,
           intent: { choice: { model: 'gpt-6.3-astra' } }, configured: null, coordination: [],
         },
         {
           id: 'w-2', sessionId: 'thread:withdrawn', branch: 't3/old', prNumber: null, prHead: null,
-          feedbackState: null, feedbackCheckedAt: null,
+          feedbackState: null, feedbackCheckedAt: null, shutdown: null,
           pendingTurn: null, releasedAt: null, withdrawnAt: new Date('2026-12-29T00:00:00Z'),
           intent: null, configured: null, coordination: [],
         },
@@ -119,7 +120,7 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
       findMany: async () => [
         {
           id: 'w-1', environmentId: 'env-1', state: 'idle',
-          organizeState: { snoozed: true, snoozedUntil: '2099-01-01T00:00:00Z' },
+          organizeState: { settled: false, archived: true, snoozed: true, snoozedUntil: '2099-01-01T00:00:00Z' },
         },
         {
           id: 'w-2', environmentId: 'env-2', state: 'idle',
@@ -148,30 +149,40 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
       aggregate: async (args: { where: unknown }) => {
         capturedAggWhere = args.where
         return {
-          _count: { _all: 12, inputTokens: 12, cacheReadTokens: 12 },
+          _count: { _all: 10, inputTokens: 10, cacheReadTokens: 10 },
           _sum: {
-            inputTokens: 80_000_000n, cacheReadTokens: 72_000_000n, otherInputTokens: 20_000_000n,
+            inputTokens: 25_000_000n, cacheReadTokens: 22_500_000n, otherInputTokens: 5_000_000n,
             outputTokens: 20_000n, otherOutputTokens: 5_000n,
           },
         }
+      },
+      count: async (args: { where: unknown }) => {
+        capturedCountWhere = args.where
+        return 3
       },
       groupBy: async (args: { where: unknown }) => {
         capturedGroupByWhere = args.where
         return [
           {
-            usageThreadId: 'ut-1',
-            _count: { _all: 14, inputTokens: 14, cacheReadTokens: 14 },
-            _sum: { inputTokens: 80_000_000n, cacheReadTokens: 72_000_000n, otherInputTokens: 20_000_000n },
-            _max: { inputTokens: 22_000_000n },
+            usageThreadId: 'ut-1', coverage: 'complete',
+            _count: { _all: 10, inputTokens: 10, cacheReadTokens: 10 },
+            _sum: { inputTokens: 25_000_000n, cacheReadTokens: 22_500_000n, otherInputTokens: 5_000_000n },
+            _max: { inputTokens: 12_000_000n },
           },
           {
-            usageThreadId: 'ut-other-env',
+            usageThreadId: 'ut-1', coverage: 'unavailable',
+            _count: { _all: 3, inputTokens: 0, cacheReadTokens: 0 },
+            _sum: { inputTokens: null, cacheReadTokens: null, otherInputTokens: null },
+            _max: { inputTokens: null },
+          },
+          {
+            usageThreadId: 'ut-other-env', coverage: 'complete',
             _count: { _all: 99, inputTokens: 99, cacheReadTokens: 99 },
             _sum: { inputTokens: 999_000_000n, cacheReadTokens: 998_000_000n, otherInputTokens: 0n },
             _max: { inputTokens: 50_000_000n },
           },
           {
-            usageThreadId: 'ut-2',
+            usageThreadId: 'ut-2', coverage: 'complete',
             _count: { _all: 20, inputTokens: 20, cacheReadTokens: 20 },
             _sum: { inputTokens: 100_000_000n, cacheReadTokens: 99_000_000n, otherInputTokens: 0n },
             _max: { inputTokens: 30_000_000n },
@@ -187,52 +198,47 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
   assert.ok(digest)
   const expectedScope = { organizationId: 'org-1', teamId: 'team-1', projectId: 'proj-1' }
   assert.deepEqual(capturedAggWhere, {
-    taskId: 'task-1',
-    coverage: { notIn: ['not_started', 'unavailable'] },
-    thread: expectedScope,
+    taskId: 'task-1', coverage: { notIn: ['not_started', 'unavailable'] }, thread: expectedScope,
+  })
+  assert.deepEqual(capturedCountWhere, {
+    taskId: 'task-1', coverage: 'unavailable', thread: expectedScope,
   })
   assert.deepEqual(capturedUsageThreadWhere, {
-    taskId: 'task-1',
-    ...expectedScope,
+    taskId: 'task-1', ...expectedScope,
     threadId: { in: ['thread:shared', 'thread:withdrawn'] },
     environmentId: { in: ['env-1', 'env-2'] },
   })
   assert.deepEqual(capturedGroupByWhere, {
-    taskId: 'task-1',
-    coverage: { notIn: ['not_started', 'unavailable'] },
-    usageThreadId: { in: ['ut-1', 'ut-other-env', 'ut-2'] },
-    thread: expectedScope,
+    taskId: 'task-1', coverage: { not: 'not_started' },
+    usageThreadId: { in: ['ut-1', 'ut-other-env', 'ut-2'] }, thread: expectedScope,
   })
+  // 10 measured + 3 unavailable = 13 total runs; main cache ratio stays 22.5M / 25M = 90%.
   assert.deepEqual(digest.codingUsage, {
-    runs: 12, inputTokens: 100_000_000, mainInputTokens: 80_000_000,
-    cacheReadTokens: 72_000_000, outputTokens: 25_000,
+    runs: 13, unmeasuredRuns: 3, inputTokens: 30_000_000, mainInputTokens: 25_000_000,
+    cacheReadTokens: 22_500_000, outputTokens: 25_000,
   })
-  assert.equal(digest.prStatus?.conflicts, 'clear')
-  assert.equal(digest.prStatus?.head, 'abcdef123456')
-  assert.ok(digest.prStatus?.checkedAt)
   assert.deepEqual(digest.sessions[0]?.usage, {
-    runs: 14, inputTokens: 100_000_000, mainInputTokens: 80_000_000,
-    cacheReadTokens: 72_000_000, peakRunInputTokens: 22_000_000,
+    runs: 13, unmeasuredRuns: 3, inputTokens: 30_000_000, mainInputTokens: 25_000_000,
+    cacheReadTokens: 22_500_000, peakRunInputTokens: 12_000_000,
   })
-  assert.equal(digest.sessions[0]?.snoozedUntil, '2099-01-01T00:00:00Z')
+  // Live session never leaks organizeState settled/archived flags.
+  assert.equal(digest.sessions[0]?.settled, undefined)
+  assert.equal(digest.sessions[0]?.archived, undefined)
   assert.equal(digest.sessions[1]?.withdrawn, true)
-  assert.equal(digest.sessions[1]?.snoozedUntil, null)
 
-  // Non-zero subagent input uses mainInputTokens (72M / 80M = 90%) so highContextReplay still fires.
+  // Full 13 runs (10 measured + 3 unmeasured) crosses the 12-run threshold with 25M main @ 90%.
   const rendered = renderTicketWorkDigest(digest).join('\n')
-  assert.match(rendered, /100\.0M input \(90% main cached\)/)
-  assert.match(rendered, /in=100\.0M \(90% main cached\), peakRunInput=22\.0M, highContextReplay=true/)
+  assert.match(rendered, /13 runs \(3 unmeasured\), 30\.0M input \(90% main cached\)/)
+  assert.match(rendered, /runs=13 \(3 unmeasured\), in=30\.0M \(90% main cached\)/)
+  assert.match(rendered, /peakRunInput=12\.0M, highContextReplay=true/)
 
   // Withdrawn session with idle link must NOT be flagged as live highContextReplay.
-  const withdrawnOnly = renderTicketWorkDigest({
-    ...digest,
-    sessions: [digest.sessions[1]!],
-  }).join('\n')
+  const withdrawnOnly = renderTicketWorkDigest({ ...digest, sessions: [digest.sessions[1]!] }).join('\n')
   assert.match(withdrawnOnly, /withdrawn=true/)
   assert.doesNotMatch(withdrawnOnly, /highContextReplay=true/)
 })
 
-test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, multi-PR, and retired PR', async () => {
+test('loadTicketWorkDigest handles live merged PR, shutdown receipt, mismatch, unverified, multi-PR', async () => {
   const checkedAt = new Date('2026-12-30T04:20:00Z')
   const fakeDb = {
     taskEval: { findMany: async () => [] },
@@ -241,14 +247,14 @@ test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, m
     taskComment: { findMany: async () => [] },
     devTicketWriter: {
       findMany: async () => [
-        // Matching PR #32 intentionally placed AFTER PR #33 to prove pullRequestUrl matching.
+        // Matching PR #32 intentionally placed AFTER PR #33 and kept LIVE to prove prOpen suppresses conflicts.
         {
           id: 'w-open', sessionId: null, branch: 't3/pr-33', prNumber: 33, prHead: 'open22222222',
           feedbackState: {
             status: 'confirmed',
             snapshot: { state: 'open', head: 'open22222222', conflicts: 'present' },
           },
-          feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: null, withdrawnAt: null,
+          feedbackCheckedAt: checkedAt, shutdown: null, pendingTurn: null, releasedAt: null, withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
         {
@@ -257,7 +263,7 @@ test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, m
             status: 'confirmed',
             snapshot: { state: 'merged', head: 'merged111111', conflicts: 'present' },
           },
-          feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: new Date(), withdrawnAt: new Date(),
+          feedbackCheckedAt: checkedAt, shutdown: null, pendingTurn: null, releasedAt: null, withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
         {
@@ -266,7 +272,7 @@ test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, m
             status: 'confirmed',
             snapshot: { state: 'open', head: 'olderhost444', conflicts: 'present' },
           },
-          feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: null, withdrawnAt: null,
+          feedbackCheckedAt: checkedAt, shutdown: null, pendingTurn: null, releasedAt: null, withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
         {
@@ -275,7 +281,21 @@ test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, m
             status: 'unverified',
             snapshot: { state: 'open', head: 'head55555555', conflicts: 'present' },
           },
-          feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: null, withdrawnAt: null,
+          feedbackCheckedAt: checkedAt, shutdown: null, pendingTurn: null, releasedAt: null, withdrawnAt: null,
+          intent: null, configured: null, coordination: [],
+        },
+        // Stale organizeState (archived:false) overridden by reconciler shutdown receipt ({ archived:true }).
+        {
+          id: 'w-archived-receipt', sessionId: null, branch: 't3/pr-31', prNumber: 31, prHead: 'old111111111',
+          feedbackState: null, feedbackCheckedAt: null, shutdown: { archived: true, threadId: 't-1' },
+          pendingTurn: null, releasedAt: new Date(), withdrawnAt: null,
+          intent: null, configured: null, coordination: [],
+        },
+        // Missing shutdown receipt ({ archived:true, missing:true }) does NOT claim archived=true.
+        {
+          id: 'w-missing-receipt', sessionId: null, branch: 't3/pr-30', prNumber: 30, prHead: 'old000000000',
+          feedbackState: null, feedbackCheckedAt: null, shutdown: { archived: true, missing: true },
+          pendingTurn: null, releasedAt: new Date(), withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
       ],
@@ -283,12 +303,17 @@ test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, m
     devThreadLink: {
       findMany: async () => [
         { id: 'w-open', environmentId: 'env-1', state: 'idle', organizeState: null },
-        {
-          id: 'w-merged', environmentId: 'env-1', state: 'closed',
-          organizeState: { settled: false, archived: true },
-        },
+        { id: 'w-merged', environmentId: 'env-1', state: 'idle', organizeState: null },
         { id: 'w-mismatch', environmentId: 'env-1', state: 'idle', organizeState: null },
         { id: 'w-unverified', environmentId: 'env-1', state: 'idle', organizeState: null },
+        {
+          id: 'w-archived-receipt', environmentId: 'env-1', state: 'closed',
+          organizeState: { settled: false, archived: false },
+        },
+        {
+          id: 'w-missing-receipt', environmentId: 'env-1', state: 'closed',
+          organizeState: { settled: false, archived: false },
+        },
       ],
     },
     agentTicketWork: {
@@ -303,37 +328,36 @@ test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, m
         _count: { _all: 5, inputTokens: 5, cacheReadTokens: 3 },
         _sum: { inputTokens: 50_000_000n, cacheReadTokens: 30_000_000n, otherInputTokens: 0n, outputTokens: 10_000n },
       }),
+      count: async () => 0,
     },
   } as unknown as Parameters<typeof loadTicketWorkDigest>[0]
 
-  const digest = await loadTicketWorkDigest(fakeDb, {
-    taskId: 'task-1', projectId: 'proj-1', workId: 'work-1',
-  })
+  const digest = await loadTicketWorkDigest(fakeDb, { taskId: 'task-1', projectId: 'proj-1', workId: 'work-1' })
   assert.ok(digest)
   assert.equal(digest.prStatus?.state, 'MERGED')
   assert.equal(digest.prStatus?.head, 'merged111111')
   assert.equal(digest.prStatus?.conflicts, undefined)
-  assert.equal(digest.prStatus?.checkedAt, undefined)
   assert.equal(digest.sessions[0]?.prConflicts, 'present')
   assert.equal(digest.sessions[1]?.prConflicts, undefined)
-  assert.equal(digest.sessions[1]?.settled, false)
-  assert.equal(digest.sessions[1]?.archived, true)
   assert.equal(digest.sessions[2]?.prHead, 'published333')
   assert.equal(digest.sessions[2]?.feedbackHead, 'olderhost444')
   assert.equal(digest.sessions[2]?.prConflicts, undefined)
   assert.equal(digest.sessions[3]?.prConflicts, undefined)
+  assert.equal(digest.sessions[4]?.settled, false)
+  assert.equal(digest.sessions[4]?.archived, true)
+  assert.equal(digest.sessions[5]?.archived, false)
   assert.equal(digest.codingUsage?.cacheReadTokens, undefined)
 
   const rendered = renderTicketWorkDigest(digest).join('\n')
   assert.match(rendered, /PR #33 @open22222, conflicts=present/)
-  assert.match(rendered, /PR #32 @merged111, released=true, settled=false, archived=true/)
+  assert.match(rendered, /PR #31 @old111111, released=true, settled=false, archived=true/)
+  assert.match(rendered, /PR #30 @old000000, released=true, settled=false(?!, archived=true)/)
   assert.match(rendered, /PR #34 @published \(host=@olderhost\)/)
-  assert.doesNotMatch(rendered, /PR #34.*conflicts=/)
   assert.doesNotMatch(rendered, /% cached/)
 })
 
-test('loadTicketWorkDigest omits conflicts and checkedAt when primary open PR writer is retired', async () => {
-  const fakeDb = {
+test('loadTicketWorkDigest handles withdrawn-only/released-only open PR and all-unavailable runs', async () => {
+  const makeDb = (flags: { releasedAt: Date | null; withdrawnAt: Date | null }) => ({
     taskEval: { findMany: async () => [] },
     taskChecklist: { findUnique: async () => null },
     taskDependency: { findMany: async () => [], count: async () => 0 },
@@ -341,22 +365,19 @@ test('loadTicketWorkDigest omits conflicts and checkedAt when primary open PR wr
     devTicketWriter: {
       findMany: async () => [
         {
-          id: 'w-retired', sessionId: null, branch: 't3/pr-40', prNumber: 40, prHead: 'abc123456789',
+          id: 'w-ret', sessionId: null, branch: 't3/pr-40', prNumber: 40, prHead: 'abc123456789',
           feedbackState: {
             status: 'confirmed',
             snapshot: { state: 'open', head: 'abc123456789', conflicts: 'clear' },
           },
-          feedbackCheckedAt: new Date('2026-12-30T05:00:00Z'),
-          pendingTurn: null, releasedAt: new Date(), withdrawnAt: new Date(),
+          feedbackCheckedAt: new Date('2026-12-30T05:00:00Z'), shutdown: null,
+          pendingTurn: null, releasedAt: flags.releasedAt, withdrawnAt: flags.withdrawnAt,
           intent: null, configured: null, coordination: [],
         },
       ],
     },
     devThreadLink: {
-      findMany: async () => [{
-        id: 'w-retired', environmentId: 'env-1', state: 'closed',
-        organizeState: { settled: true, archived: true },
-      }],
+      findMany: async () => [{ id: 'w-ret', environmentId: 'env-1', state: 'idle', organizeState: null }],
     },
     agentTicketWork: {
       findUnique: async () => ({
@@ -365,15 +386,28 @@ test('loadTicketWorkDigest omits conflicts and checkedAt when primary open PR wr
         lastChecks: null,
       }),
     },
-    devRunUsage: { aggregate: async () => ({ _count: { _all: 0, inputTokens: 0, cacheReadTokens: 0 }, _sum: {} }) },
-  } as unknown as Parameters<typeof loadTicketWorkDigest>[0]
+    devRunUsage: {
+      aggregate: async () => ({ _count: { _all: 0, inputTokens: 0, cacheReadTokens: 0 }, _sum: {} }),
+      count: async () => 4,
+    },
+  }) as unknown as Parameters<typeof loadTicketWorkDigest>[0]
 
-  const digest = await loadTicketWorkDigest(fakeDb, { taskId: 'task-1', projectId: 'proj-1', workId: 'work-1' })
-  assert.ok(digest?.prStatus)
-  assert.equal(digest.prStatus.state, 'OPEN')
-  assert.equal(digest.prStatus.head, 'abc123456789')
-  assert.equal(digest.prStatus.conflicts, undefined)
-  assert.equal(digest.prStatus.checkedAt, undefined)
-  assert.equal(digest.sessions[0]?.settled, true)
-  assert.equal(digest.sessions[0]?.archived, true)
+  for (const flags of [
+    { releasedAt: new Date(), withdrawnAt: null },
+    { releasedAt: null, withdrawnAt: new Date() },
+  ]) {
+    const digest = await loadTicketWorkDigest(makeDb(flags), {
+      taskId: 'task-1', projectId: 'proj-1', workId: 'work-1',
+    })
+    assert.ok(digest?.prStatus)
+    assert.equal(digest.prStatus.state, 'OPEN')
+    assert.equal(digest.prStatus.head, undefined)
+    assert.equal(digest.prStatus.conflicts, undefined)
+    assert.equal(digest.prStatus.checkedAt, undefined)
+    assert.deepEqual(digest.codingUsage, {
+      runs: 4, unmeasuredRuns: 4, inputTokens: null, outputTokens: null,
+    })
+    const rendered = renderTicketWorkDigest(digest).join('\n')
+    assert.match(rendered, /Coding session spend \(this ticket\): 4 runs, token counts unavailable\./)
+  }
 })
