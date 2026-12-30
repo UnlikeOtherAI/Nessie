@@ -20,12 +20,11 @@ import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
 import { currentWorkspace, currentWriter, endedWriter, finishedBehindQueue, idleBehindCancelledQueue, readWriter,
   recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
+import { authorizeEndedMergedHostRead } from './dev-ticket-archive.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
 import { readTicketPullRequestDetail } from './dev-ticket-pr-read.js'
 import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
-import {
-  digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
-} from './dev-ticket-workspace.js'
+import { digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
 import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog,
   queuedBehindWriter, ticketChildApprovals, ticketTimeline, t3TurnBusy } from '@nessie/mcp-manage'
@@ -51,8 +50,7 @@ const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(tr
   .refine(input => !!input.importRef !== !!input.importToken)
 const transferArgs = linkArgs.extend({ action: z.literal('settle'), retire: z.literal(true), transferRef: importRef })
 const readArgs = linkArgs.extend({
-  transfers: z.literal(true).optional(),
-  pullRequest: z.literal(true).optional(),
+  transfers: z.literal(true).optional(), pullRequest: z.literal(true).optional(),
   limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
   mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), ...importSelector,
 }).refine(input => !(input.importToken && input.importRef), 'Select only one copy.')
@@ -62,8 +60,7 @@ const readArgs = linkArgs.extend({
     'Check pullRequest separately.')
   .refine(input => !input.transfers || !(input.imports || input.mergedEvidence), 'Check transfers separately.')
   .refine(input => !(input.imports || input.mergedEvidence || input.transfers || input.pullRequest)
-    || (input.before === undefined && input.after === undefined),
-    'Use before and after only for activity pages.')
+    || (input.before === undefined && input.after === undefined), 'Use before and after only for activity pages.')
 
 const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => ({
   id: auth.env.id, teamId: auth.teamId, organizationId: auth.organizationId, instanceId: auth.env.instanceId,
@@ -111,24 +108,27 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       id: link.runId, agentId: link.agentId, ticketWorkId: auth.workId } })) throw new Error('Stale ticket session.')
   const ended = !!writer?.withdrawnAt && (!!transfer || name === 'dev_thread_read'
     || name === 'dev_thread_recover' || name === 'dev_thread_publish')
+  const mergedHostRead = (ended && name === 'dev_thread_publish') || !!read?.mergedEvidence || !!read?.pullRequest
   let route: TicketWorkspace | undefined
+  let allowGrantRotation = false
   const revalidate = async () => {
     await authorizeDevThread(ctx, link.environmentId, link.taskId)
-    if (writer && ended) await endedWriter(prisma, writer, link)
+    if (writer && ended && mergedHostRead) {
+      allowGrantRotation = (await authorizeEndedMergedHostRead(prisma, writer, link)).allowGrantRotation
+    } else if (writer && ended) await endedWriter(prisma, writer, link)
     else if (writer) route = await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
-  if ((ended && name === 'dev_thread_publish') || read?.mergedEvidence || read?.pullRequest) {
+  if (mergedHostRead) {
     if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
-    const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
+    const workspace = await currentWorkspace(prisma, writer, link, readRoutes, { allowGrantRotation })
     const request = await host(workspace, { maxReadBytes: 2_000_000 })
     const evidence = name === 'dev_thread_publish'
       ? await verifyReleasedMerge(writer, request, releasedPublication.parse(args))
-      : read?.pullRequest
-        ? await readTicketPullRequestDetail(writer, request)
+      : read?.pullRequest ? await readTicketPullRequestDetail(writer, request)
         : await mergedTicketEvidence(writer, request)
     await revalidate()
-    await currentWorkspace(prisma, writer, link, readRoutes)
+    await currentWorkspace(prisma, writer, link, readRoutes, { allowGrantRotation })
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     return evidence
   }
@@ -206,10 +206,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     if (writer && !ended && route) {
       const synced = await followThreadConfig(prisma, writer, link, route, page, ctx.executorCommandEncryptionSecret)
-      if (synced.changed) {
-        Object.assign(writer, synced.writer)
-        link = synced.link
-      }
+      if (synced.changed) { Object.assign(writer, synced.writer); link = synced.link }
     }
     return page
   }

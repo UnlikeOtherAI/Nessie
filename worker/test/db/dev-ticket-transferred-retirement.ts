@@ -222,6 +222,94 @@ export async function checkTransferredArchiveRetirement(
       c.tool === 't3_thread_organize' && c.args.threadId === reopenedThread.threadId)
     assert.deepEqual(reopenedActions.map(c => c.args.action), ['settle'])
     assert.ok(reopenedThread.settled && !reopenedThread.archived)
+    // 14. Rotated-grant merged sole/latest writer (including failed launch run):
+    // read-only references + GitHub mergedEvidence/pullRequest/verifyReleasedMerge work;
+    // T3 transcript, imports, transfers, organize, and send stay refused.
+    const mergedId = randomUUID()
+    const mergedThread: MockThread = { ...source, threadId: randomUUID(), projectId: 'proj-b',
+      latestRunId: randomUUID(), archived: true, settled: true, settledAt: new Date().toISOString(),
+      pullRequests: [], worktreePath: '/wt/rotated-merged' }
+    hostB.threads.set(mergedThread.threadId, mergedThread)
+    const mergedAt = new Date(Math.max(+successorAt + 1_000, +grantB.updatedAt + 1_000))
+    const failedRun = await db.run.create({ data: { agentId, threadId: work.threadId, ticketWorkId: workId,
+      status: 'failed', createdAt: deliveredAt, triggerId: work.triggerId, triggerDeliveryId: delivery.id } })
+    const mergedScope = { id: mergedId, organizationId, teamId, projectId, taskId, agentId, requestKey: randomUUID() }
+    await db.devThreadLink.create({ data: { ...mergedScope, environmentId: envB.id, remoteProjectId: 'proj-b',
+      threadId: mergedThread.threadId, runId: failedRun.id, requestDigest: 'rot-merged', role: 'implementer',
+      state: 'closed', credentialDigest: 'cred-b', title: 'Rotated merged work', fencedAt: mergedAt,
+      lastCheckedAt: mergedAt, organizeState: { archived: true, archivedAt: mergedAt.toISOString(),
+        settled: true, settledAt: mergedAt.toISOString(), snoozed: false, snoozedUntil: null, group: null } } })
+    await db.devTicketWriter.create({ data: { ...mergedScope, workId, machineId: envB.machineId,
+      sessionId: mergedThread.threadId, source: 't3', assignmentRevision: writer.assignmentRevision,
+      generation: writer.generation, branch: writer.branch, lastRunId: mergedThread.latestRunId,
+      worktree: mergedThread.worktreePath, prNumber: 20, prHead: 'a'.repeat(40), prAttemptAt: mergedAt,
+      shutdown: { archived: true, threadId: mergedThread.threadId },
+      feedbackState: { status: 'confirmed', snapshot: { state: 'merged' } } as Prisma.InputJsonValue,
+      intent: { ...baseOldIntent, transfer: undefined, originalEnvironmentId: undefined } as Prisma.InputJsonValue,
+      createdAt: mergedAt, withdrawnAt: mergedAt, releasedAt: mergedAt } })
+    try {
+      await db.agentTicketWork.update({ where: { id: workId }, data: {
+        lastPrState: 'MERGED', pullRequestUrl: 'https://github.com/transferred/app/pull/20' } })
+      const mergedView = await status(mergedId)
+      assert.ok(mergedView?.archiveOnly && mergedView.statusOnly && mergedView.archived && mergedView.settled)
+      assert.equal(mergedView?.pullRequest, 20)
+      assert.match(mergedView?.notice ?? '', /Merged session from an earlier trigger revision/)
+      const ev = await tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }) as Record<string, unknown>
+      assert.equal(ev.state, 'merged')
+      const pr = await tool('dev_thread_read', { sessionId: mergedId, pullRequest: true }) as Record<string, unknown>
+      assert.equal(pr.number, 20)
+      const pub = await tool('dev_thread_publish', { sessionId: mergedId, merged: true, head: 'a'.repeat(40),
+        pullRequestUrl: 'https://github.com/transferred/app/pull/20' }) as Record<string, unknown>
+      assert.equal(pub.readOnly, true)
+      assert.equal(pub.number, 20)
+      for (const flags of [{}, { imports: true }, { transfers: true }]) {
+        await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, ...flags }),
+          /Ticket workspace or grant changed|No access/)
+      }
+      await assert.rejects(settle(routes, mergedId), /No authority over this archived session/)
+      await assert.rejects(tool('dev_thread_send', { sessionId: mergedId, message: 'hi', requestKey: randomUUID() }),
+        /has ended|Ticket workspace or grant changed/)
+      // Negative: open PR state or mismatched PR without confirmed merged feedback -> denied.
+      await db.agentTicketWork.update({ where: { id: workId }, data: { lastPrState: 'OPEN' } })
+      assert.equal(await status(mergedId), undefined)
+      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }),
+        /No authority over this archived session/)
+      await db.agentTicketWork.update({ where: { id: workId }, data: {
+        lastPrState: 'MERGED', pullRequestUrl: 'https://github.com/transferred/app/pull/99' } })
+      await db.devTicketWriter.update({ where: { id: mergedId }, data: { feedbackState: Prisma.DbNull } })
+      assert.equal(await status(mergedId), undefined)
+      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }),
+        /No authority over this archived session/)
+      // Restore URL match; negative: toolGrant edited after launch -> denied.
+      await db.agentTicketWork.update({ where: { id: workId }, data: {
+        pullRequestUrl: 'https://github.com/transferred/app/pull/20' } })
+      await db.toolGrant.update({ where: { id: grantB.id }, data: { updatedAt: new Date(+mergedAt + 1_000) } })
+      assert.equal(await status(mergedId), undefined)
+      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }),
+        /No authority over this archived session/)
+      await db.toolGrant.update({ where: { id: grantB.id }, data: { updatedAt: grantB.updatedAt } })
+      // Negative: later writer supersedes it -> denied.
+      await db.devTicketWriter.update({ where: { id: writer.id }, data: { createdAt: new Date(+mergedAt + 5_000) } })
+      assert.equal(await status(mergedId), undefined)
+      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }),
+        /No authority over this archived session/)
+      await db.devTicketWriter.update({ where: { id: writer.id }, data: { createdAt: successorAt } })
+      // Negative: done status or hold -> denied.
+      await db.task.update({ where: { id: taskId }, data: { status: 'done' } })
+      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }),
+        /No authority over this archived session/)
+      await db.task.update({ where: { id: taskId }, data: { status: 'review' } })
+      await db.agentTicketWork.update({ where: { id: workId },
+        data: { deliveryReceipt: { hold: { agentId, runId: ctx.run.id, at: new Date().toISOString() } } } })
+      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }),
+        /No authority over this archived session/)
+    } finally {
+      await db.agentTicketWork.update({ where: { id: workId }, data: { pullRequestUrl: null } })
+      await db.devTicketWriter.deleteMany({ where: { id: mergedId } })
+      await db.devThreadLink.deleteMany({ where: { id: mergedId } })
+      await db.run.deleteMany({ where: { id: failedRun.id } })
+      hostB.threads.delete(mergedThread.threadId)
+    }
   } finally {
     openBranch(false)
     await db.toolGrant.update({ where: { id: grantB.id }, data: { updatedAt: grantB.updatedAt } })
