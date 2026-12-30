@@ -143,7 +143,8 @@ export const runHttpFetch = async (
     const response = await safeFetch(input.url, {
       method, headers, body, signal: AbortSignal.timeout(timeoutMs),
     }, {
-      ...options,
+      resolveHost: options?.resolveHost,
+      fetchImpl: options?.fetchImpl as NonNullable<Parameters<typeof safeFetch>[2]>['fetchImpl'],
       maxRedirects: 1,
       // A body may contain private arguments. Header-only requests can follow
       // a new origin because we discard every header, including custom auth.
