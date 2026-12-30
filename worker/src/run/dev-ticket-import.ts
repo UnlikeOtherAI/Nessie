@@ -53,7 +53,14 @@ async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery
   if (!row) return
   const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
   const admissible = !reason || reason === 'slots_full'
-  if (!admissible && reason !== 'pinned_elsewhere' && reason !== 'platform_mismatch') return
+  if (!admissible) {
+    if (reason !== 'pinned_elsewhere' && reason !== 'platform_mismatch') return
+    // Placement checks return before owner_paused, sessions_off, not_lent and outside_hours;
+    // re-evaluate without placement so those non-placement refusals still fail closed.
+    const scanReason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId,
+      undefined, { ignorePlacement: true })
+    if (scanReason && scanReason !== 'slots_full') return
+  }
   const grant = await launchGrant(tx, writer, env.instanceId)
   return { grant, admissible }
 }

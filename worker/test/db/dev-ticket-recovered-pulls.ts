@@ -374,7 +374,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.equal(await observe(), false, 'an open follow-up prevents recording a final import receipt')
   delete source.movedTo
   const missing = await tool('dev_thread_read', { sessionId, imports: true })
-  assert.ok('candidates' in missing && !missing.candidates.length)
+  assert.ok('candidates' in missing && !missing.candidates.length && missing.status === 'unavailable')
   source.movedTo = movedTo
   // Record evidence when the destination was settled outside Nessie. This
   // receipt must not block a later verified PR or force a second T3 action.

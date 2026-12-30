@@ -123,9 +123,11 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       importRef: importReference(c.token), busy: !idlePage(latest), settled: t.settled,
       pending: t.pendingRequestCount, ...detail })
   }
+  const { importToken, importBinding: binding, importAttempt, unsettledImportAt } = deps.writer.intent
+  const cleanNone = !scan.incomplete && !ref && !importToken && !binding && !importAttempt && !unsettledImportAt
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen
-      ? candidates.length ? 'ambiguous' : scan.incomplete ? 'unavailable' : 'none'
+      ? candidates.length ? 'ambiguous' : cleanNone ? 'none' : 'unavailable'
       : !idlePage(chosen.page) ? 'busy' : 'verified',
     notice: candidates.some(c => c.followUp) ? 'An open follow-up needs verification. To resume a permitted one, '
       + 'pass its followUp object, importRef and original sessionId to dev_thread_recover. '
@@ -135,7 +137,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       + 'with the original sessionId, its importRef and settleOnly:true. Verify the receipt. '
       + 'Never duplicate a writer.'
       : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.'
-      : scan.incomplete ? retry : 'No imported copies were found on any eligible sibling Computer.' }
+      : cleanNone ? 'No unsettled imported copies were found on any connected eligible sibling Computer.' : retry }
 }
 
 export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string,
