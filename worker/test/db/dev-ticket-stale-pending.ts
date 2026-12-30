@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
+import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { t3TurnBusy } from '@nessie/mcp-manage'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
@@ -65,7 +66,7 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     // then once resolved in T3 the fenced poller closes the protected: row and returns link to working/null
     // so run2 is not wedged and still wakes cleanly upon completion.
     await f.prisma.approvalRequest.updateMany({
-      where: { agentId: seed.agentId, status: 'pending' },
+      where: { agentId: seed.agentId, action: APPROVAL_ACTIONS.ticketCodingDecision, status: 'pending' },
       data: { status: 'expired' },
     })
     const approvalItemId = 'approval-' + randomUUID()
