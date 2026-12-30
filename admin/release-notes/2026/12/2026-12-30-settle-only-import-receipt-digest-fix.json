@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Treat settleOnly import settlements as confirmed in ticket digests and scope failure streaks to agentId",
+  "changes": [
+    "Stopped treating retained importCleanup metadata as unsettled in parseSettlementReceipts so settleOnly:true settlements report importSettled=<shortSha> consistently with ticket-session-check.ts and pendingSettlementCondition.",
+    "Scoped hasSingleTransientRunFailure to (threadId, agentId), documented the single-failure exception on isIdleWaitingTicketWork, and anchored blocked-idle DB test failure timestamps to the latest thread run."
+  ]
+}
