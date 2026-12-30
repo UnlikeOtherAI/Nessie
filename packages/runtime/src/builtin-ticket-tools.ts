@@ -217,7 +217,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'Optional image attachment ids. A private agent working on its assigned ticket stages only its owner’s uploads or screenshots from that exact work; the owner must approve the exact comment and images before publication.' },
         awaitsAnswer: {
           type: 'boolean',
-          description: 'Set true when your comment asks the people on the ticket something. While your ticket work waits for an answer it is not woken just because nothing happened; a comment from a person who can edit the board wakes you. Also call check_back_in, in case nobody answers.',
+          description: 'Set true when your comment asks the people on the ticket something. While your ticket work waits for an answer it wakes immediately when a person who can edit the board replies; when nothing else is active, leave check_back_in unset so Nessie schedules the fallback check automatically.',
         },
       },
       required: ['ticketId', 'body'],

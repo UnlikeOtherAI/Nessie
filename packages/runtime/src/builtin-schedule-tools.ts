@@ -124,7 +124,9 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'Check Back In',
   description:
     `Wake me in this thread after \`minutes\` (${CHECK_BACK_IN_MINUTES.min} to ${CHECK_BACK_IN_MINUTES.max}). `
-    + 'Use it when you are waiting for something that will not wake you, such as CI or a person\'s answer. '
+    + 'Use it when you are waiting for something that will not wake you (such as CI, or a person\'s reply outside '
+    + 'ticket work; in ticket work, awaitsAnswer replies and dependency_unblocked wake you automatically, so do not '
+    + 'set short reminders just to poll for them). '
     + 'Active coding sessions wake you automatically on turn end, failure, close, or 15 minutes of quiet, so while '
     + `a ticket's coding session is working a check-back is at least ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes. `
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '

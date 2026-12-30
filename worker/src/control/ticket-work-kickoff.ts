@@ -206,7 +206,9 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
     ...(work.awaitingAnswerAt
       ? [`Open question: your comment at ${minute(work.awaitingAnswerAt)} asked the people on the ticket something, `
         + `and nobody has answered yet. You are woken when ${answeredBy}; a reply from anyone else does not wake `
-        + 'you. Follow your workflow while waiting for an answer.']
+        + 'you. Follow your workflow while waiting for an answer; when nothing else is active, do not call '
+        + 'check_back_in just to poll for the reply — exit silently so Nessie schedules the next check (up to '
+        + '12 hours when idle) while the reply still wakes you immediately.']
       : []),
     ...(facts.boardResearch ? [
       'This is sponsored serial company research. Keep this entire company until the explicit research handoff. '
@@ -234,10 +236,12 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
       'Use the computers already granted to you. Choose another available computer if one is offline. '
         + 'Active coding sessions wake you automatically when a turn ends, fails, closes, or goes quiet for 15 minutes — '
         + `do not poll a running session with short check_back_in delays (minimum ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes while a session is working). `
-        + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the minutes and a '
-        + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
-        + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
-        + `as well, if your workflow calls for checking before an answer arrives.`,
+        + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the '
+        + 'minutes and a short note; it replaces this ticket\'s pending reminder. Formal prerequisites '
+        + '(dependency_unblocked) and human replies (awaitsAnswer on ticket_comment_add) already wake you immediately '
+        + '— do not set short check_back_in reminders just to poll for them; exit silently so Nessie schedules the '
+        + 'next check (up to 12 hours when idle). Set awaitsAnswer on ticket_comment_add when your comment asks the '
+        + `people on the ticket something: you are woken when ${answeredBy}.`,
       'A person\'s comment can ask for something from now on, not only on this ticket. Nothing you were told on one ticket '
         + `reaches the next by itself. ${TICKET_RULE_HINT}`,
       ...(work.wakeNumber > 1

@@ -250,7 +250,9 @@ export const runTicketCommentAddTool = async (
       // delivery rule at the point an ordinary chat has recorded a comment.
       ...(context.runContext && !context.runContext.ticketWorkScope ? [TICKET_PROGRESS_RULE] : []),
       ...(args.awaitsAnswer
-        ? ['Marked as a question: your live work on this ticket waits for an answer. Set check_back_in too, in case nobody answers.']
+        ? ['Marked as a question: your live work on this ticket waits for an answer and wakes immediately when a '
+          + 'board editor replies. Do not set check_back_in just to poll for the reply; Nessie schedules the next '
+          + 'check automatically.']
         : []),
     ].join('\n'),
   )

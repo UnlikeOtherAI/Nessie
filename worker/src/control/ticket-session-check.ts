@@ -167,7 +167,9 @@ export async function rearmProgressingSession(db: PrismaClient, scope: Scope, re
 }
 
 export const settlementBeforeDone = 'If T3 was used, verify original and verified import receipts before Done. '
-  + 'Keep missing receipts in Review and recheck within an hour. If policy or no PR prevents early settlement, '
-  + 'check superseded writers first, then ask the owner once for any remaining session. For a confirmed missing '
-  + 'original record its absence and verified completion evidence. Offline or missing history is not proof. '
-  + 'Never retire to bypass a hold.'
+  + 'Keep missing receipts in Review and recheck within an hour while reconciliation is still active; once an open '
+  + 'question or prerequisite blocks progress, let Nessie schedule the next check (up to 12 hours when idle) instead '
+  + 'of calling check_back_in(60). '
+  + 'If policy or no PR prevents early settlement, check superseded writers first, then ask the owner once for any '
+  + 'remaining session. For a confirmed missing original record its absence and verified completion evidence. '
+  + 'Offline or missing history is not proof. Never retire to bypass a hold.'

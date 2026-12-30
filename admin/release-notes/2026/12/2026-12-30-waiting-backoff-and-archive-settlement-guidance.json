@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Stop waiting tickets from overriding idle backoff and tighten settlement digest hints",
+  "changes": [
+    "Ticket kickoff, settlement, t3-mcp skill, and tool descriptions (ticket_comment_add awaitsAnswer and check_back_in) now clarify that formal prerequisites (dependency_unblocked) and board-editor replies wake the ticket automatically, so waiting tickets should exit silently and let Nessie schedule the next check (up to 12 hours when idle) instead of re-arming 60-minute check_back_in timers.",
+    "Live ticket digests now surface transferSettlement=pending, omitted earlier session counts, and per-session merged PR checks; narrow the settled-read skip note to status/transcript reads when one or more sessions have confirmed receipts (preserving imports:true and transfers:true checks before Done); and name superseded archived sessions eligible under archivedUnsettledLinkSql."
+  ]
+}

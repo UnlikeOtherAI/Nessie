@@ -1,4 +1,85 @@
-import type { FeedbackConflictState, SessionUsageDigest } from './ticket-work-digest.js'
+export type FeedbackConflictState = 'present' | 'clear' | 'unknown'
+
+export type SessionUsageDigest = {
+  runs: number
+  unmeasuredRuns?: number
+  inputTokens: number | null
+  mainInputTokens?: number | null
+  cacheReadTokens?: number | null
+  peakRunInputTokens?: number | null
+}
+
+export type TicketWorkDigest = {
+  evals: {
+    total: number
+    ticked: number
+    open: Array<{ id: string; title: string; liveVerification: boolean }>
+  }
+  checklist: {
+    total: number
+    completed: number
+    open: Array<{ key: string; title: string }>
+  } | null
+  dependencies: {
+    incompleteBlockers: Array<{
+      id: string
+      status: string
+      sameProject: boolean
+      number: number | null
+      title: string | null
+      prNumber?: number | null
+      prState?: string | null
+    }>
+    dependentCount: number
+  }
+  prStatus?: {
+    state: string | null
+    head?: string | null
+    feedbackHead?: string | null
+    conflicts?: FeedbackConflictState | null
+    checkedAt?: Date | null
+    checks: { passed: number; failed: number; pending: number } | null
+  } | null
+  codingUsage?: {
+    runs: number
+    unmeasuredRuns?: number
+    inputTokens: number | null
+    mainInputTokens?: number | null
+    cacheReadTokens?: number | null
+    outputTokens: number | null
+  } | null
+  recentComments: Array<{
+    id: string
+    author: string
+    createdAt: Date
+    preview: string
+  }>
+  sessions: Array<{
+    sessionId: string
+    state: string
+    branch: string | null
+    model: string | null
+    prNumber: number | null
+    prState?: string | null
+    prHead: string | null
+    feedbackHead?: string | null
+    prConflicts?: FeedbackConflictState | null
+    pendingTurn: boolean
+    released: boolean
+    withdrawn?: boolean
+    settled?: boolean
+    archived?: boolean
+    archiveSettleCandidate?: boolean
+    mergeSettledSha?: string | null
+    importSettlement?: 'confirmed' | 'pending' | null
+    importSettledSha?: string | null
+    transferPending?: boolean
+    openQuestions: number
+    snoozedUntil?: string | null
+    usage?: SessionUsageDigest | null
+  }>
+  omittedSessionCount?: number
+}
 
 export const compactPreview = (text: string, max: number): string => {
   const single = text.replace(/\s+/g, ' ').trim()
@@ -98,6 +179,45 @@ export const parseSettlementReceipts = (
     return { mergeSettledSha, importSettlement: 'pending', importSettledSha: null }
   }
   return { mergeSettledSha, importSettlement: null, importSettledSha: null }
+}
+
+export const isTransferredReceipt = (raw: unknown): boolean =>
+  Boolean(raw && typeof raw === 'object' && !Array.isArray(raw)
+    && (raw as Record<string, unknown>)['mode'] === 'transferred')
+
+/**
+ * Mirrors the `transferPending` check in `ticket-session-check.ts` and
+ * `pendingSettlementCondition`: true when a released PR-carrying session has
+ * a transferred turn whose source settlement receipt is not yet confirmed for
+ * the current merge wake.
+ */
+export const hasTransferPending = (
+  intentRaw: unknown,
+  feedbackRaw: unknown,
+  workUnitId: string | null | undefined,
+  prNumber: number | null,
+  transferredRequestKeys: readonly string[],
+): boolean => {
+  if (workUnitId || prNumber == null || transferredRequestKeys.length === 0) return false
+  const intent = intentRaw && typeof intentRaw === 'object' && !Array.isArray(intentRaw)
+    ? (intentRaw as Record<string, unknown>)
+    : null
+  if (!intent || !('originalEnvironmentId' in intent) || nonEmptyString(intent['importSuccessor'])) return false
+  const fb = feedbackRaw && typeof feedbackRaw === 'object' && !Array.isArray(feedbackRaw)
+    ? (feedbackRaw as Record<string, unknown>)
+    : null
+  const mergeWake = nonEmptyString(fb?.['mergeWake'])
+  const settlements = intent['transferSettlements'] && typeof intent['transferSettlements'] === 'object'
+    && !Array.isArray(intent['transferSettlements'])
+    ? (intent['transferSettlements'] as Record<string, unknown>)
+    : null
+  return transferredRequestKeys.some((key) => {
+    const entry = settlements?.[key]
+    const rec = entry && typeof entry === 'object' && !Array.isArray(entry)
+      ? (entry as Record<string, unknown>)
+      : null
+    return nonEmptyString(rec?.['sha']) !== mergeWake || nonEmptyString(rec?.['step']) !== 'confirmed'
+  })
 }
 
 export const extractModel = (intent: unknown, configured: unknown): string | null => {
