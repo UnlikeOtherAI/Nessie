@@ -3,7 +3,7 @@
   "audience": "internal",
   "title": "Fix @nessie/worker build, lint, and blocked-idle DB test teardown on main",
   "changes": [
-    "Typed runHttpFetch's optional fetchImpl override as PinnedFetch to match safeFetch and wrapped an over-length line in agent-loop.ts so @nessie/worker build and lint pass on main.",
-    "Reset test state inside blocked-idle reminder loops, set canonical_repository on work-unit writers, and cleaned up workflow fixture rows in finally so dev-t3-db passes cleanly."
+    "Adapted runHttpFetch's optional typeof fetch override to PinnedFetch internally when calling safeFetch and wrapped an over-length line in agent-loop.ts so @nessie/worker build and lint pass on main.",
+    "Reset test state inside blocked-idle reminder loops, set canonical_repository on work-unit writers, and parked the immutable workflow revision's definition in a separate org/team during teardown so dev-t3-db passes cleanly."
   ]
 }
