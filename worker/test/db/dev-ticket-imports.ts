@@ -170,6 +170,8 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     source.items = [...prevItems, { runId: 'cancelled-queue', type: 'user_message', text: 'cancelled follow-up',
       createdBy: 'agent', creationSource: 'mcp', updatedAt }]
     presentRunCopy = add('e')
+    presentRunCopy.status = 'completed'
+    presentRunCopy.recentRuns = undefined
     const cancelledVerified = await inspect()
     assert.equal(cancelledVerified.status, 'verified')
     host.threads.delete(presentRunCopy.threadId)
