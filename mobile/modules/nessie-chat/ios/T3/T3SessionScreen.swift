@@ -25,6 +25,7 @@ struct T3SessionScreen: View {
   var body: some View {
     T3SessionPage(
       model: model, openModels: { choosesModel = true }, openDrawer: { sheet = T3SheetKind(id: $0) })
+      .modifier(T3ThreadLinks(model: model, active: active))
       .environment(\.t3OpenThread, { model.followThread($0, navigate: navigate) })
       .environment(\.t3ShowAgents, { sheet = T3SheetKind(id: "agents") })
       .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }

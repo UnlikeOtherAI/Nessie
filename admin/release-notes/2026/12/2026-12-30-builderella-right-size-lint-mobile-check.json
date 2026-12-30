@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Right-size Builderella memory reservations for lint and mobile-check",
+  "changes": [
+    "Lowered Builderella mobile-check memory reservation from 8 GiB to 5 GiB after observed 2.75–3.89 GiB peaks across recent runs.",
+    "Lowered Builderella lint memory reservation from 6 GiB to 4500 MiB after observed 2.58–3.15 GiB peaks across recent runs."
+  ]
+}

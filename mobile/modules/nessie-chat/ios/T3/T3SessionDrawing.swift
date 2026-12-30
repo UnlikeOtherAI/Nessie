@@ -24,6 +24,7 @@ struct T3Labels: Decodable, Hashable, Sendable {
 
 struct T3Drawing: Decodable, Hashable, Sendable {
   let rows, agentRows: [T3Row]
+  let threadLinks: [String]
   let button: T3Mark
   let labels: T3Labels
   var workingSince, agents: String?

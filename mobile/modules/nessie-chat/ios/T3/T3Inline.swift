@@ -10,7 +10,7 @@ struct T3FileChip: Decodable, Hashable, Sendable {
   var thread: Bool?
 }
 
-/// Keyed by the link's address without its escapes, or by the words that name the file.
+/// A file uses a decoded path or its inline name. A thread keeps the original escaped address.
 typealias T3FileChips = [String: T3FileChip]
 
 /// What a link in a session leads to, unless it is a file.
@@ -42,6 +42,7 @@ struct T3Inline {
   let weight: Font.Weight
   let ink: T3Look.Ink
   let files: T3FileChips
+  let threads: [String: T3LinkedThread]
 
   private var points: CGFloat { size * look.scale }
 
@@ -59,6 +60,8 @@ struct T3Inline {
          !(run.link.map { T3Link($0) == .app } ?? false) {
         // A name written half in bold is two runs of one link, and still one file.
         if run.link == nil || run.link != last { result = result + chip(file) }
+      } else if let link = run.link, T3Link(link) == .thread, let thread = threads[link.absoluteString] {
+        if link != last { result = result + threadLink(link, thread.title) }
       } else if code || run.link != nil {
         if let link = run.link, link != last { result = result + icon(for: link) }
         result = result + Text(piece(parsed[run.range], run))
@@ -84,10 +87,7 @@ struct T3Inline {
       result = result + Text(AttributedString(rest[..<next.1.lowerBound]))
       if let file = bare[next.0] {
         if file.thread == true, let link = URL(string: next.0) {
-          var label = AttributedString(rest[next.1])
-          label.link = link
-          label.foregroundColor = look[.link]
-          result = result + icon(for: link) + Text(label)
+          result = result + threadLink(link, threads[next.0]?.title ?? next.0)
         } else {
           result = result + chip(file)
         }
@@ -113,7 +113,10 @@ struct T3Inline {
     case .web(let host):
       piece.foregroundColor = look[.link]
       piece.underlineStyle = Self.known(host) ? nil : .single
-    case .app, .thread: piece.foregroundColor = look[.link]
+    case .app: piece.foregroundColor = look[.link]
+    case .thread:
+      piece.foregroundColor = look[.threadLink]
+      piece.font = .system(size: points, weight: .medium)
     case .none: piece.link = nil
     }
     return piece
@@ -131,10 +134,26 @@ struct T3Inline {
 
   private static func known(_ host: String) -> Bool { host == "github.com" || host.hasSuffix(".github.com") }
 
+  @MainActor private func threadLink(_ link: URL, _ title: String) -> Text {
+    var label = AttributedString(title)
+    label.link = link
+    label.font = .system(size: points, weight: .medium)
+    label.foregroundColor = look[.threadLink]
+    return icon(for: link) + Text(label)
+  }
+
   @MainActor private func icon(for link: URL) -> Text {
     if T3Link(link) == .thread {
-      return Text(Image(systemName: "bubble.left")).font(.system(size: points * 0.85, weight: .medium))
-        .foregroundStyle(look[.link]) + Text("\u{2009}")
+      // A narrow nonbreaking space keeps the mark with the first word, while the title itself can wrap.
+      if let thread = threads[link.absoluteString], let glyph = thread.glyph, !glyph.isEmpty {
+        let ink = thread.color.flatMap { devT3ProjectInk($0, project: thread.project, dark: look.dark) }
+        if let image = T3Glyphs.project(glyph, ink: ink, points: points) {
+          return Text(image).baselineOffset(-0.145 * points) + Text("\u{202f}")
+        }
+      }
+      return Text(Image(systemName: "bubble.left.and.bubble.right"))
+        .font(.system(size: points * 0.85, weight: .medium))
+        .foregroundStyle(look[.threadLink]) + Text("\u{202f}")
     }
     guard case .web(let host) = T3Link(link), Self.known(host), let image = T3Glyphs.github(points: points)
     else { return Text("") }
@@ -157,6 +176,22 @@ struct T3FileIcon: View {
 @MainActor
 private enum T3Glyphs {
   private static var drawn: [String: Image] = [:]
+
+  private static let marks: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 128
+    return cache
+  }()
+
+  static func project(_ glyph: String, ink: Color?, points: CGFloat) -> Image? {
+    let key = "\(points):\(ink?.description ?? "emoji"):\(glyph)" as NSString
+    if let known = marks.object(forKey: key) { return Image(uiImage: known) }
+    let renderer = ImageRenderer(content: T3ProjectMark(glyph: glyph, ink: ink, side: points))
+    renderer.scale = 3
+    guard let image = renderer.uiImage?.withRenderingMode(.alwaysOriginal) else { return nil }
+    marks.setObject(image, forKey: key)
+    return Image(uiImage: image)
+  }
 
   static func github(points: CGFloat) -> Image? {
     held("github \(points)") {

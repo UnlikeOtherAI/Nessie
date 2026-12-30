@@ -40,14 +40,24 @@ export async function checkTransferredArchiveRetirement(
     db.agentTrigger.update({ where: { id: work.triggerId! }, data: { config: next } })
   const oldId = randomUUID()
   const reopenedId = randomUUID()
+  const cancelledId = randomUUID()
+  const cancelledPriorRun = randomUUID()
+  const cancelledTailRun = randomUUID()
   const oldThread: MockThread = { ...source, threadId: randomUUID(), projectId: 'proj-b',
     latestRunId: randomUUID(), archived: true, settled: false, settledAt: undefined,
     pullRequests: [], worktreePath: '/wt/transferred-retired' }
   const reopenedThread: MockThread = { ...source, threadId: randomUUID(), projectId: 'proj-a',
     latestRunId: randomUUID(), archived: false, settled: false, settledAt: undefined,
     pullRequests: [], worktreePath: '/wt/reopened-retired' }
+  const cancelledThread: MockThread = { ...source, threadId: randomUUID(), projectId: 'proj-b',
+    status: 'cancelled', activeRunId: null, latestRunId: cancelledTailRun, archived: true, settled: false,
+    settledAt: undefined, pullRequests: [], worktreePath: '/wt/cancelled-retired', recentRuns: [
+      { runId: cancelledTailRun, status: 'cancelled', startedAt: null },
+      { runId: cancelledPriorRun, status: 'completed', startedAt: new Date(+writerAt - 30_000).toISOString() },
+    ] }
   hostB.threads.set(oldThread.threadId, oldThread)
   hostA.threads.set(reopenedThread.threadId, reopenedThread)
+  hostB.threads.set(cancelledThread.threadId, cancelledThread)
   const deliveredAt = new Date(Math.max(+grantB.updatedAt, +writerAt - 120_000))
   const createdAt = new Date(Math.max(+deliveredAt + 100, +writerAt - 20_000))
   const successorAt = new Date(Math.max(+createdAt + 100, +writerAt))
@@ -224,7 +234,60 @@ export async function checkTransferredArchiveRetirement(
       c.tool === 't3_thread_organize' && c.args.threadId === reopenedThread.threadId)
     assert.deepEqual(reopenedActions.map(c => c.args.action), ['settle'])
     assert.ok(reopenedThread.settled && !reopenedThread.archived)
-    // 14. Rotated-grant merged sole/latest writer (including failed launch run):
+    // 14. Archived transferred-PR predecessor whose latest queued run was cancelled before starting:
+    // fails closed if the cancelled run started or another run is queued, otherwise settles & re-archives.
+    const cancelledScope = { id: cancelledId, organizationId, teamId, projectId, taskId, agentId,
+      requestKey: randomUUID() }
+    const cancelledIntent = { ...baseOldIntent, resumedRun: cancelledPriorRun,
+      transfer: { from: randomUUID(), head: 'a'.repeat(40), marker: cancelledId, number: 20 } }
+    await db.devThreadLink.create({ data: { ...cancelledScope, environmentId: envB.id, remoteProjectId: 'proj-b',
+      threadId: cancelledThread.threadId, runId: run.id, requestDigest: 'cancelled-xfer', role: 'implementer',
+      state: 'closed', credentialDigest: 'cred-b', title: 'Cancelled archived work', fencedAt: createdAt,
+      lastCheckedAt: new Date(+createdAt - 5_000), organizeState: {
+        archived: true, archivedAt: createdAt.toISOString(), settled: false, settledAt: null,
+        snoozed: false, snoozedUntil: null, group: null } } })
+    await db.devTicketWriter.create({ data: { ...cancelledScope, workId, machineId: envB.machineId,
+      sessionId: cancelledThread.threadId, source: 't3', assignmentRevision: writer.assignmentRevision,
+      generation: writer.generation, branch: writer.branch, lastRunId: cancelledPriorRun,
+      worktree: cancelledThread.worktreePath, prNumber: 23, prHead: 'a'.repeat(40), prAttemptAt: createdAt,
+      shutdown: { archived: true, threadId: cancelledThread.threadId },
+      intent: cancelledIntent as Prisma.InputJsonValue,
+      createdAt, withdrawnAt: createdAt, releasedAt: createdAt } })
+    await setSuccessor({ from: cancelledId, head: 'a'.repeat(40), marker: cancelledId, number: 23 }, 23)
+    cancelledThread.recentRuns = [
+      { runId: cancelledTailRun, status: 'cancelled', startedAt: createdAt.toISOString() },
+      { runId: cancelledPriorRun, status: 'completed', startedAt: new Date(+writerAt - 30_000).toISOString() },
+    ]
+    await assert.rejects(settle(routes, cancelledId), /Check the superseded session/)
+    cancelledThread.recentRuns = [
+      { runId: cancelledTailRun, status: 'cancelled', startedAt: null },
+      { runId: randomUUID(), status: 'queued', startedAt: null },
+      { runId: cancelledPriorRun, status: 'completed', startedAt: new Date(+writerAt - 30_000).toISOString() },
+    ]
+    await assert.rejects(settle(routes, cancelledId), /Check the superseded session/)
+    cancelledThread.recentRuns = [
+      { runId: cancelledTailRun, status: 'cancelled', startedAt: null },
+      { runId: cancelledPriorRun, status: 'completed', startedAt: new Date(+writerAt - 30_000).toISOString() },
+    ]
+    const cancelledRes = await settle(routes, cancelledId) as Record<string, unknown>
+    assert.equal(cancelledRes.settled, true)
+    assert.equal(cancelledRes.archived, true)
+    const cancelledActions = hostB.calls.filter(c =>
+      c.tool === 't3_thread_organize' && c.args.threadId === cancelledThread.threadId)
+    assert.deepEqual(cancelledActions.map(c => c.args.action), ['unarchive', 'settle', 'archive'])
+    assert.ok(cancelledThread.archived && cancelledThread.settled)
+    // Also verify when the predecessor's recorded lastRunId is itself the unstarted cancelled run.
+    cancelledThread.settled = false
+    cancelledThread.settledAt = undefined
+    await db.devTicketWriter.update({ where: { id: cancelledId }, data: { lastRunId: cancelledTailRun } })
+    await db.devThreadLink.update({ where: { id: cancelledId }, data: { organizeState: {
+      archived: true, archivedAt: createdAt.toISOString(), settled: false, settledAt: null,
+      snoozed: false, snoozedUntil: null, group: null } } })
+    const directRes = await settle(routes, cancelledId) as Record<string, unknown>
+    assert.equal(directRes.settled, true)
+    assert.equal(directRes.archived, true)
+    assert.ok(cancelledThread.archived && cancelledThread.settled)
+    // 15. Rotated-grant merged sole/latest writer (including failed launch run):
     // read-only references + GitHub mergedEvidence/pullRequest/verifyReleasedMerge work;
     // T3 transcript, imports, transfers, organize, group, recover, move, and send stay refused.
     const mergedId = randomUUID()
@@ -362,7 +425,6 @@ export async function checkTransferredArchiveRetirement(
       await db.devTicketWriter.deleteMany({ where: { id: mergedId } })
       await db.devThreadLink.deleteMany({ where: { id: mergedId } })
       await db.run.deleteMany({ where: { id: failedRunId } })
-      await db.agentTriggerDelivery.deleteMany({ where: { id: failedDelivery.id } })
       hostB.threads.delete(mergedThread.threadId)
     }
   } finally {
@@ -374,10 +436,12 @@ export async function checkTransferredArchiveRetirement(
     await db.agentTicketWork.update({ where: { id: workId },
       data: { lastPrState: origLastPrState, deliveryReceipt: Prisma.DbNull, awaitingAnswerAt: null } })
     await db.task.update({ where: { id: taskId }, data: origTask })
-    await db.devTicketTurn.deleteMany({ where: { writerId: oldId } })
-    await db.devTicketWriter.deleteMany({ where: { id: { in: [oldId, reopenedId] } } })
-    await db.devThreadLink.deleteMany({ where: { id: { in: [oldId, reopenedId] } } })
+    await db.devTicketTurn.deleteMany({ where: { writerId: { in: [oldId, cancelledId] } } })
+    await db.devTicketWriter.deleteMany({ where: { id: { in: [oldId, reopenedId, cancelledId] } } })
+    await db.devThreadLink.deleteMany({ where: { id: { in: [oldId, reopenedId, cancelledId] } } })
+    await db.agentTriggerDelivery.deleteMany({ where: { id: failedDelivery.id } })
     hostB.threads.delete(oldThread.threadId)
     hostA.threads.delete(reopenedThread.threadId)
+    hostB.threads.delete(cancelledThread.threadId)
   }
 }

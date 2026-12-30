@@ -1,4 +1,4 @@
-import type { T3SessionList, T3ThreadGroup, T3ThreadOrganize } from '@nessie/schemas/dev-machines'
+import type { T3SessionList, T3SessionRow, T3ThreadGroup, T3ThreadOrganize } from '@nessie/schemas/dev-machines'
 import { formatLocalWake, t3SnoozeChoices } from '../../../../../admin/src/lib/local-datetime'
 import {
   formatT3RelativeTime, formatT3WorkingDuration, partitionT3Sessions, t3EmptyReason,
@@ -18,7 +18,7 @@ import { threadFilters } from './dev-t3-filters'
 const SHELF_PAGE = 15
 
 /** Every computer's last T3 list, keeping only what has the shape the web's partition reads. */
-const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
+export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
   if (!textOf(list.executorId)) return []
   const snapshot = fieldsOf(list.snapshot)
   const rows = rowsOf(snapshot.rows).filter(row => textOf(row.id) && textOf(row.updatedAt))
@@ -147,6 +147,16 @@ const sessionRow = (
   return actions.length ? { ...row, context: actions } : row
 }
 
+/** The project symbol is the same in Sessions, the computer picker and a link inside a conversation. */
+export const t3ProjectMark = (session: T3SessionRow) => {
+  const project = session.projectIcon
+  const glyph = project?.kind === 'emoji' ? project.emoji :
+    project?.kind === 'monogram' ? project.text : session.projectMonogram
+  // An emoji keeps its original artwork. Older snapshots can omit the computed monogram colour.
+  const color = glyph && project?.kind !== 'emoji' ? project?.color ?? session.projectColor ?? 'auto' : undefined
+  return { glyph, color }
+}
+
 const threadRow = (
   session: T3DisplaySession, input: RowWords, now: number, slim = false, shared?: Shared,
 ): MenuEntry => {
@@ -154,11 +164,7 @@ const threadRow = (
   // T3's row in a group says how the session stands, not when it last moved.
   const accessories: NonNullable<MenuEntry['accessories']> = statusLabel(session, slim, input, now)
     .filter(({ icon }) => !shared || icon !== 'clock')
-  const project = session.projectIcon
-  const glyph = project?.kind === 'emoji' ? project.emoji :
-    project?.kind === 'monogram' ? project.text : session.projectMonogram
-  // An emoji keeps its original artwork. Older snapshots can omit the computed monogram colour.
-  const color = glyph && project?.kind !== 'emoji' ? project?.color ?? session.projectColor ?? 'auto' : undefined
+  const { glyph, color } = t3ProjectMark(session)
   if (session.projectTitle && !shared?.project) accessories.push({ icon: 'folder', label: session.projectTitle })
   if (session.section === 'pinned') accessories.push({ icon: 'pin', label: words.t3.pinned })
   if (session.pullRequestCount) accessories.push({

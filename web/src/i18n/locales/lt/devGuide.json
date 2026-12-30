@@ -25,6 +25,8 @@
     "title": "„T3 Code“ seansai",
     "read": "„iOS“ ir „Android“ atverkite „Dev“ ir palieskite <strong>Seansai</strong>, esantį po <strong>Mašinos</strong>. Sąrašas ir kiekvienas seansas atrodo taip pat kaip „T3 Code“. Ieškokite arba filtruokite pagal kompiuterį ar projektą, o eilutę braukite arba palaikykite, kad ją sutvarkytumėte. Seanse baigtas darbas suskleidžiamas į vieną eilutę, o įrankių iškvietos lieka paslėptos, kol jas paliečiate. Palieskite modelį po žinute, kad jį pakeistumėte, pažymėtumėte mėgstamus ar nustatytumėte jo parinktis. Mėgstamiems ir parinktims reikia naujausios „Nessie Computer“ versijos. Kol agentas dirba, mygtukas „Siųsti“ jį nukreipia. Palaikykite „Siųsti“, kad žinutė lauktų kito ėjimo.",
     "follow": "Palieskite agentų skaičių ir pasirinkite giją. Rodyklė šalia įrankio iškvietimo atveria giją, kurią perskaitė įrankis. Paspaudę Atgal grįšite prie juodraščio. Jei norite atverti seansą kitame kompiuteryje, palieskite + ir pasirinkite Kompiuteriai. Mėgstami modeliai sinchronizuojami su „T3 Code“ kompiuteryje, kuriame vyksta seansas.",
+    "pin": "Prisekite kompiuterį, kad šiame įrenginyje jis liktų šios komandos sąrašo viršuje. Palieskite rodyklę šalia pavadinimo, kad patikrintumėte ryšį arba atnaujintumėte sąrašą.",
+    "account": "Nuorodose į gijas, kurias galite matyti, rodomas dabartinis pavadinimas ir projekto piktograma. Jei pas tą patį teikėją turite kelias paskyras, jas atskirsite pagal inicialus šalia logotipo. Perkėlus židinį į modelio mygtuką, ekrano skaitytuvas perskaito paskyros pavadinimą.",
     "latest": "Slinkite aukštyn, kad perskaitytumėte ankstesnes žinutes. Norėdami grįžti prie naujausio atsakymo, palieskite rodyklę žemyn."
   },
   "t3": {

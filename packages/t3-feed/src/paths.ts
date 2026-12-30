@@ -1,11 +1,12 @@
 import {
   absoluteFilePathMatches, bareThreadLinks, extractInlineCodeSpans, extractMarkdownLinkHrefs,
-  inlineCodeFileLinkRegexFor, isInlineCodeFileLink, resolveMarkdownLinkPresentation, safeDecodeURIComponent,
+  inlineCodeFileLinkRegexFor, isInlineCodeFileLink, parseThreadLinkHref, resolveMarkdownLinkPresentation,
+  safeDecodeURIComponent,
 } from '../upstream/t3.js'
 
 /** Files become chips. A bare thread URL carries its own link instead, only inside a plain text run. */
 export type PathChip = { readonly label: string; readonly icon: string; readonly bare?: true; readonly thread?: true }
-/** Keyed by the link's address without its escapes, or by the code or the words that name the file. */
+/** A file uses a decoded path or its inline name. A thread keeps the original escaped address. */
 export type Paths = Readonly<Record<string, PathChip>>
 
 const CODE = inlineCodeFileLinkRegexFor(undefined)
@@ -16,14 +17,17 @@ const chip = (href: string): PathChip | null => {
 
 export type Named = { readonly paths?: Paths }
 
-/** The files T3 would draw as chips in this Markdown. */
+/** The files and thread links in the Markdown. A thread keeps its exact address, including percent escapes. */
 export const pathsIn = (markdown: string): Named => {
   const found = new Map<string, PathChip>()
   const add = (key: string, href: string, bare = false): void => {
     const file = found.has(key) ? null : chip(href)
     if (file) found.set(key, bare ? { ...file, bare: true } : file)
   }
-  for (const href of extractMarkdownLinkHrefs(markdown)) add(safeDecodeURIComponent(href), href)
+  for (const href of extractMarkdownLinkHrefs(markdown)) {
+    if (parseThreadLinkHref(href)) found.set(href, { label: href, icon: 'message', thread: true })
+    else add(safeDecodeURIComponent(href), href)
+  }
   for (const code of extractInlineCodeSpans(markdown)) if (isInlineCodeFileLink(code, CODE)) add(code, code)
   // A link's own address is not words in the text.
   for (const { href, path } of absoluteFilePathMatches(markdown)) {

@@ -39,6 +39,8 @@ internal enum class T3Ink(private val light: String, private val dark: String) {
     Primary("#1b4ed8", "#346bf1"),
     OnPrimary("#ffffff", "#ffffff"),
     Link("#1b4ed8", "#3b70f1"),
+    // T3's thread accent at its 5:1 contrast on the default chat and bubble surfaces.
+    ThreadLink("#00726e", "#009c96"),
     File("#0096af", "#0096af"),
     Warning("#bb4d00", "#ffb900"),
     Danger("#c10007", "#ff6467"),

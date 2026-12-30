@@ -48,6 +48,16 @@ remain refused. If the superseded session itself had earlier transfer sources wi
 settlement receipts, both `dev_thread_read({ references: true })` and settlement return an explicit
 `unconfirmedEarlierTransfers` notice so those sources are checked with the owner before Done.
 
+A session whose latest run was cancelled before starting (`status: 'cancelled'`,
+`startedAt: null`, `activeRunId: null`, unique latest run entry, and no active or queued runs) is
+terminal for `dev_thread_organize` (open or archived sessions), for import scanning of archived or
+moved sources (`dev_thread_read imports:true` and replacement-launch guards), and for archive-only
+retirement (when the recorded `lastRunId` is either `latestRunId` itself or the `precedingWriter`
+behind unstarted cancellations). Verifying a peer copy still requires full import proof (so a
+withdrawn writer whose `lastRunId` precedes an unstarted cancellation clears empty peer scans to
+`none`, while staying fail-closed if a peer copy exists), and `pendingRun` / `idlePage` stay strict
+wherever a started or completed turn is required.
+
 ## Verifying merged sessions after a trigger-authority rotation
 
 When a released, withdrawn ticket writer already landed its PR (`lastPrState = 'MERGED'` with

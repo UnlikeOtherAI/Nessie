@@ -5,7 +5,8 @@ import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolic
 import { DEV_T3_CATALOG_ID, t3TurnBusy, type DevT3Client, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
-import { identity, idlePage, importProof, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
+import { busyOrPendingRun, identity, idlePage, importProof, pendingRun, pullLinks,
+  type Page } from './dev-ticket-import-proof.js'
 import { currentWorkspace, currentWriter, endedWriter, launchGrant, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, matchingProjects, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -97,7 +98,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     || movedTo.environmentId !== pendingMove.environmentId || movedTo.threadId !== pendingMove.threadId)) {
     return denied
   }
-  const watchOnly = (!movedTo && !source.archived) || t3TurnBusy(source) || pendingRun(original)
+  const watchOnly = (!movedTo && !source.archived) || busyOrPendingRun(original)
   if (watchOnly && !outstanding.size) return { ...denied, movedTo }
   const routes = await readRoutes(writer)
   const environments = await db.devEnvironment.findMany({ where: {
@@ -239,7 +240,7 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   if (source.snoozed !== c.source.snoozed || (writer.pendingTurn && source.snoozed)
     || source.settled !== c.source.settled
     || identity(source) !== identity(c.source)
-    || t3TurnBusy(source) || pendingRun(original) || source.archived !== c.source.archived
+    || busyOrPendingRun(original) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
     || (mutate && (pullLinks(thread) !== pullLinks(t) || !idlePage(page) || !idlePage(latest)
       || source.snoozed || thread.settled !== settledMove || t.settled !== settledMove

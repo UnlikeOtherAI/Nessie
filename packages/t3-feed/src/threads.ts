@@ -34,33 +34,49 @@ export type ThreadOrigin = { readonly executorId: string; readonly environmentId
 const valid = (part: string) => Boolean(part && part !== '.' && part !== '..'
   && !Array.from(part).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))
 
+/** Index the advertised sessions once for all the links in a message. Environment and computer are independent. */
+export function threadLookup(machines: readonly ThreadMachine[] | undefined, origin?: ThreadOrigin) {
+  const index = new Map<string, ThreadOrigin[]>()
+  for (const { executorId, enabled, serviceOnly, snapshot } of machines ?? []) {
+    if (!enabled || serviceOnly || !snapshot?.environmentId || !valid(executorId)) continue
+    for (const { id } of snapshot.rows) {
+      if (!valid(id)) continue
+      const list = index.get(id) ?? []
+      list.push({ executorId, environmentId: snapshot.environmentId, threadId: id })
+      index.set(id, list)
+    }
+  }
+
+  return (href: string): ThreadOrigin | null => {
+    const link = parseThreadLinkHref(href)
+    if (!link || !valid(link.threadId) || (link.environmentId !== null && !valid(link.environmentId))) return null
+    if (origin && link.environmentId === origin.environmentId && link.hosted) {
+      return { ...origin, threadId: link.threadId }
+    }
+    const candidates = threadLinkCandidates(link, origin?.environmentId ?? '')
+    // Custom links can name both an escaped ID and a decoded one. Read the list before choosing between them.
+    if (!machines && candidates.length > 1) return null
+    const find = ({ environmentId, threadId }: { environmentId: string; threadId: string }) =>
+      index.get(threadId)?.filter(row => row.environmentId === environmentId) ?? []
+    for (const candidate of candidates) {
+      const matches = find(candidate)
+      const own = matches.find(row => row.executorId === origin?.executorId)
+      if (own) return own
+      if (matches.length > 1) return null
+      if (matches[0]) return matches[0]
+    }
+    if (link.environmentId === null) {
+      // An unscoped v1 link needs a unique match. Ambiguity must not become an invented local destination.
+      const guessed = guessThreadLinkRef(link, candidates.flatMap(({ threadId }) => index.get(threadId) ?? []))
+      return guessed ? find(guessed)[0] ?? null : null
+    }
+    // An explicitly local child may precede the next snapshot. Only its own computer can answer for it.
+    return origin && link.environmentId === origin.environmentId ? { ...origin, threadId: link.threadId } : null
+  }
+}
+
 /** A link never supplies a Nessie computer id. Resolve T3 environments against the caller's list, then let the
  * normal session read check access again. A v1 link prefers its own machine and can name a unique match elsewhere. */
-export function threadDestination(href: string, machines: readonly ThreadMachine[], origin?: ThreadOrigin) {
-  const link = parseThreadLinkHref(href)
-  if (!link || !valid(link.threadId) || (link.environmentId !== null && !valid(link.environmentId))) return null
-  const listed = machines.flatMap(({ executorId, enabled, serviceOnly, snapshot }) => {
-    if (!enabled || serviceOnly || !snapshot?.environmentId || !valid(executorId)) return []
-    return snapshot.rows.filter(({ id }) => valid(id))
-      .map(({ id }) => ({ executorId, environmentId: snapshot.environmentId, threadId: id }))
-  })
-  if (origin && link.environmentId === origin.environmentId && link.hosted) {
-    return { ...origin, threadId: link.threadId }
-  }
-  const candidates = threadLinkCandidates(link, origin?.environmentId ?? '')
-  const find = ({ environmentId, threadId }: { environmentId: string; threadId: string }) =>
-    listed.filter(row => row.environmentId === environmentId && row.threadId === threadId)
-  for (const candidate of candidates) {
-    const matches = find(candidate)
-    const own = matches.find(row => row.executorId === origin?.executorId)
-    if (own) return own
-    if (matches.length) return matches.length === 1 ? matches[0] : null
-  }
-  const guessed = guessThreadLinkRef(link, listed)
-  if (guessed) return find(guessed)[0] ?? null
-  // A local child may precede the next snapshot. Only this machine can answer for it.
-  if (origin && (link.environmentId === null || link.environmentId === origin.environmentId)) {
-    return { ...origin, threadId: link.threadId }
-  }
-  return null
+export function threadDestination(href: string, machines: readonly ThreadMachine[] | undefined, origin?: ThreadOrigin) {
+  return threadLookup(machines, origin)(href)
 }

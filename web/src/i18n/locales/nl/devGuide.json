@@ -25,6 +25,8 @@
     "title": "T3 Code-sessies",
     "read": "Open Dev op iOS of Android en tik op <strong>Sessions</strong>, onder <strong>Machines</strong>. De lijst en elke sessie zien eruit zoals in T3 Code. Zoek, of filter op computer of project, en veeg over een rij of houd hem vast om hem te ordenen. In een sessie vouwt afgerond werk samen tot één regel en blijven toolaanroepen verborgen tot je erop tikt. Tik op het model onder je bericht om het te wisselen, favorieten te markeren of de opties in te stellen. Favorieten en opties vragen om de nieuwste Nessie Computer. Terwijl de agent werkt, stuurt Verzenden hem bij. Houd Verzenden ingedrukt om het bericht in de wachtrij te zetten voor de volgende beurt.",
     "follow": "Tik op het aantal agents en kies een gesprek. De pijl naast een toolaanroep opent het gesprek dat de tool heeft gelezen. Met Terug ga je terug naar je concept. Tik op + en kies Computers om een sessie op een andere computer te openen. Je favoriete modellen worden gesynchroniseerd met T3 Code op de computer waarop de sessie draait.",
+    "pin": "Zet een computer vast om hem op dit apparaat bovenaan de lijst van dit team te houden. Tik op de pijl naast de naam om de verbinding te controleren of de lijst te vernieuwen.",
+    "account": "Links naar gesprekken die je kunt zien, tonen de huidige titel en het projectpictogram. Heb je meerdere accounts bij dezelfde aanbieder, dan herken je ze aan de initialen naast het logo. De schermlezer leest de accountnaam voor zodra de modelknop de focus krijgt.",
     "latest": "Scrol omhoog voor eerdere berichten. Tik op de pijl omlaag om terug te gaan naar het laatste antwoord."
   },
   "t3": {

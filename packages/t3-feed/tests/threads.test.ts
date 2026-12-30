@@ -23,11 +23,17 @@ test('T3 links use the named environment or the message’s own, then a unique v
   assert.equal(dest('t3-thread://v1/remote')?.executorId, 'other')
   assert.equal(dest('t3-thread://v2/office/shared')?.executorId, 'other')
   assert.equal(dest('t3-thread://v2/office/local'), null)
+  const duplicate = machine('another', 'office', 'remote')
+  assert.equal(threadDestination('t3-thread://v2/office/remote', [...machines, duplicate], origin), null)
+  assert.equal(threadDestination('t3-thread://v1/remote', [...machines, duplicate], origin), null)
+  assert.equal(dest('t3-thread://v1/no-such-thread'), null)
   assert.equal(dest('t3-thread://v2/unlisted/shared'), null)
   assert.equal(dest('t3-thread://v2/off/disabled'), null)
   assert.equal(dest('t3-thread://v2/service/service'), null)
   assert.equal(dest('t3-thread://v1/a%2Fb')?.threadId, 'a%2Fb')
   assert.equal(dest('t3-thread://v2/office/a%2Fb')?.threadId, 'a/b')
+  assert.equal(threadDestination('t3-thread://v2/home/a%2Fb', undefined, origin), null)
+  assert.deepEqual(threadDestination('t3-thread://v2/home/new', undefined, origin), { ...origin, threadId: 'new' })
   assert.equal(dest('https://app.t3.codes/threads/home/a%2Fb')?.threadId, 'a/b')
   assert.equal(dest(threadHref('a.b', 'office')!)?.threadId, 'a.b')
   assert.equal(dest('https://unknown.example/threads/home/parent'), null)
@@ -45,7 +51,11 @@ test('bare thread addresses stop before punctuation and never capture a redirect
   assert.deepEqual(Object.keys(paths ?? {}), [legacy, link])
   assert.ok(paths?.[link]?.thread && paths[link].bare)
   assert.equal(pathsIn(`https://example.org/?to=${link}`).paths, undefined)
-  assert.equal(pathsIn(`[already titled](${legacy})`).paths, undefined)
+  const titled = pathsIn(`[already titled](${legacy})`).paths
+  assert.equal(titled?.[legacy]?.thread, true)
+  assert.equal(titled?.[legacy]?.bare, undefined)
+  const escaped = threadHref('a/b', 'home')!
+  assert.deepEqual(Object.keys(pathsIn(`[nested](${escaped})`).paths ?? {}), [escaped])
 })
 
 test('structured notifications and tool references point to their children independently of tool output', () => {
