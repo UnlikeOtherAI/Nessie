@@ -2,6 +2,7 @@ import type { Attachment } from '@prisma/client'
 import { prepareDocumentSections, readDocumentSections } from '@nessie/knowledge'
 import { DocumentReadControlsSchema, type DocumentReadInput, type DocumentSource } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { ToolArgumentsError } from '../tool-util.js'
 import { researchDocumentStep } from '../../documents/research.js'
 
 export const requestsDocumentSections = (input: DocumentReadInput): boolean =>
@@ -12,9 +13,18 @@ export const requestsDocumentSections = (input: DocumentReadInput): boolean =>
 export const readPreparedDocument = async (
   context: BuiltinToolRuntimeContext, file: Attachment, source: DocumentSource, raw: DocumentReadInput,
 ): Promise<string[]> => {
-  const input = DocumentReadControlsSchema.parse(raw)
-  if (input.action === 'search' && !input.query) throw new Error('A literal phrase or keyword is required for search.')
-  if (input.action === 'notes' && !input.researchId) throw new Error('researchId is required to read saved findings.')
+  const parsed = DocumentReadControlsSchema.safeParse(raw)
+  if (!parsed.success) {
+    const detail = parsed.error.issues.map(issue => issue.message).join('; ')
+    throw new ToolArgumentsError(detail || 'Invalid document read controls.')
+  }
+  const input = parsed.data
+  if (input.action === 'search' && !input.query) {
+    throw new ToolArgumentsError('A literal phrase or keyword is required for search.')
+  }
+  if (input.action === 'notes' && !input.researchId) {
+    throw new ToolArgumentsError('researchId is required to read saved findings.')
+  }
   const extraction = await prepareDocumentSections(context.prisma, file, source, input.retry)
   if (input.action === 'research' || input.action === 'notes') {
     return [(await researchDocumentStep(context, extraction, input))]

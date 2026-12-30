@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { FileService } from '@nessie/runtime'
+import { KB_PAGE_READ_TOOL_DEFINITION, type FileService } from '@nessie/runtime'
+import { ToolCircuitBreaker } from '../circuit-breaker.js'
+import { dispatchKbTool } from '../kb-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { ToolArgumentsError } from '../tool-util.js'
 import { computeReplyBasis, createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { readPreparedDocument } from './document-sections.js'
 import { mergeCurrentWorkerVersionDisclosure } from './knowledge-provider.js'
 import {
   clampKbSearchLimit,
@@ -161,7 +165,63 @@ test('an explicit read action opens a native page and keeps versioned character 
   assert.match(result.outputPreview, /stable/)
   await assert.rejects(runKbPageReadTool(makeContext(prisma), {
     pageId: 'page-1', action: 'research', question: 'Summarize the whole file',
-  }), /offset=0; omit action, section/)
+  }), (error: unknown) => error instanceof ToolArgumentsError
+    && /offset=0; omit action, section/.test(error.message))
+})
+
+test('three parallel native-page section searches stay correctable and never trip kb_page_read', async () => {
+  const prisma = buildFakePrisma({
+    page: buildPageRow({ body: '<p>Native page guidance text.</p>' }),
+    space: buildSpaceRow({ visibility: 'organization' }),
+    agentBindings: [{ channelId: 'channel-1', channel: { teamId: 'team-1', projectId: 'project-1' } }],
+  })
+  const context = makeContext(prisma)
+  const breaker = new ToolCircuitBreaker()
+  const wrongBatch = await Promise.all([0, 1, 2].map(() =>
+    dispatchKbTool('kb_page_read', { pageId: 'page-1', action: 'search', query: 'guidance' }, context, 'pageId=page-1'),
+  ))
+  for (const failure of wrongBatch) {
+    assert.ok(failure)
+    assert.equal(failure.success, false)
+    assert.equal(failure.correctable, true)
+    assert.equal(failure.failureKind, 'invalid_arguments')
+    if (!failure.correctable) breaker.recordError('kb_page_read')
+  }
+  assert.equal(breaker.isTripped('kb_page_read'), false)
+  const corrected = await dispatchKbTool('kb_page_read', { pageId: 'page-1', offset: 0 }, context, 'pageId=page-1')
+  assert.ok(corrected)
+  assert.equal(corrected.success, true)
+  assert.match(corrected.output, /Native page guidance text\./)
+})
+
+test('kb_page_read documents uploaded-file controls and marks malformed section args correctable', async () => {
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Native pages use offset and limit/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /uploaded file pages \(kind=file\)/)
+  assert.match(KB_PAGE_READ_TOOL_DEFINITION.parameters.properties.action?.description ?? '', /Uploaded files only/)
+
+  const context = makeContext(buildFakePrisma())
+  const fakeFile = { id: 'att-1' } as never
+  const fakeSource = { kind: 'attachment' } as never
+  await assert.rejects(
+    readPreparedDocument(context, fakeFile, fakeSource, { action: 'search' }),
+    (error: unknown) => error instanceof ToolArgumentsError && /literal phrase or keyword/i.test(error.message),
+  )
+  await assert.rejects(
+    readPreparedDocument(context, fakeFile, fakeSource, { action: 'notes' }),
+    (error: unknown) => error instanceof ToolArgumentsError && /researchId is required/i.test(error.message),
+  )
+  await assert.rejects(
+    readPreparedDocument(context, fakeFile, fakeSource, { action: 'invalid' as never }),
+    (error: unknown) => error instanceof ToolArgumentsError,
+  )
+  await assert.rejects(
+    runKbPageReadTool(context, { pageId: '   ' }),
+    (error: unknown) => error instanceof ToolArgumentsError && /pageId is required/,
+  )
+  await assert.rejects(
+    runKbSearchTool(context, { query: '   ' }),
+    (error: unknown) => error instanceof ToolArgumentsError && /query is required/,
+  )
 })
 
 test('kb_page_read explains when a stored file has no readable extraction', async () => {
