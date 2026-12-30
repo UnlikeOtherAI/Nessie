@@ -55,6 +55,8 @@ export async function checkTransferredArchiveRetirement(
     eventType: 'column_entered', originKind: 'session', outcome: 'pickup', wakeReason: 'pickup' })
   const delivery = await db.agentTriggerDelivery.create({ data: { triggerId: work.triggerId,
     createdAt: deliveredAt, deliveredAt, status: 'delivered', source: 'pickup', payload, dedupeKey: randomUUID() } })
+  const failedDelivery = await db.agentTriggerDelivery.create({ data: { triggerId: work.triggerId,
+    createdAt: deliveredAt, deliveredAt, status: 'delivered', source: 'pickup', payload, dedupeKey: randomUUID() } })
   const run = await db.run.create({ data: { agentId, threadId: work.threadId, ticketWorkId: workId,
     status: 'completed', createdAt: deliveredAt, triggerId: work.triggerId, triggerDeliveryId: delivery.id } })
   const oldPolicy = digest({ ...routeB, t3ProjectId: 'proj-b' })
@@ -238,7 +240,7 @@ export async function checkTransferredArchiveRetirement(
       hostB.threads.set(mergedThread.threadId, mergedThread)
       setMarker(pullRequestMarker({ id: mergedId, taskId, intent: mergedIntent }))
       await db.run.create({ data: { id: failedRunId, agentId, threadId: work.threadId, ticketWorkId: workId,
-        status: 'failed', createdAt: deliveredAt, triggerId: work.triggerId, triggerDeliveryId: delivery.id } })
+        status: 'failed', createdAt: deliveredAt, triggerId: work.triggerId, triggerDeliveryId: failedDelivery.id } })
       await db.devThreadLink.create({ data: { ...mergedScope, environmentId: envB.id, remoteProjectId: 'proj-b',
         threadId: mergedThread.threadId, runId: failedRunId, requestDigest: 'rot-merged', role: 'implementer',
         state: 'closed', credentialDigest: 'cred-b', title: 'Rotated merged work', fencedAt: mergedAt,
@@ -322,7 +324,7 @@ export async function checkTransferredArchiveRetirement(
       await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: unrotatedDelivery.id } })
       assert.equal(await status(mergedId), undefined)
       await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
-      await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: delivery.id } })
+      await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: failedDelivery.id } })
       // Negative: later writer reservation (null sessionId/lastRunId) supersedes it -> denied.
       const reservedId = randomUUID()
       const reservedAt = new Date(+mergedAt + 5_000)
@@ -354,6 +356,7 @@ export async function checkTransferredArchiveRetirement(
       await db.devTicketWriter.deleteMany({ where: { id: mergedId } })
       await db.devThreadLink.deleteMany({ where: { id: mergedId } })
       await db.run.deleteMany({ where: { id: failedRunId } })
+      await db.agentTriggerDelivery.deleteMany({ where: { id: failedDelivery.id } })
       hostB.threads.delete(mergedThread.threadId)
     }
   } finally {
