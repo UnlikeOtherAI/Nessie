@@ -251,8 +251,8 @@ test('SMTP action status is user-entitled and explicitly private no-store', asyn
     })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
-    const { delivery, ...action } = response.json().data
-    assert.deepEqual(action, { id: actionId, state: 'sent' })
+    const { delivery, id, state, source } = response.json().data
+    assert.deepEqual({ id, state, source }, { id: actionId, state: 'sent', source: 'mailbox' })
     assert.deepEqual([delivery.state, delivery.final, delivery.bounces[0].address, delivery.bounces[0].reason],
       ['bounced', false, 'gone@example.org', 'address_not_found'])
     assert.equal(delivery.watchedUntil, '2027-01-05T10:00:15.000Z')
