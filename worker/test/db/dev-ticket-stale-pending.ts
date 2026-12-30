@@ -4,7 +4,7 @@ import { it } from 'node:test'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { t3TurnBusy } from '@nessie/mcp-manage'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
-import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { readWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
 import {
   clearProvenStalePending,
   readProvenStalePendingIds,
@@ -61,7 +61,7 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(linkAfter.state, 'idle')
     assert.equal(linkAfter.waitingKind, null)
     assert.equal(wakeRowAfter.lastWake, run2)
-    assert.equal((wakeRowAfter.observed as { status?: string } | null)?.status, 'completed')
+    assert.equal((wakeRowAfter.observed as { runId?: string } | null)?.runId, run2)
     assert.equal(await f.wakes(), wakesBeforeFinish + 1)
 
     // Re-polling the same completed turn stays idle and does not duplicate the wake.
@@ -71,15 +71,13 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(linkRepoll.state, 'idle')
     assert.equal(linkRepoll.waitingKind, null)
 
-    // H5 & M1: dev_thread_read keeps link idle/null and observed status completed instead of waiting/running.
+    // M1: dev_thread_read keeps link idle/null instead of restoring waiting/pending.
     await runDevThread('dev_thread_read', { sessionId: f.sessionId, limit: 10 }, f.ctx, f.connect, f.routes)
     const linkAfterRead = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
-    const observedAfterRead = await readLastWake()
     assert.equal(linkAfterRead.state, 'idle')
     assert.equal(linkAfterRead.waitingKind, null)
-    assert.equal((observedAfterRead.observed as { status?: string } | null)?.status, 'completed')
 
-    // Helper clears pendingRequestCount for busy checks on the completed turn.
+    // Helper clears pendingRequestCount for busy checks and H5 workflow evidence on the completed turn.
     const { client } = await f.connect()
     const page = await client.read(writerAfter.sessionId!, { limit: 10 }, 50)
     assert.equal(page.thread.pendingRequestCount, 1)
@@ -87,6 +85,11 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     const cleared = await clearProvenStalePending(f.prisma, client, writerAfter, page.thread, page.items)
     assert.equal(cleared.pendingRequestCount, 0)
     assert.equal(t3TurnBusy(cleared), false)
+    const unitWriter = { ...writerAfter, workUnitId: randomUUID() }
+    await recordThreadEvidence(f.prisma, unitWriter, page)
+    assert.equal(((await readLastWake()).observed as { status?: string } | null)?.status, 'running')
+    await recordThreadEvidence(f.prisma, unitWriter, { ...page, thread: cleared })
+    assert.equal(((await readLastWake()).observed as { status?: string } | null)?.status, 'completed')
 
     // H1: Answered questions ('delivered' status from a prior run) also clear cleanly.
     await f.prisma.devTicketCoordination.update({ where: { id: qRow.id }, data: { status: 'delivered' } })
